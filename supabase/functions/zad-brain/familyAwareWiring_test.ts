@@ -40,3 +40,18 @@ Deno.test("4.25: the accepted responsible gets the child's note instead of every
   assertEquals([...routeNotes(ms, notes, 2026).keys()].sort(), ["p1", "p2"]);
   assertEquals([...routeNotes(ms, notes, 2026, new Map([["سارة", "u2"]])).keys()], ["p2"]);
 });
+
+Deno.test("doctor/clinic/private appointments for children are filtered out like medical", () => {
+  const n = familyNotes(
+    [mom, dad, kid],
+    [
+      { for_person: "سلمى", kind: "doctor" },
+      { for_person: "سلمى", kind: "clinic" },
+      { for_person: "سلمى", kind: "private" },
+    ],
+    2026,
+  );
+  // Only the low-balance note remains; no schedule note leaks private/health appointments.
+  assertEquals(n.length, 1);
+  assertEquals(n[0].note.kind, "money");
+});

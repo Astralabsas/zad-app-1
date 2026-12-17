@@ -60,7 +60,15 @@ Deno.test("4.23: a drop in a category's spending is never asked about", () => {
   assertEquals(moneyOddities([...tx, { amount: 50, is_expense: true, created_at: at(1), category: "أكل" }], now), []);
 });
 
-import { gapCandidate, paydayCandidate } from "./awareWiring.ts";
+import {
+  buildFamilyAppointments,
+  commitmentCandidates,
+  filterConsentingFamilyMeds,
+  gapCandidate,
+  paydayCandidate,
+  pickBackupMember,
+  runAware,
+} from "./awareWiring.ts";
 Deno.test("4.29/4.18: payday gives one line; unnamed non-payday income gives one question", () => {
   const inc = (d: number, amount: number, extra = {}) => ({ ...tx(d, amount, "", false), ...extra });
   const hist = [inc(40, 8000, { category: "راتب" }), inc(70, 8000, { category: "راتب" })];
@@ -73,4 +81,192 @@ Deno.test("4.29/4.18: payday gives one line; unnamed non-payday income gives one
   assertEquals(g[0].key.startsWith("gap:"), true);
   assertEquals(gapCandidate([inc(1, 300, { merchant_name: "ماما" })], null, now), []);
   assertEquals(gapCandidate([inc(1, 300)], inc(1, 1).created_at.slice(0, 10), now), []);
+});
+
+Deno.test("family low-med awareness: consenting non-private med uses member alias; unconsented/private/minor stays hidden", () => {
+  const meds = filterConsentingFamilyMeds({
+    viewerId: "u1",
+    viewerMinor: false,
+    familyId: "f1",
+    members: [
+      { user_id: "u1", role: "admin", alias: "أحمد" },
+      { user_id: "u2", role: "member", alias: "موني" },
+      { user_id: "u3", role: "member", alias: "سارة" },
+    ],
+    shares: [{ owner_id: "u2", scope: "medicines", status: "granted" }],
+    childUserIds: new Set(),
+    rawMeds: [
+      { id: "fm1", user_id: "u2", name: "كونكور", remaining_quantity: 1, daily_dose_count: 1, units_per_dose: 1, is_private: false },
+      { id: "fm2", user_id: "u2", name: "دوا خاص", remaining_quantity: 1, daily_dose_count: 1, units_per_dose: 1, is_private: true },
+      { id: "fm3", user_id: "u3", name: "بنادول", remaining_quantity: 1, daily_dose_count: 1, units_per_dose: 1, is_private: false },
+    ],
+    aliases: new Map([["u2", "موني"], ["u3", "سارة"]]),
+  });
+  assertEquals(meds.map((x) => ({ id: x.id, owner_alias: x.owner_alias })), [{ id: "fm1", owner_alias: "موني" }]);
+  const cands = buildCandidates([], [], meds, now);
+  assertEquals(cands[0].text, "كونكور (موني) باقي منه يوم.");
+  assertEquals(awareLine(cands, ctx)?.text, "كونكور (موني) باقي منه يوم. تحب نرتّبها؟");
+
+  // Minor viewer sees zero family meds.
+  assertEquals(
+    filterConsentingFamilyMeds({
+      viewerId: "u1",
+      viewerMinor: true,
+      familyId: "f1",
+      members: [{ user_id: "u1", role: "child", alias: "طفل" }, { user_id: "u2", role: "member", alias: "موني" }],
+      shares: [{ owner_id: "u2", scope: "medicines", status: "granted" }],
+      childUserIds: new Set(["u1"]),
+      rawMeds: [{ id: "fm1", user_id: "u2", name: "كونكور", remaining_quantity: 1, daily_dose_count: 1, units_per_dose: 1 }],
+      aliases: new Map([["u2", "موني"]]),
+    }),
+    [],
+  );
+});
+
+Deno.test("cross-member appointments detect schedule clashes while filtering medical/private member appointments", () => {
+  const merged = buildFamilyAppointments(
+    [{ id: "a1", user_id: "u1", title: "توصيل سلمى", starts_at: "2026-12-16T09:00:00Z", kind: "other", for_person: "سلمى" }],
+    [
+      { id: "a2", user_id: "u2", title: "امتحان سلمى", starts_at: "2026-12-16T09:30:00Z", kind: "school", for_person: "سلمى" },
+      { id: "a3", user_id: "u2", title: "عيادة سرية", starts_at: "2026-12-16T09:15:00Z", kind: "medical", for_person: "موني" },
+    ],
+    new Map([["u2", "موني"]]),
+  );
+  assertEquals(merged.map((x) => x.id), ["a1", "a2"]);
+  const cands = buildCandidates(merged, [], [], now);
+  assertEquals(cands.length, 1);
+  assertEquals(cands[0].kind, "schedule");
+  assertEquals(cands[0].key.startsWith("schedule:clash:"), true);
+});
+
+Deno.test("upcoming obligations and subscriptions due within 3 days enter awarePick; far or inactive do not", () => {
+  const cands = commitmentCandidates(
+    [
+      { id: "o1", title: "إيجار البيت", amount: 5000, due_day: 17, recurrence: "monthly", active: true },
+      { id: "o2", title: "قسط بعيد", amount: 1200, due_day: 28, recurrence: "monthly", active: true },
+      { id: "o3", title: "متوقف", amount: 400, due_day: 16, recurrence: "monthly", active: false },
+    ],
+    [
+      { id: "s1", title: "نتفلكس", amount: 250, renewal_date: "2026-11-16", due_day: 16, billing_cycle: "MONTHLY", is_active: true },
+      { id: "s2", title: "بعيد", amount: 100, renewal_date: "2026-12-25", due_day: 25, billing_cycle: "MONTHLY", is_active: true },
+    ],
+    now,
+    "UTC",
+  );
+  assertEquals(cands.map((x) => x.key).sort(), [
+    "money:due:obl:o1:2026-12-17",
+    "money:due:sub:s1:2026-12-16",
+  ]);
+  const picked = awareLine(cands, ctx);
+  // Subscription due tomorrow (2026-12-16) outranks obligation due in 2 days (2026-12-17).
+  assertEquals(picked?.key, "money:due:sub:s1:2026-12-16");
+});
+
+Deno.test("runAware wires consenting family meds, cross-member clashes, and recurring commitments", async () => {
+  type Row = Record<string, unknown>;
+  const tables: Record<string, Row[]> = {
+    zad_users: [{ id: "u1", country: "EG", timezone: "UTC", sleep_bed: "23:00", sleep_wake: "07:00" }],
+    zad_attention_sends: [],
+    family_members: [
+      { id: "fm1", family_id: "fam1", user_id: "u1", role: "admin", alias: "أحمد", is_home: true },
+      { id: "fm2", family_id: "fam1", user_id: "u2", role: "member", alias: "موني", is_home: true },
+    ],
+    zad_family_shares: [{ owner_id: "u2", viewer_id: "u1", family_id: "fam1", scope: "medicines", status: "granted" }],
+    zad_household_members: [{ user_id: "u1", linked_user_id: "u2", display_name: "موني", kind: "adult", archived_at: null }],
+    zad_pharmacy_items: [
+      { id: "med_mom", user_id: "u2", name: "كونكور", remaining_quantity: 1, daily_dose_count: 1, units_per_dose: 1, is_private: false },
+    ],
+    zad_appointments: [],
+    zad_pharmacy_doses: [],
+    zad_transactions: [],
+    zad_obligations: [{ id: "o1", user_id: "u1", title: "فاتورة نت", amount: 300, due_day: 17, recurrence: "monthly", active: true }],
+    zad_subscriptions: [],
+  };
+  const pushed: Array<{ uid: string; body: string }> = [];
+  const sb = {
+    from: (table: string) => {
+      const filters: Array<(r: Row) => boolean> = [];
+      let single = false;
+      const b: Record<string, unknown> = {};
+      for (const m of ["select", "order", "limit", "gte", "lte", "or", "not"]) b[m] = () => b;
+      b.is = (c: string, v: unknown) => (filters.push((r) => (r[c] ?? null) === v), b);
+      b.eq = (c: string, v: unknown) => (filters.push((r) => r[c] === v), b);
+      b.in = (c: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[c])), b);
+      b.maybeSingle = () => (single = true, b);
+      b.insert = (row: Row) => {
+        (tables[table] ??= []).push(row);
+        return Promise.resolve({ data: [row], error: null });
+      };
+      b.then = (ok: (v: unknown) => unknown) => {
+        const hit = (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
+        return ok({ data: single ? hit[0] ?? null : hit, error: null });
+      };
+      return b;
+    },
+    rpc: (name: string) => {
+      if (name === "zad_active_user_ids") return Promise.resolve({ data: ["u1"], error: null });
+      if (name === "zad_is_minor_user") return Promise.resolve({ data: false, error: null });
+      if (name === "zad_budget_state") return Promise.resolve({ data: {}, error: null });
+      return Promise.resolve({ data: null, error: null });
+    },
+  };
+
+  // deno-lint-ignore no-explicit-any
+  const res = await runAware(sb as any, async (uid, _title, body) => {
+    pushed.push({ uid, body });
+    return "sent";
+  }, now);
+  assertEquals(res, { users: 1, sent: 1, skipped: 0 });
+  assertEquals(pushed[0].body, "كونكور (موني) باقي منه يوم. تحب نرتّبها؟");
+});
+
+Deno.test("PRN/one-time medicines (is_recurring === false) never trigger low-stock nags", () => {
+  const c = buildCandidates([], [], [
+    { ...med, id: "prn1", is_recurring: false, remaining_quantity: 1 },
+    { ...med, id: "rec1", is_recurring: true, remaining_quantity: 1 },
+  ], now);
+  assertEquals(c.map((x) => x.key), ["health:low_med:rec1"]);
+});
+
+Deno.test("pickBackupMember ranks free adult family members (care responsible first, then chore count) and surfaces proposal in clash alternatives", () => {
+  const members = [
+    { id: "m-dad", userId: "u-dad", alias: "بابا", role: "admin", birth_year: 1982 },
+    { id: "m-mom", userId: "u-mom", alias: "ماما", role: "member", birth_year: 1985 },
+    { id: "m-uncle", userId: "u-uncle", alias: "خالد", role: "member", birth_year: 1988 },
+    { id: "m-kid", userId: "u-kid", alias: "سلمى", role: "child", birth_year: 2018 },
+  ];
+  // ماما مشغولة في نفس الوقت، خالد فاضي وعنده مهام أكتر من غيره، لكن لو ماما فاضية ومسؤولة رعاية تتقدم
+  const window = { conflictedUserId: "u-dad", start: "2026-12-16T09:00:00Z", end: "2026-12-16T10:00:00Z" };
+  const appts = [{ user_id: "u-mom", starts_at: "2026-12-16T09:15:00Z", status: "upcoming" }];
+  const picked = pickBackupMember(window, members, appts, { "m-uncle": 7, "m-mom": 2 }, ["u-mom"], 2026);
+  assertEquals(picked?.name, "خالد");
+  assertEquals(picked?.prompt, "خالد فاضي وقتها ودايماً بيساعد — تحب أبلغه؟");
+
+  // لما ماما فاضية ومسؤولة في zad_relative_care تتقدم على خالد حتى لو مهامه أكتر
+  const careFirst = pickBackupMember(window, members, [], { "m-uncle": 10, "m-mom": 1 }, ["u-mom"], 2026);
+  assertEquals(careFirst?.name, "ماما");
+  assertEquals(careFirst?.prompt, "ماما فاضي وقتها ودايماً بيساعد — تحب أبلغه؟");
+
+  // تعارض ميعاد طبي لتابع (سلمى) مع مشوار الأب يضيف اقتراح البديل في alternatives
+  const clashCands = buildCandidates(
+    [
+      { id: "a1", title: "دكتور أسنان سلمى", starts_at: "2026-12-16T09:00:00Z", kind: "medical", for_person: "سلمى" },
+      { id: "a2", title: "توصيل أوراق", starts_at: "2026-12-16T09:15:00Z", kind: "other", for_person: "سلمى" },
+    ],
+    [],
+    [],
+    now,
+    null,
+    [],
+    {
+      viewerId: "u-dad",
+      viewerAliases: ["بابا"],
+      members,
+      appointments: appts,
+      choreCounts: { "m-uncle": 7 },
+      careResponsibleIds: [],
+    },
+  );
+  assertEquals(clashCands[0].kind, "schedule");
+  assertEquals(clashCands[0].alternatives[0], "خالد فاضي وقتها ودايماً بيساعد — تحب أبلغه؟");
 });

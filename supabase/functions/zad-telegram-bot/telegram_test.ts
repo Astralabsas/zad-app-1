@@ -796,6 +796,31 @@ Deno.test("the open-app redirect goes only to known places, and straight to Zad'
   assertEquals(telegramModule.appLinkRedirect(null), null);
 });
 
+Deno.test("appCommandButtons maps supported deep-link screens and ignores unrouted/duplicate ones", () => {
+  const base = "https://x.supabase.co";
+  assertEquals(
+    telegramModule.appCommandButtons(
+      [
+        { screen: "companion", action: "open" },
+        { screen: "pet", action: "open" }, // deduped with companion -> pet
+        { screen: "offers", action: "open" },
+        { screen: "inventory", action: "open" }, // not in Flutter AppLinkTarget -> skipped
+        { screen: "rewards", action: "open" },
+        { screen: "bank", action: "open" },
+      ],
+      base,
+    ),
+    [
+      [{ text: "افتح الرفيق في زاد", url: `${base}/functions/v1/zad-telegram-bot?open=pet` }],
+      [{ text: "افتح العروض في زاد", url: `${base}/functions/v1/zad-telegram-bot?open=deals` }],
+      [{ text: "افتح المكافآت في زاد", url: `${base}/functions/v1/zad-telegram-bot?open=rewards` }],
+      [{ text: "افتح قراءة البنك في زاد", url: `${base}/functions/v1/zad-telegram-bot?open=bank` }],
+    ],
+  );
+  assertEquals(telegramModule.appCommandButtons([], base), []);
+  assertEquals(telegramModule.appCommandButtons(undefined, base), []);
+});
+
 import { lifeEventKeyboard, lifeEventReply, parseLifeEventCallback } from "./telegram.ts";
 
 Deno.test("life event card on Telegram: the link, then «سجّله وفكّرني / لأ» only when a date is ahead (ZAD_PLAN 2.8)", () => {

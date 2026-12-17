@@ -9,9 +9,11 @@ export interface FamilyPartner {
   memberId: string;
   alias: string | null;
   role: string | null;
-  /** الصلة اللي المرسل حفظها لهذا الفرد (zad_member_relations)، واللقب. */
+  /** الصلة اللي المرسل حفظها لهذا الفرد (zad_member_relations / zad_person_relations)، واللقب. */
   relation?: string | null;
   label?: string | null;
+  /** أسماء بديلة للفرد (من zad_household_members / zad_persons / zad_customer_profile). */
+  aliases?: readonly string[];
   /** دور الفرد في البيت من zad_customer_profile (mother/father/wife/husband…)، ممكن ينقص لو مفيش صف. */
   householdRole?: string | null;
   /** تليجرام لو متربط (bound_at مش null). */
@@ -25,6 +27,10 @@ export type PartnerResolution =
 
 const same = (a: string | null | undefined, b: string) => normalizeAr(a ?? "") === b && b !== "";
 
+function partnerMatchesName(p: FamilyPartner, h: string): boolean {
+  return same(p.alias, h) || same(p.label, h) || (p.aliases ?? []).some((a) => same(a, h));
+}
+
 /**
  * الشريك اللي [hint] بتشاور عليه (اسم/alias/صلة). أكتر من واحد يطابق ⇒ ambiguous ومايخمنش (زي pickKinMember).
  * hint فاضي: شريك واحد بس ⇒ هو، أكتر ⇒ ambiguous.
@@ -37,23 +43,56 @@ export function resolvePartner(
   if (h === "") {
     return partners.length === 1 ? { kind: "ok", partner: partners[0] } : { kind: "ambiguous", candidates: [...partners] };
   }
-  const byName = partners.filter((p) => same(p.alias, h));
+  const byName = partners.filter((p) => partnerMatchesName(p, h));
   if (byName.length > 0) {
     return byName.length > 1 ? { kind: "ambiguous", candidates: byName } : { kind: "ok", partner: byName[0] };
   }
+  const asKinList = partners.map((p) => ({
+    userId: p.userId,
+    name: p.alias ?? "",
+    relation: p.relation ?? null,
+    label: p.label ?? null,
+    aliases: p.aliases,
+    householdRole: p.householdRole ?? p.role,
+  }));
   // الاسم > الصلة المحفوظة > المستنتجة من دور المتكلم (kinship.ts). كلمة الدور نفسها (mother…) بتتطابق على الدورين.
-  const kin = resolveKin(h, partners.map((p) => ({
-    userId: p.userId, name: p.alias ?? "", relation: p.relation ?? null, label: p.label ?? null, householdRole: p.householdRole ?? p.role,
-  })), speakerRole);
+  const kin = resolveKin(h, asKinList, speakerRole);
   if (kin.kind === "ok") return { kind: "ok", partner: partners.find((p) => p.userId === kin.candidate.userId)! };
   if (kin.kind === "ambiguous") {
     return { kind: "ambiguous", candidates: partners.filter((p) => kin.candidates.some((c) => c.userId === p.userId)) };
   }
   const roleHit = (r: string | null | undefined) => r != null && same(r, h);
   const matches = partners.filter((p) => roleHit(p.householdRole) || roleHit(p.role));
-  if (matches.length === 0) return { kind: "none" };
+  if (matches.length === 1) return { kind: "ok", partner: matches[0] };
   if (matches.length > 1) return { kind: "ambiguous", candidates: matches };
-  return { kind: "ok", partner: matches[0] };
+
+  // جملة مركّبة زي «ماما اللي هي موني» أو «ماما موني»: كل كلمة أو اسم جواها بيتفحص. لو كلهم بيشاوروا على نفس الشريك ⇒ ok.
+  const tokens = h.split(" ").filter((t) => t.length >= 2);
+  if (tokens.length > 1) {
+    const tokenHits = new Map<string, FamilyPartner>();
+    for (const tok of tokens) {
+      const sub = resolveKin(tok, asKinList, speakerRole);
+      if (sub.kind === "ok") {
+        const hit = partners.find((p) => p.userId === sub.candidate.userId);
+        if (hit) tokenHits.set(hit.userId, hit);
+      } else if (sub.kind === "ambiguous") {
+        for (const c of sub.candidates) {
+          const hit = partners.find((p) => p.userId === c.userId);
+          if (hit) tokenHits.set(hit.userId, hit);
+        }
+      }
+    }
+    if (tokenHits.size === 1) return { kind: "ok", partner: [...tokenHits.values()][0] };
+    // لو أكتر من مرشح ظهر في الكلمات (مثلاً كلمة قرابة عامة + اسم واضح)، الاسم الصريح في الجملة يحسم.
+    if (tokenHits.size > 1) {
+      const namedHits = [...tokenHits.values()].filter((p) =>
+        tokens.some((tok) => partnerMatchesName(p, tok))
+      );
+      if (namedHits.length === 1) return { kind: "ok", partner: namedHits[0] };
+      return { kind: "ambiguous", candidates: [...tokenHits.values()] };
+    }
+  }
+  return { kind: "none" };
 }
 
 /** سقف التوجيه المباشر اليومي لكل مرسل — مستقل عن DAILY_NOTIFICATION_PUSH_CAP (نفس القيمة). */

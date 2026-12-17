@@ -18,14 +18,18 @@ export interface TurnPayloadInput {
   voiceMode?: boolean;
   /** Explicit turn language lock ("ar" | "en" | "tr"). */
   language?: TurnLanguage;
+  /** Deterministic request key so zad_charge_once prevents double-charging on webhook retries. */
+  requestId?: string;
 }
 
 export function agentTurnPayload(i: TurnPayloadInput): Record<string, unknown> {
+  const requestId = typeof i.requestId === "string" ? i.requestId.trim() : "";
   return {
     action: "agent_turn", user_id: i.userId, message: i.message, source: "telegram", history: i.history,
     user_text: i.userText, confirm_writes: i.confirmWrites === true,
     ...(i.voiceMode === true ? { voice_mode: true } : {}),
     ...(i.language ? { language: i.language } : {}),
+    ...(requestId ? { request_id: requestId } : {}),
   };
 }
 
