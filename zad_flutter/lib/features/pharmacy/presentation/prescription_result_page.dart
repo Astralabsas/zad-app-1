@@ -43,6 +43,7 @@ class _RxState extends ConsumerState<PrescriptionResultPage> {
     null,
   );
   bool _saved = false;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -56,15 +57,23 @@ class _RxState extends ConsumerState<PrescriptionResultPage> {
   /// One line at a time: the search gets that drug alone, never the whole
   /// prescription.
   Future<void> _load(int i, PrescriptionLine line) async {
-    final p = await ref
-        .read(medicineScanRemoteProvider)
-        .prices(name: line.drug!, strength: line.strength);
-    if (mounted) setState(() => _prices[i] = p);
+    MedicinePrices resolved;
+    try {
+      resolved = await ref
+          .read(medicineScanRemoteProvider)
+          .prices(name: line.drug!, strength: line.strength);
+    } on Object catch (e) {
+      debugPrint('[medicine] prescription price failed: $e');
+      resolved = const MedicinePrices();
+    }
+    if (mounted) setState(() => _prices[i] = resolved);
   }
 
   Future<void> _save() async {
+    if (_saving || _saved) return;
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
     var ok = false;
     try {
       ok = await ref
@@ -73,7 +82,11 @@ class _RxState extends ConsumerState<PrescriptionResultPage> {
     } on Object catch (e) {
       debugPrint('[medicine] prescription not saved: $e');
     }
-    if (mounted) setState(() => _saved = ok);
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _saved = ok;
+    });
     messenger.showSnackBar(
       SnackBar(content: Text(ok ? l.msRxSaved : l.msSaveFailed)),
     );
@@ -134,7 +147,9 @@ class _RxState extends ConsumerState<PrescriptionResultPage> {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
-                onPressed: _saved ? null : () => unawaited(_save()),
+                onPressed: (_saved || _saving)
+                    ? null
+                    : () => unawaited(_save()),
                 child: Text(l.msRxSave),
               ),
             ),

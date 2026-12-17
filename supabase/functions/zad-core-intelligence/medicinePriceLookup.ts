@@ -57,8 +57,8 @@ export const OFFICIAL_HOSTS: Record<string, string[]> = {
 
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const plain = (s: string): string =>
-  s.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d))).replace(/[ً-ٰٟ]/g, "").replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
+  s.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d))).replace(/٫/g, ".").replace(/٬/g, ",")
+    .replace(/[ً-ٰٟ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -76,13 +76,32 @@ export function isOfficial(country: string, url: string): boolean {
   return !!h && (OFFICIAL_HOSTS[country] ?? []).some((o) => h === o || h.endsWith(`.${o}`));
 }
 
+const DOSE_TOKEN = /^(\d+(?:\.\d+)?)([a-z\u0600-\u06FF]+)$/i;
+
 /** الدوا بيظهر في النص: كل كلمات الاسم (٣ حروف+) وأرقام التركيز كأرقام كاملة (١ مش ١٠٠). */
 export function mentions(text: string, name: string, strength: string | null): boolean {
   const t = plain(text);
-  const words = plain(name).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3 || /^\d+$/.test(w));
-  if (words.length === 0 || !words.every((w) => t.includes(w))) return false;
+  const rawTokens = plain(name).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  let words = rawTokens.filter((w) => w.length >= 3 || /^\d+$/.test(w));
+  if (words.length === 0) words = rawTokens.filter((w) => w.length >= 2);
+  if (words.length === 0) return false;
+  const wordMatches = (w: string) => {
+    if (t.includes(w)) return true;
+    const dose = DOSE_TOKEN.exec(w);
+    if (!dose) return false;
+    return new RegExp(`(?<![\\d.,])${esc(dose[1])}\\s*${esc(dose[2])}(?![\\p{L}])`, "u").test(t);
+  };
+  if (!words.every(wordMatches)) return false;
   const nums = plain(strength ?? "").match(/\d+(?:\.\d+)?/g) ?? [];
   return nums.every((n) => new RegExp(`(?<![\\d.,])${esc(n)}(?!\\d|[.,]\\d)`).test(t));
+}
+
+function parsePriceNumber(raw: string): number {
+  // Handle thousands separators like 1,250 or 1,250.50 vs comma decimal 99,50.
+  const normalized = /^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/.test(raw)
+    ? raw.replace(/,/g, "")
+    : raw.replace(",", ".");
+  return Number(normalized);
 }
 
 /** أول سعر بعملة البلد في النص (رقم قبل أو بعد كلمة العملة)، أو null. */
@@ -90,11 +109,14 @@ export function priceIn(text: string, country: string): number | null {
   const cur = CURRENCY[country];
   if (!cur) return null;
   const t = plain(text);
-  const words = cur.words.map((w) => esc(plain(w))).join("|");
-  const num = "(\\d{1,5}(?:[.,]\\d{1,2})?)";
+  const words = cur.words.map((w) => {
+    const pw = plain(w);
+    return pw.includes(".") ? `${esc(pw)}\\.?` : esc(pw);
+  }).join("|");
+  const num = "(?<![\\d.,])(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d{1,5}(?:[.,]\\d{1,2})?)(?![\\d.,])";
   const re = new RegExp(`${num}\\s*(?:${words})(?![\\p{L}])|(?<![\\p{L}])(?:${words})\\s*${num}`, "gu");
   for (const m of t.matchAll(re)) {
-    const v = Number((m[1] ?? m[2]).replace(",", "."));
+    const v = parsePriceNumber(m[1] ?? m[2]);
     if (Number.isFinite(v) && v > 0 && v < 100_000) return v;
   }
   return null;
@@ -144,15 +166,19 @@ export async function medicinePriceLookup(
   const name = str(input.name, 80);
   const strength = str(input.strength, 40) || null;
   const form = str(input.form, 40) || null;
-  const country = String(input.country ?? "").toUpperCase();
+  const country = String(input.country ?? "").trim().toUpperCase();
   if (name.length < 2) return { ok: false, reason: "bad_input" };
   if (!CURRENCY[country]) return { ok: false, reason: "country_unsupported" };
   const key = `med_price_lookup:${country}:${keyText(name, strength, form)}`;
   const cached = await deps.cacheGet(key, LOOKUP_TTL_MS);
   if (cached && Array.isArray(cached.results)) return { ok: true, results: cached.results, from: "cache" };
   const query = [name, strength, form, "سعر", CURRENCY[country].ar].filter(Boolean).join(" ");
-  const hits = await deps.search(query).catch(() => []);
+  let searchFailed = false;
+  const hits = await deps.search(query).catch(() => {
+    searchFailed = true;
+    return [] as WebHit[];
+  });
   const results = pricesFromHits(hits, country, name, strength, new Date(deps.now()).toISOString());
-  await deps.cacheSet(key, { results });
+  if (!searchFailed) await deps.cacheSet(key, { results });
   return { ok: true, results, from: "search" };
 }
