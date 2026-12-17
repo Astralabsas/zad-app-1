@@ -22,8 +22,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/application/medicine_tasks_controller.dart';
+import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
@@ -72,9 +74,11 @@ abstract interface class LiveChanges {
 /// The Supabase channel.
 class SupabaseLiveChanges implements LiveChanges {
   /// Creates the source over a client.
-  const new(this._client);
+  const new(this._client, {Set<String> Function()? familyMemberIds})
+    : _familyMemberIds = familyMemberIds;
 
   final SupabaseClient _client;
+  final Set<String> Function()? _familyMemberIds;
 
   @override
   Stream<String> watch(String userId, {String? familyId}) {
@@ -105,6 +109,12 @@ class SupabaseLiveChanges implements LiveChanges {
         if (familyId != null && familyId.isNotEmpty) {
           for (final table in kHouseholdTables) {
             listen(table, 'family_id', familyId);
+          }
+          for (final memberId
+              in _familyMemberIds?.call() ?? const <String>{}) {
+            if (memberId.isEmpty || memberId == userId) continue;
+            listen('zad_pharmacy_items', 'user_id', memberId);
+            listen('zad_pharmacy_doses', 'user_id', memberId);
           }
         }
         channel.subscribe((status, [error]) {
@@ -145,10 +155,13 @@ class LiveSync {
   bool get isRunning => _subscription != null;
 
   /// Starts listening for [userId] and, in a family, its household rows.
-  /// Again for the same account and family does nothing; for another
-  /// account, or after joining or leaving a family, the first stops.
-  void start(String userId, {String? familyId}) {
-    if (_userId == userId && _familyId == familyId && isRunning) return;
+  /// Again for the same account and family does nothing unless [force] is true;
+  /// for another account, or after joining or leaving a family, the first
+  /// stops.
+  void start(String userId, {String? familyId, bool force = false}) {
+    if (!force && _userId == userId && _familyId == familyId && isRunning) {
+      return;
+    }
     unawaited(stop());
     _userId = userId;
     _familyId = familyId;
@@ -232,6 +245,9 @@ Future<void> refreshAfterLiveChange(Ref ref, String table) async {
       if (ref.exists(pharmacyControllerProvider)) {
         await ref.read(pharmacyControllerProvider.notifier).refresh();
       }
+      if (ref.exists(pharmacySyncVersionProvider)) {
+        ref.read(pharmacySyncVersionProvider.notifier).bump();
+      }
     case 'app_notifications':
       if (ref.exists(notificationsControllerProvider)) {
         await ref
@@ -267,7 +283,15 @@ Future<void> refreshAfterLiveChange(Ref ref, String table) async {
 /// somebody is signed in.
 final Provider<LiveSync> liveSyncProvider = Provider<LiveSync>((ref) {
   final sync = LiveSync(
-    changes: SupabaseLiveChanges(ref.read(supabaseClientProvider)),
+    changes: SupabaseLiveChanges(
+      ref.read(supabaseClientProvider),
+      familyMemberIds: () => <String>{
+        for (final m
+            in ref.read(familyControllerProvider).family?.members ??
+                const <FamilyMember>[])
+          if (m.userId.isNotEmpty) m.userId,
+      },
+    ),
     onChange: (table) => refreshAfterLiveChange(ref, table),
   );
   ref.onDispose(() => unawaited(sync.stop()));

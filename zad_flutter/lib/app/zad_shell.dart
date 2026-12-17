@@ -203,8 +203,17 @@ class _ZadShellState extends ConsumerState<ZadShell> {
           ..start(userId, familyId: familyId);
         _live = live;
         ref.listenManual(
-          familyControllerProvider.select((v) => v.family?.id),
-          (_, id) => live.start(userId, familyId: id),
+          familyControllerProvider.select(
+            (v) => (
+              v.family?.id,
+              v.family?.members.map((m) => m.userId).join(',') ?? '',
+            ),
+          ),
+          (prev, next) => live.start(
+            userId,
+            familyId: next.$1,
+            force: prev?.$1 == next.$1 && prev?.$2 != next.$2,
+          ),
         );
       }
     } on Object catch (e) {
@@ -244,6 +253,9 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         // open app kept the medicine, its doses today and its local reminders
         // until a restart. One read of the table, no model call.
         unawaited(ref.read(pharmacyControllerProvider.notifier).refresh());
+        if (ref.exists(pharmacySyncVersionProvider)) {
+          ref.read(pharmacySyncVersionProvider.notifier).bump();
+        }
         // A cash payment can clear while the app is in the background.
         try {
           unawaited(ref.read(playBillingProvider).restore());

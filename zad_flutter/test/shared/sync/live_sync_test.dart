@@ -198,5 +198,16 @@ void main() {
       await container.read(refresher)('agent_logs');
       expect(pharmacy.refreshes, 0);
     });
+
+    test('bumps pharmacySyncVersionProvider only when it is watched', () async {
+      await container.read(refresher)('zad_pharmacy_items');
+      expect(container.exists(pharmacySyncVersionProvider), isFalse);
+
+      expect(container.read(pharmacySyncVersionProvider), 0);
+      await container.read(refresher)('zad_pharmacy_items');
+      expect(container.read(pharmacySyncVersionProvider), 1);
+      await container.read(refresher)('zad_pharmacy_doses');
+      expect(container.read(pharmacySyncVersionProvider), 2);
+    });
   });
 }

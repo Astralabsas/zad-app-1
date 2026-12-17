@@ -118,6 +118,9 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
         onRefresh: () async {
           if (member != null) {
             ref.invalidate(familyPharmacyItemsProvider);
+            if (member.userId.isNotEmpty) {
+              ref.invalidate(memberDoseRecordsProvider(member.userId));
+            }
             await ref.read(familyPharmacyItemsProvider.future);
           } else {
             refreshWorldViews(ref);

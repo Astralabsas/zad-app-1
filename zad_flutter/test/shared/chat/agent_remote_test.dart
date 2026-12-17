@@ -128,4 +128,44 @@ void main() {
     );
     expect((events.single as AgentDone).turn.reply, 'سجلتها');
   });
+
+  test('sends explicit language or defaultLanguage on agent_turn_stream', () async {
+    final bodies = <Map<String, dynamic>>[];
+    final client = SupabaseClient('https://example.supabase.co', 'anon');
+
+    SupabaseAgentRemote remoteWith({String Function()? defaultLanguage}) =>
+        SupabaseAgentRemote(
+          client,
+          defaultLanguage: defaultLanguage,
+          clientFactory: () => MockClient.streaming((request, _) async {
+            bodies.add(
+              jsonDecode(utf8.decode(await request.finalize().toBytes()))
+                  as Map<String, dynamic>,
+            );
+            return http.StreamedResponse(
+              Stream<List<int>>.value(
+                utf8.encode(
+                  _sse(<Map<String, Object?>>[
+                    <String, Object?>{'done': true, 'ok': true, 'reply': 'ok'},
+                  ]),
+                ),
+              ),
+              200,
+              headers: <String, String>{'content-type': 'text/event-stream'},
+            );
+          }),
+        );
+
+    await remoteWith().turn(message: 'hi', history: const []).toList();
+    await remoteWith(defaultLanguage: () => 'tr')
+        .turn(message: 'merhaba', history: const [])
+        .toList();
+    await remoteWith(defaultLanguage: () => 'tr')
+        .turn(message: 'hi', history: const [], language: 'en')
+        .toList();
+
+    expect(bodies[0]['language'], 'ar');
+    expect(bodies[1]['language'], 'tr');
+    expect(bodies[2]['language'], 'en');
+  });
 }

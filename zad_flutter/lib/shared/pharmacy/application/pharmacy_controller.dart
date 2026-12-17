@@ -331,6 +331,24 @@ class PharmacyController extends Notifier<PharmacyView> {
 final pharmacyControllerProvider =
     NotifierProvider<PharmacyController, PharmacyView>(PharmacyController.new);
 
+/// Bumped whenever pharmacy rows on the server may have changed outside
+/// [PharmacyController] (from Realtime, app resume, or an in-app chat turn).
+///
+/// Lives in `shared/pharmacy/` so `live_sync.dart`, `chat_controller.dart`,
+/// and `zad_shell.dart` can signal `features/pharmacy/` without crossing
+/// feature boundaries.
+class PharmacySyncVersion extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// Marks family pharmacy views stale so any open listener refetches.
+  void bump() => state++;
+}
+
+/// Sync tick watched by family pharmacy providers.
+final pharmacySyncVersionProvider =
+    NotifierProvider<PharmacySyncVersion, int>(PharmacySyncVersion.new);
+
 /// Times as `dose_times` stores them: only what the server's regex accepts,
 /// zero-padded, once each, in the day's order.
 List<String> doseTimesWire(Iterable<String> times) => <String>{
