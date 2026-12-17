@@ -203,11 +203,13 @@ class _StarCatchGameState extends ConsumerState<StarCatchGame>
                             behavior: HitTestBehavior.opaque,
                             onPanDown: (d) => _drag(d.localPosition.dx, sx),
                             onPanUpdate: (d) => _drag(d.localPosition.dx, sx),
-                            child: CustomPaint(
-                              painter: StarFieldPainter(
-                                game: _game,
-                                repaint: _frame,
-                                twinkle: !reduce,
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                painter: StarFieldPainter(
+                                  game: _game,
+                                  repaint: _frame,
+                                  twinkle: !reduce,
+                                ),
                               ),
                             ),
                           ),

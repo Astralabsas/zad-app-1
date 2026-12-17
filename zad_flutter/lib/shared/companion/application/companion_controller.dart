@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/local/screen_cache.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/campaigns/application/market_season.dart';
 import 'package:zad/shared/companion/data/companion_remote.dart';
@@ -20,7 +21,11 @@ class CompanionController extends AsyncNotifier<CompanionStatus?> {
   /// Away this long and it is found asleep.
   static const int sleepAfterHours = 48;
 
+  /// Bound for any companion call so a stalled remote never freezes buttons.
+  static const Duration actionTimeout = kScreenReadTimeout;
+
   bool _asleep = false;
+  Future<CompanionStatus?>? _reading;
 
   /// Asleep until greeted.
   bool get asleep => _asleep;
@@ -49,36 +54,50 @@ class CompanionController extends AsyncNotifier<CompanionStatus?> {
   /// The server's first answer after a cached draw: its celebration and the
   /// time away (which puts it to sleep) are only in this one.
   Future<void> _firstRead(String userId) async {
+    if (!ref.mounted) return;
     final s = await _read(userId);
     if (s == null || !ref.mounted) return;
     _asleep = s.awayHours >= sleepAfterHours;
     state = AsyncData<CompanionStatus?>(s);
   }
 
-  Future<CompanionStatus?> _read([String? userId]) async {
-    try {
-      final s = await ref.read(companionRemoteProvider).status();
-      if (!ref.mounted) return s;
-      final id = userId ?? ref.read(sessionControllerProvider);
-      if (s != null) {
-        unawaited(
-          ref.read(screenCacheProvider).write(
-            cacheKey,
-            id,
-            <Map<String, dynamic>>[s.toCacheJson()],
-          ),
-        );
+  Future<CompanionStatus?> _read([String? userId]) {
+    final pending = _reading;
+    if (pending != null) return pending;
+    late final Future<CompanionStatus?> run;
+    run = () async {
+      try {
+        final s = await ref
+            .read(companionRemoteProvider)
+            .status()
+            .timeout(actionTimeout);
+        if (!ref.mounted) return s;
+        final id = userId ?? ref.read(sessionControllerProvider);
+        if (s != null) {
+          unawaited(
+            ref.read(screenCacheProvider).write(
+              cacheKey,
+              id,
+              <Map<String, dynamic>>[s.toCacheJson()],
+            ),
+          );
+        }
+        return s;
+      } on Object catch (e) {
+        debugPrint('[companion] status failed: $e');
+        return null;
+      } finally {
+        if (identical(_reading, run)) _reading = null;
       }
-      return s;
-    } on Object catch (e) {
-      debugPrint('[companion] status failed: $e');
-      return null;
-    }
+    }();
+    _reading = run;
+    return run;
   }
 
   /// Reads the server again — after a log, a scan, or coming back to the app.
   Future<void> refresh() async {
     final s = await _read();
+    if (!ref.mounted) return;
     if (s != null) state = AsyncData<CompanionStatus?>(s);
   }
 
@@ -92,10 +111,11 @@ class CompanionController extends AsyncNotifier<CompanionStatus?> {
   /// The celebration was shown; it will not be shown again.
   Future<void> acknowledge() async {
     try {
-      await ref.read(companionRemoteProvider).ack();
+      await ref.read(companionRemoteProvider).ack().timeout(actionTimeout);
     } on Object catch (e) {
       debugPrint('[companion] ack failed: $e');
     }
+    if (!ref.mounted) return;
     final s = state.value;
     if (s != null) {
       state = AsyncData<CompanionStatus?>(
@@ -144,12 +164,12 @@ class CompanionController extends AsyncNotifier<CompanionStatus?> {
   Future<CompanionResult> _act(Future<CompanionResult> Function() call) async {
     CompanionResult r;
     try {
-      r = await call();
+      r = await call().timeout(actionTimeout);
     } on Object catch (e) {
       debugPrint('[companion] action failed: $e');
       return (ok: false, reason: 'offline', missing: null);
     }
-    if (r.ok) await refresh();
+    if (r.ok && ref.mounted) await refresh();
     return r;
   }
 }

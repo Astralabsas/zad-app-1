@@ -958,82 +958,94 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                     onPanUpdate: (d) => _move(d, room),
                     onPanEnd: (_) => _drop(),
                     onPanCancel: _drop,
-                    child: AnimatedBuilder(
-                      animation: Listenable.merge(<Listenable>[
-                        _bob,
-                        _hop,
-                        _act,
-                      ]),
-                      builder: (_, child) {
-                        final bob = _dragging
-                            ? 0.0
-                            : -4 + 8 * Curves.easeInOut.transform(_bob.value);
-                        // A hop on landing: up and back, a small squash.
-                        final hop = math.sin(_hop.value * math.pi);
-                        final breathe = 0.85 + 0.15 * _bob.value;
-                        final t = _act.value;
-                        // Two knocks: twice up against the glass.
-                        final knock = _hiding
-                            ? 0.0
-                            : math.max(0, math.sin(t * math.pi * 4)).toDouble();
-                        // Out past the nearer side, a beat, and back.
-                        final gone = _hiding
-                            ? (math.min(t, 1 - t) / 0.35).clamp(0.0, 1.0)
-                            : 0.0;
-                        final aside =
-                            (_at.dx < 0.5 ? -1 : 1) * box * 0.85 * gone;
-                        return Stack(
-                          alignment: Alignment.center,
-                          clipBehavior: Clip.none,
-                          children: <Widget>[
-                            // The glow on the floor, in the mood's colour.
-                            Positioned(
-                              bottom: 0,
-                              child: IgnorePointer(
-                                child: Container(
-                                  width: widget.size * 0.8 * breathe,
-                                  height: ZadSpacing.md,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(
-                                      ZadRadii.card,
-                                    ),
-                                    boxShadow: <BoxShadow>[
-                                      BoxShadow(
-                                        color: glow.withValues(alpha: 0.55),
-                                        blurRadius: 18,
-                                        spreadRadius: 2,
+                    child: RepaintBoundary(
+                      child: AnimatedBuilder(
+                        animation: Listenable.merge(<Listenable>[
+                          _bob,
+                          _hop,
+                          _act,
+                        ]),
+                        builder: (_, child) {
+                          final bob = _dragging
+                              ? 0.0
+                              : -4 + 8 * Curves.easeInOut.transform(_bob.value);
+                          // A hop on landing: up and back, a small squash.
+                          final hop = math.sin(_hop.value * math.pi);
+                          final breathe = 0.85 + 0.15 * _bob.value;
+                          final t = _act.value;
+                          // Two knocks: twice up against the glass.
+                          final knock = _hiding
+                              ? 0.0
+                              : math.max(0, math.sin(t * math.pi * 4))
+                                  .toDouble();
+                          // Out past the nearer side, a beat, and back.
+                          final gone = _hiding
+                              ? (math.min(t, 1 - t) / 0.35).clamp(0.0, 1.0)
+                              : 0.0;
+                          final aside =
+                              (_at.dx < 0.5 ? -1 : 1) * box * 0.85 * gone;
+                          return Stack(
+                            alignment: Alignment.center,
+                            clipBehavior: Clip.none,
+                            children: <Widget>[
+                              // The glow on the floor, in the mood's colour.
+                              Positioned(
+                                bottom: 0,
+                                child: IgnorePointer(
+                                  child: Transform.scale(
+                                    scaleX: breathe,
+                                    child: RepaintBoundary(
+                                      child: Container(
+                                        width: widget.size * 0.8,
+                                        height: ZadSpacing.md,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            ZadRadii.card,
+                                          ),
+                                          boxShadow: <BoxShadow>[
+                                            BoxShadow(
+                                              color: glow.withValues(
+                                                alpha: 0.55,
+                                              ),
+                                              blurRadius: 18,
+                                              spreadRadius: 2,
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            Transform.translate(
-                              key: const ValueKey<String>('pet-floating-body'),
-                              offset: Offset(aside, bob - 18 * hop),
-                              child: Transform.rotate(
-                                angle: _lean,
-                                child: Transform.scale(
-                                  scale: _dragging
-                                      ? 1.12
-                                      : 1 + 0.06 * hop + 0.22 * knock,
-                                  child: child,
+                              Transform.translate(
+                                key: const ValueKey<String>(
+                                  'pet-floating-body',
+                                ),
+                                offset: Offset(aside, bob - 18 * hop),
+                                child: Transform.rotate(
+                                  angle: _lean,
+                                  child: Transform.scale(
+                                    scale: _dragging
+                                        ? 1.12
+                                        : 1 + 0.06 * hop + 0.22 * knock,
+                                    child: child,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        );
-                      },
-                      child: CompanionHeaderPet(
-                        key: _pet,
-                        gaze: _gaze,
-                        size: widget.size,
-                        bubbleBeside: true,
-                        onOpenVoice: widget.onOpenVoice,
-                        host: widget.host,
-                        onTalking: (v) {
-                          if (mounted) setState(() => _talking = v);
+                            ],
+                          );
                         },
+                        child: CompanionHeaderPet(
+                          key: _pet,
+                          gaze: _gaze,
+                          size: widget.size,
+                          bubbleBeside: true,
+                          onOpenVoice: widget.onOpenVoice,
+                          host: widget.host,
+                          onTalking: (v) {
+                            if (mounted) setState(() => _talking = v);
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -1114,43 +1126,49 @@ class _HeaderBubble extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween<double>(begin: 0.85, end: 1),
-    duration: ZadDuration.enter,
-    curve: ZadCurves.springy,
-    builder: (_, s, child) => Transform.scale(
-      scale: s,
-      alignment: compact
-          ? (rtl ? Alignment.bottomLeft : Alignment.bottomRight)
-          : (rtl ? Alignment.topLeft : Alignment.topRight),
-      child: child,
-    ),
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: maxWidth),
-      child: Material(
-        color: ZadColors.surface,
-        elevation: 3,
-        shadowColor: ZadColors.shadowSpot,
-        borderRadius: BorderRadius.circular(ZadRadii.card),
-        child: InkWell(
-          key: const ValueKey<String>('pet-header-bubble'),
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.85, end: 1),
+      duration: still ? Duration.zero : ZadDuration.enter,
+      curve: ZadCurves.springy,
+      builder: (_, s, child) => Transform.scale(
+        scale: s,
+        alignment: compact
+            ? (rtl ? Alignment.bottomLeft : Alignment.bottomRight)
+            : (rtl ? Alignment.topLeft : Alignment.topRight),
+        child: child,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Material(
+          color: ZadColors.surface,
+          elevation: 3,
+          shadowColor: ZadColors.shadowSpot,
           borderRadius: BorderRadius.circular(ZadRadii.card),
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? ZadSpacing.sm : ZadSpacing.md,
-              vertical: compact ? ZadSpacing.xs : ZadSpacing.sm,
-            ),
-            child: Text(
-              text,
-              style: (compact ? ZadType.labelMedium : ZadType.bodyMedium)
-                  .copyWith(fontWeight: FontWeight.w600, color: ZadColors.ink),
+          child: InkWell(
+            key: const ValueKey<String>('pet-header-bubble'),
+            borderRadius: BorderRadius.circular(ZadRadii.card),
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? ZadSpacing.sm : ZadSpacing.md,
+                vertical: compact ? ZadSpacing.xs : ZadSpacing.sm,
+              ),
+              child: Text(
+                text,
+                style: (compact ? ZadType.labelMedium : ZadType.bodyMedium)
+                    .copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: ZadColors.ink,
+                    ),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 // ── the care sheet ───────────────────────────────────────────────────────────
@@ -1217,15 +1235,18 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
       if (mounted) setState(() => _reaction = null);
     });
     if (MediaQuery.disableAnimationsOf(context)) return;
+    final added = <_Float>[];
     for (var i = 0; i < 3; i++) {
       final id = ++_floatSeq;
-      setState(() => _floats.add(_Float(id, kind, (i - 1) * 34.0, i * 90)));
-      _floatTimers.add(
-        Timer(Duration(milliseconds: 1100 + i * 90), () {
-          if (mounted) setState(() => _floats.removeWhere((f) => f.id == id));
-        }),
-      );
+      added.add(_Float(id, kind, (i - 1) * 34.0, i * 90));
+      late final Timer t;
+      t = Timer(Duration(milliseconds: 1100 + i * 90), () {
+        _floatTimers.remove(t);
+        if (mounted) setState(() => _floats.removeWhere((f) => f.id == id));
+      });
+      _floatTimers.add(t);
     }
+    setState(() => _floats.addAll(added));
   }
 
   void _feed() {

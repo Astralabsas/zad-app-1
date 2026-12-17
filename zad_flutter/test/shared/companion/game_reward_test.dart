@@ -3,6 +3,7 @@ import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/companion/application/game_round.dart';
 import 'package:zad/shared/companion/data/game_reward_remote.dart';
 import 'package:zad/shared/companion/domain/zad_game.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 
 import 'games_kit.dart';
 
@@ -209,5 +210,24 @@ void main() {
       expect(round.grant, isNull);
       expect(round.busy, isFalse);
     });
+
+    test('doubling error clears busy flag cleanly', () async {
+      final w = GamesWorld(ads: _ThrowingRewarded());
+      final c = await w.container();
+      final round = GameRound(c.read, ZadGame.ball)..end(10);
+      await round.doubleSeeds();
+      expect(round.busy, isFalse);
+      expect(round.doubled, isFalse);
+    });
   });
+}
+
+class _ThrowingRewarded extends FakeRewarded {
+  @override
+  Future<RewardedOutcome> watch({
+    required String userId,
+    AdKind? kind,
+  }) async {
+    throw StateError('ad crash');
+  }
 }

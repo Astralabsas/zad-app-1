@@ -54,13 +54,17 @@ abstract interface class GameRewardClient {
 /// Supabase.
 class SupabaseGameRewardClient implements GameRewardClient {
   /// Over a Supabase client.
-  const new(this._client);
+  const new(this._client, {this.timeout = kScreenReadTimeout});
 
   final SupabaseClient _client;
 
+  /// Bound for each reward RPC.
+  final Duration timeout;
+
   @override
-  Future<Object?> rpc(String fn, Map<String, Object?> params) =>
-      _client.rpc<dynamic>(fn, params: Map<String, dynamic>.of(params));
+  Future<Object?> rpc(String fn, Map<String, Object?> params) => _client
+      .rpc<dynamic>(fn, params: Map<String, dynamic>.of(params))
+      .timeout(timeout);
 }
 
 /// Reports rounds.
