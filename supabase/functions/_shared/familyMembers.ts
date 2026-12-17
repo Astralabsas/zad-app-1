@@ -17,25 +17,71 @@ export const KIN_ROLES: Record<string, readonly string[]> = {
 
 export interface FamilyCandidate {
   userId: string;
+  memberId?: string | null;
   role: string | null;
   name: string;
   /** وافق إن اللي بيسجّل يتابع أدويته. */
   granted: boolean;
-  /** الصلة المحفوظة (zad_member_relations) واللقب، ودور اللي بيسجّل في البيت (لاستنتاج «أخويا»). */
+  /** الصلة المحفوظة (zad_member_relations / zad_person_relations) واللقب، ودور اللي بيسجّل في البيت (لاستنتاج «أخويا»). */
   relation?: string | null;
   label?: string | null;
+  aliases?: readonly string[];
   viewerRole?: string | null;
 }
 
 const asKin = (c: FamilyCandidate) => ({
-  userId: c.userId, name: c.name, relation: c.relation ?? null, label: c.label ?? null, householdRole: c.role,
+  userId: c.userId,
+  name: c.name,
+  relation: c.relation ?? null,
+  label: c.label ?? null,
+  aliases: c.aliases,
+  householdRole: c.role,
 });
 
-/** الصلات اللي [ownerId] حفظها لأفراد عيلته: userId ⇒ {relation,label}. فشل القراية = فاضية. */
-export async function loadRelations(sb: SupabaseClient, ownerId: string): Promise<Map<string, { relation: string; label: string | null }>> {
-  const { data } = await sb.from("zad_member_relations").select("member_id,relation,label").eq("owner_id", ownerId);
-  return new Map(((data ?? []) as Array<{ member_id: string; relation: string; label: string | null }>)
-    .map((r) => [r.member_id, { relation: r.relation, label: r.label }]));
+type RelEntry = { relation: string; label: string | null };
+
+/** الصلات اللي [ownerId] حفظها لأفراد عيلته من zad_member_relations وzad_person_relations: userId ⇒ {relation,label}. */
+export async function loadRelations(
+  sb: SupabaseClient,
+  ownerId: string,
+  familyIds?: readonly string[],
+): Promise<Map<string, RelEntry>> {
+  const out = new Map<string, RelEntry>();
+  try {
+    let families = familyIds ? [...familyIds] : [];
+    if (!familyIds) {
+      const { data: mine } = await sb.from("family_members").select("family_id").eq("user_id", ownerId);
+      families = ((mine ?? []) as Array<{ family_id: string }>).map((m) => m.family_id).filter(Boolean);
+    }
+    const [mrRes, personsRes] = await Promise.all([
+      sb.from("zad_member_relations").select("member_id,relation,label").eq("owner_id", ownerId),
+      families.length > 0
+        ? sb.from("zad_persons").select("id,display_name,linked_user_id").in("household_id", families).is("archived_at", null)
+        : Promise.resolve({ data: [] }),
+    ]);
+    const persons = ((personsRes as { data?: unknown[] | null })?.data ?? []) as Array<{
+      id: string; display_name?: string | null; linked_user_id?: string | null;
+    }>;
+    const viewer = persons.find((p) => p.linked_user_id === ownerId);
+    if (viewer) {
+      const { data: prRows } = await sb.from("zad_person_relations")
+        .select("person_id,relation,label").eq("viewer_person_id", viewer.id);
+      const personById = new Map(persons.map((p) => [p.id, p]));
+      for (const pr of ((prRows ?? []) as Array<{ person_id: string; relation: string; label?: string | null }>)) {
+        const target = personById.get(pr.person_id);
+        if (!target?.linked_user_id || target.linked_user_id === ownerId) continue;
+        out.set(target.linked_user_id, {
+          relation: pr.relation,
+          label: pr.label ?? target.display_name ?? null,
+        });
+      }
+    }
+    for (const mr of ((mrRes.data ?? []) as Array<{ member_id: string; relation: string; label: string | null }>)) {
+      const prev = out.get(mr.member_id);
+      out.set(mr.member_id, { relation: mr.relation, label: mr.label ?? prev?.label ?? null });
+    }
+  } catch { /* فشل القراية = الصلات المتاحة بس */ }
+  return out;
 }
 
 /**
@@ -55,32 +101,69 @@ export async function familyMedicineCandidates(sb: SupabaseClient, senderId: str
   const { data: mine } = await sb.from("family_members").select("family_id").eq("user_id", senderId);
   const families = ((mine ?? []) as Array<{ family_id: string }>).map((m) => m.family_id);
   if (families.length === 0) return [];
-  const { data: members } = await sb.from("family_members").select("user_id,alias").in("family_id", families)
+  const { data: members } = await sb.from("family_members").select("id,user_id,alias").in("family_id", families)
     .neq("user_id", senderId);
-  const rows = (members ?? []) as Array<{ user_id: string; alias: string | null }>;
+  const rows = (members ?? []) as Array<{ id?: string; user_id: string; alias: string | null }>;
   if (rows.length === 0) return [];
-  const ids = [...new Set(rows.map((r) => r.user_id))];
-  const { data: profiles } = await sb.from("zad_customer_profile").select("user_id,household_role,preferred_name")
-    .in("user_id", ids);
-  const [relations, mine2] = await Promise.all([
-    loadRelations(sb, senderId).catch(() => new Map<string, { relation: string; label: string | null }>()),
+  const ids = [...new Set(rows.map((r) => r.user_id).filter(Boolean))];
+  if (ids.length === 0) return [];
+  const [profilesRes, relations, mine2, hhRes, personsRes] = await Promise.all([
+    sb.from("zad_customer_profile").select("user_id,household_role,preferred_name").in("user_id", ids),
+    loadRelations(sb, senderId, families).catch(() => new Map<string, RelEntry>()),
     sb.from("zad_customer_profile").select("household_role").eq("user_id", senderId).maybeSingle(),
+    sb.from("zad_household_members").select("id,display_name,relation,linked_user_id,family_member_id,person_id")
+      .eq("user_id", senderId).is("archived_at", null),
+    sb.from("zad_persons").select("id,display_name,linked_user_id").in("household_id", families).is("archived_at", null),
   ]);
+  const profiles = (profilesRes as { data?: unknown[] | null })?.data;
   const viewerRole = ((mine2.data as { household_role?: string | null } | null)?.household_role) ?? null;
   const profileOf = new Map(((profiles ?? []) as Array<{ user_id: string; household_role: string | null; preferred_name: string | null }>)
     .map((p) => [p.user_id, p]));
+  const persons = ((personsRes as { data?: unknown[] | null })?.data ?? []) as Array<{
+    id: string; display_name?: string | null; linked_user_id?: string | null;
+  }>;
+  const personUserById = new Map(persons.filter((p) => p.linked_user_id).map((p) => [p.id, p.linked_user_id as string]));
+  const personByUserId = new Map(persons.filter((p) => p.linked_user_id).map((p) => [p.linked_user_id as string, p]));
+  const memberUserById = new Map(rows.filter((r) => r.id).map((r) => [r.id as string, r.user_id]));
+  const householdByUser = new Map<string, Array<{ display_name?: string | null; relation?: string | null }>>();
+  for (const h of ((hhRes as { data?: unknown[] | null })?.data ?? []) as Array<{
+    display_name?: string | null; relation?: string | null;
+    linked_user_id?: string | null; family_member_id?: string | null; person_id?: string | null;
+  }>) {
+    const uid = h.linked_user_id ??
+      (h.family_member_id ? memberUserById.get(h.family_member_id) : undefined) ??
+      (h.person_id ? personUserById.get(h.person_id) : undefined);
+    if (!uid || uid === senderId) continue;
+    const list = householdByUser.get(uid) ?? [];
+    list.push(h);
+    householdByUser.set(uid, list);
+  }
   const out: FamilyCandidate[] = [];
   for (const id of ids) {
     const { data: granted } = await sb.rpc("zad_family_share_granted", { p_viewer: senderId, p_owner: id, p_scope: "medicines" });
     const p = profileOf.get(id);
-    const alias = rows.find((r) => r.user_id === id)?.alias ?? "";
+    const memberRow = rows.find((r) => r.user_id === id);
+    const alias = memberRow?.alias ?? "";
+    const person = personByUserId.get(id);
+    const hhList = householdByUser.get(id) ?? [];
+    const rel = relations.get(id);
+    const hhRel = hhList.find((h) => h.relation)?.relation ?? null;
+    const hhName = hhList.map((h) => (h.display_name ?? "").trim()).find(Boolean) ?? "";
+    const primaryName = (p?.preferred_name ?? "").trim() || (person?.display_name ?? "").trim() || hhName || alias.trim() || "فرد من العيلة";
+    const aliases = [...new Set(
+      [p?.preferred_name, person?.display_name, ...hhList.map((h) => h.display_name), alias, rel?.label]
+        .map((x) => (x ?? "").trim())
+        .filter((x) => x && x !== "فرد من العيلة" && x !== primaryName),
+    )];
     out.push({
       userId: id,
+      memberId: memberRow?.id ?? null,
       role: p?.household_role ?? null,
-      name: (p?.preferred_name ?? "").trim() || alias.trim() || "فرد من العيلة",
+      name: primaryName,
       granted: granted === true,
-      relation: relations.get(id)?.relation ?? null,
-      label: relations.get(id)?.label ?? null,
+      relation: rel?.relation ?? hhRel ?? null,
+      label: rel?.label ?? null,
+      ...(aliases.length ? { aliases } : {}),
       viewerRole,
     });
   }
