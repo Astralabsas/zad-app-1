@@ -48,6 +48,7 @@ import { conversationProfile } from "../../supabase/functions/zad-brain/persona.
 import {
   buildCandidates,
   commitmentCandidates,
+  paydayCandidate,
   pickBackupMember,
 } from "../../supabase/functions/zad-brain/awareWiring.ts";
 import {
@@ -196,6 +197,8 @@ function createFamilySimEnv(now = new Date("2026-12-17T10:00:00Z")): SimEnv {
       },
     ],
     app_notifications: [],
+    zad_family_council_sessions: [],
+    zad_family_council_votes: [],
   };
 
   const intents: Array<{ kind: string; userId: string; rowId: string }> = [];
@@ -236,10 +239,25 @@ function createFamilySimEnv(now = new Date("2026-12-17T10:00:00Z")): SimEnv {
       };
       return b;
     };
-    b.upsert = (row: Row | Row[]) => {
-      const list = (Array.isArray(row) ? row : [row]).map((r) => ({ id: crypto.randomUUID(), ...r }));
-      (tables[table] ??= []).push(...list);
-      pending = list;
+    b.upsert = (row: Row | Row[], opts?: { onConflict?: string }) => {
+      const tbl = (tables[table] ??= []);
+      const conflictKeys = (opts?.onConflict ?? "").split(",").map((k) => k.trim()).filter(Boolean);
+      const list = Array.isArray(row) ? row : [row];
+      const out: Row[] = [];
+      for (const item of list) {
+        const hit = conflictKeys.length
+          ? tbl.find((r) => conflictKeys.every((k) => r[k] === item[k]))
+          : undefined;
+        if (hit) {
+          Object.assign(hit, item);
+          out.push(hit);
+        } else {
+          const created = { id: crypto.randomUUID(), ...item };
+          tbl.push(created);
+          out.push(created);
+        }
+      }
+      pending = out;
       return b;
     };
     b.then = (ok: (v: unknown) => unknown) => {
@@ -345,6 +363,21 @@ function createFamilySimEnv(now = new Date("2026-12-17T10:00:00Z")): SimEnv {
           (tables.zad_transactions ??= []).push(row);
           intents.push({ kind: "transaction.logged", userId: uid, rowId: row.id });
           return Promise.resolve({ data: { ok: true, duplicate: false, row_id: row.id, payload: { after: row } }, error: null });
+        }
+        if (it.kind === "settings.cycle_start_set") {
+          const u = (tables.zad_users ?? []).find((r) => r.id === uid);
+          if (!u) return Promise.resolve({ data: { ok: false, reason: "user_not_found" }, error: null });
+          u.cycle_start_day = p.day;
+          intents.push({ kind: "settings.cycle_start_set", userId: uid, rowId: uid });
+          return Promise.resolve({ data: { ok: true, duplicate: false, row_id: uid, payload: { after: { cycle_start_day: p.day } } }, error: null });
+        }
+        if (it.kind === "money.limit_set") {
+          const u = (tables.zad_users ?? []).find((r) => r.id === uid);
+          if (!u) return Promise.resolve({ data: { ok: false, reason: "user_not_found" }, error: null });
+          u.monthly_limit = p.amount;
+          u.limit_confirmed_at = todayIso;
+          intents.push({ kind: "money.limit_set", userId: uid, rowId: uid });
+          return Promise.resolve({ data: { ok: true, duplicate: false, row_id: uid, payload: { after: { monthly_limit: p.amount } } }, error: null });
         }
       }
       return Promise.resolve({ data: null, error: null });
@@ -687,4 +720,128 @@ Deno.test("Persona 4 (الابن يوسف): CHILD_BLOCKED_TOOLS enforced and min
       assert(!verdict.reason.includes("حساب طفل"), `${safeTool} was wrongly blocked for child: ${verdict.reason}`);
     }
   }
+});
+
+// ============================================================================
+// Scenario 10 (4.29): Payday Cycle Reset via One Door (start_new_budget_cycle)
+// ============================================================================
+
+Deno.test("Scenario 10 (4.29): payday cycle reset updates cycle_start_day & monthly_limit via One Door only", async () => {
+  const now = new Date("2026-12-17T10:00:00Z");
+  const env = createFamilySimEnv(now);
+
+  // Payday candidate triggers when a salary income arrives within last 3 days
+  const salaryTxns = [
+    { amount: 25000, is_expense: false, created_at: "2026-10-17T09:00:00Z", category: "راتب", transfer_to: null },
+    { amount: 25000, is_expense: false, created_at: "2026-11-17T09:00:00Z", category: "راتب", transfer_to: null },
+    { amount: 35000, is_expense: false, created_at: "2026-12-16T09:00:00Z", category: "راتب", transfer_to: null },
+  ];
+  const payCands = paydayCandidate(salaryTxns, 1, "2026-11-17T09:00:00Z", now);
+  assertEquals(payCands.length, 1);
+  assertEquals(payCands[0].kind, "money");
+  assert(payCands[0].alternatives.length > 0);
+
+  // Dad resets cycle via One Door
+  const reply = await runTool(
+    env.sb,
+    DAD_ID,
+    "start_new_budget_cycle",
+    { cycle_start_day: 25, monthly_limit: 35000 },
+    { now_local: { date: "2026-12-17" } },
+    freshContext(DAD_ID),
+    { source: "app_chat", runId: "sim-payday-1" },
+  );
+  assertStringIncludes(reply, "25");
+  assertStringIncludes(reply, "35000");
+  assertEquals(env.intents.map((i) => i.kind), ["settings.cycle_start_set", "money.limit_set"]);
+  const dadUser = env.tables.zad_users.find((u) => u.id === DAD_ID);
+  assertEquals(dadUser?.cycle_start_day, 25);
+  assertEquals(dadUser?.monthly_limit, 35000);
+
+  // Minor is blocked from resetting budget cycle
+  const kidSnap = await buildSnapshot(env.sb, KID_ID);
+  const kidReply = await runTool(
+    env.sb,
+    KID_ID,
+    "start_new_budget_cycle",
+    { cycle_start_day: 25 },
+    kidSnap,
+    freshContext(KID_ID),
+    { source: "app_chat", runId: "sim-payday-kid" },
+  );
+  assertStringIncludes(kidReply, "حساب طفل");
+});
+
+// ============================================================================
+// Scenario 11 (4.26): 4-Member Family Council Session & Minor Veto Guard
+// ============================================================================
+
+Deno.test("Scenario 11 (4.26): 4-member Family Council enforces minor veto guard on money topic and resolves via councilMerge", async () => {
+  const env = createFamilySimEnv();
+  const scope = { source: "app_chat", runId: "sim-council-1" } as const;
+
+  // 1. Dad opens a money-domain council session
+  const openRes = JSON.parse(await runTool(
+    env.sb,
+    DAD_ID,
+    "family_council",
+    {
+      action: "open",
+      topic: "ميزانية رحلة الشتاء",
+      domain: "money",
+      options: ["رحلة الغردقة", "رحلة الإسكندرية"],
+    },
+    {},
+    freshContext(DAD_ID),
+    scope,
+  ));
+  assertEquals(openRes.ok, true);
+  const sessionId = openRes.session_id as string;
+
+  // 2. Child Youssef attempts veto on money topic -> refused by minor-veto guard
+  const kidVeto = await runTool(
+    env.sb,
+    KID_ID,
+    "family_council",
+    {
+      action: "vote",
+      session_id: sessionId,
+      option: "رحلة الغردقة",
+      score: -1,
+      veto: true,
+    },
+    {},
+    freshContext(KID_ID),
+    scope,
+  );
+  assertStringIncludes(kidVeto, "مرفوض:");
+  assertEquals(env.tables.zad_family_council_votes.length, 0);
+
+  // 3. All 4 members cast valid non-veto votes
+  await runTool(env.sb, KID_ID, "family_council", { action: "vote", session_id: sessionId, option: "رحلة الغردقة", score: -0.6, veto: false }, {}, freshContext(KID_ID), scope);
+  await runTool(env.sb, DAD_ID, "family_council", { action: "vote", session_id: sessionId, option: "رحلة الغردقة", score: 0.9, veto: false }, {}, freshContext(DAD_ID), scope);
+  await runTool(env.sb, MOM_ID, "family_council", { action: "vote", session_id: sessionId, option: "رحلة الغردقة", score: 0.6, veto: false }, {}, freshContext(MOM_ID), scope);
+  await runTool(env.sb, BRO_ID, "family_council", { action: "vote", session_id: sessionId, option: "رحلة الإسكندرية", score: 0.8, veto: false }, {}, freshContext(BRO_ID), scope);
+  await runTool(env.sb, DAD_ID, "family_council", { action: "vote", session_id: sessionId, option: "رحلة الإسكندرية", score: 0.2, veto: false }, {}, freshContext(DAD_ID), scope);
+
+  // 4. Dad resolves with caregiver weight defaults (Dad=2, Mom=1, Kareem=1, Youssef=0.5)
+  //    "رحلة الغردقة":      2*0.9 + 1*0.6 + 0.5*(-0.6) = 1.8 + 0.6 - 0.3 = 2.1
+  //    "رحلة الإسكندرية":  2*0.2 + 1*0.8 = 1.2
+  const resolved = JSON.parse(await runTool(
+    env.sb,
+    DAD_ID,
+    "family_council",
+    { action: "resolve", session_id: sessionId },
+    {},
+    freshContext(DAD_ID),
+    scope,
+  ));
+  assertEquals(resolved.ok, true);
+  assertEquals(resolved.verdict.option, "رحلة الغردقة");
+  assertEquals(resolved.verdict.total, 2.1);
+  assertEquals(resolved.verdict.unhappy, [KID_ID]);
+  assertEquals(resolved.weights[DAD_ID], 2);
+  assertEquals(resolved.weights[MOM_ID], 1);
+  assertEquals(resolved.weights[BRO_ID], 1);
+  assertEquals(resolved.weights[KID_ID], 0.5);
 });

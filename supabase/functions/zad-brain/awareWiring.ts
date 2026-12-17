@@ -498,11 +498,11 @@ export function moneyForesight(txns: Txn[], balance: number, now: Date): Candida
 }
 const incomesOf = (txns: Txn[]) => txns.filter((x) => x.is_expense === false && Number(x.amount) > 0 && !x.transfer_to);
 
-/** 4.29: القبض نزل قريب → نبدأ شهر جديد؟ الأداة اللي تفتح دورة/رصيد بداية مش موجودة في الشات، فالبدائل بس توجّه اليوزر يقول لزاد. مابيكتبش فلوس. */
+/** 4.29: القبض نزل قريب → نبدأ شهر جديد؟ الأداة `start_new_budget_cycle` موجودة الآن لفتح الدورة الجديدة وتحديد رصيد البداية عبر الباب الوحيد عند تأكيد العميل. */
 export function paydayCandidate(txns: Txn[], cycleDay: number | null, anchoredAt: string | null, now: Date): Candidate[] {
   const inc = incomesOf(txns).map((x) => ({ amount: Number(x.amount), created_at: x.created_at }));
   const h = paydayHint(inc, cycleDay, anchoredAt, now);
-  return h ? [{ key: `payday:${h.at.slice(0, 10)}`, kind: "money", text: `القبض نزل (${nf(h.amount)}). نبدأ شهر جديد ونرتّب الخطط عليه؟`, value: 0.8, urgency: 0.7, confidence: 0.85, reasons: ["دخل كبير نزل في آخر ٣ أيام"], alternatives: ["قول لزاد «ابدأ شهر جديد» أو «رصيدي دلوقتي كذا»"] }] : [];
+  return h ? [{ key: `payday:${h.at.slice(0, 10)}`, kind: "money", text: `القبض نزل (${nf(h.amount)}). نبدأ شهر جديد ونرتّب الخطط عليه؟`, value: 0.8, urgency: 0.7, confidence: 0.85, reasons: ["دخل كبير نزل في آخر ٣ أيام"], alternatives: ["ابدأ دورة الميزانية الجديدة وحدد رصيد البداية مع زاد"] }] : [];
 }
 
 /** 4.18: دخل من غير اسم ولا فئة (مش القبض) → سؤال واحد «جه منين؟». مفيش تاريخ رصيد، فالفجوة على جانب الدخل بس؛ يتوسّع لما يبقى فيه لقطات رصيد. */

@@ -279,6 +279,17 @@ export const TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "start_new_budget_cycle",
+    description: "ابدأ دورة ميزانية/شهر جديد عند نزول الراتب: يظبط يوم بداية الدورة (cycle_start_day من ١ لـ٣١، اختياري) ويظبط رصيد البداية لو العميل ذكره (monthly_limit > 0، اختياري) عبر الباب الوحيد.",
+    input_schema: {
+      type: "object",
+      properties: {
+        cycle_start_day: { type: "number", description: "يوم بداية الدورة من ١ لـ٣١ (اختياري — الافتراضي يوم الدورة الحالي أو يوم النهارده)" },
+        monthly_limit: { type: "number", description: "رصيد البداية الجديد > ٠ لو العميل قاله (اختياري)" },
+      },
+    },
+  },
+  {
     name: "confirm_obligation",
     description: "بعد ما العميل يأكد بـ(أيوة) على سؤال التزام ثابت (obligation_detection) — سجّل الالتزام (إيجار/قسط/دين...) عشان يتحسب في رقم \"متاح\". لو obligation_detection.provider مضبوط (تابي/تمارة/فاليو) اسأل العميل كام قسط في الخطة قبل ما تنادي الأداة دي وابعت الرقم في total_installments — من غيره مش هينفع نربط دفعات الشهور الجاية بالخطة دي أوتوماتيك.",
     input_schema: {
@@ -288,6 +299,25 @@ export const TOOLS: ToolDef[] = [
         total_installments: { type: "number", description: "عدد أقساط خطة تابي/تمارة/فاليو لو العميل قاله. سيبها فاضية لو مش متأكد — متخترعش رقم." },
       },
       required: ["kind"],
+    },
+  },
+  {
+    name: "family_council",
+    description: "مجلس العيلة لحسم قرار عائلي متعدد الأعضاء (open/vote/resolve) عبر councilMerge: يفتح جلسة، يسجّل أصوات الأعضاء بدرجة -١..١ أو فيتو (مع منع فيتو القاصر في المواضيع المالية والطبية)، ويحسم النتيجة بأوزان مقدمي الرعاية.",
+    input_schema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["open", "vote", "resolve"] },
+        session_id: { type: "string", description: "مطلوب في vote و resolve" },
+        topic: { type: "string", description: "عنوان القرار في open" },
+        domain: { type: "string", description: "general | financial | money | medical | schedule" },
+        options: { type: "array", items: { type: "string" }, description: "من ٢ لـ٦ اختيارات في open" },
+        option: { type: "string", description: "الاختيار المصوَّت له في vote" },
+        score: { type: "number", description: "تفضيل من -١ لـ١ في vote" },
+        veto: { type: "boolean", description: "فيتو في vote (ممنوع للقاصر في المالي والطبي)" },
+        weights: { type: "object", description: "أوزان إضافية اختيارية في resolve" },
+      },
+      required: ["action"],
     },
   },
 ];

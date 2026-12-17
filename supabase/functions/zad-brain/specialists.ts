@@ -266,6 +266,8 @@ const CASH_SPEND_INTENT = /(دفعت|صرفت|سددت)\s.{0,30}[0-9٠-٩].{0,25
 // ومانداش set_monthly_limit (التقييم الليلي ٢٠٢٦-١٠-٢٦). لازم فعل + الميزانية/الكارت + رقم، فسؤال
 // «كم باقي من الميزانية؟» و«صرفت أكتر من الميزانية» مايعدّوش.
 const LIMIT_AMOUNT = "([0-9٠-٩]|صفر|الف|الفين|مليون)";
+const PAYDAY_CYCLE_INTENT = /(ابد[اأ]|افتح|رتب|نبدا|نفتح).{0,25}(شهر جديد|دوره جديده|دوره ميزانيه|دوره الراتب)|دوره الميزانيه الجديده/;
+const FAMILY_COUNCIL_INTENT = /مجلس العيل|تصويت العيل|ناخد راي العيل|نحسم القرار|family council/;
 const LIMIT_INTENT = new RegExp(
   `(خلي|خليه|خليها|خليلي|خل|غير|غيري|غيرلي|عدل|عدلي|عدللي|ظبط|اظبط|اضبط|حط|حطي|زود|قلل|نزل|ارفع|صير|سوي)\\s.{0,20}(ميزاني|الكارت|رصيدي).{0,25}${LIMIT_AMOUNT}|` +
     `(ميزاني|الكارت|رصيدي).{0,15}(خليه|خليها|خلي|غيره|غيرها|عدله|عدلها)\\s.{0,15}${LIMIT_AMOUNT}|` +
@@ -387,6 +389,8 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (CASH_WITHDRAW_INTENT.test(norm)) tools.push("log_cash_withdrawal");
   if (CASH_SPEND_INTENT.test(norm)) tools.push("log_cash_spend");
   if (LIMIT_INTENT.test(norm)) tools.push("set_monthly_limit");
+  if (PAYDAY_CYCLE_INTENT.test(norm)) tools.push("start_new_budget_cycle");
+  if (FAMILY_COUNCIL_INTENT.test(norm)) tools.push("family_council");
   if (CATEGORY_CAP_INTENT.test(norm)) tools.push("set_category_budget");
   if (MEDICINE_ADD_INTENT.test(norm)) tools.push("add_pharmacy_item");
   else if (SHOPPING_ADD_INTENT.test(norm)) tools.push("add_shopping_item");
@@ -591,7 +595,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
-    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "handover_card", "relay_to_partner", "ask_partner_pantry", "set_family_relation",
+    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "handover_card", "relay_to_partner", "ask_partner_pantry", "set_family_relation",
     "set_life_circumstance", "end_life_circumstance",
   ],
   home: [

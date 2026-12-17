@@ -81,6 +81,38 @@ Deno.test("the profile's pay day syncs the cycle through the door, on its own ke
   assertEquals(directWrites.filter((w) => w.startsWith("zad_users")), []);
 });
 
+Deno.test("start_new_budget_cycle mutates only through One Door (settings.cycle_start_set + optional money.limit_set)", async () => {
+  const { sb, intents, directWrites } = fakeDb(okDoor);
+  const reply = await run(sb, "start_new_budget_cycle", { cycle_start_day: 28, monthly_limit: 15000 });
+  assertStringIncludes(reply, "28");
+  assertStringIncludes(reply, "15000");
+  assertEquals(intents.map((i) => [i.kind, i.payload]), [
+    ["settings.cycle_start_set", { day: 28 }],
+    ["money.limit_set", { amount: 15000 }],
+  ]);
+  assert(String(intents[0].client_event_id).includes("start_new_budget_cycle:cycle"));
+  assert(String(intents[1].client_event_id).includes("start_new_budget_cycle:limit"));
+  assertEquals(directWrites.filter((w) => w.startsWith("zad_users")), []);
+
+  // Without cycle_start_day or monthly_limit, defaults cleanly to existing cycle_start_day (1 from fakeDb) and sends only cycle intent
+  const d2 = fakeDb(okDoor);
+  const r2 = await run(d2.sb, "start_new_budget_cycle", {});
+  assertStringIncludes(r2, "1");
+  assertEquals(d2.intents.map((i) => [i.kind, i.payload]), [
+    ["settings.cycle_start_set", { day: 1 }],
+  ]);
+  assertEquals(d2.directWrites.filter((w) => w.startsWith("zad_users")), []);
+
+  // Invalid day or limit rejected before touching DB or One Door
+  const d3 = fakeDb(okDoor);
+  const badDay = await run(d3.sb, "start_new_budget_cycle", { cycle_start_day: 35 });
+  const badLimit = await run(d3.sb, "start_new_budget_cycle", { cycle_start_day: 10, monthly_limit: -50 });
+  assertStringIncludes(badDay, "مرفوض");
+  assertStringIncludes(badLimit, "مرفوض");
+  assertEquals(d3.intents, []);
+  assertEquals(d3.directWrites, []);
+});
+
 Deno.test("goal tools: set, cancel, progress, start and stop all go through the door", async () => {
   const { sb, intents, directWrites } = fakeDb(okDoor, { activeChallenge: false });
   const out = [];

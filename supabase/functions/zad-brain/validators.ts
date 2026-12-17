@@ -155,6 +155,26 @@ export const validateConfirmCycleStart: Validator = (input, snap, ctx) => {
   return { ok: true };
 };
 
+export const validateStartNewBudgetCycle: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["start_new_budget_cycle"] ?? 0) >= 1) return { ok: false, reason: "دورة جديدة واحدة بس في المرة" };
+  if (input?.cycle_start_day !== undefined && input?.cycle_start_day !== null) {
+    const d = input.cycle_start_day;
+    if (typeof d !== "number" || !Number.isInteger(d) || d < 1 || d > 31) {
+      return { ok: false, reason: "cycle_start_day لازم يكون رقم صحيح بين ١ و٣١" };
+    }
+  }
+  if (input?.monthly_limit !== undefined && input?.monthly_limit !== null) {
+    const lim = input.monthly_limit;
+    if (typeof lim !== "number" || !Number.isFinite(lim) || lim <= 0) {
+      return { ok: false, reason: "monthly_limit لازم يكون رقم موجب أكبر من صفر" };
+    }
+    if (lim > 100_000_000) {
+      return { ok: false, reason: "الرقم ده غير منطقي كرصيد بداية" };
+    }
+  }
+  return { ok: true };
+};
+
 const OBLIGATION_KINDS = ["rent", "installment", "debt", "tuition", "utility", "other"];
 
 export const validateConfirmObligation: Validator = (input, snap, ctx) => {
@@ -902,6 +922,40 @@ export const validateAskPartnerPantry: Validator = (input, _snap, ctx) => {
   return { ok: true };
 };
 
+export const validateFamilyCouncil: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["family_council"] ?? 0) >= 3) return { ok: false, reason: "٣ عمليات مجلس عيلة في المرة بالكتير" };
+  const action = str(input?.action);
+  if (!["open", "vote", "resolve"].includes(action)) {
+    return { ok: false, reason: "action لازم يكون open أو vote أو resolve" };
+  }
+  if (action === "open") {
+    const topic = str(input?.topic);
+    if (topic.length < 2 || topic.length > 200) {
+      return { ok: false, reason: "topic لازم يكون من ٢ لـ٢٠٠ حرف" };
+    }
+    const opts = Array.isArray(input?.options)
+      ? [...new Set(input.options.map((x: unknown) => str(x)).filter(Boolean))]
+      : [];
+    if (opts.length < 2 || opts.length > 6) {
+      return { ok: false, reason: "options لازم يحتوي من ٢ لـ٦ اختيارات مختلفة" };
+    }
+    return { ok: true };
+  }
+  if (!str(input?.session_id)) {
+    return { ok: false, reason: "session_id مطلوب" };
+  }
+  if (action === "vote") {
+    if (!str(input?.option)) return { ok: false, reason: "option مطلوب" };
+    if (input?.score !== undefined && input?.score !== null) {
+      const s = Number(input.score);
+      if (!Number.isFinite(s) || s < -1 || s > 1) {
+        return { ok: false, reason: "score لازم يكون رقم بين -1 و 1" };
+      }
+    }
+  }
+  return { ok: true };
+};
+
 /** ملاحظة واحدة في اللفة، ولازم تكون من memory اللي العميل شايفها — مش id مهلوس. */
 export const validateDeleteMemory: Validator = (input, snap, ctx) => {
   if ((ctx.counts["delete_memory"] ?? 0) >= 1) return { ok: false, reason: "ملاحظة واحدة في المرة — اسأله عن الباقي" };
@@ -1406,6 +1460,7 @@ export const VALIDATORS: Record<string, Validator> = {
   merge_duplicate_expense: () => ({ ok: true }),
   reconcile_cash_balance: validateReconcileCashBalance,
   confirm_cycle_start: validateConfirmCycleStart,
+  start_new_budget_cycle: validateStartNewBudgetCycle,
   confirm_obligation: validateConfirmObligation,
   add_subscription: validateAddSubscription,
   update_subscription: validateUpdateSubscription,
@@ -1435,6 +1490,7 @@ export const VALIDATORS: Record<string, Validator> = {
   relay_to_partner: validateRelayToPartner,
   ask_partner_pantry: validateAskPartnerPantry,
   set_family_relation: validateSetFamilyRelation,
+  family_council: validateFamilyCouncil,
   plan_gathering: validateGathering("plan_gathering"),
   add_gathering_to_list: validateGathering("add_gathering_to_list"),
   delete_document: validateDeleteDocument,
@@ -1461,10 +1517,10 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "relay_to_partner", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "family_council", "relay_to_partner", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product", "record_care_check",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
-  "reconcile_cash_balance", "confirm_cycle_start", "confirm_obligation",
+  "reconcile_cash_balance", "confirm_cycle_start", "start_new_budget_cycle", "confirm_obligation",
   // المرحلة ٢-ب
   "log_transaction", "update_transaction", "delete_transaction", "set_monthly_limit", "set_category_budget",
   "log_cash_withdrawal", "log_cash_spend",
@@ -1540,7 +1596,7 @@ export const CHILD_BLOCKED_TOOLS = [
   // الكاش وتوزيع الدخل دفتر وميزانية زي log_transaction (خطة ١.٦، R15). مش في
   // CONFIRM_REQUIRED_TOOLS بقرار المالك، فلازم يتكتبوا هنا صراحة.
   "log_cash_spend", "log_cash_withdrawal", "allocate_income",
-  "confirm_cycle_start", "confirm_obligation", "set_market", "save_trusted_technician",
+  "confirm_cycle_start", "start_new_budget_cycle", "confirm_obligation", "set_market", "save_trusted_technician",
   // دمج أصناف البيت — قرار ولي الأمر.
   "answer_same_product",
   "add_subscription", "update_subscription", "delete_subscription",

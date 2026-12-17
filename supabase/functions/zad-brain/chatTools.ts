@@ -159,6 +159,19 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "start_new_budget_cycle",
+    description:
+      "ابدأ دورة ميزانية جديدة عند القبض («ابدأ شهر جديد»، «افتح دورة جديدة»، «رتّب الشهر الجديد على يوم ٢٥»): " +
+      "بتثبّت يوم بداية الدورة (١–٣١، الافتراضي يوم الدورة المسجّل أو يوم النهارده) وبتظبط رصيد البداية لو العميل حدده (monthly_limit > 0).",
+    input_schema: {
+      type: "object",
+      properties: {
+        cycle_start_day: { type: "number", description: "يوم بداية الدورة (١–٣١)، اختياري" },
+        monthly_limit: { type: "number", description: "رصيد البداية الجديد (> ٠) لو العميل قاله، اختياري" },
+      },
+    },
+  },
+  {
     name: "set_category_budget",
     description:
       "حط أو غيّر سقف صرف شهري لفئة واحدة: «حط سقف 300 للترفيه»، «الأكل بره ميعديش 1000». " +
@@ -902,6 +915,27 @@ export const CHAT_TOOLS: ToolDef[] = [
         closes_in_hours: { type: "number", description: "يتقفل بعد كام ساعة (افتراضي ٤٨، أقصى ٣٣٦)" },
       },
       required: ["question", "options"],
+    },
+  },
+  {
+    name: "family_council",
+    description:
+      "مجلس العيلة لحسم قرار مشترك بين أفراد البيت (open لفتح جلسة، vote لتسجيل رأي عضو بدرجة -١..١ أو فيتو، " +
+      "resolve لحسم القرار بأوزان مقدمي الرعاية ومنع فيتو القاصر في القرارات المالية والطبية).",
+    input_schema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["open", "vote", "resolve"] },
+        session_id: { type: "string", description: "معرّف الجلسة لـ vote و resolve" },
+        topic: { type: "string", description: "موضوع القرار في open" },
+        domain: { type: "string", description: "نوع القرار: general | financial | money | medical | schedule" },
+        options: { type: "array", items: { type: "string" }, description: "من ٢ لـ٦ اختيارات في open" },
+        option: { type: "string", description: "الاختيار في vote" },
+        score: { type: "number", description: "من -١ لـ١ في vote" },
+        veto: { type: "boolean", description: "فيتو في vote (غير مسموح للقاصر في المالي/الطبي)" },
+        weights: { type: "object", description: "أوزان اختيارية في resolve" },
+      },
+      required: ["action"],
     },
   },
   {
