@@ -151,14 +151,18 @@ export async function callGroqVision(opts: {
   mimeType: string;
   maxTokens?: number;
   timeoutMs?: number;
+  budgetMs?: number;
   fetchFn?: typeof fetch;
 }): Promise<string | null> {
   if (opts.keys.length === 0) return null;
   const doFetch = opts.fetchFn ?? fetch;
   const start = groqCursor++ % opts.keys.length;
+  const deadline = Date.now() + (opts.budgetMs ?? 55_000);
   for (const model of opts.models) {
     let modelGone = false;
     for (let i = 0; i < opts.keys.length && !modelGone; i++) {
+      const remaining = deadline - Date.now();
+      if (remaining < 2000) return null;
       const key = opts.keys[(start + i) % opts.keys.length];
       try {
         const resp = await doFetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -182,7 +186,7 @@ export async function callGroqVision(opts: {
             // "none" is documented for Qwen 3.8 only; other models get their default.
             ...(model.startsWith("qwen/") ? { reasoning_effort: "none" } : {}),
           }),
-          signal: AbortSignal.timeout(opts.timeoutMs ?? 25_000),
+          signal: AbortSignal.timeout(Math.min(opts.timeoutMs ?? 25_000, remaining)),
         });
         const data = await resp.json().catch(() => null);
         const text = data?.choices?.[0]?.message?.content;

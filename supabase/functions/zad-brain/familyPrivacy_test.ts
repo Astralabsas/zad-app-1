@@ -53,7 +53,9 @@ Deno.test("snapshot: no other member's figures or tasbiha, no env flag; own and 
   const json = JSON.stringify(family);
   for (const leak of ["9999", "7777", "5555", "333", "شجرة_سارة"]) assert(!json.includes(leak), leak);
   assertEquals(family!.members.length, 4);
-  for (const m of family!.members) assertEquals(Object.keys(m).sort(), ["alias", "online_now", "role"]);
+  for (const m of family!.members) {
+    assertEquals(Object.keys(m).sort(), ["alias", "member_id", "online_now", "role", "user_id"]);
+  }
   assertEquals(family!.mine, { role: "admin", alias: "أحمد", balance: 111, savings_goal: 222 });
   assertEquals(family!.tasbiha.map((t) => t.name), ["شجرتي"]);
   assertEquals(family!.chores.length, 2);

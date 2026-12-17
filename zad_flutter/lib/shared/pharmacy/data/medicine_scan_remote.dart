@@ -6,6 +6,7 @@
 /// Nothing here decides a price: this asks and reads the answer.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -13,6 +14,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
+
+/// Thrown when all allowed vision lanes could not read the health photo
+/// (HTTP 200 `{ ok: false, retry: true }`).
+class MedicineScanUnavailableException implements Exception {
+  /// Creates the exception with an optional server-supplied fallback [message].
+  const new([this.message]);
+
+  /// Server message explaining the fallback (retry or manual entry).
+  final String? message;
+}
+
+/// Thrown when the server reports that medicine scan consent is required (403).
+class MedicineConsentRequiredException implements Exception {
+  /// Creates the exception.
+  const new();
+}
 
 /// Consent and sharing, from the server. A child is never `allowed`.
 typedef MedicineScanState = ({bool allowed, bool consented, bool crowdShare});
@@ -118,6 +135,12 @@ double? prescriptionTotal(
 
 DateTime? _date(Object? v) => DateTime.tryParse('$v');
 
+String? _str(Object? v) {
+  if (v is! String) return null;
+  final trimmed = v.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
 /// The server side.
 class MedicineScanRemote {
   /// Creates a remote over a Supabase client.
@@ -125,22 +148,37 @@ class MedicineScanRemote {
 
   final SupabaseClient _client;
 
+  static const Duration _rpcTimeout = Duration(seconds: 15);
+  static const Duration _visionTimeout = Duration(seconds: 40);
+  static const Duration _searchTimeout = Duration(seconds: 20);
+
   Future<Map<String, dynamic>> _edge(
     String action,
-    Map<String, dynamic> payload,
-  ) async {
-    final data = (await invokeEdge(
-      _client,
-      'zad-core-intelligence',
-      body: <String, dynamic>{'action': action, 'payload': payload},
-    )).data;
-    if (data is! Map) throw StateError('$action answered $data');
-    return Map<String, dynamic>.from(data);
+    Map<String, dynamic> payload, {
+    Duration timeout = _rpcTimeout,
+  }) async {
+    try {
+      final data = (await invokeEdge(
+        _client,
+        'zad-core-intelligence',
+        body: <String, dynamic>{'action': action, 'payload': payload},
+      ).timeout(timeout)).data;
+      if (data is! Map) throw StateError('$action answered $data');
+      return Map<String, dynamic>.from(data);
+    } on FunctionException catch (e) {
+      if (e.status == 403 &&
+          '${e.details}'.contains('medicine_consent_required')) {
+        throw const MedicineConsentRequiredException();
+      }
+      rethrow;
+    }
   }
 
   /// Consent and sharing; off until the customer turns them on.
   Future<MedicineScanState> state() async {
-    final v = await _client.rpc<dynamic>('zad_medicine_scan_state');
+    final v = await _client
+        .rpc<dynamic>('zad_medicine_scan_state')
+        .timeout(_rpcTimeout);
     if (v is! Map) throw StateError('zad_medicine_scan_state answered $v');
     return (
       allowed: v['allowed'] == true,
@@ -151,64 +189,84 @@ class MedicineScanRemote {
 
   /// Stores the consent and returns what the server kept.
   Future<bool> setConsent({required bool on}) async {
-    final v = await _client.rpc<dynamic>(
-      'zad_set_medicine_scan_consent',
-      params: <String, dynamic>{'p_on': on},
-    );
+    final v = await _client
+        .rpc<dynamic>(
+          'zad_set_medicine_scan_consent',
+          params: <String, dynamic>{'p_on': on},
+        )
+        .timeout(_rpcTimeout);
     return v == true;
   }
 
   /// Stores «شارك سعر الدوا» and returns what the server kept.
   Future<bool> setCrowdShare({required bool on}) async {
-    final v = await _client.rpc<dynamic>(
-      'zad_set_medicine_crowd_share',
-      params: <String, dynamic>{'p_on': on},
-    );
+    final v = await _client
+        .rpc<dynamic>(
+          'zad_set_medicine_crowd_share',
+          params: <String, dynamic>{'p_on': on},
+        )
+        .timeout(_rpcTimeout);
     return v == true;
   }
 
   /// Reads a box; null when nothing readable.
   Future<IdentifiedMedicine?> identify(Uint8List image) async {
-    final m = (await _edge('identify_medicine_image', <String, dynamic>{
+    final res = await _edge('identify_medicine_image', <String, dynamic>{
       'image_base64': base64Encode(image),
       'mime_type': 'image/jpeg',
-    }))['medicine'];
-    if (m is! Map || '${m['name'] ?? ''}'.trim().isEmpty) return null;
-    String? s(String k) => m[k] is String ? m[k] as String : null;
+    }, timeout: _visionTimeout);
+    final m = res['medicine'];
+    if (m is! Map || '${m['name'] ?? ''}'.trim().isEmpty) {
+      if (res['ok'] == false) {
+        throw MedicineScanUnavailableException(_str(res['message']));
+      }
+      return null;
+    }
     return (
       name: '${m['name']}'.trim(),
-      strength: s('strength'),
-      form: s('form'),
-      activeIngredient: s('active_ingredient'),
-      indication: s('indication'),
+      strength: _str(m['strength']),
+      form: _str(m['form']),
+      activeIngredient: _str(m['active_ingredient']),
+      indication: _str(m['indication']),
     );
   }
 
   /// Reads a prescription; null when no line could be read.
   Future<List<PrescriptionLine>?> prescription(Uint8List image) async {
-    final raw = (await _edge('analyze_prescription_image', <String, dynamic>{
+    final res = await _edge('analyze_prescription_image', <String, dynamic>{
       'image_base64': base64Encode(image),
       'mime_type': 'image/jpeg',
-    }))['lines'];
-    if (raw is! List) return null;
+    }, timeout: _visionTimeout);
+    final raw = res['lines'];
+    if (raw is! List) {
+      if (res['ok'] == false) {
+        throw MedicineScanUnavailableException(_str(res['message']));
+      }
+      return null;
+    }
     return <PrescriptionLine>[
       for (final l in raw)
         if (l is Map)
           (
-            drug: l['drug'] as String?,
-            strength: l['strength'] as String?,
-            quantity: l['quantity'] as String?,
-            legible: l['legible'] == true && l['drug'] is String,
+            drug: _str(l['drug']),
+            strength: _str(l['strength']),
+            quantity: switch (l['quantity']) {
+              final num q when q > 0 => '$q',
+              final Object? q => _str(q),
+            },
+            legible: l['legible'] == true && _str(l['drug']) != null,
           ),
     ];
   }
 
   /// Own last purchase and the neighbours' price (null below the floor).
   Future<({OwnPrice? own, CrowdPrice? crowd})> ownAndCrowd(String name) async {
-    final v = await _client.rpc<dynamic>(
-      'zad_medicine_price_info',
-      params: <String, dynamic>{'p_name': name},
-    );
+    final v = await _client
+        .rpc<dynamic>(
+          'zad_medicine_price_info',
+          params: <String, dynamic>{'p_name': name},
+        )
+        .timeout(_rpcTimeout);
     if (v is! Map) return (own: null, crowd: null);
     final o = v['own_last'];
     final c = v['crowd'];
@@ -218,7 +276,13 @@ class MedicineScanRemote {
       own: o is Map && ownDate != null && o['price'] is num
           ? (price: (o['price'] as num).toDouble(), date: ownDate)
           : null,
-      crowd: c is Map && crowdDate != null && c['median'] is num
+      crowd:
+          c is Map &&
+              crowdDate != null &&
+              c['median'] is num &&
+              c['low'] is num &&
+              c['high'] is num &&
+              c['count'] is num
           ? (
               median: (c['median'] as num).toDouble(),
               low: (c['low'] as num).toDouble(),
@@ -241,16 +305,22 @@ class MedicineScanRemote {
       'name': name,
       'strength': ?strength,
       'form': ?form,
-    });
+    }, timeout: _searchTimeout);
     if (r['ok'] != true || r['results'] is! List) return const <WebPrice>[];
     return <WebPrice>[
       for (final w in r['results'] as List)
-        if (w is Map && w['price'] is num && _date(w['fetched_at']) != null)
+        if (w is Map &&
+            w['price'] is num &&
+            w['store'] is String &&
+            w['currency'] is String &&
+            w['source_url'] is String &&
+            (w['source_url'] as String).startsWith('https://') &&
+            _date(w['fetched_at']) != null)
           (
-            store: '${w['store']}',
+            store: w['store'] as String,
             price: (w['price'] as num).toDouble(),
-            currency: '${w['currency']}',
-            sourceUrl: '${w['source_url']}',
+            currency: w['currency'] as String,
+            sourceUrl: w['source_url'] as String,
             official: w['label'] == 'official',
             fetchedAt: _date(w['fetched_at'])!,
           ),
@@ -281,20 +351,22 @@ class MedicineScanRemote {
 
   /// «احفظ»: the extracted text only. Returns whether it was stored.
   Future<bool> savePrescription(List<PrescriptionLine> lines) async {
-    final v = await _client.rpc<dynamic>(
-      'zad_save_prescription',
-      params: <String, dynamic>{
-        'p_lines': <Map<String, String?>>[
-          for (final l in lines)
-            if (l.legible)
-              <String, String?>{
-                'drug': l.drug,
-                'strength': l.strength,
-                'quantity': l.quantity,
-              },
-        ],
-      },
-    );
+    final payload = <Map<String, String?>>[
+      for (final l in lines)
+        if (l.legible)
+          <String, String?>{
+            'drug': l.drug,
+            'strength': l.strength,
+            'quantity': l.quantity,
+          },
+    ].take(30).toList();
+    if (payload.isEmpty) return false;
+    final v = await _client
+        .rpc<dynamic>(
+          'zad_save_prescription',
+          params: <String, dynamic>{'p_lines': payload},
+        )
+        .timeout(_rpcTimeout);
     return v != null;
   }
 }

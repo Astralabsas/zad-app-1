@@ -20,10 +20,14 @@ export interface MedicineHolder {
   forPerson: string | null;
   /** اسم الفرد لما الدوا راح حسابه. */
   memberName: string | null;
+  /** معرّف العضوية في العيلة (family_members.id) لما الدوا راح حسابه. */
+  memberId?: string | null;
+  /** أسماء/ألقاب إضافية للفرد لمطابقة صفوف قديمة عند المنادي. */
+  aliases?: readonly string[];
 }
 
 /**
- * صيدلية مين. `memberId` (من زرار في البوت) لازم يكون فرد موافق، وإلا مرفوض — الزرار ممكن يكون قديم
+ * صيدلية مين. `memberId` (من زرار في البوت أو member_id في اللقطة) لازم يكون فرد موافق، وإلا مرفوض — الزرار ممكن يكون قديم
  * والموافقة اتلغت. `forPerson` (من الكلام أو الكابشن) بيروح لفرد موافق لو صلة القرابة بتشاور عليه
  * لوحده، وإلا بيفضل for_person على حساب اللي بيسجّل زي الأول.
  */
@@ -45,16 +49,28 @@ export async function medicineHolder(
   }
 
   if (memberId) {
-    const member = candidates.find((c) => c.userId === memberId);
+    const member = candidates.find((c) => c.userId === memberId || (c.memberId && c.memberId === memberId));
     if (!member || !member.granted) {
       return { refused: "الفرد ده مش في عيلتك أو مش موافق إنك تتابع أدويته — سجّل الدوا باسمه على حسابك (for_person) بدل كده." };
     }
-    return { ownerId: member.userId, forPerson: null, memberName: member.name };
+    return {
+      ownerId: member.userId,
+      forPerson: null,
+      memberName: member.name,
+      memberId: member.memberId ?? null,
+      aliases: member.aliases,
+    };
   }
 
   const member = pickKinMember(forPerson, candidates);
   return member
-    ? { ownerId: member.userId, forPerson: null, memberName: member.name }
+    ? {
+      ownerId: member.userId,
+      forPerson: null,
+      memberName: member.name,
+      memberId: member.memberId ?? null,
+      aliases: member.aliases,
+    }
     : { ownerId: senderId, forPerson, memberName: null };
 }
 

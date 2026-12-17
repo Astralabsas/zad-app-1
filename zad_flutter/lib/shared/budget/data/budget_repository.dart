@@ -38,9 +38,14 @@ class SupabaseBudgetRemote implements BudgetRemote {
   }) async {
     // Not security definer, so this reads through the caller's own RLS: it can
     // only ever answer for an account the caller can already see.
+    // Never send an empty p_tz: zad_budget_state_legacy falls back to
+    // zad_account_timezone(p_user), which is revoked from authenticated.
+    final effectiveTz = timeZone.trim().isEmpty
+        ? 'Africa/Cairo'
+        : timeZone.trim();
     final result = await _client.rpc<dynamic>(
       'zad_budget_state',
-      params: <String, dynamic>{'p_user': userId, 'p_tz': timeZone},
+      params: <String, dynamic>{'p_user': userId, 'p_tz': effectiveTz},
     );
     return Map<String, dynamic>.from(result as Map);
   }

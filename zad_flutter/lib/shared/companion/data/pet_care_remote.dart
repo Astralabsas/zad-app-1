@@ -21,9 +21,12 @@ abstract interface class PetCareRemote {
 /// The real implementation.
 class SupabasePetCareRemote implements PetCareRemote {
   /// Creates one over the app's client.
-  const new(this._ref);
+  const new(this._ref, {this.timeout = kScreenReadTimeout});
 
   final Ref _ref;
+
+  /// Bound for each sync RPC.
+  final Duration timeout;
 
   @override
   Future<PetCare?> sync(PetCare? care) async {
@@ -32,7 +35,8 @@ class SupabasePetCareRemote implements PetCareRemote {
         .rpc<dynamic>(
           'zad_companion_care_sync',
           params: <String, dynamic>{'p_care': care?.toJson()},
-        );
+        )
+        .timeout(timeout);
     return PetCare.fromJson(r);
   }
 }

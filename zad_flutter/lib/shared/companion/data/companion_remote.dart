@@ -31,42 +31,54 @@ abstract interface class CompanionRemote {
 /// The real implementation.
 class SupabaseCompanionRemote implements CompanionRemote {
   /// Creates a remote over a Supabase client.
-  const new(this._client);
+  const new(this._client, {this.timeout = kScreenReadTimeout});
 
   final SupabaseClient _client;
 
+  /// Bound for each companion RPC so a stalled network never freezes the UI.
+  final Duration timeout;
+
   @override
   Future<CompanionStatus?> status() async {
-    final r = await _client.rpc<dynamic>('zad_companion_status');
+    final r = await _client
+        .rpc<dynamic>('zad_companion_status')
+        .timeout(timeout);
     if (r is! Map) return null;
     return CompanionStatus.fromJson(Map<String, dynamic>.from(r));
   }
 
   @override
-  Future<void> ack() => _client.rpc<dynamic>('zad_companion_ack');
+  Future<void> ack() =>
+      _client.rpc<dynamic>('zad_companion_ack').timeout(timeout);
 
   @override
   Future<CompanionResult> equip(String item) async => _read(
-    await _client.rpc<dynamic>(
-      'zad_companion_equip',
-      params: <String, dynamic>{'p_item': item},
-    ),
+    await _client
+        .rpc<dynamic>(
+          'zad_companion_equip',
+          params: <String, dynamic>{'p_item': item},
+        )
+        .timeout(timeout),
   );
 
   @override
   Future<CompanionResult> buy(String item, {String? season}) async => _read(
-    await _client.rpc<dynamic>(
-      'zad_companion_buy',
-      params: <String, dynamic>{'p_item': item, 'p_season': season},
-    ),
+    await _client
+        .rpc<dynamic>(
+          'zad_companion_buy',
+          params: <String, dynamic>{'p_item': item, 'p_season': season},
+        )
+        .timeout(timeout),
   );
 
   @override
   Future<CompanionResult> claimInvite(String code) async => _read(
-    await _client.rpc<dynamic>(
-      'zad_companion_claim_invite',
-      params: <String, dynamic>{'p_code': code},
-    ),
+    await _client
+        .rpc<dynamic>(
+          'zad_companion_claim_invite',
+          params: <String, dynamic>{'p_code': code},
+        )
+        .timeout(timeout),
   );
 
   static CompanionResult _read(Object? r) {

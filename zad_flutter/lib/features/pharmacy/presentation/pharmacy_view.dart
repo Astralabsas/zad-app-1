@@ -92,6 +92,7 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
     final next = nextDoseLine(l, view.today, now, zone);
     final name = member?.alias ?? '';
     final controller = ref.read(pc.pharmacyControllerProvider.notifier);
+    final activeCount = view.medicines.where((m) => !m.isFinishedCourse).length;
 
     return ZadScrollAwayScope(
       resetWhenChanged: openId,
@@ -100,9 +101,9 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
         showBack: false,
         eyebrow: member != null
             ? l.phFamilyEyebrow
-            : view.medicines.isEmpty
+            : activeCount == 0
             ? null
-            : l.phEyebrowCount(view.medicines.length),
+            : l.phEyebrowCount(activeCount),
         title: l.worldLabelPh,
         stateLine: member != null ? l.phMemberState(name) : next.line,
         scene: (loop) => PharmacyWorldScene(
@@ -118,6 +119,9 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
         onRefresh: () async {
           if (member != null) {
             ref.invalidate(familyPharmacyItemsProvider);
+            if (member.userId.isNotEmpty) {
+              ref.invalidate(memberDoseRecordsProvider(member.userId));
+            }
             await ref.read(familyPharmacyItemsProvider.future);
           } else {
             refreshWorldViews(ref);

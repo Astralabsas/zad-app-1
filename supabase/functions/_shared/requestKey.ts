@@ -11,9 +11,9 @@ export async function scanRequestKey(action: string, payload: unknown): Promise<
   return `${action}:${await sha256Hex(JSON.stringify(payload ?? null))}`;
 }
 
-const CLIENT_ID = /^[A-Za-z0-9_-]{8,80}$/;
+const CLIENT_ID = /^[A-Za-z0-9_:-]{8,80}$/;
 
-/** الشات: معرف الرسالة من التطبيق (ثابت مع «جرّب تاني») + بصمة نصها. من غير معرف صالح مفيش مفتاح (السلوك القديم). */
+/** الشات: معرف الرسالة من التطبيق أو تليجرام (ثابت مع الإعادة) + بصمة نصها. من غير معرف صالح مفيش مفتاح (السلوك القديم). */
 export async function chatRequestKey(requestId: unknown, message: string): Promise<string | null> {
   if (typeof requestId !== "string" || !CLIENT_ID.test(requestId)) return null;
   return `chat:${requestId}:${await sha256Hex(message)}`;

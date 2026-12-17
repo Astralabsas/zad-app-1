@@ -51,33 +51,56 @@ const IGNORED_TABLES = new Set<string>([]);
  */
 const IGNORED_FILES = new Set<string>([]);
 
-/** بيشيل التعليقات عشان `.from("x")` جوه تعليق ميتحسبش نداء حقيقي */
+/** بيشيل التعليقات عشان `.from("x")` جوه تعليق ميتحسبش نداء حقيقي (مع دعم تعبيرات `${...}` جوه template literals) */
 function stripComments(src: string): string {
+  type State =
+    | { mode: "code"; braceDepth: number; inTemplateExpr?: boolean }
+    | { mode: "line" }
+    | { mode: "block" }
+    | { mode: "str"; quote: string };
   let out = "";
   let i = 0;
-  let mode: "code" | "line" | "block" | "str" = "code";
-  let quote = "";
+  const stack: State[] = [{ mode: "code", braceDepth: 0 }];
+  const top = () => stack[stack.length - 1];
   while (i < src.length) {
     const c = src[i], n = src[i + 1];
-    if (mode === "code") {
-      if (c === "/" && n === "/") { mode = "line"; i += 2; continue; }
-      if (c === "/" && n === "*") { mode = "block"; i += 2; continue; }
-      if (c === '"' || c === "'" || c === "`") { mode = "str"; quote = c; out += c; i++; continue; }
+    const st = top();
+    if (st.mode === "code") {
+      if (c === "/" && n === "/") { stack.push({ mode: "line" }); i += 2; continue; }
+      if (c === "/" && n === "*") { stack.push({ mode: "block" }); i += 2; continue; }
+      if (c === '"' || c === "'" || c === "`") {
+        stack.push({ mode: "str", quote: c });
+        out += c; i++; continue;
+      }
+      if (c === "{") { st.braceDepth++; out += c; i++; continue; }
+      if (c === "}") {
+        if (st.inTemplateExpr && st.braceDepth === 0) {
+          stack.pop();
+          out += c; i++; continue;
+        }
+        if (st.braceDepth > 0) st.braceDepth--;
+        out += c; i++; continue;
+      }
       out += c; i++; continue;
     }
-    if (mode === "line") {
-      if (c === "\n") { mode = "code"; out += "\n"; }
+    if (st.mode === "line") {
+      if (c === "\n") { stack.pop(); out += "\n"; }
       i++; continue;
     }
-    if (mode === "block") {
-      if (c === "*" && n === "/") { mode = "code"; i += 2; continue; }
+    if (st.mode === "block") {
+      if (c === "*" && n === "/") { stack.pop(); i += 2; continue; }
       if (c === "\n") out += "\n";
       i++; continue;
     }
     // داخل نص
     if (c === "\\") { out += c + (n ?? ""); i += 2; continue; }
+    if (st.quote === "`" && c === "$" && n === "{") {
+      out += "${";
+      stack.push({ mode: "code", braceDepth: 0, inTemplateExpr: true });
+      i += 2; continue;
+    }
     out += c;
-    if (c === quote) mode = "code";
+    if (c === st.quote) stack.pop();
     i++;
   }
   return out;

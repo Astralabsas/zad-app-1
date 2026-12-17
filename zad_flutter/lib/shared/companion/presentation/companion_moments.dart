@@ -53,6 +53,7 @@ class _CompanionMomentsState extends ConsumerState<CompanionMoments> {
   String? _celebrated;
   int? _lastXp;
   final List<_Gain> _gains = <_Gain>[];
+  final List<Timer> _gainTimers = <Timer>[];
   int _gainSeq = 0;
 
   @override
@@ -74,6 +75,10 @@ class _CompanionMomentsState extends ConsumerState<CompanionMoments> {
 
   @override
   void dispose() {
+    for (final t in _gainTimers) {
+      t.cancel();
+    }
+    _gainTimers.clear();
     _life.dispose();
     super.dispose();
   }
@@ -87,9 +92,12 @@ class _CompanionMomentsState extends ConsumerState<CompanionMoments> {
     if (last != null && s.xp > last) {
       final id = ++_gainSeq;
       setState(() => _gains.add(_Gain(id, s.xp - last)));
-      Timer(const Duration(milliseconds: 1600), () {
+      late final Timer t;
+      t = Timer(const Duration(milliseconds: 1600), () {
+        _gainTimers.remove(t);
         if (mounted) setState(() => _gains.removeWhere((g) => g.id == id));
       });
+      _gainTimers.add(t);
     }
     if (_showing) return;
     final asleep = ref.read(companionProvider.notifier).asleep;
@@ -116,9 +124,9 @@ class _CompanionMomentsState extends ConsumerState<CompanionMoments> {
   Future<void> _stage(Future<void> Function() show) async {
     _showing = true;
     // After the frame: never open a dialog in the middle of a build.
-    await Future<void>.delayed(Duration.zero);
-    if (!mounted) return;
     try {
+      await Future<void>.delayed(Duration.zero);
+      if (!mounted) return;
       await show();
     } finally {
       _showing = false;

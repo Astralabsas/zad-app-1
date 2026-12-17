@@ -71,11 +71,13 @@ class RunScene extends StatelessWidget {
                   key: const ValueKey<String>('run-field'),
                   behavior: HitTestBehavior.opaque,
                   onTapDown: (_) => onTap(),
-                  child: CustomPaint(
-                    painter: RunPainter(
-                      game: game,
-                      repaint: frame,
-                      parallax: !reduceMotion,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: RunPainter(
+                        game: game,
+                        repaint: frame,
+                        parallax: !reduceMotion,
+                      ),
                     ),
                   ),
                 ),

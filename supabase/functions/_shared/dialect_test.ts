@@ -103,3 +103,33 @@ Deno.test("the region chosen in the profile outranks the city, and «عام» dr
   // منطقة سعودية لعميل لهجته مصري: مصري.
   assertEquals(resolveRegion("EG", { city: "جدة", chosen: "SA_NAJD" }), null);
 });
+
+Deno.test("locale lock: short English messages with TRY/SAR detect as EN and lockedLanguage overrides profile", () => {
+  assertEquals(detectDialectFromText("Spent 450 TRY on coffee"), "EN");
+  assertEquals(detectDialectFromText("Log 50 TRY taxi"), "EN");
+  assertEquals(detectDialectFromText("120 TRY coffee"), "EN");
+  assertEquals(detectDialectFromText("120 TRY"), null);
+
+  // English text with SA/EG market + TRY currency resolves to EN (currency never overrides EN text)
+  assertEquals(resolveDialect({ text: "120 TRY coffee", country: "SA", currency: "TRY" }), "EN");
+  assertEquals(resolveDialect({ text: "120 TRY coffee", country: "EG", currency: "TRY" }), "EN");
+
+  // Explicit lockedLanguage wins over preferred, country, and currency
+  assertEquals(resolveDialect({ lockedLanguage: "en", preferred: "SA", text: "120 TRY coffee", country: "SA", currency: "SAR" }), "EN");
+  assertEquals(resolveDialect({ lockedLanguage: "en", preferred: "EG", text: "عايز اعرف صرفت كام", country: "EG", currency: "EGP" }), "EN");
+  assertEquals(resolveDialect({ lockedLanguage: "tr", preferred: "SA", text: "120 TRY coffee", country: "SA", currency: "SAR" }), "TR");
+
+  // Arabic lock keeps Arabic dialect even with TRY currency or TR country
+  assertEquals(resolveDialect({ lockedLanguage: "ar", preferred: "SA", text: "Concor 5mg", country: "TR", currency: "TRY" }), "SA");
+  assertEquals(resolveDialect({ lockedLanguage: "ar", preferred: "EN", country: "TR", currency: "TRY" }), "EG");
+
+  // Strict EN and TR lock instructions
+  const enBlock = dialectPromptBlock("EN");
+  assertStringIncludes(enBlock, "100% in English from first word to last word");
+  assertStringIncludes(enBlock, "NEVER mix Arabic, Saudi, Egyptian, or Turkish words");
+  assertStringIncludes(dialectReminder("EN"), "100% ENGLISH ONLY");
+
+  const trBlock = dialectPromptBlock("TR");
+  assertStringIncludes(trBlock, "%100 Türkçe");
+  assertStringIncludes(dialectReminder("TR"), "%100 SADECE TÜRKÇE");
+});

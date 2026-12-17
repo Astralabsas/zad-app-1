@@ -223,31 +223,87 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
   );
 
   int _tapPulse = 0;
+  bool _motionAllowed = true;
+
+  bool get _shouldAnimate => widget.animated && _motionAllowed;
 
   @override
   void initState() {
     super.initState();
-    if (widget.animated) {
-      _ticker.start();
-      _scheduleBlink();
-    }
     if (_shakes(widget.state)) unawaited(_runShake());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final allowed =
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false) &&
+        TickerMode.valuesOf(context).enabled;
+    if (allowed != _motionAllowed) {
+      _motionAllowed = allowed;
+    }
+    _syncAnimationState();
   }
 
   /// An alert shakes once; so does a hungry tummy's rumble.
   static bool _shakes(CompanionState s) =>
       s == CompanionState.alert || s == CompanionState.hungry;
 
+  void _syncAnimationState() {
+    if (_shouldAnimate) {
+      if (!_ticker.isActive) _ticker.start();
+      if (_blinkLoop == null || !_blinkLoop!.isActive) _scheduleBlink();
+    } else {
+      _stopAnimations();
+    }
+  }
+
+  void _stopAnimations() {
+    _ticker.stop();
+    _blinkLoop?.cancel();
+    _blinkLoop = null;
+    for (final t in _waits) {
+      t.cancel();
+    }
+    _waits.clear();
+    _blinkRun++;
+    _glowRun++;
+    _shakeRun++;
+    _elapsed.value = Duration.zero;
+    _greet
+      ..stop()
+      ..value = 0;
+    _eye
+      ..stop()
+      ..value = 1;
+    _glow
+      ..stop()
+      ..value = 0;
+    _shake
+      ..stop()
+      ..value = 0;
+    _tapScale
+      ..stop()
+      ..value = 1;
+  }
+
   @override
   void didUpdateWidget(CompanionOrb old) {
     super.didUpdateWidget(old);
     if (old.state != widget.state) {
-      final t = Curves.linear.transform(_colorT.value);
-      _fromSky = Color.lerp(_fromSky, old.state.sky, t)!;
-      _fromDeep = Color.lerp(_fromDeep, old.state.deep, t)!;
-      _colorT.value = 0;
-      _colorT.forward();
-      if (_shakes(widget.state)) {
+      if (_shouldAnimate) {
+        final t = Curves.linear.transform(_colorT.value);
+        _fromSky = Color.lerp(_fromSky, old.state.sky, t)!;
+        _fromDeep = Color.lerp(_fromDeep, old.state.deep, t)!;
+        _colorT
+          ..value = 0
+          ..forward();
+      } else {
+        _fromSky = widget.state.sky;
+        _fromDeep = widget.state.deep;
+        _colorT.value = 1;
+      }
+      if (_shakes(widget.state) && _shouldAnimate) {
         unawaited(_runShake());
       } else {
         _shakeRun++;
@@ -255,29 +311,22 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
       }
     }
     if (old.animated != widget.animated) {
-      if (widget.animated) {
-        if (!_ticker.isActive) _ticker.start();
-        _scheduleBlink();
-      } else {
-        _ticker.stop();
-        _blinkLoop?.cancel();
-        _elapsed.value = Duration.zero;
-        _greet
-          ..stop()
-          ..value = 0;
-      }
+      _syncAnimationState();
     }
     _followGazeAndHands(old);
     if (old.jumpTrigger != widget.jumpTrigger &&
         widget.jumpTrigger != 0 &&
-        widget.animated &&
-        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+        _shouldAnimate) {
       _greet.forward(from: 0);
     }
-    if (old.blinkTrigger != widget.blinkTrigger && widget.blinkTrigger != 0) {
+    if (old.blinkTrigger != widget.blinkTrigger &&
+        widget.blinkTrigger != 0 &&
+        _shouldAnimate) {
       unawaited(_doubleBlink());
     }
-    if (old.glowTrigger != widget.glowTrigger && widget.glowTrigger != 0) {
+    if (old.glowTrigger != widget.glowTrigger &&
+        widget.glowTrigger != 0 &&
+        _shouldAnimate) {
       unawaited(_flashGlow());
     }
   }
@@ -365,17 +414,20 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
   /// Kotlin: `delay(Random.nextLong(2400, 5200))`, shut to 8%, 100ms, open.
   void _scheduleBlink() {
     _blinkLoop?.cancel();
+    _blinkLoop = null;
+    if (!mounted || !_shouldAnimate) return;
     final ms = 2400 + math.Random().nextInt(5200 - 2400);
     _blinkLoop = Timer(Duration(milliseconds: ms), () async {
-      if (!mounted || !widget.animated) return;
+      _blinkLoop = null;
+      if (!mounted || !_shouldAnimate) return;
       unawaited(_eyeTo(0.08));
       await _wait(100);
-      if (!mounted) return;
+      if (!mounted || !_shouldAnimate) return;
       unawaited(_eyeTo(1));
       // A lively one blinks twice now and then.
       if (widget.lively && math.Random().nextInt(4) == 0) {
         await _wait(120);
-        if (!mounted) return;
+        if (!mounted || !_shouldAnimate) return;
         unawaited(_doubleBlink());
       }
       _scheduleBlink();
@@ -423,7 +475,7 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
   /// Three 55ms swings each way, then 80ms home — "upset", once, not a
   /// siren. Compose's `tween` eases FastOutSlowIn.
   Future<void> _runShake() async {
-    if (!widget.animated) return;
+    if (!_shouldAnimate) return;
     final run = ++_shakeRun;
     Future<bool> to(double v, int ms) async {
       await _shake.animateTo(
@@ -443,15 +495,17 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
 
   void _tap() {
     _tapPulse = DateTime.now().millisecondsSinceEpoch;
-    unawaited(_doubleBlink());
-    unawaited(_flashGlow());
+    if (_shouldAnimate) {
+      unawaited(_doubleBlink());
+      unawaited(_flashGlow());
+    }
     widget.onTap?.call();
   }
 
   @override
   Widget build(BuildContext context) {
-    final saved = ref.watch(orbAccessoryProvider);
-    final accessory = widget.accessory ?? saved;
+    final accessory =
+        widget.accessory ?? ref.watch<OrbAccessory>(orbAccessoryProvider);
     final occasion =
         widget.occasion ?? ref.watch<OrbOccasion>(orbOccasionProvider);
     final look = widget.look ?? ref.watch(companionLookProvider);
@@ -462,7 +516,7 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
       accessory: accessory,
       occasion: occasion,
       look: look,
-      animated: widget.animated,
+      animated: _shouldAnimate,
       waving: widget.waving,
       repaint: Listenable.merge(<Listenable?>[
         _elapsed,
@@ -506,7 +560,7 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
 
   /// 0.98 → 1.05, 2600ms each way, FastOutSlowIn — 4400ms and shallower
   /// asleep or sleepy.
-  double get breath => !widget.animated
+  double get breath => !_shouldAnimate
       ? 1
       : _asleep || widget.state == CompanionState.sleepy
       ? 0.985 + 0.045 * _pingPong(_ms, 4400, Curves.easeInOut)
@@ -517,13 +571,13 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
 
   /// 0 → 2π every 6000ms, linear.
   double get blobPhase =>
-      widget.animated ? (_ms % 6000) / 6000 * 2 * math.pi : 0;
+      _shouldAnimate ? (_ms % 6000) / 6000 * 2 * math.pi : 0;
 
   /// 0 → 360° every 10000ms, linear.
-  double get rotation => widget.animated ? (_ms % 10000) / 10000 * 360 : 0;
+  double get rotation => _shouldAnimate ? (_ms % 10000) / 10000 * 360 : 0;
 
   /// 0.15 → 0.55, 3200ms each way, FastOutSlowIn.
-  double get sheen => widget.animated
+  double get sheen => _shouldAnimate
       ? 0.15 + 0.40 * _pingPong(_ms, 3200, Curves.fastOutSlowIn)
       : 0.3;
 
@@ -548,7 +602,7 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
 
   bool get _idling =>
       widget.lively &&
-      widget.animated &&
+      _shouldAnimate &&
       ZadIdleMotion.loops &&
       !_asleep &&
       (widget.state == CompanionState.idle ||
@@ -1197,7 +1251,8 @@ class _OrbPainter extends CustomPainter {
         case OrbLayer.crest:
           _crest(canvas, c, r, phase, crest!);
         case OrbLayer.accessory:
-          _accessory(canvas, c, r);
+          final onFace = accessory == OrbAccessory.glasses;
+          _accessory(canvas, onFace ? face : c, onFace ? faceR : r);
         case OrbLayer.outfit:
           final onFace = outfit.onFace;
           _outfit(canvas, onFace ? face : c, onFace ? faceR : r, phase, outfit);
@@ -1585,15 +1640,20 @@ class _OrbPainter extends CustomPainter {
     // Thinking: a soft light turning slowly inside.
     if (state == CompanionState.focused) {
       final a = frame.rotation * math.pi / 180;
+      final swirl =
+          center +
+          Offset(math.cos(a) * radius * 0.45, math.sin(a) * radius * 0.45);
       canvas.save();
       canvas.clipPath(PlushPainting.silhouette(center, radius));
       canvas.drawCircle(
-        center +
-            Offset(math.cos(a) * radius * 0.45, math.sin(a) * radius * 0.45),
-        radius * 0.5,
+        swirl,
+        radius * 0.65,
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.22)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.2),
+          ..shader = _radial(
+            <Color>[Colors.white.withValues(alpha: 0.28), Colors.transparent],
+            swirl,
+            radius * 0.65,
+          ),
       );
       canvas.restore();
     }
@@ -1671,6 +1731,7 @@ class _OrbPainter extends CustomPainter {
       );
     }
 
+    if (frame.cover > 0.01) _coverHands(canvas, face, faceR, sky, deep);
     _layers(canvas, center, radius, phase, face, faceR);
     final wave = frame.wave;
     if (wave != null) _wavingHand(canvas, center, radius, sky, deep, wave);

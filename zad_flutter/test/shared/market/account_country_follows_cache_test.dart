@@ -114,4 +114,26 @@ void main() {
       expect(container.read(accountCountryProvider), isNull);
     },
   );
+
+  test(
+    'serverTimeZoneArgumentProvider never sends empty string on cold cache',
+    () async {
+      final arg = container.read(serverTimeZoneArgumentProvider);
+      expect(arg(), 'Africa/Cairo');
+
+      remote.row = <String, dynamic>{'country': 'SA', 'currency': 'SAR'};
+      await repo.refresh();
+      await settle();
+      expect(arg(), 'Asia/Riyadh');
+
+      remote.row = <String, dynamic>{
+        'country': 'SA',
+        'currency': 'SAR',
+        'timezone': 'Asia/Dubai',
+      };
+      await repo.refresh();
+      await settle();
+      expect(arg(), 'Asia/Dubai');
+    },
+  );
 }

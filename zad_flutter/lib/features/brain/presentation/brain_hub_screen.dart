@@ -8,6 +8,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_palette.dart';
@@ -111,10 +112,13 @@ class BrainHubScreen extends ConsumerWidget {
     ];
 
     // The route is a world with no app bar; the Scaffold is the Material the
-    // chips and cards splash on.
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: ZadWorldScaffold(
+    // chips and cards splash on. AnnotatedRegion keeps the status bar clock
+    // and battery readable on the dark emerald canvas.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: ZadWorldScaffold(
         world: ZadWorld.brain,
         tone: ZadWorldTone.dark,
         eyebrow: l.brainWorldEyebrow(nodes),
@@ -189,6 +193,7 @@ class BrainHubScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

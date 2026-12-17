@@ -7270,7 +7270,7 @@
   "stuckNotificationRecord": "سجّله",
   "wsLowStock": "قربت تخلص",
   "wsOutOfStock": "خلص",
-  "wsExpiring7d": "{count, plural, =1{حاجة قربت صلاحيتها الأسبوع ده} =2{حاجتين قربت صلاحيتهم الأسبوع ده} few{{count} حاجات قربت صلاحيتها الأسبوع ده} other{{count} حاجة قربت صلاحيتها الأسبوع ده}}",
+  "wsExpiring7d": "{count, plural, =1{1 حاجة قربت صلاحيتها الأسبوع ده} =2{2 حاجتين قربت صلاحيتهم الأسبوع ده} few{{count} حاجات قربت صلاحيتها الأسبوع ده} other{{count} حاجة قربت صلاحيتها الأسبوع ده}}",
   "@wsExpiring7d": {
     "description": "World status card.",
     "placeholders": {

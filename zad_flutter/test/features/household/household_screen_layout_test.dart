@@ -12,6 +12,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/generated/zad_views.g.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
@@ -45,6 +46,7 @@ Future<void> _pump(
       overrides: <Override>[
         ...quietOrbOverrides,
         houseViewProvider.overrideWith((ref) async => _view),
+        pantryControllerProvider.overrideWith(QuietPantry.new),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

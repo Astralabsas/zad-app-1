@@ -117,6 +117,9 @@ abstract final class ZadScreens {
   static late Future<void> Function(BuildContext context, {int initialTab})
   showFamilyScreen;
 
+  /// شات العائلة.
+  static late OpenScreen showFamilyChat;
+
   // ── goals
   /// Picks a life goal; true when one was chosen.
   static late Future<bool> Function(BuildContext context)

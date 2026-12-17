@@ -12,6 +12,16 @@
 export type DialectCode =
   | "EG" | "SA" | "GULF" | "LEVANT" | "IQ" | "MA" | "TN" | "DZ" | "LY" | "SD" | "YE" | "TR" | "EN";
 
+export type LockedLanguage = "ar" | "en" | "tr";
+
+export function normalizeLockedLanguage(raw: unknown): LockedLanguage | undefined {
+  const v = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (v === "ar" || v.startsWith("ar-") || v.startsWith("ar_")) return "ar";
+  if (v === "en" || v.startsWith("en-") || v.startsWith("en_")) return "en";
+  if (v === "tr" || v.startsWith("tr-") || v.startsWith("tr_")) return "tr";
+  return undefined;
+}
+
 interface DialectSpec {
   locale: string;
   /** وصف قصير للبرومبت الصوتي/اللحظات. */
@@ -262,6 +272,8 @@ function tokens(text: string): Set<string> {
   return new Set(text.replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean));
 }
 
+const CURRENCY_TOKENS_RE = /\b(?:EGP|SAR|AED|KWD|QAR|BHD|OMR|JOD|LBP|IQD|SYP|YER|LYD|SDG|MAD|TND|DZD|TRY|USD|EUR|GBP)\b/g;
+
 /**
  * لهجة واضحة في كلام العميل، أو null. محتاجة إشارتين على الأقل (أو فرق واضح) — كلمة زي «شي»
  * موجودة في لهجات كتير، فكلمة واحدة مابتغيّرش لهجة الحساب.
@@ -271,7 +283,10 @@ export function detectDialectFromText(text: string): DialectCode | null {
   if (!t.trim()) return null;
   const latin = (t.match(/[A-Za-z]/g) ?? []).length;
   const arabic = (t.match(/[؀-ۿ]/g) ?? []).length;
-  if (latin > 12 && latin > arabic * 3) return /[çğıöşü]/i.test(t) ? "TR" : "EN";
+  const nonCurLatin = (t.replace(CURRENCY_TOKENS_RE, "").match(/[A-Za-z]/g) ?? []).length;
+  if ((arabic === 0 && nonCurLatin >= 2) || (latin > 12 && latin > arabic * 3)) {
+    return /[çğıöşü]/i.test(t) ? "TR" : "EN";
+  }
   const words = tokens(t);
   const scores = MARKERS.map(([code, list]) => [code, list.filter((m) => m.includes(" ") ? t.includes(m) : words.has(m) || (m.length === 1 && t.includes(m))).length] as const)
     .filter(([, n]) => n > 0)
@@ -283,29 +298,48 @@ export function detectDialectFromText(text: string): DialectCode | null {
 }
 
 export function resolveDialect(input: {
+  lockedLanguage?: unknown;
   preferred?: unknown;
   text?: string | null;
   country?: unknown;
   currency?: unknown;
 }): DialectCode {
+  const locked = normalizeLockedLanguage(input.lockedLanguage);
+  if (locked === "en") return "EN";
+  if (locked === "tr") return "TR";
+
+  const allowed = (d: DialectCode | null): d is DialectCode =>
+    d !== null && !(locked === "ar" && (d === "EN" || d === "TR"));
+
   const pref = String(input.preferred ?? "").trim().toUpperCase();
-  if (pref && pref in DIALECTS) return pref as DialectCode;
+  if (pref && pref in DIALECTS && allowed(pref as DialectCode)) return pref as DialectCode;
   const fromPrefCountry = dialectForCountry(input.preferred);
-  if (fromPrefCountry) return fromPrefCountry;
+  if (allowed(fromPrefCountry)) return fromPrefCountry;
   const fromText = input.text ? detectDialectFromText(input.text) : null;
-  if (fromText) return fromText;
+  if (allowed(fromText)) return fromText;
   const fromCountry = dialectForCountry(input.country);
-  if (fromCountry) return fromCountry;
+  if (allowed(fromCountry)) return fromCountry;
   const cur = String(input.currency ?? "").trim().toUpperCase();
   const fromCurrency = CURRENCY_TO_COUNTRY[cur] ? COUNTRY_TO_DIALECT[CURRENCY_TO_COUNTRY[cur]] : null;
-  return fromCurrency ?? "EG";
+  return allowed(fromCurrency) ? fromCurrency : "EG";
 }
 
 /** بلوك اللهجة لأول البرومبت — مكتوب باللهجة نفسها، بأمثلة ومنع الفصحى. */
 export function dialectPromptBlock(code: DialectCode, region?: RegionCode | null): string {
   const d = dialectSpec(code, region);
-  if (code === "TR" || code === "EN") {
-    return `**LANGUAGE (mandatory):** ${d.rules}\nExamples: ${d.examples.map((e) => `«${e}»`).join(" · ")}\nIf the customer clearly writes in another language or dialect, follow theirs.`;
+  if (code === "EN") {
+    return [
+      `**LANGUAGE LOCK (MANDATORY — 100% ENGLISH):** ${d.rules}`,
+      "Reply 100% in English from first word to last word — NEVER mix Arabic, Saudi, Egyptian, or Turkish words, greetings, or phrases, even when system prompts, snapshot data, tool outputs, categories, or currencies (TRY, SAR, EGP) are in another language. Translate any non-English category or tool label naturally into English.",
+      `Examples: ${d.examples.map((e) => `«${e}»`).join(" · ")}`,
+    ].join("\n");
+  }
+  if (code === "TR") {
+    return [
+      `**DİL KİLİDİ (ZORUNLU — %100 TÜRKÇE):** ${d.rules}`,
+      "İlk kelimeden son kelimeye kadar %100 Türkçe cevap ver — sistem talimatları, araç çıktıları, kategoriler veya para birimleri (TRY, SAR, EGP) başka dilde olsa bile ASLA Arapça, Suudi, Mısır veya İngilizce kelime ya da ifade karıştırma. Başka dildeki kategori veya özetleri doğal Türkçeye çevir.",
+      `Örnekler: ${d.examples.map((e) => `«${e}»`).join(" · ")}`,
+    ].join("\n");
   }
   // من غير «===»: العلامة دي محجوزة لأقسام البيانات المحقونة (قاعدة حقن البرومبت)، والتعليمات
   // لازم تفضل برّه أي قسم منها.
@@ -321,9 +355,13 @@ export function dialectPromptBlock(code: DialectCode, region?: RegionCode | null
 /** سطر أخير في البرومبت — آخر حاجة الموديل يقراها قبل ما يكتب. */
 export function dialectReminder(code: DialectCode, region?: RegionCode | null): string {
   const d = dialectSpec(code, region);
-  return code === "TR" || code === "EN"
-    ? `Final reminder: ${d.rules}`
-    : `تذكير أخير قبل ما تكتب: ${d.rules} ${d.examples[0] ? `(زي «${d.examples[0]}»)` : ""}`;
+  if (code === "EN") {
+    return `Final reminder (100% ENGLISH ONLY): ${d.rules} Reply 100% in English from first word to last word — NEVER mix Arabic, Saudi, Egyptian, or Turkish words even when tool outputs, categories, or currencies (TRY, SAR) are in another language.`;
+  }
+  if (code === "TR") {
+    return `Son hatırlatma (%100 SADECE TÜRKÇE): ${d.rules} İlk kelimeden son kelimeye kadar %100 Türkçe yaz — araç çıktıları, kategoriler veya para birimleri (TRY, SAR) başka dilde olsa bile ASLA Arapça veya İngilizce kelime karıştırma.`;
+  }
+  return `تذكير أخير قبل ما تكتب: ${d.rules} ${d.examples[0] ? `(زي «${d.examples[0]}»)` : ""}`;
 }
 
 /**

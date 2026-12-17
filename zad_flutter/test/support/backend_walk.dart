@@ -6,7 +6,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
@@ -62,17 +62,24 @@ class BackendResult {
 /// Walks [backendRoutes].
 class BackendWalk {
   /// [capture] saves a screenshot under an ASCII name.
-  new(this.tester, this.capture);
+  new(
+    this.tester,
+    this.capture, {
+    this.budget = const Duration(minutes: 6),
+  });
 
   final WidgetTester tester;
   final Future<void> Function(String name) capture;
+
+  /// Overall time budget for the read-only walk.
+  final Duration budget;
 
   /// One result per route, in order.
   final List<BackendResult> results = <BackendResult>[];
 
   final List<String> _errors = <String>[];
 
-  Future<void> _settle([int frames = 20]) async {
+  Future<void> _settle([int frames = 16]) async {
     // Never pumpAndSettle: the scenes loop for ever. Real time passes here,
     // which is what the server's answers need.
     for (var i = 0; i < frames; i++) {
@@ -80,30 +87,41 @@ class BackendWalk {
     }
   }
 
-  BuildContext get _shell => tester.element(find.byType(ZadShell).first);
+  BuildContext get _shell =>
+      tester.element(find.byType(ZadShell, skipOffstage: false).first);
 
-  ZadBottomNavBar get _bar =>
-      tester.widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar));
+  ZadBottomNavBar get _bar => tester.widget<ZadBottomNavBar>(
+    find.byType(ZadBottomNavBar, skipOffstage: false).first,
+  );
 
   Future<void> _dismissOverlays() async {
     for (var i = 0; i < 3; i++) {
-      await _settle(3);
+      await _settle(2);
       final close = <Finder>[
         find.text('مش دلوقتي'),
         find.text('تخطي'),
-      ].where((f) => f.evaluate().isNotEmpty);
+      ].where((f) => f.hitTestable().evaluate().isNotEmpty);
       if (close.isEmpty) return;
-      await tester.tap(close.first.first, warnIfMissed: false);
+      await tester.tap(close.first.hitTestable().first, warnIfMissed: false);
     }
   }
 
   Future<void> _back() async {
     try {
-      Navigator.of(
-        tester.element(find.byType(ZadShell, skipOffstage: false).first),
-      ).popUntil((route) => route.isFirst);
+      for (final e
+          in find.byType(Scaffold, skipOffstage: false).evaluate()) {
+        final s = (e as StatefulElement).state as ScaffoldState;
+        if (s.isDrawerOpen) s.closeDrawer();
+        if (s.isEndDrawerOpen) s.closeEndDrawer();
+      }
+      final shellFound = find.byType(ZadShell, skipOffstage: false);
+      if (shellFound.evaluate().isNotEmpty) {
+        Navigator.of(
+          tester.element(shellFound.first),
+        ).popUntil((route) => route.isFirst);
+      }
     } on Object catch (_) {}
-    await _settle(4);
+    await _settle(3);
   }
 
   /// Runs every route. Never throws for a screen: it records it.
@@ -111,8 +129,9 @@ class BackendWalk {
     final previous = FlutterError.onError;
     FlutterError.onError = (d) =>
         _errors.add(d.exceptionAsString().split('\n').first);
+    final clock = Stopwatch()..start();
     try {
-      if (find.byType(ZadShell).evaluate().isEmpty) {
+      if (find.byType(ZadShell, skipOffstage: false).evaluate().isEmpty) {
         for (final r in backendRoutes) {
           results.add(
             BackendResult(r.name, passed: false, reason: 'shell not shown'),
@@ -123,6 +142,16 @@ class BackendWalk {
       await _settle();
       await _dismissOverlays();
       for (final route in backendRoutes) {
+        if (clock.elapsed > budget) {
+          results.add(
+            BackendResult(
+              route.name,
+              passed: false,
+              reason: 'time budget reached',
+            ),
+          );
+          continue;
+        }
         _errors.clear();
         var reason = '';
         try {
@@ -155,6 +184,7 @@ class BackendWalk {
         await _back();
       }
     } finally {
+      clock.stop();
       FlutterError.onError = previous;
     }
   }

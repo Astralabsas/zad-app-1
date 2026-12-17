@@ -506,4 +506,42 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   }, skip: Platform.environment['ZAD_SCREENS'] != '1');
+
+  test(
+    'medicineBelongsToMember matches userId, familyMemberId, and forPerson',
+    () {
+    const member = FamilyMember(
+      id: 'm2',
+      userId: 'u2',
+      role: FamilyRole.member,
+      alias: 'Mony',
+    );
+    final separateAccount = Medicine.fromJson(<String, dynamic>{
+      'id': 'a1',
+      'user_id': 'u2',
+      'name': 'Concor 2.5',
+    });
+    final byMemberId = Medicine.fromJson(<String, dynamic>{
+      'id': 'a2',
+      'user_id': 'me',
+      'family_member_id': 'm2',
+      'name': 'Concor 2.5',
+    });
+    final byForPerson = Medicine.fromJson(<String, dynamic>{
+      'id': 'a3',
+      'user_id': 'me',
+      'for_person': 'mony',
+      'name': 'Concor 2.5',
+    });
+    final other = Medicine.fromJson(<String, dynamic>{
+      'id': 'a4',
+      'user_id': 'me',
+      'for_person': 'Other',
+      'name': 'Panadol',
+    });
+    expect(medicineBelongsToMember(separateAccount, member), isTrue);
+    expect(medicineBelongsToMember(byMemberId, member), isTrue);
+    expect(medicineBelongsToMember(byForPerson, member), isTrue);
+    expect(medicineBelongsToMember(other, member), isFalse);
+  });
 }

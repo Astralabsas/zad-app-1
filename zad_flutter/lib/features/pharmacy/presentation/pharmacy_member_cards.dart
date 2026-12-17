@@ -95,17 +95,21 @@ class MemberDoseRow extends ConsumerWidget {
   Future<void> _take(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l = context.l10n;
+    final target =
+        slot.medicine.userId.isNotEmpty ? slot.medicine.userId : member.userId;
     final result = await ref
         .read(familyPharmacyRepositoryProvider)
         .logDose(
-          target: member.userId,
+          target: target,
           item: slot.medicine.id,
           scheduledAt: slot.scheduledAt,
           takenAt: ref.read(nowProvider)(),
         );
     if (result.ok) {
       ref.read(familyTakenDosesProvider.notifier).mark(slot);
-      ref.invalidate(familyPharmacyItemsProvider);
+      ref
+        ..invalidate(familyPharmacyItemsProvider)
+        ..invalidate(memberDoseRecordsProvider(target));
     } else {
       messenger?.showSnackBar(
         SnackBar(content: Text(familyPharmacyMessage(l, result.reason))),
@@ -202,7 +206,9 @@ class MemberMedicineCard extends ConsumerWidget {
                       title: l.phEditTitle(medicine.name),
                       onSave: (d) => saveMemberMedicine(
                         ref,
-                        target: member.userId,
+                        target: medicine.userId.isNotEmpty
+                            ? medicine.userId
+                            : member.userId,
                         item: medicine,
                         draft: d,
                       ),

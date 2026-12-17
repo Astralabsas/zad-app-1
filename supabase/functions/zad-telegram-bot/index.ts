@@ -45,7 +45,8 @@ import { COMMUNITY_MARKETS, type CheapestRow, formatCommunityPricesPost } from "
 import { CHAT_VOICE_REPLIES_PER_DAY, CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, type VoiceEmotion } from "../_shared/zadVoice.ts";
 import { voiceReplyEmotion } from "./voiceReply.ts";
 import { loadVoiceAccount } from "../_shared/voiceAccount.ts";
-import { agentTurnPayload } from "./turnPayload.ts";
+import { agentTurnPayload, detectTextLanguage, resolveTurnLanguageFromState, type TurnLanguage } from "./turnPayload.ts";
+import { stripRawMarkdown } from "./cleanOutput.ts";
 import {
   parsePurchaseCallback, purchaseDoneLine, purchaseFromPending, purchaseKeyboard, purchaseLinesFromPhoto,
   purchasePreview, type PendingPurchase, type PurchaseLine, type PurchaseMode,
@@ -73,7 +74,7 @@ import {
   InlineKeyboardButton, mainMenuKeyboard, dismissKeyboard,
   proactiveDismissKeyboard, parseProactiveDismissCallback, proactiveDismissReply,
   parseProactiveReplyCallback, PROACTIVE_MORE_PROMPT, PROACTIVE_OK_TURN,
-  reasonForCode, parseDismissCallback, appLinkRedirect, bankFixRow, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, sheinLinkButtons, amazonOpenUrl, amazonAppRedirect, sheinOpenUrl, sheinAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
+  reasonForCode, parseDismissCallback, appLinkRedirect, appCommandButtons, type AppCommandInput, bankFixRow, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, sheinLinkButtons, amazonOpenUrl, amazonAppRedirect, sheinOpenUrl, sheinAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
   formatBalanceMessage, type BudgetStateRow, formatTransactionsMessage, formatInsightTitle,
   confirmSpendKeyboard, parseSpendCallback, pendingQuestionAnswered, refusedSpendReply,
   transactionProposalKeyboard, parseTransactionProposalCallback,
@@ -320,7 +321,7 @@ async function sendTelegramMessage(chatId: number, text: string, keyboard?: Inli
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       chat_id: chatId,
-      text: stripEmoji(text),
+      text: stripRawMarkdown(stripEmoji(text)),
       ...(keyboard ? { reply_markup: { inline_keyboard: keyboard.map((r) => r.map((b) => ({ ...b, text: stripEmoji(b.text) }))) } } : {}),
     }),
   });
@@ -876,6 +877,8 @@ interface AgentTurnResult {
   needs_ad_credit?: boolean;
   /** لينكات SHEIN اللي العقل جابها من القاعدة في اللفة دي: دي بس تبقى زرار. */
   shein_links?: string[];
+  /** أوامر فتح شاشات التطبيق (بتتحوّل لأزرار في تليجرام للشاشات المدعومة في AppLinkTarget). */
+  app_commands?: AppCommandInput[];
 }
 
 /**
@@ -1022,7 +1025,31 @@ async function recordChatTurn(
 }
 
 /** F4: `userText` = كلام العميل من غير بلوكاتنا؛ `confirmWrites` = المصدر مش طلب صريح (إشعار، محوّلة، إعادة). */
-type TurnOrigin = { userText?: string; confirmWrites?: boolean; voiceMode?: boolean };
+type TurnOrigin = { userText?: string; confirmWrites?: boolean; voiceMode?: boolean; language?: TurnLanguage; requestId?: string };
+
+async function resolveTurnLanguage(
+  sb: SupabaseClient,
+  userId: string,
+  chatId: number,
+  text?: string | null,
+): Promise<TurnLanguage> {
+  const fromText = text ? detectTextLanguage(text) : null;
+  if (fromText) return fromText;
+  let uiLanguage: unknown = null;
+  let preferredDialect: unknown = null;
+  try {
+    const [{ data: u }, { data: p }] = await Promise.all([
+      sb.from("zad_users").select("ui_language").eq("id", userId).maybeSingle(),
+      sb.from("zad_customer_profile").select("dialect").eq("user_id", userId).maybeSingle(),
+    ]);
+    uiLanguage = (u as { ui_language?: string | null } | null)?.ui_language ?? null;
+    preferredDialect = (p as { dialect?: string | null } | null)?.dialect ?? null;
+  } catch (e) {
+    console.warn("[turnLanguage] account lookup failed:", (e as Error)?.message);
+  }
+  const dialect = await chatDialect(chatId);
+  return resolveTurnLanguageFromState({ text, uiLanguage, preferredDialect, botDialect: dialect });
+}
 
 async function agentTurn(
   userId: string,
@@ -1045,6 +1072,7 @@ async function agentTurn(
       body: JSON.stringify(agentTurnPayload({
         userId, message, history, userText: origin.userText,
         confirmWrites: origin.confirmWrites, voiceMode: origin.voiceMode,
+        language: origin.language, requestId: origin.requestId,
       })),
     });
     if (!res.ok) {
@@ -1224,17 +1252,26 @@ async function chatDialect(chatId: number): Promise<BotDialect> {
     const userId = await resolveUserId(sb, chatId);
     const [userRow, profileRow] = userId
       ? await Promise.all([
-        sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle().then((r) => r.data as { country?: string; currency?: string } | null),
+        sb.from("zad_users").select("country,currency,ui_language").eq("id", userId).maybeSingle().then((r) => r.data as { country?: string; currency?: string; ui_language?: string | null } | null),
         sb.from("zad_customer_profile").select("dialect").eq("user_id", userId).maybeSingle().then((r) => r.data as { dialect?: string | null } | null),
       ])
       : [null, null];
-    dialect = chatBotDialect({
-      preferred: profileRow?.dialect,
-      text: chatTextHint.get(chatId) ?? null,
-      country: userRow?.country,
-      currency: userRow?.currency,
-      uiEnglish: chatUiEnglish.has(chatId),
-    });
+    const hint = chatTextHint.get(chatId) ?? null;
+    const hintLang = hint ? detectTextLanguage(hint) : null;
+    const hasPreferred = String(profileRow?.dialect ?? "").trim() !== "";
+    if (!hasPreferred && (hintLang === "en" || hintLang === "tr")) {
+      dialect = "EN";
+    } else if (!hasPreferred && !hintLang && (userRow?.ui_language === "en" || userRow?.ui_language === "tr")) {
+      dialect = "EN";
+    } else {
+      dialect = chatBotDialect({
+        preferred: profileRow?.dialect,
+        text: hint,
+        country: userRow?.country,
+        currency: userRow?.currency,
+        uiEnglish: chatUiEnglish.has(chatId),
+      });
+    }
   } catch (e) {
     console.warn("[botDialect] lookup failed, using Egyptian:", (e as Error)?.message);
   }
@@ -1287,7 +1324,7 @@ bot.use(async (ctx, next) => {
 bot.use(async (ctx, next) => {
   const chatId = ctx.chat?.id;
   const text = ctx.message?.text ?? ctx.message?.caption;
-  if (chatId && text && detectDialectFromText(text)) {
+  if (chatId && text && (detectDialectFromText(text) || detectTextLanguage(text))) {
     chatTextHint.set(chatId, text);
     chatDialectCache.delete(chatId);
   } else if (chatId && ctx.from?.language_code?.startsWith("en")) {
@@ -1298,11 +1335,12 @@ bot.use(async (ctx, next) => {
 });
 
 bot.api.config.use(async (prev, method, payload, signal) => {
-  const p = payload as { chat_id?: number | string; text?: string };
+  const p = payload as { chat_id?: number | string; text?: string; parse_mode?: unknown };
   const isAdmin = p.chat_id === adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
   if ((method === "sendMessage" || method === "editMessageText") && typeof p.text === "string" && typeof p.chat_id === "number" && !isAdmin) {
     const dialect = await chatDialect(p.chat_id);
     if (dialect !== "EG") (payload as { text: string }).text = localizeBotText(p.text, dialect);
+    if (!p.parse_mode) (payload as { text: string }).text = stripRawMarkdown((payload as { text: string }).text);
   }
   return prev(method, payload, signal);
 });
@@ -1513,7 +1551,9 @@ bot.command("tahlil", async (ctx) => {
   await ctx.replyWithChatAction("typing");
   // نفس لفة العقل اللي الرسالة النصية بتاخدها — عقل واحد.
   const analysisPrompt = "اعملي تحليل سريع لوضعي المالي وحالة البيت: أهم ٣ ملاحظات، وأهم حاجة أعملها دلوقتي.";
-  const { result: turn, errorReason } = await agentTurn(userId, analysisPrompt, [], { confirmWrites: true });
+  const language = await resolveTurnLanguage(sb, userId, ctx.chat.id);
+  const tahlilReqId = ctx.message?.message_id != null ? `telegram:${ctx.chat.id}:${ctx.message.message_id}` : undefined;
+  const { result: turn, errorReason } = await agentTurn(userId, analysisPrompt, [], { confirmWrites: true, language, requestId: tahlilReqId });
   if (turn?.reply.trim()) {
     await ctx.reply(clampForTelegram(`${turn.reply.trim()}\n\nالتحليل العميق في التطبيق.`));
     return;
@@ -1572,7 +1612,7 @@ async function retryFailedTurns(sb: SupabaseClient): Promise<{ answered: number;
       .update({ attempts: row.attempts + 1 }).eq("id", row.id).eq("attempts", row.attempts).select("id");
     if (!claimed?.length) continue;
     // إعادة محاولة: العميل مش مستني الرد، واللفة الأولى يمكن كتبت ⇒ الفلوس بكارت تأكيد.
-    const turn = await agentTurnReply(sb, row.user_id, chatId, text, false, true);
+    const turn = await agentTurnReply(sb, row.user_id, chatId, text, false, true, false, true, `telegram:retry:${row.id}`);
     if (turn.lines.length === 0) {
       waiting++;
       continue;
@@ -1598,7 +1638,9 @@ async function agentTurnReply(
   recordUser = true,
   confirmWrites = false,
   voiceMode = false,
-): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[]; undo?: InlineKeyboardButton[][] }> {
+  detectFromText = true,
+  requestId?: string,
+): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[]; undo?: InlineKeyboardButton[][]; appCommands?: InlineKeyboardButton[][] }> {
   // ── ربط الإجابة بالسؤال ──────────────────────────────────────────────────
   // زاد بيبعت أسئلة على تليجرام ("راتبك بيجي يوم ١٦ من كل شهر — أظبط الشهر عندك على
   // كده؟") والرد بييجي كرسالة عادية مالهاش أي علاقة بالسؤال. حصل فعلاً: السؤال كان عن
@@ -1665,7 +1707,8 @@ async function agentTurnReply(
   // السياق بيتقرا **قبل** ما رسالة اللفة دي تتسجل، عشان الرسالة الحالية تتبعت
   // مرة واحدة (في `message`) مش مرتين.
   const history = await loadChatHistory(sb, userId);
-  const { result, errorReason } = await agentTurn(userId, outgoing, history, { userText: text, confirmWrites, voiceMode });
+  const language = await resolveTurnLanguage(sb, userId, chatId, detectFromText ? text : null);
+  const { result, errorReason } = await agentTurn(userId, outgoing, history, { userText: text, confirmWrites, voiceMode, language, requestId });
   // ملخصات الأدوات بتتعرض وبتتحفظ (telegram_pending_tools) بعد باب العمولة.
   const turn = result && commerceTurn(result);
   // بتتسجل حتى لو اللفة فشلت: العميل قالها فعلاً، والرسالة الجاية محتاجة تشوفها.
@@ -1787,7 +1830,15 @@ async function agentTurnReply(
   if (followUps.length > 0) lines.push(`وتحت ${followUps.length === 1 ? "تأكيد تاني" : `${followUps.length} تأكيدات كمان`} — كل عملية بزرارها.`);
   followUps.push(...whoAsks);
   if (lines.length === 0) lines.push("محتاج أعرف الأول لمين.");
-  return { lines, pendingId, toolPendingId, followUps, sheinLinks: turn.shein_links, undo: undoRows(turn.executed ?? []) };
+  return {
+    lines,
+    pendingId,
+    toolPendingId,
+    followUps,
+    sheinLinks: turn.shein_links,
+    undo: undoRows(turn.executed ?? []),
+    appCommands: appCommandButtons(turn.app_commands, SUPABASE_URL),
+  };
 }
 
 /** اقتراح دوا من غير «لمين» (zad-brain agent_turn) = سؤال بأزرار، مش تأكيد. */
@@ -1795,13 +1846,13 @@ function isWhoAsk(tool: string, input: Record<string, unknown> | null | undefine
   return tool === "add_pharmacy_item" && !input?.for_person && !input?.for_member_id;
 }
 
-/** كيبورد رسالة الرد: تأكيد (لو فيه) وبعده زراير «ارجع فيه» للي اتنفذ. */
+/** كيبورد رسالة الرد: تأكيد (لو فيه) وبعده زراير «ارجع فيه» للي اتنفذ وأزرار فتح التطبيق. */
 function turnKeyboard(
-  turn: { pendingId?: string; toolPendingId?: string; undo?: InlineKeyboardButton[][] },
+  turn: { pendingId?: string; toolPendingId?: string; undo?: InlineKeyboardButton[][]; appCommands?: InlineKeyboardButton[][] },
 ): InlineKeyboardButton[][] {
   const confirm = turn.pendingId ? confirmSpendKeyboard(turn.pendingId)
     : turn.toolPendingId ? confirmToolKeyboard(turn.toolPendingId) : [];
-  return [...confirm, ...(turn.undo ?? [])];
+  return [...confirm, ...(turn.undo ?? []), ...(turn.appCommands ?? [])];
 }
 
 /** تأكيد زيادة في نفس اللفة: رسالة لوحدها بزرارها، بعد رسالة الرد. */
@@ -2022,7 +2073,17 @@ bot.on("message:text", async (ctx) => {
   // المباشرة (مخزون/صيدلية/تسوق/بلد وعملة) بتكون اتنفذت خلاص لما الرد ده يوصل؛ أدوات
   // الفلوس بترجع كاقتراح لسه ماحصلش، وبيتحوّل لنفس زر التأكيد الموجود من الأول.
   // رسالة محوّلة = كلام حد تاني (رسالة بنك، عرض…): أي كتابة فلوس منها بكارت تأكيد.
-  const turnReply = await agentTurnReply(sb, userId, ctx.chat.id, ctx.message.text, true, !!ctx.message.forward_origin);
+  const turnReply = await agentTurnReply(
+    sb,
+    userId,
+    ctx.chat.id,
+    ctx.message.text,
+    true,
+    !!ctx.message.forward_origin,
+    false,
+    true,
+    `telegram:${ctx.chat.id}:${ctx.message.message_id}`,
+  );
   const errorReason = turnReply.errorReason;
   // لو الوكيل ماردش (مفيش سطور) الإلغاء بيتقال مع رسالة الـholding تحت، مش لوحده.
   if (negPayday?.cancelled && turnReply.lines.length > 0) turnReply.lines = withCancelNote(turnReply.lines, true);
@@ -2039,7 +2100,7 @@ bot.on("message:text", async (ctx) => {
     } else if (!turnReply.needsAdCredit) {
       const amz = amazonLinkButtons(body, (u) => amazonOpenUrl(SUPABASE_URL, u));
       const sh = sheinLinkButtons(amz.text, turnReply.sheinLinks, (u) => sheinOpenUrl(SUPABASE_URL, u));
-      const shop = { text: sh.text, rows: [...(turnReply.undo ?? []), ...amz.rows, ...sh.rows] };
+      const shop = { text: sh.text, rows: [...(turnReply.undo ?? []), ...(turnReply.appCommands ?? []), ...amz.rows, ...sh.rows] };
       await ctx.reply(shop.text, shop.rows.length ? { reply_markup: toGrammyKeyboard(shop.rows) } : undefined);
       // رد فيه إحساس (تشجيع، قلق، عتاب خفيف) ⇒ بصوت زاد كمان (voiceReply.ts)، بعد النص وفي الخلفية.
       runInBackground(maybeVoiceReply(sb, userId, ctx.chat.id, turnReply.lines.join("\n\n"), false));
@@ -2115,7 +2176,17 @@ bot.on("message:voice", async (ctx) => {
   // التفريغ هو الحاجة الوحيدة اللي محتاجينها من voice_agent دلوقتي. النص الناتج بيدخل
   // نفس agentTurnReply اللي الكتابة بتدخله — نفس الأدوات، نفس التحقق، نفس سجل التدقيق،
   // ونفس زر التأكيد على الفلوس. مفيش مسار كتابة تاني اتفتح هنا.
-  const turnReply = await agentTurnReply(sb, userId, ctx.chat.id, result.transcript, true, !!ctx.message.forward_origin, true);
+  const turnReply = await agentTurnReply(
+    sb,
+    userId,
+    ctx.chat.id,
+    result.transcript,
+    true,
+    !!ctx.message.forward_origin,
+    true,
+    true,
+    `telegram:${ctx.chat.id}:${ctx.message.message_id}`,
+  );
 
   if (turnReply.lines.length > 0) {
     const body = clampForTelegram(heard + turnReply.lines.join("\n\n"));
@@ -2129,7 +2200,7 @@ bot.on("message:voice", async (ctx) => {
     } else if (!turnReply.needsAdCredit) {
       const amz = amazonLinkButtons(body, (u) => amazonOpenUrl(SUPABASE_URL, u));
       const sh = sheinLinkButtons(amz.text, turnReply.sheinLinks, (u) => sheinOpenUrl(SUPABASE_URL, u));
-      const shop = { text: sh.text, rows: [...(turnReply.undo ?? []), ...amz.rows, ...sh.rows] };
+      const shop = { text: sh.text, rows: [...(turnReply.undo ?? []), ...(turnReply.appCommands ?? []), ...amz.rows, ...sh.rows] };
       await ctx.reply(shop.text, shop.rows.length ? { reply_markup: toGrammyKeyboard(shop.rows) } : undefined);
       // بعت فويس ⇒ الرد يتقال بصوت زاد كمان (voiceReply.ts)، بعد النص وفي الخلفية.
       runInBackground(maybeVoiceReply(sb, userId, ctx.chat.id, turnReply.lines.join("\n\n"), true));
@@ -2877,8 +2948,13 @@ bot.on("callback_query:data", async (ctx) => {
     await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
     if (proactiveReply?.kind === "more") {
       await ctx.replyWithChatAction("typing");
-      const more = await agentTurnReply(sb, userId, chatId, PROACTIVE_MORE_PROMPT);
-      await ctx.reply(more.lines.length ? clampForTelegram(more.lines.join("\n\n")) : "معلش، مش قادر أشرح دلوقتي — ابعتلي سؤالك وهرد عليك أول ما أقدر");
+      const moreReqId = `telegram:${chatId}:more:${ctx.callbackQuery.id}`.slice(0, 80);
+      const more = await agentTurnReply(sb, userId, chatId, PROACTIVE_MORE_PROMPT, true, false, false, false, moreReqId);
+      const moreKeyboard = turnKeyboard(more);
+      await ctx.reply(
+        more.lines.length ? clampForTelegram(more.lines.join("\n\n")) : "معلش، مش قادر أشرح دلوقتي — ابعتلي سؤالك وهرد عليك أول ما أقدر",
+        moreKeyboard.length ? { reply_markup: toGrammyKeyboard(moreKeyboard) } : undefined,
+      );
       return;
     }
     // لفة من العميل: حارس النتيجة (zad_guardian_outcomes) بيعدّها رد، فالنوع مابيسكتش لوحده بعدين كأنه اتجاهل.
@@ -2920,7 +2996,9 @@ bot.on("callback_query:data", async (ctx) => {
     }
     const snippet = `${ev.title ?? ""} ${ev.body}`.trim().slice(0, 200);
     const directionText = reviewCallback.direction === "expense" ? "ده مصروف/سحب" : "ده إيداع";
-    const turn = await agentTurn(userId, `${directionText}. الإشعار: ${snippet}`, [], { confirmWrites: true });
+    const language = await resolveTurnLanguage(sb, userId, chatId);
+    const reviewReqId = `telegram:${chatId}:review:${reviewCallback.eventId}`.slice(0, 80);
+    const turn = await agentTurn(userId, `${directionText}. الإشعار: ${snippet}`, [], { confirmWrites: true, language, requestId: reviewReqId });
     if (turn.result?.reply) {
       await ctx.reply(turn.result.reply);
     } else {

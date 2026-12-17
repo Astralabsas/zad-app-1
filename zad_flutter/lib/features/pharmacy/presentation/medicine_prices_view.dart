@@ -95,8 +95,10 @@ Future<void> _open(WidgetRef ref, String url) async {
     await openAmazonLink(url, ref: ref, sourceScreen: 'medicine');
     return;
   }
+  final uri = Uri.tryParse(url);
+  if (uri == null || uri.scheme != 'https') return;
   try {
-    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   } on Object catch (e) {
     debugPrint('[medicine] could not open: $e');
   }

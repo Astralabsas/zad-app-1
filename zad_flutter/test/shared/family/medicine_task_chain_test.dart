@@ -24,7 +24,11 @@ import 'package:zad/shared/family/data/medicine_task_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/family/domain/medicine_task.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart' as pc;
+import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/sync/live_sync.dart';
+
+import '../../support/quiet_household.dart';
 
 Map<String, dynamic> _row({
   String id = 'c1',
@@ -154,6 +158,7 @@ Future<List<String>> _pump(
   required List<Chore> chores,
   String userId = 'ua',
   MedicineTasksView view = const MedicineTasksView(isLoading: false),
+  pc.PharmacyView pharmacy = const pc.PharmacyView(),
 }) async {
   final calls = <String>[];
   await tester.pumpWidget(
@@ -162,6 +167,9 @@ Future<List<String>> _pump(
         familyControllerProvider.overrideWith(() => _FamilyCtl(userId)),
         familyLifeControllerProvider.overrideWith(() => _Life(chores)),
         medicineTasksControllerProvider.overrideWith(() => _Tasks(view, calls)),
+        pc.pharmacyControllerProvider.overrideWith(
+          () => QuietPharmacy(pharmacy),
+        ),
       ],
       child: MaterialApp(
         theme: ZadTheme.light(),
@@ -404,6 +412,30 @@ void main() {
       await _pump(t, chores: const <Chore>[], body: const MedicineTasksStrip());
       expect(find.text('مفيش دوا محتاج توريد دلوقتي.'), findsOneWidget);
     });
+
+    testWidgets(
+      'without an assigned chore, a low-supply medicine shows instead of empty',
+      (t) async {
+        final concor = Medicine.fromJson(<String, dynamic>{
+          'id': 'm-concor',
+          'user_id': 'ua',
+          'name': 'كونكور',
+          'daily_dose_count': 1,
+          'units_per_dose': 1.0,
+          'remaining_quantity': 1,
+          'is_recurring': true,
+        });
+        await _pump(
+          t,
+          chores: const <Chore>[],
+          body: const MedicineTasksStrip(),
+          pharmacy: pc.PharmacyView(medicines: <Medicine>[concor]),
+        );
+        expect(find.text('مفيش دوا محتاج توريد دلوقتي.'), findsNothing);
+        expect(find.text('كونكور'), findsOneWidget);
+        expect(find.text('باقي يوم'), findsOneWidget);
+      },
+    );
   });
 
   group('offline: the refill record goes through the outbox', () {

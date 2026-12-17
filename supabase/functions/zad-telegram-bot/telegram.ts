@@ -185,6 +185,42 @@ export function bankFixRow(supabaseUrl: string): InlineKeyboardButton[] {
   return [{ text: "افتح زاد وفعّل البنك", url: appLinkUrl(supabaseUrl, "bank") }];
 }
 
+export interface AppCommandInput {
+  screen?: string;
+  action?: string;
+  highlight_name?: string;
+}
+
+const APP_COMMAND_LINKS: Record<string, { to: AppLinkTarget; label: string }> = {
+  companion: { to: "pet", label: "افتح الرفيق في زاد" },
+  pet: { to: "pet", label: "افتح الرفيق في زاد" },
+  offers: { to: "deals", label: "افتح العروض في زاد" },
+  deals: { to: "deals", label: "افتح العروض في زاد" },
+  rewards: { to: "rewards", label: "افتح المكافآت في زاد" },
+  bank: { to: "bank", label: "افتح قراءة البنك في زاد" },
+};
+
+/**
+ * يحوّل أوامر التطبيق اللي العقل رجعها لأزرار فتح زاد في تليجرام، للشاشات اللي
+ * مستقبل الروابط العميقة في التطبيق (`zad_flutter/lib/app/link/app_link.dart`) بيدعمها فعلاً.
+ */
+export function appCommandButtons(
+  commands: ReadonlyArray<AppCommandInput> | null | undefined,
+  supabaseUrl: string,
+): InlineKeyboardButton[][] {
+  if (!Array.isArray(commands) || !commands.length || !supabaseUrl) return [];
+  const seen = new Set<AppLinkTarget>();
+  const rows: InlineKeyboardButton[][] = [];
+  for (const cmd of commands) {
+    const screen = typeof cmd?.screen === "string" ? cmd.screen.trim() : "";
+    const mapped = APP_COMMAND_LINKS[screen];
+    if (!mapped || seen.has(mapped.to)) continue;
+    seen.add(mapped.to);
+    rows.push([{ text: mapped.label, url: appLinkUrl(supabaseUrl, mapped.to) }]);
+  }
+  return rows;
+}
+
 /** "pc:<task uuid>:<f|w>" — أي حاجة تانية null. */
 export function parsePetCareCallback(data: string): { taskId: string; care: "fed" | "watered" } | null {
   const parts = data.split(":");

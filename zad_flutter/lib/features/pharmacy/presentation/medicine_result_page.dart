@@ -20,11 +20,14 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/pharmacy/presentation/medicine_disclaimer.dart';
 import 'package:zad/features/pharmacy/presentation/medicine_prices_view.dart';
 import 'package:zad/features/pharmacy/presentation/medicine_share_switch.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_form_openers.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
 import 'package:zad/shared/pharmacy/data/medicine_scan_remote.dart';
 import 'package:zad/shared/pharmacy/data/pharmacy_radar_remote.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
+import 'package:zad/shared/scan/data/vision_scanner.dart';
 
 /// Opens the page for a box that was read.
 Future<void> showMedicineResult(
@@ -62,10 +65,16 @@ class _ResultState extends ConsumerState<MedicineResultPage> {
 
   Future<void> _loadPrices() async {
     final m = widget.medicine;
-    final p = await ref
-        .read(medicineScanRemoteProvider)
-        .prices(name: m.name, strength: m.strength, form: m.form);
-    if (mounted) setState(() => _prices = p);
+    MedicinePrices resolved;
+    try {
+      resolved = await ref
+          .read(medicineScanRemoteProvider)
+          .prices(name: m.name, strength: m.strength, form: m.form);
+    } on Object catch (e) {
+      debugPrint('[medicine] prices failed: $e');
+      resolved = const MedicinePrices();
+    }
+    if (mounted) setState(() => _prices = resolved);
   }
 
   Future<GeoPoint?> _here() async {
@@ -83,7 +92,7 @@ class _ResultState extends ConsumerState<MedicineResultPage> {
 
   Future<void> _loadRadar() async {
     try {
-      final at = await _here();
+      final at = await _here().timeout(const Duration(seconds: 12));
       if (at != null && mounted) {
         final r = await ref
             .read(pharmacyRadarRemoteProvider)
@@ -91,7 +100,8 @@ class _ResultState extends ConsumerState<MedicineResultPage> {
               at: at,
               now: ref.read(nowProvider)().toLocal(),
               medicine: widget.medicine.name,
-            );
+            )
+            .timeout(const Duration(seconds: 15));
         if (mounted) setState(() => _radar = r);
       }
     } on Object catch (e) {
@@ -99,6 +109,37 @@ class _ResultState extends ConsumerState<MedicineResultPage> {
     }
     if (mounted) setState(() => _radarDone = true);
   }
+
+  String _unitForForm(String? form) {
+    final f = form?.trim().toLowerCase() ?? '';
+    if (f.isEmpty) return kMedicineUnits[0];
+    if (kMedicineUnits.contains(f)) return f;
+    if (f.contains('cap')) return kMedicineUnits[1];
+    if (f.contains('syrup') || f.contains('liquid') || f.contains('ml')) {
+      return kMedicineUnits[2];
+    }
+    if (f.contains('spray')) return kMedicineUnits[3];
+    if (f.contains('drop')) return kMedicineUnits[4];
+    if (f.contains('cream') || f.contains('oint') || f.contains('gel')) {
+      return kMedicineUnits[5];
+    }
+    if (f.contains('sach')) return kMedicineUnits[6];
+    if (f.contains('amp')) return kMedicineUnits[7];
+    if (f.contains('box')) return kMedicineUnits[8];
+    return kMedicineUnits[0];
+  }
+
+  ScannedMedicine _toScanned(IdentifiedMedicine m) => (
+    name: m.name,
+    activeIngredient: m.activeIngredient,
+    dosage: m.strength,
+    category: kMedicineCategories.first,
+    quantity: 1,
+    unit: _unitForForm(m.form),
+    expiryDate: null,
+    dailyDoseCount: null,
+    doseTimes: null,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +166,15 @@ class _ResultState extends ConsumerState<MedicineResultPage> {
                 if (m.activeIngredient case final v?) Text(l.msActive(v)),
               ],
             ),
+          ),
+          gap,
+          FilledButton.icon(
+            key: const ValueKey<String>('medicineAddToPharmacy'),
+            onPressed: () => unawaited(
+              showAddMedicineSheet(context, scanned: _toScanned(m)),
+            ),
+            icon: const Icon(Icons.add_circle_outline),
+            label: Text(l.phAddTitle),
           ),
           gap,
           Text(l.msPriceTitle, style: ZadType.titleSmall),

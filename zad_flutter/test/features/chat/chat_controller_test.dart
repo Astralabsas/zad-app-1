@@ -16,12 +16,14 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
@@ -33,6 +35,7 @@ import 'package:zad/shared/chat/domain/agent_turn.dart';
 import 'package:zad/shared/chat/domain/chat_message.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/quota/application/out_of_attempts_signal.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/transactions/data/transactions_remote.dart';
@@ -48,6 +51,7 @@ class _FakeAgent implements AgentRemote {
   List<AgentHistoryEntry>? sentHistory;
   String? sentMessage;
   bool? sentVoiceMode;
+  String? sentLanguage;
   final sentRequestIds = <String?>[];
   final sentConfirmWrites = <bool>[];
 
@@ -68,6 +72,7 @@ class _FakeAgent implements AgentRemote {
     bool voiceMode = false,
     String? requestId,
     bool confirmWrites = false,
+    String? language,
   }) {
     sentRequestIds.add(requestId);
     sentConfirmWrites.add(confirmWrites);
@@ -75,6 +80,7 @@ class _FakeAgent implements AgentRemote {
     sentMessage = message;
     sentHistory = history;
     sentVoiceMode = voiceMode;
+    sentLanguage = language;
     return (live = StreamController<AgentEvent>()).stream;
   }
 
@@ -200,7 +206,11 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  ProviderContainer containerWith({bool kids = false, bool ads = true}) {
+  ProviderContainer containerWith({
+    bool kids = false,
+    bool ads = true,
+    Locale? locale,
+  }) {
     late TransactionsRepository txns;
     final outbox = Outbox(
       box: outboxBox,
@@ -217,6 +227,7 @@ void main() {
 
     return ProviderContainer(
       overrides: [
+        if (locale != null) appLocaleProvider.overrideWithValue(locale),
         localStoreProvider.overrideWithValue(
           ZadLocalStore(
             outbox: outboxBox,
@@ -1046,6 +1057,47 @@ void main() {
       })!;
       expect(read.undoId, 'action-1');
       expect(AgentExecuted.fromJson(read.asUndone().toJson())!.undone, isTrue);
+    });
+  });
+
+  group('locale lock & household sync', () {
+    test(
+      'forwards the resolved app locale language to AgentRemote.turn',
+      () async {
+      final container = containerWith(locale: const Locale('en'));
+      addTearDown(container.dispose);
+
+      final pending = container
+          .read(chatControllerProvider.notifier)
+          .send('Paid 120 TRY for lunch');
+      await until(() => agent.live?.isClosed == false);
+      expect(agent.sentLanguage, 'en');
+      agent.live!.add(done());
+      await agent.live!.close();
+      await pending;
+    });
+
+    test(
+      'bumps pharmacySyncVersionProvider when a pharmacy tool runs',
+      () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      expect(container.read(pharmacySyncVersionProvider), 0);
+
+      final pending = container
+          .read(chatControllerProvider.notifier)
+          .send('add Concor for Mony');
+      await until(() => agent.live?.isClosed == false);
+      agent.live!.add(
+        done(
+          executed: const <AgentExecuted>[
+            AgentExecuted(tool: 'add_pharmacy_item', summary: 'Added Concor'),
+          ],
+        ),
+      );
+      await agent.live!.close();
+      await pending;
+      expect(container.read(pharmacySyncVersionProvider), 1);
     });
   });
 }

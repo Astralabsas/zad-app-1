@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
@@ -109,14 +110,18 @@ class GameRound extends ChangeNotifier {
     notifyListeners();
     GameGrant? g;
     try {
-      g = await _ref(gameRewardRepositoryProvider).report(rewardId, score);
+      g = await _ref(
+        gameRewardRepositoryProvider,
+      ).report(rewardId, score).timeout(kScreenReadTimeout);
     } on Object catch (e) {
       debugPrint('[games] no reward repository: $e');
+    } finally {
+      if (!_disposed) {
+        grant = g;
+        busy = false;
+        notifyListeners();
+      }
     }
-    if (_disposed) return;
-    grant = g;
-    busy = false;
-    notifyListeners();
   }
 
   /// «ضاعف البذور»: a rewarded ad, then the call again with `doubled`.
@@ -131,40 +136,46 @@ class GameRound extends ChangeNotifier {
     adUnavailable = false;
     adDismissed = false;
     notifyListeners();
-    final outcome = await _ref(rewardedAdsProvider).watch(userId: user);
-    if (_disposed) return;
-    if (outcome != RewardedOutcome.earned) {
-      busy = false;
-      adUnavailable = outcome == RewardedOutcome.unavailable;
-      adDismissed = outcome == RewardedOutcome.dismissed;
-      notifyListeners();
-      return;
-    }
-    GameGrant? g;
-    // The ad has just closed; its SSV receipt may not be at the server yet,
-    // and then the call answers «not doubled». Ask again while it says so.
-    for (var i = 0; i <= retryDelays.length; i++) {
-      if (i > 0) await Future<void>.delayed(retryDelays[i - 1]);
+    try {
+      final outcome = await _ref(rewardedAdsProvider).watch(userId: user);
       if (_disposed) return;
-      try {
-        g = await _ref(gameRewardRepositoryProvider)
-            .report(rewardId, score, doubled: true);
-      } on Object catch (e) {
-        debugPrint('[games] no reward repository: $e');
+      if (outcome != RewardedOutcome.earned) {
+        adUnavailable = outcome == RewardedOutcome.unavailable;
+        adDismissed = outcome == RewardedOutcome.dismissed;
+        return;
       }
-      if (g != null && g.doubled) break;
+      GameGrant? g;
+      // The ad has just closed; its SSV receipt may not be at the server yet,
+      // and then the call answers «not doubled». Ask again while it says so.
+      for (var i = 0; i <= retryDelays.length; i++) {
+        if (i > 0) await Future<void>.delayed(retryDelays[i - 1]);
+        if (_disposed) return;
+        try {
+          g = await _ref(gameRewardRepositoryProvider)
+              .report(rewardId, score, doubled: true)
+              .timeout(kScreenReadTimeout);
+        } on Object catch (e) {
+          debugPrint('[games] no reward repository: $e');
+        }
+        if (g != null && g.doubled) break;
+      }
+      if (_disposed) return;
+      if (g != null) {
+        doubled = g.doubled;
+        grant = GameGrant(
+          granted: base.granted + g.granted,
+          remaining: g.remaining,
+          doubled: g.doubled,
+        );
+      }
+    } on Object catch (e) {
+      debugPrint('[games] double seeds failed: $e');
+    } finally {
+      if (!_disposed) {
+        busy = false;
+        notifyListeners();
+      }
     }
-    if (_disposed) return;
-    if (g != null) {
-      doubled = g.doubled;
-      grant = GameGrant(
-        granted: base.granted + g.granted,
-        remaining: g.remaining,
-        doubled: g.doubled,
-      );
-    }
-    busy = false;
-    notifyListeners();
   }
 
   @override

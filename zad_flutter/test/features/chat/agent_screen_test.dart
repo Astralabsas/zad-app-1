@@ -185,5 +185,38 @@ void main() {
         isNull,
       );
     });
+
+    testWidgets('familyChat opens showFamilyChat, not showFamilyScreen', (
+      tester,
+    ) async {
+      var openedChat = 0;
+      var openedFamily = 0;
+      ZadScreens.showFamilyChat = (_) async => openedChat++;
+      ZadScreens.showFamilyScreen = (_, {initialTab = 0}) async =>
+          openedFamily++;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, r, _) => TextButton(
+                onPressed: () => openAgentScreen(
+                  context,
+                  r,
+                  const AgentAppCommand(
+                    screen: AgentScreen.familyChat,
+                    action: AgentScreenAction.open,
+                  ),
+                ),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pump();
+      expect(openedChat, 1);
+      expect(openedFamily, 0);
+    });
   });
 }

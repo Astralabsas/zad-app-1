@@ -20,7 +20,9 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/chat/data/agent_remote.dart';
@@ -29,6 +31,7 @@ import 'package:zad/shared/chat/domain/agent_screen.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
 import 'package:zad/shared/chat/domain/chat_message.dart';
 import 'package:zad/shared/chat/domain/screen_matcher.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
@@ -39,6 +42,7 @@ import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
 
 /// What the chat screen draws.
 class ChatView {
@@ -321,6 +325,10 @@ class ChatController extends Notifier<ChatView> {
           voiceMode: viaVoice,
           requestId: mine.id,
           confirmWrites: confirmWrites,
+          language: resolveTurnLanguageCode(
+            explicit: ref.read(appLocaleProvider).languageCode,
+            accountLanguage: ref.read(accountLanguageProvider)?.saved,
+          ),
         )
         .listen(
           (event) {
@@ -455,6 +463,11 @@ class ChatController extends Notifier<ChatView> {
     _replace(settled);
     if (turn.touchedMoney) _refreshMoney();
     if (turn.touchedHousehold) _refreshHousehold();
+    if (!turn.touchedMoney &&
+        !turn.touchedHousehold &&
+        turn.executed.any((e) => e.ok)) {
+      _refreshOverview();
+    }
     // Only the first: two screens pushed from one reply would bury the first
     // under the second before anybody saw it.
     // Kids mode opens nothing: a child reaches no money screen by asking the
@@ -578,18 +591,35 @@ class ChatController extends Notifier<ChatView> {
       ..invalidate(transactionsControllerProvider)
       ..invalidate(categoryBudgetsProvider);
     unawaited(ref.read(budgetControllerProvider.notifier).refresh(force: true));
+    _refreshOverview();
   }
 
   /// «ضيف لبن للمخزون» ran on the server; the pantry, shopping list,
-  /// pharmacy and subscriptions on screen still show the old rows. Marked
-  /// stale the same way as the money, so each one reads again the next time
-  /// it is watched — without a network call from inside the turn.
+  /// pharmacy, subscriptions, home signals, family and world views on screen
+  /// still show the old rows. Marked stale the same way as the money, so each
+  /// one reads again the next time it is watched — without a network call from
+  /// inside the turn.
   void _refreshHousehold() {
     ref
       ..invalidate(pantryControllerProvider)
       ..invalidate(shoppingControllerProvider)
       ..invalidate(pharmacyControllerProvider)
-      ..invalidate(subscriptionsControllerProvider);
+      ..invalidate(subscriptionsControllerProvider)
+      ..invalidate(homeSignalsControllerProvider)
+      ..invalidate(familyControllerProvider);
+    if (ref.exists(pharmacySyncVersionProvider)) {
+      ref.read(pharmacySyncVersionProvider.notifier).bump();
+    }
+    refreshWorldViewsRef(ref);
+  }
+
+  void _refreshOverview() {
+    if (ref.exists(homeSignalsControllerProvider)) {
+      unawaited(
+        ref.read(homeSignalsControllerProvider.notifier).refresh(force: true),
+      );
+    }
+    refreshWorldViewsRef(ref);
   }
 }
 

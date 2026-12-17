@@ -17,6 +17,7 @@ import 'package:zad/shared/auth/application/auth_controller.dart';
 import 'package:zad/shared/bank/data/device_send_key.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
+import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -26,6 +27,7 @@ import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/notifications/application/notifications_controller.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/proposals/application/proposals_controller.dart';
 import 'package:zad/shared/session/account_scope.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
@@ -64,6 +66,8 @@ void forgetPreviousAccount(Ref ref) {
     ..invalidate(subscriptionsControllerProvider)
     ..invalidate(notificationsControllerProvider)
     ..invalidate(familyControllerProvider)
+    ..invalidate(homeSignalsControllerProvider)
+    ..invalidate(pharmacySyncVersionProvider)
     // The four brain screens hold the last account's notes, profile,
     // actions and map in memory; the cleared box alone would leave them
     // on screen until each one's refresh landed.

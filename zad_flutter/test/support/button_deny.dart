@@ -17,17 +17,18 @@ const List<String> buttonDenyWords = <String>[
   'حفظ', 'امسح', 'مسح', 'حذف', 'شيل', 'ازال', 'الغ', 'تعديل', 'عدل',
   'اضف', 'اضاف', 'تسجيل', 'سجل', 'علم', 'تم ', 'خلصت', 'تاجيل',
   'تصفير', 'اعاده', 'تفعيل', 'تعطيل', 'نسخ', 'رفع', 'تحميل',
-  'تصدير', 'ارفق', 'استورد',
+  'تصدير', 'ارفق', 'استورد', 'اختيار الكشف',
   // money / buy / subscribe
   'خصم', 'اشتر', 'شراء', 'ادفع', 'دفع', 'تاكيد', 'اكد', 'تجديد', 'جدد',
   'ترقيه', 'اعلان', 'شاهد', 'مكافا', 'كود', 'قسيمه',
   // send / share / talk
   'ارسال', 'ابعت', 'ارسل', 'مشارك', 'شارك', 'اسال', 'اتصل', 'تواصل',
   'واتساب', 'تيليجرام', 'تليجرام', 'دعو', 'ادع', 'رابط',
-  // leave the app / sign out
+  // leave the app / sign out / system permission dialogs
   'خروج', 'اخرج', 'افتح', 'امازون', 'شي ان', 'متجر', 'اطلب',
-  // The battery exemption is a system dialog: the driver hung on it.
-  'شغال دايما',
+  // The battery exemption & notification permission open system dialogs:
+  // the driver hung on them.
+  'شغال دايما', 'شغل التنبيهات', 'فعل الاشعارات',
   // camera / mic / files
   'كاميرا', 'صور', 'مايك', 'ميكروفون', 'صوت', 'تسجيل', 'مسح ضوئي', 'سكان',
   // english
@@ -38,6 +39,7 @@ const List<String> buttonDenyWords = <String>[
   'watch', 'redeem', 'upload', 'download', 'export', 'import', 'copy',
   'add', 'create', 'edit', 'update', 'submit', 'apply', 'invite', 'call',
   'open ', 'order', 'checkout', 'unlock', 'claim', 'http',
+  'choose statement', 'turn on notifications', 'keep zad',
 ];
 
 /// Labels that only navigate back. Not unsafe, but pressing them would close
