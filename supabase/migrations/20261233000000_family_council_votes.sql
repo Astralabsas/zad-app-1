@@ -6,7 +6,7 @@
 create table if not exists public.zad_family_council_sessions (
   id uuid primary key default gen_random_uuid(),
   family_id uuid not null,
-  created_by uuid not null,
+  created_by uuid not null references auth.users(id) on delete cascade,
   topic text not null check (length(btrim(topic)) between 2 and 200),
   domain text not null default 'general' check (length(btrim(domain)) between 1 and 40),
   options jsonb not null default '[]'::jsonb,
@@ -23,7 +23,7 @@ create table if not exists public.zad_family_council_votes (
   id uuid primary key default gen_random_uuid(),
   session_id uuid not null references public.zad_family_council_sessions(id) on delete cascade,
   family_id uuid not null,
-  voter_id uuid not null,
+  voter_id uuid not null references auth.users(id) on delete cascade,
   option text not null check (length(btrim(option)) between 1 and 80),
   score numeric not null default 0 check (score >= -1 and score <= 1),
   veto boolean not null default false,
