@@ -82,17 +82,27 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
     final zone = ref.watch(accountTimeZoneProvider);
     final others = ref.watch(pharmacyOtherMembersProvider);
     final openId = ref.watch(pharmacySelectedMemberProvider);
-    final member = others.where((m) => m.userId == openId).firstOrNull;
+    final member = others
+        .where((m) => pharmacyMemberTabKey(m) == openId)
+        .firstOrNull;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     ref.listen(pc.pharmacyControllerProvider.select(_taken), (before, after) {
       // A dose taken pops the next pill (a still screen just shows it gone).
       if (!still && before != null && after > before) _pop.forward(from: 0);
     });
 
-    final next = nextDoseLine(l, view.today, now, zone);
-    final name = member?.alias ?? '';
+    final ownToday = <DoseSlot>[
+      for (final s in view.today)
+        if (!isRelativeMedicine(s.medicine, others)) s,
+    ];
+    final next = nextDoseLine(l, ownToday, now, zone);
+    final name = member == null
+        ? ''
+        : (member.alias.isEmpty ? l.phTabMember : member.alias);
     final controller = ref.read(pc.pharmacyControllerProvider.notifier);
-    final activeCount = view.medicines.where((m) => !m.isFinishedCourse).length;
+    final activeCount = view.medicines
+        .where((m) => !isRelativeMedicine(m, others) && !m.isFinishedCourse)
+        .length;
 
     return ZadScrollAwayScope(
       resetWhenChanged: openId,

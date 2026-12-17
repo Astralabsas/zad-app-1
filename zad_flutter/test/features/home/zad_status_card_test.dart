@@ -125,18 +125,26 @@ Widget _app({
 void main() {
   late Future<bool> Function(WidgetRef) savedAllowed;
   late Future<bool> Function(WidgetRef) savedAsk;
+  late Future<void> Function(WidgetRef) savedOpenNotifSettings;
   late bool notificationsOn;
+  late int notifSettingsCalls;
 
   setUp(() {
     savedAllowed = ZadScreens.notificationsAllowed;
     savedAsk = ZadScreens.askNotifications;
+    savedOpenNotifSettings = ZadScreens.openNotificationSettings;
     notificationsOn = true;
+    notifSettingsCalls = 0;
     ZadScreens.notificationsAllowed = (_) async => notificationsOn;
     ZadScreens.askNotifications = (_) async => notificationsOn;
+    ZadScreens.openNotificationSettings = (_) async {
+      notifSettingsCalls++;
+    };
   });
   tearDown(() {
     ZadScreens.notificationsAllowed = savedAllowed;
     ZadScreens.askNotifications = savedAsk;
+    ZadScreens.openNotificationSettings = savedOpenNotifSettings;
   });
 
   Future<void> prepare(WidgetTester tester) async {
@@ -175,6 +183,32 @@ void main() {
     expect(find.text('شغال'), findsWidgets);
     expect(find.byType(FilledButton), findsNothing);
   });
+
+  testWidgets(
+    'turning off notifications opens notification settings, not location',
+    (tester) async {
+      final phone = _Phone(LocationAccess.granted);
+      await tester.pumpWidget(
+        _app(
+          bank: const BankAccessState(granted: false, pending: 0),
+          phone: phone,
+          battery: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('زاد شغال وبيتابع'));
+      await tester.pumpAndSettle();
+      // Battery cannot be turned off by the app, so only notifications and
+      // location expose «من الإعدادات».
+      expect(find.text('من الإعدادات'), findsNWidgets(2));
+      await tester.ensureVisible(find.text('من الإعدادات').first);
+      await tester.tap(find.text('من الإعدادات').first);
+      await tester.pumpAndSettle();
+      expect(notifSettingsCalls, 1);
+      expect(phone.calls, isNot(contains('settings')));
+    },
+  );
 
   testWidgets('three broken: one line each, broken first, a button each', (
     tester,

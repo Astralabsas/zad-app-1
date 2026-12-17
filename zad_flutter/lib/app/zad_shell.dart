@@ -382,6 +382,12 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         );
       case 'family_chat':
         await showFamilyChat(context);
+      case 'emergency':
+        await ZadScreens.showEmergencyCard(context);
+      case 'prayer':
+        await ZadScreens.showPrayerScreen(context);
+      case 'places':
+        await ZadScreens.showMyPlaces(context);
       default:
         for (final s in zadSections) {
           if (s.id == id) {
@@ -603,6 +609,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                       current: _tab,
                       onNavigate: _show,
                       onOpenChat: () => unawaited(_openChat()),
+                      onOpenCamera: () => unawaited(_openCamera()),
                     )
                   : ZadBottomNavBar(
                       current: _tab,

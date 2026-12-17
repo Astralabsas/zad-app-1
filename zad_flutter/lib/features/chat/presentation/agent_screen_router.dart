@@ -56,8 +56,9 @@ void openAgentScreen(
     case AgentScreen.recipes:
       household(HouseholdSection.recipes);
     case AgentScreen.budget:
-    case AgentScreen.obligations:
       unawaited(ZadScreens.showFinancesScreen(context));
+    case AgentScreen.obligations:
+      unawaited(ZadScreens.showFinancesScreen(context, initialTab: 1));
     case AgentScreen.debts:
       unawaited(ZadScreens.showFinancesScreen(context, initialTab: 2));
     case AgentScreen.subscriptions:
@@ -74,7 +75,7 @@ void openAgentScreen(
     case AgentScreen.insights:
       unawaited(ZadScreens.showIntelligenceScreen(context));
     case AgentScreen.camera:
-      unawaited(ZadScreens.showPantryPhotoSheet(context));
+      unawaited(ZadScreens.openZadCamera(context));
     case AgentScreen.cameraReceipt:
       unawaited(ZadScreens.showReceiptScanSheet(context, ref));
     case AgentScreen.tasbiha:
@@ -93,7 +94,7 @@ void openAgentScreen(
     case AgentScreen.agentActionLog:
       unawaited(ZadScreens.showAgentActionLog(context));
     case AgentScreen.assistantAlerts:
-      unawaited(ZadScreens.showSettingsScreen(context));
+      unawaited(ZadScreens.showAssistantAlertsScreen(context));
     case AgentScreen.prices:
       unawaited(ZadScreens.showPricesScreen(context));
     case AgentScreen.goals:

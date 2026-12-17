@@ -35,6 +35,7 @@ import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
@@ -74,6 +75,8 @@ Future<void> openZadCamera(BuildContext context) async {
       await showCameraScreen(context, CameraMode.receipt);
     case ZadCameraChoice.inventory:
       await showCameraScreen(context, CameraMode.inventory);
+    case ZadCameraChoice.medicineBox:
+      await ZadScreens.showMedicineScanHome(context);
   }
 }
 

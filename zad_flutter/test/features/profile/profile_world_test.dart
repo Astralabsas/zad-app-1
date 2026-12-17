@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
+import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -224,4 +225,45 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   }, skip: Platform.environment['ZAD_SCREENS'] != '1');
+
+  test('composeNewGoalPrompt localizes en/tr/ar without tool names', () {
+    final en = composeNewGoalPrompt(
+      languageCode: 'en',
+      title: 'Emergency fund',
+      metric: '5000 EGP',
+      deadline: '2027-01-01',
+    );
+    expect(en, contains('Emergency fund'));
+    expect(en, contains('5000 EGP'));
+    expect(en, contains('2027-01-01'));
+    expect(en, isNot(contains('set_life_goal')));
+    expect(en, isNot(contains('schedule_task')));
+
+    final tr = composeNewGoalPrompt(
+      languageCode: 'tr',
+      title: 'Acil fon',
+    );
+    expect(tr, contains('Acil fon'));
+    expect(tr, isNot(contains('set_life_goal')));
+    expect(tr, isNot(contains('schedule_task')));
+
+    final ar = composeNewGoalPrompt(
+      languageCode: 'ar',
+      title: 'صندوق طوارئ',
+    );
+    expect(ar, contains('صندوق طوارئ'));
+    expect(ar, isNot(contains('set_life_goal')));
+    expect(ar, isNot(contains('schedule_task')));
+  });
+
+  test('parsePositiveBudgetInput normalizes Arabic digits and rejects bad', () {
+    expect(parsePositiveBudgetInput('٥٠٠٠'), 5000);
+    expect(parsePositiveBudgetInput('۵۰۰'), 500);
+    expect(parsePositiveBudgetInput('١٢٥٫٥'), 125.5);
+    expect(parsePositiveBudgetInput('0'), isNull);
+    expect(parsePositiveBudgetInput('٠'), isNull);
+    expect(parsePositiveBudgetInput('-100'), isNull);
+    expect(parsePositiveBudgetInput('abc'), isNull);
+    expect(parsePositiveBudgetInput(''), isNull);
+  });
 }

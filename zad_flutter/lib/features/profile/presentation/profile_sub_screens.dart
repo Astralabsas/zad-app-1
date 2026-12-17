@@ -287,6 +287,26 @@ class FamilyManagementScreen extends ConsumerWidget {
 
 // ── 3. Payment and budget ───────────────────────────────────────────────────
 
+/// Normalizes Arabic-Indic (`٠-٩`) and Eastern Arabic (`۰-۹`) digits and
+/// decimal separators, returning a positive finite number or `null`.
+double? parsePositiveBudgetInput(String raw) {
+  final buffer = StringBuffer();
+  for (final code in raw.trim().runes) {
+    if (code >= 0x0660 && code <= 0x0669) {
+      buffer.writeCharCode(0x30 + (code - 0x0660));
+    } else if (code >= 0x06F0 && code <= 0x06F9) {
+      buffer.writeCharCode(0x30 + (code - 0x06F0));
+    } else if (code == 0x066B || code == 0x060C || code == 0x2C) {
+      buffer.write('.');
+    } else {
+      buffer.writeCharCode(code);
+    }
+  }
+  final parsed = double.tryParse(buffer.toString());
+  if (parsed == null || parsed <= 0 || !parsed.isFinite) return null;
+  return parsed;
+}
+
 /// Kotlin's `PaymentAndBudgetScreen`.
 class PaymentAndBudgetScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
@@ -348,8 +368,22 @@ class _PaymentState extends ConsumerState<PaymentAndBudgetScreen> {
                         children: <Widget>[
                           FilledButton(
                             onPressed: () {
-                              final parsed =
-                                  double.tryParse(_value.text) ?? budget;
+                              final parsed = parsePositiveBudgetInput(
+                                _value.text,
+                              );
+                              if (parsed == null) {
+                                ScaffoldMessenger.maybeOf(context)
+                                    ?.showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          context
+                                              .l10n
+                                              .guardReason_amount_not_positive,
+                                        ),
+                                      ),
+                                    );
+                                return;
+                              }
                               unawaited(
                                 ref
                                     .read(settingsControllerProvider.notifier)

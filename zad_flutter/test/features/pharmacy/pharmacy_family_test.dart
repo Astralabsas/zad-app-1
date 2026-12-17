@@ -544,4 +544,47 @@ void main() {
     expect(medicineBelongsToMember(byForPerson, member), isTrue);
     expect(medicineBelongsToMember(other, member), isFalse);
   });
+
+  testWidgets('non-account relative gets a tab and leaves own tab clean', (
+    tester,
+  ) async {
+    final monyMed = Medicine.fromJson(<String, dynamic>{
+      'id': 'mony-1',
+      'user_id': 'me',
+      'for_person': 'موني',
+      'name': 'فيتامين سي',
+      'daily_dose_count': 1,
+      'dose_times': '09:00',
+      'remaining_quantity': 10,
+      'unit': 'قرص',
+    });
+    final myMed = Medicine.fromJson(<String, dynamic>{
+      'id': 'my-1',
+      'user_id': 'me',
+      'name': 'بنادول',
+      'remaining_quantity': 8,
+      'unit': 'قرص',
+    });
+    await _open(
+      tester,
+      _app(
+        me: 'me',
+        members: <Medicine>[_mama(), monyMed],
+        rpc: _Rpc(),
+        own: pc.PharmacyView(medicines: <Medicine>[myMed, monyMed]),
+      ),
+    );
+
+    // On «أنا»: myMed appears, monyMed does not stay mixed in «أنا».
+    expect(find.text('بنادول'), findsOneWidget);
+    expect(find.text('فيتامين سي'), findsNothing);
+    expect(find.text('موني'), findsOneWidget);
+
+    // Switch to «موني»'s synthetic tab: monyMed appears there.
+    await tester.tap(find.text('موني'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('فيتامين سي'), findsOneWidget);
+    expect(find.text('بنادول'), findsNothing);
+  });
 }

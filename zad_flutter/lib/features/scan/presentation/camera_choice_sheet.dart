@@ -8,6 +8,7 @@ import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_shell_colors.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
 /// Kotlin's `onSurfaceVariant` / `textSecondary`.
@@ -26,6 +27,9 @@ enum ZadCameraChoice {
 
   /// جدول حصص (الشريحة ٢١).
   timetable,
+
+  /// علبة دواء (اعرف الدوا).
+  medicineBox,
 }
 
 /// `ZadCameraSheet`: the title, the green 150dp plate, then مسح مخزون and
@@ -105,6 +109,14 @@ class _CameraSheet extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          _SheetButton(
+            text: context.l10n.msHomeTitle,
+            container: kShellPrimary.withValues(alpha: 0.06),
+            content: kShellTextPrimary,
+            onTap: () =>
+                Navigator.of(context).pop(ZadCameraChoice.medicineBox),
           ),
           const SizedBox(height: 14),
           Center(
