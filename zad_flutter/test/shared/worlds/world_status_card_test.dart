@@ -32,7 +32,9 @@ Future<void> _pump(
         if (rpc != null) worldRpcProvider.overrideWithValue(rpc),
         nowProvider.overrideWithValue(DateTime.now),
         pantryControllerProvider.overrideWith(() => QuietPantry(pantry)),
-        pc.pharmacyControllerProvider.overrideWith(() => QuietPharmacy(pharmacy)),
+        pc.pharmacyControllerProvider.overrideWith(
+          () => QuietPharmacy(pharmacy),
+        ),
       ],
       child: MaterialApp(
         theme: ZadTheme.light(),
@@ -169,16 +171,21 @@ void main() {
     expect(find.textContaining('50'), findsWidgets);
   });
 
-  testWidgets('pharmacy card matches active local medicines over server total', (
-    t,
-  ) async {
+  testWidgets(
+    'pharmacy card matches active local medicines over server total',
+    (t) async {
     await _pump(
       t,
       const PharmacyStatusCard(),
       pharmacy: pc.PharmacyView(
         medicines: <Medicine>[
           for (var i = 0; i < 6; i++)
-            Medicine(id: 'a$i', userId: 'u', name: 'دوا $i', remainingQuantity: 5),
+            Medicine(
+              id: 'a$i',
+              userId: 'u',
+              name: 'دوا $i',
+              remainingQuantity: 5,
+            ),
           const Medicine(
             id: 'done1',
             userId: 'u',

@@ -2502,8 +2502,8 @@ async function handleAgentTurnInLane(
     message: customerText(message, body.user_text),
     confirmWrites: body.confirm_writes === true || body.surface === "support",
   };
-  const fast = jokeTurn || lockedLanguage === "en" || lockedLanguage === "tr" ? null : parseFastPath(said.message);
-  if (fast) {
+  const fast = jokeTurn ? null : parseFastPath(said.message);
+  if (fast && lockedLanguage !== "en" && lockedLanguage !== "tr") {
     const fastReply = await answerFastPath(sb, userId, fast, declaredSource, said);
     if (fastReply) {
       // Usage is still recorded: this was a real request against the daily cap, it just

@@ -46,7 +46,7 @@ Future<void> _pump(
       overrides: <Override>[
         ...quietOrbOverrides,
         houseViewProvider.overrideWith((ref) async => _view),
-        pantryControllerProvider.overrideWith(() => QuietPantry()),
+        pantryControllerProvider.overrideWith(QuietPantry.new),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

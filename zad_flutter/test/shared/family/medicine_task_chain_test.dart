@@ -167,7 +167,9 @@ Future<List<String>> _pump(
         familyControllerProvider.overrideWith(() => _FamilyCtl(userId)),
         familyLifeControllerProvider.overrideWith(() => _Life(chores)),
         medicineTasksControllerProvider.overrideWith(() => _Tasks(view, calls)),
-        pc.pharmacyControllerProvider.overrideWith(() => QuietPharmacy(pharmacy)),
+        pc.pharmacyControllerProvider.overrideWith(
+          () => QuietPharmacy(pharmacy),
+        ),
       ],
       child: MaterialApp(
         theme: ZadTheme.light(),

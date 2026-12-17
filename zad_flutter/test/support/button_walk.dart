@@ -222,7 +222,7 @@ class ButtonWalk {
   List<_Candidate> _collect(String screen) {
     final found = <_Candidate>[];
     final seen = <String>{};
-    final screen = Offset.zero & _screen;
+    final screenRect = Offset.zero & _screen;
 
     final finder = find.byWidgetPredicate(
       (w) =>
@@ -265,7 +265,7 @@ class ButtonWalk {
       if (ro is! RenderBox || !ro.attached || !ro.hasSize) continue;
       if (ro.size.isEmpty) continue;
       final rect = ro.localToGlobal(Offset.zero) & ro.size;
-      if (!rect.overlaps(screen)) continue;
+      if (!rect.overlaps(screenRect)) continue;
 
       var skipAncestor = false;
       var homeChrome = false;

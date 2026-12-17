@@ -107,8 +107,9 @@ class MemberDoseRow extends ConsumerWidget {
         );
     if (result.ok) {
       ref.read(familyTakenDosesProvider.notifier).mark(slot);
-      ref.invalidate(familyPharmacyItemsProvider);
-      ref.invalidate(memberDoseRecordsProvider(target));
+      ref
+        ..invalidate(familyPharmacyItemsProvider)
+        ..invalidate(memberDoseRecordsProvider(target));
     } else {
       messenger?.showSnackBar(
         SnackBar(content: Text(familyPharmacyMessage(l, result.reason))),

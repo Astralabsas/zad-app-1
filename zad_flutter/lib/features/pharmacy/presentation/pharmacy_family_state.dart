@@ -157,8 +157,9 @@ Future<String?> saveMemberMedicine(
         expiryDate: draft.expiry,
       );
   if (result.ok) {
-    ref.invalidate(familyPharmacyItemsProvider);
-    ref.invalidate(memberDoseRecordsProvider(target));
+    ref
+      ..invalidate(familyPharmacyItemsProvider)
+      ..invalidate(memberDoseRecordsProvider(target));
   }
   return result.ok ? null : result.reason ?? 'rejected';
 }

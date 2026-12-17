@@ -507,7 +507,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   }, skip: Platform.environment['ZAD_SCREENS'] != '1');
 
-  test('medicineBelongsToMember matches userId, familyMemberId, and forPerson', () {
+  test(
+    'medicineBelongsToMember matches userId, familyMemberId, and forPerson',
+    () {
     const member = FamilyMember(
       id: 'm2',
       userId: 'u2',

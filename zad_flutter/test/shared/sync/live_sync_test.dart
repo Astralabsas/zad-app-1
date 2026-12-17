@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/brain/domain/home_signals.dart';
-import 'package:zad/shared/brain/domain/memory_snapshot.dart';
+import 'package:zad/shared/brain/data/memory_repository.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
@@ -255,7 +255,9 @@ void main() {
       expect(container.read(pharmacySyncVersionProvider), 2);
     });
 
-    test('covers home state, appointments, household, shares and memory', () async {
+    test(
+      'covers home state, appointments, household, shares and memory',
+      () async {
       expect(
         kLiveTables.keys,
         containsAll(<String>[

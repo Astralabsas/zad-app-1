@@ -129,7 +129,9 @@ void main() {
     expect((events.single as AgentDone).turn.reply, 'سجلتها');
   });
 
-  test('sends explicit language or defaultLanguage on agent_turn_stream', () async {
+  test(
+    'sends explicit language or defaultLanguage on agent_turn_stream',
+    () async {
     final bodies = <Map<String, dynamic>>[];
     final client = SupabaseClient('https://example.supabase.co', 'anon');
 

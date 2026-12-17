@@ -1061,7 +1061,9 @@ void main() {
   });
 
   group('locale lock & household sync', () {
-    test('forwards the resolved app locale language to AgentRemote.turn', () async {
+    test(
+      'forwards the resolved app locale language to AgentRemote.turn',
+      () async {
       final container = containerWith(locale: const Locale('en'));
       addTearDown(container.dispose);
 
@@ -1075,7 +1077,9 @@ void main() {
       await pending;
     });
 
-    test('bumps pharmacySyncVersionProvider when a pharmacy tool runs', () async {
+    test(
+      'bumps pharmacySyncVersionProvider when a pharmacy tool runs',
+      () async {
       final container = containerWith();
       addTearDown(container.dispose);
       expect(container.read(pharmacySyncVersionProvider), 0);
