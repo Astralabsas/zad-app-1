@@ -200,10 +200,10 @@ void main() {
       await tester.tap(find.text('زاد شغال وبيتابع'));
       await tester.pumpAndSettle();
       // Battery cannot be turned off by the app, so only notifications and
-      // location expose «من الإعدادات».
-      expect(find.text('من الإعدادات'), findsNWidgets(2));
-      await tester.ensureVisible(find.text('من الإعدادات').first);
-      await tester.tap(find.text('من الإعدادات').first);
+      // location expose «اقفلها من الإعدادات».
+      expect(find.text('اقفلها من الإعدادات'), findsNWidgets(2));
+      await tester.ensureVisible(find.text('اقفلها من الإعدادات').first);
+      await tester.tap(find.text('اقفلها من الإعدادات').first);
       await tester.pumpAndSettle();
       expect(notifSettingsCalls, 1);
       expect(phone.calls, isNot(contains('settings')));

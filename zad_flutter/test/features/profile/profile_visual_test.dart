@@ -188,6 +188,7 @@ void main() {
     WidgetTester tester,
     Widget home, {
     List<Override> extra = const <Override>[],
+    SettingsController Function()? settings,
     Size size = const Size(360, 640),
   }) async {
     await loadZadFonts();
@@ -205,7 +206,7 @@ void main() {
           nowProvider.overrideWithValue(() => DateTime.utc(2026, 11, 30, 12)),
           accountCountryProvider.overrideWithValue('EG'),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
-          settingsControllerProvider.overrideWith(_Settings.new),
+          settingsControllerProvider.overrideWith(settings ?? _Settings.new),
           budgetControllerProvider.overrideWith(_Budget.new),
           bankAccessControllerProvider.overrideWith(_Bank.new),
           sessionControllerProvider.overrideWith(_Session.new),
@@ -296,9 +297,7 @@ void main() {
     await pump(
       tester,
       const PaymentAndBudgetScreen(),
-      extra: <Override>[
-        settingsControllerProvider.overrideWith(() => settings),
-      ],
+      settings: () => settings,
     );
     await tester.tap(find.byTooltip('Edit Budget'));
     await tester.pumpAndSettle();
