@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/features/home/application/home_campaign.dart';
 import 'package:zad/features/home/presentation/campaign_banner.dart';
+import 'package:zad/features/home/presentation/pines_decor.dart';
 import 'package:zad/features/home/presentation/season_header.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 
@@ -19,6 +20,7 @@ ActiveCampaign _winter() => ActiveCampaign(
     'theme_secondary': '#1E3A8A',
     'badge': '❄️',
     'particles': 'snow',
+    'decor': 'pines',
     'banner_title': 'شتا',
     'banner_body': 'b',
     'cta_text': 'c',
@@ -74,5 +76,12 @@ void main() {
       find.byType(CampaignParticlesLayer),
     );
     expect(layer.still, isTrue);
+  });
+
+  testWidgets('compact SeasonHeaderLayer omits PinesDecor over header titles', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(_winter()));
+    expect(find.byType(PinesDecor), findsNothing);
   });
 }

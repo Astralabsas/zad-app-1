@@ -21,7 +21,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/shared/brain/application/memory_controller.dart';
+import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/data/upcoming_outings.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/application/medicine_tasks_controller.dart';
@@ -35,6 +38,7 @@ import 'package:zad/shared/proposals/application/proposals_controller.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
 
 /// The tables listened to, and the column that names the account on each.
 const Map<String, String> kLiveTables = <String, String>{
@@ -51,6 +55,11 @@ const Map<String, String> kLiveTables = <String, String>{
   'app_notifications': 'user_id',
   'zad_insights': 'user_id',
   'zad_pharmacy_doses': 'user_id',
+  'zad_home_state': 'user_id',
+  'zad_appointments': 'user_id',
+  'zad_household_members': 'user_id',
+  'zad_family_shares': 'owner_id',
+  'zad_memory': 'user_id',
 };
 
 /// The tables shared with the household through `family_id`, heard by the
@@ -61,6 +70,8 @@ const Set<String> kHouseholdTables = <String>{
   // The chores: the medicine refill task the server opens for the guardian,
   // and its answer, reach the card and the pharmacy screen as they happen.
   'family_chores',
+  'family_members',
+  'zad_family_shares',
 };
 
 /// Where change events come from.
@@ -106,6 +117,8 @@ class SupabaseLiveChanges implements LiveChanges {
         for (final MapEntry(key: table, value: column) in kLiveTables.entries) {
           listen(table, column, userId);
         }
+        // Consent shares target either owner_id or viewer_id.
+        listen('zad_family_shares', 'viewer_id', userId);
         if (familyId != null && familyId.isNotEmpty) {
           for (final table in kHouseholdTables) {
             listen(table, 'family_id', familyId);
@@ -207,6 +220,14 @@ Future<void> refreshAfterLiveChange(Ref ref, String table) async {
     }
   }
 
+  Future<void> homeSignals() async {
+    if (ref.exists(homeSignalsControllerProvider)) {
+      await ref
+          .read(homeSignalsControllerProvider.notifier)
+          .refresh(force: true);
+    }
+  }
+
   switch (table) {
     case 'zad_transactions':
       if (ref.exists(transactionsControllerProvider)) {
@@ -215,6 +236,8 @@ Future<void> refreshAfterLiveChange(Ref ref, String table) async {
             .refresh(force: true);
       }
       await budget();
+      await homeSignals();
+      refreshWorldViewsRef(ref);
     case 'zad_transaction_proposals':
       if (ref.exists(proposalsControllerProvider)) {
         await ref
@@ -225,6 +248,8 @@ Future<void> refreshAfterLiveChange(Ref ref, String table) async {
       if (ref.exists(pantryControllerProvider)) {
         await ref.read(pantryControllerProvider.notifier).refresh(force: true);
       }
+      await homeSignals();
+      refreshWorldViewsRef(ref);
     case 'zad_shopping_list':
       // The family tab shows the same list; refreshing it refreshes both.
       if (ref.exists(familyLifeControllerProvider)) {
@@ -248,6 +273,8 @@ Future<void> refreshAfterLiveChange(Ref ref, String table) async {
       if (ref.exists(pharmacySyncVersionProvider)) {
         ref.read(pharmacySyncVersionProvider.notifier).bump();
       }
+      await homeSignals();
+      refreshWorldViewsRef(ref);
     case 'app_notifications':
       if (ref.exists(notificationsControllerProvider)) {
         await ref
@@ -267,8 +294,10 @@ Future<void> refreshAfterLiveChange(Ref ref, String table) async {
             .refresh(force: true);
       }
       await budget();
+      refreshWorldViewsRef(ref);
     case 'zad_obligations':
       await budget();
+      refreshWorldViewsRef(ref);
     case 'zad_users':
       if (ref.exists(settingsControllerProvider)) {
         await ref
@@ -276,6 +305,36 @@ Future<void> refreshAfterLiveChange(Ref ref, String table) async {
             .refresh(force: true);
       }
       await budget();
+    case 'zad_home_state':
+      await homeSignals();
+      refreshWorldViewsRef(ref);
+    case 'zad_appointments':
+      if (ref.exists(upcomingOutingsProvider)) {
+        ref.invalidate(upcomingOutingsProvider);
+      }
+      await homeSignals();
+      refreshWorldViewsRef(ref);
+    case 'zad_household_members':
+      await homeSignals();
+      if (ref.exists(familyControllerProvider)) {
+        await ref.read(familyControllerProvider.notifier).refresh();
+      }
+      refreshWorldViewsRef(ref);
+    case 'zad_family_shares' || 'family_members':
+      if (ref.exists(familyControllerProvider)) {
+        await ref.read(familyControllerProvider.notifier).refresh();
+      }
+      if (ref.exists(familyLifeControllerProvider)) {
+        await ref.read(familyLifeControllerProvider.notifier).refresh();
+      }
+      if (ref.exists(pharmacySyncVersionProvider)) {
+        ref.read(pharmacySyncVersionProvider.notifier).bump();
+      }
+      refreshWorldViewsRef(ref);
+    case 'zad_memory':
+      if (ref.exists(memoryControllerProvider)) {
+        await ref.read(memoryControllerProvider.notifier).refresh();
+      }
   }
 }
 

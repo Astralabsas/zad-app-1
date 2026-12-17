@@ -11,6 +11,8 @@ import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart' as pc;
+import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/presentation/world_status_card.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
@@ -22,6 +24,7 @@ Future<void> _pump(
   Widget child, {
   WorldRpc? rpc,
   PantryView pantry = const PantryView(),
+  pc.PharmacyView pharmacy = const pc.PharmacyView(),
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -29,6 +32,7 @@ Future<void> _pump(
         if (rpc != null) worldRpcProvider.overrideWithValue(rpc),
         nowProvider.overrideWithValue(DateTime.now),
         pantryControllerProvider.overrideWith(() => QuietPantry(pantry)),
+        pc.pharmacyControllerProvider.overrideWith(() => QuietPharmacy(pharmacy)),
       ],
       child: MaterialApp(
         theme: ZadTheme.light(),
@@ -163,5 +167,35 @@ void main() {
     );
     expect(find.text('1,500 ج.م'), findsOneWidget);
     expect(find.textContaining('50'), findsWidgets);
+  });
+
+  testWidgets('pharmacy card matches active local medicines over server total', (
+    t,
+  ) async {
+    await _pump(
+      t,
+      const PharmacyStatusCard(),
+      pharmacy: pc.PharmacyView(
+        medicines: <Medicine>[
+          for (var i = 0; i < 6; i++)
+            Medicine(id: 'a$i', userId: 'u', name: 'دوا $i', remainingQuantity: 5),
+          const Medicine(
+            id: 'done1',
+            userId: 'u',
+            name: 'كورس خلص',
+            remainingQuantity: 0,
+            isRecurring: false,
+          ),
+        ],
+      ),
+      rpc: (fn, p) async => <String, dynamic>{
+        'ok': true,
+        'numbers': <String, dynamic>{
+          'medicines_active': <String, dynamic>{'value': 8, 'source': 's'},
+        },
+      },
+    );
+    expect(find.text('6'), findsOneWidget);
+    expect(find.text('8'), findsNothing);
   });
 }

@@ -16,6 +16,7 @@ import 'package:zad/core/generated/zad_views.g.dart'
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/domain/world_view.dart';
@@ -141,11 +142,19 @@ class PharmacyStatusCard extends ConsumerWidget {
     if (v == null || active == null) return const SizedBox.shrink();
     final l = context.l10n;
     final missed = v.n('missed_doses_7d');
+    final hasLocal = ref.watch(
+      pharmacyControllerProvider.select((p) => p.medicines.isNotEmpty),
+    );
+    final activeCount = ref.watch(
+      pharmacyControllerProvider.select(
+        (p) => p.medicines.where((m) => !m.isFinishedCourse).length,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: WorldStatusCard(
         accent: ZadWorldColors.pharmacy,
-        headline: _int(active),
+        headline: _int(hasLocal ? activeCount.toDouble() : active),
         label: l.wsMedicines,
         subtitle: missed != null && missed > 0
             ? l.wsMissed7d(missed.toInt())

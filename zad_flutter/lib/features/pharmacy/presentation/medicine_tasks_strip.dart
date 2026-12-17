@@ -13,6 +13,10 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/medicine_tasks_controller.dart';
 import 'package:zad/shared/family/presentation/medicine_task_panel.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
+import 'package:zad/shared/pharmacy/domain/medicine.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/world_view.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
 /// The strip.
@@ -30,6 +34,26 @@ class MedicineTasksStrip extends ConsumerWidget {
     if (me == null) return const SizedBox.shrink();
     final view = ref.watch(medicineTasksControllerProvider);
     final mine = view.tasks.where((t) => t.assignedTo == me.id).toList();
+    final mineIds = <String>{for (final t in mine) ?t.medicine?.itemId};
+    final medicines = ref.watch(
+      pharmacyControllerProvider.select((v) => v.medicines),
+    );
+    final lowMeds = <Medicine>[
+      for (final m in medicines)
+        if (m.needsRestock && !mineIds.contains(m.id)) m,
+    ];
+    final coveredIds = <String>{...mineIds, for (final m in lowMeds) m.id};
+    final serverItems =
+        ref.watch(pharmacyViewProvider).value?.items ?? const <WorldViewRow>[];
+    final serverLow = <WorldViewRow>[
+      for (final item in serverItems)
+        if (!coveredIds.contains(item.id) &&
+            (item.level != WorldLevel.ok ||
+                (item.daysLeft != null && item.daysLeft! <= 5)))
+          item,
+    ];
+    final hasAny =
+        mine.isNotEmpty || lowMeds.isNotEmpty || serverLow.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.only(bottom: ZadSpacing.md),
       child: Column(
@@ -37,12 +61,12 @@ class MedicineTasksStrip extends ConsumerWidget {
         children: <Widget>[
           Text(l.medTaskStripTitle, style: ZadType.titleSmall),
           const SizedBox(height: ZadSpacing.sm),
-          if (mine.isEmpty)
+          if (!hasAny)
             Text(
               l.medTaskStripEmpty,
               style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
             )
-          else
+          else ...<Widget>[
             for (final t in mine)
               Padding(
                 padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
@@ -56,7 +80,70 @@ class MedicineTasksStrip extends ConsumerWidget {
                         ),
                 ),
               ),
+            for (final m in lowMeds)
+              _LowMedicineRow(
+                name: m.name,
+                trailing: m.isOutOfStock
+                    ? l.wsOutOfStock
+                    : m.daysOfSupplyLeft != null
+                    ? l.wsDaysLeft(m.daysOfSupplyLeft!)
+                    : l.wsLowStock,
+                urgent: m.isOutOfStock || (m.daysOfSupplyLeft ?? 99) <= 1,
+              ),
+            for (final row in serverLow)
+              _LowMedicineRow(
+                name: row.name,
+                trailing: row.level == WorldLevel.out
+                    ? l.wsOutOfStock
+                    : row.daysLeft != null
+                    ? l.wsDaysLeft(row.daysLeft!.floor())
+                    : l.wsLowStock,
+                urgent:
+                    row.level == WorldLevel.out || (row.daysLeft ?? 99) <= 1,
+              ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _LowMedicineRow extends StatelessWidget {
+  const new({
+    required this.name,
+    required this.trailing,
+    required this.urgent,
+  });
+
+  final String name;
+  final String trailing;
+  final bool urgent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = urgent ? ZadColors.terracottaRust : ZadColors.mustardOchre;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
+      child: ZadWorldCard(
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: tone),
+            ),
+            const SizedBox(width: ZadSpacing.sm),
+            Expanded(
+              child: Text(
+                name,
+                style: ZadType.titleSmall,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: ZadSpacing.sm),
+            Text(trailing, style: ZadType.labelMedium.copyWith(color: tone)),
+          ],
+        ),
       ),
     );
   }

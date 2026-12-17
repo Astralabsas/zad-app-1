@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
 import 'package:zad/shared/settings/domain/account_settings.dart';
 
@@ -99,6 +100,7 @@ class SettingsController extends Notifier<SettingsView> {
 
     try {
       final repository = ref.read(settingsRepositoryProvider);
+      final previous = repository.cached();
       final read = await repository.refresh();
       if (!ref.mounted) return;
       _lastFetch = now;
@@ -113,6 +115,15 @@ class SettingsController extends Notifier<SettingsView> {
         queuedWrites: _queuedWrites(),
         isSaving: state.isSaving,
       );
+      if (settings.country != previous?.country ||
+          settings.timezone != previous?.timezone) {
+        ref.invalidate(accountTimeZoneProvider);
+        if (ref.exists(budgetControllerProvider)) {
+          unawaited(
+            ref.read(budgetControllerProvider.notifier).refresh(force: true),
+          );
+        }
+      }
     } on Object catch (error) {
       if (!ref.mounted) return;
       // The cached values stay on screen. A failed read is never a reason to

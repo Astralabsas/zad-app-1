@@ -112,7 +112,7 @@ void openAgentScreen(
     case AgentScreen.achievements:
       unawaited(ZadScreens.showAchievementsScreen(context));
     case AgentScreen.familyChat:
-      unawaited(ZadScreens.showFamilyScreen(context));
+      unawaited(ZadScreens.showFamilyChat(context));
     case AgentScreen.places:
       withForm('places');
       unawaited(ZadScreens.showMyPlaces(context));
