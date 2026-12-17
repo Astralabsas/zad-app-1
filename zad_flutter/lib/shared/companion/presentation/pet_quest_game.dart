@@ -431,12 +431,14 @@ class QuestScene extends StatelessWidget {
                   onPointerDown: (_) => onPress(),
                   onPointerUp: (_) => onRelease(),
                   onPointerCancel: (_) => onRelease(),
-                  child: CustomPaint(
-                    painter: QuestPainter(
-                      game: game,
-                      particles: particles,
-                      repaint: frame,
-                      parallax: !reduceMotion,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: QuestPainter(
+                        game: game,
+                        particles: particles,
+                        repaint: frame,
+                        parallax: !reduceMotion,
+                      ),
                     ),
                   ),
                 ),

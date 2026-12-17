@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zad/core/data/network_error.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
@@ -87,6 +88,9 @@ class CompanionStudioScreen extends ConsumerStatefulWidget {
 }
 
 class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
+  static const String _takeOffBusy = '_take_off';
+  static const String _inviteBusy = '_invite';
+
   OfferKind _tab = OfferKind.persona;
   CompanionState _mood = CompanionState.happy;
   String? _busy;
@@ -109,6 +113,7 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
   /// Google Play: a character, an outfit, a background, a seed pack, or every
   /// character at once. The server grants it once Google confirms.
   Future<void> _pay(String product) async {
+    if (_busy != null) return;
     final l = context.l10n;
     final billing = ref.read(playBillingProvider);
     // Purchases finished from an earlier session are the shell's to announce.
@@ -120,7 +125,18 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
         unawaited(ref.read(companionProvider.notifier).refresh());
       }
     });
-    final outcome = await billing.buy(product);
+    setState(() => _busy = product);
+    final BillingOutcome outcome;
+    try {
+      outcome = await billing
+          .buy(product)
+          .timeout(kScreenReadTimeout, onTimeout: () => BillingOutcome.failed);
+    } on Object {
+      if (mounted) _say(l.compPlayFailed);
+      return;
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
     if (!mounted) return;
     switch (outcome) {
       case BillingOutcome.started:
@@ -145,16 +161,25 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
   }
 
   void _say(String text) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   Future<void> _wear(CompanionOffer o) async {
+    if (_busy != null) return;
     setState(() => _busy = o.id);
+    try {
+      await _equipAndReport(o);
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  Future<void> _equipAndReport(CompanionOffer o) async {
     final r = await ref.read(companionProvider.notifier).equip(o.id);
     if (!mounted) return;
-    setState(() => _busy = null);
     if (r.ok) {
       playPetSound(PetSound.happyChirp);
     } else {
@@ -163,11 +188,18 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
   }
 
   Future<void> _takeOff() async {
-    final r = await ref.read(companionProvider.notifier).equip('none');
-    if (!r.ok && mounted) _say(_reason(r.reason));
+    if (_busy != null) return;
+    setState(() => _busy = _takeOffBusy);
+    try {
+      final r = await ref.read(companionProvider.notifier).equip('none');
+      if (!r.ok && mounted) _say(_reason(r.reason));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
   }
 
   Future<void> _buy(CompanionOffer o) async {
+    if (_busy != null) return;
     final l = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
@@ -186,25 +218,29 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
         ],
       ),
     );
-    if (ok != true || !mounted) return;
+    if (ok != true || !mounted || _busy != null) return;
     setState(() => _busy = o.id);
-    final r = await ref.read(companionProvider.notifier).buy(o.id);
-    if (!mounted) return;
-    setState(() => _busy = null);
-    if (r.ok) {
-      playPetSound(PetSound.celebrationTrill);
-      _say(l.compBought(companionItemName(l, o.id, o.name)));
-      await _wear(o);
-    } else {
-      _say(
-        r.reason == 'not_enough'
-            ? l.compMissing('${r.missing ?? ''}')
-            : _reason(r.reason),
-      );
+    try {
+      final r = await ref.read(companionProvider.notifier).buy(o.id);
+      if (!mounted) return;
+      if (r.ok) {
+        playPetSound(PetSound.celebrationTrill);
+        _say(l.compBought(companionItemName(l, o.id, o.name)));
+        await _equipAndReport(o);
+      } else {
+        _say(
+          r.reason == 'not_enough'
+              ? l.compMissing('${r.missing ?? ''}')
+              : _reason(r.reason),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = null);
     }
   }
 
   Future<void> _enterCode() async {
+    if (_busy != null) return;
     final l = context.l10n;
     final code = await showFieldDialog<String>(
       context: context,
@@ -229,10 +265,17 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
         ],
       ),
     );
-    if (code == null || code.trim().isEmpty || !mounted) return;
-    final r = await ref.read(companionProvider.notifier).claimInvite(code);
-    if (!mounted) return;
-    _say(r.ok ? l.compCodeOk : _reason(r.reason));
+    if (code == null || code.trim().isEmpty || !mounted || _busy != null) {
+      return;
+    }
+    setState(() => _busy = _inviteBusy);
+    try {
+      final r = await ref.read(companionProvider.notifier).claimInvite(code);
+      if (!mounted) return;
+      _say(r.ok ? l.compCodeOk : _reason(r.reason));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
   }
 
   String _reason(String? r) {
@@ -268,36 +311,86 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
     final kids = ref.watch(kidsModeActiveProvider);
     final awake = look != null && !look.asleep;
 
-    final Widget body;
+    final season = ref.watch(companionSeasonProvider);
+    final List<Widget> slivers;
     if (s == null) {
-      body = async.isLoading
-          ? ZadArtLoading(art: ZadArt.icon(ZadIconArt.heart, size: 64))
-          : ZadEmptyState(
-              icon: Icons.pets_rounded,
-              title: l.compUnreachableTitle,
-              message: isNetworkError(async.error)
-                  ? l.compUnreachableMsg
-                  : l.compEmptyMsg,
-              action: TextButton(
-                onPressed: () => ref.invalidate(companionProvider),
-                child: Text(l.compRetry),
-              ),
-            );
+      slivers = <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+          sliver: SliverToBoxAdapter(
+            child: async.isLoading
+                ? ZadArtLoading(art: ZadArt.icon(ZadIconArt.heart, size: 64))
+                : ZadEmptyState(
+                    icon: Icons.pets_rounded,
+                    title: l.compUnreachableTitle,
+                    message: isNetworkError(async.error)
+                        ? l.compUnreachableMsg
+                        : l.compEmptyMsg,
+                    action: TextButton(
+                      onPressed: () => ref.invalidate(companionProvider),
+                      child: Text(l.compRetry),
+                    ),
+                  ),
+          ),
+        ),
+      ];
     } else {
-      body = _Body(
-        status: s,
-        look: look ?? s.look,
-        tab: _tab,
-        busy: _busy,
-        kids: kids,
-        season: ref.watch(companionSeasonProvider),
-        onTab: (k) => setState(() => _tab = k),
-        onWear: _wear,
-        onBuy: _buy,
-        onPay: _pay,
-        onTakeOff: _takeOff,
-        onEnterCode: _enterCode,
-      );
+      final items = companionOffers.where((o) => o.kind == _tab).toList();
+      slivers = <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+          sliver: SliverToBoxAdapter(
+            child: _StudioHeader(
+              status: s,
+              look: look ?? s.look,
+              tab: _tab,
+              busy: _busy,
+              onTab: (k) => setState(() => _tab = k),
+              onTakeOff: _takeOff,
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+          sliver: SliverGrid.builder(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 180,
+              mainAxisSpacing: ZadSpacing.md,
+              crossAxisSpacing: ZadSpacing.md,
+              mainAxisExtent: 252,
+            ),
+            itemCount: items.length,
+            itemBuilder: (context, i) {
+              final o = items[i];
+              return _ItemCard(
+                offer: o,
+                status: s,
+                owned: s.owns(o.id),
+                worn: _worn(s, o),
+                busy:
+                    _busy == o.id ||
+                    _busy == ZadPlayProducts.companionItem(o.id),
+                canBuy: !kids && (o.season == null || o.season == season),
+                onWear: () => _wear(o),
+                onBuy: () => _buy(o),
+                onPay: () => _pay(ZadPlayProducts.companionItem(o.id)),
+              );
+            },
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+          sliver: SliverToBoxAdapter(
+            child: _StudioFooter(
+              status: s,
+              kids: kids,
+              busy: _busy,
+              onPay: _pay,
+              onEnterCode: _enterCode,
+            ),
+          ),
+        ),
+      ];
     }
 
     final name = look?.persona.name ?? CompanionPersona.zado.name;
@@ -351,48 +444,36 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
           onRefresh: () => ref.read(companionProvider.notifier).refresh(),
           dockHeight: dock == null ? 0 : 80,
           overlay: dock,
-          slivers: <Widget>[
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ZadSpacing.gutter,
-              ),
-              sliver: SliverToBoxAdapter(child: body),
-            ),
-          ],
+          slivers: slivers,
         ),
       ),
     );
   }
+
+  static bool _worn(CompanionStatus status, CompanionOffer o) =>
+      switch (o.kind) {
+        OfferKind.persona => status.persona.id == o.id,
+        OfferKind.outfit => status.outfit.id == o.id,
+        OfferKind.background => status.background.id == o.id,
+      };
 }
 
-class _Body extends StatelessWidget {
+class _StudioHeader extends StatelessWidget {
   const new({
     required this.status,
     required this.look,
     required this.tab,
     required this.busy,
-    required this.kids,
-    required this.season,
     required this.onTab,
-    required this.onWear,
-    required this.onBuy,
-    required this.onPay,
     required this.onTakeOff,
-    required this.onEnterCode,
   });
 
   final CompanionStatus status;
   final CompanionLook look;
   final OfferKind tab;
   final String? busy;
-  final bool kids;
-  final String? season;
   final ValueChanged<OfferKind> onTab;
-  final ValueChanged<CompanionOffer> onWear;
-  final ValueChanged<CompanionOffer> onBuy;
-  final Future<void> Function(String product) onPay;
   final VoidCallback onTakeOff;
-  final VoidCallback onEnterCode;
 
   @override
   Widget build(BuildContext context) {
@@ -440,7 +521,7 @@ class _Body extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
-              onPressed: onTakeOff,
+              onPressed: busy != null ? null : onTakeOff,
               icon: const Icon(Icons.close_rounded),
               label: Text(
                 l.compTakeOff(
@@ -449,21 +530,36 @@ class _Body extends StatelessWidget {
               ),
             ),
           ),
-        _Wardrobe(
-          status: s,
-          kind: tab,
-          busy: busy,
-          canBuy: !kids,
-          season: season,
-          onWear: onWear,
-          onBuy: onBuy,
-          onPay: (o) => onPay(ZadPlayProducts.companionItem(o.id)),
-        ),
+      ],
+    );
+  }
+}
+
+class _StudioFooter extends StatelessWidget {
+  const new({
+    required this.status,
+    required this.kids,
+    required this.busy,
+    required this.onPay,
+    required this.onEnterCode,
+  });
+
+  final CompanionStatus status;
+  final bool kids;
+  final String? busy;
+  final Future<void> Function(String product) onPay;
+  final VoidCallback onEnterCode;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
         if (!kids) ...<Widget>[
           const SizedBox(height: ZadSpacing.xl),
-          _SeedShop(onPay: onPay),
+          _SeedShop(busy: busy, onPay: onPay),
           const SizedBox(height: ZadSpacing.md),
-          _Invite(status: s, onEnterCode: onEnterCode),
+          _Invite(status: status, busy: busy != null, onEnterCode: onEnterCode),
         ],
         const SizedBox(height: ZadSpacing.xl),
         const _HowToEarn(),
@@ -715,64 +811,6 @@ class _Evolution extends StatelessWidget {
   }
 }
 
-class _Wardrobe extends StatelessWidget {
-  const new({
-    required this.status,
-    required this.kind,
-    required this.busy,
-    required this.canBuy,
-    required this.season,
-    required this.onWear,
-    required this.onBuy,
-    required this.onPay,
-  });
-
-  final CompanionStatus status;
-  final OfferKind kind;
-  final String? busy;
-  final bool canBuy;
-  final String? season;
-  final ValueChanged<CompanionOffer> onWear;
-  final ValueChanged<CompanionOffer> onBuy;
-  final ValueChanged<CompanionOffer> onPay;
-
-  bool _worn(CompanionOffer o) => switch (o.kind) {
-    OfferKind.persona => status.persona.id == o.id,
-    OfferKind.outfit => status.outfit.id == o.id,
-    OfferKind.background => status.background.id == o.id,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final items = companionOffers.where((o) => o.kind == kind).toList();
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 180,
-        mainAxisSpacing: ZadSpacing.md,
-        crossAxisSpacing: ZadSpacing.md,
-        mainAxisExtent: 252,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, i) {
-        final o = items[i];
-        return _ItemCard(
-          offer: o,
-          status: status,
-          owned: status.owns(o.id),
-          worn: _worn(o),
-          busy: busy == o.id,
-          canBuy: canBuy && (o.season == null || o.season == season),
-          onWear: () => onWear(o),
-          onBuy: () => onBuy(o),
-          onPay: () => onPay(o),
-        );
-      },
-    );
-  }
-}
-
 class _ItemCard extends StatelessWidget {
   const new({
     required this.offer,
@@ -800,6 +838,7 @@ class _ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final o = offer;
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final preview = switch (o.kind) {
       OfferKind.persona => CompanionOrb(
         state: CompanionState.idle,
@@ -808,7 +847,7 @@ class _ItemCard extends StatelessWidget {
           stage: status.stage,
         ),
         size: 86,
-        animated: worn,
+        animated: worn && !still,
       ),
       OfferKind.outfit => CompanionOrb(
         state: CompanionState.idle,
@@ -826,12 +865,14 @@ class _ItemCard extends StatelessWidget {
             dimension: 86,
             child: FittedBox(
               fit: BoxFit.cover,
-              child: CustomPaint(
-                size: const Size(430, 226),
-                painter: CompanionWorldScene(
-                  const AlwaysStoppedAnimation<double>(0.25),
-                  background: CompanionBackground.byId(o.id),
-                  awake: false,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: const Size(430, 226),
+                  painter: CompanionWorldScene(
+                    const AlwaysStoppedAnimation<double>(0.25),
+                    background: CompanionBackground.byId(o.id),
+                    awake: false,
+                  ),
                 ),
               ),
             ),
@@ -982,9 +1023,14 @@ class _Pill extends StatelessWidget {
 }
 
 class _Invite extends StatelessWidget {
-  const new({required this.status, required this.onEnterCode});
+  const new({
+    required this.status,
+    required this.busy,
+    required this.onEnterCode,
+  });
 
   final CompanionStatus status;
+  final bool busy;
   final VoidCallback onEnterCode;
 
   @override
@@ -1060,7 +1106,10 @@ class _Invite extends StatelessWidget {
           ),
           if (s.canClaimInvite) ...<Widget>[
             const SizedBox(height: ZadSpacing.xs),
-            TextButton(onPressed: onEnterCode, child: Text(l.compEnterCode)),
+            TextButton(
+              onPressed: busy ? null : onEnterCode,
+              child: Text(l.compEnterCode),
+            ),
           ],
         ],
       ),
@@ -1115,8 +1164,9 @@ class _HowToEarn extends StatelessWidget {
 
 /// Seeds for money, and every character at once — Google Play.
 class _SeedShop extends StatelessWidget {
-  const new({required this.onPay});
+  const new({required this.busy, required this.onPay});
 
+  final String? busy;
   final Future<void> Function(String product) onPay;
 
   @override
@@ -1155,7 +1205,7 @@ class _SeedShop extends StatelessWidget {
                         minimumSize: const Size.fromHeight(56),
                         padding: EdgeInsets.zero,
                       ),
-                      onPressed: () => onPay(id),
+                      onPressed: busy != null ? null : () => onPay(id),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
@@ -1189,7 +1239,9 @@ class _SeedShop extends StatelessWidget {
             width: double.infinity,
             height: 48,
             child: FilledButton.tonal(
-              onPressed: () => onPay(ZadPlayProducts.allCharacters),
+              onPressed: busy != null
+                  ? null
+                  : () => onPay(ZadPlayProducts.allCharacters),
               child: Text(l.compAllCharacters(r'$6.99')),
             ),
           ),

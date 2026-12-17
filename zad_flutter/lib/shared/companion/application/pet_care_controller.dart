@@ -82,10 +82,12 @@ class PetCareController extends Notifier<PetCare?> {
     try {
       final remote = ref.read(petCareRemoteProvider);
       final pullFirst = _newborn && box.get(_syncedKey) != '1';
-      var server = pullFirst ? await remote.sync(null) : null;
+      var server = pullFirst
+          ? await remote.sync(null).timeout(kScreenReadTimeout)
+          : null;
       if (server == null) {
         if (!ref.mounted || _key != key || state == null) return;
-        server = await remote.sync(state);
+        server = await remote.sync(state).timeout(kScreenReadTimeout);
       }
       if (!ref.mounted || _key != key || server == null) return;
       await box.put(_syncedKey, '1');
