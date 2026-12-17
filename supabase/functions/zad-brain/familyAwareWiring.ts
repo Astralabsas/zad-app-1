@@ -8,7 +8,8 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type Member, type Note, whoTell } from "../_shared/whoTell.ts";
 import { crowdPattern, type Pattern } from "../_shared/crowdPattern.ts";
 import { homeMap, medianOf, withoutOutliers } from "./crowdFloor.ts";
-import { hourIn } from "./awareWiring.ts";
+import { hourIn, isPrivateAppointmentKind, pickBackupMember } from "./awareWiring.ts";
+export { pickBackupMember };
 import { quietWindowOf } from "./shared.ts";
 
 const DAY = 86_400_000;
@@ -34,8 +35,8 @@ export function familyNotes(ms: FamRow[], appts: ApptRow[], year: number): Array
   for (const m of ms) {
     const r = roleOf(m, year), name = (m.alias ?? "").trim();
     if ((r !== "child" && r !== "teen") || !name) continue;
-    // الموعد الطبي بره: ممكن يكشف صحة.
-    if (appts.some((a) => (a.for_person ?? "").trim() === name && a.kind !== "medical")) {
+    // الموعد الطبي أو الخاص بره: ممكن يكشف صحة.
+    if (appts.some((a) => (a.for_person ?? "").trim().toLowerCase() === name.toLowerCase() && !isPrivateAppointmentKind(a.kind))) {
       out.push({ about: m.id, text: `${name}: فيه موعد النهارده أو بكرة.`, note: { aboutId: m.id, kind: "schedule", urgency: 0.5, private: false } });
     }
     if (Number(m.daily_limit) > 0 && Number(m.balance) < Number(m.daily_limit)) {

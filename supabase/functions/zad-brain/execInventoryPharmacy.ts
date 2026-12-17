@@ -277,6 +277,9 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       });
       // مفيش AlarmManager على السيرفر — المنبهات بتتفعّل لما التطبيق يعمل sync ويلاقي
       // الدواء الجديد (نفس آلية PharmacyReminderScheduler).
+      const prnHint = recurring == null && !doseTimes
+        ? " اسأله بهدوء لو الدوا ده يومي بانتظام ولا عند اللزوم بس قبل ما تفترض تكراره."
+        : "";
       if (holder.memberName) {
         const notice = memberNoticeNames(input.member_notice, medName);
         if (notice) {
@@ -288,11 +291,12 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
           });
         }
         return `اتسجل "${medName}"${forMember} — التذكير هيروح لـ${holder.memberName}، ولو جرعة فاتت هبلغك.` +
-          (doseTimes ? ` المواعيد: ${doseTimes}.` : notice ? ` مواعيده لسه — سألت ${holder.memberName} عليها.` : " من غير مواعيد لسه، فمفيش تذكير لحد ما تتحدد — ماتخترعش ميعاد.");
+          (doseTimes ? ` المواعيد: ${doseTimes}.` : notice ? ` مواعيده لسه — سألت ${holder.memberName} عليها.` : " من غير مواعيد لسه، فمفيش تذكير لحد ما تتحدد — ماتخترعش ميعاد.") +
+          prnHint;
       }
       return doseTimes
         ? `اتسجل "${medName}" — المواعيد: ${doseTimes}. التذكير هيشتغل بعد أول فتح للتطبيق.`
-        : `اتسجل "${medName}" في الصيدلية — من غير مواعيد ومفيش تذكير. لو بياخده بانتظام اسأله الساعة كام، وماتخترعش ميعاد.`;
+        : `اتسجل "${medName}" في الصيدلية — من غير مواعيد ومفيش تذكير. لو بياخده بانتظام اسأله الساعة كام، وماتخترعش ميعاد.${prnHint}`;
     }
     case "update_pharmacy_item": {
       const spokenRaw = String(input.name ?? "").trim();

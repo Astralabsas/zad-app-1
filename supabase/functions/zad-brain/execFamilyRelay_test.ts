@@ -1,6 +1,6 @@
 // E24.1b — أداتين الشريك: غير مسموح، سقف، ambiguous، إرسال، ومفيش تسريب في المخزون.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { execFamilyRelay, type RelayPort } from "./execFamilyRelay.ts";
+import { execFamilyRelay, supabaseRelayPort, type RelayPort } from "./execFamilyRelay.ts";
 import { RELAY_DAILY_CAP, type FamilyPartner } from "../_shared/familyRelay.ts";
 import { CHAT_TOOLS } from "./index.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -107,4 +107,65 @@ Deno.test("registry: both tools exist, relay is mutating, validators reject empt
   assertEquals((await validateTool("relay_to_partner", { to: "ماما", text: "تمام" }, null, freshContext("u"))).ok, true);
   assertEquals((await validateTool("ask_partner_pantry", { to: "ماما" }, null, freshContext("u"))).ok, false);
   assertEquals((await validateTool("ask_partner_pantry", { to: "ماما", item: "رز" }, null, freshContext("u"))).ok, true);
+});
+
+Deno.test("relay: resolves 'ماما اللي هي موني' via zad_person_relations and zad_household_members aliases", async () => {
+  type Row = Record<string, unknown>;
+  const tables: Record<string, Row[]> = {
+    family_members: [
+      { id: "m-me", family_id: "fam", user_id: "u-me", alias: "ميرو", is_home: true },
+      { id: "m-mony", family_id: "fam", user_id: "u-mony", alias: "فرد من العيلة", is_home: true },
+    ],
+    zad_persons: [
+      { id: "p-me", household_id: "fam", display_name: "ميرو", linked_user_id: "u-me", archived_at: null },
+      { id: "p-mony", household_id: "fam", display_name: "موني", linked_user_id: "u-mony", archived_at: null },
+    ],
+    zad_person_relations: [
+      { viewer_person_id: "p-me", person_id: "p-mony", relation: "mother", label: "ماما" },
+    ],
+    zad_household_members: [
+      { user_id: "u-me", display_name: "موني", relation: "mother", linked_user_id: null, family_member_id: "m-mony", person_id: "p-mony", archived_at: null },
+    ],
+    zad_member_relations: [],
+    zad_customer_profile: [],
+    chat_messages: [],
+  };
+  const sb = {
+    from: (table: string) => {
+      const filters: Array<(r: Row) => boolean> = [];
+      let single = false;
+      const b: Record<string, unknown> = {};
+      for (const m of ["select", "order", "limit", "gte", "like"]) b[m] = () => b;
+      b.eq = (c: string, v: unknown) => (filters.push((r) => r[c] === v), b);
+      b.in = (c: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[c])), b);
+      b.is = (c: string, v: unknown) => (filters.push((r) => (r[c] ?? null) === v), b);
+      b.maybeSingle = () => (single = true, b);
+      b.insert = (row: Row) => {
+        (tables[table] ??= []).push(row);
+        return Promise.resolve({ error: null });
+      };
+      b.then = (ok: (v: unknown) => unknown) => {
+        const hit = (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
+        return ok({ data: single ? hit[0] ?? null : hit, count: hit.length, error: null });
+      };
+      return b;
+    },
+    rpc: (name: string) => {
+      if (name === "zad_family_partners") {
+        return Promise.resolve({
+          data: [{ user_id: "u-mony", member_id: "m-mony", alias: "فرد من العيلة", role: "member", chat_id: null }],
+          error: null,
+        });
+      }
+      return Promise.resolve({ data: null, error: null });
+    },
+  };
+  // deno-lint-ignore no-explicit-any
+  const relayPort = supabaseRelayPort(sb as any);
+  for (const target of ["ماما", "موني", "ماما اللي هي موني"]) {
+    const r = await execFamilyRelay("relay_to_partner", "u-me", { to: target, text: "وصلت بالسلامة" }, relayPort);
+    assert(r?.startsWith("sent"), `failed for "${target}": ${r}`);
+  }
+  assertEquals(tables.chat_messages.length, 3);
+  assertEquals(JSON.parse(String(tables.chat_messages[0].metadata)), { relay: true, to: "m-mony" });
 });

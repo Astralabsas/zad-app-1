@@ -218,6 +218,9 @@ Deno.test("the key follows the text, and without a valid id there is no key", as
   const a = await chatRequestKey("msg-0001-abc", "أ");
   assertEquals(a === await chatRequestKey("msg-0001-abc", "أ"), true);
   assertEquals(a === await chatRequestKey("msg-0001-abc", "ب"), false);
+  const tg = await chatRequestKey("telegram:123456:789", "صرفت ٥٠");
+  assertEquals(typeof tg, "string");
+  assertEquals(tg?.startsWith("chat:telegram:123456:789:"), true);
   assertEquals(await chatRequestKey(undefined, "أ"), null);
   assertEquals(await chatRequestKey("x", "أ"), null);
 });

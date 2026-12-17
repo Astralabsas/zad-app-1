@@ -24,6 +24,15 @@ Deno.test("agentTurnPayload emits language when provided", () => {
   assertEquals(ar.language, "ar");
 });
 
+Deno.test("agentTurnPayload emits request_id only when non-empty", () => {
+  assertEquals("request_id" in agentTurnPayload({ ...base, requestId: "" }), false);
+  assertEquals("request_id" in agentTurnPayload({ ...base, requestId: "   " }), false);
+  assertEquals(
+    agentTurnPayload({ ...base, requestId: "telegram:123456:789" }).request_id,
+    "telegram:123456:789",
+  );
+});
+
 Deno.test("detectTextLanguage identifies short English, Turkish, and Arabic phrases", () => {
   assertEquals(detectTextLanguage("Paid 120 TRY for lunch"), "en");
   assertEquals(detectTextLanguage("Spent 50 TRY"), "en");

@@ -309,3 +309,10 @@ Deno.test("Loop 3: re-adding 'كونكور' with dosage '2.5' for 'موني' upd
   assertEquals(tables.zad_pharmacy_items[0].dosage, "2.5");
   assertEquals(pharmacyRows(inserts).length, 0);
 });
+
+Deno.test("PRN hint: add_pharmacy_item without dose_times or is_recurring asks whether daily or as-needed", async () => {
+  const tables = family();
+  const { sb } = fakeSb(tables, []);
+  const reply = String(await add(sb, { name: "مسكن", for_person: "أنا" }));
+  assertStringIncludes(reply, "عند اللزوم");
+});

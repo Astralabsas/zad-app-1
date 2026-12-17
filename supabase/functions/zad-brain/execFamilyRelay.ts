@@ -107,13 +107,68 @@ export function supabaseRelayPort(sb: SupabaseClient): RelayPort {
     },
     async partners(userId) {
       const { data } = await sb.rpc("zad_family_partners", { p_user: userId });
-      const rel = await loadRelations(sb, userId).catch(() => new Map<string, { relation: string; label: string | null }>());
-      return ((data ?? []) as Array<{ user_id: string; member_id: string; alias: string | null; role: string | null; chat_id: number | string | null; household_role?: string | null }>)
-        .map((r) => ({
-          userId: r.user_id, memberId: r.member_id, alias: r.alias, role: r.role, householdRole: r.household_role ?? null,
-          relation: rel.get(r.user_id)?.relation ?? null, label: rel.get(r.user_id)?.label ?? null,
+      const rows = (data ?? []) as Array<{ user_id: string; member_id: string; alias: string | null; role: string | null; chat_id: number | string | null; household_role?: string | null }>;
+      const uids = [...new Set(rows.map((r) => r.user_id).filter(Boolean))];
+      const [rel, hhRes, profRes, persRes] = await Promise.all([
+        loadRelations(sb, userId).catch(() => new Map<string, { relation: string; label: string | null }>()),
+        Promise.resolve(
+          sb.from("zad_household_members")
+            .select("display_name,relation,linked_user_id,family_member_id,person_id")
+            .eq("user_id", userId)
+            .is("archived_at", null),
+        ).catch(() => ({ data: [] })),
+        uids.length
+          ? Promise.resolve(
+            sb.from("zad_customer_profile").select("user_id,household_role,preferred_name").in("user_id", uids),
+          ).catch(() => ({ data: [] }))
+          : Promise.resolve({ data: [] }),
+        uids.length
+          ? Promise.resolve(
+            sb.from("zad_persons").select("id,display_name,linked_user_id").in("linked_user_id", uids).is("archived_at", null),
+          ).catch(() => ({ data: [] }))
+          : Promise.resolve({ data: [] }),
+      ]);
+      const profByUid = new Map(
+        ((profRes as { data?: unknown[] | null })?.data ?? [] as Array<{ user_id: string; household_role?: string | null; preferred_name?: string | null }>)
+          .map((p: any) => [p.user_id as string, p]),
+      );
+      const persons = ((persRes as { data?: unknown[] | null })?.data ?? []) as Array<{ id: string; display_name?: string | null; linked_user_id?: string | null }>;
+      const uidByPersonId = new Map(persons.filter((p) => p.linked_user_id).map((p) => [p.id, p.linked_user_id as string]));
+      const personByUid = new Map(persons.filter((p) => p.linked_user_id).map((p) => [p.linked_user_id as string, p]));
+      const uidByMemberId = new Map(rows.map((r) => [r.member_id, r.user_id]));
+      const hhByUid = new Map<string, Array<{ display_name?: string | null; relation?: string | null }>>();
+      for (const h of ((hhRes as { data?: unknown[] | null })?.data ?? []) as Array<{
+        display_name?: string | null; relation?: string | null; linked_user_id?: string | null; family_member_id?: string | null; person_id?: string | null;
+      }>) {
+        const uid = h.linked_user_id ??
+          (h.family_member_id ? uidByMemberId.get(h.family_member_id) : undefined) ??
+          (h.person_id ? uidByPersonId.get(h.person_id) : undefined);
+        if (!uid) continue;
+        hhByUid.set(uid, [...(hhByUid.get(uid) ?? []), h]);
+      }
+      return rows.map((r) => {
+        const rRel = rel.get(r.user_id);
+        const prof = profByUid.get(r.user_id) as { household_role?: string | null; preferred_name?: string | null } | undefined;
+        const person = personByUid.get(r.user_id);
+        const hhList = hhByUid.get(r.user_id) ?? [];
+        const hhRel = hhList.find((h) => h.relation)?.relation ?? null;
+        const aliases = [...new Set(
+          [r.alias, prof?.preferred_name, person?.display_name, ...hhList.map((h) => h.display_name), rRel?.label]
+            .map((x) => (x ?? "").trim())
+            .filter((x) => x && x !== "فرد من العيلة"),
+        )];
+        return {
+          userId: r.user_id,
+          memberId: r.member_id,
+          alias: r.alias,
+          role: r.role,
+          householdRole: r.household_role ?? prof?.household_role ?? null,
+          relation: rRel?.relation ?? hhRel ?? null,
+          label: rRel?.label ?? null,
+          ...(aliases.length ? { aliases } : {}),
           chatId: r.chat_id === null ? null : Number(r.chat_id),
-        }));
+        };
+      });
     },
     async speakerRole(userId) {
       const { data } = await sb.from("zad_customer_profile").select("household_role").eq("user_id", userId).maybeSingle();
