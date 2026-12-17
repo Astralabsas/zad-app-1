@@ -214,7 +214,7 @@ class FamilyMemberSection extends ConsumerWidget {
                       ref.invalidate(familyPharmacyItemsProvider);
                       return null;
                     }
-                    return saveMemberMedicine(
+                    return await saveMemberMedicine(
                       ref,
                       target: member.userId,
                       draft: d,

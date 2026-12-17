@@ -97,8 +97,7 @@ class MemberDoseRow extends ConsumerWidget {
   Future<void> _take(BuildContext context, WidgetRef ref) async {
     if (member.userId.isEmpty) {
       await ref.read(pharmacyControllerProvider.notifier).take(slot);
-      final taken = ref.read(familyTakenDosesProvider.notifier);
-      taken.mark(slot);
+      ref.read(familyTakenDosesProvider.notifier).mark(slot);
       if (slot.medicine.userId.isNotEmpty) {
         ref
           ..invalidate(familyPharmacyItemsProvider)
@@ -240,7 +239,7 @@ class MemberMedicineCard extends ConsumerWidget {
                           ref.invalidate(familyPharmacyItemsProvider);
                           return null;
                         }
-                        return saveMemberMedicine(
+                        return await saveMemberMedicine(
                           ref,
                           target: medicine.userId.isNotEmpty
                               ? medicine.userId
