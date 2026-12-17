@@ -22,6 +22,7 @@ class MedicineShareSwitch extends ConsumerStatefulWidget {
 
 class _ShareState extends ConsumerState<MedicineShareSwitch> {
   MedicineScanState? _state;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -39,8 +40,10 @@ class _ShareState extends ConsumerState<MedicineShareSwitch> {
   }
 
   Future<void> _set(bool on) async {
+    if (_saving) return;
     final failed = context.l10n.msFailed;
     final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
     try {
       final kept = await ref
           .read(medicineScanRemoteProvider)
@@ -53,7 +56,9 @@ class _ShareState extends ConsumerState<MedicineShareSwitch> {
       }
     } on Object catch (e) {
       debugPrint('[medicine] share not stored: $e');
-      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(failed)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -70,7 +75,7 @@ class _ShareState extends ConsumerState<MedicineShareSwitch> {
         style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
       ),
       value: s.crowdShare,
-      onChanged: (v) => unawaited(_set(v)),
+      onChanged: _saving ? null : (v) => unawaited(_set(v)),
     );
   }
 }

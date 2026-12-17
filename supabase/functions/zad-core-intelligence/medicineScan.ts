@@ -44,27 +44,76 @@ export function prescriptionPrompt(country: string | null | undefined): string {
     ' {"lines":[{"drug":"","strength":null,"quantity":null,"legible":true}]}';
 }
 
+const NULL_WORDS = new Set(["null", "undefined", "none", "n/a", "na"]);
+
 const clean = (v: unknown, max: number): string | null => {
   if (typeof v !== "string") return null;
   const t = v.replace(/\s+/g, " ").trim().slice(0, max);
-  return t.length > 0 ? t : null;
+  return t.length > 0 && !NULL_WORDS.has(t.toLowerCase()) ? t : null;
 };
 
-function jsonObject(raw: string | null | undefined): Record<string, unknown> | null {
-  const m = String(raw ?? "").match(/\{[\s\S]*\}/);
-  if (!m) return null;
+const cleanQty = (v: unknown, max: number): string | null => {
+  if (typeof v === "number" && Number.isFinite(v) && v > 0) {
+    return String(v).slice(0, max);
+  }
+  return clean(v, max);
+};
+
+function parseObj(text: string): Record<string, unknown> | null {
   try {
-    const v = JSON.parse(m[0]);
-    return v && typeof v === "object" ? v as Record<string, unknown> : null;
+    const v = JSON.parse(text);
+    return v && typeof v === "object" && !Array.isArray(v)
+      ? v as Record<string, unknown>
+      : null;
   } catch {
     return null;
   }
 }
 
+function jsonObject(raw: string | null | undefined): Record<string, unknown> | null {
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  const unfenced = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  const direct = parseObj(unfenced);
+  if (direct) return direct;
+  // Scan balanced {...} blocks so prose with extra braces after the JSON doesn't break parsing.
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] !== "{") continue;
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    for (let j = i; j < s.length; j++) {
+      const ch = s[j];
+      if (esc) {
+        esc = false;
+        continue;
+      }
+      if (ch === "\\" && inStr) {
+        esc = true;
+        continue;
+      }
+      if (ch === '"') {
+        inStr = !inStr;
+        continue;
+      }
+      if (inStr) continue;
+      if (ch === "{") depth++;
+      else if (ch === "}" && --depth === 0) {
+        const parsed = parseObj(s.slice(i, j + 1));
+        if (parsed) return parsed;
+        break;
+      }
+    }
+  }
+  return null;
+}
+
 export function parseIdentified(raw: string | null | undefined): IdentifiedMedicine | null {
   const o = jsonObject(raw);
   if (!o) return null;
-  const med = (o.medicine && typeof o.medicine === "object" ? o.medicine : o) as Record<string, unknown>;
+  const med = (o.medicine && typeof o.medicine === "object" && !Array.isArray(o.medicine)
+    ? o.medicine
+    : o) as Record<string, unknown>;
   const name = clean(med.name, 80);
   if (!name) return null;
   return {
@@ -84,11 +133,11 @@ export function parsePrescription(raw: string | null | undefined): PrescriptionL
     if (!l || typeof l !== "object") continue;
     const r = l as Record<string, unknown>;
     const drug = clean(r.drug, 80);
-    const legible = r.legible !== false && drug !== null;
+    const legible = r.legible !== false && r.legible !== "false" && drug !== null;
     out.push({
       drug: legible ? drug : null,
       strength: legible ? clean(r.strength, 40) : null,
-      quantity: legible ? clean(r.quantity, 40) : null,
+      quantity: legible ? cleanQty(r.quantity, 40) : null,
       legible,
     });
   }

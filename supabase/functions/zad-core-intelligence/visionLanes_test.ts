@@ -177,6 +177,7 @@ Deno.test("index.ts: no paid-key guard, no paidOnly, health misses answer 200 no
   assert(!src.includes("customer photos never use the free pool"));
   assert(/analyze_glucose_meter[\s\S]{0,1200}manual_only[\s\S]{0,200}VISION_RETRY/.test(src));
   assert(/analyze_medicine_image[\s\S]{0,900}medicine: null, \.\.\.VISION_RETRY/.test(src));
+  assert(/identify_medicine_image[\s\S]{0,900}isBox \? \{ medicine: null, \.\.\.VISION_RETRY \} : \{ lines: null, \.\.\.VISION_RETRY \}/.test(src));
 });
 
 Deno.test("every callVisionModel call in index.ts names its kind, and the health ones name health kinds", async () => {

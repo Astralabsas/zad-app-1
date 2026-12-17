@@ -67,8 +67,38 @@ Deno.test("the query holds the product text and the country only", async () => {
   assertEquals(queries, ["Augmentin 1 g tablet سعر السعودية"]);
 });
 
-Deno.test("price parsing: arabic digits, either order, no invented numbers", () => {
+Deno.test("price parsing: arabic digits, thousands commas, dotted abbreviations, no invented numbers", () => {
   assertEquals(priceIn("السعر ٩٩ جنيه فقط", "EG"), 99);
+  assertEquals(priceIn("السعر ٩٩٫٥ جنيه", "EG"), 99.5);
+  assertEquals(priceIn("السعر 1,250.50 جنيه", "EG"), 1250.5);
+  assertEquals(priceIn("L.E. 85", "EG"), 85);
+  assertEquals(priceIn("120 ج.م.", "EG"), 120);
   assertEquals(priceIn("EGP 120.50", "EG"), 120.5);
   assertEquals(priceIn("الكمية 30 قرص", "EG"), null);
+});
+
+Deno.test("dose spacing and short names match, and search failure is never cached for 24h", async () => {
+  const hits = [{ title: "Augmentin 1 g", url: "https://a.example.com", snippet: "Augmentin 1 g 150 ريال" }];
+  assertEquals(pricesFromHits(hits, "SA", "Augmentin 1g", "1 g", "t").length, 1);
+  const d3 = [{ title: "Vitamin D3", url: "https://a.example.com", snippet: "D3 60 جنيه" }];
+  assertEquals(pricesFromHits(d3, "EG", "D3", null, "t").length, 1);
+
+  const cache = new Map<string, { results: PriceResult[] }>();
+  let calls = 0;
+  const d: LookupDeps = {
+    search: () => {
+      calls++;
+      if (calls === 1) return Promise.reject(new Error("timeout"));
+      return Promise.resolve([{ title: "بنادول", url: "https://a.example.com", snippet: "بنادول 40 ريال" }]);
+    },
+    cacheGet: (k) => Promise.resolve(cache.get(k) ?? null),
+    cacheSet: (k, v) => { cache.set(k, v); return Promise.resolve(); },
+    now: () => NOW,
+  };
+  const first = await medicinePriceLookup(d, { name: "بنادول", country: " sa " });
+  assertEquals(first, { ok: true, results: [], from: "search" });
+  const second = await medicinePriceLookup(d, { name: "بنادول", country: "SA" });
+  assert(second.ok);
+  assertEquals(second.results.length, 1);
+  assertEquals(calls, 2);
 });
