@@ -10,6 +10,7 @@ import 'package:zad/features/pharmacy/data/family_pharmacy_repository.dart';
 import 'package:zad/features/pharmacy/presentation/medicine_draft.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 
@@ -48,9 +49,28 @@ final Provider<bool> isFamilyHeadProvider = Provider<bool>(
   (ref) => ref.watch(familyControllerProvider).isAdmin,
 );
 
+/// Whether [item] belongs on [member]'s tab.
+///
+/// Matches explicit `familyMemberId`, then `forPerson` (used when an item sits
+/// on the head's account because the member has no separate account or hasn't
+/// granted sharing yet), and finally direct `userId` ownership.
+bool medicineBelongsToMember(Medicine item, FamilyMember member) {
+  final famId = item.familyMemberId?.trim() ?? '';
+  if (famId.isNotEmpty) {
+    return member.id.isNotEmpty && famId == member.id;
+  }
+  final person = item.forPerson?.trim() ?? '';
+  if (person.isNotEmpty) {
+    final alias = member.alias.trim();
+    return alias.isNotEmpty && person.toLowerCase() == alias.toLowerCase();
+  }
+  return member.userId.isNotEmpty && item.userId == member.userId;
+}
+
 /// Every pharmacy row RLS lets this account read.
 final FutureProvider<List<Medicine>> familyPharmacyItemsProvider =
     FutureProvider.autoDispose<List<Medicine>>((ref) async {
+      ref.watch(pharmacySyncVersionProvider);
       final rows = await ref
           .watch(supabaseClientProvider)
           .from('zad_pharmacy_items')
@@ -69,6 +89,7 @@ final FutureProvider<List<Medicine>> familyPharmacyItemsProvider =
 final FutureProviderFamily<Map<String, List<DateTime>>, String>
 memberDoseRecordsProvider = FutureProvider.autoDispose
     .family<Map<String, List<DateTime>>, String>((ref, userId) async {
+      ref.watch(pharmacySyncVersionProvider);
       try {
         final since = ref
             .read(nowProvider)()
@@ -135,6 +156,9 @@ Future<String?> saveMemberMedicine(
         remainingQuantity: draft.quantity,
         expiryDate: draft.expiry,
       );
-  if (result.ok) ref.invalidate(familyPharmacyItemsProvider);
+  if (result.ok) {
+    ref.invalidate(familyPharmacyItemsProvider);
+    ref.invalidate(memberDoseRecordsProvider(target));
+  }
   return result.ok ? null : result.reason ?? 'rejected';
 }

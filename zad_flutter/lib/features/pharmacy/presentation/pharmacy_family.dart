@@ -123,12 +123,23 @@ class FamilyMemberSection extends ConsumerWidget {
     final name = member.alias.isEmpty ? l.phMemberFallback : member.alias;
     final meds = <Medicine>[
       for (final i in items.value ?? const <Medicine>[])
-        if (i.userId == member.userId) i,
+        if (medicineBelongsToMember(i, member)) i,
     ]..sort((a, b) => a.name.compareTo(b.name));
     // The head's policy on the members' dose records, when it is live.
-    final records =
-        ref.watch(memberDoseRecordsProvider(member.userId)).value ??
-        const <String, List<DateTime>>{};
+    final recordOwners = <String>{
+      if (member.userId.isNotEmpty) member.userId,
+      for (final m in meds)
+        if (m.userId.isNotEmpty) m.userId,
+    };
+    final records = <String, List<DateTime>>{};
+    for (final ownerId in recordOwners) {
+      final ownerRecords =
+          ref.watch(memberDoseRecordsProvider(ownerId)).value ??
+          const <String, List<DateTime>>{};
+      for (final entry in ownerRecords.entries) {
+        (records[entry.key] ??= <DateTime>[]).addAll(entry.value);
+      }
+    }
     final knowsPast = records.isNotEmpty;
     final slots = <DoseSlot>[
       for (final m in meds)

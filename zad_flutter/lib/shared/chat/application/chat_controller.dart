@@ -20,6 +20,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
@@ -321,6 +322,10 @@ class ChatController extends Notifier<ChatView> {
           voiceMode: viaVoice,
           requestId: mine.id,
           confirmWrites: confirmWrites,
+          language: resolveTurnLanguageCode(
+            explicit: ref.read(appLocaleProvider).languageCode,
+            accountLanguage: ref.read(accountLanguageProvider)?.saved,
+          ),
         )
         .listen(
           (event) {
@@ -590,6 +595,9 @@ class ChatController extends Notifier<ChatView> {
       ..invalidate(shoppingControllerProvider)
       ..invalidate(pharmacyControllerProvider)
       ..invalidate(subscriptionsControllerProvider);
+    if (ref.exists(pharmacySyncVersionProvider)) {
+      ref.read(pharmacySyncVersionProvider.notifier).bump();
+    }
   }
 }
 

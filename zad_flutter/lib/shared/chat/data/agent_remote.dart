@@ -32,7 +32,27 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/env/zad_env.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
+import 'package:zad/shared/market/application/account_locale_writer.dart';
+
+/// Resolves a valid turn language code (`'ar'`, `'en'`, or `'tr'`) from an
+/// explicit caller override, the app's current locale, or account metadata.
+String resolveTurnLanguageCode({
+  String? explicit,
+  String? fallback,
+  String? accountLanguage,
+}) {
+  for (final candidate in <String?>[
+    explicit,
+    fallback,
+    uiLanguageOf(accountLanguage ?? ''),
+  ]) {
+    final code = candidate?.trim().toLowerCase();
+    if (code == 'ar' || code == 'en' || code == 'tr') return code!;
+  }
+  return 'ar';
+}
 
 /// One message already in the conversation, as the server wants it.
 typedef AgentHistoryEntry = ({String role, String text});
@@ -93,6 +113,7 @@ abstract interface class AgentRemote {
     bool voiceMode,
     String? requestId,
     bool confirmWrites,
+    String? language,
   });
 
   /// Says yes to a proposal.
@@ -115,11 +136,16 @@ abstract interface class AgentRemote {
 /// The real agent.
 class SupabaseAgentRemote implements AgentRemote {
   /// Creates a remote over a Supabase client.
-  const new(this._client, {http.Client Function()? clientFactory})
-    : _clientFactory = clientFactory;
+  const new(
+    this._client, {
+    http.Client Function()? clientFactory,
+    String Function()? defaultLanguage,
+  }) : _clientFactory = clientFactory,
+       _defaultLanguage = defaultLanguage;
 
   final SupabaseClient _client;
   final http.Client Function()? _clientFactory;
+  final String Function()? _defaultLanguage;
 
   /// The agent loop's function. Not `zad-core-intelligence`, which owns vision
   /// and the one-shot text actions.
@@ -141,8 +167,15 @@ class SupabaseAgentRemote implements AgentRemote {
     bool voiceMode = false,
     String? requestId,
     bool confirmWrites = false,
+    String? language,
   }) async* {
     final client = _clientFactory?.call() ?? http.Client();
+    final resolvedLanguage = resolveTurnLanguageCode(
+      explicit: language,
+      fallback: _defaultLanguage?.call(),
+      accountLanguage:
+          _client.auth.currentUser?.userMetadata?['app_language'] as String?,
+    );
 
     try {
       final request =
@@ -162,6 +195,7 @@ class SupabaseAgentRemote implements AgentRemote {
               'action': 'agent_turn_stream',
               'message': message,
               'voice_mode': voiceMode,
+              'language': resolvedLanguage,
               'request_id': ?requestId,
               if (confirmWrites) 'confirm_writes': true,
               'history': <Map<String, String>>[
@@ -320,5 +354,8 @@ class SupabaseAgentRemote implements AgentRemote {
 
 /// The agent loop.
 final agentRemoteProvider = Provider<AgentRemote>(
-  (ref) => SupabaseAgentRemote(ref.watch(supabaseClientProvider)),
+  (ref) => SupabaseAgentRemote(
+    ref.watch(supabaseClientProvider),
+    defaultLanguage: () => ref.read(appLocaleProvider).languageCode,
+  ),
 );

@@ -12,15 +12,18 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/features/support/domain/support_faq.dart';
+import 'package:zad/shared/chat/data/agent_remote.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
 
 /// Answers one usage question.
 class SupportAssistant {
   /// Creates the assistant over a Supabase client.
-  const new(this._client);
+  const new(this._client, {String Function()? language}) : _language = language;
 
   final SupabaseClient _client;
+  final String Function()? _language;
 
   /// What is left when neither the model nor a built-in answer helps: what
   /// to do next, instead of Kotlin's bare apology.
@@ -50,6 +53,11 @@ class SupportAssistant {
     void Function()? onOutOfAttempts,
   ) async {
     try {
+      final language = resolveTurnLanguageCode(
+        explicit: _language?.call(),
+        accountLanguage:
+            _client.auth.currentUser?.userMetadata?['app_language'] as String?,
+      );
       final response = await _client.functions
           .invoke(
             'zad-brain',
@@ -57,6 +65,7 @@ class SupportAssistant {
               'action': 'agent_turn',
               'message': question,
               'surface': 'support',
+              'language': language,
             },
           )
           .timeout(timeout);
@@ -87,5 +96,8 @@ class SupportAssistant {
 
 /// The support screen's usage-help assistant.
 final supportAssistantProvider = Provider<SupportAssistant>(
-  (ref) => SupportAssistant(ref.watch(supabaseClientProvider)),
+  (ref) => SupportAssistant(
+    ref.watch(supabaseClientProvider),
+    language: () => ref.read(appLocaleProvider).languageCode,
+  ),
 );
