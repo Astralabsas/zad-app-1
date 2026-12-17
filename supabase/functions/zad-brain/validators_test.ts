@@ -543,6 +543,21 @@ Deno.test("confirm_cycle_start rejects a second call in the same run", async () 
   assertRejected(v);
 });
 
+Deno.test("start_new_budget_cycle validates optional day (1..31) and optional monthly_limit (>0)", async () => {
+  const { validateStartNewBudgetCycle } = await import("./validators.ts");
+  assertEquals((await validateStartNewBudgetCycle({}, cycleSnapshot, freshContext("u1"))).ok, true);
+  assertEquals((await validateStartNewBudgetCycle({ cycle_start_day: 25, monthly_limit: 12000 }, cycleSnapshot, freshContext("u1"))).ok, true);
+  for (const badDay of [0, 32, -5, 15.5, "25"]) {
+    assertRejected(await validateStartNewBudgetCycle({ cycle_start_day: badDay }, cycleSnapshot, freshContext("u1")));
+  }
+  for (const badLimit of [0, -100, 200_000_000, "1000", NaN]) {
+    assertRejected(await validateStartNewBudgetCycle({ cycle_start_day: 10, monthly_limit: badLimit }, cycleSnapshot, freshContext("u1")));
+  }
+  const ctx = freshContext("u1");
+  ctx.counts["start_new_budget_cycle"] = 1;
+  assertRejected(await validateStartNewBudgetCycle({ cycle_start_day: 10 }, cycleSnapshot, ctx));
+});
+
 // ── Task 26: committed obligations / "available" ────────────────────────────────
 
 const obligationSnapshot = {

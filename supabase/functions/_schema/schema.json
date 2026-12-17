@@ -816,6 +816,28 @@
     "granted_at",
     "user_id"
   ],
+  "zad_family_council_sessions": [
+    "created_at",
+    "created_by",
+    "domain",
+    "family_id",
+    "id",
+    "options",
+    "resolved_at",
+    "status",
+    "topic",
+    "verdict"
+  ],
+  "zad_family_council_votes": [
+    "created_at",
+    "family_id",
+    "id",
+    "option",
+    "score",
+    "session_id",
+    "veto",
+    "voter_id"
+  ],
   "zad_family_join_attempts": [
     "attempted_at",
     "id",

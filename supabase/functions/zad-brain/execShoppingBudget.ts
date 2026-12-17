@@ -239,6 +239,55 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
       });
       return `اتظبطت دورة الراتب على يوم ${input.cycle_start_day} — كل حساب "متبقي"/"متاح" هيبقى على أساسها من دلوقتي`;
     }
+    case "start_new_budget_cycle": {
+      // 4.29: بدء دورة ميزانية جديدة عند القبض — الكتابة من الباب الوحيد فقط (settings.cycle_start_set + money.limit_set اختيارياً).
+      const { data: userBefore } = await sb.from("zad_users").select("cycle_start_day,monthly_limit").eq("id", userId).maybeSingle();
+      const beforeRow = userBefore as { cycle_start_day?: number | null; monthly_limit?: number | null } | null;
+      const localDate = typeof snap?.now_local?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(snap.now_local.date)
+        ? snap.now_local.date
+        : new Date().toISOString().slice(0, 10);
+      const todayDay = Number(localDate.slice(8, 10));
+      const existingDay = Number(beforeRow?.cycle_start_day ?? snap?.cycle?.start_day);
+      const day = typeof input?.cycle_start_day === "number" && Number.isInteger(input.cycle_start_day)
+        ? input.cycle_start_day
+        : (Number.isInteger(existingDay) && existingDay >= 1 && existingDay <= 31 ? existingDay : todayDay);
+      if (!Number.isInteger(day) || day < 1 || day > 31) {
+        return "مرفوض: cycle_start_day لازم يكون رقم صحيح بين ١ و٣١.";
+      }
+
+      const hasLimit = input?.monthly_limit !== undefined && input?.monthly_limit !== null;
+      const monthlyLimit = hasLimit ? Number(input.monthly_limit) : null;
+      if (monthlyLimit !== null && (!Number.isFinite(monthlyLimit) || monthlyLimit <= 0 || monthlyLimit > 100_000_000)) {
+        return "مرفوض: monthly_limit لازم يكون رقم موجب منطقي.";
+      }
+
+      // مفتاح مستقل (:cycle و :limit) عشان الندائين في نفس اللفة مايتصادموش في zad_commit_intent.
+      const cyc = await commitIntent(sb, userId, scope, `${name}:cycle`, input, "settings.cycle_start_set", { day });
+      if (!cyc.ok) return refusalText(cyc.reason);
+
+      let limDup = false;
+      if (monthlyLimit !== null) {
+        const lim = await commitIntent(sb, userId, scope, `${name}:limit`, input, "money.limit_set", { amount: monthlyLimit });
+        if (!lim.ok) return refusalText(lim.reason);
+        limDup = lim.duplicate;
+      }
+
+      if (cyc.duplicate && (monthlyLimit === null || limDup)) return DUPLICATE_REPLY;
+      ctx.mutationCount++;
+      ctx.mutations.push({
+        tool: name,
+        old: { cycle_start_day: beforeRow?.cycle_start_day ?? null, monthly_limit: beforeRow?.monthly_limit ?? null },
+        new: { cycle_start_day: day, ...(monthlyLimit !== null ? { monthly_limit: monthlyLimit } : {}) },
+      });
+      await recordAction(sb, userId, scope, {
+        tool: name, input, table: "zad_users", targetId: userId,
+        previous: { cycle_start_day: beforeRow?.cycle_start_day ?? null, monthly_limit: beforeRow?.monthly_limit ?? null },
+        next: { cycle_start_day: day, ...(monthlyLimit !== null ? { monthly_limit: monthlyLimit } : {}) },
+      });
+      return monthlyLimit !== null
+        ? `بدأت دورة الميزانية الجديدة من يوم ${day} برصيد بداية ${monthlyLimit}`
+        : `بدأت دورة الميزانية الجديدة من يوم ${day}`;
+    }
     case "confirm_obligation": {
       // Task 26 — title/amount مش جايين من الموديل، جايين من snap.obligation_detection
       // نفسها (اتحققوا في validateConfirmObligation) عشان الموديل يفضل بس يصنّف kind،

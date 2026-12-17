@@ -318,6 +318,7 @@ import { execInventoryPharmacy } from "./execInventoryPharmacy.ts";
 import { execTransactions } from "./execTransactions.ts";
 import { execShoppingBudget } from "./execShoppingBudget.ts";
 import { execInsightsMemory } from "./execInsightsMemory.ts";
+import { execFamilyCouncil } from "./familyCouncil.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
 import { handleStoreArrival } from "./storeArrival.ts";
 import { handleNotificationIngest, learnedFormats } from "./notificationIngest.ts";
@@ -1828,6 +1829,7 @@ async function tickBoughtLine(
 }
 
 export async function executeTool(sb: SupabaseClient, userId: string, name: string, input: any, snap: any, ctx: RunContext, scope: AuditScope): Promise<string> {
+  if (name === "family_council") return await execFamilyCouncil(sb, userId, input, ctx, scope);
   const deps: ToolDeps = { bumpAffinity, callCoreIntel, addLinesThroughDoor, executeTool, clashCandidates, appointmentMemory, attachEntities, embedAndLinkNote, householdName, liveNoteId, tickBoughtLine, writeMemoryNoteWithLinking, writeSingleCopyMemory, LOCATION_MAX_AGE_MS, MAX_SEARCHES_PER_TURN, HOUSE_SECTIONS_ON_REQUEST };
   { const r = await execHouseholdLookups(name, sb, userId, input, snap, ctx, scope, deps); if (r !== undefined) return r; }
   { const r = await execStoresPlans(name, sb, userId, input, snap, ctx, scope, deps); if (r !== undefined) return r; }
