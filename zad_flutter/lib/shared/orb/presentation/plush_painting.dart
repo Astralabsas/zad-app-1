@@ -178,12 +178,20 @@ abstract final class PlushPainting {
     }
 
     // Grain: a few hundred specks at a few percent, the felt of a toy.
+    final rnd = math.Random(seed);
     final speck = Paint();
-    for (final (offset, dotR, pale) in _grainPoints(seed)) {
+    for (var i = 0; i < 90; i++) {
+      final a = rnd.nextDouble() * 2 * math.pi;
+      final d = math.sqrt(rnd.nextDouble()) * r;
+      final pale = rnd.nextBool();
       speck.color = (pale ? Colors.white : deep).withValues(
         alpha: pale ? 0.07 : 0.045,
       );
-      canvas.drawCircle(c + offset * r, r * dotR, speck);
+      canvas.drawCircle(
+        c + Offset(math.cos(a) * d, math.sin(a) * d),
+        r * (0.008 + rnd.nextDouble() * 0.01),
+        speck,
+      );
     }
 
     // The highlight: a broad soft one and a small bright core.
@@ -293,48 +301,6 @@ abstract final class PlushPainting {
     );
   }
 
-  static final Map<int, List<(Offset, double, bool)>> _grainCache =
-      <int, List<(Offset, double, bool)>>{};
-  static final Map<(int, double), List<(Offset, Offset)>> _fluffCache =
-      <(int, double), List<(Offset, Offset)>>{};
-
-  static List<(Offset, double, bool)> _grainPoints(int seed) =>
-      _grainCache.putIfAbsent(seed, () {
-        final rnd = math.Random(seed);
-        return List<(Offset, double, bool)>.generate(90, (_) {
-          final a = rnd.nextDouble() * 2 * math.pi;
-          final d = math.sqrt(rnd.nextDouble());
-          final pale = rnd.nextBool();
-          final dotR = 0.008 + rnd.nextDouble() * 0.01;
-          return (Offset(math.cos(a) * d, math.sin(a) * d), dotR, pale);
-        }, growable: false);
-      });
-
-  static List<(Offset, Offset)> _fluffSegments(int seed, double r) {
-    final key = (seed, r);
-    final cached = _fluffCache[key];
-    if (cached != null) return cached;
-    if (_fluffCache.length >= 64) _fluffCache.clear();
-    final shape = silhouette(Offset.zero, r);
-    final rnd = math.Random(seed);
-    final segments = <(Offset, Offset)>[];
-    for (final m in shape.computeMetrics()) {
-      const n = 46;
-      for (var i = 0; i < n; i++) {
-        final t = m.getTangentForOffset(m.length * (i + rnd.nextDouble()) / n);
-        if (t == null) continue;
-        // The outward normal of a clockwise path on screen.
-        final out = Offset(t.vector.dy, -t.vector.dx);
-        final len = r * (0.025 + rnd.nextDouble() * 0.025);
-        final bend = (rnd.nextDouble() - 0.5) * 0.6;
-        final start = t.position - out * r * 0.02;
-        final tip = t.position + out * len + t.vector * (len * bend);
-        segments.add((start, tip));
-      }
-    }
-    return _fluffCache[key] = List<(Offset, Offset)>.unmodifiable(segments);
-  }
-
   /// A fluffy coat (مشمش): a soft halo of the body's own light colour round
   /// the edge, and short tufts standing off it.
   static void fluff(Canvas canvas, Offset c, double r, Color body, int seed) {
@@ -347,14 +313,25 @@ abstract final class PlushPainting {
         ..color = Color.lerp(body, Colors.white, 0.35)!.withValues(alpha: 0.5)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.04),
     );
+    final rnd = math.Random(seed);
     final tuft = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = math.max(0.8, r * 0.04)
       ..color = Color.lerp(body, Colors.white, 0.28)!.withValues(alpha: 0.5)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.012);
-    for (final (start, tip) in _fluffSegments(seed, r)) {
-      canvas.drawLine(c + start, c + tip, tuft);
+    for (final m in shape.computeMetrics()) {
+      const n = 46;
+      for (var i = 0; i < n; i++) {
+        final t = m.getTangentForOffset(m.length * (i + rnd.nextDouble()) / n);
+        if (t == null) continue;
+        // The outward normal of a clockwise path on screen.
+        final out = Offset(t.vector.dy, -t.vector.dx);
+        final len = r * (0.025 + rnd.nextDouble() * 0.025);
+        final bend = (rnd.nextDouble() - 0.5) * 0.6;
+        final tip = t.position + out * len + t.vector * (len * bend);
+        canvas.drawLine(t.position - out * r * 0.02, tip, tuft);
+      }
     }
   }
 
