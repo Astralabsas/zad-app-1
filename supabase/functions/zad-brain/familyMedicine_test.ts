@@ -289,7 +289,7 @@ Deno.test("Loop 3: updating Concor dosage to 2.5 for 'موني' resolves via zad
 });
 
 Deno.test("Loop 3: re-adding 'كونكور' with dosage '2.5' for 'موني' updates dosage even when an older dosage existed", async () => {
-  const tables = family();
+  const tables: Record<string, Row[]> = family();
   tables.zad_household_members = [
     { id: "hm-mony", user_id: SON, display_name: "موني", kind: "adult", relation: "mother", linked_user_id: MOM, family_member_id: null, person_id: "p-mony", archived_at: null },
   ];

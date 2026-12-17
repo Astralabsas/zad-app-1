@@ -24,7 +24,7 @@ function fakeSb(tables: Record<string, Row[]>, rpcs: Record<string, unknown> = {
     b.neq = (c: string, v: unknown) => (filters.push((r) => r[c] !== v), b);
     b.is = (c: string, v: unknown) => (filters.push((r) => (v === null ? r[c] == null : r[c] === v)), b);
     b.in = (c: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[c])), b);
-    for (const m of ["order", "limit", "gte", "lte", "or", "not", "like"]) b[m] = () => b;
+    for (const m of ["order", "limit", "gt", "gte", "lt", "lte", "or", "not", "like", "ilike", "contains"]) b[m] = () => b;
     b.maybeSingle = () => (single = true, b);
     b.single = () => (single = true, b);
     b.upsert = () => b;
@@ -55,7 +55,7 @@ function makeFamilyTables(): Record<string, Row[]> {
     family_members: [
       { id: "fm-me", family_id: "fam-1", is_home: true, user_id: ME, role: "admin", alias: "ميرو", balance: 500, savings_goal: 1000, last_seen_at: null },
       { id: "fm-mony", family_id: "fam-1", is_home: true, user_id: MONY, role: "member", alias: "موني", balance: 9876, savings_goal: 4321, last_seen_at: null },
-      { id: "fm-bro", family_id: "fam-1", is_home: true, user_id: BROTHER, role: "member", alias: "كريم", balance: 8888, savings_goal: 2222, last_seen_at: null },
+      { id: "fm-bro", family_id: "fam-1", is_home: true, user_id: BROTHER, role: "member", alias: "كريم", balance: 8888, savings_goal: 7777, last_seen_at: null },
     ],
     family_tasbiha: [
       { family_id: "fam-1", user_id: ME, tree_name: "شجرتي", level: 2, score: 10, total_clicks: 5, streak_days: 1, is_mature: false },
@@ -109,7 +109,7 @@ Deno.test("buildFamilySnapshot & buildSnapshot load full household_members, rela
   const snap = await buildSnapshot(sb, ME);
   const json = JSON.stringify(snap);
   // Privacy: never leak other members' balance, savings_goal, tasbiha, or unconsented meds
-  for (const leak of ["9876", "4321", "8888", "2222", "شجرة_موني_الخاصة", "SecretMed"]) {
+  for (const leak of ["9876", "4321", "8888", "7777", "شجرة_موني_الخاصة", "SecretMed"]) {
     assert(!json.includes(leak), `Snapshot leaked private field: ${leak}`);
   }
 

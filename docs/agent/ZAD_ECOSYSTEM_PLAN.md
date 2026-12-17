@@ -21,7 +21,13 @@
 
 - ١٣/١٢: نقفل مرحلة مرحلة. باقي الترجمة (١.١٥ و١.٨) راح لـ٥.٤، وأي طلب جديد يدخل آخر مرحلته. ورادار التكنولوجيا (`TECH_RADAR.md`) اتوافق عليه كله.
 
-## كمّل من هنا (آخر تسليم: ١٤/١٢/٢٠٢٦)
+## كمّل من هنا (آخر تسليم: ١٧/١٢/٢٠٢٦)
+- ١٧/١٢: **بوابة اللحام End-to-End (قبل أي شريحة جديدة — فرع `fix/welding-4-loops`):**
+  1. ✅ **ممر اللغة الصارم (Locale Lock):** التطبيق (`agent_remote.dart`, `support_assistant.dart`) وبوت تليجرام (`turnPayload.ts`, `index.ts`) يبعتوا `language` صراحةً؛ و`_shared/dialect.ts` + `zad-brain/index.ts` يقفلوه بأولوية عليا مع كشف الإنجليزية القصيرة حتى مع عملة `TRY`/`SAR`.
+  2. ✅ **السياق العائلي والذاكرة الثابتة (Single Context Snapshot):** `buildFamilySnapshot` و`buildSnapshot` يقروا `zad_household_members` و`zad_person_relations` + `zad_persons` وأدوية أفراد العيلة الموافقين في `pinned_facts` و`medicines` للتطبيق وتليجرام، مع منع إعادة السؤال عن العمر/الصلة أو استدعاء `add_household_person` لشخص معروف.
+  3. ✅ **مصدر الحقيقة الواحد في الأدوية والعيلة (Single Source of Truth):** `update_pharmacy_item` و`add_pharmacy_item` في `execInventoryPharmacy.ts` + `familyMedicine.ts` + `familyMembers.ts` يحدّثوا دوا الفرد الموافق (زي كونكور 2.5 لموني) عبر `commitIntent("pharmacy.updated")`؛ وشاشة الصيدلية في Flutter (`live_sync.dart`, `pharmacy_family_state.dart`) مربوطة بـRealtime و`pharmacySyncVersionProvider` وبمطابقة `familyMemberId`/`forPerson`/`userId`.
+  4. ✅ **تنضيف لسان البوت قبل الإرسال (Clean Output):** `cleanOutput.ts` (`stripRawMarkdown`) موصّل في `bot.api.config.use` و`sendTelegramMessage` لمسح الماركدون الخام (`**` إلخ).
+  - ⏳ **اختبار القبول الحي بعد النشر:** (أ) رسالة إنجليزي لبوت تليجرام بمصروف تركي `TRY` ← رد إنجليزي صافي، (ب) تعديل جرعة «كونكور 2.5» لـ «موني» ← يتسجل من غير سؤال العمر، رد نضيف بدون `**`، والدوا يظهر فوراً في شاشة «موني» في التطبيق.
 - ١٥/١٢: الهيلبرز النقية للمرحلة ٤ جاهزة على فروع feat/4-*؛ التوصيل ورا فلاجات مقفولة (ZAD_FAMILY_MEETING, ZAD_STOCK_ASK, ZAD_PRIORITY_PLAN).
 
 
