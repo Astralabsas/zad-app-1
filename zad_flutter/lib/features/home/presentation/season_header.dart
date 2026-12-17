@@ -54,8 +54,6 @@ class SeasonHeaderLayer extends ConsumerWidget {
               still: still,
               ink: _lightInk(primary),
             ),
-          if (c.decor == CampaignDecor.pines)
-            PinesDecor(tint: primary, still: still),
         ],
       ),
     );

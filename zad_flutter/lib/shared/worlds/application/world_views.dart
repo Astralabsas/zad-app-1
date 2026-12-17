@@ -204,3 +204,21 @@ void refreshWorldViews(WidgetRef ref) {
     ..invalidate(familyRosterProvider)
     ..invalidate(familyHomeProvider);
 }
+
+/// Drops cached `zad_view_*` answers and invalidates only world views that
+/// are currently watched, so background/chat refreshes never wake cold screens.
+void refreshWorldViewsRef(Ref ref) {
+  if (ref.exists(worldViewsRepositoryProvider)) {
+    ref.read(worldViewsRepositoryProvider).clear();
+  }
+  if (ref.exists(pantryViewProvider)) ref.invalidate(pantryViewProvider);
+  if (ref.exists(pharmacyViewProvider)) ref.invalidate(pharmacyViewProvider);
+  if (ref.exists(moneyViewProvider)) ref.invalidate(moneyViewProvider);
+  if (ref.exists(homeViewProvider)) ref.invalidate(homeViewProvider);
+  if (ref.exists(houseViewProvider)) ref.invalidate(houseViewProvider);
+  if (ref.exists(familyRosterProvider)) ref.invalidate(familyRosterProvider);
+  if (ref.exists(familyHomeProvider)) ref.invalidate(familyHomeProvider);
+  if (ref.exists(familyMoneyViewProvider)) {
+    ref.invalidate(familyMoneyViewProvider);
+  }
+}

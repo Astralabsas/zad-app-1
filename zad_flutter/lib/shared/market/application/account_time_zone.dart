@@ -58,16 +58,13 @@ final accountCountryProvider = Provider<String?>((ref) {
 /// What to send a server function as its `p_tz` argument, read fresh on each
 /// call.
 ///
-/// The market zone when this device knows the account's country, and
-/// otherwise the empty string, which tells the server to work it out itself.
+/// Uses the account's explicit `timezone` if set, otherwise `marketTimeZone`
+/// for the cached `country` (which falls back to `'Africa/Cairo'`). Never
+/// sends the empty string: `zad_budget_state_legacy` is invoker-rights and
+/// falls back to `public.zad_account_timezone(p_user)` when `p_tz` is empty,
+/// which is revoked from `authenticated` (42501 permission denied).
 ///
-/// Never a zone the server handed back earlier. `zad_budget_state_legacy`
-/// resolves `coalesce(nullif(p_tz, ''), zad_market_timezone(u.country))` —
-/// the argument outranks the account's own country (read off the deployed
-/// function 2026-09-21). The budget used to send the last snapshot's zone, or
-/// `UTC` when there was no snapshot, so a fresh install's first call pinned
-/// UTC, the snapshot came back saying UTC, and every later call sent it again.
-/// Setting a country could never move the period after that.
+/// Never a zone the server handed back earlier.
 ///
 /// A function rather than a value for the same reason as
 /// `signedInUserIdProvider`: the country can be chosen after this provider is
@@ -75,8 +72,13 @@ final accountCountryProvider = Provider<String?>((ref) {
 final serverTimeZoneArgumentProvider = Provider<String Function()>((ref) {
   final settings = ref.watch(settingsRepositoryProvider);
   return () {
-    final country = settings.cached()?.country;
-    return isKnownMarket(country) ? marketTimeZone(country) : '';
+    final s = settings.cached();
+    final chosen = s?.timezone?.trim();
+    if (chosen != null && chosen.isNotEmpty) return chosen;
+    final country = s?.country;
+    return isKnownMarket(country)
+        ? marketTimeZone(country)
+        : marketTimeZone(null);
   };
 });
 

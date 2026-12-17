@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 
 class _Strip extends StatelessWidget {
@@ -78,11 +79,16 @@ class HouseViewStrip extends ConsumerWidget {
     final v = ref.watch(houseViewProvider).value;
     if (v == null) return const SizedBox.shrink();
     final l = context.l10n;
+    // Match PantryView and PantryStatusCard's runningLow count instead of raw
+    // zad_view_house.low_stock (which counts zero-quantity and ungrouped rows).
+    final lowCount = ref.watch(
+      pantryControllerProvider.select((p) => p.runningLow.length),
+    );
     return _Strip(
       keyName: 'house-view-strip',
       lines: <({String text, bool alert})>[
-        if (v.lowStock?.value case final n? when n > 0)
-          (text: '${l.wsLowStock}: ${n.toInt()}', alert: true),
+        if (v.lowStock?.value != null && lowCount > 0)
+          (text: '${l.wsLowStock}: $lowCount', alert: true),
         if (v.expiring7d?.value case final n? when n > 0)
           (text: l.wsExpiring7d(n.toInt()), alert: true),
         if (v.nextAppointment?.title case final t? when t.isNotEmpty)
