@@ -29,7 +29,9 @@ Future<FakeCompanionRemote> _open(
   WidgetTester tester, {
   Map<String, dynamic>? json,
   bool kids = false,
-  Size size = const Size(420, 2600),
+  // Tall enough that the outfit editor does not push the footer (invite
+  // code, seeds) out of the sliver cache.
+  Size size = const Size(420, 4000),
   double dpr = 1,
 }) async {
   final remote = FakeCompanionRemote(json ?? statusJson());
@@ -105,7 +107,7 @@ void main() {
     final dock = find.byKey(const ValueKey<String>('comp-pet'));
     expect(find.text('ربّت على زادو'), findsOneWidget);
     expect(tester.getSize(dock).height, greaterThanOrEqualTo(44));
-    expect(tester.getCenter(dock).dy, greaterThan(2600 * 0.66));
+    expect(tester.getCenter(dock).dy, greaterThan(4000 * 0.66));
   });
 
   testWidgets('patting wakes the companion and keeps the screen alive', (
@@ -187,7 +189,11 @@ void main() {
 
   testWidgets("a friend's code goes to the server", (tester) async {
     final remote = await _open(tester);
-    await tester.ensureVisible(find.text('عندك كود صاحبك؟ اكتبه هنا'));
+    await tester.scrollUntilVisible(
+      find.text('عندك كود صاحبك؟ اكتبه هنا'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pump();
     await tester.tap(find.text('عندك كود صاحبك؟ اكتبه هنا'));
     await _settle(tester);
