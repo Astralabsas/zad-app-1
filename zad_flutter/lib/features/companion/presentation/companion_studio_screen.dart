@@ -32,8 +32,12 @@ import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/companion/domain/companion_offers.dart';
 import 'package:zad/shared/companion/domain/companion_status.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
+import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
+import 'package:zad/shared/orb/application/orb_occasion_controller.dart';
 import 'package:zad/shared/orb/application/pet_sound.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/orb/domain/orb_accessory.dart';
+import 'package:zad/shared/orb/domain/orb_occasion.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -90,12 +94,18 @@ class CompanionStudioScreen extends ConsumerStatefulWidget {
 class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
   static const String _takeOffBusy = '_take_off';
   static const String _inviteBusy = '_invite';
+  static const String _saveEditorBusy = '_save_editor';
 
   OfferKind _tab = OfferKind.persona;
   CompanionState _mood = CompanionState.happy;
   String? _busy;
   Timer? _moodReset;
   StreamSubscription<BillingResult>? _billed;
+  CompanionPersona? _draftPersona;
+  CompanionOutfit? _draftOutfit;
+  OrbAccessory? _draftAccessory;
+  CompanionBackground? _draftBackground;
+  bool _previewWinterCap = false;
 
   @override
   void initState() {
@@ -182,6 +192,16 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
     if (!mounted) return;
     if (r.ok) {
       playPetSound(PetSound.happyChirp);
+      setState(() {
+        switch (o.kind) {
+          case OfferKind.persona:
+            _draftPersona = null;
+          case OfferKind.outfit:
+            _draftOutfit = null;
+          case OfferKind.background:
+            _draftBackground = null;
+        }
+      });
     } else {
       _say(_reason(r.reason));
     }
@@ -192,7 +212,79 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
     setState(() => _busy = _takeOffBusy);
     try {
       final r = await ref.read(companionProvider.notifier).equip('none');
-      if (!r.ok && mounted) _say(_reason(r.reason));
+      if (!mounted) return;
+      if (r.ok) {
+        setState(() => _draftOutfit = null);
+      } else {
+        _say(_reason(r.reason));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  void _resetEditor() {
+    setState(() {
+      _draftPersona = null;
+      _draftOutfit = null;
+      _draftAccessory = null;
+      _draftBackground = null;
+      _previewWinterCap = false;
+    });
+  }
+
+  void _applyPreset(CompanionOutfitPreset p) {
+    setState(() {
+      _draftPersona = p.persona;
+      _draftOutfit = p.outfit;
+      _draftAccessory = p.accessory;
+      if (p.background != null) _draftBackground = p.background;
+    });
+  }
+
+  Future<void> _saveEditor(CompanionStatus s) async {
+    if (_busy != null) return;
+    final l = context.l10n;
+    final nextPersona = _draftPersona ?? s.persona;
+    final nextOutfit = _draftOutfit ?? s.outfit;
+    final nextBackground = _draftBackground ?? s.background;
+    if (nextPersona != s.persona && !s.owns(nextPersona.id)) {
+      _say(l.compReasonNotOwned);
+      return;
+    }
+    if (nextOutfit != s.outfit &&
+        nextOutfit != CompanionOutfit.none &&
+        !s.owns(nextOutfit.id)) {
+      _say(l.compReasonNotOwned);
+      return;
+    }
+    if (nextBackground != s.background && !s.owns(nextBackground.id)) {
+      _say(l.compReasonNotOwned);
+      return;
+    }
+    final toEquip = <String>[
+      if (nextPersona != s.persona) nextPersona.id,
+      if (nextOutfit != s.outfit) nextOutfit.id,
+      if (nextBackground != s.background) nextBackground.id,
+    ];
+    if (toEquip.isEmpty) {
+      _resetEditor();
+      return;
+    }
+    setState(() => _busy = _saveEditorBusy);
+    try {
+      final notifier = ref.read(companionProvider.notifier);
+      for (final item in toEquip) {
+        final r = await notifier.equip(item);
+        if (!mounted) return;
+        if (!r.ok) {
+          _say(_reason(r.reason));
+          return;
+        }
+      }
+      playPetSound(PetSound.happyChirp);
+      _resetEditor();
+      _say(l.prfSaved);
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -312,6 +404,8 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
     final awake = look != null && !look.asleep;
 
     final season = ref.watch(companionSeasonProvider);
+    final savedAccessory = ref.watch(orbAccessoryProvider);
+    final savedOccasion = ref.watch(orbOccasionProvider);
     final List<Widget> slivers;
     if (s == null) {
       slivers = <Widget>[
@@ -336,6 +430,21 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
       ];
     } else {
       final items = companionOffers.where((o) => o.kind == _tab).toList();
+      final editPersona = _draftPersona ?? s.persona;
+      final editOutfit = _draftOutfit ?? s.outfit;
+      final editAccessory = _draftAccessory ?? savedAccessory;
+      final editBackground = _draftBackground ?? s.background;
+      final editOccasion = _previewWinterCap
+          ? const OrbOccasion(OrbOccasionLook.winterCap)
+          : savedOccasion;
+      final hasServerChanges =
+          editPersona != s.persona ||
+          editOutfit != s.outfit ||
+          editBackground != s.background;
+      final hasDraftChanges =
+          hasServerChanges ||
+          editAccessory != savedAccessory ||
+          _previewWinterCap;
       slivers = <Widget>[
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
@@ -345,6 +454,28 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
               look: look ?? s.look,
               tab: _tab,
               busy: _busy,
+              editor: _OutfitEditorCard(
+                status: s,
+                mood: awake ? _mood : CompanionState.idle,
+                persona: editPersona,
+                outfit: editOutfit,
+                accessory: editAccessory,
+                background: editBackground,
+                occasion: editOccasion,
+                winterCapPreview: _previewWinterCap,
+                hasDraftChanges: hasDraftChanges,
+                hasServerChanges: hasServerChanges,
+                busy: _busy == _saveEditorBusy,
+                locked: _busy != null,
+                onPet: _pet,
+                onPreset: _applyPreset,
+                onPersona: (p) => setState(() => _draftPersona = p),
+                onOutfit: (o) => setState(() => _draftOutfit = o),
+                onAccessory: (a) => setState(() => _draftAccessory = a),
+                onWinterCap: (v) => setState(() => _previewWinterCap = v),
+                onReset: _resetEditor,
+                onSave: () => _saveEditor(s),
+              ),
               onTab: (k) => setState(() => _tab = k),
               onTakeOff: _takeOff,
             ),
@@ -464,6 +595,7 @@ class _StudioHeader extends StatelessWidget {
     required this.look,
     required this.tab,
     required this.busy,
+    required this.editor,
     required this.onTab,
     required this.onTakeOff,
   });
@@ -472,6 +604,7 @@ class _StudioHeader extends StatelessWidget {
   final CompanionLook look;
   final OfferKind tab;
   final String? busy;
+  final Widget editor;
   final ValueChanged<OfferKind> onTab;
   final VoidCallback onTakeOff;
 
@@ -491,6 +624,8 @@ class _StudioHeader extends StatelessWidget {
         ],
         const SizedBox(height: ZadSpacing.md),
         _Evolution(status: s),
+        const SizedBox(height: ZadSpacing.md),
+        editor,
         const SizedBox(height: ZadSpacing.xl),
         Text(
           l.compWardrobe,
@@ -1319,6 +1454,380 @@ class _WeekChallenge extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _OutfitEditorCard extends StatelessWidget {
+  const new({
+    required this.status,
+    required this.mood,
+    required this.persona,
+    required this.outfit,
+    required this.accessory,
+    required this.background,
+    required this.occasion,
+    required this.winterCapPreview,
+    required this.hasDraftChanges,
+    required this.hasServerChanges,
+    required this.busy,
+    required this.locked,
+    required this.onPet,
+    required this.onPreset,
+    required this.onPersona,
+    required this.onOutfit,
+    required this.onAccessory,
+    required this.onWinterCap,
+    required this.onReset,
+    required this.onSave,
+  });
+
+  final CompanionStatus status;
+  final CompanionState mood;
+  final CompanionPersona persona;
+  final CompanionOutfit outfit;
+  final OrbAccessory accessory;
+  final CompanionBackground background;
+  final OrbOccasion occasion;
+  final bool winterCapPreview;
+  final bool hasDraftChanges;
+  final bool hasServerChanges;
+  final bool busy;
+  final bool locked;
+  final VoidCallback onPet;
+  final ValueChanged<CompanionOutfitPreset> onPreset;
+  final ValueChanged<CompanionPersona> onPersona;
+  final ValueChanged<CompanionOutfit> onOutfit;
+  final ValueChanged<OrbAccessory> onAccessory;
+  final ValueChanged<bool> onWinterCap;
+  final VoidCallback onReset;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final layers = orbLayers(
+      crest: persona.crest,
+      outfit: outfit,
+      accessory: accessory,
+      season: occasion.look,
+    );
+    final previewLook = CompanionLook(
+      persona: persona,
+      stage: status.stage,
+      outfit: outfit,
+    );
+    final stageText = background.dark ? Colors.white : ZadColors.ink;
+    final summary = <String>[
+      companionItemName(l, persona.id, persona.name),
+      if (outfit != CompanionOutfit.none)
+        companionItemName(l, outfit.id, outfit.label),
+      if (accessory != OrbAccessory.none && layers.contains(OrbLayer.accessory))
+        accessory.label,
+      if (occasion.look == OrbOccasionLook.winterCap &&
+          layers.contains(OrbLayer.season))
+        '${CompanionOutfit.winterHat.label} ❄',
+    ];
+    return ZadWorldCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  '${l.commonEdit} · ${l.compWardrobe}',
+                  style: ZadType.titleMedium.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                key: const ValueKey<String>('editor-reset'),
+                onPressed: hasDraftChanges && !locked ? onReset : null,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(l.tasReset),
+              ),
+            ],
+          ),
+          const SizedBox(height: ZadSpacing.sm),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ZadSpacing.md,
+              vertical: ZadSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(ZadRadii.card),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: background.colors,
+              ),
+            ),
+            child: Row(
+              children: <Widget>[
+                CompanionOrb(
+                  key: const ValueKey<String>('editor-preview-orb'),
+                  state: mood,
+                  look: previewLook,
+                  accessory: accessory,
+                  occasion: occasion,
+                  size: 108,
+                  animated: !still,
+                  onTap: onPet,
+                ),
+                const SizedBox(width: ZadSpacing.md),
+                Expanded(
+                  child: Wrap(
+                    spacing: ZadSpacing.xs,
+                    runSpacing: ZadSpacing.xs,
+                    children: <Widget>[
+                      for (final label in summary)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: ZadSpacing.sm,
+                            vertical: ZadSpacing.xs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: stageText.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(ZadRadii.pill),
+                          ),
+                          child: Text(
+                            label,
+                            style: ZadType.labelSmall.copyWith(
+                              color: stageText,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: ZadSpacing.sm),
+          _EditorStrip(
+            icon: Icons.auto_awesome_rounded,
+            children: <Widget>[
+              for (final p in companionOutfitPresets)
+                ActionChip(
+                  key: ValueKey<String>('editor-preset-${p.id}'),
+                  avatar: CompanionOrb(
+                    state: CompanionState.idle,
+                    look: CompanionLook(
+                      persona: p.persona,
+                      stage: status.stage,
+                      outfit: p.outfit,
+                    ),
+                    accessory: p.accessory,
+                    size: 24,
+                    animated: false,
+                  ),
+                  label: Text(
+                    '${companionItemName(l, p.persona.id, p.persona.name)} · '
+                    '${companionItemName(l, p.outfit.id, p.outfit.label)}',
+                  ),
+                  onPressed: locked ? null : () => onPreset(p),
+                ),
+            ],
+          ),
+          const SizedBox(height: ZadSpacing.xs),
+          _EditorStrip(
+            icon: Icons.face_rounded,
+            children: <Widget>[
+              for (final p in CompanionPersona.values)
+                _EditorChip(
+                  chipKey: ValueKey<String>('editor-skin-${p.id}'),
+                  label: companionItemName(l, p.id, p.name),
+                  selected: p == persona,
+                  locked: !status.owns(p.id),
+                  dotColor: p.body,
+                  onTap: locked ? null : () => onPersona(p),
+                ),
+            ],
+          ),
+          const SizedBox(height: ZadSpacing.xs),
+          _EditorStrip(
+            icon: Icons.workspace_premium_rounded,
+            children: <Widget>[
+              _EditorChip(
+                chipKey: const ValueKey<String>('editor-hat-none'),
+                label: OrbAccessory.none.label,
+                selected: !outfit.coversHead,
+                locked: false,
+                onTap: locked || !outfit.coversHead
+                    ? null
+                    : () => onOutfit(CompanionOutfit.none),
+              ),
+              for (final o in CompanionOutfit.headwearItems)
+                _EditorChip(
+                  chipKey: ValueKey<String>('editor-hat-${o.id}'),
+                  label: companionItemName(l, o.id, o.label),
+                  selected: o == outfit,
+                  locked: !status.owns(o.id),
+                  onTap: locked
+                      ? null
+                      : () => onOutfit(
+                          o == outfit ? CompanionOutfit.none : o,
+                        ),
+                ),
+              FilterChip(
+                key: const ValueKey<String>('editor-ice-cap'),
+                avatar: const Icon(Icons.ac_unit_rounded, size: 16),
+                label: Text('${CompanionOutfit.winterHat.label} ❄'),
+                selected: winterCapPreview,
+                onSelected: locked ? null : onWinterCap,
+              ),
+            ],
+          ),
+          const SizedBox(height: ZadSpacing.xs),
+          _EditorStrip(
+            icon: Icons.visibility_rounded,
+            children: <Widget>[
+              for (final o in CompanionOutfit.eyewearItems)
+                _EditorChip(
+                  chipKey: ValueKey<String>('editor-eyewear-${o.id}'),
+                  label: companionItemName(l, o.id, o.label),
+                  selected: o == outfit,
+                  locked: !status.owns(o.id),
+                  onTap: locked
+                      ? null
+                      : () => onOutfit(
+                          o == outfit ? CompanionOutfit.none : o,
+                        ),
+                ),
+              for (final a in OrbAccessory.values)
+                _EditorChip(
+                  chipKey: ValueKey<String>('editor-acc-${a.prefValue}'),
+                  label: a.label,
+                  selected: a == accessory,
+                  locked: false,
+                  onTap: locked ? null : () => onAccessory(a),
+                ),
+            ],
+          ),
+          const SizedBox(height: ZadSpacing.xs),
+          _EditorStrip(
+            icon: Icons.checkroom_rounded,
+            children: <Widget>[
+              _EditorChip(
+                chipKey: const ValueKey<String>('editor-outfit-none'),
+                label: OrbAccessory.none.label,
+                selected: outfit == CompanionOutfit.none,
+                locked: false,
+                onTap: locked || outfit == CompanionOutfit.none
+                    ? null
+                    : () => onOutfit(CompanionOutfit.none),
+              ),
+              for (final o in CompanionOutfit.bodyOutfitItems)
+                _EditorChip(
+                  chipKey: ValueKey<String>('editor-outfit-${o.id}'),
+                  label: companionItemName(l, o.id, o.label),
+                  selected: o == outfit,
+                  locked: !status.owns(o.id),
+                  onTap: locked
+                      ? null
+                      : () => onOutfit(
+                          o == outfit ? CompanionOutfit.none : o,
+                        ),
+                ),
+            ],
+          ),
+          const SizedBox(height: ZadSpacing.sm),
+          SizedBox(
+            height: 44,
+            child: FilledButton.icon(
+              key: const ValueKey<String>('editor-save'),
+              onPressed: hasServerChanges && !locked ? onSave : null,
+              icon: busy
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.check_rounded, size: 18),
+              label: Text(l.commonSave),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditorStrip extends StatelessWidget {
+  const new({required this.icon, required this.children});
+
+  final IconData icon;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: <Widget>[
+      Icon(icon, size: 18, color: ZadColors.inkMuted),
+      const SizedBox(width: ZadSpacing.xs),
+      Expanded(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: <Widget>[
+              for (var i = 0; i < children.length; i++) ...<Widget>[
+                if (i > 0) const SizedBox(width: ZadSpacing.xs),
+                children[i],
+              ],
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _EditorChip extends StatelessWidget {
+  const new({
+    required this.chipKey,
+    required this.label,
+    required this.selected,
+    required this.locked,
+    required this.onTap,
+    this.dotColor,
+  });
+
+  final Key chipKey;
+  final String label;
+  final bool selected;
+  final bool locked;
+  final VoidCallback? onTap;
+  final Color? dotColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final cb = onTap;
+    return ChoiceChip(
+      key: chipKey,
+      avatar: dotColor == null
+          ? locked
+                ? const Icon(Icons.lock_outline_rounded, size: 14)
+                : null
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(label),
+          if (locked && dotColor != null) ...<Widget>[
+            const SizedBox(width: ZadSpacing.xs),
+            const Icon(Icons.lock_outline_rounded, size: 12),
+          ],
+        ],
+      ),
+      selected: selected,
+      onSelected: cb == null ? null : (_) => cb(),
     );
   }
 }

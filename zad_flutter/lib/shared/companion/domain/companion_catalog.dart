@@ -8,6 +8,7 @@ library;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:zad/shared/orb/domain/orb_accessory.dart';
 
 /// What sits on a character's head (or at its side) and makes it itself.
 enum PersonaCrest {
@@ -288,6 +289,21 @@ enum CompanionStage {
   static CompanionStage at(int i) => values[i.clamp(0, values.length - 1)];
 }
 
+/// Where an outfit sits on the companion.
+enum CompanionOutfitSlot {
+  /// No outfit worn.
+  none,
+
+  /// Sits over the top of the head.
+  headwear,
+
+  /// Sits over the eyes.
+  eyewear,
+
+  /// Worn on the body below the face.
+  outfit,
+}
+
 /// Something worn.
 enum CompanionOutfit {
   /// Nothing.
@@ -337,10 +353,114 @@ enum CompanionOutfit {
   /// Sits on the face, which a seed carries higher and wider than its body.
   bool get onFace => this == sunglasses || this == roundGlasses;
 
+  /// Sits over the top of the head.
+  bool get isHeadwear => coversHead;
+
+  /// Sits over the eyes.
+  bool get isEyewear => onFace;
+
+  /// Worn on the body without covering the head or eyes.
+  bool get isBodyOutfit => !coversHead && !onFace && this != none;
+
+  /// Which editor slot this item belongs to.
+  CompanionOutfitSlot get slot {
+    if (this == none) return CompanionOutfitSlot.none;
+    if (coversHead) return CompanionOutfitSlot.headwear;
+    if (onFace) return CompanionOutfitSlot.eyewear;
+    return CompanionOutfitSlot.outfit;
+  }
+
+  /// All headwear items in studio order.
+  static const List<CompanionOutfit> headwearItems = <CompanionOutfit>[
+    winterHat,
+    chefHat,
+    shemagh,
+    gradCap,
+    headphones,
+    crown,
+  ];
+
+  /// All eyewear items in studio order.
+  static const List<CompanionOutfit> eyewearItems = <CompanionOutfit>[
+    sunglasses,
+    roundGlasses,
+  ];
+
+  /// All body outfit items in studio order.
+  static const List<CompanionOutfit> bodyOutfitItems = <CompanionOutfit>[
+    bowTie,
+  ];
+
   /// The outfit with [id], or nothing.
   static CompanionOutfit byId(String? id) =>
       values.firstWhere((o) => o.id == id, orElse: () => none);
 }
+
+/// A curated quick combo for the companion outfit editor.
+@immutable
+class CompanionOutfitPreset {
+  /// Creates a preset combo.
+  const new({
+    required this.id,
+    required this.persona,
+    required this.outfit,
+    this.accessory = OrbAccessory.none,
+    this.background,
+  });
+
+  /// Stable preset identifier.
+  final String id;
+
+  /// The skin for this combo.
+  final CompanionPersona persona;
+
+  /// The outfit or headwear for this combo.
+  final CompanionOutfit outfit;
+
+  /// The layered accessory for this combo.
+  final OrbAccessory accessory;
+
+  /// Optional background paired with the combo.
+  final CompanionBackground? background;
+}
+
+/// Quick combo presets shown in the outfit editor.
+const List<CompanionOutfitPreset> companionOutfitPresets =
+    <CompanionOutfitPreset>[
+      CompanionOutfitPreset(
+        id: 'saudi',
+        persona: CompanionPersona.zado,
+        outfit: CompanionOutfit.shemagh,
+        accessory: OrbAccessory.glasses,
+        background: CompanionBackground.desert,
+      ),
+      CompanionOutfitPreset(
+        id: 'chef',
+        persona: CompanionPersona.basbous,
+        outfit: CompanionOutfit.chefHat,
+        background: CompanionBackground.kitchen,
+      ),
+      CompanionOutfitPreset(
+        id: 'garden',
+        persona: CompanionPersona.fella,
+        outfit: CompanionOutfit.roundGlasses,
+        accessory: OrbAccessory.flower,
+        background: CompanionBackground.garden,
+      ),
+      CompanionOutfitPreset(
+        id: 'royal',
+        persona: CompanionPersona.toota,
+        outfit: CompanionOutfit.crown,
+        background: CompanionBackground.stars,
+      ),
+      CompanionOutfitPreset(
+        id: 'dapper',
+        persona: CompanionPersona.zado,
+        outfit: CompanionOutfit.bowTie,
+        accessory: OrbAccessory.crown,
+        background: CompanionBackground.shilla,
+      ),
+    ];
 
 /// Behind the companion in its studio.
 enum CompanionBackground {
