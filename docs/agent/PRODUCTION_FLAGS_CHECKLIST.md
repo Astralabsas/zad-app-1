@@ -24,6 +24,7 @@
 | `reactions` | DB (`public.zad_kill_switches`) | `key = 'reactions' AND enabled = true` | OFF | Migrations `20261123150000_job_queue.sql` & `20261232070000_reactions.sql` (`zad_reaction_queue`, `zad_reactions_run()`). |
 | `ZAD_NATIVE_ALARM` | Edge + Flutter (`nativeAlarm.ts`, `zad_flutter/lib/shared/alerts/data/native_alarm.dart`) | Edge `=== "1"`, Flutter `bool.fromEnvironment` | OFF | Android `SET_ALARM` receiver shipped in APK; keep Edge `0` until minimum app version supports native alarm payload. |
 | `ZAD_NEW_NAV` | Flutter (`zad_flutter/lib/shared/navigation/new_nav.dart`) | `bool.fromEnvironment('ZAD_NEW_NAV')` | OFF (in-app toggle also exists in `device` box) | Cloud build via `--dart-define=ZAD_NEW_NAV=true` in `.github/workflows/`; QA visual check on 4-tab layout. |
+| Google Credit Budget Guard | DB + Edge (`20261233030000_google_budget_guard.sql`, `_shared/budgetGuard.ts`, `zad-brain/budgetGuard.ts`) | Atomic RPC `zad_google_budget_take` + `zad_google_budget_status` | **ALWAYS ON ($9.00 hard cap)** | Enforces `$9.00` ceiling across `$10.00` Google credit (`google_pharmacy_paid=$2.00`, `google_maps_paid=$2.50`, `google_tts_paid=$3.50`, `google_llm_emergency=$1.00`); free-first routing (10 Gemini + 10 Groq) and Rewarded Ad gate with explicit Family Care exemption. |
 | Other Runtime Flags | Edge (`zad-brain/*`, `zad-core-intelligence/*`, `zad-trending-pages/*`) | `=== "1"` | OFF (except `ZAD_TOUR=true` in Flutter) | `ZAD_FAMILY_DIGEST`, `ZAD_FAMILY_MEETING`, `ZAD_WAKE_SUGGEST`, `ZAD_BANDIT_TONE`, `ZAD_MEMBER_GOALS`, `ZAD_PRIORITY_PLAN`, `ZAD_BUY_TALK`, `ZAD_MONTH_END`, `ZAD_TRAVEL_KIT`, `ZAD_TWIN_FORECAST`, `ZAD_RECURRING_BILLS`, `ZAD_SEASONAL_BILLS`, `ZAD_CALIBRATED_TSB`, `ZAD_WEB_PICK`, `ZAD_BANK_WATCH`, `ZAD_TRENDING_SCRAPE`. |
 
 ---
@@ -156,6 +157,9 @@ group by 1, 2;
 select status, count(*) as queue_count
 from public.zad_reaction_queue
 group by 1;
+
+-- 5. Google credit budget guard buckets & remaining headroom ($9.00 hard ceiling)
+select * from public.zad_google_budget_status();
 ```
 
 ### Quota & Latency Gates
