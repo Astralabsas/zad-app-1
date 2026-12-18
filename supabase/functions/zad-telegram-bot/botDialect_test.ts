@@ -24,7 +24,7 @@ Deno.test("dialect families map to the bot's variants", () => {
   assertEquals(botDialectFor("IQ"), "GULF");
   assertEquals(botDialectFor("LEVANT"), "LEVANT");
   assertEquals(botDialectFor("TN"), "MAGHREB");
-  assertEquals(botDialectFor("TR"), "EN");
+  assertEquals(botDialectFor("TR"), "TR");
   assertEquals(botDialectFor("EG"), "EG");
 });
 
@@ -47,4 +47,32 @@ Deno.test("an English Telegram UI decides only when nothing else is known", () =
   assertEquals(chatBotDialect({ uiEnglish: true }), "EN");
   assertEquals(chatBotDialect({}), "EG");
   assertEquals(chatBotDialect({ text: "How much did I spend this week and what is left" }), "EN");
+});
+
+Deno.test("Turkish users, currency, and text route to TR", () => {
+  assertEquals(chatBotDialect({ preferred: "TR" }), "TR");
+  assertEquals(chatBotDialect({ country: "TR" }), "TR");
+  assertEquals(chatBotDialect({ currency: "TRY" }), "TR");
+  assertEquals(chatBotDialect({ country: "TR", currency: "TRY", uiEnglish: true }), "TR");
+  assertEquals(chatBotDialect({ text: "Bugün kahve için 50 TL harcadım, ne kadar kaldı?" }), "TR");
+});
+
+Deno.test("Turkish localization translates fixed phrases, prefixes, and medicine reminders", () => {
+  assertEquals(localizeBotText("تمام، معاك", "TR"), "Tamam, anlaşıldı");
+  assertEquals(localizeBotText("تمام، ملغيته", "TR"), "Tamam, iptal edildi");
+  assertEquals(localizeBotText("حصلت مشكلة، جرب تاني.", "TR"), "Bir sorun oluştu, tekrar deneyin.");
+  assertEquals(localizeBotText("اتسجل: ‏قهوة‏ — ‏50 ر.س‏", "TR"), "Kaydedildi: ‏قهوة‏ — ‏50 ر.س‏");
+  assertEquals(localizeBotText("تنفذ: شراء", "TR"), "Tamamlandı: شراء");
+
+  const med = localizeBotText("اتسجل: بنادول — المواعيد: 08:00\nهتلاقي التذكير شغال في التطبيق بعد أول فتح.", "TR");
+  assert(med.startsWith("Kaydedildi: بنادول — saatler: 08:00"));
+  assert(med.endsWith("\nUygulamayı bir sonraki açışınızda hatırlatıcıyı çalışır durumda bulacaksınız."));
+});
+
+Deno.test("every fixed ctx.reply message in index.ts has a Turkish dialect variant", async () => {
+  const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  const literals = [...src.matchAll(/ctx\.reply\("((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+  const merged = [...src.matchAll(/ctx\.reply\(resolved\.already_resolved \? "([^"]+)" : "([^"]+)"\)/g)].flatMap((m) => [m[1], m[2]]);
+  const missing = [...new Set([...literals, ...merged])].filter((t) => localizeBotText(t, "TR") === t);
+  assertEquals(missing, []);
 });
