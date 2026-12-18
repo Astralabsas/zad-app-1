@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { decisionCard, type Decision } from "./decisionCard.ts";
+import { decisionCard, formatDecisionCard, type Decision } from "./decisionCard.ts";
 
 Deno.test("invalid empty suggestion", () => {
   const d: Decision = {
@@ -41,21 +41,22 @@ Deno.test("invalid confidence -0.1", () => {
   assertEquals(card.valid, false);
 });
 
-Deno.test("invalid confidence 1.2", () => {
-  const d: Decision = {
-    suggestion: "valid",
-    reasons: [],
-    confidence: 1.2,
-    alternatives: [],
-  };
-  const card = decisionCard(d);
-  assertEquals(card.valid, false);
+Deno.test("invalid confidence 1.2 and Infinity", () => {
+  for (const confidence of [1.2, Infinity, -Infinity]) {
+    const d: Decision = {
+      suggestion: "valid",
+      reasons: [],
+      confidence,
+      alternatives: [],
+    };
+    assertEquals(decisionCard(d).valid, false);
+  }
 });
 
-Deno.test("why max 2 and trimming", () => {
+Deno.test("why max 2, trimming, and dedupe", () => {
   const d: Decision = {
     suggestion: "s",
-    reasons: ["  r1  ", "  r2  ", "  r3  ", ""],
+    reasons: ["  r1  ", "R1", "  r2  ", "  r3  ", ""],
     confidence: 0.5,
     alternatives: [],
   };
@@ -100,10 +101,6 @@ Deno.test("alternatives dedupe and excluding the suggestion", () => {
     alternatives: ["apple", "Apple", "Banana", "banana", "Cherry"],
   };
   const card = decisionCard(d);
-  // "apple" and "Apple" are excluded (case-insensitive match with suggestion)
-  // "banana" and "banana" deduped to one
-  // "Cherry" included
-  // Result: Banana, Cherry
   assertEquals(card.others, "أو ممكن: Banana أو Cherry");
 });
 
@@ -128,4 +125,20 @@ Deno.test("none -> null", () => {
   const card = decisionCard(d);
   assertEquals(card.why, null);
   assertEquals(card.others, null);
+});
+
+Deno.test("formatDecisionCard formats valid cards and returns null for invalid", () => {
+  const invalid = decisionCard({ suggestion: "", reasons: [], confidence: 0.8, alternatives: [] });
+  assertEquals(formatDecisionCard(invalid), null);
+
+  const valid = decisionCard({
+    suggestion: "تأجيل مشوار",
+    reasons: ["في ميعاد دكتور"],
+    confidence: 0.9,
+    alternatives: ["خالد يروح"],
+  });
+  assertEquals(
+    formatDecisionCard(valid),
+    "تأجيل مشوار\nعشان في ميعاد دكتور\nأو ممكن: خالد يروح",
+  );
 });

@@ -79,3 +79,17 @@ Deno.test("Arabic-Indic digits used in output", () => {
   // cost 123 -> ١٢٣, minutes 45 -> ٤٥
   assertEquals(res[0].line, "١٢٣ من الميزانية، تأجيل ٤٥ دقيقة");
 });
+
+Deno.test("sanitizes NaN/negative inputs and supports Infinity or NaN budgetLeft", () => {
+  const opts: Option[] = [
+    { id: "bad", label: "Bad", cost: NaN, minutesMoved: -15, peopleAffected: 0 },
+    { id: "ok", label: "Ok", cost: 10, minutesMoved: 30, peopleAffected: 1 },
+  ];
+  const infRes = optionImpact(opts, Infinity);
+  assertEquals(infRes[0].line, "بلا تكلفة، الجدول كما هو");
+  assertEquals(infRes[0].best, true);
+
+  const nanBudgetRes = optionImpact(opts, NaN);
+  assertEquals(nanBudgetRes.every((r) => r.best === false), true);
+  assertEquals(nanBudgetRes[1].line, "١٠ من الميزانية، تأجيل ٣٠ دقيقة");
+});

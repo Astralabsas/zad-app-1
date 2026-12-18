@@ -270,3 +270,95 @@ Deno.test("pickBackupMember ranks free adult family members (care responsible fi
   assertEquals(clashCands[0].kind, "schedule");
   assertEquals(clashCands[0].alternatives[0], "خالد فاضي وقتها ودايماً بيساعد — تحب أبلغه؟");
 });
+
+Deno.test("wave4 wiring hooks: ZAD_DECISION_CARD, ZAD_OPTION_IMPACT, and ZAD_CITY_CONTEXT activate only when === '1'", async () => {
+  const prevCard = Deno.env.get("ZAD_DECISION_CARD");
+  const prevImpact = Deno.env.get("ZAD_OPTION_IMPACT");
+  const prevCity = Deno.env.get("ZAD_CITY_CONTEXT");
+  try {
+    Deno.env.set("ZAD_DECISION_CARD", "1");
+    Deno.env.set("ZAD_OPTION_IMPACT", "1");
+    Deno.env.set("ZAD_CITY_CONTEXT", "1");
+
+    // 4.1 Decision card formatting on awareLine
+    const medCands = buildCandidates([], [], [med], now);
+    const cardLine = awareLine(medCands, ctx);
+    assertEquals(cardLine?.text.includes("عشان الكمية المتبقية مقسومة على الجرعة اليومية"), true);
+    assertEquals(cardLine?.text.includes("أو ممكن: تجديد من الصيدلية"), true);
+    assertEquals(cardLine?.text.endsWith("تحب نرتّبها؟"), true);
+
+    // 4.3 Option impact enrichment on clash alternatives
+    const clashCands = buildCandidates(
+      [
+        { id: "a1", title: "دكتور أسنان", starts_at: "2026-12-16T09:00:00Z", kind: "medical", for_person: "سلمى" },
+        { id: "a2", title: "توصيل أوراق", starts_at: "2026-12-16T09:15:00Z", kind: "other", for_person: "سلمى" },
+      ],
+      [],
+      [],
+      now,
+    );
+    assertEquals(
+      clashCands[0].alternatives.some((a) => a.includes("بلا تكلفة، تأجيل ١ ساعة (الأنسب)")),
+      true,
+    );
+
+    // 4.19 City context candidate via runAware
+    type Row = Record<string, unknown>;
+    const tables: Record<string, Row[]> = {
+      zad_users: [{ id: "u1", country: "EG", timezone: "UTC", sleep_bed: "23:00", sleep_wake: "07:00" }],
+      zad_attention_sends: [],
+      family_members: [],
+      zad_appointments: [],
+      zad_pharmacy_doses: [],
+      zad_pharmacy_items: [],
+      zad_transactions: [],
+      zad_obligations: [],
+      zad_subscriptions: [],
+      zad_customer_profile: [{ user_id: "u1", city: "القاهرة" }],
+      zad_user_city: [{ user_id: "u1", city: "الإسكندرية", country: "EG" }],
+    };
+    const pushed: Array<{ uid: string; body: string }> = [];
+    const sb = {
+      from: (table: string) => {
+        const filters: Array<(r: Row) => boolean> = [];
+        let single = false;
+        const b: Record<string, unknown> = {};
+        for (const m of ["select", "order", "limit", "gte", "lte", "or", "not"]) b[m] = () => b;
+        b.is = (c: string, v: unknown) => (filters.push((r) => (r[c] ?? null) === v), b);
+        b.eq = (c: string, v: unknown) => (filters.push((r) => r[c] === v), b);
+        b.in = (c: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[c])), b);
+        b.maybeSingle = () => (single = true, b);
+        b.insert = (row: Row) => {
+          (tables[table] ??= []).push(row);
+          return Promise.resolve({ data: [row], error: null });
+        };
+        b.then = (ok: (v: unknown) => unknown) => {
+          const hit = (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
+          return ok({ data: single ? hit[0] ?? null : hit, error: null });
+        };
+        return b;
+      },
+      rpc: (name: string) => {
+        if (name === "zad_active_user_ids") return Promise.resolve({ data: ["u1"], error: null });
+        if (name === "zad_is_minor_user") return Promise.resolve({ data: false, error: null });
+        if (name === "zad_budget_state") return Promise.resolve({ data: {}, error: null });
+        return Promise.resolve({ data: null, error: null });
+      },
+    };
+    // deno-lint-ignore no-explicit-any
+    const res = await runAware(sb as any, async (uid, _title, body) => {
+      pushed.push({ uid, body });
+      return "sent";
+    }, now);
+    assertEquals(res, { users: 1, sent: 1, skipped: 0 });
+    assertEquals(pushed[0].body.includes("أهلاً بيك في الإسكندرية"), true);
+    assertEquals(tables.zad_attention_sends[0].channel, "aware:city:domestic_trip:2026-12-15");
+  } finally {
+    if (prevCard === undefined) Deno.env.delete("ZAD_DECISION_CARD");
+    else Deno.env.set("ZAD_DECISION_CARD", prevCard);
+    if (prevImpact === undefined) Deno.env.delete("ZAD_OPTION_IMPACT");
+    else Deno.env.set("ZAD_OPTION_IMPACT", prevImpact);
+    if (prevCity === undefined) Deno.env.delete("ZAD_CITY_CONTEXT");
+    else Deno.env.set("ZAD_CITY_CONTEXT", prevCity);
+  }
+});

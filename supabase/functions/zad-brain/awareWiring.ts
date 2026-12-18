@@ -24,6 +24,11 @@ import {
   type MemoryNoteRow,
   unsureToAwareCandidate,
 } from "./askWhenUnsure.ts";
+import {
+  applyDecisionCard,
+  buildClashImpactAlternatives,
+  loadCityContextCandidate,
+} from "./decisionWiring.ts";
 
 export const awareEnabled = (get: (k: string) => string | undefined = (k) => Deno.env.get(k)): boolean => get("ZAD_AWARE") === "1";
 
@@ -408,6 +413,7 @@ export function buildCandidates(
   care: { title: string; body: string } | null = null,
   money: Candidate[] = [],
   backupContext: BackupContext | null = null,
+  budgetLeft: number | null = null,
 ): Candidate[] {
   const out: Candidate[] = [...money];
   // 2.10: متابعة الحالة المزمنة للشخص نفسه (نص careNudge «اسأل دكتورك»، من غير رقم ولا تشخيص). pushToDevice بيمرّره على guardHealthInference/guardGlucose.
@@ -455,10 +461,16 @@ export function buildCandidates(
         alts.push(driverPrompt);
       }
     }
+    const finalAlts = buildClashImpactAlternatives({
+      events,
+      plan,
+      budgetLeft,
+      existingAlternatives: alts,
+    });
     out.push({
       key: `schedule:clash:${plan.clashes.map((c) => c.join("+")).join(",")}`.slice(0, 55), kind: "schedule", text: plan.summary,
       value: 0.8, urgency: 0.8, confidence: 0.9, reasons: ["مواعيد متداخلة في آخر ٤٨ ساعة"],
-      alternatives: alts,
+      alternatives: finalAlts,
     });
   }
   for (const m of meds) {
@@ -545,7 +557,9 @@ export function gapCandidate(txns: Txn[], payAt: string | null, now: Date): Cand
 /** The line sent, or null (nothing worth saying). Neutral Arabic, a question, never an action. */
 export function awareLine(cands: Candidate[], ctx: Context): { key: string; text: string } | null {
   const p = awarePick(cands, ctx);
-  return p ? { key: p.key, text: `${p.text} تحب نرتّبها؟` } : null;
+  if (!p) return null;
+  const res = applyDecisionCard(p);
+  return { key: res.key, text: res.text };
 }
 
 export function hourIn(tz: string, now: Date): number {
@@ -701,14 +715,14 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
   for (const uid of ids) {
     try {
       const [{ data: u }, { data: sends }, a, d, m, viewerMinor] = await Promise.all([
-        sb.from("zad_users").select("country,timezone,sleep_bed,sleep_wake,cycle_start_day,balance_anchored_at").eq("id", uid).maybeSingle(),
+        sb.from("zad_users").select("country,timezone,sleep_bed,sleep_wake,cycle_start_day,balance_anchored_at,travel_country,travel_since").eq("id", uid).maybeSingle(),
         sb.from("zad_attention_sends").select("channel,sent_at,critical,held").eq("user_id", uid).gte("sent_at", new Date(now.getTime() - 7 * DAY).toISOString()).limit(500),
         sb.from("zad_appointments").select("id,title,starts_at,kind,for_person").eq("user_id", uid).eq("status", "upcoming").gte("starts_at", from).lte("starts_at", to).limit(50),
         sb.from("zad_pharmacy_doses").select("id,scheduled_at,status").eq("user_id", uid).gte("scheduled_at", from).lte("scheduled_at", to).limit(100),
         sb.from("zad_pharmacy_items").select("id,name,remaining_quantity,daily_dose_count,units_per_dose,is_recurring").eq("user_id", uid).limit(100),
         isMinorAccount(sb, uid),
       ]);
-      const row = u as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null; cycle_start_day?: number | null; balance_anchored_at?: string | null } | null;
+      const row = u as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null; cycle_start_day?: number | null; balance_anchored_at?: string | null; travel_country?: string | null; travel_since?: string | null } | null;
       let tz = row?.timezone || "";
       if (!tz) tz = String((await sb.rpc("zad_market_timezone", { p_country: row?.country ?? null })).data ?? "") || "Africa/Cairo";
 
@@ -732,6 +746,7 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
       }
       const said0 = ((sends ?? []) as { channel: string }[]).filter((r) => r.channel.startsWith("aware:")).map((r) => r.channel.slice(6));
       let money: Candidate[] = [];
+      let budgetLeft: number | null = null;
       if (!viewerMinor) {
         try {
           const [{ data: tx }, { data: obls }, { data: subs }] = await Promise.all([
@@ -750,7 +765,10 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
           } catch (e) { console.error("[aware] payday failed:", (e as Error).message); }
           // remaining = null لو اليوزر ماحطّش رصيد بداية، فالتوقع بيتشال بدل ما يتحسب من صفر.
           const rem = (st as { remaining?: number | null } | null)?.remaining;
-          if (rem != null) money.push(...moneyForesight(txns, Number(rem), now));
+          if (rem != null) {
+            budgetLeft = Number(rem);
+            money.push(...moneyForesight(txns, budgetLeft, now));
+          }
           // 4.23 (ZAD_ASK_UNSURE === "1"): سؤال توضيحي واحد فقط للفرق غير المفسّر، متكررش ٧ أيام، ومتسجّلش في الذاكرة قبل كده.
           if (askUnsureEnabled()) {
             const { data: memRows } = await sb.from("zad_memory").select("scope,note").eq("user_id", uid).is("superseded_by", null).limit(200);
@@ -762,6 +780,15 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
             });
             if (q) money.push(unsureToAwareCandidate(q));
           }
+          // 4.19 (ZAD_CITY_CONTEXT === "1"): انتقال مدينة أو سفر جديد بدون إحداثيات.
+          const cityCand = await loadCityContextCandidate(
+            sb,
+            uid,
+            (sends ?? []) as Array<{ channel: string; sent_at?: string }>,
+            now,
+            row,
+          );
+          if (cityCand) money.push(cityCand);
         } catch (e) { console.error("[aware] money failed:", (e as Error).message); }
       }
       const rows = (sends ?? []) as { channel: string; sent_at: string; critical: boolean; held: boolean }[];
@@ -794,7 +821,7 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
         }
         : null;
 
-      const cands = buildCandidates(allAppts, allDoses, allMeds, now, care, money, backupCtx)
+      const cands = buildCandidates(allAppts, allDoses, allMeds, now, care, money, backupCtx, budgetLeft)
         .filter((c) => boundedAct({ kind: "remind", reversible: true, confidence: c.confidence }, { autoKinds: ["remind"], maxAutoSpend: 0, quiet }) !== "skip");
       const line = awareLine(cands, {
         nowHour: hourIn(tz, now), sleepFrom: win.start, sleepTo: win.end, capLeft: CAP - today,
