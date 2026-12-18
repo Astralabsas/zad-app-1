@@ -5,6 +5,9 @@ library;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+export 'package:zad/shared/staff/invite_value_card_screen.dart'
+    show staffInviteLink;
+
 /// The places a link can open. Any app can send `zad://open`, so anything
 /// outside this list is ignored.
 enum AppLinkTarget {
@@ -22,6 +25,9 @@ enum AppLinkTarget {
 
   /// The join-family dialog, with the invite's code.
   invite,
+
+  /// A household staff invite's value-first preview card, with the code.
+  staffInvite,
 }
 
 /// One link.
@@ -32,7 +38,8 @@ class AppLink {
   /// Where it goes.
   final AppLinkTarget target;
 
-  /// The family invite's code; set only for [AppLinkTarget.invite].
+  /// The invite's code; set for [AppLinkTarget.invite] and
+  /// [AppLinkTarget.staffInvite].
   final String? code;
 }
 
@@ -49,6 +56,10 @@ AppLink? appLinkFrom(Object? raw) {
     'bank' => const AppLink(AppLinkTarget.bank),
     'invite' when code is String && _inviteCode.hasMatch(code) => AppLink(
       AppLinkTarget.invite,
+      code: code,
+    ),
+    'staff_invite' when code is String && _inviteCode.hasMatch(code) => AppLink(
+      AppLinkTarget.staffInvite,
       code: code,
     ),
     _ => null,

@@ -88,6 +88,7 @@ import 'package:zad/shared/quota/presentation/out_of_attempts_host.dart';
 import 'package:zad/shared/session/product_events.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/sleep/application/sleep_sync.dart';
+import 'package:zad/shared/staff/invite_value_card_screen.dart';
 import 'package:zad/shared/sync/live_sync.dart';
 
 /// Holds the tabs.
@@ -312,6 +313,16 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         ref,
         initialCode: link.code ?? '',
       ),
+      AppLinkTarget.staffInvite => link.code == null
+          ? Future<void>.value()
+          : Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (c) => InviteValueCardScreen(
+                  code: link.code!,
+                  onDismiss: () => Navigator.of(c).pop(),
+                ),
+              ),
+            ),
     });
   }
 

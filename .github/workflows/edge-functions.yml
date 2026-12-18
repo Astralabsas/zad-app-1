@@ -152,6 +152,10 @@ jobs:
         working-directory: supabase/functions/account-storage-purge
         run: deno test --allow-all
 
+      - name: Test zad-invite-card
+        working-directory: supabase/functions/zad-invite-card
+        run: deno test --allow-all
+
       - name: Test _shared
         working-directory: supabase/functions/_shared
         run: deno test --allow-all
