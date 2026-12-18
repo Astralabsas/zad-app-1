@@ -362,3 +362,96 @@ Deno.test("wave4 wiring hooks: ZAD_DECISION_CARD, ZAD_OPTION_IMPACT, and ZAD_CIT
     else Deno.env.set("ZAD_CITY_CONTEXT", prevCity);
   }
 });
+
+Deno.test("4.18 wiring hook: ZAD_UNEXPLAINED_REPLAN stays OFF by default and emits one replan question when === '1'", async () => {
+  const prevReplan = Deno.env.get("ZAD_UNEXPLAINED_REPLAN");
+  type Row = Record<string, unknown>;
+  const makeSb = (tables: Record<string, Row[]>, budgetState: Record<string, unknown>) => ({
+    from: (table: string) => {
+      const filters: Array<(r: Row) => boolean> = [];
+      let single = false;
+      const b: Record<string, unknown> = {};
+      for (const m of ["select", "order", "limit", "gte", "lte", "or", "not"]) b[m] = () => b;
+      b.is = (c: string, v: unknown) => (filters.push((r) => (r[c] ?? null) === v), b);
+      b.eq = (c: string, v: unknown) => (filters.push((r) => r[c] === v), b);
+      b.in = (c: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[c])), b);
+      b.maybeSingle = () => (single = true, b);
+      b.insert = (row: Row) => {
+        (tables[table] ??= []).push(row);
+        return Promise.resolve({ data: [row], error: null });
+      };
+      b.then = (ok: (v: unknown) => unknown) => {
+        const hit = (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
+        return ok({ data: single ? hit[0] ?? null : hit, error: null });
+      };
+      return b;
+    },
+    rpc: (name: string) => {
+      if (name === "zad_active_user_ids") return Promise.resolve({ data: ["u1"], error: null });
+      if (name === "zad_is_minor_user") return Promise.resolve({ data: false, error: null });
+      if (name === "zad_budget_state") return Promise.resolve({ data: budgetState, error: null });
+      return Promise.resolve({ data: null, error: null });
+    },
+  });
+
+  const baseTables = (): Record<string, Row[]> => ({
+    zad_users: [{ id: "u1", country: "EG", timezone: "UTC", sleep_bed: "23:00", sleep_wake: "07:00" }],
+    zad_attention_sends: [],
+    family_members: [],
+    zad_appointments: [],
+    zad_pharmacy_doses: [],
+    zad_pharmacy_items: [],
+    zad_transactions: [],
+    zad_obligations: [],
+    zad_subscriptions: [],
+    zad_memory: [],
+  });
+  const budgetState = {
+    balance_before: 5000,
+    actual_balance: 4400,
+    balance_anchored_at: "2026-12-14T00:00:00Z",
+    remaining: 4400,
+  };
+
+  try {
+    // Flag OFF by default: no replan candidate sent
+    Deno.env.delete("ZAD_UNEXPLAINED_REPLAN");
+    const offTables = baseTables();
+    const offPushed: string[] = [];
+    // deno-lint-ignore no-explicit-any
+    const offRes = await runAware(makeSb(offTables, budgetState) as any, async (_u, _t, body) => {
+      offPushed.push(body);
+      return "sent";
+    }, now);
+    assertEquals(offRes, { users: 1, sent: 0, skipped: 1 });
+    assertEquals(offPushed.length, 0);
+
+    // Flag ON ("1"): emits ONE concise Arabic replan question with aware:replan:* channel
+    Deno.env.set("ZAD_UNEXPLAINED_REPLAN", "1");
+    const onTables = baseTables();
+    const onPushed: string[] = [];
+    // deno-lint-ignore no-explicit-any
+    const onRes = await runAware(makeSb(onTables, budgetState) as any, async (_u, _t, body) => {
+      onPushed.push(body);
+      return "sent";
+    }, now);
+    assertEquals(onRes, { users: 1, sent: 1, skipped: 0 });
+    assertEquals(onPushed[0].includes("٦٠٠ ناقصة من الرصيد"), true);
+    assertEquals(onTables.zad_attention_sends[0].channel, "aware:replan:balance_drift:less");
+
+    // 4.23 memory resolution suppresses re-asking even when flag is ON
+    const memTables = baseTables();
+    memTables.zad_memory = [{ user_id: "u1", scope: "unsure_resolved", note: "[topic:balance_drift:less] صيانة عربية", superseded_by: null }];
+    const memPushed: string[] = [];
+    // deno-lint-ignore no-explicit-any
+    const memRes = await runAware(makeSb(memTables, budgetState) as any, async (_u, _t, body) => {
+      memPushed.push(body);
+      return "sent";
+    }, now);
+    assertEquals(memRes, { users: 1, sent: 0, skipped: 1 });
+    assertEquals(memPushed.length, 0);
+  } finally {
+    if (prevReplan === undefined) Deno.env.delete("ZAD_UNEXPLAINED_REPLAN");
+    else Deno.env.set("ZAD_UNEXPLAINED_REPLAN", prevReplan);
+  }
+});
