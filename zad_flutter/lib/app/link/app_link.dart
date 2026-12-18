@@ -22,6 +22,9 @@ enum AppLinkTarget {
 
   /// The join-family dialog, with the invite's code.
   invite,
+
+  /// A household staff invite's value-first preview card, with the code.
+  staffInvite,
 }
 
 /// One link.
@@ -32,11 +35,16 @@ class AppLink {
   /// Where it goes.
   final AppLinkTarget target;
 
-  /// The family invite's code; set only for [AppLinkTarget.invite].
+  /// The invite's code; set for [AppLinkTarget.invite] and
+  /// [AppLinkTarget.staffInvite].
   final String? code;
 }
 
 final RegExp _inviteCode = RegExp(r'^[A-Za-z0-9-]{4,32}$');
+
+/// Deep link that opens the value-first staff invite card for [code].
+String staffInviteLink(String code) =>
+    'zad://open?to=staff_invite&code=${Uri.encodeQueryComponent(code.trim())}';
 
 /// Reads the channel's map; null for anything outside the list.
 AppLink? appLinkFrom(Object? raw) {
@@ -49,6 +57,10 @@ AppLink? appLinkFrom(Object? raw) {
     'bank' => const AppLink(AppLinkTarget.bank),
     'invite' when code is String && _inviteCode.hasMatch(code) => AppLink(
       AppLinkTarget.invite,
+      code: code,
+    ),
+    'staff_invite' when code is String && _inviteCode.hasMatch(code) => AppLink(
+      AppLinkTarget.staffInvite,
       code: code,
     ),
     _ => null,

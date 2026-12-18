@@ -36,6 +36,18 @@ void main() {
     expect(appLinkFrom(to('invite', 'a b;c')), isNull);
   });
 
+  test('a staff_invite needs a valid code and builds a zad:// link', () {
+    final staffInvite = appLinkFrom(to('staff_invite', 'DRV-9876'));
+    expect(staffInvite?.target, AppLinkTarget.staffInvite);
+    expect(staffInvite?.code, 'DRV-9876');
+    expect(appLinkFrom(to('staff_invite')), isNull);
+    expect(appLinkFrom(to('staff_invite', 'bad code!')), isNull);
+    expect(
+      staffInviteLink(' DRV-9876 '),
+      'zad://open?to=staff_invite&code=DRV-9876',
+    );
+  });
+
   test('takes the link that opened the app, then each one after', () async {
     final waiting = <Map<String, String?>>[to('pet'), to('deals')];
     messenger.setMockMethodCallHandler(

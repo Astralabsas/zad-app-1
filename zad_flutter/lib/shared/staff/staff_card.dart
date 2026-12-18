@@ -1,11 +1,15 @@
 /// The admin's «الطاقم والمشاوير» card on the family screen: add a driver (a
-/// one-time code), assign a trip, cancel it, take the driver out.
+/// one-time code), share/copy the value-first invite link, assign a trip,
+/// cancel it, take the driver out.
 library;
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:zad/app/link/app_link.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -17,10 +21,13 @@ import 'package:zad/shared/worlds/world_card.dart';
 /// Shown to the household's admin only (the caller checks).
 class StaffCard extends ConsumerWidget {
   /// Creates the card for [familyId].
-  const new({required this.familyId, super.key});
+  const new({required this.familyId, this.onShare, super.key});
 
   /// The household.
   final String familyId;
+
+  /// Optional share handler override (used in tests; defaults to [SharePlus]).
+  final Future<void> Function(String text, {String? subject})? onShare;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,11 +40,35 @@ class StaffCard extends ConsumerWidget {
         await action();
       } on Object {
         if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l.staffFailed)));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l.staffFailed)));
         }
       }
       ref.invalidate(staffBoardProvider(familyId));
+    }
+
+    Future<void> copyInviteLink(String code) async {
+      final link = staffInviteLink(code);
+      await Clipboard.setData(ClipboardData(text: link));
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.commonDone)));
+      }
+    }
+
+    Future<void> shareInviteLink(String code) async {
+      final link = staffInviteLink(code);
+      final text = '${l.staffInviteBody(code)}\n$link';
+      final override = onShare;
+      if (override != null) {
+        await override(text, subject: l.fdlShareSubject);
+        return;
+      }
+      await SharePlus.instance.share(
+        ShareParams(text: text, subject: l.fdlShareSubject),
+      );
     }
 
     Future<void> addDriver() async {
@@ -66,12 +97,40 @@ class StaffCard extends ConsumerWidget {
           name.isEmpty ? null : name,
         );
         if (!context.mounted) return;
+        final link = staffInviteLink(code);
         await showDialog<void>(
           context: context,
           builder: (c) => AlertDialog(
             title: Text(l.staffInviteTitle),
-            content: SelectableText(l.staffInviteBody(code)),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                SelectableText(l.staffInviteBody(code)),
+                const SizedBox(height: ZadSpacing.sm),
+                Text(
+                  l.fdlInviteLinkLabel,
+                  style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
+                ),
+                const SizedBox(height: ZadSpacing.xs),
+                SelectableText(
+                  link,
+                  textDirection: TextDirection.ltr,
+                  style: ZadType.bodySmall.copyWith(color: ZadColors.green800),
+                ),
+              ],
+            ),
             actions: <Widget>[
+              TextButton.icon(
+                onPressed: () => unawaited(copyInviteLink(code)),
+                icon: const Icon(Icons.copy_outlined, size: 18),
+                label: Text(l.offersCopy),
+              ),
+              TextButton.icon(
+                onPressed: () => unawaited(shareInviteLink(code)),
+                icon: const Icon(Icons.share_outlined, size: 18),
+                label: Text(l.familyActionShare),
+              ),
               TextButton(
                 onPressed: () => Navigator.of(c).pop(),
                 child: Text(l.staffClose),
@@ -103,9 +162,9 @@ class StaffCard extends ConsumerWidget {
           ),
           actions: <Widget>[
             FilledButton(
-              onPressed: () =>
-                  Navigator.of(c)
-                      .pop(<String>[f[0].text.trim(), f[1].text.trim()]),
+              onPressed: () => Navigator.of(
+                c,
+              ).pop(<String>[f[0].text.trim(), f[1].text.trim()]),
               child: Text(l.staffSave),
             ),
           ],
@@ -169,7 +228,19 @@ class StaffCard extends ConsumerWidget {
               Wrap(
                 spacing: ZadSpacing.xs,
                 children: <Widget>[
-                  if (s.claimed)
+                  if (!s.claimed && s.code != null) ...<Widget>[
+                    TextButton.icon(
+                      onPressed: () => unawaited(copyInviteLink(s.code!)),
+                      icon: const Icon(Icons.copy_outlined, size: 18),
+                      label: Text(l.offersCopy),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => unawaited(shareInviteLink(s.code!)),
+                      icon: const Icon(Icons.share_outlined, size: 18),
+                      label: Text(l.familyActionShare),
+                    ),
+                  ],
+                  if (s.claimed || s.code != null)
                     TextButton(
                       onPressed: () => unawaited(addTrip(s)),
                       child: Text(l.staffTripAdd),
