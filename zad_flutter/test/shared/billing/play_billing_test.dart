@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:zad/shared/billing/data/play_billing.dart';
 
 /// Minimal InAppPurchase fake: any unoverridden method (such as

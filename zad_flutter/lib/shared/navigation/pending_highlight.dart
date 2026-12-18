@@ -6,7 +6,7 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// A pending highlight request for one [screen] wire name and item [name].
+/// A pending highlight request for one `screen` wire name and item `name`.
 typedef HighlightTarget = ({String screen, String name});
 
 /// Default duration a matched row stays highlighted before fading cleanly.

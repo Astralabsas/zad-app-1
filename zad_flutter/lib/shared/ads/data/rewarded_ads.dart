@@ -111,7 +111,7 @@ class SsvGuardedRewardedAds implements RewardedAds {
     if (uid.isEmpty) return RewardedOutcome.unavailable;
     final local = await _inner.watch(userId: uid, kind: kind);
     if (local != RewardedOutcome.earned) return local;
-    return guardRewardedOutcome(
+    return await guardRewardedOutcome(
       localEarned: true,
       userId: uid,
       kind: kind,
@@ -262,7 +262,7 @@ class AdMobRewardedAds implements RewardedAds {
     }
     final localOutcome = await done.future;
     if (localOutcome != RewardedOutcome.earned) return localOutcome;
-    return guardRewardedOutcome(
+    return await guardRewardedOutcome(
       localEarned: true,
       userId: uid,
       kind: kind,

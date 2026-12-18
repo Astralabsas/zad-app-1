@@ -163,12 +163,10 @@ class _HighlightableRowState extends State<HighlightableRow> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || Scrollable.maybeOf(context) == null) return;
       final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-      unawaited(
-        Scrollable.ensureVisible(
-          context,
-          duration: still ? Duration.zero : const Duration(milliseconds: 300),
-          alignment: 0.3,
-        ),
+      Scrollable.ensureVisible(
+        context,
+        duration: still ? Duration.zero : const Duration(milliseconds: 300),
+        alignment: 0.3,
       );
     });
   }
