@@ -1,0 +1,14 @@
+{
+  "name": "zado-explainer-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zado <90s Arabic Cartoon Explainer Video (HyperFrames + Playwright Chromium + FFmpeg)",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.12.7",
+    "playwright-core": "^1.50.0"
+  }
+}

@@ -1,0 +1,187 @@
+<!doctype html>
+<html
+  lang="ar"
+  dir="rtl"
+  data-composition-variables='[
+    {"id":"brandEmerald","type":"color","label":"Forest Emerald","default":"#1B4332"},
+    {"id":"brandEmeraldDeep","type":"color","label":"Emerald Deep","default":"#0A382C"},
+    {"id":"brandCanvas","type":"color","label":"Warm Canvas","default":"#F7F6F2"},
+    {"id":"brandInk","type":"color","label":"Primary Ink","default":"#09090B"},
+    {"id":"brandOchre","type":"color","label":"Mustard Ochre","default":"#C68216"},
+    {"id":"brandRust","type":"color","label":"Terracotta Rust","default":"#D95726"},
+    {"id":"brandMint","type":"color","label":"Mint Glow","default":"#6EE7B7"},
+    {"id":"brandName","type":"string","label":"Brand Name","default":"زاد"},
+    {"id":"ctaHeadline","type":"string","label":"Final Headline","default":"زاد — تدبير ذكي لبيت هادي"},
+    {"id":"ctaSub","type":"string","label":"Final Subtitle","default":"رتّب بيتك، فلوسك، وعيلتك في تطبيق واحد"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>زاد — فيلم تعريفي مع زادو</title>
+    <style>
+      @font-face {
+        font-family: "Cairo";
+        src: url("assets/fonts/cairo.ttf") format("truetype");
+        font-weight: 200 1000;
+        font-display: block;
+      }
+
+      :root {
+        --brandEmerald: #1B4332;
+        --brandEmeraldDeep: #0A382C;
+        --brandGreen800: #064E3B;
+        --brandGreen700: #0B6B4E;
+        --brandGreen600: #0F9B76;
+        --brandMint100: #D9F2E6;
+        --brandMint50: #E6F4EC;
+        --brandMint: #6EE7B7;
+        --brandCanvas: #F7F6F2;
+        --brandCanvasBottom: #EDEFE9;
+        --brandSurface: #FFFFFF;
+        --brandOutline: #E0E3DA;
+        --brandInk: #09090B;
+        --brandInkBody: #1F1F14;
+        --brandSlate: #374151;
+        --brandMuted: #5F6258;
+        --brandOchre: #C68216;
+        --brandRust: #D95726;
+        --brandSpent: #F59E0B;
+        --brandCommitted: #FF8066;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #F7F6F2;
+        font-family: "Cairo", sans-serif;
+        direction: rtl;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      #root > [data-composition-src] {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+    </style>
+    <script src="assets/vendor/gsap.min.js"></script>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="72"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="intro-home"
+        class="clip"
+        data-composition-id="intro-home"
+        data-composition-src="compositions/intro-home.html"
+        data-start="0"
+        data-duration="12"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 1"
+      ></div>
+
+      <div
+        id="room-pantry"
+        class="clip"
+        data-composition-id="room-pantry"
+        data-composition-src="compositions/room-pantry.html"
+        data-start="12"
+        data-duration="15"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 2"
+      ></div>
+
+      <div
+        id="room-budget"
+        class="clip"
+        data-composition-id="room-budget"
+        data-composition-src="compositions/room-budget.html"
+        data-start="27"
+        data-duration="15"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 3"
+      ></div>
+
+      <div
+        id="room-family"
+        class="clip"
+        data-composition-id="room-family"
+        data-composition-src="compositions/room-family.html"
+        data-start="42"
+        data-duration="15"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 4"
+      ></div>
+
+      <div
+        id="room-voice-cta"
+        class="clip"
+        data-composition-id="room-voice-cta"
+        data-composition-src="compositions/room-voice-cta.html"
+        data-start="57"
+        data-duration="15"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 5"
+      ></div>
+
+      <div
+        id="captions"
+        class="clip"
+        data-composition-id="captions"
+        data-composition-src="compositions/captions.html"
+        data-start="0"
+        data-duration="72"
+        data-track-index="2"
+        data-track-kind="captions"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10"
+      ></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const mainTl = gsap.timeline({ paused: true });
+      mainTl.set("#root", { opacity: 1 }, 0);
+      mainTl.set("#root", { opacity: 1 }, 71.95);
+      window.__timelines["main"] = mainTl;
+    </script>
+  </body>
+</html>

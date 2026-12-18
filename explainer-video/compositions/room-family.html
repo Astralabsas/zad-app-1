@@ -1,0 +1,309 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #F7F6F2 0%, #F4F6F2 45%, #EDEFE9 100%);
+      font-family: "Cairo", sans-serif;
+      color: #09090B;
+      overflow: hidden;
+    }
+
+    .family-kicker {
+      position: absolute;
+      top: 108px;
+      right: 192px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: #E6F4EC;
+      border: 1.5px solid #B7E4C7;
+      color: #1B4332;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .family-title {
+      position: absolute;
+      top: 172px;
+      right: 192px;
+      margin: 0;
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #09090B;
+    }
+
+    .family-board {
+      position: absolute;
+      left: 192px;
+      top: 298px;
+      width: 960px;
+      height: 516px;
+      background: #FFFFFF;
+      border: 1.5px solid #E0E3DA;
+      border-radius: 36px;
+      padding: 30px 36px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      background: #FBFBFA;
+      border: 1.5px solid #E8EBE2;
+      border-radius: 26px;
+      padding: 18px 24px;
+    }
+
+    .member-row.kids {
+      background: #FFFBEB;
+      border-color: #F5D79D;
+    }
+
+    .avatar-circle {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 900;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .av-mom { background: #1B4332; }
+    .av-dad { background: #0F9B76; }
+    .av-kids { background: #C68216; }
+
+    .member-body {
+      flex: 1;
+    }
+
+    .member-name {
+      font-size: 28px;
+      font-weight: 900;
+      color: #09090B;
+    }
+
+    .member-task {
+      font-size: 24px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .task-pill {
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 23px;
+      font-weight: 900;
+      background: #D9F2E6;
+      color: #064E3B;
+      white-space: nowrap;
+    }
+
+    .task-pill.gold {
+      background: #FEF3C7;
+      border: 1.5px solid #C68216;
+      color: #92400E;
+    }
+
+    .stars-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #0A382C 0%, #1B4332 100%);
+      border-radius: 24px;
+      padding: 16px 28px;
+      color: #FFFFFF;
+    }
+
+    .stars-label {
+      font-size: 27px;
+      font-weight: 800;
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .star-icon {
+      display: inline-block;
+      font-size: 32px;
+    }
+
+    .family-zado-wrap {
+      position: absolute;
+      right: 192px;
+      top: 310px;
+      width: 440px;
+      height: 490px;
+    }
+
+    .family-bubble {
+      position: absolute;
+      right: 210px;
+      top: 256px;
+      background: #FFFFFF;
+      border: 2px solid #1B4332;
+      border-radius: 26px;
+      padding: 12px 24px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #1B4332;
+      box-shadow: 0 12px 28px rgba(27, 67, 50, 0.14);
+    }
+  </style>
+
+  <div id="root" data-composition-id="room-family" data-width="1920" data-height="1080">
+    <div id="family-kicker" class="clip" data-start="0.2" data-duration="14.6">
+      <div id="family-kicker-inner" class="family-kicker">غرفة ٣ · العيلة والمهام</div>
+    </div>
+
+    <div id="family-title" class="clip" data-start="0.3" data-duration="14.5">
+      <h2 id="family-title-inner" class="family-title">البيت متعاون... والأولاد متشجعين</h2>
+    </div>
+
+    <div id="family-board-clip" class="clip" data-start="0.3" data-duration="14.5">
+      <div id="family-board" class="family-board">
+        <div id="family-row-mom" class="member-row">
+          <div class="avatar-circle av-mom">أ</div>
+          <div class="member-body">
+            <div class="member-name">الأم · مواعيد العيلة</div>
+            <div class="member-task">طبيب الأسنان · الخميس ٥:٠٠ م</div>
+          </div>
+          <div id="family-pill-mom" class="task-pill">متزامن للكل ✓</div>
+        </div>
+
+        <div id="family-row-dad" class="member-row">
+          <div class="avatar-circle av-dad">ب</div>
+          <div class="member-body">
+            <div class="member-name">الأب · مشاوير ومهام</div>
+            <div class="member-task">توصيل المدرسة ٧:٣٠ ص · شراء الطلبات</div>
+          </div>
+          <div id="family-pill-dad" class="task-pill">اتنفّذ ✓</div>
+        </div>
+
+        <div id="family-row-kids" class="member-row kids">
+          <div class="avatar-circle av-kids">★</div>
+          <div class="member-body">
+            <div class="member-name">الأولاد · عادات وتسبيحة</div>
+            <div class="member-task">ترتيب الغرفة + أذكار الصباح</div>
+          </div>
+          <div id="family-pill-kids" class="task-pill gold">+٥ نجوم اليوم</div>
+        </div>
+
+        <div id="family-stars-strip" class="stars-strip">
+          <div class="stars-label">🏆 رصيد تشجيع الأسبوع</div>
+          <div class="stars-row">
+            <span id="fam-star-1" class="star-icon">⭐</span>
+            <span id="fam-star-2" class="star-icon">⭐</span>
+            <span id="fam-star-3" class="star-icon">⭐</span>
+            <span id="fam-star-4" class="star-icon">⭐</span>
+            <span id="fam-star-5" class="star-icon">⭐</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="family-bubble" class="clip" data-start="6.5" data-duration="8.2">
+      <div id="family-bubble-inner" class="family-bubble">كل العيلة على نفس الصفحة!</div>
+    </div>
+
+    <div id="family-zado" class="clip" data-start="0.2" data-duration="14.6">
+      <div id="family-zado-inner" class="family-zado-wrap">
+        <svg viewBox="0 0 240 264" width="440" height="484" style="overflow: visible">
+          <defs>
+            <radialGradient id="family-zado-grad" cx="36%" cy="28%" r="80%">
+              <stop offset="0%" stop-color="#8BF0C4" />
+              <stop offset="38%" stop-color="#37C98E" />
+              <stop offset="78%" stop-color="#1C9A6E" />
+              <stop offset="100%" stop-color="#0B6B4E" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="120" cy="246" rx="62" ry="9" fill="#064E3B" opacity="0.18" />
+          <g id="family-zado-rig">
+            <ellipse cx="86" cy="230" rx="20" ry="11" fill="#1C9A6E" />
+            <ellipse cx="154" cy="230" rx="20" ry="11" fill="#1C9A6E" />
+            <path d="M120,66 C170,66 206,104 206,158 C206,206 172,230 120,230 C68,230 34,206 34,158 C34,104 70,66 120,66 Z" fill="url(#family-zado-grad)" />
+            <ellipse cx="88" cy="102" rx="28" ry="13" fill="#FFFFFF" opacity="0.28" transform="rotate(-24 88 102)" />
+            <g id="family-zado-arm-l"><ellipse cx="38" cy="170" rx="13" ry="17" fill="#37C98E" /></g>
+            <g id="family-zado-arm-r"><ellipse cx="202" cy="170" rx="13" ry="17" fill="#37C98E" /></g>
+            <ellipse cx="74" cy="172" rx="12" ry="6.5" fill="#FF9DB2" opacity="0.8" />
+            <ellipse cx="166" cy="172" rx="12" ry="6.5" fill="#FF9DB2" opacity="0.8" />
+
+            <g id="family-face-normal">
+              <ellipse cx="94" cy="150" rx="9.5" ry="12.5" fill="#14181F" />
+              <circle cx="97.5" cy="145" r="3.4" fill="#FFFFFF" />
+              <ellipse cx="146" cy="150" rx="9.5" ry="12.5" fill="#14181F" />
+              <circle cx="149.5" cy="145" r="3.4" fill="#FFFFFF" />
+              <path d="M111,172 Q120,181 129,172" fill="none" stroke="#14181F" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+            <g id="family-face-happy">
+              <path d="M83,154 Q94,138 105,154" fill="none" stroke="#14181F" stroke-width="5" stroke-linecap="round" />
+              <path d="M135,154 Q146,138 157,154" fill="none" stroke="#14181F" stroke-width="5" stroke-linecap="round" />
+              <path d="M108,170 Q120,190 132,170 Z" fill="#7A1F2B" stroke="#14181F" stroke-width="2.5" stroke-linejoin="round" />
+            </g>
+
+            <g id="family-zado-sprout">
+              <line x1="120" y1="68" x2="120" y2="50" stroke="#2E8B4A" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="106" cy="46" rx="15" ry="6.5" fill="#45BF68" transform="rotate(26 106 46)" />
+              <ellipse cx="134" cy="46" rx="15" ry="6.5" fill="#45BF68" transform="rotate(-26 134 46)" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#family-kicker-inner", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.2);
+    tl.fromTo("#family-title-inner", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.32);
+
+    tl.fromTo("#family-zado-rig", { y: 90, opacity: 0, scaleX: 0.92, scaleY: 1.08 }, { y: 0, opacity: 1, scaleX: 1, scaleY: 1, duration: 0.5, ease: "back.out(1.5)", svgOrigin: "120 230" }, 0.25);
+    tl.to("#family-zado-rig", { scaleX: 0.985, scaleY: 1.02, duration: 1.15, ease: "sine.inOut", repeat: 4, yoyo: true, svgOrigin: "120 230" }, 0.9);
+    tl.to("#family-zado-sprout", { rotation: 6, duration: 0.8, ease: "sine.inOut", repeat: 15, yoyo: true, svgOrigin: "120 68" }, 0.9);
+
+    tl.fromTo("#family-board", { opacity: 0, scale: 0.94, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.35);
+    ["#family-row-mom", "#family-row-dad", "#family-row-kids"].forEach((sel, idx) => {
+      tl.fromTo(sel, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.42, ease: "back.out(1.3)" }, 0.7 + idx * 0.65);
+    });
+    ["#family-pill-mom", "#family-pill-dad", "#family-pill-kids"].forEach((sel, idx) => {
+      tl.fromTo(sel, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.7)" }, 1.2 + idx * 0.7);
+    });
+
+    // Stars strip & celebratory jump
+    tl.fromTo("#family-stars-strip", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.4);
+    ["#fam-star-1", "#fam-star-2", "#fam-star-3", "#fam-star-4", "#fam-star-5"].forEach((sel, idx) => {
+      tl.fromTo(sel, { scale: 0, rotation: -45, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.32, ease: "back.out(2)" }, 4.2 + idx * 0.32);
+    });
+
+    // Zado switch face -> happy & celebrate jump at 6.3s
+    tl.set("#family-face-normal", { autoAlpha: 1 }, 0);
+    tl.set("#family-face-happy", { autoAlpha: 0 }, 0);
+    tl.to("#family-face-normal", { autoAlpha: 0, duration: 0.08 }, 6.3);
+    tl.to("#family-face-happy", { autoAlpha: 1, duration: 0.12 }, 6.35);
+
+    tl.to("#family-zado-rig", { scaleX: 1.1, scaleY: 0.9, duration: 0.14, ease: "power2.in", svgOrigin: "120 230" }, 6.2);
+    tl.to("#family-zado-rig", { y: -44, scaleX: 0.93, scaleY: 1.08, duration: 0.28, ease: "power2.out", svgOrigin: "120 230" }, 6.34);
+    tl.to("#family-zado-rig", { y: 0, scaleX: 1.06, scaleY: 0.94, duration: 0.22, ease: "power2.in", svgOrigin: "120 230" }, 6.62);
+    tl.to("#family-zado-rig", { scaleX: 1, scaleY: 1, duration: 0.22, ease: "back.out(1.6)", svgOrigin: "120 230" }, 6.84);
+    tl.to("#family-zado-arm-l", { rotation: -24, duration: 0.3, ease: "sine.inOut", repeat: 8, yoyo: true, svgOrigin: "52 170" }, 6.4);
+    tl.to("#family-zado-arm-r", { rotation: 24, duration: 0.3, ease: "sine.inOut", repeat: 8, yoyo: true, svgOrigin: "188 170" }, 6.4);
+
+    tl.fromTo("#family-bubble-inner", { opacity: 0, scale: 0.8, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "back.out(1.6)" }, 6.6);
+    tl.to("#family-board", { opacity: 1, duration: 0.05 }, 14.7);
+
+    window.__timelines["room-family"] = tl;
+  </script>
+</template>

@@ -1,0 +1,137 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Cairo", sans-serif;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cap-group {
+      position: absolute;
+      left: 192px;
+      right: 192px;
+      bottom: 118px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+    }
+
+    .cap-pill {
+      display: inline-block;
+      padding: 16px 42px;
+      border-radius: 999px;
+      background: rgba(10, 56, 44, 0.92);
+      border: 1.5px solid rgba(110, 231, 183, 0.45);
+      box-shadow: 0 16px 40px rgba(9, 9, 11, 0.28);
+      color: #FFFFFF;
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .cap-pill .hl {
+      color: #6EE7B7;
+    }
+  </style>
+
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <!-- Scene 1: intro-home (0s - 12s) -->
+    <div id="cap-01" class="clip cap-group" data-start="0.4" data-duration="3.3">
+      <div id="cap-01-inner" class="cap-pill">كل يوم نفس السؤال: <span class="hl">إيه اللي ناقص في البيت؟</span></div>
+    </div>
+    <div id="cap-02" class="clip cap-group" data-start="4.0" data-duration="3.8">
+      <div id="cap-02-inner" class="cap-pill"><span class="hl">زاد</span> بيرتب بيتك في مكان واحد... من أول لحظة.</div>
+    </div>
+    <div id="cap-03" class="clip cap-group" data-start="8.1" data-duration="3.6">
+      <div id="cap-03-inner" class="cap-pill">أربع غرف واضحة: <span class="hl">البيت، الفلوس، العيلة، وصوت زاد.</span></div>
+    </div>
+
+    <!-- Scene 2: room-pantry (12s - 27s) -->
+    <div id="cap-04" class="clip cap-group" data-start="12.4" data-duration="4.0">
+      <div id="cap-04-inner" class="cap-pill">في غرفة البيت: <span class="hl">عارفين إيه موجود</span> وإيه قرب يخلص.</div>
+    </div>
+    <div id="cap-05" class="clip cap-group" data-start="16.7" data-duration="4.2">
+      <div id="cap-05-inner" class="cap-pill">أي حاجة تنقص بتنزل فوراً في <span class="hl">قائمة الطلبات</span>.</div>
+    </div>
+    <div id="cap-06" class="clip cap-group" data-start="21.2" data-duration="5.3">
+      <div id="cap-06-inner" class="cap-pill">وكمان <span class="hl">صيدلية البيت ومواعيد الدواء</span> من غير نسيان.</div>
+    </div>
+
+    <!-- Scene 3: room-budget (27s - 42s) -->
+    <div id="cap-07" class="clip cap-group" data-start="27.4" data-duration="4.2">
+      <div id="cap-07-inner" class="cap-pill">في غرفة الفلوس: <span class="hl">صوّر الفاتورة</span> وزاد يفرزها في ثواني.</div>
+    </div>
+    <div id="cap-08" class="clip cap-group" data-start="31.9" data-duration="4.8">
+      <div id="cap-08-inner" class="cap-pill"><span class="hl">الفواتير والالتزامات</span> محجوزة قدّام عينك قبل أي صرف.</div>
+    </div>
+    <div id="cap-09" class="clip cap-group" data-start="37.0" data-duration="4.6">
+      <div id="cap-09-inner" class="cap-pill">وعارفين الباقي للصرف آخر الشهر... <span class="hl">بالأرقام</span>.</div>
+    </div>
+
+    <!-- Scene 4: room-family (42s - 57s) -->
+    <div id="cap-10" class="clip cap-group" data-start="42.4" data-duration="4.2">
+      <div id="cap-10-inner" class="cap-pill">في غرفة العيلة: <span class="hl">كل واحد عارف دوره</span> ومواعيده.</div>
+    </div>
+    <div id="cap-11" class="clip cap-group" data-start="46.9" data-duration="4.6">
+      <div id="cap-11-inner" class="cap-pill">جدول المدرسة، المواعيد، و<span class="hl">تشجيع الأولاد</span> في مكان واحد.</div>
+    </div>
+    <div id="cap-12" class="clip cap-group" data-start="51.8" data-duration="4.8">
+      <div id="cap-12-inner" class="cap-pill">بيت متعاون من غير دوشة ولا <span class="hl">أسئلة متكررة</span>.</div>
+    </div>
+
+    <!-- Scene 5: room-voice-cta (57s - 72s) -->
+    <div id="cap-13" class="clip cap-group" data-start="57.4" data-duration="4.2">
+      <div id="cap-13-inner" class="cap-pill">ولو مفيش وقت تكتب... <span class="hl">قول لزادو بصوتك بس.</span></div>
+    </div>
+    <div id="cap-14" class="clip cap-group" data-start="61.9" data-duration="4.4">
+      <div id="cap-14-inner" class="cap-pill">يسجل المصروف، يحدث المطبخ، ويذكّر العيلة <span class="hl">في لحظة</span>.</div>
+    </div>
+    <div id="cap-15" class="clip cap-group" data-start="66.6" data-duration="5.0">
+      <div id="cap-15-inner" class="cap-pill"><span class="hl">زاد</span>... تدبير ذكي لبيت هادي.</div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    const clips = [
+      ["#cap-01-inner", 0.4, 3.3],
+      ["#cap-02-inner", 4.0, 3.8],
+      ["#cap-03-inner", 8.1, 3.6],
+      ["#cap-04-inner", 12.4, 4.0],
+      ["#cap-05-inner", 16.7, 4.2],
+      ["#cap-06-inner", 21.2, 5.3],
+      ["#cap-07-inner", 27.4, 4.2],
+      ["#cap-08-inner", 31.9, 4.8],
+      ["#cap-09-inner", 37.0, 4.6],
+      ["#cap-10-inner", 42.4, 4.2],
+      ["#cap-11-inner", 46.9, 4.6],
+      ["#cap-12-inner", 51.8, 4.8],
+      ["#cap-13-inner", 57.4, 4.2],
+      ["#cap-14-inner", 61.9, 4.4],
+      ["#cap-15-inner", 66.6, 5.0],
+    ];
+
+    for (const [sel, start, dur] of clips) {
+      const end = start + dur;
+      tl.fromTo(
+        sel,
+        { opacity: 0, y: 14, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "power3.out" },
+        start,
+      );
+      tl.to(
+        sel,
+        { opacity: 0, y: -6, duration: 0.14, ease: "power2.in" },
+        end - 0.16,
+      );
+    }
+
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

@@ -1,0 +1,441 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #F7F6F2 0%, #F4F6F2 45%, #EDEFE9 100%);
+      font-family: "Cairo", sans-serif;
+      color: #09090B;
+      overflow: hidden;
+    }
+
+    .pantry-kicker {
+      position: absolute;
+      top: 108px;
+      right: 192px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: #E6F4EC;
+      border: 1.5px solid #B7E4C7;
+      color: #1B4332;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .pantry-title {
+      position: absolute;
+      top: 172px;
+      right: 192px;
+      margin: 0;
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #09090B;
+    }
+
+    .pantry-panel {
+      position: absolute;
+      left: 192px;
+      top: 300px;
+      width: 960px;
+      height: 510px;
+      background: #FFFFFF;
+      border: 1.5px solid #E0E3DA;
+      border-radius: 36px;
+      padding: 34px 38px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .panel-name {
+      font-size: 36px;
+      font-weight: 900;
+      color: #1B4332;
+    }
+
+    .panel-tag {
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: #D9F2E6;
+      color: #064E3B;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .shelf-grid {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .shelf-item {
+      flex: 1;
+      background: #FBFBFA;
+      border: 1.5px solid #E8EBE2;
+      border-radius: 26px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .shelf-item.alert-item {
+      background: #FFF6F3;
+      border-color: #D95726;
+    }
+
+    .shelf-item-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1F1F14;
+      margin-top: 8px;
+    }
+
+    .shelf-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 800;
+      background: #E6F4EC;
+      color: #0B6B4E;
+    }
+
+    .shelf-pill.rust {
+      background: #D95726;
+      color: #FFFFFF;
+    }
+
+    .shopping-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0A382C;
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px 28px;
+    }
+
+    .shopping-bar-text {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .shopping-bar-chip {
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: #6EE7B7;
+      color: #0A382C;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .pharmacy-row {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      background: #FBFBFA;
+      border: 1.5px solid #E0E3DA;
+      border-radius: 28px;
+      padding: 26px 30px;
+      margin-bottom: 22px;
+    }
+
+    .ph-info {
+      flex: 1;
+    }
+
+    .ph-name {
+      font-size: 34px;
+      font-weight: 900;
+      color: #09090B;
+      margin-bottom: 6px;
+    }
+
+    .ph-sub {
+      font-size: 24px;
+      font-weight: 700;
+      color: #5F6258;
+    }
+
+    .ph-badge {
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .ph-badge.pending {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1.5px solid #C68216;
+    }
+
+    .ph-badge.done {
+      background: #0F9B76;
+      color: #FFFFFF;
+    }
+
+    .ph-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #E6F4EC;
+      border-radius: 22px;
+      padding: 16px 26px;
+      font-size: 26px;
+      font-weight: 800;
+      color: #1B4332;
+    }
+
+    .pantry-zado-wrap {
+      position: absolute;
+      right: 192px;
+      top: 310px;
+      width: 440px;
+      height: 490px;
+    }
+
+    .pantry-bubble {
+      position: absolute;
+      right: 210px;
+      top: 256px;
+      background: #FFFFFF;
+      border: 2px solid #1B4332;
+      border-radius: 26px;
+      padding: 12px 24px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #1B4332;
+      box-shadow: 0 12px 28px rgba(27, 67, 50, 0.14);
+    }
+  </style>
+
+  <div id="root" data-composition-id="room-pantry" data-width="1920" data-height="1080">
+    <div id="pantry-kicker" class="clip" data-start="0.2" data-duration="14.6">
+      <div id="pantry-kicker-inner" class="pantry-kicker">غرفة ١ · البيت والمطبخ</div>
+    </div>
+
+    <div id="pantry-title" class="clip" data-start="0.3" data-duration="14.5">
+      <h2 id="pantry-title-inner" class="pantry-title">المخزون والصيدلية من غير نسيان</h2>
+    </div>
+
+    <!-- Beat 1: Pantry Shelf (0.3s - 7.6s) -->
+    <div id="pantry-shelf-clip" class="clip" data-start="0.3" data-duration="7.3">
+      <div id="pantry-shelf-panel" class="pantry-panel">
+        <div class="panel-head">
+          <div class="panel-name">رف المطبخ الذكي</div>
+          <div class="panel-tag">جرد تلقائي</div>
+        </div>
+        <div class="shelf-grid">
+          <div id="pantry-item-1" class="shelf-item alert-item">
+            <svg viewBox="0 0 80 96" width="84" height="100">
+              <rect x="18" y="24" width="44" height="62" rx="8" fill="#FFFFFF" stroke="#D95726" stroke-width="3" />
+              <polygon points="18,24 40,8 62,24" fill="#FDE8E1" stroke="#D95726" stroke-width="3" />
+              <rect x="24" y="42" width="32" height="20" rx="5" fill="#D95726" opacity="0.18" />
+            </svg>
+            <div class="shelf-item-title">حليب طازج</div>
+            <div id="pantry-milk-pill" class="shelf-pill rust">فاضل يومين</div>
+          </div>
+
+          <div id="pantry-item-2" class="shelf-item">
+            <svg viewBox="0 0 80 96" width="84" height="100">
+              <rect x="28" y="10" width="24" height="14" rx="4" fill="#C68216" />
+              <rect x="20" y="24" width="40" height="62" rx="12" fill="#FEF3C7" stroke="#C68216" stroke-width="3" />
+              <circle cx="40" cy="54" r="10" fill="#45BF68" />
+            </svg>
+            <div class="shelf-item-title">زيت زيتون</div>
+            <div class="shelf-pill">متوفر ٧٥٪</div>
+          </div>
+
+          <div id="pantry-item-3" class="shelf-item">
+            <svg viewBox="0 0 80 96" width="84" height="100">
+              <rect x="22" y="14" width="36" height="12" rx="4" fill="#1B4332" />
+              <rect x="18" y="26" width="44" height="60" rx="10" fill="#E6F4EC" stroke="#1B4332" stroke-width="3" />
+              <rect x="26" y="44" width="28" height="24" rx="6" fill="#FFFFFF" />
+            </svg>
+            <div class="shelf-item-title">أرز بسمتي</div>
+            <div class="shelf-pill">يكفي أسبوعين</div>
+          </div>
+
+          <div id="pantry-item-4" class="shelf-item">
+            <svg viewBox="0 0 80 96" width="84" height="100">
+              <rect x="24" y="14" width="32" height="10" rx="4" fill="#C68216" />
+              <rect x="18" y="24" width="44" height="62" rx="16" fill="#FDE68A" stroke="#C68216" stroke-width="3" />
+              <circle cx="40" cy="55" r="9" fill="#C68216" />
+            </svg>
+            <div class="shelf-item-title">عسل نحل</div>
+            <div class="shelf-pill">ممتاز ✓</div>
+          </div>
+        </div>
+
+        <div id="pantry-shop-bar" class="shopping-bar">
+          <div class="shopping-bar-text">🛒 قائمة طلبات البيت اتحدّثت تلقائياً</div>
+          <div id="pantry-shop-chip" class="shopping-bar-chip">+ حليب طازج ✓</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beat 2: Family Pharmacy (7.5s - 14.8s) -->
+    <div id="pantry-pharm-clip" class="clip" data-start="7.5" data-duration="7.3">
+      <div id="pantry-pharm-panel" class="pantry-panel">
+        <div class="panel-head">
+          <div class="panel-name">💊 صيدلية العيلة والجرعات</div>
+          <div class="panel-tag">تنبيه ذكي</div>
+        </div>
+
+        <div id="ph-row-1" class="pharmacy-row">
+          <svg viewBox="0 0 84 84" width="84" height="84">
+            <rect x="26" y="10" width="32" height="12" rx="4" fill="#1B4332" />
+            <rect x="18" y="22" width="48" height="52" rx="12" fill="#E6F4EC" stroke="#0F9B76" stroke-width="3" />
+            <path d="M42,36 V60 M30,48 H54" stroke="#0F9B76" stroke-width="6" stroke-linecap="round" />
+          </svg>
+          <div class="ph-info">
+            <div class="ph-name">فيتامين د · جرعة المساء</div>
+            <div class="ph-sub">الساعة ٠٨:٠٠ مساءً · باقي ٢٤ قرص</div>
+          </div>
+          <div style="position: relative; width: 220px; height: 56px">
+            <div id="ph-badge-pending" class="ph-badge pending" style="position: absolute; inset: 0; text-align: center">موعد الجرعة ⏰</div>
+            <div id="ph-badge-done" class="ph-badge done" style="position: absolute; inset: 0; text-align: center">اتاخدت ✓</div>
+          </div>
+        </div>
+
+        <div id="ph-row-2" class="pharmacy-row">
+          <svg viewBox="0 0 84 84" width="84" height="84">
+            <circle cx="42" cy="42" r="32" fill="#FFFBEB" stroke="#C68216" stroke-width="3.5" />
+            <line x1="42" y1="42" x2="42" y2="22" stroke="#1F1F14" stroke-width="4" stroke-linecap="round" />
+            <line id="ph-clock-hand" x1="42" y1="42" x2="58" y2="42" stroke="#D95726" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="42" cy="42" r="4" fill="#1B4332" />
+          </svg>
+          <div class="ph-info">
+            <div class="ph-name">فحص الصلاحية الشهري</div>
+            <div class="ph-sub">كل الأدوية صالحة · بدون هدر</div>
+          </div>
+          <div class="ph-badge done">مضبوط ١٠٠٪</div>
+        </div>
+
+        <div class="ph-footer">
+          <span>📋 سجل طبي موحد للأسرة</span>
+          <span>صلاحية + جرعات + إعادة طلب</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zado Speech Bubble -->
+    <div id="pantry-bubble-1" class="clip" data-start="2.4" data-duration="4.8">
+      <div id="pantry-bubble-1-inner" class="pantry-bubble">أضفت الحليب للقائمة فوراً!</div>
+    </div>
+    <div id="pantry-bubble-2" class="clip" data-start="8.5" data-duration="6.2">
+      <div id="pantry-bubble-2-inner" class="pantry-bubble">وموعد الدواء متسجل ✓</div>
+    </div>
+
+    <!-- Zado Mascot -->
+    <div id="pantry-zado" class="clip" data-start="0.2" data-duration="14.6">
+      <div id="pantry-zado-inner" class="pantry-zado-wrap">
+        <svg viewBox="0 0 240 264" width="440" height="484" style="overflow: visible">
+          <defs>
+            <radialGradient id="pantry-zado-grad" cx="36%" cy="28%" r="80%">
+              <stop offset="0%" stop-color="#8BF0C4" />
+              <stop offset="38%" stop-color="#37C98E" />
+              <stop offset="78%" stop-color="#1C9A6E" />
+              <stop offset="100%" stop-color="#0B6B4E" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="120" cy="246" rx="62" ry="9" fill="#064E3B" opacity="0.18" />
+          <g id="pantry-zado-rig">
+            <ellipse cx="86" cy="230" rx="20" ry="11" fill="#1C9A6E" />
+            <ellipse cx="154" cy="230" rx="20" ry="11" fill="#1C9A6E" />
+            <path d="M120,66 C170,66 206,104 206,158 C206,206 172,230 120,230 C68,230 34,206 34,158 C34,104 70,66 120,66 Z" fill="url(#pantry-zado-grad)" />
+            <ellipse cx="88" cy="102" rx="28" ry="13" fill="#FFFFFF" opacity="0.28" transform="rotate(-24 88 102)" />
+            <g id="pantry-zado-arm-l"><ellipse cx="38" cy="170" rx="13" ry="17" fill="#37C98E" /></g>
+            <g id="pantry-zado-arm-r"><ellipse cx="202" cy="170" rx="13" ry="17" fill="#37C98E" /></g>
+            <ellipse cx="74" cy="172" rx="12" ry="6.5" fill="#FF9DB2" opacity="0.8" />
+            <ellipse cx="166" cy="172" rx="12" ry="6.5" fill="#FF9DB2" opacity="0.8" />
+
+            <!-- Curious / Normal face -->
+            <g id="pantry-face-curious">
+              <ellipse cx="94" cy="150" rx="9.5" ry="12.5" fill="#14181F" />
+              <circle cx="97.5" cy="145" r="3.4" fill="#FFFFFF" />
+              <ellipse cx="146" cy="150" rx="9.5" ry="12.5" fill="#14181F" />
+              <circle cx="149.5" cy="145" r="3.4" fill="#FFFFFF" />
+              <path d="M111,172 Q120,181 129,172" fill="none" stroke="#14181F" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+
+            <!-- Wink / Proud face -->
+            <g id="pantry-face-wink">
+              <ellipse cx="94" cy="150" rx="9.5" ry="12.5" fill="#14181F" />
+              <circle cx="97.5" cy="145" r="3.4" fill="#FFFFFF" />
+              <path d="M135,154 Q146,138 157,154" fill="none" stroke="#14181F" stroke-width="5" stroke-linecap="round" />
+              <path d="M108,170 Q120,190 132,170 Z" fill="#7A1F2B" stroke="#14181F" stroke-width="2.5" stroke-linejoin="round" />
+            </g>
+
+            <g id="pantry-zado-sprout">
+              <line x1="120" y1="68" x2="120" y2="50" stroke="#2E8B4A" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="106" cy="46" rx="15" ry="6.5" fill="#45BF68" transform="rotate(26 106 46)" />
+              <ellipse cx="134" cy="46" rx="15" ry="6.5" fill="#45BF68" transform="rotate(-26 134 46)" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#pantry-kicker-inner", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.2);
+    tl.fromTo("#pantry-title-inner", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.32);
+
+    // Zado arrives
+    tl.fromTo("#pantry-zado-rig", { x: 80, opacity: 0, scaleX: 0.92, scaleY: 1.08 }, { x: 0, opacity: 1, scaleX: 1, scaleY: 1, duration: 0.5, ease: "back.out(1.5)", svgOrigin: "120 230" }, 0.25);
+    tl.to("#pantry-zado-rig", { scaleX: 0.985, scaleY: 1.02, duration: 1.15, ease: "sine.inOut", repeat: 10, yoyo: true, svgOrigin: "120 230" }, 0.9);
+    tl.to("#pantry-zado-sprout", { rotation: 6, duration: 0.8, ease: "sine.inOut", repeat: 15, yoyo: true, svgOrigin: "120 68" }, 0.9);
+
+    // Beat 1: Pantry Shelf
+    tl.fromTo("#pantry-shelf-panel", { opacity: 0, scale: 0.94, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.35);
+    ["#pantry-item-1", "#pantry-item-2", "#pantry-item-3", "#pantry-item-4"].forEach((sel, idx) => {
+      tl.fromTo(sel, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.32, ease: "back.out(1.3)" }, 0.65 + idx * 0.14);
+    });
+    // Milk alert pulse
+    tl.to("#pantry-item-1", { scale: 1.06, duration: 0.28, ease: "power2.out", repeat: 3, yoyo: true }, 1.6);
+    // Shopping bar pop
+    tl.fromTo("#pantry-shop-bar", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.4)" }, 2.3);
+    tl.fromTo("#pantry-shop-chip", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.8)" }, 2.7);
+    tl.fromTo("#pantry-bubble-1-inner", { opacity: 0, scale: 0.8, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(1.6)" }, 2.5);
+    tl.to("#pantry-bubble-1-inner", { opacity: 0, y: -10, duration: 0.25, ease: "power2.in" }, 6.9);
+
+    // Exit Beat 1 cleanly
+    tl.to("#pantry-shelf-panel", { opacity: 0, x: -50, duration: 0.35, ease: "power2.in" }, 7.2);
+
+    // Beat 2: Pharmacy panel
+    tl.fromTo("#pantry-pharm-panel", { opacity: 0, x: 50 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 7.6);
+    tl.fromTo("#ph-row-1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 7.95);
+    tl.fromTo("#ph-row-2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 8.18);
+
+    // Clock hand sweep & dose badge flip
+    tl.to("#ph-clock-hand", { rotation: 270, duration: 1.4, ease: "power2.inOut", svgOrigin: "42 42" }, 8.5);
+    tl.set("#ph-badge-pending", { autoAlpha: 1 }, 0);
+    tl.set("#ph-badge-done", { autoAlpha: 0 }, 0);
+    tl.to("#ph-badge-pending", { autoAlpha: 0, duration: 0.12 }, 10.2);
+    tl.to("#ph-badge-done", { autoAlpha: 1, duration: 0.2 }, 10.3);
+
+    // Zado face switch -> wink & happy hop
+    tl.set("#pantry-face-curious", { autoAlpha: 1 }, 0);
+    tl.set("#pantry-face-wink", { autoAlpha: 0 }, 0);
+    tl.to("#pantry-face-curious", { autoAlpha: 0, duration: 0.08 }, 10.25);
+    tl.to("#pantry-face-wink", { autoAlpha: 1, duration: 0.12 }, 10.3);
+    tl.to("#pantry-zado-arm-l", { rotation: -24, duration: 0.3, ease: "sine.inOut", repeat: 5, yoyo: true, svgOrigin: "52 170" }, 10.3);
+    tl.fromTo("#pantry-bubble-2-inner", { opacity: 0, scale: 0.8, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(1.6)" }, 8.6);
+
+    // End hold before 15s
+    tl.to("#pantry-pharm-panel", { opacity: 1, duration: 0.05 }, 14.7);
+
+    window.__timelines["room-pantry"] = tl;
+  </script>
+</template>
