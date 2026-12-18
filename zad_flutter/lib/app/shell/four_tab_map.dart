@@ -22,9 +22,6 @@ const Map<ZadNavDestination, List<ZadWorld>> fourTabWorlds =
       ZadNavDestination.home: <ZadWorld>[
         ZadWorld.home,
         ZadWorld.notif,
-        ZadWorld.appt,
-        ZadWorld.places,
-        ZadWorld.offers,
       ],
       ZadNavDestination.family: <ZadWorld>[
         ZadWorld.family,
@@ -32,6 +29,7 @@ const Map<ZadNavDestination, List<ZadWorld>> fourTabWorlds =
         ZadWorld.tas,
         ZadWorld.games,
         ZadWorld.ach,
+        ZadWorld.appt,
       ],
       ZadNavDestination.inventory: <ZadWorld>[
         ZadWorld.inv,
@@ -41,12 +39,14 @@ const Map<ZadNavDestination, List<ZadWorld>> fourTabWorlds =
         ZadWorld.maint,
         ZadWorld.docs,
         ZadWorld.prices,
+        ZadWorld.places,
       ],
       ZadNavDestination.money: <ZadWorld>[
         ZadWorld.budget,
         ZadWorld.tx,
         ZadWorld.stmt,
         ZadWorld.subs,
+        ZadWorld.offers,
       ],
     };
 

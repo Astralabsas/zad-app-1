@@ -27,6 +27,7 @@ import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/data/household_traits.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/brain/presentation/household_people_card.dart';
+import 'package:zad/shared/home_mode/home_mode.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/profile/application/profile_controller.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -309,11 +310,26 @@ class _IntroState extends ConsumerState<IntroduceYourselfScreen> {
                 ),
                 _Question(
                   title: l.introRoleQuestion,
-                  child: _Chips(
-                    options: ProfileOptions.roles,
-                    label: (v) => _roleLabel(l, v),
-                    selected: <String>{?_role},
-                    onTap: _pickRole,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _Chips(
+                        options: ProfileOptions.roles,
+                        label: (v) => _roleLabel(l, v),
+                        selected: <String>{?_role},
+                        onTap: _pickRole,
+                      ),
+                      if (_role == 'grandparent') ...<Widget>[
+                        const SizedBox(height: ZadSpacing.md),
+                        _GrandparentSimpleHint(
+                          mode: ref.watch(homeModeProvider),
+                          onPick: (m) {
+                            ref.read(homeModeProvider.notifier).set(m);
+                            ref.read(homeModeSuggestedProvider.notifier).done();
+                          },
+                        ),
+                      ],
+                    ],
                   ),
                 ),
                 _Question(
@@ -494,4 +510,53 @@ class _Chips extends StatelessWidget {
         ),
     ],
   );
+}
+
+class _GrandparentSimpleHint extends StatelessWidget {
+  const new({required this.mode, required this.onPick});
+
+  final HomeMode mode;
+  final ValueChanged<HomeMode> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Container(
+      key: const ValueKey<String>('intro-simple-mode-hint'),
+      padding: const EdgeInsets.all(ZadSpacing.md),
+      decoration: BoxDecoration(
+        color: ZadColors.green700.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(ZadRadii.card),
+        border: Border.all(color: ZadColors.green700.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            l.homeModeSuggestBody,
+            style: ZadType.bodySmall.copyWith(color: ZadColors.ink),
+          ),
+          const SizedBox(height: ZadSpacing.sm),
+          Wrap(
+            spacing: ZadSpacing.sm,
+            runSpacing: ZadSpacing.sm,
+            children: <Widget>[
+              ChoiceChip(
+                key: const ValueKey<String>('intro-simple-try'),
+                label: Text(l.homeModeSuggestTry),
+                selected: mode == HomeMode.simple,
+                onSelected: (_) => onPick(HomeMode.simple),
+              ),
+              ChoiceChip(
+                key: const ValueKey<String>('intro-simple-keep'),
+                label: Text(l.homeModeSuggestNo),
+                selected: mode != HomeMode.simple,
+                onSelected: (_) => onPick(HomeMode.current),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

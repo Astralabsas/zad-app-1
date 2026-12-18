@@ -15,6 +15,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_group.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -280,7 +281,8 @@ class ZadFourTabBar extends StatelessWidget {
   }
 }
 
-/// The avatar's sheet: the account's two worlds, profile and premium.
+/// The avatar's sheet: the account's two worlds, profile and premium, plus
+/// Settings.
 Future<void> showZadAccountSheet(BuildContext context) =>
     showModalBottomSheet<void>(
       context: context,
@@ -312,6 +314,16 @@ Future<void> showZadAccountSheet(BuildContext context) =>
                           unawaited(openWorld(context, w));
                         },
                       ),
+                    ZadWorldMenuRow(
+                      key: const ValueKey<String>('account-settings'),
+                      art: ZadIconArt.wrench,
+                      color: ZadWorld.profile.color,
+                      title: l.settingsWorldTitle,
+                      onTap: () {
+                        Navigator.of(sheet).pop();
+                        unawaited(ZadScreens.showSettingsScreen(context));
+                      },
+                    ),
                   ],
                 ),
               ],

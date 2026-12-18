@@ -43,11 +43,22 @@ void main() {
     expect(placed.length, ZadWorld.values.length);
     expect(placed.toSet(), ZadWorld.values.toSet());
     expect(ZadWorld.values.length, 25);
+    expect(
+      fourTabWorlds[ZadNavDestination.home],
+      const <ZadWorld>[ZadWorld.home, ZadWorld.notif],
+    );
+    expect(fourTabWorlds[ZadNavDestination.family], contains(ZadWorld.appt));
+    expect(
+      fourTabWorlds[ZadNavDestination.inventory],
+      contains(ZadWorld.places),
+    );
     expect(fourTabWorlds[ZadNavDestination.inventory], contains(ZadWorld.ph));
+    expect(fourTabWorlds[ZadNavDestination.money], contains(ZadWorld.offers));
     expect(
       fourTabWorlds[ZadNavDestination.family],
       isNot(contains(ZadWorld.ph)),
     );
+    expect(fourTabAccountWorlds.length, 2);
   });
 
   testWidgets('the bar has four tabs and the centre button', (tester) async {
@@ -116,6 +127,44 @@ void main() {
     }
     await tester.tap(find.byKey(const ValueKey<String>('world-subs')));
     expect(opened, <ZadWorld>[ZadWorld.subs]);
+  });
+
+  testWidgets(
+    'account sheet opens worlds and Settings in two taps from avatar',
+    (tester) async {
+    var settingsOpened = 0;
+    final beforeSettings = ZadScreens.showSettingsScreen;
+    ZadScreens.showSettingsScreen = (c) async {
+      settingsOpened++;
+    };
+    addTearDown(() => ZadScreens.showSettingsScreen = beforeSettings);
+
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showZadAccountSheet(context),
+              child: const Text('avatar'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('avatar'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('account-profile')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey<String>('account-prem')), findsOneWidget);
+    final settingsRow = find.byKey(const ValueKey<String>('account-settings'));
+    expect(settingsRow, findsOneWidget);
+
+    await tester.tap(settingsRow);
+    await tester.pumpAndSettle();
+    expect(settingsOpened, 1);
   });
 
   for (final on in <bool>[false, true]) {

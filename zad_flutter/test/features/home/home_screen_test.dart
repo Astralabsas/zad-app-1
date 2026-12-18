@@ -25,6 +25,7 @@ import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
+import 'package:zad/features/home/presentation/home_glance_card.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
@@ -37,9 +38,12 @@ import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/transactions/presentation/quick_expense_sheet.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
+import 'package:zad/shared/brain/data/home_signals_controller.dart';
+import 'package:zad/shared/brain/domain/home_signals.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
+import 'package:zad/shared/companion/application/go_bubble.dart';
 import 'package:zad/shared/home_mode/home_mode.dart';
 import 'package:zad/shared/insights/data/insights_repository.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -47,6 +51,7 @@ import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
+import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/notifications/data/notifications_remote.dart';
 import 'package:zad/shared/notifications/data/notifications_repository.dart';
@@ -1021,6 +1026,161 @@ void main() {
       }
     });
   }
+
+  testWidgets('hides _WorldsCard when newNavEnabledProvider is true', (
+    tester,
+  ) async {
+    final container = containerWith(
+      extra: <Override>[
+        newNavEnabledProvider.overrideWith(() => _FixedNewNav(enabled: true)),
+      ],
+    );
+    addTearDown(container.dispose);
+    await pumpHome(tester, container);
+    expect(find.byType(SectionsGrid), findsNothing);
+    expect(find.byType(ZadBalanceCard), findsOneWidget);
+  });
+
+  testWidgets('1-tap mode switcher works from HomeScreen and SimpleHome', (
+    tester,
+  ) async {
+    final container = containerWith(
+      extra: <Override>[
+        homeModeProvider.overrideWith(() => _FixedMode(HomeMode.current)),
+        homeModeSuggestedProvider.overrideWith(_MemSuggested.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    await pumpHome(tester, container);
+
+    expect(
+      find.byKey(const ValueKey<String>('home-mode-switcher')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('home-mode-pill-simple')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(container.read(homeModeProvider), HomeMode.simple);
+    expect(find.byKey(const ValueKey<String>('simple-home-card')), findsOne);
+    expect(
+      find.byKey(const ValueKey<String>('home-mode-switcher')),
+      findsOneWidget,
+    );
+
+    // User is not trapped in Simple mode and can switch in 1 tap.
+    await tester.tap(
+      find.byKey(const ValueKey<String>('home-mode-pill-smart')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(container.read(homeModeProvider), HomeMode.smart);
+    expect(find.byType(ZadBalanceCard), findsOneWidget);
+  });
+
+  testWidgets(
+    'HomeMode.smart ranks money before today when money usage leads and '
+    'nothing is urgent',
+    (tester) async {
+    final container = containerWith(
+      extra: <Override>[
+        homeModeProvider.overrideWith(() => _FixedMode(HomeMode.smart)),
+        homeSignalsControllerProvider.overrideWith(
+          () => _FixedSignals(const HomeSignals(threat: 'SAFE')),
+        ),
+        screenOpensProvider.overrideWith(
+          () => _FixedOpens(const <String, int>{'budget': 12}),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await pumpHome(tester, container, height: 6000);
+
+    final balanceTop = tester.getTopLeft(find.byType(ZadBalanceCard)).dy;
+    final todayTop = tester.getTopLeft(find.byType(HomeTodayCard)).dy;
+    expect(balanceTop, lessThan(todayTop));
+  });
+
+  testWidgets(
+    'HomeMode.smart puts urgent first when critical shortages exist',
+    (tester) async {
+    const milk = InventoryItem(
+      id: '1',
+      userId: 'u',
+      itemName: 'لبن',
+      quantity: 0,
+    );
+    final container = containerWith(
+      household: [
+        pantryControllerProvider.overrideWith(
+          () => QuietPantry(
+            const PantryView(
+              items: <InventoryItem>[milk],
+              shortages: <Shortage>[
+                Shortage(item: milk, reason: ShortageReason.outOfStock),
+              ],
+            ),
+          ),
+        ),
+        ...quietHouseholdOverrides.skip(1),
+      ],
+      extra: <Override>[
+        homeModeProvider.overrideWith(() => _FixedMode(HomeMode.smart)),
+        homeSignalsControllerProvider.overrideWith(() => _FixedSignals(null)),
+        screenOpensProvider.overrideWith(
+          () => _FixedOpens(const <String, int>{'budget': 20}),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await pumpHome(tester, container, height: 6000);
+
+    final criticalTop = tester.getTopLeft(find.byType(HomeCriticalCard)).dy;
+    final balanceTop = tester.getTopLeft(find.byType(ZadBalanceCard)).dy;
+    expect(criticalTop, lessThan(balanceTop));
+  });
+
+  testWidgets(
+    'HomeMode.simple picks top 4 most-opened sections and shows '
+    'HomeGlanceCard for parent',
+    (tester) async {
+    final container = containerWith(
+      extra: <Override>[
+        homeModeProvider.overrideWith(() => _FixedMode(HomeMode.simple)),
+        homeIsParentProvider.overrideWithValue(true),
+        screenOpensProvider.overrideWith(
+          () => _FixedOpens(const <String, int>{
+            'prices': 15,
+            'offers': 12,
+            'games': 9,
+            'tasbiha': 6,
+          }),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await pumpHome(tester, container);
+
+    expect(find.byType(HomeGlanceCard), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('home-glance')), findsOneWidget);
+
+    final actionTexts = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byKey(const ValueKey<String>('simple-home-card')),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((t) => t.data)
+        .whereType<String>()
+        .toList();
+    expect(actionTexts, contains('أسعار النهارده'));
+    expect(actionTexts, contains('عروضي'));
+    expect(actionTexts, contains('ألعاب زادو'));
+    expect(actionTexts, contains('تسبيحة'));
+  });
 }
 
 class _FixedMode extends HomeModeController {
@@ -1029,4 +1189,39 @@ class _FixedMode extends HomeModeController {
 
   @override
   HomeMode build() => mode;
+
+  @override
+  void set(HomeMode mode) => state = mode;
+}
+
+class _MemSuggested extends HomeModeSuggested {
+  @override
+  bool build() => false;
+
+  @override
+  void done() => state = true;
+}
+
+class _FixedNewNav extends NewNavController {
+  new({required this.enabled});
+  final bool enabled;
+
+  @override
+  bool build() => enabled;
+}
+
+class _FixedSignals extends HomeSignalsController {
+  new(this.signals);
+  final HomeSignals? signals;
+
+  @override
+  HomeSignals? build() => signals;
+}
+
+class _FixedOpens extends ScreenOpensController {
+  new(this.opens);
+  final Map<String, int> opens;
+
+  @override
+  Map<String, int> build() => opens;
 }
