@@ -752,11 +752,12 @@ Deno.test("link welcome: by name, in the customer's dialect, whole within the st
   assert(welcomeSpeech("أمير", "GULF").startsWith("هلا والله يا أمير!"));
   assert(welcomeSpeech(null, "EG").startsWith("أهلاً! أنا زاد"));
   assert(welcomeSpeech("Sam!*", "EN").startsWith("Hi Sam! I'm Zad"));
-  for (const d of ["EG", "GULF", "LEVANT", "MAGHREB", "EN"] as const) {
+  assertEquals(speechLimitForMoment("telegram_welcome"), STORY_SPEECH_MAX_CHARS);
+  assert(welcomeSpeech("Ali", "TR").startsWith("Merhaba Ali! Ben Zad"));
+  for (const d of ["EG", "GULF", "LEVANT", "MAGHREB", "EN", "TR"] as const) {
     const text = welcomeSpeech("عبدالرحمن محمد", d);
     assert(text.length <= STORY_SPEECH_MAX_CHARS, `${d} is ${text.length} chars`);
   }
-  assertEquals(speechLimitForMoment("telegram_welcome"), STORY_SPEECH_MAX_CHARS);
 });
 
 Deno.test("a pet call's buttons only open the app, and neither can mute it (owner 8/11)", () => {

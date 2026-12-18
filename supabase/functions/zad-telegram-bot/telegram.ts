@@ -1628,7 +1628,7 @@ export const FLYER_HOW_TO = "ابعت صورة النشرة ومعاها اسم 
  * كلام الفويس اللي بيرحّب بالعميل أول ما يربط تليجرام، بلهجته، وتحت سقف كلام الفويس (٣٢٠ حرف). بيقول هو مين
  * وإيه اللي يقدر يبعته — بالكلام أو بفويس أو صورة فاتورة — وإن الصبح فيه تحية بأهم حاجة وعروض على اللي ناقص.
  */
-export function welcomeSpeech(name: string | null | undefined, dialect: "EG" | "GULF" | "LEVANT" | "MAGHREB" | "EN"): string {
+export function welcomeSpeech(name: string | null | undefined, dialect: "EG" | "GULF" | "LEVANT" | "MAGHREB" | "EN" | "TR"): string {
   const n = String(name ?? "").replace(/[^\p{L}\p{N} ]/gu, "").trim().slice(0, 30);
   switch (dialect) {
     case "GULF":
@@ -1643,6 +1643,9 @@ export function welcomeSpeech(name: string | null | undefined, dialect: "EG" | "
     case "EN":
       return `Hi${n ? ` ${n}` : ""}! I'm Zad, and I'm with you here on Telegram now. Send me any expense by text or voice, or a photo of a receipt, and I'll log it. ` +
         "Every morning I'll tell you what matters most today, and any deal on something you're missing. Ask me anything, anytime.";
+    case "TR":
+      return `Merhaba${n ? ` ${n}` : ""}! Ben Zad, artık Telegram'da yanındayım. Herhangi bir harcamayı yazıyla, sesle veya fiş fotoğrafıyla gönder, hemen kaydedeyim. ` +
+        "Her sabah günün en önemli işini ve eksik ürünlerindeki fırsatları paylaşırım. İstediğin zaman sor.";
     default:
       return `أهلاً${n ? ` يا ${n}` : ""}! أنا زاد، وبقيت معاك هنا على تليجرام. ابعتلي أي مصروف بالكلام أو بفويس، أو صورة فاتورة، وأنا أسجّله. ` +
         "وكل يوم الصبح هقولك أهم حاجة في يومك، وأي عرض على حاجة ناقصة عندكم. اسألني في أي وقت.";
