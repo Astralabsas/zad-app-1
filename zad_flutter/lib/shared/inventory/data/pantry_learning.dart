@@ -130,6 +130,7 @@ final pantryLearningRemoteProvider = Provider<PantryLearningRemote>(
 /// The server's reading, cached on the device for when there is no network.
 class PantryLearning extends AsyncNotifier<List<PantryLearningRow>> {
   static const String _cacheKey = 'pantry_learning:v1';
+  bool _loggedConstraintFallback = false;
 
   Box<String> get _box => ref.read(localStoreProvider).device;
 
@@ -159,7 +160,16 @@ class PantryLearning extends AsyncNotifier<List<PantryLearningRow>> {
           jsonEncode(<Map<String, dynamic>>[for (final r in rows) r.toJson()]),
         ),
       );
+      _loggedConstraintFallback = false;
       return _withoutAnswered(rows);
+    } on PostgrestException catch (e) {
+      // Server RPC `zad_pantry_learning` can raise 23502 when a due forecast
+      // has null confidence; fall back quietly to cache without log spam.
+      if (e.code != '23502' || !_loggedConstraintFallback) {
+        _loggedConstraintFallback = e.code == '23502';
+        debugPrint('pantry learning kept from cache: ${e.code ?? e.message}');
+      }
+      return _withoutAnswered(cached);
     } on Object catch (e) {
       debugPrint('pantry learning kept from cache: $e');
       return _withoutAnswered(cached);
@@ -206,12 +216,23 @@ class PantryLearning extends AsyncNotifier<List<PantryLearningRow>> {
 
   /// Sends one queued answer.
   Future<void> sendQueued(OutboxEntry entry) async {
-    final result = await ref
-        .read(pantryLearningRemoteProvider)
-        .answer(
-          entry.payload['item_id'] as String,
-          entry.payload['answer'] as String,
-        );
+    final Object? result;
+    try {
+      result = await ref
+          .read(pantryLearningRemoteProvider)
+          .answer(
+            entry.payload['item_id'] as String,
+            entry.payload['answer'] as String,
+          );
+    } on PostgrestException catch (e) {
+      if (e.code == '23502') {
+        throw const ServerRefusal('zad_pantry_bet_answer', '23502');
+      }
+      if (e.code == '23514') {
+        throw const ServerRefusal('zad_pantry_bet_answer', '23514');
+      }
+      rethrow;
+    }
     if (result is Map && result['ok'] == true) return;
     final reason = result is Map ? result['reason'] as String? : null;
     // A deleted item has nothing left to judge; dropping the answer is right.

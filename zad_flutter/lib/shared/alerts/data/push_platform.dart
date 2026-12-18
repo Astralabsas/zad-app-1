@@ -201,6 +201,28 @@ Future<void> _showAlarmNotice(AlarmRequest request) async {
   );
 }
 
+/// Shows a tap-to-start notice for a countdown timer when the app is closed.
+Future<void> _showTimerNotice(NativeTimerRequest request) async {
+  await _local.show(
+    id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
+    title: request.label.isEmpty
+        ? zadL10nArabic.alarmNoticeTitle
+        : request.label,
+    body: request.noticeText(zadL10nArabic),
+    notificationDetails: const NotificationDetails(
+      android: AndroidNotificationDetails(
+        kAlertChannelId,
+        _channelName,
+        channelDescription: _channelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: 'ic_stat_zad',
+      ),
+    ),
+    payload: request.toPayload(),
+  );
+}
+
 Future<void> _showLocal(PushAlert alert) async {
   if (!alert.isShowable) return;
   await _local.show(
@@ -459,10 +481,16 @@ void routeNotificationResponse({
   void Function(String appointmentId)? onWent,
   void Function(String url)? onLink,
   void Function(AlarmRequest request)? onAlarm,
+  void Function(NativeTimerRequest request)? onTimer,
 }) {
   final alarm = alarmFromPayload(payload);
   if (alarm != null) {
     onAlarm?.call(alarm);
+    return;
+  }
+  final timer = timerFromPayload(payload);
+  if (timer != null) {
+    onTimer?.call(timer);
     return;
   }
   // The offer's own post or video rides in front (ZAD_PLAN ٤.٢٢): a tap on the
@@ -553,6 +581,16 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
     );
     return;
   }
+  if (kNativeAlarmEnabled && message.data['action'] == kSetNativeTimerAction) {
+    await Firebase.initializeApp();
+    await _initLocal();
+    await handleNativeTimerPush(
+      message.data,
+      inForeground: false,
+      showNotice: _showTimerNotice,
+    );
+    return;
+  }
   if (!shouldShowLocally(
     hasNotificationBlock: message.notification != null,
     inForeground: false,
@@ -614,17 +652,25 @@ class FirebasePushPlatform implements PushPlatform {
         onWent: onWent,
         onLink: (url) => unawaited(openSourceLink(url)),
         onAlarm: (request) => unawaited(setNativeAlarm(request)),
+        onTimer: (request) => unawaited(setNativeTimer(request)),
       ),
     );
 
     _subscriptions
       ..add(
         FirebaseMessaging.onMessage.listen((m) async {
-          // An alarm ask (flag ZAD_NATIVE_ALARM); anything else as before.
+          // Alarm or timer ask (flag ZAD_NATIVE_ALARM); anything else below.
           if (await handleNativeAlarmPush(
             m.data,
             inForeground: true,
             showNotice: _showAlarmNotice,
+          )) {
+            return;
+          }
+          if (await handleNativeTimerPush(
+            m.data,
+            inForeground: true,
+            showNotice: _showTimerNotice,
           )) {
             return;
           }
@@ -664,6 +710,7 @@ class FirebasePushPlatform implements PushPlatform {
           onWent: onWent,
           onLink: (url) => unawaited(openSourceLink(url)),
           onAlarm: (request) => unawaited(setNativeAlarm(request)),
+          onTimer: (request) => unawaited(setNativeTimer(request)),
         );
       }
     }

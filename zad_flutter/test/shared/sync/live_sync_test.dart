@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/brain/data/memory_repository.dart';
@@ -179,6 +180,59 @@ void main() {
     expect(calls, 2);
     unawaited(sync.stop());
     await tester.pump();
+  });
+
+  testWidgets('a stream error is swallowed without stopping sync', (
+    tester,
+  ) async {
+    final changes = _Changes();
+    final heard = <String>[];
+    final sync = LiveSync(changes: changes, onChange: (t) async => heard.add(t))
+      ..start('u');
+    changes.last.addError(StateError('channelError'));
+    await tester.pump();
+    changes.last.add('zad_transactions');
+    await tester.pump(const Duration(seconds: 2));
+    expect(heard, <String>['zad_transactions']);
+    unawaited(sync.stop());
+    await tester.pump();
+  });
+
+  group('LiveChannelGuard', () {
+    test('detaches once on channelError and ignores further errors', () {
+      var detaches = 0;
+      final logs = <String>[];
+      final guard = LiveChannelGuard(
+        onDetach: () => detaches++,
+        onLog: logs.add,
+      );
+
+      guard
+        ..onStatus(RealtimeSubscribeStatus.channelError, 'denied')
+        ..onStatus(RealtimeSubscribeStatus.channelError, 'denied again')
+        ..onStatus(RealtimeSubscribeStatus.timedOut);
+
+      expect(guard.isDetached, isTrue);
+      expect(detaches, 1);
+      expect(logs.length, 1);
+      expect(logs.single, contains('channelError'));
+    });
+
+    test(
+      'tolerates transient timeout, resets on subscribed, then detaches',
+      () {
+      var detaches = 0;
+      final guard = LiveChannelGuard(onDetach: () => detaches++);
+
+      guard.onStatus(RealtimeSubscribeStatus.timedOut);
+      expect(guard.isDetached, isFalse);
+      guard.onStatus(RealtimeSubscribeStatus.subscribed);
+      guard.onStatus(RealtimeSubscribeStatus.timedOut);
+      expect(guard.isDetached, isFalse);
+      guard.onStatus(RealtimeSubscribeStatus.timedOut);
+      expect(guard.isDetached, isTrue);
+      expect(detaches, 1);
+    });
   });
 
   group('refreshAfterLiveChange', () {

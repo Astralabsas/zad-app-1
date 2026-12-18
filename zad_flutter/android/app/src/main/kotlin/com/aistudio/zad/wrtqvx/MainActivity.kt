@@ -180,43 +180,55 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
-        // The phone's own alarm (ZAD_PLAN 1.14): zad-brain asks, Dart sends
-        // hour/minute/label/days (java.util.Calendar day ints), and the clock
-        // app sets it without opening (EXTRA_SKIP_UI). False when the phone has
-        // no clock app that takes the intent, or refuses it.
+        // The phone's own alarm & timer (ZAD_PLAN 1.14, 8.4): zad-brain asks,
+        // Dart sends alarm or timer args, and the clock app sets it without
+        // opening (EXTRA_SKIP_UI). False when no clock app handles it.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zad/alarm")
             .setMethodCallHandler { call, result ->
-                if (call.method != "setAlarm") {
-                    result.notImplemented()
-                    return@setMethodCallHandler
+                when (call.method) {
+                    "setAlarm" -> {
+                        val hour = call.argument<Int>("hour")
+                        val minute = call.argument<Int>("minute")
+                        if (hour == null || minute == null) {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        val intent = Intent(AlarmClock.ACTION_SET_ALARM)
+                            .putExtra(AlarmClock.EXTRA_HOUR, hour)
+                            .putExtra(AlarmClock.EXTRA_MINUTES, minute)
+                            .putExtra(
+                                AlarmClock.EXTRA_MESSAGE,
+                                call.argument<String>("label") ?: "",
+                            )
+                            .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+                        val days = call.argument<List<Int>>("days")
+                        if (!days.isNullOrEmpty()) {
+                            intent.putIntegerArrayListExtra(
+                                AlarmClock.EXTRA_DAYS,
+                                ArrayList(days),
+                            )
+                        }
+                        result.success(startClockIntent(intent))
+                    }
+                    "setTimer" -> {
+                        val raw = call.argument<Int>("durationSeconds")
+                            ?: call.argument<Int>("seconds")
+                        if (raw == null || raw < 1) {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        val seconds = raw.coerceIn(1, 86_400)
+                        val label = call.argument<String>("label")?.trim()
+                        val intent = Intent(AlarmClock.ACTION_SET_TIMER)
+                            .putExtra(AlarmClock.EXTRA_LENGTH, seconds)
+                            .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+                        if (!label.isNullOrEmpty()) {
+                            intent.putExtra(AlarmClock.EXTRA_MESSAGE, label)
+                        }
+                        result.success(startClockIntent(intent))
+                    }
+                    else -> result.notImplemented()
                 }
-                val hour = call.argument<Int>("hour")
-                val minute = call.argument<Int>("minute")
-                if (hour == null || minute == null) {
-                    result.success(false)
-                    return@setMethodCallHandler
-                }
-                val intent = Intent(AlarmClock.ACTION_SET_ALARM)
-                    .putExtra(AlarmClock.EXTRA_HOUR, hour)
-                    .putExtra(AlarmClock.EXTRA_MINUTES, minute)
-                    .putExtra(AlarmClock.EXTRA_MESSAGE, call.argument<String>("label") ?: "")
-                    .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-                val days = call.argument<List<Int>>("days")
-                if (!days.isNullOrEmpty()) {
-                    intent.putIntegerArrayListExtra(AlarmClock.EXTRA_DAYS, ArrayList(days))
-                }
-                if (intent.resolveActivity(packageManager) == null) {
-                    result.success(false)
-                    return@setMethodCallHandler
-                }
-                result.success(
-                    try {
-                        startActivity(intent)
-                        true
-                    } catch (e: Exception) {
-                        false
-                    },
-                )
             }
         // Kotlin's TravelDetector.detectCurrentCountryCode: the network's
         // country (right while roaming, unlike the SIM's), else the locale's.
@@ -242,6 +254,16 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 result.success(code?.uppercase(Locale.US))
             }
+    }
+
+    private fun startClockIntent(intent: Intent): Boolean {
+        if (intent.resolveActivity(packageManager) == null) return false
+        return try {
+            startActivity(intent)
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -1,10 +1,11 @@
-/// The phone's own alarm (ZAD_PLAN 1.14).
+/// The phone's own alarm and countdown timer (ZAD_PLAN 1.14, 8.4).
 ///
 /// zad-brain sends a data-only push `{action: SET_NATIVE_ALARM, hour, minute,
-/// label, days}`. With the app open the alarm is set at once; with it closed
-/// Android forbids starting the clock from the background, so a notification
-/// asks for a tap and the tap sets it. Behind [kNativeAlarmEnabled]: off, the
-/// push is ignored exactly as before.
+/// label, days}` or `{action: SET_NATIVE_TIMER, durationSeconds, label}`. With
+/// the app open the clock action runs at once; with it closed Android forbids
+/// starting the clock from the background, so a notification asks for a tap
+/// and the tap sets it. Behind [kNativeAlarmEnabled]: off, the push is ignored
+/// exactly as before.
 library;
 
 import 'dart:convert';
@@ -16,11 +17,34 @@ import 'package:zad/core/l10n/l10n.dart';
 /// `--dart-define=ZAD_NATIVE_ALARM=true` turns the handler on.
 const bool kNativeAlarmEnabled = bool.fromEnvironment('ZAD_NATIVE_ALARM');
 
-/// The push's `action` value.
+/// The push's `action` value for alarms.
 const String kSetNativeAlarmAction = 'SET_NATIVE_ALARM';
+
+/// The push's `action` value for countdown timers (ZAD_PLAN 8.4).
+const String kSetNativeTimerAction = 'SET_NATIVE_TIMER';
 
 /// Prefix of a notification payload that carries an alarm request.
 const String kNativeAlarmPayloadPrefix = 'nativeAlarm:';
+
+/// Prefix of a notification payload that carries a timer request.
+const String kNativeTimerPayloadPrefix = 'nativeTimer:';
+
+/// Minimum countdown timer duration in seconds (1 second).
+const int kMinNativeTimerSeconds = 1;
+
+/// Maximum countdown timer duration in seconds (24 hours).
+const int kMaxNativeTimerSeconds = 86400;
+
+const int _kMaxLabelLength = 80;
+const String _arabicDigits = '٠١٢٣٤٥٦٧٨٩'; // l10n: data
+
+String _toArabicDigits(String s) => s
+    .split('')
+    .map((c) {
+      final d = int.tryParse(c);
+      return d == null ? c : _arabicDigits[d];
+    })
+    .join();
 
 const MethodChannel _channel = MethodChannel('zad/alarm');
 
@@ -50,9 +74,9 @@ class AlarmRequest {
 
   /// The notification body for a closed app («Tap to set the alarm for 6:00»).
   String noticeText(ZadL10n l10n) {
-    const digits = '٠١٢٣٤٥٦٧٨٩'; // l10n: data
-    String ar(String s) => s.split('').map((c) => digits[int.parse(c)]).join();
-    final time = '${ar('$hour')}:${ar(minute.toString().padLeft(2, '0'))}';
+    final time =
+        '${_toArabicDigits('$hour')}:'
+        '${_toArabicDigits(minute.toString().padLeft(2, '0'))}';
     return l10n.alarmNoticeBody(time);
   }
 
@@ -203,6 +227,133 @@ Future<bool> handleNativeAlarmPush(
   final request = parseNativeAlarm(data);
   if (request == null) return false;
   // A 4.7 suggestion is never set unasked: it waits for a tap.
+  if (inForeground && data['suggest'] != '1') {
+    if (await setter(request)) return true;
+  }
+  await showNotice(request);
+  return true;
+}
+
+/// One countdown timer to set on the phone's clock app (ZAD_PLAN 8.4).
+@immutable
+class NativeTimerRequest {
+  /// Creates a countdown timer request.
+  const new({required this.durationSeconds, this.label = ''});
+
+  /// Parses a push payload into a [NativeTimerRequest], or null if invalid.
+  static NativeTimerRequest? tryParse(Map<String, dynamic> data) =>
+      parseNativeTimerPayload(data);
+
+  /// Duration in seconds (`1..86400`).
+  final int durationSeconds;
+
+  /// Optional label shown on the timer.
+  final String label;
+
+  /// Notification body for a closed app with a formatted countdown duration.
+  String noticeText(ZadL10n l10n) {
+    final hours = durationSeconds ~/ 3600;
+    final mins = (durationSeconds % 3600) ~/ 60;
+    final secs = durationSeconds % 60;
+    final raw = hours > 0
+        ? '$hours:${mins.toString().padLeft(2, '0')}:'
+              '${secs.toString().padLeft(2, '0')}'
+        : '$mins:${secs.toString().padLeft(2, '0')}';
+    return l10n.alarmNoticeBody(_toArabicDigits(raw));
+  }
+
+  /// A payload for a notification tap.
+  String toPayload() {
+    final json = jsonEncode(<String, Object>{
+      'durationSeconds': durationSeconds,
+      'label': label,
+    });
+    return '$kNativeTimerPayloadPrefix$json';
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is NativeTimerRequest &&
+      other.durationSeconds == durationSeconds &&
+      other.label == label;
+
+  @override
+  int get hashCode => Object.hash(durationSeconds, label);
+}
+
+/// Reads a push payload into a [NativeTimerRequest]; null when invalid
+/// (wrong action, missing or non-integer duration, or outside `1..86400`).
+NativeTimerRequest? parseNativeTimerPayload(Map<String, dynamic> data) {
+  if (data['action'] != kSetNativeTimerAction) return null;
+  final seconds = _intOf(data['durationSeconds'] ?? data['seconds']);
+  if (seconds == null ||
+      seconds < kMinNativeTimerSeconds ||
+      seconds > kMaxNativeTimerSeconds) {
+    return null;
+  }
+  var label = (data['label']?.toString() ?? '').trim();
+  if (label.length > _kMaxLabelLength) {
+    label = label.substring(0, _kMaxLabelLength);
+  }
+  return NativeTimerRequest(durationSeconds: seconds, label: label);
+}
+
+/// The timer request inside a notification payload, or null when not one.
+NativeTimerRequest? timerFromPayload(String? payload) {
+  if (payload == null || !payload.startsWith(kNativeTimerPayloadPrefix)) {
+    return null;
+  }
+  try {
+    final m = jsonDecode(payload.substring(kNativeTimerPayloadPrefix.length));
+    if (m is! Map) return null;
+    final seconds = m['durationSeconds'];
+    if (seconds is! int ||
+        seconds < kMinNativeTimerSeconds ||
+        seconds > kMaxNativeTimerSeconds) {
+      return null;
+    }
+    return NativeTimerRequest(
+      durationSeconds: seconds,
+      label: m['label']?.toString() ?? '',
+    );
+  } on Object {
+    return null;
+  }
+}
+
+/// Starts a native countdown timer on Android via `zad/alarm`; returns false
+/// off Android, on out-of-range durations, or when no clock app handles it.
+/// Never throws.
+Future<bool> setNativeTimer(NativeTimerRequest request) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
+  if (request.durationSeconds < kMinNativeTimerSeconds ||
+      request.durationSeconds > kMaxNativeTimerSeconds) {
+    return false;
+  }
+  try {
+    return await _channel.invokeMethod<bool>('setTimer', <String, Object>{
+          'durationSeconds': request.durationSeconds,
+          'label': request.label,
+        }) ??
+        false;
+  } on Object {
+    return false;
+  }
+}
+
+/// Handles a push as a countdown timer ask. False when it is not one or the
+/// flag is off. True when consumed: set directly when [inForeground], else
+/// [showNotice] asks for a tap.
+Future<bool> handleNativeTimerPush(
+  Map<String, dynamic> data, {
+  required bool inForeground,
+  required Future<void> Function(NativeTimerRequest request) showNotice,
+  bool enabled = kNativeAlarmEnabled,
+  Future<bool> Function(NativeTimerRequest request) setter = setNativeTimer,
+}) async {
+  if (!enabled) return false;
+  final request = parseNativeTimerPayload(data);
+  if (request == null) return false;
   if (inForeground && data['suggest'] != '1') {
     if (await setter(request)) return true;
   }
