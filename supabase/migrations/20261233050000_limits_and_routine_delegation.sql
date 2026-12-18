@@ -270,9 +270,25 @@ begin
     return jsonb_build_object('allowed', false, 'status', 'invalid_request', 'reason', 'missing_user');
   end if;
 
-  if v_caller is not null and v_caller <> p_user then
-    if p_family_id is null or not public.zad_caller_is_family_admin(p_family_id) then
-      raise exception 'forbidden_limit_check' using errcode = '42501';
+  if v_caller is not null then
+    if v_caller <> p_user then
+      if p_family_id is null
+         or not public.zad_caller_is_family_admin(p_family_id)
+         or not exists (
+           select 1 from public.family_members fm
+           where fm.family_id = p_family_id
+             and fm.user_id = p_user
+         ) then
+        raise exception 'forbidden_limit_check' using errcode = '42501';
+      end if;
+    elsif p_family_id is not null then
+      if not exists (
+        select 1 from public.family_members fm
+        where fm.family_id = p_family_id
+          and fm.user_id = p_user
+      ) then
+        raise exception 'forbidden_limit_check' using errcode = '42501';
+      end if;
     end if;
   end if;
 
@@ -523,6 +539,16 @@ declare
 begin
   if new.revoked_at is not null then
     new.enabled := false;
+  end if;
+
+  if new.family_id is not null then
+    if not exists (
+      select 1 from public.family_members fm
+      where fm.family_id = new.family_id
+        and fm.user_id = new.user_id
+    ) then
+      raise exception 'member_not_in_family' using errcode = '23503';
+    end if;
   end if;
 
   if public.zad_routine_is_restricted_scope(new.scope) then
