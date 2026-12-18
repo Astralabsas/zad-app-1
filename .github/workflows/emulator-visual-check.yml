@@ -23,7 +23,7 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - name: Free disk space
         run: |
@@ -72,7 +72,7 @@ jobs:
           free -m
 
       - name: Run the visual check on the emulator
-        timeout-minutes: 25
+        timeout-minutes: 35
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30

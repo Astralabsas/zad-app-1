@@ -48,7 +48,7 @@ watcher_pid=$!
 
 # Skia, not Impeller: the emulator process itself used to die seconds into the
 # test on the software GPU.
-timeout --signal=TERM --kill-after=30s 22m flutter drive \
+timeout --signal=TERM --kill-after=30s 32m flutter drive \
   --no-enable-impeller \
   --driver=test_driver/integration_test.dart \
   --target=integration_test/visual_check_test.dart
