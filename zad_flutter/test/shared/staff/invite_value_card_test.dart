@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -37,10 +36,9 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import '../../support/quiet_household.dart';
 
 class _FakeInviteCardRemote implements InviteCardRemote {
-  _FakeInviteCardRemote({
+  new({
     InviteCardPreview? previewData,
     this.previewError,
-    this.respondError,
   }) : _previewData = previewData ?? _defaultPreview();
 
   static InviteCardPreview _defaultPreview() => InviteCardPreview(
@@ -60,8 +58,8 @@ class _FakeInviteCardRemote implements InviteCardRemote {
   );
 
   final InviteCardPreview _previewData;
-  Object? previewError;
-  Object? respondError;
+  Exception? previewError;
+  Exception? respondError;
   final List<String> previewCalls = <String>[];
   final List<(String code, String tripId, String action)> respondCalls =
       <(String, String, String)>[];
@@ -244,7 +242,7 @@ class _OfflineNotifications implements NotificationsRemote {
 }
 
 class _FakeStaffRemote extends StaffRemote {
-  _FakeStaffRemote() : super(quietSupabase);
+  new() : super(quietSupabase);
 
   @override
   Future<StaffBoard> board(String familyId) async => (
@@ -279,10 +277,15 @@ void main() {
   });
 
   group('HttpInviteCardRemote', () {
-    test('preview and respond send expected JSON and parse responses', () async {
+    test(
+      'preview and respond send expected JSON and parse responses',
+      () async {
       final requests = <Map<String, dynamic>>[];
       final client = MockClient((req) async {
-        expect(req.url.toString(), 'https://proj.supabase.co/functions/v1/zad-invite-card');
+        expect(
+          req.url.toString(),
+          'https://proj.supabase.co/functions/v1/zad-invite-card',
+        );
         expect(req.headers['apikey'], 'anon-key');
         final body = jsonDecode(req.body) as Map<String, dynamic>;
         requests.add(body);
@@ -494,7 +497,10 @@ void main() {
         bytes: Uint8List(0),
       );
       outboxBox = await Hive.openBox<String>('outbox', bytes: Uint8List(0));
-      subsBox = await Hive.openBox<String>('subscriptions', bytes: Uint8List(0));
+      subsBox = await Hive.openBox<String>(
+        'subscriptions',
+        bytes: Uint8List(0),
+      );
       deviceBox = await Hive.openBox<String>('device', bytes: Uint8List(0));
       chatBox = await Hive.openBox<String>('chat', bytes: Uint8List(0));
     });
@@ -656,7 +662,9 @@ void main() {
       String? sharedText;
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [staffRemoteProvider.overrideWithValue(_FakeStaffRemote())],
+          overrides: [
+            staffRemoteProvider.overrideWithValue(_FakeStaffRemote()),
+          ],
           child: MaterialApp(
             theme: ZadTheme.light(),
             locale: const Locale('ar'),

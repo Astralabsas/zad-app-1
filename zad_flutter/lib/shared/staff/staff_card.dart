@@ -110,7 +110,9 @@ class StaffCard extends ConsumerWidget {
                 const SizedBox(height: ZadSpacing.sm),
                 Text(
                   l.fdlInviteLinkLabel,
-                  style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
+                  style: ZadType.labelMedium.copyWith(
+                    color: ZadColors.inkMuted,
+                  ),
                 ),
                 const SizedBox(height: ZadSpacing.xs),
                 SelectableText(

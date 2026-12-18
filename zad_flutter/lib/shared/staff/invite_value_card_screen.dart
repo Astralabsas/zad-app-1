@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_art_loading.dart';
@@ -41,7 +41,7 @@ class InviteCardTrip {
   });
 
   /// Parses a trip object from `zad-invite-card`.
-  factory InviteCardTrip.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final rawAt = json['at'];
     return InviteCardTrip(
       id: json['id'] as String? ?? '',
@@ -98,7 +98,7 @@ class InviteCardPreview {
   });
 
   /// Parses a preview JSON response.
-  factory InviteCardPreview.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final rawTrips = json['trips'];
     final parsedTrips = <InviteCardTrip>[
       if (rawTrips is List<dynamic>)
@@ -150,7 +150,7 @@ class InviteCardTripResponse {
   });
 
   /// Parses the JSON body from `zad-invite-card`.
-  factory InviteCardTripResponse.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       InviteCardTripResponse(
         tripId: json['trip_id'] as String? ?? '',
         action: json['action'] as String? ?? '',
@@ -176,7 +176,8 @@ class InviteCardException implements Exception {
   /// Creates an exception with a server/network reason code.
   const new(this.reason);
 
-  /// Reason code (e.g. `bad_code`, `rate_limited`, `feature_disabled`, `offline`).
+  /// Reason code (e.g. `bad_code`, `rate_limited`, `feature_disabled`,
+  /// `offline`).
   final String reason;
 
   @override
@@ -208,9 +209,10 @@ class HttpInviteCardRemote implements InviteCardRemote {
   final String _supabaseUrl;
   final String _anonKey;
 
-  Uri get _endpoint => Uri.parse(
-    '${_supabaseUrl.replaceAll(RegExp(r'/+$'), '')}/functions/v1/zad-invite-card',
-  );
+  Uri get _endpoint {
+    final base = _supabaseUrl.replaceAll(RegExp(r'/+$'), '');
+    return Uri.parse('$base/functions/v1/zad-invite-card');
+  }
 
   Map<String, String> get _headers => <String, String>{
     'Content-Type': 'application/json',
@@ -701,7 +703,7 @@ class _TripPreviewTile extends StatelessWidget {
           const SizedBox(height: ZadSpacing.md),
           if (approved)
             Chip(
-              avatar: Icon(
+              avatar: const Icon(
                 Icons.check_circle_outline,
                 size: 18,
                 color: ZadColors.green800,
