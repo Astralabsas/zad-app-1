@@ -30,18 +30,101 @@ final pharmacySelectedMemberProvider =
       PharmacySelectedMember.new,
     );
 
-/// The other members of the customer's family, none when there is no family.
+/// The selection key for [member] in [pharmacySelectedMemberProvider].
+String pharmacyMemberTabKey(FamilyMember member) {
+  if (member.userId.isNotEmpty) return member.userId;
+  if (member.id.isNotEmpty) return 'member:${member.id}';
+  return 'person:${member.alias.trim().toLowerCase()}';
+}
+
+/// Whether [item] targets another relative tab via `familyMemberId` or
+/// `forPerson` rather than staying in the customer's own list.
+bool isRelativeMedicine(Medicine item, List<FamilyMember> others) {
+  final famId = item.familyMemberId?.trim() ?? '';
+  final person = item.forPerson?.trim() ?? '';
+  if (famId.isEmpty && person.isEmpty) return false;
+  return others.any((m) => medicineBelongsToMember(item, m));
+}
+
+/// Combines linked family members (excluding the signed-in user) with
+/// synthetic [FamilyMember] tabs for non-account relatives referenced by
+/// `familyMemberId` or `forPerson` on [items].
+List<FamilyMember> collectPharmacyOtherMembers({
+  required Family? family,
+  required String? currentUserId,
+  required Iterable<Medicine> items,
+}) {
+  final members = <FamilyMember>[];
+  FamilyMember? me;
+  if (family != null) {
+    for (final m in family.members) {
+      if (m.userId.isNotEmpty && m.userId == currentUserId) {
+        me = m;
+      } else if (m.userId != currentUserId) {
+        members.add(m);
+      }
+    }
+  }
+  final meAlias = me?.alias.trim().toLowerCase() ?? '';
+  for (final item in items) {
+    final famId = item.familyMemberId?.trim() ?? '';
+    final person = item.forPerson?.trim() ?? '';
+    if (famId.isEmpty && person.isEmpty) continue;
+    if (me != null) {
+      if (famId.isNotEmpty && famId == me.id) continue;
+      if (famId.isEmpty &&
+          person.isNotEmpty &&
+          meAlias.isNotEmpty &&
+          person.toLowerCase() == meAlias) {
+        continue;
+      }
+    }
+    if (members.any((m) => medicineBelongsToMember(item, m))) continue;
+    final personKey = person.toLowerCase();
+    final existingIdx = members.indexWhere((m) {
+      if (m.userId.isNotEmpty) return false;
+      if (famId.isNotEmpty && m.id == famId) return true;
+      return personKey.isNotEmpty && m.alias.trim().toLowerCase() == personKey;
+    });
+    if (existingIdx >= 0) {
+      final prev = members[existingIdx];
+      members[existingIdx] = FamilyMember(
+        id: prev.id.isNotEmpty ? prev.id : famId,
+        userId: prev.userId,
+        role: prev.role,
+        alias: prev.alias.isNotEmpty ? prev.alias : person,
+      );
+      continue;
+    }
+    members.add(
+      FamilyMember(
+        id: famId,
+        userId: '',
+        role: FamilyRole.member,
+        alias: person,
+      ),
+    );
+  }
+  return members;
+}
+
+/// The other members of the customer's family plus non-account relatives.
 final Provider<List<FamilyMember>> pharmacyOtherMembersProvider =
     Provider<List<FamilyMember>>((ref) {
       final view = ref.watch(familyControllerProvider);
-      final family = view.family;
-      if (family == null || family.members.length < 2) {
-        return const <FamilyMember>[];
+      final remoteItems =
+          ref.watch(familyPharmacyItemsProvider).value ?? const <Medicine>[];
+      var ownItems = const <Medicine>[];
+      try {
+        ownItems = ref.watch(pharmacyControllerProvider).medicines;
+      } on Object {
+        // No store in a minimal provider test.
       }
-      return <FamilyMember>[
-        for (final m in family.members)
-          if (m.userId != view.userId) m,
-      ];
+      return collectPharmacyOtherMembers(
+        family: view.family,
+        currentUserId: view.userId,
+        items: <Medicine>[...remoteItems, ...ownItems],
+      );
     });
 
 /// Whether the customer is the family head.
@@ -71,13 +154,18 @@ bool medicineBelongsToMember(Medicine item, FamilyMember member) {
 final FutureProvider<List<Medicine>> familyPharmacyItemsProvider =
     FutureProvider.autoDispose<List<Medicine>>((ref) async {
       ref.watch(pharmacySyncVersionProvider);
-      final rows = await ref
-          .watch(supabaseClientProvider)
-          .from('zad_pharmacy_items')
-          .select();
-      return <Medicine>[
-        for (final r in rows) Medicine.fromJson(Map<String, dynamic>.from(r)),
-      ];
+      try {
+        final rows = await ref
+            .watch(supabaseClientProvider)
+            .from('zad_pharmacy_items')
+            .select();
+        return <Medicine>[
+          for (final r in rows) Medicine.fromJson(Map<String, dynamic>.from(r)),
+        ];
+      } on Object {
+        // No Supabase client (a unit test) or transient read failure.
+        return const <Medicine>[];
+      }
     });
 
 /// A member's taken doses by medicine, as the instants they were recorded

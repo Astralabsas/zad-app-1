@@ -267,9 +267,10 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
           await ref.read(locationSourceProvider).openSettings();
           return;
         case ZadStatusKind.notifications:
-          await ref.read(locationSourceProvider).openSettings();
+          await ZadScreens.openNotificationSettings(ref);
           return;
         case ZadStatusKind.battery:
+          await ref.read(locationSourceProvider).openSettings();
           return;
       }
     } on Object {

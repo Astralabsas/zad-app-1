@@ -148,4 +148,9 @@ void main() {
     await frames();
     expect(went, <String>['pharmacy']);
   });
+
+  test('house map exposes emergency, prayer and places', () {
+    final mapIds = ids(zadHouseMapEntries);
+    expect(mapIds, containsAll(<String>['emergency', 'prayer', 'places']));
+  });
 }

@@ -76,6 +76,19 @@ class _Settings extends SettingsController {
   SettingsView build() => const SettingsView();
 }
 
+class _RecordingSettings extends SettingsController {
+  final List<double> saved = <double>[];
+
+  @override
+  SettingsView build() => const SettingsView();
+
+  @override
+  Future<bool> setMonthlyLimit(double limit) async {
+    saved.add(limit);
+    return true;
+  }
+}
+
 class _Budget extends BudgetController {
   @override
   BudgetView build() => const BudgetView();
@@ -175,6 +188,7 @@ void main() {
     WidgetTester tester,
     Widget home, {
     List<Override> extra = const <Override>[],
+    SettingsController Function()? settings,
     Size size = const Size(360, 640),
   }) async {
     await loadZadFonts();
@@ -192,7 +206,7 @@ void main() {
           nowProvider.overrideWithValue(() => DateTime.utc(2026, 11, 30, 12)),
           accountCountryProvider.overrideWithValue('EG'),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
-          settingsControllerProvider.overrideWith(_Settings.new),
+          settingsControllerProvider.overrideWith(settings ?? _Settings.new),
           budgetControllerProvider.overrideWith(_Budget.new),
           bankAccessControllerProvider.overrideWith(_Bank.new),
           sessionControllerProvider.overrideWith(_Session.new),
@@ -274,6 +288,32 @@ void main() {
     await tester.tap(find.text('تمام'));
     await tester.pumpAndSettle();
     await scrollThrough(tester);
+  });
+
+  testWidgets('payment budget validates input and accepts Arabic digits', (
+    tester,
+  ) async {
+    final settings = _RecordingSettings();
+    await pump(
+      tester,
+      const PaymentAndBudgetScreen(),
+      settings: () => settings,
+    );
+    await tester.tap(find.byTooltip('Edit Budget'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '0');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(settings.saved, isEmpty);
+    expect(find.text('المبلغ لازم يكون رقم موجب'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '٥٠٠٠');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(settings.saved, <double>[5000]);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('a customer sees the bank state, not the parser test', (

@@ -13,6 +13,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_alarm_hint.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_dose_rows.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_family_state.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_medicine_card.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_overview.dart';
@@ -33,12 +34,16 @@ class PharmacyOwnSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final view = ref.watch(pharmacyControllerProvider);
+    final others = ref.watch(pharmacyOtherMembersProvider);
     final now = ref.read(nowProvider)();
     final zone = ref.watch(accountTimeZoneProvider);
     final today = DateTime.utc(now.year, now.month, now.day);
     int? daysTo(Medicine m) => m.expiryDate?.difference(today).inDays;
 
-    final medicines = <Medicine>[...view.medicines]
+    final medicines = <Medicine>[
+      for (final m in view.medicines)
+        if (!isRelativeMedicine(m, others)) m,
+    ]
       ..sort((a, b) {
         // Finished courses go last: they are history, not today's care.
         if (a.isFinishedCourse != b.isFinishedCourse) {
@@ -61,6 +66,10 @@ class PharmacyOwnSection extends ConsumerWidget {
       budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
     );
     final periodRows = ref.watch(transactionsControllerProvider).rows;
+    final ownToday = <DoseSlot>[
+      for (final s in view.today)
+        if (!isRelativeMedicine(s.medicine, others)) s,
+    ];
     final cost = pharmacyMonthlyCost(medicines, periodRows);
     // No price anywhere (boxes at zero, no health spending): the card is
     // hidden rather than showing a 0.
@@ -89,20 +98,20 @@ class PharmacyOwnSection extends ConsumerWidget {
           expiringSoon: expiringSoon,
           daysTo: daysTo,
         ),
-        if (view.today.isNotEmpty || medicines.isNotEmpty) ...<Widget>[
+        if (ownToday.isNotEmpty || medicines.isNotEmpty) ...<Widget>[
           const SizedBox(height: ZadSpacing.lg),
           Text(
             l.phDosesToday,
             style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
           ),
           const SizedBox(height: ZadSpacing.sm),
-          for (final slot in view.today) ...<Widget>[
+          for (final slot in ownToday) ...<Widget>[
             OwnDoseRow(slot: slot),
             const SizedBox(height: ZadSpacing.sm),
           ],
           // A heading over nothing read as a broken screen (2026-10-10: three
           // medicines, a cost, and a blank «جرعات النهارده»).
-          if (view.today.isEmpty)
+          if (ownToday.isEmpty)
             Text(
               medicines.any((m) => m.doseTimes.isNotEmpty)
                   ? l.phNoDosesLeft
@@ -130,7 +139,7 @@ class PharmacyOwnSection extends ConsumerWidget {
               medicine: medicine,
               daysToExpiry: daysTo(medicine),
               slots: <DoseSlot>[
-                for (final s in view.today)
+                for (final s in ownToday)
                   if (s.medicine.id == medicine.id) s,
               ],
               now: now,

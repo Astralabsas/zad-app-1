@@ -477,9 +477,9 @@ class ProfileScreen extends ConsumerWidget {
     }
   }
 
-  /// Kotlin's `NewLifeGoalDialog`: the goal goes to زاد as a chat message,
-  /// which records it with set_life_goal and breaks it into tasks.
+  /// Kotlin's `NewLifeGoalDialog`: the goal goes to زاد as a chat message.
   Future<void> _newGoal(BuildContext context, WidgetRef ref) async {
+    final languageCode = Localizations.localeOf(context).languageCode;
     final goal = await showDialog<(String, String, String)>(
       context: context,
       builder: (_) => _NewGoalDialog(
@@ -488,16 +488,48 @@ class ProfileScreen extends ConsumerWidget {
     );
     if (goal == null || !context.mounted) return;
     final (title, metric, deadline) = goal;
-    final message = StringBuffer('سجل هدف جديد باسم «$title»');
-    if (metric.isNotEmpty) message.write(' والمقياس هو $metric');
-    if (deadline.isNotEmpty) message.write(' والاستحقاق بتاريخ $deadline');
-    message.write(
-      ' — وسجّله بـ set_life_goal وبعدين فكّكه لمهام متكررة بـ schedule_task '
-      'واربط كل مهمة بيه.',
+    final prompt = composeNewGoalPrompt(
+      languageCode: languageCode,
+      title: title,
+      metric: metric,
+      deadline: deadline,
     );
-    unawaited(ref.read(chatControllerProvider.notifier).send('$message'));
+    unawaited(ref.read(chatControllerProvider.notifier).send(prompt));
     ref.read(shellNavigationProvider.notifier).open(ShellTab.chat);
     Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+}
+
+/// Composes a user-facing prompt for a new goal in [languageCode].
+String composeNewGoalPrompt({
+  required String languageCode,
+  required String title,
+  String metric = '',
+  String deadline = '',
+}) {
+  final m = metric.trim();
+  final d = deadline.trim();
+  switch (languageCode) {
+    case 'en':
+      final b = StringBuffer('Add a new goal: "$title"');
+      if (m.isNotEmpty) b.write(', metric: $m');
+      if (d.isNotEmpty) b.write(', target date: $d');
+      b.write(', and break it down into recurring steps or tasks for me.');
+      return '$b';
+    case 'tr':
+      final b = StringBuffer('Yeni bir hedef ekle: "$title"');
+      if (m.isNotEmpty) b.write(', ölçüt: $m');
+      if (d.isNotEmpty) b.write(', hedef tarih: $d');
+      b.write(', ve bunu benim için düzenli görevlere böl.');
+      return '$b';
+    default:
+      // l10n: data-begin
+      final b = StringBuffer('أضف لي هدفاً جديداً: «$title»');
+      if (m.isNotEmpty) b.write('، والمقياس: $m');
+      if (d.isNotEmpty) b.write('، والموعد المستهدف: $d');
+      b.write('، وقسّمه إلى خطوات ومهام متكررة تناسبني.');
+      // l10n: data-end
+      return '$b';
   }
 }
 

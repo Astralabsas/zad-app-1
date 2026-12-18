@@ -20,6 +20,8 @@ import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_medicine_card.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_strips.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
+import 'package:zad/shared/pharmacy/data/pharmacy_repository.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -93,6 +95,18 @@ class MemberDoseRow extends ConsumerWidget {
   }
 
   Future<void> _take(BuildContext context, WidgetRef ref) async {
+    if (member.userId.isEmpty) {
+      await ref.read(pharmacyControllerProvider.notifier).take(slot);
+      ref.read(familyTakenDosesProvider.notifier).mark(slot);
+      if (slot.medicine.userId.isNotEmpty) {
+        ref
+          ..invalidate(familyPharmacyItemsProvider)
+          ..invalidate(memberDoseRecordsProvider(slot.medicine.userId));
+      } else {
+        ref.invalidate(familyPharmacyItemsProvider);
+      }
+      return;
+    }
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l = context.l10n;
     final target =
@@ -204,14 +218,36 @@ class MemberMedicineCard extends ConsumerWidget {
                       own: false,
                       initial: medicine,
                       title: l.phEditTitle(medicine.name),
-                      onSave: (d) => saveMemberMedicine(
-                        ref,
-                        target: medicine.userId.isNotEmpty
-                            ? medicine.userId
-                            : member.userId,
-                        item: medicine,
-                        draft: d,
-                      ),
+                      onSave: (d) async {
+                        if (member.userId.isEmpty) {
+                          final repo = ref.read(pharmacyRepositoryProvider);
+                          await repo.update(
+                            medicine.copyWith(
+                              name: d.name.trim(),
+                              dosage: d.dosage?.trim(),
+                              unit: d.unit,
+                              dailyDoseCount: d.dailyDoseCount,
+                              doseTimesRaw: d.doseTimes,
+                              unitsPerDose: d.unitsPerDose,
+                              expiryDate: d.expiry,
+                            ),
+                          );
+                          await repo.confirmQuantity(medicine.id, d.quantity);
+                          await ref
+                              .read(pharmacyControllerProvider.notifier)
+                              .refresh();
+                          ref.invalidate(familyPharmacyItemsProvider);
+                          return null;
+                        }
+                        return await saveMemberMedicine(
+                          ref,
+                          target: medicine.userId.isNotEmpty
+                              ? medicine.userId
+                              : member.userId,
+                          item: medicine,
+                          draft: d,
+                        );
+                      },
                     ),
                   ),
                   icon: const Icon(Icons.edit_outlined, size: 18),

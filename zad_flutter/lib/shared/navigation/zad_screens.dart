@@ -233,6 +233,9 @@ abstract final class ZadScreens {
   static late Future<void> Function(BuildContext context)
   showHealthContextScreen;
 
+  /// «اعرف الدوا».
+  static late OpenScreen showMedicineScanHome;
+
   // ── prices
   /// أسعار الناس.
   static late OpenScreen showPricesScreen;
@@ -243,6 +246,9 @@ abstract final class ZadScreens {
 
   /// The market and currency sheet.
   static late OpenScreen showRegionalSheet;
+
+  /// تنبيهات المساعد الذكي.
+  static late OpenScreen showAssistantAlertsScreen;
 
   // ── savings
   /// The family savings.
@@ -313,6 +319,9 @@ abstract final class ZadScreens {
   /// Shows the system's notification prompt — or the system settings when
   /// it was refused for good; whether they are on afterwards.
   static late Future<bool> Function(WidgetRef ref) askNotifications;
+
+  /// Opens the system settings where notifications can be managed.
+  static late Future<void> Function(WidgetRef ref) openNotificationSettings;
 
   /// The talk-to-Zad sheet.
   static late OpenScreen showVoiceSheet;

@@ -754,6 +754,8 @@ String _drawerFamilyMembers(ZadL10n l) => l.drawerFamilyMembers;
 String _drawerReceipt(ZadL10n l) => l.drawerReceipt;
 String _drawerSavings(ZadL10n l) => l.drawerSavings;
 String _drawerSettings(ZadL10n l) => l.profileSettingsTitle;
+String _drawerEmergency(ZadL10n l) => l.emergencyCardTitle;
+String _drawerPrayer(ZadL10n l) => l.prayerTitle;
 String _drawerFamilyChat(ZadL10n l) => l.familyChatCardTitle;
 String _drawerStatement(ZadL10n l) => l.sectionStatement;
 String _wLabel(ZadL10n l, ZadWorld w) => w.label(l);
@@ -894,6 +896,13 @@ const List<ZadDrawerEntry> zadHouseMapEntries = <ZadDrawerEntry>[
     accent: ZadSectionAccent.amber,
     group: _roomFamily,
   ),
+  ZadDrawerEntry(
+    id: 'emergency',
+    icon: Icons.medical_services_outlined,
+    label: _drawerEmergency,
+    accent: ZadSectionAccent.rose,
+    group: _roomFamily,
+  ),
   // زاد
   ZadDrawerEntry(
     id: 'assistant',
@@ -921,6 +930,20 @@ const List<ZadDrawerEntry> zadHouseMapEntries = <ZadDrawerEntry>[
     icon: Icons.park,
     label: _drawerTasbiha,
     accent: ZadSectionAccent.green,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'prayer',
+    icon: Icons.mosque,
+    label: _drawerPrayer,
+    accent: ZadSectionAccent.violet,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'places',
+    icon: Icons.place,
+    label: _drawerPlaces,
+    accent: ZadSectionAccent.rose,
     group: _drawerGroupZad,
   ),
   ZadDrawerEntry(

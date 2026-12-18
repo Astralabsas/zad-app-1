@@ -116,6 +116,7 @@ class ZadFourTabBar extends StatelessWidget {
     required this.current,
     required this.onNavigate,
     required this.onOpenChat,
+    this.onOpenCamera,
     super.key,
   });
 
@@ -127,6 +128,9 @@ class ZadFourTabBar extends StatelessWidget {
 
   /// The centre button: the existing chat.
   final VoidCallback onOpenChat;
+
+  /// Optional compact camera action beside the centre button.
+  final VoidCallback? onOpenCamera;
 
   Widget _tab(BuildContext context, ZadNavDestination tab) {
     final selected = tab == current;
@@ -163,6 +167,7 @@ class ZadFourTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final hasCamera = onOpenCamera != null;
     return SafeArea(
       top: false,
       child: SizedBox(
@@ -189,7 +194,7 @@ class ZadFourTabBar extends StatelessWidget {
                   children: <Widget>[
                     _tab(context, fourTabOrder[0]),
                     _tab(context, fourTabOrder[1]),
-                    const SizedBox(width: 76),
+                    SizedBox(width: hasCamera ? 116 : 76),
                     _tab(context, fourTabOrder[2]),
                     _tab(context, fourTabOrder[3]),
                   ],
@@ -198,33 +203,74 @@ class ZadFourTabBar extends StatelessWidget {
             ),
             Positioned(
               top: 0,
-              child: Semantics(
-                button: true,
-                label: l.navFourAskZad,
-                child: GestureDetector(
-                  key: const ValueKey<String>('four-tab-centre'),
-                  onTap: onOpenChat,
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: ZadColors.hero,
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: ZadColors.green800.withValues(alpha: 0.3),
-                          blurRadius: 14,
-                          offset: const Offset(0, 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Semantics(
+                    button: true,
+                    label: l.navFourAskZad,
+                    child: GestureDetector(
+                      key: const ValueKey<String>('four-tab-centre'),
+                      onTap: onOpenChat,
+                      child: Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: ZadColors.hero,
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: ZadColors.green800.withValues(alpha: 0.3),
+                              blurRadius: 14,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.auto_awesome_rounded,
-                      color: Colors.white,
-                      size: 30,
+                        child: const Icon(
+                          Icons.auto_awesome_rounded,
+                          color: Colors.white,
+                          size: 30,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  if (hasCamera) ...<Widget>[
+                    const SizedBox(width: 8),
+                    Semantics(
+                      button: true,
+                      label: l.navCamera,
+                      child: GestureDetector(
+                        key: const ValueKey<String>('four-tab-camera'),
+                        onTap: onOpenCamera,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                            border: Border.all(
+                              color: ZadColors.green700.withValues(alpha: 0.35),
+                            ),
+                            boxShadow: <BoxShadow>[
+                              BoxShadow(
+                                color: ZadColors.green800.withValues(
+                                  alpha: 0.2,
+                                ),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt_rounded,
+                            color: ZadColors.green700,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],

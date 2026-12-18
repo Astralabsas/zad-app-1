@@ -56,6 +56,7 @@ import 'package:zad/features/obligations/application/obligations_controller.dart
 import 'package:zad/features/obligations/domain/obligation.dart';
 import 'package:zad/features/obligations/presentation/obligations_section.dart';
 import 'package:zad/features/paywall/presentation/paywall_screen.dart';
+import 'package:zad/features/pharmacy/presentation/medicine_scan_home.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_radar_screen.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_view.dart';
 import 'package:zad/features/places/presentation/keep_alive_guide.dart';
@@ -65,6 +66,7 @@ import 'package:zad/features/prices/presentation/live_market_ticker.dart';
 import 'package:zad/features/prices/presentation/prices_screen.dart';
 import 'package:zad/features/private_space/presentation/private_space_screen.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
+import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
 import 'package:zad/features/proposals/presentation/proposals_screen.dart';
 import 'package:zad/features/recipes/presentation/home_chef_section.dart';
 import 'package:zad/features/recipes/presentation/recipes_view.dart';
@@ -98,6 +100,7 @@ void wireScreens() {
   ZadScreens.showPrayerScreen = showPrayerScreen;
   ZadScreens.showPrivateSpaceScreen = showPrivateSpaceScreen;
   ZadScreens.showHealthContextScreen = showHealthContextScreen;
+  ZadScreens.showMedicineScanHome = showMedicineScanHome;
   ZadScreens.showPharmacyRadar = showPharmacyRadar;
   ZadScreens.showMyPlaces = (c) =>
       showPlacesOffers(c, PlacesOffersSection.places);
@@ -155,6 +158,7 @@ void wireScreens() {
   ZadScreens.showAddMedicineSheet = showAddMedicineSheet;
   ZadScreens.showPricesScreen = showPricesScreen;
   ZadScreens.showProfileScreen = showProfileScreen;
+  ZadScreens.showAssistantAlertsScreen = showAssistantAlertsScreen;
   ZadScreens.showRegionalSheet = showRegionalSheet;
   ZadScreens.showFamilySavingsScreen = showFamilySavingsScreen;
   ZadScreens.openZadCamera = openZadCamera;
@@ -186,6 +190,8 @@ void wireScreens() {
     }
     return await permission.request() == AlertPermission.granted;
   };
+  ZadScreens.openNotificationSettings = (ref) =>
+      ref.read(notificationPermissionProvider).openSettings();
   ZadScreens.showCashExpenseSheet = showCashExpenseSheet;
   ZadScreens.worldScreen = _worldScreen;
 }

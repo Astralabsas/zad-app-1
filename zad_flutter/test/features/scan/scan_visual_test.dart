@@ -237,6 +237,7 @@ void main() {
     await openFrom(tester, (c, _) => showZadCameraSheet(c));
     fits(tester);
     expect(find.text('زاد الذكي بالكاميرا'), findsOneWidget);
+    expect(find.text('اعرف الدوا'), findsOneWidget);
     expect(tester.hasRunningAnimations, isFalse);
   });
 

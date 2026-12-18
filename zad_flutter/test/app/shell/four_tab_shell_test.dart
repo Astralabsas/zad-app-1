@@ -43,6 +43,11 @@ void main() {
     expect(placed.length, ZadWorld.values.length);
     expect(placed.toSet(), ZadWorld.values.toSet());
     expect(ZadWorld.values.length, 25);
+    expect(fourTabWorlds[ZadNavDestination.inventory], contains(ZadWorld.ph));
+    expect(
+      fourTabWorlds[ZadNavDestination.family],
+      isNot(contains(ZadWorld.ph)),
+    );
   });
 
   testWidgets('the bar has four tabs and the centre button', (tester) async {
@@ -69,6 +74,29 @@ void main() {
     expect(chat, 1);
     await tester.tap(find.byKey(const ValueKey<String>('tab-money')));
     expect(tapped, ZadNavDestination.money);
+    expect(find.byKey(const ValueKey<String>('four-tab-camera')), findsNothing);
+  });
+
+  testWidgets('the bar renders a compact camera action when provided', (
+    tester,
+  ) async {
+    var camera = 0;
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          bottomNavigationBar: ZadFourTabBar(
+            current: ZadNavDestination.home,
+            onNavigate: (_) {},
+            onOpenChat: () {},
+            onOpenCamera: () => camera++,
+          ),
+        ),
+      ),
+    );
+    final cam = find.byKey(const ValueKey<String>('four-tab-camera'));
+    expect(cam, findsOneWidget);
+    await tester.tap(cam);
+    expect(camera, 1);
   });
 
   testWidgets('a hub lists its worlds and opens them through the wiring', (
@@ -116,6 +144,10 @@ void main() {
       }
       expect(find.byType(ZadBottomNavBar), on ? findsNothing : findsOneWidget);
       expect(find.byType(ZadFourTabBar), on ? findsOneWidget : findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('four-tab-camera')),
+        on ? findsOneWidget : findsNothing,
+      );
     });
   }
 }

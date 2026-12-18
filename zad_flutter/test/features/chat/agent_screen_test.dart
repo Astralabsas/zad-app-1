@@ -218,5 +218,111 @@ void main() {
       expect(openedChat, 1);
       expect(openedFamily, 0);
     });
+
+    testWidgets('obligations opens finances on tab 1', (tester) async {
+      final tabs = <int>[];
+      ZadScreens.showFinancesScreen = (_, {initialTab = 0}) async =>
+          tabs.add(initialTab);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, r, _) => Column(
+                children: <Widget>[
+                  TextButton(
+                    onPressed: () => openAgentScreen(
+                      context,
+                      r,
+                      const AgentAppCommand(
+                        screen: AgentScreen.budget,
+                        action: AgentScreenAction.open,
+                      ),
+                    ),
+                    child: const Text('budget'),
+                  ),
+                  TextButton(
+                    onPressed: () => openAgentScreen(
+                      context,
+                      r,
+                      const AgentAppCommand(
+                        screen: AgentScreen.obligations,
+                        action: AgentScreenAction.open,
+                      ),
+                    ),
+                    child: const Text('obligations'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('budget'));
+      await tester.tap(find.text('obligations'));
+      await tester.pump();
+      expect(tabs, <int>[0, 1]);
+    });
+
+    testWidgets('assistantAlerts opens showAssistantAlertsScreen', (
+      tester,
+    ) async {
+      var openedAlerts = 0;
+      var openedSettings = 0;
+      ZadScreens.showAssistantAlertsScreen = (_) async => openedAlerts++;
+      ZadScreens.showSettingsScreen = (_) async => openedSettings++;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, r, _) => TextButton(
+                onPressed: () => openAgentScreen(
+                  context,
+                  r,
+                  const AgentAppCommand(
+                    screen: AgentScreen.assistantAlerts,
+                    action: AgentScreenAction.open,
+                  ),
+                ),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pump();
+      expect(openedAlerts, 1);
+      expect(openedSettings, 0);
+    });
+
+    testWidgets('camera opens openZadCamera', (tester) async {
+      var openedCamera = 0;
+      var openedPantry = 0;
+      ZadScreens.openZadCamera = (_) async => openedCamera++;
+      ZadScreens.showPantryPhotoSheet = (_) async => openedPantry++;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, r, _) => TextButton(
+                onPressed: () => openAgentScreen(
+                  context,
+                  r,
+                  const AgentAppCommand(
+                    screen: AgentScreen.camera,
+                    action: AgentScreenAction.open,
+                  ),
+                ),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pump();
+      expect(openedCamera, 1);
+      expect(openedPantry, 0);
+    });
   });
 }

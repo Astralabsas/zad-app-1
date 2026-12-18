@@ -28,6 +28,7 @@ import 'package:zad/features/pharmacy/presentation/pharmacy_form_openers.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_member_cards.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -55,8 +56,8 @@ class FamilyTabs extends ConsumerWidget {
           for (final m in others)
             _Tab(
               label: m.alias.isEmpty ? l.phTabMember : m.alias,
-              on: selected == m.userId,
-              onTap: () => pick(m.userId),
+              on: selected == pharmacyMemberTabKey(m),
+              onTap: () => pick(pharmacyMemberTabKey(m)),
             ),
         ],
       ),
@@ -116,13 +117,25 @@ class FamilyMemberSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final head = ref.watch(isFamilyHeadProvider);
+    final isSynthetic = member.userId.isEmpty;
+    final canManage = head || isSynthetic;
     final items = ref.watch(familyPharmacyItemsProvider);
+    final ownItems = ref.watch(pharmacyControllerProvider).medicines;
     final now = ref.read(nowProvider)();
     final zone = ref.watch(accountTimeZoneProvider);
     final taken = ref.watch(familyTakenDosesProvider);
     final name = member.alias.isEmpty ? l.phMemberFallback : member.alias;
+    final byId = <String, Medicine>{
+      for (final i in items.value ?? const <Medicine>[]) i.id: i,
+    };
+    for (final m in ownItems) {
+      final hasRelative =
+          (m.familyMemberId?.trim().isNotEmpty ?? false) ||
+          (m.forPerson?.trim().isNotEmpty ?? false);
+      if (hasRelative) byId.putIfAbsent(m.id, () => m);
+    }
     final meds = <Medicine>[
-      for (final i in items.value ?? const <Medicine>[])
+      for (final i in byId.values)
         if (medicineBelongsToMember(i, member)) i,
     ]..sort((a, b) => a.name.compareTo(b.name));
     // The head's policy on the members' dose records, when it is live.
@@ -162,14 +175,14 @@ class FamilyMemberSection extends ConsumerWidget {
               const SizedBox(width: ZadSpacing.md),
               Expanded(
                 child: Text(
-                  head ? l.phHeadNote(name) : l.phReadOnlyNote(name),
+                  canManage ? l.phHeadNote(name) : l.phReadOnlyNote(name),
                   style: ZadType.bodySmall,
                 ),
               ),
             ],
           ),
         ),
-        if (head) ...<Widget>[
+        if (canManage) ...<Widget>[
           const SizedBox(height: ZadSpacing.sm),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -179,8 +192,34 @@ class FamilyMemberSection extends ConsumerWidget {
                   context,
                   own: false,
                   title: l.phAddFor(name),
-                  onSave: (d) =>
-                      saveMemberMedicine(ref, target: member.userId, draft: d),
+                  onSave: (d) async {
+                    if (isSynthetic) {
+                      await ref
+                          .read(pharmacyControllerProvider.notifier)
+                          .add(
+                            name: d.name,
+                            quantity: d.quantity,
+                            unit: d.unit,
+                            dailyDoseCount: d.dailyDoseCount,
+                            doseTimes: d.doseTimes.isEmpty ? null : d.doseTimes,
+                            expiryDate: d.expiry,
+                            dosage: d.dosage,
+                            familyMemberId: member.id.isEmpty
+                                ? null
+                                : member.id,
+                            forPerson: member.alias.isEmpty
+                                ? null
+                                : member.alias,
+                          );
+                      ref.invalidate(familyPharmacyItemsProvider);
+                      return null;
+                    }
+                    return await saveMemberMedicine(
+                      ref,
+                      target: member.userId,
+                      draft: d,
+                    );
+                  },
                 ),
               ),
               icon: const Icon(ZadIcons.add, size: 18),
@@ -218,7 +257,7 @@ class FamilyMemberSection extends ConsumerWidget {
               MemberDoseRow(
                 slot: s,
                 member: member,
-                head: head,
+                head: canManage,
                 taken: s.isTaken || taken.contains(FamilyTakenDoses.keyOf(s)),
                 knowsPast: knowsPast,
                 now: now,
@@ -236,7 +275,7 @@ class FamilyMemberSection extends ConsumerWidget {
             MemberMedicineCard(
               medicine: m,
               member: member,
-              head: head,
+              head: canManage,
               slots: <DoseSlot>[
                 for (final s in slots)
                   if (s.medicine.id == m.id)
