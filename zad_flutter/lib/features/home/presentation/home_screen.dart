@@ -67,19 +67,25 @@ import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/brain/data/home_signals_controller.dart';
+import 'package:zad/shared/brain/domain/home_signals.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/data/upcoming_outings.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
 import 'package:zad/shared/budget/domain/event_day_budget.dart';
 import 'package:zad/shared/budget/domain/spend_coverage.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
+import 'package:zad/shared/companion/application/go_bubble.dart';
 import 'package:zad/shared/day_close/presentation/close_day_sheet.dart';
 import 'package:zad/shared/family/domain/home_style.dart';
 import 'package:zad/shared/home_mode/home_mode.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/profile/application/call_name.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_week_card.dart';
@@ -122,20 +128,37 @@ class HomeScreen extends ConsumerWidget {
     }
 
     final mode = ref.watch(homeModeProvider);
+    final opens = _readOpens(ref);
+    void selectMode(HomeMode next) {
+      ref.read(homeModeProvider.notifier).set(next);
+      ref.read(homeModeSuggestedProvider.notifier).done();
+    }
+
     // «شكل زاد» (5.13): big icons, the top four sections, voice first.
     if (mode == HomeMode.simple) {
+      final topSections = topSectionsByOpens(
+        zadSections,
+        (s) => s.id,
+        opens,
+      );
       return SimpleHome(
         onOpenVoice: onOpenVoice,
         name: name,
+        mode: mode,
+        onModeChanged: selectMode,
+        glance: const HomeGlanceCard(),
         actions: <SimpleAction>[
-          for (final s in zadSections.take(4))
+          for (final s in topSections)
             SimpleAction(icon: s.icon, label: s.label(l10n), onTap: s.open),
         ],
       );
     }
 
+    final newNav = ref.watch(newNavEnabledProvider);
+
     // The blocks in groups: «الحالي» keeps the order it always had, «الذكي»
-    // puts what is urgent and today's first, then the money and the worlds.
+    // ranks dynamically from signals and recent usage (urgent first when
+    // active).
     final money = <Widget>[_Budget(view: view)];
     final urgent = <Widget>[
       _block(const AiAlertBannerSlot()),
@@ -147,7 +170,7 @@ class HomeScreen extends ConsumerWidget {
       _block(RescuePlanCard(currency: view.snapshot?.currency)),
     ];
     final worlds = <Widget>[
-      _block(const ZadAppearOnEntry(child: _WorldsCard())),
+      if (!newNav) _block(const ZadAppearOnEntry(child: _WorldsCard())),
     ];
     final today = <Widget>[
       _block(const GroceryPurchasePromptHost()),
@@ -168,7 +191,25 @@ class HomeScreen extends ConsumerWidget {
       _block(ZadSlots.savingsChallengeSlot()),
       _block(const UrgentRecipeSlot()),
     ];
-    final smartOrder = mode == HomeMode.smart;
+    final groupOrder = mode == HomeMode.smart
+        ? rankSmartHomeGroups(
+            signals: _readSignals(ref),
+            screenOpens: opens,
+            budgetThreat: view.snapshot?.threat,
+            hasCriticalItems: _hasCriticalItems(ref),
+          )
+        : const <HomeBlockGroup>[
+            HomeBlockGroup.money,
+            HomeBlockGroup.urgent,
+            HomeBlockGroup.worlds,
+            HomeBlockGroup.today,
+          ];
+    final groupWidgets = <HomeBlockGroup, List<Widget>>{
+      HomeBlockGroup.money: money,
+      HomeBlockGroup.urgent: urgent,
+      HomeBlockGroup.worlds: worlds,
+      HomeBlockGroup.today: today,
+    };
 
     return ZadWorldScaffold(
       world: ZadWorld.home,
@@ -220,12 +261,11 @@ class HomeScreen extends ConsumerWidget {
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate(<Widget>[
+              _block(HomeModeSwitcher(mode: mode, onChanged: selectMode)),
               _block(const HomeGlanceCard()),
               if (mode == HomeMode.current) _block(const HomeModeSuggestCard()),
               _block(const PrayerModeAskCard()),
-              ...smartOrder
-                  ? <Widget>[...urgent, ...today, ...money, ...worlds]
-                  : <Widget>[...money, ...urgent, ...worlds, ...today],
+              for (final group in groupOrder) ...groupWidgets[group]!,
               // 5. What Zad asks to be switched on or filled in. Below today's
               // blocks: a list of things that are off must not be the first
               // thing a customer meets.
@@ -283,6 +323,47 @@ class HomeScreen extends ConsumerWidget {
   /// block draws nothing.
   Widget _block(Widget child) =>
       ZadTrailingGap(gap: ZadSpacing.lg, child: child);
+
+  Map<String, int> _readOpens(WidgetRef ref) {
+    try {
+      return ref.watch(screenOpensProvider);
+    } on Object {
+      return const <String, int>{};
+    }
+  }
+
+  HomeSignals? _readSignals(WidgetRef ref) {
+    try {
+      return ref.watch(homeSignalsControllerProvider);
+    } on Object {
+      return null;
+    }
+  }
+
+  bool _hasCriticalItems(WidgetRef ref) {
+    try {
+      final hasPantry = ref.watch(
+        pantryControllerProvider.select(
+          (v) => v.shortages.any((s) => s.priority == ShoppingPriority.high),
+        ),
+      );
+      if (hasPantry) return true;
+      final today = ref.read(nowProvider)();
+      return ref.watch(
+        pharmacyControllerProvider.select(
+          (v) => v.medicines.any((m) {
+            if (m.isFinishedCourse) return false;
+            final exp = m.expiryDate;
+            return m.isOutOfStock ||
+                m.isRunningOut ||
+                (exp != null && exp.isBefore(today));
+          }),
+        ),
+      );
+    } on Object {
+      return false;
+    }
+  }
 
   /// What Zado says on a tap, from the one throttled engine (silent in kids
   /// mode, when switched off, and with reduced motion).
