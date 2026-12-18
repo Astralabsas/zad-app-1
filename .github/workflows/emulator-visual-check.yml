@@ -15,7 +15,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -28,6 +28,7 @@ jobs:
       - name: Free disk space
         run: |
           df -h / | tail -1
+          sudo rm -rf /usr/local/lib/node_modules /usr/share/miniconda /opt/az || true
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
             "$AGENT_TOOLSDIRECTORY/CodeQL" /usr/local/share/powershell /usr/share/swift || true
           df -h / | tail -1

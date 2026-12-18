@@ -1,13 +1,17 @@
-# HANDOFF — اقراه بدل ما تستكشف المشروع (حد أقصى ١٥ سطر، حدّثه كل كومِت)
+# HANDOFF — نقطة استئناف موحدة لأي جلسة جديدة (٢٠٢٦-١٢-١٨)
 
-> **٢٠٢٦-١٢-٠١: الحالة الحالية في [`HANDOFF_E25.md`](./HANDOFF_E25.md) (فرع `fix/affiliate-commission`). اللي تحت أقدم.**
-
-- **الفرع:** `feat/ux-onboarding-home-motion` (من `main`). الدمج في `main` بينشر على الإنتاج: بطلب المالك بس.
-- **الحالة (٢٠٢٦-١١-٢٩):** التطوير الخلفي اكتمل والفلاجات كلها مقفولة. شغل الواجهة شغال: U0 ✓، U1 وU4 كود خلص، **U3 (شات العيلة) بيتنفّذ**، U2 وU5 بعده.
-- **المسارات:** الواجهة `zad_flutter/lib/` · السيرفر `supabase/functions/` · الميجريشنز `supabase/migrations/` · تستات SQL `supabase/sql/tests/`.
-- **الخطة:** `docs/agent/ZAD_FAMILY_PLAN.md` قسم «دلوقتي» بس · الواجهة `UI_OVERHAUL_STATUS.md` · تفاصيل المحرك `ENGINE_REFERENCE.md` (بالطلب).
-- **الباب الوحيد للكتابة:** `zad_commit_intent`. مفيش منطق أعمال في Dart. أي RPC/ميجريشن جديد يتوصّل بشاشة في نفس الـPR.
-- **قاعدة العمّال:** ٢ كحد أقصى (واحد Haiku للتحقق + واحد Sonnet للبناء، والتاني Haiku كشّاف عند الحاجة).
-- **التحقق:** ملف التست المستهدف بس، **ممنوع `flutter test` الكامل محلياً** (الـCI بيعمله). `flutter analyze` على الملفات المتغيرة. اقرا `EXIT=` الحقيقي.
-- **الانتظار:** مراقبة واحدة في الخلفية، من غير polling ومن غير تقارير مكررة.
-- **الفخاخ:** الأدوات (deno/flutter) مش دايماً موجودة؛ ماتـ`apply_migration` بإيدك؛ ارفع الفرع بعد كل كومِت.
+- **الفرع الأساسي (`main`):** أحدث دمج يشمل `#1272`–`#1276`، `#1278`، `#1279` + إصلاح ديسك وتزامن المحاكي في `.github/workflows/emulator-visual-check.yml`.
+- **أبرز ما اندمج في `main`:**
+  - `PR #1275`: قاطع ميزانية جوجل `$9.00` من `$10.00` (`budgetGuard.ts` + `20261233030000_google_budget_guard.sql`، مسار مجاني `10 Gemini + 10 Groq` أولاً، بوابة Rewarded Ad واستثناء رعاية العيلة) + `retention-days: 5` لـ CI.
+  - `PR #1276`: `5.2b` تنظيف الـ 4 تبويبات خلف `ZAD_NEW_NAV` + `5.13b` مبدّل الأوضاع بضغطة وترتيب ذكي وتلميح الجد/الجدة.
+  - `PR #1278`: `4.23` (`askWhenUnsure.ts`, `ZAD_ASK_UNSURE`) + `4.28` (`weeklyPredictor.ts`, `ZAD_WEEKLY_PREDICT`) + `5.12` (`log_glucose_reading`).
+  - `PR #1279`: `4.1` (`decisionCard.ts`) + `4.3` (`optionImpact.ts`) + `4.5` (`acceptSummary`) + `4.8` (`nearPlace.ts`) + `4.19` (`cityContext.ts`).
+- **PRs مفتوحة الآن (راجع CI وادمج لو خضراء):**
+  - `PR #1277` (`feat/value-first-invite` — `5.5` الدعوة بالفايدة، `ZAD_VALUE_INVITE`): فحص Edge/SQL أخضر، وإصلاحات Flutter مدفوعة (`ef98a6a53`).
+  - `PR #1280` (`feat/companion-outfit-510` — `5.10` محرر لبس الرفيق + اختبارات الطبقات): إصلاح المحلل مدفوع (`bba973644`).
+- **المتبقي بالترتيب لأي جلسة جديدة:**
+  1. راجع `gh pr checks 1277` و`gh pr checks 1280` وادمجهم لو خضر + لو فرع `5.7` (`explainer-video`) مرفوع افتح له PR.
+  2. شغّل `Emulator visual check` (`0.1`) بعد إصلاح الديسك (`emulator-visual-check.yml`)، ولو الـ Artifacts ممتلئة امسح القديم via `gh api`.
+  3. استكمل `5.7` (فيديو HyperFrames إذا لم يُدمج بعد)، ثم `5.3`/`5.4` (أول تشغيل `<3m` ومراجعة iOS)، ثم `6.1`/`6.2` (بعد شهر من داتا `usage_ledger`).
+  4. بوابات خارج الكود للمالك: `1.12` (OIDC)، `6.3`، `7.1`، `7.2`، `4.8` (سياسة الموقع في Play)، وتفعيل فلاجات `PRODUCTION_FLAGS_CHECKLIST.md` بالتدريج.
+- **قواعد وثوابت البيئة:** **Zero Local Builds** (ممنوع `flutter build` محلياً؛ `flutter` غير مثبت في الحاوية ويعمل عبر `flutter-pr-check.yml`). الـ Deno في `~/.deno/bin/deno`. الباب الواحد `zad_commit_intent`. جميع الفلاجات الجديدة مقفولة افتراضياً.
