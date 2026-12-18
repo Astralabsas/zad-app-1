@@ -20,31 +20,31 @@ Future<void> _openSheet(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MediaQuery(
-      data: const MediaQueryData(disableAnimations: true),
-      child: MaterialApp(
-        theme: ZadTheme.light(),
-        locale: locale,
-        localizationsDelegates: ZadL10n.localizationsDelegates,
-        supportedLocales: ZadL10n.supportedLocales,
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () => showPaywallCancelSheet(
-                context,
-                openUrl: openUrl,
-                onOpenSupport: onOpenSupport,
-              ),
-              child: const Text('open'),
+    MaterialApp(
+      theme: ZadTheme.light(),
+      locale: locale,
+      localizationsDelegates: ZadL10n.localizationsDelegates,
+      supportedLocales: ZadL10n.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => showPaywallCancelSheet(
+              context,
+              openUrl: openUrl,
+              onOpenSupport: onOpenSupport,
             ),
+            child: const Text('open'),
           ),
         ),
       ),
     ),
   );
   await tester.tap(find.text('open'));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -97,10 +97,13 @@ void main() {
           return true;
         },
       );
-      await tester.tap(
-        find.byKey(const ValueKey<String>('paywall-cancel-open-play')),
+      final playButton = find.byKey(
+        const ValueKey<String>('paywall-cancel-open-play'),
       );
-      await tester.pump();
+      await tester.ensureVisible(playButton);
+      await tester.pumpAndSettle();
+      await tester.tap(playButton);
+      await tester.pumpAndSettle();
       expect(
         opened,
         <Uri>[Uri.parse('https://play.google.com/store/account/subscriptions')],
@@ -116,10 +119,13 @@ void main() {
         locale: const Locale('en'),
         openUrl: (_) async => false,
       );
-      await tester.tap(
-        find.byKey(const ValueKey<String>('paywall-cancel-open-play')),
+      final playButton = find.byKey(
+        const ValueKey<String>('paywall-cancel-open-play'),
       );
-      await tester.pump();
+      await tester.ensureVisible(playButton);
+      await tester.pumpAndSettle();
+      await tester.tap(playButton);
+      await tester.pumpAndSettle();
       expect(find.byType(SnackBar), findsOneWidget);
       expect(
         find.byWidgetPredicate(
@@ -141,10 +147,13 @@ void main() {
         locale: const Locale('en'),
         onOpenSupport: () => supportTapped++,
       );
-      await tester.tap(
-        find.byKey(const ValueKey<String>('paywall-cancel-open-support')),
+      final supportButton = find.byKey(
+        const ValueKey<String>('paywall-cancel-open-support'),
       );
-      await tester.pump();
+      await tester.ensureVisible(supportButton);
+      await tester.pumpAndSettle();
+      await tester.tap(supportButton);
+      await tester.pumpAndSettle();
       expect(supportTapped, 1);
     },
   );
@@ -162,15 +171,16 @@ void main() {
             ...quietOrbOverrides,
             adsAllowedProvider.overrideWithValue(false),
           ],
-          child: MediaQuery(
-            data: const MediaQueryData(disableAnimations: true),
-            child: MaterialApp(
-              theme: ZadTheme.light(),
-              locale: const Locale('ar'),
-              localizationsDelegates: ZadL10n.localizationsDelegates,
-              supportedLocales: ZadL10n.supportedLocales,
-              home: const PaywallScreen(),
+          child: MaterialApp(
+            theme: ZadTheme.light(),
+            locale: const Locale('ar'),
+            localizationsDelegates: ZadL10n.localizationsDelegates,
+            supportedLocales: ZadL10n.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
             ),
+            home: const PaywallScreen(),
           ),
         ),
       );

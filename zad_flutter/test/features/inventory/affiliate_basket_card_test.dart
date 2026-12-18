@@ -256,9 +256,12 @@ void main() {
       );
       expect(container.read(shellNavigationProvider), ShellTab.chat);
 
-      await tester.tap(
-        find.byKey(const ValueKey<String>('shopping-affiliate-learn-more-btn')),
+      final learnMore = find.byKey(
+        const ValueKey<String>('shopping-affiliate-learn-more-btn'),
       );
+      await tester.ensureVisible(learnMore);
+      await tester.pump();
+      await tester.tap(learnMore);
       await tester.pump();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(tester.takeException(), isNull);
