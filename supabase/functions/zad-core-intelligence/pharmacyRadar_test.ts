@@ -1,5 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { googlePharmacyHours, googleWeek, parseHoursPlaces } from "./googlePlaces.ts";
+import { googlePharmacyHours, googleWeek, guardedGoogleNearby, parseHoursPlaces } from "./googlePlaces.ts";
+import { memoryBudgetStore } from "../_shared/budgetGuard.ts";
 import {
   chainBranchesFrom,
   mergeGoogle,
@@ -149,6 +150,7 @@ Deno.test("radar: Google only inside the quota, and nothing from Google is cache
   const on = deps({
     rpcs: {
       zad_places_quota_take: true,
+      zad_google_budget_take: { allowed: true, reason: "ok" },
       zad_pharmacy_signals_read: { matches: [{ i: 1, kind: "sold", week: "2026-11-30" }], medicine: [] },
     },
   });
@@ -156,6 +158,23 @@ Deno.test("radar: Google only inside the quota, and nothing from Google is cache
   assertEquals(r.pharmacies[0].name, "G Pharmacy", "open first");
   assertEquals(r.pharmacies[1].signals, [{ kind: "sold", week: "2026-11-30" }]);
   assert(![...on.cache.values()].some((v) => JSON.stringify(v).includes("G Pharmacy")), "Google content is never stored");
+
+  // Budget guard exhausted -> fail closed, skip Google hours, fall back cleanly to OSM list.
+  let googleCalled = false;
+  const capped = deps({
+    rpcs: {
+      zad_places_quota_take: true,
+      zad_google_budget_take: { allowed: false, reason: "bucket_cap_exhausted" },
+    },
+    googleHours: () => {
+      googleCalled = true;
+      return Promise.resolve([]);
+    },
+  });
+  const fallback = await pharmacyRadar(capped.d, "u", input) as { pharmacies: Array<{ name: string; open: unknown }> };
+  assertEquals(googleCalled, false, "exhausted google_pharmacy_paid must never call Google Places");
+  assertEquals(fallback.pharmacies.map((p) => p.name), ["صيدلية أ"]);
+  assertEquals(fallback.pharmacies.map((p) => p.open), [null]);
 });
 
 Deno.test("a signal asks for consent before anything, and never keeps a map name", async () => {
@@ -174,4 +193,62 @@ Deno.test("a signal asks for consent before anything, and never keeps a map name
     [false, false, true],
   );
   assertEquals(readSignalInput({ kind: "sold", pharmacy: "x", lat: 30, lon: 31 }), null, "sold comes from receipts only");
+});
+
+Deno.test("guardedGoogleNearby: enforces google_maps_paid $2.50 cap, Rewarded Ad gate, and pharmacy Family Care exemption", async () => {
+  let fetched = 0;
+  const okFetch: typeof fetch = () => {
+    fetched++;
+    return Promise.resolve(Response.json({
+      places: [{ displayName: { text: "سوبرماركت النور" }, location: { latitude: 30, longitude: 31 } }],
+    }));
+  };
+  const keys = [{ name: "GOOGLE_PLACES_API_KEY", key: "k-secret" }];
+  const store = memoryBudgetStore();
+
+  // 1) Free user without Rewarded Ad on supermarket -> denied before touching quota or Google Places
+  let quotaCalls = 0;
+  const blockedAd = await guardedGoogleNearby(
+    {
+      fetch: okFetch,
+      keys,
+      budgetStore: store,
+      adGate: { tier: "free", hasRewardedAdCredit: false, familyCare: { feature: "nearby_pois", text: "supermarket" } },
+      takeDailyQuota: () => (quotaCalls++, Promise.resolve(true)),
+    },
+    { lat: 30, lon: 31, tag: "supermarket", radius: 2000 },
+  );
+  assertEquals(blockedAd, null);
+  assertEquals(quotaCalls, 0);
+  assertEquals(fetched, 0);
+
+  // 2) Free user without Rewarded Ad on pharmacy -> Family Care exempt, allowed and deducts from google_maps_paid
+  const pharmacyOk = await guardedGoogleNearby(
+    {
+      fetch: okFetch,
+      keys,
+      budgetStore: store,
+      adGate: { tier: "free", hasRewardedAdCredit: false, familyCare: { feature: "pharmacy", text: "pharmacy" } },
+      takeDailyQuota: () => (quotaCalls++, Promise.resolve(true)),
+    },
+    { lat: 30, lon: 31, tag: "pharmacy", radius: 2000 },
+  );
+  assert(pharmacyOk && pharmacyOk.places.length === 1);
+  assertEquals(fetched, 1);
+  assertEquals(store.snapshot().buckets.google_maps_paid.spentUsd, 0.032);
+
+  // 3) Exhausted google_maps_paid ($2.50) -> fails closed, returns null so caller falls back to LocationIQ / OSM
+  const full = memoryBudgetStore({ google_maps_paid: 2.5 });
+  const capped = await guardedGoogleNearby(
+    {
+      fetch: okFetch,
+      keys,
+      budgetStore: full,
+      adGate: { tier: "pro", isPaidSubscriber: true },
+      takeDailyQuota: () => Promise.resolve(true),
+    },
+    { lat: 30, lon: 31, tag: "supermarket", radius: 2000 },
+  );
+  assertEquals(capped, null);
+  assertEquals(fetched, 1, "exhausted google_maps_paid must never call Google Places");
 });

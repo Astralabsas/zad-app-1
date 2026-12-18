@@ -142,6 +142,7 @@ import { commitIntent, confirmEventKey, DUPLICATE_REPLY, type IntentSource, isDo
 import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { classifyMessage, lockedReply, quotaExempt } from "./entitlement.ts";
+import { adGateFromEntitlementRow, pgBudgetStore, withBudgetGuard } from "./budgetGuard.ts";
 import { type ChatCharge, openChatCharge, openDailyCapCharge, withChargeSettlement } from "./gate.ts";
 import { chatRequestKey } from "../_shared/requestKey.ts";
 import { hasServiceRoleAuthorization, resolveAuthedUserId } from "./auth.ts";
@@ -2372,12 +2373,16 @@ async function handleAgentTurn(
   if (relayed) {
     return new Response(JSON.stringify({ ok: true, reply: relayed, executed: [], proposals: [], tool_attempted: false }), { headers: CORS_HEADERS });
   }
-  // الباقة من zad_entitlements، مش من الطلب: هي اللي بتحدد الحارة والحارس (freeLane.ts).
+  // الباقة من zad_entitlements، مش من الطلب: هي اللي بتحدد الحارة والحارس (freeLane.ts) وحارس ميزانية جوجل (budgetGuard.ts).
   const { data: entRow } = await sb.from("zad_entitlements")
-    .select("tier,tier_expires_at")
+    .select("tier,tier_expires_at,ad_attempts_left,ad_voice_left,brain_session_expires_at,media_pass_expires_at")
     .eq("user_id", userId).maybeSingle();
   const paid = !!(entRow && entRow.tier && entRow.tier !== "free" &&
     (!entRow.tier_expires_at || new Date(entRow.tier_expires_at).getTime() > Date.now()));
+  const turnBudgetCtx = {
+    store: pgBudgetStore(sb),
+    adGate: adGateFromEntitlementRow(entRow, { text: String(body.message ?? "") }, "google_llm_emergency"),
+  };
 
   // حارس العميل: لفة واحدة في نفس الوقت، وحد في الدقيقة. فشل الحارس نفسه = مفتوح.
   const { data: gate, error: gateErr } = await sb.rpc("zad_turn_begin", { p_user: userId, p_per_minute: turnsPerMinute(paid) });
@@ -2408,7 +2413,7 @@ async function handleAgentTurn(
         }
       }
       // قرار المالك ٢/١١: لما المدفوع متحط، الحساب ده على المجاني (حارة internal)؛ من غيره زي الخلفية.
-      return await withChargeSettlement(sb, userId, charge, () => inLane("internal", () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge))));
+      return await withChargeSettlement(sb, userId, charge, () => inLane("internal", () => withBudgetGuard(turnBudgetCtx, () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge)))));
     }
     let lane: Lane = "paid";
     if (!paid) {
@@ -2421,7 +2426,7 @@ async function handleAgentTurn(
         }), { headers: CORS_HEADERS });
       }
     }
-    return await withChargeSettlement(sb, userId, charge, () => inLane(lane, () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge))));
+    return await withChargeSettlement(sb, userId, charge, () => inLane(lane, () => withBudgetGuard(turnBudgetCtx, () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge)))));
   } finally {
     if (!gateErr) {
       const { error } = await sb.rpc("zad_turn_end", { p_user: userId });

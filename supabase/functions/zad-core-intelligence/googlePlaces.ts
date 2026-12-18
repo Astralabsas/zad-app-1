@@ -10,6 +10,12 @@
 // null = فشل (مفتاح غلط، API مش مفعّل، شبكة) → nearby_pois بيكمّل على LocationIQ ثم Overpass.
 
 import type { Week } from "./pharmacyRadar.ts";
+import {
+  authorizeGoogleSpend,
+  type BudgetStore,
+  checkRewardedAdGate,
+  type RewardedAdGateInput,
+} from "../_shared/budgetGuard.ts";
 
 export const GOOGLE_PLACES_KEY_NAMES = [
   "GOOGLE_PLACES_API_KEY",
@@ -121,6 +127,33 @@ export async function googleNearbyAny(
     if (places !== null) return { places, name: k.name };
   }
   return null;
+}
+
+/**
+ * Budget-guarded wrapper around `googleNearbyAny` for `google_maps_paid` ($2.50 cap / $9.00 global cap).
+ * Enforces Rewarded Ad gate (with Family Care exemption when `tag === "pharmacy"`), daily quota, and
+ * fail-closed atomic budget check; returns null on denial so callers fall back cleanly to LocationIQ / OSM.
+ */
+export async function guardedGoogleNearby(
+  deps: {
+    fetch: typeof fetch;
+    keys: Array<{ name: string; key: string }>;
+    budgetStore: BudgetStore | null;
+    adGate: RewardedAdGateInput;
+    takeDailyQuota: () => Promise<boolean>;
+  },
+  q: { lat: number; lon: number; tag: string; radius: number },
+): Promise<{ places: NearbyPlace[]; name: string } | null> {
+  if (deps.keys.length === 0) return null;
+  if (!checkRewardedAdGate(deps.adGate).allowed) return null;
+  const quotaOk = await deps.takeDailyQuota().catch(() => false);
+  if (!quotaOk) return null;
+  const budget = await authorizeGoogleSpend(deps.budgetStore, {
+    bucket: "google_maps_paid",
+    adGate: deps.adGate,
+  });
+  if (!budget.allowed) return null;
+  return await googleNearbyAny(deps.fetch, deps.keys, q);
 }
 
 export interface GoogleHoursPlace {

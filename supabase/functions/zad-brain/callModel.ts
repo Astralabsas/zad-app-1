@@ -29,6 +29,7 @@ import { DeadKeys, RATE_LIMIT_DEFAULT_MS } from "../_shared/deadKeys.ts";
 import { recordRound, routesAfterBreaker } from "./engineBreaker.ts";
 import { type RpcClient, recordUsage } from "../_shared/usageLedger.ts";
 import { freeGeminiKeys, geminiKeys, groqKeys, paidGeminiKeys, freeAfterPaidKeys } from "../_shared/keyPool.ts";
+import { currentBudgetGuard, emergencyPaidGeminiKeys, guardEmergencyLlmCall } from "./budgetGuard.ts";
 export type ToolCall = { id: string; name: string; input: any; thoughtSignature?: string };
 
 export type Turn =
@@ -96,6 +97,10 @@ export function keySlotLabel(keyIndex: number, poolSize: number, evalIndex: numb
   return `${paidTier ? "paid" : "free"} key ${keyIndex + 1}/${poolSize}`;
 }
 const PAID_TIER = paidGeminiKeys((n) => Deno.env.get(n)).length > 0;
+// Emergency paid Gemini keys: tried STRICTLY LAST (after free Gemini keys + Groq keys),
+// gated by budgetGuard (`google_llm_emergency`, $1.00 cap / $9.00 global cap + Rewarded Ad gate
+// with Family Care exemption, fail-closed).
+const EMERGENCY_PAID_KEYS: string[] = emergencyPaidGeminiKeys((n) => Deno.env.get(n));
 
 /** Whether the nightly eval has its own key; without one it does not run. */
 export function hasEvalKey(): boolean {
@@ -359,7 +364,9 @@ async function callModelRaw(opts: {
   // that has a request deadline, so it is not retried, it is stepped past immediately.
   // بند ٥٠: كلام عن السكر أو الأنسولين = بيانات صحية: مفتاح جيميناي المدفوع بس، لا مجاني ولا Groq.
   const health = healthTurn(opts.history);
-  if (health && !PAID_TIER) throw new RetryableError("health text: no paid key");
+  if (health && !PAID_TIER && EMERGENCY_PAID_KEYS.length === 0) {
+    throw new RetryableError("health text: no paid key");
+  }
   const chain = modelChain(opts.model);
   const trail: string[] = [];
   const now = Date.now();
@@ -372,9 +379,29 @@ async function callModelRaw(opts: {
   // keys and models stay for the customers who pay, and Groq's separate quota takes it.
   const groqAllowed = !health && GROQ_KEY_POOL.length > 0;
   const freeBusy = currentLane() === "free_busy" && groqAllowed;
-  const candidates = freeBusy ? [] : fresh.length > 0 ? fresh : groqAllowed ? [] : chain;
+  // When PAID_TIER is active inside a budget-guarded turn, enforce google_llm_emergency cap +
+  // Rewarded Ad gate (with Family Care exemption) before spending paid Google credit.
+  let paidPoolBlockedReason: string | null = null;
+  if (PAID_TIER && currentBudgetGuard()) {
+    const paidDecision = await guardEmergencyLlmCall({
+      history: opts.history,
+      forceTool: opts.forceTool,
+      systemChars: opts.system.length,
+      maxTokens: opts.maxTokens,
+    });
+    if (!paidDecision.allowed) {
+      paidPoolBlockedReason = paidDecision.reason;
+      trail.push(`google_llm_emergency blocked: ${paidDecision.reason}`);
+    }
+  }
+  const skipPrimaryGemini = (health && !PAID_TIER) || paidPoolBlockedReason !== null;
+  const candidates = skipPrimaryGemini || freeBusy ? [] : fresh.length > 0 ? fresh : groqAllowed ? [] : chain;
   let paidRefused = false;
-  if (freeBusy) trail.push("free lane over its daily budget");
+  if (paidPoolBlockedReason !== null) {
+    // Already recorded in trail above; fall through to Groq (free) for non-health turns or fail closed.
+  } else if (health && !PAID_TIER) {
+    trail.push("health text: skipping free gemini pool");
+  } else if (freeBusy) trail.push("free lane over its daily budget");
   else if (candidates.length === 0) trail.push("every gemini model cooling down");
   // P3.4: قاطع الدايرة المشترك (Postgres): موديل فاتح بيتخطى، ولو كله فاتح أو القاطع نفسه وقع بنكمّل زي ما كنا.
   const breaker = await routesAfterBreaker(
@@ -447,6 +474,7 @@ async function callModelRaw(opts: {
     }
   }
 
+  let groqErrMsg: string | null = null;
   if (groqAllowed) {
     const groqModel = opts.groqModel ?? GROQ_MODEL;
     console.warn(`[zad-brain] whole Gemini chain unavailable [${trail.join(" | ")}]; falling back to Groq ${groqModel}`);
@@ -456,11 +484,49 @@ async function callModelRaw(opts: {
       recordRound({ engine: `groq:${groqModel}`, ok: true, startedAtMs: t0 });
       return { ...reply, model: groqModel };
     } catch (e) {
-      recordRound({ engine: `groq:${groqModel}`, ok: false, startedAtMs: t0, error: e instanceof Error ? e.message.slice(0, 100) : String(e) });
+      groqErrMsg = e instanceof Error ? e.message : String(e);
+      recordRound({ engine: `groq:${groqModel}`, ok: false, startedAtMs: t0, error: groqErrMsg.slice(0, 100) });
+      trail.push(`groq:${groqModel}: failed`);
+    }
+  }
+
+  // Emergency paid Google LLM lane: STRICTLY after free Gemini pool + Groq pool are exhausted
+  // (or health strict-paid-only). Always gated by budgetGuard (Rewarded Ad gate with Family Care
+  // exemption + $1.00 bucket cap + $9.00 global cap, strictly fail-closed).
+  if (EMERGENCY_PAID_KEYS.length > 0 && paidPoolBlockedReason === null) {
+    const emergencyDecision = await guardEmergencyLlmCall({
+      history: opts.history,
+      forceTool: opts.forceTool,
+      systemChars: opts.system.length,
+      maxTokens: opts.maxTokens,
+    });
+    if (!emergencyDecision.allowed) {
+      trail.push(`google_llm_emergency blocked: ${emergencyDecision.reason}`);
       throw new RetryableError(
-        `every gemini model unavailable [${trail.join(" | ")}] and groq failed too: ${e instanceof Error ? e.message : String(e)}`,
+        `google_llm_emergency blocked (${emergencyDecision.reason}) [${trail.join(" | ")}]`,
       );
     }
+    for (const model of chain) {
+      const t0 = Date.now();
+      try {
+        const reply = await withRetry(() =>
+          sendGemini({ ...opts, model, timeoutMs: GEMINI_CALL_TIMEOUT_MS, overrideKeys: EMERGENCY_PAID_KEYS })
+        );
+        recordRound({ engine: `gemini-emergency:${model}`, ok: true, startedAtMs: t0 });
+        return { ...reply, model };
+      } catch (e) {
+        if (e instanceof ConfigError) throw e;
+        if (!(e instanceof ProviderUnavailableError)) throw e;
+        recordRound({ engine: `gemini-emergency:${model}`, ok: false, startedAtMs: t0, error: e.short });
+        trail.push(`emergency ${model}: ${e.short}`);
+      }
+    }
+  }
+
+  if (groqErrMsg !== null) {
+    throw new RetryableError(
+      `every gemini model unavailable [${trail.join(" | ")}] and groq failed too: ${groqErrMsg}`,
+    );
   }
   throw new RetryableError(
     `every gemini model unavailable and no GROQ_API_KEY_1/GROQ_API_KEY to fall back to [${trail.join(" | ")}]`,
@@ -702,6 +768,8 @@ async function sendGemini(o: {
   responseSchema?: Record<string, unknown>;
   forceTool?: string;
   temperature?: number;
+  /** Optional explicit key list (used by the budget-guarded emergency paid lane). */
+  overrideKeys?: string[];
 }, retriedWithoutThinkingConfig = false, withDummySignatures = false): Promise<ModelReply> {
   const timeoutMs = o.timeoutMs ?? GEMINI_CALL_TIMEOUT_MS;
   const contents = buildGeminiContents(o.history, withDummySignatures);
@@ -746,16 +814,22 @@ async function sendGemini(o: {
   // Non-429 failures are NOT rotated past: checkResponse classifies 400/401/403 as
   // ConfigError, and retrying a malformed request or a bad-auth response on four more keys
   // just burns them and buries the real error.
-  if (GEMINI_KEY_POOL.length === 0) {
+  const explicitKeys = o.overrideKeys;
+  if (!explicitKeys && GEMINI_KEY_POOL.length === 0) {
     throw new ConfigError("gemini: no key configured (ZAD_API_KEY_1..30 / ZAD_API_KEY all unset)");
+  }
+  if (explicitKeys && explicitKeys.length === 0) {
+    throw new ConfigError("gemini: no emergency paid key configured");
   }
 
   let res: Response | null = null;
   let lastQuotaBody = "";
   const quotaTrail: string[] = [];
-  for (const keyIndex of keysToTry()) {
+  const keyIndices = explicitKeys ? explicitKeys.map((_, i) => i) : keysToTry();
+  for (const keyIndex of keyIndices) {
+    const apiKey = explicitKeys ? explicitKeys[keyIndex] : CALL_KEYS[keyIndex];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${o.model}` +
-      `:generateContent?key=${encodeURIComponent(CALL_KEYS[keyIndex])}`;
+      `:generateContent?key=${encodeURIComponent(apiKey)}`;
     // timeout 20 ثانية لكل نداء موديل — من غيره موديل معلّق بيعلّق اللفة كلها
     // (والعميل يشوف "بيفكر..." للأبد). 20s كافية لأطول رد أدوات، والفشل السريع
     // بيخلي الـ failover chain (موديل تاني/Groq) تلحق تنقذ اللفة قبل ما الكلاينت ييأس.
@@ -790,8 +864,11 @@ async function sendGemini(o: {
       lastQuotaBody = await attempt.text();
       const q = summarizeQuota429(lastQuotaBody);
       quotaTrail.push(`key${keyIndex + 1}:${q.quotaId}=${q.quotaValue}/retry=${q.retryDelay}`);
+      const slotLabel = explicitKeys
+        ? `emergency paid key ${keyIndex + 1}/${explicitKeys.length}`
+        : keySlotLabel(keyIndex, GEMINI_KEY_POOL.length, EVAL_KEY_INDEX, INTERNAL_KEY_START, INTERNAL_KEYS.length, PAID_TIER);
       console.warn(
-        `[zad-brain] Gemini ${keySlotLabel(keyIndex, GEMINI_KEY_POOL.length, EVAL_KEY_INDEX, INTERNAL_KEY_START, INTERNAL_KEYS.length, PAID_TIER)} hit 429 on ${o.model} — ` +
+        `[zad-brain] Gemini ${slotLabel} hit 429 on ${o.model} — ` +
           `quotaId=${q.quotaId} limit=${q.quotaValue} retryDelay=${q.retryDelay}; switching to next key`,
       );
       continue;

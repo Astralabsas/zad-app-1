@@ -4,6 +4,7 @@
 //   ٣) Google ساعة الطلب بس، بحصة يومية للتطبيق كله ولكل حساب. مابيتخزنش منه حاجة غير place_id.
 // من غير معلومة: open = null والموبايل بيقول «المواعيد غير محددة». مابنقولش «متوفر»: الإشارات بتاريخ أسبوعها.
 import type { GoogleHoursPlace } from "./googlePlaces.ts";
+import { authorizeGoogleSpend, type BudgetStore, pgBudgetStore } from "../_shared/budgetGuard.ts";
 
 /** أيام الأسبوع من الاتنين (0) للحد (6)؛ كل يوم فترات بالدقايق، والنهاية ممكن تعدّي ١٤٤٠ (لبعد نص الليل). */
 export type Week = Array<Array<[number, number]>>;
@@ -390,6 +391,8 @@ export interface RadarDeps {
   /** صفحة سلسلة بعد robots.txt، أو null. */
   renderChainPage(chain: PharmacyChain): Promise<string | null>;
   background(work: Promise<unknown>): void;
+  /** Optional Google budget store (defaults to pgBudgetStore over deps.rpc, fail-closed). */
+  budgetStore?: BudgetStore | null;
 }
 
 export interface RadarInput {
@@ -487,8 +490,17 @@ export async function pharmacyRadar(deps: RadarDeps, userId: string, q: RadarInp
   const base = osm.length > 0 ? osm : await deps.fallbackList(q.lat, q.lon, q.radius);
   let list = mergePharmacies(here, at, deps.chains, branches, base);
   if (needsGoogle(list) && await take(deps, "hours", GOOGLE_HOURS_APP_DAILY, userId, GOOGLE_HOURS_USER_DAILY)) {
-    const google = await deps.googleHours(q.lat, q.lon, q.radius);
-    if (google) list = mergeGoogle(here, at, list, google);
+    const budget = await authorizeGoogleSpend(
+      deps.budgetStore !== undefined ? deps.budgetStore : pgBudgetStore({ rpc: deps.rpc }),
+      {
+        bucket: "google_pharmacy_paid",
+        adGate: { tier: "free", familyCare: { feature: "pharmacy_radar", text: q.medicine } },
+      },
+    );
+    if (budget.allowed) {
+      const google = await deps.googleHours(q.lat, q.lon, q.radius);
+      if (google) list = mergeGoogle(here, at, list, google);
+    }
   }
   list = sortPharmacies(list).slice(0, 25);
 
