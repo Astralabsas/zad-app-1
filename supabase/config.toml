@@ -124,3 +124,8 @@ verify_jwt = true
 # فالبوابة مش محتاجة JWT مستخدم.
 [functions.shein-link-converter]
 verify_jwt = false
+
+# الدعوة بالفايدة قبل التسجيل الكامل (5.5): الدالة مقفولة ورا ZAD_VALUE_INVITE=1
+# وبحد أقصى للمحاولات، وبتتندى بكود الدعوة قبل ما المدعو يعمل حساب.
+[functions.zad-invite-card]
+verify_jwt = false
