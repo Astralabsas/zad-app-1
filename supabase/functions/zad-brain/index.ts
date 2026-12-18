@@ -59,6 +59,8 @@ import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts
 import { routedTools } from "./intentRouterWiring.ts";
 import { awareEnabled, runAware } from "./awareWiring.ts";
 import { runFamilyAware } from "./familyAwareWiring.ts";
+import { LOG_GLUCOSE_TOOL, execLogGlucoseReading } from "./glucoseTool.ts";
+import { runWeeklyPredictor, weeklyPredictEnabled } from "./weeklyPredictor.ts";
 import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
 import { averageDailySpend, SPEND_WINDOW_DAYS } from "./dailySpend.ts";
@@ -276,6 +278,7 @@ import { RECURRING_HINT } from "./toolHints.ts";
 import { EXPECTED_COST_HINT } from "./toolHints.ts";
 import { TOOLS } from "./toolDefs.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
+if (!CHAT_TOOLS.some((t) => t.name === LOG_GLUCOSE_TOOL.name)) CHAT_TOOLS.push(LOG_GLUCOSE_TOOL);
 import { processDueAgentTasks as runDueAgentTasks } from "./agentTasksRunner.ts";
 import { NATIVE_ALARM_FLAG_OFF_REFUSAL, nativeAlarmEnabled, setNativeAlarm } from "./nativeAlarm.ts";
 export { CHAT_TOOLS };
@@ -1834,6 +1837,7 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "family_council") return await execFamilyCouncil(sb, userId, input, ctx, scope);
   if (name === "assign_driver_trip") return await assignDriverTrip(sb, userId, input, ctx, scope);
   if (name === "build_affiliate_basket") return await buildAffiliateBasket(sb, userId, input);
+  if (name === "log_glucose_reading") return await execLogGlucoseReading(sb, userId, input, snap, ctx, scope);
   const deps: ToolDeps = { bumpAffinity, callCoreIntel, addLinesThroughDoor, executeTool, clashCandidates, appointmentMemory, attachEntities, embedAndLinkNote, householdName, liveNoteId, tickBoughtLine, writeMemoryNoteWithLinking, writeSingleCopyMemory, LOCATION_MAX_AGE_MS, MAX_SEARCHES_PER_TURN, HOUSE_SECTIONS_ON_REQUEST };
   { const r = await execHouseholdLookups(name, sb, userId, input, snap, ctx, scope, deps); if (r !== undefined) return r; }
   { const r = await execStoresPlans(name, sb, userId, input, snap, ctx, scope, deps); if (r !== undefined) return r; }
@@ -1848,15 +1852,16 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
 
 /** مُصدَّرة للاختبار (bookingGuard_test.ts). */
 export async function runTool(sb: SupabaseClient, userId: string, name: string, input: any, snap: any, ctx: RunContext, scope: AuditScope): Promise<string> {
+  const guardInput = name === "log_glucose_reading" ? { redacted: true } : input;
   const v = await validateTool(name, input, snap, ctx);
   if (!v.ok) {
     // كل رفض بيتسجل في zad_guard_events (م٢.٥)، مش رفض الباب بس — «صحة العقل» بتشوفه كله.
-    await logGuard(sb, userId, scope, "validator", name, v.reason, input);
+    await logGuard(sb, userId, scope, "validator", name, v.reason, guardInput);
     return `مرفوض: ${v.reason} — عدّل وحاول تاني.`;
   }
   ctx.counts[name] = (ctx.counts[name] ?? 0) + 1;
   const result = await executeTool(sb, userId, name, input, snap, ctx, scope);
-  if (result.startsWith("مرفوض:") && !isDoorRefusal(result)) await logGuard(sb, userId, scope, "tool", name, result, input);
+  if (result.startsWith("مرفوض:") && !isDoorRefusal(result)) await logGuard(sb, userId, scope, "tool", name, result, guardInput);
   return result;
 }
 
@@ -4998,6 +5003,12 @@ async function handleRequest(req: Request): Promise<Response> {
         try {
           console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" })))}`);
         } catch (e) { console.error("[aware:fam] failed:", (e as Error).message); }
+      }
+      if (weeklyPredictEnabled()) {
+        const sbWp = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        try {
+          console.log(`[weekly_predict] ${JSON.stringify(await runWeeklyPredictor(sbWp, (userId, title, text) => pushToDevice(sbWp, userId, title, text, { route: "home", moment: "weekly_predict" })))}`);
+        } catch (e) { console.error("[weekly_predict] failed:", (e as Error).message); }
       }
       if (!wakeSuggestEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       const summary = await runWakeSuggestions(createClient(SUPABASE_URL, SERVICE_ROLE_KEY));

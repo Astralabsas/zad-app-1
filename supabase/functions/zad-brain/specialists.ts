@@ -65,6 +65,7 @@ export const SPECIALISTS: Record<SpecialistId, SpecialistDef> = {
       "صيدلية", "كحة", "بنادول",
       // add_pharmacy_item خرج من أدوات الرسالة العامة (رجيم ٣.٢، ٧/١١): الدوا من غير كلمة «دوا» لازم يوصل هنا.
       "علاج", "حبوب", "برشام", "مضاد", "كبسول", "قطرة", "نقط", "اقراص", "مجم", "ملجم",
+      "قست السكر", "قياس السكر", "سكر الدم", "glucose", "blood sugar",
     ],
   },
   family: {
@@ -271,6 +272,8 @@ const PAYDAY_CYCLE_INTENT = /(ابد[اأ]|افتح|رتب|نبدا|نفتح).{0
 const FAMILY_COUNCIL_INTENT = /مجلس العيل|تصويت العيل|ناخد راي العيل|نحسم القرار|family council/;
 const DRIVER_TRIP_INTENT = /(ابعت|وجه|ارسل|قول).{0,20}(ل)?(لسائق|لسواق|سائق|سواق|شوفير)|(مشوار|توصيل|وصل).{0,25}(السائق|السواق|سواق|شوفير)|\bdriver\b/;
 const AFFILIATE_BASKET_INTENT = /(سله|سلة|لينكات|روابط).{0,25}(التسوق|الشرا|الطلبات|امازون|شي ان)|(جيب|جهز|ابعت).{0,20}روابط (الطلبات|النواقص)|affiliate basket|shopping basket/;
+// 5.12: تسجيل قراءة السكر وسياق الوجبة — يستبعد «سكر ٢ كيلو» في البقالة.
+const GLUCOSE_LOG_INTENT = /(قست|قياس|سجل|سجلي|تحليل)\s*(ال)?سكر(?!(?:\s*[0-9٠-٩]+\s*(كيلو|كجم|جم|جرام|كيس)))|سكر[يك]?\s*(صايم|فاطر|قبل الاكل|بعد الاكل|قبل النوم|\d{2,3}\b(?!\s*(كيلو|جنيه|ريال|درهم|دينار|ليره)))|\b(blood sugar|glucose reading|glucose)\b.*\d|\bmg\s*\/?\s*dl\b|\bmmol\s*\/?\s*l\b/;
 const LIMIT_INTENT = new RegExp(
   `(خلي|خليه|خليها|خليلي|خل|غير|غيري|غيرلي|عدل|عدلي|عدللي|ظبط|اظبط|اضبط|حط|حطي|زود|قلل|نزل|ارفع|صير|سوي)\\s.{0,20}(ميزاني|الكارت|رصيدي).{0,25}${LIMIT_AMOUNT}|` +
     `(ميزاني|الكارت|رصيدي).{0,15}(خليه|خليها|خلي|غيره|غيرها|عدله|عدلها)\\s.{0,15}${LIMIT_AMOUNT}|` +
@@ -400,6 +403,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (MEDICINE_ADD_INTENT.test(norm)) tools.push("add_pharmacy_item");
   else if (SHOPPING_ADD_INTENT.test(norm)) tools.push("add_shopping_item");
   if (MEDICINE_PRICE_INTENT.test(norm)) tools.push("medicine_price");
+  if (GLUCOSE_LOG_INTENT.test(norm)) tools.push("log_glucose_reading");
   // جواب «مين السباك؟ أحفظه في الفنيين؟» (homeEmergency.ts): «محمد ٠١٠٠…» لوحدها مافيهاش نية تجيب الأداة.
   if (normalize(priorReply).includes("احفظه في الفنيين") || TECHNICIAN_SAVE_INTENT.test(norm)) tools.push("save_trusted_technician");
   return [...new Set(tools)];
@@ -597,7 +601,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
   ],
   pharmacy: [
     "add_pharmacy_item", "update_pharmacy_item", "delete_pharmacy_item",
-    "log_pharmacy_dose", "find_nearby_stores", "web_search", "emergency_card", "medicine_price",
+    "log_pharmacy_dose", "log_glucose_reading", "find_nearby_stores", "web_search", "emergency_card", "medicine_price",
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
