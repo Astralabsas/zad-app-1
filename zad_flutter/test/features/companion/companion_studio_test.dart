@@ -9,10 +9,13 @@ import 'package:zad/features/companion/presentation/companion_studio_screen.dart
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/campaigns/application/market_season.dart';
 import 'package:zad/shared/companion/data/companion_remote.dart';
+import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/companion/domain/companion_status.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
 import 'package:zad/shared/orb/domain/orb_accessory.dart';
+import 'package:zad/shared/orb/domain/orb_occasion.dart';
+import 'package:zad/shared/orb/presentation/companion_orb.dart';
 
 import '../../shared/companion/companion_fakes.dart';
 import '../../support/fonts.dart';
@@ -26,7 +29,9 @@ Future<FakeCompanionRemote> _open(
   WidgetTester tester, {
   Map<String, dynamic>? json,
   bool kids = false,
-  Size size = const Size(420, 2600),
+  // Tall enough that the outfit editor does not push the footer (invite
+  // code, seeds) out of the sliver cache.
+  Size size = const Size(420, 4000),
   double dpr = 1,
 }) async {
   final remote = FakeCompanionRemote(json ?? statusJson());
@@ -60,6 +65,18 @@ Future<FakeCompanionRemote> _open(
   return remote;
 }
 
+CompanionOrb _previewOrb(WidgetTester tester) => tester.widget<CompanionOrb>(
+  find.byKey(const ValueKey<String>('editor-preview-orb')),
+);
+
+Future<void> _tapEditor(WidgetTester tester, String key) async {
+  final finder = find.byKey(ValueKey<String>(key));
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  await tester.tap(finder);
+  await tester.pump();
+}
+
 /// The orbs breathe forever, so nothing ever settles: step the clock.
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
@@ -90,7 +107,7 @@ void main() {
     final dock = find.byKey(const ValueKey<String>('comp-pet'));
     expect(find.text('ربّت على زادو'), findsOneWidget);
     expect(tester.getSize(dock).height, greaterThanOrEqualTo(44));
-    expect(tester.getCenter(dock).dy, greaterThan(2600 * 0.66));
+    expect(tester.getCenter(dock).dy, greaterThan(4000 * 0.66));
   });
 
   testWidgets('patting wakes the companion and keeps the screen alive', (
@@ -172,7 +189,11 @@ void main() {
 
   testWidgets("a friend's code goes to the server", (tester) async {
     final remote = await _open(tester);
-    await tester.ensureVisible(find.text('عندك كود صاحبك؟ اكتبه هنا'));
+    await tester.scrollUntilVisible(
+      find.text('عندك كود صاحبك؟ اكتبه هنا'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pump();
     await tester.tap(find.text('عندك كود صاحبك؟ اكتبه هنا'));
     await _settle(tester);
@@ -192,6 +213,102 @@ void main() {
     );
     expect(find.text('لابسه'), findsOneWidget);
     expect(find.text('البسه'), findsOneWidget);
+  });
+
+  testWidgets('outfit editor previews skin, headwear, eyewear, and outfit', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      json: statusJson(
+        owned: <String>[
+          'morning',
+          'zado',
+          'felfool',
+          'shemagh',
+          'bow_tie',
+          'sunglasses',
+        ],
+      ),
+    );
+    expect(_previewOrb(tester).look?.persona, CompanionPersona.zado);
+    expect(_previewOrb(tester).look?.outfit, CompanionOutfit.none);
+    expect(_previewOrb(tester).accessory, OrbAccessory.none);
+    expect(_previewOrb(tester).occasion, OrbOccasion.none);
+
+    await _tapEditor(tester, 'editor-skin-felfool');
+    expect(_previewOrb(tester).look?.persona, CompanionPersona.felfool);
+
+    await _tapEditor(tester, 'editor-hat-shemagh');
+    expect(_previewOrb(tester).look?.outfit, CompanionOutfit.shemagh);
+
+    await _tapEditor(tester, 'editor-acc-glasses');
+    expect(_previewOrb(tester).accessory, OrbAccessory.glasses);
+
+    await _tapEditor(tester, 'editor-ice-cap');
+    expect(_previewOrb(tester).occasion?.look, OrbOccasionLook.winterCap);
+
+    await _tapEditor(tester, 'editor-outfit-bow_tie');
+    expect(_previewOrb(tester).look?.outfit, CompanionOutfit.bowTie);
+
+    await _tapEditor(tester, 'editor-eyewear-sunglasses');
+    expect(_previewOrb(tester).look?.outfit, CompanionOutfit.sunglasses);
+  });
+
+  testWidgets('outfit editor presets and reset update preview without saving', (
+    tester,
+  ) async {
+    final remote = await _open(tester);
+
+    await _tapEditor(tester, 'editor-preset-saudi');
+    expect(_previewOrb(tester).look?.persona, CompanionPersona.zado);
+    expect(_previewOrb(tester).look?.outfit, CompanionOutfit.shemagh);
+    expect(_previewOrb(tester).accessory, OrbAccessory.glasses);
+
+    await _tapEditor(tester, 'editor-preset-dapper');
+    expect(_previewOrb(tester).look?.persona, CompanionPersona.zado);
+    expect(_previewOrb(tester).look?.outfit, CompanionOutfit.bowTie);
+    expect(_previewOrb(tester).accessory, OrbAccessory.crown);
+
+    await _tapEditor(tester, 'editor-ice-cap');
+    expect(_previewOrb(tester).occasion?.look, OrbOccasionLook.winterCap);
+
+    await _tapEditor(tester, 'editor-reset');
+    expect(_previewOrb(tester).look?.persona, CompanionPersona.zado);
+    expect(_previewOrb(tester).look?.outfit, CompanionOutfit.none);
+    expect(_previewOrb(tester).accessory, OrbAccessory.none);
+    expect(_previewOrb(tester).occasion, OrbOccasion.none);
+    expect(remote.calls.where((c) => c.startsWith('equip:')), isEmpty);
+  });
+
+  testWidgets('outfit editor saves owned items and blocks unowned', (
+    tester,
+  ) async {
+    final remote = await _open(
+      tester,
+      json: statusJson(
+        owned: <String>['morning', 'zado', 'felfool', 'shemagh'],
+      ),
+    );
+
+    await _tapEditor(tester, 'editor-hat-crown');
+    await _tapEditor(tester, 'editor-save');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(remote.calls.where((c) => c.startsWith('equip:')), isEmpty);
+    expect(
+      find.text('لسه مش معاك — افتحه الأول.'),
+      findsOneWidget,
+    );
+
+    await _tapEditor(tester, 'editor-skin-felfool');
+    await _tapEditor(tester, 'editor-hat-shemagh');
+    await _tapEditor(tester, 'editor-save');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(
+      remote.calls,
+      containsAll(<String>['equip:felfool', 'equip:shemagh']),
+    );
+    expect(find.text('تم حفظ التغييرات'), findsOneWidget);
   });
 
   testWidgets('screenshot: the companion world', (tester) async {
