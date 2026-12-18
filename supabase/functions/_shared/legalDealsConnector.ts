@@ -10,6 +10,7 @@
 // (using integer halala arithmetic), and attaches explicit affiliate/source attribution to
 // every external link.
 
+import { marketFor } from "./amazonMarket.ts";
 import {
   commissionAmazonUrl,
   type Env,
@@ -17,6 +18,9 @@ import {
   isSheinUrl,
 } from "./commissionLinks.ts";
 import { normalizeTerm } from "./dealRelevance.ts";
+
+const SA_AMAZON_HOST = marketFor("SA", () => undefined).domain;
+const SA_AMAZON_APEX = SA_AMAZON_HOST.replace(/^www\./, "");
 
 const denoEnv: Env = (n) => Deno.env.get(n);
 
@@ -70,14 +74,14 @@ export const SAUDI_LEGAL_DEAL_SOURCES: Readonly<Record<SaudiDealSourceId, LegalD
     }),
     amazon_sa_affiliate: Object.freeze({
       id: "amazon_sa_affiliate",
-      name: "Amazon.sa",
+      name: "Amazon SA",
       nameAr: "أمازون السعودية",
       country: "SA",
       currency: "SAR",
       feedFormat: "affiliate_partner",
       isAffiliate: true,
-      allowedFeedHosts: Object.freeze(["webservices.amazon.sa", "feeds.amazon.sa"]),
-      allowedLinkHosts: Object.freeze(["amazon.sa", "www.amazon.sa"]),
+      allowedFeedHosts: Object.freeze([`webservices.${SA_AMAZON_APEX}`, `feeds.${SA_AMAZON_APEX}`]),
+      allowedLinkHosts: Object.freeze([SA_AMAZON_APEX, SA_AMAZON_HOST]),
     }),
   });
 
