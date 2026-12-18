@@ -17,6 +17,7 @@ import { careEnabled, loadCareRaw } from "./careContext.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { nextRenewal } from "../_shared/nextRenewal.ts";
 import { canSee, type Person } from "../_shared/or/visibilityMatrix.ts";
+import { type DriverStaffRow, findActiveDrivers } from "./driverTrips.ts";
 
 export const awareEnabled = (get: (k: string) => string | undefined = (k) => Deno.env.get(k)): boolean => get("ZAD_AWARE") === "1";
 
@@ -318,6 +319,15 @@ export interface BackupContext {
   appointments: readonly BackupAppt[];
   choreCounts: ReadonlyMap<string, number> | Record<string, number>;
   careResponsibleIds: ReadonlySet<string> | readonly string[];
+  driverAvailable?: boolean;
+  driverLabel?: string | null;
+}
+
+export function driverDispatchPrompt(driverLabel?: string | null): string {
+  const label = (driverLabel ?? "").trim();
+  return label
+    ? `السائق (${label}) متاح — تحب أبعت له مشوار التوصيل؟`
+    : "السائق متاح — تحب أبعت له مشوار التوصيل؟";
 }
 
 /**
@@ -402,6 +412,9 @@ export function buildCandidates(
   if (plan.clashes.length) {
     const alts = plan.move.map((m) => m.reason);
     if (backupContext) {
+      const hasDriver = Boolean(backupContext.driverAvailable || (backupContext.driverLabel ?? "").trim());
+      const driverPrompt = hasDriver ? driverDispatchPrompt(backupContext.driverLabel) : null;
+      let addedBackup = false;
       const evById = new Map(events.map((e) => [e.id, e]));
       const selfNames = new Set(["", "انا", "أنا", ...(backupContext.viewerAliases ?? []).map((s) => s.trim().toLowerCase())]);
       for (const [idA, idB] of plan.clashes) {
@@ -423,10 +436,17 @@ export function buildCandidates(
             );
             if (backup && !alts.includes(backup.prompt)) {
               alts.unshift(backup.prompt);
-              break;
+              addedBackup = true;
             }
+            if (driverPrompt && !alts.includes(driverPrompt)) {
+              alts.splice(addedBackup ? 1 : 0, 0, driverPrompt);
+            }
+            if (addedBackup || driverPrompt) break;
           }
         }
+      }
+      if (driverPrompt && !alts.includes(driverPrompt)) {
+        alts.push(driverPrompt);
       }
     }
     out.push({
@@ -541,10 +561,11 @@ async function loadFamilySignals(
   backupMembers: BackupMember[];
   choreCounts: Map<string, number>;
   careResponsibleIds: Set<string>;
+  activeDrivers: DriverStaffRow[];
 }> {
   const aliases = new Map<string, string>();
   if (viewerMinor) {
-    return { familyMeds: [], memberAppts: [], aliases, backupMembers: [], choreCounts: new Map(), careResponsibleIds: new Set() };
+    return { familyMeds: [], memberAppts: [], aliases, backupMembers: [], choreCounts: new Map(), careResponsibleIds: new Set(), activeDrivers: [] };
   }
 
   const { data: myFamRows } = await sb.from("family_members")
@@ -556,7 +577,7 @@ async function loadFamilySignals(
   const myFam = ((myFamRows ?? []) as Array<{ family_id?: string | null; role?: string | null }>)[0];
   const familyId = myFam?.family_id ?? null;
   if (!familyId) {
-    return { familyMeds: [], memberAppts: [], aliases, backupMembers: [], choreCounts: new Map(), careResponsibleIds: new Set() };
+    return { familyMeds: [], memberAppts: [], aliases, backupMembers: [], choreCounts: new Map(), careResponsibleIds: new Set(), activeDrivers: [] };
   }
 
   const [membersRes, sharesRes, myHouseholdRes, careRes, choresRes] = await Promise.all([
@@ -660,7 +681,10 @@ async function loadFamilySignals(
       member_kind: m.member_kind ?? null,
       birth_year: m.birth_year ?? null,
     }));
-  return { familyMeds, memberAppts, aliases, backupMembers, choreCounts, careResponsibleIds };
+  const activeDrivers = meIsGuardian
+    ? await findActiveDrivers(sb, familyId).catch(() => [] as DriverStaffRow[])
+    : [];
+  return { familyMeds, memberAppts, aliases, backupMembers, choreCounts, careResponsibleIds, activeDrivers };
 }
 
 export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = new Date()) {
@@ -691,6 +715,7 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
           backupMembers: [] as BackupMember[],
           choreCounts: new Map<string, number>(),
           careResponsibleIds: new Set<string>(),
+          activeDrivers: [] as DriverStaffRow[],
         };
       });
 
@@ -736,7 +761,7 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
       const allMeds = [...ownMeds, ...famSignals.familyMeds];
       const allDoses = viewerMinor ? [] : ((d.data ?? []) as Dose);
       const viewerAlias = famSignals.aliases.get(uid);
-      const backupCtx: BackupContext | null = famSignals.backupMembers.length > 1
+      const backupCtx: BackupContext | null = famSignals.backupMembers.length > 1 || famSignals.activeDrivers.length > 0
         ? {
           viewerId: uid,
           viewerAliases: viewerAlias ? [viewerAlias] : [],
@@ -747,6 +772,8 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
           ],
           choreCounts: famSignals.choreCounts,
           careResponsibleIds: famSignals.careResponsibleIds,
+          driverAvailable: famSignals.activeDrivers.length > 0,
+          driverLabel: famSignals.activeDrivers[0]?.label ?? null,
         }
         : null;
 

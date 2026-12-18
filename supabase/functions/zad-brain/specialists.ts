@@ -13,6 +13,7 @@ import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { bareMoneyLog } from "./forcedLog.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { memberGoalsOn } from "./memberGoalApply.ts";
+import { affiliateBasketEnabled } from "./affiliateBasket.ts";
 
 export type SpecialistId = "finance" | "pantry" | "pharmacy" | "family" | "home" | "general";
 
@@ -268,6 +269,8 @@ const CASH_SPEND_INTENT = /(دفعت|صرفت|سددت)\s.{0,30}[0-9٠-٩].{0,25
 const LIMIT_AMOUNT = "([0-9٠-٩]|صفر|الف|الفين|مليون)";
 const PAYDAY_CYCLE_INTENT = /(ابد[اأ]|افتح|رتب|نبدا|نفتح).{0,25}(شهر جديد|دوره جديده|دوره ميزانيه|دوره الراتب)|دوره الميزانيه الجديده/;
 const FAMILY_COUNCIL_INTENT = /مجلس العيل|تصويت العيل|ناخد راي العيل|نحسم القرار|family council/;
+const DRIVER_TRIP_INTENT = /(ابعت|وجه|ارسل|قول).{0,20}(ل)?(لسائق|لسواق|سائق|سواق|شوفير)|(مشوار|توصيل|وصل).{0,25}(السائق|السواق|سواق|شوفير)|\bdriver\b/;
+const AFFILIATE_BASKET_INTENT = /(سله|سلة|لينكات|روابط).{0,25}(التسوق|الشرا|الطلبات|امازون|شي ان)|(جيب|جهز|ابعت).{0,20}روابط (الطلبات|النواقص)|affiliate basket|shopping basket/;
 const LIMIT_INTENT = new RegExp(
   `(خلي|خليه|خليها|خليلي|خل|غير|غيري|غيرلي|عدل|عدلي|عدللي|ظبط|اظبط|اضبط|حط|حطي|زود|قلل|نزل|ارفع|صير|سوي)\\s.{0,20}(ميزاني|الكارت|رصيدي).{0,25}${LIMIT_AMOUNT}|` +
     `(ميزاني|الكارت|رصيدي).{0,15}(خليه|خليها|خلي|غيره|غيرها|عدله|عدلها)\\s.{0,15}${LIMIT_AMOUNT}|` +
@@ -391,6 +394,8 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (LIMIT_INTENT.test(norm)) tools.push("set_monthly_limit");
   if (PAYDAY_CYCLE_INTENT.test(norm)) tools.push("start_new_budget_cycle");
   if (FAMILY_COUNCIL_INTENT.test(norm)) tools.push("family_council");
+  if (DRIVER_TRIP_INTENT.test(norm)) tools.push("assign_driver_trip");
+  if (affiliateBasketEnabled() && AFFILIATE_BASKET_INTENT.test(norm)) tools.push("build_affiliate_basket");
   if (CATEGORY_CAP_INTENT.test(norm)) tools.push("set_category_budget");
   if (MEDICINE_ADD_INTENT.test(norm)) tools.push("add_pharmacy_item");
   else if (SHOPPING_ADD_INTENT.test(norm)) tools.push("add_shopping_item");
@@ -588,6 +593,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "suggest_product", "check_price_online", "find_nearby_stores", "web_search", "where_to_buy",
     "suggest_recipes", "area_trends", "plan_gathering", "add_gathering_to_list",
     "answer_same_product", "restock_on_budget", "plan_menu", "plan_gathering_time", "decide_restock",
+    "build_affiliate_basket",
   ],
   pharmacy: [
     "add_pharmacy_item", "update_pharmacy_item", "delete_pharmacy_item",
@@ -595,7 +601,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
-    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "handover_card", "relay_to_partner", "ask_partner_pantry", "set_family_relation",
+    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "assign_driver_trip", "handover_card", "relay_to_partner", "ask_partner_pantry", "set_family_relation",
     "set_life_circumstance", "end_life_circumstance",
   ],
   home: [
@@ -673,9 +679,11 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
   extra: readonly string[] = [],
   message?: string,
 ): T[] {
+  const basketOn = affiliateBasketEnabled();
+  const visible = (t: T) => basketOn || t.name !== "build_affiliate_basket";
   if (specialist === "general") {
     const core = new Set([...GENERAL_CORE_TOOLS, ...extra]);
-    return tools.filter((t) => core.has(t.name));
+    return tools.filter((t) => core.has(t.name) && visible(t));
   }
   const allowed = new Set([
     ...(SPECIALIST_TOOL_SCOPE[specialist as Exclude<SpecialistId, "general">] ?? []),
@@ -690,9 +698,9 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
     for (const sp of [specialist, secondary]) {
       if (sp && sp !== "general") for (const n of ONDEMAND_DEFERRED_TOOLS[sp]) defer.add(n);
     }
-    return tools.filter((t) => allowed.has(t.name) && (keep.has(t.name) || !defer.has(t.name)));
+    return tools.filter((t) => allowed.has(t.name) && visible(t) && (keep.has(t.name) || !defer.has(t.name)));
   }
-  return tools.filter((t) => allowed.has(t.name));
+  return tools.filter((t) => allowed.has(t.name) && visible(t));
 }
 
 // ── الرد اللي بيتهرب من التنفيذ ──────────────────────────────────────────────────────────────

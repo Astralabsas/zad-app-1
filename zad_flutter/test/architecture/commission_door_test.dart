@@ -47,6 +47,8 @@ const Map<String, String> _openers = <String, String>{
   'lib/features/pharmacy/presentation/medicine_prices_view.dart':
       'Amazon goes to openAmazonLink; the rest passed the server commissionUrl '
       '(https only, no unapproved SHEIN)',
+  'lib/features/paywall/presentation/paywall_cancel_sheet.dart':
+      'Google Play subscriptions management page only',
 };
 
 final RegExp _launch = RegExp(r'\blaunchUrl(String)?\(');

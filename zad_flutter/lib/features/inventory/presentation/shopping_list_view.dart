@@ -25,6 +25,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/inventory/data/shopping_ai_remote.dart';
 import 'package:zad/features/inventory/data/shopping_allergy.dart';
+import 'package:zad/features/inventory/presentation/affiliate_basket_card.dart';
 import 'package:zad/features/inventory/presentation/art_flight.dart';
 import 'package:zad/features/inventory/presentation/shopping_world_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
@@ -32,6 +33,7 @@ import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/affiliate/application/affiliate_match_controller.dart';
 import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/inventory/application/household_shopping_flag.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -46,6 +48,7 @@ import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -239,6 +242,49 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
     } finally {
       if (mounted) setState(() => _filling = false);
     }
+  }
+
+  String _affiliateBasketPrompt(
+    BuildContext context,
+    List<ShoppingItem> outstanding,
+  ) {
+    final code = Localizations.localeOf(context).languageCode;
+    final names = outstanding
+        .map((i) => i.itemName.trim())
+        .where((n) => n.isNotEmpty)
+        .take(12)
+        .join(', ');
+    // l10n: data-begin
+    return switch (code) {
+      'tr' =>
+        names.isEmpty
+            ? 'Alışveriş listemdeki eksik ürünler için akıllı Amazon ve '
+                  'SHEIN sepetini hazırla.'
+            : 'Alışveriş listemdeki şu eksik ürünler için akıllı Amazon ve '
+                  'SHEIN sepetini hazırla: $names',
+      'en' =>
+        names.isEmpty
+            ? 'Build a smart Amazon & SHEIN affiliate basket for the '
+                  'missing items in my shopping list.'
+            : 'Build a smart Amazon & SHEIN affiliate basket for these '
+                  'missing items in my shopping list: $names',
+      _ =>
+        names.isEmpty
+            ? 'جهّز لي سلة أفلييت ذكية من أمازون وشي إن للنواقص في قائمة '
+                  'التسوق.'
+            : 'جهّز لي سلة أفلييت ذكية من أمازون وشي إن للنواقص دي في '
+                  'قائمة التسوق: $names',
+    };
+    // l10n: data-end
+  }
+
+  void _buildAffiliateBasket(
+    BuildContext context,
+    List<ShoppingItem> outstanding,
+  ) {
+    final prompt = _affiliateBasketPrompt(context, outstanding);
+    unawaited(ref.read(chatControllerProvider.notifier).send(prompt));
+    ref.read(shellNavigationProvider.notifier).open(ShellTab.chat);
   }
 
   @override
@@ -452,6 +498,16 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
                     ],
                   ],
                 ),
+              ),
+              const SizedBox(height: ZadSpacing.md),
+            ],
+            if (outstanding.isNotEmpty) ...<Widget>[
+              AffiliateBasketCard(
+                itemCount: outstanding.length,
+                onBuildBasket: () =>
+                    _buildAffiliateBasket(context, outstanding),
+                onLearnMore: () =>
+                    unawaited(showAffiliateBasketDisclosure(context)),
               ),
               const SizedBox(height: ZadSpacing.md),
             ],

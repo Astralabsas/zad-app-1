@@ -30,6 +30,7 @@ import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/paywall/presentation/paywall_cancel_sheet.dart';
 import 'package:zad/features/paywall/presentation/paywall_scene.dart';
 import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/billing/data/play_billing.dart';
@@ -453,6 +454,35 @@ class _PaywallState extends ConsumerState<PaywallScreen>
         textAlign: TextAlign.center,
         style: ZadType.bodySmall.copyWith(
           color: ZadColors.inkMuted.withValues(alpha: 0.7),
+        ),
+      ),
+      const SizedBox(height: ZadSpacing.sm),
+      Center(
+        child: OutlinedButton(
+          key: const ValueKey<String>('paywall-manage-cancel'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, kZadMinTapTarget),
+            foregroundColor: ZadColors.forestEmerald,
+            side: BorderSide(color: ZadColors.outline),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(ZadRadii.pill),
+            ),
+          ),
+          onPressed: () => unawaited(showPaywallCancelSheet(context)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Icon(Icons.tune_rounded, size: 18),
+              const SizedBox(width: ZadSpacing.sm),
+              Flexible(
+                child: Text(
+                  paywallCancelButtonLabel(context),
+                  textAlign: TextAlign.center,
+                  style: ZadType.labelLarge,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       const SizedBox(height: ZadSpacing.lg),
