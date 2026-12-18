@@ -29,6 +29,11 @@ import {
   buildClashImpactAlternatives,
   loadCityContextCandidate,
 } from "./decisionWiring.ts";
+import {
+  extractBalanceSnapshotFromState,
+  unexplainedReplanCandidate,
+  unexplainedReplanEnabled,
+} from "./unexplainedReplan.ts";
 
 export const awareEnabled = (get: (k: string) => string | undefined = (k) => Deno.env.get(k)): boolean => get("ZAD_AWARE") === "1";
 
@@ -759,9 +764,11 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
           money = doubtCandidate(moneyOddities(txns, now), said0.filter((k) => k.startsWith("doubt:")).map((k) => k.slice(6)));
           money.push(...commitmentCandidates((obls ?? []) as ObligationRow[], (subs ?? []) as SubscriptionRow[], now, tz));
           const { data: st } = await sb.rpc("zad_budget_state", { p_user: uid, p_tz: row?.timezone || "UTC" });
+          let payDate: string | null = null;
           try {
             const pay = paydayCandidate(txns, row?.cycle_start_day ?? null, (st as { balance_anchored_at?: string | null } | null)?.balance_anchored_at ?? row?.balance_anchored_at ?? null, now);
-            money.push(...pay, ...gapCandidate(txns, pay.length ? pay[0].key.slice(7) : null, now));
+            payDate = pay.length ? pay[0].key.slice(7) : null;
+            money.push(...pay, ...gapCandidate(txns, payDate, now));
           } catch (e) { console.error("[aware] payday failed:", (e as Error).message); }
           // remaining = null لو اليوزر ماحطّش رصيد بداية، فالتوقع بيتشال بدل ما يتحسب من صفر.
           const rem = (st as { remaining?: number | null } | null)?.remaining;
@@ -770,15 +777,34 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
             money.push(...moneyForesight(txns, budgetLeft, now));
           }
           // 4.23 (ZAD_ASK_UNSURE === "1"): سؤال توضيحي واحد فقط للفرق غير المفسّر، متكررش ٧ أيام، ومتسجّلش في الذاكرة قبل كده.
+          let loadedMemRows: MemoryNoteRow[] | null = null;
           if (askUnsureEnabled()) {
             const { data: memRows } = await sb.from("zad_memory").select("scope,note").eq("user_id", uid).is("superseded_by", null).limit(200);
+            loadedMemRows = (memRows ?? []) as MemoryNoteRow[];
             const q = formulateSingleClarifyingQuestion({
               txns,
               recentAsks: (sends ?? []) as Array<{ channel: string; sent_at: string }>,
-              memories: (memRows ?? []) as MemoryNoteRow[],
+              memories: loadedMemRows,
               now,
             });
             if (q) money.push(unsureToAwareCandidate(q));
+          }
+          // 4.18 (ZAD_UNEXPLAINED_REPLAN === "1"): كشف فرق الرصيد/الصرف غير المفسّر ← سؤال واحد + إشارة إعادة تخطيط بدون كتابة مالية تلقائية.
+          if (unexplainedReplanEnabled()) {
+            if (loadedMemRows === null) {
+              const { data: memRows } = await sb.from("zad_memory").select("scope,note").eq("user_id", uid).is("superseded_by", null).limit(200);
+              loadedMemRows = (memRows ?? []) as MemoryNoteRow[];
+            }
+            const replanCand = unexplainedReplanCandidate({
+              balance: extractBalanceSnapshotFromState(st, txns),
+              txns,
+              paydayDate: payDate,
+              currentRemainingBudget: budgetLeft,
+              recentAsks: (sends ?? []) as Array<{ channel: string; sent_at: string }>,
+              memories: loadedMemRows,
+              now,
+            });
+            if (replanCand) money.push(replanCand);
           }
           // 4.19 (ZAD_CITY_CONTEXT === "1"): انتقال مدينة أو سفر جديد بدون إحداثيات.
           const cityCand = await loadCityContextCandidate(

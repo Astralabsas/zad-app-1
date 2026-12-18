@@ -207,7 +207,17 @@ import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { endsOnProposals, proposalsReply } from "./proposalStop.ts";
-import { BUNDLE_TOOL, BUNDLEABLE_TOOLS, bundleProposal, confirmBundle, oneCardEnabled, shouldBundle, type BundleLine } from "./oneCard.ts";
+import {
+  BUNDLE_TOOL,
+  BUNDLEABLE_TOOLS,
+  bundleProposal,
+  bundleReceiptWrites,
+  confirmBundle,
+  oneCardEnabled,
+  receiptBundleReply,
+  shouldBundle,
+  type BundleLine,
+} from "./oneCard.ts";
 import { itemSaidInMessage, shouldForceConsume } from "./forcedConsume.ts";
 import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } from "./forcedKindFix.ts";
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
@@ -2445,7 +2455,9 @@ async function handleAgentTurnInLane(
   charge: ChatCharge = {},
 ): Promise<Response> {
   const message: string = String(body.message ?? "").trim();
-  if (!message) {
+  const hasReceiptBundleInput = oneCardEnabled((k) => Deno.env.get(k)) &&
+    (body.receipt != null || body.receipt_facts != null);
+  if (!message && !hasReceiptBundleInput) {
     return new Response(JSON.stringify({ error: "message required" }), { status: 400, headers: CORS_HEADERS });
   }
   // الوقت في اللفة (ZAD_OR_PLAN م٤، المالك ٢١/١١: «الرد بطيء جداً»). zad_brain_runs بيبدأ بعد اللقطة، فالمقاس
@@ -2474,7 +2486,7 @@ async function handleAgentTurnInLane(
   // التقييم بينادي اللفة كمجاني، فمن ٢٩/١٠ كان بيقف بعد ٦ لفات (٢٠٠ ألف توكن) على chat_left = صفر،
   // و~٧٠ حالة في الليلة رجعت الرد ده بدل ما تتقاس. سقفهم zad_test_turn_take وحارة eval.
   // «جرّب تاني» لنفس الرسالة بيبعت نفس request_id، فمابيتخصمش تاني (zad_charge_once).
-  const chargeKey = await chatRequestKey(body.request_id, message);
+  const chargeKey = await chatRequestKey(body.request_id, message || "receipt_bundle");
   if (!isPaidSubscriber && !quotaExempt(userId, [ACCEPTANCE_USER_ID, Deno.env.get("ZAD_EVAL_CHILD_USER_ID")])) {
     const today = new Date().toISOString().slice(0, 10);
     const { data: usageRow } = await sb.from("agent_usage")
@@ -2512,6 +2524,35 @@ async function handleAgentTurnInLane(
   }
   // P3.1: هزار/مبالغة = مفيش مسار سريع يسجّل. الموديل يرد بمرح، وأدوات الكتابة بتترفض تحت.
   const jokeTurn = isJoke(customerText(message, body.user_text));
+  // 4.6 (ZAD_ONE_CARD): صورة فاتورة متحلّلة (تاجر/إجمالي + أصناف مخزون أو قايمة شرا) -> كارت تأكيد واحد عبر الباب الواحد.
+  if (hasReceiptBundleInput) {
+    if (!jokeTurn) {
+      const receiptCard = bundleReceiptWrites(body.receipt ?? body.receipt_facts, {
+        enabled: true,
+        currency: typeof body.currency === "string" ? body.currency : null,
+      });
+      if (receiptCard) {
+        try {
+          await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+        } catch (e) {
+          console.error("zad_agent_usage_record (receipt bundle) failed:", (e as Error)?.message ?? "failed");
+        }
+        return new Response(JSON.stringify({
+          ok: true,
+          reply: receiptBundleReply(receiptCard),
+          executed: [],
+          proposals: [receiptCard],
+          tool_attempted: true,
+          rejections: [],
+          observations: [],
+          fast_path: "receipt_bundle",
+        }), { headers: CORS_HEADERS });
+      }
+    }
+    if (!message) {
+      return new Response(JSON.stringify({ error: "message required" }), { status: 400, headers: CORS_HEADERS });
+    }
+  }
   // F4: كلام العميل نفسه (من غير بلوكات القناة)، وهل المصدر محتاج كارت تأكيد (إشعار، رسالة محوّلة، إعادة
   // محاولة، أو صفحة الدعم اللي مافيهاش زرار تراجع).
   const said = {
@@ -3531,7 +3572,7 @@ async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any)
     // 4.6: each kept line is its own write with its own idempotency key (hash of tool+input); one failure never drops the rest.
     const snapB = await buildSnapshot(sb, userId);
     const out = await confirmBundle(input.items, async (t, i) => {
-      const scopeB: AuditScope = { source: "confirm", runId: null, eventKey: await confirmEventKey(null, i) };
+      const scopeB: AuditScope = { source: "confirm", runId: null, eventKey: await confirmEventKey(null, { tool: t, input: i }) };
       return await runTool(sb, userId, t, i, snapB, freshContext(userId), scopeB);
     });
     return new Response(JSON.stringify({ ok: out.ok, summary: out.summary, results: out.results }), { headers: CORS_HEADERS });
