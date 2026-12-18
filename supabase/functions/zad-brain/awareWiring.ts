@@ -18,6 +18,12 @@ import { isMinorAccount } from "../_shared/minor.ts";
 import { nextRenewal } from "../_shared/nextRenewal.ts";
 import { canSee, type Person } from "../_shared/or/visibilityMatrix.ts";
 import { type DriverStaffRow, findActiveDrivers } from "./driverTrips.ts";
+import {
+  askUnsureEnabled,
+  formulateSingleClarifyingQuestion,
+  type MemoryNoteRow,
+  unsureToAwareCandidate,
+} from "./askWhenUnsure.ts";
 
 export const awareEnabled = (get: (k: string) => string | undefined = (k) => Deno.env.get(k)): boolean => get("ZAD_AWARE") === "1";
 
@@ -745,6 +751,17 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
           // remaining = null لو اليوزر ماحطّش رصيد بداية، فالتوقع بيتشال بدل ما يتحسب من صفر.
           const rem = (st as { remaining?: number | null } | null)?.remaining;
           if (rem != null) money.push(...moneyForesight(txns, Number(rem), now));
+          // 4.23 (ZAD_ASK_UNSURE === "1"): سؤال توضيحي واحد فقط للفرق غير المفسّر، متكررش ٧ أيام، ومتسجّلش في الذاكرة قبل كده.
+          if (askUnsureEnabled()) {
+            const { data: memRows } = await sb.from("zad_memory").select("scope,note").eq("user_id", uid).is("superseded_by", null).limit(200);
+            const q = formulateSingleClarifyingQuestion({
+              txns,
+              recentAsks: (sends ?? []) as Array<{ channel: string; sent_at: string }>,
+              memories: (memRows ?? []) as MemoryNoteRow[],
+              now,
+            });
+            if (q) money.push(unsureToAwareCandidate(q));
+          }
         } catch (e) { console.error("[aware] money failed:", (e as Error).message); }
       }
       const rows = (sends ?? []) as { channel: string; sent_at: string; critical: boolean; held: boolean }[];
