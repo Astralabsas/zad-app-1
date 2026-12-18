@@ -222,3 +222,102 @@ Deno.test("fail-closed on google_llm_emergency $1.00 bucket exhaustion, $9.00 gl
     s.restore();
   }
 });
+
+Deno.test("PAID_TIER: free_busy, internal free-key lane, and cooling models spend $0; primary+emergency never double-charge", async () => {
+  const paidEnv: Record<string, string> = {
+    ZAD_PROVIDER: "gemini",
+    ZAD_PAID_KEY_1: "paid_primary_1",
+    ZAD_API_KEY_1: "free_internal_1",
+    GROQ_API_KEY_1: "groq_fallback_1",
+    ZAD_EMERGENCY_PAID_KEY_1: "paid_emg_2",
+    ZAD_MODEL_FALLBACKS: "paid-model-1",
+  };
+  for (const [k, v] of Object.entries(paidEnv)) Deno.env.set(k, v);
+  const paidMod = await import("./callModel.ts?budget-guard-paid-tier");
+  for (const k of Object.keys(paidEnv)) if (k !== "ZAD_PROVIDER") Deno.env.delete(k);
+  paidMod.setModelCooldownMsForTests(0);
+
+  const original = globalThis.fetch;
+  try {
+    // 1) free_busy goes straight to Groq -> $0 spent from google_llm_emergency even with PAID_TIER
+    const store1 = memoryBudgetStore();
+    globalThis.fetch = ((input: string | URL | Request) => {
+      if (String(input).includes("api.groq.com")) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ choices: [{ message: { content: "من جروك" } }], usage: {} }), { status: 200 }),
+        );
+      }
+      throw new Error("free_busy must not call Gemini");
+    }) as typeof fetch;
+    const r1 = await paidMod.inLane("free_busy", () =>
+      withBudgetGuard(
+        { store: store1, adGate: { tier: "free", hasRewardedAdCredit: false } },
+        () => paidMod.callModel({ model: "paid-model-1", system: "s", tools: [], history: [{ role: "user", text: "أهلاً" }] }),
+      )
+    );
+    assertEquals(r1.text, "من جروك");
+    assertEquals(store1.snapshot().buckets.google_llm_emergency.calls, 0);
+    assertEquals(store1.snapshot().totalSpentUsd, 0);
+
+    // 2) internal lane uses free INTERNAL_KEYS -> $0 spent and never blocked by Rewarded Ad gate
+    const store2 = memoryBudgetStore();
+    const internalKeysSeen: string[] = [];
+    globalThis.fetch = ((input: string | URL | Request) => {
+      internalKeysSeen.push(new URL(String(input)).searchParams.get("key") ?? "");
+      return Promise.resolve(geminiOk("من المفتاح المجاني الداخلي"));
+    }) as typeof fetch;
+    const r2 = await paidMod.inLane("internal", () =>
+      withBudgetGuard(
+        { store: store2, adGate: { tier: "free", hasRewardedAdCredit: false } },
+        () => paidMod.callModel({ model: "paid-model-1", system: "s", tools: [], history: [{ role: "user", text: "اختبار" }] }),
+      )
+    );
+    assertEquals(r2.text, "من المفتاح المجاني الداخلي");
+    assertEquals(internalKeysSeen, ["free_internal_1"]);
+    assertEquals(store2.snapshot().buckets.google_llm_emergency.calls, 0);
+
+    // 3) All Gemini models cooling down -> straight to Groq -> $0 spent from google_llm_emergency
+    paidMod.setModelCooldownMsForTests(60_000);
+    const store3 = memoryBudgetStore();
+    let mode: "cool" | "after" = "cool";
+    globalThis.fetch = ((input: string | URL | Request) => {
+      if (String(input).includes("api.groq.com")) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ choices: [{ message: { content: "جروك بعد التهدئة" } }], usage: {} }), { status: 200 }),
+        );
+      }
+      if (mode === "after") throw new Error("cooling model must not be called");
+      return Promise.resolve(new Response(JSON.stringify({ error: { code: 503 } }), { status: 503 }));
+    }) as typeof fetch;
+    // First call triggers cooldown without budget guard; second call runs with budget guard while cooling.
+    await paidMod.callModel({ model: "paid-model-1", system: "s", tools: [], history: [{ role: "user", text: "أول مرة" }] });
+    mode = "after";
+    const r3 = await withBudgetGuard(
+      { store: store3, adGate: { tier: "pro", isPaidSubscriber: true } },
+      () => paidMod.callModel({ model: "paid-model-1", system: "s", tools: [], history: [{ role: "user", text: "تاني مرة" }] }),
+    );
+    assertEquals(r3.text, "جروك بعد التهدئة");
+    assertEquals(store3.snapshot().buckets.google_llm_emergency.calls, 0);
+    paidMod.setModelCooldownMsForTests(0);
+
+    // 4) Both PAID_TIER primary and EMERGENCY_PAID_KEYS present: primary fails + Groq fails ->
+    //    falls through to EMERGENCY_PAID_KEYS with EXACTLY ONE budget charge (no double-charge).
+    const store4 = memoryBudgetStore();
+    globalThis.fetch = ((input: string | URL | Request) => {
+      const url = String(input);
+      if (url.includes("api.groq.com")) return Promise.resolve(quota429(600));
+      const key = new URL(url).searchParams.get("key") ?? "";
+      if (key === "paid_emg_2") return Promise.resolve(geminiOk("من الطوارئ بدون خصم مزدوج"));
+      return Promise.resolve(quota429(600));
+    }) as typeof fetch;
+    const r4 = await withBudgetGuard(
+      { store: store4, adGate: { tier: "pro", isPaidSubscriber: true } },
+      () => paidMod.callModel({ model: "paid-model-1", system: "s", tools: [], history: [{ role: "user", text: "سؤال" }] }),
+    );
+    assertEquals(r4.text, "من الطوارئ بدون خصم مزدوج");
+    assertEquals(store4.snapshot().buckets.google_llm_emergency.calls, 1, "must charge google_llm_emergency at most once per callModel");
+  } finally {
+    globalThis.fetch = original;
+    paidMod.setModelCooldownMsForTests(0);
+  }
+});

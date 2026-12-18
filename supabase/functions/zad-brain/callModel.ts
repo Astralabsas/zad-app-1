@@ -377,12 +377,30 @@ async function callModelRaw(opts: {
   // جروك، جرّب السلسلة كاملة بدل ما تفشل من غير محاولة.
   // The free lane after the day's budget (freeLane.ts) does not touch Gemini at all: its
   // keys and models stay for the customers who pay, and Groq's separate quota takes it.
+  const lane = currentLane();
   const groqAllowed = !health && GROQ_KEY_POOL.length > 0;
-  const freeBusy = currentLane() === "free_busy" && groqAllowed;
-  // When PAID_TIER is active inside a budget-guarded turn, enforce google_llm_emergency cap +
-  // Rewarded Ad gate (with Family Care exemption) before spending paid Google credit.
+  const freeBusy = lane === "free_busy" && groqAllowed;
+  const skipPrimaryGemini = health && !PAID_TIER;
+  const candidates = skipPrimaryGemini || freeBusy ? [] : fresh.length > 0 ? fresh : groqAllowed ? [] : chain;
+  let paidRefused = false;
+  if (health && !PAID_TIER) {
+    trail.push("health text: skipping free gemini pool");
+  } else if (freeBusy) trail.push("free lane over its daily budget");
+  else if (candidates.length === 0) trail.push("every gemini model cooling down");
+  // P3.4: قاطع الدايرة المشترك (Postgres): موديل فاتح بيتخطى، ولو كله فاتح أو القاطع نفسه وقع بنكمّل زي ما كنا.
+  const breaker = await routesAfterBreaker(
+    candidates.map((m) => ({ provider: "gemini" as const, model: m, viaGateway: false })),
+  );
+  for (const k of breaker.skipped) trail.push(`${k}: breaker open`);
+  let geminiModels = breaker.routes.map((r) => r.model);
+  // When PAID_TIER is active inside a budget-guarded turn AND the primary Gemini call will
+  // actually touch paid keys (not internal free keys, not eval key, not free_busy, and at
+  // least one non-cooling/non-breaker-open model), authorize google_llm_emergency once here.
+  const usingInternalFreeKeys = lane === "internal" && INTERNAL_KEYS.length > 0;
+  const primaryUsesPaidKeys = PAID_TIER && !usingInternalFreeKeys && lane !== "eval";
   let paidPoolBlockedReason: string | null = null;
-  if (PAID_TIER && currentBudgetGuard()) {
+  let emergencyBudgetReserved = false;
+  if (primaryUsesPaidKeys && currentBudgetGuard() && geminiModels.length > 0 && !freeBusy) {
     const paidDecision = await guardEmergencyLlmCall({
       history: opts.history,
       forceTool: opts.forceTool,
@@ -392,23 +410,12 @@ async function callModelRaw(opts: {
     if (!paidDecision.allowed) {
       paidPoolBlockedReason = paidDecision.reason;
       trail.push(`google_llm_emergency blocked: ${paidDecision.reason}`);
+      geminiModels = [];
+    } else {
+      emergencyBudgetReserved = true;
     }
   }
-  const skipPrimaryGemini = (health && !PAID_TIER) || paidPoolBlockedReason !== null;
-  const candidates = skipPrimaryGemini || freeBusy ? [] : fresh.length > 0 ? fresh : groqAllowed ? [] : chain;
-  let paidRefused = false;
-  if (paidPoolBlockedReason !== null) {
-    // Already recorded in trail above; fall through to Groq (free) for non-health turns or fail closed.
-  } else if (health && !PAID_TIER) {
-    trail.push("health text: skipping free gemini pool");
-  } else if (freeBusy) trail.push("free lane over its daily budget");
-  else if (candidates.length === 0) trail.push("every gemini model cooling down");
-  // P3.4: قاطع الدايرة المشترك (Postgres): موديل فاتح بيتخطى، ولو كله فاتح أو القاطع نفسه وقع بنكمّل زي ما كنا.
-  const breaker = await routesAfterBreaker(
-    candidates.map((m) => ({ provider: "gemini" as const, model: m, viaGateway: false })),
-  );
-  for (const k of breaker.skipped) trail.push(`${k}: breaker open`);
-  for (const model of breaker.routes.map((r) => r.model)) {
+  for (const model of geminiModels) {
     const left = deadline - Date.now();
     // الميزانية خلصت وفيه جروك يلحق ⇒ ماتبدأش موديل جيميناي تاني.
     if (left < MIN_GEMINI_ATTEMPT_MS && GROQ_KEY_POOL.length > 0) {
@@ -441,7 +448,6 @@ async function callModelRaw(opts: {
   // المدفوع خلص ⇒ نفس السلسلة على المفاتيح المجانية (حارة internal: مفاتيحها الأول) قبل جروك.
   // «خلص» = 429 (الحصة) أو المفتاح اترفض — مش 503/timeout: ضغط على الموديل نفسه بيرد نفس الرد على المجاني،
   // وبيحرق ميزانية الوقت وبيودّي داتا للمجاني من غير لازمة. شغل الخلفية مايدخلش: المجاني بتاع العملا والمحتوى العام.
-  const lane = currentLane();
   if (paidRefused || trail.some((t) => /429/.test(t))) paidSpentUntil = Date.now() + Math.max(modelCooldownMs, 60_000);
   const paidSpent = Date.now() < paidSpentUntil;
   if (FREE_AFTER_PAID && paidSpent && !freeBusy && lane !== "eval" && lane !== "internal" && lane !== "background") {
@@ -494,17 +500,20 @@ async function callModelRaw(opts: {
   // (or health strict-paid-only). Always gated by budgetGuard (Rewarded Ad gate with Family Care
   // exemption + $1.00 bucket cap + $9.00 global cap, strictly fail-closed).
   if (EMERGENCY_PAID_KEYS.length > 0 && paidPoolBlockedReason === null) {
-    const emergencyDecision = await guardEmergencyLlmCall({
-      history: opts.history,
-      forceTool: opts.forceTool,
-      systemChars: opts.system.length,
-      maxTokens: opts.maxTokens,
-    });
-    if (!emergencyDecision.allowed) {
-      trail.push(`google_llm_emergency blocked: ${emergencyDecision.reason}`);
-      throw new RetryableError(
-        `google_llm_emergency blocked (${emergencyDecision.reason}) [${trail.join(" | ")}]`,
-      );
+    if (!emergencyBudgetReserved) {
+      const emergencyDecision = await guardEmergencyLlmCall({
+        history: opts.history,
+        forceTool: opts.forceTool,
+        systemChars: opts.system.length,
+        maxTokens: opts.maxTokens,
+      });
+      if (!emergencyDecision.allowed) {
+        trail.push(`google_llm_emergency blocked: ${emergencyDecision.reason}`);
+        throw new RetryableError(
+          `google_llm_emergency blocked (${emergencyDecision.reason}) [${trail.join(" | ")}]`,
+        );
+      }
+      emergencyBudgetReserved = true;
     }
     for (const model of chain) {
       const t0 = Date.now();

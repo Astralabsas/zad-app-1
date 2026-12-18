@@ -72,7 +72,7 @@ async function callerCountry(req: Request, userId: unknown): Promise<string | nu
     return null;
   }
 }
-import { googleNearbyAny, googlePharmacyHours, googlePlacesKeys, guardedGoogleNearby } from "./googlePlaces.ts";
+import { googlePharmacyHours, googlePlacesKeys, guardedGoogleNearby } from "./googlePlaces.ts";
 import {
   chainBranchesFrom, PHARMACY_CHAINS, pharmacyRadar, pharmacySignal, type RadarDeps, readRadarInput, readSignalInput,
 } from "./pharmacyRadar.ts";
@@ -565,6 +565,7 @@ function radarDeps(): RadarDeps {
       runtime?.waitUntil?.(work);
     },
     budgetStore: pgBudgetStore(supabase),
+    hasGoogleKeys: GOOGLE_PLACES_KEYS.length > 0,
   };
 }
 

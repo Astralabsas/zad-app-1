@@ -393,6 +393,8 @@ export interface RadarDeps {
   background(work: Promise<unknown>): void;
   /** Optional Google budget store (defaults to pgBudgetStore over deps.rpc, fail-closed). */
   budgetStore?: BudgetStore | null;
+  /** False when no Google Places API keys are configured; skips quota + paid budget reservation. */
+  hasGoogleKeys?: boolean;
 }
 
 export interface RadarInput {
@@ -489,7 +491,11 @@ export async function pharmacyRadar(deps: RadarDeps, userId: string, q: RadarInp
   const [osm, branches, city] = await Promise.all([osmPharmacies(deps, q), chainBranches(deps), cityOf(deps, q.lat, q.lon)]);
   const base = osm.length > 0 ? osm : await deps.fallbackList(q.lat, q.lon, q.radius);
   let list = mergePharmacies(here, at, deps.chains, branches, base);
-  if (needsGoogle(list) && await take(deps, "hours", GOOGLE_HOURS_APP_DAILY, userId, GOOGLE_HOURS_USER_DAILY)) {
+  if (
+    deps.hasGoogleKeys !== false &&
+    needsGoogle(list) &&
+    await take(deps, "hours", GOOGLE_HOURS_APP_DAILY, userId, GOOGLE_HOURS_USER_DAILY)
+  ) {
     const budget = await authorizeGoogleSpend(
       deps.budgetStore !== undefined ? deps.budgetStore : pgBudgetStore({ rpc: deps.rpc }),
       {

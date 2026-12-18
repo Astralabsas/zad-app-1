@@ -175,6 +175,23 @@ Deno.test("radar: Google only inside the quota, and nothing from Google is cache
   assertEquals(googleCalled, false, "exhausted google_pharmacy_paid must never call Google Places");
   assertEquals(fallback.pharmacies.map((p) => p.name), ["صيدلية أ"]);
   assertEquals(fallback.pharmacies.map((p) => p.open), [null]);
+
+  // No Google Places keys configured -> zero quota and zero google_pharmacy_paid budget spend.
+  let noKeysGoogleCalled = false;
+  const noKeysBudget = memoryBudgetStore();
+  const noKeys = deps({
+    hasGoogleKeys: false,
+    budgetStore: noKeysBudget,
+    rpcs: { zad_places_quota_take: true },
+    googleHours: () => {
+      noKeysGoogleCalled = true;
+      return Promise.resolve([]);
+    },
+  });
+  await pharmacyRadar(noKeys.d, "u", input);
+  assertEquals(noKeysGoogleCalled, false);
+  assertEquals(noKeys.calls.filter((c) => c.fn === "zad_places_quota_take" && c.args.p_bucket === "hours").length, 0);
+  assertEquals(noKeysBudget.snapshot().buckets.google_pharmacy_paid.spentUsd, 0);
 });
 
 Deno.test("a signal asks for consent before anything, and never keeps a map name", async () => {
