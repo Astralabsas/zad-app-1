@@ -202,3 +202,17 @@ on conflict (key) do update
 
 Instant rollback of Flutter compile-time flags:
 - Rebuild via GitHub Actions workflow with `--dart-define=ZAD_NEW_NAV=false` (or omit the `--dart-define`; users who enabled New Nav locally can toggle it off in Settings).
+
+---
+
+## 6. Core Production Flags — Staged Rollout, Canary Criteria & Verification SQL
+
+| Stage | Flag | Canary Criteria (24h Soak) | Verification SQL |
+|---|---|---|---|
+| 1 | `ZAD_ATTENTION_CAP` | `held` overflow < 15% of sends; 0 critical drops; evening digest (`attention-evening-digest`) delivers cleanly at 20:00 local. | `SELECT left(channel, 16), count(*) AS total, count(*) FILTER (WHERE held) AS held FROM public.zad_attention_sends WHERE sent_at >= now() - interval '24 hours' GROUP BY 1;` |
+| 2 | `ZAD_INTENT_ROUTER` | `[intent_router]` p95 < `1200ms`; Groq `429` rate < 2%; `zad_brain_runs` error rate unchanged. | `SELECT trigger, count(*), count(*) FILTER (WHERE error IS NOT NULL) AS errors FROM public.zad_brain_runs WHERE started_at >= now() - interval '24 hours' GROUP BY 1;` |
+| 3 | `ZAD_AFFILIATE_BASKET` | 0 `CHILD_BLOCKED_TOOLS` guard hits; AR/EN/TR disclosure present; `affiliate_clicks` telemetry recording. | `SELECT coalesce(source_screen, 'unknown'), count(*) FROM public.affiliate_clicks WHERE clicked_at >= now() - interval '24 hours' GROUP BY 1;` |
+| 4 | `ZAD_WAKE_SUGGEST` | `wake-and-aware-hourly` cron (`35 * * * *`) completes < 55s; max 1 wake suggestion/user/20h. | `SELECT jobname, status, start_time, end_time FROM cron.job_run_details jrd JOIN cron.job j ON j.jobid = jrd.jobid WHERE j.jobname = 'wake-and-aware-hourly' ORDER BY start_time DESC LIMIT 10;` |
+| 5 | `ZAD_AWARE` | `awareWiring` + `familyAwareWiring` error rate < 1%; `zad_insights` dismissal rate < 30%. | `SELECT kind, status, count(*) FROM public.zad_insights WHERE created_at >= now() - interval '24 hours' GROUP BY 1, 2 ORDER BY 3 DESC;` |
+| 6 | `ZAD_CROWD_RESTOCK` | Strictly `>= 3` distinct households; 0 alerts to `zad_crowd_optouts`, minors, or health/pharmacy items. | `SELECT count(*), count(DISTINCT item_name) FROM public.zad_restock_alert_log WHERE created_at >= now() - interval '24 hours';` |
+| 7 | `ZAD_FAMILY_COUNCIL` | Council sessions & votes complete without orphan locks; 0 unauthorized minor mutations. | `SELECT status, count(*) FROM public.zad_family_council_sessions WHERE created_at >= now() - interval '24 hours' GROUP BY 1;` |
