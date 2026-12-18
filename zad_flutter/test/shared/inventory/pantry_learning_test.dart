@@ -16,9 +16,9 @@ import '../../support/quiet_household.dart';
 
 class _Remote implements PantryLearningRemote {
   List<PantryLearningRow>? rows;
-  Object? fetchError;
+  Exception? fetchError;
   Object? answerResult = <String, dynamic>{'ok': true};
-  Object? answerError;
+  Exception? answerError;
   final List<(String, String)> answers = <(String, String)>[];
 
   @override

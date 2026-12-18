@@ -202,15 +202,14 @@ void main() {
     test('detaches once on channelError and ignores further errors', () {
       var detaches = 0;
       final logs = <String>[];
-      final guard = LiveChannelGuard(
-        onDetach: () => detaches++,
-        onLog: logs.add,
-      );
-
-      guard
-        ..onStatus(RealtimeSubscribeStatus.channelError, 'denied')
-        ..onStatus(RealtimeSubscribeStatus.channelError, 'denied again')
-        ..onStatus(RealtimeSubscribeStatus.timedOut);
+      final guard =
+          LiveChannelGuard(
+              onDetach: () => detaches++,
+              onLog: logs.add,
+            )
+            ..onStatus(RealtimeSubscribeStatus.channelError, 'denied')
+            ..onStatus(RealtimeSubscribeStatus.channelError, 'denied again')
+            ..onStatus(RealtimeSubscribeStatus.timedOut);
 
       expect(guard.isDetached, isTrue);
       expect(detaches, 1);
@@ -222,12 +221,12 @@ void main() {
       'tolerates transient timeout, resets on subscribed, then detaches',
       () {
       var detaches = 0;
-      final guard = LiveChannelGuard(onDetach: () => detaches++);
-
-      guard.onStatus(RealtimeSubscribeStatus.timedOut);
+      final guard = LiveChannelGuard(onDetach: () => detaches++)
+        ..onStatus(RealtimeSubscribeStatus.timedOut);
       expect(guard.isDetached, isFalse);
-      guard.onStatus(RealtimeSubscribeStatus.subscribed);
-      guard.onStatus(RealtimeSubscribeStatus.timedOut);
+      guard
+        ..onStatus(RealtimeSubscribeStatus.subscribed)
+        ..onStatus(RealtimeSubscribeStatus.timedOut);
       expect(guard.isDetached, isFalse);
       guard.onStatus(RealtimeSubscribeStatus.timedOut);
       expect(guard.isDetached, isTrue);
