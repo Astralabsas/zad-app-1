@@ -237,7 +237,6 @@ void main() {
                 children: <Widget>[
                   for (final outfit in CompanionOutfit.values)
                     CompanionOrb(
-                      state: CompanionState.happy,
                       accessory: outfit.onFace
                           ? OrbAccessory.bow
                           : OrbAccessory.glasses,
