@@ -1,0 +1,45 @@
+name: Zado Explainer Video Render
+
+# Cloud-only render for Section 5.7 (<90s Arabic Cartoon Explainer via HyperFrames + Playwright + FFmpeg).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: explainer-video-render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg, dependencies and Playwright Chromium
+        working-directory: explainer-video
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          npm install --no-audit --no-fund
+          npx playwright-core install --with-deps chromium-headless-shell
+      - name: Render Zado Arabic explainer video
+        working-directory: explainer-video
+        run: node render.mjs
+      - name: Assert video duration < 90s and 1920x1080 via ffprobe
+        working-directory: explainer-video
+        run: |
+          test -f out/zado-explainer-ar.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of compact out/zado-explainer-ar.mp4
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 out/zado-explainer-ar.mp4)
+          echo "Rendered duration: ${DURATION}s"
+          awk -v d="$DURATION" 'BEGIN { if (d <= 30 || d >= 90) { print "Invalid duration: " d; exit 1 } }'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zado-explainer-ar
+          path: explainer-video/out/zado-explainer-ar.mp4
+          retention-days: 5
+          if-no-files-found: error

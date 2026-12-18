@@ -1,0 +1,412 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #F7F6F2 0%, #F4F6F2 45%, #EDEFE9 100%);
+      font-family: "Cairo", sans-serif;
+      color: #09090B;
+      overflow: hidden;
+    }
+
+    .budget-kicker {
+      position: absolute;
+      top: 108px;
+      right: 192px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: #E6F4EC;
+      border: 1.5px solid #B7E4C7;
+      color: #1B4332;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .budget-title {
+      position: absolute;
+      top: 172px;
+      right: 192px;
+      margin: 0;
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #09090B;
+    }
+
+    .scan-stage {
+      position: absolute;
+      left: 192px;
+      top: 300px;
+      width: 960px;
+      height: 510px;
+      background: #FFFFFF;
+      border: 1.5px solid #E0E3DA;
+      border-radius: 36px;
+      padding: 34px 40px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.08);
+      display: flex;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .receipt-box {
+      position: relative;
+      width: 340px;
+      height: 430px;
+      background: #FBF9F2;
+      border: 2px dashed #C7C9BE;
+      border-radius: 24px;
+      padding: 26px 24px;
+      overflow: hidden;
+    }
+
+    .receipt-head {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #1B4332;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed #D5D8CE;
+      margin-bottom: 18px;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 24px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 16px;
+    }
+
+    .receipt-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 30px;
+      font-weight: 900;
+      color: #09090B;
+      border-top: 2px solid #1B4332;
+      padding-top: 14px;
+      margin-top: 22px;
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 24px;
+      height: 8px;
+      border-radius: 999px;
+      background: #6EE7B7;
+      box-shadow: 0 0 22px #0F9B76;
+    }
+
+    .extracted-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .extract-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F4F6F2;
+      border: 1.5px solid #E0E3DA;
+      border-radius: 22px;
+      padding: 18px 24px;
+      font-size: 28px;
+      font-weight: 800;
+      color: #1F1F14;
+    }
+
+    .extract-chip.confirm {
+      background: #0A382C;
+      border-color: #0F9B76;
+      color: #FFFFFF;
+    }
+
+    .wallet-hero {
+      position: absolute;
+      left: 192px;
+      top: 300px;
+      width: 960px;
+      height: 510px;
+      border-radius: 36px;
+      padding: 38px 42px;
+      background: linear-gradient(135deg, #0A382C 0%, #064E3B 55%, #0B6B4E 100%);
+      color: #FFFFFF;
+      box-shadow: 0 28px 60px rgba(10, 56, 44, 0.24);
+      border: 1.5px solid rgba(110, 231, 183, 0.3);
+    }
+
+    .wallet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .wallet-label {
+      font-size: 30px;
+      font-weight: 800;
+      color: #D9F2E6;
+    }
+
+    .wallet-pill {
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(110, 231, 183, 0.18);
+      color: #6EE7B7;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .wallet-figure {
+      font-size: 86px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.15;
+      margin-bottom: 24px;
+    }
+
+    .wallet-bar-track {
+      width: 100%;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 22px;
+    }
+
+    .bar-safe {
+      width: 55%;
+      height: 100%;
+      background: #6EE7B7;
+      transform-origin: right center;
+    }
+
+    .bar-spent {
+      width: 28%;
+      height: 100%;
+      background: #F59E0B;
+      transform-origin: right center;
+    }
+
+    .bar-commit {
+      width: 17%;
+      height: 100%;
+      background: #FF8066;
+      transform-origin: right center;
+    }
+
+    .wallet-legend {
+      display: flex;
+      gap: 28px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #E6F4EC;
+      margin-bottom: 26px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      margin-left: 8px;
+    }
+
+    .commit-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(233, 168, 68, 0.65);
+      border-radius: 24px;
+      padding: 18px 26px;
+      font-size: 27px;
+      font-weight: 800;
+      color: #FEF3C7;
+    }
+
+    .budget-zado-wrap {
+      position: absolute;
+      right: 192px;
+      top: 310px;
+      width: 440px;
+      height: 490px;
+    }
+
+    .budget-bubble {
+      position: absolute;
+      right: 210px;
+      top: 256px;
+      background: #FFFFFF;
+      border: 2px solid #1B4332;
+      border-radius: 26px;
+      padding: 12px 24px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #1B4332;
+      box-shadow: 0 12px 28px rgba(27, 67, 50, 0.14);
+    }
+  </style>
+
+  <div id="root" data-composition-id="room-budget" data-width="1920" data-height="1080">
+    <div id="budget-kicker" class="clip" data-start="0.2" data-duration="14.6">
+      <div id="budget-kicker-inner" class="budget-kicker">غرفة ٢ · الفلوس والميزانية</div>
+    </div>
+
+    <div id="budget-title" class="clip" data-start="0.3" data-duration="14.5">
+      <h2 id="budget-title-inner" class="budget-title">صوّر الفاتورة... وشوف الباقي بالأرقام</h2>
+    </div>
+
+    <!-- Beat 1: Receipt Scan (0.3s - 7.3s) -->
+    <div id="budget-scan-clip" class="clip" data-start="0.3" data-duration="7.0">
+      <div id="budget-scan-panel" class="scan-stage">
+        <div id="budget-receipt" class="receipt-box">
+          <div class="receipt-head">🧾 فاتورة السوبرماركت</div>
+          <div class="receipt-line"><span>خضار وفواكه</span><span>١٢٠ ج.م</span></div>
+          <div class="receipt-line"><span>حليب وأجبان</span><span>٩٥ ج.م</span></div>
+          <div class="receipt-line"><span>منظفات البيت</span><span>٨٥ ج.م</span></div>
+          <div class="receipt-total"><span>الإجمالي</span><span>٣٠٠ ج.م</span></div>
+          <div id="budget-scan-beam" class="scan-beam"></div>
+        </div>
+
+        <div class="extracted-col">
+          <div id="budget-ex-1" class="extract-chip"><span>🥬 بقالة البيت</span><span>٢١٥ ج.م</span></div>
+          <div id="budget-ex-2" class="extract-chip"><span>🧼 منظفات</span><span>٨٥ ج.م</span></div>
+          <div id="budget-ex-3" class="extract-chip confirm"><span>✓ اتوزعت وتخصمت من الميزانية</span><span>٣٠٠ ج.م</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beat 2: Wallet Hero Card (7.1s - 14.8s) -->
+    <div id="budget-wallet-clip" class="clip" data-start="7.1" data-duration="7.7">
+      <div id="budget-wallet-panel" class="wallet-hero">
+        <div class="wallet-top">
+          <div class="wallet-label">المتاح للصرف لآخر الشهر</div>
+          <div class="wallet-pill">محسوب بدقة ✓</div>
+        </div>
+        <div id="budget-figure" class="wallet-figure">١٬٨٥٠ ج.م</div>
+        <div class="wallet-bar-track">
+          <div id="budget-bar-safe" class="bar-safe"></div>
+          <div id="budget-bar-spent" class="bar-spent"></div>
+          <div id="budget-bar-commit" class="bar-commit"></div>
+        </div>
+        <div class="wallet-legend">
+          <span><i class="legend-dot" style="background: #6EE7B7"></i> متاح ١٬٨٥٠</span>
+          <span><i class="legend-dot" style="background: #F59E0B"></i> مصروف ٩٤٠</span>
+          <span><i class="legend-dot" style="background: #FF8066"></i> التزامات محجوزة ٥٧٠</span>
+        </div>
+        <div id="budget-commit-card" class="commit-banner">
+          <span>⚡ التزام قادم: فاتورة الكهرباء (١٥ الشهر)</span>
+          <span>محجوز ٤٢٠ ج.م</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zado Speech Bubbles -->
+    <div id="budget-bubble-1" class="clip" data-start="2.2" data-duration="4.6">
+      <div id="budget-bubble-1-inner" class="budget-bubble">فرزتها في ثانيتين!</div>
+    </div>
+    <div id="budget-bubble-2" class="clip" data-start="8.0" data-duration="6.7">
+      <div id="budget-bubble-2-inner" class="budget-bubble">التزاماتك محجوزة بأمان</div>
+    </div>
+
+    <!-- Zado Mascot -->
+    <div id="budget-zado" class="clip" data-start="0.2" data-duration="14.6">
+      <div id="budget-zado-inner" class="budget-zado-wrap">
+        <svg viewBox="0 0 240 264" width="440" height="484" style="overflow: visible">
+          <defs>
+            <radialGradient id="budget-zado-grad" cx="36%" cy="28%" r="80%">
+              <stop offset="0%" stop-color="#8BF0C4" />
+              <stop offset="38%" stop-color="#37C98E" />
+              <stop offset="78%" stop-color="#1C9A6E" />
+              <stop offset="100%" stop-color="#0B6B4E" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="120" cy="246" rx="62" ry="9" fill="#064E3B" opacity="0.18" />
+          <g id="budget-zado-rig">
+            <ellipse cx="86" cy="230" rx="20" ry="11" fill="#1C9A6E" />
+            <ellipse cx="154" cy="230" rx="20" ry="11" fill="#1C9A6E" />
+            <path d="M120,66 C170,66 206,104 206,158 C206,206 172,230 120,230 C68,230 34,206 34,158 C34,104 70,66 120,66 Z" fill="url(#budget-zado-grad)" />
+            <ellipse cx="88" cy="102" rx="28" ry="13" fill="#FFFFFF" opacity="0.28" transform="rotate(-24 88 102)" />
+            <g id="budget-zado-arm-l"><ellipse cx="38" cy="170" rx="13" ry="17" fill="#37C98E" /></g>
+            <g id="budget-zado-arm-r"><ellipse cx="202" cy="170" rx="13" ry="17" fill="#37C98E" /></g>
+            <ellipse cx="74" cy="172" rx="12" ry="6.5" fill="#FF9DB2" opacity="0.8" />
+            <ellipse cx="166" cy="172" rx="12" ry="6.5" fill="#FF9DB2" opacity="0.8" />
+
+            <g id="budget-face-scan">
+              <ellipse cx="94" cy="150" rx="9.5" ry="12.5" fill="#14181F" />
+              <circle cx="97.5" cy="145" r="3.4" fill="#FFFFFF" />
+              <ellipse cx="146" cy="150" rx="9.5" ry="12.5" fill="#14181F" />
+              <circle cx="149.5" cy="145" r="3.4" fill="#FFFFFF" />
+              <ellipse cx="120" cy="177" rx="5.5" ry="4.5" fill="#14181F" />
+            </g>
+            <g id="budget-face-happy">
+              <path d="M83,154 Q94,138 105,154" fill="none" stroke="#14181F" stroke-width="5" stroke-linecap="round" />
+              <path d="M135,154 Q146,138 157,154" fill="none" stroke="#14181F" stroke-width="5" stroke-linecap="round" />
+              <path d="M108,170 Q120,190 132,170 Z" fill="#7A1F2B" stroke="#14181F" stroke-width="2.5" stroke-linejoin="round" />
+            </g>
+
+            <g id="budget-zado-sprout">
+              <line x1="120" y1="68" x2="120" y2="50" stroke="#2E8B4A" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="106" cy="46" rx="15" ry="6.5" fill="#45BF68" transform="rotate(26 106 46)" />
+              <ellipse cx="134" cy="46" rx="15" ry="6.5" fill="#45BF68" transform="rotate(-26 134 46)" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#budget-kicker-inner", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.2);
+    tl.fromTo("#budget-title-inner", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.32);
+
+    // Zado enters
+    tl.fromTo("#budget-zado-rig", { y: 90, opacity: 0, scaleX: 0.92, scaleY: 1.08 }, { y: 0, opacity: 1, scaleX: 1, scaleY: 1, duration: 0.5, ease: "back.out(1.5)", svgOrigin: "120 230" }, 0.25);
+    tl.to("#budget-zado-rig", { scaleX: 0.985, scaleY: 1.02, duration: 1.15, ease: "sine.inOut", repeat: 10, yoyo: true, svgOrigin: "120 230" }, 0.9);
+    tl.to("#budget-zado-sprout", { rotation: 6, duration: 0.8, ease: "sine.inOut", repeat: 15, yoyo: true, svgOrigin: "120 68" }, 0.9);
+
+    // Beat 1: Receipt & scan beam
+    tl.fromTo("#budget-scan-panel", { opacity: 0, scale: 0.94, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.35);
+    tl.fromTo("#budget-receipt", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.6);
+    tl.fromTo("#budget-scan-beam", { y: 0, opacity: 0.95 }, { y: 360, opacity: 0.95, duration: 1.1, ease: "sine.inOut", repeat: 1, yoyo: true }, 1.1);
+
+    tl.fromTo("#budget-ex-1", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "back.out(1.4)" }, 1.7);
+    tl.fromTo("#budget-ex-2", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "back.out(1.4)" }, 2.05);
+    tl.fromTo("#budget-ex-3", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.5)" }, 2.45);
+    tl.fromTo("#budget-bubble-1-inner", { opacity: 0, scale: 0.8, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(1.6)" }, 2.3);
+    tl.to("#budget-bubble-1-inner", { opacity: 0, y: -10, duration: 0.25, ease: "power2.in" }, 6.6);
+    tl.to("#budget-scan-panel", { opacity: 0, scale: 0.92, duration: 0.35, ease: "power2.in" }, 6.85);
+
+    // Beat 2: Wallet Hero Card
+    tl.fromTo("#budget-wallet-panel", { opacity: 0, scale: 0.92, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "back.out(1.3)" }, 7.2);
+    tl.fromTo("#budget-figure", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 7.55);
+    tl.fromTo("#budget-bar-safe", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, 7.85);
+    tl.fromTo("#budget-bar-spent", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 8.1);
+    tl.fromTo("#budget-bar-commit", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power3.out" }, 8.3);
+    tl.fromTo("#budget-commit-card", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.42, ease: "back.out(1.4)" }, 8.7);
+
+    // Zado switch face -> happy & arm cheer
+    tl.set("#budget-face-scan", { autoAlpha: 1 }, 0);
+    tl.set("#budget-face-happy", { autoAlpha: 0 }, 0);
+    tl.to("#budget-face-scan", { autoAlpha: 0, duration: 0.08 }, 7.6);
+    tl.to("#budget-face-happy", { autoAlpha: 1, duration: 0.12 }, 7.65);
+    tl.to("#budget-zado-arm-l", { rotation: -20, duration: 0.32, ease: "sine.inOut", repeat: 5, yoyo: true, svgOrigin: "52 170" }, 7.8);
+    tl.to("#budget-zado-arm-r", { rotation: 20, duration: 0.32, ease: "sine.inOut", repeat: 5, yoyo: true, svgOrigin: "188 170" }, 7.8);
+    tl.fromTo("#budget-bubble-2-inner", { opacity: 0, scale: 0.8, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(1.6)" }, 8.1);
+
+    tl.to("#budget-wallet-panel", { opacity: 1, duration: 0.05 }, 14.7);
+
+    window.__timelines["room-budget"] = tl;
+  </script>
+</template>

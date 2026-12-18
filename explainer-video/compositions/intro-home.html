@@ -1,0 +1,370 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #F7F6F2 0%, #F4F6F2 48%, #EDEFE9 100%);
+      font-family: "Cairo", sans-serif;
+      color: #09090B;
+      overflow: hidden;
+    }
+
+    .intro-stage {
+      position: absolute;
+      inset: 0;
+    }
+
+    .intro-kicker {
+      position: absolute;
+      top: 108px;
+      right: 192px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: #E6F4EC;
+      border: 1.5px solid #B7E4C7;
+      color: #1B4332;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .intro-title {
+      position: absolute;
+      top: 174px;
+      right: 192px;
+      width: 960px;
+      margin: 0;
+      font-size: 68px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #09090B;
+    }
+
+    .intro-title .accent {
+      color: #1B4332;
+    }
+
+    .intro-chaos-layer {
+      position: absolute;
+      left: 200px;
+      top: 320px;
+      width: 920px;
+      height: 480px;
+    }
+
+    .chaos-card {
+      position: absolute;
+      background: #FFFFFF;
+      border: 1.5px solid #E0E3DA;
+      border-radius: 26px;
+      padding: 20px 28px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 30px;
+      font-weight: 800;
+      color: #1F1F14;
+    }
+
+    .chaos-card.rust {
+      border-color: #F3C3B2;
+      background: #FFF6F3;
+      color: #9A3412;
+    }
+
+    .chaos-card.ochre {
+      border-color: #F5D79D;
+      background: #FFFBEB;
+      color: #92400E;
+    }
+
+    .chaos-1 { right: 40px; top: 30px; }
+    .chaos-2 { left: 60px; top: 110px; }
+    .chaos-3 { right: 140px; top: 230px; }
+    .chaos-4 { left: 90px; top: 320px; }
+
+    .today-card {
+      position: absolute;
+      left: 192px;
+      top: 330px;
+      width: 940px;
+      border-radius: 36px;
+      padding: 36px 42px;
+      background: linear-gradient(135deg, #0A382C 0%, #064E3B 55%, #0B6B4E 100%);
+      color: #FFFFFF;
+      box-shadow: 0 28px 60px rgba(10, 56, 44, 0.24);
+      border: 1.5px solid rgba(110, 231, 183, 0.28);
+    }
+
+    .today-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .today-greeting {
+      font-size: 40px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .today-badge {
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: rgba(110, 231, 183, 0.18);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      color: #6EE7B7;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .today-metrics {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .today-stat {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 20px 22px;
+    }
+
+    .today-stat-label {
+      font-size: 24px;
+      font-weight: 700;
+      color: #D9F2E6;
+      margin-bottom: 6px;
+    }
+
+    .today-stat-val {
+      font-size: 36px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .rooms-compass {
+      display: flex;
+      gap: 14px;
+    }
+
+    .room-pill {
+      flex: 1;
+      background: #F7F6F2;
+      color: #1B4332;
+      border-radius: 20px;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .room-pill.active {
+      background: #6EE7B7;
+      color: #0A382C;
+    }
+
+    .zado-wrap {
+      position: absolute;
+      right: 192px;
+      top: 300px;
+      width: 440px;
+      height: 490px;
+    }
+
+    .zado-speech {
+      position: absolute;
+      right: 210px;
+      top: 248px;
+      background: #FFFFFF;
+      border: 2px solid #1B4332;
+      border-radius: 26px;
+      padding: 12px 26px;
+      font-size: 30px;
+      font-weight: 900;
+      color: #1B4332;
+      box-shadow: 0 12px 28px rgba(27, 67, 50, 0.14);
+    }
+  </style>
+
+  <div id="root" data-composition-id="intro-home" data-width="1920" data-height="1080">
+    <div class="intro-stage">
+      <!-- Kicker & Headline -->
+      <div id="intro-kicker" class="clip" data-start="0.2" data-duration="11.6">
+        <div id="intro-kicker-inner" class="intro-kicker">
+          <span>بيت واحد · أربع غرف</span>
+        </div>
+      </div>
+
+      <div id="intro-headline" class="clip" data-start="0.3" data-duration="11.5">
+        <h1 id="intro-headline-inner" class="intro-title">
+          صباحك أهدى مع <span class="accent" data-var-text="brandName">زاد</span>
+        </h1>
+      </div>
+
+      <!-- Phase 1: Morning Clutter (0.3s - 4.4s) -->
+      <div id="intro-chaos" class="clip" data-start="0.3" data-duration="4.2">
+        <div id="intro-chaos-inner" class="intro-chaos-layer">
+          <div id="intro-c1" class="chaos-card rust chaos-1">🥛 الحليب خلص؟</div>
+          <div id="intro-c2" class="chaos-card ochre chaos-2">🧾 فواتير الشهر</div>
+          <div id="intro-c3" class="chaos-card chaos-3">💊 موعد الدواء امتى؟</div>
+          <div id="intro-c4" class="chaos-card rust chaos-4">📝 مين هيشتري الطلبات؟</div>
+        </div>
+      </div>
+
+      <!-- Phase 2: Organized Today Briefing Card (4.2s - 11.8s) -->
+      <div id="intro-today" class="clip" data-start="4.2" data-duration="7.6">
+        <div id="intro-today-inner" class="today-card">
+          <div class="today-head">
+            <div class="today-greeting">النهارده · ملخص البيت</div>
+            <div class="today-badge">الوضع الذكي ✓</div>
+          </div>
+          <div class="today-metrics">
+            <div id="intro-m1" class="today-stat">
+              <div class="today-stat-label">البيت والمطبخ</div>
+              <div class="today-stat-val">٢ نواقص فقط</div>
+            </div>
+            <div id="intro-m2" class="today-stat">
+              <div class="today-stat-label">المتاح للصرف</div>
+              <div class="today-stat-val">١٬٨٥٠ ج.م</div>
+            </div>
+            <div id="intro-m3" class="today-stat">
+              <div class="today-stat-label">مهام العيلة</div>
+              <div class="today-stat-val">٣ مهام متزامنة</div>
+            </div>
+          </div>
+          <div class="rooms-compass">
+            <div id="intro-r1" class="room-pill">🏠 البيت</div>
+            <div id="intro-r2" class="room-pill">💳 الفلوس</div>
+            <div id="intro-r3" class="room-pill">👨‍👩‍👧‍👦 العيلة</div>
+            <div id="intro-r4" class="room-pill active">✨ صوت زاد</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zado Speech Bubble -->
+      <div id="intro-bubble" class="clip" data-start="4.5" data-duration="7.2">
+        <div id="intro-bubble-inner" class="zado-speech">كل بيتك في نظرة واحدة!</div>
+      </div>
+
+      <!-- Zado Animated Vector Mascot -->
+      <div id="intro-zado" class="clip" data-start="0.2" data-duration="11.6">
+        <div id="intro-zado-inner" class="zado-wrap">
+          <svg viewBox="0 0 240 264" width="440" height="484" style="overflow: visible">
+            <defs>
+              <radialGradient id="intro-zado-grad" cx="36%" cy="28%" r="80%">
+                <stop offset="0%" stop-color="#8BF0C4" />
+                <stop offset="38%" stop-color="#37C98E" />
+                <stop offset="78%" stop-color="#1C9A6E" />
+                <stop offset="100%" stop-color="#0B6B4E" />
+              </radialGradient>
+            </defs>
+            <ellipse id="intro-zado-shadow" cx="120" cy="246" rx="62" ry="9" fill="#064E3B" opacity="0.18" />
+            <g id="intro-zado-rig">
+              <ellipse cx="86" cy="230" rx="20" ry="11" fill="#1C9A6E" />
+              <ellipse cx="154" cy="230" rx="20" ry="11" fill="#1C9A6E" />
+              <path
+                d="M120,66 C170,66 206,104 206,158 C206,206 172,230 120,230 C68,230 34,206 34,158 C34,104 70,66 120,66 Z"
+                fill="url(#intro-zado-grad)"
+              />
+              <ellipse cx="88" cy="102" rx="28" ry="13" fill="#FFFFFF" opacity="0.28" transform="rotate(-24 88 102)" />
+              <g id="intro-zado-arm-l">
+                <ellipse cx="38" cy="170" rx="13" ry="17" fill="#37C98E" />
+              </g>
+              <g id="intro-zado-arm-r">
+                <ellipse cx="202" cy="170" rx="13" ry="17" fill="#37C98E" />
+              </g>
+              <ellipse cx="74" cy="172" rx="12" ry="6.5" fill="#FF9DB2" opacity="0.8" />
+              <ellipse cx="166" cy="172" rx="12" ry="6.5" fill="#FF9DB2" opacity="0.8" />
+
+              <!-- Surprised / Alert Face (0s - 4.0s) -->
+              <g id="intro-face-alert">
+                <ellipse cx="94" cy="150" rx="11" ry="14" fill="#14181F" />
+                <circle cx="98" cy="144" r="3.6" fill="#FFFFFF" />
+                <ellipse cx="146" cy="150" rx="11" ry="14" fill="#14181F" />
+                <circle cx="150" cy="144" r="3.6" fill="#FFFFFF" />
+                <ellipse cx="120" cy="178" rx="6.5" ry="9" fill="#14181F" />
+              </g>
+
+              <!-- Happy Face (4.0s - 11.8s) -->
+              <g id="intro-face-happy">
+                <path d="M83,154 Q94,138 105,154" fill="none" stroke="#14181F" stroke-width="5" stroke-linecap="round" />
+                <path d="M135,154 Q146,138 157,154" fill="none" stroke="#14181F" stroke-width="5" stroke-linecap="round" />
+                <path d="M108,170 Q120,190 132,170 Z" fill="#7A1F2B" stroke="#14181F" stroke-width="2.5" stroke-linejoin="round" />
+              </g>
+
+              <!-- Twin-Leaf Sprout -->
+              <g id="intro-zado-sprout">
+                <line x1="120" y1="68" x2="120" y2="50" stroke="#2E8B4A" stroke-width="5" stroke-linecap="round" />
+                <ellipse cx="106" cy="46" rx="15" ry="6.5" fill="#45BF68" transform="rotate(26 106 46)" />
+                <ellipse cx="134" cy="46" rx="15" ry="6.5" fill="#45BF68" transform="rotate(-26 134 46)" />
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // Kicker & Headline enter
+    tl.fromTo("#intro-kicker-inner", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.2);
+    tl.fromTo("#intro-headline-inner", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.35);
+
+    // Zado enters from below with squash & stretch
+    tl.fromTo("#intro-zado-rig", { y: 120, opacity: 0, scaleX: 0.9, scaleY: 1.1 }, { y: 0, opacity: 1, scaleX: 1, scaleY: 1, duration: 0.55, ease: "back.out(1.6)", svgOrigin: "120 230" }, 0.25);
+
+    // Morning chaos cards bounce in & jitter deterministically before clearing
+    const chaos = ["#intro-c1", "#intro-c2", "#intro-c3", "#intro-c4"];
+    const rots = [-4, 3.5, -2.5, 4.5];
+    chaos.forEach((sel, idx) => {
+      tl.fromTo(sel, { opacity: 0, scale: 0.75, y: 40, rotation: rots[idx] * 2 }, { opacity: 1, scale: 1, y: 0, rotation: rots[idx], duration: 0.4, ease: "back.out(1.5)" }, 0.45 + idx * 0.28);
+      tl.to(sel, { y: -10, rotation: rots[idx] + (idx % 2 === 0 ? 3 : -3), duration: 0.6, ease: "sine.inOut", repeat: 2, yoyo: true }, 1.6 + idx * 0.15);
+    });
+    tl.to("#intro-chaos-inner", { opacity: 0, scale: 0.85, y: -30, duration: 0.35, ease: "power2.in" }, 3.85);
+
+    // Mood switch: alert -> happy during leap at 3.9s
+    tl.set("#intro-face-alert", { autoAlpha: 1 }, 0);
+    tl.set("#intro-face-happy", { autoAlpha: 0 }, 0);
+    tl.to("#intro-face-alert", { autoAlpha: 0, duration: 0.08 }, 3.9);
+    tl.to("#intro-face-happy", { autoAlpha: 1, duration: 0.12 }, 3.95);
+
+    // Zado leap + squash & stretch landing
+    tl.to("#intro-zado-rig", { scaleX: 1.12, scaleY: 0.88, duration: 0.16, ease: "power2.in", svgOrigin: "120 230" }, 3.7);
+    tl.to("#intro-zado-rig", { y: -56, scaleX: 0.92, scaleY: 1.09, duration: 0.28, ease: "power2.out", svgOrigin: "120 230" }, 3.86);
+    tl.to("#intro-zado-rig", { y: 0, scaleX: 1.08, scaleY: 0.92, duration: 0.22, ease: "power2.in", svgOrigin: "120 230" }, 4.14);
+    tl.to("#intro-zado-rig", { scaleX: 1, scaleY: 1, duration: 0.25, ease: "back.out(1.7)", svgOrigin: "120 230" }, 4.36);
+
+    // Finite breathing & sprout wave cycles
+    tl.to("#intro-zado-rig", { scaleX: 0.985, scaleY: 1.025, duration: 1.2, ease: "sine.inOut", repeat: 4, yoyo: true, svgOrigin: "120 230" }, 4.7);
+    tl.to("#intro-zado-sprout", { rotation: 7, duration: 0.7, ease: "sine.inOut", repeat: 7, yoyo: true, svgOrigin: "120 68" }, 4.7);
+    tl.to("#intro-zado-arm-l", { rotation: -22, duration: 0.35, ease: "sine.inOut", repeat: 5, yoyo: true, svgOrigin: "52 170" }, 4.3);
+    tl.to("#intro-zado-arm-r", { rotation: 18, duration: 0.35, ease: "sine.inOut", repeat: 5, yoyo: true, svgOrigin: "188 170" }, 4.3);
+
+    // Today Briefing card enters cleanly
+    tl.fromTo("#intro-today-inner", { opacity: 0, scale: 0.92, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "back.out(1.3)" }, 4.25);
+    tl.fromTo("#intro-m1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 4.65);
+    tl.fromTo("#intro-m2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 4.82);
+    tl.fromTo("#intro-m3", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 4.98);
+    ["#intro-r1", "#intro-r2", "#intro-r3", "#intro-r4"].forEach((sel, idx) => {
+      tl.fromTo(sel, { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(1.4)" }, 5.3 + idx * 0.16);
+    });
+
+    // Zado speech bubble
+    tl.fromTo("#intro-bubble-inner", { opacity: 0, scale: 0.8, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(1.6)" }, 4.55);
+
+    // Land end state before 12.0s
+    tl.to("#intro-today-inner", { opacity: 1, duration: 0.05 }, 11.7);
+
+    window.__timelines["intro-home"] = tl;
+  </script>
+</template>
