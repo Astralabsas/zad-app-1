@@ -195,7 +195,7 @@ class HomeScreen extends ConsumerWidget {
         ? rankSmartHomeGroups(
             signals: _readSignals(ref),
             screenOpens: opens,
-            budgetThreat: view.snapshot?.threat,
+            budgetThreat: view.snapshot?.threat.name.toUpperCase(),
             hasCriticalItems: _hasCriticalItems(ref),
           )
         : const <HomeBlockGroup>[
