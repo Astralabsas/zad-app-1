@@ -23,6 +23,7 @@
 
 ## كمّل من هنا (آخر تسليم: ١٨/١٢/٢٠٢٦)
 - ١٨/١٢: **اندمج في `main` الموجة ٤ (`PR #1273`) والموجتان ١–٣ (`PR #1272`):**
+- ١٨/١٢: **قاطع ميزانية جوجل (`feat/google-budget-guard`):** تنفيذ `budgetGuard.ts` (`_shared/` + `zad-brain/`) ومايجريشن `20261233030000_google_budget_guard.sql` بسقف أمان `$9.00` من رصيد `$10.00` (`google_pharmacy_paid=$2.00`، `google_maps_paid=$2.50`، `google_tts_paid=$3.50`، `google_llm_emergency=$1.00`)، مع المسار المجاني أولاً (10 Gemini + 10 Groq) وبوابة Rewarded Ad واستثناء رعاية العيلة (150/150 تست Deno + ضبط احتفاظ artifacts لـ5 أيام).
   - **PR #1272 (Waves 1–3, live على `main`):** حلقات اللحام الأربعة (Locale Lock، Single Context Snapshot، Single Source of Truth + Realtime، Clean Output في تليجرام)، مايجريشن `20261232220000_ecosystem_welding_person_graph.sql`، وعي العيلة والبديل الفاضي والدواء المؤقت، وإصلاحات المحاكي وصورة الدوا والرفيق، و`scripts/qa/family_community_sim.ts`.
   - **PR #1273 (Wave 4, live على `main`):** إصلاح متاهة التنقّل وتبويبات العيلة في الصيدلية وتعديل الميزانية وزر إضافة هدف (`25` ملف Flutter)، أداة `start_new_budget_cycle` ليوم القبض (`4.29`)، مجلس عقول العيلة `20261233000000_family_council_votes.sql` + `familyCouncil.ts` (`4.26`)، ودليل فلاجات الإنتاج `docs/agent/PRODUCTION_FLAGS_CHECKLIST.md`.
 - ١٨/١٢: **الموجتان ٥ + ٦ (PR موحّد من `feat/wave5-commerce-driver-crowd` إلى `main`):**

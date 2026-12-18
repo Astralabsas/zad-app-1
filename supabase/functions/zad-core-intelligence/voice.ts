@@ -24,7 +24,8 @@
 import { buildTtsPrompt, countryCode, emotionForMoment, GEMINI_TTS_CHAIN, inferEmotion, isVoiceEmotion, PERSONA_VOICES, voiceForPersona, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 import { type AzureSpeechConfig, requestAzureVoice } from "../_shared/azureVoice.ts";
 import { groqSaudiPcm } from "../_shared/groqVoice.ts";
-import { type ChainStep, runVoiceChain, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
+import { type ChainStep, runVoiceChain, type VoiceBudgetGuard, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
+import { authorizeGoogleSpend } from "../_shared/budgetGuard.ts";
 import { trimRunawaySpeech } from "../_shared/ttsTrim.ts";
 import { cutSpokenTail } from "../_shared/ttsTail.ts";
 import { TTS_SAMPLE_RATE } from "../_shared/ttsTrim.ts";
@@ -294,8 +295,21 @@ async function requestLockedVoice(
   fetcher: typeof fetch,
   dialectInstruction: string,
   freeAfterPaidKeys: string[],
+  budgetGuard: VoiceBudgetGuard | null = null,
 ): Promise<Response> {
   const attempts: unknown[] = [];
+  let paidBudgetAllowed = true;
+  if (lock.provider === "gemini" && geminiKeys.length > 0 && budgetGuard) {
+    const decision = await authorizeGoogleSpend(budgetGuard.store, {
+      bucket: "google_tts_paid",
+      costUsd: budgetGuard.costUsd,
+      adGate: budgetGuard.adGate,
+    });
+    if (!decision.allowed) {
+      budgetGuard.onDenied?.("gemini_paid", decision);
+      paidBudgetAllowed = false;
+    }
+  }
   for (let attempt = 0; attempt < 2; attempt++) {
     if (lock.provider === "azure") {
       if (!azure) break;
@@ -311,7 +325,7 @@ async function requestLockedVoice(
     }
     const models = [lock.model ?? GEMINI_TTS_MODEL];
     const pool = attempt === 0 ? sharedTtsPool : freshTtsPool();
-    for (const keys of [geminiKeys, freeAfterPaidKeys]) {
+    for (const keys of [paidBudgetAllowed ? geminiKeys : [], freeAfterPaidKeys]) {
       if (!keys.length) continue;
       const res = await requestGeminiVoiceWithPool(input, keys, fetcher, dialectInstruction, models, pool);
       if (res.ok && res.body) return spoken(res.body, "gemini", res);
@@ -340,8 +354,9 @@ export async function requestVoiceWithFallback(
   freeAfterPaidKeys: string[] = [],
   chainStore: VoiceChainStore | null = null,
   groqKey = "",
+  budgetGuard: VoiceBudgetGuard | null = null,
 ): Promise<Response> {
-  if (input.lock) return await requestLockedVoice(input, input.lock, geminiKeys, azure, fetcher, dialectInstruction, freeAfterPaidKeys);
+  if (input.lock) return await requestLockedVoice(input, input.lock, geminiKeys, azure, fetcher, dialectInstruction, freeAfterPaidKeys, budgetGuard);
   // One chain (_shared/voiceChain.ts): providers that hit a quota/5xx sleep in Postgres, the next speaks.
   // preferAzure (unused today) only moves Azure first: سلمى مالهاش مشاعر.
   const attempts: unknown[] = [];
@@ -382,7 +397,7 @@ export async function requestVoiceWithFallback(
   // Saudi accounts hear Groq's Saudi voice first; everyone else gets it after Gemini, before Azure.
   if (groqStep) countryCode(input.country ?? legacyDialectCountry(dialectInstruction)) === "SA" ? steps.unshift(groqStep) : steps.push(groqStep);
   if (azureStep) preferAzure ? steps.unshift(azureStep) : steps.push(azureStep);
-  const hit = await runVoiceChain(steps, chainStore);
+  const hit = await runVoiceChain(steps, chainStore, Date.now, budgetGuard);
   if (hit) {
     if (hit.id !== "gemini_paid") console.warn(`[CoreIntel] voice served by ${hit.id}; attempts=${JSON.stringify(attempts)}`);
     return hit.value;

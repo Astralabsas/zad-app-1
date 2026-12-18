@@ -127,6 +127,7 @@ jobs:
         with:
           name: app-debug
           path: zad_flutter/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 5
 
       # The full release build — what goes on a phone
       - name: Build release APK
@@ -145,6 +146,7 @@ jobs:
         with:
           name: app-release
           path: zad_flutter/build/app/outputs/flutter-apk/app-*-release.apk
+          retention-days: 5
 
       # The Play Console bundle, signed with the upload key. Only this step sees
       # the key, so the APKs above keep the debug key the phone already has.
@@ -181,12 +183,14 @@ jobs:
         with:
           name: app-release-aab
           path: zad_flutter/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 5
 
       # Obfuscation symbols (--split-debug-info) — needed to read stack traces from the release builds.
       - uses: actions/upload-artifact@v4
         with:
           name: app-symbols
           path: zad_flutter/build/symbols
+          retention-days: 5
 
       # Google Play: the AAB goes to the internal testing track (owner 6/11 — the service account
       # google-play-auto-publisher was added in Play Console and its JSON key is PLAY_CONFIG_JSON).

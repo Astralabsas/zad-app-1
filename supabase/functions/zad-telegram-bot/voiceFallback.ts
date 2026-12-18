@@ -3,7 +3,7 @@
 
 import { type AzureSpeechConfig, requestAzureVoice } from "../_shared/azureVoice.ts";
 import { groqSaudiPcm } from "../_shared/groqVoice.ts";
-import { type ChainStep, runVoiceChain, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
+import { type ChainStep, runVoiceChain, type VoiceBudgetGuard, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
 import { countryCode, voiceNameFor, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 import { synthesizeAlertPcm } from "./voiceAlert.ts";
 
@@ -18,6 +18,7 @@ export async function synthesizeVoiceWithFallback(
   style: { emotion?: VoiceEmotion; country?: string | null; voice?: ZadVoiceGender } = {},
   store: VoiceChainStore | null = null,
   groqKey = "",
+  budgetGuard: VoiceBudgetGuard | null = null,
 ): Promise<{ pcm: Uint8Array | null; via: VoiceVia }> {
   const steps: ChainStep<Uint8Array>[] = [];
   if (geminiKeys.length) {
@@ -53,6 +54,6 @@ export async function synthesizeVoiceWithFallback(
       },
     });
   }
-  const hit = await runVoiceChain(steps, store);
+  const hit = await runVoiceChain(steps, store, Date.now, budgetGuard);
   return hit ? { pcm: hit.value, via: hit.id === "azure" ? "azure" : hit.id === "groq_saudi" ? "groq" : "gemini" } : { pcm: null, via: "none" };
 }

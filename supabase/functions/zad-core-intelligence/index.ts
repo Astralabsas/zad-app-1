@@ -25,6 +25,7 @@ import { foodFallbackUrl, knownItemTerm, looksLikeFoodAlt, toFoodSearchTerm } fr
 import { DEFAULT_TEXT_MODEL, escalateOnBadJson, escalationModel } from "./textRouting.ts";
 import { stageTimer, timingLogLine } from "../_shared/stageTiming.ts";
 import { pgVoiceChainStore } from "../_shared/voiceChain.ts";
+import { estimateTtsCostUsd, loadUserAdGate, pgBudgetStore } from "../_shared/budgetGuard.ts";
 import { bearerToken, chatReplyEmotion, extractDialectHint, requestGeminiVoice, requestVoiceWithFallback, validateVoicePayload, GEMINI_TTS_MODEL } from "./voice.ts";
 import { azureSpeechConfig, azureTtsHealth } from "../_shared/azureVoice.ts";
 import { voiceNameFor } from "../_shared/zadVoice.ts";
@@ -71,7 +72,7 @@ async function callerCountry(req: Request, userId: unknown): Promise<string | nu
     return null;
   }
 }
-import { googleNearbyAny, googlePharmacyHours, googlePlacesKeys } from "./googlePlaces.ts";
+import { googlePharmacyHours, googlePlacesKeys, guardedGoogleNearby } from "./googlePlaces.ts";
 import {
   chainBranchesFrom, PHARMACY_CHAINS, pharmacyRadar, pharmacySignal, type RadarDeps, readRadarInput, readSignalInput,
 } from "./pharmacyRadar.ts";
@@ -563,6 +564,8 @@ function radarDeps(): RadarDeps {
       const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
       runtime?.waitUntil?.(work);
     },
+    budgetStore: pgBudgetStore(supabase),
+    hasGoogleKeys: GOOGLE_PLACES_KEYS.length > 0,
   };
 }
 
@@ -2374,8 +2377,23 @@ async function handle(req: Request): Promise<Response> {
       // رد الشات كمان على Gemini الأول (طلب المالك ٢٠٢٦-١٠-٢٧: «بشري بشهقات ونبرات ومشاعر»).
       // سلمى (Azure) كانت الأول من ٢٠٢٦-١٠-٠١ — صوت واحد ثابت بس من غير أي مشاعر، فالمساعد كله
       // كان بيتقال محايد. دلوقتي Azure احتياطي بس لما كوتة Gemini تخلص.
+      const ttsMoment = typeof (payload as { moment?: unknown } | null)?.moment === "string"
+        ? (payload as { moment: string }).moment
+        : undefined;
+      const ttsBudgetGuard = PAID_TIER
+        ? {
+          store: pgBudgetStore(supabase),
+          adGate: await loadUserAdGate(
+            supabase,
+            caller.user.id,
+            { feature: ttsMoment, text: voiceRequest.text },
+            "google_tts_paid",
+          ),
+          costUsd: estimateTtsCostUsd(voiceRequest.text.length),
+        }
+        : null;
       const upstream = await requestVoiceWithFallback(
-        voiceRequest, GEMINI_KEYS, AZURE_SPEECH, fetch, extractDialectHint(payload), false, FREE_AFTER_PAID_KEYS, pgVoiceChainStore(supabase), Deno.env.get("GROQ_API_KEY") ?? "",
+        voiceRequest, GEMINI_KEYS, AZURE_SPEECH, fetch, extractDialectHint(payload), false, FREE_AFTER_PAID_KEYS, pgVoiceChainStore(supabase), Deno.env.get("GROQ_API_KEY") ?? "", ttsBudgetGuard,
       );
       ttsClock.stage("tts_first_byte");
       console.log(timingLogLine("zad-core-intelligence", "voice_synthesize", ttsClock.done(), {
@@ -3376,11 +3394,30 @@ async function handle(req: Request): Promise<Response> {
         if (cached) return jsonResponse(cached);
 
         // جوجل الأول (تغطية المحلات في مصر والخليج أحسن)، وبعده LocationIQ. رد جوجل مابيتخزنش (شروط Places)،
-        // فله سقف يومي للتطبيق عشان مايعدّيش المجاني.
-        if (GOOGLE_PLACES_KEYS.length > 0 && (await supabase.rpc("zad_places_quota_take", { p_bucket: "nearby", p_limit: 150 })).data === true) {
-          const fromGoogle = await googleNearbyAny(fetch, GOOGLE_PLACES_KEYS, {
-            lat: latGrid, lon: lonGrid, tag: String(tag), radius: radius_meters || 3000,
-          });
+        // فله سقف يومي للتطبيق وحارس ميزانية جوجل (google_maps_paid) مع بوابة الإعلانات واستثناء رعاية العيلة للصيدليات.
+        if (GOOGLE_PLACES_KEYS.length > 0) {
+          const tagText = String(tag);
+          const isPharmacyTag = tagText.toLowerCase() === "pharmacy";
+          const nearbyToken = bearerToken(req);
+          const nearbyUserId = isServiceRoleToken(nearbyToken, supabaseKey)
+            ? (typeof user_id === "string" && user_id ? user_id : null)
+            : (tokenSubject(nearbyToken) ?? null);
+          const mapsAdGate = await loadUserAdGate(
+            supabase,
+            nearbyUserId,
+            { feature: isPharmacyTag ? "pharmacy" : "nearby_pois", text: tagText },
+            "google_maps_paid",
+          );
+          const fromGoogle = await guardedGoogleNearby(
+            {
+              fetch,
+              keys: GOOGLE_PLACES_KEYS,
+              budgetStore: pgBudgetStore(supabase),
+              adGate: mapsAdGate,
+              takeDailyQuota: async () => (await supabase.rpc("zad_places_quota_take", { p_bucket: "nearby", p_limit: 150 })).data === true,
+            },
+            { lat: latGrid, lon: lonGrid, tag: tagText, radius: radius_meters || 3000 },
+          );
           if (fromGoogle && fromGoogle.places.length > 0) {
             return jsonResponse({ stores: fromGoogle.places, source: "google" });
           }

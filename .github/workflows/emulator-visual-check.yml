@@ -137,6 +137,7 @@ jobs:
             zad_flutter/diag-backend/buttons.txt
             zad_flutter/diag-backend/flutter-log.txt
           if-no-files-found: warn
+          retention-days: 5
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -144,6 +145,7 @@ jobs:
           name: screenshots
           path: zad_flutter/screenshots/
           if-no-files-found: warn
+          retention-days: 5
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -151,6 +153,7 @@ jobs:
           name: diagnostics
           path: zad_flutter/diag/
           if-no-files-found: warn
+          retention-days: 5
 
       # A failed journey or screen must not cost the APK.
       - uses: actions/upload-artifact@v4
@@ -159,3 +162,4 @@ jobs:
           name: app-debug-apk
           path: zad_flutter/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: warn
+          retention-days: 5
