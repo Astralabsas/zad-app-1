@@ -5,6 +5,9 @@ library;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+export 'package:zad/shared/staff/invite_value_card_screen.dart'
+    show staffInviteLink;
+
 /// The places a link can open. Any app can send `zad://open`, so anything
 /// outside this list is ignored.
 enum AppLinkTarget {
@@ -41,10 +44,6 @@ class AppLink {
 }
 
 final RegExp _inviteCode = RegExp(r'^[A-Za-z0-9-]{4,32}$');
-
-/// Deep link that opens the value-first staff invite card for [code].
-String staffInviteLink(String code) =>
-    'zad://open?to=staff_invite&code=${Uri.encodeQueryComponent(code.trim())}';
 
 /// Reads the channel's map; null for anything outside the list.
 AppLink? appLinkFrom(Object? raw) {

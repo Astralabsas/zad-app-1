@@ -24,6 +24,12 @@ import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
+/// Deep link that opens the value-first staff invite card for [code].
+String staffInviteLink(String code) {
+  final encoded = Uri.encodeQueryComponent(code.trim());
+  return 'zad://open?to=staff_invite&code=$encoded';
+}
+
 /// Device-box key storing a saved staff invite code across onboarding.
 const String kPendingStaffInviteKey = 'pending_staff_invite_code';
 
@@ -728,6 +734,7 @@ class _TripPreviewTile extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: FilledButton.icon(
+                    key: ValueKey<String>('invite-trip-approve-${trip.id}'),
                     onPressed: busy ? null : onApprove,
                     icon: const Icon(Icons.check_rounded, size: 18),
                     label: Text(l.commonOk),
@@ -736,6 +743,7 @@ class _TripPreviewTile extends StatelessWidget {
                 const SizedBox(width: ZadSpacing.sm),
                 Expanded(
                   child: OutlinedButton.icon(
+                    key: ValueKey<String>('invite-trip-decline-${trip.id}'),
                     onPressed: busy ? null : onDecline,
                     icon: const Icon(Icons.close_rounded, size: 18),
                     label: Text(l.familyJoinReqReject),

@@ -306,6 +306,9 @@ void main() {
               ],
             }),
             200,
+            headers: const <String, String>{
+              'content-type': 'application/json; charset=utf-8',
+            },
           );
         }
         return http.Response(
@@ -317,6 +320,9 @@ void main() {
             'response_status': 'approved',
           }),
           200,
+          headers: const <String, String>{
+            'content-type': 'application/json; charset=utf-8',
+          },
         );
       });
 
@@ -426,7 +432,10 @@ void main() {
       expect(savedCode, 'DRV1234');
 
       // Approve trip.
-      await tester.tap(find.byIcon(Icons.check_rounded));
+      const approveKey = ValueKey<String>(
+        'invite-trip-approve-11111111-2222-3333-4444-555555555555',
+      );
+      await tester.tap(find.byKey(approveKey));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(remote.respondCalls, <(String, String, String)>[
