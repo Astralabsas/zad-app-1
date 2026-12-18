@@ -1,8 +1,8 @@
 export type Decision = {
   suggestion: string;
-  reasons: string[];
+  reasons: readonly string[];
   confidence: number;
-  alternatives: string[];
+  alternatives: readonly string[];
 };
 
 export type Card = {
@@ -22,10 +22,10 @@ export function decisionCard(d: Decision): Card {
     valid: false,
   };
 
-  const trimmedSuggestion = d.suggestion.trim();
+  const trimmedSuggestion = String(d?.suggestion ?? "").trim();
   const isValidConfidence =
-    typeof d.confidence === "number" &&
-    !Number.isNaN(d.confidence) &&
+    typeof d?.confidence === "number" &&
+    Number.isFinite(d.confidence) &&
     d.confidence >= 0 &&
     d.confidence <= 1;
 
@@ -33,11 +33,18 @@ export function decisionCard(d: Decision): Card {
     return invalidCard;
   }
 
-  // Why
-  const validReasons = d.reasons
-    .map((r) => r.trim())
-    .filter((r) => r !== "")
-    .slice(0, 2);
+  // Why: up to 2 trimmed, unique (case-insensitive) non-empty reasons.
+  const seenReasons = new Set<string>();
+  const validReasons: string[] = [];
+  for (const raw of d.reasons ?? []) {
+    const r = String(raw ?? "").trim();
+    if (r === "") continue;
+    const key = r.toLowerCase();
+    if (seenReasons.has(key)) continue;
+    seenReasons.add(key);
+    validReasons.push(r);
+    if (validReasons.length >= 2) break;
+  }
 
   const why = validReasons.length > 0 ? "عشان " + validReasons.join("، ") : null;
 
@@ -51,20 +58,20 @@ export function decisionCard(d: Decision): Card {
     sure = "ضعيفة";
   }
 
-  // Others
+  // Others: up to 3 trimmed, unique alternatives excluding the suggestion itself.
   const suggestionLower = trimmedSuggestion.toLowerCase();
-  const seen = new Set<string>();
+  const seenAlts = new Set<string>();
   const validAlternatives: string[] = [];
 
-  for (const alt of d.alternatives) {
-    const trimmedAlt = alt.trim();
+  for (const alt of d.alternatives ?? []) {
+    const trimmedAlt = String(alt ?? "").trim();
     if (trimmedAlt === "") continue;
 
     const altLower = trimmedAlt.toLowerCase();
     if (altLower === suggestionLower) continue;
 
-    if (!seen.has(altLower)) {
-      seen.add(altLower);
+    if (!seenAlts.has(altLower)) {
+      seenAlts.add(altLower);
       validAlternatives.push(trimmedAlt);
     }
 
@@ -83,4 +90,10 @@ export function decisionCard(d: Decision): Card {
     others,
     valid: true,
   };
+}
+
+/** Formats a valid Decision Card into concise Arabic lines, or null if invalid. */
+export function formatDecisionCard(card: Card): string | null {
+  if (!card.valid) return null;
+  return [card.title, card.why, card.others].filter(Boolean).join("\n");
 }

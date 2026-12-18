@@ -1,6 +1,10 @@
 export type Option = { id: string; label: string; cost: number; minutesMoved: number; peopleAffected: number };
 export type Rated = { id: string; label: string; line: string; best: boolean };
 
+function nonNeg(n: number): number {
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
 function toArabicIndic(n: number): string {
   const digits = "٠١٢٣٤٥٦٧٨٩";
   return String(Math.round(n))
@@ -9,18 +13,19 @@ function toArabicIndic(n: number): string {
     .join("");
 }
 
-function score(o: Option): number {
+function score(o: { cost: number; minutesMoved: number; peopleAffected: number }): number {
   return o.cost + o.minutesMoved * 0.5 + o.peopleAffected * 20;
 }
 
 function costPart(cost: number, budgetLeft: number): string {
+  const over = Number.isNaN(budgetLeft) ? false : cost > budgetLeft;
   if (cost === 0) {
     let s = "بلا تكلفة";
-    if (cost > budgetLeft) s += " (أكثر من المتبقي)";
+    if (over) s += " (أكثر من المتبقي)";
     return s;
   }
   let s = `${toArabicIndic(cost)} من الميزانية`;
-  if (cost > budgetLeft) s += " (أكثر من المتبقي)";
+  if (over) s += " (أكثر من المتبقي)";
   return s;
 }
 
@@ -31,8 +36,21 @@ function timePart(minutesMoved: number): string {
   return `تأجيل ${toArabicIndic(h)} ساعة`;
 }
 
-export function optionImpact(options: Option[], budgetLeft: number): Rated[] {
-  const affordable = options.filter((o) => o.cost <= budgetLeft);
+/**
+ * Rates options by cost, schedule delay, and affected people; marks at most one affordable option as `best`.
+ * Accepts `Infinity` as `budgetLeft` when budget is unknown/unbounded.
+ */
+export function optionImpact(options: readonly Option[], budgetLeft: number): Rated[] {
+  const normalized = options.map((o) => ({
+    id: o.id,
+    label: o.label,
+    cost: nonNeg(o.cost),
+    minutesMoved: nonNeg(o.minutesMoved),
+    peopleAffected: nonNeg(o.peopleAffected),
+  }));
+
+  const budget = Number.isNaN(budgetLeft) ? -Infinity : budgetLeft;
+  const affordable = normalized.filter((o) => o.cost <= budget);
   let bestId: string | null = null;
   if (affordable.length > 0) {
     const sorted = [...affordable].sort((a, b) => {
@@ -45,7 +63,7 @@ export function optionImpact(options: Option[], budgetLeft: number): Rated[] {
     bestId = sorted[0].id;
   }
 
-  return options.map((o) => {
+  return normalized.map((o) => {
     const line = `${costPart(o.cost, budgetLeft)}، ${timePart(o.minutesMoved)}`;
     return { id: o.id, label: o.label, line, best: o.id === bestId };
   });
