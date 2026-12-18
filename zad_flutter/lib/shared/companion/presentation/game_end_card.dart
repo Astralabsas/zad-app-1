@@ -155,7 +155,39 @@ class GameEndCard extends StatelessWidget {
                   minimumSize: const Size.fromHeight(52),
                 ),
                 onPressed: continueBusy ? null : onContinue,
-                child: Text(l.gameContinue),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        l.gameContinue,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: ZadSpacing.sm),
+                    DecoratedBox(
+                      key: const ValueKey<String>('game-continue-ad-badge'),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(ZadRadii.pill),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: ZadSpacing.sm,
+                          vertical: 2,
+                        ),
+                        child: Text(
+                          l.adInlineLabel,
+                          style: ZadType.labelSmall.copyWith(
+                            color: Theme.of(context).colorScheme.onPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: ZadSpacing.xs),
               Text(

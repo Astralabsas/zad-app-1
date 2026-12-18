@@ -11,6 +11,7 @@ import 'package:zad/features/chat/presentation/agent_screen_router.dart';
 import 'package:zad/shared/chat/domain/agent_screen.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
 import 'package:zad/shared/navigation/pending_add_form.dart';
+import 'package:zad/shared/navigation/pending_highlight.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 
 /// `APP_COMMAND_SCREENS` as zad-brain's validators.ts declares it.
@@ -323,6 +324,97 @@ void main() {
       await tester.pump();
       expect(openedCamera, 1);
       expect(openedPantry, 0);
+    });
+  });
+
+  group('highlight dispatches pendingHighlightProvider (5.12)', () {
+    testWidgets('stores screen and target name for highlight commands', (
+      tester,
+    ) async {
+      var opened = 0;
+      ZadScreens.showHouseholdSection = (_, _) async => opened++;
+      late WidgetRef ref;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, r, _) {
+                ref = r;
+                return TextButton(
+                  onPressed: () => openAgentScreen(
+                    context,
+                    r,
+                    const AgentAppCommand(
+                      screen: AgentScreen.inventory,
+                      action: AgentScreenAction.highlight,
+                      highlightName: 'لبن',
+                    ),
+                  ),
+                  child: const Text('go'),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pump();
+      expect(opened, 1);
+      final pending = ref.read(pendingHighlightProvider);
+      expect(pending, isNotNull);
+      expect(pending!.screen, 'inventory');
+      expect(pending.name, 'لبن');
+    });
+
+    testWidgets('ignores highlight without name and non-highlight actions', (
+      tester,
+    ) async {
+      ZadScreens.showSubscriptionsScreen = (_) async {};
+      late WidgetRef ref;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, r, _) {
+                ref = r;
+                return Column(
+                  children: <Widget>[
+                    TextButton(
+                      onPressed: () => openAgentScreen(
+                        context,
+                        r,
+                        const AgentAppCommand(
+                          screen: AgentScreen.subscriptions,
+                          action: AgentScreenAction.highlight,
+                        ),
+                      ),
+                      child: const Text('empty'),
+                    ),
+                    TextButton(
+                      onPressed: () => openAgentScreen(
+                        context,
+                        r,
+                        const AgentAppCommand(
+                          screen: AgentScreen.subscriptions,
+                          action: AgentScreenAction.open,
+                          highlightName: 'Netflix',
+                        ),
+                      ),
+                      child: const Text('open'),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('empty'));
+      await tester.pump();
+      expect(ref.read(pendingHighlightProvider), isNull);
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      expect(ref.read(pendingHighlightProvider), isNull);
     });
   });
 }

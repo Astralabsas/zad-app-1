@@ -19,6 +19,7 @@ import 'package:zad/features/pharmacy/presentation/pharmacy_medicine_card.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_overview.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
@@ -75,80 +76,88 @@ class PharmacyOwnSection extends ConsumerWidget {
     // hidden rather than showing a 0.
     final showCost = cost > 0;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        ExactAlarmHint(
-          hasScheduledDoses: medicines.any((m) => m.doseTimes.isNotEmpty),
-        ),
-        PharmacyOverview(
-          adherence: view.adherence,
-          costLabel: !showCost
-              ? null
-              : switch (pharmacyCostKind(medicines, periodRows)) {
-                  PharmacyCostKind.spending => l.phCostSpending,
-                  PharmacyCostKind.boxes => l.phCostBoxes,
-                },
-          costValue: showCost
-              ? '${pharmacyMoney(cost)} $currency'.trim()
-              : null,
-          total: medicines.length,
-          low: low,
-          expired: expired,
-          expiringSoon: expiringSoon,
-          daysTo: daysTo,
-        ),
-        if (ownToday.isNotEmpty || medicines.isNotEmpty) ...<Widget>[
-          const SizedBox(height: ZadSpacing.lg),
-          Text(
-            l.phDosesToday,
-            style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
+    return RowHighlightScope(
+      screens: const <String>{'pharmacy'},
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ExactAlarmHint(
+            hasScheduledDoses: medicines.any((m) => m.doseTimes.isNotEmpty),
           ),
-          const SizedBox(height: ZadSpacing.sm),
-          for (final slot in ownToday) ...<Widget>[
-            OwnDoseRow(slot: slot),
-            const SizedBox(height: ZadSpacing.sm),
-          ],
-          // A heading over nothing read as a broken screen (2026-10-10: three
-          // medicines, a cost, and a blank «جرعات النهارده»).
-          if (ownToday.isEmpty)
+          PharmacyOverview(
+            adherence: view.adherence,
+            costLabel: !showCost
+                ? null
+                : switch (pharmacyCostKind(medicines, periodRows)) {
+                    PharmacyCostKind.spending => l.phCostSpending,
+                    PharmacyCostKind.boxes => l.phCostBoxes,
+                  },
+            costValue: showCost
+                ? '${pharmacyMoney(cost)} $currency'.trim()
+                : null,
+            total: medicines.length,
+            low: low,
+            expired: expired,
+            expiringSoon: expiringSoon,
+            daysTo: daysTo,
+          ),
+          if (ownToday.isNotEmpty || medicines.isNotEmpty) ...<Widget>[
+            const SizedBox(height: ZadSpacing.lg),
             Text(
-              medicines.any((m) => m.doseTimes.isNotEmpty)
-                  ? l.phNoDosesLeft
-                  : l.phNoTimesYet,
-              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+              l.phDosesToday,
+              style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
             ),
-        ],
-        const SizedBox(height: ZadSpacing.lg),
-        if (medicines.isEmpty)
-          ZadEmptyState(
-            icon: ZadIcons.pharmacy,
-            art: ZadArt.icon(ZadIconArt.pill, size: 64),
-            title: view.error != null ? l.phLoadFailed : l.phEmptyTitle,
-            message: view.error != null ? l.phPullRetry : l.phEmptyGuide,
-            tone: view.error != null ? ZadEmptyTone.problem : ZadEmptyTone.calm,
-          )
-        else ...<Widget>[
-          Text(
-            l.phMedicines,
-            style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
-          ),
-          const SizedBox(height: ZadSpacing.sm),
-          for (final medicine in medicines) ...<Widget>[
-            MedicineCard(
-              medicine: medicine,
-              daysToExpiry: daysTo(medicine),
-              slots: <DoseSlot>[
-                for (final s in ownToday)
-                  if (s.medicine.id == medicine.id) s,
-              ],
-              now: now,
-              zone: zone,
+            const SizedBox(height: ZadSpacing.sm),
+            for (final slot in ownToday) ...<Widget>[
+              OwnDoseRow(slot: slot),
+              const SizedBox(height: ZadSpacing.sm),
+            ],
+            // A heading over nothing read as a broken screen (2026-10-10: three
+            // medicines, a cost, and a blank «جرعات النهارده»).
+            if (ownToday.isEmpty)
+              Text(
+                medicines.any((m) => m.doseTimes.isNotEmpty)
+                    ? l.phNoDosesLeft
+                    : l.phNoTimesYet,
+                style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+              ),
+          ],
+          const SizedBox(height: ZadSpacing.lg),
+          if (medicines.isEmpty)
+            ZadEmptyState(
+              icon: ZadIcons.pharmacy,
+              art: ZadArt.icon(ZadIconArt.pill, size: 64),
+              title: view.error != null ? l.phLoadFailed : l.phEmptyTitle,
+              message: view.error != null ? l.phPullRetry : l.phEmptyGuide,
+              tone: view.error != null
+                  ? ZadEmptyTone.problem
+                  : ZadEmptyTone.calm,
+            )
+          else ...<Widget>[
+            Text(
+              l.phMedicines,
+              style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
             ),
-            const SizedBox(height: ZadSpacing.md),
+            const SizedBox(height: ZadSpacing.sm),
+            for (final medicine in medicines) ...<Widget>[
+              HighlightableRow(
+                name: medicine.name,
+                child: MedicineCard(
+                  medicine: medicine,
+                  daysToExpiry: daysTo(medicine),
+                  slots: <DoseSlot>[
+                    for (final s in ownToday)
+                      if (s.medicine.id == medicine.id) s,
+                  ],
+                  now: now,
+                  zone: zone,
+                ),
+              ),
+              const SizedBox(height: ZadSpacing.md),
+            ],
           ],
         ],
-      ],
+      ),
     );
   }
 }

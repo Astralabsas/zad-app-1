@@ -1,9 +1,23 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:zad/shared/billing/data/play_billing.dart';
+
+/// Minimal InAppPurchase fake: any unoverridden method (such as
+/// `getPlatformAddition`) throws [UnimplementedError], proving iOS never
+/// invokes the Android platform addition.
+class _FakeIap extends Fake implements InAppPurchase {
+  final List<String> completed = <String>[];
+
+  @override
+  Future<void> completePurchase(PurchaseDetails purchase) async {
+    completed.add(purchase.productID);
+  }
+}
 
 /// Play, scripted: what restore reports, and what the billing did with it.
 class _FakeStore implements PlayStore {
@@ -449,6 +463,46 @@ void main() {
       ]) {
         expect(catalog[id], isNull, reason: id);
       }
+    });
+  });
+
+  group('PluginPlayStore is iOS-safe (5.4)', () {
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('consume on iOS avoids Android platform addition', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final iap = _FakeIap();
+      final store = PluginPlayStore(iap: iap);
+
+      final pending = _purchase('zad_pet_seeds_500', token: 'ios-1');
+      await store.consume(pending);
+      expect(iap.completed, <String>['zad_pet_seeds_500']);
+
+      final done = _purchase(
+        'zad_pet_seeds_2000',
+        token: 'ios-2',
+        unfinished: false,
+      );
+      await store.consume(done);
+      expect(iap.completed, <String>['zad_pet_seeds_500']);
+    });
+
+    test('Android-only helpers return safe defaults on iOS', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final store = PluginPlayStore(iap: _FakeIap());
+      final purchase = _purchase('zad_sub_plus_monthly', token: 'ios-3');
+      final product = ProductDetails(
+        id: 'zad_sub_plus_monthly',
+        title: 'Plus',
+        description: '',
+        price: r'$13.99',
+        rawPrice: 13.99,
+        currencyCode: 'USD',
+      );
+
+      expect(store.basePlanOf(product), isNull);
+      expect(store.isPending(purchase), isFalse);
+      expect(store.accountOf(purchase), isNull);
     });
   });
 }
