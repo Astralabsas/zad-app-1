@@ -16200,7 +16200,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get councilTie =>
-      'The votes are tied. Open a new council with fewer options, or talk it over.';
+      'It\'s a tie. Talk it over, and settle again if someone changes their mind.';
 
   @override
   String get councilNoAgreement =>
@@ -16214,7 +16214,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get councilMinorVeto =>
-      'Only adults can reject completely. You can say \"Not for me\".';
+      'Only adults can rule out a money or health option. You can say it doesn\'t suit you.';
 
   @override
   String get councilTooMany =>
@@ -16228,7 +16228,8 @@ class ZadL10nEn extends ZadL10n {
   String get councilBadOptions => 'Write at least two different options.';
 
   @override
-  String get councilMinorNotAllowed => 'Only adults can open a council.';
+  String get councilMinorNotAllowed =>
+      'Money and health decisions are opened by adults.';
 
   @override
   String get councilFailed => 'That did not go through. Try again.';

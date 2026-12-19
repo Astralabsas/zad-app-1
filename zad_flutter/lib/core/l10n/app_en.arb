@@ -6794,14 +6794,14 @@
   "councilRatedNo": "Noted: it did not work.",
   "councilNeedVotes": "More votes are needed: {have} of {need}. Wait for the rest of the family to vote.",
   "councilNeedVotesPlain": "More votes are needed. Wait for the rest of the family to vote.",
-  "councilTie": "The votes are tied. Open a new council with fewer options, or talk it over.",
+  "councilTie": "It's a tie. Talk it over, and settle again if someone changes their mind.",
   "councilNoAgreement": "No option works for everyone. Open a new council with different options.",
   "councilNotAllowed": "You cannot decide this council.",
   "councilClosed": "This council is closed.",
-  "councilMinorVeto": "Only adults can reject completely. You can say \"Not for me\".",
+  "councilMinorVeto": "Only adults can rule out a money or health option. You can say it doesn't suit you.",
   "councilTooMany": "There are many open councils. Decide one first.",
   "councilBadTopic": "Write the question in at least two characters.",
   "councilBadOptions": "Write at least two different options.",
-  "councilMinorNotAllowed": "Only adults can open a council.",
+  "councilMinorNotAllowed": "Money and health decisions are opened by adults.",
   "councilFailed": "That did not go through. Try again."
 }

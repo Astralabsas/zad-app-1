@@ -78,6 +78,7 @@ void main() {
     FakeCouncilRemote remote, {
     double scale = 1.3,
     Brightness brightness = Brightness.light,
+    bool generalOnly = false,
   }) async {
     tester.view
       ..physicalSize = const Size(360, 640)
@@ -94,16 +95,17 @@ void main() {
           supportedLocales: ZadL10n.supportedLocales,
           localizationsDelegates: ZadL10n.localizationsDelegates,
           builder: (c, child) => MediaQuery(
-            data: MediaQuery.of(
-              c,
-            ).copyWith(textScaler: TextScaler.linear(scale)),
+            data: MediaQuery.of(c)
+                .copyWith(textScaler: TextScaler.linear(scale)),
             child: Directionality(
               textDirection: TextDirection.rtl,
               child: child!,
             ),
           ),
-          home: const Scaffold(
-            body: SingleChildScrollView(child: FamilyCouncilCard()),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: FamilyCouncilCard(generalOnly: generalOnly),
+            ),
           ),
         ),
       ),
@@ -198,8 +200,10 @@ void main() {
     );
     await tap(tester, find.byKey(const ValueKey<String>('council-send')));
     expect(remote.calls, <String>['open Trip general Sea|Luxor 48']);
-    expect(find.text('There are many open councils. Decide one first.'),
-        findsOneWidget);
+    expect(
+      find.text('There are many open councils. Decide one first.'),
+      findsOneWidget,
+    );
     expect(find.text('Trip'), findsOneWidget);
     expect(find.text('Luxor'), findsOneWidget);
   });
@@ -210,10 +214,7 @@ void main() {
       ..have = 1
       ..need = 3;
     await pump(tester, remote);
-    await tap(
-      tester,
-      find.byKey(const ValueKey<String>('council-resolve-o1')),
-    );
+    await tap(tester, find.byKey(const ValueKey<String>('council-resolve-o1')));
     expect(
       find.text(
         'More votes are needed: 1 of 3. Wait for the rest of the family to '
@@ -229,17 +230,11 @@ void main() {
     final remote = FakeCouncilRemote(_state([_open(canResolve: true)]))
       ..refuse = 'tie';
     await pump(tester, remote);
-    await tap(
-      tester,
-      find.byKey(const ValueKey<String>('council-resolve-o1')),
-    );
-    expect(find.textContaining('tied'), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey<String>('council-resolve-o1')));
+    expect(find.textContaining("It's a tie"), findsOneWidget);
     remote.refuse = 'no_agreement';
     await tester.pump(const Duration(seconds: 5));
-    await tap(
-      tester,
-      find.byKey(const ValueKey<String>('council-resolve-o1')),
-    );
+    await tap(tester, find.byKey(const ValueKey<String>('council-resolve-o1')));
     await tester.pump(const Duration(seconds: 5));
     expect(find.textContaining('No option works for everyone'), findsWidgets);
   });
@@ -247,10 +242,7 @@ void main() {
   testWidgets('the kind line shows only for a general decision', (
     tester,
   ) async {
-    await pump(
-      tester,
-      FakeCouncilRemote(_state([_done(gaveWay: true)])),
-    );
+    await pump(tester, FakeCouncilRemote(_state([_done(gaveWay: true)])));
     expect(find.text('Decision: Koshari'), findsOneWidget);
     expect(find.textContaining('Thank you for giving way'), findsOneWidget);
     await pump(
@@ -304,5 +296,19 @@ void main() {
     expect(state.sessions.map((s) => s.id), <String>['s1']);
     expect(state.sessions.single.myVotes['a']?.score, 1);
     expect(councilFromJson('nope').enabled, isFalse);
+  });
+
+  testWidgets('kids mode keeps the plain questions and drops the money ones', (
+    tester,
+  ) async {
+    final remote = FakeCouncilRemote(
+      _state(<CouncilSession>[
+        _open(id: 'plain'),
+        _open(id: 'cash', domain: 'money'),
+      ]),
+    );
+    await pump(tester, remote, generalOnly: true);
+    expect(find.byKey(const ValueKey<String>('council-plain')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('council-cash')), findsNothing);
   });
 }

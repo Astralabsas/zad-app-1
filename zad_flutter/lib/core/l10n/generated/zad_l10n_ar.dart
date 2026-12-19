@@ -15937,7 +15937,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get councilTie =>
-      'الأصوات متعادلة. افتحوا مجلس جديد باختيارات أقل أو ناقشوها مع بعض.';
+      'الأصوات متعادلة. ناقشوها مع بعض، ولو حد غيّر رأيه احسموا تاني.';
 
   @override
   String get councilNoAgreement =>
@@ -15950,19 +15950,20 @@ class ZadL10nAr extends ZadL10n {
   String get councilClosed => 'المجلس ده اتقفل.';
 
   @override
-  String get councilMinorVeto => 'الرفض التام للكبار بس. تقدر تقول «مش مناسب».';
+  String get councilMinorVeto =>
+      'الرفض التام في الفلوس والصحة للكبار بس. تقدر تقول «مش مناسب».';
 
   @override
   String get councilTooMany => 'عندكم مجالس مفتوحة كتير. احسموا واحد الأول.';
 
   @override
-  String get councilBadTopic => 'اكتب السؤال في كلمتين على الأقل.';
+  String get councilBadTopic => 'اكتب السؤال في حرفين على الأقل.';
 
   @override
   String get councilBadOptions => 'اكتب اختيارين على الأقل، من غير تكرار.';
 
   @override
-  String get councilMinorNotAllowed => 'فتح المجلس للكبار بس.';
+  String get councilMinorNotAllowed => 'قرارات الفلوس والصحة بيفتحها الكبار.';
 
   @override
   String get councilFailed => 'ماقدرناش نكمل. جرّب تاني.';
@@ -23377,7 +23378,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get councilTie =>
-      'الأصوات متعادلة. افتحوا مجلساً جديداً بخيارات أقل أو ناقشوها معاً.';
+      'الأصوات متعادلة. ناقشوها مع بعض، وإذا أحد غيّر رأيه احسموا مرة ثانية.';
 
   @override
   String get councilNoAgreement =>
@@ -23391,7 +23392,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get councilMinorVeto =>
-      'الرفض التام للكبار فقط. يمكنك قول «غير مناسب».';
+      'الرفض التام في الفلوس والصحة للكبار بس. تقدر تقول «مو مناسب».';
 
   @override
   String get councilTooMany => 'لديكم مجالس مفتوحة كثيرة. احسموا واحداً أولاً.';
@@ -23403,7 +23404,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get councilBadOptions => 'اكتب اختيارين مختلفين على الأقل.';
 
   @override
-  String get councilMinorNotAllowed => 'فتح المجلس للكبار فقط.';
+  String get councilMinorNotAllowed => 'قرارات الفلوس والصحة يفتحها الكبار.';
 
   @override
   String get councilFailed => 'تعذر الإكمال. حاول مرة أخرى.';

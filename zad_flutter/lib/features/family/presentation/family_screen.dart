@@ -545,8 +545,9 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
           // Not in kids mode: the phone is in a child's hand.
           if (widget.showFinancials)
             const SliverToBoxAdapter(child: FamilyPresenceCard()),
-          if (widget.showFinancials)
-            const SliverToBoxAdapter(child: FamilyCouncilCard()),
+          SliverToBoxAdapter(
+            child: FamilyCouncilCard(generalOnly: !widget.showFinancials),
+          ),
           if (widget.showFinancials)
             const SliverToBoxAdapter(child: FamilyHomeLinksCard()),
           if (widget.showFinancials)

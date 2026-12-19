@@ -24,7 +24,10 @@ const List<int> _hourChoices = <int>[24, 48, 168];
 /// family.
 class FamilyCouncilCard extends ConsumerStatefulWidget {
   /// Creates it.
-  const new({super.key});
+  const new({this.generalOnly = false, super.key});
+
+  /// Kids mode: no money or health questions, the rest as usual.
+  final bool generalOnly;
 
   @override
   ConsumerState<FamilyCouncilCard> createState() => _CardState();
@@ -73,7 +76,7 @@ class _CardState extends ConsumerState<FamilyCouncilCard> {
     final opened = await showDialog<bool>(
       context: context,
       builder: (_) => _OpenDialog(
-        protected: state.canOpenProtected,
+        protected: state.canOpenProtected && !widget.generalOnly,
         submit: (draft) async {
           try {
             await ref
@@ -101,12 +104,16 @@ class _CardState extends ConsumerState<FamilyCouncilCard> {
       return const SizedBox.shrink();
     }
     final l = context.l10n;
-    final open = <CouncilSession>[
+    final sessions = <CouncilSession>[
       for (final s in state.sessions)
+        if (!widget.generalOnly || s.domain == 'general') s,
+    ];
+    final open = <CouncilSession>[
+      for (final s in sessions)
         if (s.status == 'open') s,
     ];
     final done = <CouncilSession>[
-      for (final s in state.sessions)
+      for (final s in sessions)
         if (s.status != 'open') s,
     ].take(3);
     return Padding(
@@ -139,7 +146,7 @@ class _CardState extends ConsumerState<FamilyCouncilCard> {
               onPressed: _busy ? null : () => unawaited(_open(state)),
               child: Text(l.councilOpen),
             ),
-            if (state.sessions.isEmpty)
+            if (sessions.isEmpty)
               Text(
                 l.councilEmpty,
                 style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
@@ -150,9 +157,7 @@ class _CardState extends ConsumerState<FamilyCouncilCard> {
                 session: s,
                 busy: _busy,
                 onVote: (option, score, {required veto}) => unawaited(
-                  _run(
-                    (r) => r.vote(s.id, option, score: score, veto: veto),
-                  ),
+                  _run((r) => r.vote(s.id, option, score: score, veto: veto)),
                 ),
                 onResolve: () => unawaited(_run((r) => r.resolve(s.id))),
               ),
@@ -161,9 +166,8 @@ class _CardState extends ConsumerState<FamilyCouncilCard> {
                 key: ValueKey<String>('council-${s.id}'),
                 session: s,
                 busy: _busy,
-                onRate: ({required worked}) => unawaited(
-                  _run((r) => r.outcome(s.id, worked: worked)),
-                ),
+                onRate: ({required worked}) =>
+                    unawaited(_run((r) => r.outcome(s.id, worked: worked))),
               ),
           ],
         ),

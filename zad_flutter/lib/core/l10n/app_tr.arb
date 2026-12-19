@@ -4837,14 +4837,14 @@
   "councilRatedNo": "Kaydedildi: işe yaramadı.",
   "councilNeedVotes": "Daha çok oy gerekli: {have}/{need}. Ailenin geri kalanının oy vermesini bekleyin.",
   "councilNeedVotesPlain": "Daha çok oy gerekli. Ailenin geri kalanının oy vermesini bekleyin.",
-  "councilTie": "Oylar eşit. Daha az seçenekle yeni bir meclis açın ya da konuşun.",
+  "councilTie": "Eşitlik var. Konuşun; biri fikrini değiştirirse yeniden sonuçlandırın.",
   "councilNoAgreement": "Herkesin kabul ettiği seçenek yok. Farklı seçeneklerle yeni bir meclis açın.",
   "councilNotAllowed": "Bu meclisi karara bağlayamazsın.",
   "councilClosed": "Bu meclis kapandı.",
-  "councilMinorVeto": "Kesin ret yalnızca yetişkinler içindir. \"Uygun değil\" diyebilirsin.",
+  "councilMinorVeto": "Para ve sağlık seçeneklerini yalnızca yetişkinler tamamen reddedebilir. Uygun olmadığını söyleyebilirsin.",
   "councilTooMany": "Çok açık meclis var. Önce birini karara bağlayın.",
   "councilBadTopic": "Soruyu en az iki karakterle yazın.",
   "councilBadOptions": "En az iki farklı seçenek yazın.",
-  "councilMinorNotAllowed": "Meclisi yalnızca yetişkinler açabilir.",
+  "councilMinorNotAllowed": "Para ve sağlık kararlarını yetişkinler açar.",
   "councilFailed": "Tamamlanamadı. Tekrar dene."
 }

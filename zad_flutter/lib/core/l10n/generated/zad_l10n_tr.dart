@@ -16142,7 +16142,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get councilTie =>
-      'Oylar eşit. Daha az seçenekle yeni bir meclis açın ya da konuşun.';
+      'Eşitlik var. Konuşun; biri fikrini değiştirirse yeniden sonuçlandırın.';
 
   @override
   String get councilNoAgreement =>
@@ -16156,7 +16156,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get councilMinorVeto =>
-      'Kesin ret yalnızca yetişkinler içindir. \"Uygun değil\" diyebilirsin.';
+      'Para ve sağlık seçeneklerini yalnızca yetişkinler tamamen reddedebilir. Uygun olmadığını söyleyebilirsin.';
 
   @override
   String get councilTooMany =>
@@ -16169,7 +16169,8 @@ class ZadL10nTr extends ZadL10n {
   String get councilBadOptions => 'En az iki farklı seçenek yazın.';
 
   @override
-  String get councilMinorNotAllowed => 'Meclisi yalnızca yetişkinler açabilir.';
+  String get councilMinorNotAllowed =>
+      'Para ve sağlık kararlarını yetişkinler açar.';
 
   @override
   String get councilFailed => 'Tamamlanamadı. Tekrar dene.';

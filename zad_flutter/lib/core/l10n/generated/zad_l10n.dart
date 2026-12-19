@@ -26711,7 +26711,7 @@ abstract class ZadL10n {
   /// No description provided for @councilTie.
   ///
   /// In ar, this message translates to:
-  /// **'الأصوات متعادلة. افتحوا مجلس جديد باختيارات أقل أو ناقشوها مع بعض.'**
+  /// **'الأصوات متعادلة. ناقشوها مع بعض، ولو حد غيّر رأيه احسموا تاني.'**
   String get councilTie;
 
   /// No description provided for @councilNoAgreement.
@@ -26735,7 +26735,7 @@ abstract class ZadL10n {
   /// No description provided for @councilMinorVeto.
   ///
   /// In ar, this message translates to:
-  /// **'الرفض التام للكبار بس. تقدر تقول «مش مناسب».'**
+  /// **'الرفض التام في الفلوس والصحة للكبار بس. تقدر تقول «مش مناسب».'**
   String get councilMinorVeto;
 
   /// No description provided for @councilTooMany.
@@ -26747,7 +26747,7 @@ abstract class ZadL10n {
   /// No description provided for @councilBadTopic.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب السؤال في كلمتين على الأقل.'**
+  /// **'اكتب السؤال في حرفين على الأقل.'**
   String get councilBadTopic;
 
   /// No description provided for @councilBadOptions.
@@ -26759,7 +26759,7 @@ abstract class ZadL10n {
   /// No description provided for @councilMinorNotAllowed.
   ///
   /// In ar, this message translates to:
-  /// **'فتح المجلس للكبار بس.'**
+  /// **'قرارات الفلوس والصحة بيفتحها الكبار.'**
   String get councilMinorNotAllowed;
 
   /// No description provided for @councilFailed.
