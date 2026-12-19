@@ -15,6 +15,7 @@ import { CONFIRM_REQUIRED_TOOLS } from "./validators.ts";
 import { localNowContext, matchMedicineByName, normalizeForPerson, entityRecallText } from "./shared.ts";
 import { DOSE_SNOOZE_MINUTES, snoozeDose } from "../_shared/doseDoor.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
+import { dropGuessedYear } from "./searchQuery.ts";
 import { recordAction, writeRows } from "./audit.ts";
 import { commitIntent, DUPLICATE_REPLY, intentSource, refusalText } from "./commitIntent.ts";
 import { type GatheringMeal, gatheringListRows, gatheringPlan } from "./gathering.ts";
@@ -100,14 +101,18 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       if ((ctx.counts["web_search"] ?? 0) > MAX_SEARCHES_PER_TURN) {
         return `بحثت مرتين في الرسالة دي. جاوب دلوقتي من النتايج اللي فوق، ولو مافيهاش إجابة قول كده بصراحة وقول اللي تعرفه وإنه من معلوماتك.`;
       }
+      const searched = {
+        query: dropGuessedYear(String(input.query ?? ""), ctx.said),
+        query_en: input.query_en ? dropGuessedYear(String(input.query_en), ctx.said) : null,
+      };
       const res = await callCoreIntel("web_search", {
-        query: input.query ?? "", query_en: input.query_en ?? null, country: snap?.country ?? null,
+        query: searched.query, query_en: searched.query_en, country: snap?.country ?? null,
       }, userId);
       if (!res || res.ok === false) return "مقدرتش أبحث دلوقتي — قول للعميل إن البحث مش متاح مؤقتاً، متختلقش إجابة.";
       const hits = (res as { results?: Array<{ title: string; url: string; snippet: string }> }).results ?? [];
       // اللي اتسأل واللي رجع، لتقرير فحص القبول (مش للموديل): من غير ده «دوّر وغلط» و«ماعرفش يدوّر» شكلهم واحد.
       (ctx.searches ??= []).push({
-        query: String(input.query ?? "").slice(0, 120), query_en: input.query_en ? String(input.query_en).slice(0, 120) : null,
+        query: searched.query.slice(0, 120), query_en: searched.query_en?.slice(0, 120) ?? null,
         source: String((res as { source?: unknown }).source ?? ""), titles: hits.slice(0, 4).map((h) => String(h.title).slice(0, 80)),
       });
       if (hits.length === 0) {
