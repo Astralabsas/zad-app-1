@@ -194,6 +194,7 @@ const MENU_PLAN_INTENT = /منيو|جدول (ال)?اكل|خطه (ال)?(اكل|
 // v2-2: «ظبطلي منبه الساعة ٦»، «صحيني ٧» ⇒ set_native_alarm (nativeAlarm.ts، خلف ZAD_NATIVE_ALARM).
 const GOAL_ADJUST_INTENT = /(^|\s)(ايوه|ايوة|اه|موافق|تمام|ماشي|نفذ|اكيد|yes|ok)(\s|$)|(مد|مدد|زود|اجل).{0,15}(الميعاد|المده|الهدف)/;
 const NATIVE_ALARM_INTENT = /(منبه|صحيني|اصحيني|alarm)/;
+const NATIVE_TIMER_INTENT = /(تايمر|عداد تنازلي|timer)/;
 // م٥.٢: «امتى نتجمع كلنا؟»، «وقت اللمة» ⇒ plan_gathering_time (gatheringTool.ts).
 const GATHERING_TIME_INTENT = /(امتي|وقت|ميعاد|يوم) (ال)?(نتجمع|لمه|لمتنا|نقعد سوا|نقعد مع بعض)|نتجمع كلنا|لمه (العيله|الاسره)|نقعد سوا/;
 // م٣.٤: «الدوا هيخلص امتى؟»، «اطلب الدوا امتى» ⇒ check_medicine_reorder (pharmacyReorderTool.ts).
@@ -350,6 +351,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (GATHERING_TIME_INTENT.test(norm)) tools.push("plan_gathering_time");
   // v2-2: منبّه النظام بس لو ZAD_NATIVE_ALARM مفتوح.
   if (nativeAlarmEnabled() && NATIVE_ALARM_INTENT.test(norm)) tools.push("set_native_alarm");
+  if (nativeAlarmEnabled() && NATIVE_TIMER_INTENT.test(norm)) tools.push("set_native_timer");
   // م٧.٨: موافقة على تعديل هدف واقف (الأداة نفسها بترفض لو الموافقة مش صريحة، ولو الفلاج مقفول مش في القايمة).
   if (memberGoalsOn() && GOAL_ADJUST_INTENT.test(norm)) tools.push("apply_goal_adjustment");
   if (MEDICINE_REORDER_INTENT.test(norm)) tools.push("check_medicine_reorder");
@@ -626,7 +628,7 @@ export const CROSS_DOMAIN_TOOLS: readonly string[] = [
   "remember", "link_memory", "web_search", "set_market", "set_transaction_category",
   "update_emergency_fund_balance", "app_command", "learn_skill",
   "add_appointment", "update_appointment", "add_place_reminder", "cancel_place_reminder",
-  "update_customer_profile", "set_native_alarm",
+  "update_customer_profile", "set_native_alarm", "set_native_timer",
   // بيانات البيت التقيلة بتتقري عند الحاجة، مش بتتبعت مع كل رسالة.
   "read_house",
 ];
