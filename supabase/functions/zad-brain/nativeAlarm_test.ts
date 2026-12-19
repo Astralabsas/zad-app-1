@@ -7,6 +7,7 @@ import {
   NATIVE_ALARM_TOOL,
   parseNativeAlarmInput,
   setNativeAlarm,
+  setNativeTimer,
 } from "./nativeAlarm.ts";
 import { intentToolHints } from "./specialists.ts";
 
@@ -52,6 +53,7 @@ Deno.test("v2-2 flag off by default: tool absent from CHAT_TOOLS, no intent hint
     assertFalse(intentToolHints("صحيني الساعة ٦").includes("set_native_alarm"));
     Deno.env.set("ZAD_NATIVE_ALARM", "1");
     assert(intentToolHints("صحيني الساعة ٦").includes("set_native_alarm"));
+    assert(intentToolHints("تايمر ١٠ دقايق للفرن").includes("set_native_timer"));
   } finally {
     if (prev === undefined) Deno.env.delete("ZAD_NATIVE_ALARM");
     else Deno.env.set("ZAD_NATIVE_ALARM", prev);
@@ -108,4 +110,18 @@ Deno.test("v2-2 FCM message is data-only with high priority", () => {
   assertEquals(msg.message.android.priority, "HIGH");
   assertEquals(msg.message.token, "tok");
   for (const v of Object.values(msg.message.data)) assertEquals(typeof v, "string");
+});
+
+Deno.test("8.4 timer: sends the payload the app parses, and never claims it started when it did not", async () => {
+  const sent: { token: string; data: Record<string, string> }[] = [];
+  const db = fakeSb([{ token: "a" }]);
+  const out = JSON.parse(await setNativeTimer(db, "u", { duration_seconds: 600, label: "الفرن" }, sender(true, sent), true));
+  assertEquals(out.status, "sent");
+  assertEquals(sent[0].data, { action: "SET_NATIVE_TIMER", durationSeconds: "600", label: "الفرن" });
+  assertEquals(JSON.parse(await setNativeTimer(db, "u", { duration_seconds: 600 }, sender(false), true)).status, "not_started");
+  for (const bad of [0, -5, 1.5, 86_401, "600", undefined]) {
+    assert((await setNativeTimer(db, "u", { duration_seconds: bad }, sender(true, sent), true)).startsWith("مرفوض:"), String(bad));
+  }
+  assert((await setNativeTimer(db, "u", { duration_seconds: 600 }, sender(true, sent), false)).startsWith("مرفوض:"));
+  assertEquals(sent.length, 1);
 });

@@ -51,7 +51,7 @@ import { DECLARED_DEFAULT_DAYS, DECLARED_MAX_DAYS } from "./circumstances.ts";
 import { shiftSince } from "./lifeShift.ts";
 import { inventoryOwnerFilter } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
-import { NATIVE_ALARM_FLAG_OFF_REFUSAL, nativeAlarmEnabled, setNativeAlarm } from "./nativeAlarm.ts";
+import { NATIVE_ALARM_FLAG_OFF_REFUSAL, nativeAlarmEnabled, setNativeAlarm, setNativeTimer } from "./nativeAlarm.ts";
 
 const areaTrendsCache = makeReadCache<string>(AREA_TRENDS_TTL_MS);
 
@@ -753,6 +753,9 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       if (!nativeAlarmEnabled()) return NATIVE_ALARM_FLAG_OFF_REFUSAL;
       return await setNativeAlarm(sb, userId, input);
     }
+
+    case "set_native_timer":
+      return await setNativeTimer(sb, userId, input);
 
     case "plan_gathering_time": {
       // م٥.٢: أحسن وقت تقعد فيه العيلة سوا (gatheringTool.ts). المشغول من كلام العميل بس.

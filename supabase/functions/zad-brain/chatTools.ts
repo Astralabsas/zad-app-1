@@ -3,7 +3,7 @@ import { REMEMBER_ABOUT_AND_UNTIL } from "./toolSchemas.ts";
 import { EXPECTED_COST_HINT, RECURRING_HINT } from "./toolHints.ts";
 import { APP_COMMAND_SCREENS } from "./validators.ts";
 import { DOCUMENT_KINDS } from "./documents.ts";
-import { NATIVE_ALARM_TOOL, nativeAlarmEnabled } from "./nativeAlarm.ts";
+import { NATIVE_ALARM_TOOL, NATIVE_TIMER_TOOL, nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { APPLY_GOAL_ADJUSTMENT_TOOL, memberGoalsOn } from "./memberGoalApply.ts";
 
 export const CHAT_TOOLS: ToolDef[] = [
@@ -1886,6 +1886,6 @@ export const CHAT_TOOLS: ToolDef[] = [
 ];
 
 // v2-2: خلف ZAD_NATIVE_ALARM (مقفول): لما الفلاج مقفول الأداة مش في القايمة خالص.
-if (nativeAlarmEnabled()) CHAT_TOOLS.push(NATIVE_ALARM_TOOL);
+if (nativeAlarmEnabled()) CHAT_TOOLS.push(NATIVE_ALARM_TOOL, NATIVE_TIMER_TOOL);
 // م٧.٨: تعديل الهدف الواقف بموافقة، خلف ZAD_MEMBER_GOALS (مقفول ⇒ الأداة مش في القايمة).
 if (memberGoalsOn()) CHAT_TOOLS.push(APPLY_GOAL_ADJUSTMENT_TOOL);
