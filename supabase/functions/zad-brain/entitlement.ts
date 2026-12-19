@@ -9,6 +9,8 @@
 //
 // The classification is deliberately a regex and not a model call. Asking a model whether
 // a request is expensive costs a model call, which is the thing being rationed.
+import { classifyFamilyCare } from "../_shared/budgetGuard.ts";
+import { buildAdDisclosure, ssvOnlyAdsEnabled } from "../_shared/ssvAdPolicy.ts";
 
 /** What zad_entitlement_consume charges the request against. */
 export type EntitlementKind = "brain" | "scan" | "chat" | "voice";
@@ -135,7 +137,7 @@ export async function consume(
  * older server, and then it reads as the two-hour refill too.
  * `tz` is the account's market zone, so the time is the one on the customer's wall.
  */
-export function lockedReply(d: EntitlementDecision, tz = "UTC"): string {
+export function lockedReply(d: EntitlementDecision, tz = "UTC", ad?: AdInvitation): string {
   if (d.reason === "retry_limit") {
     return "الرسالة دي اتعادت كتير — اكتبها من جديد.";
   }
@@ -155,13 +157,33 @@ export function lockedReply(d: EntitlementDecision, tz = "UTC"): string {
   const weekly = d.next_weekly_free_at
     ? `واستشارتك الأسبوعية المجانية الجاية ${arabicDate(d.next_weekly_free_at, tz)}.`
     : "";
+  if (ad && !ad.show) {
+    // ZAD_SSV_ONLY_ADS: no ad invitation here (child / care); the limit and the refill time stay.
+    return [need + refill, "", "أو اطلب من ولي الأمر يشترك وتستخدم زاد من غير حدود.", ...(weekly ? [weekly] : [])].join("\n");
+  }
   const lines = [
     need + refill,
     "",
-    "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات على طول، أو تشترك وتستخدم زاد من غير إعلانات.",
+    (ad?.badge ? `${ad.badge} — ` : "") +
+      "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات على طول، أو تشترك وتستخدم زاد من غير إعلانات.",
   ];
   if (weekly) lines.push(weekly);
   return lines.join("\n");
+}
+
+/** `show:false` = leave the ad invitation out; `badge` = the disclosure that must lead it. null = flag off. */
+export type AdInvitation = { show: boolean; badge: string | null };
+
+/** 6.2 behind ZAD_SSV_ONLY_ADS (off = null = today's text and fields, untouched). Ad only for an adult, outside family care. */
+export function adInvitation(
+  isChild: boolean,
+  text: string,
+  language?: string | null,
+  env?: (n: string) => string | undefined,
+): AdInvitation | null {
+  if (!ssvOnlyAdsEnabled(env)) return null;
+  if (isChild || classifyFamilyCare({ text }).exempt) return { show: false, badge: null };
+  return { show: true, badge: buildAdDisclosure(language).badge };
 }
 
 /** «محاولة واحدة»، «محاولتين»، «٣ محاولات»، «١١ محاولة» — the noun agrees with the count. */

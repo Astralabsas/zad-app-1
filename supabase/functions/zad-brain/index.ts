@@ -144,7 +144,7 @@ import { statedFoodTaste } from "../_shared/householdTastes.ts";
 import { commitIntent, confirmEventKey, DUPLICATE_REPLY, type IntentSource, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
 import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
-import { classifyMessage, lockedReply, quotaExempt } from "./entitlement.ts";
+import { adInvitation, classifyMessage, lockedReply, quotaExempt } from "./entitlement.ts";
 import { adGateFromEntitlementRow, pgBudgetStore, withBudgetGuard } from "./budgetGuard.ts";
 import { type ChatCharge, openChatCharge, openDailyCapCharge, withChargeSettlement } from "./gate.ts";
 import { chatRequestKey } from "../_shared/requestKey.ts";
@@ -383,6 +383,14 @@ export const MAX_SEARCHES_PER_TURN = 2;
 // بلوب. env-configurable عشان يتغيّر من الإعدادات من غير نشر كود جديد.
 const DAILY_REQUEST_CAP = Number(Deno.env.get("ZAD_AGENT_DAILY_REQUEST_CAP") ?? "60");
 const DAILY_TOKEN_CAP = Number(Deno.env.get("ZAD_AGENT_DAILY_TOKEN_CAP") ?? "200000");
+
+/** 6.2: null (flag off, no query) or whether the ad invitation may be shown to this customer. */
+// deno-lint-ignore no-explicit-any
+async function adInvitationFor(sb: any, userId: string, text: string, language: unknown) {
+  if (adInvitation(false, "") === null) return null;
+  const { data } = await sb.from("family_members").select("role").eq("user_id", userId).eq("role", "child").limit(1);
+  return adInvitation((data ?? []).length > 0, text, typeof language === "string" ? language : null);
+}
 
 const PROMISE_DRIFT_PATTERNS: Array<[string, RegExp]> = [
   ["future_confirmation", /(هتطلعلك|هتوصلك|هتجيلك|ستصلك).{0,80}(رسالة|تأكيد|كارت|بطاقة)/iu],
@@ -2500,12 +2508,19 @@ async function handleAgentTurnInLane(
     if (overFreeQuota) {
       // خصم واحد للرسالة (gate.ts): الروتينية من هنا، وغيرها من البوابة التجارية تحت.
       if (!await openDailyCapCharge(sb, userId, message, String(body.tz ?? "UTC"), charge, chargeKey)) {
+        const ad = await adInvitationFor(sb, userId, message, body.language);
+        const adReply = "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.";
         return new Response(JSON.stringify({
           ok: true,
-          reply: "خلص رصيدي المجاني لليوم. تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.",
+          // 6.2 (ZAD_SSV_ONLY_ADS): ad = بادج «إعلان» أول النص؛ طفل/رعاية = حد من غير دعوة إعلان ومن غير needs_ad_credit.
+          reply: !ad
+            ? `خلص رصيدي المجاني لليوم. ${adReply}`
+            : ad.show
+            ? `${ad.badge} — خلص رصيدي المجاني لليوم. ${adReply}`
+            : "خلص رصيدي المجاني لليوم. هيتجدد لوحده بكرة، أو اطلب من ولي الأمر يشترك وتستخدم زاد من غير حدود.",
           executed: [], proposals: [], tool_attempted: false, rate_limited: true,
           // الكلاينت بيقرا ده عشان يفتح شاشة الإعلانات بدل ما يعرض نص وبس.
-          needs_ad_credit: true,
+          ...(ad && !ad.show ? {} : { needs_ad_credit: true }),
         }), { headers: CORS_HEADERS });
       }
     }
@@ -2602,12 +2617,15 @@ async function handleAgentTurnInLane(
   if (!entitlement.allowed) {
     // ok:true مش خطأ: ده رد فعلي للعميل، والتطبيق بيعرضه في نفس فقاعة الشات. الكتلة
     // entitlement جنبه هي اللي الواجهة بتقرا منها عشان تفتح شاشة الباقات/الإعلانات.
+    const adSells = entitlement.reason !== "retry_limit" && entitlement.reason !== "premium_only" &&
+      !(entitlement.reason === "quota_exhausted" && entitlement.tier !== "free");
+    const ad = adSells ? await adInvitationFor(sb, userId, message, body.language) : null;
     return new Response(JSON.stringify({
       ok: true,
-      reply: lockedReply(entitlement, String(body.tz ?? "UTC")),
+      reply: lockedReply(entitlement, String(body.tz ?? "UTC"), ad ?? undefined),
       executed: [], proposals: [], tool_attempted: false,
-      // حد الإعادات مش «خلص رصيدك»: من غيرها التطبيق مايعرضش إعلان.
-      ...(entitlement.reason === "retry_limit" ? {} : { entitlement }),
+      // حد الإعادات مش «خلص رصيدك»: من غيرها التطبيق مايعرضش إعلان. (6.2: طفل/رعاية = من غير بلوك الإعلان برضو.)
+      ...(entitlement.reason === "retry_limit" || (ad && !ad.show) ? {} : { entitlement }),
     }), { headers: CORS_HEADERS });
   }
 
