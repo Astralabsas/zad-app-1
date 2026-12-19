@@ -4846,5 +4846,15 @@
   "councilBadTopic": "Soruyu en az iki karakterle yazın.",
   "councilBadOptions": "En az iki farklı seçenek yazın.",
   "councilMinorNotAllowed": "Para ve sağlık kararlarını yetişkinler açar.",
-  "councilFailed": "Tamamlanamadı. Tekrar dene."
+  "councilFailed": "Tamamlanamadı. Tekrar dene.",
+  "twoOkTitle": "Büyük harcamalar için iki onay",
+  "twoOkOff": "Kapalı. Her yönetici tek başına onaylayabilir.",
+  "twoOkOn": "{amount} {currency} ve üzeri için iki yöneticinin onayı gerekir.",
+  "twoOkAmount": "Tutar ({currency})",
+  "twoOkHelp": "Bu tutar ve üzerindeki istekler ikinci onayı bekler. Tek bir ret yeterlidir.",
+  "twoOkTurnOff": "Kuralı kapat",
+  "twoOkNeedAdmins": "Bu kural için ailede iki yönetici gerekir.",
+  "twoOkAdminOnly": "Bu kuralı yalnızca yönetici değiştirebilir.",
+  "twoOkFailed": "Kural değiştirilemedi. Tekrar dene.",
+  "twoOkWaiting": "Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor."
 }

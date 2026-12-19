@@ -15967,6 +15967,41 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get councilFailed => 'ماقدرناش نكمل. جرّب تاني.';
+
+  @override
+  String get twoOkTitle => 'موافقة اتنين على الصرف الكبير';
+
+  @override
+  String get twoOkOff => 'مقفولة. أي مسؤول يوافق لوحده.';
+
+  @override
+  String twoOkOn(String amount, String currency) {
+    return 'من $amount $currency وطالع لازم مسؤولين اتنين يوافقوا.';
+  }
+
+  @override
+  String twoOkAmount(String currency) {
+    return 'من مبلغ ($currency)';
+  }
+
+  @override
+  String get twoOkHelp =>
+      'طلب الشرا أو المصروف من المبلغ ده وطالع يستنى موافقة تانية. الرفض من واحد يكفي.';
+
+  @override
+  String get twoOkTurnOff => 'اقفل القاعدة';
+
+  @override
+  String get twoOkNeedAdmins => 'القاعدة دي محتاجة مسؤولين اتنين في العيلة.';
+
+  @override
+  String get twoOkAdminOnly => 'القاعدة دي للمسؤول بس.';
+
+  @override
+  String get twoOkFailed => 'مقدرتش أغيّر القاعدة. جرّب تاني.';
+
+  @override
+  String get twoOkWaiting => 'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23408,4 +23443,39 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get councilFailed => 'تعذر الإكمال. حاول مرة أخرى.';
+
+  @override
+  String get twoOkTitle => 'موافقة اثنين على الصرف الكبير';
+
+  @override
+  String get twoOkOff => 'مقفولة. أي مسؤول يوافق لحاله.';
+
+  @override
+  String twoOkOn(String amount, String currency) {
+    return 'من $amount $currency وفوق لازم مسؤولين اثنين يوافقون.';
+  }
+
+  @override
+  String twoOkAmount(String currency) {
+    return 'من مبلغ ($currency)';
+  }
+
+  @override
+  String get twoOkHelp =>
+      'طلب الشراء أو المصروف من هالمبلغ وفوق ينتظر موافقة ثانية. الرفض من واحد يكفي.';
+
+  @override
+  String get twoOkTurnOff => 'أوقف القاعدة';
+
+  @override
+  String get twoOkNeedAdmins => 'القاعدة هذي تحتاج مسؤولين اثنين في العائلة.';
+
+  @override
+  String get twoOkAdminOnly => 'القاعدة هذي للمسؤول بس.';
+
+  @override
+  String get twoOkFailed => 'ما قدرت أغيّر القاعدة. جرّب مرة ثانية.';
+
+  @override
+  String get twoOkWaiting => 'موافقتك انحفظت. باقي موافقة مسؤول ثاني.';
 }

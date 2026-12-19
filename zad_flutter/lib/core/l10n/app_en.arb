@@ -6803,5 +6803,15 @@
   "councilBadTopic": "Write the question in at least two characters.",
   "councilBadOptions": "Write at least two different options.",
   "councilMinorNotAllowed": "Money and health decisions are opened by adults.",
-  "councilFailed": "That did not go through. Try again."
+  "councilFailed": "That did not go through. Try again.",
+  "twoOkTitle": "Two approvals for big spending",
+  "twoOkOff": "Off. Any admin can approve alone.",
+  "twoOkOn": "From {amount} {currency} up, two admins must agree.",
+  "twoOkAmount": "From amount ({currency})",
+  "twoOkHelp": "Purchase or allowance requests from this amount up wait for a second approval. One refusal is enough.",
+  "twoOkTurnOff": "Turn the rule off",
+  "twoOkNeedAdmins": "This rule needs two admins in the family.",
+  "twoOkAdminOnly": "Only an admin can change this rule.",
+  "twoOkFailed": "Couldn't change the rule. Try again.",
+  "twoOkWaiting": "Your approval is saved. One more admin has to agree."
 }
