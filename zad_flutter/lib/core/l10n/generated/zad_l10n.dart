@@ -100,6 +100,12 @@ abstract class ZadL10n {
     Locale('tr'),
   ];
 
+  /// Said once when Google Play holds a purchase made by another Zad account on this phone
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه شراء من Google Play اتعمل من حساب زاد تاني. ادخل بالحساب اللي دفعت منه عشان يتفعّل.'**
+  String get purchaseOtherAccount;
+
   /// The app's name, in the task switcher.
   ///
   /// In ar, this message translates to:

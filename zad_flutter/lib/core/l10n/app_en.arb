@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "purchaseOtherAccount": "A Google Play purchase was made from another Zad account. Sign in with the account you paid from to activate it.",
   "appTitle": "Zad",
   "splashSlogan": "Smart planning for a calm home",
   "splashPrivacy": "Your data privacy always comes first",
