@@ -26,13 +26,14 @@ export const HOLY_CITIES: Readonly<Record<string, "makkah" | "madinah">> = {
 
 export const LEISURE_CITIES: ReadonlySet<string> = new Set([
   "alexandria",
-  "north_coast",
+  "north coast",
   "sahel",
   "hurghada",
   "sharm",
-  "ain_sokhna",
+  "sharm el sheikh",
+  "ain sokhna",
   "dahab",
-  "marsa_matruh",
+  "marsa matruh",
   "abha",
   "taif",
   "alula",
@@ -53,7 +54,7 @@ export const LEISURE_CITIES: ReadonlySet<string> = new Set([
 export function tripPurpose(home: PlaceCtx, here: PlaceCtx, now: Date, timeZone: string): TripPurpose {
   // Aliases fold to one name, so a "mecca" resident in "makkah" is home.
   const key = (c: unknown) => {
-    const k = normalizeCity(String(c ?? ""));
+    const k = normalizeCity(String(c ?? "").replace(/_/g, " "));
     return HOLY_CITIES[k] ?? k;
   };
   const homeCity = key(home?.city);

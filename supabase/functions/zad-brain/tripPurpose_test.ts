@@ -88,3 +88,10 @@ Deno.test("aliases fold: a 'mecca' resident in 'Makkah' is home; null city never
   // deno-lint-ignore no-explicit-any
   assertEquals(tripPurpose({ country: "EG", city: null as any }, { country: "SA", city: "makkah" }, now, "Asia/Riyadh"), "unknown");
 });
+
+Deno.test("tripPurpose: an English city name written with a space is recognised", () => {
+  const home = { country: "EG", city: "Cairo" };
+  for (const city of ["Ain Sokhna", "ain_sokhna", "Sharm El Sheikh", "العين السخنة"]) {
+    assertEquals(tripPurpose(home, { country: "EG", city }, new Date("2026-12-18T10:00:00Z"), "Africa/Cairo"), "leisure", city);
+  }
+});

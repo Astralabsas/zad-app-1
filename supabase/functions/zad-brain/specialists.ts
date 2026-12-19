@@ -14,6 +14,7 @@ import { bareMoneyLog } from "./forcedLog.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { memberGoalsOn } from "./memberGoalApply.ts";
 import { affiliateBasketEnabled } from "./affiliateBasket.ts";
+import { MANASIK_INTENT } from "./manasikGuide.ts";
 
 export type SpecialistId = "finance" | "pantry" | "pharmacy" | "family" | "home" | "general";
 
@@ -415,6 +416,8 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (CASH_SPEND_INTENT.test(norm)) tools.push("log_cash_spend");
   if (LIMIT_INTENT.test(norm)) tools.push("set_monthly_limit");
   if (PAYDAY_CYCLE_INTENT.test(norm)) tools.push("start_new_budget_cycle");
+  // «اه» أو «اللي بعده» بعد ما زاد عرض المناسك أو قال خطوة.
+  if (MANASIK_INTENT.test(norm) || (/المناسك|(العمره|الحج)، خطوه/.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8)) tools.push("manasik_step");
   if (FAMILY_COUNCIL_INTENT.test(norm)) tools.push("family_council");
   if (DRIVER_TRIP_INTENT.test(norm)) tools.push("assign_driver_trip");
   if (affiliateBasketEnabled() && AFFILIATE_BASKET_INTENT.test(norm)) tools.push("build_affiliate_basket");

@@ -222,6 +222,7 @@ import {
 import { itemSaidInMessage, shouldForceConsume } from "./forcedConsume.ts";
 import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } from "./forcedKindFix.ts";
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
+import { manasikStep } from "./manasikGuide.ts";
 import { FORCED_REPLIES, forcedIntentTool } from "./forcedIntent.ts";
 import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
 import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
@@ -1846,6 +1847,7 @@ async function tickBoughtLine(
 }
 
 export async function executeTool(sb: SupabaseClient, userId: string, name: string, input: any, snap: any, ctx: RunContext, scope: AuditScope): Promise<string> {
+  if (name === "manasik_step") return manasikStep(input);
   if (name === "family_council") return await execFamilyCouncil(sb, userId, input, ctx, scope);
   if (name === "assign_driver_trip") return await assignDriverTrip(sb, userId, input, ctx, scope);
   if (name === "build_affiliate_basket") return await buildAffiliateBasket(sb, userId, input);
