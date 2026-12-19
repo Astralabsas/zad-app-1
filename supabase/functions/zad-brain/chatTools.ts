@@ -920,20 +920,22 @@ export const CHAT_TOOLS: ToolDef[] = [
   {
     name: "family_council",
     description:
-      "مجلس العيلة لحسم قرار مشترك بين أفراد البيت (open لفتح جلسة، vote لتسجيل رأي عضو بدرجة -١..١ أو فيتو، " +
-      "resolve لحسم القرار بأوزان مقدمي الرعاية ومنع فيتو القاصر في القرارات المالية والطبية).",
+      "مجلس العيلة لقرار مشترك: list يعرض الجلسات ورأي العميل، open يفتح جلسة، vote يسجّل رأي العميل نفسه بس، " +
+      "resolve يحسم لما يكمل النصاب، rate «القرار نفع؟» بعد أسبوع. صوّت باللي العميل قاله بالحرف، ومن غير ما تخمّن رأي حد تاني. " +
+      "مين اعترض مش بيترجع ومايتقالش. القرار رأي العيلة، وأي فلوس بعده ليها تأكيدها.",
     input_schema: {
       type: "object",
       properties: {
-        action: { type: "string", enum: ["open", "vote", "resolve"] },
-        session_id: { type: "string", description: "معرّف الجلسة لـ vote و resolve" },
+        action: { type: "string", enum: ["list", "open", "vote", "resolve", "rate"] },
+        session_id: { type: "string", description: "من list. مطلوب في vote و resolve و rate" },
         topic: { type: "string", description: "موضوع القرار في open" },
-        domain: { type: "string", description: "نوع القرار: general | financial | money | medical | schedule" },
+        domain: { type: "string", description: "general | money | health" },
         options: { type: "array", items: { type: "string" }, description: "من ٢ لـ٦ اختيارات في open" },
+        closes_in_hours: { type: "number", description: "open: يتقفل بعد كام ساعة (افتراضي ٤٨)" },
         option: { type: "string", description: "الاختيار في vote" },
-        score: { type: "number", description: "من -١ لـ١ في vote" },
-        veto: { type: "boolean", description: "فيتو في vote (غير مسموح للقاصر في المالي/الطبي)" },
-        weights: { type: "object", description: "أوزان اختيارية في resolve" },
+        score: { type: "number", description: "vote: ١ عايزه، ٠ عادي، -١ مش مناسب" },
+        veto: { type: "boolean", description: "vote: مرفوض تمامًا، بطلب صريح بس" },
+        worked: { type: "boolean", description: "rate: القرار نفع؟" },
       },
       required: ["action"],
     },

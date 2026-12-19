@@ -303,19 +303,23 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: "family_council",
-    description: "مجلس العيلة لحسم قرار عائلي متعدد الأعضاء (open/vote/resolve) عبر councilMerge: يفتح جلسة، يسجّل أصوات الأعضاء بدرجة -١..١ أو فيتو (مع منع فيتو القاصر في المواضيع المالية والطبية)، ويحسم النتيجة بأوزان مقدمي الرعاية.",
+    description:
+      "مجلس العيلة لقرار مشترك: list يعرض الجلسات ورأي العميل، open يفتح جلسة، vote يسجّل رأي العميل نفسه بس، " +
+      "resolve يحسم لما يكمل النصاب، rate «القرار نفع؟» بعد أسبوع. صوّت باللي العميل قاله بالحرف، ومن غير ما تخمّن رأي حد تاني. " +
+      "مين اعترض مش بيترجع ومايتقالش. القرار رأي العيلة، وأي فلوس بعده ليها تأكيدها.",
     input_schema: {
       type: "object",
       properties: {
-        action: { type: "string", enum: ["open", "vote", "resolve"] },
-        session_id: { type: "string", description: "مطلوب في vote و resolve" },
-        topic: { type: "string", description: "عنوان القرار في open" },
-        domain: { type: "string", description: "general | financial | money | medical | schedule" },
+        action: { type: "string", enum: ["list", "open", "vote", "resolve", "rate"] },
+        session_id: { type: "string", description: "من list. مطلوب في vote و resolve و rate" },
+        topic: { type: "string", description: "موضوع القرار في open" },
+        domain: { type: "string", description: "general | money | health" },
         options: { type: "array", items: { type: "string" }, description: "من ٢ لـ٦ اختيارات في open" },
-        option: { type: "string", description: "الاختيار المصوَّت له في vote" },
-        score: { type: "number", description: "تفضيل من -١ لـ١ في vote" },
-        veto: { type: "boolean", description: "فيتو في vote (ممنوع للقاصر في المالي والطبي)" },
-        weights: { type: "object", description: "أوزان إضافية اختيارية في resolve" },
+        closes_in_hours: { type: "number", description: "open: يتقفل بعد كام ساعة (افتراضي ٤٨)" },
+        option: { type: "string", description: "الاختيار في vote" },
+        score: { type: "number", description: "vote: ١ عايزه، ٠ عادي، -١ مش مناسب" },
+        veto: { type: "boolean", description: "vote: مرفوض تمامًا، بطلب صريح بس" },
+        worked: { type: "boolean", description: "rate: القرار نفع؟" },
       },
       required: ["action"],
     },
