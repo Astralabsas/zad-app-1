@@ -2,7 +2,7 @@
 // بيعدّي من pushToDevice. «قيل» = صف في zad_attention_sends بقناة `aware:<key>` و critical=true (زي awareWiring). مابينفّذش حاجة.
 // 4.25: ملاحظات رخيصة عن الطفل (موعد غير طبي في ٢٤ ساعة، رصيد أقل من الحد اليومي) بتروح للي whoTell يحدده. من غير بيانات صحة ولا عنوان موعد.
 // 4.27: سعر المستخدم نفسه أعلى بوضوح من وسيط ٣ بيوت أو أكتر (crowdFloor + crowdPattern)؛ القراية من zad_crowd_price_index فالقاصر والصحة والمقفّلين برّه.
-// المسؤول من zad_relative_care (مقبول)، ولو مفيش فالأهل. 4.26 (councilMerge) مش متوصّل: مفيش جدول اختيارات/أصوات لكل فرد في اجتماع العيلة (family_chores بس)؛ يتوصّل لما يتعمل جدول، من غير ما نخترع سكيما هنا.
+// المسؤول من zad_relative_care (مقبول)، ولو مفيش فالأهل.
 // shortcut: ساعات الهدوء من zad_users.sleep_* بس، والرصيد المنخفض بيتكرر أسبوعياً.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type Member, type Note, whoTell } from "../_shared/whoTell.ts";

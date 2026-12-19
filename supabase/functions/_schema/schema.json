@@ -817,12 +817,16 @@
     "user_id"
   ],
   "zad_family_council_sessions": [
+    "closes_at",
     "created_at",
     "created_by",
     "domain",
     "family_id",
+    "follow_up_sent_at",
     "id",
     "options",
+    "outcome",
+    "outcome_at",
     "resolved_at",
     "status",
     "topic",

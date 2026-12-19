@@ -206,8 +206,6 @@ function createFamilySimEnv(now = new Date("2026-12-17T10:00:00Z")): SimEnv {
       },
     ],
     app_notifications: [],
-    zad_family_council_sessions: [],
-    zad_family_council_votes: [],
     zad_household_staff: [
       { id: "st-dad-driver", family_id: FAMILY_ID, user_id: "55555555-5555-4555-8555-555555555555", kind: "driver", label: "أبو خالد", created_at: todayIso },
       { id: "st-driver-unclaimed", family_id: FAMILY_ID, user_id: null, kind: "driver", label: "سائق جديد", created_at: todayIso },
@@ -798,79 +796,7 @@ Deno.test("Scenario 10 (4.29): payday cycle reset updates cycle_start_day & mont
   assertStringIncludes(kidReply, "حساب طفل");
 });
 
-// ============================================================================
-// Scenario 11 (4.26): 4-Member Family Council Session & Minor Veto Guard
-// ============================================================================
-
-Deno.test("Scenario 11 (4.26): 4-member Family Council enforces minor veto guard on money topic and resolves via councilMerge", async () => {
-  const env = createFamilySimEnv();
-  const scope = { source: "app_chat", runId: "sim-council-1" } as const;
-
-  // 1. Dad opens a money-domain council session
-  const openRes = JSON.parse(await runTool(
-    env.sb,
-    DAD_ID,
-    "family_council",
-    {
-      action: "open",
-      topic: "ميزانية رحلة الشتاء",
-      domain: "money",
-      options: ["رحلة الغردقة", "رحلة الإسكندرية"],
-    },
-    {},
-    freshContext(DAD_ID),
-    scope,
-  ));
-  assertEquals(openRes.ok, true);
-  const sessionId = openRes.session_id as string;
-
-  // 2. Child Youssef attempts veto on money topic -> refused by minor-veto guard
-  const kidVeto = await runTool(
-    env.sb,
-    KID_ID,
-    "family_council",
-    {
-      action: "vote",
-      session_id: sessionId,
-      option: "رحلة الغردقة",
-      score: -1,
-      veto: true,
-    },
-    {},
-    freshContext(KID_ID),
-    scope,
-  );
-  assertStringIncludes(kidVeto, "مرفوض:");
-  assertEquals(env.tables.zad_family_council_votes.length, 0);
-
-  // 3. All 4 members cast valid non-veto votes
-  await runTool(env.sb, KID_ID, "family_council", { action: "vote", session_id: sessionId, option: "رحلة الغردقة", score: -0.6, veto: false }, {}, freshContext(KID_ID), scope);
-  await runTool(env.sb, DAD_ID, "family_council", { action: "vote", session_id: sessionId, option: "رحلة الغردقة", score: 0.9, veto: false }, {}, freshContext(DAD_ID), scope);
-  await runTool(env.sb, MOM_ID, "family_council", { action: "vote", session_id: sessionId, option: "رحلة الغردقة", score: 0.6, veto: false }, {}, freshContext(MOM_ID), scope);
-  await runTool(env.sb, BRO_ID, "family_council", { action: "vote", session_id: sessionId, option: "رحلة الإسكندرية", score: 0.8, veto: false }, {}, freshContext(BRO_ID), scope);
-  await runTool(env.sb, DAD_ID, "family_council", { action: "vote", session_id: sessionId, option: "رحلة الإسكندرية", score: 0.2, veto: false }, {}, freshContext(DAD_ID), scope);
-
-  // 4. Dad resolves with caregiver weight defaults (Dad=2, Mom=1, Kareem=1, Youssef=0.5)
-  //    "رحلة الغردقة":      2*0.9 + 1*0.6 + 0.5*(-0.6) = 1.8 + 0.6 - 0.3 = 2.1
-  //    "رحلة الإسكندرية":  2*0.2 + 1*0.8 = 1.2
-  const resolved = JSON.parse(await runTool(
-    env.sb,
-    DAD_ID,
-    "family_council",
-    { action: "resolve", session_id: sessionId },
-    {},
-    freshContext(DAD_ID),
-    scope,
-  ));
-  assertEquals(resolved.ok, true);
-  assertEquals(resolved.verdict.option, "رحلة الغردقة");
-  assertEquals(resolved.verdict.total, 2.1);
-  assertEquals(resolved.verdict.unhappy, [KID_ID]);
-  assertEquals(resolved.weights[DAD_ID], 2);
-  assertEquals(resolved.weights[MOM_ID], 1);
-  assertEquals(resolved.weights[BRO_ID], 1);
-  assertEquals(resolved.weights[KID_ID], 0.5);
-});
+// Scenario 11 (4.26/9.1): the council rules live in Postgres; see supabase/sql/tests/family_council_loop_test.sql.
 
 // ============================================================================
 // Scenario 12 (2.6): Driver & Transport Coordination + Minor / Non-Admin Guard
