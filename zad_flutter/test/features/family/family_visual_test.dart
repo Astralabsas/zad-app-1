@@ -87,6 +87,9 @@ class _Life extends FamilyLifeController {
   Future<int> purchasePause(String familyId) async => 0;
 
   @override
+  Future<double?> twoOkAbove(String familyId) async => null;
+
+  @override
   void setChatVisible({required bool visible}) {}
 
   @override

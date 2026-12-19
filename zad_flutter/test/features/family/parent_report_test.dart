@@ -53,6 +53,17 @@ class _LifeFake extends FamilyLifeController {
 
   @override
   Future<int> purchasePause(String familyId) async => 0;
+
+  double? twoOk;
+
+  @override
+  Future<double?> twoOkAbove(String familyId) async => twoOk;
+
+  @override
+  Future<bool> setTwoOkAbove(double? amount) async {
+    twoOk = amount;
+    return true;
+  }
 }
 
 const FamilyMember _dad = FamilyMember(
@@ -338,5 +349,47 @@ void main() {
       );
       expect(find.text('ملخص الأسبوع'), findsNothing);
     });
+  });
+
+  testWidgets('a parent sets the two-approvals amount and turns it off', (
+    tester,
+  ) async {
+    await _pumpTab(tester, viewer: 'me', rows: const <ParentDigest>[]);
+    await tester.pump(const Duration(milliseconds: 500));
+    final tile = find.byKey(const ValueKey<String>('two-ok-tile'));
+    final life = ProviderScope.containerOf(
+      tester.element(tile),
+    ).read(familyLifeControllerProvider.notifier) as _LifeFake;
+
+    Future<void> open() async {
+      await tester.ensureVisible(tile);
+      await tester.tap(tile);
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    await open();
+    await tester.enterText(find.byType(TextField).last, '0');
+    await tester.tap(find.text('حفظ'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(life.twoOk, isNull, reason: 'zero is not an amount');
+    await tester.enterText(find.byType(TextField).last, '500');
+    await tester.tap(find.text('حفظ'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(life.twoOk, 500);
+    expect(
+      find.descendant(of: tile, matching: find.textContaining('500')),
+      findsOneWidget,
+    );
+
+    await open();
+    await tester.tap(find.text('اقفل القاعدة'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(life.twoOk, isNull);
+  });
+
+  testWidgets('a child does not see the two-approvals setting', (tester) async {
+    await _pumpTab(tester, viewer: 'sara', rows: const <ParentDigest>[]);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey<String>('two-ok-tile')), findsNothing);
   });
 }

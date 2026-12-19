@@ -16233,4 +16233,40 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get councilFailed => 'That did not go through. Try again.';
+
+  @override
+  String get twoOkTitle => 'Two approvals for big spending';
+
+  @override
+  String get twoOkOff => 'Off. Any admin can approve alone.';
+
+  @override
+  String twoOkOn(String amount, String currency) {
+    return 'From $amount $currency up, two admins must agree.';
+  }
+
+  @override
+  String twoOkAmount(String currency) {
+    return 'From amount ($currency)';
+  }
+
+  @override
+  String get twoOkHelp =>
+      'Purchase or allowance requests from this amount up wait for a second approval. One refusal is enough.';
+
+  @override
+  String get twoOkTurnOff => 'Turn the rule off';
+
+  @override
+  String get twoOkNeedAdmins => 'This rule needs two admins in the family.';
+
+  @override
+  String get twoOkAdminOnly => 'Only an admin can change this rule.';
+
+  @override
+  String get twoOkFailed => 'Couldn\'t change the rule. Try again.';
+
+  @override
+  String get twoOkWaiting =>
+      'Your approval is saved. One more admin has to agree.';
 }
