@@ -177,10 +177,13 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
-        <!-- Plan 1.14: without this, on Android 11+ resolveActivity never sees the clock app and
-             «صحّيني» always fails. -->
+        <!-- Plan 1.14 & 8.4: without these, on Android 11+ resolveActivity
+             never sees the clock app for alarms or countdown timers. -->
         <intent>
             <action android:name="android.intent.action.SET_ALARM"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SET_TIMER"/>
         </intent>
         <!-- «زاد يقرا من إيه؟» (item 60): the apps it can suggest, and only
              these; the same list as kSuggestedReadApps. -->

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
@@ -15,11 +16,14 @@ import '../../support/quiet_household.dart';
 
 class _Remote implements PantryLearningRemote {
   List<PantryLearningRow>? rows;
+  Exception? fetchError;
   Object? answerResult = <String, dynamic>{'ok': true};
+  Exception? answerError;
   final List<(String, String)> answers = <(String, String)>[];
 
   @override
   Future<List<PantryLearningRow>> fetch() async {
+    if (fetchError != null) throw fetchError!;
     final r = rows;
     if (r == null) throw const SocketException('offline');
     return r;
@@ -28,6 +32,7 @@ class _Remote implements PantryLearningRemote {
   @override
   Future<Object?> answer(String itemId, String answer) async {
     answers.add((itemId, answer));
+    if (answerError != null) throw answerError!;
     return answerResult;
   }
 }
@@ -172,6 +177,41 @@ void main() {
       id: 'pantry_checkin:x',
       kind: OutboxKind.answerPantryCheckIn,
       payload: const <String, dynamic>{'item_id': 'x', 'answer': 'finished'},
+      createdAt: DateTime.utc(2026, 11, 12),
+    );
+    await expectLater(
+      container.read(pantryLearningProvider.notifier).sendQueued(entry),
+      throwsA(isA<ServerRefusal>()),
+    );
+  });
+
+  test(
+    '23502 null confidence from fetch falls back to cache quietly',
+    () async {
+    await container.read(pantryLearningProvider.future);
+    container.dispose();
+
+    remote.fetchError = const PostgrestException(
+      message: 'null value in column "confidence"',
+      code: '23502',
+    );
+    container = build();
+    await container.read(pantryLearningProvider.future);
+    expect(container.read(checkInCandidatesProvider).single.item.id, 'milk');
+  });
+
+  test('23502 from answer becomes ServerRefusal instead of retrying', () async {
+    remote.answerError = const PostgrestException(
+      message: 'null value in column "confidence"',
+      code: '23502',
+    );
+    final entry = OutboxEntry(
+      id: 'pantry_checkin:milk',
+      kind: OutboxKind.answerPantryCheckIn,
+      payload: const <String, dynamic>{
+        'item_id': 'milk',
+        'answer': 'still_have',
+      },
       createdAt: DateTime.utc(2026, 11, 12),
     );
     await expectLater(

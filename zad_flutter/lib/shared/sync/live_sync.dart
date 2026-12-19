@@ -82,6 +82,58 @@ abstract interface class LiveChanges {
   Stream<String> watch(String userId, {String? familyId});
 }
 
+/// Guards a Realtime channel against noisy `channelError`/`timedOut` loops.
+///
+/// On `channelError` (e.g. a table like `zad_family_shares` not enabled in the
+/// server's Realtime publication for an account), detaches once and stops
+/// retrying so the app falls back to normal screen-open / pull refresh without
+/// log spam or unhandled errors.
+class LiveChannelGuard {
+  /// Creates a guard that calls [onDetach] when retries should stop.
+  new({
+    required void Function() onDetach,
+    void Function(String message)? onLog,
+    this.maxTimeouts = 2,
+  }) : _onDetach = onDetach,
+       _onLog = onLog;
+
+  final void Function() _onDetach;
+  final void Function(String message)? _onLog;
+
+  /// Consecutive timeouts tolerated before detaching the channel.
+  final int maxTimeouts;
+
+  bool _detached = false;
+  int _timeouts = 0;
+
+  /// Whether this guard has already detached the channel.
+  bool get isDetached => _detached;
+
+  /// Handles one status update from `RealtimeChannel.subscribe`.
+  void onStatus(RealtimeSubscribeStatus status, [Object? error]) {
+    if (_detached) return;
+    switch (status) {
+      case RealtimeSubscribeStatus.subscribed:
+        _timeouts = 0;
+      case RealtimeSubscribeStatus.channelError:
+        _detachOnce(status, error);
+      case RealtimeSubscribeStatus.timedOut:
+        _timeouts++;
+        if (_timeouts >= maxTimeouts) _detachOnce(status, error);
+      case RealtimeSubscribeStatus.closed:
+        break;
+    }
+  }
+
+  void _detachOnce(RealtimeSubscribeStatus status, Object? error) {
+    if (_detached) return;
+    _detached = true;
+    final detail = error == null ? '' : ': $error';
+    _onLog?.call('[live] $status$detail (falling back to manual refresh)');
+    _onDetach();
+  }
+}
+
 /// The Supabase channel.
 class SupabaseLiveChanges implements LiveChanges {
   /// Creates the source over a client.
@@ -95,6 +147,18 @@ class SupabaseLiveChanges implements LiveChanges {
   Stream<String> watch(String userId, {String? familyId}) {
     late final RealtimeChannel channel;
     late final StreamController<String> out;
+    var removed = false;
+
+    Future<void> removeSafely() async {
+      if (removed) return;
+      removed = true;
+      try {
+        await _client.removeChannel(channel);
+      } on Object {
+        // Channel already closed or refused; manual refresh still works.
+      }
+    }
+
     out = StreamController<String>(
       onListen: () {
         channel = _client.channel('zad-live-$userId');
@@ -130,15 +194,15 @@ class SupabaseLiveChanges implements LiveChanges {
             listen('zad_pharmacy_doses', 'user_id', memberId);
           }
         }
-        channel.subscribe((status, [error]) {
-          // The client reconnects by itself; a refused channel only means the
-          // screens refresh the old way (on open, on pull).
-          if (error != null) debugPrint('[live] $status: $error');
-        });
+        final guard = LiveChannelGuard(
+          onDetach: () => unawaited(removeSafely()),
+          onLog: debugPrint,
+        );
+        channel.subscribe(guard.onStatus);
       },
       onCancel: () async {
-        await _client.removeChannel(channel);
-        await out.close();
+        await removeSafely();
+        if (!out.isClosed) await out.close();
       },
     );
     return out.stream;
@@ -178,7 +242,14 @@ class LiveSync {
     unawaited(stop());
     _userId = userId;
     _familyId = familyId;
-    _subscription = _changes.watch(userId, familyId: familyId).listen(_heard);
+    _subscription = _changes
+        .watch(userId, familyId: familyId)
+        .listen(
+          _heard,
+          onError: (Object e) {
+            debugPrint('[live] stream error (ignored): $e');
+          },
+        );
   }
 
   String? _userId;
