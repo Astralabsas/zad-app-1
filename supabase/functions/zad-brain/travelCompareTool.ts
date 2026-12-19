@@ -16,7 +16,8 @@ export function execCompareTravel(input: Record<string, unknown>, env?: Env): st
   }
 
   const rawOptions = input.options;
-  if (rawOptions.length < 2 || rawOptions.length > 10) {
+  if (rawOptions.length > 10) return "مرفوض: ١٠ عروض بالكتير في المرة.";
+  if (rawOptions.length < 2) {
     return "مرفوض: محتاج عرضين على الأقل بأسعارهم.";
   }
 
@@ -108,7 +109,7 @@ export function execCompareTravel(input: Record<string, unknown>, env?: Env): st
       category: o.category as TravelCategory,
       provider: providerStr,
       title: titleStr,
-      currency: resolvedCurrencies[i],
+      currency,
       basePrice: o.base_price as number,
       taxesAndFees: typeof o.taxes_and_fees === "number" ? o.taxes_and_fees : undefined,
       extraFees: typeof o.extra_fees === "number" ? o.extra_fees : undefined,
