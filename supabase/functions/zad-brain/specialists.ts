@@ -14,6 +14,7 @@ import { bareMoneyLog } from "./forcedLog.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { memberGoalsOn } from "./memberGoalApply.ts";
 import { affiliateBasketEnabled } from "./affiliateBasket.ts";
+import { travelCompareEnabled } from "../_shared/travelCompare.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { FAMILY_DAY_INTENT } from "./familyDayTool.ts";
 import { AWAY_COVER_ASKED, AWAY_COVER_INTENT, awayCoverEnabled } from "./awayCoverTool.ts";
@@ -277,6 +278,9 @@ const LIMIT_AMOUNT = "([0-9٠-٩]|صفر|الف|الفين|مليون)";
 const PAYDAY_CYCLE_INTENT = /(ابد[اأ]|افتح|رتب|نبدا|نفتح).{0,25}(شهر جديد|دوره جديده|دوره ميزانيه|دوره الراتب)|دوره الميزانيه الجديده|(قبضت|قبضنا|المرتب نزل|الراتب نزل|نزل المرتب|نزل الراتب).{0,15}(بدري|قبل (ال)?(ميعاد|معاد|موعد))/;
 const FAMILY_COUNCIL_INTENT = /مجلس العيل|تصويت العيل|ناخد راي العيل|نحسم القرار|family council/;
 const DRIVER_TRIP_INTENT = /(ابعت|وجه|ارسل|قول).{0,20}(ل)?(لسائق|لسواق|سائق|سواق|شوفير)|(مشوار|توصيل|وصل).{0,25}(السائق|السواق|سواق|شوفير)|\bdriver\b/;
+// 7.4: كلمة سفر جنبها كلمة مقارنة (بعد normalize).
+const TRAVEL_COMPARE_INTENT =
+  /(طيران|تذكره|تذاكر|تذكرتين|فندق|فندقين|فنادق).{0,80}(ارخص|اوفر|احسن|قارن|ولا )|(قارن|ارخص|اوفر|احسن).{0,80}(طيران|تذكره|تذاكر|تذكرتين|فندق|فندقين|فنادق)/;
 const AFFILIATE_BASKET_INTENT = /(سله|سلة|لينكات|روابط).{0,25}(التسوق|الشرا|الطلبات|امازون|شي ان)|(جيب|جهز|ابعت).{0,20}روابط (الطلبات|النواقص)|affiliate basket|shopping basket/;
 // 5.12: تسجيل قراءة السكر وسياق الوجبة — يستبعد «سكر ٢ كيلو» في البقالة.
 const GLUCOSE_LOG_INTENT = /(قست|قياس|سجل|سجلي|تحليل)\s*(ال)?سكر(?!(?:\s*[0-9٠-٩]+\s*(كيلو|كجم|جم|جرام|كيس)))|سكر[يك]?\s*(صايم|فاطر|قبل الاكل|بعد الاكل|قبل النوم|\d{2,3}\b(?!\s*(كيلو|جنيه|ريال|درهم|دينار|ليره)))|\b(blood sugar|glucose reading|glucose)\b.*\d|\bmg\s*\/?\s*dl\b|\bmmol\s*\/?\s*l\b/;
@@ -425,6 +429,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (DRIVER_TRIP_INTENT.test(norm)) tools.push("assign_driver_trip");
   if (familyMeshEnabled() && FAMILY_DAY_INTENT.test(norm)) tools.push("plan_family_day");
   if (awayCoverEnabled() && (AWAY_COVER_INTENT.test(norm) || (AWAY_COVER_ASKED.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8))) tools.push("cover_for_away");
+  if (travelCompareEnabled() && TRAVEL_COMPARE_INTENT.test(norm)) tools.push("compare_travel");
   if (affiliateBasketEnabled() && AFFILIATE_BASKET_INTENT.test(norm)) tools.push("build_affiliate_basket");
   if (CATEGORY_CAP_INTENT.test(norm)) tools.push("set_category_budget");
   if (MEDICINE_ADD_INTENT.test(norm)) tools.push("add_pharmacy_item");
@@ -625,6 +630,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "suggest_recipes", "area_trends", "plan_gathering", "add_gathering_to_list",
     "answer_same_product", "restock_on_budget", "plan_menu", "plan_gathering_time", "decide_restock",
     "build_affiliate_basket",
+    "compare_travel",
   ],
   pharmacy: [
     "add_pharmacy_item", "update_pharmacy_item", "delete_pharmacy_item",
@@ -714,7 +720,8 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
   const awayOn = awayCoverEnabled();
   const meshOn = familyMeshEnabled();
   const visible = (t: T) => (basketOn || t.name !== "build_affiliate_basket") && (awayOn || t.name !== "cover_for_away") &&
-    (meshOn || t.name !== "plan_family_day");
+    (meshOn || t.name !== "plan_family_day") &&
+    (travelCompareEnabled() || t.name !== "compare_travel");
   if (specialist === "general") {
     const core = new Set([...GENERAL_CORE_TOOLS, ...extra]);
     return tools.filter((t) => core.has(t.name) && visible(t));

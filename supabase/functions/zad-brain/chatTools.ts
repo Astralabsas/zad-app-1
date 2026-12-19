@@ -971,6 +971,43 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // 7.4 (ZAD_TRAVEL_COMPARE): «لقيت تذكرتين، أنهي أوفر؟».
+    name: "compare_travel",
+    description:
+      "مقارنة عروض سفر العميل جابها بنفسه (طيران أو فندق أو مواصلات): بيحسب الإجمالي بالضرايب والشنط لكل المسافرين ويرتّب من الأرخص. " +
+      "الأسعار لازم تكون من كلام العميل أو صورة بعتها، **ممنوع تخمّن أو تكمّل سعر من عندك**. لو عدد المسافرين أو الليالي مش معروف اسأله الأول. مابيحجزش. للبالغين بس.",
+    input_schema: {
+      type: "object",
+      properties: {
+        currency: { type: "string", description: "كود العملة مثل EGP أو SAR" },
+        adults: { type: "number" },
+        children: { type: "number" },
+        infants: { type: "number", description: "رضّع تحت سنتين" },
+        nights: { type: "number", description: "عدد الليالي (مطلوب مع الفنادق)" },
+        options: {
+          type: "array",
+          description: "من عرضين لعشرة",
+          items: {
+            type: "object",
+            properties: {
+              category: { type: "string", enum: ["flight", "hotel", "local_transport"] },
+              provider: { type: "string", description: "الشركة أو الفندق" },
+              title: { type: "string" },
+              base_price: { type: "number", description: "الطيران: للفرد. الفندق: لليلة. المواصلات: للمشوار" },
+              taxes_and_fees: { type: "number", description: "الطيران: للفرد. غيره: للإجمالي" },
+              extra_fees: { type: "number", description: "شنط أو كراسي" },
+              currency: { type: "string" },
+              stops: { type: "number" },
+              free_cancellation: { type: "boolean" },
+            },
+            required: ["category", "provider", "base_price"],
+          },
+        },
+      },
+      required: ["options"],
+    },
+  },
+  {
     // 9.5 (ZAD_AWAY_COVER): «ماما تعبانة مين يشيل شغلها».
     name: "cover_for_away",
     description:
