@@ -874,6 +874,7 @@ class FamilyKidsTab extends ConsumerWidget {
           if (children.isNotEmpty && isParent)
             ParentReportSection(family: family),
           if (children.isNotEmpty) _PurchasePauseSwitch(familyId: family.id),
+          if (children.isNotEmpty && isParent) _TwoOkTile(familyId: family.id),
           if (children.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xxl),
@@ -967,6 +968,102 @@ class _PurchasePauseState extends ConsumerState<_PurchasePauseSwitch> {
       'وطلب المصروف مش متأثر.',
     ),
   );
+}
+
+/// «موافقة اتنين» (9.2): the amount from which both parents must agree. The
+/// server enforces it.
+class _TwoOkTile extends ConsumerStatefulWidget {
+  const new({required this.familyId});
+
+  final String familyId;
+
+  @override
+  ConsumerState<_TwoOkTile> createState() => _TwoOkState();
+}
+
+class _TwoOkState extends ConsumerState<_TwoOkTile> {
+  double? _amount;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      ref
+          .read(familyLifeControllerProvider.notifier)
+          .twoOkAbove(widget.familyId)
+          .then((a) {
+            if (mounted) setState(() => _amount = a);
+          }),
+    );
+  }
+
+  Future<void> _edit() async {
+    final l = context.l10n;
+    final currency = familyCurrency(ref);
+    final now = _amount;
+    // 0 turns it off; null is closing without choosing.
+    final picked = await showFieldDialog<double>(
+      context: context,
+      initial: <String>[if (now == null) '' else now.toStringAsFixed(0)],
+      builder: (c, fields) => AlertDialog(
+        scrollable: true,
+        title: Text(l.twoOkTitle),
+        content: TextField(
+          controller: fields[0],
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: l.twoOkAmount(currency),
+            helperText: l.twoOkHelp,
+            helperMaxLines: 4,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: <Widget>[
+          if (now != null)
+            TextButton(
+              onPressed: () => Navigator.of(c).pop<double>(0),
+              child: Text(l.twoOkTurnOff),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(),
+            child: Text(l.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () {
+              final value = parseMoneyInput(fields[0].text);
+              if (value != null && value > 0) Navigator.of(c).pop(value);
+            },
+            child: Text(l.commonSave),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    final next = picked == 0 ? null : picked;
+    final ok = await ref
+        .read(familyLifeControllerProvider.notifier)
+        .setTwoOkAbove(next);
+    if (ok && mounted) setState(() => _amount = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final amount = _amount;
+    return ListTile(
+      key: const ValueKey<String>('two-ok-tile'),
+      contentPadding: EdgeInsets.zero,
+      leading: ZadArt.icon(ZadIconArt.coin, size: 32),
+      title: Text(l.twoOkTitle),
+      subtitle: Text(
+        amount == null
+            ? l.twoOkOff
+            : l.twoOkOn(amount.toStringAsFixed(0), familyCurrency(ref)),
+      ),
+      onTap: () => unawaited(_edit()),
+    );
+  }
 }
 
 class _KidCard extends ConsumerWidget {

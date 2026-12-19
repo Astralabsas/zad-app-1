@@ -16178,4 +16178,40 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get councilFailed => 'Tamamlanamadı. Tekrar dene.';
+
+  @override
+  String get twoOkTitle => 'Büyük harcamalar için iki onay';
+
+  @override
+  String get twoOkOff => 'Kapalı. Her yönetici tek başına onaylayabilir.';
+
+  @override
+  String twoOkOn(String amount, String currency) {
+    return '$amount $currency ve üzeri için iki yöneticinin onayı gerekir.';
+  }
+
+  @override
+  String twoOkAmount(String currency) {
+    return 'Tutar ($currency)';
+  }
+
+  @override
+  String get twoOkHelp =>
+      'Bu tutar ve üzerindeki istekler ikinci onayı bekler. Tek bir ret yeterlidir.';
+
+  @override
+  String get twoOkTurnOff => 'Kuralı kapat';
+
+  @override
+  String get twoOkNeedAdmins => 'Bu kural için ailede iki yönetici gerekir.';
+
+  @override
+  String get twoOkAdminOnly => 'Bu kuralı yalnızca yönetici değiştirebilir.';
+
+  @override
+  String get twoOkFailed => 'Kural değiştirilemedi. Tekrar dene.';
+
+  @override
+  String get twoOkWaiting =>
+      'Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor.';
 }

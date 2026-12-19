@@ -164,6 +164,25 @@ class FamilyLifeRemote {
   Future<Map<String, dynamic>> setPurchasePause({required bool on}) =>
       _rpc('zad_set_purchase_pause', <String, dynamic>{'p_on': on});
 
+  /// The amount from which a request needs two admins (null = off), 9.2. A
+  /// server without the column yet reads as off.
+  Future<double?> fetchTwoOkAbove(String familyId) async {
+    try {
+      final row = await _client
+          .from('family_groups')
+          .select('two_ok_above')
+          .eq('id', familyId)
+          .maybeSingle();
+      return (row?['two_ok_above'] as num?)?.toDouble();
+    } on Object {
+      return null;
+    }
+  }
+
+  /// `zad_set_two_ok_above` — an admin sets that amount; null turns it off.
+  Future<Map<String, dynamic>> setTwoOkAbove(double? amount) =>
+      _rpc('zad_set_two_ok_above', <String, dynamic>{'p_amount': amount});
+
   /// `zad_send_allowance` — an admin adds pocket money to a member's balance.
   Future<Map<String, dynamic>> sendAllowance(String memberId, double amount) =>
       _rpc('zad_send_allowance', <String, dynamic>{
