@@ -7551,6 +7551,10 @@ class ZadL10nEn extends ZadL10n {
       'What Zad refused to write, and why';
 
   @override
+  String get settingsBrainHealthSubtitle =>
+      'Whether Zad is working as it should, and what is stuck';
+
+  @override
   String get guardReason_item_not_found => 'This record isn’t in your account';
 
   @override

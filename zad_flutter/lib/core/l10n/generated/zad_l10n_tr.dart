@@ -7536,6 +7536,10 @@ class ZadL10nTr extends ZadL10n {
       'Zad neyi yazmayı reddetti ve neden';
 
   @override
+  String get settingsBrainHealthSubtitle =>
+      'Zad olması gerektiği gibi çalışıyor mu, ne takılı kaldı';
+
+  @override
   String get guardReason_item_not_found => 'Bu kayıt hesabında yok';
 
   @override

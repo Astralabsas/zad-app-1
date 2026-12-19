@@ -12562,6 +12562,12 @@ abstract class ZadL10n {
   /// **'اللي زاد رفض يكتبه، وأسباب الرفض'**
   String get settingsGuardEventsSubtitle;
 
+  /// Settings row that opens the brain health screen: one line under its title.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل زاد شغال زي ما لازم، وإيه اللي واقف'**
+  String get settingsBrainHealthSubtitle;
+
   /// No description provided for @guardReason_item_not_found.
   ///
   /// In ar, this message translates to:
