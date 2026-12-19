@@ -73,7 +73,7 @@ Deno.test("message: with and without a pharmacy", () => {
   const meds = [{ id: "a", name: "بنادول", days: 2 }];
   assertEquals(shortageMessage(meds, { name: "صيدلية النور", meters: 350 }), "بنادول هيخلص بعد 2 يوم. أقرب صيدلية: صيدلية النور على بعد 350 متر.");
   assertEquals(shortageMessage(meds, null), "بنادول هيخلص بعد 2 يوم.");
-  assertEquals(shortageMessage([{ id: "a", name: "س", days: 0 }], null), "س هيخلص النهارده.");
+  assertEquals(shortageMessage([{ id: "a", name: "س", days: 0 }], null), "س خلص على حسابي. لو جبت جديد قولّي العدد وأنا أظبطه.");
   assertEquals(shortageMessage([{ id: "a", name: "س", days: 1.2 }], null), "س هيخلص بعد 2 يوم.");
   assert(!/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(shortageMessage(meds, null)));
 });

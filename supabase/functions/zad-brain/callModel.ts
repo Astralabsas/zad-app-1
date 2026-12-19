@@ -18,6 +18,9 @@
 //    صح. صيغة مخططات الأدوات في جيميناي بالتحديد هي أكتر حاجة معرضة للتغيير.
 // ============================================================
 
+/** forceTool بالقيمة دي: لازم ينادي أداة من اللي معاه، وهو يختار أنهي. */
+export const ANY_TOOL = "*";
+
 // ------------------------------------------------------------
 // شكل محايد للمحادثة — مش بنخزن بلوكات خاصة بمزوّد معين.
 // كل محوّل بيترجم الشكل ده لصيغته في كل نداء، فتبديل المزوّد
@@ -798,7 +801,7 @@ async function sendGemini(o: {
           parameters: sanitizeSchema(t.input_schema),
         })),
       }],
-      ...(o.forceTool ? { toolConfig: { functionCallingConfig: { mode: "ANY", allowedFunctionNames: [o.forceTool] } } } : {}),
+      ...(o.forceTool ? { toolConfig: { functionCallingConfig: { mode: "ANY", ...(o.forceTool === ANY_TOOL ? {} : { allowedFunctionNames: [o.forceTool] }) } } } : {}),
     }),
     generationConfig: {
       maxOutputTokens: o.maxTokens ?? 1500,
@@ -1111,9 +1114,10 @@ async function sendOpenAICompatible(o: {
   // نداء إجباري على جروك (التقييم الليلي ٣/١١ ٠٢:٠٣–٠٢:٣٣): جيميناي كله وقع، والإجبار راح لـgpt-oss-120b اللي
   // رد «أبغى أتأكد… تبي أسجل؟» نص، فجروك رجّع 400 `tool_use_failed` في كل مرة — ١٧ حالة «سجّل» وقعت كده. تفكير
   // قليل وحرارة صفر وسطر أخير صريح بيخلّوه ينادي الأداة؛ ولو كتب نص برضه، محاولة واحدة كمان.
-  const forced = Boolean(o.forceTool && o.tools.some((t) => t.name === o.forceTool));
+  const anyTool = o.forceTool === ANY_TOOL && o.tools.length > 0;
+  const forced = anyTool || Boolean(o.forceTool && o.tools.some((t) => t.name === o.forceTool));
   if (forced) {
-    messages.push({ role: "system", content: `نادِ أداة ${o.forceTool} دلوقتي بالقيم اللي في رسالة العميل. ممنوع أي نص أو سؤال.` });
+    messages.push({ role: "system", content: `نادِ ${anyTool ? "الأداة المناسبة" : `أداة ${o.forceTool}`} دلوقتي بالقيم اللي في رسالة العميل. ممنوع أي نص أو سؤال.` });
   }
   const send = () => fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
@@ -1134,7 +1138,7 @@ async function sendOpenAICompatible(o: {
             name: t.name, description: t.description, parameters: t.input_schema,
           },
         })),
-        ...(o.forceTool && o.tools.some((t) => t.name === o.forceTool)
+        ...(anyTool ? { tool_choice: "required" } : o.forceTool && o.tools.some((t) => t.name === o.forceTool)
           ? { tool_choice: { type: "function", function: { name: o.forceTool } } }
           : {}),
       } : {}),

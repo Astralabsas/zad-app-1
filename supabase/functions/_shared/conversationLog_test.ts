@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { isProactiveTurn, proactiveTurn, recordConversation, trimProactive } from "./conversationLog.ts";
+import { isProactiveTurn, proactiveTurn, recordConversation, trimProactive, customerWords } from "./conversationLog.ts";
 
 Deno.test("a proactive message is marked as Zad's own, with its title once", () => {
   const t = proactiveTurn("🔔 زاد لاحظ إن إشعارات البنك وقفت", "مش بقدر أسمع إشعارات الدفع من ٣ أيام");
@@ -27,4 +27,13 @@ Deno.test("turns are written in order, and a failed write never throws", async (
   await recordConversation(sb, "u", [{ role: "user", text: "[بعت صورة: فاتورة]" }, { role: "assistant", text: "اتزوّد ٣ أصناف" }, { role: "assistant", text: "  " }]);
   assertEquals(rows, ["[بعت صورة: فاتورة]", "اتزوّد ٣ أصناف"]);
   await recordConversation({ from: () => { throw new Error("down"); } }, "u", [{ role: "user", text: "x" }]);
+});
+
+Deno.test("customerWords: the customer's own text only, and a failed read is empty", async () => {
+  const rows = [{ text: "سجل خمسين قهوة" }, { text: "[بعت صورة: روشتة]" }, { text: null }, { text: "شكرا" }];
+  const q: Record<string, unknown> = {};
+  for (const m of ["select", "eq", "order"]) q[m] = () => q;
+  q.limit = () => Promise.resolve({ data: rows });
+  assertEquals(await customerWords({ from: () => q }, "u"), "سجل خمسين قهوة شكرا");
+  assertEquals(await customerWords({ from: () => { throw new Error("down"); } }, "u"), "");
 });

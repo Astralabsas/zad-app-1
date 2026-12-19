@@ -55,6 +55,21 @@ export async function recordConversation(
 }
 
 /**
+ * آخر كلام العميل نفسه، عشان الرسايل اللي زاد بيبعتها من نفسه تطلع بلغته مش بلغة بلده. من غير السطور
+ * اللي إحنا بنكتبها مكانه («[بعت صورة: …]»). "" لو مفيش أو القراية وقعت.
+ */
+export async function customerWords(sb: Sb, userId: string): Promise<string> {
+  try {
+    const { data } = await sb.from("zad_chat_turns").select("text").eq("user_id", userId).eq("role", "user")
+      .order("created_at", { ascending: false }).limit(12);
+    return ((data ?? []) as Array<{ text: string | null }>).map((r) => (r.text ?? "").trim())
+      .filter((t) => t && !t.startsWith("[")).join(" ").slice(0, 1500);
+  } catch {
+    return "";
+  }
+}
+
+/**
  * من الأقدم للأحدث: بيسيب آخر [max] مبادرات بس ويشيل الأقدم منهم، والكلام الحقيقي كله زي ما هو.
  */
 export function trimProactive<T extends { role: string; text: string }>(turns: T[], max = MAX_PROACTIVE_IN_WINDOW): T[] {

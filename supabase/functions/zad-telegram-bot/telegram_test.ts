@@ -995,6 +995,8 @@ Deno.test("owner 2026-12-02: «لا قبضت يوم 26» is not approval, it is 
   const hint = telegramModule.replyIntentHint("لا قبضت يوم 26");
   assert(hint.includes("pay_day=26") && hint.includes("رفض"));
   assertEquals(telegramModule.replyIntentHint("سجل ٥٠ قهوة"), "");
+  // «لا مش مميزة» رد على سؤال، ومفيش كارت مستني (إنتاج ديسمبر).
+  assertEquals(telegramModule.replyIntentHint("لا مش مميزة عادي", false), "");
 });
 
 Deno.test("owner 2026-12-02: no emoji in bot output", () => {

@@ -87,6 +87,18 @@ export async function execFamilyRelay(
   return `sent (شات العيلة، تليجرام: ${telegram})`;
 }
 
+/** كلام للعميل لما الرسالة ماتبعتتش (نتيجة الأداة مكتوبة للموديل). null = سبب مش معروف. */
+export function relayFailureReply(result: string): string | null {
+  if (result.startsWith("ambiguous")) {
+    const names = /\((.+?)\)/.exec(result)?.[1] ?? "";
+    return `الرسالة **لسه مااتبعتتش**: تقصد مين${names ? ` — ${names}` : ""}؟`;
+  }
+  if (result.startsWith("no_partner")) return "الرسالة **لسه مااتبعتتش**: مش لاقي الشخص ده في عيلتك على زاد. قولّي اسمه زي ما هو مكتوب في العيلة.";
+  if (result.startsWith("capped")) return "الرسالة **لسه مااتبعتتش**: وصلنا لحد رسايل العيلة النهارده، كلّمه إنت أو نبعتها بكرة.";
+  if (result.startsWith("العميل مش في عيلة")) return "الرسالة **لسه مااتبعتتش**: لسه مفيش عيلة مربوطة بحسابك. ضيف الشخص من «العيلة» في التطبيق وبعدها أوصّله أي رسالة.";
+  return null;
+}
+
 async function telegramSend(chatId: number, text: string): Promise<void> {
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN not set");

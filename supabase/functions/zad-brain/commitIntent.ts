@@ -187,6 +187,8 @@ const REASONS: Record<string, string> = {
   place_too_long: "اسم المكان طويل أوي (١٢٠ حرف بالكتير)",
   status_invalid: "الحالة لازم upcoming أو done أو cancelled",
   user_not_found: "حساب العميل مش موجود",
+  early_start_invalid: "تاريخ القبض البدري لازم يكون النهارده أو آخر ١٠ أيام",
+  not_before_payday: "النهارده مش قبل ميعاد القبض بأسبوعين أو أقل، فالشهر الحالي ماشي صح. لو يوم القبض نفسه اتغير قول اليوم الجديد",
   cycle_day_invalid: "يوم بداية الدورة رقم صحيح من ١ لـ٣١",
   currency_invalid: "العملة كود ISO من ٣ حروف كابيتال (مثل EGP) — والتحدي عملته لحد ١٠ حروف",
   country_invalid: "البلد كود ISO من حرفين كابيتال (مثل EG)",

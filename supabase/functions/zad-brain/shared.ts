@@ -27,6 +27,12 @@ export function normalizeBrainTrigger(raw: unknown): "daily" | "event" | "chat" 
   return raw === "daily" || raw === "chat" ? raw : "event";
 }
 
+/** تنبيه نصه مكتوب جاهز في الداتابيز وبيتبعت زي ما هو من غير موديل، أو null. */
+export function fixedTaskText(kind: string | null | undefined, description: string): string | null {
+  if ((kind ?? "").trim() !== "listener_gap_alert") return null;
+  return description.replace(/^\s*\[[^\]]*\]\s*/, "").trim() || null;
+}
+
 /**
  * عنوان إشعار نتيجة مهمة `agent_tasks`، وهل هي مبادرة من زاد ولا طلب من العميل.
  *
