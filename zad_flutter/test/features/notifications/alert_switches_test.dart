@@ -37,6 +37,11 @@ void main() {
       expect(alert(unread: <String>{'تنبيه الميزانية — 90%'}), isNull);
     });
 
+    test('an account the server has at 0% is told nothing', () {
+      // December 2026: «454%» on the phone, 0 of 325 on the server.
+      expect(alert(spent: 0, limit: 325), isNull);
+    });
+
     test('the switch turns it off', () {
       expect(alert(enabled: false), isNull);
     });

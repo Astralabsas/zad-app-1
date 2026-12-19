@@ -32,8 +32,16 @@ export const FORCED_REPLIES = {
   add_appointment: "تمام، هفكّرك في وقته.",
   add_pharmacy_item: "تمام، ضفته.",
   add_shopping_item: "تمام، ضفته للقايمة.",
+  relay_to_partner: "وصّلت الرسالة.",
 } as const;
 export type ForcedTool = keyof typeof FORCED_REPLIES;
+
+/** فيه رسالة تتبعت فعلاً: مش «أقول لماما إيه؟» ولا «ابعت لأحمد ٥٠٠ جنيه» (تحويل فلوس). */
+function relayHasText(message: string): boolean {
+  const m = normalize(message ?? "").trim();
+  if (m.length > 400 || m.split(/\s+/).length < 4) return false;
+  return !/(ايه|اي حاجه)\s*[؟?]?$/.test(m) && !/[0-9٠-٩]\s*(جنيه|ريال|درهم|دينار|ليره|دولار)|حول|تحويل/.test(m);
+}
 
 /**
  * الأداة اللي تتجبر لو اللفة خلصت من غير ولا كتابة، أو null. [hints] = intentToolHints للرسالة: الصيدلية والقايمة
@@ -41,6 +49,7 @@ export type ForcedTool = keyof typeof FORCED_REPLIES;
  */
 export function forcedIntentTool(message: string, hints: readonly string[]): ForcedTool | null {
   if (wantsForcedReminder(message)) return "add_appointment";
+  if (hints.includes("relay_to_partner") && relayHasText(message)) return "relay_to_partner";
   const m = normalize(message ?? "").trim();
   if (!m || m.length > 160 || NOT_NEW.test(m) || !ADD_REQUEST.test(m)) return null;
   if (hints.includes("add_pharmacy_item")) return "add_pharmacy_item";

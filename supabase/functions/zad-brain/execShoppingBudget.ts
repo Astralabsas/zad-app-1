@@ -261,8 +261,14 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
         return "مرفوض: monthly_limit لازم يكون رقم موجب منطقي.";
       }
 
+      // قبض بدري: الشهر يبدأ من النهارده المرة دي بس، ويوم القبض المسجّل يفضل للشهر الجاي. «ابدأ شهر جديد» من غير يوم
+      // قبل ميعاد القبض = نفس الحاجة (قبل كده كانت بتعيد كتابة نفس اليوم وترد «بدأت» ومفيش حاجة بتتغير).
+      const early = beforeRow?.cycle_start_day != null && existingDay !== todayDay &&
+        (input?.paid_early === true || typeof input?.cycle_start_day !== "number");
+
       // مفتاح مستقل (:cycle و :limit) عشان الندائين في نفس اللفة مايتصادموش في zad_commit_intent.
-      const cyc = await commitIntent(sb, userId, scope, `${name}:cycle`, input, "settings.cycle_start_set", { day });
+      const cyc = await commitIntent(sb, userId, scope, `${name}:cycle`, input, "settings.cycle_start_set",
+        early ? { early_start: localDate } : { day });
       if (!cyc.ok) return refusalText(cyc.reason);
 
       let limDup = false;
@@ -280,10 +286,14 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
         new: { cycle_start_day: day, ...(monthlyLimit !== null ? { monthly_limit: monthlyLimit } : {}) },
       });
       await recordAction(sb, userId, scope, {
-        tool: name, input, table: "zad_users", targetId: userId,
+        tool: name, input, table: "zad_users", targetId: early ? null : userId,
         previous: { cycle_start_day: beforeRow?.cycle_start_day ?? null, monthly_limit: beforeRow?.monthly_limit ?? null },
         next: { cycle_start_day: day, ...(monthlyLimit !== null ? { monthly_limit: monthlyLimit } : {}) },
       });
+      if (early) {
+        return `الشهر الجديد بدأ من النهارده (${localDate})${monthlyLimit !== null ? ` برصيد بداية ${monthlyLimit}` : ""} — ` +
+          `قبض بدري المرة دي، ويوم القبض المعتاد لسه ${existingDay}`;
+      }
       return monthlyLimit !== null
         ? `بدأت دورة الميزانية الجديدة من يوم ${day} برصيد بداية ${monthlyLimit}`
         : `بدأت دورة الميزانية الجديدة من يوم ${day}`;

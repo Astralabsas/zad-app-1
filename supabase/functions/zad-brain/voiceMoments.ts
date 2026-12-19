@@ -12,7 +12,7 @@
 import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
 import { isCrossMemberLeak } from "../_shared/or/crossMemberLeak.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
-import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
+import { customerWords, proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { attentionTake } from "../_shared/attentionCap.ts";
 import { CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, EMOTION_DIRECTIONS, emotionRangeForMoment, isVoiceEmotion, MALE_EMOTION_DIRECTIONS, situationalEmotion, voiceEmotionalRange, type VoiceEmotion, zadVoiceGender } from "../_shared/zadVoice.ts";
@@ -40,7 +40,7 @@ import { askedNewcomerKeys, doseTimesQuestions, isNewcomer, NEWCOMER_HOURS, newc
 import { attentionBudget, type CircumstanceMode, loadCircumstance } from "./circumstances.ts";
 import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
 import { eventAhead, eventAheadQuestion, ramadanPrep, SEASON_ASK_DAYS, TRAVEL_ASK_DAYS, type EventAhead } from "./eventAhead.ts";
-import { giftOccasion, giftSuggestion, occasionDateLabel, occasionFromNote, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
+import { giftOccasion, giftSuggestion, occasionDateLabel, occasionFromNote, occasionPlanAsk, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
 import { type AskHistory, askHistory, LEDGER_DAYS, mayAsk, occasionAskKey, profileAskKey } from "./askedLedger.ts";
 import { type CadenceAppointment, type ReplyCadence, replyCadence, replyCadenceMomentLine } from "./replyCadence.ts";
 import { commissionUrl } from "../_shared/commissionLinks.ts";
@@ -75,12 +75,15 @@ export const RAIN_SOON_MOMENT = "rain_soon";
 /** المطر اللي هيتقال، أو سبب إنه مايتقالش. التاريخ والساعة من وقت الإرسال، مش وقت التسجيل. */
 export async function rainSoonFacts(
   sb: SupabaseClient, userId: string, local: { date: string; time: string; time_zone: string }, queuedDate: string,
-  nowMs?: number,
+  nowMs?: number, ownId?: string,
 ): Promise<Record<string, unknown> | string> {
   if (queuedDate && queuedDate !== local.date) return "day changed";
-  const { data: sentToday } = await sb.from("zad_voice_moments").select("id")
-    .eq("user_id", userId).eq("moment", RAIN_SOON_MOMENT).eq("status", "sent")
-    .like("dedupe_key", `${RAIN_SOON_MOMENT}:${local.date}:%`).limit(1);
+  // "sending" counts too: two hourly rows of one day handled by overlapping runs both read "nothing sent yet".
+  let q = sb.from("zad_voice_moments").select("id")
+    .eq("user_id", userId).eq("moment", RAIN_SOON_MOMENT).in("status", ["sent", "sending"])
+    .like("dedupe_key", `${RAIN_SOON_MOMENT}:${local.date}:%`);
+  if (ownId) q = q.neq("id", ownId);
+  const { data: sentToday } = await q.limit(1);
   if (sentToday && (sentToday as unknown[]).length > 0) return "already warned today";
   const hit = rainSoon(await morningWeather(sb, userId, local, null, nowMs), local.date, Number(local.time.slice(0, 2)));
   return hit ? { rain: { from_hour: hit.from_hour, pct: hit.pct, mm: hit.mm, heavy: hit.heavy, line: hit.line } } : "no rain ahead";
@@ -1104,6 +1107,8 @@ export interface MomentCustomer {
   dialect?: string | null;
   /** مدينة الملف — بتحدد اللهجة جوه البلد (حجازي/نجدي…، ١٠.١٦). */
   city?: string | null;
+  /** آخر كلام كتبه العميل: لغته بتغلب لغة بلده. */
+  words?: string;
   /** المنطقة اللي اختارها في «ملفي» (`dialect_region`)، بتكسب على المدينة؛ «GENERAL» = من غير منطقة. */
   dialect_region?: string | null;
   /** صوت زاد اللي العميل اختاره (zad_customer_profile.zad_voice)؛ null = بنت. */
@@ -1139,7 +1144,7 @@ export function buildMomentPrompt(
     male
       ? "دلوقتي بتكتب رسالة لحظة من يوم العميل (إشعار، ولو فيه صوت يتقال بصوتك، وهو صوت ولد) — صاحبه المقرب اللي شايل معاه بيته وصحته وفلوسه. كلامك عن نفسك بصيغة المذكر."
       : "دلوقتي بتكتبي رسالة لحظة من يوم العميل (إشعار، ولو فيه صوت يتقال بصوتك) — صاحبته المقربة اللي شايلة معاه بيته وصحته وفلوسه.",
-    conversationProfile(country, { preferred: customer.dialect, city: customer.city, region: customer.dialect_region }).instruction,
+    conversationProfile(country, { preferred: customer.dialect, text: customer.words, city: customer.city, region: customer.dialect_region }).instruction,
     genderLine,
     voiceEmotionalRange(zadVoiceGender(customer.zad_voice)),
     range.length > 1
@@ -1502,7 +1507,7 @@ export async function processVoiceMoments(
       // المطر بيتحسب قبل الحراس: الهدوء محتاج يعرف تقيل ولا خفيف.
       if (row.moment === RAIN_SOON_MOMENT && !("rain" in (row.facts ?? {}))) {
         const local = localNowContext(str(row.facts?.time_zone, 60) || "UTC", new Date(now()));
-        const rain = await rainSoonFacts(sb, row.user_id, local, str(row.facts?.local_date, 10), now());
+        const rain = await rainSoonFacts(sb, row.user_id, local, str(row.facts?.local_date, 10), now(), row.id);
         if (typeof rain === "string") {
           await sb.from("zad_voice_moments").update({ status: "skipped", error: rain }).eq("id", row.id);
           result.skipped++;
@@ -1614,9 +1619,10 @@ export async function processVoiceMoments(
           continue;
         }
       }
-      const [{ data: userRow }, { data: profileRow }] = await Promise.all([
+      const [{ data: userRow }, { data: profileRow }, words] = await Promise.all([
         sb.from("zad_users").select("country,name").eq("id", row.user_id).maybeSingle(),
         sb.from("zad_customer_profile").select("preferred_name,gender,dialect,dialect_region,zad_voice,city").eq("user_id", row.user_id).maybeSingle(),
+        customerWords(sb, row.user_id),
       ]);
       const u = userRow as { country?: string | null; name?: string | null } | null;
       const cp = profileRow as { preferred_name?: string | null; gender?: string | null; dialect?: string | null; dialect_region?: string | null; zad_voice?: string | null; city?: string | null } | null;
@@ -1641,7 +1647,7 @@ export async function processVoiceMoments(
         const cadence = await momentCadence(sb, row, now(), deps.timeZoneOf ?? ((r) => momentTimeZone(sb, r)));
         const prompt = buildMomentPrompt(
           { moment: deliveryMoment, facts: row.facts }, u?.country ?? null, cp?.preferred_name || u?.name || null,
-          { gender: cp?.gender, dialect: cp?.dialect, city: cp?.city, dialect_region: cp?.dialect_region, zad_voice: cp?.zad_voice, recent, cadence },
+          { gender: cp?.gender, dialect: cp?.dialect, city: cp?.city, dialect_region: cp?.dialect_region, zad_voice: cp?.zad_voice, words, recent, cadence },
         );
         composed = parseComposedMoment(await deps.compose(prompt.system, prompt.user), voice, momentLimits(deliveryMoment), emotionRangeForMoment(deliveryMoment));
       } catch (e) {
@@ -1872,19 +1878,26 @@ export async function morningFacts(
   // يوم القبض سؤال بداية: مرة واحدة للأبد من أي قناة (zad_cold_start_asks). قراية فشلت = اتسأل.
   const coldAsked = await loadColdStartAsked(sb, userId);
   const payDayAsked = !coldAsked || coldAsked.includes("pay_day");
-  const ask = profile === undefined || !asked || quiet || gift || bigEvent || followUp
+  // عيد ميلاد حد بعد ١٠ أيام: «نجهّز مفاجأة؟» (occasionPlan.ts). يوم واحد بس في السنة، فقبل الملف والفضول.
+  const party = quiet || gift || bigEvent || followUp ? null : occasionPlanAsk(occasionRows, local.date, selfNamesOf(profile));
+  const ask = profile === undefined || !asked || quiet || gift || bigEvent || followUp || party
     ? null
     : dailyQuestion(profile, local.date, (field) =>
       !(field === "pay_day" && payDayAsked) && mayAsk(profileAskKey(field), asked, nowMs));
   // الملف كامل ⇒ الخانة فاضية لحاجة زاد لاحظها في حساباته (curiosity.ts). سؤال واحد في اليوم في الحالتين.
   // الملف كامل ⇒ سؤال عن مناسبة ناقصة والفضول بيتبادلوا يوم بيوم؛ اللي عنده حاجة ياخد اليوم لو التاني فاضي.
-  const occasionAsk = profile === undefined || !asked || ask || gift || bigEvent || followUp || quiet
+  const occasionAsk = profile === undefined || !asked || party || ask || gift || bigEvent || followUp || quiet
     ? null
     : occasionQuestion(occasionRows, people, local.date, (who) => mayAsk(occasionAskKey(who), asked, nowMs), selfNamesOf(profile));
   const occasionDay = Math.floor(Date.parse(`${local.date}T00:00:00Z`) / 86_400_000) % 2 === 0;
   // «دول نفس الحاجة؟» (productIdentity.ts) قبل الفضول العادي: من غير اسم واحد للصنف مفيش معدل
   // استهلاك ولا «هيخلص إمتى؟». نفس الخانة ونفس الشروط — سؤال واحد في اليوم.
-  const curious = profile === undefined || ask || gift || bigEvent || followUp || (occasionAsk && occasionDay) || !attentionBudget(circumstance.mode).curiosity
+  const curious = party
+    ? {
+      key: `occasion_plan:${party.for}:${local.date}`, kind: "occasion_plan" as const, question: party.question, tool: "plan_occasion", transaction_id: undefined,
+      record: `وافق ⇒ plan_occasion بـperson = ${party.for}. رفض ⇒ سيبها.`,
+    }
+    : profile === undefined || ask || gift || bigEvent || followUp || (occasionAsk && occasionDay) || !attentionBudget(circumstance.mode).curiosity
     ? null
     : (await sameProductAsk(sb, userId)) ?? await curiosityQuestion(sb, userId, Date.parse(dayStart));
   const askOccasion = !curious && occasionAsk ? occasionAsk : null;
@@ -2495,14 +2508,18 @@ async function momentCadence(
 }
 
 async function momentTimeZone(sb: SupabaseClient, row: VoiceMomentRow): Promise<string> {
-  const fromFacts = str(row.facts?.time_zone, 60);
-  if (fromFacts) return fromFacts;
+  // The person's own zone first (zad_users.timezone): the zone stamped in facts at enqueue time is the
+  // market's, and a person living elsewhere got "daytime" messages at 02:00-04:00 their own clock.
   try {
-    const { data: u } = await sb.from("zad_users").select("country").eq("id", row.user_id).maybeSingle();
+    const { data: u } = await sb.from("zad_users").select("country,timezone").eq("id", row.user_id).maybeSingle();
+    const own = (u as { timezone?: string | null } | null)?.timezone;
+    if (own) { try { new Intl.DateTimeFormat("en", { timeZone: own }); return own; } catch { /* bad zone: fall through */ } }
+    const fromFacts = str(row.facts?.time_zone, 60);
+    if (fromFacts) return fromFacts;
     const { data: tz } = await sb.rpc("zad_market_timezone", { p_country: (u as { country?: string | null } | null)?.country ?? null });
     return typeof tz === "string" && tz ? tz : "UTC";
   } catch {
-    return "UTC";
+    return str(row.facts?.time_zone, 60) || "UTC";
   }
 }
 

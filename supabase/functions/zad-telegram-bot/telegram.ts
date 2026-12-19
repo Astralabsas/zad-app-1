@@ -1376,10 +1376,11 @@ export function habitTrialReply(result: { ok?: boolean; already?: boolean; answe
 }
 
 /** الرد بعد zad_salary_cycle_service. `null` = الكتابة فشلت — يتقال صراحةً. */
-export function salaryReply(result: { ok?: boolean; already?: boolean; answer?: string; day?: number } | null): string {
+export function salaryReply(result: { ok?: boolean; already?: boolean; answer?: string; day?: number; early?: boolean } | null): string {
   if (!result) return "معلش، ماقدرتش أغيّر الدورة دلوقتي — جرّب تاني بعد شوية.";
   if (!result.ok) return "ماقدرتش ألاقي السؤال ده — غيّر يوم القبض من «ملفي» لو حابب.";
   if (result.answer === "yes") {
+    if (result.early) return "تمام، قبض بدري: الشهر الجديد بدأ من يوم ما نزل المرتب، ويوم القبض المعتاد زي ما هو.";
     return result.already ? `الدورة بتبدأ يوم ${result.day} بالفعل` : `تمام، الدورة بقت بتبدأ يوم ${result.day}، والميزانية بتتحسب من النهارده.`;
   }
   return "تمام، سايب الدورة زي ما هي.";
@@ -1482,9 +1483,10 @@ export function parsePaydayCorrectionDay(text: string): number | null {
  * تلميح للموديل قبل الرسالة: النفي مش موافقة، وكلام القبض تصحيح لبداية الدورة (نفس مسار update_customer_profile.pay_day
  * اللي بيظبط cycle_start_day) مش رد على كارت تسجيل معلّق. فاضي لو مفيش حاجة تتنبّه عليها.
  */
-export function replyIntentHint(text: string): string {
+export function replyIntentHint(text: string, cardWaiting = true): string {
   const day = parsePaydayCorrectionDay(text);
-  const neg = startsWithNegation(text);
+  // «لا مش مميزة» رد على سؤال عادي، مش رفض كارت: التنبيه بس لو فيه كارت مستني.
+  const neg = cardWaiting && startsWithNegation(text);
   if (day === null && !neg) return "";
   const lines = ["=== تنبيه قراية الرسالة ==="];
   if (neg) lines.push("الرسالة بتبدأ بنفي: ده **رفض** لأي سؤال «أسجّل ولا لأ» أو كارت تسجيل معلّق. ماتسجّلش المصروف ده ولا تعرض كارت تأكيد ليه.");

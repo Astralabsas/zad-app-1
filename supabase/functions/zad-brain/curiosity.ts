@@ -30,6 +30,8 @@ export const LOOKBACK_DAYS = 90;
 export const ASK_AGAIN_AFTER_DAYS = 30;
 /** الصرف الأخير اللي بيتقارن (فئة زادت) واللي بيتسأل عن تصنيفه. */
 export const RECENT_DAYS = 14;
+/** مصروف من غير تصنيف بيتسأل عنه وهو لسه في بالهم: «الـ160 من 7 أيام كانت على إيه؟» محدش فاكرها (إنتاج ديسمبر). */
+export const UNLABELLED_DAYS = 2;
 /** خط الأساس للمقارنة: الـ٨ أسابيع اللي قبل الأخيرين. */
 export const BASELINE_DAYS = 56;
 /** مبلغ غريب (الموجة ٣): حركة آخر ٣ أيام قد العادي في فئتها ٣ مرات أو أكتر… */
@@ -59,7 +61,7 @@ export interface CuriosityTxn {
   created_at: string;
 }
 
-export type CuriosityKind = "amount_outlier" | "label_gone_quiet" | "category_surge" | "unlabelled_spend" | "same_product" | "weekly_ritual" | "memory_follow_up" | "life_clue" | "food_pattern" | "fuel_due" | "life_track";
+export type CuriosityKind = "amount_outlier" | "label_gone_quiet" | "category_surge" | "unlabelled_spend" | "same_product" | "weekly_ritual" | "memory_follow_up" | "life_clue" | "food_pattern" | "fuel_due" | "life_track" | "occasion_plan";
 
 export interface Curiosity {
   /** ثابت لنفس الفرضية — عليه بيتعمل منع التكرار. */
@@ -297,9 +299,9 @@ function amountOutlier(spends: CuriosityTxn[], now: number, todayStart: number):
   });
 }
 
-/** صرف آخر أسبوعين متسجل من غير تصنيف حقيقي («أخرى»، «عام»)، الأكبر الأول. */
+/** صرف آخر يومين متسجل من غير تصنيف حقيقي («أخرى»، «عام»)، الأكبر الأول. */
 function unlabelledSpend(spends: CuriosityTxn[], now: number, todayStart: number): Curiosity[] {
-  const recentCut = now - RECENT_DAYS * DAY_MS;
+  const recentCut = now - UNLABELLED_DAYS * DAY_MS;
   return spends
     .filter((s) => Date.parse(s.created_at) >= recentCut && isUnlabelled(s.category))
     .sort((a, b) => Number(b.amount) - Number(a.amount))

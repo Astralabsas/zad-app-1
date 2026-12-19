@@ -2250,6 +2250,7 @@
     "created_at",
     "notification_id",
     "reason",
+    "sent_at",
     "status",
     "user_id"
   ],

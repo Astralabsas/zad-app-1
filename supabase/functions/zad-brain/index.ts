@@ -95,10 +95,11 @@ import bankCorpus from "./testdata/bank_corpus.json" with { type: "json" };
 import { explainData, explainSystem, isExplainTopic } from "./explain.ts";
 import { buildSupportEmail, DEFAULT_SUPPORT_INBOX, sendSupportEmail } from "../zad-support/email.ts";
 import { asksToChange, claimsMoneyDone, customerText, newImmediateState, receiptSummary, runsImmediately } from "./immediateWrite.ts";
-import { CONFIRM_REQUIRED_TOOLS, unattendedRefusal, freshContext, latinDigits, occurredAtIso, looksLikeAnsweredQuestion, RunContext, validateTool , APPOINTMENT_KINDS , APPOINTMENT_RECURRENCES, APP_COMMAND_SCREENS, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
+import { CONFIRM_REQUIRED_TOOLS, MUTATING_TOOLS, unattendedRefusal, freshContext, latinDigits, occurredAtIso, looksLikeAnsweredQuestion, RunContext, validateTool , APPOINTMENT_KINDS , APPOINTMENT_RECURRENCES, APP_COMMAND_SCREENS, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
 import { householdPersonSummary } from "./householdPerson.ts";
 import { householdFact, householdFactRule } from "./householdFact.ts";
-import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
+import { ANY_TOOL, callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
+import { relayFailureReply } from "./execFamilyRelay.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
@@ -175,7 +176,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { careCheckIntent, intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
+import { careCheckIntent, intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -282,7 +283,7 @@ import { occasionDateLabel, occasionMd, occasionNote, type OccasionKind, parseOc
 import { leanTools, promptSizes } from "./promptBudget.ts";
 import { LOAD_TOOLS_NAME, lazyFullSet, lazyTools, requestedTools } from "./lazyTools.ts";
 import { recentOutbound } from "../_shared/outbound.ts";
-import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
+import { customerWords, proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
 
 import { REMEMBER_ABOUT_AND_UNTIL } from "./toolSchemas.ts";
 import { RECURRING_HINT } from "./toolHints.ts";
@@ -2233,6 +2234,8 @@ async function answerFastPath(
 const WIDEN_NOTE =
   "\n\n**مهم:** كل أدوات زاد متاحة ليك دلوقتي. نفّذ طلب العميل بنفسك بالأداة المناسبة (مسح، تعديل، شكوى، تسجيل) — " +
   "ممنوع توجّهه لشاشة في التطبيق يعملها بإيده، وممنوع تقول إنك عملت حاجة من غير ما تنادي أداتها. لو الطلب ممسوح فعلاً قول كده.";
+/** المحاولة الأخيرة مابتمسحش ومابتبعتش لحد تاني: دول محتاجين طلب صريح. */
+const LAST_CHANCE_EXCLUDED = /^(delete_|restore_|relay_|assign_|start_|family_|merge_|share_|clear_|set_market|apply_)/;
 const INTENT_RETRY_NOTE =
   "\n\n**مهم:** طلب العميل ده محتاج أداة من الأدوات المتاحة دلوقتي (ميعاد/تذكير، معلومة عنه نفسه، أو بحث على النت لسعر أو ترند حي). " +
   "نادِ الأداة المناسبة بالبيانات اللي قالها، ومتردش بكلام بس. لو فيه تفصيلة ناقصة فعلاً (مثلاً الساعة مش مفهومة) اسأله عنها.";
@@ -3316,6 +3319,7 @@ async function handleAgentTurnInLane(
   const forcedTool = executed.length === 0 && proposals.length === 0
     ? forcedIntentTool(said.message, intentToolHints(said.message, priorAssistantText(history)))
     : null;
+  let relayProblem: string | null = null;
   if (forcedTool) {
     const apptTool = CHAT_TOOLS.find((t) => t.name === forcedTool);
     if (apptTool) {
@@ -3336,11 +3340,41 @@ async function handleAgentTurnInLane(
           const result = await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
           if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore)) {
             modelText = FORCED_REPLIES[forcedTool];
+          } else if (forcedTool === "relay_to_partner") {
+            relayProblem = relayFailureReply(result);
           }
         }
       } catch (e) {
         console.warn(`[agent_turn] forced ${forcedTool} retry failed:`, (e as Error)?.message ?? e);
       }
+    }
+  }
+
+  // «ملحوظه الشاي خلص» ⇒ ادعاء من غير أداة حتى بعد الإعادة، والعميل كان بياخد «ابعتلي طلبك تاني» (إنتاج ديسمبر).
+  // محاولة أخيرة والنداء إجباري: أدوات الكتابة من غير المسح والفلوس (دول ليهم كارت وطريقهم فوق).
+  if (executed.length === 0 && proposals.length === 0 && !jokeTurn && !adviceQuestion(message) && !scamMessage(message) &&
+    said.message.trim().split(/\s+/).length >= 3 && unbackedWriteClaim(said.message, modelText)) {
+    const writeTools = CHAT_TOOLS.filter((t) =>
+      MUTATING_TOOLS.includes(t.name) && !CONFIRM_REQUIRED_TOOLS.includes(t.name) && !LAST_CHANCE_EXCLUDED.test(t.name));
+    try {
+      const forced = await callModel({
+        model: MODEL_ROUTINE, system: systemPrompt + WIDEN_NOTE, tools: writeTools, history, maxTokens: 600, forceTool: ANY_TOOL,
+        groqSystem: groqSystem ? groqSystem + WIDEN_NOTE : undefined, groqTools: groqToolsFor(writeTools, turnHints, message),
+      });
+      inputTokens += forced.usage.inTok;
+      outputTokens += forced.usage.outTok;
+      calls.model++;
+      calls.retries++;
+      if (forced.model && !calls.models.includes(forced.model)) calls.models.push(forced.model);
+      const call = forced.toolCalls[0];
+      if (call && writeTools.some((t) => t.name === call.name)) {
+        anyToolAttempted = true;
+        const before = ctx.mutationCount;
+        const result = await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
+        if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > before)) modelText = "تمام، اتعملت.";
+      }
+    } catch (e) {
+      console.warn("[agent_turn] last chance retry failed:", (e as Error)?.message ?? e);
     }
   }
 
@@ -3371,6 +3405,11 @@ async function handleAgentTurnInLane(
   if (!proposals.some((p) => p.tool === "set_monthly_limit") && !executed.some((e) => e.tool === "set_monthly_limit") &&
     unbackedLimitClaim(message, reply, priorAssistantText(history))) {
     reply = LIMIT_NOT_CHANGED_REPLY;
+  }
+  // «بعت لموني» ومفيش رسالة اتبعتت (إنتاج ١٥/١٢ ٢٣:٠٤).
+  if (!executed.some((e) => e.tool === "relay_to_partner" || e.tool === "assign_driver_trip") &&
+    executed.length === 0 && proposals.length === 0 && unbackedRelayClaim(said.message, reply, priorAssistantText(history))) {
+    reply = relayProblem ?? RELAY_NOT_SENT_REPLY;
   }
   if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = WRITE_NOT_DONE_REPLY;
   // F4: «عدلت» من غير كتابة = كذب. فيه كارت مستني ⇒ الرد من الكارت؛ طلب تعديل/مسح من غير أي كتابة ⇒ «لسه».
@@ -3651,11 +3690,12 @@ async function proactiveTitleFor(
 ): Promise<string> {
   let dialect: DialectCode = "EG";
   try {
-    const [{ data: u }, { data: p }] = await Promise.all([
+    const [{ data: u }, { data: p }, words] = await Promise.all([
       sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle(),
       sb.from("zad_customer_profile").select("dialect,dialect_region,city").eq("user_id", userId).maybeSingle(),
+      customerWords(sb, userId),
     ]);
-    dialect = conversationProfile(u?.country, { preferred: p?.dialect, currency: u?.currency, city: p?.city, region: p?.dialect_region }).dialect;
+    dialect = conversationProfile(u?.country, { preferred: p?.dialect, text: words, currency: u?.currency, city: p?.city, region: p?.dialect_region }).dialect;
   } catch { /* القالب الأساسي */ }
   // م٨.٢: نبرة bandit للفرد (صاحب الحساب)، خلف ZAD_BANDIT_TONE (مقفول افتراضياً). أي فشل = القالب الأساسي.
   const tone = banditEnabled((k) => Deno.env.get(k)) ? async (base: string): Promise<string | null> => {
@@ -5715,13 +5755,14 @@ async function handleRequest(req: Request): Promise<Response> {
         return new Response(JSON.stringify({ ok: false, error: "bad_request" }), { status: 400, headers: CORS_HEADERS });
       }
       const sbx = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const [{ data: u }, { data: prof }] = await Promise.all([
+      const [{ data: u }, { data: prof }, words] = await Promise.all([
         sbx.from("zad_users").select("country,currency,name").eq("id", uid).maybeSingle(),
         sbx.from("zad_customer_profile").select("preferred_name,dialect,dialect_region,zad_voice,city").eq("user_id", uid).maybeSingle(),
+        customerWords(sbx, uid),
       ]);
       const urow = u as { country?: string | null; currency?: string | null; name?: string | null } | null;
       const prow = prof as { preferred_name?: string | null; dialect?: string | null; dialect_region?: string | null; zad_voice?: string | null; city?: string | null } | null;
-      const profile = conversationProfile(urow?.country, { preferred: prow?.dialect, currency: urow?.currency, city: prow?.city, region: prow?.dialect_region });
+      const profile = conversationProfile(urow?.country, { preferred: prow?.dialect, text: words, currency: urow?.currency, city: prow?.city, region: prow?.dialect_region });
       const system = explainSystem(body.topic, {
         soul: soulBlock(prow?.zad_voice), dialectBlock: dialectPromptBlock(profile.dialect, profile.region), dialectReminder: dialectReminder(profile.dialect, profile.region),
         customerName: prow?.preferred_name ?? urow?.name ?? null,
@@ -5866,7 +5907,8 @@ async function handleRequest(req: Request): Promise<Response> {
     // agent_actions.source بيقبل daily/event بس (مش chat) في المسار ده.
     const scope: AuditScope = { source: trigger === "daily" ? "daily" : "event", runId };
 
-    const snap = await buildSnapshot(sb, userId);
+    const [snapshot, words] = await Promise.all([buildSnapshot(sb, userId), customerWords(sb, userId)]);
+    const snap = { ...snapshot, dialect_hint_text: words };
     const ctx: RunContext = freshContext(userId);
     const systemPrompt = buildSystemPrompt(snap);
 

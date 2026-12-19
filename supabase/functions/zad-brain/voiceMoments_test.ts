@@ -968,3 +968,11 @@ Deno.test("linked home: phone and Telegram get the generic line, the app keeps t
     if (moment !== "urgent_dose_unconfirmed") assert(hidden.test(inside[0]), inside[0]);
   }
 });
+
+Deno.test("a moment is written in the language the customer writes, not the language of the country", () => {
+  const row = { moment: "morning_greeting", facts: {} } as Parameters<typeof buildMomentPrompt>[0];
+  const turkish = buildMomentPrompt(row, "TR", null).system;
+  const arabicWriter = buildMomentPrompt(row, "TR", null, { words: "سجل خمسين قهوة" }).system;
+  assert(turkish !== arabicWriter);
+  assertEquals(arabicWriter, buildMomentPrompt(row, "EG", null).system);
+});

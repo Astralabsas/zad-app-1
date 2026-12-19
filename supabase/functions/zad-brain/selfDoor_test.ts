@@ -94,13 +94,20 @@ Deno.test("start_new_budget_cycle mutates only through One Door (settings.cycle_
   assert(String(intents[1].client_event_id).includes("start_new_budget_cycle:limit"));
   assertEquals(directWrites.filter((w) => w.startsWith("zad_users")), []);
 
-  // Without cycle_start_day or monthly_limit, defaults cleanly to existing cycle_start_day (1 from fakeDb) and sends only cycle intent
+  // No day given and today (22) is not the pay day (1): the new month opens today and the pay day stays.
   const d2 = fakeDb(okDoor);
   const r2 = await run(d2.sb, "start_new_budget_cycle", {});
   assertStringIncludes(r2, "1");
   assertEquals(d2.intents.map((i) => [i.kind, i.payload]), [
-    ["settings.cycle_start_set", { day: 1 }],
+    ["settings.cycle_start_set", { early_start: "2026-11-22" }],
   ]);
+  // «قبضت بدري» and the model also sends today as the day: still this once only.
+  const d4 = fakeDb(okDoor);
+  await run(d4.sb, "start_new_budget_cycle", { cycle_start_day: 22, paid_early: true });
+  assertEquals(d4.intents.map((i) => i.payload), [{ early_start: "2026-11-22" }]);
+  // Too far ahead of the pay day: the reason, not a claim that a month began.
+  const d5 = fakeDb(() => ({ ok: false, reason: "not_before_payday" }));
+  assert(!(await run(d5.sb, "start_new_budget_cycle", {})).includes("بدأ من"));
   assertEquals(d2.directWrites.filter((w) => w.startsWith("zad_users")), []);
 
   // Invalid day or limit rejected before touching DB or One Door
