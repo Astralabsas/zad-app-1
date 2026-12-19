@@ -926,8 +926,9 @@ export const validateAskPartnerPantry: Validator = (input, _snap, ctx) => {
 export const validateFamilyCouncil: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["family_council"] ?? 0) >= 3) return { ok: false, reason: "٣ عمليات مجلس عيلة في المرة بالكتير" };
   const action = str(input?.action);
-  if (!["open", "vote", "resolve"].includes(action)) {
-    return { ok: false, reason: "action لازم يكون open أو vote أو resolve" };
+  if (action === "list") return { ok: true };
+  if (!["open", "vote", "resolve", "rate"].includes(action)) {
+    return { ok: false, reason: "action لازم يكون list أو open أو vote أو resolve أو rate" };
   }
   if (action === "open") {
     const topic = str(input?.topic);
@@ -947,12 +948,12 @@ export const validateFamilyCouncil: Validator = (input, _snap, ctx) => {
   }
   if (action === "vote") {
     if (!str(input?.option)) return { ok: false, reason: "option مطلوب" };
-    if (input?.score !== undefined && input?.score !== null) {
-      const s = Number(input.score);
-      if (!Number.isFinite(s) || s < -1 || s > 1) {
-        return { ok: false, reason: "score لازم يكون رقم بين -1 و 1" };
-      }
+    if (input?.veto !== true && (typeof input?.score !== "number" || !(input.score >= -1 && input.score <= 1))) {
+      return { ok: false, reason: "score لازم يكون رقم بين -1 و 1 من كلام العميل" };
     }
+  }
+  if (action === "rate" && typeof input?.worked !== "boolean") {
+    return { ok: false, reason: "worked لازم true أو false" };
   }
   return { ok: true };
 };
