@@ -177,6 +177,11 @@ export async function buildFamilySnapshot(
         dataErrors.push({ source: SOURCE_LABELS[name] ?? name });
       }
     }
+    // 9.2: حد موافقة المسؤولين الاتنين (family_groups.two_ok_above)، للكبار بس، ولو القراءة فشلت يتسكت عنه.
+    const twoOkRes = minor ? null : await Promise.resolve(
+      sb.from("family_groups").select("two_ok_above").eq("id", familyId).maybeSingle(),
+    ).catch(() => null);
+    const twoOk = Number((twoOkRes?.data as { two_ok_above?: unknown } | null)?.two_ok_above);
     const isOnline = (ls: string | null) => {
       if (!ls) return false;
       const t = Date.parse(ls);
@@ -202,6 +207,7 @@ export async function buildFamilySnapshot(
         title: c.title, due: c.due_date ?? null, reward: c.reward_amount ?? 0, done: !!c.is_completed,
       })),
       ...(load.length ? { chore_load: load } : {}),
+      ...(Number.isFinite(twoOk) && twoOk > 0 ? { two_ok_above: twoOk } : {}),
       goals: ((goalsRes.data ?? []) as any[]).map((g) => ({
         target: g.target_amount ?? 0, current: g.current_amount ?? 0,
         month: g.month_year ?? "", reward: g.reward_suggestion ?? null,

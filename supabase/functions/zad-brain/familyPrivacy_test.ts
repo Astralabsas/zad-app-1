@@ -104,3 +104,46 @@ Deno.test("no flag left that could open other members' figures", async () => {
     assert(!(await Deno.readTextFile(new URL(file, import.meta.url))).includes("ZAD_FAMILY_PERSONA"), file);
   }
 });
+
+// 9.2: حد موافقة المسؤولين الاتنين بيوصل للكبار بس، ومن غير قيمة أو مع فشل القراءة المفتاح يغيب والباقي سليم.
+async function twoOk(role: string, rows: Row[] | "error", who = "me") {
+  const prev = tables.family_groups;
+  tables.family_groups = rows === "error" ? [] : rows;
+  const sb = fakeSb();
+  if (rows === "error") {
+    const from = sb.from;
+    sb.from = (t: string) => {
+      if (t !== "family_groups") return from(t);
+      const q: Record<string, unknown> = { maybeSingle: () => Promise.reject(new Error("boom")) };
+      q.select = q.eq = () => q;
+      return q;
+    };
+  }
+  try {
+    return (await buildFamilySnapshot(sb, who, { data: { family_id: "f", role, alias: "أحمد", balance: 1, savings_goal: 0 } }, [], {})).family!;
+  } finally {
+    if (prev) tables.family_groups = prev; else delete tables.family_groups;
+  }
+}
+
+Deno.test("snapshot: an adult gets two_ok_above when the house rule is set", async () => {
+  const f = await twoOk("admin", [{ id: "f", two_ok_above: "500" }]);
+  assertEquals((f as Record<string, unknown>).two_ok_above, 500);
+});
+
+Deno.test("snapshot: two_ok_above is left out when the rule is off", async () => {
+  const f = await twoOk("admin", [{ id: "f", two_ok_above: null }]);
+  assert(!("two_ok_above" in f));
+});
+
+Deno.test("snapshot: a child never gets two_ok_above", async () => {
+  const f = await twoOk("child", [{ id: "f", two_ok_above: 500 }], "other");
+  assert(!("two_ok_above" in f));
+});
+
+Deno.test("snapshot: a failed family_groups read leaves the rest of the snapshot intact", async () => {
+  const f = await twoOk("admin", "error");
+  assert(!("two_ok_above" in f));
+  assertEquals(f.members.length, 4);
+  assertEquals(f.chores.length, 2);
+});
