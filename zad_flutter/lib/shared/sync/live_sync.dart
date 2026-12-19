@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
@@ -380,6 +381,7 @@ Future<void> refreshAfterLiveChange(Ref ref, String table) async {
       await homeSignals();
       refreshWorldViewsRef(ref);
     case 'zad_appointments':
+      await ref.read(localRemindersProvider).syncAppointments();
       if (ref.exists(upcomingOutingsProvider)) {
         ref.invalidate(upcomingOutingsProvider);
       }

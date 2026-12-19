@@ -12,6 +12,8 @@
 ///   still ahead of a passport, ID, residence or licence — «🪪 X بينتهي…».
 ///   No server and no push token needed; the brain hears the same stages
 ///   through its staff round.
+/// - **Appointments** (owner, 2026-12-19): the phone rings until answered
+///   (`appointment_rings.dart`).
 ///
 /// All times are in the account's market zone, not the device's. The
 /// morning summary is not here because Kotlin itself moved it to the server.
@@ -26,7 +28,9 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
+import 'package:zad/shared/alerts/data/appointment_rings.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
+import 'package:zad/shared/alerts/domain/appointment_ring.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
@@ -237,6 +241,16 @@ class LocalReminders {
     await _android?.requestExactAlarmsPermission();
   }
 
+  /// Opens the system's full-screen setting for this app (Android 14 on), so
+  /// an appointment's ring can cover the locked screen.
+  Future<void> requestFullScreen() async {
+    try {
+      await _android?.requestFullScreenIntentPermission();
+    } on Object catch (e) {
+      debugPrint('full-screen permission not asked: $e');
+    }
+  }
+
   Future<AndroidScheduleMode> _mode() async {
     final exact = await _android?.canScheduleExactNotifications() ?? false;
     return exact
@@ -311,6 +325,7 @@ class LocalReminders {
 
   /// Everything, from the data on the phone and a couple of small reads.
   Future<void> resyncAll() async {
+    await syncAppointments();
     try {
       await _channels();
       await syncDoses(_ref.read(pharmacyRepositoryProvider).cached());
@@ -374,6 +389,64 @@ class LocalReminders {
       await _plugin.cancel(id: stale);
     }
     await device.put(_doseIdsKey, jsonEncode(scheduled.toList()));
+  }
+
+  /// The ringing alarm of every upcoming appointment; the ones cancelled or
+  /// done no longer ring. [appointments] when the caller has them (the screen,
+  /// with what is still queued); read otherwise. Never throws: offline, what
+  /// was scheduled stays.
+  Future<void> syncAppointments([List<RingAppointment>? appointments]) async {
+    try {
+      final plugin = _plugin;
+      if (!_ref
+          .read(alertPrefsProvider)
+          .isEnabledUnlessOff(AlertPrefs.appointmentRing)) {
+        await removeRings(plugin);
+        return;
+      }
+      var list = appointments;
+      if (list == null) {
+        final client = _ref.read(supabaseClientProvider);
+        final userId = client.auth.currentUser?.id;
+        if (userId == null) return;
+        final rows = await client
+            .from('zad_appointments')
+            .select(
+              'id,title,starts_at,remind_minutes_before,recurrence,for_person',
+            )
+            .eq('user_id', userId)
+            .eq('status', 'upcoming');
+        list = <RingAppointment>[
+          for (final r in rows)
+            if (DateTime.tryParse('${r['starts_at']}') case final at?)
+              (
+                id: '${r['id']}',
+                title: '${r['title'] ?? ''}',
+                startsAt: at,
+                remindMinutesBefore:
+                    (r['remind_minutes_before'] as num?)?.toInt() ?? 0,
+                recurrence: '${r['recurrence'] ?? 'once'}',
+                forPerson: r['for_person'] as String?,
+              ),
+        ];
+      }
+      final l = _ref.read(zadL10nProvider);
+      await createRingChannel(plugin, l);
+      final now = tz.TZDateTime.now(_zone);
+      final ringing = <String>{};
+      for (final a in list) {
+        if (await scheduleRing(plugin, a, now, l)) ringing.add(a.id);
+      }
+      final upcoming = <String>{for (final a in list) a.id};
+      for (final p in await pendingRings(plugin)) {
+        final snoozed = p.id == p.notice.snoozeId;
+        // A one-off that has rung is past, and its snooze is still wanted.
+        final keep = snoozed ? upcoming : ringing;
+        if (!keep.contains(p.notice.id)) await plugin.cancel(id: p.id);
+      }
+    } on Object catch (e) {
+      debugPrint('appointment rings skipped: $e');
+    }
   }
 
   /// «زادو نام مستنيك»: rescheduled on every open, so it rings only after two
@@ -884,6 +957,7 @@ class LocalReminders {
   /// Kotlin's `cancelAll` before an account leaves the phone.
   Future<void> cancelAll() async {
     final device = _ref.read(localStoreProvider).device;
+    await removeRings(_plugin);
     await _plugin.cancelAll();
     await device.delete(_doseIdsKey);
     await device.delete(_documentIdsKey);

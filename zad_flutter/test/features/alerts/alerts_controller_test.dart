@@ -21,6 +21,7 @@ import 'package:zad/shared/alerts/data/appointment_answers.dart';
 import 'package:zad/shared/alerts/data/habit_trial_answers.dart';
 import 'package:zad/shared/alerts/data/house_learning_answers.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
+import 'package:zad/shared/alerts/domain/appointment_ring.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -59,6 +60,7 @@ class _Platform extends SilentPushPlatform {
     void Function(HabitTrialRef trial, {required bool yes})? onHabit,
     void Function(String learningId, {required bool yes})? onLearning,
     void Function(String appointmentId)? onWent,
+    void Function(RingNotice notice)? onRing,
   }) async {
     habited = onHabit;
     learned = onLearning;

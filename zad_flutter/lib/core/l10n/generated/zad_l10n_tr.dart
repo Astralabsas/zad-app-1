@@ -15999,4 +15999,29 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get prayerLevelFullHint =>
       'Vakitte ses ve 10 dakika önce sessiz bir bildirim (sabah sessiz kalır)';
+
+  @override
+  String get ringChannel => 'Zad — randevu alarmı';
+
+  @override
+  String ringBody(String time) {
+    return 'Randevun saat $time';
+  }
+
+  @override
+  String get ringDone => 'Tamam';
+
+  @override
+  String get ringSnooze => '10 dakika ertele';
+
+  @override
+  String get ringExactHint =>
+      'Randevu alarmının tam zamanında çalması için Zad\'a kesin alarm izni ver';
+
+  @override
+  String get psRingTitle => 'Randevu alarmı';
+
+  @override
+  String get psRingDesc =>
+      'Telefonun her randevuda sen yanıtlayana kadar çalar, 10 dakika erteleyebilirsin. Kapalıyken yalnızca bildirim gelir';
 }

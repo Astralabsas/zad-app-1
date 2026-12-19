@@ -257,6 +257,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         if (ref.exists(pharmacySyncVersionProvider)) {
           ref.read(pharmacySyncVersionProvider.notifier).bump();
         }
+        // So do the appointments: the alarm follows what Telegram changed.
+        unawaited(ref.read(localRemindersProvider).syncAppointments());
         // A cash payment can clear while the app is in the background.
         try {
           unawaited(ref.read(playBillingProvider).restore());
@@ -313,16 +315,17 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         ref,
         initialCode: link.code ?? '',
       ),
-      AppLinkTarget.staffInvite => link.code == null
-          ? Future<void>.value()
-          : Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(
-                builder: (c) => InviteValueCardScreen(
-                  code: link.code!,
-                  onDismiss: () => Navigator.of(c).pop(),
+      AppLinkTarget.staffInvite =>
+        link.code == null
+            ? Future<void>.value()
+            : Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (c) => InviteValueCardScreen(
+                    code: link.code!,
+                    onDismiss: () => Navigator.of(c).pop(),
+                  ),
                 ),
               ),
-            ),
     });
   }
 

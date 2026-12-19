@@ -6754,5 +6754,12 @@
   "settingsPrayerModeBody": "Prayer times, azkar and tasbih. Turn it off any time.",
   "prayerSalahPreBody": "In 10 minutes",
   "prayerLevelFullTitle": "Full alert level",
-  "prayerLevelFullHint": "A sound at prayer time plus a quiet notice 10 minutes before (Fajr stays quiet)"
+  "prayerLevelFullHint": "A sound at prayer time plus a quiet notice 10 minutes before (Fajr stays quiet)",
+  "ringChannel": "Zad — appointment alarm",
+  "ringBody": "Your appointment is at {time}",
+  "ringDone": "OK",
+  "ringSnooze": "Snooze 10 minutes",
+  "ringExactHint": "To ring for your appointments exactly on time, allow Zad to set exact alarms",
+  "psRingTitle": "Appointment alarm",
+  "psRingDesc": "Your phone rings at every appointment until you answer, with a 10-minute snooze. Off: only a notification"
 }

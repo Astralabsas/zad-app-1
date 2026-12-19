@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/app/auth_gate.dart';
+import 'package:zad/app/ring_overlay.dart';
 import 'package:zad/app/shell/zad_pet_dock.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -150,11 +151,13 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
       // the theme, still wins under it.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: ZadTheme.overlayStyleFor(Theme.of(context).brightness),
-        child: SeasonWash(
-          // رفيق زاد floats over every screen (zad_pet_dock.dart).
-          child: ZadPetDock(
-            navigatorKey: _navigator,
-            child: child ?? const SizedBox.shrink(),
+        child: RingOverlay(
+          child: SeasonWash(
+            // رفيق زاد floats over every screen (zad_pet_dock.dart).
+            child: ZadPetDock(
+              navigatorKey: _navigator,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       ),

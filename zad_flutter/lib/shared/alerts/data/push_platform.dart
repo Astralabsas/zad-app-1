@@ -18,7 +18,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/alerts/data/appointment_rings.dart';
 import 'package:zad/shared/alerts/data/native_alarm.dart';
+import 'package:zad/shared/alerts/domain/appointment_ring.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
 
 /// The channel alerts arrive on. Kotlin's id, so an alert is the same channel
@@ -38,7 +40,8 @@ abstract interface class PushPlatform {
   /// [onDose] a dose reminder's «أخدتها» (taken) or «أجّل» (not taken);
   /// [onSpeak] a voice moment's «اسمع زاد»; [onHabit] a two-week trial's
   /// yes or no; [onLearning] a weekly learning's «صح» or «مش صح»; [onWent]
-  /// «أيوه رحت» under an appointment check.
+  /// «أيوه رحت» under an appointment check; [onRing] an appointment's alarm
+  /// that opened the running app (`RingOverlay` reads a launch itself).
   Future<void> start({
     required void Function(PushAlert alert) onAlert,
     required void Function(AlertDestination? destination) onOpened,
@@ -49,6 +52,7 @@ abstract interface class PushPlatform {
     void Function(HabitTrialRef trial, {required bool yes})? onHabit,
     void Function(String learningId, {required bool yes})? onLearning,
     void Function(String appointmentId)? onWent,
+    void Function(RingNotice notice)? onRing,
   });
 
   /// This device's push token, or null when there is none to have.
@@ -80,6 +84,7 @@ class SilentPushPlatform implements PushPlatform {
     void Function(HabitTrialRef trial, {required bool yes})? onHabit,
     void Function(String learningId, {required bool yes})? onLearning,
     void Function(String appointmentId)? onWent,
+    void Function(RingNotice notice)? onRing,
   }) async {}
 
   @override
@@ -118,6 +123,7 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
       android: AndroidInitializationSettings('ic_stat_zad'),
     ),
     onDidReceiveNotificationResponse: onTap,
+    onDidReceiveBackgroundNotificationResponse: ringBackgroundResponse,
   );
   await _local
       .resolvePlatformSpecificImplementation<
@@ -482,7 +488,13 @@ void routeNotificationResponse({
   void Function(String url)? onLink,
   void Function(AlarmRequest request)? onAlarm,
   void Function(NativeTimerRequest request)? onTimer,
+  void Function(RingNotice notice)? onRing,
 }) {
+  final ring = RingNotice.fromPayload(payload);
+  if (ring != null) {
+    onRing?.call(ring);
+    return;
+  }
   final alarm = alarmFromPayload(payload);
   if (alarm != null) {
     onAlarm?.call(alarm);
@@ -591,6 +603,11 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
     );
     return;
   }
+  if (message.data['action'] == kRingPushAction) {
+    await _initLocal();
+    await handleRingPush(message.data);
+    return;
+  }
   if (!shouldShowLocally(
     hasNotificationBlock: message.notification != null,
     inForeground: false,
@@ -634,6 +651,7 @@ class FirebasePushPlatform implements PushPlatform {
     void Function(HabitTrialRef trial, {required bool yes})? onHabit,
     void Function(String learningId, {required bool yes})? onLearning,
     void Function(String appointmentId)? onWent,
+    void Function(RingNotice notice)? onRing,
   }) async {
     if (_started) return;
     _started = true;
@@ -653,6 +671,7 @@ class FirebasePushPlatform implements PushPlatform {
         onLink: (url) => unawaited(openSourceLink(url)),
         onAlarm: (request) => unawaited(setNativeAlarm(request)),
         onTimer: (request) => unawaited(setNativeTimer(request)),
+        onRing: onRing,
       ),
     );
 
@@ -674,6 +693,8 @@ class FirebasePushPlatform implements PushPlatform {
           )) {
             return;
           }
+          // The live sync hears it too; this one does not need the channel up.
+          if (await handleRingPush(m.data)) return;
           final alert = PushAlert.fromMessage(
             data: m.data,
             notificationTitle: m.notification?.title,

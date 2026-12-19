@@ -13381,7 +13381,7 @@ abstract class ZadL10n {
   /// World status card.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =1{حاجة قربت صلاحيتها الأسبوع ده} =2{حاجتين قربت صلاحيتهم الأسبوع ده} few{{count} حاجات قربت صلاحيتها الأسبوع ده} other{{count} حاجة قربت صلاحيتها الأسبوع ده}}'**
+  /// **'{count, plural, =1{1 حاجة قربت صلاحيتها الأسبوع ده} =2{2 حاجتين قربت صلاحيتهم الأسبوع ده} few{{count} حاجات قربت صلاحيتها الأسبوع ده} other{{count} حاجة قربت صلاحيتها الأسبوع ده}}'**
   String wsExpiring7d(int count);
 
   /// World status card.
@@ -26473,6 +26473,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)'**
   String get prayerLevelFullHint;
+
+  /// No description provided for @ringChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد — منبّه المواعيد'**
+  String get ringChannel;
+
+  /// No description provided for @ringBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'معادك الساعة {time}'**
+  String ringBody(String time);
+
+  /// No description provided for @ringDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get ringDone;
+
+  /// No description provided for @ringSnooze.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجّل 10 دقايق'**
+  String get ringSnooze;
+
+  /// No description provided for @ringExactHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان منبّه مواعيدك يرن في وقته بالظبط، اسمح لزاد بالمنبهات الدقيقة'**
+  String get ringExactHint;
+
+  /// No description provided for @psRingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبّه المواعيد'**
+  String get psRingTitle;
+
+  /// No description provided for @psRingDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تليفونك يرن وقت كل ميعاد لحد ما ترد، ومعاه «أجّل 10 دقايق». لو مقفول يوصلك إشعار بس'**
+  String get psRingDesc;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

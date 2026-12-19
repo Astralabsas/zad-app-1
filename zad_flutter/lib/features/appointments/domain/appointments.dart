@@ -1,7 +1,7 @@
 /// مواعيدي — Kotlin's `Appointments.kt`: non-money appointments and errands
 /// (`zad_appointments`) and reminders tied to a kind of place rather than a
-/// time (`zad_place_reminders`). The reminder itself is spoken by the server;
-/// nothing here schedules an alarm on the phone.
+/// time (`zad_place_reminders`). The server speaks the reminder; the phone rings
+/// for it too (`appointment_rings.dart`).
 library;
 
 /// The kinds the table accepts.
@@ -35,6 +35,7 @@ typedef Appointment = ({
   String status,
   String? forPerson,
   String? familyMemberId,
+  int remindMinutesBefore,
 });
 
 /// Reads a row.
@@ -49,6 +50,7 @@ Appointment appointmentFromJson(Map<String, dynamic> j) => (
   status: (j['status'] as String?) ?? 'upcoming',
   forPerson: j['for_person'] as String?,
   familyMemberId: j['family_member_id'] as String?,
+  remindMinutesBefore: (j['remind_minutes_before'] as num?)?.toInt() ?? 0,
 );
 
 /// The list's sections, in order.

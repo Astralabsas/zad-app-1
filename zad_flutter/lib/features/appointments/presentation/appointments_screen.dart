@@ -33,6 +33,9 @@ import 'package:zad/features/appointments/data/appointments_repository.dart';
 import 'package:zad/features/appointments/data/booking_guard.dart';
 import 'package:zad/features/appointments/domain/appointments.dart';
 import 'package:zad/features/appointments/presentation/appointments_world_scene.dart';
+import 'package:zad/shared/alerts/application/local_reminders.dart';
+import 'package:zad/shared/alerts/domain/appointment_ring.dart';
+import 'package:zad/shared/alerts/presentation/exact_alarm_hint.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/pending_add_form.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -168,6 +171,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
         _failed = false;
         _loading = false;
       });
+      _syncRings();
     } on Object catch (e) {
       debugPrint('appointments read failed: $e');
       if (!mounted) return;
@@ -180,11 +184,32 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
     }
   }
 
+  /// The phone's alarm follows the page, what is still queued included.
+  void _syncRings() {
+    final items = _items;
+    if (items == null) return;
+    unawaited(
+      ref.read(localRemindersProvider).syncAppointments(<RingAppointment>[
+        for (final a in items)
+          if (a.status == 'upcoming' && a.startsAt != null)
+            (
+              id: a.id,
+              title: a.title,
+              startsAt: a.startsAt!,
+              remindMinutesBefore: a.remindMinutesBefore,
+              recurrence: a.recurrence,
+              forPerson: a.forPerson,
+            ),
+      ]),
+    );
+  }
+
   /// Shows what the device holds now, then sends the queue and reads the
   /// server's answer.
   Future<void> _afterWrite() async {
     if (!mounted) return;
     setState(() => _items = ref.read(appointmentsRepositoryProvider).view());
+    _syncRings();
     try {
       await ref.read(outboxProvider).flush();
     } on Object catch (e) {
@@ -353,6 +378,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                 // «صفحة المواعيد غير منظمة»).
                 children: <Widget>[
                   const DeadLettersBanner(kinds: DeadLetterKinds.appointments),
+                  ExactAlarmHint(needed: hasUpcoming, text: l.ringExactHint),
                   if (_loading && items == null)
                     ZadArtLoading(
                       art: ZadArt.icon(ZadIconArt.calendar, size: 64),

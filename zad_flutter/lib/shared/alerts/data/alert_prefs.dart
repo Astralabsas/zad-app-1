@@ -34,6 +34,9 @@ class AlertPrefs {
   /// «رفيق زاد يفكّرني بأكله ومَيّته» — on unless turned off.
   static const String companionCare = 'alert_companion_care';
 
+  /// «منبّه المواعيد» — on unless turned off.
+  static const String appointmentRing = 'alert_appointment_ring';
+
   /// «النطق الصوتي للإشعارات والجرعات».
   static const String voiceSpokenAlerts = 'alert_voice_spoken_alerts';
 

@@ -838,6 +838,17 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                 onChanged: (v) => set(AlertPrefs.budgetOverrun, v: v),
               ),
               AlertSwitchItem(
+                title: context.l10n.psRingTitle,
+                desc: context.l10n.psRingDesc,
+                checked: prefs.isEnabledUnlessOff(AlertPrefs.appointmentRing),
+                onChanged: (v) {
+                  set(AlertPrefs.appointmentRing, v: v);
+                  final reminders = ref.read(localRemindersProvider);
+                  unawaited(reminders.syncAppointments());
+                  if (v) unawaited(reminders.requestFullScreen());
+                },
+              ),
+              AlertSwitchItem(
                 title: context.l10n.psTasbihTitle,
                 desc: context.l10n.psTasbihDesc,
                 checked: on(AlertPrefs.tasbihReminder),

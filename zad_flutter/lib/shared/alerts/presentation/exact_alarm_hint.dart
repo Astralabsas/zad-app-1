@@ -1,5 +1,5 @@
-/// The exact-alarm hint: when a medicine has dose times and Android will not
-/// ring on time, a tap opens the system's «المنبهات الدقيقة» setting; read
+/// The exact-alarm hint: when a medicine has dose times, or an
+/// appointment will ring, and Android will not ring on time, a tap opens the system's «المنبهات الدقيقة» setting; read
 /// again whenever the app comes back.
 library;
 
@@ -9,23 +9,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
-import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 
-/// Whether Android lets the dose reminders ring on time.
+/// Whether Android lets the reminders ring on time.
 final FutureProvider<bool> exactAlarmGrantedProvider =
     FutureProvider.autoDispose<bool>(
       (ref) => ref.watch(localRemindersProvider).canScheduleExact(),
     );
 
-/// Kotlin's exact-alarm hint, shown when [hasScheduledDoses] and Android
-/// will not ring on time.
+/// Kotlin's exact-alarm hint, shown when [needed] and Android will not ring on
+/// time.
 class ExactAlarmHint extends ConsumerStatefulWidget {
   /// Creates the hint.
-  const new({required this.hasScheduledDoses, super.key});
+  const new({required this.needed, required this.text, super.key});
 
-  /// A medicine has dose times.
-  final bool hasScheduledDoses;
+  /// Something is scheduled to ring.
+  final bool needed;
+
+  /// What it asks for.
+  final String text;
 
   @override
   ConsumerState<ExactAlarmHint> createState() => _ExactAlarmHintState();
@@ -55,9 +57,8 @@ class _ExactAlarmHintState extends ConsumerState<ExactAlarmHint>
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final granted = ref.watch(exactAlarmGrantedProvider).value ?? true;
-    if (!widget.hasScheduledDoses || granted) return const SizedBox.shrink();
+    if (!widget.needed || granted) return const SizedBox.shrink();
     final warning = Theme.of(context).colorScheme.secondary;
     return Padding(
       padding: const EdgeInsets.only(bottom: ZadSpacing.md),
@@ -76,7 +77,7 @@ class _ExactAlarmHintState extends ConsumerState<ExactAlarmHint>
                 const SizedBox(width: ZadSpacing.sm),
                 Expanded(
                   child: Text(
-                    l.phAlarmHint,
+                    widget.text,
                     style: ZadType.bodySmall.copyWith(
                       color: warning,
                       fontWeight: FontWeight.w600,

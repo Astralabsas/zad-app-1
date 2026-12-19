@@ -87,6 +87,7 @@ void main() {
         status: 'upcoming',
         forPerson: null,
         familyMemberId: null,
+        remindMinutesBefore: 0,
       ),
     ]);
     expect(find.text('بعد ساعتين'), findsOneWidget);

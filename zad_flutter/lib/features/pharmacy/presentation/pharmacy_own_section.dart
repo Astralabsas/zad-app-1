@@ -11,12 +11,12 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/pharmacy/presentation/pharmacy_alarm_hint.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_dose_rows.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_family_state.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_medicine_card.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_overview.dart';
+import 'package:zad/shared/alerts/presentation/exact_alarm_hint.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/row_highlight.dart';
@@ -82,7 +82,8 @@ class PharmacyOwnSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           ExactAlarmHint(
-            hasScheduledDoses: medicines.any((m) => m.doseTimes.isNotEmpty),
+            needed: medicines.any((m) => m.doseTimes.isNotEmpty),
+            text: context.l10n.phAlarmHint,
           ),
           PharmacyOverview(
             adherence: view.adherence,

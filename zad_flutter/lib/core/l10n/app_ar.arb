@@ -14652,5 +14652,13 @@
   "settingsPrayerModeBody": "مواعيد الصلاة والأذكار والتسبيح. اقفله في أي وقت.",
   "prayerSalahPreBody": "بعد ١٠ دقايق",
   "prayerLevelFullTitle": "مستوى التنبيه الكامل",
-  "prayerLevelFullHint": "صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)"
+  "prayerLevelFullHint": "صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)",
+  "ringChannel": "زاد — منبّه المواعيد",
+  "ringBody": "معادك الساعة {time}",
+  "@ringBody": {"placeholders": {"time": {"type": "String"}}},
+  "ringDone": "تمام",
+  "ringSnooze": "أجّل 10 دقايق",
+  "ringExactHint": "عشان منبّه مواعيدك يرن في وقته بالظبط، اسمح لزاد بالمنبهات الدقيقة",
+  "psRingTitle": "منبّه المواعيد",
+  "psRingDesc": "تليفونك يرن وقت كل ميعاد لحد ما ترد، ومعاه «أجّل 10 دقايق». لو مقفول يوصلك إشعار بس"
 }

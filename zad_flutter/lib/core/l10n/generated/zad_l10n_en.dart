@@ -16057,4 +16057,29 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get prayerLevelFullHint =>
       'A sound at prayer time plus a quiet notice 10 minutes before (Fajr stays quiet)';
+
+  @override
+  String get ringChannel => 'Zad — appointment alarm';
+
+  @override
+  String ringBody(String time) {
+    return 'Your appointment is at $time';
+  }
+
+  @override
+  String get ringDone => 'OK';
+
+  @override
+  String get ringSnooze => 'Snooze 10 minutes';
+
+  @override
+  String get ringExactHint =>
+      'To ring for your appointments exactly on time, allow Zad to set exact alarms';
+
+  @override
+  String get psRingTitle => 'Appointment alarm';
+
+  @override
+  String get psRingDesc =>
+      'Your phone rings at every appointment until you answer, with a 10-minute snooze. Off: only a notification';
 }

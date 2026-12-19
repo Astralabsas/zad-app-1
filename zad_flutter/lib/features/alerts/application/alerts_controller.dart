@@ -13,6 +13,7 @@ import 'package:zad/features/alerts/data/notification_permission.dart';
 import 'package:zad/features/alerts/data/push_registrar.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/alerts/data/appointment_answers.dart';
+import 'package:zad/shared/alerts/data/appointment_rings.dart';
 import 'package:zad/shared/alerts/data/habit_trial_answers.dart';
 import 'package:zad/shared/alerts/data/house_learning_answers.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
@@ -75,6 +76,7 @@ class AlertsController extends Notifier<AlertsView> {
       onHabit: _habitAnswered,
       onLearning: _learningAnswered,
       onWent: _went,
+      onRing: (notice) => ref.read(ringProvider.notifier).show(notice),
     );
 
     final registrar = ref.read(pushRegistrarProvider);

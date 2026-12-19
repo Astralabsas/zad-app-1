@@ -15794,6 +15794,31 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get prayerLevelFullHint =>
       'صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)';
+
+  @override
+  String get ringChannel => 'زاد — منبّه المواعيد';
+
+  @override
+  String ringBody(String time) {
+    return 'معادك الساعة $time';
+  }
+
+  @override
+  String get ringDone => 'تمام';
+
+  @override
+  String get ringSnooze => 'أجّل 10 دقايق';
+
+  @override
+  String get ringExactHint =>
+      'عشان منبّه مواعيدك يرن في وقته بالظبط، اسمح لزاد بالمنبهات الدقيقة';
+
+  @override
+  String get psRingTitle => 'منبّه المواعيد';
+
+  @override
+  String get psRingDesc =>
+      'تليفونك يرن وقت كل ميعاد لحد ما ترد، ومعاه «أجّل 10 دقايق». لو مقفول يوصلك إشعار بس';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23062,4 +23087,16 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get prayerLevelFullHint =>
       'صوت عند الوقت وتنبيه هادي قبله بـ١٠ دقايق (الفجر يبقى هادي)';
+
+  @override
+  String ringBody(String time) {
+    return 'موعدك الساعة $time';
+  }
+
+  @override
+  String get ringSnooze => 'أجّل 10 دقائق';
+
+  @override
+  String get psRingDesc =>
+      'جوالك يرن وقت كل موعد لين ترد، ومعه «أجّل 10 دقائق». لو مقفل يوصلك إشعار بس';
 }

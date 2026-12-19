@@ -1,5 +1,8 @@
 package com.aistudio.zad.wrtqvx
 
+import android.app.KeyguardManager
+import android.app.NotificationManager
+import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -9,12 +12,15 @@ import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.PowerManager
 import android.provider.AlarmClock
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.util.Log
+import android.view.View
+import android.view.ViewGroup
 import java.util.Locale
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -27,6 +33,61 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingShare: Map<String, Any?>? = null
     private var linkChannel: MethodChannel? = null
     private var pendingLink: Map<String, String?>? = null
+    private var ringCover: View? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        ringOverLock(intent)
+    }
+
+    /**
+     * An appointment's alarm opened the app on a locked phone: the window may
+     * show over the lock, behind a black cover until Dart has drawn the ringing
+     * screen (lib/app/ring_overlay.dart). Nothing of the app itself is ever
+     * seen before the phone is unlocked.
+     */
+    private fun ringOverLock(intent: Intent?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
+        if (intent?.getStringExtra("payload")?.startsWith("ring:") != true) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (!(getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isKeyguardLocked) return
+        coverRing()
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
+    }
+
+    private fun coverRing() {
+        if (ringCover != null) return
+        ringCover = View(this).also {
+            it.setBackgroundColor(Color.BLACK)
+            addContentView(
+                it,
+                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+            )
+        }
+    }
+
+    private fun uncoverRing() {
+        (ringCover?.parent as? ViewGroup)?.removeView(ringCover)
+        ringCover = null
+    }
+
+    /** Answered: the sound stops, and a locked phone goes back to its lock. */
+    private fun dismissRing(ids: List<Int>) {
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        ids.forEach(manager::cancel)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
+        if (!(getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isKeyguardLocked) {
+            setShowWhenLocked(false)
+            setTurnScreenOn(false)
+            return
+        }
+        // Covered again while the window leaves the lock screen.
+        coverRing()
+        setShowWhenLocked(false)
+        setTurnScreenOn(false)
+        ringCover?.postDelayed(::uncoverRing, 1000)
+    }
 
     // zad://open is read by readLink. Flutter's own deep linking would push it
     // as a route the app does not have; every other link stays as it was.
@@ -230,6 +291,20 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zad/ring")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "shown" -> {
+                        uncoverRing()
+                        result.success(null)
+                    }
+                    "dismiss" -> {
+                        dismissRing(call.arguments<List<Int>>() ?: emptyList())
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         // Kotlin's TravelDetector.detectCurrentCountryCode: the network's
         // country (right while roaming, unlike the SIM's), else the locale's.
         // networkCountry is the network's country alone, or null (Wi-Fi only, no
@@ -270,6 +345,7 @@ class MainActivity : FlutterFragmentActivity() {
         // Before super: it asks shouldHandleDeeplinking, which reads this intent.
         setIntent(intent)
         super.onNewIntent(intent)
+        ringOverLock(intent)
         readShare(intent)
         readLink(intent)
     }

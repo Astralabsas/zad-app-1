@@ -46,6 +46,9 @@
          PharmacyReminderScheduler + BootReceiver do. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- An appointment's alarm covers the locked screen. Android 14 asks the
+         customer for it; without it the alarm rings as a notification. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <!--
       No REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (owner, 2026-11-22): Google Play
       rejects it unless the app's core use breaks without it. The «خلّي زاد
@@ -145,6 +148,9 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"/>
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>

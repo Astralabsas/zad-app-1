@@ -4797,5 +4797,12 @@
   "settingsPrayerModeBody": "Namaz vakitleri, zikirler ve tesbih. İstediğin zaman kapatabilirsin.",
   "prayerSalahPreBody": "10 dakika sonra",
   "prayerLevelFullTitle": "Tam bildirim düzeyi",
-  "prayerLevelFullHint": "Vakitte ses ve 10 dakika önce sessiz bir bildirim (sabah sessiz kalır)"
+  "prayerLevelFullHint": "Vakitte ses ve 10 dakika önce sessiz bir bildirim (sabah sessiz kalır)",
+  "ringChannel": "Zad — randevu alarmı",
+  "ringBody": "Randevun saat {time}",
+  "ringDone": "Tamam",
+  "ringSnooze": "10 dakika ertele",
+  "ringExactHint": "Randevu alarmının tam zamanında çalması için Zad'a kesin alarm izni ver",
+  "psRingTitle": "Randevu alarmı",
+  "psRingDesc": "Telefonun her randevuda sen yanıtlayana kadar çalar, 10 dakika erteleyebilirsin. Kapalıyken yalnızca bildirim gelir"
 }
