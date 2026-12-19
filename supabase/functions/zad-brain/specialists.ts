@@ -269,7 +269,7 @@ const CASH_SPEND_INTENT = /(دفعت|صرفت|سددت)\s.{0,30}[0-9٠-٩].{0,25
 // ومانداش set_monthly_limit (التقييم الليلي ٢٠٢٦-١٠-٢٦). لازم فعل + الميزانية/الكارت + رقم، فسؤال
 // «كم باقي من الميزانية؟» و«صرفت أكتر من الميزانية» مايعدّوش.
 const LIMIT_AMOUNT = "([0-9٠-٩]|صفر|الف|الفين|مليون)";
-const PAYDAY_CYCLE_INTENT = /(ابد[اأ]|افتح|رتب|نبدا|نفتح).{0,25}(شهر جديد|دوره جديده|دوره ميزانيه|دوره الراتب)|دوره الميزانيه الجديده/;
+const PAYDAY_CYCLE_INTENT = /(ابد[اأ]|افتح|رتب|نبدا|نفتح).{0,25}(شهر جديد|دوره جديده|دوره ميزانيه|دوره الراتب)|دوره الميزانيه الجديده|(قبضت|قبضنا|المرتب نزل|الراتب نزل|نزل المرتب|نزل الراتب).{0,15}(بدري|قبل (ال)?(ميعاد|معاد|موعد))/;
 const FAMILY_COUNCIL_INTENT = /مجلس العيل|تصويت العيل|ناخد راي العيل|نحسم القرار|family council/;
 const DRIVER_TRIP_INTENT = /(ابعت|وجه|ارسل|قول).{0,20}(ل)?(لسائق|لسواق|سائق|سواق|شوفير)|(مشوار|توصيل|وصل).{0,25}(السائق|السواق|سواق|شوفير)|\bdriver\b/;
 const AFFILIATE_BASKET_INTENT = /(سله|سلة|لينكات|روابط).{0,25}(التسوق|الشرا|الطلبات|امازون|شي ان)|(جيب|جهز|ابعت).{0,20}روابط (الطلبات|النواقص)|affiliate basket|shopping basket/;
@@ -311,6 +311,16 @@ const CHANNELS_RULE_INTENT = /فويس|صوت|صوتي|تليجرام|تيليج
 const GOALS_RULE_INTENT = /هدف|اهداف|احلامي|حلم|عمره|حج|جهاز|تحويشه|حصاله|ادخر|احوش|خطه (توفير|ادخار)|وفرت|حوشت|حطيت.{0,20}(علي جنب|للهدف)/;
 const FAMILY_DETAIL_RULE_INTENT = /تصويت|صوت(ت|وا|نا)|العيله (قالت|رايها)|رايهم|مدرس|دخل|خرج|وصل|فين (ابني|بنتي|الولاد|العيال|عمر|يوسف)|(ابني|بنتي|الاطفال|الولاد|العيال)\s*(فين|وصل|خرج)|شات العيله|ماما قالت|بابا قال/;
 
+// «ارسل لموني اني عاوز شاي» (حساب المالك ١٥/١٢ ٢٣:٠٤): البوت قال «بعت لموني» ومفيش رسالة اتبعتت، لأن الأداة كانت عند
+// وكيل العيلة بس. «ابعتلي/قولي لو سمحت» كلام لزاد نفسه، و«ابعت لوكيشن/لينك» مش رسالة لحد.
+const RELAY_INTENT =
+  /(^|\s)و?(ارسل|ارسلي|ابعت|ابعتي|ابعث|قول|قولي|بلغ|بلغي)\s+((ال)?رساله\s+)?(ل(?!(ي|يا|ينا|نا|و|يه|ما|حد|سه|كن|ك|بن|حمه|حم)(\s|$)|ل|وكيشن|ينك|ازم)[\u0621-\u064A]{2,}|[\u0621-\u064A]{2,}\s+(ان|اني|انه|انها|اننا)(\s|$))|(^|\s)و?(ابعتله|ابعتلها|ابعتلهم|قوله|قولها|قولهم|قولله|قوللها|بلغه|بلغها)\s+(ان|اني|انه|انها|اننا)(\s|$)/;
+/** زاد سأل «أبعت لمين؟» أو «أقولها إيه؟» — الرد اللي بعده («موني») هو اللي بيكمّل الرسالة. */
+const RELAY_ASKED = /(^|\s)(ابعت|ابعتها|ابعته|ابعتلها|ابعتله|ابلغ|ابلغها|ابلغه|اقول|اقولها|اقوله)(\s|$).{0,40}(مين|ايه)/;
+// «ملحوظه الشاي خلص» (إنتاج ديسمبر): اترد عليها «ماعملتش ده، ابعتلي طلبك تاني».
+const RAN_OUT_INTENT = /(^|\s)(ال[\u0621-\u064A]{2,}|عندنا [\u0621-\u064A]{3,})\s+(خلص|خلصت|خلصان|خلصانه|قرب يخلص|قربت تخلص)(\s|$)/;
+const NOT_A_PANTRY_ITEM = /(شغل|يوم|كلام|فيلم|ماتش|موضوع|اجتماع|امتحان|مرتب|فلوس|رصيد|باقه|اشتراك|دوا|علاج|شهر|درس|مدرسه|مذاكره|وقت|اسبوع)\S*\s+(خلص|قرب)/;
+
 /** مفاتيح القواعد اللي نية الرسالة بتطلبها (أسماء أدوات للأدوات، و`rule:*` لباقي البلوكات). */
 export function ruleIntentKeys(message: string): string[] {
   const norm = normalize(message);
@@ -325,6 +335,11 @@ export function ruleIntentKeys(message: string): string[] {
   return keys;
 }
 
+function asksToRelay(norm: string, priorNorm: string): boolean {
+  if (DRIVER_TRIP_INTENT.test(norm)) return false;
+  return RELAY_INTENT.test(norm) || (RELAY_ASKED.test(priorNorm) && norm.split(/\s+/).length <= 12);
+}
+
 /** [priorReply]: رد زاد اللي قبل الرسالة دي مباشرة، لو فيه — بيكمّل نية الرسالة لما تكون رد على سؤال. */
 export function intentToolHints(message: string, priorReply = ""): string[] {
   const norm = normalize(message);
@@ -332,6 +347,8 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (reminderIntent(norm, normalize(priorReply))) {
     tools.push("add_appointment", "update_appointment", "delete_appointment", "find_appointments", "add_place_reminder");
   } else if (AGENDA_INTENT.test(norm)) tools.push("find_appointments", "update_appointment", "delete_appointment");
+  if (asksToRelay(norm, normalize(priorReply)) && tools.length === 0) tools.push("relay_to_partner");
+  if (RAN_OUT_INTENT.test(norm) && !NOT_A_PANTRY_ITEM.test(norm)) tools.push("consume_item", "update_inventory_qty");
   if (PROFILE_INTENT.test(norm)) tools.push("update_customer_profile", "remember");
   // «افتكر إني مش باكل تونة» — قياس ما بعد النشر: الموديل رد بكلام ومانداش remember.
   if (MEMORY_INTENT.test(norm) && !tools.includes("remember")) tools.push("remember", "update_customer_profile");
@@ -729,6 +746,27 @@ const CLAIMS_NOW = /(^|\s)(ضفت\s|اضفت\s|صرت مسجل|سجلت\s|سجل
 // العميل بيستنى زرار تأكيد مش جاي. تجهيز تسجيل أو «استنى تأكيدك» من غير اقتراح = ادعاء.
 const CLAIMS_PENDING = /(جهزت|جهزتلك|جهزتهالك|حضرت|حضرتلك|عملتلك).{0,20}(تسجيل|المصروف|الصرف|الدخل|العمليه|المعامله)|(استني|مستني|منتظر|في انتظار) (تاكيد|موافق)/;
 
+// «بعت لموني»، «بلغتها»، «هبعتلها حالاً» — رسالة لحد من البيت.
+const SENT_CLAIM = /(^|\s)(و)?(ه|ح)?(بعت|بعتت|بعتلها|بعتله|بعتلهم|بعتها|ارسلت|ارسل|ارسلتها|بلغ|بلغت|بلغتها|بلغته|قلت|قلتلها|قلتله|قول|قولها|قوله|وصلت|اتبعتت)(\s|$|[،.!])/;
+// نفس الادعاء لما الرسالة نفسها مافيهاش طلب إرسال («أيوه»): الصيغ اللي مالهاش معنى تاني بس.
+const SENT_TO_SOMEONE = /(^|\s)(و)?(بعتلها|بعتلهم|بلغتها|بلغتهم|ه?ابلغها|هبعتلها|هبعتله|هبلغها|هبلغه|بعت (ال)?رساله)(\s|$|[،.!])/;
+/** جمل الرد من غير الأسئلة: «هقول لموني إيه بالظبط؟» سؤال، مش ادعاء. */
+const statements = (reply: string): string => (affirmed(reply).match(/[^.!؟?\n]+[.!؟?\n]?/g) ?? []).filter((s) => !/[؟?]\s*$/.test(s)).join(" ");
+
+/** طلب «ابعت/قول لحد» والرد بيقول إنه وصل، من غير ما relay_to_partner تنجح ⇒ كذب. */
+export function unbackedRelayClaim(message: string, reply: string, priorReply = ""): boolean {
+  const said = statements(reply);
+  if (SENT_TO_SOMEONE.test(said) && !/[؟?]/.test(message)) return true;
+  return intentToolHints(message, priorReply).includes("relay_to_partner") && SENT_CLAIM.test(said);
+}
+export const RELAY_NOT_SENT_REPLY =
+  "الرسالة **لسه مااتبعتتش**. قولّي اسم الشخص زي ما هو في العيلة على زاد، ونص الرسالة، وأنا أوصّلها.";
+
+// «من عيوني، هظبط ميعاد دواء والدتك» ومفيش حاجة اتعملت (إنتاج ديسمبر). الوعد المشروط («قولّي السعر وهسجله») مش ادعاء.
+const CLAIMS_WILL = /(^|\s)و?(هظبط|هسجل|هضيف|هعدل|هصلح|هشيل|همسح)(لك|هولك|هالك)?\s+\S/;
+const WAITS_FOR_CUSTOMER = /[؟?]|(^|\s)و?(قولي|قوللي|قولي لي|ابعتلي|ابعتيلي|محتاج|محتاجه|لو|لما|اول ما|بعد ما)(\s|$)/;
+const promisesNow = (reply: string): boolean => CLAIMS_WILL.test(affirmed(reply)) && !WAITS_FOR_CUSTOMER.test(normalize(reply));
+
 // فعل كتابة مطلوب من العميل (أمر، أو «تضيف/تسجل» في طلب مهذب). «السجل» و«اتسجل» و«سجلت» مش طلب.
 const ASKS_WRITE = /(^|\s)(و|ف)?(ت|ا)?(ضيف|ضيفي|ضيفلي|اضيف|اضف|سجل|سجلي|امسح|امسحي|احذف|شيل|شيلي|عدل|عدلي|حط|حطي|الغي|زود|زودي|فكرني|ذكرني)(ه|ها|هم|لي|هالي|هولي)?(?=$|[\s،.!؟?])/;
 // «تم»، «تمت إضافة»، «اتضاف»، «اتسجل»، «خلاص ضيفته».
@@ -746,7 +784,7 @@ export function unbackedWriteClaim(message: string, reply: string): boolean {
   // «ممكن تضيف لبن؟» طلب مش سؤال (E31): السؤال بيعفي بس لو مفيش فعل كتابة مطلوب.
   if (question && !asked) return false;
   const norm = affirmed(reply);
-  if (CLAIMS_DONE.test(norm) || CLAIMS_NOW.test(norm) || CLAIMS_PENDING.test(norm)) return true;
+  if (CLAIMS_DONE.test(norm) || CLAIMS_NOW.test(norm) || CLAIMS_PENDING.test(norm) || promisesNow(reply)) return true;
   // «تم» والمبني للمجهول بيتحسبوا ادعاء بس لو العميل طلب كتابة أو بعت مبلغ — «وريني المصاريف» ⇒ «اتسجل ٣» تقرير.
   // «مفيش حاجة اتسجلت» نفي (affirmed مابيمسكش «مفيش»).
   return (asked || /[0-9٠-٩]/.test(m)) && CLAIMS_PASSIVE.test(norm.replace(/(^|\s)(مفيش|ما فيش|ولا)\s+((حاجه|شي)\s+)?\S+/g, " "));
@@ -790,12 +828,13 @@ export const DELETE_NOT_DONE_REPLY = "لسه **ماشلتوش** — اللي ا�
 
 /** الرد البديل لما unbackedWriteClaim يمسك الرد. */
 export const WRITE_NOT_DONE_REPLY =
-  "لسه **ماعملتش** ده، مفيش حاجة اتسجلت. ابعتلي طلبك تاني وأنا أنفذه.";
+  "لسه **ماعملتش** ده، ومفيش حاجة اتغيّرت. تحب أعمل إيه بالظبط: أحطه في قايمة المشتريات، ولا أفكّرك بيه، ولا أكتبه في الصيدلية؟";
 
 /** رد من غير أداة بيوجّه العميل لشاشة، أو بيدّعي تنفيذ (أو تجهيز) ماحصلش ⇒ يتعاد بكل الأدوات. */
 export function shouldWidenTools(reply: string): boolean {
   // التهرب نفسه نفي («مش بعرف أشيل»، «مش تبعي»)، فبيتقرا من الرد كله؛ الادعاء من غير المنفي بس.
   const norm = normalize(reply);
   const claims = affirmed(reply);
-  return DEFLECTS.test(norm) || AGENT_TALK.test(norm) || CLAIMS_DONE.test(claims) || CLAIMS_NOW.test(claims) || CLAIMS_PENDING.test(claims);
+  return DEFLECTS.test(norm) || AGENT_TALK.test(norm) || CLAIMS_DONE.test(claims) || CLAIMS_NOW.test(claims) || CLAIMS_PENDING.test(claims) ||
+    promisesNow(reply) || SENT_TO_SOMEONE.test(statements(reply));
 }

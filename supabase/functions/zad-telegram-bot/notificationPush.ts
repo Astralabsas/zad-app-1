@@ -19,8 +19,14 @@ export type PushDecision =
   | { send: true }
   | { send: false; reason: "duplicate" | "quiet_hours" | "daily_cap" };
 
-export function decideNotificationPush(c: PushContext, nowMs: number): PushDecision {
+/** ترحيب الباقة (zad_plan_welcome): رد على دفع العميل دلوقتي، فمابيستناش ساعات النوم ولا السقف. */
+export function isPlanWelcome(title: string): boolean {
+  return /^(أهلاً بيك في الباقة |Welcome to Zad |Zad \S+ paketine hoş geldin)/.test(title.trim());
+}
+
+export function decideNotificationPush(c: PushContext, nowMs: number, title = ""): PushDecision {
   if (c.alreadyClaimed) return { send: false, reason: "duplicate" };
+  if (isPlanWelcome(title)) return { send: true };
   if (isQuietHourIn(localHourIn(c.tz, nowMs), quietWindowOf(c.sleepBed, c.sleepWake))) {
     return { send: false, reason: "quiet_hours" };
   }

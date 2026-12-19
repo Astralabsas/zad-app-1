@@ -1,7 +1,7 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import {
   DAILY_NOTIFICATION_PUSH_CAP,
-  decideNotificationPush,
+  decideNotificationPush, isPlanWelcome,
   notificationText,
   type PushContext,
   validNotificationId,
@@ -37,4 +37,12 @@ Deno.test("notification id must be a uuid", () => {
   assertEquals(validNotificationId("3f2b8c1e-8a46-4a8e-9a53-0d6c1a2b3c4d"), true);
   assertEquals(validNotificationId("x"), false);
   assertEquals(validNotificationId(5), false);
+});
+Deno.test("a paid plan's welcome answers the payment: not held for the night or the cap, and still sent once", () => {
+  for (const t of ["أهلاً بيك في الباقة الأساسية", "Welcome to Zad Basic", "Zad Basic paketine hoş geldin"]) {
+    assertEquals(isPlanWelcome(t), true, t);
+    assertEquals(decideNotificationPush({ ...base, sentLast24h: 99 }, NIGHT, t), { send: true }, t);
+    assertEquals(decideNotificationPush({ ...base, alreadyClaimed: true }, NOON, t), { send: false, reason: "duplicate" }, t);
+  }
+  assertEquals(isPlanWelcome("تنبيه الميزانية"), false);
 });

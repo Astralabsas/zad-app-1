@@ -95,7 +95,7 @@ export function pickNearestPharmacies(places: readonly PlaceLike[], lat: number,
 
 function daysText(days: number): string {
   const n = Math.ceil(days);
-  return n <= 0 ? "هيخلص النهارده" : `هيخلص بعد ${n} يوم`;
+  return n <= 0 ? "خلص على حسابي" : `هيخلص بعد ${n} يوم`;
 }
 
 export const SHORTAGE_TITLE = "دواءك قرب يخلص";
@@ -103,8 +103,10 @@ export const SHORTAGE_TITLE = "دواءك قرب يخلص";
 /** الصيدلية مش مضمونة تظهر: nearest = null لو مفيش مكان أو الموقع مش فريش. */
 export function shortageMessage(meds: readonly ShortMed[], nearest: NearPharmacy | null): string {
   const first = meds.slice(0, MAX_MEDS_IN_NOTE).map((m) => `${m.name} ${daysText(m.days)}.`).join(" ");
-  if (!nearest) return first;
-  return `${first} أقرب صيدلية: ${nearest.name} على بعد ${nearest.meters} متر.`;
+  // الرصيد صفر من عدّ الجرعات: يمكن جاب علبة ومابلّغش، فالسؤال أصدق من «هيخلص النهارده» كل كام يوم.
+  const ask = meds.some((m) => m.days <= 0) ? " لو جبت جديد قولّي العدد وأنا أظبطه." : "";
+  if (!nearest) return first + ask;
+  return `${first}${ask} أقرب صيدلية: ${nearest.name} على بعد ${nearest.meters} متر.`;
 }
 
 export function shortageDedupeKey(itemId: string, nowMs: number): string {

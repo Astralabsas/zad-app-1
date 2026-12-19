@@ -83,3 +83,16 @@ Deno.test("the same moment is said with the feeling its situation calls for, nev
     assert(!range.includes("sad") && !range.includes("reproachful") && !range.includes("sulky"), `${m} must not sound upset`);
   }
 });
+
+Deno.test("the accent belongs to the language of the text, and the recording is clean", () => {
+  const arabicInTurkey = buildTtsPrompt({ text: "صباح الخير يا أحمد", country: "TR" });
+  assert(!arabicInTurkey.includes("Turkish") && arabicInTurkey.includes("Match the language"));
+  assertStringIncludes(buildTtsPrompt({ text: "Günaydın Ahmed", country: "TR" }), "Turkish");
+  assert(!buildTtsPrompt({ text: "Good morning", country: "SA" }).includes("Saudi"));
+  for (const voice of ["female", "male"] as const) {
+    for (const emotion of VOICE_EMOTIONS) {
+      const rest = buildTtsPrompt({ text: "تمام", emotion, voice, country: "EG" }).replace(/Clean studio recording:.*/, "");
+      assert(!/gasp|breath|sigh|huff|sniffle|crack|snort/i.test(rest), `${voice}/${emotion}`);
+    }
+  }
+});

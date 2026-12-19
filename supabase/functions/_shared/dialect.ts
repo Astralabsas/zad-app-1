@@ -297,6 +297,12 @@ export function detectDialectFromText(text: string): DialectCode | null {
   return null;
 }
 
+/** أغلب حروف النص عربي. */
+export function writesArabic(text: unknown): boolean {
+  const t = String(text ?? "");
+  return (t.match(/[ء-ي]/g) ?? []).length > (t.match(/\p{Script=Latin}/gu) ?? []).length;
+}
+
 export function resolveDialect(input: {
   lockedLanguage?: unknown;
   preferred?: unknown;
@@ -317,11 +323,13 @@ export function resolveDialect(input: {
   if (allowed(fromPrefCountry)) return fromPrefCountry;
   const fromText = input.text ? detectDialectFromText(input.text) : null;
   if (allowed(fromText)) return fromText;
+  // اللي بيكتب عربي وعايش في تركيا أو أمريكا بيترد عليه عربي: البلد والعملة مايغلبوش لغة كلامه (١٩/١٢).
+  const market = (d: DialectCode | null): d is DialectCode => allowed(d) && !(writesArabic(input.text) && (d === "EN" || d === "TR"));
   const fromCountry = dialectForCountry(input.country);
-  if (allowed(fromCountry)) return fromCountry;
+  if (market(fromCountry)) return fromCountry;
   const cur = String(input.currency ?? "").trim().toUpperCase();
   const fromCurrency = CURRENCY_TO_COUNTRY[cur] ? COUNTRY_TO_DIALECT[CURRENCY_TO_COUNTRY[cur]] : null;
-  return allowed(fromCurrency) ? fromCurrency : "EG";
+  return market(fromCurrency) ? fromCurrency : "EG";
 }
 
 /** بلوك اللهجة لأول البرومبت — مكتوب باللهجة نفسها، بأمثلة ومنع الفصحى. */
