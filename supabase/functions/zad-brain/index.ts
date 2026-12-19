@@ -273,7 +273,7 @@ import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
 import {
   createGlucoseStreamGate, GLUCOSE_PROMPT_RULE, glucoseUserText, guardGlucose, mentionsGlucose,
 } from "../_shared/or/glucoseGuard.ts";
-import { familyPushText } from "./familyPush.ts";
+import { familyAttention, familyChannel, familyPushText } from "./familyPush.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { shoppingAllergyFlags } from "./decideRestock.ts";
@@ -5032,7 +5032,9 @@ async function handleRequest(req: Request): Promise<Response> {
           .map((m) => m.user_id as string),
       )];
       const deliveries = await Promise.all(
-        recipients.map((userId) => pushToDevice(sbFamily, userId, text.title, text.body, { route: "family" })),
+        recipients.map((userId) =>
+          pushToDevice(sbFamily, userId, text.title, text.body, { route: "family" }, false, familyAttention(msg.message_type), familyChannel(msg.message_type))
+        ),
       );
       return new Response(JSON.stringify({
         ok: true,
