@@ -16057,4 +16057,179 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get prayerLevelFullHint =>
       'A sound at prayer time plus a quiet notice 10 minutes before (Fajr stays quiet)';
+
+  @override
+  String get councilTitle => 'Family council';
+
+  @override
+  String get councilNote =>
+      'Everyone says what they think and the decision comes from all of us. Nobody sees who voted what.';
+
+  @override
+  String get councilOpen => 'Open a council';
+
+  @override
+  String get councilEmpty => 'No council is open right now.';
+
+  @override
+  String get councilTopicLabel => 'Question';
+
+  @override
+  String get councilTopicHint => 'For example: where do we go on the holiday?';
+
+  @override
+  String councilOptionLabel(int n) {
+    return 'Option $n';
+  }
+
+  @override
+  String get councilAddOption => 'Add an option';
+
+  @override
+  String get councilDomainLabel => 'Kind';
+
+  @override
+  String get councilDomainGeneral => 'General';
+
+  @override
+  String get councilDomainMoney => 'Money';
+
+  @override
+  String get councilDomainHealth => 'Health';
+
+  @override
+  String get councilDurationLabel => 'Time to decide';
+
+  @override
+  String councilDurationHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get councilOpenAction => 'Open';
+
+  @override
+  String councilLeftDays(int n) {
+    return '$n d left';
+  }
+
+  @override
+  String councilLeftHours(int n) {
+    return '$n h left';
+  }
+
+  @override
+  String councilLeftMinutes(int n) {
+    return '$n min left';
+  }
+
+  @override
+  String get councilTimeUp => 'Time is up';
+
+  @override
+  String councilVoted(int voted, int members) {
+    return '$voted of $members voted';
+  }
+
+  @override
+  String get councilWant => 'I want it';
+
+  @override
+  String get councilOkay => 'Fine';
+
+  @override
+  String get councilNo => 'Not for me';
+
+  @override
+  String get councilVeto => 'Completely rejected';
+
+  @override
+  String get councilVetoClear => 'Take the rejection back';
+
+  @override
+  String councilMoreFor(String option) {
+    return 'More choices for $option';
+  }
+
+  @override
+  String councilChoiceSemantics(String option, String choice) {
+    return '$option: $choice';
+  }
+
+  @override
+  String get councilResolve => 'Decide';
+
+  @override
+  String councilDecided(String option) {
+    return 'Decision: $option';
+  }
+
+  @override
+  String get councilNoDecision => 'Closed without a decision';
+
+  @override
+  String get councilCancelled => 'Cancelled';
+
+  @override
+  String get councilGaveWay =>
+      'Thank you for giving way. Your view comes first next time.';
+
+  @override
+  String get councilRateAsk => 'Did this decision work?';
+
+  @override
+  String get councilRateYes => 'Yes, it worked';
+
+  @override
+  String get councilRateNo => 'No, it did not';
+
+  @override
+  String get councilRatedYes => 'Noted: it worked.';
+
+  @override
+  String get councilRatedNo => 'Noted: it did not work.';
+
+  @override
+  String councilNeedVotes(int have, int need) {
+    return 'More votes are needed: $have of $need. Wait for the rest of the family to vote.';
+  }
+
+  @override
+  String get councilNeedVotesPlain =>
+      'More votes are needed. Wait for the rest of the family to vote.';
+
+  @override
+  String get councilTie =>
+      'The votes are tied. Open a new council with fewer options, or talk it over.';
+
+  @override
+  String get councilNoAgreement =>
+      'No option works for everyone. Open a new council with different options.';
+
+  @override
+  String get councilNotAllowed => 'You cannot decide this council.';
+
+  @override
+  String get councilClosed => 'This council is closed.';
+
+  @override
+  String get councilMinorVeto =>
+      'Only adults can reject completely. You can say \"Not for me\".';
+
+  @override
+  String get councilTooMany =>
+      'There are many open councils. Decide one first.';
+
+  @override
+  String get councilBadTopic =>
+      'Write the question in at least two characters.';
+
+  @override
+  String get councilBadOptions => 'Write at least two different options.';
+
+  @override
+  String get councilMinorNotAllowed => 'Only adults can open a council.';
+
+  @override
+  String get councilFailed => 'That did not go through. Try again.';
 }

@@ -15999,4 +15999,178 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get prayerLevelFullHint =>
       'Vakitte ses ve 10 dakika önce sessiz bir bildirim (sabah sessiz kalır)';
+
+  @override
+  String get councilTitle => 'Aile meclisi';
+
+  @override
+  String get councilNote =>
+      'Herkes düşüncesini söyler, karar hepimizden çıkar. Kimin ne oy verdiğini kimse görmez.';
+
+  @override
+  String get councilOpen => 'Meclis aç';
+
+  @override
+  String get councilEmpty => 'Şu an açık meclis yok.';
+
+  @override
+  String get councilTopicLabel => 'Soru';
+
+  @override
+  String get councilTopicHint => 'Örneğin: tatilde nereye gidelim?';
+
+  @override
+  String councilOptionLabel(int n) {
+    return 'Seçenek $n';
+  }
+
+  @override
+  String get councilAddOption => 'Seçenek ekle';
+
+  @override
+  String get councilDomainLabel => 'Tür';
+
+  @override
+  String get councilDomainGeneral => 'Genel';
+
+  @override
+  String get councilDomainMoney => 'Para';
+
+  @override
+  String get councilDomainHealth => 'Sağlık';
+
+  @override
+  String get councilDurationLabel => 'Süre';
+
+  @override
+  String councilDurationHours(int hours) {
+    return '$hours sa';
+  }
+
+  @override
+  String get councilOpenAction => 'Aç';
+
+  @override
+  String councilLeftDays(int n) {
+    return '$n gün kaldı';
+  }
+
+  @override
+  String councilLeftHours(int n) {
+    return '$n saat kaldı';
+  }
+
+  @override
+  String councilLeftMinutes(int n) {
+    return '$n dakika kaldı';
+  }
+
+  @override
+  String get councilTimeUp => 'Süre doldu';
+
+  @override
+  String councilVoted(int voted, int members) {
+    return '$voted/$members oy verdi';
+  }
+
+  @override
+  String get councilWant => 'İstiyorum';
+
+  @override
+  String get councilOkay => 'Olur';
+
+  @override
+  String get councilNo => 'Uygun değil';
+
+  @override
+  String get councilVeto => 'Kesinlikle hayır';
+
+  @override
+  String get councilVetoClear => 'Reddi geri al';
+
+  @override
+  String councilMoreFor(String option) {
+    return '$option için diğer seçenekler';
+  }
+
+  @override
+  String councilChoiceSemantics(String option, String choice) {
+    return '$option: $choice';
+  }
+
+  @override
+  String get councilResolve => 'Karara bağla';
+
+  @override
+  String councilDecided(String option) {
+    return 'Karar: $option';
+  }
+
+  @override
+  String get councilNoDecision => 'Kararsız kapandı';
+
+  @override
+  String get councilCancelled => 'İptal edildi';
+
+  @override
+  String get councilGaveWay =>
+      'Fedakârlığın için teşekkürler. Bir dahaki sefere senin görüşün öncelikli.';
+
+  @override
+  String get councilRateAsk => 'Bu karar işe yaradı mı?';
+
+  @override
+  String get councilRateYes => 'Evet, işe yaradı';
+
+  @override
+  String get councilRateNo => 'Hayır, yaramadı';
+
+  @override
+  String get councilRatedYes => 'Kaydedildi: işe yaradı.';
+
+  @override
+  String get councilRatedNo => 'Kaydedildi: işe yaramadı.';
+
+  @override
+  String councilNeedVotes(int have, int need) {
+    return 'Daha çok oy gerekli: $have/$need. Ailenin geri kalanının oy vermesini bekleyin.';
+  }
+
+  @override
+  String get councilNeedVotesPlain =>
+      'Daha çok oy gerekli. Ailenin geri kalanının oy vermesini bekleyin.';
+
+  @override
+  String get councilTie =>
+      'Oylar eşit. Daha az seçenekle yeni bir meclis açın ya da konuşun.';
+
+  @override
+  String get councilNoAgreement =>
+      'Herkesin kabul ettiği seçenek yok. Farklı seçeneklerle yeni bir meclis açın.';
+
+  @override
+  String get councilNotAllowed => 'Bu meclisi karara bağlayamazsın.';
+
+  @override
+  String get councilClosed => 'Bu meclis kapandı.';
+
+  @override
+  String get councilMinorVeto =>
+      'Kesin ret yalnızca yetişkinler içindir. \"Uygun değil\" diyebilirsin.';
+
+  @override
+  String get councilTooMany =>
+      'Çok açık meclis var. Önce birini karara bağlayın.';
+
+  @override
+  String get councilBadTopic => 'Soruyu en az iki karakterle yazın.';
+
+  @override
+  String get councilBadOptions => 'En az iki farklı seçenek yazın.';
+
+  @override
+  String get councilMinorNotAllowed => 'Meclisi yalnızca yetişkinler açabilir.';
+
+  @override
+  String get councilFailed => 'Tamamlanamadı. Tekrar dene.';
 }
