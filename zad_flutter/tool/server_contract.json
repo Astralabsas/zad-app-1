@@ -3,6 +3,7 @@
   "local_keys": [
     "zad_glucose_checks",
     "zad_agent_channel",
+    "zad_appointment_alarm",
     "zad_quiet_channel",
     "zad_ai",
     "zad_area",
