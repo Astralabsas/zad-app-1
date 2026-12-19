@@ -28,6 +28,8 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/l10n.dart';
 
 /// Play product ids, the same ones `verify-purchase` maps to tiers.
 abstract final class ZadPlayProducts {
@@ -137,13 +139,16 @@ class PlayBilling {
     required PlayStore store,
     required PurchaseVerifier verify,
     required String? Function() currentUser,
+    required ZadL10n Function() l10n,
   }) : _store = store,
        _verify = verify,
-       _currentUser = currentUser;
+       _currentUser = currentUser,
+       _l10n = l10n;
 
   final PlayStore _store;
   final PurchaseVerifier _verify;
   final String? Function() _currentUser;
+  final ZadL10n Function() _l10n;
   StreamSubscription<List<PurchaseDetails>>? _sub;
   final StreamController<BillingResult> _results =
       StreamController<BillingResult>.broadcast();
@@ -232,11 +237,7 @@ class PlayBilling {
       // when they sign in, never this account's.
       final owner = _store.accountOf(p);
       if (owner != null && owner.isNotEmpty && owner != _currentUser()) {
-        _say(
-          'فيه شراء من Google Play اتعمل من حساب زاد تاني. ادخل بالحساب '
-          'اللي دفعت منه عشان يتفعّل.',
-          earlier: true,
-        );
+        _say(_l10n().purchaseOtherAccount, earlier: true);
         return;
       }
     }
@@ -437,6 +438,7 @@ final Provider<PlayBilling> playBillingProvider = Provider<PlayBilling>((ref) {
                 .functions
                 .invoke('verify-purchase', body: body))
             .data,
+    l10n: () => ref.read(zadL10nProvider),
     currentUser: () {
       try {
         return ref.read(supabaseClientProvider).auth.currentUser?.id;

@@ -10,6 +10,10 @@ class ZadL10nAr extends ZadL10n {
   ZadL10nAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get purchaseOtherAccount =>
+      'فيه شراء من Google Play اتعمل من حساب زاد تاني. ادخل بالحساب اللي دفعت منه عشان يتفعّل.';
+
+  @override
   String get appTitle => 'زاد';
 
   @override
@@ -15972,6 +15976,10 @@ class ZadL10nAr extends ZadL10n {
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
 class ZadL10nArSa extends ZadL10nAr {
   ZadL10nArSa() : super('ar_SA');
+
+  @override
+  String get purchaseOtherAccount =>
+      'فيه عملية شراء من Google Play تمت من حساب زاد ثاني. ادخل بالحساب اللي دفعت منه عشان تتفعّل.';
 
   @override
   String get splashSlogan => 'تدبير ذكي لبيت هادئ';

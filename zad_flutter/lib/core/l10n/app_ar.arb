@@ -1,5 +1,9 @@
 {
   "@@locale": "ar",
+  "purchaseOtherAccount": "فيه شراء من Google Play اتعمل من حساب زاد تاني. ادخل بالحساب اللي دفعت منه عشان يتفعّل.",
+  "@purchaseOtherAccount": {
+    "description": "Said once when Google Play holds a purchase made by another Zad account on this phone"
+  },
   "appTitle": "زاد",
   "@appTitle": {
     "description": "The app's name, in the task switcher."

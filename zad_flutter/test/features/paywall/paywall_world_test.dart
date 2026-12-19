@@ -56,6 +56,7 @@ class _Store implements PlayStore {
 }
 
 PlayBilling _billing() => PlayBilling(
+  l10n: () => zadL10nArabic,
   store: _Store(),
   verify: (_) async => null,
   currentUser: () => 'user-1',

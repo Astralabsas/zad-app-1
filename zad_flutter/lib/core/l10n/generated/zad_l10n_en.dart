@@ -10,6 +10,10 @@ class ZadL10nEn extends ZadL10n {
   ZadL10nEn([String locale = 'en']) : super(locale);
 
   @override
+  String get purchaseOtherAccount =>
+      'A Google Play purchase was made from another Zad account. Sign in with the account you paid from to activate it.';
+
+  @override
   String get appTitle => 'Zad';
 
   @override

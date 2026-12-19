@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/billing/data/play_billing.dart';
 
 /// Minimal InAppPurchase fake: any unoverridden method (such as
@@ -131,6 +132,7 @@ _billing(
   final sent = <Map<String, dynamic>>[];
   final results = <BillingResult>[];
   final billing = PlayBilling(
+    l10n: () => zadL10nArabic,
     store: store,
     verify: (body) async {
       sent.add(body);
@@ -322,6 +324,7 @@ void main() {
     final gate = Completer<Object?>();
     var calls = 0;
     final billing = PlayBilling(
+      l10n: () => zadL10nArabic,
       store: store,
       verify: (_) {
         calls++;
