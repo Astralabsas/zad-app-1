@@ -24,6 +24,7 @@ import 'package:zad/shared/inventory/domain/product_names.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
 import '../../support/quiet_household.dart';
@@ -100,6 +101,40 @@ void main() {
       expect(pantryEmojiOf('بيض بلدي', null), '🥚');
       expect(pantryEmojiOf('خيار', null), '🥦');
     });
+  });
+
+  testWidgets('the camera button opens ZadScreens.showPantryPhotoSheet', (
+    tester,
+  ) async {
+    var opened = 0;
+    ZadScreens.showPantryPhotoSheet = (_) async => opened++;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(false),
+          nowProvider.overrideWithValue(() => _now),
+          accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+          pantry.pantryControllerProvider.overrideWith(
+            () => QuietPantry(
+              pantry.PantryView(items: <InventoryItem>[_i('a', 'رز')]),
+            ),
+          ),
+          shoppingControllerProvider.overrideWith(QuietShopping.new),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          home: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(body: PantryView()),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('تصوير المخزون'));
+    await tester.pump();
+    expect(opened, 1);
   });
 
   testWidgets('brands of water are one card with the house total; a tap '

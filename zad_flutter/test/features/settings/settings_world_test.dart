@@ -13,6 +13,7 @@ import 'package:zad/features/settings/presentation/settings_screen.dart';
 import 'package:zad/features/settings/presentation/version_line.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/seasons/season_controller.dart';
@@ -114,6 +115,20 @@ const AccountSettings _sa = AccountSettings(
 );
 
 void main() {
+  testWidgets('the brain health row opens ZadScreens.showBrainHealth', (
+    tester,
+  ) async {
+    var opened = 0;
+    ZadScreens.showBrainHealth = (_) async => opened++;
+    await _open(tester, _app(_sa));
+    final row = find.byKey(const ValueKey<String>('brain-health'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pump();
+    expect(opened, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('five groups, every control, and a state line of real data', (
     tester,
   ) async {
