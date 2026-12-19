@@ -11241,6 +11241,17 @@ class ZadL10nAr extends ZadL10n {
   String get glAte => 'أكلت';
 
   @override
+  String get glAteSaved => 'اتسجّل إنك أكلت.';
+
+  @override
+  String get choreLoadTitle => 'اللي شال البيت الأسبوع ده';
+
+  @override
+  String choreLoadRow(String done, String open) {
+    return '$done خلصت · $open لسه';
+  }
+
+  @override
   String get glReadings => 'القياسات';
 
   @override

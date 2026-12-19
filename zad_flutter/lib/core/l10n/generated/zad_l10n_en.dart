@@ -11419,6 +11419,17 @@ class ZadL10nEn extends ZadL10n {
   String get glAte => 'I ate';
 
   @override
+  String get glAteSaved => 'Meal logged.';
+
+  @override
+  String get choreLoadTitle => 'Who carried the house this week';
+
+  @override
+  String choreLoadRow(String done, String open) {
+    return '$done done · $open left';
+  }
+
+  @override
   String get glReadings => 'Readings';
 
   @override

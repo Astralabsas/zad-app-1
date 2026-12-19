@@ -20,6 +20,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
+import 'package:zad/features/family/presentation/chore_load_card.dart';
 import 'package:zad/features/family/presentation/chore_planning.dart';
 import 'package:zad/features/family/presentation/family_art.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
@@ -33,6 +34,7 @@ import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
+import 'package:zad/shared/family/domain/chore_load.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
@@ -144,6 +146,16 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
             ),
           ),
           const MorningDigestCard(),
+          // 9.3: who carried the house. A child loads only their own chores,
+          // so for them the others would wrongly read zero.
+          if (widget.showFinancials)
+            ChoreLoadCard(
+              rows: choreLoad(
+                widget.family.members,
+                chores,
+                ref.read(nowProvider)(),
+              ),
+            ),
           // M5.2: each member's time and taste (an admin: anyone's), and the
           // admin's distribution.
           Wrap(

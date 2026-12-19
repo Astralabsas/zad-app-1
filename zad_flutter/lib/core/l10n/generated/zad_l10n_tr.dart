@@ -11368,6 +11368,17 @@ class ZadL10nTr extends ZadL10n {
   String get glAte => 'Yemek yedim';
 
   @override
+  String get glAteSaved => 'Öğün kaydedildi.';
+
+  @override
+  String get choreLoadTitle => 'Bu hafta evi kim üstlendi';
+
+  @override
+  String choreLoadRow(String done, String open) {
+    return '$done bitti · $open kaldı';
+  }
+
+  @override
   String get glReadings => 'Ölçümler';
 
   @override

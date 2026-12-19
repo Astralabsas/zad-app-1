@@ -28,9 +28,7 @@ class _FamilyPersonMergeCardState extends ConsumerState<FamilyPersonMergeCard> {
   Future<void> _decide(PersonMergeSuggestion s, {required bool accept}) async {
     setState(() => _busy = true);
     try {
-      await ref
-          .read(personMergeRemoteProvider)
-          .resolve(s.id, accept: accept);
+      await ref.read(personMergeRemoteProvider).resolve(s.id, accept: accept);
     } on Object {
       // The list below is re-read either way, so a refused answer shows as
       // the suggestion still being there.
@@ -44,7 +42,8 @@ class _FamilyPersonMergeCardState extends ConsumerState<FamilyPersonMergeCard> {
     if (!ref.watch(familyControllerProvider.select((v) => v.isAdmin))) {
       return const SizedBox.shrink();
     }
-    final items = ref.watch(personMergeOpenProvider).value ??
+    final items =
+        ref.watch(personMergeOpenProvider).value ??
         const <PersonMergeSuggestion>[];
     if (items.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
