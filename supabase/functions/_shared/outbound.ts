@@ -36,13 +36,15 @@ export async function recentOutbound(
       return { data: [] };
     }
   };
-  const [moments, tasks, checkins] = await Promise.all([
+  const [moments, tasks, checkins, pushes] = await Promise.all([
     read(() => sb.from("zad_voice_moments").select("moment,sent_at")
       .eq("user_id", userId).eq("status", "sent").gte("sent_at", sinceIso)),
     read(() => sb.from("agent_tasks").select("kind,updated_at")
       .eq("user_id", userId).in("status", ["done", "done_with_issue"]).gte("updated_at", sinceIso)),
     read(() => sb.from("telegram_checkin_prompts").select("sent_at")
       .eq("user_id", userId).gte("sent_at", sinceIso)),
+    read(() => sb.from("zad_bot_notification_push").select("sent_at")
+      .eq("user_id", userId).eq("status", "sent").gte("sent_at", sinceIso)),
   ]);
   const out: Outbound[] = [];
   for (const m of (moments?.data ?? []) as Array<{ moment: string; sent_at: string | null }>) {
@@ -54,6 +56,9 @@ export async function recentOutbound(
   }
   for (const c of (checkins?.data ?? []) as Array<{ sent_at: string | null }>) {
     if (c.sent_at) out.push({ kind: "checkin", at: c.sent_at });
+  }
+  for (const p of (pushes?.data ?? []) as Array<{ sent_at: string | null }>) {
+    if (p.sent_at) out.push({ kind: "notification_push", at: p.sent_at });
   }
   return out;
 }

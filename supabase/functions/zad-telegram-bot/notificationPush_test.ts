@@ -1,7 +1,7 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import {
   DAILY_NOTIFICATION_PUSH_CAP,
-  decideNotificationPush, isPlanWelcome,
+  decideNotificationPush, HELD_PUSH_REASONS, isPlanWelcome, isSafetyNotice, PUSH_GAP_MS,
   notificationText,
   type PushContext,
   validNotificationId,
@@ -45,4 +45,30 @@ Deno.test("a paid plan's welcome answers the payment: not held for the night or 
     assertEquals(decideNotificationPush({ ...base, alreadyClaimed: true }, NOON, t), { send: false, reason: "duplicate" }, t);
   }
   assertEquals(isPlanWelcome("تنبيه الميزانية"), false);
+});
+
+// 2026-12 production: the bot pushed notifications with no look at what other paths had just sent.
+Deno.test("a notification right after another message waits (held, not dropped); later it goes", () => {
+  const recent = { ...base, lastOutboundMs: NOON - 60_000 };
+  assertEquals(decideNotificationPush(recent, NOON, "🛒 ناقصك حاجة"), { send: false, reason: "too_soon" });
+  assertEquals(decideNotificationPush({ ...base, lastOutboundMs: NOON - PUSH_GAP_MS - 1 }, NOON, "x"), { send: true });
+  assertEquals(HELD_PUSH_REASONS.includes("too_soon") && HELD_PUSH_REASONS.includes("quiet_hours"), true);
+});
+
+Deno.test("plan welcome and safety notices are never delayed, in quiet hours or right after another message", () => {
+  const recent = { ...base, lastOutboundMs: NIGHT - 1000 };
+  assertEquals(decideNotificationPush(recent, NIGHT, "أهلاً بيك في الباقة الأساسية"), { send: true });
+  for (const t of ["حان موعد جرعة الدواء", "نداء طوارئ من غير رد", "ابنك خرج من المدرسة", "فيه جرعة فائتة"]) {
+    assertEquals(decideNotificationPush(recent, NIGHT, t), { send: true }, t);
+    assertEquals(isSafetyNotice(t), true, t);
+  }
+  for (const t of ["🛒 ناقصك حاجة", "الدوا قرب يخلص", "ابنك كمّل هدفه"]) assertEquals(isSafetyNotice(t), false, t);
+});
+
+Deno.test("quiet hours use the person's own zone: 12:00 UTC is 07:00 in New York, still asleep until 07 only if window says so", () => {
+  const ny = { ...base, tz: "America/New_York" };
+  // 06:00 New York = 11:00 UTC: asleep there, though 13:00 in Cairo.
+  const sixNy = Date.UTC(2026, 11, 3, 11, 0, 0);
+  assertEquals(decideNotificationPush(ny, sixNy, "x"), { send: false, reason: "quiet_hours" });
+  assertEquals(decideNotificationPush(base, sixNy, "x"), { send: true });
 });

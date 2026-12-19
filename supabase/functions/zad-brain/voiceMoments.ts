@@ -75,12 +75,15 @@ export const RAIN_SOON_MOMENT = "rain_soon";
 /** المطر اللي هيتقال، أو سبب إنه مايتقالش. التاريخ والساعة من وقت الإرسال، مش وقت التسجيل. */
 export async function rainSoonFacts(
   sb: SupabaseClient, userId: string, local: { date: string; time: string; time_zone: string }, queuedDate: string,
-  nowMs?: number,
+  nowMs?: number, ownId?: string,
 ): Promise<Record<string, unknown> | string> {
   if (queuedDate && queuedDate !== local.date) return "day changed";
-  const { data: sentToday } = await sb.from("zad_voice_moments").select("id")
-    .eq("user_id", userId).eq("moment", RAIN_SOON_MOMENT).eq("status", "sent")
-    .like("dedupe_key", `${RAIN_SOON_MOMENT}:${local.date}:%`).limit(1);
+  // "sending" counts too: two hourly rows of one day handled by overlapping runs both read "nothing sent yet".
+  let q = sb.from("zad_voice_moments").select("id")
+    .eq("user_id", userId).eq("moment", RAIN_SOON_MOMENT).in("status", ["sent", "sending"])
+    .like("dedupe_key", `${RAIN_SOON_MOMENT}:${local.date}:%`);
+  if (ownId) q = q.neq("id", ownId);
+  const { data: sentToday } = await q.limit(1);
   if (sentToday && (sentToday as unknown[]).length > 0) return "already warned today";
   const hit = rainSoon(await morningWeather(sb, userId, local, null, nowMs), local.date, Number(local.time.slice(0, 2)));
   return hit ? { rain: { from_hour: hit.from_hour, pct: hit.pct, mm: hit.mm, heavy: hit.heavy, line: hit.line } } : "no rain ahead";
@@ -1504,7 +1507,7 @@ export async function processVoiceMoments(
       // المطر بيتحسب قبل الحراس: الهدوء محتاج يعرف تقيل ولا خفيف.
       if (row.moment === RAIN_SOON_MOMENT && !("rain" in (row.facts ?? {}))) {
         const local = localNowContext(str(row.facts?.time_zone, 60) || "UTC", new Date(now()));
-        const rain = await rainSoonFacts(sb, row.user_id, local, str(row.facts?.local_date, 10), now());
+        const rain = await rainSoonFacts(sb, row.user_id, local, str(row.facts?.local_date, 10), now(), row.id);
         if (typeof rain === "string") {
           await sb.from("zad_voice_moments").update({ status: "skipped", error: rain }).eq("id", row.id);
           result.skipped++;
@@ -2505,14 +2508,18 @@ async function momentCadence(
 }
 
 async function momentTimeZone(sb: SupabaseClient, row: VoiceMomentRow): Promise<string> {
-  const fromFacts = str(row.facts?.time_zone, 60);
-  if (fromFacts) return fromFacts;
+  // The person's own zone first (zad_users.timezone): the zone stamped in facts at enqueue time is the
+  // market's, and a person living elsewhere got "daytime" messages at 02:00-04:00 their own clock.
   try {
-    const { data: u } = await sb.from("zad_users").select("country").eq("id", row.user_id).maybeSingle();
+    const { data: u } = await sb.from("zad_users").select("country,timezone").eq("id", row.user_id).maybeSingle();
+    const own = (u as { timezone?: string | null } | null)?.timezone;
+    if (own) { try { new Intl.DateTimeFormat("en", { timeZone: own }); return own; } catch { /* bad zone: fall through */ } }
+    const fromFacts = str(row.facts?.time_zone, 60);
+    if (fromFacts) return fromFacts;
     const { data: tz } = await sb.rpc("zad_market_timezone", { p_country: (u as { country?: string | null } | null)?.country ?? null });
     return typeof tz === "string" && tz ? tz : "UTC";
   } catch {
-    return "UTC";
+    return str(row.facts?.time_zone, 60) || "UTC";
   }
 }
 

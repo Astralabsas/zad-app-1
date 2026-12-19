@@ -21,7 +21,7 @@ import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/sea
 import { decideFlyerAlert, type FlyerReadRow } from "../_shared/flyerHealthAlert.ts";
 import { decideOpsAlert, type CronJobRow } from "../_shared/opsAlert.ts";
 import { type CoverageReport, decideForecastReport } from "../_shared/forecastReport.ts";
-import { recentOutbound } from "../_shared/outbound.ts";
+import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
 import { type ForecastInput, lastAskedDaysAgo, weeklyGateClosed, weeklyPick } from "./weeklyCheckin.ts";
 import { proactiveTurn, recordConversation, trimProactive } from "../_shared/conversationLog.ts";
 import { nextRenewal } from "../_shared/nextRenewal.ts";
@@ -29,7 +29,7 @@ import { Bot, type Context, InlineKeyboard, webhookCallback } from "npm:grammy@1
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { mediaGate } from "./entitlement.ts";
 import { FREE_PHOTO_CAP_MESSAGE, FREE_PHOTOS_PER_DAY, VISION_UNAVAILABLE_MESSAGE } from "../zad-core-intelligence/meter.ts";
-import { decideNotificationPush, isPlanWelcome, notificationText, validNotificationId } from "./notificationPush.ts";
+import { decideNotificationPush, HELD_PUSH_MAX_AGE_MS, HELD_PUSH_REASONS, isPlanWelcome, notificationText, PUSH_GAP_MS, validNotificationId } from "./notificationPush.ts";
 import { routePhoto } from "./photoRoute.ts";
 import {
   type BankMatch, linkKeyboard, linkQuestion, parseBankCandidates, parseLinkCallback, parseSeparateCallback, pickLinkCandidate,
@@ -1590,6 +1590,67 @@ const TELEGRAM_RETRY_TRIGGER = "telegram_retry";
 /** بعدها الرسالة بتتساب والعميل بيتقاله يبعتها تاني — رد بعد نص ساعة مابقاش رد. */
 const RETRY_WINDOW_MS = 30 * 60 * 1000;
 const RETRY_MAX_ATTEMPTS = 3;
+
+/** سياق قرار إشعار البوت: توقيت العميل نفسه (zad_users.timezone وإلا سوقه)، وآخر رسالة من أي مسار. */
+async function pushContext(sb: SupabaseClient, userId: string, alreadyClaimed: boolean, nowMs: number) {
+  const [u, sent, out] = await Promise.all([
+    sb.from("zad_users").select("country,timezone,sleep_bed,sleep_wake").eq("id", userId).maybeSingle(),
+    sb.from("zad_bot_notification_push").select("notification_id", { count: "exact", head: true })
+      .eq("user_id", userId).eq("status", "sent").gt("created_at", new Date(nowMs - 86_400_000).toISOString()),
+    recentOutbound(sb, userId, new Date(nowMs - PUSH_GAP_MS).toISOString(), ["chat_voice_reply"]),
+  ]);
+  const row = u.data as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
+  let tz = row?.timezone ?? "";
+  if (!tz) {
+    const { data } = await sb.rpc("zad_market_timezone", { p_country: row?.country ?? null });
+    tz = typeof data === "string" && data ? data : "UTC";
+  }
+  return {
+    alreadyClaimed, tz, sleepBed: row?.sleep_bed ?? null, sleepWake: row?.sleep_wake ?? null,
+    sentLast24h: sent.count ?? 0, lastOutboundMs: latestOutboundMs(out),
+  };
+}
+
+/** إشعارات اتأجلت (ساعات نوم أو مسافة): تتبعت لما الوقت يسمح، وبعد ٦ ساعات بتفضل في التطبيق بس. بتتنده كل دقيقتين. */
+async function drainHeldNotifications(sb: SupabaseClient, nowMs = Date.now()): Promise<{ sent: number; held: number }> {
+  const out = { sent: 0, held: 0 };
+  const { data: held } = await sb.from("zad_bot_notification_push").select("notification_id,user_id,created_at")
+    .eq("status", "skipped").in("reason", [...HELD_PUSH_REASONS])
+    .gte("created_at", new Date(nowMs - HELD_PUSH_MAX_AGE_MS).toISOString()).order("created_at").limit(25);
+  const usersDone = new Set<string>();
+  for (const h of (held ?? []) as Array<{ notification_id: string; user_id: string }>) {
+    if (usersDone.has(h.user_id)) { out.held++; continue; }
+    try {
+      const { data: n } = await sb.from("app_notifications").select("title,message").eq("id", h.notification_id).maybeSingle();
+      const note = n as { title?: string; message?: string } | null;
+      if (!note?.title) { await sb.from("zad_bot_notification_push").update({ reason: "gone" }).eq("notification_id", h.notification_id); continue; }
+      const chatId = await resolveChatId(sb, h.user_id);
+      if (chatId === null) continue;
+      const decision = decideNotificationPush(await pushContext(sb, h.user_id, false, nowMs), nowMs, note.title);
+      if (!decision.send) {
+        if (decision.reason === "daily_cap") await sb.from("zad_bot_notification_push").update({ reason: "daily_cap" }).eq("notification_id", h.notification_id);
+        else out.held++;
+        usersDone.add(h.user_id);
+        continue;
+      }
+      if (!await attentionTake(sb, h.user_id, "telegram_notification", isPlanWelcome(note.title), { title: note.title })) {
+        await sb.from("zad_bot_notification_push").update({ reason: "attention_cap" }).eq("notification_id", h.notification_id);
+        continue;
+      }
+      // حجز قبل الإرسال: تشغيلة تانية متداخلة ماتبعتش نفس الإشعار.
+      const { data: mine } = await sb.from("zad_bot_notification_push").update({ reason: "sending" })
+        .eq("notification_id", h.notification_id).in("reason", [...HELD_PUSH_REASONS]).select("notification_id");
+      if (!mine?.length) continue;
+      await sendTelegramMessage(chatId, notificationText(note.title, note.message ?? ""));
+      await sb.from("zad_bot_notification_push").update({ status: "sent", reason: null, sent_at: new Date().toISOString() }).eq("notification_id", h.notification_id);
+      usersDone.add(h.user_id);
+      out.sent++;
+    } catch (e) {
+      console.error("drainHeldNotifications failed:", e);
+    }
+  }
+  return out;
+}
 
 /** يعيد رسايل تليجرام اللي العقل وقع عليها. كل صف بيتحجز بزيادة attempts قبل التنفيذ. */
 async function retryFailedTurns(sb: SupabaseClient): Promise<{ answered: number; dropped: number; waiting: number }> {
@@ -3838,7 +3899,8 @@ Deno.serve(async (req: Request) => {
     if (!BOT_CONFIGURED) return new Response(JSON.stringify({ ok: false, reason: "bot not configured" }), { status: 503 });
     const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
     const result = await retryFailedTurns(sb);
-    return new Response(JSON.stringify({ ok: true, ...result }), { headers: { "Content-Type": "application/json" } });
+    const heldPush = await drainHeldNotifications(sb).catch(() => ({ sent: 0, held: 0 }));
+    return new Response(JSON.stringify({ ok: true, ...result, held_push: heldPush }), { headers: { "Content-Type": "application/json" } });
   }
 
   // Daily subscription/bill renewal cron trigger — same shape as daily_checkins above,
@@ -4152,20 +4214,7 @@ Deno.serve(async (req: Request) => {
       if (claim.error && !alreadyClaimed) throw new Error(`claim failed: ${claim.error.message}`);
 
       const nowMs = Date.now();
-      const [u, sent] = await Promise.all([
-        sb.from("zad_users").select("country,sleep_bed,sleep_wake").eq("id", user_id).maybeSingle(),
-        sb.from("zad_bot_notification_push").select("notification_id", { count: "exact", head: true })
-          .eq("user_id", user_id).eq("status", "sent").gt("created_at", new Date(nowMs - 86_400_000).toISOString()),
-      ]);
-      const country = (u.data as { country?: string | null } | null)?.country ?? null;
-      const { data: tz } = await sb.rpc("zad_market_timezone", { p_country: country });
-      const decision = decideNotificationPush({
-        alreadyClaimed,
-        tz: typeof tz === "string" && tz ? tz : "UTC",
-        sleepBed: (u.data as { sleep_bed?: string | null } | null)?.sleep_bed ?? null,
-        sleepWake: (u.data as { sleep_wake?: string | null } | null)?.sleep_wake ?? null,
-        sentLast24h: sent.count ?? 0,
-      }, nowMs, title);
+      const decision = decideNotificationPush(await pushContext(sb, user_id, alreadyClaimed, nowMs), nowMs, title);
       if (!decision.send) {
         if (!alreadyClaimed) await sb.from("zad_bot_notification_push").update({ reason: decision.reason }).eq("notification_id", notification_id);
         return reply({ ok: true, delivered: false, reason: decision.reason });
@@ -4175,7 +4224,7 @@ Deno.serve(async (req: Request) => {
         return reply({ ok: true, delivered: false, reason: "attention_cap" });
       }
       await sendTelegramMessage(chatId, notificationText(title, body ?? ""));
-      await sb.from("zad_bot_notification_push").update({ status: "sent", reason: null }).eq("notification_id", notification_id);
+      await sb.from("zad_bot_notification_push").update({ status: "sent", reason: null, sent_at: new Date().toISOString() }).eq("notification_id", notification_id);
       return reply({ ok: true, delivered: true });
     } catch (e) {
       console.error("notification_push failed:", e);

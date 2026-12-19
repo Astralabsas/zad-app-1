@@ -41,3 +41,20 @@ Deno.test("a recurring task is postponed, never cancelled as a duplicate", () =>
   const d = pacingDecision("goal_review", true, [{ kind: "goal_review", at: ago(10) }], NOW);
   assertEquals(d.action, "postpone");
 });
+
+// ديسمبر ٢٠٢٦: لحد ٣ رسايل في نفس الدقيقة، لأن إشعارات البوت ماكانتش محسوبة.
+Deno.test("a task right behind a bot notification waits minutes, not the two hours a moment needs", () => {
+  const at = (kind: string, m: number) => pacingDecision("spend_forecast", false, [{ kind, at: ago(m) }], NOW);
+  assertEquals(at("notification_push", 1), { action: "postpone", until: new Date(NOW + 4 * 60_000).toISOString() });
+  assertEquals(at("notification_push", 6).action, "deliver");
+  for (const kind of ["moment:morning_greeting", "checkin"]) assertEquals(at(kind, 6).action, "postpone", kind);
+});
+
+Deno.test("the short gap never holds back what the person asked for or doses and arrivals", () => {
+  const recent = [{ kind: "moment:morning_greeting", at: ago(0) }];
+  assertEquals(pacingDecision("reminder", false, recent, NOW).action, "deliver");
+  assertEquals(pacingDecision("med_followup", false, recent, NOW).action, "deliver");
+  assertEquals(pacingDecision("store_arrival", false, recent, NOW).action, "deliver");
+  // and an exempt kind that was sent does not start the gap for the next one
+  assertEquals(pacingDecision("spend_forecast", false, [{ kind: "med_followup", at: ago(0) }], NOW).action, "deliver");
+});
