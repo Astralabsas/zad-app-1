@@ -21,6 +21,7 @@ import {
 } from "./memberGoalApply.ts";
 import { isExplicitApproval } from "./memberGoalWiring.ts";
 import { appointmentAgenda, type AppointmentRow, matchesAppointmentQuery, searchAppointments } from "./appointmentsQuery.ts";
+import { pushAppointmentRing, ringData } from "./nativeAlarm.ts";
 import { bookingConflicts, bookingQuestion } from "./scheduleGuard.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
@@ -104,7 +105,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
         if (conflicts.length) return bookingQuestion(conflicts);
       }
       // من الباب (م٢.٥): الحساب (الوقت بتوقيت العميل، «لمين»، المصدر) هنا، والقيود والكتابة في الباب.
-      const w = await commitIntent(sb, userId, scope, name, input, "appointment.added", {
+      const apptPayload = {
           title,
           kind: APPOINTMENT_KINDS.includes(String(input.kind)) ? String(input.kind) : "personal",
           starts_at: startsAt,
@@ -116,7 +117,8 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
           for_person: normalizeForPerson(input.for_person),
           // اللي العميل قاله بس (validateAddAppointment) — zad_budget_state بتحجزه لحد الميعاد.
           expected_cost: input.expected_cost == null ? null : Math.round(Number(input.expected_cost) * 100) / 100,
-      });
+      };
+      const w = await commitIntent(sb, userId, scope, name, input, "appointment.added", apptPayload);
       if (!w.ok) return refusalText(w.reason);
       if (w.duplicate) return DUPLICATE_REPLY;
       const after = (w.payload.after ?? {}) as { title?: string; starts_at?: string; expected_cost?: number | null };
@@ -129,6 +131,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       await recordAction(sb, userId, scope, {
         tool: name, input, table: "zad_appointments", targetId: row.id, previous: null, next: row,
       });
+      await pushAppointmentRing(sb, userId, ringData({ ...apptPayload, id: row.id, title: row.title, starts_at: row.starts_at, remind_minutes_before: apptPayload.remind_minutes_before }, tz, false));
       const when = new Date(row.starts_at).toLocaleString("ar-EG", { timeZone: tz, weekday: "long", hour: "numeric", minute: "2-digit" });
       const repeat = String(input.recurrence) === "hourly" ? " وبعدها كل ساعة" : "";
       const reserved = row.expected_cost ? ` وحجزت ${row.expected_cost} من المتاح لحد الميعاد.` : "";
@@ -187,6 +190,12 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       await recordAction(sb, userId, scope, {
         tool: name, input, table: "zad_appointments", targetId: id, previous: before, next: changed,
       });
+      // خلّص/اتلغى (مش المتكرر اللي لسه upcoming) ⇒ المنبّه يتشال.
+      await pushAppointmentRing(sb, userId, ringData({
+        id, title: String(a.title ?? b.title), starts_at: String(a.starts_at ?? b.starts_at),
+        remind_minutes_before: Number(a.remind_minutes_before ?? (before as { remind_minutes_before?: number }).remind_minutes_before ?? 0),
+        recurrence: String(a.recurrence ?? b.recurrence ?? "once"), for_person: (a.for_person ?? b.for_person ?? null) as string | null,
+      }, snap?.now_local?.time_zone ?? "UTC", (a.status ?? status) !== "upcoming"));
       const cost = changed.expected_cost as number | null | undefined;
       const reserved = input.expected_cost === undefined ? "" : cost ? ` وحجزت ${cost} من المتاح لحد الميعاد.` : " وشلت الحجز.";
       // «تم» على المتكرر: القاعدة (20261203010000) بتأكد المرة وبتسيب الحالة 'upcoming'.
@@ -209,6 +218,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       await recordAction(sb, userId, scope, {
         tool: name, input, table: "zad_appointments", targetId: id, previous: before, next: null,
       });
+      await pushAppointmentRing(sb, userId, ringData({ id }, "UTC", true));
       return `اتمسح الميعاد «${(before as { title: string }).title}» من المواعيد ومش هيفكّره بيه تاني.`;
     }
     case "find_appointments": {

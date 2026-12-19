@@ -6,6 +6,8 @@ import {
   NATIVE_ALARM_FLAG_OFF_REFUSAL,
   NATIVE_ALARM_TOOL,
   parseNativeAlarmInput,
+  pushAppointmentRing,
+  ringData,
   setNativeAlarm,
   setNativeTimer,
 } from "./nativeAlarm.ts";
@@ -124,4 +126,42 @@ Deno.test("8.4 timer: sends the payload the app parses, and never claims it star
   }
   assert((await setNativeTimer(db, "u", { duration_seconds: 600 }, sender(true, sent), false)).startsWith("مرفوض:"));
   assertEquals(sent.length, 1);
+});
+
+const ring = { id: "ap1", title: "الدكتور", starts_at: "2026-12-20T17:00:00+02:00", remind_minutes_before: 30, recurrence: "weekly", for_person: "ماما" };
+
+Deno.test("ring push: add and update carry the full row, delete carries id and cancelled", async () => {
+  const sent: { token: string; data: Record<string, string> }[] = [];
+  const db = fakeSb([{ token: "a" }]);
+  await pushAppointmentRing(db, "u", ringData(ring, "Africa/Cairo", false), sender(true, sent), true);
+  assertEquals(sent[0].data, {
+    action: "APPOINTMENT_RING", id: "ap1", cancelled: "0", name: "الدكتور", starts_at: "2026-12-20T17:00:00+02:00",
+    remind: "30", recurrence: "weekly", for_person: "ماما", time_zone: "Africa/Cairo",
+  });
+  await pushAppointmentRing(db, "u", ringData({ ...ring, title: "الدكتور 2" }, "Africa/Cairo", false), sender(true, sent), true);
+  assertEquals(sent[1].data.name, "الدكتور 2");
+  await pushAppointmentRing(db, "u", ringData({ id: "ap1" }, "UTC", true), sender(true, sent), true);
+  assertEquals(sent[2].data, { action: "APPOINTMENT_RING", id: "ap1", cancelled: "1" });
+});
+
+Deno.test("ring push: flag off sends nothing, failure never throws", async () => {
+  const sent: { token: string; data: Record<string, string> }[] = [];
+  await pushAppointmentRing(fakeSb([{ token: "a" }]), "u", ringData(ring, "UTC", false), sender(true, sent), false);
+  assertEquals(sent.length, 0);
+  await pushAppointmentRing(fakeSb([{ token: "a" }]), "u", ringData(ring, "UTC", false), sender(false), true);
+  await pushAppointmentRing(fakeSb(null, { message: "x" }), "u", ringData(ring, "UTC", false), sender(true), true);
+  const throwing: AlarmSender = { configured: () => true, send: () => { throw new Error("boom"); } };
+  await pushAppointmentRing(fakeSb([{ token: "a" }]), "u", ringData(ring, "UTC", false), throwing, true);
+  // deno-lint-ignore no-explicit-any
+  await pushAppointmentRing({ from: () => { throw new Error("db"); } } as any, "u", ringData(ring, "UTC", false), sender(true), true);
+});
+
+Deno.test("ring push: keys sent equal the keys the Flutter side reads", async () => {
+  const dart = (await Promise.all([
+    Deno.readTextFile(new URL("../../../zad_flutter/lib/shared/alerts/domain/appointment_ring.dart", import.meta.url)),
+    Deno.readTextFile(new URL("../../../zad_flutter/lib/shared/alerts/data/appointment_rings.dart", import.meta.url)),
+  ])).join("\n");
+  const read = new Set([...dart.matchAll(/data\['(\w+)'\]/g)].map((m) => m[1]));
+  assertEquals(Object.keys(ringData(ring, "UTC", false)).sort(), [...read].sort());
+  assertEquals(ringData(ring, "UTC", false).action, dart.match(/kRingPushAction = '(\w+)'/)![1]);
 });

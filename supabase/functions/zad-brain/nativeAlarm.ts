@@ -117,7 +117,7 @@ const fallback = (reason: string, a: NativeAlarmArgs): string =>
   });
 
 /** بيبعت لأجهزة العميل النشطة (١٤ يوم). string = سبب الفشل. */
-async function sendToPhones(
+export async function sendToPhones(
   sb: SupabaseClient,
   userId: string,
   data: Record<string, string>,
@@ -189,4 +189,36 @@ export async function setNativeTimer(
     return JSON.stringify({ status: "not_started", reason: sent, instruction: "قول للعميل بوضوح إن التايمر ماشتغلش، ويشغّله من ساعة الموبايل." });
   }
   return JSON.stringify({ status: "sent", devices: sent, duration_seconds: seconds, label, note: "الطلب اتبعت لموبايل العميل، مش مضمون إن التايمر اشتغل فعلاً." });
+}
+
+// المنبّه الرنّان للمواعيد: بعد كل كتابة ناجحة (add/update/delete_appointment) الموبايل يعرف فوراً.
+// المفاتيح بالظبط اللي بيقراها ringFromPush وappointment_rings.dart، والقيم كلها strings.
+export interface RingRow {
+  id: string; title?: string | null; starts_at?: string | null; remind_minutes_before?: number | null;
+  recurrence?: string | null; for_person?: string | null;
+}
+export function ringData(row: RingRow, timeZone: string, cancelled: boolean): Record<string, string> {
+  const d: Record<string, string> = { action: "APPOINTMENT_RING", id: String(row.id), cancelled: cancelled ? "1" : "0" };
+  if (cancelled) return d;
+  return {
+    ...d, name: row.title ?? "", starts_at: row.starts_at ?? "", remind: String(row.remind_minutes_before ?? 0),
+    recurrence: row.recurrence ?? "once", for_person: row.for_person ?? "", time_zone: timeZone,
+  };
+}
+
+/** فشل الإرسال مايغيّرش رد الأداة: بيتسجّل وخلاص. */
+export async function pushAppointmentRing(
+  sb: SupabaseClient,
+  userId: string,
+  data: Record<string, string>,
+  sender: AlarmSender = fcmAlarmSender,
+  enabled: boolean = nativeAlarmEnabled(),
+): Promise<void> {
+  if (!enabled) return;
+  try {
+    const r = await sendToPhones(sb, userId, data, sender);
+    if (typeof r === "string") console.error("appointment ring push skipped:", r);
+  } catch (e) {
+    console.error("appointment ring push threw:", e);
+  }
 }
