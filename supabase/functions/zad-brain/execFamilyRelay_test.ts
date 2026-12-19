@@ -169,3 +169,27 @@ Deno.test("relay: resolves 'ماما اللي هي موني' via zad_person_rela
   assertEquals(tables.chat_messages.length, 3);
   assertEquals(JSON.parse(String(tables.chat_messages[0].metadata)), { relay: true, to: "m-mony" });
 });
+
+Deno.test("relay: hurtful words are held with a calmer wording, and the sender decides", async () => {
+  const text = "انت دايماً بتنسى، هات العيش";
+  const send = async (input: Record<string, unknown>) => {
+    const { p, log } = port();
+    return { r: await execFamilyRelay("relay_to_partner", "u", { to: "ماما", ...input }, p), log };
+  };
+  const before = Deno.env.get("ZAD_FAMILY_MESH");
+  try {
+    Deno.env.set("ZAD_FAMILY_MESH", "1");
+    const held = await send({ text });
+    assert(held.r?.startsWith("calmer") && held.r.includes("هات العيش"));
+    assertEquals([held.log.inserted.length, held.log.telegram.length], [0, 0]);
+    const asIs = await send({ text, as_is: true });
+    assert(asIs.r?.startsWith("sent"));
+    assertEquals(asIs.log.inserted[0].message, text);
+    assert((await send({ text: "هات العيش وانت جاي" })).r?.startsWith("sent"));
+    Deno.env.delete("ZAD_FAMILY_MESH");
+    assert((await send({ text })).r?.startsWith("sent"));
+  } finally {
+    if (before === undefined) Deno.env.delete("ZAD_FAMILY_MESH");
+    else Deno.env.set("ZAD_FAMILY_MESH", before);
+  }
+});

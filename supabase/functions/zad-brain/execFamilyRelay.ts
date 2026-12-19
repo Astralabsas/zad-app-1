@@ -1,5 +1,6 @@
 // execFamilyRelay.ts — أداتين العقل لشريك العيلة (E24.1b، docs/agent/E24_PHASE1_SPEC.md):
-//   relay_to_partner { to, text }   ⇒ رسالة في شات العيلة (+ تليجرام الشريك لو متربط).
+//   relay_to_partner { to, text }   ⇒ رسالة في شات العيلة (+ تليجرام الشريك لو متربط). كلام جارح ⇒ calmer: اقتراح
+//     صيغة أهدى من غير إرسال، وصاحب الرسالة يختار (as_is = يبعت كلامه زي ما هو). ورا ZAD_FAMILY_MESH.
 //   ask_partner_pantry { to, item } ⇒ available | missing | not_allowed (موافقة 'pantry' من الشريك).
 // السيرفر هو الباب الوحيد: التطبيق والبوت بيوصلوا هنا من agent_turn. القرار في _shared/familyRelay.ts (خالص).
 // الـI/O ورا RelayPort عشان التست يشتغل من غير قاعدة بيانات.
@@ -10,6 +11,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
   decideRelay, type FamilyPartner, type PantryRow, pantryAnswer, type PartnerResolution, RELAY_DAILY_CAP, resolvePartner,
 } from "../_shared/familyRelay.ts";
+import { familyMeshEnabled, suggestCalmMediation } from "../_shared/familyAgentMesh.ts";
 
 export const RELAY_TEXT_MAX = 500;
 
@@ -67,6 +69,13 @@ export async function execFamilyRelay(
   if (d === "no_partner" || d === "ambiguous") return describe(resolution);
   if (d === "capped") return "capped: وصلت للحد اليومي لرسايل العيلة — قول للعميل يكلمه بنفسه أو يستنى بكرة.";
   if (d !== "send" || resolution.kind !== "ok") return NOT_ALLOWED_PANTRY;
+  if (familyMeshEnabled() && input?.as_is !== true) {
+    const calm = suggestCalmMediation(text);
+    if (calm.flagged) {
+      return `calmer: ماتبعتتش لسه. الكلام ممكن يجرح. اعرض على العميل الصيغة دي: «${calm.suggestedText}» واسأله: ` +
+        "يبعتها، ولا يبعت كلامه زي ما هو (وقتها نادي الأداة بـas_is=true)، ولا يلغي. ماتختارش عنه.";
+    }
+  }
   const partner = resolution.partner;
   const err = await port.insertMessage({
     family_id: me.familyId, sender_id: me.memberId, message: text,
