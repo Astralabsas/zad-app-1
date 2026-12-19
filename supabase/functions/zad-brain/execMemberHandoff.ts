@@ -1,5 +1,5 @@
 // execMemberHandoff.ts — 8.1: «فكّر أحمد بالدرس الساعة ٥». remind_member { to, text, at? } بيسجّل تسليم لوكيل المستلم
-// (zad_agent_handoffs) ولا بيبعت حاجة وقتها؛ deliverDueHandoffs (من كرون الساعة) هو اللي بيوصّله للمستلم لوحده.
+// (zad_agent_handoffs) ولا بيبعت حاجة وقتها؛ deliverDueHandoffs (كرون كل ٥ دقايق) هو اللي بيوصّله للمستلم لوحده.
 // ورا ZAD_FAMILY_MESH. الـI/O ورا HandoffPort / HandoffDeliveryPort عشان التست يشتغل من غير قاعدة بيانات.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -8,7 +8,7 @@ import { isSurprise, RELAY_TEXT_MAX, spoilsSurprise } from "./execFamilyRelay.ts
 import { pushToDevice, pushToTelegram } from "./push.ts";
 import { isQuietHourIn, localHourIn, quietWindowOf } from "./shared.ts";
 
-/** نبعت التذكير قبل الميعاد بساعة: الكرون كل ساعة، فده أقرب من غير ما يتأخر عن الميعاد. */
+/** نبعت التذكير قبل الميعاد بساعة: وقت يكفي المستلم يتحرك. */
 export const HANDOFF_LEAD_MS = 3_600_000;
 /** تسليم عدّى ميعاده بأكتر من ١٢ ساعة بقى كلام قديم: بنقفله بدل ما يوصل متأخر. */
 export const HANDOFF_STALE_MS = 12 * 3_600_000;
@@ -21,8 +21,9 @@ export interface HandoffPort {
 }
 
 const MONEY = /فلوس|مصروف|ادفع|دفع|سدد|حول|قسط|فاتور|اشتر/;
-const HEALTH = /دوا|دواء|علاج|جرعه|جرعة|دكتور|تحليل|سكر|ضغط/;
-const ALARM = /منبه|صحي|صحّي|اصحي/;
+const HEALTH = /دوا|علاج|جرعه|دكتور|تحليل|(قيس|قياس) (ال)?(سكر|ضغط)/;
+// «صحّي» أمر بس: «تأمين صحي» و«الصحيح» مش منبه.
+const ALARM = /منبه|^صحي(\s|$)|(^|\s)صحي(ني|نا|ه|ها|هم)(\s|$)/;
 const plain = (s: string) => s.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u0652]/g, "");
 
 function domainOf(text: string): { domain: HandoffDomain; alarm: boolean } {
@@ -78,7 +79,9 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
   }
   const err = await port.insert(built.handoff);
   if (err) return `مقدرتش أسجّل التذكير: ${err}`;
-  const when = atMs === null ? "في أقرب دورة إرسال" : `قبل ${String(input.at).slice(0, 16).replace("T", " ")} بحوالي ساعة`;
+  const when = atMs === null ? "خلال دقايق" : handoffDeliverAt(atMs, nowMs) === nowMs
+    ? "خلال دقايق"
+    : `قبل ${String(input.at).slice(0, 16).replace("T", " ")} بحوالي ساعة`;
   return `scheduled: اتجدول لـ${t.alias ?? to} (${when}) — **لسه ماوصلش**، هيوصله لوحده على وكيله في حدود ساعات هدوءه. ماتقولش إنه وصل.`;
 }
 
@@ -111,7 +114,7 @@ export function supabaseHandoffPort(sb: SupabaseClient): HandoffPort {
   };
 }
 
-// ── التوصيل (كرون الساعة) ─────────────────────────────────────────────────────────────────
+// ── التوصيل (كرون agent-handoffs-5min) ─────────────────────────────────────────────────────────────────
 
 export interface DueHandoff {
   id: string; from_user_id: string; to_user_id: string; created_at: string;
@@ -119,13 +122,13 @@ export interface DueHandoff {
 }
 
 export interface HandoffDeliveryPort {
-  pending(limit: number): Promise<DueHandoff[]>;
+  pending(limit: number, nowIso: string): Promise<DueHandoff[]>;
   /** pending → delivered بشرط status=pending: true لو الصف ده بتاعنا (تشغيلتين مايبعتوش مرتين). */
   claim(id: string, nowIso: string): Promise<boolean>;
   /** delivered → pending لو مفيش حاجة اتبعتت. */
   release(id: string): Promise<void>;
   expire(id: string): Promise<void>;
-  recipientQuiet(userId: string, nowMs: number): Promise<boolean>;
+  recipientClock(userId: string): Promise<{ tz: string; quiet(nowMs: number): boolean }>;
   senderName(userId: string): Promise<string | null>;
   /** للمستلم لوحده: "sent" أو "held" (السقف مسكه لملخص المساء) أو "none" (ولا قناة وصلت). */
   send(userId: string, title: string, body: string): Promise<"sent" | "held" | "none">;
@@ -133,19 +136,27 @@ export interface HandoffDeliveryPort {
 
 export interface HandoffRunSummary { delivered: number; deferred: number; expired: number; failed: number }
 
+/** الميعاد بتوقيت المستلم: التذكير بيوصل قبله بساعة، فمن غيره «الدرس» تتفهم دلوقتي. */
+function withTime(text: string, scheduledAt: string | null | undefined, tz: string): string {
+  const ms = Date.parse(scheduledAt ?? "");
+  if (!Number.isFinite(ms)) return text;
+  return `${text} (الميعاد ${new Intl.DateTimeFormat("ar-EG", { timeZone: tz, weekday: "long", hour: "numeric", minute: "2-digit" }).format(ms)})`;
+}
+
 export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date.now()): Promise<HandoffRunSummary> {
   const out: HandoffRunSummary = { delivered: 0, deferred: 0, expired: 0, failed: 0 };
-  for (const h of await port.pending(50)) {
+  for (const h of await port.pending(50, new Date(nowMs).toISOString())) {
     const dueMs = Date.parse(h.payload?.deliver_at ?? "") || Date.parse(h.created_at);
     if (dueMs > nowMs) continue;
     const text = String(h.payload?.message ?? "").trim();
     const eventMs = Date.parse(h.payload?.scheduled_at ?? "") || dueMs;
     if (!text || nowMs - eventMs > HANDOFF_STALE_MS) { await port.expire(h.id); out.expired++; continue; }
-    if (h.respects_quiet_hours && await port.recipientQuiet(h.to_user_id, nowMs)) { out.deferred++; continue; }
+    const clock = await port.recipientClock(h.to_user_id);
+    if (h.respects_quiet_hours && clock.quiet(nowMs)) { out.deferred++; continue; }
     if (!await port.claim(h.id, new Date(nowMs).toISOString())) continue;
     try {
       const from = await port.senderName(h.from_user_id);
-      const r = await port.send(h.to_user_id, from ? `تذكير من ${from}` : "تذكير من العيلة", text);
+      const r = await port.send(h.to_user_id, from ? `تذكير من ${from}` : "تذكير من العيلة", withTime(text, h.payload?.scheduled_at, clock.tz));
       if (r === "none") { await port.release(h.id); out.failed++; } else out.delivered++;
     } catch (e) {
       console.error("[handoff] send failed:", e instanceof Error ? e.message : e);
@@ -158,9 +169,11 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
 
 export function supabaseDeliveryPort(sb: SupabaseClient): HandoffDeliveryPort {
   return {
-    async pending(limit) {
+    async pending(limit, nowIso) {
       const { data } = await sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,created_at,respects_quiet_hours,payload")
-        .eq("status", "pending").in("handoff_kind", ["reminder", "calm_relay"]).order("created_at").limit(limit);
+        .eq("status", "pending").in("handoff_kind", ["reminder", "calm_relay"])
+        // المستحق بس: تذكيرات الشهر الجاي ماتاخدش مكان اللي ميعاده دلوقتي. deliver_at مكتوب UTC بنفس الصيغة (toISOString).
+        .lte("payload->>deliver_at", nowIso).order("created_at").limit(limit);
       return (data ?? []) as DueHandoff[];
     },
     async claim(id, nowIso) {
@@ -174,12 +187,13 @@ export function supabaseDeliveryPort(sb: SupabaseClient): HandoffDeliveryPort {
     async expire(id) {
       await sb.from("zad_agent_handoffs").update({ status: "expired" }).eq("id", id).eq("status", "pending");
     },
-    async recipientQuiet(userId, nowMs) {
+    async recipientClock(userId) {
       const { data: u } = await sb.from("zad_users").select("country,timezone,sleep_bed,sleep_wake").eq("id", userId).maybeSingle();
       const r = u as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
       let tz = r?.timezone || "";
       if (!tz) tz = String((await sb.rpc("zad_market_timezone", { p_country: r?.country ?? null })).data ?? "") || "Africa/Cairo";
-      return isQuietHourIn(localHourIn(tz, nowMs), quietWindowOf(r?.sleep_bed, r?.sleep_wake));
+      const win = quietWindowOf(r?.sleep_bed, r?.sleep_wake);
+      return { tz, quiet: (nowMs) => isQuietHourIn(localHourIn(tz, nowMs), win) };
     },
     async senderName(userId) {
       const { data } = await sb.from("family_members").select("alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();

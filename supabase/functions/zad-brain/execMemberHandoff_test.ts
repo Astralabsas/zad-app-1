@@ -69,6 +69,17 @@ Deno.test("a minor cannot hand an adult money, health or an alarm", () => withMe
   assert((await execRemindMember("u-kid", { to: "ماما", text: "عندي مدرسة بدري" }, p, NOW)).startsWith("scheduled"));
 }));
 
+Deno.test("only a wake-up order is an alarm: health insurance and a soon event are reminders", () => withMesh("1", async () => {
+  const { p, rows } = port();
+  assertStringIncludes(await execRemindMember("u-mama", { to: "أحمد", text: "صحّيه ٧ الصبح" }, p, NOW), "منبه");
+  for (const text of ["ورق التأمين الصحي", "كشف صحي", "الحل الصحيح"]) {
+    assert((await execRemindMember("u-mama", { to: "أحمد", text }, p, NOW)).startsWith("scheduled"), text);
+  }
+  const soon = await execRemindMember("u-mama", { to: "أحمد", text: "الدرس", at: new Date(NOW + 20 * 60_000).toISOString() }, p, NOW);
+  assertStringIncludes(soon, "خلال دقايق");
+  assertEquals(rows.at(-1)!.payload.deliver_at, new Date(NOW).toISOString());
+}));
+
 Deno.test("hurtful text is held for a calmer wording; as_is overrides; surprise for the recipient is refused", () => withMesh("1", async () => {
   const { p, rows } = port();
   const r = await execRemindMember("u-mama", { to: "أحمد", text: "انت غبي ومبتفهمش، ذاكر" }, p, NOW);
@@ -101,7 +112,7 @@ function delivery(rows: DueHandoff[], o: { quiet?: boolean; send?: "sent" | "hel
     claim: async (id) => { if (state.get(id) !== "pending") return false; state.set(id, "delivered"); return true; },
     release: async (id) => { if (state.get(id) === "delivered") state.set(id, "pending"); },
     expire: async (id) => { state.set(id, "expired"); },
-    recipientQuiet: async () => o.quiet ?? false,
+    recipientClock: async () => ({ tz: "Africa/Cairo", quiet: () => o.quiet ?? false }),
     senderName: async () => "ماما",
     send: async (u, t, b) => { if (o.send === "throw") throw new Error("x"); sent.push([u, t, b]); return o.send ?? "sent"; },
   };
@@ -116,7 +127,9 @@ Deno.test("delivery: sent to the recipient only; a second run sends nothing", as
   const d = delivery([due()]);
   assertEquals((await deliverDueHandoffs(d.p, NOW)).delivered, 1);
   assertEquals((await deliverDueHandoffs(d.p, NOW)).delivered, 0);
-  assertEquals(d.sent, [["u-ahmed", "تذكير من ماما", "الدرس"]]);
+  assertEquals(d.sent.map((x) => x.slice(0, 2)), [["u-ahmed", "تذكير من ماما"]]);
+  // الميعاد بتوقيت المستلم (١٠ UTC = ١٢ القاهرة)، لأن التذكير بيوصل قبله بساعة.
+  assert(/^الدرس \(الميعاد .*١٢:٠٠/.test(d.sent[0][2]), d.sent[0][2]);
   assertEquals(d.state.get("h1"), "delivered");
 });
 

@@ -4994,6 +4994,16 @@ async function handleRequest(req: Request): Promise<Response> {
       return new Response(JSON.stringify({ ok: true, ...result }), { headers: CORS_HEADERS });
     }
 
+    // 8.1: التذكيرات المستحقة لأفراد العيلة (كرون agent-handoffs-5min).
+    if (body.action === "deliver_handoffs") {
+      if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      if (!familyMeshEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
+      const handoffs = await deliverDueHandoffs(supabaseDeliveryPort(createClient(SUPABASE_URL, SERVICE_ROLE_KEY)));
+      return new Response(JSON.stringify({ ok: true, ...handoffs }), { headers: CORS_HEADERS });
+    }
+
     // W9 — فحص التنبيه الاستباقي (معدل الصرف قبل النفاد + متابعة جرعة الدوا). نفس نمط
     // process_agent_tasks بالظبط: pg_cron بينادي كل ساعة، بسيكريت هيدر مخصص ليه.
     // المنطق نفسه قاعد في Postgres (agent_proactive_scan، migration
@@ -5131,12 +5141,10 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
+      if (!attentionCapEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       const sbAtt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      // 8.1: تسليمات وكلاء العيلة المستحقة على نفس نبضة الساعة (خلف ZAD_FAMILY_MESH)، مستقلة عن سقف الانتباه.
-      const handoffs = familyMeshEnabled() ? await deliverDueHandoffs(supabaseDeliveryPort(sbAtt)) : undefined;
-      if (!attentionCapEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off", handoffs }), { headers: CORS_HEADERS });
       const summary = await runAttentionDigest(sbAtt, (userId, title, text) => pushToDevice(sbAtt, userId, title, text, undefined, false, false));
-      return new Response(JSON.stringify({ ok: true, ...summary, handoffs }), { headers: CORS_HEADERS });
+      return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
 
     if (body.action === "run_daily_brain") {
