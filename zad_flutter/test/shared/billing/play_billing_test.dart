@@ -261,6 +261,12 @@ void main() {
         b.sent.map((s) => s['purchaseToken']),
         unorderedEquals(<String>['mine', 'before-binding']),
       );
+      // Said, not dropped in silence; and once, though restore runs again.
+      await b.billing.restore();
+      await _settle();
+      final refused = b.results.where((r) => !r.granted).toList();
+      expect(refused.single.message, contains('حساب زاد تاني'));
+      expect(refused.single.earlier, isTrue);
     },
   );
 

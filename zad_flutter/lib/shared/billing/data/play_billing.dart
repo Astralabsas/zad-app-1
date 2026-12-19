@@ -151,6 +151,10 @@ class PlayBilling {
   /// Purchases being verified now — Play may report one twice.
   final Set<String> _inFlight = <String>{};
 
+  /// What was already said about earlier purchases: restore runs every time
+  /// the app comes back to the front, and each thing is said once.
+  final Set<String> _told = <String>{};
+
   /// Purchases as they finish.
   Stream<BillingResult> get results => _results.stream;
 
@@ -188,7 +192,7 @@ class PlayBilling {
       ZadPlayProducts.seedPacks.contains(productId);
 
   void _say(String message, {required bool earlier, bool granted = false}) {
-    if (_results.isClosed) return;
+    if (_results.isClosed || (earlier && !_told.add(message))) return;
     _results.add((
       granted: granted,
       tier: null,
@@ -227,7 +231,14 @@ class PlayBilling {
       // Bought on this phone by another Zad account: it is theirs to finish
       // when they sign in, never this account's.
       final owner = _store.accountOf(p);
-      if (owner != null && owner.isNotEmpty && owner != _currentUser()) return;
+      if (owner != null && owner.isNotEmpty && owner != _currentUser()) {
+        _say(
+          'فيه شراء من Google Play اتعمل من حساب زاد تاني. ادخل بالحساب '
+          'اللي دفعت منه عشان يتفعّل.',
+          earlier: true,
+        );
+        return;
+      }
     }
 
     final token = p.verificationData.serverVerificationData;
