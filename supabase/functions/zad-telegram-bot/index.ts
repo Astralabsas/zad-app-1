@@ -1661,7 +1661,6 @@ async function agentTurnReply(
   // طلب جديد تماماً والسؤال لسه معلّق ("سجل ٥٠ قهوة"). السياق بيدّي النموذج القدرة
   // يربط، والتعليمات بتقوله يتجاهل لو مفيش علاقة. الجزم بيغلط، الاختيار لأ.
   let outgoing = text;
-  const intentHint = replyIntentHint(text);
   const { data: openQ } = await sb.from("zad_insights")
     .select("id,title,body,about_item,created_at")
     .eq("user_id", userId)
@@ -1677,8 +1676,7 @@ async function agentTurnReply(
   // في ٧ رسايل والعقل سأل «أحطها في البقالة؟» تاني بعد ما صنّفها). الكارت بيفضل في التطبيق.
   if (q) {
     const { count } = await sb.from("zad_chat_turns").select("id", { count: "exact", head: true })
-      .eq("user_id", userId).eq("role", "user").gte("created_at", q.created_at)
-      .like("text", "=== سؤال معلّق من زاد%");
+      .eq("user_id", userId).eq("role", "user").gte("created_at", q.created_at);
     if ((count ?? 0) >= PENDING_QUESTION_MAX_TURNS) {
       await sb.from("zad_insights").update({ status: "seen" }).eq("id", q.id).eq("status", "pending");
       q = null;
@@ -1711,6 +1709,7 @@ async function agentTurnReply(
   }
 
   // قبل الرسالة نفسها مش قبل بلوك السؤال (عدّاد السؤال المعلّق بيدوّر على أول الرسالة).
+  const intentHint = replyIntentHint(text, (waiting?.length ?? 0) > 0);
   if (intentHint) outgoing = outgoing.slice(0, outgoing.length - text.length) + intentHint + text;
 
   // السياق بيتقرا **قبل** ما رسالة اللفة دي تتسجل، عشان الرسالة الحالية تتبعت
@@ -1722,7 +1721,8 @@ async function agentTurnReply(
   const turn = result && commerceTurn(result);
   // بتتسجل حتى لو اللفة فشلت: العميل قالها فعلاً، والرسالة الجاية محتاجة تشوفها.
   // ده بالظبط سيناريو "اخصم 50 جنيه" ← "مصروف" — الأولى لازم تعيش عشان التانية تفهم.
-  if (recordUser) await recordChatTurn(sb, userId, "user", outgoing);
+  // كلام العميل بس: البلوكات اللي فوق للفة دي، ولما كانت بتتحفظ كان العقل يقراها بعدين كإنها كلامه.
+  if (recordUser) await recordChatTurn(sb, userId, "user", text);
   if (!turn) return { lines: [], errorReason: errorReason ?? "agent turn unavailable" };
 
   // لفة رجعت 200 وهي فاضية تماماً — لا رد، ولا أداة اتنفذت، ولا اقتراح — كانت بتخرج

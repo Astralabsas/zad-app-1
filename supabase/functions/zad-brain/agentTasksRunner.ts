@@ -8,7 +8,7 @@ import { CHAT_TOOLS } from "./chatTools.ts";
 import { CONFIRM_REQUIRED_TOOLS, freshContext, type RunContext } from "./validators.ts";
 import { callModel, type Turn } from "./callModel.ts";
 import {
-  agentTaskNotice, agentTaskPushData, attentionDecisions, capPostponeUntil, dailyCapDecision, type HoldCode, outlivesShelf,
+  agentTaskNotice, fixedTaskText, agentTaskPushData, attentionDecisions, capPostponeUntil, dailyCapDecision, type HoldCode, outlivesShelf,
   pacingDecision, pacingPriority, PACING_DUPLICATE_HOURS, postponeForQuietHours, postponeForSuppression,
   quietWindowOf, responsiveHourDecision, fastingHoldUntil,
 } from "./shared.ts";
@@ -307,9 +307,11 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
       const ctx: RunContext = freshContext(task.user_id);
       const scope: AuditScope = { source: "event", runId: null };
       const history: Turn[] = [{ role: "user", text: task.task_description }];
-      let resultText = "";
+      // الموديل كان بيعيد صياغته كإنه هيصلّحها بنفسه («هقوم حالا أظبط الإعدادات»)، والحل خطوات على موبايل العميل.
+      const fixed = fixedTaskText(task.kind, task.task_description);
+      let resultText = fixed ?? "";
 
-      for (let turn = 0; turn < MAX_AGENT_TURNS; turn++) {
+      for (let turn = 0; !fixed && turn < MAX_AGENT_TURNS; turn++) {
         const reply = await callModel({ model: MODEL_ROUTINE, system: systemPrompt, tools: CHAT_TOOLS, history, maxTokens: 1200, groqSystem });
         if (reply.text) resultText = reply.text;
         if (reply.toolCalls.length === 0) break;
