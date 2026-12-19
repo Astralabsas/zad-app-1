@@ -639,6 +639,26 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     );
   }
 
+  /// The amount from which a request needs two admins; null when off.
+  Future<double?> twoOkAbove(String familyId) =>
+      _remote.fetchTwoOkAbove(familyId);
+
+  /// Sets that amount (null turns it off). False when the server refused.
+  Future<bool> setTwoOkAbove(double? amount) async {
+    try {
+      final result = await _remote.setTwoOkAbove(amount);
+      if (result['ok'] == true) return true;
+      _say(switch (result['reason']) {
+        'need_two_admins' => zadL10nArabic.twoOkNeedAdmins,
+        'not_an_admin' => zadL10nArabic.twoOkAdminOnly,
+        _ => zadL10nArabic.twoOkFailed,
+      });
+    } on Object {
+      _say(zadL10nArabic.twoOkFailed);
+    }
+    return false;
+  }
+
   /// The family's purchase pause, in hours (0 = off).
   Future<int> purchasePause(String familyId) =>
       _remote.fetchPurchasePause(familyId);
@@ -739,6 +759,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
           'insufficient_balance' =>
             'رصيده مايكفيش الطلب ده — حوّله مصروف الأول '
                 'من «حوّل مصروف»، وبعدين وافق.',
+          'needs_second_approval' => zadL10nArabic.twoOkWaiting,
           'cooling_off' => coolingOffMessage(
             DateTime.tryParse('${result['ready_at']}'),
             ref.read(nowProvider)(),

@@ -7536,6 +7536,10 @@ class ZadL10nTr extends ZadL10n {
       'Zad neyi yazmayı reddetti ve neden';
 
   @override
+  String get settingsBrainHealthSubtitle =>
+      'Zad olması gerektiği gibi çalışıyor mu, ne takılı kaldı';
+
+  @override
   String get guardReason_item_not_found => 'Bu kayıt hesabında yok';
 
   @override
@@ -16174,4 +16178,40 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get councilFailed => 'Tamamlanamadı. Tekrar dene.';
+
+  @override
+  String get twoOkTitle => 'Büyük harcamalar için iki onay';
+
+  @override
+  String get twoOkOff => 'Kapalı. Her yönetici tek başına onaylayabilir.';
+
+  @override
+  String twoOkOn(String amount, String currency) {
+    return '$amount $currency ve üzeri için iki yöneticinin onayı gerekir.';
+  }
+
+  @override
+  String twoOkAmount(String currency) {
+    return 'Tutar ($currency)';
+  }
+
+  @override
+  String get twoOkHelp =>
+      'Bu tutar ve üzerindeki istekler ikinci onayı bekler. Tek bir ret yeterlidir.';
+
+  @override
+  String get twoOkTurnOff => 'Kuralı kapat';
+
+  @override
+  String get twoOkNeedAdmins => 'Bu kural için ailede iki yönetici gerekir.';
+
+  @override
+  String get twoOkAdminOnly => 'Bu kuralı yalnızca yönetici değiştirebilir.';
+
+  @override
+  String get twoOkFailed => 'Kural değiştirilemedi. Tekrar dene.';
+
+  @override
+  String get twoOkWaiting =>
+      'Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor.';
 }

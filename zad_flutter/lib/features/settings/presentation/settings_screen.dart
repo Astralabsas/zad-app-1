@@ -270,6 +270,15 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ),
                       ZadWorldMenuRow(
+                        key: const ValueKey<String>('brain-health'),
+                        art: ZadIconArt.brain,
+                        color: color,
+                        title: l.bhTitle,
+                        subtitle: l.settingsBrainHealthSubtitle,
+                        onTap: () =>
+                            unawaited(ZadScreens.showBrainHealth(context)),
+                      ),
+                      ZadWorldMenuRow(
                         art: ZadIconArt.brain,
                         color: color,
                         title: l.guardEventsTitle,

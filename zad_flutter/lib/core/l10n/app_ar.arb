@@ -7060,6 +7060,10 @@
   "guardEventsErrorTitle": "مقدرتش أجيب الرفوض",
   "guardEventsErrorBody": "اسحب لتحت نجرب تاني.",
   "settingsGuardEventsSubtitle": "اللي زاد رفض يكتبه، وأسباب الرفض",
+  "settingsBrainHealthSubtitle": "هل زاد شغال زي ما لازم، وإيه اللي واقف",
+  "@settingsBrainHealthSubtitle": {
+    "description": "Settings row that opens the brain health screen: one line under its title."
+  },
   "guardReason_item_not_found": "السجل ده مش موجود عندك",
   "guardReason_member_not_found": "مفيش فرد بالاسم ده في البيت",
   "guardReason_name_invalid": "اسم الصنف لازم يكون من ٢ لـ١٢٠ حرف",
@@ -14780,5 +14784,32 @@
   "councilBadTopic": "اكتب السؤال في حرفين على الأقل.",
   "councilBadOptions": "اكتب اختيارين على الأقل، من غير تكرار.",
   "councilMinorNotAllowed": "قرارات الفلوس والصحة بيفتحها الكبار.",
-  "councilFailed": "ماقدرناش نكمل. جرّب تاني."
+  "councilFailed": "ماقدرناش نكمل. جرّب تاني.",
+  "twoOkTitle": "موافقة اتنين على الصرف الكبير",
+  "twoOkOff": "مقفولة. أي مسؤول يوافق لوحده.",
+  "twoOkOn": "من {amount} {currency} وطالع لازم مسؤولين اتنين يوافقوا.",
+  "@twoOkOn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "twoOkAmount": "من مبلغ ({currency})",
+  "@twoOkAmount": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "twoOkHelp": "طلب الشرا أو المصروف من المبلغ ده وطالع يستنى موافقة تانية. الرفض من واحد يكفي.",
+  "twoOkTurnOff": "اقفل القاعدة",
+  "twoOkNeedAdmins": "القاعدة دي محتاجة مسؤولين اتنين في العيلة.",
+  "twoOkAdminOnly": "القاعدة دي للمسؤول بس.",
+  "twoOkFailed": "مقدرتش أغيّر القاعدة. جرّب تاني.",
+  "twoOkWaiting": "موافقتك اتسجلت. فاضل موافقة مسؤول تاني."
 }

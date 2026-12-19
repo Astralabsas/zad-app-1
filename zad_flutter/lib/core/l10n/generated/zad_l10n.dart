@@ -12562,6 +12562,12 @@ abstract class ZadL10n {
   /// **'اللي زاد رفض يكتبه، وأسباب الرفض'**
   String get settingsGuardEventsSubtitle;
 
+  /// Settings row that opens the brain health screen: one line under its title.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل زاد شغال زي ما لازم، وإيه اللي واقف'**
+  String get settingsBrainHealthSubtitle;
+
   /// No description provided for @guardReason_item_not_found.
   ///
   /// In ar, this message translates to:
@@ -26767,6 +26773,66 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماقدرناش نكمل. جرّب تاني.'**
   String get councilFailed;
+
+  /// No description provided for @twoOkTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة اتنين على الصرف الكبير'**
+  String get twoOkTitle;
+
+  /// No description provided for @twoOkOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة. أي مسؤول يوافق لوحده.'**
+  String get twoOkOff;
+
+  /// No description provided for @twoOkOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {amount} {currency} وطالع لازم مسؤولين اتنين يوافقوا.'**
+  String twoOkOn(String amount, String currency);
+
+  /// No description provided for @twoOkAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'من مبلغ ({currency})'**
+  String twoOkAmount(String currency);
+
+  /// No description provided for @twoOkHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب الشرا أو المصروف من المبلغ ده وطالع يستنى موافقة تانية. الرفض من واحد يكفي.'**
+  String get twoOkHelp;
+
+  /// No description provided for @twoOkTurnOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل القاعدة'**
+  String get twoOkTurnOff;
+
+  /// No description provided for @twoOkNeedAdmins.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاعدة دي محتاجة مسؤولين اتنين في العيلة.'**
+  String get twoOkNeedAdmins;
+
+  /// No description provided for @twoOkAdminOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاعدة دي للمسؤول بس.'**
+  String get twoOkAdminOnly;
+
+  /// No description provided for @twoOkFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أغيّر القاعدة. جرّب تاني.'**
+  String get twoOkFailed;
+
+  /// No description provided for @twoOkWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.'**
+  String get twoOkWaiting;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

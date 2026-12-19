@@ -819,6 +819,7 @@
   "guardEventsErrorTitle": "ما قدرت أجيب الرفوض",
   "guardEventsErrorBody": "اسحب لتحت نجرب مرة ثانية.",
   "settingsGuardEventsSubtitle": "اللي رفض زاد يكتبه، وأسباب الرفض",
+  "settingsBrainHealthSubtitle": "هل زاد يشتغل كما ينبغي، وايش المتعطل",
   "guardReason_item_not_found": "السجل هذا مو موجود عندك",
   "guardReason_member_not_found": "ما فيه فرد بهذا الاسم في البيت",
   "guardReason_name_invalid": "اسم الصنف لازم يكون من ٢ لـ١٢٠ حرف",
@@ -2339,5 +2340,15 @@
   "councilBadTopic": "اكتب السؤال بحرفين على الأقل.",
   "councilBadOptions": "اكتب اختيارين مختلفين على الأقل.",
   "councilMinorNotAllowed": "قرارات الفلوس والصحة يفتحها الكبار.",
-  "councilFailed": "تعذر الإكمال. حاول مرة أخرى."
+  "councilFailed": "تعذر الإكمال. حاول مرة أخرى.",
+  "twoOkTitle": "موافقة اثنين على الصرف الكبير",
+  "twoOkOff": "مقفولة. أي مسؤول يوافق لحاله.",
+  "twoOkOn": "من {amount} {currency} وفوق لازم مسؤولين اثنين يوافقون.",
+  "twoOkAmount": "من مبلغ ({currency})",
+  "twoOkHelp": "طلب الشراء أو المصروف من هالمبلغ وفوق ينتظر موافقة ثانية. الرفض من واحد يكفي.",
+  "twoOkTurnOff": "أوقف القاعدة",
+  "twoOkNeedAdmins": "القاعدة هذي تحتاج مسؤولين اثنين في العائلة.",
+  "twoOkAdminOnly": "القاعدة هذي للمسؤول بس.",
+  "twoOkFailed": "ما قدرت أغيّر القاعدة. جرّب مرة ثانية.",
+  "twoOkWaiting": "موافقتك انحفظت. باقي موافقة مسؤول ثاني."
 }

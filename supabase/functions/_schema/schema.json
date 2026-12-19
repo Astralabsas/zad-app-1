@@ -237,7 +237,8 @@
     "id",
     "invite_code",
     "invite_issued_by",
-    "purchase_pause_hours"
+    "purchase_pause_hours",
+    "two_ok_above"
   ],
   "family_members": [
     "alias",
@@ -1394,6 +1395,11 @@
     "id",
     "user_id",
     "verdict"
+  ],
+  "zad_purchase_approvals": [
+    "approved_at",
+    "message_id",
+    "user_id"
   ],
   "zad_purchase_intents": [
     "closed_at",
