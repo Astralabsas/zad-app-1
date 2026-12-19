@@ -21,6 +21,7 @@ import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/family/presentation/family_council_card.dart';
 import 'package:zad/features/family/presentation/family_custody_card.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
@@ -32,6 +33,7 @@ import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/application/member_scores_provider.dart';
+import 'package:zad/shared/family/data/council_remote.dart';
 import 'package:zad/shared/family/data/custody_remote.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/data/member_traits_remote.dart';
@@ -50,6 +52,7 @@ import 'package:zad/shared/seasons/season_wash.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
+import 'fake_council_remote.dart';
 import 'fake_custody_remote.dart';
 import 'fake_member_traits_remote.dart';
 import 'fake_receipt_bank_door.dart';
@@ -445,6 +448,9 @@ class ScreenTour {
         tourChefOverride(harness),
         chefPicksProvider.overrideWithValue(const []),
         adsAllowedProvider.overrideWithValue(false),
+        councilRemoteProvider.overrideWithValue(
+          FakeCouncilRemote(tourCouncil()),
+        ),
         custodyRemoteProvider.overrideWithValue(
           FakeCustodyRemote(_fakeCustody),
         ),
@@ -582,6 +588,7 @@ class ScreenTour {
     await screen('transactions', () => ZadScreens.worldScreen(ZadWorld.tx));
     await screen('subscriptions', () => ZadScreens.showSubscriptionsScreen);
     await screen('savings', () => ZadScreens.showFamilySavingsScreen);
+    await _visit('family_council', () => _pushPage(const FamilyCouncilCard()));
     await _visit('family_custody', () => _pushPage(const FamilyCustodyCard()));
     await screen('statement', () => ZadScreens.showStatementImportScreen);
     await _visit(

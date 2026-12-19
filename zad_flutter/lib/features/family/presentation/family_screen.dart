@@ -22,6 +22,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_add_sheet.dart';
 import 'package:zad/features/family/presentation/family_chat_card.dart';
 import 'package:zad/features/family/presentation/family_chat_screen.dart';
+import 'package:zad/features/family/presentation/family_council_card.dart';
 import 'package:zad/features/family/presentation/family_custody_card.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_home_links_card.dart';
@@ -544,6 +545,9 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
           // Not in kids mode: the phone is in a child's hand.
           if (widget.showFinancials)
             const SliverToBoxAdapter(child: FamilyPresenceCard()),
+          SliverToBoxAdapter(
+            child: FamilyCouncilCard(generalOnly: !widget.showFinancials),
+          ),
           if (widget.showFinancials)
             const SliverToBoxAdapter(child: FamilyHomeLinksCard()),
           if (widget.showFinancials)
