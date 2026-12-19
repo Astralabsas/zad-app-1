@@ -1008,6 +1008,27 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // 7.6 (ZAD_ROUTINE_DELEGATION): «كل جمعة ضيف العيش والبن للقايمة لوحدك».
+    name: "delegate_routine",
+    description:
+      "روتين تسوق متكرر العميل طلبه بنفسه في رسالته («كل جمعة ضيف العيش والبن للقايمة»): زاد بيضيف الأصناف للقايمة لوحده في اليوم والساعة دول لحد ما العميل يقول وقّف. " +
+      "action=create بيسجّل (items من كلامه بس، weekday يوم الأسبوع أو daily، hour ساعة بتوقيته)، list بيعرض الشغال، stop بيوقف (rule_id لو عنده أكتر من واحد). " +
+      "تسوق متكرر بس: **ممنوع** فلوس أو فواتير أو صحة أو دوا. ماتسجّلش من غير ما العميل يطلب التكرار صراحةً. للبالغين بس.",
+    input_schema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["create", "list", "stop"] },
+        items: { type: "array", items: { type: "string" }, description: "من ١ لـ١٠ أصناف" },
+        weekday: { type: "string", enum: ["sun", "mon", "tue", "wed", "thu", "fri", "sat", "daily"] },
+        hour: { type: "number", description: "الساعة بتوقيت العميل ٠-٢٣ (الافتراضي ٩)" },
+        rule_id: { type: "string", description: "للإيقاف لو فيه أكتر من روتين" },
+        rule_kind: { type: "string", description: "recurring_staple بس" },
+        scope: { type: "string", description: "shopping بس" },
+      },
+      required: ["action"],
+    },
+  },
+  {
     // 9.5 (ZAD_AWAY_COVER): «ماما تعبانة مين يشيل شغلها».
     name: "cover_for_away",
     description:

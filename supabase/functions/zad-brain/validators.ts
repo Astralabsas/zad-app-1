@@ -968,6 +968,17 @@ export const validateCoverForAway: Validator = (input, _snap, ctx) => {
   return { ok: true };
 };
 
+// 7.6: التكرار لازم يكون من كلام العميل نفسه (كل جمعة، كل يوم، يوميا، أسبوعيا…).
+const ROUTINE_ASK = /(كل\s*(يوم|اسبوع|أسبوع|جمع|سبت|احد|أحد|اثنين|إثنين|اتنين|إتنين|ثلاث|تلات|اربع|أربع|خميس)|يومي|اسبوعي|أسبوعي|every\s*(day|week|mon|tue|wed|thu|fri|sat|sun)|daily|weekly)/i;
+export const validateDelegateRoutine: Validator = (input, _snap, ctx) => {
+  const action = str(input?.action);
+  if (!["create", "list", "stop"].includes(action)) return { ok: false, reason: "action لازم create أو list أو stop" };
+  if (action !== "create") return { ok: true };
+  if (once(ctx, "delegate_routine")) return { ok: false, reason: "روتين واحد في اللفة" };
+  if (!ROUTINE_ASK.test(ctx.said ?? "")) return { ok: false, reason: "العميل ماطلبش تكرار في رسالته (كل جمعة، كل يوم…). اسأله الأول" };
+  return { ok: true };
+};
+
 export const validatePlanFamilyDay: Validator = (input) =>
   /^\d{4}-\d{2}-\d{2}$/.test(str(input?.day)) ? { ok: true } : { ok: false, reason: "day لازم YYYY-MM-DD" };
 
@@ -1557,6 +1568,7 @@ export const VALIDATORS: Record<string, Validator> = {
   plan_family_day: validatePlanFamilyDay,
   compare_travel: validateCompareTravel,
   cover_for_away: validateCoverForAway,
+  delegate_routine: validateDelegateRoutine,
   build_affiliate_basket: validateBuildAffiliateBasket,
   plan_gathering: validateGathering("plan_gathering"),
   add_gathering_to_list: validateGathering("add_gathering_to_list"),
@@ -1585,7 +1597,7 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "family_council", "assign_driver_trip", "cover_for_away", "relay_to_partner", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "family_council", "assign_driver_trip", "cover_for_away", "delegate_routine", "relay_to_partner", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product", "record_care_check",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "start_new_budget_cycle", "confirm_obligation",
@@ -1677,7 +1689,7 @@ export const CHILD_BLOCKED_TOOLS = [
   // كارت التسليم فيه المصروف والمستحقات — حاجة ولي الأمر.
   "handover_card",
   // وضع الأطفال: مفيش ترشيح شرا (بند ٤٩) ولا توجيه سائق (2.6).
-  "find_deals", "where_to_buy", "get_nearby_deals", "suggest_product", "decide_restock", "build_affiliate_basket", "assign_driver_trip", "cover_for_away", "plan_family_day", "compare_travel",
+  "find_deals", "where_to_buy", "get_nearby_deals", "suggest_product", "decide_restock", "build_affiliate_basket", "assign_driver_trip", "cover_for_away", "plan_family_day", "compare_travel", "delegate_routine",
   // 5.12: تسجيل قراءة السكر للبالغ لنفسه فقط؛ ولي الأمر يدير الطفل من حسابه.
   "log_glucose_reading",
 ];
