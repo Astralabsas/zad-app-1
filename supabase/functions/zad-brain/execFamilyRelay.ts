@@ -1,5 +1,6 @@
 // execFamilyRelay.ts — أداتين العقل لشريك العيلة (E24.1b، docs/agent/E24_PHASE1_SPEC.md):
-//   relay_to_partner { to, text }   ⇒ رسالة في شات العيلة (+ تليجرام الشريك لو متربط).
+//   relay_to_partner { to, text }   ⇒ رسالة في شات العيلة (+ تليجرام الشريك لو متربط). كلام جارح ⇒ calmer: اقتراح
+//     صيغة أهدى من غير إرسال، وصاحب الرسالة يختار (as_is = يبعت كلامه زي ما هو). ورا ZAD_FAMILY_MESH.
 //   ask_partner_pantry { to, item } ⇒ available | missing | not_allowed (موافقة 'pantry' من الشريك).
 // السيرفر هو الباب الوحيد: التطبيق والبوت بيوصلوا هنا من agent_turn. القرار في _shared/familyRelay.ts (خالص).
 // الـI/O ورا RelayPort عشان التست يشتغل من غير قاعدة بيانات.
@@ -10,6 +11,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
   decideRelay, type FamilyPartner, type PantryRow, pantryAnswer, type PartnerResolution, RELAY_DAILY_CAP, resolvePartner,
 } from "../_shared/familyRelay.ts";
+import { familyMeshEnabled, suggestCalmMediation } from "../_shared/familyAgentMesh.ts";
 
 export const RELAY_TEXT_MAX = 500;
 
@@ -24,6 +26,8 @@ export interface RelayPort {
   pantryRows(ownerId: string): Promise<PantryRow[]>;
   /** رسايل التوجيه اللي المرسل بعتها في آخر ٢٤ ساعة. */
   dailyCount(memberId: string, sinceIso: string): Promise<number>;
+  /** رسالة مفاجأة: إشعار للشخص لوحده، مش في شات العيلة. null = وصلت. */
+  insertPrivate(row: { to_user: string; sender_id: string; title: string; message: string }): Promise<string | null>;
   insertMessage(row: { family_id: string; sender_id: string; message: string; metadata: string }): Promise<string | null>;
   sendTelegram(chatId: number, text: string): Promise<void>;
 }
@@ -38,8 +42,41 @@ function describe(r: PartnerResolution): string {
   return "no_partner: ماعرفتش مين الشريك ده في عيلة العميل — اسأله يحدد الاسم.";
 }
 
+const plain = (s: string) => s.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
+
+/** كلام عن مفاجأة أو عيد ميلاد: شات العيلة شايفه صاحب المناسبة، فمابينزلش فيه. */
+export function isSurprise(text: string): boolean {
+  return /مفاجا|سربرايز|عيد ميلاد|surprise|birthday/.test(plain(text));
+}
+
+/** المفاجأة رايحة لصاحبها نفسه: «عيد ميلاد ماما» أو «مفاجأة لماما» والمستلم ماما. */
+export function spoilsSurprise(text: string, names: readonly (string | null | undefined)[]): boolean {
+  const t = ` ${plain(text)} `;
+  return names.map((n) => plain(n ?? "")).filter(Boolean).some((n) =>
+    ["عيد ميلاد ", "عيد ميلاد ل", "مفاجاه ", "مفاجاه ل", "سربرايز ل"].some((p) => t.includes(`${p}${n} `)));
+}
+
 export async function execFamilyRelay(
   name: string, userId: string, input: any, port: RelayPort, now = Date.now(),
+): Promise<string | undefined> {
+  const names = name === "relay_to_partner" && typeof input?.to === "string"
+    ? [...new Set(input.to.split(/[،,]/).map((s: string) => s.trim()).filter(Boolean) as string[])]
+    : [];
+  if (names.length < 2) return await relayOne(name, userId, input, port, now);
+  if (names.length > 6) return "مرفوض: ٦ أشخاص في المرة بالكتير.";
+  const sent: string[] = [];
+  const failed: Array<[string, string]> = [];
+  for (const to of names) {
+    const r = await relayOne(name, userId, { ...input, to }, port, now) ?? "";
+    if (r.startsWith("sent")) sent.push(to);
+    else failed.push([to, r]);
+  }
+  if (sent.length === 0) return failed[0][1];
+  return `sent لـ${sent.join("، ")}` + (failed.length ? `. **مااتبعتتش** لـ${failed.map(([n, r]) => `${n} (${r})`).join("، ")} — قول للعميل كده.` : "");
+}
+
+async function relayOne(
+  name: string, userId: string, input: any, port: RelayPort, now: number,
 ): Promise<string | undefined> {
   if (name !== "relay_to_partner" && name !== "ask_partner_pantry") return undefined;
   const me = await port.sender(userId);
@@ -67,8 +104,21 @@ export async function execFamilyRelay(
   if (d === "no_partner" || d === "ambiguous") return describe(resolution);
   if (d === "capped") return "capped: وصلت للحد اليومي لرسايل العيلة — قول للعميل يكلمه بنفسه أو يستنى بكرة.";
   if (d !== "send" || resolution.kind !== "ok") return NOT_ALLOWED_PANTRY;
+  if (familyMeshEnabled() && input?.as_is !== true) {
+    const calm = suggestCalmMediation(text);
+    if (calm.flagged) {
+      return `calmer: ماتبعتتش لسه. الكلام ممكن يجرح. اعرض على العميل الصيغة دي: «${calm.suggestedText}» واسأله: ` +
+        "يبعتها، ولا يبعت كلامه زي ما هو (وقتها نادي الأداة بـas_is=true)، ولا يلغي. ماتختارش عنه.";
+    }
+  }
   const partner = resolution.partner;
-  const err = await port.insertMessage({
+  const surprise = isSurprise(text);
+  if (surprise && spoilsSurprise(text, [String(input.to), partner.alias, partner.label, ...(partner.aliases ?? [])])) {
+    return `surprise: الرسالة عن مفاجأة ${input.to} ورايحة له هو — مااتبعتتش. اسأل العميل يقصد مين.`;
+  }
+  const err = surprise ? await port.insertPrivate({
+    to_user: partner.userId, sender_id: me.memberId, title: me.alias ? `رسالة من ${me.alias}` : "رسالة من العيلة", message: text,
+  }) : await port.insertMessage({
     family_id: me.familyId, sender_id: me.memberId, message: text,
     metadata: JSON.stringify({ relay: true, to: partner.memberId }),
   });
@@ -84,7 +134,7 @@ export async function execFamilyRelay(
       telegram = "failed";
     }
   }
-  return `sent (شات العيلة، تليجرام: ${telegram})`;
+  return `sent (${surprise ? "إشعار له لوحده، مش في شات العيلة" : "شات العيلة"}، تليجرام: ${telegram})`;
 }
 
 /** كلام للعميل لما الرسالة ماتبعتتش (نتيجة الأداة مكتوبة للموديل). null = سبب مش معروف. */
@@ -94,6 +144,10 @@ export function relayFailureReply(result: string): string | null {
     return `الرسالة **لسه مااتبعتتش**: تقصد مين${names ? ` — ${names}` : ""}؟`;
   }
   if (result.startsWith("no_partner")) return "الرسالة **لسه مااتبعتتش**: مش لاقي الشخص ده في عيلتك على زاد. قولّي اسمه زي ما هو مكتوب في العيلة.";
+  if (result.startsWith("calmer")) {
+    return `الرسالة **لسه مااتبعتتش**: الكلام ممكن يجرح. أبعتها كده: «${/«(.+?)»/.exec(result)?.[1] ?? ""}»، ولا زي ما كتبتها، ولا ألغيها؟`;
+  }
+  if (result.startsWith("surprise")) return "الرسالة **لسه مااتبعتتش**: دي عن المفاجأة ورايحة لصاحبها نفسه. أبعتها لمين؟";
   if (result.startsWith("capped")) return "الرسالة **لسه مااتبعتتش**: وصلنا لحد رسايل العيلة النهارده، كلّمه إنت أو نبعتها بكرة.";
   if (result.startsWith("العميل مش في عيلة")) return "الرسالة **لسه مااتبعتتش**: لسه مفيش عيلة مربوطة بحسابك. ضيف الشخص من «العيلة» في التطبيق وبعدها أوصّله أي رسالة.";
   return null;
@@ -195,9 +249,19 @@ export function supabaseRelayPort(sb: SupabaseClient): RelayPort {
       return (data ?? []) as PantryRow[];
     },
     async dailyCount(memberId, sinceIso) {
-      const { count } = await sb.from("chat_messages").select("id", { count: "exact", head: true })
-        .eq("sender_id", memberId).gte("created_at", sinceIso).like("metadata", '%"relay":true%');
-      return count ?? 0;
+      const [chat, own] = await Promise.all([
+        sb.from("chat_messages").select("id", { count: "exact", head: true })
+          .eq("sender_id", memberId).gte("created_at", sinceIso).like("metadata", '%"relay":true%'),
+        sb.from("app_notifications").select("id", { count: "exact", head: true })
+          .gte("created_at", sinceIso).like("dedupe_key", `relay_private:${memberId}:%`),
+      ]);
+      return (chat.count ?? 0) + (own.count ?? 0);
+    },
+    async insertPrivate(row) {
+      const { error } = await sb.from("app_notifications").insert({
+        user_id: row.to_user, title: row.title, message: row.message, dedupe_key: `relay_private:${row.sender_id}:${crypto.randomUUID()}`,
+      });
+      return error ? error.message : null;
     },
     async insertMessage(row) {
       const { error } = await sb.from("chat_messages").insert({ ...row, message_type: "TEXT" });

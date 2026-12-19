@@ -228,6 +228,8 @@ const DOCUMENT_INTENT = new RegExp(
 // كارت التسليم (الشريحة ٣٤): غياب عن البيت + حد هيمسك مكانه، أو طلب الكارت نفسه.
 const HANDOVER_INTENT = /كارت تسليم|تسليم الشفت|تسليم البيت|(مسافر|هسافر|حسافر|مسافره|هغيب|مش هبقي موجود|مش هكون موجود).{0,40}(مراتي|جوزي|زوجي|زوجتي|البيت|الاولاد|العيال|ماما|بابا|اللي في البيت)/;
 // نمط العزومة (الشريحة ٣٥).
+// «عايز أعمل مفاجأة لماما»، «أجيب إيه هدية لأحمد»، «نجهز لعيد ميلاد موني» (occasionPlan.ts).
+const OCCASION_PLAN_INTENT = /مفاجا|(اجيب|نجيب|اجيبله|اجيبلها|اقتراح|اقترح|فكره|افكار|جهز|نجهز|اجهز|نعمل|اعمل|خطط|نخطط|نحتفل).{0,25}(هديه|هدايا|عيد ميلاد|عيد جواز|ذكري)/;
 const GATHERING_INTENT = /عزومه|عزايم|عازم|عازمين|هعزم|هنعزم|عزمت|ضيوف|جايين يتغدوا|جايين يتعشوا|جايلنا ناس|عندنا ناس جايين/;
 // إيقاع النوم (الشريحة ٣٧): العميل بيقول مواعيد نومه، أو مايتبعتلوش حاجة في وقت.
 // ZAD_PLAN ١٠.٢(أ): «بطّل زادو ينده عليا»، «رجّع صورة الأكل» — مفاتيح الإعدادات بالكلام.
@@ -356,6 +358,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (/افتكر ان .*صح\s*؟/.test(normalize(priorReply)) && !tools.includes("remember")) tools.push("remember");
   if (DECISION_EXPERIENCE_INTENT.test(norm)) tools.push("decision_experience", "set_decision_result");
   if (OCCASION_INTENT.test(norm)) tools.push("remember_occasion");
+  if (OCCASION_PLAN_INTENT.test(norm)) tools.push("plan_occasion");
   if (HOUSEHOLD_PERSON_INTENT.test(norm)) tools.push("add_household_person");
   if (GOLD_INTENT.test(norm) && !OWN_MONEY.test(norm)) tools.push("gold_price");
   else if (FX_INTENT.test(norm) && !OWN_MONEY.test(norm)) tools.push("fetch_current_exchange_rate");
@@ -624,7 +627,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
-    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "assign_driver_trip", "handover_card", "relay_to_partner", "ask_partner_pantry", "set_family_relation",
+    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "handover_card", "relay_to_partner", "ask_partner_pantry", "set_family_relation",
     "set_life_circumstance", "end_life_circumstance",
   ],
   home: [

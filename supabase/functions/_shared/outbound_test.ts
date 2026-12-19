@@ -47,3 +47,15 @@ Deno.test("nothing sent is no last message, and a broken read holds nothing back
   const broken = { from: () => { throw new Error("down"); } };
   assertEquals(await recentOutbound(broken, U, SINCE), []);
 });
+
+Deno.test("a bot app-notification message counts as outbound, so other paths keep their distance", async () => {
+  const sb = fakeSb({
+    zad_bot_notification_push: [
+      { user_id: U, status: "sent", sent_at: "2026-10-17T17:58:00Z" },
+      { user_id: U, status: "skipped", sent_at: null },
+      { user_id: "other", status: "sent", sent_at: "2026-10-17T17:59:00Z" },
+    ],
+  });
+  const rows = await recentOutbound(sb, U, SINCE);
+  assertEquals(rows, [{ kind: "notification_push", at: "2026-10-17T17:58:00Z" }]);
+});

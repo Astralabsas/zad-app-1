@@ -1087,6 +1087,8 @@ export function pharmacyIsRecurring(input: { is_recurring?: unknown; category?: 
 
 /** أقل مسافة بين مبادرتين لنفس العميل. */
 export const PACING_GAP_MINUTES = 120;
+/** أقل مسافة بين إشعار من البوت وأي رسالة تانية محدش طلبها. */
+export const CROSS_PATH_GAP_MINUTES = 5;
 /** نفس النوع مايتبعتش تاني لنفس العميل جوه المدة دي. */
 export const PACING_DUPLICATE_HOURS = 20;
 /** وقتها جزء من معناها: متابعة الدوا ووصول المحل مابيستنوش. */
@@ -1128,7 +1130,7 @@ export function pacingDecision(
   const k = (kind ?? "").trim();
   if (!agentTaskNotice(k).proactive || PACING_EXEMPT.has(k)) return { action: "deliver" };
   const paced = recent
-    .filter((r) => agentTaskNotice(r.kind).proactive && !PACING_EXEMPT.has((r.kind ?? "").trim()))
+    .filter((r) => agentTaskNotice(r.kind).proactive && !PACING_EXEMPT.has((r.kind ?? "").trim()) && r.kind !== "notification_push")
     .map((r) => ({ kind: (r.kind ?? "").trim(), at: Date.parse(r.at) }))
     .filter((r) => Number.isFinite(r.at) && r.at <= nowMs);
   const sameKind = paced.filter((r) => r.kind === k && nowMs - r.at < PACING_DUPLICATE_HOURS * 3_600_000);
@@ -1136,6 +1138,11 @@ export function pacingDecision(
   const last = Math.max(-Infinity, ...paced.map((r) => r.at));
   const gapMs = PACING_GAP_MINUTES * 60_000;
   if (nowMs - last < gapMs) return { action: "postpone", until: new Date(last + gapMs).toISOString() };
+  // إشعارات البوت بتيجي لحد ١٢ في اليوم، فمسافتها دقايق مش ساعتين (وإلا المهام مش هتتبعت خالص).
+  const push = Math.max(-Infinity, ...recent.filter((r) => r.kind === "notification_push")
+    .map((r) => Date.parse(r.at)).filter((t) => Number.isFinite(t) && t <= nowMs));
+  const shortMs = CROSS_PATH_GAP_MINUTES * 60_000;
+  if (nowMs - push < shortMs) return { action: "postpone", until: new Date(push + shortMs).toISOString() };
   return { action: "deliver" };
 }
 
