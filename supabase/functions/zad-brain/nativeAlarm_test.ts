@@ -125,3 +125,19 @@ Deno.test("8.4 timer: sends the payload the app parses, and never claims it star
   assert((await setNativeTimer(db, "u", { duration_seconds: 600 }, sender(true, sent), false)).startsWith("مرفوض:"));
   assertEquals(sent.length, 1);
 });
+
+Deno.test("8.4 timer offer: flag off hides the tool and the hint, flag on shows the hint", async () => {
+  const prev = Deno.env.get("ZAD_NATIVE_ALARM");
+  Deno.env.delete("ZAD_NATIVE_ALARM");
+  try {
+    const { CHAT_TOOLS } = await import("./chatTools.ts");
+    assertFalse(CHAT_TOOLS.some((t) => t.name === "set_native_timer"));
+    assertFalse(intentToolHints("تايمر ١٠ دقايق للفرن").includes("set_native_timer"));
+    Deno.env.set("ZAD_NATIVE_ALARM", "1");
+    assert(intentToolHints("تايمر ١٠ دقايق للفرن").includes("set_native_timer"));
+    assertFalse(intentToolHints("صحيني الساعة ٦").includes("set_native_timer"));
+  } finally {
+    if (prev === undefined) Deno.env.delete("ZAD_NATIVE_ALARM");
+    else Deno.env.set("ZAD_NATIVE_ALARM", prev);
+  }
+});
