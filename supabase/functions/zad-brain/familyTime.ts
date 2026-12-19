@@ -47,6 +47,8 @@ export interface FamilyTime {
   budget: number | null;
   currency: string | null;
   line: string;
+  /** 9.4: فرد شال شغل البيت الأسبوع ده (voiceMoments.familyThanks). */
+  thanks?: { member_id: string; name: string; done: number; line: string };
 }
 
 /**

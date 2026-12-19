@@ -959,6 +959,23 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // 9.5 (ZAD_AWAY_COVER): «ماما تعبانة مين يشيل شغلها».
+    name: "cover_for_away",
+    description:
+      "فرد من العيلة غايب أو تعبان (أو العميل نفسه مسافر): توزيع مهامه المفتوحة مؤقتاً على الباقي بموافقة العميل، وبترجع لصاحبها لوحدها. " +
+      "action=plan بيعرض مين ياخد إيه من غير تغيير (اسأل العميل بعده)، apply بيطبّق **بس بعد موافقته الصريحة في رسالته**، end لما يرجع بدري. " +
+      "member = الاسم أو «أنا». لا تذكر سبب الغياب لأي حد. للبالغين بس.",
+    input_schema: {
+      type: "object",
+      properties: {
+        member: { type: "string", description: "اسم الفرد الغايب أو «أنا»" },
+        until: { type: "string", description: "تاريخ الرجوع YYYY-MM-DD (مطلوب مع plan وapply)" },
+        action: { type: "string", enum: ["plan", "apply", "end"] },
+      },
+      required: ["member", "action"],
+    },
+  },
+  {
     name: "relay_to_partner",
     description:
       "ابعت رسالة قصيرة لفرد من عيلة العميل (شات العيلة + تليجرام لو متربط). **بس لما العميل يطلب صراحةً** " +

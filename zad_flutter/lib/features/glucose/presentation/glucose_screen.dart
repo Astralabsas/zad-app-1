@@ -47,6 +47,23 @@ class GlucoseScreen extends ConsumerWidget {
     await _save(context, ref, entry);
   }
 
+  /// «أكلت» says it was saved, or that it was not.
+  Future<void> _logMeal(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    var said = l.glAteSaved;
+    try {
+      await ref.read(glucoseControllerProvider.notifier).logMeal();
+    } on Object catch (e) {
+      debugPrint('meal not saved: $e');
+      said = l.glSaveFailed;
+    }
+    // An older «saved» must not hold back a «not saved».
+    messenger
+      ..removeCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(said)));
+  }
+
   /// A photo only fills the confirm dialog. Nothing is saved or alerted
   /// unless the patient confirms the value, unit and time.
   Future<void> _fromPhoto(BuildContext context, WidgetRef ref) async {
@@ -291,7 +308,7 @@ class GlucoseScreen extends ConsumerWidget {
                     child: Text(l.glAddDose),
                   ),
                   OutlinedButton(
-                    onPressed: () => unawaited(controller.logMeal()),
+                    onPressed: () => unawaited(_logMeal(context, ref)),
                     child: Text(l.glAte),
                   ),
                 ],

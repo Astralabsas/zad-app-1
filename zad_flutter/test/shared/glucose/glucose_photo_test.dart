@@ -19,6 +19,15 @@ class _Camera implements ReceiptCamera {
 }
 
 class _Controller extends GlucoseController {
+  int meals = 0;
+  bool mealFails = false;
+
+  @override
+  Future<void> logMeal() async {
+    if (mealFails) throw StateError('no storage');
+    meals++;
+  }
+
   final List<({double value, bool fromPhoto})> saved =
       <({double value, bool fromPhoto})>[];
 
@@ -114,5 +123,22 @@ void main() {
       expect(c.saved, isEmpty);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('«أكلت» says it was saved, or that it was not', (tester) async {
+    final c = await _pump(tester, (value: 55, unit: null, time: null));
+    await tester.tap(find.text(zadL10nArabic.glCancel));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(zadL10nArabic.glAte));
+    await tester.pump();
+    expect(c.meals, 1);
+    expect(find.text(zadL10nArabic.glAteSaved), findsOneWidget);
+
+    c.mealFails = true;
+    await tester.tap(find.text(zadL10nArabic.glAte));
+    await tester.pump();
+    expect(find.text(zadL10nArabic.glSaveFailed), findsOneWidget);
+    expect(c.meals, 1);
   });
 }
