@@ -337,6 +337,8 @@ import { execFamilyCouncil } from "./familyCouncil.ts";
 import { assignDriverTrip } from "./driverTrips.ts";
 import { execAwayCover } from "./awayCoverTool.ts";
 import { execCompareTravel } from "./travelCompareTool.ts";
+import { execDelegateRoutine, runRoutineDelegations } from "./routineDelegationTool.ts";
+import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
@@ -1852,6 +1854,7 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "family_council") return await execFamilyCouncil(sb, userId, input, ctx, scope);
   if (name === "assign_driver_trip") return await assignDriverTrip(sb, userId, input, ctx, scope);
   if (name === "compare_travel") return execCompareTravel(input);
+  if (name === "delegate_routine") return await execDelegateRoutine(sb, userId, input);
   if (name === "plan_family_day") return await execFamilyDay(sb, userId, input);
   if (name === "cover_for_away") return await execAwayCover(sb, userId, input, ctx, scope);
   if (name === "build_affiliate_basket") return await buildAffiliateBasket(sb, userId, input);
@@ -5095,6 +5098,13 @@ async function handleRequest(req: Request): Promise<Response> {
         try {
           console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" })))}`);
         } catch (e) { console.error("[aware:fam] failed:", (e as Error).message); }
+      }
+      // 7.6: روتين التسوق المتكرر (خلف ZAD_ROUTINE_DELEGATION) على نفس كرون الساعة؛ فشله ماينفعش يوقف الباقي.
+      if (routineDelegationEnabled()) {
+        const sbRt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        try {
+          console.log(`[routine] ${JSON.stringify(await runRoutineDelegations(sbRt, (userId, title, text) => pushToDevice(sbRt, userId, title, text, { route: "pantry", moment: "routine_delegation" })))}`);
+        } catch (e) { console.error("[routine] failed:", (e as Error).message); }
       }
       if (weeklyPredictEnabled()) {
         const sbWp = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
