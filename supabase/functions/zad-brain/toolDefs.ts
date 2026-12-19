@@ -284,7 +284,8 @@ export const TOOLS: ToolDef[] = [
     input_schema: {
       type: "object",
       properties: {
-        cycle_start_day: { type: "number", description: "يوم بداية الدورة من ١ لـ٣١ (اختياري — الافتراضي يوم الدورة الحالي أو يوم النهارده)" },
+        cycle_start_day: { type: "number", description: "يوم بداية الدورة من ١ لـ٣١ (اختياري — بس لو يوم القبض نفسه اتغير)" },
+        paid_early: { type: "boolean", description: "true لو قبض بدري المرة دي بس: الشهر يبدأ من النهارده ويوم القبض المعتاد مايتغيرش" },
         monthly_limit: { type: "number", description: "رصيد البداية الجديد > ٠ لو العميل قاله (اختياري)" },
       },
     },

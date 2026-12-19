@@ -29,7 +29,7 @@ import { Bot, type Context, InlineKeyboard, webhookCallback } from "npm:grammy@1
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { mediaGate } from "./entitlement.ts";
 import { FREE_PHOTO_CAP_MESSAGE, FREE_PHOTOS_PER_DAY, VISION_UNAVAILABLE_MESSAGE } from "../zad-core-intelligence/meter.ts";
-import { decideNotificationPush, notificationText, validNotificationId } from "./notificationPush.ts";
+import { decideNotificationPush, isPlanWelcome, notificationText, validNotificationId } from "./notificationPush.ts";
 import { routePhoto } from "./photoRoute.ts";
 import {
   type BankMatch, linkKeyboard, linkQuestion, parseBankCandidates, parseLinkCallback, parseSeparateCallback, pickLinkCandidate,
@@ -4165,12 +4165,12 @@ Deno.serve(async (req: Request) => {
         sleepBed: (u.data as { sleep_bed?: string | null } | null)?.sleep_bed ?? null,
         sleepWake: (u.data as { sleep_wake?: string | null } | null)?.sleep_wake ?? null,
         sentLast24h: sent.count ?? 0,
-      }, nowMs);
+      }, nowMs, title);
       if (!decision.send) {
         if (!alreadyClaimed) await sb.from("zad_bot_notification_push").update({ reason: decision.reason }).eq("notification_id", notification_id);
         return reply({ ok: true, delivered: false, reason: decision.reason });
       }
-      if (!await attentionTake(sb, user_id, "telegram_notification", false, { title: String(title ?? "") })) {
+      if (!await attentionTake(sb, user_id, "telegram_notification", isPlanWelcome(title), { title: String(title ?? "") })) {
         await sb.from("zad_bot_notification_push").update({ reason: "attention_cap" }).eq("notification_id", notification_id);
         return reply({ ok: true, delivered: false, reason: "attention_cap" });
       }

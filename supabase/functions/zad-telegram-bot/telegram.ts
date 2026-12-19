@@ -1376,10 +1376,11 @@ export function habitTrialReply(result: { ok?: boolean; already?: boolean; answe
 }
 
 /** الرد بعد zad_salary_cycle_service. `null` = الكتابة فشلت — يتقال صراحةً. */
-export function salaryReply(result: { ok?: boolean; already?: boolean; answer?: string; day?: number } | null): string {
+export function salaryReply(result: { ok?: boolean; already?: boolean; answer?: string; day?: number; early?: boolean } | null): string {
   if (!result) return "معلش، ماقدرتش أغيّر الدورة دلوقتي — جرّب تاني بعد شوية.";
   if (!result.ok) return "ماقدرتش ألاقي السؤال ده — غيّر يوم القبض من «ملفي» لو حابب.";
   if (result.answer === "yes") {
+    if (result.early) return "تمام، قبض بدري: الشهر الجديد بدأ من يوم ما نزل المرتب، ويوم القبض المعتاد زي ما هو.";
     return result.already ? `الدورة بتبدأ يوم ${result.day} بالفعل` : `تمام، الدورة بقت بتبدأ يوم ${result.day}، والميزانية بتتحسب من النهارده.`;
   }
   return "تمام، سايب الدورة زي ما هي.";

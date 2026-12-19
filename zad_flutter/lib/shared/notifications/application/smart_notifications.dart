@@ -27,15 +27,13 @@ import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/necessity.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/notifications/domain/app_notification.dart';
-import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
-import 'package:zad/shared/transactions/application/transactions_controller.dart';
 
 String _money(double v, String currency) =>
     '${formatMoney(v, currency)} $currency'.trim();
 
 /// «⚠️ تنبيه الميزانية — N%» once [spent] reaches 85% of [limit], or null:
-/// no ceiling, under 85%, the same percentage already unread, or the switch
+/// no ceiling, under 85%, one already unread, or the switch
 /// «تنبيهات تخطي الميزانية» off. That switch used to be read by nothing —
 /// the alert came whatever it said (owner, 2026-10-01: «تفعيلها وهمي»).
 (String, String)? budgetAlert({
@@ -93,23 +91,23 @@ Future<int> generateSmartNotifications(
   final today = DateTime.utc(local.year, local.month, local.day);
   final alerts = <(String, String)>[];
 
-  // 1. The budget at 85% — this calendar month, as BudgetMath.spentThisMonth.
-  final limit = ref.read(settingsControllerProvider).settings?.monthlyLimit;
-  if (limit != null && limit > 0) {
-    var spent = 0.0;
-    for (final t in ref.read(transactionsControllerProvider).rows) {
-      if (!t.isExpense) continue;
-      final d = tz.TZDateTime.from(t.createdAt.toUtc(), zone);
-      if (d.year == local.year && d.month == local.month) spent += t.amount;
-    }
+  // 1. The budget at 85%, on the server's own cycle and balance. Adding up
+  // the calendar month here said «454%» to an account the server had at 0%.
+  final budget = ref.read(budgetControllerProvider).snapshot;
+  final remaining = budget?.remaining;
+  if (budget != null &&
+      remaining != null &&
+      budget.coversNow(ref.read(nowProvider)())) {
     final alert = budgetAlert(
-      spent: spent,
-      limit: limit,
+      spent: budget.spent,
+      limit: budget.spent + remaining,
       enabled: ref
           .read(alertPrefsProvider)
           .isEnabledUnlessOff(AlertPrefs.budgetOverrun),
       currency: currency,
-      alreadyUnread: (title) => unreadWith((t) => t == title),
+      alreadyUnread: (_) => unreadWith(
+        (t) => t.startsWith('تنبيه الميزانية'), // l10n: data
+      ),
     );
     if (alert != null) alerts.add(alert);
   }
