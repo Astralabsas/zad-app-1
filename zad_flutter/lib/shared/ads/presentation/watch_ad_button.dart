@@ -111,10 +111,12 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
     if (outcome != RewardedOutcome.unavailable) {
       ref.read(interstitialsProvider).rewardedShown();
     }
+    final l = context.l10n;
     setState(() {
       _busy = false;
       _note = switch (outcome) {
         RewardedOutcome.earned => 'المكافأة في الطريق لرصيدك…',
+        RewardedOutcome.unverified => l.adSheetLate,
         RewardedOutcome.dismissed => 'الإعلان اتقفل قبل المكافأة.',
         RewardedOutcome.unavailable => 'مفيش إعلان دلوقتي. جرّب كمان شوية.',
       };
@@ -282,6 +284,31 @@ class _AdCard extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
+                            DecoratedBox(
+                              key: const ValueKey<String>(
+                                'watch-ad-disclosure',
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(
+                                  ZadRadii.pill,
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: ZadSpacing.sm,
+                                  vertical: 2,
+                                ),
+                                child: Text(
+                                  context.l10n.adInlineLabel,
+                                  style: ZadType.labelSmall.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: ZadSpacing.xs),
                             Text(
                               title,
                               style:

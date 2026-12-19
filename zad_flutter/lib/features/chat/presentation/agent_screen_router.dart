@@ -11,6 +11,7 @@ import 'package:zad/shared/chat/domain/agent_screen.dart';
 import 'package:zad/shared/companion/application/go_bubble.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/pending_add_form.dart';
+import 'package:zad/shared/navigation/pending_highlight.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 
@@ -22,6 +23,14 @@ void openAgentScreen(
   AgentAppCommand command,
 ) {
   final add = command.action == AgentScreenAction.addItem;
+  if (command.action == AgentScreenAction.highlight) {
+    final name = command.highlightName;
+    if (name != null && name.isNotEmpty) {
+      ref
+          .read(pendingHighlightProvider.notifier)
+          .ask(command.screen.wireName, name);
+    }
+  }
   ref.read(screenOpensProvider.notifier).bump(command.screen);
 
   void household(HouseholdSection section, [Future<void> Function()? form]) {

@@ -30,6 +30,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/subscriptions/presentation/subscriptions_world_scene.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -381,25 +382,28 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
           _ListItemEnter(
             key: ValueKey<String>(sub.id),
             index: i,
-            child: SubscriptionCardFull(
-              sub: sub,
-              today: today,
-              symbol: symbol,
-              onToggleActive: () =>
-                  unawaited(controller.setActive(sub, active: !sub.isActive)),
-              onToggleAutoDeduct: () => unawaited(
-                controller.save(sub.copyWith(autoDeduct: !sub.autoDeduct)),
+            child: HighlightableRow(
+              name: sub.title,
+              child: SubscriptionCardFull(
+                sub: sub,
+                today: today,
+                symbol: symbol,
+                onToggleActive: () =>
+                    unawaited(controller.setActive(sub, active: !sub.isActive)),
+                onToggleAutoDeduct: () => unawaited(
+                  controller.save(sub.copyWith(autoDeduct: !sub.autoDeduct)),
+                ),
+                onEdit: () => unawaited(
+                  showAddEditSubscriptionDialog(context, subscription: sub),
+                ),
+                onDelete: () => unawaited(controller.remove(sub)),
+                onMarkAsPaid: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final paid = l.subsPaid(sub.title);
+                  await controller.markPaid(sub);
+                  messenger.showSnackBar(SnackBar(content: Text(paid)));
+                },
               ),
-              onEdit: () => unawaited(
-                showAddEditSubscriptionDialog(context, subscription: sub),
-              ),
-              onDelete: () => unawaited(controller.remove(sub)),
-              onMarkAsPaid: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                final paid = l.subsPaid(sub.title);
-                await controller.markPaid(sub);
-                messenger.showSnackBar(SnackBar(content: Text(paid)));
-              },
             ),
           ),
         ],
@@ -407,36 +411,39 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
         ZadSlots.obligationRows(kinds: obligationKinds, title: l.subsFixed),
     ];
 
-    if (widget.embedded) {
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        body: RefreshIndicator(
-          onRefresh: () => controller.refresh(force: true),
-          child: CustomScrollView(
-            slivers: <Widget>[
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  ZadSpacing.gutter,
-                  ZadSpacing.sm,
-                  ZadSpacing.gutter,
-                  ZadSpacing.xl,
-                ),
-                sliver: SliverList.list(children: children),
+    final screen = widget.embedded
+        ? Scaffold(
+            backgroundColor: Colors.transparent,
+            body: RefreshIndicator(
+              onRefresh: () => controller.refresh(force: true),
+              child: CustomScrollView(
+                slivers: <Widget>[
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      ZadSpacing.gutter,
+                      ZadSpacing.sm,
+                      ZadSpacing.gutter,
+                      ZadSpacing.xl,
+                    ),
+                    sliver: SliverList.list(children: children),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-      );
-    }
-    return _world(
-      context,
-      stateLine: stateLine,
-      charges: charges,
-      soonestDays: soonest == null ? null : soonestDays,
-      hasActive: active.isNotEmpty,
-      slivers: padded(children),
-      add: add,
-      controller: controller,
+            ),
+          )
+        : _world(
+            context,
+            stateLine: stateLine,
+            charges: charges,
+            soonestDays: soonest == null ? null : soonestDays,
+            hasActive: active.isNotEmpty,
+            slivers: padded(children),
+            add: add,
+            controller: controller,
+          );
+    return RowHighlightScope(
+      screens: const <String>{'subscriptions', 'obligations'},
+      child: screen,
     );
   }
 

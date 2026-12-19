@@ -330,9 +330,17 @@ class PlayBilling {
   }
 }
 
-/// Google Play through the `in_app_purchase` plugin.
+/// Google Play / StoreKit through the `in_app_purchase` plugin.
 class PluginPlayStore implements PlayStore {
-  InAppPurchase get _iap => InAppPurchase.instance;
+  /// Creates the store adapter; [iap] may be supplied in tests.
+  const new({InAppPurchase? iap}) : _iapOverride = iap;
+
+  final InAppPurchase? _iapOverride;
+
+  InAppPurchase get _iap => _iapOverride ?? InAppPurchase.instance;
+
+  bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   @override
   Stream<List<PurchaseDetails>> get purchases => _iap.purchaseStream;
@@ -349,7 +357,7 @@ class PluginPlayStore implements PlayStore {
 
   @override
   String? basePlanOf(ProductDetails product) {
-    if (product is! GooglePlayProductDetails) return null;
+    if (!_isAndroid || product is! GooglePlayProductDetails) return null;
     final index = product.subscriptionIndex;
     if (index == null) return null;
     return product.productDetails.subscriptionOfferDetails?[index].basePlanId;
@@ -373,6 +381,14 @@ class PluginPlayStore implements PlayStore {
 
   @override
   Future<void> consume(PurchaseDetails purchase) async {
+    if (!_isAndroid) {
+      // Non-Android platforms (e.g. StoreKit on iOS) have no Android platform
+      // addition; finish pending consumables via the cross-platform API.
+      if (purchase.pendingCompletePurchase) {
+        await _iap.completePurchase(purchase);
+      }
+      return;
+    }
     final result = await _iap
         .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>()
         .consumePurchase(purchase);
@@ -385,13 +401,14 @@ class PluginPlayStore implements PlayStore {
 
   @override
   bool isPending(PurchaseDetails purchase) =>
+      _isAndroid &&
       purchase is GooglePlayPurchaseDetails &&
       purchase.billingClientPurchase.purchaseState ==
           PurchaseStateWrapper.pending;
 
   @override
   String? accountOf(PurchaseDetails purchase) =>
-      purchase is GooglePlayPurchaseDetails
+      _isAndroid && purchase is GooglePlayPurchaseDetails
       ? purchase.billingClientPurchase.obfuscatedAccountId
       : null;
 }
@@ -402,7 +419,7 @@ final Provider<PlayBilling> playBillingProvider = Provider<PlayBilling>((ref) {
   // The client only when a purchase is verified: the paywall asks Play for
   // prices before anything else, and that needs no Supabase at all.
   final billing = PlayBilling(
-    store: PluginPlayStore(),
+    store: const PluginPlayStore(),
     verify: (body) async =>
         (await ref
                 .read(supabaseClientProvider)

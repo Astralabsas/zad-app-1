@@ -48,6 +48,7 @@ import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/sync/dead_letters_banner.dart';
@@ -479,21 +480,28 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
                         in byStore[store]!.indexed) ...<Widget>[
                       if (i > 0) const ZadWorldDivider(),
                       if (group.isFamily)
-                        _FamilyLine(
-                          group: group,
-                          currency: currency,
-                          stock: pantryStockFor(group.name, pantry),
-                          pantryCounter: _counter,
-                          onBought: _buy,
+                        HighlightableRow(
+                          name: group.name,
+                          aliases: group.lines.map((line) => line.itemName),
+                          child: _FamilyLine(
+                            group: group,
+                            currency: currency,
+                            stock: pantryStockFor(group.name, pantry),
+                            pantryCounter: _counter,
+                            onBought: _buy,
+                          ),
                         )
                       else
-                        _Line(
-                          item: group.lines.first,
-                          currency: currency,
-                          canWait: canWait.contains(group.lines.first.id),
-                          stock: pantryStockFor(group.name, pantry),
-                          pantryCounter: _counter,
-                          onBought: _buy,
+                        HighlightableRow(
+                          name: group.lines.first.itemName,
+                          child: _Line(
+                            item: group.lines.first,
+                            currency: currency,
+                            canWait: canWait.contains(group.lines.first.id),
+                            stock: pantryStockFor(group.name, pantry),
+                            pantryCounter: _counter,
+                            onBought: _buy,
+                          ),
                         ),
                     ],
                   ],
@@ -528,11 +536,14 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
                   children: <Widget>[
                     for (final (i, item) in view.bought.indexed) ...<Widget>[
                       if (i > 0) const ZadWorldDivider(),
-                      _Line(
-                        item: item,
-                        currency: currency,
-                        pantryCounter: _counter,
-                        onBought: _buy,
+                      HighlightableRow(
+                        name: item.itemName,
+                        child: _Line(
+                          item: item,
+                          currency: currency,
+                          pantryCounter: _counter,
+                          onBought: _buy,
+                        ),
                       ),
                     ],
                   ],
@@ -544,38 +555,41 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
       ),
     ];
 
-    return ZadWorldScaffold(
-      world: ZadWorld.shop,
-      // The household page owns the back button (its app bar).
-      showBack: false,
-      eyebrow: l.shopWorldEyebrow(view.outstanding.length),
-      title: l.worldLabelShop,
-      stateLine: view.outstanding.isEmpty
-          ? l.shopWorldDone
-          : storeCount > 0
-          ? l.shopWorldStores(storeCount)
-          : l.shopWorldAnyStore,
-      scene: (loop) =>
-          ShopWorldScene(loop, filled: view.outstanding.isNotEmpty),
-      zado: const ZadWorldZado(left: 30, top: 50, size: 140),
-      onRefresh: controller.refresh,
-      // The add row docks in its own strip under the list (the thumb zone),
-      // so it never covers a line.
-      // The field grows with the text size, so the strip does too.
-      dockHeight:
-          72 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
-      overlay: Positioned(
-        left: 0,
-        right: 0,
-        bottom: 0,
-        child: _AddBar(
-          controller: _entry,
-          onChanged: () => setState(() {}),
-          onAdd: () => unawaited(_add()),
-          onManual: () => unawaited(showAddShoppingSheet(context)),
+    return RowHighlightScope(
+      screens: const <String>{'shopping'},
+      child: ZadWorldScaffold(
+        world: ZadWorld.shop,
+        // The household page owns the back button (its app bar).
+        showBack: false,
+        eyebrow: l.shopWorldEyebrow(view.outstanding.length),
+        title: l.worldLabelShop,
+        stateLine: view.outstanding.isEmpty
+            ? l.shopWorldDone
+            : storeCount > 0
+            ? l.shopWorldStores(storeCount)
+            : l.shopWorldAnyStore,
+        scene: (loop) =>
+            ShopWorldScene(loop, filled: view.outstanding.isNotEmpty),
+        zado: const ZadWorldZado(left: 30, top: 50, size: 140),
+        onRefresh: controller.refresh,
+        // The add row docks in its own strip under the list (the thumb zone),
+        // so it never covers a line.
+        // The field grows with the text size, so the strip does too.
+        dockHeight:
+            72 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
+        overlay: Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: _AddBar(
+            controller: _entry,
+            onChanged: () => setState(() {}),
+            onAdd: () => unawaited(_add()),
+            onManual: () => unawaited(showAddShoppingSheet(context)),
+          ),
         ),
+        slivers: slivers,
       ),
-      slivers: slivers,
     );
   }
 }

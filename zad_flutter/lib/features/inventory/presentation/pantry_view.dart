@@ -50,6 +50,7 @@ import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/inventory/presentation/quantity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/sync/dead_letters_banner.dart';
@@ -335,40 +336,49 @@ class _PantryViewState extends ConsumerState<PantryView> {
     final stock = <Widget>[
       for (var i = 0; i < rows.length; i++)
         if (rows[i].$2 case final group?)
-          _FamilyRow(
-            group: group,
-            necessity: highestNecessity(
-              group.members.map((m) => necessityOf(m, essential)),
-            ),
-            open: _openFamilies.contains(group.family),
-            onToggle: () => setState(
-              () => _openFamilies.contains(group.family)
-                  ? _openFamilies.remove(group.family)
-                  : _openFamilies.add(group.family!),
-            ),
-            // One bottle drunk comes off the fullest brand; one bought goes
-            // on the one there is most of.
-            onConsume: group.total <= 0
-                ? null
-                : () => unawaited(
-                    controller.adjust(
-                      group.members.firstWhere((m) => m.quantity > 0).id,
-                      -1,
+          HighlightableRow(
+            name: group.name,
+            aliases: group.members.map((m) => m.itemName),
+            child: _FamilyRow(
+              group: group,
+              necessity: highestNecessity(
+                group.members.map((m) => necessityOf(m, essential)),
+              ),
+              open: _openFamilies.contains(group.family),
+              onToggle: () => setState(
+                () => _openFamilies.contains(group.family)
+                    ? _openFamilies.remove(group.family)
+                    : _openFamilies.add(group.family!),
+              ),
+              // One bottle drunk comes off the fullest brand; one bought goes
+              // on the one there is most of.
+              onConsume: group.total <= 0
+                  ? null
+                  : () => unawaited(
+                      controller.adjust(
+                        group.members.firstWhere((m) => m.quantity > 0).id,
+                        -1,
+                      ),
                     ),
-                  ),
-            onRestock: () =>
-                unawaited(controller.adjust(group.members.first.id, 1)),
+              onRestock: () =>
+                  unawaited(controller.adjust(group.members.first.id, 1)),
+            ),
           )
         else
-          _StockRow(
-            item: rows[i].$1!,
-            today: today,
-            grouped: rows[i].$3,
-            necessity: necessityOf(rows[i].$1!, essential),
-            onConsume: () => unawaited(controller.adjust(rows[i].$1!.id, -1)),
-            onRestock: () => unawaited(controller.adjust(rows[i].$1!.id, 1)),
-            onEdit: () => unawaited(showEditPantrySheet(context, rows[i].$1!)),
-            onFinish: () => unawaited(_finish(rows[i].$1!)),
+          HighlightableRow(
+            name: rows[i].$1!.itemName,
+            child: _StockRow(
+              item: rows[i].$1!,
+              today: today,
+              grouped: rows[i].$3,
+              necessity: necessityOf(rows[i].$1!, essential),
+              onConsume: () =>
+                  unawaited(controller.adjust(rows[i].$1!.id, -1)),
+              onRestock: () => unawaited(controller.adjust(rows[i].$1!.id, 1)),
+              onEdit: () =>
+                  unawaited(showEditPantrySheet(context, rows[i].$1!)),
+              onFinish: () => unawaited(_finish(rows[i].$1!)),
+            ),
           ),
     ];
 
@@ -532,7 +542,10 @@ class _PantryViewState extends ConsumerState<PantryView> {
       ],
     );
 
-    return ZadScrollAwayScope(child: body);
+    return RowHighlightScope(
+      screens: const <String>{'inventory'},
+      child: ZadScrollAwayScope(child: body),
+    );
   }
 }
 

@@ -20,6 +20,7 @@ import 'package:zad/core/money/money.dart';
 import 'package:zad/features/obligations/application/obligations_controller.dart';
 import 'package:zad/features/obligations/domain/obligation.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -36,67 +37,70 @@ class ObligationsSection extends ConsumerWidget {
     final currency = ref.watch(
       budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            ZadSpacing.lg + 2,
-            ZadSpacing.sm,
-            ZadSpacing.sm,
-            ZadSpacing.sm,
-          ),
-          decoration: ShapeDecoration(
-            color: ZadColors.surface,
-            shape: zadSquircle(ZadRadii.cardLarge),
-          ),
-          child: Row(
-            children: <Widget>[
-              ZadHeroArt(
-                art: ZadArt.icon(ZadIconArt.calendar, size: 40),
-                size: 44,
-                tint: ZadColors.mustardOchre,
-              ),
-              const SizedBox(width: ZadSpacing.sm),
-              Expanded(
-                child: Text(
-                  context.l10n.oblTotal,
-                  style: ZadType.labelLarge.copyWith(color: ZadColors.slate),
-                ),
-              ),
-              Text(
-                '${_money(view.total)} $currency'.trim(),
-                style: ZadType.titleMedium.copyWith(
-                  color: ZadColors.mustardOchre,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              IconButton(
-                onPressed: () => unawaited(showObligationSheet(context)),
-                tooltip: context.l10n.oblAdd,
-                icon: Icon(ZadIcons.add, color: ZadColors.mustardOchre),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: ZadSpacing.md),
-        if (view.items.isEmpty)
-          ZadEmptyState(
-            art: ZadArt.icon(ZadIconArt.calendar, size: 64),
-            icon: ZadIcons.obligation,
-            title: context.l10n.oblNone,
-            message: context.l10n.oblNoneHint,
-          )
-        else
-          for (final o in view.items) ...<Widget>[
-            ObligationCard(
-              obligation: o,
-              today: view.today,
-              currency: currency,
+    return RowHighlightScope(
+      screens: const <String>{'obligations'},
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              ZadSpacing.lg + 2,
+              ZadSpacing.sm,
+              ZadSpacing.sm,
+              ZadSpacing.sm,
             ),
-            const SizedBox(height: ZadSpacing.md),
-          ],
-      ],
+            decoration: ShapeDecoration(
+              color: ZadColors.surface,
+              shape: zadSquircle(ZadRadii.cardLarge),
+            ),
+            child: Row(
+              children: <Widget>[
+                ZadHeroArt(
+                  art: ZadArt.icon(ZadIconArt.calendar, size: 40),
+                  size: 44,
+                  tint: ZadColors.mustardOchre,
+                ),
+                const SizedBox(width: ZadSpacing.sm),
+                Expanded(
+                  child: Text(
+                    context.l10n.oblTotal,
+                    style: ZadType.labelLarge.copyWith(color: ZadColors.slate),
+                  ),
+                ),
+                Text(
+                  '${_money(view.total)} $currency'.trim(),
+                  style: ZadType.titleMedium.copyWith(
+                    color: ZadColors.mustardOchre,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => unawaited(showObligationSheet(context)),
+                  tooltip: context.l10n.oblAdd,
+                  icon: Icon(ZadIcons.add, color: ZadColors.mustardOchre),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: ZadSpacing.md),
+          if (view.items.isEmpty)
+            ZadEmptyState(
+              art: ZadArt.icon(ZadIconArt.calendar, size: 64),
+              icon: ZadIcons.obligation,
+              title: context.l10n.oblNone,
+              message: context.l10n.oblNoneHint,
+            )
+          else
+            for (final o in view.items) ...<Widget>[
+              ObligationCard(
+                obligation: o,
+                today: view.today,
+                currency: currency,
+              ),
+              const SizedBox(height: ZadSpacing.md),
+            ],
+        ],
+      ),
     );
   }
 }
@@ -132,97 +136,101 @@ class ObligationCard extends ConsumerWidget {
     final when = s.daysUntil == null
         ? obligation.recurrence.label(context.l10n)
         : context.l10n.oblInDays(s.daysUntil!);
-    return ZadPressable(
-      onPressed: () => unawaited(showObligationSheet(context, obligation)),
-      semanticLabel: obligation.title,
-      child: Container(
-        padding: const EdgeInsets.all(ZadSpacing.lg),
-        decoration: BoxDecoration(
-          color: ZadColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: const <BoxShadow>[
-            BoxShadow(
-              color: ZadColors.shadowSpot,
-              blurRadius: 12,
-              offset: Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    obligation.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    return HighlightableRow(
+      name: obligation.title,
+      radius: 18,
+      child: ZadPressable(
+        onPressed: () => unawaited(showObligationSheet(context, obligation)),
+        semanticLabel: obligation.title,
+        child: Container(
+          padding: const EdgeInsets.all(ZadSpacing.lg),
+          decoration: BoxDecoration(
+            color: ZadColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: const <BoxShadow>[
+              BoxShadow(
+                color: ZadColors.shadowSpot,
+                blurRadius: 12,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      obligation.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ZadType.bodyLarge.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: ZadSpacing.sm),
+                  Text(
+                    '${_money(obligation.amount)} $currency'.trim(),
                     style: ZadType.bodyLarge.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: ZadSpacing.sm),
-                Text(
-                  '${_money(obligation.amount)} $currency'.trim(),
-                  style: ZadType.bodyLarge.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () =>
-                      unawaited(_confirmDelete(context, ref, obligation)),
-                  tooltip: context.l10n.commonDelete,
-                  icon: Icon(
-                    ZadIcons.delete,
-                    size: 18,
-                    color: ZadColors.inkMuted,
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    '$when · ${obligation.kind.label(context.l10n)}',
-                    maxLines: 1,
-                    style: ZadType.labelMedium.copyWith(
-                      color: ZadColors.inkMuted,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: ZadColors.forestEmerald.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(ZadRadii.pill),
-                  ),
-                  child: Text(
-                    s.status.label(context.l10n),
-                    style: ZadType.labelSmall.copyWith(
-                      color: color,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(ZadRadii.pill),
-              child: LinearProgressIndicator(
-                value: s.progress,
-                minHeight: 6,
-                color: color,
-                backgroundColor: const Color(0xFFF1F4F3),
+                  IconButton(
+                    onPressed: () =>
+                        unawaited(_confirmDelete(context, ref, obligation)),
+                    tooltip: context.l10n.commonDelete,
+                    icon: Icon(
+                      ZadIcons.delete,
+                      size: 18,
+                      color: ZadColors.inkMuted,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      '$when · ${obligation.kind.label(context.l10n)}',
+                      maxLines: 1,
+                      style: ZadType.labelMedium.copyWith(
+                        color: ZadColors.inkMuted,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ZadColors.forestEmerald.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(ZadRadii.pill),
+                    ),
+                    child: Text(
+                      s.status.label(context.l10n),
+                      style: ZadType.labelSmall.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(ZadRadii.pill),
+                child: LinearProgressIndicator(
+                  value: s.progress,
+                  minHeight: 6,
+                  color: color,
+                  backgroundColor: const Color(0xFFF1F4F3),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

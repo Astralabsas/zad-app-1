@@ -152,8 +152,8 @@ enum AgentScreenAction {
   /// Show it with its add form open.
   addItem,
 
-  /// Show it, pointing at [AgentAppCommand.highlightName]. The screens have
-  /// no per-row highlight yet, so this opens the screen and nothing more.
+  /// Show it, highlighting the row matching [AgentAppCommand.highlightName]
+  /// via `pendingHighlightProvider`.
   highlight;
 
   /// Reads the wire value; anything unknown is a plain open.

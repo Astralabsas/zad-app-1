@@ -35,14 +35,90 @@ String rewardCustomData(String userId, AdKind? kind) =>
 
 /// How a watch ended.
 enum RewardedOutcome {
-  /// AdMob counted the reward; the server grants it through SSV.
+  /// AdMob counted the reward (and SSV confirmed it when required).
   earned,
+
+  /// Local UI callback fired, but server-side verification (SSV) did not
+  /// confirm the grant (missing verifier, negative result, or error).
+  unverified,
 
   /// Closed before the reward.
   dismissed,
 
   /// No ad: no fill, no network, no consent, or the SDK failed.
   unavailable,
+}
+
+/// Confirms with the server that an SSV callback for [userId] (and optional
+/// [kind]) actually granted the reward.
+typedef SsvVerifier =
+    Future<bool> Function({required String userId, AdKind? kind});
+
+/// Enforces server-side verification (SSV) before treating a local rewarded-ad
+/// callback as [RewardedOutcome.earned].
+///
+/// When [ssvRequired] is true, a local UI callback alone is never trusted:
+/// [verifySsv] must be present and return `true`, otherwise this returns
+/// [RewardedOutcome.unverified].
+Future<RewardedOutcome> guardRewardedOutcome({
+  required bool localEarned,
+  required String userId,
+  required bool ssvRequired,
+  AdKind? kind,
+  SsvVerifier? verifySsv,
+}) async {
+  if (!localEarned) return RewardedOutcome.dismissed;
+  final uid = userId.trim();
+  if (uid.isEmpty) return RewardedOutcome.unverified;
+  if (!ssvRequired) return RewardedOutcome.earned;
+  if (verifySsv == null) return RewardedOutcome.unverified;
+  try {
+    final confirmed = await verifySsv(userId: uid, kind: kind);
+    return confirmed ? RewardedOutcome.earned : RewardedOutcome.unverified;
+  } on Object catch (e) {
+    debugPrint('[ads] ssv verification failed: $e');
+    return RewardedOutcome.unverified;
+  }
+}
+
+/// Wraps any [RewardedAds] with an SSV guard so a local SDK callback alone
+/// never produces [RewardedOutcome.earned] when [ssvRequired] is active.
+class SsvGuardedRewardedAds implements RewardedAds {
+  /// Creates the guarded adapter.
+  const new({
+    required RewardedAds inner,
+    this.ssvRequired = true,
+    this.verifySsv,
+  }) : _inner = inner;
+
+  final RewardedAds _inner;
+
+  /// When true, [verifySsv] must confirm every local earned callback.
+  final bool ssvRequired;
+
+  /// Server-side SSV confirmation check.
+  final SsvVerifier? verifySsv;
+
+  @override
+  Future<void> preload() => _inner.preload();
+
+  @override
+  Future<RewardedOutcome> watch({
+    required String userId,
+    AdKind? kind,
+  }) async {
+    final uid = userId.trim();
+    if (uid.isEmpty) return RewardedOutcome.unavailable;
+    final local = await _inner.watch(userId: uid, kind: kind);
+    if (local != RewardedOutcome.earned) return local;
+    return await guardRewardedOutcome(
+      localEarned: true,
+      userId: uid,
+      kind: kind,
+      ssvRequired: ssvRequired,
+      verifySsv: verifySsv,
+    );
+  }
 }
 
 /// Rewarded ads, behind an interface for tests.
@@ -57,6 +133,20 @@ abstract interface class RewardedAds {
 
 /// AdMob.
 class AdMobRewardedAds implements RewardedAds {
+  /// Creates the AdMob adapter.
+  ///
+  /// When [ssvRequired] is true, [watch] will never return
+  /// [RewardedOutcome.earned] from the local UI callback alone unless
+  /// [verifySsv] confirms the server-side grant.
+  new({this.ssvRequired = false, this.verifySsv});
+
+  /// Whether [watch] requires server-side verification before reporting
+  /// [RewardedOutcome.earned].
+  final bool ssvRequired;
+
+  /// Server-side SSV confirmation check used when [ssvRequired] is true.
+  final SsvVerifier? verifySsv;
+
   RewardedAd? _ready;
   DateTime? _readyAt;
   Future<RewardedAd?>? _loading;
@@ -95,6 +185,15 @@ class AdMobRewardedAds implements RewardedAds {
 
   @override
   Future<RewardedOutcome> watch({required String userId, AdKind? kind}) async {
+    final uid = userId.trim();
+    if (uid.isEmpty) {
+      reportAdFailure(
+        format: 'rewarded',
+        stage: AdFailureStage.unavailable,
+        message: 'missing ssv user id',
+      );
+      return RewardedOutcome.unavailable;
+    }
     if (!await AdsSdk.prepare()) {
       reportAdFailure(
         format: 'rewarded',
@@ -147,9 +246,7 @@ class AdMobRewardedAds implements RewardedAds {
     );
     try {
       await ad.setServerSideOptions(
-        ServerSideVerificationOptions(
-          customData: rewardCustomData(userId, kind),
-        ),
+        ServerSideVerificationOptions(customData: rewardCustomData(uid, kind)),
       );
       await ad.show(onUserEarnedReward: (_, _) => earned = true);
     } on Object catch (e) {
@@ -163,7 +260,15 @@ class AdMobRewardedAds implements RewardedAds {
       unawaited(ad.dispose());
       return RewardedOutcome.unavailable;
     }
-    return await done.future;
+    final localOutcome = await done.future;
+    if (localOutcome != RewardedOutcome.earned) return localOutcome;
+    return await guardRewardedOutcome(
+      localEarned: true,
+      userId: uid,
+      kind: kind,
+      ssvRequired: ssvRequired,
+      verifySsv: verifySsv,
+    );
   }
 
   Future<RewardedAd?> _load() {
