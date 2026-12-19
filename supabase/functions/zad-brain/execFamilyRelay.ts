@@ -51,7 +51,8 @@ export function isSurprise(text: string): boolean {
 
 /** المفاجأة رايحة لصاحبها نفسه: «عيد ميلاد ماما» أو «مفاجأة لماما» والمستلم ماما. */
 export function spoilsSurprise(text: string, names: readonly (string | null | undefined)[]): boolean {
-  const t = ` ${plain(text)} `;
+  // الترقيم بيتشال: «مفاجأة لأحمد!» لازم تتمسك زي «مفاجأة لأحمد».
+  const t = ` ${plain(text.replace(/[^\p{L}\p{M}\p{N}\s]/gu, " "))} `;
   return names.map((n) => plain(n ?? "")).filter(Boolean).some((n) =>
     ["عيد ميلاد ", "عيد ميلاد ل", "مفاجاه ", "مفاجاه ل", "سربرايز ل"].some((p) => t.includes(`${p}${n} `)));
 }
@@ -66,8 +67,19 @@ export async function execFamilyRelay(
   if (names.length > 6) return "مرفوض: ٦ أشخاص في المرة بالكتير.";
   const sent: string[] = [];
   const failed: Array<[string, string]> = [];
+  // شات العيلة واحد للكل: الرسالة بتنزل فيه مرة واحدة (كل إدخال بيبعت إشعار لكل العيلة).
+  let posted = false;
+  const once: RelayPort = {
+    ...port,
+    async insertMessage(row) {
+      if (posted) return null;
+      const err = await port.insertMessage(row);
+      posted = !err;
+      return err;
+    },
+  };
   for (const to of names) {
-    const r = await relayOne(name, userId, { ...input, to }, port, now) ?? "";
+    const r = await relayOne(name, userId, { ...input, to }, once, now) ?? "";
     if (r.startsWith("sent")) sent.push(to);
     else failed.push([to, r]);
   }
