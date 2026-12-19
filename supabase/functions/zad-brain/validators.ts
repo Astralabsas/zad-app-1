@@ -968,6 +968,9 @@ export const validateCoverForAway: Validator = (input, _snap, ctx) => {
   return { ok: true };
 };
 
+export const validatePlanFamilyDay: Validator = (input) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(str(input?.day)) ? { ok: true } : { ok: false, reason: "day لازم YYYY-MM-DD" };
+
 export const validateAssignDriverTrip: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["assign_driver_trip"] ?? 0) >= 3) {
     return { ok: false, reason: "٣ مشاوير للسائق في المرة بالكتير" };
@@ -1546,6 +1549,7 @@ export const VALIDATORS: Record<string, Validator> = {
   set_family_relation: validateSetFamilyRelation,
   family_council: validateFamilyCouncil,
   assign_driver_trip: validateAssignDriverTrip,
+  plan_family_day: validatePlanFamilyDay,
   cover_for_away: validateCoverForAway,
   build_affiliate_basket: validateBuildAffiliateBasket,
   plan_gathering: validateGathering("plan_gathering"),
@@ -1667,7 +1671,7 @@ export const CHILD_BLOCKED_TOOLS = [
   // كارت التسليم فيه المصروف والمستحقات — حاجة ولي الأمر.
   "handover_card",
   // وضع الأطفال: مفيش ترشيح شرا (بند ٤٩) ولا توجيه سائق (2.6).
-  "find_deals", "where_to_buy", "get_nearby_deals", "suggest_product", "decide_restock", "build_affiliate_basket", "assign_driver_trip", "cover_for_away",
+  "find_deals", "where_to_buy", "get_nearby_deals", "suggest_product", "decide_restock", "build_affiliate_basket", "assign_driver_trip", "cover_for_away", "plan_family_day",
   // 5.12: تسجيل قراءة السكر للبالغ لنفسه فقط؛ ولي الأمر يدير الطفل من حسابه.
   "log_glucose_reading",
 ];

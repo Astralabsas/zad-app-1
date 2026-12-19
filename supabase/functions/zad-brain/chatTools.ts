@@ -959,6 +959,18 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // 8.2 (ZAD_FAMILY_MESH): «رتّبلي مشاوير بكرة».
+    name: "plan_family_day",
+    description:
+      "يوم فيه كذا ميعاد ومشوار: بيقول إيه اللي بيتعارض (وقت العميل، أو السواق، أو الفلوس) ويقترح ترتيب. قراءة بس، " +
+      "مابيغيّرش أي ميعاد. بيشوف مواعيد العميل نفسه ومشاوير سواق البيت، مش مواعيد باقي الأفراد. للبالغين بس.",
+    input_schema: {
+      type: "object",
+      properties: { day: { type: "string", description: "اليوم YYYY-MM-DD" } },
+      required: ["day"],
+    },
+  },
+  {
     // 9.5 (ZAD_AWAY_COVER): «ماما تعبانة مين يشيل شغلها».
     name: "cover_for_away",
     description:
