@@ -373,8 +373,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
               today: today,
               grouped: rows[i].$3,
               necessity: necessityOf(rows[i].$1!, essential),
-              onConsume: () =>
-                  unawaited(controller.adjust(rows[i].$1!.id, -1)),
+              onConsume: () => unawaited(controller.adjust(rows[i].$1!.id, -1)),
               onRestock: () => unawaited(controller.adjust(rows[i].$1!.id, 1)),
               onEdit: () =>
                   unawaited(showEditPantrySheet(context, rows[i].$1!)),
