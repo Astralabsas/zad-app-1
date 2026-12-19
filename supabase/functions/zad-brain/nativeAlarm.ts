@@ -116,6 +116,28 @@ const fallback = (reason: string, a: NativeAlarmArgs): string =>
     instruction: NATIVE_ALARM_FALLBACK_INSTRUCTION,
   });
 
+/** بيبعت لأجهزة العميل النشطة (١٤ يوم). string = سبب الفشل. */
+async function sendToPhones(
+  sb: SupabaseClient,
+  userId: string,
+  data: Record<string, string>,
+  sender: AlarmSender,
+): Promise<number | string> {
+  if (!sender.configured()) return "fcm_not_configured";
+  let tokens: string[] = [];
+  try {
+    const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
+    const { data: rows, error } = await sb.from("zad_fcm_tokens").select("token").eq("user_id", userId).gt("updated_at", since);
+    if (error) return "token_lookup_failed";
+    tokens = (rows ?? []).map((r: { token: string }) => r.token).filter(Boolean);
+  } catch {
+    return "token_lookup_failed";
+  }
+  if (!tokens.length) return "no_active_device";
+  const results = await Promise.all(tokens.map((t) => sender.send(t, data).catch((): AlarmSendResult => "failed")));
+  return results.filter((r) => r === "ok").length || "send_failed";
+}
+
 export async function setNativeAlarm(
   sb: SupabaseClient,
   userId: string,
@@ -127,20 +149,44 @@ export async function setNativeAlarm(
   const parsed = parseNativeAlarmInput(input);
   if ("error" in parsed) return parsed.error;
   const a = parsed.value;
-  if (!sender.configured()) return fallback("fcm_not_configured", a);
-  let tokens: string[] = [];
-  try {
-    const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
-    const { data, error } = await sb.from("zad_fcm_tokens").select("token").eq("user_id", userId).gt("updated_at", since);
-    if (error) return fallback("token_lookup_failed", a);
-    tokens = (data ?? []).map((r: { token: string }) => r.token).filter(Boolean);
-  } catch {
-    return fallback("token_lookup_failed", a);
-  }
-  if (!tokens.length) return fallback("no_active_device", a);
-  const payload = alarmData(a);
-  const results = await Promise.all(tokens.map((t) => sender.send(t, payload).catch((): AlarmSendResult => "failed")));
-  const sent = results.filter((r) => r === "ok").length;
-  if (!sent) return fallback("send_failed", a);
+  const sent = await sendToPhones(sb, userId, alarmData(a), sender);
+  if (typeof sent === "string") return fallback(sent, a);
   return JSON.stringify({ status: "sent", devices: sent, hour: a.hour, minute: a.minute, label: a.label, days: a.days, note: NATIVE_ALARM_SENT_NOTE });
+}
+
+// ٨.٤: «تايمر ١٠ دقايق للفرن». نفس الفلاج والطريق؛ الموبايل بيفهم SET_NATIVE_TIMER من #1286.
+export const NATIVE_TIMER_TOOL: ToolDef = {
+  name: "set_native_timer",
+  description:
+    "شغّل عدّاد تنازلي (تايمر) على موبايل العميل: «تايمر ١٠ دقايق للفرن». المدة من كلام العميل بس. " +
+    "لساعة محددة («صحيني ٧») استعمل set_native_alarm. السيرفر مابيعرفش لو الجهاز نفّذ: قول «بعتّ الطلب لموبايلك» مش «اشتغل».",
+  input_schema: {
+    type: "object",
+    properties: {
+      duration_seconds: { type: "number", description: "المدة بالثواني، من ١ لـ٨٦٤٠٠ (١٠ دقايق = ٦٠٠)" },
+      label: { type: "string", description: "اختياري: التايمر ده لإيه، مثلاً «الفرن»" },
+    },
+    required: ["duration_seconds"],
+  },
+};
+
+export async function setNativeTimer(
+  sb: SupabaseClient,
+  userId: string,
+  input: unknown,
+  sender: AlarmSender = fcmAlarmSender,
+  enabled: boolean = nativeAlarmEnabled(),
+): Promise<string> {
+  if (!enabled) return "مرفوض: تايمر الموبايل مش متاح دلوقتي. قول للعميل بوضوح إنك ماقدرتش تشغّله.";
+  const i = (input ?? {}) as Record<string, unknown>;
+  const seconds = i.duration_seconds;
+  if (typeof seconds !== "number" || !Number.isInteger(seconds) || seconds < 1 || seconds > 86_400) {
+    return "مرفوض: المدة لازم تكون من ثانية لـ٢٤ ساعة.";
+  }
+  const label = typeof i.label === "string" ? i.label.trim().slice(0, 80) : "";
+  const sent = await sendToPhones(sb, userId, { action: "SET_NATIVE_TIMER", durationSeconds: String(seconds), label }, sender);
+  if (typeof sent === "string") {
+    return JSON.stringify({ status: "not_started", reason: sent, instruction: "قول للعميل بوضوح إن التايمر ماشتغلش، ويشغّله من ساعة الموبايل." });
+  }
+  return JSON.stringify({ status: "sent", devices: sent, duration_seconds: seconds, label, note: "الطلب اتبعت لموبايل العميل، مش مضمون إن التايمر اشتغل فعلاً." });
 }

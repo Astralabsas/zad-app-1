@@ -142,8 +142,16 @@ Deno.test("Telegram and App turns receive identical family/household/relations/m
     zad_budget_state: { currency: "EGP", country: "EG", timezone: "Africa/Cairo", spent: 100 },
   });
   // Both channels call buildSnapshot(sb, userId) and buildChatSystemPrompt(snap) without inspecting source
-  const appSnap = await buildSnapshot(sb, ME);
-  const tgSnap = await buildSnapshot(sb, ME);
+  // Offline: a live weather call that answered only one of the two snapshots failed CI and skipped the deploy.
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = () => Promise.reject(new Error("offline test"));
+  let appSnap, tgSnap;
+  try {
+    appSnap = await buildSnapshot(sb, ME);
+    tgSnap = await buildSnapshot(sb, ME);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
   assertEquals(tgSnap.family, appSnap.family);
   assertEquals(tgSnap.household_members, appSnap.household_members);
   assertEquals(tgSnap.relations, appSnap.relations);
