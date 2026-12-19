@@ -40,6 +40,7 @@ import { askedNewcomerKeys, doseTimesQuestions, isNewcomer, NEWCOMER_HOURS, newc
 import { attentionBudget, type CircumstanceMode, loadCircumstance } from "./circumstances.ts";
 import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
 import { eventAhead, eventAheadQuestion, ramadanPrep, SEASON_ASK_DAYS, TRAVEL_ASK_DAYS, type EventAhead } from "./eventAhead.ts";
+import { pickWeeklyMoment } from "../_shared/or/weeklyMoment.ts";
 import { giftOccasion, giftSuggestion, occasionDateLabel, occasionFromNote, occasionPlanAsk, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
 import { type AskHistory, askHistory, LEDGER_DAYS, mayAsk, occasionAskKey, profileAskKey } from "./askedLedger.ts";
 import { type CadenceAppointment, type ReplyCadence, replyCadence, replyCadenceMomentLine } from "./replyCadence.ts";
@@ -386,6 +387,7 @@ const MOMENT_GUIDANCE: Record<string, string> = {
     "(source = instagram ⇒ بوست إنستجرام، youtube ⇒ فيديو يوتيوب) وإنه ممكن يكون خلص؛ معلومة مش دعوة لطلب. " +
     "لو فيه family_time: اقتراح خفيف لوقت العيلة بكرة بالجو والمبلغ اللي فيه بس (budget = null ⇒ أفكار ببلاش، من غير ما تقولي إن الفلوس قليلة) — " +
     "اقتراح مش واجب، ومن غير «إنتوا مش بتقعدوا مع بعض». " +
+    "لو فيه family_time.thanks: ابدئي اقتراح العيلة بيه — اسمه وعدد مهامه بس، من غير مقارنة بحد تاني. " +
     "لو فيه weekend_outing: جملة واحدة في الآخر بدل العرض — خروجة أو عشا برّه بكرة في weekend_outing.city بالمبلغ اللي فيه بس " +
     "(budget = null ⇒ من غير رقم)، اقتراح خفيف مش واجب، ومن غير اسم مكان مش موجود في الحقايق.",
   family_dose_missed:
@@ -2247,7 +2249,7 @@ async function familyTimeFor(
       const { data: members } = await sb.from("family_members").select("user_id").eq("family_id", familyId).limit(20);
       familyMembers = ((members ?? []) as unknown[]).length;
     }
-    return familyTime({
+    const time = familyTime({
       date, country,
       family: { familyMembers, kidsCount: Number(profile?.kids_count) || 0, householdSize: Number(profile?.household_size) || 0 },
       days: weather?.days ?? null,
@@ -2255,9 +2257,39 @@ async function familyTimeFor(
       tight: broke || threat === "OVER" || threat === "DANGER",
       noOuting,
     });
+    const thanks = familyId && time ? await familyThanks(sb, userId, familyId, date) : null;
+    return time && thanks ? { ...time, thanks, line: `${thanks.line} ${time.line}` } : time;
   } catch {
     return null;
   }
+}
+
+/** 9.4: شكر فرد شال شغل البيت الأسبوع ده (٣ مهام فأكتر)، مش نفس اللي اتشكر الأسبوع اللي فات. ورا ZAD_FAMILY_THANKS. */
+async function familyThanks(sb: SupabaseClient, userId: string, familyId: string, date: string): Promise<FamilyTime["thanks"] | null> {
+  if (Deno.env.get("ZAD_FAMILY_THANKS") !== "1") return null;
+  const since = (days: number) => new Date(Date.parse(`${date}T00:00:00Z`) - days * 86_400_000).toISOString();
+  const [chores, members, past] = await Promise.all([
+    sb.from("family_chores").select("completed_by").eq("family_id", familyId).eq("is_completed", true).gte("completed_at", since(7)).limit(300),
+    sb.from("family_members").select("user_id,alias").eq("family_id", familyId).limit(20),
+    sb.from("zad_voice_moments").select("facts").eq("user_id", userId).eq("moment", "morning_greeting").eq("status", "sent")
+      .gte("created_at", since(10)).order("created_at", { ascending: false }).limit(12),
+  ]);
+  if (chores.error || members.error || past.error) return null;
+  const names = new Map(((members.data ?? []) as Array<{ user_id: string | null; alias: string | null }>)
+    .filter((m) => m.user_id && m.user_id !== userId && m.alias?.trim()).map((m) => [m.user_id!, m.alias!.trim().slice(0, 40)]));
+  const done = new Map<string, number>();
+  for (const c of (chores.data ?? []) as Array<{ completed_by: string | null }>) {
+    if (c.completed_by && names.has(c.completed_by)) done.set(c.completed_by, (done.get(c.completed_by) ?? 0) + 1);
+  }
+  const last = ((past.data ?? []) as Array<{ facts?: { family_time?: { thanks?: { member_id?: string } } } | null }>)
+    .map((r) => r.facts?.family_time?.thanks?.member_id).find(Boolean) ?? null;
+  const pick = pickWeeklyMoment({
+    today: date, enabled: true, lastSentOn: null, lastKind: null, lastThankedMemberId: last,
+    thanks: [...done].map(([memberId, doneCount]) => ({ memberId, doneCount })), members: [], outings: [], available: null, photos: [],
+  });
+  if (pick?.kind !== "thanks") return null;
+  const name = names.get(pick.memberId)!;
+  return { member_id: pick.memberId, name, done: pick.doneCount, line: `${name} خلّص ${pick.doneCount} مهام في البيت الأسبوع ده، كلمة شكر منك هتفرق.` };
 }
 
 /** تبديل هدوم الموسم لو مااتقالش الموسم ده (آخر ٢٠٠ يوم من تحيات الصبح). فشل القراية = مفيش. */
