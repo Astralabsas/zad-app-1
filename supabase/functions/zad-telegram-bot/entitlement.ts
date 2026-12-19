@@ -58,8 +58,11 @@ async function adWording(sb: Sb, userId: string, withAd: string, noAd: string): 
   const minor = await isMinorAccount(sb, userId);
   let lang: string | null = null;
   if (!minor) {
-    const { data } = await sb.from("zad_users").select("ui_language").eq("id", userId).maybeSingle();
-    lang = (data as { ui_language?: string | null } | null)?.ui_language ?? null;
+    // اللغة مش مقروءة = البادج بالعربي؛ الرد نفسه لازم يوصل.
+    try {
+      const { data } = await sb.from("zad_users").select("ui_language").eq("id", userId).maybeSingle();
+      lang = (data as { ui_language?: string | null } | null)?.ui_language ?? null;
+    } catch { /* lang = null */ }
   }
   const ad = adInvitation(minor, "", lang);
   if (!ad) return withAd;
@@ -84,12 +87,12 @@ export async function mediaGate(sb: Sb, userId: string, kind: MediaKind): Promis
     const { data, error } = await sb.rpc("zad_entitlement_status", { p_user: userId });
     if (error) {
       console.error("zad_entitlement_status failed, failing closed:", error.message);
-      return { allowed: false, reply: locked };
+      return { allowed: false, reply: await lockedWording() };
     }
     status = data as Record<string, unknown>;
   } catch (e) {
     console.error("zad_entitlement_status threw, failing closed:", e);
-    return { allowed: false, reply: locked };
+    return { allowed: false, reply: await lockedWording() };
   }
 
   // الباقة المجانية مالهاش صور على تليجرام — رسالة ترقية. الفويس بقى زي التطبيق (قرار المالك ٣/١١): أسئلة
@@ -105,7 +108,7 @@ export async function mediaGate(sb: Sb, userId: string, kind: MediaKind): Promis
     const { data, error } = await sb.rpc("zad_entitlement_consume", { p_user: userId, p_kind: kind });
     if (error) {
       console.error("zad_entitlement_consume failed, failing closed:", error.message);
-      return { allowed: false, reply: locked };
+      return { allowed: false, reply: await lockedWording() };
     }
     const d = data as { allowed?: boolean; reason?: string };
     if (d?.allowed === true) return { allowed: true };
@@ -123,6 +126,6 @@ export async function mediaGate(sb: Sb, userId: string, kind: MediaKind): Promis
     return { allowed: false, reply: await lockedWording() };
   } catch (e) {
     console.error("zad_entitlement_consume threw, failing closed:", e);
-    return { allowed: false, reply: locked };
+    return { allowed: false, reply: await lockedWording() };
   }
 }

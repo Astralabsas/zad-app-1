@@ -116,6 +116,11 @@ Deno.test("6.2 ZAD_SSV_ONLY_ADS مفتوح: بالغ = بادج Ad، قاصر = 
     assertEquals(kid.reply!.includes("إعلان"), false);
     assertEquals(kid.reply!.includes("بترجع لوحدها"), true);
     assertEquals(kid.reply!.includes("ولي الأمر"), false);
+    const down = { rpc: () => Promise.reject(new Error("net")) };
+    for (const kind of ["voice", "scan"] as const) {
+      const r = await mediaGate(down, "u1", kind);
+      assertEquals([r.allowed, r.reply!.includes("إعلان")], [false, false], "a failed read must not show a minor an ad");
+    }
   } finally {
     Deno.env.delete("ZAD_SSV_ONLY_ADS");
   }
