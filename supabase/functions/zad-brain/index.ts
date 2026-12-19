@@ -144,6 +144,7 @@ import { statedFoodTaste } from "../_shared/householdTastes.ts";
 import { commitIntent, confirmEventKey, DUPLICATE_REPLY, type IntentSource, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
 import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
+import { isMinorAccount } from "../_shared/minor.ts";
 import { adInvitation, classifyMessage, lockedReply, quotaExempt } from "./entitlement.ts";
 import { adGateFromEntitlementRow, pgBudgetStore, withBudgetGuard } from "./budgetGuard.ts";
 import { type ChatCharge, openChatCharge, openDailyCapCharge, withChargeSettlement } from "./gate.ts";
@@ -388,8 +389,7 @@ const DAILY_TOKEN_CAP = Number(Deno.env.get("ZAD_AGENT_DAILY_TOKEN_CAP") ?? "200
 // deno-lint-ignore no-explicit-any
 async function adInvitationFor(sb: any, userId: string, text: string, language: unknown) {
   if (adInvitation(false, "") === null) return null;
-  const { data } = await sb.from("family_members").select("role").eq("user_id", userId).eq("role", "child").limit(1);
-  return adInvitation((data ?? []).length > 0, text, typeof language === "string" ? language : null);
+  return adInvitation(await isMinorAccount(sb, userId), text, typeof language === "string" ? language : null);
 }
 
 const PROMISE_DRIFT_PATTERNS: Array<[string, RegExp]> = [
@@ -2517,7 +2517,7 @@ async function handleAgentTurnInLane(
             ? `خلص رصيدي المجاني لليوم. ${adReply}`
             : ad.show
             ? `${ad.badge} — خلص رصيدي المجاني لليوم. ${adReply}`
-            : "خلص رصيدي المجاني لليوم. هيتجدد لوحده بكرة، أو اطلب من ولي الأمر يشترك وتستخدم زاد من غير حدود.",
+            : "خلص رصيدي المجاني لليوم. هيتجدد لوحده بكرة، والاشتراك بيفتح زاد من غير الحد ده.",
           executed: [], proposals: [], tool_attempted: false, rate_limited: true,
           // الكلاينت بيقرا ده عشان يفتح شاشة الإعلانات بدل ما يعرض نص وبس.
           ...(ad && !ad.show ? {} : { needs_ad_credit: true }),

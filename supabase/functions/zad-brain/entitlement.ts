@@ -159,7 +159,7 @@ export function lockedReply(d: EntitlementDecision, tz = "UTC", ad?: AdInvitatio
     : "";
   if (ad && !ad.show) {
     // ZAD_SSV_ONLY_ADS: no ad invitation here (child / care); the limit and the refill time stay.
-    return [need + refill, "", "أو اطلب من ولي الأمر يشترك وتستخدم زاد من غير حدود.", ...(weekly ? [weekly] : [])].join("\n");
+    return [need + refill, "", "والاشتراك بيفتح زاد من غير الحد ده.", ...(weekly ? [weekly] : [])].join("\n");
   }
   const lines = [
     need + refill,
