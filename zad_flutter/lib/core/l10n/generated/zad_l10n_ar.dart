@@ -21511,6 +21511,14 @@ class ZadL10nArSa extends ZadL10nAr {
       'تنبيه الخطر مو شغال. دخّل حد الواطي وحد العالي مثل ما قال دكتورك.';
 
   @override
+  String get choreLoadTitle => 'مين قام بالبيت هذا الأسبوع';
+
+  @override
+  String choreLoadRow(String done, String open) {
+    return '$done خلصت · $open باقية';
+  }
+
+  @override
   String get glNoReadings => 'ما فيه قياسات للحين.';
 
   @override
