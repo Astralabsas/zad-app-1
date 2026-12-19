@@ -202,7 +202,7 @@ Deno.test("relay: hurtful words are held with a calmer wording, and the sender d
     Deno.env.set("ZAD_FAMILY_MESH", "1");
     const held = await send({ text });
     assert(held.r?.startsWith("calmer") && held.r.includes("هات العيش"));
-    assertEquals(relayFailureReply(held.r)?.includes("هات العيش"), true);
+    assertEquals(relayFailureReply(held.r ?? "")?.includes("هات العيش"), true);
     assertEquals([held.log.inserted.length, held.log.telegram.length], [0, 0]);
     const asIs = await send({ text, as_is: true });
     assert(asIs.r?.startsWith("sent"));
