@@ -17264,6 +17264,12 @@ abstract class ZadL10n {
   /// **'شاهد أكتر، خد أكتر'**
   String get adCardMore;
 
+  /// No description provided for @adTestBuildNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده إعلان تجريبي ومابيدّيش مكافأة. المكافأة بتشتغل في نسخة Play.'**
+  String get adTestBuildNote;
+
   /// No description provided for @pricesPrivateRefused.
   ///
   /// In ar, this message translates to:

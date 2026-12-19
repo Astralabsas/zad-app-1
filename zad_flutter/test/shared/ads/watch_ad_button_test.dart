@@ -257,7 +257,13 @@ void main() {
       await tester.tap(_button());
       await tester.pump();
       expect(r.ads.users, <String>['user-1']);
-      expect(find.text('المكافأة في الطريق لرصيدك…'), findsOneWidget);
+      // flutter test is not a release build: the test unit pays nothing.
+      expect(
+        find.text(
+          'ده إعلان تجريبي ومابيدّيش مكافأة. المكافأة بتشتغل في نسخة Play.',
+        ),
+        findsOneWidget,
+      );
       await tester.pump(rewardRereads.last + const Duration(seconds: 1));
       await tester.pump();
       expect(r.balanceReads.length, before + rewardRereads.length);

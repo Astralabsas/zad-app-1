@@ -4656,6 +4656,7 @@
   "adCardTitle": "Watch an ad, get attempts",
   "adCardGives": "This ad gives you {reward}",
   "adCardMore": "Watch more, get more",
+  "adTestBuildNote": "This is a test ad and does not grant a reward. Rewards work in the Play build.",
   "pricesPrivateRefused": "The price for “{item}” was not shared: medicine and health prices are private and are never shown to others.",
   "@pricesPrivateRefused": {
     "placeholders": {

@@ -12,6 +12,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_idle_motion.dart';
@@ -114,7 +115,12 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
     setState(() {
       _busy = false;
       _note = switch (outcome) {
-        RewardedOutcome.earned => 'المكافأة في الطريق لرصيدك…',
+        // Google's test unit never reaches our SSV, so a debug or profile
+        // build cannot be paid: say so rather than promise a balance.
+        RewardedOutcome.earned =>
+          kReleaseMode
+              ? 'المكافأة في الطريق لرصيدك…'
+              : context.l10n.adTestBuildNote,
         RewardedOutcome.dismissed => 'الإعلان اتقفل قبل المكافأة.',
         RewardedOutcome.unavailable => 'مفيش إعلان دلوقتي. جرّب كمان شوية.',
       };

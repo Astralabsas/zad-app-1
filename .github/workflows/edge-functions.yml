@@ -322,6 +322,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/two_hour_quota_ad_ladder_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_reward_by_kind_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_grant_premium_refused_test.sql
+          supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_reward_infers_kind_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/text_ai_allowance_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261231800000_or_measurements.sql supabase/sql/tests/or_measurements_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261231850000_or_measure_weekly_cron.sql supabase/sql/tests/or_measure_cron_test.sql

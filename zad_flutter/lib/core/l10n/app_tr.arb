@@ -2844,6 +2844,7 @@
   "adCardTitle": "Reklam izle, hak kazan",
   "adCardGives": "Bu reklam sana {reward} verir",
   "adCardMore": "Daha çok izle, daha çok kazan",
+  "adTestBuildNote": "Bu bir test reklamıdır ve ödül vermez. Ödüller Play sürümünde çalışır.",
   "pricesPrivateRefused": "“{item}” fiyatı paylaşılmadı: ilaç ve sağlık fiyatları özeldir ve başkalarına asla gösterilmez.",
   "familyLinksMeds": "İlaçlarımı kim görüyor",
   "familyLinksMedsNote": "Sen açana kadar hiç kimse. Yalnızca adları, dozları ve saatleri görürler; stokunu veya harcamanı asla. Özel ilaçlar özel kalır.",
