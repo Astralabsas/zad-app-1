@@ -340,7 +340,9 @@ import { execAwayCover } from "./awayCoverTool.ts";
 import { execCompareTravel } from "./travelCompareTool.ts";
 import { execDelegateRoutine, runRoutineDelegations } from "./routineDelegationTool.ts";
 import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
+import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
+import { deliverDueHandoffs, execRemindMember, supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
 import { handleStoreArrival } from "./storeArrival.ts";
@@ -1858,6 +1860,11 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "compare_travel") return execCompareTravel(input);
   if (name === "delegate_routine") return await execDelegateRoutine(sb, userId, input);
   if (name === "plan_family_day") return await execFamilyDay(sb, userId, input);
+  if (name === "remind_member") {
+    const reply = await execRemindMember(userId, input, supabaseHandoffPort(sb));
+    if (reply.startsWith("scheduled")) ctx.mutationCount++;
+    return reply;
+  }
   if (name === "cover_for_away") return await execAwayCover(sb, userId, input, ctx, scope);
   if (name === "build_affiliate_basket") return await buildAffiliateBasket(sb, userId, input);
   if (name === "log_glucose_reading") return await execLogGlucoseReading(sb, userId, input, snap, ctx, scope);
@@ -5124,10 +5131,12 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
-      if (!attentionCapEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       const sbAtt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      // 8.1: تسليمات وكلاء العيلة المستحقة على نفس نبضة الساعة (خلف ZAD_FAMILY_MESH)، مستقلة عن سقف الانتباه.
+      const handoffs = familyMeshEnabled() ? await deliverDueHandoffs(supabaseDeliveryPort(sbAtt)) : undefined;
+      if (!attentionCapEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off", handoffs }), { headers: CORS_HEADERS });
       const summary = await runAttentionDigest(sbAtt, (userId, title, text) => pushToDevice(sbAtt, userId, title, text, undefined, false, false));
-      return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
+      return new Response(JSON.stringify({ ok: true, ...summary, handoffs }), { headers: CORS_HEADERS });
     }
 
     if (body.action === "run_daily_brain") {
