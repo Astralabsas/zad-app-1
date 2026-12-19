@@ -140,8 +140,17 @@ Deno.test("4.19 cityContext wiring: gated behind ZAD_CITY_CONTEXT=1, privacy-saf
   );
   assertEquals(cand?.key, "city:domestic_trip:2026-12-18");
   assertEquals(cand?.kind, "travel");
-  assertEquals(cand?.text, "أهلاً بيك في الإسكندرية. أظبط لك مواعيد الصلاة والمشاوير على المدينة دي؟");
+  assertEquals(cand?.text, "أهلاً بيك في الإسكندرية. لو جاي فسحة، أقترح لك أماكن أكل وخروج؟");
   assertEquals(cand?.key.includes("الإسكندرية"), false);
+
+  // السبب من الاسم العربي زي ما بيتخزن: عمرة، وحج في أيامه، والمدينة المنورة، وساكن مكة مش معتمر.
+  const textOf = (from: { city: string; country: string }, city: string, at: string) =>
+    cityCandidate({ home: from, nowPlace: { city, country: "SA" }, previous: "home", now: new Date(at) }, envOf({ ZAD_CITY_CONTEXT: "1" }))?.text;
+  assertEquals(textOf(home, "مكة المكرمة", "2026-12-18T10:00:00Z"), "أهلاً بيك في مكة المكرمة. لو جاي عمرة، أمشي معاك في المناسك خطوة بخطوة؟");
+  assertEquals(textOf(home, "مكة", "2026-05-26T10:00:00Z"), "أهلاً بيك في مكة. لو جاي تحج، أمشي معاك في المناسك خطوة بخطوة؟");
+  assertEquals(textOf({ city: "الرياض", country: "SA" }, "المدينة المنورة", "2026-12-18T10:00:00Z"), "أهلاً بيك في المدينة المنورة. أجيب لك مواعيد الصلاة وأماكن الزيارة؟");
+  assertEquals(textOf({ city: "مكة", country: "SA" }, "مكة المكرمة", "2026-12-18T10:00:00Z")?.includes("عمرة") ?? false, false);
+  assertEquals(textOf({ city: "مكة", country: "SA" }, "الرياض", "2026-12-18T10:00:00Z"), "أهلاً بيك في الرياض. أظبط لك مواعيد الصلاة والمشاوير على المدينة دي؟");
 
   assertEquals(
     previousCityStatusFromSends([

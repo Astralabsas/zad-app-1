@@ -6,6 +6,8 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { acceptRate, type KindStats } from "../_shared/acceptRate.ts";
 import type { Candidate, Pick as AwarePick } from "../_shared/awarePick.ts";
 import { type CityState, cityContext, type Place } from "../_shared/cityContext.ts";
+import { tripPurpose } from "./tripPurpose.ts";
+import { tripPurposeLine } from "./tripPurposeLine.ts";
 import { type Card, decisionCard } from "../_shared/decisionCard.ts";
 import { optionImpact, type Option, type Rated } from "../_shared/optionImpact.ts";
 import type { FamilyEvent, Plan } from "../_shared/priorityPlan.ts";
@@ -203,6 +205,14 @@ export function cityCandidate(
   const state = cityContext(input.home, input.nowPlace, input.previous);
   if (!state.changed || !state.line || state.status === "unknown") return null;
 
+  // سبب السفر من المدينة والموسم. بره البلد، سطر شنطة الأدوية وفرق الوقت أهم من سطر الفسحة.
+  const purpose = input.home && input.nowPlace
+    ? tripPurpose(input.home, input.nowPlace, input.now, "Asia/Riyadh")
+    : "unknown";
+  const purposeLine = purpose === "leisure" && state.status === "abroad"
+    ? null
+    : tripPurposeLine(purpose, input.nowPlace?.city ?? "");
+
   const day = input.now.toISOString().slice(0, 10);
   const reasons = state.status === "abroad"
     ? ["انتقال لبلد مختلف عن بلد الإقامة"]
@@ -218,7 +228,7 @@ export function cityCandidate(
   return {
     key: `city:${state.status}:${day}`.slice(0, 55),
     kind: "travel",
-    text: state.line,
+    text: purposeLine ?? state.line,
     value: state.status === "abroad" ? 0.78 : 0.7,
     urgency: state.status === "abroad" ? 0.7 : 0.55,
     confidence: 0.85,

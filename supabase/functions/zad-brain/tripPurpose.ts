@@ -3,6 +3,7 @@
  * يحدد سبب الرحلة (بيت، حج، عمرة، زيارة دينية، ترفيه) بناءً على الموقع والتوقيت.
  */
 
+import { normalizeCity } from "../_shared/cityContext.ts";
 import { hijriDate } from "../_shared/season.ts";
 
 export type TripPurpose = "home" | "pilgrimage_hajj" | "pilgrimage_umrah" | "worship_visit" | "leisure" | "unknown";
@@ -12,11 +13,15 @@ export interface PlaceCtx {
   city: string;
 }
 
+// zad_user_city بيخزن الاسم زي ما المزوّد قاله، وغالباً بالعربي: المفاتيح العربي هنا بعد normalizeCity.
 export const HOLY_CITIES: Readonly<Record<string, "makkah" | "madinah">> = {
   "makkah": "makkah",
   "mecca": "makkah",
   "madinah": "madinah",
   "medina": "madinah",
+  "مكه": "makkah",
+  "مكه المكرمه": "makkah",
+  "مدينه المنوره": "madinah",
 };
 
 export const LEISURE_CITIES: ReadonlySet<string> = new Set([
@@ -32,12 +37,23 @@ export const LEISURE_CITIES: ReadonlySet<string> = new Set([
   "taif",
   "alula",
   "jeddah",
+  "اسكندريه",
+  "ساحل الشمالي",
+  "غردقه",
+  "شرم الشيخ",
+  "عين السخنه",
+  "دهب",
+  "مرسي مطروح",
+  "ابها",
+  "طائف",
+  "علا",
+  "جده",
 ]);
 
 export function tripPurpose(home: PlaceCtx, here: PlaceCtx, now: Date, timeZone: string): TripPurpose {
   // Aliases fold to one name, so a "mecca" resident in "makkah" is home.
   const key = (c: unknown) => {
-    const k = String(c ?? "").trim().toLowerCase();
+    const k = normalizeCity(String(c ?? ""));
     return HOLY_CITIES[k] ?? k;
   };
   const homeCity = key(home?.city);
