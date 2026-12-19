@@ -13381,7 +13381,7 @@ abstract class ZadL10n {
   /// World status card.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =1{حاجة قربت صلاحيتها الأسبوع ده} =2{حاجتين قربت صلاحيتهم الأسبوع ده} few{{count} حاجات قربت صلاحيتها الأسبوع ده} other{{count} حاجة قربت صلاحيتها الأسبوع ده}}'**
+  /// **'{count, plural, =1{1 حاجة قربت صلاحيتها الأسبوع ده} =2{2 حاجتين قربت صلاحيتهم الأسبوع ده} few{{count} حاجات قربت صلاحيتها الأسبوع ده} other{{count} حاجة قربت صلاحيتها الأسبوع ده}}'**
   String wsExpiring7d(int count);
 
   /// World status card.
@@ -26473,6 +26473,300 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)'**
   String get prayerLevelFullHint;
+
+  /// No description provided for @councilTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجلس العيلة'**
+  String get councilTitle;
+
+  /// No description provided for @councilNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل واحد يقول رأيه والقرار يطلع من الكل. محدش بيشوف صوت التاني.'**
+  String get councilNote;
+
+  /// No description provided for @councilOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح مجلس'**
+  String get councilOpen;
+
+  /// No description provided for @councilEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مجلس مفتوح دلوقتي.'**
+  String get councilEmpty;
+
+  /// No description provided for @councilTopicLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السؤال'**
+  String get councilTopicLabel;
+
+  /// No description provided for @councilTopicHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: نروح فين في الإجازة؟'**
+  String get councilTopicHint;
+
+  /// No description provided for @councilOptionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختيار {n}'**
+  String councilOptionLabel(int n);
+
+  /// No description provided for @councilAddOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد اختيار'**
+  String get councilAddOption;
+
+  /// No description provided for @councilDomainLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get councilDomainLabel;
+
+  /// No description provided for @councilDomainGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'عام'**
+  String get councilDomainGeneral;
+
+  /// No description provided for @councilDomainMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوس'**
+  String get councilDomainMoney;
+
+  /// No description provided for @councilDomainHealth.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحة'**
+  String get councilDomainHealth;
+
+  /// No description provided for @councilDurationLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة'**
+  String get councilDurationLabel;
+
+  /// No description provided for @councilDurationHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} ساعة'**
+  String councilDurationHours(int hours);
+
+  /// No description provided for @councilOpenAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get councilOpenAction;
+
+  /// No description provided for @councilLeftDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {n} يوم'**
+  String councilLeftDays(int n);
+
+  /// No description provided for @councilLeftHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {n} ساعة'**
+  String councilLeftHours(int n);
+
+  /// No description provided for @councilLeftMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {n} دقيقة'**
+  String councilLeftMinutes(int n);
+
+  /// No description provided for @councilTimeUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت خلص'**
+  String get councilTimeUp;
+
+  /// No description provided for @councilVoted.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّت {voted} من {members}'**
+  String councilVoted(int voted, int members);
+
+  /// No description provided for @councilWant.
+  ///
+  /// In ar, this message translates to:
+  /// **'عايزه'**
+  String get councilWant;
+
+  /// No description provided for @councilOkay.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادي'**
+  String get councilOkay;
+
+  /// No description provided for @councilNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مناسب'**
+  String get councilNo;
+
+  /// No description provided for @councilVeto.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض تمامًا'**
+  String get councilVeto;
+
+  /// No description provided for @councilVetoClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل الرفض'**
+  String get councilVetoClear;
+
+  /// No description provided for @councilMoreFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات تانية لـ{option}'**
+  String councilMoreFor(String option);
+
+  /// No description provided for @councilChoiceSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{option}: {choice}'**
+  String councilChoiceSemantics(String option, String choice);
+
+  /// No description provided for @councilResolve.
+  ///
+  /// In ar, this message translates to:
+  /// **'احسم'**
+  String get councilResolve;
+
+  /// No description provided for @councilDecided.
+  ///
+  /// In ar, this message translates to:
+  /// **'القرار: {option}'**
+  String councilDecided(String option);
+
+  /// No description provided for @councilNoDecision.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتقفل من غير قرار'**
+  String get councilNoDecision;
+
+  /// No description provided for @councilCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى'**
+  String get councilCancelled;
+
+  /// No description provided for @councilGaveWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكراً إنك اتنازلت، رأيك ليه أولوية المرة الجاية.'**
+  String get councilGaveWay;
+
+  /// No description provided for @councilRateAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'القرار ده نفع؟'**
+  String get councilRateAsk;
+
+  /// No description provided for @councilRateYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه نفع'**
+  String get councilRateYes;
+
+  /// No description provided for @councilRateNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ مانفعش'**
+  String get councilRateNo;
+
+  /// No description provided for @councilRatedYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلنا إنه نفع.'**
+  String get councilRatedYes;
+
+  /// No description provided for @councilRatedNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلنا إنه مانفعش.'**
+  String get councilRatedNo;
+
+  /// No description provided for @councilNeedVotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه محتاجين أصوات: {have} من {need}. استنوا باقي العيلة يصوّتوا.'**
+  String councilNeedVotes(int have, int need);
+
+  /// No description provided for @councilNeedVotesPlain.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه محتاجين أصوات أكتر. استنوا باقي العيلة يصوّتوا.'**
+  String get councilNeedVotesPlain;
+
+  /// No description provided for @councilTie.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصوات متعادلة. افتحوا مجلس جديد باختيارات أقل أو ناقشوها مع بعض.'**
+  String get councilTie;
+
+  /// No description provided for @councilNoAgreement.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش اختيار الكل موافق عليه. افتحوا مجلس جديد باختيارات تانية.'**
+  String get councilNoAgreement;
+
+  /// No description provided for @councilNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مسموح لك تحسم المجلس ده.'**
+  String get councilNotAllowed;
+
+  /// No description provided for @councilClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجلس ده اتقفل.'**
+  String get councilClosed;
+
+  /// No description provided for @councilMinorVeto.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرفض التام للكبار بس. تقدر تقول «مش مناسب».'**
+  String get councilMinorVeto;
+
+  /// No description provided for @councilTooMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندكم مجالس مفتوحة كتير. احسموا واحد الأول.'**
+  String get councilTooMany;
+
+  /// No description provided for @councilBadTopic.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب السؤال في كلمتين على الأقل.'**
+  String get councilBadTopic;
+
+  /// No description provided for @councilBadOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اختيارين على الأقل، من غير تكرار.'**
+  String get councilBadOptions;
+
+  /// No description provided for @councilMinorNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح المجلس للكبار بس.'**
+  String get councilMinorNotAllowed;
+
+  /// No description provided for @councilFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرناش نكمل. جرّب تاني.'**
+  String get councilFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

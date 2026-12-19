@@ -14652,5 +14652,133 @@
   "settingsPrayerModeBody": "مواعيد الصلاة والأذكار والتسبيح. اقفله في أي وقت.",
   "prayerSalahPreBody": "بعد ١٠ دقايق",
   "prayerLevelFullTitle": "مستوى التنبيه الكامل",
-  "prayerLevelFullHint": "صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)"
+  "prayerLevelFullHint": "صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)",
+  "councilTitle": "مجلس العيلة",
+  "councilNote": "كل واحد يقول رأيه والقرار يطلع من الكل. محدش بيشوف صوت التاني.",
+  "councilOpen": "افتح مجلس",
+  "councilEmpty": "مفيش مجلس مفتوح دلوقتي.",
+  "councilTopicLabel": "السؤال",
+  "councilTopicHint": "مثلاً: نروح فين في الإجازة؟",
+  "councilOptionLabel": "الاختيار {n}",
+  "@councilOptionLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "councilAddOption": "زوّد اختيار",
+  "councilDomainLabel": "النوع",
+  "councilDomainGeneral": "عام",
+  "councilDomainMoney": "فلوس",
+  "councilDomainHealth": "صحة",
+  "councilDurationLabel": "المدة",
+  "councilDurationHours": "{hours} ساعة",
+  "@councilDurationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "councilOpenAction": "افتح",
+  "councilLeftDays": "باقي {n} يوم",
+  "@councilLeftDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "councilLeftHours": "باقي {n} ساعة",
+  "@councilLeftHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "councilLeftMinutes": "باقي {n} دقيقة",
+  "@councilLeftMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "councilTimeUp": "الوقت خلص",
+  "councilVoted": "صوّت {voted} من {members}",
+  "@councilVoted": {
+    "placeholders": {
+      "voted": {
+        "type": "int"
+      },
+      "members": {
+        "type": "int"
+      }
+    }
+  },
+  "councilWant": "عايزه",
+  "councilOkay": "عادي",
+  "councilNo": "مش مناسب",
+  "councilVeto": "مرفوض تمامًا",
+  "councilVetoClear": "شيل الرفض",
+  "councilMoreFor": "خيارات تانية لـ{option}",
+  "@councilMoreFor": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "councilChoiceSemantics": "{option}: {choice}",
+  "@councilChoiceSemantics": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      },
+      "choice": {
+        "type": "String"
+      }
+    }
+  },
+  "councilResolve": "احسم",
+  "councilDecided": "القرار: {option}",
+  "@councilDecided": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "councilNoDecision": "اتقفل من غير قرار",
+  "councilCancelled": "اتلغى",
+  "councilGaveWay": "شكراً إنك اتنازلت، رأيك ليه أولوية المرة الجاية.",
+  "councilRateAsk": "القرار ده نفع؟",
+  "councilRateYes": "أيوه نفع",
+  "councilRateNo": "لأ مانفعش",
+  "councilRatedYes": "سجّلنا إنه نفع.",
+  "councilRatedNo": "سجّلنا إنه مانفعش.",
+  "councilNeedVotes": "لسه محتاجين أصوات: {have} من {need}. استنوا باقي العيلة يصوّتوا.",
+  "@councilNeedVotes": {
+    "placeholders": {
+      "have": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "councilNeedVotesPlain": "لسه محتاجين أصوات أكتر. استنوا باقي العيلة يصوّتوا.",
+  "councilTie": "الأصوات متعادلة. افتحوا مجلس جديد باختيارات أقل أو ناقشوها مع بعض.",
+  "councilNoAgreement": "مفيش اختيار الكل موافق عليه. افتحوا مجلس جديد باختيارات تانية.",
+  "councilNotAllowed": "مش مسموح لك تحسم المجلس ده.",
+  "councilClosed": "المجلس ده اتقفل.",
+  "councilMinorVeto": "الرفض التام للكبار بس. تقدر تقول «مش مناسب».",
+  "councilTooMany": "عندكم مجالس مفتوحة كتير. احسموا واحد الأول.",
+  "councilBadTopic": "اكتب السؤال في حرفين على الأقل.",
+  "councilBadOptions": "اكتب اختيارين على الأقل، من غير تكرار.",
+  "councilMinorNotAllowed": "فتح المجلس للكبار بس.",
+  "councilFailed": "ماقدرناش نكمل. جرّب تاني."
 }

@@ -15794,6 +15794,178 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get prayerLevelFullHint =>
       'صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)';
+
+  @override
+  String get councilTitle => 'مجلس العيلة';
+
+  @override
+  String get councilNote =>
+      'كل واحد يقول رأيه والقرار يطلع من الكل. محدش بيشوف صوت التاني.';
+
+  @override
+  String get councilOpen => 'افتح مجلس';
+
+  @override
+  String get councilEmpty => 'مفيش مجلس مفتوح دلوقتي.';
+
+  @override
+  String get councilTopicLabel => 'السؤال';
+
+  @override
+  String get councilTopicHint => 'مثلاً: نروح فين في الإجازة؟';
+
+  @override
+  String councilOptionLabel(int n) {
+    return 'الاختيار $n';
+  }
+
+  @override
+  String get councilAddOption => 'زوّد اختيار';
+
+  @override
+  String get councilDomainLabel => 'النوع';
+
+  @override
+  String get councilDomainGeneral => 'عام';
+
+  @override
+  String get councilDomainMoney => 'فلوس';
+
+  @override
+  String get councilDomainHealth => 'صحة';
+
+  @override
+  String get councilDurationLabel => 'المدة';
+
+  @override
+  String councilDurationHours(int hours) {
+    return '$hours ساعة';
+  }
+
+  @override
+  String get councilOpenAction => 'افتح';
+
+  @override
+  String councilLeftDays(int n) {
+    return 'باقي $n يوم';
+  }
+
+  @override
+  String councilLeftHours(int n) {
+    return 'باقي $n ساعة';
+  }
+
+  @override
+  String councilLeftMinutes(int n) {
+    return 'باقي $n دقيقة';
+  }
+
+  @override
+  String get councilTimeUp => 'الوقت خلص';
+
+  @override
+  String councilVoted(int voted, int members) {
+    return 'صوّت $voted من $members';
+  }
+
+  @override
+  String get councilWant => 'عايزه';
+
+  @override
+  String get councilOkay => 'عادي';
+
+  @override
+  String get councilNo => 'مش مناسب';
+
+  @override
+  String get councilVeto => 'مرفوض تمامًا';
+
+  @override
+  String get councilVetoClear => 'شيل الرفض';
+
+  @override
+  String councilMoreFor(String option) {
+    return 'خيارات تانية لـ$option';
+  }
+
+  @override
+  String councilChoiceSemantics(String option, String choice) {
+    return '$option: $choice';
+  }
+
+  @override
+  String get councilResolve => 'احسم';
+
+  @override
+  String councilDecided(String option) {
+    return 'القرار: $option';
+  }
+
+  @override
+  String get councilNoDecision => 'اتقفل من غير قرار';
+
+  @override
+  String get councilCancelled => 'اتلغى';
+
+  @override
+  String get councilGaveWay =>
+      'شكراً إنك اتنازلت، رأيك ليه أولوية المرة الجاية.';
+
+  @override
+  String get councilRateAsk => 'القرار ده نفع؟';
+
+  @override
+  String get councilRateYes => 'أيوه نفع';
+
+  @override
+  String get councilRateNo => 'لأ مانفعش';
+
+  @override
+  String get councilRatedYes => 'سجّلنا إنه نفع.';
+
+  @override
+  String get councilRatedNo => 'سجّلنا إنه مانفعش.';
+
+  @override
+  String councilNeedVotes(int have, int need) {
+    return 'لسه محتاجين أصوات: $have من $need. استنوا باقي العيلة يصوّتوا.';
+  }
+
+  @override
+  String get councilNeedVotesPlain =>
+      'لسه محتاجين أصوات أكتر. استنوا باقي العيلة يصوّتوا.';
+
+  @override
+  String get councilTie =>
+      'الأصوات متعادلة. افتحوا مجلس جديد باختيارات أقل أو ناقشوها مع بعض.';
+
+  @override
+  String get councilNoAgreement =>
+      'مفيش اختيار الكل موافق عليه. افتحوا مجلس جديد باختيارات تانية.';
+
+  @override
+  String get councilNotAllowed => 'مش مسموح لك تحسم المجلس ده.';
+
+  @override
+  String get councilClosed => 'المجلس ده اتقفل.';
+
+  @override
+  String get councilMinorVeto => 'الرفض التام للكبار بس. تقدر تقول «مش مناسب».';
+
+  @override
+  String get councilTooMany => 'عندكم مجالس مفتوحة كتير. احسموا واحد الأول.';
+
+  @override
+  String get councilBadTopic => 'اكتب السؤال في كلمتين على الأقل.';
+
+  @override
+  String get councilBadOptions => 'اكتب اختيارين على الأقل، من غير تكرار.';
+
+  @override
+  String get councilMinorNotAllowed => 'فتح المجلس للكبار بس.';
+
+  @override
+  String get councilFailed => 'ماقدرناش نكمل. جرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23062,4 +23234,177 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get prayerLevelFullHint =>
       'صوت عند الوقت وتنبيه هادي قبله بـ١٠ دقايق (الفجر يبقى هادي)';
+
+  @override
+  String get councilTitle => 'مجلس الأسرة';
+
+  @override
+  String get councilNote =>
+      'كل واحد يقول رأيه والقرار يخرج من الجميع. لا أحد يرى صوت الآخر.';
+
+  @override
+  String get councilOpen => 'افتح مجلساً';
+
+  @override
+  String get councilEmpty => 'لا يوجد مجلس مفتوح الآن.';
+
+  @override
+  String get councilTopicLabel => 'السؤال';
+
+  @override
+  String get councilTopicHint => 'مثلاً: إلى أين نذهب في الإجازة؟';
+
+  @override
+  String councilOptionLabel(int n) {
+    return 'الاختيار $n';
+  }
+
+  @override
+  String get councilAddOption => 'أضف اختياراً';
+
+  @override
+  String get councilDomainLabel => 'النوع';
+
+  @override
+  String get councilDomainGeneral => 'عام';
+
+  @override
+  String get councilDomainMoney => 'مال';
+
+  @override
+  String get councilDomainHealth => 'صحة';
+
+  @override
+  String get councilDurationLabel => 'المدة';
+
+  @override
+  String councilDurationHours(int hours) {
+    return '$hours ساعة';
+  }
+
+  @override
+  String get councilOpenAction => 'افتح';
+
+  @override
+  String councilLeftDays(int n) {
+    return 'بقي $n يوم';
+  }
+
+  @override
+  String councilLeftHours(int n) {
+    return 'بقي $n ساعة';
+  }
+
+  @override
+  String councilLeftMinutes(int n) {
+    return 'بقي $n دقيقة';
+  }
+
+  @override
+  String get councilTimeUp => 'انتهى الوقت';
+
+  @override
+  String councilVoted(int voted, int members) {
+    return 'صوّت $voted من $members';
+  }
+
+  @override
+  String get councilWant => 'أريده';
+
+  @override
+  String get councilOkay => 'عادي';
+
+  @override
+  String get councilNo => 'غير مناسب';
+
+  @override
+  String get councilVeto => 'مرفوض تماماً';
+
+  @override
+  String get councilVetoClear => 'أزل الرفض';
+
+  @override
+  String councilMoreFor(String option) {
+    return 'خيارات أخرى لـ$option';
+  }
+
+  @override
+  String councilChoiceSemantics(String option, String choice) {
+    return '$option: $choice';
+  }
+
+  @override
+  String get councilResolve => 'احسم';
+
+  @override
+  String councilDecided(String option) {
+    return 'القرار: $option';
+  }
+
+  @override
+  String get councilNoDecision => 'أُغلق دون قرار';
+
+  @override
+  String get councilCancelled => 'أُلغي';
+
+  @override
+  String get councilGaveWay =>
+      'شكراً لتنازلك، رأيك له الأولوية في المرة القادمة.';
+
+  @override
+  String get councilRateAsk => 'هل نفع هذا القرار؟';
+
+  @override
+  String get councilRateYes => 'نعم نفع';
+
+  @override
+  String get councilRateNo => 'لا لم ينفع';
+
+  @override
+  String get councilRatedYes => 'سجّلنا أنه نفع.';
+
+  @override
+  String get councilRatedNo => 'سجّلنا أنه لم ينفع.';
+
+  @override
+  String councilNeedVotes(int have, int need) {
+    return 'ما زلنا نحتاج أصواتاً: $have من $need. انتظروا بقية الأسرة.';
+  }
+
+  @override
+  String get councilNeedVotesPlain =>
+      'ما زلنا نحتاج أصواتاً أكثر. انتظروا بقية الأسرة.';
+
+  @override
+  String get councilTie =>
+      'الأصوات متعادلة. افتحوا مجلساً جديداً بخيارات أقل أو ناقشوها معاً.';
+
+  @override
+  String get councilNoAgreement =>
+      'لا يوجد اختيار يوافق عليه الجميع. افتحوا مجلساً جديداً بخيارات أخرى.';
+
+  @override
+  String get councilNotAllowed => 'غير مسموح لك بحسم هذا المجلس.';
+
+  @override
+  String get councilClosed => 'هذا المجلس مغلق.';
+
+  @override
+  String get councilMinorVeto =>
+      'الرفض التام للكبار فقط. يمكنك قول «غير مناسب».';
+
+  @override
+  String get councilTooMany => 'لديكم مجالس مفتوحة كثيرة. احسموا واحداً أولاً.';
+
+  @override
+  String get councilBadTopic => 'اكتب السؤال بحرفين على الأقل.';
+
+  @override
+  String get councilBadOptions => 'اكتب اختيارين مختلفين على الأقل.';
+
+  @override
+  String get councilMinorNotAllowed => 'فتح المجلس للكبار فقط.';
+
+  @override
+  String get councilFailed => 'تعذر الإكمال. حاول مرة أخرى.';
 }
