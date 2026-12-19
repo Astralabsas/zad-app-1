@@ -1,5 +1,7 @@
 -- On top of the budget_reads chain: what 20261233090000 touches beyond it. Scratch only.
 \set ON_ERROR_STOP on
+-- Same answer as production for EG: view_rpcs_scaffold says UTC, which is a different day from 22:00 to 24:00 UTC.
+create or replace function public.zad_market_timezone(p text) returns text language sql immutable as $$ select 'Africa/Cairo'::text $$;
 create or replace function public.zad_account_timezone(p_user uuid) returns text language sql stable as $$ select 'Africa/Cairo'::text $$;
 create table if not exists public.zad_voice_moments (id uuid primary key default gen_random_uuid(), user_id uuid, moment text, facts jsonb,
   created_at timestamptz default now());

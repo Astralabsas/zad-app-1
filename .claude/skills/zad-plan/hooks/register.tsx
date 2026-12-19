@@ -75,7 +75,8 @@ const bar = (pct: number, n = 16) => {
   return '█'.repeat(filled) + '░'.repeat(n - filled)
 }
 
-/** Every copy of the plan, parsed; the one with the most closed rows is the newest. */
+/** Every copy of the plan, parsed; the one with the most closed rows is the newest.
+ * On a tie main (read last) wins: the local file can be commits behind. */
 async function load($: EngineInterface): Promise<Plan> {
   const copies: Plan[] = []
   const local = `${ROOT}/${REL}`
@@ -85,7 +86,7 @@ async function load($: EngineInterface): Promise<Plan> {
     if (out.exitCode === 0 && out.stdout) copies.push(parsePlan(out.stdout, ref))
   }
   if (copies.length === 0) throw new Error(`${REL} مش لاقيه`)
-  return copies.reduce((best, p) => (count(p, DONE) > count(best, DONE) ? p : best))
+  return copies.reduce((best, p) => (count(p, DONE) >= count(best, DONE) ? p : best))
 }
 
 async function refresh($: EngineInterface): Promise<void> {
