@@ -109,6 +109,16 @@ begin
   perform pg_temp.eq((select assigned_to from public.family_chores where id = k4::uuid), m_kid, 'reassigned stays');
   perform pg_temp.eq((select count(*) from public.zad_away_cover)::int, 0, 'rows deleted anyway');
 
+  -- البديل نفسه غاب مدة أطول: المهمة ترجع لصاحبها الأول في ميعاده هو.
+  update public.family_chores set is_completed = false, assigned_to = m_dad where id = k1::uuid;
+  r := public.zad_away_cover_apply(dad, m_dad, now() + interval '2 days', jsonb_build_array(jsonb_build_object('chore_id', k1, 'to_member', m_sara)));
+  r := public.zad_away_cover_apply(sara, m_sara, now() + interval '20 days', jsonb_build_array(jsonb_build_object('chore_id', k1, 'to_member', m_uncle)));
+  perform pg_temp.eq((r ->> 'ok')::boolean, true, 'helper away too');
+  perform pg_temp.eq((select from_member = m_dad and to_member = m_uncle and returns_at < now() + interval '3 days' from public.zad_away_cover where chore_id = k1::uuid), true, 'chain keeps first owner and date');
+  update public.zad_away_cover set returns_at = now() - interval '1 minute';
+  perform pg_temp.eq(public.zad_away_cover_return(), 1, 'chain returns');
+  perform pg_temp.eq((select assigned_to from public.family_chores where id = k1::uuid), m_dad, 'chain back to first owner');
+
   -- الرجوع بدري: مش أدمن ومش نفسه ⇒ لا؛ الأدمن ونفسه ⇒ ماشي.
   update public.family_chores set is_completed = false, assigned_to = m_dad where id in (k1::uuid, k2::uuid);
   r := public.zad_away_cover_apply(dad, m_dad, until, jsonb_build_array(jsonb_build_object('chore_id', k1, 'to_member', m_sara), jsonb_build_object('chore_id', k2, 'to_member', m_uncle)));

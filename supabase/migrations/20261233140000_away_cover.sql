@@ -28,7 +28,7 @@ begin
             where (p_due_only and returns_at <= now()) or (not p_due_only and from_member = p_member)
             order by chore_id loop
     if exists (select 1 from public.family_chores c
-                where c.id = r.chore_id and not c.is_completed and c.assigned_to = r.to_member)
+                where c.id = r.chore_id and c.is_completed is not true and c.assigned_to = r.to_member)
        and exists (select 1 from public.family_members m where m.id = r.from_member and m.family_id = r.family_id) then
       update public.family_chores set assigned_to = r.from_member where id = r.chore_id;
       v_n := v_n + 1;
@@ -92,8 +92,9 @@ begin
     update public.family_chores set assigned_to = v_tos[v_i] where id = v_ids[v_i];
     insert into public.zad_away_cover (chore_id, family_id, from_member, to_member, returns_at, created_by)
     values (v_ids[v_i], v_me.family_id, p_member, v_tos[v_i], p_until, p_user)
-    on conflict (chore_id) do update set to_member = excluded.to_member, returns_at = excluded.returns_at,
-                                         created_by = excluded.created_by;
+    -- البديل نفسه غاب: المهمة لسه بتاعة صاحبها الأول، فأقرب ميعاد رجوع هو اللي يمشي.
+    on conflict (chore_id) do update set to_member = excluded.to_member, created_by = excluded.created_by,
+                                         returns_at = least(public.zad_away_cover.returns_at, excluded.returns_at);
   end loop;
 
   -- إشعار لكل واحد خد مهام: كام مهمة ولحد إمتى، من غير سبب.
