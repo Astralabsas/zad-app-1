@@ -322,6 +322,15 @@
     "timestamp",
     "user_id"
   ],
+  "zad_away_cover": [
+    "chore_id",
+    "created_at",
+    "created_by",
+    "family_id",
+    "from_member",
+    "returns_at",
+    "to_member"
+  ],
   "zad_crowd_optouts": [
     "opted_out_at",
     "user_id"

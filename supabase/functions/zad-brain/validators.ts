@@ -958,6 +958,16 @@ export const validateFamilyCouncil: Validator = (input, _snap, ctx) => {
   return { ok: true };
 };
 
+export const validateCoverForAway: Validator = (input, _snap, ctx) => {
+  if (once(ctx, "cover_for_away")) return { ok: false, reason: "توزيع واحد في اللفة" };
+  if (!["plan", "apply", "end"].includes(str(input?.action))) return { ok: false, reason: "action لازم plan أو apply أو end" };
+  if (!str(input?.member)) return { ok: false, reason: "member مطلوب" };
+  if (input.action !== "end" && !/^\d{4}-\d{2}-\d{2}$/.test(str(input?.until))) {
+    return { ok: false, reason: "until لازم YYYY-MM-DD" };
+  }
+  return { ok: true };
+};
+
 export const validateAssignDriverTrip: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["assign_driver_trip"] ?? 0) >= 3) {
     return { ok: false, reason: "٣ مشاوير للسائق في المرة بالكتير" };
@@ -1536,6 +1546,7 @@ export const VALIDATORS: Record<string, Validator> = {
   set_family_relation: validateSetFamilyRelation,
   family_council: validateFamilyCouncil,
   assign_driver_trip: validateAssignDriverTrip,
+  cover_for_away: validateCoverForAway,
   build_affiliate_basket: validateBuildAffiliateBasket,
   plan_gathering: validateGathering("plan_gathering"),
   add_gathering_to_list: validateGathering("add_gathering_to_list"),
@@ -1564,7 +1575,7 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "family_council", "assign_driver_trip", "relay_to_partner", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "family_council", "assign_driver_trip", "cover_for_away", "relay_to_partner", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product", "record_care_check",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "start_new_budget_cycle", "confirm_obligation",
@@ -1656,7 +1667,7 @@ export const CHILD_BLOCKED_TOOLS = [
   // كارت التسليم فيه المصروف والمستحقات — حاجة ولي الأمر.
   "handover_card",
   // وضع الأطفال: مفيش ترشيح شرا (بند ٤٩) ولا توجيه سائق (2.6).
-  "find_deals", "where_to_buy", "get_nearby_deals", "suggest_product", "decide_restock", "build_affiliate_basket", "assign_driver_trip",
+  "find_deals", "where_to_buy", "get_nearby_deals", "suggest_product", "decide_restock", "build_affiliate_basket", "assign_driver_trip", "cover_for_away",
   // 5.12: تسجيل قراءة السكر للبالغ لنفسه فقط؛ ولي الأمر يدير الطفل من حسابه.
   "log_glucose_reading",
 ];

@@ -14,6 +14,7 @@ import { bareMoneyLog } from "./forcedLog.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { memberGoalsOn } from "./memberGoalApply.ts";
 import { affiliateBasketEnabled } from "./affiliateBasket.ts";
+import { AWAY_COVER_ASKED, AWAY_COVER_INTENT, awayCoverEnabled } from "./awayCoverTool.ts";
 
 export type SpecialistId = "finance" | "pantry" | "pharmacy" | "family" | "home" | "general";
 
@@ -420,6 +421,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (PAYDAY_CYCLE_INTENT.test(norm)) tools.push("start_new_budget_cycle");
   if (FAMILY_COUNCIL_INTENT.test(norm)) tools.push("family_council");
   if (DRIVER_TRIP_INTENT.test(norm)) tools.push("assign_driver_trip");
+  if (awayCoverEnabled() && (AWAY_COVER_INTENT.test(norm) || (AWAY_COVER_ASKED.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8))) tools.push("cover_for_away");
   if (affiliateBasketEnabled() && AFFILIATE_BASKET_INTENT.test(norm)) tools.push("build_affiliate_basket");
   if (CATEGORY_CAP_INTENT.test(norm)) tools.push("set_category_budget");
   if (MEDICINE_ADD_INTENT.test(norm)) tools.push("add_pharmacy_item");
@@ -627,7 +629,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
-    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "handover_card", "relay_to_partner", "ask_partner_pantry", "set_family_relation",
+    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "cover_for_away", "handover_card", "relay_to_partner", "ask_partner_pantry", "set_family_relation",
     "set_life_circumstance", "end_life_circumstance",
   ],
   home: [
@@ -706,7 +708,8 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
   message?: string,
 ): T[] {
   const basketOn = affiliateBasketEnabled();
-  const visible = (t: T) => basketOn || t.name !== "build_affiliate_basket";
+  const awayOn = awayCoverEnabled();
+  const visible = (t: T) => (basketOn || t.name !== "build_affiliate_basket") && (awayOn || t.name !== "cover_for_away");
   if (specialist === "general") {
     const core = new Set([...GENERAL_CORE_TOOLS, ...extra]);
     return tools.filter((t) => core.has(t.name) && visible(t));
