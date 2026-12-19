@@ -5,11 +5,11 @@
 -- Security invariants:
 --   1. Both `from_user_id` and `to_user_id` cascade on `auth.users(id)` deletion (account purge safe).
 --   2. Strict RLS: only sender (`from_user_id`) and target (`to_user_id`) can read their own handoffs.
---   3. Only authenticated members of the same household — or verified adult co-parents sharing a
---      custody child when `cross_home_child_only = true` — can insert handoffs.
+--   3. A handoff joins members of the same household, or (when `cross_home_child_only = true`) adult
+--      co-parents with an ACTIVE custody schedule, and only about the child of that schedule.
 --   4. Children/minors cannot create financial, medical/health, or alarm overrides for adults
---      (enforced both in RLS and in a BEFORE INSERT/UPDATE trigger guard).
---   5. `service_role` has full access; no open write policies for `public`, `anon`, or `authenticated`.
+--      (enforced in a BEFORE INSERT/UPDATE trigger guard).
+--   5. Only `service_role` writes. `authenticated` can read its own rows and nothing else.
 
 insert into public.zad_server_flags (key, enabled)
 values ('family_mesh', false)
@@ -104,16 +104,18 @@ as $$
       )
   end;
 $$;
-revoke all on function public.zad_handoff_is_minor(uuid, uuid) from public, anon;
-grant execute on function public.zad_handoff_is_minor(uuid, uuid) to authenticated, service_role;
+revoke all on function public.zad_handoff_is_minor(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.zad_handoff_is_minor(uuid, uuid) to service_role;
 
--- Helper: true when two adult users are co-parents sharing a child via zad_custody_children,
--- with `p_from_user_id` acting as an adult caregiver in `p_family_id`.
+-- Helper: true when two adult users are co-parents under an active custody schedule, `p_from_user_id` acts as an
+-- adult caregiver in `p_family_id`, and `p_subject_person_id` is that schedule's child as the sender's home knows it
+-- (by account, or by the name that home wrote).
 -- Checks auth.uid() so authenticated callers can only verify pairs involving themselves.
 create or replace function public.zad_handoff_are_coparents(
   p_family_id uuid,
   p_from_user_id uuid,
-  p_to_user_id uuid
+  p_to_user_id uuid,
+  p_subject_person_id uuid
 )
 returns boolean
 language sql
@@ -129,6 +131,12 @@ as $$
     and exists (
       select 1
       from public.zad_custody_children cc
+      join public.zad_custody_schedules cs
+        on cs.child_id = cc.id and cs.status = 'active'
+      join public.zad_persons p
+        on p.id = p_subject_person_id
+       and p.household_id = p_family_id
+       and p.archived_at is null
       join public.family_members fm_from
         on fm_from.family_id = p_family_id
        and fm_from.user_id = p_from_user_id
@@ -140,10 +148,23 @@ as $$
         (fm_from.family_id = cc.family_a and fm_to.family_id = cc.family_b)
         or (fm_from.family_id = cc.family_b and fm_to.family_id = cc.family_a)
       )
+      and (
+        exists (
+          select 1 from public.family_members kid
+          where kid.id = case when cc.family_a = p_family_id then cc.a_member_id else cc.b_member_id end
+            and (kid.person_id = p.id or kid.user_id = p.linked_user_id)
+        )
+        or (
+          p.kind = 'child'
+          and p.linked_user_id is null
+          and public.zad_person_key(p.display_name)
+            = public.zad_person_key(case when cc.family_a = p_family_id then cc.a_name else cc.b_name end)
+        )
+      )
     );
 $$;
-revoke all on function public.zad_handoff_are_coparents(uuid, uuid, uuid) from public, anon;
-grant execute on function public.zad_handoff_are_coparents(uuid, uuid, uuid) to authenticated, service_role;
+revoke all on function public.zad_handoff_are_coparents(uuid, uuid, uuid, uuid) from public, anon, authenticated;
+grant execute on function public.zad_handoff_are_coparents(uuid, uuid, uuid, uuid) to service_role;
 
 -- Trigger guard: enforce household/co-parent membership, child-override prevention,
 -- cross-home child-only boundary, and immutable fields on update (defense-in-depth even for service writes).
@@ -203,7 +224,7 @@ begin
         raise exception 'handoff_members_not_in_family' using errcode = '42501';
       end if;
     else
-      if not public.zad_handoff_are_coparents(new.family_id, new.from_user_id, new.to_user_id) then
+      if not public.zad_handoff_are_coparents(new.family_id, new.from_user_id, new.to_user_id, new.subject_person_id) then
         raise exception 'handoff_coparent_link_required' using errcode = '42501';
       end if;
     end if;
@@ -242,8 +263,8 @@ create trigger trg_zad_agent_handoffs_guard
 
 alter table public.zad_agent_handoffs enable row level security;
 
-revoke all on public.zad_agent_handoffs from public, anon;
-grant select, insert, update on public.zad_agent_handoffs to authenticated;
+revoke all on public.zad_agent_handoffs from public, anon, authenticated;
+grant select on public.zad_agent_handoffs to authenticated;
 grant select, insert, update, delete on public.zad_agent_handoffs to service_role;
 
 drop policy if exists zad_agent_handoffs_select on public.zad_agent_handoffs;
@@ -252,64 +273,6 @@ create policy zad_agent_handoffs_select
   for select
   to authenticated
   using (
-    from_user_id = auth.uid()
-    or to_user_id = auth.uid()
-  );
-
-drop policy if exists zad_agent_handoffs_insert on public.zad_agent_handoffs;
-create policy zad_agent_handoffs_insert
-  on public.zad_agent_handoffs
-  for insert
-  to authenticated
-  with check (
-    from_user_id = auth.uid()
-    and from_user_id <> to_user_id
-    and (
-      (
-        cross_home_child_only = false
-        and exists (
-          select 1 from public.family_members fm_sender
-          where fm_sender.family_id = zad_agent_handoffs.family_id
-            and fm_sender.user_id = auth.uid()
-        )
-        and exists (
-          select 1 from public.family_members fm_target
-          where fm_target.family_id = zad_agent_handoffs.family_id
-            and fm_target.user_id = zad_agent_handoffs.to_user_id
-        )
-      )
-      or (
-        cross_home_child_only = true
-        and subject_person_id is not null
-        and handoff_kind <> 'alarm_request'
-        and public.zad_handoff_is_cross_home_child_domain(payload->>'domain')
-        and public.zad_handoff_are_coparents(
-          zad_agent_handoffs.family_id,
-          auth.uid(),
-          zad_agent_handoffs.to_user_id
-        )
-      )
-    )
-    and not (
-      public.zad_handoff_is_minor(zad_agent_handoffs.family_id, auth.uid())
-      and not public.zad_handoff_is_minor(zad_agent_handoffs.family_id, zad_agent_handoffs.to_user_id)
-      and (
-        handoff_kind = 'alarm_request'
-        or public.zad_handoff_is_protected_domain(payload->>'domain')
-      )
-    )
-  );
-
-drop policy if exists zad_agent_handoffs_update on public.zad_agent_handoffs;
-create policy zad_agent_handoffs_update
-  on public.zad_agent_handoffs
-  for update
-  to authenticated
-  using (
-    from_user_id = auth.uid()
-    or to_user_id = auth.uid()
-  )
-  with check (
     from_user_id = auth.uid()
     or to_user_id = auth.uid()
   );

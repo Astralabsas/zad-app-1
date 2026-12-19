@@ -42,8 +42,8 @@
   - Columns: `id`, `family_id`, `from_user_id` (`ON DELETE CASCADE`), `to_user_id` (`ON DELETE CASCADE`), `subject_person_id` (`zad_persons`), `handoff_kind` (`reminder` | `appointment_bind` | `alarm_request` | `calm_relay` | `coparent_sync`), `payload jsonb`, `mediation_suggested_text`, `status` (`pending` | `delivered` | `accepted` | `declined` | `expired`), `cross_home_child_only`, `respects_quiet_hours`, `created_at`, `delivered_at`.
   - Registers `zad_server_flags` key `'family_mesh'` = `false`.
 - **Strict RLS + Trigger Guard (`trg_zad_agent_handoffs_guard`):**
-  - Only `from_user_id` and `to_user_id` can `SELECT`/`UPDATE` their own handoffs.
-  - `INSERT` requires same household membership (`family_members`), OR verified adult co-parent custody link (`zad_custody_children`) when `cross_home_child_only = true` with child-only domains (`child_schedule`, `child_medicine`, `child_school`, `child_driver_trip`) and no `alarm_request`.
+  - Only `from_user_id` and `to_user_id` can `SELECT` their own handoffs. Only `service_role` writes.
+  - `INSERT` requires same household membership (`family_members`), OR adult co-parents with an active custody schedule, about that schedule's child only, when `cross_home_child_only = true` with child-only domains (`child_schedule`, `child_medicine`, `child_school`, `child_driver_trip`) and no `alarm_request`.
   - Blocks minors from creating `alarm_request` or financial/medical handoffs targeting adults.
 
 ### B. Family Agent Mesh Module — `supabase/functions/_shared/familyAgentMesh.ts`
