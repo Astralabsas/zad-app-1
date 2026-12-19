@@ -66,9 +66,9 @@ export function manasikStep(input: Record<string, unknown>): string {
     return [...lines, finalLine].join("\n");
   }
 
-  const step = input.step === undefined ? 1 : input.step;
+  const step = input.step === undefined ? 1 : Number(input.step);
 
-  if (typeof step !== "number" || !Number.isInteger(step) || step < 1 || step > n) {
+  if (!Number.isInteger(step) || step < 1 || step > n) {
     return `مرفوض: الخطوات من 1 لـ${n}.`;
   }
 
@@ -80,5 +80,6 @@ export function manasikStep(input: Record<string, unknown>): string {
   return [header, body, footer, finalLine].join("\n");
 }
 
-export const MANASIK_INTENT = /(?<!حجز\s)(?:^|\s)(مناسك|خطوات العمره|خطوات الحج|ازاي اعمل عمره|كيف اعتمر|طريقه العمره|طريقه الحج)(?!م)(?!\s\d)(?:\s|$)/;
-
+// النص متطبّع (ة ⇒ ه). «(?![ء-ي])» عشان «الحجم» ماتتحسبش حج.
+export const MANASIK_INTENT =
+  /مناسك|(خطوات|طريقه) (ال)?(عمره|حج)(?![ء-ي])|(ازاي|كيف) [انب]\S* (ال)?(عمره|حج)(?![ء-ي])|(ازاي|كيف) [انب]\S*عتمر/;
