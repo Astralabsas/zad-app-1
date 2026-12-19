@@ -133,3 +133,11 @@ Deno.test("locale lock: short English messages with TRY/SAR detect as EN and loc
   assertStringIncludes(trBlock, "%100 Türkçe");
   assertStringIncludes(dialectReminder("TR"), "%100 SADECE TÜRKÇE");
 });
+
+Deno.test("someone who writes Arabic is answered in Arabic wherever they live, without a lock", () => {
+  assertEquals(resolveDialect({ text: "سجل خمسين قهوة", country: "TR", currency: "TRY" }), "EG");
+  assertEquals(resolveDialect({ text: "شو صار بدي اعرف", country: "US" }), "LEVANT");
+  assertEquals(resolveDialect({ text: "kahve aldım bugün", country: "TR" }), "TR");
+  assertEquals(resolveDialect({ text: "", country: "TR" }), "TR");
+  assertEquals(resolveDialect({ preferred: "TR", text: "سجل خمسين قهوة", country: "TR" }), "TR");
+});

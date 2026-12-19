@@ -282,7 +282,7 @@ import { occasionDateLabel, occasionMd, occasionNote, type OccasionKind, parseOc
 import { leanTools, promptSizes } from "./promptBudget.ts";
 import { LOAD_TOOLS_NAME, lazyFullSet, lazyTools, requestedTools } from "./lazyTools.ts";
 import { recentOutbound } from "../_shared/outbound.ts";
-import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
+import { customerWords, proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
 
 import { REMEMBER_ABOUT_AND_UNTIL } from "./toolSchemas.ts";
 import { RECURRING_HINT } from "./toolHints.ts";
@@ -3651,11 +3651,12 @@ async function proactiveTitleFor(
 ): Promise<string> {
   let dialect: DialectCode = "EG";
   try {
-    const [{ data: u }, { data: p }] = await Promise.all([
+    const [{ data: u }, { data: p }, words] = await Promise.all([
       sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle(),
       sb.from("zad_customer_profile").select("dialect,dialect_region,city").eq("user_id", userId).maybeSingle(),
+      customerWords(sb, userId),
     ]);
-    dialect = conversationProfile(u?.country, { preferred: p?.dialect, currency: u?.currency, city: p?.city, region: p?.dialect_region }).dialect;
+    dialect = conversationProfile(u?.country, { preferred: p?.dialect, text: words, currency: u?.currency, city: p?.city, region: p?.dialect_region }).dialect;
   } catch { /* القالب الأساسي */ }
   // م٨.٢: نبرة bandit للفرد (صاحب الحساب)، خلف ZAD_BANDIT_TONE (مقفول افتراضياً). أي فشل = القالب الأساسي.
   const tone = banditEnabled((k) => Deno.env.get(k)) ? async (base: string): Promise<string | null> => {
@@ -5715,13 +5716,14 @@ async function handleRequest(req: Request): Promise<Response> {
         return new Response(JSON.stringify({ ok: false, error: "bad_request" }), { status: 400, headers: CORS_HEADERS });
       }
       const sbx = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const [{ data: u }, { data: prof }] = await Promise.all([
+      const [{ data: u }, { data: prof }, words] = await Promise.all([
         sbx.from("zad_users").select("country,currency,name").eq("id", uid).maybeSingle(),
         sbx.from("zad_customer_profile").select("preferred_name,dialect,dialect_region,zad_voice,city").eq("user_id", uid).maybeSingle(),
+        customerWords(sbx, uid),
       ]);
       const urow = u as { country?: string | null; currency?: string | null; name?: string | null } | null;
       const prow = prof as { preferred_name?: string | null; dialect?: string | null; dialect_region?: string | null; zad_voice?: string | null; city?: string | null } | null;
-      const profile = conversationProfile(urow?.country, { preferred: prow?.dialect, currency: urow?.currency, city: prow?.city, region: prow?.dialect_region });
+      const profile = conversationProfile(urow?.country, { preferred: prow?.dialect, text: words, currency: urow?.currency, city: prow?.city, region: prow?.dialect_region });
       const system = explainSystem(body.topic, {
         soul: soulBlock(prow?.zad_voice), dialectBlock: dialectPromptBlock(profile.dialect, profile.region), dialectReminder: dialectReminder(profile.dialect, profile.region),
         customerName: prow?.preferred_name ?? urow?.name ?? null,
@@ -5866,7 +5868,8 @@ async function handleRequest(req: Request): Promise<Response> {
     // agent_actions.source بيقبل daily/event بس (مش chat) في المسار ده.
     const scope: AuditScope = { source: trigger === "daily" ? "daily" : "event", runId };
 
-    const snap = await buildSnapshot(sb, userId);
+    const [snapshot, words] = await Promise.all([buildSnapshot(sb, userId), customerWords(sb, userId)]);
+    const snap = { ...snapshot, dialect_hint_text: words };
     const ctx: RunContext = freshContext(userId);
     const systemPrompt = buildSystemPrompt(snap);
 
