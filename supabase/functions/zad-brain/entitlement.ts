@@ -9,8 +9,7 @@
 //
 // The classification is deliberately a regex and not a model call. Asking a model whether
 // a request is expensive costs a model call, which is the thing being rationed.
-import { classifyFamilyCare } from "../_shared/budgetGuard.ts";
-import { buildAdDisclosure, ssvOnlyAdsEnabled } from "../_shared/ssvAdPolicy.ts";
+import { type AdInvitation, adInvitation } from "../_shared/ssvAdPolicy.ts";
 
 /** What zad_entitlement_consume charges the request against. */
 export type EntitlementKind = "brain" | "scan" | "chat" | "voice";
@@ -171,20 +170,7 @@ export function lockedReply(d: EntitlementDecision, tz = "UTC", ad?: AdInvitatio
   return lines.join("\n");
 }
 
-/** `show:false` = leave the ad invitation out; `badge` = the disclosure that must lead it. null = flag off. */
-export type AdInvitation = { show: boolean; badge: string | null };
-
-/** 6.2 behind ZAD_SSV_ONLY_ADS (off = null = today's text and fields, untouched). Ad only for an adult, outside family care. */
-export function adInvitation(
-  isChild: boolean,
-  text: string,
-  language?: string | null,
-  env?: (n: string) => string | undefined,
-): AdInvitation | null {
-  if (!ssvOnlyAdsEnabled(env)) return null;
-  if (isChild || classifyFamilyCare({ text }).exempt) return { show: false, badge: null };
-  return { show: true, badge: buildAdDisclosure(language).badge };
-}
+export { type AdInvitation, adInvitation };
 
 /** «محاولة واحدة»، «محاولتين»، «٣ محاولات»، «١١ محاولة» — the noun agrees with the count. */
 export function attempts(n: number): string {
