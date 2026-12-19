@@ -919,6 +919,20 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // 4.19: دليل العمرة والحج، نص ثابت خطوة بخطوة.
+    name: "manasik_step",
+    description:
+      "خطوات العمرة أو الحج بنص ثابت متراجع. نادها لما العميل يسأل عن المناسك أو يقول «اللي بعده» وسط الخطوات، وانقل النص زي ما هو من غير ما تزوّد أحكام من عندك.",
+    input_schema: {
+      type: "object",
+      properties: {
+        kind: { type: "string", enum: ["umrah", "hajj"] },
+        step: { description: "رقم الخطوة من 1، أو all لكل الخطوات" },
+      },
+      required: ["kind"],
+    },
+  },
+  {
     name: "family_council",
     description:
       "مجلس العيلة لقرار مشترك: list يعرض الجلسات ورأي العميل، open يفتح جلسة، vote يسجّل رأي العميل نفسه بس، " +

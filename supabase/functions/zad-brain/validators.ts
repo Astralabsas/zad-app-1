@@ -1569,6 +1569,8 @@ export const VALIDATORS: Record<string, Validator> = {
   compare_travel: validateCompareTravel,
   cover_for_away: validateCoverForAway,
   delegate_routine: validateDelegateRoutine,
+  // الرفض بسببه جوه الأداة نفسها.
+  manasik_step: () => ({ ok: true }),
   build_affiliate_basket: validateBuildAffiliateBasket,
   plan_gathering: validateGathering("plan_gathering"),
   add_gathering_to_list: validateGathering("add_gathering_to_list"),
