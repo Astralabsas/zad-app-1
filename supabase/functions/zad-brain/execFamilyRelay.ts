@@ -1,5 +1,6 @@
 // execFamilyRelay.ts — أداتين العقل لشريك العيلة (E24.1b، docs/agent/E24_PHASE1_SPEC.md):
-//   relay_to_partner { to, text }   ⇒ رسالة في شات العيلة (+ تليجرام الشريك لو متربط).
+//   relay_to_partner { to, text }   ⇒ رسالة في شات العيلة (+ تليجرام الشريك لو متربط). كلام جارح ⇒ calmer: اقتراح
+//     صيغة أهدى من غير إرسال، وصاحب الرسالة يختار (as_is = يبعت كلامه زي ما هو). ورا ZAD_FAMILY_MESH.
 //   ask_partner_pantry { to, item } ⇒ available | missing | not_allowed (موافقة 'pantry' من الشريك).
 // السيرفر هو الباب الوحيد: التطبيق والبوت بيوصلوا هنا من agent_turn. القرار في _shared/familyRelay.ts (خالص).
 // الـI/O ورا RelayPort عشان التست يشتغل من غير قاعدة بيانات.
@@ -10,6 +11,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
   decideRelay, type FamilyPartner, type PantryRow, pantryAnswer, type PartnerResolution, RELAY_DAILY_CAP, resolvePartner,
 } from "../_shared/familyRelay.ts";
+import { familyMeshEnabled, suggestCalmMediation } from "../_shared/familyAgentMesh.ts";
 
 export const RELAY_TEXT_MAX = 500;
 
@@ -102,6 +104,13 @@ async function relayOne(
   if (d === "no_partner" || d === "ambiguous") return describe(resolution);
   if (d === "capped") return "capped: وصلت للحد اليومي لرسايل العيلة — قول للعميل يكلمه بنفسه أو يستنى بكرة.";
   if (d !== "send" || resolution.kind !== "ok") return NOT_ALLOWED_PANTRY;
+  if (familyMeshEnabled() && input?.as_is !== true) {
+    const calm = suggestCalmMediation(text);
+    if (calm.flagged) {
+      return `calmer: ماتبعتتش لسه. الكلام ممكن يجرح. اعرض على العميل الصيغة دي: «${calm.suggestedText}» واسأله: ` +
+        "يبعتها، ولا يبعت كلامه زي ما هو (وقتها نادي الأداة بـas_is=true)، ولا يلغي. ماتختارش عنه.";
+    }
+  }
   const partner = resolution.partner;
   const surprise = isSurprise(text);
   if (surprise && spoilsSurprise(text, [String(input.to), partner.alias, partner.label, ...(partner.aliases ?? [])])) {
@@ -135,6 +144,9 @@ export function relayFailureReply(result: string): string | null {
     return `الرسالة **لسه مااتبعتتش**: تقصد مين${names ? ` — ${names}` : ""}؟`;
   }
   if (result.startsWith("no_partner")) return "الرسالة **لسه مااتبعتتش**: مش لاقي الشخص ده في عيلتك على زاد. قولّي اسمه زي ما هو مكتوب في العيلة.";
+  if (result.startsWith("calmer")) {
+    return `الرسالة **لسه مااتبعتتش**: الكلام ممكن يجرح. أبعتها كده: «${/«(.+?)»/.exec(result)?.[1] ?? ""}»، ولا زي ما كتبتها، ولا ألغيها؟`;
+  }
   if (result.startsWith("surprise")) return "الرسالة **لسه مااتبعتتش**: دي عن المفاجأة ورايحة لصاحبها نفسه. أبعتها لمين؟";
   if (result.startsWith("capped")) return "الرسالة **لسه مااتبعتتش**: وصلنا لحد رسايل العيلة النهارده، كلّمه إنت أو نبعتها بكرة.";
   if (result.startsWith("العميل مش في عيلة")) return "الرسالة **لسه مااتبعتتش**: لسه مفيش عيلة مربوطة بحسابك. ضيف الشخص من «العيلة» في التطبيق وبعدها أوصّله أي رسالة.";

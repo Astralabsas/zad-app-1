@@ -1,6 +1,6 @@
 // E24.1b — أداتين الشريك: غير مسموح، سقف، ambiguous، إرسال، ومفيش تسريب في المخزون.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { execFamilyRelay, supabaseRelayPort, type RelayPort } from "./execFamilyRelay.ts";
+import { execFamilyRelay, relayFailureReply, supabaseRelayPort, type RelayPort } from "./execFamilyRelay.ts";
 import { RELAY_DAILY_CAP, type FamilyPartner } from "../_shared/familyRelay.ts";
 import { CHAT_TOOLS } from "./index.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -189,4 +189,29 @@ Deno.test("relay: a surprise is refused for the person it is about, and the rest
   assertEquals(log.own.map((x) => x.to_user), ["u-ahmed"]);
   // التهنئة نفسها مسموحة.
   assert((await execFamilyRelay("relay_to_partner", "u", { to: "ماما", text: "عيد ميلاد سعيد يا ماما" }, p))?.startsWith("sent"));
+});
+
+Deno.test("relay: hurtful words are held with a calmer wording, and the sender decides", async () => {
+  const text = "انت دايماً بتنسى، هات العيش";
+  const send = async (input: Record<string, unknown>) => {
+    const { p, log } = port();
+    return { r: await execFamilyRelay("relay_to_partner", "u", { to: "ماما", ...input }, p), log };
+  };
+  const before = Deno.env.get("ZAD_FAMILY_MESH");
+  try {
+    Deno.env.set("ZAD_FAMILY_MESH", "1");
+    const held = await send({ text });
+    assert(held.r?.startsWith("calmer") && held.r.includes("هات العيش"));
+    assertEquals(relayFailureReply(held.r)?.includes("هات العيش"), true);
+    assertEquals([held.log.inserted.length, held.log.telegram.length], [0, 0]);
+    const asIs = await send({ text, as_is: true });
+    assert(asIs.r?.startsWith("sent"));
+    assertEquals(asIs.log.inserted[0].message, text);
+    assert((await send({ text: "هات العيش وانت جاي" })).r?.startsWith("sent"));
+    Deno.env.delete("ZAD_FAMILY_MESH");
+    assert((await send({ text })).r?.startsWith("sent"));
+  } finally {
+    if (before === undefined) Deno.env.delete("ZAD_FAMILY_MESH");
+    else Deno.env.set("ZAD_FAMILY_MESH", before);
+  }
 });
