@@ -40,7 +40,7 @@ import { askedNewcomerKeys, doseTimesQuestions, isNewcomer, NEWCOMER_HOURS, newc
 import { attentionBudget, type CircumstanceMode, loadCircumstance } from "./circumstances.ts";
 import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
 import { eventAhead, eventAheadQuestion, ramadanPrep, SEASON_ASK_DAYS, TRAVEL_ASK_DAYS, type EventAhead } from "./eventAhead.ts";
-import { giftOccasion, giftSuggestion, occasionDateLabel, occasionFromNote, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
+import { giftOccasion, giftSuggestion, occasionDateLabel, occasionFromNote, occasionPlanAsk, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
 import { type AskHistory, askHistory, LEDGER_DAYS, mayAsk, occasionAskKey, profileAskKey } from "./askedLedger.ts";
 import { type CadenceAppointment, type ReplyCadence, replyCadence, replyCadenceMomentLine } from "./replyCadence.ts";
 import { commissionUrl } from "../_shared/commissionLinks.ts";
@@ -1875,19 +1875,26 @@ export async function morningFacts(
   // يوم القبض سؤال بداية: مرة واحدة للأبد من أي قناة (zad_cold_start_asks). قراية فشلت = اتسأل.
   const coldAsked = await loadColdStartAsked(sb, userId);
   const payDayAsked = !coldAsked || coldAsked.includes("pay_day");
-  const ask = profile === undefined || !asked || quiet || gift || bigEvent || followUp
+  // عيد ميلاد حد بعد ١٠ أيام: «نجهّز مفاجأة؟» (occasionPlan.ts). يوم واحد بس في السنة، فقبل الملف والفضول.
+  const party = quiet || gift || bigEvent || followUp ? null : occasionPlanAsk(occasionRows, local.date, selfNamesOf(profile));
+  const ask = profile === undefined || !asked || quiet || gift || bigEvent || followUp || party
     ? null
     : dailyQuestion(profile, local.date, (field) =>
       !(field === "pay_day" && payDayAsked) && mayAsk(profileAskKey(field), asked, nowMs));
   // الملف كامل ⇒ الخانة فاضية لحاجة زاد لاحظها في حساباته (curiosity.ts). سؤال واحد في اليوم في الحالتين.
   // الملف كامل ⇒ سؤال عن مناسبة ناقصة والفضول بيتبادلوا يوم بيوم؛ اللي عنده حاجة ياخد اليوم لو التاني فاضي.
-  const occasionAsk = profile === undefined || !asked || ask || gift || bigEvent || followUp || quiet
+  const occasionAsk = profile === undefined || !asked || party || ask || gift || bigEvent || followUp || quiet
     ? null
     : occasionQuestion(occasionRows, people, local.date, (who) => mayAsk(occasionAskKey(who), asked, nowMs), selfNamesOf(profile));
   const occasionDay = Math.floor(Date.parse(`${local.date}T00:00:00Z`) / 86_400_000) % 2 === 0;
   // «دول نفس الحاجة؟» (productIdentity.ts) قبل الفضول العادي: من غير اسم واحد للصنف مفيش معدل
   // استهلاك ولا «هيخلص إمتى؟». نفس الخانة ونفس الشروط — سؤال واحد في اليوم.
-  const curious = profile === undefined || ask || gift || bigEvent || followUp || (occasionAsk && occasionDay) || !attentionBudget(circumstance.mode).curiosity
+  const curious = party
+    ? {
+      key: `occasion_plan:${party.for}:${local.date}`, kind: "occasion_plan" as const, question: party.question, tool: "plan_occasion", transaction_id: undefined,
+      record: `وافق ⇒ plan_occasion بـperson = ${party.for}. رفض ⇒ سيبها.`,
+    }
+    : profile === undefined || ask || gift || bigEvent || followUp || (occasionAsk && occasionDay) || !attentionBudget(circumstance.mode).curiosity
     ? null
     : (await sameProductAsk(sb, userId)) ?? await curiosityQuestion(sb, userId, Date.parse(dayStart));
   const askOccasion = !curious && occasionAsk ? occasionAsk : null;

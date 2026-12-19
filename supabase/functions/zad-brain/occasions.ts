@@ -114,12 +114,26 @@ export function giftOccasion(
   return anniversary ? { ...anniversary, for: other(anniversary) ? anniversary.for : null } : null;
 }
 
+/** قبلها بكام يوم بيتسأل «نجهّزله حاجة مع العيلة؟»: وقت يكفي هدية ومفاجأة، قبل عرض حجز المبلغ بتاع الـ٣ أيام. */
+export const OCCASION_PLAN_DAYS = 10;
+
+/** عيد ميلاد حد تاني بعد ١٠ أيام ⇒ سؤال الصبح. عيد ميلاد العميل نفسه لأ. */
+export function occasionPlanAsk(
+  rows: readonly OccasionRow[], localDate: string, selfNames: readonly string[] = [],
+): { for: string; md: string; question: string } | null {
+  const r = rows.find((o) => o.occasion === "birthday" && o.occasion_for !== null && !notAnotherPerson(o.occasion_for, selfNames) &&
+    daysUntilOccasion(o.occasion_md, localDate) === OCCASION_PLAN_DAYS);
+  return r
+    ? { for: r.occasion_for!, md: r.occasion_md, question: `عيد ميلاد ${r.occasion_for} بعد ${OCCASION_PLAN_DAYS} أيام. نجهّز مفاجأة مع العيلة؟` }
+    : null;
+}
+
 /**
  * كيانات person فيها أحياناً العميل نفسه والمساعد (اتقاس ٨/١١ على حساب المالك: «العميل» و«زاد» و«ميرو»)، فخرج
  * «عيد ميلاد زاد امتى؟». دول مش ناس بيتسأل عن عيد ميلادهم.
  */
 const NOT_PEOPLE = new Set(["العميل", "العميله", "زاد", "زادو", "انا", "نفسي", "انت", "انتي"]);
-function nameKey(name: string): string {
+export function nameKey(name: string): string {
   return name.trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").toLowerCase();
 }
 function notAnotherPerson(name: string, selfNames: readonly string[]): boolean {
