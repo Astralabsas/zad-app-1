@@ -3036,6 +3036,7 @@
   "guardEventsErrorTitle": "Couldn't load the refusals",
   "guardEventsErrorBody": "Pull down to try again.",
   "settingsGuardEventsSubtitle": "What Zad refused to write, and why",
+  "settingsBrainHealthSubtitle": "Whether Zad is working as it should, and what is stuck",
   "guardReason_item_not_found": "This record isn’t in your account",
   "guardReason_member_not_found": "That person isn’t in your household",
   "guardReason_name_invalid": "The item name must be 2 to 120 characters",

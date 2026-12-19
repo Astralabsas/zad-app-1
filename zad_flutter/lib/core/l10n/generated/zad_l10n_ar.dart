@@ -7462,6 +7462,10 @@ class ZadL10nAr extends ZadL10n {
   String get settingsGuardEventsSubtitle => 'اللي زاد رفض يكتبه، وأسباب الرفض';
 
   @override
+  String get settingsBrainHealthSubtitle =>
+      'هل زاد شغال زي ما لازم، وإيه اللي واقف';
+
+  @override
   String get guardReason_item_not_found => 'السجل ده مش موجود عندك';
 
   @override
@@ -19070,6 +19074,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get settingsGuardEventsSubtitle => 'اللي رفض زاد يكتبه، وأسباب الرفض';
+
+  @override
+  String get settingsBrainHealthSubtitle =>
+      'هل زاد يشتغل كما ينبغي، وايش المتعطل';
 
   @override
   String get guardReason_item_not_found => 'السجل هذا مو موجود عندك';

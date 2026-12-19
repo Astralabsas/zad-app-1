@@ -2077,6 +2077,7 @@
   "guardEventsErrorTitle": "Retler yüklenemedi",
   "guardEventsErrorBody": "Tekrar denemek için aşağı çek.",
   "settingsGuardEventsSubtitle": "Zad neyi yazmayı reddetti ve neden",
+  "settingsBrainHealthSubtitle": "Zad olması gerektiği gibi çalışıyor mu, ne takılı kaldı",
   "guardReason_item_not_found": "Bu kayıt hesabında yok",
   "guardReason_member_not_found": "Bu kişi hanenizde değil",
   "guardReason_name_invalid": "Ürün adı 2 ile 120 karakter arasında olmalı",
