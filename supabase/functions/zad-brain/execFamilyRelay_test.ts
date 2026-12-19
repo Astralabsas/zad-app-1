@@ -191,6 +191,24 @@ Deno.test("relay: a surprise is refused for the person it is about, and the rest
   assert((await execFamilyRelay("relay_to_partner", "u", { to: "ماما", text: "عيد ميلاد سعيد يا ماما" }, p))?.startsWith("sent"));
 });
 
+Deno.test("relay: one message to several people lands in the family chat once", async () => {
+  const { p, log } = port({ partners: [mama, ahmed, ali] });
+  const r = await execFamilyRelay("relay_to_partner", "u", { to: "أحمد، ماما، علي", text: "الغدا جاهز" }, p);
+  assert(r?.startsWith("sent لـأحمد، ماما، علي"), r);
+  assertEquals(log.inserted.length, 1);
+  assertEquals(log.telegram.length, 1);
+  // لو الإدخال فشل ماحدش بيتقال عليه «اتبعتت».
+  assert(!(await execFamilyRelay("relay_to_partner", "u", { to: "أحمد، علي", text: "x" }, port({ partners: [ahmed, ali], insertErr: "boom" }).p))?.startsWith("sent"));
+});
+
+Deno.test("relay: punctuation after the name does not let a surprise through", async () => {
+  for (const text of ["مفاجأة لأحمد!", "عيد ميلاد أحمد، ماتقولوش", "سربرايز لأحمد؟"]) {
+    const { p, log } = port();
+    assert((await execFamilyRelay("relay_to_partner", "u", { to: "أحمد", text }, p))?.startsWith("surprise"), text);
+    assertEquals(log.own.length + log.inserted.length, 0);
+  }
+});
+
 Deno.test("relay: hurtful words are held with a calmer wording, and the sender decides", async () => {
   const text = "انت دايماً بتنسى، هات العيش";
   const send = async (input: Record<string, unknown>) => {
