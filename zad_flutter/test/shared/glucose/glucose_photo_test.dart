@@ -70,7 +70,7 @@ Future<_Controller> _pump(WidgetTester tester, MeterRead? read) async {
       overrides: [
         ...quietOrbOverrides,
         glucoseControllerProvider.overrideWith(() => controller),
-        receiptCameraProvider.overrideWithValue(_Camera()),
+        meterCameraProvider.overrideWithValue(_Camera()),
         meterScanProvider.overrideWithValue((_) async => read),
       ],
       child: MaterialApp(
@@ -140,5 +140,13 @@ void main() {
     await tester.pump();
     expect(find.text(zadL10nArabic.glSaveFailed), findsOneWidget);
     expect(c.meals, 1);
+  });
+
+  test('the meter camera is sharper than the receipt one', () {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final cam = c.read(meterCameraProvider) as ImagePickerCamera;
+    expect(cam.edge, greaterThan(ImagePickerCamera.maxEdge));
+    expect(cam.jpegQuality, greaterThan(ImagePickerCamera.quality));
   });
 }

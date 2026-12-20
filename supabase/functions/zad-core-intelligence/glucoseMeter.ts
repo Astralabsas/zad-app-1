@@ -8,7 +8,8 @@
 export const METER_PROMPT = "You read the screen of a blood glucose meter in a photo. TRANSCRIBE ONLY what the screen shows. " +
   "`value` = the main glucose number, or null. `unit` = \"mg/dL\" or \"mmol/L\" ONLY if printed on the screen or the meter, else null. " +
   "`time` = HH:MM 24-hour ONLY if shown on the screen, else null. `legible` = false when the number is blurred, cut, glared " +
-  "or you are not certain of every digit. Never guess, never explain, never advise. " +
+  "or you are not certain of every digit. The digits are often seven-segment LCD: read each segment carefully. " +
+  "A screen showing HI, LO or an error code has no number: value null. Never guess, never explain, never advise. " +
   "Return ONLY JSON: {\"value\":null,\"unit\":null,\"time\":null,\"legible\":false}";
 
 export interface MeterReading {
@@ -17,14 +18,25 @@ export interface MeterReading {
   time: string | null;
 }
 
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+/** 120, "120", "7,2", "٧٫٢" -> number; anything else (HI, LO, Err) -> null. */
+function meterNumber(v: unknown): number | null {
+  if (typeof v === "number") return v;
+  if (typeof v !== "string") return null;
+  const t = v.trim().replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d))).replace(/[,٫]/g, ".");
+  return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+}
+
 export function normalizeMeterReading(raw: unknown): MeterReading | null {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  if (r.legible !== true) return null;
-  const value = typeof r.value === "number" ? r.value : null;
+  // Only an explicit "not legible" refuses; a model that leaves the flag out but gave a number is still confirmed by the patient.
+  if (r.legible === false || r.legible === "false") return null;
+  const value = meterNumber(r.value);
   if (value === null || !Number.isFinite(value) || value <= 0 || value > 1500) return null;
-  const u = typeof r.unit === "string" ? r.unit.toLowerCase().replace(/\s/g, "") : "";
+  const u = typeof r.unit === "string" ? r.unit.toLowerCase().replace(/[\s_]/g, "") : "";
   const time = typeof r.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time) ? r.time : null;
-  return { value, unit: u === "mg/dl" ? "mg_dl" : u === "mmol/l" ? "mmol_l" : null, time };
+  return { value, unit: u.startsWith("mg") ? "mg_dl" : u.startsWith("mmol") ? "mmol_l" : null, time };
 }
 
 export async function readGlucoseMeter(opts: {
