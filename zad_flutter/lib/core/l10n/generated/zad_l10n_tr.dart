@@ -16252,4 +16252,62 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get twoOkWaiting =>
       'Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor.';
+
+  @override
+  String get acctMyDetails => 'Bilgilerim';
+
+  @override
+  String get acctMyDetailsSub => 'Ad, fotoğraf, aile ve hedefler';
+
+  @override
+  String get acctSubscription => 'Abonelik ve haklar';
+
+  @override
+  String get acctSubscriptionSub => 'Planın, avantajların ve haklarının';
+
+  @override
+  String get acctNotifications => 'Bildirimler ve izinler';
+
+  @override
+  String get acctNotificationsSub => 'Asistan uyarıları ve Telegram botu';
+
+  @override
+  String get acctPrivacy => 'Gizlilik ve güvenlik';
+
+  @override
+  String get acctPrivacySub => 'Zad\'ın bildikleri, verilerin ve hesabı silme';
+
+  @override
+  String get acctKnow => 'Zad\'ı tanı';
+
+  @override
+  String get acctKnowSub => 'Tanıtım videosu, tur ve yardım';
+
+  @override
+  String get acctSettingsSub =>
+      'Dil, bölge, ana sayfa görünümü ve daha fazlası';
+
+  @override
+  String get acctGroupGoals => 'Hedeflerim ve başarılarım';
+
+  @override
+  String get acctGroupAlerts => 'Uyarılar';
+
+  @override
+  String get acctGroupKnows => 'Zad\'ın bildikleri';
+
+  @override
+  String get acctGroupData => 'Verilerin';
+
+  @override
+  String get acctGroupLearn => 'İzle ve öğren';
+
+  @override
+  String get acctGroupHelp => 'Yardım';
+
+  @override
+  String get acctGroupApp => 'Uygulama';
+
+  @override
+  String get acctAllSettings => 'Tüm ayarlar';
 }
