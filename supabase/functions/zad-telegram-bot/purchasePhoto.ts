@@ -140,6 +140,10 @@ export function receiptItemsText(
     if (rows.length >= PURCHASE_LINES_MAX) break;
   }
   if (rows.length === 0) return "";
+  // تليجرام بيرفض أي رسالة فوق ٤٠٩٦ حرف، وساعتها أزرار التأكيد بتضيع مع الرد: الباقي بيتقال عدده.
+  let shown = rows.length;
+  while (rows.slice(0, shown).join("\n").length > 2800) shown--;
+  if (shown < rows.length) rows.splice(shown, rows.length, `… و${rows.length - shown} صنف كمان`);
   return [...rows, ...(total ? [`الإجمالي: ${total} ${currency}`] : [])].join("\n");
 }
 

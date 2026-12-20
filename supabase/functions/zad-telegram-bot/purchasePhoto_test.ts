@@ -97,3 +97,9 @@ Deno.test("receiptItemsText lists the printed items with prices and the total, a
   assertEquals(text, "• لبن × 2 — 30 ج.م\n• عيش\nالإجمالي: 75.5 ج.م");
   assertEquals(receiptItemsText([], 10, "ج.م"), "");
 });
+
+Deno.test("receiptItemsText keeps a long receipt inside Telegram's limit, with the total and the count left out", () => {
+  const text = receiptItemsText(Array.from({ length: 100 }, () => ({ name: "ص".repeat(80), price: 5 })), 500, "ج.م");
+  assert(text.length < 3000, String(text.length));
+  assert(/… و\d+ صنف كمان\nالإجمالي: 500 ج\.م$/.test(text));
+});
