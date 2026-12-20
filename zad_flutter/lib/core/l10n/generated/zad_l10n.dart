@@ -7090,6 +7090,18 @@ abstract class ZadL10n {
   /// **'منتهي الصلاحية'**
   String get pantryExpired;
 
+  /// Pantry row: days until the item runs out at the home's rate.
+  ///
+  /// In ar, this message translates to:
+  /// **'يخلص خلال {days} يوم'**
+  String pantryRunsOutIn(int days);
+
+  /// Pantry row: at the home's rate the item is used up; ask to confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفروض خلص'**
+  String get pantryShouldBeOut;
+
   /// Pantry: days until expiry.
   ///
   /// In ar, this message translates to:

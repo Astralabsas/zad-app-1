@@ -16,6 +16,7 @@ import 'package:zad/shared/inventory/application/pantry_controller.dart'
     as pantry;
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/data/household_members.dart';
+import 'package:zad/shared/inventory/data/pantry_learning.dart';
 import 'package:zad/shared/inventory/data/product_names_repository.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/inventory_rules.dart';
@@ -156,10 +157,14 @@ void main() {
       bool ads = false,
       ProductMerge? merge,
       ProductNotSame? notSame,
+      List<PantryLearningRow> learning = const <PantryLearningRow>[],
     }) => tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          pantryLearningViewProvider.overrideWithValue(
+            PantryLearningView(learning),
+          ),
           adsAllowedProvider.overrideWithValue(ads),
           if (merge != null) productMergeProvider.overrideWithValue(merge),
           if (notSame != null)
@@ -217,6 +222,28 @@ void main() {
           expect(top - bottom, greaterThanOrEqualTo(32));
         }
       }
+    });
+
+    testWidgets('what runs out first is first, and the row says when', (
+      tester,
+    ) async {
+      PantryLearningRow row(InventoryItem i, double days) => PantryLearningRow(
+        itemId: i.id,
+        itemName: i.itemName,
+        daysLeft: days,
+        stagnant: false,
+        ask: false,
+      );
+      await pump(tester, learning: [row(milk, 30), row(rice, 0)]);
+      expect(
+        tester.getTopLeft(find.text('أرز')).dy,
+        lessThan(tester.getTopLeft(find.text('لبن')).dy),
+      );
+      expect(find.textContaining('المفروض خلص'), findsOneWidget);
+      expect(find.textContaining('يخلص خلال'), findsNothing);
+
+      await pump(tester, learning: [row(rice, 2.4)]);
+      expect(find.textContaining('يخلص خلال 3 يوم'), findsOneWidget);
     });
 
     testWidgets('a category chip keeps only its rows', (tester) async {

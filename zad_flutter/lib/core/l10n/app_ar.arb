@@ -3152,6 +3152,10 @@
   "@pantryExpired": {
     "description": "Pantry: item past its date."
   },
+  "pantryRunsOutIn": "يخلص خلال {days} يوم",
+  "@pantryRunsOutIn": {"description": "Pantry row: days until the item runs out at the home's rate.", "placeholders": {"days": {"type": "int"}}},
+  "pantryShouldBeOut": "المفروض خلص",
+  "@pantryShouldBeOut": {"description": "Pantry row: at the home's rate the item is used up; ask to confirm."},
   "pantryDaysLeft": "باقي {days} يوم",
   "@pantryDaysLeft": {
     "description": "Pantry: days until expiry.",

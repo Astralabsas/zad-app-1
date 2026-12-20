@@ -13,6 +13,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart' show mergeSort;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -62,6 +63,9 @@ import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 // l10n: data-begin
+/// A row says when it runs out once it is this close (days).
+const double kPantryRunsOutSoon = 7;
+
 /// Kotlin's stored units — **data** written to `zad_inventory.unit`.
 const List<String> kPantryUnits = <String>[
   'حبة',
@@ -315,6 +319,14 @@ class _PantryViewState extends ConsumerState<PantryView> {
                 i.itemName.toLowerCase().contains(_query.toLowerCase())))
           i,
     ];
+    // What runs out first comes first; no estimate keeps its place (stable).
+    final learning = ref.watch(pantryLearningViewProvider);
+    mergeSort(
+      filtered,
+      compare: (a, b) => (learning.daysLeftOf(a) ?? double.infinity).compareTo(
+        learning.daysLeftOf(b) ?? double.infinity,
+      ),
+    );
 
     // The list as stock: a staple's brands under one header with the house
     // total, then its rows; everything else one row each.
@@ -372,8 +384,8 @@ class _PantryViewState extends ConsumerState<PantryView> {
               today: today,
               grouped: rows[i].$3,
               necessity: necessityOf(rows[i].$1!, essential),
-              onConsume: () =>
-                  unawaited(controller.adjust(rows[i].$1!.id, -1)),
+              runsOutIn: learning.daysLeftOf(rows[i].$1!),
+              onConsume: () => unawaited(controller.adjust(rows[i].$1!.id, -1)),
               onRestock: () => unawaited(controller.adjust(rows[i].$1!.id, 1)),
               onEdit: () =>
                   unawaited(showEditPantrySheet(context, rows[i].$1!)),
@@ -728,10 +740,14 @@ class _StockRow extends StatelessWidget {
     required this.onEdit,
     required this.onFinish,
     this.grouped = false,
+    this.runsOutIn,
   });
 
   final InventoryItem item;
   final DateTime today;
+
+  /// Days until it runs out at the home's rate (the server's), or null.
+  final double? runsOutIn;
 
   /// Shown on a row that stands alone; a brand's is on its family header.
   final Necessity necessity;
@@ -812,6 +828,19 @@ class _StockRow extends StatelessWidget {
                                   text: '${l.pantryLow} · ',
                                   style: TextStyle(
                                     color: scheme.error,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              if (runsOutIn case final r?
+                                  when r <= kPantryRunsOutSoon)
+                                TextSpan(
+                                  text:
+                                      '${r < 1 ? l.pantryShouldBeOut //
+                                            : l.pantryRunsOutIn(r.ceil())} · ',
+                                  style: TextStyle(
+                                    color: r <= 2
+                                        ? scheme.error
+                                        : scheme.secondary,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
