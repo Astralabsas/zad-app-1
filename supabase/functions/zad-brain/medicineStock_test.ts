@@ -1,5 +1,5 @@
-import { assertEquals } from "jsr:@std/assert@1";
-import { medicineDaysLeft, medicineLow } from "./medicineStock.ts";
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { medicineArrivalLine, medicineDaysLeft, medicineLow } from "./medicineStock.ts";
 
 Deno.test("days left counts units per dose, not just doses", () => {
   assertEquals(medicineDaysLeft({ remaining_quantity: 20, daily_dose_count: 2 }), 10);
@@ -30,4 +30,15 @@ Deno.test("run out is low even without a schedule; no stock recorded is never lo
 Deno.test("odd units fall back to one per dose instead of throwing", () => {
   assertEquals(medicineDaysLeft({ remaining_quantity: 6, daily_dose_count: 3, units_per_dose: 0 }), 2);
   assertEquals(medicineLow({ remaining_quantity: -2, daily_dose_count: 1 }), true);
+});
+
+Deno.test("arrival line: whose medicine and how long it lasts, and the day count survives a long name", () => {
+  const m = (remaining_quantity: number | null, name = "كونكور") => ({ name, remaining_quantity, daily_dose_count: 1 });
+  assertEquals(medicineArrivalLine(m(2), "جدو"), "كونكور (جدو): فاضله يومين");
+  assertEquals(medicineArrivalLine(m(1), null), "كونكور: فاضله يوم");
+  assertEquals(medicineArrivalLine(m(5), null), "كونكور: فاضله 5 أيام");
+  assertEquals(medicineArrivalLine({ ...m(1), daily_dose_count: 2 }, null), "كونكور: فاضله أقل من يوم");
+  assertEquals(medicineArrivalLine({ ...m(0), daily_dose_count: null }, null), "كونكور: خلص");
+  const long = medicineArrivalLine({ ...m(1, "x".repeat(90)), daily_dose_count: 2 }, "ص".repeat(40));
+  assert(long.length <= 60 && long.endsWith("فاضله أقل من يوم"));
 });
