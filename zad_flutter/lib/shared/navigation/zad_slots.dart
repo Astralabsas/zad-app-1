@@ -132,6 +132,10 @@ abstract final class ZadSlots {
   /// The medicine cabinet.
   static late SlotBuilder pharmacyView;
 
+  // ── smart home
+  /// «الأجهزة»: the user's own Home Assistant devices.
+  static late SlotBuilder smartHomeView;
+
   // ── places
   /// Street alerts.
   static late SlotBuilder streetAlertsSection;
