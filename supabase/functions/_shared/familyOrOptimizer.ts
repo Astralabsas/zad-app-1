@@ -480,7 +480,7 @@ export function detectFamilyCollisions(problem: FamilyOrProblem): DetectedCollis
 
 // ── 2. Candidate Generation & Exact Deterministic OR Search ─────────────────────────────────
 
-interface CandidateOption {
+export interface CandidateOption {
   assignment: TaskAssignment;
   scoreDelta: number;
   resourceIds: string[];
@@ -671,6 +671,30 @@ function isCompatibleWithChosen(
     }
   }
 
+  return true;
+}
+
+/** المهام مترتبة والمرشحين لكل مهمة، بنفس ترتيب الحل الدقيق (يستعملها مسار MILP). */
+export function buildFamilyCandidates(problem: FamilyOrProblem): { tasks: FamilyOrTask[]; candidates: CandidateOption[][] } {
+  const tasks: FamilyOrTask[] = [...problem.tasks].sort(
+    (a: FamilyOrTask, b: FamilyOrTask) =>
+      PRIORITY_WEIGHTS[b.priorityTier] - PRIORITY_WEIGHTS[a.priorityTier] ||
+      a.startMin - b.startMin ||
+      a.id.localeCompare(b.id),
+  );
+  return { tasks, candidates: tasks.map((t) => generateCandidatesForTask(t, problem.resources, problem.members)) };
+}
+
+/** فحص القيود الصلبة للمحرك نفسه على خطة كاملة: تعارض زوجي، حد الموارد، الميزانية. */
+export function isFamilyPlanFeasible(problem: FamilyOrProblem, plan: readonly CandidateOption[]): boolean {
+  const resourceMap = new Map(problem.resources.map((r) => [r.id, r]));
+  const chosen: CandidateOption[] = [];
+  let cost = 0;
+  for (const c of plan) {
+    if (!isCompatibleWithChosen(c, chosen, resourceMap, problem.budgetHeadroom - cost)) return false;
+    chosen.push(c);
+    cost += c.assignment.totalCost;
+  }
   return true;
 }
 
@@ -905,7 +929,7 @@ export function planToMemberHandoffs(
  */
 export function solveFamilyScheduleConflicts(
   problem: FamilyOrProblem,
-  opts: { enabled?: boolean; maxAlternatives?: number } = {},
+  opts: { enabled?: boolean; maxAlternatives?: number; seedPlan?: readonly CandidateOption[] } = {},
 ): FamilyOrSolveResult {
   const enabled = opts.enabled ?? familyMeshEnabled();
   if (!enabled) {
@@ -936,14 +960,8 @@ export function solveFamilyScheduleConflicts(
 
   const currency = problem.currency ?? "جنيه";
   const collisions = detectFamilyCollisions(problem);
-  const orderedTasks: FamilyOrTask[] = [...problem.tasks].sort(
-    (a: FamilyOrTask, b: FamilyOrTask) =>
-      PRIORITY_WEIGHTS[b.priorityTier] - PRIORITY_WEIGHTS[a.priorityTier] ||
-      a.startMin - b.startMin ||
-      a.id.localeCompare(b.id),
-  );
+  const { tasks: orderedTasks, candidates: candidatesByTask } = buildFamilyCandidates(problem);
   const resourceMap = new Map(problem.resources.map((r) => [r.id, r]));
-  const candidatesByTask = orderedTasks.map((t) => generateCandidatesForTask(t, problem.resources, problem.members));
 
   const maxPlansToKeep = 1 + (opts.maxAlternatives ?? 2);
   const foundPlans: Array<{ score: number; totalCost: number; sig: string; assignments: TaskAssignment[] }> = [];
@@ -1016,6 +1034,15 @@ export function solveFamilyScheduleConflicts(
       }
     }
     recordPlan(chosen, curScore, curCost);
+  }
+
+  // خطة MILP المثبتة (بعد فحص القيود الصلبة) بتدخل الترتيب مع باقي الخطط.
+  if (opts.seedPlan) {
+    recordPlan(
+      opts.seedPlan,
+      opts.seedPlan.reduce((n, c) => n + c.scoreDelta, 0),
+      opts.seedPlan.reduce((n, c) => n + c.assignment.totalCost, 0),
+    );
   }
 
   if (foundPlans.length === 0) {

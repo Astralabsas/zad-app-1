@@ -2,9 +2,9 @@
 // المواعيد مالهاش مشاركة بين الأفراد، فبنقرا مواعيد المنادي لوحده وعمرنا ما نكشف ميعاد حد تاني.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
-import { solveFamilyScheduleConflicts } from "../_shared/familyOrOptimizer.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { buildFamilyDay, type DayAppt, type DayDriver, type DayTrip } from "../_shared/or/familyDay.ts";
+import { solveFamilyScheduleConflictsMilp } from "../_shared/or/familyMilp.ts";
 import { familyDayText } from "../_shared/or/familyDayText.ts";
 
 export const FAMILY_DAY_INTENT =
@@ -43,7 +43,7 @@ export async function execFamilyDay(sb: SupabaseClient, userId: string, input: R
     available: budget?.available ?? null, currency: budget?.currency ?? "",
   });
   if (problem.tasks.length === 0) return familyDayText([], [], 0);
-  const solved = solveFamilyScheduleConflicts(problem);
+  const solved = await solveFamilyScheduleConflictsMilp(problem); // ZAD_OR_MILP: OFF = نفس المحرك
   if (!solved.ok) return `مرفوض: ${solved.messageAr}`;
   return familyDayText(solved.collisions, solved.optimalPlan.assignments, problem.tasks.length);
 }
