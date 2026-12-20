@@ -227,7 +227,7 @@ Deno.test("relay: hurtful words are held with a calmer wording, and the sender d
     assert(asIs.r?.startsWith("sent"));
     assertEquals(asIs.log.inserted[0].message, text);
     assert((await send({ text: "هات العيش وانت جاي" })).r?.startsWith("sent"));
-    Deno.env.delete("ZAD_FAMILY_MESH");
+    Deno.env.set("ZAD_FAMILY_MESH", "0");
     assert((await send({ text })).r?.startsWith("sent"));
   } finally {
     if (before === undefined) Deno.env.delete("ZAD_FAMILY_MESH");

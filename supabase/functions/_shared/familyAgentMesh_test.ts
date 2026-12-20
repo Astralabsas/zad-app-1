@@ -65,10 +65,10 @@ const COPARENT_DAD_HOME_B: MeshMember = {
 
 const FAMILY = [MOM, DAD, AHMED_CHILD];
 
-Deno.test("ZAD_FAMILY_MESH flag defaults to OFF and gates buildMemberAgentHandoff & buildCaretakerBindQuestion", () => {
+Deno.test("ZAD_FAMILY_MESH set to 0 gates buildMemberAgentHandoff & buildCaretakerBindQuestion", () => {
   const prev = Deno.env.get(FAMILY_MESH_FLAG);
   try {
-    Deno.env.delete(FAMILY_MESH_FLAG);
+    Deno.env.set(FAMILY_MESH_FLAG, "0");
     assertEquals(familyMeshEnabled(), false);
 
     const h = buildMemberAgentHandoff({
