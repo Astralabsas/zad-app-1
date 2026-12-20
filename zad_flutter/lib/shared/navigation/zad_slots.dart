@@ -47,9 +47,6 @@ abstract final class ZadSlots {
   /// The app bar's sign-out action.
   static late SlotBuilder signOutAction;
 
-  /// الإعدادات' sign-out row.
-  static late SlotBuilder signOutTile;
-
   // ── bank
   /// Bank notifications that did not become transactions.
   static late SlotBuilder stuckNotificationsSlot;

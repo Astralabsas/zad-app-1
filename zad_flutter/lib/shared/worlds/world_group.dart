@@ -14,10 +14,10 @@ import 'package:zad/shared/worlds/world_row.dart';
 /// The group.
 class ZadWorldGroup extends StatelessWidget {
   /// Creates a group; [children] are separated by a hairline.
-  const new({required this.title, required this.children, super.key});
+  const new({required this.children, this.title, super.key});
 
-  /// The heading.
-  final String title;
+  /// The heading; none for a list that needs no name.
+  final String? title;
 
   /// The rows.
   final List<Widget> children;
@@ -28,19 +28,20 @@ class ZadWorldGroup extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: ZadSpacing.xs,
-            bottom: ZadSpacing.sm,
-          ),
-          child: Text(
-            title,
-            style: ZadType.labelMedium.copyWith(
-              color: ZadColors.inkMuted,
-              fontWeight: FontWeight.w800,
+        if (title != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: ZadSpacing.xs,
+              bottom: ZadSpacing.sm,
+            ),
+            child: Text(
+              title!,
+              style: ZadType.labelMedium.copyWith(
+                color: ZadColors.inkMuted,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
-        ),
         ZadWorldCard(
           child: Material(
             type: MaterialType.transparency,

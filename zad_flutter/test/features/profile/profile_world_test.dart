@@ -118,7 +118,7 @@ void main() {
     });
   }
 
-  testWidgets('the state line is name · market · plan, in four groups', (
+  testWidgets('the state line is name · market · plan, over six doors', (
     tester,
   ) async {
     await _open(
@@ -131,29 +131,14 @@ void main() {
     );
     expect(find.text('حسابي'), findsOneWidget);
     expect(find.text('محمد · السعودية · المتقدمة'), findsOneWidget);
-    for (final g in <String>[
-      'أنا وزاد',
-      'الحساب والعيلة',
-      'الفلوس',
-      'رفيق زاد والاشتراك',
-    ]) {
-      expect(find.text(g), findsOneWidget);
-    }
-    // Every row that was reachable before still is.
+    // The six doors, then the way out.
     for (final r in <String>[
-      'زاد عارف عني إيه',
-      'سجل تعديلات زاد',
-      'تنبيهات المساعد الذكي',
-      'هدف حياة جديد',
-      'تعديل الملف الشخصي',
-      'إدارة العائلة',
-      'الإعدادات الإقليمية',
-      'الميزانية وطرق الدفع',
-      'استيراد كشف حساب',
-      'الدعم الفني',
-      'الشروط والأحكام',
-      'حذف الحساب',
-      'الإنجازات والرتب',
+      'بياناتي',
+      'الاشتراك والمحاولات',
+      'الإشعارات والأذونات',
+      'الخصوصية والأمان',
+      'تعرّف على زاد',
+      'الإعدادات',
       'تسجيل الخروج',
     ]) {
       expect(find.text(r), findsOneWidget, reason: r);
@@ -172,6 +157,9 @@ void main() {
           supportTools: support,
         ),
       );
+      await tester.tap(find.text('تعرّف على زاد'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(
         find.text('تشخيص الأتمتة'),
         support ? findsOneWidget : findsNothing,
@@ -195,11 +183,16 @@ void main() {
       var signOut = 0;
       ZadScreens.confirmAndSignOut = (_, _) async => signOut++;
       await _open(tester, _app(view: const ProfileView(name: 'محمد')));
+      await tester.tap(find.text('الخصوصية والأمان'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.ensureVisible(find.text('حذف الحساب'));
       await tester.tap(find.text('حذف الحساب'));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('نعم، احذف الحساب'), findsOneWidget);
       await tester.tap(find.text('إلغاء'));
+      await tester.pump(const Duration(milliseconds: 400));
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.ensureVisible(find.text('تسجيل الخروج'));
       await tester.tap(find.text('تسجيل الخروج'));
@@ -239,18 +232,12 @@ void main() {
     expect(en, isNot(contains('set_life_goal')));
     expect(en, isNot(contains('schedule_task')));
 
-    final tr = composeNewGoalPrompt(
-      languageCode: 'tr',
-      title: 'Acil fon',
-    );
+    final tr = composeNewGoalPrompt(languageCode: 'tr', title: 'Acil fon');
     expect(tr, contains('Acil fon'));
     expect(tr, isNot(contains('set_life_goal')));
     expect(tr, isNot(contains('schedule_task')));
 
-    final ar = composeNewGoalPrompt(
-      languageCode: 'ar',
-      title: 'صندوق طوارئ',
-    );
+    final ar = composeNewGoalPrompt(languageCode: 'ar', title: 'صندوق طوارئ');
     expect(ar, contains('صندوق طوارئ'));
     expect(ar, isNot(contains('set_life_goal')));
     expect(ar, isNot(contains('schedule_task')));
