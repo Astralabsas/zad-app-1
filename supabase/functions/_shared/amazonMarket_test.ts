@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { marketFor, productUrl, searchUrl } from "./amazonMarket.ts";
+import { amazonDelivers, marketFor, productUrl, searchUrl } from "./amazonMarket.ts";
 
 const none = () => undefined;
 const env = (vars: Record<string, string>) => (n: string) => vars[n];
@@ -56,4 +56,11 @@ Deno.test("productUrl encodes the asin and appends ?tag=", () => {
     productUrl({ domain: "www.amazon.eg", tag: "zad04-21" }, "B0ABCDEF12"),
     "https://www.amazon.eg/dp/B0ABCDEF12?tag=zad04-21",
   );
+});
+
+Deno.test("amazon.sa is not a store for the other Gulf countries or Jordan", () => {
+  for (const cc of ["AE", "KW", "QA", "BH", "OM", "JO"]) assertEquals(amazonDelivers(cc, none), false, cc);
+  for (const cc of ["EG", "SA", "", null, undefined]) assertEquals(amazonDelivers(cc, none), true, String(cc));
+  // a store the owner sets up through secrets counts
+  assertEquals(amazonDelivers("AE", env({ AMAZON_DOMAIN_AE: "www.amazon.ae", AMAZON_ASSOCIATE_TAG_AE: "x-21" })), true);
 });

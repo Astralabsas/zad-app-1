@@ -13,6 +13,7 @@ void main() {
   ) async {
     var deleted = 0;
     var switched = 0;
+    var ticked = false;
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -20,6 +21,13 @@ void main() {
             body: ListView(
               children: <Widget>[
                 TextButton(onPressed: () {}, child: const Text('ميت')),
+                StatefulBuilder(
+                  builder: (_, setState) => ListTile(
+                    title: const Text('علامة'),
+                    trailing: ticked ? const Icon(Icons.check) : null,
+                    onTap: () => setState(() => ticked = true),
+                  ),
+                ),
                 ChoiceChip(
                   label: const Text('مختار'),
                   selected: true,
@@ -85,6 +93,7 @@ void main() {
         .status;
     expect(status('ميت'), 'DEAD');
     expect(status('مختار'), 'OK');
+    expect(status('علامة'), 'OK');
     expect(status('بيرمي'), 'ERROR');
     expect(status('ورقة'), 'OK');
     expect(status('صفحة'), 'OK');

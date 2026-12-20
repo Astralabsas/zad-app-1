@@ -1318,6 +1318,19 @@
   "pantryExpiringSoon": "Expiring soon",
   "pantrySuggestRecipe": "Suggest a recipe",
   "pantryExpired": "Expired",
+  "pantryRunsOutIn": "Runs out in {days} days",
+  "@pantryRunsOutIn": {
+    "description": "Pantry row: days until the item runs out at the home's rate.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "pantryShouldBeOut": "Should be out by now",
+  "@pantryShouldBeOut": {
+    "description": "Pantry row: at the home's rate the item is used up; ask to confirm."
+  },
   "pantryDaysLeft": "{days} days left",
   "pantryLow": "Low",
   "pantryExpiredShort": "Expired",
@@ -6691,31 +6704,82 @@
   "homeModeSuggestTry": "Try Simple",
   "homeModeSuggestNo": "No, thanks",
   "homeGlanceTitle": "Quick look",
-  "@homeGlanceTitle": {"description": "Home: parent quick-look card."},
+  "@homeGlanceTitle": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceMoney": "Money",
-  "@homeGlanceMoney": {"description": "Home: parent quick-look card."},
+  "@homeGlanceMoney": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceHealth": "Health",
-  "@homeGlanceHealth": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHealth": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceHouse": "Home",
-  "@homeGlanceHouse": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHouse": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceLoading": "Still loading...",
-  "@homeGlanceLoading": {"description": "Home: parent quick-look card."},
+  "@homeGlanceLoading": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceUnknown": "Not available now",
-  "@homeGlanceUnknown": {"description": "Home: parent quick-look card."},
+  "@homeGlanceUnknown": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceMoneyNeg": "Short by {amount}",
-  "@homeGlanceMoneyNeg": {"description": "Home: parent quick-look card.", "placeholders": {"amount": {"type": "String"}}},
+  "@homeGlanceMoneyNeg": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeGlanceMoneyLow": "Only {amount} left",
-  "@homeGlanceMoneyLow": {"description": "Home: parent quick-look card.", "placeholders": {"amount": {"type": "String"}}},
+  "@homeGlanceMoneyLow": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeGlanceMoneyOk": "{amount} available",
-  "@homeGlanceMoneyOk": {"description": "Home: parent quick-look card.", "placeholders": {"amount": {"type": "String"}}},
+  "@homeGlanceMoneyOk": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeGlanceHealthMissed": "Missed doses: {count}",
-  "@homeGlanceHealthMissed": {"description": "Home: parent quick-look card.", "placeholders": {"count": {"type": "int"}}},
+  "@homeGlanceHealthMissed": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeGlanceHealthOk": "All doses on track",
-  "@homeGlanceHealthOk": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHealthOk": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceHouseSome": "{count} items running out or about to expire",
-  "@homeGlanceHouseSome": {"description": "Home: parent quick-look card.", "placeholders": {"count": {"type": "int"}}},
+  "@homeGlanceHouseSome": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeGlanceHouseOk": "Pantry is fine",
-  "@homeGlanceHouseOk": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHouseOk": {
+    "description": "Home: parent quick-look card."
+  },
   "goBubblePharmacy": "Let's go to the pharmacy",
   "goBubbleBudget": "Let's go to the budget",
   "goBubbleShopping": "Let's go to the shopping list",
@@ -6743,9 +6807,21 @@
   "staffNameLabel": "Name (optional)",
   "staffInviteTitle": "Invite code",
   "staffInviteBody": "Give them this code. It works once, for 7 days: {code}",
-  "@staffInviteBody": {"placeholders": {"code": {"type": "String"}}},
+  "@staffInviteBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffUnclaimed": "Code not used yet: {code}",
-  "@staffUnclaimed": {"placeholders": {"code": {"type": "String"}}},
+  "@staffUnclaimed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffTripAdd": "New trip",
   "staffTripTitleLabel": "Trip",
   "staffTripPlaceLabel": "Place (optional)",
@@ -6825,6 +6901,42 @@
   "twoOkAdminOnly": "Only an admin can change this rule.",
   "twoOkFailed": "Couldn't change the rule. Try again.",
   "twoOkWaiting": "Your approval is saved. One more admin has to agree.",
+  "vaultTitle": "Family vault",
+  "vaultMenuSubtitle": "Documents and the emergency card, encrypted so only the family's adults can read them",
+  "vaultFailed": "Couldn't open the vault. Check your connection and try again.",
+  "vaultRetry": "Try again",
+  "vaultSetupTitle": "A locked box for the family's adults",
+  "vaultSetupBody": "Documents and the emergency card are encrypted on this phone before they leave it. Zad's servers keep only scrambled data and cannot read it.",
+  "vaultLossWarning": "If every phone and the recovery code are lost, the content cannot be recovered by anyone, including us.",
+  "vaultCreate": "Create the vault",
+  "vaultCodeTitle": "Your recovery code",
+  "vaultCodeBody": "Write this code down and keep it somewhere safe. It is shown only once. Another adult in the family needs it to open the vault on their phone.",
+  "vaultCodeSaved": "I wrote the code down and saved it",
+  "vaultContinue": "Continue",
+  "vaultJoinTitle": "Open the family vault on this phone",
+  "vaultJoinBody": "Enter the recovery code. It was shown once when the vault was created.",
+  "vaultCodeLabel": "Recovery code",
+  "vaultOpen": "Open",
+  "vaultWrongCode": "That is not the family's recovery code. Check it and try again.",
+  "vaultJoinFailed": "Couldn't reach the vault. Try again.",
+  "vaultEmpty": "Nothing here yet. Add a document or the emergency card.",
+  "vaultOfflineNote": "Showing the copy saved on this phone.",
+  "vaultAdd": "Add",
+  "vaultItemTitle": "Title",
+  "vaultItemBody": "Details",
+  "vaultItemEmergency": "This is the emergency card",
+  "vaultAddPhoto": "Add a photo",
+  "vaultPhotoTooBig": "That photo is too large. Pick a smaller one.",
+  "vaultSave": "Save",
+  "vaultDelete": "Delete",
+  "vaultSaveFailed": "Couldn't save. Saving needs a connection.",
+  "vaultNewCode": "Make a new recovery code",
+  "vaultNewCodeNote": "The old code stops working.",
+  "vaultSignOutUnsaved": "You haven't confirmed that you saved the family vault's recovery code. Signing out removes the vault's key from this phone, and without the code or another signed-in phone you can't open it again.",
+  "vaultSaveCopy": "Save a copy in the family vault",
+  "vaultSaved": "Saved in the family vault.",
+  "vaultNeedsOpen": "Open the family vault first from your profile.",
+  "vaultEmergencyKind": "Emergency card",
   "acctMyDetails": "My details",
   "acctMyDetailsSub": "Name, photo, family and goals",
   "acctSubscription": "Subscription and attempts",
@@ -6877,5 +6989,7 @@
   "smartHomeNotConfirmed": "«{name}» did not respond; its state is unchanged.",
   "smartHomeTarget": "Target {temp}°",
   "smartHomeTempUp": "Raise temperature",
-  "smartHomeTempDown": "Lower temperature"
+  "smartHomeTempDown": "Lower temperature",
+  "prfGoalMetricOther": "How do we measure it? (e.g. 500 a month)",
+  "bankMarketUnverifiedNote": "Reading bank messages has not been tested on your country's banks yet, so some messages may be missed."
 }

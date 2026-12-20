@@ -1165,6 +1165,19 @@
   "pantryExpiringSoon": "Tarihi yaklaşıyor",
   "pantrySuggestRecipe": "Tarif öner",
   "pantryExpired": "Tarihi geçmiş",
+  "pantryRunsOutIn": "{days} gün içinde biter",
+  "@pantryRunsOutIn": {
+    "description": "Pantry row: days until the item runs out at the home's rate.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "pantryShouldBeOut": "Bitmiş olmalı",
+  "@pantryShouldBeOut": {
+    "description": "Pantry row: at the home's rate the item is used up; ask to confirm."
+  },
   "pantryDaysLeft": "{days} gün kaldı",
   "pantryLow": "Az",
   "pantryExpiredShort": "Tarihi geçti",
@@ -4786,9 +4799,21 @@
   "staffNameLabel": "Ad (isteğe bağlı)",
   "staffInviteTitle": "Davet kodu",
   "staffInviteBody": "Bu kodu verin. Bir kez ve 7 gün geçerli: {code}",
-  "@staffInviteBody": {"placeholders": {"code": {"type": "String"}}},
+  "@staffInviteBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffUnclaimed": "Kod henüz kullanılmadı: {code}",
-  "@staffUnclaimed": {"placeholders": {"code": {"type": "String"}}},
+  "@staffUnclaimed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffTripAdd": "Yeni yolculuk",
   "staffTripTitleLabel": "Yolculuk",
   "staffTripPlaceLabel": "Yer (isteğe bağlı)",
@@ -4868,6 +4893,42 @@
   "twoOkAdminOnly": "Bu kuralı yalnızca yönetici değiştirebilir.",
   "twoOkFailed": "Kural değiştirilemedi. Tekrar dene.",
   "twoOkWaiting": "Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor.",
+  "vaultTitle": "Aile kasası",
+  "vaultMenuSubtitle": "Belgeler ve acil durum kartı şifreli; yalnızca ailenin yetişkinleri okuyabilir",
+  "vaultFailed": "Kasa açılamadı. Bağlantını kontrol edip tekrar dene.",
+  "vaultRetry": "Tekrar dene",
+  "vaultSetupTitle": "Ailenin yetişkinleri için kilitli bir kutu",
+  "vaultSetupBody": "Belgeler ve acil durum kartı telefondan çıkmadan önce şifrelenir. Zad sunucuları yalnızca karışık veri saklar ve okuyamaz.",
+  "vaultLossWarning": "Tüm telefonlar ve kurtarma kodu kaybolursa içerik kimse tarafından, bizim tarafımızdan da, geri getirilemez.",
+  "vaultCreate": "Kasayı oluştur",
+  "vaultCodeTitle": "Kurtarma kodun",
+  "vaultCodeBody": "Bu kodu yazıp güvenli bir yerde sakla. Yalnızca bir kez gösterilir. Ailedeki başka bir yetişkin kasayı telefonunda açmak için buna ihtiyaç duyar.",
+  "vaultCodeSaved": "Kodu yazdım ve sakladım",
+  "vaultContinue": "Devam",
+  "vaultJoinTitle": "Aile kasasını bu telefonda aç",
+  "vaultJoinBody": "Kurtarma kodunu gir. Kasa oluşturulurken bir kez gösterilmişti.",
+  "vaultCodeLabel": "Kurtarma kodu",
+  "vaultOpen": "Aç",
+  "vaultWrongCode": "Bu ailenin kurtarma kodu değil. Kontrol edip tekrar dene.",
+  "vaultJoinFailed": "Kasaya ulaşılamadı. Tekrar dene.",
+  "vaultEmpty": "Henüz bir şey yok. Bir belge veya acil durum kartı ekle.",
+  "vaultOfflineNote": "Telefonda kayıtlı kopya gösteriliyor.",
+  "vaultAdd": "Ekle",
+  "vaultItemTitle": "Başlık",
+  "vaultItemBody": "Ayrıntılar",
+  "vaultItemEmergency": "Bu acil durum kartı",
+  "vaultAddPhoto": "Fotoğraf ekle",
+  "vaultPhotoTooBig": "Bu fotoğraf çok büyük. Daha küçük birini seç.",
+  "vaultSave": "Kaydet",
+  "vaultDelete": "Sil",
+  "vaultSaveFailed": "Kaydedilemedi. Kaydetmek için bağlantı gerekir.",
+  "vaultNewCode": "Yeni kurtarma kodu oluştur",
+  "vaultNewCodeNote": "Eski kod çalışmaz olur.",
+  "vaultSignOutUnsaved": "Aile kasasının kurtarma kodunu sakladığını henüz onaylamadın. Çıkış yapmak kasanın anahtarını bu telefondan siler; kod veya oturumu açık başka bir telefon olmadan kasayı bir daha açamazsın.",
+  "vaultSaveCopy": "Aile kasasına bir kopya kaydet",
+  "vaultSaved": "Aile kasasına kaydedildi.",
+  "vaultNeedsOpen": "Önce profilinden aile kasasını aç.",
+  "vaultEmergencyKind": "Acil durum kartı",
   "acctMyDetails": "Bilgilerim",
   "acctMyDetailsSub": "Ad, fotoğraf, aile ve hedefler",
   "acctSubscription": "Abonelik ve haklar",
@@ -4920,5 +4981,7 @@
   "smartHomeNotConfirmed": "«{name}» komuta yanıt vermedi; durumu değişmedi.",
   "smartHomeTarget": "Hedef {temp}°",
   "smartHomeTempUp": "Sıcaklığı artır",
-  "smartHomeTempDown": "Sıcaklığı azalt"
+  "smartHomeTempDown": "Sıcaklığı azalt",
+  "prfGoalMetricOther": "Nasıl ölçeceğiz? (örn. ayda 500)",
+  "bankMarketUnverifiedNote": "Banka mesajlarını okuma, ülkenizdeki bankalarda henüz denenmedi; bazı mesajlar atlanabilir."
 }

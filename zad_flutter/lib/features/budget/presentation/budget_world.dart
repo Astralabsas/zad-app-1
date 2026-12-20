@@ -135,7 +135,12 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
           },
           title: l.worldLabelBudget,
           stateLine: available == null
-              ? l.financesNoBudget
+              // No answer yet is not «no budget».
+              ? (snapshot != null
+                    ? l.financesNoBudget
+                    : budget.isRefreshing
+                    ? l.homeGlanceLoading
+                    : l.homeGlanceUnknown)
               : perDay > 0
               ? l.budgetWorldState(
                   money(available),

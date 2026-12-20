@@ -11,6 +11,7 @@
 library;
 
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/market/domain/market.dart';
 
 /// The account's market as these examples know it.
 enum ExampleMarket {
@@ -59,6 +60,9 @@ String bankWalletLabel(ZadL10n l, String? country) =>
 // l10n: data-begin — bank messages the listener's own parser reads.
 
 /// A bank message the listener test can read, in the market's own wording.
+/// Egypt and Saudi Arabia have a real bank's wording; any other market gets
+/// a message with no bank name and the market's own currency code, since no
+/// local bank's format has been checked there.
 ({String title, String text}) bankSample(String? country) =>
     switch (ExampleMarket.of(country)) {
       ExampleMarket.sa => (
@@ -67,11 +71,17 @@ String bankWalletLabel(ZadL10n l, String? country) =>
             'شراء عبر نقاط البيع مبلغ 250.00 ريال من بنده العليا. '
             'مرجع: TX48213',
       ),
-      _ => (
+      ExampleMarket.eg => (
         title: 'CIB',
         text:
             'CIB: تم خصم مبلغ 250.00 جنيه من حسابك لدى كارفور مصر الجديدة. '
             'مرجع: TX48213',
+      ),
+      ExampleMarket.other => (
+        title: 'Bank',
+        text:
+            'تم خصم مبلغ 250.00 ${marketFor(country)?.currency ?? ''} '
+            'من حسابك. مرجع: TX48213',
       ),
     };
 
