@@ -23,3 +23,12 @@ Deno.test("body has headline, late and next-week lines", () => {
   assertStringIncludes(b, "متأخرة: الغسيل");
   assertStringIncludes(b, "سارة (١)".replace("١", "1"));
 });
+
+Deno.test("body names who carried the house only when more than one did", () => {
+  const chore = (owner: string) => ({ title: "مهمة", owner, due: null, doneAt: "2026-12-16T10:00:00Z" });
+  assertStringIncludes(
+    meetingBody(familyMeeting([chore("سارة"), chore("سارة"), chore("أحمد")], "2026-12-18")),
+    "شالوا البيت الأسبوع ده: سارة (2)، أحمد (1)",
+  );
+  assertEquals(meetingBody(familyMeeting([chore("سارة")], "2026-12-18")).includes("شالوا"), false);
+});

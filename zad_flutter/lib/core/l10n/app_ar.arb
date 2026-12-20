@@ -10354,6 +10354,26 @@
   "@glAte": {
     "description": "E50: I ate"
   },
+  "glAteSaved": "اتسجّل إنك أكلت.",
+  "@glAteSaved": {
+    "description": "Shown after the I-ate button saved the meal"
+  },
+  "choreLoadTitle": "اللي شال البيت الأسبوع ده",
+  "@choreLoadTitle": {
+    "description": "9.3: title of the house workload card in the family tasks tab"
+  },
+  "choreLoadRow": "{done} خلصت · {open} لسه",
+  "@choreLoadRow": {
+    "description": "9.3: one member: chores finished in the last 7 days and chores still open",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "open": {
+        "type": "String"
+      }
+    }
+  },
   "glReadings": "القياسات",
   "@glReadings": {
     "description": "E50: Readings"

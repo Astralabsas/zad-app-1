@@ -175,3 +175,30 @@ Deno.test("morning: a failed read of the declined list leaves the greeting as it
   const facts = await morningFacts(broken, "u", LOCAL);
   assertEquals(!!facts.weekend_outing, true);
 });
+
+Deno.test("9.4 thanks: the one who did the house work is named, not last week's, not the reader, and only with the flag", async () => {
+  weatherSource.fetch = forecast;
+  const did = (who: string, n: number) => Array.from({ length: n }, () => ({ completed_by: who }));
+  const tables = {
+    ...TABLES,
+    family_members: [{ family_id: "f", user_id: "u", alias: "بابا" }, { family_id: "f", user_id: "v", alias: "يوسف" }, { family_id: "f", user_id: "w", alias: "ليلى" }],
+    family_chores: [...did("u", 9), ...did("v", 4), ...did("w", 3)],
+  };
+  const thanks = async (t: Record<string, unknown[]>) =>
+    ((await morningFacts(fakeSb(t), "u", LOCAL)).family_time as { line: string; thanks?: { name: string; done: number } });
+  const before = Deno.env.get("ZAD_FAMILY_THANKS");
+  try {
+    Deno.env.delete("ZAD_FAMILY_THANKS");
+    assertEquals((await thanks(tables)).thanks, undefined);
+    Deno.env.set("ZAD_FAMILY_THANKS", "1");
+    const t = await thanks(tables);
+    assertEquals([t.thanks?.name, t.thanks?.done], ["يوسف", 4]);
+    assertStringIncludes(t.line, "يوسف خلّص 4 مهام");
+    const next = await thanks({ ...tables, zad_voice_moments: [{ facts: { family_time: { thanks: { member_id: "v" } } } }] });
+    assertEquals(next.thanks?.name, "ليلى");
+    assertEquals((await thanks({ ...tables, family_chores: did("v", 2) })).thanks, undefined);
+  } finally {
+    if (before === undefined) Deno.env.delete("ZAD_FAMILY_THANKS");
+    else Deno.env.set("ZAD_FAMILY_THANKS", before);
+  }
+});

@@ -22,6 +22,7 @@ type ChoreRow = { assigned_to: string | null; title: string; due_date: string | 
 
 export function meetingBody(c: ReturnType<typeof familyMeeting>): string {
   const lines = [c.headline];
+  if (c.done.length > 1) lines.push(`شالوا البيت الأسبوع ده: ${c.done.map((d) => `${d.owner} (${d.count})`).join("، ")}`);
   if (c.late.length) lines.push(`متأخرة: ${c.late.map((l) => l.title).join("، ")}`);
   if (c.nextWeek.length) lines.push(`الأسبوع القادم: ${c.nextWeek.map((n) => `${n.owner} (${n.titles.length})`).join("، ")}`);
   return lines.join("\n");

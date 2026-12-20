@@ -11249,6 +11249,17 @@ class ZadL10nAr extends ZadL10n {
   String get glAte => 'أكلت';
 
   @override
+  String get glAteSaved => 'اتسجّل إنك أكلت.';
+
+  @override
+  String get choreLoadTitle => 'اللي شال البيت الأسبوع ده';
+
+  @override
+  String choreLoadRow(String done, String open) {
+    return '$done خلصت · $open لسه';
+  }
+
+  @override
   String get glReadings => 'القياسات';
 
   @override
@@ -21514,6 +21525,14 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get glAlertOff =>
       'تنبيه الخطر مو شغال. دخّل حد الواطي وحد العالي مثل ما قال دكتورك.';
+
+  @override
+  String get choreLoadTitle => 'مين قام بالبيت هذا الأسبوع';
+
+  @override
+  String choreLoadRow(String done, String open) {
+    return '$done خلصت · $open باقية';
+  }
 
   @override
   String get glNoReadings => 'ما فيه قياسات للحين.';

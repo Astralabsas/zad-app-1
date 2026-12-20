@@ -18638,6 +18638,24 @@ abstract class ZadL10n {
   /// **'أكلت'**
   String get glAte;
 
+  /// Shown after the I-ate button saved the meal
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجّل إنك أكلت.'**
+  String get glAteSaved;
+
+  /// 9.3: title of the house workload card in the family tasks tab
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي شال البيت الأسبوع ده'**
+  String get choreLoadTitle;
+
+  /// 9.3: one member: chores finished in the last 7 days and chores still open
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} خلصت · {open} لسه'**
+  String choreLoadRow(String done, String open);
+
   /// E50: Readings
   ///
   /// In ar, this message translates to:

@@ -1,6 +1,7 @@
 // م٤.٥ تمريرة ٣ج: جولة العيلة من buildSnapshot (نقل صافي، بدون تغيير سلوك). الكود بالحرف من index.ts؛
 // الداتا بتتمرر كـparams: العضوية (famRes)، ومصفوفة dataErrors بتتعدّل بالـpush زي ما كانت، وSOURCE_LABELS.
 
+import { choreLoad, type LoadChore } from "../_shared/choreLoad.ts";
 import { sharedFromCurrentMembers } from "./familyShare.ts";
 import { type PollMember, type PollRow, type PollSummary, pollSummaries } from "./familyPolls.ts";
 import { familyChat, kidsPlaces } from "./snapshotFields.ts";
@@ -143,6 +144,11 @@ export async function buildFamilySnapshot(
       householdPromise,
       memberRelPromise,
     ]);
+    // 9.3: ميزان مهام البيت للكبار بس (القاصر بيشوف مهامه هو).
+    const loadRes = minor ? { data: [], error: null } : await Promise.resolve(
+      sb.from("family_chores").select("assigned_to,completed_by,is_completed,minutes").eq("family_id", familyId)
+        .or(`is_completed.eq.false,completed_at.gte.${new Date(Date.now() - 7 * 86_400_000).toISOString()}`).limit(300),
+    ).catch(() => ({ data: [], error: null }));
     // تصويت العيلة: صفوف التصويت، والأفراد بمعرّفاتهم (الأصوات بالمعرّف)، ومين موافق إن زاد يقرا رسايله.
     const [pollRowsRes, pollMembersRes, pollConsentRes] = await Promise.all([
       sb.from("chat_messages").select("id,sender_id,metadata,created_at")
@@ -179,6 +185,7 @@ export async function buildFamilySnapshot(
     const memberRows = (membersRes.data ?? []) as Array<{
       id?: string | null; user_id?: string | null; role?: string | null; alias?: string | null; last_seen_at?: string | null;
     }>;
+    const load = choreLoad(memberRows, (loadRes.error ? [] : loadRes.data ?? []) as LoadChore[], userId);
     family = {
       mine: {
         role: famMembership.role, alias: famMembership.alias,
@@ -194,6 +201,7 @@ export async function buildFamilySnapshot(
       chores: ((choresRes.data ?? []) as any[]).map((c) => ({
         title: c.title, due: c.due_date ?? null, reward: c.reward_amount ?? 0, done: !!c.is_completed,
       })),
+      ...(load.length ? { chore_load: load } : {}),
       goals: ((goalsRes.data ?? []) as any[]).map((g) => ({
         target: g.target_amount ?? 0, current: g.current_amount ?? 0,
         month: g.month_year ?? "", reward: g.reward_suggestion ?? null,

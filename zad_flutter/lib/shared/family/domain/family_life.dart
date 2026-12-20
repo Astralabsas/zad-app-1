@@ -382,6 +382,8 @@ class Chore {
     this.response = ChoreResponse.accepted,
     this.responseReason,
     this.medicine,
+    this.completedBy,
+    this.completedAt,
   });
 
   /// Reads a `family_chores` row.
@@ -401,7 +403,15 @@ class Chore {
       json['source_kind'] as String?,
       json['source_meta'],
     ),
+    completedBy: json['completed_by'] as String?,
+    completedAt: DateTime.tryParse((json['completed_at'] as String?) ?? ''),
   );
+
+  /// The account (auth user id) that finished it, not always its owner.
+  final String? completedBy;
+
+  /// When it was finished.
+  final DateTime? completedAt;
 
   /// Set when the server opened this chore to refill a medicine: the pack,
   /// the days left and the nearest pharmacies (E27c pilot chain).
