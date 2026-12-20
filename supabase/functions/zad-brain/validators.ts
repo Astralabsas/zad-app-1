@@ -908,6 +908,19 @@ export const validateRelayToPartner: Validator = (input, _snap, ctx) => {
   return { ok: true };
 };
 
+/** 8.1: تذكير واحد لفرد في اللفة، والقرار الفعلي (القاصر، المفاجأة، الجارح) في execMemberHandoff. */
+export const validateRemindMember: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["remind_member"] ?? 0) >= 2) return { ok: false, reason: "تذكيرين في المرة بالكتير" };
+  if (str(input.to).length < 1) return { ok: false, reason: "to ناقص — اسم الفرد أو صلته" };
+  const text = str(input.text);
+  if (text.length < 1) return { ok: false, reason: "text ناقص" };
+  if (text.length > 500) return { ok: false, reason: "التذكير أطول من ٥٠٠ حرف" };
+  return { ok: true };
+};
+
+export const validateAnswerMemberAlarm: Validator = (input) =>
+  str(input.id).length < 1 || typeof input.accept !== "boolean" ? { ok: false, reason: "id أو accept ناقص" } : { ok: true };
+
 export const validateSetFamilyRelation: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["set_family_relation"] ?? 0) >= 3) return { ok: false, reason: "٣ صلات في المرة بالكتير" };
   if (str(input.member).length < 1) return { ok: false, reason: "member ناقص — اسم الفرد" };
@@ -1561,6 +1574,8 @@ export const VALIDATORS: Record<string, Validator> = {
   dismiss_insight: validateDismissInsight,
   share_memory_with_family: validateShareMemory,
   relay_to_partner: validateRelayToPartner,
+  remind_member: validateRemindMember,
+  answer_member_alarm: validateAnswerMemberAlarm,
   ask_partner_pantry: validateAskPartnerPantry,
   set_family_relation: validateSetFamilyRelation,
   family_council: validateFamilyCouncil,
@@ -1599,7 +1614,7 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "family_council", "assign_driver_trip", "cover_for_away", "delegate_routine", "relay_to_partner", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "family_council", "assign_driver_trip", "cover_for_away", "delegate_routine", "relay_to_partner", "remind_member", "answer_member_alarm", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product", "record_care_check",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "start_new_budget_cycle", "confirm_obligation",
