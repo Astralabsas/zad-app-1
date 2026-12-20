@@ -27211,6 +27211,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قلّل الحرارة'**
   String get smartHomeTempDown;
+
+  /// No description provided for @prfGoalMetricOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزاي بنقيسه؟ (مثال: 500 كل شهر)'**
+  String get prfGoalMetricOther;
+
+  /// No description provided for @bankMarketUnverifiedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراية رسايل البنك في بلدك لسه ما اتجرّبتش على رسايل بنوكه، فممكن تفوتها بعض الرسايل.'**
+  String get bankMarketUnverifiedNote;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

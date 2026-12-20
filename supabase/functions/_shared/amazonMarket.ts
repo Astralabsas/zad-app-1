@@ -38,6 +38,16 @@ export function marketFor(country: string | null | undefined, env: (n: string) =
   };
 }
 
+/**
+ * هل فيه متجر أمازون بيوصّل لبلد العميل؟ مصر والسعودية، أو بلد ليه AMAZON_DOMAIN_<CC> مع تاجه. أي بلد معروف تاني (الإمارات
+ * والكويت…): لأ، لأن amazon.sa مابيوصّلش لهم فمنبعتهمش له. بلد فاضي = القديم (السعودية).
+ */
+export function amazonDelivers(country: string | null | undefined, env: (n: string) => string | undefined): boolean {
+  const cc = String(country ?? "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
+  if (!cc || cc === "EG" || cc === "SA") return true;
+  return marketFor(cc, env).domain !== marketFor("SA", env).domain;
+}
+
 export function searchUrl(market: AmazonMarket, term: string): string {
   const q = encodeURIComponent(term.trim());
   return `https://${market.domain}/s?k=${q}${market.tag ? `&tag=${encodeURIComponent(market.tag)}` : ""}`;

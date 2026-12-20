@@ -4920,5 +4920,7 @@
   "smartHomeNotConfirmed": "«{name}» komuta yanıt vermedi; durumu değişmedi.",
   "smartHomeTarget": "Hedef {temp}°",
   "smartHomeTempUp": "Sıcaklığı artır",
-  "smartHomeTempDown": "Sıcaklığı azalt"
+  "smartHomeTempDown": "Sıcaklığı azalt",
+  "prfGoalMetricOther": "Nasıl ölçeceğiz? (örn. ayda 500)",
+  "bankMarketUnverifiedNote": "Banka mesajlarını okuma, ülkenizdeki bankalarda henüz denenmedi; bazı mesajlar atlanabilir."
 }

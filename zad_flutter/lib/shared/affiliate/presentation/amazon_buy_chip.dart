@@ -24,6 +24,7 @@ import 'package:zad/shared/modes/application/modes_controller.dart';
 /// a child must never see a buy link by accident.
 final amazonChipsAllowedProvider = Provider<bool>((ref) {
   try {
+    if (!ref.watch(amazonStoreAvailableProvider)) return false;
     if (ref.watch(kidsModeActiveProvider)) return false;
     return ref.watch(modesControllerProvider.select((v) => v.broke == null));
   } on Object {

@@ -14934,5 +14934,7 @@
   "smartHomeTempUp": "زوّد الحرارة",
   "@smartHomeTempUp": {"description": "Smart home (Home Assistant) screen."},
   "smartHomeTempDown": "قلّل الحرارة",
-  "@smartHomeTempDown": {"description": "Smart home (Home Assistant) screen."}
+  "@smartHomeTempDown": {"description": "Smart home (Home Assistant) screen."},
+  "prfGoalMetricOther": "إزاي بنقيسه؟ (مثال: 500 كل شهر)",
+  "bankMarketUnverifiedNote": "قراية رسايل البنك في بلدك لسه ما اتجرّبتش على رسايل بنوكه، فممكن تفوتها بعض الرسايل."
 }

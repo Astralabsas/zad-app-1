@@ -47,7 +47,7 @@ Deno.test("emergency: the customer's own card holds only their own medicines", (
 Deno.test("emergency: a country without a number we are sure of gets none, never a guess", () => {
   assertEquals(emergencyCard({ person: null, country: "LY", medicines: [], doses: [], appointments: [], notes: [], family: [], now: NOW }).ambulance, null);
   assertEquals(emergencyCard({ person: null, country: null, medicines: [], doses: [], appointments: [], notes: [], family: [], now: NOW }).ambulance, null);
-  assertEquals(Object.keys(AMBULANCE_NUMBERS).sort(), ["AE", "EG", "JO", "KW", "QA", "SA", "TR"]);
+  assertEquals(Object.keys(AMBULANCE_NUMBERS).sort(), ["AE", "BH", "EG", "JO", "KW", "OM", "QA", "SA", "TR"]);
 });
 
 // ZAD_PLAN 3.14: abroad, the ambulance is the country the customer is in.

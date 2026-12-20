@@ -8,12 +8,10 @@
 /// other link is dropped here as well.
 library;
 
-/// The countries SHEIN's offers go to.
-const Set<String> sheinCountries = <String>{'SA', 'AE'};
+import 'package:zad/shared/market/domain/market.dart';
 
-/// Whether [country] gets SHEIN's offers.
-bool sheinMarket(String? country) =>
-    country != null && sheinCountries.contains(country.toUpperCase());
+/// Whether [country] gets SHEIN's offers (the market table says which).
+bool sheinMarket(String? country) => marketFor(country)?.sheinOffers ?? false;
 
 /// One offer.
 class SheinOffer {

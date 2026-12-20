@@ -16479,4 +16479,11 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get smartHomeTempDown => 'Lower temperature';
+
+  @override
+  String get prfGoalMetricOther => 'How do we measure it? (e.g. 500 a month)';
+
+  @override
+  String get bankMarketUnverifiedNote =>
+      'Reading bank messages has not been tested on your country\'s banks yet, so some messages may be missed.';
 }

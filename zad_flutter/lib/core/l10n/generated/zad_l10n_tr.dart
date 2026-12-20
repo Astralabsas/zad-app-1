@@ -16419,4 +16419,11 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get smartHomeTempDown => 'Sıcaklığı azalt';
+
+  @override
+  String get prfGoalMetricOther => 'Nasıl ölçeceğiz? (örn. ayda 500)';
+
+  @override
+  String get bankMarketUnverifiedNote =>
+      'Banka mesajlarını okuma, ülkenizdeki bankalarda henüz denenmedi; bazı mesajlar atlanabilir.';
 }

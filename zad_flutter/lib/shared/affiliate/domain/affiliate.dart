@@ -3,6 +3,7 @@
 library;
 
 import 'package:zad/core/env/zad_env.dart';
+import 'package:zad/shared/market/domain/market.dart';
 
 /// One catalogue product.
 typedef AffiliateProduct = ({
@@ -82,6 +83,12 @@ String affiliateUrl(AffiliateProduct p, String? country) {
   }
   return 'https://$host/s?k=${Uri.encodeQueryComponent(p.nameAr)}&tag=$tag';
 }
+
+/// Whether the account's market has an Amazon store that delivers there.
+/// Only Egypt and Saudi Arabia do: amazon.sa does not deliver to the other
+/// Gulf countries, so they get no Amazon link at all. An account with no
+/// country yet keeps the old Saudi default.
+bool hasAmazonStore(String? country) => marketFor(country)?.amazonStore ?? true;
 
 bool _isEgypt(String? country) => (country ?? '').trim().toUpperCase() == 'EG';
 

@@ -62,7 +62,7 @@ import { medicinesOfPerson, normalizeForPerson } from "../zad-brain/shared.ts";
 import { amazonPicks, amazonPicksReply } from "./amazonPicks.ts";
 import { amazonDays } from "../_shared/amazonNeeds.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
-import { marketFor } from "../_shared/amazonMarket.ts";
+import { amazonDelivers, marketFor } from "../_shared/amazonMarket.ts";
 import { checkInPriority, checkInScore } from "../_shared/consumptionRate.ts";
 import { runoutById } from "../_shared/pantryRunout.ts";
 import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
@@ -1532,7 +1532,12 @@ async function replyAmazonPicks(sb: SupabaseClient, userId: string, reply: Conte
     return;
   }
   if (failed) console.error("[amazon_picks] partial read:", failed.error?.message);
-  const market = marketFor((user.data as { country?: string | null } | null)?.country, (n) => Deno.env.get(n));
+  const pickCountry = (user.data as { country?: string | null } | null)?.country;
+  if (!amazonDelivers(pickCountry, (n) => Deno.env.get(n))) {
+    await reply("ترشيحات أمازون مش متاحة في بلدك لسه.");
+    return;
+  }
+  const market = marketFor(pickCountry, (n) => Deno.env.get(n));
   const picks = amazonPicks(
     inv.data ?? [], shop.data ?? [], catalog.data ?? [], market, 3, amazonDays(runout.data, prior.data), await loadAffinity(sb, userId),
   );
