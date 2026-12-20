@@ -2,7 +2,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import { resolveMemberLifeProfile, type MeshMember } from "../_shared/familyAgentMesh.ts";
 import { buildFamilyDay } from "../_shared/or/familyDay.ts";
-import { type DayHandoffPort, execFamilyDay } from "./familyDayTool.ts";
+import { type DayHandoffPort, execFamilyDay, sleepBlocks } from "./familyDayTool.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { CHILD_BLOCKED_TOOLS, freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
 
@@ -27,6 +27,7 @@ function fakeSb(tables: Record<string, Row[]>, role = "admin", failing = "") {
       for (const m of ["select", "order", "limit"]) b[m] = () => b;
       b.eq = (c: string, v: unknown) => (rows = rows.filter((r) => r[c] === v), b);
       b.not = (c: string) => (rows = rows.filter((r) => r[c] != null), b);
+      b.in = (c: string, v: unknown[]) => (rows = rows.filter((r) => v.includes(r[c])), b);
       b.gte = (c: string, v: string) => (rows = rows.filter((r) => String(r[c]) >= v), b);
       b.lte = (c: string, v: string) => (rows = rows.filter((r) => String(r[c]) <= v), b);
       b.maybeSingle = () => (single = true, b);
@@ -102,7 +103,7 @@ Deno.test("wired: hinted and offered only with the flag, adults only, reads only
   });
 });
 
-// 8.3: الخطة بتعرف أفراد البيت. الموجود مخزّن للفرد: member_kind وbirth_year بس (مفيش مصدر لأوقات راحة أو دوا أو مذاكرة).
+// 8.3: الخطة بتعرف أفراد البيت: النوع وسنة الميلاد، والأوقات المحمية المخزّنة (نوم وجرعات وحصص) بحدود الخصوصية.
 const GRAND = "33333333-3333-4333-8333-333333333333";
 const TEEN = "44444444-4444-4444-8444-444444444444";
 const mem = (userId: string, alias: string, over: Partial<MeshMember> = {}): MeshMember =>
@@ -150,3 +151,51 @@ Deno.test("8.3: age group comes from stored kind and birth year; another member'
     assertEquals(out.includes("فيمودين"), false);
   });
 });
+
+const KID = "55555555-5555-4555-8555-555555555555";
+const cafe = (at: string, who: string | null = null): Row => ({ ...appt("c1", "كافيه", "personal", at), for_person: who });
+const plan = (tables: Record<string, Row[]>, members: MeshMember[] = [], role = "admin") =>
+  execFamilyDay(fakeSb(tables, role), ME, day, undefined, homePort(members));
+
+Deno.test("8.3: sleep crosses midnight, or starts after it; a missing side is no block", () => {
+  assertEquals(sleepBlocks("23:00:00", "07:00:00").map((b) => [b.startMin, b.endMin]), [[1380, 1440], [0, 420]]);
+  assertEquals(sleepBlocks("01:00", "09:30").map((b) => [b.startMin, b.endMin]), [[60, 570]]);
+  assertEquals(sleepBlocks("23:00", null), []);
+});
+
+Deno.test("8.3: the caller's own sleep and doses move an outing, never the doctor, never someone else's appointment", () =>
+  withMesh("1", async () => {
+    const zad_users = [{ id: ME, timezone: "Africa/Cairo", country: "EG", sleep_bed: "23:00:00", sleep_wake: "07:00:00" }];
+    assertStringIncludes(await plan({ zad_users, zad_appointments: [cafe("2026-12-20T21:30:00Z")] }), "وقت الراحة");
+    const zad_pharmacy_items = [{ user_id: ME, dose_times: "14:00,21:00", for_person: null }];
+    const atTwo = "2026-12-20T12:00:00Z";
+    assertStringIncludes(await plan({ zad_pharmacy_items, zad_appointments: [cafe(atTwo)] }), "ميعاد الدوا");
+    assertStringIncludes(await plan({ zad_pharmacy_items: [{ ...zad_pharmacy_items[0], for_person: "ماما" }], zad_appointments: [cafe(atTwo)] }), "مفيش تعارض");
+    assertStringIncludes(await plan({ zad_pharmacy_items, zad_appointments: [cafe(atTwo, "جدو")] }), "مفيش تعارض");
+    assertStringIncludes(await plan({ zad_pharmacy_items, zad_appointments: [cafe(atTwo, "جدو")] }, [mem(GRAND, "جدو")]), "مفيش تعارض");
+    const elder = { ...homePort([]), household: () => Promise.resolve({ sender: mem(ME, "بابا", { role: "admin", memberKind: "elder" as const }), members: [] }) };
+    const doctor = [appt("d1", "دكتور", "medical", atTwo)];
+    assertStringIncludes(await execFamilyDay(fakeSb({ zad_pharmacy_items, zad_appointments: doctor }), ME, day, undefined, elder), "مفيش تعارض");
+  }));
+
+Deno.test("8.3: another adult's sleep counts only with their consent, and their doses never", () =>
+  withMesh("1", async () => {
+    const me = { id: ME, timezone: "Africa/Cairo", country: "EG" };
+    const other = (share_rest_times: boolean) => [me, { id: GRAND, sleep_bed: "23:00:00", sleep_wake: "07:00:00", share_rest_times }];
+    const late = [cafe("2026-12-20T21:30:00Z", "جدو")], members = [mem(GRAND, "جدو")];
+    assertStringIncludes(await plan({ zad_users: other(false), zad_appointments: late }, members), "مفيش تعارض");
+    assertStringIncludes(await plan({ zad_users: other(true), zad_appointments: late }, members), "وقت الراحة بتاع جدو");
+    const zad_pharmacy_items = [{ user_id: GRAND, dose_times: "14:00", for_person: null }];
+    assertStringIncludes(await plan({ zad_users: other(true), zad_pharmacy_items, zad_appointments: [cafe("2026-12-20T12:00:00Z", "جدو")] }, members), "مفيش تعارض");
+    assertStringIncludes(await plan({ zad_users: other(true), zad_pharmacy_items, zad_appointments: [cafe("2026-12-20T12:00:00Z")] }, members), "مفيش تعارض");
+  }));
+
+Deno.test("8.3: a child's lessons count for the admin only, on their own weekday", () =>
+  withMesh("1", async () => {
+    const members = [mem(KID, "عمر", { memberKind: "child", memberId: "kid-member" })];
+    const lesson = (weekday: number) => [{ member_id: "kid-member", weekday, starts_at: "14:00:00", ends_at: "15:00:00" }];
+    const zad_appointments = [cafe("2026-12-20T12:00:00Z", "عمر")]; // الأحد = ISO 7
+    assertStringIncludes(await plan({ family_school_timetable: lesson(7), zad_appointments }, members), "وقت المذاكرة بتاع عمر");
+    assertStringIncludes(await plan({ family_school_timetable: lesson(1), zad_appointments }, members), "مفيش تعارض");
+    assertStringIncludes(await plan({ family_school_timetable: lesson(7), zad_appointments }, members, "member"), "مفيش تعارض");
+  }));
