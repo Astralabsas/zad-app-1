@@ -7,7 +7,7 @@
 المقاسة، والنشر، وقواعد الواجهة والترجمة، وقناة البنك) في [`docs/agent/CLAUDE_HISTORY.md`](./docs/agent/CLAUDE_HISTORY.md).
 **ماتقراهاش كلها.** دوّر بـgrep على العنوان اللي محتاجه واقرا الجزء ده بس. ونفس الكلام على `ZAD_OR_PLAN.md` و`SESSION_LOG.md`.
 
-**الخطة الشغالة:** [`docs/agent/ZAD_ECOSYSTEM_PLAN.md`](./docs/agent/ZAD_ECOSYSTEM_PLAN.md)، خطة الحلم اللي المالك وافق عليها ١٢/١٢/٢٠٢٦. اقرا قسم «كمّل من هنا» وكمّل منه، وحدّث الجدول وقسم «كمّل من هنا» في نفس الكومِت. الخطة القديمة `ZAD_FAMILY_PLAN.md` للتاريخ بس.
+**الخطة الشغالة:** [`docs/agent/ZAD_BEYOND_PLAN.md`](./docs/agent/ZAD_BEYOND_PLAN.md)، «بعد الحلم»، اللي المالك وافق عليها ٢٠/١٢/٢٠٢٦. اقرا قسم «كمّل من هنا» وكمّل منه، وحدّث الجدول وقسم «كمّل من هنا» في نفس الكومِت. `ZAD_ECOSYSTEM_PLAN.md` و`ZAD_FAMILY_PLAN.md` للتاريخ بس.
 
 ## 🚫 ممنوع البناء والمحاكي داخل الكودسبيس (Zero Local Builds — قرار المالك ٢٠٢٦-١١-٢٩)
 

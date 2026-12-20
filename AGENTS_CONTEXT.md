@@ -114,7 +114,7 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 |---|---|
 | تسليم سريع للجلسة | `docs/agent/HANDOFF.md` |
 | تفاصيل المحرك P1–P4 والفلاجات (بالطلب) | `docs/agent/ENGINE_REFERENCE.md` |
-| **الخطة الشغالة: خطة الحلم** (المالك وافق ١٢/١٢: حالة كل PR، و«كمّل من هنا»، وأماكن الكود) | `docs/agent/ZAD_ECOSYSTEM_PLAN.md` |
+| **الخطة الشغالة: «بعد الحلم»** (المالك وافق ٢٠/١٢: المعلم الأول والعيلة المرجعية، و«كمّل من هنا») | `docs/agent/ZAD_BEYOND_PLAN.md` (خطة الحلم القديمة للتاريخ: `docs/agent/ZAD_ECOSYSTEM_PLAN.md`) |
 | **الخطة القديمة** (شرايح P0…P4، القرارات، المرفوض، الحقائق المقاسة، فريق التنفيذ) | `docs/agent/ZAD_FAMILY_PLAN.md`: للتاريخ |
 | الخطة القديمة (م١…م٩، اتقفلت ٢٧/١١) | `docs/agent/ZAD_OR_PLAN.md` (مرجع) |
 | آخر جلسة وفخاخها | آخر قيد في `docs/agent/SESSION_LOG.md` |
