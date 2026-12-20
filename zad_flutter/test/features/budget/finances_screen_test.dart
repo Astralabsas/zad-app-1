@@ -1,5 +1,6 @@
-// "الميزانية والالتزامات": the parts Kotlin's budget screen has, fed from the
-// controllers the rest of the app already uses.
+// «فلوسي»: the shell's money tab is a plain title, one card, two actions, the
+// latest movements and one «المزيد» list; pushed, it is the budget or the
+// obligations. All from the controllers the rest of the app already uses.
 
 import 'dart:io';
 
@@ -11,19 +12,20 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/zad_theme.dart';
-import 'package:zad/features/budget/presentation/budget_available_card.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/budget/presentation/budget_world.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
+import 'package:zad/features/budget/presentation/money_page.dart';
 import 'package:zad/features/obligations/application/obligations_controller.dart';
 import 'package:zad/features/obligations/domain/obligation.dart';
-import 'package:zad/features/obligations/presentation/obligations_section.dart';
 import 'package:zad/features/subscriptions/presentation/subscriptions_screen.dart';
-import 'package:zad/shared/ads/application/ads_policy.dart';
-import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/settings/domain/account_settings.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
@@ -125,17 +127,26 @@ void main() {
   setUpAll(() async {
     tz_data.initializeTimeZones();
     await initializeDateFormatting('ar');
+    await loadZadFonts();
   });
 
-  // The suggestion and deals cards read the device box. Opened here, never
-  // inside testWidgets: a Hive write under the fake clock never completes.
+  // The budget page reads the device box. Opened here, never inside
+  // testWidgets: a Hive write under the fake clock never completes.
   late Directory dir;
   late ZadLocalStore store;
+  final opened = <String>[];
 
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('zad_finances_test');
     Hive.init(dir.path);
     store = await ZadLocalStore.open();
+    opened.clear();
+    ZadScreens.worldScreen = (w) =>
+        (c) async => opened.add(w.name);
+    ZadScreens.showQuickExpenseSheet = (c) async => opened.add('expense');
+    ZadScreens.openZadCamera = (c) async => opened.add('camera');
+    ZadScreens.showFinancesScreen = (c, {initialTab = 0}) async =>
+        opened.add('finances$initialTab');
   });
 
   tearDown(() async {
@@ -146,11 +157,14 @@ void main() {
   Future<void> pumpFinances(
     WidgetTester tester, {
     BudgetView view = const BudgetView(),
-    Size size = const Size(400, 2400),
-    bool still = false,
-    bool embedded = false,
-    bool ads = false,
+    Size size = const Size(360, 640),
+    bool embedded = true,
+    int initialTab = 0,
+    double textScale = 1.3,
+    bool dark = false,
   }) async {
+    ZadColors.isDark = dark;
+    addTearDown(() => ZadColors.isDark = false);
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
@@ -158,7 +172,6 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          adsAllowedProvider.overrideWithValue(ads),
           budgetControllerProvider.overrideWith(() => _Budget(view)),
           settingsControllerProvider.overrideWith(_Settings.new),
           transactionsControllerProvider.overrideWith(_Txns.new),
@@ -170,113 +183,120 @@ void main() {
           localStoreProvider.overrideWithValue(store),
           supabaseClientProvider.overrideWithValue(quietSupabase),
         ],
-        child: MediaQuery(
-          data: MediaQueryData(disableAnimations: still),
-          child: MaterialApp(
-            theme: ZadTheme.light(),
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: FinancesScreen(embedded: embedded),
-            ),
+        child: MaterialApp(
+          theme: dark ? ZadTheme.dark() : ZadTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
           ),
+          home: FinancesScreen(embedded: embedded, initialTab: initialTab),
         ),
       ),
     );
     await tester.pump();
   }
 
-  testWidgets('one inline ad, between what is available and the summary', (
+  testWidgets('the tab: title, the one card, two actions, movements', (
     tester,
   ) async {
-    await pumpFinances(tester, ads: true);
-    expect(find.byType(ZadInlineAd), findsOneWidget);
-    final y = tester.getTopLeft(find.byType(ZadInlineAd)).dy;
-    expect(
-      y,
-      greaterThan(tester.getTopLeft(find.byType(BudgetAvailableCard)).dy),
-    );
-    expect(
-      y,
-      lessThanOrEqualTo(tester.getTopLeft(find.byType(BudgetSummaryCard)).dy),
-    );
-    await tester.pumpWidget(const SizedBox());
+    await pumpFinances(tester, view: _realBudget(), textScale: 1);
+    expect(find.text('الفلوس'), findsOneWidget);
+    expect(find.text('متاح النهارده'), findsOneWidget);
+    // 1,240 available over 12 days left is 103 a day.
+    expect(find.text('103'), findsOneWidget);
+    expect(find.text('4,760'), findsOneWidget, reason: 'spent');
+    expect(find.text('3,000'), findsOneWidget, reason: 'reserved');
+    expect(find.text('1,240'), findsOneWidget, reason: 'left');
+    expect(find.byKey(const ValueKey<String>('money-expense')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('money-receipt')), findsOneWidget);
+    expect(find.text('سوبرماركت'), findsOneWidget);
+    expect(find.byType(MoneyPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('shows obligations, the summary and the category cards', (
+  testWidgets('the two actions open the existing sheet and camera', (
+    tester,
+  ) async {
+    await pumpFinances(tester, view: _realBudget());
+    await tester.tap(find.byKey(const ValueKey<String>('money-expense')));
+    await tester.tap(find.byKey(const ValueKey<String>('money-receipt')));
+    expect(opened, <String>['expense', 'camera']);
+  });
+
+  testWidgets('the rest is one «المزيد» list, each line opening its screen', (
+    tester,
+  ) async {
+    await pumpFinances(tester, view: _realBudget());
+    final more = find.byKey(const ValueKey<String>('more-list'));
+    await tester.scrollUntilVisible(more, 200);
+    for (final label in <String>[
+      'فلوسي',
+      'الاشتراكات',
+      'الديون',
+      'كشف الحساب',
+      'المعاملات',
+    ]) {
+      final row = find.descendant(of: more, matching: find.text(label));
+      expect(row, findsOneWidget, reason: label);
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+    }
+    expect(opened, <String>['budget', 'subs', 'finances2', 'stmt', 'tx']);
+  });
+
+  testWidgets('no budget yet: a plain line and a way to set one', (
     tester,
   ) async {
     await pumpFinances(tester);
-
-    // The world's title (and the summary column of the same name).
-    // The world title is «فلوسي» now (5.8); the summary row keeps «الميزانية».
-    expect(find.text('الميزانية'), findsOneWidget);
-    expect(find.text('فلوسي'), findsWidgets);
-    expect(find.text('الحركات والميزانية'), findsOneWidget);
-    expect(find.text('إجمالي الالتزامات'), findsOneWidget);
-    expect(find.byType(ObligationCard), findsOneWidget);
-    expect(
-      find.text('مستحق'),
-      findsOneWidget,
-      reason: 'the 28th is 3 days off',
-    );
-    expect(find.text('5,000'), findsOneWidget, reason: 'the budget column');
-    // No snapshot, nothing spent by the server's count: the calm tier.
-    expect(find.textContaining('صرفت 0% فقط'), findsOneWidget);
-    // The category card's title, and the purchase's row under it.
-    expect(find.textContaining('البقالة'), findsNWidgets(2));
-    expect(find.textContaining('بدون حد'), findsOneWidget);
+    expect(find.text('لسه محددتش ميزانيتك'), findsOneWidget);
+    expect(find.text('تعديل الرصيد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the state line is the real available amount and per-day '
-      'allowance', (tester) async {
-    await pumpFinances(tester, view: _realBudget());
-    // 1,240 available over 12 days left is 103 a day.
-    expect(find.text('متاح 1,240 ج.م · 103 في اليوم'), findsOneWidget);
-    expect(find.text('لحد يوم 7'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('has no overflow at 360x640, embedded or pushed', (tester) async {
-    for (final embedded in <bool>[true, false]) {
-      await pumpFinances(
-        tester,
-        view: _realBudget(),
-        size: const Size(360, 640),
-        embedded: embedded,
-      );
+  testWidgets('no overflow at 360dp, 1.3x text, light and dark', (
+    tester,
+  ) async {
+    for (final dark in <bool>[false, true]) {
+      await pumpFinances(tester, view: _realBudget(), dark: dark);
+      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      await tester.pump();
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     }
   });
 
-  testWidgets('the obligations tab is still one tap away', (tester) async {
-    await pumpFinances(tester, size: const Size(360, 900));
-    await tester.tap(find.text('التزاماتي'));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(tester.takeException(), isNull);
-    expect(find.byType(SubscriptionsScreen), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
+  testWidgets('every button is at least 44dp', (tester) async {
+    await pumpFinances(tester, view: _realBudget());
+    for (final k in <String>['money-expense', 'money-receipt']) {
+      expect(
+        tester.getSize(find.byKey(ValueKey<String>(k))).height,
+        greaterThanOrEqualTo(44),
+      );
+    }
   });
 
-  testWidgets('with disableAnimations the scene is still', (tester) async {
-    await pumpFinances(tester, still: true, view: _realBudget());
-    await tester.pump(const Duration(seconds: 1));
-    expect(tester.binding.hasScheduledFrame, isFalse);
+  testWidgets('pushed: the budget, or the obligations on tab 1', (
+    tester,
+  ) async {
+    await pumpFinances(tester, embedded: false, size: const Size(400, 2400));
+    expect(find.byType(BudgetWorld), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('screenshot: the budget world', (tester) async {
-    await loadZadFonts();
-    await pumpFinances(tester, view: _realBudget(), still: true);
-    tester.view
-      ..physicalSize = const Size(860, 1864)
-      ..devicePixelRatio = 2;
-    await tester.pump(const Duration(milliseconds: 600));
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('../../../build/screens/world_budget.png'),
+    await pumpFinances(
+      tester,
+      embedded: false,
+      initialTab: 1,
+      size: const Size(400, 2400),
     );
-  }, skip: Platform.environment['ZAD_SCREENS'] != '1');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(SubscriptionsScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 }
 
 class _NoCeilings extends CategoryBudgetsController {

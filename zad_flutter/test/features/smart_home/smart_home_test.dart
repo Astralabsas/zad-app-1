@@ -423,7 +423,10 @@ void main() {
         addTearDown(c.dispose);
         await pump(tester, c, home: const HouseholdScreen(embedded: true));
         await tester.pump(const Duration(milliseconds: 600));
-        final chip = find.widgetWithText(ChoiceChip, 'الأجهزة');
+        final chip = find.descendant(
+          of: find.byKey(const ValueKey<String>('house-sections')),
+          matching: find.text('الأجهزة'),
+        );
         if (role == FamilyRole.child) {
           expect(chip, findsNothing);
           return;

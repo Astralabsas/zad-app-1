@@ -28,7 +28,6 @@ import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/budget/presentation/budget_available_card.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/features/intelligence/presentation/brain_pulse.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
@@ -271,6 +270,12 @@ List<Override> _household(_Journey j, _Boxes boxes, ShellHarness harness) =>
       ),
     ];
 
+/// A segment of the house tab's one row.
+Finder _houseSegment(String label) => find.descendant(
+  of: find.byKey(const ValueKey<String>('house-sections')),
+  matching: find.text(label),
+);
+
 /// A signed-in app with a family of two, on its home tab.
 Future<void> _openApp(_Journey j, ProviderContainer container) async {
   await j.tester.pumpWidget(tourApp(container, const ZadShell()));
@@ -318,12 +323,10 @@ Future<void> _expense(_Journey j, ProviderContainer container) async {
       'the money entry in the drawer',
     );
     await j.dismissOverlays();
-    final available = find.byType(BudgetAvailableCard);
-    await j.reveal(available, 'the available card');
-    j.check(
-      'المتاح to read 850',
-      ok: j.shows(available, '≈ 850') || j.shows(available, '850'),
-    );
+    final hero = find.byKey(const ValueKey<String>('money-hero'));
+    await j.reveal(hero, 'the money card');
+    // The card's last line is what is left to spend.
+    j.check('what is left to read 850', ok: j.shows(hero, '850'));
   });
 }
 
@@ -341,10 +344,7 @@ Future<void> _medicine(_Journey j, ProviderContainer container) async {
     await j.dismissOverlays();
   });
   await j.step('open the pharmacy', () async {
-    await j.tap(
-      find.widgetWithText(ChoiceChip, l.householdPharmacy),
-      'the pharmacy chip',
-    );
+    await j.tap(_houseSegment(l.houseSegMeds), 'the pharmacy segment');
     await j.dismissOverlays();
   });
   await j.step('open add medicine', () async {
@@ -410,10 +410,7 @@ Future<void> _pantryAndList(_Journey j, ProviderContainer container) async {
     await j.reveal(j.label(food), 'the new pantry item');
   });
   await j.step('open the shopping list', () async {
-    await j.tap(
-      find.widgetWithText(ChoiceChip, l.householdShopping),
-      'the shopping chip',
-    );
+    await j.tap(_houseSegment(l.worldLabelShop), 'the shopping segment');
     await j.dismissOverlays();
   });
   await j.step('add to the list', () async {
@@ -437,8 +434,11 @@ Future<void> _chef(_Journey j, ProviderContainer container) async {
   });
   await j.step('open the chef', () async {
     await j.tap(
-      find.widgetWithText(ActionChip, l.worldLabelChef),
-      'the chef chip',
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('more-list')),
+        matching: find.text(l.worldLabelChef),
+      ),
+      'the chef line of «المزيد»',
     );
     await j.dismissOverlays();
     j.check(

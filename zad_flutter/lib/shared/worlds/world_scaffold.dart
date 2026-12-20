@@ -112,6 +112,24 @@ class ZadHeaderAction extends StatelessWidget {
   }
 }
 
+/// Under this, a world page is plain: no scene, no title, no links strip.
+/// Only its state line and its add button remain, and [footer] ends the
+/// scroll. The household tab uses it to put four worlds under one title.
+class ZadPlainWorlds extends InheritedWidget {
+  /// Creates the scope; [footer] is the list that closes each page.
+  const new({required super.child, this.footer, super.key});
+
+  /// What ends the scroll in place of the links strip.
+  final Widget? footer;
+
+  /// The scope above [context], or null for a page that draws itself fully.
+  static ZadPlainWorlds? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ZadPlainWorlds>();
+
+  @override
+  bool updateShouldNotify(ZadPlainWorlds old) => footer != old.footer;
+}
+
 /// One world's page.
 class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// Creates a world page. [slivers] are the body, under the scene; the
@@ -311,10 +329,15 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
     final w = widget.world;
     final back = widget.showBack ?? (ModalRoute.of(context)?.canPop ?? false);
     final look = ref.watch(companionLookProvider) ?? const CompanionLook();
+    final plain = ZadPlainWorlds.maybeOf(context);
     Widget scroll = CustomScrollView(
       key: widget.scrollKey,
       slivers: <Widget>[
-        SliverToBoxAdapter(child: _header(context, back, look)),
+        SliverToBoxAdapter(
+          child: plain == null
+              ? _header(context, back, look)
+              : _plainHeader(context),
+        ),
         ...widget.slivers,
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
@@ -324,7 +347,9 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
             widget.bottomInset,
           ),
           sliver: SliverToBoxAdapter(
-            child: widget.showLinks
+            child: plain != null
+                ? (plain.footer ?? const SizedBox.shrink())
+                : widget.showLinks
                 ? ZadWorldLinks(world: w)
                 : const SizedBox.shrink(),
           ),
@@ -372,6 +397,33 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
             ?widget.overlay,
           ],
         ),
+      ),
+    );
+  }
+
+  /// The plain page's top: one calm line and the add button.
+  Widget _plainHeader(BuildContext context) {
+    final line = widget.stateLine ?? widget.eyebrow;
+    if (line == null && widget.headerAction == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        ZadSpacing.gutter,
+        ZadSpacing.xs,
+        ZadSpacing.gutter,
+        0,
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              line ?? '',
+              style: ZadType.labelLarge.copyWith(color: ZadColors.inkMuted),
+            ),
+          ),
+          ?widget.headerAction,
+        ],
       ),
     );
   }
