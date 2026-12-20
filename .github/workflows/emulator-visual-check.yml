@@ -12,6 +12,8 @@ name: Emulator visual check
 # (screenshots), the logcat and the findings (diagnostics) + the debug APK.
 on:
   workflow_dispatch:
+  push:
+    branches: [ci/emulator-walk]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
