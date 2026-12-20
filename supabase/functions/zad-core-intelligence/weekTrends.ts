@@ -7,12 +7,15 @@
  *   ⇐ نداء جيميناي واحد يختار الهبات **من النتايج دي بس** (برقم النتيجة، فمايقدرش يألّف رابط)
  *   ⇐ zad_social_picks بنوع 'trend' ورابط الفيديو. zad-brain بيتأكد بـoEmbed الرسمي إن الفيديو لسه موجود قبل الكتابة.
  *
+ * ومعاه يوتيوب (٢٠/١٢): البحث الرسمي YouTube Data API بالأكتر مشاهدة في البلد آخر أسبوعين، في نفس نداء الموديل.
+ *
  * مفيش طلب واحد لتيك توك نفسه هنا. كل حاجة نقية: البحث والنداء في index.ts.
  */
 
 import type { DealHit } from "./liveDeals.ts";
 import { namesOtherCountry } from "./liveDeals.ts";
 import { isFreshPick, type SocialPick, tiktokPostedAt } from "./socialPicks.ts";
+import type { YouTubeVideo } from "./socialSources.ts";
 import { tiktokVideoUrl } from "./tiktokDeals.ts";
 
 /** أقصى هبات لكل بلد في الأسبوع — القسم «أشهر» مش «كل». */
@@ -23,6 +26,11 @@ export const TREND_HITS_MAX = 10;
 /** كلمات البحث: الترند والأكل، مش العروض (العروض ليها tiktokDeals). */
 export function weekTrendsQuery(countryName: string): string {
   return `site:tiktok.com ترند أكلة جديدة ${countryName} الكل بيجربها`;
+}
+
+/** بحث يوتيوب: أقصر، لأن البلد بيتحدد بـregionCode كمان. */
+export function youtubeTrendsQuery(countryName: string): string {
+  return `ترند أكل ${countryName}`;
 }
 
 /** كلمة ترند في العنوان أو الوصف. */
@@ -48,10 +56,18 @@ export function weekTrendHits(hits: DealHit[], country: string, now = Date.now()
   return out;
 }
 
+/** فيديوهات يوتيوب بنفس شروط تيك توك: حديث، فيه كلمة ترند، ومش لبلد تاني. */
+export function youtubeTrendHits(videos: YouTubeVideo[], country: string, now = Date.now(), max = TREND_HITS_MAX): DealHit[] {
+  return videos.filter((v) => {
+    const text = `${v.title} ${v.description ?? ""}`;
+    return isFreshPick(v.published_at, now) && TREND_WORDS.test(text) && !namesOtherCountry(text, country);
+  }).slice(0, max).map((v) => ({ title: v.title.slice(0, 160), url: v.url, snippet: (v.description ?? "").slice(0, 400), published: v.published_at }));
+}
+
 /** البرومبت: الموديل بيرد بأرقام النتايج بس، والنص بيانات مش أوامر. */
 export function weekTrendsPrompt(countryName: string, hits: DealHit[], today: string): { system: string; user: string } {
   const system =
-    `أنت بتختار «هبات الأسبوع» في ${countryName}: أكلة أو مشروب أو حلو أو منتج سوبرماركت الناس بتجربه وبتصوّره على تيك توك الأسبوع ده. ` +
+    `أنت بتختار «هبات الأسبوع» في ${countryName}: أكلة أو مشروب أو حلو أو منتج سوبرماركت الناس بتجربه وبتصوّره على تيك توك أو يوتيوب الأسبوع ده. ` +
     "قدامك نتايج محرك بحث مترقّمة (عنوان ووصف فيديو). اختار بس من النتايج دي، واكتب رقمها في i. " +
     "خُد اللي النص نفسه بيقول إنه ترند أو الناس بتجربه، ومش إعلان وظيفة ولا مسابقة ولا رأي سياسي ولا محتوى مش أكل أو تسوق. " +
     "ممنوع تألّف اسم أكلة أو مكان أو سعر مش مكتوب في النتيجة. نفس الأكلة في أكتر من نتيجة = واحدة بس (الأوضح). " +
@@ -94,7 +110,7 @@ export function readWeekTrends(parsed: unknown, hits: DealHit[]): WeekTrend[] {
       summary: clean(t.summary, 200),
       discount_percent: null,
       source_url: url,
-      posted_at: tiktokPostedAt(url),
+      posted_at: tiktokPostedAt(url) ?? hits[i - 1].published ?? null,
       likes: null,
       store: store.length >= 2 ? store : null,
     });
