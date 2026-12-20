@@ -5,6 +5,7 @@ import {
   buildClashImpactAlternatives,
   buildNightlyAcceptSummary,
   cityCandidate,
+  cityId,
   cityContextEnabled,
   decisionCardEnabled,
   decisionInsightColumns,
@@ -138,7 +139,7 @@ Deno.test("4.19 cityContext wiring: gated behind ZAD_CITY_CONTEXT=1, privacy-saf
     { home, nowPlace: alex, previous: "home", now },
     envOf({ ZAD_CITY_CONTEXT: "1" }),
   );
-  assertEquals(cand?.key, "city:domestic_trip:2026-12-18");
+  assertEquals(cand?.key, `city:domestic_trip:2026-12-18:${cityId("الإسكندرية")}`);
   assertEquals(cand?.kind, "travel");
   assertEquals(cand?.text, "أهلاً بيك في الإسكندرية. لو جاي فسحة، أقترح لك أماكن أكل وخروج؟");
   assertEquals(cand?.key.includes("الإسكندرية"), false);
@@ -184,7 +185,7 @@ Deno.test("4.19 cityContext wiring: gated behind ZAD_CITY_CONTEXT=1, privacy-saf
   // deno-lint-ignore no-explicit-any
   const onLoad = await loadCityContextCandidate(fakeSb("القاهرة", { city: "جدة", country: "SA" }) as any, "u1", [], now, { country: "EG" }, envOf({ ZAD_CITY_CONTEXT: "1" }));
   assertEquals(dbQueries, 2);
-  assertEquals(onLoad?.key, "city:abroad:2026-12-18");
+  assertEquals(onLoad?.key, `city:abroad:2026-12-18:${cityId("جدة")}`);
   assertEquals(onLoad?.text, "أهلاً بيك في جدة. تحب أجهز لك شنطة الأدوية والفرق في الوقت؟");
 
   // Stale domestic detected city while travel_country is active must not falsely trigger "home".
@@ -241,4 +242,51 @@ Deno.test("4.5 nightly acceptance/correction metric summary aggregates rates, fl
   };
   // deno-lint-ignore no-explicit-any
   assertEquals(await loadNightlyAcceptSummary(errSb as any, new Date(to)), null);
+});
+
+// 4.19: مدينة تانية في نفس الرحلة (مكة بعد جدة).
+Deno.test("4.19 second city in one trip: one new line, silent on revisit, residents and failures stay quiet", async () => {
+  const env = envOf({ ZAD_CITY_CONTEXT: "1" });
+  const day1 = new Date("2026-12-18T10:00:00Z");
+  const day2 = new Date("2026-12-19T10:00:00Z");
+  const jeddahSend = { channel: `aware:city:domestic_trip:2026-12-18:${cityId("جدة")}`, sent_at: "2026-12-18T10:00:00Z" };
+  const mk = (profileCity: string | null, detected: { city: string; country: string } | null, fail = false) => ({
+    from: (table: string) => {
+      const row = table === "zad_customer_profile" ? (profileCity ? { city: profileCity } : null) : detected;
+      const b: Record<string, unknown> = {};
+      for (const m of ["select", "eq", "maybeSingle"]) b[m] = () => b;
+      b.then = (ok: (v: unknown) => unknown) => fail ? ok(Promise.reject(new Error("boom")) as unknown) : ok({ data: row, error: null });
+      return b;
+    },
+  });
+  const load = (sb: unknown, sends: { channel: string; sent_at: string }[], now: Date, e = env) =>
+    // deno-lint-ignore no-explicit-any
+    loadCityContextCandidate(sb as any, "u1", sends, now, { country: "SA" }, e);
+
+  // جدة ثم مكة في يوم تاني: سطر عمرة واحد، والمفتاح فيه معرّف مكة مش الاسم.
+  const mecca = await load(mk("الرياض", { city: "مكة المكرمة", country: "SA" }), [jeddahSend], day2);
+  assertEquals(mecca?.text, "أهلاً بيك في مكة المكرمة. لو جاي عمرة، أمشي معاك في المناسك خطوة بخطوة؟");
+  assertEquals(mecca?.key, `city:domestic_trip:2026-12-19:${cityId("مكة")}`);
+  assertEquals(cityId("Mecca"), cityId("مكة المكرمة"));
+
+  // رجوع لجدة بعد مكة: ساكت.
+  const meccaSend = { channel: `aware:${mecca!.key}`, sent_at: "2026-12-19T10:00:00Z" };
+  const back = await load(mk("الرياض", { city: "جدة", country: "SA" }), [jeddahSend, meccaSend], new Date("2026-12-20T10:00:00Z"));
+  assertEquals(back, null);
+
+  // ساكن مكة في مكة: مش زائر.
+  assertEquals(await load(mk("مكة", { city: "مكة المكرمة", country: "SA" }), [jeddahSend], day2), null);
+
+  // مدينتين جداد في نفس اليوم: سطر واحد بس.
+  const sameDay = await load(mk("الرياض", { city: "مكة", country: "SA" }), [jeddahSend], day1);
+  assertEquals(sameDay, null);
+
+  // المدينة التانية من غير سبب معروف: ساكت (من غير سؤال تاني).
+  assertEquals(await load(mk("الرياض", { city: "بريدة", country: "SA" }), [jeddahSend], day2), null);
+
+  // الفلاج مقفول: ولا قراءة ولا سطر.
+  assertEquals(await load(mk("الرياض", { city: "مكة", country: "SA" }), [jeddahSend], day2, envOf({})), null);
+
+  // قراءة فاشلة: ساكت من غير ما يرمي.
+  assertEquals(await load(mk("الرياض", { city: "مكة", country: "SA" }, true), [jeddahSend], day2), null);
 });

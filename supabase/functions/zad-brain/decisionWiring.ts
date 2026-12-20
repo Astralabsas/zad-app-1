@@ -5,8 +5,8 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { acceptRate, type KindStats } from "../_shared/acceptRate.ts";
 import type { Candidate, Pick as AwarePick } from "../_shared/awarePick.ts";
-import { type CityState, cityContext, type Place } from "../_shared/cityContext.ts";
-import { tripPurpose } from "./tripPurpose.ts";
+import { type CityState, cityContext, normalizeCity, type Place } from "../_shared/cityContext.ts";
+import { HOLY_CITIES, tripPurpose } from "./tripPurpose.ts";
 import { tripPurposeLine } from "./tripPurposeLine.ts";
 import { type Card, decisionCard } from "../_shared/decisionCard.ts";
 import { optionImpact, type Option, type Rated } from "../_shared/optionImpact.ts";
@@ -188,6 +188,41 @@ export function previousCityStatusFromSends(
   return bestStatus;
 }
 
+/** معرّف قصير ثابت للمدينة (هاش من الاسم المطبَّع، مش الاسم) لمفتاح السجل. مكة بكل أسمائها واحد. */
+export function cityId(city: string): string {
+  const k = normalizeCity(String(city ?? "").replace(/_/g, " "));
+  const v = HOLY_CITIES[k] ?? k;
+  if (!v) return "";
+  let h = 5381;
+  for (const ch of v) h = ((h * 33) ^ ch.codePointAt(0)!) >>> 0;
+  return h.toString(36).slice(0, 7);
+}
+
+const CITY_KEY_RE = /^(?:aware:)?city:(home|domestic_trip|abroad):(\d{4}-\d{2}-\d{2})(?::([a-z0-9]+))?$/;
+
+/** مدن الرحلة الحالية اللي اتقال لها سطر (بعد آخر رجوع للبيت)، وهل اتقال سطر مدينة النهاردة. */
+export function tripCitiesFromSends(
+  sends: ReadonlyArray<{ channel: string; sent_at?: string }>,
+  day: string,
+): { ids: Set<string>; sentToday: boolean } {
+  const rows: { status: string; day: string; id: string; ms: number }[] = [];
+  for (const s of sends) {
+    const m = CITY_KEY_RE.exec(String(s.channel ?? ""));
+    if (!m) continue;
+    const ms = s.sent_at ? Date.parse(s.sent_at) : NaN;
+    rows.push({ status: m[1], day: m[2], id: m[3] ?? "", ms: Number.isFinite(ms) ? ms : 0 });
+  }
+  rows.sort((a, b) => a.ms - b.ms);
+  const ids = new Set<string>();
+  let sentToday = false;
+  for (const r of rows) {
+    if (r.status === "home") { ids.clear(); sentToday = r.day === day; continue; }
+    if (r.id) ids.add(r.id);
+    if (r.day === day) sentToday = true;
+  }
+  return { ids, sentToday };
+}
+
 /**
  * Produces a privacy-safe `awarePick` travel candidate when city context changes
  * and `ZAD_CITY_CONTEXT === "1"`. Key uses only status + ISO date (no city name or PII).
@@ -198,12 +233,16 @@ export function cityCandidate(
     nowPlace: Place | null;
     previous: CityState["status"] | null;
     now: Date;
+    /** مدينة تانية في نفس الرحلة: سطر واحد بس لو السبب معروف (من غير سؤال تاني). */
+    secondCity?: boolean;
   },
   get: EnvGetter = defaultEnv,
 ): Candidate | null {
   if (!cityContextEnabled(get)) return null;
   const state = cityContext(input.home, input.nowPlace, input.previous);
-  if (!state.changed || !state.line || state.status === "unknown") return null;
+  if (input.secondCity) {
+    if (state.status !== "domestic_trip" && state.status !== "abroad") return null;
+  } else if (!state.changed || !state.line || state.status === "unknown") return null;
 
   // سبب السفر من المدينة والموسم. بره البلد، سطر شنطة الأدوية وفرق الوقت أهم من سطر الفسحة.
   const purpose = input.home && input.nowPlace
@@ -212,8 +251,10 @@ export function cityCandidate(
   const purposeLine = purpose === "leisure" && state.status === "abroad"
     ? null
     : tripPurposeLine(purpose, input.nowPlace?.city ?? "");
+  if (input.secondCity && !purposeLine) return null;
 
   const day = input.now.toISOString().slice(0, 10);
+  const cid = cityId(input.nowPlace?.city ?? "");
   const reasons = state.status === "abroad"
     ? ["انتقال لبلد مختلف عن بلد الإقامة"]
     : state.status === "domestic_trip"
@@ -226,9 +267,9 @@ export function cityCandidate(
     : [];
 
   return {
-    key: `city:${state.status}:${day}`.slice(0, 55),
+    key: `city:${state.status}:${day}${cid ? `:${cid}` : ""}`.slice(0, 55),
     kind: "travel",
-    text: purposeLine ?? state.line,
+    text: purposeLine ?? state.line ?? "",
     value: state.status === "abroad" ? 0.78 : 0.7,
     urgency: state.status === "abroad" ? 0.7 : 0.55,
     confidence: 0.85,
@@ -278,7 +319,13 @@ export async function loadCityContextCandidate(
     }
 
     const previous = previousCityStatusFromSends(sends) ?? (home ? "home" : null);
-    return cityCandidate({ home, nowPlace, previous, now }, get);
+    const first = cityCandidate({ home, nowPlace, previous, now }, get);
+    if (first || !nowPlace || previous === "home" || previous === null) return first;
+    // مدينة تانية في نفس الرحلة: لو لسه ماتقالش لها سطر ومفيش سطر مدينة النهاردة.
+    const id = cityId(nowPlace.city);
+    const trip = tripCitiesFromSends(sends, now.toISOString().slice(0, 10));
+    if (!id || trip.sentToday || trip.ids.size === 0 || trip.ids.has(id)) return null;
+    return cityCandidate({ home, nowPlace, previous, now, secondCity: true }, get);
   } catch (e) {
     console.error("[decision] city context failed:", (e as Error).message);
     return null;
