@@ -1859,7 +1859,7 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "assign_driver_trip") return await assignDriverTrip(sb, userId, input, ctx, scope);
   if (name === "compare_travel") return execCompareTravel(input);
   if (name === "delegate_routine") return await execDelegateRoutine(sb, userId, input);
-  if (name === "plan_family_day") return await execFamilyDay(sb, userId, input);
+  if (name === "plan_family_day") return await execFamilyDay(sb, userId, input, ctx);
   if (name === "remind_member") {
     const reply = await execRemindMember(userId, input, supabaseHandoffPort(sb));
     if (reply.startsWith("scheduled")) ctx.mutationCount++;

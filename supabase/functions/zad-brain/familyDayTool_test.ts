@@ -83,7 +83,7 @@ Deno.test("empty day, failed read, child, bad day and flag off", async () => {
 Deno.test("wired: hinted and offered only with the flag, adults only, reads only", async () => {
   assert(CHAT_TOOLS.some((t) => t.name === "plan_family_day"));
   assert(CHILD_BLOCKED_TOOLS.includes("plan_family_day"));
-  assertEquals(MUTATING_TOOLS.includes("plan_family_day"), false);
+  assert(MUTATING_TOOLS.includes("plan_family_day"));
   assert((await validateTool("plan_family_day", day, null, freshContext(ME))).ok);
   assertEquals((await validateTool("plan_family_day", { day: "بكرة" }, null, freshContext(ME))).ok, false);
   const offered = () => scopeToolsForSpecialist(CHAT_TOOLS, "family").some((t) => t.name === "plan_family_day");

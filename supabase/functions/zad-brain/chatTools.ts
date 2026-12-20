@@ -976,11 +976,16 @@ export const CHAT_TOOLS: ToolDef[] = [
     // 8.2 (ZAD_FAMILY_MESH): «رتّبلي مشاوير بكرة».
     name: "plan_family_day",
     description:
-      "يوم فيه كذا ميعاد ومشوار: بيقول إيه اللي بيتعارض (وقت العميل، أو السواق، أو الفلوس) ويقترح ترتيب. قراءة بس، " +
-      "مابيغيّرش أي ميعاد. بيشوف مواعيد العميل نفسه ومشاوير سواق البيت، مش مواعيد باقي الأفراد. للبالغين بس.",
+      "يوم فيه كذا ميعاد ومشوار: بيقول إيه اللي بيتعارض (وقت العميل، أو السواق، أو الفلوس) ويقترح ترتيب. " +
+      "action=plan (الافتراضي) قراءة بس ومابيغيّرش أي ميعاد. بيشوف مواعيد العميل نفسه ومشاوير سواق البيت، مش مواعيد باقي الأفراد. " +
+      "action=apply بعد موافقة العميل الصريحة: بيسجّل لكل فرد بالغ جزؤه من الخطة (لسه ماوصلش، بيوصل لوحده)؛ محتاج plan_key من رد plan. للبالغين بس.",
     input_schema: {
       type: "object",
-      properties: { day: { type: "string", description: "اليوم YYYY-MM-DD" } },
+      properties: {
+        day: { type: "string", description: "اليوم YYYY-MM-DD" },
+        action: { type: "string", enum: ["plan", "apply"] },
+        plan_key: { type: "string", description: "apply: المفتاح اللي رجع من plan بالحرف" },
+      },
       required: ["day"],
     },
   },
