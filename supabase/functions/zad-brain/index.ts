@@ -337,6 +337,7 @@ import { execInsightsMemory } from "./execInsightsMemory.ts";
 import { execFamilyCouncil } from "./familyCouncil.ts";
 import { assignDriverTrip } from "./driverTrips.ts";
 import { execAwayCover } from "./awayCoverTool.ts";
+import { execFamilyDay } from "./familyDayTool.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
 import { handleStoreArrival } from "./storeArrival.ts";
@@ -1857,6 +1858,7 @@ async function tickBoughtLine(
 export async function executeTool(sb: SupabaseClient, userId: string, name: string, input: any, snap: any, ctx: RunContext, scope: AuditScope): Promise<string> {
   if (name === "family_council") return await execFamilyCouncil(sb, userId, input, ctx, scope);
   if (name === "assign_driver_trip") return await assignDriverTrip(sb, userId, input, ctx, scope);
+  if (name === "plan_family_day") return await execFamilyDay(sb, userId, input);
   if (name === "cover_for_away") return await execAwayCover(sb, userId, input, ctx, scope);
   if (name === "build_affiliate_basket") return await buildAffiliateBasket(sb, userId, input);
   if (name === "log_glucose_reading") return await execLogGlucoseReading(sb, userId, input, snap, ctx, scope);
