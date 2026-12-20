@@ -421,7 +421,7 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
                           : isSpeaking
                           ? (_monitoring
                                 ? context.l10n.voiceBargeInMicOn
-                                : context.l10n.voiceInterruptHint)
+                                : context.l10n.voicePressToInterrupt)
                           : thinking
                           ? context.l10n.voiceWorking
                           : isActive

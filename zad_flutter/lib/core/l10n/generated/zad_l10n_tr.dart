@@ -1490,10 +1490,6 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get voiceInterruptHint =>
-      'Zad konuşuyor… sözünü kesmek için istediğin an konuş';
-
-  @override
   String get voiceWorking => 'Zad\'ın beyni düşünüyor ve istediğini yapıyor…';
 
   @override
@@ -16246,4 +16242,114 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get voiceBargeInMicOn => 'Mikrofon açık: konuş, Zad susar';
+
+  @override
+  String get smartHomeChip => 'Cihazlar';
+
+  @override
+  String get smartHomeTitle => 'Ev cihazları';
+
+  @override
+  String get smartHomeIntro =>
+      'Kendi Home Assistant\'ınızı bağlayın ve evdeyken cihazları yönetin. Adres ve anahtar yalnızca bu telefonda kalır, Zad sunucularına gitmez.';
+
+  @override
+  String get smartHomeAddressLabel => 'Home Assistant adresi';
+
+  @override
+  String get smartHomeAddressHint => 'Örnek: http://192.168.1.10:8123';
+
+  @override
+  String get smartHomeTokenLabel => 'Uzun ömürlü erişim anahtarı';
+
+  @override
+  String get smartHomeConnect => 'Bağlan';
+
+  @override
+  String get smartHomeConnecting => 'Bağlanılıyor…';
+
+  @override
+  String get smartHomeErrAddress =>
+      'Bu adres kabul edilmedi. https kullanın; http yalnızca ev içi adresler için (192.168…, 10… veya .local).';
+
+  @override
+  String get smartHomeErrToken =>
+      'Anahtar reddedildi. Home Assistant profilinizden yeni bir uzun ömürlü anahtar oluşturun.';
+
+  @override
+  String get smartHomeErrUnreachable =>
+      'Ulaşılamıyor. Ev ağında olduğunuzdan ve adresin doğru olduğundan emin olun.';
+
+  @override
+  String get smartHomeRetry => 'Tekrar dene';
+
+  @override
+  String get smartHomeDisconnect => 'Bağlantıyı kes';
+
+  @override
+  String get smartHomeEmptyTitle => 'Cihaz yok';
+
+  @override
+  String get smartHomeEmptyBody =>
+      'Home Assistant\'ınızda ışık, anahtar, fan, iklim, panjur veya kilit yok.';
+
+  @override
+  String get smartHomeKindLight => 'Işıklar';
+
+  @override
+  String get smartHomeKindSwitch => 'Anahtarlar';
+
+  @override
+  String get smartHomeKindFan => 'Fanlar';
+
+  @override
+  String get smartHomeKindClimate => 'İklim';
+
+  @override
+  String get smartHomeKindCover => 'Panjurlar';
+
+  @override
+  String get smartHomeKindLock => 'Kilitler';
+
+  @override
+  String get smartHomeStateOn => 'Açık';
+
+  @override
+  String get smartHomeStateOff => 'Kapalı';
+
+  @override
+  String get smartHomeStateUnavailable => 'Kullanılamıyor';
+
+  @override
+  String get smartHomeLock => 'Kilitle';
+
+  @override
+  String get smartHomeUnlock => 'Kilidi aç';
+
+  @override
+  String get smartHomeOpen => 'Aç';
+
+  @override
+  String get smartHomeClose => 'Kapat';
+
+  @override
+  String smartHomeConfirmBody(String action, String name) {
+    return '«$name» için «$action» yapılacak. Emin misiniz?';
+  }
+
+  @override
+  String smartHomeNotConfirmed(String name) {
+    return '«$name» komuta yanıt vermedi; durumu değişmedi.';
+  }
+
+  @override
+  String smartHomeTarget(String temp) {
+    return 'Hedef $temp°';
+  }
+
+  @override
+  String get smartHomeTempUp => 'Sıcaklığı artır';
+
+  @override
+  String get smartHomeTempDown => 'Sıcaklığı azalt';
 }

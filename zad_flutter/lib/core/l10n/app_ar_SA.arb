@@ -2357,5 +2357,16 @@
   "choreLoadRow": "{done} خلصت · {open} باقية",
   "tourVideoBody": "دقيقة بالصورة والصوت: وش يسوي زاد في بيتك",
   "tourVideoFailed": "الفيديو ما اشتغل على هذا الجوال",
-  "voiceBargeInMicOn": "المايك مفتوح: تكلم وزاد يسكت"
+  "voiceBargeInMicOn": "المايك مفتوح: تكلم وزاد يسكت",
+  "smartHomeIntro": "اربط Home Assistant حقك عشان تتحكم في أجهزة البيت وأنت داخل البيت. العنوان والمفتاح يتخزنون على جوالك بس، وما يروحون لسيرفرات زاد.",
+  "smartHomeConnecting": "نتصل…",
+  "smartHomeErrAddress": "العنوان مو مقبول. استخدم https، أو http لعنوان داخل بيتك بس (192.168… أو 10… أو اسم ينتهي بـ .local).",
+  "smartHomeErrToken": "المفتاح مرفوض. سوّ مفتاح وصول طويل جديد من ملفك الشخصي في Home Assistant.",
+  "smartHomeErrUnreachable": "ما قدرت أوصل له. تأكد إنك على شبكة البيت وإن العنوان صح.",
+  "smartHomeEmptyTitle": "ما فيه أجهزة",
+  "smartHomeEmptyBody": "ما فيه أنوار ولا مفاتيح ولا مراوح ولا تكييف ولا ستائر ولا أقفال في Home Assistant حقك.",
+  "smartHomeKindCover": "الستائر",
+  "smartHomeStateUnavailable": "مو متاح",
+  "smartHomeConfirmBody": "بتنفّذ «{action}» على «{name}». متأكد؟",
+  "smartHomeNotConfirmed": "«{name}» ما استجاب للأمر، وحالته للحين زي ما هي."
 }
