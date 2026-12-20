@@ -18,7 +18,6 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/shared/navigation/new_nav.dart';
-import 'package:zad/shared/navigation/zad_screens.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -69,50 +68,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('tab-money')));
     expect(tapped, ZadNavDestination.money);
   });
-
-  testWidgets(
-    'account sheet opens worlds and Settings in two taps from avatar',
-    (tester) async {
-      var settingsOpened = 0;
-      final beforeSettings = ZadScreens.showSettingsScreen;
-      ZadScreens.showSettingsScreen = (c) async {
-        settingsOpened++;
-      };
-      addTearDown(() => ZadScreens.showSettingsScreen = beforeSettings);
-
-      await tester.pumpWidget(
-        _app(
-          Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () => showZadAccountSheet(context),
-                child: const Text('avatar'),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('avatar'));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.byKey(const ValueKey<String>('account-profile')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const ValueKey<String>('account-prem')),
-        findsOneWidget,
-      );
-      final settingsRow = find.byKey(
-        const ValueKey<String>('account-settings'),
-      );
-      expect(settingsRow, findsOneWidget);
-
-      await tester.tap(settingsRow);
-      await tester.pumpAndSettle();
-      expect(settingsOpened, 1);
-    },
-  );
 
   for (final on in <bool>[false, true]) {
     testWidgets('ZadShell with the flag ${on ? 'on' : 'off'}', (tester) async {

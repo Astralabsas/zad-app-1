@@ -13,15 +13,12 @@ import 'package:zad/app/shell/four_tab_map.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
-import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
-import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
-import 'package:zad/shared/worlds/world_group.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens [world] through the one world-to-screen wiring; a world with no
@@ -192,55 +189,3 @@ class ZadFourTabBar extends StatelessWidget {
     );
   }
 }
-
-/// The avatar's sheet: the account's two worlds, profile and premium, plus
-/// Settings.
-Future<void> showZadAccountSheet(BuildContext context) =>
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) {
-        final l = sheet.l10n;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              ZadSpacing.gutter,
-              0,
-              ZadSpacing.gutter,
-              ZadSpacing.lg,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                ZadWorldGroup(
-                  title: ZadWorld.profile.label(l),
-                  children: <Widget>[
-                    for (final w in fourTabAccountWorlds)
-                      ZadWorldMenuRow(
-                        key: ValueKey<String>('account-${w.name}'),
-                        art: w.art,
-                        color: w.color,
-                        title: w.label(l),
-                        onTap: () {
-                          Navigator.of(sheet).pop();
-                          unawaited(openWorld(context, w));
-                        },
-                      ),
-                    ZadWorldMenuRow(
-                      key: const ValueKey<String>('account-settings'),
-                      art: ZadIconArt.wrench,
-                      color: ZadWorld.profile.color,
-                      title: l.settingsWorldTitle,
-                      onTap: () {
-                        Navigator.of(sheet).pop();
-                        unawaited(ZadScreens.showSettingsScreen(context));
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
