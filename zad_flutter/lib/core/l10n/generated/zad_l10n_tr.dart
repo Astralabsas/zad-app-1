@@ -10,6 +10,10 @@ class ZadL10nTr extends ZadL10n {
   ZadL10nTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get purchaseOtherAccount =>
+      'Başka bir Zad hesabından Google Play satın alımı yapılmış. Etkinleştirmek için ödeme yaptığın hesapla giriş yap.';
+
+  @override
   String get appTitle => 'Zad';
 
   @override
