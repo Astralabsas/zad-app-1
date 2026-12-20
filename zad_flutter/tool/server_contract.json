@@ -61,7 +61,9 @@
     "zad_sub_ultra_monthly",
     "zad_tasbih_reminder",
     "zad_updated",
-    "zad_voice"
+    "zad_voice",
+    "zad_sos",
+    "zad_family_chat"
   ],
   "server_only": {}
 }

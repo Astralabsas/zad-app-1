@@ -1,5 +1,8 @@
+import { assert } from "jsr:@std/assert@1";
 import { assertEquals } from "jsr:@std/assert@1";
-import { familyPushText } from "./familyPush.ts";
+import { familyAttention, familyChannel, familyPushText } from "./familyPush.ts";
+import { deliveryOptions } from "./push.ts";
+import { isUrgentPush, shouldSendQuiet } from "./quietPush.ts";
 
 Deno.test("an SOS says so in the title", () => {
   assertEquals(
@@ -25,4 +28,23 @@ Deno.test("Zad's own lines and empty messages push nothing; long ones are cut", 
   const long = familyPushText({ message_type: "TEXT", message: "ا".repeat(300), alias: "" })!;
   assertEquals(long.title, "حد من العيلة في شات العيلة");
   assertEquals(long.body.length, 158);
+});
+
+Deno.test("الاستغاثة بقناتها، وأي رسالة تانية بقناة الشات، والحمولة بصوت واهتزاز", () => {
+  assert(familyChannel("SOS") === "zad_sos");
+  assert(familyChannel("TEXT") === "zad_family_chat");
+  const o = deliveryOptions("zad_sos");
+  assert(o.android.priority === "HIGH");
+  assert(o.android.notification?.channel_id === "zad_sos");
+  assert(o.android.notification?.default_vibrate_timings === true);
+  assert(o.apns?.payload.aps.sound === "default");
+  assert(!("apns" in deliveryOptions()));
+});
+
+Deno.test("الاستغاثة بتعدّي السقف وبتوصل بصوت الساعة ٣ الفجر، والشات العادي لأ", () => {
+  const data = { route: "family" }, night = Date.parse("2026-12-19T01:00:00Z");
+  const quiet = (type: string) =>
+    shouldSendQuiet(night, "Africa/Cairo", { start: 22, end: 7 }, data, familyAttention(type)?.critical ?? false);
+  assertEquals([isUrgentPush(data, familyAttention("SOS")?.critical), isUrgentPush(data, familyAttention("TEXT")?.critical)], [true, false]);
+  assertEquals([quiet("SOS"), quiet("TEXT")], [false, true]);
 });
