@@ -28,6 +28,7 @@ import { loadFamilyShareAsk } from "./familyShare.ts";
 import { type DoseHabit, loadDoseHabit } from "./doseHabit.ts";
 import { sameProductAsk } from "./productIdentity.ts";
 import { askedClothesKeys, clothingNudge, loadHomePoint, loadWeather, rainSoon, weatherAlert, type WeatherFacts } from "./weather.ts";
+import { keepOneRestockLink, pickRestockLink, restockLinks, withoutRestockLink, withRestockLine, withRestockUrl } from "./restockLink.ts";
 import { loadTasteDeal, partnerNote, saysTheDeal, withBuyingCycle } from "./tasteDeals.ts";
 import { loadDealCode } from "./dealCodes.ts";
 import { budgetComfortable } from "./householdLoad.ts";
@@ -1393,7 +1394,7 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
 export interface VoiceMomentDeps {
   compose: (system: string, user: string) => Promise<string>;
   pushDevice: (userId: string, title: string, body: string, data: Record<string, string>, dataOnly: boolean) => Promise<string>;
-  pushTelegram: (userId: string, title: string, body: string, voice: boolean, moment: string, speech: string, emotion?: VoiceEmotion, doseMomentId?: string) => Promise<string>;
+  pushTelegram: (userId: string, title: string, body: string, voice: boolean, moment: string, speech: string, emotion?: VoiceEmotion, doseMomentId?: string, links?: Array<{ name: string; url: string }>) => Promise<string>;
   now?: () => number;
   /** توقيت سوق العميل. الافتراضي: facts.time_zone، وإلا zad_market_timezone(بلده). */
   timeZoneOf?: (row: VoiceMomentRow) => Promise<string>;
@@ -1539,6 +1540,8 @@ export async function processVoiceMoments(
           console.warn("[voice_moments] morning facts failed:", (e as Error)?.message);
         }
       }
+      // لينك النواقص: لو فرد تاني في البيت أخد لينك اليوم ده، بتاعنا يتشال (سباق = لينك واحد).
+      if (row.moment === "morning_greeting" && row.facts?.restock_link) row.facts = await keepOneRestockLink(sb, row);
       // «فين راحت فلوسي؟»: الأرقام بتتحسب وقت الإرسال، وبتتحفظ في الصف (إعادة المحاولة تقول نفس
       // الأسبوع). النبرة من الأرقام بتحدد اللحظة اللي بتتقال — فخر أو عتاب — ومنها الإحساس في الصوت.
       let deliveryMoment = row.moment;
@@ -1650,7 +1653,7 @@ export async function processVoiceMoments(
         }
         const cadence = await momentCadence(sb, row, now(), deps.timeZoneOf ?? ((r) => momentTimeZone(sb, r)));
         const prompt = buildMomentPrompt(
-          { moment: deliveryMoment, facts: row.facts }, u?.country ?? null, cp?.preferred_name || u?.name || null,
+          { moment: deliveryMoment, facts: withoutRestockLink(row.facts) }, u?.country ?? null, cp?.preferred_name || u?.name || null,
           { gender: cp?.gender, dialect: cp?.dialect, city: cp?.city, dialect_region: cp?.dialect_region, zad_voice: cp?.zad_voice, words, recent, cadence },
         );
         composed = parseComposedMoment(await deps.compose(prompt.system, prompt.user), voice, momentLimits(deliveryMoment), emotionRangeForMoment(deliveryMoment));
@@ -1666,7 +1669,7 @@ export async function processVoiceMoments(
         composed = momentFallback(deliveryMoment, { ...(row.facts ?? {}), customer_name: cp?.preferred_name || u?.name || "" });
         composedBy = fixedText ? "template" : "fallback";
       }
-      composed = partnerNote(relayNote(composed, row.facts), row.facts);
+      composed = withRestockLine(partnerNote(relayNote(composed, row.facts), row.facts), row.facts);
       // بند ٥٠: صياغة موديل فيها سيرة أنسولين أو سكر بتعدّي على نفس الفلتر (النص والصوت وإشعار التطبيق).
       if (composedBy === "model") {
         const context = `${composed.title}\n${composed.text}`;
@@ -1686,6 +1689,8 @@ export async function processVoiceMoments(
       // رابط مصدر العرض (فيديو/بوست المحل): لمسة على الإشعار بتفتحه (ZAD_PLAN ٤.٢٢).
       const sourceUrl = momentSourceUrl(row.facts);
       if (sourceUrl) data.source_url = sourceUrl;
+      // التطبيق بيفتح اللينك أول (push_alert)، والرئيسية احتياطي لو اللينك مارفضش.
+      if (row.facts?.restock_link) data.route = "home";
       // التطبيق بيحط تحت الإشعار زرار «أيوه رحت» (push_alert.dart).
       if (deliveryMoment === APPOINTMENT_CHECK_MOMENT) {
         // المتكرر بنوع مختلف: نسخة التطبيق القديمة زرارها بيكتب «done» على الصف كله، فمايظهرش لها زرار.
@@ -1724,6 +1729,7 @@ export async function processVoiceMoments(
             composed.speech || composed.text, emotion,
             DOSE_MOMENTS.has(deliveryMoment) || deliveryMoment === APPOINTMENT_CHECK_MOMENT || deliveryMoment === CHILD_CHECK_MOMENT || (deliveryMoment === SOS_UNACKED_MOMENT && !row.facts?.linked) || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
               ? row.id : undefined,
+            restockLinks(row.facts),
           );
 
       const delivered = device === "sent" || telegram === "delivered";
@@ -1745,7 +1751,7 @@ export async function processVoiceMoments(
         const inApp = MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment)
           ? genericDoseInApp(deliveryMoment, row.facts)
           : composed;
-        await inAppFallback(deps, oncePerDay(row), inApp.title, inApp.text);
+        await inAppFallback(deps, oncePerDay(row), inApp.title, withRestockUrl(inApp.text, row.facts));
       }
       if (delivered) {
         result.sent++;
@@ -1940,10 +1946,17 @@ export async function morningFacts(
   const outing = quiet || noOuting || together || !comfortable
     ? null
     : await weekendOutingFor(sb, userId, local.date, budget, profile ?? null);
-  const deal = comfortable && (outing || together) ? null : homeDeal;
+  const dealBase = comfortable && (outing || together) ? null : homeDeal;
+  // لينك النواقص (restockLink.ts): بيحل محل عرض أساسي/ناري وكود خصم، مش عرض على احتياج، ومش مكان خروجة أو وقت عيلة.
+  // الطفل (فشل القراية = طفل) والظرف والفلوس في خطر (أو الميزانية مجهولة أو الطوارئ) = من غير لينك.
+  const restock = quiet || minor || !budget || threat === "OVER" || threat === "DANGER" || outing || together ||
+      (dealBase && !dealBase.fire && !dealBase.staple)
+    ? null
+    : await pickRestockLink(sb, userId, local.date, dayStart, Date.now(), (n) => Deno.env.get(n));
+  const deal = restock ? null : dealBase;
   // ٤.٢٢: كود خصم من بوست أو فيديو تطبيق/محل بيشتري منه — بس لما مفيش عرض في الرسالة (سطر عرض واحد)، ومش في
   // ظرف ولا والفلوس في خطر.
-  const dealCode = quiet || deal || threat === "OVER" || threat === "DANGER" ? null : await loadDealCode(sb, userId);
+  const dealCode = quiet || deal || restock || threat === "OVER" || threat === "DANGER" ? null : await loadDealCode(sb, userId);
   // بعد أول ٧٢ ساعة: دوا مالوش مواعيد بياخد الخانة (صحة قبل الملف والفضول) — مرة لكل دوا.
   // سؤال «امبارح» مايستناش؛ مواعيد الدوا تستنى يوم.
   const medAsk = quiet || gift || bigEvent || newcomer || followUp ? null : await doseTimesAsk(sb, userId);
@@ -2000,6 +2013,7 @@ export async function morningFacts(
     ...(clothes ? { weather_clothes: { key: clothes.key, season: clothes.season, line: clothes.line } } : {}),
     ...(deal ? { taste_deal: deal } : {}),
     ...(dealCode ? { deal_code: dealCode } : {}),
+    ...(restock ? { restock_link: restock } : {}),
     ...(together ? { family_time: together } : {}),
     ...(outing ? { weekend_outing: outing } : {}),
     // آخر واحد: بيغطي على سؤال الملف والفضول والمناسبة (نفس الخانة، سؤال واحد في التحية).
@@ -2670,11 +2684,12 @@ export function momentSourceUrl(facts: unknown): string | null {
   const f = (facts ?? {}) as {
     taste_deal?: { commission?: boolean; source?: { kind?: unknown; url?: unknown } | null } | null;
     deal_code?: { url?: unknown } | null;
+    restock_link?: { url?: unknown } | null;
   };
   // لينك لوحة شي إن اللي loadTasteDeal حطه من zad_affiliate_offers.
   const own = f.taste_deal?.commission && f.taste_deal.source?.kind === "partner" ? String(f.taste_deal.source.url ?? "").trim() : "";
   const allowedShein = SHEIN_ONELINK.test(own) ? [own] : [];
-  for (const u of [f.taste_deal?.source?.url, f.deal_code?.url]) {
+  for (const u of [f.taste_deal?.source?.url, f.deal_code?.url, f.restock_link?.url]) {
     if (typeof u !== "string" || !/^https:\/\/[^\s]{4,500}$/.test(u.trim())) continue;
     // أمازون بتاجنا، وSHEIN من غير لينك أفلييت مايتفتحش من الإشعار (commissionLinks.ts).
     const safe = commissionUrl(u.trim(), { allowedShein });

@@ -17,7 +17,11 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { marketFor, searchUrl } from "../_shared/amazonMarket.ts";
 import { isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
+import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { normalizeItemName, productFamilyOf } from "./lowStock.ts";
+import { offerMatchesNeed } from "./productIdentity.ts";
+import { householdUserIds } from "./restockJudge.ts";
+import { customerCity, dealCountry, dealsForCity, type StoredDealRow, withoutPausedSources } from "./tasteDeals.ts";
 
 /** كلمات الأساسيات اللي بتتطلب أونلاين — كلمة كاملة من اسم الصنف (بعد «ال»). بيانات مطابقة، مش نص واجهة. */
 const ESSENTIAL_WORDS = new Set([
@@ -163,4 +167,131 @@ export async function deliverRestockLink(sb: SupabaseClient, task: RestockTask, 
   ]);
   console.log(`[restock_link] task ${task.id}: ${items.length} item(s) on ${market.domain} → device: ${device}, telegram: ${telegram}`);
   return "sent";
+}
+
+// ── لينك النواقص في تحية الصبح (قرار المالك ٢٠٢٦-١٢-٢٠) ─────────────────────────────────────────────────────
+// صنف ضروري خلص من البيت وماحدش تاني عنده عرض أرخص منه ⇒ سطر ثابت في آخر التحية: «الحليب خلص — رابط شراكة على أمازون».
+// الموديل مابيشوفش الحقيقة دي (بيتشالت من الـprompt) واللينك مابيتقالش في النص إلا في إشعار التطبيق الاحتياطي.
+
+export interface RestockLinkFact { item: string; url: string; key: string }
+
+/** السطر الثابت: إفصاح الشراكة بس — مفيش «عرض» ولا «أرخص». */
+export const restockLine = (item: string): string => `${item} خلص — رابط شراكة على أمازون`;
+
+export function restockFactOf(facts: unknown): RestockLinkFact | null {
+  const f = (facts as { restock_link?: Partial<RestockLinkFact> } | null | undefined)?.restock_link;
+  return f && typeof f.item === "string" && typeof f.url === "string" && typeof f.key === "string" ? f as RestockLinkFact : null;
+}
+
+export function withoutRestockLink<T extends Record<string, unknown> | null | undefined>(facts: T): T {
+  if (!facts || !("restock_link" in facts)) return facts;
+  const { restock_link: _drop, ...rest } = facts;
+  return rest as T;
+}
+
+/** السطر في آخر النص بس؛ الصوت يفضل زي ما كان. */
+export function withRestockLine<T extends { text: string; speech?: string }>(composed: T, facts: unknown): T {
+  const f = restockFactOf(facts);
+  return f ? { ...composed, speech: composed.speech || composed.text, text: `${composed.text.trimEnd()}\n${restockLine(f.item)}` } : composed;
+}
+
+/** نص إشعار التطبيق الاحتياطي: اللينك في سطر «• اسم: لينك» (amazon_links.dart). */
+export function withRestockUrl(text: string, facts: unknown): string {
+  const f = restockFactOf(facts);
+  return f ? `${text}\n• ${f.item}: ${f.url}` : text;
+}
+
+/** زرار تليجرام (amazonLinks في pushToTelegram). */
+export function restockLinks(facts: unknown): Array<{ name: string; url: string }> | undefined {
+  const f = restockFactOf(facts);
+  return f ? [{ name: f.item, url: f.url }] : undefined;
+}
+
+const DEAD = new Set(["failed", "skipped"]);
+interface MorningRow { id?: string; status?: string | null; created_at?: string | null; facts?: { local_date?: unknown; restock_link?: { key?: unknown } | null } | null }
+
+/**
+ * أول صنف ضروري خلص من مخزن البيت ومفيش عنده عرض حي. سعر أمازون مجهول، فأي عرض بسعر من محل تاني (مش شريك) في بلده
+ * ومدينته بيمنع الصنف ده ونجرّب اللي بعده. مرة في اليوم للبيت كله، ومش نفس الصنف في ٧ أيام. أي قراية فشلت = مفيش لينك.
+ * الشروط اللي برّه (طفل، ظرف، ميزانية، عرض على احتياج) بيحسبها morningFacts.
+ */
+export async function pickRestockLink(
+  sb: SupabaseClient,
+  userId: string,
+  localDate: string,
+  dayStartIso: string,
+  nowMs: number,
+  env: (name: string) => string | undefined,
+): Promise<RestockLinkFact | null> {
+  try {
+    const family = await householdFamilyId(sb, userId);
+    const ids = await householdUserIds(sb, userId, family);
+    const [user, broke, inv, moments, tasks, paused] = await Promise.all([
+      sb.from("zad_users").select("country,travel_country,travel_since").eq("id", userId).maybeSingle(),
+      sb.from("zad_broke_mode").select("ends_at,ended_at").eq("user_id", userId).maybeSingle(),
+      sb.from("zad_inventory").select("item_name,quantity,category").or(householdFilter(userId, family)).limit(1000),
+      sb.from("zad_voice_moments").select("id,status,created_at,facts").in("user_id", ids).eq("moment", "morning_greeting")
+        .gte("created_at", new Date(nowMs - 7 * 86_400_000).toISOString()).limit(300),
+      sb.from("agent_tasks").select("id").in("user_id", ids).eq("kind", "restock_link").eq("status", "done").gte("updated_at", dayStartIso).limit(1),
+      sb.rpc("zad_deal_paused_sources", { p_days: 14 }),
+    ]);
+    if ([user, broke, inv, moments, tasks, paused].some((r) => r.error)) return null;
+    if (isBrokeModeActive(broke.data as { ends_at?: string; ended_at?: string } | null, nowMs)) return null;
+    if (((tasks.data ?? []) as unknown[]).length) return null;
+    const rows = ((moments.data ?? []) as MorningRow[]).filter((r) => !DEAD.has(String(r.status)) && r.facts?.restock_link);
+    if (rows.some((r) => r.facts?.local_date === localDate)) return null;
+    const recent = new Set(rows.map((r) => String(r.facts?.restock_link?.key)));
+
+    const account = user.data as { country?: string | null; travel_country?: string | null; travel_since?: string | null } | null;
+    const cc = String(account?.country ?? "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
+    const market = marketFor(cc, env);
+    // marketFor يرجّع السعودية لأي بلد من غير سوق مضبوط: مصر والسعودية وبلد ليه دومين وتاج لنفسه بس.
+    if (!cc || (cc !== "EG" && cc !== "SA" && market.domain === marketFor("SA", env).domain) || !market.tag) return null;
+    const country = dealCountry(account, nowMs);
+    if (!/^[A-Z]{2}$/.test(country)) return null;
+
+    const deals = await sb.from("zad_deals").select("store,item_name,price,price_before,source_kind,source_url,valid_until,city")
+      .eq("country", country).gt("expires_at", new Date(nowMs).toISOString()).limit(300);
+    if (deals.error) return null;
+    const pantry = (inv.data ?? []) as RestockRow[];
+    const names = pantry.map((r) => r.item_name ?? "");
+    const now = new Date(nowMs);
+    const pausedKinds = new Set(((paused.data ?? []) as Array<{ source_kind: string }>).map((r) => r.source_kind));
+    const fresh = ((deals.data ?? []) as Array<StoredDealRow & { city?: string | null }>)
+      .filter((r) => acceptStoredDeal(r, now));
+    const live = withoutPausedSources(dealsForCity(fresh, await customerCity(sb, userId, country)), pausedKinds)
+      .filter((r) => r.source_kind !== "partner" && Number(r.price) > 0);
+    const item = restockItems(names, pantry, 50).find((n) =>
+      !recent.has(normalizeItemName(n)) && !live.some((r) => offerMatchesNeed(n, r.item_name)));
+    return item ? { item, url: searchUrl(market, item), key: normalizeItemName(item) } : null;
+  } catch (e) {
+    console.warn("[restock_link] morning pick failed:", (e as Error)?.message);
+    return null;
+  }
+}
+
+/**
+ * بعد حفظ الحقائق: لو صف تاني في نفس اليوم للبيت شايل لينك (اتبعت، أو id أصغر) نشيل بتاعنا — فالسباق بين فردين
+ * يطلّع لينك واحد. فشل القراية = نشيله. بيرجّع الحقائق اللي تتبعت.
+ */
+export async function keepOneRestockLink(
+  sb: SupabaseClient,
+  row: { id: string; user_id: string; facts: Record<string, unknown> },
+): Promise<Record<string, unknown>> {
+  if (!restockFactOf(row.facts)) return row.facts;
+  let clash = true;
+  try {
+    const ids = await householdUserIds(sb, row.user_id, await householdFamilyId(sb, row.user_id));
+    const { data, error } = await sb.from("zad_voice_moments").select("id,status,facts").in("user_id", ids).eq("moment", "morning_greeting")
+      .gte("created_at", new Date(Date.now() - 2 * 86_400_000).toISOString()).limit(300);
+    if (!error) {
+      clash = ((data ?? []) as MorningRow[]).some((r) =>
+        r.id !== row.id && !DEAD.has(String(r.status)) && r.facts?.restock_link && r.facts.local_date === row.facts?.local_date &&
+        (r.status === "sent" || String(r.id) < row.id));
+    }
+  } catch { /* clash stays true */ }
+  if (!clash) return row.facts;
+  const facts = withoutRestockLink(row.facts);
+  await sb.from("zad_voice_moments").update({ facts }).eq("id", row.id);
+  return facts;
 }
