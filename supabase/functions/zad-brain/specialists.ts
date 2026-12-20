@@ -380,7 +380,7 @@ const FAMILY_DETAIL_RULE_INTENT = /تصويت|صوت(ت|وا|نا)|العيله 
 // «ارسل لموني اني عاوز شاي» (حساب المالك ١٥/١٢ ٢٣:٠٤): البوت قال «بعت لموني» ومفيش رسالة اتبعتت، لأن الأداة كانت عند
 // وكيل العيلة بس. «ابعتلي/قولي لو سمحت» كلام لزاد نفسه، و«ابعت لوكيشن/لينك» مش رسالة لحد.
 const RELAY_INTENT =
-  /(^|\s)و?(ارسل|ارسلي|ابعت|ابعتي|ابعث|قول|قولي|بلغ|بلغي)\s+((ال)?رساله\s+)?(ل(?!(ي|يا|ينا|نا|و|يه|ما|حد|سه|كن|ك|بن|حمه|حم)(\s|$)|ل|وكيشن|ينك|ازم)[\u0621-\u064A]{2,}|[\u0621-\u064A]{2,}\s+(ان|اني|انه|انها|اننا)(\s|$))|(^|\s)و?(ابعتله|ابعتلها|ابعتلهم|قوله|قولها|قولهم|قولله|قوللها|بلغه|بلغها)\s+(ان|اني|انه|انها|اننا)(\s|$)/;
+  /(^|\s)و?(ارسل|ارسلي|ترسل|ابعت|ابعتي|ابعث|تبعت|تبعتي|قول|قولي|تقول|بلغ|بلغي|ابلغ|تبلغ|خبر|خبري|تخبر|وصل(?=\s+(ال)?رساله))\s+((ال)?رساله\s+)?(ل(?!(ي|يا|ينا|نا|و|يه|ما|حد|سه|كن|ك|بن|حمه|حم)(\s|$)|ل|وكيشن|ينك|ازم)[\u0621-\u064A]{2,}|[\u0621-\u064A]{2,}\s+(ان|اني|انه|انها|اننا)(\s|$))|(^|\s)و?(ابعتله|ابعتلها|ابعتلهم|قوله|قولها|قولهم|قولله|قوللها|بلغه|بلغها|بلغهم|خبرهم)\s+(كلهم\s+)?(ان|اني|انه|انها|اننا)(\s|$)/;
 /** زاد سأل «أبعت لمين؟» أو «أقولها إيه؟» — الرد اللي بعده («موني») هو اللي بيكمّل الرسالة. */
 const RELAY_ASKED = /(^|\s)(ابعت|ابعتها|ابعته|ابعتلها|ابعتله|ابلغ|ابلغها|ابلغه|اقول|اقولها|اقوله)(\s|$).{0,40}(مين|ايه)/;
 // «ملحوظه الشاي خلص» (إنتاج ديسمبر): اترد عليها «ماعملتش ده، ابعتلي طلبك تاني».
@@ -401,6 +401,8 @@ export function ruleIntentKeys(message: string): string[] {
   return keys;
 }
 
+// «ابعت للعيلة إن فيه اجتماع» رسالة رغم كلمة اجتماع؛ «فكرني ابعت لاحمد» تذكير للعميل نفسه.
+const SELF_REMINDER = /(فكر|ذكر|نبه|صحي)(ني|يني)|منبه/;
 function asksToRelay(norm: string, priorNorm: string): boolean {
   if (DRIVER_TRIP_INTENT.test(norm)) return false;
   return RELAY_INTENT.test(norm) || (RELAY_ASKED.test(priorNorm) && norm.split(/\s+/).length <= 12);
@@ -413,7 +415,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (reminderIntent(norm, normalize(priorReply))) {
     tools.push("add_appointment", "update_appointment", "delete_appointment", "find_appointments", "add_place_reminder");
   } else if (AGENDA_INTENT.test(norm)) tools.push("find_appointments", "update_appointment", "delete_appointment");
-  if (asksToRelay(norm, normalize(priorReply)) && tools.length === 0) tools.push("relay_to_partner");
+  if (asksToRelay(norm, normalize(priorReply)) && (tools.length === 0 || !SELF_REMINDER.test(norm))) tools.push("relay_to_partner");
   if (RAN_OUT_INTENT.test(norm) && !NOT_A_PANTRY_ITEM.test(norm)) tools.push("consume_item", "update_inventory_qty");
   if (PROFILE_INTENT.test(norm)) tools.push("update_customer_profile", "remember");
   // «افتكر إني مش باكل تونة» — قياس ما بعد النشر: الموديل رد بكلام ومانداش remember.
