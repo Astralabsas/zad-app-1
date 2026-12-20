@@ -976,11 +976,16 @@ export const CHAT_TOOLS: ToolDef[] = [
     // 8.2 (ZAD_FAMILY_MESH): «رتّبلي مشاوير بكرة».
     name: "plan_family_day",
     description:
-      "يوم فيه كذا ميعاد ومشوار: بيقول إيه اللي بيتعارض (وقت العميل، أو السواق، أو الفلوس) ويقترح ترتيب. قراءة بس، " +
-      "مابيغيّرش أي ميعاد. بيشوف مواعيد العميل نفسه ومشاوير سواق البيت، مش مواعيد باقي الأفراد. للبالغين بس.",
+      "يوم فيه كذا ميعاد ومشوار: بيقول إيه اللي بيتعارض (وقت العميل، أو السواق، أو الفلوس) ويقترح ترتيب. " +
+      "action=plan (الافتراضي) قراءة بس ومابيغيّرش أي ميعاد. بيشوف مواعيد العميل نفسه ومشاوير سواق البيت، مش مواعيد باقي الأفراد. " +
+      "action=apply بعد موافقة العميل الصريحة: بيسجّل لكل فرد بالغ جزؤه من الخطة (لسه ماوصلش، بيوصل لوحده)؛ محتاج plan_key من رد plan. للبالغين بس.",
     input_schema: {
       type: "object",
-      properties: { day: { type: "string", description: "اليوم YYYY-MM-DD" } },
+      properties: {
+        day: { type: "string", description: "اليوم YYYY-MM-DD" },
+        action: { type: "string", enum: ["plan", "apply"] },
+        plan_key: { type: "string", description: "apply: المفتاح اللي رجع من plan بالحرف" },
+      },
       required: ["day"],
     },
   },
@@ -1075,6 +1080,42 @@ export const CHAT_TOOLS: ToolDef[] = [
         as_is: { type: "boolean", description: "true بس لو العميل شاف الصيغة الأهدى وقال ابعت كلامي زي ما هو" },
       },
       required: ["to", "text"],
+    },
+  },
+  {
+    // 8.1 (ZAD_FAMILY_MESH): «فكّر أحمد بالدرس الساعة ٥».
+    name: "remind_member",
+    description:
+      "العميل عايز **فرد تاني من عيلته** يتفكّر بحاجة في ميعاد («فكّر أحمد بالدرس الساعة ٥»). بيتسجّل ويوصل للفرد ده لوحده على زاد بتاعه " +
+      "قبل الميعاد بحوالي ساعة (أو خلال دقايق لو الميعاد قريب)، ومن غير ما يصحّيه في ساعات هدوءه، مش في شات العيلة. **مابيوصلش فوراً**: ماتقولش إنه وصل، قول إنه اتجدول وفي أنهي ميعاد. " +
+      "to = اسم الفرد أو صلته. at = وقت الحاجة ISO 8601 بالـoffset (من وقت العميل المحلي)؛ سيبه لو مفيش وقت. " +
+      "لو الرد ambiguous أو no_partner اسأل العميل يقصد مين. الرد `calmer` معناه **ماتسجّلش**: اعرض الصيغة الأهدى وسيبه يختار. " +
+      "لو عايز **منبه** على موبايل الفرد («اظبط منبه لأحمد ٧ الصبح») ابعت at والنص فيه كلمة «منبه»: بيتبعت له طلب ومايتظبطش غير بموافقته. " +
+      "للتذكير لنفسه استخدم add_appointment مش دي.",
+    input_schema: {
+      type: "object",
+      properties: {
+        to: { type: "string", description: "اسم الفرد أو صلته (ماما، أحمد…)" },
+        text: { type: "string", description: "التذكير بكلام العميل (لحد ٥٠٠ حرف)" },
+        at: { type: "string", description: "ميعاد الحاجة ISO 8601 مع offset، مثلاً 2026-12-19T17:00:00+02:00" },
+        as_is: { type: "boolean", description: "true بس لو العميل شاف الصيغة الأهدى وقال سجّل كلامي زي ما هو" },
+      },
+      required: ["to", "text"],
+    },
+  },
+  {
+    // 8.4 (ZAD_FAMILY_MESH + ZAD_NATIVE_ALARM): رد العميل على طلب منبه جاي له من فرد من عيلته.
+    name: "answer_member_alarm",
+    description:
+      "العميل بيرد (نعم/لأ) على طلب منبه جاي له من فرد من عيلته (family.alarm_asks في الـsnapshot). accept=true بيظبط المنبه على موبايله هو. " +
+      "ماتناديش غير بعد جواب صريح منه.",
+    input_schema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "id الطلب من family.alarm_asks" },
+        accept: { type: "boolean", description: "true لو وافق، false لو رفض" },
+      },
+      required: ["id", "accept"],
     },
   },
   {

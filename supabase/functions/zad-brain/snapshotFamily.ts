@@ -5,6 +5,7 @@ import { choreLoad, type LoadChore } from "../_shared/choreLoad.ts";
 import { sharedFromCurrentMembers } from "./familyShare.ts";
 import { type PollMember, type PollRow, type PollSummary, pollSummaries } from "./familyPolls.ts";
 import { familyChat, kidsPlaces } from "./snapshotFields.ts";
+import { pendingAlarmAsks } from "./execMemberHandoff.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
@@ -190,6 +191,7 @@ export async function buildFamilySnapshot(
     const memberRows = (membersRes.data ?? []) as Array<{
       id?: string | null; user_id?: string | null; role?: string | null; alias?: string | null; last_seen_at?: string | null;
     }>;
+    const alarmAsks = await pendingAlarmAsks(sb, userId, new Map(memberRows.map((m) => [String(m.user_id), m.alias ?? ""]))).catch(() => []);
     const load = choreLoad(memberRows, (loadRes.error ? [] : loadRes.data ?? []) as LoadChore[], userId);
     family = {
       mine: {
@@ -220,6 +222,8 @@ export async function buildFamilySnapshot(
       ...familyChat(familyChatRes),
       // تصويت العيلة (familyPolls.ts، 20261004130000): المفتوح واللي اتقفل آخر ١٤ يوم.
       ...(familyPollList.length ? { polls: familyPollList } : {}),
+      // 8.4: طلب منبه من فرد تاني مستني ردّه (ZAD_FAMILY_MESH + ZAD_NATIVE_ALARM).
+      ...(alarmAsks.length ? { alarm_asks: alarmAsks } : {}),
     };
 
     householdMembers = ((householdRes as { data?: unknown[] | null })?.data ?? []).map((h: any) => ({

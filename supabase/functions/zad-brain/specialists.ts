@@ -279,6 +279,8 @@ const CASH_SPEND_INTENT = /(دفعت|صرفت|سددت)\s.{0,30}[0-9٠-٩].{0,25
 const LIMIT_AMOUNT = "([0-9٠-٩]|صفر|الف|الفين|مليون)";
 const PAYDAY_CYCLE_INTENT = /(ابد[اأ]|افتح|رتب|نبدا|نفتح).{0,25}(شهر جديد|دوره جديده|دوره ميزانيه|دوره الراتب)|دوره الميزانيه الجديده|(قبضت|قبضنا|المرتب نزل|الراتب نزل|نزل المرتب|نزل الراتب).{0,15}(بدري|قبل (ال)?(ميعاد|معاد|موعد))/;
 const FAMILY_COUNCIL_INTENT = /مجلس العيل|تصويت العيل|ناخد راي العيل|نحسم القرار|family council/;
+// «فكّر أحمد بالدرس» (أمر لفرد تاني، مش «فكّرني») و«خلّي أحمد يفتكر». النص متطبّع.
+const REMIND_MEMBER_INTENT = /(^|\s)(فكر|فكري|ذكر|ذكري|نبه|نبهي)\s+(?!(في|فيها|فيه|معايا|معاي|كويس|تاني|انا|جوازنا|جواز|الجواز)(\s|$))(علي\s+)?\S+|(اظبط|ظبط|اضبط|ضبط|حط)\S*\s+منبه\s+ل(?!ي(ا)?(\s|$)|نفسي)\S+|(^|\s)(قول|قولي|خلي)\s+\S+(\s+\S+)?\s+(ما\s*|لا\s+|م)?[يت](نس|فتكر)\S*/;
 const DRIVER_TRIP_INTENT = /(ابعت|وجه|ارسل|قول).{0,20}(ل)?(لسائق|لسواق|سائق|سواق|شوفير)|(مشوار|توصيل|وصل).{0,25}(السائق|السواق|سواق|شوفير)|\bdriver\b/;
 // الجُمل العادية اللي الأداة ماكانتش بتتعرض فيها على الموديل، فالبوت يقول «مقدرش» (قياس ١٩/١٢ على ٢٥٦ جملة: التصويت ٤ من ٣٢،
 // والسواق ١٢ من ٣٢). بتعرض الأداة بس: الموديل هو اللي بيقرر، وحرّاس الادعاء (LIMIT_INTENT وغيره) زي ما هم. النص متطبّع.
@@ -481,6 +483,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   for (const [tool, intent] of EVERYDAY_OFFER_INTENTS) if (intent.test(norm) && !tools.includes(tool)) tools.push(tool);
   if (awayCoverEnabled() && COVER_OFFER_INTENT.test(norm)) tools.push("cover_for_away");
   if (familyMeshEnabled() && FAMILY_DAY_INTENT.test(norm)) tools.push("plan_family_day");
+  if (familyMeshEnabled() && REMIND_MEMBER_INTENT.test(norm)) tools.push("remind_member");
   if (awayCoverEnabled() && (AWAY_COVER_INTENT.test(norm) || (AWAY_COVER_ASKED.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8))) tools.push("cover_for_away");
   if (travelCompareEnabled() && TRAVEL_COMPARE_INTENT.test(norm)) tools.push("compare_travel");
   if (routineDelegationEnabled() && ROUTINE_DELEGATION_INTENT.test(norm)) tools.push("delegate_routine");
@@ -692,7 +695,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
-    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "plan_family_day", "cover_for_away", "handover_card", "relay_to_partner", "ask_partner_pantry", "set_family_relation",
+    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "plan_family_day", "cover_for_away", "handover_card", "relay_to_partner", "remind_member", "ask_partner_pantry", "set_family_relation",
     "set_life_circumstance", "end_life_circumstance",
   ],
   home: [
@@ -713,7 +716,7 @@ export const CROSS_DOMAIN_TOOLS: readonly string[] = [
   "remember", "link_memory", "web_search", "set_market", "set_transaction_category",
   "update_emergency_fund_balance", "app_command", "learn_skill",
   "add_appointment", "update_appointment", "add_place_reminder", "cancel_place_reminder",
-  "update_customer_profile", "set_native_alarm", "set_native_timer",
+  "update_customer_profile", "set_native_alarm", "set_native_timer", "answer_member_alarm",
   // بيانات البيت التقيلة بتتقري عند الحاجة، مش بتتبعت مع كل رسالة.
   "read_house",
 ];
@@ -774,7 +777,8 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
   const awayOn = awayCoverEnabled();
   const meshOn = familyMeshEnabled();
   const visible = (t: T) => (basketOn || t.name !== "build_affiliate_basket") && (awayOn || t.name !== "cover_for_away") &&
-    (meshOn || t.name !== "plan_family_day") &&
+    (meshOn || (t.name !== "plan_family_day" && t.name !== "remind_member")) &&
+    ((meshOn && nativeAlarmEnabled()) || t.name !== "answer_member_alarm") &&
     (travelCompareEnabled() || t.name !== "compare_travel") &&
     (routineDelegationEnabled() || t.name !== "delegate_routine");
   if (specialist === "general") {

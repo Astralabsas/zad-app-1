@@ -9,6 +9,7 @@ import { resolveLocalIso, normalizeForPerson } from "./shared.ts";
 import { brokeModePlan } from "../_shared/brokeMode.ts";
 import { suggestChallengeCap } from "../_shared/savingsChallenge.ts";
 import { recordAction, writeRows } from "./audit.ts";
+import { appointmentBindOffer, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { identityOverwrites, sanitizeProfilePatch } from "../_shared/customerProfile.ts";
 import { daysLeft } from "./documents.ts";
@@ -133,7 +134,8 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       const repeat = String(input.recurrence) === "hourly" ? " وبعدها كل ساعة" : "";
       const reserved = row.expected_cost ? ` وحجزت ${row.expected_cost} من المتاح لحد الميعاد.` : "";
       const recalled = await appointmentMemory(sb, userId, [title, input.place_label, input.for_person]);
-      return `تم تسجيل الميعاد «${title}» ${when}${repeat} — هفكّره بصوتي ${Number(input.remind_minutes_before) > 0 ? "قبلها" : "في وقته"}.${reserved}${recalled}`;
+      const bind = await appointmentBindOffer(userId, normalizeForPerson(input.for_person), { title, kind: String(input.kind), timeLabel: when }, supabaseHandoffPort(sb)).catch(() => "");
+      return `تم تسجيل الميعاد «${title}» ${when}${repeat} — هفكّره بصوتي ${Number(input.remind_minutes_before) > 0 ? "قبلها" : "في وقته"}.${reserved}${recalled}${bind}`;
     }
     case "update_appointment": {
       const id = String(input.appointment_id).trim();

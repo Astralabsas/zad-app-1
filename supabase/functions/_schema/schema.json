@@ -558,6 +558,21 @@
     "title",
     "updated_at"
   ],
+  "zad_agent_handoffs": [
+    "created_at",
+    "cross_home_child_only",
+    "delivered_at",
+    "family_id",
+    "from_user_id",
+    "handoff_kind",
+    "id",
+    "mediation_suggested_text",
+    "payload",
+    "respects_quiet_hours",
+    "status",
+    "subject_person_id",
+    "to_user_id"
+  ],
   "zad_agent_messages": [
     "created_at",
     "detail",
