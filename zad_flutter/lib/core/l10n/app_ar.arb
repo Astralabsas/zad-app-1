@@ -963,7 +963,6 @@
       }
     }
   },
-  "voiceInterruptHint": "زاد بيتكلم… اتكلم في أي وقت تقاطعه",
   "voiceWorking": "يفكر عقل زاد وينفذ طلبك…",
   "voiceListening": "زاد سامعك — اتكلم براحتك",
   "voiceTapMic": "اضغط المايك وكلّم زاد",
@@ -14869,6 +14868,7 @@
   "acctGroupHelp": "المساعدة",
   "acctGroupApp": "التطبيق",
   "acctAllSettings": "كل الإعدادات",
+  "voiceBargeInMicOn": "الميكروفون مفتوح: اتكلم وزاد هيسكت",
   "smartHomeChip": "الأجهزة",
   "@smartHomeChip": {"description": "Smart home (Home Assistant) screen."},
   "smartHomeTitle": "أجهزة البيت",

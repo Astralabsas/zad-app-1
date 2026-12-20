@@ -33,6 +33,7 @@ import 'package:zad/shared/orb/application/companion_mood.dart';
 import 'package:zad/shared/orb/application/pet_sound.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/voice/application/barge_in.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
 import 'package:zad/shared/voice/application/zad_voice.dart';
 
@@ -72,11 +73,21 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
   // Both captured in initState: `ref` may not be used in dispose.
   late final ZadVoice _voice;
   late final VoiceInputController _input;
+  late final BargeInMonitoring _monitor;
   bool _recording = false;
+
+  // Barge-in: the mic is open only to hear an interruption (_monitoring),
+  // the customer has started talking over زاد (_barged), or the recording
+  // is theirs to keep, by a tap or by speech (_keep).
+  final BargeInDetector _detector = BargeInDetector();
+  bool _monitoring = false;
+  bool _barged = false;
+  bool _keep = false;
 
   @override
   void initState() {
     super.initState();
+    _monitor = ref.read(bargeInMonitoringProvider.notifier);
     _voice = ref.read(zadVoiceProvider);
     _input = ref.read(voiceInputControllerProvider.notifier);
     // «لحظة واحدة…» in her voice, kept for the next question — once per
@@ -107,6 +118,8 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
   void dispose() {
     _mic.dispose();
     _voice.stop();
+    // Not inside dispose: a provider may not change while the tree unmounts.
+    unawaited(Future<void>.microtask(_monitor.clear));
     if (_recording) unawaited(_input.cancel());
     super.dispose();
   }
@@ -128,6 +141,47 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
     );
   }
 
+  /// زاد started speaking: opens the mic to hear the customer talk over it.
+  void _startMonitoring() {
+    if (_monitoring || _recording || !ref.read(bargeInEnabledProvider)) return;
+    _monitoring = true;
+    _barged = false;
+    _keep = false;
+    _detector.reset();
+    _monitor.on = true;
+    unawaited(
+      _input.start().then((_) {
+        // The speech ended, or the sheet closed, while the mic was opening.
+        if (!_monitoring && !_keep && _recording) unawaited(_input.cancel());
+      }),
+    );
+  }
+
+  /// زاد stopped by itself without being interrupted: closes the listening mic.
+  void _stopMonitoring() {
+    if (!_monitoring || _barged) return;
+    _monitoring = false;
+    _monitor.on = false;
+    unawaited(_input.cancel());
+  }
+
+  void _feedBargeIn(double level) {
+    switch (_detector.feed(mic: level, own: _voice.level.value)) {
+      case BargeInStep.interrupted:
+        _barged = true;
+        _keep = true;
+        _tapMode = false;
+        _monitor.on = false;
+        _voice.stop();
+      case BargeInStep.finished:
+        _monitoring = false;
+        _barged = false;
+        unawaited(_input.stopAndTranscribe());
+      case BargeInStep.none:
+        break;
+    }
+  }
+
   /// When the finger went down, and whether the last press was only a tap.
   DateTime? _downAt;
   bool _tapMode = false;
@@ -140,6 +194,12 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
 
   Future<void> _pressDown() async {
     _downAt = ref.read(nowProvider)();
+    // A tap on the mic during speech is an interruption too: the recording
+    // that may already be open for barge-in becomes this press's.
+    _monitoring = false;
+    _barged = false;
+    _keep = true;
+    _monitor.on = false;
     final input = ref.read(voiceInputControllerProvider.notifier);
     if (_tapMode && ref.read(voiceInputControllerProvider).isRecording) {
       // The second tap of a tap-to-talk: this one ends it.
@@ -177,10 +237,18 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
       ..listen(voiceInputControllerProvider, (_, next) {
         _recording = next.isRecording;
         _mic.value = next.isRecording ? next.amplitude : 0;
+        if (_monitoring && next.isRecording) _feedBargeIn(next.amplitude);
         final heard = next.transcript;
         if (heard != null) {
           ref.read(voiceInputControllerProvider.notifier).transcriptTaken();
           _submit(heard);
+        }
+      })
+      ..listen(voiceOutputControllerProvider.select((v) => v.stage), (_, s) {
+        if (s == VoiceOutputStage.speaking) {
+          _startMonitoring();
+        } else {
+          _stopMonitoring();
         }
       })
       ..listen(chatControllerProvider.select((v) => v.isAwaitingReply), (
@@ -221,7 +289,8 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
     return Builder(
       builder: (context) {
         final isSpeaking = voiceStage == VoiceOutputStage.speaking;
-        final isActive = input.isRecording;
+        // The mic held open only to hear an interruption is not «listening».
+        final isActive = input.isRecording && (!_monitoring || _barged);
         final transcribing = input.stage == VoiceStage.transcribing;
         final thinking =
             transcribing || (_awaitingTurn && chat.isAwaitingReply);
@@ -350,7 +419,9 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
                           : _recognized.isNotEmpty && !isActive
                           ? _recognized
                           : isSpeaking
-                          ? context.l10n.voiceInterruptHint
+                          ? (_monitoring
+                                ? context.l10n.voiceBargeInMicOn
+                                : context.l10n.voicePressToInterrupt)
                           : thinking
                           ? context.l10n.voiceWorking
                           : isActive

@@ -18,6 +18,8 @@ import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
 import 'package:zad/shared/chat/domain/chat_message.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
+import 'package:zad/shared/voice/application/barge_in.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
 import 'package:zad/shared/voice/data/voice_openers.dart';
 import 'package:zad/shared/voice/data/voice_player.dart';
@@ -99,8 +101,33 @@ class _CountingMic extends VoiceInputController {
     state = const VoiceInputView();
   }
 
+  int cancels = 0;
+
+  void hear(double level) =>
+      state = VoiceInputView(stage: VoiceStage.recording, amplitude: level);
+
   @override
-  Future<void> cancel() async {}
+  Future<void> cancel() async {
+    cancels++;
+    state = const VoiceInputView();
+  }
+}
+
+/// Zad's voice, speaking at a level the test chooses.
+class _Out extends VoiceOutputController {
+  int stops = 0;
+
+  @override
+  VoiceOutputView build() => const VoiceOutputView();
+
+  void speak_({double level = 0.2}) =>
+      state = VoiceOutputView(stage: VoiceOutputStage.speaking, level: level);
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    state = const VoiceOutputView();
+  }
 }
 
 class _Synth implements VoiceSynthesizer {
@@ -158,6 +185,9 @@ void main() {
     WidgetTester tester, {
     _CountingMic? mic,
     DateTime Function()? now,
+    _Out? out,
+    bool bargeIn = false,
+    bool child = false,
   }) async {
     await tester.binding.setSurfaceSize(const Size(420, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -169,6 +199,11 @@ void main() {
             mic == null ? _Mic.new : () => mic,
           ),
           voiceSynthesizerProvider.overrideWithValue(synth),
+          if (out != null)
+            voiceOutputControllerProvider.overrideWith(() => out),
+          bargeInSwitchProvider.overrideWithValue(bargeIn),
+          isChildRoleProvider.overrideWithValue(child),
+          kidsModeActiveProvider.overrideWithValue(false),
           voicePlayerProvider.overrideWithValue(_Player()),
           voiceOpenersProvider.overrideWith(
             (ref) => VoiceOpeners(ref.watch(voiceSynthesizerProvider), _Kept()),
@@ -318,5 +353,89 @@ void main() {
     await tester.pump();
 
     expect(find.byType(ZadInlineAd), findsNothing);
+  });
+
+  group('barge-in', () {
+    Future<void> frames(
+      WidgetTester t,
+      _CountingMic mic,
+      double l,
+      int n,
+    ) async {
+      for (var i = 0; i < n; i++) {
+        mic.hear(l);
+        await t.pump();
+      }
+    }
+
+    testWidgets('speech over playback stops it and keeps listening', (
+      tester,
+    ) async {
+      final mic = _CountingMic();
+      final out = _Out();
+      await pump(tester, mic: mic, out: out, bargeIn: true);
+      out.speak_();
+      await tester.pump();
+      expect(mic.starts, 1, reason: 'the mic opens to hear an interruption');
+
+      await frames(tester, mic, 0.1, 6);
+      expect(out.stops, 0);
+      await frames(tester, mic, 0.9, 4);
+
+      expect(out.stops, 1);
+      expect(mic.cancels, 0, reason: 'the recording goes on as the answer');
+    });
+
+    testWidgets("zad's own level alone does not interrupt", (tester) async {
+      final mic = _CountingMic();
+      final out = _Out();
+      await pump(tester, mic: mic, out: out, bargeIn: true);
+      out.speak_(level: 0.9);
+      await tester.pump();
+
+      await frames(tester, mic, 0.95, 20);
+
+      expect(out.stops, 0);
+    });
+
+    testWidgets('the mic closes when zad finishes on its own', (tester) async {
+      final mic = _CountingMic();
+      final out = _Out();
+      await pump(tester, mic: mic, out: out, bargeIn: true);
+      out.speak_();
+      await tester.pump();
+      out.state = const VoiceOutputView();
+      await tester.pump();
+
+      expect(mic.cancels, 1);
+    });
+
+    testWidgets('a tap interrupts', (tester) async {
+      final mic = _CountingMic();
+      final out = _Out();
+      await pump(tester, mic: mic, out: out);
+      out.speak_();
+      await tester.pump();
+      expect(mic.starts, 0, reason: 'switch off: no listening');
+
+      final tap = await tester.startGesture(
+        tester.getCenter(find.byIcon(Icons.mic)),
+      );
+      await tap.up();
+      await tester.pump();
+
+      expect(out.stops, greaterThanOrEqualTo(1));
+      expect(mic.starts, 1);
+    });
+
+    testWidgets('a child account is never listened to', (tester) async {
+      final mic = _CountingMic();
+      final out = _Out();
+      await pump(tester, mic: mic, out: out, bargeIn: true, child: true);
+      out.speak_();
+      await tester.pump();
+
+      expect(mic.starts, 0);
+    });
   });
 }

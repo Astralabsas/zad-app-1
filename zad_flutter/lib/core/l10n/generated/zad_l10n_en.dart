@@ -1495,10 +1495,6 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get voiceInterruptHint =>
-      'Zad is speaking… talk any time to interrupt';
-
-  @override
   String get voiceWorking =>
       'Zad\'s brain is thinking and doing what you asked…';
 
@@ -16370,6 +16366,9 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get acctAllSettings => 'All settings';
+
+  @override
+  String get voiceBargeInMicOn => 'Microphone is on: speak and Zad will stop';
 
   @override
   String get smartHomeChip => 'Devices';
