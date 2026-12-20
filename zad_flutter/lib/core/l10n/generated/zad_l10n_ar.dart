@@ -3667,7 +3667,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get tourMoneyBody =>
-      'ميزانيتك ومصاريفك والتزاماتك الشهرية، من القائمة دي.';
+      'ميزانيتك ومصاريفك والتزاماتك الشهرية في مكان واحد.';
 
   @override
   String get tourMicTitle => 'كلّم زاد';
@@ -13359,11 +13359,11 @@ class ZadL10nAr extends ZadL10n {
   String get navFourAskZad => 'اسأل زاد';
 
   @override
-  String get settingsNewNavTitle => 'شكل جديد للتنقل (تجريبي)';
+  String get settingsNewNavTitle => 'الشكل الجديد';
 
   @override
   String get settingsNewNavBody =>
-      'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.';
+      'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم في أي وقت.';
 
   @override
   String get fdlSosTitle => 'تأكيد نداء الطوارئ';
@@ -17187,7 +17187,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get tourMoneyBody =>
-      'ميزانيتك ومصاريفك والتزاماتك الشهرية، من هذي القائمة.';
+      'ميزانيتك ومصاريفك والتزاماتك الشهرية في مكان واحد.';
 
   @override
   String get tourMicBody =>
@@ -22826,7 +22826,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get settingsNewNavBody =>
-      'أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم متى ما بغيت.';
+      'أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم متى ما بغيت.';
 
   @override
   String get prfGoalMetricEg => 'كيف نقيسه؟ (مثال: 500 جنيه شهرياً)';

@@ -179,6 +179,7 @@ class HomeScreen extends ConsumerWidget {
         greeting: greeting,
         pose: phase.pose,
         onZadoTap: () => onOpenVoice?.call(),
+        onCamera: onOpenCamera,
         onRefresh: refresh,
       );
     }

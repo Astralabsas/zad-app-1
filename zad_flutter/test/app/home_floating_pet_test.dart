@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_pet_dock.dart';
 import 'package:zad/app/zad_shell.dart';
@@ -77,7 +78,7 @@ void main() {
   ) async {
     final (_, navigator) = await open(tester);
     expect(find.byType(CompanionFloatingPet), findsOneWidget);
-    final bar = tester.getRect(find.byType(ZadBottomNavBar));
+    final bar = tester.getRect(find.byType(ZadFourTabBar));
     final rect = tester.getRect(find.byKey(spot));
     expect(rect.shortestSide, greaterThanOrEqualTo(48));
     // Over the bar, never on it; under the header and its add buttons.
@@ -89,9 +90,7 @@ void main() {
       ZadNavDestination.inventory,
       ZadNavDestination.family,
     ]) {
-      tester
-          .widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar))
-          .onNavigate(tab);
+      tester.widget<ZadFourTabBar>(find.byType(ZadFourTabBar)).onNavigate(tab);
       await settle(tester);
       expect(find.byKey(spot).hitTestable(), findsOneWidget, reason: '$tab');
     }

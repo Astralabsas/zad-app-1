@@ -22,11 +22,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart' show NumberFormat;
-import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/budget_available_card.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
@@ -282,17 +280,19 @@ Future<void> _openApp(_Journey j, ProviderContainer container) async {
 
 Future<void> _expense(_Journey j, ProviderContainer container) async {
   final l = zadL10nArabic;
-  final card = find.byType(ZadBalanceCard);
+  final card = find.byKey(const ValueKey<String>('figure-money'));
   bool figure(String amount) =>
       j.shows(card, amount) || j.shows(card, '≈ $amount');
 
   await j.step('open home', () async {
     await _openApp(j, container);
-    await j.reveal(card, 'the balance card');
-    j.check('the balance card to read 1,000', ok: figure('1,000'));
+    j.check('the money figure to read 1,000', ok: figure('1,000'));
   });
   await j.step('open quick expense', () async {
-    await j.tap(find.text('خصم سريع'), 'the quick expense button');
+    await j.tap(
+      find.byKey(const ValueKey<String>('today-expense')),
+      'the quick expense button',
+    );
   });
   await j.step('type the expense', () async {
     await j.type(j.field(l.quickNameHint), 'قهوة', 'the name field');
@@ -303,20 +303,13 @@ Future<void> _expense(_Journey j, ProviderContainer container) async {
     j.check('the sheet to close', ok: j.field('0.00').evaluate().isEmpty);
   });
   await j.step('home figure moved', () async {
-    await j.reveal(card, 'the balance card');
+    await j.reveal(card, 'the money figure');
     j
-      ..check('the balance card to read 850 after 150', ok: figure('850'))
+      ..check('the money figure to read 850 after 150', ok: figure('850'))
       ..check('the old figure 1,000 to be gone', ok: !figure('1,000'));
   });
   await j.step('money tab agrees', () async {
-    await j.tap(find.byKey(ZadTourKeys.menu), 'the menu in the bar');
-    await j.tap(
-      find.descendant(
-        of: find.byType(ZadDrawer),
-        matching: find.text(l.navMoney),
-      ),
-      'the money entry in the drawer',
-    );
+    await j.tap(find.byKey(ZadTourKeys.menu), 'the money tab');
     await j.dismissOverlays();
     final available = find.byType(BudgetAvailableCard);
     await j.reveal(available, 'the available card');

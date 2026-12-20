@@ -28,6 +28,7 @@ import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
+import 'package:zad/features/home/presentation/rescue_plan_card.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
@@ -50,6 +51,7 @@ class TodayPage extends ConsumerWidget {
     required this.greeting,
     required this.pose,
     required this.onZadoTap,
+    required this.onCamera,
     required this.onRefresh,
     super.key,
   });
@@ -62,6 +64,9 @@ class TodayPage extends ConsumerWidget {
 
   /// Talk to زاد.
   final VoidCallback onZadoTap;
+
+  /// Photograph a receipt.
+  final VoidCallback? onCamera;
 
   /// Pulling the page down.
   final Future<void> Function() onRefresh;
@@ -100,6 +105,18 @@ class TodayPage extends ConsumerWidget {
                     ],
                   ),
                 ),
+                IconButton(
+                  key: const ValueKey<String>('today-camera'),
+                  onPressed: onCamera,
+                  tooltip: context.l10n.navCamera,
+                  icon: const Icon(Icons.photo_camera_outlined),
+                ),
+                IconButton(
+                  key: const ValueKey<String>('today-expense'),
+                  onPressed: () => ZadScreens.showQuickExpenseSheet(context),
+                  tooltip: context.l10n.quickExpense,
+                  icon: const Icon(Icons.add_rounded),
+                ),
               ],
             ),
           ),
@@ -112,6 +129,13 @@ class TodayPage extends ConsumerWidget {
           _block(ZadSlots.homeProposalsSection()),
           _block(const HomeCriticalCard()),
           _block(const RescueCard()),
+          _block(
+            RescuePlanCard(
+              currency: ref.watch(
+                budgetControllerProvider.select((v) => v.snapshot?.currency),
+              ),
+            ),
+          ),
           _block(const QuietModeBanner()),
           _block(const OutOfAttemptsCard()),
           _block(const GroceryPurchasePromptHost()),

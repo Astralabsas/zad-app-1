@@ -3722,7 +3722,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get tourMoneyBody =>
-      'Bütçen, harcamaların ve aylık yükümlülüklerin bu menüde.';
+      'Bütçen, harcamaların ve aylık yükümlülüklerin tek yerde.';
 
   @override
   String get tourMicTitle => 'Zad ile konuş';
@@ -13523,11 +13523,11 @@ class ZadL10nTr extends ZadL10n {
   String get navFourAskZad => 'Zad\'a sor';
 
   @override
-  String get settingsNewNavTitle => 'Yeni düzen (deneysel)';
+  String get settingsNewNavTitle => 'Yeni düzen';
 
   @override
   String get settingsNewNavBody =>
-      'Dört sekme: Bugün, Aile, Ev ve Para; ortada Zad. Deneyseldir; istediğin zaman eski düzene dönebilirsin.';
+      'Dört sekme: Bugün, Aile, Ev ve Para; ortada Zad. İstediğin zaman eski düzene dönebilirsin.';
 
   @override
   String get fdlSosTitle => 'Acil çağrıyı onayla';

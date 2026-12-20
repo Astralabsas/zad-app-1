@@ -1,6 +1,6 @@
-/// The four-tab layout's switch (plan 5.2a). Off by default: the shell the
-/// customer knows is untouched until it is turned on, per person in
-/// settings or for a whole build with `--dart-define=ZAD_NEW_NAV=true`.
+/// The four-tab layout's switch (plan 5.2a). On by default; a customer who
+/// prefers the old layout turns it off in settings, and
+/// `--dart-define=ZAD_OLD_NAV=true` ships a whole build with the old one.
 library;
 
 import 'dart:async';
@@ -8,8 +8,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 
-/// `--dart-define=ZAD_NEW_NAV=true` turns the layout on for a cloud build.
-const bool zadNewNavBuild = bool.fromEnvironment('ZAD_NEW_NAV');
+/// `--dart-define=ZAD_OLD_NAV=true` builds with the old layout.
+const bool zadOldNavBuild = bool.fromEnvironment('ZAD_OLD_NAV');
 
 /// True when the four-tab layout is on. Kept in the `device` box like the
 /// other on-phone preferences, so a sign-out does not clear it.
@@ -18,9 +18,9 @@ class NewNavController extends Notifier<bool> {
 
   @override
   bool build() {
-    if (zadNewNavBuild) return true;
+    if (zadOldNavBuild) return false;
     try {
-      return ref.read(localStoreProvider).device.get(_key) == 'true';
+      return ref.read(localStoreProvider).device.get(_key) != 'false';
     } on Object {
       return false;
     }
