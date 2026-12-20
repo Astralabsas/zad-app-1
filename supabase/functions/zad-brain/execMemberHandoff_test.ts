@@ -204,6 +204,15 @@ Deno.test("alarm request: recorded only with both flags and a time; otherwise re
   }
 });
 
+Deno.test("alarm request for a later day: asked within a day of it, because the phone's alarm has no date", () => withFlags("1", "1", async () => {
+  const { p, rows } = port();
+  const at = NOW + 3 * 86_400_000;
+  const r = await execRemindMember("u-mama", { to: "أحمد", text: "صحّيه ٧ الصبح", at: new Date(at).toISOString() }, p, NOW);
+  assertStringIncludes(r, "٢٠ ساعة");
+  const ask = Date.parse(String(rows[0].payload.deliver_at));
+  assert(ask < at && at - ask < 86_400_000);
+}));
+
 Deno.test("alarm request: a minor still cannot request one from an adult", () => withFlags("1", "1", async () => {
   const { p, rows } = port({ sender: kid, members: [kid, mama] });
   assertStringIncludes(await execRemindMember("u-kid", { to: "ماما", text: "صحيني ٧", at: wake }, p, NOW), "قاصر");
