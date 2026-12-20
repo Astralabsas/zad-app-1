@@ -2,6 +2,7 @@
 // وهي نفسها اللي الشاشة بتناديها؛ هنا ترجمة الطلب والرد بس.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { amountsIn, needsTwoOk, twoOkAboveForUser, twoOkNote } from "../_shared/houseRules.ts";
+import { isMinorAccount } from "../_shared/minor.ts";
 import { type AuditScope, recordAction } from "./audit.ts";
 import type { RunContext } from "./validators.ts";
 
@@ -74,6 +75,8 @@ export async function execFamilyCouncil(
   const said = action === "open" ? [input?.topic, ...(Array.isArray(input?.options) ? input.options : [])] : action === "resolve" ? [data.topic, data.option] : [];
   const amounts = amountsIn(said.map(String).join(" "));
   const line = amounts.length ? await twoOkAboveForUser(sb, userId) : null;
-  const note = line !== null && amounts.some((a) => needsTwoOk(line, a)) ? { needs_two_approvals: true, note: twoOkNote(line) } : {};
+  const over = line !== null && amounts.some((a) => needsTwoOk(line, a));
+  // رقم الحد للكبار بس، زي الـsnapshot: القاصر ياخد إن ده محتاج موافقة اتنين من غير الرقم.
+  const note = over ? { needs_two_approvals: true, ...(await isMinorAccount(sb, userId) ? {} : { note: twoOkNote(line!) }) } : {};
   return JSON.stringify({ action, ...data, ...note });
 }
