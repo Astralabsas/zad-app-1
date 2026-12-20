@@ -10,6 +10,7 @@ import {
   specialistPromptBlock,
   unbackedReminderClaim,
 } from "./specialists.ts";
+import { tripPurposeLine } from "./tripPurposeLine.ts";
 
 Deno.test("رسالة مصاريف بتروح لوكيل المال", () => {
   assertEquals(routeSpecialist("صرفت ٥٠ جنيه على البقالة"), "finance");
@@ -263,4 +264,19 @@ Deno.test("routeSpecialists: the customer's own text decides, not the pending-qu
   assertEquals(routeSpecialists(customerText(wrapper + said, said)).primary, "pantry");
   // A short answer to the question still routes as an answer to it.
   assertEquals(routeSpecialists(customerText(wrapper + "حوالي ٣٠٠", "حوالي ٣٠٠")).primary, "finance");
+});
+
+Deno.test("4.19: طلب مكان أكل أو خروج، أو «آه» على عرض الترحيب، بيوصل لأدوات الأماكن", () => {
+  const places = (m: string, prior?: string) => intentToolHints(m, prior).filter((t) => t === "find_deals" || t === "find_nearby_stores");
+  const both = ["find_deals", "find_nearby_stores"];
+  for (const m of ["اقترح لي أماكن أكل وخروج", "اقترحلي مطعم", "وين نروح اليوم", "ابي مطعم", "فين كافيه حلو هنا", "أماكن الزيارة في المدينة"]) {
+    assertEquals(places(m), both, m);
+  }
+  const offer = tripPurposeLine("leisure", "جدة")!;
+  assertEquals(places("آه", offer), both);
+  assertEquals(places("ايوه اقترح", tripPurposeLine("worship_visit", "المدينة")!), both);
+  assertEquals(places("آه"), []);
+  assertEquals(places("آه", "أضيف اللبن للقايمة؟"), []);
+  assertEquals(places("لا شكرا", offer), []);
+  for (const m of ["صرفت ٢٠٠ في مطعم", "اقترحلي وصفة", "دفعت ٥٠ في كافيه"]) assertEquals(places(m), [], m);
 });
