@@ -37,4 +37,4 @@
 
 ## ٤. الخطوة الجاية المقترحة
 
-شريحة واحدة: ووركفلو `ios-build-check.yml` على `macos-latest` (`flutter create --platforms=ios` + `flutter build ios --no-codesign`، يدوي `workflow_dispatch`) + فصل `play_billing.dart` ورا `Platform.isAndroid` مع `StoreKit` عبر `in_app_purchase` العام. ده مستني موافقة المالك (دقايق macOS في Actions أغلى ١٠×).
+شريحة واحدة: ووركفلو `ios-build-check.yml` على `macos-latest` (`flutter create --platforms=ios` + `flutter build ios --no-codesign`، يدوي `workflow_dispatch`) + فصل `play_billing.dart` ورا `Platform.isAndroid` مع `StoreKit` عبر `in_app_purchase` العام. **اتعمل ٢٠/١٢/٢٠٢٦:** البيلد نجح من غير توقيع (run 50652812418)، و`play_billing.dart` اتبنى زي ما هو. المستودع عام فالدقايق مجانية. باقي جدول القسم ١ محتاج حساب Apple.

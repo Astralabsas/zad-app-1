@@ -1,0 +1,38 @@
+name: iOS build check
+
+# Cloud only, unsigned: proves the Flutter code and every plugin compile for iOS (plan 5.4).
+# The ios/ folder is generated here, not committed: signing, Firebase and AdMob ids need the owner's Apple account.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/ios-build-check]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          # Same pin as build-debug-apk.yml; bump all together.
+          flutter-version: '3.47.9'
+          cache: true
+      - name: Generate the iOS project
+        working-directory: zad_flutter
+        run: |
+          flutter create --platforms=ios --project-name "$(sed -n 's/^name: *//p' pubspec.yaml)" .
+          flutter pub get
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 16.0/' ios/Runner.xcodeproj/project.pbxproj
+          if [ -f ios/Podfile ]; then sed -i '' "s/^# *platform :ios.*/platform :ios, '16.0'/" ios/Podfile; fi
+      - name: Build for iOS without signing
+        working-directory: zad_flutter
+        run: flutter build ios --release --no-codesign
