@@ -9,7 +9,7 @@
 
 import { bareMoneyLog, FUTURE_INTENT, MONEY_VERB, QUESTION, REFUSAL_SHAPE } from "./forcedLog.ts";
 import { kindFixTarget } from "./forcedKindFix.ts";
-import { adviceQuestion, scamMessage } from "./moneySafety.ts";
+import { adviceQuestion, scamMessage, transferRequest } from "./moneySafety.ts";
 
 /** الأدوات اللي كتابتها صف واحد وzad_agent_undo بيرجّعها كاملة. */
 export const IMMEDIATE_TOOLS: ReadonlySet<string> = new Set([
@@ -90,7 +90,7 @@ export function runsImmediately(r: ImmediateRequest, state: ImmediateState): boo
   const m = normalize(raw).trim();
   if (!m || m.length > MAX_EXPLICIT_CHARS) return false;
   if (INJECTED_BLOCK.test(m) || BANK_TEXT.test(m) || NEGATED.test(m) || HYPOTHETICAL.test(m)) return false;
-  if (scamMessage(raw) || adviceQuestion(raw)) return false;
+  if (scamMessage(raw) || adviceQuestion(raw) || transferRequest(raw)) return false;
 
   const said = messageAmounts(raw);
   /** المبلغ مكتوب في الرسالة ولسه ماغطاش كتابة تانية. */

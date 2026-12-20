@@ -675,7 +675,9 @@ jobs:
             # زي حلقة الفحص: _shared و_schema مكتبات، مش فانكشنز تتنشر.
             case "$fn" in _*) continue ;; esac
             echo "::group::deploy $fn"
-            supabase functions deploy "$fn" --project-ref "$PROJECT_REF"
+            # المجمّع نفسه بيقع أحياناً (exit 135 في ٢٠/١٢ والكود سليم): محاولة تانية واحدة.
+            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" ||
+              { sleep 10; supabase functions deploy "$fn" --project-ref "$PROJECT_REF"; }
             echo "::endgroup::"
           done
 
