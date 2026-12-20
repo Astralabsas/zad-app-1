@@ -18,6 +18,7 @@ function port(o: Partial<{ partners: FamilyPartner[]; granted: boolean; rows: Ar
     pantryRows: async () => { log.pantryReads++; return o.rows ?? [{ item_name: "رز", quantity: 2 }]; },
     dailyCount: async (_m, since) => { log.counts.push(since); return o.count ?? 0; },
     insertMessage: async (row) => { log.inserted.push(row); return o.insertErr ?? null; },
+    homeMemberIds: async () => (o.partners ?? [mama, ahmed]).filter((x) => x.role !== "other_home").map((x) => x.memberId),
     insertPrivate: async (row) => { log.own.push(row); return o.insertErr ?? null; },
     sendTelegram: async (c, t) => { if (o.tgFail) throw new Error("boom"); log.telegram.push([c, t]); },
   };
@@ -232,4 +233,45 @@ Deno.test("relay: hurtful words are held with a calmer wording, and the sender d
     if (before === undefined) Deno.env.delete("ZAD_FAMILY_MESH");
     else Deno.env.set("ZAD_FAMILY_MESH", before);
   }
+});
+
+Deno.test("relay: the whole family is everyone at home: one chat message, each bound Telegram, never another home", async () => {
+  const away: FamilyPartner = { userId: "u-x", memberId: "m-x", alias: "نادر", role: "other_home", chatId: 999 };
+  for (const to of ["أفراد الأسرة", "العيلة", "كل العيلة", "كلهم", "الكل", "عيلتي", "للأسرة كلها", "لكل أفراد العيلة", "family"]) {
+    const { p, log } = port({ partners: [mama, ahmed, ali, away] });
+    const r = await execFamilyRelay("relay_to_partner", "u", { to, text: "الغدا جاهز" }, p);
+    assert(r?.startsWith("sent لـماما، أحمد، علي"), `${to}: ${r}`);
+    assertEquals(log.inserted.length, 1, to);
+    assertEquals(log.telegram.map((t) => t[0]), [777], to);
+  }
+});
+
+Deno.test("relay: the children only, and a family of one is told the truth", async () => {
+  const son: FamilyPartner = { ...ali, relation: "son", chatId: 55 };
+  const k = port({ partners: [mama, son] });
+  assertEquals(await execFamilyRelay("relay_to_partner", "u", { to: "أولادي", text: "الدرس اتلغى" }, k.p), "sent لـعلي");
+  assertEquals(k.log.telegram.map((t) => t[0]), [55]);
+  for (const [partners, to] of [[[mama], "الأولاد"], [[], "العيلة"]] as const) {
+    const q = port({ partners: [...partners] });
+    const r = await execFamilyRelay("relay_to_partner", "u", { to, text: "x" }, q.p);
+    assertEquals(q.log.inserted.length, 0);
+    assert(relayFailureReply(r!)?.includes("لسه مااتبعتتش"), r);
+  }
+});
+
+Deno.test("relay: «أحمد وماما» reaches both; a name that starts with و stays one name", async () => {
+  const a = port();
+  assertEquals(await execFamilyRelay("relay_to_partner", "u", { to: "أحمد وماما", text: "x" }, a.p), "sent لـأحمد، ماما");
+  const walid: FamilyPartner = { ...ali, alias: "أبو وليد" };
+  const b = port({ partners: [walid, ahmed] });
+  assert((await execFamilyRelay("relay_to_partner", "u", { to: "أبو وليد", text: "x" }, b.p))?.startsWith("sent (شات"));
+  assertEquals(b.log.inserted.length, 1);
+});
+
+Deno.test("relay: a surprise for the whole family skips the person it is about", async () => {
+  const { p, log } = port({ partners: [mama, ahmed, ali] });
+  const r = await execFamilyRelay("relay_to_partner", "u", { to: "العيلة", text: "بنجهز مفاجأة لماما بكرة" }, p);
+  assert(r?.includes("مااتبعتتش"), r);
+  assertEquals(log.own.map((o) => o.to_user), ["u-ahmed", "u-ali"]);
+  assertEquals(log.inserted.length, 0);
 });

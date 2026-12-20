@@ -1,0 +1,286 @@
+/// «النهارده» in the four-tab layout: the greeting with Zado, the one thing
+/// that matters now, three figures, the rest of today, the family, then
+/// offers. Blocks that ask for a decision appear only when there is one.
+/// Everything else the old Home carried lives in its own tab.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart' show TemplateType;
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_card.dart';
+import 'package:zad/core/design/components/zad_trailing_gap.dart';
+import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
+import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/presentation/birthday_celebration.dart';
+import 'package:zad/features/home/presentation/glance_cards.dart'
+    show nextDoseOf;
+import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
+import 'package:zad/features/home/presentation/home_activation_card.dart';
+import 'package:zad/features/home/presentation/home_blocks.dart';
+import 'package:zad/features/home/presentation/home_picks_strip.dart';
+import 'package:zad/features/home/presentation/home_priority_blocks.dart';
+import 'package:zad/features/home/presentation/home_shein_strip.dart';
+import 'package:zad/features/home/presentation/home_today_card.dart';
+import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
+import 'package:zad/features/home/presentation/quiet_banner.dart';
+import 'package:zad/features/home/presentation/rescue_card.dart';
+import 'package:zad/features/home/presentation/trip_card.dart';
+import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
+import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/navigation/shell_navigation.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
+
+/// The page.
+class TodayPage extends ConsumerWidget {
+  /// Creates the page.
+  const new({
+    required this.greeting,
+    required this.pose,
+    required this.onZadoTap,
+    required this.onRefresh,
+    super.key,
+  });
+
+  /// «صباح الخير …».
+  final String greeting;
+
+  /// How Zado stands at this hour.
+  final CompanionState pose;
+
+  /// Talk to زاد.
+  final VoidCallback onZadoTap;
+
+  /// Pulling the page down.
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = DateFormat.MMMMEEEEd(context.dateLocale)
+        .format(ref.read(nowProvider)().toLocal());
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        key: const PageStorageKey<String>('today'),
+        padding: const EdgeInsets.fromLTRB(
+          ZadSpacing.gutter,
+          ZadSpacing.lg,
+          ZadSpacing.gutter,
+          128,
+        ),
+        children: <Widget>[
+          _block(
+            Row(
+              children: <Widget>[
+                CompanionOrb(state: pose, size: 64, onTap: onZadoTap),
+                const SizedBox(width: ZadSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(greeting, style: ZadType.headlineMedium),
+                      Text(
+                        today,
+                        style: ZadType.bodyMedium.copyWith(
+                          color: ZadColors.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _block(const HomeOfflineBanner()),
+          _block(const HomeNowCard()),
+          _block(const HomeFigures()),
+          // Waiting for a yes, or wrong right now: each draws nothing
+          // otherwise.
+          _block(const AiAlertBannerSlot()),
+          _block(ZadSlots.homeProposalsSection()),
+          _block(const HomeCriticalCard()),
+          _block(const RescueCard()),
+          _block(const QuietModeBanner()),
+          _block(const OutOfAttemptsCard()),
+          _block(const GroceryPurchasePromptHost()),
+          _block(const InventoryCheckInSlot()),
+          _block(const BirthdayCelebration()),
+          _block(const TripCardSlot()),
+          _block(const HomeTodayCard(skipNow: true)),
+          _block(const HomeFamilyStrip()),
+          _block(const HomeActivationSlot()),
+          _block(ZadSlots.homeDealsCarousel()),
+          _block(const HomePicksStrip()),
+          _block(const HomeSheinStrip()),
+          _block(const ZadNativeAd(templateType: TemplateType.medium)),
+        ],
+      ),
+    );
+  }
+
+  Widget _block(Widget child) =>
+      ZadTrailingGap(gap: ZadSpacing.lg, child: child);
+}
+
+/// The one thing due now. Draws nothing on a calm day: the card below then
+/// says so.
+class HomeNowCard extends ConsumerWidget {
+  /// Creates the card.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final item = homeNowItem(homeTodayItems(context, ref));
+    if (item == null) return const SizedBox.shrink();
+    return ZadCard(
+      key: const ValueKey<String>('home-now'),
+      radius: ZadRadii.cardLarge,
+      color: ZadColors.emeraldDeep,
+      onTap: item.onTap,
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  context.l10n.homeNowTitle,
+                  style: ZadType.labelMedium.copyWith(
+                    color: ZadColors.mintGlow,
+                  ),
+                ),
+                const SizedBox(height: ZadSpacing.xs),
+                Text(
+                  item.title,
+                  style: ZadType.headlineMedium.copyWith(color: Colors.white),
+                ),
+                Text(
+                  <String>[item.line, ?item.amount].join(' · '),
+                  style: ZadType.bodyMedium.copyWith(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white70),
+        ],
+      ),
+    );
+  }
+}
+
+/// Money, shopping, doses: one number each, each opening its own place.
+class HomeFigures extends ConsumerWidget {
+  /// Creates the row.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final money = ref.watch(budgetControllerProvider);
+    final spendable = money.spendable;
+    final toBuy = ref.watch(
+      shoppingControllerProvider.select((v) => v.outstanding.length),
+    );
+    final now = ref.read(nowProvider)();
+    final doses = ref.watch(
+      pharmacyControllerProvider.select(
+        (v) => v.today.where((s) => nextDoseOf([s], now) != null).length,
+      ),
+    );
+    final currency = currencyLabel(
+      money.snapshot?.currency ?? '',
+      arabic: Localizations.localeOf(context).languageCode == 'ar',
+    );
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: ZadSpacing.sm,
+        children: <Widget>[
+          _Figure(
+            id: 'money',
+            value: spendable == null
+                ? '—'
+                : NumberFormat('#,##0', 'en').format(spendable),
+            label: currency.isEmpty
+                ? l.homeFigureMoney
+                : '${l.homeFigureMoney} · $currency',
+            // With no budget yet, the dash is the way to set one.
+            onTap: () => spendable == null
+                ? ZadScreens.showMonthlyLimitSheet(context)
+                : ref
+                      .read(shellNavigationProvider.notifier)
+                      .open(ShellTab.money),
+          ),
+          _Figure(
+            id: 'shopping',
+            value: '$toBuy',
+            label: l.homeWidgetShortages,
+            onTap: () => ZadScreens.showHouseholdSection(
+              context,
+              HouseholdSection.shopping,
+            ),
+          ),
+          _Figure(
+            id: 'doses',
+            value: '$doses',
+            label: l.homeFigureDoses,
+            onTap: () => ZadScreens.showHouseholdSection(
+              context,
+              HouseholdSection.pharmacy,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Figure extends StatelessWidget {
+  const new({
+    required this.id,
+    required this.value,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String id;
+  final String value;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: ZadCard(
+      key: ValueKey<String>('figure-$id'),
+      padding: const EdgeInsets.all(ZadSpacing.md),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value, style: ZadType.figure(24)),
+          ),
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+          ),
+        ],
+      ),
+    ),
+  );
+}

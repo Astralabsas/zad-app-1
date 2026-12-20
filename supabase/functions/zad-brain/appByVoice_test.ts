@@ -31,6 +31,7 @@ Deno.test("an app setting is set by talking: two switches, a boolean, no more th
   const ok = (input: Record<string, unknown>) => validateTool("set_app_setting", input, {}, ctx);
   assertEquals((await ok({ setting: "pet_calls", on: false })).ok, true);
   assertEquals((await ok({ setting: "food_pattern", on: true })).ok, true);
+  assertEquals((await ok({ setting: "share_rest", on: true })).ok, true);
   assertEquals((await ok({ setting: "notif_trip", on: false })).ok, true);
   assertEquals((await ok({ setting: "notif_document_due", on: true })).ok, true);
   assertEquals((await ok({ setting: "notifications", on: false })).ok, false);
@@ -41,7 +42,7 @@ Deno.test("an app setting is set by talking: two switches, a boolean, no more th
 });
 
 Deno.test("«stop Zado calling me» and «bring back the food picture» bring the settings tool", () => {
-  for (const msg of ["بطّل زادو ينده عليا", "وقف النداءات", "رجّع صورة الأكل", "شيل صورة الأكل من الرئيسية"]) {
+  for (const msg of ["بطّل زادو ينده عليا", "وقف النداءات", "رجّع صورة الأكل", "شيل صورة الأكل من الرئيسية", "خلي زاد يراعي نومي مع العيلة"]) {
     assert(intentToolHints(msg).includes("set_app_setting"), msg);
   }
   assertEquals(intentToolHints("زادو عامل ايه").includes("set_app_setting"), false);

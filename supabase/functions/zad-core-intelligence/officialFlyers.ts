@@ -15,6 +15,10 @@ export interface OfficialFlyerSite {
   country: string;
   currency: string;
   page: string;
+  /** صفحات تانية في نفس المجلد فيها نشرات برضه (الروابط النسبية بتتحسب من [page]). */
+  morePages?: string[];
+  /** النشرة لينك عادي (href) مش data-pdf: [1] = العنوان اللي قبله، [2] = الرابط. */
+  link?: RegExp;
   /** شكل رابط الـPDF بالظبط (موقع صوره بس ممكن مايكونش عنده PDF). */
   pdf?: RegExp;
   /** شكل رابط صورة العرض بالظبط (JPG/WebP على صفحة المحل) — أي رابط تاني مايتقريش. */
@@ -30,6 +34,16 @@ export const OFFICIAL_FLYER_SITES: OfficialFlyerSite[] = [
     currency: "SAR",
     page: "https://danube.sa/",
     pdf: /^https:\/\/d1c124wpoew66\.cloudfront\.net\/\/spree\/content\/brochures\/\d{1,6}\/document\/original\/[0-9a-f]{32}\.pdf(\?\d{1,12})?$/,
+  },
+  {
+    // اتقاس ٢٠/١٢/٢٠٢٦: robots.txt مش موجود (404)، ونشرات PDF رسمية. صفحة «أفضل العروض» (/4) متسابة: نشرتها من نوفمبر.
+    store: "أسواق المزرعة",
+    country: "SA",
+    currency: "SAR",
+    page: "https://www.farm.com.sa/ar/Offers_Regions/2",
+    morePages: ["https://www.farm.com.sa/ar/Offers_Regions/1"],
+    link: /Label_Title">([^<]{1,200})<[\s\S]{1,400}?href="([^"]{5,200}\.pdf)"/g,
+    pdf: /^https:\/\/www\.farm\.com\.sa\/PDF\/Offers\/Ar\/[\w.-]{1,120}\.pdf$/,
   },
   {
     store: "سبينيس",
@@ -70,8 +84,8 @@ const OTHER_COUNTRY = /البحرين|Bahrain|الكويت|Kuwait|قطر|Qatar|�
 
 export function regionCity(label: string): string | null {
   if (OTHER_COUNTRY.test(label)) return null;
-  for (const [re, city] of REGION_CITY) if (re.test(label)) return city;
-  return "";
+  const cities = REGION_CITY.filter(([re]) => re.test(label)).map(([, city]) => city);
+  return cities.length === 1 ? cities[0] : ""; // كذا منطقة في نشرة واحدة = البلد كله، مش أول مدينة بس
 }
 
 const decodeEntities = (s: string) =>
@@ -84,6 +98,15 @@ const decodeEntities = (s: string) =>
 export function brochureEntries(html: string, site: OfficialFlyerSite): FlyerEntry[] {
   const out: FlyerEntry[] = [];
   const seen = new Set<string>();
+  for (const m of site.link ? html.matchAll(site.link) : []) {
+    const url = new URL(decodeEntities(m[2]).trim(), site.page).toString();
+    const label = decodeEntities(m[1]).replace(/\s+/g, " ").trim().slice(0, 80);
+    const city = regionCity(label);
+    if (!site.pdf?.test(url) || seen.has(url) || city === null) continue;
+    seen.add(url);
+    out.push({ label, pdf_url: url, city });
+    if (out.length >= MAX_FLYERS_PER_SITE) return out;
+  }
   const re = /data-pdf="([^"]{10,400})"/g;
   for (let m = re.exec(html); m; m = re.exec(html)) {
     const url = decodeEntities(m[1]).trim();

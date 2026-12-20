@@ -746,6 +746,7 @@
   "crowdSharingSaveFailed": "ما قدرنا نحفظ الاختيار هذا الحين. جرّب مرة ثانية لما يكون فيه نت.",
   "paywallStatePlan": "خطتك الحين: {plan}",
   "paywallStateInvite": "اختر الباقة اللي تناسب بيتك",
+  "homeNowTitle": "الأهم الحين",
   "homeTodayTitle": "اليوم في بيتك",
   "homeTodayEmpty": "ما فيه نواقص ولا جرعات ولا تجديدات قريبة",
   "homeTodayEmptyHint": "اليوم هادي. أي شي يحتاج انتباهك بيظهر هنا.",
@@ -2354,5 +2355,7 @@
   "twoOkFailed": "ما قدرت أغيّر القاعدة. جرّب مرة ثانية.",
   "twoOkWaiting": "موافقتك انحفظت. باقي موافقة مسؤول ثاني.",
   "choreLoadTitle": "مين قام بالبيت هذا الأسبوع",
-  "choreLoadRow": "{done} خلصت · {open} باقية"
+  "choreLoadRow": "{done} خلصت · {open} باقية",
+  "tourVideoBody": "دقيقة بالصورة والصوت: وش يسوي زاد في بيتك",
+  "tourVideoFailed": "الفيديو ما اشتغل على هذا الجوال"
 }
