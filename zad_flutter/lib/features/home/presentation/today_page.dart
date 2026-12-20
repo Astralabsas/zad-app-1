@@ -16,6 +16,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/birthday_celebration.dart';
+import 'package:zad/features/home/presentation/daily_brief_card.dart';
 import 'package:zad/features/home/presentation/glance_cards.dart'
     show nextDoseOf;
 import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
@@ -24,7 +25,9 @@ import 'package:zad/features/home/presentation/home_blocks.dart';
 import 'package:zad/features/home/presentation/home_picks_strip.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_shein_strip.dart';
+import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
+import 'package:zad/features/home/presentation/home_tour_button.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
@@ -32,8 +35,12 @@ import 'package:zad/features/home/presentation/rescue_plan_card.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
+import 'package:zad/shared/affiliate/data/affiliate_repository.dart'
+    show amazonStoreAvailableProvider;
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart'
+    show isChildRoleProvider;
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -43,6 +50,10 @@ import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
+import 'package:zad/shared/worlds/application/world_views.dart'
+    show todayViewProvider;
+import 'package:zad/shared/worlds/domain/today_view.dart';
+import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
 
 /// The page.
 class TodayPage extends ConsumerWidget {
@@ -75,6 +86,10 @@ class TodayPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = DateFormat.MMMMEEEEd(context.dateLocale)
         .format(ref.read(nowProvider)().toLocal());
+    // Loading, error or a missing RPC: no ranked cards, the layout as before.
+    final ranked = rankedKinds(
+      ref.watch(todayViewProvider).value ?? const <TodayCard>[],
+    );
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(
@@ -123,19 +138,15 @@ class TodayPage extends ConsumerWidget {
           _block(const HomeOfflineBanner()),
           _block(const HomeNowCard()),
           _block(const HomeFigures()),
+          TodayRanked(cards: ranked),
           // Waiting for a yes, or wrong right now: each draws nothing
           // otherwise.
           _block(const AiAlertBannerSlot()),
           _block(ZadSlots.homeProposalsSection()),
-          _block(const HomeCriticalCard()),
+          if (!ranked.any((c) => c.kind == 'shortage'))
+            _block(const HomeCriticalCard()),
           _block(const RescueCard()),
-          _block(
-            RescuePlanCard(
-              currency: ref.watch(
-                budgetControllerProvider.select((v) => v.snapshot?.currency),
-              ),
-            ),
-          ),
+          if (!ranked.any((c) => c.kind == 'budget')) _block(_rescuePlan(ref)),
           _block(const QuietModeBanner()),
           _block(const OutOfAttemptsCard()),
           _block(const GroceryPurchasePromptHost()),
@@ -149,10 +160,20 @@ class TodayPage extends ConsumerWidget {
           _block(const HomePicksStrip()),
           _block(const HomeSheinStrip()),
           _block(const ZadNativeAd(templateType: TemplateType.medium)),
+          _block(const DailyBriefCard()),
+          _block(const FamilyStockCard()),
+          _block(ZadSlots.homeInsightsSection()),
+          _block(const HomeTourButton()),
         ],
       ),
     );
   }
+
+  static Widget _rescuePlan(WidgetRef ref) => RescuePlanCard(
+    currency: ref.watch(
+      budgetControllerProvider.select((v) => v.snapshot?.currency),
+    ),
+  );
 
   Widget _block(Widget child) =>
       ZadTrailingGap(gap: ZadSpacing.lg, child: child);
@@ -307,4 +328,64 @@ class _Figure extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The server's ranking of what to show first, each card with its «ليه» line.
+/// Dose and appointment are already on [HomeNowCard] and the today card.
+class TodayRanked extends ConsumerWidget {
+  /// Creates the section.
+  const new({
+    required this.cards,
+    @visibleForTesting this.widgetFor,
+    super.key,
+  });
+
+  /// Cards in server order, one per kind.
+  final List<TodayCard> cards;
+
+  /// Replaces the real widgets in tests.
+  final Widget? Function(TodayCard card)? widgetFor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shop =
+        ref.watch(amazonStoreAvailableProvider) &&
+        !ref.watch(isChildRoleProvider);
+    final out = <Widget>[];
+    for (final c in cards) {
+      final w =
+          widgetFor?.call(c) ??
+          switch (c.kind) {
+            'expiring' => const UrgentRecipeSlot(),
+            'affiliate' => shop ? const HomeShopBlock() : null,
+            'shortage' => const HomeCriticalCard(),
+            'budget' => TodayPage._rescuePlan(ref),
+            _ => null,
+          };
+      if (w == null) continue;
+      out.add(
+        ZadTrailingGap(
+          gap: ZadSpacing.lg,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (c.why.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: ZadSpacing.xs),
+                  child: Text(
+                    c.why,
+                    key: ValueKey<String>('why-${c.kind}'),
+                    style: ZadType.labelSmall.copyWith(
+                      color: ZadColors.inkMuted,
+                    ),
+                  ),
+                ),
+              w,
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(children: out);
+  }
 }
