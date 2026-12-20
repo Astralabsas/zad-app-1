@@ -72,8 +72,9 @@ Future<void> confirmAndSignOut(BuildContext context, WidgetRef ref) async {
                   // Said plainly, with the number, because these are rows the
                   // customer was already told were saved. They stay on the
                   // device — the outbox is not one of the caches a sign-out
-                  // clears — but they carry this account's id, so the next session's token
-                  // cannot send them and the server would refuse them outright.
+                  // clears — but they carry this account's id, so the next
+                  // session's token cannot send them and the server would
+                  // refuse them outright.
                   : dialogContext.l10n.authSignOutPending(pending)),
         ),
       ),
