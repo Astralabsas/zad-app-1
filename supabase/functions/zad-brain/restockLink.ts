@@ -251,7 +251,7 @@ export async function pickRestockLink(
     if (!/^[A-Z]{2}$/.test(country)) return null;
 
     const deals = await sb.from("zad_deals").select("store,item_name,price,price_before,source_kind,source_url,valid_until,city")
-      .eq("country", country).gt("expires_at", new Date(nowMs).toISOString()).limit(300);
+      .eq("country", country).gt("expires_at", new Date(nowMs).toISOString()).limit(1000);
     if (deals.error) return null;
     const pantry = (inv.data ?? []) as RestockRow[];
     const names = pantry.map((r) => r.item_name ?? "");
