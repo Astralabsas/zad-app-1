@@ -1,4 +1,5 @@
 import type { FamilyOrProblem, FamilyOrTask, PriorityTier } from "../familyOrOptimizer.ts";
+import type { MeshMember } from "../familyAgentMesh.ts";
 
 export interface DayAppt {
   id: string;
@@ -31,6 +32,8 @@ export interface DayInput {
   drivers: readonly DayDriver[];
   available: number | null;
   currency: string;
+  /** أفراد البيت اللي اتقرا ملفهم المخزّن (العمر والنوع). فاضي/مش موجود = زي الأول بالظبط. */
+  members?: readonly MeshMember[];
 }
 
 function parseLocalDateAndMinutes(
@@ -178,7 +181,7 @@ export function buildFamilyDay(input: DayInput): FamilyOrProblem {
   return {
     familyId: input.familyId,
     coordinatorUserId: input.me,
-    members: [],
+    members: [...(input.members ?? [])],
     tasks,
     resources,
     budgetHeadroom,
