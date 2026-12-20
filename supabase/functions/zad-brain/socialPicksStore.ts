@@ -38,7 +38,7 @@ export function socialPickRows(
 
 /**
  * «هبات الأسبوع» (zad-core-intelligence/weekTrends.ts، طلب المالك ١٤/١١): نوع trend، والمحل لكل هبة لوحدها (أو مفيش) بدل
- * محل التشغيلة. الصالح بس: فيديو تيك توك https، وعنوان. نقي.
+ * محل التشغيلة. الصالح بس: فيديو تيك توك أو يوتيوب https، وعنوان. نقي.
  */
 export function weekTrendRows(country: string, trends: unknown): Array<Record<string, unknown>> {
   if (!/^[A-Z]{2}$/.test(country) || !Array.isArray(trends)) return [];
@@ -46,12 +46,15 @@ export function weekTrendRows(country: string, trends: unknown): Array<Record<st
   for (const t of trends as Array<Record<string, unknown>>) {
     const url = typeof t?.source_url === "string" ? t.source_url : "";
     const title = typeof t?.title === "string" ? t.title.trim().slice(0, 60) : "";
-    if (!/^https:\/\/www\.tiktok\.com\/@[\w.]+\/video\/\d+$/.test(url) || title.length < 3) continue;
+    const platform = /^https:\/\/www\.tiktok\.com\/@[\w.]+\/video\/\d+$/.test(url)
+      ? "tiktok"
+      : /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(url) ? "youtube" : null;
+    if (!platform || title.length < 3) continue;
     const store = typeof t.store === "string" && t.store.trim().length >= 2 ? t.store.trim().slice(0, 60) : null;
     const posted = typeof t.posted_at === "string" && Number.isFinite(Date.parse(t.posted_at)) ? t.posted_at : null;
     rows.push({
       source_url: url,
-      platform: "tiktok",
+      platform,
       kind: "trend",
       country,
       store,
