@@ -6844,6 +6844,15 @@ class ZadL10nEn extends ZadL10n {
   String get homeWorldsHint => 'Every part of your home, in its place';
 
   @override
+  String get homeNowTitle => 'Most important now';
+
+  @override
+  String get homeFigureMoney => 'Available';
+
+  @override
+  String get homeFigureDoses => 'Doses left';
+
+  @override
   String get homeTodayTitle => 'Today in your home';
 
   @override

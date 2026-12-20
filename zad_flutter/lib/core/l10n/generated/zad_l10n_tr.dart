@@ -6828,6 +6828,15 @@ class ZadL10nTr extends ZadL10n {
   String get homeWorldsHint => 'Evinin her parçası yerli yerinde';
 
   @override
+  String get homeNowTitle => 'Şu an en önemlisi';
+
+  @override
+  String get homeFigureMoney => 'Harcanabilir';
+
+  @override
+  String get homeFigureDoses => 'Kalan doz';
+
+  @override
   String get homeTodayTitle => 'Bugün evinde';
 
   @override
