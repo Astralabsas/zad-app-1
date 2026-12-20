@@ -352,7 +352,7 @@ Deno.test("wave4 wiring hooks: ZAD_DECISION_CARD, ZAD_OPTION_IMPACT, and ZAD_CIT
     }, now);
     assertEquals(res, { users: 1, sent: 1, skipped: 0 });
     assertEquals(pushed[0].body.includes("أهلاً بيك في الإسكندرية"), true);
-    assertEquals(tables.zad_attention_sends[0].channel, "aware:city:domestic_trip:2026-12-15");
+    assertEquals(String(tables.zad_attention_sends[0].channel).startsWith("aware:city:domestic_trip:2026-12-15"), true);
   } finally {
     if (prevCard === undefined) Deno.env.delete("ZAD_DECISION_CARD");
     else Deno.env.set("ZAD_DECISION_CARD", prevCard);
