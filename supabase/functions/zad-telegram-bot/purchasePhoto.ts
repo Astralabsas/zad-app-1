@@ -118,6 +118,31 @@ export function purchasePreview(lines: PurchaseLine[]): string {
   return `قريت ${parts.join(" و")} — مش هضيفهم غير لما تختار.`;
 }
 
+/**
+ * الأصناف بأسعارها والإجمالي زي ما اتقروا من الصورة، للعرض بس (مفيش كتابة). قبل كده الرد كان بيقول «قريت ٥ صنف»
+ * من غير أسماء، وأصناف الفاتورة غير البقالة بتتشال خالص، فلما العميل يقول «فصّلهالي» العقل ماكانش عنده حاجة
+ * في المحادثة ويطلب نص الفاتورة. سعر ناقص مابيتخمّنش: السطر بيطلع من غير سعر.
+ */
+export function receiptItemsText(
+  items: Array<{ name?: string | null; quantity?: number | null; price?: number | null }>,
+  total: number | null,
+  currency: string,
+): string {
+  const rows: string[] = [];
+  for (const item of items) {
+    const name = String(item.name ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!name) continue;
+    const q = Number(item.quantity);
+    const price = Number(item.price);
+    rows.push(
+      `• ${name}${Number.isFinite(q) && q > 0 && q !== 1 ? ` × ${q}` : ""}${Number.isFinite(price) && price > 0 ? ` — ${Math.round(price * 100) / 100} ${currency}` : ""}`,
+    );
+    if (rows.length >= PURCHASE_LINES_MAX) break;
+  }
+  if (rows.length === 0) return "";
+  return [...rows, ...(total ? [`الإجمالي: ${total} ${currency}`] : [])].join("\n");
+}
+
 /** رد الدالة بعد ما اتسجل: إيه اللي حصل للمخزن والصيدلية. */
 export function purchaseDoneLine(result: Record<string, unknown>): string {
   const n = (group: unknown, key: string) =>

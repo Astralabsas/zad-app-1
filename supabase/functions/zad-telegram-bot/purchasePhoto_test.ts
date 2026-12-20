@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import {
   parsePurchaseCallback, purchaseDoneLine, purchaseFromPending, purchaseKeyboard,
-  purchaseLinesFromPhoto, purchasePreview, type PendingPurchase,
+  purchaseLinesFromPhoto, purchasePreview, receiptItemsText, type PendingPurchase,
 } from "./purchasePhoto.ts";
 
 const ID = "11111111-1111-1111-1111-111111111111";
@@ -86,4 +86,14 @@ Deno.test("photo lines keep the product without its brand, so two brands are one
   ], "pantry");
   assertEquals(lines[0].product, "مياه");
   assertEquals("product" in lines[1], false);
+});
+
+Deno.test("receiptItemsText lists the printed items with prices and the total, and never invents a missing price", () => {
+  const text = receiptItemsText(
+    [{ name: "لبن", quantity: 2, price: 30 }, { name: "عيش", price: null }, { name: " " }],
+    75.5,
+    "ج.م",
+  );
+  assertEquals(text, "• لبن × 2 — 30 ج.م\n• عيش\nالإجمالي: 75.5 ج.م");
+  assertEquals(receiptItemsText([], 10, "ج.م"), "");
 });
