@@ -17052,6 +17052,12 @@ class ZadL10nArSa extends ZadL10nAr {
   String get chefAsk => 'اسأل الشيف عن هالوصفة';
 
   @override
+  String get tourVideoBody => 'دقيقة بالصورة والصوت: وش يسوي زاد في بيتك';
+
+  @override
+  String get tourVideoFailed => 'الفيديو ما اشتغل على هذا الجوال';
+
+  @override
   String get tourDone => 'يلّا نبدأ';
 
   @override
