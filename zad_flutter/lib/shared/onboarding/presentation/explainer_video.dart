@@ -1,0 +1,110 @@
+/// The one-minute explainer (plan 5.7), bundled so it plays offline. Opens only
+/// when asked.
+library;
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+import 'package:zad/core/l10n/l10n.dart';
+
+/// The bundled file.
+const kExplainerAsset = 'assets/video/zado_explainer_ar.mp4';
+
+/// Plays it full screen.
+Future<void> showExplainerVideo(BuildContext context) =>
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => const ExplainerVideoScreen(),
+      ),
+    );
+
+/// The player: tap to pause, drag the bar to seek.
+class ExplainerVideoScreen extends StatefulWidget {
+  /// Creates it.
+  const new({super.key});
+
+  @override
+  State<ExplainerVideoScreen> createState() => _ExplainerVideoScreenState();
+}
+
+class _ExplainerVideoScreenState extends State<ExplainerVideoScreen> {
+  final _video = VideoPlayerController.asset(kExplainerAsset);
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_start());
+  }
+
+  Future<void> _start() async {
+    try {
+      await _video.initialize();
+      if (mounted) await _video.play();
+    } on Object catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_video.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: Text(l.tourVideo),
+      ),
+      body: Center(
+        child: _failed
+            ? Text(
+                l.tourVideoFailed,
+                style: const TextStyle(color: Colors.white),
+              )
+            : ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: _video,
+                builder: (context, v, _) => !v.isInitialized
+                    ? const CircularProgressIndicator()
+                    : AspectRatio(
+                        aspectRatio: v.aspectRatio,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: <Widget>[
+                            VideoPlayer(_video),
+                            Positioned.fill(
+                              child: IconButton(
+                                tooltip: l.tourVideo,
+                                onPressed: () => unawaited(
+                                  v.isPlaying ? _video.pause() : _video.play(),
+                                ),
+                                iconSize: 64,
+                                color: Colors.white,
+                                icon: v.isPlaying
+                                    ? const SizedBox.shrink()
+                                    : const Icon(Icons.play_circle_fill),
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: VideoProgressIndicator(
+                                _video,
+                                allowScrubbing: true,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+      ),
+    );
+  }
+}

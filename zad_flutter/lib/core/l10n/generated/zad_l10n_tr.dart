@@ -3679,6 +3679,15 @@ class ZadL10nTr extends ZadL10n {
   String get homeTourButton => 'Tur';
 
   @override
+  String get tourVideo => 'Zad videosu';
+
+  @override
+  String get tourVideoBody => 'Bir dakika, Arapça: Zad evin için ne yapar';
+
+  @override
+  String get tourVideoFailed => 'Video bu telefonda oynatılamadı';
+
+  @override
   String get profileTourSubtitle =>
       'Uygulamanın her bölümünde hızlı bir gezinti';
 

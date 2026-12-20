@@ -1,5 +1,6 @@
 /// A small «جولة» button at the foot of Home that replays the guided tour
-/// (plan 5.6). Nothing in kids mode or when the tour is switched off.
+/// (plan 5.6), and the explainer video next to it (5.7). Nothing in kids mode
+/// or when the tour is switched off.
 library;
 
 import 'dart:async';
@@ -10,6 +11,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/tour_flag.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/onboarding/presentation/explainer_video.dart';
 
 /// The button, or nothing.
 class HomeTourButton extends ConsumerWidget {
@@ -23,11 +25,21 @@ class HomeTourButton extends ConsumerWidget {
     }
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: TextButton.icon(
-        key: const ValueKey<String>('home-tour'),
-        onPressed: () => unawaited(ZadScreens.showGuidedTour(context)),
-        icon: const Icon(Icons.explore_outlined),
-        label: Text(context.l10n.homeTourButton),
+      child: Wrap(
+        children: <Widget>[
+          TextButton.icon(
+            key: const ValueKey<String>('home-tour'),
+            onPressed: () => unawaited(ZadScreens.showGuidedTour(context)),
+            icon: const Icon(Icons.explore_outlined),
+            label: Text(context.l10n.homeTourButton),
+          ),
+          TextButton.icon(
+            key: const ValueKey<String>('home-video'),
+            onPressed: () => unawaited(showExplainerVideo(context)),
+            icon: const Icon(Icons.play_circle_outline),
+            label: Text(context.l10n.tourVideo),
+          ),
+        ],
       ),
     );
   }
