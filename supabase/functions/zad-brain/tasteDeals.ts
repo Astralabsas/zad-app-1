@@ -13,6 +13,7 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { asinOf, withDealLink } from "./dealLink.ts";
+import { isSheinUrl, SHEIN_ONELINK } from "../_shared/commissionLinks.ts";
 import { countryNameAr, type DealHere, itemKey, sameStore, travelContext } from "./shared.ts";
 import { isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
@@ -88,7 +89,7 @@ export interface TasteDeal {
   intent?: string;
   /** كل كام يوم البيت بيشتري الصنف ده فعلاً (ZAD_PLAN ٤.٢٤). */
   cycle_days?: number;
-  /** عرض أمازون (عمولة): مابيدخلش الترتيب (م٦.١)، والرسالة بتقول لو في أرخص منه. */
+  /** عرض أمازون أو شي إن (عمولة): الأول لو مفيش أرخص منه لنفس الاحتياج (قرار المالك ٢٠/١٢)، والرسالة بتقول «رابط شراكة». */
   commission?: boolean;
   /** صنف + محل — عليه بيتعمل منع التكرار. */
   key: string;
@@ -267,16 +268,20 @@ const sameName = (a: string, b: string) => {
 // العمولة مش جوه الحساب. أمازون بيدخل للنواقص الأساسية بس (ألبان، بقالة جافة، تنظيف). شي إن مش هنا.
 export const NEED_PROB_SHORT = 0.9;
 export const NEED_PROB_OTHER = 0.3;
-const AMAZON_ONLY = /amazon|أمازون|امازون/i;
-const AMAZON_BASICS = [
-  "لبن", "حليب", "جبنة", "زبادي", "روب", "زبدة", "سمن", "زيت", "رز", "ارز", "سكر", "شاي", "قهوة", "مكرونة", "عدس", "فول", "دقيق",
-  "صابون", "منظف", "كلور", "مسحوق", "مناديل", "جلي", "اسفنج",
-].map((w) => itemKey(w));
+const SHEIN_STORE = /shein|شي ?[إا]ن/i;
+const PARTNER_STORE = /amazon|أمازون|امازون|shein|شي ?[إا]ن/i;
 
-/** صنف أساسي من الألبان أو البقالة الجافة أو التنظيف. */
-export function isAmazonBasic(item: string): boolean {
-  const k = itemKey(item);
-  return k.length >= 2 && AMAZON_BASICS.some((b) => k.includes(b));
+const isSheinDeal = (d: { store?: unknown; url?: unknown; source?: unknown }): boolean =>
+  SHEIN_STORE.test(String(d.store ?? "")) ||
+  [d.url, (d.source as { url?: unknown } | null | undefined)?.url].some((u) => typeof u === "string" && isSheinUrl(u));
+
+/** لينك لوحة شي إن لبلد العميل (zad_affiliate_offers)، أو null. تركيا من غير شي إن (المالك ٤/١٢). */
+export function sheinBoardLink(rows: unknown, country: string): string | null {
+  if (country === "TR" || !Array.isArray(rows)) return null;
+  const ok = (rows as Array<{ affiliate_url?: unknown; target_countries?: unknown }>)
+    .filter((r) => SHEIN_ONELINK.test(String(r.affiliate_url ?? "").trim()) && Array.isArray(r.target_countries));
+  const hit = ok.find((r) => (r.target_countries as unknown[]).includes(country)) ?? ok.find((r) => (r.target_countries as unknown[]).includes("ALL"));
+  return hit ? String(hit.affiliate_url).trim() : null;
 }
 
 /** نسبة التوفير المئوية للعرض (٠ لو مجهولة). */
@@ -301,7 +306,8 @@ function withCommissionNote(pick: TasteDeal | null, all: readonly TasteDeal[]): 
 /**
  * العرض اللي يتقال، أو null. لازم: صنفه من أصناف الذوق، محل باسم، وسعر أو خصم موجب. الأولوية: محل من محلاته،
  * بعدها الماركة اللي البيت بيجيبها ([brands]، ٤.١٥)، بعدها محل قريب منه ([nearby] = أسامي محلات حوالين آخر نقطة)،
- * بعدها أكبر خصم. [skip] = مفاتيح اتقالت آخر أسبوع.
+ * بعدها أكبر خصم. [skip] = مفاتيح اتقالت آخر أسبوع. قبل ده كله: أمازون وشي إن (عمولة) على حاجة ناقصة أو طلبها،
+ * بس لو مفيش عرض أرخص لنفس الاحتياج (قرار المالك ٢٠/١٢).
  *
  * [tight] (ZAD_PLAN ٤.٨، الفلوس ضيقة): [items] هي النواقص بس بترتيب الأهمية، والسعر شرط. أول ناقص ليه عرض
  * بياخد الخانة، وجواه الأرخص — محله المعتاد مش ميزة لو أغلى — والقريب لو السعر واحد.
@@ -335,10 +341,11 @@ export function pickDeal(
     if (!wanted) continue;
     const key = `deal:${itemKey(wanted)}:${itemKey(store)}`;
     if (skip.has(key) || skip.has(`need:${itemKey(wanted)}`)) continue;
-    // أمازون للنواقص الأساسية بس: غير كده العرض مايتقالش.
-    const commission = AMAZON_ONLY.test(store) || asinOf(d?.url) !== null;
-    if (commission && !(isAmazonBasic(wanted) && shortOf(item))) continue;
     const src = d?.source as { kind?: unknown; url?: unknown; until?: unknown } | undefined;
+    const links = [d?.url, src?.url].filter((u) => typeof u === "string");
+    // أمازون وشي إن للنواقص واللي طلبه بس: غير كده العرض مايتقالش.
+    const commission = PARTNER_STORE.test(store) || links.some((u) => asinOf(u) !== null || isSheinUrl(u));
+    if (commission && !shortOf(item)) continue;
     found.push({
       item, store, key,
       ...(src && typeof src.kind === "string"
@@ -360,14 +367,19 @@ export function pickDeal(
       ...(!tight && (hasBefore || hasDiscount) && stockable.has(brandWords(item).group ?? -1) ? { stock: true } : {}),
     });
   }
+  const need = (d: TasteDeal) => items.findIndex((w) => offerMatchesNeed(w, d.item));
   if (tight) {
-    const need = (d: TasteDeal) => items.findIndex((w) => offerMatchesNeed(w, d.item));
-    found.sort((a, b) => need(a) - need(b) || (a.price ?? 0) - (b.price ?? 0) || Number(b.nearby) - Number(a.nearby));
+    found.sort((a, b) =>
+      need(a) - need(b) || (a.price ?? 0) - (b.price ?? 0) || Number(!!b.commission) - Number(!!a.commission) || Number(b.nearby) - Number(a.nearby)
+    );
     return withCommissionNote(found[0] ?? null, found);
   }
   for (const d of found) values.set(d, tasteDealValue(d, shortOf(d.item)));
+  const partnerFirst = new Set(found.filter((d) =>
+    d.commission && !found.some((o) => o !== d && need(o) === need(d) && o.price !== null && (d.price === null || o.price < d.price))
+  ));
   found.sort((a, b) =>
-    Number(b.favorite) - Number(a.favorite) || Number(!!b.brand) - Number(!!a.brand) || Number(b.nearby) - Number(a.nearby) ||
+    Number(partnerFirst.has(b)) - Number(partnerFirst.has(a)) || Number(b.favorite) - Number(a.favorite) || Number(!!b.brand) - Number(!!a.brand) || Number(b.nearby) - Number(a.nearby) ||
     (values.get(b) ?? 0) - (values.get(a) ?? 0) || (b.discount_percent ?? 0) - (a.discount_percent ?? 0)
   );
   return withCommissionNote(found[0] ?? null, found);
@@ -663,6 +675,13 @@ function foldForMatch(text: string): string {
     .replace(/\s+/g, " ").trim();
 }
 
+/** الموديل ممكن ينسى الإفصاح: عرض بعمولة اتقال في النص من غير «شراكة» بيتزوّد له. */
+export function partnerNote<T extends { text: string }>(composed: T, facts: unknown): T {
+  const deal = (facts as { taste_deal?: { commission?: boolean; item?: unknown; store?: unknown } } | null)?.taste_deal;
+  if (!deal?.commission || composed.text.includes("شراكة") || !saysTheDeal(composed.text, deal)) return composed;
+  return { ...composed, text: `${composed.text.trimEnd()} (رابط شراكة)` };
+}
+
 /** Did the text the customer will read actually name this deal — its store, or at least two words of the item? */
 export function saysTheDeal(text: string, deal: { item?: unknown; store?: unknown }): boolean {
   const said = foldForMatch(text);
@@ -817,14 +836,23 @@ export async function loadTasteDeal(sb: SupabaseClient, userId: string, now = Da
     const places = nearbyStorePlaces(nearbyRaw);
     // ٤.٣: مدينته — بالتوازي مع القرايات اللي جاية.
     const cityRead = customerCity(sb, userId, country).catch(() => "");
-    const [{ data: storedAll, error: storedErr }, { data: fuelRow }, { data: pausedRows, error: pausedErr }, { data: feeRows, error: feeErr }] = await Promise.all([
+    const [{ data: storedAll, error: storedErr }, { data: fuelRow }, { data: pausedRows, error: pausedErr }, { data: feeRows, error: feeErr }, { data: sheinRows }] = await Promise.all([
       sb.from("zad_deals")
         .select("store,item_name,price,price_before,currency,source_kind,source_url,valid_until,lat,lng,deal_kind,city")
         .eq("country", country).gt("expires_at", new Date(now).toISOString()).limit(300),
       sb.from("zad_fuel_prices").select("price,currency,found_at").eq("country", country).maybeSingle(),
       sb.rpc("zad_deal_paused_sources", { p_days: 14 }),
       sb.rpc("zad_delivery_fees_typical", { p_country: country }),
+      sb.from("zad_affiliate_offers").select("affiliate_url,target_countries").eq("is_active", true).order("created_at", { ascending: false }).limit(60),
     ]);
+    // شي إن بيكسب من لينك اللوحة بس: من غيره عرضه مايتقالش، وبيه الرسالة والزرار بيفتحوه هو.
+    const sheinLink = sheinBoardLink(sheinRows, country);
+    const earning = <T>(raw: T): T =>
+      (Array.isArray(raw) && !sheinLink ? raw.filter((d) => !isSheinDeal((d ?? {}) as Record<string, unknown>)) : raw) as T;
+    const linked = async (d: TasteDeal | null): Promise<TasteDeal | null> =>
+      d && sheinLink && isSheinDeal({ store: d.store, url: d.product_url, source: d.source })
+        ? { ...d, source: { kind: "partner", url: sheinLink, until: d.source?.until ?? null } }
+        : await withDealLink(d, country, { fetcher: linkCheck.fetcher });
     if (storedErr) console.warn("[taste_deal] zad_deals read failed:", storedErr.message);
     // فشل قراية البوابة = من غير إيقاف (العرض لسه بمصدره وتاريخه و«ممكن يكون خلص»).
     if (pausedErr) console.warn("[taste_deal] paused sources read failed:", pausedErr.message);
@@ -834,7 +862,7 @@ export async function loadTasteDeal(sb: SupabaseClient, userId: string, now = Da
     const stored = withoutPausedSources(dealsForCity(fresh, await cityRead), paused);
     // النية الأول: عرض على حاجة قال إنه عايزها يغلب محله المعتاد على حاجة من القايمة.
     const pick = (raw: unknown): TasteDeal | null => {
-      const wanted = wants.length ? pickDeal(raw, wants, favorites, skip, nearby, false, brands, stockable, runningOut) : null;
+      const wanted = wants.length ? pickDeal(raw, wants, favorites, skip, nearby, false, brands, stockable, [...runningOut, ...wants]) : null;
       if (wanted) return { ...wanted, intent: wants.find((w) => offerMatchesNeed(w, wanted.item)) };
       return pickDeal(raw, items, favorites, skip, nearby, tight, brands, stockable, runningOut);
     };
@@ -847,26 +875,24 @@ export async function loadTasteDeal(sb: SupabaseClient, userId: string, now = Da
     if (feeErr) console.warn("[taste_deal] delivery fees read failed:", feeErr.message);
     const deliveryFor = (r: StoredDealRow & { currency?: string | null }) =>
       deliveryOf(feeRows as Array<{ app_key?: string; fee?: number; currency?: string }> | null, r.store, r.currency ?? null);
-    const storedRaw = withoutRejectedBrands(
+    const storedRaw = earning(withoutRejectedBrands(
       rankByRelevance(storedDeals(stored as StoredDealRow[] | null, tripOf, deliveryFor) as Array<{ item?: unknown; store?: unknown }>, affinity),
       rejected,
-    );
+    ));
     const fromStore = items.length ? pick(storedRaw) : null;
-    if (fromStore) return await withDealLink(fromStore, country, { fetcher: linkCheck.fetcher });
+    if (fromStore) return await linked(fromStore);
     if (items.length) {
       const res = await dealSource.search({ items, location: countryNameAr(country), country }, userId);
-      const liveRaw = (res as { deals?: unknown } | null)?.deals;
+      const liveRaw = earning((res as { deals?: unknown } | null)?.deals);
       const live = pick(Array.isArray(liveRaw)
         ? withoutRejectedBrands(rankByRelevance(liveRaw as Array<{ item?: unknown; store?: unknown }>, affinity), rejected)
         : liveRaw);
-      if (live) return await withDealLink(live, country, { fetcher: linkCheck.fetcher });
+      if (live) return await linked(live);
     }
     // الاحتياج الأول دايماً؛ العرض الناري بس لما مفيش عرض على حاجة ناقصة، وبعده عرض أساسي لأي بيت.
-    return await withDealLink(
+    return await linked(
       pickFireDeal(storedRaw, boughtNames, favorites, skip, nearby, tight, brands) ??
         pickStapleDeal(storedRaw, favorites, skip, nearby, tight),
-      country,
-      { fetcher: linkCheck.fetcher },
     );
   } catch (e) {
     console.warn("[taste_deal] failed:", (e as Error)?.message);
