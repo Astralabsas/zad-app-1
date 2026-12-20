@@ -1,6 +1,8 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { CHAT_TOOLS } from "./chatTools.ts";
-import { execFamilyDay } from "./familyDayTool.ts";
+import { resolveMemberLifeProfile, type MeshMember } from "../_shared/familyAgentMesh.ts";
+import { buildFamilyDay } from "../_shared/or/familyDay.ts";
+import { type DayHandoffPort, execFamilyDay } from "./familyDayTool.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { CHILD_BLOCKED_TOOLS, freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
 
@@ -97,5 +99,54 @@ Deno.test("wired: hinted and offered only with the flag, adults only, reads only
   await withMesh("0", () => {
     assertEquals(intentToolHints("رتبلي مشاوير بكرة").includes("plan_family_day"), false);
     assertEquals(offered(), false);
+  });
+});
+
+// 8.3: الخطة بتعرف أفراد البيت. الموجود مخزّن للفرد: member_kind وbirth_year بس (مفيش مصدر لأوقات راحة أو دوا أو مذاكرة).
+const GRAND = "33333333-3333-4333-8333-333333333333";
+const TEEN = "44444444-4444-4444-8444-444444444444";
+const mem = (userId: string, alias: string, over: Partial<MeshMember> = {}): MeshMember =>
+  ({ userId, memberId: userId, alias, role: "member", chatId: null, familyId: "fam", ...over });
+const homePort = (members: MeshMember[] | "fail"): DayHandoffPort => ({
+  household: () => members === "fail" ? Promise.reject(new Error("x")) : Promise.resolve({ sender: mem(ME, "بابا", { role: "admin" }), members }),
+  insert: () => Promise.resolve(null),
+  sent: () => Promise.resolve(false),
+});
+const forPerson = (a: Row, who: string): Row => ({ ...a, for_person: who });
+const outing = forPerson(appt("a2", "كافيه", "personal", "2026-12-20T15:30:00Z"), "جدو");
+const run = (members: MeshMember[] | "fail", rows: Row[] = [outing]) =>
+  execFamilyDay(fakeSb({ zad_appointments: rows }), ME, day, undefined, homePort(members));
+const rest = { ageGroup: "elder" as const, interests: [], needs: [], energyWindow: { peak: "morning" as const, protectedBlocks: [{ startMin: 1020, endMin: 1080, reason: "rest" as const }] } };
+
+Deno.test("8.3: an elder's appointment keeps out of the protected time; no members or a failed read leave the text as before", () =>
+  withMesh("1", async () => {
+    const before = await run([]);
+    assertEquals(await run("fail"), before);
+    const plain = await run([mem(GRAND, "جدو")]);
+    assertEquals(await run([mem(GRAND, "جدو", { memberKind: "elder" })]), plain); // مفيش وقت محمي مخزّن: مفيش تغيير
+    const out = await run([mem(GRAND, "جدو", { lifeProfile: rest })]);
+    assertStringIncludes(out, "وقت الراحة");
+    assertEquals(out.includes("كافيه» الساعة 5:30"), false);
+    // اتنين بنفس الاسم: ماينربطش بحد
+    assertEquals(await run([mem(GRAND, "جدو", { lifeProfile: rest }), mem(TEEN, "جدو", { lifeProfile: rest })]), before);
+  }));
+
+Deno.test("8.3: age group comes from stored kind and birth year; another member's medicine never shows", async () => {
+  const profile = (m: Partial<MeshMember>) => resolveMemberLifeProfile(mem("x", "س", m), 2026).ageGroup;
+  assertEquals(profile({ memberKind: "elder" }), "elder");
+  assertEquals(profile({ birthYear: 1950 }), "elder");
+  assertEquals(profile({ birthYear: 2012 }), "teen");
+  assertEquals(profile({ birthYear: 2020 }), "child");
+  assertEquals(profile({}), "adult");
+  const prob = buildFamilyDay({
+    familyId: "f", me: ME, day, timeZone: "Africa/Cairo", appts: [], trips: [], drivers: [], available: null, currency: "",
+    members: [mem(GRAND, "جدو", { birthYear: 1950 })],
+  } as never);
+  assertEquals(prob.members.length, 1);
+  assertEquals(buildFamilyDay({ familyId: "f", me: ME, day: "2026-12-20", timeZone: "Africa/Cairo", appts: [], trips: [], drivers: [], available: null, currency: "" }).members, []);
+  await withMesh("1", async () => {
+    const secret = { ...rest, needs: ["دوا الضغط فيمودين"], interests: ["دوا الضغط فيمودين"] };
+    const out = await run([mem(GRAND, "جدو", { lifeProfile: secret })]);
+    assertEquals(out.includes("فيمودين"), false);
   });
 });

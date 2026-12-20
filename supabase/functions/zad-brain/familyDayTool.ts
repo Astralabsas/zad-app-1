@@ -28,15 +28,21 @@ const LINE_BY_ACTION: Record<string, (t: string, at: string) => string> = {
   defer: (t) => `«${t}» اتقترح يتأجل ليوم تاني`,
 };
 
+/** الفرد الوحيد (غير المنادي) اللي اسمه المستعار يطابق الاسم: صفر أو اتنين = null. */
+export function uniqueMember(name: string | null | undefined, home: { sender: MeshMember; members: MeshMember[] }): MeshMember | null {
+  const who = plain(name ?? "");
+  if (!who) return null;
+  const hit = home.members.filter((m) => m.userId !== home.sender.userId && plain(String(m.alias ?? "")) === who);
+  return hit.length === 1 ? hit[0] : null;
+}
+
 export function memberParts(day: string, assignments: readonly TaskAssignment[], home: { sender: MeshMember; members: MeshMember[] }) {
   const adults = new Map<string, MemberPart>(), minors: string[] = [];
-  const others = home.members.filter((m) => m.userId !== home.sender.userId);
   for (const a of assignments) {
-    const who = plain(a.subjectName ?? "");
-    if (!who || !a.taskId.startsWith("appt:")) continue;
-    const hit = others.filter((m) => plain(String(m.alias ?? "")) === who);
-    if (hit.length !== 1) continue;
-    const m = hit[0], name = m.alias ?? a.subjectName;
+    if (!a.taskId.startsWith("appt:")) continue;
+    const m = uniqueMember(a.subjectName, home);
+    if (!m) continue;
+    const name = m.alias ?? a.subjectName;
     if (isMinorMeshMember(m)) { if (!minors.includes(name)) minors.push(name); continue; }
     if (isSurprise(a.taskTitle)) continue;
     const part = adults.get(m.userId) ?? { userId: m.userId, alias: name, lines: [] };
@@ -66,10 +72,11 @@ export function supabaseDayPort(sb: SupabaseClient): DayHandoffPort {
   };
 }
 
+type Home = { sender: MeshMember; members: MeshMember[] };
 type DayBuilt = { family: string; problem: FamilyOrProblem; assignments: TaskAssignment[]; collisions: Parameters<typeof familyDayText>[0] };
 
 /** الحساب نفسه للعرض وللتنفيذ: التنفيذ بيعيده بدل ما يصدّق اللي الموديل بيقوله. */
-async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: number): Promise<string | DayBuilt> {
+async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: number, home: Home | null): Promise<string | DayBuilt> {
 
   const { data: me, error: meErr } = await sb.from("family_members").select("family_id,role")
     .eq("user_id", userId).eq("is_home", true).maybeSingle();
@@ -96,7 +103,15 @@ async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: n
     familyId: me.family_id, me: userId, day, timeZone,
     appts: (appts.data ?? []) as DayAppt[], trips: (trips.data ?? []) as DayTrip[], drivers: (drivers.data ?? []) as DayDriver[],
     available: budget?.available ?? null, currency: budget?.currency ?? "",
+    members: home ? home.members.filter((m) => m.userId !== userId) : [],
   });
+  // الميعاد اللي for_person بتاعه يطابق فرد واحد بالظبط بيتربط بيه، فأوقات راحته ما بتتخبطش. غير كده زي ما هو.
+  if (home) {
+    problem.tasks = problem.tasks.map((t) => {
+      const m = t.id.startsWith("appt:") ? uniqueMember(t.subjectName, home) : null;
+      return m ? { ...t, participantUserIds: [m.userId] } : t;
+    });
+  }
   if (problem.tasks.length === 0) return familyDayText([], [], 0);
   const solved = solveFamilyScheduleConflicts(problem);
   if (!solved.ok) return `مرفوض: ${solved.messageAr}`;
@@ -115,7 +130,9 @@ export async function execFamilyDay(
   if (action === "apply" && !isExplicitApproval(ctx?.said)) {
     return "مرفوض: لازم موافقة العميل الصريحة في رسالته الحالية. اعرض الخطة (action=plan) واسأله الأول.";
   }
-  const built = await buildDay(sb, userId, day, noon);
+  // قراءة الأعضاء فشلت أو فاضية: الخطة زي الأول (home=null).
+  const home = await port.household(userId).catch(() => null);
+  const built = await buildDay(sb, userId, day, noon, home);
   if (typeof built === "string") return action === "apply" && !built.startsWith("مرفوض") ? "مرفوض: مفيش خطة ليوم ده تتبعت." : built;
   const { assignments, problem } = built;
 
@@ -124,7 +141,6 @@ export async function execFamilyDay(
   const over = assignments.filter((a) => needsTwoOk(line, a.totalCost));
   const rule = over.length ? `\n${over.map((a) => `«${a.taskTitle}» (${a.totalCost})`).join("، ")}: ${twoOkNote(line!)}` : "";
 
-  const home = await port.household(userId).catch(() => null);
   const { parts, minors, key } = home ? memberParts(day, assignments, home) : { parts: [], minors: [], key: "" };
 
   if (action === "plan") {
