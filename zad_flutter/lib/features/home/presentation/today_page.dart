@@ -50,6 +50,7 @@ class TodayPage extends ConsumerWidget {
     required this.greeting,
     required this.pose,
     required this.onZadoTap,
+    required this.onCamera,
     required this.onRefresh,
     super.key,
   });
@@ -62,6 +63,9 @@ class TodayPage extends ConsumerWidget {
 
   /// Talk to زاد.
   final VoidCallback onZadoTap;
+
+  /// Photograph a receipt.
+  final VoidCallback? onCamera;
 
   /// Pulling the page down.
   final Future<void> Function() onRefresh;
@@ -99,6 +103,18 @@ class TodayPage extends ConsumerWidget {
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  key: const ValueKey<String>('today-camera'),
+                  onPressed: onCamera,
+                  tooltip: context.l10n.navCamera,
+                  icon: const Icon(Icons.photo_camera_outlined),
+                ),
+                IconButton(
+                  key: const ValueKey<String>('today-expense'),
+                  onPressed: () => ZadScreens.showQuickExpenseSheet(context),
+                  tooltip: context.l10n.quickExpense,
+                  icon: const Icon(Icons.add_rounded),
                 ),
               ],
             ),
