@@ -2,6 +2,7 @@
 // المواعيد مالهاش مشاركة بين الأفراد، فبنقرا مواعيد المنادي لوحده وعمرنا ما نكشف ميعاد حد تاني.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { buildMemberAgentHandoff, familyMeshEnabled, isMinorMeshMember, type MeshMember } from "../_shared/familyAgentMesh.ts";
+import { needsTwoOk, twoOkAbove, twoOkNote } from "../_shared/houseRules.ts";
 import { type FamilyOrProblem, solveFamilyScheduleConflicts, type TaskAssignment } from "../_shared/familyOrOptimizer.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { buildFamilyDay, type DayAppt, type DayDriver, type DayTrip } from "../_shared/or/familyDay.ts";
@@ -118,11 +119,16 @@ export async function execFamilyDay(
   if (typeof built === "string") return action === "apply" && !built.startsWith("مرفوض") ? "مرفوض: مفيش خطة ليوم ده تتبعت." : built;
   const { assignments, problem } = built;
 
+  // 9.2: بند تكلفته من حد البيت وطالع محتاج مسؤولين اتنين، فالخطة ماتتقدمش على إنها متقررة.
+  const line = await twoOkAbove(sb, built.family);
+  const over = assignments.filter((a) => needsTwoOk(line, a.totalCost));
+  const rule = over.length ? `\n${over.map((a) => `«${a.taskTitle}» (${a.totalCost})`).join("، ")}: ${twoOkNote(line!)}` : "";
+
   const home = await port.household(userId).catch(() => null);
   const { parts, minors, key } = home ? memberParts(day, assignments, home) : { parts: [], minors: [], key: "" };
 
   if (action === "plan") {
-    const text = familyDayText(built.collisions, assignments, problem.tasks.length);
+    const text = familyDayText(built.collisions, assignments, problem.tasks.length) + rule;
     if (parts.length === 0) return text;
     return `${text}\nأجزاء الأفراد: ${parts.map((p) => `${p.alias}: ${p.lines.join("، ")}`).join(" | ")}.` +
       ` لو العميل وافق يتبعت لكل فرد جزؤه: نادي plan_family_day بـaction=apply وplan_key=${key} وday=${day}. ماتقولش إنها اتبعتت قبل النداء.`;
@@ -155,5 +161,5 @@ export async function execFamilyDay(
   if (already.length) out.push(`كان متسجّل قبل كده من نفس الخطة ومااتبعتش تاني: ${already.join("، ")}.`);
   if (failed.length) out.push(`فشل التسجيل لـ: ${failed.join("، ")}. ماتقولش إنه اتبعت لهم.`);
   if (minors.length) out.push(`مااتبعتش لقاصر: ${minors.join("، ")}.`);
-  return out.join("\n");
+  return out.join("\n") + rule;
 }

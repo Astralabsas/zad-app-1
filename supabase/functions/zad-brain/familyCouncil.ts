@@ -1,6 +1,7 @@
 // 4.26 + 9.1: مجلس العيلة في العقل. القاعدة كلها (النصاب، الأوزان، الفيتو، الخصوصية) في zad_council_* على السيرفر،
 // وهي نفسها اللي الشاشة بتناديها؛ هنا ترجمة الطلب والرد بس.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { amountsIn, needsTwoOk, twoOkAboveForUser, twoOkNote } from "../_shared/houseRules.ts";
 import { type AuditScope, recordAction } from "./audit.ts";
 import type { RunContext } from "./validators.ts";
 
@@ -69,5 +70,10 @@ export async function execFamilyCouncil(
   ctx.mutations.push({ tool: "family_council", old: null, new: { action, ...data } });
   // من غير target_table: صوت أو قرار عيلة مايترجعش بزرار «تراجع» بتاع فرد واحد.
   await recordAction(sb, userId, scope, { tool: "family_council", input, next: data });
-  return JSON.stringify({ action, ...data });
+  // 9.2: المجلس (في الـSQL) مابيطبّقش حد الصرف، فلو القرار فيه مبلغ من حد البيت وطالع بنقول إنه محتاج موافقة اتنين.
+  const said = action === "open" ? [input?.topic, ...(Array.isArray(input?.options) ? input.options : [])] : action === "resolve" ? [data.topic, data.option] : [];
+  const amounts = amountsIn(said.map(String).join(" "));
+  const line = amounts.length ? await twoOkAboveForUser(sb, userId) : null;
+  const note = line !== null && amounts.some((a) => needsTwoOk(line, a)) ? { needs_two_approvals: true, note: twoOkNote(line) } : {};
+  return JSON.stringify({ action, ...data, ...note });
 }
