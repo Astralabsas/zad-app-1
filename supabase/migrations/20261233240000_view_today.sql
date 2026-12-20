@@ -7,7 +7,7 @@ create or replace function public.zad_view_today()
 returns jsonb language plpgsql stable set search_path = public as $$
 declare
   v_money jsonb; v_house jsonb; v_pharm jsonb; v_pantry jsonb;
-  v_threat text; v_tight boolean := false;
+  v_threat text; v_tight boolean := false; v_money_ok boolean := false;
   v_cards jsonb := '[]'::jsonb;
   v_short jsonb := '[]'::jsonb;
   v_dose jsonb; v_appt jsonb;
@@ -29,7 +29,8 @@ begin
 
   begin
     -- budget: money threat.value (SAFE / UNKNOWN / WATCH / DANGER / OVER). Tight = anything past SAFE/UNKNOWN.
-    if coalesce((v_money ->> 'ok')::boolean, false) then
+    v_money_ok := coalesce((v_money ->> 'ok')::boolean, false);
+    if v_money_ok then
       v_threat := v_money -> 'threat' ->> 'value';
       v_tight := coalesce(v_threat in ('WATCH', 'DANGER', 'OVER'), false);
       if v_threat in ('DANGER', 'OVER') then
@@ -69,8 +70,8 @@ begin
     end if;
   exception when others then null; end;
 
-  -- affiliate: at most one, never while the budget is tight; the app builds the link.
-  if not v_tight and jsonb_array_length(v_short) > 0 then
+  -- affiliate: at most one, only when the money view answered (a minor gets ok=false) and the budget is not tight.
+  if v_money_ok and not v_tight and jsonb_array_length(v_short) > 0 then
     v_cards := v_cards || jsonb_build_object('kind', 'affiliate', 'score', 30,
       'why', 'عرض على ' || (v_short ->> 0),
       'ref', jsonb_build_object('store', 'amazon', 'for', v_short ->> 0));

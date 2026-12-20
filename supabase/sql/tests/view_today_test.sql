@@ -21,6 +21,11 @@ do $$ begin
   assert public.zad_view_today() -> 'cards' -> 4 -> 'ref' = '{"store":"amazon","for":"رز"}', 'affiliate ref';
 end $$;
 
+-- money view down (or a minor, ok=false): no affiliate even with a shortage.
+select pg_temp.set_v('money', '{"ok":false,"reason":"minor_no_budget"}');
+do $$ begin assert pg_temp.kinds() = 'dose,shortage,expiring,appointment', 'no money: ' || pg_temp.kinds(); end $$;
+select pg_temp.set_v('money', '{"ok":true,"threat":{"value":"SAFE"}}');
+
 -- a raising view drops its cards only.
 select pg_temp.set_v('pantry', null, true);
 do $$ begin
