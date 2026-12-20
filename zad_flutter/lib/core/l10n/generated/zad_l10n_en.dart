@@ -16611,4 +16611,81 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get bankMarketUnverifiedNote =>
       'Reading bank messages has not been tested on your country\'s banks yet, so some messages may be missed.';
+
+  @override
+  String get familySendTitle => 'Send a message';
+
+  @override
+  String get familySendTo => 'To whom?';
+
+  @override
+  String get familySendToAll => 'The whole family';
+
+  @override
+  String get familySendHint => 'Write your message';
+
+  @override
+  String get familySendNote =>
+      'The message shows in the family chat, for everyone in it.';
+
+  @override
+  String get familySendAction => 'Send';
+
+  @override
+  String get familySendDone => 'The message reached the family chat';
+
+  @override
+  String get familySendFailed =>
+      'The message did not go. Check your connection and try again.';
+
+  @override
+  String get familyActivityTitle => 'What\'s happening';
+
+  @override
+  String get familyActivitySeeAll => 'See all';
+
+  @override
+  String familyActivityChoreDone(String name, String title) {
+    return '$name finished \"$title\"';
+  }
+
+  @override
+  String familyActivityMessage(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String get familyActivityNow => 'now';
+
+  @override
+  String get familyNeedsTitle => 'The family needs you';
+
+  @override
+  String familyNeedsVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open votes waiting for you',
+      one: '1 open vote waiting for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyGroupDaily => 'Family day';
+
+  @override
+  String get familyGroupHome => 'Home';
+
+  @override
+  String get familyGroupMoney => 'Money and kids';
+
+  @override
+  String get familyGroupManage => 'Manage';
+
+  @override
+  String get familyNoneInvite => 'Start your family and invite someone';
+
+  @override
+  String get familyNoneJoin => 'I have an invite code';
 }

@@ -16341,6 +16341,83 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get bankMarketUnverifiedNote =>
       'قراية رسايل البنك في بلدك لسه ما اتجرّبتش على رسايل بنوكه، فممكن تفوتها بعض الرسايل.';
+
+  @override
+  String get familySendTitle => 'ابعت رسالة';
+
+  @override
+  String get familySendTo => 'لمين؟';
+
+  @override
+  String get familySendToAll => 'العيلة كلها';
+
+  @override
+  String get familySendHint => 'اكتب رسالتك';
+
+  @override
+  String get familySendNote => 'الرسالة بتظهر في شات العيلة لكل أفرادها.';
+
+  @override
+  String get familySendAction => 'ابعت';
+
+  @override
+  String get familySendDone => 'الرسالة وصلت شات العيلة';
+
+  @override
+  String get familySendFailed => 'الرسالة ماتبعتتش. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get familyActivityTitle => 'اللي بيحصل';
+
+  @override
+  String get familyActivitySeeAll => 'شوف الكل';
+
+  @override
+  String familyActivityChoreDone(String name, String title) {
+    return '$name خلّص «$title»';
+  }
+
+  @override
+  String familyActivityMessage(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String get familyActivityNow => 'دلوقتي';
+
+  @override
+  String get familyNeedsTitle => 'العيلة محتاجاك';
+
+  @override
+  String familyNeedsVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تصويت مفتوح',
+      few: '$count تصويتات مفتوحة',
+      two: 'تصويتين مفتوحين',
+      one: 'تصويت مفتوح مستنيك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyGroupDaily => 'يوم العيلة';
+
+  @override
+  String get familyGroupHome => 'البيت';
+
+  @override
+  String get familyGroupMoney => 'الفلوس والأولاد';
+
+  @override
+  String get familyGroupManage => 'الإدارة';
+
+  @override
+  String get familyNoneInvite => 'ابدأ عيلتك وادعي حد';
+
+  @override
+  String get familyNoneJoin => 'عندي كود دعوة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -17377,7 +17454,8 @@ class ZadL10nArSa extends ZadL10nAr {
       'ميزانيتك ومصاريفك والتزاماتك الشهرية في مكان واحد.';
 
   @override
-  String get tourMicBody => 'قل «سجّل قهوة ٥٠» أو اسأل أي سؤال، وزاد يرد عليك.';
+  String get tourMicBody =>
+      'قل «سجّل ٥٠ ريال قهوة» أو اسأل أي سؤال، وزاد يرد عليك.';
 
   @override
   String get tourCameraBody =>
@@ -17639,7 +17717,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get petFirstMicHint =>
-      'جرّب تقول لي: «أضف مصروف ٥٠»\nاضغط هنا وكلّمني';
+      'جرّب تقول لي: «أضف مصروف ٥٠ ريال»\nاضغط هنا وكلّمني';
 
   @override
   String get petLinesIdleLogged =>
@@ -24014,4 +24092,69 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get bankMarketUnverifiedNote =>
       'قراءة رسائل البنك في بلدك لم تُجرَّب بعد على رسائل بنوكه، فقد تفوتها بعض الرسائل.';
+
+  @override
+  String get familySendTitle => 'أرسل رسالة';
+
+  @override
+  String get familySendTo => 'لمن؟';
+
+  @override
+  String get familySendToAll => 'العائلة كلها';
+
+  @override
+  String get familySendHint => 'اكتب رسالتك';
+
+  @override
+  String get familySendNote => 'الرسالة تظهر في شات العائلة لكل أفرادها.';
+
+  @override
+  String get familySendAction => 'أرسل';
+
+  @override
+  String get familySendDone => 'وصلت الرسالة شات العائلة';
+
+  @override
+  String get familySendFailed =>
+      'ما انرسلت الرسالة. تأكد من الإنترنت وحاول مرة ثانية.';
+
+  @override
+  String get familyActivityTitle => 'وش صار';
+
+  @override
+  String get familyActivitySeeAll => 'شوف الكل';
+
+  @override
+  String get familyActivityNow => 'الحين';
+
+  @override
+  String get familyNeedsTitle => 'العائلة تحتاجك';
+
+  @override
+  String familyNeedsVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تصويت مفتوح',
+      few: '$count تصويتات مفتوحة',
+      two: 'تصويتين مفتوحين',
+      one: 'تصويت مفتوح ينتظرك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyGroupDaily => 'يوم العائلة';
+
+  @override
+  String get familyGroupMoney => 'المال والأولاد';
+
+  @override
+  String get familyGroupManage => 'الإدارة';
+
+  @override
+  String get familyNoneInvite => 'ابدأ عائلتك وادعُ أحداً';
+
+  @override
+  String get familyNoneJoin => 'عندي كود دعوة';
 }

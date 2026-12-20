@@ -160,23 +160,23 @@ void main() {
     expect(find.byType(ChoiceChip), findsNothing, reason: 'no chips row');
     expect(find.byType(TextField), findsNothing, reason: 'no chat on the home');
     expect(find.text('بابا'), findsOneWidget);
-    expect(find.text('إضافة'), findsOneWidget);
-    expect(find.text('شات العيلة'), findsOneWidget);
-    expect(find.textContaining('مين هيجيب العيش'), findsOneWidget);
+    expect(find.text('إضافة', skipOffstage: false), findsOneWidget);
     for (final t in <String>[
-      'المهام',
-      'الأعضاء',
-      'البقالة',
-      'الأبناء',
-      'الأهداف',
-      'تسبيحة',
+      'chat',
+      'tasks',
+      'members',
+      'groceries',
+      'kids',
+      'goals',
+      'tasbiha',
     ]) {
+      final row = find.byKey(ValueKey<String>('place-$t'));
       await tester.scrollUntilVisible(
-        find.text(t),
+        row,
         120,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text(t), findsOneWidget);
+      expect(row, findsOneWidget);
     }
     expect(tester.takeException(), isNull);
     await unmount(tester);
@@ -185,12 +185,12 @@ void main() {
   testWidgets('kids mode: no money tiles', (tester) async {
     await pump(tester, const FamilyScreen(showFinancials: false));
     await tester.scrollUntilVisible(
-      find.text('البقالة'),
+      find.byKey(const ValueKey<String>('place-groceries')),
       120,
       scrollable: find.byType(Scrollable).first,
     );
-    for (final t in <String>['الأبناء', 'الأهداف', 'تسبيحة']) {
-      expect(find.text(t), findsNothing);
+    for (final t in <String>['kids', 'goals', 'tasbiha']) {
+      expect(find.byKey(ValueKey<String>('place-$t')), findsNothing);
     }
     expect(tester.takeException(), isNull);
     await unmount(tester);

@@ -27451,6 +27451,132 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قراية رسايل البنك في بلدك لسه ما اتجرّبتش على رسايل بنوكه، فممكن تفوتها بعض الرسايل.'**
   String get bankMarketUnverifiedNote;
+
+  /// No description provided for @familySendTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت رسالة'**
+  String get familySendTitle;
+
+  /// No description provided for @familySendTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمين؟'**
+  String get familySendTo;
+
+  /// No description provided for @familySendToAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيلة كلها'**
+  String get familySendToAll;
+
+  /// No description provided for @familySendHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رسالتك'**
+  String get familySendHint;
+
+  /// No description provided for @familySendNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسالة بتظهر في شات العيلة لكل أفرادها.'**
+  String get familySendNote;
+
+  /// No description provided for @familySendAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت'**
+  String get familySendAction;
+
+  /// No description provided for @familySendDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسالة وصلت شات العيلة'**
+  String get familySendDone;
+
+  /// No description provided for @familySendFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسالة ماتبعتتش. اتأكد من النت وجرّب تاني.'**
+  String get familySendFailed;
+
+  /// No description provided for @familyActivityTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي بيحصل'**
+  String get familyActivityTitle;
+
+  /// No description provided for @familyActivitySeeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الكل'**
+  String get familyActivitySeeAll;
+
+  /// Family tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} خلّص «{title}»'**
+  String familyActivityChoreDone(String name, String title);
+
+  /// Family tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: {text}'**
+  String familyActivityMessage(String name, String text);
+
+  /// No description provided for @familyActivityNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'دلوقتي'**
+  String get familyActivityNow;
+
+  /// No description provided for @familyNeedsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيلة محتاجاك'**
+  String get familyNeedsTitle;
+
+  /// Family tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تصويت مفتوح مستنيك} =2{تصويتين مفتوحين} few{{count} تصويتات مفتوحة} other{{count} تصويت مفتوح}}'**
+  String familyNeedsVotes(int count);
+
+  /// No description provided for @familyGroupDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم العيلة'**
+  String get familyGroupDaily;
+
+  /// No description provided for @familyGroupHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get familyGroupHome;
+
+  /// No description provided for @familyGroupMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس والأولاد'**
+  String get familyGroupMoney;
+
+  /// No description provided for @familyGroupManage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإدارة'**
+  String get familyGroupManage;
+
+  /// No description provided for @familyNoneInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ عيلتك وادعي حد'**
+  String get familyNoneInvite;
+
+  /// No description provided for @familyNoneJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي كود دعوة'**
+  String get familyNoneJoin;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

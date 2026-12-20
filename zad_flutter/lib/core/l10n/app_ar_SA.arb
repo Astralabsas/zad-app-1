@@ -143,7 +143,7 @@
   "tourDone": "يلّا نبدأ",
   "tourWelcomeBody": "في نص دقيقة بنوريك وين كل شي.",
   "tourHomeBody": "فلوسك المتاحة، وأهم شي لازم يتسوّى اليوم.",
-  "tourMicBody": "قل «سجّل قهوة ٥٠» أو اسأل أي سؤال، وزاد يرد عليك.",
+  "tourMicBody": "قل «سجّل ٥٠ ريال قهوة» أو اسأل أي سؤال، وزاد يرد عليك.",
   "tourCameraBody": "صوّر الفاتورة، وزاد يسجلها في مصاريفك ويضيف الأغراض للمخزون.",
   "tourMoreBody": "عقل زاد وحسابك وكل المزايا.",
   "shoppingBasketEmpty": "السلة فاضية — أضف اللي ناقصك",
@@ -216,7 +216,7 @@
   "petLinesThirsty": "عطشان… شوي موية؟\nريقي ناشف. اسقني\nكاسة موية وحدة وأصير تمام",
   "petLinesSleepy": "نعسان… تصبح على خير\nهاااه. نكمّل بكرة؟\nعيوني تسكّر لحالها…",
   "petLinesSad": "اشتقت لك… ونسيت أكلي وموياتي\n{name} زعلان شوي… تعال نقعد سوا",
-  "petFirstMicHint": "جرّب تقول لي: «أضف مصروف ٥٠»\nاضغط هنا وكلّمني",
+  "petFirstMicHint": "جرّب تقول لي: «أضف مصروف ٥٠ ريال»\nاضغط هنا وكلّمني",
   "petLinesHappy": "أنا مبسوط معك\nشكراً إنك ذاكرني\nأنت أحلى صاحب",
   "petLinesIdleLogged": "وش أخبار يومك؟\nأنا هنا لو احتجتني\nسجّلت اليوم — كفو عليك",
   "petLinesIdleNotLogged": "سجّلت مصاريفك اليوم؟\nمصروف واحد بس وأفرح فيك",
@@ -2272,9 +2272,21 @@
   "staffNameLabel": "الاسم (اختياري)",
   "staffInviteTitle": "كود الدعوة",
   "staffInviteBody": "عطه هذا الكود، يشتغل 7 أيام ومرة وحدة: {code}",
-  "@staffInviteBody": {"placeholders": {"code": {"type": "String"}}},
+  "@staffInviteBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffUnclaimed": "للحين ما استخدم الكود: {code}",
-  "@staffUnclaimed": {"placeholders": {"code": {"type": "String"}}},
+  "@staffUnclaimed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffTripAdd": "مشوار جديد",
   "staffTripTitleLabel": "المشوار",
   "staffTripPlaceLabel": "المكان (اختياري)",
@@ -2407,5 +2419,23 @@
   "smartHomeConfirmBody": "بتنفّذ «{action}» على «{name}». متأكد؟",
   "smartHomeNotConfirmed": "«{name}» ما استجاب للأمر، وحالته للحين زي ما هي.",
   "prfGoalMetricOther": "كيف نقيسه؟ (مثال: 500 كل شهر)",
-  "bankMarketUnverifiedNote": "قراءة رسائل البنك في بلدك لم تُجرَّب بعد على رسائل بنوكه، فقد تفوتها بعض الرسائل."
+  "bankMarketUnverifiedNote": "قراءة رسائل البنك في بلدك لم تُجرَّب بعد على رسائل بنوكه، فقد تفوتها بعض الرسائل.",
+  "familySendTitle": "أرسل رسالة",
+  "familySendTo": "لمن؟",
+  "familySendToAll": "العائلة كلها",
+  "familySendHint": "اكتب رسالتك",
+  "familySendNote": "الرسالة تظهر في شات العائلة لكل أفرادها.",
+  "familySendAction": "أرسل",
+  "familySendDone": "وصلت الرسالة شات العائلة",
+  "familySendFailed": "ما انرسلت الرسالة. تأكد من الإنترنت وحاول مرة ثانية.",
+  "familyActivityTitle": "وش صار",
+  "familyActivitySeeAll": "شوف الكل",
+  "familyActivityNow": "الحين",
+  "familyNeedsTitle": "العائلة تحتاجك",
+  "familyNeedsVotes": "{count, plural, =1{تصويت مفتوح ينتظرك} =2{تصويتين مفتوحين} few{{count} تصويتات مفتوحة} other{{count} تصويت مفتوح}}",
+  "familyGroupDaily": "يوم العائلة",
+  "familyGroupMoney": "المال والأولاد",
+  "familyGroupManage": "الإدارة",
+  "familyNoneInvite": "ابدأ عائلتك وادعُ أحداً",
+  "familyNoneJoin": "عندي كود دعوة"
 }

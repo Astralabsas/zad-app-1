@@ -16553,4 +16553,80 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get bankMarketUnverifiedNote =>
       'Banka mesajlarını okuma, ülkenizdeki bankalarda henüz denenmedi; bazı mesajlar atlanabilir.';
+
+  @override
+  String get familySendTitle => 'Mesaj gönder';
+
+  @override
+  String get familySendTo => 'Kime?';
+
+  @override
+  String get familySendToAll => 'Tüm aile';
+
+  @override
+  String get familySendHint => 'Mesajını yaz';
+
+  @override
+  String get familySendNote => 'Mesaj, aile sohbetinde herkese görünür.';
+
+  @override
+  String get familySendAction => 'Gönder';
+
+  @override
+  String get familySendDone => 'Mesaj aile sohbetine ulaştı';
+
+  @override
+  String get familySendFailed =>
+      'Mesaj gitmedi. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get familyActivityTitle => 'Neler oluyor';
+
+  @override
+  String get familyActivitySeeAll => 'Hepsini gör';
+
+  @override
+  String familyActivityChoreDone(String name, String title) {
+    return '$name \"$title\" görevini bitirdi';
+  }
+
+  @override
+  String familyActivityMessage(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String get familyActivityNow => 'şimdi';
+
+  @override
+  String get familyNeedsTitle => 'Aile sana ihtiyaç duyuyor';
+
+  @override
+  String familyNeedsVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Seni bekleyen $count açık oylama',
+      one: 'Seni bekleyen 1 açık oylama',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyGroupDaily => 'Ailenin günü';
+
+  @override
+  String get familyGroupHome => 'Ev';
+
+  @override
+  String get familyGroupMoney => 'Para ve çocuklar';
+
+  @override
+  String get familyGroupManage => 'Yönetim';
+
+  @override
+  String get familyNoneInvite => 'Aileni başlat ve birini davet et';
+
+  @override
+  String get familyNoneJoin => 'Davet kodum var';
 }
