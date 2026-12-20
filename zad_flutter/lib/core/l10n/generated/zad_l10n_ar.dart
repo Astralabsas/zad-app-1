@@ -16101,6 +16101,116 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get acctAllSettings => 'كل الإعدادات';
+
+  @override
+  String get smartHomeChip => 'الأجهزة';
+
+  @override
+  String get smartHomeTitle => 'أجهزة البيت';
+
+  @override
+  String get smartHomeIntro =>
+      'اربط Home Assistant بتاعك عشان تتحكم في أجهزة البيت وإنت جوه البيت. العنوان والمفتاح بيتخزنوا على موبايلك بس، وماينزلوش لسيرفرات زاد.';
+
+  @override
+  String get smartHomeAddressLabel => 'عنوان Home Assistant';
+
+  @override
+  String get smartHomeAddressHint => 'مثال: http://192.168.1.10:8123';
+
+  @override
+  String get smartHomeTokenLabel => 'مفتاح الوصول الطويل';
+
+  @override
+  String get smartHomeConnect => 'اربط';
+
+  @override
+  String get smartHomeConnecting => 'بنتصل…';
+
+  @override
+  String get smartHomeErrAddress =>
+      'العنوان مش مقبول. استخدم https، أو http لعنوان جوه بيتك بس (192.168… أو 10… أو اسم ينتهي بـ .local).';
+
+  @override
+  String get smartHomeErrToken =>
+      'المفتاح مرفوض. اعمل مفتاح وصول طويل جديد من ملفك الشخصي في Home Assistant.';
+
+  @override
+  String get smartHomeErrUnreachable =>
+      'مش قادر أوصل للجهاز. اتأكد إنك على شبكة البيت وإن العنوان صح.';
+
+  @override
+  String get smartHomeRetry => 'جرّب تاني';
+
+  @override
+  String get smartHomeDisconnect => 'افصل الربط';
+
+  @override
+  String get smartHomeEmptyTitle => 'مفيش أجهزة';
+
+  @override
+  String get smartHomeEmptyBody =>
+      'مفيش أنوار ولا مفاتيح ولا مراوح ولا تكييف ولا ستاير ولا أقفال في Home Assistant بتاعك.';
+
+  @override
+  String get smartHomeKindLight => 'الأنوار';
+
+  @override
+  String get smartHomeKindSwitch => 'المفاتيح';
+
+  @override
+  String get smartHomeKindFan => 'المراوح';
+
+  @override
+  String get smartHomeKindClimate => 'التكييف';
+
+  @override
+  String get smartHomeKindCover => 'الستاير';
+
+  @override
+  String get smartHomeKindLock => 'الأقفال';
+
+  @override
+  String get smartHomeStateOn => 'شغّال';
+
+  @override
+  String get smartHomeStateOff => 'مطفي';
+
+  @override
+  String get smartHomeStateUnavailable => 'مش متاح';
+
+  @override
+  String get smartHomeLock => 'اقفل';
+
+  @override
+  String get smartHomeUnlock => 'افتح القفل';
+
+  @override
+  String get smartHomeOpen => 'افتح';
+
+  @override
+  String get smartHomeClose => 'اقفل';
+
+  @override
+  String smartHomeConfirmBody(String action, String name) {
+    return 'هتنفّذ «$action» على «$name». متأكد؟';
+  }
+
+  @override
+  String smartHomeNotConfirmed(String name) {
+    return '«$name» ما ردّش على الأمر، وحالته لسه زي ما هي.';
+  }
+
+  @override
+  String smartHomeTarget(String temp) {
+    return 'المطلوب $temp°';
+  }
+
+  @override
+  String get smartHomeTempUp => 'زوّد الحرارة';
+
+  @override
+  String get smartHomeTempDown => 'قلّل الحرارة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23607,4 +23717,46 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get twoOkWaiting => 'موافقتك انحفظت. باقي موافقة مسؤول ثاني.';
+
+  @override
+  String get smartHomeIntro =>
+      'اربط Home Assistant حقك عشان تتحكم في أجهزة البيت وأنت داخل البيت. العنوان والمفتاح يتخزنون على جوالك بس، وما يروحون لسيرفرات زاد.';
+
+  @override
+  String get smartHomeConnecting => 'نتصل…';
+
+  @override
+  String get smartHomeErrAddress =>
+      'العنوان مو مقبول. استخدم https، أو http لعنوان داخل بيتك بس (192.168… أو 10… أو اسم ينتهي بـ .local).';
+
+  @override
+  String get smartHomeErrToken =>
+      'المفتاح مرفوض. سوّ مفتاح وصول طويل جديد من ملفك الشخصي في Home Assistant.';
+
+  @override
+  String get smartHomeErrUnreachable =>
+      'ما قدرت أوصل له. تأكد إنك على شبكة البيت وإن العنوان صح.';
+
+  @override
+  String get smartHomeEmptyTitle => 'ما فيه أجهزة';
+
+  @override
+  String get smartHomeEmptyBody =>
+      'ما فيه أنوار ولا مفاتيح ولا مراوح ولا تكييف ولا ستائر ولا أقفال في Home Assistant حقك.';
+
+  @override
+  String get smartHomeKindCover => 'الستائر';
+
+  @override
+  String get smartHomeStateUnavailable => 'مو متاح';
+
+  @override
+  String smartHomeConfirmBody(String action, String name) {
+    return 'بتنفّذ «$action» على «$name». متأكد؟';
+  }
+
+  @override
+  String smartHomeNotConfirmed(String name) {
+    return '«$name» ما استجاب للأمر، وحالته للحين زي ما هي.';
+  }
 }
