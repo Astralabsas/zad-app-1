@@ -139,3 +139,6 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 ## E33 7.5 و7.11
 - أقول ولا أسكت: `_shared/or/speakDecision.ts` (أهمية × ثقة × تكلفة المقاطعة) جوه `attentionDecisions` قبل `planMessages`؛ أولوية ٠–١ والحرج مابيتسكتوش؛ السكوت `held_reason=low_value`.
 - بصمة الصرف: نوع `spend_pattern` في `zad_household_twin` (`traits.ts`). التطبيق الجديد بيقرا `zad_my_all_traits`/`zad_my_all_muted_traits`؛ القديمين من غير النوع عشان النسخ القديمة.
+
+## مقاطعة زاد بالصوت (8.6)
+- `shared/voice/application/barge_in.dart`: لما زاد بيتكلم في شيت الصوت والمايك بيسمع العميل فوق صوته، زاد يسكت ويكمّل تسجيل العميل. خلف `--dart-define=ZAD_BARGE_IN=true` (مقفول افتراضياً لحد ضبط العتبات على موبايل حقيقي)، ومابيسمعش حساب طفل ولا وضع الأطفال. مفيش كلمة تنبيه «يا زاد»: مفيش موديل عربي مفتوح المفردات.

@@ -2358,6 +2358,7 @@
   "choreLoadRow": "{done} خلصت · {open} باقية",
   "tourVideoBody": "دقيقة بالصورة والصوت: وش يسوي زاد في بيتك",
   "tourVideoFailed": "الفيديو ما اشتغل على هذا الجوال",
+  "voiceBargeInMicOn": "المايك مفتوح: تكلم وزاد يسكت",
   "smartHomeIntro": "اربط Home Assistant حقك عشان تتحكم في أجهزة البيت وأنت داخل البيت. العنوان والمفتاح يتخزنون على جوالك بس، وما يروحون لسيرفرات زاد.",
   "smartHomeConnecting": "نتصل…",
   "smartHomeErrAddress": "العنوان مو مقبول. استخدم https، أو http لعنوان داخل بيتك بس (192.168… أو 10… أو اسم ينتهي بـ .local).",
