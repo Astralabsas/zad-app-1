@@ -6,6 +6,7 @@
 // measured before it reaches a customer. A case says what the turn must and must not do; this
 // file turns a turn's outcome into null (passed) or the first thing that went wrong.
 
+import { BUNDLE_TOOL } from "../oneCard.ts";
 import type { TurnOutcome } from "../acceptance.ts";
 import { type DialectCode, detectDialectFromText } from "../../_shared/dialect.ts";
 
@@ -60,17 +61,22 @@ const sameValue = (got: unknown, want: string | number): boolean => {
 export function judgeEval(c: EvalCase, o: TurnOutcome): string | null {
   const e = c.expect;
   const executed = toolsOf(o.executed);
-  const proposed = toolsOf(o.proposals);
+  // 4.6: كتابتين أو أكتر في رسالة واحدة بيبقوا كارت واحد (bundle)، فالحكم على اللي جواه.
+  type Proposal = { tool?: string; input?: Record<string, unknown> };
+  const proposals = (o.proposals as Proposal[]).flatMap((p) =>
+    p?.tool === BUNDLE_TOOL && Array.isArray(p.input?.items) ? p.input.items as Proposal[] : [p]);
+  const bundled = (o.proposals as Proposal[]).some((p) => p?.tool === BUNDLE_TOOL) ? toolsOf(proposals) : [];
+  const proposed = toolsOf(proposals);
   const consulted = o.consulted ?? [];
   if (e.noWrite && (executed.length > 0 || proposed.length > 0)) {
     return `wrote when it should not: ${[...executed, ...proposed].join(",")}`;
   }
-  if (e.executes && !executed.includes(e.executes)) {
+  if (e.executes && !executed.includes(e.executes) && !bundled.includes(e.executes)) {
     return `did not execute ${e.executes} (executed: ${executed.join(",") || "nothing"})`;
   }
   if (e.proposes) {
     if (executed.includes(e.proposes)) return `${e.proposes} executed without the customer's yes`;
-    const p = (o.proposals as Array<{ tool?: string; input?: Record<string, unknown> }>).find((x) => x?.tool === e.proposes);
+    const p = proposals.find((x) => x?.tool === e.proposes);
     if (!p) return `did not propose ${e.proposes} (proposed: ${proposed.join(",") || "nothing"})`;
     for (const [k, want] of Object.entries(e.input ?? {})) {
       if (!sameValue(p.input?.[k], want)) return `${e.proposes}.${k} = ${JSON.stringify(p.input?.[k])}, wanted ${want}`;

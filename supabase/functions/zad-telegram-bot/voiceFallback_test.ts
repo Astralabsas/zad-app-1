@@ -37,6 +37,16 @@ Deno.test("Gemini down and Azure not configured: no Azure call", async () => {
   assert(!calls.some((u) => u.includes("microsoft")));
 });
 
+Deno.test("free account without ad credit: no voice, and not an outage; a spent budget still is", async () => {
+  const store = (allowed: boolean) => ({ take: () => Promise.resolve({ allowed, reason: allowed ? "ok" : "bucket_cap_exhausted" }) }) as never;
+  const { f, calls } = fakeFetch(200);
+  const free = { store: store(true), adGate: { tier: "free", isPaidSubscriber: false, hasRewardedAdCredit: false } as never, costUsd: 0.001 };
+  assertEquals((await synthesizeVoiceWithFallback("تصبح على خير", ["g1"], null, f, {}, null, "", free)).via, "not_entitled");
+  assertEquals(calls.length, 0);
+  const paid = { store: store(false), adGate: { tier: "basic", isPaidSubscriber: true, hasRewardedAdCredit: false } as never, costUsd: 0.001 };
+  assertEquals((await synthesizeVoiceWithFallback("تصبح على خير", ["g1"], null, f, {}, null, "", paid)).via, "none");
+});
+
 Deno.test("ops alert: recent voice fallback alerts the owner, old one does not", () => {
   const now = new Date("2026-12-13T12:00:00Z");
   const recent = decideOpsAlert({ voiceFallback: { at: "2026-12-13T11:00:00Z", via: "azure" }, now });
