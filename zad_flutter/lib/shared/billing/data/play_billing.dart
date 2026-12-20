@@ -28,6 +28,8 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/l10n.dart';
 
 /// Play product ids, the same ones `verify-purchase` maps to tiers.
 abstract final class ZadPlayProducts {
@@ -137,19 +139,26 @@ class PlayBilling {
     required PlayStore store,
     required PurchaseVerifier verify,
     required String? Function() currentUser,
+    required ZadL10n Function() l10n,
   }) : _store = store,
        _verify = verify,
-       _currentUser = currentUser;
+       _currentUser = currentUser,
+       _l10n = l10n;
 
   final PlayStore _store;
   final PurchaseVerifier _verify;
   final String? Function() _currentUser;
+  final ZadL10n Function() _l10n;
   StreamSubscription<List<PurchaseDetails>>? _sub;
   final StreamController<BillingResult> _results =
       StreamController<BillingResult>.broadcast();
 
   /// Purchases being verified now — Play may report one twice.
   final Set<String> _inFlight = <String>{};
+
+  /// What was already said about earlier purchases: restore runs every time
+  /// the app comes back to the front, and each thing is said once.
+  final Set<String> _told = <String>{};
 
   /// Purchases as they finish.
   Stream<BillingResult> get results => _results.stream;
@@ -188,7 +197,7 @@ class PlayBilling {
       ZadPlayProducts.seedPacks.contains(productId);
 
   void _say(String message, {required bool earlier, bool granted = false}) {
-    if (_results.isClosed) return;
+    if (_results.isClosed || (earlier && !_told.add(message))) return;
     _results.add((
       granted: granted,
       tier: null,
@@ -227,7 +236,10 @@ class PlayBilling {
       // Bought on this phone by another Zad account: it is theirs to finish
       // when they sign in, never this account's.
       final owner = _store.accountOf(p);
-      if (owner != null && owner.isNotEmpty && owner != _currentUser()) return;
+      if (owner != null && owner.isNotEmpty && owner != _currentUser()) {
+        _say(_l10n().purchaseOtherAccount, earlier: true);
+        return;
+      }
     }
 
     final token = p.verificationData.serverVerificationData;
@@ -426,6 +438,7 @@ final Provider<PlayBilling> playBillingProvider = Provider<PlayBilling>((ref) {
                 .functions
                 .invoke('verify-purchase', body: body))
             .data,
+    l10n: () => ref.read(zadL10nProvider),
     currentUser: () {
       try {
         return ref.read(supabaseClientProvider).auth.currentUser?.id;
