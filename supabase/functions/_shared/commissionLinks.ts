@@ -6,7 +6,7 @@
 // SHEIN: لينك بيعدّي بس لو هو بالحرف لينك جه من قاعدة البيانات في نفس اللفة (`allowedShein`). مفيش باراميتر بيتركّب.
 // كله نقي: مفيش شبكة.
 
-import { marketFor, searchUrl } from "./amazonMarket.ts";
+import { amazonDelivers, marketFor, searchUrl } from "./amazonMarket.ts";
 
 export type Env = (name: string) => string | undefined;
 const denoEnv: Env = (n) => Deno.env.get(n);
@@ -83,16 +83,21 @@ export function commissionAmazonUrl(raw: string, opts: CommerceOptions = {}): st
   const cc = amazonStoreCountry(url.hostname);
   if (cc === null && !AMAZON_SHORT.test(url.hostname)) return null;
   const env = opts.env ?? denoEnv;
+  const customer = String(opts.country ?? "").toUpperCase();
+  if (!amazonDelivers(opts.country, withLegacy(env))) {
+    // بلد من غير متجر بيوصّله ولا تاج (تركيا، الإمارات…): متجره المحلي بيفضل زي ما هو من غير تاج، وأي متجر تاني
+    // (amazon.sa خصوصاً، مابيوصّلش) مايتبعتش له (المالك ٤/١٢).
+    if (cc !== null && cc === customer) {
+      url.protocol = "https:";
+      url.searchParams.delete("tag");
+      return url.toString();
+    }
+    return null;
+  }
   const tag = cc && !url.username && !url.password && !url.port ? ownerTag(cc, env) : null;
   if (tag) {
     url.protocol = "https:";
     url.searchParams.set("tag", tag);
-    return url.toString();
-  }
-  // تركيا مالناش تاج فيها: بحث متجرها المحلي بيفضل زي ما هو من غير تاج، بدل ما يتحول لسوق بلد تانية (المالك ٤/١٢).
-  if (cc === "TR" && String(opts.country ?? "").toUpperCase() === "TR") {
-    url.protocol = "https:";
-    url.searchParams.delete("tag");
     return url.toString();
   }
   const asin = /\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:[/?]|$)/.exec(url.pathname)?.[1];

@@ -5,6 +5,7 @@ library;
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:zad/shared/brain/domain/occasion.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
 
 /// The rows the day shows, in order. Imsak is the start of Fajr: no market
@@ -138,13 +139,10 @@ class PrayerSettings {
 }
 
 /// The capital of each market, for a phone that has not shared a location.
-const Map<String, GeoPoint> kMarketCapitals = <String, GeoPoint>{
-  'EG': GeoPoint(30.0444, 31.2357),
-  'SA': GeoPoint(24.7136, 46.6753),
-  'AE': GeoPoint(24.4539, 54.3773),
-  'KW': GeoPoint(29.3759, 47.9774),
-  'QA': GeoPoint(25.2854, 51.5310),
-  'TR': GeoPoint(39.9334, 32.8597),
+/// Read from the market table (`kMarkets`).
+final Map<String, GeoPoint> kMarketCapitals = <String, GeoPoint>{
+  for (final m in kMarkets)
+    if (m.capital case final c?) m.country: GeoPoint(c.$1, c.$2),
 };
 
 /// Whether [day] falls in Ramadan, by the Umm al-Qura dates the app ships.
@@ -191,13 +189,13 @@ const Map<String, Map<PrayerSlot, int>> _marketMinutes =
     };
 
 CalculationParameters _method(String? country) =>
-    switch (country?.toUpperCase()) {
-      'EG' => CalculationMethodParameters.egyptian(),
-      'SA' => CalculationMethodParameters.ummAlQura(),
-      'AE' => CalculationMethodParameters.dubai(),
-      'KW' => CalculationMethodParameters.kuwait(),
-      'QA' => CalculationMethodParameters.qatar(),
-      'TR' => CalculationMethodParameters.turkiye(),
+    switch (marketFor(country)?.prayerMethod) {
+      'egyptian' => CalculationMethodParameters.egyptian(),
+      'ummAlQura' => CalculationMethodParameters.ummAlQura(),
+      'dubai' => CalculationMethodParameters.dubai(),
+      'kuwait' => CalculationMethodParameters.kuwait(),
+      'qatar' => CalculationMethodParameters.qatar(),
+      'turkiye' => CalculationMethodParameters.turkiye(),
       _ => CalculationMethodParameters.muslimWorldLeague(),
     };
 

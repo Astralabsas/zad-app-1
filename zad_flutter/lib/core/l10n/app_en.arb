@@ -6855,5 +6855,7 @@
   "smartHomeNotConfirmed": "«{name}» did not respond; its state is unchanged.",
   "smartHomeTarget": "Target {temp}°",
   "smartHomeTempUp": "Raise temperature",
-  "smartHomeTempDown": "Lower temperature"
+  "smartHomeTempDown": "Lower temperature",
+  "prfGoalMetricOther": "How do we measure it? (e.g. 500 a month)",
+  "bankMarketUnverifiedNote": "Reading bank messages has not been tested on your country's banks yet, so some messages may be missed."
 }

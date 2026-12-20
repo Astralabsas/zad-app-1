@@ -483,7 +483,7 @@ class ProfileScreen extends ConsumerWidget {
     final goal = await showDialog<(String, String, String)>(
       context: context,
       builder: (_) => _NewGoalDialog(
-        egypt: ref.read(settingsControllerProvider).settings?.country == 'EG',
+        country: ref.read(settingsControllerProvider).settings?.country,
       ),
     );
     if (goal == null || !context.mounted) return;
@@ -731,10 +731,10 @@ class _EditNameDialogState extends State<_EditNameDialog> {
 }
 
 class _NewGoalDialog extends StatefulWidget {
-  const new({required this.egypt});
+  const new({required this.country});
 
   /// Kotlin's `values-ar-rEG` metric hint says جنيه, `values-ar-rSA` ريال.
-  final bool egypt;
+  final String? country;
 
   @override
   State<_NewGoalDialog> createState() => _NewGoalDialogState();
@@ -770,9 +770,11 @@ class _NewGoalDialogState extends State<_NewGoalDialog> {
           TextField(
             controller: _metric,
             decoration: InputDecoration(
-              labelText: widget.egypt
-                  ? context.l10n.prfGoalMetricEg
-                  : context.l10n.prfGoalMetricSa,
+              labelText: switch (widget.country?.toUpperCase()) {
+                'EG' => context.l10n.prfGoalMetricEg,
+                'SA' => context.l10n.prfGoalMetricSa,
+                _ => context.l10n.prfGoalMetricOther,
+              },
             ),
           ),
           const SizedBox(height: 10),

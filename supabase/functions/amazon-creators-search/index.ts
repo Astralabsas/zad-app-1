@@ -1,6 +1,6 @@
 // deno-lint-ignore-file
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { amazonDays, amazonImageOrNull, computeNeeds, marketFor, matchCatalog, productUrl, searchUrl, tasteHints } from "./recommendations.ts";
+import { amazonDelivers, amazonDays, amazonImageOrNull, computeNeeds, marketFor, matchCatalog, productUrl, searchUrl, tasteHints } from "./recommendations.ts";
 import { loadAffinity } from "../_shared/dealRelevance.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { groqKeys } from "../_shared/keyPool.ts";
@@ -60,7 +60,10 @@ Deno.serve(async (req: Request) => {
         ]);
         for (const r of [inv, runout, prior, shop, catalog]) if (r.error) console.error("[AmazonCreators] recommendations read failed:", r.error.message);
 
-        const market = marketFor((user.data as { country?: string | null } | null)?.country, (n) => Deno.env.get(n));
+        const userCountry = (user.data as { country?: string | null } | null)?.country;
+        // No Amazon store delivers there (amazon.sa does not): no picks rather than amazon.sa links.
+        if (!amazonDelivers(userCountry, (n) => Deno.env.get(n))) return jsonResponse({ items: [] });
+        const market = marketFor(userCountry, (n) => Deno.env.get(n));
         const needs = computeNeeds(inv.data ?? [], shop.data ?? [], 10, amazonDays(runout.data, prior.data), affinity);
         // No stock photos. A Pexels search on the Arabic name ("مياه") returned
         // pictures that were not the product at all — children in a desert on
@@ -180,6 +183,7 @@ Deno.serve(async (req: Request) => {
       case "build_affiliate_link": {
         const { asin } = payload;
         if (!asin) return jsonResponse({ error: "Missing asin" });
+        if (!amazonDelivers(payload?.country, (n) => Deno.env.get(n))) return jsonResponse({ error: "no_store_for_country" });
         return jsonResponse({ link: productUrl(marketFor(payload?.country, (n) => Deno.env.get(n)), String(asin)) });
       }
 

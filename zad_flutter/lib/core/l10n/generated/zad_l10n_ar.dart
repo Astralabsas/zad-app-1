@@ -16145,6 +16145,13 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get smartHomeTempDown => 'قلّل الحرارة';
+
+  @override
+  String get prfGoalMetricOther => 'إزاي بنقيسه؟ (مثال: 500 كل شهر)';
+
+  @override
+  String get bankMarketUnverifiedNote =>
+      'قراية رسايل البنك في بلدك لسه ما اتجرّبتش على رسايل بنوكه، فممكن تفوتها بعض الرسايل.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -17181,8 +17188,7 @@ class ZadL10nArSa extends ZadL10nAr {
       'ميزانيتك ومصاريفك والتزاماتك الشهرية، من هذي القائمة.';
 
   @override
-  String get tourMicBody =>
-      'قل «سجّل ٥٠ ريال قهوة» أو اسأل أي سؤال، وزاد يرد عليك.';
+  String get tourMicBody => 'قل «سجّل قهوة ٥٠» أو اسأل أي سؤال، وزاد يرد عليك.';
 
   @override
   String get tourCameraBody =>
@@ -17444,7 +17450,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get petFirstMicHint =>
-      'جرّب تقول لي: «أضف مصروف ٥٠ ريال»\nاضغط هنا وكلّمني';
+      'جرّب تقول لي: «أضف مصروف ٥٠»\nاضغط هنا وكلّمني';
 
   @override
   String get petLinesIdleLogged =>
@@ -23690,4 +23696,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String smartHomeNotConfirmed(String name) {
     return '«$name» ما استجاب للأمر، وحالته للحين زي ما هي.';
   }
+
+  @override
+  String get prfGoalMetricOther => 'كيف نقيسه؟ (مثال: 500 كل شهر)';
+
+  @override
+  String get bankMarketUnverifiedNote =>
+      'قراءة رسائل البنك في بلدك لم تُجرَّب بعد على رسائل بنوكه، فقد تفوتها بعض الرسائل.';
 }
