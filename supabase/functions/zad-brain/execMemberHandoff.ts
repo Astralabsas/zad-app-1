@@ -13,6 +13,8 @@ import { isQuietHourIn, localHourIn, quietWindowOf } from "./shared.ts";
 export const HANDOFF_LEAD_MS = 3_600_000;
 /** تسليم عدّى ميعاده بأكتر من ١٢ ساعة بقى كلام قديم: بنقفله بدل ما يوصل متأخر. */
 export const HANDOFF_STALE_MS = 12 * 3_600_000;
+/** منبه الموبايل ساعة ودقيقة من غير يوم، فبيرن في أقرب مرة: السؤال يوصل قبله بأقل من ٢٤ ساعة عشان مايرنش يوم غلط. */
+export const ALARM_ASK_LEAD_MS = 20 * 3_600_000;
 const MAX_AHEAD_MS = 30 * 86_400_000;
 
 export interface HandoffPort {
@@ -37,7 +39,7 @@ function domainOf(text: string): { domain: HandoffDomain; alarm: boolean } {
 
 /** اللحظة اللي التسليم يتبعت فيها: قبل الميعاد بساعة، أو دلوقتي لو الميعاد أقرب من كده. */
 export function handoffDeliverAt(atMs: number | null, nowMs: number, alarm = false): number {
-  return atMs === null || alarm ? nowMs : Math.max(nowMs, atMs - HANDOFF_LEAD_MS);
+  return atMs === null ? nowMs : Math.max(nowMs, atMs - (alarm ? ALARM_ASK_LEAD_MS : HANDOFF_LEAD_MS));
 }
 
 export async function execRemindMember(userId: string, input: any, port: HandoffPort, nowMs = Date.now()): Promise<string> {
@@ -81,10 +83,10 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
   }
   const err = await port.insert(built.handoff);
   if (err) return `مقدرتش أسجّل التذكير: ${err}`;
-  const when = atMs === null || alarm || handoffDeliverAt(atMs, nowMs) === nowMs
+  const when = atMs === null || handoffDeliverAt(atMs, nowMs, alarm) === nowMs
     ? "خلال دقايق"
-    : `قبل ${String(input.at).slice(0, 16).replace("T", " ")} بحوالي ساعة`;
-  if (alarm) return `scheduled: طلب المنبه لـ${t.alias ?? to} اتسجّل (${when}) — **هيتسأل الأول وماينضبطش غير بموافقته**. ماتقولش إن المنبه اتظبط.`;
+    : `قبل ${String(input.at).slice(0, 16).replace("T", " ")} بحوالي ${alarm ? "٢٠ ساعة" : "ساعة"}`;
+  if (alarm) return `scheduled: طلب المنبه لـ${t.alias ?? to} اتسجّل، وهيتسأل ${when} — **ماينضبطش غير بموافقته**. ماتقولش إن المنبه اتظبط.`;
   return `scheduled: اتجدول لـ${t.alias ?? to} (${when}) — **لسه ماوصلش**، هيوصله لوحده على وكيله في حدود ساعات هدوءه. ماتقولش إنه وصل.`;
 }
 
@@ -136,7 +138,7 @@ export async function appointmentBindOffer(
     [home.sender],
   );
   if (!q) return "";
-  return `\nاسأل العميل السؤال ده بس، مرة واحدة ومن غير ما تكرره: «${q.questionAr}». لو وافق: «أفكّره» ⇒ remind_member، «منبه» ⇒ remind_member والنص فيه كلمة «منبه» مع at.`;
+  return `\nاسأل العميل السؤال ده بس، مرة واحدة ومن غير ما تكرره: «${q.questionAr}». لو وافق: «أفكّره» ⇒ remind_member، «منبه» ⇒ remind_member والنص فيه كلمة «منبه» مع at، «السواق» ⇒ assign_driver_trip.`;
 }
 
 // ── التوصيل (كرون agent-handoffs-5min) ─────────────────────────────────────────────────────────────────
