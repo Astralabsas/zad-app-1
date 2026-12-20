@@ -12,13 +12,21 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/generated/zad_views.g.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
+
+// The «الأجهزة» chip reads who holds the phone (child, kids mode).
+class _Kids extends KidsModeController {
+  @override
+  KidsModeState build() => (manual: false, pinUnlocked: false);
+}
 
 const ZadHouseView _view = ZadHouseView(
   lowStock: ViewNumber(value: 11, source: 'zad_inventory'),
@@ -47,6 +55,8 @@ Future<void> _pump(
         ...quietOrbOverrides,
         houseViewProvider.overrideWith((ref) async => _view),
         pantryControllerProvider.overrideWith(QuietPantry.new),
+        familyControllerProvider.overrideWith(QuietFamily.new),
+        kidsModeProvider.overrideWith(_Kids.new),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
