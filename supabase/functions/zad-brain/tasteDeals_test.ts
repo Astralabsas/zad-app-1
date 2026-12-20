@@ -582,17 +582,33 @@ Deno.test("m6.1: value = saving x need probability; a short item's deal beats a 
   assertEquals(pickDeal(mixed.map((m, i) => i ? { ...m, price: 20 } : m), ["رز", "شاي"], [], new Set(), [], false, new Map(), new Set(), ["رز"])?.item, "شاي ليبتون");
 });
 
-Deno.test("m6.1: Amazon only for a basic shortage; never for others; flagged commission and says if not the cheapest", () => {
-  const amz = { item: "لبن المراعي", store: "أمازون", price: 60, price_before: 80 };
-  const other = { item: "لبن المراعي", store: "هايبر", price: 50, price_before: 60 };
-  assertEquals(pickDeal([amz], ["لبن"], [], new Set(), [], false, new Map(), new Set(), []), null); // مش ناقص
-  assertEquals(pickDeal([{ ...amz, item: "سماعة بلوتوث" }], ["سماعة"], [], new Set(), [], false, new Map(), new Set(), ["سماعة"]), null); // مش أساسي
-  const solo = pickDeal([amz], ["لبن"], [], new Set(), [], false, new Map(), new Set(), ["لبن"])!;
-  assertEquals(solo.commission, true);
-  assertEquals(solo.note, null);
-  const both = pickDeal([amz, other], ["لبن"], [], new Set(), [], false, new Map(), new Set(), ["لبن"])!;
-  assertEquals(both.store, "أمازون"); // 25% قصاد 16.7%: العمولة مش بتغيّر الترتيب
-  assertStringIncludes(both.note ?? "", "أرخص");
+Deno.test("Amazon and SHEIN: only for a need, first when nothing is cheaper, never hiding a cheaper offer", () => {
+  const amz = { item: "لبن المراعي", store: "أمازون", price: 50, price_before: 55 };
+  const other = { item: "لبن المراعي", store: "هايبر", price: 50, price_before: 100 };
+  const pick = (raw: unknown[], items: string[], needed: string[], tight = false, favorites: string[] = []) =>
+    pickDeal(raw, items, favorites, new Set(), [], tight, new Map(), new Set(), needed);
+  assertEquals(pick([amz], ["لبن"], []), null); // مش ناقص
+  const solo = pick([amz], ["لبن"], ["لبن"])!;
+  assertEquals([solo.commission, solo.note], [true, null]);
+  assertEquals(pick([{ ...amz, item: "سماعة بلوتوث" }], ["سماعة"], ["سماعة"])?.store, "أمازون");
+  // نفس السعر: الشريك الأول، حتى قصاد خصم أكبر ومحله المعتاد.
+  assertEquals(pick([other, amz], ["لبن"], ["لبن"], false, ["هايبر"])?.store, "أمازون");
+  assertEquals(pick([other, amz], ["لبن"], ["لبن"], true)?.store, "أمازون");
+  // أرخص منه موجود: الأولوية بتقع.
+  assertEquals(pick([amz, { ...other, price: 49 }], ["لبن"], ["لبن"])?.store, "هايبر");
+  assertEquals(pick([amz, { ...other, price: 49 }], ["لبن"], ["لبن"], true)?.store, "هايبر");
+  assertEquals(pick([{ ...amz, price: null, discount_percent: 60 }, { ...other, price_before: 90 }], ["لبن"], ["لبن"], false, ["هايبر"])?.store, "هايبر");
+  // أرخص على احتياج تاني مابيشيلش الأولوية.
+  assertEquals(pick([amz, { ...other, item: "شاي ليبتون", price: 10 }], ["لبن", "شاي"], ["لبن", "شاي"])?.store, "أمازون");
+  // فاز بخصمه رغم إن فيه أرخص: بنقول كده.
+  const note = pick([{ ...amz, price: 60, price_before: 120 }, { ...other, price: 55, price_before: 60 }], ["لبن"], ["لبن"])!;
+  assertEquals(note.store, "أمازون");
+  assertStringIncludes(note.note ?? "", "أرخص");
+  for (const d of [{ store: "شي إن" }, { store: "SHEIN" }, { store: "متجر", source: { kind: "search", url: "https://ar.shein.com/x-p-1.html" } }]) {
+    const dress = { item: "فستان سهرة", price: 90, ...d };
+    assertEquals(pick([dress], ["فستان"], ["فستان"])?.commission, true, JSON.stringify(d));
+    assertEquals(pick([dress], ["فستان"], []), null);
+  }
 });
 
 Deno.test("morning deal: a stored menu-site row with no validity date is not offered (E31-هـ)", async () => {
@@ -604,4 +620,49 @@ Deno.test("morning deal: a stored menu-site row with no validity date is not off
   assertEquals(await loadTasteDeal(fakeSb({ ...TABLES, zad_deals: [stored] }), "u"), null);
   const flyer = { ...stored, source_kind: "flyer" };
   assertEquals((await loadTasteDeal(fakeSb({ ...TABLES, zad_deals: [flyer] }), "u"))?.price, 13);
+});
+
+import { partnerNote, sheinBoardLink } from "./tasteDeals.ts";
+import { momentSourceUrl } from "./voiceMoments.ts";
+
+const BOARD = "https://onelink.shein.com/60/abc123?ismg_ol=1";
+
+Deno.test("SHEIN board link: the customer's country, then ALL; never Turkey, never a plain shein.com page", () => {
+  const row = (affiliate_url: string, ...target_countries: string[]) => ({ affiliate_url, target_countries });
+  const all = row("https://onelink.shein.com/60/all", "ALL");
+  assertEquals(sheinBoardLink([all, row(BOARD, "SA")], "SA"), BOARD);
+  assertEquals(sheinBoardLink([row(BOARD, "SA"), all], "EG"), all.affiliate_url);
+  assertEquals(sheinBoardLink([row(BOARD, "SA")], "EG"), null);
+  assertEquals(sheinBoardLink([all], "TR"), null);
+  assertEquals(sheinBoardLink([row("https://ar.shein.com/x-p-1.html", "SA")], "SA"), null);
+  assertEquals(sheinBoardLink(null, "SA"), null);
+});
+
+Deno.test("a SHEIN deal goes out with the board link, or not at all", async () => {
+  const shein = { item: "فستان سهرة", store: "SHEIN", price: 90, url: "https://ar.shein.com/x-p-1.html" };
+  dealSource.search = () => Promise.resolve({ deals: [shein] });
+  const tables = {
+    ...TABLES, zad_users: [{ id: "u", country: "SA", created_at: "2025-01-01T00:00:00Z" }],
+    zad_shopping_list: [{ item_name: "فستان" }],
+    zad_home_state: [{ state: { pantry: { running_out: [{ name: "فستان", days: 1 }] } } }],
+  };
+  assertEquals(await loadTasteDeal(fakeSb(tables), "u"), null);
+  const sent = await loadTasteDeal(fakeSb({ ...tables, zad_affiliate_offers: [{ affiliate_url: BOARD, target_countries: ["SA"] }] }), "u");
+  assertEquals([sent?.commission, sent?.source], [true, { kind: "partner", url: BOARD, until: null }]);
+  assertEquals(momentSourceUrl({ taste_deal: sent }), BOARD);
+  assertEquals(momentSourceUrl({ taste_deal: { commission: true, source: { kind: "partner", url: BOARD } } }), BOARD);
+  // نفس اللينك من مصدر تاني، أو صفحة شي إن عادية = مايتفتحش.
+  assertEquals(momentSourceUrl({ taste_deal: { commission: true, source: { kind: "search", url: BOARD } } }), null);
+  assertEquals(momentSourceUrl({ taste_deal: { commission: true, source: { kind: "partner", url: shein.url } } }), null);
+});
+
+Deno.test("a commission deal is always disclosed, in the template and in the model's own words", () => {
+  const taste_deal = { item: "لبن المراعي", store: "أمازون", price: 50, commission: true };
+  assertStringIncludes(momentFallback("morning_greeting", { taste_deal }).text, "(رابط شراكة)");
+  assert(!momentFallback("morning_greeting", { taste_deal: { ...taste_deal, commission: undefined } }).text.includes("شراكة"));
+  const said = { text: "لبن المراعي في أمازون بـ50." };
+  assertEquals(partnerNote(said, { taste_deal }).text, "لبن المراعي في أمازون بـ50. (رابط شراكة)");
+  assertEquals(partnerNote({ text: "أمازون، رابط شراكة" }, { taste_deal }).text, "أمازون، رابط شراكة");
+  assertEquals(partnerNote({ text: "صباح الخير" }, { taste_deal }).text, "صباح الخير");
+  assertEquals(partnerNote(said, {}).text, said.text);
 });
