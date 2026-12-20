@@ -1,0 +1,36 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
+import 'package:zad/features/budget/presentation/budget_available_card.dart';
+import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/domain/budget_snapshot.dart';
+
+void main() {
+  Future<void> pump(WidgetTester tester, BudgetView view) => tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('ar'),
+      localizationsDelegates: ZadL10n.localizationsDelegates,
+      supportedLocales: ZadL10n.supportedLocales,
+      home: Scaffold(body: BudgetAvailableCard(view: view, currency: 'EGP')),
+    ),
+  );
+  const noBudget = 'لسه محددتش ميزانيتك';
+
+  testWidgets('no answer yet is not «no budget»', (tester) async {
+    await pump(tester, const BudgetView(isRefreshing: true));
+    expect(find.text(noBudget), findsNothing);
+    expect(find.text('لسه بيحمّل...'), findsOneWidget);
+
+    await pump(tester, const BudgetView());
+    expect(find.text(noBudget), findsNothing);
+    expect(find.text('مش متاح دلوقتي'), findsOneWidget);
+  });
+
+  testWidgets('an answer without a limit says so', (tester) async {
+    await pump(
+      tester,
+      BudgetView(snapshot: BudgetSnapshot.fromJson(const <String, dynamic>{})),
+    );
+    expect(find.text(noBudget), findsOneWidget);
+  });
+}
