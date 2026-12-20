@@ -87,6 +87,12 @@ class QuietPharmacy extends PharmacyController {
 
   @override
   Future<void> take(DoseSlot slot) async => taken.add(slot);
+
+  /// Medicines passed to [takeNow].
+  final List<Medicine> takenNow = <Medicine>[];
+
+  @override
+  Future<void> takeNow(Medicine medicine) async => takenNow.add(medicine);
 }
 
 /// A shopping list that remembers what was added.

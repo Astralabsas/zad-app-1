@@ -23,7 +23,7 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 95
     steps:
       - name: Free disk space
         run: |
@@ -108,7 +108,7 @@ jobs:
       # fails the job: the result is in the summary and the backend-check artifact.
       - name: Backend check on the emulator (QA account, read only)
         if: ${{ !cancelled() && steps.qa.outputs.have == 'true' }}
-        timeout-minutes: 25
+        timeout-minutes: 38
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         env:

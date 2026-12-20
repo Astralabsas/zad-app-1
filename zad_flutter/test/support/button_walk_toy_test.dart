@@ -20,6 +20,11 @@ void main() {
             body: ListView(
               children: <Widget>[
                 TextButton(onPressed: () {}, child: const Text('ميت')),
+                ChoiceChip(
+                  label: const Text('مختار'),
+                  selected: true,
+                  onSelected: (_) {},
+                ),
                 TextButton(
                   onPressed: () => throw StateError('boom'),
                   child: const Text('بيرمي'),
@@ -79,6 +84,7 @@ void main() {
         )
         .status;
     expect(status('ميت'), 'DEAD');
+    expect(status('مختار'), 'OK');
     expect(status('بيرمي'), 'ERROR');
     expect(status('ورقة'), 'OK');
     expect(status('صفحة'), 'OK');
@@ -118,14 +124,10 @@ void main() {
               children: <Widget>[
                 Text(title),
                 TextButton(
-                  onPressed: () =>
-                      Navigator.of(c).popUntil((r) => r.isFirst),
+                  onPressed: () => Navigator.of(c).popUntil((r) => r.isFirst),
                   child: const Text('تبديل'),
                 ),
-                TextButton(
-                  onPressed: () {},
-                  child: const Text('زرار'),
-                ),
+                TextButton(onPressed: () {}, child: const Text('زرار')),
               ],
             ),
           ),

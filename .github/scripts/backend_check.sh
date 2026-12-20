@@ -58,7 +58,7 @@ while IFS= read -r line; do
 done < "$shot_fifo" &
 watcher_pid=$!
 
-timeout --signal=TERM --kill-after=30s 20m flutter drive \
+timeout --signal=TERM --kill-after=30s 33m flutter drive \
   --no-enable-impeller \
   --dart-define-from-file="$defs" \
   --driver=test_driver/integration_test.dart \

@@ -227,7 +227,7 @@ class MedicineCard extends ConsumerWidget {
                 FilledButton.icon(
                   onPressed: () {
                     unawaited(HapticFeedback.mediumImpact());
-                    unawaited(controller.takeNow(medicine));
+                    unawaited(_takeNow(context, controller));
                   },
                   icon: const Icon(Icons.medication_rounded, size: 18),
                   label: Text(l.phTakeDose),
@@ -266,6 +266,19 @@ class MedicineCard extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _takeNow(
+    BuildContext context,
+    PharmacyController controller,
+  ) async {
+    // Without an answer on screen the customer presses again and logs two.
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final saved = context.l10n.careSaved;
+    await controller.takeNow(medicine);
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(saved)));
   }
 
   Future<void> _toShopping(BuildContext context, WidgetRef ref) async {
