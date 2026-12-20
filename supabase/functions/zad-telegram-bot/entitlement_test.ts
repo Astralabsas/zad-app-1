@@ -86,3 +86,42 @@ Deno.test("رد ناقص من الـ RPC بيتعامل معاه كقفل", asyn
   const sb = sbWith({ zad_entitlement_status: {} });
   assertEquals((await mediaGate(sb, "u1", "voice")).allowed, false);
 });
+
+function sbAds(minor: boolean) {
+  const base = sbWith({
+    zad_entitlement_status: { telegram_media: false, tier: "free" },
+    zad_entitlement_consume: { allowed: false, reason: "voice_cycle_cap" },
+    zad_is_minor_user: minor,
+  });
+  return {
+    ...base,
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: { ui_language: "en" } }) }) }) }),
+  };
+}
+
+Deno.test("6.2 ZAD_SSV_ONLY_ADS مقفول: نص الإعلان زي ما هو ومفيش قراية زيادة", async () => {
+  Deno.env.delete("ZAD_SSV_ONLY_ADS");
+  const r = await mediaGate(sbAds(true), "u1", "voice");
+  assertEquals(r.reply!.includes("شاهد إعلان تاخد سؤال صوتي زيادة"), true);
+  assertEquals(r.reply!.startsWith("Ad"), false);
+});
+
+Deno.test("6.2 ZAD_SSV_ONLY_ADS مفتوح: بالغ = بادج Ad، قاصر = حد وموعد رجوع من غير إعلان", async () => {
+  Deno.env.set("ZAD_SSV_ONLY_ADS", "1");
+  try {
+    const adult = await mediaGate(sbAds(false), "u1", "voice");
+    assertEquals(adult.reply!.startsWith("Ad — خلصت أسئلتك الصوتية"), true);
+    assertEquals(adult.reply!.includes("شاهد إعلان"), true);
+    const kid = await mediaGate(sbAds(true), "u1", "voice");
+    assertEquals(kid.reply!.includes("إعلان"), false);
+    assertEquals(kid.reply!.includes("بترجع لوحدها"), true);
+    assertEquals(kid.reply!.includes("ولي الأمر"), false);
+    const down = { rpc: () => Promise.reject(new Error("net")) };
+    for (const kind of ["voice", "scan"] as const) {
+      const r = await mediaGate(down, "u1", kind);
+      assertEquals([r.allowed, r.reply!.includes("إعلان")], [false, false], "a failed read must not show a minor an ad");
+    }
+  } finally {
+    Deno.env.delete("ZAD_SSV_ONLY_ADS");
+  }
+});

@@ -1,5 +1,6 @@
 {
   "@@locale": "tr",
+  "purchaseOtherAccount": "Başka bir Zad hesabından Google Play satın alımı yapılmış. Etkinleştirmek için ödeme yaptığın hesapla giriş yap.",
   "appTitle": "Zad",
   "splashSlogan": "Huzurlu bir ev için akıllı planlama",
   "splashPrivacy": "Veri gizliliğin her zaman önce gelir",

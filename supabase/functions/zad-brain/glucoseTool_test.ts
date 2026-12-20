@@ -117,7 +117,9 @@ Deno.test("5.12: executor commits through zad_commit_intent (health.reading_adde
 
   // Privacy: no glucose numeric value or note persisted in agent_actions or ctx.mutations
   assertEquals(insertedActions.length, 1);
-  const actionJson = JSON.stringify(insertedActions[0]);
+  // The random ids are left out: a UUID contains "135" by chance now and then.
+  const { id: _id, trace_id: _trace, ...action } = insertedActions[0];
+  const actionJson = JSON.stringify(action);
   assert(!actionJson.includes("135"), "health value must not be logged in agent_actions");
   assert(!actionJson.includes("بعد الغدا"), "health note must not be logged in agent_actions");
   assert(!JSON.stringify(ctx.mutations).includes("135"), "health value must not be in ctx.mutations");
