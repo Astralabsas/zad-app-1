@@ -2356,5 +2356,6 @@
   "choreLoadTitle": "مين قام بالبيت هذا الأسبوع",
   "choreLoadRow": "{done} خلصت · {open} باقية",
   "tourVideoBody": "دقيقة بالصورة والصوت: وش يسوي زاد في بيتك",
-  "tourVideoFailed": "الفيديو ما اشتغل على هذا الجوال"
+  "tourVideoFailed": "الفيديو ما اشتغل على هذا الجوال",
+  "voiceBargeInMicOn": "المايك مفتوح: تكلم وزاد يسكت"
 }

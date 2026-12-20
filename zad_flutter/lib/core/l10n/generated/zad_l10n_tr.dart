@@ -16243,4 +16243,7 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get twoOkWaiting =>
       'Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor.';
+
+  @override
+  String get voiceBargeInMicOn => 'Mikrofon açık: konuş, Zad susar';
 }

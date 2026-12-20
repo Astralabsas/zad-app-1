@@ -4865,5 +4865,6 @@
   "twoOkNeedAdmins": "Bu kural için ailede iki yönetici gerekir.",
   "twoOkAdminOnly": "Bu kuralı yalnızca yönetici değiştirebilir.",
   "twoOkFailed": "Kural değiştirilemedi. Tekrar dene.",
-  "twoOkWaiting": "Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor."
+  "twoOkWaiting": "Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor.",
+  "voiceBargeInMicOn": "Mikrofon açık: konuş, Zad susar"
 }

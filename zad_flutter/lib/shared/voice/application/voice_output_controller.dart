@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/brain/data/memory_repository.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
+import 'package:zad/shared/voice/application/barge_in.dart';
 import 'package:zad/shared/voice/data/voice_openers.dart';
 import 'package:zad/shared/voice/data/voice_player.dart';
 import 'package:zad/shared/voice/data/voice_synthesizer.dart';
@@ -72,7 +73,9 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
   VoiceOutputView build() {
     // The customer talking wins over Zad talking.
     ref.listen(voiceInputControllerProvider.select((v) => v.stage), (_, s) {
-      if (s == VoiceStage.recording) unawaited(stop());
+      if (s == VoiceStage.recording && !ref.read(bargeInMonitoringProvider)) {
+        unawaited(stop());
+      }
     });
     return const VoiceOutputView();
   }

@@ -26881,6 +26881,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.'**
   String get twoOkWaiting;
+
+  /// No description provided for @voiceBargeInMicOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميكروفون مفتوح: اتكلم وزاد هيسكت'**
+  String get voiceBargeInMicOn;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
