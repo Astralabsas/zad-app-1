@@ -20,6 +20,10 @@ library;
 
 /// The build's configuration.
 abstract final class ZadEnv {
+  /// Lets the customer interrupt زاد by speaking over it (voice sheet).
+  /// Off until the echo thresholds are tuned on a phone.
+  static const bool bargeIn = bool.fromEnvironment('ZAD_BARGE_IN');
+
   /// The Supabase project URL.
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 

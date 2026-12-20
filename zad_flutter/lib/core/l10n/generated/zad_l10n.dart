@@ -2584,12 +2584,6 @@ abstract class ZadL10n {
   /// **'{error}\nاضغط المايك وجرّب تاني'**
   String voiceErrorRetry(String error);
 
-  /// No description provided for @voiceInterruptHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'زاد بيتكلم… اتكلم في أي وقت تقاطعه'**
-  String get voiceInterruptHint;
-
   /// No description provided for @voiceWorking.
   ///
   /// In ar, this message translates to:
@@ -26899,6 +26893,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.'**
   String get twoOkWaiting;
+
+  /// No description provided for @voiceBargeInMicOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميكروفون مفتوح: اتكلم وزاد هيسكت'**
+  String get voiceBargeInMicOn;
 
   /// Smart home (Home Assistant) screen.
   ///

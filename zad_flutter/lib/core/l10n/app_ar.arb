@@ -963,7 +963,6 @@
       }
     }
   },
-  "voiceInterruptHint": "زاد بيتكلم… اتكلم في أي وقت تقاطعه",
   "voiceWorking": "يفكر عقل زاد وينفذ طلبك…",
   "voiceListening": "زاد سامعك — اتكلم براحتك",
   "voiceTapMic": "اضغط المايك وكلّم زاد",
@@ -14850,6 +14849,7 @@
   "twoOkAdminOnly": "القاعدة دي للمسؤول بس.",
   "twoOkFailed": "مقدرتش أغيّر القاعدة. جرّب تاني.",
   "twoOkWaiting": "موافقتك اتسجلت. فاضل موافقة مسؤول تاني.",
+  "voiceBargeInMicOn": "الميكروفون مفتوح: اتكلم وزاد هيسكت",
   "smartHomeChip": "الأجهزة",
   "@smartHomeChip": {"description": "Smart home (Home Assistant) screen."},
   "smartHomeTitle": "أجهزة البيت",

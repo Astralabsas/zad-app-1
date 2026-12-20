@@ -1490,10 +1490,6 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get voiceInterruptHint =>
-      'Zad konuşuyor… sözünü kesmek için istediğin an konuş';
-
-  @override
   String get voiceWorking => 'Zad\'ın beyni düşünüyor ve istediğini yapıyor…';
 
   @override
@@ -16252,6 +16248,9 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get twoOkWaiting =>
       'Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor.';
+
+  @override
+  String get voiceBargeInMicOn => 'Mikrofon açık: konuş, Zad susar';
 
   @override
   String get smartHomeChip => 'Cihazlar';

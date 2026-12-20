@@ -1463,9 +1463,6 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get voiceInterruptHint => 'زاد بيتكلم… اتكلم في أي وقت تقاطعه';
-
-  @override
   String get voiceWorking => 'يفكر عقل زاد وينفذ طلبك…';
 
   @override
@@ -16046,6 +16043,9 @@ class ZadL10nAr extends ZadL10n {
   String get twoOkWaiting => 'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.';
 
   @override
+  String get voiceBargeInMicOn => 'الميكروفون مفتوح: اتكلم وزاد هيسكت';
+
+  @override
   String get smartHomeChip => 'الأجهزة';
 
   @override
@@ -23660,6 +23660,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get twoOkWaiting => 'موافقتك انحفظت. باقي موافقة مسؤول ثاني.';
+
+  @override
+  String get voiceBargeInMicOn => 'المايك مفتوح: تكلم وزاد يسكت';
 
   @override
   String get smartHomeIntro =>
