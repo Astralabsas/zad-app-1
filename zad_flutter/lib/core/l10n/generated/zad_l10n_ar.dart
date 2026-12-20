@@ -16043,6 +16043,63 @@ class ZadL10nAr extends ZadL10n {
   String get twoOkWaiting => 'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.';
 
   @override
+  String get acctMyDetails => 'بياناتي';
+
+  @override
+  String get acctMyDetailsSub => 'الاسم والصورة والعيلة وأهدافي';
+
+  @override
+  String get acctSubscription => 'الاشتراك والمحاولات';
+
+  @override
+  String get acctSubscriptionSub => 'باقتك ومميزاتك ومحاولاتك';
+
+  @override
+  String get acctNotifications => 'الإشعارات والأذونات';
+
+  @override
+  String get acctNotificationsSub => 'تنبيهات المساعد وبوت تليجرام';
+
+  @override
+  String get acctPrivacy => 'الخصوصية والأمان';
+
+  @override
+  String get acctPrivacySub => 'ما يعرفه زاد عنك وبياناتك وحذف الحساب';
+
+  @override
+  String get acctKnow => 'تعرّف على زاد';
+
+  @override
+  String get acctKnowSub => 'فيديو الشرح والجولة والمساعدة';
+
+  @override
+  String get acctSettingsSub => 'اللغة والمنطقة وشكل الرئيسية وغيرها';
+
+  @override
+  String get acctGroupGoals => 'أهدافي وإنجازاتي';
+
+  @override
+  String get acctGroupAlerts => 'التنبيهات';
+
+  @override
+  String get acctGroupKnows => 'ما يعرفه زاد';
+
+  @override
+  String get acctGroupData => 'بياناتك';
+
+  @override
+  String get acctGroupLearn => 'شاهد وتعلّم';
+
+  @override
+  String get acctGroupHelp => 'المساعدة';
+
+  @override
+  String get acctGroupApp => 'التطبيق';
+
+  @override
+  String get acctAllSettings => 'كل الإعدادات';
+
+  @override
   String get voiceBargeInMicOn => 'الميكروفون مفتوح: اتكلم وزاد هيسكت';
 
   @override

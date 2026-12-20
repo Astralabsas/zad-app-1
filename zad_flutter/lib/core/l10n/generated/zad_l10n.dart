@@ -26894,6 +26894,120 @@ abstract class ZadL10n {
   /// **'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.'**
   String get twoOkWaiting;
 
+  /// No description provided for @acctMyDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتي'**
+  String get acctMyDetails;
+
+  /// No description provided for @acctMyDetailsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم والصورة والعيلة وأهدافي'**
+  String get acctMyDetailsSub;
+
+  /// No description provided for @acctSubscription.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراك والمحاولات'**
+  String get acctSubscription;
+
+  /// No description provided for @acctSubscriptionSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقتك ومميزاتك ومحاولاتك'**
+  String get acctSubscriptionSub;
+
+  /// No description provided for @acctNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات والأذونات'**
+  String get acctNotifications;
+
+  /// No description provided for @acctNotificationsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات المساعد وبوت تليجرام'**
+  String get acctNotificationsSub;
+
+  /// No description provided for @acctPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية والأمان'**
+  String get acctPrivacy;
+
+  /// No description provided for @acctPrivacySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يعرفه زاد عنك وبياناتك وحذف الحساب'**
+  String get acctPrivacySub;
+
+  /// No description provided for @acctKnow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرّف على زاد'**
+  String get acctKnow;
+
+  /// No description provided for @acctKnowSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو الشرح والجولة والمساعدة'**
+  String get acctKnowSub;
+
+  /// No description provided for @acctSettingsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة والمنطقة وشكل الرئيسية وغيرها'**
+  String get acctSettingsSub;
+
+  /// No description provided for @acctGroupGoals.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهدافي وإنجازاتي'**
+  String get acctGroupGoals;
+
+  /// No description provided for @acctGroupAlerts.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات'**
+  String get acctGroupAlerts;
+
+  /// No description provided for @acctGroupKnows.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يعرفه زاد'**
+  String get acctGroupKnows;
+
+  /// No description provided for @acctGroupData.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك'**
+  String get acctGroupData;
+
+  /// No description provided for @acctGroupLearn.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد وتعلّم'**
+  String get acctGroupLearn;
+
+  /// No description provided for @acctGroupHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة'**
+  String get acctGroupHelp;
+
+  /// No description provided for @acctGroupApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق'**
+  String get acctGroupApp;
+
+  /// No description provided for @acctAllSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الإعدادات'**
+  String get acctAllSettings;
+
   /// No description provided for @voiceBargeInMicOn.
   ///
   /// In ar, this message translates to:

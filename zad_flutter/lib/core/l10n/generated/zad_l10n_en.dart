@@ -16310,6 +16310,64 @@ class ZadL10nEn extends ZadL10n {
       'Your approval is saved. One more admin has to agree.';
 
   @override
+  String get acctMyDetails => 'My details';
+
+  @override
+  String get acctMyDetailsSub => 'Name, photo, family and goals';
+
+  @override
+  String get acctSubscription => 'Subscription and attempts';
+
+  @override
+  String get acctSubscriptionSub => 'Your plan, perks and attempts';
+
+  @override
+  String get acctNotifications => 'Notifications and permissions';
+
+  @override
+  String get acctNotificationsSub => 'Assistant alerts and the Telegram bot';
+
+  @override
+  String get acctPrivacy => 'Privacy and security';
+
+  @override
+  String get acctPrivacySub =>
+      'What Zad knows, your data and deleting the account';
+
+  @override
+  String get acctKnow => 'Get to know Zad';
+
+  @override
+  String get acctKnowSub => 'Explainer video, tour and help';
+
+  @override
+  String get acctSettingsSub => 'Language, region, home style and more';
+
+  @override
+  String get acctGroupGoals => 'Goals and achievements';
+
+  @override
+  String get acctGroupAlerts => 'Alerts';
+
+  @override
+  String get acctGroupKnows => 'What Zad knows';
+
+  @override
+  String get acctGroupData => 'Your data';
+
+  @override
+  String get acctGroupLearn => 'Watch and learn';
+
+  @override
+  String get acctGroupHelp => 'Help';
+
+  @override
+  String get acctGroupApp => 'The app';
+
+  @override
+  String get acctAllSettings => 'All settings';
+
+  @override
   String get voiceBargeInMicOn => 'Microphone is on: speak and Zad will stop';
 
   @override

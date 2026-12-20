@@ -253,7 +253,6 @@ void wireSlots() {
       const AffiliateSuggestionSection();
   ZadSlots.alertsSettingsSection = () => const AlertsSettingsSection();
   ZadSlots.signOutAction = () => const SignOutAction();
-  ZadSlots.signOutTile = () => const SignOutTile();
   ZadSlots.stuckNotificationsSlot = () => const StuckNotificationsSlot();
   ZadSlots.chatScreen = () => const ChatScreen();
   ZadSlots.chatSectionCard = ({required expanded, required onToggle}) =>
