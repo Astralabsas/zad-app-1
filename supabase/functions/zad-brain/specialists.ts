@@ -280,7 +280,7 @@ const LIMIT_AMOUNT = "([0-9٠-٩]|صفر|الف|الفين|مليون)";
 const PAYDAY_CYCLE_INTENT = /(ابد[اأ]|افتح|رتب|نبدا|نفتح).{0,25}(شهر جديد|دوره جديده|دوره ميزانيه|دوره الراتب)|دوره الميزانيه الجديده|(قبضت|قبضنا|المرتب نزل|الراتب نزل|نزل المرتب|نزل الراتب).{0,15}(بدري|قبل (ال)?(ميعاد|معاد|موعد))/;
 const FAMILY_COUNCIL_INTENT = /مجلس العيل|تصويت العيل|ناخد راي العيل|نحسم القرار|family council/;
 // «فكّر أحمد بالدرس» (أمر لفرد تاني، مش «فكّرني») و«خلّي أحمد يفتكر». النص متطبّع.
-const REMIND_MEMBER_INTENT = /(^|\s)(فكر|ذكر)\s+\S+|(قول|خلي)\s+\S+\s+(يفتكر|ينسي|يفتكروا)/;
+const REMIND_MEMBER_INTENT = /(^|\s)(فكر|فكري|ذكر|ذكري|نبه|نبهي)\s+(?!(في|فيها|فيه|معايا|معاي|كويس|تاني|انا|جوازنا|جواز|الجواز)(\s|$))(علي\s+)?\S+|(اظبط|ظبط|اضبط|ضبط|حط)\S*\s+منبه\s+ل(?!ي(ا)?(\s|$)|نفسي)\S+|(^|\s)(قول|قولي|خلي)\s+\S+(\s+\S+)?\s+(ما\s*|لا\s+|م)?[يت](نس|فتكر)\S*/;
 const DRIVER_TRIP_INTENT = /(ابعت|وجه|ارسل|قول).{0,20}(ل)?(لسائق|لسواق|سائق|سواق|شوفير)|(مشوار|توصيل|وصل).{0,25}(السائق|السواق|سواق|شوفير)|\bdriver\b/;
 // الجُمل العادية اللي الأداة ماكانتش بتتعرض فيها على الموديل، فالبوت يقول «مقدرش» (قياس ١٩/١٢ على ٢٥٦ جملة: التصويت ٤ من ٣٢،
 // والسواق ١٢ من ٣٢). بتعرض الأداة بس: الموديل هو اللي بيقرر، وحرّاس الادعاء (LIMIT_INTENT وغيره) زي ما هم. النص متطبّع.
@@ -716,7 +716,7 @@ export const CROSS_DOMAIN_TOOLS: readonly string[] = [
   "remember", "link_memory", "web_search", "set_market", "set_transaction_category",
   "update_emergency_fund_balance", "app_command", "learn_skill",
   "add_appointment", "update_appointment", "add_place_reminder", "cancel_place_reminder",
-  "update_customer_profile", "set_native_alarm", "set_native_timer",
+  "update_customer_profile", "set_native_alarm", "set_native_timer", "answer_member_alarm",
   // بيانات البيت التقيلة بتتقري عند الحاجة، مش بتتبعت مع كل رسالة.
   "read_house",
 ];
@@ -778,6 +778,7 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
   const meshOn = familyMeshEnabled();
   const visible = (t: T) => (basketOn || t.name !== "build_affiliate_basket") && (awayOn || t.name !== "cover_for_away") &&
     (meshOn || (t.name !== "plan_family_day" && t.name !== "remind_member")) &&
+    ((meshOn && nativeAlarmEnabled()) || t.name !== "answer_member_alarm") &&
     (travelCompareEnabled() || t.name !== "compare_travel") &&
     (routineDelegationEnabled() || t.name !== "delegate_routine");
   if (specialist === "general") {

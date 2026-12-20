@@ -342,7 +342,7 @@ import { execDelegateRoutine, runRoutineDelegations } from "./routineDelegationT
 import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
-import { deliverDueHandoffs, execRemindMember, supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
+import { deliverDueHandoffs, execAnswerMemberAlarm, execRemindMember, supabaseAlarmAnswerPort, supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
 import { handleStoreArrival } from "./storeArrival.ts";
@@ -1863,6 +1863,11 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "remind_member") {
     const reply = await execRemindMember(userId, input, supabaseHandoffPort(sb));
     if (reply.startsWith("scheduled")) ctx.mutationCount++;
+    return reply;
+  }
+  if (name === "answer_member_alarm") {
+    const reply = await execAnswerMemberAlarm(userId, input, supabaseAlarmAnswerPort(sb), snap?.now_local?.time_zone ?? "Africa/Cairo", (a) => setNativeAlarm(sb, userId, a));
+    if (reply.startsWith("{")) ctx.mutationCount++;
     return reply;
   }
   if (name === "cover_for_away") return await execAwayCover(sb, userId, input, ctx, scope);

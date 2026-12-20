@@ -1085,6 +1085,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       "قبل الميعاد بحوالي ساعة (أو خلال دقايق لو الميعاد قريب)، ومن غير ما يصحّيه في ساعات هدوءه، مش في شات العيلة. **مابيوصلش فوراً**: ماتقولش إنه وصل، قول إنه اتجدول وفي أنهي ميعاد. " +
       "to = اسم الفرد أو صلته. at = وقت الحاجة ISO 8601 بالـoffset (من وقت العميل المحلي)؛ سيبه لو مفيش وقت. " +
       "لو الرد ambiguous أو no_partner اسأل العميل يقصد مين. الرد `calmer` معناه **ماتسجّلش**: اعرض الصيغة الأهدى وسيبه يختار. " +
+      "لو عايز **منبه** على موبايل الفرد («اظبط منبه لأحمد ٧ الصبح») ابعت at والنص فيه كلمة «منبه»: بيتبعت له طلب ومايتظبطش غير بموافقته. " +
       "للتذكير لنفسه استخدم add_appointment مش دي.",
     input_schema: {
       type: "object",
@@ -1095,6 +1096,21 @@ export const CHAT_TOOLS: ToolDef[] = [
         as_is: { type: "boolean", description: "true بس لو العميل شاف الصيغة الأهدى وقال سجّل كلامي زي ما هو" },
       },
       required: ["to", "text"],
+    },
+  },
+  {
+    // 8.4 (ZAD_FAMILY_MESH + ZAD_NATIVE_ALARM): رد العميل على طلب منبه جاي له من فرد من عيلته.
+    name: "answer_member_alarm",
+    description:
+      "العميل بيرد (نعم/لأ) على طلب منبه جاي له من فرد من عيلته (family.alarm_asks في الـsnapshot). accept=true بيظبط المنبه على موبايله هو. " +
+      "ماتناديش غير بعد جواب صريح منه.",
+    input_schema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "id الطلب من family.alarm_asks" },
+        accept: { type: "boolean", description: "true لو وافق، false لو رفض" },
+      },
+      required: ["id", "accept"],
     },
   },
   {

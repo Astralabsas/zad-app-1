@@ -17,7 +17,7 @@ begin
       )
       where exists (
         select 1 from public.zad_agent_handoffs
-        where status = 'pending' and handoff_kind in ('reminder', 'calm_relay')
+        where status = 'pending' and handoff_kind in ('reminder', 'calm_relay', 'alarm_request')
           and coalesce((payload ->> 'deliver_at')::timestamptz, created_at) <= now()
       );
     $job$);

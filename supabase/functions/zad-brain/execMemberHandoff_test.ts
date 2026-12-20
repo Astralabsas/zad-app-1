@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import {
-  deliverDueHandoffs, type DueHandoff, execRemindMember, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS,
+  type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, type DueHandoff, execRemindMember, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS,
 } from "./execMemberHandoff.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -179,3 +179,135 @@ Deno.test("wired: offered and hinted only with the flag; validator; mutating", a
     assertEquals(offered(), false);
   });
 });
+
+// ── 8.4: منبه لفرد تاني بموافقته ──
+async function withFlags<T>(mesh: string, alarm: string, run: () => Promise<T> | T): Promise<T> {
+  const before = Deno.env.get("ZAD_NATIVE_ALARM");
+  Deno.env.set("ZAD_NATIVE_ALARM", alarm);
+  try { return await withMesh(mesh, run); } finally { before === undefined ? Deno.env.delete("ZAD_NATIVE_ALARM") : Deno.env.set("ZAD_NATIVE_ALARM", before); }
+}
+const wake = "2026-12-20T07:00:00+02:00"; // 05:00Z
+
+Deno.test("alarm request: recorded only with both flags and a time; otherwise refused and nothing written", async () => {
+  for (const [mesh, alarm, withAt, ok] of [["1", "1", true, true], ["1", "0", true, false], ["0", "1", true, false], ["0", "0", true, false], ["1", "1", false, false]] as const) {
+    await withFlags(mesh, alarm, async () => {
+      const { p, rows } = port();
+      const r = await execRemindMember("u-mama", { to: "أحمد", text: "صحّيه ٧ الصبح", ...(withAt ? { at: wake } : {}) }, p, NOW);
+      assertEquals(r.startsWith("scheduled"), ok, `${mesh}${alarm}${withAt}: ${r}`);
+      assertEquals(rows.length, ok ? 1 : 0);
+      if (ok) {
+        assertEquals(rows[0].handoff_kind, "alarm_request");
+        assertEquals(rows[0].payload.deliver_at, new Date(NOW).toISOString());
+        assertStringIncludes(r, "موافقته");
+      }
+    });
+  }
+});
+
+Deno.test("alarm request: a minor still cannot request one from an adult", () => withFlags("1", "1", async () => {
+  const { p, rows } = port({ sender: kid, members: [kid, mama] });
+  assertStringIncludes(await execRemindMember("u-kid", { to: "ماما", text: "صحيني ٧", at: wake }, p, NOW), "قاصر");
+  assertEquals(rows.length, 0);
+}));
+
+Deno.test("alarm delivery: asked now as a question, never the hour before; an alarm in the past expires", () => withFlags("1", "1", async () => {
+  const row = due({ handoff_kind: "alarm_request", payload: { message: "صحّيه", deliver_at: "2026-12-19T09:00:00Z", scheduled_at: "2026-12-20T05:00:00Z" } });
+  const d = delivery([row]);
+  assertEquals((await deliverDueHandoffs(d.p, NOW)).delivered, 1);
+  assertStringIncludes(d.sent[0][2], "نعم أو لأ");
+  assertEquals(d.sent[0][0], "u-ahmed");
+  const old = delivery([{ ...row, payload: { ...row.payload, scheduled_at: "2026-12-19T09:30:00Z" } }]);
+  assertEquals((await deliverDueHandoffs(old.p, NOW)).expired, 1);
+  assertEquals(old.sent.length, 0);
+}));
+
+function answers(init: Partial<AlarmAskRow> & { to?: string } = {}) {
+  const row = { id: "h1", status: "delivered", payload: { message: "صحّيه", scheduled_at: "2026-12-20T05:00:00Z" }, ...init };
+  const owner = init.to ?? "u-ahmed";
+  const p: AlarmAnswerPort = {
+    get: async (id, u) => (id === row.id && u === owner ? row : null),
+    settle: async (id, u, from, to) => { if (id !== row.id || u !== owner || row.status !== from) return false; row.status = to; return true; },
+  };
+  const calls: Array<{ hour: number; minute: number; label: string }> = [];
+  const set = async (a: { hour: number; minute: number; label: string }) => { calls.push(a); return JSON.stringify({ status: "sent", devices: 1 }); };
+  return { row, p, calls, set };
+}
+const tomorrow = Date.parse("2026-12-19T20:00:00Z");
+
+Deno.test("alarm answer: yes sets it once on the recipient's own clock; a second yes does nothing", () => withFlags("1", "1", async () => {
+  const a = answers();
+  const r = await execAnswerMemberAlarm("u-ahmed", { id: "h1", accept: true }, a.p, "Africa/Cairo", a.set, tomorrow);
+  assert(r.startsWith("{"), r);
+  assertEquals(a.calls, [{ hour: 7, minute: 0, label: "صحّيه" }]);
+  assertEquals(a.row.status, "accepted");
+  assertStringIncludes(await execAnswerMemberAlarm("u-ahmed", { id: "h1", accept: true }, a.p, "Africa/Cairo", a.set, tomorrow), "اتقفل");
+  assertEquals(a.calls.length, 1);
+}));
+
+Deno.test("alarm answer: no declines and sets nothing; a different member cannot answer", () => withFlags("1", "1", async () => {
+  const a = answers();
+  assertStringIncludes(await execAnswerMemberAlarm("u-mama", { id: "h1", accept: true }, a.p, "Africa/Cairo", a.set, tomorrow), "مفيش طلب");
+  assertStringIncludes(await execAnswerMemberAlarm("u-ali", { id: "h1", accept: false }, a.p, "Africa/Cairo", a.set, tomorrow), "مفيش طلب");
+  assertEquals(a.row.status, "delivered");
+  await execAnswerMemberAlarm("u-ahmed", { id: "h1", accept: false }, a.p, "Africa/Cairo", a.set, tomorrow);
+  assertEquals(a.row.status, "declined");
+  assertEquals(a.calls.length, 0);
+}));
+
+Deno.test("alarm answer: a request whose time passed expires and is never set; a failed send reopens it; flags off refuse", async () => {
+  await withFlags("1", "1", async () => {
+    const a = answers();
+    assertStringIncludes(await execAnswerMemberAlarm("u-ahmed", { id: "h1", accept: true }, a.p, "Africa/Cairo", a.set, Date.parse("2026-12-20T05:00:01Z")), "عدّى");
+    assertEquals(a.row.status, "expired");
+    assertEquals(a.calls.length, 0);
+    const f = answers();
+    const bad = async () => JSON.stringify({ status: "fallback_to_inapp_reminder" });
+    assertStringIncludes(await execAnswerMemberAlarm("u-ahmed", { id: "h1", accept: true }, f.p, "Africa/Cairo", bad, tomorrow), "ماتظبطش");
+    assertEquals(f.row.status, "delivered");
+  });
+  await withFlags("1", "0", async () => {
+    const a = answers();
+    assertStringIncludes(await execAnswerMemberAlarm("u-ahmed", { id: "h1", accept: true }, a.p, "Africa/Cairo", a.set, tomorrow), "مرفوض");
+    assertEquals(a.row.status, "delivered");
+  });
+});
+
+Deno.test("alarm answer: wired (tool offered only with both flags, validator, mutating, hint)", async () => {
+  assert(CHAT_TOOLS.some((t) => t.name === "answer_member_alarm"));
+  assert(MUTATING_TOOLS.includes("answer_member_alarm"));
+  assertEquals((await validateTool("answer_member_alarm", { id: "x" }, null, freshContext("u"))).ok, false);
+  const offered = () => scopeToolsForSpecialist(CHAT_TOOLS, "family").some((t) => t.name === "answer_member_alarm");
+  await withFlags("1", "1", () => {
+    assert(offered());
+    assert(intentToolHints("اظبط منبه لأحمد ٧ الصبح").includes("remind_member"));
+    assertEquals(intentToolHints("ظبطلي منبه ٧").includes("remind_member"), false);
+  });
+  await withFlags("1", "0", () => assertEquals(offered(), false));
+  await withFlags("0", "1", () => assertEquals(offered(), false));
+});
+
+// ── 8.1: سؤال الربط بعد ميعاد لفرد تاني ──
+Deno.test("bind offer: one question for another member's appointment, none for own, ambiguous or flag off", async () => {
+  const { p } = port({ members: [mama, ahmed, ali, ali2] });
+  await withMesh("1", async () => {
+    const q = await appointmentBindOffer("u-mama", "أحمد", { title: "درس", timeLabel: "الخميس ٥" }, p);
+    assertStringIncludes(q, "أحمد عنده درس");
+    assertEquals(q.split("؟").length, 2); // سؤال واحد بس
+    assertEquals(await appointmentBindOffer("u-mama", null, { title: "بنك" }, p), "");
+    assertEquals(await appointmentBindOffer("u-mama", "ماما", { title: "بنك" }, p), "");
+    assertEquals(await appointmentBindOffer("u-mama", "علي", { title: "x" }, p), "");
+    assertEquals(await appointmentBindOffer("u-mama", "خالد", { title: "x" }, p), "");
+  });
+  await withMesh("0", async () => assertEquals(await appointmentBindOffer("u-mama", "أحمد", { title: "درس" }, p), ""));
+});
+
+Deno.test("remind_member intent: wider Egyptian and Gulf phrasings in, ordinary sentences out", () => withMesh("1", () => {
+  for (const m of [
+    "نبهي على سارة إن عندها درس الساعة ٥", "يا دادة ابقي فكري أحمد يكلم صاحبه بالليل", "ذكري أحمد يمر الصيدلية وهو راجع من الدوام",
+    "نبهي نورة تشحن جوالها قبل لا تنام", "قولي لماما متنساش الدوا بتاع الساعة ٦", "قولي لماما لا تنسى مفاتيحها قبل تطلع",
+    "فكّر أحمد بالدرس الساعة ٥", "قول لأحمد يفتكر الدرس",
+  ]) assert(intentToolHints(m).includes("remind_member"), m);
+  for (const m of ["فكرني بالدوا", "بفكر اشتري عربية", "ذكرى جوازنا امتى", "فكرني أشتري لبن الصبح", "خلّيني أعمل طلبية من مطعم الفلافل", "فكر في الموضوع"]) {
+    assertEquals(intentToolHints(m).includes("remind_member"), false, m);
+  }
+}));
