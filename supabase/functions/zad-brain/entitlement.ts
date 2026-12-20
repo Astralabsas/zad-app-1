@@ -9,6 +9,7 @@
 //
 // The classification is deliberately a regex and not a model call. Asking a model whether
 // a request is expensive costs a model call, which is the thing being rationed.
+import { type AdInvitation, adInvitation } from "../_shared/ssvAdPolicy.ts";
 
 /** What zad_entitlement_consume charges the request against. */
 export type EntitlementKind = "brain" | "scan" | "chat" | "voice";
@@ -135,7 +136,7 @@ export async function consume(
  * older server, and then it reads as the two-hour refill too.
  * `tz` is the account's market zone, so the time is the one on the customer's wall.
  */
-export function lockedReply(d: EntitlementDecision, tz = "UTC"): string {
+export function lockedReply(d: EntitlementDecision, tz = "UTC", ad?: AdInvitation): string {
   if (d.reason === "retry_limit") {
     return "الرسالة دي اتعادت كتير — اكتبها من جديد.";
   }
@@ -155,14 +156,21 @@ export function lockedReply(d: EntitlementDecision, tz = "UTC"): string {
   const weekly = d.next_weekly_free_at
     ? `واستشارتك الأسبوعية المجانية الجاية ${arabicDate(d.next_weekly_free_at, tz)}.`
     : "";
+  if (ad && !ad.show) {
+    // ZAD_SSV_ONLY_ADS: no ad invitation here (child / care); the limit and the refill time stay.
+    return [need + refill, "", "والاشتراك بيفتح زاد من غير الحد ده.", ...(weekly ? [weekly] : [])].join("\n");
+  }
   const lines = [
     need + refill,
     "",
-    "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات على طول، أو تشترك وتستخدم زاد من غير إعلانات.",
+    (ad?.badge ? `${ad.badge} — ` : "") +
+      "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات على طول، أو تشترك وتستخدم زاد من غير إعلانات.",
   ];
   if (weekly) lines.push(weekly);
   return lines.join("\n");
 }
+
+export { type AdInvitation, adInvitation };
 
 /** «محاولة واحدة»، «محاولتين»، «٣ محاولات»، «١١ محاولة» — the noun agrees with the count. */
 export function attempts(n: number): string {
