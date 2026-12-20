@@ -39,8 +39,8 @@ class ImagePickerCamera implements ReceiptCamera {
     : _picker = picker ?? ImagePicker();
 
   /// The camera for a meter's small LCD digits: 1024px / q70 smears them.
-  /// A 2048px q90 JPEG is about 1 MB, far under Groq's 4 MB base64 limit.
-  new sharp() : this(null, 2048, 90);
+  /// Not larger: image tokens grow with the area and the free tier caps them.
+  new sharp() : this(null, 1536, 85);
 
   final ImagePicker _picker;
 

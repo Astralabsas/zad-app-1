@@ -24,7 +24,7 @@ const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 function meterNumber(v: unknown): number | null {
   if (typeof v === "number") return v;
   if (typeof v !== "string") return null;
-  const t = v.trim().replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d))).replace(/[,٫]/g, ".");
+  const t = v.trim().replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d))).replace(/[,٫](?=\d$)/, ".");
   return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null;
 }
 
