@@ -10932,6 +10932,11 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String custodyMessageCoparent(String child) {
+    return 'ابعت للوالد التاني عن $child';
+  }
+
+  @override
   String get custodyWhichHome => 'مع أنهي بيت؟';
 
   @override
@@ -21239,6 +21244,11 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String custodyStopAsk(String child) {
     return 'تبي توقف جدول $child؟ بيوقف للبيتين.';
+  }
+
+  @override
+  String custodyMessageCoparent(String child) {
+    return 'أرسل للوالد الثاني عن $child';
   }
 
   @override

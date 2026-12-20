@@ -4863,6 +4863,7 @@
   "custodyDecline": "Decline",
   "custodyStop": "Stop the schedule",
   "custodyStopAsk": "Stop {child}'s schedule? It stops for both homes.",
+  "custodyMessageCoparent": "Message the other parent about {child}",
   "custodyWhichHome": "With which home?",
   "custodyChild": "Child",
   "custodyChildTyped": "I'll type the name",

@@ -10,3 +10,5 @@ create table public.zad_member_trait_verdicts (id uuid primary key default gen_r
 create table public.chat_messages (
   id uuid primary key default gen_random_uuid(), family_id uuid, sender_id text, message text not null,
   created_at timestamptz default now(), message_type text default 'TEXT', metadata text, voice_url text);
+-- 20261233160000_custody_message_flag: the flags table the view reads.
+create table if not exists public.zad_server_flags (key text primary key, enabled boolean not null default false);
