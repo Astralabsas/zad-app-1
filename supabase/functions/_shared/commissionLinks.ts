@@ -84,20 +84,21 @@ export function commissionAmazonUrl(raw: string, opts: CommerceOptions = {}): st
   if (cc === null && !AMAZON_SHORT.test(url.hostname)) return null;
   const env = opts.env ?? denoEnv;
   const customer = String(opts.country ?? "").toUpperCase();
-  if (!amazonDelivers(opts.country, withLegacy(env))) {
-    // بلد من غير متجر بيوصّله ولا تاج (تركيا، الإمارات…): متجره المحلي بيفضل زي ما هو من غير تاج، وأي متجر تاني
-    // (amazon.sa خصوصاً، مابيوصّلش) مايتبعتش له (المالك ٤/١٢).
-    if (cc !== null && cc === customer) {
-      url.protocol = "https:";
-      url.searchParams.delete("tag");
-      return url.toString();
-    }
-    return null;
-  }
-  const tag = cc && !url.username && !url.password && !url.port ? ownerTag(cc, env) : null;
+  const local = cc !== null && cc === customer;
+  const delivers = amazonDelivers(opts.country, withLegacy(env));
+  // متجر بلد العميل بتاجنا لو عندنا تاج ليه، حتى من غير AMAZON_DOMAIN_<CC>.
+  const tag = cc && (delivers || local) && !url.username && !url.password && !url.port ? ownerTag(cc, env) : null;
   if (tag) {
     url.protocol = "https:";
     url.searchParams.set("tag", tag);
+    return url.toString();
+  }
+  if (!delivers) {
+    // بلد من غير متجر بيوصّله ولا تاج (تركيا، الكويت…): متجره المحلي بيفضل زي ما هو من غير تاج، وأي متجر تاني
+    // (amazon.sa خصوصاً، مابيوصّلش) مايتبعتش له (المالك ٤/١٢).
+    if (!local) return null;
+    url.protocol = "https:";
+    url.searchParams.delete("tag");
     return url.toString();
   }
   const asin = /\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:[/?]|$)/.exec(url.pathname)?.[1];
