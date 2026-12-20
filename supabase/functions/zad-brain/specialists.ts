@@ -14,9 +14,12 @@ import { bareMoneyLog } from "./forcedLog.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { memberGoalsOn } from "./memberGoalApply.ts";
 import { affiliateBasketEnabled } from "./affiliateBasket.ts";
+import { travelCompareEnabled } from "../_shared/travelCompare.ts";
+import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { FAMILY_DAY_INTENT } from "./familyDayTool.ts";
 import { AWAY_COVER_ASKED, AWAY_COVER_INTENT, awayCoverEnabled } from "./awayCoverTool.ts";
+import { MANASIK_INTENT } from "./manasikGuide.ts";
 
 export type SpecialistId = "finance" | "pantry" | "pharmacy" | "family" | "home" | "general";
 
@@ -277,6 +280,24 @@ const LIMIT_AMOUNT = "([0-9٠-٩]|صفر|الف|الفين|مليون)";
 const PAYDAY_CYCLE_INTENT = /(ابد[اأ]|افتح|رتب|نبدا|نفتح).{0,25}(شهر جديد|دوره جديده|دوره ميزانيه|دوره الراتب)|دوره الميزانيه الجديده|(قبضت|قبضنا|المرتب نزل|الراتب نزل|نزل المرتب|نزل الراتب).{0,15}(بدري|قبل (ال)?(ميعاد|معاد|موعد))/;
 const FAMILY_COUNCIL_INTENT = /مجلس العيل|تصويت العيل|ناخد راي العيل|نحسم القرار|family council/;
 const DRIVER_TRIP_INTENT = /(ابعت|وجه|ارسل|قول).{0,20}(ل)?(لسائق|لسواق|سائق|سواق|شوفير)|(مشوار|توصيل|وصل).{0,25}(السائق|السواق|سواق|شوفير)|\bdriver\b/;
+// الجُمل العادية اللي الأداة ماكانتش بتتعرض فيها على الموديل، فالبوت يقول «مقدرش» (قياس ١٩/١٢ على ٢٥٦ جملة: التصويت ٤ من ٣٢،
+// والسواق ١٢ من ٣٢). بتعرض الأداة بس: الموديل هو اللي بيقرر، وحرّاس الادعاء (LIMIT_INTENT وغيره) زي ما هم. النص متطبّع.
+const OFFER_INTENTS: ReadonlyArray<readonly [string, RegExp]> = [
+  ["family_council", /تصويت|استفتا|(?:^|\s)[هن]*[ني]صوت|راي (ال)?(كل|عيل|عايل|عائل|جميع)|([ني]قرر|[ني]ختار)\S*.{0,20}(سوا|مع بعض|كلنا)|خل\S* .{0,15}ي(قرر|ختار)|قرار (جماعي|عيل|عائل|مشترك)|(جمع|اسال)\S* (ال)?(عيل|عايل|عائل|كل )/],
+  ["assign_driver_trip", /(?<!(راتب|مرتب|اجره|حساب|فلوس) (ال)?)(سواق|سائق|شوفير).{0,30}ي(روح|جيب|ودي|وصل|اخد|اخذ|مر|ستقبل|رجع|لف)|(ابعت|ارسل|وجه)\S* .{0,12}(سواق|سائق|شوفير)/],
+  ["set_monthly_limit", /سقف.{0,20}(صرف|مصاريف|مصروف|ميزاني|شهر|انفاق)|ليميت|حد (اقصي|اعلي|صرف|انفاق|للصرف|للمصاريف)|(مش|ما|لا)\S* .{0,12}([ان]صرف|تزيد|اتعد|نتعد)\S*.{0,15}(اكتر|اكثر|عن |ها)|(حدد|تحديد|ضبط|ظبط|ثبت)\S* .{0,12}ميزاني/],
+  ["start_new_budget_cycle", /(ابد[اي]|افتح|نفتح|نبدا|شغل|فعل|صفر|جدد)\S* .{0,25}((ال)?شهر (ال)?جديد|ميزانيه (ال)?(جديده|شهر)|دوره (ال)?(مصاريف|ميزانيه|جديده|راتب)|العداد|من (اول و)?جديد|(ميزاني|حساب)\S* .{0,6}(من |النهارد|اليوم|دلوقت|الحين))|شهر (مالي|ميزاني\S*) (ال)?جديد|(راتب|رواتب|مرتب|قبض|قبضت|معاش|فلوس (وصل|نزل|دخل|داخل|ج))\S*.{0,40}([ان]بد|[ان]بتد|بدايه|اطلق|شغل|فعل|افتح|صفر|ريست|ظبط\S* (ال)?ميزاني)|خلص\S* (ال)?شهر.{0,15}[ان]ب(دا|تد)|[اني]بد[اي].{0,40}استلام (ال)?(راتب|مرتب)|(ريست|ريسيت|ري ?سيت|reset|صفر|اعاده|[ان]عيد)\S* .{0,20}(ميزاني|عداد)|ميزاني\S* (شهري\S* )?جديد|(بلش|بدء|ابدا|افتح)\S* .{0,12}(شهر|دوره|صفحه)\S* .{0,12}جديد/],
+  ["plan_occasion", /(جهز|رتب|خطط|حتفل|[اني]عمل|ظبط|افكار|[ان]سوي|تجهيز|تزيين)\S* .{0,25}(حفل|سبوع|تخرج|نجاح|عيد ميلاد|خطوبه|مفاج)/],
+];
+// 9.5: حد غايب أو تعبان، ومين ياخد مكانه.
+const COVER_OFFER_INTENT = /(تعبان|عيان|مريض|مسافر|[هيت]سافر|غايب|(مش|مو) موجود|مشغول|في (ال)?(مستشفي|سفر)|(مش|ما) \S{0,2}(قادر|قدر))\S*.{0,40}((مين|منو|حد|احد) .{0,6}ي|من ي)(شيل|غطي|مسك|تولي|قوم|عمل|سوي|طبخ|غسل|جيب|خلص|ودي|نظف|ظبط|ساعد|كمل|روح|نزل|غلق|هتم|قدر)|وزع\S* .{0,12}شغل (ال)?بيت|(مين|من|حد|احد) .{0,6}ي\S+.{0,40}(بدال|بدل|مكان)/;
+// 7.4: كلمة سفر جنبها كلمة مقارنة (بعد normalize).
+const TRAVEL_COMPARE_INTENT =
+  /(طيران|تذكره|تذاكر|تذكرتين|تيكيت|فندق|فنادق|رحله|رحلات|رحلتين|حجز|حجوز|باكدج|سفر|عرضين|طيار|اوتيل|هوتيل).{0,80}(ارخص|اوفر|احسن|افضل|يوفر|اقل|قارن|ولا )|(قارن|ارخص|اوفر|احسن|افضل|اقل).{0,80}(طيران|تذكره|تذاكر|تذكرتين|تيكيت|فندق|فنادق|رحله|رحلات|رحلتين|حجز|حجوز|باكدج|سفر|عرضين|طيار|اوتيل|هوتيل)|(قارن|احسب)\S* .{0,25}(سعرين|اسعار)|(انهي|ايه|ايهم|اي|وش|شو|مين) .{0,12}(ارخص|اوفر|اقل سعر).{0,12}(دول|فيهم|بينهم|منهم|هدول)|(طيران|تذكره|تذاكر|تذكرتين|تيكيت|فندق|فنادق|رحله|رحلات|رحلتين|حجز|حجوز|باكدج|سفر|عرضين|طيار|اوتيل|هوتيل).{0,140}(ايهم|انهي|يستاهل|اختار|ناخ[دذ]|اضمن|اريح|رخيص)/;
+// 7.6: تكرار + ضيف/حط + قايمة، أو إيقاف/عرض الروتين (بعد normalize).
+const ROUTINE_DELEGATION_INTENT =
+  /(كل\s*(يوم|اسبوع|جمعه|سبت|احد|اتنين|اثنين|تلات|ثلاث|اربع|خميس)|يوميا|اسبوعيا).{0,60}(ضيف|اضف|حط|زود|جيب|اشتري).{0,60}(قايمه|قائمه|لستة|تسوق|للبيت)|(ضيف|اضف|حط|زود).{0,40}(كل\s*(يوم|اسبوع|جمعه|سبت|احد|اتنين|اثنين|تلات|ثلاث|اربع|خميس)|يوميا|اسبوعيا)|(وقف|الغي|الغاء|ايقاف).{0,10}(الروتين|الروتينات|روتين)|روتيناتي|روتيني/;
+  /(طيران|تذكره|تذاكر|تذكرتين|فندق|رحله|رحلتين|حجز|باكدج|سفر|عرضين|طياره|اوتيل).{0,80}(ارخص|اوفر|احسن|افضل|يوفر|اقل|قارن|ولا )|(قارن|ارخص|اوفر|احسن|افضل|اقل).{0,80}(طيران|تذكره|تذاكر|تذكرتين|فندق|رحله|رحلتين|حجز|باكدج|سفر|عرضين|طياره|اوتيل)|قارن\S* .{0,25}(سعرين|فنادق|رحلات)/;
 const AFFILIATE_BASKET_INTENT = /(سله|سلة|لينكات|روابط).{0,25}(التسوق|الشرا|الطلبات|امازون|شي ان)|(جيب|جهز|ابعت).{0,20}روابط (الطلبات|النواقص)|affiliate basket|shopping basket/;
 // 5.12: تسجيل قراءة السكر وسياق الوجبة — يستبعد «سكر ٢ كيلو» في البقالة.
 const GLUCOSE_LOG_INTENT = /(قست|قياس|سجل|سجلي|تحليل)\s*(ال)?سكر(?!(?:\s*[0-9٠-٩]+\s*(كيلو|كجم|جم|جرام|كيس)))|سكر[يك]?\s*(صايم|فاطر|قبل الاكل|بعد الاكل|قبل النوم|\d{2,3}\b(?!\s*(كيلو|جنيه|ريال|درهم|دينار|ليره)))|\b(blood sugar|glucose reading|glucose)\b.*\d|\bmg\s*\/?\s*dl\b|\bmmol\s*\/?\s*l\b/;
@@ -421,10 +442,16 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (CASH_SPEND_INTENT.test(norm)) tools.push("log_cash_spend");
   if (LIMIT_INTENT.test(norm)) tools.push("set_monthly_limit");
   if (PAYDAY_CYCLE_INTENT.test(norm)) tools.push("start_new_budget_cycle");
+  // «اه» أو «اللي بعده» بعد ما زاد عرض المناسك أو قال خطوة.
+  if (MANASIK_INTENT.test(norm) || (/المناسك|(العمره|الحج)، خطوه/.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8)) tools.push("manasik_step");
   if (FAMILY_COUNCIL_INTENT.test(norm)) tools.push("family_council");
   if (DRIVER_TRIP_INTENT.test(norm)) tools.push("assign_driver_trip");
+  for (const [tool, intent] of OFFER_INTENTS) if (intent.test(norm)) tools.push(tool);
+  if (awayCoverEnabled() && COVER_OFFER_INTENT.test(norm)) tools.push("cover_for_away");
   if (familyMeshEnabled() && FAMILY_DAY_INTENT.test(norm)) tools.push("plan_family_day");
   if (awayCoverEnabled() && (AWAY_COVER_INTENT.test(norm) || (AWAY_COVER_ASKED.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8))) tools.push("cover_for_away");
+  if (travelCompareEnabled() && TRAVEL_COMPARE_INTENT.test(norm)) tools.push("compare_travel");
+  if (routineDelegationEnabled() && ROUTINE_DELEGATION_INTENT.test(norm)) tools.push("delegate_routine");
   if (affiliateBasketEnabled() && AFFILIATE_BASKET_INTENT.test(norm)) tools.push("build_affiliate_basket");
   if (CATEGORY_CAP_INTENT.test(norm)) tools.push("set_category_budget");
   if (MEDICINE_ADD_INTENT.test(norm)) tools.push("add_pharmacy_item");
@@ -625,6 +652,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "suggest_recipes", "area_trends", "plan_gathering", "add_gathering_to_list",
     "answer_same_product", "restock_on_budget", "plan_menu", "plan_gathering_time", "decide_restock",
     "build_affiliate_basket",
+    "compare_travel", "delegate_routine",
   ],
   pharmacy: [
     "add_pharmacy_item", "update_pharmacy_item", "delete_pharmacy_item",
@@ -714,7 +742,9 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
   const awayOn = awayCoverEnabled();
   const meshOn = familyMeshEnabled();
   const visible = (t: T) => (basketOn || t.name !== "build_affiliate_basket") && (awayOn || t.name !== "cover_for_away") &&
-    (meshOn || t.name !== "plan_family_day");
+    (meshOn || t.name !== "plan_family_day") &&
+    (travelCompareEnabled() || t.name !== "compare_travel") &&
+    (routineDelegationEnabled() || t.name !== "delegate_routine");
   if (specialist === "general") {
     const core = new Set([...GENERAL_CORE_TOOLS, ...extra]);
     return tools.filter((t) => core.has(t.name) && visible(t));

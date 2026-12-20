@@ -5,7 +5,7 @@ export type CityState = {
   line: string | null;
 };
 
-function normalizeCity(city: string): string {
+export function normalizeCity(city: string): string {
   let c = String(city ?? "")
     .trim()
     .toLowerCase()

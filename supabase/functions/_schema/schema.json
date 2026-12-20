@@ -952,6 +952,22 @@
     "updated_at",
     "weight"
   ],
+  "zad_routine_delegations": [
+    "config",
+    "created_at",
+    "enabled",
+    "family_id",
+    "id",
+    "last_run_at",
+    "requires_confirm",
+    "revoked_at",
+    "rule_kind",
+    "schedule_cron",
+    "scope",
+    "title",
+    "updated_at",
+    "user_id"
+  ],
   "zad_round_trace": [
     "created_at",
     "duration_ms",

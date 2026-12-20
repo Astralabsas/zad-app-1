@@ -919,6 +919,20 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // 4.19: دليل العمرة والحج، نص ثابت خطوة بخطوة.
+    name: "manasik_step",
+    description:
+      "خطوات العمرة أو الحج بنص ثابت متراجع. نادها لما العميل يسأل عن المناسك أو يقول «اللي بعده» وسط الخطوات، وانقل النص زي ما هو من غير ما تزوّد أحكام من عندك.",
+    input_schema: {
+      type: "object",
+      properties: {
+        kind: { type: "string", enum: ["umrah", "hajj"] },
+        step: { description: "رقم الخطوة من 1، أو all لكل الخطوات" },
+      },
+      required: ["kind"],
+    },
+  },
+  {
     name: "family_council",
     description:
       "مجلس العيلة لقرار مشترك: list يعرض الجلسات ورأي العميل، open يفتح جلسة، vote يسجّل رأي العميل نفسه بس، " +
@@ -968,6 +982,64 @@ export const CHAT_TOOLS: ToolDef[] = [
       type: "object",
       properties: { day: { type: "string", description: "اليوم YYYY-MM-DD" } },
       required: ["day"],
+    },
+  },
+  {
+    // 7.4 (ZAD_TRAVEL_COMPARE): «لقيت تذكرتين، أنهي أوفر؟».
+    name: "compare_travel",
+    description:
+      "مقارنة عروض سفر العميل جابها بنفسه (طيران أو فندق أو مواصلات): بيحسب الإجمالي بالضرايب والشنط لكل المسافرين ويرتّب من الأرخص. " +
+      "الأسعار لازم تكون من كلام العميل أو صورة بعتها، **ممنوع تخمّن أو تكمّل سعر من عندك**. لو عدد المسافرين أو الليالي مش معروف اسأله الأول. مابيحجزش. للبالغين بس.",
+    input_schema: {
+      type: "object",
+      properties: {
+        currency: { type: "string", description: "كود العملة مثل EGP أو SAR" },
+        adults: { type: "number" },
+        children: { type: "number" },
+        infants: { type: "number", description: "رضّع تحت سنتين" },
+        nights: { type: "number", description: "عدد الليالي (مطلوب مع الفنادق)" },
+        options: {
+          type: "array",
+          description: "من عرضين لعشرة",
+          items: {
+            type: "object",
+            properties: {
+              category: { type: "string", enum: ["flight", "hotel", "local_transport"] },
+              provider: { type: "string", description: "الشركة أو الفندق" },
+              title: { type: "string" },
+              base_price: { type: "number", description: "الطيران: للفرد. الفندق: لليلة. المواصلات: للمشوار" },
+              taxes_and_fees: { type: "number", description: "الطيران: للفرد. غيره: للإجمالي" },
+              extra_fees: { type: "number", description: "شنط أو كراسي" },
+              currency: { type: "string" },
+              stops: { type: "number" },
+              free_cancellation: { type: "boolean" },
+            },
+            required: ["category", "provider", "base_price"],
+          },
+        },
+      },
+      required: ["options"],
+    },
+  },
+  {
+    // 7.6 (ZAD_ROUTINE_DELEGATION): «كل جمعة ضيف العيش والبن للقايمة لوحدك».
+    name: "delegate_routine",
+    description:
+      "روتين تسوق متكرر العميل طلبه بنفسه في رسالته («كل جمعة ضيف العيش والبن للقايمة»): زاد بيضيف الأصناف للقايمة لوحده في اليوم والساعة دول لحد ما العميل يقول وقّف. " +
+      "action=create بيسجّل (items من كلامه بس، weekday يوم الأسبوع أو daily، hour ساعة بتوقيته)، list بيعرض الشغال، stop بيوقف (rule_id لو عنده أكتر من واحد). " +
+      "تسوق متكرر بس: **ممنوع** فلوس أو فواتير أو صحة أو دوا. ماتسجّلش من غير ما العميل يطلب التكرار صراحةً. للبالغين بس.",
+    input_schema: {
+      type: "object",
+      properties: {
+        action: { type: "string", enum: ["create", "list", "stop"] },
+        items: { type: "array", items: { type: "string" }, description: "من ١ لـ١٠ أصناف" },
+        weekday: { type: "string", enum: ["sun", "mon", "tue", "wed", "thu", "fri", "sat", "daily"] },
+        hour: { type: "number", description: "الساعة بتوقيت العميل ٠-٢٣ (الافتراضي ٩)" },
+        rule_id: { type: "string", description: "للإيقاف لو فيه أكتر من روتين" },
+        rule_kind: { type: "string", description: "recurring_staple بس" },
+        scope: { type: "string", description: "shopping بس" },
+      },
+      required: ["action"],
     },
   },
   {
