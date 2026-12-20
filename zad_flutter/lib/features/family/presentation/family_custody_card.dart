@@ -18,8 +18,10 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/period/market_calendar.dart';
+import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/family/data/custody_remote.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
 /// The card. Draws nothing without an answer, or with nothing to show.
@@ -172,6 +174,16 @@ class _CardState extends ConsumerState<FamilyCustodyCard> {
     );
   }
 
+  /// The words go in زاد's composer; the person finishes and sends them.
+  void _message(String name) {
+    ref
+        .read(chatPrefillProvider.notifier)
+        .offer('${context.l10n.custodyMessageCoparent(name)}:');
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => ZadSlots.chatScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(familyCustodyProvider).value;
@@ -258,6 +270,8 @@ class _CardState extends ConsumerState<FamilyCustodyCard> {
                   ],
                 ),
             ],
+            if (data.canMessage && active != null)
+              button(l.custodyMessageCoparent(name), () => _message(name)),
             if (child.canDelegate && active != null)
               button(l.custodyDelegate, () => unawaited(_delegate(child))),
             if (pending != null) ...<Widget>[

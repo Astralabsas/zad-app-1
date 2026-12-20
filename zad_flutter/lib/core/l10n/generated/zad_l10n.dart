@@ -18086,6 +18086,12 @@ abstract class ZadL10n {
   /// **'توقف جدول {child}؟ هيقف للبيتين.'**
   String custodyStopAsk(String child);
 
+  /// No description provided for @custodyMessageCoparent.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت للوالد التاني عن {child}'**
+  String custodyMessageCoparent(String child);
+
   /// No description provided for @custodyWhichHome.
   ///
   /// In ar, this message translates to:

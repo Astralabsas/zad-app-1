@@ -1702,6 +1702,7 @@
   "custodyDecline": "ارفض",
   "custodyStop": "وقّف الجدول",
   "custodyStopAsk": "تبي توقف جدول {child}؟ بيوقف للبيتين.",
+  "custodyMessageCoparent": "أرسل للوالد الثاني عن {child}",
   "custodyWhichHome": "مع أي بيت؟",
   "custodyChild": "الطفل",
   "custodyChildTyped": "بكتب الاسم",

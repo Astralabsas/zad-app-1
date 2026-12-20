@@ -9961,6 +9961,14 @@
       }
     }
   },
+  "custodyMessageCoparent": "ابعت للوالد التاني عن {child}",
+  "@custodyMessageCoparent": {
+    "placeholders": {
+      "child": {
+        "type": "String"
+      }
+    }
+  },
   "custodyWhichHome": "مع أنهي بيت؟",
   "custodyChild": "الطفل",
   "custodyChildTyped": "هكتب الاسم",
