@@ -188,7 +188,7 @@ Deno.test("9.4 thanks: the one who did the house work is named, not last week's,
     ((await morningFacts(fakeSb(t), "u", LOCAL)).family_time as { line: string; thanks?: { name: string; done: number } });
   const before = Deno.env.get("ZAD_FAMILY_THANKS");
   try {
-    Deno.env.delete("ZAD_FAMILY_THANKS");
+    Deno.env.set("ZAD_FAMILY_THANKS", "0");
     assertEquals((await thanks(tables)).thanks, undefined);
     Deno.env.set("ZAD_FAMILY_THANKS", "1");
     const t = await thanks(tables);

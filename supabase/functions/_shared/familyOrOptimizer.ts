@@ -244,7 +244,8 @@ function compatibleEscorts(
 }
 
 function getTaskParticipants(task: FamilyOrTask, members: readonly MeshMember[]): MeshMember[] {
-  const ids = new Set<string>([task.ownerUserId, ...(task.participantUserIds ?? [])]);
+  // participantUserIds متحدد = هما بس (فاضي = ولا حد)؛ مش متحدد = صاحب المهمة.
+  const ids = new Set<string>(task.participantUserIds ?? [task.ownerUserId]);
   return members.filter((m) => ids.has(m.userId));
 }
 
@@ -254,8 +255,8 @@ function violatesProtectedLifeBlock(
   endMin: number,
   participants: readonly MeshMember[],
 ): { violated: boolean; reasonAr: string | null } {
-  // Emergency health overrides rest/study blocks; non-emergency outings must respect them.
-  if (task.priorityTier === "emergency_health") return { violated: false, reasonAr: null };
+  // Emergencies and fixed medical appointments win over rest/study blocks: a nap never postpones the doctor.
+  if (task.priorityTier === "emergency_health" || task.priorityTier === "fixed_critical") return { violated: false, reasonAr: null };
   for (const m of participants) {
     const profile: MemberLifeProfile = resolveMemberLifeProfile(m);
     const blocks = profile.energyWindow?.protectedBlocks ?? [];
@@ -283,7 +284,8 @@ function violatesProtectedLifeBlock(
   return { violated: false, reasonAr: null };
 }
 
-function energyPeakMatches(peak: "morning" | "afternoon" | "evening", startMin: number): boolean {
+function energyPeakMatches(peak: "morning" | "afternoon" | "evening" | undefined, startMin: number): boolean {
+  if (!peak) return false;
   if (peak === "morning") return startMin >= 360 && startMin < 720;
   if (peak === "afternoon") return startMin >= 720 && startMin < 1020;
   return startMin >= 1020 && startMin < 1380;

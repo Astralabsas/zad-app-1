@@ -3625,6 +3625,15 @@ class ZadL10nAr extends ZadL10n {
   String get homeTourButton => 'جولة';
 
   @override
+  String get tourVideo => 'فيديو عن زاد';
+
+  @override
+  String get tourVideoBody => 'دقيقة بالصورة والصوت: زاد بيعمل إيه في بيتك';
+
+  @override
+  String get tourVideoFailed => 'الفيديو مااشتغلش على الموبايل ده';
+
+  @override
   String get profileTourSubtitle => 'لفّة سريعة على كل حتة في التطبيق';
 
   @override
@@ -17041,6 +17050,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chefAsk => 'اسأل الشيف عن هالوصفة';
+
+  @override
+  String get tourVideoBody => 'دقيقة بالصورة والصوت: وش يسوي زاد في بيتك';
+
+  @override
+  String get tourVideoFailed => 'الفيديو ما اشتغل على هذا الجوال';
 
   @override
   String get tourDone => 'يلّا نبدأ';

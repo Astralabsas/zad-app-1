@@ -4459,6 +4459,8 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       const next = nextFlyer(entries, (reads ?? []) as FlyerReadRow[], new Date());
       if (!next) {
+        // محل بيقع في القايمة كل يوم كان بيفضل ساكت طول ما غيره اتقرا.
+        console.log("[deals_flyers_run] nothing due", JSON.stringify(sites));
         return new Response(JSON.stringify({ ok: true, sites, read: null, pending: 0 }), { headers: CORS_HEADERS });
       }
       const reply = await callCoreIntel("official_flyers", { pdf_url: next.pdf_url, label: next.label }, "deals_flyers_run", 110_000);
@@ -5061,8 +5063,8 @@ async function handleRequest(req: Request): Promise<Response> {
         compose: async (system, user) =>
           (await callModel({ model: MODEL_ROUTINE, system, tools: [], history: [{ role: "user", text: user }], maxTokens: 500 })).text,
         pushDevice: (userId, title, text, data, dataOnly) => pushToDevice(sbMoments, userId, title, text, data, dataOnly, false),
-        pushTelegram: (userId, title, text, voice, moment, speech, emotion, doseId) =>
-          pushToTelegram(userId, title, text, fetch, undefined, voice, moment, speech, emotion, doseId, undefined, undefined, undefined, undefined, true),
+        pushTelegram: (userId, title, text, voice, moment, speech, emotion, doseId, links) =>
+          pushToTelegram(userId, title, text, fetch, undefined, voice, moment, speech, emotion, doseId, undefined, links, undefined, undefined, true),
       });
       console.log(`[voice_moments] sent=${summary.sent} skipped=${summary.skipped} failed=${summary.failed}`);
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
@@ -5730,7 +5732,7 @@ async function handleRequest(req: Request): Promise<Response> {
         compose: async (system, user) =>
           (await callModel({ model: MODEL_ROUTINE, system, tools: [], history: [{ role: "user", text: user }], maxTokens: 500 })).text,
         pushDevice: (userId, title, text, data, dataOnly) => pushToDevice(sbPlace, userId, title, text, data, dataOnly, false),
-        pushTelegram: (userId, title, text, voice, m, speech, emotion, doseId) => pushToTelegram(userId, title, text, fetch, undefined, voice, m, speech, emotion, doseId, undefined, undefined, undefined, undefined, true),
+        pushTelegram: (userId, title, text, voice, m, speech, emotion, doseId, links) => pushToTelegram(userId, title, text, fetch, undefined, voice, m, speech, emotion, doseId, undefined, links, undefined, undefined, true),
       }, 5, placeUserId);
       return new Response(JSON.stringify({ ok: true, status: "processed", ...outing, ...summary }), { headers: CORS_HEADERS });
     }
@@ -5814,7 +5816,7 @@ async function handleRequest(req: Request): Promise<Response> {
         compose: async (system, user) =>
           (await callModel({ model: MODEL_ROUTINE, system, tools: [], history: [{ role: "user", text: user }], maxTokens: 500 })).text,
         pushDevice: (userId, title, text, data, dataOnly) => pushToDevice(sbEvent, userId, title, text, data, dataOnly, false),
-        pushTelegram: (userId, title, text, voice, m, speech, emotion, doseId) => pushToTelegram(userId, title, text, fetch, undefined, voice, m, speech, emotion, doseId, undefined, undefined, undefined, undefined, true),
+        pushTelegram: (userId, title, text, voice, m, speech, emotion, doseId, links) => pushToTelegram(userId, title, text, fetch, undefined, voice, m, speech, emotion, doseId, undefined, links, undefined, undefined, true),
       }, 5, eventUserId);
       return new Response(JSON.stringify({ ok: true, status: "processed", ...summary }), { headers: CORS_HEADERS });
     }

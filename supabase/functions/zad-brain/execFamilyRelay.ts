@@ -26,12 +26,17 @@ export interface RelayPort {
   pantryRows(ownerId: string): Promise<PantryRow[]>;
   /** رسايل التوجيه اللي المرسل بعتها في آخر ٢٤ ساعة. */
   dailyCount(memberId: string, sinceIso: string): Promise<number>;
+  /** أعضاء البيت نفسه: «ابعت للعيلة» ماتوصلش لبيت تاني العميل عضو فيه. */
+  homeMemberIds(familyId: string): Promise<string[]>;
   /** رسالة مفاجأة: إشعار للشخص لوحده، مش في شات العيلة. null = وصلت. */
   insertPrivate(row: { to_user: string; sender_id: string; title: string; message: string }): Promise<string | null>;
   insertMessage(row: { family_id: string; sender_id: string; message: string; metadata: string }): Promise<string | null>;
   sendTelegram(chatId: number, text: string): Promise<void>;
 }
 
+const NOT_IN_FAMILY = "العميل مش في عيلة على زاد — الأداة دي للعيلات بس.";
+const ALONE = "alone: مفيش حد تاني دخل عيلة العميل على زاد لسه — قول له إن الرسالة ماتبعتتش، ويبعت لهم دعوة من صفحة «عيلتي».";
+const NO_KIDS = "no_kids: مفيش فرد متسجل كابن أو بنت — اسأل العميل يقول أسماءهم، ومتخمّنش.";
 const NOT_ALLOWED_PANTRY = "not_allowed: الشريك ماوافقش على مشاركة المخزون — قول للعميل إن ده مش متاح، ومتخمّنش.";
 
 function describe(r: PartnerResolution): string {
@@ -57,14 +62,46 @@ export function spoilsSurprise(text: string, names: readonly (string | null | un
     ["عيد ميلاد ", "عيد ميلاد ل", "مفاجاه ", "مفاجاه ل", "سربرايز ل"].some((p) => t.includes(`${p}${n} `)));
 }
 
+/** «العيلة»، «أفراد الأسرة»، «كلهم»: البيت كله، مش فرد اسمه كده. «أولادي» = الولاد بس. */
+function groupOf(to: string): "all" | "kids" | null {
+  const t = plain(to).replace(/^ل(?=ل|كل|ا)/, "").replace(/^ل(?=[\u0621-\u064A]{4})/, "ال");
+  if (/^((كل|جميع) )?((افراد|اعضاء|ناس|اهل) )?(ال)?((عيل|عايل|عائل|اسر)(ه|تي|تنا)|بيت(ي|نا)?)( كلها| كله| كلهم)?$/.test(t)) return "all";
+  if (/^(ال)?(كل|جميع)(هم|نا)?$|^اهلي( كلهم)?$|^(everyone|everybody|all|family|the family|whole family)$/.test(t)) return "all";
+  if (/^(كل )?(ال)?(اولاد|ولاد|عيال|اطفال)(ي|نا)?( كلهم)?$|^(the |my )?(kids|children)$/.test(t)) return "kids";
+  return null;
+}
+
+const isKid = (p: FamilyPartner) =>
+  [p.relation, p.role, p.householdRole].some((r) => ["son", "daughter", "child", "kid"].includes((r ?? "").toLowerCase()));
+
+/** الأسماء في to: بفاصلة، أو «أحمد وموني» لو كل جزء منهم فرد معروف («وليد» اسم واحد). */
+function splitNames(to: string, partners: readonly FamilyPartner[]): string[] {
+  return to.split(/[،,]/).map((x) => x.trim()).filter(Boolean).flatMap((part) => {
+    const bits = part.split(/\s+و\s*(?=\S)/).map((x) => x.trim()).filter(Boolean);
+    return bits.length > 1 && bits.every((b) => resolvePartner(partners, b).kind === "ok") ? bits : [part];
+  });
+}
+
 export async function execFamilyRelay(
   name: string, userId: string, input: any, port: RelayPort, now = Date.now(),
 ): Promise<string | undefined> {
-  const names = name === "relay_to_partner" && typeof input?.to === "string"
-    ? [...new Set(input.to.split(/[،,]/).map((s: string) => s.trim()).filter(Boolean) as string[])]
-    : [];
-  if (names.length < 2) return await relayOne(name, userId, input, port, now);
-  if (names.length > 6) return "مرفوض: ٦ أشخاص في المرة بالكتير.";
+  let targets: Array<{ to: string; partner?: FamilyPartner }> = [];
+  if (name === "relay_to_partner" && typeof input?.to === "string") {
+    const partners = await port.partners(userId);
+    const group = groupOf(input.to);
+    if (group) {
+      const me = await port.sender(userId);
+      if (!me) return NOT_IN_FAMILY;
+      const home = new Set(await port.homeMemberIds(me.familyId));
+      const people = partners.filter((p) => home.has(p.memberId) && (group === "all" || isKid(p)));
+      if (people.length === 0) return group === "kids" ? NO_KIDS : ALONE;
+      targets = people.map((p) => ({ to: p.label ?? p.alias ?? "فرد من العيلة", partner: p }));
+    } else {
+      targets = [...new Set(splitNames(input.to, partners))].map((to) => ({ to }));
+      if (targets.length > 6) return "مرفوض: ٦ أشخاص في المرة بالكتير.";
+    }
+  }
+  if (targets.length < 2 && !targets[0]?.partner) return await relayOne(name, userId, { ...input, to: targets[0]?.to ?? input?.to }, port, now);
   const sent: string[] = [];
   const failed: Array<[string, string]> = [];
   // شات العيلة واحد للكل: الرسالة بتنزل فيه مرة واحدة (كل إدخال بيبعت إشعار لكل العيلة).
@@ -78,8 +115,8 @@ export async function execFamilyRelay(
       return err;
     },
   };
-  for (const to of names) {
-    const r = await relayOne(name, userId, { ...input, to }, once, now) ?? "";
+  for (const { to, partner } of targets) {
+    const r = await relayOne(name, userId, { ...input, to }, once, now, partner) ?? "";
     if (r.startsWith("sent")) sent.push(to);
     else failed.push([to, r]);
   }
@@ -88,12 +125,12 @@ export async function execFamilyRelay(
 }
 
 async function relayOne(
-  name: string, userId: string, input: any, port: RelayPort, now: number,
+  name: string, userId: string, input: any, port: RelayPort, now: number, known?: FamilyPartner,
 ): Promise<string | undefined> {
   if (name !== "relay_to_partner" && name !== "ask_partner_pantry") return undefined;
   const me = await port.sender(userId);
-  if (!me) return "العميل مش في عيلة على زاد — الأداة دي للعيلات بس.";
-  const resolution = resolvePartner(
+  if (!me) return NOT_IN_FAMILY;
+  const resolution: PartnerResolution = known ? { kind: "ok", partner: known } : resolvePartner(
     await port.partners(userId), typeof input?.to === "string" ? input.to : "", port.speakerRole ? await port.speakerRole(userId) : null,
   );
 
@@ -155,6 +192,8 @@ export function relayFailureReply(result: string): string | null {
     const names = /\((.+?)\)/.exec(result)?.[1] ?? "";
     return `الرسالة **لسه مااتبعتتش**: تقصد مين${names ? ` — ${names}` : ""}؟`;
   }
+  if (result.startsWith("alone")) return "الرسالة **لسه مااتبعتتش**: مفيش حد من عيلتك دخل زاد لسه. ابعتلهم دعوة من صفحة «عيلتي»، وأول ما يدخلوا أوصّلهم أي رسالة.";
+  if (result.startsWith("no_kids")) return "الرسالة **لسه مااتبعتتش**: مش عارف مين ولادك على زاد. قولّي أساميهم زي ما هي في العيلة.";
   if (result.startsWith("no_partner")) return "الرسالة **لسه مااتبعتتش**: مش لاقي الشخص ده في عيلتك على زاد. قولّي اسمه زي ما هو مكتوب في العيلة.";
   if (result.startsWith("calmer")) {
     return `الرسالة **لسه مااتبعتتش**: الكلام ممكن يجرح. أبعتها كده: «${/«(.+?)»/.exec(result)?.[1] ?? ""}»، ولا زي ما كتبتها، ولا ألغيها؟`;
@@ -247,6 +286,10 @@ export function supabaseRelayPort(sb: SupabaseClient): RelayPort {
           chatId: r.chat_id === null ? null : Number(r.chat_id),
         };
       });
+    },
+    async homeMemberIds(familyId) {
+      const { data } = await sb.from("family_members").select("id").eq("family_id", familyId);
+      return ((data ?? []) as Array<{ id: string }>).map((m) => m.id);
     },
     async speakerRole(userId) {
       const { data } = await sb.from("zad_customer_profile").select("household_role").eq("user_id", userId).maybeSingle();

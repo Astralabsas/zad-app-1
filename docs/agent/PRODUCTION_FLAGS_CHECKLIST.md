@@ -2,6 +2,8 @@
 
 > Grounded audit of all runtime Edge Function flags (`Deno.env.get`), database kill-switches (`public.zad_kill_switches`), and Flutter compile-time flags (`--dart-define`). All flags below default to **OFF** unless explicitly noted.
 
+**Since 2026-12-20 new switches live in `supabase/functions/_shared/switches.ts`**, because the project is at the 100-secret limit. Change a line there and merge; a secret with the same name still wins. On there: `ZAD_FAMILY_MESH`, `ZAD_FAMILY_THANKS`. Migration `20261233190000` turned on the database flags `family_mesh` and `family_council`.
+
 ---
 
 ## 1. Flag Inventory & Exact Activation Prerequisites
@@ -28,7 +30,7 @@
 | `ZAD_MEMORY_PROPOSAL` | Status Check | *Not wired in current codebase* | N/A | Currently not referenced in `supabase/functions/` or `zad_flutter/lib/`. Use `zad_memory_pending` (sensitive confirmation flow) + `ZAD_HYBRID_MEMORY` / `ZAD_FACT_INFERENCE` instead until a dedicated proposal flag is introduced. |
 | `reactions` | DB (`public.zad_kill_switches`) | `key = 'reactions' AND enabled = true` | OFF | Migrations `20261123150000_job_queue.sql` & `20261232070000_reactions.sql` (`zad_reaction_queue`, `zad_reactions_run()`). |
 | `ZAD_NATIVE_ALARM` | Edge + Flutter (`nativeAlarm.ts`, `zad_flutter/lib/shared/alerts/data/native_alarm.dart`) | Edge `=== "1"`, Flutter `bool.fromEnvironment` | OFF | Android `SET_ALARM` receiver shipped in APK; keep Edge `0` until minimum app version supports native alarm payload. |
-| `ZAD_FAMILY_MESH` | Edge (`execFamilyRelay.ts`, `_shared/familyAgentMesh.ts`) | `=== "1"` | OFF | Holds a hurtful relay message and offers a calmer wording; the sender chooses. Also opens `plan_family_day` (`familyDayTool.ts`): reads the caller's own appointments and the house driver's trips for one day, says what clashes and suggests an order; it changes nothing. |
+| `ZAD_FAMILY_MESH` | Edge (`execFamilyRelay.ts`, `_shared/familyAgentMesh.ts`) | `=== "1"` | OFF | Holds a hurtful relay message and offers a calmer wording; the sender chooses. Also opens `plan_family_day` (`familyDayTool.ts`): reads the caller's own appointments and the house driver's trips for one day, says what clashes and suggests an order; it changes nothing. It keeps outings out of the caller's own sleep and dose times, the children's lessons (admin only), and another adult's sleep only if that adult turned on `share_rest`. |
 | `ZAD_TRAVEL_COMPARE` | Edge (`zad-brain/travelCompareTool.ts`, `specialists.ts`) | `"1"` / `"true"` | OFF | `compare_travel` ranks travel offers the customer typed or photographed, by all-in total; no live prices, no booking; blocked for child accounts; `travelCompareTool_test.ts` green |
 | `ZAD_ROUTINE_DELEGATION` | Edge (`zad-brain/routineDelegationTool.ts`, `_shared/routineDelegation.ts`, `specialists.ts`, hourly `run_wake_suggestions`) | `"1"` / `"true"` | OFF | `delegate_routine` create/list/stop for daily or weekly shopping items only (max 5 rules, 10 items); hourly runner adds items once per rule, item and local day through `zad_commit_intent` and sends one line via the attention cap; blocked for child accounts; needs migration 20261233050000 applied; `routineDelegationTool_test.ts` green |
 | `ZAD_FAMILY_THANKS` | Edge (`zad-brain/voiceMoments.ts`) | `=== "1"` | OFF | The greeting before the weekend names one member who finished 3+ chores that week. Never the reader, never the same person two weeks running. |

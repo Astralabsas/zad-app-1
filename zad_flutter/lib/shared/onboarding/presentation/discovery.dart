@@ -16,6 +16,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/onboarding/presentation/explainer_video.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -116,6 +117,7 @@ class _Tour extends ConsumerWidget {
       children: <Widget>[
         _title(l.discTourTitle),
         const SizedBox(height: ZadSpacing.md),
+        card(ZadIconArt.sun, l.tourVideo, l.tourVideoBody, showExplainerVideo),
         // «جرّب» on the chat card just closes: the box is right there.
         card(ZadIconArt.brain, l.discTourChat, l.discTourChatBody, null),
         card(

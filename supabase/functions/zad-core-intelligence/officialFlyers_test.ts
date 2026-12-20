@@ -90,3 +90,22 @@ Deno.test("imageEntries: matching urls only, deduped, other hosts ignored; siteF
   assertEquals(siteForPdf(ok)?.store, "سبينيس");
   assertEquals(siteForPdf("https://evil.com/media/offers/1234567890123.jpg"), null);
 });
+
+Deno.test("a store whose flyers are plain links: title before the link, relative path, its own folder only", () => {
+  const farm = OFFICIAL_FLYER_SITES.find((s) => s.store === "أسواق المزرعة")!;
+  // شكل الصفحة الحقيقية (٢٠/١٢).
+  const card = (title: string, href: string) => `<p class="text-center">
+    <span id="ctl00_ContentPlaceHolder1_Repeater_Offers_ctl00_Label_Title">${title}</span> </p> </div>
+    <a id="ctl00_HyperLink" class="view-link" aria-label="view" href="${href}" target="_blank">المزيد</a>`;
+  const html = card("الرياض - المنطقة الشرقية -المنطقة الغربية - الجنوبية - عرعر", "../../PDF/Offers/Ar/730Kingdom-LQ.pdf") +
+    card("ابها - جازان - نجران", "../../PDF/Offers/Ar/610Kingdom-LQ.pdf") +
+    card("مكرر", "../../PDF/Offers/Ar/610Kingdom-LQ.pdf") +
+    card("غريب", "https://evil.example/PDF/Offers/Ar/1.pdf") + card("كتالوج", "../../PDF/Careers/cv.pdf");
+  const got = brochureEntries(html, farm);
+  assertEquals(got.map((e) => [e.pdf_url, e.city]), [
+    ["https://www.farm.com.sa/PDF/Offers/Ar/730Kingdom-LQ.pdf", ""], // كذا منطقة = البلد كله
+    ["https://www.farm.com.sa/PDF/Offers/Ar/610Kingdom-LQ.pdf", "أبها"],
+  ]);
+  assertEquals(siteForPdf(got[0].pdf_url)?.store, "أسواق المزرعة");
+  assertEquals(brochureEntries(html, danube), []);
+});

@@ -40,7 +40,7 @@ export type ForcedTool = keyof typeof FORCED_REPLIES;
 function relayHasText(message: string): boolean {
   const m = normalize(message ?? "").trim();
   if (m.length > 400 || m.split(/\s+/).length < 4) return false;
-  return !/(ايه|اي حاجه)\s*[؟?]?$/.test(m) && !/[0-9٠-٩]\s*(جنيه|ريال|درهم|دينار|ليره|دولار)|حول|تحويل/.test(m);
+  return !/(^|\s)(ايه|اي حاجه)\s*[؟?]?$/.test(m) && !/[0-9٠-٩]\s*(جنيه|ريال|درهم|دينار|ليره|دولار)|حول|تحويل/.test(m);
 }
 
 /**

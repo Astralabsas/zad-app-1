@@ -1,5 +1,5 @@
 // familyAgentMesh.ts — Family Agent-to-Agent Mesh (pure, zero-I/O domain module).
-// Flag: ZAD_FAMILY_MESH (default OFF).
+// Flag: ZAD_FAMILY_MESH (switches.ts).
 //
 // Provides:
 //   1. buildMemberAgentHandoff — Member-to-member agent relay with target resolution,
@@ -9,10 +9,11 @@
 //   4. validateCrossHomeHandoff — Strict multi-home (2.7) co-parenting child-only boundary.
 
 import { normalizeAr } from "./amazonNeeds.ts";
+import { switchOn } from "./switches.ts";
 import { resolvePartner, type FamilyPartner } from "./familyRelay.ts";
 
 export const FAMILY_MESH_FLAG = "ZAD_FAMILY_MESH";
-export const familyMeshEnabled = (): boolean => Deno.env.get(FAMILY_MESH_FLAG) === "1";
+export const familyMeshEnabled = (): boolean => switchOn(FAMILY_MESH_FLAG);
 
 /** Default daily attention cap aligned with 4.2 (attentionCap.ts). */
 export const DEFAULT_ATTENTION_CAP = 6;
@@ -80,7 +81,8 @@ export interface ProtectedLifeBlock {
 }
 
 export interface MemberEnergyWindow {
-  peak: EnergyPeak;
+  /** غير معروف = مفيش تفضيل وقت. */
+  peak?: EnergyPeak;
   protectedBlocks?: readonly ProtectedLifeBlock[];
 }
 

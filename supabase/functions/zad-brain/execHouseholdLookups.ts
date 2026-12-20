@@ -89,7 +89,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       // ZAD_PLAN ١٠.٢(أ): مفتاح من الإعدادات بالكلام — نفس العمود اللي SettingsRepository بيكتبه.
       const setting = String(input.setting);
       const notifKind = setting.startsWith("notif_") ? setting.slice(6) : null; // نفس kind في zad_notification_switches
-      const column = notifKind ? `notif_${notifKind}` : setting === "pet_calls" ? "pet_calls_enabled" : "food_pattern_enabled";
+      const column = notifKind ? `notif_${notifKind}` : ({ pet_calls: "pet_calls_enabled", share_rest: "share_rest_times" } as Record<string, string>)[setting] ?? "food_pattern_enabled";
       const on = input.on === true;
       const { data: before } = notifKind
         ? await sb.from("zad_notification_switches").select("enabled").eq("user_id", userId).eq("kind", notifKind).maybeSingle()
@@ -103,7 +103,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       ctx.mutationCount++;
       ctx.mutations.push({ tool: name, old: before ?? null, new: { [column]: on } });
       await recordAction(sb, userId, scope, { tool: name, input, table: notifKind ? "zad_notification_switches" : "zad_users", targetId: userId, previous: before ?? null, next: { [column]: on } });
-      const what = ({ pet_calls: "نداءات زادو", food_pattern: "صورة الأكل في الرئيسية", notif_appointment: "تنبيه المواعيد", notif_trip: "تنبيه الرحلات", notif_document_due: "تنبيه استحقاق المستندات" } as Record<string, string>)[setting];
+      const what = ({ pet_calls: "نداءات زادو", food_pattern: "صورة الأكل في الرئيسية", share_rest: "مراعاة وقت نومك في ترتيب يوم العيلة", notif_appointment: "تنبيه المواعيد", notif_trip: "تنبيه الرحلات", notif_document_due: "تنبيه استحقاق المستندات" } as Record<string, string>)[setting];
       return `status=saved ${column}=${on} — ${what} ${on ? "اشتغلت" : "اتقفلت"}، والمفتاح نفسه في الإعدادات لو حب يرجّعها.`;
     }
     case "delete_memory": {
