@@ -2,7 +2,7 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
-import { type CoParentKid, type CoParentPort, execMessageCoparent } from "./execCoParent.ts";
+import { type CoParentKid, type CoParentPort, coparentTextProblem, execMessageCoparent } from "./execCoParent.ts";
 import { deliverDueHandoffs, type DueHandoff, type HandoffDeliveryPort } from "./execMemberHandoff.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -33,6 +33,13 @@ async function withMesh<T>(value: string, run: () => Promise<T> | T): Promise<T>
   try { return await run(); } finally { before === undefined ? Deno.env.delete("ZAD_FAMILY_MESH") : Deno.env.set("ZAD_FAMILY_MESH", before); }
 }
 const base = { child: "يوسف", domain: "child_school", text: "يوسف عنده امتحان الأحد، رجّعه بدري" };
+
+Deno.test("ordinary child messages are not mistaken for money or court", () => {
+  for (const t of ["يوسف هيقضي اليوم عندك الجمعة", "عليه واجب الحساب بكرة", "هوصله حول الساعة ٥", "عنده امتحان الدين الأحد"]) {
+    assertEquals(coparentTextProblem(t), null, t);
+  }
+  for (const t of ["حولي فلوس المدرسة", "حسابك في البنك", "رفعت قضية"]) assertEquals(coparentTextProblem(t) === null, false, t);
+});
 
 Deno.test("happy path: approved, a pending coparent_sync row to the other parent only, never claims delivery", () => withMesh("1", async () => {
   const { p, rows, asked } = port();
