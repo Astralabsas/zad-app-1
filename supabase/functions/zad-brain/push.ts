@@ -97,6 +97,18 @@ function pemToDer(pem: string): Uint8Array {
   return der;
 }
 
+/** `android` و`apns` للرسالة. من غير قناة: أولوية عالية بس، زي ما كان. */
+export function deliveryOptions(channel?: string) {
+  if (!channel) return { android: { priority: "HIGH" } };
+  return {
+    android: {
+      priority: "HIGH",
+      notification: { channel_id: channel, sound: "default", default_vibrate_timings: true },
+    },
+    apns: { headers: { "apns-priority": "10" }, payload: { aps: { sound: "default" } } },
+  };
+}
+
 export type PushDelivery = "sent" | "no_tokens" | "no_credentials" | "failed" | "capped";
 
 /**
@@ -156,6 +168,9 @@ export async function pushToDevice(
   // 4.2: عدّي على سقف الانتباه اليومي (ZAD_ATTENTION_CAP). من غيره الإرسال زي ما هو.
   // من غير الباراميتر: مستعجل (isUrgentPush) بيعدّي دايماً، والباقي بيتحسب. `false` = اتحسب قبل كده (لحظات الصوت، ردود الدعم).
   attention?: { critical: boolean } | false,
+  // قناة أندرويد (شات العيلة / الطوارئ): بصوت واهتزاز والتطبيق مقفول. تطبيق قديم من غير
+  // القناة بيعرضه على القناة الافتراضية اللي في المانيفست.
+  channel?: string,
 ): Promise<PushDelivery> {
   // م٧.١٢: ولا إشعار استباقي بيستنتج مرض أو حمل العميل ماقالوش.
   title = guardGlucose(guardHealthInference(title).text, body).text;
@@ -208,10 +223,10 @@ export async function pushToDevice(
             message: {
               token,
               ...(dataOnly ? {} : { notification: { title, body } }),
-              data: { title, body, ...extraData },
-              android: quiet
-                ? { priority: "NORMAL", notification: { channel_id: QUIET_CHANNEL_ID } }
-                : { priority: "HIGH" },
+              data: { title, body, ...extraData, ...(channel && !quiet ? { channel } : {}) },
+              ...(quiet
+                ? { android: { priority: "NORMAL", notification: { channel_id: QUIET_CHANNEL_ID } } }
+                : deliveryOptions(dataOnly ? undefined : channel)),
             },
           }),
         });
