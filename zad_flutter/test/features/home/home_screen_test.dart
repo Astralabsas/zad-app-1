@@ -296,6 +296,7 @@ void main() {
     DateTime? at,
     List<Override>? household,
     List<Override> extra = const <Override>[],
+    bool newNav = false,
   }) {
     late TransactionsRepository txns;
     final outbox = Outbox(
@@ -374,6 +375,7 @@ void main() {
             signedInUserId: () => 'user-1',
           ),
         ),
+        newNavEnabledProvider.overrideWith(() => _FixedNewNav(enabled: newNav)),
         ...extra,
       ],
     );
@@ -1061,9 +1063,7 @@ void main() {
         shoppingControllerProvider.overrideWith(_MilkToBuy.new),
         ...quietHouseholdOverrides.skip(3),
       ],
-      extra: <Override>[
-        newNavEnabledProvider.overrideWith(() => _FixedNewNav(enabled: true)),
-      ],
+      newNav: true,
     );
     addTearDown(container.dispose);
     await pumpHome(tester, container);

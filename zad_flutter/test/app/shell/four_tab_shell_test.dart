@@ -125,7 +125,7 @@ void main() {
       );
       final container = harness.container(
         'user-1',
-        extra: [if (on) newNavEnabledProvider.overrideWith(_FixedNav.new)],
+        extra: [newNavEnabledProvider.overrideWith(() => _FixedNav(on: on))],
       );
       addTearDown(container.dispose);
 
@@ -168,6 +168,10 @@ void main() {
 }
 
 class _FixedNav extends NewNavController {
+  new({required this.on});
+
+  final bool on;
+
   @override
-  bool build() => true;
+  bool build() => on;
 }

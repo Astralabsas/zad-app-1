@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/zad_theme.dart';
@@ -159,8 +160,9 @@ void main() {
           }
         }
 
-        ZadBottomNavBar bar() =>
-            tester.widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar));
+        ZadFourTabBar bar() =>
+            tester.widget<ZadFourTabBar>(find.byType(ZadFourTabBar));
+        HomeScreen home() => tester.widget<HomeScreen>(find.byType(HomeScreen));
         for (final tab in <ZadNavDestination>[
           ZadNavDestination.money,
           ZadNavDestination.inventory,
@@ -196,13 +198,13 @@ void main() {
         }
 
         step = 'voice sheet';
-        bar().onOpenVoice();
+        home().onOpenVoice!();
         await frames();
         await tester.binding.handlePopRoute();
         await frames();
 
         step = 'camera';
-        bar().onOpenCamera();
+        home().onOpenCamera!();
         await frames();
         await tester.binding.handlePopRoute();
         await frames();

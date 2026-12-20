@@ -18,6 +18,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
+import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 
 import '../../support/fonts.dart';
@@ -111,6 +112,8 @@ void main() {
     final overrides = <Override>[
       ...quietHouseholdOverrides,
       // Home's bank-access card reads the documents box (see home_screen_test).
+      // The old layout's column.
+      newNavEnabledProvider.overrideWithBuild((_, _) => false),
       localStoreProvider.overrideWithValue(
         ZadLocalStore(
           outbox: outboxBox,

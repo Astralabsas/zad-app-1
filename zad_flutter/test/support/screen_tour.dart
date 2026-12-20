@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
@@ -25,6 +26,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_council_card.dart';
 import 'package:zad/features/family/presentation/family_custody_card.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
+import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
@@ -500,8 +502,11 @@ class ScreenTour {
     }
   }
 
-  ZadBottomNavBar get _bar =>
-      tester.widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar));
+  ZadFourTabBar get _bar =>
+      tester.widget<ZadFourTabBar>(find.byType(ZadFourTabBar));
+
+  HomeScreen get _homeScreen =>
+      tester.widget<HomeScreen>(find.byType(HomeScreen, skipOffstage: false));
 
   Future<void> _tabs(ProviderContainer container) async {
     _step = 'first_run';
@@ -551,7 +556,7 @@ class ScreenTour {
 
     // The mic in the bar. The camera is left alone: it asks Android for a
     // permission, and the system dialog is outside the test's reach.
-    await _visit('voice_sheet', _bar.onOpenVoice, pages: 0);
+    await _visit('voice_sheet', _homeScreen.onOpenVoice!, pages: 0);
   }
 
   Future<void> screen(

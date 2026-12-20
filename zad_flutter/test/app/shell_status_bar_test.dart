@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/zad_shell.dart';
@@ -50,8 +51,8 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
-    ZadBottomNavBar bar() =>
-        tester.widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar));
+    ZadFourTabBar bar() =>
+        tester.widget<ZadFourTabBar>(find.byType(ZadFourTabBar));
 
     for (final (tab, first) in <(ZadNavDestination, Finder)>[
       (ZadNavDestination.money, find.byType(SegmentedButton<int>)),
