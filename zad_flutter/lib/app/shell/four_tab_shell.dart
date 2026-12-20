@@ -176,6 +176,9 @@ class ZadFourTabBar extends StatelessWidget {
               child: Semantics(
                 button: true,
                 label: l.navFourAskZad,
+                onTap: onOpenChat,
+                // One name for the button, not Zado's mood read after it.
+                excludeSemantics: true,
                 child: CompanionOrb(
                   key: const ValueKey<String>('four-tab-centre'),
                   size: 72,

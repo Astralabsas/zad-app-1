@@ -8,6 +8,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/shared/navigation/destinations.dart';
@@ -62,11 +63,7 @@ class BackendResult {
 /// Walks [backendRoutes].
 class BackendWalk {
   /// [capture] saves a screenshot under an ASCII name.
-  new(
-    this.tester,
-    this.capture, {
-    this.budget = const Duration(minutes: 6),
-  });
+  new(this.tester, this.capture, {this.budget = const Duration(minutes: 6)});
 
   final WidgetTester tester;
   final Future<void> Function(String name) capture;
@@ -90,8 +87,8 @@ class BackendWalk {
   BuildContext get _shell =>
       tester.element(find.byType(ZadShell, skipOffstage: false).first);
 
-  ZadBottomNavBar get _bar => tester.widget<ZadBottomNavBar>(
-    find.byType(ZadBottomNavBar, skipOffstage: false).first,
+  ZadFourTabBar get _bar => tester.widget<ZadFourTabBar>(
+    find.byType(ZadFourTabBar, skipOffstage: false).first,
   );
 
   Future<void> _dismissOverlays() async {
@@ -108,17 +105,15 @@ class BackendWalk {
 
   Future<void> _back() async {
     try {
-      for (final e
-          in find.byType(Scaffold, skipOffstage: false).evaluate()) {
+      for (final e in find.byType(Scaffold, skipOffstage: false).evaluate()) {
         final s = (e as StatefulElement).state as ScaffoldState;
         if (s.isDrawerOpen) s.closeDrawer();
         if (s.isEndDrawerOpen) s.closeEndDrawer();
       }
       final shellFound = find.byType(ZadShell, skipOffstage: false);
       if (shellFound.evaluate().isNotEmpty) {
-        Navigator.of(
-          tester.element(shellFound.first),
-        ).popUntil((route) => route.isFirst);
+        Navigator.of(tester.element(shellFound.first))
+            .popUntil((route) => route.isFirst);
       }
     } on Object catch (_) {}
     await _settle(3);

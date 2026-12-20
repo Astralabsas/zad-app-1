@@ -6427,7 +6427,7 @@ abstract class ZadL10n {
   /// No description provided for @tourMoneyBody.
   ///
   /// In ar, this message translates to:
-  /// **'ميزانيتك ومصاريفك والتزاماتك الشهرية، من القائمة دي.'**
+  /// **'ميزانيتك ومصاريفك والتزاماتك الشهرية في مكان واحد.'**
   String get tourMoneyBody;
 
   /// No description provided for @tourMicTitle.
@@ -22325,13 +22325,13 @@ abstract class ZadL10n {
   /// No description provided for @settingsNewNavTitle.
   ///
   /// In ar, this message translates to:
-  /// **'شكل جديد للتنقل (تجريبي)'**
+  /// **'الشكل الجديد'**
   String get settingsNewNavTitle;
 
   /// No description provided for @settingsNewNavBody.
   ///
   /// In ar, this message translates to:
-  /// **'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.'**
+  /// **'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم في أي وقت.'**
   String get settingsNewNavBody;
 
   /// No description provided for @fdlSosTitle.

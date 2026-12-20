@@ -2636,7 +2636,7 @@
   "tourHomeTitle": "الرئيسية",
   "tourHomeBody": "فلوسك المتاحة، وأهم اللي محتاج يتعمل النهارده.",
   "tourMoneyTitle": "فلوسي",
-  "tourMoneyBody": "ميزانيتك ومصاريفك والتزاماتك الشهرية، من القائمة دي.",
+  "tourMoneyBody": "ميزانيتك ومصاريفك والتزاماتك الشهرية في مكان واحد.",
   "tourMicTitle": "كلّم زاد",
   "tourMicBody": "قول «سجل ٥٠ جنيه قهوة» أو اسأل أي سؤال، وزاد يرد عليك.",
   "tourCameraTitle": "صوّر الفاتورة",
@@ -2961,7 +2961,9 @@
   "@shopAddedBy": {
     "description": "Household shopping list: which member added the line.",
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "shopMayNeed": "قد تحتاج أيضاً",
@@ -3153,9 +3155,18 @@
     "description": "Pantry: item past its date."
   },
   "pantryRunsOutIn": "يخلص خلال {days} يوم",
-  "@pantryRunsOutIn": {"description": "Pantry row: days until the item runs out at the home's rate.", "placeholders": {"days": {"type": "int"}}},
+  "@pantryRunsOutIn": {
+    "description": "Pantry row: days until the item runs out at the home's rate.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "pantryShouldBeOut": "المفروض خلص",
-  "@pantryShouldBeOut": {"description": "Pantry row: at the home's rate the item is used up; ask to confirm."},
+  "@pantryShouldBeOut": {
+    "description": "Pantry row: at the home's rate the item is used up; ask to confirm."
+  },
   "pantryDaysLeft": "باقي {days} يوم",
   "@pantryDaysLeft": {
     "description": "Pantry: days until expiry.",
@@ -13101,8 +13112,8 @@
   "navFourHome": "البيت",
   "navFourMoney": "الفلوس",
   "navFourAskZad": "اسأل زاد",
-  "settingsNewNavTitle": "شكل جديد للتنقل (تجريبي)",
-  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.",
+  "settingsNewNavTitle": "الشكل الجديد",
+  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم في أي وقت.",
   "fdlSosTitle": "تأكيد نداء الطوارئ",
   "fdlSosBody": "هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟",
   "fdlSosSend": "أرسل النداء",
@@ -14623,31 +14634,82 @@
   "homeModeSuggestTry": "جرّب البسيط",
   "homeModeSuggestNo": "لا، شكراً",
   "homeGlanceTitle": "نظرة سريعة",
-  "@homeGlanceTitle": {"description": "Home: parent quick-look card."},
+  "@homeGlanceTitle": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceMoney": "الفلوس",
-  "@homeGlanceMoney": {"description": "Home: parent quick-look card."},
+  "@homeGlanceMoney": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceHealth": "الصحة",
-  "@homeGlanceHealth": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHealth": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceHouse": "البيت",
-  "@homeGlanceHouse": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHouse": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceLoading": "لسه بيحمّل...",
-  "@homeGlanceLoading": {"description": "Home: parent quick-look card."},
+  "@homeGlanceLoading": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceUnknown": "مش متاح دلوقتي",
-  "@homeGlanceUnknown": {"description": "Home: parent quick-look card."},
+  "@homeGlanceUnknown": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceMoneyNeg": "ناقص {amount}",
-  "@homeGlanceMoneyNeg": {"description": "Home: parent quick-look card.", "placeholders": {"amount": {"type": "String"}}},
+  "@homeGlanceMoneyNeg": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeGlanceMoneyLow": "فاضل {amount} بس",
-  "@homeGlanceMoneyLow": {"description": "Home: parent quick-look card.", "placeholders": {"amount": {"type": "String"}}},
+  "@homeGlanceMoneyLow": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeGlanceMoneyOk": "متاح {amount}",
-  "@homeGlanceMoneyOk": {"description": "Home: parent quick-look card.", "placeholders": {"amount": {"type": "String"}}},
+  "@homeGlanceMoneyOk": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeGlanceHealthMissed": "جرعات فاتت: {count}",
-  "@homeGlanceHealthMissed": {"description": "Home: parent quick-look card.", "placeholders": {"count": {"type": "int"}}},
+  "@homeGlanceHealthMissed": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeGlanceHealthOk": "كل الجرعات ماشية",
-  "@homeGlanceHealthOk": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHealthOk": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceHouseSome": "{count} حاجة بتخلص أو قربت تفسد",
-  "@homeGlanceHouseSome": {"description": "Home: parent quick-look card.", "placeholders": {"count": {"type": "int"}}},
+  "@homeGlanceHouseSome": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeGlanceHouseOk": "المخزن تمام",
-  "@homeGlanceHouseOk": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHouseOk": {
+    "description": "Home: parent quick-look card."
+  },
   "goBubblePharmacy": "تعالى نروح الصيدلية",
   "goBubbleBudget": "تعالى نروح الميزانية",
   "goBubbleShopping": "تعالى نروح قائمة الشراء",
@@ -14675,9 +14737,21 @@
   "staffNameLabel": "الاسم (اختياري)",
   "staffInviteTitle": "كود الدعوة",
   "staffInviteBody": "اديه الكود ده، وهيشتغل 7 أيام ومرة واحدة: {code}",
-  "@staffInviteBody": {"placeholders": {"code": {"type": "String"}}},
+  "@staffInviteBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffUnclaimed": "لسه ماستخدمش الكود: {code}",
-  "@staffUnclaimed": {"placeholders": {"code": {"type": "String"}}},
+  "@staffUnclaimed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffTripAdd": "مشوار جديد",
   "staffTripTitleLabel": "المشوار",
   "staffTripPlaceLabel": "المكان (اختياري)",
@@ -14910,71 +14984,155 @@
   "acctAllSettings": "كل الإعدادات",
   "voiceBargeInMicOn": "الميكروفون مفتوح: اتكلم وزاد هيسكت",
   "smartHomeChip": "الأجهزة",
-  "@smartHomeChip": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeChip": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeTitle": "أجهزة البيت",
-  "@smartHomeTitle": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeTitle": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeIntro": "اربط Home Assistant بتاعك عشان تتحكم في أجهزة البيت وإنت جوه البيت. العنوان والمفتاح بيتخزنوا على موبايلك بس، وماينزلوش لسيرفرات زاد.",
-  "@smartHomeIntro": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeIntro": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeAddressLabel": "عنوان Home Assistant",
-  "@smartHomeAddressLabel": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeAddressLabel": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeAddressHint": "مثال: http://192.168.1.10:8123",
-  "@smartHomeAddressHint": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeAddressHint": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeTokenLabel": "مفتاح الوصول الطويل",
-  "@smartHomeTokenLabel": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeTokenLabel": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeConnect": "اربط",
-  "@smartHomeConnect": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeConnect": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeConnecting": "بنتصل…",
-  "@smartHomeConnecting": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeConnecting": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeErrAddress": "العنوان مش مقبول. استخدم https، أو http لعنوان جوه بيتك بس (192.168… أو 10… أو اسم ينتهي بـ .local).",
-  "@smartHomeErrAddress": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeErrAddress": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeErrToken": "المفتاح مرفوض. اعمل مفتاح وصول طويل جديد من ملفك الشخصي في Home Assistant.",
-  "@smartHomeErrToken": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeErrToken": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeErrUnreachable": "مش قادر أوصل للجهاز. اتأكد إنك على شبكة البيت وإن العنوان صح.",
-  "@smartHomeErrUnreachable": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeErrUnreachable": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeRetry": "جرّب تاني",
-  "@smartHomeRetry": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeRetry": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeDisconnect": "افصل الربط",
-  "@smartHomeDisconnect": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeDisconnect": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeEmptyTitle": "مفيش أجهزة",
-  "@smartHomeEmptyTitle": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeEmptyTitle": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeEmptyBody": "مفيش أنوار ولا مفاتيح ولا مراوح ولا تكييف ولا ستاير ولا أقفال في Home Assistant بتاعك.",
-  "@smartHomeEmptyBody": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeEmptyBody": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeKindLight": "الأنوار",
-  "@smartHomeKindLight": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeKindLight": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeKindSwitch": "المفاتيح",
-  "@smartHomeKindSwitch": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeKindSwitch": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeKindFan": "المراوح",
-  "@smartHomeKindFan": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeKindFan": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeKindClimate": "التكييف",
-  "@smartHomeKindClimate": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeKindClimate": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeKindCover": "الستاير",
-  "@smartHomeKindCover": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeKindCover": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeKindLock": "الأقفال",
-  "@smartHomeKindLock": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeKindLock": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeStateOn": "شغّال",
-  "@smartHomeStateOn": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeStateOn": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeStateOff": "مطفي",
-  "@smartHomeStateOff": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeStateOff": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeStateUnavailable": "مش متاح",
-  "@smartHomeStateUnavailable": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeStateUnavailable": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeLock": "اقفل",
-  "@smartHomeLock": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeLock": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeUnlock": "افتح القفل",
-  "@smartHomeUnlock": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeUnlock": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeOpen": "افتح",
-  "@smartHomeOpen": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeOpen": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeClose": "اقفل",
-  "@smartHomeClose": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeClose": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeConfirmBody": "هتنفّذ «{action}» على «{name}». متأكد؟",
-  "@smartHomeConfirmBody": {"description": "Smart home (Home Assistant) screen.", "placeholders": {"action": {"type": "String"}, "name": {"type": "String"}}},
+  "@smartHomeConfirmBody": {
+    "description": "Smart home (Home Assistant) screen.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "smartHomeNotConfirmed": "«{name}» ما ردّش على الأمر، وحالته لسه زي ما هي.",
-  "@smartHomeNotConfirmed": {"description": "Smart home (Home Assistant) screen.", "placeholders": {"name": {"type": "String"}}},
+  "@smartHomeNotConfirmed": {
+    "description": "Smart home (Home Assistant) screen.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "smartHomeTarget": "المطلوب {temp}°",
-  "@smartHomeTarget": {"description": "Smart home (Home Assistant) screen.", "placeholders": {"temp": {"type": "String"}}},
+  "@smartHomeTarget": {
+    "description": "Smart home (Home Assistant) screen.",
+    "placeholders": {
+      "temp": {
+        "type": "String"
+      }
+    }
+  },
   "smartHomeTempUp": "زوّد الحرارة",
-  "@smartHomeTempUp": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeTempUp": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "smartHomeTempDown": "قلّل الحرارة",
-  "@smartHomeTempDown": {"description": "Smart home (Home Assistant) screen."},
+  "@smartHomeTempDown": {
+    "description": "Smart home (Home Assistant) screen."
+  },
   "prfGoalMetricOther": "إزاي بنقيسه؟ (مثال: 500 كل شهر)",
   "bankMarketUnverifiedNote": "قراية رسايل البنك في بلدك لسه ما اتجرّبتش على رسايل بنوكه، فممكن تفوتها بعض الرسايل."
 }

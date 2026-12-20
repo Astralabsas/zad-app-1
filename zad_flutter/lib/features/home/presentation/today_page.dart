@@ -28,6 +28,7 @@ import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
+import 'package:zad/features/home/presentation/rescue_plan_card.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
@@ -128,6 +129,13 @@ class TodayPage extends ConsumerWidget {
           _block(ZadSlots.homeProposalsSection()),
           _block(const HomeCriticalCard()),
           _block(const RescueCard()),
+          _block(
+            RescuePlanCard(
+              currency: ref.watch(
+                budgetControllerProvider.select((v) => v.snapshot?.currency),
+              ),
+            ),
+          ),
           _block(const QuietModeBanner()),
           _block(const OutOfAttemptsCard()),
           _block(const GroceryPurchasePromptHost()),

@@ -3727,7 +3727,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get tourMoneyBody =>
-      'Your budget, spending and monthly commitments, from this menu.';
+      'Your budget, spending and monthly commitments, in one place.';
 
   @override
   String get tourMicTitle => 'Talk to Zad';
@@ -13582,11 +13582,11 @@ class ZadL10nEn extends ZadL10n {
   String get navFourAskZad => 'Ask Zad';
 
   @override
-  String get settingsNewNavTitle => 'New layout (experimental)';
+  String get settingsNewNavTitle => 'New layout';
 
   @override
   String get settingsNewNavBody =>
-      'Four tabs: Today, Family, Home and Money, with Zad in the middle. Experimental; switch back to the old layout any time.';
+      'Four tabs: Today, Family, Home and Money, with Zad in the middle. Switch back to the old layout any time.';
 
   @override
   String get fdlSosTitle => 'Confirm emergency call';

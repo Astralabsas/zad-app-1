@@ -138,6 +138,6 @@ ButtonWalk shellButtonWalk(
   tester,
   capture,
   log,
-  noPressAncestors: const <Type>[ZadBottomNavBar],
+  noPressAncestors: const <Type>[ZadBottomNavBar, ZadFourTabBar],
   homeOnlyAncestors: const <Type>[ZadTopHeader],
 );

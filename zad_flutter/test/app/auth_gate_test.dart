@@ -14,8 +14,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/app/auth_gate.dart';
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/zad_shell.dart';
@@ -243,6 +245,7 @@ class _OfflineNotifications implements NotificationsRemote {
 }
 
 void main() {
+  setUpAll(() => initializeDateFormatting('ar'));
   late Box<String> documents;
   late Box<String> chatBox;
   late Box<String> transactions;
@@ -414,8 +417,8 @@ void main() {
 
       await pumpGate(tester, container);
       await tester.pump(Duration.zero);
-      ZadBottomNavBar bar() =>
-          tester.widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar));
+      ZadFourTabBar bar() =>
+          tester.widget<ZadFourTabBar>(find.byType(ZadFourTabBar));
       expect(bar().current, ZadNavDestination.home);
 
       container.read(shellNavigationProvider.notifier).open(ShellTab.inventory);
@@ -425,24 +428,24 @@ void main() {
       expect(container.read(shellNavigationProvider), isNull);
     });
 
-    testWidgets('the bar is الرئيسية · القائمة · بيتي · عيلتي, and every tab '
+    testWidgets('the bar is النهارده · العيلة · البيت · الفلوس, and every tab '
         'can be asked for', (tester) async {
       final container = containerFor('user-1');
       addTearDown(container.dispose);
 
       await pumpGate(tester, container);
       await tester.pump(Duration.zero);
-      for (final label in <String>['الرئيسية', 'القائمة', 'بيتي', 'عيلتي']) {
+      for (final label in <String>['النهارده', 'العيلة', 'البيت', 'الفلوس']) {
         expect(
           find.descendant(
-            of: find.byType(ZadBottomNavBar),
+            of: find.byType(ZadFourTabBar),
             matching: find.text(label),
           ),
           findsOneWidget,
         );
       }
-      ZadBottomNavBar bar() =>
-          tester.widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar));
+      ZadFourTabBar bar() =>
+          tester.widget<ZadFourTabBar>(find.byType(ZadFourTabBar));
       for (final (asked, shown) in <(ShellTab, ZadNavDestination)>[
         (ShellTab.money, ZadNavDestination.money),
         (ShellTab.family, ZadNavDestination.family),
@@ -455,30 +458,16 @@ void main() {
         expect(bar().current, shown, reason: '$asked');
       }
 
-      // Tapping each of the bar's tabs shows it. فلوسي and «المزيد» have no
-      // place there.
-      expect(
-        find.descendant(
-          of: find.byType(ZadBottomNavBar),
-          matching: find.text('المزيد'),
-        ),
-        findsNothing,
-      );
-      expect(
-        find.descendant(
-          of: find.byType(ZadBottomNavBar),
-          matching: find.text('فلوسي'),
-        ),
-        findsNothing,
-      );
+      // Tapping each of the bar's tabs shows it.
       for (final (label, shown) in <(String, ZadNavDestination)>[
-        ('بيتي', ZadNavDestination.inventory),
-        ('عيلتي', ZadNavDestination.family),
-        ('الرئيسية', ZadNavDestination.home),
+        ('البيت', ZadNavDestination.inventory),
+        ('العيلة', ZadNavDestination.family),
+        ('الفلوس', ZadNavDestination.money),
+        ('النهارده', ZadNavDestination.home),
       ]) {
         await tester.tap(
           find.descendant(
-            of: find.byType(ZadBottomNavBar),
+            of: find.byType(ZadFourTabBar),
             matching: find.text(label),
           ),
         );
@@ -489,34 +478,14 @@ void main() {
       // The assistant button stays in the centre.
       expect(
         find.descendant(
-          of: find.byType(ZadBottomNavBar),
+          of: find.byType(ZadFourTabBar),
           matching: find.bySemanticsLabel(
-            tester.element(find.byType(ZadBottomNavBar)).l10n.navVoiceAssistant,
+            tester.element(find.byType(ZadFourTabBar)).l10n.navFourAskZad,
           ),
         ),
         findsWidgets,
       );
-      // «القائمة» in the bar opens the drawer, and فلوسي is in it.
-      await tester.tap(
-        find.descendant(
-          of: find.byType(ZadBottomNavBar),
-          matching: find.text('القائمة'),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byType(ZadDrawer), findsOneWidget);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(ZadDrawer),
-          matching: find.text('فلوسي'),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(bar().current, ZadNavDestination.money);
-
-      // The header's menu square still opens it too.
+      // The header's menu square opens the map of every place.
       await tester.tap(find.bySemanticsLabel('المزيد').first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));

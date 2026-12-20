@@ -1054,7 +1054,7 @@
   "tourHomeTitle": "Ana sayfa",
   "tourHomeBody": "Kullanılabilir paran ve bugün en önemli olan.",
   "tourMoneyTitle": "Param",
-  "tourMoneyBody": "Bütçen, harcamaların ve aylık yükümlülüklerin bu menüde.",
+  "tourMoneyBody": "Bütçen, harcamaların ve aylık yükümlülüklerin tek yerde.",
   "tourMicTitle": "Zad ile konuş",
   "tourMicBody": "\"Kahveye 50 kaydet\" de ya da bir şey sor, Zad yanıtlasın.",
   "tourCameraTitle": "Fiş tara",
@@ -1166,9 +1166,18 @@
   "pantrySuggestRecipe": "Tarif öner",
   "pantryExpired": "Tarihi geçmiş",
   "pantryRunsOutIn": "{days} gün içinde biter",
-  "@pantryRunsOutIn": {"description": "Pantry row: days until the item runs out at the home's rate.", "placeholders": {"days": {"type": "int"}}},
+  "@pantryRunsOutIn": {
+    "description": "Pantry row: days until the item runs out at the home's rate.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "pantryShouldBeOut": "Bitmiş olmalı",
-  "@pantryShouldBeOut": {"description": "Pantry row: at the home's rate the item is used up; ask to confirm."},
+  "@pantryShouldBeOut": {
+    "description": "Pantry row: at the home's rate the item is used up; ask to confirm."
+  },
   "pantryDaysLeft": "{days} gün kaldı",
   "pantryLow": "Az",
   "pantryExpiredShort": "Tarihi geçti",
@@ -3963,8 +3972,8 @@
   "navFourHome": "Ev",
   "navFourMoney": "Para",
   "navFourAskZad": "Zad'a sor",
-  "settingsNewNavTitle": "Yeni düzen (deneysel)",
-  "settingsNewNavBody": "Dört sekme: Bugün, Aile, Ev ve Para; ortada Zad. Deneyseldir; istediğin zaman eski düzene dönebilirsin.",
+  "settingsNewNavTitle": "Yeni düzen",
+  "settingsNewNavBody": "Dört sekme: Bugün, Aile, Ev ve Para; ortada Zad. İstediğin zaman eski düzene dönebilirsin.",
   "fdlSosTitle": "Acil çağrıyı onayla",
   "fdlSosBody": "Tüm aile üyelerine hemen yardıma ihtiyacın olduğunu bildiren bir uyarı gidecek. Emin misin?",
   "fdlSosSend": "Çağrıyı gönder",
@@ -4790,9 +4799,21 @@
   "staffNameLabel": "Ad (isteğe bağlı)",
   "staffInviteTitle": "Davet kodu",
   "staffInviteBody": "Bu kodu verin. Bir kez ve 7 gün geçerli: {code}",
-  "@staffInviteBody": {"placeholders": {"code": {"type": "String"}}},
+  "@staffInviteBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffUnclaimed": "Kod henüz kullanılmadı: {code}",
-  "@staffUnclaimed": {"placeholders": {"code": {"type": "String"}}},
+  "@staffUnclaimed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffTripAdd": "Yeni yolculuk",
   "staffTripTitleLabel": "Yolculuk",
   "staffTripPlaceLabel": "Yer (isteğe bağlı)",

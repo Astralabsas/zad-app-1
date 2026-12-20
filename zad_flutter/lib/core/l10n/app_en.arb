@@ -1207,7 +1207,7 @@
   "tourHomeTitle": "Home",
   "tourHomeBody": "Your available money, and what matters most today.",
   "tourMoneyTitle": "My money",
-  "tourMoneyBody": "Your budget, spending and monthly commitments, from this menu.",
+  "tourMoneyBody": "Your budget, spending and monthly commitments, in one place.",
   "tourMicTitle": "Talk to Zad",
   "tourMicBody": "Say \"log 50 for coffee\" or ask anything, and Zad answers.",
   "tourCameraTitle": "Scan a receipt",
@@ -1319,9 +1319,18 @@
   "pantrySuggestRecipe": "Suggest a recipe",
   "pantryExpired": "Expired",
   "pantryRunsOutIn": "Runs out in {days} days",
-  "@pantryRunsOutIn": {"description": "Pantry row: days until the item runs out at the home's rate.", "placeholders": {"days": {"type": "int"}}},
+  "@pantryRunsOutIn": {
+    "description": "Pantry row: days until the item runs out at the home's rate.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "pantryShouldBeOut": "Should be out by now",
-  "@pantryShouldBeOut": {"description": "Pantry row: at the home's rate the item is used up; ask to confirm."},
+  "@pantryShouldBeOut": {
+    "description": "Pantry row: at the home's rate the item is used up; ask to confirm."
+  },
   "pantryDaysLeft": "{days} days left",
   "pantryLow": "Low",
   "pantryExpiredShort": "Expired",
@@ -5907,8 +5916,8 @@
   "navFourHome": "Home",
   "navFourMoney": "Money",
   "navFourAskZad": "Ask Zad",
-  "settingsNewNavTitle": "New layout (experimental)",
-  "settingsNewNavBody": "Four tabs: Today, Family, Home and Money, with Zad in the middle. Experimental; switch back to the old layout any time.",
+  "settingsNewNavTitle": "New layout",
+  "settingsNewNavBody": "Four tabs: Today, Family, Home and Money, with Zad in the middle. Switch back to the old layout any time.",
   "fdlSosTitle": "Confirm emergency call",
   "fdlSosBody": "An instant alert will go to everyone in the family saying you need help. Sure?",
   "fdlSosSend": "Send the call",
@@ -6695,31 +6704,82 @@
   "homeModeSuggestTry": "Try Simple",
   "homeModeSuggestNo": "No, thanks",
   "homeGlanceTitle": "Quick look",
-  "@homeGlanceTitle": {"description": "Home: parent quick-look card."},
+  "@homeGlanceTitle": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceMoney": "Money",
-  "@homeGlanceMoney": {"description": "Home: parent quick-look card."},
+  "@homeGlanceMoney": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceHealth": "Health",
-  "@homeGlanceHealth": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHealth": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceHouse": "Home",
-  "@homeGlanceHouse": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHouse": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceLoading": "Still loading...",
-  "@homeGlanceLoading": {"description": "Home: parent quick-look card."},
+  "@homeGlanceLoading": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceUnknown": "Not available now",
-  "@homeGlanceUnknown": {"description": "Home: parent quick-look card."},
+  "@homeGlanceUnknown": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceMoneyNeg": "Short by {amount}",
-  "@homeGlanceMoneyNeg": {"description": "Home: parent quick-look card.", "placeholders": {"amount": {"type": "String"}}},
+  "@homeGlanceMoneyNeg": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeGlanceMoneyLow": "Only {amount} left",
-  "@homeGlanceMoneyLow": {"description": "Home: parent quick-look card.", "placeholders": {"amount": {"type": "String"}}},
+  "@homeGlanceMoneyLow": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeGlanceMoneyOk": "{amount} available",
-  "@homeGlanceMoneyOk": {"description": "Home: parent quick-look card.", "placeholders": {"amount": {"type": "String"}}},
+  "@homeGlanceMoneyOk": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "homeGlanceHealthMissed": "Missed doses: {count}",
-  "@homeGlanceHealthMissed": {"description": "Home: parent quick-look card.", "placeholders": {"count": {"type": "int"}}},
+  "@homeGlanceHealthMissed": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeGlanceHealthOk": "All doses on track",
-  "@homeGlanceHealthOk": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHealthOk": {
+    "description": "Home: parent quick-look card."
+  },
   "homeGlanceHouseSome": "{count} items running out or about to expire",
-  "@homeGlanceHouseSome": {"description": "Home: parent quick-look card.", "placeholders": {"count": {"type": "int"}}},
+  "@homeGlanceHouseSome": {
+    "description": "Home: parent quick-look card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeGlanceHouseOk": "Pantry is fine",
-  "@homeGlanceHouseOk": {"description": "Home: parent quick-look card."},
+  "@homeGlanceHouseOk": {
+    "description": "Home: parent quick-look card."
+  },
   "goBubblePharmacy": "Let's go to the pharmacy",
   "goBubbleBudget": "Let's go to the budget",
   "goBubbleShopping": "Let's go to the shopping list",
@@ -6747,9 +6807,21 @@
   "staffNameLabel": "Name (optional)",
   "staffInviteTitle": "Invite code",
   "staffInviteBody": "Give them this code. It works once, for 7 days: {code}",
-  "@staffInviteBody": {"placeholders": {"code": {"type": "String"}}},
+  "@staffInviteBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffUnclaimed": "Code not used yet: {code}",
-  "@staffUnclaimed": {"placeholders": {"code": {"type": "String"}}},
+  "@staffUnclaimed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "staffTripAdd": "New trip",
   "staffTripTitleLabel": "Trip",
   "staffTripPlaceLabel": "Place (optional)",
