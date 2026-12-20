@@ -45,6 +45,19 @@ abstract final class ZadScreens {
   /// «حاجتي أنا»: only for an adult, on their own phone.
   static late OpenScreen showPrivateSpaceScreen;
 
+  // ── family vault
+  /// «خزنة العيلة» (8.9): adults only, behind a server switch.
+  static late OpenScreen showFamilyVaultScreen;
+
+  /// Offers to save a copy of the body in the vault, when the customer chooses.
+  static late Future<void> Function(
+    BuildContext context, {
+    required String title,
+    required String body,
+    required bool emergency,
+  })
+  saveToFamilyVault;
+
   // ── emergency
   /// «كارت الطوارئ».
   static late OpenScreen showEmergencyCard;

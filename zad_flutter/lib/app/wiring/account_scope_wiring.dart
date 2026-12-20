@@ -21,6 +21,7 @@ import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family_vault/application/family_vault_controller.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
@@ -99,6 +100,13 @@ Future<void> _beforeSignOut(Ref ref) async {
     await ref.read(deviceSendKeyProvider).forget();
   } on Object {
     // The key stays unheld on the server until pruning drops it.
+  }
+  // The family vault's key and its encrypted copy leave with the session
+  // (8.9); the recovery code is the only way back in. Never in the way.
+  try {
+    await wipeFamilyVault(ref);
+  } on Object {
+    // No keystore (a test host).
   }
   // Kotlin's PharmacyReminderScheduler.cancelAll: the next account on this
   // phone must not be reminded of the last one's medicines.

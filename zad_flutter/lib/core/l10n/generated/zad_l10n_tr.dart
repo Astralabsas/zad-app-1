@@ -16243,4 +16243,123 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get twoOkWaiting =>
       'Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor.';
+
+  @override
+  String get vaultTitle => 'Aile kasası';
+
+  @override
+  String get vaultMenuSubtitle =>
+      'Belgeler ve acil durum kartı şifreli; yalnızca ailenin yetişkinleri okuyabilir';
+
+  @override
+  String get vaultFailed =>
+      'Kasa açılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get vaultRetry => 'Tekrar dene';
+
+  @override
+  String get vaultSetupTitle => 'Ailenin yetişkinleri için kilitli bir kutu';
+
+  @override
+  String get vaultSetupBody =>
+      'Belgeler ve acil durum kartı telefondan çıkmadan önce şifrelenir. Zad sunucuları yalnızca karışık veri saklar ve okuyamaz.';
+
+  @override
+  String get vaultLossWarning =>
+      'Tüm telefonlar ve kurtarma kodu kaybolursa içerik kimse tarafından, bizim tarafımızdan da, geri getirilemez.';
+
+  @override
+  String get vaultCreate => 'Kasayı oluştur';
+
+  @override
+  String get vaultCodeTitle => 'Kurtarma kodun';
+
+  @override
+  String get vaultCodeBody =>
+      'Bu kodu yazıp güvenli bir yerde sakla. Yalnızca bir kez gösterilir. Ailedeki başka bir yetişkin kasayı telefonunda açmak için buna ihtiyaç duyar.';
+
+  @override
+  String get vaultCodeSaved => 'Kodu yazdım ve sakladım';
+
+  @override
+  String get vaultContinue => 'Devam';
+
+  @override
+  String get vaultJoinTitle => 'Aile kasasını bu telefonda aç';
+
+  @override
+  String get vaultJoinBody =>
+      'Kurtarma kodunu gir. Kasa oluşturulurken bir kez gösterilmişti.';
+
+  @override
+  String get vaultCodeLabel => 'Kurtarma kodu';
+
+  @override
+  String get vaultOpen => 'Aç';
+
+  @override
+  String get vaultWrongCode =>
+      'Bu ailenin kurtarma kodu değil. Kontrol edip tekrar dene.';
+
+  @override
+  String get vaultJoinFailed => 'Kasaya ulaşılamadı. Tekrar dene.';
+
+  @override
+  String get vaultEmpty =>
+      'Henüz bir şey yok. Bir belge veya acil durum kartı ekle.';
+
+  @override
+  String get vaultOfflineNote => 'Telefonda kayıtlı kopya gösteriliyor.';
+
+  @override
+  String get vaultAdd => 'Ekle';
+
+  @override
+  String get vaultItemTitle => 'Başlık';
+
+  @override
+  String get vaultItemBody => 'Ayrıntılar';
+
+  @override
+  String get vaultItemEmergency => 'Bu acil durum kartı';
+
+  @override
+  String get vaultAddPhoto => 'Fotoğraf ekle';
+
+  @override
+  String get vaultPhotoTooBig =>
+      'Bu fotoğraf çok büyük. Daha küçük birini seç.';
+
+  @override
+  String get vaultSave => 'Kaydet';
+
+  @override
+  String get vaultDelete => 'Sil';
+
+  @override
+  String get vaultSaveFailed =>
+      'Kaydedilemedi. Kaydetmek için bağlantı gerekir.';
+
+  @override
+  String get vaultNewCode => 'Yeni kurtarma kodu oluştur';
+
+  @override
+  String get vaultNewCodeNote => 'Eski kod çalışmaz olur.';
+
+  @override
+  String get vaultSignOutUnsaved =>
+      'Aile kasasının kurtarma kodunu sakladığını henüz onaylamadın. Çıkış yapmak kasanın anahtarını bu telefondan siler; kod veya oturumu açık başka bir telefon olmadan kasayı bir daha açamazsın.';
+
+  @override
+  String get vaultSaveCopy => 'Aile kasasına bir kopya kaydet';
+
+  @override
+  String get vaultSaved => 'Aile kasasına kaydedildi.';
+
+  @override
+  String get vaultNeedsOpen => 'Önce profilinden aile kasasını aç.';
+
+  @override
+  String get vaultEmergencyKind => 'Acil durum kartı';
 }

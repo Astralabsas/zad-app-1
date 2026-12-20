@@ -30,6 +30,7 @@ import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
 import 'package:zad/shared/budget/data/category_budgets_store.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family_vault/application/family_vault_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/market_gate_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
@@ -129,6 +130,18 @@ class ProfileScreen extends ConsumerWidget {
                           subtitle: l.psMenuSubtitle,
                           onTap: () => unawaited(
                             ZadScreens.showPrivateSpaceScreen(context),
+                          ),
+                        ),
+                      // Adults only, and only while the server switch is on.
+                      if (ref.watch(familyVaultAvailableProvider).value ??
+                          false)
+                        ZadWorldMenuRow(
+                          art: ZadIconArt.shield,
+                          color: color,
+                          title: l.vaultTitle,
+                          subtitle: l.vaultMenuSubtitle,
+                          onTap: () => unawaited(
+                            ZadScreens.showFamilyVaultScreen(context),
                           ),
                         ),
                       ZadWorldMenuRow(

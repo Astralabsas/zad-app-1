@@ -26881,6 +26881,222 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.'**
   String get twoOkWaiting;
+
+  /// No description provided for @vaultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خزنة العيلة'**
+  String get vaultTitle;
+
+  /// No description provided for @vaultMenuSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستندات وكارت الطوارئ مشفّرة، وبالغين العيلة بس هم اللي يقروها'**
+  String get vaultMenuSubtitle;
+
+  /// No description provided for @vaultFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرناش نفتح الخزنة. اتأكد من الاتصال وجرّب تاني.'**
+  String get vaultFailed;
+
+  /// No description provided for @vaultRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get vaultRetry;
+
+  /// No description provided for @vaultSetupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صندوق مقفول لبالغين العيلة'**
+  String get vaultSetupTitle;
+
+  /// No description provided for @vaultSetupBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستندات وكارت الطوارئ بتتشفّر على الموبايل ده قبل ما تسيبه. سيرفرات زاد بتحتفظ ببيانات مبعثرة بس ومابتقدرش تقراها.'**
+  String get vaultSetupBody;
+
+  /// No description provided for @vaultLossWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو كل الموبايلات وكود الاسترجاع ضاعوا، مفيش حد يقدر يرجّع المحتوى، ولا حتى إحنا.'**
+  String get vaultLossWarning;
+
+  /// No description provided for @vaultCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل الخزنة'**
+  String get vaultCreate;
+
+  /// No description provided for @vaultCodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الاسترجاع بتاعك'**
+  String get vaultCodeTitle;
+
+  /// No description provided for @vaultCodeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الكود ده على ورقة واحتفظ بيها في مكان آمن. بيظهر مرة واحدة بس. أي بالغ تاني في العيلة محتاجه عشان يفتح الخزنة على موبايله.'**
+  String get vaultCodeBody;
+
+  /// No description provided for @vaultCodeSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتبت الكود وحفظته'**
+  String get vaultCodeSaved;
+
+  /// No description provided for @vaultContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل'**
+  String get vaultContinue;
+
+  /// No description provided for @vaultJoinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح خزنة العيلة على الموبايل ده'**
+  String get vaultJoinTitle;
+
+  /// No description provided for @vaultJoinBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كود الاسترجاع. اتعرض مرة واحدة لما اتعملت الخزنة.'**
+  String get vaultJoinBody;
+
+  /// No description provided for @vaultCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الاسترجاع'**
+  String get vaultCodeLabel;
+
+  /// No description provided for @vaultOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get vaultOpen;
+
+  /// No description provided for @vaultWrongCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مش كود استرجاع العيلة. راجعه وجرّب تاني.'**
+  String get vaultWrongCode;
+
+  /// No description provided for @vaultJoinFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرناش نوصل للخزنة. جرّب تاني.'**
+  String get vaultJoinFailed;
+
+  /// No description provided for @vaultEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حاجة. ضيف مستند أو كارت الطوارئ.'**
+  String get vaultEmpty;
+
+  /// No description provided for @vaultOfflineNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنعرض النسخة المحفوظة على الموبايل.'**
+  String get vaultOfflineNote;
+
+  /// No description provided for @vaultAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف'**
+  String get vaultAdd;
+
+  /// No description provided for @vaultItemTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get vaultItemTitle;
+
+  /// No description provided for @vaultItemBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get vaultItemBody;
+
+  /// No description provided for @vaultItemEmergency.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده كارت الطوارئ'**
+  String get vaultItemEmergency;
+
+  /// No description provided for @vaultAddPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف صورة'**
+  String get vaultAddPhoto;
+
+  /// No description provided for @vaultPhotoTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة كبيرة. اختار واحدة أصغر.'**
+  String get vaultPhotoTooBig;
+
+  /// No description provided for @vaultSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ'**
+  String get vaultSave;
+
+  /// No description provided for @vaultDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get vaultDelete;
+
+  /// No description provided for @vaultSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. الحفظ محتاج اتصال.'**
+  String get vaultSaveFailed;
+
+  /// No description provided for @vaultNewCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل كود استرجاع جديد'**
+  String get vaultNewCode;
+
+  /// No description provided for @vaultNewCodeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود القديم بيبطّل يشتغل.'**
+  String get vaultNewCodeNote;
+
+  /// No description provided for @vaultSignOutUnsaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماأكدتش إنك حفظت كود استرجاع خزنة العيلة. تسجيل الخروج بيمسح مفتاح الخزنة من الموبايل ده، ومن غير الكود أو موبايل تاني مسجّل ماتقدرش تفتحها تاني.'**
+  String get vaultSignOutUnsaved;
+
+  /// No description provided for @vaultSaveCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ نسخة في خزنة العيلة'**
+  String get vaultSaveCopy;
+
+  /// No description provided for @vaultSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظت في خزنة العيلة.'**
+  String get vaultSaved;
+
+  /// No description provided for @vaultNeedsOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح خزنة العيلة الأول من الحساب.'**
+  String get vaultNeedsOpen;
+
+  /// No description provided for @vaultEmergencyKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت طوارئ'**
+  String get vaultEmergencyKind;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
