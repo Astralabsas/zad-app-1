@@ -24,6 +24,7 @@ on:
       - "supabase/functions/**"
       - "supabase/migrations/**"
       - "supabase/config.toml"
+      - "supabase/flags.env"
       - "supabase/sql/**"
       - ".github/workflows/edge-functions.yml"
   pull_request:
@@ -34,6 +35,7 @@ on:
       - "zad_flutter/test/fixtures/product_identity_cases.json"
       - "supabase/migrations/**"
       - "supabase/config.toml"
+      - "supabase/flags.env"
       - "supabase/sql/**"
       - ".github/workflows/edge-functions.yml"
   workflow_dispatch: {}
@@ -689,6 +691,18 @@ jobs:
               { sleep 10; supabase functions deploy "$fn" --project-ref "$PROJECT_REF"; }
             echo "::endgroup::"
           done
+
+      - name: Apply feature switches
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          grep -vE '^(#|$)' supabase/flags.env > flags.clean
+          # Switches only: anything else (a key, a model name) stops the step.
+          if grep -vE '^ZAD_[A-Z_]+=[01]$' flags.clean; then echo "::error::supabase/flags.env takes ZAD_NAME=0 or 1 only"; exit 1; fi
+          supabase secrets set --env-file flags.clean --project-ref "$PROJECT_REF"
+          { echo "### Feature switches"; sed 's/^/- /' flags.clean; } >> "$GITHUB_STEP_SUMMARY"
 
       # فانكشنز اتشالت من الريبو بتفضل منشورة لحد ما تتمسح: zad-market-intelligence فضلت شغالة
       # على السيرفر من ٢٠٢٦-٠٩-٠٥ لحد ٢٠٢٦-١٠-٠١ بعد ما اتمسحت من الكود. أي اسم هنا مالوش مجلد
