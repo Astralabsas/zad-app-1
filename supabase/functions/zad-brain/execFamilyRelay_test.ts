@@ -1,6 +1,6 @@
 // E24.1b — أداتين الشريك: غير مسموح، سقف، ambiguous، إرسال، ومفيش تسريب في المخزون.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { execFamilyRelay, supabaseRelayPort, type RelayPort } from "./execFamilyRelay.ts";
+import { execFamilyRelay, relayFailureReply, supabaseRelayPort, type RelayPort } from "./execFamilyRelay.ts";
 import { RELAY_DAILY_CAP, type FamilyPartner } from "../_shared/familyRelay.ts";
 import { CHAT_TOOLS } from "./index.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -10,7 +10,7 @@ const ahmed: FamilyPartner = { userId: "u-ahmed", memberId: "m-ahmed", alias: "�
 const ali: FamilyPartner = { userId: "u-ali", memberId: "m-ali", alias: "علي", role: "brother", chatId: null };
 
 function port(o: Partial<{ partners: FamilyPartner[]; granted: boolean; rows: Array<{ item_name: string; quantity: number }>; count: number; insertErr: string | null; tgFail: boolean }> = {}) {
-  const log = { inserted: [] as any[], telegram: [] as Array<[number, string]>, pantryReads: 0, counts: [] as string[] };
+  const log = { inserted: [] as any[], own: [] as any[], telegram: [] as Array<[number, string]>, pantryReads: 0, counts: [] as string[] };
   const p: RelayPort = {
     sender: async () => ({ memberId: "m-me", familyId: "fam", alias: "سلمى" }),
     partners: async () => o.partners ?? [mama, ahmed],
@@ -18,6 +18,7 @@ function port(o: Partial<{ partners: FamilyPartner[]; granted: boolean; rows: Ar
     pantryRows: async () => { log.pantryReads++; return o.rows ?? [{ item_name: "رز", quantity: 2 }]; },
     dailyCount: async (_m, since) => { log.counts.push(since); return o.count ?? 0; },
     insertMessage: async (row) => { log.inserted.push(row); return o.insertErr ?? null; },
+    insertPrivate: async (row) => { log.own.push(row); return o.insertErr ?? null; },
     sendTelegram: async (c, t) => { if (o.tgFail) throw new Error("boom"); log.telegram.push([c, t]); },
   };
   return { p, log };
@@ -168,4 +169,67 @@ Deno.test("relay: resolves 'ماما اللي هي موني' via zad_person_rela
   }
   assertEquals(tables.chat_messages.length, 3);
   assertEquals(JSON.parse(String(tables.chat_messages[0].metadata)), { relay: true, to: "m-mony" });
+});
+
+Deno.test("relay: a surprise reaches the helper alone, never the family chat", async () => {
+  const { p, log } = port({ partners: [mama, ahmed, ali] });
+  const r = await execFamilyRelay("relay_to_partner", "u", { to: "أحمد، علي", text: "عيد ميلاد ماما الجمعة، مفاجأة: إنت التورتة" }, p);
+  assert(r?.startsWith("sent لـأحمد، علي"), r);
+  assertEquals(log.inserted.length, 0);
+  assertEquals(log.own.map((x) => x.to_user), ["u-ahmed", "u-ali"]);
+});
+
+Deno.test("relay: a surprise is refused for the person it is about, and the rest still get it", async () => {
+  const { p, log } = port({ partners: [mama, ahmed] });
+  const text = "مفاجأة: عيد ميلاد ماما الجمعة";
+  assert((await execFamilyRelay("relay_to_partner", "u", { to: "ماما", text }, p))?.startsWith("surprise"));
+  assertEquals([log.own.length, log.inserted.length, log.telegram.length], [0, 0, 0]);
+  const r = await execFamilyRelay("relay_to_partner", "u", { to: "ماما، أحمد", text }, p);
+  assert(r?.startsWith("sent لـأحمد.") && r.includes("مااتبعتتش"), r);
+  assertEquals(log.own.map((x) => x.to_user), ["u-ahmed"]);
+  // التهنئة نفسها مسموحة.
+  assert((await execFamilyRelay("relay_to_partner", "u", { to: "ماما", text: "عيد ميلاد سعيد يا ماما" }, p))?.startsWith("sent"));
+});
+
+Deno.test("relay: one message to several people lands in the family chat once", async () => {
+  const { p, log } = port({ partners: [mama, ahmed, ali] });
+  const r = await execFamilyRelay("relay_to_partner", "u", { to: "أحمد، ماما، علي", text: "الغدا جاهز" }, p);
+  assert(r?.startsWith("sent لـأحمد، ماما، علي"), r);
+  assertEquals(log.inserted.length, 1);
+  assertEquals(log.telegram.length, 1);
+  // لو الإدخال فشل ماحدش بيتقال عليه «اتبعتت».
+  assert(!(await execFamilyRelay("relay_to_partner", "u", { to: "أحمد، علي", text: "x" }, port({ partners: [ahmed, ali], insertErr: "boom" }).p))?.startsWith("sent"));
+});
+
+Deno.test("relay: punctuation after the name does not let a surprise through", async () => {
+  for (const text of ["مفاجأة لأحمد!", "عيد ميلاد أحمد، ماتقولوش", "سربرايز لأحمد؟"]) {
+    const { p, log } = port();
+    assert((await execFamilyRelay("relay_to_partner", "u", { to: "أحمد", text }, p))?.startsWith("surprise"), text);
+    assertEquals(log.own.length + log.inserted.length, 0);
+  }
+});
+
+Deno.test("relay: hurtful words are held with a calmer wording, and the sender decides", async () => {
+  const text = "انت دايماً بتنسى، هات العيش";
+  const send = async (input: Record<string, unknown>) => {
+    const { p, log } = port();
+    return { r: await execFamilyRelay("relay_to_partner", "u", { to: "ماما", ...input }, p), log };
+  };
+  const before = Deno.env.get("ZAD_FAMILY_MESH");
+  try {
+    Deno.env.set("ZAD_FAMILY_MESH", "1");
+    const held = await send({ text });
+    assert(held.r?.startsWith("calmer") && held.r.includes("هات العيش"));
+    assertEquals(relayFailureReply(held.r ?? "")?.includes("هات العيش"), true);
+    assertEquals([held.log.inserted.length, held.log.telegram.length], [0, 0]);
+    const asIs = await send({ text, as_is: true });
+    assert(asIs.r?.startsWith("sent"));
+    assertEquals(asIs.log.inserted[0].message, text);
+    assert((await send({ text: "هات العيش وانت جاي" })).r?.startsWith("sent"));
+    Deno.env.delete("ZAD_FAMILY_MESH");
+    assert((await send({ text })).r?.startsWith("sent"));
+  } finally {
+    if (before === undefined) Deno.env.delete("ZAD_FAMILY_MESH");
+    else Deno.env.set("ZAD_FAMILY_MESH", before);
+  }
 });

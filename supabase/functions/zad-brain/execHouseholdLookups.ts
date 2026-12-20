@@ -27,6 +27,9 @@ import { decideRestock, loadAvoid } from "./decideRestock.ts";
 import { findOutings, outingKind } from "./outings.ts";
 import { signalTerms } from "../_shared/dealRelevance.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
+import { supabaseRelayPort } from "./execFamilyRelay.ts";
+import { loadOccasionPlan } from "./occasionPlan.ts";
+import { loadOccasions } from "./voiceMoments.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { recordAction, writeRows } from "./audit.ts";
 import { commitIntent, DUPLICATE_REPLY, intentSource, refusalText } from "./commitIntent.ts";
@@ -756,6 +759,18 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
 
     case "set_native_timer":
       return await setNativeTimer(sb, userId, input);
+
+    case "plan_occasion": {
+      const person = String(input?.person ?? "").trim().slice(0, 60);
+      if (!person) return "مرفوض: person ناقص. اسأل العميل المناسبة بتاعة مين.";
+      const n = Number(input?.budget);
+      const [rows, partners] = await Promise.all([loadOccasions(sb, userId), supabaseRelayPort(sb).partners(userId)]);
+      return await loadOccasionPlan(sb, userId, {
+        person, budget: Number.isFinite(n) && n > 0 ? n : null,
+        today: snap?.now_local?.date ?? new Date().toISOString().slice(0, 10),
+        timeZone: snap?.cycle?.timezone ?? "UTC",
+      }, rows, partners);
+    }
 
     case "plan_gathering_time": {
       // م٥.٢: أحسن وقت تقعد فيه العيلة سوا (gatheringTool.ts). المشغول من كلام العميل بس.

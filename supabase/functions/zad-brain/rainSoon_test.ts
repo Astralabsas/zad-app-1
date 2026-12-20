@@ -70,8 +70,10 @@ function fakeDb(rows: Array<Record<string, unknown>>, rainHours: Array<[number, 
     const filters: Array<(r: Record<string, unknown>) => boolean> = [];
     const hits = () => (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
     const q: Record<string, unknown> = {
-      select: () => q, or: () => q,
-      gte: (k: string, v: string) => { filters.push((r) => !(k in r) || String(r[k]) >= v); return q; }, order: () => q, in: () => q, is: () => q, not: () => q, lt: () => q,
+      select: () => q, or: () => { filters.push((r) => !("status" in r) || r.status === "pending"); return q; },
+      gte: (k: string, v: string) => { filters.push((r) => !(k in r) || String(r[k]) >= v); return q; }, order: () => q, is: () => q,
+      in: (k: string, v: unknown[]) => { filters.push((r) => !(k in r) || v.includes(r[k])); return q; },
+      neq: (k: string, v: unknown) => { filters.push((r) => r[k] !== v); return q; }, not: () => q, lt: () => q,
       insert: () => Promise.resolve({ error: null }),
       eq: (k: string, v: unknown) => { filters.push((r) => !(k in r) || r[k] === v); return q; },
       like: (k: string, v: string) => { filters.push((r) => String(r[k] ?? "").startsWith(v.replace(/%$/, ""))); return q; },
@@ -196,4 +198,23 @@ Deno.test("rain at night: someone active in the last half hour is awake and gets
     const { res } = await run(db.sb, NIGHT);
     assertEquals(res.sent, sent, `${table} ${JSON.stringify(row)}`);
   }
+});
+
+// 2026-12 production: rain_soon went out twice within 20 minutes. Two hourly rows of one day, handled by
+// overlapping runs, both read "nothing sent yet" because the first was still "sending".
+Deno.test("rain: another hour's row already being sent today blocks this one", async () => {
+  const db = fakeDb([{ ...PENDING }, { ...PENDING, id: "r0", status: "sending", dedupe_key: "rain_soon:2026-11-15:11" }], [[14, 60, 0.4]]);
+  const { res, pushed } = await run(db.sb);
+  assertEquals([res.sent, pushed.length], [0, 0]);
+  assert(db.updates.some((u) => u.status === "skipped" && u.error === "already warned today"));
+});
+
+// 2026-12 production: one account got light rain at 02:00-04:00. The row carries the market's zone
+// (Cairo); the person's own zone (zad_users.timezone) is New York, where 10:20 UTC is 05:20.
+Deno.test("rain: quiet hours use the person's own zone, not the one stamped in facts", async () => {
+  const db = fakeDb([{ ...PENDING }], [[14, 60, 0.4]]);
+  db.tables.zad_users = [{ id: "u1", country: "EG", timezone: "America/New_York", name: null }];
+  const { res, pushed } = await run(db.sb, NOW, { timeZoneOf: undefined });
+  assertEquals([res.sent, pushed.length], [0, 0]);
+  assert(db.updates.some((u) => u.status === "skipped" && u.error === "quiet_hours"));
 });
