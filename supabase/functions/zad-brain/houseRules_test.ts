@@ -68,5 +68,6 @@ Deno.test("council: a money proposal or verdict at or above the line is flagged;
 
 Deno.test("amountsIn reads only money-looking numbers", () => {
   assertEquals(amountsIn("٣ ألف جنيه و 500 ج"), [3000, 500]);
+  assertEquals(amountsIn("٦ آلاف جنيه و 7 الاف ريال"), [6000, 7000]);
   assertEquals(amountsIn("يوم 20 ديسمبر الساعة 5"), []);
 });
