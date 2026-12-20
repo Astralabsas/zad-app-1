@@ -4,10 +4,17 @@
 --      runs with the caller's rights too, so RLS on zad_users decides whose zone a person can read.
 --   2. zad_family_money_view() read the old body (zad_budget_state_legacy), which ignores the balance the person
 --      confirmed (balance_anchored_at), so Home showed another figure than the money page. Only that call changed.
--- Rollback: alter function public.zad_account_timezone(uuid) security definer;
+-- Rollback: re-apply zad_account_timezone from 20261231993000;
 --   revoke execute on function public.zad_account_timezone(uuid) from authenticated;
 --   re-apply 20261232000200_family_money_view.sql.
-alter function public.zad_account_timezone(uuid) security invoker;
+-- Body of 20261231993000, without security definer.
+create or replace function public.zad_account_timezone(p_user uuid)
+returns text language sql stable set search_path = public as $$
+  select coalesce(
+    (select u.timezone from public.zad_users u where u.id = p_user),
+    (select public.zad_market_timezone(u.country) from public.zad_users u where u.id = p_user),
+    public.zad_market_timezone(null))
+$$;
 grant execute on function public.zad_account_timezone(uuid) to authenticated;
 
 create or replace function public.zad_family_money_view()
