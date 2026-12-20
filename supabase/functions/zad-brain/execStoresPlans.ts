@@ -15,7 +15,7 @@ import { CONFIRM_REQUIRED_TOOLS } from "./validators.ts";
 import { localNowContext, matchMedicineByName, normalizeForPerson, entityRecallText } from "./shared.ts";
 import { DOSE_SNOOZE_MINUTES, snoozeDose } from "../_shared/doseDoor.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
-import { dropGuessedYear } from "./searchQuery.ts";
+import { currentHolderLine, dropGuessedYear } from "./searchQuery.ts";
 import { recordAction, writeRows } from "./audit.ts";
 import { commitIntent, DUPLICATE_REPLY, intentSource, refusalText } from "./commitIntent.ts";
 import { type GatheringMeal, gatheringListRows, gatheringPlan } from "./gathering.ts";
@@ -125,7 +125,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       // 4.12 (ZAD_WEB_PICK): يشيل صفحات الدخول والدفع والحجز ويرجّع ٣ مواقع مختلفة بالكتير؛ مقفول = زي ما كان.
       const shown = Deno.env.get("ZAD_WEB_PICK") === "1" ? pickHits(hits) : hits;
       if (shown.length === 0) return "النتايج كلها صفحات دخول أو دفع. قول للعميل إنك ماوصلتش لمصدر مناسب.";
-      return JSON.stringify(shown.map((h, i) => `${i + 1}. ${h.title}\n${h.url}\n${h.snippet}`).join("\n\n"));
+      return JSON.stringify(currentHolderLine(shown, ctx.said) + shown.map((h, i) => `${i + 1}. ${h.title}\n${h.url}\n${h.snippet}`).join("\n\n"));
     }
     case "read_house": {
       const section = String(input.section ?? "");

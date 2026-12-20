@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { attempts, classifyMessage, consume, lockedReply, quotaExempt } from "./entitlement.ts";
+import { adInvitation, attempts, classifyMessage, consume, lockedReply, quotaExempt } from "./entitlement.ts";
 
 // القاعدة اللي الاختبارات دي بتحرسها: التسجيل مجاني للأبد، التفكير هو اللي بيتباع.
 // أي تسريب في الاتجاه الأول (تسجيل بيتحاسب كتحليل) بيضرب العادة اللي التطبيق كله قايم
@@ -162,4 +162,25 @@ Deno.test("both quota gates skip the test accounts — the eval was measuring th
   const w4 = src.indexOf("openDailyCapCharge(sb, userId");
   const guard = src.lastIndexOf("if (!isPaidSubscriber && !quotaExempt(", w4);
   assertEquals(guard > 0 && w4 - guard < 1200, true, "the W4 cap's own if carries the exemption");
+});
+
+Deno.test("6.2 ZAD_SSV_ONLY_ADS مقفول: مفيش تغيير في النص ولا في القرار", () => {
+  const off = (_n: string) => undefined;
+  assertEquals(adInvitation(true, "جرعة الدوا", "ar", off), null);
+  const d = { allowed: false, reason: "needs_ads_or_upgrade", left: 1, cost: 3 } as const;
+  assertEquals(lockedReply(d, "UTC", undefined), lockedReply(d));
+});
+
+Deno.test("6.2 ZAD_SSV_ONLY_ADS مفتوح: بادج إعلان للبالغ، وطفل/رعاية = حد من غير إعلان", () => {
+  const on = (n: string) => n === "ZAD_SSV_ONLY_ADS" ? "1" : undefined;
+  const d = { allowed: false, reason: "needs_ads_or_upgrade", left: 1, cost: 3 } as const;
+  const adult = adInvitation(false, "كام باقي من الميزانية", "en", on)!;
+  assertEquals(adult, { show: true, badge: "Ad" });
+  assertEquals(lockedReply(d, "UTC", adult).includes("Ad — تقدر تشوف إعلان"), true);
+  for (const inv of [adInvitation(true, "x", "ar", on)!, adInvitation(false, "نسيت جرعة الدوا", "ar", on)!]) {
+    assertEquals(inv.show, false);
+    const r = lockedReply(d, "UTC", inv);
+    assertEquals(r.includes("إعلان"), false);
+    assertEquals(r.includes("محاولة"), true);
+  }
 });
