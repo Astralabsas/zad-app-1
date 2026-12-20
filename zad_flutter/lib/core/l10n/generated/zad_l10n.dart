@@ -6352,6 +6352,24 @@ abstract class ZadL10n {
   /// **'جولة'**
   String get homeTourButton;
 
+  /// No description provided for @tourVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو عن زاد'**
+  String get tourVideo;
+
+  /// No description provided for @tourVideoBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة بالصورة والصوت: زاد بيعمل إيه في بيتك'**
+  String get tourVideoBody;
+
+  /// No description provided for @tourVideoFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفيديو مااشتغلش على الموبايل ده'**
+  String get tourVideoFailed;
+
   /// No description provided for @profileTourSubtitle.
   ///
   /// In ar, this message translates to:
