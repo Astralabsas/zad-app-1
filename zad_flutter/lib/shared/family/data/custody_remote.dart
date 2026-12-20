@@ -61,6 +61,7 @@ typedef Named = ({String id, String? name});
 /// `zad_custody_view`'s answer.
 typedef Custody = ({
   bool canManage,
+  bool canMessage,
   List<Named> links,
   List<Named> myChildren,
   List<CustodyChild> children,
@@ -86,6 +87,7 @@ Custody custodyFromJson(Object? json) {
   ];
   return (
     canManage: map['can_manage'] == true,
+    canMessage: map['can_message'] == true,
     links: named('links', 'link_id'),
     myChildren: named('my_children', 'member_id'),
     children: <CustodyChild>[

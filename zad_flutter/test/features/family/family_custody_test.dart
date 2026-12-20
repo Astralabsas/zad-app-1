@@ -10,8 +10,10 @@ import 'package:zad/core/data/sync/sync_failure.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_custody_card.dart';
+import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/family/data/custody_remote.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/zad_slots.dart';
 
 class _Remote implements CustodyRemote {
   new(this.data);
@@ -72,9 +74,11 @@ const CustodyVersion _v = (
 Custody _custody({
   List<CustodyChild> children = const <CustodyChild>[],
   bool canManage = true,
+  bool canMessage = false,
   List<Named> myChildren = const <Named>[],
 }) => (
   canManage: canManage,
+  canMessage: canMessage,
   links: canManage ? <Named>[(id: 'l1', name: 'Nour')] : <Named>[],
   myChildren: myChildren,
   children: children,
@@ -207,6 +211,59 @@ void main() {
     bool mine = true,
   }) =>
       (id: 'd1', pending: pending, until: '2027-01-12', ours: ours, mine: mine);
+
+  group('message the other parent', () {
+    const label = 'Message the other parent about Sami';
+
+    testWidgets('shows only with an active schedule and the flag on', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _Remote(_custody(canMessage: true, children: [_child()])),
+      );
+      expect(find.text(label), findsOneWidget);
+    });
+
+    testWidgets('hides without an active schedule', (tester) async {
+      await pump(
+        tester,
+        _Remote(
+          _custody(
+            canMessage: true,
+            children: [
+              _child(active: false, pending: (version: _v, mine: true)),
+            ],
+          ),
+        ),
+      );
+      expect(find.text(label), findsNothing);
+    });
+
+    testWidgets('hides when the flag is off', (tester) async {
+      await pump(tester, _Remote(_custody(children: [_child()])));
+      expect(find.text(label), findsNothing);
+    });
+
+    testWidgets('opens the chat with the draft and sends nothing', (
+      tester,
+    ) async {
+      ZadSlots.chatScreen = () => const Scaffold(body: Text('chat'));
+      final remote = _Remote(_custody(canMessage: true, children: [_child()]));
+      late ProviderContainer container;
+      await pump(tester, remote);
+      container = ProviderScope.containerOf(
+        tester.element(find.byType(FamilyCustodyCard)),
+      );
+      await tap(tester, find.text(label));
+      expect(find.text('chat'), findsOneWidget);
+      expect(
+        container.read(chatPrefillProvider),
+        'Message the other parent about Sami:',
+      );
+      expect(remote.calls, isEmpty);
+    });
+  });
 
   testWidgets('delegating sends the picked last day', (tester) async {
     final remote = _Remote(_custody(children: [_child(canDelegate: true)]));

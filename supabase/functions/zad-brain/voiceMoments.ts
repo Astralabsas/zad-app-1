@@ -28,7 +28,7 @@ import { loadFamilyShareAsk } from "./familyShare.ts";
 import { type DoseHabit, loadDoseHabit } from "./doseHabit.ts";
 import { sameProductAsk } from "./productIdentity.ts";
 import { askedClothesKeys, clothingNudge, loadHomePoint, loadWeather, rainSoon, weatherAlert, type WeatherFacts } from "./weather.ts";
-import { loadTasteDeal, saysTheDeal, withBuyingCycle } from "./tasteDeals.ts";
+import { loadTasteDeal, partnerNote, saysTheDeal, withBuyingCycle } from "./tasteDeals.ts";
 import { loadDealCode } from "./dealCodes.ts";
 import { budgetComfortable } from "./householdLoad.ts";
 import { loadDeclined } from "./chatShop.ts";
@@ -44,7 +44,7 @@ import { pickWeeklyMoment } from "../_shared/or/weeklyMoment.ts";
 import { giftOccasion, giftSuggestion, occasionDateLabel, occasionFromNote, occasionPlanAsk, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
 import { type AskHistory, askHistory, LEDGER_DAYS, mayAsk, occasionAskKey, profileAskKey } from "./askedLedger.ts";
 import { type CadenceAppointment, type ReplyCadence, replyCadence, replyCadenceMomentLine } from "./replyCadence.ts";
-import { commissionUrl } from "../_shared/commissionLinks.ts";
+import { commissionUrl, SHEIN_ONELINK } from "../_shared/commissionLinks.ts";
 
 export interface VoiceMomentRow {
   id: string;
@@ -380,6 +380,7 @@ const MOMENT_GUIDANCE: Record<string, string> = {
     "فكّريه بكلمته هو، من غير ما تقولي إمتى قالها) — معلومة مش ضغط شراء، ومن غير أي رقم مش موجود. " +
     "ولو فيه taste_deal.trip: قولي المشوار بالعربية رايح جاي trip.km كم بـtrip.cost بنزين، ولو فيه saving التوفير الصافي (saving − trip.cost) — من غير أي رقم تاني. " +
     "ولو فيه taste_deal.delivery: قولي إن توصيل delivery.app عادةً حوالي delivery.fee (من فواتير بيوت)، ولو فيه saving التوفير الصافي (saving − delivery.fee). " +
+    "ولو taste_deal.commission = true: قولي «رابط شراكة» بالنص، ولو فيه taste_deal.note قوليها. " +
     "ولو فيه taste_deal.source: قولي جاي منين (search = صفحة المحل، flyer = نشرتهم، receipt = فواتير بيوت حواليك، partner = «رابط شراكة» — قوليها بالنص، زاد بياخد عمولة منه) " +
     "ولحد إمتى لو source.until موجود، وإنه ممكن يكون خلص. " +
     "لو فيه deal_code: جملة واحدة في الآخر: كود deal_code.code على deal_code.store بخصم discount_percent٪ أو discount_amount " +
@@ -958,7 +959,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const alert = str((facts.weather_alert as { line?: string } | undefined)?.line, 200);
       const clothes = str((facts.weather_clothes as { line?: string } | undefined)?.line, 120);
       const prep = str((facts.ramadan_prep as { line?: string } | undefined)?.line, 200);
-      const dealFact = facts.taste_deal as { trip?: { km?: number; cost?: number } | null; delivery?: { app?: string; fee?: number } | null; item?: string; intent?: string; store?: string; price?: number | null; discount_percent?: number | null; price_before?: number | null; saving?: number | null; favorite?: boolean; nearby?: boolean; tight?: boolean; stock?: boolean; fire?: boolean; multi_buy?: boolean; staple?: boolean; brand?: string | null; cycle_days?: number; source?: { until?: string | null } | null } | undefined;
+      const dealFact = facts.taste_deal as { trip?: { km?: number; cost?: number } | null; delivery?: { app?: string; fee?: number } | null; item?: string; intent?: string; store?: string; price?: number | null; discount_percent?: number | null; price_before?: number | null; saving?: number | null; favorite?: boolean; nearby?: boolean; tight?: boolean; stock?: boolean; fire?: boolean; multi_buy?: boolean; staple?: boolean; brand?: string | null; cycle_days?: number; commission?: boolean; note?: string | null; source?: { until?: string | null } | null } | undefined;
       const deal = dealFact?.item && dealFact?.store
         ? (dealFact.tight
           ? `أرخص ${str(dealFact.item, 60)} لقيته في ${str(dealFact.store, 60)}${dealFact.nearby ? " (قريب منك)" : ""}`
@@ -981,7 +982,8 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
             ? `، وتوصيل ${str(dealFact.delivery.app, 20)} عادةً حوالي ${dealFact.delivery.fee}` +
               (dealFact.saving ? ` (يعني توفّر حوالي ${Math.round((dealFact.saving - dealFact.delivery.fee) * 10) / 10} صافي)` : "")
             : "") +
-          (dealFact.stock ? "، والميزانية مرتاحة فممكن تخزّن منه" : "") + "."
+          (dealFact.stock ? "، والميزانية مرتاحة فممكن تخزّن منه" : "") +
+          (dealFact.commission ? ` (${str(dealFact.note, 120) || "رابط شراكة"})` : "") + "."
         : "";
       return {
         title: occasion.own ? "كل سنة وإنت طيب" : alert ? "صباح الخير — خلي بالك من الجو" : "صباح الخير",
@@ -1664,7 +1666,7 @@ export async function processVoiceMoments(
         composed = momentFallback(deliveryMoment, { ...(row.facts ?? {}), customer_name: cp?.preferred_name || u?.name || "" });
         composedBy = fixedText ? "template" : "fallback";
       }
-      composed = relayNote(composed, row.facts);
+      composed = partnerNote(relayNote(composed, row.facts), row.facts);
       // بند ٥٠: صياغة موديل فيها سيرة أنسولين أو سكر بتعدّي على نفس الفلتر (النص والصوت وإشعار التطبيق).
       if (composedBy === "model") {
         const context = `${composed.title}\n${composed.text}`;
@@ -2666,13 +2668,16 @@ async function holdMomentOwnRules(
  */
 export function momentSourceUrl(facts: unknown): string | null {
   const f = (facts ?? {}) as {
-    taste_deal?: { source?: { url?: unknown } | null } | null;
+    taste_deal?: { commission?: boolean; source?: { kind?: unknown; url?: unknown } | null } | null;
     deal_code?: { url?: unknown } | null;
   };
+  // لينك لوحة شي إن اللي loadTasteDeal حطه من zad_affiliate_offers.
+  const own = f.taste_deal?.commission && f.taste_deal.source?.kind === "partner" ? String(f.taste_deal.source.url ?? "").trim() : "";
+  const allowedShein = SHEIN_ONELINK.test(own) ? [own] : [];
   for (const u of [f.taste_deal?.source?.url, f.deal_code?.url]) {
     if (typeof u !== "string" || !/^https:\/\/[^\s]{4,500}$/.test(u.trim())) continue;
     // أمازون بتاجنا، وSHEIN من غير لينك أفلييت مايتفتحش من الإشعار (commissionLinks.ts).
-    const safe = commissionUrl(u.trim());
+    const safe = commissionUrl(u.trim(), { allowedShein });
     if (safe) return safe;
   }
   return null;

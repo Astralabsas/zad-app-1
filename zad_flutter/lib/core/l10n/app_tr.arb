@@ -2999,6 +2999,7 @@
   "custodyDecline": "Reddet",
   "custodyStop": "Programı durdur",
   "custodyStopAsk": "{child} için program durdurulsun mu? İki ev için de durur.",
+  "custodyMessageCoparent": "Diğer ebeveyne {child} hakkında yaz",
   "custodyWhichHome": "Hangi evle?",
   "custodyChild": "Çocuk",
   "custodyChildTyped": "Adını yazacağım",

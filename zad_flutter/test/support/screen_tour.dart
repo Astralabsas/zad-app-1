@@ -180,6 +180,7 @@ Map<String, dynamic> _fakeRoster(DateTime now) => <String, dynamic>{
 /// offered to it.
 final Custody _fakeCustody = (
   canManage: true,
+  canMessage: false,
   links: <Named>[(id: 'l1', name: 'نور')],
   myChildren: <Named>[],
   children: <CustodyChild>[tourCustodyChild()],

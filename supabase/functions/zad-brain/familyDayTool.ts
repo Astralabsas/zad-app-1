@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { buildMemberAgentHandoff, familyMeshEnabled, isMinorMeshMember, type MeshMember } from "../_shared/familyAgentMesh.ts";
 import { needsTwoOk, twoOkAbove, twoOkNote } from "../_shared/houseRules.ts";
-import { type FamilyOrProblem, solveFamilyScheduleConflicts, type TaskAssignment } from "../_shared/familyOrOptimizer.ts";
+import type { FamilyOrProblem, TaskAssignment } from "../_shared/familyOrOptimizer.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { buildFamilyDay, type DayAppt, type DayDriver, type DayTrip } from "../_shared/or/familyDay.ts";
 import { clock, familyDayText } from "../_shared/or/familyDayText.ts";
@@ -11,6 +11,7 @@ import { isSurprise, RELAY_TEXT_MAX } from "./execFamilyRelay.ts";
 import { type HandoffPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { isExplicitApproval } from "./memberGoalWiring.ts";
 import type { RunContext } from "./validators.ts";
+import { solveFamilyScheduleConflictsMilp } from "../_shared/or/familyMilp.ts";
 
 export const FAMILY_DAY_INTENT =
   /(رتب|نظم|ظبط)\S*.{0,20}(يوم|بكره|النهارده|مشاوير|مواعيد)|(تعارض|متعارض|يتعارض|بيخبط|تخبط).{0,30}(مواعيد|مشاوير|مشوار|ميعاد|سواق)|(مواعيد|مشاوير|مشوار|ميعاد).{0,30}(تعارض|متعارض|يتعارض|بيخبط|تخبط)/;
@@ -113,7 +114,7 @@ async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: n
     });
   }
   if (problem.tasks.length === 0) return familyDayText([], [], 0);
-  const solved = solveFamilyScheduleConflicts(problem);
+  const solved = await solveFamilyScheduleConflictsMilp(problem); // ZAD_OR_MILP: OFF = نفس المحرك
   if (!solved.ok) return `مرفوض: ${solved.messageAr}`;
   return { family: me.family_id, problem, assignments: solved.optimalPlan.assignments, collisions: solved.collisions };
 }

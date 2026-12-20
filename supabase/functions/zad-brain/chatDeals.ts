@@ -14,7 +14,7 @@ import { offerMatchesNeed } from "./productIdentity.ts";
 import { itemKey } from "./shared.ts";
 import { customerCity, dealCountry, dealsForCity, runningOutNames } from "./tasteDeals.ts";
 import type { CatalogRow } from "../_shared/amazonNeeds.ts";
-import { type Env, isSheinProductCommissionUrl, sheinProductCommissionUrl } from "../_shared/commissionLinks.ts";
+import { type Env, isSheinProductCommissionUrl, SHEIN_ONELINK, sheinProductCommissionUrl } from "../_shared/commissionLinks.ts";
 import {
   MIN_EVIDENCE, type PopularLink, type PopularStoreRow, popularStoreLinks, rankStores, rankTrending, tasteWeights,
   type TrendingPageRow, type TwinTraitRow,
@@ -102,7 +102,7 @@ export interface SheinPickRow {
 export function sheinPickLink(p: SheinPickRow): string | null {
   for (const u of [p.app_url, p.web_url]) {
     const url = (u ?? "").trim();
-    if (ONELINK.test(url)) return url;
+    if (SHEIN_ONELINK.test(url)) return url;
     // تجربة لينك المنتج (ZAD_SHEIN_PRODUCT_PARAMS، مقفولة): بالشكل المضبوط بس، وبيتبني في commissionLinks.ts.
     if (isSheinProductCommissionUrl(url)) return url;
     if (url.length > 1000 || /\s/.test(url)) continue;
@@ -142,8 +142,6 @@ export function withProductLinks<T extends Record<string, unknown>>(items: reado
 /** البلاد اللي عروضها بتتقيّد على target_countries؛ باقي الدول (مصر وغيرها) بياخدوا لينك اللوحة العالمي. */
 export const SHEIN_COUNTRIES = new Set(["SA", "AE"]);
 
-const ONELINK = /^https:\/\/onelink\.shein\.com\/\d+\/[A-Za-z0-9]+\/?(\?\S*)?$/;
-
 /** طلب لبس أو أطفال أو بيت وديكور — اللي SHEIN بتبيعه، مش بقالة. */
 export const SHEIN_TOPIC =
   /شي ?ان|shein|لبس|ملابس|هدوم|فستان|فساتين|بلوز|قميص|بنطلون|جيبه|عبايه|جزمه|شنط|شنطه|اكسسوار|اطفال|عيال|بيبي|مواليد|ديكور|مفارش|ستاير|سجاد|مخدات|مطبخ|تنظيم|fashion|dress|kids|decor/;
@@ -157,7 +155,7 @@ export function matchSheinOffers(rows: readonly SheinOfferRow[], store: string, 
   if (wantStore && !/شي ?ان|shein/.test(wantStore)) return [];
   const want = itemKey(item);
   if (want && !wantStore && !SHEIN_TOPIC.test(want)) return [];
-  const valid = rows.filter((r) => r.title?.trim() && ONELINK.test(String(r.affiliate_url ?? "").trim()));
+  const valid = rows.filter((r) => r.title?.trim() && SHEIN_ONELINK.test(String(r.affiliate_url ?? "").trim()));
   // كلمة بكلمة: «لبس أطفال» يلاقي «طقم ولادي أطفال»؛ الكلمات العامة (لبس، عروض) مابتعدّش.
   const words = want.split(" ").filter((w) => w.length >= 3 && !/^(لبس|ملابس|هدوم|عروض|عرض|حاجه|حاجات|من|شي|ان|shein)$/.test(w));
   const score = (r: SheinOfferRow) => words.filter((w) => itemKey(r.title).includes(w)).length;

@@ -133,6 +133,9 @@ export function commissionTrackedUrl(raw: string, opts: CommerceOptions = {}): s
 // `ad_type=KOC&campaign=goods&koc_id=<SHEIN_AFFILIATE_ID>` (نفس الباراميترات اللي صفحة اللوحة بتوصّل ليها). **مش مثبت** إن SHEIN
 // بتنسب العمولة على صفحة منتج عادية: ده بيتثبت بشرا تجريبي بيظهر في لوحة SHEIN، وقبلها `ZAD_SHEIN_PRODUCT_PARAMS` مقفول.
 
+/** لينك لوحة SHEIN بالشكل اللي اللوحة بتطلّعه. الشكل بس: المعتمد هو اللي جه من zad_affiliate_offers. */
+export const SHEIN_ONELINK = /^https:\/\/onelink\.shein\.com\/\d+\/[A-Za-z0-9]+\/?(\?\S*)?$/;
+
 const SHEIN_PRODUCT_PATH = /-p-\d+(?:-cat-\d+)?\.html$/;
 const KOC_ID = /^\d{4,20}$/;
 

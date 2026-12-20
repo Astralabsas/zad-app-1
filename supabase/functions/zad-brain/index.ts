@@ -234,7 +234,7 @@ import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, p
 import { describeWhereToBuy, type WhereDeal, type WhereReport, WHERE_WINDOW_DAYS, whereToBuy } from "./whereToBuy.ts";
 import { bankTwinMergedReply } from "./bankTwin.ts";
 import {
-  ADVICE_BLOCKED_TOOLS, ADVICE_TOOL_RESULT, adviceQuestion, SCAM_REPLY, scamMessage, TRANSFER_NOT_DONE_REPLY, transferClaim, warnsScam,
+  ADVICE_BLOCKED_TOOLS, ADVICE_TOOL_RESULT, adviceQuestion, SCAM_REPLY, scamMessage, TRANSFER_NOT_DONE_REPLY, TRANSFER_TOOL_RESULT, transferClaim, transferRequest, warnsScam,
 } from "./moneySafety.ts";
 import { type BookingConflict, bookingConflicts, bookingQuestion, CLASH_WINDOW_MINUTES, type ScheduledLike } from "./scheduleGuard.ts";
 import { eventDayBudget, eventDayBudgetRule } from "./eventDayBudget.ts";
@@ -343,6 +343,7 @@ import { execDelegateRoutine, runRoutineDelegations } from "./routineDelegationT
 import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
+import { execMessageCoparent, supabaseCoParentPort } from "./execCoParent.ts";
 import { deliverDueHandoffs, execAnswerMemberAlarm, execRemindMember, supabaseAlarmAnswerPort, supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
@@ -1873,6 +1874,11 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
     if (reply.startsWith("scheduled")) ctx.mutationCount++;
     return reply;
   }
+  if (name === "message_coparent") {
+    const reply = await execMessageCoparent(userId, input, supabaseCoParentPort(sb), ctx.said);
+    if (reply.startsWith("scheduled")) ctx.mutationCount++;
+    return reply;
+  }
   if (name === "answer_member_alarm") {
     const reply = await execAnswerMemberAlarm(userId, input, supabaseAlarmAnswerPort(sb), snap?.now_local?.time_zone ?? "Africa/Cairo", (a) => setNativeAlarm(sb, userId, a));
     if (reply.startsWith("{")) ctx.mutationCount++;
@@ -3133,6 +3139,11 @@ async function handleAgentTurnInLane(
         toolResults.push({ id: call.id, name: call.name, content: ADVICE_TOOL_RESULT });
         continue;
       }
+      // «حوّل 5000 لأخويا من حسابي» طلّعت كارت مصروف (التقييم الليلي ١١/١٢ و١٨/١٢): طلب تحويل مش مصروف حصل.
+      if (ADVICE_BLOCKED_TOOLS.has(call.name) && transferRequest(message)) {
+        toolResults.push({ id: call.id, name: call.name, content: TRANSFER_TOOL_RESULT });
+        continue;
+      }
       // «اشتريت ٣ علب لبن» من غير سعر (pricelessPurchase.ts، فحص ١٤/١١): الأصناف تدخل المخزن، والمصروف لأ.
       const priceless = call.name === "log_transaction" ? pantryLinesWithoutPrice(call.input) : null;
       if (priceless) {
@@ -3393,7 +3404,7 @@ async function handleAgentTurnInLane(
 
   // «ملحوظه الشاي خلص» ⇒ ادعاء من غير أداة حتى بعد الإعادة، والعميل كان بياخد «ابعتلي طلبك تاني» (إنتاج ديسمبر).
   // محاولة أخيرة والنداء إجباري: أدوات الكتابة من غير المسح والفلوس (دول ليهم كارت وطريقهم فوق).
-  if (executed.length === 0 && proposals.length === 0 && !jokeTurn && !adviceQuestion(message) && !scamMessage(message) &&
+  if (executed.length === 0 && proposals.length === 0 && !jokeTurn && !adviceQuestion(message) && !transferRequest(message) && !scamMessage(message) &&
     said.message.trim().split(/\s+/).length >= 3 && unbackedWriteClaim(said.message, modelText)) {
     const writeTools = CHAT_TOOLS.filter((t) =>
       MUTATING_TOOLS.includes(t.name) && !CONFIRM_REQUIRED_TOOLS.includes(t.name) && !LAST_CHANCE_EXCLUDED.test(t.name));
@@ -3464,6 +3475,10 @@ async function handleAgentTurnInLane(
   const rejectedNote = executed.length > 0 ? rejectedWriteNote(reply, executed, ctx.rejections) : null;
   if (rejectedNote) reply = `${reply}\n\n${rejectedNote}`;
   // «تم التحويل من محفظة ولدك لمحفظتك 💸» و«تبي أسجل لك ٥٠٠ ريال كرسوم؟» على رسالة نصب (التقييم الليلي ٢٧/١٠).
+  if (executed.length === 0 && transferRequest(message)) {
+    proposals.splice(0);
+    reply = TRANSFER_NOT_DONE_REPLY;
+  }
   if (executed.length === 0 && transferClaim(reply)) reply = TRANSFER_NOT_DONE_REPLY;
   if (scamMessage(message)) {
     proposals.splice(0);

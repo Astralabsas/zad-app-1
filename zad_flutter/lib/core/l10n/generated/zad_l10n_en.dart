@@ -11099,6 +11099,11 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
+  String custodyMessageCoparent(String child) {
+    return 'Message the other parent about $child';
+  }
+
+  @override
   String get custodyWhichHome => 'With which home?';
 
   @override

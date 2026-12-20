@@ -73,6 +73,14 @@ create function pg_temp.live() returns bigint language sql as $$
   select count(*) from public.zad_custody_delegations where status in ('pending', 'active') $$;
 
 select pg_temp.fresh();
+-- زرار «ابعت للوالد التاني»: الفلاج family_mesh مقفول افتراضياً، ويتفتح بالصف.
+select pg_temp.check(pg_temp.view('a1') -> 'can_message' = 'false'::jsonb, 'can_message is false with no flag row');
+insert into public.zad_server_flags (key, enabled) values ('family_mesh', false);
+select pg_temp.check(pg_temp.view('a1') -> 'can_message' = 'false'::jsonb, 'can_message is false while the flag is off');
+update public.zad_server_flags set enabled = true where key = 'family_mesh';
+select pg_temp.check(pg_temp.view('a1') -> 'can_message' = 'true'::jsonb and pg_temp.view('b1') -> 'can_message' = 'true'::jsonb, 'can_message follows the flag');
+delete from public.zad_server_flags where key = 'family_mesh';
+select pg_temp.fresh();
 select pg_temp.check((pg_temp.kid('a1') ->> 'can_delegate')::boolean and not (pg_temp.kid('b1') ->> 'can_delegate')::boolean
   and not (pg_temp.kid('a2') ->> 'can_delegate')::boolean, 'only an admin of the responsible home may delegate');
 select pg_temp.check(pg_temp.delegate('b1') = 'not_responsible', 'the other home cannot hand over what it does not hold');

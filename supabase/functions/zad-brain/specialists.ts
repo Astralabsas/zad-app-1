@@ -218,6 +218,11 @@ const RECIPE_INTENT = /اطبخ|نطبخ|تطبخ|طبخه|وصفه|وصفات|(
 // «إحنا بنجيب نادك مش المراعي»، «الصوص ده اتجاب بالغلط مش هنجيبه تاني» (ZAD_PLAN ١٠.١ الشريحة ٤د).
 const ITEM_PREFERENCE_INTENT = /ماركه|براند|بنجيب|بناخد|بنشتري|بنستعمل|(ما|م) ?بنجيبش|(ما|م) ?بناخدش|مش بنجيب|مش بنشتري|ما نجيب|ما ناخذ|ما نشتري|نفضل|بالغلط|صدفه|بالصدفه|غلطه|مش هجيبه|مش هنجيبه|مش هشتريه|ما راح نجيبه|مو حلو|وحش ومش/;
 const DEALS_INTENT = /شي ?ان|shein|(عايز|عايزه|عاوز|عاوزه|ابغي|ابي|محتاج|محتاجه|اشتري) (لبس|ملابس|هدوم|فستان|فساتين|ديكور|مفارش)|(عايز|عايزه|عاوز|عاوزه|ابغي|ابي|محتاج|محتاجه|نفسي|ناوي|ناويه) (ا|ن)شتري|سينما|(اقترح|رشح)\S* (علي\S* |ل\S* )?(خروجه|فسحه|مطعم|سفريه|رحله|مصيف)|(نخرج|نروح|نتفسح) فين|(عايز|عايزه|عاوز|عاوزه|عايزين|عاوزين|نفسي) (ا|ن)(خرج|سافر|تفسح)|عروض|عرض (علي|في|ل)|اوفر|اوفرات|خصومات|تخفيضات|كود خصم|كود (ل|علي)|كوبون|برومو|deals?|offers?|promo|coupon/;
+// 4.19: «وين نروح اليوم»، «ابي مطعم»، و«آه» على «أقترح لك أماكن أكل وخروج؟» كانت بتوصل للموديل من غير أداة، فيألّف أماكن.
+const OUTING_INTENT =
+  /(اقترح|رشح)\S*\s(\S+\s){0,2}(مكان|اماكن|مطعم|مطاعم|كافيه|خروجه|فسحه)|(عايز|عاوز|ابي|ابغي|نفسي في)\S*\s(مطعم|كافيه|خروجه|فسحه|مكان (نخرج|اخرج|نتفسح))|(نروح|نخرج|نتفسح) (فين|وين)|(فين|وين) (نروح|نخرج|نتفسح|مطعم|كافيه)|اماكن (الزياره|زياره|اكل|خروج|سياحيه)/;
+const OUTING_OFFERED = /اقترح لك اماكن|اماكن الزياره/;
+const SHORT_YES = /^(اه|ايوه|ايوا|ايه|نعم|اوك|اوكي|تمام|ماشي|ياريت|يا ريت|اقترح|قول)(\s|$)/;
 const NEARBY_INTENT = /اقرب|قريب مني|قريبه مني|جنبي|حواليا|فين الاقي|فين القي|محلات قريبه/;
 // «عاوز اتواصل مع موظف» ماكانتش بتعدّي (٢٠٢٦-١٠-٠٢ ٠١:٢٥): الأداة ماتعرضتش والموديل قال «فتحت لك تيكت» من غير تيكت.
 // «تحدي توفير ٣٠ يوم»، «ساعدني أوفّر»، «وقف التحدي» (قاعدة ١٣ في البرومبت).
@@ -280,6 +285,8 @@ const LIMIT_AMOUNT = "([0-9٠-٩]|صفر|الف|الفين|مليون)";
 const PAYDAY_CYCLE_INTENT = /(ابد[اأ]|افتح|رتب|نبدا|نفتح).{0,25}(شهر جديد|دوره جديده|دوره ميزانيه|دوره الراتب)|دوره الميزانيه الجديده|(قبضت|قبضنا|المرتب نزل|الراتب نزل|نزل المرتب|نزل الراتب).{0,15}(بدري|قبل (ال)?(ميعاد|معاد|موعد))/;
 const FAMILY_COUNCIL_INTENT = /مجلس العيل|تصويت العيل|ناخد راي العيل|نحسم القرار|family council/;
 // «فكّر أحمد بالدرس» (أمر لفرد تاني، مش «فكّرني») و«خلّي أحمد يفتكر». النص متطبّع.
+// 8.5: «قول لطليقي إن يوسف عنده دكتور بكرة»، «ابعت لأبو يوسف عن المدرسة». التأكد من الحضانة والموضوع على السيرفر.
+const COPARENT_INTENT = /(^|\s)(قول|قولي|ابعت|ابعتي|ابلغ|بلغ|بلغي|كلم|كلمي|ارسل)\S*\s+(ل)?(طليق(ي|تي|ه|ها)|(ابو|ام)\s+\S+|والد(ه|ة)?\s+(ال)?(ولد|بنت|طفل)\S*)/;
 const REMIND_MEMBER_INTENT = /(^|\s)(فكر|فكري|ذكر|ذكري|نبه|نبهي)\s+(?!(في|فيها|فيه|معايا|معاي|كويس|تاني|انا|جوازنا|جواز|الجواز)(\s|$))(علي\s+)?\S+|(اظبط|ظبط|اضبط|ضبط|حط)\S*\s+منبه\s+ل(?!ي(ا)?(\s|$)|نفسي)\S+|(^|\s)(قول|قولي|خلي)\s+\S+(\s+\S+)?\s+(ما\s*|لا\s+|م)?[يت](نس|فتكر)\S*/;
 const DRIVER_TRIP_INTENT = /(ابعت|وجه|ارسل|قول).{0,20}(ل)?(لسائق|لسواق|سائق|سواق|شوفير)|(مشوار|توصيل|وصل).{0,25}(السائق|السواق|سواق|شوفير)|\bdriver\b/;
 // الجُمل العادية اللي الأداة ماكانتش بتتعرض فيها على الموديل، فالبوت يقول «مقدرش» (قياس ١٩/١٢ على ٢٥٦ جملة: التصويت ٤ من ٣٢،
@@ -437,8 +444,10 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (RUNOUT_INTENT.test(norm)) tools.push("decide_restock");
   if (SAVINGS_CHALLENGE_INTENT.test(norm)) tools.push("start_savings_challenge", "stop_savings_challenge");
   if (RECIPE_INTENT.test(norm)) tools.push("suggest_recipes");
-  if (NEARBY_INTENT.test(norm)) tools.push("find_nearby_stores");
-  if (DEALS_INTENT.test(norm)) tools.push("find_deals");
+  if (OUTING_INTENT.test(norm) || (SHORT_YES.test(norm) && OUTING_OFFERED.test(normalize(priorReply)))) {
+    tools.push("find_deals", "find_nearby_stores");
+  } else if (NEARBY_INTENT.test(norm)) tools.push("find_nearby_stores");
+  if (DEALS_INTENT.test(norm) && !tools.includes("find_deals")) tools.push("find_deals");
   if (ITEM_PREFERENCE_INTENT.test(norm)) tools.push("set_item_preference");
   if (SUPPORT_INTENT.test(norm)) tools.push("open_support_ticket");
   // «آه» على «أحذف الدواء خالص من الصيدلية؟» (حساب المالك ٢/١١): الرسالة مافيهاش نية، السؤال اللي قبلها فيه —
@@ -484,6 +493,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (awayCoverEnabled() && COVER_OFFER_INTENT.test(norm)) tools.push("cover_for_away");
   if (familyMeshEnabled() && FAMILY_DAY_INTENT.test(norm)) tools.push("plan_family_day");
   if (familyMeshEnabled() && REMIND_MEMBER_INTENT.test(norm)) tools.push("remind_member");
+  if (familyMeshEnabled() && COPARENT_INTENT.test(norm)) tools.push("message_coparent");
   if (awayCoverEnabled() && (AWAY_COVER_INTENT.test(norm) || (AWAY_COVER_ASKED.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8))) tools.push("cover_for_away");
   if (travelCompareEnabled() && TRAVEL_COMPARE_INTENT.test(norm)) tools.push("compare_travel");
   if (routineDelegationEnabled() && ROUTINE_DELEGATION_INTENT.test(norm)) tools.push("delegate_routine");
@@ -695,7 +705,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
-    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "plan_family_day", "cover_for_away", "handover_card", "relay_to_partner", "remind_member", "ask_partner_pantry", "set_family_relation",
+    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "plan_family_day", "cover_for_away", "handover_card", "relay_to_partner", "remind_member", "message_coparent", "ask_partner_pantry", "set_family_relation",
     "set_life_circumstance", "end_life_circumstance",
   ],
   home: [
@@ -777,7 +787,7 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
   const awayOn = awayCoverEnabled();
   const meshOn = familyMeshEnabled();
   const visible = (t: T) => (basketOn || t.name !== "build_affiliate_basket") && (awayOn || t.name !== "cover_for_away") &&
-    (meshOn || (t.name !== "plan_family_day" && t.name !== "remind_member")) &&
+    (meshOn || (t.name !== "plan_family_day" && t.name !== "remind_member" && t.name !== "message_coparent")) &&
     ((meshOn && nativeAlarmEnabled()) || t.name !== "answer_member_alarm") &&
     (travelCompareEnabled() || t.name !== "compare_travel") &&
     (routineDelegationEnabled() || t.name !== "delegate_routine");

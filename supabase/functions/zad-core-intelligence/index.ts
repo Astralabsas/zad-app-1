@@ -82,7 +82,7 @@ import { cseCaps, type SearchPurpose, takeCse } from "./cseBudget.ts";
 import { DEAL_SEARCH_CACHE_MS, dealSearchCacheKey, refused, SOURCE_REST_MS, withoutResting } from "./sourcePool.ts";
 import { tiktokDealHits, tiktokDealsPrompt, tiktokQuery, withPriceFromPercent } from "./tiktokDeals.ts";
 import { isFreshPick, PICK_MIN_LIKES, readSocialPick, type SocialPick, tiktokPostedAt } from "./socialPicks.ts";
-import { readWeekTrends, weekTrendHits, weekTrendsPrompt, weekTrendsQuery } from "./weekTrends.ts";
+import { readWeekTrends, TREND_HITS_MAX, weekTrendHits, weekTrendsPrompt, weekTrendsQuery, youtubeTrendHits, youtubeTrendsQuery } from "./weekTrends.ts";
 import { brochureEntries, imageEntries, MAX_FLYERS_PER_SITE, OFFICIAL_FLYER_SITES, OFFICIAL_FLYER_UA, officialFlyerDeals, officialFlyerPrompt, robotsAllows, siteForPdf } from "./officialFlyers.ts";
 import { apifyTokens, flyerLinkSample, renderPageWithApify } from "./apifyPool.ts";
 import { fillMarketCurrency, dealQuery, dealsFromHitsPrompt, dealSearchItems, readDeals, readReverseCity, readStoreDeals, reverseCityUrl, sameCurrency, cleanCity, searchStoreName, storeDealsPrompt, storeDealsQuery, videoDealsPrompt, youtubeDealVideos, instagramDealPosts, postDealsPrompt, flyerDealsPrompt, readDealCodes, type DealCode } from "./liveDeals.ts";
@@ -972,7 +972,8 @@ async function callGeminiPool(opts: {
  * في ذاكرة الفانكشن (نشرات الدانوب ١٣–٤٢ ميجا، وحد الطلب العادي ٢٠)، وبعدين بيتقري بنفس المفتاح اللي رفعه — الملف
  * بيبقى ملك مشروع المفتاح ده بس. مفتاحين بالكتير، والملف بيتمسح بعد القراية.
  */
-const MAX_FLYER_DOWNLOAD_BYTES = 60_000_000;
+// نشرة الدانوب ١٩/١٢ كانت ٧٠ ميجا واترفضت bad_pdf؛ نفس الملف اترفع واتقرى من جيميناي عادي ٢٠/١٢.
+const MAX_FLYER_DOWNLOAD_BYTES = 100_000_000;
 async function readPdfWithGemini(opts: {
   pdfUrl: string; systemPrompt: string; userText: string; deadline: number;
 }): Promise<{ content: string | null; reason: string | null }> {
@@ -3878,10 +3879,16 @@ async function handle(req: Request): Promise<Response> {
         if (!isServiceRoleToken(bearerToken(req), supabaseKey)) return jsonResponse({ error: "unauthorized" }, 401);
         const market = marketOf(payload?.country);
         const country = market.code;
-        const found = await cachedDealSearch(weekTrendsQuery(market.name), 10, country, "deals");
-        const hits = weekTrendHits(found, country);
+        const ytKey = Deno.env.get("YOUTUBE_API_KEY");
+        const [found, youtube] = await Promise.all([
+          cachedDealSearch(weekTrendsQuery(market.name), 10, country, "deals"),
+          ytKey ? youtubeSearch(ytKey, youtubeTrendsQuery(market.name), country, { days: 14, max: 25, order: "viewCount" }) : null,
+        ]);
+        if (youtube && !youtube.ok) console.warn("[week_trends] youtube:", country, youtube.reason ?? youtube.status);
+        // يوتيوب الأول: بحث الويب لوحده ماطلّعش ولا هبة على الإنتاج من ١٤/١١ لحد ٢٠/١٢.
+        const hits = [...youtubeTrendHits(youtube?.items ?? [], country), ...weekTrendHits(found, country)].slice(0, TREND_HITS_MAX);
         if (hits.length === 0) {
-          return jsonResponse({ ok: true, trends: [], hits: found.length, videos: 0, search: lastWebSearchSource });
+          return jsonResponse({ ok: true, trends: [], hits: found.length + (youtube?.items.length ?? 0), videos: 0, search: lastWebSearchSource });
         }
         const { system, user } = weekTrendsPrompt(market.name, hits, new Date().toISOString().slice(0, 10));
         const answer = await readPublicDeals({
@@ -3890,7 +3897,7 @@ async function handle(req: Request): Promise<Response> {
         const parsed = answer.ok && answer.content ? (() => { try { return JSON.parse(answer.content!); } catch { return null; } })() : null;
         const trends = readWeekTrends(parsed, hits);
         return jsonResponse({
-          ok: answer.ok, trends, hits: found.length, videos: hits.length, search: lastWebSearchSource,
+          ok: answer.ok, trends, hits: found.length + (youtube?.items.length ?? 0), videos: hits.length, search: lastWebSearchSource,
           ...(answer.ok ? {} : { reason: "model_failed" }),
         });
       }

@@ -2,12 +2,13 @@
 // Gemini ثم Azure، والمزود اللي كوتته خلصت بينام لحد ما تتجدد. لو الكل وقع النص هو اللي وصل.
 
 import { type AzureSpeechConfig, requestAzureVoice } from "../_shared/azureVoice.ts";
+import type { BudgetGuardResult } from "../_shared/budgetGuard.ts";
 import { groqSaudiPcm } from "../_shared/groqVoice.ts";
 import { type ChainStep, runVoiceChain, type VoiceBudgetGuard, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
 import { countryCode, voiceNameFor, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 import { synthesizeAlertPcm } from "./voiceAlert.ts";
 
-export type VoiceVia = "gemini" | "azure" | "groq" | "none";
+export type VoiceVia = "gemini" | "azure" | "groq" | "none" | "not_entitled";
 
 /** PCM 24kHz خام — نفس فورمات Gemini، فـpcmToMp3 بيشتغل على الاتنين من غير تعديل. */
 export async function synthesizeVoiceWithFallback(
@@ -54,6 +55,10 @@ export async function synthesizeVoiceWithFallback(
       },
     });
   }
-  const hit = await runVoiceChain(steps, store, Date.now, budgetGuard);
+  // عميل مجاني من غير رصيد إعلان: منع مقصود مش عطل، فمايوصلش للمالك كتحذير. سقف الميزانية لسه بيتحسب عطل.
+  let needsAd = false;
+  const guard = budgetGuard && { ...budgetGuard, onDenied: (id: string, r: BudgetGuardResult) => { needsAd = r.reason === "rewarded_ad_required"; budgetGuard.onDenied?.(id, r); } };
+  const hit = await runVoiceChain(steps, store, Date.now, guard);
+  if (!hit && needsAd && steps.length === 1) return { pcm: null, via: "not_entitled" };
   return hit ? { pcm: hit.value, via: hit.id === "azure" ? "azure" : hit.id === "groq_saudi" ? "groq" : "gemini" } : { pcm: null, via: "none" };
 }

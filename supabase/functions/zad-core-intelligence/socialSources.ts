@@ -29,16 +29,16 @@ const DAY_MS = 86_400_000;
 type ApiError = { error?: { errors?: Array<{ reason?: unknown }>; status?: unknown; type?: unknown; code?: unknown } };
 type SearchItem = { id?: { videoId?: unknown }; snippet?: { title?: unknown; channelTitle?: unknown; publishedAt?: unknown; description?: unknown } };
 
-/** فيديوهات يوتيوب لبحث في بلد، الأحدث الأول، من آخر [days] يوم. */
+/** فيديوهات يوتيوب لبحث في بلد، الأحدث الأول (أو الأكتر مشاهدة)، من آخر [days] يوم. */
 export async function youtubeSearch(
   key: string,
   q: string,
   region: string,
-  opts: { days?: number; max?: number; now?: number } = {},
+  opts: { days?: number; max?: number; now?: number; order?: "date" | "viewCount" } = {},
 ): Promise<SourceResult<YouTubeVideo>> {
   const params = new URLSearchParams({
     part: "snippet", type: "video", q, regionCode: region.toUpperCase(), relevanceLanguage: "ar",
-    order: "date", maxResults: String(Math.min(Math.max(opts.max ?? 8, 1), 25)),
+    order: opts.order ?? "date", maxResults: String(Math.min(Math.max(opts.max ?? 8, 1), 25)),
     publishedAfter: new Date((opts.now ?? Date.now()) - (opts.days ?? 14) * DAY_MS).toISOString(),
     key,
   });
