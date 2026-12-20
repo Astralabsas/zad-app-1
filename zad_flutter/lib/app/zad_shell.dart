@@ -623,7 +623,6 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                       current: _tab,
                       onNavigate: _show,
                       onOpenChat: () => unawaited(_openChat()),
-                      onOpenCamera: () => unawaited(_openCamera()),
                     )
                   : ZadBottomNavBar(
                       current: _tab,
