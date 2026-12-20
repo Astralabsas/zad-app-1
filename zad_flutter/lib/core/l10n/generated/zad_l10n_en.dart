@@ -1495,10 +1495,6 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get voiceInterruptHint =>
-      'Zad is speaking… talk any time to interrupt';
-
-  @override
   String get voiceWorking =>
       'Zad\'s brain is thinking and doing what you asked…';
 
@@ -16389,4 +16385,175 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyNoneJoin => 'I have an invite code';
+
+  @override
+  String get acctMyDetails => 'My details';
+
+  @override
+  String get acctMyDetailsSub => 'Name, photo, family and goals';
+
+  @override
+  String get acctSubscription => 'Subscription and attempts';
+
+  @override
+  String get acctSubscriptionSub => 'Your plan, perks and attempts';
+
+  @override
+  String get acctNotifications => 'Notifications and permissions';
+
+  @override
+  String get acctNotificationsSub => 'Assistant alerts and the Telegram bot';
+
+  @override
+  String get acctPrivacy => 'Privacy and security';
+
+  @override
+  String get acctPrivacySub =>
+      'What Zad knows, your data and deleting the account';
+
+  @override
+  String get acctKnow => 'Get to know Zad';
+
+  @override
+  String get acctKnowSub => 'Explainer video, tour and help';
+
+  @override
+  String get acctSettingsSub => 'Language, region, home style and more';
+
+  @override
+  String get acctGroupGoals => 'Goals and achievements';
+
+  @override
+  String get acctGroupAlerts => 'Alerts';
+
+  @override
+  String get acctGroupKnows => 'What Zad knows';
+
+  @override
+  String get acctGroupData => 'Your data';
+
+  @override
+  String get acctGroupLearn => 'Watch and learn';
+
+  @override
+  String get acctGroupHelp => 'Help';
+
+  @override
+  String get acctGroupApp => 'The app';
+
+  @override
+  String get acctAllSettings => 'All settings';
+
+  @override
+  String get voiceBargeInMicOn => 'Microphone is on: speak and Zad will stop';
+
+  @override
+  String get smartHomeChip => 'Devices';
+
+  @override
+  String get smartHomeTitle => 'Home devices';
+
+  @override
+  String get smartHomeIntro =>
+      'Connect your own Home Assistant to control your devices while you are at home. The address and key stay on this phone only and never go to Zad\'s servers.';
+
+  @override
+  String get smartHomeAddressLabel => 'Home Assistant address';
+
+  @override
+  String get smartHomeAddressHint => 'Example: http://192.168.1.10:8123';
+
+  @override
+  String get smartHomeTokenLabel => 'Long-lived access token';
+
+  @override
+  String get smartHomeConnect => 'Connect';
+
+  @override
+  String get smartHomeConnecting => 'Connecting…';
+
+  @override
+  String get smartHomeErrAddress =>
+      'That address is not accepted. Use https, or http only for an address inside your home (192.168…, 10… or a .local name).';
+
+  @override
+  String get smartHomeErrToken =>
+      'The key was refused. Create a new long-lived access token from your Home Assistant profile.';
+
+  @override
+  String get smartHomeErrUnreachable =>
+      'Cannot reach it. Make sure you are on your home network and the address is right.';
+
+  @override
+  String get smartHomeRetry => 'Try again';
+
+  @override
+  String get smartHomeDisconnect => 'Disconnect';
+
+  @override
+  String get smartHomeEmptyTitle => 'No devices';
+
+  @override
+  String get smartHomeEmptyBody =>
+      'Your Home Assistant has no lights, switches, fans, climate, covers or locks.';
+
+  @override
+  String get smartHomeKindLight => 'Lights';
+
+  @override
+  String get smartHomeKindSwitch => 'Switches';
+
+  @override
+  String get smartHomeKindFan => 'Fans';
+
+  @override
+  String get smartHomeKindClimate => 'Climate';
+
+  @override
+  String get smartHomeKindCover => 'Covers';
+
+  @override
+  String get smartHomeKindLock => 'Locks';
+
+  @override
+  String get smartHomeStateOn => 'On';
+
+  @override
+  String get smartHomeStateOff => 'Off';
+
+  @override
+  String get smartHomeStateUnavailable => 'Unavailable';
+
+  @override
+  String get smartHomeLock => 'Lock';
+
+  @override
+  String get smartHomeUnlock => 'Unlock';
+
+  @override
+  String get smartHomeOpen => 'Open';
+
+  @override
+  String get smartHomeClose => 'Close';
+
+  @override
+  String smartHomeConfirmBody(String action, String name) {
+    return 'You are about to «$action» «$name». Are you sure?';
+  }
+
+  @override
+  String smartHomeNotConfirmed(String name) {
+    return '«$name» did not respond; its state is unchanged.';
+  }
+
+  @override
+  String smartHomeTarget(String temp) {
+    return 'Target $temp°';
+  }
+
+  @override
+  String get smartHomeTempUp => 'Raise temperature';
+
+  @override
+  String get smartHomeTempDown => 'Lower temperature';
 }
