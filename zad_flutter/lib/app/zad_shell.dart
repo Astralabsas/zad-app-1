@@ -274,13 +274,15 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     try {
       final billing = ref.read(playBillingProvider);
       _billed = billing.results.listen((r) {
-        if (!r.granted || !mounted) return;
-        ref.invalidate(attemptsBalanceProvider);
-        unawaited(ref.read(companionProvider.notifier).refresh());
+        if (!mounted) return;
+        // Granted or not: a paid purchase that did not arrive is said too.
         if (r.earlier) {
           ScaffoldMessenger.maybeOf(context)
               ?.showSnackBar(SnackBar(content: Text(r.message)));
         }
+        if (!r.granted) return;
+        ref.invalidate(attemptsBalanceProvider);
+        unawaited(ref.read(companionProvider.notifier).refresh());
       });
       unawaited(billing.start());
     } on Object catch (e) {
@@ -313,16 +315,17 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         ref,
         initialCode: link.code ?? '',
       ),
-      AppLinkTarget.staffInvite => link.code == null
-          ? Future<void>.value()
-          : Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(
-                builder: (c) => InviteValueCardScreen(
-                  code: link.code!,
-                  onDismiss: () => Navigator.of(c).pop(),
+      AppLinkTarget.staffInvite =>
+        link.code == null
+            ? Future<void>.value()
+            : Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (c) => InviteValueCardScreen(
+                    code: link.code!,
+                    onDismiss: () => Navigator.of(c).pop(),
+                  ),
                 ),
               ),
-            ),
     });
   }
 

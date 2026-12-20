@@ -478,3 +478,18 @@ export function verifySsvRewardClaim(input: RewardClaimInput): RewardClaimVerdic
     receiptRef: txId.slice(0, 12),
   };
 }
+
+/** `show:false` = leave the ad invitation out; `badge` = the disclosure that must lead it. null = flag off. */
+export type AdInvitation = { show: boolean; badge: string | null };
+
+/** 6.2 behind ZAD_SSV_ONLY_ADS (off = null = today's text and fields, untouched). Ad only for an adult, outside family care. */
+export function adInvitation(
+  isChild: boolean,
+  text: string,
+  language?: string | null,
+  env?: (n: string) => string | undefined,
+): AdInvitation | null {
+  if (!ssvOnlyAdsEnabled(env)) return null;
+  if (isChild || classifyFamilyCare({ text }).exempt) return { show: false, badge: null };
+  return { show: true, badge: buildAdDisclosure(language).badge };
+}

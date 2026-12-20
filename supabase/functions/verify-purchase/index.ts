@@ -24,6 +24,7 @@
 // اللي entitlement.ts بيقرا منه (وبيصفّر الكوتة للشهر الجديد كمان). الكتابتين
 // الميتين اتشالوا — الصح إننا نشيل كود ميت مش نضيف أعمدة عشانه.
 
+import { isPaidPeriod } from "./entitled.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { JWT } from "npm:google-auth-library@9";
 import { verifyCompanionProduct } from "./companion.ts";
@@ -128,12 +129,9 @@ Deno.serve(async (req: Request) => {
     }
     const sub = (await playRes.json()) as PlaySubscriptionState;
 
-    // 3) فحوصات الحالة: مدفوع وغير ملغي ولم ينتهِ
+    // 3) فحوصات الحالة: مدفوع ولم ينتهِ (إلغاء التجديد التلقائي مابيلغيش الشهر المدفوع)
     const expiryMs = parseInt(sub.expiryTimeMillis, 10);
-    const now = Date.now();
-    const paid = sub.paymentState === undefined || sub.paymentState === 1; // بعض الردود القديمة بتحذفه
-    const notCancelled = sub.cancelReason === undefined;
-    if (!paid || !notCancelled || expiryMs < now) {
+    if (!isPaidPeriod(sub, Date.now())) {
       return new Response(JSON.stringify({ valid: false, reason: "inactive_subscription" }), {
         status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
