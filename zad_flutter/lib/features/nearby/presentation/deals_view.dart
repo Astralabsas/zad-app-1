@@ -388,9 +388,11 @@ class _CodeCard extends ConsumerWidget {
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: code.code));
               if (!context.mounted) return;
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(l.dealsCopied(code.code))));
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(content: Text(l.dealsCopied(code.code))),
+                );
             },
             child: Text(code.code, style: ZadType.labelLarge),
           ),

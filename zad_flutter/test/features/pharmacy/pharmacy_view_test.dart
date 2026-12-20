@@ -545,6 +545,19 @@ void main() {
     expect(find.text('مواعيد دواء 1'), findsNothing, reason: 'sheet closed');
   });
 
+  testWidgets('taking a dose now says it was saved', (tester) async {
+    final pharmacy = await pumpPharmacy(tester, <Medicine>[_m('1')]);
+
+    final take = find.widgetWithText(FilledButton, 'تناول جرعة');
+    await tester.ensureVisible(take);
+    await tester.tap(take);
+    await tester.pump();
+    await tester.pump();
+
+    expect(pharmacy.takenNow.single.id, '1');
+    expect(find.text('اتسجّل'), findsOneWidget);
+  });
+
   testWidgets('a medicine with times has no prompt', (tester) async {
     final timed = Medicine.fromJson(<String, dynamic>{
       'id': '2',

@@ -105,5 +105,5 @@ void main() {
 
     final failed = walk.results.where((r) => !r.passed).toList();
     expect(failed, isEmpty, reason: failed.map((r) => r.name).join(', '));
-  }, timeout: const Timeout(Duration(minutes: 20)));
+  }, timeout: const Timeout(Duration(minutes: 26)));
 }

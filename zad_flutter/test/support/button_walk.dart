@@ -67,7 +67,13 @@ class ButtonRow {
 }
 
 class _Candidate {
-  const new(this.element, this.label, this.press, this.unsafe);
+  const new(
+    this.element,
+    this.label,
+    this.press,
+    this.unsafe, {
+    this.selected = false,
+  });
 
   final Element element;
   final String label;
@@ -75,6 +81,9 @@ class _Candidate {
 
   /// Why it must not be pressed, or null.
   final String? unsafe;
+
+  /// The choice already in force: pressing it again rightly changes nothing.
+  final bool selected;
 }
 
 /// Presses the buttons of the screens given to `run`.
@@ -84,9 +93,9 @@ class ButtonWalk {
     this.tester,
     this.capture,
     this.log, {
-    this.budget = const Duration(minutes: 10),
-    this.maxScreenDuration = const Duration(seconds: 35),
-    this.maxTapsPerScreen = 15,
+    this.budget = const Duration(minutes: 16),
+    this.maxScreenDuration = const Duration(seconds: 80),
+    this.maxTapsPerScreen = 30,
     this.maxShots = 50,
     this.noPressAncestors = const <Type>[],
     this.homeOnlyAncestors = const <Type>[],
@@ -311,7 +320,18 @@ class ButtonWalk {
       if (label.length > 60) label = label.substring(0, 60);
       final key = label;
       if (!seen.add(key)) continue;
-      found.add(_Candidate(e, label, press, unsafe));
+      found.add(
+        _Candidate(
+          e,
+          label,
+          press,
+          unsafe,
+          selected:
+              info.selected ||
+              (w is ChoiceChip && w.selected) ||
+              (w is FilterChip && w.selected),
+        ),
+      );
     }
     return found;
   }
@@ -335,8 +355,10 @@ class ButtonWalk {
       info.icons.add(w.icon!.codePoint.toString());
     } else if (w is Tooltip && (w.message ?? '').isNotEmpty) {
       info.texts.add(w.message!);
-    } else if (w is Semantics && (w.properties.label ?? '').isNotEmpty) {
-      info.texts.add(w.properties.label!);
+    } else if (w is Semantics) {
+      if (w.properties.selected ?? false) info.selected = true;
+      final label = w.properties.label ?? '';
+      if (label.isNotEmpty) info.texts.add(label);
     } else if (_unsafeInside.contains(w.runtimeType)) {
       info.unsafeChild ??= w.runtimeType.toString();
     }
@@ -374,6 +396,12 @@ class ButtonWalk {
   Future<void> _press(String screen, _Candidate c) async {
     _errors.clear();
     _lastShot = '';
+    // A message still up from the last press would hide this one's.
+    for (final e in find.byType(ScaffoldMessenger).evaluate()) {
+      ((e as StatefulElement).state as ScaffoldMessengerState)
+          .removeCurrentSnackBar();
+    }
+    await _settle(1);
     final before = _texts();
     final topBefore = _top();
     final drawerBefore = _drawerOpen;
@@ -411,6 +439,8 @@ class ButtonWalk {
     } else if (overflow.isNotEmpty) {
       await _shot(screen);
       _emit('OVERFLOW', screen, c.label, _cut(overflow.first, _lastShot));
+    } else if (!changed && c.selected) {
+      _emit('OK', screen, c.label, 'already selected');
     } else if (!changed) {
       await _shot(screen);
       _emit('DEAD', screen, c.label, 'nothing changed. $_lastShot');
@@ -461,9 +491,9 @@ class ButtonWalk {
       var taps = 0;
       var capped = false;
       for (var step = 0; step < 8 && !capped; step++) {
-        final cands = _collect(
-          s.name,
-        ).where((c) => !done.contains(c.label)).toList();
+        final cands = _collect(s.name)
+            .where((c) => !done.contains(c.label))
+            .toList();
         for (final c in cands) {
           if (_clock.elapsed > budget) {
             _emit('SKIPPED', s.name, '-', 'time budget reached');
@@ -584,4 +614,5 @@ class _Info {
   final List<String> texts = <String>[];
   final List<String> icons = <String>[];
   String? unsafeChild;
+  bool selected = false;
 }

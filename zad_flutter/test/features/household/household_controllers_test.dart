@@ -85,6 +85,7 @@ class _Pharmacy implements PharmacyRemote {
   List<Map<String, dynamic>> medicines = <Map<String, dynamic>>[];
   List<DateTime> records = <DateTime>[];
   int doseCalls = 0;
+  int? remainingAfterDose;
 
   @override
   Future<List<Map<String, dynamic>>> fetchMedicines({
@@ -111,7 +112,11 @@ class _Pharmacy implements PharmacyRemote {
     DateTime? takenAt,
   }) async {
     doseCalls++;
-    return const DoseReceipt(ok: true, duplicate: false);
+    return DoseReceipt(
+      ok: true,
+      duplicate: false,
+      remainingQuantity: remainingAfterDose,
+    );
   }
 
   @override
@@ -610,6 +615,32 @@ void main() {
       expect(
         outboxBox.values.where((v) => v.contains('log_pharmacy_dose')),
         hasLength(1),
+      );
+    });
+
+    test("a dose taken now shows the server's new count", () async {
+      await withCountry('SA');
+      pharmacyRemote
+        ..medicines = <Map<String, dynamic>>[medicineRow()]
+        ..remainingAfterDose = 29;
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(pharmacyControllerProvider.notifier);
+      await controller.refresh();
+
+      await controller.takeNow(
+        container.read(pharmacyControllerProvider).medicines.single,
+      );
+      await pumpEventQueue();
+
+      expect(pharmacyRemote.doseCalls, 1);
+      expect(
+        container
+            .read(pharmacyControllerProvider)
+            .medicines
+            .single
+            .remainingQuantity,
+        29,
       );
     });
 

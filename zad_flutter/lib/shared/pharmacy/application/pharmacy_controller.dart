@@ -248,7 +248,13 @@ class PharmacyController extends Notifier<PharmacyView> {
       today: _relevant(_bareSlots(medicines), ref.read(nowProvider)()),
     );
     unawaited(
-      ref.read(outboxProvider).flush().then((_) {}, onError: (Object _) {}),
+      ref.read(outboxProvider).flush().then((_) {
+        // The server's count after a dose reaches the cache only now.
+        if (!ref.mounted) return;
+        state = state.copyWith(
+          medicines: ref.read(pharmacyRepositoryProvider).cached(),
+        );
+      }, onError: (Object _) {}),
     );
   }
 
@@ -346,8 +352,9 @@ class PharmacySyncVersion extends Notifier<int> {
 }
 
 /// Sync tick watched by family pharmacy providers.
-final pharmacySyncVersionProvider =
-    NotifierProvider<PharmacySyncVersion, int>(PharmacySyncVersion.new);
+final pharmacySyncVersionProvider = NotifierProvider<PharmacySyncVersion, int>(
+  PharmacySyncVersion.new,
+);
 
 /// Times as `dose_times` stores them: only what the server's regex accepts,
 /// zero-padded, once each, in the day's order.
