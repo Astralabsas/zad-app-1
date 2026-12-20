@@ -28,3 +28,25 @@ Deno.test("ordinary customer sentences offer the tool they ask for, and nothing 
     for (const [k, v] of prev) if (v === undefined) Deno.env.delete(k); else Deno.env.set(k, v);
   }
 });
+
+// المسار العام بيوصّل حوالي ١٢ أداة؛ الجُمل دي كانت بتاخد رد عام من غير الأداة (قياس ٢٠/١٢/٢٠٢٦).
+const EVERYDAY: Record<string, string> = {
+  set_life_goal: "عايز أبدأ أحوش 5000 ريال قبل العيد", month_end: "كم باقي عندي لحد الراتب؟",
+  end_life_circumstance: "رجّع كل حاجة زي ما كانت", buy_talk: "عايز أشتري لابتوب بـ 10 آلاف، ينفع؟",
+  household_resilience: "مش هنعدّي الشهر ده، الوضع صعب", area_trends: "إيه اللي بيتطلب أكتر؟",
+  get_nearby_deals: "فين ألاقي أرخص رز في المنطقة؟", priority_plan: "ميعاد الدكتور مع الامتحان",
+  set_family_relation: "سارة بنتي، سجلها عندك", quiet_reason: "ليه ما وصلنيش تنبيه فاتورة الكهربا؟",
+  family_digest: "العيال عاملين إيه الأسبوع ده؟", record_care_check: "قست الضغط الصبح",
+  check_price_trend: "سعر الأرز زاد ولا نزل؟", delete_obligation: "التزام الجمعية خلص شيله",
+  delete_transaction: "ده تكرار، امسحه من الفواتير", set_app_setting: "شغل خاصية التنبيهات",
+  delete_document: "خلصت مع عقد الإيجار، شيله", ask_partner_pantry: "اسأل ماما عندها رز؟",
+  log_decision: "اتفقنا نلغي السفرية السنة دي", propose_next_month_budget: "جهزلي ميزانية الشهر القادم",
+  emergency_card: "وريني كارت الطوارئ بتاعي", query_family: "كم عدد أفراد عيلتي؟", set_broke_mode: "أنا فلست خلاص",
+  restore_deleted: "رد لي موعد الدكتور اللي انحذف", open_support_ticket: "التطبيق بطيء جداً",
+  set_sleep_window: "ممنوع تنبيهات بين 12 و 7", weekly_savings_plan: "عايز خطة توفير أسبوعية",
+};
+
+Deno.test("everyday wording reaches its tool, ordinary messages get none of them", () => {
+  for (const [tool, t] of Object.entries(EVERYDAY)) assertEquals(intentToolHints(t).includes(tool), true, `${tool}: ${t}`);
+  for (const t of ORDINARY) assertEquals(intentToolHints(t).filter((x) => x in EVERYDAY), [], t);
+});
