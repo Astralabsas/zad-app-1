@@ -4122,6 +4122,14 @@ class ZadL10nTr extends ZadL10n {
   String get pantryExpired => 'Tarihi geçmiş';
 
   @override
+  String pantryRunsOutIn(int days) {
+    return '$days gün içinde biter';
+  }
+
+  @override
+  String get pantryShouldBeOut => 'Bitmiş olmalı';
+
+  @override
   String pantryDaysLeft(String days) {
     return '$days gün kaldı';
   }

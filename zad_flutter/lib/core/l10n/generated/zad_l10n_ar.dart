@@ -4045,6 +4045,14 @@ class ZadL10nAr extends ZadL10n {
   String get pantryExpired => 'منتهي الصلاحية';
 
   @override
+  String pantryRunsOutIn(int days) {
+    return 'يخلص خلال $days يوم';
+  }
+
+  @override
+  String get pantryShouldBeOut => 'المفروض خلص';
+
+  @override
   String pantryDaysLeft(String days) {
     return 'باقي $days يوم';
   }
