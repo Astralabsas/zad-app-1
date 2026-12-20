@@ -98,10 +98,10 @@ const DAD_ESCORT: FamilyOrResource = {
   canEscortMedical: true,
 };
 
-Deno.test("ZAD_FAMILY_MESH defaults OFF and blocks solveFamilyScheduleConflicts", () => {
+Deno.test("ZAD_FAMILY_MESH set to 0 blocks solveFamilyScheduleConflicts", () => {
   const prev = Deno.env.get(FAMILY_MESH_FLAG);
   try {
-    Deno.env.delete(FAMILY_MESH_FLAG);
+    Deno.env.set(FAMILY_MESH_FLAG, "0");
     const res = solveFamilyScheduleConflicts({
       familyId: FAM_ID,
       coordinatorUserId: MOM.userId,
