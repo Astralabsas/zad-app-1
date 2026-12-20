@@ -631,7 +631,16 @@ void main() {
       await controller.takeNow(
         container.read(pharmacyControllerProvider).medicines.single,
       );
-      await pumpEventQueue();
+      // The outbox flush and its cache write run on Hive's real IO, which
+      // pumpEventQueue does not wait for. Poll the condition, bounded.
+      int? left() => container
+          .read(pharmacyControllerProvider)
+          .medicines
+          .single
+          .remainingQuantity;
+      for (var i = 0; i < 500 && left() != 29; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
 
       expect(pharmacyRemote.doseCalls, 1);
       expect(
