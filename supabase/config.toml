@@ -129,3 +129,8 @@ verify_jwt = false
 # وبحد أقصى للمحاولات، وبتتندى بكود الدعوة قبل ما المدعو يعمل حساب.
 [functions.zad-invite-card]
 verify_jwt = false
+
+# Muse's connection carries no user JWT: the door is the bearer secret ZAD_SCOUT_SECRET, checked in the function,
+# and the whole function is off unless ZAD_MUSE_SCOUT=1.
+[functions.zad-scout]
+verify_jwt = false
