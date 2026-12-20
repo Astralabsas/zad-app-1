@@ -746,6 +746,7 @@
   "crowdSharingSaveFailed": "ما قدرنا نحفظ الاختيار هذا الحين. جرّب مرة ثانية لما يكون فيه نت.",
   "paywallStatePlan": "خطتك الحين: {plan}",
   "paywallStateInvite": "اختر الباقة اللي تناسب بيتك",
+  "homeNowTitle": "الأهم الحين",
   "homeTodayTitle": "اليوم في بيتك",
   "homeTodayEmpty": "ما فيه نواقص ولا جرعات ولا تجديدات قريبة",
   "homeTodayEmptyHint": "اليوم هادي. أي شي يحتاج انتباهك بيظهر هنا.",
@@ -2392,5 +2393,16 @@
   "vaultSaveCopy": "احفظ نسخة في خزنة العائلة",
   "vaultSaved": "حُفظت في خزنة العائلة.",
   "vaultNeedsOpen": "افتح خزنة العائلة أولًا من الحساب.",
-  "vaultEmergencyKind": "بطاقة طوارئ"
+  "vaultEmergencyKind": "بطاقة طوارئ",
+  "smartHomeIntro": "اربط Home Assistant حقك عشان تتحكم في أجهزة البيت وأنت داخل البيت. العنوان والمفتاح يتخزنون على جوالك بس، وما يروحون لسيرفرات زاد.",
+  "smartHomeConnecting": "نتصل…",
+  "smartHomeErrAddress": "العنوان مو مقبول. استخدم https، أو http لعنوان داخل بيتك بس (192.168… أو 10… أو اسم ينتهي بـ .local).",
+  "smartHomeErrToken": "المفتاح مرفوض. سوّ مفتاح وصول طويل جديد من ملفك الشخصي في Home Assistant.",
+  "smartHomeErrUnreachable": "ما قدرت أوصل له. تأكد إنك على شبكة البيت وإن العنوان صح.",
+  "smartHomeEmptyTitle": "ما فيه أجهزة",
+  "smartHomeEmptyBody": "ما فيه أنوار ولا مفاتيح ولا مراوح ولا تكييف ولا ستائر ولا أقفال في Home Assistant حقك.",
+  "smartHomeKindCover": "الستائر",
+  "smartHomeStateUnavailable": "مو متاح",
+  "smartHomeConfirmBody": "بتنفّذ «{action}» على «{name}». متأكد؟",
+  "smartHomeNotConfirmed": "«{name}» ما استجاب للأمر، وحالته للحين زي ما هي."
 }

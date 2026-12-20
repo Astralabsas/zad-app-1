@@ -11434,6 +11434,24 @@ abstract class ZadL10n {
   /// **'كل جزء من بيتك في مكانه'**
   String get homeWorldsHint;
 
+  /// No description provided for @homeNowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهم دلوقتي'**
+  String get homeNowTitle;
+
+  /// No description provided for @homeFigureMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح للصرف'**
+  String get homeFigureMoney;
+
+  /// No description provided for @homeFigureDoses.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرعات باقية'**
+  String get homeFigureDoses;
+
   /// No description provided for @homeTodayTitle.
   ///
   /// In ar, this message translates to:
@@ -27097,6 +27115,204 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'كارت طوارئ'**
   String get vaultEmergencyKind;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجهزة'**
+  String get smartHomeChip;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجهزة البيت'**
+  String get smartHomeTitle;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اربط Home Assistant بتاعك عشان تتحكم في أجهزة البيت وإنت جوه البيت. العنوان والمفتاح بيتخزنوا على موبايلك بس، وماينزلوش لسيرفرات زاد.'**
+  String get smartHomeIntro;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان Home Assistant'**
+  String get smartHomeAddressLabel;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: http://192.168.1.10:8123'**
+  String get smartHomeAddressHint;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتاح الوصول الطويل'**
+  String get smartHomeTokenLabel;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اربط'**
+  String get smartHomeConnect;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنتصل…'**
+  String get smartHomeConnecting;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان مش مقبول. استخدم https، أو http لعنوان جوه بيتك بس (192.168… أو 10… أو اسم ينتهي بـ .local).'**
+  String get smartHomeErrAddress;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح مرفوض. اعمل مفتاح وصول طويل جديد من ملفك الشخصي في Home Assistant.'**
+  String get smartHomeErrToken;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادر أوصل للجهاز. اتأكد إنك على شبكة البيت وإن العنوان صح.'**
+  String get smartHomeErrUnreachable;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get smartHomeRetry;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افصل الربط'**
+  String get smartHomeDisconnect;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أجهزة'**
+  String get smartHomeEmptyTitle;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أنوار ولا مفاتيح ولا مراوح ولا تكييف ولا ستاير ولا أقفال في Home Assistant بتاعك.'**
+  String get smartHomeEmptyBody;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأنوار'**
+  String get smartHomeKindLight;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفاتيح'**
+  String get smartHomeKindSwitch;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراوح'**
+  String get smartHomeKindFan;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكييف'**
+  String get smartHomeKindClimate;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الستاير'**
+  String get smartHomeKindCover;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقفال'**
+  String get smartHomeKindLock;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّال'**
+  String get smartHomeStateOn;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطفي'**
+  String get smartHomeStateOff;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متاح'**
+  String get smartHomeStateUnavailable;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get smartHomeLock;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح القفل'**
+  String get smartHomeUnlock;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get smartHomeOpen;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get smartHomeClose;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتنفّذ «{action}» على «{name}». متأكد؟'**
+  String smartHomeConfirmBody(String action, String name);
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{name}» ما ردّش على الأمر، وحالته لسه زي ما هي.'**
+  String smartHomeNotConfirmed(String name);
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب {temp}°'**
+  String smartHomeTarget(String temp);
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد الحرارة'**
+  String get smartHomeTempUp;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّل الحرارة'**
+  String get smartHomeTempDown;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

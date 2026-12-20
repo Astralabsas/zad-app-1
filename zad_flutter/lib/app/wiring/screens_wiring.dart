@@ -77,6 +77,7 @@ import 'package:zad/features/scan/presentation/photo_scan_sheet.dart';
 import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/settings/presentation/settings_screen.dart';
+import 'package:zad/features/smart_home/presentation/smart_home_view.dart';
 import 'package:zad/features/statement/presentation/statement_import_screen.dart';
 import 'package:zad/features/subscriptions/presentation/subscriptions_screen.dart';
 import 'package:zad/features/support/presentation/help_support_screen.dart';
@@ -293,6 +294,7 @@ void wireSlots() {
   ZadSlots.obligationRows = ({required kinds, title, whenEmpty}) =>
       ObligationRows(kinds: kinds, title: title, whenEmpty: whenEmpty);
   ZadSlots.pharmacyView = () => const PharmacyView();
+  ZadSlots.smartHomeView = () => const SmartHomeView();
   ZadSlots.streetAlertsSection = () => const StreetAlertsSection();
   ZadSlots.keepAliveGuide = () => const KeepAliveGuide();
   ZadSlots.liveMarketTickerSlot = () => const LiveMarketTickerSlot();

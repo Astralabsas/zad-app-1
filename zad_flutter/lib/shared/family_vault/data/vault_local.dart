@@ -33,13 +33,13 @@ class ScreenCacheVaultCopy implements VaultLocalCopy {
   const new(this._cache, this._userId);
 
   final ScreenCache _cache;
-  final String? _userId;
+  final String? Function() _userId;
 
   static String _screen(String familyId) => 'family_vault:$familyId';
 
   @override
   List<VaultRow>? read(String familyId) => _cache
-      .read(_screen(familyId), _userId)
+      .read(_screen(familyId), _userId())
       ?.map(
         (r) => (
           id: r['id'] as String,
@@ -51,7 +51,7 @@ class ScreenCacheVaultCopy implements VaultLocalCopy {
 
   @override
   Future<void> write(String familyId, List<VaultRow> rows) =>
-      _cache.write(_screen(familyId), _userId, <Map<String, dynamic>>[
+      _cache.write(_screen(familyId), _userId(), <Map<String, dynamic>>[
         for (final r in rows)
           <String, dynamic>{'id': r.id, 'ct': r.ct, 'nonce': r.nonce},
       ]);
@@ -111,6 +111,12 @@ class VaultKeyStore {
       .split(',')
       .where((s) => s.isNotEmpty)
       .toSet();
+
+  /// Removes one family's key.
+  Future<void> remove(String familyId) async {
+    await _vault.delete(_keyName(familyId));
+    await _vault.delete(_okName(familyId));
+  }
 
   /// Removes every key this phone holds, and returns whose they were.
   Future<Set<String>> wipe() async {

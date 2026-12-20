@@ -238,22 +238,42 @@ class FamilyVaultController extends Notifier<VaultState> {
     try {
       final key = newVaultKey();
       final code = newRecoveryCode();
-      await _remote.putKey(
-        fam,
-        await wrapKey(
-          key,
-          code: cleanRecoveryCode(code)!,
-          familyId: fam,
-          kdf: kdf,
-        ),
+      final wrapped = await wrapKey(
+        key,
+        code: cleanRecoveryCode(code)!,
+        familyId: fam,
+        kdf: kdf,
       );
+      // The phone first: a key on the server that no phone holds, under a code
+      // nobody saw, would lock the family out for good.
       await _keys.write(fam, key, saved: false);
+      if (!await _putKey(fam, wrapped)) {
+        // Another adult's vault, or none: this key opens neither.
+        await _keys.remove(fam);
+        return false;
+      }
       await _copy.write(fam, const <VaultRow>[]);
       _key = key;
       _to(VaultStage.showCode, code: code);
       return true;
     } on Object {
       return false;
+    }
+  }
+
+  // Whether the server now holds [wrapped]. A request that failed on the way
+  // back may still have been stored, so a failure is settled by reading; it
+  // throws when that cannot be read either.
+  Future<bool> _putKey(
+    String fam,
+    WrappedKey wrapped, {
+    bool replace = false,
+  }) async {
+    try {
+      await _remote.putKey(fam, wrapped, replace: replace);
+      return true;
+    } on Object {
+      return (await _remote.fetchKey(fam))?.ct == wrapped.ct;
     }
   }
 
@@ -272,16 +292,13 @@ class FamilyVaultController extends Notifier<VaultState> {
     if (fam == null || key == null) return false;
     try {
       final code = newRecoveryCode();
-      await _remote.putKey(
-        fam,
-        await wrapKey(
-          key,
-          code: cleanRecoveryCode(code)!,
-          familyId: fam,
-          kdf: kdf,
-        ),
-        replace: true,
+      final wrapped = await wrapKey(
+        key,
+        code: cleanRecoveryCode(code)!,
+        familyId: fam,
+        kdf: kdf,
       );
+      if (!await _putKey(fam, wrapped, replace: true)) return false;
       await _keys.write(fam, key, saved: false);
       _to(VaultStage.showCode, code: code);
       return true;
@@ -384,12 +401,15 @@ final familyVaultControllerProvider =
 
 /// The copy of the items on this phone, for the signed-in account.
 final vaultLocalCopyProvider = Provider<VaultLocalCopy>((ref) {
-  String? uid;
-  try {
-    uid = ref.watch(supabaseClientProvider).auth.currentUser?.id;
-  } on Object {
-    uid = null;
+  // Asked on every use: this provider outlives a change of account.
+  String? uid() {
+    try {
+      return ref.read(supabaseClientProvider).auth.currentUser?.id;
+    } on Object {
+      return null;
+    }
   }
+
   return ScreenCacheVaultCopy(ref.watch(screenCacheProvider), uid);
 });
 

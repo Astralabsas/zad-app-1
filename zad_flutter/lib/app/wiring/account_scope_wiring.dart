@@ -12,6 +12,7 @@ import 'package:zad/features/brain/application/agent_actions_controller.dart';
 import 'package:zad/features/brain/application/brain_health_controller.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/obligations/application/obligations_controller.dart';
+import 'package:zad/features/smart_home/application/smart_home_controller.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/auth/application/auth_controller.dart';
 import 'package:zad/shared/bank/data/device_send_key.dart';
@@ -81,6 +82,7 @@ void forgetPreviousAccount(Ref ref) {
     ..invalidate(glucoseControllerProvider)
     ..invalidate(obligationsControllerProvider)
     ..invalidate(modesControllerProvider)
+    ..invalidate(smartHomeControllerProvider)
     ..invalidate(categoryBudgetsProvider)
     // The form too. Without this a failed sign-in leaves "الإيميل أو كلمة
     // السر مش مظبوطة" sitting under the button, and the next person to sign
@@ -122,6 +124,8 @@ Future<void> _afterSignOut(Ref ref) async {
   await KidsModeController.clearAccountState(
     ref.read(localStoreProvider).device,
   );
+  // The previous account's Home Assistant address and token, off the keystore.
+  await ref.read(haCredentialStoreProvider).clear();
   // Nor with the last one's choice of apps to read (item 60).
   try {
     await ref.read(localStoreProvider).device.delete(kAppChoiceAskedKey);

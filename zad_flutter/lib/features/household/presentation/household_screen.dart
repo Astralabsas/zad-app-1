@@ -8,10 +8,12 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -51,7 +53,7 @@ Future<void> showChefPage(BuildContext context) =>
     );
 
 /// The household screen.
-class HouseholdScreen extends StatefulWidget {
+class HouseholdScreen extends ConsumerStatefulWidget {
   /// Creates the screen, open on [initialSection].
   const new({
     this.initialSection = HouseholdSection.pantry,
@@ -68,10 +70,10 @@ class HouseholdScreen extends StatefulWidget {
   final HouseholdSection initialSection;
 
   @override
-  State<HouseholdScreen> createState() => _HouseholdScreenState();
+  ConsumerState<HouseholdScreen> createState() => _HouseholdScreenState();
 }
 
-class _HouseholdScreenState extends State<HouseholdScreen> {
+class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
   // The chef has a page of its own, never a body in this stack.
   late HouseholdSection _section =
       widget.initialSection == HouseholdSection.recipes
@@ -215,6 +217,13 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
                         ZadWorld.ph,
                         l.householdPharmacy,
                       ),
+                      // Not for a child account or kids mode.
+                      if (ref.watch(privateSpaceAllowedProvider))
+                        sectionChip(
+                          HouseholdSection.devices,
+                          ZadWorld.home,
+                          l.smartHomeChip,
+                        ),
                       actionChip(
                         ZadWorld.prices,
                         l.householdPrices,
@@ -254,6 +263,8 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
                             HouseholdSection.pharmacy =>
                               ZadSlots.pharmacyView(),
                             HouseholdSection.recipes => const SizedBox.shrink(),
+                            HouseholdSection.devices =>
+                              ZadSlots.smartHomeView(),
                           }
                         else
                           const SizedBox.shrink(),

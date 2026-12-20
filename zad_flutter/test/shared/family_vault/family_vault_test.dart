@@ -24,6 +24,12 @@ const VaultKdf _cheap = VaultKdf(memoryKb: 64, iterations: 1, parallelism: 1);
 class _Server implements VaultRemote {
   bool on = true;
   bool down = false;
+
+  /// The write lands but its answer is lost.
+  bool lostReply = false;
+
+  /// Another adult's phone gets there first.
+  bool raced = false;
   int calls = 0;
   WrappedKey? key;
   final Map<String, VaultRow> items = <String, VaultRow>{};
@@ -55,8 +61,13 @@ class _Server implements VaultRemote {
     bool replace = false,
   }) async {
     _check();
+    if (raced) {
+      key = (ct: 'x', nonce: 'x', salt: 'x', kdf: _cheap);
+      throw StateError('duplicate key');
+    }
     sent.add('$familyId ${wrapped.ct} ${wrapped.nonce} ${wrapped.salt}');
     key = wrapped;
+    if (lostReply) throw StateError('timeout');
   }
 
   @override
@@ -335,6 +346,27 @@ void main() {
         expect(s.items.single.body, 'card 99');
       },
     );
+
+    test(
+      'a lost answer still shows the code, and it opens the vault',
+      () async {
+        final server = _Server()..lostReply = true;
+        final (_, _, code) = await _created(_Phone(server));
+        final (c2, ctl2) = _Phone(server).start();
+        await _settle(c2);
+        expect(await ctl2().join(code), JoinResult.ok);
+      },
+    );
+
+    test('losing the race to another adult keeps no key', () async {
+      final phone = _Phone(_Server()..raced = true);
+      final (c, ctl) = phone.start();
+      await _settle(c);
+      expect(await ctl().create(), isFalse);
+      expect(await VaultKeyStore(phone.keystore).read('f1'), isNull);
+      await ctl().load();
+      expect(c.read(familyVaultControllerProvider).stage, VaultStage.join);
+    });
 
     test('a row the server swapped is never shown', () async {
       final server = _Server();
