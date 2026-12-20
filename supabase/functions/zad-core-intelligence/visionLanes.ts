@@ -191,8 +191,12 @@ export async function callGroqVision(opts: {
         const data = await resp.json().catch(() => null);
         const text = data?.choices?.[0]?.message?.content;
         if (resp.ok && typeof text === "string" && text.trim()) return text;
+        // Status and error code only: never the photo, the prompt or a key.
+        console.warn(`[vision] groq ${model} refused: ${resp.status} ${data?.error?.code ?? data?.error?.type ?? "empty answer"}`);
         if (resp.status === 400 || resp.status === 404) modelGone = true;
-      } catch { /* next key */ }
+      } catch (e) {
+        console.warn(`[vision] groq ${model} failed: ${(e as Error).name}`);
+      }
     }
   }
   return null;

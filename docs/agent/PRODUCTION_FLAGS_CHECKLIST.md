@@ -2,7 +2,7 @@
 
 > Grounded audit of all runtime Edge Function flags (`Deno.env.get`), database kill-switches (`public.zad_kill_switches`), and Flutter compile-time flags (`--dart-define`). All flags below default to **OFF** unless explicitly noted.
 
-**Since 2026-12-20 switches live in `supabase/flags.env`** and the deploy applies them to production. Change a line there and merge; a switch set by hand for a name in that file is overwritten on the next deploy. On there: `ZAD_ATTENTION_CAP`, `ZAD_FAMILY_MESH`, `ZAD_FAMILY_THANKS`. Migration `20261233190000` turned on the database flags `family_mesh` and `family_council`.
+**Since 2026-12-20 new switches live in `supabase/functions/_shared/switches.ts`**, because the project is at the 100-secret limit. Change a line there and merge; a secret with the same name still wins. On there: `ZAD_FAMILY_MESH`, `ZAD_FAMILY_THANKS`. Migration `20261233190000` turned on the database flags `family_mesh` and `family_council`.
 
 ---
 

@@ -9,6 +9,7 @@
 //
 // كل الاعتماديات (الموديل، FCM، تليجرام) بتتحقن، فالمنطق كله متغطّي بتست من غير شبكة.
 
+import { switchOn } from "../_shared/switches.ts";
 import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
 import { isCrossMemberLeak } from "../_shared/or/crossMemberLeak.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
@@ -2282,7 +2283,7 @@ async function familyTimeFor(
 
 /** 9.4: شكر فرد شال شغل البيت الأسبوع ده (٣ مهام فأكتر)، مش نفس اللي اتشكر الأسبوع اللي فات. ورا ZAD_FAMILY_THANKS. */
 async function familyThanks(sb: SupabaseClient, userId: string, familyId: string, date: string): Promise<FamilyTime["thanks"] | null> {
-  if (Deno.env.get("ZAD_FAMILY_THANKS") !== "1") return null;
+  if (!switchOn("ZAD_FAMILY_THANKS")) return null;
   const since = (days: number) => new Date(Date.parse(`${date}T00:00:00Z`) - days * 86_400_000).toISOString();
   const [chores, members, past] = await Promise.all([
     sb.from("family_chores").select("completed_by").eq("family_id", familyId).eq("is_completed", true).gte("completed_at", since(7)).limit(300),
