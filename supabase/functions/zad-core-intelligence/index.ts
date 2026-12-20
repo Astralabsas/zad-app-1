@@ -4027,6 +4027,12 @@ async function handle(req: Request): Promise<Response> {
                   continue;
                 }
                 html = await res.text();
+                for (const extra of site.morePages ?? []) {
+                  if (!robotsAllows(robotsText, new URL(extra).pathname)) continue;
+                  const more = await fetch(extra, { headers: { "User-Agent": OFFICIAL_FLYER_UA }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+                  if (more?.ok) html += await more.text();
+                  else await more?.body?.cancel();
+                }
               }
               const entries = [...brochureEntries(html, site), ...imageEntries(html, site)].slice(0, MAX_FLYERS_PER_SITE);
               sites.push({ store: site.store, country: site.country, currency: site.currency, ok: true, entries });

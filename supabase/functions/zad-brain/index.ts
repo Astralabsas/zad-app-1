@@ -4459,6 +4459,8 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       const next = nextFlyer(entries, (reads ?? []) as FlyerReadRow[], new Date());
       if (!next) {
+        // محل بيقع في القايمة كل يوم كان بيفضل ساكت طول ما غيره اتقرا.
+        console.log("[deals_flyers_run] nothing due", JSON.stringify(sites));
         return new Response(JSON.stringify({ ok: true, sites, read: null, pending: 0 }), { headers: CORS_HEADERS });
       }
       const reply = await callCoreIntel("official_flyers", { pdf_url: next.pdf_url, label: next.label }, "deals_flyers_run", 110_000);

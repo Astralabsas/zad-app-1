@@ -1321,12 +1321,13 @@ export const CHAT_TOOLS: ToolDef[] = [
       "شغّل أو اقفل مفتاح من إعدادات التطبيق لما العميل يطلبه بالكلام — نفس المفتاح اللي في الإعدادات (ZAD_PLAN ١٠.٢أ). " +
       "pet_calls = نداءات زادو (الصاحب بينده عليه ويفكّره): «بطّل زادو ينده عليا» ⇒ on=false. " +
       "food_pattern = صورة الأكل في الرئيسية (اللي بيتعلمه من مشترياته): «شيل صورة الأكل» ⇒ on=false. " +
+      "share_rest = عيلته تاخد بالها من وقت نومه لما زاد يرتب يومهم: «خلي زاد يراعي نومي مع العيلة» ⇒ on=true. مقفول لحد ما هو بنفسه يوافق. " +
       "notif_appointment / notif_trip / notif_document_due = تنبيهات تليجرام للمواعيد / الرحلات / استحقاق المستندات. " +
       "ماتغيّرش حاجة ماطلبهاش صراحة.",
     input_schema: {
       type: "object",
       properties: {
-        setting: { type: "string", enum: ["pet_calls", "food_pattern", "notif_appointment", "notif_trip", "notif_document_due"] },
+        setting: { type: "string", enum: ["pet_calls", "food_pattern", "share_rest", "notif_appointment", "notif_trip", "notif_document_due"] },
         on: { type: "boolean" },
       },
       required: ["setting", "on"],

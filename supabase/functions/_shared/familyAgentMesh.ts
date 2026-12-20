@@ -80,7 +80,8 @@ export interface ProtectedLifeBlock {
 }
 
 export interface MemberEnergyWindow {
-  peak: EnergyPeak;
+  /** غير معروف = مفيش تفضيل وقت. */
+  peak?: EnergyPeak;
   protectedBlocks?: readonly ProtectedLifeBlock[];
 }
 
