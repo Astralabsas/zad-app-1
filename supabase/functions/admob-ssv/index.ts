@@ -23,7 +23,7 @@ import {
   pickKey,
   rewardedUnits,
   rewardKind,
-  signedContent,
+  signedContentCandidates,
   type VerifierKey,
 } from "./verify.ts";
 import { redeemReward } from "./redeem.ts";
@@ -76,31 +76,42 @@ Deno.serve(async (req: Request) => {
 
   const url = new URL(req.url);
   const q = url.search.startsWith("?") ? url.search.slice(1) : url.search;
-  const p = url.searchParams;
+  const sig = url.searchParams.get("signature");
+  const keyId = url.searchParams.get("key_id");
 
-  const content = signedContent(q);
-  const sig = p.get("signature");
-  const keyId = p.get("key_id");
-  const txId = p.get("transaction_id");
-
-  if (!content || !sig || !keyId || !txId) {
+  const candidates = signedContentCandidates(q);
+  if (!candidates.length || !sig || !keyId) {
     return new Response("bad request", { status: 400 });
   }
-  if (!isFreshTimestamp(p.get("timestamp"), Date.now())) {
-    // إعادة تشغيل: نفس الرابط بيفضل صالح للأبد من غير نافذة زمنية.
-    return new Response("stale", { status: 400 });
-  }
 
+  let signed: string | undefined;
   try {
     const key = pickKey(await verifierKeys(), keyId);
     if (!key) return new Response("unknown key", { status: 400 });
-    if (!await signatureValid(content, sig, key)) {
-      return new Response("bad signature", { status: 403 });
+    for (const c of candidates) {
+      if (await signatureValid(c, sig, key)) {
+        signed = c;
+        break;
+      }
     }
   } catch (e) {
     console.error("admob-ssv verification error:", e);
     // فشل جلب المفاتيح مش سبب نمنح: الرفض هنا أأمن من المنح على الشك.
     return new Response("verification unavailable", { status: 503 });
+  }
+  if (signed === undefined) {
+    console.warn("admob-ssv: bad signature", { keyId });
+    return new Response("bad signature", { status: 403 });
+  }
+
+  // البارامترات من النص اللي اتوقّع بالظبط، مش من الرابط: لو اتقرت من الرابط، «&» مترمّزة
+  // أو بارامتر بعد التوقيع يغيّر transaction_id من غير ما التوقيع يتكسر.
+  const p = new URLSearchParams(signed);
+  const txId = p.get("transaction_id");
+  if (!txId) return new Response("bad request", { status: 400 });
+  if (!isFreshTimestamp(p.get("timestamp"), Date.now())) {
+    // إعادة تشغيل: نفس الرابط بيفضل صالح للأبد من غير نافذة زمنية.
+    return new Response("stale", { status: 400 });
   }
 
   // custom_data هو اللي التطبيق بيحط فيه user_id وقت عرض الإعلان. نداء «التحقق من

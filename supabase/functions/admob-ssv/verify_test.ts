@@ -9,6 +9,7 @@ import {
   rewardedUnits,
   rewardKind,
   signedContent,
+  signedContentCandidates,
 } from "./verify.ts";
 
 /**
@@ -167,4 +168,14 @@ Deno.test("custom_data بالنوع: الحساب والنوع الاتنين", 
   assertEquals(rewardKind(null), null);
   assertEquals(grantTarget(`${id}:brain`), id);
   assertEquals(grantTarget(`not-a-uuid:scan`), null);
+});
+
+Deno.test("المحتوى المرشّح: الخام وبعده المفكوك (custom_data فيها %3A)", () => {
+  assertEquals(
+    signedContentCandidates("custom_data=u%3Achat&timestamp=1&signature=s&key_id=1"),
+    ["custom_data=u%3Achat&timestamp=1", "custom_data=u:chat&timestamp=1"],
+  );
+  assertEquals(signedContentCandidates("a=1&signature=s"), ["a=1"]);
+  assertEquals(signedContentCandidates("a=%E0%A4%A&signature=s"), ["a=%E0%A4%A"]);
+  assertEquals(signedContentCandidates("a=1"), []);
 });
