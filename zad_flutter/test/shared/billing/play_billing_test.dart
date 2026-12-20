@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/billing/data/play_billing.dart';
 
 /// Minimal InAppPurchase fake: any unoverridden method (such as
@@ -131,6 +132,7 @@ _billing(
   final sent = <Map<String, dynamic>>[];
   final results = <BillingResult>[];
   final billing = PlayBilling(
+    l10n: () => zadL10nArabic,
     store: store,
     verify: (body) async {
       sent.add(body);
@@ -261,6 +263,12 @@ void main() {
         b.sent.map((s) => s['purchaseToken']),
         unorderedEquals(<String>['mine', 'before-binding']),
       );
+      // Said, not dropped in silence; and once, though restore runs again.
+      await b.billing.restore();
+      await _settle();
+      final refused = b.results.where((r) => !r.granted).toList();
+      expect(refused.single.message, contains('حساب زاد تاني'));
+      expect(refused.single.earlier, isTrue);
     },
   );
 
@@ -316,6 +324,7 @@ void main() {
     final gate = Completer<Object?>();
     var calls = 0;
     final billing = PlayBilling(
+      l10n: () => zadL10nArabic,
       store: store,
       verify: (_) {
         calls++;
