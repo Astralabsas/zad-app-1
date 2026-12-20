@@ -13,6 +13,8 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/emergency/data/emergency_card_repository.dart';
 import 'package:zad/shared/biometric/biometric_gate.dart';
+import 'package:zad/shared/family_vault/application/family_vault_controller.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 
 /// Opens the card.
 Future<void> showEmergencyCard(BuildContext context) => Navigator.of(context)
@@ -197,7 +199,7 @@ String _when(BuildContext context, DateTime utc) {
       '${m.formatTimeOfDay(TimeOfDay.fromDateTime(t))}';
 }
 
-class _CardBody extends StatelessWidget {
+class _CardBody extends ConsumerWidget {
   const new({required this.result, required this.onCall});
 
   final EmergencyCardResult result;
@@ -211,8 +213,24 @@ class _CardBody extends StatelessWidget {
     _ => key,
   };
 
+  // A plain-text copy of the card, for the family vault.
+  String _text(ZadL10n l) => <String>[
+    for (final p in result.card.people)
+      <String>[
+        if (p.isMe) l.emergencyCardMe else p.person,
+        for (final c in p.conditions)
+          if (c.note == null)
+            _condition(l, c.condition)
+          else
+            '${_condition(l, c.condition)}: ${c.note}',
+        for (final m in p.medicines)
+          <String>[m.name, ?m.dosage, ?m.doseTimes].join(' · '),
+        for (final n in p.phones) n.number,
+      ].join('\n'),
+  ].join('\n\n');
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final t = Theme.of(context).textTheme;
     final card = result.card;
@@ -288,6 +306,24 @@ class _CardBody extends StatelessWidget {
               ),
           ],
         ],
+        // Only when the person chooses: nothing is moved or copied by itself.
+        if (ref.watch(familyVaultAvailableProvider).value ?? false)
+          Padding(
+            padding: const EdgeInsets.only(top: ZadSpacing.xl),
+            child: OutlinedButton.icon(
+              key: const Key('emergency-save-to-vault'),
+              onPressed: () => unawaited(
+                ZadScreens.saveToFamilyVault(
+                  context,
+                  title: l.vaultEmergencyKind,
+                  body: _text(l),
+                  emergency: true,
+                ),
+              ),
+              icon: const Icon(Icons.lock),
+              label: Text(l.vaultSaveCopy),
+            ),
+          ),
         const _BiometricToggle(),
       ],
     );

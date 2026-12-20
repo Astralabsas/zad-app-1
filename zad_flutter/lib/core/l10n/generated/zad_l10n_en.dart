@@ -16310,6 +16310,123 @@ class ZadL10nEn extends ZadL10n {
       'Your approval is saved. One more admin has to agree.';
 
   @override
+  String get vaultTitle => 'Family vault';
+
+  @override
+  String get vaultMenuSubtitle =>
+      'Documents and the emergency card, encrypted so only the family\'s adults can read them';
+
+  @override
+  String get vaultFailed =>
+      'Couldn\'t open the vault. Check your connection and try again.';
+
+  @override
+  String get vaultRetry => 'Try again';
+
+  @override
+  String get vaultSetupTitle => 'A locked box for the family\'s adults';
+
+  @override
+  String get vaultSetupBody =>
+      'Documents and the emergency card are encrypted on this phone before they leave it. Zad\'s servers keep only scrambled data and cannot read it.';
+
+  @override
+  String get vaultLossWarning =>
+      'If every phone and the recovery code are lost, the content cannot be recovered by anyone, including us.';
+
+  @override
+  String get vaultCreate => 'Create the vault';
+
+  @override
+  String get vaultCodeTitle => 'Your recovery code';
+
+  @override
+  String get vaultCodeBody =>
+      'Write this code down and keep it somewhere safe. It is shown only once. Another adult in the family needs it to open the vault on their phone.';
+
+  @override
+  String get vaultCodeSaved => 'I wrote the code down and saved it';
+
+  @override
+  String get vaultContinue => 'Continue';
+
+  @override
+  String get vaultJoinTitle => 'Open the family vault on this phone';
+
+  @override
+  String get vaultJoinBody =>
+      'Enter the recovery code. It was shown once when the vault was created.';
+
+  @override
+  String get vaultCodeLabel => 'Recovery code';
+
+  @override
+  String get vaultOpen => 'Open';
+
+  @override
+  String get vaultWrongCode =>
+      'That is not the family\'s recovery code. Check it and try again.';
+
+  @override
+  String get vaultJoinFailed => 'Couldn\'t reach the vault. Try again.';
+
+  @override
+  String get vaultEmpty =>
+      'Nothing here yet. Add a document or the emergency card.';
+
+  @override
+  String get vaultOfflineNote => 'Showing the copy saved on this phone.';
+
+  @override
+  String get vaultAdd => 'Add';
+
+  @override
+  String get vaultItemTitle => 'Title';
+
+  @override
+  String get vaultItemBody => 'Details';
+
+  @override
+  String get vaultItemEmergency => 'This is the emergency card';
+
+  @override
+  String get vaultAddPhoto => 'Add a photo';
+
+  @override
+  String get vaultPhotoTooBig => 'That photo is too large. Pick a smaller one.';
+
+  @override
+  String get vaultSave => 'Save';
+
+  @override
+  String get vaultDelete => 'Delete';
+
+  @override
+  String get vaultSaveFailed => 'Couldn\'t save. Saving needs a connection.';
+
+  @override
+  String get vaultNewCode => 'Make a new recovery code';
+
+  @override
+  String get vaultNewCodeNote => 'The old code stops working.';
+
+  @override
+  String get vaultSignOutUnsaved =>
+      'You haven\'t confirmed that you saved the family vault\'s recovery code. Signing out removes the vault\'s key from this phone, and without the code or another signed-in phone you can\'t open it again.';
+
+  @override
+  String get vaultSaveCopy => 'Save a copy in the family vault';
+
+  @override
+  String get vaultSaved => 'Saved in the family vault.';
+
+  @override
+  String get vaultNeedsOpen => 'Open the family vault first from your profile.';
+
+  @override
+  String get vaultEmergencyKind => 'Emergency card';
+
+  @override
   String get acctMyDetails => 'My details';
 
   @override

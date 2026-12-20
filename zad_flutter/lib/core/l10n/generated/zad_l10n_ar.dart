@@ -16043,6 +16043,121 @@ class ZadL10nAr extends ZadL10n {
   String get twoOkWaiting => 'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.';
 
   @override
+  String get vaultTitle => 'خزنة العيلة';
+
+  @override
+  String get vaultMenuSubtitle =>
+      'مستندات وكارت الطوارئ مشفّرة، وبالغين العيلة بس هم اللي يقروها';
+
+  @override
+  String get vaultFailed =>
+      'ماقدرناش نفتح الخزنة. اتأكد من الاتصال وجرّب تاني.';
+
+  @override
+  String get vaultRetry => 'جرّب تاني';
+
+  @override
+  String get vaultSetupTitle => 'صندوق مقفول لبالغين العيلة';
+
+  @override
+  String get vaultSetupBody =>
+      'المستندات وكارت الطوارئ بتتشفّر على الموبايل ده قبل ما تسيبه. سيرفرات زاد بتحتفظ ببيانات مبعثرة بس ومابتقدرش تقراها.';
+
+  @override
+  String get vaultLossWarning =>
+      'لو كل الموبايلات وكود الاسترجاع ضاعوا، مفيش حد يقدر يرجّع المحتوى، ولا حتى إحنا.';
+
+  @override
+  String get vaultCreate => 'اعمل الخزنة';
+
+  @override
+  String get vaultCodeTitle => 'كود الاسترجاع بتاعك';
+
+  @override
+  String get vaultCodeBody =>
+      'اكتب الكود ده على ورقة واحتفظ بيها في مكان آمن. بيظهر مرة واحدة بس. أي بالغ تاني في العيلة محتاجه عشان يفتح الخزنة على موبايله.';
+
+  @override
+  String get vaultCodeSaved => 'كتبت الكود وحفظته';
+
+  @override
+  String get vaultContinue => 'كمّل';
+
+  @override
+  String get vaultJoinTitle => 'افتح خزنة العيلة على الموبايل ده';
+
+  @override
+  String get vaultJoinBody =>
+      'اكتب كود الاسترجاع. اتعرض مرة واحدة لما اتعملت الخزنة.';
+
+  @override
+  String get vaultCodeLabel => 'كود الاسترجاع';
+
+  @override
+  String get vaultOpen => 'افتح';
+
+  @override
+  String get vaultWrongCode => 'ده مش كود استرجاع العيلة. راجعه وجرّب تاني.';
+
+  @override
+  String get vaultJoinFailed => 'ماقدرناش نوصل للخزنة. جرّب تاني.';
+
+  @override
+  String get vaultEmpty => 'لسه مفيش حاجة. ضيف مستند أو كارت الطوارئ.';
+
+  @override
+  String get vaultOfflineNote => 'بنعرض النسخة المحفوظة على الموبايل.';
+
+  @override
+  String get vaultAdd => 'ضيف';
+
+  @override
+  String get vaultItemTitle => 'العنوان';
+
+  @override
+  String get vaultItemBody => 'التفاصيل';
+
+  @override
+  String get vaultItemEmergency => 'ده كارت الطوارئ';
+
+  @override
+  String get vaultAddPhoto => 'ضيف صورة';
+
+  @override
+  String get vaultPhotoTooBig => 'الصورة كبيرة. اختار واحدة أصغر.';
+
+  @override
+  String get vaultSave => 'احفظ';
+
+  @override
+  String get vaultDelete => 'امسح';
+
+  @override
+  String get vaultSaveFailed => 'ماتحفظش. الحفظ محتاج اتصال.';
+
+  @override
+  String get vaultNewCode => 'اعمل كود استرجاع جديد';
+
+  @override
+  String get vaultNewCodeNote => 'الكود القديم بيبطّل يشتغل.';
+
+  @override
+  String get vaultSignOutUnsaved =>
+      'لسه ماأكدتش إنك حفظت كود استرجاع خزنة العيلة. تسجيل الخروج بيمسح مفتاح الخزنة من الموبايل ده، ومن غير الكود أو موبايل تاني مسجّل ماتقدرش تفتحها تاني.';
+
+  @override
+  String get vaultSaveCopy => 'احفظ نسخة في خزنة العيلة';
+
+  @override
+  String get vaultSaved => 'اتحفظت في خزنة العيلة.';
+
+  @override
+  String get vaultNeedsOpen => 'افتح خزنة العيلة الأول من الحساب.';
+
+  @override
+  String get vaultEmergencyKind => 'كارت طوارئ';
+
+  @override
   String get acctMyDetails => 'بياناتي';
 
   @override
@@ -23723,6 +23838,122 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get twoOkWaiting => 'موافقتك انحفظت. باقي موافقة مسؤول ثاني.';
+
+  @override
+  String get vaultTitle => 'خزنة العائلة';
+
+  @override
+  String get vaultMenuSubtitle =>
+      'مستندات وبطاقة الطوارئ مشفّرة، والبالغون في العائلة فقط يقرؤونها';
+
+  @override
+  String get vaultFailed =>
+      'ما قدرنا نفتح الخزنة. تأكد من الاتصال وحاول مرة ثانية.';
+
+  @override
+  String get vaultRetry => 'حاول مرة ثانية';
+
+  @override
+  String get vaultSetupTitle => 'صندوق مقفل للبالغين في العائلة';
+
+  @override
+  String get vaultSetupBody =>
+      'المستندات وبطاقة الطوارئ تُشفَّر على هذا الجوال قبل أن تغادره. خوادم زاد تحتفظ ببيانات مبعثرة فقط ولا تستطيع قراءتها.';
+
+  @override
+  String get vaultLossWarning =>
+      'إذا ضاعت كل الجوالات ورمز الاسترجاع، لا أحد يستطيع استرجاع المحتوى، حتى نحن.';
+
+  @override
+  String get vaultCreate => 'أنشئ الخزنة';
+
+  @override
+  String get vaultCodeTitle => 'رمز الاسترجاع الخاص بك';
+
+  @override
+  String get vaultCodeBody =>
+      'اكتب هذا الرمز على ورقة واحتفظ بها في مكان آمن. يظهر مرة واحدة فقط. أي بالغ آخر في العائلة يحتاجه ليفتح الخزنة على جواله.';
+
+  @override
+  String get vaultCodeSaved => 'كتبت الرمز وحفظته';
+
+  @override
+  String get vaultContinue => 'تابع';
+
+  @override
+  String get vaultJoinTitle => 'افتح خزنة العائلة على هذا الجوال';
+
+  @override
+  String get vaultJoinBody =>
+      'اكتب رمز الاسترجاع. عُرض مرة واحدة عند إنشاء الخزنة.';
+
+  @override
+  String get vaultCodeLabel => 'رمز الاسترجاع';
+
+  @override
+  String get vaultOpen => 'افتح';
+
+  @override
+  String get vaultWrongCode =>
+      'هذا ليس رمز استرجاع العائلة. راجعه وحاول مرة ثانية.';
+
+  @override
+  String get vaultJoinFailed => 'ما قدرنا نصل إلى الخزنة. حاول مرة ثانية.';
+
+  @override
+  String get vaultEmpty => 'لا يوجد شيء بعد. أضف مستندًا أو بطاقة الطوارئ.';
+
+  @override
+  String get vaultOfflineNote => 'نعرض النسخة المحفوظة على الجوال.';
+
+  @override
+  String get vaultAdd => 'أضف';
+
+  @override
+  String get vaultItemTitle => 'العنوان';
+
+  @override
+  String get vaultItemBody => 'التفاصيل';
+
+  @override
+  String get vaultItemEmergency => 'هذه بطاقة الطوارئ';
+
+  @override
+  String get vaultAddPhoto => 'أضف صورة';
+
+  @override
+  String get vaultPhotoTooBig => 'الصورة كبيرة. اختر صورة أصغر.';
+
+  @override
+  String get vaultSave => 'احفظ';
+
+  @override
+  String get vaultDelete => 'احذف';
+
+  @override
+  String get vaultSaveFailed => 'لم يُحفظ. الحفظ يحتاج اتصالًا.';
+
+  @override
+  String get vaultNewCode => 'أنشئ رمز استرجاع جديدًا';
+
+  @override
+  String get vaultNewCodeNote => 'الرمز القديم يتوقف عن العمل.';
+
+  @override
+  String get vaultSignOutUnsaved =>
+      'لم تؤكد بعد أنك حفظت رمز استرجاع خزنة العائلة. تسجيل الخروج يمسح مفتاح الخزنة من هذا الجوال، وبدون الرمز أو جوال آخر مسجّل لن تستطيع فتحها مرة ثانية.';
+
+  @override
+  String get vaultSaveCopy => 'احفظ نسخة في خزنة العائلة';
+
+  @override
+  String get vaultSaved => 'حُفظت في خزنة العائلة.';
+
+  @override
+  String get vaultNeedsOpen => 'افتح خزنة العائلة أولًا من الحساب.';
+
+  @override
+  String get vaultEmergencyKind => 'بطاقة طوارئ';
 
   @override
   String get voiceBargeInMicOn => 'المايك مفتوح: تكلم وزاد يسكت';
