@@ -59,6 +59,7 @@ import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/simple_home.dart';
 import 'package:zad/features/home/presentation/subscribe_pulse_card.dart';
 import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
+import 'package:zad/features/home/presentation/today_page.dart';
 import 'package:zad/features/home/presentation/travel_banner.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
@@ -136,11 +137,7 @@ class HomeScreen extends ConsumerWidget {
 
     // «شكل زاد» (5.13): big icons, the top four sections, voice first.
     if (mode == HomeMode.simple) {
-      final topSections = topSectionsByOpens(
-        zadSections,
-        (s) => s.id,
-        opens,
-      );
+      final topSections = topSectionsByOpens(zadSections, (s) => s.id, opens);
       return SimpleHome(
         onOpenVoice: onOpenVoice,
         name: name,
@@ -154,7 +151,37 @@ class HomeScreen extends ConsumerWidget {
       );
     }
 
-    final newNav = ref.watch(newNavEnabledProvider);
+    final greeting = switch (phase) {
+      HomeDayPhase.dawn =>
+        named ? l10n.homeGreetDawn(name) : l10n.homeGreetDawnAnon,
+      HomeDayPhase.morning =>
+        named ? l10n.homeGreetMorning(name) : l10n.homeGreetMorningAnon,
+      HomeDayPhase.noon =>
+        named ? l10n.homeGreetNoon(name) : l10n.homeGreetNoonAnon,
+      HomeDayPhase.evening =>
+        named ? l10n.homeGreetEvening(name) : l10n.homeGreetEveningAnon,
+      HomeDayPhase.night =>
+        named ? l10n.homeGreetNight(name) : l10n.homeGreetNightAnon,
+    };
+    // force: the cooldown exists to stop *automatic* refetching on every
+    // re-entry. A user who pulled the screen down asked for it, and being
+    // told "not yet" would just make them pull again.
+    Future<void> refresh() async {
+      // «حالة البيت» too (ZAD_PLAN ٦.٤): the brief's server lines.
+      unawaited(
+        ref.read(homeSignalsControllerProvider.notifier).refresh(force: true),
+      );
+      await ref.read(budgetControllerProvider.notifier).refresh(force: true);
+    }
+
+    if (ref.watch(newNavEnabledProvider)) {
+      return TodayPage(
+        greeting: greeting,
+        pose: phase.pose,
+        onZadoTap: () => onOpenVoice?.call(),
+        onRefresh: refresh,
+      );
+    }
 
     // The blocks in groups: «الحالي» keeps the order it always had, «الذكي»
     // ranks dynamically from signals and recent usage (urgent first when
@@ -170,7 +197,7 @@ class HomeScreen extends ConsumerWidget {
       _block(RescuePlanCard(currency: view.snapshot?.currency)),
     ];
     final worlds = <Widget>[
-      if (!newNav) _block(const ZadAppearOnEntry(child: _WorldsCard())),
+      _block(const ZadAppearOnEntry(child: _WorldsCard())),
     ];
     final today = <Widget>[
       _block(const GroceryPurchasePromptHost()),
@@ -217,31 +244,11 @@ class HomeScreen extends ConsumerWidget {
       // gate, kids mode) instead of starting over at the top.
       scrollKey: const PageStorageKey<String>('home'),
       showBack: false,
-      title: switch (phase) {
-        HomeDayPhase.dawn =>
-          named ? l10n.homeGreetDawn(name) : l10n.homeGreetDawnAnon,
-        HomeDayPhase.morning =>
-          named ? l10n.homeGreetMorning(name) : l10n.homeGreetMorningAnon,
-        HomeDayPhase.noon =>
-          named ? l10n.homeGreetNoon(name) : l10n.homeGreetNoonAnon,
-        HomeDayPhase.evening =>
-          named ? l10n.homeGreetEvening(name) : l10n.homeGreetEveningAnon,
-        HomeDayPhase.night =>
-          named ? l10n.homeGreetNight(name) : l10n.homeGreetNightAnon,
-      },
+      title: greeting,
       stateLine: _stateLine(context, ref, view),
       scene: (loop) => HomeWorldScene(loop, phase: phase),
       zado: ZadWorldZado(left: 30, top: 58, state: phase.pose),
-      // force: the cooldown exists to stop *automatic* refetching on every
-      // re-entry. A user who pulled the screen down asked for it, and being
-      // told "not yet" would just make them pull again.
-      onRefresh: () async {
-        // «حالة البيت» too (ZAD_PLAN ٦.٤): the brief's server lines.
-        unawaited(
-          ref.read(homeSignalsControllerProvider.notifier).refresh(force: true),
-        );
-        await ref.read(budgetControllerProvider.notifier).refresh(force: true);
-      },
+      onRefresh: refresh,
       bottomInset: 128,
       onZadoTap: () => onOpenVoice?.call(),
       zadoLine: () => _zadoLine(context, ref),

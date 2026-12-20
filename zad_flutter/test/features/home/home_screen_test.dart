@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
@@ -33,6 +34,7 @@ import 'package:zad/features/home/presentation/home_world_scene.dart';
 import 'package:zad/features/home/presentation/metrics_duo.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
+import 'package:zad/features/home/presentation/today_page.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/transactions/presentation/quick_expense_sheet.dart';
@@ -267,6 +269,7 @@ void main() {
 
   setUpAll(() async {
     tz_data.initializeTimeZones();
+    await initializeDateFormatting('ar');
   });
 
   setUp(() async {
@@ -1027,18 +1030,75 @@ void main() {
     });
   }
 
-  testWidgets('hides _WorldsCard when newNavEnabledProvider is true', (
+  testWidgets('the four-tab layout opens on the clean Today page: what is due '
+      'leads, is not repeated below, and no block of the old column shows', (
     tester,
   ) async {
+    const pill = Medicine(
+      id: 'm',
+      userId: 'u',
+      name: 'بنادول',
+      doseTimesRaw: '09:00',
+      dailyDoseCount: 1,
+      remainingQuantity: 20,
+    );
     final container = containerWith(
+      household: <Override>[
+        ...quietHouseholdOverrides.take(1),
+        pharmacyControllerProvider.overrideWith(
+          () => QuietPharmacy(
+            PharmacyView(
+              today: <DoseSlot>[
+                DoseSlot(
+                  medicine: pill,
+                  time: const DoseTime(12, 0),
+                  scheduledAt: now,
+                ),
+              ],
+            ),
+          ),
+        ),
+        shoppingControllerProvider.overrideWith(_MilkToBuy.new),
+        ...quietHouseholdOverrides.skip(3),
+      ],
       extra: <Override>[
         newNavEnabledProvider.overrideWith(() => _FixedNewNav(enabled: true)),
       ],
     );
     addTearDown(container.dispose);
     await pumpHome(tester, container);
+
+    expect(find.byType(TodayPage), findsOneWidget);
     expect(find.byType(SectionsGrid), findsNothing);
-    expect(find.byType(ZadBalanceCard), findsOneWidget);
+    expect(find.byType(ZadBalanceCard), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('home-mode-switcher')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('home-now')),
+        matching: find.text('بنادول'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('بنادول'), findsOneWidget);
+    String figure(String id) => tester
+        .widget<Text>(
+          find
+              .descendant(
+                of: find.byKey(ValueKey<String>('figure-$id')),
+                matching: find.byType(Text),
+              )
+              .first,
+        )
+        .data!;
+    expect(figure('money'), '3,621');
+    expect(figure('shopping'), '1');
+    expect(figure('doses'), '1');
+    expect(tester.takeException(), isNull);
+    // Let Zado's timers finish.
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('1-tap mode switcher works from HomeScreen and SimpleHome', (
@@ -1084,68 +1144,68 @@ void main() {
     'HomeMode.smart ranks money before today when money usage leads and '
     'nothing is urgent',
     (tester) async {
-    final container = containerWith(
-      extra: <Override>[
-        homeModeProvider.overrideWith(() => _FixedMode(HomeMode.smart)),
-        homeSignalsControllerProvider.overrideWith(
-          () => _FixedSignals(const HomeSignals(threat: 'SAFE')),
-        ),
-        screenOpensProvider.overrideWith(
-          () => _FixedOpens(const <String, int>{'budget': 12}),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    await pumpHome(tester, container, height: 6000);
+      final container = containerWith(
+        extra: <Override>[
+          homeModeProvider.overrideWith(() => _FixedMode(HomeMode.smart)),
+          homeSignalsControllerProvider.overrideWith(
+            () => _FixedSignals(const HomeSignals(threat: 'SAFE')),
+          ),
+          screenOpensProvider.overrideWith(
+            () => _FixedOpens(const <String, int>{'budget': 12}),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await pumpHome(tester, container, height: 6000);
 
-    final balanceTop = tester.getTopLeft(find.byType(ZadBalanceCard)).dy;
-    final todayTop = tester.getTopLeft(find.byType(HomeTodayCard)).dy;
-    expect(balanceTop, lessThan(todayTop));
-  });
+      final balanceTop = tester.getTopLeft(find.byType(ZadBalanceCard)).dy;
+      final todayTop = tester.getTopLeft(find.byType(HomeTodayCard)).dy;
+      expect(balanceTop, lessThan(todayTop));
+    },
+  );
 
   testWidgets(
     'HomeMode.smart puts urgent first when critical shortages exist',
     (tester) async {
-    const milk = InventoryItem(
-      id: '1',
-      userId: 'u',
-      itemName: 'لبن',
-      quantity: 0,
-    );
-    final container = containerWith(
-      household: [
-        pantryControllerProvider.overrideWith(
-          () => QuietPantry(
-            const PantryView(
-              items: <InventoryItem>[milk],
-              shortages: <Shortage>[
-                Shortage(item: milk, reason: ShortageReason.outOfStock),
-              ],
+      const milk = InventoryItem(
+        id: '1',
+        userId: 'u',
+        itemName: 'لبن',
+        quantity: 0,
+      );
+      final container = containerWith(
+        household: [
+          pantryControllerProvider.overrideWith(
+            () => QuietPantry(
+              const PantryView(
+                items: <InventoryItem>[milk],
+                shortages: <Shortage>[
+                  Shortage(item: milk, reason: ShortageReason.outOfStock),
+                ],
+              ),
             ),
           ),
-        ),
-        ...quietHouseholdOverrides.skip(1),
-      ],
-      extra: <Override>[
-        homeModeProvider.overrideWith(() => _FixedMode(HomeMode.smart)),
-        homeSignalsControllerProvider.overrideWith(() => _FixedSignals(null)),
-        screenOpensProvider.overrideWith(
-          () => _FixedOpens(const <String, int>{'budget': 20}),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    await pumpHome(tester, container, height: 6000);
+          ...quietHouseholdOverrides.skip(1),
+        ],
+        extra: <Override>[
+          homeModeProvider.overrideWith(() => _FixedMode(HomeMode.smart)),
+          homeSignalsControllerProvider.overrideWith(() => _FixedSignals(null)),
+          screenOpensProvider.overrideWith(
+            () => _FixedOpens(const <String, int>{'budget': 20}),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await pumpHome(tester, container, height: 6000);
 
-    final criticalTop = tester.getTopLeft(find.byType(HomeCriticalCard)).dy;
-    final balanceTop = tester.getTopLeft(find.byType(ZadBalanceCard)).dy;
-    expect(criticalTop, lessThan(balanceTop));
-  });
+      final criticalTop = tester.getTopLeft(find.byType(HomeCriticalCard)).dy;
+      final balanceTop = tester.getTopLeft(find.byType(ZadBalanceCard)).dy;
+      expect(criticalTop, lessThan(balanceTop));
+    },
+  );
 
-  testWidgets(
-    'HomeMode.simple picks top 4 most-opened sections and shows '
-    'HomeGlanceCard for parent',
-    (tester) async {
+  testWidgets('HomeMode.simple picks top 4 most-opened sections and shows '
+      'HomeGlanceCard for parent', (tester) async {
     final container = containerWith(
       extra: <Override>[
         homeModeProvider.overrideWith(() => _FixedMode(HomeMode.simple)),

@@ -11434,6 +11434,24 @@ abstract class ZadL10n {
   /// **'كل جزء من بيتك في مكانه'**
   String get homeWorldsHint;
 
+  /// No description provided for @homeNowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهم دلوقتي'**
+  String get homeNowTitle;
+
+  /// No description provided for @homeFigureMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح للصرف'**
+  String get homeFigureMoney;
+
+  /// No description provided for @homeFigureDoses.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرعات باقية'**
+  String get homeFigureDoses;
+
   /// No description provided for @homeTodayTitle.
   ///
   /// In ar, this message translates to:

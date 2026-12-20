@@ -6753,6 +6753,15 @@ class ZadL10nAr extends ZadL10n {
   String get homeWorldsHint => 'كل جزء من بيتك في مكانه';
 
   @override
+  String get homeNowTitle => 'الأهم دلوقتي';
+
+  @override
+  String get homeFigureMoney => 'متاح للصرف';
+
+  @override
+  String get homeFigureDoses => 'جرعات باقية';
+
+  @override
   String get homeTodayTitle => 'النهارده في بيتك';
 
   @override
@@ -18814,6 +18823,9 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get crowdSharingSaveFailed =>
       'ما قدرنا نحفظ الاختيار هذا الحين. جرّب مرة ثانية لما يكون فيه نت.';
+
+  @override
+  String get homeNowTitle => 'الأهم الحين';
 
   @override
   String get homeTodayTitle => 'اليوم في بيتك';
