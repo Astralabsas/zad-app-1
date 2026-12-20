@@ -242,6 +242,8 @@ class SmartHomeController extends Notifier<HaState> {
     state = HaState(
       HaPhase.ready,
       devices: state.devices,
+      // Another device's command may still be running.
+      busy: <String>{...state.busy}..remove(d.id),
       notConfirmed: confirmed ? null : d.name,
     );
   }
