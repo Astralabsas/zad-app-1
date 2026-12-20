@@ -7,10 +7,10 @@ import { MODEL_ROUTINE, momentChannels, momentInApp } from "./brainConsts.ts";
 import { callModel } from "./callModel.ts";
 import { CORS_HEADERS } from "./corsHeaders.ts";
 import { homeMap } from "./crowdFloor.ts";
-import { medicineLow } from "./medicineStock.ts";
+import { medicineArrivalLine, medicineLow } from "./medicineStock.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
 import { loadRestockJudge } from "./restockJudge.ts";
-import { type CheaperHere, type SeenHere, type StoreCategory, buildRestaurantArrivalMessage, buildStoreArrivalMessage, cheaperHereItems, itemKey, localNowContext, normalizeStoreCategory, placeReminderDedupeKey, placesMatchingArrival, sanitizeItemHints, sanitizeStoreName, seenHereItems, storeArrivalBlock, storeArrivalDescription } from "./shared.ts";
+import { type CheaperHere, type SeenHere, type StoreCategory, buildRestaurantArrivalMessage, buildStoreArrivalMessage, cheaperHereItems, itemKey, localNowContext, normalizeForPerson, normalizeStoreCategory, placeReminderDedupeKey, placesMatchingArrival, sanitizeItemHints, sanitizeStoreName, seenHereItems, storeArrivalBlock, storeArrivalDescription } from "./shared.ts";
 import { itemsForStore, storeArrivalTask } from "./storeFit.ts";
 import { type StoredDealRow, dealCountry, dealsAtPlace, dealsHere } from "./tasteDeals.ts";
 import { processVoiceMoments } from "./voiceMoments.ts";
@@ -80,12 +80,15 @@ export async function handleStoreArrival(
   let clientHints = sanitizeItemHints(body?.client_items);
   if (category === "pharmacy") {
     const { data: meds, error } = await sb.from("zad_pharmacy_items")
-      .select("name,remaining_quantity,daily_dose_count,units_per_dose").eq("user_id", userId);
+      .select("name,for_person,remaining_quantity,daily_dose_count,units_per_dose").eq("user_id", userId);
     if (error) console.error("[store_arrival] pharmacy lookup failed:", error.message);
     // نفس عتبة ملخص البيت (_agent_home_weekly_digest_for_user): ٥ أيام، بس بالوحدات (medicineStock.ts، م٣.٤).
-    lowStock = ((meds ?? []) as Array<{ name: string; remaining_quantity: number | null; daily_dose_count: number | null; units_per_dose: number | null }>)
-      .filter((m) => medicineLow(m))
-      .map((m) => m.name);
+    const low = ((meds ?? []) as Array<{ name: string; for_person: string | null; remaining_quantity: number | null; daily_dose_count: number | null; units_per_dose: number | null }>)
+      .filter((m) => medicineLow(m));
+    lowStock = low.map((m) => medicineArrivalLine(m, normalizeForPerson(m.for_person)));
+    // تلميح الموبايل بيبعت اسم الدوا لوحده؛ اللي متقال فوق بصاحبه وأيامه مايتكررش.
+    const named = new Set(low.map((m) => itemKey(m.name)));
+    clientHints = clientHints.filter((h) => !named.has(itemKey(h)));
   } else {
     // قايمة البيت: اللي الفرد التاني ضافه مطلوب من اللي واقف في المحل كمان.
     const { data: list, error: listErr } = await sb.from("zad_shopping_list")

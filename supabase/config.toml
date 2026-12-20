@@ -134,3 +134,8 @@ verify_jwt = false
 # and the whole function is off unless ZAD_MUSE_SCOUT=1.
 [functions.zad-scout]
 verify_jwt = false
+
+# موصّل MCP للمساعدين الخارجيين (Muse وغيره)، مقفول ورا ZAD_MCP=1. false عشان الرد 401 لازم يطلع من الدالة
+# نفسها بعنوان صفحة الدخول (WWW-Authenticate)، والدالة بتتحقق من توكن العميل بإيدها.
+[functions.zad-mcp]
+verify_jwt = false

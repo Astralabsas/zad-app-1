@@ -43,3 +43,16 @@ export function medicineLow(m: MedicineRow): boolean {
   if (i.restockQty <= 0) return true;
   return dailyUse(i) > 0 && shouldReorder(i);
 }
+
+/** سطر الدوا في رسالة «أنت جنب الصيدلية»: الاسم، لمين، وفاضله كام يوم. */
+export function medicineArrivalLine(m: MedicineRow & { name: string }, forPerson: string | null): string {
+  const days = medicineDaysLeft(m);
+  const left = Number(m.remaining_quantity) <= 0 ? "خلص"
+    : days === null ? null
+    : days === 0 ? "فاضله أقل من يوم"
+    : days === 1 ? "فاضله يوم"
+    : days === 2 ? "فاضله يومين"
+    : `فاضله ${days} أيام`;
+  // الرسالة بتقص السطر عند ٦٠ حرف، فالقص من الاسم مش من صاحبه ولا من الأيام.
+  return `${m.name.trim().slice(0, 25).trim()}${forPerson ? ` (${forPerson.slice(0, 14)})` : ""}${left ? `: ${left}` : ""}`;
+}
