@@ -8,7 +8,7 @@ type Row = Record<string, unknown>;
 const ME = "11111111-1111-4111-8111-111111111111";
 const SCOPE = { source: "app_chat", runId: "rules-run-1" } as const;
 
-function db(line: number | null, rpcReply: unknown = null) {
+function db(line: number | null, rpcReply: unknown = null, minor = false) {
   const tables: Record<string, Row[]> = {
     family_members: [{ user_id: ME, family_id: "fam", is_home: true, role: "admin" }],
     zad_users: [{ id: ME, timezone: "Africa/Cairo", country: "EG" }],
@@ -30,7 +30,7 @@ function db(line: number | null, rpcReply: unknown = null) {
       b.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: single ? rows[0] ?? null : rows, error: null }).then(ok);
       return b;
     },
-    rpc: () => Promise.resolve({ data: rpcReply, error: null }),
+    rpc: (fn: string) => Promise.resolve({ data: fn === "zad_is_minor_user" ? minor : rpcReply, error: null }),
     // deno-lint-ignore no-explicit-any
   } as any;
 }
@@ -64,10 +64,13 @@ Deno.test("council: a money proposal or verdict at or above the line is flagged;
   const settled = JSON.parse(await council(db(10000, { ok: true, option: "غسالة ١٢٠٠٠ جنيه", topic: "نجيب غسالة", voters: 2 }), { action: "resolve", session_id: "s1" }));
   assertEquals(settled.needs_two_approvals, true);
   assertEquals(settled.option, "غسالة ١٢٠٠٠ جنيه");
+  // القاصر يعرف إنه محتاج موافقة اتنين، من غير رقم حد البيت.
+  const kid = JSON.parse(await council(db(10000, { ok: true, option: "غسالة ١٢٠٠٠ جنيه", topic: "نجيب غسالة", voters: 2 }, true), { action: "resolve", session_id: "s1" }));
+  assertEquals([kid.needs_two_approvals, kid.note], [true, undefined]);
 });
 
 Deno.test("amountsIn reads only money-looking numbers", () => {
   assertEquals(amountsIn("٣ ألف جنيه و 500 ج"), [3000, 500]);
-  assertEquals(amountsIn("٦ آلاف جنيه و 7 الاف ريال"), [6000, 7000]);
+  assertEquals(amountsIn("٦ آلاف جنيه و 7 الاف ريال و2 مليون جنيه"), [6000, 7000, 2_000_000]);
   assertEquals(amountsIn("يوم 20 ديسمبر الساعة 5"), []);
 });

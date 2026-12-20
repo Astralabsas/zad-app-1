@@ -28,12 +28,12 @@ export const needsTwoOk = (line: number | null, amount: number): boolean =>
   line !== null && Number.isFinite(amount) && amount >= line;
 
 const DIGITS = "٠١٢٣٤٥٦٧٨٩";
-/** مبالغ مكتوبة في نص حر: رقم + (ألف أو آلاف) + كلمة عملة. ماعدا كده مش مبلغ (تاريخ، تليفون، عدد). */
+/** مبالغ مكتوبة في نص حر: رقم + (ألف أو آلاف أو مليون) + كلمة عملة. ماعدا كده مش مبلغ (تاريخ، تليفون، عدد). */
 export function amountsIn(text: string): number[] {
   const t = text.replace(/[٠-٩]/g, (d) => String(DIGITS.indexOf(d))).replace(/(\d)[,٬](?=\d{3})/g, "$1");
   const out: number[] = [];
-  for (const m of t.matchAll(/(\d+(?:\.\d+)?)\s*(ألف|الف|آلاف|الاف|ألاف|k)?\s*(جنيه|جنية|ج(?![\u0621-\u064A])|ريال|درهم|دينار|دولار|egp|sar|aed|usd|kwd)/gi)) {
-    out.push(Number(m[1]) * (m[2] ? 1000 : 1));
+  for (const m of t.matchAll(/(\d+(?:\.\d+)?)\s*(ألف|الف|آلاف|الاف|ألاف|k|مليون)?\s*(جنيه|جنية|ج(?![\u0621-\u064A])|ريال|درهم|دينار|دولار|egp|sar|aed|usd|kwd)/gi)) {
+    out.push(Number(m[1]) * (m[2] === "مليون" ? 1_000_000 : m[2] ? 1000 : 1));
   }
   return out;
 }

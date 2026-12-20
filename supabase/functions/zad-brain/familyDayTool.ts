@@ -60,7 +60,7 @@ export function supabaseDayPort(sb: SupabaseClient): DayHandoffPort {
     ...supabaseHandoffPort(sb),
     async sent(fromUser, toUser, planKey) {
       const { data, error } = await sb.from("zad_agent_handoffs").select("id").eq("from_user_id", fromUser).eq("to_user_id", toUser)
-        .eq("payload->>plan_key", planKey).in("status", ["pending", "delivered"]).limit(1);
+        .eq("payload->>plan_key", planKey).neq("status", "expired").limit(1);
       return error ? null : (data ?? []).length > 0;
     },
   };
