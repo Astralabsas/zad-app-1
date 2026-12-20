@@ -14,6 +14,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:video_player/video_player.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
@@ -46,6 +47,7 @@ import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/onboarding/presentation/explainer_video.dart';
 import 'package:zad/shared/scan/data/receipt_bank_door.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/seasons/season_wash.dart';
@@ -565,6 +567,18 @@ class ScreenTour {
     await screen('regional', () => ZadScreens.showRegionalSheet);
     await screen('help', () => ZadScreens.showHelpSupportScreen);
     await screen('terms', () => ZadScreens.showTermsScreen, pages: 1);
+    await _visit(
+      'explainer_video',
+      () => showExplainerVideo(_shell),
+      pages: 1,
+      then: () async {
+        final failed = find.text(zadL10nArabic.tourVideoFailed);
+        if (failed.evaluate().isNotEmpty ||
+            find.byType(VideoPlayer).evaluate().isEmpty) {
+          _find('the explainer video did not play');
+        }
+      },
+    );
     await screen('telegram', () => ZadScreens.showTelegramBotSheet, pages: 1);
 
     await screen('brain_hub', () => ZadScreens.showBrainHub, pages: 4);

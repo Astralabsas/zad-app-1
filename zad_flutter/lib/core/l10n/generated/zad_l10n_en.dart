@@ -3685,6 +3685,16 @@ class ZadL10nEn extends ZadL10n {
   String get homeTourButton => 'Tour';
 
   @override
+  String get tourVideo => 'Zad in a video';
+
+  @override
+  String get tourVideoBody =>
+      'One minute, in Arabic: what Zad does for your home';
+
+  @override
+  String get tourVideoFailed => 'The video did not play on this phone';
+
+  @override
   String get profileTourSubtitle =>
       'A quick walk through every part of the app';
 
