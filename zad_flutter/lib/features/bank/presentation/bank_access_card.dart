@@ -16,6 +16,8 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/bank/presentation/bank_scene.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/domain/market_examples.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 
 /// Shows the bank channel's health, and the one action that repairs it.
@@ -106,6 +108,14 @@ class BankAccessCard extends ConsumerWidget {
             const SizedBox(height: ZadSpacing.md),
             Text(
               message,
+              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+            ),
+          ],
+          if (ExampleMarket.of(ref.watch(accountCountryProvider)) ==
+              ExampleMarket.other) ...<Widget>[
+            const SizedBox(height: ZadSpacing.sm),
+            Text(
+              context.l10n.bankMarketUnverifiedNote,
               style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
             ),
           ],

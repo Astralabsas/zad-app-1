@@ -1490,10 +1490,6 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get voiceInterruptHint =>
-      'Zad konuşuyor… sözünü kesmek için istediğin an konuş';
-
-  @override
   String get voiceWorking => 'Zad\'ın beyni düşünüyor ve istediğini yapıyor…';
 
   @override
@@ -6826,6 +6822,15 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homeWorldsHint => 'Evinin her parçası yerli yerinde';
+
+  @override
+  String get homeNowTitle => 'Şu an en önemlisi';
+
+  @override
+  String get homeFigureMoney => 'Harcanabilir';
+
+  @override
+  String get homeFigureDoses => 'Kalan doz';
 
   @override
   String get homeTodayTitle => 'Bugün evinde';
@@ -16243,4 +16248,301 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get twoOkWaiting =>
       'Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor.';
+
+  @override
+  String get vaultTitle => 'Aile kasası';
+
+  @override
+  String get vaultMenuSubtitle =>
+      'Belgeler ve acil durum kartı şifreli; yalnızca ailenin yetişkinleri okuyabilir';
+
+  @override
+  String get vaultFailed =>
+      'Kasa açılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get vaultRetry => 'Tekrar dene';
+
+  @override
+  String get vaultSetupTitle => 'Ailenin yetişkinleri için kilitli bir kutu';
+
+  @override
+  String get vaultSetupBody =>
+      'Belgeler ve acil durum kartı telefondan çıkmadan önce şifrelenir. Zad sunucuları yalnızca karışık veri saklar ve okuyamaz.';
+
+  @override
+  String get vaultLossWarning =>
+      'Tüm telefonlar ve kurtarma kodu kaybolursa içerik kimse tarafından, bizim tarafımızdan da, geri getirilemez.';
+
+  @override
+  String get vaultCreate => 'Kasayı oluştur';
+
+  @override
+  String get vaultCodeTitle => 'Kurtarma kodun';
+
+  @override
+  String get vaultCodeBody =>
+      'Bu kodu yazıp güvenli bir yerde sakla. Yalnızca bir kez gösterilir. Ailedeki başka bir yetişkin kasayı telefonunda açmak için buna ihtiyaç duyar.';
+
+  @override
+  String get vaultCodeSaved => 'Kodu yazdım ve sakladım';
+
+  @override
+  String get vaultContinue => 'Devam';
+
+  @override
+  String get vaultJoinTitle => 'Aile kasasını bu telefonda aç';
+
+  @override
+  String get vaultJoinBody =>
+      'Kurtarma kodunu gir. Kasa oluşturulurken bir kez gösterilmişti.';
+
+  @override
+  String get vaultCodeLabel => 'Kurtarma kodu';
+
+  @override
+  String get vaultOpen => 'Aç';
+
+  @override
+  String get vaultWrongCode =>
+      'Bu ailenin kurtarma kodu değil. Kontrol edip tekrar dene.';
+
+  @override
+  String get vaultJoinFailed => 'Kasaya ulaşılamadı. Tekrar dene.';
+
+  @override
+  String get vaultEmpty =>
+      'Henüz bir şey yok. Bir belge veya acil durum kartı ekle.';
+
+  @override
+  String get vaultOfflineNote => 'Telefonda kayıtlı kopya gösteriliyor.';
+
+  @override
+  String get vaultAdd => 'Ekle';
+
+  @override
+  String get vaultItemTitle => 'Başlık';
+
+  @override
+  String get vaultItemBody => 'Ayrıntılar';
+
+  @override
+  String get vaultItemEmergency => 'Bu acil durum kartı';
+
+  @override
+  String get vaultAddPhoto => 'Fotoğraf ekle';
+
+  @override
+  String get vaultPhotoTooBig =>
+      'Bu fotoğraf çok büyük. Daha küçük birini seç.';
+
+  @override
+  String get vaultSave => 'Kaydet';
+
+  @override
+  String get vaultDelete => 'Sil';
+
+  @override
+  String get vaultSaveFailed =>
+      'Kaydedilemedi. Kaydetmek için bağlantı gerekir.';
+
+  @override
+  String get vaultNewCode => 'Yeni kurtarma kodu oluştur';
+
+  @override
+  String get vaultNewCodeNote => 'Eski kod çalışmaz olur.';
+
+  @override
+  String get vaultSignOutUnsaved =>
+      'Aile kasasının kurtarma kodunu sakladığını henüz onaylamadın. Çıkış yapmak kasanın anahtarını bu telefondan siler; kod veya oturumu açık başka bir telefon olmadan kasayı bir daha açamazsın.';
+
+  @override
+  String get vaultSaveCopy => 'Aile kasasına bir kopya kaydet';
+
+  @override
+  String get vaultSaved => 'Aile kasasına kaydedildi.';
+
+  @override
+  String get vaultNeedsOpen => 'Önce profilinden aile kasasını aç.';
+
+  @override
+  String get vaultEmergencyKind => 'Acil durum kartı';
+
+  @override
+  String get acctMyDetails => 'Bilgilerim';
+
+  @override
+  String get acctMyDetailsSub => 'Ad, fotoğraf, aile ve hedefler';
+
+  @override
+  String get acctSubscription => 'Abonelik ve haklar';
+
+  @override
+  String get acctSubscriptionSub => 'Planın, avantajların ve haklarının';
+
+  @override
+  String get acctNotifications => 'Bildirimler ve izinler';
+
+  @override
+  String get acctNotificationsSub => 'Asistan uyarıları ve Telegram botu';
+
+  @override
+  String get acctPrivacy => 'Gizlilik ve güvenlik';
+
+  @override
+  String get acctPrivacySub => 'Zad\'ın bildikleri, verilerin ve hesabı silme';
+
+  @override
+  String get acctKnow => 'Zad\'ı tanı';
+
+  @override
+  String get acctKnowSub => 'Tanıtım videosu, tur ve yardım';
+
+  @override
+  String get acctSettingsSub =>
+      'Dil, bölge, ana sayfa görünümü ve daha fazlası';
+
+  @override
+  String get acctGroupGoals => 'Hedeflerim ve başarılarım';
+
+  @override
+  String get acctGroupAlerts => 'Uyarılar';
+
+  @override
+  String get acctGroupKnows => 'Zad\'ın bildikleri';
+
+  @override
+  String get acctGroupData => 'Verilerin';
+
+  @override
+  String get acctGroupLearn => 'İzle ve öğren';
+
+  @override
+  String get acctGroupHelp => 'Yardım';
+
+  @override
+  String get acctGroupApp => 'Uygulama';
+
+  @override
+  String get acctAllSettings => 'Tüm ayarlar';
+
+  @override
+  String get voiceBargeInMicOn => 'Mikrofon açık: konuş, Zad susar';
+
+  @override
+  String get smartHomeChip => 'Cihazlar';
+
+  @override
+  String get smartHomeTitle => 'Ev cihazları';
+
+  @override
+  String get smartHomeIntro =>
+      'Kendi Home Assistant\'ınızı bağlayın ve evdeyken cihazları yönetin. Adres ve anahtar yalnızca bu telefonda kalır, Zad sunucularına gitmez.';
+
+  @override
+  String get smartHomeAddressLabel => 'Home Assistant adresi';
+
+  @override
+  String get smartHomeAddressHint => 'Örnek: http://192.168.1.10:8123';
+
+  @override
+  String get smartHomeTokenLabel => 'Uzun ömürlü erişim anahtarı';
+
+  @override
+  String get smartHomeConnect => 'Bağlan';
+
+  @override
+  String get smartHomeConnecting => 'Bağlanılıyor…';
+
+  @override
+  String get smartHomeErrAddress =>
+      'Bu adres kabul edilmedi. https kullanın; http yalnızca ev içi adresler için (192.168…, 10… veya .local).';
+
+  @override
+  String get smartHomeErrToken =>
+      'Anahtar reddedildi. Home Assistant profilinizden yeni bir uzun ömürlü anahtar oluşturun.';
+
+  @override
+  String get smartHomeErrUnreachable =>
+      'Ulaşılamıyor. Ev ağında olduğunuzdan ve adresin doğru olduğundan emin olun.';
+
+  @override
+  String get smartHomeRetry => 'Tekrar dene';
+
+  @override
+  String get smartHomeDisconnect => 'Bağlantıyı kes';
+
+  @override
+  String get smartHomeEmptyTitle => 'Cihaz yok';
+
+  @override
+  String get smartHomeEmptyBody =>
+      'Home Assistant\'ınızda ışık, anahtar, fan, iklim, panjur veya kilit yok.';
+
+  @override
+  String get smartHomeKindLight => 'Işıklar';
+
+  @override
+  String get smartHomeKindSwitch => 'Anahtarlar';
+
+  @override
+  String get smartHomeKindFan => 'Fanlar';
+
+  @override
+  String get smartHomeKindClimate => 'İklim';
+
+  @override
+  String get smartHomeKindCover => 'Panjurlar';
+
+  @override
+  String get smartHomeKindLock => 'Kilitler';
+
+  @override
+  String get smartHomeStateOn => 'Açık';
+
+  @override
+  String get smartHomeStateOff => 'Kapalı';
+
+  @override
+  String get smartHomeStateUnavailable => 'Kullanılamıyor';
+
+  @override
+  String get smartHomeLock => 'Kilitle';
+
+  @override
+  String get smartHomeUnlock => 'Kilidi aç';
+
+  @override
+  String get smartHomeOpen => 'Aç';
+
+  @override
+  String get smartHomeClose => 'Kapat';
+
+  @override
+  String smartHomeConfirmBody(String action, String name) {
+    return '«$name» için «$action» yapılacak. Emin misiniz?';
+  }
+
+  @override
+  String smartHomeNotConfirmed(String name) {
+    return '«$name» komuta yanıt vermedi; durumu değişmedi.';
+  }
+
+  @override
+  String smartHomeTarget(String temp) {
+    return 'Hedef $temp°';
+  }
+
+  @override
+  String get smartHomeTempUp => 'Sıcaklığı artır';
+
+  @override
+  String get smartHomeTempDown => 'Sıcaklığı azalt';
+
+  @override
+  String get prfGoalMetricOther => 'Nasıl ölçeceğiz? (örn. ayda 500)';
+
+  @override
+  String get bankMarketUnverifiedNote =>
+      'Banka mesajlarını okuma, ülkenizdeki bankalarda henüz denenmedi; bazı mesajlar atlanabilir.';
 }

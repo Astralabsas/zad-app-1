@@ -13,10 +13,19 @@ import 'package:zad/shared/affiliate/data/amazon_app.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 
+/// Whether the account's market has an Amazon store to send customers to.
+final amazonStoreAvailableProvider = Provider<bool>(
+  (ref) => hasAmazonStore(ref.watch(accountCountryProvider)),
+);
+
 /// Kotlin's `loadAffiliateProducts`: the table, else the built-in six.
 final affiliateProductsProvider = FutureProvider<List<AffiliateProduct>>((
   ref,
 ) async {
+  // No Amazon store delivers to this market: no products, no buy buttons.
+  if (!hasAmazonStore(ref.read(accountCountryProvider))) {
+    return const <AffiliateProduct>[];
+  }
   try {
     final rows = await ref
         .read(supabaseClientProvider)
@@ -152,9 +161,9 @@ Future<void> openAmazonSearch(
   String term, {
   required String sourceScreen,
 }) async {
-  final uri = Uri.parse(
-    amazonSuggestUrl(term, ref.read(accountCountryProvider)),
-  );
+  final country = ref.read(accountCountryProvider);
+  if (!hasAmazonStore(country)) return;
+  final uri = Uri.parse(amazonSuggestUrl(term, country));
   logShopClick(ref, sourceScreen);
   await ref.read(amazonOpenerProvider)(uri);
 }

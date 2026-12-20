@@ -34,6 +34,7 @@ import 'package:zad/features/documents/presentation/documents_screen.dart';
 import 'package:zad/features/emergency/presentation/emergency_card_screen.dart';
 import 'package:zad/features/family/presentation/family_chat_screen.dart';
 import 'package:zad/features/family/presentation/family_screen.dart';
+import 'package:zad/features/family_vault/presentation/family_vault_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_screen.dart';
 import 'package:zad/features/glucose/presentation/health_context_screen.dart';
 import 'package:zad/features/goals/presentation/life_goal_picker_sheet.dart';
@@ -76,6 +77,7 @@ import 'package:zad/features/scan/presentation/photo_scan_sheet.dart';
 import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/settings/presentation/settings_screen.dart';
+import 'package:zad/features/smart_home/presentation/smart_home_view.dart';
 import 'package:zad/features/statement/presentation/statement_import_screen.dart';
 import 'package:zad/features/subscriptions/presentation/subscriptions_screen.dart';
 import 'package:zad/features/support/presentation/help_support_screen.dart';
@@ -99,6 +101,8 @@ void wireScreens() {
   ZadScreens.showGlucoseScreen = showGlucoseScreen;
   ZadScreens.showPrayerScreen = showPrayerScreen;
   ZadScreens.showPrivateSpaceScreen = showPrivateSpaceScreen;
+  ZadScreens.showFamilyVaultScreen = showFamilyVaultScreen;
+  ZadScreens.saveToFamilyVault = saveToFamilyVault;
   ZadScreens.showHealthContextScreen = showHealthContextScreen;
   ZadScreens.showMedicineScanHome = showMedicineScanHome;
   ZadScreens.showPharmacyRadar = showPharmacyRadar;
@@ -252,7 +256,6 @@ void wireSlots() {
       const AffiliateSuggestionSection();
   ZadSlots.alertsSettingsSection = () => const AlertsSettingsSection();
   ZadSlots.signOutAction = () => const SignOutAction();
-  ZadSlots.signOutTile = () => const SignOutTile();
   ZadSlots.stuckNotificationsSlot = () => const StuckNotificationsSlot();
   ZadSlots.chatScreen = () => const ChatScreen();
   ZadSlots.chatSectionCard = ({required expanded, required onToggle}) =>
@@ -290,6 +293,7 @@ void wireSlots() {
   ZadSlots.obligationRows = ({required kinds, title, whenEmpty}) =>
       ObligationRows(kinds: kinds, title: title, whenEmpty: whenEmpty);
   ZadSlots.pharmacyView = () => const PharmacyView();
+  ZadSlots.smartHomeView = () => const SmartHomeView();
   ZadSlots.streetAlertsSection = () => const StreetAlertsSection();
   ZadSlots.keepAliveGuide = () => const KeepAliveGuide();
   ZadSlots.liveMarketTickerSlot = () => const LiveMarketTickerSlot();

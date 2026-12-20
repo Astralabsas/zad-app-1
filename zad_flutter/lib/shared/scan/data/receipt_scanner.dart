@@ -35,9 +35,20 @@ abstract interface class ReceiptCamera {
 /// The real camera, over `image_picker`.
 class ImagePickerCamera implements ReceiptCamera {
   /// Creates a camera.
-  new([ImagePicker? picker]) : _picker = picker ?? ImagePicker();
+  new([ImagePicker? picker, this.edge = maxEdge, this.jpegQuality = quality])
+    : _picker = picker ?? ImagePicker();
+
+  /// The camera for a meter's small LCD digits: 1024px / q70 smears them.
+  /// Not larger: image tokens grow with the area and the free tier caps them.
+  new sharp() : this(null, 1536, 85);
 
   final ImagePicker _picker;
+
+  /// This camera's longest edge and JPEG quality.
+  final double edge;
+
+  /// This camera's JPEG quality.
+  final int jpegQuality;
 
   /// The longest edge, in pixels, and the JPEG quality.
   ///
@@ -58,9 +69,9 @@ class ImagePickerCamera implements ReceiptCamera {
       source: source == ReceiptImageSource.camera
           ? ImageSource.camera
           : ImageSource.gallery,
-      maxWidth: maxEdge,
-      maxHeight: maxEdge,
-      imageQuality: quality,
+      maxWidth: edge,
+      maxHeight: edge,
+      imageQuality: jpegQuality,
     );
     if (file == null) return null;
     return await file.readAsBytes();
@@ -129,6 +140,11 @@ class SupabaseReceiptScanner implements ReceiptScanner {
 /// The camera.
 final receiptCameraProvider = Provider<ReceiptCamera>(
   (ref) => ImagePickerCamera(),
+);
+
+/// The camera for a glucose meter's screen.
+final meterCameraProvider = Provider<ReceiptCamera>(
+  (ref) => ImagePickerCamera.sharp(),
 );
 
 /// The vision call.

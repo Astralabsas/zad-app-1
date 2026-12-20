@@ -478,30 +478,31 @@ class HomeDealCard extends ConsumerWidget {
                       ),
                       const SizedBox(width: ZadSpacing.sm),
                     ],
-                    Expanded(
-                      child: FilledButton.tonalIcon(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(44, 44),
-                          shape: const StadiumBorder(),
-                        ),
-                        onPressed: () => unawaited(
-                          openAmazonSearch(
-                            ref,
-                            deal.item,
-                            sourceScreen: 'home_deals',
+                    if (ref.watch(amazonStoreAvailableProvider))
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(44, 44),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: () => unawaited(
+                            openAmazonSearch(
+                              ref,
+                              deal.item,
+                              sourceScreen: 'home_deals',
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.shopping_cart_outlined,
+                            size: 18,
+                          ),
+                          label: Text(
+                            l.homeDealsOrderOnAmazon,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        icon: const Icon(
-                          Icons.shopping_cart_outlined,
-                          size: 18,
-                        ),
-                        label: Text(
-                          l.homeDealsOrderOnAmazon,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
                       ),
-                    ),
                   ],
                 ),
               ],

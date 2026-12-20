@@ -324,18 +324,22 @@ class _DealCard extends ConsumerWidget {
                   _metaLine(l, deal.source, until: deal.until),
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(44, 44),
+                if (ref.watch(amazonStoreAvailableProvider))
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                      ),
+                      onPressed: () => openAmazonSearch(
+                        ref,
+                        deal.item,
+                        sourceScreen: 'deals',
+                      ),
+                      icon: const Icon(Icons.shopping_cart_outlined, size: 18),
+                      label: Text(l.dealsOnAmazon),
                     ),
-                    onPressed: () =>
-                        openAmazonSearch(ref, deal.item, sourceScreen: 'deals'),
-                    icon: const Icon(Icons.shopping_cart_outlined, size: 18),
-                    label: Text(l.dealsOnAmazon),
                   ),
-                ),
               ],
             ),
           ),

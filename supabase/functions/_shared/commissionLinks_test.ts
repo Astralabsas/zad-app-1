@@ -20,7 +20,7 @@ Deno.test("a store with no tag becomes a tagged search on the customer's market"
     "https://www.amazon.eg/s?k=milk&tag=zad04-21",
   );
   assertEquals(
-    commissionAmazonUrl("https://www.amazon.ae/dp/B0CHX3QBCH", { country: "AE", env: noEnv }),
+    commissionAmazonUrl("https://www.amazon.ae/dp/B0CHX3QBCH", { country: "SA", env: noEnv }),
     "https://www.amazon.sa/s?k=B0CHX3QBCH&tag=zad0b-21",
   );
   assertEquals(commissionAmazonUrl("https://amzn.to/3abc", { country: "SA", env: noEnv }), "https://www.amazon.sa/deals?tag=zad0b-21");
@@ -98,4 +98,21 @@ Deno.test("shein product links: the dashboard link is still the one chat text le
   const own = `${PAGE}?ad_type=KOC&campaign=goods&koc_id=1234567890`;
   assertEquals(commissionUrl(own, { env: on() }), null);
   assertEquals(commissionUrl(ONE, { env: on(), allowedShein: [ONE] }), ONE);
+});
+
+Deno.test("a customer in a country with no Amazon store never lands on amazon.sa", () => {
+  for (const country of ["AE", "KW", "QA", "BH", "OM", "JO"]) {
+    assertEquals(commissionAmazonUrl("https://www.amazon.sa/s?k=rice", { country, env: noEnv }), null, country);
+    assertEquals(commissionAmazonUrl("https://amzn.to/abc", { country, env: noEnv, term: "rice" }), null, country);
+  }
+  // their own store's page is left as it is, untagged
+  assertEquals(
+    commissionAmazonUrl("https://www.amazon.ae/dp/B0CHX3QBCH?tag=x", { country: "AE", env: noEnv }),
+    "https://www.amazon.ae/dp/B0CHX3QBCH",
+  );
+  // Egypt and Saudi Arabia as before
+  assertEquals(
+    commissionAmazonUrl("https://amzn.to/abc", { country: "SA", env: noEnv, term: "rice" })?.startsWith("https://www.amazon.sa/s?k=rice"),
+    true,
+  );
 });

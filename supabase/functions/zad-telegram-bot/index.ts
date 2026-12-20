@@ -51,7 +51,7 @@ import { agentTurnPayload, detectTextLanguage, resolveTurnLanguageFromState, typ
 import { stripRawMarkdown } from "./cleanOutput.ts";
 import {
   parsePurchaseCallback, purchaseDoneLine, purchaseFromPending, purchaseKeyboard, purchaseLinesFromPhoto,
-  purchasePreview, type PendingPurchase, type PurchaseLine, type PurchaseMode,
+  purchasePreview, receiptItemsText, type PendingPurchase, type PurchaseLine, type PurchaseMode,
 } from "./purchasePhoto.ts";
 import {
   batchDoneMessage, batchMedicineKeyboard, batchMedicineMessage, captionPerson, parseBatchCallback, parseWhoCallback,
@@ -62,7 +62,7 @@ import { medicinesOfPerson, normalizeForPerson } from "../zad-brain/shared.ts";
 import { amazonPicks, amazonPicksReply } from "./amazonPicks.ts";
 import { amazonDays } from "../_shared/amazonNeeds.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
-import { marketFor } from "../_shared/amazonMarket.ts";
+import { amazonDelivers, marketFor } from "../_shared/amazonMarket.ts";
 import { checkInPriority, checkInScore } from "../_shared/consumptionRate.ts";
 import { runoutById } from "../_shared/pantryRunout.ts";
 import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
@@ -1532,7 +1532,12 @@ async function replyAmazonPicks(sb: SupabaseClient, userId: string, reply: Conte
     return;
   }
   if (failed) console.error("[amazon_picks] partial read:", failed.error?.message);
-  const market = marketFor((user.data as { country?: string | null } | null)?.country, (n) => Deno.env.get(n));
+  const pickCountry = (user.data as { country?: string | null } | null)?.country;
+  if (!amazonDelivers(pickCountry, (n) => Deno.env.get(n))) {
+    await reply("ترشيحات أمازون مش متاحة في بلدك لسه.");
+    return;
+  }
+  const market = marketFor(pickCountry, (n) => Deno.env.get(n));
   const picks = amazonPicks(
     inv.data ?? [], shop.data ?? [], catalog.data ?? [], market, 3, amazonDays(runout.data, prior.data), await loadAffinity(sb, userId),
   );
@@ -2489,6 +2494,7 @@ bot.on("message:photo", async (ctx) => {
   const currencyOf = async () =>
     (await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle()).data?.currency ?? "غير معروف";
   const wallet = receiptWallet(result.paymentMethod);
+  const readItems = result.items;
   const total = result.total > 0 ? Math.round(result.total * 100) / 100 : null;
 
   async function holdPurchase(input: {
@@ -2504,7 +2510,7 @@ bot.on("message:photo", async (ctx) => {
       console.error("photo purchase pending insert failed:", error?.message);
       return false;
     }
-    const preview = purchasePreview(input.lines);
+    const preview = [receiptItemsText(readItems, total, await currencyOf()), purchasePreview(input.lines)].filter((s) => s).join("\n\n");
     const pendingId = (pending as { id: string }).id;
     // فاتورة كارت ليها إشعار بنك (متسجل أو لسه مستني) = نفس الدفعة: نسأل نربطها بدل ما تتخصم مرتين (P2.10b).
     const match = total ? await findBankMatch(sb, userId as string, total, wallet) : null;

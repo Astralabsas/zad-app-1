@@ -74,7 +74,7 @@ class GlucoseScreen extends ConsumerWidget {
     ServerRefusal? refusal;
     try {
       final image = await ref
-          .read(receiptCameraProvider)
+          .read(meterCameraProvider)
           .capture(ReceiptImageSource.camera);
       if (image == null) return;
       // Out of attempts: the rewarded ad can bring one, and the same picture

@@ -194,6 +194,13 @@ class ButtonWalk {
         ..write(w.data ?? w.textSpan?.toPlainText() ?? '')
         ..write('\u0001');
     }
+    // A choice that only moves a tick or a highlight changes no words.
+    for (final w in tester.widgetList<Icon>(find.byType(Icon))) {
+      b.write('${w.icon?.codePoint},');
+    }
+    for (final w in tester.widgetList<Semantics>(find.byType(Semantics))) {
+      b.write('${w.properties.selected},${w.properties.checked},');
+    }
     return b.toString().hashCode;
   }
 

@@ -41,6 +41,9 @@ class AffiliateSuggestionSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(amazonStoreAvailableProvider)) {
+      return const SizedBox.shrink();
+    }
     final view = ref.watch(affiliateMatchProvider);
     if (view.recentlyPurchased.isEmpty) return const SizedBox.shrink();
     final controller = ref.read(affiliateMatchProvider.notifier);

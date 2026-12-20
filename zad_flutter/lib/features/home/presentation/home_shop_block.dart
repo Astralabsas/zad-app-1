@@ -56,7 +56,8 @@ class HomeShopBlock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // وضع الطوارئ: no buying suggestions at all; the shops stay.
-    if (ref.watch(modesControllerProvider.select((v) => v.broke != null))) {
+    if (!ref.watch(amazonStoreAvailableProvider) ||
+        ref.watch(modesControllerProvider.select((v) => v.broke != null))) {
       return Padding(
         padding: const EdgeInsets.only(bottom: ZadSpacing.lg),
         child: ZadSlots.homeNearbyStores(),

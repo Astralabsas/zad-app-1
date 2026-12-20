@@ -12,6 +12,7 @@ import 'package:zad/features/brain/application/agent_actions_controller.dart';
 import 'package:zad/features/brain/application/brain_health_controller.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/obligations/application/obligations_controller.dart';
+import 'package:zad/features/smart_home/application/smart_home_controller.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/auth/application/auth_controller.dart';
 import 'package:zad/shared/bank/data/device_send_key.dart';
@@ -21,6 +22,7 @@ import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family_vault/application/family_vault_controller.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
@@ -80,6 +82,7 @@ void forgetPreviousAccount(Ref ref) {
     ..invalidate(glucoseControllerProvider)
     ..invalidate(obligationsControllerProvider)
     ..invalidate(modesControllerProvider)
+    ..invalidate(smartHomeControllerProvider)
     ..invalidate(categoryBudgetsProvider)
     // The form too. Without this a failed sign-in leaves "الإيميل أو كلمة
     // السر مش مظبوطة" sitting under the button, and the next person to sign
@@ -100,6 +103,13 @@ Future<void> _beforeSignOut(Ref ref) async {
   } on Object {
     // The key stays unheld on the server until pruning drops it.
   }
+  // The family vault's key and its encrypted copy leave with the session
+  // (8.9); the recovery code is the only way back in. Never in the way.
+  try {
+    await wipeFamilyVault(ref);
+  } on Object {
+    // No keystore (a test host).
+  }
   // Kotlin's PharmacyReminderScheduler.cancelAll: the next account on this
   // phone must not be reminded of the last one's medicines.
   await ref
@@ -114,6 +124,8 @@ Future<void> _afterSignOut(Ref ref) async {
   await KidsModeController.clearAccountState(
     ref.read(localStoreProvider).device,
   );
+  // The previous account's Home Assistant address and token, off the keystore.
+  await ref.read(haCredentialStoreProvider).clear();
   // Nor with the last one's choice of apps to read (item 60).
   try {
     await ref.read(localStoreProvider).device.delete(kAppChoiceAskedKey);

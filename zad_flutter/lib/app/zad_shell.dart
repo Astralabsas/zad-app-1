@@ -576,11 +576,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                     onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
                     onNotifications: () =>
                         unawaited(showNotificationCenter(context)),
-                    onAvatar: () => unawaited(
-                      newNav
-                          ? showZadAccountSheet(context)
-                          : showProfileScreen(context),
-                    ),
+                    onAvatar: () => unawaited(showProfileScreen(context)),
                     balance: const AttemptsChip(),
                     season: const SeasonHeaderLayer(),
                     fold: _fold,
@@ -623,7 +619,6 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                       current: _tab,
                       onNavigate: _show,
                       onOpenChat: () => unawaited(_openChat()),
-                      onOpenCamera: () => unawaited(_openCamera()),
                     )
                   : ZadBottomNavBar(
                       current: _tab,

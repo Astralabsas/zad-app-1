@@ -1495,10 +1495,6 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get voiceInterruptHint =>
-      'Zad is speaking… talk any time to interrupt';
-
-  @override
   String get voiceWorking =>
       'Zad\'s brain is thinking and doing what you asked…';
 
@@ -6842,6 +6838,15 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeWorldsHint => 'Every part of your home, in its place';
+
+  @override
+  String get homeNowTitle => 'Most important now';
+
+  @override
+  String get homeFigureMoney => 'Available';
+
+  @override
+  String get homeFigureDoses => 'Doses left';
 
   @override
   String get homeTodayTitle => 'Today in your home';
@@ -16303,4 +16308,299 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get twoOkWaiting =>
       'Your approval is saved. One more admin has to agree.';
+
+  @override
+  String get vaultTitle => 'Family vault';
+
+  @override
+  String get vaultMenuSubtitle =>
+      'Documents and the emergency card, encrypted so only the family\'s adults can read them';
+
+  @override
+  String get vaultFailed =>
+      'Couldn\'t open the vault. Check your connection and try again.';
+
+  @override
+  String get vaultRetry => 'Try again';
+
+  @override
+  String get vaultSetupTitle => 'A locked box for the family\'s adults';
+
+  @override
+  String get vaultSetupBody =>
+      'Documents and the emergency card are encrypted on this phone before they leave it. Zad\'s servers keep only scrambled data and cannot read it.';
+
+  @override
+  String get vaultLossWarning =>
+      'If every phone and the recovery code are lost, the content cannot be recovered by anyone, including us.';
+
+  @override
+  String get vaultCreate => 'Create the vault';
+
+  @override
+  String get vaultCodeTitle => 'Your recovery code';
+
+  @override
+  String get vaultCodeBody =>
+      'Write this code down and keep it somewhere safe. It is shown only once. Another adult in the family needs it to open the vault on their phone.';
+
+  @override
+  String get vaultCodeSaved => 'I wrote the code down and saved it';
+
+  @override
+  String get vaultContinue => 'Continue';
+
+  @override
+  String get vaultJoinTitle => 'Open the family vault on this phone';
+
+  @override
+  String get vaultJoinBody =>
+      'Enter the recovery code. It was shown once when the vault was created.';
+
+  @override
+  String get vaultCodeLabel => 'Recovery code';
+
+  @override
+  String get vaultOpen => 'Open';
+
+  @override
+  String get vaultWrongCode =>
+      'That is not the family\'s recovery code. Check it and try again.';
+
+  @override
+  String get vaultJoinFailed => 'Couldn\'t reach the vault. Try again.';
+
+  @override
+  String get vaultEmpty =>
+      'Nothing here yet. Add a document or the emergency card.';
+
+  @override
+  String get vaultOfflineNote => 'Showing the copy saved on this phone.';
+
+  @override
+  String get vaultAdd => 'Add';
+
+  @override
+  String get vaultItemTitle => 'Title';
+
+  @override
+  String get vaultItemBody => 'Details';
+
+  @override
+  String get vaultItemEmergency => 'This is the emergency card';
+
+  @override
+  String get vaultAddPhoto => 'Add a photo';
+
+  @override
+  String get vaultPhotoTooBig => 'That photo is too large. Pick a smaller one.';
+
+  @override
+  String get vaultSave => 'Save';
+
+  @override
+  String get vaultDelete => 'Delete';
+
+  @override
+  String get vaultSaveFailed => 'Couldn\'t save. Saving needs a connection.';
+
+  @override
+  String get vaultNewCode => 'Make a new recovery code';
+
+  @override
+  String get vaultNewCodeNote => 'The old code stops working.';
+
+  @override
+  String get vaultSignOutUnsaved =>
+      'You haven\'t confirmed that you saved the family vault\'s recovery code. Signing out removes the vault\'s key from this phone, and without the code or another signed-in phone you can\'t open it again.';
+
+  @override
+  String get vaultSaveCopy => 'Save a copy in the family vault';
+
+  @override
+  String get vaultSaved => 'Saved in the family vault.';
+
+  @override
+  String get vaultNeedsOpen => 'Open the family vault first from your profile.';
+
+  @override
+  String get vaultEmergencyKind => 'Emergency card';
+
+  @override
+  String get acctMyDetails => 'My details';
+
+  @override
+  String get acctMyDetailsSub => 'Name, photo, family and goals';
+
+  @override
+  String get acctSubscription => 'Subscription and attempts';
+
+  @override
+  String get acctSubscriptionSub => 'Your plan, perks and attempts';
+
+  @override
+  String get acctNotifications => 'Notifications and permissions';
+
+  @override
+  String get acctNotificationsSub => 'Assistant alerts and the Telegram bot';
+
+  @override
+  String get acctPrivacy => 'Privacy and security';
+
+  @override
+  String get acctPrivacySub =>
+      'What Zad knows, your data and deleting the account';
+
+  @override
+  String get acctKnow => 'Get to know Zad';
+
+  @override
+  String get acctKnowSub => 'Explainer video, tour and help';
+
+  @override
+  String get acctSettingsSub => 'Language, region, home style and more';
+
+  @override
+  String get acctGroupGoals => 'Goals and achievements';
+
+  @override
+  String get acctGroupAlerts => 'Alerts';
+
+  @override
+  String get acctGroupKnows => 'What Zad knows';
+
+  @override
+  String get acctGroupData => 'Your data';
+
+  @override
+  String get acctGroupLearn => 'Watch and learn';
+
+  @override
+  String get acctGroupHelp => 'Help';
+
+  @override
+  String get acctGroupApp => 'The app';
+
+  @override
+  String get acctAllSettings => 'All settings';
+
+  @override
+  String get voiceBargeInMicOn => 'Microphone is on: speak and Zad will stop';
+
+  @override
+  String get smartHomeChip => 'Devices';
+
+  @override
+  String get smartHomeTitle => 'Home devices';
+
+  @override
+  String get smartHomeIntro =>
+      'Connect your own Home Assistant to control your devices while you are at home. The address and key stay on this phone only and never go to Zad\'s servers.';
+
+  @override
+  String get smartHomeAddressLabel => 'Home Assistant address';
+
+  @override
+  String get smartHomeAddressHint => 'Example: http://192.168.1.10:8123';
+
+  @override
+  String get smartHomeTokenLabel => 'Long-lived access token';
+
+  @override
+  String get smartHomeConnect => 'Connect';
+
+  @override
+  String get smartHomeConnecting => 'Connecting…';
+
+  @override
+  String get smartHomeErrAddress =>
+      'That address is not accepted. Use https, or http only for an address inside your home (192.168…, 10… or a .local name).';
+
+  @override
+  String get smartHomeErrToken =>
+      'The key was refused. Create a new long-lived access token from your Home Assistant profile.';
+
+  @override
+  String get smartHomeErrUnreachable =>
+      'Cannot reach it. Make sure you are on your home network and the address is right.';
+
+  @override
+  String get smartHomeRetry => 'Try again';
+
+  @override
+  String get smartHomeDisconnect => 'Disconnect';
+
+  @override
+  String get smartHomeEmptyTitle => 'No devices';
+
+  @override
+  String get smartHomeEmptyBody =>
+      'Your Home Assistant has no lights, switches, fans, climate, covers or locks.';
+
+  @override
+  String get smartHomeKindLight => 'Lights';
+
+  @override
+  String get smartHomeKindSwitch => 'Switches';
+
+  @override
+  String get smartHomeKindFan => 'Fans';
+
+  @override
+  String get smartHomeKindClimate => 'Climate';
+
+  @override
+  String get smartHomeKindCover => 'Covers';
+
+  @override
+  String get smartHomeKindLock => 'Locks';
+
+  @override
+  String get smartHomeStateOn => 'On';
+
+  @override
+  String get smartHomeStateOff => 'Off';
+
+  @override
+  String get smartHomeStateUnavailable => 'Unavailable';
+
+  @override
+  String get smartHomeLock => 'Lock';
+
+  @override
+  String get smartHomeUnlock => 'Unlock';
+
+  @override
+  String get smartHomeOpen => 'Open';
+
+  @override
+  String get smartHomeClose => 'Close';
+
+  @override
+  String smartHomeConfirmBody(String action, String name) {
+    return 'You are about to «$action» «$name». Are you sure?';
+  }
+
+  @override
+  String smartHomeNotConfirmed(String name) {
+    return '«$name» did not respond; its state is unchanged.';
+  }
+
+  @override
+  String smartHomeTarget(String temp) {
+    return 'Target $temp°';
+  }
+
+  @override
+  String get smartHomeTempUp => 'Raise temperature';
+
+  @override
+  String get smartHomeTempDown => 'Lower temperature';
+
+  @override
+  String get prfGoalMetricOther => 'How do we measure it? (e.g. 500 a month)';
+
+  @override
+  String get bankMarketUnverifiedNote =>
+      'Reading bank messages has not been tested on your country\'s banks yet, so some messages may be missed.';
 }

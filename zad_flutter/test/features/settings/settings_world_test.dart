@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/settings/presentation/settings_screen.dart';
-import 'package:zad/features/settings/presentation/version_line.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -20,7 +19,6 @@ import 'package:zad/shared/seasons/season_controller.dart';
 import 'package:zad/shared/seasons/season_theme.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/settings/domain/account_settings.dart';
-import 'package:zad/shared/support/support_tools.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -73,7 +71,6 @@ Widget _app(AccountSettings? settings) {
   ZadSlots.alertsSettingsSection = () => const Text('slot-alerts');
   ZadSlots.streetAlertsSection = () => const Text('slot-street');
   ZadSlots.keepAliveGuide = () => const Text('slot-keepalive');
-  ZadSlots.signOutTile = () => const ListTile(title: Text('تسجيل الخروج'));
   return ProviderScope(
     overrides: <Override>[
       ...quietOrbOverrides,
@@ -82,7 +79,6 @@ Widget _app(AccountSettings? settings) {
       fourthWallEnabledProvider.overrideWith(_Wall.new),
       seasonPrefsProvider.overrideWith(_Season.new),
       attemptsBalanceProvider.overrideWith((ref) async => null),
-      appVersionProvider.overrideWith((ref) async => '1.1.4'),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -157,7 +153,6 @@ void main() {
       'slot-alerts',
       'slot-street',
       'slot-keepalive',
-      'تسجيل الخروج',
     ]) {
       expect(find.text(r), findsOneWidget, reason: r);
     }
@@ -205,36 +200,6 @@ void main() {
     await tester.pump();
     expect(container.read(seasonPrefsProvider).enabled, isFalse);
     expect(xmas, findsNothing);
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('seven taps in a row on the version open support tools', (
-    tester,
-  ) async {
-    await _open(tester, _app(_sa));
-    final line = find.text('الإصدار 1.1.4');
-    await tester.scrollUntilVisible(
-      line,
-      400,
-      scrollable: find.byType(Scrollable).first,
-    );
-    final container = ProviderScope.containerOf(tester.element(line));
-    Future<void> tap(int times) async {
-      for (var i = 0; i < times; i++) {
-        await tester.tap(line);
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
-
-    await tester.ensureVisible(line);
-    await tap(kSupportTaps - 1);
-    // A pause starts the count again.
-    await tester.pump(const Duration(seconds: 3));
-    await tap(kSupportTaps - 1);
-    expect(container.read(supportUnlockProvider), isFalse);
-    await tap(1);
-    expect(container.read(supportUnlockProvider), isTrue);
-    expect(find.textContaining('وضع التشخيص اتفتح'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

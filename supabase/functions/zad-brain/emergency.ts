@@ -17,7 +17,9 @@ export const AMBULANCE_NUMBERS: Readonly<Record<string, string>> = {
   AE: "998",
   KW: "112",
   QA: "999",
-  JO: "911",
+  BH: "999", // bahrain.bh: ambulance, toll-free from any phone
+  OM: "9999", // Royal Oman Police: 9999 is the national number (not 112)
+  JO: "911", // Civil Defense statement: ambulance officer on 911; not checked on cdd.gov.jo
   TR: "112",
 };
 

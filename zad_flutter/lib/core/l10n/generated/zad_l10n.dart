@@ -2584,12 +2584,6 @@ abstract class ZadL10n {
   /// **'{error}\nاضغط المايك وجرّب تاني'**
   String voiceErrorRetry(String error);
 
-  /// No description provided for @voiceInterruptHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'زاد بيتكلم… اتكلم في أي وقت تقاطعه'**
-  String get voiceInterruptHint;
-
   /// No description provided for @voiceWorking.
   ///
   /// In ar, this message translates to:
@@ -11433,6 +11427,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'كل جزء من بيتك في مكانه'**
   String get homeWorldsHint;
+
+  /// No description provided for @homeNowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهم دلوقتي'**
+  String get homeNowTitle;
+
+  /// No description provided for @homeFigureMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح للصرف'**
+  String get homeFigureMoney;
+
+  /// No description provided for @homeFigureDoses.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرعات باقية'**
+  String get homeFigureDoses;
 
   /// No description provided for @homeTodayTitle.
   ///
@@ -26881,6 +26893,552 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.'**
   String get twoOkWaiting;
+
+  /// No description provided for @vaultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خزنة العيلة'**
+  String get vaultTitle;
+
+  /// No description provided for @vaultMenuSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستندات وكارت الطوارئ مشفّرة، وبالغين العيلة بس هم اللي يقروها'**
+  String get vaultMenuSubtitle;
+
+  /// No description provided for @vaultFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرناش نفتح الخزنة. اتأكد من الاتصال وجرّب تاني.'**
+  String get vaultFailed;
+
+  /// No description provided for @vaultRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get vaultRetry;
+
+  /// No description provided for @vaultSetupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صندوق مقفول لبالغين العيلة'**
+  String get vaultSetupTitle;
+
+  /// No description provided for @vaultSetupBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستندات وكارت الطوارئ بتتشفّر على الموبايل ده قبل ما تسيبه. سيرفرات زاد بتحتفظ ببيانات مبعثرة بس ومابتقدرش تقراها.'**
+  String get vaultSetupBody;
+
+  /// No description provided for @vaultLossWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو كل الموبايلات وكود الاسترجاع ضاعوا، مفيش حد يقدر يرجّع المحتوى، ولا حتى إحنا.'**
+  String get vaultLossWarning;
+
+  /// No description provided for @vaultCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل الخزنة'**
+  String get vaultCreate;
+
+  /// No description provided for @vaultCodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الاسترجاع بتاعك'**
+  String get vaultCodeTitle;
+
+  /// No description provided for @vaultCodeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الكود ده على ورقة واحتفظ بيها في مكان آمن. بيظهر مرة واحدة بس. أي بالغ تاني في العيلة محتاجه عشان يفتح الخزنة على موبايله.'**
+  String get vaultCodeBody;
+
+  /// No description provided for @vaultCodeSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتبت الكود وحفظته'**
+  String get vaultCodeSaved;
+
+  /// No description provided for @vaultContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل'**
+  String get vaultContinue;
+
+  /// No description provided for @vaultJoinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح خزنة العيلة على الموبايل ده'**
+  String get vaultJoinTitle;
+
+  /// No description provided for @vaultJoinBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كود الاسترجاع. اتعرض مرة واحدة لما اتعملت الخزنة.'**
+  String get vaultJoinBody;
+
+  /// No description provided for @vaultCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الاسترجاع'**
+  String get vaultCodeLabel;
+
+  /// No description provided for @vaultOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get vaultOpen;
+
+  /// No description provided for @vaultWrongCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مش كود استرجاع العيلة. راجعه وجرّب تاني.'**
+  String get vaultWrongCode;
+
+  /// No description provided for @vaultJoinFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرناش نوصل للخزنة. جرّب تاني.'**
+  String get vaultJoinFailed;
+
+  /// No description provided for @vaultEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حاجة. ضيف مستند أو كارت الطوارئ.'**
+  String get vaultEmpty;
+
+  /// No description provided for @vaultOfflineNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنعرض النسخة المحفوظة على الموبايل.'**
+  String get vaultOfflineNote;
+
+  /// No description provided for @vaultAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف'**
+  String get vaultAdd;
+
+  /// No description provided for @vaultItemTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get vaultItemTitle;
+
+  /// No description provided for @vaultItemBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get vaultItemBody;
+
+  /// No description provided for @vaultItemEmergency.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده كارت الطوارئ'**
+  String get vaultItemEmergency;
+
+  /// No description provided for @vaultAddPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف صورة'**
+  String get vaultAddPhoto;
+
+  /// No description provided for @vaultPhotoTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة كبيرة. اختار واحدة أصغر.'**
+  String get vaultPhotoTooBig;
+
+  /// No description provided for @vaultSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ'**
+  String get vaultSave;
+
+  /// No description provided for @vaultDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get vaultDelete;
+
+  /// No description provided for @vaultSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. الحفظ محتاج اتصال.'**
+  String get vaultSaveFailed;
+
+  /// No description provided for @vaultNewCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل كود استرجاع جديد'**
+  String get vaultNewCode;
+
+  /// No description provided for @vaultNewCodeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود القديم بيبطّل يشتغل.'**
+  String get vaultNewCodeNote;
+
+  /// No description provided for @vaultSignOutUnsaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماأكدتش إنك حفظت كود استرجاع خزنة العيلة. تسجيل الخروج بيمسح مفتاح الخزنة من الموبايل ده، ومن غير الكود أو موبايل تاني مسجّل ماتقدرش تفتحها تاني.'**
+  String get vaultSignOutUnsaved;
+
+  /// No description provided for @vaultSaveCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ نسخة في خزنة العيلة'**
+  String get vaultSaveCopy;
+
+  /// No description provided for @vaultSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظت في خزنة العيلة.'**
+  String get vaultSaved;
+
+  /// No description provided for @vaultNeedsOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح خزنة العيلة الأول من الحساب.'**
+  String get vaultNeedsOpen;
+
+  /// No description provided for @vaultEmergencyKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت طوارئ'**
+  String get vaultEmergencyKind;
+
+  /// No description provided for @acctMyDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتي'**
+  String get acctMyDetails;
+
+  /// No description provided for @acctMyDetailsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم والصورة والعيلة وأهدافي'**
+  String get acctMyDetailsSub;
+
+  /// No description provided for @acctSubscription.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراك والمحاولات'**
+  String get acctSubscription;
+
+  /// No description provided for @acctSubscriptionSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقتك ومميزاتك ومحاولاتك'**
+  String get acctSubscriptionSub;
+
+  /// No description provided for @acctNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات والأذونات'**
+  String get acctNotifications;
+
+  /// No description provided for @acctNotificationsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات المساعد وبوت تليجرام'**
+  String get acctNotificationsSub;
+
+  /// No description provided for @acctPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية والأمان'**
+  String get acctPrivacy;
+
+  /// No description provided for @acctPrivacySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يعرفه زاد عنك وبياناتك وحذف الحساب'**
+  String get acctPrivacySub;
+
+  /// No description provided for @acctKnow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرّف على زاد'**
+  String get acctKnow;
+
+  /// No description provided for @acctKnowSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو الشرح والجولة والمساعدة'**
+  String get acctKnowSub;
+
+  /// No description provided for @acctSettingsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة والمنطقة وشكل الرئيسية وغيرها'**
+  String get acctSettingsSub;
+
+  /// No description provided for @acctGroupGoals.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهدافي وإنجازاتي'**
+  String get acctGroupGoals;
+
+  /// No description provided for @acctGroupAlerts.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات'**
+  String get acctGroupAlerts;
+
+  /// No description provided for @acctGroupKnows.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يعرفه زاد'**
+  String get acctGroupKnows;
+
+  /// No description provided for @acctGroupData.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك'**
+  String get acctGroupData;
+
+  /// No description provided for @acctGroupLearn.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد وتعلّم'**
+  String get acctGroupLearn;
+
+  /// No description provided for @acctGroupHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة'**
+  String get acctGroupHelp;
+
+  /// No description provided for @acctGroupApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق'**
+  String get acctGroupApp;
+
+  /// No description provided for @acctAllSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الإعدادات'**
+  String get acctAllSettings;
+
+  /// No description provided for @voiceBargeInMicOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميكروفون مفتوح: اتكلم وزاد هيسكت'**
+  String get voiceBargeInMicOn;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجهزة'**
+  String get smartHomeChip;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجهزة البيت'**
+  String get smartHomeTitle;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اربط Home Assistant بتاعك عشان تتحكم في أجهزة البيت وإنت جوه البيت. العنوان والمفتاح بيتخزنوا على موبايلك بس، وماينزلوش لسيرفرات زاد.'**
+  String get smartHomeIntro;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان Home Assistant'**
+  String get smartHomeAddressLabel;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: http://192.168.1.10:8123'**
+  String get smartHomeAddressHint;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتاح الوصول الطويل'**
+  String get smartHomeTokenLabel;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اربط'**
+  String get smartHomeConnect;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنتصل…'**
+  String get smartHomeConnecting;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان مش مقبول. استخدم https، أو http لعنوان جوه بيتك بس (192.168… أو 10… أو اسم ينتهي بـ .local).'**
+  String get smartHomeErrAddress;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح مرفوض. اعمل مفتاح وصول طويل جديد من ملفك الشخصي في Home Assistant.'**
+  String get smartHomeErrToken;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادر أوصل للجهاز. اتأكد إنك على شبكة البيت وإن العنوان صح.'**
+  String get smartHomeErrUnreachable;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get smartHomeRetry;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افصل الربط'**
+  String get smartHomeDisconnect;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أجهزة'**
+  String get smartHomeEmptyTitle;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أنوار ولا مفاتيح ولا مراوح ولا تكييف ولا ستاير ولا أقفال في Home Assistant بتاعك.'**
+  String get smartHomeEmptyBody;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأنوار'**
+  String get smartHomeKindLight;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفاتيح'**
+  String get smartHomeKindSwitch;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراوح'**
+  String get smartHomeKindFan;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكييف'**
+  String get smartHomeKindClimate;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الستاير'**
+  String get smartHomeKindCover;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقفال'**
+  String get smartHomeKindLock;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّال'**
+  String get smartHomeStateOn;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطفي'**
+  String get smartHomeStateOff;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متاح'**
+  String get smartHomeStateUnavailable;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get smartHomeLock;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح القفل'**
+  String get smartHomeUnlock;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get smartHomeOpen;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get smartHomeClose;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتنفّذ «{action}» على «{name}». متأكد؟'**
+  String smartHomeConfirmBody(String action, String name);
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{name}» ما ردّش على الأمر، وحالته لسه زي ما هي.'**
+  String smartHomeNotConfirmed(String name);
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب {temp}°'**
+  String smartHomeTarget(String temp);
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد الحرارة'**
+  String get smartHomeTempUp;
+
+  /// Smart home (Home Assistant) screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّل الحرارة'**
+  String get smartHomeTempDown;
+
+  /// No description provided for @prfGoalMetricOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزاي بنقيسه؟ (مثال: 500 كل شهر)'**
+  String get prfGoalMetricOther;
+
+  /// No description provided for @bankMarketUnverifiedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراية رسايل البنك في بلدك لسه ما اتجرّبتش على رسايل بنوكه، فممكن تفوتها بعض الرسايل.'**
+  String get bankMarketUnverifiedNote;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
