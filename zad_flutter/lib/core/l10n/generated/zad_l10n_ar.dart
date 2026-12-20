@@ -4045,6 +4045,14 @@ class ZadL10nAr extends ZadL10n {
   String get pantryExpired => 'منتهي الصلاحية';
 
   @override
+  String pantryRunsOutIn(int days) {
+    return 'يخلص خلال $days يوم';
+  }
+
+  @override
+  String get pantryShouldBeOut => 'المفروض خلص';
+
+  @override
   String pantryDaysLeft(String days) {
     return 'باقي $days يوم';
   }
@@ -16043,81 +16051,119 @@ class ZadL10nAr extends ZadL10n {
   String get twoOkWaiting => 'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.';
 
   @override
-  String get familySendTitle => 'ابعت رسالة';
+  String get vaultTitle => 'خزنة العيلة';
 
   @override
-  String get familySendTo => 'لمين؟';
+  String get vaultMenuSubtitle =>
+      'مستندات وكارت الطوارئ مشفّرة، وبالغين العيلة بس هم اللي يقروها';
 
   @override
-  String get familySendToAll => 'العيلة كلها';
+  String get vaultFailed =>
+      'ماقدرناش نفتح الخزنة. اتأكد من الاتصال وجرّب تاني.';
 
   @override
-  String get familySendHint => 'اكتب رسالتك';
+  String get vaultRetry => 'جرّب تاني';
 
   @override
-  String get familySendNote => 'الرسالة بتظهر في شات العيلة لكل أفرادها.';
+  String get vaultSetupTitle => 'صندوق مقفول لبالغين العيلة';
 
   @override
-  String get familySendAction => 'ابعت';
+  String get vaultSetupBody =>
+      'المستندات وكارت الطوارئ بتتشفّر على الموبايل ده قبل ما تسيبه. سيرفرات زاد بتحتفظ ببيانات مبعثرة بس ومابتقدرش تقراها.';
 
   @override
-  String get familySendDone => 'الرسالة وصلت شات العيلة';
+  String get vaultLossWarning =>
+      'لو كل الموبايلات وكود الاسترجاع ضاعوا، مفيش حد يقدر يرجّع المحتوى، ولا حتى إحنا.';
 
   @override
-  String get familySendFailed => 'الرسالة ماتبعتتش. اتأكد من النت وجرّب تاني.';
+  String get vaultCreate => 'اعمل الخزنة';
 
   @override
-  String get familyActivityTitle => 'اللي بيحصل';
+  String get vaultCodeTitle => 'كود الاسترجاع بتاعك';
 
   @override
-  String get familyActivitySeeAll => 'شوف الكل';
+  String get vaultCodeBody =>
+      'اكتب الكود ده على ورقة واحتفظ بيها في مكان آمن. بيظهر مرة واحدة بس. أي بالغ تاني في العيلة محتاجه عشان يفتح الخزنة على موبايله.';
 
   @override
-  String familyActivityChoreDone(String name, String title) {
-    return '$name خلّص «$title»';
-  }
+  String get vaultCodeSaved => 'كتبت الكود وحفظته';
 
   @override
-  String familyActivityMessage(String name, String text) {
-    return '$name: $text';
-  }
+  String get vaultContinue => 'كمّل';
 
   @override
-  String get familyActivityNow => 'دلوقتي';
+  String get vaultJoinTitle => 'افتح خزنة العيلة على الموبايل ده';
 
   @override
-  String get familyNeedsTitle => 'العيلة محتاجاك';
+  String get vaultJoinBody =>
+      'اكتب كود الاسترجاع. اتعرض مرة واحدة لما اتعملت الخزنة.';
 
   @override
-  String familyNeedsVotes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count تصويت مفتوح',
-      few: '$count تصويتات مفتوحة',
-      two: 'تصويتين مفتوحين',
-      one: 'تصويت مفتوح مستنيك',
-    );
-    return '$_temp0';
-  }
+  String get vaultCodeLabel => 'كود الاسترجاع';
 
   @override
-  String get familyGroupDaily => 'يوم العيلة';
+  String get vaultOpen => 'افتح';
 
   @override
-  String get familyGroupHome => 'البيت';
+  String get vaultWrongCode => 'ده مش كود استرجاع العيلة. راجعه وجرّب تاني.';
 
   @override
-  String get familyGroupMoney => 'الفلوس والأولاد';
+  String get vaultJoinFailed => 'ماقدرناش نوصل للخزنة. جرّب تاني.';
 
   @override
-  String get familyGroupManage => 'الإدارة';
+  String get vaultEmpty => 'لسه مفيش حاجة. ضيف مستند أو كارت الطوارئ.';
 
   @override
-  String get familyNoneInvite => 'ابدأ عيلتك وادعي حد';
+  String get vaultOfflineNote => 'بنعرض النسخة المحفوظة على الموبايل.';
 
   @override
-  String get familyNoneJoin => 'عندي كود دعوة';
+  String get vaultAdd => 'ضيف';
+
+  @override
+  String get vaultItemTitle => 'العنوان';
+
+  @override
+  String get vaultItemBody => 'التفاصيل';
+
+  @override
+  String get vaultItemEmergency => 'ده كارت الطوارئ';
+
+  @override
+  String get vaultAddPhoto => 'ضيف صورة';
+
+  @override
+  String get vaultPhotoTooBig => 'الصورة كبيرة. اختار واحدة أصغر.';
+
+  @override
+  String get vaultSave => 'احفظ';
+
+  @override
+  String get vaultDelete => 'امسح';
+
+  @override
+  String get vaultSaveFailed => 'ماتحفظش. الحفظ محتاج اتصال.';
+
+  @override
+  String get vaultNewCode => 'اعمل كود استرجاع جديد';
+
+  @override
+  String get vaultNewCodeNote => 'الكود القديم بيبطّل يشتغل.';
+
+  @override
+  String get vaultSignOutUnsaved =>
+      'لسه ماأكدتش إنك حفظت كود استرجاع خزنة العيلة. تسجيل الخروج بيمسح مفتاح الخزنة من الموبايل ده، ومن غير الكود أو موبايل تاني مسجّل ماتقدرش تفتحها تاني.';
+
+  @override
+  String get vaultSaveCopy => 'احفظ نسخة في خزنة العيلة';
+
+  @override
+  String get vaultSaved => 'اتحفظت في خزنة العيلة.';
+
+  @override
+  String get vaultNeedsOpen => 'افتح خزنة العيلة الأول من الحساب.';
+
+  @override
+  String get vaultEmergencyKind => 'كارت طوارئ';
 
   @override
   String get acctMyDetails => 'بياناتي';
@@ -16288,6 +16334,90 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get smartHomeTempDown => 'قلّل الحرارة';
+
+  @override
+  String get prfGoalMetricOther => 'إزاي بنقيسه؟ (مثال: 500 كل شهر)';
+
+  @override
+  String get bankMarketUnverifiedNote =>
+      'قراية رسايل البنك في بلدك لسه ما اتجرّبتش على رسايل بنوكه، فممكن تفوتها بعض الرسايل.';
+
+  @override
+  String get familySendTitle => 'ابعت رسالة';
+
+  @override
+  String get familySendTo => 'لمين؟';
+
+  @override
+  String get familySendToAll => 'العيلة كلها';
+
+  @override
+  String get familySendHint => 'اكتب رسالتك';
+
+  @override
+  String get familySendNote => 'الرسالة بتظهر في شات العيلة لكل أفرادها.';
+
+  @override
+  String get familySendAction => 'ابعت';
+
+  @override
+  String get familySendDone => 'الرسالة وصلت شات العيلة';
+
+  @override
+  String get familySendFailed => 'الرسالة ماتبعتتش. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get familyActivityTitle => 'اللي بيحصل';
+
+  @override
+  String get familyActivitySeeAll => 'شوف الكل';
+
+  @override
+  String familyActivityChoreDone(String name, String title) {
+    return '$name خلّص «$title»';
+  }
+
+  @override
+  String familyActivityMessage(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String get familyActivityNow => 'دلوقتي';
+
+  @override
+  String get familyNeedsTitle => 'العيلة محتاجاك';
+
+  @override
+  String familyNeedsVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تصويت مفتوح',
+      few: '$count تصويتات مفتوحة',
+      two: 'تصويتين مفتوحين',
+      one: 'تصويت مفتوح مستنيك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyGroupDaily => 'يوم العيلة';
+
+  @override
+  String get familyGroupHome => 'البيت';
+
+  @override
+  String get familyGroupMoney => 'الفلوس والأولاد';
+
+  @override
+  String get familyGroupManage => 'الإدارة';
+
+  @override
+  String get familyNoneInvite => 'ابدأ عيلتك وادعي حد';
+
+  @override
+  String get familyNoneJoin => 'عندي كود دعوة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23796,6 +23926,174 @@ class ZadL10nArSa extends ZadL10nAr {
   String get twoOkWaiting => 'موافقتك انحفظت. باقي موافقة مسؤول ثاني.';
 
   @override
+  String get vaultTitle => 'خزنة العائلة';
+
+  @override
+  String get vaultMenuSubtitle =>
+      'مستندات وبطاقة الطوارئ مشفّرة، والبالغون في العائلة فقط يقرؤونها';
+
+  @override
+  String get vaultFailed =>
+      'ما قدرنا نفتح الخزنة. تأكد من الاتصال وحاول مرة ثانية.';
+
+  @override
+  String get vaultRetry => 'حاول مرة ثانية';
+
+  @override
+  String get vaultSetupTitle => 'صندوق مقفل للبالغين في العائلة';
+
+  @override
+  String get vaultSetupBody =>
+      'المستندات وبطاقة الطوارئ تُشفَّر على هذا الجوال قبل أن تغادره. خوادم زاد تحتفظ ببيانات مبعثرة فقط ولا تستطيع قراءتها.';
+
+  @override
+  String get vaultLossWarning =>
+      'إذا ضاعت كل الجوالات ورمز الاسترجاع، لا أحد يستطيع استرجاع المحتوى، حتى نحن.';
+
+  @override
+  String get vaultCreate => 'أنشئ الخزنة';
+
+  @override
+  String get vaultCodeTitle => 'رمز الاسترجاع الخاص بك';
+
+  @override
+  String get vaultCodeBody =>
+      'اكتب هذا الرمز على ورقة واحتفظ بها في مكان آمن. يظهر مرة واحدة فقط. أي بالغ آخر في العائلة يحتاجه ليفتح الخزنة على جواله.';
+
+  @override
+  String get vaultCodeSaved => 'كتبت الرمز وحفظته';
+
+  @override
+  String get vaultContinue => 'تابع';
+
+  @override
+  String get vaultJoinTitle => 'افتح خزنة العائلة على هذا الجوال';
+
+  @override
+  String get vaultJoinBody =>
+      'اكتب رمز الاسترجاع. عُرض مرة واحدة عند إنشاء الخزنة.';
+
+  @override
+  String get vaultCodeLabel => 'رمز الاسترجاع';
+
+  @override
+  String get vaultOpen => 'افتح';
+
+  @override
+  String get vaultWrongCode =>
+      'هذا ليس رمز استرجاع العائلة. راجعه وحاول مرة ثانية.';
+
+  @override
+  String get vaultJoinFailed => 'ما قدرنا نصل إلى الخزنة. حاول مرة ثانية.';
+
+  @override
+  String get vaultEmpty => 'لا يوجد شيء بعد. أضف مستندًا أو بطاقة الطوارئ.';
+
+  @override
+  String get vaultOfflineNote => 'نعرض النسخة المحفوظة على الجوال.';
+
+  @override
+  String get vaultAdd => 'أضف';
+
+  @override
+  String get vaultItemTitle => 'العنوان';
+
+  @override
+  String get vaultItemBody => 'التفاصيل';
+
+  @override
+  String get vaultItemEmergency => 'هذه بطاقة الطوارئ';
+
+  @override
+  String get vaultAddPhoto => 'أضف صورة';
+
+  @override
+  String get vaultPhotoTooBig => 'الصورة كبيرة. اختر صورة أصغر.';
+
+  @override
+  String get vaultSave => 'احفظ';
+
+  @override
+  String get vaultDelete => 'احذف';
+
+  @override
+  String get vaultSaveFailed => 'لم يُحفظ. الحفظ يحتاج اتصالًا.';
+
+  @override
+  String get vaultNewCode => 'أنشئ رمز استرجاع جديدًا';
+
+  @override
+  String get vaultNewCodeNote => 'الرمز القديم يتوقف عن العمل.';
+
+  @override
+  String get vaultSignOutUnsaved =>
+      'لم تؤكد بعد أنك حفظت رمز استرجاع خزنة العائلة. تسجيل الخروج يمسح مفتاح الخزنة من هذا الجوال، وبدون الرمز أو جوال آخر مسجّل لن تستطيع فتحها مرة ثانية.';
+
+  @override
+  String get vaultSaveCopy => 'احفظ نسخة في خزنة العائلة';
+
+  @override
+  String get vaultSaved => 'حُفظت في خزنة العائلة.';
+
+  @override
+  String get vaultNeedsOpen => 'افتح خزنة العائلة أولًا من الحساب.';
+
+  @override
+  String get vaultEmergencyKind => 'بطاقة طوارئ';
+
+  @override
+  String get voiceBargeInMicOn => 'المايك مفتوح: تكلم وزاد يسكت';
+
+  @override
+  String get smartHomeIntro =>
+      'اربط Home Assistant حقك عشان تتحكم في أجهزة البيت وأنت داخل البيت. العنوان والمفتاح يتخزنون على جوالك بس، وما يروحون لسيرفرات زاد.';
+
+  @override
+  String get smartHomeConnecting => 'نتصل…';
+
+  @override
+  String get smartHomeErrAddress =>
+      'العنوان مو مقبول. استخدم https، أو http لعنوان داخل بيتك بس (192.168… أو 10… أو اسم ينتهي بـ .local).';
+
+  @override
+  String get smartHomeErrToken =>
+      'المفتاح مرفوض. سوّ مفتاح وصول طويل جديد من ملفك الشخصي في Home Assistant.';
+
+  @override
+  String get smartHomeErrUnreachable =>
+      'ما قدرت أوصل له. تأكد إنك على شبكة البيت وإن العنوان صح.';
+
+  @override
+  String get smartHomeEmptyTitle => 'ما فيه أجهزة';
+
+  @override
+  String get smartHomeEmptyBody =>
+      'ما فيه أنوار ولا مفاتيح ولا مراوح ولا تكييف ولا ستائر ولا أقفال في Home Assistant حقك.';
+
+  @override
+  String get smartHomeKindCover => 'الستائر';
+
+  @override
+  String get smartHomeStateUnavailable => 'مو متاح';
+
+  @override
+  String smartHomeConfirmBody(String action, String name) {
+    return 'بتنفّذ «$action» على «$name». متأكد؟';
+  }
+
+  @override
+  String smartHomeNotConfirmed(String name) {
+    return '«$name» ما استجاب للأمر، وحالته للحين زي ما هي.';
+  }
+
+  @override
+  String get prfGoalMetricOther => 'كيف نقيسه؟ (مثال: 500 كل شهر)';
+
+  @override
+  String get bankMarketUnverifiedNote =>
+      'قراءة رسائل البنك في بلدك لم تُجرَّب بعد على رسائل بنوكه، فقد تفوتها بعض الرسائل.';
+
+  @override
   String get familySendTitle => 'أرسل رسالة';
 
   @override
@@ -23859,49 +24157,4 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyNoneJoin => 'عندي كود دعوة';
-
-  @override
-  String get voiceBargeInMicOn => 'المايك مفتوح: تكلم وزاد يسكت';
-
-  @override
-  String get smartHomeIntro =>
-      'اربط Home Assistant حقك عشان تتحكم في أجهزة البيت وأنت داخل البيت. العنوان والمفتاح يتخزنون على جوالك بس، وما يروحون لسيرفرات زاد.';
-
-  @override
-  String get smartHomeConnecting => 'نتصل…';
-
-  @override
-  String get smartHomeErrAddress =>
-      'العنوان مو مقبول. استخدم https، أو http لعنوان داخل بيتك بس (192.168… أو 10… أو اسم ينتهي بـ .local).';
-
-  @override
-  String get smartHomeErrToken =>
-      'المفتاح مرفوض. سوّ مفتاح وصول طويل جديد من ملفك الشخصي في Home Assistant.';
-
-  @override
-  String get smartHomeErrUnreachable =>
-      'ما قدرت أوصل له. تأكد إنك على شبكة البيت وإن العنوان صح.';
-
-  @override
-  String get smartHomeEmptyTitle => 'ما فيه أجهزة';
-
-  @override
-  String get smartHomeEmptyBody =>
-      'ما فيه أنوار ولا مفاتيح ولا مراوح ولا تكييف ولا ستائر ولا أقفال في Home Assistant حقك.';
-
-  @override
-  String get smartHomeKindCover => 'الستائر';
-
-  @override
-  String get smartHomeStateUnavailable => 'مو متاح';
-
-  @override
-  String smartHomeConfirmBody(String action, String name) {
-    return 'بتنفّذ «$action» على «$name». متأكد؟';
-  }
-
-  @override
-  String smartHomeNotConfirmed(String name) {
-    return '«$name» ما استجاب للأمر، وحالته للحين زي ما هي.';
-  }
 }

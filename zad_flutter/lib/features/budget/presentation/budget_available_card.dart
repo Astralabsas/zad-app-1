@@ -65,7 +65,12 @@ class BudgetAvailableCard extends StatelessWidget {
           ),
           if (available == null)
             Text(
-              l.financesNoBudget,
+              // No answer yet is not «no budget».
+              snapshot != null
+                  ? l.financesNoBudget
+                  : view.isRefreshing
+                  ? l.homeGlanceLoading
+                  : l.homeGlanceUnknown,
               style: ZadType.titleMedium.copyWith(color: ZadColors.ink),
             )
           else

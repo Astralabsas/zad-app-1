@@ -26,6 +26,11 @@ class Market {
     required this.currency,
     required this.currencySymbol,
     required this.flag,
+    this.gulf = false,
+    this.capital,
+    this.prayerMethod = 'mwl',
+    this.amazonStore = false,
+    this.sheinOffers = false,
   });
 
   /// ISO 3166 alpha-2, upper case — what `zad_users.country` stores.
@@ -42,6 +47,27 @@ class Market {
 
   /// The flag, as an emoji.
   final String flag;
+
+  /// Whether the screens read the Saudi/Gulf Arabic (owner, 2026-11-13).
+  final bool gulf;
+
+  /// The capital as (latitude, longitude): where prayer times are worked out
+  /// until the phone shares a location. Null = not set, the app uses Cairo's.
+  final (double, double)? capital;
+
+  /// Which prayer method `prayer_day.dart` uses: `egyptian`, `ummAlQura`,
+  /// `dubai`, `kuwait`, `qatar`, `turkiye`, or `mwl` (Muslim World League).
+  /// `mwl` for Bahrain, Oman and Jordan is a stand-in: their ministries'
+  /// own parameters are not verified.
+  final String prayerMethod;
+
+  /// Whether the market has an Amazon store the app earns on and that
+  /// delivers there (amazon.eg, amazon.sa). Every other market: no Amazon
+  /// links at all.
+  final bool amazonStore;
+
+  /// Whether SHEIN's dashboard offers are shown (owner 11/11: SA and AE).
+  final bool sheinOffers;
 
   @override
   bool operator ==(Object other) => other is Market && other.country == country;
@@ -61,6 +87,11 @@ const List<Market> kMarkets = <Market>[
     currency: 'SAR',
     currencySymbol: 'ر.س',
     flag: '🇸🇦',
+    gulf: true,
+    capital: (24.7136, 46.6753),
+    prayerMethod: 'ummAlQura',
+    amazonStore: true,
+    sheinOffers: true,
   ),
   Market(
     country: 'EG',
@@ -68,6 +99,9 @@ const List<Market> kMarkets = <Market>[
     currency: 'EGP',
     currencySymbol: 'ج.م',
     flag: '🇪🇬',
+    capital: (30.0444, 31.2357),
+    prayerMethod: 'egyptian',
+    amazonStore: true,
   ),
   Market(
     country: 'AE',
@@ -75,6 +109,10 @@ const List<Market> kMarkets = <Market>[
     currency: 'AED',
     currencySymbol: 'د.إ',
     flag: '🇦🇪',
+    gulf: true,
+    capital: (24.4539, 54.3773),
+    prayerMethod: 'dubai',
+    sheinOffers: true,
   ),
   Market(
     country: 'KW',
@@ -82,6 +120,9 @@ const List<Market> kMarkets = <Market>[
     currency: 'KWD',
     currencySymbol: 'د.ك',
     flag: '🇰🇼',
+    gulf: true,
+    capital: (29.3759, 47.9774),
+    prayerMethod: 'kuwait',
   ),
   Market(
     country: 'QA',
@@ -89,6 +130,9 @@ const List<Market> kMarkets = <Market>[
     currency: 'QAR',
     currencySymbol: 'ر.ق',
     flag: '🇶🇦',
+    gulf: true,
+    capital: (25.2854, 51.5310),
+    prayerMethod: 'qatar',
   ),
   Market(
     country: 'BH',
@@ -96,6 +140,8 @@ const List<Market> kMarkets = <Market>[
     currency: 'BHD',
     currencySymbol: 'د.ب',
     flag: '🇧🇭',
+    gulf: true,
+    capital: (26.2285, 50.5860),
   ),
   Market(
     country: 'OM',
@@ -103,6 +149,8 @@ const List<Market> kMarkets = <Market>[
     currency: 'OMR',
     currencySymbol: 'ر.ع',
     flag: '🇴🇲',
+    gulf: true,
+    capital: (23.5880, 58.3829),
   ),
   Market(
     country: 'JO',
@@ -110,6 +158,7 @@ const List<Market> kMarkets = <Market>[
     currency: 'JOD',
     currencySymbol: 'د.أ',
     flag: '🇯🇴',
+    capital: (31.9454, 35.9284),
   ),
   Market(
     country: 'LB',
@@ -187,6 +236,8 @@ const List<Market> kMarkets = <Market>[
     currency: 'TRY',
     currencySymbol: '₺',
     flag: '🇹🇷',
+    capital: (39.9334, 32.8597),
+    prayerMethod: 'turkiye',
   ),
 ];
 

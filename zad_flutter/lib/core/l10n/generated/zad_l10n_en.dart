@@ -4131,6 +4131,14 @@ class ZadL10nEn extends ZadL10n {
   String get pantryExpired => 'Expired';
 
   @override
+  String pantryRunsOutIn(int days) {
+    return 'Runs out in $days days';
+  }
+
+  @override
+  String get pantryShouldBeOut => 'Should be out by now';
+
+  @override
   String pantryDaysLeft(String days) {
     return '$days days left';
   }
@@ -16310,81 +16318,121 @@ class ZadL10nEn extends ZadL10n {
       'Your approval is saved. One more admin has to agree.';
 
   @override
-  String get familySendTitle => 'Send a message';
+  String get vaultTitle => 'Family vault';
 
   @override
-  String get familySendTo => 'To whom?';
+  String get vaultMenuSubtitle =>
+      'Documents and the emergency card, encrypted so only the family\'s adults can read them';
 
   @override
-  String get familySendToAll => 'The whole family';
+  String get vaultFailed =>
+      'Couldn\'t open the vault. Check your connection and try again.';
 
   @override
-  String get familySendHint => 'Write your message';
+  String get vaultRetry => 'Try again';
 
   @override
-  String get familySendNote =>
-      'The message shows in the family chat, for everyone in it.';
+  String get vaultSetupTitle => 'A locked box for the family\'s adults';
 
   @override
-  String get familySendAction => 'Send';
+  String get vaultSetupBody =>
+      'Documents and the emergency card are encrypted on this phone before they leave it. Zad\'s servers keep only scrambled data and cannot read it.';
 
   @override
-  String get familySendDone => 'The message reached the family chat';
+  String get vaultLossWarning =>
+      'If every phone and the recovery code are lost, the content cannot be recovered by anyone, including us.';
 
   @override
-  String get familySendFailed =>
-      'The message did not go. Check your connection and try again.';
+  String get vaultCreate => 'Create the vault';
 
   @override
-  String get familyActivityTitle => 'What\'s happening';
+  String get vaultCodeTitle => 'Your recovery code';
 
   @override
-  String get familyActivitySeeAll => 'See all';
+  String get vaultCodeBody =>
+      'Write this code down and keep it somewhere safe. It is shown only once. Another adult in the family needs it to open the vault on their phone.';
 
   @override
-  String familyActivityChoreDone(String name, String title) {
-    return '$name finished \"$title\"';
-  }
+  String get vaultCodeSaved => 'I wrote the code down and saved it';
 
   @override
-  String familyActivityMessage(String name, String text) {
-    return '$name: $text';
-  }
+  String get vaultContinue => 'Continue';
 
   @override
-  String get familyActivityNow => 'now';
+  String get vaultJoinTitle => 'Open the family vault on this phone';
 
   @override
-  String get familyNeedsTitle => 'The family needs you';
+  String get vaultJoinBody =>
+      'Enter the recovery code. It was shown once when the vault was created.';
 
   @override
-  String familyNeedsVotes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count open votes waiting for you',
-      one: '1 open vote waiting for you',
-    );
-    return '$_temp0';
-  }
+  String get vaultCodeLabel => 'Recovery code';
 
   @override
-  String get familyGroupDaily => 'Family day';
+  String get vaultOpen => 'Open';
 
   @override
-  String get familyGroupHome => 'Home';
+  String get vaultWrongCode =>
+      'That is not the family\'s recovery code. Check it and try again.';
 
   @override
-  String get familyGroupMoney => 'Money and kids';
+  String get vaultJoinFailed => 'Couldn\'t reach the vault. Try again.';
 
   @override
-  String get familyGroupManage => 'Manage';
+  String get vaultEmpty =>
+      'Nothing here yet. Add a document or the emergency card.';
 
   @override
-  String get familyNoneInvite => 'Start your family and invite someone';
+  String get vaultOfflineNote => 'Showing the copy saved on this phone.';
 
   @override
-  String get familyNoneJoin => 'I have an invite code';
+  String get vaultAdd => 'Add';
+
+  @override
+  String get vaultItemTitle => 'Title';
+
+  @override
+  String get vaultItemBody => 'Details';
+
+  @override
+  String get vaultItemEmergency => 'This is the emergency card';
+
+  @override
+  String get vaultAddPhoto => 'Add a photo';
+
+  @override
+  String get vaultPhotoTooBig => 'That photo is too large. Pick a smaller one.';
+
+  @override
+  String get vaultSave => 'Save';
+
+  @override
+  String get vaultDelete => 'Delete';
+
+  @override
+  String get vaultSaveFailed => 'Couldn\'t save. Saving needs a connection.';
+
+  @override
+  String get vaultNewCode => 'Make a new recovery code';
+
+  @override
+  String get vaultNewCodeNote => 'The old code stops working.';
+
+  @override
+  String get vaultSignOutUnsaved =>
+      'You haven\'t confirmed that you saved the family vault\'s recovery code. Signing out removes the vault\'s key from this phone, and without the code or another signed-in phone you can\'t open it again.';
+
+  @override
+  String get vaultSaveCopy => 'Save a copy in the family vault';
+
+  @override
+  String get vaultSaved => 'Saved in the family vault.';
+
+  @override
+  String get vaultNeedsOpen => 'Open the family vault first from your profile.';
+
+  @override
+  String get vaultEmergencyKind => 'Emergency card';
 
   @override
   String get acctMyDetails => 'My details';
@@ -16556,4 +16604,88 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get smartHomeTempDown => 'Lower temperature';
+
+  @override
+  String get prfGoalMetricOther => 'How do we measure it? (e.g. 500 a month)';
+
+  @override
+  String get bankMarketUnverifiedNote =>
+      'Reading bank messages has not been tested on your country\'s banks yet, so some messages may be missed.';
+
+  @override
+  String get familySendTitle => 'Send a message';
+
+  @override
+  String get familySendTo => 'To whom?';
+
+  @override
+  String get familySendToAll => 'The whole family';
+
+  @override
+  String get familySendHint => 'Write your message';
+
+  @override
+  String get familySendNote =>
+      'The message shows in the family chat, for everyone in it.';
+
+  @override
+  String get familySendAction => 'Send';
+
+  @override
+  String get familySendDone => 'The message reached the family chat';
+
+  @override
+  String get familySendFailed =>
+      'The message did not go. Check your connection and try again.';
+
+  @override
+  String get familyActivityTitle => 'What\'s happening';
+
+  @override
+  String get familyActivitySeeAll => 'See all';
+
+  @override
+  String familyActivityChoreDone(String name, String title) {
+    return '$name finished \"$title\"';
+  }
+
+  @override
+  String familyActivityMessage(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String get familyActivityNow => 'now';
+
+  @override
+  String get familyNeedsTitle => 'The family needs you';
+
+  @override
+  String familyNeedsVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open votes waiting for you',
+      one: '1 open vote waiting for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyGroupDaily => 'Family day';
+
+  @override
+  String get familyGroupHome => 'Home';
+
+  @override
+  String get familyGroupMoney => 'Money and kids';
+
+  @override
+  String get familyGroupManage => 'Manage';
+
+  @override
+  String get familyNoneInvite => 'Start your family and invite someone';
+
+  @override
+  String get familyNoneJoin => 'I have an invite code';
 }

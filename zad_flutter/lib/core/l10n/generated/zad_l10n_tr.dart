@@ -4122,6 +4122,14 @@ class ZadL10nTr extends ZadL10n {
   String get pantryExpired => 'Tarihi geçmiş';
 
   @override
+  String pantryRunsOutIn(int days) {
+    return '$days gün içinde biter';
+  }
+
+  @override
+  String get pantryShouldBeOut => 'Bitmiş olmalı';
+
+  @override
   String pantryDaysLeft(String days) {
     return '$days gün kaldı';
   }
@@ -16250,80 +16258,123 @@ class ZadL10nTr extends ZadL10n {
       'Onayın kaydedildi. Bir yöneticinin daha onaylaması gerekiyor.';
 
   @override
-  String get familySendTitle => 'Mesaj gönder';
+  String get vaultTitle => 'Aile kasası';
 
   @override
-  String get familySendTo => 'Kime?';
+  String get vaultMenuSubtitle =>
+      'Belgeler ve acil durum kartı şifreli; yalnızca ailenin yetişkinleri okuyabilir';
 
   @override
-  String get familySendToAll => 'Tüm aile';
+  String get vaultFailed =>
+      'Kasa açılamadı. Bağlantını kontrol edip tekrar dene.';
 
   @override
-  String get familySendHint => 'Mesajını yaz';
+  String get vaultRetry => 'Tekrar dene';
 
   @override
-  String get familySendNote => 'Mesaj, aile sohbetinde herkese görünür.';
+  String get vaultSetupTitle => 'Ailenin yetişkinleri için kilitli bir kutu';
 
   @override
-  String get familySendAction => 'Gönder';
+  String get vaultSetupBody =>
+      'Belgeler ve acil durum kartı telefondan çıkmadan önce şifrelenir. Zad sunucuları yalnızca karışık veri saklar ve okuyamaz.';
 
   @override
-  String get familySendDone => 'Mesaj aile sohbetine ulaştı';
+  String get vaultLossWarning =>
+      'Tüm telefonlar ve kurtarma kodu kaybolursa içerik kimse tarafından, bizim tarafımızdan da, geri getirilemez.';
 
   @override
-  String get familySendFailed =>
-      'Mesaj gitmedi. Bağlantını kontrol edip tekrar dene.';
+  String get vaultCreate => 'Kasayı oluştur';
 
   @override
-  String get familyActivityTitle => 'Neler oluyor';
+  String get vaultCodeTitle => 'Kurtarma kodun';
 
   @override
-  String get familyActivitySeeAll => 'Hepsini gör';
+  String get vaultCodeBody =>
+      'Bu kodu yazıp güvenli bir yerde sakla. Yalnızca bir kez gösterilir. Ailedeki başka bir yetişkin kasayı telefonunda açmak için buna ihtiyaç duyar.';
 
   @override
-  String familyActivityChoreDone(String name, String title) {
-    return '$name \"$title\" görevini bitirdi';
-  }
+  String get vaultCodeSaved => 'Kodu yazdım ve sakladım';
 
   @override
-  String familyActivityMessage(String name, String text) {
-    return '$name: $text';
-  }
+  String get vaultContinue => 'Devam';
 
   @override
-  String get familyActivityNow => 'şimdi';
+  String get vaultJoinTitle => 'Aile kasasını bu telefonda aç';
 
   @override
-  String get familyNeedsTitle => 'Aile sana ihtiyaç duyuyor';
+  String get vaultJoinBody =>
+      'Kurtarma kodunu gir. Kasa oluşturulurken bir kez gösterilmişti.';
 
   @override
-  String familyNeedsVotes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Seni bekleyen $count açık oylama',
-      one: 'Seni bekleyen 1 açık oylama',
-    );
-    return '$_temp0';
-  }
+  String get vaultCodeLabel => 'Kurtarma kodu';
 
   @override
-  String get familyGroupDaily => 'Ailenin günü';
+  String get vaultOpen => 'Aç';
 
   @override
-  String get familyGroupHome => 'Ev';
+  String get vaultWrongCode =>
+      'Bu ailenin kurtarma kodu değil. Kontrol edip tekrar dene.';
 
   @override
-  String get familyGroupMoney => 'Para ve çocuklar';
+  String get vaultJoinFailed => 'Kasaya ulaşılamadı. Tekrar dene.';
 
   @override
-  String get familyGroupManage => 'Yönetim';
+  String get vaultEmpty =>
+      'Henüz bir şey yok. Bir belge veya acil durum kartı ekle.';
 
   @override
-  String get familyNoneInvite => 'Aileni başlat ve birini davet et';
+  String get vaultOfflineNote => 'Telefonda kayıtlı kopya gösteriliyor.';
 
   @override
-  String get familyNoneJoin => 'Davet kodum var';
+  String get vaultAdd => 'Ekle';
+
+  @override
+  String get vaultItemTitle => 'Başlık';
+
+  @override
+  String get vaultItemBody => 'Ayrıntılar';
+
+  @override
+  String get vaultItemEmergency => 'Bu acil durum kartı';
+
+  @override
+  String get vaultAddPhoto => 'Fotoğraf ekle';
+
+  @override
+  String get vaultPhotoTooBig =>
+      'Bu fotoğraf çok büyük. Daha küçük birini seç.';
+
+  @override
+  String get vaultSave => 'Kaydet';
+
+  @override
+  String get vaultDelete => 'Sil';
+
+  @override
+  String get vaultSaveFailed =>
+      'Kaydedilemedi. Kaydetmek için bağlantı gerekir.';
+
+  @override
+  String get vaultNewCode => 'Yeni kurtarma kodu oluştur';
+
+  @override
+  String get vaultNewCodeNote => 'Eski kod çalışmaz olur.';
+
+  @override
+  String get vaultSignOutUnsaved =>
+      'Aile kasasının kurtarma kodunu sakladığını henüz onaylamadın. Çıkış yapmak kasanın anahtarını bu telefondan siler; kod veya oturumu açık başka bir telefon olmadan kasayı bir daha açamazsın.';
+
+  @override
+  String get vaultSaveCopy => 'Aile kasasına bir kopya kaydet';
+
+  @override
+  String get vaultSaved => 'Aile kasasına kaydedildi.';
+
+  @override
+  String get vaultNeedsOpen => 'Önce profilinden aile kasasını aç.';
+
+  @override
+  String get vaultEmergencyKind => 'Acil durum kartı';
 
   @override
   String get acctMyDetails => 'Bilgilerim';
@@ -16495,4 +16546,87 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get smartHomeTempDown => 'Sıcaklığı azalt';
+
+  @override
+  String get prfGoalMetricOther => 'Nasıl ölçeceğiz? (örn. ayda 500)';
+
+  @override
+  String get bankMarketUnverifiedNote =>
+      'Banka mesajlarını okuma, ülkenizdeki bankalarda henüz denenmedi; bazı mesajlar atlanabilir.';
+
+  @override
+  String get familySendTitle => 'Mesaj gönder';
+
+  @override
+  String get familySendTo => 'Kime?';
+
+  @override
+  String get familySendToAll => 'Tüm aile';
+
+  @override
+  String get familySendHint => 'Mesajını yaz';
+
+  @override
+  String get familySendNote => 'Mesaj, aile sohbetinde herkese görünür.';
+
+  @override
+  String get familySendAction => 'Gönder';
+
+  @override
+  String get familySendDone => 'Mesaj aile sohbetine ulaştı';
+
+  @override
+  String get familySendFailed =>
+      'Mesaj gitmedi. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get familyActivityTitle => 'Neler oluyor';
+
+  @override
+  String get familyActivitySeeAll => 'Hepsini gör';
+
+  @override
+  String familyActivityChoreDone(String name, String title) {
+    return '$name \"$title\" görevini bitirdi';
+  }
+
+  @override
+  String familyActivityMessage(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String get familyActivityNow => 'şimdi';
+
+  @override
+  String get familyNeedsTitle => 'Aile sana ihtiyaç duyuyor';
+
+  @override
+  String familyNeedsVotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Seni bekleyen $count açık oylama',
+      one: 'Seni bekleyen 1 açık oylama',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyGroupDaily => 'Ailenin günü';
+
+  @override
+  String get familyGroupHome => 'Ev';
+
+  @override
+  String get familyGroupMoney => 'Para ve çocuklar';
+
+  @override
+  String get familyGroupManage => 'Yönetim';
+
+  @override
+  String get familyNoneInvite => 'Aileni başlat ve birini davet et';
+
+  @override
+  String get familyNoneJoin => 'Davet kodum var';
 }

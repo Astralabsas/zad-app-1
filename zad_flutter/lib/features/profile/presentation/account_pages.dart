@@ -12,6 +12,7 @@ import 'package:zad/features/profile/presentation/automation_diagnostics_screen.
 import 'package:zad/features/profile/presentation/consumption_pattern_screen.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
 import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
+import 'package:zad/shared/family_vault/application/family_vault_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/onboarding/presentation/discovery.dart';
@@ -166,6 +167,14 @@ class PrivacyAccountPage extends ConsumerWidget {
                 l.psTitle,
                 l.psMenuSubtitle,
                 () => unawaited(ZadScreens.showPrivateSpaceScreen(context)),
+              ),
+            // Adults only, and only while the server switch is on.
+            if (ref.watch(familyVaultAvailableProvider).value ?? false)
+              _row(
+                ZadIconArt.shield,
+                l.vaultTitle,
+                l.vaultMenuSubtitle,
+                () => unawaited(ZadScreens.showFamilyVaultScreen(context)),
               ),
             _row(
               ZadIconArt.shield,

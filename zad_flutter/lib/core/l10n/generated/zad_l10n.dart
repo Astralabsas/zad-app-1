@@ -7090,6 +7090,18 @@ abstract class ZadL10n {
   /// **'منتهي الصلاحية'**
   String get pantryExpired;
 
+  /// Pantry row: days until the item runs out at the home's rate.
+  ///
+  /// In ar, this message translates to:
+  /// **'يخلص خلال {days} يوم'**
+  String pantryRunsOutIn(int days);
+
+  /// Pantry row: at the home's rate the item is used up; ask to confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفروض خلص'**
+  String get pantryShouldBeOut;
+
   /// Pantry: days until expiry.
   ///
   /// In ar, this message translates to:
@@ -26894,131 +26906,221 @@ abstract class ZadL10n {
   /// **'موافقتك اتسجلت. فاضل موافقة مسؤول تاني.'**
   String get twoOkWaiting;
 
-  /// No description provided for @familySendTitle.
+  /// No description provided for @vaultTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ابعت رسالة'**
-  String get familySendTitle;
+  /// **'خزنة العيلة'**
+  String get vaultTitle;
 
-  /// No description provided for @familySendTo.
+  /// No description provided for @vaultMenuSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'لمين؟'**
-  String get familySendTo;
+  /// **'مستندات وكارت الطوارئ مشفّرة، وبالغين العيلة بس هم اللي يقروها'**
+  String get vaultMenuSubtitle;
 
-  /// No description provided for @familySendToAll.
+  /// No description provided for @vaultFailed.
   ///
   /// In ar, this message translates to:
-  /// **'العيلة كلها'**
-  String get familySendToAll;
+  /// **'ماقدرناش نفتح الخزنة. اتأكد من الاتصال وجرّب تاني.'**
+  String get vaultFailed;
 
-  /// No description provided for @familySendHint.
+  /// No description provided for @vaultRetry.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب رسالتك'**
-  String get familySendHint;
+  /// **'جرّب تاني'**
+  String get vaultRetry;
 
-  /// No description provided for @familySendNote.
+  /// No description provided for @vaultSetupTitle.
   ///
   /// In ar, this message translates to:
-  /// **'الرسالة بتظهر في شات العيلة لكل أفرادها.'**
-  String get familySendNote;
+  /// **'صندوق مقفول لبالغين العيلة'**
+  String get vaultSetupTitle;
 
-  /// No description provided for @familySendAction.
+  /// No description provided for @vaultSetupBody.
   ///
   /// In ar, this message translates to:
-  /// **'ابعت'**
-  String get familySendAction;
+  /// **'المستندات وكارت الطوارئ بتتشفّر على الموبايل ده قبل ما تسيبه. سيرفرات زاد بتحتفظ ببيانات مبعثرة بس ومابتقدرش تقراها.'**
+  String get vaultSetupBody;
 
-  /// No description provided for @familySendDone.
+  /// No description provided for @vaultLossWarning.
   ///
   /// In ar, this message translates to:
-  /// **'الرسالة وصلت شات العيلة'**
-  String get familySendDone;
+  /// **'لو كل الموبايلات وكود الاسترجاع ضاعوا، مفيش حد يقدر يرجّع المحتوى، ولا حتى إحنا.'**
+  String get vaultLossWarning;
 
-  /// No description provided for @familySendFailed.
+  /// No description provided for @vaultCreate.
   ///
   /// In ar, this message translates to:
-  /// **'الرسالة ماتبعتتش. اتأكد من النت وجرّب تاني.'**
-  String get familySendFailed;
+  /// **'اعمل الخزنة'**
+  String get vaultCreate;
 
-  /// No description provided for @familyActivityTitle.
+  /// No description provided for @vaultCodeTitle.
   ///
   /// In ar, this message translates to:
-  /// **'اللي بيحصل'**
-  String get familyActivityTitle;
+  /// **'كود الاسترجاع بتاعك'**
+  String get vaultCodeTitle;
 
-  /// No description provided for @familyActivitySeeAll.
+  /// No description provided for @vaultCodeBody.
   ///
   /// In ar, this message translates to:
-  /// **'شوف الكل'**
-  String get familyActivitySeeAll;
+  /// **'اكتب الكود ده على ورقة واحتفظ بيها في مكان آمن. بيظهر مرة واحدة بس. أي بالغ تاني في العيلة محتاجه عشان يفتح الخزنة على موبايله.'**
+  String get vaultCodeBody;
 
-  /// Family tab.
+  /// No description provided for @vaultCodeSaved.
   ///
   /// In ar, this message translates to:
-  /// **'{name} خلّص «{title}»'**
-  String familyActivityChoreDone(String name, String title);
+  /// **'كتبت الكود وحفظته'**
+  String get vaultCodeSaved;
 
-  /// Family tab.
+  /// No description provided for @vaultContinue.
   ///
   /// In ar, this message translates to:
-  /// **'{name}: {text}'**
-  String familyActivityMessage(String name, String text);
+  /// **'كمّل'**
+  String get vaultContinue;
 
-  /// No description provided for @familyActivityNow.
+  /// No description provided for @vaultJoinTitle.
   ///
   /// In ar, this message translates to:
-  /// **'دلوقتي'**
-  String get familyActivityNow;
+  /// **'افتح خزنة العيلة على الموبايل ده'**
+  String get vaultJoinTitle;
 
-  /// No description provided for @familyNeedsTitle.
+  /// No description provided for @vaultJoinBody.
   ///
   /// In ar, this message translates to:
-  /// **'العيلة محتاجاك'**
-  String get familyNeedsTitle;
+  /// **'اكتب كود الاسترجاع. اتعرض مرة واحدة لما اتعملت الخزنة.'**
+  String get vaultJoinBody;
 
-  /// Family tab.
+  /// No description provided for @vaultCodeLabel.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =1{تصويت مفتوح مستنيك} =2{تصويتين مفتوحين} few{{count} تصويتات مفتوحة} other{{count} تصويت مفتوح}}'**
-  String familyNeedsVotes(int count);
+  /// **'كود الاسترجاع'**
+  String get vaultCodeLabel;
 
-  /// No description provided for @familyGroupDaily.
+  /// No description provided for @vaultOpen.
   ///
   /// In ar, this message translates to:
-  /// **'يوم العيلة'**
-  String get familyGroupDaily;
+  /// **'افتح'**
+  String get vaultOpen;
 
-  /// No description provided for @familyGroupHome.
+  /// No description provided for @vaultWrongCode.
   ///
   /// In ar, this message translates to:
-  /// **'البيت'**
-  String get familyGroupHome;
+  /// **'ده مش كود استرجاع العيلة. راجعه وجرّب تاني.'**
+  String get vaultWrongCode;
 
-  /// No description provided for @familyGroupMoney.
+  /// No description provided for @vaultJoinFailed.
   ///
   /// In ar, this message translates to:
-  /// **'الفلوس والأولاد'**
-  String get familyGroupMoney;
+  /// **'ماقدرناش نوصل للخزنة. جرّب تاني.'**
+  String get vaultJoinFailed;
 
-  /// No description provided for @familyGroupManage.
+  /// No description provided for @vaultEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'الإدارة'**
-  String get familyGroupManage;
+  /// **'لسه مفيش حاجة. ضيف مستند أو كارت الطوارئ.'**
+  String get vaultEmpty;
 
-  /// No description provided for @familyNoneInvite.
+  /// No description provided for @vaultOfflineNote.
   ///
   /// In ar, this message translates to:
-  /// **'ابدأ عيلتك وادعي حد'**
-  String get familyNoneInvite;
+  /// **'بنعرض النسخة المحفوظة على الموبايل.'**
+  String get vaultOfflineNote;
 
-  /// No description provided for @familyNoneJoin.
+  /// No description provided for @vaultAdd.
   ///
   /// In ar, this message translates to:
-  /// **'عندي كود دعوة'**
-  String get familyNoneJoin;
+  /// **'ضيف'**
+  String get vaultAdd;
+
+  /// No description provided for @vaultItemTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get vaultItemTitle;
+
+  /// No description provided for @vaultItemBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get vaultItemBody;
+
+  /// No description provided for @vaultItemEmergency.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده كارت الطوارئ'**
+  String get vaultItemEmergency;
+
+  /// No description provided for @vaultAddPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف صورة'**
+  String get vaultAddPhoto;
+
+  /// No description provided for @vaultPhotoTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة كبيرة. اختار واحدة أصغر.'**
+  String get vaultPhotoTooBig;
+
+  /// No description provided for @vaultSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ'**
+  String get vaultSave;
+
+  /// No description provided for @vaultDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get vaultDelete;
+
+  /// No description provided for @vaultSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. الحفظ محتاج اتصال.'**
+  String get vaultSaveFailed;
+
+  /// No description provided for @vaultNewCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل كود استرجاع جديد'**
+  String get vaultNewCode;
+
+  /// No description provided for @vaultNewCodeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود القديم بيبطّل يشتغل.'**
+  String get vaultNewCodeNote;
+
+  /// No description provided for @vaultSignOutUnsaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماأكدتش إنك حفظت كود استرجاع خزنة العيلة. تسجيل الخروج بيمسح مفتاح الخزنة من الموبايل ده، ومن غير الكود أو موبايل تاني مسجّل ماتقدرش تفتحها تاني.'**
+  String get vaultSignOutUnsaved;
+
+  /// No description provided for @vaultSaveCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ نسخة في خزنة العيلة'**
+  String get vaultSaveCopy;
+
+  /// No description provided for @vaultSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظت في خزنة العيلة.'**
+  String get vaultSaved;
+
+  /// No description provided for @vaultNeedsOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح خزنة العيلة الأول من الحساب.'**
+  String get vaultNeedsOpen;
+
+  /// No description provided for @vaultEmergencyKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت طوارئ'**
+  String get vaultEmergencyKind;
 
   /// No description provided for @acctMyDetails.
   ///
@@ -27337,6 +27439,144 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قلّل الحرارة'**
   String get smartHomeTempDown;
+
+  /// No description provided for @prfGoalMetricOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزاي بنقيسه؟ (مثال: 500 كل شهر)'**
+  String get prfGoalMetricOther;
+
+  /// No description provided for @bankMarketUnverifiedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراية رسايل البنك في بلدك لسه ما اتجرّبتش على رسايل بنوكه، فممكن تفوتها بعض الرسايل.'**
+  String get bankMarketUnverifiedNote;
+
+  /// No description provided for @familySendTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت رسالة'**
+  String get familySendTitle;
+
+  /// No description provided for @familySendTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمين؟'**
+  String get familySendTo;
+
+  /// No description provided for @familySendToAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيلة كلها'**
+  String get familySendToAll;
+
+  /// No description provided for @familySendHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رسالتك'**
+  String get familySendHint;
+
+  /// No description provided for @familySendNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسالة بتظهر في شات العيلة لكل أفرادها.'**
+  String get familySendNote;
+
+  /// No description provided for @familySendAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت'**
+  String get familySendAction;
+
+  /// No description provided for @familySendDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسالة وصلت شات العيلة'**
+  String get familySendDone;
+
+  /// No description provided for @familySendFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسالة ماتبعتتش. اتأكد من النت وجرّب تاني.'**
+  String get familySendFailed;
+
+  /// No description provided for @familyActivityTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي بيحصل'**
+  String get familyActivityTitle;
+
+  /// No description provided for @familyActivitySeeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الكل'**
+  String get familyActivitySeeAll;
+
+  /// Family tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} خلّص «{title}»'**
+  String familyActivityChoreDone(String name, String title);
+
+  /// Family tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: {text}'**
+  String familyActivityMessage(String name, String text);
+
+  /// No description provided for @familyActivityNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'دلوقتي'**
+  String get familyActivityNow;
+
+  /// No description provided for @familyNeedsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيلة محتاجاك'**
+  String get familyNeedsTitle;
+
+  /// Family tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تصويت مفتوح مستنيك} =2{تصويتين مفتوحين} few{{count} تصويتات مفتوحة} other{{count} تصويت مفتوح}}'**
+  String familyNeedsVotes(int count);
+
+  /// No description provided for @familyGroupDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم العيلة'**
+  String get familyGroupDaily;
+
+  /// No description provided for @familyGroupHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get familyGroupHome;
+
+  /// No description provided for @familyGroupMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس والأولاد'**
+  String get familyGroupMoney;
+
+  /// No description provided for @familyGroupManage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإدارة'**
+  String get familyGroupManage;
+
+  /// No description provided for @familyNoneInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ عيلتك وادعي حد'**
+  String get familyNoneInvite;
+
+  /// No description provided for @familyNoneJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي كود دعوة'**
+  String get familyNoneJoin;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

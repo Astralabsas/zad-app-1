@@ -9,6 +9,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/auth/domain/auth_failure.dart';
+import 'package:zad/shared/family_vault/application/family_vault_controller.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -52,7 +53,6 @@ class SignOutTile extends ConsumerWidget {
 Future<void> confirmAndSignOut(BuildContext context, WidgetRef ref) async {
   final session = ref.read(sessionControllerProvider.notifier);
   final pending = session.pendingWriteCount;
-
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => ZadHeroDialog(
@@ -60,15 +60,23 @@ Future<void> confirmAndSignOut(BuildContext context, WidgetRef ref) async {
       tint: ZadColors.terracottaRust,
       scrollable: true,
       title: Text(dialogContext.l10n.authSignOutTitle),
-      content: Text(
-        pending == 0
-            ? dialogContext.l10n.authSignOutBody
-            // Said plainly, with the number, because these are rows the
-            // customer was already told were saved. They stay on the device
-            // — the outbox is not one of the caches a sign-out clears — but
-            // they carry this account's id, so the next session's token
-            // cannot send them and the server would refuse them outright.
-            : dialogContext.l10n.authSignOutPending(pending),
+      content: Consumer(
+        // The vault's key is wiped on sign-out: say so when its recovery code
+        // was never confirmed. A keystore that cannot be read says nothing.
+        builder: (_, ref, _) => Text(
+          (ref.watch(vaultUnconfirmedProvider).value ?? false
+                  ? '${dialogContext.l10n.vaultSignOutUnsaved}\n\n'
+                  : '') +
+              (pending == 0
+                  ? dialogContext.l10n.authSignOutBody
+                  // Said plainly, with the number, because these are rows the
+                  // customer was already told were saved. They stay on the
+                  // device — the outbox is not one of the caches a sign-out
+                  // clears — but they carry this account's id, so the next
+                  // session's token cannot send them and the server would
+                  // refuse them outright.
+                  : dialogContext.l10n.authSignOutPending(pending)),
+        ),
       ),
       actions: <Widget>[
         TextButton(
