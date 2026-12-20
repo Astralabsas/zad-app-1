@@ -27,10 +27,11 @@ const MONEY = /فلوس|مصروف|ادفع|دفع|سدد|حول|قسط|فاتو
 const HEALTH = /دوا|علاج|جرعه|دكتور|تحليل|(قيس|قياس) (ال)?(سكر|ضغط)/;
 // «صحّي» أمر بس: «تأمين صحي» و«الصحيح» مش منبه.
 const ALARM = /منبه|^صحي(\s|$)|(^|\s)صحي(ني|نا|ه|ها|هم)(\s|$)/;
-const plain = (s: string) => s.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u0652]/g, "");
+/** تطبيع عربي بسيط (همزات، ة، ى، تشكيل) للمقارنة. */
+export const plainAr = (s: string) => s.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u0652]/g, "");
 
 function domainOf(text: string): { domain: HandoffDomain; alarm: boolean } {
-  const t = plain(text);
+  const t = plainAr(text);
   if (ALARM.test(t)) return { domain: "alarm", alarm: true };
   if (MONEY.test(t)) return { domain: "financial", alarm: false };
   if (HEALTH.test(t)) return { domain: "medical", alarm: false };
@@ -129,8 +130,8 @@ export async function appointmentBindOffer(
   if (!forPerson || !familyMeshEnabled()) return "";
   const home = await port.household(userId);
   if (!home) return "";
-  const want = plain(forPerson).trim();
-  const same = home.members.filter((m) => m.userId !== userId && plain(String(m.alias ?? "")).trim() === want);
+  const want = plainAr(forPerson).trim();
+  const same = home.members.filter((m) => m.userId !== userId && plainAr(String(m.alias ?? "")).trim() === want);
   if (same.length !== 1) return "";
   // السؤال للعميل نفسه (هو اللي بيرد)، فهو الوحيد اللي بيتحط مكان «ولي الأمر».
   const q = buildCaretakerBindQuestion(
@@ -145,7 +146,7 @@ export async function appointmentBindOffer(
 
 export interface DueHandoff {
   id: string; from_user_id: string; to_user_id: string; created_at: string;
-  respects_quiet_hours: boolean; handoff_kind?: string; payload: { message?: string; deliver_at?: string | null; scheduled_at?: string | null };
+  respects_quiet_hours: boolean; handoff_kind?: string; payload: { message?: string; deliver_at?: string | null; scheduled_at?: string | null; child_name?: string };
 }
 
 export interface HandoffDeliveryPort {
@@ -186,7 +187,11 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
     try {
       const from = await port.senderName(h.from_user_id);
       const body = withTime(text, h.payload?.scheduled_at, clock.tz);
-      const r = isAlarm
+      // 8.5: الوالد التاني: اسم المرسل واسم الطفل بس.
+      const child = h.handoff_kind === "coparent_sync" ? String(h.payload?.child_name ?? "").trim() : "";
+      const r = h.handoff_kind === "coparent_sync"
+        ? await port.send(h.to_user_id, `${from ?? "الوالد التاني"}${child ? ` — عن ${child}` : ""}`, body)
+        : isAlarm
         ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} عايز يظبط لك منبه`, `${body}. رد على زاد بنعم أو لأ: مش هيتظبط من غير موافقتك.`)
         : await port.send(h.to_user_id, from ? `تذكير من ${from}` : "تذكير من العيلة", body);
       if (r === "none") { await port.release(h.id); out.failed++; } else out.delivered++;
@@ -203,7 +208,7 @@ export function supabaseDeliveryPort(sb: SupabaseClient): HandoffDeliveryPort {
   return {
     async pending(limit, nowIso) {
       const { data } = await sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,created_at,respects_quiet_hours,handoff_kind,payload")
-        .eq("status", "pending").in("handoff_kind", nativeAlarmEnabled() ? ["reminder", "calm_relay", "alarm_request"] : ["reminder", "calm_relay"])
+        .eq("status", "pending").in("handoff_kind", nativeAlarmEnabled() ? ["reminder", "calm_relay", "coparent_sync", "alarm_request"] : ["reminder", "calm_relay", "coparent_sync"])
         // المستحق بس: تذكيرات الشهر الجاي ماتاخدش مكان اللي ميعاده دلوقتي. deliver_at مكتوب UTC بنفس الصيغة (toISOString).
         .lte("payload->>deliver_at", nowIso).order("created_at").limit(limit);
       return (data ?? []) as DueHandoff[];

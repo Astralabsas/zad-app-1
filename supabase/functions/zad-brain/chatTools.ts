@@ -1104,6 +1104,27 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // 8.5 (ZAD_FAMILY_MESH): رسالة للوالد التاني (بيت تاني) عن الطفل المشترك بس.
+    name: "message_coparent",
+    description:
+      "العميل أب/أم منفصلين وعايز يبعت **للوالد التاني (في بيت تاني)** حاجة عن **طفلهم المشترك بس**: جدوله، دواه، مدرسته، أو توصيلة السواق. " +
+      "الفلوس والنفقة والحياة الخاصة والمنبهات **ممنوعة** والسيرفر بيرفضها. السيرفر هو اللي بيلاقي الطفل والوالد التاني؛ ماتسألش عن أي id. " +
+      "**مابيوصلش فوراً**: بيتسجّل ويوصل لوحده، ماتقولش إنه وصل. اعرض على العميل النص بالظبط وماتبعتش غير بعد موافقته الصريحة في رسالته الجاية: " +
+      "الرد `approval` معناه ماتسجّلتش، اعرض النص واسأله. الرد `calmer` معناه ماتسجّلتش: اعرض الصيغة الأهدى وسيبه يختار. " +
+      "لو الرد ambiguous أو no_child اسأل العميل يقصد أنهي طفل.",
+    input_schema: {
+      type: "object",
+      properties: {
+        child: { type: "string", description: "اسم الطفل زي ما العميل بيناديه" },
+        domain: { type: "string", enum: ["child_schedule", "child_medicine", "child_school", "child_driver_trip"], description: "الموضوع: جدول، دوا، مدرسة، توصيلة" },
+        text: { type: "string", description: "نص الرسالة بكلام العميل (لحد ٥٠٠ حرف)" },
+        at: { type: "string", description: "ميعاد الحاجة ISO 8601 مع offset؛ سيبه لو مفيش وقت" },
+        as_is: { type: "boolean", description: "true بس لو العميل شاف الصيغة الأهدى وقال ابعت كلامي زي ما هو" },
+      },
+      required: ["child", "domain", "text"],
+    },
+  },
+  {
     // 8.4 (ZAD_FAMILY_MESH + ZAD_NATIVE_ALARM): رد العميل على طلب منبه جاي له من فرد من عيلته.
     name: "answer_member_alarm",
     description:

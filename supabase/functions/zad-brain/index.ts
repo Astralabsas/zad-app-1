@@ -343,6 +343,7 @@ import { execDelegateRoutine, runRoutineDelegations } from "./routineDelegationT
 import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
+import { execMessageCoparent, supabaseCoParentPort } from "./execCoParent.ts";
 import { deliverDueHandoffs, execAnswerMemberAlarm, execRemindMember, supabaseAlarmAnswerPort, supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
@@ -1870,6 +1871,11 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "plan_family_day") return await execFamilyDay(sb, userId, input, ctx);
   if (name === "remind_member") {
     const reply = await execRemindMember(userId, input, supabaseHandoffPort(sb));
+    if (reply.startsWith("scheduled")) ctx.mutationCount++;
+    return reply;
+  }
+  if (name === "message_coparent") {
+    const reply = await execMessageCoparent(userId, input, supabaseCoParentPort(sb), ctx.said);
     if (reply.startsWith("scheduled")) ctx.mutationCount++;
     return reply;
   }
