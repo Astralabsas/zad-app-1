@@ -14849,5 +14849,56 @@
   "twoOkNeedAdmins": "القاعدة دي محتاجة مسؤولين اتنين في العيلة.",
   "twoOkAdminOnly": "القاعدة دي للمسؤول بس.",
   "twoOkFailed": "مقدرتش أغيّر القاعدة. جرّب تاني.",
-  "twoOkWaiting": "موافقتك اتسجلت. فاضل موافقة مسؤول تاني."
+  "twoOkWaiting": "موافقتك اتسجلت. فاضل موافقة مسؤول تاني.",
+  "familySendTitle": "ابعت رسالة",
+  "familySendTo": "لمين؟",
+  "familySendToAll": "العيلة كلها",
+  "familySendHint": "اكتب رسالتك",
+  "familySendNote": "الرسالة بتظهر في شات العيلة لكل أفرادها.",
+  "familySendAction": "ابعت",
+  "familySendDone": "الرسالة وصلت شات العيلة",
+  "familySendFailed": "الرسالة ماتبعتتش. اتأكد من النت وجرّب تاني.",
+  "familyActivityTitle": "اللي بيحصل",
+  "familyActivitySeeAll": "شوف الكل",
+  "familyActivityChoreDone": "{name} خلّص «{title}»",
+  "@familyActivityChoreDone": {
+    "description": "Family tab.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "familyActivityMessage": "{name}: {text}",
+  "@familyActivityMessage": {
+    "description": "Family tab.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "familyActivityNow": "دلوقتي",
+  "familyNeedsTitle": "العيلة محتاجاك",
+  "familyNeedsVotes": "{count, plural, =1{تصويت مفتوح مستنيك} =2{تصويتين مفتوحين} few{{count} تصويتات مفتوحة} other{{count} تصويت مفتوح}}",
+  "@familyNeedsVotes": {
+    "description": "Family tab.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "familyGroupDaily": "يوم العيلة",
+  "familyGroupHome": "البيت",
+  "familyGroupMoney": "الفلوس والأولاد",
+  "familyGroupManage": "الإدارة",
+  "familyNoneInvite": "ابدأ عيلتك وادعي حد",
+  "familyNoneJoin": "عندي كود دعوة"
 }

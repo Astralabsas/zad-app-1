@@ -25,7 +25,6 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_council_card.dart';
 import 'package:zad/features/family/presentation/family_custody_card.dart';
-import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
@@ -772,14 +771,11 @@ class ScreenTour {
       await _home();
     }
 
-    // The chat card and the section tiles sit under the fold on a phone:
-    // built, but offstage until _tap scrolls to them.
+    // The list's rows sit under the fold on a phone: built, but offstage
+    // until _tap scrolls to them.
     await onFamily(
       'family_chat',
-      find.byKey(
-        const ValueKey<String>('family-chat-card'),
-        skipOffstage: false,
-      ),
+      find.byKey(const ValueKey<String>('place-chat'), skipOffstage: false),
     );
     await onFamily(
       'member_admin',
@@ -794,14 +790,7 @@ class ScreenTour {
     await onFamily('family_add', find.text('إضافة'));
     await onFamily(
       'family_members',
-      find.descendant(
-        of: find.byType(FamilySectionTiles, skipOffstage: false),
-        matching: find.text(
-          zadL10nArabic.familyTabMembers,
-          skipOffstage: false,
-        ),
-        skipOffstage: false,
-      ),
+      find.byKey(const ValueKey<String>('place-members'), skipOffstage: false),
     );
   }
 }

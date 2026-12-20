@@ -27,7 +27,6 @@ import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/budget_available_card.dart';
-import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/features/intelligence/presentation/brain_pulse.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
@@ -469,43 +468,24 @@ Future<void> _chef(_Journey j, ProviderContainer container) async {
 
 Future<void> _family(_Journey j, ProviderContainer container) async {
   final l = zadL10nArabic;
-  final tiles = find.byType(FamilySectionTiles);
-  Finder tile(String label) => find
-      .ancestor(
-        of: find.descendant(of: tiles, matching: find.text(label)),
-        matching: find.byType(Stack),
-      )
-      .first;
+  Finder place(String key) => find.byKey(ValueKey<String>('place-$key'));
   Finder member(String id) => find.byKey(ValueKey<String>('member-$id'));
-  Future<void> count(String label, String expected) async {
-    await j.reveal(
-      find.descendant(of: tiles, matching: find.text(label)),
-      'the «$label» tile',
-    );
-    j.check(
-      'the «$label» tile to show $expected',
-      ok: j.shows(tile(label), expected),
-    );
-  }
-
   await j.step('open the family tab', () async {
     await _openApp(j, container);
     await j.tap(find.byKey(ZadTourKeys.family), 'the family tab');
     await j.dismissOverlays();
   });
-  await j.step('family counts', () async {
+  await j.step('family header and places', () async {
     j.check(
       'the header to say «${l.familyMembersCount(2)}»',
       ok: find.textContaining(l.familyMembersCount(2)).evaluate().isNotEmpty,
     );
-    await count(l.familyTabMembers, '2');
-    await count(l.familyTabKids, '1');
+    // The admin's list holds the kids and goals rows, once each.
+    await j.reveal(place('kids'), 'the kids row');
+    await j.reveal(place('goals'), 'the goals row');
   });
   await j.step('open members', () async {
-    await j.tap(
-      find.descendant(of: tiles, matching: find.text(l.familyTabMembers)),
-      'the members tile',
-    );
+    await j.tap(place('members'), 'the members row');
   });
   Future<void> roster(String id, List<String> lines) async {
     await j.reveal(member(id), 'member $id');

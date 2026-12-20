@@ -55,7 +55,7 @@ class FamilyStories extends ConsumerWidget {
       ...family.members.where((m) => m.userId != _me(ref)),
     ];
     return SizedBox(
-      height: 104 + 24 * (scale - 1).clamp(0, 0.6),
+      height: 132 + 40 * (scale - 1).clamp(0, 0.6),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
@@ -67,7 +67,17 @@ class FamilyStories extends ConsumerWidget {
                 index: i,
                 child: _Story(
                   member: rosterFromMember(m, roster?.byId(m.id)),
-                  online: _online(m, roster?.byId(m.id), now),
+                  // The same words the members page says, from the same data.
+                  status: m.userId == _me(ref)
+                      ? l.wsOnlineNow
+                      : rosterLastSeenText(
+                          l,
+                          rosterFromMember(m, roster?.byId(m.id)),
+                          now,
+                        ),
+                  online:
+                      m.userId == _me(ref) ||
+                      _online(m, roster?.byId(m.id), now),
                   onTap: () => onOpen(m),
                 ),
               ),
@@ -106,6 +116,7 @@ RosterMember rosterFromMember(FamilyMember m, [RosterMember? r]) =>
           ? 'child'
           : 'member',
       avatar: r?.avatar ?? m.avatarEmoji,
+      lastSeenAt: r?.lastSeenAt ?? m.lastSeenAt,
     );
 
 class _Story extends StatelessWidget {
@@ -114,7 +125,11 @@ class _Story extends StatelessWidget {
     required this.online,
     required this.onTap,
     this.label,
+    this.status,
   });
+
+  /// «متصل دلوقتي» or «آخر ظهور …»; null on the «+» circle.
+  final String? status;
 
   /// Null draws the «+» circle.
   final RosterMember? member;
@@ -132,12 +147,12 @@ class _Story extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(end: ZadSpacing.md),
       child: Semantics(
         button: true,
-        label: name,
+        label: status == null ? name : '$name. $status',
         child: InkResponse(
           onTap: onTap,
-          radius: 44,
+          radius: 48,
           child: SizedBox(
-            width: 76,
+            width: 88,
             child: Column(
               children: <Widget>[
                 if (m == null)
@@ -159,6 +174,18 @@ class _Story extends StatelessWidget {
                     fontWeight: online ? FontWeight.w800 : FontWeight.w600,
                   ),
                 ),
+                if (status != null)
+                  Text(
+                    status!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: ZadType.labelSmall.copyWith(
+                      color: online
+                          ? ZadWorldColors.family
+                          : ZadColors.inkMuted,
+                    ),
+                  ),
               ],
             ),
           ),

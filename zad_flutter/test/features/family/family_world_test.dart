@@ -165,10 +165,9 @@ void main() {
   ) async {
     await pump(tester, const FamilyScreen(), const NoFamily());
 
-    expect(find.text('العيلة'), findsOneWidget, reason: 'the heavy title');
-    expect(find.text('لسه معندكش عيلة'), findsOneWidget, reason: 'state line');
-    expect(find.text('إنشاء عيلة جديدة'), findsOneWidget);
-    expect(find.text('الانضمام للعائلة'), findsOneWidget);
+    expect(find.text('أهلاً بك في عائلة زاد'), findsOneWidget);
+    expect(find.text('ابدأ عيلتك وادعي حد'), findsOneWidget);
+    expect(find.text('عندي كود دعوة'), findsOneWidget);
   });
 
   testWidgets('in a family: the state line counts members and what waits', (
@@ -183,13 +182,15 @@ void main() {
 
     expect(find.text('عيلة بابا'), findsOneWidget);
     // 4 members, one money request waiting on the parent.
-    expect(find.text('4 أفراد · طلب مصروف مستني قرارك'), findsOneWidget);
+    expect(find.text('4 أفراد'), findsOneWidget);
+    expect(find.text('طلب مصروف مستني قرارك'), findsOneWidget);
     // SOS is one tap away on the home; the people are stories, and the add
     // circle opens the one sheet that holds the invite, the share and join.
     expect(find.byTooltip('طوارئ'), findsOneWidget);
     for (final name in <String>['بابا', 'ماما', 'يوسف', 'سارة']) {
       expect(find.text(name), findsOneWidget);
     }
+    await tester.ensureVisible(find.text('إضافة'));
     await tester.tap(find.text('إضافة'));
     await tester.pumpAndSettle();
     for (final t in <String>['دعوة', 'مشاركة', 'الانضمام للعائلة']) {
@@ -273,7 +274,10 @@ void main() {
       expect(sos.overlaps(rect), isFalse, reason: (text.widget as Text).data);
     }
     // It leaves with the title: nothing floats over what is read next.
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+    await tester.drag(
+      find.byKey(const PageStorageKey<String>('family')),
+      const Offset(0, -500),
+    );
     await tester.pumpAndSettle();
     expect(
       button().evaluate().isEmpty || tester.getRect(button()).top < sos.top,
@@ -292,12 +296,13 @@ void main() {
       life: _life(),
     );
     expect(find.byType(ChoiceChip), findsNothing);
+    final tasks = find.byKey(const ValueKey<String>('place-tasks'));
     await tester.scrollUntilVisible(
-      find.text('المهام'),
+      tasks,
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('المهام'));
+    await tester.tap(tasks);
     await tester.pumpAndSettle();
     expect(find.text('تشتري عيش وبيض'), findsOneWidget);
   });
@@ -323,7 +328,8 @@ void main() {
       InFamily(_family()),
       life: _life(),
     );
-    expect(find.text('4 أفراد · 3 مهام قدامكم'), findsOneWidget);
+    expect(find.text('4 أفراد'), findsOneWidget);
+    expect(find.text('3 مهام قدامكم'), findsOneWidget);
     expect(find.text('كمان للعيلة'), findsNothing);
   });
 
@@ -337,7 +343,13 @@ void main() {
       life: _life(),
     );
     expect(find.byType(TextField), findsNothing, reason: 'no chat on the home');
-    await tester.tap(find.byKey(const ValueKey<String>('family-chat-card')));
+    final chat = find.byKey(const ValueKey<String>('place-chat'));
+    await tester.scrollUntilVisible(
+      chat,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(chat);
     await tester.pumpAndSettle();
     final field = find.byType(TextField);
     expect(field, findsOneWidget);

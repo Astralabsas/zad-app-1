@@ -126,32 +126,33 @@ void main() {
     await tester.pump(const Duration(seconds: 7));
   }
 
-  testWidgets(
-    'no family: start one, or join once a code is typed — the name is optional',
-    (tester) async {
-      await pump(tester, const NoFamily(), home: const FamilyScreen());
+  testWidgets('no family: start one, or open the join dialog', (tester) async {
+    await pump(tester, const NoFamily(), home: const FamilyScreen());
 
-      expect(find.text('إنشاء عيلة جديدة'), findsOneWidget);
-      final join = find.ancestor(
-        of: find.text('الانضمام للعائلة'),
-        matching: find.byType(OutlinedButton),
-      );
-      OutlinedButton joinButton() => tester.widget<OutlinedButton>(join);
-      expect(joinButton().onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey<String>('family-start')));
+    await tester.pump();
+    expect(fake.calls, <String>['create:null']);
 
-      await tester.enterText(find.byType(TextField).at(1), 'ZAD-1A2B3C4D5E');
-      await tester.pump();
-      expect(joinButton().onPressed, isNotNull);
-      await tester.ensureVisible(join);
-      await tester.tap(join);
-      await tester.pump();
-
-      expect(fake.calls, <String>['join:ZAD-1A2B3C4D5E']);
-      // The refusal is said.
-      await tester.pump();
-      expect(find.text(FamilyFailure.invalidCode.message), findsOneWidget);
-    },
-  );
+    await tester.tap(find.byKey(const ValueKey<String>('family-join')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsWidgets);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byWidgetPredicate(
+          (w) => w is TextField && w.textDirection == TextDirection.ltr,
+        ),
+      ),
+      'ZAD-1A2B3C4D5E',
+    );
+    await tester.pump();
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pump();
+    expect(fake.calls, <String>['create:null', 'join:ZAD-1A2B3C4D5E']);
+    // The refusal is said.
+    await tester.pump();
+    expect(find.text(FamilyFailure.invalidCode.message), findsOneWidget);
+  });
 
   testWidgets('an admin does not manage their own row', (tester) async {
     await pump(tester, InFamily(_family(myRole: 'admin')));
