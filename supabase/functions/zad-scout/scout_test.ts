@@ -1,5 +1,5 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
-import { handle, pageNumbers } from "./scout.ts";
+import { handle, namedOnPage, pageNumbers } from "./scout.ts";
 
 const SECRET = "s3cret-value";
 Deno.env.set("ZAD_SCOUT_SECRET", SECRET);
@@ -29,7 +29,7 @@ function fakeSb(opts: { rpcResult?: unknown; rpcError?: boolean; targets?: unkno
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 const page = (body: string, status = 200) => () => Promise.resolve(new Response(body, { status }));
 
-function deps(sb: unknown, fetcher: Fetch = page("<p>Milk 12.50 EGP</p>"), flag = "1") {
+function deps(sb: unknown, fetcher: Fetch = page("<p>Milk 12.50 EGP, was 15</p>"), flag = "1") {
   return {
     env: (n: string) => (n === "ZAD_MUSE_SCOUT" ? flag : undefined),
     sb: sb as never,
@@ -108,6 +108,10 @@ Deno.test("each refusal reason", async () => {
     [offer({ item_name: "Milk 2019 pack" }), "stale_or_untrusted"],
     [offer({ valid_until: "2026-12-01" }), "stale_or_untrusted"],
     [offer({ price: 99 }), "price_not_on_page"],
+    [offer({ price_before: 40 }), "price_before_not_on_page"],
+    [offer({ item_name: "Olive oil" }), "item_not_on_page"],
+    [offer({ item_name: "Milk chocolate" }), "item_not_on_page"],
+    [offer({ source_url: "https://www.noon.com/egypt-ar/milk" }), "store_not_on_page"],
   ];
   for (const [o, reason] of cases) {
     const f = fakeSb();
@@ -139,7 +143,7 @@ Deno.test("redirect to an untrusted host is refused, a trusted one is followed",
   const hop: Fetch = () =>
     Promise.resolve(++n === 1
       ? new Response(null, { status: 301, headers: { location: "/mafegypt/ar/p/milk2" } })
-      : new Response("<b>12.50</b>"));
+      : new Response("<b>Milk 12.50</b>"));
   assertEquals((await submit([offer()], deps(fakeSb().sb, hop)))[0].accepted, true);
 
   const loop: Fetch = () => Promise.resolve(new Response(null, { status: 302, headers: { location: GOOD } }));
@@ -164,7 +168,7 @@ Deno.test("Arabic digits and thousands separators", () => {
 });
 
 Deno.test("Arabic-digit price on the page matches", async () => {
-  const r = await submit([offer({ price: 12 })], deps(fakeSb().sb, page("<p>اللبن ١٢ ج</p>")));
+  const r = await submit([offer({ price: 12, item_name: "اللبن" })], deps(fakeSb().sb, page("<p>اللبن ١٢ ج</p>")));
   assertEquals(r[0].accepted, true);
 });
 
@@ -194,4 +198,10 @@ Deno.test("protocol: initialize, notification, unknown tool", async () => {
   });
   assertEquals((await handle(note, deps(f.sb))).status, 202);
   assertEquals((await (await handle(rpc("tools/call", { name: "x" }), deps(f.sb))).json()).error.code, -32602);
+});
+
+Deno.test("names match across Arabic spellings, and script text does not count", () => {
+  assert(namedOnPage("جبنة", "<h1>جبنه رومي</h1>"));
+  assert(!namedOnPage("جبنة", "<script>جبنة</script><p>لبن</p>"));
+  assert(!namedOnPage("--", "<p>--</p>"));
 });

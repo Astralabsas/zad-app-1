@@ -91,9 +91,24 @@ const latin = (s: string) =>
   s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
     .replace(/٫/g, ".").replace(/٬/g, ",");
 
+const visible = (html: string) => latin(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " "));
+
+const words = (s: string) =>
+  latin(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+    .match(/[\p{L}\p{N}]+/gu) ?? [];
+
+/** Every word of [name] of 3 letters or more is on the page (all its words when none is that long). */
+export function namedOnPage(name: string, html: string): boolean {
+  const on = new Set(words(visible(html)));
+  const all = words(name);
+  const long = all.filter((w) => /\p{L}{3}/u.test(w));
+  const need = long.length ? long : all;
+  return need.length > 0 && need.every((w) => on.has(w));
+}
+
 /** Numbers in the visible text of a page, as whole tokens: 12 is not in 120 or 12.95. */
 export function pageNumbers(html: string): number[] {
-  const text = latin(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " "));
+  const text = visible(html);
   const out: number[] = [];
   for (const m of text.matchAll(/(?<![\w\-/=.,])\d[\d,]*(?:\.\d+)?/g)) {
     const t = m[0].replace(/,+$/, "");
@@ -199,7 +214,15 @@ async function judge(o: unknown, seeds: Seed[], deps: Deps): Promise<{ reason: s
 
   const page = await fetchPage(url, deps.fetcher);
   if ("reason" in page) return page;
-  if (!pageNumbers(page.text).some((n) => Math.abs(n - price) < 1e-9)) return { reason: "price_not_on_page" };
+  const numbers = pageNumbers(page.text);
+  const shows = (p: number) => numbers.some((n) => Math.abs(n - p) < 1e-9);
+  if (!shows(price)) return { reason: "price_not_on_page" };
+  // A made-up old price is a made-up discount.
+  if (before !== null && !shows(before)) return { reason: "price_before_not_on_page" };
+  // The number alone proves nothing: it may be another product's price, or another store's page.
+  if (!namedOnPage(item, page.text)) return { reason: "item_not_on_page" };
+  const host = new URL(url).hostname.toLowerCase();
+  if (!host.includes(words(store).join("")) && !namedOnPage(store, page.text)) return { reason: "store_not_on_page" };
 
   return {
     ok: {
