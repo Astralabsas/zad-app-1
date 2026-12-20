@@ -17,6 +17,9 @@ enum HouseholdSection {
 
   /// What to cook from what is in the kitchen.
   recipes,
+
+  /// The family's own Home Assistant devices.
+  devices,
 }
 
 /// Asks the household screen around a section to show another one in place
