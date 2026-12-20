@@ -2369,5 +2369,9 @@
   "smartHomeKindCover": "الستائر",
   "smartHomeStateUnavailable": "مو متاح",
   "smartHomeConfirmBody": "بتنفّذ «{action}» على «{name}». متأكد؟",
-  "smartHomeNotConfirmed": "«{name}» ما استجاب للأمر، وحالته للحين زي ما هي."
+  "smartHomeNotConfirmed": "«{name}» ما استجاب للأمر، وحالته للحين زي ما هي.",
+  "moneyAvailableToday": "متاح اليوم",
+  "moneyLineSpent": "انصرف",
+  "moneyLineLeft": "الباقي لين الراتب",
+  "houseSegMeds": "الدواء"
 }

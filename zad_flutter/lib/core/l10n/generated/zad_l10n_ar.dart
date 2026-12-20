@@ -16154,6 +16154,33 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get smartHomeTempDown => 'قلّل الحرارة';
+
+  @override
+  String get moneyTitle => 'الفلوس';
+
+  @override
+  String get moneyAvailableToday => 'متاح النهارده';
+
+  @override
+  String get moneyLineSpent => 'اتصرف';
+
+  @override
+  String get moneyLineReserved => 'محجوز للفواتير';
+
+  @override
+  String get moneyLineLeft => 'فاضل لحد القبض';
+
+  @override
+  String get moneyLogExpense => 'سجّل مصروف';
+
+  @override
+  String get moneyRecent => 'آخر الحركات';
+
+  @override
+  String get moneyDebts => 'الديون';
+
+  @override
+  String get houseSegMeds => 'الدوا';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23705,4 +23732,16 @@ class ZadL10nArSa extends ZadL10nAr {
   String smartHomeNotConfirmed(String name) {
     return '«$name» ما استجاب للأمر، وحالته للحين زي ما هي.';
   }
+
+  @override
+  String get moneyAvailableToday => 'متاح اليوم';
+
+  @override
+  String get moneyLineSpent => 'انصرف';
+
+  @override
+  String get moneyLineLeft => 'الباقي لين الراتب';
+
+  @override
+  String get houseSegMeds => 'الدواء';
 }

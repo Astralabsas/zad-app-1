@@ -12,6 +12,8 @@ import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/budget/presentation/money_page.dart';
+import 'package:zad/features/household/presentation/household_screen.dart';
 
 import '../support/shell_harness.dart';
 
@@ -54,8 +56,20 @@ void main() {
         tester.widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar));
 
     for (final (tab, first) in <(ZadNavDestination, Finder)>[
-      (ZadNavDestination.money, find.byType(SegmentedButton<int>)),
-      (ZadNavDestination.inventory, find.byType(ChoiceChip)),
+      (
+        ZadNavDestination.money,
+        find.descendant(
+          of: find.byType(MoneyPage),
+          matching: find.text('الفلوس'),
+        ),
+      ),
+      (
+        ZadNavDestination.inventory,
+        find.descendant(
+          of: find.byType(HouseholdScreen),
+          matching: find.text('البيت'),
+        ),
+      ),
     ]) {
       bar().onNavigate(tab);
       for (var i = 0; i < 6; i++) {

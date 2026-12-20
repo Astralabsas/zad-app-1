@@ -16421,4 +16421,31 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get smartHomeTempDown => 'Lower temperature';
+
+  @override
+  String get moneyTitle => 'Money';
+
+  @override
+  String get moneyAvailableToday => 'Available today';
+
+  @override
+  String get moneyLineSpent => 'Spent';
+
+  @override
+  String get moneyLineReserved => 'Reserved for bills';
+
+  @override
+  String get moneyLineLeft => 'Left until payday';
+
+  @override
+  String get moneyLogExpense => 'Log an expense';
+
+  @override
+  String get moneyRecent => 'Recent transactions';
+
+  @override
+  String get moneyDebts => 'Debts';
+
+  @override
+  String get houseSegMeds => 'Meds';
 }

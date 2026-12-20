@@ -16361,4 +16361,31 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get smartHomeTempDown => 'Sıcaklığı azalt';
+
+  @override
+  String get moneyTitle => 'Para';
+
+  @override
+  String get moneyAvailableToday => 'Bugün harcanabilir';
+
+  @override
+  String get moneyLineSpent => 'Harcanan';
+
+  @override
+  String get moneyLineReserved => 'Faturalara ayrılan';
+
+  @override
+  String get moneyLineLeft => 'Maaşa kadar kalan';
+
+  @override
+  String get moneyLogExpense => 'Harcama ekle';
+
+  @override
+  String get moneyRecent => 'Son hareketler';
+
+  @override
+  String get moneyDebts => 'Borçlar';
+
+  @override
+  String get houseSegMeds => 'İlaç';
 }

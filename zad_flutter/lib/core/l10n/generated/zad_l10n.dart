@@ -27097,6 +27097,60 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قلّل الحرارة'**
   String get smartHomeTempDown;
+
+  /// Money tab title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس'**
+  String get moneyTitle;
+
+  /// Money hero: what can be spent today.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح النهارده'**
+  String get moneyAvailableToday;
+
+  /// Money hero line: spent this cycle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف'**
+  String get moneyLineSpent;
+
+  /// Money hero line: held back for bills.
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز للفواتير'**
+  String get moneyLineReserved;
+
+  /// Money hero line: left until payday.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل لحد القبض'**
+  String get moneyLineLeft;
+
+  /// Money tab: log an expense button.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل مصروف'**
+  String get moneyLogExpense;
+
+  /// Money tab: recent transactions title.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الحركات'**
+  String get moneyRecent;
+
+  /// Money tab: more list, debts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الديون'**
+  String get moneyDebts;
+
+  /// House tab: medicine segment.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدوا'**
+  String get houseSegMeds;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

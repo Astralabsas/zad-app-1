@@ -13,6 +13,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/smart_home/application/smart_home_controller.dart';
 import 'package:zad/features/smart_home/domain/ha_device.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart' show ZadPlainWorlds;
 
 /// The section. A child account, or a phone in kids mode, gets nothing: the
 /// controller is not even built, so no keystore read and no network call.
@@ -249,6 +250,7 @@ class _DeviceList extends ConsumerWidget {
               child: Text(l.smartHomeDisconnect),
             ),
           ),
+          ?ZadPlainWorlds.maybeOf(context)?.footer,
         ],
       ),
     );

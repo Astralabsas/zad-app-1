@@ -6858,5 +6858,14 @@
   "smartHomeNotConfirmed": "«{name}» did not respond; its state is unchanged.",
   "smartHomeTarget": "Target {temp}°",
   "smartHomeTempUp": "Raise temperature",
-  "smartHomeTempDown": "Lower temperature"
+  "smartHomeTempDown": "Lower temperature",
+  "moneyTitle": "Money",
+  "moneyAvailableToday": "Available today",
+  "moneyLineSpent": "Spent",
+  "moneyLineReserved": "Reserved for bills",
+  "moneyLineLeft": "Left until payday",
+  "moneyLogExpense": "Log an expense",
+  "moneyRecent": "Recent transactions",
+  "moneyDebts": "Debts",
+  "houseSegMeds": "Meds"
 }

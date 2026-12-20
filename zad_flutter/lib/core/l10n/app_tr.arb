@@ -4901,5 +4901,14 @@
   "smartHomeNotConfirmed": "«{name}» komuta yanıt vermedi; durumu değişmedi.",
   "smartHomeTarget": "Hedef {temp}°",
   "smartHomeTempUp": "Sıcaklığı artır",
-  "smartHomeTempDown": "Sıcaklığı azalt"
+  "smartHomeTempDown": "Sıcaklığı azalt",
+  "moneyTitle": "Para",
+  "moneyAvailableToday": "Bugün harcanabilir",
+  "moneyLineSpent": "Harcanan",
+  "moneyLineReserved": "Faturalara ayrılan",
+  "moneyLineLeft": "Maaşa kadar kalan",
+  "moneyLogExpense": "Harcama ekle",
+  "moneyRecent": "Son hareketler",
+  "moneyDebts": "Borçlar",
+  "houseSegMeds": "İlaç"
 }
