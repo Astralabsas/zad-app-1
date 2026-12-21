@@ -364,8 +364,10 @@ Deno.test("delivery title and body for an errand row", async () => {
   assertStringIncludes(d.sent[0][2], "هات لبن وانت راجع. رد على زاد: هتقدر؟");
 });
 
-function requestAnswers(init: Partial<RequestRow> & { to?: string } = {}) {
-  const row: RequestRow = { id: "req-1", status: "delivered", from_user_id: "u-mama", payload: { message: "هات لبن وانت راجع" }, ...init };
+function requestAnswers(init: Partial<RequestRow> & { to?: string; members?: MeshMember[] } = {}) {
+  const { members = [], ...rest } = init;
+  const row: RequestRow = { id: "req-1", status: "delivered", from_user_id: "u-mama", family_id: "fam", payload: { message: "هات لبن وانت راجع" }, ...rest };
+  const inserted: AgentHandoffRecord[] = [];
   const owner = init.to ?? "u-ahmed";
   const notifications: Array<{ userId: string; title: string; body: string }> = [];
   const p: RequestAnswerPort = {
@@ -373,8 +375,10 @@ function requestAnswers(init: Partial<RequestRow> & { to?: string } = {}) {
     settle: async (id, u, from, to) => { if (id !== row.id || u !== owner || row.status !== from) return false; row.status = to; return true; },
     name: async (u) => u === "u-ahmed" ? "أحمد" : null,
     notify: async (userId, title, body) => { notifications.push({ userId, title, body }); },
+    members: async () => members,
+    insert: async (r) => { inserted.push(r); return null; },
   };
-  return { row, p, notifications };
+  return { row, p, notifications, inserted };
 }
 
 Deno.test("answer member request: accept -> accepted + sender notified with recipient name", () => withMesh("1", async () => {
@@ -416,3 +420,37 @@ Deno.test("answer member request: wrong id, already closed, mesh off", async () 
     assertStringIncludes(await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: true }, a.p), "مرفوض");
   });
 });
+
+Deno.test("errand decline: rerouted to the other adult, never sender, prior decliner or child; stops after 2", () => withMesh("1", async () => {
+  const ahmedAdult = mk("u-ahmed", "أحمد", "member");
+  const omar = mk("u-omar", "عمر", "member");
+  const sara = mk("u-sara", "سارة", "member");
+  const all = [mama, ahmedAdult, kid, omar, sara];
+  const a = requestAnswers({ members: all, payload: { message: "هات لبن", domain: "reminder" } });
+  const r = await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, a.p);
+  assertStringIncludes(r, "عمر");
+  assertEquals(a.row.status, "declined");
+  assertEquals(a.inserted.length, 1);
+  assertEquals(a.inserted[0].to_user_id, "u-omar");
+  assertEquals(a.inserted[0].from_user_id, "u-mama");
+  assertEquals(a.inserted[0].handoff_kind, "errand");
+  assertEquals(a.inserted[0].payload.declined_by, ["u-ahmed"]);
+  // التاني برضه بيرفض: مش بيرجع لأحمد ولا ماما ولا الطفل، فيروح لسارة.
+  const b = requestAnswers({ to: "u-omar", members: all, payload: { message: "هات لبن", domain: "reminder", declined_by: ["u-ahmed"] } });
+  await execAnswerMemberRequest("u-omar", { id: "req-1", accept: false }, b.p);
+  assertEquals(b.inserted.map((x) => x.to_user_id), ["u-sara"]);
+  // التالت: وصلنا حد التحويلتين، فمفيش تحويل ثالث.
+  const c = requestAnswers({ to: "u-sara", members: all, payload: { message: "هات لبن", declined_by: ["u-ahmed", "u-omar"] } });
+  assertStringIncludes(await execAnswerMemberRequest("u-sara", { id: "req-1", accept: false }, c.p), "مفيش حد تاني");
+  assertEquals(c.inserted.length, 0);
+  assertEquals(c.notifications[0].userId, "u-mama");
+}));
+
+Deno.test("errand decline: no adult left or protected domain -> no reroute", () => withMesh("1", async () => {
+  const only = requestAnswers({ members: [mama, kid] });
+  assertStringIncludes(await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, only.p), "مفيش حد تاني");
+  assertEquals(only.inserted.length, 0);
+  const money = requestAnswers({ members: [mama, ali], payload: { message: "ادفع القسط", domain: "financial" } });
+  await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, money.p);
+  assertEquals(money.inserted.length, 0);
+}));
