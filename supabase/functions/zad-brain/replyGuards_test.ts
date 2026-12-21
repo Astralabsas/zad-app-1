@@ -250,3 +250,14 @@ Deno.test("E31: a rejected write the reply still claims is named", async () => {
   assertEquals(rejectedWriteNote("ضفت العيش 👌", [{ tool: "add_shopping_item", summary: "ضفت «عيش»" }], rejections), null);
   assertEquals(rejectedWriteNote("ضفت اللبن 👌", executed, [{ tool: "remember", input: {} }]), null);
 });
+
+Deno.test("E31: quantity update after a rejected add is not called a failure", async () => {
+  const { rejectedWriteNote } = await import("./specialists.ts");
+  const rejections = [{ tool: "add_inventory_item", input: { item_name: "لبن" } }];
+  const qty = [{ tool: "update_inventory_qty", summary: "اتعدلت الكمية، وبقى عندي تقدير تقريبي: حوالي 0.4 في اليوم (بيتظبط مع كل مرة)" }];
+  assertEquals(rejectedWriteNote("تسلمت، زودت ٢ لبن للمخزون.", qty, rejections), null);
+  const other = rejectedWriteNote("ضفت اللبن والعيش", [{ tool: "add_inventory_item", summary: "ضفت «عيش» للمخزن" }], rejections);
+  assert(other?.includes("لبن"), String(other));
+  const shop = rejectedWriteNote("ضفت اللبن", [{ tool: "add_shopping_item", summary: "اتضاف" }], rejections);
+  assert(shop?.includes("لبن"), String(shop));
+});

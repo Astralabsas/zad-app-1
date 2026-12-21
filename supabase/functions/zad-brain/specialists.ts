@@ -881,6 +881,9 @@ export function unbackedWriteClaim(message: string, reply: string): boolean {
   return (asked || /[0-9٠-٩]/.test(m)) && CLAIMS_PASSIVE.test(norm.replace(/(^|\s)(مفيش|ما فيش|ولا)\s+((حاجه|شي)\s+)?\S+/g, " "));
 }
 
+// أدوات بتكتب في نفس الجدول: «ضيف» اترفضت لأن الصنف موجود و«عدّل الكمية» نجحت = اتعمل (تجربة تيليجرام ٢١/١٢).
+const WRITE_FAMILY: Record<string, string> = { add_inventory_item: "inventory", update_inventory_qty: "inventory" };
+
 /**
  * ملاحظة صادقة لما كتابة تنجح وواحدة تترفض في نفس اللفة والرد يقول الاتنين (E31). null = مفيش حاجة تتقال:
  * الرد معترف، أو مابيذكرش المرفوض، أو نفس الأداة نجحت بنفس الاسم في محاولة تانية.
@@ -900,6 +903,9 @@ export function rejectedWriteNote(
     const key = normalize(raw.trim()).replace(/^ال/, "");
     if (!said.includes(key)) continue;
     if (executed.some((e) => e.tool === r.tool && normalize(e.summary).includes(key))) continue;
+    const fam = WRITE_FAMILY[r.tool];
+    // ملخص من غير اسم صنف («اتعدلت الكمية») في نفس العيلة ممكن يكون هو نفس الصنف، فمانقولش إنه فشل.
+    if (executed.some((e) => (e.tool === r.tool || (fam && WRITE_FAMILY[e.tool] === fam)) && !e.summary.includes("«"))) continue;
     if (!names.includes(raw.trim())) names.push(raw.trim());
   }
   return names.length ? `⚠️ بس ${names.map((n) => `«${n}»`).join(" و")} ماتعملش — ابعتهولي تاني.` : null;
