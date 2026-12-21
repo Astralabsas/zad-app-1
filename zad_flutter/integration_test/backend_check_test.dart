@@ -63,6 +63,13 @@ void main() {
     await Hive.initFlutter();
     final store = await ZadLocalStore.open();
     await Supabase.initialize(url: _url, publishableKey: _key);
+    // Late async errors (ad load, network) land here, not in the binding's
+    // handler, which would fail the test; restored in tearDown.
+    final previous = FlutterError.onError;
+    FlutterError.onError = (d) => debugPrintSynchronously(
+      'ZADBACKEND|APPERR|${d.exceptionAsString().split('\n').first}',
+    );
+    addTearDown(() => FlutterError.onError = previous);
     try {
       await Supabase.instance.client.auth.signInWithPassword(
         email: _email,
