@@ -73,3 +73,11 @@ Deno.test("familyHintLines: waiting asks and one non-sensitive share offer", asy
   assertEquals(h.share_offer?.includes("اكتئاب"), false);
   assertEquals((await familyHintLines(sb, "me", new Map(), false, now)).share_offer, undefined);
 });
+
+Deno.test("familyHintLines: approvals_waiting only for a house-money holder with errands waiting", async () => {
+  const now = Date.parse("2026-12-21T12:00:00Z");
+  const row = { id: "h1", from_user_id: "u1", created_at: "2026-12-21T01:00:00Z", payload: { message: "لبن" } };
+  const held = fakeSb({ zad_family_responsibilities: [{ family_id: "f", ends_at: null }], zad_agent_handoffs: [row] });
+  assertEquals((await familyHintLines(held, "me", new Map([["u1", "ماما"]]), false, now)).approvals_waiting, "ماما مستني موافقتك على «لبن»");
+  assertEquals((await familyHintLines(fakeSb({ zad_agent_handoffs: [row] }), "me", new Map(), false, now)).approvals_waiting, undefined);
+});
