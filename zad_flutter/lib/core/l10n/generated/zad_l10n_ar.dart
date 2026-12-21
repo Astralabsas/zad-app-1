@@ -16468,6 +16468,119 @@ class ZadL10nAr extends ZadL10n {
   String get pantryStarterShelf => 'أو صوّر رف المطبخ';
 
   @override
+  String get errandAccept => 'هعملها';
+
+  @override
+  String get errandDecline => 'مش هقدر';
+
+  @override
+  String get errandBought => 'جبته';
+
+  @override
+  String get errandApprove => 'موافق';
+
+  @override
+  String get errandReject => 'لأ';
+
+  @override
+  String get errandStWaiting => 'مستني رد';
+
+  @override
+  String get errandStAccepted => 'هيجيبها';
+
+  @override
+  String get errandStAwaitApproval => 'مستني موافقة على فلوس البيت';
+
+  @override
+  String get errandStDone => 'اتجاب ✓';
+
+  @override
+  String get errandStDeclined => 'محدش قدر';
+
+  @override
+  String get errandStApprovalDeclined => 'فلوس البيت اترفضت، ادفع من جيبك';
+
+  @override
+  String errandApproveAsk(String who, String amount) {
+    return '$who هيدفع $amount من فلوس البيت';
+  }
+
+  @override
+  String get errandAmount => 'المبلغ';
+
+  @override
+  String get errandItem => 'الصنف';
+
+  @override
+  String get errandOwn => 'من جيبي';
+
+  @override
+  String get errandHouse => 'من فلوس البيت';
+
+  @override
+  String get errandSubmit => 'تأكيد';
+
+  @override
+  String get errandFailed => 'ماحصلش، جرّب تاني';
+
+  @override
+  String get errandUnavailable => 'مش لاقيه';
+
+  @override
+  String get errandAltHint => 'بديل (لو فيه)';
+
+  @override
+  String get errandStAltProposed => 'مستني رده على البديل';
+
+  @override
+  String get errandStAltAccepted => 'وافق على البديل، هيجيبه';
+
+  @override
+  String get errandStUnavailable => 'مش موجود';
+
+  @override
+  String get errandStExpired => 'محدش رد والطلب انتهى';
+
+  @override
+  String errandAltAsk(String alt) {
+    return 'لقى بدله: $alt';
+  }
+
+  @override
+  String get errandAltYes => 'ماشي';
+
+  @override
+  String get errandAltNo => 'لأ';
+
+  @override
+  String get errandErrAmount => 'اكتب مبلغ أكبر من صفر وأقل من مليون';
+
+  @override
+  String get errandErrItem => 'اكتب اسم الصنف';
+
+  @override
+  String get errandErrNoHouseMoney =>
+      'مفيش حد مسؤول عن فلوس البيت، ادفع من جيبك';
+
+  @override
+  String get errandErrNotAccepted => 'الطلب مش في مرحلة تسمح بكده دلوقتي';
+
+  @override
+  String get errandErrMinor => 'ده مش متاح للأطفال';
+
+  @override
+  String get errandErrStore => 'الشرا ماكملش، مفيش حاجة اتخصمت، جرّب تاني';
+
+  @override
+  String get errandErrInvalid => 'البيانات مش مظبوطة، راجعها';
+
+  @override
+  String get errandErrNotFound => 'الطلب مابقاش موجود';
+
+  @override
+  String get errandErrOffline => 'مفيش نت، جرّب تاني';
+
+  @override
   String get zadLookTitle => 'شكل زاد';
 
   @override
@@ -24220,6 +24333,69 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get budgetCardToday => 'اليوم';
+
+  @override
+  String get errandDecline => 'ما أقدر';
+
+  @override
+  String get errandFailed => 'ما صار، جرّب مرة ثانية';
+
+  @override
+  String get errandUnavailable => 'ما لقيته';
+
+  @override
+  String get errandAltHint => 'بديل (إن وجد)';
+
+  @override
+  String get errandStAltProposed => 'بانتظار رده على البديل';
+
+  @override
+  String get errandStAltAccepted => 'وافق على البديل، بيجيبه';
+
+  @override
+  String get errandStUnavailable => 'غير متوفر';
+
+  @override
+  String get errandStExpired => 'ما أحد رد وانتهى الطلب';
+
+  @override
+  String errandAltAsk(String alt) {
+    return 'لقى بديله: $alt';
+  }
+
+  @override
+  String get errandAltYes => 'تمام';
+
+  @override
+  String get errandAltNo => 'لا';
+
+  @override
+  String get errandErrAmount => 'اكتب مبلغ أكبر من صفر وأقل من مليون';
+
+  @override
+  String get errandErrItem => 'اكتب اسم الصنف';
+
+  @override
+  String get errandErrNoHouseMoney =>
+      'ما فيه أحد مسؤول عن فلوس البيت، ادفع من جيبك';
+
+  @override
+  String get errandErrNotAccepted => 'الطلب مو في مرحلة تسمح بهذا الحين';
+
+  @override
+  String get errandErrMinor => 'هذا غير متاح للأطفال';
+
+  @override
+  String get errandErrStore => 'الشراء ما كمل، ما انخصم شي، جرّب مرة ثانية';
+
+  @override
+  String get errandErrInvalid => 'البيانات مو صحيحة، راجعها';
+
+  @override
+  String get errandErrNotFound => 'الطلب ما عاد موجود';
+
+  @override
+  String get errandErrOffline => 'ما فيه نت، جرّب مرة ثانية';
 
   @override
   String get zadLookTitle => 'شكل زاد';

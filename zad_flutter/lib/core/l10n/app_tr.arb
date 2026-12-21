@@ -5021,6 +5021,163 @@
   "sectionGroupCalm": "Huzur",
   "sectionGroupZad": "Zad ve hesabım",
   "pantryStarterShelf": "Ya da rafının fotoğrafını çek",
+  "errandAccept": "Ben yaparım",
+  "@errandAccept": {
+    "description": "Accept a family request"
+  },
+  "errandDecline": "Yapamam",
+  "@errandDecline": {
+    "description": "Decline a family request"
+  },
+  "errandBought": "Aldım",
+  "@errandBought": {
+    "description": "Report that the requested item was bought"
+  },
+  "errandApprove": "Onayla",
+  "@errandApprove": {
+    "description": "Approve paying from the house budget"
+  },
+  "errandReject": "Hayır",
+  "@errandReject": {
+    "description": "Refuse paying from the house budget"
+  },
+  "errandStWaiting": "Yanıt bekleniyor",
+  "@errandStWaiting": {
+    "description": "Status of a request nobody answered yet"
+  },
+  "errandStAccepted": "Alıyor",
+  "@errandStAccepted": {
+    "description": "Status of an accepted request"
+  },
+  "errandStAwaitApproval": "Ev bütçesi onayı bekleniyor",
+  "@errandStAwaitApproval": {
+    "description": "Status of a request whose house money awaits approval"
+  },
+  "errandStDone": "Alındı ✓",
+  "@errandStDone": {
+    "description": "Status of a bought request"
+  },
+  "errandStDeclined": "Kimse yapamadı",
+  "@errandStDeclined": {
+    "description": "Status of a request everyone declined"
+  },
+  "errandStApprovalDeclined": "Ev parası reddedildi, kendin öde",
+  "@errandStApprovalDeclined": {
+    "description": "Status when the house budget payment was refused"
+  },
+  "errandApproveAsk": "{who} ev bütçesinden {amount} ödeyecek",
+  "@errandApproveAsk": {
+    "description": "Approver line: who wants house money and how much",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errandAmount": "Tutar",
+  "@errandAmount": {
+    "description": "Amount field of the bought sheet"
+  },
+  "errandItem": "Ürün",
+  "@errandItem": {
+    "description": "Item field of the bought sheet"
+  },
+  "errandOwn": "Cebimden",
+  "@errandOwn": {
+    "description": "Paid personally"
+  },
+  "errandHouse": "Ev bütçesinden",
+  "@errandHouse": {
+    "description": "Paid from the house budget"
+  },
+  "errandSubmit": "Onayla",
+  "@errandSubmit": {
+    "description": "Submit the bought sheet"
+  },
+  "errandFailed": "Olmadı, tekrar dene",
+  "@errandFailed": {
+    "description": "Shown when an errand action fails"
+  },
+  "errandUnavailable": "Bulamadım",
+  "@errandUnavailable": {
+    "description": "Runner: the item is not available"
+  },
+  "errandAltHint": "Alternatif (isteğe bağlı)",
+  "@errandAltHint": {
+    "description": "Optional alternative text"
+  },
+  "errandStAltProposed": "Alternatife cevap bekleniyor",
+  "@errandStAltProposed": {
+    "description": "Status: alternative proposed"
+  },
+  "errandStAltAccepted": "Alternatif kabul edildi, alıyor",
+  "@errandStAltAccepted": {
+    "description": "Status: alternative accepted"
+  },
+  "errandStUnavailable": "Mevcut değil",
+  "@errandStUnavailable": {
+    "description": "Status: closed, item not available"
+  },
+  "errandStExpired": "Cevap gelmedi, istek bitti",
+  "@errandStExpired": {
+    "description": "Status: request expired"
+  },
+  "errandAltAsk": "Bunun yerine buldu: {alt}",
+  "@errandAltAsk": {
+    "description": "Requester: the alternative the runner found",
+    "placeholders": {
+      "alt": {
+        "type": "String"
+      }
+    }
+  },
+  "errandAltYes": "Tamam",
+  "@errandAltYes": {
+    "description": "Accept the alternative"
+  },
+  "errandAltNo": "Hayır",
+  "@errandAltNo": {
+    "description": "Refuse the alternative"
+  },
+  "errandErrAmount": "0'dan büyük, 1.000.000'a kadar bir tutar yaz",
+  "@errandErrAmount": {
+    "description": "Validation: amount"
+  },
+  "errandErrItem": "Ürün adını yaz",
+  "@errandErrItem": {
+    "description": "Validation: item"
+  },
+  "errandErrNoHouseMoney": "Ev parasından sorumlu kimse yok, kendi cebinden öde",
+  "@errandErrNoHouseMoney": {
+    "description": "Reason no_house_money_holder"
+  },
+  "errandErrNotAccepted": "İstek şu an buna uygun bir aşamada değil",
+  "@errandErrNotAccepted": {
+    "description": "Reason not_accepted"
+  },
+  "errandErrMinor": "Çocuklar için kullanılamaz",
+  "@errandErrMinor": {
+    "description": "Reason minor"
+  },
+  "errandErrStore": "Alışveriş tamamlanmadı, hiçbir şey düşülmedi, tekrar dene",
+  "@errandErrStore": {
+    "description": "Reasons store_down/purchase_failed"
+  },
+  "errandErrInvalid": "Bilgilerde bir sorun var, kontrol et",
+  "@errandErrInvalid": {
+    "description": "Reason invalid_input"
+  },
+  "errandErrNotFound": "İstek artık yok",
+  "@errandErrNotFound": {
+    "description": "Reason not_found"
+  },
+  "errandErrOffline": "Bağlantı yok, tekrar dene",
+  "@errandErrOffline": {
+    "description": "Reason offline"
+  },
   "zadLookTitle": "Zad görünümü",
   "zadLookCalm": "Sakin",
   "zadLookLuxe": "Lüks",

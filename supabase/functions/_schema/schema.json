@@ -559,14 +559,23 @@
     "updated_at"
   ],
   "zad_agent_handoffs": [
+    "alt_item",
+    "approved_by",
     "created_at",
     "cross_home_child_only",
     "delivered_at",
+    "done_at",
     "family_id",
+    "for_user",
     "from_user_id",
     "handoff_kind",
+    "house_amount",
     "id",
+    "item_name",
+    "item_qty",
     "mediation_suggested_text",
+    "paid_by",
+    "paid_from",
     "payload",
     "respects_quiet_hours",
     "status",
@@ -2598,5 +2607,26 @@
     "revoked_at",
     "revoked_by",
     "status"
+  ],
+  "zad_family_responsibilities": [
+    "consent_at",
+    "created_at",
+    "domain",
+    "ends_at",
+    "family_id",
+    "granted_by",
+    "id",
+    "max_amount",
+    "revoked_at",
+    "subject_user",
+    "user_id"
+  ],
+  "zad_errand_log": [
+    "actor",
+    "at",
+    "from_status",
+    "handoff_id",
+    "id",
+    "to_status"
   ]
 }

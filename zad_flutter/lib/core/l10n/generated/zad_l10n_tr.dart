@@ -16679,6 +16679,121 @@ class ZadL10nTr extends ZadL10n {
   String get pantryStarterShelf => 'Ya da rafının fotoğrafını çek';
 
   @override
+  String get errandAccept => 'Ben yaparım';
+
+  @override
+  String get errandDecline => 'Yapamam';
+
+  @override
+  String get errandBought => 'Aldım';
+
+  @override
+  String get errandApprove => 'Onayla';
+
+  @override
+  String get errandReject => 'Hayır';
+
+  @override
+  String get errandStWaiting => 'Yanıt bekleniyor';
+
+  @override
+  String get errandStAccepted => 'Alıyor';
+
+  @override
+  String get errandStAwaitApproval => 'Ev bütçesi onayı bekleniyor';
+
+  @override
+  String get errandStDone => 'Alındı ✓';
+
+  @override
+  String get errandStDeclined => 'Kimse yapamadı';
+
+  @override
+  String get errandStApprovalDeclined => 'Ev parası reddedildi, kendin öde';
+
+  @override
+  String errandApproveAsk(String who, String amount) {
+    return '$who ev bütçesinden $amount ödeyecek';
+  }
+
+  @override
+  String get errandAmount => 'Tutar';
+
+  @override
+  String get errandItem => 'Ürün';
+
+  @override
+  String get errandOwn => 'Cebimden';
+
+  @override
+  String get errandHouse => 'Ev bütçesinden';
+
+  @override
+  String get errandSubmit => 'Onayla';
+
+  @override
+  String get errandFailed => 'Olmadı, tekrar dene';
+
+  @override
+  String get errandUnavailable => 'Bulamadım';
+
+  @override
+  String get errandAltHint => 'Alternatif (isteğe bağlı)';
+
+  @override
+  String get errandStAltProposed => 'Alternatife cevap bekleniyor';
+
+  @override
+  String get errandStAltAccepted => 'Alternatif kabul edildi, alıyor';
+
+  @override
+  String get errandStUnavailable => 'Mevcut değil';
+
+  @override
+  String get errandStExpired => 'Cevap gelmedi, istek bitti';
+
+  @override
+  String errandAltAsk(String alt) {
+    return 'Bunun yerine buldu: $alt';
+  }
+
+  @override
+  String get errandAltYes => 'Tamam';
+
+  @override
+  String get errandAltNo => 'Hayır';
+
+  @override
+  String get errandErrAmount =>
+      '0\'dan büyük, 1.000.000\'a kadar bir tutar yaz';
+
+  @override
+  String get errandErrItem => 'Ürün adını yaz';
+
+  @override
+  String get errandErrNoHouseMoney =>
+      'Ev parasından sorumlu kimse yok, kendi cebinden öde';
+
+  @override
+  String get errandErrNotAccepted => 'İstek şu an buna uygun bir aşamada değil';
+
+  @override
+  String get errandErrMinor => 'Çocuklar için kullanılamaz';
+
+  @override
+  String get errandErrStore =>
+      'Alışveriş tamamlanmadı, hiçbir şey düşülmedi, tekrar dene';
+
+  @override
+  String get errandErrInvalid => 'Bilgilerde bir sorun var, kontrol et';
+
+  @override
+  String get errandErrNotFound => 'İstek artık yok';
+
+  @override
+  String get errandErrOffline => 'Bağlantı yok, tekrar dene';
+
+  @override
   String get zadLookTitle => 'Zad görünümü';
 
   @override

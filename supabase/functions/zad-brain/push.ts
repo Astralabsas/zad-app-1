@@ -308,6 +308,8 @@ export async function pushToTelegram(
   lifeEvent?: { id: string; offered: boolean; link: string | null },
   // 4.2: العنصر ده اتحسب على سقف الانتباه قبل كده (على الموبايل أو لحظة الصوت)، فالبوت مايحسبوش تاني.
   attentionCounted = false,
+  // طلب من العيلة (errand): البوت بيحط تحته [هعملها] [مش هقدر] (errandKeyboard) والرد بيمشي على execAnswerMemberRequest.
+  errandId?: string,
 ): Promise<TelegramDelivery> {
   // م٧.١٢: نفس حارس الاستنتاج الصحي على قناة تليجرام.
   title = guardGlucose(guardHealthInference(title).text, body).text;
@@ -327,6 +329,7 @@ export async function pushToTelegram(
       body: JSON.stringify({
         user_id: userId, title, body: body.slice(0, 3500),
         ...(attentionCounted ? { attention_counted: true } : {}),
+        ...(errandId ? { errand_id: errandId } : {}),
         ...(dismissTaskId ? { dismiss_task_id: dismissTaskId } : {}),
         ...(voice ? { voice: true } : {}),
         ...(voice && moment ? { moment } : {}),

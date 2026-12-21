@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import {
   HOME_STATE_MAX_AGE_MS, HOME_STATE_VERSION, homeStateFrom, homeStateLines, homeStateStale, lastOutbound, nextDoseAt,
-  refreshDueHomeStates, saveHomeState, type HomeStateSource,
+  openErrandsFrom, refreshDueHomeStates, saveHomeState, type HomeStateSource,
 } from "./homeState.ts";
 
 const NOW = Date.parse("2026-10-25T10:00:00Z");
@@ -165,4 +165,15 @@ Deno.test("the refresher rebuilds each due home and counts failures", async () =
   });
   assertEquals(seen, ["u1", "u2", "u3"]);
   assertEquals(r, { refreshed: 2, failed: 1 });
+});
+
+Deno.test("open errands: names resolved from the family, shown as a do-not-repeat line", () => {
+  const errands = openErrandsFrom([
+    { data: [{ item_name: "لبن", payload: null, to_user_id: "u2", status: "accepted" }, { item_name: null, payload: { message: "هات عيش" }, to_user_id: "u9", status: "pending" }, { item_name: "", payload: null, to_user_id: "u2", status: "pending" }] },
+    { data: [{ user_id: "u2", alias: "عمر" }] },
+  ]);
+  assertEquals(errands, [{ item: "لبن", to: "عمر", status: "accepted" }, { item: "هات عيش", to: null, status: "pending" }]);
+  assertEquals(openErrandsFrom(null), []);
+  const s = homeStateFrom({ errands_open: errands }, null, NOW);
+  assert(homeStateLines(s).includes("مشاوير مفتوحة (ماتطلبهاش تاني): لبن مع عمر، هات عيش"));
 });

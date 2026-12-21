@@ -105,7 +105,7 @@ import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, t
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
 import { type HoldCode, heldMessagesSummary, agentTaskNotice, buildRestaurantArrivalMessage, buildStoreArrivalMessage, dailyCapDecision, attentionDecisions, capPostponeUntil, outlivesShelf, responsiveHourDecision, pacingDecision, pacingPriority, PACING_DUPLICATE_HOURS, decideOnBrainFailure, postponeForQuietHours, postponeForSuppression, DUPLICATE_PROPOSAL_WINDOW_MS, hasRecentMutatingRun, normalizeBrainTrigger, normalizeDoseTimes, normalizeStoreCategory, pickDuplicateProposalSibling, sanitizeItemHints, sanitizeStoreName, storeArrivalBlock, storeArrivalDescription, summarizeProactiveScan, localNowContext, quietWindowOf, resolveLocalIso, matchMedicineByName, placesMatchingArrival, placeReminderDedupeKey, doseAdherence, pickCrossChannelTwin, twinEnrichment, seenHereItems, type SeenHere, type StoreCategory, cheaperHereItems, type CheaperHere, normalizeForPerson, pharmacyIsRecurring, entityRecallText, itemKey, type MemoryEntity, normalizeMemoryEntities, resolveValidUntil, travelContext } from "./shared.ts";
 import { itemsForStore, storeArrivalTask, storeLocationFrom } from "./storeFit.ts";
-import { refreshDueHomeStates, saveHomeState } from "./homeState.ts";
+import { OPEN_ERRAND_STATUSES, openErrandsFrom, refreshDueHomeStates, saveHomeState } from "./homeState.ts";
 import { DOSE_SNOOZE_MINUTES, isDoseAction, muteCheckin, settleDoseReminder, snoozeDose } from "../_shared/doseDoor.ts";
 import { type KindOutcome, LEARN_WINDOW_DAYS, learnedPriority, learnedQuietUntil, outcomesByKind, type Stance, stanceOf } from "./outcomeLearning.ts";
 import { deliverPetCall } from "./petCall.ts";
@@ -344,7 +344,7 @@ import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
 import { execMessageCoparent, supabaseCoParentPort } from "./execCoParent.ts";
-import { deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, execRemindMember, supabaseAlarmAnswerPort, supabaseRequestAnswerPort, supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
+import { deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, execRemindMember, expireStaleErrands, supabaseAlarmAnswerPort, supabaseRequestAnswerPort, supabaseDeliveryPort, supabaseErrandExpiryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
 import { handleStoreArrival } from "./storeArrival.ts";
@@ -834,6 +834,12 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
       .eq("user_id", userId).is("resolved_at", null)
       .gte("created_at", new Date(Date.now() - PENDING_TTL_MS).toISOString())
       .order("created_at", { ascending: false }).limit(3)),
+    // مشاوير البيت المفتوحة (رحلة «محتاجين لبن»): عشان العقل مايطلبش نفس الحاجة تاني ولا يحطها في القايمة.
+    errandsOpen: prefetch(householdFamily ? Promise.all([
+      sb.from("zad_agent_handoffs").select("item_name,payload,to_user_id,status").eq("family_id", householdFamily)
+        .eq("handoff_kind", "errand").in("status", OPEN_ERRAND_STATUSES as unknown as string[]).order("created_at", { ascending: false }).limit(10),
+      sb.from("family_members").select("user_id,alias").eq("family_id", householdFamily),
+    ]) : Promise.resolve(null)),
     decisions: prefetch(sb.from("zad_decision_log")
       .select("label,decided_at,reviews,outcome").eq("user_id", userId)
       .gte("decided_at", new Date(Date.now() - 120 * 86_400_000).toISOString())
@@ -1342,6 +1348,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
 
   // القرارات الكبيرة اللي اتسجّلت (الشريحة ٢٦) — عشان مايتسجّلش نفس القرار مرتين، ولو العميل سأل «قرار العربية طلع إزاي؟».
   const { data: decisionRows } = await early.decisions;
+  const errandsOpen = openErrandsFrom(await early.errandsOpen);
 
   // حالة البيت (circumstances.ts، الشريحة ٢٩): ظرف طارئ، امتحانات، استغاثة، أو تعافي بعدهم — زاد بيتكلم أقل.
   const circumstance = await early.circumstance;
@@ -1454,6 +1461,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
     // في ميعاده. enough=false أو null = أقل من ٥ أحكام، فـdaysLeft تقريبي ومايتقالش كأنه أكيد.
     runs_out_accuracy: runsOutRes?.error ? null : runsOutRes?.data ?? null,
     shopping_list_pending: (shopRes.data ?? []).map((s) => s.item_name),
+    errands_open: errandsOpen,
     // evidence_count كان بيتقري من zad_memory وبيتترمي هنا من غير سبب — وهو بالظبط
     // رقم "اتقال كام مرة" (zad_memory_upsert بيزوده كل ما ملاحظة جديدة تشبه واحدة
     // موجودة ≥0.6 بدل ما يضيف صف جديد). من غيره الموديل مايقدرش يفرّق بين ملاحظة
@@ -5045,8 +5053,10 @@ async function handleRequest(req: Request): Promise<Response> {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
       if (!familyMeshEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
-      const handoffs = await deliverDueHandoffs(supabaseDeliveryPort(createClient(SUPABASE_URL, SERVICE_ROLE_KEY)));
-      return new Response(JSON.stringify({ ok: true, ...handoffs }), { headers: CORS_HEADERS });
+      const sbHandoffs = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const handoffs = await deliverDueHandoffs(supabaseDeliveryPort(sbHandoffs));
+      const errands = await expireStaleErrands(supabaseErrandExpiryPort(sbHandoffs));
+      return new Response(JSON.stringify({ ok: true, ...handoffs, errands_expired: errands.expired }), { headers: CORS_HEADERS });
     }
 
     // W9 — فحص التنبيه الاستباقي (معدل الصرف قبل النفاد + متابعة جرعة الدوا). نفس نمط

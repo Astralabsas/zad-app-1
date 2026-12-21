@@ -16738,6 +16738,123 @@ class ZadL10nEn extends ZadL10n {
   String get pantryStarterShelf => 'Or photograph your shelf';
 
   @override
+  String get errandAccept => 'I\'ll do it';
+
+  @override
+  String get errandDecline => 'Can\'t';
+
+  @override
+  String get errandBought => 'Got it';
+
+  @override
+  String get errandApprove => 'Approve';
+
+  @override
+  String get errandReject => 'No';
+
+  @override
+  String get errandStWaiting => 'Waiting for an answer';
+
+  @override
+  String get errandStAccepted => 'On it';
+
+  @override
+  String get errandStAwaitApproval => 'Waiting for house budget approval';
+
+  @override
+  String get errandStDone => 'Done ✓';
+
+  @override
+  String get errandStDeclined => 'Nobody could';
+
+  @override
+  String get errandStApprovalDeclined =>
+      'House money was refused, pay yourself';
+
+  @override
+  String errandApproveAsk(String who, String amount) {
+    return '$who will pay $amount from the house budget';
+  }
+
+  @override
+  String get errandAmount => 'Amount';
+
+  @override
+  String get errandItem => 'Item';
+
+  @override
+  String get errandOwn => 'From my pocket';
+
+  @override
+  String get errandHouse => 'From the house budget';
+
+  @override
+  String get errandSubmit => 'Confirm';
+
+  @override
+  String get errandFailed => 'Didn\'t work, try again';
+
+  @override
+  String get errandUnavailable => 'Can\'t find it';
+
+  @override
+  String get errandAltHint => 'Alternative (optional)';
+
+  @override
+  String get errandStAltProposed => 'Waiting on the answer to the alternative';
+
+  @override
+  String get errandStAltAccepted => 'Alternative accepted, on it';
+
+  @override
+  String get errandStUnavailable => 'Not available';
+
+  @override
+  String get errandStExpired => 'No answer, the request ended';
+
+  @override
+  String errandAltAsk(String alt) {
+    return 'Found instead: $alt';
+  }
+
+  @override
+  String get errandAltYes => 'OK';
+
+  @override
+  String get errandAltNo => 'No';
+
+  @override
+  String get errandErrAmount => 'Enter an amount above 0 and up to 1,000,000';
+
+  @override
+  String get errandErrItem => 'Enter the item name';
+
+  @override
+  String get errandErrNoHouseMoney =>
+      'Nobody is in charge of house money, pay from your own';
+
+  @override
+  String get errandErrNotAccepted =>
+      'The request isn\'t at a stage that allows this';
+
+  @override
+  String get errandErrMinor => 'Not available for children';
+
+  @override
+  String get errandErrStore =>
+      'The purchase didn\'t go through, nothing was charged, try again';
+
+  @override
+  String get errandErrInvalid =>
+      'Something is wrong with the details, check them';
+
+  @override
+  String get errandErrNotFound => 'The request is gone';
+
+  @override
+  String get errandErrOffline => 'No connection, try again';
+
+  @override
   String get zadLookTitle => 'Zad look';
 
   @override

@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import {
-  type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execRemindMember, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow,
+  answerErrandCallback, type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execRemindMember, expireStaleErrands, type ErrandExpiryPort, type OpenErrand, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow, openErrandFor, stockedItemIn,
 } from "./execMemberHandoff.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -107,6 +107,7 @@ Deno.test("someone from another household is never reachable", () => withMesh("1
 function delivery(rows: DueHandoff[], o: { quiet?: boolean; send?: "sent" | "held" | "none" | "throw" } = {}) {
   const state = new Map(rows.map((r) => [r.id, "pending"]));
   const sent: Array<[string, string, string]> = [];
+  const errandIds: Array<string | undefined> = [];
   const p: HandoffDeliveryPort = {
     pending: async () => rows.filter((r) => state.get(r.id) === "pending"),
     claim: async (id) => { if (state.get(id) !== "pending") return false; state.set(id, "delivered"); return true; },
@@ -114,9 +115,9 @@ function delivery(rows: DueHandoff[], o: { quiet?: boolean; send?: "sent" | "hel
     expire: async (id) => { state.set(id, "expired"); },
     recipientClock: async () => ({ tz: "Africa/Cairo", quiet: () => o.quiet ?? false }),
     senderName: async () => "ماما",
-    send: async (u, t, b) => { if (o.send === "throw") throw new Error("x"); sent.push([u, t, b]); return o.send ?? "sent"; },
+    send: async (u, t, b, e) => { if (o.send === "throw") throw new Error("x"); sent.push([u, t, b]); errandIds.push(e); return o.send ?? "sent"; },
   };
-  return { p, state, sent };
+  return { p, state, sent, errandIds };
 }
 const due = (over: Partial<DueHandoff> = {}): DueHandoff => ({
   id: "h1", from_user_id: "u-mama", to_user_id: "u-ahmed", created_at: "2026-12-19T08:00:00Z", respects_quiet_hours: true,
@@ -364,21 +365,24 @@ Deno.test("delivery title and body for an errand row", async () => {
   assertStringIncludes(d.sent[0][2], "هات لبن وانت راجع. رد على زاد: هتقدر؟");
 });
 
-function requestAnswers(init: Partial<RequestRow> & { to?: string; members?: MeshMember[] } = {}) {
-  const { members = [], ...rest } = init;
+function requestAnswers(init: Partial<RequestRow> & { to?: string; reroutedTo?: string } = {}) {
+  const { reroutedTo, ...rest } = init;
   const row: RequestRow = { id: "req-1", status: "delivered", from_user_id: "u-mama", family_id: "fam", payload: { message: "هات لبن وانت راجع" }, ...rest };
-  const inserted: AgentHandoffRecord[] = [];
   const owner = init.to ?? "u-ahmed";
   const notifications: Array<{ userId: string; title: string; body: string }> = [];
+  // قواعد الرد والتحويل نفسها في قاعدة البيانات (errand_lifecycle_test.sql)؛ هنا بنحاكي نتيجتها بس.
   const p: RequestAnswerPort = {
     get: async (id, u) => (id === row.id && u === owner ? row : null),
-    settle: async (id, u, from, to) => { if (id !== row.id || u !== owner || row.status !== from) return false; row.status = to; return true; },
+    answer: async (id, u, accept) => {
+      if (id !== row.id || u !== owner) return { ok: false, reason: "not_found" };
+      if (row.status !== "delivered" && row.status !== "pending") return { ok: true, already: true, status: row.status };
+      row.status = accept ? "accepted" : "declined";
+      return { ok: true, status: row.status, ...(!accept && reroutedTo !== undefined ? { rerouted_to: reroutedTo } : {}) };
+    },
     name: async (u) => u === "u-ahmed" ? "أحمد" : null,
     notify: async (userId, title, body) => { notifications.push({ userId, title, body }); },
-    members: async () => members,
-    insert: async (r) => { inserted.push(r); return null; },
   };
-  return { row, p, notifications, inserted };
+  return { row, p, notifications };
 }
 
 Deno.test("answer member request: accept -> accepted + sender notified with recipient name", () => withMesh("1", async () => {
@@ -389,7 +393,7 @@ Deno.test("answer member request: accept -> accepted + sender notified with reci
   assertEquals(a.notifications.length, 1);
   assertEquals(a.notifications[0].userId, "u-mama");
   assertEquals(a.notifications[0].title, "أحمد وافق");
-  assertEquals(a.notifications[0].body, "هيعمل: هات لبن وانت راجع");
+  assertEquals(a.notifications[0].body, "أحمد هيجيب هات لبن وانت راجع");
 }));
 
 Deno.test("answer member request: decline -> declined + sender notified", () => withMesh("1", async () => {
@@ -400,7 +404,7 @@ Deno.test("answer member request: decline -> declined + sender notified", () => 
   assertEquals(a.notifications.length, 1);
   assertEquals(a.notifications[0].userId, "u-mama");
   assertEquals(a.notifications[0].title, "أحمد مش هيقدر");
-  assertEquals(a.notifications[0].body, "هات لبن وانت راجع. تحب تطلبها من حد تاني؟");
+  assertEquals(a.notifications[0].body, "أحمد مش هيقدر. تحب تطلبها من حد تاني؟");
 }));
 
 Deno.test("answer member request: wrong id, already closed, mesh off", async () => {
@@ -421,36 +425,136 @@ Deno.test("answer member request: wrong id, already closed, mesh off", async () 
   });
 });
 
-Deno.test("errand decline: rerouted to the other adult, never sender, prior decliner or child; stops after 2", () => withMesh("1", async () => {
-  const ahmedAdult = mk("u-ahmed", "أحمد", "member");
-  const omar = mk("u-omar", "عمر", "member");
-  const sara = mk("u-sara", "سارة", "member");
-  const all = [mama, ahmedAdult, kid, omar, sara];
-  const a = requestAnswers({ members: all, payload: { message: "هات لبن", domain: "reminder" } });
+Deno.test("errand decline: the database's reroute is told to the sender; none -> ask about someone else", () => withMesh("1", async () => {
+  const a = requestAnswers({ reroutedTo: "عمر" });
   const r = await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, a.p);
   assertStringIncludes(r, "عمر");
   assertEquals(a.row.status, "declined");
-  assertEquals(a.inserted.length, 1);
-  assertEquals(a.inserted[0].to_user_id, "u-omar");
-  assertEquals(a.inserted[0].from_user_id, "u-mama");
-  assertEquals(a.inserted[0].handoff_kind, "errand");
-  assertEquals(a.inserted[0].payload.declined_by, ["u-ahmed"]);
-  // التاني برضه بيرفض: مش بيرجع لأحمد ولا ماما ولا الطفل، فيروح لسارة.
-  const b = requestAnswers({ to: "u-omar", members: all, payload: { message: "هات لبن", domain: "reminder", declined_by: ["u-ahmed"] } });
-  await execAnswerMemberRequest("u-omar", { id: "req-1", accept: false }, b.p);
-  assertEquals(b.inserted.map((x) => x.to_user_id), ["u-sara"]);
-  // التالت: وصلنا حد التحويلتين، فمفيش تحويل ثالث.
-  const c = requestAnswers({ to: "u-sara", members: all, payload: { message: "هات لبن", declined_by: ["u-ahmed", "u-omar"] } });
-  assertStringIncludes(await execAnswerMemberRequest("u-sara", { id: "req-1", accept: false }, c.p), "مفيش حد تاني");
-  assertEquals(c.inserted.length, 0);
-  assertEquals(c.notifications[0].userId, "u-mama");
+  assertEquals(a.notifications.map((n) => [n.userId, n.body]), [["u-mama", "أحمد مش هيقدر، فبعتّها لـعمر"]]);
+  const none = requestAnswers();
+  assertStringIncludes(await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, none.p), "مفيش حد تاني");
+  assertStringIncludes(none.notifications[0].body, "تحب تطلبها من حد تاني");
 }));
 
-Deno.test("errand decline: no adult left or protected domain -> no reroute", () => withMesh("1", async () => {
-  const only = requestAnswers({ members: [mama, kid] });
-  assertStringIncludes(await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, only.p), "مفيش حد تاني");
-  assertEquals(only.inserted.length, 0);
-  const money = requestAnswers({ members: [mama, ali], payload: { message: "ادفع القسط", domain: "financial" } });
-  await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, money.p);
-  assertEquals(money.inserted.length, 0);
+Deno.test("errand answer: a second answer (retry, double tap) notifies nobody", () => withMesh("1", async () => {
+  const a = requestAnswers();
+  await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: true }, a.p);
+  a.row.status = "delivered"; // the row read before the race; the database already settled it
+  const p2 = { ...a.p, answer: async () => ({ ok: true, already: true, status: "accepted" }) };
+  assertEquals(await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, p2), "الطلب ده اتقفل قبل كده.");
+  assertEquals(a.notifications.length, 1);
 }));
+
+Deno.test("errand delivery attaches the keyboard id; reminder delivery does not", async () => {
+  const d = delivery([due({ id: "e1", handoff_kind: "errand", payload: { message: "هات لبن", deliver_at: "2026-12-19T09:00:00Z" } }), due({ id: "r1" })]);
+  await deliverDueHandoffs(d.p, NOW);
+  assertEquals(d.errandIds, ["e1", undefined]);
+});
+
+Deno.test("errand in quiet hours stays pending (calmGate digest), never dropped", async () => {
+  const d = delivery([due({ id: "e1", handoff_kind: "errand", respects_quiet_hours: true, payload: { message: "هات لبن", deliver_at: "2026-12-19T09:00:00Z" } })], { quiet: true });
+  const r = await deliverDueHandoffs(d.p, NOW);
+  assertEquals([r.deferred, r.delivered, d.state.get("e1")], [1, 0, "pending"]);
+});
+
+Deno.test("errand callback: right chat user answers; wrong user and malformed data do nothing", () => withMesh("1", async () => {
+  const a = requestAnswers();
+  assertEquals(await answerErrandCallback("zz:1", "u-ahmed", a.p), null);
+  assertEquals(await answerErrandCallback("er:req-1:x", "u-ahmed", a.p), null);
+  assertStringIncludes(String(await answerErrandCallback("er:req-1:a", "u-ali", a.p)), "مفيش طلب");
+  assertEquals(a.row.status, "delivered");
+  assertStringIncludes(String(await answerErrandCallback("er:req-1:a", "u-ahmed", a.p)), "هتعملها");
+  assertEquals(a.row.status, "accepted");
+}));
+
+Deno.test("errand stock check: enough milk at home -> ask first, nothing sent; low stock or confirmed -> sent", () => withMesh("1", async () => {
+  const withPantry = (rows: Array<{ item_name: string; quantity: number; low_stock_threshold?: number }> | null) => {
+    const a = port({ members: [mama, ali] });
+    return { ...a, p: { ...a.p, pantry: async () => rows } };
+  };
+  const full = withPantry([{ item_name: "لبن", quantity: 3 }, { item_name: "رز", quantity: 0 }]);
+  const r = await execRemindMember("u-mama", { to: "علي", text: "هات لبن وانت راجع" }, full.p, NOW);
+  assert(r.startsWith("stocked:"), r);
+  assertStringIncludes(r, "3 لبن");
+  assertEquals(full.rows.length, 0);
+  const sure = withPantry([{ item_name: "لبن", quantity: 3 }]);
+  await execRemindMember("u-mama", { to: "علي", text: "هات لبن", even_if_stocked: true }, sure.p, NOW);
+  assertEquals(sure.rows.length, 1);
+  const low = withPantry([{ item_name: "لبن", quantity: 1 }]);
+  await execRemindMember("u-mama", { to: "علي", text: "هات لبن" }, low.p, NOW);
+  assertEquals(low.rows.length, 1, "at the threshold it is not «enough»");
+  const failed = withPantry(null);
+  await execRemindMember("u-mama", { to: "علي", text: "هات لبن" }, failed.p, NOW);
+  assertEquals(failed.rows.length, 1, "a failed pantry read never blocks the request");
+  // «لبنة» مش «لبن»: الاسم لازم يبقى كلمة كاملة.
+  assertEquals(stockedItemIn("هات لبنة", [{ item_name: "لبن", quantity: 5 }]), null);
+  // تذكير مش مشوار: المخزن مالوش دعوة.
+  const rem = withPantry([{ item_name: "لبن", quantity: 3 }]);
+  await execRemindMember("u-mama", { to: "علي", text: "فكره ان اللبن في التلاجة" }, rem.p, NOW);
+  assertEquals(rem.rows.length, 1);
+}));
+
+// ── اختيار المنفّذ بالعدل وانتهاء المشاوير ──
+const sara = mk("u-sara", "سارة", "member");
+const stats = { "u-ali": { open: 2, doneLast7d: 3, declinedSameItem30d: 0 }, "u-sara": { open: 0, doneLast7d: 1, declinedSameItem30d: 0 }, "u-ahmed": { open: 0, doneLast7d: 0, declinedSameItem30d: 0 } };
+
+Deno.test("unnamed errand: fairest adult is picked, reply carries the why, the child never", () => withMesh("1", async () => {
+  const { p, rows } = port({ members: [mama, ahmed, ali, sara] });
+  p.runnerStats = async () => stats;
+  const r = await execRemindMember("u-mama", { text: "هات لبن وانت راجع" }, p, NOW);
+  assert(r.startsWith("scheduled"), r);
+  assertEquals(rows.length, 1);
+  assertEquals(rows[0].to_user_id, "u-sara");
+  assertEquals(rows[0].handoff_kind, "errand");
+  assertStringIncludes(r, "طلبات سارة المفتوحة هي الأقل (0)");
+  // only a child + the sender: nobody to pick
+  const only = port({ members: [mama, ahmed] });
+  assert((await execRemindMember("u-mama", { text: "هات لبن" }, only.p, NOW)).startsWith("no_partner"));
+  assertEquals(only.rows.length, 0);
+  // a non-errand without a name is still refused
+  assertStringIncludes(await execRemindMember("u-mama", { text: "الدرس الساعة ٥" }, p, NOW), "مرفوض");
+}));
+
+Deno.test("expiry: RPC once, sender told, second run does nothing", async () => {
+  const state = new Map<string, string>([["e1", "pending"]]);
+  const calls: string[] = [];
+  const told: Array<[string, string]> = [];
+  const mkRow = (id: string): OpenErrand => ({ id, from_user_id: "u-mama", to_user_id: "u-ahmed", status: state.get(id)!, created_at: "2026-12-18T08:00:00Z", payload: { message: "هات لبن" } });
+  const p: ErrandExpiryPort = {
+    open: async () => [...state].filter(([, s]) => s === "pending" || s === "delivered").map(([id]) => mkRow(id)),
+    expire: async (id) => { calls.push(id); state.set(id, "expired"); return { ok: true, status: "expired" }; },
+    name: async () => "أحمد",
+    notify: async (u, t, b) => { told.push([u, b]); },
+  };
+  assertEquals((await expireStaleErrands(p, NOW)).expired, 1);
+  assertEquals(calls, ["e1"]);
+  assertEquals(told, [["u-mama", "أحمد مارّدش على الطلب. تحب تبعته لحد تاني؟"]]);
+  assertEquals((await expireStaleErrands(p, NOW)).expired, 0);
+  assertEquals(calls.length, 1);
+  // too young: untouched
+  state.set("e2", "pending");
+  const young = { ...p, open: async () => [{ ...mkRow("e2"), created_at: "2026-12-19T09:00:00Z" }] };
+  assertEquals((await expireStaleErrands(young, NOW)).expired, 0);
+});
+
+Deno.test("an open errand for the same item blocks a second one until the client insists", () => withMesh("1", async () => {
+  const open = [{ item: "لبن", to: "علي" }];
+  const { p, rows } = port();
+  p.openErrands = async () => open;
+  const r = await execRemindMember("u-mama", { to: "أحمد", text: "هات لبن" }, p, NOW);
+  assert(r.startsWith("already_open:"), r);
+  assertStringIncludes(r, "من علي");
+  assertEquals(rows.length, 0);
+  // a different item still goes out
+  const other = await execRemindMember("u-mama", { to: "علي", text: "هات عيش" }, p, NOW);
+  assert(other.startsWith("scheduled"), other);
+  // insisting sends it
+  await execRemindMember("u-mama", { to: "علي", text: "هات لبن", even_if_open: true }, p, NOW);
+  assertEquals(rows.length, 2);
+}));
+
+Deno.test("openErrandFor: whole-word match only, a failed read never blocks", () => {
+  assertEquals(openErrandFor("هات لبنة", [{ item: "لبن", to: null }]), null);
+  assertEquals(openErrandFor("هات لبن", [{ item: "لبن", to: null }])?.item, "لبن");
+  assertEquals(openErrandFor("هات لبن", []), null);
+});

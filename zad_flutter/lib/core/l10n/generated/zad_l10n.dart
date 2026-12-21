@@ -27674,6 +27674,222 @@ abstract class ZadL10n {
   /// **'أو صوّر رف المطبخ'**
   String get pantryStarterShelf;
 
+  /// Accept a family request
+  ///
+  /// In ar, this message translates to:
+  /// **'هعملها'**
+  String get errandAccept;
+
+  /// Decline a family request
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هقدر'**
+  String get errandDecline;
+
+  /// Report that the requested item was bought
+  ///
+  /// In ar, this message translates to:
+  /// **'جبته'**
+  String get errandBought;
+
+  /// Approve paying from the house budget
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق'**
+  String get errandApprove;
+
+  /// Refuse paying from the house budget
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ'**
+  String get errandReject;
+
+  /// Status of a request nobody answered yet
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني رد'**
+  String get errandStWaiting;
+
+  /// Status of an accepted request
+  ///
+  /// In ar, this message translates to:
+  /// **'هيجيبها'**
+  String get errandStAccepted;
+
+  /// Status of a request whose house money awaits approval
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني موافقة على فلوس البيت'**
+  String get errandStAwaitApproval;
+
+  /// Status of a bought request
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجاب ✓'**
+  String get errandStDone;
+
+  /// Status of a request everyone declined
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش قدر'**
+  String get errandStDeclined;
+
+  /// Status when the house budget payment was refused
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوس البيت اترفضت، ادفع من جيبك'**
+  String get errandStApprovalDeclined;
+
+  /// Approver line: who wants house money and how much
+  ///
+  /// In ar, this message translates to:
+  /// **'{who} هيدفع {amount} من فلوس البيت'**
+  String errandApproveAsk(String who, String amount);
+
+  /// Amount field of the bought sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get errandAmount;
+
+  /// Item field of the bought sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف'**
+  String get errandItem;
+
+  /// Paid personally
+  ///
+  /// In ar, this message translates to:
+  /// **'من جيبي'**
+  String get errandOwn;
+
+  /// Paid from the house budget
+  ///
+  /// In ar, this message translates to:
+  /// **'من فلوس البيت'**
+  String get errandHouse;
+
+  /// Submit the bought sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get errandSubmit;
+
+  /// Shown when an errand action fails
+  ///
+  /// In ar, this message translates to:
+  /// **'ماحصلش، جرّب تاني'**
+  String get errandFailed;
+
+  /// Runner: the item is not available
+  ///
+  /// In ar, this message translates to:
+  /// **'مش لاقيه'**
+  String get errandUnavailable;
+
+  /// Optional alternative text
+  ///
+  /// In ar, this message translates to:
+  /// **'بديل (لو فيه)'**
+  String get errandAltHint;
+
+  /// Status: alternative proposed
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني رده على البديل'**
+  String get errandStAltProposed;
+
+  /// Status: alternative accepted
+  ///
+  /// In ar, this message translates to:
+  /// **'وافق على البديل، هيجيبه'**
+  String get errandStAltAccepted;
+
+  /// Status: closed, item not available
+  ///
+  /// In ar, this message translates to:
+  /// **'مش موجود'**
+  String get errandStUnavailable;
+
+  /// Status: request expired
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش رد والطلب انتهى'**
+  String get errandStExpired;
+
+  /// Requester: the alternative the runner found
+  ///
+  /// In ar, this message translates to:
+  /// **'لقى بدله: {alt}'**
+  String errandAltAsk(String alt);
+
+  /// Accept the alternative
+  ///
+  /// In ar, this message translates to:
+  /// **'ماشي'**
+  String get errandAltYes;
+
+  /// Refuse the alternative
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ'**
+  String get errandAltNo;
+
+  /// Validation: amount
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغ أكبر من صفر وأقل من مليون'**
+  String get errandErrAmount;
+
+  /// Validation: item
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الصنف'**
+  String get errandErrItem;
+
+  /// Reason no_house_money_holder
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حد مسؤول عن فلوس البيت، ادفع من جيبك'**
+  String get errandErrNoHouseMoney;
+
+  /// Reason not_accepted
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب مش في مرحلة تسمح بكده دلوقتي'**
+  String get errandErrNotAccepted;
+
+  /// Reason minor
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مش متاح للأطفال'**
+  String get errandErrMinor;
+
+  /// Reasons store_down/purchase_failed
+  ///
+  /// In ar, this message translates to:
+  /// **'الشرا ماكملش، مفيش حاجة اتخصمت، جرّب تاني'**
+  String get errandErrStore;
+
+  /// Reason invalid_input
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات مش مظبوطة، راجعها'**
+  String get errandErrInvalid;
+
+  /// Reason not_found
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب مابقاش موجود'**
+  String get errandErrNotFound;
+
+  /// Reason offline
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نت، جرّب تاني'**
+  String get errandErrOffline;
+
   /// No description provided for @zadLookTitle.
   ///
   /// In ar, this message translates to:
