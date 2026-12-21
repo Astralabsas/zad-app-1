@@ -763,7 +763,8 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       return await setNativeTimer(sb, userId, input);
 
     case "plan_occasion": {
-      const person = String(input?.person ?? "").trim().slice(0, 60);
+      const kind0 = OCCASION_KINDS.find((k) => k === input?.kind);
+      const person = String(input?.person ?? "").trim().slice(0, 60) || (kind0 ? "البيت" : "");
       if (!person) return "مرفوض: person ناقص. اسأل العميل المناسبة بتاعة مين.";
       const n = Number(input?.budget);
       const [rows, partners] = await Promise.all([loadOccasions(sb, userId), supabaseRelayPort(sb).partners(userId)]);
