@@ -115,12 +115,12 @@ export function supabaseCoParentPort(sb: SupabaseClient): CoParentPort {
       return data === true;
     },
     async coparentHome(userId) {
-      const { data: me } = await sb.from("family_members").select("family_id,role,member_kind,birth_year,child_mode,alias")
+      const { data: me } = await sb.from("family_members").select("family_id,role,member_kind,birth_year,alias")
         .eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
-      const m = me as { family_id?: string; role?: string | null; member_kind?: string | null; birth_year?: number | null; child_mode?: boolean | null; alias?: string | null } | null;
+      const m = me as { family_id?: string; role?: string | null; member_kind?: string | null; birth_year?: number | null; alias?: string | null } | null;
       if (!m?.family_id) return null;
       const fam = m.family_id;
-      const sender: MeshMember = { userId, memberId: "", alias: m.alias ?? null, role: m.role ?? null, chatId: null, familyId: fam, memberKind: kind(m.member_kind), birthYear: m.birth_year ?? null, childMode: m.child_mode ?? null };
+      const sender: MeshMember = { userId, memberId: "", alias: m.alias ?? null, role: m.role ?? null, chatId: null, familyId: fam, memberKind: kind(m.member_kind), birthYear: m.birth_year ?? null };
       const { data: cc } = await sb.from("zad_custody_children").select("id,link_id,family_a,family_b,a_member_id,a_name,b_member_id,b_name")
         .or(`family_a.eq.${fam},family_b.eq.${fam}`);
       const children = (cc ?? []) as Array<{ id: string; link_id: string; family_a: string; family_b: string; a_member_id: string | null; a_name: string | null; b_member_id: string | null; b_name: string | null }>;
@@ -150,11 +150,11 @@ export function supabaseCoParentPort(sb: SupabaseClient): CoParentPort {
           person = persons.find((p) => p.kind === "child" && p.linked_user_id === null && key != null && p.name_key === key);
         }
         if (!person) continue;
-        const { data: ad } = await sb.from("family_members").select("user_id,member_id:id,role,member_kind,birth_year,child_mode,alias")
+        const { data: ad } = await sb.from("family_members").select("user_id,member_id:id,role,member_kind,birth_year,alias")
           .eq("family_id", otherFam).in("role", caregiver).not("user_id", "is", null);
-        const parents = ((ad ?? []) as Array<{ user_id: string; member_id: string; role: string | null; member_kind: string | null; birth_year: number | null; child_mode?: boolean | null; alias: string | null }>)
+        const parents = ((ad ?? []) as Array<{ user_id: string; member_id: string; role: string | null; member_kind: string | null; birth_year: number | null; alias: string | null }>)
           .filter((a) => a.member_kind !== "child" && a.member_kind !== "teen")
-          .map((a): MeshMember => ({ userId: a.user_id, memberId: a.member_id, alias: a.alias, role: a.role, chatId: null, familyId: otherFam, memberKind: kind(a.member_kind), birthYear: a.birth_year, childMode: a.child_mode ?? null }));
+          .map((a): MeshMember => ({ userId: a.user_id, memberId: a.member_id, alias: a.alias, role: a.role, chatId: null, familyId: otherFam, memberKind: kind(a.member_kind), birthYear: a.birth_year }));
         out.push({ personId: person.id, name: person.display_name, parents });
       }
       return { sender, kids: out };
