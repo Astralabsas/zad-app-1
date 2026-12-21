@@ -226,6 +226,7 @@ import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } fro
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
 import { manasikStep } from "./manasikGuide.ts";
 import { forcedIntentTool, forcedReply } from "./forcedIntent.ts";
+import { CONFLICT_REPLY, rememberOutcome } from "../_shared/rememberOutcome.ts";
 import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
 import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
 import { judgeHybrid, judgeLayered } from "./orMeasure.ts";
@@ -2996,6 +2997,7 @@ async function handleAgentTurnInLane(
   const groqSystem = groqSystemFor(chatSnap, chatSnap.dialect_hint_text) + promptParts.purchase;
 
   const executed: Array<{ tool: string; ok: boolean; summary: string; undo_id?: string }> = [];
+  let lastRemember: string | null = null;
   // م٤.٢: نتايج أدوات المحرك في اللفة دي (engineGuard.ts).
   const engineOutputs: EngineOutput[] = [];
   // أوامر واجهة التطبيق (app_command) — بتترجع للكلاينت عشان ZadViewModel يفتح الشاشة/
@@ -3248,6 +3250,7 @@ async function handleAgentTurnInLane(
 
       const mutationsBefore = ctx.mutationCount;
       const result = await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
+      if (call.name === "remember") lastRemember = result;
       // `executed` = كتابات حقيقية بس — القراءة (web_search، find_nearby_stores…) نتيجتها
       // للموديل ومكانها toolResults تحت. شوف receipts.ts.
       if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore)) {
@@ -3509,7 +3512,9 @@ async function handleAgentTurnInLane(
     executed.length === 0 && proposals.length === 0 && unbackedRelayClaim(said.message, reply, priorAssistantText(history))) {
     reply = relayProblem ?? RELAY_NOT_SENT_REPLY;
   }
-  if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = WRITE_NOT_DONE_REPLY;
+  // «افتكر إن…» وremember قالت «متعارضة»: ماتخزنش حاجة، فالرد «اتعملت» كدب (فحص الإنتاج ٢١/١٢). اسأل أنهي الصح.
+  if (executed.length === 0 && proposals.length === 0 && lastRemember !== null && rememberOutcome(lastRemember) === "conflict") reply = CONFLICT_REPLY;
+  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = WRITE_NOT_DONE_REPLY;
   // F4: «عدلت» من غير كتابة = كذب. فيه كارت مستني ⇒ الرد من الكارت؛ طلب تعديل/مسح من غير أي كتابة ⇒ «لسه».
   if (proposals.length > 0 && claimsMoneyDone(reply)) {
     reply = proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool));
