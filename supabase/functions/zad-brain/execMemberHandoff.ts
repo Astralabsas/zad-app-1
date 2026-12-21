@@ -4,6 +4,8 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type AgentHandoffRecord, buildCaretakerBindQuestion, buildMemberAgentHandoff, familyMeshEnabled, type HandoffDomain, type MeshMember } from "../_shared/familyAgentMesh.ts";
+import { calmGate } from "../_shared/calmGate.ts";
+import { parseErrandCallback } from "../_shared/errandTelegram.ts";
 import { isSurprise, RELAY_TEXT_MAX, spoilsSurprise } from "./execFamilyRelay.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
@@ -165,7 +167,8 @@ export interface HandoffDeliveryPort {
   recipientClock(userId: string): Promise<{ tz: string; quiet(nowMs: number): boolean }>;
   senderName(userId: string): Promise<string | null>;
   /** للمستلم لوحده: "sent" أو "held" (السقف مسكه لملخص المساء) أو "none" (ولا قناة وصلت). */
-  send(userId: string, title: string, body: string): Promise<"sent" | "held" | "none">;
+  /** errandId: بيتحط تحت الرسالة زرارين هعملها/مش هقدر على تليجرام (طلبات errand بس). */
+  send(userId: string, title: string, body: string, errandId?: string): Promise<"sent" | "held" | "none">;
 }
 
 export interface HandoffRunSummary { delivered: number; deferred: number; expired: number; failed: number }
@@ -190,6 +193,9 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
     if (!text || (isAlarm ? nowMs >= eventMs : nowMs - eventMs > HANDOFF_STALE_MS)) { await port.expire(h.id); out.expired++; continue; }
     const clock = await port.recipientClock(h.to_user_id);
     if (h.respects_quiet_hours && clock.quiet(nowMs)) { out.deferred++; continue; }
+    // الهدوء (calmGate) على الـerrand بس: الطلب مش بيتشال، لو مش وقته بيستنى الدورة الجاية.
+    // shortcut: مفيش عدّاد يومي للتسليمات، فالسقف 99 وsentToday 0 (مالوش أثر)، ومفيش إشارة تكرار فـsameTopicLast6h=false؛ نربطهم لو اتضاف عدّاد.
+    if (isErrand && calmGate({ priority: "normal", quiet: h.respects_quiet_hours && clock.quiet(nowMs), sentToday: 0, dailyCap: 99, sameTopicLast6h: false }) !== "now") { out.deferred++; continue; }
     if (!await port.claim(h.id, new Date(nowMs).toISOString())) continue;
     try {
       const from = await port.senderName(h.from_user_id);
@@ -201,7 +207,7 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
         : isAlarm
         ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} عايز يظبط لك منبه`, `${body}. رد على زاد بنعم أو لأ: مش هيتظبط من غير موافقتك.`)
         : isErrand
-        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} محتاج منك حاجة`, `${body}. رد على زاد: هتقدر؟`)
+        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} محتاج منك حاجة`, `${body}. رد على زاد: هتقدر؟`, h.id)
         : await port.send(h.to_user_id, from ? `تذكير من ${from}` : "تذكير من العيلة", body);
       if (r === "none") { await port.release(h.id); out.failed++; } else out.delivered++;
     } catch (e) {
@@ -248,10 +254,10 @@ export function supabaseDeliveryPort(sb: SupabaseClient): HandoffDeliveryPort {
       const { data } = await sb.from("family_members").select("alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
       return (data as { alias?: string | null } | null)?.alias ?? null;
     },
-    async send(userId, title, body) {
+    async send(userId, title, body, errandId) {
       const pushed = await pushToDevice(sb, userId, title, body, undefined, false, { critical: false });
       if (pushed === "capped") return "held";
-      const tg = await pushToTelegram(userId, title, body);
+      const tg = await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, errandId);
       return pushed === "sent" || tg === "delivered" ? "sent" : "none";
     },
   };
@@ -359,6 +365,14 @@ export async function execAnswerMemberRequest(userId: string, input: any, port: 
   if (!await port.settle(id, userId, "delivered", "declined")) return "الطلب ده اتقفل قبل كده.";
   await port.notify(row.from_user_id, `${me ?? "حد من العيلة"} مش هيقدر`, `${message}. تحب تطلبها من حد تاني؟`);
   return "declined: قولتله إنك مش هتقدر.";
+}
+
+/** ضغطة زرار errand على تليجرام: null لو الـdata مش بتاعتنا. الـuserId لازم يجي من الشات المربوط، والملكية بتتشيّك في port.get. */
+export async function answerErrandCallback(data: string, userId: string, port: RequestAnswerPort): Promise<string | null> {
+  const cb = parseErrandCallback(data);
+  if (!cb) return null;
+  const r = await execAnswerMemberRequest(userId, cb, port);
+  return r.replace(/^(accepted|declined): /, "");
 }
 
 export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort {

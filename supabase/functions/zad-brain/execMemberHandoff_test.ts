@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import {
-  type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execRemindMember, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow,
+  answerErrandCallback, type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execRemindMember, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow,
 } from "./execMemberHandoff.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -107,6 +107,7 @@ Deno.test("someone from another household is never reachable", () => withMesh("1
 function delivery(rows: DueHandoff[], o: { quiet?: boolean; send?: "sent" | "held" | "none" | "throw" } = {}) {
   const state = new Map(rows.map((r) => [r.id, "pending"]));
   const sent: Array<[string, string, string]> = [];
+  const errandIds: Array<string | undefined> = [];
   const p: HandoffDeliveryPort = {
     pending: async () => rows.filter((r) => state.get(r.id) === "pending"),
     claim: async (id) => { if (state.get(id) !== "pending") return false; state.set(id, "delivered"); return true; },
@@ -114,9 +115,9 @@ function delivery(rows: DueHandoff[], o: { quiet?: boolean; send?: "sent" | "hel
     expire: async (id) => { state.set(id, "expired"); },
     recipientClock: async () => ({ tz: "Africa/Cairo", quiet: () => o.quiet ?? false }),
     senderName: async () => "ماما",
-    send: async (u, t, b) => { if (o.send === "throw") throw new Error("x"); sent.push([u, t, b]); return o.send ?? "sent"; },
+    send: async (u, t, b, e) => { if (o.send === "throw") throw new Error("x"); sent.push([u, t, b]); errandIds.push(e); return o.send ?? "sent"; },
   };
-  return { p, state, sent };
+  return { p, state, sent, errandIds };
 }
 const due = (over: Partial<DueHandoff> = {}): DueHandoff => ({
   id: "h1", from_user_id: "u-mama", to_user_id: "u-ahmed", created_at: "2026-12-19T08:00:00Z", respects_quiet_hours: true,
@@ -416,3 +417,25 @@ Deno.test("answer member request: wrong id, already closed, mesh off", async () 
     assertStringIncludes(await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: true }, a.p), "مرفوض");
   });
 });
+
+Deno.test("errand delivery attaches the keyboard id; reminder delivery does not", async () => {
+  const d = delivery([due({ id: "e1", handoff_kind: "errand", payload: { message: "هات لبن", deliver_at: "2026-12-19T09:00:00Z" } }), due({ id: "r1" })]);
+  await deliverDueHandoffs(d.p, NOW);
+  assertEquals(d.errandIds, ["e1", undefined]);
+});
+
+Deno.test("errand in quiet hours stays pending (calmGate digest), never dropped", async () => {
+  const d = delivery([due({ id: "e1", handoff_kind: "errand", respects_quiet_hours: true, payload: { message: "هات لبن", deliver_at: "2026-12-19T09:00:00Z" } })], { quiet: true });
+  const r = await deliverDueHandoffs(d.p, NOW);
+  assertEquals([r.deferred, r.delivered, d.state.get("e1")], [1, 0, "pending"]);
+});
+
+Deno.test("errand callback: right chat user answers; wrong user and malformed data do nothing", () => withMesh("1", async () => {
+  const a = requestAnswers();
+  assertEquals(await answerErrandCallback("zz:1", "u-ahmed", a.p), null);
+  assertEquals(await answerErrandCallback("er:req-1:x", "u-ahmed", a.p), null);
+  assertStringIncludes(String(await answerErrandCallback("er:req-1:a", "u-ali", a.p)), "مفيش طلب");
+  assertEquals(a.row.status, "delivered");
+  assertStringIncludes(String(await answerErrandCallback("er:req-1:a", "u-ahmed", a.p)), "هتعملها");
+  assertEquals(a.row.status, "accepted");
+}));
