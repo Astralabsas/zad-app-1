@@ -16606,6 +16606,21 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get zadLookLiving => 'بيت حي';
+
+  @override
+  String get savedCardTitle => 'زاد وفّرلك الشهر ده';
+
+  @override
+  String get savedReasonCheaperPrice => 'لقينا سعر أرخص';
+
+  @override
+  String get savedReasonAvoidedWaste => 'منعنا هدر';
+
+  @override
+  String get savedReasonCancelledSub => 'اشتراك اتلغى';
+
+  @override
+  String get savedReasonAvoidedDuplicate => 'منعنا تكرار';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -24428,4 +24443,19 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get zadLookLiving => 'بيت حي';
+
+  @override
+  String get savedCardTitle => 'زاد وفّر لك هذا الشهر';
+
+  @override
+  String get savedReasonCheaperPrice => 'لقينا سعر أرخص';
+
+  @override
+  String get savedReasonAvoidedWaste => 'منعنا هدر';
+
+  @override
+  String get savedReasonCancelledSub => 'اشتراك تم إلغاؤه';
+
+  @override
+  String get savedReasonAvoidedDuplicate => 'منعنا تكرار';
 }

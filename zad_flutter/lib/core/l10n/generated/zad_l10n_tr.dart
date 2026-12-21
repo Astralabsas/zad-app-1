@@ -16819,4 +16819,19 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get zadLookLiving => 'Canlı ev';
+
+  @override
+  String get savedCardTitle => 'Zad bu ay sana tasarruf ettirdi';
+
+  @override
+  String get savedReasonCheaperPrice => 'Daha ucuz fiyat bulundu';
+
+  @override
+  String get savedReasonAvoidedWaste => 'İsraf önlendi';
+
+  @override
+  String get savedReasonCancelledSub => 'Abonelik iptal edildi';
+
+  @override
+  String get savedReasonAvoidedDuplicate => 'Yinelenen ödeme önlendi';
 }

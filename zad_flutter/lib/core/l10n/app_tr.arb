@@ -5184,5 +5184,10 @@
   "zadLookTitle": "Zad görünümü",
   "zadLookCalm": "Sakin",
   "zadLookLuxe": "Lüks",
-  "zadLookLiving": "Canlı ev"
+  "zadLookLiving": "Canlı ev",
+  "savedCardTitle": "Zad bu ay sana tasarruf ettirdi",
+  "savedReasonCheaperPrice": "Daha ucuz fiyat bulundu",
+  "savedReasonAvoidedWaste": "İsraf önlendi",
+  "savedReasonCancelledSub": "Abonelik iptal edildi",
+  "savedReasonAvoidedDuplicate": "Yinelenen ödeme önlendi"
 }

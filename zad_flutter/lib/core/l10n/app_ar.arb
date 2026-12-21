@@ -15398,5 +15398,10 @@
   "zadLookTitle": "شكل زاد",
   "zadLookCalm": "هادي",
   "zadLookLuxe": "فاخر",
-  "zadLookLiving": "بيت حي"
+  "zadLookLiving": "بيت حي",
+  "savedCardTitle": "زاد وفّرلك الشهر ده",
+  "savedReasonCheaperPrice": "لقينا سعر أرخص",
+  "savedReasonAvoidedWaste": "منعنا هدر",
+  "savedReasonCancelledSub": "اشتراك اتلغى",
+  "savedReasonAvoidedDuplicate": "منعنا تكرار"
 }
