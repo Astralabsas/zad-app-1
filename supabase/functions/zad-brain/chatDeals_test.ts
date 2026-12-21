@@ -61,18 +61,30 @@ const ONE = "https://onelink.shein.com/60/67x9gydalfpz?ismg_ol=4TYBWTPjnSB_01_KO
 const shein = (title: string, url = ONE, code: string | null = null): SheinOfferRow =>
   ({ title, affiliate_url: url, coupon_code: code, category: "fashion_home" });
 const SHEIN = [
-  shein("فستان صيفي مشجر"), shein("طقم ولادي أطفال قطن"), shein("مفارش سرير ٦ قطع"),
+  shein("فستان صيفي مشجر"), shein("طقم ولادي أطفال قطن", "https://onelink.shein.com/60/kids1"), shein("مفارش سرير ٦ قطع", "https://onelink.shein.com/60/home1"),
   shein("بلوزة", "https://ar.shein.com/p-1.html?aff_id=4559428113"), // not a dashboard link
 ];
 
 Deno.test("find_deals: SHEIN answers fashion, kids and home — not groceries, not another store", () => {
   assertEquals(matchSheinOffers(SHEIN, "", "لبس أطفال").map((o) => o.title)[0], "طقم ولادي أطفال قطن");
   assertEquals(matchSheinOffers(SHEIN, "شي ان", "").length, 3);
-  assertEquals(matchSheinOffers(SHEIN, "", "").length, 3);
+  assertEquals(matchSheinOffers(SHEIN, "", ""), []);
   assertEquals(matchSheinOffers(SHEIN, "", "زيت"), []);
   assertEquals(matchSheinOffers(SHEIN, "كارفور", "فستان"), []);
   // A link that is not SHEIN's dashboard link never reaches the customer.
   assert(!matchSheinOffers(SHEIN, "shein", "").some((o) => o.affiliate_url.includes("aff_id")));
+});
+
+Deno.test("SHEIN board: duplicate links shown once", () => {
+  const rows = [
+    shein("Title 1", ONE),
+    shein("Title 2", ONE),
+    shein("Title 3", "https://onelink.shein.com/60/other"),
+  ];
+  const result = matchSheinOffers(rows, "shein", "");
+  assertEquals(result.length, 2);
+  const urls = result.map((r) => r.affiliate_url.trim());
+  assertEquals(urls.length, new Set(urls).size);
 });
 
 Deno.test("find_deals: a SHEIN link goes out letter for letter, with the commission said and no referral code", () => {
@@ -140,4 +152,8 @@ Deno.test("find_deals: the stored KFC menu-site row never reaches the answer; a 
   const answer = (rows: unknown[]) => findChatDeals(fake({ zad_users: [{ country: "EG" }], zad_deals: rows }), "u", "كنتاكي", "");
   assert(!(await answer([kfc])).includes("بطاطس زنجر"));
   assertStringIncludes(await answer([{ ...kfc, source_kind: "flyer" }]), "بطاطس زنجر");
+});
+
+Deno.test("find_deals: a general ask with nothing tied to the user says so plainly", () => {
+  assertStringIncludes(describeChatDeals({ deals: [], codes: [], shein: matchSheinOffers(SHEIN, "", "") }, "", ""), "مفيش عروض");
 });

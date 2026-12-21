@@ -888,7 +888,7 @@ export function unbackedWriteClaim(message: string, reply: string): boolean {
 export function rejectedWriteNote(
   reply: string,
   executed: ReadonlyArray<{ tool: string; summary: string }>,
-  rejections: ReadonlyArray<{ tool: string; input?: unknown }>,
+  rejections: ReadonlyArray<{ tool: string; input?: unknown; reason?: string }>,
 ): string | null {
   const said = normalize(reply);
   if (ADMITS_FAILURE.test(said)) return null;
@@ -900,6 +900,8 @@ export function rejectedWriteNote(
     const key = normalize(raw.trim()).replace(/^ال/, "");
     if (!said.includes(key)) continue;
     if (executed.some((e) => e.tool === r.tool && normalize(e.summary).includes(key))) continue;
+    // «الصنف موجود — استخدم update_inventory_qty» والموديل عمل كده فعلاً = اتعمل (تجربة تيليجرام ٢١/١٢).
+    if (r.reason?.includes("update_inventory_qty") && executed.some((e) => e.tool === "update_inventory_qty")) continue;
     if (!names.includes(raw.trim())) names.push(raw.trim());
   }
   return names.length ? `⚠️ بس ${names.map((n) => `«${n}»`).join(" و")} ماتعملش — ابعتهولي تاني.` : null;
