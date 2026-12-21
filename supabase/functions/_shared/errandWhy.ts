@@ -1,3 +1,5 @@
+import { outcomeWhy } from "./outcomeWhy.ts";
+
 export interface RunnerCandidate {
   userId: string;
   alias: string | null;
@@ -9,6 +11,7 @@ export interface RunnerCandidate {
   doneLast7d: number; // errands finished in the last 7 days (fairness)
   declinedSameItem30d: number; // times this person declined an errand for the same item in 30 days
   prefersNotErrands?: boolean; // person said they prefer not to get errands
+  outcome?: { offered: number; accepted: number; done: number; medianMinutesToDone: number | null }; // real zad_errand_log outcomes, last 30 days
   holdsDomain?: boolean; // holds the household responsibility for this errand's domain (zad_family_responsibilities)
 }
 
@@ -61,7 +64,8 @@ export function pickRunner(
       cand.declinedSameItem30d * 4 +
       (cand.prefersNotErrands ? 5 : 0) -
       (passesNearWithin6h ? 6 : 0) -
-      (cand.holdsDomain ? 5 : 0);
+      (cand.holdsDomain ? 5 : 0) -
+      (cand.outcome && outcomeWhy("x", cand.outcome) ? 2 : 0);
 
     return {
       cand,
@@ -98,6 +102,8 @@ export function pickRunner(
     why = `طريق ${alias} جنب المحل الساعة ${timeStr}، فمش مشوار زيادة`;
   } else if (winner.cand.holdsDomain) {
     why = `المشتريات دي مسؤولية ${alias} في البيت`;
+  } else if (winner.cand.outcome && outcomeWhy(alias, winner.cand.outcome)) {
+    why = outcomeWhy(alias, winner.cand.outcome)!;
   } else {
     const minOpenErrands = Math.min(...scored.map((s) => s.cand.openErrands));
     if (winner.cand.openErrands === minOpenErrands) {
