@@ -27931,6 +27931,36 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'بيت حي'**
   String get zadLookLiving;
+
+  /// No description provided for @savedCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد وفّرلك الشهر ده'**
+  String get savedCardTitle;
+
+  /// No description provided for @savedReasonCheaperPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقينا سعر أرخص'**
+  String get savedReasonCheaperPrice;
+
+  /// No description provided for @savedReasonAvoidedWaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'منعنا هدر'**
+  String get savedReasonAvoidedWaste;
+
+  /// No description provided for @savedReasonCancelledSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراك اتلغى'**
+  String get savedReasonCancelledSub;
+
+  /// No description provided for @savedReasonAvoidedDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'منعنا تكرار'**
+  String get savedReasonAvoidedDuplicate;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

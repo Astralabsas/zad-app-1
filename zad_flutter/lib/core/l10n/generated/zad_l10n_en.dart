@@ -16880,4 +16880,19 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get zadLookLiving => 'Living home';
+
+  @override
+  String get savedCardTitle => 'Zad saved you this month';
+
+  @override
+  String get savedReasonCheaperPrice => 'Cheaper price found';
+
+  @override
+  String get savedReasonAvoidedWaste => 'Waste avoided';
+
+  @override
+  String get savedReasonCancelledSub => 'Subscription cancelled';
+
+  @override
+  String get savedReasonAvoidedDuplicate => 'Duplicate avoided';
 }

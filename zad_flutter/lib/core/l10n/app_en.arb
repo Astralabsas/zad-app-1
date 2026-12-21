@@ -7204,5 +7204,10 @@
   "zadLookTitle": "Zad look",
   "zadLookCalm": "Calm",
   "zadLookLuxe": "Luxe",
-  "zadLookLiving": "Living home"
+  "zadLookLiving": "Living home",
+  "savedCardTitle": "Zad saved you this month",
+  "savedReasonCheaperPrice": "Cheaper price found",
+  "savedReasonAvoidedWaste": "Waste avoided",
+  "savedReasonCancelledSub": "Subscription cancelled",
+  "savedReasonAvoidedDuplicate": "Duplicate avoided"
 }

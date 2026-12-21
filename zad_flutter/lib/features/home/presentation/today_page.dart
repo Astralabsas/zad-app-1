@@ -37,6 +37,7 @@ import 'package:zad/features/home/presentation/occasion_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/features/home/presentation/rescue_plan_card.dart';
+import 'package:zad/features/home/presentation/saved_card_slot.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
@@ -145,6 +146,7 @@ class TodayPage extends ConsumerWidget {
           _block(const HomeOfflineBanner()),
           _block(const HomeNowCard()),
           _block(const HomeFigures()),
+          _block(const SavedCardSlot()),
           TodayRanked(cards: ranked),
           if (!ref.watch(zadStatusChildProvider))
             _block(const ErrandInboxBlock()),
