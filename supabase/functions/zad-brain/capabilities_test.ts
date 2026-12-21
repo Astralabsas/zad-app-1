@@ -1,11 +1,17 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
-import { capabilities, capabilityLine } from "./capabilities.ts";
+import { capabilities, capabilityLine, EXTERNAL_TOOLS } from "./capabilities.ts";
+import { TOOLS } from "./toolDefs.ts";
+import { toolsForChannel } from "./capabilities.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import { MUTATING_TOOLS, CHILD_BLOCKED_TOOLS } from "./validators.ts";
 
 Deno.test("capabilities: length equals CHAT_TOOLS.length and names are unique", () => {
   const caps = capabilities();
-  assertEquals(caps.length, CHAT_TOOLS.length);
+  const chatNames = CHAT_TOOLS.map((t) => t.name);
+  // Every chat tool and every toolDefs tool has exactly one registry entry, and nothing else does.
+  const expected = new Set([...chatNames, ...TOOLS.map((t) => t.name)]);
+  assertEquals(new Set(caps.map((c) => c.name)), expected);
+  assertEquals(caps.length, expected.size);
 
   const names = caps.map((c) => c.name);
   const uniqueNames = new Set(names);
@@ -59,6 +65,21 @@ Deno.test("capabilityLine: formats correctly", () => {
     writes: true,
     childAllowed: false,
     where: ["app"] as const,
+    cost: "free" as const,
   };
   assertEquals(capabilityLine(cap), "x: y [كتابة، مش للأطفال]");
+});
+
+Deno.test("toolsForChannel: telegram keeps chat tools, cron keeps background tools", () => {
+  const tg = toolsForChannel(CHAT_TOOLS, "telegram").map((t) => t.name);
+  assertEquals(tg.length, CHAT_TOOLS.length);
+  assert(tg.includes("remember"));
+  assert(toolsForChannel(TOOLS, "cron").some((t) => t.name === "emit_insight"));
+  assertEquals(toolsForChannel(CHAT_TOOLS, "app").length, CHAT_TOOLS.length);
+});
+
+Deno.test("capabilities: cost is external only for listed tools, and every listed tool exists", () => {
+  const caps = capabilities();
+  for (const n of EXTERNAL_TOOLS) assertEquals(caps.find((c) => c.name === n)?.cost, "external", n);
+  assertEquals(caps.filter((c) => c.cost === "external").length, EXTERNAL_TOOLS.length);
 });
