@@ -12,6 +12,7 @@ import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/navigation/zad_screens.dart' show ZadScreens;
 import 'package:zad/shared/proposals/domain/transaction_proposal.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Builds a slot that takes nothing.
 typedef SlotBuilder = Widget Function();
@@ -26,6 +27,13 @@ abstract final class ZadSlots {
       _noSeasonLayer;
 
   static Widget _noSeasonLayer({required bool dark}) => const SizedBox.shrink();
+
+  /// The sister-sections strip under a world's title (home feature): the
+  /// other sections of the same room, one tap away. Bound in
+  /// `app/wiring/screens_wiring.dart`.
+  static Widget Function(ZadWorld world) worldSisters = _noSisters;
+
+  static Widget _noSisters(ZadWorld world) => const SizedBox.shrink();
 
   // ── affiliate
   /// One affiliate product.

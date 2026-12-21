@@ -226,7 +226,8 @@ void main() {
     tester,
   ) async {
     await pump(tester, _view(), live: _moved);
-    expect(find.text('أسعار النهارده'), findsOneWidget);
+    // The title and the sister strip's current chip.
+    expect(find.text('أسعار النهارده'), findsNWidgets(2));
     expect(find.text('دهب ٢١ طالع'), findsOneWidget);
   });
 

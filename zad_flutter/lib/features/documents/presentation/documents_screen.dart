@@ -269,6 +269,7 @@ class DocumentsWorld extends StatelessWidget {
     return ZadScrollAwayScope(
       child: ZadWorldScaffold(
         world: ZadWorld.docs,
+        sisters: true,
         eyebrow: sorted.isEmpty ? null : l.docsEyebrowCount(sorted.length),
         title: l.worldLabelDocs,
         stateLine: nearest == null

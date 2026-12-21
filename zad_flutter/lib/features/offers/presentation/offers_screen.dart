@@ -144,6 +144,7 @@ class OffersWorld extends StatelessWidget {
     const padding = EdgeInsets.symmetric(horizontal: ZadSpacing.gutter);
     return ZadWorldScaffold(
       world: ZadWorld.offers,
+      sisters: true,
       eyebrow: liveMine.isEmpty ? null : l.offersEyebrowMine(liveMine.length),
       title: l.worldLabelOffers,
       // Empty says so once, in the state below, not again up here.

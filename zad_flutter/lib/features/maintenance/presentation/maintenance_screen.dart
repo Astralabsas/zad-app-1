@@ -395,6 +395,7 @@ class MaintenanceWorld extends StatelessWidget {
     return ZadScrollAwayScope(
       child: ZadWorldScaffold(
         world: ZadWorld.maint,
+        sisters: true,
         eyebrow: items.isEmpty ? null : l.maintEyebrowCount(items.length),
         title: l.worldLabelMaint,
         stateLine: state,

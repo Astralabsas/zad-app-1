@@ -472,6 +472,14 @@ final List<ZadSection> zadHomeSections = <ZadSection>[
     if (s.onHome) s,
 ];
 
+/// The section a world page belongs to, or null (the sister strip's key).
+ZadSection? sectionOfWorld(ZadWorld w) {
+  for (final s in zadSections) {
+    if (_sectionArt[s.id]?.$2 == w) return s;
+  }
+  return null;
+}
+
 /// A section's coloured picture: its own, else the one Home's tile draws.
 ZadIconArt? sectionArtOf(ZadSection s) => s.art ?? _sectionArt[s.id]?.$1;
 
