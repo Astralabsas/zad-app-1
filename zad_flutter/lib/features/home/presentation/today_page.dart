@@ -31,6 +31,7 @@ import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_tour_button.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
+import 'package:zad/features/home/presentation/occasion_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/features/home/presentation/rescue_plan_card.dart';
@@ -155,6 +156,7 @@ class TodayPage extends ConsumerWidget {
           _block(const GroceryPurchasePromptHost()),
           _block(const InventoryCheckInSlot()),
           _block(const BirthdayCelebration()),
+          _block(const OccasionCardSlot()),
           _block(const TripCardSlot()),
           _block(const HomeTodayCard(skipNow: true)),
           _block(const HomeFamilyStrip()),
