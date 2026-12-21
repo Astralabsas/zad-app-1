@@ -92,11 +92,12 @@ export function pickRunner(
       timeZone: tz,
     }).format(new Date(winner.cand.passesNearShopAtIso));
 
-    why = `${alias} معدّي جنب المحل الساعة ${timeStr}، فمش مشوار زيادة`;
+    // صيغة من غير تذكير ولا تأنيث: الاسم مابيقولش النوع.
+    why = `طريق ${alias} جنب المحل الساعة ${timeStr}، فمش مشوار زيادة`;
   } else {
     const minOpenErrands = Math.min(...scored.map((s) => s.cand.openErrands));
     if (winner.cand.openErrands === minOpenErrands) {
-      why = `${alias} عنده أقل طلبات مفتوحة (${winner.cand.openErrands})`;
+      why = `طلبات ${alias} المفتوحة هي الأقل (${winner.cand.openErrands})`;
     } else {
       why = `${alias} الأنسب دلوقتي عشان الطلبات تتوزع بالعدل`;
     }

@@ -506,7 +506,7 @@ Deno.test("unnamed errand: fairest adult is picked, reply carries the why, the c
   assertEquals(rows.length, 1);
   assertEquals(rows[0].to_user_id, "u-sara");
   assertEquals(rows[0].handoff_kind, "errand");
-  assertStringIncludes(r, "سارة عنده أقل طلبات مفتوحة (0)");
+  assertStringIncludes(r, "طلبات سارة المفتوحة هي الأقل (0)");
   // only a child + the sender: nobody to pick
   const only = port({ members: [mama, ahmed] });
   assert((await execRemindMember("u-mama", { text: "هات لبن" }, only.p, NOW)).startsWith("no_partner"));

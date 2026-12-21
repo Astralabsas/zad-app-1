@@ -495,7 +495,8 @@ export interface ErrandExpiryPort extends Pick<RequestAnswerPort, "name" | "noti
 /** بيقفل المشاوير المنتهية مرة واحدة ويقول للي طلب. التنبيه (nudge) متأجل: مفيش حقل بيسجّل وقته على الصف. */
 export async function expireStaleErrands(port: ErrandExpiryPort, nowMs = Date.now()): Promise<{ expired: number }> {
   let expired = 0;
-  for (const e of await port.open(50, new Date(nowMs - 3_600_000).toISOString())) {
+  // ٥٠٠ مش ٥٠: الأقدم الأول، فمشوار عاجل ممكن يستخبى ورا ٥٠ عادي لسه مانتهوش.
+  for (const e of await port.open(500, new Date(nowMs - 3_600_000).toISOString())) {
     const alias = await port.name(e.to_user_id);
     // shortcut: nudge مش بيتبعت لأن مفيش حقل nudged على الصف؛ نضيفه ونبعت التنبيه لما الحقل يتعمل.
     const step = expiryStep({ status: e.status, createdIso: e.created_at, urgent: e.payload?.urgent === true, toAlias: alias }, new Date(nowMs).toISOString());
