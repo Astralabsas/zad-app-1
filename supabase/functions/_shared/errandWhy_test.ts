@@ -195,3 +195,15 @@ Deno.test("tie by input order", () => {
   assert(res !== null);
   assertEquals(res.userId, "u1");
 });
+
+Deno.test("pickRunner: the domain holder wins a tie and the why cites the responsibility", () => {
+  const cands = [
+    { ...baseCand, userId: "u1", alias: "سارة", openErrands: 0 },
+    { ...baseCand, userId: "u2", alias: "عمر", openErrands: 1, holdsDomain: true },
+  ];
+  const res = pickRunner(cands, "sender", nowIso)!;
+  assertEquals(res.userId, "u2");
+  assertEquals(res.why, "المشتريات دي مسؤولية عمر في البيت");
+  // a minor holding the domain is still never picked
+  assertEquals(pickRunner([{ ...cands[1], isMinor: true }], "sender", nowIso), null);
+});

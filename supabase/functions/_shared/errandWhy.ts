@@ -9,6 +9,7 @@ export interface RunnerCandidate {
   doneLast7d: number; // errands finished in the last 7 days (fairness)
   declinedSameItem30d: number; // times this person declined an errand for the same item in 30 days
   prefersNotErrands?: boolean; // person said they prefer not to get errands
+  holdsDomain?: boolean; // holds the household responsibility for this errand's domain (zad_family_responsibilities)
 }
 
 export interface RunnerPick {
@@ -59,7 +60,8 @@ export function pickRunner(
       cand.doneLast7d * 1 +
       cand.declinedSameItem30d * 4 +
       (cand.prefersNotErrands ? 5 : 0) -
-      (passesNearWithin6h ? 6 : 0);
+      (passesNearWithin6h ? 6 : 0) -
+      (cand.holdsDomain ? 5 : 0);
 
     return {
       cand,
@@ -94,6 +96,8 @@ export function pickRunner(
 
     // صيغة من غير تذكير ولا تأنيث: الاسم مابيقولش النوع.
     why = `طريق ${alias} جنب المحل الساعة ${timeStr}، فمش مشوار زيادة`;
+  } else if (winner.cand.holdsDomain) {
+    why = `المشتريات دي مسؤولية ${alias} في البيت`;
   } else {
     const minOpenErrands = Math.min(...scored.map((s) => s.cand.openErrands));
     if (winner.cand.openErrands === minOpenErrands) {

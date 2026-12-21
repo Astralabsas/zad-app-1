@@ -31,7 +31,7 @@ export interface HandoffPort {
   /** مخزن البيت. null = القراية فشلت (ساعتها الطلب بيتبعت عادي). */
   pantry?(userId: string): Promise<PantryRow[] | null>;
   /** أعداد العدل لكل فرد (مفتوح، خلّص آخر ٧ أيام، رفض نفس الصنف ٣٠ يوم). ناقص = أصفار. */
-  runnerStats?(familyId: string, userIds: string[], item: string): Promise<Record<string, { open: number; doneLast7d: number; declinedSameItem30d: number }>>;
+  runnerStats?(familyId: string, userIds: string[], item: string, respDomain: string): Promise<Record<string, { open: number; doneLast7d: number; declinedSameItem30d: number; holds?: boolean }>>;
 }
 
 /** صنف في المخزن اسمه جوه نص الطلب وكميته فوق حده (أو فوق ١): «عندكم كفاية». */
@@ -103,12 +103,13 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
     // الغامض بيختار من المرشحين بس؛ من غير اسم بيختار من أعضاء البيت (الطفل مابيتختارش أبداً، والمرسل برا).
     const pool = (built.reason === "ambiguous_target" ? built.candidates ?? [] : home.members)
       .filter((m) => m.userId !== userId && m.alias);
-    const stats = await port.runnerStats?.(home.sender.familyId ?? "", pool.map((m) => m.userId), text) ?? {};
+    const stats = await port.runnerStats?.(home.sender.familyId ?? "", pool.map((m) => m.userId), text, domain === "medical" ? "medicine" : "groceries") ?? {};
     const pick = pickRunner(pool.map((m) => ({
       userId: m.userId, alias: m.alias, isMinor: isMinorMeshMember(m), canRun: true,
       // shortcut: مفيش بيانات مسار بموافقة، فـpassesNearShopAtIso دايماً null؛ نملاه لما الموافقة والمسار يتبنوا.
       passesNearShopAtIso: null,
       openErrands: stats[m.userId]?.open ?? 0, doneLast7d: stats[m.userId]?.doneLast7d ?? 0, declinedSameItem30d: stats[m.userId]?.declinedSameItem30d ?? 0,
+      holdsDomain: stats[m.userId]?.holds === true,
     })), userId, new Date(nowMs).toISOString(), ERRAND_TZ);
     const picked = pick && pool.find((m) => m.userId === pick.userId);
     if (picked) { built = build([picked], picked.alias!); why = pick.why; to = picked.alias!; }
@@ -173,11 +174,16 @@ export function supabaseHandoffPort(sb: SupabaseClient): HandoffPort {
         .or(householdFilter(userId, family)).limit(500);
       return error ? null : (data as PantryRow[]);
     },
-    async runnerStats(familyId, userIds, item) {
+    async runnerStats(familyId, userIds, item, respDomain) {
       const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
       const { data } = await sb.from("zad_agent_handoffs").select("to_user_id,status,done_at,payload")
         .eq("family_id", familyId).eq("handoff_kind", "errand").in("to_user_id", userIds).or(`status.eq.accepted,created_at.gte.${since}`).limit(500);
-      const out: Record<string, { open: number; doneLast7d: number; declinedSameItem30d: number }> = {};
+      const out: Record<string, { open: number; doneLast7d: number; declinedSameItem30d: number; holds?: boolean }> = {};
+      // مسؤولية البيت كله عن المجال (مش عن شخص)، سارية ومش ملغية.
+      const { data: resp } = await sb.from("zad_family_responsibilities").select("user_id")
+        .eq("family_id", familyId).eq("domain", respDomain).is("subject_user", null).is("revoked_at", null)
+        .or(`ends_at.is.null,ends_at.gt.${new Date().toISOString()}`).in("user_id", userIds);
+      for (const r of (resp ?? []) as Array<{ user_id: string }>) (out[r.user_id] ??= { open: 0, doneLast7d: 0, declinedSameItem30d: 0 }).holds = true;
       const week = Date.now() - 7 * 86_400_000;
       for (const r of (data ?? []) as Array<{ to_user_id: string; status: string; done_at: string | null; payload: { message?: string } }>) {
         const o = out[r.to_user_id] ??= { open: 0, doneLast7d: 0, declinedSameItem30d: 0 };
