@@ -20740,6 +20740,10 @@ class ZadL10nArSa extends ZadL10nAr {
       'ما فيه شي يتحسب للحين. أول مهمة تبدأ الإنجاز.';
 
   @override
+  String get profileChildModeNeedsConsent =>
+      'هذا الشخص بالغ، ولازم هو بنفسه يوافق على وضع الطفل.';
+
+  @override
   String get familyAddResponsible =>
       'لما يدخل بالكود، بتتسجّل أنت اللي دعيته وتصير مسؤول عنه، ونوعه وعمره بينحفظون معاه تلقائي.';
 
