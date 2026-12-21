@@ -1,5 +1,5 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
-import { capabilities, capabilityLine } from "./capabilities.ts";
+import { capabilities, capabilityLine, EXTERNAL_TOOLS } from "./capabilities.ts";
 import { TOOLS } from "./toolDefs.ts";
 import { toolsForChannel } from "./capabilities.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
@@ -65,6 +65,7 @@ Deno.test("capabilityLine: formats correctly", () => {
     writes: true,
     childAllowed: false,
     where: ["app"] as const,
+    cost: "free" as const,
   };
   assertEquals(capabilityLine(cap), "x: y [كتابة، مش للأطفال]");
 });
@@ -75,4 +76,10 @@ Deno.test("toolsForChannel: telegram keeps chat tools, cron keeps background too
   assert(tg.includes("remember"));
   assert(toolsForChannel(TOOLS, "cron").some((t) => t.name === "emit_insight"));
   assertEquals(toolsForChannel(CHAT_TOOLS, "app").length, CHAT_TOOLS.length);
+});
+
+Deno.test("capabilities: cost is external only for listed tools, and every listed tool exists", () => {
+  const caps = capabilities();
+  for (const n of EXTERNAL_TOOLS) assertEquals(caps.find((c) => c.name === n)?.cost, "external", n);
+  assertEquals(caps.filter((c) => c.cost === "external").length, EXTERNAL_TOOLS.length);
 });

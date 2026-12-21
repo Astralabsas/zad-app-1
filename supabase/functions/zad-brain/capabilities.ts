@@ -8,7 +8,15 @@ export interface Capability {
   writes: boolean;
   childAllowed: boolean;
   where: readonly Channel[];
+  /** "free": our own DB only. "external": calls an outside service (quota or money per call). */
+  cost: "free" | "external";
 }
+
+// shortcut: hand-kept list of tools that call outside services; upgrade to a per-tool flag in the tool defs if it drifts.
+export const EXTERNAL_TOOLS: readonly string[] = [
+  "web_search", "check_price_online", "weather_forecast", "gold_price", "fetch_current_exchange_rate",
+  "find_nearby_stores", "medicine_price", "compare_travel",
+];
 
 export type Channel = "app" | "telegram" | "cron";
 
@@ -49,6 +57,7 @@ export function capabilities(): Capability[] {
         ...(chat.has(name) ? ["app", "telegram"] : []),
         ...(cron.has(name) ? ["cron"] : []),
       ] as Channel[],
+      cost: EXTERNAL_TOOLS.includes(name) ? "external" : "free",
     };
   });
 }
@@ -59,7 +68,8 @@ export function capabilities(): Capability[] {
 export function capabilityLine(c: Capability): string {
   const type = c.writes ? "كتابة" : "قراءة";
   const child = c.childAllowed ? "" : "، مش للأطفال";
-  return `${c.name}: ${c.when} [${type}${child}]`;
+  const cost = c.cost === "external" ? "، خدمة برّه" : "";
+  return `${c.name}: ${c.when} [${type}${child}${cost}]`;
 }
 
 /** Keeps only the tools the registry offers on this channel. A tool missing from the registry is dropped. */
