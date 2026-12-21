@@ -16690,6 +16690,24 @@ class ZadL10nEn extends ZadL10n {
   String get familyNoneJoin => 'I have an invite code';
 
   @override
+  String get budgetCardToday => 'Today';
+
+  @override
+  String get budgetCardSpent => 'Spent';
+
+  @override
+  String get budgetCardReserved => 'Reserved';
+
+  @override
+  String get budgetCardDaysLeft => 'Days left';
+
+  @override
+  String get budgetCardLog => 'Log expense';
+
+  @override
+  String get budgetCardDetails => 'Details';
+
+  @override
   String get allSectionsTitle => 'All sections';
 
   @override

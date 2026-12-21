@@ -27578,6 +27578,42 @@ abstract class ZadL10n {
   /// **'عندي كود دعوة'**
   String get familyNoneJoin;
 
+  /// Lg9v budget card on Home.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get budgetCardToday;
+
+  /// Lg9v budget card on Home.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف'**
+  String get budgetCardSpent;
+
+  /// Lg9v budget card on Home.
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز'**
+  String get budgetCardReserved;
+
+  /// Lg9v budget card on Home.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم فاضل'**
+  String get budgetCardDaysLeft;
+
+  /// Lg9v budget card on Home.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل مصروف'**
+  String get budgetCardLog;
+
+  /// Lg9v budget card on Home.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get budgetCardDetails;
+
   /// No description provided for @allSectionsTitle.
   ///
   /// In ar, this message translates to:
