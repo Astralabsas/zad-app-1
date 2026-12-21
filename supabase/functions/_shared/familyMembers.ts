@@ -5,6 +5,7 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { resolveKin } from "./kinship.ts";
+import { type FamilyScope, loadFamilyScope } from "./familyScope.ts";
 
 /** صلة القرابة (بعد normalizeForPerson في zad-brain/shared.ts) ⇐ household_role في ملف الفرد. */
 export const KIN_ROLES: Record<string, readonly string[]> = {
@@ -97,7 +98,7 @@ export function pickKinMember(forPerson: string | null, candidates: readonly Fam
 }
 
 /** أفراد عيلة اللي بيسجّل (غيره)، بدورهم واسمهم وهل وافقوا على متابعة الأدوية. */
-export async function familyMedicineCandidates(sb: SupabaseClient, senderId: string): Promise<FamilyCandidate[]> {
+export async function familyMedicineCandidates(sb: SupabaseClient, senderId: string, scopeIn?: FamilyScope): Promise<FamilyCandidate[]> {
   const { data: mine } = await sb.from("family_members").select("family_id").eq("user_id", senderId);
   const families = ((mine ?? []) as Array<{ family_id: string }>).map((m) => m.family_id);
   if (families.length === 0) return [];
@@ -138,9 +139,11 @@ export async function familyMedicineCandidates(sb: SupabaseClient, senderId: str
     list.push(h);
     householdByUser.set(uid, list);
   }
+  // الموافقة من بوابة القراية الواحدة (مرة واحدة للطلب)؛ فرد برا عيلة البيت الأساسية = غير موافق (fail closed).
+  const scope = scopeIn ?? await loadFamilyScope(sb, senderId);
   const out: FamilyCandidate[] = [];
   for (const id of ids) {
-    const { data: granted } = await sb.rpc("zad_family_share_granted", { p_viewer: senderId, p_owner: id, p_scope: "medicines" });
+    const granted = scope.grants(id, "medicines");
     const p = profileOf.get(id);
     const memberRow = rows.find((r) => r.user_id === id);
     const alias = memberRow?.alias ?? "";
@@ -160,7 +163,7 @@ export async function familyMedicineCandidates(sb: SupabaseClient, senderId: str
       memberId: memberRow?.id ?? null,
       role: p?.household_role ?? null,
       name: primaryName,
-      granted: granted === true,
+      granted,
       relation: rel?.relation ?? hhRel ?? null,
       label: rel?.label ?? null,
       ...(aliases.length ? { aliases } : {}),
@@ -185,10 +188,10 @@ const alias = (s: string) => s.trim().toLowerCase();
  * أفراد العيلة (حتى اللي ماوافقش: بالاسم) والأسماء اللي العميل سجّل لها قبل كده (دوا، ميعاد، أو مسؤول).
  * قايمة فاضية = مفيش غير العميل، فمفيش سؤال. القاصر: فاضية (مايشوفش غيره).
  */
-export async function medicineWhoOptions(sb: SupabaseClient, senderId: string): Promise<WhoOption[]> {
+export async function medicineWhoOptions(sb: SupabaseClient, senderId: string, scope?: FamilyScope): Promise<WhoOption[]> {
   const { data: me } = await sb.from("family_members").select("role").eq("user_id", senderId);
   if (((me ?? []) as Array<{ role: string | null }>).some((m) => m.role === "child")) return [];
-  const members = await familyMedicineCandidates(sb, senderId);
+  const members = await familyMedicineCandidates(sb, senderId, scope);
   const out: WhoOption[] = members
     .filter((m) => m.granted || m.name !== "فرد من العيلة")
     .map((m) => (m.granted ? { name: m.name, userId: m.userId } : { name: m.name }));

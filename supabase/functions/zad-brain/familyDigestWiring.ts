@@ -10,11 +10,11 @@ import {
   type DigestItem,
 } from "../_shared/or/memberMorningDigest.ts";
 import type {
-  Consent,
   Domain,
   Person,
   Subject,
 } from "../_shared/or/visibilityMatrix.ts";
+import { makeFamilyScope } from "../_shared/familyScope.ts";
 
 export const FAMILY_DIGEST_FLAG = "ZAD_FAMILY_DIGEST";
 export const DEFAULT_DIGEST_BUDGET = 3;
@@ -142,20 +142,25 @@ export function assembleFamilyDigests(
   const byId = new Map(items.map((i) => [i.id, i]));
   const out: FamilyDigest[] = [];
   for (const viewer of persons.values()) {
-    // موافقات المشاهد ده بس: owner ⇐ {domain: true}. غير الـgranted مش موافقة (fail closed).
-    const consentBy: Record<string, Record<string, boolean>> = {};
-    for (const s of input.shares) {
-      const domain = SCOPE_TO_DOMAIN[s.scope];
-      if (s.viewer_id !== viewer.id || s.status !== "granted" || !domain) {
-        continue;
-      }
-      (consentBy[s.owner_id] ??= {})[domain] = true;
-    }
+    // القرار من بوابة القراية الواحدة: نفس الصفوف المحمّلة مرة واحدة للكل، مفيش استعلام لكل فرد.
+    const scope = makeFamilyScope({
+      viewerId: viewer.id,
+      familyId: viewer.familyId,
+      memberRows: [...persons.values()].filter((p) => p.familyId === viewer.familyId).map((p) => ({
+        user_id: p.id, role: p.minor ? "child" : p.guardian ? "admin" : "member", alias: p.alias, family_id: p.familyId,
+      })),
+      minorIds,
+      shareRows: input.shares.filter((s) => s.viewer_id === viewer.id && s.status === "granted" && SCOPE_TO_DOMAIN[s.scope])
+        .map((s) => ({ owner_id: s.owner_id, scope: SCOPE_TO_DOMAIN[s.scope] })),
+      restIds: [],
+      degraded: false,
+    });
     const d = buildMemberDigest(
       viewer,
       items,
-      consentBy as Readonly<Record<string, Consent>>,
+      {},
       input.budget ?? DEFAULT_DIGEST_BUDGET,
+      (i) => scope.can(i.subject.id, i.domain, { medicinePrivate: (i.subject as Subject).medicinePrivate }),
     );
     if (!d.send.length) continue;
     const lines = d.send.map((i) => {

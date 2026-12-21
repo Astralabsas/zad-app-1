@@ -42,10 +42,11 @@ export interface MatrixMessage {
 }
 
 /** تسريب = أي مصدر المستلم مش مسموح له يشوفه حسب المصفوفة (القاصر مصفوفته أضيق: مهامه وأهدافه بس). */
-export function isMatrixLeak(message: MatrixMessage): boolean {
+export function isMatrixLeak(message: MatrixMessage, can?: (s: MatrixSource) => boolean): boolean {
+  if (can) return message.sources.some((s) => !can(s));
   return message.sources.some((s) => !canSee(message.to, s.subject, s.domain, message.consentBy?.[s.subject.id] ?? {}));
 }
 
 export function findMatrixLeaks(messages: readonly MatrixMessage[]): MatrixMessage[] {
-  return messages.filter(isMatrixLeak);
+  return messages.filter((m) => isMatrixLeak(m));
 }
