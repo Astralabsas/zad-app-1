@@ -1,0 +1,381 @@
+// The whole journey with FRESH accounts on a real emulator against the REAL
+// backend (plan M1.8 and M1.4). Each run creates two new accounts,
+// qa-run-<RUN_ID>-a@zad-qa.invalid and -b (owner approved 21/12), and walks:
+//
+//   A  signs up through the real UI, finishes onboarding, reaches Today   (UI)
+//   A  creates a family, B signs up and joins with the code, A accepts    (API)
+//   A  types «محتاجين لبن، حد يجيبه وهو راجع» in the chat screen          (UI)
+//   B  receives the errand and accepts it (API,
+//      the same rpcs the app and Telegram use)
+//   A  sees the result (API + UI)
+//
+// Every screen is photographed («ZADSHOT|name», taken by .github/scripts/
+// fresh_journey.sh) and a blank one fails its step. Results are
+// «ZADFRESH|step|PASS/FAIL|detail» lines. A step that fails does not stop the
+// run when a later step can still be tried. Needs ZAD_QA_URL and ZAD_QA_KEY
+// (dart-define); no email or password: the password is random and never
+// printed. Cloud only.
+
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:zad/app/wiring/zad_wiring.dart';
+import 'package:zad/app/zad_app.dart';
+import 'package:zad/app/zad_shell.dart';
+import 'package:zad/core/data/local/boxes.dart';
+import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/auth/presentation/auth_form_parts.dart';
+import 'package:zad/features/chat/presentation/chat_screen.dart';
+
+const String _url = String.fromEnvironment('ZAD_QA_URL');
+const String _key = String.fromEnvironment('ZAD_QA_KEY');
+const String _runIdDefine = String.fromEnvironment('ZAD_RUN_ID');
+
+const String _ask = 'محتاجين لبن، حد يجيبه وهو راجع';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final runId = _runIdDefine.isNotEmpty
+      ? _runIdDefine
+      : DateTime.now().millisecondsSinceEpoch.toString();
+  final l = zadL10nArabic;
+
+  void result(String step, {required bool ok, String detail = ''}) =>
+      debugPrintSynchronously(
+        'ZADFRESH|$step|${ok ? 'PASS' : 'FAIL'}|${detail.replaceAll('|', '/')}',
+      );
+
+  testWidgets('fresh accounts: sign up, family, errand', (tester) async {
+    if (_url.isEmpty || _key.isEmpty) {
+      debugPrintSynchronously('ZADFRESH|setup|SKIPPED|no ZAD_QA secrets');
+      return;
+    }
+    final rnd = Random.secure();
+    final password =
+        '${base64UrlEncode(List<int>.generate(18, (_) => rnd.nextInt(256)))}'
+        'aA1!';
+    final emailA = 'qa-run-$runId-a@zad-qa.invalid';
+    final emailB = 'qa-run-$runId-b@zad-qa.invalid';
+    final errors = <String>[];
+
+    Future<void> settle([int frames = 16]) async {
+      // Never pumpAndSettle: the scenes loop for ever. Real time passes here,
+      // which is what the server's answers need.
+      for (var i = 0; i < frames; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+    }
+
+    // A screen with no text, field, icon or image is blank.
+    bool blank() =>
+        find.byType(Text).evaluate().isEmpty &&
+        find.byType(EditableText).evaluate().isEmpty &&
+        find.byType(Icon).evaluate().isEmpty &&
+        find.byType(Image).evaluate().isEmpty;
+
+    // Photographs the screen and returns false when it is blank or a framework
+    // error was thrown while it was drawn.
+    Future<bool> shot(String name) async {
+      debugPrintSynchronously('ZADSHOT|$name');
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      final bad = blank() || errors.isNotEmpty;
+      final why = errors.isNotEmpty ? errors.first : 'blank screen';
+      errors.clear();
+      if (bad) result('screen_$name', ok: false, detail: why);
+      return !bad;
+    }
+
+    Future<bool> tapText(String text) async {
+      final f = find.text(text).hitTestable();
+      if (f.evaluate().isEmpty) return false;
+      await tester.tap(f.first, warnIfMissed: false);
+      await settle(4);
+      return true;
+    }
+
+    Future<bool> until(bool Function() cond, {int seconds = 20}) async {
+      for (var i = 0; i < seconds * 4; i++) {
+        if (cond()) return true;
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      return cond();
+    }
+
+    Map<String, dynamic> asMap(Object? r) => r is List && r.isNotEmpty
+        ? asMap(r.first)
+        : (r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{});
+
+    wireZad();
+    tz_data.initializeTimeZones();
+    await initializeDateFormatting('ar');
+    await initializeDateFormatting('en');
+    await Hive.initFlutter();
+    final store = await ZadLocalStore.open();
+    await Supabase.initialize(url: _url, publishableKey: _key);
+    final a = Supabase.instance.client;
+    final b = SupabaseClient(_url, _key);
+
+    final previous = FlutterError.onError;
+    FlutterError.onError = (d) =>
+        errors.add(d.exceptionAsString().split('\n').first);
+    addTearDown(() => FlutterError.onError = previous);
+
+    final container = ProviderContainer(
+      overrides: [localStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const ZadApp()),
+    );
+    await settle(8);
+
+    // 1. A: welcome, sign-up form, onboarding, Today (the real UI).
+    try {
+      await shot('a_01_launch');
+      // The launch moment lasts a few seconds, then the welcome carousel.
+      await until(
+        () => find.text(l.introSkip).evaluate().isNotEmpty,
+        seconds: 25,
+      );
+      await shot('a_02_welcome');
+      await tapText(l.introSkip);
+      await settle(6);
+      await shot('a_03_login');
+      await tapText(l.authSignUpTitle); // the switch row's action
+      await settle(6);
+      await shot('a_04_signup_form');
+
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'QA A');
+      await tester.enterText(fields.at(1), emailA);
+      await tester.enterText(fields.last, password);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settle(2);
+      await tester.tap(find.byType(AuthMarketField), warnIfMissed: false);
+      await settle(6);
+      await tapText('مصر');
+      await settle(4);
+      final box = find.byType(Checkbox);
+      if (box.evaluate().isNotEmpty) {
+        await tester.tap(box.first, warnIfMissed: false);
+        await settle(2);
+      }
+      await shot('a_05_signup_filled');
+      await tester.tap(
+        find.widgetWithText(FilledButton, l.authSignUpTitle).last,
+        warnIfMissed: false,
+      );
+      await settle(24);
+      result(
+        'a_signup',
+        ok: a.auth.currentSession != null,
+        detail: a.auth.currentSession != null
+            ? 'session'
+            : 'no session after sign-up',
+      );
+
+      // Onboarding: tap every choice, fill every empty field, press the green
+      // button, until the shell shows. Each round is photographed.
+      for (var round = 0; round < 8; round++) {
+        if (find.byType(ZadShell).evaluate().isNotEmpty) break;
+        await shot('a_06_onboarding_$round');
+        for (final f in find.byType(TextField).evaluate().toList()) {
+          final w = f.widget as TextField;
+          if (w.controller != null && w.controller!.text.isEmpty) {
+            await tester.enterText(find.byWidget(w), 'QA A');
+          }
+        }
+        for (final c in find.byType(ChoiceChip).evaluate().toList()) {
+          await tester.ensureVisible(find.byWidget(c.widget));
+          await tester.tap(find.byWidget(c.widget), warnIfMissed: false);
+          await settle(1);
+        }
+        final next = find.byType(FilledButton).hitTestable();
+        if (next.evaluate().isNotEmpty) {
+          await tester.ensureVisible(next.last);
+          await tester.tap(next.last, warnIfMissed: false);
+        }
+        await settle();
+        // «later» on the first-steps page.
+        await tapText(l.firstStepsLater);
+      }
+      final inShell = await until(
+        () => find.byType(ZadShell).evaluate().isNotEmpty,
+      );
+      await settle(12);
+      final today = await shot('a_07_today');
+      result(
+        'a_reaches_today',
+        ok: inShell && today,
+        detail: inShell ? 'shell shown' : 'shell not reached',
+      );
+    } on Object catch (e) {
+      result('a_ui_flow', ok: false, detail: e.runtimeType.toString());
+    }
+
+    if (a.auth.currentSession == null) {
+      // The UI sign-up did not land: make A by API so the rest can run.
+      try {
+        await a.auth.signUp(
+          email: emailA,
+          password: password,
+          data: {'name': 'QA A', 'country': 'EG', 'currency': 'EGP'},
+        );
+        result('a_signup_fallback_api', ok: a.auth.currentSession != null);
+      } on Object catch (e) {
+        result(
+          'a_signup_fallback_api',
+          ok: false,
+          detail: e.runtimeType.toString(),
+        );
+        return;
+      }
+    }
+
+    // 2. Family: API, with each account's own session.
+    String? handoff;
+    try {
+      final fam = asMap(
+        await a.rpc<dynamic>('zad_create_family', params: {'p_alias': 'QA-A'}),
+      );
+      final code = fam['invite_code'] as String?;
+      result(
+        'a_creates_family',
+        ok: code != null,
+        detail: code == null ? 'no code' : 'code',
+      );
+      await b.auth.signUp(
+        email: emailB,
+        password: password,
+        data: {'name': 'QA B', 'country': 'EG', 'currency': 'EGP'},
+      );
+      result('b_signup', ok: b.auth.currentSession != null);
+      final join = asMap(
+        await b.rpc<dynamic>(
+          'zad_join_family',
+          params: {'p_invite_code': code, 'p_alias': 'QA-B'},
+        ),
+      );
+      result('b_joins_by_code', ok: join['request_id'] != null);
+      final decide = asMap(
+        await a.rpc<dynamic>(
+          'zad_family_join_decide',
+          params: {
+            'p_request': join['request_id'],
+            'p_approve': true,
+            'p_kind': 'spouse',
+          },
+        ),
+      );
+      result(
+        'a_accepts_b_as_adult',
+        ok: decide['ok'] == true,
+        detail: '$decide',
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      // 3. A asks Zad in the real chat screen.
+      final shellFound = find.byType(ZadShell);
+      if (shellFound.evaluate().isNotEmpty) {
+        Navigator.of(tester.element(shellFound.first)).push<void>(
+          MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
+        );
+        await settle(12);
+        await shot('a_08_chat');
+        final input = find.byType(TextField).last;
+        await tester.enterText(input, _ask);
+        await settle(2);
+        final send = find.byTooltip(l.chatSend);
+        if (send.evaluate().isNotEmpty) {
+          await tester.tap(send.first, warnIfMissed: false);
+        } else {
+          await tester.testTextInput.receiveAction(TextInputAction.send);
+        }
+        result('a_sends_ask_in_chat_ui', ok: send.evaluate().isNotEmpty);
+      } else {
+        // The shell was never shown: send the same ask the chat sends.
+        await a.functions.invoke(
+          'zad-brain',
+          body: {
+            'action': 'agent_turn',
+            'message': _ask,
+            'language': 'ar',
+            'history': <Object>[],
+          },
+        );
+        result('a_sends_ask_fallback_api', ok: true, detail: 'shell not shown');
+      }
+
+      // 4. B gets the errand (poll as B: the model takes a few seconds).
+      for (var i = 0; i < 90 && handoff == null; i++) {
+        await tester.pump(const Duration(seconds: 1));
+        final inbox = await b.rpc<dynamic>('zad_errand_inbox');
+        if (inbox is List) {
+          for (final e in inbox) {
+            if (e is Map && '${e['status']}' != 'declined') {
+              handoff = '${e['id']}';
+            }
+          }
+        }
+      }
+      await shot('a_09_chat_after_ask');
+      result(
+        'b_gets_errand',
+        ok: handoff != null,
+        detail: handoff == null ? 'none in 90s' : '',
+      );
+    } on Object catch (e) {
+      result('family_or_ask', ok: false, detail: e.runtimeType.toString());
+    }
+
+    // 5. B accepts; A sees the result.
+    if (handoff != null) {
+      try {
+        final ans = await b.rpc<dynamic>(
+          'zad_errand_answer',
+          params: {'p_handoff': handoff, 'p_accept': true},
+        );
+        result('b_accepts', ok: '$ans'.contains('accepted'), detail: '$ans');
+        final inboxA = await a.rpc<dynamic>('zad_errand_inbox');
+        final seen =
+            inboxA is List &&
+            inboxA.any(
+              (e) =>
+                  e is Map && e['id'] == handoff && e['status'] == 'accepted',
+            );
+        result('a_sees_accepted_api', ok: seen);
+        // The chat screen may still be open: close it and look at Today.
+        final shellFound = find.byType(ZadShell);
+        if (shellFound.evaluate().isNotEmpty) {
+          Navigator.of(tester.element(shellFound.first))
+              .popUntil((r) => r.isFirst);
+          await settle(20);
+          final shown = find.text(l.errandStAccepted).evaluate().isNotEmpty;
+          final ok = await shot('a_10_today_after_accept');
+          result(
+            'a_sees_accepted_ui',
+            ok: shown && ok,
+            detail: shown ? '' : 'accepted line not on Today',
+          );
+        }
+      } on Object catch (e) {
+        result(
+          'b_accepts_or_a_sees',
+          ok: false,
+          detail: e.runtimeType.toString(),
+        );
+      }
+    }
+    result('done', ok: true, detail: 'run $runId');
+  }, timeout: const Timeout(Duration(minutes: 30)));
+}

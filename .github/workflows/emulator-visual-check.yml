@@ -140,6 +140,37 @@ jobs:
           if-no-files-found: warn
           retention-days: 5
 
+      # Two NEW accounts on @zad-qa.invalid per run (owner approved 21/12):
+      # sign-up, family, the errand. Needs only URL and KEY. Never fails the job.
+      - name: Fresh-accounts journey on the emulator
+        if: ${{ !cancelled() && steps.qa.outputs.have == 'true' }}
+        timeout-minutes: 38
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ZAD_QA_URL: ${{ secrets.ZAD_QA_URL }}
+          ZAD_QA_KEY: ${{ secrets.ZAD_QA_KEY }}
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          ram-size: 3072M
+          heap-size: 512M
+          working-directory: zad_flutter
+          script: bash ../.github/scripts/fresh_journey.sh
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.qa.outputs.have == 'true' }}
+        with:
+          name: fresh-journey
+          path: |
+            zad_flutter/screenshots-fresh/
+            zad_flutter/diag-fresh/
+          if-no-files-found: warn
+          retention-days: 5
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
