@@ -253,11 +253,12 @@ Deno.test("E31: a rejected write the reply still claims is named", async () => {
 
 Deno.test("E31: quantity update after a rejected add is not called a failure", async () => {
   const { rejectedWriteNote } = await import("./specialists.ts");
-  const rejections = [{ tool: "add_inventory_item", input: { item_name: "لبن" } }];
+  const exists = [{ tool: "add_inventory_item", input: { item_name: "لبن" }, reason: "الصنف موجود بالفعل — استخدم update_inventory_qty عشان تعدّل كميته" }];
   const qty = [{ tool: "update_inventory_qty", summary: "اتعدلت الكمية، وبقى عندي تقدير تقريبي: حوالي 0.4 في اليوم (بيتظبط مع كل مرة)" }];
-  assertEquals(rejectedWriteNote("تسلمت، زودت ٢ لبن للمخزون.", qty, rejections), null);
-  const other = rejectedWriteNote("ضفت اللبن والعيش", [{ tool: "add_inventory_item", summary: "ضفت «عيش» للمخزن" }], rejections);
-  assert(other?.includes("لبن"), String(other));
-  const shop = rejectedWriteNote("ضفت اللبن", [{ tool: "add_shopping_item", summary: "اتضاف" }], rejections);
-  assert(shop?.includes("لبن"), String(shop));
+  assertEquals(rejectedWriteNote("تسلمت، زودت ٢ لبن للمخزون.", qty, exists), null);
+  // «زوّد العيش وضيف لبن»: العيش اتعدّل، واللبن اترفض لسبب تاني ⇒ لازم يتقال.
+  const cap = [{ tool: "add_inventory_item", input: { item_name: "لبن" }, reason: "وصلت لحد أقصى ١٠ أصناف في المرة" }];
+  assert(rejectedWriteNote("زودت العيش وضفت اللبن", qty, cap)?.includes("لبن"));
+  // اترفض لأنه موجود بس الموديل ماعدّلش الكمية ⇒ لازم يتقال.
+  assert(rejectedWriteNote("ضفت اللبن", [{ tool: "add_shopping_item", summary: "اتضاف" }], exists)?.includes("لبن"));
 });

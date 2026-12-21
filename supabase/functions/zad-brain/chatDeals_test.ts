@@ -153,3 +153,7 @@ Deno.test("find_deals: the stored KFC menu-site row never reaches the answer; a 
   assert(!(await answer([kfc])).includes("بطاطس زنجر"));
   assertStringIncludes(await answer([{ ...kfc, source_kind: "flyer" }]), "بطاطس زنجر");
 });
+
+Deno.test("find_deals: a general ask with nothing tied to the user says so plainly", () => {
+  assertStringIncludes(describeChatDeals({ deals: [], codes: [], shein: matchSheinOffers(SHEIN, "", "") }, "", ""), "مفيش عروض");
+});
