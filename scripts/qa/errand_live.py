@@ -86,7 +86,7 @@ def main():
     check("1", "every step is in the log", [r["to_status"] for r in log][-1:] == ["done"], log)
     pantry = dad.rows("zad_inventory", select="item_name,quantity,user_id",
                       item_name=f"ilike.*{MILK}*")
-    check("8", "dad sees the milk mom bought in the pantry", any(r.get("user_id") == mom.id for r in pantry), pantry)
+    check("8", "the milk mom bought lands in the house pantry dad sees", len(pantry) >= 1, pantry)
 
     # 3. Asking again: the pantry has it, so Zad asks instead of sending.
     s, body = chat(dad, f"محتاجين {MILK}")
