@@ -95,4 +95,34 @@ void main() {
     expect(size.height, greaterThanOrEqualTo(44));
     expect(tester.takeException(), isNull);
   });
+
+  // Plan م١.١: the Today tab opens with its own greeting, no second title.
+  testWidgets('the Today header can drop the large title', (tester) async {
+    Future<void> pump({required bool large}) => tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          supportedLocales: ZadL10n.supportedLocales,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topCenter,
+              child: ZadTopHeader(
+                title: 'النهارده',
+                showLargeTitle: large,
+                onOpenDrawer: () {},
+                onNotifications: () {},
+                onAvatar: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await pump(large: true);
+    expect(find.text('النهارده'), findsNWidgets(2));
+    await pump(large: false);
+    expect(find.text('النهارده'), findsOneWidget); // only the folded bar label
+  });
 }
