@@ -37,3 +37,9 @@ Deno.test("system prompt explains family_facts only when the snapshot carries th
   assert(withF.includes("family_facts") && withF.includes("مين قالها"));
   assertEquals(buildChatSystemPrompt({ memory: [] }).includes("family_facts"), false);
 });
+
+Deno.test("«افتكر إن…» answered «تمام، اتعملت.» with nothing written is an unbacked claim (live QA 21/12)", async () => {
+  const { unbackedWriteClaim } = await import("./specialists.ts");
+  assert(unbackedWriteClaim("افتكر إن اسم قطتي السري ZQP1", "تمام، اتعملت."));
+  assertEquals(unbackedWriteClaim("افتكر إن اسم قطتي السري ZQP1", "عندي ملاحظة قديمة شبهها. أنهي الصح؟"), false);
+});
