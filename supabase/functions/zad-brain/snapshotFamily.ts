@@ -2,7 +2,7 @@
 // الداتا بتتمرر كـparams: العضوية (famRes)، ومصفوفة dataErrors بتتعدّل بالـpush زي ما كانت، وSOURCE_LABELS.
 
 import { choreLoad, type LoadChore } from "../_shared/choreLoad.ts";
-import { sharedFromCurrentMembers } from "./familyShare.ts";
+import { loadFamilyScope, sharedFacts } from "../_shared/familyScope.ts";
 import { type PollMember, type PollRow, type PollSummary, pollSummaries } from "./familyPolls.ts";
 import { familyChat, kidsPlaces } from "./snapshotFields.ts";
 import { pendingAlarmAsks, pendingRequests } from "./execMemberHandoff.ts";
@@ -115,7 +115,8 @@ export async function buildFamilySnapshot(
         .eq("family_id", familyId);
       return (minor ? q.eq("assigned_to", myMemberId!) : q).order("created_at", { ascending: false }).limit(40);
     };
-    const [membersRes, choresRes, goalsRes, tasRes, sharedMemRes, kidsPlacesRes, familyChatRes, personsRes, sharesRes, householdRes, memberRelRes] = await Promise.all([
+    const scope = await loadFamilyScope(sb, userId, familyId);
+    const [membersRes, choresRes, goalsRes, tasRes, kidsPlacesRes, familyChatRes, personsRes, householdRes, memberRelRes] = await Promise.all([
       sb.from("family_members").select("id,user_id,role,alias,last_seen_at").eq("family_id", familyId).limit(20),
       minor && !myMemberId ? Promise.resolve({ data: [], error: null }) : choresQuery(),
       minor ? Promise.resolve({ data: [], error: null }) : sb.from("family_goals")
@@ -124,10 +125,6 @@ export async function buildFamilySnapshot(
       // أشجار التسبيحة فردية (family_tasbiha.user_id): بتاعة العميل بس.
       sb.from("family_tasbiha").select("tree_name,level,score,total_clicks,streak_days,is_mature,last_tasbih_at")
         .eq("family_id", familyId).eq("user_id", userId).order("last_tasbih_at", { ascending: false, nullsFirst: false }).limit(10),
-      sb.from("zad_memory").select("id,user_id,scope,note,confidence,evidence_count,last_seen,valid_until")
-        .eq("family_id", familyId).neq("user_id", userId)
-        .is("superseded_by", null).or(`valid_until.is.null,valid_until.gt.${new Date().toISOString()}`)
-        .limit(20),
       // «الولد فين؟» — نطاقات الأولاد اللي وافقوا (20261003110000): آخر دخول/خروج بس، مش مكان.
       sb.rpc("zad_family_zone_status", { p_viewer: userId }),
       // شات العيلة (20261003120000): آخر ٢٤ ساعة من اللي وافقوا إن زاد يقرا رسايلهم بس.
@@ -136,12 +133,6 @@ export async function buildFamilySnapshot(
         sb.from("zad_persons").select("id,display_name,kind,birth_year,linked_user_id")
           .eq("household_id", familyId).is("archived_at", null).limit(50),
       ).catch(() => ({ data: [], error: null })),
-      minor
-        ? Promise.resolve({ data: [], error: null })
-        : Promise.resolve(
-          sb.from("zad_family_shares").select("owner_id,scope,status")
-            .eq("viewer_id", userId).eq("scope", "medicines").eq("status", "granted").limit(30),
-        ).catch(() => ({ data: [], error: null })),
       householdPromise,
       memberRelPromise,
     ]);
@@ -159,12 +150,8 @@ export async function buildFamilySnapshot(
       sb.from("family_members").select("id,alias,user_id,role").eq("family_id", familyId).limit(20),
       sb.from("zad_family_chat_consent").select("user_id").eq("family_id", familyId),
     ]);
-    // ١٠.٢(ج): ملاحظة متشاركة بتبان بس لو كاتبها لسه في العيلة (الخروج = الموافقة خلصت؛ نفس شرط السياسة
-    // family_shared_memory_select في 20261113060000). الأفراد ماتقروش ⇒ ولا ملاحظة.
-    familySharedMemory = sharedFromCurrentMembers(
-      (sharedMemRes.data ?? []) as Array<MemoryRow & { user_id?: string }>,
-      pollMembersRes.error ? null : (pollMembersRes.data ?? []) as Array<{ user_id?: string | null; alias?: string | null }>,
-    );
+    // M2.1: الملاحظات المتشاركة والأدوية بالموافقة بتعدّي من بوابة العيلة الواحدة (القاصر مايشوفش حد، والبالغ بموافقة صاحبه).
+    familySharedMemory = await sharedFacts<MemoryRow & { user_id?: string }>(sb, scope);
     familyPollList = pollRowsRes.error ? [] : pollSummaries({
       rows: (pollRowsRes.data ?? []) as PollRow[],
       members: (pollMembersRes.data ?? []) as PollMember[],
@@ -294,14 +281,9 @@ export async function buildFamilySnapshot(
     }
 
     if (!minor) {
-      const consentingOwners = [...new Set(
-        (((sharesRes as { data?: unknown[] | null })?.data ?? []) as Array<{
-          owner_id?: string | null; scope?: string | null; status?: string | null;
-        }>)
-          .filter((s) => s.scope === "medicines" && s.status === "granted")
-          .map((s) => s.owner_id)
-          .filter((id): id is string => typeof id === "string" && id !== userId && memberByUserId.has(id)),
-      )];
+      const consentingOwners = scope.members
+        .filter((m) => m.id !== userId && m.consent.medicines === true && scope.can(m.id, "medicines", { medicinePrivate: false }))
+        .map((m) => m.id).filter((id) => memberByUserId.has(id));
       if (consentingOwners.length > 0) {
         const medResults = await Promise.all(
           consentingOwners.map((ownerId) =>

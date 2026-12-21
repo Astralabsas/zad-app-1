@@ -48,3 +48,21 @@ Deno.test("family budget total is for adults only and never crosses families", (
   assertEquals(canSee(stranger, other, "budget_total"), false);
   assertEquals(canSee(stranger, other, "medicines"), false);
 });
+
+Deno.test("memory and schedule domains: memory open to adults only, schedule by consent, guardian sees child's, fail closed", () => {
+  const f = "fam";
+  const mum: Person = { id: "mum", minor: false, guardian: true, familyId: f };
+  const dad: Person = { id: "dad", minor: false, guardian: false, familyId: f };
+  const kid: Person = { id: "kid", minor: true, guardian: false, familyId: f };
+  const out: Person = { id: "x", minor: false, guardian: false, familyId: "other" };
+  assertEquals(canSee(dad, mum, "memory"), true);
+  assertEquals(canSee(out, mum, "memory"), false);
+  assertEquals(canSee(mum, kid, "memory"), false);
+  assertEquals(canSee(kid, mum, "memory"), false);
+  assertEquals(canSee(kid, kid, "memory"), false);
+  assertEquals(canSee(dad, mum, "schedule"), false);
+  assertEquals(canSee(dad, mum, "schedule", { schedule: true }), true);
+  assertEquals(canSee(mum, kid, "schedule"), true);
+  assertEquals(canSee(dad, kid, "schedule"), false);
+  assertEquals(canSee(kid, mum, "schedule", { schedule: true }), false);
+});

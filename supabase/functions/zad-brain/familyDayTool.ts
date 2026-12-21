@@ -5,6 +5,7 @@ import { buildMemberAgentHandoff, familyMeshEnabled, isMinorMeshMember, type Mes
 import { needsTwoOk, twoOkAbove, twoOkNote } from "../_shared/houseRules.ts";
 import type { FamilyOrProblem, FamilyOrTask, TaskAssignment } from "../_shared/familyOrOptimizer.ts";
 import { freeAdult, type Slot } from "../_shared/freeAdult.ts";
+import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { buildFamilyDay, type DayAppt, type DayDriver, type DayTrip } from "../_shared/or/familyDay.ts";
 import { clock, familyDayText } from "../_shared/or/familyDayText.ts";
@@ -128,13 +129,16 @@ const DOSE_MIN = 15;
  * 8.3: أوقات محمية من اللي متخزن أصلاً. المنادي: نومه وجرعاته هو. الأولاد: حصصهم، للـadmin بس (نفس صلاحية الجدول).
  * بالغ تاني: نومه بس، ولو هو وافق (share_rest_times)؛ جرعاته عمرها ما تتقرا. قراية فشلت = من غير أوقات، زي الأول.
  */
-async function protectedTimes(sb: SupabaseClient, userId: string, isAdmin: boolean, day: string, home: Home): Promise<Map<string, ProtectedLifeBlock[]>> {
+async function protectedTimes(sb: SupabaseClient, userId: string, day: string, home: Home): Promise<Map<string, ProtectedLifeBlock[]>> {
   const others = home.members.filter((m) => m.userId !== userId);
-  const kids = isAdmin ? others.filter(isMinorMeshMember) : [];
+  // M2.1: كل قراية لجدول حد تاني بتعدّي من بوابة العيلة (الأولاد لولي الأمر، البالغ بموافقته على أوقات الراحة).
+  const scope = await loadFamilyScope(sb, userId, home.sender.familyId ?? null);
+  const kids = others.filter((m) => isMinorMeshMember(m) && scope.can(m.userId, "schedule"));
+  const adultIds = others.filter((m) => !isMinorMeshMember(m) && scope.can(m.userId, "schedule")).map((m) => m.userId);
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay() || 7; // ISO زي الجدول
   const [mine, shared, meds, school] = await Promise.all([
     sb.from("zad_users").select("sleep_bed,sleep_wake").eq("id", userId).maybeSingle(),
-    sb.from("zad_users").select("id,sleep_bed,sleep_wake").eq("share_rest_times", true).in("id", others.map((m) => m.userId)),
+    sb.from("zad_users").select("id,sleep_bed,sleep_wake").in("id", adultIds),
     sb.from("zad_pharmacy_items").select("dose_times,for_person").eq("user_id", userId).limit(100),
     sb.from("family_school_timetable").select("member_id,starts_at,ends_at").eq("weekday", weekday).in("member_id", kids.map((m) => m.memberId)),
   ]);
@@ -196,7 +200,7 @@ async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: n
       // من غير اسم = ميعاد المنادي نفسه. اسم مش معروف = ولا حد، فأوقات المنادي ماتتحسبش على ميعاد غيره.
       return { ...t, participantUserIds: m ? [m.userId] : t.subjectName ? [] : [userId] };
     });
-    times = await protectedTimes(sb, userId, me.role === "admin", day, home).catch(() => new Map<string, ProtectedLifeBlock[]>());
+    times = await protectedTimes(sb, userId, day, home).catch(() => new Map<string, ProtectedLifeBlock[]>());
     problem.members = problem.members.map((m) => {
       const protectedBlocks = times.get(m.userId) ?? [];
       return protectedBlocks.length ? { ...m, lifeProfile: { ...resolveMemberLifeProfile(m), energyWindow: { protectedBlocks } } } : m;

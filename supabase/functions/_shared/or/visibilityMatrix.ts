@@ -3,7 +3,7 @@
 // consent[domain] === true فقط لو صاحب البيانات وافق صراحةً (zad_family_shares). أي حاجة تانية = غير موافق (fail closed).
 // دالة نقية: مافيش I/O.
 
-export type Domain = "tasks" | "goals" | "spending" | "budget_total" | "medicines" | "inventory";
+export type Domain = "tasks" | "goals" | "spending" | "budget_total" | "medicines" | "inventory" | "memory" | "schedule";
 
 export interface Person {
   id: string;
@@ -35,9 +35,11 @@ export function canSee(viewer: Person, subject: Subject, domain: Domain, consent
   // إجمالي الميزانية: رقم واحد للبالغين في العيلة، مش تفاصيل حد.
   if (domain === "budget_total") return !subject.minor;
   if (domain === "inventory") return true;
+  // ذاكرة العيلة: الملاحظة نفسها هي الموافقة (family_id متعلّم من صاحبها)، فمن غير consent. ملاحظات القاصر ماتتشاركش (fail closed).
+  if (domain === "memory") return !subject.minor;
   // ولي الأمر والقاصر: وصاية كاملة على المهام والأهداف، والباقي بالموافقة (التلقائية للقاصر).
   if (subject.minor) {
-    if (viewer.guardian && (domain === "tasks" || domain === "goals")) return true;
+    if (viewer.guardian && (domain === "tasks" || domain === "goals" || domain === "schedule")) return true;
     return consent[domain] === true;
   }
   // بالغ ← بالغ: الصيدلية مفتوحة إلا الخاص (والموافقة الصريحة بتكشف الخاص)، والباقي بالموافقة.

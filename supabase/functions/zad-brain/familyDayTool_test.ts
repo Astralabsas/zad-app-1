@@ -15,7 +15,7 @@ const trip = (id: string, title: string, at: string): Row => ({ id, title, at, f
 
 function fakeSb(tables: Record<string, Row[]>, role = "admin", failing = "") {
   const all: Record<string, Row[]> = {
-    family_members: [{ user_id: ME, family_id: "fam", is_home: true, role }],
+    family_members: [{ user_id: ME, family_id: "fam", is_home: true, role }, { user_id: GRAND, family_id: "fam", role: "member" }, { user_id: KID, family_id: "fam", role: "child" }],
     zad_users: [{ id: ME, timezone: "Africa/Cairo", country: "EG" }],
     zad_household_staff: [{ id: "d1", family_id: "fam", kind: "driver", user_id: "u-d1", label: "عم سيد" }],
     ...tables,
@@ -24,7 +24,7 @@ function fakeSb(tables: Record<string, Row[]>, role = "admin", failing = "") {
     from: (table: string) => {
       let rows = all[table] ?? [], single = false;
       const b: Record<string, unknown> = {};
-      for (const m of ["select", "order", "limit"]) b[m] = () => b;
+      for (const m of ["select", "order", "limit", "is"]) b[m] = () => b;
       b.eq = (c: string, v: unknown) => (rows = rows.filter((r) => r[c] === v), b);
       b.not = (c: string) => (rows = rows.filter((r) => r[c] != null), b);
       b.in = (c: string, v: unknown[]) => (rows = rows.filter((r) => v.includes(r[c])), b);

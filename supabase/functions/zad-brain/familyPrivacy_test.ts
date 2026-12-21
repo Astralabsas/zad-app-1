@@ -35,6 +35,7 @@ function fakeSb() {
     const q: Record<string, unknown> = {
       select: (s: string) => (cols = s.split(","), q),
       eq: (c: string, v: unknown) => (rows = rows.filter((r) => r[c] === v), q),
+      in: (c: string, v: unknown[]) => (rows = rows.filter((r) => v.includes(r[c])), q),
       maybeSingle: () => Promise.resolve({ data: run()[0] ?? null, error: null }),
       then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: run(), error: null }).then(ok),
     };
