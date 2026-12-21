@@ -27673,6 +27673,114 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أو صوّر رف المطبخ'**
   String get pantryStarterShelf;
+
+  /// Accept a family request
+  ///
+  /// In ar, this message translates to:
+  /// **'هعملها'**
+  String get errandAccept;
+
+  /// Decline a family request
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هقدر'**
+  String get errandDecline;
+
+  /// Report that the requested item was bought
+  ///
+  /// In ar, this message translates to:
+  /// **'جبته'**
+  String get errandBought;
+
+  /// Approve paying from the house budget
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق'**
+  String get errandApprove;
+
+  /// Refuse paying from the house budget
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ'**
+  String get errandReject;
+
+  /// Status of a request nobody answered yet
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني رد'**
+  String get errandStWaiting;
+
+  /// Status of an accepted request
+  ///
+  /// In ar, this message translates to:
+  /// **'هيجيبها'**
+  String get errandStAccepted;
+
+  /// Status of a request whose house money awaits approval
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني موافقة على فلوس البيت'**
+  String get errandStAwaitApproval;
+
+  /// Status of a bought request
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجاب ✓'**
+  String get errandStDone;
+
+  /// Status of a request everyone declined
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش قدر'**
+  String get errandStDeclined;
+
+  /// Status when the house budget payment was refused
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوس البيت اترفضت، ادفع من جيبك'**
+  String get errandStApprovalDeclined;
+
+  /// Approver line: who wants house money and how much
+  ///
+  /// In ar, this message translates to:
+  /// **'{who} هيدفع {amount} من فلوس البيت'**
+  String errandApproveAsk(String who, String amount);
+
+  /// Amount field of the bought sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get errandAmount;
+
+  /// Item field of the bought sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف'**
+  String get errandItem;
+
+  /// Paid personally
+  ///
+  /// In ar, this message translates to:
+  /// **'من جيبي'**
+  String get errandOwn;
+
+  /// Paid from the house budget
+  ///
+  /// In ar, this message translates to:
+  /// **'من فلوس البيت'**
+  String get errandHouse;
+
+  /// Submit the bought sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get errandSubmit;
+
+  /// Shown when an errand action fails
+  ///
+  /// In ar, this message translates to:
+  /// **'ماحصلش، جرّب تاني'**
+  String get errandFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -18,6 +18,7 @@ import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/birthday_celebration.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
+import 'package:zad/features/home/presentation/errand_inbox_block.dart';
 import 'package:zad/features/home/presentation/glance_cards.dart'
     show nextDoseOf;
 import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
@@ -36,6 +37,8 @@ import 'package:zad/features/home/presentation/rescue_plan_card.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
+import 'package:zad/features/home/presentation/zad_status_card.dart'
+    show zadStatusChildProvider;
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart'
     show amazonStoreAvailableProvider;
@@ -141,6 +144,8 @@ class TodayPage extends ConsumerWidget {
           _block(const HomeNowCard()),
           _block(const HomeFigures()),
           TodayRanked(cards: ranked),
+          if (!ref.watch(zadStatusChildProvider))
+            _block(const ErrandInboxBlock()),
           // Waiting for a yes, or wrong right now: each draws nothing
           // otherwise.
           _block(const AiAlertBannerSlot()),

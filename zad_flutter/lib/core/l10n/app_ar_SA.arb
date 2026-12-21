@@ -2438,5 +2438,7 @@
   "familyGroupManage": "الإدارة",
   "familyNoneInvite": "ابدأ عائلتك وادعُ أحداً",
   "familyNoneJoin": "عندي كود دعوة",
-  "budgetCardToday": "اليوم"
+  "budgetCardToday": "اليوم",
+  "errandDecline": "ما أقدر",
+  "errandFailed": "ما صار، جرّب مرة ثانية"
 }

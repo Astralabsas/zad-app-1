@@ -16736,4 +16736,61 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get pantryStarterShelf => 'Or photograph your shelf';
+
+  @override
+  String get errandAccept => 'I\'ll do it';
+
+  @override
+  String get errandDecline => 'Can\'t';
+
+  @override
+  String get errandBought => 'Got it';
+
+  @override
+  String get errandApprove => 'Approve';
+
+  @override
+  String get errandReject => 'No';
+
+  @override
+  String get errandStWaiting => 'Waiting for an answer';
+
+  @override
+  String get errandStAccepted => 'On it';
+
+  @override
+  String get errandStAwaitApproval => 'Waiting for house budget approval';
+
+  @override
+  String get errandStDone => 'Done ✓';
+
+  @override
+  String get errandStDeclined => 'Nobody could';
+
+  @override
+  String get errandStApprovalDeclined =>
+      'House money was refused, pay yourself';
+
+  @override
+  String errandApproveAsk(String who, String amount) {
+    return '$who will pay $amount from the house budget';
+  }
+
+  @override
+  String get errandAmount => 'Amount';
+
+  @override
+  String get errandItem => 'Item';
+
+  @override
+  String get errandOwn => 'From my pocket';
+
+  @override
+  String get errandHouse => 'From the house budget';
+
+  @override
+  String get errandSubmit => 'Confirm';
+
+  @override
+  String get errandFailed => 'Didn\'t work, try again';
 }

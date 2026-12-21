@@ -16466,6 +16466,62 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get pantryStarterShelf => 'أو صوّر رف المطبخ';
+
+  @override
+  String get errandAccept => 'هعملها';
+
+  @override
+  String get errandDecline => 'مش هقدر';
+
+  @override
+  String get errandBought => 'جبته';
+
+  @override
+  String get errandApprove => 'موافق';
+
+  @override
+  String get errandReject => 'لأ';
+
+  @override
+  String get errandStWaiting => 'مستني رد';
+
+  @override
+  String get errandStAccepted => 'هيجيبها';
+
+  @override
+  String get errandStAwaitApproval => 'مستني موافقة على فلوس البيت';
+
+  @override
+  String get errandStDone => 'اتجاب ✓';
+
+  @override
+  String get errandStDeclined => 'محدش قدر';
+
+  @override
+  String get errandStApprovalDeclined => 'فلوس البيت اترفضت، ادفع من جيبك';
+
+  @override
+  String errandApproveAsk(String who, String amount) {
+    return '$who هيدفع $amount من فلوس البيت';
+  }
+
+  @override
+  String get errandAmount => 'المبلغ';
+
+  @override
+  String get errandItem => 'الصنف';
+
+  @override
+  String get errandOwn => 'من جيبي';
+
+  @override
+  String get errandHouse => 'من فلوس البيت';
+
+  @override
+  String get errandSubmit => 'تأكيد';
+
+  @override
+  String get errandFailed => 'ماحصلش، جرّب تاني';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -24208,4 +24264,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get budgetCardToday => 'اليوم';
+
+  @override
+  String get errandDecline => 'ما أقدر';
+
+  @override
+  String get errandFailed => 'ما صار، جرّب مرة ثانية';
 }
