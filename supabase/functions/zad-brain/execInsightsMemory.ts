@@ -12,6 +12,7 @@ import { confirmAppointmentAttended } from "../_shared/appointmentDoor.ts";
 import { productNameKey } from "./productIdentity.ts";
 import { recordAction, writeRows } from "./audit.ts";
 import { insightExpiry } from "./attention.ts";
+import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { canSeeFamilySpending, visibleSpenders } from "./familyAccess.ts";
 import { conflictAction, type HouseholdMember, memberIdFor, memoryTimeRefusal } from "./memoryTime.ts";
 import { pendingAnswerable, SENSITIVE_TOPIC_LABEL, type SensitiveTopic, sensitiveTopic } from "./sensitiveMemory.ts";
@@ -71,11 +72,9 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
         .select("user_id, alias").eq("family_id", fam.family_id);
       if (!allMembers || allMembers.length < 2) return "العيلة فيها فرد واحد — مفيش حد يتوسّط معاه";
       // بالموافقة بس: صرف أي فرد بيبان لو هو وافق إن الأدمن يتابع مصروفه.
-      const { data: grants } = await sb.from("zad_family_shares")
-        .select("owner_id").eq("viewer_id", userId).eq("family_id", fam.family_id)
-        .eq("scope", "spending").eq("status", "granted");
-      const members = visibleSpenders(userId, allMembers as Array<{ user_id: string; alias: string | null }>,
-        ((grants ?? []) as Array<{ owner_id: string }>).map((g) => g.owner_id));
+      const scope = await loadFamilyScope(sb, userId, fam.family_id);
+      const all = allMembers as Array<{ user_id: string; alias: string | null }>;
+      const members = visibleSpenders(userId, all, all.map((m) => m.user_id).filter((id) => scope.grants(id, "spending")));
       if (members.length < 2) {
         return "محدش من العيلة وافق لسه إنك تتابع مصروفه. اطلب المتابعة من «عيلتي» — وكل فرد بيوافق بنفسه.";
       }

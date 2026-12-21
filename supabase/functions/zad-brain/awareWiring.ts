@@ -16,7 +16,7 @@ import { boundedAct } from "../_shared/boundedAct.ts";
 import { careEnabled, loadCareRaw } from "./careContext.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { nextRenewal } from "../_shared/nextRenewal.ts";
-import { canSee, type Person } from "../_shared/or/visibilityMatrix.ts";
+import { type FamilyScope, makeFamilyScope } from "../_shared/familyScope.ts";
 import { type DriverStaffRow, findActiveDrivers } from "./driverTrips.ts";
 import {
   askUnsureEnabled,
@@ -138,6 +138,18 @@ export function buildFamilyAppointments(
   return out;
 }
 
+/** بوابة القراية الواحدة من الصفوف اللي القارئ حمّلها أصلاً (من غير استعلام زيادة). */
+function scopeOfMembers(
+  viewerId: string, familyId: string | null, members: readonly FamilyMemberRow[], childUserIds: ReadonlySet<string>,
+  shares: readonly FamilyShareRow[], degraded: boolean,
+): FamilyScope {
+  return makeFamilyScope({
+    viewerId, familyId, memberRows: members.map((m) => ({ ...m, family_id: m.family_id ?? familyId })), minorIds: childUserIds,
+    shareRows: shares.filter((s) => s.status === "granted").map((s) => ({ owner_id: s.owner_id, scope: s.scope })),
+    restIds: [], degraded,
+  });
+}
+
 /** أدوية أفراد العيلة بموافقة صريحة (scope='medicines', status='granted') مع احترام قواعد القاصر والخصوصية. */
 export function filterConsentingFamilyMeds(input: {
   viewerId: string;
@@ -148,36 +160,18 @@ export function filterConsentingFamilyMeds(input: {
   childUserIds: ReadonlySet<string>;
   rawMeds: readonly FamilyMedRow[];
   aliases: ReadonlyMap<string, string>;
+  /** لو القارئ حمّلها قبل كده (مرة للطلب). */
+  scope?: FamilyScope;
 }): Med[] {
   if (input.viewerMinor || !input.familyId) return [];
-  const viewerMember = input.members.find((m) => m.user_id === input.viewerId);
-  const viewerRole = (viewerMember?.role ?? "").toLowerCase();
-  const me: Person = {
-    id: input.viewerId,
-    minor: false,
-    guardian: viewerRole === "admin" || viewerRole === "head" || viewerRole === "owner" || viewerRole === "parent",
-    familyId: input.familyId,
-  };
-  const grantedOwners = new Set(
-    input.shares
-      .filter((s) => s.scope === "medicines" && s.status === "granted" && s.owner_id && s.owner_id !== input.viewerId)
-      .map((s) => s.owner_id as string),
-  );
+  const scope = input.scope ?? scopeOfMembers(input.viewerId, input.familyId, input.members, input.childUserIds, input.shares, false);
   const out: Med[] = [];
   for (const r of input.rawMeds) {
     if (!r.user_id || r.user_id === input.viewerId) continue;
-    if (!grantedOwners.has(r.user_id)) continue;
     if (r.is_private === true) continue;
     const ownerMember = input.members.find((m) => m.user_id === r.user_id);
     if (!ownerMember) continue;
-    const subject: Person & { medicinePrivate?: boolean } = {
-      id: r.user_id,
-      minor: ownerMember.role === "child" || input.childUserIds.has(r.user_id),
-      guardian: ownerMember.role === "admin",
-      familyId: input.familyId,
-      medicinePrivate: false,
-    };
-    if (!canSee(me, subject, "medicines", { medicines: true })) continue;
+    if (!scope.grants(r.user_id, "medicines")) continue;
     const alias = (input.aliases.get(r.user_id) ?? ownerMember.alias ?? "").trim();
     out.push({
       id: r.id,
@@ -650,14 +644,8 @@ async function loadFamilySignals(
   const grantedAny = new Set(
     shares.filter((s) => s.status === "granted" && s.owner_id && s.owner_id !== uid).map((s) => s.owner_id as string),
   );
-  const medOwners = childRes.error
-    ? []
-    : [...new Set(
-      shares
-        .filter((s) => s.scope === "medicines" && s.status === "granted" && s.owner_id && s.owner_id !== uid)
-        .map((s) => s.owner_id as string)
-        .filter((id) => members.some((m) => m.user_id === id)),
-    )];
+  const scope = scopeOfMembers(uid, familyId, members, childUserIds, shares, !!childRes.error);
+  const medOwners = [...new Set(members.map((m) => m.user_id).filter((id): id is string => !!id && id !== uid && scope.grants(id, "medicines")))];
   const apptOwners = memberIds.filter((id) => {
     if (id === uid) return false;
     if (grantedAny.has(id)) return true;
@@ -694,6 +682,7 @@ async function loadFamilySignals(
       childUserIds,
       rawMeds: (famMedsRes.data ?? []) as FamilyMedRow[],
       aliases,
+      scope,
     });
   const memberAppts = (famApptsRes.data ?? []) as FamilyApptRow[];
   const backupMembers: BackupMember[] = members

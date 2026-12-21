@@ -5,6 +5,7 @@
 
 import { AMBULANCE_NUMBERS } from "./emergency.ts";
 import { normalizeForPerson } from "./shared.ts";
+import { type FamilyScope, loadFamilyScope } from "../_shared/familyScope.ts";
 
 export interface EmergencyPerson {
   person: string;
@@ -72,6 +73,7 @@ export function supabaseEmergencyPort(sb: any, viewerId: string): EmergencyPort 
     if (error) throw new Error(String((error as { message?: string }).message ?? error));
     return (data ?? []) as T[];
   };
+  let scope: Promise<FamilyScope> | undefined; // بوابة القراية الواحدة: تحميلة واحدة للطلب
   return {
     async country() {
       const { data } = await sb.from("zad_users").select("country").eq("id", viewerId).maybeSingle();
@@ -85,8 +87,8 @@ export function supabaseEmergencyPort(sb: any, viewerId: string): EmergencyPort 
         .filter((m): m is { user_id: string; alias: string | null } => !!m.user_id && m.user_id !== viewerId);
     },
     async shareGranted(ownerId) {
-      const { data } = await sb.rpc("zad_family_share_granted", { p_viewer: viewerId, p_owner: ownerId, p_scope: "medicines" });
-      return data === true;
+      scope ??= loadFamilyScope(sb, viewerId);
+      return (await scope).grants(ownerId, "medicines");
     },
     medicines: (ids) => rows(sb.from("zad_pharmacy_items").select("user_id,name,dosage,dose_times,for_person").in("user_id", ids)),
     health: (ids) => rows(sb.from("zad_health_context").select("user_id,condition,note").in("user_id", ids)),

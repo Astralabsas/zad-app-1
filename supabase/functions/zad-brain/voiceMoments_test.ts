@@ -24,6 +24,7 @@ function fakeSb(tables: Record<string, Row[]>, opts: { claimWins?: boolean } = {
       eq: (c: string, v: unknown) => { filters.push([c, v]); return q; },
       gte: () => q,
       in: () => q,
+      is: () => q,
       or: () => q,
       order: () => q,
       limit: () => Promise.resolve({ data: rows(), error: null }),
@@ -343,6 +344,7 @@ Deno.test("a guardian's missed-dose alert: only with consent, and only while the
     facts: { member_id: "son", member_alias: "يوسف", item_name: "فيتامين", scheduled_at: "2026-10-01T05:00:00Z", dose_log_id: "d1" },
   };
   const tables = (shared: boolean, taken: string | null) => ({
+    family_members: [{ user_id: "dad", role: "admin", alias: "a", family_id: "f", is_home: true }, { user_id: "son", role: "member", alias: "b", family_id: "f", is_home: true }],
     zad_family_shares: shared ? [{ id: "s1", owner_id: "son", viewer_id: "dad", scope: "medicines", status: "granted" }] : [],
     zad_dose_log: [{ id: "d1", taken_at: taken, pharmacy_item_id: "p1", scheduled_at: "2026-10-01T05:00:00Z" }],
     zad_pharmacy_doses: [],
@@ -373,6 +375,7 @@ Deno.test("guardian_dose_missed (P2.6): Arabic text names patient and medicine; 
     facts: { patient_user_id: "mom", patient_name: "ماما", medicine_name: "كونكور", item_id: "i1", scheduled_at: "2026-11-28T06:00:00Z" },
   };
   const tables = (shared: boolean, answer: string | null) => ({
+    family_members: [{ user_id: "son", role: "member", alias: "a", family_id: "f", is_home: true }, { user_id: "mom", role: "member", alias: "b", family_id: "f", is_home: true }],
     zad_family_shares: shared ? [{ id: "s1", owner_id: "mom", viewer_id: "son", scope: "medicines", status: "granted" }] : [],
     zad_pharmacy_doses: answer ? [{ id: "d1", user_id: "mom", item_id: "i1", status: answer }] : [],
     zad_dose_log: [],

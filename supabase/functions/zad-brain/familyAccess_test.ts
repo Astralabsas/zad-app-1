@@ -19,7 +19,7 @@ Deno.test("a child or a plain member does not", () => {
 function fakeFamily(role: string, grants: string[] = []) {
   const touched: string[] = [];
   const rows: Record<string, unknown[]> = {
-    zad_family_shares: grants.map((owner_id) => ({ owner_id })),
+    zad_family_shares: grants.map((owner_id) => ({ owner_id, viewer_id: "me", scope: "spending", status: "granted" })),
     family_members: [
       { user_id: "me", alias: "سارة", family_id: "f1", role },
       { user_id: "dad", alias: "بابا", family_id: "f1", role: "admin" },
@@ -33,7 +33,7 @@ function fakeFamily(role: string, grants: string[] = []) {
     touched.push(table);
     let filterUser: string | null = null;
     const b: any = {
-      select: () => b, gte: () => b, in: () => b, ilike: () => b, limit: () => b, order: () => b,
+      select: () => b, is: () => b, gte: () => b, in: () => b, ilike: () => b, limit: () => b, order: () => b,
       eq: (col: string, v: string) => { if (col === "user_id") filterUser = v; return b; },
       maybeSingle: () => Promise.resolve({
         data: (rows[table] ?? []).find((r: any) => r.user_id === filterUser) ?? null, error: null,

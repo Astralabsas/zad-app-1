@@ -3,10 +3,10 @@ import { assertEquals } from "jsr:@std/assert@1";
 import { householdSpentOn, loadPaidRows, paidBefore, paidForDeals, spendingVisibleUsers } from "./ownPurchasePrice.ts";
 
 function sb(granted: string[]) {
-  const family = { select: () => family, eq: () => family, limit: () => family, maybeSingle: () => Promise.resolve({ data: { family_id: "f" } }), then: (r: (v: unknown) => unknown) => r({ data: [{ user_id: "me" }, { user_id: "mum" }, { user_id: "dad" }], error: null }) };
+  const family = { select: () => family, eq: () => family, is: () => family, in: () => family, limit: () => family, maybeSingle: () => Promise.resolve({ data: { family_id: "f" } }), then: (r: (v: unknown) => unknown) => r({ data: [{ user_id: "me", family_id: "f" }, { user_id: "mum", family_id: "f" }, { user_id: "dad", family_id: "f" }], error: null }) };
+  const shares = { select: () => shares, eq: () => shares, then: (r: (v: unknown) => unknown) => r({ data: granted.map((owner_id) => ({ owner_id, scope: "spending" })), error: null }) };
   return {
-    from: () => family,
-    rpc: (_: string, a: { p_owner: string; p_scope: string }) => Promise.resolve({ data: a.p_scope === "spending" && granted.includes(a.p_owner) }),
+    from: (t: string) => t === "zad_family_shares" ? shares : family,
     // deno-lint-ignore no-explicit-any
   } as any;
 }
@@ -29,7 +29,7 @@ function fakeDb(purchases: Array<Record<string, unknown>>, tx: Array<Record<stri
     const filters: Record<string, unknown[]> = {};
     // deno-lint-ignore no-explicit-any
     const b: any = {
-      select: () => b,
+      select: () => b, is: () => b,
       eq: (col: string) => { log.push(`${table}.eq.${col}`); return b; },
       in: (col: string, vals: unknown[]) => { log.push(`${table}.in.${col}`); filters[col] = vals; return b; },
       gte: () => b, order: () => b, limit: () => b,
@@ -97,12 +97,17 @@ Deno.test("paidForDeals: primary is own-only; household line only for admin", as
     const base = db.from;
     // deno-lint-ignore no-explicit-any
     db.from = (t: string): any => {
+      if (t === "zad_family_shares") {
+        // deno-lint-ignore no-explicit-any
+        const sh: any = { select: () => sh, eq: () => sh, then: (f: (v: unknown) => unknown) => f({ data: [{ owner_id: "mum", scope: "spending" }], error: null }) };
+        return sh;
+      }
       if (t !== "family_members") return base(t);
       let r = "";
       // deno-lint-ignore no-explicit-any
       const b: any = { select: () => b, eq: (c: string, v: string) => { if (c === "role") r = v; return b; }, limit: () => b,
         maybeSingle: () => Promise.resolve({ data: { family_id: "f" }, error: null }),
-        then: (f: (v: unknown) => unknown) => f({ data: r === role ? [{ role }] : r ? [] : [{ user_id: "me" }, { user_id: "mum" }], error: null }) };
+        then: (f: (v: unknown) => unknown) => f({ data: r === role ? [{ role }] : r ? [] : [{ user_id: "me", family_id: "f", is_home: true }, { user_id: "mum", family_id: "f" }], error: null }) };
       return b;
     };
     db.rpc = (_: string, a: { p_owner: string }) => Promise.resolve({ data: a.p_owner === "mum" });

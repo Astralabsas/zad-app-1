@@ -11,6 +11,7 @@
 
 import { switchOn } from "../_shared/switches.ts";
 import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
+import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { isCrossMemberLeak } from "../_shared/or/crossMemberLeak.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
 import { customerWords, proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
@@ -1293,10 +1294,9 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   if (row.moment === "family_dose_missed") {
     const memberId = str(row.facts?.member_id, 60);
     if (!memberId) return false;
-    const { data: share } = await sb.from("zad_family_shares").select("id")
-      .eq("owner_id", memberId).eq("viewer_id", row.user_id).eq("scope", "medicines").eq("status", "granted").limit(1);
+    const share = (await loadFamilyScope(sb, row.user_id)).grants(memberId, "medicines");
     // م٧.٩: تنبيه لولي الأمر بيحمل محتوى الفرد، فيعدّي بس لو الفرد وافق (crossMemberLeak، fail closed).
-    if (memberLeaks(row.user_id, memberId, !!share && (share as unknown[]).length > 0)) return false;
+    if (memberLeaks(row.user_id, memberId, share)) return false;
     return await isStillRelevant(sb, { ...row, user_id: memberId, moment: "dose_missed" });
   }
   // مسؤول عن فرد (P2.6): الموافقة لازم تفضل موجودة وقت الإرسال، والخانة لسه من غير إجابة (taken/skipped/dose_log)
@@ -1306,9 +1306,8 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
     const itemId = str(row.facts?.item_id, 60);
     const slot = str(row.facts?.scheduled_at, 40);
     if (!patient || !itemId || !slot) return false;
-    const { data: share } = await sb.from("zad_family_shares").select("id")
-      .eq("owner_id", patient).eq("viewer_id", row.user_id).eq("scope", "medicines").eq("status", "granted").limit(1);
-    if (memberLeaks(row.user_id, patient, !!share && (share as unknown[]).length > 0)) return false;
+    const share = (await loadFamilyScope(sb, row.user_id)).grants(patient, "medicines");
+    if (memberLeaks(row.user_id, patient, share)) return false;
     const since = new Date(new Date(slot).getTime() - 3 * 3600_000).toISOString();
     const [{ data: pd }, { data: dl }] = await Promise.all([
       sb.from("zad_pharmacy_doses").select("id").eq("user_id", patient).eq("item_id", itemId).in("status", ["taken", "skipped"]).gte("scheduled_at", since).limit(1),
@@ -1340,10 +1339,8 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   if (FAMILY_ZONE_MOMENTS.has(row.moment)) {
     const memberId = str(row.facts?.member_id, 60);
     if (!memberId) return false;
-    const { data: granted } = await sb.rpc("zad_family_share_granted", {
-      p_viewer: row.user_id, p_owner: memberId, p_scope: "location",
-    });
-    return !memberLeaks(row.user_id, memberId, granted === true);
+    const granted = (await loadFamilyScope(sb, row.user_id)).grants(memberId, "location");
+    return !memberLeaks(row.user_id, memberId, granted);
   }
   // الدورة اتنقلت لنفس اليوم من مكان تاني (ملفي، الشات) قبل ما السؤال يطلع = مفيش سؤال.
   if (row.moment === SALARY_CYCLE_MOMENT) {
