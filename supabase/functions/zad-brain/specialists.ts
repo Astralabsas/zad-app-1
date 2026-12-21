@@ -17,7 +17,7 @@ import { affiliateBasketEnabled } from "./affiliateBasket.ts";
 import { travelCompareEnabled } from "../_shared/travelCompare.ts";
 import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
-import { ERRAND_ASK } from "../_shared/errandWhy.ts";
+import { ERRAND_ASK, ERRAND_SOMEONE } from "../_shared/errandWhy.ts";
 import { FAMILY_DAY_INTENT } from "./familyDayTool.ts";
 import { AWAY_COVER_ASKED, AWAY_COVER_INTENT, awayCoverEnabled } from "./awayCoverTool.ts";
 import { MANASIK_INTENT } from "./manasikGuide.ts";
@@ -791,11 +791,14 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
   const basketOn = affiliateBasketEnabled();
   const awayOn = awayCoverEnabled();
   const meshOn = familyMeshEnabled();
+  const errandSomeone = meshOn && !!message && ERRAND_SOMEONE.test(normalize(message));
   const visible = (t: T) => (basketOn || t.name !== "build_affiliate_basket") && (awayOn || t.name !== "cover_for_away") &&
     (meshOn || (t.name !== "plan_family_day" && t.name !== "remind_member" && t.name !== "message_coparent" && t.name !== "answer_member_request")) &&
     ((meshOn && nativeAlarmEnabled()) || t.name !== "answer_member_alarm") &&
     (travelCompareEnabled() || t.name !== "compare_travel") &&
-    (routineDelegationEnabled() || t.name !== "delegate_routine");
+    (routineDelegationEnabled() || t.name !== "delegate_routine") &&
+    // «حد يجيبه وهو راجع»: الموديل كان بيختار قايمة الشرا مع إن الأداة معروضة (فحص الإنتاج ٢١/١٢).
+    !(errandSomeone && t.name === "add_shopping_item");
   if (specialist === "general") {
     const core = new Set([...GENERAL_CORE_TOOLS, ...extra]);
     return tools.filter((t) => core.has(t.name) && visible(t));
