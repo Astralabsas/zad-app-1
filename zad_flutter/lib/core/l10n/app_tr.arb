@@ -5020,5 +5020,9 @@
   "sectionGroupHome": "Ev",
   "sectionGroupCalm": "Huzur",
   "sectionGroupZad": "Zad ve hesabım",
-  "pantryStarterShelf": "Ya da rafının fotoğrafını çek"
+  "pantryStarterShelf": "Ya da rafının fotoğrafını çek",
+  "zadLookTitle": "Zad görünümü",
+  "zadLookCalm": "Sakin",
+  "zadLookLuxe": "Lüks",
+  "zadLookLiving": "Canlı ev"
 }

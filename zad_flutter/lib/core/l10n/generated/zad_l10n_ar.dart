@@ -16466,6 +16466,18 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get pantryStarterShelf => 'أو صوّر رف المطبخ';
+
+  @override
+  String get zadLookTitle => 'شكل زاد';
+
+  @override
+  String get zadLookCalm => 'هادي';
+
+  @override
+  String get zadLookLuxe => 'فاخر';
+
+  @override
+  String get zadLookLiving => 'بيت حي';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -24208,4 +24220,16 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get budgetCardToday => 'اليوم';
+
+  @override
+  String get zadLookTitle => 'شكل زاد';
+
+  @override
+  String get zadLookCalm => 'هادي';
+
+  @override
+  String get zadLookLuxe => 'فاخر';
+
+  @override
+  String get zadLookLiving => 'بيت حي';
 }

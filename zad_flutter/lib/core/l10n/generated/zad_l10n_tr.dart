@@ -16677,4 +16677,16 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get pantryStarterShelf => 'Ya da rafının fotoğrafını çek';
+
+  @override
+  String get zadLookTitle => 'Zad görünümü';
+
+  @override
+  String get zadLookCalm => 'Sakin';
+
+  @override
+  String get zadLookLuxe => 'Lüks';
+
+  @override
+  String get zadLookLiving => 'Canlı ev';
 }

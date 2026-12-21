@@ -2438,5 +2438,9 @@
   "familyGroupManage": "الإدارة",
   "familyNoneInvite": "ابدأ عائلتك وادعُ أحداً",
   "familyNoneJoin": "عندي كود دعوة",
-  "budgetCardToday": "اليوم"
+  "budgetCardToday": "اليوم",
+  "zadLookTitle": "شكل زاد",
+  "zadLookCalm": "هادي",
+  "zadLookLuxe": "فاخر",
+  "zadLookLiving": "بيت حي"
 }

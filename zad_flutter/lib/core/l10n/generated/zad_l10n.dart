@@ -27673,6 +27673,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أو صوّر رف المطبخ'**
   String get pantryStarterShelf;
+
+  /// No description provided for @zadLookTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل زاد'**
+  String get zadLookTitle;
+
+  /// No description provided for @zadLookCalm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هادي'**
+  String get zadLookCalm;
+
+  /// No description provided for @zadLookLuxe.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاخر'**
+  String get zadLookLuxe;
+
+  /// No description provided for @zadLookLiving.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيت حي'**
+  String get zadLookLiving;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -16736,4 +16736,16 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get pantryStarterShelf => 'Or photograph your shelf';
+
+  @override
+  String get zadLookTitle => 'Zad look';
+
+  @override
+  String get zadLookCalm => 'Calm';
+
+  @override
+  String get zadLookLuxe => 'Luxe';
+
+  @override
+  String get zadLookLiving => 'Living home';
 }

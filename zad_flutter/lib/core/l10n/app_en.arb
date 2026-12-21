@@ -7028,5 +7028,9 @@
   "sectionGroupHome": "Home",
   "sectionGroupCalm": "Calm",
   "sectionGroupZad": "Zad and my account",
-  "pantryStarterShelf": "Or photograph your shelf"
+  "pantryStarterShelf": "Or photograph your shelf",
+  "zadLookTitle": "Zad look",
+  "zadLookCalm": "Calm",
+  "zadLookLuxe": "Luxe",
+  "zadLookLiving": "Living home"
 }
