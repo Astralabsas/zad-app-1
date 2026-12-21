@@ -15222,5 +15222,9 @@
   "pantryStarterShelf": "أو صوّر رف المطبخ",
   "@pantryStarterShelf": {
     "description": "Link on the empty pantry card that opens the shelf photo sheet"
-  }
+  },
+  "zadLookTitle": "شكل زاد",
+  "zadLookCalm": "هادي",
+  "zadLookLuxe": "فاخر",
+  "zadLookLiving": "بيت حي"
 }

@@ -20,6 +20,8 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/zad_look.dart';
+import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/l10n/language_picker.dart';
@@ -410,6 +412,25 @@ class SettingsScreen extends ConsumerWidget {
                             ref.read(homeModeProvider.notifier).set(mode);
                             ref.read(homeModeSuggestedProvider.notifier).done();
                           },
+                        ),
+                      ListTile(
+                        key: const ValueKey<String>('zad-look'),
+                        leading: _tile(ZadIconArt.house, color),
+                        title: Text(l.zadLookTitle),
+                      ),
+                      for (final (look, name) in <(ZadLook, String)>[
+                        (ZadLook.calm, l.zadLookCalm),
+                        (ZadLook.luxe, l.zadLookLuxe),
+                        (ZadLook.living, l.zadLookLiving),
+                      ])
+                        ListTile(
+                          key: ValueKey<String>('zad-look-${look.name}'),
+                          title: Text(name),
+                          trailing: ref.watch(zadLookProvider) == look
+                              ? const Icon(Icons.check)
+                              : null,
+                          onTap: () =>
+                              ref.read(zadLookProvider.notifier).set(look),
                         ),
                       SwitchListTile(
                         key: const ValueKey<String>('new-nav'),
