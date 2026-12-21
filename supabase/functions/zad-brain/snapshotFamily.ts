@@ -9,6 +9,7 @@ import { pendingAlarmAsks, pendingRequests } from "./execMemberHandoff.ts";
 import { pendingAgentAsks } from "./execAgentAsk.ts";
 import { sharedFactLines } from "../_shared/sharedFactLines.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
+import { familyHintLines } from "./memoryFixWire.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
 /** صف ذاكرة زي ما zad_memory_live_notes / zad_memory_recall_entities بيرجّعوه. */
@@ -184,6 +185,7 @@ export async function buildFamilySnapshot(
     const alarmAsks = await pendingAlarmAsks(sb, userId, memberNames).catch(() => []);
     const requests = await pendingRequests(sb, userId, memberNames).catch(() => []);
     const agentAsks = await pendingAgentAsks(sb, userId, memberNames).catch(() => []);
+    const hints = await familyHintLines(sb, userId, memberNames, !minor && memberRows.length > 1).catch(() => ({}));
     const load = choreLoad(memberRows, (loadRes.error ? [] : loadRes.data ?? []) as LoadChore[], userId);
     family = {
       mine: {
@@ -218,6 +220,7 @@ export async function buildFamilySnapshot(
       ...(alarmAsks.length ? { alarm_asks: alarmAsks } : {}),
       ...(requests.length ? { requests } : {}),
       ...(agentAsks.length ? { agent_asks: agentAsks } : {}),
+      ...hints,
     };
 
     householdMembers = ((householdRes as { data?: unknown[] | null })?.data ?? []).map((h: any) => ({

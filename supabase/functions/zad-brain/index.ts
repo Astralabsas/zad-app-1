@@ -346,6 +346,7 @@ import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
 import { execMessageCoparent, supabaseCoParentPort } from "./execCoParent.ts";
 import { deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, execRemindMember, expireStaleErrands, supabaseAlarmAnswerPort, supabaseRequestAnswerPort, supabaseDeliveryPort, supabaseErrandExpiryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
+import { applyMemoryFix, fillAskId } from "./memoryFixWire.ts";
 import { execAnswerMemberAgent, execAskMemberAgent, supabaseAgentAskPort } from "./execAgentAsk.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
@@ -1930,6 +1931,11 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
 
 /** مُصدَّرة للاختبار (bookingGuard_test.ts). */
 export async function runTool(sb: SupabaseClient, userId: string, name: string, input: any, snap: any, ctx: RunContext, scope: AuditScope): Promise<string> {
+  if (name === "answer_member_agent") {
+    const f = await fillAskId(sb, userId, input ?? {}, ctx.said ?? "");
+    if ("ask" in f) return f.ask;
+    input = f.input;
+  }
   const guardInput = name === "log_glucose_reading" ? { redacted: true } : input;
   const v = await validateTool(name, input, snap, ctx);
   if (!v.ok) {
@@ -3073,6 +3079,16 @@ async function handleAgentTurnInLane(
     }
     return { wrote, result };
   };
+  // «انسى/صحّح/شارك» عن ملاحظة واحدة بالظبط من ملاحظات العميل نفسه: تتنفذ بالأدوات الموجودة من غير موديل. غير كده الموديل.
+  if (!jokeTurn) {
+    const fixed = await applyMemoryFix(said.message, snap?.memory ?? [], writeNow).catch(() => null);
+    if (fixed) {
+      await finishRun("success");
+      return new Response(JSON.stringify({
+        ok: true, reply: fixed, executed: visibleReceipts(executed), proposals: [], tool_attempted: true, rejections: [], observations: [], fast_path: "memory_fix",
+      }), { headers: CORS_HEADERS });
+    }
+  }
   for (let turn = 0; turn < MAX_AGENT_TURNS; turn++) {
     let reply;
     try {
