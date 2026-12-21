@@ -558,3 +558,24 @@ Deno.test("openErrandFor: whole-word match only, a failed read never blocks", ()
   assertEquals(openErrandFor("هات لبن", [{ item: "لبن", to: null }])?.item, "لبن");
   assertEquals(openErrandFor("هات لبن", []), null);
 });
+
+Deno.test("errand shopping-list check: milk already on the house list -> ask first; confirmed, other item or failed read -> sent", () => withMesh("1", async () => {
+  const withList = (items: string[] | null) => {
+    const a = port({ members: [mama, ali] });
+    return { ...a, p: { ...a.p, shoppingPending: async () => items } };
+  };
+  const listed = withList(["اللبن", "رز"]);
+  const r = await execRemindMember("u-mama", { to: "علي", text: "هات لبن وانت راجع" }, listed.p, NOW);
+  assert(r.startsWith("on_list:"), r);
+  assertStringIncludes(r, "«اللبن»");
+  assertEquals(listed.rows.length, 0);
+  const sure = withList(["لبن"]);
+  await execRemindMember("u-mama", { to: "علي", text: "هات لبن", even_if_listed: true }, sure.p, NOW);
+  assertEquals(sure.rows.length, 1);
+  const other = withList(["لبنة"]);
+  await execRemindMember("u-mama", { to: "علي", text: "هات لبن" }, other.p, NOW);
+  assertEquals(other.rows.length, 1);
+  const failed = withList(null);
+  await execRemindMember("u-mama", { to: "علي", text: "هات لبن" }, failed.p, NOW);
+  assertEquals(failed.rows.length, 1, "a failed list read never blocks the request");
+}));

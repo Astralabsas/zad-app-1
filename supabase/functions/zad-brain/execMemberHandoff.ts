@@ -13,6 +13,7 @@ import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { normalizeItemName, type PantryRow } from "./lowStock.ts";
 import { isSurprise, RELAY_TEXT_MAX, spoilsSurprise } from "./execFamilyRelay.ts";
 import { OPEN_ERRAND_STATUSES, openErrandsFrom } from "./homeState.ts";
+import { onShoppingList } from "../_shared/onShoppingList.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
 import { isQuietHourIn, localHourIn, quietWindowOf } from "./shared.ts";
@@ -31,6 +32,8 @@ export interface HandoffPort {
   insert(row: AgentHandoffRecord): Promise<string | null>;
   /** مخزن البيت. null = القراية فشلت (ساعتها الطلب بيتبعت عادي). */
   pantry?(userId: string): Promise<PantryRow[] | null>;
+  /** قايمة شرا البيت اللي لسه ماتشرتش. null = القراية فشلت (ساعتها الطلب بيتبعت عادي). */
+  shoppingPending?(userId: string): Promise<string[] | null>;
   /** أعداد العدل لكل فرد (مفتوح، خلّص آخر ٧ أيام، رفض نفس الصنف ٣٠ يوم). ناقص = أصفار. */
   /** مشاوير البيت اللي لسه ماخلصتش. null = القراية فشلت (ساعتها الطلب بيتبعت عادي). */
   openErrands?(familyId: string): Promise<Array<{ item: string; to: string | null }> | null>;
@@ -152,6 +155,13 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
         "لو قال أيوه نادي الأداة تاني بـeven_if_stocked=true.";
     }
   }
+  if (errand && input?.even_if_listed !== true && port.shoppingPending) {
+    const listed = onShoppingList(text, (await port.shoppingPending(userId)) ?? []);
+    if (listed) {
+      return `on_list: ماتبعتش لسه. «${listed}» مكتوب في قايمة شرا البيت ومستني اللي نازل يشتري. قول للعميل كده واسأله: يبعته مشوار دلوقتي برضه؟ ` +
+        "لو قال أيوه نادي الأداة تاني بـeven_if_listed=true.";
+    }
+  }
   if (isSurprise(text) && spoilsSurprise(text, [to, t.alias, t.label, ...(t.aliases ?? [])])) {
     return `surprise: التذكير عن مفاجأة ${to} ورايح له هو — ماتسجّلش. اسأل العميل يقصد مين.`;
   }
@@ -192,6 +202,12 @@ export function supabaseHandoffPort(sb: SupabaseClient): HandoffPort {
       const { data, error } = await sb.from("zad_inventory").select("item_name,quantity,low_stock_threshold")
         .or(householdFilter(userId, family)).limit(500);
       return error ? null : (data as PantryRow[]);
+    },
+    async shoppingPending(userId) {
+      const family = await householdFamilyId(sb, userId);
+      const { data, error } = await sb.from("zad_shopping_list").select("item_name")
+        .or(householdFilter(userId, family)).eq("is_purchased", false).limit(100);
+      return error ? null : ((data ?? []) as Array<{ item_name: string | null }>).map((r) => r.item_name ?? "");
     },
     async openErrands(familyId) {
       const [h, m] = await Promise.all([
