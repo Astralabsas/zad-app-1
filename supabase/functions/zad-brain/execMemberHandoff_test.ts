@@ -606,3 +606,24 @@ Deno.test("runner outcome: 4/4 done wins the tie with the why; no outcome (faile
   f.p.runnerStats = async () => ({ "u-ali": z, "u-sara": z });
   assert((await execRemindMember("u-mama", { text: "هات لبن وانت راجع" }, f.p, NOW)).startsWith("scheduled"));
 }));
+
+Deno.test("purchase amount: above the 0 auto-limit asks the money holder, never the requester", () => withMesh("1", async () => {
+  const { p } = port({ members: [mama, ahmed, ali] });
+  p.moneyHolders = async () => ["u-mama", "u-ali"];
+  const r = await execRemindMember("u-mama", { to: "علي", text: "اشتري لبن 120 جنيه" }, p, NOW);
+  assertStringIncludes(r, "120 جنيه");
+  assertStringIncludes(r, "مستني موافقة صاحب فلوس البيت");
+  const solo = port({ members: [mama, ali] });
+  solo.p.moneyHolders = async () => ["u-mama"];
+  assertStringIncludes(await execRemindMember("u-mama", { to: "علي", text: "اشتري لبن 120 جنيه" }, solo.p, NOW), "مفيش حد غير العميل");
+  const none = port({ members: [mama, ali] });
+  assert(!(await execRemindMember("u-mama", { to: "علي", text: "هات لبن" }, none.p, NOW)).includes("جنيه"));
+}));
+
+Deno.test("solver failure falls back to asking, no throw", () => withMesh("1", async () => {
+  const { p, rows } = port({ members: [mama, ali, sara] });
+  p.runnerStats = async () => { throw new Error("db down"); };
+  const r = await execRemindMember("u-mama", { text: "هات لبن وانت راجع" }, p, NOW);
+  assert(!r.startsWith("scheduled"), r);
+  assertEquals(rows.length, 0);
+}));
