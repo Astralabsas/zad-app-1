@@ -16463,6 +16463,9 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get sectionGroupZad => 'زاد وحسابي';
+
+  @override
+  String get pantryStarterShelf => 'أو صوّر رف المطبخ';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

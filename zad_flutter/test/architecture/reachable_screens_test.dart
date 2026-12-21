@@ -10,13 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// The test also fails when one of these becomes reachable, so delete it here.
 const _orphanScreens = <String>{
   'proposals_screen.dart', // only ever opened from inside its own file
-  'memory_graph_screen.dart', // showMemoryGraph has no caller
 };
 
 /// shortcut: unreachable today, wired in plan step 5 (توصيل المدفون).
 const _orphanFields = <String>{
-  'showKnowledgeMap', // brain_hub calls showKnowledgeMap directly instead
-  'showPantryPhotoSheet', // bound, but nobody calls the field
 };
 
 String _code(File f) => f

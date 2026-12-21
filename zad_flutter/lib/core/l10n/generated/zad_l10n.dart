@@ -27667,6 +27667,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'زاد وحسابي'**
   String get sectionGroupZad;
+
+  /// Link on the empty pantry card that opens the shelf photo sheet
+  ///
+  /// In ar, this message translates to:
+  /// **'أو صوّر رف المطبخ'**
+  String get pantryStarterShelf;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

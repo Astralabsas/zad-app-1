@@ -15218,5 +15218,9 @@
   "sectionGroupFamily": "العيلة",
   "sectionGroupHome": "البيت",
   "sectionGroupCalm": "هدوء",
-  "sectionGroupZad": "زاد وحسابي"
+  "sectionGroupZad": "زاد وحسابي",
+  "pantryStarterShelf": "أو صوّر رف المطبخ",
+  "@pantryStarterShelf": {
+    "description": "Link on the empty pantry card that opens the shelf photo sheet"
+  }
 }
