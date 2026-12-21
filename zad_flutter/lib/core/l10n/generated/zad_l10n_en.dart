@@ -16772,6 +16772,21 @@ class ZadL10nEn extends ZadL10n {
       'House money was refused, pay yourself';
 
   @override
+  String errandHeadroomLeft(String after, String currency, int days) {
+    return 'After this, $after $currency is left for $days days';
+  }
+
+  @override
+  String errandHeadroomLeftNoDays(String after, String currency) {
+    return 'After this, $after $currency is left';
+  }
+
+  @override
+  String errandHeadroomOver(String over, String currency) {
+    return 'This is $over $currency more than what is available';
+  }
+
+  @override
   String errandApproveAsk(String who, String amount) {
     return '$who will pay $amount from the house budget';
   }

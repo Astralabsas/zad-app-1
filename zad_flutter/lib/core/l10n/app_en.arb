@@ -7073,6 +7073,21 @@
   "@errandStApprovalDeclined": {
     "description": "Status when the house budget payment was refused"
   },
+  "errandHeadroomLeft": "After this, {after} {currency} is left for {days} days",
+  "@errandHeadroomLeft": {
+    "description": "Approval card: what remains after the purchase and for how many days",
+    "placeholders": {"after": {"type": "String"}, "currency": {"type": "String"}, "days": {"type": "int"}}
+  },
+  "errandHeadroomLeftNoDays": "After this, {after} {currency} is left",
+  "@errandHeadroomLeftNoDays": {
+    "description": "Approval card: what remains after the purchase",
+    "placeholders": {"after": {"type": "String"}, "currency": {"type": "String"}}
+  },
+  "errandHeadroomOver": "This is {over} {currency} more than what is available",
+  "@errandHeadroomOver": {
+    "description": "Approval card: the purchase is more than what is available",
+    "placeholders": {"over": {"type": "String"}, "currency": {"type": "String"}}
+  },
   "errandApproveAsk": "{who} will pay {amount} from the house budget",
   "@errandApproveAsk": {
     "description": "Approver line: who wants house money and how much",

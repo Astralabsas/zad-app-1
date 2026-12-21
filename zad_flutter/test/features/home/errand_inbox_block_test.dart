@@ -7,6 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/home/data/errand_inbox.dart';
 import 'package:zad/features/home/presentation/errand_inbox_block.dart';
+import 'package:zad/shared/budget/application/budget_controller.dart';
+
+class _Budget extends BudgetController {
+  @override
+  BudgetView build() => const BudgetView();
+
+  @override
+  Future<void> refresh({bool force = false}) async {}
+}
 
 class _Acts implements ErrandActions {
   final calls = <String>[];
@@ -61,6 +70,7 @@ Future<_Acts> _pump(
       overrides: [
         errandInboxProvider.overrideWith((ref) async => list),
         errandActionsProvider.overrideWithValue(acts),
+        budgetControllerProvider.overrideWith(_Budget.new),
       ],
       child: const MaterialApp(
         localizationsDelegates: ZadL10n.localizationsDelegates,
