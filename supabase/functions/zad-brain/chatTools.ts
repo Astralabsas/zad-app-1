@@ -1099,6 +1099,7 @@ export const CHAT_TOOLS: ToolDef[] = [
         text: { type: "string", description: "التذكير بكلام العميل (لحد ٥٠٠ حرف)" },
         at: { type: "string", description: "ميعاد الحاجة ISO 8601 مع offset، مثلاً 2026-12-19T17:00:00+02:00" },
         as_is: { type: "boolean", description: "true بس لو العميل شاف الصيغة الأهدى وقال سجّل كلامي زي ما هو" },
+        even_if_stocked: { type: "boolean", description: "true بس لو الرد كان stocked والعميل قال لسه عايزها" },
       },
       required: ["to", "text"],
     },

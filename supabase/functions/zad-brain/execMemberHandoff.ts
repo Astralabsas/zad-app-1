@@ -3,7 +3,11 @@
 // ورا ZAD_FAMILY_MESH. الـI/O ورا HandoffPort / HandoffDeliveryPort عشان التست يشتغل من غير قاعدة بيانات.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { type AgentHandoffRecord, buildCaretakerBindQuestion, buildMemberAgentHandoff, familyMeshEnabled, isMinorMeshMember, type HandoffDomain, type MeshMember } from "../_shared/familyAgentMesh.ts";
+import { type AgentHandoffRecord, buildCaretakerBindQuestion, buildMemberAgentHandoff, familyMeshEnabled, type HandoffDomain, type MeshMember } from "../_shared/familyAgentMesh.ts";
+import { calmGate } from "../_shared/calmGate.ts";
+import { parseErrandCallback } from "../_shared/errandTelegram.ts";
+import { householdFamilyId, householdFilter } from "../_shared/household.ts";
+import { normalizeItemName, type PantryRow } from "./lowStock.ts";
 import { isSurprise, RELAY_TEXT_MAX, spoilsSurprise } from "./execFamilyRelay.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
@@ -21,6 +25,19 @@ export interface HandoffPort {
   /** أعضاء بيت المنادي بس (مش أي بيت تاني). null = مش في عيلة. */
   household(userId: string): Promise<{ sender: MeshMember; members: MeshMember[] } | null>;
   insert(row: AgentHandoffRecord): Promise<string | null>;
+  /** مخزن البيت. null = القراية فشلت (ساعتها الطلب بيتبعت عادي). */
+  pantry?(userId: string): Promise<PantryRow[] | null>;
+}
+
+/** صنف في المخزن اسمه جوه نص الطلب وكميته فوق حده (أو فوق ١): «عندكم كفاية». */
+export function stockedItemIn(text: string, rows: PantryRow[]): { name: string; qty: number } | null {
+  const t = ` ${normalizeItemName(plainAr(text))} `;
+  for (const r of rows) {
+    const name = normalizeItemName(plainAr(r.item_name ?? ""));
+    const qty = Number(r.quantity), min = Number(r.low_stock_threshold ?? 1) || 1;
+    if (name.length >= 2 && t.includes(` ${name} `) && Number.isFinite(qty) && qty > min) return { name: r.item_name!, qty };
+  }
+  return null;
 }
 
 const MONEY = /فلوس|مصروف|ادفع|دفع|سدد|حول|قسط|فاتور|اشتر/;
@@ -84,6 +101,13 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
       "يسجّلها، ولا كلامه زي ما هو (وقتها نادي الأداة بـas_is=true)، ولا يلغي. ماتختارش عنه.";
   }
   const t = built.target;
+  if (errand && input?.even_if_stocked !== true && port.pantry) {
+    const have = stockedItemIn(text, (await port.pantry(userId)) ?? []);
+    if (have) {
+      return `stocked: ماتبعتش لسه. المخزن فيه ${have.qty} ${have.name}. قول للعميل كده واسأله: لسه عايزها؟ ` +
+        "لو قال أيوه نادي الأداة تاني بـeven_if_stocked=true.";
+    }
+  }
   if (isSurprise(text) && spoilsSurprise(text, [to, t.alias, t.label, ...(t.aliases ?? [])])) {
     return `surprise: التذكير عن مفاجأة ${to} ورايح له هو — ماتسجّلش. اسأل العميل يقصد مين.`;
   }
@@ -118,6 +142,12 @@ export function supabaseHandoffPort(sb: SupabaseClient): HandoffPort {
           familyId: m.family_id!, memberKind: kind(byUser.get(r.user_id)?.member_kind), birthYear: byUser.get(r.user_id)?.birth_year ?? null,
         })),
       };
+    },
+    async pantry(userId) {
+      const family = await householdFamilyId(sb, userId);
+      const { data, error } = await sb.from("zad_inventory").select("item_name,quantity,low_stock_threshold")
+        .or(householdFilter(userId, family)).limit(500);
+      return error ? null : (data as PantryRow[]);
     },
     async insert(row) {
       const { error } = await sb.from("zad_agent_handoffs").insert(row);
@@ -165,7 +195,8 @@ export interface HandoffDeliveryPort {
   recipientClock(userId: string): Promise<{ tz: string; quiet(nowMs: number): boolean }>;
   senderName(userId: string): Promise<string | null>;
   /** للمستلم لوحده: "sent" أو "held" (السقف مسكه لملخص المساء) أو "none" (ولا قناة وصلت). */
-  send(userId: string, title: string, body: string): Promise<"sent" | "held" | "none">;
+  /** errandId: بيتحط تحت الرسالة زرارين هعملها/مش هقدر على تليجرام (طلبات errand بس). */
+  send(userId: string, title: string, body: string, errandId?: string): Promise<"sent" | "held" | "none">;
 }
 
 export interface HandoffRunSummary { delivered: number; deferred: number; expired: number; failed: number }
@@ -190,6 +221,9 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
     if (!text || (isAlarm ? nowMs >= eventMs : nowMs - eventMs > HANDOFF_STALE_MS)) { await port.expire(h.id); out.expired++; continue; }
     const clock = await port.recipientClock(h.to_user_id);
     if (h.respects_quiet_hours && clock.quiet(nowMs)) { out.deferred++; continue; }
+    // الهدوء (calmGate) على الـerrand بس: الطلب مش بيتشال، لو مش وقته بيستنى الدورة الجاية.
+    // shortcut: مفيش عدّاد يومي للتسليمات، فالسقف 99 وsentToday 0 (مالوش أثر)، ومفيش إشارة تكرار فـsameTopicLast6h=false؛ نربطهم لو اتضاف عدّاد.
+    if (isErrand && calmGate({ priority: "normal", quiet: h.respects_quiet_hours && clock.quiet(nowMs), sentToday: 0, dailyCap: 99, sameTopicLast6h: false }) !== "now") { out.deferred++; continue; }
     if (!await port.claim(h.id, new Date(nowMs).toISOString())) continue;
     try {
       const from = await port.senderName(h.from_user_id);
@@ -201,7 +235,7 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
         : isAlarm
         ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} عايز يظبط لك منبه`, `${body}. رد على زاد بنعم أو لأ: مش هيتظبط من غير موافقتك.`)
         : isErrand
-        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} محتاج منك حاجة`, `${body}. رد على زاد: هتقدر؟`)
+        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} محتاج منك حاجة`, `${body}. رد على زاد: هتقدر؟`, h.id)
         : await port.send(h.to_user_id, from ? `تذكير من ${from}` : "تذكير من العيلة", body);
       if (r === "none") { await port.release(h.id); out.failed++; } else out.delivered++;
     } catch (e) {
@@ -248,10 +282,10 @@ export function supabaseDeliveryPort(sb: SupabaseClient): HandoffDeliveryPort {
       const { data } = await sb.from("family_members").select("alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
       return (data as { alias?: string | null } | null)?.alias ?? null;
     },
-    async send(userId, title, body) {
+    async send(userId, title, body, errandId) {
       const pushed = await pushToDevice(sb, userId, title, body, undefined, false, { critical: false });
       if (pushed === "capped") return "held";
-      const tg = await pushToTelegram(userId, title, body);
+      const tg = await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, errandId);
       return pushed === "sent" || tg === "delivered" ? "sent" : "none";
     },
   };
@@ -337,19 +371,15 @@ export interface RequestRow {
   family_id?: string; subject_person_id?: string | null;
 }
 
-const MAX_REROUTES = 2;
-// الأوامر المالية والطبية مابتتحولش لحد تاني: ماينفعش نوسّع مين يشوفها.
-const NO_REROUTE_DOMAINS = new Set(["financial", "finance", "money", "budget", "medical", "health", "medicine", "pharmacy"]);
-
 export interface RequestAnswerPort {
   get(id: string, userId: string): Promise<RequestRow | null>;
-  settle(id: string, userId: string, from: string, to: "accepted" | "declined"): Promise<boolean>;
+  /** الرد من قاعدة البيانات (zad_errand_answer_service): نفس قواعد التطبيق بالظبط، والتحويل لحد تاني جوّاها. */
+  answer(id: string, userId: string, accept: boolean): Promise<ErrandAnswer | null>;
   name(userId: string): Promise<string | null>;
   notify(userId: string, title: string, body: string): Promise<void>;
-  /** أعضاء بيت المستخدم (المنادي نفسه ممكن يكون فيهم). */
-  members(userId: string): Promise<MeshMember[]>;
-  insert(row: AgentHandoffRecord): Promise<string | null>;
 }
+
+export interface ErrandAnswer { ok: boolean; status?: string; already?: boolean; rerouted_to?: string; reason?: string }
 
 export async function execAnswerMemberRequest(userId: string, input: any, port: RequestAnswerPort): Promise<string> {
   if (!familyMeshEnabled()) return "مرفوض: الرد على طلبات العيلة مش متاح دلوقتي.";
@@ -357,38 +387,31 @@ export async function execAnswerMemberRequest(userId: string, input: any, port: 
   if (!id || typeof input?.accept !== "boolean") return "مرفوض: رقم الطلب والرد (accept) لازم يتحددوا.";
   const row = await port.get(id, userId);
   if (!row) return "مرفوض: مفيش طلب ليك بالرقم ده.";
-  if (row.status !== "delivered") return "الطلب ده اتقفل قبل كده.";
+  if (row.status !== "delivered" && row.status !== "pending") return "الطلب ده اتقفل قبل كده.";
+  const r = await port.answer(id, userId, input.accept);
+  if (!r?.ok || r.already) return "الطلب ده اتقفل قبل كده.";
 
-  const me = await port.name(userId);
+  const who = (await port.name(userId)) ?? "حد من العيلة";
   const message = row.payload?.message ?? "";
   if (input.accept) {
-    if (!await port.settle(id, userId, "delivered", "accepted")) return "الطلب ده اتقفل قبل كده.";
-    await port.notify(row.from_user_id, `${me ?? "حد من العيلة"} وافق`, `هيعمل: ${message}`);
+    await port.notify(row.from_user_id, `${who} وافق`, `هيعمل: ${message}`);
     return "accepted: قولتله إنك هتعملها.";
   }
-  if (!await port.settle(id, userId, "delivered", "declined")) return "الطلب ده اتقفل قبل كده.";
-  const who = me ?? "حد من العيلة";
-  // إعادة التوجيه: طلب errand بس، لبالغ تاني في البيت، مش المرسل ولا حد رفضه قبل كده، وبحد أقصى مرتين.
-  const declinedBy = [...(row.payload?.declined_by ?? []), userId];
-  const domain = String(row.payload?.domain ?? "reminder").toLowerCase();
-  if (declinedBy.length <= MAX_REROUTES && !NO_REROUTE_DOMAINS.has(domain) && row.family_id) {
-    const next = (await port.members(userId)).find((m) =>
-      m.userId !== userId && m.userId !== row.from_user_id && !declinedBy.includes(m.userId) && !isMinorMeshMember(m));
-    if (next) {
-      const err = await port.insert({
-        family_id: row.family_id, from_user_id: row.from_user_id, to_user_id: next.userId,
-        subject_person_id: row.subject_person_id ?? null, handoff_kind: "errand",
-        payload: { ...row.payload, declined_by: declinedBy }, mediation_suggested_text: null,
-        status: "pending", cross_home_child_only: false, respects_quiet_hours: true,
-      });
-      if (!err) {
-        await port.notify(row.from_user_id, `${who} مش هيقدر`, `${message}. بعتّها لـ${next.alias ?? "فرد تاني"}.`);
-        return `declined: قولتله إنك مش هتقدر، وبعتّ الطلب لـ${next.alias ?? "فرد تاني من العيلة"}.`;
-      }
-    }
+  if (r.rerouted_to !== undefined) {
+    const next = r.rerouted_to || "فرد تاني";
+    await port.notify(row.from_user_id, `${who} مش هيقدر`, `${message}. بعتّها لـ${next}.`);
+    return `declined: قولتله إنك مش هتقدر، وبعتّ الطلب لـ${next}.`;
   }
   await port.notify(row.from_user_id, `${who} مش هيقدر`, `${message}. تحب تطلبها من حد تاني؟`);
   return "declined: قولتله إنك مش هتقدر، ومفيش حد تاني متاح يتبعتله الطلب.";
+}
+
+/** ضغطة زرار errand على تليجرام: null لو الـdata مش بتاعتنا. الـuserId لازم يجي من الشات المربوط، والملكية بتتشيّك في port.get. */
+export async function answerErrandCallback(data: string, userId: string, port: RequestAnswerPort): Promise<string | null> {
+  const cb = parseErrandCallback(data);
+  if (!cb) return null;
+  const r = await execAnswerMemberRequest(userId, cb, port);
+  return r.replace(/^(accepted|declined): /, "");
 }
 
 export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort {
@@ -398,17 +421,14 @@ export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort
         .eq("id", id).eq("to_user_id", userId).eq("handoff_kind", "errand").maybeSingle();
       return (data as RequestRow | null) ?? null;
     },
-    async settle(id, userId, from, to) {
-      const { data } = await sb.from("zad_agent_handoffs").update({ status: to })
-        .eq("id", id).eq("to_user_id", userId).eq("status", from).select("id");
-      return (data ?? []).length === 1;
+    async answer(id, userId, accept) {
+      const { data, error } = await sb.rpc("zad_errand_answer_service", { p_user: userId, p_handoff: id, p_accept: accept });
+      return error ? null : (data as ErrandAnswer);
     },
     async name(userId) {
       const { data } = await sb.from("family_members").select("alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
       return (data as { alias?: string | null } | null)?.alias ?? null;
     },
-    async members(userId) { return (await supabaseHandoffPort(sb).household(userId))?.members ?? []; },
-    async insert(row) { return await supabaseHandoffPort(sb).insert(row); },
     async notify(userId, title, body) {
       await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }).catch(() => {});
       await pushToTelegram(userId, title, body).catch(() => {});

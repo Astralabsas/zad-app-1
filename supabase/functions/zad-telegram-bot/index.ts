@@ -15,6 +15,8 @@
 // code via /start <code>. Every subsequent request is authorized by chat_id → user_id
 // through that table, never by anything the client claims about itself.
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
+import { errandKeyboard } from "../_shared/errandTelegram.ts";
+import { answerErrandCallback, supabaseRequestAnswerPort } from "../zad-brain/execMemberHandoff.ts";
 import { secretMatches } from "../_shared/cronSecret.ts";
 import { attentionMeta, attentionTake } from "../_shared/attentionCap.ts";
 import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/searchHealthAlert.ts";
@@ -2837,6 +2839,13 @@ bot.on("callback_query:data", async (ctx) => {
     return;
   }
 
+  // طلب من العيلة: الـuserId من الشات المربوط (resolveUserId) مش من الـcallback، والقبول/الرفض في execAnswerMemberRequest.
+  const errandReply = await answerErrandCallback(data, userId, supabaseRequestAnswerPort(sb));
+  if (errandReply !== null) {
+    await ctx.editMessageText(errandReply, { reply_markup: { inline_keyboard: [] } }).catch(() => ctx.reply(errandReply));
+    return;
+  }
+
   const country = parseCountryCallback(data);
   if (country) {
     await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
@@ -4325,7 +4334,9 @@ Deno.serve(async (req: Request) => {
     }
     try {
       const payload = await req.json();
-      const { user_id, title, body, dismiss_task_id, speech, appointment_moment_id, appointment_child, sos_moment_id, dose_moment_id, close_day_moment_id, salary_moment_id, deal_moment_id, map_url, amazon_links, pet_need, life_event_id, life_event_offer, life_event_link } = payload as {
+      const { user_id, title, body, dismiss_task_id, speech, appointment_moment_id, appointment_child, sos_moment_id, dose_moment_id, close_day_moment_id, salary_moment_id, deal_moment_id, map_url, amazon_links, pet_need, life_event_id, life_event_offer, life_event_link, errand_id } = payload as {
+        // اختياري: طلب من العيلة — معرّف صف zad_agent_handoffs، بيتحوّل لـ[هعملها] [مش هقدر].
+        errand_id?: string;
         // اختياري: حدث حياة (٢.٨) — زرار الرابط و[سجّله وفكّرني] [لأ] لو فيه ميعاد جاي.
         life_event_id?: string; life_event_offer?: boolean; life_event_link?: unknown;
         user_id?: string; title?: string; body?: string; dismiss_task_id?: string;
@@ -4425,6 +4436,8 @@ Deno.serve(async (req: Request) => {
         : [];
       const keyboard = lifeRows.length
         ? lifeRows
+        : errand_id && /^[0-9a-fA-F-]{36}$/.test(errand_id)
+        ? errandKeyboard(errand_id).inline_keyboard
         : appointment_moment_id && /^[0-9a-fA-F-]{36}$/.test(appointment_moment_id)
         ? appointmentCheckKeyboard(appointment_moment_id, appointment_child === true)
         : sos_moment_id && /^[0-9a-fA-F-]{36}$/.test(sos_moment_id)
