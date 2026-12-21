@@ -225,7 +225,7 @@ import { itemSaidInMessage, shouldForceConsume } from "./forcedConsume.ts";
 import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } from "./forcedKindFix.ts";
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
 import { manasikStep } from "./manasikGuide.ts";
-import { FORCED_REPLIES, forcedIntentTool } from "./forcedIntent.ts";
+import { forcedIntentTool, forcedReply } from "./forcedIntent.ts";
 import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
 import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
 import { judgeHybrid, judgeLayered } from "./orMeasure.ts";
@@ -3437,7 +3437,7 @@ async function handleAgentTurnInLane(
           const mutationsBefore = ctx.mutationCount;
           const result = await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
           if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore)) {
-            modelText = FORCED_REPLIES[forcedTool];
+            modelText = forcedReply(forcedTool, result);
           } else if (forcedTool === "relay_to_partner") {
             relayProblem = relayFailureReply(result);
           }
@@ -3967,7 +3967,7 @@ ${JOKE_RULE}5. **الحضور والهوية** (فوق SOUL): مفيش هزار 
    - **اكتب الاستنتاج مش الجملة الخام**، و"confidence" صادقة (تصريح مباشر عالي، إشارة واحدة منخفض). **متستنتجش من معاملة واحدة**: شهرين ورا بعض نمط.
    - remember رجّعت تعارض ⇒ **اسأل العميل واستنى رده**، وبعدين "replaces_note_id" (متكتبش الاتنين). **الحساس بيتسأل الأول** (صحة، حمل، خلافات، دين، قضايا): remember بتركنه؛ اسأل «صح؟» من غير ما تقول «حساسة».
 ${snap?.memory_pending ? `   - **memory_pending** = ملاحظات حساسة سألت عليها ولسه مستنية. لو رسالة العميل جواب عليها («آه»، «صح»، «لأ مش كده») نادِ remember بـpending_id وpending_yes، وقوله في جملة إنك هتفتكرها أو مش هتفتكرها. لو رسالته عن حاجة تانية، ماتفتحهاش.\n` : ""}   - "about" = الأشخاص والأماكن اللي الملاحظة عنهم («ماما»)، و"valid_until" لو مؤقتة («أخويا عندنا لحد الجمعة»). في memory: "until" = آخر يوم ليها، بعده ماتعتمدش عليها.
-${((snap?.memory ?? []) as Array<{ shared_by?: string }>).some((m) => m.shared_by) ? `   - **shared_by في memory = ملاحظة كتبها فرد تاني في العيلة (الاسم ده) وشاركها مع البيت.** «العميل» جواها = الفرد ده، مش اللي بتكلمه — قولها كده («ماما قالت إن قسط العربية ٣٠٠٠»)، وماتمسحهاش ولا تشاركها ولا تصححها من هنا.\n` : ""}${((snap?.memory ?? []) as Array<{ scope?: string }>).some((m) => m.scope === "trait") ? `   - **scope "trait" في memory = صفة استنتجها التأمل الليلي من ٣ حقايق أو أكتر** («مهتم بالأكل الصحي»). استخدمها تفهم وتختار (اقتراح أكل صحي قبل غيره)، بس **ماتقولهاش للعميل كأنها حكم عليه** — ولو سأل «عرفت منين؟» قوله الحقايق اللي بنيت عليها. لو العميل نفاها، remember بـreplaces_note_id.\n` : ""}
+${Array.isArray(snap?.family_facts) && snap.family_facts.length ? `   - **family_facts** = حاجات أفراد العيلة شاركوها مع البيت (كل سطر فيه اسم اللي قالها). لو العميل سأل عن فرد («ماما بتحب إيه؟») أو عن حاجة تخص البيت، دوّر فيها الأول وجاوب منها وقول مين قالها. ماتقولش «معرفش» والإجابة فيها.\n` : ""}${((snap?.memory ?? []) as Array<{ shared_by?: string }>).some((m) => m.shared_by) ? `   - **shared_by في memory = ملاحظة كتبها فرد تاني في العيلة (الاسم ده) وشاركها مع البيت.** «العميل» جواها = الفرد ده، مش اللي بتكلمه — قولها كده («ماما قالت إن قسط العربية ٣٠٠٠»)، وماتمسحهاش ولا تشاركها ولا تصححها من هنا.\n` : ""}${((snap?.memory ?? []) as Array<{ scope?: string }>).some((m) => m.scope === "trait") ? `   - **scope "trait" في memory = صفة استنتجها التأمل الليلي من ٣ حقايق أو أكتر** («مهتم بالأكل الصحي»). استخدمها تفهم وتختار (اقتراح أكل صحي قبل غيره)، بس **ماتقولهاش للعميل كأنها حكم عليه** — ولو سأل «عرفت منين؟» قوله الحقايق اللي بنيت عليها. لو العميل نفاها، remember بـreplaces_note_id.\n` : ""}
 
 6. الأرقام والمصادر زي SOUL: لو نتيجة الأداة فيها الإجابة قولها ومعاها المصدر — **ممنوع تقول «مش لاقي» والإجابة قدامك**؛ مارجّعتش حاجة فعلاً ⇒ جملة واحدة ومتغيّرش الموضوع.
 ${snap?.spend_by_person ? "   - **spend_by_person** = الصرف على كل شخص في البيت آخر ٣٠ يوم (اللي اتسجل له بس). «صرفنا كام على يوسف؟» منه، وقول إنه اللي اتسجل ليه بالاسم مش كل اللي اتصرف عليه.\n" : ""}${(!lean || offers("open_support_ticket")) ? `6ج. **شكوى أو مشكلة محتاجة إنسان** (عطل في التطبيق، «عايز أكلم حد»، حاجة مقدرتش تحلها معاه) ⇒ open_support_ticket بملخص المشكلة بكلامه، وقوله إن الفريق هيرد عليه. عايز يكلم موظف دلوقتي ⇒ live=true.

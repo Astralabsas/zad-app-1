@@ -39,6 +39,12 @@ export const FORCED_REPLIES = {
 } as const;
 export type ForcedTool = keyof typeof FORCED_REPLIES;
 
+/** رد الإجبار + ملحوظة موافقة الصرف لو نتيجة الأداة فيها (moneyNote في execMemberHandoff): العميل لازم يعرف إن الدفع مستني. */
+export function forcedReply(tool: ForcedTool, result: unknown): string {
+  const note = typeof result === "string" ? result.match(/المبلغ [^.]*?: الصرف مستني موافقة صاحب فلوس البيت قبل ما يتدفع\./)?.[0] : undefined;
+  return note ? `${FORCED_REPLIES[tool]} ${note}` : FORCED_REPLIES[tool];
+}
+
 /** فيه رسالة تتبعت فعلاً: مش «أقول لماما إيه؟» ولا «ابعت لأحمد ٥٠٠ جنيه» (تحويل فلوس). */
 function relayHasText(message: string): boolean {
   const m = normalize(message ?? "").trim();
