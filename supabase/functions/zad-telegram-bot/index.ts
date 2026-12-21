@@ -1,8 +1,8 @@
 // zad-telegram-bot — Phase B4 (PRODUCT_PLAN.md), built on grammY per explicit user
-// instruction (2026-07-30). Read-only: view balance/recent transactions/pending
-// insights, act on Task 28's dismiss-with-reason from a Telegram button, and — as of
-// v2 — hold a real conversation. No writes beyond dismissal; the agent is explicitly
-// told (context.ts rule 5) not to claim it logged anything, because it can't.
+// instruction (2026-07-30). Telegram is the brain's mouth (plan M1.9): free text runs the same
+// zad-brain turn as the app, writes go through the same confirm buttons (confirmWrites), and
+// errand buttons call the same database functions. Brain-side differences per channel are listed
+// in zad-brain/channelParity_test.ts.
 //
 // v2 (conversational): free text goes to Zad itself — the same zad-brain agent turn the
 // app uses (agentTurn). There is no second model path here any more: the read-only
