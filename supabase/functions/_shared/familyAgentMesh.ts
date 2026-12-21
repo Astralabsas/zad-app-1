@@ -225,17 +225,12 @@ export function formatMemberHandoffCopy(
 
 export function isMinorMeshMember(
   member: Pick<MeshMember, "role" | "memberKind" | "birthYear" | "childMode"> | null | undefined,
-  nowYear = new Date().getUTCFullYear(),
+  _nowYear = new Date().getUTCFullYear(),
 ): boolean {
   if (!member) return false;
   if (typeof member.childMode === "boolean") return member.childMode;
-  const role = String(member.role ?? "").trim().toLowerCase();
-  const kind = String(member.memberKind ?? "").trim().toLowerCase();
-  if (role === "child" || kind === "child" || kind === "teen") return true;
-  if (typeof member.birthYear === "number" && Number.isFinite(member.birthYear)) {
-    return nowYear - member.birthYear < 18;
-  }
-  return false;
+  // Flag column absent in a row: only the role 'child' (set by an admin) counts. No teen/age guess.
+  return String(member.role ?? "").trim().toLowerCase() === "child";
 }
 
 // ── 1. Multi-Home Co-Parenting Boundary (2.7) ───────────────────────────────────────────────

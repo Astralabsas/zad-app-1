@@ -192,7 +192,7 @@ Deno.test("8.3: another adult's sleep counts only with their consent, and their 
 
 Deno.test("8.3: a child's lessons count for the admin only, on their own weekday", () =>
   withMesh("1", async () => {
-    const members = [mem(KID, "عمر", { memberKind: "child", memberId: "kid-member" })];
+    const members = [mem(KID, "عمر", { memberKind: "child", childMode: true, memberId: "kid-member" })];
     const lesson = (weekday: number) => [{ member_id: "kid-member", weekday, starts_at: "14:00:00", ends_at: "15:00:00" }];
     const zad_appointments = [cafe("2026-12-20T12:00:00Z", "عمر")]; // الأحد = ISO 7
     assertStringIncludes(await plan({ family_school_timetable: lesson(7), zad_appointments }, members), "وقت المذاكرة بتاع عمر");
