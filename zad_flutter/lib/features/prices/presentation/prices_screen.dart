@@ -432,6 +432,7 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
         child: ZadScrollAwayScope(
           child: ZadWorldScaffold(
             world: ZadWorld.prices,
+            sisters: true,
             eyebrow: l.pricesEyebrow,
             title: l.worldLabelPrices,
             stateLine: _stateLine(l, live),

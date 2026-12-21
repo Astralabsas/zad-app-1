@@ -23,8 +23,6 @@ import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/family/presentation/family_council_card.dart';
-import 'package:zad/features/family/presentation/family_custody_card.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
@@ -607,8 +605,6 @@ class ScreenTour {
     await screen('transactions', () => ZadScreens.worldScreen(ZadWorld.tx));
     await screen('subscriptions', () => ZadScreens.showSubscriptionsScreen);
     await screen('savings', () => ZadScreens.showFamilySavingsScreen);
-    await _visit('family_council', () => _pushPage(const FamilyCouncilCard()));
-    await _visit('family_custody', () => _pushPage(const FamilyCustodyCard()));
     await screen('statement', () => ZadScreens.showStatementImportScreen);
     await _visit(
       'receipt_scan',

@@ -137,6 +137,7 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
     this.dockHeight = 0,
     this.bottomBar,
     this.showLinks = true,
+    this.sisters = false,
     this.tone = ZadWorldTone.light,
     this.scrollKey,
     this.onZadoTap,
@@ -223,6 +224,10 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// Show the forced links strip at the end of the scroll. Default true; a
   /// screen with a [bottomBar] may hide it.
   final bool showLinks;
+
+  /// Draw the sister-sections strip under the title block (the section page
+  /// template, plan row M1.2): the other sections of this world's room.
+  final bool sisters;
 
   @override
   ConsumerState<ZadWorldScaffold> createState() => _ZadWorldScaffoldState();
@@ -315,6 +320,8 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
       key: widget.scrollKey,
       slivers: <Widget>[
         SliverToBoxAdapter(child: _header(context, back, look)),
+        if (widget.sisters)
+          SliverToBoxAdapter(child: ZadSlots.worldSisters(w)),
         ...widget.slivers,
         SliverPadding(
           padding: EdgeInsets.fromLTRB(

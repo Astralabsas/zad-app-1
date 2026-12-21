@@ -66,6 +66,7 @@ class FamilySavingsScreen extends ConsumerWidget {
     backgroundColor: Colors.transparent,
     body: ZadWorldScaffold(
       world: ZadWorld.family,
+      sisters: true,
       title: context.l10n.familyToolSavings,
       scene: (loop) => PlainWorldScene(loop, ZadWorld.family.color),
       bottomInset: 120,

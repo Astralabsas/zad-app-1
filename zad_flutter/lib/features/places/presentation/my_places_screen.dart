@@ -275,6 +275,7 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
     return ZadScrollAwayScope(
       child: ZadWorldScaffold(
         world: ZadWorld.places,
+        sisters: true,
         eyebrow: l.placesWorldEyebrow(_visits.length),
         title: l.worldLabelPlaces,
         stateLine: l.placesWorldState(

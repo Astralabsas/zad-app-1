@@ -198,6 +198,7 @@ class _TasbihaScreenState extends ConsumerState<TasbihaScreen>
       backgroundColor: Colors.transparent,
       body: ZadWorldScaffold(
         world: ZadWorld.tas,
+        sisters: true,
         eyebrow: l.tasEyebrow,
         title: l.tasbihaGarden,
         stateLine: tree == null || score == 0

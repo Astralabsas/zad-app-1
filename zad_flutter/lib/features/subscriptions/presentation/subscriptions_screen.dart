@@ -467,6 +467,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
         child: ZadScrollAwayScope(
           child: ZadWorldScaffold(
             world: ZadWorld.subs,
+            sisters: true,
             eyebrow: l.subsTitle,
             title: l.worldLabelSubs,
             stateLine: stateLine,

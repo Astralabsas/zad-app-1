@@ -39,6 +39,7 @@ import 'package:zad/features/glucose/presentation/glucose_screen.dart';
 import 'package:zad/features/glucose/presentation/health_context_screen.dart';
 import 'package:zad/features/goals/presentation/life_goal_picker_sheet.dart';
 import 'package:zad/features/home/presentation/season_header.dart';
+import 'package:zad/features/home/presentation/world_sister_strip.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/features/insights/presentation/insight_cards.dart';
 import 'package:zad/features/intelligence/presentation/home_reports_row.dart';
@@ -250,6 +251,7 @@ OpenScreen? _worldScreen(ZadWorld world) => switch (world) {
 /// Binds the slots.
 void wireSlots() {
   ZadSlots.worldSeasonLayer = WorldSeasonLayer.new;
+  ZadSlots.worldSisters = (w) => WorldSisterStrip(world: w);
   ZadSlots.affiliateProductCard = ({required product, required onBuy, width}) =>
       AffiliateProductCard(product: product, onBuy: onBuy, width: width);
   ZadSlots.affiliateSuggestionSection = () =>

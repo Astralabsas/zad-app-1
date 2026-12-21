@@ -147,7 +147,7 @@ Widget _app({
 
 Future<void> _open(WidgetTester tester, Widget app) async {
   tester.view
-    ..physicalSize = const Size(360, 640)
+    ..physicalSize = const Size(360, 800)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(app);
