@@ -1,0 +1,71 @@
+// memoryFixWire.ts — wires the pure cores (memoryCorrection, agentAskPick, askPendingLine, shareSuggest)
+// into the chat turn using the existing tools only. No new tables.
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { parseMemoryCorrection } from "../_shared/memoryCorrection.ts";
+import { type OpenAsk, pickAgentAsk } from "../_shared/agentAskPick.ts";
+import { askPendingLines } from "../_shared/askPendingLine.ts";
+import { type PersonalFact, shareOfferLine, shareSuggestions } from "../_shared/shareSuggest.ts";
+import { sensitiveTopic } from "./sensitiveMemory.ts";
+
+const norm = (s: string) => s.replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
+
+type OwnNote = { id?: string; note?: string; shared_by?: string };
+
+/** Reply text if the message was a memory fix we ran; null = fall through to the model untouched. */
+export async function applyMemoryFix(
+  text: string,
+  memory: readonly OwnNote[],
+  run: (tool: string, input: Record<string, unknown>) => Promise<{ wrote: boolean; result: string }>,
+): Promise<string | null> {
+  const fix = parseMemoryCorrection(text);
+  if (!fix) return null;
+  const about = norm(fix.about);
+  if (about.length < 3) return null;
+  // shared_by = another member's note: never ours to touch.
+  const hits = memory.filter((m) => m.id && !m.shared_by && norm(m.note ?? "").includes(about));
+  if (hits.length !== 1) return null; // none or ambiguous: the model asks
+  const id = hits[0].id!;
+  const r = fix.action === "forget" ? await run("delete_memory", { memory_id: id })
+    : fix.action === "share" ? await run("share_memory_with_family", { memory_id: id, share: true })
+    : fix.action === "private" ? await run("share_memory_with_family", { memory_id: id, share: false })
+    : await run("remember", { note: fix.now, replaces_note_id: id, confidence: 0.9 });
+  return r.wrote ? r.result : null;
+}
+
+/** answer_member_agent without handoff_id: pick among this user's delivered asks. */
+export async function fillAskId(
+  sb: SupabaseClient, userId: string, input: Record<string, unknown>, text: string,
+): Promise<{ input: Record<string, unknown> } | { ask: string }> {
+  if (typeof input?.handoff_id === "string" && input.handoff_id.trim()) return { input };
+  const { data } = await sb.from("zad_agent_handoffs").select("id,from_user_id,created_at,payload")
+    .eq("to_user_id", userId).eq("handoff_kind", "agent_ask").eq("status", "delivered").order("created_at").limit(10);
+  const rows = (data ?? []) as Array<{ id: string; from_user_id: string; created_at: string; payload: { question?: string; from_alias?: string } }>;
+  const ids = [...new Set(rows.map((r) => r.from_user_id))];
+  const { data: mem } = ids.length ? await sb.from("family_members").select("user_id,alias").in("user_id", ids) : { data: [] };
+  const alias = new Map(((mem ?? []) as Array<{ user_id: string; alias: string | null }>).map((m) => [m.user_id, m.alias ?? ""]));
+  const open: OpenAsk[] = rows.map((r) => ({ id: r.id, fromAlias: alias.get(r.from_user_id) ?? "", question: r.payload?.question ?? "", created_at: r.created_at }));
+  const id = pickAgentAsk(open, text);
+  return id ? { input: { ...input, handoff_id: id } } : { ask: "مرفوض: مش عارف تقصد سؤال مين — اسأل العميل يقصد سؤال أنهي فرد." };
+}
+
+/** Snapshot lines for the family block: asks the user sent and still waits on, plus at most one share offer. */
+export async function familyHintLines(
+  sb: SupabaseClient, userId: string, names: Map<string, string>, canShare: boolean, nowMs = Date.now(),
+): Promise<{ asks_waiting?: string[]; share_offer?: string }> {
+  const out: { asks_waiting?: string[]; share_offer?: string } = {};
+  const { data: sent } = await sb.from("zad_agent_handoffs").select("to_user_id,created_at,status,payload")
+    .eq("from_user_id", userId).eq("handoff_kind", "agent_ask").in("status", ["pending", "delivered"]).order("created_at").limit(10);
+  const asks = ((sent ?? []) as Array<{ to_user_id: string; created_at: string; status: string; payload: { question?: string } }>)
+    .map((r) => ({ toAlias: names.get(r.to_user_id) ?? "فرد من العيلة", question: r.payload?.question ?? "", created_at: r.created_at, status: r.status }));
+  const lines = askPendingLines(asks, nowMs);
+  if (lines.length) out.asks_waiting = lines;
+  if (canShare) {
+    const { data: mem } = await sb.from("zad_memory").select("id,note,evidence_count,last_seen,family_id")
+      .eq("user_id", userId).is("superseded_by", null).limit(60);
+    const facts: PersonalFact[] = ((mem ?? []) as Array<{ id: string; note: string | null; evidence_count: number | null; last_seen: string | null; family_id: string | null }>)
+      .map((m) => ({ id: m.id, note: m.note ?? "", evidence_count: m.evidence_count ?? 0, last_seen: m.last_seen ?? "", shared: !!m.family_id }));
+    const [pick] = shareSuggestions(facts, (n) => sensitiveTopic(n) != null, nowMs, 1);
+    if (pick) out.share_offer = shareOfferLine(pick);
+  }
+  return out;
+}
