@@ -634,3 +634,9 @@ Deno.test("purchase amount: Arabic words parse via parseAmountEgp (ألف ونص
   assertStringIncludes(await execRemindMember("u-mama", { to: "علي", text: "اشتري تلاجة بـ ٢ ألف ونص" }, p, NOW), "2500 جنيه");
   assertStringIncludes(await execRemindMember("u-mama", { to: "علي", text: "اشتري لبن 120 جنيه", amount_egp: 80 }, p, NOW), "80 جنيه");
 }));
+
+Deno.test("errand text naming a store puts place in the payload", () => withMesh("1", async () => {
+  const { p, rows } = port();
+  await execRemindMember("u-mama", { to: "أحمد", text: "هات لبن من كارفور وإنت راجع" }, p, NOW);
+  assertEquals(rows[0].payload.place, "كارفور");
+}));

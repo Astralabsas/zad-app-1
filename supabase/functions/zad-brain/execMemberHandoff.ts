@@ -9,6 +9,7 @@ import { askOwnerText } from "../_shared/agentAskText.ts";
 import { errandNotice } from "../_shared/errandNotice.ts";
 import { errandOutcomes } from "../_shared/errandOutcomes.ts";
 import { ERRAND_ASK, pickRunner } from "../_shared/errandWhy.ts";
+import { errandPlace } from "../_shared/errandPlace.ts";
 import { opsApproval } from "../_shared/opsApproval.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { pickPayer } from "../_shared/purchasePayer.ts";
@@ -132,7 +133,7 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
     handoffKind: errand ? "errand" : (alarm ? "alarm_request" : "reminder"), domain,
     ...(atMs !== null ? { scheduledAtIso: new Date(atMs).toISOString() } : {}),
     enableCalmMediation: input?.as_is !== true,
-    extraPayload: { deliver_at: new Date(handoffDeliverAt(atMs, nowMs, alarm)).toISOString() },
+    extraPayload: { deliver_at: new Date(handoffDeliverAt(atMs, nowMs, alarm)).toISOString(), ...(errand && errandPlace(text) ? { place: errandPlace(text) } : {}) },
   });
   let built = to ? build(home.members, to) : { ok: false as const, reason: "no_target" as const, messageAr: "مفيش اسم للمشوار.", candidates: undefined as MeshMember[] | undefined };
   let why = "";

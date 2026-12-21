@@ -1,5 +1,6 @@
 // memoryFixWire.ts — wires the pure cores (memoryCorrection, agentAskPick, askPendingLine, shareSuggest)
 // into the chat turn using the existing tools only. No new tables.
+import { approvalNudge } from "../_shared/approvalNudge.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { parseMemoryCorrection } from "../_shared/memoryCorrection.ts";
 import { type OpenAsk, pickAgentAsk } from "../_shared/agentAskPick.ts";
@@ -51,14 +52,26 @@ export async function fillAskId(
 /** Snapshot lines for the family block: asks the user sent and still waits on, plus at most one share offer. */
 export async function familyHintLines(
   sb: SupabaseClient, userId: string, names: Map<string, string>, canShare: boolean, nowMs = Date.now(),
-): Promise<{ asks_waiting?: string[]; share_offer?: string }> {
-  const out: { asks_waiting?: string[]; share_offer?: string } = {};
+): Promise<{ asks_waiting?: string[]; share_offer?: string; approvals_waiting?: string }> {
+  const out: { asks_waiting?: string[]; share_offer?: string; approvals_waiting?: string } = {};
   const { data: sent } = await sb.from("zad_agent_handoffs").select("to_user_id,created_at,status,payload")
     .eq("from_user_id", userId).eq("handoff_kind", "agent_ask").in("status", ["pending", "delivered"]).order("created_at").limit(10);
   const asks = ((sent ?? []) as Array<{ to_user_id: string; created_at: string; status: string; payload: { question?: string } }>)
     .map((r) => ({ toAlias: names.get(r.to_user_id) ?? "فرد من العيلة", question: r.payload?.question ?? "", created_at: r.created_at, status: r.status }));
   const lines = askPendingLines(asks, nowMs);
   if (lines.length) out.asks_waiting = lines;
+  try { // errands awaiting the house-money holder's OK; any error means no line
+    const { data: resp } = await sb.from("zad_family_responsibilities").select("family_id,ends_at")
+      .eq("user_id", userId).eq("domain", "house_money").is("revoked_at", null).limit(5);
+    const fam = ((resp ?? []) as Array<{ family_id: string; ends_at: string | null }>).find((r) => !r.ends_at || Date.parse(r.ends_at) > nowMs)?.family_id;
+    if (fam) {
+      const { data: aw } = await sb.from("zad_agent_handoffs").select("id,from_user_id,created_at,payload")
+        .eq("family_id", fam).eq("status", "awaiting_approval").order("created_at").limit(10);
+      const line = approvalNudge(((aw ?? []) as Array<{ id: string; from_user_id: string; created_at: string; payload: { message?: string } }>)
+        .map((r) => ({ id: r.id, what: r.payload?.message ?? "مشوار", fromAlias: names.get(r.from_user_id) ?? "فرد من العيلة", created_at: r.created_at })), nowMs, 0);
+      if (line) out.approvals_waiting = line;
+    }
+  } catch { /* no line */ }
   if (canShare) {
     const { data: mem } = await sb.from("zad_memory").select("id,note,evidence_count,last_seen,family_id")
       .eq("user_id", userId).is("superseded_by", null).limit(60);
