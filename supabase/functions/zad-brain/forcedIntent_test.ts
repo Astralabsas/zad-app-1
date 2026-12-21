@@ -35,3 +35,10 @@ Deno.test("a medicine or a list item the agent claimed to add is forced through 
     assertEquals(pick(m), null, m);
   }
 });
+
+Deno.test("forcedIntentTool: an explicit «حد يجيبه وهو راجع» ask is forced to the errand tool, only when it was offered", () => {
+  const m = "محتاجين لبن، حد يجيبه وهو راجع";
+  assertEquals(forcedIntentTool(m, ["remind_member", "add_shopping_item"]), "remind_member");
+  assertEquals(forcedIntentTool(m, ["add_shopping_item"]), null);
+  assertEquals(forcedIntentTool("محتاجين لبن", ["remind_member", "add_shopping_item"]), null);
+});

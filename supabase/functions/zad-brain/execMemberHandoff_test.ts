@@ -178,6 +178,10 @@ Deno.test("wired: offered and hinted only with the flag; validator; mutating", a
       assert(intentToolHints(ask).includes("remind_member"), ask);
     }
     assertEquals(intentToolHints("المحتاجين في رمضان").includes("remind_member"), false);
+    const names = (m: string) => scopeToolsForSpecialist(CHAT_TOOLS, "family", "pantry", intentToolHints(m), m).map((t) => t.name);
+    assertEquals(names("محتاجين لبن، حد يجيبه وهو راجع").includes("add_shopping_item"), false);
+    assert(names("محتاجين لبن، حد يجيبه وهو راجع").includes("remind_member"));
+    assert(names("محتاجين لبن").includes("add_shopping_item"));
     assert(offered());
   });
   await withMesh("0", () => {
