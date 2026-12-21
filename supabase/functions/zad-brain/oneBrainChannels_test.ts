@@ -33,8 +33,8 @@ Deno.test("telegram free text is an agent_turn on the same brain", () => {
 
 Deno.test("the brain builds its tools and prompt without looking at the channel", () => {
   const src = Deno.readTextFileSync(new URL("./index.ts", import.meta.url));
-  const from = src.indexOf("const scopedTools = scopeToolsForSpecialist(");
-  const to = src.indexOf("\n    message,\n  );", from); // end of the scoping call
+  const from = src.indexOf("const scopedTools = toolsForChannel(scopeToolsForSpecialist(");
+  const to = src.indexOf("\n    message,\n  ), \"app\");", from); // end of the scoping call
   assert(from > 0 && to > from, "anchors moved: update this test");
   const block = src.slice(from, to);
   assert(!/declaredSource|body\.source/.test(block), "tool scoping must not depend on the channel");

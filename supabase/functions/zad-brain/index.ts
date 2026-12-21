@@ -293,6 +293,7 @@ import { RECURRING_HINT } from "./toolHints.ts";
 import { EXPECTED_COST_HINT } from "./toolHints.ts";
 import { TOOLS } from "./toolDefs.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
+import { toolsForChannel } from "./capabilities.ts";
 if (!CHAT_TOOLS.some((t) => t.name === LOG_GLUCOSE_TOOL.name)) CHAT_TOOLS.push(LOG_GLUCOSE_TOOL);
 import { processDueAgentTasks as runDueAgentTasks } from "./agentTasksRunner.ts";
 import { NATIVE_ALARM_FLAG_OFF_REFUSAL, nativeAlarmEnabled, setNativeAlarm } from "./nativeAlarm.ts";
@@ -2851,7 +2852,7 @@ async function handleAgentTurnInLane(
   // تقليل الأدوات المعروضة حسب الوكيل الموجّه — 39 أداة في كل طلب بتخلي الموديل
   // يتردد ويبطّئ. الأداة العامة (web_search/remember/...) بتفضل متاحة دايمًا. قبل البرومبت:
   // قواعد الأدوات اللي مش معروضة مابتتبعتش (buildChatSystemPrompt).
-  const scopedTools = scopeToolsForSpecialist(
+  const scopedTools = toolsForChannel(scopeToolsForSpecialist(
     CHAT_TOOLS, specialist, specialistConsult, [
       ...intentToolHints(said.message, priorAssistantText(history)),
       // صفحة الدعم: الشكوى هي سبب الصفحة.
@@ -2885,7 +2886,7 @@ async function handleAgentTurnInLane(
       ...(technicianFollowUp(message, snap?.trusted_technicians, []) ? ["save_trusted_technician"] : []),
     ],
     message,
-  );
+  ), "app"); // channel-free on purpose: one brain (oneBrainChannels_test)
   // SOUL + المهارات المتعلمة — هوية مدير الحياة الكامل قبل برومبت الوكيل المتخصص.
   const learnedSkills = await learnedSkillsEarly;
   // تقارير الأيدجنتس غير المقروءة — العقل بيبقى واعي بشغل أيدجنتته بين رسالتين (Phase 3).
