@@ -43,7 +43,7 @@ const mem = (userId: string, alias: string, extra: Partial<MeshMember> = {}): Me
 function fakePort(opts: { failFor?: string; members?: MeshMember[] } = {}) {
   const rows: AgentHandoffRecord[] = [];
   const port: DayHandoffPort = {
-    household: () => Promise.resolve({ sender: mem(ME, "بابا", { role: "admin" }), members: opts.members ?? [mem(ME, "بابا"), mem(MOM, "ماما"), mem(KID, "يوسف", { memberKind: "child" })] }),
+    household: () => Promise.resolve({ sender: mem(ME, "بابا", { role: "admin" }), members: opts.members ?? [mem(ME, "بابا"), mem(MOM, "ماما"), mem(KID, "يوسف", { memberKind: "child", childMode: true })] }),
     insert: (r) => {
       if (r.to_user_id === opts.failFor) return Promise.resolve("boom");
       rows.push(r);

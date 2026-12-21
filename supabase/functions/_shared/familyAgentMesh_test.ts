@@ -4,6 +4,7 @@ import {
   buildMemberAgentHandoff,
   FAMILY_MESH_FLAG,
   familyMeshEnabled,
+  isMinorMeshMember,
   formatMemberHandoffCopy,
   suggestCalmMediation,
   validateCrossHomeHandoff,
@@ -434,3 +435,10 @@ Deno.test("formatMemberHandoffCopy adapts tone across all 4 age groups with chil
   assert(adultCopy.textAr.startsWith("ملخص سريع:"));
 });
 
+
+Deno.test("isMinorMeshMember: the explicit child_mode flag beats the role name; teen and age never infer", () => {
+  assertEquals(isMinorMeshMember({ role: "child", childMode: false }, 2026), false);
+  assertEquals(isMinorMeshMember({ role: "member", birthYear: 1990, childMode: true }, 2026), true);
+  assertEquals(isMinorMeshMember({ role: "child", childMode: null }, 2026), true);
+  assertEquals(isMinorMeshMember({ role: "member", memberKind: "teen", birthYear: 2011 }, 2026), false);
+});

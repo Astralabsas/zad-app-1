@@ -7,7 +7,7 @@ import { freeAdultLines } from "./familyDayTool.ts";
 const ME = "me", MOM = "mom", KID = "kid";
 const mem = (userId: string, alias: string, over: Partial<MeshMember> = {}): MeshMember =>
   ({ userId, memberId: userId, alias, role: "member", chatId: null, familyId: "fam", ...over });
-const home = { sender: mem(ME, "أنا"), members: [mem(ME, "أنا"), mem(KID, "عمر", { memberKind: "child" }), mem(MOM, "ماما")] };
+const home = { sender: mem(ME, "أنا"), members: [mem(ME, "أنا"), mem(KID, "عمر", { memberKind: "child", childMode: true }), mem(MOM, "ماما")] };
 const appt = (id: string, title: string, startMin: number, endMin: number, who = ME): FamilyOrTask => ({
   id: "appt:" + id, title, ownerUserId: ME, subjectName: "", startMin, endMin, priorityTier: "routine_outing",
   reschedulable: true, estimatedCost: 0, participantUserIds: [who],

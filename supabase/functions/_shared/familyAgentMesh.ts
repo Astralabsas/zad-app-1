@@ -99,6 +99,8 @@ export interface MeshMember extends FamilyPartner {
   personId?: string | null;
   memberKind?: "parent" | "adult" | "teen" | "child" | "elder" | null;
   birthYear?: number | null;
+  /** family_members.child_mode (M1.10): when present it decides, whatever the role says. */
+  childMode?: boolean | null;
   gender?: "female" | "male" | null;
   inQuietHours?: boolean;
   attentionUsedToday?: number;
@@ -222,17 +224,13 @@ export function formatMemberHandoffCopy(
 }
 
 export function isMinorMeshMember(
-  member: Pick<MeshMember, "role" | "memberKind" | "birthYear"> | null | undefined,
-  nowYear = new Date().getUTCFullYear(),
+  member: Pick<MeshMember, "role" | "memberKind" | "birthYear" | "childMode"> | null | undefined,
+  _nowYear = new Date().getUTCFullYear(),
 ): boolean {
   if (!member) return false;
-  const role = String(member.role ?? "").trim().toLowerCase();
-  const kind = String(member.memberKind ?? "").trim().toLowerCase();
-  if (role === "child" || kind === "child" || kind === "teen") return true;
-  if (typeof member.birthYear === "number" && Number.isFinite(member.birthYear)) {
-    return nowYear - member.birthYear < 18;
-  }
-  return false;
+  if (typeof member.childMode === "boolean") return member.childMode;
+  // Flag column absent in a row: only the role 'child' (set by an admin) counts. No teen/age guess.
+  return String(member.role ?? "").trim().toLowerCase() === "child";
 }
 
 // ── 1. Multi-Home Co-Parenting Boundary (2.7) ───────────────────────────────────────────────
