@@ -1,0 +1,64 @@
+import { assertEquals, assert } from "jsr:@std/assert@1";
+import { capabilities, capabilityLine } from "./capabilities.ts";
+import { CHAT_TOOLS } from "./chatTools.ts";
+import { MUTATING_TOOLS, CHILD_BLOCKED_TOOLS } from "./validators.ts";
+
+Deno.test("capabilities: length equals CHAT_TOOLS.length and names are unique", () => {
+  const caps = capabilities();
+  assertEquals(caps.length, CHAT_TOOLS.length);
+
+  const names = caps.map((c) => c.name);
+  const uniqueNames = new Set(names);
+  assertEquals(names.length, uniqueNames.size, "Tool names in registry must be unique");
+});
+
+Deno.test("capabilities: every 'when' is non-empty and ≤160 chars", () => {
+  const caps = capabilities();
+  for (const cap of caps) {
+    assert(cap.when.length > 0, `Capability '${cap.name}' has an empty 'when' field`);
+    assert(
+      cap.when.length <= 160,
+      `Capability '${cap.name}' has a 'when' field longer than 160 chars (${cap.when.length})`,
+    );
+  }
+});
+
+Deno.test("capabilities: writes logic matches MUTATING_TOOLS", () => {
+  const caps = capabilities();
+
+  // 1. Check a tool that is known to be mutating
+  const mutatingName = MUTATING_TOOLS.find((n) => CHAT_TOOLS.some((t) => t.name === n));
+  if (mutatingName) {
+    const cap = caps.find((c) => c.name === mutatingName);
+    assertEquals(cap?.writes, true, `Tool '${mutatingName}' should have writes=true`);
+  }
+
+  // 2. Check the first tool in CHAT_TOOLS that is NOT in MUTATING_TOOLS
+  const nonMutatingName = CHAT_TOOLS.find((t) => !MUTATING_TOOLS.includes(t.name))?.name;
+  if (nonMutatingName) {
+    const cap = caps.find((c) => c.name === nonMutatingName);
+    assertEquals(cap?.writes, false, `Tool '${nonMutatingName}' should have writes=false`);
+  }
+});
+
+Deno.test("capabilities: childAllowed logic matches CHILD_BLOCKED_TOOLS", () => {
+  const caps = capabilities();
+
+  // Check a tool that is known to be blocked for children
+  const blockedName = CHILD_BLOCKED_TOOLS.find((n) => CHAT_TOOLS.some((t) => t.name === n));
+  if (blockedName) {
+    const cap = caps.find((c) => c.name === blockedName);
+    assertEquals(cap?.childAllowed, false, `Tool '${blockedName}' should have childAllowed=false`);
+  }
+});
+
+Deno.test("capabilityLine: formats correctly", () => {
+  const cap = {
+    name: "x",
+    when: "y",
+    writes: true,
+    childAllowed: false,
+    where: ["app"] as const,
+  };
+  assertEquals(capabilityLine(cap), "x: y [كتابة، مش للأطفال]");
+});
