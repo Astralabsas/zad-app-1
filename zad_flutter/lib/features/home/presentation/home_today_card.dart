@@ -18,8 +18,8 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/glance_cards.dart'
     show canTakeAt, nextDoseOf;
+import 'package:zad/features/home/presentation/home_needs.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
-import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -76,9 +76,7 @@ class HomeTodayItem {
 List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
   final l10n = context.l10n;
   final now = ref.read(nowProvider)();
-  final toBuy = ref.watch(
-    shoppingControllerProvider.select((v) => v.outstanding),
-  );
+  final toBuy = ref.watch(homeNeedsProvider);
   final doseSlots = ref.watch(
     pharmacyControllerProvider.select((v) => v.today),
   );
@@ -120,9 +118,9 @@ List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
       HomeTodayItem(
         world: ZadWorld.shop,
         art: ZadIconArt.cart,
-        photoOf: toBuy.first.itemName,
+        photoOf: toBuy.first,
         title: l10n.homeWidgetShortages,
-        line: l10n.homeTodayShortSub(toBuy.first.itemName, toBuy.length),
+        line: l10n.homeTodayShortSub(toBuy.first, toBuy.length),
         onTap: () =>
             ZadScreens.showHouseholdSection(context, HouseholdSection.shopping),
       ),

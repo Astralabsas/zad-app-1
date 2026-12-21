@@ -25,6 +25,7 @@ import 'package:zad/features/home/presentation/glance_cards.dart'
 import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
+import 'package:zad/features/home/presentation/home_needs.dart';
 import 'package:zad/features/home/presentation/home_picks_strip.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_shein_strip.dart';
@@ -45,7 +46,6 @@ import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart'
     show amazonStoreAvailableProvider;
 import 'package:zad/shared/budget/application/budget_controller.dart';
-import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart'
     show isChildRoleProvider;
 import 'package:zad/shared/market/domain/market.dart';
@@ -245,9 +245,7 @@ class HomeFigures extends ConsumerWidget {
     final l = context.l10n;
     final money = ref.watch(budgetControllerProvider);
     final spendable = money.spendable;
-    final toBuy = ref.watch(
-      shoppingControllerProvider.select((v) => v.outstanding.length),
-    );
+    final toBuy = ref.watch(homeNeedsProvider.select((v) => v.length));
     final now = ref.read(nowProvider)();
     final doses = ref.watch(
       pharmacyControllerProvider.select(
