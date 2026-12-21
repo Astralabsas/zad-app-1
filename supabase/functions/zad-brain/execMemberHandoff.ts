@@ -9,6 +9,7 @@ import { askOwnerText } from "../_shared/agentAskText.ts";
 import { errandNotice } from "../_shared/errandNotice.ts";
 import { errandOutcomes } from "../_shared/errandOutcomes.ts";
 import { ERRAND_ASK, pickRunner } from "../_shared/errandWhy.ts";
+import { opsApproval } from "../_shared/opsApproval.ts";
 import { calmGate } from "../_shared/calmGate.ts";
 import { parseErrandCallback } from "../_shared/errandTelegram.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
@@ -41,6 +42,8 @@ export interface HandoffPort {
   /** أعداد العدل لكل فرد (مفتوح، خلّص آخر ٧ أيام، رفض نفس الصنف ٣٠ يوم). ناقص = أصفار. */
   /** مشاوير البيت اللي لسه ماخلصتش. null = القراية فشلت (ساعتها الطلب بيتبعت عادي). */
   openErrands?(familyId: string): Promise<Array<{ item: string; to: string | null }> | null>;
+  /** أصحاب مسؤولية فلوس البيت السارية (zad_family_responsibilities). null/ناقص = مش معروف. */
+  moneyHolders?(familyId: string): Promise<string[] | null>;
   runnerStats?(familyId: string, userIds: string[], item: string, respDomain: string): Promise<Record<string, { open: number; doneLast7d: number; declinedSameItem30d: number; holds?: boolean; outcome?: RunnerOutcome }>>;
 }
 
@@ -71,6 +74,7 @@ const HEALTH = /دوا|علاج|جرعه|دكتور|تحليل|(قيس|قياس)
 // «صحّي» أمر بس: «تأمين صحي» و«الصحيح» مش منبه.
 const ALARM = /منبه|^صحي(\s|$)|(^|\s)صحي(ني|نا|ه|ها|هم)(\s|$)/;
 // «خد» برّه: «خد دواك» تذكير صحي مش مشوار.
+const AMOUNT = /(\d+(?:\.\d+)?)\s*(?:جنيه|ج\b)/;
 const ERRAND = /(^|\s)(هات|جيب|اشتري|وصل|روح|نزل)(\s|$)/;
 
 /** تطبيع عربي بسيط (همزات، ة، ى، تشكيل) للمقارنة. */
@@ -89,6 +93,19 @@ function domainOf(text: string): { domain: HandoffDomain; alarm: boolean; errand
 /** اللحظة اللي التسليم يتبعت فيها: قبل الميعاد بساعة، أو دلوقتي لو الميعاد أقرب من كده. */
 export function handoffDeliverAt(atMs: number | null, nowMs: number, alarm = false): number {
   return atMs === null ? nowMs : Math.max(nowMs, atMs - (alarm ? ALARM_ASK_LEAD_MS : HANDOFF_LEAD_MS));
+}
+
+/** مبلغ مذكور في الطلب ⇒ opsApproval: الصرف مش بيتم من غير موافقة صاحب فلوس البيت (البوابة الفعلية awaiting_approval في الـDB، والمبلغ بيتكتب وقت الشرا). */
+async function moneyNote(userId: string, text: string, input: any, familyId: string | null, port: HandoffPort): Promise<string> {
+  const amount = Number(input?.amount_egp ?? text.match(AMOUNT)?.[1]);
+  if (!Number.isFinite(amount) || amount <= 0 || !familyId || !port.moneyHolders) return "";
+  const holders = (await port.moneyHolders(familyId).catch(() => null)) ?? [];
+  // shortcut: حد الصرف التلقائي 0 = دايماً يسأل (مفيش إعداد حد تلقائي للبيت في الكود؛ الحد بتاع المسؤولية جوه الـDB)، نبدّله لما الإعداد يتبني.
+  const gate = opsApproval({ kind: "purchase", amountEgp: amount, forUserId: userId, byUserId: userId, payerId: holders.length === 1 ? holders[0] : undefined }, { autoLimitEgp: 0, approverIds: holders });
+  if (gate.ok) return "";
+  return gate.approverIds.length
+    ? ` المبلغ ${amount} جنيه (${gate.why}): الصرف مستني موافقة صاحب فلوس البيت قبل ما يتدفع.`
+    : ` المبلغ ${amount} جنيه (${gate.why}): مفيش حد غير العميل يوافق، ماتقولش إن الصرف اتوافق عليه.`;
 }
 
 export async function execRemindMember(userId: string, input: any, port: HandoffPort, nowMs = Date.now()): Promise<string> {
@@ -122,16 +139,20 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
     // الغامض بيختار من المرشحين بس؛ من غير اسم بيختار من أعضاء البيت (الطفل مابيتختارش أبداً، والمرسل برا).
     const pool = (built.reason === "ambiguous_target" ? built.candidates ?? [] : home.members)
       .filter((m) => m.userId !== userId && m.alias);
+    // فشل الحل = نفس سلوك قبل كده (بيسأل العميل يختار)، مش خطأ.
+    let pick: ReturnType<typeof pickRunner> = null;
+    try {
     const stats = await port.runnerStats?.(home.sender.familyId ?? "", pool.map((m) => m.userId), text, domain === "medical" ? "medicine" : "groceries") ?? {};
-    const pick = pickRunner(pool.map((m) => ({
+    pick = pickRunner(pool.map((m) => ({
       userId: m.userId, alias: m.alias, isMinor: isMinorMeshMember(m), canRun: true,
       // shortcut: مفيش بيانات مسار بموافقة، فـpassesNearShopAtIso دايماً null؛ نملاه لما الموافقة والمسار يتبنوا.
       passesNearShopAtIso: null,
       openErrands: stats[m.userId]?.open ?? 0, doneLast7d: stats[m.userId]?.doneLast7d ?? 0, declinedSameItem30d: stats[m.userId]?.declinedSameItem30d ?? 0,
       holdsDomain: stats[m.userId]?.holds === true, outcome: stats[m.userId]?.outcome,
     })), userId, new Date(nowMs).toISOString(), ERRAND_TZ);
+    } catch { pick = null; }
     const picked = pick && pool.find((m) => m.userId === pick.userId);
-    if (picked) { built = build([picked], picked.alias!); why = pick.why; to = picked.alias!; }
+    if (picked) { built = build([picked], picked.alias!); why = pick!.why; to = picked.alias!; }
   }
   if (!built.ok) {
     return built.reason === "ambiguous_target" || built.reason === "no_target"
@@ -175,7 +196,7 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
     ? "خلال دقايق"
     : `قبل ${String(input.at).slice(0, 16).replace("T", " ")} بحوالي ${alarm ? "٢٠ ساعة" : "ساعة"}`;
   if (alarm) return `scheduled: طلب المنبه لـ${t.alias ?? to} اتسجّل، وهيتسأل ${when} — **ماينضبطش غير بموافقته**. ماتقولش إن المنبه اتظبط.`;
-  if (errand) return `scheduled: طلب «${text}» اتبعت لـ${t.alias ?? to}، وهيرد بنعم أو لأ — ماتقولش إنه وافق.${why ? ` اختارته زاد بالعدل: ${why}. قول للعميل السبب.` : ""}`;
+  if (errand) return `scheduled: طلب «${text}» اتبعت لـ${t.alias ?? to}، وهيرد بنعم أو لأ — ماتقولش إنه وافق.${await moneyNote(userId, text, input, home.sender.familyId, port)}${why ? ` اختارته زاد بالعدل: ${why}. قول للعميل السبب.` : ""}`;
   return `scheduled: اتجدول لـ${t.alias ?? to} (${when}) — **لسه ماوصلش**، هيوصله لوحده على وكيله في حدود ساعات هدوءه. ماتقولش إنه وصل.`;
 }
 
@@ -251,6 +272,13 @@ export function supabaseHandoffPort(sb: SupabaseClient): HandoffPort {
         }
       }
       return out;
+    },
+    async moneyHolders(familyId) {
+      const { data, error } = await sb.from("zad_family_responsibilities").select("user_id,ends_at")
+        .eq("family_id", familyId).eq("domain", "house_money").is("revoked_at", null).limit(20);
+      const now = Date.now();
+      return error ? null : ((data ?? []) as Array<{ user_id: string; ends_at: string | null }>)
+        .filter((r) => !r.ends_at || Date.parse(r.ends_at) > now).map((r) => r.user_id);
     },
     async insert(row) {
       const { error } = await sb.from("zad_agent_handoffs").insert(row);
