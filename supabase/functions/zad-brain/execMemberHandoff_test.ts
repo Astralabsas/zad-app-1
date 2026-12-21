@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import {
-  type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, type DueHandoff, execRemindMember, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS,
+  type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execRemindMember, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow,
 } from "./execMemberHandoff.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -320,3 +320,99 @@ Deno.test("remind_member intent: wider Egyptian and Gulf phrasings in, ordinary 
     assertEquals(intentToolHints(m).includes("remind_member"), false, m);
   }
 }));
+
+// ── Family Errand Tests ─────────────────────────────────────────────────────────────
+
+Deno.test("errand detection for 'هات لبن وانت راجع' (kind errand), 'ادفع الفاتورة' stays financial, 'صحيني الساعة ٧' stays alarm", () => withMesh("1", async () => {
+  const { p, rows } = port();
+  const rErrand = await execRemindMember("u-mama", { to: "أحمد", text: "هات لبن وانت راجع" }, p, NOW);
+  assert(rErrand.startsWith("scheduled"), rErrand);
+  assertStringIncludes(rErrand, "اتبعت لـأحمد");
+  assertStringIncludes(rErrand, "وهيرد بنعم أو لأ");
+  assertEquals(rows.length, 1);
+  assertEquals(rows[0].handoff_kind, "errand");
+
+  const rFin = await execRemindMember("u-mama", { to: "أحمد", text: "ادفع الفاتورة" }, p, NOW);
+  assert(rFin.startsWith("scheduled"), rFin);
+  assertEquals(rows[1].handoff_kind, "reminder");
+  assertEquals(rows[1].payload.domain, "financial");
+
+  await withFlags("1", "1", async () => {
+    const rAlarm = await execRemindMember("u-mama", { to: "أحمد", text: "صحيني الساعة ٧", at: wake }, p, NOW);
+    assert(rAlarm.startsWith("scheduled"), rAlarm);
+    assertEquals(rows[2].handoff_kind, "alarm_request");
+  });
+}));
+
+Deno.test("an errand about money keeps the protected financial domain; 'خد دواك' is not an errand", () => withMesh("1", async () => {
+  const { p, rows } = port();
+  await execRemindMember("u-mama", { to: "أحمد", text: "روح ادفع القسط" }, p, NOW);
+  assertEquals(rows[0].handoff_kind, "errand");
+  assertEquals(rows[0].payload.domain, "financial");
+  await execRemindMember("u-mama", { to: "أحمد", text: "خد دواك" }, p, NOW);
+  assertEquals(rows[1].handoff_kind, "reminder");
+  assertEquals(rows[1].payload.domain, "medical");
+}));
+
+Deno.test("delivery title and body for an errand row", async () => {
+  const row = due({ handoff_kind: "errand", payload: { message: "هات لبن وانت راجع" } });
+  const d = delivery([row]);
+  assertEquals((await deliverDueHandoffs(d.p, NOW)).delivered, 1);
+  assertEquals(d.sent.length, 1);
+  assertEquals(d.sent[0][0], "u-ahmed");
+  assertEquals(d.sent[0][1], "ماما محتاج منك حاجة");
+  assertStringIncludes(d.sent[0][2], "هات لبن وانت راجع. رد على زاد: هتقدر؟");
+});
+
+function requestAnswers(init: Partial<RequestRow> & { to?: string } = {}) {
+  const row: RequestRow = { id: "req-1", status: "delivered", from_user_id: "u-mama", payload: { message: "هات لبن وانت راجع" }, ...init };
+  const owner = init.to ?? "u-ahmed";
+  const notifications: Array<{ userId: string; title: string; body: string }> = [];
+  const p: RequestAnswerPort = {
+    get: async (id, u) => (id === row.id && u === owner ? row : null),
+    settle: async (id, u, from, to) => { if (id !== row.id || u !== owner || row.status !== from) return false; row.status = to; return true; },
+    name: async (u) => u === "u-ahmed" ? "أحمد" : null,
+    notify: async (userId, title, body) => { notifications.push({ userId, title, body }); },
+  };
+  return { row, p, notifications };
+}
+
+Deno.test("answer member request: accept -> accepted + sender notified with recipient name", () => withMesh("1", async () => {
+  const a = requestAnswers();
+  const r = await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: true }, a.p);
+  assert(r.startsWith("accepted:"), r);
+  assertEquals(a.row.status, "accepted");
+  assertEquals(a.notifications.length, 1);
+  assertEquals(a.notifications[0].userId, "u-mama");
+  assertEquals(a.notifications[0].title, "أحمد وافق");
+  assertEquals(a.notifications[0].body, "هيعمل: هات لبن وانت راجع");
+}));
+
+Deno.test("answer member request: decline -> declined + sender notified", () => withMesh("1", async () => {
+  const a = requestAnswers();
+  const r = await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, a.p);
+  assert(r.startsWith("declined:"), r);
+  assertEquals(a.row.status, "declined");
+  assertEquals(a.notifications.length, 1);
+  assertEquals(a.notifications[0].userId, "u-mama");
+  assertEquals(a.notifications[0].title, "أحمد مش هيقدر");
+  assertEquals(a.notifications[0].body, "هات لبن وانت راجع. تحب تطلبها من حد تاني؟");
+}));
+
+Deno.test("answer member request: wrong id, already closed, mesh off", async () => {
+  await withMesh("1", async () => {
+    const a = requestAnswers();
+    assertStringIncludes(await execAnswerMemberRequest("u-ahmed", { id: "wrong", accept: true }, a.p), "مفيش طلب");
+    assertStringIncludes(await execAnswerMemberRequest("u-ali", { id: "req-1", accept: true }, a.p), "مفيش طلب");
+
+    // Close it first
+    await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: true }, a.p);
+    // Try again
+    assertStringIncludes(await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: true }, a.p), "اتقفل قبل كده");
+  });
+
+  await withMesh("0", async () => {
+    const a = requestAnswers();
+    assertStringIncludes(await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: true }, a.p), "مرفوض");
+  });
+});
