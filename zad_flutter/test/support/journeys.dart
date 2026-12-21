@@ -27,6 +27,7 @@ import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/budget_available_card.dart';
+import 'package:zad/features/home/data/errand_inbox.dart';
 import 'package:zad/features/intelligence/presentation/brain_pulse.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
@@ -524,6 +525,158 @@ Future<void> _family(_Journey j, ProviderContainer container) async {
   }
 }
 
+// ── request: «محتاجين لبن» from ask to done and to an alternative ──────────
+
+/// The inbox and its moves in memory: what the server would answer, with no
+/// network. An alternative flips the row to the requester's side, as if the
+/// phone changed hands.
+class _FakeErrands extends Notifier<List<Errand>> implements ErrandActions {
+  @override
+  List<Errand> build() => const <Errand>[
+    Errand(
+      id: 'milk',
+      status: 'pending',
+      role: 'received',
+      text: 'هات لبن',
+      fromAlias: 'ماما',
+    ),
+    Errand(
+      id: 'bread',
+      status: 'accepted',
+      role: 'received',
+      text: 'هات عيش',
+      fromAlias: 'ماما',
+    ),
+  ];
+
+  void _set(String id, Errand Function(Errand) f) => state = <Errand>[
+    for (final e in state)
+      if (e.id == id) f(e) else e,
+  ];
+
+  Errand _with(Errand e, {String? status, String? role, String? altItem}) =>
+      Errand(
+        id: e.id,
+        status: status ?? e.status,
+        role: role ?? e.role,
+        text: e.text,
+        item: e.item,
+        qty: e.qty,
+        altItem: altItem ?? e.altItem,
+        fromAlias: e.fromAlias,
+        toAlias: e.fromAlias,
+      );
+
+  @override
+  Future<String?> answer(String id, {required bool accept}) async {
+    _set(id, (e) => _with(e, status: accept ? 'accepted' : 'declined'));
+    return null;
+  }
+
+  @override
+  Future<String?> done(
+    String id, {
+    required bool fromHouse,
+    required num amount,
+    required String item,
+    num? qty,
+  }) async {
+    _set(id, (e) => _with(e, status: 'done'));
+    return null;
+  }
+
+  @override
+  Future<String?> unavailable(String id, {String? alt}) async {
+    _set(
+      id,
+      (e) => _with(e, status: 'alt_proposed', role: 'sent', altItem: alt),
+    );
+    return null;
+  }
+
+  @override
+  Future<String?> altAnswer(String id, {required bool ok}) async {
+    _set(id, (e) => _with(e, status: ok ? 'alt_accepted' : 'declined'));
+    return null;
+  }
+
+  @override
+  Future<String?> approve(String id, {required bool ok}) async => null;
+}
+
+final _fakeErrands = NotifierProvider<_FakeErrands, List<Errand>>(
+  _FakeErrands.new,
+);
+
+final List<Override> _requestOverrides = <Override>[
+  errandInboxProvider.overrideWith((ref) {
+    final list = ref.watch(_fakeErrands);
+    return Future<List<Errand>>.value(list);
+  }),
+  errandActionsProvider.overrideWith((ref) => ref.read(_fakeErrands.notifier)),
+];
+
+Future<void> _request(_Journey j, ProviderContainer container) async {
+  final l = zadL10nArabic;
+  void sees(String what, Finder f) =>
+      j.check('«$what» on screen', ok: f.evaluate().isNotEmpty);
+
+  await j.step('the runner sees «هات لبن» waiting', () async {
+    await _openApp(j, container);
+    await j.reveal(find.text('هات لبن'), 'the milk request');
+    sees(l.errandAccept, find.text(l.errandAccept));
+    sees(l.errandDecline, find.text(l.errandDecline));
+  });
+  await j.step('accept it', () async {
+    await j.tap(find.byKey(const ValueKey<String>('request-accept')), 'accept');
+    await j.reveal(find.text(l.errandStAccepted), 'the accepted state');
+    j.check(
+      'the waiting line to be gone',
+      ok: find.text(l.errandStWaiting).evaluate().isEmpty,
+    );
+  });
+  await j.step('«جبته» with 30', () async {
+    await j.tap(
+      find.byKey(const ValueKey<String>('errand-bought')).first,
+      'جبته',
+    );
+    await j.type(
+      find.byKey(const ValueKey<String>('errand-amount')),
+      '30',
+      'the amount',
+    );
+    await j.tap(find.byKey(const ValueKey<String>('errand-own')), 'من جيبي');
+    await j.reveal(find.text(l.errandStDone), 'the done line');
+  });
+  await j.step('«مش لاقيه» with an alternative', () async {
+    await j.tap(
+      find.byKey(const ValueKey<String>('errand-unavailable')).first,
+      'مش لاقيه',
+    );
+    await j.type(
+      find.byKey(const ValueKey<String>('errand-alt')),
+      'زبادي',
+      'the alternative',
+    );
+    await j.tap(
+      find.byKey(const ValueKey<String>('errand-unavailable-send')),
+      'تأكيد',
+    );
+  });
+  await j.step('the requester sees «لقى بدله» with both answers', () async {
+    await j.reveal(find.text(l.errandAltAsk('زبادي')), 'the alternative card');
+    sees(l.errandAltYes, find.text(l.errandAltYes));
+    sees(l.errandAltNo, find.text(l.errandAltNo));
+  });
+  await j.step('the requester says ماشي', () async {
+    await j.tap(find.text(l.errandAltYes), 'ماشي');
+    await j.reveal(
+      find.text(l.errandStAltAccepted),
+      'the accepted alternative',
+    );
+  });
+}
+
 /// Three expenses this cycle, 250 together.
 Future<void> _seedExpenses(ShellHarness harness) async {
   var i = 0;
@@ -596,6 +749,7 @@ void defineJourneys(
     Future<void> Function(_Journey, ProviderContainer) walk, {
     Future<void> Function(ShellHarness)? seed,
     bool chef = false,
+    List<Override> overrides = const <Override>[],
   }) {
     testWidgets('journey: $name', (tester) async {
       prepare?.call(tester);
@@ -617,6 +771,7 @@ void defineJourneys(
         parent: root,
         overrides: [
           ...tourFamilyOverrides,
+          ...overrides,
           if (chef) ...<Override>[
             tourChefOverride(harness),
             chefPicksProvider.overrideWithValue(const []),
@@ -666,5 +821,6 @@ void defineJourneys(
     journey('chef', _chef, chef: true);
     journey('family', _family);
     journey('brain', _brain, seed: _seedExpenses);
+    journey('request', _request, overrides: _requestOverrides);
   });
 }
