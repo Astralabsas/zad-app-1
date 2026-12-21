@@ -17,6 +17,7 @@ import { affiliateBasketEnabled } from "./affiliateBasket.ts";
 import { travelCompareEnabled } from "../_shared/travelCompare.ts";
 import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
+import { ERRAND_ASK } from "../_shared/errandWhy.ts";
 import { FAMILY_DAY_INTENT } from "./familyDayTool.ts";
 import { AWAY_COVER_ASKED, AWAY_COVER_INTENT, awayCoverEnabled } from "./awayCoverTool.ts";
 import { MANASIK_INTENT } from "./manasikGuide.ts";
@@ -494,7 +495,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   for (const [tool, intent] of EVERYDAY_OFFER_INTENTS) if (intent.test(norm) && !tools.includes(tool)) tools.push(tool);
   if (awayCoverEnabled() && COVER_OFFER_INTENT.test(norm)) tools.push("cover_for_away");
   if (familyMeshEnabled() && FAMILY_DAY_INTENT.test(norm)) tools.push("plan_family_day");
-  if (familyMeshEnabled() && REMIND_MEMBER_INTENT.test(norm)) tools.push("remind_member");
+  if (familyMeshEnabled() && (REMIND_MEMBER_INTENT.test(norm) || ERRAND_ASK.test(norm))) tools.push("remind_member");
   if (familyMeshEnabled() && COPARENT_INTENT.test(norm)) tools.push("message_coparent");
   // رد قصير بعد ما زاد سأل «هتقدر؟» عن طلب من العيلة.
   if (familyMeshEnabled() && /هتقدر|طلب من/.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8) tools.push("answer_member_request");
