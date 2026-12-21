@@ -1110,7 +1110,14 @@ void main() {
               .first,
         )
         .data!;
-    expect(figure('money'), '3,621');
+    // The money figure is the Lg9v budget card now; its amount is rich text.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('figure-money')),
+        matching: find.textContaining('3,621', findRichText: true),
+      ),
+      findsOneWidget,
+    );
     expect(figure('shopping'), '1');
     expect(figure('doses'), '1');
     expect(tester.takeException(), isNull);

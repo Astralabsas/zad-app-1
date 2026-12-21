@@ -14,6 +14,7 @@ import 'package:zad/core/design/components/zad_trailing_gap.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/birthday_celebration.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
@@ -34,6 +35,7 @@ import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/features/home/presentation/rescue_plan_card.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
+import 'package:zad/features/home/presentation/zad_budget_card.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart'
     show amazonStoreAvailableProvider;
@@ -248,46 +250,73 @@ class HomeFigures extends ConsumerWidget {
       money.snapshot?.currency ?? '',
       arabic: Localizations.localeOf(context).languageCode == 'ar',
     );
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ZadSpacing.sm,
-        children: <Widget>[
-          _Figure(
-            id: 'money',
-            value: spendable == null
-                ? '—'
-                : NumberFormat('#,##0', 'en').format(spendable),
-            label: currency.isEmpty
-                ? l.homeFigureMoney
-                : '${l.homeFigureMoney} · $currency',
-            // With no budget yet, the dash is the way to set one.
-            onTap: () => spendable == null
-                ? ZadScreens.showMonthlyLimitSheet(context)
-                : ref
-                      .read(shellNavigationProvider.notifier)
-                      .open(ShellTab.money),
-          ),
-          _Figure(
-            id: 'shopping',
-            value: '$toBuy',
-            label: l.homeWidgetShortages,
-            onTap: () => ZadScreens.showHouseholdSection(
-              context,
-              HouseholdSection.shopping,
-            ),
-          ),
-          _Figure(
-            id: 'doses',
-            value: '$doses',
-            label: l.homeFigureDoses,
-            onTap: () => ZadScreens.showHouseholdSection(
-              context,
-              HouseholdSection.pharmacy,
-            ),
-          ),
+    final snap = money.snapshot;
+    final fmt = NumberFormat('#,##0', 'en');
+    String n(num v) => fmt.format(v);
+    final cycle = snap?.cycleLengthDays ?? 0;
+    final left = snap?.daysLeft ?? 0;
+    final room = money.spent + (spendable ?? 0);
+    void openMoney() =>
+        ref.read(shellNavigationProvider.notifier).open(ShellTab.money);
+    final card = KeyedSubtree(
+      // The journeys look for the money figure by this key.
+      key: const ValueKey<String>('figure-money'),
+      child: ZadBudgetCard(
+        tokens: zadLookTokens(kDefaultZadLook),
+        title: l.homeFigureMoney,
+        amount: spendable == null ? '—' : n(spendable),
+        currency: currency,
+        spentShare: room > 0 ? money.spent / room : 0,
+        todayShare: cycle > 0 ? (cycle - left) / cycle : 0,
+        todayLabel: l.budgetCardToday,
+        figures: <(String, String)>[
+          (l.budgetCardSpent, n(money.spent)),
+          (l.budgetCardReserved, n(snap?.committed ?? 0)),
+          (l.budgetCardDaysLeft, '$left'),
         ],
+        primaryLabel: l.budgetCardLog,
+        onPrimary: () => ZadScreens.showQuickExpenseSheet(context),
+        secondaryLabel: l.budgetCardDetails,
+        // With no budget yet, the card is the way to set one.
+        onSecondary: () => spendable == null
+            ? ZadScreens.showMonthlyLimitSheet(context)
+            : openMoney(),
+        onTap: () => spendable == null
+            ? ZadScreens.showMonthlyLimitSheet(context)
+            : openMoney(),
       ),
+    );
+    return Column(
+      spacing: ZadSpacing.sm,
+      children: <Widget>[
+        card,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: ZadSpacing.sm,
+            children: <Widget>[
+              _Figure(
+                id: 'shopping',
+                value: '$toBuy',
+                label: l.homeWidgetShortages,
+                onTap: () => ZadScreens.showHouseholdSection(
+                  context,
+                  HouseholdSection.shopping,
+                ),
+              ),
+              _Figure(
+                id: 'doses',
+                value: '$doses',
+                label: l.homeFigureDoses,
+                onTap: () => ZadScreens.showHouseholdSection(
+                  context,
+                  HouseholdSection.pharmacy,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

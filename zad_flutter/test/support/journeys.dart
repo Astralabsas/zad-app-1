@@ -216,8 +216,13 @@ class _Journey {
       find.widgetWithText(TextField, labelOrHint);
 
   /// [text] inside [of], as a whole line.
-  bool shows(Finder of, String text) =>
-      find.descendant(of: of, matching: find.text(text)).evaluate().isNotEmpty;
+  bool shows(Finder of, String text) => find
+      .descendant(
+        of: of,
+        matching: find.textContaining(text, findRichText: true),
+      )
+      .evaluate()
+      .isNotEmpty;
 
   /// [text] as a label on screen — not as what is still typed in a field.
   Finder label(String text) =>

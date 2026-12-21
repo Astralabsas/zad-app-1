@@ -15186,6 +15186,30 @@
   "familyGroupManage": "الإدارة",
   "familyNoneInvite": "ابدأ عيلتك وادعي حد",
   "familyNoneJoin": "عندي كود دعوة",
+  "budgetCardToday": "النهارده",
+  "@budgetCardToday": {
+    "description": "Lg9v budget card on Home."
+  },
+  "budgetCardSpent": "اتصرف",
+  "@budgetCardSpent": {
+    "description": "Lg9v budget card on Home."
+  },
+  "budgetCardReserved": "محجوز",
+  "@budgetCardReserved": {
+    "description": "Lg9v budget card on Home."
+  },
+  "budgetCardDaysLeft": "يوم فاضل",
+  "@budgetCardDaysLeft": {
+    "description": "Lg9v budget card on Home."
+  },
+  "budgetCardLog": "سجّل مصروف",
+  "@budgetCardLog": {
+    "description": "Lg9v budget card on Home."
+  },
+  "budgetCardDetails": "التفاصيل",
+  "@budgetCardDetails": {
+    "description": "Lg9v budget card on Home."
+  },
   "allSectionsTitle": "كل الأقسام",
   "sectionGroupMoney": "الفلوس",
   "sectionGroupKitchen": "الأكل",

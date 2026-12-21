@@ -16631,6 +16631,24 @@ class ZadL10nTr extends ZadL10n {
   String get familyNoneJoin => 'Davet kodum var';
 
   @override
+  String get budgetCardToday => 'Bugün';
+
+  @override
+  String get budgetCardSpent => 'Harcanan';
+
+  @override
+  String get budgetCardReserved => 'Ayrılan';
+
+  @override
+  String get budgetCardDaysLeft => 'Kalan gün';
+
+  @override
+  String get budgetCardLog => 'Harcama ekle';
+
+  @override
+  String get budgetCardDetails => 'Ayrıntılar';
+
+  @override
   String get allSectionsTitle => 'Tüm bölümler';
 
   @override

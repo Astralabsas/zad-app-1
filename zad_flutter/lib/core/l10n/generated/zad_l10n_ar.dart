@@ -16420,6 +16420,24 @@ class ZadL10nAr extends ZadL10n {
   String get familyNoneJoin => 'عندي كود دعوة';
 
   @override
+  String get budgetCardToday => 'النهارده';
+
+  @override
+  String get budgetCardSpent => 'اتصرف';
+
+  @override
+  String get budgetCardReserved => 'محجوز';
+
+  @override
+  String get budgetCardDaysLeft => 'يوم فاضل';
+
+  @override
+  String get budgetCardLog => 'سجّل مصروف';
+
+  @override
+  String get budgetCardDetails => 'التفاصيل';
+
+  @override
   String get allSectionsTitle => 'كل الأقسام';
 
   @override
@@ -24184,4 +24202,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyNoneJoin => 'عندي كود دعوة';
+
+  @override
+  String get budgetCardToday => 'اليوم';
 }
