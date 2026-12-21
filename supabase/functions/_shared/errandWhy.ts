@@ -1,70 +1,110 @@
-// م١ الشريحة ١ سيناريو ٣: مين ينفذ الطلب وليه. shortcut: الساعة بتوقيت UTC، لازم تتحول لتوقيت البيت (zad_market_timezone) قبل التوصيل.
 export interface RunnerCandidate {
   userId: string;
   alias: string | null;
-  isMinor: boolean;
-  awayUntilIso?: string | null;
-  passesNearShopAtIso?: string | null;
-  openErrands: number;
+  isMinor: boolean; // explicit Child Mode only; caller decides
+  canRun: boolean; // capability: false = cannot do errands (e.g. no mobility). Excluded.
+  awayUntilIso?: string | null; // busy/away until this time. Excluded if later than now.
+  passesNearShopAtIso?: string | null; // ONLY filled by caller when the person consented to share route. Never infer.
+  openErrands: number; // errands currently accepted and not done
+  doneLast7d: number; // errands finished in the last 7 days (fairness)
+  declinedSameItem30d: number; // times this person declined an errand for the same item in 30 days
+  prefersNotErrands?: boolean; // person said they prefer not to get errands
+}
+
+export interface RunnerPick {
+  userId: string;
+  why: string;
+  score: number;
 }
 
 export function pickRunner(
   cands: RunnerCandidate[],
   senderId: string,
   nowIso: string,
-): { userId: string; why: string } | null {
+  tz = "UTC",
+): RunnerPick | null {
   const nowMs = new Date(nowIso).getTime();
   const sixHoursMs = 6 * 60 * 60 * 1000;
 
-  const validCands = cands.filter((c) => {
-    if (c.userId === senderId) return false;
-    if (c.isMinor) return false;
-    if (c.awayUntilIso) {
-      const awayMs = new Date(c.awayUntilIso).getTime();
-      if (awayMs > nowMs) return false;
-    }
-    return true;
-  });
+  const eligible = cands
+    .map((cand, originalIndex) => ({ cand, originalIndex }))
+    .filter(({ cand }) => {
+      if (cand.userId === senderId) return false;
+      if (cand.isMinor) return false;
+      if (!cand.canRun) return false;
+      if (cand.awayUntilIso) {
+        const awayMs = new Date(cand.awayUntilIso).getTime();
+        if (awayMs > nowMs) return false;
+      }
+      return true;
+    });
 
-  if (validCands.length === 0) {
+  if (eligible.length === 0) {
     return null;
   }
 
-  let bestPassCandidate: { cand: RunnerCandidate; passMs: number } | null = null;
+  const scored = eligible.map(({ cand, originalIndex }) => {
+    let passesNearWithin6h = false;
+    let passMs = Infinity;
 
-  for (const c of validCands) {
-    if (c.passesNearShopAtIso) {
-      const passMs = new Date(c.passesNearShopAtIso).getTime();
-      if (passMs >= nowMs && passMs <= nowMs + sixHoursMs) {
-        if (bestPassCandidate === null || passMs < bestPassCandidate.passMs) {
-          bestPassCandidate = { cand: c, passMs };
-        }
+    if (cand.passesNearShopAtIso) {
+      const pMs = new Date(cand.passesNearShopAtIso).getTime();
+      if (pMs >= nowMs && pMs <= nowMs + sixHoursMs) {
+        passesNearWithin6h = true;
+        passMs = pMs;
       }
     }
-  }
 
-  if (bestPassCandidate) {
-    const c = bestPassCandidate.cand;
-    const name = c.alias || "فرد من العيلة";
-    const date = new Date(c.passesNearShopAtIso!);
-    const hh = String(date.getUTCHours()).padStart(2, "0");
-    const mm = String(date.getUTCMinutes()).padStart(2, "0");
+    const score = cand.openErrands * 3 +
+      cand.doneLast7d * 1 +
+      cand.declinedSameItem30d * 4 +
+      (cand.prefersNotErrands ? 5 : 0) -
+      (passesNearWithin6h ? 6 : 0);
+
     return {
-      userId: c.userId,
-      why: `«${name} معدّي جنب المحل الساعة ${hh}:${mm}، فمش مشوار زيادة»`,
+      cand,
+      originalIndex,
+      score,
+      passesNearWithin6h,
+      passMs,
     };
-  }
+  });
 
-  let bestErrandCand = validCands[0];
-  for (let i = 1; i < validCands.length; i++) {
-    if (validCands[i].openErrands < bestErrandCand.openErrands) {
-      bestErrandCand = validCands[i];
+  scored.sort((a, b) => {
+    if (a.score !== b.score) {
+      return a.score - b.score;
+    }
+    if (a.passMs !== b.passMs) {
+      return a.passMs - b.passMs;
+    }
+    return a.originalIndex - b.originalIndex;
+  });
+
+  const winner = scored[0];
+  const alias = winner.cand.alias || "فرد من العيلة";
+
+  let why: string;
+  if (winner.passesNearWithin6h && winner.cand.passesNearShopAtIso) {
+    const timeStr = new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone: tz,
+    }).format(new Date(winner.cand.passesNearShopAtIso));
+
+    why = `${alias} معدّي جنب المحل الساعة ${timeStr}، فمش مشوار زيادة`;
+  } else {
+    const minOpenErrands = Math.min(...scored.map((s) => s.cand.openErrands));
+    if (winner.cand.openErrands === minOpenErrands) {
+      why = `${alias} عنده أقل طلبات مفتوحة (${winner.cand.openErrands})`;
+    } else {
+      why = `${alias} الأنسب دلوقتي عشان الطلبات تتوزع بالعدل`;
     }
   }
 
-  const name = bestErrandCand.alias || "فرد من العيلة";
   return {
-    userId: bestErrandCand.userId,
-    why: `«${name} عنده أقل طلبات مفتوحة (${bestErrandCand.openErrands})»`,
+    userId: winner.cand.userId,
+    why,
+    score: winner.score,
   };
 }
