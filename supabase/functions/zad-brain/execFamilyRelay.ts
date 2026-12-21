@@ -7,6 +7,7 @@
 
 import { isCustomerChatId } from "../_shared/telegramChat.ts";
 import { loadRelations } from "../_shared/familyMembers.ts";
+import { type FamilyScope, loadFamilyScope } from "../_shared/familyScope.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
   decideRelay, type FamilyPartner, type PantryRow, pantryAnswer, type PartnerResolution, RELAY_DAILY_CAP, resolvePartner,
@@ -216,6 +217,7 @@ async function telegramSend(chatId: number, text: string): Promise<void> {
 }
 
 export function supabaseRelayPort(sb: SupabaseClient): RelayPort {
+  const scopes = new Map<string, Promise<FamilyScope>>(); // بوابة القراية الواحدة: تحميلة لكل مشاهد
   return {
     async sender(userId) {
       const { data } = await sb.from("family_members").select("id,family_id,alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
@@ -296,8 +298,9 @@ export function supabaseRelayPort(sb: SupabaseClient): RelayPort {
       return (data as { household_role?: string | null } | null)?.household_role ?? null;
     },
     async pantryGranted(viewerId, ownerId) {
-      const { data } = await sb.rpc("zad_family_share_granted", { p_viewer: viewerId, p_owner: ownerId, p_scope: "pantry" });
-      return data === true;
+      let sc = scopes.get(viewerId);
+      if (!sc) scopes.set(viewerId, sc = loadFamilyScope(sb, viewerId));
+      return (await sc).grants(ownerId, "pantry");
     },
     async pantryRows(ownerId) {
       const { data } = await sb.from("zad_inventory").select("item_name,quantity").eq("user_id", ownerId);

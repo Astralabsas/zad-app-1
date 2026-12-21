@@ -7,6 +7,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { normalizeItemName, samePantryItem, unitKey } from "./pantryMatch.ts";
 import { offerMatchesNeed } from "./productIdentity.ts";
 import { householdFamilyId } from "../_shared/household.ts";
+import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { householdUserIds } from "./restockJudge.ts";
 
 export interface PurchaseRow {
@@ -139,11 +140,8 @@ export function paidBefore(rows: readonly PaidRow[], item: string, price: number
 export async function spendingVisibleUsers(sb: SupabaseClient, userId: string): Promise<string[]> {
   try {
     const others = (await householdUserIds(sb, userId, await householdFamilyId(sb, userId))).filter((u) => u !== userId);
-    const shared = await Promise.all(others.map(async (owner) => {
-      const { data } = await sb.rpc("zad_family_share_granted", { p_viewer: userId, p_owner: owner, p_scope: "spending" });
-      return data === true ? owner : null;
-    }));
-    return [userId, ...shared.filter((u): u is string => !!u)];
+    const scope = await loadFamilyScope(sb, userId);
+    return [userId, ...others.filter((owner) => scope.grants(owner, "spending"))];
   } catch {
     return [userId];
   }

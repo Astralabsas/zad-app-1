@@ -3,7 +3,7 @@
 // consent[domain] === true فقط لو صاحب البيانات وافق صراحةً (zad_family_shares). أي حاجة تانية = غير موافق (fail closed).
 // دالة نقية: مافيش I/O.
 
-export type Domain = "tasks" | "goals" | "spending" | "budget_total" | "medicines" | "inventory" | "memory" | "schedule";
+export type Domain = "tasks" | "goals" | "spending" | "budget_total" | "medicines" | "inventory" | "memory" | "schedule" | "pantry" | "location";
 
 export interface Person {
   id: string;

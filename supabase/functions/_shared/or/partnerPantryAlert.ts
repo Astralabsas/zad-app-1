@@ -12,6 +12,7 @@ import {
   partnerAlertText,
   partnerAlertTitle,
 } from "../familyRelay.ts";
+import { type FamilyScope, loadFamilyScope } from "../familyScope.ts";
 import { pickLanguage } from "../../zad-brain/userLanguage.ts";
 import { type AlertHold, inFastingWindow, isQuietHourIn, localHourIn, quietWindowOf } from "../../zad-brain/shared.ts";
 
@@ -87,6 +88,7 @@ export async function alertPartnersOfShortage(
 }
 
 export function supabasePartnerAlertPort(sb: SupabaseClient): PartnerAlertPort {
+  const scopes = new Map<string, Promise<FamilyScope>>(); // بوابة القراية الواحدة: تحميلة لكل مشاهد
   return {
     async partners(ownerId) {
       const { data } = await sb.rpc("zad_family_partners", { p_user: ownerId });
@@ -108,8 +110,9 @@ export function supabasePartnerAlertPort(sb: SupabaseClient): PartnerAlertPort {
       return (prof as { preferred_name?: string | null } | null)?.preferred_name ?? null;
     },
     async pantryGranted(viewerId, ownerId) {
-      const { data } = await sb.rpc("zad_family_share_granted", { p_viewer: viewerId, p_owner: ownerId, p_scope: "pantry" });
-      return data === true;
+      let sc = scopes.get(viewerId);
+      if (!sc) scopes.set(viewerId, sc = loadFamilyScope(sb, viewerId));
+      return (await sc).grants(ownerId, "pantry");
     },
     async prefs(partnerId) {
       const { data } = await sb.from("zad_users").select("country,timezone,ui_language,sleep_bed,sleep_wake,alert_hold_from,alert_hold_to,alert_hold_until").eq("id", partnerId).maybeSingle();
