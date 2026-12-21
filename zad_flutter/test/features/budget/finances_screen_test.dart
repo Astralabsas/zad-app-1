@@ -209,7 +209,7 @@ void main() {
 
     // The world's title (and the summary column of the same name).
     // The world title is «فلوسي» now (5.8); the summary row keeps «الميزانية».
-    expect(find.text('الميزانية'), findsOneWidget);
+    expect(find.text('الميزانية'), findsNWidgets(2));
     expect(find.text('فلوسي'), findsWidgets);
     expect(find.text('الحركات والميزانية'), findsOneWidget);
     expect(find.text('إجمالي الالتزامات'), findsOneWidget);

@@ -396,6 +396,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
 
     final body = ZadWorldScaffold(
       world: ZadWorld.inv,
+      sisters: true,
       // The household page owns the back button (its app bar).
       showBack: false,
       eyebrow: context.l10n.pantryWorldEyebrow(all.length),

@@ -73,6 +73,7 @@ class RecipesView extends ConsumerWidget {
 
     return ZadWorldScaffold(
       world: ZadWorld.chef,
+      sisters: true,
       // The chef is a page of its own: back shows when the route can pop.
       eyebrow: l.pantryWorldEyebrow(stocked.length),
       title: l.worldLabelChef,

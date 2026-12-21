@@ -559,6 +559,7 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
       screens: const <String>{'shopping'},
       child: ZadWorldScaffold(
         world: ZadWorld.shop,
+        sisters: true,
         // The household page owns the back button (its app bar).
         showBack: false,
         eyebrow: l.shopWorldEyebrow(view.outstanding.length),

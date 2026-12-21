@@ -323,6 +323,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
         bottom: false,
         child: ZadWorldScaffold(
           world: ZadWorld.appt,
+          sisters: true,
           eyebrow: l.apptWorldToday(weekday),
           title: l.worldLabelAppt,
           stateLine: next == null || nextAt == null

@@ -95,6 +95,7 @@ class FamilySectionScreen extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       body: ZadWorldScaffold(
         world: ZadWorld.family,
+        sisters: true,
         eyebrow: l.worldLabelFamily,
         title: section.label(l),
         scene: (loop) => FamilyWorldScene(loop, members: family.members.length),
