@@ -26,7 +26,8 @@ import { habitCycleDays, PURCHASE_SOURCES, purchaseDaysByItem } from "../_shared
 import { householdUserIds } from "./restockJudge.ts";
 import { isGroceryTerm } from "../_shared/groceryLexicon.ts";
 import { offerValue } from "../_shared/or/offerValue.ts";
-import { likedTerms, loadAffinity, rankByRelevance } from "../_shared/dealRelevance.ts";
+import { type AffinityRow, dealRelevance, likedTerms, loadAffinityRows, parseAffinity, rankByRelevance } from "../_shared/dealRelevance.ts";
+import { confidenceLine } from "../_shared/confidence.ts";
 
 export const MAX_TASTE_ITEMS = 5;
 export const FAVORITE_MIN_VISITS = 3;
@@ -91,6 +92,8 @@ export interface TasteDeal {
   cycle_days?: number;
   /** عرض أمازون أو شي إن (عمولة): الأول لو مفيش أرخص منه لنفس الاحتياج (قرار المالك ٢٠/١٢)، والرسالة بتقول «رابط شراكة». */
   commission?: boolean;
+  /** «متأكد/غالباً/مش متأكد · المصدر: …» لما العرض اتاخد من تفضيل قاله (confidence.ts). */
+  sure?: string;
   /** صنف + محل — عليه بيتعمل منع التكرار. */
   key: string;
   /** من zad_deals بس: نوع المصدر ورابطه ولحد إمتى. البحث الحي مالوش مصدر متخزّن. */
@@ -763,6 +766,23 @@ export async function withBuyingCycle(sb: SupabaseClient, userId: string, deal: 
   }
 }
 
+/** لو العرض مطابق لحاجة بيحبها: سطر الثقة من عدد مرات قولها وآخر مرة. أقوى دليل يكسب. */
+export function dealSureLine(deal: { item?: unknown; store?: unknown }, rows: readonly AffinityRow[], nowMs: number): string | null {
+  let best: AffinityRow | null = null;
+  for (const r of rows) {
+    const a = parseAffinity([r], nowMs);
+    if (a.length !== 1 || a[0].polarity !== "like" || dealRelevance(deal, a).score <= 0) continue;
+    if (!best || (r.evidence_count ?? 0) > (best.evidence_count ?? 0)) best = r;
+  }
+  if (!best) return null;
+  const seen = Date.parse(best.last_seen ?? "");
+  return confidenceLine({
+    count: Number(best.evidence_count) || 1,
+    lastSeenDays: Number.isNaN(seen) ? 9999 : Math.max(0, (nowMs - seen) / 86_400_000),
+    source: "قلتلي إنك بتحب ده",
+  });
+}
+
 export async function loadTasteDeal(sb: SupabaseClient, userId: string, now = Date.now(), opts: { tight?: boolean; comfortable?: boolean } = {}): Promise<TasteDeal | null> {
   try {
     const family = await householdFamilyId(sb, userId);
@@ -800,7 +820,8 @@ export async function loadTasteDeal(sb: SupabaseClient, userId: string, now = Da
     ];
     const wants = tight ? [] : (await openIntents(sb, userId, boughtRows, now)).slice(0, MAX_INTENT_ITEMS).map((i) => i.item);
     // تفضيلاته (dealRelevance.ts): اللي بيحبه يدخل البحث بعد احتياجه، واللي قال إنه مش بيحبه مايتبعتش.
-    const affinity = await loadAffinity(sb, userId, now);
+    const affinityRows = await loadAffinityRows(sb, userId);
+    const affinity = parseAffinity(affinityRows, now);
     const items = tight
       ? tasteItems([...runningOut, ...shopping], [])
       : tasteItems([...wants, ...shopping, ...runningOut], [...(Array.isArray(interests) ? interests.map(String) : []), ...likedTerms(affinity)]);
@@ -849,7 +870,12 @@ export async function loadTasteDeal(sb: SupabaseClient, userId: string, now = Da
     const sheinLink = sheinBoardLink(sheinRows, country);
     const earning = <T>(raw: T): T =>
       (Array.isArray(raw) && !sheinLink ? raw.filter((d) => !isSheinDeal((d ?? {}) as Record<string, unknown>)) : raw) as T;
-    const linked = async (d: TasteDeal | null): Promise<TasteDeal | null> =>
+    const linked = async (d: TasteDeal | null): Promise<TasteDeal | null> => {
+      const out = await linkedDeal(d);
+      const sure = out ? dealSureLine(out, affinityRows, now) : null;
+      return out && sure ? { ...out, sure } : out;
+    };
+    const linkedDeal = async (d: TasteDeal | null): Promise<TasteDeal | null> =>
       d && sheinLink && isSheinDeal({ store: d.store, url: d.product_url, source: d.source })
         ? { ...d, source: { kind: "partner", url: sheinLink, until: d.source?.until ?? null } }
         : await withDealLink(d, country, { fetcher: linkCheck.fetcher });

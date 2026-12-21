@@ -128,6 +128,7 @@ import { RECEIPT_REACTIONS_PER_DAY, receiptKey, sanitizeReceiptFacts } from "../
 import { runSocialRecipes } from "./socialRecipesRun.ts";
 import { COMMUTE_SCOPE, readCommute } from "./commute.ts";
 import { fuelForecast, fuelForecastLine, type FuelTxn } from "./fuelForecast.ts";
+import { loadLearnedLines } from "./learned.ts";
 import { AFFINITY_SCOPE, affinityNote, loadAffinity, type Polarity, signalTerms, statedPreference } from "../_shared/dealRelevance.ts";
 import { foodProfile } from "./foodProfile.ts";
 import { loadPrayerMode, PRAYER_NUDGE_MOMENTS } from "./prayerMode.ts";
@@ -1031,7 +1032,9 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
     }
   }
 
-  const { family, familySharedMemory, familyPollList, householdMembers, relations, sharedMedicines } = await buildFamilySnapshot(sb, userId, famRes, dataErrors, SOURCE_LABELS);
+  const { family, familyFactLines, familyPollList, householdMembers, relations, sharedMedicines } = await buildFamilySnapshot(sb, userId, famRes, dataErrors, SOURCE_LABELS);
+
+  const learnedLines = await loadLearnedLines(sb, userId);
 
   // ─── أهداف حياة العميل (حلقة الأهداف) — العقل لازم يعرفها دايماً عشان يتابع تقدمها ───
   const lifeGoalsRes = await early.lifeGoals;
@@ -1479,8 +1482,10 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
     // بيتحطوا بس لو موجودين — توكنز البرومبت محسوبة (~٩ آلاف للنداء).
     memory: [
       ...((memRes.data ?? []) as MemoryRow[]).map(memoryForSnapshot),
-      ...familySharedMemory.map(memoryForSnapshot),
     ],
+    ...(familyFactLines.length ? { family_facts: familyFactLines } : {}),
+    // «اتعلمته»: من نتايج المشاوير والتذكيرات والقرارات آخر سنة (learned.ts). عقل واحد، مش دومين واحد.
+    ...(learnedLines.length ? { learned: { header: "اتعلمته", lines: learnedLines } } : {}),
     // Task 28 — "timing" (عرفت خلاص) دايماً مؤقت بالتصميم: مقصود متستبعدش من
     // dismissed_keys، عشان upsert لاحق بنفس dedupe_key (مناسبة الشهر الجاي مثلاً) يرجّع
     // الصف pending تلقائي بدل ما يفضل محظور للأبد زي not_relevant/wrong_data.

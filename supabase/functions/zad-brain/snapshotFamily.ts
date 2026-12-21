@@ -7,6 +7,7 @@ import { type PollMember, type PollRow, type PollSummary, pollSummaries } from "
 import { familyChat, kidsPlaces } from "./snapshotFields.ts";
 import { pendingAlarmAsks, pendingRequests } from "./execMemberHandoff.ts";
 import { pendingAgentAsks } from "./execAgentAsk.ts";
+import { sharedFactLines } from "../_shared/sharedFactLines.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
@@ -352,5 +353,7 @@ export async function buildFamilySnapshot(
     }
   }
 
-  return { family, familySharedMemory, familyPollList, householdMembers, relations, sharedMedicines };
+  // ملاحظات العيلة بتتعرض سطور من sharedFactLines (مرتّبة ومن غير تكرار)، مش صفوف خام.
+  const familyFactLines = sharedFactLines(familySharedMemory.map((m) => ({ note: m.note, shared_by: m.shared_by ?? "", last_seen: m.last_seen, evidence_count: m.evidence_count })));
+  return { family, familySharedMemory, familyFactLines, familyPollList, householdMembers, relations, sharedMedicines };
 }
