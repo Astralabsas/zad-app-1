@@ -14,7 +14,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type Outbound, recentOutbound } from "../_shared/outbound.ts";
 
 /** يتزود لما شكل الحالة يتغير — القارئ بيعيد الحساب لو الصف أقدم. */
-export const HOME_STATE_VERSION = 1;
+export const HOME_STATE_VERSION = 2;
 
 /** حالة أقدم من كده بتتحسب تاني حتى لو مفيش حاجة اتغيرت (الجرعة الجاية والأيام الباقية بتتحرك مع الوقت). */
 export const HOME_STATE_MAX_AGE_MS = 6 * 3_600_000;
@@ -39,6 +39,7 @@ export interface HomeStateSource {
   cycle?: { days_left?: number | null; cycle_end?: string | null } | null;
   stock?: ReadonlyArray<{ name: string; qty?: number | null; unit?: string | null; daysLeft: number | null; confidence?: string | null }>;
   shopping_list_pending?: readonly string[];
+  errands_open?: ReadonlyArray<{ item: string; to: string | null; status: string }>;
   medicines?: ReadonlyArray<{ name: string; for?: string | null; times?: string | null; days_left: number | null }>;
   appointments?: ReadonlyArray<Record<string, unknown>>;
   upcoming?: ReadonlyArray<{ type: string; name: string; when: string }>;
@@ -61,6 +62,7 @@ export interface HomeState {
   pantry: {
     running_out: Array<{ name: string; days: number; approx: boolean }>;
     shopping_pending: number;
+    errands_open: Array<{ item: string; to: string | null; status: string }>;
   };
   health: {
     next_doses: Array<{ name: string; for: string | null; at: string }>;
@@ -136,7 +138,7 @@ export function homeStateFrom(snap: HomeStateSource, lastSaid: Outbound | null, 
       threat: snap.threat ?? null,
       next_obligation: next ? { title: next.title, amount: next.amount, due: next.next_due } : null,
     },
-    pantry: { running_out: runningOut, shopping_pending: (snap.shopping_list_pending ?? []).length },
+    pantry: { running_out: runningOut, shopping_pending: (snap.shopping_list_pending ?? []).length, errands_open: [...(snap.errands_open ?? [])].slice(0, 6) },
     health: { next_doses: nextDoses, medicines_low: medicinesLow },
     upcoming: upcoming.slice(0, 6),
     place: {
@@ -152,6 +154,20 @@ export function homeStateFrom(snap: HomeStateSource, lastSaid: Outbound | null, 
     },
     last_said: lastSaid ? { kind: lastSaid.kind, at: lastSaid.at } : null,
   };
+}
+
+/** حالات المشوار اللي لسه ماخلصش (zad_agent_handoffs_status_check). */
+export const OPEN_ERRAND_STATUSES = ["pending", "delivered", "accepted", "awaiting_approval", "alt_proposed", "alt_accepted"] as const;
+
+/** صفوف المشاوير المفتوحة + أسامي البيت ⇒ {الصنف، مع مين، الحالة}. أي فشل قراءة = قايمة فاضية. */
+export function openErrandsFrom(
+  res: [{ data: unknown }, { data: unknown }] | null,
+): Array<{ item: string; to: string | null; status: string }> {
+  if (!res) return [];
+  const alias = new Map(((res[1].data ?? []) as Array<{ user_id: string; alias: string | null }>).map((m) => [m.user_id, m.alias]));
+  return ((res[0].data ?? []) as Array<{ item_name: string | null; payload: { message?: string } | null; to_user_id: string; status: string }>)
+    .map((r) => ({ item: String(r.item_name || r.payload?.message || "").trim(), to: alias.get(r.to_user_id) ?? null, status: r.status }))
+    .filter((e) => e.item);
 }
 
 /** آخر رسالة في [rows] (الأحدث)، أو null. */
@@ -186,6 +202,9 @@ export function homeStateLines(s: HomeState): string[] {
     lines.push(`هيخلص قريب: ${s.pantry.running_out.map((r) => `${r.name} (${r.approx ? "تقريباً " : ""}${r.days} يوم)`).join("، ")}`);
   }
   if (s.pantry.shopping_pending) lines.push(`قايمة الشرا: ${s.pantry.shopping_pending} صنف`);
+  if (s.pantry.errands_open?.length) {
+    lines.push(`مشاوير مفتوحة (ماتطلبهاش تاني): ${s.pantry.errands_open.map((e) => `${e.item}${e.to ? ` مع ${e.to}` : ""}`).join("، ")}`);
+  }
   if (s.health.next_doses.length) {
     lines.push(`الجرعات الجاية: ${s.health.next_doses.map((d) => `${d.name}${d.for ? ` لـ${d.for}` : ""} ${d.at.slice(11)}`).join("، ")}`);
   }

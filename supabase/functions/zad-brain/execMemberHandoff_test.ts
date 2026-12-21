@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import {
-  answerErrandCallback, type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execRemindMember, expireStaleErrands, type ErrandExpiryPort, type OpenErrand, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow, stockedItemIn,
+  answerErrandCallback, type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execRemindMember, expireStaleErrands, type ErrandExpiryPort, type OpenErrand, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow, openErrandFor, stockedItemIn,
 } from "./execMemberHandoff.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -535,4 +535,26 @@ Deno.test("expiry: RPC once, sender told, second run does nothing", async () => 
   state.set("e2", "pending");
   const young = { ...p, open: async () => [{ ...mkRow("e2"), created_at: "2026-12-19T09:00:00Z" }] };
   assertEquals((await expireStaleErrands(young, NOW)).expired, 0);
+});
+
+Deno.test("an open errand for the same item blocks a second one until the client insists", () => withMesh("1", async () => {
+  const open = [{ item: "لبن", to: "علي" }];
+  const { p, rows } = port();
+  p.openErrands = async () => open;
+  const r = await execRemindMember("u-mama", { to: "أحمد", text: "هات لبن" }, p, NOW);
+  assert(r.startsWith("already_open:"), r);
+  assertStringIncludes(r, "من علي");
+  assertEquals(rows.length, 0);
+  // a different item still goes out
+  const other = await execRemindMember("u-mama", { to: "علي", text: "هات عيش" }, p, NOW);
+  assert(other.startsWith("scheduled"), other);
+  // insisting sends it
+  await execRemindMember("u-mama", { to: "علي", text: "هات لبن", even_if_open: true }, p, NOW);
+  assertEquals(rows.length, 2);
+}));
+
+Deno.test("openErrandFor: whole-word match only, a failed read never blocks", () => {
+  assertEquals(openErrandFor("هات لبنة", [{ item: "لبن", to: null }]), null);
+  assertEquals(openErrandFor("هات لبن", [{ item: "لبن", to: null }])?.item, "لبن");
+  assertEquals(openErrandFor("هات لبن", []), null);
 });

@@ -502,3 +502,15 @@ returns jsonb language sql stable security definer set search_path = public, pg_
 $$;
 revoke all on function public.zad_errand_inbox() from public, anon;
 grant execute on function public.zad_errand_inbox() to authenticated;
+
+-- An open errand is part of the home's state (the brain must not ask for the same item twice):
+-- a change to zad_agent_handoffs marks the whole family's home state dirty, like the pantry does.
+do $$
+begin
+  if to_regprocedure('public.zad_home_state_touch()') is not null then
+    drop trigger if exists zad_home_state_touch on public.zad_agent_handoffs;
+    create trigger zad_home_state_touch after insert or update or delete on public.zad_agent_handoffs
+      for each row execute function public.zad_home_state_touch();
+  end if;
+end
+$$;

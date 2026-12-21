@@ -12,6 +12,7 @@ import { parseErrandCallback } from "../_shared/errandTelegram.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { normalizeItemName, type PantryRow } from "./lowStock.ts";
 import { isSurprise, RELAY_TEXT_MAX, spoilsSurprise } from "./execFamilyRelay.ts";
+import { OPEN_ERRAND_STATUSES, openErrandsFrom } from "./homeState.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
 import { isQuietHourIn, localHourIn, quietWindowOf } from "./shared.ts";
@@ -31,6 +32,8 @@ export interface HandoffPort {
   /** مخزن البيت. null = القراية فشلت (ساعتها الطلب بيتبعت عادي). */
   pantry?(userId: string): Promise<PantryRow[] | null>;
   /** أعداد العدل لكل فرد (مفتوح، خلّص آخر ٧ أيام، رفض نفس الصنف ٣٠ يوم). ناقص = أصفار. */
+  /** مشاوير البيت اللي لسه ماخلصتش. null = القراية فشلت (ساعتها الطلب بيتبعت عادي). */
+  openErrands?(familyId: string): Promise<Array<{ item: string; to: string | null }> | null>;
   runnerStats?(familyId: string, userIds: string[], item: string, respDomain: string): Promise<Record<string, { open: number; doneLast7d: number; declinedSameItem30d: number; holds?: boolean }>>;
 }
 
@@ -43,6 +46,15 @@ export function stockedItemIn(text: string, rows: PantryRow[]): { name: string; 
     if (name.length >= 2 && t.includes(` ${name} `) && Number.isFinite(qty) && qty > min) return { name: r.item_name!, qty };
   }
   return null;
+}
+
+/** مشوار مفتوح صنفه جوه نص الطلب الجديد: «اللبن متطلب من عمر خلاص». */
+export function openErrandFor(text: string, open: ReadonlyArray<{ item: string; to: string | null }>): { item: string; to: string | null } | null {
+  const t = ` ${normalizeItemName(plainAr(text))} `;
+  return open.find((e) => {
+    const name = normalizeItemName(plainAr(e.item));
+    return name.length >= 2 && (t.includes(` ${name} `) || ` ${name} `.includes(t));
+  }) ?? null;
 }
 
 // shortcut: المنطقة الزمنية ثابتة لأن why مابيستعملهاش غير مع مسار الشراء (لسه null)؛ نجيبها من zad_market_timezone لما المسار يشتغل.
@@ -126,6 +138,13 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
       "يسجّلها، ولا كلامه زي ما هو (وقتها نادي الأداة بـas_is=true)، ولا يلغي. ماتختارش عنه.";
   }
   const t = built.target;
+  if (errand && input?.even_if_open !== true && port.openErrands && home.sender.familyId) {
+    const dup = openErrandFor(text, (await port.openErrands(home.sender.familyId)) ?? []);
+    if (dup) {
+      return `already_open: ماتبعتش. «${dup.item}» متطلب بالفعل${dup.to ? ` من ${dup.to}` : ""} ولسه ماخلصش. قول للعميل كده عشان ماتتشريش مرتين، ` +
+        "ولو قال عايز تاني برضه نادي الأداة تاني بـeven_if_open=true.";
+    }
+  }
   if (errand && input?.even_if_stocked !== true && port.pantry) {
     const have = stockedItemIn(text, (await port.pantry(userId)) ?? []);
     if (have) {
@@ -173,6 +192,14 @@ export function supabaseHandoffPort(sb: SupabaseClient): HandoffPort {
       const { data, error } = await sb.from("zad_inventory").select("item_name,quantity,low_stock_threshold")
         .or(householdFilter(userId, family)).limit(500);
       return error ? null : (data as PantryRow[]);
+    },
+    async openErrands(familyId) {
+      const [h, m] = await Promise.all([
+        sb.from("zad_agent_handoffs").select("item_name,payload,to_user_id,status").eq("family_id", familyId)
+          .eq("handoff_kind", "errand").in("status", [...OPEN_ERRAND_STATUSES]).limit(50),
+        sb.from("family_members").select("user_id,alias").eq("family_id", familyId),
+      ]);
+      return h.error ? null : openErrandsFrom([h, m]);
     },
     async runnerStats(familyId, userIds, item, respDomain) {
       const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
