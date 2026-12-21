@@ -39,18 +39,21 @@ def main():
     dad, mom, kid = User("dad"), User("mom"), User("kid")
     for u in (kid, mom, dad):  # leave any family from an earlier run
         u.delete("family_members", user_id=f"eq.{u.id}")
+    for u in (dad, mom):  # milk left on the list or in the pantry by an earlier run
+        for t in ("zad_shopping_list", "zad_inventory"):
+            u.delete(t, user_id=f"eq.{u.id}", item_name=f"ilike.*{MILK}*")
     for u in (dad, mom, kid):
         u.door("settings.market_set", {"country": "EG", "currency": "EGP"})
 
     s, fam = dad.rpc("zad_create_family", p_alias="QA-Dad")
     if not check("setup", "dad creates a family", ok((s, fam)), fam):
         sys.exit(1)
-    for u, alias in ((mom, "QA-Mom"), (kid, "QA-Kid")):
+    for u, alias, kind in ((mom, "QA-Mom", "spouse"), (kid, "QA-Kid", "child")):
         s, b = u.rpc("zad_join_family", p_invite_code=fam["invite_code"], p_alias=alias)
-        check("setup", f"{u.name} joins", ok((s, b)), b)
-        u.member = b.get("member_id")
-    a = dad.patch("family_members", {"role": "child"}, user_id=f"eq.{kid.id}")
-    check("setup", "kid marked as a child", a[0] == 200 and a[1], a)
+        check("setup", f"{u.name} asks to join", ok((s, b)), b)
+        # joining by code waits for an admin (join_with_consent); the kind sets the role
+        s, d = dad.rpc("zad_family_join_decide", p_request=b.get("request_id"), p_approve=True, p_kind=kind)
+        check("setup", f"dad lets {u.name} in as {kind}", ok((s, d)) and d.get("ok"), d)
     a = dad.rpc("zad_responsibility_set", p_user=dad.id, p_domain="house_money", p_on=True)
     check("setup", "dad holds house money", ok(a), a)
 

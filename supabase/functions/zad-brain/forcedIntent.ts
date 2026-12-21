@@ -6,6 +6,8 @@
 // زي forcedLog.ts: تذكير جديد صريح (كلمة تذكير أو ميعاد + وقت أو يوم)، مش سؤال ولا تعديل ولا مسح ⇒ محاولة واحدة
 // بأداة add_appointment بس والنداء إجباري. الأداة نفسها بتتحقق من الوقت (validateTool) زي أي نداء.
 
+import { ERRAND_SOMEONE } from "../_shared/errandWhy.ts";
+
 const normalize = (text: string) =>
   text.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
     .replace(/چ/g, "ج").toLowerCase();
@@ -33,6 +35,7 @@ export const FORCED_REPLIES = {
   add_pharmacy_item: "تمام، ضفته.",
   add_shopping_item: "تمام، ضفته للقايمة.",
   relay_to_partner: "وصّلت الرسالة.",
+  remind_member: "تمام، بعت الطلب لأهل البيت.",
 } as const;
 export type ForcedTool = keyof typeof FORCED_REPLIES;
 
@@ -51,6 +54,8 @@ export function forcedIntentTool(message: string, hints: readonly string[]): For
   if (wantsForcedReminder(message)) return "add_appointment";
   if (hints.includes("relay_to_partner") && relayHasText(message)) return "relay_to_partner";
   const m = normalize(message ?? "").trim();
+  // «محتاجين لبن، حد يجيبه وهو راجع»: الموديل كان بيرد بكلام أو يضيف للقايمة، والطلب ماكانش بيوصل لحد (تست الإنتاج ٢١/١٢).
+  if (m && m.length <= 160 && hints.includes("remind_member") && ERRAND_SOMEONE.test(m)) return "remind_member";
   if (!m || m.length > 160 || NOT_NEW.test(m) || !ADD_REQUEST.test(m)) return null;
   if (hints.includes("add_pharmacy_item")) return "add_pharmacy_item";
   if (hints.includes("add_shopping_item")) return "add_shopping_item";
