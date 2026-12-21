@@ -116,7 +116,7 @@ const pick = (title: string, reason: string, url = ONE): SheinPickRow =>
 
 Deno.test("find_deals: SHEIN picks put the needed first, work for any country, and carry only dashboard deep links", () => {
   const rows = [pick("فستان", "trending"), pick("علب تخزين", "needed"), pick("بلوزة", "trending", "https://ar.shein.com/p-1.html?aff_id=1")];
-  assertEquals(matchSheinPicks(rows, "", "").map((p) => p.title), ["علب تخزين", "فستان"]);
+  assertEquals(matchSheinPicks(rows, "", "").map((p) => p.title), ["علب تخزين"]);
   assertEquals(matchSheinPicks(rows, "", "زيت"), []);
   assertEquals(matchSheinPicks(rows, "كارفور", ""), []);
   assertEquals(sheinPickLink({ ...rows[0], app_url: null }), ONE);
@@ -156,4 +156,11 @@ Deno.test("find_deals: the stored KFC menu-site row never reaches the answer; a 
 
 Deno.test("find_deals: a general ask with nothing tied to the user says so plainly", () => {
   assertStringIncludes(describeChatDeals({ deals: [], codes: [], shein: matchSheinOffers(SHEIN, "", "") }, "", ""), "مفيش عروض");
+});
+
+Deno.test("find_deals: a general ask drops trending SHEIN picks; asking SHEIN shows them, one per link", () => {
+  const trend = [pick("بيجامة", "trending", "https://onelink.shein.com/62/a"), pick("مفارش", "trending", ONE), pick("علب", "trending", ONE)];
+  assertEquals(matchSheinPicks(trend, "", ""), []);
+  assertEquals(matchSheinPicks(trend, "شي ان", "").map((p) => p.title), ["بيجامة", "مفارش"]);
+  assertEquals(matchSheinPicks([pick("فستان", "liked", "https://onelink.shein.com/62/b"), ...trend], "", "").map((p) => p.title), ["فستان"]);
 });

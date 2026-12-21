@@ -117,14 +117,19 @@ export function sheinPickLink(p: SheinPickRow): string | null {
   return null;
 }
 
-/** منتجات «بار» SHEIN اللي تناسب الطلب (نفس بوابة matchSheinOffers: محل غير SHEIN أو صنف بقالة = مفيش). المحتاج الأول. نقي. */
+/** منتجات «بار» SHEIN اللي تناسب الطلب (نفس بوابة matchSheinOffers: محل غير SHEIN أو صنف بقالة = مفيش). المحتاج الأول، واللينك المكرر مرة واحدة. نقي. */
 export function matchSheinPicks(rows: readonly SheinPickRow[], store: string, item: string, max = CHAT_SHEIN_MAX): SheinPickRow[] {
   const wantStore = store.trim();
   if (wantStore && !/شي ?ان|shein/.test(wantStore)) return [];
   const want = item.trim();
   if (want && !wantStore && !SHEIN_TOPIC.test(want)) return [];
-  const ok = rows.filter((r) => r.title && sheinPickLink(r));
-  return [...ok.filter((r) => r.reason === "needed"), ...ok.filter((r) => r.reason !== "needed")].slice(0, max);
+  // سؤال عام («إيه العروض») = اللي يخصّه بس؛ «الترند» العام لما يطلب SHEIN أو صنف لبس/بيت (تجربة تيليجرام ٢١/١٢).
+  const general = !wantStore && !want;
+  const ok = rows.filter((r) => r.title && sheinPickLink(r) && !(general && r.reason === "trending"));
+  const seen = new Set<string>();
+  return [...ok.filter((r) => r.reason === "needed"), ...ok.filter((r) => r.reason !== "needed")]
+    .filter((r) => { const l = sheinPickLink(r)!; return seen.has(l) ? false : (seen.add(l), true); })
+    .slice(0, max);
 }
 
 /**
