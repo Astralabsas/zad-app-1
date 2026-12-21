@@ -18,6 +18,7 @@ class Errand {
     this.qty,
     this.paidFrom,
     this.houseAmount,
+    this.altItem,
     this.fromAlias = '',
     this.toAlias = '',
   });
@@ -32,6 +33,7 @@ class Errand {
     qty: j['qty'] as num?,
     paidFrom: j['paid_from'] as String?,
     houseAmount: j['house_amount'] as num?,
+    altItem: j['alt_item'] as String?,
     fromAlias: '${j['from_alias'] ?? ''}',
     toAlias: '${j['to_alias'] ?? ''}',
   );
@@ -40,7 +42,8 @@ class Errand {
   final String id;
 
   /// pending, delivered, accepted, declined, awaiting_approval,
-  /// approval_declined, done or expired.
+  /// approval_declined, alt_proposed, alt_accepted, unavailable, done or
+  /// expired.
   final String status;
 
   /// sent, received or approve: what this member is to the request.
@@ -60,6 +63,9 @@ class Errand {
 
   /// The amount waiting on the house budget.
   final num? houseAmount;
+
+  /// The alternative the runner found, while it waits for the requester.
+  final String? altItem;
 
   /// Who asked.
   final String fromAlias;
@@ -110,6 +116,18 @@ class ErrandActions {
     'p_item': item,
     'p_qty': qty,
   });
+
+  /// The runner could not find the item; [alt] is an optional alternative.
+  Future<String?> unavailable(String id, {String? alt}) => _call(
+    'zad_errand_unavailable',
+    <String, Object?>{'p_handoff': id, 'p_alt': alt},
+  );
+
+  /// The requester answers the alternative.
+  Future<String?> altAnswer(String id, {required bool ok}) => _call(
+    'zad_errand_alt_answer',
+    <String, Object?>{'p_handoff': id, 'p_ok': ok},
+  );
 
   /// Approves or refuses the house money for [id].
   Future<String?> approve(String id, {required bool ok}) => _call(

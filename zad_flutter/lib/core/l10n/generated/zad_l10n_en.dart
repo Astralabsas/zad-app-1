@@ -16793,4 +16793,64 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get errandFailed => 'Didn\'t work, try again';
+
+  @override
+  String get errandUnavailable => 'Can\'t find it';
+
+  @override
+  String get errandAltHint => 'Alternative (optional)';
+
+  @override
+  String get errandStAltProposed => 'Waiting on the answer to the alternative';
+
+  @override
+  String get errandStAltAccepted => 'Alternative accepted, on it';
+
+  @override
+  String get errandStUnavailable => 'Not available';
+
+  @override
+  String get errandStExpired => 'No answer, the request ended';
+
+  @override
+  String errandAltAsk(String alt) {
+    return 'Found instead: $alt';
+  }
+
+  @override
+  String get errandAltYes => 'OK';
+
+  @override
+  String get errandAltNo => 'No';
+
+  @override
+  String get errandErrAmount => 'Enter an amount above 0 and up to 1,000,000';
+
+  @override
+  String get errandErrItem => 'Enter the item name';
+
+  @override
+  String get errandErrNoHouseMoney =>
+      'Nobody is in charge of house money, pay from your own';
+
+  @override
+  String get errandErrNotAccepted =>
+      'The request isn\'t at a stage that allows this';
+
+  @override
+  String get errandErrMinor => 'Not available for children';
+
+  @override
+  String get errandErrStore =>
+      'The purchase didn\'t go through, nothing was charged, try again';
+
+  @override
+  String get errandErrInvalid =>
+      'Something is wrong with the details, check them';
+
+  @override
+  String get errandErrNotFound => 'The request is gone';
+
+  @override
+  String get errandErrOffline => 'No connection, try again';
 }

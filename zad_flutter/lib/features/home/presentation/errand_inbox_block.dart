@@ -42,8 +42,9 @@ class ErrandInboxBlock extends ConsumerWidget {
     Future<void> run(Future<String?> f) async {
       final err = await f;
       if (err != null && context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.errandFailed)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(errandReasonText(l, err))));
       }
     }
 
@@ -73,15 +74,34 @@ class ErrandInboxBlock extends ConsumerWidget {
         onDecline: () => run(acts.approve(e.id, ok: false)),
       );
     }
+    if (e.role == 'sent' && e.status == 'alt_proposed') {
+      return ZadRequestCard(
+        tokens: tokens,
+        from: e.toAlias,
+        message: e.text,
+        status: l.errandAltAsk(e.altItem ?? ''),
+        acceptLabel: l.errandAltYes,
+        onAccept: () => run(acts.altAnswer(e.id, ok: true)),
+        declineLabel: l.errandAltNo,
+        onDecline: () => run(acts.altAnswer(e.id, ok: false)),
+      );
+    }
+    final runner = e.role == 'received';
     final buy =
-        e.role == 'received' &&
-        (e.status == 'accepted' || e.status == 'approval_declined');
+        runner &&
+        (e.status == 'accepted' ||
+            e.status == 'alt_accepted' ||
+            e.status == 'approval_declined');
     final status = switch (e.status) {
+      'alt_proposed' => l.errandStAltProposed,
+      'alt_accepted' => l.errandStAltAccepted,
+      'unavailable' => l.errandStUnavailable,
+      'expired' => l.errandStExpired,
       'accepted' => l.errandStAccepted,
       'awaiting_approval' => l.errandStAwaitApproval,
       'approval_declined' => l.errandStApprovalDeclined,
       'done' => l.errandStDone,
-      'declined' || 'expired' => l.errandStDeclined,
+      'declined' => l.errandStDeclined,
       _ => l.errandStWaiting,
     };
     return Column(
@@ -99,7 +119,34 @@ class ErrandInboxBlock extends ConsumerWidget {
             onPressed: () => _bought(context, e, acts, run),
             child: Text(l.errandBought),
           ),
+        if (runner && e.status == 'accepted')
+          TextButton(
+            key: const ValueKey<String>('errand-unavailable'),
+            onPressed: () => _unavailable(context, e, acts, run),
+            child: Text(l.errandUnavailable),
+          ),
       ],
+    );
+  }
+
+  void _unavailable(
+    BuildContext context,
+    Errand e,
+    ErrandActions acts,
+    Future<void> Function(Future<String?>) run,
+  ) {
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => _UnavailableSheet(
+          onSubmit: (alt) {
+            Navigator.of(context).pop();
+            unawaited(run(acts.unavailable(e.id, alt: alt)));
+          },
+        ),
+      ),
     );
   }
 
@@ -136,6 +183,70 @@ class ErrandInboxBlock extends ConsumerWidget {
   }
 }
 
+/// The user-facing line for a server reason (or `offline`).
+String errandReasonText(ZadL10n l, String reason) => switch (reason) {
+  'no_house_money_holder' => l.errandErrNoHouseMoney,
+  'not_accepted' => l.errandErrNotAccepted,
+  'minor' => l.errandErrMinor,
+  'store_down' || 'purchase_failed' => l.errandErrStore,
+  'invalid_input' => l.errandErrInvalid,
+  'not_found' => l.errandErrNotFound,
+  'offline' => l.errandErrOffline,
+  _ => l.errandFailed,
+};
+
+class _UnavailableSheet extends StatefulWidget {
+  const new({required this.onSubmit});
+
+  final void Function(String? alt) onSubmit;
+
+  @override
+  State<_UnavailableSheet> createState() => _UnavailableSheetState();
+}
+
+class _UnavailableSheetState extends State<_UnavailableSheet> {
+  final _alt = TextEditingController();
+
+  @override
+  void dispose() {
+    _alt.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        16 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          TextField(
+            key: const ValueKey<String>('errand-alt'),
+            controller: _alt,
+            maxLength: 80,
+            decoration: InputDecoration(labelText: l.errandAltHint),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            key: const ValueKey<String>('errand-unavailable-send'),
+            onPressed: () {
+              final t = _alt.text.trim();
+              widget.onSubmit(t.isEmpty ? null : t);
+            },
+            child: Text(l.errandSubmit),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _BoughtSheet extends StatefulWidget {
   const new({required this.errand, required this.onSubmit});
 
@@ -153,6 +264,8 @@ class _BoughtSheetState extends State<_BoughtSheet> {
     text: widget.errand.item ?? widget.errand.text,
   );
 
+  String? _error;
+
   @override
   void dispose() {
     _amount.dispose();
@@ -163,7 +276,13 @@ class _BoughtSheetState extends State<_BoughtSheet> {
   void _go(bool fromHouse) {
     final amount = num.tryParse(_amount.text.trim());
     final item = _item.text.trim();
-    if (amount == null || amount <= 0 || item.isEmpty) return;
+    final bad = amount == null || amount <= 0 || amount > 1000000
+        ? context.l10n.errandErrAmount
+        : item.isEmpty
+        ? context.l10n.errandErrItem
+        : null;
+    setState(() => _error = bad);
+    if (bad != null || amount == null) return;
     widget.onSubmit(amount, item, fromHouse: fromHouse);
   }
 
@@ -191,6 +310,15 @@ class _BoughtSheetState extends State<_BoughtSheet> {
             controller: _item,
             decoration: InputDecoration(labelText: l.errandItem),
           ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                _error!,
+                key: const ValueKey<String>('errand-error'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
           const SizedBox(height: 12),
           Row(
             children: <Widget>[

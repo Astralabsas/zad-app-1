@@ -5100,5 +5100,82 @@
   "errandFailed": "Olmadı, tekrar dene",
   "@errandFailed": {
     "description": "Shown when an errand action fails"
+  },
+  "errandUnavailable": "Bulamadım",
+  "@errandUnavailable": {
+    "description": "Runner: the item is not available"
+  },
+  "errandAltHint": "Alternatif (isteğe bağlı)",
+  "@errandAltHint": {
+    "description": "Optional alternative text"
+  },
+  "errandStAltProposed": "Alternatife cevap bekleniyor",
+  "@errandStAltProposed": {
+    "description": "Status: alternative proposed"
+  },
+  "errandStAltAccepted": "Alternatif kabul edildi, alıyor",
+  "@errandStAltAccepted": {
+    "description": "Status: alternative accepted"
+  },
+  "errandStUnavailable": "Mevcut değil",
+  "@errandStUnavailable": {
+    "description": "Status: closed, item not available"
+  },
+  "errandStExpired": "Cevap gelmedi, istek bitti",
+  "@errandStExpired": {
+    "description": "Status: request expired"
+  },
+  "errandAltAsk": "Bunun yerine buldu: {alt}",
+  "@errandAltAsk": {
+    "description": "Requester: the alternative the runner found",
+    "placeholders": {
+      "alt": {
+        "type": "String"
+      }
+    }
+  },
+  "errandAltYes": "Tamam",
+  "@errandAltYes": {
+    "description": "Accept the alternative"
+  },
+  "errandAltNo": "Hayır",
+  "@errandAltNo": {
+    "description": "Refuse the alternative"
+  },
+  "errandErrAmount": "0'dan büyük, 1.000.000'a kadar bir tutar yaz",
+  "@errandErrAmount": {
+    "description": "Validation: amount"
+  },
+  "errandErrItem": "Ürün adını yaz",
+  "@errandErrItem": {
+    "description": "Validation: item"
+  },
+  "errandErrNoHouseMoney": "Ev parasından sorumlu kimse yok, kendi cebinden öde",
+  "@errandErrNoHouseMoney": {
+    "description": "Reason no_house_money_holder"
+  },
+  "errandErrNotAccepted": "İstek şu an buna uygun bir aşamada değil",
+  "@errandErrNotAccepted": {
+    "description": "Reason not_accepted"
+  },
+  "errandErrMinor": "Çocuklar için kullanılamaz",
+  "@errandErrMinor": {
+    "description": "Reason minor"
+  },
+  "errandErrStore": "Alışveriş tamamlanmadı, hiçbir şey düşülmedi, tekrar dene",
+  "@errandErrStore": {
+    "description": "Reasons store_down/purchase_failed"
+  },
+  "errandErrInvalid": "Bilgilerde bir sorun var, kontrol et",
+  "@errandErrInvalid": {
+    "description": "Reason invalid_input"
+  },
+  "errandErrNotFound": "İstek artık yok",
+  "@errandErrNotFound": {
+    "description": "Reason not_found"
+  },
+  "errandErrOffline": "Bağlantı yok, tekrar dene",
+  "@errandErrOffline": {
+    "description": "Reason offline"
   }
 }
