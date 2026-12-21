@@ -92,15 +92,20 @@ export function likedTerms(affinities: readonly Affinity[], max = 5): string[] {
   return affinities.filter((a) => a.polarity === "like" && a.weight >= 1).sort((a, b) => b.weight - a.weight).slice(0, max).map((a) => a.term);
 }
 
-/** فشل القراية = من غير تفضيلات: العرض يتبعت زي الأول، أحسن من مايتبعتش. */
-export async function loadAffinity(sb: SupabaseClient, userId: string, nowMs = Date.now()): Promise<Affinity[]> {
+/** صفوف التفضيلات الخام (فيها evidence_count وlast_seen). فشل القراية = فاضي. */
+export async function loadAffinityRows(sb: SupabaseClient, userId: string): Promise<AffinityRow[]> {
   try {
     const { data } = await sb.from("zad_memory").select("note,evidence_count,last_seen").eq("user_id", userId)
       .eq("scope", AFFINITY_SCOPE).is("superseded_by", null).order("last_seen", { ascending: false }).limit(80);
-    return parseAffinity(data as AffinityRow[] | null, nowMs);
+    return (data ?? []) as AffinityRow[];
   } catch {
     return [];
   }
+}
+
+/** فشل القراية = من غير تفضيلات: العرض يتبعت زي الأول، أحسن من مايتبعتش. */
+export async function loadAffinity(sb: SupabaseClient, userId: string, nowMs = Date.now()): Promise<Affinity[]> {
+  return parseAffinity(await loadAffinityRows(sb, userId), nowMs);
 }
 
 // «عندها حساسية من الفول السوداني» (خطة المخزن ٥): حساسية = مايتعرضش ولا يتقترح، زي «مش باكل».
