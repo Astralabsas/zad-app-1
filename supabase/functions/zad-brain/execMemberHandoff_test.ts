@@ -579,3 +579,15 @@ Deno.test("errand shopping-list check: milk already on the house list -> ask fir
   await execRemindMember("u-mama", { to: "علي", text: "هات لبن" }, failed.p, NOW);
   assertEquals(failed.rows.length, 1, "a failed list read never blocks the request");
 }));
+
+Deno.test("runner outcome: 4/4 done wins the tie with the why; no outcome (failed log read) still sends", () => withMesh("1", async () => {
+  const z = { open: 0, doneLast7d: 0, declinedSameItem30d: 0 };
+  const { p, rows } = port({ members: [mama, ahmed, ali, sara] });
+  p.runnerStats = async () => ({ "u-ali": z, "u-sara": { ...z, outcome: { offered: 4, accepted: 4, done: 4, declined: 0, unavailable: 0, medianMinutesToDone: null } } });
+  const r = await execRemindMember("u-mama", { text: "هات لبن وانت راجع" }, p, NOW);
+  assertEquals(rows[0].to_user_id, "u-sara");
+  assertStringIncludes(r, "خلّص 4 من 4");
+  const f = port({ members: [mama, ahmed, ali, sara] });
+  f.p.runnerStats = async () => ({ "u-ali": z, "u-sara": z });
+  assert((await execRemindMember("u-mama", { text: "هات لبن وانت راجع" }, f.p, NOW)).startsWith("scheduled"));
+}));

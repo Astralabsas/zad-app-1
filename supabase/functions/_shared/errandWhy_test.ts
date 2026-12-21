@@ -207,3 +207,15 @@ Deno.test("pickRunner: the domain holder wins a tie and the why cites the respon
   // a minor holding the domain is still never picked
   assertEquals(pickRunner([{ ...cands[1], isMinor: true }], "sender", nowIso), null);
 });
+
+Deno.test("outcome: 4/4 done wins a tie and the why says so; under 3 offered gives no line", () => {
+  const o = (offered: number, done: number) => ({ offered, accepted: done, done, medianMinutesToDone: null });
+  const a = { ...baseCand, userId: "a", alias: "علي" };
+  const b = { ...baseCand, userId: "b", alias: "سارة", outcome: o(4, 4) };
+  const r = pickRunner([a, b], "sender", nowIso)!;
+  assertEquals(r.userId, "b");
+  assert(r.why.includes("خلّص 4 من 4"), r.why);
+  const few = pickRunner([a, { ...b, outcome: o(2, 2) }], "sender", nowIso)!;
+  assertEquals(few.userId, "a");
+  assert(!few.why.includes("خلّص"), few.why);
+});

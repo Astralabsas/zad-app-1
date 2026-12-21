@@ -6,6 +6,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type AgentHandoffRecord, buildCaretakerBindQuestion, buildMemberAgentHandoff, familyMeshEnabled, type HandoffDomain, isMinorMeshMember, type MeshMember } from "../_shared/familyAgentMesh.ts";
 import { expiryStep } from "../_shared/errandExpiry.ts";
 import { errandNotice } from "../_shared/errandNotice.ts";
+import { errandOutcomes } from "../_shared/errandOutcomes.ts";
 import { pickRunner } from "../_shared/errandWhy.ts";
 import { calmGate } from "../_shared/calmGate.ts";
 import { parseErrandCallback } from "../_shared/errandTelegram.ts";
@@ -26,6 +27,8 @@ export const HANDOFF_STALE_MS = 12 * 3_600_000;
 export const ALARM_ASK_LEAD_MS = 20 * 3_600_000;
 const MAX_AHEAD_MS = 30 * 86_400_000;
 
+export type RunnerOutcome = ReturnType<typeof errandOutcomes>[string];
+
 export interface HandoffPort {
   /** أعضاء بيت المنادي بس (مش أي بيت تاني). null = مش في عيلة. */
   household(userId: string): Promise<{ sender: MeshMember; members: MeshMember[] } | null>;
@@ -37,7 +40,7 @@ export interface HandoffPort {
   /** أعداد العدل لكل فرد (مفتوح، خلّص آخر ٧ أيام، رفض نفس الصنف ٣٠ يوم). ناقص = أصفار. */
   /** مشاوير البيت اللي لسه ماخلصتش. null = القراية فشلت (ساعتها الطلب بيتبعت عادي). */
   openErrands?(familyId: string): Promise<Array<{ item: string; to: string | null }> | null>;
-  runnerStats?(familyId: string, userIds: string[], item: string, respDomain: string): Promise<Record<string, { open: number; doneLast7d: number; declinedSameItem30d: number; holds?: boolean }>>;
+  runnerStats?(familyId: string, userIds: string[], item: string, respDomain: string): Promise<Record<string, { open: number; doneLast7d: number; declinedSameItem30d: number; holds?: boolean; outcome?: RunnerOutcome }>>;
 }
 
 /** صنف في المخزن اسمه جوه نص الطلب وكميته فوق حده (أو فوق ١): «عندكم كفاية». */
@@ -124,7 +127,7 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
       // shortcut: مفيش بيانات مسار بموافقة، فـpassesNearShopAtIso دايماً null؛ نملاه لما الموافقة والمسار يتبنوا.
       passesNearShopAtIso: null,
       openErrands: stats[m.userId]?.open ?? 0, doneLast7d: stats[m.userId]?.doneLast7d ?? 0, declinedSameItem30d: stats[m.userId]?.declinedSameItem30d ?? 0,
-      holdsDomain: stats[m.userId]?.holds === true,
+      holdsDomain: stats[m.userId]?.holds === true, outcome: stats[m.userId]?.outcome,
     })), userId, new Date(nowMs).toISOString(), ERRAND_TZ);
     const picked = pick && pool.find((m) => m.userId === pick.userId);
     if (picked) { built = build([picked], picked.alias!); why = pick.why; to = picked.alias!; }
@@ -219,20 +222,32 @@ export function supabaseHandoffPort(sb: SupabaseClient): HandoffPort {
     },
     async runnerStats(familyId, userIds, item, respDomain) {
       const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
-      const { data } = await sb.from("zad_agent_handoffs").select("to_user_id,status,done_at,payload")
+      const { data } = await sb.from("zad_agent_handoffs").select("id,to_user_id,status,done_at,payload")
         .eq("family_id", familyId).eq("handoff_kind", "errand").in("to_user_id", userIds).or(`status.eq.accepted,created_at.gte.${since}`).limit(500);
-      const out: Record<string, { open: number; doneLast7d: number; declinedSameItem30d: number; holds?: boolean }> = {};
+      const out: Record<string, { open: number; doneLast7d: number; declinedSameItem30d: number; holds?: boolean; outcome?: RunnerOutcome }> = {};
       // مسؤولية البيت كله عن المجال (مش عن شخص)، سارية ومش ملغية.
       const { data: resp } = await sb.from("zad_family_responsibilities").select("user_id")
         .eq("family_id", familyId).eq("domain", respDomain).is("subject_user", null).is("revoked_at", null)
         .or(`ends_at.is.null,ends_at.gt.${new Date().toISOString()}`).in("user_id", userIds);
       for (const r of (resp ?? []) as Array<{ user_id: string }>) (out[r.user_id] ??= { open: 0, doneLast7d: 0, declinedSameItem30d: 0 }).holds = true;
       const week = Date.now() - 7 * 86_400_000;
-      for (const r of (data ?? []) as Array<{ to_user_id: string; status: string; done_at: string | null; payload: { message?: string } }>) {
+      for (const r of (data ?? []) as Array<{ id: string; to_user_id: string; status: string; done_at: string | null; payload: { message?: string } }>) {
         const o = out[r.to_user_id] ??= { open: 0, doneLast7d: 0, declinedSameItem30d: 0 };
         if (r.status === "accepted") o.open++;
         else if (r.status === "done" && Date.parse(r.done_at ?? "") >= week) o.doneLast7d++;
         else if (r.status === "declined" && r.payload?.message === item) o.declinedSameItem30d++;
+      }
+      // التعلّم من نتايج حقيقية: أي فشل في قراية السجل = من غير outcome، ومابيوقفش الإرسال.
+      const ids = ((data ?? []) as Array<{ id: string }>).map((r) => r.id);
+      if (ids.length) {
+        const { data: log, error } = await sb.from("zad_errand_log").select("handoff_id,to_status,at")
+          .in("handoff_id", ids).gte("at", since).limit(500);
+        if (!error) {
+          const runnerOf: Record<string, string> = {};
+          for (const r of (data ?? []) as Array<{ id: string; to_user_id: string }>) runnerOf[r.id] = r.to_user_id;
+          const oc = errandOutcomes((log ?? []) as Array<{ handoff_id: string; to_status: string; at: string }>, runnerOf, new Date().toISOString());
+          for (const [u, o] of Object.entries(oc)) (out[u] ??= { open: 0, doneLast7d: 0, declinedSameItem30d: 0 }).outcome = o;
+        }
       }
       return out;
     },
