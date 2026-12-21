@@ -24202,4 +24202,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyNoneJoin => 'عندي كود دعوة';
+
+  @override
+  String get budgetCardToday => 'اليوم';
 }
