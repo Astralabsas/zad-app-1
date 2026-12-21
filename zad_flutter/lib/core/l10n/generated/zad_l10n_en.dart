@@ -16733,4 +16733,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get sectionGroupZad => 'Zad and my account';
+
+  @override
+  String get pantryStarterShelf => 'Or photograph your shelf';
 }

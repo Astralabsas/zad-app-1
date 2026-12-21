@@ -25,6 +25,7 @@ import 'package:zad/features/brain/presentation/brain_map_stage.dart'
 import 'package:zad/features/brain/presentation/brain_status_card.dart';
 import 'package:zad/features/brain/presentation/brain_week_cards.dart';
 import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
+import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/staff_screen.dart';
 import 'package:zad/features/brain/presentation/stock_signals_screen.dart';
@@ -83,7 +84,7 @@ class BrainHubScreen extends ConsumerWidget {
         ZadIcons.knowledgeMap,
         l.brainCardMapTitle,
         l.brainCardMapBody,
-        showKnowledgeMap,
+        ZadScreens.showKnowledgeMap,
       ),
       _Entry(
         ZadIcons.actionLog,
@@ -109,6 +110,12 @@ class BrainHubScreen extends ConsumerWidget {
         l.trackRecordCardBody,
         showTrackRecord,
       ),
+      _Entry(
+        ZadIcons.memoryGraph,
+        l.brainCardGraphTitle,
+        l.brainCardGraphBody,
+        showMemoryGraph,
+      ),
     ];
 
     // The route is a world with no app bar; the Scaffold is the Material the
@@ -119,81 +126,82 @@ class BrainHubScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: ZadWorldScaffold(
-        world: ZadWorld.brain,
-        tone: ZadWorldTone.dark,
-        eyebrow: l.brainWorldEyebrow(nodes),
-        title: l.worldLabelBrain,
-        stateLine: l.brainWorldState,
-        stage: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
-          child: _Stage(),
-        ),
-        slivers: <Widget>[
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              ZadSpacing.gutter,
-              ZadSpacing.md,
-              ZadSpacing.gutter,
-              0,
-            ),
-            sliver: SliverToBoxAdapter(child: BrainStatusCard()),
+          world: ZadWorld.brain,
+          tone: ZadWorldTone.dark,
+          eyebrow: l.brainWorldEyebrow(nodes),
+          title: l.worldLabelBrain,
+          stateLine: l.brainWorldState,
+          stage: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+            child: _Stage(),
           ),
-          // E27d: added to the page, same world. What Zad learned this week
-          // and what it decided, each with the server's undo.
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              ZadSpacing.gutter,
-              ZadSpacing.lg,
-              ZadSpacing.gutter,
-              0,
+          slivers: <Widget>[
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                ZadSpacing.gutter,
+                ZadSpacing.md,
+                ZadSpacing.gutter,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(child: BrainStatusCard()),
             ),
-            sliver: SliverToBoxAdapter(
-              child: BrainWeekCard(kind: BrainWeekKind.learned),
+            // E27d: added to the page, same world. What Zad learned this week
+            // and what it decided, each with the server's undo.
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                ZadSpacing.gutter,
+                ZadSpacing.lg,
+                ZadSpacing.gutter,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: BrainWeekCard(kind: BrainWeekKind.learned),
+              ),
             ),
-          ),
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              ZadSpacing.gutter,
-              ZadSpacing.md,
-              ZadSpacing.gutter,
-              0,
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                ZadSpacing.gutter,
+                ZadSpacing.md,
+                ZadSpacing.gutter,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: BrainWeekCard(kind: BrainWeekKind.decisions),
+              ),
             ),
-            sliver: SliverToBoxAdapter(
-              child: BrainWeekCard(kind: BrainWeekKind.decisions),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              ZadSpacing.gutter,
-              ZadSpacing.lg,
-              ZadSpacing.gutter,
-              0,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: Text(
-                l.brainCardsTitle,
-                style: ZadType.titleMedium.copyWith(
-                  color: ZadWorldTone.dark.ink,
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                ZadSpacing.gutter,
+                ZadSpacing.lg,
+                ZadSpacing.gutter,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Text(
+                  l.brainCardsTitle,
+                  style: ZadType.titleMedium.copyWith(
+                    color: ZadWorldTone.dark.ink,
+                  ),
                 ),
               ),
             ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              ZadSpacing.gutter,
-              ZadSpacing.sm,
-              ZadSpacing.gutter,
-              0,
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                ZadSpacing.gutter,
+                ZadSpacing.sm,
+                ZadSpacing.gutter,
+                0,
+              ),
+              sliver: SliverList.separated(
+                itemCount: entries.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: ZadSpacing.md),
+                itemBuilder: (context, i) =>
+                    withAdAfter(i, _EntryCard(entry: entries[i])),
+              ),
             ),
-            sliver: SliverList.separated(
-              itemCount: entries.length,
-              separatorBuilder: (_, _) => const SizedBox(height: ZadSpacing.md),
-              itemBuilder: (context, i) =>
-                  withAdAfter(i, _EntryCard(entry: entries[i])),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }

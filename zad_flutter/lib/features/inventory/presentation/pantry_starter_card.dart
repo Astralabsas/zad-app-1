@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -116,6 +117,13 @@ class _StarterState extends ConsumerState<PantryStarterCard> {
               style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
               icon: const Icon(Icons.receipt_long_rounded, size: 18),
               label: Text(l.pantryStarterReceipt),
+            ),
+            TextButton.icon(
+              onPressed: () =>
+                  unawaited(ZadScreens.showPantryPhotoSheet(context)),
+              style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
+              icon: const Icon(ZadIcons.scan, size: 18),
+              label: Text(l.pantryStarterShelf),
             ),
           ],
         ),
