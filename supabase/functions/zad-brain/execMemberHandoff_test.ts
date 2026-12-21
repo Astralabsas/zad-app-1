@@ -169,10 +169,15 @@ Deno.test("wired: offered and hinted only with the flag; validator; mutating", a
   assert(MUTATING_TOOLS.includes("remind_member"));
   assert((await validateTool("remind_member", { to: "أحمد", text: "الدرس" }, null, freshContext("u"))).ok);
   assertEquals((await validateTool("remind_member", { to: "أحمد", text: "" }, null, freshContext("u"))).ok, false);
+  assert((await validateTool("remind_member", { text: "محتاجين لبن" }, null, freshContext("u"))).ok);
   const offered = () => scopeToolsForSpecialist(CHAT_TOOLS, "family").some((t) => t.name === "remind_member");
   await withMesh("1", () => {
     assert(intentToolHints("فكّر أحمد بالدرس الساعة ٥").includes("remind_member"));
     assertEquals(intentToolHints("فكرني بالدرس").includes("remind_member"), false);
+    for (const ask of ["محتاجين لبن، حد يجيبه وهو راجع", "حد يجيب عيش", "هاتلنا رز وانت جاي", "ناقصنا سكر"]) {
+      assert(intentToolHints(ask).includes("remind_member"), ask);
+    }
+    assertEquals(intentToolHints("المحتاجين في رمضان").includes("remind_member"), false);
     assert(offered());
   });
   await withMesh("0", () => {
@@ -511,6 +516,12 @@ Deno.test("unnamed errand: fairest adult is picked, reply carries the why, the c
   const only = port({ members: [mama, ahmed] });
   assert((await execRemindMember("u-mama", { text: "هات لبن" }, only.p, NOW)).startsWith("no_partner"));
   assertEquals(only.rows.length, 0);
+  // the house ask with no verb and no name is an errand too
+  const ask = port({ members: [mama, ahmed, ali, sara] });
+  ask.p.runnerStats = async () => stats;
+  assert((await execRemindMember("u-mama", { text: "محتاجين لبن، حد يجيبه" }, ask.p, NOW)).startsWith("scheduled"));
+  assertEquals(ask.rows[0].handoff_kind, "errand");
+  assertEquals(ask.rows[0].to_user_id, "u-sara");
   // a non-errand without a name is still refused
   assertStringIncludes(await execRemindMember("u-mama", { text: "الدرس الساعة ٥" }, p, NOW), "مرفوض");
 }));

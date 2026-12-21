@@ -7,7 +7,7 @@ import { type AgentHandoffRecord, buildCaretakerBindQuestion, buildMemberAgentHa
 import { expiryStep } from "../_shared/errandExpiry.ts";
 import { errandNotice } from "../_shared/errandNotice.ts";
 import { errandOutcomes } from "../_shared/errandOutcomes.ts";
-import { pickRunner } from "../_shared/errandWhy.ts";
+import { ERRAND_ASK, pickRunner } from "../_shared/errandWhy.ts";
 import { calmGate } from "../_shared/calmGate.ts";
 import { parseErrandCallback } from "../_shared/errandTelegram.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
@@ -79,7 +79,7 @@ function domainOf(text: string): { domain: HandoffDomain; alarm: boolean; errand
   const t = plainAr(text);
   if (ALARM.test(t)) return { domain: "alarm", alarm: true, errand: false };
   // المشوار نوع بس: «روح ادفع القسط» يفضل financial ومحمي.
-  const errand = ERRAND.test(t);
+  const errand = ERRAND.test(t) || ERRAND_ASK.test(t);
   if (MONEY.test(t)) return { domain: "financial", alarm: false, errand };
   if (HEALTH.test(t)) return { domain: "medical", alarm: false, errand };
   return { domain: "reminder", alarm: false, errand };

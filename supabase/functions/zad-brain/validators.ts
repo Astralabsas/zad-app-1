@@ -901,7 +901,7 @@ export const validateShareMemory: Validator = (input, snap, ctx) => {
 /** E24.1b: رسالة واحدة للشريك في اللفة، والنص والمستلم موجودين (القرار الفعلي والسقف على السيرفر في execFamilyRelay). */
 export const validateRelayToPartner: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["relay_to_partner"] ?? 0) >= 1) return { ok: false, reason: "رسالة واحدة للشريك في المرة" };
-  if (str(input.to).length < 1) return { ok: false, reason: "to ناقص — اسم الفرد أو صلته" };
+  // to فاضي مسموح: مشوار من غير اسم («محتاجين لبن») زاد بتختار له؛ غير المشوار بيترفض في execRemindMember.
   const text = str(input.text);
   if (text.length < 1) return { ok: false, reason: "text ناقص" };
   if (text.length > 500) return { ok: false, reason: "الرسالة أطول من ٥٠٠ حرف" };
@@ -921,7 +921,7 @@ export const validateMessageCoparent: Validator = (input, _snap, ctx) => {
 /** 8.1: تذكير واحد لفرد في اللفة، والقرار الفعلي (القاصر، المفاجأة، الجارح) في execMemberHandoff. */
 export const validateRemindMember: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["remind_member"] ?? 0) >= 2) return { ok: false, reason: "تذكيرين في المرة بالكتير" };
-  if (str(input.to).length < 1) return { ok: false, reason: "to ناقص — اسم الفرد أو صلته" };
+  // to فاضي مسموح: مشوار من غير اسم («محتاجين لبن») زاد بتختار له؛ غير المشوار بيترفض في execRemindMember.
   const text = str(input.text);
   if (text.length < 1) return { ok: false, reason: "text ناقص" };
   if (text.length > 500) return { ok: false, reason: "التذكير أطول من ٥٠٠ حرف" };
@@ -941,7 +941,7 @@ export const validateSetFamilyRelation: Validator = (input, _snap, ctx) => {
 
 export const validateAskPartnerPantry: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["ask_partner_pantry"] ?? 0) >= 3) return { ok: false, reason: "٣ أصناف في المرة بالكتير" };
-  if (str(input.to).length < 1) return { ok: false, reason: "to ناقص — اسم الفرد أو صلته" };
+  // to فاضي مسموح: مشوار من غير اسم («محتاجين لبن») زاد بتختار له؛ غير المشوار بيترفض في execRemindMember.
   if (str(input.item).length < 1) return { ok: false, reason: "item ناقص" };
   return { ok: true };
 };

@@ -1091,6 +1091,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       "to = اسم الفرد أو صلته. at = وقت الحاجة ISO 8601 بالـoffset (من وقت العميل المحلي)؛ سيبه لو مفيش وقت. " +
       "لو الرد ambiguous أو no_partner اسأل العميل يقصد مين. الرد `calmer` معناه **ماتسجّلش**: اعرض الصيغة الأهدى وسيبه يختار. " +
       "لو عايز **منبه** على موبايل الفرد («اظبط منبه لأحمد ٧ الصبح») ابعت at والنص فيه كلمة «منبه»: بيتبعت له طلب ومايتظبطش غير بموافقته. " +
+      "**طلب للبيت** («محتاجين لبن»، «حد يجيب عيش وهو راجع») هو مشوار بالأداة دي مش add_shopping_item: text = كلام العميل، وto فاضي لو ماسمّاش حد (زاد بتختار البالغ المناسب). " +
       "للتذكير لنفسه استخدم add_appointment مش دي.",
     input_schema: {
       type: "object",
@@ -1103,7 +1104,7 @@ export const CHAT_TOOLS: ToolDef[] = [
         even_if_listed: { type: "boolean", description: "true بس لو الرد كان on_list والعميل قال لسه عايزها" },
         even_if_open: { type: "boolean", description: "true بس لو الرد كان already_open والعميل قال عايزها تاني برضه" },
       },
-      required: ["to", "text"],
+      required: ["text"],
     },
   },
   {
