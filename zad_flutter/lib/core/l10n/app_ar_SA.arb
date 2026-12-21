@@ -2468,5 +2468,6 @@
   "savedReasonCheaperPrice": "لقينا سعر أرخص",
   "savedReasonAvoidedWaste": "منعنا هدر",
   "savedReasonCancelledSub": "اشتراك تم إلغاؤه",
-  "savedReasonAvoidedDuplicate": "منعنا تكرار"
+  "savedReasonAvoidedDuplicate": "منعنا تكرار",
+  "profileChildModeNeedsConsent": "هذا الشخص بالغ، ولازم هو بنفسه يوافق على وضع الطفل."
 }

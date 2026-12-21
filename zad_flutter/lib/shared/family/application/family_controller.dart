@@ -153,6 +153,11 @@ class FamilyController extends Notifier<FamilyView> {
   Future<bool> setRole(FamilyMember member, FamilyRole role) =>
       _change(() => ref.read(familyRepositoryProvider).setRole(member, role));
 
+  /// Switches a member's Child Mode.
+  Future<bool> setChildMode(FamilyMember member, {required bool on}) => _change(
+    () => ref.read(familyRepositoryProvider).setChildMode(member, on: on),
+  );
+
   /// Gives a member (usually oneself) a new name and picture.
   Future<bool> updateIdentity(
     FamilyMember member, {

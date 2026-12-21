@@ -126,6 +126,13 @@ final isChildRoleProvider = Provider<bool>((ref) {
   return view.family?.me(view.userId)?.role == FamilyRole.child;
 });
 
+/// The explicit Child Mode flag an admin set on the signed-in member. Only
+/// this makes the phone a child's: not the role name, the kind or the age.
+final isChildModeMemberProvider = Provider<bool>((ref) {
+  final view = ref.watch(familyControllerProvider);
+  return view.family?.me(view.userId)?.childMode ?? false;
+});
+
 /// Whether «حاجتي أنا» exists for whoever holds the phone: never for a child
 /// account or in kids mode, and not before the family has been read at all,
 /// so a child's new phone cannot show it for a moment.
@@ -139,5 +146,5 @@ final privateSpaceAllowedProvider = Provider<bool>((ref) {
 /// Kotlin's `kidsModeEffective`.
 final kidsModeActiveProvider = Provider<bool>((ref) {
   final s = ref.watch(kidsModeProvider);
-  return (ref.watch(isChildRoleProvider) && !s.pinUnlocked) || s.manual;
+  return (ref.watch(isChildModeMemberProvider) && !s.pinUnlocked) || s.manual;
 });

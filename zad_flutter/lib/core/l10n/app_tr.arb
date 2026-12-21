@@ -2568,6 +2568,8 @@
   "profileEdit": "Düzenle",
   "profileDaily": "Günlük",
   "profileWeekly": "Haftalık",
+  "profileChildModeTitle": "Çocuk modu",
+  "profileChildModeNeedsConsent": "Bu kişi yetişkin; çocuk moduna yalnızca kendisi onay verebilir.",
   "profileRoleTitle": "Ailedeki rolü",
   "profileRemove": "Aileden çıkar",
   "profileRemoveAsk": "{name} aileden çıkarılsın mı?",

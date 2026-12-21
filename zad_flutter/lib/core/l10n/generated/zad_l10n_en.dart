@@ -9384,6 +9384,13 @@ class ZadL10nEn extends ZadL10n {
   String get profileWeekly => 'Weekly';
 
   @override
+  String get profileChildModeTitle => 'Child mode';
+
+  @override
+  String get profileChildModeNeedsConsent =>
+      'This person is an adult; only they can agree to child mode.';
+
+  @override
   String get profileRoleTitle => 'Role in the family';
 
   @override

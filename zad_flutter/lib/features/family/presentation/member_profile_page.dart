@@ -651,6 +651,16 @@ class _About extends ConsumerWidget {
                       ),
                   ],
                 ),
+                Row(
+                  children: <Widget>[
+                    Expanded(child: Text(l.profileChildModeTitle)),
+                    Switch(
+                      value: member.childMode,
+                      onChanged: (on) =>
+                          unawaited(_setChildMode(context, ref, on)),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: ZadSpacing.md),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
@@ -666,6 +676,24 @@ class _About extends ConsumerWidget {
           ),
       ],
     );
+  }
+
+  Future<void> _setChildMode(
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final consentText = context.l10n.profileChildModeNeedsConsent;
+    final controller = ref.read(familyControllerProvider.notifier);
+    if (await controller.setChildMode(member, on: on)) return;
+    final failure = ref.read(familyControllerProvider).failure;
+    if (failure != null) {
+      final text = failure == FamilyFailure.needsConsent
+          ? consentText
+          : failure.message;
+      messenger.showSnackBar(SnackBar(content: Text(text)));
+    }
   }
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {

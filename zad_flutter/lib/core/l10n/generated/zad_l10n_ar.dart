@@ -9247,6 +9247,13 @@ class ZadL10nAr extends ZadL10n {
   String get profileWeekly => 'الأسبوعي';
 
   @override
+  String get profileChildModeTitle => 'وضع الطفل';
+
+  @override
+  String get profileChildModeNeedsConsent =>
+      'الشخص ده بالغ، ولازم هو نفسه يوافق على وضع الطفل.';
+
+  @override
   String get profileRoleTitle => 'الدور في العيلة';
 
   @override
@@ -20731,6 +20738,10 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get profileScoreNone =>
       'ما فيه شي يتحسب للحين. أول مهمة تبدأ الإنجاز.';
+
+  @override
+  String get profileChildModeNeedsConsent =>
+      'هذا الشخص بالغ، ولازم هو بنفسه يوافق على وضع الطفل.';
 
   @override
   String get familyAddResponsible =>

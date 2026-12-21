@@ -3951,6 +3951,8 @@
   "profileEdit": "Edit",
   "profileDaily": "Daily",
   "profileWeekly": "Weekly",
+  "profileChildModeTitle": "Child mode",
+  "profileChildModeNeedsConsent": "This person is an adult; only they can agree to child mode.",
   "profileRoleTitle": "Role in the family",
   "profileRemove": "Remove from the family",
   "profileRemoveAsk": "Remove {name} from the family?",

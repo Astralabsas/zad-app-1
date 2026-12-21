@@ -8500,6 +8500,8 @@
   "profileEdit": "تعديل",
   "profileDaily": "اليومي",
   "profileWeekly": "الأسبوعي",
+  "profileChildModeTitle": "وضع الطفل",
+  "profileChildModeNeedsConsent": "الشخص ده بالغ، ولازم هو نفسه يوافق على وضع الطفل.",
   "profileRoleTitle": "الدور في العيلة",
   "profileRemove": "شيله من العيلة",
   "profileRemoveAsk": "تشيل {name} من العيلة؟",

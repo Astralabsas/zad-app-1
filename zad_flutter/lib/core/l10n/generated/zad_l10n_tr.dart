@@ -9346,6 +9346,13 @@ class ZadL10nTr extends ZadL10n {
   String get profileWeekly => 'Haftalık';
 
   @override
+  String get profileChildModeTitle => 'Çocuk modu';
+
+  @override
+  String get profileChildModeNeedsConsent =>
+      'Bu kişi yetişkin; çocuk moduna yalnızca kendisi onay verebilir.';
+
+  @override
   String get profileRoleTitle => 'Ailedeki rolü';
 
   @override
