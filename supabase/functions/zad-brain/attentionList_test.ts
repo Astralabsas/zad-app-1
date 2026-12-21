@@ -44,7 +44,7 @@ Deno.test("cap holds across push + voice moment + telegram; urgent always passes
 });
 
 Deno.test("flag off: default pushToDevice makes no gate call", async () => {
-  Deno.env.delete("ZAD_ATTENTION_CAP");
+  Deno.env.set("ZAD_ATTENTION_CAP", "0");
   const { sb, seen } = gate();
   await pushToDevice(sb, "u", "t", "b");
   assertEquals(seen.length, 0);

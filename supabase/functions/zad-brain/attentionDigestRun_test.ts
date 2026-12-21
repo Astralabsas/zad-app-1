@@ -21,7 +21,7 @@ function fakeSb(opts: { claim: { title: string; topic: string | null }[][]; tz?:
 }
 
 Deno.test("flag off: nothing happens", async () => {
-  Deno.env.delete("ZAD_ATTENTION_CAP");
+  Deno.env.set("ZAD_ATTENTION_CAP", "0");
   const { sb, calls } = fakeSb({ claim: [] });
   assertEquals(await runAttentionDigest(sb, () => Promise.resolve(), NOON_UTC), { checked: 0, sent: 0, skipped: 0 });
   assertEquals(calls.length, 0);
@@ -51,6 +51,7 @@ Deno.test("before 20:00 local: no claim, no send", async () => {
 });
 
 Deno.test("attentionTake passes priority, title and topic to the gate; flag off makes no call", async () => {
+  Deno.env.set("ZAD_ATTENTION_CAP", "0");
   const args: Record<string, unknown>[] = [];
   const sb = { rpc: (_f: string, a: Record<string, unknown>) => { args.push(a); return Promise.resolve({ data: false, error: null }); } } as never;
   assertEquals(await attentionTake(sb, "u", "push", false, { priority: "low", title: "t" }), true);

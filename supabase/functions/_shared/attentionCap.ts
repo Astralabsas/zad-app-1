@@ -1,9 +1,9 @@
 // 4.2 slice A: one daily attention cap per person across every proactive channel.
-// Off unless ZAD_ATTENTION_CAP=1. The gate is the SQL function zad_attention_take (cap 6 per local day).
+// On by default (M2.2, calm by default); ZAD_ATTENTION_CAP=0 turns it off. The gate is the SQL function zad_attention_take (cap 6 per local day).
 // A failed call lets the send through: a broken gate must never silence a person.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
-export const attentionCapEnabled = (): boolean => Deno.env.get("ZAD_ATTENTION_CAP") === "1";
+export const attentionCapEnabled = (): boolean => Deno.env.get("ZAD_ATTENTION_CAP") !== "0";
 
 export type AttentionPriority = "low" | "normal" | "high";
 export type AttentionOpts = { priority?: AttentionPriority; title?: string; topic?: string };
