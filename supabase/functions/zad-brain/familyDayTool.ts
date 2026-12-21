@@ -3,7 +3,8 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { buildMemberAgentHandoff, familyMeshEnabled, isMinorMeshMember, type MeshMember, type ProtectedLifeBlock, resolveMemberLifeProfile } from "../_shared/familyAgentMesh.ts";
 import { needsTwoOk, twoOkAbove, twoOkNote } from "../_shared/houseRules.ts";
-import type { FamilyOrProblem, TaskAssignment } from "../_shared/familyOrOptimizer.ts";
+import type { FamilyOrProblem, FamilyOrTask, TaskAssignment } from "../_shared/familyOrOptimizer.ts";
+import { freeAdult, type Slot } from "../_shared/freeAdult.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { buildFamilyDay, type DayAppt, type DayDriver, type DayTrip } from "../_shared/or/familyDay.ts";
 import { clock, familyDayText } from "../_shared/or/familyDayText.ts";
@@ -74,7 +75,40 @@ export function supabaseDayPort(sb: SupabaseClient): DayHandoffPort {
 }
 
 type Home = { sender: MeshMember; members: MeshMember[] };
-type DayBuilt = { family: string; problem: FamilyOrProblem; assignments: TaskAssignment[]; collisions: Parameters<typeof familyDayText>[0] };
+type DayBuilt = {
+  family: string; problem: FamilyOrProblem; assignments: TaskAssignment[]; collisions: Parameters<typeof familyDayText>[0];
+  times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>;
+};
+
+/**
+ * م١.٥: ميعادين للمنادي في نفس الوقت ⇒ مين الكبير الفاضي ياخد التاني. الانشغال = أوقاته المحمية (اللي متاح قراها)
+ * ومهامه في الخطة. اقتراح بس، ومحتاج موافقتهم؛ القاصر عمره ما يتقترح.
+ */
+export function freeAdultLines(
+  tasks: readonly FamilyOrTask[], me: string, home: Home, times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>,
+): string[] {
+  const mine = tasks.filter((t) => t.id.startsWith("appt:") && t.participantUserIds?.length === 1 && t.participantUserIds[0] === me)
+    .sort((a, b) => a.startMin - b.startMin || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const adults = home.members.map((m) => ({ userId: m.userId, alias: m.alias ?? m.label ?? null, minor: isMinorMeshMember(m) }));
+  const busy: Record<string, Slot[]> = {};
+  for (const a of adults) {
+    busy[a.userId] = [
+      ...(times.get(a.userId) ?? []).map((b) => ({ startMin: b.startMin, endMin: b.endMin })),
+      ...tasks.filter((t) => t.participantUserIds?.includes(a.userId)).map((t) => ({ startMin: t.startMin, endMin: t.endMin })),
+    ];
+  }
+  const out: string[] = [], seen = new Set<string>();
+  for (let i = 0; i < mine.length; i++) {
+    for (let j = i + 1; j < mine.length; j++) {
+      const a = mine[i], b = mine[j];
+      if (seen.has(b.id) || !(a.startMin < b.endMin && b.startMin < a.endMin)) continue;
+      seen.add(b.id);
+      const who = freeAdult({ startMin: b.startMin, endMin: b.endMin }, me, adults, busy);
+      if (who?.alias) out.push(`«${b.title}» ممكن يروحه ${who.alias} (فاضي وقتها) — اقتراح بس، محتاج موافقتهم.`);
+    }
+  }
+  return out;
+}
 
 const minutes = (t: unknown): number | null => {
   const m = /^([01]\d|2[0-3]):([0-5]\d)/.exec(String(t ?? "").trim());
@@ -153,6 +187,7 @@ async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: n
     available: budget?.available ?? null, currency: budget?.currency ?? "",
     members: home ? [{ ...home.sender, label: home.sender.label ?? "العميل" }, ...home.members.filter((m) => m.userId !== userId)] : [],
   });
+  let times = new Map<string, ProtectedLifeBlock[]>();
   // الميعاد اللي for_person بتاعه يطابق فرد واحد بالظبط بيتربط بيه، فأوقات راحته ما بتتخبطش. غير كده زي ما هو.
   if (home) {
     problem.tasks = problem.tasks.map((t) => {
@@ -161,7 +196,7 @@ async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: n
       // من غير اسم = ميعاد المنادي نفسه. اسم مش معروف = ولا حد، فأوقات المنادي ماتتحسبش على ميعاد غيره.
       return { ...t, participantUserIds: m ? [m.userId] : t.subjectName ? [] : [userId] };
     });
-    const times = await protectedTimes(sb, userId, me.role === "admin", day, home).catch(() => new Map<string, ProtectedLifeBlock[]>());
+    times = await protectedTimes(sb, userId, me.role === "admin", day, home).catch(() => new Map<string, ProtectedLifeBlock[]>());
     problem.members = problem.members.map((m) => {
       const protectedBlocks = times.get(m.userId) ?? [];
       return protectedBlocks.length ? { ...m, lifeProfile: { ...resolveMemberLifeProfile(m), energyWindow: { protectedBlocks } } } : m;
@@ -170,7 +205,7 @@ async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: n
   if (problem.tasks.length === 0) return familyDayText([], [], 0);
   const solved = await solveFamilyScheduleConflictsMilp(problem); // ZAD_OR_MILP: OFF = نفس المحرك
   if (!solved.ok) return `مرفوض: ${solved.messageAr}`;
-  return { family: me.family_id, problem, assignments: solved.optimalPlan.assignments, collisions: solved.collisions };
+  return { family: me.family_id, problem, assignments: solved.optimalPlan.assignments, collisions: solved.collisions, times };
 }
 
 export async function execFamilyDay(
@@ -199,7 +234,8 @@ export async function execFamilyDay(
   const { parts, minors, key } = home ? memberParts(day, assignments, home) : { parts: [], minors: [], key: "" };
 
   if (action === "plan") {
-    const text = familyDayText(built.collisions, assignments, problem.tasks.length) + rule;
+    const free = home ? freeAdultLines(problem.tasks, userId, home, built.times) : [];
+    const text = familyDayText(built.collisions, assignments, problem.tasks.length) + rule + (free.length ? "\n" + free.join("\n") : "");
     if (parts.length === 0) return text;
     return `${text}\nأجزاء الأفراد: ${parts.map((p) => `${p.alias}: ${p.lines.join("، ")}`).join(" | ")}.` +
       ` لو العميل وافق يتبعت لكل فرد جزؤه: نادي plan_family_day بـaction=apply وplan_key=${key} وday=${day}. ماتقولش إنها اتبعتت قبل النداء.`;
