@@ -16712,6 +16712,21 @@ class ZadL10nTr extends ZadL10n {
   String get errandStApprovalDeclined => 'Ev parası reddedildi, kendin öde';
 
   @override
+  String errandHeadroomLeft(String after, String currency, int days) {
+    return 'Bundan sonra $days gün için $after $currency kalıyor';
+  }
+
+  @override
+  String errandHeadroomLeftNoDays(String after, String currency) {
+    return 'Bundan sonra $after $currency kalıyor';
+  }
+
+  @override
+  String errandHeadroomOver(String over, String currency) {
+    return 'Bu, mevcut tutardan $over $currency fazla';
+  }
+
+  @override
   String errandApproveAsk(String who, String amount) {
     return '$who ev bütçesinden $amount ödeyecek';
   }

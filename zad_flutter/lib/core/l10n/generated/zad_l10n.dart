@@ -27740,6 +27740,24 @@ abstract class ZadL10n {
   /// **'فلوس البيت اترفضت، ادفع من جيبك'**
   String get errandStApprovalDeclined;
 
+  /// Approval card: what remains after the purchase and for how many days
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الشرا يفضل {after} {currency} لـ{days} يوم'**
+  String errandHeadroomLeft(String after, String currency, int days);
+
+  /// Approval card: what remains after the purchase
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الشرا يفضل {after} {currency}'**
+  String errandHeadroomLeftNoDays(String after, String currency);
+
+  /// Approval card: the purchase is more than what is available
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ ده أكتر من المتاح بـ{over} {currency}'**
+  String errandHeadroomOver(String over, String currency);
+
   /// Approver line: who wants house money and how much
   ///
   /// In ar, this message translates to:

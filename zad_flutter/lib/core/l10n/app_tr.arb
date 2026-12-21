@@ -1,4 +1,7 @@
 {
+  "errandHeadroomLeft": "Bundan sonra {days} gün için {after} {currency} kalıyor",
+  "errandHeadroomLeftNoDays": "Bundan sonra {after} {currency} kalıyor",
+  "errandHeadroomOver": "Bu, mevcut tutardan {over} {currency} fazla",
   "@@locale": "tr",
   "purchaseOtherAccount": "Başka bir Zad hesabından Google Play satın alımı yapılmış. Etkinleştirmek için ödeme yaptığın hesapla giriş yap.",
   "appTitle": "Zad",

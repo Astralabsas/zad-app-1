@@ -5,10 +5,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/data/errand_inbox.dart';
+import 'package:zad/features/home/domain/approval_headroom.dart';
 import 'package:zad/features/home/presentation/zad_request_card.dart';
+import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/market/domain/market.dart';
 
 /// One card per open request; draws nothing while loading, on error or empty.
 class ErrandInboxBlock extends ConsumerWidget {
@@ -42,9 +46,8 @@ class ErrandInboxBlock extends ConsumerWidget {
     Future<void> run(Future<String?> f) async {
       final err = await f;
       if (err != null && context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(errandReasonText(l, err))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(errandReasonText(l, err))));
       }
     }
 
@@ -67,7 +70,10 @@ class ErrandInboxBlock extends ConsumerWidget {
         tokens: tokens,
         from: e.toAlias,
         message: item,
-        status: l.errandApproveAsk(e.toAlias, '${e.houseAmount ?? ''}'),
+        status: [
+          l.errandApproveAsk(e.toAlias, '${e.houseAmount ?? ''}'),
+          ?_headroomLine(context, ref, e.houseAmount),
+        ].join('\n'),
         acceptLabel: l.errandApprove,
         onAccept: () => run(acts.approve(e.id, ok: true)),
         declineLabel: l.errandReject,
@@ -129,6 +135,28 @@ class ErrandInboxBlock extends ConsumerWidget {
     );
   }
 
+  String? _headroomLine(BuildContext context, WidgetRef ref, num? amount) {
+    final snap = ref.watch(budgetControllerProvider).snapshot;
+    final spendable = ref.watch(budgetControllerProvider).spendable;
+    final h = approvalHeadroom(
+      amount: amount ?? 0,
+      available: spendable,
+      daysLeft: snap?.daysLeft,
+    );
+    if (snap == null || h == null) return null;
+    final l = context.l10n;
+    final cur = currencyLabel(
+      snap.currency,
+      arabic: Localizations.localeOf(context).languageCode == 'ar',
+    );
+    final fmt = NumberFormat('#,##0.##', 'en');
+    if (h.after < 0) return l.errandHeadroomOver(fmt.format(-h.after), cur);
+    final d = h.daysLeft;
+    return d == null
+        ? l.errandHeadroomLeftNoDays(fmt.format(h.after), cur)
+        : l.errandHeadroomLeft(fmt.format(h.after), cur, d);
+  }
+
   void _unavailable(
     BuildContext context,
     Errand e,
@@ -160,7 +188,7 @@ class ErrandInboxBlock extends ConsumerWidget {
       showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-      useSafeArea: true,
+        useSafeArea: true,
         builder: (_) => _BoughtSheet(
           errand: e,
           onSubmit: (amount, item, {required fromHouse}) {
