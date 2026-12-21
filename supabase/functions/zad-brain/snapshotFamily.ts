@@ -6,6 +6,7 @@ import { loadFamilyScope, sharedFacts } from "../_shared/familyScope.ts";
 import { type PollMember, type PollRow, type PollSummary, pollSummaries } from "./familyPolls.ts";
 import { familyChat, kidsPlaces } from "./snapshotFields.ts";
 import { pendingAlarmAsks, pendingRequests } from "./execMemberHandoff.ts";
+import { pendingAgentAsks } from "./execAgentAsk.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
@@ -181,6 +182,7 @@ export async function buildFamilySnapshot(
     const memberNames = new Map(memberRows.map((m) => [String(m.user_id), m.alias ?? ""]));
     const alarmAsks = await pendingAlarmAsks(sb, userId, memberNames).catch(() => []);
     const requests = await pendingRequests(sb, userId, memberNames).catch(() => []);
+    const agentAsks = await pendingAgentAsks(sb, userId, memberNames).catch(() => []);
     const load = choreLoad(memberRows, (loadRes.error ? [] : loadRes.data ?? []) as LoadChore[], userId);
     family = {
       mine: {
@@ -214,6 +216,7 @@ export async function buildFamilySnapshot(
       // 8.4: طلب منبه من فرد تاني مستني ردّه (ZAD_FAMILY_MESH + ZAD_NATIVE_ALARM).
       ...(alarmAsks.length ? { alarm_asks: alarmAsks } : {}),
       ...(requests.length ? { requests } : {}),
+      ...(agentAsks.length ? { agent_asks: agentAsks } : {}),
     };
 
     householdMembers = ((householdRes as { data?: unknown[] | null })?.data ?? []).map((h: any) => ({

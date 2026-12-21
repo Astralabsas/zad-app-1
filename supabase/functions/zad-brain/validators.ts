@@ -928,6 +928,14 @@ export const validateRemindMember: Validator = (input, _snap, ctx) => {
   return { ok: true };
 };
 
+export const validateAskMemberAgent: Validator = (input, _snap, ctx) =>
+  (ctx.counts["ask_member_agent"] ?? 0) >= 2 ? { ok: false, reason: "سؤالين في المرة بالكتير" }
+    : str(input.to).length < 1 || str(input.question).length < 1 || str(input.domain).length < 1 ? { ok: false, reason: "to أو domain أو question ناقص" }
+    : str(input.question).length > 300 ? { ok: false, reason: "السؤال أطول من ٣٠٠ حرف" } : { ok: true };
+
+export const validateAnswerMemberAgent: Validator = (input) =>
+  str(input.handoff_id).length < 1 || str(input.reply).length < 1 ? { ok: false, reason: "handoff_id أو reply ناقص" } : { ok: true };
+
 export const validateAnswerMemberAlarm: Validator = (input) =>
   str(input.id).length < 1 || typeof input.accept !== "boolean" ? { ok: false, reason: "id أو accept ناقص" } : { ok: true };
 
@@ -1592,6 +1600,8 @@ export const VALIDATORS: Record<string, Validator> = {
   remind_member: validateRemindMember,
   message_coparent: validateMessageCoparent,
   answer_member_alarm: validateAnswerMemberAlarm,
+  ask_member_agent: validateAskMemberAgent,
+  answer_member_agent: validateAnswerMemberAgent,
   answer_member_request: validateAnswerMemberAlarm,
   ask_partner_pantry: validateAskPartnerPantry,
   set_family_relation: validateSetFamilyRelation,
@@ -1631,7 +1641,7 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "family_council", "assign_driver_trip", "cover_for_away", "plan_family_day", "delegate_routine", "relay_to_partner", "remind_member", "message_coparent", "answer_member_alarm", "answer_member_request", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "family_council", "assign_driver_trip", "cover_for_away", "plan_family_day", "delegate_routine", "relay_to_partner", "remind_member", "ask_member_agent", "answer_member_agent", "message_coparent", "answer_member_alarm", "answer_member_request", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product", "record_care_check",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "start_new_budget_cycle", "confirm_obligation",
@@ -1706,6 +1716,7 @@ export const CONFIRM_REQUIRED_TOOLS = [
  */
 export const CHILD_BLOCKED_TOOLS = [
   "set_category_budget",
+  "ask_member_agent", "answer_member_agent",
   ...CONFIRM_REQUIRED_TOOLS,
   "set_transaction_category", "merge_duplicate_expense", "reconcile_cash_balance",
   // الكاش وتوزيع الدخل دفتر وميزانية زي log_transaction (خطة ١.٦، R15). مش في

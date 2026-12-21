@@ -288,6 +288,7 @@ const FAMILY_COUNCIL_INTENT = /مجلس العيل|تصويت العيل|ناخ�
 // «فكّر أحمد بالدرس» (أمر لفرد تاني، مش «فكّرني») و«خلّي أحمد يفتكر». النص متطبّع.
 // 8.5: «قول لطليقي إن يوسف عنده دكتور بكرة»، «ابعت لأبو يوسف عن المدرسة». التأكد من الحضانة والموضوع على السيرفر.
 const COPARENT_INTENT = /(^|\s)(قول|قولي|ابعت|ابعتي|ابلغ|بلغ|بلغي|كلم|كلمي|ارسل)\S*\s+(ل)?(طليق(ي|تي|ه|ها)|(ابو|ام)\s+\S+|والد(ه|ة)?\s+(ال)?(ولد|بنت|طفل)\S*)/;
+const ASK_AGENT_INTENT = /(اسال|خلي)\s+عقل\s+\S+/;
 const REMIND_MEMBER_INTENT = /(^|\s)(فكر|فكري|ذكر|ذكري|نبه|نبهي)\s+(?!(في|فيها|فيه|معايا|معاي|كويس|تاني|انا|جوازنا|جواز|الجواز)(\s|$))(علي\s+)?\S+|(اظبط|ظبط|اضبط|ضبط|حط)\S*\s+منبه\s+ل(?!ي(ا)?(\s|$)|نفسي)\S+|(^|\s)(قول|قولي|خلي)\s+\S+(\s+\S+)?\s+(ما\s*|لا\s+|م)?[يت](نس|فتكر)\S*/;
 const DRIVER_TRIP_INTENT = /(ابعت|وجه|ارسل|قول).{0,20}(ل)?(لسائق|لسواق|سائق|سواق|شوفير)|(مشوار|توصيل|وصل).{0,25}(السائق|السواق|سواق|شوفير)|\bdriver\b/;
 // الجُمل العادية اللي الأداة ماكانتش بتتعرض فيها على الموديل، فالبوت يقول «مقدرش» (قياس ١٩/١٢ على ٢٥٦ جملة: التصويت ٤ من ٣٢،
@@ -496,6 +497,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (awayCoverEnabled() && COVER_OFFER_INTENT.test(norm)) tools.push("cover_for_away");
   if (familyMeshEnabled() && FAMILY_DAY_INTENT.test(norm)) tools.push("plan_family_day");
   if (familyMeshEnabled() && (REMIND_MEMBER_INTENT.test(norm) || ERRAND_ASK.test(norm))) tools.push("remind_member");
+  if (familyMeshEnabled() && ASK_AGENT_INTENT.test(norm)) tools.push("ask_member_agent");
   if (familyMeshEnabled() && COPARENT_INTENT.test(norm)) tools.push("message_coparent");
   // رد قصير بعد ما زاد سأل «هتقدر؟» عن طلب من العيلة.
   if (familyMeshEnabled() && /هتقدر|طلب من/.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8) tools.push("answer_member_request");
@@ -710,7 +712,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
-    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "plan_family_day", "cover_for_away", "handover_card", "relay_to_partner", "remind_member", "message_coparent", "answer_member_request", "ask_partner_pantry", "set_family_relation",
+    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "plan_family_day", "cover_for_away", "handover_card", "relay_to_partner", "remind_member", "ask_member_agent", "answer_member_agent", "message_coparent", "answer_member_request", "ask_partner_pantry", "set_family_relation",
     "set_life_circumstance", "end_life_circumstance",
   ],
   home: [
@@ -793,7 +795,7 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
   const meshOn = familyMeshEnabled();
   const errandSomeone = meshOn && !!message && ERRAND_SOMEONE.test(normalize(message));
   const visible = (t: T) => (basketOn || t.name !== "build_affiliate_basket") && (awayOn || t.name !== "cover_for_away") &&
-    (meshOn || (t.name !== "plan_family_day" && t.name !== "remind_member" && t.name !== "message_coparent" && t.name !== "answer_member_request")) &&
+    (meshOn || (t.name !== "plan_family_day" && t.name !== "remind_member" && t.name !== "ask_member_agent" && t.name !== "answer_member_agent" && t.name !== "message_coparent" && t.name !== "answer_member_request")) &&
     ((meshOn && nativeAlarmEnabled()) || t.name !== "answer_member_alarm") &&
     (travelCompareEnabled() || t.name !== "compare_travel") &&
     (routineDelegationEnabled() || t.name !== "delegate_routine") &&

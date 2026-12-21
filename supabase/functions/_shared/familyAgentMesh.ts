@@ -26,7 +26,8 @@ export type HandoffKind =
   | "alarm_request"
   | "calm_relay"
   | "coparent_sync"
-  | "errand";
+  | "errand"
+  | "agent_ask";
 
 export type HandoffStatus =
   | "pending"
