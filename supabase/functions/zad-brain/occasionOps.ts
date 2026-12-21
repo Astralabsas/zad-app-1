@@ -6,6 +6,15 @@ import { opsApproval } from "../_shared/opsApproval.ts";
 import { execRemindMember, type HandoffPort } from "./execMemberHandoff.ts";
 
 export const OCCASION_KINDS: readonly Occasion[] = ["eid", "ramadan", "birthday", "school_start"];
+/** «جهّز للعيد» والموديل نسي kind (فحص الإنتاج ٢١/١٢: الخطة طلعت والمهام ماتبعتتش). عيد الميلاد مش «عيد». */
+export function occasionKindFrom(text: string): Occasion | undefined {
+  const t = text.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
+  if (/رمضان/.test(t)) return "ramadan";
+  if (/(^|\s|ل|ال)عيد(?!\s*(ميلاد|جواز|زواج))|الفطر|الاضحي|الاضحى/.test(t)) return "eid";
+  if (/المدارس|المدرسه|الدراسه/.test(t)) return "school_start";
+  return undefined;
+}
+
 const PLAN_DOMAIN: Record<string, string> = { house_money: "money", groceries: "shopping", appointments: "schedule" };
 
 export interface OpsPort extends HandoffPort {

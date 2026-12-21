@@ -34,3 +34,9 @@ export function rememberOutcome(result: unknown): RememberOutcome {
 
   return "saved";
 }
+
+/** remember مابتزوّدش ctx.mutationCount، فالحفظ الفعلي لازم يتحسب كتابة هنا وإلا الحراس بيقولوا «لسه ماعملتش» (فحص الإنتاج ٢١/١٢). */
+export function rememberSaved(tool: string, result: unknown): boolean {
+  // نصوص النجاح الفعلي بس من execInsightsMemory (remember)؛ «ماحفظتهاش» و«فشل الحفظ» مش حفظ.
+  return tool === "remember" && typeof result === "string" && /^(اتحفظت|سجّلت الجديدة|الملاحظة موجودة)/.test(result);
+}

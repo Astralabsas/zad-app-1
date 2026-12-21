@@ -28,7 +28,7 @@ import { findOutings, outingKind } from "./outings.ts";
 import { signalTerms } from "../_shared/dealRelevance.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { supabaseRelayPort } from "./execFamilyRelay.ts";
-import { OCCASION_KINDS, proposeOccasionOps } from "./occasionOps.ts";
+import { OCCASION_KINDS, occasionKindFrom, proposeOccasionOps } from "./occasionOps.ts";
 import { supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { loadOccasionPlan } from "./occasionPlan.ts";
 import { loadOccasions } from "./voiceMoments.ts";
@@ -763,7 +763,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       return await setNativeTimer(sb, userId, input);
 
     case "plan_occasion": {
-      const kind0 = OCCASION_KINDS.find((k) => k === input?.kind);
+      const kind0 = OCCASION_KINDS.find((k) => k === input?.kind) ?? occasionKindFrom(`${input?.person ?? ""} ${ctx.said ?? ""}`);
       const person = String(input?.person ?? "").trim().slice(0, 60) || (kind0 ? "البيت" : "");
       if (!person) return "مرفوض: person ناقص. اسأل العميل المناسبة بتاعة مين.";
       const n = Number(input?.budget);
@@ -773,7 +773,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
         today: snap?.now_local?.date ?? new Date().toISOString().slice(0, 10),
         timeZone: snap?.cycle?.timezone ?? "UTC",
       }, rows, partners);
-      const kind = OCCASION_KINDS.find((k) => k === input?.kind);
+      const kind = kind0;
       if (!kind) return plan;
       const ops = await proposeOccasionOps(kind, userId, {
         ...supabaseHandoffPort(sb),
