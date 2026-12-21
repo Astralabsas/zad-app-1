@@ -5,20 +5,35 @@ const fake = (r: { data?: unknown; error?: unknown }, calls: unknown[]) =>
   ({ rpc: (n: string, a: unknown) => { calls.push([n, a]); return Promise.resolve(r); } }) as never;
 
 Deno.test("flag off: allowed and no rpc call", async () => {
-  Deno.env.delete("ZAD_ATTENTION_CAP");
-  const calls: unknown[] = [];
-  assertEquals(await attentionTake(fake({ data: false }, calls), "u", "push"), true);
-  assertEquals(calls.length, 0);
+  Deno.env.set("ZAD_ATTENTION_CAP", "0");
+  try {
+    const calls: unknown[] = [];
+    assertEquals(await attentionTake(fake({ data: false }, calls), "u", "push"), true);
+    assertEquals(calls.length, 0);
+  } finally {
+    Deno.env.delete("ZAD_ATTENTION_CAP");
+  }
 });
 
 Deno.test("flag on: refusal, pass, and error fail open", async () => {
-  Deno.env.set("ZAD_ATTENTION_CAP", "1");
+  Deno.env.delete("ZAD_ATTENTION_CAP");
   try {
     const calls: unknown[] = [];
     assertEquals(await attentionTake(fake({ data: false }, calls), "u", "push"), false);
     assertEquals(await attentionTake(fake({ data: true }, calls), "u", "push", true), true);
     assertEquals(await attentionTake(fake({ error: new Error("x") }, calls), "u", "push"), true);
     assertEquals(calls.length, 3);
+  } finally {
+    Deno.env.delete("ZAD_ATTENTION_CAP");
+  }
+});
+
+Deno.test("flag explicitly on (1): refusal returns false", async () => {
+  Deno.env.set("ZAD_ATTENTION_CAP", "1");
+  try {
+    const calls: unknown[] = [];
+    assertEquals(await attentionTake(fake({ data: false }, calls), "u", "push"), false);
+    assertEquals(calls.length, 1);
   } finally {
     Deno.env.delete("ZAD_ATTENTION_CAP");
   }
