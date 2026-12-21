@@ -116,8 +116,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final tiles = find.byType(SectionTile);
-      expect(tiles, findsNWidgets(zadSections.length));
-      for (var i = 0; i < zadSections.length; i++) {
+      expect(tiles, findsNWidgets(zadHomeSections.length));
+      for (var i = 0; i < zadHomeSections.length; i++) {
         final tile = tester.widget<SectionTile>(tiles.at(i));
         final name = tile.section.label(l10n);
         final text = find.descendant(

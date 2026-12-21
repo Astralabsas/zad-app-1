@@ -16418,6 +16418,33 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyNoneJoin => 'عندي كود دعوة';
+
+  @override
+  String get allSectionsTitle => 'كل الأقسام';
+
+  @override
+  String get sectionGroupMoney => 'الفلوس';
+
+  @override
+  String get sectionGroupKitchen => 'الأكل';
+
+  @override
+  String get sectionGroupShopping => 'التسوق';
+
+  @override
+  String get sectionGroupHealth => 'الصحة';
+
+  @override
+  String get sectionGroupFamily => 'العيلة';
+
+  @override
+  String get sectionGroupHome => 'البيت';
+
+  @override
+  String get sectionGroupCalm => 'هدوء';
+
+  @override
+  String get sectionGroupZad => 'زاد وحسابي';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

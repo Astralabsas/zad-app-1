@@ -13,8 +13,10 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/family_vault/application/family_vault_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/touched_sections.dart';
@@ -83,7 +85,11 @@ class ZadSection {
     required this.label,
     required this.accent,
     required this.open,
+    required this.group,
     this.badge = SectionBadge.none,
+    this.art,
+    this.visibleWhen,
+    this.onHome = true,
   });
 
   /// Kotlin's route name, for deep links later.
@@ -103,6 +109,59 @@ class ZadSection {
 
   /// Its badge.
   final SectionBadge badge;
+
+  /// The room it sits in on «كل الأقسام».
+  final ZadSectionGroup group;
+
+  /// Its coloured picture on «كل الأقسام»; the home tile's own when null.
+  final ZadIconArt? art;
+
+  /// Hides it for a customer it is not for (a child, a switched-off feature);
+  /// null means everyone.
+  final bool Function(WidgetRef ref)? visibleWhen;
+
+  /// Whether Home's grid draws it. The sections added with the rooms live on
+  /// «كل الأقسام» only, so Home does not grow.
+  final bool onHome;
+}
+
+/// The rooms of «كل الأقسام», in the order they are drawn.
+enum ZadSectionGroup {
+  /// الفلوس.
+  money,
+
+  /// الأكل.
+  kitchen,
+
+  /// التسوق.
+  shopping,
+
+  /// الصحة.
+  health,
+
+  /// العيلة.
+  family,
+
+  /// البيت.
+  home,
+
+  /// هدوء.
+  calm,
+
+  /// زاد وحسابي.
+  zad;
+
+  /// Its name, in the app's language.
+  String label(ZadL10n l) => switch (this) {
+    money => l.sectionGroupMoney,
+    kitchen => l.sectionGroupKitchen,
+    shopping => l.sectionGroupShopping,
+    health => l.sectionGroupHealth,
+    family => l.sectionGroupFamily,
+    home => l.sectionGroupHome,
+    calm => l.sectionGroupCalm,
+    zad => l.sectionGroupZad,
+  };
 }
 
 // The sections' names, resolved in the app's language when drawn.
@@ -128,6 +187,13 @@ String _worldGames(ZadL10n l) => ZadWorld.games.label(l);
 String _worldPrices(ZadL10n l) => ZadWorld.prices.label(l);
 String _worldOffers(ZadL10n l) => ZadWorld.offers.label(l);
 String _worldAch(ZadL10n l) => ZadWorld.ach.label(l);
+String _worldTx(ZadL10n l) => ZadWorld.tx.label(l);
+String _worldChef(ZadL10n l) => ZadWorld.chef.label(l);
+String _drawerSavings(ZadL10n l) => l.drawerSavings;
+String _drawerNearby(ZadL10n l) => l.drawerNearby;
+String _glucoseTitle(ZadL10n l) => l.glTitle;
+String _smartHome(ZadL10n l) => l.smartHomeChip;
+String _vaultTitle(ZadL10n l) => l.vaultTitle;
 
 /// The sections, in Kotlin's order (`zadAppSections`, ZadSectionsGrid.kt) —
 /// the same fifteen, with the same Material glyphs and accents. «نصايح زاد»
@@ -136,6 +202,7 @@ String _worldAch(ZadL10n l) => ZadWorld.ach.label(l);
 final List<ZadSection> zadSections = <ZadSection>[
   const ZadSection(
     id: 'inventory',
+    group: ZadSectionGroup.kitchen,
     icon: Icons.inventory_2,
     label: _sectionPantry,
     accent: ZadSectionAccent.emerald,
@@ -144,6 +211,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'shopping',
+    group: ZadSectionGroup.shopping,
     icon: Icons.shopping_cart,
     label: _drawerShopping,
     accent: ZadSectionAccent.amber,
@@ -153,6 +221,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   // مواعيدي third: Kotlin's "a feature for the things that matter" order.
   ZadSection(
     id: 'appointments',
+    group: ZadSectionGroup.health,
     icon: Icons.event_note,
     label: _drawerAppointments,
     accent: ZadSectionAccent.teal,
@@ -160,6 +229,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'prayer',
+    group: ZadSectionGroup.calm,
     icon: Icons.mosque,
     label: _drawerPrayer,
     accent: ZadSectionAccent.violet,
@@ -167,6 +237,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'places',
+    group: ZadSectionGroup.home,
     icon: Icons.place,
     label: _drawerPlaces,
     accent: ZadSectionAccent.teal,
@@ -174,6 +245,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   const ZadSection(
     id: 'family',
+    group: ZadSectionGroup.family,
     icon: Icons.family_restroom,
     label: _navFamily,
     accent: ZadSectionAccent.violet,
@@ -181,6 +253,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   const ZadSection(
     id: 'budget',
+    group: ZadSectionGroup.money,
     icon: Icons.bar_chart,
     label: _sectionBudget,
     accent: ZadSectionAccent.blue,
@@ -188,6 +261,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'subscriptions',
+    group: ZadSectionGroup.money,
     icon: Icons.credit_card,
     label: _sectionSubscriptions,
     accent: ZadSectionAccent.indigo,
@@ -196,6 +270,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'pharmacy',
+    group: ZadSectionGroup.health,
     icon: Icons.local_pharmacy,
     label: _drawerPharmacy,
     accent: ZadSectionAccent.rose,
@@ -203,6 +278,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'tasbiha',
+    group: ZadSectionGroup.calm,
     icon: Icons.yard,
     label: _drawerTasbiha,
     accent: ZadSectionAccent.green,
@@ -210,6 +286,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'maintenance',
+    group: ZadSectionGroup.home,
     icon: Icons.build,
     label: _drawerMaintenance,
     accent: ZadSectionAccent.brown,
@@ -217,6 +294,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'documents',
+    group: ZadSectionGroup.home,
     icon: Icons.badge_outlined,
     label: _drawerDocuments,
     accent: ZadSectionAccent.slate,
@@ -224,6 +302,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'companion',
+    group: ZadSectionGroup.calm,
     icon: Icons.pets_rounded,
     label: _drawerCompanion,
     accent: ZadSectionAccent.amber,
@@ -231,6 +310,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   const ZadSection(
     id: 'assistant',
+    group: ZadSectionGroup.zad,
     icon: Icons.psychology,
     label: _drawerBrain,
     accent: ZadSectionAccent.teal,
@@ -238,6 +318,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'notifications',
+    group: ZadSectionGroup.zad,
     icon: Icons.notifications,
     label: _drawerNotifications,
     accent: ZadSectionAccent.amber,
@@ -245,6 +326,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'statement',
+    group: ZadSectionGroup.money,
     icon: Icons.receipt_long,
     label: _sectionStatement,
     accent: ZadSectionAccent.slate,
@@ -252,6 +334,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'premium',
+    group: ZadSectionGroup.zad,
     icon: Icons.star,
     label: _sectionPlans,
     accent: ZadSectionAccent.amber,
@@ -259,6 +342,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'profile',
+    group: ZadSectionGroup.zad,
     icon: Icons.person,
     label: _drawerAccount,
     accent: ZadSectionAccent.slate,
@@ -268,6 +352,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   // 2026-11-22). chef/tx/chat are already reached by the bar's tabs.
   ZadSection(
     id: 'prices',
+    group: ZadSectionGroup.shopping,
     icon: Icons.sell,
     label: _worldPrices,
     accent: ZadSectionAccent.green,
@@ -275,6 +360,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'offers',
+    group: ZadSectionGroup.shopping,
     icon: Icons.card_giftcard,
     label: _worldOffers,
     accent: ZadSectionAccent.amber,
@@ -282,6 +368,7 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'achievements',
+    group: ZadSectionGroup.family,
     icon: Icons.star,
     label: _worldAch,
     accent: ZadSectionAccent.amber,
@@ -289,12 +376,104 @@ final List<ZadSection> zadSections = <ZadSection>[
   ),
   ZadSection(
     id: 'games',
+    group: ZadSectionGroup.family,
     icon: Icons.sports_esports,
     label: _worldGames,
     accent: ZadSectionAccent.blue,
     open: ZadScreens.showGamesHub,
   ),
+  // The rooms' own sections: each has a screen, none is drawn on Home.
+  ZadSection(
+    id: 'transactions',
+    icon: Icons.receipt,
+    label: _worldTx,
+    accent: ZadSectionAccent.blue,
+    group: ZadSectionGroup.money,
+    art: ZadIconArt.receipt,
+    onHome: false,
+    open: (c) async => ProviderScope.containerOf(
+      c,
+      listen: false,
+    ).read(shellNavigationProvider.notifier).open(ShellTab.transactions),
+  ),
+  ZadSection(
+    id: 'savings',
+    icon: Icons.savings,
+    label: _drawerSavings,
+    accent: ZadSectionAccent.green,
+    group: ZadSectionGroup.money,
+    art: ZadIconArt.jar,
+    onHome: false,
+    open: ZadScreens.showFamilySavingsScreen,
+  ),
+  ZadSection(
+    id: 'chef',
+    icon: Icons.restaurant,
+    label: _worldChef,
+    accent: ZadSectionAccent.amber,
+    group: ZadSectionGroup.kitchen,
+    art: ZadIconArt.pot,
+    onHome: false,
+    open: (c) => ZadScreens.showHouseholdSection(c, HouseholdSection.recipes),
+  ),
+  ZadSection(
+    id: 'nearby',
+    icon: Icons.storefront,
+    label: _drawerNearby,
+    accent: ZadSectionAccent.teal,
+    group: ZadSectionGroup.shopping,
+    art: ZadIconArt.store,
+    onHome: false,
+    open: ZadScreens.showNearbyStores,
+  ),
+  ZadSection(
+    id: 'glucose',
+    icon: Icons.water_drop,
+    label: _glucoseTitle,
+    accent: ZadSectionAccent.rose,
+    group: ZadSectionGroup.health,
+    art: ZadIconArt.drop,
+    onHome: false,
+    open: ZadScreens.showGlucoseScreen,
+  ),
+  ZadSection(
+    id: 'smart_home',
+    icon: Icons.home,
+    label: _smartHome,
+    accent: ZadSectionAccent.indigo,
+    group: ZadSectionGroup.home,
+    art: ZadIconArt.house,
+    onHome: false,
+    // Adults only, as the household screen's own chip.
+    visibleWhen: _adultOnly,
+    open: (c) => ZadScreens.showHouseholdSection(c, HouseholdSection.devices),
+  ),
+  ZadSection(
+    id: 'family_vault',
+    icon: Icons.lock,
+    label: _vaultTitle,
+    accent: ZadSectionAccent.slate,
+    group: ZadSectionGroup.home,
+    art: ZadIconArt.shield,
+    onHome: false,
+    visibleWhen: _vaultOn,
+    open: ZadScreens.showFamilyVaultScreen,
+  ),
 ];
+
+bool _adultOnly(WidgetRef ref) => ref.watch(privateSpaceAllowedProvider);
+
+bool _vaultOn(WidgetRef ref) =>
+    ref.watch(familyVaultAvailableProvider).value ?? false;
+
+/// What Home's grid draws: [zadSections] without the room-only ones.
+final List<ZadSection> zadHomeSections = <ZadSection>[
+  for (final s in zadSections)
+    if (s.onHome) s,
+];
+
+/// A section's coloured picture: its own, else the one Home's tile draws.
+ZadIconArt? sectionArtOf(ZadSection s) => s.art ?? _sectionArt[s.id]?.$1;
 
 // بيتي is a tab of the bar, so its tile switches the tab instead of pushing a
 // second copy over it; عقل زاد opens over the shell.
@@ -372,8 +551,10 @@ class SectionsGrid extends ConsumerWidget {
   };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      _Rows(sections: zadSections, badgeFor: (badge) => _badgeFor(ref, badge));
+  Widget build(BuildContext context, WidgetRef ref) => _Rows(
+    sections: zadHomeSections,
+    badgeFor: (badge) => _badgeFor(ref, badge),
+  );
 }
 
 /// The count of running subscriptions renewing within seven days — Kotlin's

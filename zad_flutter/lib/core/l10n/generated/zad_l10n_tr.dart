@@ -16629,4 +16629,31 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get familyNoneJoin => 'Davet kodum var';
+
+  @override
+  String get allSectionsTitle => 'Tüm bölümler';
+
+  @override
+  String get sectionGroupMoney => 'Para';
+
+  @override
+  String get sectionGroupKitchen => 'Yemek';
+
+  @override
+  String get sectionGroupShopping => 'Alışveriş';
+
+  @override
+  String get sectionGroupHealth => 'Sağlık';
+
+  @override
+  String get sectionGroupFamily => 'Aile';
+
+  @override
+  String get sectionGroupHome => 'Ev';
+
+  @override
+  String get sectionGroupCalm => 'Huzur';
+
+  @override
+  String get sectionGroupZad => 'Zad ve hesabım';
 }

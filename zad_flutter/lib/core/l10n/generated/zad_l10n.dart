@@ -27577,6 +27577,60 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'عندي كود دعوة'**
   String get familyNoneJoin;
+
+  /// No description provided for @allSectionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأقسام'**
+  String get allSectionsTitle;
+
+  /// No description provided for @sectionGroupMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس'**
+  String get sectionGroupMoney;
+
+  /// No description provided for @sectionGroupKitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكل'**
+  String get sectionGroupKitchen;
+
+  /// No description provided for @sectionGroupShopping.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسوق'**
+  String get sectionGroupShopping;
+
+  /// No description provided for @sectionGroupHealth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصحة'**
+  String get sectionGroupHealth;
+
+  /// No description provided for @sectionGroupFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيلة'**
+  String get sectionGroupFamily;
+
+  /// No description provided for @sectionGroupHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get sectionGroupHome;
+
+  /// No description provided for @sectionGroupCalm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدوء'**
+  String get sectionGroupCalm;
+
+  /// No description provided for @sectionGroupZad.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد وحسابي'**
+  String get sectionGroupZad;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

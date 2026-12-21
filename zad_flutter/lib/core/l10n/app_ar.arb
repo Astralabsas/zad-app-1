@@ -15185,5 +15185,14 @@
   "familyGroupMoney": "الفلوس والأولاد",
   "familyGroupManage": "الإدارة",
   "familyNoneInvite": "ابدأ عيلتك وادعي حد",
-  "familyNoneJoin": "عندي كود دعوة"
+  "familyNoneJoin": "عندي كود دعوة",
+  "allSectionsTitle": "كل الأقسام",
+  "sectionGroupMoney": "الفلوس",
+  "sectionGroupKitchen": "الأكل",
+  "sectionGroupShopping": "التسوق",
+  "sectionGroupHealth": "الصحة",
+  "sectionGroupFamily": "العيلة",
+  "sectionGroupHome": "البيت",
+  "sectionGroupCalm": "هدوء",
+  "sectionGroupZad": "زاد وحسابي"
 }
