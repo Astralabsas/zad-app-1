@@ -12,6 +12,7 @@ writes rows under the QA accounts only and leaves the family at the end.
 """
 
 import sys
+import uuid
 
 from live_e2e import RESULTS, User, check, http, ok
 
@@ -90,6 +91,16 @@ def main():
     # 3. Asking again: the pantry has it, so Zad asks instead of sending.
     s, body = chat(dad, f"محتاجين {MILK}")
     check("2", "second ask sends no new errand", mine(mom, ("pending", "delivered")) == [], inbox(mom))
+
+    # M1.7: an adult's private space is hers alone, the family admin included.
+    s, row = mom.insert("zad_private_rows", {"id": str(uuid.uuid4()), "blob": "UUEtcHJpdmF0ZS1zcGFjZS1jaGVjay0wMDAwMDAwMDAwMDAwMDAw"})
+    rid = row[0]["id"] if s == 201 and row else None
+    check("M1.7", "mom saves a private row", rid is not None, row)
+    check("M1.7", "mom reads it back", len(mom.rows("zad_private_rows", id=f"eq.{rid}")) == 1)
+    for u in (dad, kid):
+        check("M1.7", f"{u.name} cannot read mom's private row", u.rows("zad_private_rows", id=f"eq.{rid}") == [])
+        check("M1.7", f"{u.name} cannot delete it", u.delete("zad_private_rows", id=f"eq.{rid}")[1] == [])
+    mom.delete("zad_private_rows", id=f"eq.{rid}")
     return finish()
 
 
