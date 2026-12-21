@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import {
-  answerErrandCallback, type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execRemindMember, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow, stockedItemIn,
+  answerErrandCallback, type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execRemindMember, expireStaleErrands, type ErrandExpiryPort, type OpenErrand, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow, stockedItemIn,
 } from "./execMemberHandoff.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -393,7 +393,7 @@ Deno.test("answer member request: accept -> accepted + sender notified with reci
   assertEquals(a.notifications.length, 1);
   assertEquals(a.notifications[0].userId, "u-mama");
   assertEquals(a.notifications[0].title, "أحمد وافق");
-  assertEquals(a.notifications[0].body, "هيعمل: هات لبن وانت راجع");
+  assertEquals(a.notifications[0].body, "أحمد هيجيب هات لبن وانت راجع");
 }));
 
 Deno.test("answer member request: decline -> declined + sender notified", () => withMesh("1", async () => {
@@ -404,7 +404,7 @@ Deno.test("answer member request: decline -> declined + sender notified", () => 
   assertEquals(a.notifications.length, 1);
   assertEquals(a.notifications[0].userId, "u-mama");
   assertEquals(a.notifications[0].title, "أحمد مش هيقدر");
-  assertEquals(a.notifications[0].body, "هات لبن وانت راجع. تحب تطلبها من حد تاني؟");
+  assertEquals(a.notifications[0].body, "أحمد مش هيقدر. تحب تطلبها من حد تاني؟");
 }));
 
 Deno.test("answer member request: wrong id, already closed, mesh off", async () => {
@@ -430,7 +430,7 @@ Deno.test("errand decline: the database's reroute is told to the sender; none ->
   const r = await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, a.p);
   assertStringIncludes(r, "عمر");
   assertEquals(a.row.status, "declined");
-  assertEquals(a.notifications.map((n) => [n.userId, n.body]), [["u-mama", "هات لبن وانت راجع. بعتّها لـعمر."]]);
+  assertEquals(a.notifications.map((n) => [n.userId, n.body]), [["u-mama", "أحمد مش هيقدر، فبعتّها لـعمر"]]);
   const none = requestAnswers();
   assertStringIncludes(await execAnswerMemberRequest("u-ahmed", { id: "req-1", accept: false }, none.p), "مفيش حد تاني");
   assertStringIncludes(none.notifications[0].body, "تحب تطلبها من حد تاني");
@@ -493,3 +493,46 @@ Deno.test("errand stock check: enough milk at home -> ask first, nothing sent; l
   await execRemindMember("u-mama", { to: "علي", text: "فكره ان اللبن في التلاجة" }, rem.p, NOW);
   assertEquals(rem.rows.length, 1);
 }));
+
+// ── اختيار المنفّذ بالعدل وانتهاء المشاوير ──
+const sara = mk("u-sara", "سارة", "member");
+const stats = { "u-ali": { open: 2, doneLast7d: 3, declinedSameItem30d: 0 }, "u-sara": { open: 0, doneLast7d: 1, declinedSameItem30d: 0 }, "u-ahmed": { open: 0, doneLast7d: 0, declinedSameItem30d: 0 } };
+
+Deno.test("unnamed errand: fairest adult is picked, reply carries the why, the child never", () => withMesh("1", async () => {
+  const { p, rows } = port({ members: [mama, ahmed, ali, sara] });
+  p.runnerStats = async () => stats;
+  const r = await execRemindMember("u-mama", { text: "هات لبن وانت راجع" }, p, NOW);
+  assert(r.startsWith("scheduled"), r);
+  assertEquals(rows.length, 1);
+  assertEquals(rows[0].to_user_id, "u-sara");
+  assertEquals(rows[0].handoff_kind, "errand");
+  assertStringIncludes(r, "سارة عنده أقل طلبات مفتوحة (0)");
+  // only a child + the sender: nobody to pick
+  const only = port({ members: [mama, ahmed] });
+  assert((await execRemindMember("u-mama", { text: "هات لبن" }, only.p, NOW)).startsWith("no_partner"));
+  assertEquals(only.rows.length, 0);
+  // a non-errand without a name is still refused
+  assertStringIncludes(await execRemindMember("u-mama", { text: "الدرس الساعة ٥" }, p, NOW), "مرفوض");
+}));
+
+Deno.test("expiry: RPC once, sender told, second run does nothing", async () => {
+  const state = new Map<string, string>([["e1", "pending"]]);
+  const calls: string[] = [];
+  const told: Array<[string, string]> = [];
+  const mkRow = (id: string): OpenErrand => ({ id, from_user_id: "u-mama", to_user_id: "u-ahmed", status: state.get(id)!, created_at: "2026-12-18T08:00:00Z", payload: { message: "هات لبن" } });
+  const p: ErrandExpiryPort = {
+    open: async () => [...state].filter(([, s]) => s === "pending" || s === "delivered").map(([id]) => mkRow(id)),
+    expire: async (id) => { calls.push(id); state.set(id, "expired"); return { ok: true, status: "expired" }; },
+    name: async () => "أحمد",
+    notify: async (u, t, b) => { told.push([u, b]); },
+  };
+  assertEquals((await expireStaleErrands(p, NOW)).expired, 1);
+  assertEquals(calls, ["e1"]);
+  assertEquals(told, [["u-mama", "أحمد مارّدش على الطلب. تحب تبعته لحد تاني؟"]]);
+  assertEquals((await expireStaleErrands(p, NOW)).expired, 0);
+  assertEquals(calls.length, 1);
+  // too young: untouched
+  state.set("e2", "pending");
+  const young = { ...p, open: async () => [{ ...mkRow("e2"), created_at: "2026-12-19T09:00:00Z" }] };
+  assertEquals((await expireStaleErrands(young, NOW)).expired, 0);
+});

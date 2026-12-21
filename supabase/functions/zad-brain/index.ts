@@ -344,7 +344,7 @@ import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
 import { execMessageCoparent, supabaseCoParentPort } from "./execCoParent.ts";
-import { deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, execRemindMember, supabaseAlarmAnswerPort, supabaseRequestAnswerPort, supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
+import { deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, execRemindMember, expireStaleErrands, supabaseAlarmAnswerPort, supabaseRequestAnswerPort, supabaseDeliveryPort, supabaseErrandExpiryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
 import { handleStoreArrival } from "./storeArrival.ts";
@@ -5045,8 +5045,10 @@ async function handleRequest(req: Request): Promise<Response> {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
       if (!familyMeshEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
-      const handoffs = await deliverDueHandoffs(supabaseDeliveryPort(createClient(SUPABASE_URL, SERVICE_ROLE_KEY)));
-      return new Response(JSON.stringify({ ok: true, ...handoffs }), { headers: CORS_HEADERS });
+      const sbHandoffs = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const handoffs = await deliverDueHandoffs(supabaseDeliveryPort(sbHandoffs));
+      const errands = await expireStaleErrands(supabaseErrandExpiryPort(sbHandoffs));
+      return new Response(JSON.stringify({ ok: true, ...handoffs, errands_expired: errands.expired }), { headers: CORS_HEADERS });
     }
 
     // W9 — فحص التنبيه الاستباقي (معدل الصرف قبل النفاد + متابعة جرعة الدوا). نفس نمط
