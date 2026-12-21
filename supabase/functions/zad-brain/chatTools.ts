@@ -1108,6 +1108,38 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // خطوة ٣: عقل بيسأل عقل. الجواب من اللي صاحبه سمح بيه، أو بيتسأل هو مرة واحدة.
+    name: "ask_member_agent",
+    description:
+      "العميل عايز **يسأل عقل فرد من عيلته** عن حاجة («اسأل عقل ماما عن مواعيدها بكرة»، «خلي عقل أخويا يقولي هو فاضي امتى»). " +
+      "لو الفرد سمح بالمجال ده والمعلومة موجودة: الرد `answer:` بيرجع فوراً، قوله للعميل مع المصدر ومن غير إضافات. " +
+      "غير كده الفرد بيتسأل هو والرد `asked:` معناه استنى ردّه، ماتقولش إنه رد. الرد ambiguous أو no_partner: اسأل العميل يقصد مين. " +
+      "domain: schedule للمواعيد، memory للمعلومات، medicines، tasks، goals، spending، inventory.",
+    input_schema: {
+      type: "object",
+      properties: {
+        to: { type: "string", description: "اسم الفرد أو صلته (ماما، أحمد…)" },
+        domain: { type: "string", enum: ["memory", "schedule", "tasks", "goals", "medicines", "inventory", "spending", "budget_total"] },
+        question: { type: "string", description: "السؤال بكلام العميل (لحد ٣٠٠ حرف)" },
+      },
+      required: ["to", "domain", "question"],
+    },
+  },
+  {
+    name: "answer_member_agent",
+    description:
+      "العميل بيرد على سؤال جاي لعقله من فرد من عيلته (family.agent_asks في الـsnapshot): بيسمح يتردّ ولا لأ. " +
+      "reply = كلامه بالظبط (نعم/لأ/بعدين). ماتناديش غير بعد جواب صريح منه.",
+    input_schema: {
+      type: "object",
+      properties: {
+        handoff_id: { type: "string", description: "id السؤال من family.agent_asks" },
+        reply: { type: "string", description: "رد العميل بكلامه" },
+      },
+      required: ["handoff_id", "reply"],
+    },
+  },
+  {
     // 8.5 (ZAD_FAMILY_MESH): رسالة للوالد التاني (بيت تاني) عن الطفل المشترك بس.
     name: "message_coparent",
     description:

@@ -345,6 +345,7 @@ import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
 import { execMessageCoparent, supabaseCoParentPort } from "./execCoParent.ts";
 import { deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, execRemindMember, expireStaleErrands, supabaseAlarmAnswerPort, supabaseRequestAnswerPort, supabaseDeliveryPort, supabaseErrandExpiryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
+import { execAnswerMemberAgent, execAskMemberAgent, supabaseAgentAskPort } from "./execAgentAsk.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
 import { handleStoreArrival } from "./storeArrival.ts";
@@ -1880,6 +1881,16 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "remind_member") {
     const reply = await execRemindMember(userId, input, supabaseHandoffPort(sb));
     if (reply.startsWith("scheduled")) ctx.mutationCount++;
+    return reply;
+  }
+  if (name === "ask_member_agent") {
+    const reply = await execAskMemberAgent(userId, input, supabaseAgentAskPort(sb));
+    if (/^(answer|asked):/.test(reply)) ctx.mutationCount++;
+    return reply;
+  }
+  if (name === "answer_member_agent") {
+    const reply = await execAnswerMemberAgent(userId, input, supabaseAgentAskPort(sb));
+    if (/^(done|declined):/.test(reply)) ctx.mutationCount++;
     return reply;
   }
   if (name === "message_coparent") {
