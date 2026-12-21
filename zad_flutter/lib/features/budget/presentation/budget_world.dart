@@ -125,7 +125,6 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
         backgroundColor: Colors.transparent,
         body: ZadWorldScaffold(
           world: ZadWorld.budget,
-          sisters: true,
           showBack: widget.showBack,
           eyebrow: switch (snapshot) {
             null => null,
