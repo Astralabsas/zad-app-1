@@ -56,7 +56,7 @@ void main() {
   testWidgets('shows every section at once, nothing folded', (tester) async {
     await pump(tester);
 
-    expect(find.byType(SectionTile), findsNWidgets(zadSections.length));
+    expect(find.byType(SectionTile), findsNWidgets(zadHomeSections.length));
     expect(find.textContaining('كل الأقسام'), findsNothing);
     expect(find.text('أقسام أقل'), findsNothing);
   });

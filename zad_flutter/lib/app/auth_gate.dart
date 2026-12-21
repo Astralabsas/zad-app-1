@@ -185,9 +185,7 @@ class _ZadAuthGateState extends ConsumerState<ZadAuthGate> {
           if (!signedIn) {
             ref.read(splashSeenProvider.notifier).markSeen();
             ref.read(introSeenProvider.notifier).markSeen();
-            ref
-                .read(authControllerProvider.notifier)
-                .setMode(AuthMode.signUp);
+            ref.read(authControllerProvider.notifier).setMode(AuthMode.signUp);
           }
           ref.read(pendingStaffInviteProvider.notifier).clear();
         },

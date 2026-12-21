@@ -5004,5 +5004,14 @@
   "familyGroupMoney": "Para ve çocuklar",
   "familyGroupManage": "Yönetim",
   "familyNoneInvite": "Aileni başlat ve birini davet et",
-  "familyNoneJoin": "Davet kodum var"
+  "familyNoneJoin": "Davet kodum var",
+  "allSectionsTitle": "Tüm bölümler",
+  "sectionGroupMoney": "Para",
+  "sectionGroupKitchen": "Yemek",
+  "sectionGroupShopping": "Alışveriş",
+  "sectionGroupHealth": "Sağlık",
+  "sectionGroupFamily": "Aile",
+  "sectionGroupHome": "Ev",
+  "sectionGroupCalm": "Huzur",
+  "sectionGroupZad": "Zad ve hesabım"
 }

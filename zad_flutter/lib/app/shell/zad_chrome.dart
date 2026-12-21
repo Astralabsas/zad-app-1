@@ -748,6 +748,7 @@ const List<ZadDrawerEntry> zadDrawerEntries = <ZadDrawerEntry>[
   ),
 ];
 
+String _allSections(ZadL10n l) => l.allSectionsTitle;
 String _drawerRoomHome(ZadL10n l) => l.drawerRoomHome;
 String _roomFamily(ZadL10n l) => l.worldLabelFamily;
 String _drawerFamilyMembers(ZadL10n l) => l.drawerFamilyMembers;
@@ -776,6 +777,11 @@ const List<ZadDrawerEntry> zadHouseMapEntries = <ZadDrawerEntry>[
     icon: Icons.home_rounded,
     label: _navHome,
     accent: ZadSectionAccent.emerald,
+  ),
+  ZadDrawerEntry(
+    id: 'all_sections',
+    icon: Icons.apps_rounded,
+    label: _allSections,
   ),
   // الفلوس
   ZadDrawerEntry(

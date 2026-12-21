@@ -137,7 +137,11 @@ class HomeScreen extends ConsumerWidget {
 
     // «شكل زاد» (5.13): big icons, the top four sections, voice first.
     if (mode == HomeMode.simple) {
-      final topSections = topSectionsByOpens(zadSections, (s) => s.id, opens);
+      final topSections = topSectionsByOpens(
+        zadHomeSections,
+        (s) => s.id,
+        opens,
+      );
       return SimpleHome(
         onOpenVoice: onOpenVoice,
         name: name,

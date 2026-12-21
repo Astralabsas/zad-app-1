@@ -7012,5 +7012,14 @@
   "familyGroupMoney": "Money and kids",
   "familyGroupManage": "Manage",
   "familyNoneInvite": "Start your family and invite someone",
-  "familyNoneJoin": "I have an invite code"
+  "familyNoneJoin": "I have an invite code",
+  "allSectionsTitle": "All sections",
+  "sectionGroupMoney": "Money",
+  "sectionGroupKitchen": "Food",
+  "sectionGroupShopping": "Shopping",
+  "sectionGroupHealth": "Health",
+  "sectionGroupFamily": "Family",
+  "sectionGroupHome": "Home",
+  "sectionGroupCalm": "Calm",
+  "sectionGroupZad": "Zad and my account"
 }

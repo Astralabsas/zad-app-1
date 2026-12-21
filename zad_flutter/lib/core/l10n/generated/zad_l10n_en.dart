@@ -16688,4 +16688,31 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyNoneJoin => 'I have an invite code';
+
+  @override
+  String get allSectionsTitle => 'All sections';
+
+  @override
+  String get sectionGroupMoney => 'Money';
+
+  @override
+  String get sectionGroupKitchen => 'Food';
+
+  @override
+  String get sectionGroupShopping => 'Shopping';
+
+  @override
+  String get sectionGroupHealth => 'Health';
+
+  @override
+  String get sectionGroupFamily => 'Family';
+
+  @override
+  String get sectionGroupHome => 'Home';
+
+  @override
+  String get sectionGroupCalm => 'Calm';
+
+  @override
+  String get sectionGroupZad => 'Zad and my account';
 }

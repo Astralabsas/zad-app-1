@@ -42,6 +42,7 @@ import 'package:zad/features/family/presentation/family_chat_screen.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/home/application/home_campaign.dart';
 import 'package:zad/features/home/application/home_widget_controller.dart';
+import 'package:zad/features/home/presentation/all_sections_screen.dart';
 import 'package:zad/features/home/presentation/campaign_banner.dart';
 import 'package:zad/features/home/presentation/essential_permissions.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
@@ -381,6 +382,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         _show(ZadNavDestination.family);
       case 'assistant':
         await _openBrain();
+      case 'all_sections':
+        await showAllSectionsScreen(context);
       case 'deals':
         await showPlacesOffers(context, PlacesOffersSection.offers);
       case 'settings':
