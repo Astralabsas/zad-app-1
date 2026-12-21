@@ -10,7 +10,8 @@ import { type Domain } from "../_shared/or/visibilityMatrix.ts";
 import { answerFromScope, type Fact } from "../_shared/agentAsk.ts";
 import { askOwnerText, declinedText, relayAnswerText } from "../_shared/agentAskText.ts";
 import { parsePermissionReply } from "../_shared/permissionReply.ts";
-import { supabaseHandoffPort } from "./execMemberHandoff.ts";
+import { sensitiveTopic } from "./sensitiveMemory.ts";
+import { supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
 
 const DOMAINS: readonly Domain[] = ["tasks", "goals", "spending", "budget_total", "medicines", "inventory", "memory", "schedule"];
@@ -30,7 +31,12 @@ export interface AgentAskPort {
   /** تحويل مشروط من delivered: true لو الصف ده بتاعنا (الرد مرة واحدة). */
   settle(id: string, from: string, to: "done" | "declined" | "expired", payload: Record<string, unknown>): Promise<boolean>;
   notify(userId: string, title: string, body: string): Promise<void>;
+  /** B في ساعات هدوءه دلوقتي؟ */
+  quiet(userId: string, nowMs: number): Promise<boolean>;
 }
+
+/** حقائق حساسة (صحة، نفسية، دين…) عمرها ما بتتبعت لحد تاني، حتى بموافقة B على الإجابة. */
+const safeFacts = (facts: Fact[]) => facts.filter((f) => !sensitiveTopic(f.note));
 
 const domainOf = (v: unknown): Domain | null => DOMAINS.includes(String(v) as Domain) ? String(v) as Domain : null;
 
@@ -65,16 +71,19 @@ export async function execAskMemberAgent(userId: string, input: any, port: Agent
 
   const alias = b.alias ?? to;
   const fromAlias = home.sender.alias ?? "حد من العيلة";
-  const ans = answerFromScope({ fromAlias, domain, text: question }, allowed, allowed ? await port.facts(b.userId, familyId, domain, nowMs) : []);
+  const ans = answerFromScope({ fromAlias, domain, text: question }, allowed, allowed ? safeFacts(await port.facts(b.userId, familyId, domain, nowMs)) : []);
   if (ans.kind === "answer") {
     const err = await port.insert({ ...built.handoff, status: "done", payload: { ...built.handoff.payload, answer: ans.text }, done_at: new Date(nowMs).toISOString() });
     if (err) return `مقدرتش أسجّل السؤال: ${err}`;
     return `answer: ${alias} سمح بالمجال ده. الإجابة: ${ans.text}. قولها للعميل مع المصدر، وماتزودش من عندك.`;
   }
-  // الصف بيتسجّل delivered مباشرة لأن B بيتبلّغ هنا فوراً (من غير كرون).
-  const err = await port.insert({ ...built.handoff, status: "delivered", delivered_at: new Date(nowMs).toISOString() });
+  // في هدوء B الصف بيفضل pending والكرون (deliverDueHandoffs) هو اللي يوصّله بعد الهدوء؛ غير كده بيتبلّغ فوراً.
+  const quiet = await port.quiet(b.userId, nowMs);
+  const err = await port.insert(quiet
+    ? { ...built.handoff, status: "pending", payload: { ...built.handoff.payload, deliver_at: new Date(nowMs).toISOString() } }
+    : { ...built.handoff, status: "delivered", delivered_at: new Date(nowMs).toISOString() });
   if (err) return `مقدرتش أسجّل السؤال: ${err}`;
-  await port.notify(b.userId, `${fromAlias} بيسأل`, askOwnerText(fromAlias, domain, question));
+  if (!quiet) await port.notify(b.userId, `${fromAlias} بيسأل`, askOwnerText(fromAlias, domain, question));
   return `asked: ${alias} مسموحش لعقلك يرد لوحده (${ans.reason}). سألته أنا، وردّه هيوصلك لما يرد. ماتقولش إنه رد.`;
 }
 
@@ -101,7 +110,7 @@ export async function execAnswerMemberAgent(userId: string, input: any, port: Ag
   }
   // allow: B سمح بإجابة واحدة بنفسه، فالمعلومات من عنده هو من غير فحص الإذن العام.
   const domain = domainOf(row.payload.domain) ?? "memory";
-  const ans = answerFromScope({ fromAlias: who, domain, text: row.payload.question ?? "" }, true, await port.facts(userId, row.family_id, domain, nowMs));
+  const ans = answerFromScope({ fromAlias: who, domain, text: row.payload.question ?? "" }, true, safeFacts(await port.facts(userId, row.family_id, domain, nowMs)));
   const text = ans.kind === "answer" ? ans.text : "معنديش معلومة عن ده";
   if (!await port.settle(id, "delivered", "done", { ...row.payload, answer: text })) return "السؤال ده اتقفل قبل كده.";
   await port.notify(row.from_user_id, `${who} ردّ`, relayAnswerText(who, text));
@@ -139,6 +148,7 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       const { data } = await sb.from("zad_agent_handoffs").update({ status: to, payload }).eq("id", id).eq("status", from).select("id");
       return (data ?? []).length === 1;
     },
+    async quiet(userId, nowMs) { return (await supabaseDeliveryPort(sb).recipientClock(userId)).quiet(nowMs); },
     async notify(userId, title, body) {
       await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }).catch(() => {});
       await pushToTelegram(userId, title, body).catch(() => {});

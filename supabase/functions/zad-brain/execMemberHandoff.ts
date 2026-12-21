@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type AgentHandoffRecord, buildCaretakerBindQuestion, buildMemberAgentHandoff, familyMeshEnabled, type HandoffDomain, isMinorMeshMember, type MeshMember } from "../_shared/familyAgentMesh.ts";
 import { expiryStep } from "../_shared/errandExpiry.ts";
+import { askOwnerText } from "../_shared/agentAskText.ts";
 import { errandNotice } from "../_shared/errandNotice.ts";
 import { errandOutcomes } from "../_shared/errandOutcomes.ts";
 import { ERRAND_ASK, pickRunner } from "../_shared/errandWhy.ts";
@@ -284,7 +285,7 @@ export async function appointmentBindOffer(
 
 export interface DueHandoff {
   id: string; from_user_id: string; to_user_id: string; created_at: string;
-  respects_quiet_hours: boolean; handoff_kind?: string; payload: { message?: string; deliver_at?: string | null; scheduled_at?: string | null; child_name?: string };
+  respects_quiet_hours: boolean; handoff_kind?: string; payload: { message?: string; domain?: string; deliver_at?: string | null; scheduled_at?: string | null; child_name?: string };
 }
 
 export interface HandoffDeliveryPort {
@@ -336,6 +337,8 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
         ? await port.send(h.to_user_id, `${from ?? "الوالد التاني"}${child ? ` — عن ${child}` : ""}`, body)
         : isAlarm
         ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} عايز يظبط لك منبه`, `${body}. رد على زاد بنعم أو لأ: مش هيتظبط من غير موافقتك.`)
+        : h.handoff_kind === "agent_ask"
+        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} بيسأل`, askOwnerText(from ?? "", String(h.payload?.domain ?? ""), text))
         : isErrand
         ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} محتاج منك حاجة`, `${body}. رد على زاد: هتقدر؟`, h.id)
         : await port.send(h.to_user_id, from ? `تذكير من ${from}` : "تذكير من العيلة", body);
@@ -353,8 +356,8 @@ export function supabaseDeliveryPort(sb: SupabaseClient): HandoffDeliveryPort {
   return {
     async pending(limit, nowIso) {
       const kinds = nativeAlarmEnabled()
-        ? ["reminder", "calm_relay", "coparent_sync", "alarm_request", "errand"]
-        : ["reminder", "calm_relay", "coparent_sync", "errand"];
+        ? ["reminder", "calm_relay", "coparent_sync", "alarm_request", "errand", "agent_ask"]
+        : ["reminder", "calm_relay", "coparent_sync", "errand", "agent_ask"];
       const { data } = await sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,created_at,respects_quiet_hours,handoff_kind,payload")
         .eq("status", "pending").in("handoff_kind", kinds)
         // المستحق بس: تذكيرات الشهر الجاي ماتاخدش مكان اللي ميعاده دلوقتي. deliver_at مكتوب UTC بنفس الصيغة (toISOString).

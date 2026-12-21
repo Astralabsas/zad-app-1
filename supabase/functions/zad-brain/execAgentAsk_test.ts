@@ -8,7 +8,7 @@ const mem = (userId: string, alias: string, role: string, memberKind: MeshMember
   ({ userId, memberId: userId, alias, role, chatId: null, familyId: "f", memberKind, birthYear: null });
 const MUM = mem("mum", "ماما", "member"), SON = mem("son", "عمر", "member", "child"), DAD = mem("dad", "أحمد", "member"), SARA = mem("s1", "سارة", "member"), SARA2 = mem("s2", "سارة", "member");
 
-function port(opts: { from: MeshMember; members: MeshMember[]; can?: (id: string, d: string) => boolean; minor?: string[]; facts?: Record<string, string[]>; rows?: AskRow[] }) {
+function port(opts: { from: MeshMember; members: MeshMember[]; can?: (id: string, d: string) => boolean; minor?: string[]; facts?: Record<string, string[]>; rows?: AskRow[]; quiet?: boolean }) {
   const log = { inserted: [] as Record<string, unknown>[], notes: [] as Array<[string, string]>, settled: [] as unknown[] };
   const p: AgentAskPort = {
     household: async () => ({ sender: { ...opts.from, familyId: "f" }, members: opts.members }),
@@ -21,6 +21,7 @@ function port(opts: { from: MeshMember; members: MeshMember[]; can?: (id: string
     insert: async (r) => (log.inserted.push(r), null),
     get: async (id) => opts.rows?.find((r) => r.id === id) ?? null,
     settle: async (_i, _f, to, payload) => (log.settled.push([to, payload]), true),
+    quiet: async () => opts.quiet === true,
     notify: async (u, _t, b) => { log.notes.push([u, b]); },
   };
   return { p, log };
@@ -93,5 +94,19 @@ Deno.test("answer: someone else's ask, a closed ask, and an expired ask are all 
   assertStringIncludes(await execAnswerMemberAgent("mum", { handoff_id: "h2", reply: "ايوه" }, p), "اتقفل");
   assertStringIncludes(await execAnswerMemberAgent("mum", { handoff_id: "h3", reply: "ايوه" }, p), "انتهى");
   assertEquals((log.settled[0] as [string])[0], "expired");
+  assertEquals(log.notes, []);
+});
+
+Deno.test("answer: a sensitive note of B never reaches A even on allow", async () => {
+  const { p, log } = port({ from: MUM, members: [DAD], facts: { mum: ["عندها اكتئاب وبتاخد علاج نفسي"] }, rows: [row({ payload: { question: "q", domain: "memory" } })] });
+  await execAnswerMemberAgent("mum", { handoff_id: "h1", reply: "ايوه" }, p);
+  assertEquals(log.notes[0][1].includes("اكتئاب"), false);
+  assertStringIncludes(log.notes[0][1], "معنديش");
+});
+
+Deno.test("ask: B in quiet hours -> row stays pending, no push now", async () => {
+  const { p, log } = port({ from: DAD, members: [MUM], can: () => false, quiet: true });
+  assertStringIncludes(await execAskMemberAgent("dad", { to: "ماما", domain: "memory", question: "x" }, p), "asked:");
+  assertEquals(log.inserted[0].status, "pending");
   assertEquals(log.notes, []);
 });
