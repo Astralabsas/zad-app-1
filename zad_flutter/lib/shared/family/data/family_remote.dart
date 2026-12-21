@@ -47,6 +47,12 @@ abstract interface class FamilyRemote {
   /// Changes a member's role.
   Future<void> setRole({required String memberId, required String role});
 
+  /// `zad_set_child_mode`.
+  Future<Map<String, dynamic>> setChildMode({
+    required String memberId,
+    required bool on,
+  });
+
   /// Deletes a membership row — leaving, or an admin removing someone.
   Future<void> removeMember(String memberId);
 
@@ -71,7 +77,7 @@ class SupabaseFamilyRemote implements FamilyRemote {
   static const String _memberColumns =
       'id, user_id, role, alias, family_id, balance, savings_goal, '
       'daily_limit, weekly_limit, last_seen_at, avatar_emoji, '
-      'invited_by, member_kind, birth_year';
+      'invited_by, member_kind, birth_year, child_mode';
 
   @override
   Future<Map<String, dynamic>?> fetchMyMembership({required String userId}) =>
@@ -143,6 +149,15 @@ class SupabaseFamilyRemote implements FamilyRemote {
           .from(_members)
           .update(<String, dynamic>{'role': role})
           .eq('id', memberId);
+
+  @override
+  Future<Map<String, dynamic>> setChildMode({
+    required String memberId,
+    required bool on,
+  }) => _rpc('zad_set_child_mode', <String, dynamic>{
+    'p_member': memberId,
+    'p_on': on,
+  });
 
   @override
   Future<void> removeMember(String memberId) =>

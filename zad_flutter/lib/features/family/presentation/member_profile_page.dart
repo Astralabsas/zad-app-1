@@ -651,6 +651,16 @@ class _About extends ConsumerWidget {
                       ),
                   ],
                 ),
+                Row(
+                  children: <Widget>[
+                    Expanded(child: Text(l.profileChildModeTitle)),
+                    Switch(
+                      value: member.childMode,
+                      onChanged: (on) =>
+                          unawaited(_setChildMode(context, ref, on)),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: ZadSpacing.md),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
@@ -666,6 +676,20 @@ class _About extends ConsumerWidget {
           ),
       ],
     );
+  }
+
+  Future<void> _setChildMode(
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final controller = ref.read(familyControllerProvider.notifier);
+    if (await controller.setChildMode(member, on: on)) return;
+    final failure = ref.read(familyControllerProvider).failure;
+    if (failure != null) {
+      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+    }
   }
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {

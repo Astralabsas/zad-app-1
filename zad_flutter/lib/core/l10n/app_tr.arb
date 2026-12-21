@@ -2568,6 +2568,7 @@
   "profileEdit": "Düzenle",
   "profileDaily": "Günlük",
   "profileWeekly": "Haftalık",
+  "profileChildModeTitle": "Çocuk modu",
   "profileRoleTitle": "Ailedeki rolü",
   "profileRemove": "Aileden çıkar",
   "profileRemoveAsk": "{name} aileden çıkarılsın mı?",

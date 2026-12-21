@@ -9384,6 +9384,9 @@ class ZadL10nEn extends ZadL10n {
   String get profileWeekly => 'Weekly';
 
   @override
+  String get profileChildModeTitle => 'Child mode';
+
+  @override
   String get profileRoleTitle => 'Role in the family';
 
   @override

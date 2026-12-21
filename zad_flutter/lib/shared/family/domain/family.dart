@@ -54,6 +54,7 @@ class FamilyMember {
     this.invitedBy,
     this.memberKind,
     this.birthYear,
+    this.childMode = false,
   });
 
   /// Reads a `family_members` row.
@@ -74,6 +75,7 @@ class FamilyMember {
     invitedBy: json['invited_by'] as String?,
     memberKind: json['member_kind'] as String?,
     birthYear: (json['birth_year'] as num?)?.toInt(),
+    childMode: json['child_mode'] == true,
   );
 
   /// The row id.
@@ -87,6 +89,9 @@ class FamilyMember {
 
   /// Year of birth, when somebody said.
   final int? birthYear;
+
+  /// Child Mode, switched on only by an admin (`zad_set_child_mode`).
+  final bool childMode;
 
   /// The account.
   final String userId;
@@ -135,6 +140,7 @@ class FamilyMember {
     'invited_by': invitedBy,
     'member_kind': memberKind,
     'birth_year': birthYear,
+    'child_mode': childMode,
   };
 }
 
@@ -203,6 +209,9 @@ enum FamilyFailure {
   /// Something only an admin may do.
   notAllowed('ده للمسؤول بس.'),
 
+  /// A grown-up's Child Mode that only they can agree to.
+  needsConsent('الشخص ده بالغ، ولازم هو نفسه يوافق على وضع الطفل.'),
+
   /// No network — joining is the server checking a code, it cannot wait.
   offline('محتاج نت عشان ده.'),
 
@@ -221,6 +230,7 @@ enum FamilyFailure {
     'already_in_family' => alreadyInFamily,
     'last_admin' => lastAdmin,
     'not_an_admin' => notAllowed,
+    'needs_consent' => needsConsent,
     _ => unknown,
   };
 }

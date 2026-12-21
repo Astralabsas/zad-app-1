@@ -66,6 +66,16 @@ class _Family extends FamilyController {
   Future<void> refresh() async {}
 }
 
+final List<(String, bool)> childModeCalls = <(String, bool)>[];
+
+class _AdminFamily extends _Family {
+  @override
+  Future<bool> setChildMode(FamilyMember member, {required bool on}) async {
+    childModeCalls.add((member.id, on));
+    return true;
+  }
+}
+
 class _Life extends FamilyLifeController {
   @override
   FamilyLifeView build() => const FamilyLifeView(
@@ -116,6 +126,7 @@ void main() {
     String memberId, {
     Size size = const Size(360, 800),
     FamilyMemberScores scores = _scores,
+    bool viewerIsAdmin = true,
   }) async {
     await loadZadFonts();
     tester.view
@@ -126,7 +137,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
-          familyControllerProvider.overrideWith(_Family.new),
+          familyControllerProvider.overrideWith(_AdminFamily.new),
           familyLifeControllerProvider.overrideWith(_Life.new),
           familyMemberScoresProvider.overrideWith((_) async => scores),
           supabaseClientProvider.overrideWithValue(quietSupabase),
@@ -146,7 +157,7 @@ void main() {
           ),
           home: MemberProfilePage(
             memberId: memberId,
-            viewerIsAdmin: true,
+            viewerIsAdmin: viewerIsAdmin,
             viewerIsAdult: true,
             viewerUserId: 'me',
             showFinancials: false,
@@ -176,6 +187,27 @@ void main() {
     expect(find.textContaining('777'), findsNothing);
     expect(find.textContaining('5000'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('child mode switch: admin sees it and it calls the door', (
+    tester,
+  ) async {
+    childModeCalls.clear();
+    await open(tester, 'm3', size: const Size(360, 2400));
+    await tester.tap(find.byKey(const ValueKey<String>('profile-tab-2')));
+    await tester.pump(const Duration(milliseconds: 400));
+    final sw = find.byType(Switch);
+    expect(sw, findsOneWidget);
+    await tester.tap(sw);
+    await tester.pump();
+    expect(childModeCalls, <(String, bool)>[('m3', true)]);
+  });
+
+  testWidgets('child mode switch: a non-admin does not see it', (tester) async {
+    await open(tester, 'm3', viewerIsAdmin: false);
+    await tester.tap(find.byKey(const ValueKey<String>('profile-tab-2')));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(Switch), findsNothing);
   });
 
   testWidgets('a member the server could not score shows a dash, not zero', (

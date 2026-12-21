@@ -123,6 +123,18 @@ class _Server implements FamilyRemote {
   }
 
   @override
+  Future<Map<String, dynamic>> setChildMode({
+    required String memberId,
+    required bool on,
+  }) async {
+    if (members[memberId]?['birth_year'] == 1980 && on) {
+      return <String, dynamic>{'ok': false, 'reason': 'needs_consent'};
+    }
+    members[memberId]?['child_mode'] = on;
+    return <String, dynamic>{'ok': true, 'child_mode': on};
+  }
+
+  @override
   Future<Map<String, dynamic>> rotateInviteCode() async => <String, dynamic>{
     'ok': false,
     'reason': 'not_an_admin',
@@ -282,6 +294,31 @@ void main() {
     expect(
       await failureOf(() => repo.setRole(kid, FamilyRole.child)),
       FamilyFailure.notAllowed,
+    );
+  });
+
+  test('child mode: on for a kid, needs_consent for a known adult', () async {
+    server
+      ..seedFamily('f1', <(String, String)>[
+        ('me', 'admin'),
+        ('kid', 'member'),
+        ('dad', 'member'),
+      ])
+      ..members.values.firstWhere((m) => m['user_id'] == 'dad')['birth_year'] =
+          1980;
+    final family = (await repo.refresh() as InFamily).family;
+    final kid = family.members.firstWhere((m) => m.userId == 'kid');
+    final dad = family.members.firstWhere((m) => m.userId == 'dad');
+    expect(kid.childMode, isFalse);
+
+    final after = await repo.setChildMode(kid, on: true);
+    expect(
+      after.members.firstWhere((m) => m.userId == 'kid').childMode,
+      isTrue,
+    );
+    expect(
+      await failureOf(() => repo.setChildMode(dad, on: true)),
+      FamilyFailure.needsConsent,
     );
   });
 

@@ -9346,6 +9346,9 @@ class ZadL10nTr extends ZadL10n {
   String get profileWeekly => 'Haftalık';
 
   @override
+  String get profileChildModeTitle => 'Çocuk modu';
+
+  @override
   String get profileRoleTitle => 'Ailedeki rolü';
 
   @override

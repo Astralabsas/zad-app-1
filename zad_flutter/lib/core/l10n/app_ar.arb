@@ -8500,6 +8500,7 @@
   "profileEdit": "تعديل",
   "profileDaily": "اليومي",
   "profileWeekly": "الأسبوعي",
+  "profileChildModeTitle": "وضع الطفل",
   "profileRoleTitle": "الدور في العيلة",
   "profileRemove": "شيله من العيلة",
   "profileRemoveAsk": "تشيل {name} من العيلة؟",

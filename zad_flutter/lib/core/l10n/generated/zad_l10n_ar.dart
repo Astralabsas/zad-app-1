@@ -9247,6 +9247,9 @@ class ZadL10nAr extends ZadL10n {
   String get profileWeekly => 'الأسبوعي';
 
   @override
+  String get profileChildModeTitle => 'وضع الطفل';
+
+  @override
   String get profileRoleTitle => 'الدور في العيلة';
 
   @override

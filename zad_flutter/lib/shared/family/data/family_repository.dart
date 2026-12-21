@@ -185,6 +185,21 @@ class FamilyRepository {
     return (after as InFamily).family;
   }
 
+  /// Turns Child Mode on or off for [member]. Admins only; a grown-up's own
+  /// consent is needed to switch it on (`needs_consent`).
+  Future<Family> setChildMode(FamilyMember member, {required bool on}) async {
+    final result = await _guard(
+      () => _remote.setChildMode(memberId: member.id, on: on),
+    );
+    if (result['ok'] != true) {
+      throw FamilyException(
+        FamilyFailure.fromReason(result['reason'] as String?),
+      );
+    }
+    final after = await _guard(refresh);
+    return (after as InFamily).family;
+  }
+
   /// Gives [member] a new name and picture — the member's own, or an
   /// admin's for anyone. Read back, because a refused update says nothing.
   Future<Family> updateIdentity(
