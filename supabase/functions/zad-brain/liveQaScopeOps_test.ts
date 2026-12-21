@@ -76,3 +76,10 @@ Deno.test("money note is read from a remind_member result", async () => {
   assertEquals(moneyNoteIn(r), "المبلغ 120 جنيه (فوق الحد): الصرف مستني موافقة صاحب فلوس البيت قبل ما يتدفع.");
   assertEquals(moneyNoteIn("scheduled: طلب «لبن» اتبعت"), undefined);
 });
+
+Deno.test("«جهّز خطة العيد» is forced to plan_occasion; a birthday or a question is not", () => {
+  assertEquals(forcedIntentTool("جهّزلنا خطة العيد (عيد الفطر) ووزّع المهام على اللي مسؤول عن كل حاجة في البيت", []), "plan_occasion");
+  assertEquals(forcedIntentTool("اعمل خطة مناسبة العيد للبيت بميزانية 3000 جنيه وابعت كل مهمة لصاحبها", []), "plan_occasion");
+  assertEquals(forcedIntentTool("جهز عيد ميلاد أحمد", []), null);
+  assertEquals(forcedIntentTool("العيد امتى؟", []), null);
+});

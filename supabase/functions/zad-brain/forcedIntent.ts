@@ -7,6 +7,7 @@
 // بأداة add_appointment بس والنداء إجباري. الأداة نفسها بتتحقق من الوقت (validateTool) زي أي نداء.
 
 import { ERRAND_SOMEONE } from "../_shared/errandWhy.ts";
+import { occasionKindFrom } from "./occasionOps.ts";
 
 const normalize = (text: string) =>
   text.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
@@ -37,6 +38,7 @@ export const FORCED_REPLIES = {
   relay_to_partner: "وصّلت الرسالة.",
   remind_member: "تمام، بعت الطلب لأهل البيت.",
   remember: "تمام، حفظتها.",
+  plan_occasion: "",
 } as const;
 export type ForcedTool = keyof typeof FORCED_REPLIES;
 
@@ -59,6 +61,7 @@ function relayHasText(message: string): boolean {
 }
 
 /** «افتكر إن اسم قطتي…»: الموديل كان بيرد «عدلتها وسجلت» من غير remember (فحص الإنتاج ٢١/١٢، والأم جوه عيلة). */
+const OCCASION_PLAN_ASK = /(جهز|نجهز|خطه|خطط|نخطط|رتب|نرتب|وزع|استعد|نستعد)/;
 const REMEMBER_REQUEST = /^(لو سمحت\s+)?(افتكر|احفظ|خلي في بالك|خليك فاكر)(ي)?\s+(ان|اني|انه|انها)\s/;
 
 /**
@@ -69,6 +72,8 @@ export function forcedIntentTool(message: string, hints: readonly string[]): For
   if (wantsForcedReminder(message)) return "add_appointment";
   const r = normalize(message ?? "").trim();
   if (r.length <= 300 && !/[؟?]/.test(r) && REMEMBER_REQUEST.test(r)) return "remember";
+  // «جهّزلنا خطة العيد ووزّع المهام»: الموديل رد «بعت لكل واحد» من غير plan_occasion (فحص الإنتاج ٢١/١٢).
+  if (r.length <= 300 && OCCASION_PLAN_ASK.test(r) && occasionKindFrom(r)) return "plan_occasion";
   if (hints.includes("relay_to_partner") && relayHasText(message)) return "relay_to_partner";
   const m = normalize(message ?? "").trim();
   // «محتاجين لبن، حد يجيبه وهو راجع»: الموديل كان بيرد بكلام أو يضيف للقايمة، والطلب ماكانش بيوصل لحد (تست الإنتاج ٢١/١٢).
