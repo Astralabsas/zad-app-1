@@ -1,7 +1,7 @@
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { MeshMember } from "../_shared/familyAgentMesh.ts";
 import type { FamilyScope } from "../_shared/familyScope.ts";
-import { type AgentAskPort, type AskRow, execAnswerMemberAgent, execAskMemberAgent } from "./execAgentAsk.ts";
+import { type AgentAskPort, type AskRow, execAnswerMemberAgent, execAskMemberAgent, supabaseAgentAskPort } from "./execAgentAsk.ts";
 
 Deno.env.set("ZAD_FAMILY_MESH", "1");
 const mem = (userId: string, alias: string, role: string, memberKind: MeshMember["memberKind"] = "parent"): MeshMember =>
@@ -109,4 +109,12 @@ Deno.test("ask: B in quiet hours -> row stays pending, no push now", async () =>
   assertStringIncludes(await execAskMemberAgent("dad", { to: "ماما", domain: "memory", question: "x" }, p), "asked:");
   assertEquals(log.inserted[0].status, "pending");
   assertEquals(log.notes, []);
+});
+
+Deno.test("schedule facts come from appointmentFacts (Cairo wording, 3 max)", async () => {
+  const NOW = Date.parse("2026-12-19T10:00:00Z");
+  const rows = [{ title: "دكتور", starts_at: "2026-12-20T12:00:00Z" }];
+  const q: any = { select: () => q, eq: () => q, gte: () => q, lte: () => q, order: () => q, limit: () => Promise.resolve({ data: rows, error: null }) };
+  const facts = await supabaseAgentAskPort({ from: () => q } as any).facts("u", "f", "schedule", NOW);
+  assertEquals(facts, [{ note: "دكتور يوم 20/12 الساعة 14:00", source: "مواعيده", at: "2026-12-20T12:00:00Z" }]);
 });
