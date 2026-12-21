@@ -16713,17 +16713,17 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String errandHeadroomLeft(String after, String currency, int days) {
-    return 'بعد الشرا يفضل $after $currency لـ$days يوم';
+    return 'Bundan sonra $days gün için $after $currency kalıyor';
   }
 
   @override
   String errandHeadroomLeftNoDays(String after, String currency) {
-    return 'بعد الشرا يفضل $after $currency';
+    return 'Bundan sonra $after $currency kalıyor';
   }
 
   @override
   String errandHeadroomOver(String over, String currency) {
-    return 'المبلغ ده أكتر من المتاح بـ$over $currency';
+    return 'Bu, mevcut tutardan $over $currency fazla';
   }
 
   @override

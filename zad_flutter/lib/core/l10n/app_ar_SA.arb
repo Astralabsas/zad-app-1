@@ -1,4 +1,5 @@
 {
+  "errandHeadroomOver": "المبلغ هذا أكثر من المتاح بـ{over} {currency}",
   "@@locale": "ar_SA",
   "purchaseOtherAccount": "فيه عملية شراء من Google Play تمت من حساب زاد ثاني. ادخل بالحساب اللي دفعت منه عشان تتفعّل.",
   "splashSlogan": "تدبير ذكي لبيت هادئ",

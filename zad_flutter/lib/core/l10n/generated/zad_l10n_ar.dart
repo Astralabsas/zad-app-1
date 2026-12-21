@@ -24353,6 +24353,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String get errandDecline => 'ما أقدر';
 
   @override
+  String errandHeadroomOver(String over, String currency) {
+    return 'المبلغ هذا أكثر من المتاح بـ$over $currency';
+  }
+
+  @override
   String get errandFailed => 'ما صار، جرّب مرة ثانية';
 
   @override
