@@ -14,6 +14,7 @@ import 'package:zad/core/generated/zad_views.g.dart'
     show ZadHomeView, ZadHouseView, ZadMoneyView;
 import 'package:zad/shared/worlds/domain/family_home.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/domain/today_view.dart';
 import 'package:zad/shared/worlds/domain/world_view.dart';
 
 /// Calls one RPC and returns its JSON.
@@ -222,3 +223,12 @@ void refreshWorldViewsRef(Ref ref) {
     ref.invalidate(familyMoneyViewProvider);
   }
 }
+
+/// `zad_view_today()`: the server's ranking for Home; empty on any failure.
+final FutureProvider<List<TodayCard>> todayViewProvider =
+    FutureProvider.autoDispose<List<TodayCard>>((ref) async {
+      final raw = await ref
+          .watch(worldViewsRepositoryProvider)
+          .fetch('zad_view_today');
+      return parseTodayView(raw);
+    });

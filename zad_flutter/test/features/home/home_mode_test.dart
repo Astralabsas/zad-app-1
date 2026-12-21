@@ -48,10 +48,8 @@ class _Mem extends HomeModeSuggested {
 
 class _IntroMemory extends MemoryController {
   @override
-  MemoryView build() => const MemoryView(
-    snapshot: MemorySnapshot(),
-    hasFetched: true,
-  );
+  MemoryView build() =>
+      const MemoryView(snapshot: MemorySnapshot(), hasFetched: true);
 
   @override
   Future<void> refresh() async {}
@@ -102,15 +100,12 @@ void main() {
 
   group('rankSmartHomeGroups', () {
     test('uses deterministic fallback when no signals or opens exist', () {
-      expect(
-        rankSmartHomeGroups(),
-        const <HomeBlockGroup>[
-          HomeBlockGroup.urgent,
-          HomeBlockGroup.today,
-          HomeBlockGroup.money,
-          HomeBlockGroup.worlds,
-        ],
-      );
+      expect(rankSmartHomeGroups(), const <HomeBlockGroup>[
+        HomeBlockGroup.urgent,
+        HomeBlockGroup.today,
+        HomeBlockGroup.money,
+        HomeBlockGroup.worlds,
+      ]);
     });
 
     test('puts urgent first when money threat is DANGER or OVER', () {
@@ -126,29 +121,30 @@ void main() {
     test(
       'puts urgent first when medicines are low or critical items exist',
       () {
-      expect(
-        rankSmartHomeGroups(
-          signals: const HomeSignals(
-            threat: 'SAFE',
-            medicinesLow: <LowMedicine>[(name: 'Panadol', days: 2)],
+        expect(
+          rankSmartHomeGroups(
+            signals: const HomeSignals(
+              threat: 'SAFE',
+              medicinesLow: <LowMedicine>[(name: 'Panadol', days: 2)],
+            ),
+            screenOpens: const <String, int>{'budget': 9},
           ),
-          screenOpens: const <String, int>{'budget': 9},
-        ),
-        const <HomeBlockGroup>[
+          const <HomeBlockGroup>[
+            HomeBlockGroup.urgent,
+            HomeBlockGroup.money,
+            HomeBlockGroup.today,
+            HomeBlockGroup.worlds,
+          ],
+        );
+        expect(
+          rankSmartHomeGroups(
+            hasCriticalItems: true,
+            screenOpens: const <String, int>{'budget': 1},
+          ).first,
           HomeBlockGroup.urgent,
-          HomeBlockGroup.money,
-          HomeBlockGroup.today,
-          HomeBlockGroup.worlds,
-        ],
-      );
-      expect(
-        rankSmartHomeGroups(
-          hasCriticalItems: true,
-          screenOpens: const <String, int>{'budget': 1},
-        ).first,
-        HomeBlockGroup.urgent,
-      );
-    });
+        );
+      },
+    );
 
     test('prioritizes by screenOpens and WATCH signal when not urgent', () {
       expect(
@@ -165,9 +161,7 @@ void main() {
       );
 
       expect(
-        rankSmartHomeGroups(
-          signals: const HomeSignals(threat: 'WATCH'),
-        ),
+        rankSmartHomeGroups(signals: const HomeSignals(threat: 'WATCH')),
         const <HomeBlockGroup>[
           HomeBlockGroup.money,
           HomeBlockGroup.today,
@@ -223,61 +217,62 @@ void main() {
   testWidgets(
     'IntroduceYourselfScreen suggests Simple for grandparent without locking',
     (tester) async {
-    final container = ProviderContainer(
-      overrides: [
-        memoryControllerProvider.overrideWith(_IntroMemory.new),
-        profileControllerProvider.overrideWith(_IntroProfile.new),
-        firstStepsControllerProvider.overrideWith(_IntroSteps.new),
-      ],
-    );
-    addTearDown(container.dispose);
+      final container = ProviderContainer(
+        overrides: [
+          memoryControllerProvider.overrideWith(_IntroMemory.new),
+          profileControllerProvider.overrideWith(_IntroProfile.new),
+          firstStepsControllerProvider.overrideWith(_IntroSteps.new),
+        ],
+      );
+      addTearDown(container.dispose);
 
-    tester.view
-      ..physicalSize = const Size(1080, 5200)
-      ..devicePixelRatio = 2.5;
-    addTearDown(tester.view.reset);
+      tester.view
+        ..physicalSize = const Size(1080, 5200)
+        ..devicePixelRatio = 2.5;
+      addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(
-          locale: Locale('ar'),
-          supportedLocales: ZadL10n.supportedLocales,
-          localizationsDelegates: ZadL10n.localizationsDelegates,
-          home: IntroduceYourselfScreen(),
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            locale: Locale('ar'),
+            supportedLocales: ZadL10n.supportedLocales,
+            localizationsDelegates: ZadL10n.localizationsDelegates,
+            home: IntroduceYourselfScreen(),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const ValueKey<String>('intro-simple-mode-hint')),
-      findsNothing,
-    );
+      expect(
+        find.byKey(const ValueKey<String>('intro-simple-mode-hint')),
+        findsNothing,
+      );
 
-    await tester.tap(find.text('جد/جدة'));
-    await tester.pump();
-    expect(
-      find.byKey(const ValueKey<String>('intro-simple-mode-hint')),
-      findsOneWidget,
-    );
-    expect(container.read(homeModeProvider), HomeMode.current);
+      await tester.tap(find.text('جد/جدة'));
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey<String>('intro-simple-mode-hint')),
+        findsOneWidget,
+      );
+      expect(container.read(homeModeProvider), HomeMode.current);
 
-    await tester.tap(find.byKey(const ValueKey<String>('intro-simple-try')));
-    await tester.pump();
-    expect(container.read(homeModeProvider), HomeMode.simple);
+      await tester.tap(find.byKey(const ValueKey<String>('intro-simple-try')));
+      await tester.pump();
+      expect(container.read(homeModeProvider), HomeMode.simple);
 
-    // User can still switch away immediately.
-    await tester.tap(find.byKey(const ValueKey<String>('intro-simple-keep')));
-    await tester.pump();
-    expect(container.read(homeModeProvider), HomeMode.current);
+      // User can still switch away immediately.
+      await tester.tap(find.byKey(const ValueKey<String>('intro-simple-keep')));
+      await tester.pump();
+      expect(container.read(homeModeProvider), HomeMode.current);
 
-    // Picking a different role hides the grandparent hint.
-    await tester.tap(find.text('أب'));
-    await tester.pump();
-    expect(
-      find.byKey(const ValueKey<String>('intro-simple-mode-hint')),
-      findsNothing,
-    );
-  });
+      // Picking a different role hides the grandparent hint.
+      await tester.tap(find.text('أب'));
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey<String>('intro-simple-mode-hint')),
+        findsNothing,
+      );
+    },
+  );
 }
