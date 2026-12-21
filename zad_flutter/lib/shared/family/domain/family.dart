@@ -210,7 +210,7 @@ enum FamilyFailure {
   notAllowed('ده للمسؤول بس.'),
 
   /// A grown-up's Child Mode that only they can agree to.
-  needsConsent('الشخص ده بالغ، ولازم هو نفسه يوافق على وضع الطفل.'),
+  needsConsent(''), // shown through l10n: profileChildModeNeedsConsent
 
   /// No network — joining is the server checking a code, it cannot wait.
   offline('محتاج نت عشان ده.'),

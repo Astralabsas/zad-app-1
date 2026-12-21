@@ -15412,6 +15412,12 @@ abstract class ZadL10n {
   /// **'وضع الطفل'**
   String get profileChildModeTitle;
 
+  /// No description provided for @profileChildModeNeedsConsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشخص ده بالغ، ولازم هو نفسه يوافق على وضع الطفل.'**
+  String get profileChildModeNeedsConsent;
+
   /// No description provided for @profileRoleTitle.
   ///
   /// In ar, this message translates to:

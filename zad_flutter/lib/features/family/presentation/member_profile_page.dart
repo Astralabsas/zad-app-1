@@ -684,11 +684,15 @@ class _About extends ConsumerWidget {
     bool on,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final consentText = context.l10n.profileChildModeNeedsConsent;
     final controller = ref.read(familyControllerProvider.notifier);
     if (await controller.setChildMode(member, on: on)) return;
     final failure = ref.read(familyControllerProvider).failure;
     if (failure != null) {
-      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+      final text = failure == FamilyFailure.needsConsent
+          ? consentText
+          : failure.message;
+      messenger.showSnackBar(SnackBar(content: Text(text)));
     }
   }
 

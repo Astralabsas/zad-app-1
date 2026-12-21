@@ -9250,6 +9250,10 @@ class ZadL10nAr extends ZadL10n {
   String get profileChildModeTitle => 'وضع الطفل';
 
   @override
+  String get profileChildModeNeedsConsent =>
+      'الشخص ده بالغ، ولازم هو نفسه يوافق على وضع الطفل.';
+
+  @override
   String get profileRoleTitle => 'الدور في العيلة';
 
   @override
