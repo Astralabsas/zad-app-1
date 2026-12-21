@@ -30,6 +30,8 @@ const CASCADE_ON_LIVE: string[] = [
 const KEPT: Record<string, string> = {
   "zad_agent_handoffs.approved_by": "set null: الطلب بتاع المرسل والمنفّذ، والموافق بيتشال اسمه بس",
   "zad_family_responsibilities.granted_by": "set null: المسؤولية بتاعة صاحبها، واللي إدّاهاله بيتشال اسمه بس",
+  "zad_agent_handoffs.paid_by": "set null: الشرا متسجّل في دفتر صاحبه، والطلب بيفضل للمرسل والمنفّذ",
+  "zad_agent_handoffs.for_user": "set null: المستفيد بيتشال اسمه بس، والطلب بيفضل للمرسل والمنفّذ",
   "family_chores.assigned_to": "مهامه بتتمسح بالـid (v_chores = assigned_to من صفوف عضويته)",
   "zad_bandit_shown.member_id": "الصف بيتمسح بـuser_id",
   "zad_bandit_state.member_id": "الصف بيتمسح بـuser_id",

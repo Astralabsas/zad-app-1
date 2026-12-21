@@ -4,7 +4,9 @@
 --   pending ⇒ delivered ⇒ accepted ⇒ done
 --                       ⇘ declined (ويتحوّل لحد تاني لو ينفع، صف جديد pending)
 --   accepted ⇒ awaiting_approval (فلوس البيت فوق حد المنفّذ) ⇒ done | approval_declined ⇒ done (من جيبه)
---   expired من الكرون زي الأول.
+--   pending|delivered ⇒ expired (محدش رد، zad_errand_expire_service) ويتحوّل زي الرفض.
+--   accepted ⇒ alt_proposed (المنتج مش موجود وفيه بديل) ⇒ alt_accepted (اللي طلب وافق) ⇒ done | unavailable
+--   accepted ⇒ unavailable (مش موجود ومفيش بديل).
 --
 -- المبادئ (قرار المالك ٢١/١٢):
 --   * الصلاحية على فلوس البيت «مسؤولية» صريحة في zad_family_responsibilities، مش دور ولا صلة قرابة.
@@ -17,8 +19,10 @@
 --   * كل انتقال حالة بيتسجّل في zad_errand_log (تريجر)، أياً كان مين كتب.
 --   * القاصر (zad_handoff_is_minor) مايمسكش فلوس البيت ومايتحوّلّوش طلب.
 --
--- الرجوع: drop function zad_errand_answer, zad_errand_done, zad_errand_approve, zad_errand_inbox,
---   zad_responsibility_set, zad_holds_responsibility; drop table zad_errand_log, zad_family_responsibilities;
+-- الرجوع: drop function zad_errand_answer[_impl|_service], zad_errand_reroute, zad_errand_expire_service,
+--   zad_errand_unavailable, zad_errand_alt_answer, zad_errand_done, zad_errand_record, zad_errand_approve,
+--   zad_errand_inbox, zad_responsibility_set, zad_responsibility_consent, zad_holds_responsibility[_for];
+--   drop table zad_errand_log, zad_family_responsibilities;
 --   رجّع شرط الحالة من 20261233060000؛ والأعمدة الجديدة على zad_agent_handoffs تفضل (فاضية).
 
 -- ── الحالات والأعمدة ────────────────────────────────────────────────────────
@@ -26,7 +30,7 @@
 alter table public.zad_agent_handoffs drop constraint if exists zad_agent_handoffs_status_check;
 alter table public.zad_agent_handoffs add constraint zad_agent_handoffs_status_check check (
   status in ('pending', 'delivered', 'accepted', 'declined', 'expired',
-             'awaiting_approval', 'approval_declined', 'done')
+             'awaiting_approval', 'approval_declined', 'done', 'alt_proposed', 'alt_accepted', 'unavailable')
 );
 alter table public.zad_agent_handoffs add column if not exists paid_from text
   check (paid_from is null or paid_from in ('own', 'house'));
@@ -39,58 +43,96 @@ alter table public.zad_agent_handoffs add column if not exists item_qty numeric
   check (item_qty is null or (item_qty > 0 and item_qty <= 1000));
 alter table public.zad_agent_handoffs add column if not exists approved_by uuid references auth.users(id) on delete set null;
 alter table public.zad_agent_handoffs add column if not exists done_at timestamptz;
+-- أدوار منفصلة: المنفّذ to_user_id، وصاحب القرار approved_by، وصاحب الفلوس paid_by (دفتره اتسجّل عليه الشرا)،
+-- والمستفيد for_user (فاضي = البيت كله).
+alter table public.zad_agent_handoffs add column if not exists paid_by uuid references auth.users(id) on delete set null;
+alter table public.zad_agent_handoffs add column if not exists for_user uuid references auth.users(id) on delete set null;
+-- المنتج مش موجود: البديل اللي المنفّذ اقترحه ومستني موافقة اللي طلب.
+alter table public.zad_agent_handoffs add column if not exists alt_item text
+  check (alt_item is null or char_length(alt_item) between 1 and 80);
 
 -- ── المسؤوليات ─────────────────────────────────────────────────────────────
+--
+-- مسؤولية = (مين، في أنهي مجال، عن مين، لحد إمتى، بحد فلوس قد إيه). مش دور ولا صلة قرابة.
+--   * أكتر من مسؤول في نفس المجال عادي (أم وأب الاتنين ماسكين فلوس البيت، بحدود مختلفة).
+--   * subject_user = الشخص اللي المسؤولية عنه (ابن ماسك رعاية أبوه). فاضي = البيت كله.
+--   * المسؤولية عن بالغ ماتشتغلش غير بموافقته (consent_at). هو يقدر يلغيها في أي وقت.
+--     الصفة القانونية (وصي) مش مدعومة هنا: محتاجة إثبات برا التطبيق.
+--   * الطفل (Child Mode) نموذج حماية منفصل: مايمسكش مسؤولية، ومايبقاش subject هنا.
+--   * المنفّذ (to_user) وصاحب القرار (approved_by) وصاحب الفلوس (paid_by) والمستفيد (for_user) أعمدة
+--     منفصلة على الطلب نفسه.
 
 create table if not exists public.zad_family_responsibilities (
   id uuid primary key default gen_random_uuid(),
   family_id uuid not null references public.family_groups(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  domain text not null check (domain in ('house_money')),
+  domain text not null check (domain in ('house_money', 'care', 'appointments', 'groceries', 'medicine')),
+  subject_user uuid references auth.users(id) on delete cascade,
   max_amount numeric check (max_amount is null or max_amount > 0),
   ends_at timestamptz,
   granted_by uuid references auth.users(id) on delete set null,
+  consent_at timestamptz,
   created_at timestamptz not null default now(),
-  revoked_at timestamptz
+  revoked_at timestamptz,
+  check (subject_user is null or subject_user <> user_id)
 );
 create unique index if not exists zad_family_responsibilities_one_active
-  on public.zad_family_responsibilities (family_id, user_id, domain) where revoked_at is null;
+  on public.zad_family_responsibilities (family_id, user_id, domain,
+     coalesce(subject_user, '00000000-0000-0000-0000-000000000000'::uuid)) where revoked_at is null;
 alter table public.zad_family_responsibilities enable row level security;
 revoke all on public.zad_family_responsibilities from public, anon, authenticated;
 grant select on public.zad_family_responsibilities to authenticated;
--- أفراد البيت بيشوفوا مين مسؤول عن إيه (ده مش بيانات شخصية، ده قاعدة البيت).
+-- مسؤوليات البيت كله: أفراد البيت يشوفوها (دي قاعدة البيت). المسؤولية عن شخص: هو والماسك واللي إدّاها بس.
 drop policy if exists zad_family_responsibilities_select on public.zad_family_responsibilities;
 create policy zad_family_responsibilities_select on public.zad_family_responsibilities
-  for select to authenticated using (exists (
-    select 1 from public.family_members m where m.family_id = zad_family_responsibilities.family_id and m.user_id = auth.uid()));
+  for select to authenticated using (
+    case when subject_user is null then exists (
+      select 1 from public.family_members m where m.family_id = zad_family_responsibilities.family_id and m.user_id = auth.uid())
+    else auth.uid() in (user_id, subject_user, granted_by) end);
 
-create or replace function public.zad_holds_responsibility(p_family uuid, p_user uuid, p_domain text, p_amount numeric)
+create or replace function public.zad_holds_responsibility_for(p_family uuid, p_user uuid, p_domain text,
+  p_amount numeric, p_subject uuid)
 returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select exists (
     select 1 from public.zad_family_responsibilities r
      where r.family_id = p_family and r.user_id = p_user and r.domain = p_domain and r.revoked_at is null
+       and r.subject_user is not distinct from p_subject
+       and (r.subject_user is null or r.consent_at is not null)
        and (r.ends_at is null or r.ends_at > now())
        and (p_amount is null or r.max_amount is null or r.max_amount >= p_amount))
   and not coalesce(public.zad_handoff_is_minor(p_family, p_user), false);
 $$;
+revoke all on function public.zad_holds_responsibility_for(uuid, uuid, text, numeric, uuid) from public, anon, authenticated;
+
+create or replace function public.zad_holds_responsibility(p_family uuid, p_user uuid, p_domain text, p_amount numeric)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select public.zad_holds_responsibility_for(p_family, p_user, p_domain, p_amount, null);
+$$;
 revoke all on function public.zad_holds_responsibility(uuid, uuid, text, numeric) from public, anon, authenticated;
 
--- تشغيل/إيقاف مسؤولية. التشغيل: المسؤول الحالي يدّيها لبالغ في البيت، أو الشخص ياخدها لنفسه لو مفيش مسؤول.
--- الإيقاف: الشخص نفسه، أو اللي إدّاهاله. مفيش حد يشيل مسؤولية حد تاني ماإدّهاش له.
+-- تشغيل/إيقاف مسؤولية.
+-- عن البيت كله: الماسك الحالي للمجال يضيف بالغ تاني (أو يغيّر حده)، أو الشخص ياخدها لنفسه لو محدش ماسكها.
+-- عن شخص بالغ: أي حد في البيت يعرض، والصف مابيشتغلش غير لما الشخص يوافق (zad_responsibility_consent).
+--   ولو الشخص نفسه هو اللي بيدّيها، بتشتغل على طول.
+-- الإيقاف: الماسك، أو اللي إدّاها، أو الشخص اللي المسؤولية عنه.
 create or replace function public.zad_responsibility_set(p_user uuid, p_domain text, p_on boolean,
-  p_max numeric default null, p_until timestamptz default null)
+  p_max numeric default null, p_until timestamptz default null, p_subject uuid default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_me uuid := auth.uid(); v_family uuid; v_row public.zad_family_responsibilities%rowtype;
 begin
   if v_me is null then raise exception 'authentication required' using errcode = '42501'; end if;
-  if p_domain is distinct from 'house_money' or p_on is null or p_user is null
+  if p_domain is null or p_domain not in ('house_money', 'care', 'appointments', 'groceries', 'medicine')
+     or p_on is null or p_user is null or p_subject = p_user
      or (p_max is not null and (p_max = 'NaN'::numeric or p_max <= 0 or p_max > 1000000))
      or (p_until is not null and p_until <= now()) then
     return jsonb_build_object('ok', false, 'reason', 'invalid_input');
   end if;
   select a.family_id into v_family from public.family_members a
     join public.family_members b on b.family_id = a.family_id and b.user_id = p_user
-   where a.user_id = v_me limit 1;
+   where a.user_id = v_me
+     and (p_subject is null or exists (select 1 from public.family_members c
+                                        where c.family_id = a.family_id and c.user_id = p_subject))
+   limit 1;
   if v_family is null then return jsonb_build_object('ok', false, 'reason', 'not_found'); end if;
   perform pg_advisory_xact_lock(hashtextextended('zad_resp:' || v_family::text || p_domain, 0));
 
@@ -98,35 +140,64 @@ begin
     if coalesce(public.zad_handoff_is_minor(v_family, p_user), false) then
       return jsonb_build_object('ok', false, 'reason', 'minor');
     end if;
-    if not public.zad_holds_responsibility(v_family, v_me, p_domain, null)
+    if p_subject is not null and coalesce(public.zad_handoff_is_minor(v_family, p_subject), false) then
+      return jsonb_build_object('ok', false, 'reason', 'minor_subject');
+    end if;
+    if p_subject is null
+       and not public.zad_holds_responsibility(v_family, v_me, p_domain, null)
        and not (v_me = p_user and not exists (select 1 from public.zad_family_responsibilities
-                 where family_id = v_family and domain = p_domain and revoked_at is null
+                 where family_id = v_family and domain = p_domain and subject_user is null and revoked_at is null
                    and (ends_at is null or ends_at > now()))) then
       return jsonb_build_object('ok', false, 'reason', 'not_allowed');
     end if;
     update public.zad_family_responsibilities set revoked_at = now()
-     where family_id = v_family and user_id = p_user and domain = p_domain and revoked_at is null;
-    insert into public.zad_family_responsibilities (family_id, user_id, domain, max_amount, ends_at, granted_by)
-    values (v_family, p_user, p_domain, p_max, p_until, v_me);
-    return jsonb_build_object('ok', true, 'on', true);
+     where family_id = v_family and user_id = p_user and domain = p_domain
+       and subject_user is not distinct from p_subject and revoked_at is null;
+    insert into public.zad_family_responsibilities
+      (family_id, user_id, domain, subject_user, max_amount, ends_at, granted_by, consent_at)
+    values (v_family, p_user, p_domain, p_subject, p_max, p_until, v_me,
+            case when p_subject is null or p_subject = v_me then now() end)
+    returning * into v_row;
+    return jsonb_build_object('ok', true, 'on', true, 'id', v_row.id,
+                              'needs_consent', v_row.consent_at is null);
   end if;
 
   select * into v_row from public.zad_family_responsibilities
-   where family_id = v_family and user_id = p_user and domain = p_domain and revoked_at is null;
+   where family_id = v_family and user_id = p_user and domain = p_domain
+     and subject_user is not distinct from p_subject and revoked_at is null;
   if not found then return jsonb_build_object('ok', true, 'on', false, 'already', true); end if;
-  if v_me <> p_user and v_row.granted_by is distinct from v_me then
+  if v_me <> p_user and v_row.granted_by is distinct from v_me and v_row.subject_user is distinct from v_me then
     return jsonb_build_object('ok', false, 'reason', 'not_allowed');
   end if;
   update public.zad_family_responsibilities set revoked_at = now() where id = v_row.id;
   return jsonb_build_object('ok', true, 'on', false);
 end;
 $$;
-revoke all on function public.zad_responsibility_set(uuid, text, boolean, numeric, timestamptz) from public, anon;
-grant execute on function public.zad_responsibility_set(uuid, text, boolean, numeric, timestamptz) to authenticated;
+revoke all on function public.zad_responsibility_set(uuid, text, boolean, numeric, timestamptz, uuid) from public, anon;
+grant execute on function public.zad_responsibility_set(uuid, text, boolean, numeric, timestamptz, uuid) to authenticated;
+
+-- الشخص اللي المسؤولية عنه يوافق أو يرفض. محدش غيره.
+create or replace function public.zad_responsibility_consent(p_id uuid, p_ok boolean)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_row public.zad_family_responsibilities%rowtype;
+begin
+  if auth.uid() is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  if p_ok is null then return jsonb_build_object('ok', false, 'reason', 'invalid_input'); end if;
+  select * into v_row from public.zad_family_responsibilities
+   where id = p_id and subject_user = auth.uid() and revoked_at is null for update;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'not_found'); end if;
+  if v_row.consent_at is not null then return jsonb_build_object('ok', true, 'already', true); end if;
+  if p_ok then update public.zad_family_responsibilities set consent_at = now() where id = p_id;
+  else update public.zad_family_responsibilities set revoked_at = now() where id = p_id; end if;
+  return jsonb_build_object('ok', true, 'on', p_ok);
+end;
+$$;
+revoke all on function public.zad_responsibility_consent(uuid, boolean) from public, anon;
+grant execute on function public.zad_responsibility_consent(uuid, boolean) to authenticated;
 
 -- بداية بس: الأدمن الحالي في كل بيت مسؤول عن فلوس البيت من غير حد. بعد كده بتتغير من الدالة فوق.
-insert into public.zad_family_responsibilities (family_id, user_id, domain)
-select distinct m.family_id, m.user_id, 'house_money' from public.family_members m
+insert into public.zad_family_responsibilities (family_id, user_id, domain, consent_at)
+select distinct m.family_id, m.user_id, 'house_money', now() from public.family_members m
  where m.role = 'admin' and m.user_id is not null
    and not coalesce(public.zad_handoff_is_minor(m.family_id, m.user_id), false)
 on conflict do nothing;
@@ -171,7 +242,7 @@ create trigger trg_zad_errand_log after insert or update of status on public.zad
 -- (مش المرسل ولا حد رفضه قبل كده)، مرتين بالكتير، ومش في الفلوس ولا الصحة.
 create or replace function public.zad_errand_answer_impl(p_me uuid, p_handoff uuid, p_accept boolean)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
-declare h public.zad_agent_handoffs%rowtype; v_chain jsonb; v_next uuid; v_next_alias text;
+declare h public.zad_agent_handoffs%rowtype;
 begin
   if p_me is null or p_handoff is null or p_accept is null then
     return jsonb_build_object('ok', false, 'reason', 'invalid_input');
@@ -189,23 +260,99 @@ begin
   end if;
 
   update public.zad_agent_handoffs set status = 'declined' where id = h.id;
-  v_chain := coalesce(h.payload -> 'declined_by', '[]'::jsonb) || to_jsonb(p_me::text);
+  return public.zad_errand_reroute(h, 'declined');
+end;
+$$;
+revoke all on function public.zad_errand_answer_impl(uuid, uuid, boolean) from public, anon, authenticated;
+
+-- صف جديد pending لبالغ تاني في البيت (مش المرسل ولا حد رفض أو سكت قبل كده)، مرتين بالكتير، ومش في الفلوس
+-- ولا الصحة. شخص اختار مايستلمش طلبات بيتعدّى.
+create or replace function public.zad_errand_reroute(h public.zad_agent_handoffs, p_status text)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_chain jsonb; v_next uuid; v_next_alias text;
+begin
+  v_chain := coalesce(h.payload -> 'declined_by', '[]'::jsonb) || to_jsonb(h.to_user_id::text);
   if jsonb_array_length(v_chain) > 2 or public.zad_handoff_is_protected_domain(h.payload ->> 'domain') then
-    return jsonb_build_object('ok', true, 'status', 'declined');
+    return jsonb_build_object('ok', true, 'status', p_status);
   end if;
   select m.user_id, m.alias into v_next, v_next_alias from public.family_members m
    where m.family_id = h.family_id and m.user_id is not null and m.user_id <> h.from_user_id
      and not (v_chain ? m.user_id::text)
      and not coalesce(public.zad_handoff_is_minor(h.family_id, m.user_id), false)
    order by m.id limit 1;
-  if v_next is null then return jsonb_build_object('ok', true, 'status', 'declined'); end if;
-  insert into public.zad_agent_handoffs (family_id, from_user_id, to_user_id, subject_person_id, handoff_kind, payload)
+  if v_next is null then return jsonb_build_object('ok', true, 'status', p_status); end if;
+  insert into public.zad_agent_handoffs (family_id, from_user_id, to_user_id, subject_person_id, handoff_kind, payload, for_user)
   values (h.family_id, h.from_user_id, v_next, h.subject_person_id, 'errand',
-          h.payload || jsonb_build_object('declined_by', v_chain, 'rerouted_from', h.id));
-  return jsonb_build_object('ok', true, 'status', 'declined', 'rerouted_to', coalesce(v_next_alias, ''));
+          h.payload || jsonb_build_object('declined_by', v_chain, 'rerouted_from', h.id), h.for_user);
+  return jsonb_build_object('ok', true, 'status', p_status, 'rerouted_to', coalesce(v_next_alias, ''));
 end;
 $$;
-revoke all on function public.zad_errand_answer_impl(uuid, uuid, boolean) from public, anon, authenticated;
+revoke all on function public.zad_errand_reroute(public.zad_agent_handoffs, text) from public, anon, authenticated;
+
+-- الكرون (service_role): طلب محدش رد عليه في وقته بيتقفل expired ويتحوّل زي الرفض.
+-- الوقت نفسه (امتى) قراره في errandExpiry.ts.
+create or replace function public.zad_errand_expire_service(p_handoff uuid)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare h public.zad_agent_handoffs%rowtype;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then raise exception 'forbidden' using errcode = '42501'; end if;
+  select * into h from public.zad_agent_handoffs where id = p_handoff and handoff_kind = 'errand' for update;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'not_found'); end if;
+  if h.status not in ('pending', 'delivered') then
+    return jsonb_build_object('ok', true, 'already', true, 'status', h.status);
+  end if;
+  update public.zad_agent_handoffs set status = 'expired' where id = h.id;
+  return public.zad_errand_reroute(h, 'expired');
+end;
+$$;
+revoke all on function public.zad_errand_expire_service(uuid) from public, anon, authenticated;
+grant execute on function public.zad_errand_expire_service(uuid) to service_role;
+
+-- المنفّذ وصل ولقى المنتج مش موجود: يقترح بديل (يستنى موافقة اللي طلب) أو يقفل الطلب «مش موجود».
+create or replace function public.zad_errand_unavailable(p_handoff uuid, p_alt text default null)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare h public.zad_agent_handoffs%rowtype; v_alt text := left(nullif(btrim(coalesce(p_alt, '')), ''), 80);
+begin
+  if auth.uid() is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  select * into h from public.zad_agent_handoffs where id = p_handoff for update;
+  if not found or h.to_user_id <> auth.uid() or h.handoff_kind <> 'errand' then
+    return jsonb_build_object('ok', false, 'reason', 'not_found');
+  end if;
+  if h.status in ('alt_proposed', 'unavailable') then
+    return jsonb_build_object('ok', true, 'already', true, 'status', h.status);
+  end if;
+  if h.status <> 'accepted' then return jsonb_build_object('ok', false, 'reason', 'not_accepted', 'status', h.status); end if;
+  update public.zad_agent_handoffs
+     set status = case when v_alt is null then 'unavailable' else 'alt_proposed' end, alt_item = v_alt
+   where id = h.id;
+  return jsonb_build_object('ok', true, 'status', case when v_alt is null then 'unavailable' else 'alt_proposed' end);
+end;
+$$;
+revoke all on function public.zad_errand_unavailable(uuid, text) from public, anon;
+grant execute on function public.zad_errand_unavailable(uuid, text) to authenticated;
+
+-- اللي طلب بس يوافق على البديل (alt_accepted بالصنف الجديد، والمنفّذ يكمّل «جبته») أو يرفضه (unavailable).
+-- حالة منفصلة عن accepted لأن حارس 20261233060000 بيمنع المرسل يكتب accepted (القبول بتاع المنفّذ بس).
+create or replace function public.zad_errand_alt_answer(p_handoff uuid, p_ok boolean)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare h public.zad_agent_handoffs%rowtype;
+begin
+  if auth.uid() is null then raise exception 'authentication required' using errcode = '42501'; end if;
+  if p_ok is null then return jsonb_build_object('ok', false, 'reason', 'invalid_input'); end if;
+  select * into h from public.zad_agent_handoffs where id = p_handoff for update;
+  if not found or h.from_user_id <> auth.uid() or h.handoff_kind <> 'errand' then
+    return jsonb_build_object('ok', false, 'reason', 'not_found');
+  end if;
+  if h.status <> 'alt_proposed' then return jsonb_build_object('ok', true, 'already', true, 'status', h.status); end if;
+  update public.zad_agent_handoffs
+     set status = case when p_ok then 'alt_accepted' else 'unavailable' end,
+         item_name = case when p_ok then h.alt_item else h.item_name end
+   where id = h.id;
+  return jsonb_build_object('ok', true, 'status', case when p_ok then 'alt_accepted' else 'unavailable' end);
+end;
+$$;
+revoke all on function public.zad_errand_alt_answer(uuid, boolean) from public, anon;
+grant execute on function public.zad_errand_alt_answer(uuid, boolean) to authenticated;
 
 create or replace function public.zad_errand_answer(p_handoff uuid, p_accept boolean)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
@@ -261,7 +408,7 @@ begin
   if h.status in ('done', 'awaiting_approval') then
     return jsonb_build_object('ok', true, 'already', true, 'status', h.status);
   end if;
-  if h.status not in ('accepted', 'approval_declined')
+  if h.status not in ('accepted', 'alt_accepted', 'approval_declined')
      or (h.status = 'approval_declined' and p_paid_from = 'house') then
     return jsonb_build_object('ok', false, 'reason', 'not_accepted', 'status', h.status);
   end if;
@@ -286,7 +433,8 @@ begin
   update public.zad_agent_handoffs
      set status = 'done', paid_from = p_paid_from, done_at = now(), item_name = v_item, item_qty = p_qty,
          house_amount = case when p_paid_from = 'house' then round(p_amount, 2) end,
-         approved_by = case when p_paid_from = 'house' then v_me end
+         approved_by = case when p_paid_from = 'house' then v_me end,
+         paid_by = v_me, for_user = coalesce(h.for_user, h.from_user_id)
    where id = h.id;
   return jsonb_build_object('ok', true, 'status', 'done', 'paid_from', p_paid_from);
 end;
@@ -321,7 +469,8 @@ begin
   if coalesce((r ->> 'ok')::boolean, false) is not true then
     return jsonb_build_object('ok', false, 'reason', coalesce(r ->> 'reason', 'purchase_failed'));
   end if;
-  update public.zad_agent_handoffs set status = 'done', approved_by = v_me, done_at = now() where id = h.id;
+  update public.zad_agent_handoffs set status = 'done', approved_by = v_me, paid_by = v_me, done_at = now(),
+         for_user = coalesce(h.for_user, h.from_user_id) where id = h.id;
   return jsonb_build_object('ok', true, 'status', 'done', 'paid_from', 'house');
 end;
 $$;
@@ -340,7 +489,7 @@ returns jsonb language sql stable security definer set search_path = public, pg_
       'role', case when h.to_user_id = auth.uid() then 'received'
                    when h.from_user_id = auth.uid() then 'sent' else 'approve' end,
       'text', h.payload ->> 'message', 'item', h.item_name, 'qty', h.item_qty,
-      'paid_from', h.paid_from, 'house_amount', h.house_amount,
+      'paid_from', h.paid_from, 'house_amount', h.house_amount, 'alt_item', h.alt_item,
       'from_alias', (select alias from public.family_members where family_id = h.family_id and user_id = h.from_user_id limit 1),
       'to_alias', (select alias from public.family_members where family_id = h.family_id and user_id = h.to_user_id limit 1),
       'done_at', h.done_at, 'created_at', h.created_at) as j
