@@ -1,5 +1,5 @@
-import { assertEquals } from "jsr:@std/assert";
-import { calmGate, type CalmInput } from "./calmGate.ts";
+import { assertEquals } from "jsr:@std/assert@1";
+import { calmGate } from "./calmGate.ts";
 
 Deno.test("calmGate rules", () => {
   // 1. critical -> now

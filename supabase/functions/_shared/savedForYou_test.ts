@@ -1,4 +1,4 @@
-import { assertEquals } from "jsr:@std/assert";
+import { assertEquals } from "jsr:@std/assert@1";
 import { savedForYou, type SavedEvent } from "./savedForYou.ts";
 
 Deno.test("window boundaries: event exactly at fromIso counted, at toIso not", () => {

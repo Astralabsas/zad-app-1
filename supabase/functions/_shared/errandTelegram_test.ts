@@ -1,4 +1,4 @@
-import { assertEquals, assertThrows } from "jsr:@std/assert";
+import { assertEquals, assertThrows } from "jsr:@std/assert@1";
 import { errandKeyboard, parseErrandCallback } from "./errandTelegram.ts";
 
 Deno.test("errandKeyboard - الشكل العام والزرارين", () => {
