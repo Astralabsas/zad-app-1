@@ -27,8 +27,10 @@ export function buildMemberDigest(
   items: readonly DigestItem[],
   consentBy: Readonly<Record<string, Consent>>,
   budget: number,
+  /** بوابة القراية (FamilyScope.can) لو القارئ حمّلها؛ بتحل محل canSee المباشر. */
+  can?: (i: DigestItem) => boolean,
 ): MemberDigest {
-  const visible = items.filter((i) => canSee(to, i.subject, i.domain, consentBy[i.subject.id] ?? {}));
+  const visible = items.filter(can ?? ((i) => canSee(to, i.subject, i.domain, consentBy[i.subject.id] ?? {})));
   const hidden = items.filter((i) => !visible.includes(i)).map((i) => i.id);
   const plan = planMessages(visible.map((i) => ({ id: i.id, value: i.value, cost: i.cost, critical: i.critical === true })), budget);
   const byId = new Map(visible.map((i) => [i.id, i]));

@@ -58,3 +58,11 @@ Deno.test("scope: unreadable child list fails closed for everyone else", async (
   assertEquals(sc.can("dad", "memory"), false);
   assertEquals(await sharedFacts(fake(base), sc), []);
 });
+
+Deno.test("scope: grants needs an explicit share, can() alone (open adult pharmacy) is not enough", async () => {
+  const sb = fake({ ...base, zad_family_shares: [{ viewer_id: "mum", owner_id: "dad", scope: "medicines", status: "granted" }] });
+  const sc = await loadFamilyScope(sb, "mum");
+  assertEquals([sc.grants("dad", "medicines"), sc.grants("kid", "medicines"), sc.can("kid", "medicines")], [true, false, false]);
+  const open = await loadFamilyScope(fake(base), "mum");
+  assertEquals([open.can("dad", "medicines"), open.grants("dad", "medicines")], [true, false]);
+});

@@ -15,6 +15,8 @@ type Row = Record<string, unknown>;
 /** عميل وهمي بفلاتر حقيقية (eq/neq/in): عشان التست يشوف الصف اتكتب في حساب مين. */
 function fakeSb(tables: Record<string, Row[]>, granted: Array<[viewer: string, owner: string]>) {
   const inserts: Array<{ table: string; row: Row }> = [];
+  // البوابة بتقرا الموافقات من الجدول: نفس قايمة granted كصفوف medicines.
+  tables.zad_family_shares = granted.map(([v, o]) => ({ viewer_id: v, owner_id: o, scope: "medicines", status: "granted" }));
   const builder = (table: string) => {
     const filters: Array<(r: Row) => boolean> = [];
     let single = false;

@@ -17,6 +17,8 @@ export interface FamilyScope {
   /** قراية الأطفال فشلت: مانعرفش مين القاصر، فكل حاجة مقفولة غير نفسك. */
   degraded: boolean;
   can(subjectId: string, domain: Domain, extra?: { medicinePrivate?: boolean }): boolean;
+  /** موافقة صريحة من صاحب البيانات (مش بس «مفيش منع»): شرط الكتابة في حساب حد تاني. */
+  grants(subjectId: string, domain: Domain): boolean;
 }
 
 type Row = Record<string, unknown>;
@@ -37,28 +39,46 @@ export async function loadFamilyScope(sb: SupabaseClient, viewerId: string, fami
   ]);
   const degraded = !!(childRes as { error?: unknown }).error;
   const minors = new Set(rows(childRes).map((r) => String(r.linked_user_id ?? "")));
+  return makeFamilyScope({ viewerId, familyId: fam, memberRows, minorIds: minors, shareRows: rows(shareRes), restIds: rows(restRes).map((r) => String(r.id)), degraded });
+}
+
+export interface ScopeInput {
+  viewerId: string;
+  familyId: string | null;
+  memberRows: Row[];
+  minorIds: ReadonlySet<string>;
+  /** zad_family_shares الـgranted اللي viewer هو المستفيد منها (owner_id,scope). */
+  shareRows: Row[];
+  restIds: string[];
+  degraded: boolean;
+}
+
+/** البناء النقي (من غير I/O): نفس القرار للقارئ اللي بيحمّل بنفسه (الكرون) والقارئ اللي بيحمّل بـloadFamilyScope. */
+export function makeFamilyScope(i: ScopeInput): FamilyScope {
+  const { viewerId, familyId: fam, degraded } = i;
   const consent = new Map<string, Record<string, boolean>>();
   const grant = (owner: string, scope: string) => consent.set(owner, { ...consent.get(owner), [scope]: true });
-  for (const r of rows(shareRes)) grant(String(r.owner_id), String(r.scope));
-  for (const r of rows(restRes)) grant(String(r.id), "schedule");
+  for (const r of i.shareRows) grant(String(r.owner_id), String(r.scope));
+  for (const id of i.restIds) grant(id, "schedule");
 
-  const members: ScopeMember[] = memberRows.filter((m) => m.user_id).map((m) => {
+  const members: ScopeMember[] = i.memberRows.filter((m) => m.user_id).map((m) => {
     const id = String(m.user_id);
     return {
       id, alias: String(m.alias ?? "").trim() || "فرد في العيلة", familyId: String(m.family_id ?? fam),
-      minor: m.role === "child" || minors.has(id), guardian: m.role === "admin", consent: consent.get(id) ?? {},
+      minor: m.role === "child" || i.minorIds.has(id), guardian: m.role === "admin", consent: consent.get(id) ?? {},
     };
   });
   const byId = new Map(members.map((m) => [m.id, m]));
   const me = byId.get(viewerId) ?? { id: viewerId, minor: false, guardian: false, familyId: fam };
+  const can: FamilyScope["can"] = (subjectId, domain, extra) => {
+    if (subjectId === viewerId) return canSee(me, { ...me, medicinePrivate: extra?.medicinePrivate }, domain, {});
+    const s = byId.get(subjectId);
+    if (!s || degraded) return false;
+    return canSee(me, { ...s, medicinePrivate: extra?.medicinePrivate }, domain, s.consent);
+  };
   return {
-    viewerId, familyId: fam, members, degraded,
-    can(subjectId, domain, extra) {
-      if (subjectId === viewerId) return canSee(me, { ...me, medicinePrivate: extra?.medicinePrivate }, domain, {});
-      const s = byId.get(subjectId);
-      if (!s || degraded) return false;
-      return canSee(me, { ...s, medicinePrivate: extra?.medicinePrivate }, domain, s.consent);
-    },
+    viewerId, familyId: fam, members, degraded, can,
+    grants: (subjectId, domain) => byId.get(subjectId)?.consent[domain] === true && can(subjectId, domain),
   };
 }
 
