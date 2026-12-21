@@ -16733,4 +16733,63 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get errandFailed => 'Olmadı, tekrar dene';
+
+  @override
+  String get errandUnavailable => 'Bulamadım';
+
+  @override
+  String get errandAltHint => 'Alternatif (isteğe bağlı)';
+
+  @override
+  String get errandStAltProposed => 'Alternatife cevap bekleniyor';
+
+  @override
+  String get errandStAltAccepted => 'Alternatif kabul edildi, alıyor';
+
+  @override
+  String get errandStUnavailable => 'Mevcut değil';
+
+  @override
+  String get errandStExpired => 'Cevap gelmedi, istek bitti';
+
+  @override
+  String errandAltAsk(String alt) {
+    return 'Bunun yerine buldu: $alt';
+  }
+
+  @override
+  String get errandAltYes => 'Tamam';
+
+  @override
+  String get errandAltNo => 'Hayır';
+
+  @override
+  String get errandErrAmount =>
+      '0\'dan büyük, 1.000.000\'a kadar bir tutar yaz';
+
+  @override
+  String get errandErrItem => 'Ürün adını yaz';
+
+  @override
+  String get errandErrNoHouseMoney =>
+      'Ev parasından sorumlu kimse yok, kendi cebinden öde';
+
+  @override
+  String get errandErrNotAccepted => 'İstek şu an buna uygun bir aşamada değil';
+
+  @override
+  String get errandErrMinor => 'Çocuklar için kullanılamaz';
+
+  @override
+  String get errandErrStore =>
+      'Alışveriş tamamlanmadı, hiçbir şey düşülmedi, tekrar dene';
+
+  @override
+  String get errandErrInvalid => 'Bilgilerde bir sorun var, kontrol et';
+
+  @override
+  String get errandErrNotFound => 'İstek artık yok';
+
+  @override
+  String get errandErrOffline => 'Bağlantı yok, tekrar dene';
 }

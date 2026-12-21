@@ -15302,5 +15302,82 @@
   "errandFailed": "ماحصلش، جرّب تاني",
   "@errandFailed": {
     "description": "Shown when an errand action fails"
+  },
+  "errandUnavailable": "مش لاقيه",
+  "@errandUnavailable": {
+    "description": "Runner: the item is not available"
+  },
+  "errandAltHint": "بديل (لو فيه)",
+  "@errandAltHint": {
+    "description": "Optional alternative text"
+  },
+  "errandStAltProposed": "مستني رده على البديل",
+  "@errandStAltProposed": {
+    "description": "Status: alternative proposed"
+  },
+  "errandStAltAccepted": "وافق على البديل، هيجيبه",
+  "@errandStAltAccepted": {
+    "description": "Status: alternative accepted"
+  },
+  "errandStUnavailable": "مش موجود",
+  "@errandStUnavailable": {
+    "description": "Status: closed, item not available"
+  },
+  "errandStExpired": "محدش رد والطلب انتهى",
+  "@errandStExpired": {
+    "description": "Status: request expired"
+  },
+  "errandAltAsk": "لقى بدله: {alt}",
+  "@errandAltAsk": {
+    "description": "Requester: the alternative the runner found",
+    "placeholders": {
+      "alt": {
+        "type": "String"
+      }
+    }
+  },
+  "errandAltYes": "ماشي",
+  "@errandAltYes": {
+    "description": "Accept the alternative"
+  },
+  "errandAltNo": "لأ",
+  "@errandAltNo": {
+    "description": "Refuse the alternative"
+  },
+  "errandErrAmount": "اكتب مبلغ أكبر من صفر وأقل من مليون",
+  "@errandErrAmount": {
+    "description": "Validation: amount"
+  },
+  "errandErrItem": "اكتب اسم الصنف",
+  "@errandErrItem": {
+    "description": "Validation: item"
+  },
+  "errandErrNoHouseMoney": "مفيش حد مسؤول عن فلوس البيت، ادفع من جيبك",
+  "@errandErrNoHouseMoney": {
+    "description": "Reason no_house_money_holder"
+  },
+  "errandErrNotAccepted": "الطلب مش في مرحلة تسمح بكده دلوقتي",
+  "@errandErrNotAccepted": {
+    "description": "Reason not_accepted"
+  },
+  "errandErrMinor": "ده مش متاح للأطفال",
+  "@errandErrMinor": {
+    "description": "Reason minor"
+  },
+  "errandErrStore": "الشرا ماكملش، مفيش حاجة اتخصمت، جرّب تاني",
+  "@errandErrStore": {
+    "description": "Reasons store_down/purchase_failed"
+  },
+  "errandErrInvalid": "البيانات مش مظبوطة، راجعها",
+  "@errandErrInvalid": {
+    "description": "Reason invalid_input"
+  },
+  "errandErrNotFound": "الطلب مابقاش موجود",
+  "@errandErrNotFound": {
+    "description": "Reason not_found"
+  },
+  "errandErrOffline": "مفيش نت، جرّب تاني",
+  "@errandErrOffline": {
+    "description": "Reason offline"
   }
 }

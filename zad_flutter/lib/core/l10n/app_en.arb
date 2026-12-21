@@ -7108,5 +7108,82 @@
   "errandFailed": "Didn't work, try again",
   "@errandFailed": {
     "description": "Shown when an errand action fails"
+  },
+  "errandUnavailable": "Can't find it",
+  "@errandUnavailable": {
+    "description": "Runner: the item is not available"
+  },
+  "errandAltHint": "Alternative (optional)",
+  "@errandAltHint": {
+    "description": "Optional alternative text"
+  },
+  "errandStAltProposed": "Waiting on the answer to the alternative",
+  "@errandStAltProposed": {
+    "description": "Status: alternative proposed"
+  },
+  "errandStAltAccepted": "Alternative accepted, on it",
+  "@errandStAltAccepted": {
+    "description": "Status: alternative accepted"
+  },
+  "errandStUnavailable": "Not available",
+  "@errandStUnavailable": {
+    "description": "Status: closed, item not available"
+  },
+  "errandStExpired": "No answer, the request ended",
+  "@errandStExpired": {
+    "description": "Status: request expired"
+  },
+  "errandAltAsk": "Found instead: {alt}",
+  "@errandAltAsk": {
+    "description": "Requester: the alternative the runner found",
+    "placeholders": {
+      "alt": {
+        "type": "String"
+      }
+    }
+  },
+  "errandAltYes": "OK",
+  "@errandAltYes": {
+    "description": "Accept the alternative"
+  },
+  "errandAltNo": "No",
+  "@errandAltNo": {
+    "description": "Refuse the alternative"
+  },
+  "errandErrAmount": "Enter an amount above 0 and up to 1,000,000",
+  "@errandErrAmount": {
+    "description": "Validation: amount"
+  },
+  "errandErrItem": "Enter the item name",
+  "@errandErrItem": {
+    "description": "Validation: item"
+  },
+  "errandErrNoHouseMoney": "Nobody is in charge of house money, pay from your own",
+  "@errandErrNoHouseMoney": {
+    "description": "Reason no_house_money_holder"
+  },
+  "errandErrNotAccepted": "The request isn't at a stage that allows this",
+  "@errandErrNotAccepted": {
+    "description": "Reason not_accepted"
+  },
+  "errandErrMinor": "Not available for children",
+  "@errandErrMinor": {
+    "description": "Reason minor"
+  },
+  "errandErrStore": "The purchase didn't go through, nothing was charged, try again",
+  "@errandErrStore": {
+    "description": "Reasons store_down/purchase_failed"
+  },
+  "errandErrInvalid": "Something is wrong with the details, check them",
+  "@errandErrInvalid": {
+    "description": "Reason invalid_input"
+  },
+  "errandErrNotFound": "The request is gone",
+  "@errandErrNotFound": {
+    "description": "Reason not_found"
+  },
+  "errandErrOffline": "No connection, try again",
+  "@errandErrOffline": {
+    "description": "Reason offline"
   }
 }

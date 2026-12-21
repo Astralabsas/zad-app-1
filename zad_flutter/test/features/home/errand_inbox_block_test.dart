@@ -17,6 +17,20 @@ class _Acts implements ErrandActions {
     return null;
   }
 
+  String? result;
+
+  @override
+  Future<String?> unavailable(String id, {String? alt}) async {
+    calls.add('unavailable $id $alt');
+    return result;
+  }
+
+  @override
+  Future<String?> altAnswer(String id, {required bool ok}) async {
+    calls.add('alt $id $ok');
+    return result;
+  }
+
   @override
   Future<String?> approve(String id, {required bool ok}) async {
     calls.add('approve $id $ok');
@@ -30,11 +44,18 @@ class _Acts implements ErrandActions {
     required num amount,
     required String item,
     num? qty,
-  }) async => null;
+  }) async {
+    calls.add('done $id $amount');
+    return result;
+  }
 }
 
-Future<_Acts> _pump(WidgetTester tester, List<Errand> list) async {
-  final acts = _Acts();
+Future<_Acts> _pump(
+  WidgetTester tester,
+  List<Errand> list, {
+  String? result,
+}) async {
+  final acts = _Acts()..result = result;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -111,5 +132,78 @@ void main() {
   testWidgets('empty inbox draws nothing', (tester) async {
     await _pump(tester, const <Errand>[]);
     expect(find.byKey(const ValueKey('request-card')), findsNothing);
+  });
+
+  testWidgets('requester sees the alternative with both buttons', (
+    tester,
+  ) async {
+    final acts = await _pump(tester, const <Errand>[
+      Errand(
+        id: 'd',
+        status: 'alt_proposed',
+        role: 'sent',
+        text: 'لبن',
+        altItem: 'زبادي',
+        toAlias: 'علي',
+      ),
+    ]);
+    expect(find.text('لقى بدله: زبادي'), findsOneWidget);
+    expect(find.text('ماشي'), findsOneWidget);
+    expect(find.text('لأ'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('request-accept')));
+    await tester.pump();
+    expect(acts.calls, <String>['alt d true']);
+  });
+
+  testWidgets('not-found button only on accepted', (tester) async {
+    await _pump(tester, const <Errand>[
+      Errand(id: 'e', status: 'accepted', role: 'received', text: 'لبن'),
+      Errand(id: 'f', status: 'alt_accepted', role: 'received', text: 'جبن'),
+      Errand(id: 'g', status: 'accepted', role: 'sent', text: 'عيش'),
+    ]);
+    expect(find.byKey(const ValueKey('errand-unavailable')), findsOneWidget);
+    expect(find.byKey(const ValueKey('errand-bought')), findsNWidgets(2));
+  });
+
+  testWidgets('unavailable sheet sends the alternative', (tester) async {
+    final acts = await _pump(tester, const <Errand>[
+      Errand(id: 'e', status: 'accepted', role: 'received', text: 'لبن'),
+    ]);
+    await tester.tap(find.byKey(const ValueKey('errand-unavailable')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('errand-alt')), 'زبادي');
+    await tester.tap(find.byKey(const ValueKey('errand-unavailable-send')));
+    await tester.pumpAndSettle();
+    expect(acts.calls, <String>['unavailable e زبادي']);
+  });
+
+  for (final c in <(String, String)>[
+    ('no_house_money_holder', 'مفيش حد مسؤول عن فلوس البيت، ادفع من جيبك'),
+    ('not_accepted', 'الطلب مش في مرحلة تسمح بكده دلوقتي'),
+  ]) {
+    testWidgets('reason ${c.$1} shows its own message', (tester) async {
+      await _pump(tester, const <Errand>[
+        Errand(id: 'h', status: 'accepted', role: 'received', text: 'لبن'),
+      ], result: c.$1);
+      await tester.tap(find.byKey(const ValueKey('errand-bought')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('errand-amount')), '10');
+      await tester.tap(find.byKey(const ValueKey('errand-house')));
+      await tester.pumpAndSettle();
+      expect(find.text(c.$2), findsOneWidget);
+    });
+  }
+
+  testWidgets('amount 0 is blocked before the server', (tester) async {
+    final acts = await _pump(tester, const <Errand>[
+      Errand(id: 'h', status: 'accepted', role: 'received', text: 'لبن'),
+    ]);
+    await tester.tap(find.byKey(const ValueKey('errand-bought')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('errand-amount')), '0');
+    await tester.tap(find.byKey(const ValueKey('errand-own')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('errand-error')), findsOneWidget);
+    expect(acts.calls, isEmpty);
   });
 }

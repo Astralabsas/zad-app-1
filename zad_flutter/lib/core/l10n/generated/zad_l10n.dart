@@ -27781,6 +27781,114 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماحصلش، جرّب تاني'**
   String get errandFailed;
+
+  /// Runner: the item is not available
+  ///
+  /// In ar, this message translates to:
+  /// **'مش لاقيه'**
+  String get errandUnavailable;
+
+  /// Optional alternative text
+  ///
+  /// In ar, this message translates to:
+  /// **'بديل (لو فيه)'**
+  String get errandAltHint;
+
+  /// Status: alternative proposed
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني رده على البديل'**
+  String get errandStAltProposed;
+
+  /// Status: alternative accepted
+  ///
+  /// In ar, this message translates to:
+  /// **'وافق على البديل، هيجيبه'**
+  String get errandStAltAccepted;
+
+  /// Status: closed, item not available
+  ///
+  /// In ar, this message translates to:
+  /// **'مش موجود'**
+  String get errandStUnavailable;
+
+  /// Status: request expired
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش رد والطلب انتهى'**
+  String get errandStExpired;
+
+  /// Requester: the alternative the runner found
+  ///
+  /// In ar, this message translates to:
+  /// **'لقى بدله: {alt}'**
+  String errandAltAsk(String alt);
+
+  /// Accept the alternative
+  ///
+  /// In ar, this message translates to:
+  /// **'ماشي'**
+  String get errandAltYes;
+
+  /// Refuse the alternative
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ'**
+  String get errandAltNo;
+
+  /// Validation: amount
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغ أكبر من صفر وأقل من مليون'**
+  String get errandErrAmount;
+
+  /// Validation: item
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الصنف'**
+  String get errandErrItem;
+
+  /// Reason no_house_money_holder
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حد مسؤول عن فلوس البيت، ادفع من جيبك'**
+  String get errandErrNoHouseMoney;
+
+  /// Reason not_accepted
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب مش في مرحلة تسمح بكده دلوقتي'**
+  String get errandErrNotAccepted;
+
+  /// Reason minor
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مش متاح للأطفال'**
+  String get errandErrMinor;
+
+  /// Reasons store_down/purchase_failed
+  ///
+  /// In ar, this message translates to:
+  /// **'الشرا ماكملش، مفيش حاجة اتخصمت، جرّب تاني'**
+  String get errandErrStore;
+
+  /// Reason invalid_input
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات مش مظبوطة، راجعها'**
+  String get errandErrInvalid;
+
+  /// Reason not_found
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب مابقاش موجود'**
+  String get errandErrNotFound;
+
+  /// Reason offline
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نت، جرّب تاني'**
+  String get errandErrOffline;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
