@@ -3,7 +3,7 @@
 // ورا ZAD_FAMILY_MESH. الـI/O ورا HandoffPort / HandoffDeliveryPort عشان التست يشتغل من غير قاعدة بيانات.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { type AgentHandoffRecord, buildCaretakerBindQuestion, buildMemberAgentHandoff, familyMeshEnabled, type HandoffDomain, type MeshMember } from "../_shared/familyAgentMesh.ts";
+import { type AgentHandoffRecord, buildCaretakerBindQuestion, buildMemberAgentHandoff, familyMeshEnabled, isMinorMeshMember, type HandoffDomain, type MeshMember } from "../_shared/familyAgentMesh.ts";
 import { isSurprise, RELAY_TEXT_MAX, spoilsSurprise } from "./execFamilyRelay.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
@@ -332,13 +332,23 @@ export async function pendingAlarmAsks(sb: SupabaseClient, userId: string, names
 
 // ── موافقة المستلم على طلبات العيلة (Errands) ───────────────────────────────────────────────────────
 
-export interface RequestRow { id: string; status: string; from_user_id: string; payload: { message?: string } }
+export interface RequestRow {
+  id: string; status: string; from_user_id: string; payload: { message?: string; domain?: string; declined_by?: string[] };
+  family_id?: string; subject_person_id?: string | null;
+}
+
+const MAX_REROUTES = 2;
+// الأوامر المالية والطبية مابتتحولش لحد تاني: ماينفعش نوسّع مين يشوفها.
+const NO_REROUTE_DOMAINS = new Set(["financial", "finance", "money", "budget", "medical", "health", "medicine", "pharmacy"]);
 
 export interface RequestAnswerPort {
   get(id: string, userId: string): Promise<RequestRow | null>;
   settle(id: string, userId: string, from: string, to: "accepted" | "declined"): Promise<boolean>;
   name(userId: string): Promise<string | null>;
   notify(userId: string, title: string, body: string): Promise<void>;
+  /** أعضاء بيت المستخدم (المنادي نفسه ممكن يكون فيهم). */
+  members(userId: string): Promise<MeshMember[]>;
+  insert(row: AgentHandoffRecord): Promise<string | null>;
 }
 
 export async function execAnswerMemberRequest(userId: string, input: any, port: RequestAnswerPort): Promise<string> {
@@ -357,14 +367,34 @@ export async function execAnswerMemberRequest(userId: string, input: any, port: 
     return "accepted: قولتله إنك هتعملها.";
   }
   if (!await port.settle(id, userId, "delivered", "declined")) return "الطلب ده اتقفل قبل كده.";
-  await port.notify(row.from_user_id, `${me ?? "حد من العيلة"} مش هيقدر`, `${message}. تحب تطلبها من حد تاني؟`);
-  return "declined: قولتله إنك مش هتقدر.";
+  const who = me ?? "حد من العيلة";
+  // إعادة التوجيه: طلب errand بس، لبالغ تاني في البيت، مش المرسل ولا حد رفضه قبل كده، وبحد أقصى مرتين.
+  const declinedBy = [...(row.payload?.declined_by ?? []), userId];
+  const domain = String(row.payload?.domain ?? "reminder").toLowerCase();
+  if (declinedBy.length <= MAX_REROUTES && !NO_REROUTE_DOMAINS.has(domain) && row.family_id) {
+    const next = (await port.members(userId)).find((m) =>
+      m.userId !== userId && m.userId !== row.from_user_id && !declinedBy.includes(m.userId) && !isMinorMeshMember(m));
+    if (next) {
+      const err = await port.insert({
+        family_id: row.family_id, from_user_id: row.from_user_id, to_user_id: next.userId,
+        subject_person_id: row.subject_person_id ?? null, handoff_kind: "errand",
+        payload: { ...row.payload, declined_by: declinedBy }, mediation_suggested_text: null,
+        status: "pending", cross_home_child_only: false, respects_quiet_hours: true,
+      });
+      if (!err) {
+        await port.notify(row.from_user_id, `${who} مش هيقدر`, `${message}. بعتّها لـ${next.alias ?? "فرد تاني"}.`);
+        return `declined: قولتله إنك مش هتقدر، وبعتّ الطلب لـ${next.alias ?? "فرد تاني من العيلة"}.`;
+      }
+    }
+  }
+  await port.notify(row.from_user_id, `${who} مش هيقدر`, `${message}. تحب تطلبها من حد تاني؟`);
+  return "declined: قولتله إنك مش هتقدر، ومفيش حد تاني متاح يتبعتله الطلب.";
 }
 
 export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort {
   return {
     async get(id, userId) {
-      const { data } = await sb.from("zad_agent_handoffs").select("id,status,from_user_id,payload")
+      const { data } = await sb.from("zad_agent_handoffs").select("id,status,from_user_id,payload,family_id,subject_person_id")
         .eq("id", id).eq("to_user_id", userId).eq("handoff_kind", "errand").maybeSingle();
       return (data as RequestRow | null) ?? null;
     },
@@ -377,6 +407,8 @@ export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort
       const { data } = await sb.from("family_members").select("alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
       return (data as { alias?: string | null } | null)?.alias ?? null;
     },
+    async members(userId) { return (await supabaseHandoffPort(sb).household(userId))?.members ?? []; },
+    async insert(row) { return await supabaseHandoffPort(sb).insert(row); },
     async notify(userId, title, body) {
       await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }).catch(() => {});
       await pushToTelegram(userId, title, body).catch(() => {});
