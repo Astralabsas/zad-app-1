@@ -171,7 +171,8 @@ import { type LevelReading, pantryForecast } from "../_shared/or/pantryForecast.
 import { purchasePromise } from "../_shared/or/purchaseIntervals.ts";
 import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
-import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isWrite, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
+import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
+import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, type GateVerdict, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, proposalTitle, ruleGate, txnKindFor } from "./notificationGate.ts";
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
 import { readNotificationEvent } from "./notificationEvents.ts";
@@ -1887,7 +1888,10 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "delegate_routine") return await execDelegateRoutine(sb, userId, input);
   if (name === "plan_family_day") return await execFamilyDay(sb, userId, input, ctx);
   if (name === "remind_member") {
-    const reply = await execRemindMember(userId, input, supabaseHandoffPort(sb));
+    // «هات لبن ب 120 جنيه» والموديل كتب text «يجيب لبن» من غير المبلغ ⇒ ملحوظة الموافقة كانت بتضيع (فحص الإنتاج ٢١/١٢).
+    const said = parseAmountEgp(ctx.said ?? "");
+    const withAmount = input?.amount_egp == null && parseAmountEgp(String(input?.text ?? "")) === null && said ? { ...input, amount_egp: said } : input;
+    const reply = await execRemindMember(userId, withAmount, supabaseHandoffPort(sb));
     if (reply.startsWith("scheduled")) ctx.mutationCount++;
     return reply;
   }
@@ -3423,7 +3427,7 @@ async function handleAgentTurnInLane(
     ? forcedIntentTool(said.message, intentToolHints(said.message, priorAssistantText(history)))
     : null;
   // remember اتنادت في اللفة (اتعارضت أو اترفضت) ⇒ ماتتجبرش تاني (ماتتكررش ولا تعدّي الرفض).
-  const forcedTool = forcedPick === "remember" && lastRemember !== null ? null : forcedPick;
+  const forcedTool = (forcedPick === "remember" && lastRemember !== null) || (forcedPick === "plan_occasion" && consulted.includes("plan_occasion")) ? null : forcedPick;
   let relayProblem: string | null = null;
   if (forcedTool) {
     const apptTool = CHAT_TOOLS.find((t) => t.name === forcedTool);
@@ -3444,6 +3448,8 @@ async function handleAgentTurnInLane(
           const mutationsBefore = ctx.mutationCount;
           const result = await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
           if (forcedTool === "remember") lastRemember = result;
+          // plan_occasion قراية (الطلبات المعلّقة جوه نتيجتها)، فالرد هو الخطة نفسها.
+          if (forcedTool === "plan_occasion" && !isToolFailure(result)) modelText = result;
           if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore || rememberSaved(call.name, result))) {
             modelText = forcedReply(forcedTool, result);
           } else if (forcedTool === "relay_to_partner") {
