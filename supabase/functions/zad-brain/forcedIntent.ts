@@ -36,12 +36,18 @@ export const FORCED_REPLIES = {
   add_shopping_item: "تمام، ضفته للقايمة.",
   relay_to_partner: "وصّلت الرسالة.",
   remind_member: "تمام، بعت الطلب لأهل البيت.",
+  remember: "تمام، حفظتها.",
 } as const;
 export type ForcedTool = keyof typeof FORCED_REPLIES;
 
+/** ملحوظة «الصرف مستني موافقة صاحب فلوس البيت» من نتيجة remind_member، أو undefined. */
+export function moneyNoteIn(result: unknown): string | undefined {
+  return typeof result === "string" ? result.match(/المبلغ [^.]*?: الصرف مستني موافقة صاحب فلوس البيت قبل ما يتدفع\./)?.[0] : undefined;
+}
+
 /** رد الإجبار + ملحوظة موافقة الصرف لو نتيجة الأداة فيها (moneyNote في execMemberHandoff): العميل لازم يعرف إن الدفع مستني. */
 export function forcedReply(tool: ForcedTool, result: unknown): string {
-  const note = typeof result === "string" ? result.match(/المبلغ [^.]*?: الصرف مستني موافقة صاحب فلوس البيت قبل ما يتدفع\./)?.[0] : undefined;
+  const note = moneyNoteIn(result);
   return note ? `${FORCED_REPLIES[tool]} ${note}` : FORCED_REPLIES[tool];
 }
 
@@ -52,12 +58,17 @@ function relayHasText(message: string): boolean {
   return !/(^|\s)(ايه|اي حاجه)\s*[؟?]?$/.test(m) && !/[0-9٠-٩]\s*(جنيه|ريال|درهم|دينار|ليره|دولار)|حول|تحويل/.test(m);
 }
 
+/** «افتكر إن اسم قطتي…»: الموديل كان بيرد «عدلتها وسجلت» من غير remember (فحص الإنتاج ٢١/١٢، والأم جوه عيلة). */
+const REMEMBER_REQUEST = /^(لو سمحت\s+)?(افتكر|احفظ|خلي في بالك|خليك فاكر)(ي)?\s+(ان|اني|انه|انها)\s/;
+
 /**
  * الأداة اللي تتجبر لو اللفة خلصت من غير ولا كتابة، أو null. [hints] = intentToolHints للرسالة: الصيدلية والقايمة
  * بييجوا منها (MEDICINE_ADD_INTENT / SHOPPING_ADD_INTENT)، بشرط طلب إضافة صريح ومش سؤال ولا مسح.
  */
 export function forcedIntentTool(message: string, hints: readonly string[]): ForcedTool | null {
   if (wantsForcedReminder(message)) return "add_appointment";
+  const r = normalize(message ?? "").trim();
+  if (r.length <= 300 && !/[؟?]/.test(r) && REMEMBER_REQUEST.test(r)) return "remember";
   if (hints.includes("relay_to_partner") && relayHasText(message)) return "relay_to_partner";
   const m = normalize(message ?? "").trim();
   // «محتاجين لبن، حد يجيبه وهو راجع»: الموديل كان بيرد بكلام أو يضيف للقايمة، والطلب ماكانش بيوصل لحد (تست الإنتاج ٢١/١٢).

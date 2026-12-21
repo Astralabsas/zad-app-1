@@ -225,8 +225,8 @@ import { itemSaidInMessage, shouldForceConsume } from "./forcedConsume.ts";
 import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } from "./forcedKindFix.ts";
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
 import { manasikStep } from "./manasikGuide.ts";
-import { forcedIntentTool, forcedReply } from "./forcedIntent.ts";
-import { CONFLICT_REPLY, rememberOutcome } from "../_shared/rememberOutcome.ts";
+import { forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
+import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/rememberOutcome.ts";
 import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
 import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
 import { judgeHybrid, judgeLayered } from "./orMeasure.ts";
@@ -2998,6 +2998,7 @@ async function handleAgentTurnInLane(
 
   const executed: Array<{ tool: string; ok: boolean; summary: string; undo_id?: string }> = [];
   let lastRemember: string | null = null;
+  let moneyWait: string | undefined;
   // م٤.٢: نتايج أدوات المحرك في اللفة دي (engineGuard.ts).
   const engineOutputs: EngineOutput[] = [];
   // أوامر واجهة التطبيق (app_command) — بتترجع للكلاينت عشان ZadViewModel يفتح الشاشة/
@@ -3251,9 +3252,10 @@ async function handleAgentTurnInLane(
       const mutationsBefore = ctx.mutationCount;
       const result = await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
       if (call.name === "remember") lastRemember = result;
+      if (call.name === "remind_member") moneyWait = moneyNoteIn(result) ?? moneyWait;
       // `executed` = كتابات حقيقية بس — القراءة (web_search، find_nearby_stores…) نتيجتها
       // للموديل ومكانها toolResults تحت. شوف receipts.ts.
-      if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore)) {
+      if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore || rememberSaved(call.name, result))) {
         // تقرير عمل للصندوق: العقل في الرد الجاي (أو من cron) هيعرف إن الأيدجنت اشتغل.
         // fire-and-forget — فشل التسجيل مش بيكسر الرد. كانت `specialist as AgentSender`
         // (كاست بيسكت الخطأ بدل ما يحله — "general" مالوش قيمة مقابلة، فـsender_check
@@ -3417,9 +3419,11 @@ async function handleAgentTurnInLane(
   // «فكرني بكرة الساعة 9 الصبح اكلم الدكتور»، «ضيف شراب كحة لبنتي في الصيدلية»، «زود عيش ع اللسته» والموديل رد
   // «سويت/ضفت» من غير أداة، حتى بعد إعادة النية (forcedIntent.ts، التقييم ٢٥/١٠–٢/١١). محاولة واحدة بالأداة دي بس
   // والنداء إجباري؛ runTool بيتحقق زي أي نداء، والإيصال بيقول اللي اتسجل فعلاً.
-  const forcedTool = executed.length === 0 && proposals.length === 0
+  const forcedPick = executed.length === 0 && proposals.length === 0
     ? forcedIntentTool(said.message, intentToolHints(said.message, priorAssistantText(history)))
     : null;
+  // remember اتنادت في اللفة (اتعارضت أو اترفضت) ⇒ ماتتجبرش تاني (ماتتكررش ولا تعدّي الرفض).
+  const forcedTool = forcedPick === "remember" && lastRemember !== null ? null : forcedPick;
   let relayProblem: string | null = null;
   if (forcedTool) {
     const apptTool = CHAT_TOOLS.find((t) => t.name === forcedTool);
@@ -3439,7 +3443,8 @@ async function handleAgentTurnInLane(
           anyToolAttempted = true;
           const mutationsBefore = ctx.mutationCount;
           const result = await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
-          if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore)) {
+          if (forcedTool === "remember") lastRemember = result;
+          if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore || rememberSaved(call.name, result))) {
             modelText = forcedReply(forcedTool, result);
           } else if (forcedTool === "relay_to_partner") {
             relayProblem = relayFailureReply(result);
@@ -3512,6 +3517,8 @@ async function handleAgentTurnInLane(
     executed.length === 0 && proposals.length === 0 && unbackedRelayClaim(said.message, reply, priorAssistantText(history))) {
     reply = relayProblem ?? RELAY_NOT_SENT_REPLY;
   }
+  // المشوار بمبلغ والموديل قال «بعتله» من غير ما يقول إن الصرف مستني موافقة (فحص الإنتاج ٢١/١٢).
+  if (moneyWait && !/موافق/.test(reply)) reply = `${reply.trim()} ${moneyWait}`;
   // «افتكر إن…» وremember قالت «متعارضة»: ماتخزنش حاجة، فالرد «اتعملت» كدب (فحص الإنتاج ٢١/١٢). اسأل أنهي الصح.
   if (executed.length === 0 && proposals.length === 0 && lastRemember !== null && rememberOutcome(lastRemember) === "conflict") reply = CONFLICT_REPLY;
   else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = WRITE_NOT_DONE_REPLY;
