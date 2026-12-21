@@ -3,6 +3,7 @@
 // غير كده: B بيتسأل مرة واحدة، وردّه (نعم/لأ/بعدين) هو اللي بيحدد. fail closed في كل خطوة.
 // الصف في zad_agent_handoffs نوع agent_ask؛ السؤال والرد جوه payload (مفيش أعمدة جديدة).
 
+import { appointmentFacts } from "../_shared/appointmentFacts.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { buildMemberAgentHandoff, familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { type FamilyScope, loadFamilyScope } from "../_shared/familyScope.ts";
@@ -131,7 +132,7 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       if (domain === "schedule") {
         const { data, error } = await sb.from("zad_appointments").select("title,starts_at").eq("user_id", ownerId).eq("status", "upcoming")
           .gte("starts_at", iso).lte("starts_at", new Date(nowMs + 2 * 86_400_000).toISOString()).order("starts_at").limit(10);
-        return error ? [] : ((data ?? []) as Array<{ title: string | null; starts_at: string }>).map((r) => ({ note: `${r.title ?? "ميعاد"} ${r.starts_at.slice(0, 16).replace("T", " ")}`, source: "جدوله", at: r.starts_at }));
+        return error ? [] : appointmentFacts(((data ?? []) as Array<{ title: string | null; starts_at: string }>).map((r) => ({ title: r.title ?? "ميعاد", starts_at: r.starts_at, status: "upcoming" })), nowMs);
       }
       return []; // shortcut: مصدر المعلومات لمجالين بس (memory/schedule)؛ الباقي بيسأل B لحد ما نضيف قارئ لكل مجال.
     },

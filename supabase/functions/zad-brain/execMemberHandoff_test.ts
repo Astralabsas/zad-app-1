@@ -627,3 +627,10 @@ Deno.test("solver failure falls back to asking, no throw", () => withMesh("1", a
   assert(!r.startsWith("scheduled"), r);
   assertEquals(rows.length, 0);
 }));
+
+Deno.test("purchase amount: Arabic words parse via parseAmountEgp (ألف ونص), amount_egp still wins", () => withMesh("1", async () => {
+  const { p } = port({ members: [mama, ali] });
+  p.moneyHolders = async () => ["u-mama", "u-ali"];
+  assertStringIncludes(await execRemindMember("u-mama", { to: "علي", text: "اشتري تلاجة بـ ٢ ألف ونص" }, p, NOW), "2500 جنيه");
+  assertStringIncludes(await execRemindMember("u-mama", { to: "علي", text: "اشتري لبن 120 جنيه", amount_egp: 80 }, p, NOW), "80 جنيه");
+}));

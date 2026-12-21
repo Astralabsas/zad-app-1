@@ -10,6 +10,8 @@ import { errandNotice } from "../_shared/errandNotice.ts";
 import { errandOutcomes } from "../_shared/errandOutcomes.ts";
 import { ERRAND_ASK, pickRunner } from "../_shared/errandWhy.ts";
 import { opsApproval } from "../_shared/opsApproval.ts";
+import { parseAmountEgp } from "../_shared/arabicAmount.ts";
+import { pickPayer } from "../_shared/purchasePayer.ts";
 import { calmGate } from "../_shared/calmGate.ts";
 import { parseErrandCallback } from "../_shared/errandTelegram.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
@@ -74,7 +76,6 @@ const HEALTH = /دوا|علاج|جرعه|دكتور|تحليل|(قيس|قياس)
 // «صحّي» أمر بس: «تأمين صحي» و«الصحيح» مش منبه.
 const ALARM = /منبه|^صحي(\s|$)|(^|\s)صحي(ني|نا|ه|ها|هم)(\s|$)/;
 // «خد» برّه: «خد دواك» تذكير صحي مش مشوار.
-const AMOUNT = /(\d+(?:\.\d+)?)\s*(?:جنيه|ج\b)/;
 const ERRAND = /(^|\s)(هات|جيب|اشتري|وصل|روح|نزل)(\s|$)/;
 
 /** تطبيع عربي بسيط (همزات، ة، ى، تشكيل) للمقارنة. */
@@ -97,11 +98,11 @@ export function handoffDeliverAt(atMs: number | null, nowMs: number, alarm = fal
 
 /** مبلغ مذكور في الطلب ⇒ opsApproval: الصرف مش بيتم من غير موافقة صاحب فلوس البيت (البوابة الفعلية awaiting_approval في الـDB، والمبلغ بيتكتب وقت الشرا). */
 async function moneyNote(userId: string, text: string, input: any, familyId: string | null, port: HandoffPort): Promise<string> {
-  const amount = Number(input?.amount_egp ?? text.match(AMOUNT)?.[1]);
+  const amount = Number(input?.amount_egp ?? parseAmountEgp(text));
   if (!Number.isFinite(amount) || amount <= 0 || !familyId || !port.moneyHolders) return "";
   const holders = (await port.moneyHolders(familyId).catch(() => null)) ?? [];
   // shortcut: حد الصرف التلقائي 0 = دايماً يسأل (مفيش إعداد حد تلقائي للبيت في الكود؛ الحد بتاع المسؤولية جوه الـDB)، نبدّله لما الإعداد يتبني.
-  const gate = opsApproval({ kind: "purchase", amountEgp: amount, forUserId: userId, byUserId: userId, payerId: holders.length === 1 ? holders[0] : undefined }, { autoLimitEgp: 0, approverIds: holders });
+  const gate = opsApproval({ kind: "purchase", amountEgp: amount, forUserId: userId, byUserId: userId, payerId: pickPayer(amount, holders.map((h) => ({ userId: h, holdsMoney: true, minor: false, headroomEgp: null })), userId).payerId ?? undefined }, { autoLimitEgp: 0, approverIds: holders });
   if (gate.ok) return "";
   return gate.approverIds.length
     ? ` المبلغ ${amount} جنيه (${gate.why}): الصرف مستني موافقة صاحب فلوس البيت قبل ما يتدفع.`
