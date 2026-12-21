@@ -25,7 +25,8 @@ export type HandoffKind =
   | "appointment_bind"
   | "alarm_request"
   | "calm_relay"
-  | "coparent_sync";
+  | "coparent_sync"
+  | "errand";
 
 export type HandoffStatus =
   | "pending"

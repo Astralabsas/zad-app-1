@@ -27,15 +27,20 @@ const MONEY = /فلوس|مصروف|ادفع|دفع|سدد|حول|قسط|فاتو
 const HEALTH = /دوا|علاج|جرعه|دكتور|تحليل|(قيس|قياس) (ال)?(سكر|ضغط)/;
 // «صحّي» أمر بس: «تأمين صحي» و«الصحيح» مش منبه.
 const ALARM = /منبه|^صحي(\s|$)|(^|\s)صحي(ني|نا|ه|ها|هم)(\s|$)/;
+// «خد» برّه: «خد دواك» تذكير صحي مش مشوار.
+const ERRAND = /(^|\s)(هات|جيب|اشتري|وصل|روح|نزل)(\s|$)/;
+
 /** تطبيع عربي بسيط (همزات، ة، ى، تشكيل) للمقارنة. */
 export const plainAr = (s: string) => s.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u0652]/g, "");
 
-function domainOf(text: string): { domain: HandoffDomain; alarm: boolean } {
+function domainOf(text: string): { domain: HandoffDomain; alarm: boolean; errand: boolean } {
   const t = plainAr(text);
-  if (ALARM.test(t)) return { domain: "alarm", alarm: true };
-  if (MONEY.test(t)) return { domain: "financial", alarm: false };
-  if (HEALTH.test(t)) return { domain: "medical", alarm: false };
-  return { domain: "reminder", alarm: false };
+  if (ALARM.test(t)) return { domain: "alarm", alarm: true, errand: false };
+  // المشوار نوع بس: «روح ادفع القسط» يفضل financial ومحمي.
+  const errand = ERRAND.test(t);
+  if (MONEY.test(t)) return { domain: "financial", alarm: false, errand };
+  if (HEALTH.test(t)) return { domain: "medical", alarm: false, errand };
+  return { domain: "reminder", alarm: false, errand };
 }
 
 /** اللحظة اللي التسليم يتبعت فيها: قبل الميعاد بساعة، أو دلوقتي لو الميعاد أقرب من كده. */
@@ -59,10 +64,10 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
   const home = await port.household(userId);
   if (!home) return "العميل مش في عيلة على زاد — الأداة دي للعيلات بس.";
 
-  const { domain, alarm } = domainOf(text);
+  const { domain, alarm, errand } = domainOf(text);
   const built = buildMemberAgentHandoff({
     sender: home.sender, members: home.members, targetHint: to, message: text,
-    handoffKind: alarm ? "alarm_request" : "reminder", domain,
+    handoffKind: errand ? "errand" : (alarm ? "alarm_request" : "reminder"), domain,
     ...(atMs !== null ? { scheduledAtIso: new Date(atMs).toISOString() } : {}),
     enableCalmMediation: input?.as_is !== true,
     extraPayload: { deliver_at: new Date(handoffDeliverAt(atMs, nowMs, alarm)).toISOString() },
@@ -88,6 +93,7 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
     ? "خلال دقايق"
     : `قبل ${String(input.at).slice(0, 16).replace("T", " ")} بحوالي ${alarm ? "٢٠ ساعة" : "ساعة"}`;
   if (alarm) return `scheduled: طلب المنبه لـ${t.alias ?? to} اتسجّل، وهيتسأل ${when} — **ماينضبطش غير بموافقته**. ماتقولش إن المنبه اتظبط.`;
+  if (errand) return `scheduled: طلب «${text}» اتبعت لـ${t.alias ?? to}، وهيرد بنعم أو لأ — ماتقولش إنه وافق.`;
   return `scheduled: اتجدول لـ${t.alias ?? to} (${when}) — **لسه ماوصلش**، هيوصله لوحده على وكيله في حدود ساعات هدوءه. ماتقولش إنه وصل.`;
 }
 
@@ -179,6 +185,7 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
     const text = String(h.payload?.message ?? "").trim();
     const eventMs = Date.parse(h.payload?.scheduled_at ?? "") || dueMs;
     const isAlarm = h.handoff_kind === "alarm_request";
+    const isErrand = h.handoff_kind === "errand";
     // طلب المنبه اللي ميعاده عدّى مالوش لازمة، مش بعد ١٢ ساعة.
     if (!text || (isAlarm ? nowMs >= eventMs : nowMs - eventMs > HANDOFF_STALE_MS)) { await port.expire(h.id); out.expired++; continue; }
     const clock = await port.recipientClock(h.to_user_id);
@@ -193,6 +200,8 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
         ? await port.send(h.to_user_id, `${from ?? "الوالد التاني"}${child ? ` — عن ${child}` : ""}`, body)
         : isAlarm
         ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} عايز يظبط لك منبه`, `${body}. رد على زاد بنعم أو لأ: مش هيتظبط من غير موافقتك.`)
+        : isErrand
+        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} محتاج منك حاجة`, `${body}. رد على زاد: هتقدر؟`)
         : await port.send(h.to_user_id, from ? `تذكير من ${from}` : "تذكير من العيلة", body);
       if (r === "none") { await port.release(h.id); out.failed++; } else out.delivered++;
     } catch (e) {
@@ -207,8 +216,11 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
 export function supabaseDeliveryPort(sb: SupabaseClient): HandoffDeliveryPort {
   return {
     async pending(limit, nowIso) {
+      const kinds = nativeAlarmEnabled()
+        ? ["reminder", "calm_relay", "coparent_sync", "alarm_request", "errand"]
+        : ["reminder", "calm_relay", "coparent_sync", "errand"];
       const { data } = await sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,created_at,respects_quiet_hours,handoff_kind,payload")
-        .eq("status", "pending").in("handoff_kind", nativeAlarmEnabled() ? ["reminder", "calm_relay", "coparent_sync", "alarm_request"] : ["reminder", "calm_relay", "coparent_sync"])
+        .eq("status", "pending").in("handoff_kind", kinds)
         // المستحق بس: تذكيرات الشهر الجاي ماتاخدش مكان اللي ميعاده دلوقتي. deliver_at مكتوب UTC بنفس الصيغة (toISOString).
         .lte("payload->>deliver_at", nowIso).order("created_at").limit(limit);
       return (data ?? []) as DueHandoff[];
@@ -315,5 +327,70 @@ export async function pendingAlarmAsks(sb: SupabaseClient, userId: string, names
     .map((r) => ({
       id: r.id, from: names.get(r.from_user_id) ?? "فرد من العيلة", text: r.payload.message ?? "", at: r.payload.scheduled_at,
       ask: "طلب منبه على موبايل العميل: اسأله نعم ولا لأ، وبعد جوابه نادي answer_member_alarm بالـid. ماتظبطش من غير موافقته.",
+    }));
+}
+
+// ── موافقة المستلم على طلبات العيلة (Errands) ───────────────────────────────────────────────────────
+
+export interface RequestRow { id: string; status: string; from_user_id: string; payload: { message?: string } }
+
+export interface RequestAnswerPort {
+  get(id: string, userId: string): Promise<RequestRow | null>;
+  settle(id: string, userId: string, from: string, to: "accepted" | "declined"): Promise<boolean>;
+  name(userId: string): Promise<string | null>;
+  notify(userId: string, title: string, body: string): Promise<void>;
+}
+
+export async function execAnswerMemberRequest(userId: string, input: any, port: RequestAnswerPort): Promise<string> {
+  if (!familyMeshEnabled()) return "مرفوض: الرد على طلبات العيلة مش متاح دلوقتي.";
+  const id = typeof input?.id === "string" ? input.id.trim() : "";
+  if (!id || typeof input?.accept !== "boolean") return "مرفوض: رقم الطلب والرد (accept) لازم يتحددوا.";
+  const row = await port.get(id, userId);
+  if (!row) return "مرفوض: مفيش طلب ليك بالرقم ده.";
+  if (row.status !== "delivered") return "الطلب ده اتقفل قبل كده.";
+
+  const me = await port.name(userId);
+  const message = row.payload?.message ?? "";
+  if (input.accept) {
+    if (!await port.settle(id, userId, "delivered", "accepted")) return "الطلب ده اتقفل قبل كده.";
+    await port.notify(row.from_user_id, `${me ?? "حد من العيلة"} وافق`, `هيعمل: ${message}`);
+    return "accepted: قولتله إنك هتعملها.";
+  }
+  if (!await port.settle(id, userId, "delivered", "declined")) return "الطلب ده اتقفل قبل كده.";
+  await port.notify(row.from_user_id, `${me ?? "حد من العيلة"} مش هيقدر`, `${message}. تحب تطلبها من حد تاني؟`);
+  return "declined: قولتله إنك مش هتقدر.";
+}
+
+export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort {
+  return {
+    async get(id, userId) {
+      const { data } = await sb.from("zad_agent_handoffs").select("id,status,from_user_id,payload")
+        .eq("id", id).eq("to_user_id", userId).eq("handoff_kind", "errand").maybeSingle();
+      return (data as RequestRow | null) ?? null;
+    },
+    async settle(id, userId, from, to) {
+      const { data } = await sb.from("zad_agent_handoffs").update({ status: to })
+        .eq("id", id).eq("to_user_id", userId).eq("status", from).select("id");
+      return (data ?? []).length === 1;
+    },
+    async name(userId) {
+      const { data } = await sb.from("family_members").select("alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
+      return (data as { alias?: string | null } | null)?.alias ?? null;
+    },
+    async notify(userId, title, body) {
+      await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }).catch(() => {});
+      await pushToTelegram(userId, title, body).catch(() => {});
+    },
+  };
+}
+
+export async function pendingRequests(sb: SupabaseClient, userId: string, names: Map<string, string>, _nowMs = Date.now()) {
+  if (!familyMeshEnabled()) return [];
+  const { data } = await sb.from("zad_agent_handoffs").select("id,from_user_id,payload")
+    .eq("to_user_id", userId).eq("handoff_kind", "errand").eq("status", "delivered").order("created_at").limit(3);
+  return ((data ?? []) as Array<{ id: string; from_user_id: string; payload: { message?: string } }>)
+    .map((r) => ({
+      id: r.id, from: names.get(r.from_user_id) ?? "فرد من العيلة", text: r.payload.message ?? "",
+      ask: "طلب من فرد من العيلة: اسأل العميل هيقدر ولا لأ، وبعد جوابه نادي answer_member_request بالـid.",
     }));
 }

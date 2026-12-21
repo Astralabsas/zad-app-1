@@ -1592,6 +1592,7 @@ export const VALIDATORS: Record<string, Validator> = {
   remind_member: validateRemindMember,
   message_coparent: validateMessageCoparent,
   answer_member_alarm: validateAnswerMemberAlarm,
+  answer_member_request: validateAnswerMemberAlarm,
   ask_partner_pantry: validateAskPartnerPantry,
   set_family_relation: validateSetFamilyRelation,
   family_council: validateFamilyCouncil,
@@ -1630,7 +1631,7 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "family_council", "assign_driver_trip", "cover_for_away", "plan_family_day", "delegate_routine", "relay_to_partner", "remind_member", "message_coparent", "answer_member_alarm", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "family_council", "assign_driver_trip", "cover_for_away", "plan_family_day", "delegate_routine", "relay_to_partner", "remind_member", "message_coparent", "answer_member_alarm", "answer_member_request", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product", "record_care_check",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "start_new_budget_cycle", "confirm_obligation",

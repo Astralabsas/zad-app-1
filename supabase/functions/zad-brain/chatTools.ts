@@ -1140,6 +1140,21 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // م١.٤ (ZAD_FAMILY_MESH): رد العميل على طلب («هات لبن») جاي له من فرد من عيلته.
+    name: "answer_member_request",
+    description:
+      "العميل بيرد (هيقدر/مش هيقدر) على طلب جاي له من فرد من عيلته (family.requests في الـsnapshot). اللي طلب بيعرف الرد. " +
+      "ماتناديش غير بعد جواب صريح منه.",
+    input_schema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "id الطلب من family.requests" },
+        accept: { type: "boolean", description: "true لو هيعملها، false لو مش هيقدر" },
+      },
+      required: ["id", "accept"],
+    },
+  },
+  {
     name: "set_family_relation",
     description:
       "احفظ صلة فرد من عيلة العميل **بالنسبة له هو** («أحمد أخويا»، «سارة بنتي»، أو جواب «مين أحمد بالنسبالك؟»). " +

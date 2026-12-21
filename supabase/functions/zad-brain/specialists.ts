@@ -496,6 +496,8 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (familyMeshEnabled() && FAMILY_DAY_INTENT.test(norm)) tools.push("plan_family_day");
   if (familyMeshEnabled() && REMIND_MEMBER_INTENT.test(norm)) tools.push("remind_member");
   if (familyMeshEnabled() && COPARENT_INTENT.test(norm)) tools.push("message_coparent");
+  // رد قصير بعد ما زاد سأل «هتقدر؟» عن طلب من العيلة.
+  if (familyMeshEnabled() && /هتقدر|طلب من/.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8) tools.push("answer_member_request");
   if (awayCoverEnabled() && (AWAY_COVER_INTENT.test(norm) || (AWAY_COVER_ASKED.test(normalize(priorReply)) && norm.split(/\s+/).length <= 8))) tools.push("cover_for_away");
   if (travelCompareEnabled() && TRAVEL_COMPARE_INTENT.test(norm)) tools.push("compare_travel");
   if (routineDelegationEnabled() && ROUTINE_DELEGATION_INTENT.test(norm)) tools.push("delegate_routine");
@@ -707,7 +709,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
-    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "plan_family_day", "cover_for_away", "handover_card", "relay_to_partner", "remind_member", "message_coparent", "ask_partner_pantry", "set_family_relation",
+    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "family_council", "plan_occasion", "assign_driver_trip", "plan_family_day", "cover_for_away", "handover_card", "relay_to_partner", "remind_member", "message_coparent", "answer_member_request", "ask_partner_pantry", "set_family_relation",
     "set_life_circumstance", "end_life_circumstance",
   ],
   home: [
@@ -789,7 +791,7 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
   const awayOn = awayCoverEnabled();
   const meshOn = familyMeshEnabled();
   const visible = (t: T) => (basketOn || t.name !== "build_affiliate_basket") && (awayOn || t.name !== "cover_for_away") &&
-    (meshOn || (t.name !== "plan_family_day" && t.name !== "remind_member" && t.name !== "message_coparent")) &&
+    (meshOn || (t.name !== "plan_family_day" && t.name !== "remind_member" && t.name !== "message_coparent" && t.name !== "answer_member_request")) &&
     ((meshOn && nativeAlarmEnabled()) || t.name !== "answer_member_alarm") &&
     (travelCompareEnabled() || t.name !== "compare_travel") &&
     (routineDelegationEnabled() || t.name !== "delegate_routine");
