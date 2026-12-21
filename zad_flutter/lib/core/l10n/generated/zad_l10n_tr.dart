@@ -16677,4 +16677,60 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get pantryStarterShelf => 'Ya da rafının fotoğrafını çek';
+
+  @override
+  String get errandAccept => 'Ben yaparım';
+
+  @override
+  String get errandDecline => 'Yapamam';
+
+  @override
+  String get errandBought => 'Aldım';
+
+  @override
+  String get errandApprove => 'Onayla';
+
+  @override
+  String get errandReject => 'Hayır';
+
+  @override
+  String get errandStWaiting => 'Yanıt bekleniyor';
+
+  @override
+  String get errandStAccepted => 'Alıyor';
+
+  @override
+  String get errandStAwaitApproval => 'Ev bütçesi onayı bekleniyor';
+
+  @override
+  String get errandStDone => 'Alındı ✓';
+
+  @override
+  String get errandStDeclined => 'Kimse yapamadı';
+
+  @override
+  String get errandStApprovalDeclined => 'Ev parası reddedildi, kendin öde';
+
+  @override
+  String errandApproveAsk(String who, String amount) {
+    return '$who ev bütçesinden $amount ödeyecek';
+  }
+
+  @override
+  String get errandAmount => 'Tutar';
+
+  @override
+  String get errandItem => 'Ürün';
+
+  @override
+  String get errandOwn => 'Cebimden';
+
+  @override
+  String get errandHouse => 'Ev bütçesinden';
+
+  @override
+  String get errandSubmit => 'Onayla';
+
+  @override
+  String get errandFailed => 'Olmadı, tekrar dene';
 }

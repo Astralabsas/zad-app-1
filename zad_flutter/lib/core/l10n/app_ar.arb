@@ -15222,5 +15222,85 @@
   "pantryStarterShelf": "أو صوّر رف المطبخ",
   "@pantryStarterShelf": {
     "description": "Link on the empty pantry card that opens the shelf photo sheet"
+  },
+  "errandAccept": "هعملها",
+  "@errandAccept": {
+    "description": "Accept a family request"
+  },
+  "errandDecline": "مش هقدر",
+  "@errandDecline": {
+    "description": "Decline a family request"
+  },
+  "errandBought": "جبته",
+  "@errandBought": {
+    "description": "Report that the requested item was bought"
+  },
+  "errandApprove": "موافق",
+  "@errandApprove": {
+    "description": "Approve paying from the house budget"
+  },
+  "errandReject": "لأ",
+  "@errandReject": {
+    "description": "Refuse paying from the house budget"
+  },
+  "errandStWaiting": "مستني رد",
+  "@errandStWaiting": {
+    "description": "Status of a request nobody answered yet"
+  },
+  "errandStAccepted": "هيجيبها",
+  "@errandStAccepted": {
+    "description": "Status of an accepted request"
+  },
+  "errandStAwaitApproval": "مستني موافقة على فلوس البيت",
+  "@errandStAwaitApproval": {
+    "description": "Status of a request whose house money awaits approval"
+  },
+  "errandStDone": "اتجاب ✓",
+  "@errandStDone": {
+    "description": "Status of a bought request"
+  },
+  "errandStDeclined": "محدش قدر",
+  "@errandStDeclined": {
+    "description": "Status of a request everyone declined"
+  },
+  "errandStApprovalDeclined": "فلوس البيت اترفضت، ادفع من جيبك",
+  "@errandStApprovalDeclined": {
+    "description": "Status when the house budget payment was refused"
+  },
+  "errandApproveAsk": "{who} هيدفع {amount} من فلوس البيت",
+  "@errandApproveAsk": {
+    "description": "Approver line: who wants house money and how much",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errandAmount": "المبلغ",
+  "@errandAmount": {
+    "description": "Amount field of the bought sheet"
+  },
+  "errandItem": "الصنف",
+  "@errandItem": {
+    "description": "Item field of the bought sheet"
+  },
+  "errandOwn": "من جيبي",
+  "@errandOwn": {
+    "description": "Paid personally"
+  },
+  "errandHouse": "من فلوس البيت",
+  "@errandHouse": {
+    "description": "Paid from the house budget"
+  },
+  "errandSubmit": "تأكيد",
+  "@errandSubmit": {
+    "description": "Submit the bought sheet"
+  },
+  "errandFailed": "ماحصلش، جرّب تاني",
+  "@errandFailed": {
+    "description": "Shown when an errand action fails"
   }
 }

@@ -7028,5 +7028,85 @@
   "sectionGroupHome": "Home",
   "sectionGroupCalm": "Calm",
   "sectionGroupZad": "Zad and my account",
-  "pantryStarterShelf": "Or photograph your shelf"
+  "pantryStarterShelf": "Or photograph your shelf",
+  "errandAccept": "I'll do it",
+  "@errandAccept": {
+    "description": "Accept a family request"
+  },
+  "errandDecline": "Can't",
+  "@errandDecline": {
+    "description": "Decline a family request"
+  },
+  "errandBought": "Got it",
+  "@errandBought": {
+    "description": "Report that the requested item was bought"
+  },
+  "errandApprove": "Approve",
+  "@errandApprove": {
+    "description": "Approve paying from the house budget"
+  },
+  "errandReject": "No",
+  "@errandReject": {
+    "description": "Refuse paying from the house budget"
+  },
+  "errandStWaiting": "Waiting for an answer",
+  "@errandStWaiting": {
+    "description": "Status of a request nobody answered yet"
+  },
+  "errandStAccepted": "On it",
+  "@errandStAccepted": {
+    "description": "Status of an accepted request"
+  },
+  "errandStAwaitApproval": "Waiting for house budget approval",
+  "@errandStAwaitApproval": {
+    "description": "Status of a request whose house money awaits approval"
+  },
+  "errandStDone": "Done ✓",
+  "@errandStDone": {
+    "description": "Status of a bought request"
+  },
+  "errandStDeclined": "Nobody could",
+  "@errandStDeclined": {
+    "description": "Status of a request everyone declined"
+  },
+  "errandStApprovalDeclined": "House money was refused, pay yourself",
+  "@errandStApprovalDeclined": {
+    "description": "Status when the house budget payment was refused"
+  },
+  "errandApproveAsk": "{who} will pay {amount} from the house budget",
+  "@errandApproveAsk": {
+    "description": "Approver line: who wants house money and how much",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errandAmount": "Amount",
+  "@errandAmount": {
+    "description": "Amount field of the bought sheet"
+  },
+  "errandItem": "Item",
+  "@errandItem": {
+    "description": "Item field of the bought sheet"
+  },
+  "errandOwn": "From my pocket",
+  "@errandOwn": {
+    "description": "Paid personally"
+  },
+  "errandHouse": "From the house budget",
+  "@errandHouse": {
+    "description": "Paid from the house budget"
+  },
+  "errandSubmit": "Confirm",
+  "@errandSubmit": {
+    "description": "Submit the bought sheet"
+  },
+  "errandFailed": "Didn't work, try again",
+  "@errandFailed": {
+    "description": "Shown when an errand action fails"
+  }
 }

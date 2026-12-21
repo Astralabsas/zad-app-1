@@ -5020,5 +5020,85 @@
   "sectionGroupHome": "Ev",
   "sectionGroupCalm": "Huzur",
   "sectionGroupZad": "Zad ve hesabım",
-  "pantryStarterShelf": "Ya da rafının fotoğrafını çek"
+  "pantryStarterShelf": "Ya da rafının fotoğrafını çek",
+  "errandAccept": "Ben yaparım",
+  "@errandAccept": {
+    "description": "Accept a family request"
+  },
+  "errandDecline": "Yapamam",
+  "@errandDecline": {
+    "description": "Decline a family request"
+  },
+  "errandBought": "Aldım",
+  "@errandBought": {
+    "description": "Report that the requested item was bought"
+  },
+  "errandApprove": "Onayla",
+  "@errandApprove": {
+    "description": "Approve paying from the house budget"
+  },
+  "errandReject": "Hayır",
+  "@errandReject": {
+    "description": "Refuse paying from the house budget"
+  },
+  "errandStWaiting": "Yanıt bekleniyor",
+  "@errandStWaiting": {
+    "description": "Status of a request nobody answered yet"
+  },
+  "errandStAccepted": "Alıyor",
+  "@errandStAccepted": {
+    "description": "Status of an accepted request"
+  },
+  "errandStAwaitApproval": "Ev bütçesi onayı bekleniyor",
+  "@errandStAwaitApproval": {
+    "description": "Status of a request whose house money awaits approval"
+  },
+  "errandStDone": "Alındı ✓",
+  "@errandStDone": {
+    "description": "Status of a bought request"
+  },
+  "errandStDeclined": "Kimse yapamadı",
+  "@errandStDeclined": {
+    "description": "Status of a request everyone declined"
+  },
+  "errandStApprovalDeclined": "Ev parası reddedildi, kendin öde",
+  "@errandStApprovalDeclined": {
+    "description": "Status when the house budget payment was refused"
+  },
+  "errandApproveAsk": "{who} ev bütçesinden {amount} ödeyecek",
+  "@errandApproveAsk": {
+    "description": "Approver line: who wants house money and how much",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errandAmount": "Tutar",
+  "@errandAmount": {
+    "description": "Amount field of the bought sheet"
+  },
+  "errandItem": "Ürün",
+  "@errandItem": {
+    "description": "Item field of the bought sheet"
+  },
+  "errandOwn": "Cebimden",
+  "@errandOwn": {
+    "description": "Paid personally"
+  },
+  "errandHouse": "Ev bütçesinden",
+  "@errandHouse": {
+    "description": "Paid from the house budget"
+  },
+  "errandSubmit": "Onayla",
+  "@errandSubmit": {
+    "description": "Submit the bought sheet"
+  },
+  "errandFailed": "Olmadı, tekrar dene",
+  "@errandFailed": {
+    "description": "Shown when an errand action fails"
+  }
 }
