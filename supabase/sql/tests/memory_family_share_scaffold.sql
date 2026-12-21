@@ -13,6 +13,8 @@ create policy "user_own_memory" on public.zad_memory for all using (auth.uid() =
 -- The policy as 20260901170000 left it: the family id alone.
 create policy "family_shared_memory_select" on public.zad_memory for select using (family_id in (select get_my_family_ids()));
 
+alter table public.family_members add column child_mode boolean not null default false;
+
 insert into public.family_groups (id) values
   ('f0000000-0000-0000-0000-00000000000f'), ('f0000000-0000-0000-0000-0000000000a0');
 -- F: a1 admin, b1 member, c1 child. G: d1 alone. e1 left F before this migration.
@@ -24,3 +26,4 @@ insert into public.family_members (family_id, user_id, role) values
 insert into public.zad_memory (id, user_id, scope, note, family_id) values
   ('e0000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000e1', 'general', 'stale shared note',
    'f0000000-0000-0000-0000-00000000000f');
+update public.family_members set child_mode = true where role = 'child';

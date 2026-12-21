@@ -4,6 +4,7 @@
 --   psql < supabase/sql/tests/scratch_scaffold.sql
 --   psql < supabase/sql/tests/memory_family_share_scaffold.sql
 --   psql < supabase/migrations/20261113060000_memory_family_share.sql
+--   psql < supabase/migrations/20261233300000_memory_shared_hide_from_child.sql
 --   psql < supabase/sql/tests/memory_family_share_test.sql
 --
 -- F = a1 (admin), b1 (member), c1 (child). G = d1 alone. f1 has no family. e1 left F before the migration.
@@ -63,6 +64,8 @@ select pg_temp.check((public.zad_memory_share_with_family('00000000-0000-0000-00
   'the writer shares their note');
 select pg_temp.check(pg_temp.sees('00000000-0000-0000-0000-0000000000b1', 'a0000000-0000-0000-0000-000000000001'),
   'a family member now sees it');
+select pg_temp.check(not pg_temp.sees('00000000-0000-0000-0000-0000000000c1', 'a0000000-0000-0000-0000-000000000001'),
+  'a child-mode member does not see an adult''s shared note (20261233300000)');
 select pg_temp.check(not pg_temp.sees('00000000-0000-0000-0000-0000000000f1', 'a0000000-0000-0000-0000-000000000001'),
   'an outsider still does not');
 
