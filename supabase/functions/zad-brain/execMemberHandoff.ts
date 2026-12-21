@@ -181,22 +181,22 @@ export async function execRemindMember(userId: string, input: any, port: Handoff
 export function supabaseHandoffPort(sb: SupabaseClient): HandoffPort {
   return {
     async household(userId) {
-      const { data: me } = await sb.from("family_members").select("family_id,role,member_kind,birth_year,alias")
+      const { data: me } = await sb.from("family_members").select("family_id,role,member_kind,birth_year,child_mode,alias")
         .eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
-      const m = me as { family_id?: string; role?: string | null; member_kind?: string | null; birth_year?: number | null; alias?: string | null } | null;
+      const m = me as { family_id?: string; role?: string | null; member_kind?: string | null; birth_year?: number | null; child_mode?: boolean | null; alias?: string | null } | null;
       if (!m?.family_id) return null;
       // البيت نفسه بس: zad_family_partners بترجّع أعضاء عيلة المنادي وبس.
       const { data } = await sb.rpc("zad_family_partners", { p_user: userId });
       const rows = (data ?? []) as Array<{ user_id: string; member_id: string; alias: string | null; role: string | null; chat_id: number | string | null }>;
-      const { data: traits } = await sb.from("family_members").select("user_id,member_kind,birth_year")
+      const { data: traits } = await sb.from("family_members").select("user_id,member_kind,birth_year,child_mode")
         .eq("family_id", m.family_id).in("user_id", rows.map((r) => r.user_id));
-      const byUser = new Map(((traits ?? []) as Array<{ user_id: string; member_kind?: string | null; birth_year?: number | null }>).map((r) => [r.user_id, r]));
+      const byUser = new Map(((traits ?? []) as Array<{ user_id: string; member_kind?: string | null; birth_year?: number | null; child_mode?: boolean | null }>).map((r) => [r.user_id, r]));
       const kind = (k?: string | null) => (k === "parent" || k === "child" || k === "elder" ? k : null);
       return {
-        sender: { userId, memberId: "", alias: m.alias ?? null, role: m.role ?? null, chatId: null, familyId: m.family_id, memberKind: kind(m.member_kind), birthYear: m.birth_year ?? null },
+        sender: { userId, memberId: "", alias: m.alias ?? null, role: m.role ?? null, chatId: null, familyId: m.family_id, memberKind: kind(m.member_kind), birthYear: m.birth_year ?? null, childMode: m.child_mode ?? null },
         members: rows.map((r) => ({
           userId: r.user_id, memberId: r.member_id, alias: r.alias, role: r.role, chatId: r.chat_id === null ? null : Number(r.chat_id),
-          familyId: m.family_id!, memberKind: kind(byUser.get(r.user_id)?.member_kind), birthYear: byUser.get(r.user_id)?.birth_year ?? null,
+          familyId: m.family_id!, memberKind: kind(byUser.get(r.user_id)?.member_kind), birthYear: byUser.get(r.user_id)?.birth_year ?? null, childMode: byUser.get(r.user_id)?.child_mode ?? null,
         })),
       };
     },

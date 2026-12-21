@@ -99,6 +99,8 @@ export interface MeshMember extends FamilyPartner {
   personId?: string | null;
   memberKind?: "parent" | "adult" | "teen" | "child" | "elder" | null;
   birthYear?: number | null;
+  /** family_members.child_mode (M1.10): when present it decides, whatever the role says. */
+  childMode?: boolean | null;
   gender?: "female" | "male" | null;
   inQuietHours?: boolean;
   attentionUsedToday?: number;
@@ -222,10 +224,11 @@ export function formatMemberHandoffCopy(
 }
 
 export function isMinorMeshMember(
-  member: Pick<MeshMember, "role" | "memberKind" | "birthYear"> | null | undefined,
+  member: Pick<MeshMember, "role" | "memberKind" | "birthYear" | "childMode"> | null | undefined,
   nowYear = new Date().getUTCFullYear(),
 ): boolean {
   if (!member) return false;
+  if (typeof member.childMode === "boolean") return member.childMode;
   const role = String(member.role ?? "").trim().toLowerCase();
   const kind = String(member.memberKind ?? "").trim().toLowerCase();
   if (role === "child" || kind === "child" || kind === "teen") return true;
