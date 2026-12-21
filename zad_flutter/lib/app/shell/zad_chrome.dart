@@ -61,8 +61,13 @@ class ZadTopHeader extends StatelessWidget {
     this.sky = SkyPhase.day,
     this.season,
     this.fold,
+    this.showLargeTitle = true,
     super.key,
   });
+
+  /// False on the Today tab: its page opens with its own greeting, so the
+  /// big title would be a second header (plan م١.١).
+  final bool showLargeTitle;
 
   /// How far the open tab has scrolled into the large title: 0 shows it on
   /// its own line, 1 folds it away and names the tab small beside «زاد»,
@@ -236,19 +241,20 @@ class ZadTopHeader extends StatelessWidget {
                       ),
                     ],
                   ),
-                  _Folded(
-                    fold: fold,
-                    builder: (t) => ClipRect(
-                      child: Align(
-                        alignment: AlignmentDirectional.bottomStart,
-                        heightFactor: 1 - t,
-                        child: Opacity(
-                          opacity: (1 - t * 1.6).clamp(0.0, 1.0),
-                          child: _LargeTitle(title: title),
+                  if (showLargeTitle)
+                    _Folded(
+                      fold: fold,
+                      builder: (t) => ClipRect(
+                        child: Align(
+                          alignment: AlignmentDirectional.bottomStart,
+                          heightFactor: 1 - t,
+                          child: Opacity(
+                            opacity: (1 - t * 1.6).clamp(0.0, 1.0),
+                            child: _LargeTitle(title: title),
+                          ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),

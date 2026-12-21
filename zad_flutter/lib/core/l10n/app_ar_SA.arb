@@ -2458,5 +2458,9 @@
   "errandErrStore": "الشراء ما كمل، ما انخصم شي، جرّب مرة ثانية",
   "errandErrInvalid": "البيانات مو صحيحة، راجعها",
   "errandErrNotFound": "الطلب ما عاد موجود",
-  "errandErrOffline": "ما فيه نت، جرّب مرة ثانية"
+  "errandErrOffline": "ما فيه نت، جرّب مرة ثانية",
+  "zadLookTitle": "شكل زاد",
+  "zadLookCalm": "هادي",
+  "zadLookLuxe": "فاخر",
+  "zadLookLiving": "بيت حي"
 }

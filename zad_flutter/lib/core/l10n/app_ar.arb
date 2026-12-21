@@ -15379,5 +15379,9 @@
   "errandErrOffline": "مفيش نت، جرّب تاني",
   "@errandErrOffline": {
     "description": "Reason offline"
-  }
+  },
+  "zadLookTitle": "شكل زاد",
+  "zadLookCalm": "هادي",
+  "zadLookLuxe": "فاخر",
+  "zadLookLiving": "بيت حي"
 }

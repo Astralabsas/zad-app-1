@@ -574,6 +574,9 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                 children: <Widget>[
                   ZadTopHeader(
                     title: _title,
+                    showLargeTitle:
+                        !(_tab == ZadNavDestination.home &&
+                            ref.watch(newNavEnabledProvider)),
                     hasUnreadNotifications: unread,
                     avatarUrl: avatar,
                     onOpenDrawer: () => _scaffold.currentState?.openDrawer(),

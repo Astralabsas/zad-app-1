@@ -7185,5 +7185,9 @@
   "errandErrOffline": "No connection, try again",
   "@errandErrOffline": {
     "description": "Reason offline"
-  }
+  },
+  "zadLookTitle": "Zad look",
+  "zadLookCalm": "Calm",
+  "zadLookLuxe": "Luxe",
+  "zadLookLiving": "Living home"
 }

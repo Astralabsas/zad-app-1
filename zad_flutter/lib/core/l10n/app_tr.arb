@@ -5177,5 +5177,9 @@
   "errandErrOffline": "Bağlantı yok, tekrar dene",
   "@errandErrOffline": {
     "description": "Reason offline"
-  }
+  },
+  "zadLookTitle": "Zad görünümü",
+  "zadLookCalm": "Sakin",
+  "zadLookLuxe": "Lüks",
+  "zadLookLiving": "Canlı ev"
 }

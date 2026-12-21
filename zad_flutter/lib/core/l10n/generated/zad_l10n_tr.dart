@@ -16792,4 +16792,16 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get errandErrOffline => 'Bağlantı yok, tekrar dene';
+
+  @override
+  String get zadLookTitle => 'Zad görünümü';
+
+  @override
+  String get zadLookCalm => 'Sakin';
+
+  @override
+  String get zadLookLuxe => 'Lüks';
+
+  @override
+  String get zadLookLiving => 'Canlı ev';
 }

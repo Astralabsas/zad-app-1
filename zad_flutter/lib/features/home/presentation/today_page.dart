@@ -15,6 +15,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/zad_look.dart';
+import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/birthday_celebration.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
@@ -267,7 +268,7 @@ class HomeFigures extends ConsumerWidget {
       // The journeys look for the money figure by this key.
       key: const ValueKey<String>('figure-money'),
       child: ZadBudgetCard(
-        tokens: zadLookTokens(kDefaultZadLook),
+        tokens: zadLookTokens(ref.watch(zadLookProvider)),
         title: l.homeFigureMoney,
         amount: spendable == null ? '—' : n(spendable),
         currency: currency,

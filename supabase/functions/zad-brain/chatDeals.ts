@@ -117,14 +117,19 @@ export function sheinPickLink(p: SheinPickRow): string | null {
   return null;
 }
 
-/** منتجات «بار» SHEIN اللي تناسب الطلب (نفس بوابة matchSheinOffers: محل غير SHEIN أو صنف بقالة = مفيش). المحتاج الأول. نقي. */
+/** منتجات «بار» SHEIN اللي تناسب الطلب (نفس بوابة matchSheinOffers: محل غير SHEIN أو صنف بقالة = مفيش). المحتاج الأول، واللينك المكرر مرة واحدة. نقي. */
 export function matchSheinPicks(rows: readonly SheinPickRow[], store: string, item: string, max = CHAT_SHEIN_MAX): SheinPickRow[] {
   const wantStore = store.trim();
   if (wantStore && !/شي ?ان|shein/.test(wantStore)) return [];
   const want = item.trim();
   if (want && !wantStore && !SHEIN_TOPIC.test(want)) return [];
-  const ok = rows.filter((r) => r.title && sheinPickLink(r));
-  return [...ok.filter((r) => r.reason === "needed"), ...ok.filter((r) => r.reason !== "needed")].slice(0, max);
+  // سؤال عام («إيه العروض») = اللي يخصّه بس؛ «الترند» العام لما يطلب SHEIN أو صنف لبس/بيت (تجربة تيليجرام ٢١/١٢).
+  const general = !wantStore && !want;
+  const ok = rows.filter((r) => r.title && sheinPickLink(r) && !(general && r.reason === "trending"));
+  const seen = new Set<string>();
+  return [...ok.filter((r) => r.reason === "needed"), ...ok.filter((r) => r.reason !== "needed")]
+    .filter((r) => { const l = sheinPickLink(r)!; return seen.has(l) ? false : (seen.add(l), true); })
+    .slice(0, max);
 }
 
 /**
@@ -148,20 +153,29 @@ export const SHEIN_TOPIC =
 
 /**
  * عروض SHEIN اللي تطابق الطلب: محل اتطلب غير SHEIN = مفيش؛ صنف بقالة = مفيش؛ صنف لبس/بيت = اللي عنوانه فيه الصنف الأول
- * وبعدهم الأحدث؛ من غير محل ولا صنف = الأحدث. رابط مش من لوحة SHEIN بيتشال هنا كمان. نقي.
+ * وبعدهم الأحدث؛ لو مفيش محل ولا صنف مابيرجعش حاجة (عشان لوحة SHEIN ماتظهرش في الطلبات العامة).
+ * الروابط المتكررة بتظهر مرة واحدة بس. رابط مش من لوحة SHEIN بيتشال هنا كمان. نقي.
  */
 export function matchSheinOffers(rows: readonly SheinOfferRow[], store: string, item: string, max = CHAT_SHEIN_MAX): SheinOfferRow[] {
   const wantStore = itemKey(store);
-  if (wantStore && !/شي ?ان|shein/.test(wantStore)) return [];
   const want = itemKey(item);
+  if (!wantStore && !want) return [];
+  if (wantStore && !/شي ?ان|shein/.test(wantStore)) return [];
   if (want && !wantStore && !SHEIN_TOPIC.test(want)) return [];
   const valid = rows.filter((r) => r.title?.trim() && SHEIN_ONELINK.test(String(r.affiliate_url ?? "").trim()));
   // كلمة بكلمة: «لبس أطفال» يلاقي «طقم ولادي أطفال»؛ الكلمات العامة (لبس، عروض) مابتعدّش.
   const words = want.split(" ").filter((w) => w.length >= 3 && !/^(لبس|ملابس|هدوم|عروض|عرض|حاجه|حاجات|من|شي|ان|shein)$/.test(w));
   const score = (r: SheinOfferRow) => words.filter((w) => itemKey(r.title).includes(w)).length;
+  const seenUrls = new Set<string>();
   return valid
     .map((r, i) => ({ r, i, s: score(r) }))
     .sort((a, b) => b.s - a.s || a.i - b.i)
+    .filter((x) => {
+      const url = x.r.affiliate_url.trim();
+      if (seenUrls.has(url)) return false;
+      seenUrls.add(url);
+      return true;
+    })
     .slice(0, max)
     .map((x) => x.r);
 }
