@@ -1960,6 +1960,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       properties: {
         person: { type: "string", description: "صاحب المناسبة بالاسم أو الصلة زي ما العميل قاله" },
         budget: { type: "number", description: "ميزانية الهدية لو العميل قالها" },
+        kind: { type: "string", enum: ["eid", "ramadan", "birthday", "school_start"], description: "لو عايز مهام تجهيز بصاحب لكل واحدة: كل مهمة طلب معلّق لحد ما صاحبها يوافق" },
       },
       required: ["person"],
     },

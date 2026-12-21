@@ -28,6 +28,8 @@ import { findOutings, outingKind } from "./outings.ts";
 import { signalTerms } from "../_shared/dealRelevance.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { supabaseRelayPort } from "./execFamilyRelay.ts";
+import { OCCASION_KINDS, proposeOccasionOps } from "./occasionOps.ts";
+import { supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { loadOccasionPlan } from "./occasionPlan.ts";
 import { loadOccasions } from "./voiceMoments.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
@@ -765,11 +767,24 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       if (!person) return "مرفوض: person ناقص. اسأل العميل المناسبة بتاعة مين.";
       const n = Number(input?.budget);
       const [rows, partners] = await Promise.all([loadOccasions(sb, userId), supabaseRelayPort(sb).partners(userId)]);
-      return await loadOccasionPlan(sb, userId, {
+      const plan = await loadOccasionPlan(sb, userId, {
         person, budget: Number.isFinite(n) && n > 0 ? n : null,
         today: snap?.now_local?.date ?? new Date().toISOString().slice(0, 10),
         timeZone: snap?.cycle?.timezone ?? "UTC",
       }, rows, partners);
+      const kind = OCCASION_KINDS.find((k) => k === input?.kind);
+      if (!kind) return plan;
+      const ops = await proposeOccasionOps(kind, userId, {
+        ...supabaseHandoffPort(sb),
+        holds: async (familyId) => {
+          const { data, error } = await sb.from("zad_family_responsibilities").select("user_id,domain")
+            .eq("family_id", familyId).is("subject_user", null).is("revoked_at", null)
+            .or(`ends_at.is.null,ends_at.gt.${new Date().toISOString()}`).limit(200);
+          if (error) throw error;
+          return data ?? [];
+        },
+      });
+      return ops ? `${plan}\n${ops}` : plan;
     }
 
     case "plan_gathering_time": {
