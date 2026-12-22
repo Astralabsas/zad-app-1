@@ -16147,6 +16147,61 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get permCalendarWhy => 'عشان زاد يفكّرك بمواعيدك وينبّهك لو في ميعادين على بعض.';
+  @override
+  String get houseMapNeedSomething => 'محتاج حاجة؟';
+
+  @override
+  String get houseMapAllGood => 'تمام';
+
+  @override
+  String houseMapMissing(int count) {
+    return '$count ناقص';
+  }
+
+  @override
+  String houseMapItems(int count) {
+    return '$count عناصر';
+  }
+
+  @override
+  String houseMapDoses(int count) {
+    return '$count جرعة';
+  }
+
+  @override
+  String get houseMapNoDoseNow => 'مفيش جرعة دلوقتي';
+
+  @override
+  String get houseMapSetBudget => 'حدد الميزانية';
+
+  @override
+  String houseMapRenewals(int count) {
+    return '$count تجديد قريب';
+  }
+
+  @override
+  String get houseMapOpenGarage => 'افتح الجراج';
+
+  @override
+  String get houseMapOffice => 'المكتب';
+
+  @override
+  String get houseMapLivingRoom => 'الصالة';
+
+  @override
+  String get houseMapHealth => 'الصحة';
+
+  @override
+  String get houseMapKitchen => 'المطبخ';
+
+  @override
+  String get houseMapShopping => 'التسوق';
+
+  @override
+  String get houseMapGarage => 'الجراج';
+
+  @override
+  String get houseMapGarden => 'الجنينة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23629,4 +23684,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get permCalendarWhy => 'عشان زاد يذكّرك بمواعيدك وينبّهك لو فيه موعدين على بعض.';
+  @override
+  String get houseMapNeedSomething => 'تحتاج شي؟';
+
+  @override
+  String get houseMapNoDoseNow => 'ما فيه جرعة الحين';
+
+  @override
+  String get houseMapGarden => 'الحديقة';
 }

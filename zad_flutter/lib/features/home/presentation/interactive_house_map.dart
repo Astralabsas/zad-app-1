@@ -32,9 +32,8 @@ class InteractiveHouseMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     final tokens = zadLookTokens(ref.watch(zadLookProvider));
-    final rooms = _rooms(context, ref, isAr);
+    final rooms = _rooms(context, ref);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -58,7 +57,7 @@ class InteractiveHouseMap extends ConsumerWidget {
                     ),
                   ),
                   _AskButton(
-                    label: isAr ? 'محتاج حاجة؟' : 'Need something?',
+                    label: context.l10n.houseMapNeedSomething,
                     onTap: onAsk,
                     tokens: tokens,
                   ),
@@ -91,16 +90,17 @@ class InteractiveHouseMap extends ConsumerWidget {
     );
   }
 
-  List<_RoomData> _rooms(BuildContext context, WidgetRef ref, bool isAr) {
+  List<_RoomData> _rooms(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final now = ref.read(nowProvider)();
-    final ok = isAr ? 'تمام' : 'All good';
-    final loading = isAr ? '...' : '...';
+    final ok = l.houseMapAllGood;
+    const loading = '...';
 
     String pantryStatus() {
       try {
         final shortages = ref.watch(pantryControllerProvider).shortages.length;
         if (shortages > 0) {
-          return isAr ? '$shortages ناقص' : '$shortages missing';
+          return l.houseMapMissing(shortages);
         }
         return ok;
       } on Object {
@@ -111,7 +111,7 @@ class InteractiveHouseMap extends ConsumerWidget {
     String shoppingStatus() {
       try {
         final n = ref.watch(homeNeedsProvider).length;
-        if (n > 0) return isAr ? '$n عناصر' : '$n items';
+        if (n > 0) return l.houseMapItems(n);
         return ok;
       } on Object {
         return loading;
@@ -125,9 +125,9 @@ class InteractiveHouseMap extends ConsumerWidget {
           final state = s.stateAt(now);
           return state.name == 'due' || state.name == 'overdue';
         }).length;
-        if (due > 0) return isAr ? '$due جرعة' : '$due doses';
+        if (due > 0) return l.houseMapDoses(due);
         final meds = p.medicines.length;
-        return meds > 0 ? (isAr ? 'مفيش جرعة دلوقتي' : 'No dose now') : ok;
+        return meds > 0 ? l.houseMapNoDoseNow : ok;
       } on Object {
         return loading;
       }
@@ -137,7 +137,7 @@ class InteractiveHouseMap extends ConsumerWidget {
       try {
         final budget = ref.watch(budgetControllerProvider);
         final spendable = budget.spendable;
-        if (spendable == null) return isAr ? 'حدد الميزانية' : 'Set budget';
+        if (spendable == null) return l.houseMapSetBudget;
         final fmt = NumberFormat.compact(locale: context.dateLocale);
         final cur = budget.snapshot?.currency ?? '';
         return '${fmt.format(spendable)} $cur'.trim();
@@ -154,7 +154,7 @@ class InteractiveHouseMap extends ConsumerWidget {
           if (next == null) return false;
           return !next.isAfter(subs.today.add(const Duration(days: 7)));
         }).length;
-        if (due > 0) return isAr ? '$due تجديد قريب' : '$due renewals soon';
+        if (due > 0) return l.houseMapRenewals(due);
         return ok;
       } on Object {
         return loading;
@@ -163,7 +163,7 @@ class InteractiveHouseMap extends ConsumerWidget {
 
     String garageStatus() {
       // Devices provider is not wired in this build; keep the room navigable.
-      return isAr ? 'افتح الجراج' : 'Open garage';
+      return l.houseMapOpenGarage;
     }
 
     String gardenStatus() {
@@ -181,7 +181,7 @@ class InteractiveHouseMap extends ConsumerWidget {
     return <_RoomData>[
       _RoomData(
         id: 'office',
-        name: isAr ? 'المكتب' : 'Office',
+        name: l.houseMapOffice,
         status: officeStatus(),
         icon: Icons.work_outline_rounded,
         color: const Color(0xFF2E6B4F),
@@ -189,7 +189,7 @@ class InteractiveHouseMap extends ConsumerWidget {
       ),
       _RoomData(
         id: 'salon',
-        name: isAr ? 'الصالة' : 'Living room',
+        name: l.houseMapLivingRoom,
         status: salonStatus(),
         icon: Icons.weekend_outlined,
         color: const Color(0xFF8A5A2B),
@@ -197,7 +197,7 @@ class InteractiveHouseMap extends ConsumerWidget {
       ),
       _RoomData(
         id: 'health',
-        name: isAr ? 'الصحة' : 'Health',
+        name: l.houseMapHealth,
         status: healthStatus(),
         icon: Icons.favorite_border_rounded,
         color: const Color(0xFFB24A3C),
@@ -206,7 +206,7 @@ class InteractiveHouseMap extends ConsumerWidget {
       ),
       _RoomData(
         id: 'kitchen',
-        name: isAr ? 'المطبخ' : 'Kitchen',
+        name: l.houseMapKitchen,
         status: pantryStatus(),
         icon: Icons.kitchen_outlined,
         color: const Color(0xFF4C7A3F),
@@ -215,7 +215,7 @@ class InteractiveHouseMap extends ConsumerWidget {
       ),
       _RoomData(
         id: 'shopping',
-        name: isAr ? 'التسوق' : 'Shopping',
+        name: l.houseMapShopping,
         status: shoppingStatus(),
         icon: Icons.shopping_cart_outlined,
         color: const Color(0xFF3D6F8F),
@@ -224,7 +224,7 @@ class InteractiveHouseMap extends ConsumerWidget {
       ),
       _RoomData(
         id: 'garage',
-        name: isAr ? 'الجراج' : 'Garage',
+        name: l.houseMapGarage,
         status: garageStatus(),
         icon: Icons.garage_outlined,
         color: const Color(0xFF6B6B6B),
@@ -233,7 +233,7 @@ class InteractiveHouseMap extends ConsumerWidget {
       ),
       _RoomData(
         id: 'garden',
-        name: isAr ? 'الجنينة' : 'Garden',
+        name: l.houseMapGarden,
         status: gardenStatus(),
         icon: Icons.yard_outlined,
         color: const Color(0xFF5A8A3A),

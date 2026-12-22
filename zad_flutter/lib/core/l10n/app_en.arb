@@ -7218,5 +7218,21 @@
   "calendarDiscloseNotShared": "They are not shared with anyone.",
   "calendarDiscloseOff": "You can switch it off any time; turning it off deletes what Zad copied.",
   "permCalendarTitle": "Calendar events",
-  "permCalendarWhy": "So Zad can remind you of your events and warn you when two overlap."
+  "permCalendarWhy": "So Zad can remind you of your events and warn you when two overlap.",
+  "houseMapNeedSomething": "Need something?",
+  "houseMapAllGood": "All good",
+  "houseMapMissing": "{count} missing",
+  "houseMapItems": "{count} items",
+  "houseMapDoses": "{count} doses",
+  "houseMapNoDoseNow": "No dose now",
+  "houseMapSetBudget": "Set budget",
+  "houseMapRenewals": "{count} renewals soon",
+  "houseMapOpenGarage": "Open garage",
+  "houseMapOffice": "Office",
+  "houseMapLivingRoom": "Living room",
+  "houseMapHealth": "Health",
+  "houseMapKitchen": "Kitchen",
+  "houseMapShopping": "Shopping",
+  "houseMapGarage": "Garage",
+  "houseMapGarden": "Garden"
 }

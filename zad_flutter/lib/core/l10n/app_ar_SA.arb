@@ -2476,5 +2476,8 @@
   "calendarDiscloseNotShared": "ما نشاركها مع أحد.",
   "calendarDiscloseOff": "تقدر توقفها أي وقت، ولما توقفها زاد يحذف اللي نسخه.",
   "permCalendarTitle": "مواعيد التقويم",
-  "permCalendarWhy": "عشان زاد يذكّرك بمواعيدك وينبّهك لو فيه موعدين على بعض."
+  "permCalendarWhy": "عشان زاد يذكّرك بمواعيدك وينبّهك لو فيه موعدين على بعض.",
+  "houseMapNeedSomething": "تحتاج شي؟",
+  "houseMapNoDoseNow": "ما فيه جرعة الحين",
+  "houseMapGarden": "الحديقة"
 }
