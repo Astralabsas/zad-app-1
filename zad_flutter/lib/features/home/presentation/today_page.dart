@@ -55,6 +55,7 @@ import 'package:zad/features/home/presentation/subscribe_pulse_card.dart';
 import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
 import 'package:zad/features/home/presentation/travel_banner.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
+import 'package:zad/features/home/presentation/under_header_list.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/features/home/presentation/who_are_you_card.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
@@ -193,7 +194,7 @@ class TodayPage extends ConsumerWidget {
     );
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: ListView(
+      child: UnderHeaderList(
         key: const PageStorageKey<String>('today'),
         padding: EdgeInsets.only(top: living ? 0 : ZadSpacing.lg, bottom: 128),
         children: <Widget>[

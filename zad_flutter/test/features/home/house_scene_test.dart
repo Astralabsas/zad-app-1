@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/features/home/presentation/interactive_house_map.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/inventory/domain/inventory_item.dart';
+import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 
 import '../../support/fonts.dart';
+import '../../support/quiet_household.dart';
 import '../../support/shell_harness.dart';
 
 void main() {
@@ -26,8 +31,18 @@ void main() {
     double width = 412,
     bool reducedMotion = false,
     VoidCallback? onAsk,
+    PantryView? pantry,
+    TextDirection direction = TextDirection.rtl,
   }) async {
-    final container = harness.container('user-1');
+    final container = harness.container(
+      'user-1',
+      household: pantry == null
+          ? null
+          : <Override>[
+              pantryControllerProvider.overrideWith(() => QuietPantry(pantry)),
+              ...quietHouseholdOverrides.skip(1),
+            ],
+    );
     addTearDown(container.dispose);
     await tester.binding.setSurfaceSize(Size(width, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -44,7 +59,7 @@ void main() {
             child: child!,
           ),
           home: Directionality(
-            textDirection: TextDirection.rtl,
+            textDirection: direction,
             child: Scaffold(
               body: SingleChildScrollView(
                 child: InteractiveHouseMap(onAsk: onAsk, showBudget: false),
@@ -66,7 +81,7 @@ void main() {
       tester,
     ) async {
       final opened = <String>[];
-      ZadScreens.showSubscriptionsScreen = (_) async => opened.add('subs');
+      ZadScreens.showTasbihaScreen = (_) async => opened.add('tasbiha');
       ZadScreens.showMaintenanceScreen = (_) async => opened.add('maint');
       ZadScreens.showHouseholdSection = (_, s) async => opened.add(s.name);
       var asked = 0;
@@ -96,17 +111,17 @@ void main() {
         if (id == 'office') {
           expect(container.read(shellNavigationProvider), ShellTab.money);
         }
-        if (id == 'garden') {
+        if (id == 'salon') {
           expect(container.read(shellNavigationProvider), ShellTab.family);
         }
         shell.shown();
       }
       expect(opened, <String>[
-        'subs',
         'pharmacy',
         'pantry',
         'shopping',
         'maint',
+        'tasbiha',
         'devices',
       ]);
 
@@ -155,6 +170,119 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(opened, 1);
+  });
+
+  const rice = InventoryItem(id: '1', userId: 'u', itemName: 'رز', quantity: 0);
+  const short = PantryView(
+    items: <InventoryItem>[rice],
+    shortages: <Shortage>[
+      Shortage(item: rice, reason: ShortageReason.outOfStock),
+    ],
+  );
+  Finder ask() => find.byKey(const ValueKey<String>('house-ask'));
+  Finder need() => find.byKey(const ValueKey<String>('house-need'));
+
+  for (final direction in TextDirection.values) {
+    testWidgets('a need brings Zado to the room (${direction.name})', (
+      tester,
+    ) async {
+      final opened = <String>[];
+      ZadScreens.showHouseholdSection = (_, s) async => opened.add(s.name);
+      var asked = 0;
+      await pump(
+        tester,
+        width: 320,
+        pantry: short,
+        direction: direction,
+        onAsk: () => asked++,
+      );
+      final kitchen = tester.getRect(room('kitchen'));
+      final zado = tester.getRect(ask());
+      expect(kitchen.contains(zado.center), isTrue);
+      expect(zado.shortestSide, greaterThanOrEqualTo(48));
+      for (final text in tester.widgetList<Text>(
+        find.descendant(of: room('kitchen'), matching: find.byType(Text)),
+      )) {
+        expect(tester.getRect(find.text(text.data!)).overlaps(zado), isFalse);
+      }
+      expect(tester.getSize(need()).shortestSide, greaterThanOrEqualTo(48));
+      expect(
+        find.byKey(const ValueKey<String>('house-need-glow')),
+        findsOneWidget,
+      );
+      await tester.tap(ask());
+      expect(asked, 1);
+      await tester.tap(need());
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(opened, <String>['pantry']);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('with no need Zado waits by the garden and asks', (tester) async {
+    var asked = 0;
+    await pump(tester, onAsk: () => asked++);
+    expect(need(), findsNothing);
+    expect(
+      tester.getTopLeft(ask()).dy,
+      greaterThan(tester.getBottomLeft(room('kitchen')).dy),
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('house-ask-bubble')));
+    expect(asked, 1);
+  });
+
+  testWidgets('with animations off Zado is placed at once', (tester) async {
+    Widget house(String? doses) => MaterialApp(
+      home: MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: ProviderScope(
+          overrides: quietHouseholdOverrides,
+          child: Scaffold(
+            body: HouseScene(
+              rooms: <HouseRoom>[
+                HouseRoom(
+                  id: 'health',
+                  name: 'h',
+                  need: doses,
+                  onTap: () => null,
+                ),
+              ],
+              sky: HouseSky.night,
+              askLabel: 'ask',
+              onAsk: null,
+              seated: 4,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(house(null));
+    await tester.pumpWidget(house('dose'));
+    await tester.pump();
+    expect(
+      tester.getRect(room('health')).contains(tester.getCenter(ask())),
+      isTrue,
+    );
+  });
+
+  testWidgets('the fridge holds what the pantry holds', (tester) async {
+    Finder fridge(int i) => find.byKey(ValueKey<String>('house-fridge-$i'));
+    await pump(tester, pantry: short);
+    expect(fridge(0), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(
+      tester,
+      pantry: PantryView(
+        items: <InventoryItem>[
+          for (var i = 0; i < 8; i++)
+            InventoryItem(id: '$i', userId: 'u', itemName: 'رز', quantity: 1),
+        ],
+      ),
+    );
+    expect(fridge(5), findsOneWidget);
+    expect(fridge(6), findsNothing);
   });
 
   test('the sky follows the hour', () {

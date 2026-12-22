@@ -23,7 +23,8 @@ import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
-import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 /// The drawn house with its live lines, and the budget card under it where
 /// the page has no money card of its own.
@@ -52,9 +53,28 @@ class InteractiveHouseMap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hour = ref.read(nowProvider)().toLocal().hour;
+    final now = ref.read(nowProvider)();
+    final roster = ref.watch(familyRosterProvider).value;
+    final online =
+        roster?.members.where((m) => rosterIsOnline(m, now)).length ?? 0;
     final house = HouseScene(
       key: const ValueKey<String>('live-house-map'),
-      rooms: _rooms(context, ref),
+      // Alone in the roster is the same as no family.
+      rooms: _rooms(
+        context,
+        ref,
+        online: (roster?.members.length ?? 0) < 2 ? null : online,
+      ),
+      seated: online,
+      fridge: <(String, String?)>[
+        for (final i
+            in ref
+                .watch(pantryControllerProvider)
+                .items
+                .where((i) => i.quantity > 0)
+                .take(6))
+          (i.itemName, i.category),
+      ],
       sky: HouseSky.at(hour),
       askLabel: context.l10n.houseMapNeedSomething,
       onAsk: onAsk,
@@ -72,16 +92,24 @@ class InteractiveHouseMap extends ConsumerWidget {
     );
   }
 
-  List<HouseRoom> _rooms(BuildContext context, WidgetRef ref) {
+  List<HouseRoom> _rooms(
+    BuildContext context,
+    WidgetRef ref, {
+    required int? online,
+  }) {
     final l = context.l10n;
     final now = ref.read(nowProvider)();
     final ok = l.houseMapAllGood;
     const loading = '...';
 
+    // What Zado says in a room, set while its status is read.
+    final needs = <String, String>{};
+
     String pantryStatus() {
       try {
         final shortages = ref.watch(pantryControllerProvider).shortages.length;
         if (shortages > 0) {
+          needs['kitchen'] = l.houseNeedKitchen(shortages);
           return l.houseMapMissing(shortages);
         }
         return ok;
@@ -93,7 +121,10 @@ class InteractiveHouseMap extends ConsumerWidget {
     String shoppingStatus() {
       try {
         final n = ref.watch(homeNeedsProvider).length;
-        if (n > 0) return l.houseMapItems(n);
+        if (n > 0) {
+          needs['shopping'] = l.houseNeedShopping(n);
+          return l.houseMapItems(n);
+        }
         return ok;
       } on Object {
         return loading;
@@ -107,7 +138,10 @@ class InteractiveHouseMap extends ConsumerWidget {
           final state = s.stateAt(now);
           return state.name == 'due' || state.name == 'overdue';
         }).length;
-        if (due > 0) return l.houseMapDoses(due);
+        if (due > 0) {
+          needs['health'] = l.houseNeedDoses(due);
+          return l.houseMapDoses(due);
+        }
         final meds = p.medicines.length;
         return meds > 0 ? l.houseMapNoDoseNow : ok;
       } on Object {
@@ -119,7 +153,10 @@ class InteractiveHouseMap extends ConsumerWidget {
       try {
         final budget = ref.watch(budgetControllerProvider);
         final spendable = budget.spendable;
-        if (spendable == null) return l.houseMapSetBudget;
+        if (spendable == null) {
+          needs['office'] = l.houseNeedBudget;
+          return l.houseMapSetBudget;
+        }
         final fmt = NumberFormat.compact(locale: context.dateLocale);
         final cur = budget.snapshot?.currency ?? '';
         return '${fmt.format(spendable)} $cur'.trim();
@@ -128,84 +165,71 @@ class InteractiveHouseMap extends ConsumerWidget {
       }
     }
 
-    String salonStatus() {
-      try {
-        final subs = ref.watch(subscriptionsControllerProvider);
-        final due = subs.active.where((s) {
-          final next = s.nextRenewalFrom(subs.today);
-          if (next == null) return false;
-          return !next.isAfter(subs.today.add(const Duration(days: 7)));
-        }).length;
-        if (due > 0) return l.houseMapRenewals(due);
-        return ok;
-      } on Object {
-        return loading;
-      }
-    }
-
-    String garageStatus() {
-      // Devices provider is not wired in this build; keep the room navigable.
-      return l.houseMapOpenGarage;
-    }
-
-    String gardenStatus() {
-      try {
-        // Family/life area: show simple ok; avoids depending on unstable providers.
-        return ok;
-      } on Object {
-        return loading;
-      }
-    }
+    // Online is all we know; it is not «at home».
+    final salonStatus = switch (online) {
+      null => l.houseMapOpenFamily,
+      0 => l.houseMapNoneOnline,
+      final n => l.houseMapOnline(n),
+    };
 
     void openMoney() =>
         ref.read(shellNavigationProvider.notifier).open(ShellTab.money);
+
+    final office = officeStatus();
+    final health = healthStatus();
+    final kitchen = pantryStatus();
+    final shopping = shoppingStatus();
 
     return <HouseRoom>[
       HouseRoom(
         id: 'office',
         name: l.houseMapOffice,
-        status: officeStatus(),
+        status: office,
+        need: needs['office'],
         onTap: openMoney,
       ),
       HouseRoom(
         id: 'salon',
         name: l.houseMapLivingRoom,
-        status: salonStatus(),
-        onTap: () => ZadScreens.showSubscriptionsScreen(context),
+        status: salonStatus,
+        onTap: () =>
+            ref.read(shellNavigationProvider.notifier).open(ShellTab.family),
       ),
       HouseRoom(
         id: 'health',
         name: l.houseMapHealth,
-        status: healthStatus(),
+        status: health,
+        need: needs['health'],
         onTap: () =>
             ZadScreens.showHouseholdSection(context, HouseholdSection.pharmacy),
       ),
       HouseRoom(
         id: 'kitchen',
         name: l.houseMapKitchen,
-        status: pantryStatus(),
+        status: kitchen,
+        need: needs['kitchen'],
         onTap: () =>
             ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
       ),
       HouseRoom(
         id: 'shopping',
         name: l.houseMapShopping,
-        status: shoppingStatus(),
+        status: shopping,
+        need: needs['shopping'],
         onTap: () =>
             ZadScreens.showHouseholdSection(context, HouseholdSection.shopping),
       ),
       HouseRoom(
         id: 'garage',
         name: l.houseMapGarage,
-        status: garageStatus(),
+        status: l.houseMapOpenGarage,
         onTap: () => ZadScreens.showMaintenanceScreen(context),
       ),
       HouseRoom(
         id: 'garden',
         name: l.houseMapGarden,
-        status: gardenStatus(),
-        onTap: () =>
-            ref.read(shellNavigationProvider.notifier).open(ShellTab.family),
+        status: l.houseMapTasbih,
+        onTap: () => ZadScreens.showTasbihaScreen(context),
       ),
       // The attic window: the smart home, for adults as the household chip.
       if (!ref.watch(isChildRoleProvider))
