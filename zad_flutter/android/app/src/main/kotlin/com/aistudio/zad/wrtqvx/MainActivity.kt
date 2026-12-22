@@ -286,7 +286,7 @@ class MainActivity : FlutterFragmentActivity() {
                     CalendarContract.Instances.TITLE,
                     CalendarContract.Instances.EVENT_LOCATION,
                 ),
-                "${CalendarContract.Instances.SELF_ATTENDEE_STATUS} != ${CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED}" +
+                "(${CalendarContract.Instances.SELF_ATTENDEE_STATUS} IS NULL OR ${CalendarContract.Instances.SELF_ATTENDEE_STATUS} != ${CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED})" +
                     " AND ${CalendarContract.Events.DELETED} = 0",
                 null,
                 "${CalendarContract.Instances.BEGIN} ASC",

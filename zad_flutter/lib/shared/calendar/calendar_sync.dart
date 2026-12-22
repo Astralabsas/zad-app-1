@@ -115,7 +115,10 @@ class CalendarSync {
     }
     final rows = await _ref.read(calendarRowsProvider)(14);
     if (rows == null) {
-      await disable();
+      // Only a permission taken away turns it off; a failed read just waits.
+      if (!await Permission.calendarFullAccess.isGranted) {
+        await disable();
+      }
       return;
     }
     try {
