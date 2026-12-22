@@ -1,12 +1,14 @@
 /// The drawn house of «بيت حي»: sky, roof, six rooms, the garden and Zado,
-/// drawn in a fixed 374x520 design space and scaled to the width. Design x is
-/// absolute, so the house is the same in RTL and LTR; only text is directional.
+/// who walks to the room that needs someone; drawn in a fixed 374x520 design
+/// space and scaled to the width. Design x is absolute, so the house is the
+/// same in RTL and LTR; only text is directional.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/worlds/art/art_item_match.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -40,6 +42,7 @@ class HouseRoom {
     required this.name,
     required this.onTap,
     this.status = '',
+    this.need,
   });
 
   /// office, salon, health, kitchen, shopping, garage, garden, attic.
@@ -50,6 +53,9 @@ class HouseRoom {
 
   /// The live line under it.
   final String status;
+
+  /// What Zado says in this room when it needs someone; null when it does not.
+  final String? need;
 
   /// Opens the room.
   final Object? Function() onTap;
@@ -69,6 +75,21 @@ const Map<String, Rect> _rects = <String, Rect>{
 /// The attic window's hit area: 60 design units stays over 48px at 320 wide.
 const Rect _attic = Rect.fromLTWH(157, 142, 60, 60);
 
+/// Where Zado stands when no room needs him.
+const Rect _zadoHome = Rect.fromLTWH(157, 425, 86, 86);
+
+/// The rooms that can call him, the most urgent first.
+const List<String> _needOrder = <String>[
+  'health',
+  'kitchen',
+  'shopping',
+  'office',
+];
+
+/// Zado inside [room]: bottom corner, under the name and status lines.
+Rect _zadoIn(Rect room) =>
+    Rect.fromLTWH(room.right - 58, room.bottom - 56, 58, 58);
+
 /// The house.
 class HouseScene extends StatefulWidget {
   /// Creates it.
@@ -79,8 +100,16 @@ class HouseScene extends StatefulWidget {
     required this.onAsk,
     this.pose = CompanionState.happy,
     this.header,
+    this.seated = 0,
+    this.fridge = const <(String, String?)>[],
     super.key,
   });
+
+  /// How many of the family sit on the sofa (at most 4 are drawn).
+  final int seated;
+
+  /// (name, category) of what is in the pantry; at most 6 are drawn.
+  final List<(String, String?)> fridge;
 
   /// By id; a room left out is drawn but cannot be opened.
   final List<HouseRoom> rooms;
@@ -104,18 +133,59 @@ class HouseScene extends StatefulWidget {
   State<HouseScene> createState() => _HouseSceneState();
 }
 
-class _HouseSceneState extends State<HouseScene>
-    with SingleTickerProviderStateMixin {
+class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
+  static const Duration _walk = Duration(milliseconds: 420);
+
   late final AnimationController _zoom = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 420),
+    duration: _walk,
+  );
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
   );
   Offset _focus = Offset.zero;
   bool _busy = false;
 
+  /// The room being entered; Zado goes there.
+  String? _visit;
+
+  HouseRoom? get _needy {
+    for (final id in _needOrder) {
+      for (final room in widget.rooms) {
+        if (room.id == id && room.need != null) return room;
+      }
+    }
+    return null;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPulse();
+  }
+
+  @override
+  void didUpdateWidget(HouseScene oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncPulse();
+  }
+
+  // Only a room in need pulses, and never with motion off.
+  void _syncPulse() {
+    if (_needy != null && !MediaQuery.disableAnimationsOf(context)) {
+      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
+    } else {
+      _pulse
+        ..stop()
+        ..value = 1;
+    }
+  }
+
   @override
   void dispose() {
     _zoom.dispose();
+    _pulse.dispose();
     super.dispose();
   }
 
@@ -126,14 +196,19 @@ class _HouseSceneState extends State<HouseScene>
       return;
     }
     _busy = true;
-    setState(() => _focus = rect.center);
+    setState(() {
+      _focus = rect.center;
+      _visit = room.id;
+    });
     await _zoom.forward();
     if (!mounted) return;
     final opened = room.onTap();
     _busy = false;
     // A pushed screen completes when it is popped: zoom back out then.
     if (opened is Future) await opened;
-    if (mounted) await _zoom.reverse();
+    if (!mounted) return;
+    setState(() => _visit = null);
+    await _zoom.reverse();
   }
 
   @override
@@ -148,11 +223,34 @@ class _HouseSceneState extends State<HouseScene>
           height: r.height * s,
           child: child,
         );
+        final needy = _needy;
+        final needRect = needy == null ? null : _rects[needy.id]!;
+        final goal = _visit ?? needy?.id;
+        final goalRect = _rects[goal] ?? (goal == 'attic' ? _attic : null);
+        // The need bubble stays in the strip under the house, its tail
+        // toward the room.
+        final bubble = needRect == null
+            ? const Rect.fromLTWH(242, 438, 120, 58)
+            : Rect.fromLTWH(
+                (needRect.center.dx - 105).clamp(132, 154),
+                436,
+                210,
+                62,
+              );
         final scene = Stack(
           children: <Widget>[
             Positioned.fill(
               child: ExcludeSemantics(
-                child: CustomPaint(painter: _HousePainter(widget.sky)),
+                child: CustomPaint(
+                  painter: _HousePainter(
+                    widget.sky,
+                    seated: widget.seated.clamp(0, 4),
+                    tailX: needRect?.center.dx.clamp(
+                      bubble.left + 18,
+                      bubble.right - 18,
+                    ),
+                  ),
+                ),
               ),
             ),
             for (final (art, x, y, size) in _icons)
@@ -166,12 +264,57 @@ class _HouseSceneState extends State<HouseScene>
                 child: ZadArt.product(ZadProductArt.tomato, size: 24 * s),
               ),
             ),
+            for (final (i, (name, category)) in widget.fridge.take(6).indexed)
+              at(
+                Rect.fromLTWH(
+                  33.0 + 17 * (i % 2),
+                  362.0 + 18 * (i ~/ 2),
+                  15,
+                  15,
+                ),
+                IgnorePointer(
+                  key: ValueKey<String>('house-fridge-$i'),
+                  child: ExcludeSemantics(
+                    child: zadItemArt(name, category: category, size: 15 * s),
+                  ),
+                ),
+              ),
             for (final room in widget.rooms)
               if (_rects[room.id] case final Rect r)
                 at(r, _wall(room, r, s))
               else
                 at(_attic, _window(room)),
-            at(const Rect.fromLTWH(154, 426, 214, 90), _zado(s)),
+            if (needRect != null)
+              at(
+                needRect,
+                IgnorePointer(
+                  key: const ValueKey<String>('house-need-glow'),
+                  child: FadeTransition(
+                    opacity: Tween<double>(begin: .3, end: 1).animate(_pulse),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: const Color(0xFFF2A31B),
+                          width: 4 * s,
+                        ),
+                        boxShadow: const <BoxShadow>[
+                          BoxShadow(
+                            color: Color(0x66FFB52E),
+                            blurRadius: 8,
+                            blurStyle: BlurStyle.outer,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            // With no need it is Zado's own words, and he carries the label.
+            if (needy != null)
+              at(bubble, _needBubble(needy, needRect!, s))
+            else if (_visit == null)
+              at(bubble, ExcludeSemantics(child: _askBubble(s))),
+            _zado(s, goalRect == null ? _zadoHome : _zadoIn(goalRect)),
           ],
         );
         return ClipRRect(
@@ -293,58 +436,84 @@ class _HouseSceneState extends State<HouseScene>
     ),
   );
 
-  Widget _zado(double s) => Semantics(
-    button: true,
-    label: widget.askLabel,
-    onTap: widget.onAsk,
-    excludeSemantics: true,
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        key: const ValueKey<String>('house-ask'),
-        borderRadius: BorderRadius.circular(20 * s),
-        onTap: widget.onAsk,
-        child: Stack(
-          children: <Widget>[
-            Positioned(
-              left: 6 * s,
-              top: 2 * s,
-              child: IgnorePointer(
+  Widget _zado(double s, Rect r) => AnimatedPositioned(
+    key: const ValueKey<String>('house-zado'),
+    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : _walk,
+    curve: Curves.easeInOutCubic,
+    left: r.left * s,
+    top: r.top * s,
+    width: r.width * s,
+    height: r.height * s,
+    child: Semantics(
+      button: true,
+      label: widget.askLabel,
+      onTap: widget.onAsk,
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: const ValueKey<String>('house-ask'),
+          customBorder: const CircleBorder(),
+          onTap: widget.onAsk,
+          child: IgnorePointer(
+            child: FittedBox(
+              child: Padding(
+                padding: EdgeInsets.all(3 * s),
                 child: CompanionOrb(state: widget.pose, size: 80 * s),
               ),
             ),
-            // The bubble: design 236..362 x 444..490.
-            Positioned(
-              left: 88 * s,
-              top: 18 * s,
-              width: 120 * s,
-              height: 46 * s,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14 * s),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10 * s),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      widget.askLabel,
-                      style: ZadType.labelLarge.copyWith(
-                        fontSize: 14 * s,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF23201A),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     ),
   );
+
+  Widget _askBubble(double s) => _bubble(
+    s,
+    const ValueKey<String>('house-ask-bubble'),
+    widget.askLabel,
+    widget.onAsk,
+  );
+
+  Widget _needBubble(HouseRoom room, Rect r, double s) => Semantics(
+    button: true,
+    label: room.need,
+    onTap: () => _enter(room, r),
+    excludeSemantics: true,
+    child: _bubble(
+      s,
+      const ValueKey<String>('house-need'),
+      room.need!,
+      () => _enter(room, r),
+    ),
+  );
+
+  Widget _bubble(double s, Key key, String text, VoidCallback? onTap) =>
+      Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14 * s),
+        child: InkWell(
+          key: key,
+          borderRadius: BorderRadius.circular(14 * s),
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10 * s),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  text,
+                  style: ZadType.labelLarge.copyWith(
+                    fontSize: 14 * s,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF23201A),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 /// The drawings standing in the rooms: (art, x, y, side).
@@ -363,12 +532,17 @@ const List<(ZadIconArt, double, double, double)> _icons =
     ];
 
 class _HousePainter extends CustomPainter {
-  new(this.sky);
+  new(this.sky, {required this.seated, this.tailX});
 
   final HouseSky sky;
+  final int seated;
+
+  /// Where the need bubble's tail points up; null for Zado's own bubble.
+  final double? tailX;
 
   @override
-  bool shouldRepaint(_HousePainter old) => old.sky != sky;
+  bool shouldRepaint(_HousePainter old) =>
+      old.sky != sky || old.seated != seated || old.tailX != tailX;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -521,6 +695,21 @@ class _HousePainter extends CustomPainter {
       final r = _rects[id]!;
       canvas.drawRect(r, fill(color));
       box(r.left, r.bottom - 9, r.width, 9, 0x1C000000);
+      if (night) {
+        // A lamp on in every room.
+        final glow = Rect.fromCircle(center: r.center, radius: r.width * .55);
+        canvas
+          ..save()
+          ..clipRect(r)
+          ..drawRect(
+            r,
+            Paint()
+              ..shader = const RadialGradient(
+                colors: <Color>[Color(0x66FFC44D), Color(0x00FFC44D)],
+              ).createShader(glow),
+          )
+          ..restore();
+      }
     }
 
     // Office: a desk.
@@ -528,7 +717,7 @@ class _HousePainter extends CustomPainter {
     box(41.5, 290, 5, 13, 0xFF8A5A2B);
     box(109.5, 290, 5, 13, 0xFF8A5A2B);
 
-    // Living room: a sofa with two of the family on it.
+    // Living room: a sofa; who is online sits on it.
     canvas.drawPath(
       Path()
         ..moveTo(152, 302)
@@ -561,8 +750,22 @@ class _HousePainter extends CustomPainter {
       );
     }
 
-    person(179, 0xFF2F7BD8, 0xFF4A2E1E);
-    person(219, 0xFFE8833A, 0xFF23201A);
+    const looks = <(int, int)>[
+      (0xFF2F7BD8, 0xFF4A2E1E),
+      (0xFFE8833A, 0xFF23201A),
+      (0xFF3F9E6A, 0xFF6B3F22),
+      (0xFF7A5BC4, 0xFF23201A),
+    ];
+    const seats = <List<double>>[
+      <double>[],
+      <double>[199],
+      <double>[179, 219],
+      <double>[172, 199, 226],
+      <double>[166, 188, 210, 232],
+    ];
+    for (final (i, x) in seats[seated].indexed) {
+      person(x, looks[i].$1, looks[i].$2);
+    }
     box(162, 280, 34, 18, 0xFFCC5CAD, 4);
     box(201, 280, 34, 18, 0xFFCC5CAD, 4);
     box(158, 302, 5, 5, 0xFF7A2563);
@@ -620,17 +823,23 @@ class _HousePainter extends CustomPainter {
         const Offset(354, 426),
         line(0xFFB88755, 5),
       )
-      // The garden, then the bubble's tail toward Zado.
+      // The garden, then the bubble's tail: toward Zado, or up to the room.
       ..drawRRect(
         RRect.fromRectAndRadius(_rects['garden']!, const Radius.circular(20)),
         fill(night ? 0xFFB5D6B4 : 0xFFCFEBC8),
       )
       ..drawPath(
-        Path()
-          ..moveTo(246, 472)
-          ..lineTo(230, 492)
-          ..lineTo(258, 484)
-          ..close(),
+        tailX == null
+            ? (Path()
+                ..moveTo(246, 472)
+                ..lineTo(230, 492)
+                ..lineTo(258, 484)
+                ..close())
+            : (Path()
+                ..moveTo(tailX! - 9, 438)
+                ..lineTo(tailX!, 424)
+                ..lineTo(tailX! + 9, 438)
+                ..close()),
         fill(0xFFFFFFFF),
       )
       ..restore();
