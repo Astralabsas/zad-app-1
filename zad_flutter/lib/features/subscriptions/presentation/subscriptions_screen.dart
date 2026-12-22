@@ -253,6 +253,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
 
     final empty = ZadEmptyState(
       icon: ZadIcons.recurring,
+      art: ZadArt.icon(ZadIconArt.repeat, size: 64),
       title: _tab == 0 ? l.subsNone : l.subsNoneInTab,
       message: l.subsEmptyHint,
       action: FilledButton(
