@@ -1,0 +1,33 @@
+# Personal Life Intelligence (Android): phase plan
+
+Approved by the owner on 22/12/2026. The map is the assessment doc
+https://claude.ai/artifact/1bN7iAyJX6FhHQEhdGoiM9. `ZAD_BEYOND_PLAN.md` is closed (15/15).
+
+Rules: no new keys, no new libraries. A row closes only on proof, and each row says which level it reached:
+QA live, app UI on the emulator, real families, sustained.
+
+| Status | Row | Done means |
+|---|---|---|
+| ✅ 22/12 | L0 tool inventory | Which tools real users actually call (below) |
+| ⬜ | L1 signal engine + share-to-Zad | One signal table over `zad_notification_ingest_events`: dedupe, update-in-place, expiry, stop deletes derived data, no raw notification text in logs, crash reports or backups |
+| ⬜ | L2 notification listener in Flutter | On-device filter, disclosure screen, Data safety updated; signals reach L1 |
+| ⬜ | L3 calendar | Device calendar read into the same engine |
+| ⬜ | L4 the 9-step life-assistant test | Passes live on Android end to end |
+| ⬜ | L5 one background-location feature | Play form + prominent disclosure + video (answer/9799150) |
+
+Deferred: app usage stats, iOS.
+
+## L0 inventory (production, last 30 days, QA accounts excluded)
+
+- 137 tools in `zad-brain/chatTools.ts`. 31 real users, 3,676 brain runs.
+- **42 tools called at least once; 95 never called.** Source: `zad_brain_runs.prompt_sizes->tools_called`.
+- Calls / distinct users:
+  log_transaction 860/6, web_search 495/2, gold_price 351/2, fetch_current_exchange_rate 335/1, read_house 71/6,
+  buy_talk 54/1, add_shopping_item 46/3, add_appointment 27/4, add_inventory_item 21/3, add_pharmacy_item 14/2,
+  add_obligation 13/3, set_monthly_limit 9/2, suggest_recipes 9/3, find_appointments 9/1, what_i_held_back 8/1,
+  update_customer_profile 8/3, find_deals 6/3, log_pharmacy_dose 5/2, answer_same_product 5/3,
+  update_inventory_qty 4/2, find_nearby_stores 4/1, delete_shopping_item 4/1, delete_pharmacy_item 4/1, remember 4/1,
+  app_command 3/2, remember_occasion 3/2, update_transaction 3/1, and 15 more tools with 1–2 calls each.
+- Reading: usage is money, prices and the house. No tool reaches more than 6 users. "Exists" is not "works":
+  the 95 unused tools are unproven, not broken. L1 should feed the tools people already use (transactions,
+  shopping, appointments, pharmacy) before anything new.
