@@ -28009,7 +28009,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'عشان زاد يفكّرك بمواعيدك وينبّهك لو في ميعادين على بعض.'**
   String get permCalendarWhy;
-
   /// No description provided for @houseMapNeedSomething.
   ///
   /// In ar, this message translates to:
@@ -28019,7 +28018,7 @@ abstract class ZadL10n {
   /// No description provided for @houseMapAllGood.
   ///
   /// In ar, this message translates to:
-  /// **'كله تمام'**
+  /// **'تمام'**
   String get houseMapAllGood;
 
   /// No description provided for @houseMapMissing.
