@@ -291,6 +291,8 @@ Future<void> _expense(_Journey j, ProviderContainer container) async {
 
   await j.step('open home', () async {
     await _openApp(j, container);
+    // The living home puts the house map first, so the figure is lower down.
+    await j.reveal(card, 'the money figure');
     j.check('the money figure to read 1,000', ok: figure('1,000'));
   });
   await j.step('open quick expense', () async {
