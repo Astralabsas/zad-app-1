@@ -781,6 +781,10 @@ void defineJourneys(
       final previous = FlutterError.onError;
       FlutterError.onError = (details) {
         final first = details.exceptionAsString().split('\n').first;
+        // The whole report, so a device-only failure names its widget.
+        for (final line in details.toString().split('\n').take(40)) {
+          debugPrintSynchronously('ZADJOURNEY-ERR|$name|$line');
+        }
         final where = RegExp(r'lib/[\w/]+\.dart:\d+')
             .firstMatch(details.toString())
             ?.group(0);
