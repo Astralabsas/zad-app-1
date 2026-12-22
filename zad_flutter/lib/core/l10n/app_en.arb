@@ -7234,5 +7234,7 @@
   "houseMapKitchen": "Kitchen",
   "houseMapShopping": "Shopping",
   "houseMapGarage": "Garage",
-  "houseMapGarden": "Garden"
+  "houseMapGarden": "Garden",
+  "homeAllZadSections": "All of Zad",
+  "homeMostUsed": "Used most"
 }

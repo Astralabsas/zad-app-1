@@ -4,6 +4,8 @@
 /// Everything else the old Home carried lives in its own tab.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart' show TemplateType;
@@ -17,6 +19,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/presentation/all_sections_screen.dart';
 import 'package:zad/features/home/presentation/birthday_celebration.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
 import 'package:zad/features/home/presentation/errand_inbox_block.dart';
@@ -32,6 +35,7 @@ import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_tour_button.dart';
+import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/features/home/presentation/interactive_house_map.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
 import 'package:zad/features/home/presentation/look_switcher.dart';
@@ -40,6 +44,7 @@ import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/features/home/presentation/rescue_plan_card.dart';
 import 'package:zad/features/home/presentation/saved_card_slot.dart';
+import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
@@ -49,6 +54,8 @@ import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart'
     show amazonStoreAvailableProvider;
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/companion/application/go_bubble.dart';
+import 'package:zad/shared/home_mode/home_mode.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart'
     show isChildRoleProvider;
 import 'package:zad/shared/market/domain/market.dart';
@@ -62,6 +69,7 @@ import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
 import 'package:zad/shared/worlds/application/world_views.dart'
     show todayViewProvider;
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/domain/today_view.dart';
 import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
 
@@ -100,59 +108,108 @@ class TodayPage extends ConsumerWidget {
     final ranked = rankedKinds(
       ref.watch(todayViewProvider).value ?? const <TodayCard>[],
     );
+    final look = ref.watch(zadLookProvider);
+    final living = look == ZadLook.living;
+    final dark =
+        living &&
+        HouseSky.at(ref.read(nowProvider)().toLocal().hour) == HouseSky.night;
+    final buttons = living
+        ? IconButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: const Color(0xFF23201A),
+          )
+        : null;
+    final hello = Row(
+      children: <Widget>[
+        // In the living look Zado stands in the house itself.
+        if (!living) ...<Widget>[
+          CompanionOrb(state: pose, size: 64, onTap: onZadoTap),
+          const SizedBox(width: ZadSpacing.md),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                greeting,
+                maxLines: living ? 2 : null,
+                overflow: living ? TextOverflow.ellipsis : null,
+                style: ZadType.headlineMedium.copyWith(
+                  color: living
+                      ? (dark ? Colors.white : const Color(0xFF23201A))
+                      : null,
+                ),
+              ),
+              Text(
+                today,
+                maxLines: living ? 1 : null,
+                style: ZadType.bodyMedium.copyWith(
+                  color: living
+                      ? (dark ? Colors.white70 : const Color(0xFF3F4A45))
+                      : ZadColors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: ZadSpacing.sm),
+        IconButton(
+          key: const ValueKey<String>('today-camera'),
+          onPressed: onCamera,
+          style: buttons,
+          tooltip: context.l10n.navCamera,
+          icon: const Icon(Icons.photo_camera_outlined),
+        ),
+        IconButton(
+          key: const ValueKey<String>('today-expense'),
+          onPressed: () => ZadScreens.showQuickExpenseSheet(context),
+          style: buttons,
+          tooltip: context.l10n.quickExpense,
+          icon: const Icon(Icons.add_rounded),
+        ),
+      ],
+    );
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(
         key: const PageStorageKey<String>('today'),
-        padding: const EdgeInsets.fromLTRB(
-          ZadSpacing.gutter,
-          ZadSpacing.lg,
-          ZadSpacing.gutter,
-          128,
-        ),
+        padding: EdgeInsets.only(top: living ? 0 : ZadSpacing.lg, bottom: 128),
         children: <Widget>[
-          _block(const ZadLookSwitcher()),
-          _block(
-            Row(
-              children: <Widget>[
-                CompanionOrb(state: pose, size: 64, onTap: onZadoTap),
-                const SizedBox(width: ZadSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(greeting, style: ZadType.headlineMedium),
-                      Text(
-                        today,
-                        style: ZadType.bodyMedium.copyWith(
-                          color: ZadColors.inkMuted,
-                        ),
-                      ),
-                    ],
+          if (living) ...<Widget>[
+            // Edge to edge: no gutter, no card around the house.
+            ZadTrailingGap(
+              gap: ZadSpacing.lg,
+              child: InteractiveHouseMap(
+                onAsk: onZadoTap,
+                showBudget: false,
+                pose: pose,
+                header: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    ZadSpacing.gutter,
+                    ZadSpacing.md,
+                    ZadSpacing.gutter,
+                    0,
                   ),
+                  child: hello,
                 ),
-                IconButton(
-                  key: const ValueKey<String>('today-camera'),
-                  onPressed: onCamera,
-                  tooltip: context.l10n.navCamera,
-                  icon: const Icon(Icons.photo_camera_outlined),
-                ),
-                IconButton(
-                  key: const ValueKey<String>('today-expense'),
-                  onPressed: () => ZadScreens.showQuickExpenseSheet(context),
-                  tooltip: context.l10n.quickExpense,
-                  icon: const Icon(Icons.add_rounded),
-                ),
-              ],
+              ),
             ),
-          ),
-          if (ref.watch(zadLookProvider) == ZadLook.living)
-            _block(InteractiveHouseMap(onAsk: onZadoTap, showBudget: false)),
-          _block(const HomeOfflineBanner()),
-          _block(const HomeNowCard()),
+            _block(const ZadLookSwitcher()),
+          ] else ...<Widget>[_block(const ZadLookSwitcher()), _block(hello)],
           _block(const HomeFigures()),
+          _block(const HomeNowCard()),
+          if (living)
+            _block(const _AllSectionsButton())
+          else ...<Widget>[
+            _block(_HomeTiles(look: look)),
+            _block(const HomeFamilyStrip()),
+          ],
+          _block(const HomeOfflineBanner()),
           _block(const SavedCardSlot()),
-          TodayRanked(cards: ranked),
+          Padding(
+            padding: _gutter,
+            child: TodayRanked(cards: ranked),
+          ),
           if (!ref.watch(zadStatusChildProvider))
             _block(const ErrandInboxBlock()),
           // Waiting for a yes, or wrong right now: each draws nothing
@@ -171,7 +228,8 @@ class TodayPage extends ConsumerWidget {
           _block(const OccasionCardSlot()),
           _block(const TripCardSlot()),
           _block(const HomeTodayCard(skipNow: true)),
-          _block(const HomeFamilyStrip()),
+          // Calm and luxe show the family under their tiles.
+          if (living) _block(const HomeFamilyStrip()),
           _block(const HomeActivationSlot()),
           _block(ZadSlots.homeDealsCarousel()),
           _block(const HomePicksStrip()),
@@ -192,8 +250,118 @@ class TodayPage extends ConsumerWidget {
     ),
   );
 
-  Widget _block(Widget child) =>
-      ZadTrailingGap(gap: ZadSpacing.lg, child: child);
+  static const EdgeInsets _gutter = EdgeInsets.symmetric(
+    horizontal: ZadSpacing.gutter,
+  );
+
+  Widget _block(Widget child) => Padding(
+    padding: _gutter,
+    child: ZadTrailingGap(gap: ZadSpacing.lg, child: child),
+  );
+}
+
+/// «كل أقسام زاد», under the house's money and now cards.
+class _AllSectionsButton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => FilledButton.tonal(
+    key: const ValueKey<String>('today-all-sections'),
+    onPressed: () => unawaited(showAllSectionsScreen(context)),
+    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+    child: Text(context.l10n.homeAllZadSections),
+  );
+}
+
+/// The design's picks, in its order; the customer's most opened come first.
+const List<String> _luxeTiles = <String>[
+  'inventory',
+  'pharmacy',
+  'shopping',
+  'family',
+  'chef',
+  'appointments',
+  'offers',
+  'smart_home',
+];
+const List<String> _calmTiles = <String>[
+  'inventory',
+  'shopping',
+  'pharmacy',
+  'chef',
+  'smart_home',
+  'appointments',
+  'offers',
+];
+
+/// The sections grid of the calm and luxe homes.
+class _HomeTiles extends ConsumerWidget {
+  const new({required this.look});
+
+  final ZadLook look;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final luxe = look == ZadLook.luxe;
+    final picks = luxe ? _luxeTiles : _calmTiles;
+    var opens = const <String, int>{};
+    try {
+      opens = ref.watch(screenOpensProvider);
+    } on Object {
+      // The design's order stands.
+    }
+    final byId = <String, ZadSection>{for (final s in zadSections) s.id: s};
+    final top = topSectionsByOpens(
+      <ZadSection>[
+        for (final s in <ZadSection>[
+          for (final id in picks) byId[id]!,
+          for (final s in zadHomeSections)
+            if (!picks.contains(s.id)) s,
+        ])
+          if (s.visibleWhen?.call(ref) ?? true) s,
+      ],
+      (s) => s.id,
+      opens,
+      limit: picks.length,
+    );
+    void openAll() => unawaited(showAllSectionsScreen(context));
+    final grid = SectionsGrid(
+      sections: <ZadSection>[
+        ...top,
+        if (!luxe)
+          ZadSection(
+            id: 'all_sections',
+            icon: Icons.apps_rounded,
+            label: (l) => l.allSectionsTitle,
+            accent: ZadSectionAccent.slate,
+            group: ZadSectionGroup.zad,
+            art: ZadIconArt.folder,
+            open: showAllSectionsScreen,
+          ),
+      ],
+    );
+    if (!luxe) return ZadCard(child: grid);
+    return Column(
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                context.l10n.homeMostUsed,
+                style: ZadType.titleSmall.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+            TextButton(
+              key: const ValueKey<String>('today-all-sections'),
+              onPressed: openAll,
+              child: Text(context.l10n.allSectionsTitle),
+            ),
+          ],
+        ),
+        grid,
+      ],
+    );
+  }
 }
 
 /// The one thing due now. Draws nothing on a calm day: the card below then
