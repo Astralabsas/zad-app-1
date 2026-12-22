@@ -481,7 +481,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
                         ),
                       ),
                       selectedColor: scheme.primaryContainer,
-                      backgroundColor: Colors.white,
+                      backgroundColor: ZadColors.surface,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(ZadRadii.chip),
                       ),

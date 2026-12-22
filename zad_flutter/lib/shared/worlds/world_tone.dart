@@ -38,7 +38,12 @@ enum ZadWorldTone {
   Color get outline => isDark ? ZadWorldColors.darkOutline : ZadColors.outline;
 
   /// Accent text and icons: the world's colour on light, the glow on dark.
-  Color accent(Color world) => isDark ? ZadWorldColors.darkGlow : world;
+  Color accent(Color world) => isDark
+      ? ZadWorldColors.darkGlow
+      // A world's colour was picked for white; lifted to read on luxe.
+      : ZadColors.isDark
+      ? Color.lerp(world, const Color(0xFFFFFFFF), 0.4)!
+      : world;
 }
 
 /// Puts a tone in scope.

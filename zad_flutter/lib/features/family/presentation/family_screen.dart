@@ -229,6 +229,7 @@ class _NoFamily extends ConsumerWidget {
                   style: FilledButton.styleFrom(
                     shape: const StadiumBorder(),
                     backgroundColor: ZadWorldColors.family,
+                    foregroundColor: Colors.white,
                   ),
                   onPressed: busy ? null : controller.create,
                   child: Text(l.familyNoneInvite, textAlign: TextAlign.center),
@@ -416,6 +417,7 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
                 style: FilledButton.styleFrom(
                   shape: const StadiumBorder(),
                   backgroundColor: ZadWorldColors.family,
+                  foregroundColor: Colors.white,
                 ),
                 onPressed: () => unawaited(
                   showFamilySendSheet(context, family: family, me: me),

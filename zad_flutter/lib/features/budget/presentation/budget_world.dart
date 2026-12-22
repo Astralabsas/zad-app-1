@@ -39,10 +39,13 @@ import 'package:zad/shared/worlds/zad_world.dart';
 /// screen, which has its own back button over the tabs, passes false.
 class BudgetWorld extends ConsumerStatefulWidget {
   /// Creates the world.
-  const new({this.showBack, super.key});
+  const new({this.showBack, this.showTitle = true, super.key});
 
   /// Whether to show the world's own back button.
   final bool? showBack;
+
+  /// False under the shell's header, which already names the tab.
+  final bool showTitle;
 
   @override
   ConsumerState<BudgetWorld> createState() => _BudgetWorldState();
@@ -126,6 +129,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
         body: ZadWorldScaffold(
           world: ZadWorld.budget,
           showBack: widget.showBack,
+          showTitle: widget.showTitle,
           eyebrow: switch (snapshot) {
             null => null,
             final s when s.cycleEnd != null => l.budgetWorldUntil(

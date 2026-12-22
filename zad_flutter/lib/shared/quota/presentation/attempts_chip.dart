@@ -48,6 +48,8 @@ class AttemptsChip extends ConsumerWidget {
             child: Material(
               color: low
                   ? ZadColors.mustardOchre.withValues(alpha: .14)
+                  : ZadColors.isDark
+                  ? ZadColors.surface
                   : ZadColors.mint100,
               shape: const StadiumBorder(),
               child: InkWell(

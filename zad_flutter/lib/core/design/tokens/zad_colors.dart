@@ -13,6 +13,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:zad/core/design/zad_look.dart';
 
 /// The raw palette.
 abstract final class ZadColors {
@@ -27,6 +28,10 @@ abstract final class ZadColors {
   /// rebuilds every element, the way a Compose theme switch recomposes every
   /// reader.
   static bool isDark = false;
+
+  /// The chosen look's surfaces and inks; null leaves the base palette. Set by
+  /// `ZadApp` with [isDark], and read by the getters below.
+  static ZadLookTokens? look;
 
   // ── Heritage core ────────────────────────────────────────────────────────
 
@@ -67,29 +72,31 @@ abstract final class ZadColors {
 
   /// The canvas, top of its gradient.
   static Color get canvasTop =>
-      isDark ? const Color(0xFF10130F) : const Color(0xFFF8F9FA);
+      look?.bg ?? (isDark ? const Color(0xFF10130F) : const Color(0xFFF8F9FA));
 
   /// The canvas, middle.
   static Color get canvasMid =>
-      isDark ? const Color(0xFF141712) : const Color(0xFFF4F6F2);
+      look?.bg ?? (isDark ? const Color(0xFF141712) : const Color(0xFFF4F6F2));
 
   /// The canvas, bottom.
   static Color get canvasBottom =>
-      isDark ? const Color(0xFF191D17) : const Color(0xFFEDEFE9);
+      look?.bg ?? (isDark ? const Color(0xFF191D17) : const Color(0xFFEDEFE9));
 
   /// A card.
   static Color get surface =>
-      isDark ? const Color(0xFF191D17) : const Color(0xFFFFFFFF);
+      look?.card ??
+      (isDark ? const Color(0xFF191D17) : const Color(0xFFFFFFFF));
 
   /// A pill, an icon backdrop, a filled container.
   static Color get surfaceVariant =>
-      isDark ? const Color(0xFF262B24) : const Color(0xFFEDEFE9);
+      (isDark ? look?.soft : null) ??
+      (isDark ? const Color(0xFF262B24) : const Color(0xFFEDEFE9));
 
   // ── Ink ──────────────────────────────────────────────────────────────────
 
   /// Body text and figures.
   static Color get ink =>
-      isDark ? const Color(0xFFE9ECE4) : const Color(0xFF1F1F14);
+      look?.ink ?? (isDark ? const Color(0xFFE9ECE4) : const Color(0xFF1F1F14));
 
   /// Secondary text.
   static Color get slate =>
@@ -102,7 +109,7 @@ abstract final class ZadColors {
   /// Muted labels. 5.9:1 on the canvas — the Kotlin app has a contrast test
   /// pinning this, and a lighter grey fails it.
   static Color get inkMuted =>
-      isDark ? const Color(0xFFA6AB9C) : const Color(0xFF5F6258);
+      look?.dim ?? (isDark ? const Color(0xFFA6AB9C) : const Color(0xFF5F6258));
 
   // ── Lines and shadows ────────────────────────────────────────────────────
 
@@ -160,15 +167,18 @@ abstract final class ZadColors {
 
   /// Kotlin's `outline`: the hairline round a glance card.
   static Color get outline =>
-      isDark ? const Color(0xFF363C33) : const Color(0xFFE0E3DA);
+      look?.line ??
+      (isDark ? const Color(0xFF363C33) : const Color(0xFFE0E3DA));
 
   /// Kotlin's `outlineVariant`: a track, a neutral tile.
   static Color get outlineVariant =>
-      isDark ? const Color(0xFF363C33) : const Color(0xFFE8EBE2);
+      look?.line ??
+      (isDark ? const Color(0xFF363C33) : const Color(0xFFE8EBE2));
 
   /// Kotlin's `surfaceContainerLow`: a row inside a white card.
   static Color get surfaceLow =>
-      isDark ? const Color(0xFF151813) : const Color(0xFFFBFBFA);
+      (isDark ? look?.soft : null) ??
+      (isDark ? const Color(0xFF151813) : const Color(0xFFFBFBFA));
 
   /// The spent chip's dot on the green card.
   static const Color spentDot = Color(0xFFF59E0B);

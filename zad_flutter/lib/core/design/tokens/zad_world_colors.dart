@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/painting.dart';
+import 'package:zad/core/design/tokens/zad_colors.dart';
 
 /// The world colours.
 abstract final class ZadWorldColors {
@@ -81,9 +82,10 @@ abstract final class ZadWorldColors {
   /// العيلة.
   static const Color family = Color(0xFFB2358F);
 
-  /// A world's backdrop top: its colour at a tenth over white.
+  /// A world's backdrop top: its colour at a tenth over white. Under a look
+  /// the page is the look's own background, as in the design.
   static Color tint(Color world) =>
-      Color.lerp(const Color(0xFFFFFFFF), world, 0.10)!;
+      ZadColors.look?.bg ?? Color.lerp(const Color(0xFFFFFFFF), world, 0.10)!;
 
   /// The dark worlds' backdrop, top.
   static const Color darkTop = Color(0xFF0B2420);

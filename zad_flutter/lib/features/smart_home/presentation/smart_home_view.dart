@@ -139,7 +139,9 @@ class _ConnectFormState extends ConsumerState<_ConnectForm> {
       null => null,
     };
     return ListView(
-      padding: const EdgeInsets.all(ZadSpacing.md),
+      padding: const EdgeInsets.all(ZadSpacing.md).copyWith(
+        bottom: ZadSpacing.md + MediaQuery.paddingOf(context).bottom,
+      ),
       children: <Widget>[
         Text(l.smartHomeTitle, style: ZadType.titleLarge),
         const SizedBox(height: ZadSpacing.sm),
@@ -209,7 +211,9 @@ class _DeviceList extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: ref.read(smartHomeControllerProvider.notifier).refresh,
       child: ListView(
-        padding: const EdgeInsets.all(ZadSpacing.md),
+        padding: const EdgeInsets.all(ZadSpacing.md).copyWith(
+          bottom: ZadSpacing.md + MediaQuery.paddingOf(context).bottom,
+        ),
         children: <Widget>[
           if (state.notConfirmed != null)
             Padding(

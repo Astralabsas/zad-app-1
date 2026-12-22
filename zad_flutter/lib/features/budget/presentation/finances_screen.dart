@@ -105,7 +105,7 @@ class _FinancesState extends State<FinancesScreen> {
                 child: IndexedStack(
                   index: _tab,
                   children: <Widget>[
-                    const BudgetWorld(showBack: false),
+                    BudgetWorld(showBack: false, showTitle: !widget.embedded),
                     ZadSlots.subscriptionsScreen(
                       embedded: true,
                       initialTab: widget.initialTab == 2 ? 4 : 0,
