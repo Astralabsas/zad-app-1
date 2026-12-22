@@ -123,7 +123,7 @@ void main() {
     final store = await ZadLocalStore.open();
     await Supabase.initialize(url: _url, publishableKey: _key);
     final a = Supabase.instance.client;
-    // Implicit flow: PKCE needs an async storage this bare client does not have.
+    // Implicit flow: PKCE needs an async storage this bare client lacks.
     final b = SupabaseClient(
       _url,
       _key,
