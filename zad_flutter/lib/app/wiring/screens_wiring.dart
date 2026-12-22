@@ -67,6 +67,8 @@ import 'package:zad/features/prayer/presentation/prayer_screen.dart';
 import 'package:zad/features/prices/presentation/live_market_ticker.dart';
 import 'package:zad/features/prices/presentation/prices_screen.dart';
 import 'package:zad/features/private_space/presentation/private_space_screen.dart';
+import 'package:zad/features/profile/presentation/account_pages.dart';
+import 'package:zad/features/profile/presentation/consumption_pattern_screen.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
 import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
 import 'package:zad/features/proposals/presentation/proposals_screen.dart';
@@ -164,6 +166,9 @@ void wireScreens() {
   ZadScreens.showPricesScreen = showPricesScreen;
   ZadScreens.showProfileScreen = showProfileScreen;
   ZadScreens.showAssistantAlertsScreen = showAssistantAlertsScreen;
+  ZadScreens.showConsumptionPatternScreen = showConsumptionPatternScreen;
+  ZadScreens.showKnowZad = showKnowZad;
+  ZadScreens.showProposalsScreen = showProposalsScreen;
   ZadScreens.showRegionalSheet = showRegionalSheet;
   ZadScreens.showFamilySavingsScreen = showFamilySavingsScreen;
   ZadScreens.openZadCamera = openZadCamera;

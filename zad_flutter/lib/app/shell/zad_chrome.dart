@@ -1034,6 +1034,13 @@ const List<ZadDrawerEntry> zadHouseMapEntries = <ZadDrawerEntry>[
     group: _drawerGroupMoney,
   ),
   ZadDrawerEntry(
+    id: 'deals',
+    icon: Icons.storefront,
+    label: _drawerNearby,
+    accent: ZadSectionAccent.teal,
+    group: _drawerGroupMoney,
+  ),
+  ZadDrawerEntry(
     id: 'offers',
     icon: Icons.card_giftcard,
     label: _worldOffers,
@@ -1159,6 +1166,20 @@ const List<ZadDrawerEntry> zadHouseMapEntries = <ZadDrawerEntry>[
     icon: Icons.place,
     label: _drawerPlaces,
     accent: ZadSectionAccent.rose,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'notifications',
+    icon: Icons.notifications,
+    label: _drawerNotifications,
+    accent: ZadSectionAccent.blue,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'premium',
+    icon: Icons.star_rounded,
+    label: _drawerPlans,
+    accent: ZadSectionAccent.amber,
     group: _drawerGroupZad,
   ),
   ZadDrawerEntry(
@@ -1623,70 +1644,72 @@ class _DrawerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final art = _drawerArt(entry.id);
     return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 1),
-    child: Material(
-      color: active ? entry.accent.withValues(alpha: 0.10) : Colors.transparent,
-      borderRadius: BorderRadius.circular(ZadRadii.chip),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ZadSpacing.sm,
-              vertical: 6,
-            ),
-            child: Row(
-              children: <Widget>[
-                AnimatedContainer(
-                  duration: ZadDuration.quick,
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    // A drawing keeps its own colours: the tile only tints.
-                    color: art != null
-                        ? entry.accent.withValues(alpha: active ? 0.24 : 0.12)
-                        : active
-                        ? entry.accent
-                        : entry.accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(ZadRadii.chip - 2),
-                  ),
-                  child: art != null
-                      ? ZadArt.icon(art, size: 24)
-                      : Icon(
-                          entry.icon,
-                          size: 19,
-                          color: active ? Colors.white : entry.accent,
-                        ),
-                ),
-                const SizedBox(width: ZadSpacing.md),
-                Expanded(
-                  child: Text(
-                    entry.label(context.l10n),
-                    style: ZadType.titleSmall.copyWith(
-                      fontSize: 14.5,
-                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                      color: active ? entry.accent : kShellTextPrimary,
-                    ),
-                  ),
-                ),
-                if (active)
-                  Container(
-                    width: 6,
-                    height: 6,
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Material(
+        color: active
+            ? entry.accent.withValues(alpha: 0.10)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(ZadRadii.chip),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: ZadSpacing.sm,
+                vertical: 6,
+              ),
+              child: Row(
+                children: <Widget>[
+                  AnimatedContainer(
+                    duration: ZadDuration.quick,
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: entry.accent,
-                      shape: BoxShape.circle,
+                      // A drawing keeps its own colours: the tile only tints.
+                      color: art != null
+                          ? entry.accent.withValues(alpha: active ? 0.24 : 0.12)
+                          : active
+                          ? entry.accent
+                          : entry.accent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(ZadRadii.chip - 2),
+                    ),
+                    child: art != null
+                        ? ZadArt.icon(art, size: 24)
+                        : Icon(
+                            entry.icon,
+                            size: 19,
+                            color: active ? Colors.white : entry.accent,
+                          ),
+                  ),
+                  const SizedBox(width: ZadSpacing.md),
+                  Expanded(
+                    child: Text(
+                      entry.label(context.l10n),
+                      style: ZadType.titleSmall.copyWith(
+                        fontSize: 14.5,
+                        fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                        color: active ? entry.accent : kShellTextPrimary,
+                      ),
                     ),
                   ),
-              ],
+                  if (active)
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: entry.accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }

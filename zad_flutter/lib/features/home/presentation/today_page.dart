@@ -20,8 +20,13 @@ import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/application/home_lead.dart';
+import 'package:zad/features/home/data/rescue_plan_remote.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
+import 'package:zad/features/home/presentation/bank_listening_pill.dart';
 import 'package:zad/features/home/presentation/birthday_celebration.dart';
+import 'package:zad/features/home/presentation/campaign_banner.dart';
+import 'package:zad/features/home/presentation/campaign_stories.dart';
+import 'package:zad/features/home/presentation/close_day_card.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
 import 'package:zad/features/home/presentation/errand_inbox_block.dart';
 import 'package:zad/features/home/presentation/glance_cards.dart'
@@ -41,18 +46,23 @@ import 'package:zad/features/home/presentation/interactive_house_map.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
 import 'package:zad/features/home/presentation/look_switcher.dart';
 import 'package:zad/features/home/presentation/occasion_card.dart';
+import 'package:zad/features/home/presentation/prayer_mode_ask_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/features/home/presentation/rescue_plan_card.dart';
 import 'package:zad/features/home/presentation/saved_card_slot.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
+import 'package:zad/features/home/presentation/subscribe_pulse_card.dart';
+import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
+import 'package:zad/features/home/presentation/travel_banner.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/under_header_list.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
+import 'package:zad/features/home/presentation/who_are_you_card.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
-import 'package:zad/features/home/presentation/zad_status_card.dart'
-    show zadStatusChildProvider;
+import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
+import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart'
     show amazonStoreAvailableProvider;
 import 'package:zad/shared/budget/application/budget_controller.dart';
@@ -63,17 +73,23 @@ import 'package:zad/shared/kids/application/kids_mode_controller.dart'
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
+import 'package:zad/shared/navigation/tour_keys.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
+import 'package:zad/shared/quota/presentation/ad_week_card.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
+import 'package:zad/shared/quota/presentation/rewards_card.dart';
+import 'package:zad/shared/staff/my_trips_card.dart';
 import 'package:zad/shared/worlds/application/world_views.dart'
     show todayViewProvider;
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/domain/today_view.dart';
 import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
+import 'package:zad/shared/worlds/presentation/house_home_strips.dart';
 
 /// The page.
 class TodayPage extends ConsumerWidget {
@@ -156,11 +172,21 @@ class TodayPage extends ConsumerWidget {
         ),
         const SizedBox(width: ZadSpacing.sm),
         IconButton(
-          key: const ValueKey<String>('today-camera'),
-          onPressed: onCamera,
+          key: const ValueKey<String>('today-mic'),
+          onPressed: onZadoTap,
           style: buttons,
-          tooltip: context.l10n.navCamera,
-          icon: const Icon(Icons.photo_camera_outlined),
+          tooltip: context.l10n.navVoiceAssistant,
+          icon: const Icon(Icons.mic_none_rounded),
+        ),
+        KeyedSubtree(
+          key: ZadTourKeys.camera,
+          child: IconButton(
+            key: const ValueKey<String>('today-camera'),
+            onPressed: onCamera,
+            style: buttons,
+            tooltip: context.l10n.navCamera,
+            icon: const Icon(Icons.photo_camera_outlined),
+          ),
         ),
         IconButton(
           key: const ValueKey<String>('today-expense'),
@@ -207,6 +233,8 @@ class TodayPage extends ConsumerWidget {
             _block(const HomeFamilyStrip()),
           ],
           _block(const HomeOfflineBanner()),
+          _block(const FxExcludedNotice()),
+          _block(ZadSlots.stuckNotificationsSlot()),
           _block(const SavedCardSlot()),
           Padding(
             padding: _gutter,
@@ -228,15 +256,44 @@ class TodayPage extends ConsumerWidget {
           _block(const InventoryCheckInSlot()),
           _block(const BirthdayCelebration()),
           _block(const OccasionCardSlot()),
+          _block(const TravelBannerSlot()),
           _block(const TripCardSlot()),
+          _block(const MyTripsCard()),
           _block(const HomeTodayCard(skipNow: true)),
           // Calm and luxe show the family under their tiles.
           if (living) _block(const HomeFamilyStrip()),
+          _block(const CloseDayCard()),
+          _block(const HomeRecentTransactions()),
+          _block(const HomeViewStrip()),
+          _block(ZadSlots.brokeModeSlot()),
+          _block(ZadSlots.savingsChallengeSlot()),
+          if (!ranked.any((c) => c.kind == 'expiring'))
+            _block(const UrgentRecipeSlot()),
+          _block(const PrayerModeAskCard()),
+          _block(const WhoAreYouCard()),
+          _block(const ZadStatusCard()),
           _block(const HomeActivationSlot()),
+          // What the home is short of, from Amazon and the shops nearby; the
+          // server's own card above takes its place when it ranks one.
+          if (!ref.watch(isChildRoleProvider) &&
+              !ranked.any((c) => c.kind == 'affiliate'))
+            _block(const HomeShopBlock()),
           _block(ZadSlots.homeDealsCarousel()),
           _block(const HomePicksStrip()),
           _block(const HomeSheinStrip()),
+          _block(ZadSlots.liveMarketTickerSlot()),
+          _block(const CampaignBannerSlot()),
+          _block(const CampaignStoriesStrip()),
+          _block(ZadSlots.homeChefSection()),
+          _block(const TasbihaHomeSlot()),
+          _block(const RewardsCard()),
+          // No ad beside the rescue plan (owner).
+          if (ref.watch(rescuePlanProvider).value == null)
+            _block(const WatchAdButton(kind: AdKind.chat)),
           _block(const ZadNativeAd(templateType: TemplateType.medium)),
+          _block(const SubscribePulseCard()),
+          _block(const AdWeekCard()),
+          _block(ZadSlots.homeTelegramBlocks()),
           _block(const DailyBriefCard()),
           _block(const FamilyStockCard()),
           _block(ZadSlots.homeInsightsSection()),

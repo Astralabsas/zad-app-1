@@ -15221,6 +15221,10 @@
   "sectionGroupHome": "البيت",
   "sectionGroupCalm": "هدوء",
   "sectionGroupZad": "زاد وحسابي",
+  "sectionBankLink": "ربط البنك",
+  "@sectionBankLink": {
+    "description": "Tile on «كل الأقسام» that opens the bank-reading guide."
+  },
   "pantryStarterShelf": "أو صوّر رف المطبخ",
   "@pantryStarterShelf": {
     "description": "Link on the empty pantry card that opens the shelf photo sheet"

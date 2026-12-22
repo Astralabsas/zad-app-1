@@ -161,7 +161,8 @@ class _Journey {
   Future<void> reveal(Finder finder, String what) async {
     for (var turn = 0; turn < 20; turn++) {
       if (finder.evaluate().isNotEmpty) {
-        await tester.ensureVisible(finder.first);
+        // Mid-page: the living home's header and the bar float over its edges.
+        await Scrollable.ensureVisible(finder.evaluate().first, alignment: 0.5);
         await settle(3);
         return;
       }
