@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/savings/data/family_savings_door.dart';
+import 'package:zad/features/savings/presentation/savings_jar_scene.dart';
 import 'package:zad/features/savings/presentation/savings_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/campaigns/application/market_season.dart';
@@ -28,7 +29,6 @@ import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/navigation/pending_add_form.dart';
-import 'package:zad/shared/worlds/plain_world_scene.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -56,28 +56,57 @@ bool _isDone(Map<String, dynamic> fund) {
   return _num(fund['current_amount']) / (target < 1 ? 1 : target) >= 1;
 }
 
+/// How much of all the funds' targets is saved (0..1); null with no target.
+/// A fund over its target counts as full, never more.
+@visibleForTesting
+double? savedShare(List<Map<String, dynamic>> funds) {
+  var saved = 0.0;
+  var goal = 0.0;
+  for (final fund in funds) {
+    final target = _num(fund['target_amount']);
+    if (target <= 0) continue;
+    goal += target;
+    saved += _num(fund['current_amount']).clamp(0, target);
+  }
+  return goal == 0 ? null : saved / goal;
+}
+
 /// The page.
-class FamilySavingsScreen extends ConsumerWidget {
+class FamilySavingsScreen extends StatefulWidget {
   /// Creates the page.
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+  State<FamilySavingsScreen> createState() => _ScreenState();
+}
+
+class _ScreenState extends State<FamilySavingsScreen> {
+  // Saved over targets across the funds, for the jar; null until there is one.
+  final ValueNotifier<double?> _saved = ValueNotifier<double?>(null);
+
+  @override
+  void dispose() {
+    _saved.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.transparent,
     body: ZadWorldScaffold(
       world: ZadWorld.family,
       sisters: true,
       title: context.l10n.familyToolSavings,
-      scene: (loop) => PlainWorldScene(loop, ZadWorld.family.color),
+      scene: (loop) => SavingsJarScene(loop, _saved),
       bottomInset: 120,
-      slivers: const <Widget>[
+      slivers: <Widget>[
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(20, ZadSpacing.xs, 20, 0),
+          padding: const EdgeInsets.fromLTRB(20, ZadSpacing.xs, 20, 0),
           sliver: SliverList(
             delegate: SliverChildListDelegate.fixed(<Widget>[
-              SinkingFundsCard(),
-              SizedBox(height: ZadSpacing.md),
-              FinancialChallengesCard(),
+              SinkingFundsCard(saved: _saved),
+              const SizedBox(height: ZadSpacing.md),
+              const FinancialChallengesCard(),
             ]),
           ),
         ),
@@ -202,7 +231,10 @@ Future<double?> _askAmount(BuildContext context, String title, String label) =>
 /// Kotlin's `SinkingFundsCard`.
 class SinkingFundsCard extends ConsumerStatefulWidget {
   /// Creates the card.
-  const new({super.key});
+  const new({this.saved, super.key});
+
+  /// Told how much of all the targets is saved (0..1), after each read.
+  final ValueNotifier<double?>? saved;
 
   @override
   ConsumerState<SinkingFundsCard> createState() => _FundsState();
@@ -233,7 +265,10 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
           .select()
           .eq('family_id', familyId)
           .eq('is_active', true);
-      if (mounted) setState(() => _funds = funds);
+      if (mounted) {
+        setState(() => _funds = funds);
+        widget.saved?.value = savedShare(funds);
+      }
     } on Object catch (e) {
       debugPrint('sinking_funds read failed: $e');
     }

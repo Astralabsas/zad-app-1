@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zad/features/household/presentation/household_world_scene.dart';
+import 'package:zad/features/inventory/presentation/pantry_world_scene.dart';
 import 'package:zad/shared/worlds/world_scene.dart';
 
 void main() {
-  testWidgets('household scene renders and its loop disposes', (tester) async {
+  testWidgets('pantry scene renders and its loop disposes', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(body: WorldSceneCanvas(scene: HouseholdWorldScene.new)),
+        home: Scaffold(body: WorldSceneCanvas(scene: PantryWorldScene.new)),
       ),
     );
     await tester.pump(const Duration(seconds: 2));

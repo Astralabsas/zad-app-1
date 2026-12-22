@@ -1,5 +1,6 @@
 /// The statement world's scene: the spending curve drawing itself, and the
-/// last three months' points twinkling once it is done.
+/// last three months' points twinkling once it is done. With nothing to plot,
+/// a blank paper statement.
 library;
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:zad/shared/worlds/world_scene.dart';
 // Illustrative one-off colours (a scene, not a shared component).
 const Color _line = Color(0xFFC68216);
 const Color _fill = Color(0xFFF5B93A);
+const Color _paperEdge = Color(0xFFE3DCCB);
 
 /// Paints the curve through [series] (0..1, oldest first).
 class StatementWorldScene extends CustomPainter {
@@ -28,7 +30,10 @@ class StatementWorldScene extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     paintWorldGround(canvas, ZadWorldColors.statement);
-    if (series.length < 2) return;
+    if (series.length < 2) {
+      _blankSheet(canvas);
+      return;
+    }
     final pts = _points();
     final path = _smooth(pts);
     final t = Curves.easeOut.transform(draw.value);
@@ -70,6 +75,36 @@ class StatementWorldScene extends CustomPainter {
         )
         ..drawCircle(pts[i], recent ? 7 : 5, Paint()..color = _line)
         ..drawCircle(pts[i], 2.5, Paint()..color = Colors.white);
+    }
+  }
+
+  // Nothing to plot yet: a paper statement with blank grey lines. No curve,
+  // colour or figure, so it cannot be read as spending.
+  void _blankSheet(Canvas canvas) {
+    final sheet = RRect.fromRectAndRadius(
+      Rect.fromLTWH(232, 24 + worldBob(loop.value, amplitude: 2), 140, 180),
+      const Radius.circular(14),
+    );
+    canvas
+      ..drawRRect(sheet, Paint()..color = Colors.white)
+      ..drawRRect(
+        sheet,
+        Paint()
+          ..color = _paperEdge
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4,
+      );
+    final ink = Paint()
+      ..color = _paperEdge
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 9;
+    final at = sheet.outerRect.topLeft;
+    canvas.drawLine(at + const Offset(62, 26), at + const Offset(120, 26), ink);
+    ink.strokeWidth = 5;
+    for (var y = 56.0; y <= 156; y += 20) {
+      canvas
+        ..drawLine(at + Offset(20, y), at + Offset(44, y), ink)
+        ..drawLine(at + Offset(58, y), at + Offset(120, y), ink);
     }
   }
 

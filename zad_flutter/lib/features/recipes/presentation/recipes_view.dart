@@ -38,9 +38,6 @@ import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
-/// How much of the page's width the kitchen scene takes.
-const double kChefStageFactor = 0.65;
-
 /// The recipes section.
 class RecipesView extends ConsumerWidget {
   /// Creates the section.
@@ -59,6 +56,8 @@ class RecipesView extends ConsumerWidget {
         suggestions.pantrySignature != pantrySignature(pantry);
     final controller = ref.read(recipesControllerProvider.notifier);
     final picks = ref.watch(chefPicksProvider);
+    final screen = MediaQuery.sizeOf(context);
+    final compact = screen.width <= 400 && screen.height < 720;
 
     final stateLine = view.isAsking
         ? l.chefStateThinking
@@ -78,8 +77,18 @@ class RecipesView extends ConsumerWidget {
       eyebrow: l.pantryWorldEyebrow(stocked.length),
       title: l.worldLabelChef,
       stateLine: stateLine,
-      // The recipes lead the page; the kitchen is a small scene after them.
-      stage: const SizedBox.shrink(),
+      stage: FractionallySizedBox(
+        // Smaller on a small phone, as the scaffold draws a painted scene.
+        widthFactor: compact ? kCompactSceneScale : 1,
+        child: ChefKitchenStage(
+          cooking: view.isAsking,
+          mood: view.isAsking
+              ? CompanionState.focused
+              : !hasStock
+              ? CompanionState.hungry
+              : CompanionState.happy,
+        ),
+      ),
       // The one action, docked in the thumb's reach — once there is
       // something to cook from; before that the empty state has the way in.
       dockHeight: hasStock ? 88 : 0,
@@ -240,29 +249,13 @@ class RecipesView extends ConsumerWidget {
             0,
           ),
           sliver: SliverToBoxAdapter(
-            child: Column(
-              children: <Widget>[
-                FractionallySizedBox(
-                  widthFactor: kChefStageFactor,
-                  child: ChefKitchenStage(
-                    cooking: view.isAsking,
-                    mood: view.isAsking
-                        ? CompanionState.focused
-                        : !hasStock
-                        ? CompanionState.hungry
-                        : CompanionState.happy,
-                  ),
-                ),
-                const SizedBox(height: ZadSpacing.md),
-                ChefJourneyStrip(
-                  stage: !hasStock
-                      ? 0
-                      : suggestions == null
-                      ? 1
-                      : 2,
-                  readyNow: suggestions?.fromPantry.length ?? 0,
-                ),
-              ],
+            child: ChefJourneyStrip(
+              stage: !hasStock
+                  ? 0
+                  : suggestions == null
+                  ? 1
+                  : 2,
+              readyNow: suggestions?.fromPantry.length ?? 0,
             ),
           ),
         ),

@@ -12,7 +12,9 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/smart_home/application/smart_home_controller.dart';
 import 'package:zad/features/smart_home/domain/ha_device.dart';
+import 'package:zad/features/smart_home/presentation/smart_home_scene.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
+import 'package:zad/shared/worlds/world_scene.dart';
 
 /// The section. A child account, or a phone in kids mode, gets nothing: the
 /// controller is not even built, so no keystore read and no network call.
@@ -55,14 +57,20 @@ class SmartHomeView extends ConsumerWidget {
       case HaPhase.connecting:
       case HaPhase.ready:
         if (s.devices.isEmpty) {
-          return ZadEmptyState(
-            icon: Icons.home_outlined,
-            title: l.smartHomeEmptyTitle,
-            message: l.smartHomeEmptyBody,
-            action: TextButton(
-              onPressed: c.disconnect,
-              child: Text(l.smartHomeDisconnect),
-            ),
+          return ListView(
+            padding: const EdgeInsets.all(ZadSpacing.md),
+            children: <Widget>[
+              const WorldSceneCanvas(scene: SmartHomeScene.new),
+              ZadEmptyState(
+                icon: Icons.home_outlined,
+                title: l.smartHomeEmptyTitle,
+                message: l.smartHomeEmptyBody,
+                action: TextButton(
+                  onPressed: c.disconnect,
+                  child: Text(l.smartHomeDisconnect),
+                ),
+              ),
+            ],
           );
         }
         return _DeviceList(state: s);
@@ -143,6 +151,8 @@ class _ConnectFormState extends ConsumerState<_ConnectForm> {
         bottom: ZadSpacing.md + MediaQuery.paddingOf(context).bottom,
       ),
       children: <Widget>[
+        const WorldSceneCanvas(scene: SmartHomeScene.new),
+        const SizedBox(height: ZadSpacing.md),
         Text(l.smartHomeTitle, style: ZadType.titleLarge),
         const SizedBox(height: ZadSpacing.sm),
         Text(l.smartHomeIntro, style: ZadType.bodyMedium),
@@ -215,6 +225,8 @@ class _DeviceList extends ConsumerWidget {
           bottom: ZadSpacing.md + MediaQuery.paddingOf(context).bottom,
         ),
         children: <Widget>[
+          const WorldSceneCanvas(scene: SmartHomeScene.new),
+          const SizedBox(height: ZadSpacing.md),
           if (state.notConfirmed != null)
             Padding(
               padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
