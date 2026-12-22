@@ -123,7 +123,12 @@ void main() {
     final store = await ZadLocalStore.open();
     await Supabase.initialize(url: _url, publishableKey: _key);
     final a = Supabase.instance.client;
-    final b = SupabaseClient(_url, _key);
+    // Implicit flow: PKCE needs an async storage this bare client does not have.
+    final b = SupabaseClient(
+      _url,
+      _key,
+      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit),
+    );
 
     final previous = FlutterError.onError;
     FlutterError.onError = (d) =>
@@ -151,7 +156,7 @@ void main() {
       await tapText(l.introSkip);
       await settle(6);
       await shot('a_03_login');
-      await tapText(l.authSignUpTitle); // the switch row's action
+      await tapText(l.authSignUpNow); // the switch row's action
       await settle(6);
       await shot('a_04_signup_form');
 
