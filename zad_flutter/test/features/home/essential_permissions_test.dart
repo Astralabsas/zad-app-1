@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/features/home/presentation/essential_permissions.dart';
@@ -34,6 +36,32 @@ void main() {
     addTearDown(c.dispose);
     final missing = await c.read(missingPermissionsProvider.future);
     expect(missing, contains(EssentialPermission.battery));
+  });
+
+  test('a slow answer after the provider was dropped does not throw', () async {
+    final battery = Completer<bool?>();
+    final c = ProviderContainer(
+      overrides: [
+        bankAccessControllerProvider.overrideWith(_BankOff.new),
+        batteryUnrestrictedProvider.overrideWithValue(() => battery.future),
+        rescueLocationNeededProvider.overrideWithValue(() async => true),
+        backgroundLocationProvider.overrideWithValue(_Always(on: false)),
+      ],
+    );
+    addTearDown(c.dispose);
+    // Read once, as the first-run sheet does, and let autoDispose drop it.
+    final missing = c.read(missingPermissionsProvider.future);
+    for (var i = 0; i < 5; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    battery.complete(false);
+    expect(
+      await missing,
+      containsAll(<EssentialPermission>[
+        EssentialPermission.battery,
+        EssentialPermission.locationAlways,
+      ]),
+    );
   });
 
   Future<List<EssentialPermission>> missingWith({
