@@ -21,6 +21,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -129,6 +130,7 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
     this.stateLine,
     this.zado = const ZadWorldZado(),
     this.showBack,
+    this.showTitle = true,
     this.overlay,
     this.headerEndInset = 0,
     this.headerAction,
@@ -154,6 +156,9 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
 
   /// The heavy title.
   final String title;
+
+  /// False where the header above already names the page.
+  final bool showTitle;
 
   /// Small line above the title, in the world colour.
   final String? eyebrow;
@@ -316,19 +321,24 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
     final w = widget.world;
     final back = widget.showBack ?? (ModalRoute.of(context)?.canPop ?? false);
     final look = ref.watch(companionLookProvider) ?? const CompanionLook();
+    // What floats over the bottom (the shell's bar): the scroll passes behind
+    // it and ends clear; a docked bar stands above it.
+    final under = MediaQuery.paddingOf(context).bottom;
+    final docked = widget.dockHeight > 0 || widget.bottomBar != null;
     Widget scroll = CustomScrollView(
       key: widget.scrollKey,
       slivers: <Widget>[
         SliverToBoxAdapter(child: _header(context, back, look)),
-        if (widget.sisters)
-          SliverToBoxAdapter(child: ZadSlots.worldSisters(w)),
+        if (widget.sisters) SliverToBoxAdapter(child: ZadSlots.worldSisters(w)),
         ...widget.slivers,
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
             ZadSpacing.gutter,
             ZadSpacing.lg,
             ZadSpacing.gutter,
-            widget.bottomInset,
+            docked
+                ? widget.bottomInset
+                : math.max(widget.bottomInset, under + ZadSpacing.lg),
           ),
           sliver: SliverToBoxAdapter(
             child: widget.showLinks
@@ -355,29 +365,32 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
       ),
       child: ZadWorldToneScope(
         tone: widget.tone,
-        child: Stack(
-          children: <Widget>[
-            // A pushed page has no app bar above it: without this its back
-            // arrow and title drew under the clock and battery (emulator,
-            // 2026-12-03). A tab sits under the shell header already.
-            Positioned.fill(
-              bottom: widget.dockHeight,
-              child: bar == null
-                  ? body
-                  : Column(
-                      children: <Widget>[
-                        Expanded(child: body),
-                        Padding(
-                          padding: EdgeInsets.only(
-                            bottom: MediaQuery.viewInsetsOf(context).bottom,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: docked ? under : 0),
+          child: Stack(
+            children: <Widget>[
+              // A pushed page has no app bar above it: without this its back
+              // arrow and title drew under the clock and battery (emulator,
+              // 2026-12-03). A tab sits under the shell header already.
+              Positioned.fill(
+                bottom: widget.dockHeight,
+                child: bar == null
+                    ? body
+                    : Column(
+                        children: <Widget>[
+                          Expanded(child: body),
+                          Padding(
+                            padding: EdgeInsets.only(
+                              bottom: MediaQuery.viewInsetsOf(context).bottom,
+                            ),
+                            child: SafeArea(top: false, child: bar),
                           ),
-                          child: SafeArea(top: false, child: bar),
-                        ),
-                      ],
-                    ),
-            ),
-            ?widget.overlay,
-          ],
+                        ],
+                      ),
+              ),
+              ?widget.overlay,
+            ],
+          ),
         ),
       ),
     );
@@ -399,7 +412,11 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             ZadSpacing.gutter,
-            ZadSpacing.lg + overshoot * 0.3,
+            ZadSpacing.lg +
+                overshoot * 0.3 +
+                // Not popped, so no SafeArea above: the shell's transparent
+                // header (living Today) reports its height here.
+                (back ? 0 : MediaQuery.paddingOf(context).top),
             ZadSpacing.gutter + widget.headerEndInset,
             0,
           ),
@@ -428,12 +445,13 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                    Text(
-                      widget.title,
-                      style: ZadType.worldTitle.copyWith(
-                        color: widget.tone.ink,
+                    if (widget.showTitle)
+                      Text(
+                        widget.title,
+                        style: ZadType.worldTitle.copyWith(
+                          color: widget.tone.ink,
+                        ),
                       ),
-                    ),
                     if (widget.stateLine != null) ...<Widget>[
                       const SizedBox(height: ZadSpacing.xs),
                       Text(

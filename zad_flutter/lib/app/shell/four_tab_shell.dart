@@ -7,18 +7,19 @@
 library;
 
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:zad/app/shell/four_tab_map.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_tour.dart';
-import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens [world] through the one world-to-screen wiring; a world with no
@@ -70,14 +71,24 @@ class ZadFourTabBody extends StatelessWidget {
   );
 }
 
-IconData _icon(ZadNavDestination tab) => switch (tab) {
-  ZadNavDestination.home => Icons.wb_sunny_rounded,
-  ZadNavDestination.family => Icons.family_restroom,
-  ZadNavDestination.inventory => Icons.home_rounded,
-  ZadNavDestination.money => Icons.account_balance_wallet_rounded,
+ZadIconArt _icon(ZadNavDestination tab) => switch (tab) {
+  ZadNavDestination.home => ZadIconArt.house,
+  ZadNavDestination.family => ZadIconArt.family,
+  ZadNavDestination.inventory => ZadIconArt.pantry,
+  ZadNavDestination.money => ZadIconArt.coin,
 };
 
-/// The bar: two tabs, the raised زاد button, two tabs.
+/// The design's `grayscale(.7)` for a tab that is not showing.
+const ColorFilter _faded = ColorFilter.matrix(<double>[
+  .449, .501, .050, 0, 0, //
+  .149, .801, .050, 0, 0, //
+  .149, .501, .350, 0, 0, //
+  0, 0, 0, 1, 0,
+]);
+
+/// The floating bar: two tabs, the raised زاد button, two tabs. It draws
+/// over the page (the shell's Scaffold extends the body behind it), in the
+/// look's card, ink and accent.
 class ZadFourTabBar extends StatelessWidget {
   /// Creates the bar.
   const new({
@@ -86,6 +97,10 @@ class ZadFourTabBar extends StatelessWidget {
     required this.onOpenChat,
     super.key,
   });
+
+  /// The pill's height; زاد stands [_lift] above it.
+  static const double pillHeight = 76;
+  static const double _lift = 12;
 
   /// The tab showing.
   final ZadNavDestination current;
@@ -97,8 +112,9 @@ class ZadFourTabBar extends StatelessWidget {
   final VoidCallback onOpenChat;
 
   Widget _tab(BuildContext context, ZadNavDestination tab) {
+    final scheme = Theme.of(context).colorScheme;
     final selected = tab == current;
-    final color = selected ? ZadColors.green700 : ZadColors.inkMuted;
+    final art = ZadArt.icon(_icon(tab), size: 27);
     return Expanded(
       // The guided tour's anchor.
       key: switch (tab) {
@@ -109,22 +125,33 @@ class ZadFourTabBar extends StatelessWidget {
       },
       child: InkWell(
         key: ValueKey<String>('tab-${tab.name}'),
+        customBorder: const StadiumBorder(),
         onTap: () => onNavigate(tab),
         child: SizedBox(
           height: 64,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              Icon(_icon(tab), color: color, size: 24),
+              if (selected)
+                art
+              else
+                Opacity(
+                  opacity: .62,
+                  child: ColorFiltered(colorFilter: _faded, child: art),
+                ),
               const SizedBox(height: 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  fourTabLabel(tab, context.l10n),
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    fourTabLabel(tab, context.l10n),
+                    style: TextStyle(
+                      color: selected
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant,
+                      fontSize: 13,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -138,42 +165,70 @@ class ZadFourTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    const radius = BorderRadius.all(Radius.circular(pillHeight / 2));
     return SafeArea(
       top: false,
-      child: SizedBox(
-        height: 84,
-        child: Stack(
-          alignment: Alignment.bottomCenter,
-          clipBehavior: Clip.none,
-          children: <Widget>[
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 64,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: ZadColors.surface,
-                  border: Border(
-                    top: BorderSide(
-                      color: ZadColors.inkMuted.withValues(alpha: 0.2),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+        child: SizedBox(
+          height: pillHeight + _lift,
+          child: Stack(
+            alignment: Alignment.topCenter,
+            children: <Widget>[
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: pillHeight,
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    borderRadius: radius,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        blurRadius: 30,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: radius,
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                      child: Material(
+                        key: const ValueKey<String>('four-tab-pill'),
+                        color: theme.colorScheme.surface.withValues(alpha: .92),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: radius,
+                          // Luxe: the design's gold hairline.
+                          side: dark
+                              ? BorderSide(
+                                  color: theme.colorScheme.primary.withValues(
+                                    alpha: .2,
+                                  ),
+                                )
+                              : BorderSide.none,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Row(
+                            children: <Widget>[
+                              _tab(context, fourTabOrder[0]),
+                              _tab(context, fourTabOrder[1]),
+                              const SizedBox(width: 74),
+                              _tab(context, fourTabOrder[2]),
+                              _tab(context, fourTabOrder[3]),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-                child: Row(
-                  children: <Widget>[
-                    _tab(context, fourTabOrder[0]),
-                    _tab(context, fourTabOrder[1]),
-                    const SizedBox(width: 76),
-                    _tab(context, fourTabOrder[2]),
-                    _tab(context, fourTabOrder[3]),
-                  ],
-                ),
               ),
-            ),
-            Positioned(
-              top: 0,
-              child: Semantics(
+              Semantics(
                 button: true,
                 label: l.navFourAskZad,
                 onTap: onOpenChat,
@@ -181,12 +236,12 @@ class ZadFourTabBar extends StatelessWidget {
                 excludeSemantics: true,
                 child: CompanionOrb(
                   key: const ValueKey<String>('four-tab-centre'),
-                  size: 72,
+                  size: 74,
                   onTap: onOpenChat,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

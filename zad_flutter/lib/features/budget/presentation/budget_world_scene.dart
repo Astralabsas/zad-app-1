@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart' show kZadArabicFont;
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/shared/worlds/world_scene.dart';
@@ -79,7 +80,11 @@ class BudgetWorldScene extends CustomPainter {
       Rect.fromLTWH(x, top, 46, h),
       const Radius.circular(14),
     );
-    canvas.drawRRect(body, Paint()..color = Colors.white);
+    canvas.drawRRect(
+      body,
+      // The jar's glass: a white block on luxe's dark green.
+      Paint()..color = ZadColors.isDark ? ZadColors.surface : Colors.white,
+    );
     final f = fill.clamp(0.0, 1.0);
     if (f > 0) {
       // The surface sways a hair; the jar that just got a coin ripples.

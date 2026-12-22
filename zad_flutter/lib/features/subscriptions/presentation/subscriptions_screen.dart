@@ -419,11 +419,11 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
               child: CustomScrollView(
                 slivers: <Widget>[
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
+                    padding: EdgeInsets.fromLTRB(
                       ZadSpacing.gutter,
                       ZadSpacing.sm,
                       ZadSpacing.gutter,
-                      ZadSpacing.xl,
+                      ZadSpacing.xl + MediaQuery.paddingOf(context).bottom,
                     ),
                     sliver: SliverList.list(children: children),
                   ),
