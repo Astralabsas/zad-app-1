@@ -7,7 +7,7 @@
 المقاسة، والنشر، وقواعد الواجهة والترجمة، وقناة البنك) في [`docs/agent/CLAUDE_HISTORY.md`](./docs/agent/CLAUDE_HISTORY.md).
 **ماتقراهاش كلها.** دوّر بـgrep على العنوان اللي محتاجه واقرا الجزء ده بس. ونفس الكلام على `ZAD_OR_PLAN.md` و`SESSION_LOG.md`.
 
-**الخطة الشغالة:** [`docs/agent/ZAD_BEYOND_PLAN.md`](./docs/agent/ZAD_BEYOND_PLAN.md)، «بعد الحلم»، اللي المالك وافق عليها ٢٠/١٢/٢٠٢٦. اقرا قسم «كمّل من هنا» وكمّل منه، وحدّث الجدول وقسم «كمّل من هنا» في نفس الكومِت. `ZAD_ECOSYSTEM_PLAN.md` و`ZAD_FAMILY_PLAN.md` للتاريخ بس.
+**فين وصلنا (٢٢/١٢):** اقرا قسم «كمّل من هنا» في [`docs/agent/ZAD_LIFE_PLAN.md`](./docs/agent/ZAD_LIFE_PLAN.md) الأول: خطة ذكاء الحياة اتقفلت، والواجهة «بيت حي» اتدمجت، والجاي إصدار ١.٣.٠ (#1444) وبعده خطة «قفل الحلقة» (`ZAD_LOOP_PLAN.md`، فرع `docs/loop-plan`). خطة «بعد الحلم» [`docs/agent/ZAD_BEYOND_PLAN.md`](./docs/agent/ZAD_BEYOND_PLAN.md) لسه المرجع للعيلة المرجعية. حدّث الجدول وقسم «كمّل من هنا» في نفس الكومِت. `ZAD_ECOSYSTEM_PLAN.md` و`ZAD_FAMILY_PLAN.md` للتاريخ بس.
 
 ## 🚫 ممنوع البناء والمحاكي داخل الكودسبيس (Zero Local Builds — قرار المالك ٢٠٢٦-١١-٢٩)
 
