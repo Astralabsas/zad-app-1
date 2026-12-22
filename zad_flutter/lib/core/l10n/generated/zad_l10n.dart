@@ -27668,6 +27668,12 @@ abstract class ZadL10n {
   /// **'زاد وحسابي'**
   String get sectionGroupZad;
 
+  /// Tile on «كل الأقسام» that opens the bank-reading guide.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط البنك'**
+  String get sectionBankLink;
+
   /// Link on the empty pantry card that opens the shelf photo sheet
   ///
   /// In ar, this message translates to:
@@ -28003,6 +28009,7 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'عشان زاد يفكّرك بمواعيدك وينبّهك لو في ميعادين على بعض.'**
   String get permCalendarWhy;
+
   /// No description provided for @houseMapNeedSomething.
   ///
   /// In ar, this message translates to:
@@ -28012,7 +28019,7 @@ abstract class ZadL10n {
   /// No description provided for @houseMapAllGood.
   ///
   /// In ar, this message translates to:
-  /// **'تمام'**
+  /// **'كله تمام'**
   String get houseMapAllGood;
 
   /// No description provided for @houseMapMissing.

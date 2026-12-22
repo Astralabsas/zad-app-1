@@ -9867,8 +9867,7 @@ class ZadL10nTr extends ZadL10n {
   String get bankDiscloseTitle => 'Zad\'ın bildirimlerini okuması gerekiyor';
 
   @override
-  String get bankDiscloseBody =>
-      '\"Bildirim erişimi\", uygulama kapalıyken bile Zad\'ın telefonundaki tüm bildirimleri görmesini sağlar. Zad harcamalarını kaydetmek ve seni ilgilendirenleri hatırlatmak için telefonda yalnızca SMS uygulamanın, tanıdığı bankaların ve senin seçtiğin uygulamaların metnini alır. Sohbet uygulamalarının ve seçmediğin uygulamaların metnini almaz; çocuk hesabında hiçbir şey okunmaz.\n\nZad\'ın sunucusuna gönderilenler (başlık ve metin): yalnızca bunlardan: banka ve cüzdan bildirimleri, tutar içeren her bildirim (mesajlaşma uygulamasından bile olsa), alışveriş ve teslimat uygulamalarının teklifleri ve randevular, resmi evrak işleri, sonuçlar (tahlil sonuçları dahil) ve kargolarla ilgili duyurular. Hesap ve kart numaraları maskelenmiş bir kopya 30 gün saklanır, sonra metin silinir; ondan kaydedilenler (bir harcama veya randevu) sen silene kadar kalır.\n\nKimler alır: Zad\'ın sunucusu, anlamak için yapay zeka hizmeti (Google Gemini veya Groq) ve bağladıysan Telegram. Satmayız ve reklam için kullanmayız. Tek kullanımlık şifreler (OTP) yok sayılır.\n\nErişimi istediğin zaman telefonunun ayarlarından kapatabilirsin.';
+  String get bankDiscloseBody => '\"Bildirim erişimi\", uygulama kapalıyken bile Zad\'ın telefonundaki tüm bildirimleri görmesini sağlar. Zad harcamalarını kaydetmek ve seni ilgilendirenleri hatırlatmak için telefonda yalnızca SMS uygulamanın, tanıdığı bankaların ve senin seçtiğin uygulamaların metnini alır. Sohbet uygulamalarının ve seçmediğin uygulamaların metnini almaz; çocuk hesabında hiçbir şey okunmaz.\n\nZad\'ın sunucusuna gönderilenler (başlık ve metin): yalnızca bunlardan: banka ve cüzdan bildirimleri, tutar içeren her bildirim (mesajlaşma uygulamasından bile olsa), alışveriş ve teslimat uygulamalarının teklifleri ve randevular, resmi evrak işleri, sonuçlar (tahlil sonuçları dahil) ve kargolarla ilgili duyurular. Hesap ve kart numaraları maskelenmiş bir kopya 30 gün saklanır, sonra metin silinir; ondan kaydedilenler (bir harcama veya randevu) sen silene kadar kalır.\n\nKimler alır: Zad\'ın sunucusu, anlamak için yapay zeka hizmeti (Google Gemini veya Groq) ve bağladıysan Telegram. Satmayız ve reklam için kullanmayız. Tek kullanımlık şifreler (OTP) yok sayılır.\n\nErişimi istediğin zaman telefonunun ayarlarından kapatabilirsin.';
 
   @override
   String get pharmacyNotMedical => 'Zad bir ev düzenleyicisidir, tıbbi cihaz değildir: hiçbir rahatsızlığı teşhis etmez, tedavi etmez, iyileştirmez veya önlemez. İlaçla ilgili her karardan önce doktoruna veya eczacına danış.';
@@ -15962,6 +15961,9 @@ class ZadL10nTr extends ZadL10n {
   String get sectionGroupZad => 'Zad ve hesabım';
 
   @override
+  String get sectionBankLink => 'Banka bağlantısı';
+
+  @override
   String get pantryStarterShelf => 'Ya da rafının fotoğrafını çek';
 
   @override
@@ -16138,6 +16140,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get permCalendarWhy => 'Zad etkinliklerini hatırlatsın ve iki etkinlik çakışırsa uyarsın diye.';
+
   @override
   String get houseMapNeedSomething => 'Bir şey lazım mı?';
 

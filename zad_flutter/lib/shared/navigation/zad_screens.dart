@@ -215,6 +215,10 @@ abstract final class ZadScreens {
   /// «ألعاب زادو»: the games hub.
   static late OpenScreen showGamesHub;
 
+  // ── proposals
+  /// «محتاجة تأكيدك»: the bank's waiting operations.
+  static late OpenScreen showProposalsScreen;
+
   // ── paywall
   /// The subscription paywall.
   static late OpenScreen showPaywallScreen;
@@ -256,6 +260,12 @@ abstract final class ZadScreens {
   // ── profile
   /// The profile.
   static late OpenScreen showProfileScreen;
+
+  /// «نمط استهلاكك».
+  static late OpenScreen showConsumptionPatternScreen;
+
+  /// «تعرّف على زاد»: the video, the tour, help.
+  static late OpenScreen showKnowZad;
 
   /// The market and currency sheet.
   static late OpenScreen showRegionalSheet;

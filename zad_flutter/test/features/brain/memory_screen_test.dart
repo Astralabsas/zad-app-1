@@ -537,6 +537,7 @@ void main() {
     await pumpStaples(tester);
 
     await tester.ensureVisible(find.text('غلط'));
+    await tester.pump();
     await tester.tap(find.text('غلط'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('استنى'));
@@ -729,6 +730,7 @@ void main() {
     );
 
     await tester.ensureVisible(find.text('غلط'));
+    await tester.pump();
     await tester.tap(find.text('غلط'));
     await tester.pumpAndSettle();
     expect(

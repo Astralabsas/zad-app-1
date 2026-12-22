@@ -11,9 +11,18 @@ import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/bank/presentation/bank_access_guide_screen.dart';
+import 'package:zad/features/brain/presentation/brain_health_screen.dart';
+import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
+import 'package:zad/features/brain/presentation/memory_screen.dart';
+import 'package:zad/features/brain/presentation/what_i_learned_screen.dart';
+import 'package:zad/features/glucose/presentation/health_context_screen.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/today_page.dart';
+import 'package:zad/features/profile/presentation/account_pages.dart';
+import 'package:zad/features/profile/presentation/consumption_pattern_screen.dart';
+import 'package:zad/features/proposals/presentation/proposals_screen.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -72,6 +81,11 @@ void main() {
       l.brainCardLogTitle,
       l.brainCardMemoryTitle,
       l.zadLookTitle,
+      l.proposalsTitle,
+      l.sectionBankLink,
+      l.patternTitle,
+      l.hcTitle,
+      l.acctKnow,
     ]) {
       expect(find.text(name), findsOneWidget, reason: name);
     }
@@ -89,6 +103,57 @@ void main() {
     expect(find.text(l.smartHomeChip), findsNothing);
     expect(find.text(l.brainCardMemoryTitle), findsOneWidget);
   });
+
+  for (final (who, override) in <(String, Override)>[
+    ('a child', isChildRoleProvider.overrideWithValue(true)),
+    ('kids mode', kidsModeActiveProvider.overrideWithValue(true)),
+  ]) {
+    testWidgets('$who sees no bank door', (tester) async {
+      final l = await pump(
+        tester,
+        const AllSectionsScreen(),
+        extra: <Override>[override],
+      );
+      expect(find.text(l.proposalsTitle), findsNothing);
+      expect(find.text(l.sectionBankLink), findsNothing);
+      expect(find.text(l.hcTitle), findsOneWidget);
+    });
+  }
+
+  for (final (String Function(ZadL10n) label, Type screen)
+      in <(String Function(ZadL10n), Type)>[
+        ((l) => l.proposalsTitle, ProposalsScreen),
+        ((l) => l.sectionBankLink, BankAccessGuideScreen),
+        ((l) => l.patternTitle, ConsumptionPatternScreen),
+        ((l) => l.hcTitle, HealthContextScreen),
+        ((l) => l.acctKnow, KnowZadPage),
+      ]) {
+    testWidgets('the $screen door opens it', (tester) async {
+      final l = await pump(tester, const AllSectionsScreen());
+      await tester.tap(find.text(label(l)));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(screen), findsOneWidget);
+    });
+  }
+
+  for (final (String Function(ZadL10n) label, Type screen)
+      in <(String Function(ZadL10n), Type)>[
+        ((l) => l.brainCardMapTitle, KnowledgeMapScreen),
+        ((l) => l.learnedTitle, WhatILearnedScreen),
+        ((l) => l.bhTitle, BrainHealthScreen),
+      ]) {
+    testWidgets('«زاد عارف عني إيه» opens $screen', (tester) async {
+      final l = await pump(tester, const MemoryScreen());
+      await tester.tap(find.text(label(l)));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(screen), findsOneWidget);
+      // Unmount and let the screens' own timers run out.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(minutes: 3));
+    });
+  }
 
   for (final (hour, shown) in <(int, bool)>[(9, false), (19, true)]) {
     testWidgets('close the day at $hour UTC is shown: $shown', (tester) async {

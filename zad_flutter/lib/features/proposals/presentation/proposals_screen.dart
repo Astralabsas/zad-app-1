@@ -37,6 +37,14 @@ import 'package:zad/shared/worlds/plain_world_scene.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
+/// Opens the list.
+Future<void> showProposalsScreen(BuildContext context) => Navigator.of(context)
+    .push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: ProposalsScreen()),
+      ),
+    );
+
 /// The list of things to answer.
 class ProposalsScreen extends ConsumerWidget {
   /// Creates the screen.
@@ -174,11 +182,7 @@ class HomeProposalsSection extends ConsumerWidget {
                 ),
                 // The whole list, on its own screen (ProposalsScreen).
                 TextButton(
-                  onPressed: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const Scaffold(body: ProposalsScreen()),
-                    ),
-                  ),
+                  onPressed: () => showProposalsScreen(context),
                   child: Text(context.l10n.commonSeeAll),
                 ),
               ],

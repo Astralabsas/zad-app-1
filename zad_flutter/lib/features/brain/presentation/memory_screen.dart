@@ -33,8 +33,11 @@ import 'package:zad/shared/family/data/member_traits_remote.dart';
 import 'package:zad/shared/family/presentation/member_tastes_card.dart';
 import 'package:zad/shared/family/presentation/member_traits_card.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
+import 'package:zad/shared/worlds/world_group.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the screen.
 Future<void> showMemoryScreen(BuildContext context) => Navigator.of(context)
@@ -276,6 +279,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 _Banner(context.l10n.memStale),
                 const SizedBox(height: ZadSpacing.md),
               ],
+              const _BrainDoors(),
               _ProfileCard(
                 profile: snapshot.profile,
                 saving: view.savingProfile,
@@ -472,6 +476,39 @@ class _CardHeader extends StatelessWidget {
       ?action,
     ],
   );
+}
+
+/// What else زاد knows about this home, each on its own page.
+class _BrainDoors extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    Widget row(String title, String subtitle, OpenScreen open) =>
+        ZadWorldMenuRow(
+          art: ZadIconArt.brain,
+          color: ZadWorld.brain.color,
+          title: title,
+          subtitle: subtitle,
+          onTap: () => unawaited(open(context)),
+        );
+    return ZadWorldGroup(
+      children: <Widget>[
+        row(
+          l.brainCardMapTitle,
+          l.brainCardMapBody,
+          ZadScreens.showKnowledgeMap,
+        ),
+        row(l.learnedTitle, l.learnedSettingsBody, ZadScreens.showWhatILearned),
+        row(
+          l.bhTitle,
+          l.settingsBrainHealthSubtitle,
+          ZadScreens.showBrainHealth,
+        ),
+      ],
+    );
+  }
 }
 
 class _ProfileCard extends StatelessWidget {
