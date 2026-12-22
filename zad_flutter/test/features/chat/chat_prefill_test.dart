@@ -64,6 +64,47 @@ void main() {
     expect(container.read(chatPrefillProvider), isNull);
   });
 
+  testWidgets('a chat that is closing leaves the offer to the new one', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        ...quietOrbOverrides,
+        chatControllerProvider.overrideWith(_Chat.new),
+        voiceInputControllerProvider.overrideWith(_Voice.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          navigatorKey: nav,
+          theme: ZadTheme.light(),
+          home: const SizedBox(),
+        ),
+      ),
+    );
+    nav.currentState!.push<void>(
+      MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    // What openShared does: close the open chat, offer, open a new one.
+    nav.currentState!.popUntil((route) => route.isFirst);
+    container.read(chatPrefillProvider.notifier).offer('QA موعد الدكتور');
+    nav.currentState!.push<void>(
+      MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('QA موعد الدكتور'), findsOneWidget);
+    expect(container.read(chatPrefillProvider), isNull);
+  });
+
   test('a blank offer is no offer', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);

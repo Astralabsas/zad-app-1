@@ -18,6 +18,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/app_language.dart';
@@ -398,6 +399,8 @@ class ChatController extends Notifier<ChatView> {
         isAwaitingReply: false,
       );
     } on Object catch (error) {
+      // The reply only says «خطأ غير متوقع»; the log keeps the real cause.
+      debugPrint('ZADCHAT-ERR|$error');
       voice?.cancel();
       if (!ref.mounted) return;
 

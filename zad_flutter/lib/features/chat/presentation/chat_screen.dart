@@ -136,7 +136,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     // A question another screen offered (the map's "اسأل زاد"). It lands in
     // the field like a transcript does, and waits for the customer to send it.
     ref.listen(chatPrefillProvider, (previous, next) {
-      if (next == null) return;
+      // A chat that is closing or covered leaves it to the chat being opened
+      // (a share while the chat was open: it was lost, emulator 22/12).
+      if (next == null || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
       _composer
         ..text = next
         ..selection = TextSelection.collapsed(offset: next.length);
