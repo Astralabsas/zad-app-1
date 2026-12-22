@@ -232,7 +232,7 @@ class ShellHarness {
   late Box<String> subsBox;
   late Box<String> deviceBox;
 
-  final DateTime now = DateTime.parse('2026-09-20T12:00:00Z');
+  DateTime now = DateTime.parse('2026-09-20T12:00:00Z');
 
   /// The account's market.
   final String country = _saudi ? 'SA' : 'EG';

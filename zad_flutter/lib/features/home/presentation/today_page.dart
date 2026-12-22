@@ -32,6 +32,7 @@ import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_tour_button.dart';
+import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/features/home/presentation/interactive_house_map.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
 import 'package:zad/features/home/presentation/look_switcher.dart';
@@ -100,59 +101,101 @@ class TodayPage extends ConsumerWidget {
     final ranked = rankedKinds(
       ref.watch(todayViewProvider).value ?? const <TodayCard>[],
     );
+    final living = ref.watch(zadLookProvider) == ZadLook.living;
+    final dark =
+        living &&
+        HouseSky.at(ref.read(nowProvider)().toLocal().hour) == HouseSky.night;
+    final buttons = living
+        ? IconButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: const Color(0xFF23201A),
+          )
+        : null;
+    final hello = Row(
+      children: <Widget>[
+        // In the living look Zado stands in the house itself.
+        if (!living) ...<Widget>[
+          CompanionOrb(state: pose, size: 64, onTap: onZadoTap),
+          const SizedBox(width: ZadSpacing.md),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                greeting,
+                maxLines: living ? 2 : null,
+                overflow: living ? TextOverflow.ellipsis : null,
+                style: ZadType.headlineMedium.copyWith(
+                  color: living
+                      ? (dark ? Colors.white : const Color(0xFF23201A))
+                      : null,
+                ),
+              ),
+              Text(
+                today,
+                maxLines: living ? 1 : null,
+                style: ZadType.bodyMedium.copyWith(
+                  color: living
+                      ? (dark ? Colors.white70 : const Color(0xFF3F4A45))
+                      : ZadColors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: ZadSpacing.sm),
+        IconButton(
+          key: const ValueKey<String>('today-camera'),
+          onPressed: onCamera,
+          style: buttons,
+          tooltip: context.l10n.navCamera,
+          icon: const Icon(Icons.photo_camera_outlined),
+        ),
+        IconButton(
+          key: const ValueKey<String>('today-expense'),
+          onPressed: () => ZadScreens.showQuickExpenseSheet(context),
+          style: buttons,
+          tooltip: context.l10n.quickExpense,
+          icon: const Icon(Icons.add_rounded),
+        ),
+      ],
+    );
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(
         key: const PageStorageKey<String>('today'),
-        padding: const EdgeInsets.fromLTRB(
-          ZadSpacing.gutter,
-          ZadSpacing.lg,
-          ZadSpacing.gutter,
-          128,
-        ),
+        padding: EdgeInsets.only(top: living ? 0 : ZadSpacing.lg, bottom: 128),
         children: <Widget>[
-          _block(const ZadLookSwitcher()),
-          _block(
-            Row(
-              children: <Widget>[
-                CompanionOrb(state: pose, size: 64, onTap: onZadoTap),
-                const SizedBox(width: ZadSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(greeting, style: ZadType.headlineMedium),
-                      Text(
-                        today,
-                        style: ZadType.bodyMedium.copyWith(
-                          color: ZadColors.inkMuted,
-                        ),
-                      ),
-                    ],
+          if (living) ...<Widget>[
+            // Edge to edge: no gutter, no card around the house.
+            ZadTrailingGap(
+              gap: ZadSpacing.lg,
+              child: InteractiveHouseMap(
+                onAsk: onZadoTap,
+                showBudget: false,
+                pose: pose,
+                header: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    ZadSpacing.gutter,
+                    ZadSpacing.md,
+                    ZadSpacing.gutter,
+                    0,
                   ),
+                  child: hello,
                 ),
-                IconButton(
-                  key: const ValueKey<String>('today-camera'),
-                  onPressed: onCamera,
-                  tooltip: context.l10n.navCamera,
-                  icon: const Icon(Icons.photo_camera_outlined),
-                ),
-                IconButton(
-                  key: const ValueKey<String>('today-expense'),
-                  onPressed: () => ZadScreens.showQuickExpenseSheet(context),
-                  tooltip: context.l10n.quickExpense,
-                  icon: const Icon(Icons.add_rounded),
-                ),
-              ],
+              ),
             ),
-          ),
-          if (ref.watch(zadLookProvider) == ZadLook.living)
-            _block(InteractiveHouseMap(onAsk: onZadoTap, showBudget: false)),
-          _block(const HomeOfflineBanner()),
-          _block(const HomeNowCard()),
+            _block(const ZadLookSwitcher()),
+          ] else ...<Widget>[_block(const ZadLookSwitcher()), _block(hello)],
           _block(const HomeFigures()),
+          _block(const HomeNowCard()),
+          _block(const HomeOfflineBanner()),
           _block(const SavedCardSlot()),
-          TodayRanked(cards: ranked),
+          Padding(
+            padding: _gutter,
+            child: TodayRanked(cards: ranked),
+          ),
           if (!ref.watch(zadStatusChildProvider))
             _block(const ErrandInboxBlock()),
           // Waiting for a yes, or wrong right now: each draws nothing
@@ -192,8 +235,14 @@ class TodayPage extends ConsumerWidget {
     ),
   );
 
-  Widget _block(Widget child) =>
-      ZadTrailingGap(gap: ZadSpacing.lg, child: child);
+  static const EdgeInsets _gutter = EdgeInsets.symmetric(
+    horizontal: ZadSpacing.gutter,
+  );
+
+  Widget _block(Widget child) => Padding(
+    padding: _gutter,
+    child: ZadTrailingGap(gap: ZadSpacing.lg, child: child),
+  );
 }
 
 /// The one thing due now. Draws nothing on a calm day: the card below then
