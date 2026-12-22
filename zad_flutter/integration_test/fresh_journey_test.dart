@@ -21,6 +21,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
@@ -381,6 +382,33 @@ void main() {
         );
       }
     }
+    // 6. Share-to-Zad (plan L1): text shared from another app lands in the
+    // chat box. The native side is mocked: 'take' hands back the share, and
+    // 'shared' is the nudge MainActivity sends when a new share arrives.
+    try {
+      const shared = 'QA موعد دكتور الأسنان بكرة الساعة ٥';
+      const channel = MethodChannel('zad/share');
+      final messenger = tester.binding.defaultBinaryMessenger
+        ..setMockMethodCallHandler(
+          channel,
+          (call) async =>
+              call.method == 'take' ? <String, Object?>{'text': shared} : null,
+        );
+      const nudge = MethodCall('shared');
+      await messenger.handlePlatformMessage(
+        'zad/share',
+        const StandardMethodCodec().encodeMethodCall(nudge),
+        (_) {},
+      );
+      await settle();
+      final filled = find.textContaining('دكتور الأسنان').evaluate().isNotEmpty;
+      await shot('a_11_shared_text');
+      result('share_text_prefills_chat', ok: filled);
+      messenger.setMockMethodCallHandler(channel, null);
+    } on Object catch (e) {
+      result('share_text', ok: false, detail: e.runtimeType.toString());
+    }
+
     result('done', ok: true, detail: 'run $runId');
   }, timeout: const Timeout(Duration(minutes: 30)));
 }
