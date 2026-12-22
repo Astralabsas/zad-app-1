@@ -53,10 +53,17 @@ ChatMessage _m(String id, String text, {required bool mine, int minute = 0}) =>
       createdAt: DateTime.utc(2026, 11, 20, 9, minute),
     );
 
-Future<void> _pump(WidgetTester tester, ChatView view) async {
+Future<void> _pump(
+  WidgetTester tester,
+  ChatView view, {
+  double keyboard = 0,
+}) async {
   await tester.pumpWidget(
     MediaQuery(
-      data: const MediaQueryData(disableAnimations: true),
+      data: MediaQueryData(
+        disableAnimations: true,
+        viewInsets: EdgeInsets.only(bottom: keyboard),
+      ),
       child: ProviderScope(
         overrides: [
           ...quietOrbOverrides,
@@ -180,4 +187,15 @@ void main() {
       matchesGoldenFile('../../../build/screens/world_chat.png'),
     );
   }, skip: Platform.environment['ZAD_SCREENS'] != '1');
+
+  testWidgets('reduced motion: the keyboard folds the scene without a layout '
+      'error', (tester) async {
+    await _pump(tester, const ChatView());
+    await _pump(tester, const ChatView(), keyboard: 300);
+    // Emulator 22/12: «A RenderAnimatedSize was mutated in its own
+    // performLayout implementation».
+    expect(tester.takeException(), isNull);
+    await _pump(tester, const ChatView());
+    expect(tester.takeException(), isNull);
+  });
 }
