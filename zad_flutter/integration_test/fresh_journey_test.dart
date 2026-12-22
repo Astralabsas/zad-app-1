@@ -178,7 +178,9 @@ void main() {
       }
       await shot('a_05_signup_filled');
       await tester.tap(
-        find.widgetWithText(FilledButton, l.authSignUpTitle).last,
+        // ZadPrimaryButton is an ElevatedButton: a FilledButton finder was empty
+        // and tester.tap threw StateError.
+        find.widgetWithText(ElevatedButton, l.authSignUpTitle).last,
         warnIfMissed: false,
       );
       await settle(24);
@@ -201,9 +203,13 @@ void main() {
             await tester.enterText(find.byWidget(w), 'QA A');
           }
         }
-        for (final c in find.byType(ChoiceChip).evaluate().toList()) {
-          await tester.ensureVisible(find.byWidget(c.widget));
-          await tester.tap(find.byWidget(c.widget), warnIfMissed: false);
+        // By index, not by widget: a tap rebuilds the page and stales a widget.
+        final chips = find.byType(ChoiceChip).evaluate().length;
+        for (var i = 0; i < chips; i++) {
+          final chip = find.byType(ChoiceChip);
+          if (i >= chip.evaluate().length) break;
+          await tester.ensureVisible(chip.at(i));
+          await tester.tap(chip.at(i), warnIfMissed: false);
           await settle(1);
         }
         final next = find.byType(FilledButton).hitTestable();
@@ -403,7 +409,12 @@ void main() {
       await settle();
       final filled = find.textContaining('دكتور الأسنان').evaluate().isNotEmpty;
       await shot('a_11_shared_text');
-      result('share_text_prefills_chat', ok: filled);
+      final shell = find.byType(ZadShell).evaluate().isNotEmpty;
+      result(
+        'share_text_prefills_chat',
+        ok: filled,
+        detail: filled ? '' : (shell ? 'text not in chat box' : 'shell not shown'),
+      );
       messenger.setMockMethodCallHandler(channel, null);
     } on Object catch (e) {
       result('share_text', ok: false, detail: e.runtimeType.toString());
