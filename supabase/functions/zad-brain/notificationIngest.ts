@@ -7,6 +7,7 @@ import { CORS_HEADERS } from "./corsHeaders.ts";
 import { type LearnedFormat, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, eventInstant, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 import { proposeLearnedMoney } from "./learnedMoney.ts";
+import { findSameEvent } from "./lifeEventMatch.ts";
 import { readNotificationEvent } from "./notificationEvents.ts";
 import { type GateVerdict, type SenderCacheStore, decideGate, gatePrompt, looksLikeMoneyMoved, parseGateVerdict, hydrateSenderCache, persistSenderOutcome, prefilterNotification, proposalFieldsFromVerdict, proposalTitle, recordSenderOutcome, ruleGate, txnKindFor, utilityReminderPlan } from "./notificationGate.ts";
 import { isSecondTransaction, normalizeClientClassification, sha256Hex, validPostedAt } from "./notificationHelpers.ts";
@@ -194,10 +195,17 @@ async function recordLifeEvent(
   ev ??= parseLifeEvent("{}", kind, rawText)!;
   const at = eventInstant(ev, now.utc_offset);
   const offered = kind !== "result_ready" && at !== null && Date.parse(at) > Date.now() + 15 * 60_000;
-  const { data: row, error } = await sb.from("zad_life_events").upsert({
-    user_id: userId, ingest_event_id: ingestEventId, kind, title: ev.title, event_at: at,
-    place: ev.place, action_hint: ev.action, link: ev.link,
-  }, { onConflict: "user_id,ingest_event_id" }).select("id").maybeSingle();
+  // A later notification about the same thing (shipment out for delivery, then delivered) updates the open
+  // event and its card in place instead of adding a second one.
+  const { data: openRows } = await sb.from("zad_life_events").select("id,kind,title,place,event_at,created_at")
+    .eq("user_id", userId).eq("kind", kind).eq("status", "proposed")
+    .gte("created_at", new Date(Date.now() - 7 * 86_400_000).toISOString()).limit(20);
+  const sameId = findSameEvent({ kind, title: ev.title, place: ev.place, event_at: at }, openRows ?? [], Date.now());
+  const fields = { kind, title: ev.title, event_at: at, place: ev.place, action_hint: ev.action, link: ev.link };
+  const { data: row, error } = sameId
+    ? await sb.from("zad_life_events").update(fields).eq("id", sameId).eq("user_id", userId).select("id").maybeSingle()
+    : await sb.from("zad_life_events").upsert({ user_id: userId, ingest_event_id: ingestEventId, ...fields },
+      { onConflict: "user_id,ingest_event_id" }).select("id").maybeSingle();
   if (error || !row) {
     console.error("[life_event] insert failed:", error?.message ?? "no row");
     return { life_event_id: null, offered: false };
@@ -219,7 +227,8 @@ async function recordLifeEvent(
     status: "pending", updated_at: new Date().toISOString(),
   }, { onConflict: "user_id,dedupe_key" });
   // The same card on Telegram, with its two answers — the app's card waits for the app to open (ZAD_PLAN ٢.٨).
-  pushToTelegram(userId, card.title, card.body, fetch, undefined, false, undefined, undefined, undefined, undefined,
+  // An update to an event already sent does not message again.
+  if (!sameId) pushToTelegram(userId, card.title, card.body, fetch, undefined, false, undefined, undefined, undefined, undefined,
     undefined, undefined, undefined, { id, offered, link: ev.link })
     .catch((e) => console.warn("[life_event] telegram failed:", (e as Error)?.message));
   return { life_event_id: id, offered };
