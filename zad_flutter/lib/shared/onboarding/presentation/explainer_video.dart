@@ -8,29 +8,41 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:zad/core/l10n/l10n.dart';
 
-/// The bundled file.
+/// The bundled file: an Egyptian father's voice, for Egypt and the rest.
 const kExplainerAsset = 'assets/video/zado_explainer_ar.mp4';
 
+/// The Saudi (Jeddah) voice, for the Gulf (the screens' Saudi Arabic).
+const kExplainerAssetSa = 'assets/video/zado_explainer_ar_sa.mp4';
+
+/// The file for [locale].
+String explainerAssetFor(Locale locale) =>
+    locale.countryCode == 'SA' ? kExplainerAssetSa : kExplainerAsset;
+
 /// Plays it full screen.
-Future<void> showExplainerVideo(BuildContext context) =>
-    Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => const ExplainerVideoScreen(),
-      ),
-    );
+Future<void> showExplainerVideo(BuildContext context) {
+  final asset = explainerAssetFor(Localizations.localeOf(context));
+  return Navigator.of(context, rootNavigator: true).push<void>(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => ExplainerVideoScreen(asset: asset),
+    ),
+  );
+}
 
 /// The player: tap to pause, drag the bar to seek.
 class ExplainerVideoScreen extends StatefulWidget {
   /// Creates it.
-  const new({super.key});
+  const new({this.asset = kExplainerAsset, super.key});
+
+  /// The file to play.
+  final String asset;
 
   @override
   State<ExplainerVideoScreen> createState() => _ExplainerVideoScreenState();
 }
 
 class _ExplainerVideoScreenState extends State<ExplainerVideoScreen> {
-  final _video = VideoPlayerController.asset(kExplainerAsset);
+  late final _video = VideoPlayerController.asset(widget.asset);
   bool _failed = false;
 
   @override
