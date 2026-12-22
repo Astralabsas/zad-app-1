@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [ feat/explainer-voice ]
-    paths: [ 'explainer-video/**' ]
+    paths: [ 'explainer-video/**', '.github/workflows/explainer-video-render.yml' ]
 
 permissions:
   contents: read
@@ -40,9 +40,16 @@ jobs:
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 out/zado-explainer-ar.mp4)
           echo "Rendered duration: ${DURATION}s"
           awk -v d="$DURATION" 'BEGIN { if (d <= 30 || d >= 90) { print "Invalid duration: " d; exit 1 } }'
+      - name: Make the smaller in-app copy (720p)
+        working-directory: explainer-video
+        run: |
+          ffmpeg -y -v error -i out/zado-explainer-ar.mp4 -vf scale=-2:720 -c:v libx264 -crf 30 -preset slow -c:a aac -b:a 96k -movflags +faststart out/zado_explainer_ar.mp4
+          ls -la out/
       - uses: actions/upload-artifact@v4
         with:
           name: zado-explainer-ar
-          path: explainer-video/out/zado-explainer-ar.mp4
+          path: |
+            explainer-video/out/zado-explainer-ar.mp4
+            explainer-video/out/zado_explainer_ar.mp4
           retention-days: 5
           if-no-files-found: error
