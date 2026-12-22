@@ -18,15 +18,15 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_appear.dart';
 import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/components/zad_scroll_shrink.dart';
 import 'package:zad/core/design/components/zad_trailing_gap.dart';
-import 'package:zad/core/design/components/zad_pressable.dart';
-import 'package:zad/core/design/zad_look.dart';
-import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/zad_look.dart';
+import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/period/budget_period.dart';
@@ -452,7 +452,7 @@ HomeDayPhase homeDayPhaseNow(WidgetRef ref) {
 /// «عوالمك»: the sections, drawn per world.
 /// Top-level look switcher (outside settings) with immediate save.
 class _TopLookSwitcher extends ConsumerWidget {
-  const _TopLookSwitcher({this.onOpenVoice});
+  const new({this.onOpenVoice});
 
   final VoidCallback? onOpenVoice;
 
@@ -460,10 +460,10 @@ class _TopLookSwitcher extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(zadLookProvider);
     String label(ZadLook look) => switch (look) {
-          ZadLook.calm => 'هادي',
-          ZadLook.luxe => 'فاخر',
-          ZadLook.living => 'بيت حي',
-        };
+      ZadLook.calm => 'هادي',
+      ZadLook.luxe => 'فاخر',
+      ZadLook.living => 'بيت حي',
+    };
     return Container(
       key: const ValueKey<String>('top-look-switcher'),
       padding: const EdgeInsets.all(4),
@@ -484,7 +484,10 @@ class _TopLookSwitcher extends ConsumerWidget {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
                   constraints: const BoxConstraints(minHeight: 40),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: selected == look
                         ? ZadColors.forestEmerald
@@ -497,9 +500,12 @@ class _TopLookSwitcher extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ZadType.labelMedium.copyWith(
-                      color: selected == look ? Colors.white : ZadColors.inkMuted,
-                      fontWeight:
-                          selected == look ? FontWeight.w800 : FontWeight.w600,
+                      color: selected == look
+                          ? Colors.white
+                          : ZadColors.inkMuted,
+                      fontWeight: selected == look
+                          ? FontWeight.w800
+                          : FontWeight.w600,
                     ),
                   ),
                 ),

@@ -26,14 +26,13 @@ import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
 import 'package:zad/features/home/presentation/home_needs.dart';
-import 'package:zad/features/home/presentation/interactive_house_map.dart';
-
 import 'package:zad/features/home/presentation/home_picks_strip.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_tour_button.dart';
+import 'package:zad/features/home/presentation/interactive_house_map.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
 import 'package:zad/features/home/presentation/occasion_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
@@ -336,16 +335,16 @@ class HomeFigures extends ConsumerWidget {
 
 /// Top-level look switcher (outside settings) with immediate save.
 class _TodayLookSwitcher extends ConsumerWidget {
-  const _TodayLookSwitcher();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(zadLookProvider);
     String label(ZadLook look) => switch (look) {
-          ZadLook.calm => 'هادي',
-          ZadLook.luxe => 'فاخر',
-          ZadLook.living => 'بيت حي',
-        };
+      ZadLook.calm => 'هادي',
+      ZadLook.luxe => 'فاخر',
+      ZadLook.living => 'بيت حي',
+    };
     return Container(
       key: const ValueKey<String>('today-look-switcher'),
       padding: const EdgeInsets.all(4),
@@ -365,7 +364,10 @@ class _TodayLookSwitcher extends ConsumerWidget {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
                   constraints: const BoxConstraints(minHeight: 40),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: selected == look
                         ? ZadColors.forestEmerald
@@ -378,9 +380,12 @@ class _TodayLookSwitcher extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ZadType.labelMedium.copyWith(
-                      color: selected == look ? Colors.white : ZadColors.inkMuted,
-                      fontWeight:
-                          selected == look ? FontWeight.w800 : FontWeight.w600,
+                      color: selected == look
+                          ? Colors.white
+                          : ZadColors.inkMuted,
+                      fontWeight: selected == look
+                          ? FontWeight.w800
+                          : FontWeight.w600,
                     ),
                   ),
                 ),

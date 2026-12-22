@@ -1,6 +1,6 @@
 /// «البيت الحي»: the house as rooms you can enter. Each room shows one short
-/// live status line and opens its real section. Draws from providers defensively
-/// so a missing/slow source never blanks the screen.
+/// live status line and opens its real section. Draws from providers
+/// defensively so a missing/slow source never blanks the screen.
 library;
 
 import 'package:flutter/material.dart';
@@ -25,7 +25,7 @@ import 'package:zad/shared/subscriptions/application/subscriptions_controller.da
 /// The live house map card + budget card.
 class InteractiveHouseMap extends ConsumerWidget {
   /// Creates the map.
-  const InteractiveHouseMap({super.key, this.onAsk});
+  const new({super.key, this.onAsk});
 
   /// "محتاج حاجة؟" action.
   final VoidCallback? onAsk;
@@ -201,10 +201,8 @@ class InteractiveHouseMap extends ConsumerWidget {
         status: healthStatus(),
         icon: Icons.favorite_border_rounded,
         color: const Color(0xFFB24A3C),
-        onTap: () => ZadScreens.showHouseholdSection(
-          context,
-          HouseholdSection.pharmacy,
-        ),
+        onTap: () =>
+            ZadScreens.showHouseholdSection(context, HouseholdSection.pharmacy),
       ),
       _RoomData(
         id: 'kitchen',
@@ -212,10 +210,8 @@ class InteractiveHouseMap extends ConsumerWidget {
         status: pantryStatus(),
         icon: Icons.kitchen_outlined,
         color: const Color(0xFF4C7A3F),
-        onTap: () => ZadScreens.showHouseholdSection(
-          context,
-          HouseholdSection.pantry,
-        ),
+        onTap: () =>
+            ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
       ),
       _RoomData(
         id: 'shopping',
@@ -223,10 +219,8 @@ class InteractiveHouseMap extends ConsumerWidget {
         status: shoppingStatus(),
         icon: Icons.shopping_cart_outlined,
         color: const Color(0xFF3D6F8F),
-        onTap: () => ZadScreens.showHouseholdSection(
-          context,
-          HouseholdSection.shopping,
-        ),
+        onTap: () =>
+            ZadScreens.showHouseholdSection(context, HouseholdSection.shopping),
       ),
       _RoomData(
         id: 'garage',
@@ -234,10 +228,8 @@ class InteractiveHouseMap extends ConsumerWidget {
         status: garageStatus(),
         icon: Icons.garage_outlined,
         color: const Color(0xFF6B6B6B),
-        onTap: () => ZadScreens.showHouseholdSection(
-          context,
-          HouseholdSection.pantry,
-        ),
+        onTap: () =>
+            ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
       ),
       _RoomData(
         id: 'garden',
@@ -245,14 +237,15 @@ class InteractiveHouseMap extends ConsumerWidget {
         status: gardenStatus(),
         icon: Icons.yard_outlined,
         color: const Color(0xFF5A8A3A),
-        onTap: () => ref.read(shellNavigationProvider.notifier).open(ShellTab.family),
+        onTap: () =>
+            ref.read(shellNavigationProvider.notifier).open(ShellTab.family),
       ),
     ];
   }
 }
 
 class _RoomData {
-  const _RoomData({
+  const new({
     required this.id,
     required this.name,
     required this.status,
@@ -269,7 +262,7 @@ class _RoomData {
 }
 
 class _RoomTile extends StatelessWidget {
-  const _RoomTile({required this.room, required this.tokens});
+  const new({required this.room, required this.tokens});
   final _RoomData room;
   final ZadLookTokens tokens;
 
@@ -328,7 +321,7 @@ class _RoomTile extends StatelessWidget {
 }
 
 class _AskButton extends StatelessWidget {
-  const _AskButton({
+  const new({
     required this.label,
     required this.onTap,
     required this.tokens,
@@ -355,7 +348,7 @@ class _AskButton extends StatelessWidget {
 }
 
 class _LiveBudgetCard extends ConsumerWidget {
-  const _LiveBudgetCard();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
