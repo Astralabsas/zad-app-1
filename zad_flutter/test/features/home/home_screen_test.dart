@@ -476,7 +476,11 @@ void main() {
 
     expect(find.byType(TodayPage), findsOneWidget);
     expect(find.byType(HomeFigures), findsOneWidget);
-    expect(find.byType(UrgentRecipeSlot), findsNothing);
+    // The recipe slot stands on its own triggers; only the ranking is empty.
+    expect(
+      tester.widget<TodayRanked>(find.byType(TodayRanked)).cards,
+      isEmpty,
+    );
     expect(tester.takeException(), isNull);
   });
 
