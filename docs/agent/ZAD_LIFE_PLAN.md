@@ -31,3 +31,8 @@ Deferred: app usage stats, iOS.
 - Reading: usage is money, prices and the house. No tool reaches more than 6 users. "Exists" is not "works":
   the 95 unused tools are unproven, not broken. L1 should feed the tools people already use (transactions,
   shopping, appointments, pharmacy) before anything new.
+
+## كمّل من هنا
+
+- ٢٢/١٢: المالك وافق على L1 (جدول إشارات جديد بـRLS، كل واحد يشوف إشاراته بس) ووزّع الشغل: جمناي وجروك (عمّال خارجيين)، وسونت ١ وهايكو ١، وOpus بيراجع ويدمج. الخطوة دي: كشف الموجود في مسار الإشعارات على السيرفر (`notificationIngest.ts`، ٧٨١ سطر) وفي Flutter قبل ما نبني، عشان L1 يكمّل عليه بدل ما يكرره.
+- ٢٢/١٢: اتقفلت «بعد الحلم» ١٥/١٥، وL0 (جرد الأدوات) خلص: ٤٢ من ١٣٧ أداة اتندهت من مستخدمين حقيقيين في ٣٠ يوم.
