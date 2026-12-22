@@ -13,6 +13,29 @@ const OUT_DIR = path.join(HERE, 'out');
 const OUT_MP4 = path.join(OUT_DIR, 'zado-explainer-ar.mp4');
 const FPS = 30;
 
+// The father's voice over each room (Gemini TTS, assets/voice): file and the
+// second it starts. The chimes stay under it, quieter.
+const NARRATION = [
+  ['01_intro.wav', 0.8],
+  ['02_house.wav', 12.6],
+  ['03_money.wav', 27.6],
+  ['04_family.wav', 42.6],
+  ['05_voice.wav', 57.8],
+];
+
+function narrationFilter() {
+  const voices = NARRATION.map(
+    ([, at], i) =>
+      `[${i + 2}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,adelay=${Math.round(at * 1000)}:all=1,volume=1.6[v${i}]`,
+  );
+  const inputs = NARRATION.map((_, i) => `[v${i}]`).join('');
+  return [
+    '[1:a]volume=0.35[bed]',
+    ...voices,
+    `[bed]${inputs}amix=inputs=${NARRATION.length + 1}:duration=first:normalize=0[a]`,
+  ].join(';');
+}
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -319,6 +342,13 @@ async function main() {
         path.join(FRAMES, '%05d.jpg'),
         '-i',
         audioWav,
+        ...NARRATION.flatMap(([file]) => ['-i', path.join(HERE, 'assets', 'voice', file)]),
+        '-filter_complex',
+        narrationFilter(),
+        '-map',
+        '0:v',
+        '-map',
+        '[a]',
         '-c:v',
         'libx264',
         '-pix_fmt',

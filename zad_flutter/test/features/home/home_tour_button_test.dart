@@ -49,9 +49,14 @@ void main() {
     expect(find.text('الفيديو مااشتغلش على الموبايل ده'), findsOneWidget);
   });
 
-  test('the explainer is bundled', () async {
+  test('both explainers are bundled, the Gulf gets the Saudi one', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    final file = await rootBundle.load(kExplainerAsset);
-    expect(file.lengthInBytes, inInclusiveRange(500000, 3000000));
+    for (final asset in [kExplainerAsset, kExplainerAssetSa]) {
+      final file = await rootBundle.load(asset);
+      expect(file.lengthInBytes, inInclusiveRange(500000, 3000000));
+    }
+    expect(explainerAssetFor(const Locale('ar', 'SA')), kExplainerAssetSa);
+    expect(explainerAssetFor(const Locale('ar')), kExplainerAsset);
+    expect(explainerAssetFor(const Locale('en')), kExplainerAsset);
   });
 }
