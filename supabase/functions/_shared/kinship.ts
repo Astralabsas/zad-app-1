@@ -115,5 +115,11 @@ export function resolveKin<T extends KinCandidate>(
   if (saved) return saved;
   // اللي ليه صلة محفوظة تانية مش بيتستنتج (المتكلم قال إنه مش كده).
   const inferred = pick(candidates.filter((c) => !c.relation && inferRelation(speakerRole, c.householdRole) === rel));
-  return inferred ?? { kind: "none" };
+  if (inferred) return inferred;
+  // «مراتي»/«جوزي»: الفرد اللي دخل العيلة كـspouse (family_members.member_kind) من غير ما نعرف نوعه.
+  if (rel === "wife" || rel === "husband") {
+    const spouse = pick(candidates.filter((c) => !c.relation && c.householdRole === "spouse"));
+    if (spouse) return spouse;
+  }
+  return { kind: "none" };
 }
