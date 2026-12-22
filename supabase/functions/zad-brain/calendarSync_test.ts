@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { calendarRowId, planCalendarSync, validateCalendarEvents, type ExistingCalendarRow } from "./calendarSync.ts";
+import { calendarIntentKey, calendarRowId, parseEpoch, planCalendarSync, validateCalendarEvents, type ExistingCalendarRow } from "./calendarSync.ts";
 
 const NOW = Date.UTC(2026, 11, 22, 10);
 const H = 3_600_000;
@@ -55,4 +55,19 @@ Deno.test("calendarRowId: stable, v4-shaped, differs per user and ref", async ()
   assertEquals(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(a), true);
   assertEquals(a === await calendarRowId("u2", "7:1000"), false);
   assertEquals(a === await calendarRowId("u1", "7:2000"), false);
+});
+
+Deno.test("calendarIntentKey: same epoch same key, new epoch new key, short enough", async () => {
+  const id = await calendarRowId("u1", "7:1000");
+  const k = await calendarIntentKey(id, "2026-12-22T10:00:00Z", { a: 1 });
+  assertEquals(k, await calendarIntentKey(id, "2026-12-22T10:00:00Z", { a: 1 }));
+  assertEquals(k === await calendarIntentKey(id, "2026-12-23T10:00:00Z", { a: 1 }), false);
+  assertEquals(k === await calendarIntentKey(id, "2026-12-22T10:00:00Z", { a: 2 }), false);
+  assertEquals(k.length <= 80, true);
+});
+
+Deno.test("parseEpoch: only real times", () => {
+  assertEquals(parseEpoch("2026-12-22T10:00:00Z"), "2026-12-22T10:00:00Z");
+  assertEquals(parseEpoch("nope"), null);
+  assertEquals(parseEpoch(undefined), null);
 });

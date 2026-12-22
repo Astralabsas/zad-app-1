@@ -16,6 +16,10 @@ import 'package:zad/shared/calendar/calendar_disclosure.dart';
 /// Device flag: the switch is on (value `1`).
 const String kCalendarOnKey = 'calendar_sync_on';
 
+/// Device flag: when the switch was turned on (ISO, UTC); sent with every sync
+/// so turning it on again after an off starts fresh on the server.
+const String kCalendarEpochKey = 'calendar_sync_epoch';
+
 /// Device flag: when the last good sync ran (ISO, UTC).
 const String kCalendarLastKey = 'calendar_sync_at';
 
@@ -42,6 +46,17 @@ List<Map<String, Object?>> calendarEventsPayload(List<Object?> rows) =>
 
 /// The device calendar; null when the permission is missing or it failed.
 typedef CalendarRows = Future<List<Object?>?> Function(int days);
+
+/// The `calendar_sync` body: the epoch always, then the events or `forget`.
+Map<String, Object?> calendarBody(
+  String epoch, {
+  List<Map<String, Object?>>? events,
+  bool forget = false,
+}) => <String, Object?>{
+  'epoch': epoch,
+  'events': ?events,
+  if (forget) 'forget': true,
+};
 
 /// The real channel. A test replaces it.
 final Provider<CalendarRows> calendarRowsProvider = Provider<CalendarRows>(
@@ -88,7 +103,12 @@ class CalendarSync {
     if (!asked.isGranted) {
       return false;
     }
-    await _ref.read(localStoreProvider).device.put(kCalendarOnKey, '1');
+    final device = _ref.read(localStoreProvider).device;
+    await device.put(
+      kCalendarEpochKey,
+      DateTime.now().toUtc().toIso8601String(),
+    );
+    await device.put(kCalendarOnKey, '1');
     await sync(force: true);
     return true;
   }
@@ -96,9 +116,13 @@ class CalendarSync {
   /// Switch off: the server deletes what it copied.
   Future<void> disable() async {
     final device = _ref.read(localStoreProvider).device;
+    final epoch = device.get(kCalendarEpochKey);
     await device.delete(kCalendarOnKey);
+    await device.delete(kCalendarEpochKey);
     await device.delete(kCalendarLastKey);
-    await _forget();
+    if (epoch != null) {
+      await _forget(epoch);
+    }
   }
 
   /// Copies the next 14 days when the switch is on and the last sync is old
@@ -122,18 +146,21 @@ class CalendarSync {
       return;
     }
     try {
-      await _ref.read(calendarPostProvider)(<String, Object?>{
-        'events': calendarEventsPayload(rows),
-      });
+      await _ref.read(calendarPostProvider)(
+        calendarBody(
+          device.get(kCalendarEpochKey) ?? '',
+          events: calendarEventsPayload(rows),
+        ),
+      );
       await device.put(kCalendarLastKey, now.toIso8601String());
     } on Object catch (e) {
       debugPrint('calendar_sync failed: $e');
     }
   }
 
-  Future<void> _forget() async {
+  Future<void> _forget(String epoch) async {
     try {
-      await _ref.read(calendarPostProvider)(<String, Object?>{'forget': true});
+      await _ref.read(calendarPostProvider)(calendarBody(epoch, forget: true));
     } on Object catch (e) {
       debugPrint('calendar forget failed: $e');
     }

@@ -54,7 +54,7 @@
 // before any tool executes. Model adapter (STEP 0) lives in callModel.ts.
 
 import { BUY_TALK_INTENT, buyTalkEnabled, QUIET_REASON_INTENT } from "./quietBuyTools.ts";
-import { type CalendarEvent, calendarRowId, type ExistingCalendarRow, planCalendarSync, validateCalendarEvents } from "./calendarSync.ts";
+import { type CalendarEvent, calendarIntentKey, calendarRowId, type ExistingCalendarRow, parseEpoch, planCalendarSync, validateCalendarEvents } from "./calendarSync.ts";
 import { MONTH_END_INTENT, monthEndEnabled } from "./monthEndTool.ts";
 import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts";
 import { routedTools } from "./intentRouterWiring.ts";
@@ -5656,9 +5656,11 @@ async function handleRequest(req: Request): Promise<Response> {
         new Response(JSON.stringify(o), { status, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } });
       // Every write goes through zad_commit_intent (the one door). The intent key carries the change itself,
       // so a later real change to the same event is not taken for a duplicate.
+      // The epoch (when the switch was turned on) is in every key: turning it on again after a forget starts fresh.
+      const epoch = parseEpoch(body.epoch);
+      if (!epoch) return calJson({ ok: false, error: "bad_epoch" }, 400);
       const calCommit = async (id: string, kind: IntentKind, change: Record<string, unknown>): Promise<boolean> => {
-        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(change))));
-        const key = `${id}:${Array.from(digest.slice(0, 6), (x) => x.toString(16).padStart(2, "0")).join("")}`;
+        const key = await calendarIntentKey(id, epoch, change);
         const scope: AuditScope = { source: "confirm", runId: null, eventKey: key };
         const r = await commitIntent(sbCal, calUser, scope, "calendar_sync", change, kind, { item_id: id, ...change });
         return r.ok;

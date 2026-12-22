@@ -59,3 +59,16 @@ export function planCalendarSync(existing: ExistingCalendarRow[], incoming: Cale
   }
   return plan;
 }
+
+const hex12 = async (t: string) =>
+  Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))).slice(0, 6), (x) => x.toString(16).padStart(2, "0")).join("");
+
+/** A valid switch-on time (ISO string) or null. */
+export function parseEpoch(v: unknown): string | null {
+  return typeof v === "string" && v.length <= 40 && Number.isFinite(Date.parse(v)) ? v : null;
+}
+
+/** Intent key of one change: a new epoch (switch turned on again) gives new keys, so re-adding works after a forget. */
+export async function calendarIntentKey(id: string, epoch: string, change: unknown): Promise<string> {
+  return `${id}:${await hex12(epoch)}:${await hex12(JSON.stringify(change))}`;
+}

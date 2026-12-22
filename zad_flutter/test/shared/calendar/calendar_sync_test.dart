@@ -43,4 +43,15 @@ void main() {
       isTrue,
     );
   });
+
+  test('every body carries the epoch', () {
+    expect(calendarBody('E', forget: true), <String, Object?>{
+      'epoch': 'E',
+      'forget': true,
+    });
+    expect(
+      calendarBody('E', events: <Map<String, Object?>>[]),
+      <String, Object?>{'epoch': 'E', 'events': <Object?>[]},
+    );
+  });
 }
