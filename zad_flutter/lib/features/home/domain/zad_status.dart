@@ -31,6 +31,9 @@ enum ZadStatusKind {
   /// Learning bedtime and wake time from the screen.
   sleep,
 
+  /// Copying the next 14 days of the phone's calendar.
+  calendar,
+
   /// The apps the customer chose to be read, besides banks and SMS.
   apps,
 
@@ -91,6 +94,12 @@ enum ZadStatusReason {
 
   /// On, but notification access is missing, so nothing is recorded.
   sleepNoAccess,
+
+  /// Calendar sync is on.
+  calendarOk,
+
+  /// Calendar sync is off.
+  calendarIdle,
 
   /// Chosen apps are being read.
   appsOk,
@@ -164,6 +173,9 @@ enum ZadStatusFix {
   /// Sleep learning, through its own disclosure.
   enableSleep,
 
+  /// Calendar sync, through its own disclosure and system dialog.
+  enableCalendar,
+
   /// The screen that picks which apps are read.
   chooseApps,
 }
@@ -210,6 +222,7 @@ class ZadStatusRow {
       (level == ZadStatusLevel.ok ||
           ((kind == ZadStatusKind.streets ||
                   kind == ZadStatusKind.sleep ||
+                  kind == ZadStatusKind.calendar ||
                   kind == ZadStatusKind.apps) &&
               level != ZadStatusLevel.idle));
 }
@@ -228,6 +241,7 @@ class ZadStatusReading {
     this.batteryUnrestricted,
     this.streetsEnabled,
     this.sleepOn,
+    this.calendarOn,
     this.chosenApps,
     this.child = false,
   });
@@ -259,6 +273,9 @@ class ZadStatusReading {
 
   /// Whether sleep learning is switched on; null when it cannot be read.
   final bool? sleepOn;
+
+  /// Whether calendar sync is switched on; null when it cannot be read.
+  final bool? calendarOn;
 
   /// How many apps the customer chose to be read; null when it cannot be told.
   final int? chosenApps;
@@ -473,6 +490,20 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
         level: level,
         reason: reason,
         fix: fix,
+      ),
+    );
+  }
+
+  final calendar = r.calendarOn;
+  if (calendar != null && !r.child) {
+    rows.add(
+      ZadStatusRow(
+        kind: ZadStatusKind.calendar,
+        level: calendar ? ZadStatusLevel.ok : ZadStatusLevel.idle,
+        reason: calendar
+            ? ZadStatusReason.calendarOk
+            : ZadStatusReason.calendarIdle,
+        fix: calendar ? null : ZadStatusFix.enableCalendar,
       ),
     );
   }

@@ -32,6 +32,7 @@ import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
+import 'package:zad/shared/calendar/calendar_sync.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
@@ -137,6 +138,9 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
     final sleep = await _try(
       () async => ref.read(alertPrefsProvider).isEnabled(AlertPrefs.learnSleep),
     );
+    final calendar = await _try(
+      () async => ref.read(calendarSyncProvider).isOn,
+    );
     final background = needed
         ? await _try(() => ref.read(backgroundLocationProvider).granted())
         : null;
@@ -154,6 +158,7 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
         battery: battery,
         streets: saved?.enabled,
         sleep: sleep,
+        calendar: calendar,
         apps: apps,
       );
     });
@@ -180,6 +185,7 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
         batteryUnrestricted: phone.battery,
         streetsEnabled: phone.streets,
         sleepOn: phone.sleep,
+        calendarOn: phone.calendar,
         chosenApps: phone.apps,
         child: child,
       ),
@@ -253,6 +259,8 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
           await ZadScreens.turnOffStreetAlerts(ref);
         case ZadStatusKind.sleep:
           await ref.read(sleepSyncProvider).setEnabled(enabled: false);
+        case ZadStatusKind.calendar:
+          await ref.read(calendarSyncProvider).disable();
         case ZadStatusKind.apps:
           await ref.read(bankListenerProvider).setChosenApps(const <String>[]);
         case ZadStatusKind.bank:
@@ -344,6 +352,8 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
           if (mounted && await discloseSleepLearning(context)) {
             await ref.read(sleepSyncProvider).setEnabled(enabled: true);
           }
+        case ZadStatusFix.enableCalendar:
+          if (mounted) await ref.read(calendarSyncProvider).enable(context);
       }
     } on Object {
       // No plugin (a test host).
@@ -463,6 +473,7 @@ class _Phone {
     required this.battery,
     required this.streets,
     required this.sleep,
+    required this.calendar,
     required this.apps,
   });
 
@@ -473,6 +484,7 @@ class _Phone {
   final bool? battery;
   final bool? streets;
   final bool? sleep;
+  final bool? calendar;
   final int? apps;
 }
 
@@ -725,6 +737,7 @@ class _RowTile extends StatelessWidget {
                             child: Text(switch (row.kind) {
                               ZadStatusKind.streets ||
                               ZadStatusKind.sleep ||
+                              ZadStatusKind.calendar ||
                               ZadStatusKind.apps => l10n.zadStatusTurnOff,
                               _ => l10n.zadStatusTurnOffSettings,
                             }),
@@ -747,6 +760,7 @@ class _RowTile extends StatelessWidget {
     ZadStatusKind.background => Icons.near_me_outlined,
     ZadStatusKind.streets => Icons.storefront_outlined,
     ZadStatusKind.sleep => Icons.bedtime_outlined,
+    ZadStatusKind.calendar => Icons.event_outlined,
     ZadStatusKind.apps => Icons.apps_outlined,
     ZadStatusKind.battery => Icons.battery_charging_full_outlined,
   };
@@ -758,6 +772,7 @@ class _RowTile extends StatelessWidget {
     ZadStatusKind.background => l10n.zadStatusBackground,
     ZadStatusKind.streets => l10n.zadStatusStreets,
     ZadStatusKind.sleep => l10n.zadStatusSleep,
+    ZadStatusKind.calendar => l10n.permCalendarTitle,
     ZadStatusKind.apps => l10n.zadStatusApps,
     ZadStatusKind.battery => l10n.zadStatusBattery,
   };
@@ -776,6 +791,8 @@ class _RowTile extends StatelessWidget {
         ZadStatusReason.sleepOk => l10n.zadStatusSleepOk,
         ZadStatusReason.sleepIdle => l10n.zadStatusSleepIdle,
         ZadStatusReason.sleepNoAccess => l10n.zadStatusSleepNoAccess,
+        ZadStatusReason.calendarOk ||
+        ZadStatusReason.calendarIdle => l10n.permCalendarWhy,
         ZadStatusReason.appsOk => l10n.zadStatusAppsOk,
         ZadStatusReason.appsIdle => l10n.zadStatusAppsIdle,
         ZadStatusReason.appsNoAccess => l10n.appChoiceNeedsAccess,
@@ -801,7 +818,8 @@ class _RowTile extends StatelessWidget {
     ZadStatusFix.pasteMessage => l10n.zadStatusFixPaste,
     ZadStatusFix.enableBank ||
     ZadStatusFix.enableStreets ||
-    ZadStatusFix.enableSleep => l10n.zadStatusTurnOn,
+    ZadStatusFix.enableSleep ||
+    ZadStatusFix.enableCalendar => l10n.zadStatusTurnOn,
     ZadStatusFix.chooseApps => l10n.zadStatusChoose,
   };
 }
