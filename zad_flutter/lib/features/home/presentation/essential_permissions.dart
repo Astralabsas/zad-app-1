@@ -54,24 +54,29 @@ const String kPermissionsIntroKey = 'essential_permissions_intro';
 /// cannot give (a test host) counts as nothing missing.
 final FutureProvider<List<EssentialPermission>> missingPermissionsProvider =
     FutureProvider.autoDispose<List<EssentialPermission>>((ref) async {
+      // Every read before the first await: the provider is autoDispose, and
+      // a ref used after it is disposed throws (seen on the emulator, 1.2.0).
       final alerts = ref.watch(notificationStandProvider);
       final bank = ref.watch(
         bankAccessControllerProvider.select((v) => v.granted),
       );
-      final askedInOnboarding = await _try(
-        () async =>
+      final askedInOnboarding = _now(
+        () =>
             ref.read(localStoreProvider).device.get(kNotificationsAskedKey) !=
             null,
       );
-      final calendarOn = await _try(
-        () async => ref.read(calendarSyncProvider).isOn,
+      final calendarOn = _now(() => ref.read(calendarSyncProvider).isOn);
+      final readBattery = ref.read(batteryUnrestrictedProvider);
+      final readNeedsAlways = _now(
+        () => ref.read(rescueLocationNeededProvider),
       );
-      final battery = await ref.read(batteryUnrestrictedProvider)();
-      final needsAlways = await _try(
-        () => ref.read(rescueLocationNeededProvider)(),
-      );
-      final always = needsAlways == true
-          ? await _try(() => ref.read(backgroundLocationProvider).granted())
+      final background = _now(() => ref.read(backgroundLocationProvider));
+      final battery = await readBattery();
+      final needsAlways = readNeedsAlways == null
+          ? null
+          : await _try(readNeedsAlways);
+      final always = needsAlways == true && background != null
+          ? await _try(background.granted)
           : null;
       return <EssentialPermission>[
         if (askedInOnboarding != true &&
@@ -84,6 +89,15 @@ final FutureProvider<List<EssentialPermission>> missingPermissionsProvider =
         if (always == false) EssentialPermission.locationAlways,
       ];
     });
+
+T? _now<T>(T Function() read) {
+  try {
+    return read();
+  } on Object {
+    // No plugin or wiring (a test host): counts as nothing missing.
+    return null;
+  }
+}
 
 Future<T?> _try<T>(Future<T> Function() read) async {
   try {
