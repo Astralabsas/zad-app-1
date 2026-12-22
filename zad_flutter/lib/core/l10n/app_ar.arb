@@ -15414,7 +15414,7 @@
   "permCalendarTitle": "مواعيد التقويم",
   "permCalendarWhy": "عشان زاد يفكّرك بمواعيدك وينبّهك لو في ميعادين على بعض.",
   "houseMapNeedSomething": "محتاج حاجة؟",
-  "houseMapAllGood": "تمام",
+  "houseMapAllGood": "كله تمام",
   "houseMapMissing": "{count} ناقص",
   "@houseMapMissing": {"placeholders": {"count": {"type": "int"}}},
   "houseMapItems": "{count} عناصر",

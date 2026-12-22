@@ -23,6 +23,8 @@ import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/design/components/zad_balance_card.dart';
+import 'package:zad/core/design/zad_look.dart';
+import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
@@ -686,6 +688,8 @@ void main() {
   ) async {
     final container = containerWith();
     addTearDown(container.dispose);
+    // The glance card belongs to the luxe look; living shows the house map.
+    container.read(zadLookProvider.notifier).set(ZadLook.luxe);
 
     await pumpHome(tester, container);
     // 12:00 UTC is 15:00 in the account's zone (Cairo): the noon sky.

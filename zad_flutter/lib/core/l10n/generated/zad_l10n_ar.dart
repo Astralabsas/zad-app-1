@@ -16151,7 +16151,7 @@ class ZadL10nAr extends ZadL10n {
   String get houseMapNeedSomething => 'محتاج حاجة؟';
 
   @override
-  String get houseMapAllGood => 'تمام';
+  String get houseMapAllGood => 'كله تمام';
 
   @override
   String houseMapMissing(int count) {
