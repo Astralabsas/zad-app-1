@@ -16,13 +16,33 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/home/presentation/all_sections_screen.dart';
 import 'package:zad/features/home/presentation/today_page.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
 
 import '../support/fonts.dart';
 import '../support/shell_harness.dart';
 
 const String _out = '/workspaces/ui-ref/renders';
+
+final FamilyRoster _roster = FamilyRoster.tryParse(<String, dynamic>{
+  'ok': true,
+  'members': <Map<String, dynamic>>[
+    for (final (i, n) in <String>['كريم', 'عمر', 'نور', 'ليلى'].indexed)
+      <String, dynamic>{
+        'id': 'm$i',
+        'user_id': 'u$i',
+        'name': n,
+        'is_me': i == 3,
+        'kind': i == 1 || i == 2 ? 'child' : 'adult',
+        'role': 'admin',
+      },
+  ],
+})!;
 
 void main() {
   final harness = ShellHarness();
@@ -40,11 +60,22 @@ void main() {
     ('living_320', ZadLook.living, 12, Size(320, 700)),
     ('calm', ZadLook.calm, 12, Size(412, 900)),
     ('luxe', ZadLook.luxe, 12, Size(412, 900)),
+    ('home_living', ZadLook.living, 12, Size(412, 1800)),
+    ('home_luxe', ZadLook.luxe, 12, Size(412, 1600)),
+    ('home_calm', ZadLook.calm, 12, Size(412, 1600)),
+    ('all_sections', ZadLook.living, 22, Size(412, 1900)),
   ];
   for (final (name, look, hour, size) in shots) {
     testWidgets(name, (tester) async {
       harness.now = DateTime(2026, 9, 20, hour);
-      final container = harness.container('user-1');
+      final container = harness.container(
+        'user-1',
+        extra: [
+          adsAllowedProvider.overrideWithValue(false),
+          familyRosterProvider.overrideWith((ref) async => _roster),
+          privateSpaceAllowedProvider.overrideWithValue(true),
+        ],
+      );
       addTearDown(container.dispose);
       container.read(zadLookProvider.notifier).set(look);
       await tester.binding.setSurfaceSize(size);
@@ -62,13 +93,15 @@ void main() {
               home: Directionality(
                 textDirection: TextDirection.rtl,
                 child: Scaffold(
-                  body: TodayPage(
-                    greeting: 'مساء الخير يا سارة',
-                    pose: CompanionState.happy,
-                    onZadoTap: () {},
-                    onCamera: () {},
-                    onRefresh: () async {},
-                  ),
+                  body: name == 'all_sections'
+                      ? const AllSectionsScreen()
+                      : TodayPage(
+                          greeting: 'مساء الخير يا سارة',
+                          pose: CompanionState.happy,
+                          onZadoTap: () {},
+                          onCamera: () {},
+                          onRefresh: () async {},
+                        ),
                 ),
               ),
             ),
@@ -84,7 +117,11 @@ void main() {
         await tester.runAsync(() async {
           final image = await boundary.toImage(pixelRatio: 2);
           final png = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('$_out/house_$name.png')
+          File(
+              name.contains('home_') || name == 'all_sections'
+                  ? '$_out/$name.png'
+                  : '$_out/house_$name.png',
+            )
             ..createSync(recursive: true)
             ..writeAsBytesSync(png!.buffer.asUint8List());
         });

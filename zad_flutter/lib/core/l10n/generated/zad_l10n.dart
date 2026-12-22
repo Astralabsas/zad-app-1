@@ -28098,6 +28098,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الجنينة'**
   String get houseMapGarden;
+
+  /// No description provided for @homeAllZadSections.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أقسام زاد'**
+  String get homeAllZadSections;
+
+  /// No description provided for @homeMostUsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتستخدمهم كتير'**
+  String get homeMostUsed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

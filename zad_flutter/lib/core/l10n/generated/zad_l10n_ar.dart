@@ -16202,6 +16202,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get houseMapGarden => 'الجنينة';
+
+  @override
+  String get homeAllZadSections => 'كل أقسام زاد';
+
+  @override
+  String get homeMostUsed => 'بتستخدمهم كتير';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23692,4 +23698,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get houseMapGarden => 'الحديقة';
+
+  @override
+  String get homeAllZadSections => 'كل أقسام زاد';
+
+  @override
+  String get homeMostUsed => 'تستخدمها كثير';
 }

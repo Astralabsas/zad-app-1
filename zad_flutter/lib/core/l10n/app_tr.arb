@@ -5214,5 +5214,7 @@
   "houseMapKitchen": "Mutfak",
   "houseMapShopping": "Alışveriş",
   "houseMapGarage": "Garaj",
-  "houseMapGarden": "Bahçe"
+  "houseMapGarden": "Bahçe",
+  "homeAllZadSections": "Zad'ın tüm bölümleri",
+  "homeMostUsed": "En çok kullandıkların"
 }

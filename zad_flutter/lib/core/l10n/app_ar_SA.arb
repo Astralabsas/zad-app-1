@@ -2479,5 +2479,7 @@
   "permCalendarWhy": "عشان زاد يذكّرك بمواعيدك وينبّهك لو فيه موعدين على بعض.",
   "houseMapNeedSomething": "تحتاج شي؟",
   "houseMapNoDoseNow": "ما فيه جرعة الحين",
-  "houseMapGarden": "الحديقة"
+  "houseMapGarden": "الحديقة",
+  "homeAllZadSections": "كل أقسام زاد",
+  "homeMostUsed": "تستخدمها كثير"
 }
