@@ -49,7 +49,6 @@ class HouseRoom {
     required this.name,
     required this.onTap,
     this.status = '',
-    this.need,
   });
 
   /// office, salon, health, kitchen, shopping, garage, garden, attic.
@@ -60,9 +59,6 @@ class HouseRoom {
 
   /// The live line under it.
   final String status;
-
-  /// What Zado says in this room when it needs someone; null when it does not.
-  final String? need;
 
   /// Opens the room.
   final Object? Function() onTap;
@@ -85,17 +81,24 @@ const Rect _attic = Rect.fromLTWH(157, 142, 60, 60);
 /// Where Zado stands when no room needs him.
 const Rect _zadoHome = Rect.fromLTWH(157, 425, 86, 86);
 
-/// The rooms that can call him, the most urgent first.
-const List<String> _needOrder = <String>[
-  'health',
-  'kitchen',
-  'shopping',
-  'office',
-];
-
 /// Zado inside [room]: bottom corner, under the name and status lines.
 Rect _zadoIn(Rect room) =>
     Rect.fromLTWH(room.right - 58, room.bottom - 56, 58, 58);
+
+/// What Zado calls the customer to.
+class HouseCall {
+  /// Creates one.
+  const new({required this.line, this.room, this.open});
+
+  /// In his bubble.
+  final String line;
+
+  /// The room he walks to; null when it has none.
+  final String? room;
+
+  /// What the bubble opens when there is no [room].
+  final Object? Function()? open;
+}
 
 /// The house.
 class HouseScene extends StatefulWidget {
@@ -107,6 +110,7 @@ class HouseScene extends StatefulWidget {
     required this.onAsk,
     this.pose = CompanionState.happy,
     this.header,
+    this.call,
     this.seated = 0,
     this.fridge = const <(String, String?)>[],
     super.key,
@@ -117,6 +121,9 @@ class HouseScene extends StatefulWidget {
 
   /// (name, category) of what is in the pantry; at most 6 are drawn.
   final List<(String, String?)> fridge;
+
+  /// The one thing that needs the customer; null on a calm day.
+  final HouseCall? call;
 
   /// By id; a room left out is drawn but cannot be opened.
   final List<HouseRoom> rooms;
@@ -157,11 +164,10 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
   /// The room being entered; Zado goes there.
   String? _visit;
 
+  /// The room that is calling, when it can be opened.
   HouseRoom? get _needy {
-    for (final id in _needOrder) {
-      for (final room in widget.rooms) {
-        if (room.id == id && room.need != null) return room;
-      }
+    for (final room in widget.rooms) {
+      if (room.id == widget.call?.room) return room;
     }
     return null;
   }
@@ -232,6 +238,7 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
         );
         final needy = _needy;
         final needRect = needy == null ? null : _rects[needy.id]!;
+        final call = widget.call;
         final goal = _visit ?? needy?.id;
         final goalRect = _rects[goal] ?? (goal == 'attic' ? _attic : null);
         // The need bubble stays in the strip under the house, its tail
@@ -322,8 +329,8 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                 ),
               ),
             // With no need it is Zado's own words, and he carries the label.
-            if (needy != null)
-              at(bubble, _needBubble(needy, needRect!, s))
+            if (call != null)
+              at(bubble, _needBubble(call, needy, needRect, s))
             else if (_visit == null)
               at(bubble, ExcludeSemantics(child: _askBubble(s))),
             _zado(s, goalRect == null ? _zadoHome : _zadoIn(goalRect)),
@@ -501,18 +508,16 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
     widget.onAsk,
   );
 
-  Widget _needBubble(HouseRoom room, Rect r, double s) => Semantics(
-    button: true,
-    label: room.need,
-    onTap: () => _enter(room, r),
-    excludeSemantics: true,
-    child: _bubble(
-      s,
-      const ValueKey<String>('house-need'),
-      room.need!,
-      () => _enter(room, r),
-    ),
-  );
+  Widget _needBubble(HouseCall call, HouseRoom? room, Rect? r, double s) {
+    void open() => room == null ? call.open?.call() : _enter(room, r!);
+    return Semantics(
+      button: true,
+      label: call.line,
+      onTap: open,
+      excludeSemantics: true,
+      child: _bubble(s, const ValueKey<String>('house-need'), call.line, open),
+    );
+  }
 
   Widget _bubble(double s, Key key, String text, VoidCallback? onTap) =>
       Material(

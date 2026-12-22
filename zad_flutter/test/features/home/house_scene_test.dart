@@ -5,13 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/features/home/presentation/interactive_house_map.dart';
+import 'package:zad/features/home/presentation/today_page.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/today_view.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -32,10 +36,13 @@ void main() {
     bool reducedMotion = false,
     VoidCallback? onAsk,
     PantryView? pantry,
+    List<TodayCard> today = const <TodayCard>[],
+    Locale locale = const Locale('ar'),
     TextDirection direction = TextDirection.rtl,
   }) async {
     final container = harness.container(
       'user-1',
+      extra: <Override>[todayViewProvider.overrideWith((ref) async => today)],
       household: pantry == null
           ? null
           : <Override>[
@@ -51,6 +58,9 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: ZadTheme.light(),
+          locale: locale,
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
               textScaler: const TextScaler.linear(1.3),
@@ -62,7 +72,12 @@ void main() {
             textDirection: direction,
             child: Scaffold(
               body: SingleChildScrollView(
-                child: InteractiveHouseMap(onAsk: onAsk, showBudget: false),
+                child: Column(
+                  children: <Widget>[
+                    InteractiveHouseMap(onAsk: onAsk, showBudget: false),
+                    const HomeNowCard(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -242,13 +257,11 @@ void main() {
           child: Scaffold(
             body: HouseScene(
               rooms: <HouseRoom>[
-                HouseRoom(
-                  id: 'health',
-                  name: 'h',
-                  need: doses,
-                  onTap: () => null,
-                ),
+                HouseRoom(id: 'health', name: 'h', onTap: () => null),
               ],
+              call: doses == null
+                  ? null
+                  : HouseCall(line: doses, room: 'health'),
               sky: HouseSky.night,
               askLabel: 'ask',
               onAsk: null,
@@ -283,6 +296,55 @@ void main() {
     );
     expect(fridge(5), findsOneWidget);
     expect(fridge(6), findsNothing);
+  });
+
+  testWidgets('the server leads: budget first, though the pantry is short', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      pantry: short,
+      today: const <TodayCard>[
+        TodayCard(kind: 'affiliate', why: 'اعلان'),
+        TodayCard(kind: 'budget', why: 'الميزانية قربت تخلص'),
+        TodayCard(kind: 'shortage', why: 'الرز خلص'),
+      ],
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      tester.getRect(room('office')).contains(tester.getCenter(ask())),
+      isTrue,
+    );
+    expect(find.text('الميزانية قربت تخلص'), findsOneWidget);
+    // «دلوقتي» does not put the shopping list above what the server chose.
+    expect(find.byKey(const ValueKey<String>('home-now')), findsNothing);
+    await tester.tap(need());
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      ProviderScope.containerOf(tester.element(find.byType(HouseScene)))
+          .read(shellNavigationProvider),
+      ShellTab.money,
+    );
+  });
+
+  testWidgets('an appointment has no room: the bubble opens its screen', (
+    tester,
+  ) async {
+    var opened = 0;
+    ZadScreens.showAppointmentsScreen = (_) async => opened++;
+    await pump(
+      tester,
+      locale: const Locale('en'),
+      today: const <TodayCard>[
+        TodayCard(kind: 'appointment', why: 'ميعاد بكرة'),
+      ],
+    );
+    // `why` is Arabic only: another language gets the app's own words.
+    expect(find.text('ميعاد بكرة'), findsNothing);
+    await tester.tap(need());
+    expect(opened, 1);
   });
 
   test('the sky follows the hour', () {
