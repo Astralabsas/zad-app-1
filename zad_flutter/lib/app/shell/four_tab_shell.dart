@@ -229,6 +229,7 @@ class ZadFourTabBar extends StatelessWidget {
                 ),
               ),
               Semantics(
+                key: ZadTourKeys.mic,
                 button: true,
                 label: l.navFourAskZad,
                 onTap: onOpenChat,

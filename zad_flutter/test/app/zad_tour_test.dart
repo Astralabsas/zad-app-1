@@ -69,6 +69,41 @@ void main() {
     expect(find.byType(ZadTourOverlay), findsNothing);
   });
 
+  testWidgets('asked for from a page, it closes the page first', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: ZadL10n.localizationsDelegates,
+        supportedLocales: ZadL10n.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () => showZadTour(context),
+                    child: const Text('جولة'),
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('حسابي'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('حسابي'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('جولة'));
+    await tester.pumpAndSettle();
+    expect(find.text('جولة'), findsNothing);
+    expect(find.text('حسابي'), findsOneWidget);
+    // No stop is dropped when its control is not on screen.
+    expect(find.text('1 من 9'), findsOneWidget);
+  });
+
   test('the family tab has a stop, before «المزيد»', () {
     final steps = zadTourSteps(ZadL10nAr());
     final i = steps.indexWhere((s) => s.target == ZadTourKeys.family);

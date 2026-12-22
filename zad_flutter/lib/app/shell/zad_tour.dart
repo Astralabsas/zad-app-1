@@ -7,33 +7,9 @@ import 'package:zad/app/shell/zad_tour_card.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/navigation/tour_keys.dart';
 
-/// The controls the tour points at, placed where each one is drawn.
-abstract final class ZadTourKeys {
-  /// الرئيسية.
-  static final GlobalKey home = GlobalKey(debugLabel: 'tour-home');
-
-  /// The bar's «القائمة», the way to فلوسي.
-  static final GlobalKey menu = GlobalKey(debugLabel: 'tour-menu');
-
-  /// بيتي.
-  static final GlobalKey house = GlobalKey(debugLabel: 'tour-house');
-
-  /// عيلتي.
-  static final GlobalKey family = GlobalKey(debugLabel: 'tour-family');
-
-  /// المزيد.
-  static final GlobalKey more = GlobalKey(debugLabel: 'tour-more');
-
-  /// The mic orb.
-  static final GlobalKey mic = GlobalKey(debugLabel: 'tour-mic');
-
-  /// The camera button.
-  static final GlobalKey camera = GlobalKey(debugLabel: 'tour-camera');
-
-  /// The bell.
-  static final GlobalKey bell = GlobalKey(debugLabel: 'tour-bell');
-}
+export 'package:zad/shared/navigation/tour_keys.dart';
 
 /// One stop: what it is called, what it does, and what to light.
 class ZadTourStep {
@@ -50,7 +26,8 @@ class ZadTourStep {
   final GlobalKey? target;
 }
 
-/// Every stop, in order, before the ones not on screen are dropped.
+/// Every stop, in order. One whose control is not on screen (the camera, when
+/// Home is scrolled down) is said in the middle.
 List<ZadTourStep> zadTourSteps(ZadL10n l) => <ZadTourStep>[
   ZadTourStep(title: l.tourWelcomeTitle, body: l.tourWelcomeBody),
   ZadTourStep(
@@ -95,12 +72,13 @@ List<ZadTourStep> zadTourSteps(ZadL10n l) => <ZadTourStep>[
   ),
 ];
 
-/// Opens the tour over the shell, skipping anything not on screen.
+/// Opens the tour over the shell. It can be asked for from a page above the
+/// shell (حسابي), whose controls it would light by mistake: those close first.
 Future<void> showZadTour(BuildContext context) {
-  final steps = zadTourSteps(context.l10n)
-      .where((s) => s.target == null || s.target!.currentContext != null)
-      .toList();
-  return Navigator.of(context, rootNavigator: true).push<void>(
+  final navigator = Navigator.of(context, rootNavigator: true)
+    ..popUntil((route) => route.isFirst);
+  final steps = zadTourSteps(context.l10n);
+  return navigator.push<void>(
     PageRouteBuilder<void>(
       opaque: false,
       transitionDuration: ZadDuration.enter,
@@ -131,10 +109,12 @@ class _ZadTourOverlayState extends State<ZadTourOverlay> {
     final box = key?.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return null;
     // The transform, not the size alone: the bar's tabs sit in a FittedBox.
-    return MatrixUtils.transformRect(
+    final rect = MatrixUtils.transformRect(
       box.getTransformTo(null),
       Offset.zero & box.size,
-    ).inflate(ZadSpacing.sm);
+    );
+    final screen = Offset.zero & MediaQuery.sizeOf(context);
+    return screen.contains(rect.center) ? rect.inflate(ZadSpacing.sm) : null;
   }
 
   void _next() {

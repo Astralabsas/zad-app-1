@@ -72,6 +72,7 @@ import 'package:zad/shared/kids/application/kids_mode_controller.dart'
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
+import 'package:zad/shared/navigation/tour_keys.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -176,12 +177,15 @@ class TodayPage extends ConsumerWidget {
           tooltip: context.l10n.navVoiceAssistant,
           icon: const Icon(Icons.mic_none_rounded),
         ),
-        IconButton(
-          key: const ValueKey<String>('today-camera'),
-          onPressed: onCamera,
-          style: buttons,
-          tooltip: context.l10n.navCamera,
-          icon: const Icon(Icons.photo_camera_outlined),
+        KeyedSubtree(
+          key: ZadTourKeys.camera,
+          child: IconButton(
+            key: const ValueKey<String>('today-camera'),
+            onPressed: onCamera,
+            style: buttons,
+            tooltip: context.l10n.navCamera,
+            icon: const Icon(Icons.photo_camera_outlined),
+          ),
         ),
         IconButton(
           key: const ValueKey<String>('today-expense'),
