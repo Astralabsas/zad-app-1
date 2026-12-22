@@ -147,7 +147,7 @@ class TodayPage extends ConsumerWidget {
             ),
           ),
           if (ref.watch(zadLookProvider) == ZadLook.living)
-            _block(InteractiveHouseMap(onAsk: onZadoTap)),
+            _block(InteractiveHouseMap(onAsk: onZadoTap, showBudget: false)),
           _block(const HomeOfflineBanner()),
           _block(const HomeNowCard()),
           _block(const HomeFigures()),

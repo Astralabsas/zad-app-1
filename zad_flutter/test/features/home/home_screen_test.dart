@@ -686,10 +686,11 @@ void main() {
   testWidgets('home is a world: noon sky, greeting, money line, empty day', (
     tester,
   ) async {
-    final container = containerWith();
-    addTearDown(container.dispose);
     // The glance card belongs to the luxe look; living shows the house map.
-    container.read(zadLookProvider.notifier).set(ZadLook.luxe);
+    final container = containerWith(
+      extra: <Override>[zadLookProvider.overrideWith(_LuxeLook.new)],
+    );
+    addTearDown(container.dispose);
 
     await pumpHome(tester, container);
     // 12:00 UTC is 15:00 in the account's zone (Cairo): the noon sky.
@@ -1312,4 +1313,9 @@ class _FixedOpens extends ScreenOpensController {
 
   @override
   Map<String, int> build() => opens;
+}
+
+class _LuxeLook extends ZadLookController {
+  @override
+  ZadLook build() => ZadLook.luxe;
 }

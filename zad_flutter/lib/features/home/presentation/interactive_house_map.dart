@@ -25,10 +25,13 @@ import 'package:zad/shared/subscriptions/application/subscriptions_controller.da
 /// The live house map card + budget card.
 class InteractiveHouseMap extends ConsumerWidget {
   /// Creates the map.
-  const new({super.key, this.onAsk});
+  const new({super.key, this.onAsk, this.showBudget = true});
 
   /// "محتاج حاجة؟" action.
   final VoidCallback? onAsk;
+
+  /// False where the page already has its own money card (Today).
+  final bool showBudget;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,8 +87,10 @@ class InteractiveHouseMap extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: ZadSpacing.md),
-        const _LiveBudgetCard(),
+        if (showBudget) ...const <Widget>[
+          SizedBox(height: ZadSpacing.md),
+          _LiveBudgetCard(),
+        ],
       ],
     );
   }
