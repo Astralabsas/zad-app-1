@@ -14,6 +14,7 @@ import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
+import 'package:zad/shared/calendar/calendar_sync.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad_bank_listener/zad_bank_listener.dart';
@@ -73,6 +74,25 @@ final BankAccessState _stalled = BankAccessState(
   lastSeenAnyAt: _now.subtract(const Duration(days: 2)),
   checkedAt: _now,
 );
+
+class _Calendar implements CalendarSync {
+  bool on = false;
+  int enabled = 0;
+
+  @override
+  bool get isOn => on;
+  @override
+  Future<bool> enable(BuildContext context) async {
+    enabled++;
+    on = true;
+    return true;
+  }
+
+  @override
+  Future<void> disable() async => on = false;
+  @override
+  Future<void> sync({bool force = false}) async {}
+}
 
 /// No listener plugin: its platform channel would never answer here, so every
 /// call fails at once and the app-choice row is left out.
@@ -312,6 +332,47 @@ void main() {
     expect(find.text('تعلّم مواعيد النوم'), findsNothing);
     expect(find.text('قراءة رسائل البنك'), findsNothing);
     expect(find.textContaining('اقفلها'), findsNothing);
+  });
+
+  testWidgets('calendar row: off is offered, turn on enables it', (
+    tester,
+  ) async {
+    final cal = _Calendar();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          zadStatusSnoozedAtProvider.overrideWithValue(() => null),
+          zadStatusChildProvider.overrideWithValue(false),
+          nowProvider.overrideWithValue(() => _now),
+          bankAccessControllerProvider.overrideWith(() => _Bank(_flowing)),
+          locationSourceProvider.overrideWithValue(
+            _Phone(LocationAccess.granted),
+          ),
+          batteryUnrestrictedProvider.overrideWithValue(() async => true),
+          alertPrefsProvider.overrideWithValue(_Prefs()),
+          bankListenerProvider.overrideWithValue(_NoPlugin()),
+          calendarSyncProvider.overrideWithValue(cal),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          home: const Scaffold(
+            body: SingleChildScrollView(child: ZadStatusCard()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('زاد شغال وبيتابع'));
+    await tester.pumpAndSettle();
+    expect(find.text('مواعيد التقويم'), findsOneWidget);
+    final turnOn = find.text('شغّلها').last;
+    await tester.ensureVisible(turnOn);
+    await tester.tap(turnOn);
+    await tester.pumpAndSettle();
+    expect(cal.enabled, 1);
   });
 
   testWidgets('screenshot: snoozed, collapsed amber', (tester) async {
