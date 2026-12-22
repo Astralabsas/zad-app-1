@@ -4,11 +4,11 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { Meter, Plan, Row, Section } from '../types'
 
 const PANE = 'zad-plan'
-const TITLE = 'خطة حلم زاد'
-const REL = 'docs/agent/ZAD_ECOSYSTEM_PLAN.md'
+const TITLE = 'ذكاء الحياة'
+const REL = 'docs/agent/ZAD_LIFE_PLAN.md'
 const ROOT = '/workspaces/zad-app-1'
 // The plan is often ahead on a docs branch before it reaches main: read every copy, keep the newest.
-const REFS = ['origin/wip/dream-v3-save', 'origin/main']
+const REFS = ['origin/main']
 const OPEN = ['🔧', '🟡', '⬜', '⛔', '⏳']
 const DONE = '✅'
 
@@ -35,7 +35,10 @@ export function parsePlan(text: string, source = ''): Plan {
       if (inResume) handoff = title
       sections.push({ title, rows: [] })
     } else if (line.startsWith('|')) {
-      const [cell = '', id = '', name = ''] = line.split('|').slice(1, -1).map(c => c.trim())
+      const cells = line.split('|').slice(1, -1).map(c => c.trim())
+      // Old plan: | status | id | item | ... ; new plan: | status | «م١.١ name» | acceptance |.
+      const [cell = '', second = ''] = cells
+      const [id, name] = cells.length === 3 ? [second.split(' ')[0] ?? '', second.split(' ').slice(1).join(' ')] : [second, cells[2] ?? '']
       // The status cell often carries the PR too: «✅ (#1177)».
       const status = [DONE, ...OPEN].find(s => cell.startsWith(s)) ?? ''
       if (status === DONE || OPEN.includes(status)) {
@@ -51,7 +54,7 @@ export function parsePlan(text: string, source = ''): Plan {
 
 const rowsOf = (p: Plan): Row[] => p.sections.flatMap(s => s.rows)
 const count = (p: Plan, status: string) => rowsOf(p).filter(r => r.status === status).length
-const summary = (p: Plan) => `الحلم: باقي ${rowsOf(p).length - count(p, DONE)} من ${rowsOf(p).length}`
+const summary = (p: Plan) => `${TITLE}: باقي ${rowsOf(p).length - count(p, DONE)} من ${rowsOf(p).length}`
 
 const pad = (s: string) => s.padEnd(14)
 const LABEL: Record<string, string> = { five_hour: 'كوتة ٥ ساعات', seven_day: 'الأسبوعية', seven_day_opus: 'أسبوعية Opus', spend_limit: 'حد الصرف' }
