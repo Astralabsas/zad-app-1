@@ -178,8 +178,8 @@ void main() {
       }
       await shot('a_05_signup_filled');
       await tester.tap(
-        // ZadPrimaryButton is an ElevatedButton: a FilledButton finder was empty
-        // and tester.tap threw StateError.
+        // ZadPrimaryButton is an ElevatedButton: a FilledButton finder was
+        // empty and tester.tap threw StateError.
         find.widgetWithText(ElevatedButton, l.authSignUpTitle).last,
         warnIfMissed: false,
       );
@@ -413,7 +413,9 @@ void main() {
       result(
         'share_text_prefills_chat',
         ok: filled,
-        detail: filled ? '' : (shell ? 'text not in chat box' : 'shell not shown'),
+        detail: filled
+            ? ''
+            : (shell ? 'text not in chat box' : 'shell not shown'),
       );
       messenger.setMockMethodCallHandler(channel, null);
     } on Object catch (e) {
