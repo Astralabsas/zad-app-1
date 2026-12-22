@@ -10,11 +10,12 @@ name: Emulator visual check
 # a notice. It never fails the job (continue-on-error).
 # Output: a screenshot of every journey step and every screen the tour visits
 # (screenshots), the logcat and the findings (diagnostics) + the debug APK.
+# The four emulator checks run in parallel, one runner each (matrix `part`).
 on:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.run_id }}
   cancel-in-progress: false
 
 permissions:
@@ -24,6 +25,10 @@ jobs:
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [visual, backend, fresh, ads]
     steps:
       - name: Free disk space
         run: |
@@ -72,6 +77,7 @@ jobs:
           free -m
 
       - name: Run the visual check on the emulator
+        if: matrix.part == 'visual'
         timeout-minutes: 35
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -89,7 +95,7 @@ jobs:
       # printed: only whether it is empty.
       - name: Check for the QA secrets
         id: qa
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && (matrix.part == 'backend' || matrix.part == 'fresh') }}
         env:
           ZAD_QA_URL: ${{ secrets.ZAD_QA_URL }}
           ZAD_QA_KEY: ${{ secrets.ZAD_QA_KEY }}
@@ -107,7 +113,7 @@ jobs:
       # Read-only walk of the main screens against the real backend. Never
       # fails the job: the result is in the summary and the backend-check artifact.
       - name: Backend check on the emulator (QA account, read only)
-        if: ${{ !cancelled() && steps.qa.outputs.have == 'true' }}
+        if: ${{ !cancelled() && matrix.part == 'backend' && steps.qa.outputs.have == 'true' }}
         timeout-minutes: 38
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
@@ -128,7 +134,7 @@ jobs:
           script: bash ../.github/scripts/backend_check.sh
 
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && steps.qa.outputs.have == 'true' }}
+        if: ${{ always() && matrix.part == 'backend' && steps.qa.outputs.have == 'true' }}
         with:
           name: backend-check
           path: |
@@ -143,7 +149,7 @@ jobs:
       # Two NEW accounts on @zad-qa.invalid per run (owner approved 21/12):
       # sign-up, family, the errand. Needs only URL and KEY. Never fails the job.
       - name: Fresh-accounts journey on the emulator
-        if: ${{ !cancelled() && steps.qa.outputs.have == 'true' }}
+        if: ${{ !cancelled() && matrix.part == 'fresh' && steps.qa.outputs.have == 'true' }}
         timeout-minutes: 38
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
@@ -162,7 +168,7 @@ jobs:
           script: bash ../.github/scripts/fresh_journey.sh
 
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && steps.qa.outputs.have == 'true' }}
+        if: ${{ always() && matrix.part == 'fresh' && steps.qa.outputs.have == 'true' }}
         with:
           name: fresh-journey
           path: |
@@ -174,7 +180,7 @@ jobs:
       # One Google TEST ad of every AdMob format (never our ids, never a tap).
       # Needs no secrets. Never fails the job.
       - name: Ads load check on the emulator (Google test units)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'ads' }}
         timeout-minutes: 20
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
@@ -190,7 +196,7 @@ jobs:
           script: bash ../.github/scripts/ads_check.sh
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && matrix.part == 'ads' }}
         with:
           name: ads-check
           path: zad_flutter/diag-ads/
@@ -198,7 +204,7 @@ jobs:
           retention-days: 5
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && matrix.part == 'visual' }}
         with:
           name: screenshots
           path: zad_flutter/screenshots/
@@ -206,7 +212,7 @@ jobs:
           retention-days: 5
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && matrix.part == 'visual' }}
         with:
           name: diagnostics
           path: zad_flutter/diag/
@@ -215,7 +221,7 @@ jobs:
 
       # A failed journey or screen must not cost the APK.
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && matrix.part == 'visual' }}
         with:
           name: app-debug-apk
           path: zad_flutter/build/app/outputs/flutter-apk/app-debug.apk
