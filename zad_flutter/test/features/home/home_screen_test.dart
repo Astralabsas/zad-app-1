@@ -37,7 +37,6 @@ import 'package:zad/features/home/presentation/metrics_duo.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
 import 'package:zad/features/home/presentation/today_page.dart';
-import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/transactions/presentation/quick_expense_sheet.dart';
@@ -477,10 +476,7 @@ void main() {
     expect(find.byType(TodayPage), findsOneWidget);
     expect(find.byType(HomeFigures), findsOneWidget);
     // The recipe slot stands on its own triggers; only the ranking is empty.
-    expect(
-      tester.widget<TodayRanked>(find.byType(TodayRanked)).cards,
-      isEmpty,
-    );
+    expect(tester.widget<TodayRanked>(find.byType(TodayRanked)).cards, isEmpty);
     expect(tester.takeException(), isNull);
   });
 
