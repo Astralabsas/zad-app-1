@@ -26,6 +26,13 @@ enum HouseSky {
   /// Dark, with lit windows.
   night;
 
+  /// The colour at its very top.
+  Color get zenith => Color(switch (this) {
+    day => 0xFF8FD0EE,
+    sunset => 0xFF8E7CC3,
+    night => 0xFF0E1A3A,
+  });
+
   /// The sky at [hour] (0..23, local).
   static HouseSky at(int hour) => switch (hour) {
     >= 7 && < 17 => day,
@@ -237,6 +244,11 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                 210,
                 62,
               );
+        // The shell's header floats over the page: ours starts below it, and
+        // the sky grows by as much so the greeting stays off the roof.
+        final top = widget.header == null
+            ? 0.0
+            : MediaQuery.paddingOf(context).top;
         final scene = Stack(
           children: <Widget>[
             Positioned.fill(
@@ -321,10 +333,19 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
           borderRadius: BorderRadius.circular(widget.header == null ? 28 : 0),
           child: SizedBox(
             width: constraints.maxWidth,
-            height: kHouseDesign.height * s,
+            height: kHouseDesign.height * s + top,
             child: Stack(
               children: <Widget>[
+                if (top > 0)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: top + 1,
+                    child: ColoredBox(color: widget.sky.zenith),
+                  ),
                 Positioned.fill(
+                  top: top,
                   child: AnimatedBuilder(
                     animation: _zoom,
                     child: scene,
@@ -341,7 +362,12 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                   ),
                 ),
                 if (widget.header != null)
-                  Positioned(top: 0, left: 0, right: 0, child: widget.header!),
+                  Positioned(
+                    top: top,
+                    left: 0,
+                    right: 0,
+                    child: widget.header!,
+                  ),
               ],
             ),
           ),

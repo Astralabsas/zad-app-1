@@ -46,6 +46,7 @@ import 'package:zad/features/home/presentation/rescue_plan_card.dart';
 import 'package:zad/features/home/presentation/saved_card_slot.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
+import 'package:zad/features/home/presentation/under_header_list.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart'
@@ -171,7 +172,7 @@ class TodayPage extends ConsumerWidget {
     );
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: ListView(
+      child: UnderHeaderList(
         key: const PageStorageKey<String>('today'),
         padding: EdgeInsets.only(top: living ? 0 : ZadSpacing.lg, bottom: 128),
         children: <Widget>[
