@@ -6,6 +6,8 @@ import android.media.AudioTrack
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.CalendarContract
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -230,6 +232,16 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // L3: the next [days] days of the device calendar, or null when the
+        // permission is missing or anything fails. Declined and deleted events are left out.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zad/calendar")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "upcoming") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                result.success(upcomingCalendar(call.argument<Int>("days") ?: 14))
+            }
         // Kotlin's TravelDetector.detectCurrentCountryCode: the network's
         // country (right while roaming, unlike the SIM's), else the locale's.
         // networkCountry is the network's country alone, or null (Wi-Fi only, no
@@ -254,6 +266,47 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 result.success(code?.uppercase(Locale.US))
             }
+    }
+
+    private fun upcomingCalendar(days: Int): List<Map<String, Any?>>? {
+        return try {
+            if (checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
+                return null
+            }
+            val now = System.currentTimeMillis()
+            val builder = CalendarContract.Instances.CONTENT_URI.buildUpon()
+            android.content.ContentUris.appendId(builder, now)
+            android.content.ContentUris.appendId(builder, now + days * 86_400_000L)
+            val out = ArrayList<Map<String, Any?>>()
+            contentResolver.query(
+                builder.build(),
+                arrayOf(
+                    CalendarContract.Instances.EVENT_ID,
+                    CalendarContract.Instances.BEGIN,
+                    CalendarContract.Instances.TITLE,
+                    CalendarContract.Instances.EVENT_LOCATION,
+                ),
+                "(${CalendarContract.Instances.SELF_ATTENDEE_STATUS} IS NULL OR ${CalendarContract.Instances.SELF_ATTENDEE_STATUS} != ${CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED})" +
+                    " AND ${CalendarContract.Events.DELETED} = 0",
+                null,
+                "${CalendarContract.Instances.BEGIN} ASC",
+            )?.use { c ->
+                while (c.moveToNext() && out.size < 200) {
+                    val begin = c.getLong(1)
+                    out.add(
+                        mapOf(
+                            "ref" to "${c.getLong(0)}:$begin",
+                            "title" to c.getString(2),
+                            "begin" to begin,
+                            "location" to c.getString(3),
+                        ),
+                    )
+                }
+            }
+            out
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun startClockIntent(intent: Intent): Boolean {

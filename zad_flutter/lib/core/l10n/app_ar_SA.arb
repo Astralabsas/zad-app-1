@@ -2469,5 +2469,12 @@
   "savedReasonAvoidedWaste": "منعنا هدر",
   "savedReasonCancelledSub": "اشتراك تم إلغاؤه",
   "savedReasonAvoidedDuplicate": "منعنا تكرار",
-  "profileChildModeNeedsConsent": "هذا الشخص بالغ، ولازم هو بنفسه يوافق على وضع الطفل."
+  "profileChildModeNeedsConsent": "هذا الشخص بالغ، ولازم هو بنفسه يوافق على وضع الطفل.",
+  "calendarDiscloseTitle": "تبي زاد يقرأ مواعيد تقويمك؟",
+  "calendarDiscloseReads": "نقرأ عناوين ومواعيد وأماكن مواعيد تقويمك لمدة ١٤ يوم قدّام، وما نقرأ شي غير كذا.",
+  "calendarDiscloseSends": "تنرسل لسيرفر زاد عشان نذكّرك فيها وننبّهك لو فيه موعدين على بعض.",
+  "calendarDiscloseNotShared": "ما نشاركها مع أحد.",
+  "calendarDiscloseOff": "تقدر توقفها أي وقت، ولما توقفها زاد يحذف اللي نسخه.",
+  "permCalendarTitle": "مواعيد التقويم",
+  "permCalendarWhy": "عشان زاد يذكّرك بمواعيدك وينبّهك لو فيه موعدين على بعض."
 }

@@ -54,6 +54,7 @@
 // before any tool executes. Model adapter (STEP 0) lives in callModel.ts.
 
 import { BUY_TALK_INTENT, buyTalkEnabled, QUIET_REASON_INTENT } from "./quietBuyTools.ts";
+import { type CalendarEvent, calendarIntentKey, calendarRowId, type ExistingCalendarRow, parseEpoch, planCalendarSync, validateCalendarEvents } from "./calendarSync.ts";
 import { MONTH_END_INTENT, monthEndEnabled } from "./monthEndTool.ts";
 import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts";
 import { routedTools } from "./intentRouterWiring.ts";
@@ -142,7 +143,7 @@ import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
 import { statedFoodTaste } from "../_shared/householdTastes.ts";
-import { commitIntent, confirmEventKey, DUPLICATE_REPLY, type IntentSource, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
+import { commitIntent, confirmEventKey, DUPLICATE_REPLY, type IntentKind, type IntentSource, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
 import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
@@ -5643,6 +5644,61 @@ async function handleRequest(req: Request): Promise<Response> {
     // شريط العروض على الرئيسية (طلب المالك ٤/١١): عروض بلد العميل اللي على نواقص بيته (قايمة الشرا، اللي قرّب يخلص)
     // ومحلاته، بنفس اختيار رسالة الموسم (seasonDigest.ts) — قراية بس، من غير أي موديل. الهوية من JWT بس.
     // العميل ضغط على عرض (التطبيق). الهوية من JWT بس، والرد مش مهم للشاشة.
+    // L3: the phone's calendar (next 14 days) mirrored into zad_appointments (source 'calendar').
+    // JWT only, never the device-key path. {forget:true} deletes every calendar row of this user.
+    if (body.action === "calendar_sync") {
+      const calUser = await resolveRequestUserId(req, body);
+      if (!calUser) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      const sbCal = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const calJson = (o: unknown, status = 200) =>
+        new Response(JSON.stringify(o), { status, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } });
+      // Every write goes through zad_commit_intent (the one door). The intent key carries the change itself,
+      // so a later real change to the same event is not taken for a duplicate.
+      // The epoch (when the switch was turned on) is in every key: turning it on again after a forget starts fresh.
+      const epoch = parseEpoch(body.epoch);
+      if (!epoch) return calJson({ ok: false, error: "bad_epoch" }, 400);
+      const calCommit = async (id: string, kind: IntentKind, change: Record<string, unknown>): Promise<boolean> => {
+        const key = await calendarIntentKey(id, epoch, change);
+        const scope: AuditScope = { source: "confirm", runId: null, eventKey: key };
+        const r = await commitIntent(sbCal, calUser, scope, "calendar_sync", change, kind, { item_id: id, ...change });
+        return r.ok;
+      };
+      if (body.forget === true) {
+        const { data: own, error } = await sbCal.from("zad_appointments").select("id")
+          .eq("user_id", calUser).eq("source", "calendar").limit(1000);
+        if (error) return calJson({ ok: false, error: "db_error" }, 500);
+        let bad = false;
+        for (const r of (own ?? []) as Array<{ id: string }>) bad = !(await calCommit(r.id, "appointment.deleted", { op: "forget" })) || bad;
+        return calJson({ ok: !bad, forgotten: true }, bad ? 500 : 200);
+      }
+      const nowMs = Date.now();
+      const { data: rows, error: readErr } = await sbCal.from("zad_appointments")
+        .select("id,title,starts_at,place_label,status")
+        .eq("user_id", calUser).eq("source", "calendar").gte("starts_at", new Date(nowMs - 2 * 86_400_000).toISOString());
+      if (readErr) return calJson({ ok: false, error: "db_error" }, 500);
+      const all = (rows ?? []) as Array<ExistingCalendarRow & { status: string }>;
+      // A row the customer closed (done/cancelled) is left alone, and not added again.
+      const closed = new Set(all.filter((r) => r.status !== "upcoming").map((r) => r.id));
+      const incoming: CalendarEvent[] = [];
+      for (const e of validateCalendarEvents(body.events, nowMs)) {
+        const id = await calendarRowId(calUser, e.ref);
+        if (!closed.has(id)) incoming.push({ ...e, id });
+      }
+      const plan = planCalendarSync(all.filter((r) => r.status === "upcoming"), incoming, nowMs);
+      let failed = false;
+      for (const e of plan.inserts) {
+        failed = !(await calCommit(e.id!, "appointment.added", {
+          title: e.title, kind: "personal", starts_at: new Date(e.starts_at).toISOString(),
+          place_label: e.location, source: "calendar", remind_minutes_before: 30,
+        })) || failed;
+      }
+      for (const u of plan.updates) failed = !(await calCommit(u.id, "appointment.updated", { patch: u.patch })) || failed;
+      for (const id of plan.cancels) failed = !(await calCommit(id, "appointment.updated", { patch: { status: "cancelled" } })) || failed;
+      return calJson({ ok: !failed, inserted: plan.inserts.length, updated: plan.updates.length, cancelled: plan.cancels.length }, failed ? 500 : 200);
+    }
+
     if (body.action === "deal_signal") {
       const signalUser = await resolveRequestUserId(req, body);
       if (!signalUser) {
