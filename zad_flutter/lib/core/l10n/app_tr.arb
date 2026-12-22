@@ -5198,5 +5198,21 @@
   "calendarDiscloseNotShared": "Kimseyle paylaşılmaz.",
   "calendarDiscloseOff": "İstediğin zaman kapatabilirsin; kapatınca Zad'ın kopyaladıkları silinir.",
   "permCalendarTitle": "Takvim etkinlikleri",
-  "permCalendarWhy": "Zad etkinliklerini hatırlatsın ve iki etkinlik çakışırsa uyarsın diye."
+  "permCalendarWhy": "Zad etkinliklerini hatırlatsın ve iki etkinlik çakışırsa uyarsın diye.",
+  "houseMapNeedSomething": "Bir şey lazım mı?",
+  "houseMapAllGood": "Her şey yolunda",
+  "houseMapMissing": "{count} eksik",
+  "houseMapItems": "{count} öğe",
+  "houseMapDoses": "{count} doz",
+  "houseMapNoDoseNow": "Şu an doz yok",
+  "houseMapSetBudget": "Bütçe belirle",
+  "houseMapRenewals": "{count} yenileme yakında",
+  "houseMapOpenGarage": "Garajı aç",
+  "houseMapOffice": "Ofis",
+  "houseMapLivingRoom": "Oturma odası",
+  "houseMapHealth": "Sağlık",
+  "houseMapKitchen": "Mutfak",
+  "houseMapShopping": "Alışveriş",
+  "houseMapGarage": "Garaj",
+  "houseMapGarden": "Bahçe"
 }

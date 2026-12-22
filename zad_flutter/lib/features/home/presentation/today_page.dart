@@ -32,7 +32,9 @@ import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_tour_button.dart';
+import 'package:zad/features/home/presentation/interactive_house_map.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
+import 'package:zad/features/home/presentation/look_switcher.dart';
 import 'package:zad/features/home/presentation/occasion_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
@@ -109,6 +111,7 @@ class TodayPage extends ConsumerWidget {
           128,
         ),
         children: <Widget>[
+          _block(const ZadLookSwitcher()),
           _block(
             Row(
               children: <Widget>[
@@ -143,6 +146,8 @@ class TodayPage extends ConsumerWidget {
               ],
             ),
           ),
+          if (ref.watch(zadLookProvider) == ZadLook.living)
+            _block(InteractiveHouseMap(onAsk: onZadoTap, showBudget: false)),
           _block(const HomeOfflineBanner()),
           _block(const HomeNowCard()),
           _block(const HomeFigures()),

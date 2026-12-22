@@ -291,7 +291,12 @@ Future<void> _expense(_Journey j, ProviderContainer container) async {
 
   await j.step('open home', () async {
     await _openApp(j, container);
+    // The living home puts the house map first, so the figure is lower down.
+    await j.reveal(card, 'the money figure');
     j.check('the money figure to read 1,000', ok: figure('1,000'));
+    // Back to the top, where the quick expense button is.
+    await j.tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+    await j.settle(3);
   });
   await j.step('open quick expense', () async {
     await j.tap(

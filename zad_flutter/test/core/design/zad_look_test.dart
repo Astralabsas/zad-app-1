@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_look.dart';
 
 void main() {
-  test('default is luxe', () {
-    expect(kDefaultZadLook, ZadLook.luxe);
+  test('default is the living home', () {
+    expect(kDefaultZadLook, ZadLook.living);
   });
 
   test('zadLookFromName handles known, unknown and null', () {
