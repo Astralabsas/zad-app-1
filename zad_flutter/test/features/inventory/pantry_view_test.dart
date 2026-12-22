@@ -26,6 +26,7 @@ import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/worlds/world_card.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -132,6 +133,13 @@ void main() {
       ),
     );
     await tester.pump();
+    // The household's chip rail is the way between sections; no second strip.
+    expect(
+      tester
+          .widget<ZadWorldScaffold>(find.byType(ZadWorldScaffold))
+          .sisters,
+      isFalse,
+    );
     expect(find.text('مياه'), findsOneWidget);
     expect(find.text('6'), findsOneWidget, reason: 'the house total');
     expect(find.text('ماء صافي'), findsNothing, reason: 'closed by default');

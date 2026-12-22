@@ -81,6 +81,11 @@ class ProfileScreen extends ConsumerWidget {
     };
     final paid = tier == 'starter' || tier == 'plus' || tier == 'pro';
     final color = ZadWorld.profile.color;
+    // market · plan — whichever is known; the name is on the card below.
+    final about = <String>[
+      ?market == null ? null : l.marketName(market.country),
+      ?plan,
+    ].join(' · ');
     Widget row(
       ZadIconArt art,
       String title,
@@ -104,12 +109,7 @@ class ProfileScreen extends ConsumerWidget {
           // The six doors are the whole map: no second strip of links.
           showLinks: false,
           title: l.worldLabelProfile,
-          // name · market · plan — whichever of them is known.
-          stateLine: <String>[
-            shownName,
-            ?market == null ? null : l.marketName(market.country),
-            ?plan,
-          ].join(' · '),
+          stateLine: about.isEmpty ? null : about,
           scene: (loop) => ProfileWorldScene(loop, plan: paid ? plan : null),
           zado: ZadWorldZado(
             left: 140,

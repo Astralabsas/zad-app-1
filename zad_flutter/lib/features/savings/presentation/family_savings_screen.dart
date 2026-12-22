@@ -16,7 +16,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
-import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -88,14 +87,14 @@ class FamilySavingsScreen extends ConsumerWidget {
 
 class _Card extends StatelessWidget {
   const new({
-    required this.icon,
-    required this.title,
     required this.children,
+    this.icon,
+    this.title,
     this.action,
   });
 
-  final Widget icon;
-  final String title;
+  final Widget? icon;
+  final String? title;
   final Widget? action;
   final List<Widget> children;
 
@@ -111,22 +110,24 @@ class _Card extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              icon,
-              const SizedBox(width: ZadSpacing.sm),
-              Expanded(
-                child: Text(
-                  title,
-                  style: ZadType.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
+          if (title != null || action != null) ...<Widget>[
+            Row(
+              children: <Widget>[
+                ?icon,
+                if (icon != null) const SizedBox(width: ZadSpacing.sm),
+                Expanded(
+                  child: Text(
+                    title ?? '',
+                    style: ZadType.titleMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              ?action,
-            ],
-          ),
-          const SizedBox(height: ZadSpacing.md),
+                ?action,
+              ],
+            ),
+            const SizedBox(height: ZadSpacing.md),
+          ],
           ...children,
         ],
       ),
@@ -328,17 +329,8 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
   Widget build(BuildContext context) {
     final family = ref.watch(familyControllerProvider).family;
     final currency = familyCurrency(ref);
+    // No heading: the page's own title already names the funds.
     return _Card(
-      icon: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: ZadColors.mustardOchre.withValues(alpha: 0.15),
-        ),
-        child: Icon(ZadIcons.savings, size: 18, color: ZadColors.mustardOchre),
-      ),
-      title: context.l10n.famSavFundsTitle,
       action: family == null
           ? null
           : TextButton(

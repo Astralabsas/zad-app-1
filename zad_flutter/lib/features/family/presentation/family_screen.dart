@@ -36,6 +36,7 @@ import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/staff/my_trips_card.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the screen on [initialTab] — 1 المهام, 2 الأعضاء, 3 البقالة (and,
@@ -376,7 +377,7 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
                 tooltip: l.emergencyCardTitle,
                 onPressed: () =>
                     unawaited(ZadScreens.showEmergencyCard(context)),
-                icon: const Icon(Icons.medical_information_outlined),
+                icon: ZadArt.icon(ZadIconArt.idcard, size: 28),
                 style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
               ),
               IconButton(

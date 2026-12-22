@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/generated/zad_views.g.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -94,6 +95,18 @@ void main() {
     expect(body.height, greaterThanOrEqualTo(640 * 0.7));
     final strip = tester.getRect(find.byKey(const Key('house-view-strip')));
     expect(strip.height, lessThanOrEqualTo(64), reason: 'one line, not rows');
+  });
+
+  test('the pantry draws no sister strip: the rail has all its room', () {
+    // Pantry's sisters are its room. A new one needs a chip here, or the
+    // strip back (pantry_view.dart).
+    expect(
+      <String>[
+        for (final s in zadSections)
+          if (s.group == ZadSectionGroup.kitchen) s.id,
+      ],
+      <String>['inventory', 'chef'],
+    );
   });
 
   testWidgets('every chip can be fully on screen and the chef is there', (
