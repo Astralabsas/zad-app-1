@@ -89,7 +89,8 @@ void main() {
     nav.currentState!.push<void>(
       MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
     // What openShared does: close the open chat, offer, open a new one.
     nav.currentState!.popUntil((route) => route.isFirst);
@@ -97,7 +98,8 @@ void main() {
     nav.currentState!.push<void>(
       MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('QA موعد الدكتور'), findsOneWidget);
     expect(container.read(chatPrefillProvider), isNull);
