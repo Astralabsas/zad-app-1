@@ -229,7 +229,7 @@ class InteractiveHouseMap extends ConsumerWidget {
         icon: Icons.garage_outlined,
         color: const Color(0xFF6B6B6B),
         onTap: () =>
-            ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
+            ZadScreens.showHouseholdSection(context, HouseholdSection.devices),
       ),
       _RoomData(
         id: 'garden',

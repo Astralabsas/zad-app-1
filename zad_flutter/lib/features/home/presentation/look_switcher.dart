@@ -14,7 +14,7 @@ import 'package:zad/core/l10n/l10n.dart';
 /// «شكل زاد» on the first page, outside settings; a tap saves at once.
 class ZadLookSwitcher extends ConsumerWidget {
   /// Creates it.
-  const new();
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
