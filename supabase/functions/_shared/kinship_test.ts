@@ -64,3 +64,16 @@ Deno.test("resolveKin: label match, unknown speaker falls back to absolute roles
   assertEquals(resolveKin("خالد", [c("1", "سارة", "mother")], null).kind, "none");
   assertEquals(resolveKin("", [c("1", "سارة", "mother")], null).kind, "none");
 });
+
+Deno.test("resolveKin: «مراتي»/«جوزي» reach the one member who joined as spouse", () => {
+  const cands = [c("1", "QA-Mom", "spouse"), c("2", "QA-Kid", null)];
+  const w = resolveKin("مراتي", cands, null);
+  assertEquals(w.kind === "ok" && w.candidate.userId, "1");
+  assertEquals(resolveKin("جوزي", cands, "wife").kind === "ok", true);
+  // two spouses: never guess
+  assertEquals(resolveKin("مراتي", [c("1", "أ", "spouse"), c("3", "ب", "spouse")], null).kind, "ambiguous");
+  // a saved different relation wins over the spouse kind
+  assertEquals(resolveKin("مراتي", [{ ...c("1", "أ", "spouse"), relation: "sister" }], null).kind, "none");
+  // not a spouse word
+  assertEquals(resolveKin("ماما", cands, null).kind, "none");
+});

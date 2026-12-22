@@ -211,7 +211,7 @@ export function supabaseHandoffPort(sb: SupabaseClient): HandoffPort {
       if (!m?.family_id) return null;
       // البيت نفسه بس: zad_family_partners بترجّع أعضاء عيلة المنادي وبس.
       const { data } = await sb.rpc("zad_family_partners", { p_user: userId });
-      const rows = (data ?? []) as Array<{ user_id: string; member_id: string; alias: string | null; role: string | null; chat_id: number | string | null }>;
+      const rows = (data ?? []) as Array<{ user_id: string; member_id: string; alias: string | null; role: string | null; chat_id: number | string | null; household_role?: string | null }>;
       const { data: traits } = await sb.from("family_members").select("user_id,member_kind,birth_year")
         .eq("family_id", m.family_id).in("user_id", rows.map((r) => r.user_id));
       const byUser = new Map(((traits ?? []) as Array<{ user_id: string; member_kind?: string | null; birth_year?: number | null }>).map((r) => [r.user_id, r]));
@@ -220,6 +220,7 @@ export function supabaseHandoffPort(sb: SupabaseClient): HandoffPort {
         sender: { userId, memberId: "", alias: m.alias ?? null, role: m.role ?? null, chatId: null, familyId: m.family_id, memberKind: kind(m.member_kind), birthYear: m.birth_year ?? null },
         members: rows.map((r) => ({
           userId: r.user_id, memberId: r.member_id, alias: r.alias, role: r.role, chatId: r.chat_id === null ? null : Number(r.chat_id),
+          householdRole: r.household_role ?? (byUser.get(r.user_id)?.member_kind === "spouse" ? "spouse" : null),
           familyId: m.family_id!, memberKind: kind(byUser.get(r.user_id)?.member_kind), birthYear: byUser.get(r.user_id)?.birth_year ?? null,
         })),
       };
