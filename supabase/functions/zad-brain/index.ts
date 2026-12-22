@@ -54,6 +54,7 @@
 // before any tool executes. Model adapter (STEP 0) lives in callModel.ts.
 
 import { BUY_TALK_INTENT, buyTalkEnabled, QUIET_REASON_INTENT } from "./quietBuyTools.ts";
+import { type ExistingCalendarRow, planCalendarSync, validateCalendarEvents } from "./calendarSync.ts";
 import { MONTH_END_INTENT, monthEndEnabled } from "./monthEndTool.ts";
 import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts";
 import { routedTools } from "./intentRouterWiring.ts";
@@ -5643,6 +5644,50 @@ async function handleRequest(req: Request): Promise<Response> {
     // شريط العروض على الرئيسية (طلب المالك ٤/١١): عروض بلد العميل اللي على نواقص بيته (قايمة الشرا، اللي قرّب يخلص)
     // ومحلاته، بنفس اختيار رسالة الموسم (seasonDigest.ts) — قراية بس، من غير أي موديل. الهوية من JWT بس.
     // العميل ضغط على عرض (التطبيق). الهوية من JWT بس، والرد مش مهم للشاشة.
+    // L3: the phone's calendar (next 14 days) mirrored into zad_appointments (source 'calendar').
+    // JWT only, never the device-key path. {forget:true} deletes every calendar row of this user.
+    if (body.action === "calendar_sync") {
+      const calUser = await resolveRequestUserId(req, body);
+      if (!calUser) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      const sbCal = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const calJson = (o: unknown, status = 200) =>
+        new Response(JSON.stringify(o), { status, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } });
+      if (body.forget === true) {
+        const { error } = await sbCal.from("zad_appointments").delete().eq("user_id", calUser).eq("source", "calendar");
+        return error ? calJson({ ok: false, error: "db_error" }, 500) : calJson({ ok: true, forgotten: true });
+      }
+      const nowMs = Date.now();
+      const { data: rows, error: readErr } = await sbCal.from("zad_appointments")
+        .select("id,external_ref,title,starts_at,place_label,status")
+        .eq("user_id", calUser).eq("source", "calendar").gte("starts_at", new Date(nowMs - 2 * 86_400_000).toISOString());
+      if (readErr) return calJson({ ok: false, error: "db_error" }, 500);
+      const all = (rows ?? []) as Array<ExistingCalendarRow & { status: string }>;
+      // A row the customer closed (done/cancelled) is left alone, and its ref is not inserted again.
+      const closed = new Set(all.filter((r) => r.status !== "upcoming").map((r) => r.external_ref));
+      const incoming = validateCalendarEvents(body.events, nowMs).filter((e) => !closed.has(e.ref));
+      const plan = planCalendarSync(all.filter((r) => r.status === "upcoming"), incoming, nowMs);
+      let failed = false;
+      if (plan.inserts.length) {
+        const { error } = await sbCal.from("zad_appointments").insert(plan.inserts.map((e) => ({
+          user_id: calUser, title: e.title, kind: "personal", starts_at: new Date(e.starts_at).toISOString(),
+          place_label: e.location, source: "calendar", external_ref: e.ref,
+        })));
+        failed ||= !!error;
+      }
+      for (const u of plan.updates) {
+        const { error } = await sbCal.from("zad_appointments").update(u.patch).eq("id", u.id).eq("user_id", calUser);
+        failed ||= !!error;
+      }
+      if (plan.cancels.length) {
+        const { error } = await sbCal.from("zad_appointments").update({ status: "cancelled" })
+          .in("id", plan.cancels).eq("user_id", calUser);
+        failed ||= !!error;
+      }
+      return calJson({ ok: !failed, inserted: plan.inserts.length, updated: plan.updates.length, cancelled: plan.cancels.length }, failed ? 500 : 200);
+    }
+
     if (body.action === "deal_signal") {
       const signalUser = await resolveRequestUserId(req, body);
       if (!signalUser) {

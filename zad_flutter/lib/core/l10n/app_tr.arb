@@ -5191,5 +5191,12 @@
   "savedReasonCheaperPrice": "Daha ucuz fiyat bulundu",
   "savedReasonAvoidedWaste": "İsraf önlendi",
   "savedReasonCancelledSub": "Abonelik iptal edildi",
-  "savedReasonAvoidedDuplicate": "Yinelenen ödeme önlendi"
+  "savedReasonAvoidedDuplicate": "Yinelenen ödeme önlendi",
+  "calendarDiscloseTitle": "Zad takvim etkinliklerini okusun mu?",
+  "calendarDiscloseReads": "Zad, önümüzdeki 14 günün takvim etkinliklerinin başlığını, saatini ve yerini okur, başka bir şey okumaz.",
+  "calendarDiscloseSends": "Seni hatırlatabilmek ve çakışmaları fark edebilmek için Zad'ın sunucusuna gönderilir.",
+  "calendarDiscloseNotShared": "Kimseyle paylaşılmaz.",
+  "calendarDiscloseOff": "İstediğin zaman kapatabilirsin; kapatınca Zad'ın kopyaladıkları silinir.",
+  "permCalendarTitle": "Takvim etkinlikleri",
+  "permCalendarWhy": "Zad etkinliklerini hatırlatsın ve iki etkinlik çakışırsa uyarsın diye."
 }

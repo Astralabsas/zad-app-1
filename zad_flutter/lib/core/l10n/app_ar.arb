@@ -15405,5 +15405,12 @@
   "savedReasonCheaperPrice": "لقينا سعر أرخص",
   "savedReasonAvoidedWaste": "منعنا هدر",
   "savedReasonCancelledSub": "اشتراك اتلغى",
-  "savedReasonAvoidedDuplicate": "منعنا تكرار"
+  "savedReasonAvoidedDuplicate": "منعنا تكرار",
+  "calendarDiscloseTitle": "زاد يقرا مواعيد تقويمك؟",
+  "calendarDiscloseReads": "بنقرا عناوين ومواعيد وأماكن مواعيد تقويمك لمدة ١٤ يوم قدام، ومش بنقرا أي حاجة غير كده.",
+  "calendarDiscloseSends": "بتتبعت لسيرفر زاد عشان نفكّرك بيها وننبّهك لو في ميعادين على بعض.",
+  "calendarDiscloseNotShared": "مابنشاركهاش مع حد.",
+  "calendarDiscloseOff": "تقدر تقفلها في أي وقت، ولما تقفلها زاد بيمسح اللي نسخه.",
+  "permCalendarTitle": "مواعيد التقويم",
+  "permCalendarWhy": "عشان زاد يفكّرك بمواعيدك وينبّهك لو في ميعادين على بعض."
 }

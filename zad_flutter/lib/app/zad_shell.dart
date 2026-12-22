@@ -62,6 +62,7 @@ import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/application/child_reading_gate.dart';
 import 'package:zad/shared/billing/data/play_billing.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/calendar/calendar_sync.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/application/pet_stage_provider.dart';
@@ -500,7 +501,10 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     // Kids mode replaces the whole shell: home and family, nothing else.
     if (ref.watch(kidsModeActiveProvider)) return const KidsShell();
     // Who is home: checked on open and resume, for adults who share it.
-    ref.watch(presenceWatcherProvider);
+    ref
+      ..watch(presenceWatcherProvider)
+      // Calendar copy: off until agreed, at most every 6 hours.
+      ..watch(calendarSyncWatcherProvider);
     // The house map shows every room whole; the old drawer folds what this
     // customer has not touched under «كل المزايا».
     final drawer = ref.watch(newNavEnabledProvider)

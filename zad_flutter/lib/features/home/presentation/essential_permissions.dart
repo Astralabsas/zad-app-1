@@ -22,6 +22,7 @@ import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/alerts/domain/notification_asked.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
+import 'package:zad/shared/calendar/calendar_sync.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/data/background_location.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
@@ -34,6 +35,9 @@ enum EssentialPermission {
 
   /// Reading bank notifications.
   bankReading,
+
+  /// Copying the next 14 days of calendar events (switch off by default).
+  calendar,
 
   /// Not optimised in the background, so the listener is not killed.
   battery,
@@ -59,6 +63,9 @@ final FutureProvider<List<EssentialPermission>> missingPermissionsProvider =
             ref.read(localStoreProvider).device.get(kNotificationsAskedKey) !=
             null,
       );
+      final calendarOn = await _try(
+        () async => ref.read(calendarSyncProvider).isOn,
+      );
       final battery = await ref.read(batteryUnrestrictedProvider)();
       final needsAlways = await _try(
         () => ref.read(rescueLocationNeededProvider)(),
@@ -72,6 +79,7 @@ final FutureProvider<List<EssentialPermission>> missingPermissionsProvider =
                 alerts == NotificationStand.blocked))
           EssentialPermission.notifications,
         if (!bank) EssentialPermission.bankReading,
+        if (calendarOn == false) EssentialPermission.calendar,
         if (battery == false) EssentialPermission.battery,
         if (always == false) EssentialPermission.locationAlways,
       ];
@@ -102,6 +110,8 @@ Future<void> requestEssential(
       final bank = ref.read(bankAccessControllerProvider.notifier);
       if (!await discloseBankReading(context)) return;
       await bank.openSettings();
+    case EssentialPermission.calendar:
+      await ref.read(calendarSyncProvider).enable(context);
     case EssentialPermission.battery:
       await ref.read(batteryExemptionRequestProvider)();
     case EssentialPermission.locationAlways:
@@ -114,6 +124,7 @@ Future<void> requestEssential(
 String _title(ZadL10n l, EssentialPermission p) => switch (p) {
   EssentialPermission.notifications => l.permNotificationsTitle,
   EssentialPermission.bankReading => l.permBankTitle,
+  EssentialPermission.calendar => l.permCalendarTitle,
   EssentialPermission.battery => l.permBatteryTitle,
   EssentialPermission.locationAlways => l.permLocationAlwaysTitle,
 };
@@ -121,6 +132,7 @@ String _title(ZadL10n l, EssentialPermission p) => switch (p) {
 String _why(ZadL10n l, EssentialPermission p) => switch (p) {
   EssentialPermission.notifications => l.permNotificationsWhy,
   EssentialPermission.bankReading => l.permBankWhy,
+  EssentialPermission.calendar => l.permCalendarWhy,
   EssentialPermission.battery => l.permBatteryWhy,
   EssentialPermission.locationAlways => l.permLocationAlwaysWhy,
 };
@@ -128,6 +140,7 @@ String _why(ZadL10n l, EssentialPermission p) => switch (p) {
 IconData _icon(EssentialPermission p) => switch (p) {
   EssentialPermission.notifications => Icons.notifications_active_outlined,
   EssentialPermission.bankReading => Icons.account_balance_outlined,
+  EssentialPermission.calendar => Icons.event_outlined,
   EssentialPermission.battery => Icons.battery_charging_full_outlined,
   EssentialPermission.locationAlways => Icons.near_me_outlined,
 };
