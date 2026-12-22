@@ -100,6 +100,36 @@ class _HeaderState extends ConsumerState<ChatWorldHeader>
     final thinking = widget.pose == CompanionState.focused;
     const world = ZadWorldColors.chat;
 
+    final scene = widget.collapsed
+        ? const SizedBox(width: double.infinity)
+        : SizedBox(
+            height: _sceneHeight,
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: ExcludeSemantics(
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    Positioned.fill(
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          painter: ChatWorldScene(_loop, thinking: thinking),
+                        ),
+                      ),
+                    ),
+                    CompanionOrb(
+                      look: look,
+                      occasion: OrbOccasion.none,
+                      state: widget.pose,
+                      size: 84,
+                      animated: !still,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         ZadSpacing.sm,
@@ -180,43 +210,17 @@ class _HeaderState extends ConsumerState<ChatWorldHeader>
                 ),
             ],
           ),
-          AnimatedSize(
-            duration: still ? Duration.zero : ZadDuration.enter,
-            curve: ZadCurves.standard,
-            alignment: Alignment.topCenter,
-            child: widget.collapsed
-                ? const SizedBox(width: double.infinity)
-                : SizedBox(
-                    height: _sceneHeight,
-                    child: Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: ExcludeSemantics(
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: <Widget>[
-                            Positioned.fill(
-                              child: RepaintBoundary(
-                                child: CustomPaint(
-                                  painter: ChatWorldScene(
-                                    _loop,
-                                    thinking: thinking,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            CompanionOrb(
-                              look: look,
-                              occasion: OrbOccasion.none,
-                              state: widget.pose,
-                              size: 84,
-                              animated: !still,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-          ),
+          // A zero-length AnimatedSize re-dirties itself in layout (emulator
+          // 22/12), so reduced motion gets the plain scene.
+          if (still)
+            scene
+          else
+            AnimatedSize(
+              duration: ZadDuration.enter,
+              curve: ZadCurves.standard,
+              alignment: Alignment.topCenter,
+              child: scene,
+            ),
         ],
       ),
     );
