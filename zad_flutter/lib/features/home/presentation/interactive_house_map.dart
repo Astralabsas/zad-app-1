@@ -16,6 +16,8 @@ import 'package:zad/features/home/presentation/home_needs.dart';
 import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/companion/application/pet_care_controller.dart';
+import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart'
     show isChildRoleProvider;
@@ -67,6 +69,12 @@ class InteractiveHouseMap extends ConsumerWidget {
       online: (roster?.members.length ?? 0) < 2 ? null : online,
       needs: needs,
     );
+    // The same pet as the floating one: its needs show on it, and a tap on
+    // it opens its care. Signed out there is none, and Zado is the helper.
+    final care = ref.watch(petCareProvider);
+    final mood = care == null
+        ? null
+        : petMood(ref, care, ref.watch(petClockProvider)());
     final house = HouseScene(
       key: const ValueKey<String>('live-house-map'),
       rooms: rooms,
@@ -84,7 +92,9 @@ class InteractiveHouseMap extends ConsumerWidget {
       sky: HouseSky.at(hour),
       askLabel: context.l10n.houseMapNeedSomething,
       onAsk: onAsk,
-      pose: pose,
+      pose: mood != null && mood.isNeed ? mood : pose,
+      onZado: care == null ? null : () => showCompanionCareSheet(context),
+      zadoLabel: care == null ? null : context.l10n.settingsCompanionSection,
       header: header,
     );
     if (!showBudget) return house;

@@ -111,6 +111,8 @@ class HouseScene extends StatefulWidget {
     this.pose = CompanionState.happy,
     this.header,
     this.call,
+    this.onZado,
+    this.zadoLabel,
     this.seated = 0,
     this.fridge = const <(String, String?)>[],
     super.key,
@@ -121,6 +123,12 @@ class HouseScene extends StatefulWidget {
 
   /// (name, category) of what is in the pantry; at most 6 are drawn.
   final List<(String, String?)> fridge;
+
+  /// A tap on Zado himself, said by [zadoLabel]; without them it is [onAsk].
+  final VoidCallback? onZado;
+
+  /// What TalkBack says on Zado when [onZado] is set.
+  final String? zadoLabel;
 
   /// The one thing that needs the customer; null on a calm day.
   final HouseCall? call;
@@ -332,7 +340,18 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
             if (call != null)
               at(bubble, _needBubble(call, needy, needRect, s))
             else if (_visit == null)
-              at(bubble, ExcludeSemantics(child: _askBubble(s))),
+              at(
+                bubble,
+                widget.onZado == null
+                    ? ExcludeSemantics(child: _askBubble(s))
+                    : Semantics(
+                        button: true,
+                        label: widget.askLabel,
+                        onTap: widget.onAsk,
+                        excludeSemantics: true,
+                        child: _askBubble(s),
+                      ),
+              ),
             _zado(s, goalRect == null ? _zadoHome : _zadoIn(goalRect)),
           ],
         );
@@ -479,15 +498,15 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
     height: r.height * s,
     child: Semantics(
       button: true,
-      label: widget.askLabel,
-      onTap: widget.onAsk,
+      label: widget.zadoLabel ?? widget.askLabel,
+      onTap: widget.onZado ?? widget.onAsk,
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           key: const ValueKey<String>('house-ask'),
           customBorder: const CircleBorder(),
-          onTap: widget.onAsk,
+          onTap: widget.onZado ?? widget.onAsk,
           child: IgnorePointer(
             child: FittedBox(
               child: Padding(

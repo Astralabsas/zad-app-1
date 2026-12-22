@@ -9,17 +9,31 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/features/home/presentation/interactive_house_map.dart';
 import 'package:zad/features/home/presentation/today_page.dart';
+import 'package:zad/shared/companion/application/pet_care_controller.dart';
+import 'package:zad/shared/companion/domain/pet_care.dart';
+import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/today_view.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
 import '../../support/shell_harness.dart';
+
+class _Pet extends PetCareController {
+  new(this.care);
+
+  final PetCare? care;
+
+  @override
+  PetCare? build() => care;
+}
 
 void main() {
   final harness = ShellHarness();
@@ -36,13 +50,19 @@ void main() {
     bool reducedMotion = false,
     VoidCallback? onAsk,
     PantryView? pantry,
+    PetCare? pet,
     List<TodayCard> today = const <TodayCard>[],
     Locale locale = const Locale('ar'),
     TextDirection direction = TextDirection.rtl,
   }) async {
     final container = harness.container(
       'user-1',
-      extra: <Override>[todayViewProvider.overrideWith((ref) async => today)],
+      extra: <Override>[
+        todayViewProvider.overrideWith((ref) async => today),
+        // No pet unless a test brings one.
+        petCareProvider.overrideWith(() => _Pet(pet)),
+        petClockProvider.overrideWithValue(() => harness.now),
+      ],
       household: pantry == null
           ? null
           : <Override>[
@@ -345,6 +365,40 @@ void main() {
     expect(find.text('ميعاد بكرة'), findsNothing);
     await tester.tap(need());
     expect(opened, 1);
+  });
+
+  testWidgets('it is the pet: it shows its hunger and a tap cares for it', (
+    tester,
+  ) async {
+    var asked = 0;
+    await pump(
+      tester,
+      onAsk: () => asked++,
+      pet: PetCare(
+        fedAt: harness.now.subtract(const Duration(days: 3)),
+        wateredAt: harness.now,
+      ),
+    );
+    expect(
+      tester
+          .widget<CompanionOrb>(
+            find.descendant(of: ask(), matching: find.byType(CompanionOrb)),
+          )
+          .state,
+      CompanionState.hungry,
+    );
+    // The bubble still talks to زاد.
+    await tester.tap(find.byKey(const ValueKey<String>('house-ask-bubble')));
+    expect(asked, 1);
+    await tester.tap(ask());
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(CompanionCareSheet), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('pet-feed')), findsOneWidget);
+    expect(asked, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
   });
 
   test('the sky follows the hour', () {
