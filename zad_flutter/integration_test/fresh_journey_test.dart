@@ -388,18 +388,19 @@ void main() {
     try {
       const shared = 'QA موعد دكتور الأسنان بكرة الساعة ٥';
       const channel = MethodChannel('zad/share');
-      final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(
-        channel,
-        (call) async =>
-            call.method == 'take' ? <String, Object?>{'text': shared} : null,
-      );
+      final messenger = tester.binding.defaultBinaryMessenger
+        ..setMockMethodCallHandler(
+          channel,
+          (call) async =>
+              call.method == 'take' ? <String, Object?>{'text': shared} : null,
+        );
+      const nudge = MethodCall('shared');
       await messenger.handlePlatformMessage(
         'zad/share',
-        const StandardMethodCodec().encodeMethodCall(const MethodCall('shared')),
+        const StandardMethodCodec().encodeMethodCall(nudge),
         (_) {},
       );
-      await settle(16);
+      await settle();
       final filled = find.textContaining('دكتور الأسنان').evaluate().isNotEmpty;
       await shot('a_11_shared_text');
       result('share_text_prefills_chat', ok: filled);
