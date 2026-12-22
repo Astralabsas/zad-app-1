@@ -29,7 +29,7 @@ insert into public.zad_insights (user_id, dedupe_key) values
 select pg_temp.check(public.zad_expire_stale_life_events() = 2, 'two stale open events expire');
 select pg_temp.check((select status = 'expired' and decided_at is not null from public.zad_life_events where id = 'eeeeeeee-0000-0000-0000-000000000001'), 'old open expired');
 select pg_temp.check((select status = 'confirmed' from public.zad_life_events where id = 'eeeeeeee-0000-0000-0000-000000000002'), 'confirmed never expires');
-select pg_temp.check((select status = 'proposed' from public.zad_life_events where id in ('eeeeeeee-0000-0000-0000-000000000003', 'eeeeeeee-0000-0000-0000-000000000005') group by true), 'recent stay open');
+select pg_temp.check((select bool_and(status = 'proposed') from public.zad_life_events where id in ('eeeeeeee-0000-0000-0000-000000000003', 'eeeeeeee-0000-0000-0000-000000000005')), 'recent stay open');
 select pg_temp.check((select status = 'expired' from public.zad_life_events where id = 'eeeeeeee-0000-0000-0000-000000000004'), 'no-time old event expired');
 select pg_temp.check(not exists (select 1 from public.zad_insights where dedupe_key = 'life_event_eeeeeeee-0000-0000-0000-000000000001'), 'expired card removed');
 select pg_temp.check(exists (select 1 from public.zad_insights where dedupe_key = 'life_event_eeeeeeee-0000-0000-0000-000000000002'), 'confirmed card kept');
