@@ -293,22 +293,25 @@ void main() {
     expect(find.textContaining('مخزنك اتغيّر'), findsNothing);
   });
 
-  testWidgets('the recipes come before the small kitchen and its journey', (
+  testWidgets('the kitchen leads the page; the journey follows the recipes', (
     tester,
   ) async {
     await pump(tester, pantry: _kitchen, suggestions: _answer(), height: 12000);
     await tester.pump();
     final stage = find.byType(ChefKitchenStage);
+    expect(
+      tester.getBottomLeft(stage).dy,
+      lessThan(
+        tester.getTopLeft(find.text('عندك بيض وطماطم — ابدأ بالشكشوكة.')).dy,
+      ),
+    );
     final lastRecipe = tester.getBottomLeft(
       find.byKey(const ValueKey<String>('recipe-card-مكرونة بالصلصة')),
     );
-    expect(tester.getTopLeft(stage).dy, greaterThan(lastRecipe.dy));
     expect(
       tester.getTopLeft(find.byType(ChefJourneyStrip)).dy,
-      greaterThan(tester.getTopLeft(stage).dy),
+      greaterThan(lastRecipe.dy),
     );
-    final page = tester.getSize(find.byType(CustomScrollView)).width;
-    expect(tester.getSize(stage).width, lessThan(page * 0.7));
   });
 
   testWidgets('«اقتراحات جديدة» asks for new ones, not the cached answer', (
