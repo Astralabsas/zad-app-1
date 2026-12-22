@@ -9,11 +9,11 @@ QA live, app UI on the emulator, real families, sustained.
 | Status | Row | Done means |
 |---|---|---|
 | ✅ 22/12 | L0 tool inventory | Which tools real users actually call (below) |
-| 🟡 #1428 #1429 | L1 signal engine + share-to-Zad | One signal table over `zad_notification_ingest_events`: dedupe, update-in-place, expiry, stop deletes derived data, no raw notification text in logs, crash reports or backups |
-| 🟡 already shipped (`packages/zad_bank_listener`, 4 real users, 124 ingests in 30 days) | L2 notification listener in Flutter | On-device filter, disclosure screen, Data safety updated; signals reach L1 |
-| ⬜ | L3 calendar | Device calendar read into the same engine |
-| ⬜ | L4 the 9-step life-assistant test | Passes live on Android end to end |
-| ⬜ | L5 one background-location feature | Play form + prominent disclosure + video (answer/9799150) |
+| ✅ #1428 #1429 #1432 #1436 (QA live على السيرفر؛ خطوة «شارك مع زاد» في رحلة المحاكي مستنية تشغيل) | L1 signal engine + share-to-Zad | One signal table over `zad_notification_ingest_events`: dedupe, update-in-place, expiry, stop deletes derived data, no raw notification text in logs, crash reports or backups |
+| ✅ already shipped (`packages/zad_bank_listener`, 4 real users, 124 ingests in 30 days); disclosure text says 30 days (#1437). Data safety form: owner | L2 notification listener in Flutter | On-device filter, disclosure screen, Data safety updated; signals reach L1 |
+| 🟡 #1433 (device calendar ⇒ `zad_appointments` source `calendar` through the one door; disclosure + switch; turning off deletes). Proof on a phone: pending | L3 calendar | Device calendar read into the same engine |
+| ✅ QA live 12/12 (`scripts/qa/life_nine_live.py`, #1435); found and fixed «فكّر مراتي» (#1434). Emulator: pending | L4 the 9-step life-assistant test | Passes live on Android end to end |
+| 🟡 already shipped: `zad_geofence` holds ACCESS_BACKGROUND_LOCATION since 5/12 in the published app (family geofence). No new permission in 1.2.0 | L5 one background-location feature | Play form + prominent disclosure + video (answer/9799150) |
 
 Deferred: app usage stats, iOS.
 
@@ -34,6 +34,7 @@ Deferred: app usage stats, iOS.
 
 ## كمّل من هنا
 
+- ٢٢/١٢ (بالليل): L1 اتقفل على السيرفر (#1432 إيقاف المصدر بيمسح القراءات، #1436 خطوة «شارك مع زاد» في رحلة المحاكي). L2 نص الموافقة بقى ٣٠ يوم (#1437). L3 التقويم (#1433، سونت) بيكتب من الباب الواحد بس. L4 اختبار الـ٩ خطوات عدّى ١٢/١٢ حي بعد تصليح «فكّر مراتي» (#1434؛ Gemini كتب السكربت والمراجعة صلّحت ٥ حاجات). L5: صلاحية الموقع في الخلفية موجودة أصلاً في التطبيق المنشور. الباقي: ١.٢.٠ (#1430) يتدمج لوحده وآخر حاجة، والمالك يشغّل `emulator-visual-check` ويحدّث Data safety.
 - ٢٢/١٢ (بعد الضهر): مفيش جدول إشارات جديد: المسار الموجود (`notificationIngest.ts`) فيه منع التكرار وإخفاء الأرقام الحساسة. اتقفل في L1: تحديث الحدث مكانه (#1429، Gemini كتب المطابِق)، ومسح نص الإشعار بعد ٣٠ يوم، وانتهاء الأحداث القديمة، و«انسى» بيمسح القراءات والكروت (#1428، Sonnet). L2 طلع موجود أصلاً (`zad_bank_listener`)، والتقييم كان غلطان فيه. الناقص في L1: إيقاف المصدر يمسح اللي اتعمل منه، وإثبات «شارك مع زاد» على المحاكي. ١.٢.٠ رايح production (#1430).
 - ٢٢/١٢: المالك وافق على L1 (جدول إشارات جديد بـRLS، كل واحد يشوف إشاراته بس) ووزّع الشغل: جمناي وجروك (عمّال خارجيين)، وسونت ١ وهايكو ١، وOpus بيراجع ويدمج. الخطوة دي: كشف الموجود في مسار الإشعارات على السيرفر (`notificationIngest.ts`، ٧٨١ سطر) وفي Flutter قبل ما نبني، عشان L1 يكمّل عليه بدل ما يكرره.
 - ٢٢/١٢: اتقفلت «بعد الحلم» ١٥/١٥، وL0 (جرد الأدوات) خلص: ٤٢ من ١٣٧ أداة اتندهت من مستخدمين حقيقيين في ٣٠ يوم.
