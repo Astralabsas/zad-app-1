@@ -1,8 +1,6 @@
 // A question another screen offers (the map's "اسأل زاد") lands in the
 // composer and waits there: nothing outside the chat starts a turn.
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,20 +86,16 @@ void main() {
         ),
       ),
     );
-    unawaited(
-      nav.currentState!.push<void>(
-        MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
-      ),
+    nav.currentState!.push<void>(
+      MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
     );
     await tester.pumpAndSettle();
 
     // What openShared does: close the open chat, offer, open a new one.
     nav.currentState!.popUntil((route) => route.isFirst);
     container.read(chatPrefillProvider.notifier).offer('QA موعد الدكتور');
-    unawaited(
-      nav.currentState!.push<void>(
-        MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
-      ),
+    nav.currentState!.push<void>(
+      MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
     );
     await tester.pumpAndSettle();
 
