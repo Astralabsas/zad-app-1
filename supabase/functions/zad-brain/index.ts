@@ -54,7 +54,7 @@
 // before any tool executes. Model adapter (STEP 0) lives in callModel.ts.
 
 import { BUY_TALK_INTENT, buyTalkEnabled, QUIET_REASON_INTENT } from "./quietBuyTools.ts";
-import { type ExistingCalendarRow, planCalendarSync, validateCalendarEvents } from "./calendarSync.ts";
+import { type CalendarEvent, calendarRowId, type ExistingCalendarRow, planCalendarSync, validateCalendarEvents } from "./calendarSync.ts";
 import { MONTH_END_INTENT, monthEndEnabled } from "./monthEndTool.ts";
 import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts";
 import { routedTools } from "./intentRouterWiring.ts";
@@ -143,7 +143,7 @@ import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
 import { statedFoodTaste } from "../_shared/householdTastes.ts";
-import { commitIntent, confirmEventKey, DUPLICATE_REPLY, type IntentSource, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
+import { commitIntent, confirmEventKey, DUPLICATE_REPLY, type IntentKind, type IntentSource, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
 import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
@@ -5654,37 +5654,46 @@ async function handleRequest(req: Request): Promise<Response> {
       const sbCal = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       const calJson = (o: unknown, status = 200) =>
         new Response(JSON.stringify(o), { status, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } });
+      // Every write goes through zad_commit_intent (the one door). The intent key carries the change itself,
+      // so a later real change to the same event is not taken for a duplicate.
+      const calCommit = async (id: string, kind: IntentKind, change: Record<string, unknown>): Promise<boolean> => {
+        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(change))));
+        const key = `${id}:${Array.from(digest.slice(0, 6), (x) => x.toString(16).padStart(2, "0")).join("")}`;
+        const scope: AuditScope = { source: "confirm", runId: null, eventKey: key };
+        const r = await commitIntent(sbCal, calUser, scope, "calendar_sync", change, kind, { item_id: id, ...change });
+        return r.ok;
+      };
       if (body.forget === true) {
-        const { error } = await sbCal.from("zad_appointments").delete().eq("user_id", calUser).eq("source", "calendar");
-        return error ? calJson({ ok: false, error: "db_error" }, 500) : calJson({ ok: true, forgotten: true });
+        const { data: own, error } = await sbCal.from("zad_appointments").select("id")
+          .eq("user_id", calUser).eq("source", "calendar").limit(1000);
+        if (error) return calJson({ ok: false, error: "db_error" }, 500);
+        let bad = false;
+        for (const r of (own ?? []) as Array<{ id: string }>) bad = !(await calCommit(r.id, "appointment.deleted", { op: "forget" })) || bad;
+        return calJson({ ok: !bad, forgotten: true }, bad ? 500 : 200);
       }
       const nowMs = Date.now();
       const { data: rows, error: readErr } = await sbCal.from("zad_appointments")
-        .select("id,external_ref,title,starts_at,place_label,status")
+        .select("id,title,starts_at,place_label,status")
         .eq("user_id", calUser).eq("source", "calendar").gte("starts_at", new Date(nowMs - 2 * 86_400_000).toISOString());
       if (readErr) return calJson({ ok: false, error: "db_error" }, 500);
       const all = (rows ?? []) as Array<ExistingCalendarRow & { status: string }>;
-      // A row the customer closed (done/cancelled) is left alone, and its ref is not inserted again.
-      const closed = new Set(all.filter((r) => r.status !== "upcoming").map((r) => r.external_ref));
-      const incoming = validateCalendarEvents(body.events, nowMs).filter((e) => !closed.has(e.ref));
+      // A row the customer closed (done/cancelled) is left alone, and not added again.
+      const closed = new Set(all.filter((r) => r.status !== "upcoming").map((r) => r.id));
+      const incoming: CalendarEvent[] = [];
+      for (const e of validateCalendarEvents(body.events, nowMs)) {
+        const id = await calendarRowId(calUser, e.ref);
+        if (!closed.has(id)) incoming.push({ ...e, id });
+      }
       const plan = planCalendarSync(all.filter((r) => r.status === "upcoming"), incoming, nowMs);
       let failed = false;
-      if (plan.inserts.length) {
-        const { error } = await sbCal.from("zad_appointments").insert(plan.inserts.map((e) => ({
-          user_id: calUser, title: e.title, kind: "personal", starts_at: new Date(e.starts_at).toISOString(),
-          place_label: e.location, source: "calendar", external_ref: e.ref,
-        })));
-        failed ||= !!error;
+      for (const e of plan.inserts) {
+        failed = !(await calCommit(e.id!, "appointment.added", {
+          title: e.title, kind: "personal", starts_at: new Date(e.starts_at).toISOString(),
+          place_label: e.location, source: "calendar", remind_minutes_before: 30,
+        })) || failed;
       }
-      for (const u of plan.updates) {
-        const { error } = await sbCal.from("zad_appointments").update(u.patch).eq("id", u.id).eq("user_id", calUser);
-        failed ||= !!error;
-      }
-      if (plan.cancels.length) {
-        const { error } = await sbCal.from("zad_appointments").update({ status: "cancelled" })
-          .in("id", plan.cancels).eq("user_id", calUser);
-        failed ||= !!error;
-      }
+      for (const u of plan.updates) failed = !(await calCommit(u.id, "appointment.updated", { patch: u.patch })) || failed;
+      for (const id of plan.cancels) failed = !(await calCommit(id, "appointment.updated", { patch: { status: "cancelled" } })) || failed;
       return calJson({ ok: !failed, inserted: plan.inserts.length, updated: plan.updates.length, cancelled: plan.cancels.length }, failed ? 500 : 200);
     }
 

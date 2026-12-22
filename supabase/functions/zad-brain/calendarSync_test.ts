@@ -1,10 +1,11 @@
 import { assertEquals } from "jsr:@std/assert";
-import { planCalendarSync, validateCalendarEvents, type ExistingCalendarRow } from "./calendarSync.ts";
+import { calendarRowId, planCalendarSync, validateCalendarEvents, type ExistingCalendarRow } from "./calendarSync.ts";
 
 const NOW = Date.UTC(2026, 11, 22, 10);
 const H = 3_600_000;
-const row = (id: string, ref: string, at: number, title = "Dentist", place: string | null = null): ExistingCalendarRow =>
-  ({ id, external_ref: ref, title, starts_at: new Date(at).toISOString(), place_label: place });
+const withIds = (e: ReturnType<typeof validateCalendarEvents>) => e.map((x) => ({ ...x, id: x.ref }));
+const row = (id: string, _ref: string, at: number, title = "Dentist", place: string | null = null): ExistingCalendarRow =>
+  ({ id, title, starts_at: new Date(at).toISOString(), place_label: place });
 
 Deno.test("validate: drops bad refs, short titles, out-of-window times; truncates", () => {
   const ev = validateCalendarEvents([
@@ -30,20 +31,28 @@ Deno.test("validate: caps at 200 and survives non-arrays", () => {
 });
 
 Deno.test("plan: new ref inserts, unchanged row does nothing", () => {
-  const inc = validateCalendarEvents([{ ref: "a", title: "Dentist", starts_at: NOW + H }, { ref: "n", title: "New one", starts_at: NOW + 2 * H }], NOW);
-  const p = planCalendarSync([row("1", "a", NOW + H)], inc, NOW);
+  const inc = withIds(validateCalendarEvents([{ ref: "a", title: "Dentist", starts_at: NOW + H }, { ref: "n", title: "New one", starts_at: NOW + 2 * H }], NOW));
+  const p = planCalendarSync([row("a", "a", NOW + H)], inc, NOW);
   assertEquals(p.inserts.map((e) => e.ref), ["n"]);
   assertEquals(p.updates, []);
   assertEquals(p.cancels, []);
 });
 
 Deno.test("plan: only changed fields are patched", () => {
-  const inc = validateCalendarEvents([{ ref: "a", title: "Dentist", starts_at: NOW + 3 * H, location: "Clinic" }], NOW);
-  const p = planCalendarSync([row("1", "a", NOW + H)], inc, NOW);
-  assertEquals(p.updates, [{ id: "1", patch: { starts_at: new Date(NOW + 3 * H).toISOString(), place_label: "Clinic" } }]);
+  const inc = withIds(validateCalendarEvents([{ ref: "a", title: "Dentist", starts_at: NOW + 3 * H, location: "Clinic" }], NOW));
+  const p = planCalendarSync([row("a", "a", NOW + H)], inc, NOW);
+  assertEquals(p.updates, [{ id: "a", patch: { starts_at: new Date(NOW + 3 * H).toISOString(), place_label: "Clinic" } }]);
 });
 
 Deno.test("plan: empty incoming cancels future rows, never past ones", () => {
-  const p = planCalendarSync([row("f", "a", NOW + H), row("p", "b", NOW - H)], [], NOW);
+  const p = planCalendarSync([row("f", "f", NOW + H), row("p", "p", NOW - H)], [], NOW);
   assertEquals(p.cancels, ["f"]);
+});
+
+Deno.test("calendarRowId: stable, v4-shaped, differs per user and ref", async () => {
+  const a = await calendarRowId("u1", "7:1000");
+  assertEquals(a, await calendarRowId("u1", "7:1000"));
+  assertEquals(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(a), true);
+  assertEquals(a === await calendarRowId("u2", "7:1000"), false);
+  assertEquals(a === await calendarRowId("u1", "7:2000"), false);
 });

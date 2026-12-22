@@ -1,8 +1,8 @@
 // L3: plan how the phone's calendar events (next 14 days) map onto zad_appointments rows
 // with source 'calendar'. Pure: no I/O, the action in index.ts applies the plan.
 
-export interface CalendarEvent { ref: string; title: string; starts_at: number; location: string | null }
-export interface ExistingCalendarRow { id: string; external_ref: string; title: string; starts_at: string; place_label: string | null }
+export interface CalendarEvent { ref: string; id?: string; title: string; starts_at: number; location: string | null }
+export interface ExistingCalendarRow { id: string; title: string; starts_at: string; place_label: string | null }
 export interface CalendarPlan {
   inserts: CalendarEvent[];
   updates: Array<{ id: string; patch: { title?: string; starts_at?: string; place_label?: string | null } }>;
@@ -30,12 +30,22 @@ export function validateCalendarEvents(raw: unknown, nowMs: number): CalendarEve
   return out;
 }
 
+/** The row id of a calendar event: sha-256 of "user|ref" shaped as a v4 UUID, so a re-sync finds the same row. */
+export async function calendarRowId(userId: string, ref: string): Promise<string> {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${userId}|${ref}`))).slice(0, 16);
+  h[6] = (h[6] & 0x0f) | 0x40;
+  h[8] = (h[8] & 0x3f) | 0x80;
+  const x = Array.from(h, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
+
+/** Incoming events must carry `id` (calendarRowId); existing rows are matched by it. */
 export function planCalendarSync(existing: ExistingCalendarRow[], incoming: CalendarEvent[], nowMs: number): CalendarPlan {
-  const byRef = new Map(existing.map((r) => [r.external_ref, r]));
-  const inRefs = new Set(incoming.map((e) => e.ref));
+  const byRef = new Map(existing.map((r) => [r.id, r]));
+  const inRefs = new Set(incoming.map((e) => e.id));
   const plan: CalendarPlan = { inserts: [], updates: [], cancels: [] };
   for (const e of incoming) {
-    const row = byRef.get(e.ref);
+    const row = byRef.get(e.id ?? "");
     if (!row) { plan.inserts.push(e); continue; }
     const patch: CalendarPlan["updates"][number]["patch"] = {};
     if (row.title !== e.title) patch.title = e.title;
@@ -45,7 +55,7 @@ export function planCalendarSync(existing: ExistingCalendarRow[], incoming: Cale
   }
   for (const r of existing) {
     // Past rows are history: never cancelled.
-    if (!inRefs.has(r.external_ref) && new Date(r.starts_at).getTime() >= nowMs) plan.cancels.push(r.id);
+    if (!inRefs.has(r.id) && new Date(r.starts_at).getTime() >= nowMs) plan.cancels.push(r.id);
   }
   return plan;
 }

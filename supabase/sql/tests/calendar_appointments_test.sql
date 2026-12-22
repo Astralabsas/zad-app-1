@@ -1,22 +1,14 @@
+-- L3. After the appointments chain (see appointments_buttons_test) + 20261233600000.
 \set ON_ERROR_STOP on
-insert into public.zad_appointments (user_id, title, source, external_ref)
-  values ('00000000-0000-0000-0000-000000000001', 'x1', 'calendar', '1:100');
-do $$ begin
-  -- same ref, same user: refused
-  begin
-    insert into public.zad_appointments (user_id, title, source, external_ref)
-      values ('00000000-0000-0000-0000-000000000001', 'x2', 'calendar', '1:100');
-    raise exception 'duplicate ref accepted';
-  exception when unique_violation then null; end;
-  -- same ref, other user: fine; null refs never clash
-  insert into public.zad_appointments (user_id, title, source, external_ref)
-    values ('00000000-0000-0000-0000-000000000002', 'x3', 'calendar', '1:100');
-  insert into public.zad_appointments (user_id, title) values ('00000000-0000-0000-0000-000000000001', 'a1');
-  insert into public.zad_appointments (user_id, title) values ('00000000-0000-0000-0000-000000000001', 'a2');
-  -- ref longer than 200 refused
-  begin
-    insert into public.zad_appointments (user_id, title, source, external_ref)
-      values ('00000000-0000-0000-0000-000000000001', 'x4', 'calendar', repeat('a', 201));
-    raise exception 'long ref accepted';
-  exception when check_violation then null; end;
-end $$;
+create function pg_temp.check(ok boolean, msg text) returns void language plpgsql as $$
+begin if ok is not true then raise exception 'FAILED: %', msg; end if; end $$;
+
+insert into auth.users values ('77777777-7777-7777-7777-777777777777');
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"77777777-7777-7777-7777-777777777777"}', false);
+
+select pg_temp.check((public.zad_commit_my_intent('appointment.added', 'cal:1',
+  '{"item_id":"cccccccc-0000-4000-8000-000000000001","title":"Dentist","kind":"personal","starts_at":"2026-12-25T10:00:00Z","source":"calendar","remind_minutes_before":30}') ->> 'ok')::boolean, 'calendar source accepted');
+select pg_temp.check((select source = 'calendar' from public.zad_appointments where id = 'cccccccc-0000-4000-8000-000000000001'), 'row has source calendar');
+select pg_temp.check(public.zad_commit_my_intent('appointment.added', 'cal:2',
+  '{"title":"Dentist","starts_at":"2026-12-25T10:00:00Z","source":"gcal"}') ->> 'reason' = 'source_invalid', 'unknown source still refused');
+select 'calendar_appointments_test ok';
