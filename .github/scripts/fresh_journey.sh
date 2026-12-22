@@ -35,6 +35,9 @@ python3 - "$defs" <<'PY'
 import json, os, sys
 d = {k: os.environ[k] for k in ("ZAD_QA_URL", "ZAD_QA_KEY")}
 d["ZAD_RUN_ID"] = os.environ.get("GITHUB_RUN_ID", "")
+# The app's own chat client reads SUPABASE_URL (ZadEnv); without it the turn
+# fails before any request ("No host specified in URI", run 51168088022).
+d["SUPABASE_URL"], d["SUPABASE_ANON_KEY"] = d["ZAD_QA_URL"], d["ZAD_QA_KEY"]
 json.dump(d, open(sys.argv[1], "w"))
 PY
 
