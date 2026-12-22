@@ -3,9 +3,6 @@ name: Zado Explainer Video Render
 # Cloud-only render for Section 5.7 (<90s Arabic Cartoon Explainer via HyperFrames + Playwright + FFmpeg).
 on:
   workflow_dispatch:
-  push:
-    branches: [ feat/explainer-voice ]
-    paths: [ 'explainer-video/**', '.github/workflows/explainer-video-render.yml' ]
 
 permissions:
   contents: read
