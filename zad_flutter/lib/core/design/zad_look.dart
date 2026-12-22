@@ -1,4 +1,4 @@
-/// «شكل زاد»: the three looks from the Lg9v design; luxe is the default.
+/// «شكل زاد»: the three looks from the Lg9v design; living is the default.
 library;
 
 import 'package:flutter/painting.dart';
@@ -8,15 +8,15 @@ enum ZadLook {
   /// هادي: light and quiet.
   calm,
 
-  /// فاخر: deep green and gold (default).
+  /// فاخر: deep green and gold.
   luxe,
 
-  /// بيت حي: warm cream and orange.
+  /// بيت حي: warm cream and orange, with the house map (default, owner 22/12).
   living,
 }
 
 /// The look a new customer gets.
-const ZadLook kDefaultZadLook = ZadLook.luxe;
+const ZadLook kDefaultZadLook = ZadLook.living;
 
 /// Reads a saved look name; anything unknown falls back to [kDefaultZadLook].
 ZadLook zadLookFromName(String? name) {

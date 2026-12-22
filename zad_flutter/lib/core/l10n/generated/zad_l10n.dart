@@ -28003,6 +28003,101 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'عشان زاد يفكّرك بمواعيدك وينبّهك لو في ميعادين على بعض.'**
   String get permCalendarWhy;
+  /// No description provided for @houseMapNeedSomething.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج حاجة؟'**
+  String get houseMapNeedSomething;
+
+  /// No description provided for @houseMapAllGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get houseMapAllGood;
+
+  /// No description provided for @houseMapMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} ناقص'**
+  String houseMapMissing(int count);
+
+  /// No description provided for @houseMapItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عناصر'**
+  String houseMapItems(int count);
+
+  /// No description provided for @houseMapDoses.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} جرعة'**
+  String houseMapDoses(int count);
+
+  /// No description provided for @houseMapNoDoseNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش جرعة دلوقتي'**
+  String get houseMapNoDoseNow;
+
+  /// No description provided for @houseMapSetBudget.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد الميزانية'**
+  String get houseMapSetBudget;
+
+  /// No description provided for @houseMapRenewals.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} تجديد قريب'**
+  String houseMapRenewals(int count);
+
+  /// No description provided for @houseMapOpenGarage.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الجراج'**
+  String get houseMapOpenGarage;
+
+  /// No description provided for @houseMapOffice.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتب'**
+  String get houseMapOffice;
+
+  /// No description provided for @houseMapLivingRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصالة'**
+  String get houseMapLivingRoom;
+
+  /// No description provided for @houseMapHealth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصحة'**
+  String get houseMapHealth;
+
+  /// No description provided for @houseMapKitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطبخ'**
+  String get houseMapKitchen;
+
+  /// No description provided for @houseMapShopping.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسوق'**
+  String get houseMapShopping;
+
+  /// No description provided for @houseMapGarage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجراج'**
+  String get houseMapGarage;
+
+  /// No description provided for @houseMapGarden.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنينة'**
+  String get houseMapGarden;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

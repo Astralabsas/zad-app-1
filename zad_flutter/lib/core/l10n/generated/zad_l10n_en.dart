@@ -16139,4 +16139,59 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get permCalendarWhy => 'So Zad can remind you of your events and warn you when two overlap.';
+  @override
+  String get houseMapNeedSomething => 'Need something?';
+
+  @override
+  String get houseMapAllGood => 'All good';
+
+  @override
+  String houseMapMissing(int count) {
+    return '$count missing';
+  }
+
+  @override
+  String houseMapItems(int count) {
+    return '$count items';
+  }
+
+  @override
+  String houseMapDoses(int count) {
+    return '$count doses';
+  }
+
+  @override
+  String get houseMapNoDoseNow => 'No dose now';
+
+  @override
+  String get houseMapSetBudget => 'Set budget';
+
+  @override
+  String houseMapRenewals(int count) {
+    return '$count renewals soon';
+  }
+
+  @override
+  String get houseMapOpenGarage => 'Open garage';
+
+  @override
+  String get houseMapOffice => 'Office';
+
+  @override
+  String get houseMapLivingRoom => 'Living room';
+
+  @override
+  String get houseMapHealth => 'Health';
+
+  @override
+  String get houseMapKitchen => 'Kitchen';
+
+  @override
+  String get houseMapShopping => 'Shopping';
+
+  @override
+  String get houseMapGarage => 'Garage';
+
+  @override
+  String get houseMapGarden => 'Garden';
 }

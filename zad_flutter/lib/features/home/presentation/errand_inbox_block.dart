@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:zad/core/design/zad_look.dart';
+import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/data/errand_inbox.dart';
 import 'package:zad/features/home/domain/approval_headroom.dart';
@@ -23,7 +24,7 @@ class ErrandInboxBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(errandInboxProvider).value ?? const <Errand>[];
     if (list.isEmpty) return const SizedBox.shrink();
-    final tokens = zadLookTokens(kDefaultZadLook);
+    final tokens = zadLookTokens(ref.watch(zadLookProvider));
     return Column(
       children: <Widget>[
         for (final e in list)

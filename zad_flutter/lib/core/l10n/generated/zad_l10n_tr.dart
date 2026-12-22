@@ -16138,4 +16138,59 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get permCalendarWhy => 'Zad etkinliklerini hatırlatsın ve iki etkinlik çakışırsa uyarsın diye.';
+  @override
+  String get houseMapNeedSomething => 'Bir şey lazım mı?';
+
+  @override
+  String get houseMapAllGood => 'Her şey yolunda';
+
+  @override
+  String houseMapMissing(int count) {
+    return '$count eksik';
+  }
+
+  @override
+  String houseMapItems(int count) {
+    return '$count öğe';
+  }
+
+  @override
+  String houseMapDoses(int count) {
+    return '$count doz';
+  }
+
+  @override
+  String get houseMapNoDoseNow => 'Şu an doz yok';
+
+  @override
+  String get houseMapSetBudget => 'Bütçe belirle';
+
+  @override
+  String houseMapRenewals(int count) {
+    return '$count yenileme yakında';
+  }
+
+  @override
+  String get houseMapOpenGarage => 'Garajı aç';
+
+  @override
+  String get houseMapOffice => 'Ofis';
+
+  @override
+  String get houseMapLivingRoom => 'Oturma odası';
+
+  @override
+  String get houseMapHealth => 'Sağlık';
+
+  @override
+  String get houseMapKitchen => 'Mutfak';
+
+  @override
+  String get houseMapShopping => 'Alışveriş';
+
+  @override
+  String get houseMapGarage => 'Garaj';
+
+  @override
+  String get houseMapGarden => 'Bahçe';
 }

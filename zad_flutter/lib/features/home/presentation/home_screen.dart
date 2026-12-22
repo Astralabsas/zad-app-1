@@ -24,6 +24,8 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/zad_look.dart';
+import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/period/budget_period.dart';
@@ -48,7 +50,9 @@ import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_tour_button.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
+import 'package:zad/features/home/presentation/interactive_house_map.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
+import 'package:zad/features/home/presentation/look_switcher.dart';
 import 'package:zad/features/home/presentation/metrics_duo.dart';
 import 'package:zad/features/home/presentation/occasion_card.dart';
 import 'package:zad/features/home/presentation/prayer_mode_ask_card.dart';
@@ -273,8 +277,12 @@ class HomeScreen extends ConsumerWidget {
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate(<Widget>[
+              _block(const ZadLookSwitcher()),
               _block(HomeModeSwitcher(mode: mode, onChanged: selectMode)),
-              _block(const HomeGlanceCard()),
+              if (ref.watch(zadLookProvider) == ZadLook.living)
+                _block(InteractiveHouseMap(onAsk: onOpenVoice))
+              else
+                _block(const HomeGlanceCard()),
               if (mode == HomeMode.current) _block(const HomeModeSuggestCard()),
               _block(const PrayerModeAskCard()),
               for (final group in groupOrder) ...groupWidgets[group]!,

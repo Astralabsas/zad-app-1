@@ -23,6 +23,8 @@ import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/design/components/zad_balance_card.dart';
+import 'package:zad/core/design/zad_look.dart';
+import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
@@ -684,7 +686,10 @@ void main() {
   testWidgets('home is a world: noon sky, greeting, money line, empty day', (
     tester,
   ) async {
-    final container = containerWith();
+    // The glance card belongs to the luxe look; living shows the house map.
+    final container = containerWith(
+      extra: <Override>[zadLookProvider.overrideWith(_LuxeLook.new)],
+    );
     addTearDown(container.dispose);
 
     await pumpHome(tester, container);
@@ -1308,4 +1313,9 @@ class _FixedOpens extends ScreenOpensController {
 
   @override
   Map<String, int> build() => opens;
+}
+
+class _LuxeLook extends ZadLookController {
+  @override
+  ZadLook build() => ZadLook.luxe;
 }
