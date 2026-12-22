@@ -2,7 +2,7 @@ name: Build Flutter Debug APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feat/live-house-full-release ]
   workflow_dispatch:
 
 # الـPRs مابتشغّلش الملف ده خالص (فحصها السريع في flutter-pr-check.yml).

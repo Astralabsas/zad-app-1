@@ -20,6 +20,9 @@ import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_scroll_shrink.dart';
 import 'package:zad/core/design/components/zad_trailing_gap.dart';
+import 'package:zad/core/design/components/zad_pressable.dart';
+import 'package:zad/core/design/zad_look.dart';
+import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -48,6 +51,7 @@ import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_tour_button.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
+import 'package:zad/features/home/presentation/interactive_house_map.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
 import 'package:zad/features/home/presentation/metrics_duo.dart';
 import 'package:zad/features/home/presentation/occasion_card.dart';
@@ -273,8 +277,12 @@ class HomeScreen extends ConsumerWidget {
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate(<Widget>[
+              _block(_TopLookSwitcher(onOpenVoice: onOpenVoice)),
               _block(HomeModeSwitcher(mode: mode, onChanged: selectMode)),
-              _block(const HomeGlanceCard()),
+              if (ref.watch(zadLookProvider) == ZadLook.living)
+                _block(InteractiveHouseMap(onAsk: onOpenVoice))
+              else
+                _block(const HomeGlanceCard()),
               if (mode == HomeMode.current) _block(const HomeModeSuggestCard()),
               _block(const PrayerModeAskCard()),
               for (final group in groupOrder) ...groupWidgets[group]!,
@@ -442,6 +450,67 @@ HomeDayPhase homeDayPhaseNow(WidgetRef ref) {
 }
 
 /// «عوالمك»: the sections, drawn per world.
+/// Top-level look switcher (outside settings) with immediate save.
+class _TopLookSwitcher extends ConsumerWidget {
+  const _TopLookSwitcher({this.onOpenVoice});
+
+  final VoidCallback? onOpenVoice;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(zadLookProvider);
+    String label(ZadLook look) => switch (look) {
+          ZadLook.calm => 'هادي',
+          ZadLook.luxe => 'فاخر',
+          ZadLook.living => 'بيت حي',
+        };
+    return Container(
+      key: const ValueKey<String>('top-look-switcher'),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: ZadColors.surface,
+        borderRadius: BorderRadius.circular(ZadRadii.pill),
+        border: Border.all(color: ZadColors.outline),
+      ),
+      child: Row(
+        children: <Widget>[
+          for (final look in ZadLook.values)
+            Expanded(
+              child: ZadPressable(
+                key: ValueKey<String>('top-look-${look.name}'),
+                onPressed: () => ref.read(zadLookProvider.notifier).set(look),
+                haptic: false,
+                semanticLabel: label(look),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  constraints: const BoxConstraints(minHeight: 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: selected == look
+                        ? ZadColors.forestEmerald
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(ZadRadii.pill),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    label(look),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZadType.labelMedium.copyWith(
+                      color: selected == look ? Colors.white : ZadColors.inkMuted,
+                      fontWeight:
+                          selected == look ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _WorldsCard extends StatelessWidget {
   const new();
 

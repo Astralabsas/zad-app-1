@@ -26,6 +26,8 @@ import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
 import 'package:zad/features/home/presentation/home_needs.dart';
+import 'package:zad/features/home/presentation/interactive_house_map.dart';
+
 import 'package:zad/features/home/presentation/home_picks_strip.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_shein_strip.dart';
@@ -109,6 +111,7 @@ class TodayPage extends ConsumerWidget {
           128,
         ),
         children: <Widget>[
+          _block(const _TodayLookSwitcher()),
           _block(
             Row(
               children: <Widget>[
@@ -143,6 +146,8 @@ class TodayPage extends ConsumerWidget {
               ],
             ),
           ),
+          if (ref.watch(zadLookProvider) == ZadLook.living)
+            _block(InteractiveHouseMap(onAsk: onZadoTap)),
           _block(const HomeOfflineBanner()),
           _block(const HomeNowCard()),
           _block(const HomeFigures()),
@@ -325,6 +330,64 @@ class HomeFigures extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Top-level look switcher (outside settings) with immediate save.
+class _TodayLookSwitcher extends ConsumerWidget {
+  const _TodayLookSwitcher();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(zadLookProvider);
+    String label(ZadLook look) => switch (look) {
+          ZadLook.calm => 'هادي',
+          ZadLook.luxe => 'فاخر',
+          ZadLook.living => 'بيت حي',
+        };
+    return Container(
+      key: const ValueKey<String>('today-look-switcher'),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: ZadColors.surface,
+        borderRadius: BorderRadius.circular(ZadRadii.pill),
+        border: Border.all(color: ZadColors.outline),
+      ),
+      child: Row(
+        children: <Widget>[
+          for (final look in ZadLook.values)
+            Expanded(
+              child: InkWell(
+                key: ValueKey<String>('today-look-${look.name}'),
+                borderRadius: BorderRadius.circular(ZadRadii.pill),
+                onTap: () => ref.read(zadLookProvider.notifier).set(look),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  constraints: const BoxConstraints(minHeight: 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: selected == look
+                        ? ZadColors.forestEmerald
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(ZadRadii.pill),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    label(look),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZadType.labelMedium.copyWith(
+                      color: selected == look ? Colors.white : ZadColors.inkMuted,
+                      fontWeight:
+                          selected == look ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
