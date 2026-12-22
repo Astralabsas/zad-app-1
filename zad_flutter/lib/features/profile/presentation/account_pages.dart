@@ -231,6 +231,10 @@ class PrivacyAccountPage extends ConsumerWidget {
   }
 }
 
+/// Opens «تعرّف على زاد».
+Future<void> showKnowZad(BuildContext context) => Navigator.of(context)
+    .push<void>(MaterialPageRoute<void>(builder: (_) => const KnowZadPage()));
+
 /// تعرّف على زاد: the video, the tour, help.
 class KnowZadPage extends ConsumerWidget {
   /// Creates the page.

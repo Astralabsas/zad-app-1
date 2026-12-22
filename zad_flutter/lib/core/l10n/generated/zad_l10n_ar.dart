@@ -16472,6 +16472,9 @@ class ZadL10nAr extends ZadL10n {
   String get sectionGroupZad => 'زاد وحسابي';
 
   @override
+  String get sectionBankLink => 'ربط البنك';
+
+  @override
   String get pantryStarterShelf => 'أو صوّر رف المطبخ';
 
   @override

@@ -207,6 +207,11 @@ String _privateSpace(ZadL10n l) => l.psTitle;
 String _agentLog(ZadL10n l) => l.brainCardLogTitle;
 String _memory(ZadL10n l) => l.brainCardMemoryTitle;
 String _look(ZadL10n l) => l.zadLookTitle;
+String _proposals(ZadL10n l) => l.proposalsTitle;
+String _bankLink(ZadL10n l) => l.sectionBankLink;
+String _pattern(ZadL10n l) => l.patternTitle;
+String _healthContext(ZadL10n l) => l.hcTitle;
+String _knowZad(ZadL10n l) => l.acctKnow;
 
 /// The sections, in Kotlin's order (`zadAppSections`, ZadSectionsGrid.kt) —
 /// the same fifteen, with the same Material glyphs and accents. «نصايح زاد»
@@ -556,6 +561,59 @@ final List<ZadSection> zadSections = <ZadSection>[
     onHome: false,
     open: _openLook,
   ),
+  // Screens that were built with no door, or one too far away (audit).
+  ZadSection(
+    id: 'proposals',
+    icon: Icons.fact_check_outlined,
+    label: _proposals,
+    accent: ZadSectionAccent.amber,
+    group: ZadSectionGroup.money,
+    art: ZadIconArt.bell,
+    onHome: false,
+    visibleWhen: _notChild,
+    open: ZadScreens.showProposalsScreen,
+  ),
+  ZadSection(
+    id: 'bank_link',
+    icon: Icons.account_balance,
+    label: _bankLink,
+    accent: ZadSectionAccent.blue,
+    group: ZadSectionGroup.money,
+    art: ZadIconArt.coin,
+    onHome: false,
+    visibleWhen: _notChild,
+    open: ZadScreens.showBankAccessGuide,
+  ),
+  ZadSection(
+    id: 'pattern',
+    icon: Icons.donut_large,
+    label: _pattern,
+    accent: ZadSectionAccent.brown,
+    group: ZadSectionGroup.money,
+    art: ZadIconArt.pot,
+    onHome: false,
+    open: ZadScreens.showConsumptionPatternScreen,
+  ),
+  ZadSection(
+    id: 'health_context',
+    icon: Icons.favorite,
+    label: _healthContext,
+    accent: ZadSectionAccent.rose,
+    group: ZadSectionGroup.health,
+    art: ZadIconArt.heart,
+    onHome: false,
+    open: ZadScreens.showHealthContextScreen,
+  ),
+  ZadSection(
+    id: 'know_zad',
+    icon: Icons.play_circle_outline,
+    label: _knowZad,
+    accent: ZadSectionAccent.green,
+    group: ZadSectionGroup.zad,
+    art: ZadIconArt.sprout,
+    onHome: false,
+    open: ZadScreens.showKnowZad,
+  ),
 ];
 
 /// The evening rule of the «اقفل يومك» card: from [kCloseDayFromHour] until
@@ -616,6 +674,10 @@ class _CloseDayDoorState extends ConsumerState<_CloseDayDoor> {
 }
 
 bool _adultOnly(WidgetRef ref) => ref.watch(privateSpaceAllowedProvider);
+
+/// Bank operations are never a child's, as Home's waiting block.
+bool _notChild(WidgetRef ref) =>
+    !ref.watch(isChildRoleProvider) && !ref.watch(kidsModeActiveProvider);
 
 bool _vaultOn(WidgetRef ref) =>
     ref.watch(familyVaultAvailableProvider).value ?? false;

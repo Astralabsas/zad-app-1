@@ -163,6 +163,8 @@ class _HealthState extends ConsumerState<HealthContextScreen> {
   }
 
   void _go(int page) {
+    // No pages yet while the read is running or after it failed.
+    if (!_pages.hasClients) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       _pages.jumpToPage(page);
     } else {

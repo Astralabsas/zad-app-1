@@ -27680,6 +27680,12 @@ abstract class ZadL10n {
   /// **'زاد وحسابي'**
   String get sectionGroupZad;
 
+  /// Tile on «كل الأقسام» that opens the bank-reading guide.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط البنك'**
+  String get sectionBankLink;
+
   /// Link on the empty pantry card that opens the shelf photo sheet
   ///
   /// In ar, this message translates to:
