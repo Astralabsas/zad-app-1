@@ -17,6 +17,7 @@ import 'package:zad/features/budget/domain/category_budgets.dart';
 import 'package:zad/features/budget/presentation/budget_available_card.dart';
 import 'package:zad/features/budget/presentation/budget_category_dialogs.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/transactions/presentation/category_label.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
@@ -155,7 +156,7 @@ class _Row extends StatelessWidget {
     final color = budgetToneColor(budgetTone(line));
     return Semantics(
       button: true,
-      label: line.category,
+      label: categoryLabel(context.l10n, line.category),
       child: InkWell(
         onTap: onEdit,
         child: Row(

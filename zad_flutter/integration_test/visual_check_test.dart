@@ -35,7 +35,9 @@ void main() {
     await initializeDateFormatting('ar');
     await initializeDateFormatting('en');
     await initializeDateFormatting('tr');
-    await harness.open();
+    // The default only when the run names no language.
+    // ignore: avoid_redundant_argument_values
+    await harness.open(currency: _language == 'ar' ? null : 'EGP');
   });
 
   Future<void> shot(String name) async {

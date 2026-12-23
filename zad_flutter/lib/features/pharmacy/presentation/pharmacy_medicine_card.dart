@@ -22,6 +22,7 @@ import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
+import 'package:zad/shared/pharmacy/presentation/medicine_unit_label.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
@@ -87,7 +88,7 @@ class MedicineCard extends ConsumerWidget {
         ? l.phExpiredAgo(-d)
         : expiringSoon
         ? l.phExpiresIn(d)
-        : l.phRemaining(remaining, medicine.unit ?? '').trim();
+        : l.phRemaining(remaining, medicineUnitLabel(l, medicine.unit)).trim();
     final invalid =
         medicine.hasUnreadableDoseTime || medicine.serverSaysInvalidDoseTime;
     final dosage = medicine.dosage;

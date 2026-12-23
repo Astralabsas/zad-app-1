@@ -11,6 +11,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/home/presentation/travel_banner.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/trip/domain/trip_summary.dart';
@@ -125,7 +126,7 @@ class _TripCardSlotState extends ConsumerState<TripCardSlot> {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final left = s.remainingTrip;
-    final sym = trip.currencySymbol;
+    final sym = context.currencyOf(trip);
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: InkWell(
@@ -142,7 +143,7 @@ class _TripCardSlotState extends ConsumerState<TripCardSlot> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                '${trip.flag} ${l10n.tripTitle(trip.nameAr)}',
+                '${trip.flag} ${l10n.tripTitle(l10n.marketName(trip.country))}',
                 style: ZadType.bodySmall.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),

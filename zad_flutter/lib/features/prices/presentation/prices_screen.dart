@@ -32,6 +32,7 @@ import 'package:zad/features/prices/application/prices_controller.dart';
 import 'package:zad/features/prices/presentation/prices_world_scene.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market_examples.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/prices/domain/prices.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -172,11 +173,9 @@ class _PriceReportFormState extends ConsumerState<PriceReportForm> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final symbol =
-        ref
-            .watch(pricesControllerProvider.select((v) => v.market))
-            ?.currencySymbol ??
-        '';
+    final symbol = context.currencyOf(
+      ref.watch(pricesControllerProvider.select((v) => v.market)),
+    );
     const labelStyle = TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w600,
@@ -712,7 +711,7 @@ class _CheapestNearYou extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final rows = view.rows;
-    final symbol = view.market?.currencySymbol ?? '';
+    final symbol = context.currencyOf(view.market);
     final hasRows = view.snapshot != null && rows.isNotEmpty;
 
     final Widget body;

@@ -31,6 +31,7 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/market_gate_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -799,7 +800,10 @@ class _RegionalSheet extends ConsumerWidget {
           Text(
             current == null
                 ? '—'
-                : '${current.currencySymbol} (${current.currency})',
+                : <String>{
+                    context.currencyOf(current),
+                    current.currency,
+                  }.join(' · '),
             style: ZadType.headlineMedium.copyWith(color: ZadColors.green700),
           ),
           const SizedBox(height: ZadSpacing.xs),
@@ -834,11 +838,11 @@ class _RegionalSheet extends ConsumerWidget {
         ),
         content: Text(
           <String>[
-            context.l10n.prfCurrencyWillBe(to.currencySymbol, to.currency),
+            context.l10n.prfCurrencyWillBe(context.currencyOf(to), to.currency),
             if (limit > 0 && converted != null)
               context.l10n.prfLimitConverted(
-                '${limit.asMoney} ${from!.currencySymbol}',
-                '$converted ${to.currencySymbol}',
+                '${limit.asMoney} ${context.currencyOf(from)}',
+                '$converted ${context.currencyOf(to)}',
               )
             else if (limit > 0)
               context.l10n.prfNoRate,

@@ -12,6 +12,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/statement/domain/statement_import.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
+import 'package:zad/shared/transactions/presentation/category_label.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
 String _money(double v) => NumberFormat('#,##0.##', 'en').format(v);
@@ -120,7 +121,7 @@ class StatementRowCard extends StatelessWidget {
                   row.hasError || date == null
                       ? context.l10n.statementRowUnreadable
                       : '${DateFormat('yyyy-MM-dd', 'en').format(date)} · '
-                            '${row.category}',
+                            '${categoryLabel(context.l10n, row.category)}',
                   style: ZadType.labelSmall.copyWith(
                     color: row.hasError
                         ? ZadColors.terracottaRust

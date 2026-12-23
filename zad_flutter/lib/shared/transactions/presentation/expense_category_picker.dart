@@ -7,7 +7,9 @@ library;
 import 'package:flutter/material.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/transactions/domain/expense_categories.dart';
+import 'package:zad/shared/transactions/presentation/category_label.dart';
 
 /// The chips. [value] null = nothing chosen yet.
 class ExpenseCategoryPicker extends StatelessWidget {
@@ -29,7 +31,10 @@ class ExpenseCategoryPicker extends StatelessWidget {
         ChoiceChip(
           selected: value == c,
           onSelected: (_) => onChanged(c),
-          label: Text(c, style: ZadType.labelMedium),
+          label: Text(
+            categoryLabel(context.l10n, c),
+            style: ZadType.labelMedium,
+          ),
           materialTapTargetSize: MaterialTapTargetSize.padded,
         ),
     ],

@@ -28375,6 +28375,414 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماتمسحتش. جرّب تاني.'**
   String get itemPrefClearFailed;
+
+  /// Shared name: Groceries
+  ///
+  /// In ar, this message translates to:
+  /// **'البقالة'**
+  String get txCatGrocery;
+
+  /// Shared name: Restaurants
+  ///
+  /// In ar, this message translates to:
+  /// **'المطاعم'**
+  String get txCatRestaurants;
+
+  /// Shared name: Transport
+  ///
+  /// In ar, this message translates to:
+  /// **'المواصلات'**
+  String get txCatTransport;
+
+  /// Shared name: Fuel
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقود'**
+  String get txCatFuel;
+
+  /// Shared name: Bills
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير'**
+  String get txCatBills;
+
+  /// Shared name: Subscriptions
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراكات'**
+  String get txCatSubscriptions;
+
+  /// Shared name: Health
+  ///
+  /// In ar, this message translates to:
+  /// **'الرعاية الصحية'**
+  String get txCatHealth;
+
+  /// Shared name: Education
+  ///
+  /// In ar, this message translates to:
+  /// **'التعليم'**
+  String get txCatEducation;
+
+  /// Shared name: Entertainment
+  ///
+  /// In ar, this message translates to:
+  /// **'الترفيه'**
+  String get txCatFun;
+
+  /// Shared name: Clothes
+  ///
+  /// In ar, this message translates to:
+  /// **'الملابس'**
+  String get txCatClothes;
+
+  /// Shared name: Installments
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقساط'**
+  String get txCatInstallments;
+
+  /// Shared name: Other
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get txCatOther;
+
+  /// Shared name: Income
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل'**
+  String get txCatIncome;
+
+  /// Shared name: tablet
+  ///
+  /// In ar, this message translates to:
+  /// **'قرص'**
+  String get phUnitTablet;
+
+  /// Shared name: capsule
+  ///
+  /// In ar, this message translates to:
+  /// **'كبسولة'**
+  String get phUnitCapsule;
+
+  /// Shared name: ml
+  ///
+  /// In ar, this message translates to:
+  /// **'مل'**
+  String get phUnitMl;
+
+  /// Shared name: spray
+  ///
+  /// In ar, this message translates to:
+  /// **'بخاخ'**
+  String get phUnitSpray;
+
+  /// Shared name: drop
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة'**
+  String get phUnitDrop;
+
+  /// Shared name: cream
+  ///
+  /// In ar, this message translates to:
+  /// **'دهان'**
+  String get phUnitCream;
+
+  /// Shared name: sachet
+  ///
+  /// In ar, this message translates to:
+  /// **'كيس'**
+  String get phUnitSachet;
+
+  /// Shared name: ampoule
+  ///
+  /// In ar, this message translates to:
+  /// **'أمبول'**
+  String get phUnitAmpoule;
+
+  /// Shared name: box
+  ///
+  /// In ar, this message translates to:
+  /// **'علبة'**
+  String get phUnitBox;
+
+  /// Shared name: Seed
+  ///
+  /// In ar, this message translates to:
+  /// **'بذرة'**
+  String get petStageSeed;
+
+  /// Shared name: Sprout
+  ///
+  /// In ar, this message translates to:
+  /// **'بُرعم'**
+  String get petStageSprout;
+
+  /// Shared name: Little one
+  ///
+  /// In ar, this message translates to:
+  /// **'صغيّر'**
+  String get petStageLittle;
+
+  /// Shared name: Companion
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيق'**
+  String get petStageCompanion;
+
+  /// Shared name: Sage
+  ///
+  /// In ar, this message translates to:
+  /// **'حكيم'**
+  String get petStageSage;
+
+  /// Shared name: Still in its shell, with big eyes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه في قشرته، وعينيه كبيرة.'**
+  String get petStageSeedLine;
+
+  /// Shared name: Out of the shell, with two little hands.
+  ///
+  /// In ar, this message translates to:
+  /// **'خرج من القشرة وطلع له إيدين.'**
+  String get petStageSproutLine;
+
+  /// Shared name: It has feet now and can wear everything.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلع له رجلين، وبقى يلبس كل حاجة.'**
+  String get petStageLittleLine;
+
+  /// Shared name: A soft light around it, and it dances when you are happy.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالة نور حواليه، وبيرقص لما تفرح.'**
+  String get petStageCompanionLine;
+
+  /// Shared name: A gold halo, with stars circling it.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالة دهب ونجوم بتلف حواليه.'**
+  String get petStageSageLine;
+
+  /// Shared name: calm
+  ///
+  /// In ar, this message translates to:
+  /// **'هادئ'**
+  String get petMoodIdle;
+
+  /// Shared name: listening
+  ///
+  /// In ar, this message translates to:
+  /// **'بيسمع'**
+  String get petMoodListening;
+
+  /// Shared name: thinking
+  ///
+  /// In ar, this message translates to:
+  /// **'بيفكر'**
+  String get petMoodFocused;
+
+  /// Shared name: speaking
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتكلم'**
+  String get petMoodSpeaking;
+
+  /// Shared name: happy
+  ///
+  /// In ar, this message translates to:
+  /// **'مبسوط'**
+  String get petMoodHappy;
+
+  /// Shared name: alert
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه'**
+  String get petMoodAlert;
+
+  /// Shared name: celebrating
+  ///
+  /// In ar, this message translates to:
+  /// **'بيحتفل'**
+  String get petMoodCelebrating;
+
+  /// Shared name: sad
+  ///
+  /// In ar, this message translates to:
+  /// **'زعلان'**
+  String get petMoodSad;
+
+  /// Shared name: hungry
+  ///
+  /// In ar, this message translates to:
+  /// **'جعان'**
+  String get petMoodHungry;
+
+  /// Shared name: thirsty
+  ///
+  /// In ar, this message translates to:
+  /// **'عطشان'**
+  String get petMoodThirsty;
+
+  /// Shared name: sleepy
+  ///
+  /// In ar, this message translates to:
+  /// **'نعسان'**
+  String get petMoodSleepy;
+
+  /// Shared name: Saved ✓ but I am already full
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجّل ✓ بس أنا شبعان خلاص'**
+  String get petLoggedFull;
+
+  /// Shared name: Saved ✓ Yum!
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجّل ✓ يمّ يمّ!'**
+  String get petLoggedYum;
+
+  /// Shared name: {name} — {mood}. Tap to feed it and give it water
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} — {mood}. اضغط علشان تأكّله وتسقيه'**
+  String petCareSemantics(String name, String mood);
+
+  /// Shared name: {n, plural, =1{1 day of care} other{{n} days of care}}
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{يوم رعاية} =2{يومين رعاية} few{{n} أيام رعاية} other{{n} يوم رعاية}}'**
+  String petCareStreak(int n);
+
+  /// Shared name: Food
+  ///
+  /// In ar, this message translates to:
+  /// **'الشبع'**
+  String get petMeterFood;
+
+  /// Shared name: Water
+  ///
+  /// In ar, this message translates to:
+  /// **'الريّ'**
+  String get petMeterWater;
+
+  /// Shared name: Happiness
+  ///
+  /// In ar, this message translates to:
+  /// **'السعادة'**
+  String get petMeterJoy;
+
+  /// Shared name: Tap {name} to pat it
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على {name} علشان تدلّعه'**
+  String petPatHint(String name);
+
+  /// Shared name: Feed
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّله'**
+  String get petFeed;
+
+  /// Shared name: Give water
+  ///
+  /// In ar, this message translates to:
+  /// **'اسقيه'**
+  String get petWater;
+
+  /// Shared name: Companion studio
+  ///
+  /// In ar, this message translates to:
+  /// **'استوديو الرفيق'**
+  String get petStudio;
+
+  /// Shared name: I missed you!
+  ///
+  /// In ar, this message translates to:
+  /// **'وحشتني!'**
+  String get petMissedYou;
+
+  /// Shared name: {name} was asleep, waiting for you…
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} كان نايم مستنيك…'**
+  String petWasAsleep(String name);
+
+  /// Shared name: I brought you {n} seeds for coming back. Let’s go on together!
+  ///
+  /// In ar, this message translates to:
+  /// **'جبت لك {n} بذرة هدية رجوعك. يلا نكمّل سوا!'**
+  String petWelcomeSeeds(int n);
+
+  /// Shared name: Let’s go on together!
+  ///
+  /// In ar, this message translates to:
+  /// **'يلا نكمّل سوا!'**
+  String get petGoOn;
+
+  /// Shared name: You were away {n} days, so it fell asleep under the blanket. Tap it to wake it.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقالك {n} أيام مش هنا، فنام تحت البطانية. دوس عليه يصحى.'**
+  String petAwayDays(int n);
+
+  /// Shared name: Tap it to wake it.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوس عليه يصحى.'**
+  String get petTapWake;
+
+  /// Shared name: Let’s go
+  ///
+  /// In ar, this message translates to:
+  /// **'يلا بينا'**
+  String get petLetsGo;
+
+  /// Shared name: Wake it
+  ///
+  /// In ar, this message translates to:
+  /// **'صحّيه'**
+  String get petWakeUp;
+
+  /// Shared name: {name} grew! Now: {stage}
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} كبر! بقى {stage}'**
+  String petGrew(String name, String stage);
+
+  /// Shared name: {name} is changing…
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} بيتحوّل…'**
+  String petChanging(String name);
+
+  /// Shared name: Level {n}!
+  ///
+  /// In ar, this message translates to:
+  /// **'لفل {n}!'**
+  String petLevel(int n);
+
+  /// Shared name: Wait… something is happening!
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى… فيه حاجة بتحصل!'**
+  String get petWait;
+
+  /// Shared name: Everything you logged helped {name} grow.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل حاجة سجّلتها كبّرت {name}.'**
+  String petLevelBody(String name);
+
+  /// Shared name: Wonderful!
+  ///
+  /// In ar, this message translates to:
+  /// **'يا سلام!'**
+  String get petWow;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -34,6 +34,7 @@ import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/companion/domain/pet_meal.dart';
 import 'package:zad/shared/companion/domain/pet_stories.dart';
+import 'package:zad/shared/companion/presentation/companion_text.dart';
 import 'package:zad/shared/companion/presentation/go_bubble.dart';
 import 'package:zad/shared/companion/presentation/pet_ball_game.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
@@ -59,8 +60,8 @@ CompanionState petMood(WidgetRef ref, PetCare care, DateTime now) {
   return care.mood(now, hour: petWallClock(zone, now).hour);
 }
 
-String _petName(WidgetRef ref) =>
-    ref.watch(companionProvider).value?.persona.name ?? 'زادو';
+String _petName(BuildContext context, WidgetRef ref) =>
+    companionName(context.l10n, ref.watch(companionProvider).value?.persona);
 
 /// The badge a need wears over the head; null without one (sleepy has Zs).
 ZadAnimKind? _needBadge(CompanionState mood) => switch (mood) {
@@ -313,7 +314,10 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
       PetLines.forMood(
         context.l10n,
         mood,
-        name: ref.read(companionProvider).value?.persona.name ?? 'زادو',
+        name: companionName(
+          context.l10n,
+          ref.read(companionProvider).value?.persona,
+        ),
         loggedToday: true,
       ),
     );
@@ -448,7 +452,10 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
       PetLines.forMood(
         context.l10n,
         mood,
-        name: ref.read(companionProvider).value?.persona.name ?? 'زادو',
+        name: companionName(
+          context.l10n,
+          ref.read(companionProvider).value?.persona,
+        ),
         loggedToday: true,
       ),
     );
@@ -481,7 +488,7 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     if (care == null) return const SizedBox.shrink();
     final mood = petMood(ref, care, ref.watch(petClockProvider)());
     final badge = _needBadge(mood);
-    final name = _petName(ref);
+    final name = _petName(context, ref);
     return CompositedTransformTarget(
       link: _link,
       child: OverlayPortal(
@@ -553,8 +560,8 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     _hop.forward(from: 0);
     _say(
       outcome == PetCareOutcome.full
-          ? 'اتسجّل ✓ بس أنا شبعان خلاص'
-          : 'اتسجّل ✓ يمّ يمّ!',
+          ? context.l10n.petLoggedFull
+          : context.l10n.petLoggedYum,
     );
   }
 
@@ -564,7 +571,10 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
   Widget _body(CompanionState mood, ZadAnimKind? badge, String name) =>
       Semantics(
         button: true,
-        label: '$name — ${mood.description}. اضغط علشان تأكّله وتسقيه',
+        label: context.l10n.petCareSemantics(
+          name,
+          companionMoodText(context.l10n, mood),
+        ),
         excludeSemantics: true,
         child: SizedBox.square(
           dimension: widget.size,
@@ -976,8 +986,9 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                           // Two knocks: twice up against the glass.
                           final knock = _hiding
                               ? 0.0
-                              : math.max(0, math.sin(t * math.pi * 4))
-                                  .toDouble();
+                              : math
+                                    .max(0, math.sin(t * math.pi * 4))
+                                    .toDouble();
                           // Out past the nearer side, a beat, and back.
                           final gone = _hiding
                               ? (math.min(t, 1 - t) / 0.35).clamp(0.0, 1.0)
@@ -1307,7 +1318,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
     if (care == null) return const SizedBox.shrink();
     final now = ref.watch(petClockProvider)();
     final mood = petMood(ref, care, now);
-    final name = _petName(ref);
+    final name = _petName(context, ref);
     final logged = ref.watch(companionProvider).value?.missions.logged ?? true;
     final line = _line ??= PetLines.forMood(
       context.l10n,
@@ -1359,7 +1370,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                       const ZadAnimIcon(ZadAnimKind.fire, size: 18),
                       const SizedBox(width: ZadSpacing.xs),
                       Text(
-                        '${care.careStreak} يوم رعاية',
+                        context.l10n.petCareStreak(care.careStreak),
                         style: ZadType.labelLarge.copyWith(
                           color: ZadColors.mustardOchre,
                           fontWeight: FontWeight.w700,
@@ -1379,7 +1390,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                 children: <Widget>[
                   Semantics(
                     button: true,
-                    label: 'دلّع $name',
+                    label: context.l10n.compPet(name),
                     child: CompanionOrb(
                       key: const ValueKey<String>('pet-care-orb'),
                       state: _reaction ?? mood,
@@ -1420,27 +1431,27 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
             const SizedBox(height: ZadSpacing.md),
             _Meter(
               kind: ZadAnimKind.apple,
-              label: 'الشبع',
+              label: context.l10n.petMeterFood,
               value: care.fullness(now),
               color: CompanionState.hungry.deep,
             ),
             const SizedBox(height: ZadSpacing.sm),
             _Meter(
               kind: ZadAnimKind.water,
-              label: 'الريّ',
+              label: context.l10n.petMeterWater,
               value: care.hydration(now),
               color: CompanionState.thirsty.deep,
             ),
             const SizedBox(height: ZadSpacing.sm),
             _Meter(
               kind: ZadAnimKind.heart,
-              label: 'السعادة',
+              label: context.l10n.petMeterJoy,
               value: care.joy(now),
               color: ZadColors.forestEmerald,
             ),
             const SizedBox(height: ZadSpacing.xs),
             Text(
-              'اضغط على $name علشان تدلّعه',
+              context.l10n.petPatHint(name),
               textAlign: TextAlign.center,
               style: ZadType.labelSmall.copyWith(color: ZadColors.textTertiary),
             ),
@@ -1455,7 +1466,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                       minimumSize: const Size.fromHeight(52),
                       backgroundColor: CompanionState.hungry.deep,
                     ),
-                    child: const _IconLabel(ZadAnimKind.apple, 'أكّله'),
+                    child: _IconLabel(ZadAnimKind.apple, context.l10n.petFeed),
                   ),
                 ),
                 const SizedBox(width: ZadSpacing.md),
@@ -1467,7 +1478,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                       minimumSize: const Size.fromHeight(52),
                       backgroundColor: CompanionState.thirsty.deep,
                     ),
-                    child: const _IconLabel(ZadAnimKind.water, 'اسقيه'),
+                    child: _IconLabel(ZadAnimKind.water, context.l10n.petWater),
                   ),
                 ),
               ],
@@ -1509,7 +1520,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                 nav.pop();
                 unawaited(ZadScreens.showCompanionStudio(host));
               },
-              child: const _IconLabel(ZadAnimKind.sparkle, 'استوديو الرفيق'),
+              child: _IconLabel(ZadAnimKind.sparkle, context.l10n.petStudio),
             ),
           ],
         ),

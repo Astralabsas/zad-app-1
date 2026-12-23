@@ -28,6 +28,7 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/proposals/application/proposals_controller.dart';
 import 'package:zad/shared/proposals/domain/transaction_proposal.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
@@ -412,7 +413,7 @@ class ProposalCard extends ConsumerWidget {
     final country = ref.watch(settingsRepositoryProvider).cached()?.country;
     final currency = (proposal.currency?.trim().isNotEmpty ?? false)
         ? proposal.currency!
-        : marketFor(country)?.currencySymbol ?? '';
+        : context.currencyOf(marketFor(country));
     final decimals = proposal.currency == null
         ? 2
         : moneyDecimals(proposal.currency);

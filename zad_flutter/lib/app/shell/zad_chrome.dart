@@ -24,6 +24,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
+import 'package:zad/shared/companion/presentation/companion_text.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -1569,7 +1570,7 @@ class _CompanionHeader extends ConsumerWidget {
                             status == null
                                 ? context.l10n.drawerCompanion
                                 : context.l10n.shellCompanionTag(
-                                    status.persona.name,
+                                    companionName(context.l10n, status.persona),
                                     status.level,
                                   ),
                             style: ZadType.labelMedium.copyWith(

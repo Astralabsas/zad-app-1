@@ -6,7 +6,9 @@ library;
 import 'package:flutter/material.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 
 /// The picker.
 class MarketPickerGrid extends StatefulWidget {
@@ -117,7 +119,7 @@ class _MarketPickerGridState extends State<MarketPickerGrid> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            m.nameAr,
+                            context.l10n.marketName(m.country),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: ZadType.labelMedium.copyWith(
@@ -128,7 +130,7 @@ class _MarketPickerGridState extends State<MarketPickerGrid> {
                             ),
                           ),
                           Text(
-                            m.currencySymbol,
+                            context.currencyOf(m),
                             style: ZadType.labelSmall.copyWith(
                               color: scheme.onSurfaceVariant,
                             ),

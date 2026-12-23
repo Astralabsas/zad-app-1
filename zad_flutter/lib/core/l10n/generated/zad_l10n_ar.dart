@@ -16381,6 +16381,238 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get itemPrefClearFailed => 'ماتمسحتش. جرّب تاني.';
+
+  @override
+  String get txCatGrocery => 'البقالة';
+
+  @override
+  String get txCatRestaurants => 'المطاعم';
+
+  @override
+  String get txCatTransport => 'المواصلات';
+
+  @override
+  String get txCatFuel => 'الوقود';
+
+  @override
+  String get txCatBills => 'الفواتير';
+
+  @override
+  String get txCatSubscriptions => 'الاشتراكات';
+
+  @override
+  String get txCatHealth => 'الرعاية الصحية';
+
+  @override
+  String get txCatEducation => 'التعليم';
+
+  @override
+  String get txCatFun => 'الترفيه';
+
+  @override
+  String get txCatClothes => 'الملابس';
+
+  @override
+  String get txCatInstallments => 'الأقساط';
+
+  @override
+  String get txCatOther => 'أخرى';
+
+  @override
+  String get txCatIncome => 'دخل';
+
+  @override
+  String get phUnitTablet => 'قرص';
+
+  @override
+  String get phUnitCapsule => 'كبسولة';
+
+  @override
+  String get phUnitMl => 'مل';
+
+  @override
+  String get phUnitSpray => 'بخاخ';
+
+  @override
+  String get phUnitDrop => 'نقطة';
+
+  @override
+  String get phUnitCream => 'دهان';
+
+  @override
+  String get phUnitSachet => 'كيس';
+
+  @override
+  String get phUnitAmpoule => 'أمبول';
+
+  @override
+  String get phUnitBox => 'علبة';
+
+  @override
+  String get petStageSeed => 'بذرة';
+
+  @override
+  String get petStageSprout => 'بُرعم';
+
+  @override
+  String get petStageLittle => 'صغيّر';
+
+  @override
+  String get petStageCompanion => 'رفيق';
+
+  @override
+  String get petStageSage => 'حكيم';
+
+  @override
+  String get petStageSeedLine => 'لسه في قشرته، وعينيه كبيرة.';
+
+  @override
+  String get petStageSproutLine => 'خرج من القشرة وطلع له إيدين.';
+
+  @override
+  String get petStageLittleLine => 'طلع له رجلين، وبقى يلبس كل حاجة.';
+
+  @override
+  String get petStageCompanionLine => 'هالة نور حواليه، وبيرقص لما تفرح.';
+
+  @override
+  String get petStageSageLine => 'هالة دهب ونجوم بتلف حواليه.';
+
+  @override
+  String get petMoodIdle => 'هادئ';
+
+  @override
+  String get petMoodListening => 'بيسمع';
+
+  @override
+  String get petMoodFocused => 'بيفكر';
+
+  @override
+  String get petMoodSpeaking => 'بيتكلم';
+
+  @override
+  String get petMoodHappy => 'مبسوط';
+
+  @override
+  String get petMoodAlert => 'تنبيه';
+
+  @override
+  String get petMoodCelebrating => 'بيحتفل';
+
+  @override
+  String get petMoodSad => 'زعلان';
+
+  @override
+  String get petMoodHungry => 'جعان';
+
+  @override
+  String get petMoodThirsty => 'عطشان';
+
+  @override
+  String get petMoodSleepy => 'نعسان';
+
+  @override
+  String get petLoggedFull => 'اتسجّل ✓ بس أنا شبعان خلاص';
+
+  @override
+  String get petLoggedYum => 'اتسجّل ✓ يمّ يمّ!';
+
+  @override
+  String petCareSemantics(String name, String mood) {
+    return '$name — $mood. اضغط علشان تأكّله وتسقيه';
+  }
+
+  @override
+  String petCareStreak(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n يوم رعاية',
+      few: '$n أيام رعاية',
+      two: 'يومين رعاية',
+      one: 'يوم رعاية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get petMeterFood => 'الشبع';
+
+  @override
+  String get petMeterWater => 'الريّ';
+
+  @override
+  String get petMeterJoy => 'السعادة';
+
+  @override
+  String petPatHint(String name) {
+    return 'اضغط على $name علشان تدلّعه';
+  }
+
+  @override
+  String get petFeed => 'أكّله';
+
+  @override
+  String get petWater => 'اسقيه';
+
+  @override
+  String get petStudio => 'استوديو الرفيق';
+
+  @override
+  String get petMissedYou => 'وحشتني!';
+
+  @override
+  String petWasAsleep(String name) {
+    return '$name كان نايم مستنيك…';
+  }
+
+  @override
+  String petWelcomeSeeds(int n) {
+    return 'جبت لك $n بذرة هدية رجوعك. يلا نكمّل سوا!';
+  }
+
+  @override
+  String get petGoOn => 'يلا نكمّل سوا!';
+
+  @override
+  String petAwayDays(int n) {
+    return 'بقالك $n أيام مش هنا، فنام تحت البطانية. دوس عليه يصحى.';
+  }
+
+  @override
+  String get petTapWake => 'دوس عليه يصحى.';
+
+  @override
+  String get petLetsGo => 'يلا بينا';
+
+  @override
+  String get petWakeUp => 'صحّيه';
+
+  @override
+  String petGrew(String name, String stage) {
+    return '$name كبر! بقى $stage';
+  }
+
+  @override
+  String petChanging(String name) {
+    return '$name بيتحوّل…';
+  }
+
+  @override
+  String petLevel(int n) {
+    return 'لفل $n!';
+  }
+
+  @override
+  String get petWait => 'استنى… فيه حاجة بتحصل!';
+
+  @override
+  String petLevelBody(String name) {
+    return 'كل حاجة سجّلتها كبّرت $name.';
+  }
+
+  @override
+  String get petWow => 'يا سلام!';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23949,4 +24181,89 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get itemPrefClearFailed => 'ما انمسحت. جرّب مرة ثانية.';
+
+  @override
+  String get petStageSeedLine => 'للحين في قشرته، وعيونه كبيرة.';
+
+  @override
+  String get petStageLittleLine => 'طلعت له رجلين، وصار يلبس كل شي.';
+
+  @override
+  String get petStageCompanionLine => 'هالة نور حوله، ويرقص إذا فرحت.';
+
+  @override
+  String get petStageSageLine => 'هالة ذهب ونجوم تلف حوله.';
+
+  @override
+  String get petMoodListening => 'يسمع';
+
+  @override
+  String get petMoodFocused => 'يفكر';
+
+  @override
+  String get petMoodSpeaking => 'يتكلم';
+
+  @override
+  String get petMoodCelebrating => 'يحتفل';
+
+  @override
+  String get petMoodHungry => 'جوعان';
+
+  @override
+  String get petLoggedFull => 'تسجّل ✓ بس أنا شبعان خلاص';
+
+  @override
+  String get petLoggedYum => 'تسجّل ✓ يمّ يمّ!';
+
+  @override
+  String petCareSemantics(String name, String mood) {
+    return '$name — $mood. اضغط عشان تأكّله وتسقيه';
+  }
+
+  @override
+  String petPatHint(String name) {
+    return 'اضغط على $name عشان تدلّعه';
+  }
+
+  @override
+  String get petMissedYou => 'اشتقت لك!';
+
+  @override
+  String petWasAsleep(String name) {
+    return '$name كان نايم ينتظرك…';
+  }
+
+  @override
+  String petWelcomeSeeds(int n) {
+    return 'جبت لك $n بذرة هدية رجوعك. يلا نكمّل سوا!';
+  }
+
+  @override
+  String petAwayDays(int n) {
+    return 'لك $n أيام غايب، فنام تحت البطانية. اضغط عليه يصحى.';
+  }
+
+  @override
+  String get petTapWake => 'اضغط عليه يصحى.';
+
+  @override
+  String get petLetsGo => 'يلا';
+
+  @override
+  String petGrew(String name, String stage) {
+    return '$name كبر! صار $stage';
+  }
+
+  @override
+  String petChanging(String name) {
+    return '$name يتحوّل…';
+  }
+
+  @override
+  String get petWait => 'لحظة… فيه شي يصير!';
+
+  @override
+  String petLevelBody(String name) {
+    return 'كل شي سجّلته كبّر $name.';
+  }
 }

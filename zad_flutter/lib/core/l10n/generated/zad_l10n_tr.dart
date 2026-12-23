@@ -13232,7 +13232,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String prfCurrencyWillBe(String symbol, String code) {
-    return 'Para birimi $symbol ($code) olacak.';
+    return 'Para birimi $code olacak.';
   }
 
   @override
@@ -16372,4 +16372,233 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get itemPrefClearFailed => 'Silinmedi. Tekrar dene.';
+
+  @override
+  String get txCatGrocery => 'Market';
+
+  @override
+  String get txCatRestaurants => 'Restoran';
+
+  @override
+  String get txCatTransport => 'Ulaşım';
+
+  @override
+  String get txCatFuel => 'Yakıt';
+
+  @override
+  String get txCatBills => 'Faturalar';
+
+  @override
+  String get txCatSubscriptions => 'Abonelikler';
+
+  @override
+  String get txCatHealth => 'Sağlık';
+
+  @override
+  String get txCatEducation => 'Eğitim';
+
+  @override
+  String get txCatFun => 'Eğlence';
+
+  @override
+  String get txCatClothes => 'Giyim';
+
+  @override
+  String get txCatInstallments => 'Taksitler';
+
+  @override
+  String get txCatOther => 'Diğer';
+
+  @override
+  String get txCatIncome => 'Gelir';
+
+  @override
+  String get phUnitTablet => 'tablet';
+
+  @override
+  String get phUnitCapsule => 'kapsül';
+
+  @override
+  String get phUnitMl => 'ml';
+
+  @override
+  String get phUnitSpray => 'sprey';
+
+  @override
+  String get phUnitDrop => 'damla';
+
+  @override
+  String get phUnitCream => 'krem';
+
+  @override
+  String get phUnitSachet => 'saşe';
+
+  @override
+  String get phUnitAmpoule => 'ampul';
+
+  @override
+  String get phUnitBox => 'kutu';
+
+  @override
+  String get petStageSeed => 'Tohum';
+
+  @override
+  String get petStageSprout => 'Filiz';
+
+  @override
+  String get petStageLittle => 'Ufaklık';
+
+  @override
+  String get petStageCompanion => 'Yoldaş';
+
+  @override
+  String get petStageSage => 'Bilge';
+
+  @override
+  String get petStageSeedLine => 'Hâlâ kabuğunda, gözleri kocaman.';
+
+  @override
+  String get petStageSproutLine => 'Kabuğundan çıktı, iki minik eli var.';
+
+  @override
+  String get petStageLittleLine => 'Artık ayakları var, her şeyi giyebilir.';
+
+  @override
+  String get petStageCompanionLine => 'Çevresinde yumuşak bir ışık var, sen sevinince dans eder.';
+
+  @override
+  String get petStageSageLine => 'Altın bir hale ve çevresinde dönen yıldızlar.';
+
+  @override
+  String get petMoodIdle => 'sakin';
+
+  @override
+  String get petMoodListening => 'dinliyor';
+
+  @override
+  String get petMoodFocused => 'düşünüyor';
+
+  @override
+  String get petMoodSpeaking => 'konuşuyor';
+
+  @override
+  String get petMoodHappy => 'mutlu';
+
+  @override
+  String get petMoodAlert => 'uyarı';
+
+  @override
+  String get petMoodCelebrating => 'kutluyor';
+
+  @override
+  String get petMoodSad => 'üzgün';
+
+  @override
+  String get petMoodHungry => 'aç';
+
+  @override
+  String get petMoodThirsty => 'susuz';
+
+  @override
+  String get petMoodSleepy => 'uykulu';
+
+  @override
+  String get petLoggedFull => 'Kaydedildi ✓ ama ben doydum';
+
+  @override
+  String get petLoggedYum => 'Kaydedildi ✓ Nefis!';
+
+  @override
+  String petCareSemantics(String name, String mood) {
+    return '$name — $mood. Beslemek ve su vermek için dokun';
+  }
+
+  @override
+  String petCareStreak(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n gün bakım',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get petMeterFood => 'Tokluk';
+
+  @override
+  String get petMeterWater => 'Su';
+
+  @override
+  String get petMeterJoy => 'Mutluluk';
+
+  @override
+  String petPatHint(String name) {
+    return 'Sevmek için $name üzerine dokun';
+  }
+
+  @override
+  String get petFeed => 'Besle';
+
+  @override
+  String get petWater => 'Su ver';
+
+  @override
+  String get petStudio => 'Yoldaş stüdyosu';
+
+  @override
+  String get petMissedYou => 'Seni özledim!';
+
+  @override
+  String petWasAsleep(String name) {
+    return '$name seni beklerken uyuyakaldı…';
+  }
+
+  @override
+  String petWelcomeSeeds(int n) {
+    return 'Döndüğün için sana $n tohum getirdim. Hadi birlikte devam edelim!';
+  }
+
+  @override
+  String get petGoOn => 'Hadi birlikte devam edelim!';
+
+  @override
+  String petAwayDays(int n) {
+    return '$n gündür yoktun, battaniyenin altında uyudu. Uyandırmak için dokun.';
+  }
+
+  @override
+  String get petTapWake => 'Uyandırmak için dokun.';
+
+  @override
+  String get petLetsGo => 'Hadi gidelim';
+
+  @override
+  String get petWakeUp => 'Uyandır';
+
+  @override
+  String petGrew(String name, String stage) {
+    return '$name büyüdü! Şimdi: $stage';
+  }
+
+  @override
+  String petChanging(String name) {
+    return '$name değişiyor…';
+  }
+
+  @override
+  String petLevel(int n) {
+    return 'Seviye $n!';
+  }
+
+  @override
+  String get petWait => 'Bekle… bir şey oluyor!';
+
+  @override
+  String petLevelBody(String name) {
+    return 'Kaydettiğin her şey $name için büyüme oldu.';
+  }
+
+  @override
+  String get petWow => 'Harika!';
 }

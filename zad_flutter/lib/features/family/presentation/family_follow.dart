@@ -33,6 +33,7 @@ import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/application/child_zones.dart';
 import 'package:zad/shared/places/data/background_location.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
+import 'package:zad/shared/transactions/presentation/category_label.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -640,7 +641,13 @@ class _Spending extends StatelessWidget {
         Text(_money(spent), style: ZadType.titleMedium),
         if (top.isNotEmpty)
           Text(
-            top.map((c) => '${c.category} ${_money(c.amount)}').join(' · '),
+            top
+                .map(
+                  (c) =>
+                      '${categoryLabel(context.l10n, c.category)} '
+                      '${_money(c.amount)}',
+                )
+                .join(' · '),
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
       ],

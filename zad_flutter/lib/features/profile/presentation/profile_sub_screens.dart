@@ -31,6 +31,7 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/market/domain/market_examples.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/sleep/application/sleep_sync.dart';
@@ -331,7 +332,7 @@ class _PaymentState extends ConsumerState<PaymentAndBudgetScreen> {
     final scheme = Theme.of(context).colorScheme;
     final settings = ref.watch(settingsControllerProvider).settings;
     final budget = settings?.monthlyLimit ?? 0;
-    final symbol = marketFor(settings?.country)?.currencySymbol ?? '';
+    final symbol = context.currencyOf(marketFor(settings?.country));
     final shown = '${NumberFormat('#,##0.##', 'en').format(budget)} $symbol'
         .trim();
 

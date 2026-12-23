@@ -13233,7 +13233,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String prfCurrencyWillBe(String symbol, String code) {
-    return 'The currency will become $symbol ($code).';
+    return 'The currency will become $code.';
   }
 
   @override
@@ -16373,4 +16373,234 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get itemPrefClearFailed => 'Not removed. Try again.';
+
+  @override
+  String get txCatGrocery => 'Groceries';
+
+  @override
+  String get txCatRestaurants => 'Restaurants';
+
+  @override
+  String get txCatTransport => 'Transport';
+
+  @override
+  String get txCatFuel => 'Fuel';
+
+  @override
+  String get txCatBills => 'Bills';
+
+  @override
+  String get txCatSubscriptions => 'Subscriptions';
+
+  @override
+  String get txCatHealth => 'Health';
+
+  @override
+  String get txCatEducation => 'Education';
+
+  @override
+  String get txCatFun => 'Entertainment';
+
+  @override
+  String get txCatClothes => 'Clothes';
+
+  @override
+  String get txCatInstallments => 'Installments';
+
+  @override
+  String get txCatOther => 'Other';
+
+  @override
+  String get txCatIncome => 'Income';
+
+  @override
+  String get phUnitTablet => 'tablet';
+
+  @override
+  String get phUnitCapsule => 'capsule';
+
+  @override
+  String get phUnitMl => 'ml';
+
+  @override
+  String get phUnitSpray => 'spray';
+
+  @override
+  String get phUnitDrop => 'drop';
+
+  @override
+  String get phUnitCream => 'cream';
+
+  @override
+  String get phUnitSachet => 'sachet';
+
+  @override
+  String get phUnitAmpoule => 'ampoule';
+
+  @override
+  String get phUnitBox => 'box';
+
+  @override
+  String get petStageSeed => 'Seed';
+
+  @override
+  String get petStageSprout => 'Sprout';
+
+  @override
+  String get petStageLittle => 'Little one';
+
+  @override
+  String get petStageCompanion => 'Companion';
+
+  @override
+  String get petStageSage => 'Sage';
+
+  @override
+  String get petStageSeedLine => 'Still in its shell, with big eyes.';
+
+  @override
+  String get petStageSproutLine => 'Out of the shell, with two little hands.';
+
+  @override
+  String get petStageLittleLine => 'It has feet now and can wear everything.';
+
+  @override
+  String get petStageCompanionLine => 'A soft light around it, and it dances when you are happy.';
+
+  @override
+  String get petStageSageLine => 'A gold halo, with stars circling it.';
+
+  @override
+  String get petMoodIdle => 'calm';
+
+  @override
+  String get petMoodListening => 'listening';
+
+  @override
+  String get petMoodFocused => 'thinking';
+
+  @override
+  String get petMoodSpeaking => 'speaking';
+
+  @override
+  String get petMoodHappy => 'happy';
+
+  @override
+  String get petMoodAlert => 'alert';
+
+  @override
+  String get petMoodCelebrating => 'celebrating';
+
+  @override
+  String get petMoodSad => 'sad';
+
+  @override
+  String get petMoodHungry => 'hungry';
+
+  @override
+  String get petMoodThirsty => 'thirsty';
+
+  @override
+  String get petMoodSleepy => 'sleepy';
+
+  @override
+  String get petLoggedFull => 'Saved ✓ but I am already full';
+
+  @override
+  String get petLoggedYum => 'Saved ✓ Yum!';
+
+  @override
+  String petCareSemantics(String name, String mood) {
+    return '$name — $mood. Tap to feed it and give it water';
+  }
+
+  @override
+  String petCareStreak(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days of care',
+      one: '1 day of care',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get petMeterFood => 'Food';
+
+  @override
+  String get petMeterWater => 'Water';
+
+  @override
+  String get petMeterJoy => 'Happiness';
+
+  @override
+  String petPatHint(String name) {
+    return 'Tap $name to pat it';
+  }
+
+  @override
+  String get petFeed => 'Feed';
+
+  @override
+  String get petWater => 'Give water';
+
+  @override
+  String get petStudio => 'Companion studio';
+
+  @override
+  String get petMissedYou => 'I missed you!';
+
+  @override
+  String petWasAsleep(String name) {
+    return '$name was asleep, waiting for you…';
+  }
+
+  @override
+  String petWelcomeSeeds(int n) {
+    return 'I brought you $n seeds for coming back. Let’s go on together!';
+  }
+
+  @override
+  String get petGoOn => 'Let’s go on together!';
+
+  @override
+  String petAwayDays(int n) {
+    return 'You were away $n days, so it fell asleep under the blanket. Tap it to wake it.';
+  }
+
+  @override
+  String get petTapWake => 'Tap it to wake it.';
+
+  @override
+  String get petLetsGo => 'Let’s go';
+
+  @override
+  String get petWakeUp => 'Wake it';
+
+  @override
+  String petGrew(String name, String stage) {
+    return '$name grew! Now: $stage';
+  }
+
+  @override
+  String petChanging(String name) {
+    return '$name is changing…';
+  }
+
+  @override
+  String petLevel(int n) {
+    return 'Level $n!';
+  }
+
+  @override
+  String get petWait => 'Wait… something is happening!';
+
+  @override
+  String petLevelBody(String name) {
+    return 'Everything you logged helped $name grow.';
+  }
+
+  @override
+  String get petWow => 'Wonderful!';
 }

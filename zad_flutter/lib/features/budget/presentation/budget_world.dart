@@ -30,6 +30,7 @@ import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
+import 'package:zad/shared/transactions/presentation/category_label.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -95,7 +96,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
     final jars = <BudgetJar>[
       for (final line in lines.take(kBudgetJars))
         (
-          label: line.category,
+          label: categoryLabel(context.l10n, line.category),
           fill: line.budget > 0
               ? line.spent / line.budget
               : (spent > 0 ? line.spent / spent : 0),

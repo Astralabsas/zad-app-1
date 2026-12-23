@@ -31,6 +31,7 @@ import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/companion/domain/companion_offers.dart';
 import 'package:zad/shared/companion/domain/companion_status.dart';
+import 'package:zad/shared/companion/presentation/companion_text.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
 import 'package:zad/shared/orb/application/orb_occasion_controller.dart';
@@ -387,11 +388,11 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
 
   String _stateLine(CompanionStatus s, CompanionLook look) {
     final l = context.l10n;
-    if (look.asleep) return l.compStateAsleep(look.persona.name);
+    if (look.asleep) return l.compStateAsleep(companionName(l, look.persona));
     final left = 3 - s.missions.done;
     return left > 0
         ? l.compStateMissions(left)
-        : l.compStateAllDone(look.persona.name);
+        : l.compStateAllDone(companionName(l, look.persona));
   }
 
   @override
@@ -524,7 +525,7 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
       ];
     }
 
-    final name = look?.persona.name ?? CompanionPersona.zado.name;
+    final name = companionName(context.l10n, look?.persona);
     final dock = s == null
         ? null
         : PositionedDirectional(
@@ -897,7 +898,7 @@ class _Evolution extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            l.compJourney(s.persona.name),
+            l.compJourney(companionName(l, s.persona)),
             style: ZadType.titleMedium.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: ZadSpacing.md),
@@ -934,7 +935,7 @@ class _Evolution extends StatelessWidget {
           const SizedBox(height: ZadSpacing.md),
           Text(
             next == null
-                ? l.compMaxStage(s.persona.name)
+                ? l.compMaxStage(companionName(l, s.persona))
                 : wait.isEmpty
                 ? l.compSoon(next.label)
                 : l.compNeeds(next.label, wait.join(l.compNeedJoin)),
@@ -1520,7 +1521,7 @@ class _OutfitEditorCard extends StatelessWidget {
     );
     final stageText = background.dark ? Colors.white : ZadColors.ink;
     final summary = <String>[
-      companionItemName(l, persona.id, persona.name),
+      companionItemName(l, persona.id, companionName(l, persona)),
       if (outfit != CompanionOutfit.none)
         companionItemName(l, outfit.id, outfit.label),
       if (accessory != OrbAccessory.none && layers.contains(OrbLayer.accessory))
@@ -1626,7 +1627,8 @@ class _OutfitEditorCard extends StatelessWidget {
                     animated: false,
                   ),
                   label: Text(
-                    '${companionItemName(l, p.persona.id, p.persona.name)} · '
+                    '${companionName(l, p.persona)}'
+                    ' · '
                     '${companionItemName(l, p.outfit.id, p.outfit.label)}',
                   ),
                   onPressed: locked ? null : () => onPreset(p),
@@ -1640,7 +1642,7 @@ class _OutfitEditorCard extends StatelessWidget {
               for (final p in CompanionPersona.values)
                 _EditorChip(
                   chipKey: ValueKey<String>('editor-skin-${p.id}'),
-                  label: companionItemName(l, p.id, p.name),
+                  label: companionItemName(l, p.id, companionName(l, p)),
                   selected: p == persona,
                   locked: !status.owns(p.id),
                   dotColor: p.body,
@@ -1669,9 +1671,7 @@ class _OutfitEditorCard extends StatelessWidget {
                   locked: !status.owns(o.id),
                   onTap: locked
                       ? null
-                      : () => onOutfit(
-                          o == outfit ? CompanionOutfit.none : o,
-                        ),
+                      : () => onOutfit(o == outfit ? CompanionOutfit.none : o),
                 ),
               FilterChip(
                 key: const ValueKey<String>('editor-ice-cap'),
@@ -1694,9 +1694,7 @@ class _OutfitEditorCard extends StatelessWidget {
                   locked: !status.owns(o.id),
                   onTap: locked
                       ? null
-                      : () => onOutfit(
-                          o == outfit ? CompanionOutfit.none : o,
-                        ),
+                      : () => onOutfit(o == outfit ? CompanionOutfit.none : o),
                 ),
               for (final a in OrbAccessory.values)
                 _EditorChip(
@@ -1729,9 +1727,7 @@ class _OutfitEditorCard extends StatelessWidget {
                   locked: !status.owns(o.id),
                   onTap: locked
                       ? null
-                      : () => onOutfit(
-                          o == outfit ? CompanionOutfit.none : o,
-                        ),
+                      : () => onOutfit(o == outfit ? CompanionOutfit.none : o),
                 ),
             ],
           ),

@@ -15489,5 +15489,333 @@
   "@itemPrefLine": {"placeholders": {"kind": {"type": "String"}, "item": {"type": "String"}, "brand": {"type": "String"}}},
   "itemPrefClear": "امسح",
   "itemPrefCleared": "اتمسحت.",
-  "itemPrefClearFailed": "ماتمسحتش. جرّب تاني."
+  "itemPrefClearFailed": "ماتمسحتش. جرّب تاني.",
+  "txCatGrocery": "البقالة",
+  "@txCatGrocery": {
+    "description": "Shared name: Groceries"
+  },
+  "txCatRestaurants": "المطاعم",
+  "@txCatRestaurants": {
+    "description": "Shared name: Restaurants"
+  },
+  "txCatTransport": "المواصلات",
+  "@txCatTransport": {
+    "description": "Shared name: Transport"
+  },
+  "txCatFuel": "الوقود",
+  "@txCatFuel": {
+    "description": "Shared name: Fuel"
+  },
+  "txCatBills": "الفواتير",
+  "@txCatBills": {
+    "description": "Shared name: Bills"
+  },
+  "txCatSubscriptions": "الاشتراكات",
+  "@txCatSubscriptions": {
+    "description": "Shared name: Subscriptions"
+  },
+  "txCatHealth": "الرعاية الصحية",
+  "@txCatHealth": {
+    "description": "Shared name: Health"
+  },
+  "txCatEducation": "التعليم",
+  "@txCatEducation": {
+    "description": "Shared name: Education"
+  },
+  "txCatFun": "الترفيه",
+  "@txCatFun": {
+    "description": "Shared name: Entertainment"
+  },
+  "txCatClothes": "الملابس",
+  "@txCatClothes": {
+    "description": "Shared name: Clothes"
+  },
+  "txCatInstallments": "الأقساط",
+  "@txCatInstallments": {
+    "description": "Shared name: Installments"
+  },
+  "txCatOther": "أخرى",
+  "@txCatOther": {
+    "description": "Shared name: Other"
+  },
+  "txCatIncome": "دخل",
+  "@txCatIncome": {
+    "description": "Shared name: Income"
+  },
+  "phUnitTablet": "قرص",
+  "@phUnitTablet": {
+    "description": "Shared name: tablet"
+  },
+  "phUnitCapsule": "كبسولة",
+  "@phUnitCapsule": {
+    "description": "Shared name: capsule"
+  },
+  "phUnitMl": "مل",
+  "@phUnitMl": {
+    "description": "Shared name: ml"
+  },
+  "phUnitSpray": "بخاخ",
+  "@phUnitSpray": {
+    "description": "Shared name: spray"
+  },
+  "phUnitDrop": "نقطة",
+  "@phUnitDrop": {
+    "description": "Shared name: drop"
+  },
+  "phUnitCream": "دهان",
+  "@phUnitCream": {
+    "description": "Shared name: cream"
+  },
+  "phUnitSachet": "كيس",
+  "@phUnitSachet": {
+    "description": "Shared name: sachet"
+  },
+  "phUnitAmpoule": "أمبول",
+  "@phUnitAmpoule": {
+    "description": "Shared name: ampoule"
+  },
+  "phUnitBox": "علبة",
+  "@phUnitBox": {
+    "description": "Shared name: box"
+  },
+  "petStageSeed": "بذرة",
+  "@petStageSeed": {
+    "description": "Shared name: Seed"
+  },
+  "petStageSprout": "بُرعم",
+  "@petStageSprout": {
+    "description": "Shared name: Sprout"
+  },
+  "petStageLittle": "صغيّر",
+  "@petStageLittle": {
+    "description": "Shared name: Little one"
+  },
+  "petStageCompanion": "رفيق",
+  "@petStageCompanion": {
+    "description": "Shared name: Companion"
+  },
+  "petStageSage": "حكيم",
+  "@petStageSage": {
+    "description": "Shared name: Sage"
+  },
+  "petStageSeedLine": "لسه في قشرته، وعينيه كبيرة.",
+  "@petStageSeedLine": {
+    "description": "Shared name: Still in its shell, with big eyes."
+  },
+  "petStageSproutLine": "خرج من القشرة وطلع له إيدين.",
+  "@petStageSproutLine": {
+    "description": "Shared name: Out of the shell, with two little hands."
+  },
+  "petStageLittleLine": "طلع له رجلين، وبقى يلبس كل حاجة.",
+  "@petStageLittleLine": {
+    "description": "Shared name: It has feet now and can wear everything."
+  },
+  "petStageCompanionLine": "هالة نور حواليه، وبيرقص لما تفرح.",
+  "@petStageCompanionLine": {
+    "description": "Shared name: A soft light around it, and it dances when you are happy."
+  },
+  "petStageSageLine": "هالة دهب ونجوم بتلف حواليه.",
+  "@petStageSageLine": {
+    "description": "Shared name: A gold halo, with stars circling it."
+  },
+  "petMoodIdle": "هادئ",
+  "@petMoodIdle": {
+    "description": "Shared name: calm"
+  },
+  "petMoodListening": "بيسمع",
+  "@petMoodListening": {
+    "description": "Shared name: listening"
+  },
+  "petMoodFocused": "بيفكر",
+  "@petMoodFocused": {
+    "description": "Shared name: thinking"
+  },
+  "petMoodSpeaking": "بيتكلم",
+  "@petMoodSpeaking": {
+    "description": "Shared name: speaking"
+  },
+  "petMoodHappy": "مبسوط",
+  "@petMoodHappy": {
+    "description": "Shared name: happy"
+  },
+  "petMoodAlert": "تنبيه",
+  "@petMoodAlert": {
+    "description": "Shared name: alert"
+  },
+  "petMoodCelebrating": "بيحتفل",
+  "@petMoodCelebrating": {
+    "description": "Shared name: celebrating"
+  },
+  "petMoodSad": "زعلان",
+  "@petMoodSad": {
+    "description": "Shared name: sad"
+  },
+  "petMoodHungry": "جعان",
+  "@petMoodHungry": {
+    "description": "Shared name: hungry"
+  },
+  "petMoodThirsty": "عطشان",
+  "@petMoodThirsty": {
+    "description": "Shared name: thirsty"
+  },
+  "petMoodSleepy": "نعسان",
+  "@petMoodSleepy": {
+    "description": "Shared name: sleepy"
+  },
+  "petLoggedFull": "اتسجّل ✓ بس أنا شبعان خلاص",
+  "@petLoggedFull": {
+    "description": "Shared name: Saved ✓ but I am already full"
+  },
+  "petLoggedYum": "اتسجّل ✓ يمّ يمّ!",
+  "@petLoggedYum": {
+    "description": "Shared name: Saved ✓ Yum!"
+  },
+  "petCareSemantics": "{name} — {mood}. اضغط علشان تأكّله وتسقيه",
+  "@petCareSemantics": {
+    "description": "Shared name: {name} — {mood}. Tap to feed it and give it water",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "petCareStreak": "{n, plural, =1{يوم رعاية} =2{يومين رعاية} few{{n} أيام رعاية} other{{n} يوم رعاية}}",
+  "@petCareStreak": {
+    "description": "Shared name: {n, plural, =1{1 day of care} other{{n} days of care}}",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "petMeterFood": "الشبع",
+  "@petMeterFood": {
+    "description": "Shared name: Food"
+  },
+  "petMeterWater": "الريّ",
+  "@petMeterWater": {
+    "description": "Shared name: Water"
+  },
+  "petMeterJoy": "السعادة",
+  "@petMeterJoy": {
+    "description": "Shared name: Happiness"
+  },
+  "petPatHint": "اضغط على {name} علشان تدلّعه",
+  "@petPatHint": {
+    "description": "Shared name: Tap {name} to pat it",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petFeed": "أكّله",
+  "@petFeed": {
+    "description": "Shared name: Feed"
+  },
+  "petWater": "اسقيه",
+  "@petWater": {
+    "description": "Shared name: Give water"
+  },
+  "petStudio": "استوديو الرفيق",
+  "@petStudio": {
+    "description": "Shared name: Companion studio"
+  },
+  "petMissedYou": "وحشتني!",
+  "@petMissedYou": {
+    "description": "Shared name: I missed you!"
+  },
+  "petWasAsleep": "{name} كان نايم مستنيك…",
+  "@petWasAsleep": {
+    "description": "Shared name: {name} was asleep, waiting for you…",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petWelcomeSeeds": "جبت لك {n} بذرة هدية رجوعك. يلا نكمّل سوا!",
+  "@petWelcomeSeeds": {
+    "description": "Shared name: I brought you {n} seeds for coming back. Let’s go on together!",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "petGoOn": "يلا نكمّل سوا!",
+  "@petGoOn": {
+    "description": "Shared name: Let’s go on together!"
+  },
+  "petAwayDays": "بقالك {n} أيام مش هنا، فنام تحت البطانية. دوس عليه يصحى.",
+  "@petAwayDays": {
+    "description": "Shared name: You were away {n} days, so it fell asleep under the blanket. Tap it to wake it.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "petTapWake": "دوس عليه يصحى.",
+  "@petTapWake": {
+    "description": "Shared name: Tap it to wake it."
+  },
+  "petLetsGo": "يلا بينا",
+  "@petLetsGo": {
+    "description": "Shared name: Let’s go"
+  },
+  "petWakeUp": "صحّيه",
+  "@petWakeUp": {
+    "description": "Shared name: Wake it"
+  },
+  "petGrew": "{name} كبر! بقى {stage}",
+  "@petGrew": {
+    "description": "Shared name: {name} grew! Now: {stage}",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "petChanging": "{name} بيتحوّل…",
+  "@petChanging": {
+    "description": "Shared name: {name} is changing…",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petLevel": "لفل {n}!",
+  "@petLevel": {
+    "description": "Shared name: Level {n}!",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "petWait": "استنى… فيه حاجة بتحصل!",
+  "@petWait": {
+    "description": "Shared name: Wait… something is happening!"
+  },
+  "petLevelBody": "كل حاجة سجّلتها كبّرت {name}.",
+  "@petLevelBody": {
+    "description": "Shared name: Everything you logged helped {name} grow.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petWow": "يا سلام!",
+  "@petWow": {
+    "description": "Shared name: Wonderful!"
+  }
 }

@@ -18,6 +18,7 @@ import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/application/game_stats_controller.dart';
 import 'package:zad/shared/companion/domain/game_stats.dart';
 import 'package:zad/shared/companion/domain/zad_game.dart';
+import 'package:zad/shared/companion/presentation/companion_text.dart';
 import 'package:zad/shared/companion/presentation/game_art.dart';
 import 'package:zad/shared/companion/presentation/pet_ball_game.dart';
 import 'package:zad/shared/companion/presentation/pet_quest_game.dart';
@@ -62,8 +63,10 @@ class GamesHubScreen extends ConsumerWidget {
 
   void _open(BuildContext context, WidgetRef ref, ZadGame game) {
     if (onOpen != null) return onOpen!(game);
-    final name =
-        ref.read(companionProvider).value?.persona.name ?? 'زادو'; // l10n: data
+    final name = companionName(
+      context.l10n,
+      ref.read(companionProvider).value?.persona,
+    );
     switch (game) {
       case ZadGame.ball:
         unawaited(showPetBallGame(context, name: name));
