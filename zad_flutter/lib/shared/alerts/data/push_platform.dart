@@ -31,6 +31,14 @@ const String kAlertChannelId = 'zad_agent_channel';
 /// The id is quietPush.ts's QUIET_CHANNEL_ID.
 const String kQuietChannelId = 'zad_quiet_channel';
 
+/// The emergency call's own channel: the alarm tone at the alarm volume. A
+/// channel's sound cannot change once created, so it has a new id; the server
+/// still names it [kSosChannelId].
+const String kSosAlarmChannelId = 'zad_sos_alarm';
+
+/// Android's Notification.FLAG_INSISTENT: the sound repeats until answered.
+const int _insistent = 4;
+
 /// What the app needs from the platform.
 abstract interface class PushPlatform {
   /// Starts listening. [onAlert] gets every message that arrives while the
@@ -134,6 +142,8 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
       .resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin
       >();
+  // The emergency channel from before it rang as an alarm.
+  await android?.deleteNotificationChannel(channelId: kSosChannelId);
   // Made at start, so a push that arrives with the app closed finds its
   // channel and rings.
   final l = _strings();
@@ -167,10 +177,14 @@ AndroidNotificationChannel _familyChatChannel(ZadL10n l) =>
     );
 
 AndroidNotificationChannel _sosChannel(ZadL10n l) => AndroidNotificationChannel(
-  kSosChannelId,
+  kSosAlarmChannelId,
   l.pushSosChannelName,
   description: l.pushSosChannelDescription,
   importance: Importance.max,
+  sound: const UriAndroidNotificationSound(
+    'content://settings/system/alarm_alert',
+  ),
+  audioAttributesUsage: AudioAttributesUsage.alarm,
 );
 
 /// A trial's two buttons for its stage.
@@ -253,6 +267,7 @@ Future<void> _showLocal(PushAlert alert) async {
     kSosChannelId => _sosChannel(_strings()),
     _ => null,
   };
+  final sos = alert.channelId == kSosChannelId;
   await _local.show(
     // Unique per alert, so a second one does not replace the first.
     id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
@@ -265,8 +280,15 @@ Future<void> _showLocal(PushAlert alert) async {
         channelDescription:
             channel?.description ?? _strings().pushChannelDescription,
         importance: channel?.importance ?? Importance.high,
-        priority: Priority.high,
+        priority: sos ? Priority.max : Priority.high,
         icon: 'ic_stat_zad',
+        sound: channel?.sound,
+        audioAttributesUsage:
+            channel?.audioAttributesUsage ?? AudioAttributesUsage.notification,
+        // The emergency call rings on until it is answered, not all day.
+        category: sos ? AndroidNotificationCategory.alarm : null,
+        additionalFlags: sos ? Int32List.fromList(<int>[_insistent]) : null,
+        timeoutAfter: sos ? const Duration(minutes: 2).inMilliseconds : null,
         // The whole text, not one truncated line: an alert is usually a
         // sentence or two about money.
         styleInformation: BigTextStyleInformation(alert.body),

@@ -71,7 +71,7 @@ void main() {
       expect(channels[kAlertChannelId], l.pushChannelName);
       expect(channels[kQuietChannelId], l.pushQuietChannelName);
       expect(channels[kFamilyChatChannelId], l.pushFamilyChatChannelName);
-      expect(channels[kSosChannelId], l.pushSosChannelName);
+      expect(channels[kSosAlarmChannelId], l.pushSosChannelName);
       final shown = calls.singleWhere((c) => c.method == 'show');
       final android = (shown.arguments as Map)['platformSpecifics'] as Map;
       expect(
