@@ -11,18 +11,20 @@ mkfifo "$shot_fifo"
 logcat_pid=""
 logcat_shot_pid=""
 watcher_pid=""
+grant_pid=""
 
 stop_bg() {
-  for pid in "$logcat_shot_pid" "$logcat_pid" "$watcher_pid"; do
+  for pid in "$logcat_shot_pid" "$logcat_pid" "$watcher_pid" "$grant_pid"; do
     [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
   done
   pkill -f "adb logcat" 2>/dev/null || true
-  for pid in "$logcat_shot_pid" "$logcat_pid" "$watcher_pid"; do
+  for pid in "$logcat_shot_pid" "$logcat_pid" "$watcher_pid" "$grant_pid"; do
     [ -n "$pid" ] && wait "$pid" 2>/dev/null || true
   done
   logcat_pid=""
   logcat_shot_pid=""
   watcher_pid=""
+  grant_pid=""
 }
 
 cleanup() {
@@ -58,6 +60,17 @@ while IFS= read -r line; do
   esac
 done < "$shot_fifo" &
 watcher_pid=$!
+
+# A permission dialog would hang the walk. flutter drive installs the app
+# later, so keep trying until both grants land.
+pkg=com.aistudio.zad.wrtqvx
+(
+  until adb shell pm grant "$pkg" android.permission.RECORD_AUDIO </dev/null >/dev/null 2>&1 &&
+    adb shell pm grant "$pkg" android.permission.CAMERA </dev/null >/dev/null 2>&1; do
+    sleep 3
+  done
+) &
+grant_pid=$!
 
 timeout --signal=TERM --kill-after=30s 33m flutter drive \
   --no-enable-impeller \

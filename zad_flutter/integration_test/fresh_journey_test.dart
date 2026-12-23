@@ -8,6 +8,9 @@
 //   B  receives the errand and accepts it (API,
 //      the same rpcs the app and Telegram use)
 //   A  sees the result (API + UI)
+//   A  presses what customers say is broken: meter photo, medicine photo,
+//      expense, budget from its card, voice (UI, checked on the server).
+//      The camera is faked with two drawn photos (test/support).
 //
 // Every screen is photographed («ZADSHOT|name», taken by .github/scripts/
 // fresh_journey.sh) and a blank one fails its step. Results are
@@ -16,6 +19,7 @@
 // (dart-define); no email or password: the password is random and never
 // printed. Cloud only.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -37,12 +41,35 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/auth/presentation/auth_form_parts.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
+import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
+import 'package:zad/features/transactions/presentation/quick_expense_sheet.dart';
+import 'package:zad/shared/chat/application/chat_controller.dart';
+import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
+import 'package:zad/shared/voice/application/voice_output_controller.dart';
+
+import '../test/support/journey_photos.dart';
 
 const String _url = String.fromEnvironment('ZAD_QA_URL');
 const String _key = String.fromEnvironment('ZAD_QA_KEY');
 const String _runIdDefine = String.fromEnvironment('ZAD_RUN_ID');
 
 const String _ask = 'محتاجين لبن، حد يجيبه وهو راجع';
+
+// Hands back one drawn photo, so no camera app has to be driven.
+class _Camera implements ReceiptCamera {
+  new(this.photo);
+
+  final Uint8List photo;
+
+  @override
+  Future<Uint8List?> capture(
+    ReceiptImageSource source, {
+    PhotoPurpose? purpose,
+  }) async => photo;
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -137,7 +164,11 @@ void main() {
     addTearDown(() => FlutterError.onError = previous);
 
     final container = ProviderContainer(
-      overrides: [localStoreProvider.overrideWithValue(store)],
+      overrides: [
+        localStoreProvider.overrideWithValue(store),
+        meterCameraProvider.overrideWithValue(_Camera(meterPhoto)),
+        receiptCameraProvider.overrideWithValue(_Camera(medicinePhoto)),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -428,6 +459,191 @@ void main() {
     } on Object catch (e) {
       result('share_text', ok: false, detail: e.runtimeType.toString());
     }
+
+    // 7. The buttons customers say do not work, pressed as a customer does.
+    // A free account reads only 2 photos per 2 hours: one of each, once.
+    BuildContext ctx() =>
+        tester.element(find.byType(ZadShell, skipOffstage: false).first);
+
+    Future<void> home() async {
+      Navigator.of(ctx()).popUntil((r) => r.isFirst);
+      await settle(8);
+    }
+
+    Finder key(String name) => find.byKey(ValueKey<String>(name));
+
+    Future<bool> press(Finder f, {int seconds = 10}) async {
+      final target = f.hitTestable();
+      if (!await until(() => target.evaluate().isNotEmpty, seconds: seconds)) {
+        return false;
+      }
+      await tester.tap(target.first, warnIfMissed: false);
+      await settle(4);
+      return true;
+    }
+
+    Future<void> scrollTo(Finder f) async {
+      if (!await until(() => f.evaluate().isNotEmpty, seconds: 10)) return;
+      await Scrollable.ensureVisible(tester.element(f.first), alignment: 0.5);
+      await settle(2);
+    }
+
+    // What the app said when it stopped, for the report.
+    String said() => find
+        .descendant(of: find.byType(SnackBar), matching: find.byType(Text))
+        .evaluate()
+        .map((e) => (e.widget as Text).data ?? '')
+        .join(' ');
+
+    Future<bool> onServer(Future<bool> Function() look) async {
+      for (var i = 0; i < 20; i++) {
+        if (await look()) return true;
+        await tester.pump(const Duration(seconds: 1));
+      }
+      return false;
+    }
+
+    // [body] returns null when it passed, else where it stopped.
+    Future<void> step(String name, Future<String?> Function() body) async {
+      String? stopped;
+      try {
+        await home();
+        stopped = await body();
+      } on Object catch (e) {
+        stopped = 'threw ${e.runtimeType}';
+      }
+      await shot('b_$name');
+      result(name, ok: stopped == null, detail: stopped ?? '');
+    }
+
+    await step('meter_photo', () async {
+      unawaited(ZadScreens.showGlucoseScreen(ctx()));
+      await settle(12);
+      await press(find.text(l.glTurnOn));
+      if (!await press(key('page-camera'), seconds: 20)) {
+        return 'no camera button on the glucose page';
+      }
+      if (!await press(key('pick-mg_dl'))) return 'the unit was not asked';
+      final confirm = find.text(l.glConfirmPhotoTitle);
+      if (!await until(() => confirm.evaluate().isNotEmpty, seconds: 60)) {
+        return 'no confirm dialog in 60s ${said()}';
+      }
+      if (!await press(find.text(l.glConfirmSave))) return 'cannot press save';
+      final saved = await onServer(() async {
+        final all = asMap(await a.rpc<dynamic>('zad_glucose_overview'));
+        final readings = all['readings'];
+        return readings is List &&
+            readings.any((r) => r is Map && '${r['value']}'.startsWith('118'));
+      });
+      return saved ? null : 'no 118 reading on the server';
+    });
+
+    await step('medicine_photo', () async {
+      unawaited(
+        ZadScreens.showHouseholdSection(ctx(), HouseholdSection.pharmacy),
+      );
+      await settle(12);
+      if (!await press(key('page-camera'))) {
+        return 'no camera button on the pharmacy page';
+      }
+      // The sheet asks again: camera or gallery.
+      await press(find.text(l.scanOpenCamera));
+      final review = find.text(l.phReviewTitle);
+      if (!await until(() => review.evaluate().isNotEmpty, seconds: 60)) {
+        return 'no review form in 60s ${said()}';
+      }
+      final save = find.widgetWithText(FilledButton, l.phSave);
+      await scrollTo(save);
+      if (!await press(save)) return 'cannot press save';
+      final saved = await onServer(() async {
+        final rows = await a.from('zad_pharmacy_items').select('name');
+        return rows.any((r) {
+          final name = '${r['name']}'.toLowerCase();
+          return name.contains('concor') || name.contains('كونكور');
+        });
+      });
+      return saved ? null : 'medicine not on the server ${said()}';
+    });
+
+    await step('expense', () async {
+      if (!await press(key('page-add'))) return 'no add button on home';
+      final fields = find.descendant(
+        of: find.byType(QuickExpenseSheet),
+        matching: find.byType(TextField),
+      );
+      if (!await until(() => fields.evaluate().length >= 2, seconds: 10)) {
+        return 'the expense sheet did not open';
+      }
+      await tester.enterText(fields.at(0), 'QA قهوة');
+      await tester.enterText(fields.at(1), '35');
+      await settle(4);
+      if (!await press(find.text(l.commonSend))) return 'cannot press send';
+      final saved = await onServer(() async {
+        final rows = await a
+            .from('zad_transactions')
+            .select('amount')
+            .eq('amount', 35);
+        return rows.isNotEmpty;
+      });
+      return saved ? null : 'no 35 on the server ${said()}';
+    });
+
+    await step('budget_from_card', () async {
+      await scrollTo(key('budget-edit'));
+      if (!await press(key('budget-edit'))) return 'no edit button on the card';
+      final field = find.descendant(
+        of: find.byType(MonthlyLimitSheet),
+        matching: find.byType(TextField),
+      );
+      if (!await until(() => field.evaluate().isNotEmpty, seconds: 10)) {
+        return 'the budget sheet did not open';
+      }
+      await tester.enterText(field.first, '5000');
+      await settle(4);
+      final save = find.text(l.prfGoalSave);
+      await scrollTo(save);
+      if (!await press(save)) return 'cannot press save';
+      final saved = await onServer(
+        () async =>
+            jsonEncode(await a.rpc<dynamic>('zad_view_money')).contains('5000'),
+      );
+      return saved ? null : 'zad_view_money has no 5000 ${said()}';
+    });
+
+    await step('voice', () async {
+      if (!await press(key('page-voice'))) return 'no talk button on home';
+      var spoke = false;
+      final sub = container.listen(
+        voiceOutputControllerProvider.select((v) => v.stage),
+        (_, stage) => spoke = spoke || stage == VoiceOutputStage.speaking,
+      );
+      try {
+        final before = container.read(chatControllerProvider).messages.length;
+        final chip = find.text(l.voiceChipLeft);
+        await scrollTo(chip);
+        if (!await press(chip)) return 'no ready question in the voice sheet';
+        bool answered() {
+          final chat = container.read(chatControllerProvider);
+          return chat.messages.length > before &&
+              !chat.isAwaitingReply &&
+              !chat.messages.last.isUser;
+        }
+
+        if (!await until(answered, seconds: 75)) return 'no reply in 75s';
+        final error = container.read(chatControllerProvider).error;
+        if (error != null) return 'reply failed: ${error.runtimeType}';
+        // The audio is synthesized after the text lands.
+        final heard = await until(() => spoke, seconds: 30);
+        result(
+          'voice_sound',
+          ok: heard,
+          detail: heard ? '' : 'never reached speaking',
+        );
+        return null;
+      } finally {
+        sub.close();
+      }
+    });
 
     result('done', ok: true, detail: 'run $runId');
   }, timeout: const Timeout(Duration(minutes: 30)));
