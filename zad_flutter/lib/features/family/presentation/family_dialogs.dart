@@ -633,7 +633,7 @@ Future<void> showQuickTaskDialog(
     initial: const <String>[''],
     builder: (c, fields) => StatefulBuilder(
       builder: (c, setState) => ZadHeroDialog(
-        art: ZadArt.icon(ZadIconArt.star, size: 64),
+        art: ZadArt.icon(ZadIconArt.tasks, size: 64),
         tint: ZadWorldColors.family,
         scrollable: true,
         title: Text(context.l10n.fdlChoreAddTitle),

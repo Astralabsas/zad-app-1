@@ -14,6 +14,7 @@ import 'package:zad/shared/subscriptions/application/subscriptions_controller.da
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 
 import '../../support/fonts.dart';
+import '../../support/icons.dart';
 import '../../support/quiet_household.dart';
 
 class _Subs extends SubscriptionsController {
@@ -94,6 +95,7 @@ void main() {
 
   testWidgets('the grid, whole', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 700));
+    await loadZadIcons(tester);
     await pump(tester);
     await tester.pumpAndSettle();
 
