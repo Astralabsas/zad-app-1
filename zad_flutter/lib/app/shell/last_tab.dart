@@ -9,7 +9,7 @@
 library;
 
 import 'package:hive_ce_flutter/hive_flutter.dart';
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
+import 'package:zad/app/shell/four_tab_map.dart';
 
 /// How long a backgrounded tab is worth returning to.
 const Duration kRestoreWithin = Duration(hours: 1);

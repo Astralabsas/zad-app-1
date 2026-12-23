@@ -29,6 +29,7 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/prices/application/live_market_controller.dart';
 import 'package:zad/features/prices/application/prices_controller.dart';
+import 'package:zad/features/prices/presentation/live_market_ticker.dart';
 import 'package:zad/features/prices/presentation/prices_world_scene.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market_examples.dart';
@@ -464,6 +465,8 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
                 ),
                 sliver: SliverList.list(
                   children: <Widget>[
+                    // Today's moving prices, from the home page.
+                    const LiveMarketTickerSlot(),
                     _MineCard(value: contributions),
                     const SizedBox(height: ZadSpacing.lg),
                     for (final q in view.queued.where(

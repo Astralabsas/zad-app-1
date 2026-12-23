@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
-import 'package:zad/features/home/data/saved_this_month.dart';
-import 'package:zad/features/home/presentation/saved_card_slot.dart';
+import 'package:zad/features/budget/data/saved_this_month.dart';
+import 'package:zad/features/budget/presentation/saved_card_slot.dart';
 
 Future<void> _pump(WidgetTester tester, SavedThisMonth? saved) =>
     tester.pumpWidget(

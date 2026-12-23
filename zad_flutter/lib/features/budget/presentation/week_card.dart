@@ -14,7 +14,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/home/domain/week_summary.dart';
+import 'package:zad/features/budget/domain/week_summary.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 

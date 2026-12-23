@@ -16,7 +16,7 @@ import 'package:zad/shared/budget/domain/event_day_budget.dart';
 import 'package:zad/shared/budget/domain/safe_daily_spend.dart';
 
 /// The pair.
-class HomeMetricsDuo extends StatelessWidget {
+class BudgetMetricsDuo extends StatelessWidget {
   /// Creates the pair.
   const new({
     required this.spendable,

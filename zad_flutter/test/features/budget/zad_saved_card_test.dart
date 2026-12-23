@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_look.dart';
-import 'package:zad/features/home/presentation/zad_saved_card.dart';
+import 'package:zad/features/budget/presentation/zad_saved_card.dart';
 
 void main() {
   final tokens = zadLookTokens(ZadLook.luxe);

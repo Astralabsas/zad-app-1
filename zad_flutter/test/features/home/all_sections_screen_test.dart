@@ -7,17 +7,8 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
-import 'package:zad/shared/navigation/touched_sections.dart';
 
 import '../../support/fonts.dart';
-
-class _Touched extends TouchedSections {
-  @override
-  Set<String> build() => <String>{};
-
-  @override
-  void touch(String id) {}
-}
 
 void main() {
   setUpAll(loadZadFonts);
@@ -45,7 +36,6 @@ void main() {
     ];
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [touchedSectionsProvider.overrideWith(_Touched.new)],
         child: MaterialApp(
           theme: ZadTheme.light(),
           home: Directionality(

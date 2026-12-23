@@ -117,6 +117,17 @@ class BudgetAvailableCard extends StatelessWidget {
               style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
             ),
           ],
+          if (available != null)
+            TextButton.icon(
+              key: const ValueKey<String>('why-changed'),
+              onPressed: () => ZadScreens.openWhyChanged(context),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 44),
+                padding: EdgeInsets.zero,
+              ),
+              icon: const Icon(Icons.help_outline_rounded, size: 18),
+              label: Text(l.brWhyTitle),
+            ),
         ],
       ),
     );

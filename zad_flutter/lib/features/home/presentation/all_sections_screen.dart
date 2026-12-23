@@ -12,7 +12,6 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
-import 'package:zad/shared/navigation/touched_sections.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 
 /// Opens the page over the shell.
@@ -99,19 +98,18 @@ class _GroupCard extends StatelessWidget {
   );
 }
 
-class _Tile extends ConsumerWidget {
+class _Tile extends StatelessWidget {
   const new(this.section);
 
   final ZadSection section;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final art = sectionArtOf(section);
     final label = section.label(context.l10n);
     return ZadPressable(
       semanticLabel: label,
       onPressed: () {
-        ref.read(touchedSectionsProvider.notifier).touch(section.id);
         // The page leaves first: a tab section switches the tab under it.
         final host = Navigator.of(context).context;
         Navigator.of(context).maybePop();

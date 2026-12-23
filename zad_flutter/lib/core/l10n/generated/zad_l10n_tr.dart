@@ -330,9 +330,6 @@ class ZadL10nTr extends ZadL10n {
   String get navHome => 'Ana sayfa';
 
   @override
-  String get navMoney => 'Param';
-
-  @override
   String get navHomeStock => 'Evim';
 
   @override
@@ -340,9 +337,6 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get navFamily => 'Aile';
-
-  @override
-  String get navMyFamily => 'Ailem';
 
   @override
   String get navVoiceAssistant => 'Zad — sesli asistan';
@@ -453,9 +447,6 @@ class ZadL10nTr extends ZadL10n {
   String get drawerGroupMoney => 'Para';
 
   @override
-  String get drawerGroupHome => 'Ev ve aile';
-
-  @override
   String get drawerRoomHome => 'Ev';
 
   @override
@@ -475,9 +466,6 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get subsAddFirst => 'İlkini ekle';
-
-  @override
-  String get drawerAllFeatures => 'Tüm özellikler';
 
   @override
   String get placesOrbitHome => 'Ev';
@@ -502,9 +490,6 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get memoryGraphResetView => 'Grafiği eski haline getir';
-
-  @override
-  String get drawerGroupMore => 'Daha fazla';
 
   @override
   String get drawerKidsMode => 'Çocuk modu';
@@ -921,16 +906,7 @@ class ZadL10nTr extends ZadL10n {
   String get homeScanPantry => 'Kileri tara';
 
   @override
-  String get homeRecent => 'Son işlemler';
-
-  @override
   String get commonSeeAll => 'Tümünü gör';
-
-  @override
-  String get homeRecentEmpty => 'Banka işlemlerin burada görünecek';
-
-  @override
-  String get homeAllTransactions => 'Tüm işlemler';
 
   @override
   String get dayToday => 'Bugün';
@@ -942,18 +918,6 @@ class ZadL10nTr extends ZadL10n {
   String dayAgo(int days) {
     return '$days gün önce';
   }
-
-  @override
-  String get homeServerDown => 'Sunucuya ulaşamadım';
-
-  @override
-  String get homePreparing => 'Bütçen hazırlanıyor';
-
-  @override
-  String get homeServerDownHint => 'Kendiliğimizden tekrar deneyeceğiz. Şimdi ekranı aşağı çekebilirsin.';
-
-  @override
-  String get homePreparingHint => 'Bir saniye, her şey burada olacak.';
 
   @override
   String checkInFinished(String item) {
@@ -2963,34 +2927,6 @@ class ZadL10nTr extends ZadL10n {
   String get chefDetailFailed => 'Üzgünüm, tarif yüklenirken bir sorun oluştu';
 
   @override
-  String get chefHomeTitle => 'Şef Zad (akıllı öneriler)';
-
-  @override
-  String get chefHomeAllDepleted => 'Kilerin tamamen tükendi — eksikleri alışveriş listesine koy, yemek önereyim.';
-
-  @override
-  String get chefHomePantryEmpty => 'Şef Zad günün yemeğini önerebilsin diye kilerine ürün ekle.';
-
-  @override
-  String get chefHomeComplete => 'Kilerindekilerle tam';
-
-  @override
-  String chefHomeMinutes(int count) {
-    return '$count dk';
-  }
-
-  @override
-  String chefHomeMissingList(String items) {
-    return 'Eksik: $items';
-  }
-
-  @override
-  String get chefHomeAddMissing => 'Alışveriş listesine ekle';
-
-  @override
-  String get chefHomeTapSteps => 'Adımlar için dokun';
-
-  @override
   String get homeDealsSeeAll => 'Tüm fırsatlar';
 
   @override
@@ -3402,12 +3338,6 @@ class ZadL10nTr extends ZadL10n {
   String get familyHeaderTitle => 'Ailem';
 
   @override
-  String get shellLanguageShort => 'TR';
-
-  @override
-  String get chefHomeTapHint => 'Dokun, kilerinden bir yemek önereyim.';
-
-  @override
   String get chefFullRecipe => 'Tam tarif ve şefin sırları';
 
   @override
@@ -3534,9 +3464,6 @@ class ZadL10nTr extends ZadL10n {
   String get tourOpen => 'Zad turu';
 
   @override
-  String get homeTourButton => 'Tur';
-
-  @override
   String get tourVideo => 'Zad videosu';
 
   @override
@@ -3615,12 +3542,6 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get tourFamilyBody => 'Aile üyeleri, ortak harcamalar ve görevler tek yerde.';
-
-  @override
-  String get homeQuickRecipes => 'Ne pişirsem?';
-
-  @override
-  String get homeQuickOffers => 'Bugünün fırsatları';
 
   @override
   String get tourBellTitle => 'Bildirimler';
@@ -6580,20 +6501,6 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String homeStateMoney(String amount, String currency, String days) {
-    return '$amount $currency kullanılabilir · $days';
-  }
-
-  @override
-  String get homeStateIdle => 'Tüm evin tek yerde';
-
-  @override
-  String get homeWorldsTitle => 'Dünyaların';
-
-  @override
-  String get homeWorldsHint => 'Evinin her parçası yerli yerinde';
-
-  @override
   String get homeNowTitle => 'Şu an en önemlisi';
 
   @override
@@ -8053,20 +7960,6 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homeFamilyStripTitle => 'Ailen şu anda';
-
-  @override
-  String get homeCriticalTitle => 'Kritik eksikler';
-
-  @override
-  String homeCriticalPantry(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count kiler ürünü bitti veya tarihi geçti',
-      one: '1 kiler ürünü bitti veya tarihi geçti',
-    );
-    return '$_temp0';
-  }
 
   @override
   String homeCriticalMeds(int count) {
@@ -10518,9 +10411,6 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get navMenu => 'Menü';
-
-  @override
   String supportAgentLine(String body) {
     return 'Destek: $body';
   }
@@ -10905,9 +10795,6 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get glGuardianOnly => 'Takibi velin açar ve ayarlar.';
-
-  @override
-  String get glChooseUnit => 'Önce ayarlardan cihazının birimini seç (mg/dL veya mmol/L).';
 
   @override
   String get glAlertOff => 'Tehlike uyarısı çalışmıyor. Doktorunun verdiği alt ve üst sınırı gir.';
@@ -12952,12 +12839,6 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get navFourAskZad => 'Zad\'a sor';
-
-  @override
-  String get settingsNewNavTitle => 'Yeni düzen';
-
-  @override
-  String get settingsNewNavBody => 'Dört sekme: Bugün, Aile, Ev ve Para; ortada Zad. İstediğin zaman eski düzene dönebilirsin.';
 
   @override
   String get fdlSosTitle => 'Acil çağrıyı onayla';
@@ -15155,16 +15036,10 @@ class ZadL10nTr extends ZadL10n {
   String get famSavDurationDays => 'Süre (gün)';
 
   @override
-  String get homeModeTitle => 'Zad nasıl görünsün';
+  String get homeModeBody => 'Büyük simgeler, daha az adım, önce ses.';
 
   @override
-  String get homeModeBody => 'Size uyan görünümü seçin. Mevcut olduğu gibi kalır, Akıllı şimdi önemli olanı öne alır, Basit büyük simgeler ve önce sesle çalışır.';
-
-  @override
-  String get homeModeCurrent => 'Mevcut';
-
-  @override
-  String get homeModeSmart => 'Akıllı';
+  String get homeModeCurrent => 'Standart';
 
   @override
   String get homeModeSimple => 'Basit';
@@ -20958,12 +20833,6 @@ class ZadL10nTr extends ZadL10n {
   String get camSheetTitle => 'Akıllı Zad kamerası';
 
   @override
-  String get camSheetPantry => 'Kileri tara';
-
-  @override
-  String get camSheetReceipt => 'Fiş tara';
-
-  @override
   String get camSheetPrescription => 'Reçete';
 
   @override
@@ -21283,9 +21152,6 @@ class ZadL10nTr extends ZadL10n {
   String get pantryPhoto => 'Kiler fotoğrafı';
 
   @override
-  String get homeDecide => 'Cevabını bekliyor';
-
-  @override
   String get homeShopTabShein => 'SHEIN';
 
   @override
@@ -21328,4 +21194,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get glPhotoSugar => 'Şeker cihazı fotoğrafı';
+
+  @override
+  String get homeRefillTitle => 'Yeniden alınacak ilaçlar';
 }

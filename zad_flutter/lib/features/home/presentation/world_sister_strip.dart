@@ -13,7 +13,6 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
-import 'package:zad/shared/navigation/touched_sections.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/world_tone.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -55,7 +54,6 @@ class WorldSisterStrip extends ConsumerWidget {
               onPressed: on
                   ? null
                   : () {
-                      ref.read(touchedSectionsProvider.notifier).touch(s.id);
                       // The page leaves first, as on «كل الأقسام».
                       final host = Navigator.of(context).context;
                       Navigator.of(context).maybePop();

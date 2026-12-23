@@ -12,14 +12,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/components/zad_scroll_away.dart';
+import 'package:zad/core/design/components/zad_trailing_gap.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/domain/category_budgets.dart';
 import 'package:zad/features/budget/presentation/budget_available_card.dart';
 import 'package:zad/features/budget/presentation/budget_categories.dart';
+import 'package:zad/features/budget/presentation/budget_daily.dart';
 import 'package:zad/features/budget/presentation/budget_suggestion.dart';
 import 'package:zad/features/budget/presentation/budget_transactions_section.dart';
 import 'package:zad/features/budget/presentation/budget_world_scene.dart';
+import 'package:zad/features/budget/presentation/saved_card_slot.dart';
+import 'package:zad/features/budget/presentation/week_card.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
@@ -189,6 +193,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                 children: <Widget>[
                   MoneyStatusCard(currency: currency),
                   BudgetAvailableCard(view: budget, currency: currency),
+                  BudgetDaily(view: budget, currency: currency),
                   const SizedBox(height: ZadSpacing.md),
                   // The one ad of the money tab, between two sections that
                   // are only read: neither has a button on the edge it
@@ -211,6 +216,13 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                     ),
                     const SizedBox(height: ZadSpacing.md),
                   ],
+                  // «وفّرلك» and the week, from the home page: the money has
+                  // one place.
+                  const ZadTrailingGap(
+                    gap: ZadSpacing.md,
+                    child: SavedCardSlot(),
+                  ),
+                  const ZadTrailingGap(gap: ZadSpacing.md, child: WeekCard()),
                   BudgetInsightCard(spent: spent, budget: limit),
                   BudgetSuggestionCard(currency: currency),
                   const SizedBox(height: ZadSpacing.md),

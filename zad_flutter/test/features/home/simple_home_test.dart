@@ -74,13 +74,8 @@ void main() {
     expect(find.byKey(const ValueKey<String>('test-glance')), findsOneWidget);
 
     await tester.tap(
-      find.byKey(const ValueKey<String>('home-mode-pill-smart')),
-    );
-    expect(picked, <HomeMode>[HomeMode.smart]);
-
-    await tester.tap(
       find.byKey(const ValueKey<String>('home-mode-pill-current')),
     );
-    expect(picked, <HomeMode>[HomeMode.smart, HomeMode.current]);
+    expect(picked, <HomeMode>[HomeMode.current]);
   });
 }

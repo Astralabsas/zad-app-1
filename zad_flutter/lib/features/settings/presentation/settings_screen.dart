@@ -34,7 +34,6 @@ import 'package:zad/shared/home_mode/home_mode.dart';
 import 'package:zad/shared/market/application/account_locale_writer.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
-import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -394,28 +393,19 @@ class SettingsScreen extends ConsumerWidget {
                   ZadWorldGroup(
                     title: l.settingsGroupAccount,
                     children: <Widget>[
-                      ListTile(
-                        key: const ValueKey<String>('home-mode'),
-                        leading: _tile(ZadIconArt.house, color),
-                        title: Text(l.homeModeTitle),
+                      SwitchListTile(
+                        key: const ValueKey<String>('home-mode-simple'),
+                        secondary: _tile(ZadIconArt.house, color),
+                        title: Text(l.homeModeSimple),
                         subtitle: Text(l.homeModeBody),
+                        value: ref.watch(homeModeProvider) == HomeMode.simple,
+                        onChanged: (on) {
+                          ref
+                              .read(homeModeProvider.notifier)
+                              .set(on ? HomeMode.simple : HomeMode.current);
+                          ref.read(homeModeSuggestedProvider.notifier).done();
+                        },
                       ),
-                      for (final (mode, name) in <(HomeMode, String)>[
-                        (HomeMode.current, l.homeModeCurrent),
-                        (HomeMode.smart, l.homeModeSmart),
-                        (HomeMode.simple, l.homeModeSimple),
-                      ])
-                        ListTile(
-                          key: ValueKey<String>('home-mode-${mode.name}'),
-                          title: Text(name),
-                          trailing: ref.watch(homeModeProvider) == mode
-                              ? const Icon(Icons.check)
-                              : null,
-                          onTap: () {
-                            ref.read(homeModeProvider.notifier).set(mode);
-                            ref.read(homeModeSuggestedProvider.notifier).done();
-                          },
-                        ),
                       ListTile(
                         key: const ValueKey<String>('zad-look'),
                         leading: _tile(ZadIconArt.house, color),
@@ -435,16 +425,6 @@ class SettingsScreen extends ConsumerWidget {
                           onTap: () =>
                               ref.read(zadLookProvider.notifier).set(look),
                         ),
-                      SwitchListTile(
-                        key: const ValueKey<String>('new-nav'),
-                        secondary: _tile(ZadIconArt.house, color),
-                        title: Text(l.settingsNewNavTitle),
-                        subtitle: Text(l.settingsNewNavBody),
-                        value: ref.watch(newNavEnabledProvider),
-                        onChanged: (on) => ref
-                            .read(newNavEnabledProvider.notifier)
-                            .set(enabled: on),
-                      ),
                     ],
                   ),
                 ],

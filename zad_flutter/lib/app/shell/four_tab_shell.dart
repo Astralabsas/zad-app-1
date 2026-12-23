@@ -11,7 +11,6 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:zad/app/shell/four_tab_map.dart';
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
@@ -99,8 +98,8 @@ class ZadFourTabBar extends StatelessWidget {
   });
 
   /// The pill's height; زاد stands [_lift] above it.
-  static const double pillHeight = 76;
-  static const double _lift = 12;
+  static const double pillHeight = 64;
+  static const double _lift = 8;
 
   /// The tab showing.
   final ZadNavDestination current;
@@ -114,7 +113,7 @@ class ZadFourTabBar extends StatelessWidget {
   Widget _tab(BuildContext context, ZadNavDestination tab) {
     final scheme = Theme.of(context).colorScheme;
     final selected = tab == current;
-    final art = ZadArt.icon(_icon(tab), size: 27);
+    final art = ZadArt.icon(_icon(tab), size: 26);
     return Expanded(
       // The guided tour's anchor.
       key: switch (tab) {
@@ -128,7 +127,7 @@ class ZadFourTabBar extends StatelessWidget {
         customBorder: const StadiumBorder(),
         onTap: () => onNavigate(tab),
         child: SizedBox(
-          height: 64,
+          height: 56,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
@@ -171,7 +170,7 @@ class ZadFourTabBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         child: SizedBox(
           height: pillHeight + _lift,
           child: Stack(
@@ -217,7 +216,7 @@ class ZadFourTabBar extends StatelessWidget {
                             children: <Widget>[
                               _tab(context, fourTabOrder[0]),
                               _tab(context, fourTabOrder[1]),
-                              const SizedBox(width: 74),
+                              const SizedBox(width: 68),
                               _tab(context, fourTabOrder[2]),
                               _tab(context, fourTabOrder[3]),
                             ],
@@ -237,7 +236,7 @@ class ZadFourTabBar extends StatelessWidget {
                 excludeSemantics: true,
                 child: CompanionOrb(
                   key: const ValueKey<String>('four-tab-centre'),
-                  size: 74,
+                  size: 66,
                   onTap: onOpenChat,
                 ),
               ),

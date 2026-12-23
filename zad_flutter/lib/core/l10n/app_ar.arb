@@ -218,11 +218,9 @@
     "description": "Premium world state line on the free plan or when the plan is unknown."
   },
   "navHome": "الرئيسية",
-  "navMoney": "فلوسي",
   "navHomeStock": "بيتي",
   "navMore": "المزيد",
   "navFamily": "العائلة",
-  "navMyFamily": "عيلتي",
   "navVoiceAssistant": "زاد — المساعد الصوتي",
   "navCamera": "تصوير الفواتير والمنتجات",
   "pulseOneSaved": "حاجة واحدة محفوظة",
@@ -278,7 +276,6 @@
   "drawerAccount": "حسابي",
   "drawerGroupZad": "زاد",
   "drawerGroupMoney": "الفلوس",
-  "drawerGroupHome": "البيت والعيلة",
   "drawerRoomHome": "البيت",
   "drawerFamilyMembers": "الأفراد",
   "drawerReceipt": "الإيصال",
@@ -286,7 +283,6 @@
   "apptAddCta": "سجّل ميعاد",
   "apptAskZad": "قول لزاد",
   "subsAddFirst": "ضيف أول اشتراك",
-  "drawerAllFeatures": "كل المزايا",
   "placesOrbitHome": "البيت",
   "placesOrbitCaption": "الأقرب للبيت هو اللي بتروحه أكتر، مش المسافة الحقيقية.",
   "placesHabitVisits": "{count} مرات",
@@ -320,7 +316,6 @@
     }
   },
   "memoryGraphResetView": "رجّع الشبكة مكانها",
-  "drawerGroupMore": "أكتر",
   "drawerKidsMode": "وضع الأطفال",
   "drawerFullMode": "الوضع الكامل",
   "shellOpenProfile": "اضغط لعرض الملف الشخصي",
@@ -638,10 +633,7 @@
   },
   "homeBrainActive": "عقل زاد نشط",
   "homeScanPantry": "مسح مخزون",
-  "homeRecent": "أحدث المعاملات",
   "commonSeeAll": "عرض الكل",
-  "homeRecentEmpty": "سيتم عرض المعاملات البنكية هنا",
-  "homeAllTransactions": "السجل الكامل للمعاملات",
   "dayToday": "اليوم",
   "dayYesterday": "أمس",
   "dayAgo": "قبل {days} أيام",
@@ -652,10 +644,6 @@
       }
     }
   },
-  "homeServerDown": "مقدرتش أوصل للسيرفر",
-  "homePreparing": "بنجهّز ميزانيتك",
-  "homeServerDownHint": "هنحاول تاني لوحدنا. تقدر تسحب الشاشة لتحت دلوقتي.",
-  "homePreparingHint": "ثانية واحدة وهتلاقي كل حاجة هنا.",
   "checkInFinished": "هل خلص {item}؟",
   "@checkInFinished": {
     "placeholders": {
@@ -2248,28 +2236,6 @@
   "chefDetailEmpty": "شيف زاد مارجّعش الوصفة دي — جرب تاني",
   "chefDetailSlow": "شيف زاد اتأخر في الرد — جرب تاني",
   "chefDetailFailed": "عذراً، حدث خطأ أثناء تحميل الوصفة",
-  "chefHomeTitle": "شيف زاد (اقتراحات ذكية)",
-  "chefHomeAllDepleted": "مخزونك كله خلص — نزّل النواقص في التسوق وأنا أقترحلك أكل.",
-  "chefHomePantryEmpty": "ضيف أصناف لمخزونك عشان شيف زاد يقترح لك طبق اليوم.",
-  "chefHomeComplete": "مكتملة من مخزونك",
-  "chefHomeMinutes": "{count} د",
-  "@chefHomeMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "chefHomeMissingList": "ناقصك: {items}",
-  "@chefHomeMissingList": {
-    "placeholders": {
-      "items": {
-        "type": "String"
-      }
-    }
-  },
-  "chefHomeAddMissing": "ضيفهم لقائمة التسوق",
-  "chefHomeTapSteps": "اضغط للخطوات",
   "homeDealsSeeAll": "كل العروض",
   "homeDealsSearching": "بندوّرلك على عروض في محلاتك — اضغط تشوف اللي لقيناه",
   "sheinShop": "تسوّق على SHEIN",
@@ -2588,8 +2554,6 @@
   "placesOutingsTurnOn": "فعّل تسجيل خروجاتي",
   "placesOutingsWaiting": "شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا. الخروجة بتتسجل لما تغيب عن البيت من {minMinutes} دقيقة لحد {maxHours} ساعة.",
   "familyHeaderTitle": "عيلتي",
-  "shellLanguageShort": "ع",
-  "chefHomeTapHint": "اضغط وأنا أقترحلك طبق من اللي عندك في المخزون.",
   "chefFullRecipe": "الشرح الكامل وأسرار الشيف",
   "chefSecrets": "أسرار الشيف",
   "chefSourceLink": "شوف الوصفة في مصدرها",
@@ -2623,7 +2587,6 @@
   "profilePremiumTitle": "زاد بريميوم",
   "profilePremiumSubtitle": "اشتراكك ومميزاتك ورصيدك",
   "tourOpen": "جولة في زاد",
-  "homeTourButton": "جولة",
   "tourVideo": "فيديو عن زاد",
   "tourVideoBody": "دقيقة بالصورة والصوت: زاد بيعمل إيه في بيتك",
   "tourVideoFailed": "الفيديو مااشتغلش على الموبايل ده",
@@ -2650,8 +2613,6 @@
   "tourMoreBody": "عقل زاد وحسابك وكل المزايا.",
   "tourFamilyTitle": "عيلتي",
   "tourFamilyBody": "أفراد العيلة والمصروف المشترك والمهام في مكان واحد.",
-  "homeQuickRecipes": "نطبخ إيه؟",
-  "homeQuickOffers": "عروض اليوم",
   "tourBellTitle": "الإشعارات",
   "tourBellBody": "كل تنبيهات زاد وتذكيراته في مكان واحد.",
   "shoppingBasketEmpty": "السلة فاضية — ضيف اللي ناقصك",
@@ -6313,23 +6274,6 @@
       }
     }
   },
-  "homeStateMoney": "متاح {amount} {currency} · {days}",
-  "@homeStateMoney": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      },
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "homeStateIdle": "بيتك كله قدامك",
-  "homeWorldsTitle": "عوالمك",
-  "homeWorldsHint": "كل جزء من بيتك في مكانه",
   "homeNowTitle": "الأهم دلوقتي",
   "homeFigureMoney": "متاح للصرف",
   "homeFigureDoses": "جرعات باقية",
@@ -7525,19 +7469,6 @@
   "homeFamilyStripTitle": "العيلة دلوقتي",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."
-  },
-  "homeCriticalTitle": "نواقص ضرورية",
-  "@homeCriticalTitle": {
-    "description": "Home: critical shortages card title."
-  },
-  "homeCriticalPantry": "{count, plural, =1{حاجة خلصت أو باظت في المخزن} =2{حاجتين خلصوا أو باظوا في المخزن} few{{count} حاجات خلصت أو باظت في المخزن} other{{count} حاجة خلصت أو باظت في المخزن}}",
-  "@homeCriticalPantry": {
-    "description": "Home: how many pantry items are out or expired.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "homeCriticalMeds": "{count, plural, =1{دوا خلص أو على وشك الخلاص أو منتهي} =2{دوائين خلصوا أو على وشك الخلاص أو منتهيين} few{{count} أدوية خلصت أو على وشك الخلاص أو منتهية} other{{count} دوا خلص أو على وشك الخلاص أو منتهي}}",
   "@homeCriticalMeds": {
@@ -9902,7 +9833,6 @@
       }
     }
   },
-  "navMenu": "القائمة",
   "supportAgentLine": "موظف الدعم: {body}",
   "@supportAgentLine": {
     "placeholders": {
@@ -10366,10 +10296,6 @@
   "glGuardianOnly": "ولي أمرك هو اللي يشغّل المتابعة ويظبطها.",
   "@glGuardianOnly": {
     "description": "E50: Your guardian turns this on and sets it up."
-  },
-  "glChooseUnit": "اختار وحدة جهازك (mg/dL أو mmol/L) من الإعدادات الأول.",
-  "@glChooseUnit": {
-    "description": "E50: First choose your meter's unit (mg/dL or mmol/L) in settings."
   },
   "glAlertOff": "تنبيه الخطر مش شغال. دخّل حد الواطي وحد العالي زي ما دكتورك قال.",
   "@glAlertOff": {
@@ -13117,8 +13043,6 @@
   "navFourHome": "البيت",
   "navFourMoney": "الفلوس",
   "navFourAskZad": "اسأل زاد",
-  "settingsNewNavTitle": "الشكل الجديد",
-  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم في أي وقت.",
   "fdlSosTitle": "تأكيد نداء الطوارئ",
   "fdlSosBody": "هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟",
   "fdlSosSend": "أرسل النداء",
@@ -14632,10 +14556,8 @@
   "famSavChallengeTitleLabel": "عنوان التحدي",
   "famSavRewardLabel": "قيمة المكافأة",
   "famSavDurationDays": "المدة بالأيام",
-  "homeModeTitle": "شكل زاد",
-  "homeModeBody": "اختر الشكل الذي يريحك. الحالي كما هو، والذكي يقدّم الأهم الآن، والبسيط أيقونات كبيرة وصوت أولاً.",
-  "homeModeCurrent": "الحالي",
-  "homeModeSmart": "الذكي",
+  "homeModeBody": "أيقونات كبيرة وخطوات أقل، والصوت الأول.",
+  "homeModeCurrent": "العادي",
   "homeModeSimple": "البسيط",
   "homeModeSuggestBody": "هل تفضّل شكلاً أبسط؟ أيقونات أكبر وخطوات أقل، والصوت أولاً.",
   "homeModeSuggestTry": "جرّب البسيط",
@@ -18444,8 +18366,6 @@
   "adWeekPlans": "شوف الباقات",
   "adWeekLater": "مش دلوقتي",
   "camSheetTitle": "زاد الذكي بالكاميرا",
-  "camSheetPantry": "مسح مخزون",
-  "camSheetReceipt": "مسح فاتورة",
   "camSheetPrescription": "روشتة",
   "camSheetTimetable": "جدول حصص",
   "camSheetCancel": "إلغاء",
@@ -18545,7 +18465,6 @@
   "actionPhoto": "صوّر",
   "actionTalk": "اتكلم",
   "pantryPhoto": "صوّر المخزون",
-  "homeDecide": "محتاجين ردك",
   "homeShopTabShein": "شي إن",
   "homeShopTabDeals": "عروض جنبك",
   "homeShopTabPicks": "ترند",
@@ -18560,5 +18479,6 @@
   "camLostTitle": "الصورة اللي صورتها رجعت",
   "camLostBody": "الموبايل قفل زاد والكاميرا مفتوحة، بس الصورة ماضاعتش.",
   "camLostRead": "اقراها",
-  "glPhotoSugar": "صوّر جهاز السكر"
+  "glPhotoSugar": "صوّر جهاز السكر",
+  "homeRefillTitle": "أدوية لازم تتجاب"
 }

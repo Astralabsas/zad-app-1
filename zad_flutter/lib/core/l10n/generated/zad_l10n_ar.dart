@@ -330,9 +330,6 @@ class ZadL10nAr extends ZadL10n {
   String get navHome => 'الرئيسية';
 
   @override
-  String get navMoney => 'فلوسي';
-
-  @override
   String get navHomeStock => 'بيتي';
 
   @override
@@ -340,9 +337,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get navFamily => 'العائلة';
-
-  @override
-  String get navMyFamily => 'عيلتي';
 
   @override
   String get navVoiceAssistant => 'زاد — المساعد الصوتي';
@@ -453,9 +447,6 @@ class ZadL10nAr extends ZadL10n {
   String get drawerGroupMoney => 'الفلوس';
 
   @override
-  String get drawerGroupHome => 'البيت والعيلة';
-
-  @override
   String get drawerRoomHome => 'البيت';
 
   @override
@@ -475,9 +466,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get subsAddFirst => 'ضيف أول اشتراك';
-
-  @override
-  String get drawerAllFeatures => 'كل المزايا';
 
   @override
   String get placesOrbitHome => 'البيت';
@@ -502,9 +490,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get memoryGraphResetView => 'رجّع الشبكة مكانها';
-
-  @override
-  String get drawerGroupMore => 'أكتر';
 
   @override
   String get drawerKidsMode => 'وضع الأطفال';
@@ -906,16 +891,7 @@ class ZadL10nAr extends ZadL10n {
   String get homeScanPantry => 'مسح مخزون';
 
   @override
-  String get homeRecent => 'أحدث المعاملات';
-
-  @override
   String get commonSeeAll => 'عرض الكل';
-
-  @override
-  String get homeRecentEmpty => 'سيتم عرض المعاملات البنكية هنا';
-
-  @override
-  String get homeAllTransactions => 'السجل الكامل للمعاملات';
 
   @override
   String get dayToday => 'اليوم';
@@ -927,18 +903,6 @@ class ZadL10nAr extends ZadL10n {
   String dayAgo(int days) {
     return 'قبل $days أيام';
   }
-
-  @override
-  String get homeServerDown => 'مقدرتش أوصل للسيرفر';
-
-  @override
-  String get homePreparing => 'بنجهّز ميزانيتك';
-
-  @override
-  String get homeServerDownHint => 'هنحاول تاني لوحدنا. تقدر تسحب الشاشة لتحت دلوقتي.';
-
-  @override
-  String get homePreparingHint => 'ثانية واحدة وهتلاقي كل حاجة هنا.';
 
   @override
   String checkInFinished(String item) {
@@ -2954,34 +2918,6 @@ class ZadL10nAr extends ZadL10n {
   String get chefDetailFailed => 'عذراً، حدث خطأ أثناء تحميل الوصفة';
 
   @override
-  String get chefHomeTitle => 'شيف زاد (اقتراحات ذكية)';
-
-  @override
-  String get chefHomeAllDepleted => 'مخزونك كله خلص — نزّل النواقص في التسوق وأنا أقترحلك أكل.';
-
-  @override
-  String get chefHomePantryEmpty => 'ضيف أصناف لمخزونك عشان شيف زاد يقترح لك طبق اليوم.';
-
-  @override
-  String get chefHomeComplete => 'مكتملة من مخزونك';
-
-  @override
-  String chefHomeMinutes(int count) {
-    return '$count د';
-  }
-
-  @override
-  String chefHomeMissingList(String items) {
-    return 'ناقصك: $items';
-  }
-
-  @override
-  String get chefHomeAddMissing => 'ضيفهم لقائمة التسوق';
-
-  @override
-  String get chefHomeTapSteps => 'اضغط للخطوات';
-
-  @override
   String get homeDealsSeeAll => 'كل العروض';
 
   @override
@@ -3393,12 +3329,6 @@ class ZadL10nAr extends ZadL10n {
   String get familyHeaderTitle => 'عيلتي';
 
   @override
-  String get shellLanguageShort => 'ع';
-
-  @override
-  String get chefHomeTapHint => 'اضغط وأنا أقترحلك طبق من اللي عندك في المخزون.';
-
-  @override
   String get chefFullRecipe => 'الشرح الكامل وأسرار الشيف';
 
   @override
@@ -3528,9 +3458,6 @@ class ZadL10nAr extends ZadL10n {
   String get tourOpen => 'جولة في زاد';
 
   @override
-  String get homeTourButton => 'جولة';
-
-  @override
   String get tourVideo => 'فيديو عن زاد';
 
   @override
@@ -3609,12 +3536,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get tourFamilyBody => 'أفراد العيلة والمصروف المشترك والمهام في مكان واحد.';
-
-  @override
-  String get homeQuickRecipes => 'نطبخ إيه؟';
-
-  @override
-  String get homeQuickOffers => 'عروض اليوم';
 
   @override
   String get tourBellTitle => 'الإشعارات';
@@ -6583,20 +6504,6 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String homeStateMoney(String amount, String currency, String days) {
-    return 'متاح $amount $currency · $days';
-  }
-
-  @override
-  String get homeStateIdle => 'بيتك كله قدامك';
-
-  @override
-  String get homeWorldsTitle => 'عوالمك';
-
-  @override
-  String get homeWorldsHint => 'كل جزء من بيتك في مكانه';
-
-  @override
   String get homeNowTitle => 'الأهم دلوقتي';
 
   @override
@@ -8088,22 +7995,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get homeFamilyStripTitle => 'العيلة دلوقتي';
-
-  @override
-  String get homeCriticalTitle => 'نواقص ضرورية';
-
-  @override
-  String homeCriticalPantry(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count حاجة خلصت أو باظت في المخزن',
-      few: '$count حاجات خلصت أو باظت في المخزن',
-      two: 'حاجتين خلصوا أو باظوا في المخزن',
-      one: 'حاجة خلصت أو باظت في المخزن',
-    );
-    return '$_temp0';
-  }
 
   @override
   String homeCriticalMeds(int count) {
@@ -10555,9 +10446,6 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get navMenu => 'القائمة';
-
-  @override
   String supportAgentLine(String body) {
     return 'موظف الدعم: $body';
   }
@@ -10942,9 +10830,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get glGuardianOnly => 'ولي أمرك هو اللي يشغّل المتابعة ويظبطها.';
-
-  @override
-  String get glChooseUnit => 'اختار وحدة جهازك (mg/dL أو mmol/L) من الإعدادات الأول.';
 
   @override
   String get glAlertOff => 'تنبيه الخطر مش شغال. دخّل حد الواطي وحد العالي زي ما دكتورك قال.';
@@ -12979,12 +12864,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get navFourAskZad => 'اسأل زاد';
-
-  @override
-  String get settingsNewNavTitle => 'الشكل الجديد';
-
-  @override
-  String get settingsNewNavBody => 'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم في أي وقت.';
 
   @override
   String get fdlSosTitle => 'تأكيد نداء الطوارئ';
@@ -15162,16 +15041,10 @@ class ZadL10nAr extends ZadL10n {
   String get famSavDurationDays => 'المدة بالأيام';
 
   @override
-  String get homeModeTitle => 'شكل زاد';
+  String get homeModeBody => 'أيقونات كبيرة وخطوات أقل، والصوت الأول.';
 
   @override
-  String get homeModeBody => 'اختر الشكل الذي يريحك. الحالي كما هو، والذكي يقدّم الأهم الآن، والبسيط أيقونات كبيرة وصوت أولاً.';
-
-  @override
-  String get homeModeCurrent => 'الحالي';
-
-  @override
-  String get homeModeSmart => 'الذكي';
+  String get homeModeCurrent => 'العادي';
 
   @override
   String get homeModeSimple => 'البسيط';
@@ -20827,12 +20700,6 @@ class ZadL10nAr extends ZadL10n {
   String get camSheetTitle => 'زاد الذكي بالكاميرا';
 
   @override
-  String get camSheetPantry => 'مسح مخزون';
-
-  @override
-  String get camSheetReceipt => 'مسح فاتورة';
-
-  @override
   String get camSheetPrescription => 'روشتة';
 
   @override
@@ -21138,9 +21005,6 @@ class ZadL10nAr extends ZadL10n {
   String get pantryPhoto => 'صوّر المخزون';
 
   @override
-  String get homeDecide => 'محتاجين ردك';
-
-  @override
   String get homeShopTabShein => 'شي إن';
 
   @override
@@ -21183,6 +21047,9 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get glPhotoSugar => 'صوّر جهاز السكر';
+
+  @override
+  String get homeRefillTitle => 'أدوية لازم تتجاب';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -21275,9 +21142,6 @@ class ZadL10nArSa extends ZadL10nAr {
   String get paywallStateInvite => 'اختر الباقة اللي تناسب بيتك';
 
   @override
-  String get navMyFamily => 'عائلتي';
-
-  @override
   String get pulseOneSaved => 'شي واحد محفوظ';
 
   @override
@@ -21326,13 +21190,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get shareReceipt => 'فاتورة شراء';
 
   @override
-  String get drawerGroupHome => 'البيت والعائلة';
-
-  @override
   String get placesOrbitCaption => 'الأقرب للبيت هو اللي تروح له أكثر، مو المسافة الحقيقية.';
-
-  @override
-  String get drawerGroupMore => 'أكثر';
 
   @override
   String get homeBankListening => 'أتابع رسائل البنك وأحدّث رصيدك تلقائياً';
@@ -21452,18 +21310,6 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get homeOfflineHint => 'بياناتك تنحفظ على الجوال وبتتزامن أول ما يرجع النت';
-
-  @override
-  String get homeServerDown => 'ما قدرت أوصل للسيرفر';
-
-  @override
-  String get homePreparing => 'نجهّز ميزانيتك';
-
-  @override
-  String get homeServerDownHint => 'بنحاول مرة ثانية من نفسنا. تقدر تسحب الشاشة لتحت الحين.';
-
-  @override
-  String get homePreparingHint => 'ثانية وحدة وبتلقى كل شي هنا.';
 
   @override
   String get checkInNotYet => 'للحين لا';
@@ -22001,15 +21847,6 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chefDetailFailed => 'عذراً، صار خطأ أثناء تحميل الوصفة';
-
-  @override
-  String get chefHomeAllDepleted => 'مخزونك كله خلص — نزّل النواقص في التسوق وأنا أقترح لك أكل.';
-
-  @override
-  String get chefHomePantryEmpty => 'أضف أصناف لمخزونك عشان شيف زاد يقترح لك طبق اليوم.';
-
-  @override
-  String get chefHomeAddMissing => 'أضفهم لقائمة التسوق';
 
   @override
   String get patternLearningTitle => 'للحين أتعلّم';
@@ -24533,19 +24370,6 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get homeFamilyStripTitle => 'العائلة الحين';
-
-  @override
-  String homeCriticalPantry(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count غرض خلص أو خرب في المخزن',
-      few: '$count أغراض خلصت أو خربت في المخزن',
-      two: 'غرضين خلصوا أو خربوا في المخزن',
-      one: 'غرض خلص أو خرب في المخزن',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get fourthWallRepeatedPetTap1 => 'كفاية دغدغة، أنا شخصية في تطبيق مو لعبة ضغط.';
@@ -27544,9 +27368,6 @@ class ZadL10nArSa extends ZadL10nAr {
   String get navFourToday => 'اليوم';
 
   @override
-  String get settingsNewNavBody => 'أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم متى ما بغيت.';
-
-  @override
   String get prfGoalMetricEg => 'كيف نقيسه؟ (مثال: 500 جنيه شهرياً)';
 
   @override
@@ -30459,4 +30280,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get camLostBody => 'الجوال قفل زاد والكاميرا مفتوحة، بس الصورة ما ضاعت.';
+
+  @override
+  String get homeRefillTitle => 'أدوية لازم تنشترى';
 }

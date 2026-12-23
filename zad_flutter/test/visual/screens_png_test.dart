@@ -14,7 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
+import 'package:zad/app/shell/four_tab_map.dart';
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/zad_theme.dart';
@@ -434,8 +435,8 @@ void main() {
 
     await tester.pumpWidget(app(container, const ZadShell()));
 
-    ZadBottomNavBar bar() =>
-        tester.widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar));
+    ZadFourTabBar bar() =>
+        tester.widget<ZadFourTabBar>(find.byType(ZadFourTabBar));
     await dismissSheet();
     await shot('10_home');
     var n = 11;

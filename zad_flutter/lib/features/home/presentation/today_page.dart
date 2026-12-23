@@ -1,7 +1,11 @@
-/// «النهارده» in the four-tab layout: the greeting with Zado, the one thing
-/// that matters now, three figures, the rest of today, the family, then
-/// offers. Blocks that ask for a decision appear only when there is one.
-/// Everything else the old Home carried lives in its own tab.
+/// «النهارده»: the house, the money, what waits for an answer, the day, one
+/// shopping section, and the page's buttons docked under it all.
+///
+/// Each thing has one place (owner, 2026-12-23: «الواجهة بقت متاهة»): nothing
+/// here repeats what the house already says, what has a page of its own is on
+/// that page, and of the cards that ask, celebrate or offer, one shows at a
+/// time. A card that is not here is in `_elsewhere` of
+/// `test/architecture/home_parity_test.dart`, with the page it is on.
 library;
 
 import 'dart:async';
@@ -12,6 +16,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart' show TemplateType;
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_card.dart';
+import 'package:zad/core/design/components/zad_first_shown.dart';
 import 'package:zad/core/design/components/zad_trailing_gap.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -20,52 +25,41 @@ import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/application/home_lead.dart';
-import 'package:zad/features/home/data/rescue_plan_remote.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
 import 'package:zad/features/home/presentation/bank_listening_pill.dart';
 import 'package:zad/features/home/presentation/birthday_celebration.dart';
 import 'package:zad/features/home/presentation/campaign_banner.dart';
 import 'package:zad/features/home/presentation/campaign_stories.dart';
 import 'package:zad/features/home/presentation/close_day_card.dart';
-import 'package:zad/features/home/presentation/daily_brief_card.dart';
 import 'package:zad/features/home/presentation/errand_inbox_block.dart';
 import 'package:zad/features/home/presentation/glance_cards.dart'
     show nextDoseOf;
 import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
-import 'package:zad/features/home/presentation/home_blocks.dart';
+import 'package:zad/features/home/presentation/home_family_strip.dart';
+import 'package:zad/features/home/presentation/home_mode_suggest_card.dart';
 import 'package:zad/features/home/presentation/home_needs.dart';
-import 'package:zad/features/home/presentation/home_picks_strip.dart';
-import 'package:zad/features/home/presentation/home_priority_blocks.dart';
-import 'package:zad/features/home/presentation/home_shein_strip.dart';
-import 'package:zad/features/home/presentation/home_shop_block.dart';
+import 'package:zad/features/home/presentation/home_offline_banner.dart';
+import 'package:zad/features/home/presentation/home_shop_tabs.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
-import 'package:zad/features/home/presentation/home_tour_button.dart';
 import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/features/home/presentation/interactive_house_map.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
-import 'package:zad/features/home/presentation/look_switcher.dart';
 import 'package:zad/features/home/presentation/occasion_card.dart';
 import 'package:zad/features/home/presentation/prayer_mode_ask_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/features/home/presentation/rescue_plan_card.dart';
-import 'package:zad/features/home/presentation/saved_card_slot.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/subscribe_pulse_card.dart';
-import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
 import 'package:zad/features/home/presentation/travel_banner.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/under_header_list.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
-import 'package:zad/features/home/presentation/week_card.dart';
 import 'package:zad/features/home/presentation/who_are_you_card.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
-import 'package:zad/shared/affiliate/data/affiliate_repository.dart'
-    show amazonStoreAvailableProvider;
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/companion/application/go_bubble.dart';
 import 'package:zad/shared/home_mode/home_mode.dart';
@@ -81,7 +75,6 @@ import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
-import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_week_card.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
 import 'package:zad/shared/quota/presentation/rewards_card.dart';
@@ -90,8 +83,7 @@ import 'package:zad/shared/worlds/application/world_views.dart'
     show todayViewProvider;
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/domain/today_view.dart';
-import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
-import 'package:zad/shared/worlds/presentation/house_home_strips.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// The page.
@@ -123,186 +115,138 @@ class TodayPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final today = DateFormat.MMMMEEEEd(context.dateLocale)
-        .format(ref.read(nowProvider)().toLocal());
+    final l = context.l10n;
     // Loading, error or a missing RPC: no ranked cards, the layout as before.
     final ranked = rankedKinds(
       ref.watch(todayViewProvider).value ?? const <TodayCard>[],
     );
+    bool leads(String kind) => ranked.any((c) => c.kind == kind);
     final look = ref.watch(zadLookProvider);
     final living = look == ZadLook.living;
-    final dark =
-        living &&
-        HouseSky.at(ref.read(nowProvider)().toLocal().hour) == HouseSky.night;
-    final buttons = living
-        ? IconButton.styleFrom(
-            backgroundColor: Colors.white,
-            foregroundColor: const Color(0xFF23201A),
-          )
-        : null;
-    final hello = Row(
-      children: <Widget>[
-        // In the living look Zado stands in the house itself.
-        if (!living) ...<Widget>[
-          CompanionOrb(state: pose, size: 64, onTap: onZadoTap),
-          const SizedBox(width: ZadSpacing.md),
-        ],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                greeting,
-                maxLines: living ? 2 : null,
-                overflow: living ? TextOverflow.ellipsis : null,
-                style: ZadType.headlineMedium.copyWith(
-                  color: living
-                      ? (dark ? Colors.white : const Color(0xFF23201A))
-                      : null,
-                ),
-              ),
-              Text(
-                today,
-                maxLines: living ? 1 : null,
-                style: ZadType.bodyMedium.copyWith(
-                  color: living
-                      ? (dark ? Colors.white70 : const Color(0xFF3F4A45))
-                      : ZadColors.inkMuted,
-                ),
-              ),
-            ],
+    final child = ref.watch(zadStatusChildProvider);
+    return ZadDocked(
+      actions: ZadPageActions(
+        photoKey: ZadTourKeys.camera,
+        photo: onCamera == null
+            ? null
+            : (label: l.actionPhoto, hint: l.navCamera, onTap: onCamera!),
+        onTalk: onZadoTap,
+        add: (
+          label: l.txExpense,
+          hint: l.quickExpense,
+          onTap: () => ZadScreens.showQuickExpenseSheet(context),
+        ),
+      ),
+      child: RefreshIndicator(
+        onRefresh: onRefresh,
+        child: UnderHeaderList(
+          key: const PageStorageKey<String>('today'),
+          padding: EdgeInsets.only(
+            top: living ? 0 : ZadSpacing.lg,
+            bottom: ZadSpacing.lg,
           ),
-        ),
-        const SizedBox(width: ZadSpacing.sm),
-        IconButton(
-          key: const ValueKey<String>('today-mic'),
-          onPressed: onZadoTap,
-          style: buttons,
-          tooltip: context.l10n.navVoiceAssistant,
-          icon: const Icon(Icons.mic_none_rounded),
-        ),
-        KeyedSubtree(
-          key: ZadTourKeys.camera,
-          child: IconButton(
-            key: const ValueKey<String>('today-camera'),
-            onPressed: onCamera,
-            style: buttons,
-            tooltip: context.l10n.navCamera,
-            icon: const Icon(Icons.photo_camera_outlined),
-          ),
-        ),
-        IconButton(
-          key: const ValueKey<String>('today-expense'),
-          onPressed: () => ZadScreens.showQuickExpenseSheet(context),
-          style: buttons,
-          tooltip: context.l10n.quickExpense,
-          icon: const Icon(Icons.add_rounded),
-        ),
-      ],
-    );
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: UnderHeaderList(
-        key: const PageStorageKey<String>('today'),
-        padding: EdgeInsets.only(top: living ? 0 : ZadSpacing.lg, bottom: 128),
-        children: <Widget>[
-          if (living) ...<Widget>[
-            // Edge to edge: no gutter, no card around the house.
-            ZadTrailingGap(
-              gap: ZadSpacing.lg,
-              child: InteractiveHouseMap(
-                onAsk: onZadoTap,
-                showBudget: false,
-                pose: pose,
-                header: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    ZadSpacing.gutter,
-                    ZadSpacing.md,
-                    ZadSpacing.gutter,
-                    0,
+          children: <Widget>[
+            // 1. Where things stand: the house, the money, the way in.
+            if (living) ...<Widget>[
+              // Edge to edge: no gutter, no card around the house. It says
+              // what matters now and what each room is short of, so no card
+              // under it says that again.
+              ZadTrailingGap(
+                gap: ZadSpacing.lg,
+                child: InteractiveHouseMap(
+                  onAsk: onZadoTap,
+                  pose: pose,
+                  header: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      ZadSpacing.gutter,
+                      ZadSpacing.md,
+                      ZadSpacing.gutter,
+                      0,
+                    ),
+                    child: _Hello(greeting: greeting),
                   ),
-                  child: hello,
                 ),
+              ),
+              _block(const HomeMoneyCard()),
+              _block(const _AllSectionsButton()),
+            ] else ...<Widget>[
+              _block(
+                _Hello(greeting: greeting, pose: pose, onZadoTap: onZadoTap),
+              ),
+              _block(const HomeMoneyCard()),
+              _block(const HomeFigures()),
+              _block(const HomeNowCard()),
+              _block(_HomeTiles(look: look)),
+            ],
+            _block(const HomeOfflineBanner()),
+            _block(const FxExcludedNotice()),
+            // 2. Waiting for an answer, or wrong right now: each draws nothing
+            // otherwise.
+            _block(const AiAlertBannerSlot()),
+            _block(ZadSlots.stuckNotificationsSlot()),
+            _block(ZadSlots.homeProposalsSection()),
+            if (!child) _block(const ErrandInboxBlock()),
+            _block(const RescueCard()),
+            if (!leads('budget')) _block(_rescuePlan(ref)),
+            _block(const QuietModeBanner()),
+            _block(const OutOfAttemptsCard()),
+            _block(const GroceryPurchasePromptHost()),
+            _block(const TravelBannerSlot()),
+            _block(const CloseDayCard()),
+            Padding(
+              padding: _gutter,
+              child: TodayRanked(cards: ranked),
+            ),
+            // 3. The day.
+            _block(HomeTodayCard(skipNow: !living)),
+            if (!leads('expiring')) _block(const UrgentRecipeSlot()),
+            _block(const TripCardSlot()),
+            _block(const MyTripsCard()),
+            _block(const HomeFamilyStrip()),
+            _block(ZadSlots.homeInsightsSection(onOpenCamera: onCamera)),
+            // 4. One question about the customer at a time; the next one comes
+            // when this one is answered. The set-up steps come last: they stay
+            // until all four are done.
+            _block(
+              ZadFirstShown(
+                children: <Widget>[
+                  const HomeModeSuggestCard(),
+                  const InventoryCheckInSlot(),
+                  const WhoAreYouCard(),
+                  const PrayerModeAskCard(),
+                  ZadSlots.homeTelegramBlocks(),
+                  const HomeActivationSlot(),
+                ],
               ),
             ),
-            _block(const ZadLookSwitcher()),
-          ] else ...<Widget>[_block(const ZadLookSwitcher()), _block(hello)],
-          _block(const HomeFigures()),
-          _block(const HomeNowCard()),
-          if (living)
-            _block(const _AllSectionsButton())
-          else ...<Widget>[
-            _block(_HomeTiles(look: look)),
-            _block(const HomeFamilyStrip()),
+            // One line: what works on this phone, and what needs a fix.
+            _block(const ZadStatusCard()),
+            // 5. Shopping, in one place; the server's ranking may have put it
+            // higher.
+            if (!leads('affiliate')) _block(const HomeShopTabs()),
+            // 6. One occasion, one ad, one way to more attempts.
+            _block(
+              const ZadFirstShown(
+                children: <Widget>[
+                  BirthdayCelebration(),
+                  OccasionCardSlot(),
+                  CampaignBannerSlot(),
+                  CampaignStoriesStrip(),
+                ],
+              ),
+            ),
+            _block(const ZadNativeAd(templateType: TemplateType.medium)),
+            _block(
+              const ZadFirstShown(
+                children: <Widget>[
+                  AdWeekCard(),
+                  SubscribePulseCard(),
+                  RewardsCard(),
+                ],
+              ),
+            ),
           ],
-          _block(const HomeOfflineBanner()),
-          _block(const FxExcludedNotice()),
-          _block(ZadSlots.stuckNotificationsSlot()),
-          _block(const SavedCardSlot()),
-          Padding(
-            padding: _gutter,
-            child: TodayRanked(cards: ranked),
-          ),
-          if (!ref.watch(zadStatusChildProvider))
-            _block(const ErrandInboxBlock()),
-          // Waiting for a yes, or wrong right now: each draws nothing
-          // otherwise.
-          _block(const AiAlertBannerSlot()),
-          _block(ZadSlots.homeProposalsSection()),
-          if (!ranked.any((c) => c.kind == 'shortage'))
-            _block(const HomeCriticalCard()),
-          _block(const RescueCard()),
-          if (!ranked.any((c) => c.kind == 'budget')) _block(_rescuePlan(ref)),
-          _block(const QuietModeBanner()),
-          _block(const OutOfAttemptsCard()),
-          _block(const GroceryPurchasePromptHost()),
-          _block(const InventoryCheckInSlot()),
-          _block(const BirthdayCelebration()),
-          _block(const OccasionCardSlot()),
-          _block(const TravelBannerSlot()),
-          _block(const TripCardSlot()),
-          _block(const MyTripsCard()),
-          _block(const HomeTodayCard(skipNow: true)),
-          // Calm and luxe show the family under their tiles.
-          if (living) _block(const HomeFamilyStrip()),
-          _block(const CloseDayCard()),
-          _block(const HomeRecentTransactions()),
-          _block(const WeekCard()),
-          _block(const HomeViewStrip()),
-          _block(ZadSlots.brokeModeSlot()),
-          _block(ZadSlots.savingsChallengeSlot()),
-          if (!ranked.any((c) => c.kind == 'expiring'))
-            _block(const UrgentRecipeSlot()),
-          _block(const PrayerModeAskCard()),
-          _block(const WhoAreYouCard()),
-          _block(const ZadStatusCard()),
-          _block(const HomeActivationSlot()),
-          // What the home is short of, from Amazon and the shops nearby; the
-          // server's own card above takes its place when it ranks one.
-          if (!ref.watch(isChildRoleProvider) &&
-              !ranked.any((c) => c.kind == 'affiliate'))
-            _block(const HomeShopBlock()),
-          _block(ZadSlots.homeDealsCarousel()),
-          _block(const HomePicksStrip()),
-          _block(const HomeSheinStrip()),
-          _block(ZadSlots.liveMarketTickerSlot()),
-          _block(const CampaignBannerSlot()),
-          _block(const CampaignStoriesStrip()),
-          _block(ZadSlots.homeChefSection()),
-          _block(const TasbihaHomeSlot()),
-          _block(const RewardsCard()),
-          // No ad beside the rescue plan (owner).
-          if (ref.watch(rescuePlanProvider).value == null)
-            _block(const WatchAdButton(kind: AdKind.chat)),
-          _block(const ZadNativeAd(templateType: TemplateType.medium)),
-          _block(const SubscribePulseCard()),
-          _block(const AdWeekCard()),
-          _block(ZadSlots.homeTelegramBlocks()),
-          _block(const DailyBriefCard()),
-          _block(const FamilyStockCard()),
-          _block(ZadSlots.homeInsightsSection()),
-          _block(const HomeTourButton()),
-        ],
+        ),
       ),
     );
   }
@@ -318,6 +262,57 @@ class TodayPage extends ConsumerWidget {
     padding: _gutter,
     child: ZadTrailingGap(gap: ZadSpacing.lg, child: child),
   );
+}
+
+/// The greeting and the day. In the living look Zado stands in the house
+/// itself, so [pose] is left out and the words follow its sky.
+class _Hello extends ConsumerWidget {
+  const new({required this.greeting, this.pose, this.onZadoTap});
+
+  final String greeting;
+  final CompanionState? pose;
+  final VoidCallback? onZadoTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.read(nowProvider)().toLocal();
+    final overSky = pose == null;
+    final night = overSky && HouseSky.at(now.hour) == HouseSky.night;
+    return Row(
+      children: <Widget>[
+        if (pose case final pose?) ...<Widget>[
+          CompanionOrb(state: pose, size: 64, onTap: onZadoTap),
+          const SizedBox(width: ZadSpacing.md),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                greeting,
+                maxLines: overSky ? 2 : null,
+                overflow: overSky ? TextOverflow.ellipsis : null,
+                style: ZadType.headlineMedium.copyWith(
+                  color: overSky
+                      ? (night ? Colors.white : const Color(0xFF23201A))
+                      : null,
+                ),
+              ),
+              Text(
+                DateFormat.MMMMEEEEd(context.dateLocale).format(now),
+                maxLines: overSky ? 1 : null,
+                style: ZadType.bodyMedium.copyWith(
+                  color: overSky
+                      ? (night ? Colors.white70 : const Color(0xFF3F4A45))
+                      : ZadColors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// «كل أقسام زاد», under the house's money and now cards.
@@ -433,19 +428,21 @@ class HomeNowCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lead = ref.watch(homeLeadProvider);
-    // No other card on the page carries an appointment.
-    final item = lead?.kind == 'appointment'
-        ? HomeTodayItem(
-            world: ZadWorld.appt,
-            art: ZadIconArt.calendar,
-            title: context.l10n.drawerAppointments,
-            // The server's line is Arabic only.
-            line: Localizations.localeOf(context).languageCode == 'ar'
-                ? lead!.why
-                : '',
-            onTap: () => ZadScreens.showAppointmentsScreen(context),
-          )
-        : homeNowItem(homeTodayItems(context, ref), leadKind: lead?.kind);
+    final item =
+        homeNowItem(homeTodayItems(context, ref), leadKind: lead?.kind) ??
+        // The server leads with an appointment the list has not read yet.
+        (lead?.kind == 'appointment'
+            ? HomeTodayItem(
+                world: ZadWorld.appt,
+                art: ZadIconArt.calendar,
+                title: context.l10n.drawerAppointments,
+                // The server's line is Arabic only.
+                line: Localizations.localeOf(context).languageCode == 'ar'
+                    ? lead!.why
+                    : '',
+                onTap: () => ZadScreens.showAppointmentsScreen(context),
+              )
+            : null);
     if (item == null) return const SizedBox.shrink();
     return ZadCard(
       key: const ValueKey<String>('home-now'),
@@ -483,9 +480,10 @@ class HomeNowCard extends ConsumerWidget {
   }
 }
 
-/// Money, shopping, doses: one number each, each opening its own place.
-class HomeFigures extends ConsumerWidget {
-  /// Creates the row.
+/// What is left to spend, with «سجّل مصروف» and the pencil that changes the
+/// budget on the card itself.
+class HomeMoneyCard extends ConsumerWidget {
+  /// Creates the card.
   const new({super.key});
 
   @override
@@ -493,33 +491,32 @@ class HomeFigures extends ConsumerWidget {
     final l = context.l10n;
     final money = ref.watch(budgetControllerProvider);
     final spendable = money.spendable;
-    final toBuy = ref.watch(homeNeedsProvider.select((v) => v.length));
-    final now = ref.read(nowProvider)();
-    final doses = ref.watch(
-      pharmacyControllerProvider.select(
-        (v) => v.today.where((s) => nextDoseOf([s], now) != null).length,
-      ),
-    );
-    final currency = currencyLabel(
-      money.snapshot?.currency ?? '',
-      arabic: Localizations.localeOf(context).languageCode == 'ar',
-    );
     final snap = money.snapshot;
     final fmt = NumberFormat('#,##0', 'en');
     String n(num v) => fmt.format(v);
     final cycle = snap?.cycleLengthDays ?? 0;
     final left = snap?.daysLeft ?? 0;
     final room = money.spent + (spendable ?? 0);
-    void openMoney() =>
-        ref.read(shellNavigationProvider.notifier).open(ShellTab.money);
-    final card = KeyedSubtree(
+    void edit() => unawaited(ZadScreens.showMonthlyLimitSheet(context));
+    // With no budget yet, the card is the way to set one.
+    void details() => spendable == null
+        ? edit()
+        : ref.read(shellNavigationProvider.notifier).open(ShellTab.money);
+    return KeyedSubtree(
       // The journeys look for the money figure by this key.
       key: const ValueKey<String>('figure-money'),
       child: ZadBudgetCard(
         tokens: zadLookTokens(ref.watch(zadLookProvider)),
         title: l.homeFigureMoney,
-        amount: spendable == null ? '—' : n(spendable),
-        currency: currency,
+        // "≈" until the server confirms it, as on the money page.
+        amount: spendable == null
+            ? '—'
+            : '${money.isStale || money.pendingSpend > 0 ? '≈ ' : ''}'
+                  '${n(spendable)}',
+        currency: currencyLabel(
+          snap?.currency ?? '',
+          arabic: Localizations.localeOf(context).languageCode == 'ar',
+        ),
         spentShare: room > 0 ? money.spent / room : 0,
         todayShare: cycle > 0 ? (cycle - left) / cycle : 0,
         todayLabel: l.budgetCardToday,
@@ -531,46 +528,56 @@ class HomeFigures extends ConsumerWidget {
         primaryLabel: l.budgetCardLog,
         onPrimary: () => ZadScreens.showQuickExpenseSheet(context),
         secondaryLabel: l.budgetCardDetails,
-        // With no budget yet, the card is the way to set one.
-        onSecondary: () => spendable == null
-            ? ZadScreens.showMonthlyLimitSheet(context)
-            : openMoney(),
-        onTap: () => spendable == null
-            ? ZadScreens.showMonthlyLimitSheet(context)
-            : openMoney(),
+        onSecondary: details,
+        editLabel: l.financesEditBalance,
+        onEdit: edit,
+        onTap: details,
       ),
     );
-    return Column(
-      spacing: ZadSpacing.sm,
-      children: <Widget>[
-        card,
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: ZadSpacing.sm,
-            children: <Widget>[
-              _Figure(
-                id: 'shopping',
-                value: '$toBuy',
-                label: l.homeWidgetShortages,
-                onTap: () => ZadScreens.showHouseholdSection(
-                  context,
-                  HouseholdSection.shopping,
-                ),
-              ),
-              _Figure(
-                id: 'doses',
-                value: '$doses',
-                label: l.homeFigureDoses,
-                onTap: () => ZadScreens.showHouseholdSection(
-                  context,
-                  HouseholdSection.pharmacy,
-                ),
-              ),
-            ],
+  }
+}
+
+/// Shopping and doses: one number each, each opening its own place. The
+/// living look has them on the house's rooms.
+class HomeFigures extends ConsumerWidget {
+  /// Creates the row.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final toBuy = ref.watch(homeNeedsProvider.select((v) => v.length));
+    final now = ref.read(nowProvider)();
+    final doses = ref.watch(
+      pharmacyControllerProvider.select(
+        (v) => v.today.where((s) => nextDoseOf([s], now) != null).length,
+      ),
+    );
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: ZadSpacing.sm,
+        children: <Widget>[
+          _Figure(
+            id: 'shopping',
+            value: '$toBuy',
+            label: l.homeWidgetShortages,
+            onTap: () => ZadScreens.showHouseholdSection(
+              context,
+              HouseholdSection.shopping,
+            ),
           ),
-        ),
-      ],
+          _Figure(
+            id: 'doses',
+            value: '$doses',
+            label: l.homeFigureDoses,
+            onTap: () => ZadScreens.showHouseholdSection(
+              context,
+              HouseholdSection.pharmacy,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -614,7 +621,6 @@ class _Figure extends StatelessWidget {
 }
 
 /// The server's ranking of what to show first, each card with its «ليه» line.
-/// Dose and appointment are drawn by [HomeNowCard].
 class TodayRanked extends ConsumerWidget {
   /// Creates the section.
   const new({
@@ -631,18 +637,16 @@ class TodayRanked extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shop =
-        ref.watch(amazonStoreAvailableProvider) &&
-        !ref.watch(isChildRoleProvider);
+    final child = ref.watch(isChildRoleProvider);
     final out = <Widget>[];
     for (final c in cards) {
       final w =
           widgetFor?.call(c) ??
           switch (c.kind) {
             'expiring' => const UrgentRecipeSlot(),
-            'affiliate' => shop ? const HomeShopBlock() : null,
-            'shortage' => const HomeCriticalCard(),
+            'affiliate' => child ? null : const HomeShopTabs(),
             'budget' => TodayPage._rescuePlan(ref),
+            // A shortage, a dose and an appointment are rows of «النهارده».
             _ => null,
           };
       if (w == null) continue;

@@ -95,7 +95,7 @@ void main() {
               body: SingleChildScrollView(
                 child: Column(
                   children: <Widget>[
-                    InteractiveHouseMap(onAsk: onAsk, showBudget: false),
+                    InteractiveHouseMap(onAsk: onAsk),
                     const HomeNowCard(),
                   ],
                 ),

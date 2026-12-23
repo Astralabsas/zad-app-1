@@ -280,14 +280,16 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('the add button is at the top and covers nothing', (
+    testWidgets('the add button is docked at the bottom and covers nothing', (
       tester,
     ) async {
       await pumpInv(tester);
       expect(find.byType(FloatingActionButton), findsNothing);
-      final add = tester.getRect(find.byType(ZadHeaderAction));
-      final scene = tester.getRect(find.byType(CustomScrollView));
-      expect(add.top, lessThan(scene.height / 3));
+      final add = tester.getRect(
+        find.byKey(const ValueKey<String>('page-add')),
+      );
+      final list = tester.getRect(find.byType(CustomScrollView));
+      expect(add.top, greaterThanOrEqualTo(list.bottom - 0.5));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

@@ -25,6 +25,7 @@ import 'package:zad/features/brain/presentation/brain_map_stage.dart'
     show kBrainMemberBand;
 import 'package:zad/features/brain/presentation/brain_status_card.dart';
 import 'package:zad/features/brain/presentation/brain_week_cards.dart';
+import 'package:zad/features/brain/presentation/daily_brief_card.dart';
 import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
 import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
@@ -145,6 +146,16 @@ class BrainHubScreen extends ConsumerWidget {
                 0,
               ),
               sliver: SliverToBoxAdapter(child: BrainStatusCard()),
+            ),
+            // What زاد sees today, each line with its «ليه؟».
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                ZadSpacing.gutter,
+                ZadSpacing.lg,
+                ZadSpacing.gutter,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(child: DailyBriefCard()),
             ),
             // E27d: added to the page, same world. What Zad learned this week
             // and what it decided, each with the server's undo.

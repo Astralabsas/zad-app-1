@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
-import 'package:zad/features/home/presentation/metrics_duo.dart';
+import 'package:zad/features/budget/presentation/metrics_duo.dart';
 import 'package:zad/shared/budget/domain/event_day_budget.dart';
 
 // +03:00 all year, as the server test's Asia/Riyadh.
@@ -121,7 +121,7 @@ void main() {
       MaterialApp(
         theme: ZadTheme.light(),
         home: Scaffold(
-          body: HomeMetricsDuo(
+          body: BudgetMetricsDuo(
             spendable: 1000,
             daysLeft: 10,
             currency: 'EGP',

@@ -9,8 +9,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/app/places_offers_screen.dart';
+import 'package:zad/app/shell/four_tab_map.dart';
 import 'package:zad/app/shell/four_tab_shell.dart';
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
@@ -44,7 +44,7 @@ List<String> buttonWalkTargets() {
   for (final s in zadSections) {
     add(s.id, s.id);
   }
-  for (final d in zadDrawerEntries) {
+  for (final d in zadHouseMapEntries) {
     add(d.id, d.id);
   }
   return out;
@@ -68,11 +68,6 @@ List<ButtonScreen> buttonWalkScreens(WidgetTester tester) {
   }
 
   void openTab(ZadNavDestination dest) {
-    final bar = find.byType(ZadBottomNavBar, skipOffstage: false);
-    if (bar.evaluate().isNotEmpty) {
-      tester.widget<ZadBottomNavBar>(bar.first).onNavigate(dest);
-      return;
-    }
     final four = find.byType(ZadFourTabBar, skipOffstage: false);
     if (four.evaluate().isNotEmpty) {
       tester.widget<ZadFourTabBar>(four.first).onNavigate(dest);
@@ -114,7 +109,7 @@ List<ButtonScreen> buttonWalkScreens(WidgetTester tester) {
   for (final s in zadSections) {
     add(s.id, ButtonScreen(s.id, () => fire(s.open)));
   }
-  for (final d in zadDrawerEntries) {
+  for (final d in zadHouseMapEntries) {
     if (d.id == 'deals') {
       add(
         d.id,
@@ -128,8 +123,8 @@ List<ButtonScreen> buttonWalkScreens(WidgetTester tester) {
   return out;
 }
 
-/// The walk configured for the real shell: the bottom bar (the mic orb) is
-/// never pressed and the header only on Home.
+/// The walk configured for the real shell: the bottom bar is never pressed and
+/// the header only on Home.
 ButtonWalk shellButtonWalk(
   WidgetTester tester,
   Future<void> Function(String name) capture,
@@ -138,6 +133,6 @@ ButtonWalk shellButtonWalk(
   tester,
   capture,
   log,
-  noPressAncestors: const <Type>[ZadBottomNavBar, ZadFourTabBar],
-  homeOnlyAncestors: const <Type>[ZadTopHeader],
+  noPressAncestors: const <Type>[ZadFourTabBar],
+  homeOnlyAncestors: const <Type>[ZadSlimHeader],
 );

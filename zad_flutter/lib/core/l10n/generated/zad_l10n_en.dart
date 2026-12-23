@@ -330,9 +330,6 @@ class ZadL10nEn extends ZadL10n {
   String get navHome => 'Home';
 
   @override
-  String get navMoney => 'My money';
-
-  @override
   String get navHomeStock => 'My home';
 
   @override
@@ -340,9 +337,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get navFamily => 'Family';
-
-  @override
-  String get navMyFamily => 'My family';
 
   @override
   String get navVoiceAssistant => 'Zad — voice assistant';
@@ -453,9 +447,6 @@ class ZadL10nEn extends ZadL10n {
   String get drawerGroupMoney => 'Money';
 
   @override
-  String get drawerGroupHome => 'Home and family';
-
-  @override
   String get drawerRoomHome => 'Home';
 
   @override
@@ -475,9 +466,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get subsAddFirst => 'Add the first one';
-
-  @override
-  String get drawerAllFeatures => 'All features';
 
   @override
   String get placesOrbitHome => 'Home';
@@ -502,9 +490,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get memoryGraphResetView => 'Put the graph back';
-
-  @override
-  String get drawerGroupMore => 'More';
 
   @override
   String get drawerKidsMode => 'Kids mode';
@@ -921,16 +906,7 @@ class ZadL10nEn extends ZadL10n {
   String get homeScanPantry => 'Scan the pantry';
 
   @override
-  String get homeRecent => 'Recent transactions';
-
-  @override
   String get commonSeeAll => 'See all';
-
-  @override
-  String get homeRecentEmpty => 'Your bank transactions will show here';
-
-  @override
-  String get homeAllTransactions => 'All transactions';
 
   @override
   String get dayToday => 'Today';
@@ -942,18 +918,6 @@ class ZadL10nEn extends ZadL10n {
   String dayAgo(int days) {
     return '$days days ago';
   }
-
-  @override
-  String get homeServerDown => 'I couldn\'t reach the server';
-
-  @override
-  String get homePreparing => 'Getting your budget ready';
-
-  @override
-  String get homeServerDownHint => 'We\'ll try again on our own. You can pull the screen down now.';
-
-  @override
-  String get homePreparingHint => 'One second and everything will be here.';
 
   @override
   String checkInFinished(String item) {
@@ -2963,34 +2927,6 @@ class ZadL10nEn extends ZadL10n {
   String get chefDetailFailed => 'Sorry, something went wrong loading the recipe';
 
   @override
-  String get chefHomeTitle => 'Chef Zad (smart suggestions)';
-
-  @override
-  String get chefHomeAllDepleted => 'Your pantry is all used up — put the shortages on the shopping list and I will suggest food.';
-
-  @override
-  String get chefHomePantryEmpty => 'Add items to your pantry so Chef Zad can suggest today\'s dish.';
-
-  @override
-  String get chefHomeComplete => 'Complete from your pantry';
-
-  @override
-  String chefHomeMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String chefHomeMissingList(String items) {
-    return 'Missing: $items';
-  }
-
-  @override
-  String get chefHomeAddMissing => 'Add them to the shopping list';
-
-  @override
-  String get chefHomeTapSteps => 'Tap for the steps';
-
-  @override
   String get homeDealsSeeAll => 'All deals';
 
   @override
@@ -3402,12 +3338,6 @@ class ZadL10nEn extends ZadL10n {
   String get familyHeaderTitle => 'My family';
 
   @override
-  String get shellLanguageShort => 'EN';
-
-  @override
-  String get chefHomeTapHint => 'Tap and I\'ll suggest a dish from your pantry.';
-
-  @override
   String get chefFullRecipe => 'Full recipe and chef\'s secrets';
 
   @override
@@ -3534,9 +3464,6 @@ class ZadL10nEn extends ZadL10n {
   String get tourOpen => 'Tour of Zad';
 
   @override
-  String get homeTourButton => 'Tour';
-
-  @override
   String get tourVideo => 'Zad in a video';
 
   @override
@@ -3615,12 +3542,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get tourFamilyBody => 'Family members, shared spending and tasks in one place.';
-
-  @override
-  String get homeQuickRecipes => 'What to cook?';
-
-  @override
-  String get homeQuickOffers => 'Today\'s offers';
 
   @override
   String get tourBellTitle => 'Notifications';
@@ -6580,20 +6501,6 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String homeStateMoney(String amount, String currency, String days) {
-    return '$amount $currency available · $days';
-  }
-
-  @override
-  String get homeStateIdle => 'Your whole home, in one place';
-
-  @override
-  String get homeWorldsTitle => 'Your worlds';
-
-  @override
-  String get homeWorldsHint => 'Every part of your home, in its place';
-
-  @override
   String get homeNowTitle => 'Most important now';
 
   @override
@@ -8053,20 +7960,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeFamilyStripTitle => 'Family right now';
-
-  @override
-  String get homeCriticalTitle => 'Critical shortages';
-
-  @override
-  String homeCriticalPantry(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pantry items are out or expired',
-      one: '1 pantry item is out or expired',
-    );
-    return '$_temp0';
-  }
 
   @override
   String homeCriticalMeds(int count) {
@@ -10518,9 +10411,6 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get navMenu => 'Menu';
-
-  @override
   String supportAgentLine(String body) {
     return 'Support: $body';
   }
@@ -10905,9 +10795,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get glGuardianOnly => 'Your guardian turns this on and sets it up.';
-
-  @override
-  String get glChooseUnit => 'First choose your meter\'s unit (mg/dL or mmol/L) in settings.';
 
   @override
   String get glAlertOff => 'The danger alert is not working. Enter the low and high limits your doctor gave you.';
@@ -12953,12 +12840,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get navFourAskZad => 'Ask Zad';
-
-  @override
-  String get settingsNewNavTitle => 'New layout';
-
-  @override
-  String get settingsNewNavBody => 'Four tabs: Today, Family, Home and Money, with Zad in the middle. Switch back to the old layout any time.';
 
   @override
   String get fdlSosTitle => 'Confirm emergency call';
@@ -15156,16 +15037,10 @@ class ZadL10nEn extends ZadL10n {
   String get famSavDurationDays => 'Duration in days';
 
   @override
-  String get homeModeTitle => 'How Zad looks';
+  String get homeModeBody => 'Big icons, fewer steps, voice first.';
 
   @override
-  String get homeModeBody => 'Pick the look that suits you. Current stays as it is, Smart puts what matters now first, Simple has big icons and voice first.';
-
-  @override
-  String get homeModeCurrent => 'Current';
-
-  @override
-  String get homeModeSmart => 'Smart';
+  String get homeModeCurrent => 'Standard';
 
   @override
   String get homeModeSimple => 'Simple';
@@ -20988,12 +20863,6 @@ class ZadL10nEn extends ZadL10n {
   String get camSheetTitle => 'Smart Zad camera';
 
   @override
-  String get camSheetPantry => 'Scan pantry';
-
-  @override
-  String get camSheetReceipt => 'Scan a receipt';
-
-  @override
   String get camSheetPrescription => 'Prescription';
 
   @override
@@ -21317,9 +21186,6 @@ class ZadL10nEn extends ZadL10n {
   String get pantryPhoto => 'Pantry photo';
 
   @override
-  String get homeDecide => 'Needs your answer';
-
-  @override
   String get homeShopTabShein => 'SHEIN';
 
   @override
@@ -21362,4 +21228,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get glPhotoSugar => 'Glucose meter photo';
+
+  @override
+  String get homeRefillTitle => 'Medicines to buy again';
 }

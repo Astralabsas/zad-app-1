@@ -301,7 +301,7 @@ Future<void> _expense(_Journey j, ProviderContainer container) async {
   });
   await j.step('open quick expense', () async {
     await j.tap(
-      find.byKey(const ValueKey<String>('today-expense')),
+      find.byKey(const ValueKey<String>('page-add')),
       'the quick expense button',
     );
   });

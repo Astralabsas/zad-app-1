@@ -12,7 +12,6 @@
   "chatReportSent": "وصل بلاغك، شكراً. بنراجع هذا الرد.",
   "chatReportFailed": "ما وصل البلاغ — حاول مرة ثانية",
   "commonWait": "لحظة",
-  "navMyFamily": "عائلتي",
   "pulseOneSaved": "شي واحد محفوظ",
   "pulseTwoSaved": "شيئين محفوظين",
   "pulseFewSaved": "{n} أشياء محفوظة",
@@ -27,8 +26,6 @@
   "shareWhatImage": "وش هذي الصورة؟",
   "shareWhatImageHint": "زاد بيقراها ويوريك وش لقى قبل ما يسجل أي شي",
   "shareReceipt": "فاتورة شراء",
-  "drawerGroupHome": "البيت والعائلة",
-  "drawerGroupMore": "أكثر",
   "homeBankListening": "أتابع رسائل البنك وأحدّث رصيدك تلقائياً",
   "homeBankStopped": "قراءة رسائل البنك تحتاج تشغيل — اضغط للإصلاح",
   "homeBirthday": "كل عام وأنت بخير!",
@@ -63,10 +60,6 @@
   "amazonManyNeeds": "ناقصك {count} أغراض — اطلب كل واحد بضغطة",
   "homeOffline": "ما فيه اتصال بالإنترنت",
   "homeOfflineHint": "بياناتك تنحفظ على الجوال وبتتزامن أول ما يرجع النت",
-  "homeServerDown": "ما قدرت أوصل للسيرفر",
-  "homePreparing": "نجهّز ميزانيتك",
-  "homeServerDownHint": "بنحاول مرة ثانية من نفسنا. تقدر تسحب الشاشة لتحت الحين.",
-  "homePreparingHint": "ثانية وحدة وبتلقى كل شي هنا.",
   "checkInNotYet": "للحين لا",
   "commonNotNow": "مو الحين",
   "quietRestoreFailed": "ما قدرت أرجّع التنبيهات. جرّب مرة ثانية.",
@@ -649,9 +642,6 @@
   "chefDetailEmpty": "شيف زاد ما رجّع الوصفة — جرّب مرة ثانية",
   "chefDetailSlow": "شيف زاد تأخر في الرد — جرّب مرة ثانية",
   "chefDetailFailed": "عذراً، صار خطأ أثناء تحميل الوصفة",
-  "chefHomeAllDepleted": "مخزونك كله خلص — نزّل النواقص في التسوق وأنا أقترح لك أكل.",
-  "chefHomePantryEmpty": "أضف أصناف لمخزونك عشان شيف زاد يقترح لك طبق اليوم.",
-  "chefHomeAddMissing": "أضفهم لقائمة التسوق",
   "placesWorldEyebrow": "{count, plural, =0{ما فيه خروجات للحين} =1{خروجة وحدة} =2{خروجتين} few{{count} خروجات} other{{count} خروجة}}",
   "@placesWorldEyebrow": {
     "description": "Places world: outings count above the title.",
@@ -954,15 +944,6 @@
   "sheinBarNeeded": "تحتاجه",
   "sheinBarOpen": "عرض المنتج",
   "schoolTimetableEmpty": "للحين ما فيه حصص",
-  "homeCriticalPantry": "{count, plural, =1{غرض خلص أو خرب في المخزن} =2{غرضين خلصوا أو خربوا في المخزن} few{{count} أغراض خلصت أو خربت في المخزن} other{{count} غرض خلص أو خرب في المخزن}}",
-  "@homeCriticalPantry": {
-    "description": "Home: how many pantry items are out or expired.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "homeFamilyStripTitle": "العائلة الحين",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."
@@ -2151,7 +2132,6 @@
   "ffChatOff": "وقّفت — زاد ما بيقرأ رسائلك.",
   "ffChatNobody": "زاد ما يقرأ رسائل الشات",
   "navFourToday": "اليوم",
-  "settingsNewNavBody": "أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم متى ما بغيت.",
   "voiceHoldToTalk": "اضغط وتكلم، واضغط مرة ثانية للإرسال",
   "voiceReleaseToReply": "أسمعك… ارفع إصبعك أو اضغط مرة ثانية عشان أرد",
   "emergencyCardTitle": "كارت الطوارئ",
@@ -2981,5 +2961,6 @@
   "glUnitDiffers": "الجهاز في الصورة يقرا {unit}، وإنت مختار وحدة ثانية. نغيّرها ونكمّل بالرقم؟ لو كاتب حدود للواطي والعالي بتنمسح، وتكتبها من جديد بالوحدة الجديدة.",
   "glUnitKeep": "لا، بكتب الرقم",
   "camBlockedBody": "افتح إذن الكاميرا من إعدادات الجوال، وارجع صوّر.",
-  "camLostBody": "الجوال قفل زاد والكاميرا مفتوحة، بس الصورة ما ضاعت."
+  "camLostBody": "الجوال قفل زاد والكاميرا مفتوحة، بس الصورة ما ضاعت.",
+  "homeRefillTitle": "أدوية لازم تنشترى"
 }

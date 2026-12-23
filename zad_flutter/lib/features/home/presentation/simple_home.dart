@@ -29,8 +29,7 @@ final homeStyleProvider = Provider<HomeStyle>((ref) {
   );
 });
 
-/// Compact one-tap switcher across [HomeMode.current], [HomeMode.smart], and
-/// [HomeMode.simple].
+/// One tap between «البسيط» and the full home.
 class HomeModeSwitcher extends StatelessWidget {
   /// Creates the switcher.
   const new({required this.mode, required this.onChanged, super.key});
@@ -46,7 +45,6 @@ class HomeModeSwitcher extends StatelessWidget {
     final l = context.l10n;
     final items = <(HomeMode, String)>[
       (HomeMode.current, l.homeModeCurrent),
-      (HomeMode.smart, l.homeModeSmart),
       (HomeMode.simple, l.homeModeSimple),
     ];
     return DecoratedBox(

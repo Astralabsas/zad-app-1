@@ -101,11 +101,9 @@
   "paywallStatePlan": "Your plan now: {plan}",
   "paywallStateInvite": "Pick the plan that fits your home",
   "navHome": "Home",
-  "navMoney": "My money",
   "navHomeStock": "My home",
   "navMore": "More",
   "navFamily": "Family",
-  "navMyFamily": "My family",
   "navVoiceAssistant": "Zad — voice assistant",
   "navCamera": "Photograph receipts and products",
   "pulseOneSaved": "one thing saved",
@@ -140,7 +138,6 @@
   "drawerAccount": "My account",
   "drawerGroupZad": "Zad",
   "drawerGroupMoney": "Money",
-  "drawerGroupHome": "Home and family",
   "drawerRoomHome": "Home",
   "drawerFamilyMembers": "Members",
   "drawerReceipt": "Receipt",
@@ -148,14 +145,12 @@
   "apptAddCta": "Add an appointment",
   "apptAskZad": "Tell Zad",
   "subsAddFirst": "Add the first one",
-  "drawerAllFeatures": "All features",
   "placesOrbitHome": "Home",
   "placesOrbitCaption": "Closest to home means you go most often, not the real distance.",
   "placesHabitVisits": "{count} visits",
   "placesHabitVisitsOn": "{count} visits · usually {day}",
   "placesOrbitNode": "{name}, {count} visits",
   "memoryGraphResetView": "Put the graph back",
-  "drawerGroupMore": "More",
   "drawerKidsMode": "Kids mode",
   "drawerFullMode": "Full mode",
   "shellOpenProfile": "Tap to see your profile",
@@ -268,17 +263,10 @@
   "homeHello": "Hello, {name}!",
   "homeBrainActive": "Zad's brain is on",
   "homeScanPantry": "Scan the pantry",
-  "homeRecent": "Recent transactions",
   "commonSeeAll": "See all",
-  "homeRecentEmpty": "Your bank transactions will show here",
-  "homeAllTransactions": "All transactions",
   "dayToday": "Today",
   "dayYesterday": "Yesterday",
   "dayAgo": "{days} days ago",
-  "homeServerDown": "I couldn't reach the server",
-  "homePreparing": "Getting your budget ready",
-  "homeServerDownHint": "We'll try again on our own. You can pull the screen down now.",
-  "homePreparingHint": "One second and everything will be here.",
   "checkInFinished": "Is the {item} finished?",
   "checkInHint": "By how fast you use it, it should be nearly gone",
   "checkInDone": "Finished",
@@ -956,28 +944,6 @@
   "chefDetailEmpty": "Chef Zad did not send this recipe — try again",
   "chefDetailSlow": "Chef Zad is slow to answer — try again",
   "chefDetailFailed": "Sorry, something went wrong loading the recipe",
-  "chefHomeTitle": "Chef Zad (smart suggestions)",
-  "chefHomeAllDepleted": "Your pantry is all used up — put the shortages on the shopping list and I will suggest food.",
-  "chefHomePantryEmpty": "Add items to your pantry so Chef Zad can suggest today's dish.",
-  "chefHomeComplete": "Complete from your pantry",
-  "chefHomeMinutes": "{count} min",
-  "@chefHomeMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "chefHomeMissingList": "Missing: {items}",
-  "@chefHomeMissingList": {
-    "placeholders": {
-      "items": {
-        "type": "String"
-      }
-    }
-  },
-  "chefHomeAddMissing": "Add them to the shopping list",
-  "chefHomeTapSteps": "Tap for the steps",
   "homeDealsSeeAll": "All deals",
   "homeDealsSearching": "Looking for deals in your stores — tap to see what we found",
   "sheinShop": "Shop on SHEIN",
@@ -1159,8 +1125,6 @@
   "placesOutingsTurnOn": "Start recording my outings",
   "placesOutingsWaiting": "It's on. Your next trip out and back will appear here. An outing is recorded when you are away from home between {minMinutes} minutes and {maxHours} hours.",
   "familyHeaderTitle": "My family",
-  "shellLanguageShort": "EN",
-  "chefHomeTapHint": "Tap and I'll suggest a dish from your pantry.",
   "chefFullRecipe": "Full recipe and chef's secrets",
   "chefSecrets": "Chef's secrets",
   "chefSourceLink": "See the recipe at its source",
@@ -1194,7 +1158,6 @@
   "profilePremiumTitle": "Zad Premium",
   "profilePremiumSubtitle": "Your plan, perks and balance",
   "tourOpen": "Tour of Zad",
-  "homeTourButton": "Tour",
   "tourVideo": "Zad in a video",
   "tourVideoBody": "One minute, in Arabic: what Zad does for your home",
   "tourVideoFailed": "The video did not play on this phone",
@@ -1221,8 +1184,6 @@
   "tourMoreBody": "Zad's brain, your account and every feature.",
   "tourFamilyTitle": "My family",
   "tourFamilyBody": "Family members, shared spending and tasks in one place.",
-  "homeQuickRecipes": "What to cook?",
-  "homeQuickOffers": "Today's offers",
   "tourBellTitle": "Notifications",
   "tourBellBody": "All of Zad's alerts and reminders in one place.",
   "shoppingBasketEmpty": "The basket is empty — add what you need",
@@ -2365,23 +2326,6 @@
       }
     }
   },
-  "homeStateMoney": "{amount} {currency} available · {days}",
-  "@homeStateMoney": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      },
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "homeStateIdle": "Your whole home, in one place",
-  "homeWorldsTitle": "Your worlds",
-  "homeWorldsHint": "Every part of your home, in its place",
   "homeNowTitle": "Most important now",
   "homeFigureMoney": "Available",
   "homeFigureDoses": "Doses left",
@@ -3423,19 +3367,6 @@
   "homeFamilyStripTitle": "Family right now",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."
-  },
-  "homeCriticalTitle": "Critical shortages",
-  "@homeCriticalTitle": {
-    "description": "Home: critical shortages card title."
-  },
-  "homeCriticalPantry": "{count, plural, =1{1 pantry item is out or expired} other{{count} pantry items are out or expired}}",
-  "@homeCriticalPantry": {
-    "description": "Home: how many pantry items are out or expired.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "homeCriticalMeds": "{count, plural, =1{1 medicine is out, running out or expired} other{{count} medicines are out, running out or expired}}",
   "@homeCriticalMeds": {
@@ -4861,7 +4792,6 @@
   "traitCardAppointment": "Recurring appointment: {title} ({recurrence, select, daily{daily} weekly{weekly} monthly{monthly} other{recurring}})",
   "traitCardSource": "{source, select, you{You wrote it} member{They wrote it} holder{From the family admin} said{You told Zad in chat} transactions{From spending} obligations{From commitments} subscriptions{From subscriptions} appointments{From appointments} other{Another source}}",
   "traitCardFrom": "{source} · {date}",
-  "navMenu": "Menu",
   "supportAgentLine": "Support: {body}",
   "supportLiveStarted": "You are now with a support agent. Write here and they will get it; their reply shows here.",
   "supportLiveFailed": "I couldn't connect you just now — try again in a little while.",
@@ -4974,7 +4904,6 @@
   "glTurnOff": "Turn tracking off",
   "glTurnOffAsk": "Turn tracking off? Your records stay, and nobody but you can see them.",
   "glGuardianOnly": "Your guardian turns this on and sets it up.",
-  "glChooseUnit": "First choose your meter's unit (mg/dL or mmol/L) in settings.",
   "glAlertOff": "The danger alert is not working. Enter the low and high limits your doctor gave you.",
   "glAddReading": "Add reading",
   "glAddDose": "Add dose",
@@ -5921,8 +5850,6 @@
   "navFourHome": "Home",
   "navFourMoney": "Money",
   "navFourAskZad": "Ask Zad",
-  "settingsNewNavTitle": "New layout",
-  "settingsNewNavBody": "Four tabs: Today, Family, Home and Money, with Zad in the middle. Switch back to the old layout any time.",
   "fdlSosTitle": "Confirm emergency call",
   "fdlSosBody": "An instant alert will go to everyone in the family saying you need help. Sure?",
   "fdlSosSend": "Send the call",
@@ -6702,10 +6629,8 @@
   "famSavChallengeTitleLabel": "Challenge title",
   "famSavRewardLabel": "Reward amount",
   "famSavDurationDays": "Duration in days",
-  "homeModeTitle": "How Zad looks",
-  "homeModeBody": "Pick the look that suits you. Current stays as it is, Smart puts what matters now first, Simple has big icons and voice first.",
-  "homeModeCurrent": "Current",
-  "homeModeSmart": "Smart",
+  "homeModeBody": "Big icons, fewer steps, voice first.",
+  "homeModeCurrent": "Standard",
   "homeModeSimple": "Simple",
   "homeModeSuggestBody": "Would you like a simpler look? Bigger icons, fewer steps, voice first.",
   "homeModeSuggestTry": "Try Simple",
@@ -9273,8 +9198,6 @@
   "adWeekPlans": "See the plans",
   "adWeekLater": "Not now",
   "camSheetTitle": "Smart Zad camera",
-  "camSheetPantry": "Scan pantry",
-  "camSheetReceipt": "Scan a receipt",
   "camSheetPrescription": "Prescription",
   "camSheetTimetable": "Class timetable",
   "camSheetCancel": "Cancel",
@@ -9348,7 +9271,6 @@
   "actionPhoto": "Photo",
   "actionTalk": "Talk",
   "pantryPhoto": "Pantry photo",
-  "homeDecide": "Needs your answer",
   "homeShopTabShein": "SHEIN",
   "homeShopTabDeals": "Deals near you",
   "homeShopTabPicks": "Trending",
@@ -9362,5 +9284,6 @@
   "camLostTitle": "Your photo is back",
   "camLostBody": "Your phone closed Zad while the camera was open, but the photo was not lost.",
   "camLostRead": "Read it",
-  "glPhotoSugar": "Glucose meter photo"
+  "glPhotoSugar": "Glucose meter photo",
+  "homeRefillTitle": "Medicines to buy again"
 }

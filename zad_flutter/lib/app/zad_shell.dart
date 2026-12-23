@@ -1,12 +1,7 @@
-/// Kotlin's `MainScreen` chrome: the header on top, the screen, the floating
-/// pill at the bottom, the drawer behind the menu square — drawn once here
-/// and never by a screen.
-///
-/// The shell has four tabs — الرئيسية, فلوسي, بيتي, عيلتي. The bar shows three
-/// of them and «القائمة» (the drawer) in فلوسي's old place (owner, 2026-12-04),
-/// with the mic orb and the camera in the middle; فلوسي opens from the drawer
-/// and Home. عقل زاد and every other section open over the shell from زاد's
-/// brief or the drawer.
+/// The app's shell: the header on top, one of four pages (النهارده, العيلة,
+/// البيت, الفلوس), the bar with زاد in its middle, and the menu behind the
+/// header's button — drawn once here and never by a page. Every other section
+/// opens over it.
 library;
 
 import 'dart:async';
@@ -22,10 +17,8 @@ import 'package:zad/app/share/share_router.dart';
 import 'package:zad/app/shell/four_tab_map.dart';
 import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/app/shell/last_tab.dart';
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/shell/zad_pulse_bar.dart';
-import 'package:zad/app/shell/zad_sky.dart';
 import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
@@ -37,20 +30,16 @@ import 'package:zad/features/alerts/application/alerts_controller.dart';
 import 'package:zad/features/bank/presentation/app_choice_screen.dart';
 import 'package:zad/features/bank/presentation/bank_access_guide_screen.dart';
 import 'package:zad/features/budget/presentation/budget_gate_screen.dart';
-import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/chat/presentation/agent_screen_router.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
 import 'package:zad/features/family/presentation/family_chat_screen.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
-import 'package:zad/features/home/application/home_campaign.dart';
 import 'package:zad/features/home/application/home_widget_controller.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
-import 'package:zad/features/home/presentation/campaign_banner.dart';
 import 'package:zad/features/home/presentation/essential_permissions.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/home/presentation/season_header.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
-import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/features/kids/presentation/kids_shell.dart';
 import 'package:zad/features/notifications/presentation/notification_center_screen.dart';
 import 'package:zad/features/onboarding/application/tour_controller.dart';
@@ -73,14 +62,10 @@ import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
-import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
-import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
-import 'package:zad/shared/navigation/touched_sections.dart';
 import 'package:zad/shared/navigation/tour_flag.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
-import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/notifications/application/notifications_controller.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/presence/application/presence_controller.dart';
@@ -128,13 +113,6 @@ class _ZadShellState extends ConsumerState<ZadShell> {
   final Set<ZadNavDestination> _opened = <ZadNavDestination>{
     ZadNavDestination.home,
   };
-
-  static const List<ZadNavDestination> _tabs = <ZadNavDestination>[
-    ZadNavDestination.home,
-    ZadNavDestination.money,
-    ZadNavDestination.inventory,
-    ZadNavDestination.family,
-  ];
 
   /// The first-open prompts are over, and the tour has not opened yet.
   bool _tourReady = false;
@@ -371,23 +349,13 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     });
   }
 
-  String get _title => ref.watch(newNavEnabledProvider)
-      ? fourTabLabel(_tab, context.l10n)
-      : _oldTitle;
-
-  String get _oldTitle => switch (_tab) {
-    ZadNavDestination.money => context.l10n.navMoney,
-    ZadNavDestination.inventory => context.l10n.navHomeStock,
-    ZadNavDestination.family => context.l10n.navMyFamily,
-    ZadNavDestination.home => context.l10n.navHome,
-  };
+  String get _title => fourTabLabel(_tab, context.l10n);
 
   Future<void> _openBrain() => ZadScreens.showBrainHub(context);
 
   /// A route id from the drawer or a section tile.
   Future<void> _go(String id) async {
     unawaited(ref.read(productEventsProvider).log('section.$id'));
-    ref.read(touchedSectionsProvider.notifier).touch(id);
     switch (id) {
       case 'home':
         _show(ZadNavDestination.home);
@@ -521,16 +489,6 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       ..watch(presenceWatcherProvider)
       // Calendar copy: off until agreed, at most every 6 hours.
       ..watch(calendarSyncWatcherProvider);
-    // The house map shows every room whole; the old drawer folds what this
-    // customer has not touched under «كل المزايا».
-    final drawer = ref.watch(newNavEnabledProvider)
-        ? (shown: zadHouseMapEntries, more: const <ZadDrawerEntry>[])
-        : focusDrawer(
-            zadDrawerEntries,
-            ref.watch(touchedSectionsProvider),
-            _tab.name,
-          );
-
     // Kotlin's BudgetGateScreen: no money screen before the ceiling is
     // confirmed — decided only once the server has said so.
     final limitConfirmed = ref.watch(
@@ -552,8 +510,6 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       notificationsControllerProvider.select((v) => v.unread > 0),
     );
     final name = ref.watch(customerCallNameProvider);
-    // Plan 5.2a: the four-tab layout, behind a flag that is off by default.
-    final newNav = ref.watch(newNavEnabledProvider);
     final avatar = ref.watch(
       profileControllerProvider.select((v) => v.avatarUrl),
     );
@@ -582,8 +538,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                   ref.read(petStageProvider).drawer(open: open),
               drawer: ZadDrawer(
                 current: _tab.name,
-                entries: drawer.shown,
-                more: drawer.more,
+                entries: zadHouseMapEntries,
                 userName: name,
                 avatarUrl: avatar,
                 onNavigate: (id) {
@@ -597,28 +552,13 @@ class _ZadShellState extends ConsumerState<ZadShell> {
               ),
               // The floating bar lies over the page; the body's padding
               // tells each scroll how much to clear.
-              extendBody: newNav,
-              body: _body(
-                context,
-                newNav: newNav,
-                unread: unread,
-                avatar: avatar,
+              extendBody: true,
+              body: _body(context, unread: unread, avatar: avatar),
+              bottomNavigationBar: ZadFourTabBar(
+                current: _tab,
+                onNavigate: _show,
+                onOpenChat: () => unawaited(_openChat()),
               ),
-              bottomNavigationBar: newNav
-                  ? ZadFourTabBar(
-                      current: _tab,
-                      onNavigate: _show,
-                      onOpenChat: () => unawaited(_openChat()),
-                    )
-                  : ZadBottomNavBar(
-                      current: _tab,
-                      onNavigate: _show,
-                      onOpenCamera: () => unawaited(_openCamera()),
-                      onOpenVoice: () => unawaited(_openVoice()),
-                      onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
-                      // The occasion's colours on the bar every screen shares.
-                      accent: campaignGradient(ref.watch(homeCampaignProvider)),
-                    ),
             ),
           ),
         ),
@@ -630,14 +570,12 @@ class _ZadShellState extends ConsumerState<ZadShell> {
   /// or look change never remounts a page.
   Widget _body(
     BuildContext context, {
-    required bool newNav,
     required bool unread,
     required String? avatar,
   }) {
     // The living Today's drawing reaches the top: the header lies over it and
     // the page learns its height from MediaQuery.padding.top.
     final overPage =
-        newNav &&
         _tab == ZadNavDestination.home &&
         ref.watch(zadLookProvider) == ZadLook.living;
     final headerHeight =
@@ -646,50 +584,16 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       onNotification: _onScroll,
       child: ZadScrollAwayScope(
         resetWhenChanged: _tab,
-        child: newNav
-            ? ZadFourTabBody(
-                current: _tab,
-                opened: _opened,
-                home: HomeScreen(
-                  onOpenVoice: () => unawaited(_openVoice()),
-                  onOpenCamera: () => unawaited(_openCamera()),
-                ),
-              )
-            : _tabStack(),
+        child: ZadFourTabBody(
+          current: _tab,
+          opened: _opened,
+          home: HomeScreen(
+            onOpenVoice: () => unawaited(_openVoice()),
+            onOpenCamera: () => unawaited(_openCamera()),
+          ),
+        ),
       ),
     );
-    if (!newNav) {
-      return Column(
-        children: <Widget>[
-          ZadTopHeader(
-            title: _title,
-            hasUnreadNotifications: unread,
-            avatarUrl: avatar,
-            onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
-            onNotifications: () => unawaited(showNotificationCenter(context)),
-            onAvatar: () => unawaited(showProfileScreen(context)),
-            balance: const AttemptsChip(),
-            season: const SeasonHeaderLayer(),
-            fold: _fold,
-            sky: skyPhaseAt(
-              ref.watch(accountTimeZoneProvider),
-              ref.read(nowProvider)(),
-            ),
-          ),
-          const ZadPulseBar(),
-          // The header above already stands clear of the status bar: left in,
-          // each tab's SafeArea added it a second time, an empty band over
-          // فلوسي's and بيتي's tabs.
-          Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeTop: true,
-              child: pages,
-            ),
-          ),
-        ],
-      );
-    }
     // The Scaffold's padding.bottom (the bar) is only visible from inside its
     // body, hence the Builder.
     return Builder(
@@ -746,29 +650,4 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       ),
     );
   }
-
-  // IndexedStack, not a rebuild per tab: each screen's controller reads its
-  // cache in build, and swapping the subtree would throw away a scrolled list
-  // and re-read Hive on every switch back.
-  Widget _tabStack() => IndexedStack(
-    index: _tabs.indexOf(_tab),
-    children: <Widget>[
-      HomeScreen(
-        onOpenVoice: () => unawaited(_openVoice()),
-        onOpenCamera: () => unawaited(_openCamera()),
-      ),
-      if (_opened.contains(ZadNavDestination.money))
-        const FinancesScreen(embedded: true)
-      else
-        const SizedBox.shrink(),
-      if (_opened.contains(ZadNavDestination.inventory))
-        const HouseholdScreen(embedded: true)
-      else
-        const SizedBox.shrink(),
-      if (_opened.contains(ZadNavDestination.family))
-        ZadSlots.familyScreen()
-      else
-        const SizedBox.shrink(),
-    ],
-  );
 }

@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:zad/app/shell/four_tab_map.dart';
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/zad_theme.dart';
@@ -105,6 +107,15 @@ void main() {
               home: Directionality(
                 textDirection: TextDirection.rtl,
                 child: Scaffold(
+                  // As the shell has it: the bar floats over the page.
+                  extendBody: true,
+                  bottomNavigationBar: name == 'all_sections'
+                      ? null
+                      : ZadFourTabBar(
+                          current: ZadNavDestination.home,
+                          onNavigate: (_) {},
+                          onOpenChat: () {},
+                        ),
                   body: name == 'all_sections'
                       ? const AllSectionsScreen()
                       : TodayPage(

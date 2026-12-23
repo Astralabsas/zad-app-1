@@ -24,7 +24,6 @@ import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
-import 'package:zad/shared/navigation/touched_sections.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -842,7 +841,7 @@ class _Rows extends StatelessWidget {
 
 /// One tile: a tinted rounded square with the icon, a badge on its corner,
 /// the name under it.
-class SectionTile extends ConsumerWidget {
+class SectionTile extends StatelessWidget {
   /// Creates a tile.
   const new({required this.section, this.badge = 0, super.key});
 
@@ -853,13 +852,11 @@ class SectionTile extends ConsumerWidget {
   final int badge;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final art = sectionArtOf(section);
     final tint = _sectionArt[section.id]?.$2?.color ?? section.accent;
     return ZadPressable(
       onPressed: () {
-        // Opened from here counts the same as from the drawer.
-        ref.read(touchedSectionsProvider.notifier).touch(section.id);
         unawaited(section.open(context));
       },
       semanticLabel: badge > 0

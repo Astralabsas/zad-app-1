@@ -704,12 +704,6 @@ abstract class ZadL10n {
   /// **'الرئيسية'**
   String get navHome;
 
-  /// No description provided for @navMoney.
-  ///
-  /// In ar, this message translates to:
-  /// **'فلوسي'**
-  String get navMoney;
-
   /// No description provided for @navHomeStock.
   ///
   /// In ar, this message translates to:
@@ -727,12 +721,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'العائلة'**
   String get navFamily;
-
-  /// No description provided for @navMyFamily.
-  ///
-  /// In ar, this message translates to:
-  /// **'عيلتي'**
-  String get navMyFamily;
 
   /// No description provided for @navVoiceAssistant.
   ///
@@ -938,12 +926,6 @@ abstract class ZadL10n {
   /// **'الفلوس'**
   String get drawerGroupMoney;
 
-  /// No description provided for @drawerGroupHome.
-  ///
-  /// In ar, this message translates to:
-  /// **'البيت والعيلة'**
-  String get drawerGroupHome;
-
   /// No description provided for @drawerRoomHome.
   ///
   /// In ar, this message translates to:
@@ -986,12 +968,6 @@ abstract class ZadL10n {
   /// **'ضيف أول اشتراك'**
   String get subsAddFirst;
 
-  /// No description provided for @drawerAllFeatures.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل المزايا'**
-  String get drawerAllFeatures;
-
   /// No description provided for @placesOrbitHome.
   ///
   /// In ar, this message translates to:
@@ -1027,12 +1003,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'رجّع الشبكة مكانها'**
   String get memoryGraphResetView;
-
-  /// No description provided for @drawerGroupMore.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكتر'**
-  String get drawerGroupMore;
 
   /// No description provided for @drawerKidsMode.
   ///
@@ -1706,29 +1676,11 @@ abstract class ZadL10n {
   /// **'مسح مخزون'**
   String get homeScanPantry;
 
-  /// No description provided for @homeRecent.
-  ///
-  /// In ar, this message translates to:
-  /// **'أحدث المعاملات'**
-  String get homeRecent;
-
   /// No description provided for @commonSeeAll.
   ///
   /// In ar, this message translates to:
   /// **'عرض الكل'**
   String get commonSeeAll;
-
-  /// No description provided for @homeRecentEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'سيتم عرض المعاملات البنكية هنا'**
-  String get homeRecentEmpty;
-
-  /// No description provided for @homeAllTransactions.
-  ///
-  /// In ar, this message translates to:
-  /// **'السجل الكامل للمعاملات'**
-  String get homeAllTransactions;
 
   /// No description provided for @dayToday.
   ///
@@ -1747,30 +1699,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قبل {days} أيام'**
   String dayAgo(int days);
-
-  /// No description provided for @homeServerDown.
-  ///
-  /// In ar, this message translates to:
-  /// **'مقدرتش أوصل للسيرفر'**
-  String get homeServerDown;
-
-  /// No description provided for @homePreparing.
-  ///
-  /// In ar, this message translates to:
-  /// **'بنجهّز ميزانيتك'**
-  String get homePreparing;
-
-  /// No description provided for @homeServerDownHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'هنحاول تاني لوحدنا. تقدر تسحب الشاشة لتحت دلوقتي.'**
-  String get homeServerDownHint;
-
-  /// No description provided for @homePreparingHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ثانية واحدة وهتلاقي كل حاجة هنا.'**
-  String get homePreparingHint;
 
   /// No description provided for @checkInFinished.
   ///
@@ -5372,54 +5300,6 @@ abstract class ZadL10n {
   /// **'عذراً، حدث خطأ أثناء تحميل الوصفة'**
   String get chefDetailFailed;
 
-  /// No description provided for @chefHomeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'شيف زاد (اقتراحات ذكية)'**
-  String get chefHomeTitle;
-
-  /// No description provided for @chefHomeAllDepleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'مخزونك كله خلص — نزّل النواقص في التسوق وأنا أقترحلك أكل.'**
-  String get chefHomeAllDepleted;
-
-  /// No description provided for @chefHomePantryEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'ضيف أصناف لمخزونك عشان شيف زاد يقترح لك طبق اليوم.'**
-  String get chefHomePantryEmpty;
-
-  /// No description provided for @chefHomeComplete.
-  ///
-  /// In ar, this message translates to:
-  /// **'مكتملة من مخزونك'**
-  String get chefHomeComplete;
-
-  /// No description provided for @chefHomeMinutes.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} د'**
-  String chefHomeMinutes(int count);
-
-  /// No description provided for @chefHomeMissingList.
-  ///
-  /// In ar, this message translates to:
-  /// **'ناقصك: {items}'**
-  String chefHomeMissingList(String items);
-
-  /// No description provided for @chefHomeAddMissing.
-  ///
-  /// In ar, this message translates to:
-  /// **'ضيفهم لقائمة التسوق'**
-  String get chefHomeAddMissing;
-
-  /// No description provided for @chefHomeTapSteps.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط للخطوات'**
-  String get chefHomeTapSteps;
-
   /// No description provided for @homeDealsSeeAll.
   ///
   /// In ar, this message translates to:
@@ -6134,18 +6014,6 @@ abstract class ZadL10n {
   /// **'عيلتي'**
   String get familyHeaderTitle;
 
-  /// No description provided for @shellLanguageShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'ع'**
-  String get shellLanguageShort;
-
-  /// No description provided for @chefHomeTapHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط وأنا أقترحلك طبق من اللي عندك في المخزون.'**
-  String get chefHomeTapHint;
-
   /// No description provided for @chefFullRecipe.
   ///
   /// In ar, this message translates to:
@@ -6344,12 +6212,6 @@ abstract class ZadL10n {
   /// **'جولة في زاد'**
   String get tourOpen;
 
-  /// No description provided for @homeTourButton.
-  ///
-  /// In ar, this message translates to:
-  /// **'جولة'**
-  String get homeTourButton;
-
   /// No description provided for @tourVideo.
   ///
   /// In ar, this message translates to:
@@ -6505,18 +6367,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أفراد العيلة والمصروف المشترك والمهام في مكان واحد.'**
   String get tourFamilyBody;
-
-  /// No description provided for @homeQuickRecipes.
-  ///
-  /// In ar, this message translates to:
-  /// **'نطبخ إيه؟'**
-  String get homeQuickRecipes;
-
-  /// No description provided for @homeQuickOffers.
-  ///
-  /// In ar, this message translates to:
-  /// **'عروض اليوم'**
-  String get homeQuickOffers;
 
   /// No description provided for @tourBellTitle.
   ///
@@ -11432,30 +11282,6 @@ abstract class ZadL10n {
   /// **'ليلة هادية يا {name}'**
   String homeGreetNight(String name);
 
-  /// No description provided for @homeStateMoney.
-  ///
-  /// In ar, this message translates to:
-  /// **'متاح {amount} {currency} · {days}'**
-  String homeStateMoney(String amount, String currency, String days);
-
-  /// No description provided for @homeStateIdle.
-  ///
-  /// In ar, this message translates to:
-  /// **'بيتك كله قدامك'**
-  String get homeStateIdle;
-
-  /// No description provided for @homeWorldsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'عوالمك'**
-  String get homeWorldsTitle;
-
-  /// No description provided for @homeWorldsHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل جزء من بيتك في مكانه'**
-  String get homeWorldsHint;
-
   /// No description provided for @homeNowTitle.
   ///
   /// In ar, this message translates to:
@@ -13885,18 +13711,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'العيلة دلوقتي'**
   String get homeFamilyStripTitle;
-
-  /// Home: critical shortages card title.
-  ///
-  /// In ar, this message translates to:
-  /// **'نواقص ضرورية'**
-  String get homeCriticalTitle;
-
-  /// Home: how many pantry items are out or expired.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =1{حاجة خلصت أو باظت في المخزن} =2{حاجتين خلصوا أو باظوا في المخزن} few{{count} حاجات خلصت أو باظت في المخزن} other{{count} حاجة خلصت أو باظت في المخزن}}'**
-  String homeCriticalPantry(int count);
 
   /// Home: how many medicines are out, running out or expired.
   ///
@@ -17996,12 +17810,6 @@ abstract class ZadL10n {
   /// **'{source} · {date}'**
   String traitCardFrom(String source, String date);
 
-  /// No description provided for @navMenu.
-  ///
-  /// In ar, this message translates to:
-  /// **'القائمة'**
-  String get navMenu;
-
   /// No description provided for @supportAgentLine.
   ///
   /// In ar, this message translates to:
@@ -18673,12 +18481,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ولي أمرك هو اللي يشغّل المتابعة ويظبطها.'**
   String get glGuardianOnly;
-
-  /// E50: First choose your meter's unit (mg/dL or mmol/L) in settings.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختار وحدة جهازك (mg/dL أو mmol/L) من الإعدادات الأول.'**
-  String get glChooseUnit;
 
   /// E50: The danger alert is not working. Enter the low and high limits your doctor gave
   ///
@@ -22339,18 +22141,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اسأل زاد'**
   String get navFourAskZad;
-
-  /// No description provided for @settingsNewNavTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشكل الجديد'**
-  String get settingsNewNavTitle;
-
-  /// No description provided for @settingsNewNavBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم في أي وقت.'**
-  String get settingsNewNavBody;
 
   /// No description provided for @fdlSosTitle.
   ///
@@ -26168,29 +25958,17 @@ abstract class ZadL10n {
   /// **'المدة بالأيام'**
   String get famSavDurationDays;
 
-  /// No description provided for @homeModeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'شكل زاد'**
-  String get homeModeTitle;
-
   /// No description provided for @homeModeBody.
   ///
   /// In ar, this message translates to:
-  /// **'اختر الشكل الذي يريحك. الحالي كما هو، والذكي يقدّم الأهم الآن، والبسيط أيقونات كبيرة وصوت أولاً.'**
+  /// **'أيقونات كبيرة وخطوات أقل، والصوت الأول.'**
   String get homeModeBody;
 
   /// No description provided for @homeModeCurrent.
   ///
   /// In ar, this message translates to:
-  /// **'الحالي'**
+  /// **'العادي'**
   String get homeModeCurrent;
-
-  /// No description provided for @homeModeSmart.
-  ///
-  /// In ar, this message translates to:
-  /// **'الذكي'**
-  String get homeModeSmart;
 
   /// No description provided for @homeModeSimple.
   ///
@@ -36008,18 +35786,6 @@ abstract class ZadL10n {
   /// **'زاد الذكي بالكاميرا'**
   String get camSheetTitle;
 
-  /// No description provided for @camSheetPantry.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح مخزون'**
-  String get camSheetPantry;
-
-  /// No description provided for @camSheetReceipt.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح فاتورة'**
-  String get camSheetReceipt;
-
   /// No description provided for @camSheetPrescription.
   ///
   /// In ar, this message translates to:
@@ -36458,12 +36224,6 @@ abstract class ZadL10n {
   /// **'صوّر المخزون'**
   String get pantryPhoto;
 
-  /// No description provided for @homeDecide.
-  ///
-  /// In ar, this message translates to:
-  /// **'محتاجين ردك'**
-  String get homeDecide;
-
   /// No description provided for @homeShopTabShein.
   ///
   /// In ar, this message translates to:
@@ -36547,6 +36307,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'صوّر جهاز السكر'**
   String get glPhotoSugar;
+
+  /// No description provided for @homeRefillTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية لازم تتجاب'**
+  String get homeRefillTitle;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

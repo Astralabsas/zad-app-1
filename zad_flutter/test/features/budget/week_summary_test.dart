@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zad/features/home/domain/week_summary.dart';
+import 'package:zad/features/budget/domain/week_summary.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
 final DateTime _now = DateTime(2026, 12, 23, 12);

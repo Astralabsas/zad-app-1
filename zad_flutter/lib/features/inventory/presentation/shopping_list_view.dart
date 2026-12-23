@@ -49,11 +49,14 @@ import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -574,21 +577,13 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
             ShopWorldScene(loop, filled: view.outstanding.isNotEmpty),
         zado: const ZadWorldZado(left: 30, top: 50, size: 140),
         onRefresh: controller.refresh,
-        // The add row docks in its own strip under the list (the thumb zone),
-        // so it never covers a line.
-        // The field grows with the text size, so the strip does too.
-        dockHeight:
-            72 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
-        overlay: Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: _AddBar(
-            controller: _entry,
-            onChanged: () => setState(() {}),
-            onAdd: () => unawaited(_add()),
-            onManual: () => unawaited(showAddShoppingSheet(context)),
-          ),
+        // Docked in its own strip under the list (the thumb zone), so it
+        // never covers a line.
+        bottomBar: _AddBar(
+          controller: _entry,
+          onChanged: () => setState(() {}),
+          onAdd: () => unawaited(_add()),
+          onManual: () => unawaited(showAddShoppingSheet(context)),
         ),
         slivers: slivers,
       ),
@@ -596,7 +591,9 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
   }
 }
 
-/// The add row, docked at the bottom: a name and «+», or the full sheet.
+/// What is docked at the bottom: a name and «+», then the page's buttons (the
+/// receipt that ticks the list, the voice, the full sheet). While typing, the
+/// field alone stands over the keyboard.
 class _AddBar extends StatelessWidget {
   const new({
     required this.controller,
@@ -611,12 +608,36 @@ class _AddBar extends StatelessWidget {
   final VoidCallback onManual;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      _field(context),
+      if (MediaQuery.viewInsetsOf(context).bottom == 0)
+        ZadPageActions(
+          photo: (
+            label: context.l10n.txScanReceipt,
+            hint: null,
+            onTap: () => unawaited(
+              ZadScreens.showCameraScreen(context, CameraMode.receipt),
+            ),
+          ),
+          add: (
+            label: context.l10n.commonAdd,
+            hint: context.l10n.shopAddProduct,
+            onTap: onManual,
+          ),
+        )
+      else
+        const SizedBox(height: ZadSpacing.sm),
+    ],
+  );
+
+  Widget _field(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(
       ZadSpacing.gutter,
       ZadSpacing.sm,
       ZadSpacing.gutter,
-      ZadSpacing.md,
+      0,
     ),
     child: Row(
       children: <Widget>[
@@ -658,11 +679,6 @@ class _AddBar extends StatelessWidget {
           onPressed: controller.text.trim().isEmpty ? null : onAdd,
           icon: const Icon(ZadIcons.add),
           tooltip: context.l10n.shopAddTooltip,
-        ),
-        IconButton(
-          onPressed: onManual,
-          icon: const Icon(ZadIcons.edit),
-          tooltip: context.l10n.shopAddProduct,
         ),
       ],
     ),
