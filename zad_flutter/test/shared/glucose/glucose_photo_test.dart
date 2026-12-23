@@ -10,6 +10,7 @@ import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/glucose/data/meter_scanner.dart';
 import 'package:zad/shared/glucose/domain/glucose.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/session/product_events.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -19,6 +20,11 @@ class _Camera implements ReceiptCamera {
 }
 
 class _Controller extends GlucoseController {
+  new(this.unit);
+
+  /// The unit in the settings; null when it was never chosen.
+  GlucoseUnit? unit;
+
   int meals = 0;
   bool mealFails = false;
 
@@ -32,16 +38,18 @@ class _Controller extends GlucoseController {
       <({double value, bool fromPhoto})>[];
 
   @override
-  GlucoseView build() => const GlucoseView(
+  GlucoseView build() => GlucoseView(
     data: GlucoseData(
-      settings: GlucoseSettings(
-        enabled: true,
-        unit: GlucoseUnit.mgDl,
-        low: 70,
-        high: 250,
-      ),
+      settings: GlucoseSettings(enabled: true, unit: unit, low: 70, high: 250),
     ),
   );
+
+  @override
+  Future<void> commit(String kind, Map<String, dynamic> payload) async {
+    if (kind != 'health.glucose_settings_set') return;
+    unit = GlucoseUnit.of(payload['unit']);
+    state = build();
+  }
 
   @override
   Future<({GlucoseReading reading, GlucoseDanger? danger})> addReading({
@@ -63,8 +71,12 @@ class _Controller extends GlucoseController {
   }
 }
 
-Future<_Controller> _pump(WidgetTester tester, MeterRead? read) async {
-  final controller = _Controller();
+Future<_Controller> _pump(
+  WidgetTester tester,
+  MeterRead? read, {
+  GlucoseUnit? unit = GlucoseUnit.mgDl,
+}) async {
+  final controller = _Controller(unit);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -72,6 +84,9 @@ Future<_Controller> _pump(WidgetTester tester, MeterRead? read) async {
         glucoseControllerProvider.overrideWith(() => controller),
         meterCameraProvider.overrideWithValue(_Camera()),
         meterScanProvider.overrideWithValue((_) async => read),
+        productEventsProvider.overrideWithValue(
+          ProductEvents(send: (_) async {}, signedIn: () => false),
+        ),
       ],
       child: MaterialApp(
         locale: const Locale('ar'),
@@ -89,6 +104,9 @@ Future<_Controller> _pump(WidgetTester tester, MeterRead? read) async {
   await tester.pumpAndSettle();
   return controller;
 }
+
+String _typed(WidgetTester tester) =>
+    tester.widget<TextField>(find.byType(TextField)).controller!.text;
 
 void main() {
   testWidgets('the read waits for the confirm button', (tester) async {
@@ -109,25 +127,62 @@ void main() {
     expect(c.saved, isEmpty);
   });
 
-  testWidgets('unclear, or another unit: typed by hand', (tester) async {
+  testWidgets('unclear, or the other unit refused: typed by hand', (
+    tester,
+  ) async {
     for (final read in <MeterRead?>[
       null,
       (value: 7, unit: GlucoseUnit.mmolL, time: null),
     ]) {
       final c = await _pump(tester, read);
+      if (read != null) {
+        await tester.tap(find.text(zadL10nArabic.glUnitKeep));
+        await tester.pumpAndSettle();
+      }
       expect(find.text(zadL10nArabic.glConfirmPhotoBody), findsNothing);
-      expect(
-        tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        '',
-      );
+      expect(_typed(tester), '');
       expect(c.saved, isEmpty);
       await tester.pumpWidget(const SizedBox());
     }
   });
 
+  testWidgets('the other unit accepted: the number read is kept', (
+    tester,
+  ) async {
+    final c = await _pump(tester, (
+      value: 7,
+      unit: GlucoseUnit.mmolL,
+      time: null,
+    ));
+    await tester.tap(find.byKey(const ValueKey<String>('glucose-switch-unit')));
+    await tester.pumpAndSettle();
+    expect(c.unit, GlucoseUnit.mmolL);
+    expect(find.text(zadL10nArabic.glConfirmPhotoBody), findsOneWidget);
+    expect(_typed(tester), '7');
+  });
+
+  testWidgets('a unit never chosen is asked on the spot, then the photo', (
+    tester,
+  ) async {
+    final c = await _pump(tester, (
+      value: 118,
+      unit: null,
+      time: null,
+    ), unit: null);
+    await tester.tap(
+      find.byKey(ValueKey<String>('pick-${GlucoseUnit.mgDl.wire}')),
+    );
+    await tester.pumpAndSettle();
+    expect(c.unit, GlucoseUnit.mgDl);
+    expect(_typed(tester), '118');
+  });
+
   testWidgets('«أكلت» says it was saved, or that it was not', (tester) async {
     final c = await _pump(tester, (value: 55, unit: null, time: null));
     await tester.tap(find.text(zadL10nArabic.glCancel));
+    await tester.pumpAndSettle();
+    // Clear of the page's docked buttons.
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(zadL10nArabic.glAte));

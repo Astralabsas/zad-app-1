@@ -235,9 +235,15 @@ void main() {
 
   testWidgets('the camera sheet', (tester) async {
     await openFrom(tester, (c, _) => showZadCameraSheet(c));
-    fits(tester);
+    fits(tester, pictures: 0);
     expect(find.text('زاد الذكي بالكاميرا'), findsOneWidget);
-    expect(find.text('اعرف الدوا'), findsOneWidget);
+    // Every photo زاد reads is here, the medicine and the meter too.
+    for (final choice in ZadCameraChoice.values) {
+      expect(
+        find.byKey(ValueKey<String>('camera-${choice.name}')),
+        findsOneWidget,
+      );
+    }
     expect(tester.hasRunningAnimations, isFalse);
   });
 

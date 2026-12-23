@@ -114,7 +114,7 @@ void main() {
   test('what left Home is on its own page, and no longer on Home', () {
     for (final MapEntry(key: name, value: page) in _elsewhere.entries) {
       expect(_read(page), contains(name), reason: '$name left $page');
-      expect(today, isNot(contains('$name(')), reason: '$name is back on Home');
+      expect(_uses(today, name), 0, reason: '$name is back on Home');
     }
   });
 

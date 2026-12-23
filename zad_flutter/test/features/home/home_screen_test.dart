@@ -418,7 +418,7 @@ void main() {
         expect(tester.getRect(page(id)).bottom, inInclusiveRange(820, 900));
       }
       await tester.drag(
-        find.byType(CustomScrollView).first,
+        find.byKey(const PageStorageKey<String>('today')),
         const Offset(0, -700),
       );
       await tester.pump(const Duration(milliseconds: 600));
@@ -486,10 +486,14 @@ void main() {
 
     final rewards = find.byKey(const ValueKey<String>('rewards-card'));
     expect(rewards, findsOneWidget);
-    expect(find.byType(ZadNativeAd), findsOneWidget);
+    // The shopping section stands between them, so a finger never slips.
+    final shop = tester.getRect(
+      find.byKey(const ValueKey<String>('home-shop')),
+    );
+    expect(shop.top, greaterThan(tester.getBottomLeft(rewards).dy));
     expect(
       tester.getTopLeft(find.byType(ZadNativeAd)).dy,
-      lessThan(tester.getTopLeft(rewards).dy),
+      greaterThan(shop.bottom),
     );
   });
 

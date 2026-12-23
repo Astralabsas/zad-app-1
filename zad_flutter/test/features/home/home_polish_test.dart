@@ -7,7 +7,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -159,15 +158,15 @@ void main() {
       );
     });
 
-    testWidgets('$code: a quiet day is drawn, with the same words', (
+    testWidgets('$code: a quiet day is one line, with the same words', (
       tester,
     ) async {
       await pump(tester, Locale(code), const HomeTodayCard());
       final l10n = tester.element(find.byType(HomeTodayCard)).l10n;
       expect(tester.takeException(), isNull);
-      expect(find.byType(ZadHeroArt), findsOneWidget);
       expect(find.text(l10n.homeTodayEmpty), findsOneWidget);
       expect(find.text(l10n.homeTodayEmptyHint), findsOneWidget);
+      expect(tester.getSize(find.byType(HomeTodayCard)).height, lessThan(180));
     });
   }
 }

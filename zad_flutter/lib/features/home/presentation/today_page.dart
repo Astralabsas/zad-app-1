@@ -167,13 +167,14 @@ class TodayPage extends ConsumerWidget {
                   ),
                 ),
               ),
-              _block(const HomeMoneyCard()),
-              _block(const _AllSectionsButton()),
-            ] else ...<Widget>[
+            ] else
               _block(
                 _Hello(greeting: greeting, pose: pose, onZadoTap: onZadoTap),
               ),
-              _block(const HomeMoneyCard()),
+            _block(const HomeMoneyCard()),
+            if (living)
+              _block(const _AllSectionsButton())
+            else ...<Widget>[
               _block(const HomeFigures()),
               _block(const HomeNowCard()),
               _block(_HomeTiles(look: look)),
@@ -219,12 +220,22 @@ class TodayPage extends ConsumerWidget {
                 ],
               ),
             ),
+            // One way to more attempts, kept well above the page's ad.
+            _block(
+              const ZadFirstShown(
+                children: <Widget>[
+                  AdWeekCard(),
+                  SubscribePulseCard(),
+                  RewardsCard(),
+                ],
+              ),
+            ),
             // One line: what works on this phone, and what needs a fix.
             _block(const ZadStatusCard()),
             // 5. Shopping, in one place; the server's ranking may have put it
             // higher.
             if (!leads('affiliate')) _block(const HomeShopTabs()),
-            // 6. One occasion, one ad, one way to more attempts.
+            // 6. One occasion, and the page's one ad, last.
             _block(
               const ZadFirstShown(
                 children: <Widget>[
@@ -236,15 +247,6 @@ class TodayPage extends ConsumerWidget {
               ),
             ),
             _block(const ZadNativeAd(templateType: TemplateType.medium)),
-            _block(
-              const ZadFirstShown(
-                children: <Widget>[
-                  AdWeekCard(),
-                  SubscribePulseCard(),
-                  RewardsCard(),
-                ],
-              ),
-            ),
           ],
         ),
       ),
