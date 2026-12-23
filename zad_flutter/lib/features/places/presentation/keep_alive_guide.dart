@@ -25,34 +25,14 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/bank/data/battery_settings.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
-/// The steps, per brand. UI text.
-const List<(String, String)> kKeepAliveSteps = <(String, String)>[
-  (
-    'شاومي / ريدمي / بوكو',
-    'الإعدادات ← التطبيقات ← زاد ← «التشغيل التلقائي» شغّال، و«توفير '
-        'البطارية» ← «بدون قيود».',
-  ),
-  (
-    'أوبو / ريلمي / ون بلس',
-    'الإعدادات ← البطارية ← زاد ← «السماح بالنشاط في الخلفية»، و«التشغيل '
-        'التلقائي» شغّال.',
-  ),
-  (
-    'فيفو',
-    'الإعدادات ← البطارية ← «استهلاك عالي في الخلفية» ← زاد، و«التشغيل '
-        'التلقائي» شغّال.',
-  ),
-  (
-    'هواوي / أونر',
-    'الإعدادات ← البطارية ← تشغيل التطبيقات ← زاد ← «إدارة يدوي» وشغّل '
-        'الثلاث اختيارات.',
-  ),
-  (
-    'سامسونج',
-    'الإعدادات ← التطبيقات ← زاد ← البطارية ← «غير مقيّد»، وشيله من «التطبيقات '
-        'النايمة».',
-  ),
-  ('باقي الأجهزة', 'معلومات التطبيق ← البطارية ← «بدون قيود».'),
+/// The steps, per brand.
+List<(String, String)> keepAliveSteps(ZadL10n l) => <(String, String)>[
+  (l.kagBrandXiaomi, l.kagStepsXiaomi),
+  (l.kagBrandOppo, l.kagStepsOppo),
+  (l.kagBrandVivo, l.kagStepsVivo),
+  (l.kagBrandHuawei, l.kagStepsHuawei),
+  (l.kagBrandSamsung, l.kagStepsSamsung),
+  (l.kagBrandOther, l.kagStepsOther),
 ];
 
 /// The card.
@@ -124,9 +104,7 @@ class _KeepAliveGuideState extends State<KeepAliveGuide>
               const SizedBox(width: ZadSpacing.sm),
               Expanded(
                 child: Text(
-                  ok
-                      ? 'البطارية مش هتقفل زاد'
-                      : 'عشان زاد يفضل صاحي في الخلفية',
+                  ok ? context.l10n.kagTitleOk : context.l10n.kagTitle,
                   style: ZadType.titleSmall.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -136,17 +114,12 @@ class _KeepAliveGuideState extends State<KeepAliveGuide>
           ),
           const SizedBox(height: ZadSpacing.xs),
           Text(
-            ok
-                ? 'لو موبايلك شاومي أو أوبو أو ريلمي أو فيفو، اتأكد كمان إن '
-                      '«التشغيل التلقائي» شغّال.'
-                : 'موبايلات كتير بتقفل التطبيقات لتوفير البطارية، فتنبيهات '
-                      'الشارع والتذكيرات وقراءة البنك تقف. خطوة واحدة من '
-                      'الإعدادات بتحل ده.',
+            ok ? context.l10n.kagBodyOk : context.l10n.kagBody,
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
           if (_open) ...<Widget>[
             const SizedBox(height: ZadSpacing.md),
-            for (final (brand, steps) in kKeepAliveSteps)
+            for (final (brand, steps) in keepAliveSteps(context.l10n))
               Padding(
                 padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
                 child: Column(
@@ -175,14 +148,18 @@ class _KeepAliveGuideState extends State<KeepAliveGuide>
             children: <Widget>[
               TextButton(
                 onPressed: () => setState(() => _open = !_open),
-                child: Text(_open ? 'اخفي الخطوات' : 'الخطوات لموبايلي'),
+                child: Text(
+                  _open ? context.l10n.kagHideSteps : context.l10n.kagShowSteps,
+                ),
               ),
               FilledButton(
                 onPressed: () =>
                     unawaited(ok ? _openSettings() : _askExemption()),
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                 child: Text(
-                  ok ? 'افتح إعدادات زاد' : context.l10n.keepAliveAllow,
+                  ok
+                      ? context.l10n.kagOpenSettings
+                      : context.l10n.keepAliveAllow,
                 ),
               ),
             ],
