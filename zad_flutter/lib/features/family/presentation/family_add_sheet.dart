@@ -297,7 +297,7 @@ class _FamilyAddBodyState extends State<_FamilyAddBody> {
           minTileHeight: 56,
           leading: Icon(icon, color: ZadWorldColors.family),
           title: Text(label, style: ZadType.bodyLarge),
-          trailing: Icon(Icons.chevron_left_rounded, color: ZadColors.inkMuted),
+          trailing: Icon(ZadIcons.rowChevron, color: ZadColors.inkMuted),
           onTap: () => unawaited(_close(run)),
         );
     return SingleChildScrollView(
