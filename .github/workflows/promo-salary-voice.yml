@@ -1,0 +1,29 @@
+name: Promo salary voice
+
+# أصوات فيديو «مين ياكل الراتب؟» بس. مابيلمسش التطبيق ولا الإنتاج.
+on:
+  push:
+    branches: [promo/who-eats-salary]
+    paths: ['promo-shorts/salary/lines.json', 'promo-shorts/scripts/salary_voices.py']
+
+permissions:
+  contents: read
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - env:
+          K1: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          K2: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          K3: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
+        run: python3 promo-shorts/scripts/salary_voices.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: salary-voice
+          path: promo-shorts/out/salary-voice/
+          retention-days: 14
