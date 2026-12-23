@@ -11,6 +11,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:zad/core/l10n/l10n.dart';
+
 /// The places a place reminder can wait for. Stored values.
 const List<String> kPlaceReminderPlaces = <String>[
   'pharmacy',
@@ -30,12 +32,15 @@ PlaceReminder placeReminderFromJson(Map<String, dynamic> j) => (
 );
 
 /// Place names.
-String placeLabel(String place) => switch (place) {
-  'pharmacy' => 'صيدلية',
-  'supermarket' => 'سوبرماركت',
-  'mall' => 'مول',
-  _ => 'أي محل',
-};
+String placeLabel(String place, [ZadL10n? l10n]) {
+  final l = l10n ?? zadL10nArabic;
+  return switch (place) {
+    'pharmacy' => l.plcPharmacy,
+    'supermarket' => l.plcSupermarket,
+    'mall' => l.plcMall,
+    _ => l.plcAnyShop,
+  };
+}
 
 /// One outing: out of home and back.
 typedef PlaceVisit = ({
@@ -142,13 +147,6 @@ List<PlaceOrbitNode> placeOrbit(List<PlaceHabit> habits, {int max = 8}) {
   ];
 }
 
-/// Arabic weekday names, Monday first.
-String weekdayLabel(int weekday) => const <String>[
-  'الاتنين',
-  'التلات',
-  'الأربع',
-  'الخميس',
-  'الجمعة',
-  'السبت',
-  'الحد',
-][weekday - 1];
+/// Weekday names; [weekday] is `DateTime.weekday`.
+String weekdayLabel(int weekday, [ZadL10n? l10n]) =>
+    (l10n ?? zadL10nArabic).weekdayName('d$weekday');
