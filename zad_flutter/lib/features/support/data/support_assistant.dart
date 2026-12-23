@@ -45,10 +45,12 @@ class SupportAssistant {
   Future<String> ask(
     String question, {
     void Function()? onOutOfAttempts,
-  }) async =>
-      await _askModel(question, onOutOfAttempts) ??
-      faqAnswer(question) ??
-      (_l10n?.call() ?? zadL10nArabic).supFallback;
+  }) async {
+    final answer = await _askModel(question, onOutOfAttempts);
+    if (answer != null) return answer;
+    final l = _l10n?.call() ?? zadL10nArabic;
+    return faqAnswer(question, l) ?? l.supFallback;
+  }
 
   Future<String?> _askModel(
     String question,

@@ -6458,5 +6458,14 @@
   "nbyLocating": "Konumun bulunuyor…",
   "nbyLocate": "Konumumu bul",
   "nbyRelocate": "Konumumu güncelle",
-  "nbyNoneInRange": "{distance} içinde bir şey yok. Mesafeyi büyüt."
+  "nbyNoneInRange": "{distance} içinde bir şey yok. Mesafeyi büyüt.",
+  "faqBank": "Zad'ın banka mesajlarını okuyabilmesi için: ana sayfada \"Banka bildirimlerini okumayı aç\"a dokun ve adımları izle. Anahtar griyse ya da \"Kısıtlanmış ayar\" çıkarsa: \"Uygulama bilgisi\" → üstteki ⋮ → \"Kısıtlanmış ayarlara izin ver\", sonra izni tekrar aç. Xiaomi ve Oppo'da durmaması için pili \"Kısıtlama yok\" yap.",
+  "faqAllowance": "\"Aile\" → \"Çocuk harçlıkları\" altında her çocuğu ve bakiyesini görürsün. \"Harçlık gönder\" bakiyeyi hemen artırır. Çocuk \"harçlık\" isteyebilir (onaylarsan eklenir) ya da \"bir şey al\" isteyebilir (onaylarsan ve bakiyesi yeterse düşülür).",
+  "faqReceipt": "Fişi kamera düğmesiyle çek. Zad tutarı, kalemleri ve fiş tarihini okur ve o güne kaydeder. Kaydetmeden önce tutarı ve kategoriyi kontrol et; kalemleri aynı adımda kilere ekleyebilirsin.",
+  "faqCountry": "Ülke ve para birimi kayıt sırasında belirlenir. Değiştirmek için: \"Hesabım\" → \"Ayarlar\" → pazar. Saat dilimi ve hatırlatma saatleri hesabın ülkesine göre işler.",
+  "faqVoice": "Sohbette mikrofona dokunup konuş; Zad sesli yanıt verir. Yanıt gecikirse ya da ses gelmezse bağlantını kontrol edip tekrar dene. Yazılı yanıt sohbette görünür kalır.",
+  "faqAppointments": "Randevular \"Randevularım\" → \"Yeni randevu\" altında; ya da sohbette Zad'a \"Perşembe saat 5'te doktoru hatırlat\" de. İlaçlar \"Aile eczanesi\"nde; her ilacın aileden kime ait olduğunu seçebilirsin.",
+  "faqFamily": "\"Aile\" altında yeni aile oluşturup kodu yakınlarına gönder ya da \"Katıl\"a dokunup sana gelen kodu yaz. Rolleri ve ödülleri yalnızca yönetici değiştirebilir.",
+  "faqPassword": "Giriş ekranında \"Şifreni mi unuttun?\"a dokunup e-postanı yaz; değiştirmen için bir bağlantı gelir.",
+  "faqDeleteAccount": "Hesabını \"Hesabım\" → \"Hesabı sil\" ile silebilirsin. Hesap ve verilerin 14 gün sonra kalıcı olarak silinir; daha önce giriş yaparsan geri alabilirsin."
 }

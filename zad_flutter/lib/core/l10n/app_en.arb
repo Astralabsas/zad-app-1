@@ -8478,5 +8478,14 @@
   "nbyLocating": "Finding you…",
   "nbyLocate": "Find my location",
   "nbyRelocate": "Update my location",
-  "nbyNoneInRange": "Nothing within {distance}. Widen the distance."
+  "nbyNoneInRange": "Nothing within {distance}. Widen the distance.",
+  "faqBank": "So that Zad can read bank messages: on Home, tap \"Turn on bank notification reading\" and follow the steps. If the switch is greyed out or \"Restricted setting\" appears: open \"App info\" → ⋮ at the top → \"Allow restricted settings\", then turn the permission on again. On Xiaomi and Oppo set the battery to \"No restrictions\" so it does not stop.",
+  "faqAllowance": "Under \"Family\" → \"Children's allowance\" you find each child and their balance. \"Send allowance\" adds to the balance right away. A child can ask for an \"allowance\" (added if you approve) or \"buy something\" (deducted if you approve and the balance covers it).",
+  "faqReceipt": "Snap the receipt with the camera button. Zad reads the amount, the items and the receipt date, and records it on that day. Check the amount and category before saving, and you can add the items to the pantry in the same step.",
+  "faqCountry": "Country and currency are set at sign-up. To change them: \"My account\" → \"Settings\" → market. The time zone and reminder times follow the account's country.",
+  "faqVoice": "Tap the microphone in the chat and speak; Zad answers by voice. If the reply is slow or there is no sound, check your connection and try again. The written reply stays visible in the chat.",
+  "faqAppointments": "Appointments are under \"My appointments\" → \"New appointment\", or tell Zad in the chat \"Remind me of the doctor on Thursday at 5\". Medicines are under \"Family pharmacy\", where you can choose which family member each one is for.",
+  "faqFamily": "Under \"Family\" create a new family and send the code to your relatives, or tap \"Join\" and enter the code you received. Only the admin can change roles and rewards.",
+  "faqPassword": "On the sign-in screen tap \"Forgot your password?\" and enter your email; you will get a link to change it.",
+  "faqDeleteAccount": "Delete your account from \"My account\" → \"Delete account\". It and your data are removed permanently after 14 days; sign in before then to restore it."
 }

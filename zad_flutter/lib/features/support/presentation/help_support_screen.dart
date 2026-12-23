@@ -366,10 +366,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     if (delivery == SupportDelivery.emailed) {
       setState(() {
         _ticketSent = true;
-        _messages.add((
-          text: context.l10n.supTicketSent,
-          isUser: false,
-        ));
+        _messages.add((text: context.l10n.supTicketSent, isUser: false));
       });
       _toBottom();
       return;
