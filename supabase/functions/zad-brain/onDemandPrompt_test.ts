@@ -35,8 +35,8 @@ Deno.test("م٤.٣ on-demand: expected tools stay offered, rules for them stay, 
   for (const c of EVAL_CASES) {
     const a = turn(c.message, false), b = turn(c.message, true);
     off.push(a.tok); on.push(b.tok);
-    const e = c.expect as { proposes?: string; executes?: string };
-    const want = e.proposes ?? e.executes;
+    const e = c.expect;
+    const want = [e.proposes ?? e.executes ?? []].flat()[0]; // the main tool of those the exam accepts
     if (!want) continue;
     expectedTools++;
     assert(b.scoped.some((t) => t.name === want), `${c.id}: ${want} not offered`);
@@ -131,8 +131,8 @@ Deno.test("م٤.٣ب rules by intent: no eval case loses the rule of its expecte
   const off: number[] = [], on: number[] = [];
   for (const c of EVAL_CASES) {
     off.push(rulesFor(c.message, false).length); on.push(rulesFor(c.message, true).length);
-    const e = c.expect as { proposes?: string; executes?: string };
-    const want = e.proposes ?? e.executes;
+    const e = c.expect;
+    const want = [e.proposes ?? e.executes ?? []].flat()[0]; // the main tool of those the exam accepts
     if (want === "decision_impact") assert(rulesFor(c.message, true).includes(MARKERS.decision), c.id);
     if (want === "store_location") assert(rulesFor(c.message, true).includes(MARKERS.location), c.id);
     if (want === "remember_occasion") assert(rulesFor(c.message, true).includes(MARKERS.occasion), c.id);
