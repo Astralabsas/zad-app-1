@@ -14,14 +14,6 @@ export function familyChannel(messageType?: string | null): string {
   return messageType === "SOS" ? "zad_sos" : "zad_family_chat";
 }
 
-/**
- * الاستغاثة data-only: التطبيق هو اللي يرسمها، فترن زي المنبه وتفضل ترن حتى وهو مقفول (إشعار
- * النظام مايقدرش يعمل كده). النسخ القديمة بتعرضها من نفس الـdata.
- */
-export function familyDataOnly(messageType?: string | null): boolean {
-  return messageType === "SOS";
-}
-
 /** الاستغاثة بتعدّي سقف الانتباه وساعات الهدوء دايماً؛ الشات العادي زي أي إشعار. */
 export function familyAttention(messageType?: string | null): { critical: boolean } | undefined {
   return messageType === "SOS" ? { critical: true } : undefined;

@@ -142,8 +142,6 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
       .resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin
       >();
-  // The emergency channel from before it rang as an alarm.
-  await android?.deleteNotificationChannel(channelId: kSosChannelId);
   // Made at start, so a push that arrives with the app closed finds its
   // channel and rings.
   final l = _strings();
@@ -162,6 +160,14 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
     ),
     _familyChatChannel(l),
     _sosChannel(l),
+    // The one the server names: Android itself shows an emergency call on it
+    // while the app is closed, so it must stay.
+    AndroidNotificationChannel(
+      kSosChannelId,
+      l.pushSosChannelName,
+      description: l.pushSosChannelDescription,
+      importance: Importance.max,
+    ),
     _placeChannel(l),
   ]) {
     await android?.createNotificationChannel(channel);
