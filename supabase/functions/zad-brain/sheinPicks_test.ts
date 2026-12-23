@@ -4,7 +4,7 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import { parseAffinity } from "../_shared/dealRelevance.ts";
 import { sheinPickLink, withProductLinks } from "./chatDeals.ts";
 import {
-  discoverSheinRows, parseSheinHits, productImage, refreshSheinPicks, type SheinSignals, sheinCategory, sheinPriceIn, sheinPicksResponse,
+  discoverSheinRows, parseSheinHits, productImage, profileTerms, refreshSheinPicks, rotateDaily, type SheinSignals, sheinCategory, sheinPriceIn, sheinPicksResponse,
   sheinQueries, sheinTitle,
 } from "./sheinPicks.ts";
 
@@ -130,8 +130,8 @@ Deno.test("refresh: a customer with signals gets saved picks", async () => {
   const { sb, writes } = fakeDb({});
   const r = await refreshSheinPicks(sb, "u1", deps(calls));
   assertEquals(r, { ok: true, refreshed: true, count: 1 });
-  assertEquals(calls.length, 1);
-  assert(calls[0].includes("site:shein.com"));
+  assertEquals(calls.length, 3); // the list's own word, then two from the profile
+  assert(calls[0].startsWith("ستاير") && calls[0].includes("site:shein.com"));
   const up = writes.find((w) => w.op === "upsert")!;
   assertEquals((up.rows as Array<{ user_id: string; signal: string }>)[0].user_id, "u1");
 });
@@ -144,7 +144,6 @@ Deno.test("refresh: Turkey, a child, an unknown age, no dashboard link, a fresh 
     ["no_link", { offers: 0 }],
     ["fresh", { last: new Date(now - 3_600_000).toISOString() }],
     ["rate", { rate: false }],
-    ["no_signals", { shopping: ["لبن"] }],
   ];
   for (const [why, o] of cases) {
     const calls: string[] = [];
@@ -201,4 +200,20 @@ Deno.test("the app's answer: items without the page, due when the list is old, r
   assertEquals([refreshed.refreshed, refreshed.due], [true, false]);
   sb.rpc = () => Promise.resolve({ data: null, error: { message: "x" } });
   assertEquals(await sheinPicksResponse(sb, "u1", { refresh: false }, deps([])), { ok: false });
+});
+
+Deno.test("a grocery-only home still gets its own searches: from the profile, different tomorrow, never a disliked thing", () => {
+  const woman = profileTerms({ gender: "female", role: "mother" }, "SA");
+  assert(woman.includes("عباية") && woman.includes("ملابس أطفال"));
+  const man = profileTerms({ gender: "male" }, "EG");
+  assert(man.includes("قميص رجالي") && !man.includes("فستان"));
+  assert(!profileTerms({}, "EG").includes("فستان"));
+  // every profile word is something SHEIN sells, or sheinQueries would silently drop it
+  for (const term of [...woman, ...man]) assertEquals(sheinQueries({ ...none, trending: [term] }).length, 1, term);
+  const today = sheinQueries({ ...none, shopping: ["لبن"], trending: rotateDaily(man, "u1", now) });
+  const tomorrow = sheinQueries({ ...none, shopping: ["لبن"], trending: rotateDaily(man, "u1", now + 86_400_000) });
+  assertEquals([today.length, tomorrow.length], [2, 2]);
+  assert(today.every((q) => !tomorrow.some((t) => t.term === q.term)), JSON.stringify([today, tomorrow]));
+  const dislikes = parseAffinity([{ note: "مش بيحب: ستاير", evidence_count: 3 }]);
+  assertEquals(sheinQueries({ ...none, trending: ["ستاير"], affinities: dislikes }), []);
 });
