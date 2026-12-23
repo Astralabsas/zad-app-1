@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/support/domain/support_faq.dart';
 import 'package:zad/shared/chat/data/agent_remote.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
@@ -20,23 +21,24 @@ import 'package:zad/shared/chat/domain/agent_turn.dart';
 /// Answers one usage question.
 class SupportAssistant {
   /// Creates the assistant over a Supabase client.
-  const new(this._client, {String Function()? language}) : _language = language;
+  const new(
+    this._client, {
+    String Function()? language,
+    ZadL10n Function()? l10n,
+  }) : _language = language,
+       _l10n = l10n;
 
   final SupabaseClient _client;
   final String Function()? _language;
-
-  /// What is left when neither the model nor a built-in answer helps: what
-  /// to do next, instead of Kotlin's bare apology.
-  static const String fallback =
-      'مش قادر أرد دلوقتي. جرّب تاني كمان شوية، ولو المشكلة مستمرة افتح '
-      '«سجل الأعطال» من الشاشة دي وابعته لنا — فيه اللي نحتاجه عشان نصلحها.';
+  final ZadL10n Function()? _l10n;
 
   /// Long enough for the server to walk its model chain; after that the
-  /// customer gets [fallback] instead of a typing dot that never ends.
+  /// customer gets the fallback instead of a typing dot that never ends.
   static const Duration timeout = Duration(seconds: 40);
 
   /// The model's answer; when it cannot be had, the built-in answer to the
-  /// question if one fits ([faqAnswer]), and only then [fallback].
+  /// question if one fits ([faqAnswer]), and only then the fallback: what to do
+  /// next, instead of Kotlin's bare apology.
   ///
   /// [onOutOfAttempts] hears a turn the server refused for want of attempts,
   /// where an ad can pay for it.
@@ -46,7 +48,7 @@ class SupportAssistant {
   }) async =>
       await _askModel(question, onOutOfAttempts) ??
       faqAnswer(question) ??
-      fallback;
+      (_l10n?.call() ?? zadL10nArabic).supFallback;
 
   Future<String?> _askModel(
     String question,
@@ -99,5 +101,6 @@ final supportAssistantProvider = Provider<SupportAssistant>(
   (ref) => SupportAssistant(
     ref.watch(supabaseClientProvider),
     language: () => ref.read(appLocaleProvider).languageCode,
+    l10n: () => ref.read(zadL10nProvider),
   ),
 );
