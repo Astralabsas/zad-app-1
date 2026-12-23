@@ -6054,7 +6054,9 @@
   "psStatusOn": "{label}: working ✓",
   "psStatusOff": "{label}: not working",
   "psVoiceTitle": "Spoken notifications and doses",
-  "psVoiceDesc": "Zad says the medicine and appointment reminders aloud while the app is open; when it is closed the notification carries «Listen to Zad».",
+  "psVoiceDesc": "Zad says medicine and appointment reminders aloud while the app is open. On Android the phone's own voice also says a dose is due with the app closed, outside your sleep hours.",
+  "psSayMedicineTitle": "Say the medicine's name",
+  "psSayMedicineDesc": "At dose time the phone says the name aloud. Off, it only says «Medicine time».",
   "psLowStockTitle": "Low stock alerts",
   "psLowStockDesc": "Sends a notification when a staple product is about to run out",
   "psOverBudgetTitle": "Over-budget alerts",
@@ -8202,6 +8204,8 @@
     }
   },
   "remDoseTitle": "Medicine time",
+  "remDoseSpeech": "Medicine time",
+  "remDoseSpeechNamed": "Time for {medicine}",
   "remDoseBody": "Time for your {medicine} dose",
   "@remDoseBody": {
     "placeholders": {

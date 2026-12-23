@@ -823,7 +823,19 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                 title: context.l10n.psVoiceTitle,
                 desc: context.l10n.psVoiceDesc,
                 checked: prefs.isEnabledUnlessOff(AlertPrefs.voiceSpokenAlerts),
-                onChanged: (v) => set(AlertPrefs.voiceSpokenAlerts, v: v),
+                onChanged: (v) {
+                  set(AlertPrefs.voiceSpokenAlerts, v: v);
+                  unawaited(ref.read(localRemindersProvider).syncDoseSpeech());
+                },
+              ),
+              AlertSwitchItem(
+                title: context.l10n.psSayMedicineTitle,
+                desc: context.l10n.psSayMedicineDesc,
+                checked: on(AlertPrefs.sayMedicineName),
+                onChanged: (v) {
+                  set(AlertPrefs.sayMedicineName, v: v);
+                  unawaited(ref.read(localRemindersProvider).syncDoseSpeech());
+                },
               ),
               AlertSwitchItem(
                 title: context.l10n.psLowStockTitle,

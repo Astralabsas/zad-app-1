@@ -4113,7 +4113,9 @@
   "psStatusOn": "{label}: çalışıyor ✓",
   "psStatusOff": "{label}: çalışmıyor",
   "psVoiceTitle": "Bildirimlerin ve dozların sesli okunması",
-  "psVoiceDesc": "Uygulama açıkken Zad ilaç ve randevu hatırlatmalarını sesli söyler; kapalıyken bildirimde «Zad'ı dinle» düğmesi olur.",
+  "psVoiceDesc": "Uygulama açıkken Zad ilaç ve randevu hatırlatmalarını sesli söyler. Android’de uygulama kapalıyken de uyku saatleriniz dışında telefonun kendi sesi ilaç saatini söyler.",
+  "psSayMedicineTitle": "İlacın adını söyle",
+  "psSayMedicineDesc": "Doz saatinde telefon ilacın adını yüksek sesle söyler. Kapalıyken yalnızca «İlaç saati» der.",
   "psLowStockTitle": "Düşük stok uyarıları",
   "psLowStockDesc": "Temel bir ürün bitmek üzereyken bildirim gönderir",
   "psOverBudgetTitle": "Bütçe aşımı uyarıları",
@@ -6182,6 +6184,8 @@
     }
   },
   "remDoseTitle": "İlaç saati",
+  "remDoseSpeech": "İlaç saati",
+  "remDoseSpeechNamed": "{medicine} saati",
   "remDoseBody": "{medicine} dozunun zamanı",
   "@remDoseBody": {
     "placeholders": {

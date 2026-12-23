@@ -13418,7 +13418,13 @@ class ZadL10nAr extends ZadL10n {
   String get psVoiceTitle => 'النطق الصوتي للإشعارات والجرعات';
 
   @override
-  String get psVoiceDesc => 'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح، ولما يكون مقفول الإشعار بيبقى عليه «اسمع زاد».';
+  String get psVoiceDesc => 'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح. وعلى أندرويد، صوت الموبايل بيقول معاد الدوا حتى لو التطبيق مقفول، برّه ساعات نومك.';
+
+  @override
+  String get psSayMedicineTitle => 'انطق اسم الدوا';
+
+  @override
+  String get psSayMedicineDesc => 'وقت الجرعة الموبايل يقول اسم الدوا بصوت عالي. وهو مقفول بيقول «معاد الدوا» بس.';
 
   @override
   String get psLowStockTitle => 'تنبيهات نقص المخزون';
@@ -19153,6 +19159,14 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get remDoseTitle => 'موعد الدواء';
+
+  @override
+  String get remDoseSpeech => 'معاد الدوا';
+
+  @override
+  String remDoseSpeechNamed(String medicine) {
+    return 'معاد دوا $medicine';
+  }
 
   @override
   String remDoseBody(String medicine) {

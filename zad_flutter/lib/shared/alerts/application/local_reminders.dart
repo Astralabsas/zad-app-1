@@ -28,8 +28,11 @@ import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
+import 'package:zad/shared/alerts/data/spoken_alerts.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart'
+    show quietFromHour, quietUntilHour;
 import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/documents/domain/important_document.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -210,6 +213,59 @@ String doseAlarmBody(Medicine m, ZadL10n l10n) {
   return '$whose${l10n.remDoseBody(m.name)}';
 }
 
+/// The household's sleep window as last read, «bed,wake» in minutes.
+const String _sleepKey = 'speech_sleep_window';
+
+/// Whether [minute] of the day falls in the hours from [bed] to [wake].
+bool inQuietHours(int minute, {required int bed, required int wake}) =>
+    bed <= wake
+    ? minute >= bed && minute < wake
+    : minute >= bed || minute < wake;
+
+/// What is said when the doses ring: one sentence a time of day, none for a
+/// time inside the sleep hours (the ring is untouched either way). Without
+/// [sayName] it names neither the medicine nor whose it is.
+List<SpokenAlert> doseSpeech(
+  Iterable<Medicine> medicines, {
+  required ZadL10n l10n,
+  required String zone,
+  required int bed,
+  required int wake,
+  required bool sayName,
+}) {
+  final slots = <int, List<(int, Medicine)>>{};
+  for (final m in medicinesToRemind(medicines.toList())) {
+    for (final t in m.doseTimes) {
+      final minute = t.hour * 60 + t.minute;
+      if (inQuietHours(minute, bed: bed, wake: wake)) continue;
+      (slots[minute] ??= <(int, Medicine)>[]).add((
+        _stableId('${m.id}|$t'),
+        m,
+      ));
+    }
+  }
+  String named(Medicine m) {
+    final person = m.forPerson?.trim() ?? '';
+    final whose = person.isEmpty ? '' : '$person: ';
+    return '$whose${l10n.remDoseSpeechNamed(m.name)}';
+  }
+
+  return <SpokenAlert>[
+    for (final MapEntry(key: minute, value: doses) in slots.entries)
+      SpokenAlert(
+        id: minute,
+        watch: <int>[for (final (id, _) in doses) id],
+        hour: minute ~/ 60,
+        minute: minute % 60,
+        zone: zone,
+        text: sayName
+            ? <String>[for (final (_, m) in doses) named(m)].join('. ')
+            : l10n.remDoseSpeech,
+        language: l10n.localeName,
+      ),
+  ];
+}
+
 const String _holdKey = 'alert_hold_sent';
 
 const int _alarmTestId = 0x7A000030;
@@ -229,6 +285,9 @@ class LocalReminders {
   new(this._ref);
 
   final Ref _ref;
+
+  /// Moves on [cancelAll], so a resync still running arms nothing after it.
+  int _speechEpoch = 0;
 
   FlutterLocalNotificationsPlugin get _plugin => zadLocalNotifications;
 
@@ -434,6 +493,60 @@ class LocalReminders {
       await _plugin.cancel(id: stale);
     }
     await device.put(_doseIdsKey, jsonEncode(scheduled.toList()));
+    await syncDoseSpeech(medicines);
+  }
+
+  /// The sentences said over the dose alarms (`ZadSpeakReceiver`), replaced
+  /// whole: a dose cancelled or edited, or the switch off, leaves nothing.
+  /// Armed from the sleep window on the phone, then again if the server's
+  /// differs. Without [medicines], the ones on the phone.
+  Future<void> syncDoseSpeech([List<Medicine>? medicines]) async {
+    final epoch = _speechEpoch;
+    try {
+      final speaker = _ref.read(spokenAlertsProvider);
+      final prefs = _ref.read(alertPrefsProvider);
+      if (!prefs.isEnabledUnlessOff(AlertPrefs.voiceSpokenAlerts)) {
+        await speaker.replace(kDoseSpeechGroup, const <SpokenAlert>[]);
+        return;
+      }
+      final list = medicines ?? _ref.read(pharmacyRepositoryProvider).cached();
+      final device = _ref.read(localStoreProvider).device;
+      Future<void> arm(String? window) async {
+        final parts = window?.split(',');
+        if (epoch != _speechEpoch) return;
+        await speaker.replace(
+          kDoseSpeechGroup,
+          doseSpeech(
+            list,
+            l10n: _l,
+            zone: _ref.read(accountTimeZoneProvider),
+            bed: int.tryParse(parts?.first ?? '') ?? quietFromHour * 60,
+            wake: int.tryParse(parts?.last ?? '') ?? quietUntilHour * 60,
+            sayName: prefs.isEnabled(AlertPrefs.sayMedicineName),
+          ),
+        );
+      }
+
+      final cached = device.get(_sleepKey);
+      await arm(cached);
+      final String? fresh;
+      try {
+        final read = await _ref
+            .read(suhoorRepositoryProvider)
+            .sleepWindow()
+            .timeout(kScreenReadTimeout);
+        fresh = read == null ? null : '${read.bed},${read.wake}';
+      } on Object {
+        return; // Offline: what is on the phone stands.
+      }
+      if (fresh == cached || epoch != _speechEpoch) return;
+      await (fresh == null
+          ? device.delete(_sleepKey)
+          : device.put(_sleepKey, fresh));
+      await arm(fresh);
+    } on Object catch (e) {
+      debugPrint('dose speech skipped: ${e.runtimeType}');
+    }
   }
 
   /// «زادو نام مستنيك»: rescheduled on every open, so it rings only after two
@@ -939,6 +1052,10 @@ class LocalReminders {
   /// Kotlin's `cancelAll` before an account leaves the phone.
   Future<void> cancelAll() async {
     final device = _ref.read(localStoreProvider).device;
+    // First: no sentence of this account may stay, whatever fails after.
+    _speechEpoch++;
+    await _ref.read(spokenAlertsProvider).clear();
+    await device.delete(_sleepKey);
     await _plugin.cancelAll();
     await device.delete(_doseIdsKey);
     await device.delete(_documentIdsKey);

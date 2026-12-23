@@ -23141,8 +23141,20 @@ abstract class ZadL10n {
   /// No description provided for @psVoiceDesc.
   ///
   /// In ar, this message translates to:
-  /// **'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح، ولما يكون مقفول الإشعار بيبقى عليه «اسمع زاد».'**
+  /// **'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح. وعلى أندرويد، صوت الموبايل بيقول معاد الدوا حتى لو التطبيق مقفول، برّه ساعات نومك.'**
   String get psVoiceDesc;
+
+  /// No description provided for @psSayMedicineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انطق اسم الدوا'**
+  String get psSayMedicineTitle;
+
+  /// No description provided for @psSayMedicineDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الجرعة الموبايل يقول اسم الدوا بصوت عالي. وهو مقفول بيقول «معاد الدوا» بس.'**
+  String get psSayMedicineDesc;
 
   /// No description provided for @psLowStockTitle.
   ///
@@ -33115,6 +33127,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'موعد الدواء'**
   String get remDoseTitle;
+
+  /// No description provided for @remDoseSpeech.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد الدوا'**
+  String get remDoseSpeech;
+
+  /// No description provided for @remDoseSpeechNamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد دوا {medicine}'**
+  String remDoseSpeechNamed(String medicine);
 
   /// No description provided for @remDoseBody.
   ///

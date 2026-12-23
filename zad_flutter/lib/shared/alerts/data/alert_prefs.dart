@@ -39,6 +39,10 @@ class AlertPrefs {
   /// «النطق الصوتي للإشعارات والجرعات».
   static const String voiceSpokenAlerts = 'alert_voice_spoken_alerts';
 
+  /// The spoken dose says the medicine's name too — off until turned on:
+  /// whoever is near the phone hears it.
+  static const String sayMedicineName = 'alert_say_medicine_name';
+
   /// «زاد يتعلّم مواعيد نومي من قفل الشاشة» (slice 37) — off until the
   /// customer turns it on after the disclosure (owner, 2026-12-03).
   static const String learnSleep = 'alert_learn_sleep';

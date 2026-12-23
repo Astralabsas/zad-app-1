@@ -13391,7 +13391,13 @@ class ZadL10nTr extends ZadL10n {
   String get psVoiceTitle => 'Bildirimlerin ve dozların sesli okunması';
 
   @override
-  String get psVoiceDesc => 'Uygulama açıkken Zad ilaç ve randevu hatırlatmalarını sesli söyler; kapalıyken bildirimde «Zad\'ı dinle» düğmesi olur.';
+  String get psVoiceDesc => 'Uygulama açıkken Zad ilaç ve randevu hatırlatmalarını sesli söyler. Android’de uygulama kapalıyken de uyku saatleriniz dışında telefonun kendi sesi ilaç saatini söyler.';
+
+  @override
+  String get psSayMedicineTitle => 'İlacın adını söyle';
+
+  @override
+  String get psSayMedicineDesc => 'Doz saatinde telefon ilacın adını yüksek sesle söyler. Kapalıyken yalnızca «İlaç saati» der.';
 
   @override
   String get psLowStockTitle => 'Düşük stok uyarıları';
@@ -19242,6 +19248,14 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get remDoseTitle => 'İlaç saati';
+
+  @override
+  String get remDoseSpeech => 'İlaç saati';
+
+  @override
+  String remDoseSpeechNamed(String medicine) {
+    return '$medicine saati';
+  }
 
   @override
   String remDoseBody(String medicine) {

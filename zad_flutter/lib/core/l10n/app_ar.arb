@@ -13395,7 +13395,9 @@
     }
   },
   "psVoiceTitle": "النطق الصوتي للإشعارات والجرعات",
-  "psVoiceDesc": "زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح، ولما يكون مقفول الإشعار بيبقى عليه «اسمع زاد».",
+  "psVoiceDesc": "زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح. وعلى أندرويد، صوت الموبايل بيقول معاد الدوا حتى لو التطبيق مقفول، برّه ساعات نومك.",
+  "psSayMedicineTitle": "انطق اسم الدوا",
+  "psSayMedicineDesc": "وقت الجرعة الموبايل يقول اسم الدوا بصوت عالي. وهو مقفول بيقول «معاد الدوا» بس.",
   "psLowStockTitle": "تنبيهات نقص المخزون",
   "psLowStockDesc": "يرسل إشعاراً عند اقتراب نفاذ منتج أساسي",
   "psOverBudgetTitle": "تنبيهات تخطي الميزانية",
@@ -17364,6 +17366,15 @@
     }
   },
   "remDoseTitle": "موعد الدواء",
+  "remDoseSpeech": "معاد الدوا",
+  "remDoseSpeechNamed": "معاد دوا {medicine}",
+  "@remDoseSpeechNamed": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
   "remDoseBody": "حان موعد جرعة {medicine}",
   "@remDoseBody": {
     "placeholders": {

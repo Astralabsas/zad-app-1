@@ -13392,7 +13392,13 @@ class ZadL10nEn extends ZadL10n {
   String get psVoiceTitle => 'Spoken notifications and doses';
 
   @override
-  String get psVoiceDesc => 'Zad says the medicine and appointment reminders aloud while the app is open; when it is closed the notification carries «Listen to Zad».';
+  String get psVoiceDesc => 'Zad says medicine and appointment reminders aloud while the app is open. On Android the phone\'s own voice also says a dose is due with the app closed, outside your sleep hours.';
+
+  @override
+  String get psSayMedicineTitle => 'Say the medicine\'s name';
+
+  @override
+  String get psSayMedicineDesc => 'At dose time the phone says the name aloud. Off, it only says «Medicine time».';
 
   @override
   String get psLowStockTitle => 'Low stock alerts';
@@ -19269,6 +19275,14 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get remDoseTitle => 'Medicine time';
+
+  @override
+  String get remDoseSpeech => 'Medicine time';
+
+  @override
+  String remDoseSpeechNamed(String medicine) {
+    return 'Time for $medicine';
+  }
 
   @override
   String remDoseBody(String medicine) {
