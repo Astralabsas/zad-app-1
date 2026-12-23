@@ -80,7 +80,7 @@ import {
 } from "./pharmacyRadar.ts";
 import { dealRelevance, loadAffinity, rankByRelevance } from "../_shared/dealRelevance.ts";
 import { acceptOffer, acceptStoredDeal } from "../_shared/dealFreshness.ts";
-import { cseCaps, type SearchPurpose, takeCse } from "./cseBudget.ts";
+import { CSE_CONFIG_REST_MS, cseCaps, cseErrorReason, type SearchPurpose, takeCse } from "./cseBudget.ts";
 import { DEAL_SEARCH_CACHE_MS, dealSearchCacheKey, refused, SOURCE_REST_MS, withoutResting } from "./sourcePool.ts";
 import { tiktokDealHits, tiktokDealsPrompt, tiktokQuery, withPriceFromPercent } from "./tiktokDeals.ts";
 import { isFreshPick, PICK_MIN_LIKES, readSocialPick, type SocialPick, tiktokPostedAt } from "./socialPicks.ts";
@@ -1738,7 +1738,10 @@ async function keyedSearchSnippets(query: string, maxResults: number, purpose: S
   const googleKey = Deno.env.get("GOOGLE_SEARCH_API_KEY") ?? Deno.env.get("GOOGLE_CSE_KEY");
   const googleCx = Deno.env.get("GOOGLE_SEARCH_CX") ?? Deno.env.get("GOOGLE_CSE_ID");
   // حصة CSE متقسّمة (١٠.٩): العروض ماتاخدش أكتر من نصيبها، فالوصفات (تيك توك) والشات يفضلّهم رصيد.
-  const budget = googleKey && googleCx ? await takeCse((fn, args) => supabase.rpc(fn, args), purpose, cseCaps((n) => Deno.env.get(n))) : null;
+  // 400 = المفتاح أو رقم المحرك نفسه مرفوض: مستريح، فمفيش نداء ولا خصم من الحصة.
+  const cseOff = !!(googleKey && googleCx) && (await restingSources()).has("google_cse");
+  if (cseOff) lastWebSearchAttempts.push("google_cse:off after 400");
+  const budget = !cseOff && googleKey && googleCx ? await takeCse((fn, args) => supabase.rpc(fn, args), purpose, cseCaps((n) => Deno.env.get(n))) : null;
   if (budget?.note) lastWebSearchAttempts.push(`google_cse:${budget.note}`);
   if (googleKey && googleCx && budget?.ok) {
     try {
@@ -1754,8 +1757,15 @@ async function keyedSearchSnippets(query: string, maxResults: number, purpose: S
         if (hits.length > 0) return hits.slice(0, maxResults);
       } else {
         // الحالة بس — الرد ممكن يحمل المفتاح في رسالة الخطأ.
-        lastWebSearchAttempts.push(`google_cse:${res.status}`);
-        await res.body?.cancel();
+        if (res.status === 400) {
+          const reason = cseErrorReason(await res.json().catch(() => null), [googleKey, googleCx]);
+          lastWebSearchAttempts.push(`google_cse:400 ${reason}`);
+          console.error(`[search] google_cse refused (400 ${reason}) — off for 24h. Check secrets GOOGLE_SEARCH_API_KEY (or GOOGLE_CSE_KEY) and GOOGLE_SEARCH_CX (or GOOGLE_CSE_ID)`);
+          await restSource("google_cse", `400 ${reason}`, CSE_CONFIG_REST_MS);
+        } else {
+          lastWebSearchAttempts.push(`google_cse:${res.status}`);
+          await res.body?.cancel();
+        }
       }
     } catch (e) {
       lastWebSearchAttempts.push(`google_cse:threw ${String((e as Error)?.message ?? e).slice(0, 50)}`);
@@ -1899,10 +1909,10 @@ async function restingSources(): Promise<Set<string>> {
   }
   return restRead.names;
 }
-async function restSource(name: string, reason: string): Promise<void> {
+async function restSource(name: string, reason: string, ms = SOURCE_REST_MS): Promise<void> {
   restRead.names.add(name);
   const { error } = await supabase.from("zad_search_source_rest")
-    .upsert({ source: name, until: new Date(Date.now() + SOURCE_REST_MS).toISOString(), reason: reason.slice(0, 80) });
+    .upsert({ source: name, until: new Date(Date.now() + ms).toISOString(), reason: reason.slice(0, 80) });
   if (error) console.warn("[search] source rest not saved:", error.message);
 }
 
