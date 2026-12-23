@@ -11,6 +11,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
@@ -104,6 +105,7 @@ class KnowledgeMapScreen extends ConsumerWidget {
           appBar: AppBar(
             backgroundColor: ZadWorldColors.darkTop,
             foregroundColor: _text,
+            systemOverlayStyle: SystemUiOverlayStyle.light,
             title: Text(
               l.brainCardMapTitle,
               style: ZadType.titleMedium.copyWith(

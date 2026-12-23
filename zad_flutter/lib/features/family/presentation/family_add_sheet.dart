@@ -150,11 +150,9 @@ class FamilyKindPicker extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Text(
-                              label(k),
-                              style: ZadType.bodyLarge,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(label(k), style: ZadType.bodyLarge),
                             ),
                             if (k == selected)
                               const Icon(

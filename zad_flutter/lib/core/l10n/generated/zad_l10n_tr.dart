@@ -7208,7 +7208,7 @@ class ZadL10nTr extends ZadL10n {
   String get guardReason_item_not_found => 'Bu kayıt hesabında yok';
 
   @override
-  String get guardReason_member_not_found => 'Bu kişi hanenizde değil';
+  String get guardReason_member_not_found => 'Bu kişi hanende değil';
 
   @override
   String get guardReason_name_invalid => 'Ürün adı 2 ile 120 karakter arasında olmalı';
@@ -8633,7 +8633,7 @@ class ZadL10nTr extends ZadL10n {
   String get familyAddKindDaughter => 'Kız çocuk';
 
   @override
-  String get familyAddKindElder => 'Büyükanne/büyükbaba';
+  String get familyAddKindElder => 'Büyükler';
 
   @override
   String get choreAssignMinor => '18 yaşından küçükler görev veremez.';
@@ -10595,7 +10595,7 @@ class ZadL10nTr extends ZadL10n {
   String get custodyDelegateNotYours => 'Yalnızca şu an sorumlu olan ev devredebilir.';
 
   @override
-  String get introCarQuestion => 'Arabanız var mı?';
+  String get introCarQuestion => 'Araban var mı?';
 
   @override
   String get introCarYes => 'Evet';
@@ -10620,28 +10620,28 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get discPrivacyTitle => 'Evinizin güvenliği ve gizliliği';
+  String get discPrivacyTitle => 'Evinin güvenliği ve gizliliği';
 
   @override
-  String get discPrivacySubtitle => 'Eviniz bize emanet: verileriniz nasıl korunuyor';
+  String get discPrivacySubtitle => 'Evin bize emanet: verilerin nasıl korunuyor';
 
   @override
-  String get discPrivacyIsolated => 'Verileriniz diğer tüm evlerden ayrı tutulur.';
+  String get discPrivacyIsolated => 'Verilerin diğer tüm evlerden ayrı tutulur.';
 
   @override
-  String get discPrivacyTransit => 'Telefonunuz ile sunucumuz arasında şifrelenir.';
+  String get discPrivacyTransit => 'Telefonun ile sunucumuz arasında şifrelenir.';
 
   @override
-  String get discPrivacySharing => 'İsteğe bağlı paylaşım, siz açana kadar kapalıdır.';
+  String get discPrivacySharing => 'İsteğe bağlı paylaşım, sen açana kadar kapalıdır.';
 
   @override
-  String get discPrivacyNoSale => 'Verilerinizi satmayız.';
+  String get discPrivacyNoSale => 'Verilerini satmayız.';
 
   @override
-  String get discPrivacyControl => 'İstediğiniz zaman indirin veya silin.';
+  String get discPrivacyControl => 'İstediğin zaman indir veya sil.';
 
   @override
-  String get discPrivacyWhere => 'İndirme ve hesap silme hesap ekranınızdadır.';
+  String get discPrivacyWhere => 'İndirme ve hesap silme hesap ekranındadır.';
 
   @override
   String get discPrivacyFull => 'Gizlilik politikasının tamamı';
@@ -10656,7 +10656,7 @@ class ZadL10nTr extends ZadL10n {
   String get discTourSubtitle => 'Bir dakikada dört temel özellik';
 
   @override
-  String get discTourChat => 'Her şeyi gönderin';
+  String get discTourChat => 'Her şeyi gönder';
 
   @override
   String get discTourChatBody => 'Fiş fotoğrafı, banka mesajı, sesli not veya soru, tek kutuda.';
@@ -10665,7 +10665,7 @@ class ZadL10nTr extends ZadL10n {
   String get discTourHome => 'Harcamalar ve kiler';
 
   @override
-  String get discTourHomeBody => 'Evde ne var, ne bitiyor, ne harcadınız.';
+  String get discTourHomeBody => 'Evde ne var, ne bitiyor, ne harcadın.';
 
   @override
   String get discTourHealth => 'Aile sağlığı ve ilaçlar';
@@ -10677,19 +10677,19 @@ class ZadL10nTr extends ZadL10n {
   String get discTourOffers => 'Fırsatlar ve tasarruf';
 
   @override
-  String get discTourOffersBody => 'Evinizin ihtiyaçlarında fırsatlar.';
+  String get discTourOffersBody => 'Evinin ihtiyaçlarında fırsatlar.';
 
   @override
   String get discWhatCanI => 'Neler yapabilirim?';
 
   @override
-  String get discSendAnything => 'Buraya her şeyi gönderin (fotoğraf, ses, banka mesajı veya soru), yerine koyayım.';
+  String get discSendAnything => 'Buraya her şeyi gönder (fotoğraf, ses, banka mesajı veya soru), yerine koyayım.';
 
   @override
-  String get discWelcomeSafety => '🔒 Verileriniz diğer evlerden ayrıdır; paylaşım siz açana kadar kapalıdır.';
+  String get discWelcomeSafety => '🔒 Verilerin diğer evlerden ayrıdır; paylaşım sen açana kadar kapalıdır.';
 
   @override
-  String get discButtonExpense => 'Bir harcama kaydedin';
+  String get discButtonExpense => 'Bir harcama kaydet';
 
   @override
   String get discButtonTour => 'Hızlı tur';
@@ -11193,14 +11193,14 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String rmInProgress(int day) {
-    return 'Ramazan\'ınız mübarek olsun, bugün $day. gün';
+    return 'Ramazan\'ın mübarek olsun, bugün $day. gün';
   }
 
   @override
   String get prayerAlertsTitle => 'Her namazda haber ver';
 
   @override
-  String get prayerAlertsHint => 'Tüm yıl boyunca bildirim istediğiniz namazları seçin';
+  String get prayerAlertsHint => 'Tüm yıl boyunca bildirim istediğin namazları seç';
 
   @override
   String prayerSalahTitle(String prayer) {
@@ -11395,12 +11395,12 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String rmEasyOn(String items) {
-    return 'Kilerinizden sahurda az tüketin: $items';
+    return 'Kilerinden sahurda az tüket: $items';
   }
 
   @override
   String rmPrefer(String items) {
-    return 'Kilerinizden sahura iyi gelenler: $items';
+    return 'Kilerinden sahura iyi gelenler: $items';
   }
 
   @override
@@ -11441,7 +11441,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String rmUnknown(int count) {
-    return 'Uyku saatini söylemeyen kişi sayısı: $count. Onlara sorun.';
+    return 'Uyku saatini söylemeyen kişi sayısı: $count. Onlara sor.';
   }
 
   @override
@@ -11899,7 +11899,7 @@ class ZadL10nTr extends ZadL10n {
   String get periodReportShare => 'PDF indir veya paylaş';
 
   @override
-  String get periodReportFailed => 'Dosya oluşturulamadı, tekrar deneyin.';
+  String get periodReportFailed => 'Dosya oluşturulamadı, tekrar dene.';
 
   @override
   String get chefSceneWash => 'Zado yıkıyor';
@@ -12491,7 +12491,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get msDisclaimer => 'Bu yalnızca kutuda veya reçetede yazanları tanıtır. Tavsiye değildir, doktorunuzun veya eczacınızın yerine geçmez. Zad, tedavi veya satın alma kararlarından sorumlu değildir. Fiyatlar yaklaşıktır ve değişebilir.';
+  String get msDisclaimer => 'Bu yalnızca kutuda veya reçetede yazanları tanıtır. Tavsiye değildir, doktorunun veya eczacının yerine geçmez. Zad, tedavi veya satın alma kararlarından sorumlu değildir. Fiyatlar yaklaşıktır ve değişebilir.';
 
   @override
   String get msEntryBox => 'İlaç kutusunu tara';
@@ -12503,13 +12503,13 @@ class ZadL10nTr extends ZadL10n {
   String get msHomeTitle => 'İlacını tanı';
 
   @override
-  String get msHomeIntro => 'Bir kutunun veya reçetenin fotoğrafını çekin; üzerinde yazanları, fiyatlarını ve en yakın eczaneleri görün. Yalnızca bilgi, tavsiye değil.';
+  String get msHomeIntro => 'Bir kutunun veya reçetenin fotoğrafını çek; üzerinde yazanları, fiyatlarını ve en yakın eczaneleri gör. Yalnızca bilgi, tavsiye değil.';
 
   @override
-  String get msConsentTitle => 'İlaç fotoğraflarını okumaya onayınız';
+  String get msConsentTitle => 'İlaç fotoğraflarını okumaya onayın';
 
   @override
-  String get msConsentBody => 'Fotoğraf yalnızca üzerindeki yazıyı okuyan bir yapay zekâ hizmetine gönderilir ve saklanmaz. Okunan metin yalnızca bir reçetede Kaydet\'e dokunursanız saklanır. Fiyatlar yalnızca ilaç adıyla aranır, adınız veya hastanın adı kullanılmaz. Onayınızı istediğiniz zaman geri çekebilirsiniz.';
+  String get msConsentBody => 'Fotoğraf yalnızca üzerindeki yazıyı okuyan bir yapay zekâ hizmetine gönderilir ve saklanmaz. Okunan metin yalnızca bir reçetede Kaydet\'e dokunursan saklanır. Fiyatlar yalnızca ilaç adıyla aranır, adın veya hastanın adı kullanılmaz. Onayını istediğin zaman geri çekebilirsin.';
 
   @override
   String get msConsentAgree => 'Kabul ediyorum, devam';
@@ -12524,10 +12524,10 @@ class ZadL10nTr extends ZadL10n {
   String get msReading => 'Fotoğraftaki yazı okunuyor...';
 
   @override
-  String get msUnclear => 'Fotoğraf okunamadı. Daha yakından ve daha iyi ışıkta deneyin.';
+  String get msUnclear => 'Fotoğraf okunamadı. Daha yakından ve daha iyi ışıkta dene.';
 
   @override
-  String get msFailed => 'Bir sorun oluştu. Tekrar deneyin.';
+  String get msFailed => 'Bir sorun oluştu. Tekrar dene.';
 
   @override
   String get msBoxTitle => 'İlaç bilgisi';
@@ -12561,7 +12561,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String msYourLast(String price, String date) {
-    return 'En son $price ödediniz ($date)';
+    return 'En son $price ödedin ($date)';
   }
 
   @override
@@ -12598,7 +12598,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get msAvailUnknown => 'Stok bilinmiyor. Gitmeden önce eczaneyi arayın.';
+  String get msAvailUnknown => 'Stok bilinmiyor. Gitmeden önce eczaneyi ara.';
 
   @override
   String get msForTitle => 'Ne için kullanılır';
@@ -12609,10 +12609,10 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get msForUnknown => 'Fotoğraftakinde yazmıyor. Eczacıya sorun.';
+  String get msForUnknown => 'Fotoğraftakinde yazmıyor. Eczacıya sor.';
 
   @override
-  String get msIllegible => 'Okunmuyor, eczacıya sorun';
+  String get msIllegible => 'Okunmuyor, eczacıya sor';
 
   @override
   String msRxQty(String value) {
@@ -12642,7 +12642,7 @@ class ZadL10nTr extends ZadL10n {
   String get msShareTitle => 'İlaç fiyatlarını komşularla paylaş';
 
   @override
-  String get msShareBody => 'Eczaneden bir alışveriş kaydettiğinizde yalnızca ilaç, fiyat, şehir ve gün paylaşılır; adınız veya adresiniz asla. Siz açana kadar kapalıdır.';
+  String get msShareBody => 'Eczaneden bir alışveriş kaydettiğinde yalnızca ilaç, fiyat, şehir ve gün paylaşılır; adın veya adresin asla. Sen açana kadar kapalıdır.';
 
   @override
   String get msOpenSource => 'Kaynağı aç';
@@ -12691,7 +12691,7 @@ class ZadL10nTr extends ZadL10n {
   String get learnedEyebrow => 'Gizliliğin';
 
   @override
-  String get learnedState => 'Zad\'in senin hakkında öğrendiği her şey, açıkça';
+  String get learnedState => 'Zad\'ın senin hakkında öğrendiği her şey, açıkça';
 
   @override
   String get learnedPendingTitle => 'Onayını bekleyenler';
@@ -12706,7 +12706,7 @@ class ZadL10nTr extends ZadL10n {
   String get learnedUnnamed => 'Öğrendiği bir şey';
 
   @override
-  String get learnedSettingsBody => 'Zad\'in senin hakkında öğrendikleri ve kaydı';
+  String get learnedSettingsBody => 'Zad\'ın senin hakkında öğrendikleri ve kaydı';
 
   @override
   String get placesNeedNotifications => 'Zad için bildirimler kapalı; bir dükkâna vardığında uyarı görünmez.';
@@ -12734,10 +12734,10 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get popularStoresHeader => 'Ülkenizdeki popüler mağazalar';
+  String get popularStoresHeader => 'Ülkendeki popüler mağazalar';
 
   @override
-  String get popularStoresEmpty => 'Ülkeniz için henüz mağaza listelenmedi.';
+  String get popularStoresEmpty => 'Ülken için henüz mağaza listelenmedi.';
 
   @override
   String popularStoresOpen(String store) {
@@ -13269,7 +13269,7 @@ class ZadL10nTr extends ZadL10n {
   String get psVoiceTitle => 'Bildirimlerin ve dozların sesli okunması';
 
   @override
-  String get psVoiceDesc => 'Uygulama açıkken Zad ilaç ve randevu hatırlatmalarını sesli söyler. Android’de uygulama kapalıyken de uyku saatleriniz dışında telefonun kendi sesi ilaç saatini söyler.';
+  String get psVoiceDesc => 'Uygulama açıkken Zad ilaç ve randevu hatırlatmalarını sesli söyler. Android’de uygulama kapalıyken de uyku saatlerin dışında telefonun kendi sesi ilaç saatini söyler.';
 
   @override
   String get psSayMedicineTitle => 'İlacın adını söyle';
@@ -14105,19 +14105,19 @@ class ZadL10nTr extends ZadL10n {
   String get rscUnreadableTitle => 'Faturayı okuyamadım';
 
   @override
-  String get rscUnreadableBody => 'Daha net bir fotoğraf deneyin — kâğıt düz, ışık iyi ve son tutar fotoğrafta görünür olsun.';
+  String get rscUnreadableBody => 'Daha net bir fotoğraf dene — kâğıt düz, ışık iyi ve son tutar fotoğrafta görünür olsun.';
 
   @override
   String get rscOfflineTitle => 'Sunucuya ulaşamadım';
 
   @override
-  String get rscOfflineBody => 'Fotoğraf hâlâ sizde. İnternet geri gelince tekrar deneyin.';
+  String get rscOfflineBody => 'Fotoğraf hâlâ sende. İnternet geri gelince tekrar dene.';
 
   @override
-  String get rscPickTitle => 'Faturanın fotoğrafını çekin';
+  String get rscPickTitle => 'Faturanın fotoğrafını çek';
 
   @override
-  String get rscPickBody => 'Mağazayı, tutarı ve ürünleri okuyup bir şey kaydetmeden önce kontrol etmeniz için size göstereceğim.';
+  String get rscPickBody => 'Mağazayı, tutarı ve ürünleri okuyup bir şey kaydetmeden önce kontrol etmen için sana göstereceğim.';
 
   @override
   String get rscOpenCamera => 'Kamerayı aç';
@@ -14126,22 +14126,22 @@ class ZadL10nTr extends ZadL10n {
   String get rscPickFromGallery => 'Fotoğraflardan seç';
 
   @override
-  String get rscPickHint => 'Bakiye veya maaş bildiriminin ekran görüntüsünü de seçebilirsiniz; bunu bütçeniz yapmayı önereceğim.';
+  String get rscPickHint => 'Bakiye veya maaş bildiriminin ekran görüntüsünü de seçebilirsin; bunu bütçen yapmayı önereceğim.';
 
   @override
   String get rscScanAgain => 'Tekrar çek';
 
   @override
-  String get rscConfirmTitle => 'Faturayı kontrol edin';
+  String get rscConfirmTitle => 'Faturayı kontrol et';
 
   @override
   String get rscNotPurchaseTitle => 'Bu bir satın alma faturası değil';
 
   @override
-  String get rscConfirmBody => 'Kaydetmeden önce tutarı ve kategoriyi kontrol edin. Henüz hiçbir şey kaydedilmedi.';
+  String get rscConfirmBody => 'Kaydetmeden önce tutarı ve kategoriyi kontrol et. Henüz hiçbir şey kaydedilmedi.';
 
   @override
-  String get rscNotPurchaseBody => 'Bu, harcanmış bir şey değil, bakiye veya maaş görüntüsü gibi görünüyor. Bu rakamı gider olarak kaydetmek yerine bütçeniz yapabilirim.';
+  String get rscNotPurchaseBody => 'Bu, harcanmış bir şey değil, bakiye veya maaş görüntüsü gibi görünüyor. Bu rakamı gider olarak kaydetmek yerine bütçen yapabilirim.';
 
   @override
   String rscDate(String date) {
@@ -14167,7 +14167,7 @@ class ZadL10nTr extends ZadL10n {
   String get rscDeductTitle => 'Tutarı bakiyemden düş';
 
   @override
-  String get rscDeductHint => 'Nakit ödediyseniz ve daha önce düştüyseniz kapatın; ürünler yalnızca kilere girer.';
+  String get rscDeductHint => 'Nakit ödediysen ve daha önce düştüysen kapat; ürünler yalnızca kilere girer.';
 
   @override
   String rscAddPantry(int n) {
@@ -14183,7 +14183,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get rscPharmacyHint => 'Zaten sahip olduklarınızın stoku kutu değil hap sayısıyla artar, yeniler kaydedilir. Değiştirmek için sayıya dokunun.';
+  String get rscPharmacyHint => 'Zaten sahip olduklarının stoku kutu değil hap sayısıyla artar, yeniler kaydedilir. Değiştirmek için sayıya dokun.';
 
   @override
   String rscItemsReadOnly(int n) {
@@ -14244,7 +14244,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get rscPharmacyFailed => 'Gider kaydedildi ama tüm ilaçlar eczaneye girmedi. Ana ekrandan kontrol edin.';
+  String get rscPharmacyFailed => 'Gider kaydedildi ama tüm ilaçlar eczaneye girmedi. Ana ekrandan kontrol et.';
 
   @override
   String get rscListSep => ', ';
@@ -14300,13 +14300,13 @@ class ZadL10nTr extends ZadL10n {
   String get intHeroTitle => 'Zad akıllı beyin';
 
   @override
-  String get intHeroTyping => 'Zad şu an verilerinizi analiz ediyor';
+  String get intHeroTyping => 'Zad şu an verilerini analiz ediyor';
 
   @override
-  String get intHeroReady => 'Çevrimiçi ve para ile ev yönetiminizde size yardıma hazır';
+  String get intHeroReady => 'Çevrimiçi ve para ile ev yönetiminde sana yardıma hazır';
 
   @override
-  String get intNoReply => 'Zad şu an yanıt veremedi — tekrar deneyin.';
+  String get intNoReply => 'Zad şu an yanıt veremedi — tekrar dene.';
 
   @override
   String get intAnalysing => 'Zad analiz ediyor...';
@@ -14315,7 +14315,7 @@ class ZadL10nTr extends ZadL10n {
   String get intExplainAi => 'Yapay zekâ ile açıkla';
 
   @override
-  String get intNeedThree => 'Zad, finansal davranışınızı doğru analiz etmek ve dayanıklılık raporları üretmek için en az 3 harcamaya ihtiyaç duyar.';
+  String get intNeedThree => 'Zad, finansal davranışını doğru analiz etmek ve dayanıklılık raporları üretmek için en az 3 harcamaya ihtiyaç duyar.';
 
   @override
   String intExpensesLogged(int count) {
@@ -14329,13 +14329,13 @@ class ZadL10nTr extends ZadL10n {
   String get intReportTitle => 'Kapsamlı yapay zekâ raporunu oluştur';
 
   @override
-  String get intReportSubtitle => 'Tüm işlemlerinizin ve harcamalarınızın yapay zekâ modelleriyle anlık, ayrıntılı analizi';
+  String get intReportSubtitle => 'Tüm işlemlerinin ve harcamalarının yapay zekâ modelleriyle anlık, ayrıntılı analizi';
 
   @override
   String get intShareReport => 'Raporu PDF olarak paylaş';
 
   @override
-  String get intSaveFailed => 'Değişiklikler kaydedilemedi — bağlantınızı kontrol edip tekrar deneyin';
+  String get intSaveFailed => 'Değişiklikler kaydedilemedi — bağlantını kontrol edip tekrar dene';
 
   @override
   String get intRetry => 'Tekrar dene';
@@ -14384,7 +14384,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get intUsingAvailable => 'Mevcut bakiyeniz (henüz acil durum fonu belirlemediniz)';
+  String get intUsingAvailable => 'Mevcut bakiyen (henüz acil durum fonu belirlemedin)';
 
   @override
   String get intFundBalance => 'Acil durum fonu bakiyesi';
@@ -14394,7 +14394,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String intSaveMonthly(String amount) {
-    return 'Hedefe ulaşmak için ayda $amount biriktirin';
+    return 'Hedefe ulaşmak için ayda $amount biriktir';
   }
 
   @override
@@ -14405,7 +14405,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String intTopCategory(String category, int percent) {
-    return 'En yüksek harcama $category kategorisinde, toplam harcamanızın %$percent oranında';
+    return 'En yüksek harcama $category kategorisinde, toplam harcamanın %$percent oranında';
   }
 
   @override
@@ -14437,7 +14437,7 @@ class ZadL10nTr extends ZadL10n {
   String get bhNow => 'Az önce';
 
   @override
-  String get bhReasonNoProactive => 'Zad sizi hâlâ tanıyor ve biraz kullanımdan sonra proaktif uyarılar göndermeye başlayacak';
+  String get bhReasonNoProactive => 'Zad seni hâlâ tanıyor ve biraz kullanımdan sonra proaktif uyarılar göndermeye başlayacak';
 
   @override
   String bhReasonSilent(String since) {
@@ -14500,7 +14500,7 @@ class ZadL10nTr extends ZadL10n {
   String get bhInsights7 => 'Son 7 günün içgörüleri';
 
   @override
-  String get bhInsightsPending => 'Henüz görmediğiniz içgörüler';
+  String get bhInsightsPending => 'Henüz görmediğin içgörüler';
 
   @override
   String get bhLastFailureKind => 'Son arıza türü';
@@ -14601,16 +14601,16 @@ class ZadL10nTr extends ZadL10n {
   String get memTitle => 'Zad benim hakkımda ne biliyor';
 
   @override
-  String get memStale => 'Son kopyayı getiremedim — gördüğünüz, burada kaydedilen son şey.';
+  String get memStale => 'Son kopyayı getiremedim — gördüğün, burada kaydedilen son şey.';
 
   @override
-  String get memRemembers => 'Zad\'ın sizinle ilgili hatırladıkları';
+  String get memRemembers => 'Zad\'ın seninle ilgili hatırladıkları';
 
   @override
   String get memNoneTitle => 'Henüz anı yok';
 
   @override
-  String get memNoneBody => 'Zad, söylediklerinizden ve uygulamayı nasıl kullandığınızdan sizi giderek tanıyacak.';
+  String get memNoneBody => 'Zad, söylediklerinden ve uygulamayı nasıl kullandığından seni giderek tanıyacak.';
 
   @override
   String get memUnknown => 'Henüz bilmiyor';
@@ -14643,28 +14643,28 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get memWho => 'Zad için kimsiniz';
+  String get memWho => 'Zad için kimsin';
 
   @override
-  String get memWhoSub => 'Zad sizinle buna göre konuşur — istediğiniz gibi düzenleyin';
+  String get memWhoSub => 'Zad seninle buna göre konuşur — istediğin gibi düzenle';
 
   @override
   String get memEdit => 'Düzenle';
 
   @override
-  String get memLineName => 'Size nasıl hitap etmemi istersiniz';
+  String get memLineName => 'Sana nasıl hitap etmemi istersin';
 
   @override
   String get memLineGender => 'Cinsiyet';
 
   @override
-  String get memLineRole => 'Evdeki rolünüz';
+  String get memLineRole => 'Evdeki rolün';
 
   @override
   String get memLineAge => 'Yaş';
 
   @override
-  String get memLineJob => 'İşiniz';
+  String get memLineJob => 'İşin';
 
   @override
   String get memLinePay => 'Maaş günü';
@@ -14679,28 +14679,28 @@ class ZadL10nTr extends ZadL10n {
   String get memLineDialect => 'Lehçe';
 
   @override
-  String get memDialectDefault => 'Ülkeniz ve konuşmanız gibi';
+  String get memDialectDefault => 'Ülken ve konuşman gibi';
 
   @override
   String get memLineVoice => 'Zad\'ın sesi';
 
   @override
-  String get memHabitsTitle => 'Alışkanlıklarınız ve hareketleriniz';
+  String get memHabitsTitle => 'Alışkanlıkların ve hareketlerin';
 
   @override
-  String get memHabitsSub => 'Harcamalarınızdan ve çıkışlarınızdan — konum veya koordinat olmadan';
+  String get memHabitsSub => 'Harcamalarından ve çıkışlarından — konum veya koordinat olmadan';
 
   @override
-  String get memHabitsLearning => 'Alışkanlıklarınızı hâlâ öğreniyor — harcamalarınızı kaydedin, burada görünecek.';
+  String get memHabitsLearning => 'Alışkanlıklarını hâlâ öğreniyor — harcamalarını kaydet, burada görünecek.';
 
   @override
-  String get memHabitWeekly => 'Haftalık ortalama harcamanız';
+  String get memHabitWeekly => 'Haftalık ortalama harcaman';
 
   @override
-  String get memHabitTopCats => 'En çok harcadığınız şeyler';
+  String get memHabitTopCats => 'En çok harcadığın şeyler';
 
   @override
-  String get memHabitBusyDay => 'En çok harcama yaptığınız gün';
+  String get memHabitBusyDay => 'En çok harcama yaptığın gün';
 
   @override
   String get memHabitSubs => 'Aylık aboneliklerin';
@@ -15039,7 +15039,7 @@ class ZadL10nTr extends ZadL10n {
   String get homeModeSimple => 'Basit';
 
   @override
-  String get homeModeSuggestBody => 'Daha basit bir görünüm ister misiniz? Daha büyük simgeler, daha az adım, önce ses.';
+  String get homeModeSuggestBody => 'Daha basit bir görünüm ister misin? Daha büyük simgeler, daha az adım, önce ses.';
 
   @override
   String get homeModeSuggestTry => 'Basit\'i dene';
@@ -15176,7 +15176,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String staffInviteBody(String code) {
-    return 'Bu kodu verin. Bir kez ve 7 gün geçerli: $code';
+    return 'Bu kodu ver. Bir kez ve 7 gün geçerli: $code';
   }
 
   @override
@@ -15200,7 +15200,7 @@ class ZadL10nTr extends ZadL10n {
   String get staffRemove => 'Personelden çıkar';
 
   @override
-  String get staffClaimTitle => 'Bir haneden kodunuz var mı?';
+  String get staffClaimTitle => 'Bir haneden kodun var mı?';
 
   @override
   String get staffClaimLabel => 'Personel kodu';
@@ -15212,7 +15212,7 @@ class ZadL10nTr extends ZadL10n {
   String get staffTripStatusCancelled => 'İptal edildi';
 
   @override
-  String get staffFailed => 'Olmadı. Kodu kontrol edin veya tekrar deneyin.';
+  String get staffFailed => 'Olmadı. Kodu kontrol et veya tekrar dene.';
 
   @override
   String get staffSave => 'Kaydet';
@@ -15242,7 +15242,7 @@ class ZadL10nTr extends ZadL10n {
   String get prayerLevelFullTitle => 'Namaz vaktinde ses';
 
   @override
-  String get prayerLevelFullHint => 'Bu kapalıyken namaz bildirimi sessiz görünür. Vakitte ses için açın; 10 dakika önce de sessiz bir bildirim gelir (sabah sessiz kalır)';
+  String get prayerLevelFullHint => 'Bu kapalıyken namaz bildirimi sessiz görünür. Vakitte ses için aç; 10 dakika önce de sessiz bir bildirim gelir (sabah sessiz kalır)';
 
   @override
   String get councilTitle => 'Aile meclisi';
@@ -15375,17 +15375,17 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String councilNeedVotes(int have, int need) {
-    return 'Daha çok oy gerekli: $have/$need. Ailenin geri kalanının oy vermesini bekleyin.';
+    return 'Daha çok oy gerekli: $have/$need. Ailenin geri kalanının oy vermesini bekle.';
   }
 
   @override
-  String get councilNeedVotesPlain => 'Daha çok oy gerekli. Ailenin geri kalanının oy vermesini bekleyin.';
+  String get councilNeedVotesPlain => 'Daha çok oy gerekli. Ailenin geri kalanının oy vermesini bekle.';
 
   @override
   String get councilTie => 'Eşitlik var. Konuşun; biri fikrini değiştirirse yeniden sonuçlandırın.';
 
   @override
-  String get councilNoAgreement => 'Herkesin kabul ettiği seçenek yok. Farklı seçeneklerle yeni bir meclis açın.';
+  String get councilNoAgreement => 'Herkesin kabul ettiği seçenek yok. Farklı seçeneklerle yeni bir meclis aç.';
 
   @override
   String get councilNotAllowed => 'Bu meclisi karara bağlayamazsın.';
@@ -15397,13 +15397,13 @@ class ZadL10nTr extends ZadL10n {
   String get councilMinorVeto => 'Para ve sağlık seçeneklerini yalnızca yetişkinler tamamen reddedebilir. Uygun olmadığını söyleyebilirsin.';
 
   @override
-  String get councilTooMany => 'Çok açık meclis var. Önce birini karara bağlayın.';
+  String get councilTooMany => 'Çok açık meclis var. Önce birini karara bağla.';
 
   @override
-  String get councilBadTopic => 'Soruyu en az iki karakterle yazın.';
+  String get councilBadTopic => 'Soruyu en az iki karakterle yaz.';
 
   @override
-  String get councilBadOptions => 'En az iki farklı seçenek yazın.';
+  String get councilBadOptions => 'En az iki farklı seçenek yaz.';
 
   @override
   String get councilMinorNotAllowed => 'Para ve sağlık kararlarını yetişkinler açar.';
@@ -15620,7 +15620,7 @@ class ZadL10nTr extends ZadL10n {
   String get smartHomeTitle => 'Ev cihazları';
 
   @override
-  String get smartHomeIntro => 'Kendi Home Assistant\'ınızı bağlayın ve evdeyken cihazları yönetin. Adres ve anahtar yalnızca bu telefonda kalır, Zad sunucularına gitmez.';
+  String get smartHomeIntro => 'Kendi Home Assistant\'ını bağla ve evdeyken cihazları yönet. Adres ve anahtar yalnızca bu telefonda kalır, Zad sunucularına gitmez.';
 
   @override
   String get smartHomeAddressLabel => 'Home Assistant adresi';
@@ -15638,13 +15638,13 @@ class ZadL10nTr extends ZadL10n {
   String get smartHomeConnecting => 'Bağlanılıyor…';
 
   @override
-  String get smartHomeErrAddress => 'Bu adres kabul edilmedi. https kullanın; http yalnızca ev içi adresler için (192.168…, 10… veya .local).';
+  String get smartHomeErrAddress => 'Bu adres kabul edilmedi. https kullan; http yalnızca ev içi adresler için (192.168…, 10… veya .local).';
 
   @override
-  String get smartHomeErrToken => 'Anahtar reddedildi. Home Assistant profilinizden yeni bir uzun ömürlü anahtar oluşturun.';
+  String get smartHomeErrToken => 'Anahtar reddedildi. Home Assistant profilinden yeni bir uzun ömürlü anahtar oluştur.';
 
   @override
-  String get smartHomeErrUnreachable => 'Ulaşılamıyor. Ev ağında olduğunuzdan ve adresin doğru olduğundan emin olun.';
+  String get smartHomeErrUnreachable => 'Ulaşılamıyor. Ev ağında olduğundan ve adresin doğru olduğundan emin ol.';
 
   @override
   String get smartHomeRetry => 'Tekrar dene';
@@ -15656,7 +15656,7 @@ class ZadL10nTr extends ZadL10n {
   String get smartHomeEmptyTitle => 'Cihaz yok';
 
   @override
-  String get smartHomeEmptyBody => 'Home Assistant\'ınızda ışık, anahtar, fan, iklim, panjur veya kilit yok.';
+  String get smartHomeEmptyBody => 'Home Assistant\'ında ışık, anahtar, fan, iklim, panjur veya kilit yok.';
 
   @override
   String get smartHomeKindLight => 'Işıklar';
@@ -15699,7 +15699,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String smartHomeConfirmBody(String action, String name) {
-    return '«$name» için «$action» yapılacak. Emin misiniz?';
+    return '«$name» için «$action» yapılacak. Emin misin?';
   }
 
   @override
@@ -15722,7 +15722,7 @@ class ZadL10nTr extends ZadL10n {
   String get prfGoalMetricOther => 'Nasıl ölçeceğiz? (örn. ayda 500)';
 
   @override
-  String get bankMarketUnverifiedNote => 'Banka mesajlarını okuma, ülkenizdeki bankalarda henüz denenmedi; bazı mesajlar atlanabilir.';
+  String get bankMarketUnverifiedNote => 'Banka mesajlarını okuma, ülkendeki bankalarda henüz denenmedi; bazı mesajlar atlanabilir.';
 
   @override
   String get familySendTitle => 'Mesaj gönder';
@@ -16234,8 +16234,8 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.selectLogic(
       kind,
       {
-        'preferred_brand': '$item: $brand alıyorsunuz',
-        'rejected_brand': '$item: $brand istemiyorsunuz',
+        'preferred_brand': '$item: $brand alıyorsun',
+        'rejected_brand': '$item: $brand istemiyorsun',
         'other': '$item: tek seferlik',
       },
     );
@@ -16495,7 +16495,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get alarmSetFailed => 'Alarm kurulamadı. Saat uygulamasından kurun.';
+  String get alarmSetFailed => 'Alarm kurulamadı. Saat uygulamasından kur.';
 
   @override
   String get scanOpenCamera => 'Kamerayı aç';
@@ -17111,22 +17111,22 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String irStepDuplicate(String title, String times, String amount) {
-    return '“$title” bir haftada $times alındı ($amount) — çıkmadan liste yazın ve haftada bir alışveriş yapın.';
+    return '“$title” bir haftada $times alındı ($amount) — çıkmadan liste yaz ve haftada bir alışveriş yap.';
   }
 
   @override
   String irStepTransport(String share, int trips, String amount) {
-    return 'Ulaşım bu ayki harcamanın $share kadarını aldı ($trips yolculuk, ortanca $amount) — işlerinizi aynı güne toplayın ve çağırmadan önce fiyat karşılaştırın.';
+    return 'Ulaşım bu ayki harcamanın $share kadarını aldı ($trips yolculuk, ortanca $amount) — işlerini aynı güne topla ve çağırmadan önce fiyat karşılaştır.';
   }
 
   @override
   String irStepSmall(int count, String threshold, String total) {
-    return '$count küçük alışveriş (her biri en fazla $threshold) toplam $total etti — küçük şeyler için haftalık sabit bir tutar belirleyin.';
+    return '$count küçük alışveriş (her biri en fazla $threshold) toplam $total etti — küçük şeyler için haftalık sabit bir tutar belirle.';
   }
 
   @override
   String irStepCaps(String amount) {
-    return 'Tablodaki önerilen sınırlara uyarsanız gelecek ay yaklaşık $amount tasarruf edersiniz.';
+    return 'Tablodaki önerilen sınırlara uyarsan gelecek ay yaklaşık $amount tasarruf edersin.';
   }
 
   @override
@@ -17194,27 +17194,27 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String irInsightTop(String category, String amount) {
-    return 'Bu ay en çok harcadığınız: $category ($amount)';
+    return 'Bu ay en çok harcadığın: $category ($amount)';
   }
 
   @override
   String irInsightOverBudget(String category, String amount) {
-    return '$category bütçesini $amount aştınız';
+    return '$category bütçesini $amount aştın';
   }
 
   @override
   String irInsightSubs(String monthly, String yearly) {
-    return 'Etkin abonelikleriniz ayda $monthly tutuyor (yılda $yearly)';
+    return 'Etkin aboneliklerin ayda $monthly tutuyor (yılda $yearly)';
   }
 
   @override
   String irInsightSubsShare(int pct, String title, String amount) {
-    return 'Abonelikler bütçenizin %$pct kadarı — kullanmıyorsanız $title ($amount) aboneliğine bakın';
+    return 'Abonelikler bütçenin %$pct kadarı — kullanmıyorsan $title ($amount) aboneliğine bak';
   }
 
   @override
   String irInsightStreams(int count, String amount) {
-    return '$count yayın aboneliğiniz var — birini iptal etmek ayda $amount kazandırır';
+    return '$count yayın aboneliğin var — birini iptal etmek ayda $amount kazandırır';
   }
 
   @override
@@ -17235,22 +17235,22 @@ class ZadL10nTr extends ZadL10n {
       locale: localeName,
       other: '$days gün',
     );
-    return 'Şu anki hızınızla ($amount/gün) bakiye $_temp0 yeter';
+    return 'Şu anki hızınla ($amount/gün) bakiye $_temp0 yeter';
   }
 
   @override
   String irInsightDailyHigh(String avg, String safe) {
-    return 'Günlük harcamanız ($avg) güvenli tutarın ($safe) üzerinde — biraz kısın';
+    return 'Günlük harcaman ($avg) güvenli tutarın ($safe) üzerinde — biraz kıs';
   }
 
   @override
   String irInsightSaved(int pct, String amount) {
-    return 'Geçen ayın aynı dönemine göre %$pct daha az harcadınız — $amount tasarruf ettiniz!';
+    return 'Geçen ayın aynı dönemine göre %$pct daha az harcadın — $amount tasarruf ettin!';
   }
 
   @override
   String irInsightSpentMore(int pct) {
-    return 'Harcamanız geçen ayın aynı dönemine göre %$pct arttı';
+    return 'Harcaman geçen ayın aynı dönemine göre %$pct arttı';
   }
 
   @override
@@ -17260,7 +17260,7 @@ class ZadL10nTr extends ZadL10n {
       locale: localeName,
       other: '$count plansız alışveriş',
     );
-    return 'Son 30 günde $_temp0 (ortalamanızın iki katından fazla)';
+    return 'Son 30 günde $_temp0 (ortalamanın iki katından fazla)';
   }
 
   @override
@@ -17329,7 +17329,7 @@ class ZadL10nTr extends ZadL10n {
   String get irExportTop => 'En çok ödenenler:';
 
   @override
-  String get irExportBehavior => 'Para alışkanlıklarınız:';
+  String get irExportBehavior => 'Para alışkanlıkların:';
 
   @override
   String irExportTopDay(String day) {
@@ -17385,7 +17385,7 @@ class ZadL10nTr extends ZadL10n {
   String get irPrepareFailed => 'Rapor şu anda hazırlanamadı';
 
   @override
-  String get irWhereWent => 'Paranız nereye gitti (son ay)';
+  String get irWhereWent => 'Paran nereye gitti (son ay)';
 
   @override
   String get irSummaryHeading => 'Özet';
@@ -17483,7 +17483,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get irAllClear => 'Tekrarlanan alışveriş, pahalı yolculuk ya da biriken küçük harcama yok — böyle devam edin.';
+  String get irAllClear => 'Tekrarlanan alışveriş, pahalı yolculuk ya da biriken küçük harcama yok — böyle devam et.';
 
   @override
   String get irDuplicatesTitle => 'Aynı hafta tekrarlanan alışverişler';
@@ -17521,7 +17521,7 @@ class ZadL10nTr extends ZadL10n {
   String get irProjected => 'Gelecek ay beklenen tasarruf';
 
   @override
-  String get irProjectedNote => 'Tablodaki her sınıra uyarsanız; temel giderlere (ilaç, faturalar, kira, taksit, okul) dokunmadan.';
+  String get irProjectedNote => 'Tablodaki her sınıra uyarsan; temel giderlere (ilaç, faturalar, kira, taksit, okul) dokunmadan.';
 
   @override
   String get irNoLines => 'Bu ay karşılaştırmak için yeterli kalem yok.';
@@ -17572,15 +17572,15 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get irBehaviorTitle => 'Harcama alışkanlıklarınız';
+  String get irBehaviorTitle => 'Harcama alışkanlıkların';
 
   @override
   String irPeakDay(String day, String amount, String currency) {
-    return 'En çok $day günü harcıyorsunuz — ortalama $amount $currency';
+    return 'En çok $day günü harcıyorsun — ortalama $amount $currency';
   }
 
   @override
-  String get irTopPlaces => 'En çok harcadığınız yerler';
+  String get irTopPlaces => 'En çok harcadığın yerler';
 
   @override
   String irPlaceTotal(String total, String currency, int count) {
@@ -17791,13 +17791,13 @@ class ZadL10nTr extends ZadL10n {
   String get brToolScheduleTask => 'Hatırlatıcı planlandı';
 
   @override
-  String get brToolRemember => 'Hakkınızda not kaydedildi';
+  String get brToolRemember => 'Hakkında not kaydedildi';
 
   @override
   String get brToolLinkMemory => 'Notlar bağlandı';
 
   @override
-  String get brToolUpdateCustomerProfile => 'Profiliniz güncellendi';
+  String get brToolUpdateCustomerProfile => 'Profilin güncellendi';
 
   @override
   String get brToolSetLifeGoal => 'Yeni hedef';
@@ -17818,7 +17818,7 @@ class ZadL10nTr extends ZadL10n {
   String get brToolAllocateIncome => 'Gelir dağıtıldı';
 
   @override
-  String get brToolSetSleepWindow => 'Uyku saatleriniz';
+  String get brToolSetSleepWindow => 'Uyku saatlerin';
 
   @override
   String get brToolLearnSkill => 'Yeni beceri öğrenildi';
@@ -17845,7 +17845,7 @@ class ZadL10nTr extends ZadL10n {
   String get brSourceVoice => 'Sesli mesaj';
 
   @override
-  String get brSourceConfirm => 'Sizin onayınızla';
+  String get brSourceConfirm => 'Senin onayınla';
 
   @override
   String get brSourceDaily => 'Günlük kontrol';
@@ -17854,7 +17854,7 @@ class ZadL10nTr extends ZadL10n {
   String get brSourceEvent => 'Otomatik olay';
 
   @override
-  String get brUndoNewer => 'Aynı şeyde daha yeni bir değişiklik var — önce onu geri alın';
+  String get brUndoNewer => 'Aynı şeyde daha yeni bir değişiklik var — önce onu geri al';
 
   @override
   String get brUndoAlready => 'Bu zaten geri alınmış';
@@ -17869,13 +17869,13 @@ class ZadL10nTr extends ZadL10n {
   String get brUndoMissing => 'Bu öğe silinmiş ya da artık yok';
 
   @override
-  String get brUndoNotAllowed => 'Oturumda bir sorun var — çıkıp yeniden giriş yapın';
+  String get brUndoNotAllowed => 'Oturumda bir sorun var — çıkıp yeniden giriş yap';
 
   @override
-  String get brUndoOffline => 'Bağlantı yok — internet gelince deneyin';
+  String get brUndoOffline => 'Bağlantı yok — internet gelince dene';
 
   @override
-  String get brUndoUnknown => 'Geri alınamadı, tekrar deneyin';
+  String get brUndoUnknown => 'Geri alınamadı, tekrar dene';
 
   @override
   String get brFieldAmount => 'Tutar';
@@ -18160,19 +18160,19 @@ class ZadL10nTr extends ZadL10n {
   String get brExportObsidian => 'Obsidian’a aktar';
 
   @override
-  String get brExportFailed => 'Dosyalar hazırlanamadı. Tekrar deneyin.';
+  String get brExportFailed => 'Dosyalar hazırlanamadı. Tekrar dene.';
 
   @override
   String get brGraphEmptyTitle => 'Henüz ağ yok';
 
   @override
-  String get brGraphEmptyBody => 'Zad’a kişilerinizden, yerlerinizden ve eşyalarınızdan bahsettikçe burada görünüp birbirine bağlanırlar.';
+  String get brGraphEmptyBody => 'Zad’a kişilerinden, yerlerinden ve eşyalarından bahsettikçe burada görünüp birbirine bağlanırlar.';
 
   @override
   String get brGraphFailed => 'Ağ yüklenemedi';
 
   @override
-  String get brCheckNet => 'Bağlantınızı kontrol edip tekrar deneyin.';
+  String get brCheckNet => 'Bağlantını kontrol edip tekrar dene.';
 
   @override
   String brGraphSemantics(int count) {
@@ -18180,25 +18180,25 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get brProfileTitle => 'Zad sizi nasıl tanıyor';
+  String get brProfileTitle => 'Zad seni nasıl tanıyor';
 
   @override
-  String get brProfileName => 'Size nasıl hitap edeyim?';
+  String get brProfileName => 'Sana nasıl hitap edeyim?';
 
   @override
-  String get brProfileRole => 'Evdeki rolünüz';
+  String get brProfileRole => 'Evdeki rolün';
 
   @override
   String get brProfileAge => 'Yaş';
 
   @override
-  String get brProfileJob => 'İşiniz';
+  String get brProfileJob => 'İşin';
 
   @override
-  String get brProfilePayDay => 'Ayın kaçında maaş alıyorsunuz?';
+  String get brProfilePayDay => 'Ayın kaçında maaş alıyorsun?';
 
   @override
-  String get brProfilePayEvery => 'Ne sıklıkla maaş alıyorsunuz';
+  String get brProfilePayEvery => 'Ne sıklıkla maaş alıyorsun';
 
   @override
   String get brProfileHousehold => 'Evdeki kişi sayısı';
@@ -18237,7 +18237,7 @@ class ZadL10nTr extends ZadL10n {
   String get brStaffCoach => 'Kurulum koçu';
 
   @override
-  String get brStaffIntro => 'Ekip her sabah evinizi kontrol eder — kiler, eczane, para, aile ve ayarlar — ve dikkat isteyenleri Zad’a bildirir.';
+  String get brStaffIntro => 'Ekip her sabah evini kontrol eder — kiler, eczane, para, aile ve ayarlar — ve dikkat isteyenleri Zad’a bildirir.';
 
   @override
   String get brStaffEmptyTitle => 'Ekip bildirmeye değer bir şey bulmadı';
@@ -18249,7 +18249,7 @@ class ZadL10nTr extends ZadL10n {
   String get brStaffFailed => 'Ekibin notları yüklenemedi';
 
   @override
-  String get brPullRetry => 'Tekrar denemek için aşağı çekin.';
+  String get brPullRetry => 'Tekrar denemek için aşağı çek.';
 
   @override
   String brUndoAsk(String action) {
@@ -18271,7 +18271,7 @@ class ZadL10nTr extends ZadL10n {
   String get brLogEmpty => 'Henüz değişiklik yok';
 
   @override
-  String get brLogEmptyBody => 'Zad’ın sizin için kaydettiği ya da değiştirdiği her şey burada görünür.';
+  String get brLogEmptyBody => 'Zad’ın senin için kaydettiği ya da değiştirdiği her şey burada görünür.';
 
   @override
   String get brApplied => 'Uygulandı';
@@ -18286,7 +18286,7 @@ class ZadL10nTr extends ZadL10n {
   String get brWhyTitle => 'Son değişiklikler';
 
   @override
-  String get brWhyLine => 'Zad’ın verilerinizdeki otomatik değişiklikleri — ne, ne zaman';
+  String get brWhyLine => 'Zad’ın verilerindeki otomatik değişiklikleri — ne, ne zaman';
 
   @override
   String get brWhyEmpty => 'Henüz kayıtlı otomatik değişiklik yok';
@@ -19347,10 +19347,10 @@ class ZadL10nTr extends ZadL10n {
   String get achSaved1000Desc => 'Bir hedefte 1000 biriktir';
 
   @override
-  String get achZadoRun300Name => 'Zado Run';
+  String get achZadoRun300Name => 'Zado\'nun Zıplaması';
 
   @override
-  String get achZadoRun300Desc => 'Zado Run\'da 300 puan topla';
+  String get achZadoRun300Desc => 'Zado\'nun Zıplaması\'nda 300 puan topla';
 
   @override
   String achProgressContributions(Object done, Object total) {
@@ -21122,7 +21122,7 @@ class ZadL10nTr extends ZadL10n {
   String get pushPlaceChannelName => 'Konum hatırlatıcıları';
 
   @override
-  String get pushPlaceChannelDescription => 'Hatırlatıcısı olan bir yere vardığınızda sesli uyarı';
+  String get pushPlaceChannelDescription => 'Hatırlatıcısı olan bir yere vardığında sesli uyarı';
 
   @override
   String get pushSosChannelName => 'Acil durum çağrısı';

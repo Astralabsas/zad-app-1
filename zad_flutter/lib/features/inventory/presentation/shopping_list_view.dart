@@ -368,7 +368,7 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
                 ZadArt.icon(ZadIconArt.pantry, size: 24),
                 const SizedBox(width: ZadSpacing.sm),
                 Text(
-                  l.shopPantryCount(pantry.length),
+                  l.shopPantryCount(pantry.where((i) => i.quantity > 0).length),
                   style: ZadType.labelMedium.copyWith(
                     color: ZadColors.inkMuted,
                     fontWeight: FontWeight.w700,

@@ -141,7 +141,7 @@ void main() {
       expect(find.text(g), findsOneWidget, reason: g);
     }
     for (final r in <String>[
-      'السقف الشهري',
+      'تعديل الرصيد',
       'يوم الراتب',
       'يوم 25 من كل شهر',
       'السماح بقراءة الإشعارات',

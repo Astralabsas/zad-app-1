@@ -22,6 +22,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
 import '../support/fonts.dart';
+import '../support/icons.dart';
 import '../support/screen_tour.dart';
 import '../support/shell_harness.dart';
 
@@ -88,6 +89,7 @@ void main() {
         });
       }
 
+      await loadZadIcons(tester);
       // The test host draws a shadow as a solid outline; here the look counts.
       debugDisableShadows = false;
       addTearDown(() => debugDisableShadows = true);
