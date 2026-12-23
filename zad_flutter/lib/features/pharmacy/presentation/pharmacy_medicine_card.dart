@@ -14,6 +14,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_clock_button.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_dialogs.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_strips.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_times_sheet.dart';
@@ -262,6 +263,7 @@ class MedicineCard extends ConsumerWidget {
                 icon: const Icon(Icons.edit_rounded, size: 18),
                 label: Text(l.phHowMuchLeft),
               ),
+              if (medicine.isScheduled) PharmacyClockButton(medicine: medicine),
             ],
           ),
         ],

@@ -18504,5 +18504,21 @@
   "orbState": "{state, select, idle{زاد: هادئ} listening{زاد: بيسمع} focused{زاد: بيفكر} speaking{زاد: بيتكلم} happy{زاد: مبسوط} alert{زاد: تنبيه} celebrating{زاد: بيحتفل} sad{زاد: زعلان} hungry{زاد: جعان} thirsty{زاد: عطشان} sleepy{زاد: نعسان} other{زاد}}",
   "@orbState": {"placeholders": {"state": {"type": "String"}}},
   "orbAsleep": "{name} نايم",
-  "@orbAsleep": {"placeholders": {"name": {"type": "String"}}}
+  "@orbAsleep": {"placeholders": {"name": {"type": "String"}}},
+  "permExactAlarmsTitle": "المنبهات في ميعادها",
+  "permExactAlarmsWhy": "عشان منبّه الدوا والسحور يرن في دقيقته، مش متأخر.",
+  "alarmTestCta": "جرّب المنبّه",
+  "alarmTestSoon": "هيرن كمان ٥ ثواني. اقفل الشاشة واسمعه.",
+  "alarmTestBody": "المنبّه شغال. تنبيه الدوا هيرن بنفس الصوت.",
+  "alarmTestBlocked": "إشعارات زاد مقفولة، فالمنبّه مش هيرن. افتحها من إعدادات الموبايل.",
+  "phClockCta": "حطّه في ساعة الموبايل",
+  "phClockBody": "هيتحط منبّه كل يوم في تطبيق الساعة: {times}. بيفضل شغال لحد ما تمسحه من هناك، وتنبيه زاد شغال معاه.",
+  "@phClockBody": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "phClockDone": "المواعيد اتبعتت لتطبيق الساعة."
 }

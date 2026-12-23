@@ -9321,5 +9321,14 @@
   "quietExams": "Exam time: Zad keeps alerts quiet until {date}",
   "quietUntil": "Zad keeps alerts quiet until {date}. Doses and appointments stay as they are",
   "orbState": "{state, select, idle{Zad: calm} listening{Zad: listening} focused{Zad: thinking} speaking{Zad: speaking} happy{Zad: happy} alert{Zad: alert} celebrating{Zad: celebrating} sad{Zad: sad} hungry{Zad: hungry} thirsty{Zad: thirsty} sleepy{Zad: sleepy} other{Zad}}",
-  "orbAsleep": "{name} is asleep"
+  "orbAsleep": "{name} is asleep",
+  "permExactAlarmsTitle": "Alarms on time",
+  "permExactAlarmsWhy": "So medicine and suhoor alarms ring at the exact minute, not late.",
+  "alarmTestCta": "Test the alarm",
+  "alarmTestSoon": "It rings in 5 seconds. Lock the screen and listen.",
+  "alarmTestBody": "The alarm works. Medicine reminders ring with this same sound.",
+  "alarmTestBlocked": "Zad's notifications are off, so the alarm cannot ring. Turn them on in phone settings.",
+  "phClockCta": "Add to phone clock",
+  "phClockBody": "A daily alarm goes into the Clock app: {times}. It stays until you delete it there, and Zad's own reminder keeps working too.",
+  "phClockDone": "The times were sent to the Clock app."
 }
