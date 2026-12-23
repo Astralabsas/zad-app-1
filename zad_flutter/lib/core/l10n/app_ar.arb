@@ -16010,5 +16010,1027 @@
   "attBackToday": "بيرجع {many} الساعة {time}",
   "@attBackToday": {"placeholders": {"many": {"type": "String"}, "time": {"type": "String"}}},
   "attBackTomorrow": "بيرجع {many} بكرة الساعة {time}",
-  "@attBackTomorrow": {"placeholders": {"many": {"type": "String"}, "time": {"type": "String"}}}
+  "@attBackTomorrow": {"placeholders": {"many": {"type": "String"}, "time": {"type": "String"}}},
+  "irPercent": "{value}%",
+  "@irPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "irGroupHouse": "مصاريف البيت",
+  "irGroupKids": "مستلزمات الأطفال",
+  "irGroupPharmacy": "الأدوية والصيدلية",
+  "irGroupActivities": "الأنشطة والخروجات العائلية",
+  "irTimes": "{count, plural, =2{مرتين} other{{count} مرات}}",
+  "@irTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irStepDuplicate": "«{title}» اتشرى {times} في أسبوع واحد بـ {amount} — اكتب قائمة المشتريات قبل ما تنزل واشتري مرة واحدة في الأسبوع.",
+  "@irStepDuplicate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irStepTransport": "المواصلات أخدت {share} من مصروف الشهر ({trips} مشوار، متوسط {amount}) — جمّع المشاوير في يوم واحد وقارن سعر الرحلة قبل ما تطلبها.",
+  "@irStepTransport": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "trips": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irStepSmall": "{count} مشترى صغير (كل واحد {threshold} أو أقل) وصلوا {total} — حدد مبلغ أسبوعي ثابت للحاجات الصغيرة.",
+  "@irStepSmall": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "threshold": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "irStepCaps": "لو التزمت بالسقوف المقترحة في الجدول هتوفر حوالي {amount} الشهر الجاي.",
+  "@irStepCaps": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irHealthExcellent": "ممتاز",
+  "irHealthGood": "جيد",
+  "irHealthAttention": "يحتاج انتباه",
+  "irHealthDanger": "خطر",
+  "irPowerUnknown": "غير محدد",
+  "irPowerStrong": "قوي",
+  "irPowerBalanced": "متوازن",
+  "irPowerWeak": "ضعيف",
+  "irWeekdayFull": "{day, select, d1{الاثنين} d2{الثلاثاء} d3{الأربعاء} d4{الخميس} d5{الجمعة} d6{السبت} d7{الأحد} other{}}",
+  "@irWeekdayFull": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "irWeekdayCasual": "{day, select, d1{الاتنين} d2{التلات} d3{الأربع} d4{الخميس} d5{الجمعة} d6{السبت} d7{الأحد} other{}}",
+  "@irWeekdayCasual": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "irDayUnknown": "غير معروف",
+  "irInsightTop": "أعلى إنفاقك هذا الشهر: {category} ({amount})",
+  "@irInsightTop": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightOverBudget": "تجاوزت ميزانية {category} بـ{amount}",
+  "@irInsightOverBudget": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightSubs": "اشتراكاتك النشطة تكلفك {monthly} شهرياً ({yearly} سنوياً)",
+  "@irInsightSubs": {
+    "placeholders": {
+      "monthly": {
+        "type": "String"
+      },
+      "yearly": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightSubsShare": "اشتراكاتك {pct}% من ميزانيتك — راجع {title} ({amount}) لو مش مستخدمه",
+  "@irInsightSubsShare": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightStreams": "عندك {count} خدمات بث — إلغاء واحدة يوفر لك {amount} شهرياً",
+  "@irInsightStreams": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightRunsOut": "{name} متوقع يخلص خلال {days} يوم",
+  "@irInsightRunsOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "irInsightBalanceLasts": "بمعدل إنفاقك الحالي ({amount}/يوم)، الرصيد يكفي {days} يوم",
+  "@irInsightBalanceLasts": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "irInsightDailyHigh": "معدل صرفك اليومي ({avg}) أعلى من الآمن ({safe}) — خفف شوية",
+  "@irInsightDailyHigh": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "safe": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightSaved": "صرفت {pct}% أقل من نفس الفترة الشهر الماضي — وفرت {amount}!",
+  "@irInsightSaved": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightSpentMore": "صرفك زاد {pct}% عن نفس الفترة الشهر الماضي",
+  "@irInsightSpentMore": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "irInsightImpulse": "{count} مشتريات اندفاعية آخر 30 يوم (أكبر من ضعف متوسطك)",
+  "@irInsightImpulse": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irExportTitle": "تقرير زاد المالي — {month}/{year}",
+  "@irExportTitle": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "irExportUnknown": "لسه غير محدد",
+  "irExportHealth": "الصحة المالية: {score}/100 ({label})",
+  "@irExportHealth": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportPower": "قوة الصرف: {status} — الآمن يومياً: {safe}",
+  "@irExportPower": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "safe": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportNumbers": "الأرقام:",
+  "irExportBudget": "• الميزانية: {amount}",
+  "@irExportBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportSpent": "• المصروف: {amount}",
+  "@irExportSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportIncome": "• الدخل: {amount}",
+  "@irExportIncome": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportRemaining": "• المتبقي: {amount}",
+  "@irExportRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportSubs": "• الاشتراكات: {amount}/شهر",
+  "@irExportSubs": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportCompare": "مقارنة بالشهر الماضي (نفس الفترة):",
+  "irExportThisLast": "• هذا الشهر: {now} | الماضي: {last} ({delta})",
+  "@irExportThisLast": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportByCategory": "حسب الفئة:",
+  "irExportOf": " من {amount} ({pct})",
+  "@irExportOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportTop": "أعلى الجهات:",
+  "irExportBehavior": "سلوكك المالي:",
+  "irExportTopDay": "• أكثر يوم صرف: {day}",
+  "@irExportTopDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportWeekend": "• صرف الويكند: {pct} من الإجمالي",
+  "@irExportWeekend": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportAvg": "• متوسط المعاملة: {amount}",
+  "@irExportAvg": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportImpulse": "• مشتريات اندفاعية (30 يوم): {count}",
+  "@irExportImpulse": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irExportNotes": "ملاحظات زاد:",
+  "irExportSignature": "— تقرير من تطبيق زاد",
+  "irReportTitle": "تقرير زاد الشهري",
+  "irShareSubject": "تقرير زاد المالي",
+  "irShareReportTitle": "مشاركة تقرير زاد",
+  "irShareFamily": "شارك مع العيلة",
+  "irHealthTitle": "الصحة المالية",
+  "irMonthlyReport": "التقرير الشهري",
+  "irExportMonthly": "تصدير التقرير الشهري",
+  "irStrategic": "التقرير الاستراتيجي",
+  "irPrepareFailed": "مقدرتش أجهّز التقرير دلوقتي",
+  "irWhereWent": "صرفك راح فين (آخر شهر)",
+  "irSummaryHeading": "الملخص",
+  "irNotesHeading": "ملاحظات زاد",
+  "irAdviceHeading": "نصايح زاد",
+  "irOverviewHeading": "نظرة عامة على الشهر",
+  "irFamilyHeading": "تفكيك مصاريف الأسرة والأطفال",
+  "irHabitsHeading": "رصد العادات المالية الخاطئة وتنبيهات الاستهلاك",
+  "irSavingsHeading": "نصائح زاد الذكية وتوصيات التوفير",
+  "irTableHeading": "مقارنة البنود والسقف المقترح للشهر الجاي",
+  "irStampCaption": "معتمد من عقل زاد",
+  "irIssuedLine": "صادر بتاريخ {date} — تحليل عقل زاد لسلوكك المالي",
+  "@irIssuedLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "irPageOf": "صفحة {page} من {total}",
+  "@irPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "irKpiSpent": "إجمالي المصروف",
+  "irKpiIncome": "الدخل",
+  "irLeft": "فاضل {amount}",
+  "@irLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irDeficit": "عجز {amount}",
+  "@irDeficit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irKpiUsage": "استهلاك الميزانية",
+  "irNoBudget": "بدون ميزانية",
+  "irKpiCount": "عدد العمليات",
+  "irShareOfSpend": "{share} من المصروف · {count} عملية",
+  "@irShareOfSpend": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irGroupEmpty": "مفيش مصاريف متسجلة هنا الشهر ده",
+  "irOtherSpend": "باقي المصاريف خارج البنود دي: {amount} ({share})",
+  "@irOtherSpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "irTransportLine": "المواصلات: {amount} على {trips} مشوار ({share} من المصروف، متوسط المشوار {median})",
+  "@irTransportLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "trips": {
+        "type": "int"
+      },
+      "share": {
+        "type": "String"
+      },
+      "median": {
+        "type": "String"
+      }
+    }
+  },
+  "irSmallLine": "{count} عملية كل واحدة {threshold} أو أقل، مجموعها {total} ({share} من المصروف)",
+  "@irSmallLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "threshold": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "irAllClear": "مالقيناش مشتريات مكررة ولا تنقلات مكلفة ولا مشتريات صغيرة متراكمة — كمّل كده.",
+  "irDuplicatesTitle": "مشتريات مكررة في نفس الأسبوع",
+  "irDuplicateLine": "«{title}» — {times} بإجمالي {amount}",
+  "@irDuplicateLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irTransportTitle": "تنقلات مكلفة",
+  "irTripLine": "مشوار أغلى من المعتاد: «{title}» بـ {amount}",
+  "@irTripLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irSmallTitle": "مشتريات صغيرة بتتراكم",
+  "irNoAlerts": "مفيش عادات مقلقة الشهر ده",
+  "irTransportOk": "المواصلات في الحدود: {amount} على {trips} مشوار ({share} من المصروف).",
+  "@irTransportOk": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "trips": {
+        "type": "int"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "irProjected": "التوفير المتوقع الشهر الجاي",
+  "irProjectedNote": "لو التزمت بسقف كل بند في الجدول، من غير ما نقرب من الأساسيات (الدواء، الفواتير، الإيجار، الأقساط، المدارس).",
+  "irNoLines": "مفيش بنود كفاية للمقارنة الشهر ده.",
+  "irColItem": "البند",
+  "irColThis": "الشهر ده",
+  "irColLast": "الشهر اللي فات",
+  "irColChange": "التغيير",
+  "irColCap": "السقف المقترح",
+  "irColSaving": "التوفير",
+  "irEssential": "أساسي",
+  "irNew": "جديد",
+  "irStable": "ثابت",
+  "irStepsHeading": "خطوات عملية للشهر الجاي",
+  "irChangeNew": "{name}: جديد الشهر ده ({amount})",
+  "@irChangeNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irChangeUp": "{name}: زادت {pct}٪ ({before} ← {now})",
+  "@irChangeUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      },
+      "before": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "irChangeDown": "{name}: قلّت {pct}٪ ({before} ← {now})",
+  "@irChangeDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      },
+      "before": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "irBehaviorTitle": "سلوكك في الصرف",
+  "irPeakDay": "أكتر يوم بتصرف فيه: {day} — متوسط {amount} {currency}",
+  "@irPeakDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "irTopPlaces": "أكتر أماكن بتصرف فيها",
+  "irPlaceTotal": "{total} {currency} · {count} مرة",
+  "@irPlaceTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irWhatChanged": "اتغيّر إيه عن الشهر اللي فات",
+  "irDossierTitle": "التقرير الاستراتيجي الشامل لعقل زاد",
+  "irDossierIssued": "تاريخ الإصدار: {date}",
+  "@irDossierIssued": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierDailyUnknown": "• معدل الصرف اليومي الآمن: محتاج ميزانية ورصيد محدّدين عشان يتحسب.",
+  "irDossierDaily": "• معدل الصرف اليومي الآمن الموصى به: {amount}/يوم.",
+  "@irDossierDaily": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierSpent": "• إجمالي الصرف الفعلي للدورة الحالية: {amount}.",
+  "@irDossierSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierFamily": "• عقل العائلة المشترك: {count} أفراد متصلين ومزامنين لحظياً.",
+  "@irDossierFamily": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irDossierLowStock": "• أصناف قاربت على النفاد في المخزون: {count} صنف.",
+  "@irDossierLowStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irDossierAdherence": "• الالتزام الدوائي هذا الأسبوع: {percent}.",
+  "@irDossierAdherence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierNoAdherence": "• الالتزام الدوائي: لسه مفيش جرعات كفاية مسجّلة لحساب نسبة.",
+  "irDossierShareHead": "تقرير عقل زاد:",
+  "irDossierShareSpent": "• إجمالي الصرف: {amount}",
+  "@irDossierShareSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierShareAdherence": "• الالتزام الدوائي: {percent}",
+  "@irDossierShareAdherence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierSection1": "1. التنبؤات والتدفق المالي للشهر القادم",
+  "irDossierSection2": "2. كفاءة إدارة المنزل والعائلة",
+  "irDossierShareTitle": "مشاركة تقرير عقل زاد",
+  "irDossierShare": "مشاركة التقرير",
+  "irDossierClose": "إغلاق التقرير",
+  "brToolLogTransaction": "تسجيل معاملة",
+  "brToolUpdateTransaction": "تعديل معاملة",
+  "brToolDeleteTransaction": "حذف معاملة",
+  "brToolSetTransactionCategory": "تصنيف معاملة",
+  "brToolMergeDuplicateExpense": "دمج معاملة مكررة",
+  "brToolReconcileCashBalance": "تسوية الكاش",
+  "brToolParseNotificationPayload": "قراءة رسالة بنك",
+  "brToolSetMonthlyLimit": "تعديل سقف الميزانية",
+  "brToolConfirmCycleStart": "تأكيد دورة الراتب",
+  "brToolSetMarket": "تعديل البلد والعملة",
+  "brToolAddObligation": "تسجيل التزام",
+  "brToolConfirmObligation": "تأكيد التزام",
+  "brToolUpdateObligation": "تعديل التزام",
+  "brToolDeleteObligation": "حذف التزام",
+  "brToolAddSubscription": "إضافة اشتراك",
+  "brToolUpdateSubscription": "تعديل اشتراك",
+  "brToolDeleteSubscription": "حذف اشتراك",
+  "brToolAddDebt": "تسجيل دين",
+  "brToolUpdateDebt": "تعديل دين",
+  "brToolDeleteDebt": "حذف دين",
+  "brToolAddInventoryItem": "إضافة صنف للمخزون",
+  "brToolUpdateInventoryQty": "تعديل كمية مخزون",
+  "brToolDeleteInventoryItem": "حذف صنف من المخزون",
+  "brToolAddShoppingItem": "إضافة لقايمة المشتريات",
+  "brToolCompleteShoppingItem": "شطب من قايمة المشتريات",
+  "brToolDeleteShoppingItem": "حذف من قايمة المشتريات",
+  "brToolAddPharmacyItem": "إضافة دواء",
+  "brToolUpdatePharmacyItem": "تعديل دواء",
+  "brToolDeletePharmacyItem": "حذف دواء",
+  "brToolLogPharmacyDose": "تسجيل جرعة دواء",
+  "brToolAddMaintenanceItem": "إضافة جهاز للصيانة",
+  "brToolUpdateMaintenanceItem": "تعديل جهاز",
+  "brToolDeleteMaintenanceItem": "حذف جهاز",
+  "brToolSaveDocument": "تسجيل مستند",
+  "brToolDeleteDocument": "شيل مستند",
+  "brToolAddGatheringToList": "سطور عزومة للقايمة",
+  "brToolAddAppointment": "إضافة ميعاد",
+  "brToolUpdateAppointment": "تعديل ميعاد",
+  "brToolAddPlaceReminder": "تذكير عند مكان",
+  "brToolCancelPlaceReminder": "إلغاء تذكير مكان",
+  "brToolScheduleTask": "جدولة تذكير",
+  "brToolRemember": "حفظ ملاحظة عنك",
+  "brToolLinkMemory": "ربط ملاحظات",
+  "brToolUpdateCustomerProfile": "تحديث ملفك",
+  "brToolSetLifeGoal": "هدف جديد",
+  "brToolSetBrokeMode": "وضع التقشف",
+  "brToolStartSavingsChallenge": "بدء تحدي توفير",
+  "brToolStopSavingsChallenge": "إيقاف تحدي توفير",
+  "brToolUpdateEmergencyFundBalance": "تحديث صندوق الطوارئ",
+  "brToolAllocateIncome": "توزيع الدخل",
+  "brToolSetSleepWindow": "مواعيد نومك",
+  "brToolLearnSkill": "تعلّم مهارة",
+  "brToolSaveTrustedTechnician": "حفظ صنايعي",
+  "brToolOpenSupportTicket": "فتح طلب دعم",
+  "brToolAnswerSameProduct": "مطابقة منتج",
+  "brToolOther": "تعديل من زاد",
+  "brSourceChat": "شات التطبيق",
+  "brSourceTelegram": "تليجرام",
+  "brSourceVoice": "رسالة صوتية",
+  "brSourceConfirm": "بتأكيد منك",
+  "brSourceDaily": "مراجعة يومية",
+  "brSourceEvent": "حدث تلقائي",
+  "brUndoNewer": "فيه تعديل أحدث على نفس الحاجة — ارجع فيه هو الأول",
+  "brUndoAlready": "ده اترجع فيه قبل كده",
+  "brUndoNever": "ده ماتنفذش أصلاً، فمفيش حاجة ترجع فيها",
+  "brUndoNot": "ده مينفعش يترجع فيه",
+  "brUndoMissing": "الحاجة دي اتمسحت أو مش موجودة دلوقتي",
+  "brUndoNotAllowed": "فيه مشكلة في الدخول — اطلع وادخل تاني",
+  "brUndoOffline": "مفيش اتصال دلوقتي — جرب لما النت يرجع",
+  "brUndoUnknown": "معرفتش أرجع فيه، جرب تاني",
+  "brFieldAmount": "المبلغ",
+  "brFieldQuantity": "الكمية",
+  "brFieldRemainingQty": "الكمية المتبقية",
+  "brFieldRemaining": "المتبقي",
+  "brFieldPrice": "السعر",
+  "brFieldUnit": "الوحدة",
+  "brFieldCategory": "الفئة",
+  "brFieldKind": "النوع",
+  "brFieldStatus": "الحالة",
+  "brFieldWhen": "الميعاد",
+  "brFieldReminder": "التذكير",
+  "brFieldRecurrence": "التكرار",
+  "brFieldDosage": "الجرعة",
+  "brFieldDoseTimes": "مواعيد الجرعات",
+  "brFieldDosesToday": "جرعات اليوم",
+  "brFieldExpiry": "الصلاحية",
+  "brFieldRenewal": "التجديد",
+  "brFieldDueDay": "يوم الاستحقاق",
+  "brFieldCycle": "الدورة",
+  "brFieldActive": "شغّال",
+  "brFieldForPerson": "لمين",
+  "brFieldPlace": "المكان",
+  "brFieldNote": "ملاحظة",
+  "brFieldNotes": "ملاحظات",
+  "brFieldExpectedCost": "التكلفة المتوقعة",
+  "brFieldCurrency": "العملة",
+  "brFieldCountry": "البلد",
+  "brFieldPayDay": "يوم القبض",
+  "brFieldBed": "النوم",
+  "brFieldWake": "الصحيان",
+  "brFieldDailyCap": "سقف اليوم",
+  "brFieldLengthDays": "المدة بالأيام",
+  "brFieldTrade": "الصنعة",
+  "brFieldMetric": "المقياس",
+  "brStatusUpcoming": "جاي",
+  "brStatusDone": "خلص",
+  "brStatusCancelled": "اتلغى",
+  "brStatusActive": "شغّال",
+  "brStatusAbandoned": "اتوقف",
+  "brChange": "{from} ← {to}",
+  "@brChange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "brEdited": "اتعدّل",
+  "brRemoved": "اتشال",
+  "brYes": "أيوه",
+  "brNo": "لأ",
+  "brMore": "{shown} • و{more} كمان",
+  "@brMore": {
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "more": {
+        "type": "int"
+      }
+    }
+  },
+  "brItems": "{count} عناصر",
+  "@brItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brKindPeople": "الناس",
+  "brKindPerson": "شخص",
+  "brKindPlaces": "الأماكن",
+  "brKindPlace": "مكان",
+  "brKindItems": "الأصناف",
+  "brKindItem": "صنف",
+  "brKindOrgs": "الجهات",
+  "brKindOrg": "جهة",
+  "brNoName": "بدون اسم",
+  "brNoNotesYet": "لسه مفيش ملاحظات عن {name}.",
+  "@brNoNotesYet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brVaultFrom": "من [[{index}]].",
+  "@brVaultFrom": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "brRelLeadsTo": "بتؤدي لـ",
+  "brRelCoOccurs": "بتحصل مع",
+  "brRelExplains": "بتفسّر",
+  "brRelContradicts": "بتناقض",
+  "brRelOther": "مرتبطة بـ",
+  "brVaultTitle": "اللي زاد عارفه",
+  "brVaultExported": "نسخة اتصدّرت من زاد يوم {date}",
+  "@brVaultExported": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brVaultOriginal": "الأصل في التطبيق — التعديل هنا مابيرجعش لزاد.",
+  "brVaultLoose": "ملاحظات من غير كيان",
+  "brVaultLinks": "روابط بين الملاحظات",
+  "brMapBudget": "الميزانية",
+  "brMapObligations": "الالتزامات",
+  "brMapSubscriptions": "الاشتراكات والأقساط",
+  "brMapDebts": "الديون",
+  "brMapPantry": "المخزون",
+  "brMapShopping": "قائمة التسوق",
+  "brMapPharmacy": "صيدلية العيلة",
+  "brMapMaintenance": "الصيانة",
+  "brPerMonth": "{amount}/شهر",
+  "@brPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "brAskMore": "وضّحلي أكتر عن {label}",
+  "@brAskMore": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "brLegendSolid": "علاقة محسوبة فعليًا",
+  "brLegendDashed": "لسه برا الحساب",
+  "brLegendLive": "فيه رؤية حية من زاد الآن",
+  "brReserved": "محجوز",
+  "brAvailable": "متاح",
+  "brNoItemsHere": "لا يوجد عناصر هنا حالياً",
+  "brOpenScreen": "فتح الشاشة",
+  "brVaultSubject": "شبكة زاد — أوبسيديان",
+  "brVaultShare": "صدّر شبكة زاد",
+  "brGraphTitle": "شبكة زاد",
+  "brExportObsidian": "صدّر لأوبسيديان",
+  "brExportFailed": "مقدرتش أجهّز الملفات. جرّب تاني.",
+  "brGraphEmptyTitle": "لسه مفيش شبكة",
+  "brGraphEmptyBody": "كل ما تكلّم زاد عن ناسك وأماكنك وحاجاتك، هيظهروا هنا ويترابطوا ببعض.",
+  "brGraphFailed": "مقدرتش أجيب الشبكة",
+  "brCheckNet": "اتأكد من النت وجرّب تاني.",
+  "brGraphSemantics": "شبكة فيها {count} — القايمة تحتها فيها نفس الحاجات",
+  "@brGraphSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brProfileTitle": "إنت مين عند زاد",
+  "brProfileName": "بتحب أناديك",
+  "brProfileRole": "دورك في البيت",
+  "brProfileAge": "العمر",
+  "brProfileJob": "شغلك",
+  "brProfilePayDay": "بتقبض يوم كام في الشهر؟",
+  "brProfilePayEvery": "بتقبض كل قد إيه",
+  "brProfileHousehold": "عدد اللي في البيت",
+  "brProfileKids": "عدد العيال",
+  "brProfileCity": "المدينة",
+  "brProfileDialect": "اللهجة",
+  "brProfileVoice": "صوت زاد",
+  "brStaffPantry": "أمين المخزن",
+  "brStaffNurse": "الممرضة",
+  "brStaffAccountant": "المحاسب",
+  "brStaffSecretary": "سكرتير العيلة",
+  "brStaffHome": "مسؤول البيت",
+  "brStaffResearcher": "الباحث",
+  "brStaffCoach": "مدرّب الإعداد",
+  "brStaffIntro": "كل صبح الفريق بيلف على بيتك: المخزن، الصيدلية، الفلوس، العيلة، والإعدادات — ويبلّغ زاد باللي محتاج انتباه.",
+  "brStaffEmptyTitle": "الفريق مالقاش حاجة تستاهل",
+  "brStaffEmptyBody": "الجولة الجاية الصبح — لو لقوا حاجة هتلاقيها هنا.",
+  "brStaffFailed": "مقدرتش أجيب ملاحظات الفريق",
+  "brPullRetry": "اسحب لتحت نجرب تاني.",
+  "brUndoAsk": "ترجع في «{action}»؟",
+  "@brUndoAsk": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "brUndoBody": "زاد هيرجّع الحاجة دي زي ما كانت قبل التعديل. مش هتقدر ترجع في الرجوع ده بعدين.",
+  "brUndoDone": "رجعت في «{action}»",
+  "@brUndoDone": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "brLogFailed": "مقدرتش أجيب السجل",
+  "brLogEmpty": "لسه مفيش تعديلات",
+  "brLogEmptyBody": "أي حاجة زاد يسجّلها أو يعدّلها لك هتظهر هنا.",
+  "brApplied": "اتنفذ",
+  "brReverted": "اترجع فيه",
+  "brRejected": "اترفض",
+  "brWhyTitle": "آخر التغييرات",
+  "brWhyLine": "تعديلات زاد الآلية على بياناتك — إيه اتغيّر، وإمتى",
+  "brWhyEmpty": "مفيش تعديلات آلية مسجلة لسه",
+  "brAgoNow": "الآن",
+  "brAgoMin": "منذ {count} د",
+  "@brAgoMin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brAgoHour": "منذ {count} س",
+  "@brAgoHour": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brAgoDay": "منذ {count} يوم",
+  "@brAgoDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brPvFemale": "أنثى",
+  "brPvMale": "ذكر",
+  "brPvVoiceBoy": "صوت ولد",
+  "brPvVoiceGirl": "صوت بنت",
+  "brPvFather": "أب",
+  "brPvMother": "أم",
+  "brPvHusband": "زوج",
+  "brPvWife": "زوجة",
+  "brPvSon": "ابن",
+  "brPvDaughter": "بنت",
+  "brPvSingle": "عايش لوحدي",
+  "brPvStudent": "طالب",
+  "brPvGrandparent": "جد/جدة",
+  "brPvRoleOther": "غير كده",
+  "brPvAgeUnder18": "أقل من ١٨",
+  "brPvAge18": "١٨–٢٤",
+  "brPvAge25": "٢٥–٣٤",
+  "brPvAge35": "٣٥–٤٤",
+  "brPvAge45": "٤٥–٥٤",
+  "brPvAge55": "٥٥ وأكبر",
+  "brPvWeekly": "أسبوعي",
+  "brPvBiweekly": "كل أسبوعين",
+  "brPvDaily": "يومي",
+  "brPvIrregular": "مش ثابت",
+  "brPvMonthly": "شهري",
+  "brPvChildren": "أولادي",
+  "brPvParents": "أبويا أو أمي",
+  "brPvSpouse": "زوجي أو زوجتي",
+  "brPvSiblings": "إخواتي",
+  "brPvGrandparents": "جدي أو جدتي",
+  "brPvDialectSA": "سعودي",
+  "brPvDialectGulf": "خليجي",
+  "brPvDialectLevant": "شامي",
+  "brPvDialectIQ": "عراقي",
+  "brPvDialectMA": "مغربي",
+  "brPvDialectTN": "تونسي",
+  "brPvDialectDZ": "جزائري",
+  "brPvDialectLY": "ليبي",
+  "brPvDialectSD": "سوداني",
+  "brPvDialectYE": "يمني",
+  "brPvDialectEG": "مصري"
 }

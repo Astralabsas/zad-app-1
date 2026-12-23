@@ -18,6 +18,8 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -36,26 +38,34 @@ typedef StaffNote = ({
 
 /// Who wrote it. The mailbox's senders are the staff's names; `brain` is the
 /// setup coach on the morning round.
-({String role, IconData icon}) staffMember(String sender) => switch (sender) {
-  'pantry' => (role: 'أمين المخزن', icon: ZadIcons.shopping),
-  'pharmacy' => (role: 'الممرضة', icon: ZadIcons.pharmacy),
-  'finance' => (role: 'المحاسب', icon: ZadIcons.wallet),
-  'family' => (role: 'سكرتير العيلة', icon: ZadIcons.family),
-  'home' => (role: 'مسؤول البيت', icon: ZadIcons.home),
-  'research' => (role: 'الباحث', icon: ZadIcons.search),
-  _ => (role: 'مدرّب الإعداد', icon: ZadIcons.assistant),
-};
+({String role, IconData icon}) staffMember(String sender, [ZadL10n? l]) {
+  final t = l ?? zadL10nArabic;
+  return switch (sender) {
+    'pantry' => (role: t.brStaffPantry, icon: ZadIcons.shopping),
+    'pharmacy' => (role: t.brStaffNurse, icon: ZadIcons.pharmacy),
+    'finance' => (role: t.brStaffAccountant, icon: ZadIcons.wallet),
+    'family' => (role: t.brStaffSecretary, icon: ZadIcons.family),
+    'home' => (role: t.brStaffHome, icon: ZadIcons.home),
+    'research' => (role: t.brStaffResearcher, icon: ZadIcons.search),
+    _ => (role: t.brStaffCoach, icon: ZadIcons.assistant),
+  };
+}
 
 /// The mailbox rows as notes, newest first. A tool's own receipt («نفّذ
 /// add_…», written after every action) is not a note: it is in «سجل تعديلات
 /// زاد» already.
-List<StaffNote> staffFeed(Iterable<Map<String, dynamic>> rows) {
+List<StaffNote> staffFeed(
+  Iterable<Map<String, dynamic>> rows, [
+  ZadL10n? l,
+]) {
   final notes = <StaffNote>[];
   for (final r in rows) {
     final subject = ((r['subject'] as String?) ?? '').trim();
     final at = DateTime.tryParse((r['created_at'] as String?) ?? '');
+    // l10n: data-begin (a tool's receipt, as the server writes it)
     if (subject.isEmpty || at == null || subject.startsWith('نفّذ ')) continue;
-    final who = staffMember((r['sender'] as String?) ?? '');
+    // l10n: data-end
+    final who = staffMember((r['sender'] as String?) ?? '', l);
     notes.add((
       role: who.role,
       icon: who.icon,
@@ -70,6 +80,7 @@ List<StaffNote> staffFeed(Iterable<Map<String, dynamic>> rows) {
 /// The last week of notes.
 final FutureProvider<List<StaffNote>> staffNotesProvider =
     FutureProvider.autoDispose<List<StaffNote>>((ref) async {
+      final l10n = ref.watch(zadL10nProvider);
       final client = ref.watch(supabaseClientProvider);
       final uid = client.auth.currentUser?.id;
       if (uid == null) return const <StaffNote>[];
@@ -84,7 +95,7 @@ final FutureProvider<List<StaffNote>> staffNotesProvider =
           .gte('created_at', since.toIso8601String())
           .order('created_at', ascending: false)
           .limit(60);
-      return staffFeed(rows);
+      return staffFeed(rows, l10n);
     });
 
 /// The page.
@@ -99,7 +110,7 @@ class StaffScreen extends ConsumerWidget {
       decoration: BoxDecoration(gradient: ZadColors.canvas),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: const Text('فريق زاد')),
+        appBar: AppBar(title: Text(context.l10n.brainCardStaffTitle)),
         body: RefreshIndicator(
           onRefresh: () async => ref.invalidate(staffNotesProvider),
           child: ListView(
@@ -113,8 +124,7 @@ class StaffScreen extends ConsumerWidget {
               ),
               const SizedBox(height: ZadSpacing.md),
               Text(
-                'كل صبح الفريق بيلف على بيتك: المخزن، الصيدلية، الفلوس، '
-                'العيلة، والإعدادات — ويبلّغ زاد باللي محتاج انتباه.',
+                context.l10n.brStaffIntro,
                 style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
               ),
               const SizedBox(height: ZadSpacing.lg),
@@ -123,8 +133,8 @@ class StaffScreen extends ConsumerWidget {
                   ZadEmptyState(
                     icon: ZadIcons.selected,
                     art: ZadArt.icon(ZadIconArt.sun, size: 64),
-                    title: 'الفريق مالقاش حاجة تستاهل',
-                    message: 'الجولة الجاية الصبح — لو لقوا حاجة هتلاقيها هنا.',
+                    title: context.l10n.brStaffEmptyTitle,
+                    message: context.l10n.brStaffEmptyBody,
                   ),
                 ],
                 AsyncData(:final value) => <Widget>[
@@ -137,8 +147,8 @@ class StaffScreen extends ConsumerWidget {
                   ZadEmptyState(
                     icon: ZadIcons.search,
                     art: ZadArt.icon(ZadIconArt.wrench, size: 64),
-                    title: 'مقدرتش أجيب ملاحظات الفريق',
-                    message: 'اسحب لتحت نجرب تاني.',
+                    title: context.l10n.brStaffFailed,
+                    message: context.l10n.brPullRetry,
                     tone: ZadEmptyTone.problem,
                   ),
                 ],
@@ -154,39 +164,39 @@ class StaffScreen extends ConsumerWidget {
   }
 }
 
-final DateFormat _day = DateFormat('d/M', 'ar');
-
-// l10n: data-begin (matched against the role name above)
-/// The drawing of the staff member named [role].
-ZadIconArt _staffArt(String role) => switch (role) {
-  'أمين المخزن' => ZadIconArt.pantry,
-  'الممرضة' => ZadIconArt.pill,
-  'المحاسب' => ZadIconArt.coin,
-  'سكرتير العيلة' => ZadIconArt.family,
-  'مسؤول البيت' => ZadIconArt.house,
-  'الباحث' => ZadIconArt.folder,
+/// The drawing of the staff member whose [icon] a note carries.
+ZadIconArt _staffArt(IconData icon) => switch (icon) {
+  ZadIcons.shopping => ZadIconArt.pantry,
+  ZadIcons.pharmacy => ZadIconArt.pill,
+  ZadIcons.wallet => ZadIconArt.coin,
+  ZadIcons.family => ZadIconArt.family,
+  ZadIcons.home => ZadIconArt.house,
+  ZadIcons.search => ZadIconArt.folder,
   _ => ZadIconArt.star,
 };
-// l10n: data-end
 
 class _NoteCard extends StatelessWidget {
   const new({required this.note});
 
   final StaffNote note;
 
+  String _day(BuildContext context, DateTime at) =>
+      DateFormat('d/M', context.dateLocale).format(at.toLocal());
+
   @override
   Widget build(BuildContext context) => ZadCard(
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        ZadArt.icon(_staffArt(note.role), size: 32),
+        ZadArt.icon(_staffArt(note.icon), size: 32),
         const SizedBox(width: ZadSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                '${note.role} · ${_day.format(note.at.toLocal())}',
+                '${note.role} · '
+                '${_day(context, note.at)}',
                 style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
               ),
               const SizedBox(height: ZadSpacing.xs),

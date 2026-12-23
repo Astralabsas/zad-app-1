@@ -8,31 +8,42 @@
 library;
 
 import 'dart:math' as math;
+import 'package:zad/core/l10n/l10n.dart';
 
 /// What an entity is.
 enum EntityKind {
   /// Someone — «ماما»، «يوسف».
-  person('person', 'الناس', 'شخص'),
+  person('person'),
 
   /// Somewhere — «مدرسة النيل»، «كارفور المعادي».
-  place('place', 'الأماكن', 'مكان'),
+  place('place'),
 
   /// Something — «قهوة».
-  item('item', 'الأصناف', 'صنف'),
+  item('item'),
 
   /// An organisation — «البنك الأهلي».
-  org('org', 'الجهات', 'جهة');
+  org('org');
 
-  new(this.wire, this.plural, this.singular);
+  new(this.wire);
 
   /// The server's name for it.
   final String wire;
 
   /// A section heading.
-  final String plural;
+  String plural(ZadL10n l) => switch (this) {
+    person => l.brKindPeople,
+    place => l.brKindPlaces,
+    item => l.brKindItems,
+    org => l.brKindOrgs,
+  };
 
   /// One of them.
-  final String singular;
+  String singular(ZadL10n l) => switch (this) {
+    person => l.brKindPerson,
+    place => l.brKindPlace,
+    item => l.brKindItem,
+    org => l.brKindOrg,
+  };
 
   /// The kind named [wire]; unknown kinds read as items.
   static EntityKind fromWire(Object? wire) =>
@@ -232,14 +243,14 @@ Map<String, GraphPoint> layoutGraph(
 
 /// A file name Android and Obsidian both take: no path or reserved
 /// characters, no leading dot, at most 80 characters.
-String vaultFileName(String name) {
+String vaultFileName(String name, [ZadL10n? l]) {
   final cleaned = name
       .replaceAll(RegExp(r'[\\/:*?"<>|#^\[\]\n\r\t]'), ' ')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim()
       .replaceFirst(RegExp(r'^\.+'), '');
   final cut = cleaned.length > 80 ? cleaned.substring(0, 80).trim() : cleaned;
-  return cut.isEmpty ? 'بدون اسم' : cut;
+  return cut.isEmpty ? (l ?? zadL10nArabic).brNoName : cut;
 }
 
 /// The vault: one note per entity — its notes as bullets, each linking the
@@ -250,13 +261,17 @@ Map<String, String> buildObsidianVault(
   MemoryGraph graph, {
   required String exportedOn,
   required String Function(DateTime until) lastDay,
+  ZadL10n? l,
 }) {
+  final s10n = l ?? zadL10nArabic;
+  // The index note, «زاد.md», that every entity note links back to.
+  final index = s10n.appTitle;
   final files = <String, String>{};
   final fileOf = <String, String>{};
-  final taken = <String>{'زاد'};
+  final taken = <String>{index};
   for (final e in graph.entities) {
-    var base = vaultFileName(e.name);
-    if (taken.contains(base)) base = '$base (${e.kind.singular})';
+    var base = vaultFileName(e.name, s10n);
+    if (taken.contains(base)) base = '$base (${e.kind.singular(s10n)})';
     var unique = base;
     for (var i = 2; taken.contains(unique); i++) {
       unique = '$base $i';
@@ -276,7 +291,7 @@ Map<String, String> buildObsidianVault(
         if (id != except && byId[id] != null) link(byId[id]!),
     ];
     final until = n.validUntil == null ? '' : ' (${lastDay(n.validUntil!)})';
-    final with_ = others.isEmpty ? '' : ' — ${others.join('، ')}';
+    final with_ = others.isEmpty ? '' : ' — ${others.join(s10n.memListSep)}';
     return '- ${n.note}$until$with_';
   }
 
@@ -292,59 +307,59 @@ Map<String, String> buildObsidianVault(
       '',
       '# ${e.name}',
       '',
-      if (about.isEmpty) 'لسه مفيش ملاحظات عن ${e.name}.',
+      if (about.isEmpty) s10n.brNoNotesYet(e.name),
       for (final n in about) bullet(n, except: e.id),
       '',
-      'من [[زاد]].',
+      s10n.brVaultFrom(index),
       '',
     ].join('\n');
   }
 
   final noteText = <String, String>{for (final n in graph.notes) n.id: n.note};
-  const relationLabel = <String, String>{
-    'leads_to': 'بتؤدي لـ',
-    'co_occurs': 'بتحصل مع',
-    'explains': 'بتفسّر',
-    'contradicts': 'بتناقض',
+  final relationLabel = <String, String>{
+    'leads_to': s10n.brRelLeadsTo,
+    'co_occurs': s10n.brRelCoOccurs,
+    'explains': s10n.brRelExplains,
+    'contradicts': s10n.brRelContradicts,
   };
-  String relationLine(GraphLink l) {
-    final relation = relationLabel[l.relation] ?? 'مرتبطة بـ';
-    return '- «${noteText[l.from]}» $relation «${noteText[l.to]}»';
+  String relationLine(GraphLink link) {
+    final relation = relationLabel[link.relation] ?? s10n.brRelOther;
+    return '- «${noteText[link.from]}» $relation «${noteText[link.to]}»';
   }
 
   final loose = <GraphNote>[
     for (final n in graph.notes)
       if (n.entityIds.isEmpty) n,
   ];
-  files['زاد.md'] = <String>[
+  files['$index.md'] = <String>[
     '---',
-    'title: اللي زاد عارفه',
+    'title: ${s10n.brVaultTitle}',
     'date: $exportedOn',
     'tags:',
     '  - zad',
     '---',
     '',
-    '# اللي زاد عارفه',
+    '# ${s10n.brVaultTitle}',
     '',
-    '> [!info] نسخة اتصدّرت من زاد يوم $exportedOn',
-    '> الأصل في التطبيق — التعديل هنا مابيرجعش لزاد.',
+    '> [!info] ${s10n.brVaultExported(exportedOn)}',
+    '> ${s10n.brVaultOriginal}',
     '',
     for (final kind in EntityKind.values)
       if (graph.entities.any((e) => e.kind == kind)) ...<String>[
-        '## ${kind.plural}',
+        '## ${kind.plural(s10n)}',
         '',
         for (final e in graph.entities.where((e) => e.kind == kind))
           '- ${link(e)} (${graph.notesAbout(e.id).length})',
         '',
       ],
     if (loose.isNotEmpty) ...<String>[
-      '## ملاحظات من غير كيان',
+      '## ${s10n.brVaultLoose}',
       '',
       for (final n in loose) bullet(n),
       '',
     ],
     if (graph.links.isNotEmpty) ...<String>[
-      '## روابط بين الملاحظات',
+      '## ${s10n.brVaultLinks}',
       '',
       for (final l in graph.links)
         if (noteText[l.from] != null && noteText[l.to] != null) relationLine(l),

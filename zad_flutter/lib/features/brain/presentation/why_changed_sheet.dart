@@ -15,6 +15,8 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/features/brain/domain/mutation_summary.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -33,6 +35,7 @@ typedef BrainMutation = ({
 /// The last 20 runs' mutations, at most 15.
 final FutureProvider<List<BrainMutation>> recentBrainMutationsProvider =
     FutureProvider.autoDispose<List<BrainMutation>>((ref) async {
+      final l10n = ref.watch(zadL10nProvider);
       final client = ref.watch(supabaseClientProvider);
       final zone = tz.getLocation(ref.watch(accountTimeZoneProvider));
       DateTime toLocal(DateTime utc) => tz.TZDateTime.from(utc, zone);
@@ -55,9 +58,10 @@ final FutureProvider<List<BrainMutation>> recentBrainMutationsProvider =
               m['old'],
               m['new'],
               toLocal: toLocal,
+              l: l10n,
             );
             out.add((
-              toolLabel: agentToolLabel((m['tool'] as String?) ?? '?'),
+              toolLabel: agentToolLabel((m['tool'] as String?) ?? '?', l10n),
               subject: summary.subject,
               change: summary.change,
               trigger: (row['trigger'] as String?) ?? '',
@@ -101,8 +105,8 @@ class _WhyChangedSheet extends ConsumerWidget {
           children: <Widget>[
             ZadSheetHero(
               art: ZadArt.icon(ZadIconArt.repeat, size: 64),
-              title: 'آخر التغييرات',
-              line: 'تعديلات زاد الآلية على بياناتك — إيه اتغيّر، وإمتى',
+              title: context.l10n.brWhyTitle,
+              line: context.l10n.brWhyLine,
             ),
             const SizedBox(height: 16),
             ...switch (mutations) {
@@ -116,7 +120,7 @@ class _WhyChangedSheet extends ConsumerWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'مفيش تعديلات آلية مسجلة لسه',
+                        context.l10n.brWhyEmpty,
                         textAlign: TextAlign.center,
                         style: ZadType.bodyMedium.copyWith(
                           color: scheme.onSurfaceVariant,
@@ -151,14 +155,14 @@ class _MutationRow extends StatelessWidget {
   final DateTime now;
 
   /// Kotlin's `relativeTime`.
-  String _relative() {
+  String _relative(ZadL10n l) {
     final at = m.at;
     if (at == null) return '';
     final minutes = now.difference(at).inMinutes;
-    if (minutes < 1) return 'الآن';
-    if (minutes < 60) return 'منذ $minutes د';
-    if (minutes < 1440) return 'منذ ${minutes ~/ 60} س';
-    return 'منذ ${minutes ~/ 1440} يوم';
+    if (minutes < 1) return l.brAgoNow;
+    if (minutes < 60) return l.brAgoMin(minutes);
+    if (minutes < 1440) return l.brAgoHour(minutes ~/ 60);
+    return l.brAgoDay(minutes ~/ 1440);
   }
 
   @override
@@ -203,7 +207,7 @@ class _MutationRow extends StatelessWidget {
             ),
           ),
           Text(
-            _relative(),
+            _relative(context.l10n),
             style: ZadType.labelSmall.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],

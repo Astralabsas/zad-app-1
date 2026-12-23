@@ -93,9 +93,9 @@ void main() {
         _t('in', 9000, DateTime.utc(2026, 9, 25), kind: TxnKind.income),
       ];
       final week = weekdayAverages(rows, today: today, local: local);
-      expect(week.first.$1, 'السبت');
-      expect(week[5], ('الخميس', 100.0)); // 800 over 8 weeks
-      expect(week[0], ('السبت', 20.0));
+      expect(week.first.$1, DateTime.saturday);
+      expect(week[5], (DateTime.thursday, 100.0)); // 800 over 8 weeks
+      expect(week[0], (DateTime.saturday, 20.0));
       expect(week[6].$2, 0, reason: 'income is not spending');
     });
 

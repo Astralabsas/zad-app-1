@@ -756,7 +756,8 @@ class _ReportState extends ConsumerState<_ReportCard> {
   Future<void> _share(MonthlyReport r) async {
     if (_sharing) return;
     setState(() => _sharing = true);
-    final text = r.toShareText();
+    final l = context.l10n;
+    final text = r.toShareText(l);
     try {
       final now = DateTime.now();
       // The budget cycle when there is one, otherwise this calendar month.
@@ -770,7 +771,8 @@ class _ReportState extends ConsumerState<_ReportCard> {
         r,
         font: await rootBundle.load(monthlyReportFontAsset),
         issuedOn: now,
-        cycle: DateFormat('MMMM yyyy', 'ar').format(start),
+        cycle: DateFormat('MMMM yyyy', l.localeName).format(start),
+        l: l,
         currency: widget.currency,
         analysis: analyzeMonth(
           transactions: widget.transactions,
@@ -787,13 +789,13 @@ class _ReportState extends ConsumerState<_ReportCard> {
         ShareParams(
           files: <XFile>[XFile(path, mimeType: 'application/pdf', name: name)],
           text: text,
-          subject: monthlyReportShareSubject,
+          subject: l.irShareSubject,
         ),
       );
     } on Object catch (e) {
       debugPrint('monthly report PDF failed: $e');
       await SharePlus.instance.share(
-        ShareParams(text: text, subject: monthlyReportShareSubject),
+        ShareParams(text: text, subject: l.irShareSubject),
       );
     } finally {
       if (mounted) setState(() => _sharing = false);
@@ -902,7 +904,7 @@ class _ReportState extends ConsumerState<_ReportCard> {
             if (report.recommendations.isNotEmpty) ...<Widget>[
               const SizedBox(height: ZadSpacing.md),
               Text(
-                monthlyReportRecommendationsHeading,
+                context.l10n.irAdviceHeading,
                 style: ZadType.labelMedium.copyWith(
                   fontWeight: FontWeight.w700,
                 ),

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 // The library's own font parser, to check the glyphs it will look up.
 import 'package:pdf/src/pdf/font/ttf_parser.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/intelligence/data/monthly_report_pdf.dart';
 import 'package:zad/features/intelligence/domain/monthly_analysis.dart';
 import 'package:zad/features/intelligence/domain/monthly_report.dart';
@@ -28,25 +29,28 @@ const MonthlyReport _report = MonthlyReport(
 void main() {
   group('titles', () {
     test('match Kotlin ZadReportPdfBuilder', () {
-      expect(monthlyReportTitle, 'تقرير زاد الشهري');
-      expect(monthlyReportShareSubject, 'تقرير زاد المالي');
-      expect(monthlyReportStampMark, 'زاد');
-      expect(monthlyReportStampCaption, 'معتمد من عقل زاد');
-      expect(monthlyReportSummaryHeading, 'الملخص');
-      expect(monthlyReportInsightsHeading, 'ملاحظات زاد');
-      expect(monthlyReportRecommendationsHeading, 'نصايح زاد');
+      expect(zadL10nArabic.irReportTitle, 'تقرير زاد الشهري');
+      expect(zadL10nArabic.irShareSubject, 'تقرير زاد المالي');
+      expect(zadL10nArabic.appTitle, 'زاد');
+      expect(zadL10nArabic.irStampCaption, 'معتمد من عقل زاد');
+      expect(zadL10nArabic.irSummaryHeading, 'الملخص');
+      expect(zadL10nArabic.irNotesHeading, 'ملاحظات زاد');
+      expect(zadL10nArabic.irAdviceHeading, 'نصايح زاد');
     });
 
     test('the strategic report section titles', () {
-      expect(monthlyReportOverviewHeading, 'نظرة عامة على الشهر');
-      expect(monthlyReportFamilyHeading, 'تفكيك مصاريف الأسرة والأطفال');
+      expect(zadL10nArabic.irOverviewHeading, 'نظرة عامة على الشهر');
+      expect(zadL10nArabic.irFamilyHeading, 'تفكيك مصاريف الأسرة والأطفال');
       expect(
-        monthlyReportHabitsHeading,
+        zadL10nArabic.irHabitsHeading,
         'رصد العادات المالية الخاطئة وتنبيهات الاستهلاك',
       );
-      expect(monthlyReportSavingsHeading, 'نصائح زاد الذكية وتوصيات التوفير');
       expect(
-        monthlyReportTableHeading,
+        zadL10nArabic.irSavingsHeading,
+        'نصائح زاد الذكية وتوصيات التوفير',
+      );
+      expect(
+        zadL10nArabic.irTableHeading,
         'مقارنة البنود والسقف المقترح للشهر الجاي',
       );
     });

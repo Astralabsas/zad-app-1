@@ -301,7 +301,7 @@ class _Row extends StatelessWidget {
                 ],
                 const SizedBox(height: ZadSpacing.xs),
                 Text(
-                  '${agentSourceLabel(item.source)} · $when',
+                  '${agentSourceLabel(item.source, l)} · $when',
                   style: ZadType.labelSmall.copyWith(color: tone.inkMuted),
                 ),
               ],

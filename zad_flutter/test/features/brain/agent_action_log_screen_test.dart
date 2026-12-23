@@ -9,6 +9,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/application/agent_actions_controller.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/data/agent_actions_repository.dart';
@@ -166,7 +167,10 @@ void main() {
     await tester.tap(find.text('ارجع فيه').last);
     await tester.pumpAndSettle();
 
-    expect(find.text(UndoFailure.newerActionExists.message), findsOneWidget);
+    expect(
+      find.text(UndoFailure.newerActionExists.text(zadL10nArabic)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the hub opens the log', (tester) async {

@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/intelligence/data/monthly_report_pdf.dart';
 
 const PdfColor _accent = PdfColor.fromInt(0xFFC62828);
@@ -22,10 +23,13 @@ Future<Uint8List> buildPeriodReportPdf({
   required String title,
   required List<String> lines,
   required List<(String, List<ReportBar>)> sections,
+  ZadL10n? l,
 }) {
-  final doc = pw.Document(title: title, author: 'زاد'); // l10n: data
+  final s10n = l ?? zadL10nArabic;
+  final doc = pw.Document(title: title, author: s10n.appTitle);
   pw.Widget text(String s, {double size = 12, PdfColor? color}) => pw.Text(
     pdfWords(pdfSafeText(s)),
+    textDirection: pdfDirectionOf(s),
     style: pw.TextStyle(fontSize: size, color: color),
   );
   pw.Widget bar(ReportBar b) {
@@ -62,7 +66,7 @@ Future<Uint8List> buildPeriodReportPdf({
       pageTheme: pw.PageTheme(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(40),
-        textDirection: pw.TextDirection.rtl,
+        textDirection: pdfPageDirection(s10n),
         theme: pw.ThemeData.withFont(
           base: pw.Font.ttf(font),
           bold: pw.Font.ttf(font),
@@ -81,7 +85,7 @@ Future<Uint8List> buildPeriodReportPdf({
           for (final b in bars) bar(b),
         ],
         pw.SizedBox(height: 18),
-        zadPdfStamp(),
+        zadPdfStamp(s10n),
       ],
     ),
   );

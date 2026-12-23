@@ -20,6 +20,7 @@ import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/intelligence/domain/category_shown.dart';
 import 'package:zad/features/intelligence/domain/spending_series.dart';
 import 'package:zad/features/intelligence/presentation/pulse_tile.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -264,10 +265,12 @@ class _BrainPulseState extends ConsumerState<BrainPulseCard> {
               Expanded(
                 child: PulseTile(
                   label: l.pulseTop,
-                  value: top?.$1 ?? '—',
+                  value: top == null ? '—' : categoryShown(top.$1, l),
                   onTap: top == null
                       ? null
-                      : () => widget.onAsk(l.pulseAskPrompt(top.$1)),
+                      : () => widget.onAsk(
+                          l.pulseAskPrompt(categoryShown(top.$1, l)),
+                        ),
                 ),
               ),
             ],

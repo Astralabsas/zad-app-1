@@ -16,8 +16,14 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/intelligence/data/monthly_report_pdf.dart'
-    show monthlyReportFontAsset, pdfWords;
+    show
+        monthlyReportFontAsset,
+        pdfDirectionOf,
+        pdfPageDirection,
+        pdfWords;
+import 'package:zad/features/intelligence/domain/monthly_report.dart';
 
 const PdfColor _red = PdfColor.fromInt(0xFFC62828);
 
@@ -27,7 +33,12 @@ final RegExp _emoji = RegExp(
 );
 
 /// Writes the PDF for [text] and returns the file.
-Future<File> buildReportPdf(String text, {required DateTime today}) async {
+Future<File> buildReportPdf(
+  String text, {
+  required DateTime today,
+  ZadL10n? l,
+}) async {
+  final s10n = l ?? zadL10nArabic;
   final font = pw.Font.ttf(await rootBundle.load(monthlyReportFontAsset));
   final body = text
       .replaceAll(_emoji, '')
@@ -46,7 +57,7 @@ Future<File> buildReportPdf(String text, {required DateTime today}) async {
             marginTop: 40,
             marginBottom: 40,
           ),
-          textDirection: pw.TextDirection.rtl,
+          textDirection: pdfPageDirection(s10n),
           theme: pw.ThemeData.withFont(base: font, bold: font),
           buildForeground: (context) => context.pageNumber == context.pagesCount
               ? pw.Positioned(
@@ -72,7 +83,8 @@ Future<File> buildReportPdf(String text, {required DateTime today}) async {
                           mainAxisAlignment: pw.MainAxisAlignment.center,
                           children: <pw.Widget>[
                             pw.Text(
-                              pdfWords('زاد'),
+                              pdfWords(s10n.appTitle),
+                              textDirection: pdfDirectionOf(s10n.appTitle),
                               style: pw.TextStyle(
                                 fontSize: 20,
                                 color: stampRed,
@@ -80,7 +92,10 @@ Future<File> buildReportPdf(String text, {required DateTime today}) async {
                               ),
                             ),
                             pw.Text(
-                              pdfWords('معتمد من عقل زاد'),
+                              pdfWords(s10n.irStampCaption),
+                              textDirection: pdfDirectionOf(
+                                s10n.irStampCaption,
+                              ),
                               style: pw.TextStyle(
                                 fontSize: 10,
                                 color: stampRed,
@@ -97,10 +112,12 @@ Future<File> buildReportPdf(String text, {required DateTime today}) async {
         header: (context) => context.pageNumber != 1
             ? pw.SizedBox()
             : pw.Column(
+                // The page's trailing edge, as it was.
                 crossAxisAlignment: pw.CrossAxisAlignment.end,
                 children: <pw.Widget>[
                   pw.Text(
-                    pdfWords('تقرير زاد الشهري'),
+                    pdfWords(s10n.irReportTitle),
+                    textDirection: pdfDirectionOf(s10n.irReportTitle),
                     style: const pw.TextStyle(
                       fontSize: 26,
                       color: _red,
@@ -109,9 +126,9 @@ Future<File> buildReportPdf(String text, {required DateTime today}) async {
                   ),
                   pw.SizedBox(height: 4),
                   pw.Text(
-                    pdfWords(
-                      'صادر بتاريخ ${today.day}/${today.month}/${today.year} — '
-                      'تحليل عقل زاد لسلوكك المالي',
+                    pdfWords(monthlyReportIssuedLine(today, s10n)),
+                    textDirection: pdfDirectionOf(
+                      monthlyReportIssuedLine(today, s10n),
                     ),
                     style: const pw.TextStyle(
                       fontSize: 12,
@@ -129,6 +146,7 @@ Future<File> buildReportPdf(String text, {required DateTime today}) async {
               padding: const pw.EdgeInsets.only(bottom: 4),
               child: pw.Text(
                 line.isEmpty ? ' ' : pdfWords(line),
+                textDirection: pdfDirectionOf(line),
                 style: const pw.TextStyle(
                   fontSize: 13,
                   lineSpacing: 1.1,

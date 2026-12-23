@@ -57,17 +57,20 @@ Future<void> showKnowledgeMap(BuildContext context) => Navigator.of(context)
       MaterialPageRoute<void>(builder: (_) => const KnowledgeMapScreen()),
     );
 
-/// Kotlin's domain labels.
-String mapDomainLabel(MapDomainKey key) => switch (key) {
-  MapDomainKey.budget => 'الميزانية',
-  MapDomainKey.obligations => 'الالتزامات',
-  MapDomainKey.subscriptions => 'الاشتراكات والأقساط',
-  MapDomainKey.debts => 'الديون',
-  MapDomainKey.pantry => 'المخزون',
-  MapDomainKey.shopping => 'قائمة التسوق',
-  MapDomainKey.pharmacy => 'صيدلية العيلة',
-  MapDomainKey.maintenance => 'الصيانة',
-};
+/// Kotlin's domain labels; Arabic when no [l] is given.
+String mapDomainLabel(MapDomainKey key, [ZadL10n? l]) {
+  final t = l ?? zadL10nArabic;
+  return switch (key) {
+    MapDomainKey.budget => t.brMapBudget,
+    MapDomainKey.obligations => t.brMapObligations,
+    MapDomainKey.subscriptions => t.brMapSubscriptions,
+    MapDomainKey.debts => t.brMapDebts,
+    MapDomainKey.pantry => t.brMapPantry,
+    MapDomainKey.shopping => t.brMapShopping,
+    MapDomainKey.pharmacy => t.brMapPharmacy,
+    MapDomainKey.maintenance => t.brMapMaintenance,
+  };
+}
 
 IconData _icon(MapDomainKey key) => switch (key) {
   MapDomainKey.budget => Icons.account_balance_wallet,
@@ -167,7 +170,7 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
   /// Kotlin's `askZadAbout`: the question in زاد's composer, the customer
   /// sends it.
   void _ask(String label) {
-    ref.read(chatPrefillProvider.notifier).offer('وضّحلي أكتر عن $label');
+    ref.read(chatPrefillProvider.notifier).offer(context.l10n.brAskMore(label));
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => ZadSlots.chatScreen()),
     );
@@ -220,7 +223,7 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      mapDomainLabel(selected.key),
+                      mapDomainLabel(selected.key, l),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: ZadType.titleSmall.copyWith(
@@ -277,7 +280,7 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
                       null => BrainMapStage(
                         key: const ValueKey<String>('stage'),
                         map: map,
-                        label: mapDomainLabel,
+                        label: (k) => mapDomainLabel(k, l),
                         onSelect: (k) => setState(() => _selected = k),
                         members: members,
                         onSelectMember: (_) =>
@@ -287,13 +290,14 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
                         key: const ValueKey<String>('budget'),
                         inputs: inputs,
                         currency: view.currency,
-                        onAsk: () => _ask(mapDomainLabel(MapDomainKey.budget)),
+                        onAsk: () =>
+                            _ask(mapDomainLabel(MapDomainKey.budget, l)),
                       ),
                       final d => _ItemRing(
                         key: ValueKey<MapDomainKey>(d.key),
                         domain: d,
                         onOpen: _opener(d.key),
-                        onAsk: () => _ask(mapDomainLabel(d.key)),
+                        onAsk: () => _ask(mapDomainLabel(d.key, l)),
                         onAskItem: _ask,
                       ),
                     },
@@ -315,16 +319,20 @@ class BrainMapLegend extends StatelessWidget {
     spacing: 16,
     runSpacing: 6,
     children: <Widget>[
-      const _LegendDot(
+      _LegendDot(
         color: _textDim,
         dashed: false,
-        label: 'علاقة محسوبة فعليًا',
+        label: context.l10n.brLegendSolid,
       ),
-      const _LegendDot(color: _textDim, dashed: true, label: 'لسه برا الحساب'),
+      _LegendDot(
+        color: _textDim,
+        dashed: true,
+        label: context.l10n.brLegendDashed,
+      ),
       _LegendDot(
         color: context.zadExt.primaryLight,
         dashed: false,
-        label: 'فيه رؤية حية من زاد الآن',
+        label: context.l10n.brLegendLive,
       ),
     ],
   );
@@ -442,10 +450,13 @@ class _BudgetPanel extends StatelessWidget {
                 size: 40,
               ),
               const SizedBox(height: 12),
-              row('الميزانية', _money(inputs.limit ?? 0, currency)),
-              row('محجوز', _money(inputs.committed, currency)),
               row(
-                'متاح',
+                context.l10n.brMapBudget,
+                _money(inputs.limit ?? 0, currency),
+              ),
+              row(context.l10n.brReserved, _money(inputs.committed, currency)),
+              row(
+                context.l10n.brAvailable,
                 inputs.available == null
                     ? '—'
                     : _money(inputs.available!, currency),
@@ -453,7 +464,7 @@ class _BudgetPanel extends StatelessWidget {
               const SizedBox(height: 16),
               _ActionButton(
                 icon: Icons.chat,
-                label: 'اسأل زاد',
+                label: context.l10n.navFourAskZad,
                 color: _banking,
                 onTap: onAsk,
               ),
@@ -489,7 +500,7 @@ class _ItemRing extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         child: KtEmptyState(
           icon: _icon(domain.key),
-          title: 'لا يوجد عناصر هنا حالياً',
+          title: context.l10n.brNoItemsHere,
         ),
       );
     }
@@ -516,7 +527,7 @@ class _ItemRing extends StatelessWidget {
                 if (onOpen != null) ...<Widget>[
                   _ActionButton(
                     icon: Icons.open_in_new,
-                    label: 'فتح الشاشة',
+                    label: context.l10n.brOpenScreen,
                     color: c,
                     onTap: onOpen!,
                   ),
@@ -524,7 +535,7 @@ class _ItemRing extends StatelessWidget {
                 ],
                 _ActionButton(
                   icon: Icons.chat,
-                  label: 'اسأل زاد',
+                  label: context.l10n.navFourAskZad,
                   color: c,
                   onTap: onAsk,
                 ),

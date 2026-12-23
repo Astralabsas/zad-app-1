@@ -71,20 +71,19 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
         art: ZadArt.icon(ZadIconArt.repeat, size: 64),
         scrollable: true,
         title: Text(
-          'ترجع في «${agentToolLabel(action.toolName, context.l10n)}»؟',
+          context.l10n.brUndoAsk(
+            agentToolLabel(action.toolName, context.l10n),
+          ),
         ),
-        content: const Text(
-          'زاد هيرجّع الحاجة دي زي ما كانت قبل التعديل. مش هتقدر ترجع في '
-          'الرجوع ده بعدين.',
-        ),
+        content: Text(context.l10n.brUndoBody),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('استنى'),
+            child: Text(context.l10n.commonWait),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('ارجع فيه'),
+            child: Text(context.l10n.chatUndo),
           ),
         ],
       ),
@@ -96,7 +95,9 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
         .undo(action);
     if (outcome == null || !mounted) return;
     final message = switch (outcome) {
-      Undone() => 'رجعت في «${agentToolLabel(action.toolName, context.l10n)}»',
+      Undone() => context.l10n.brUndoDone(
+        agentToolLabel(action.toolName, context.l10n),
+      ),
       UndoRefused(:final failure) => failure.text(context.l10n),
     };
     ScaffoldMessenger.of(context)
@@ -115,7 +116,7 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('سجل تعديلات زاد'),
+          title: Text(context.l10n.brainCardLogTitle),
           actions: <Widget>[
             TextButton(
               onPressed: () => unawaited(showTrash(context)),
@@ -148,11 +149,11 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
                             size: 64,
                           ),
                           title: view.error != null
-                              ? 'مقدرتش أجيب السجل'
-                              : 'لسه مفيش تعديلات',
+                              ? context.l10n.brLogFailed
+                              : context.l10n.brLogEmpty,
                           message: view.error != null
-                              ? 'اسحب لتحت نجرب تاني.'
-                              : 'أي حاجة زاد يسجّلها أو يعدّلها لك هتظهر هنا.',
+                              ? context.l10n.brPullRetry
+                              : context.l10n.brLogEmptyBody,
                           tone: view.error != null
                               ? ZadEmptyTone.problem
                               : ZadEmptyTone.calm,
@@ -215,9 +216,9 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (statusText, statusColor) = switch (action.status) {
-      'applied' => ('اتنفذ', ZadColors.green700),
-      'undone' => ('اترجع فيه', ZadColors.inkMuted),
-      'rejected' => ('اترفض', ZadColors.terracottaRust),
+      'applied' => (context.l10n.brApplied, ZadColors.green700),
+      'undone' => (context.l10n.brReverted, ZadColors.inkMuted),
+      'rejected' => (context.l10n.brRejected, ZadColors.terracottaRust),
       _ => ('', ZadColors.inkMuted),
     };
     final summary = action.resultSummary?.trim() ?? '';
@@ -239,7 +240,8 @@ class _ActionCard extends StatelessWidget {
                     ),
                     const SizedBox(height: ZadSpacing.xs),
                     Text(
-                      '${agentSourceLabel(action.source)} · $when',
+                      '${agentSourceLabel(action.source, context.l10n)} · '
+                      '$when',
                       style: ZadType.labelSmall.copyWith(
                         color: ZadColors.inkMuted,
                       ),
@@ -286,7 +288,7 @@ class _ActionCard extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(ZadIcons.undo, size: 16),
-                label: const Text('ارجع فيه'),
+                label: Text(context.l10n.chatUndo),
               ),
             ),
           ],

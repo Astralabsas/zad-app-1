@@ -24,6 +24,7 @@ import 'package:zad/features/intelligence/application/period_topics.dart';
 import 'package:zad/features/intelligence/data/monthly_report_pdf.dart'
     show monthlyReportFontAsset;
 import 'package:zad/features/intelligence/data/period_report_pdf.dart';
+import 'package:zad/features/intelligence/domain/category_shown.dart';
 import 'package:zad/features/intelligence/domain/period_report.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/ad_slots.dart';
@@ -120,7 +121,8 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
           <ReportBar>[
             for (final (name, amount) in report.categories)
               (
-                '$name · ${money(amount)} · ${report.share(amount)}%',
+                '${categoryShown(name, l)} · ${money(amount)} · '
+                    '${l.irPercent('${report.share(amount)}')}',
                 amount / report.total,
               ),
           ],
@@ -315,6 +317,7 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
         title: l.periodReportTitle,
         lines: lines,
         sections: sections,
+        l: l,
       );
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/zad_period_report.pdf');

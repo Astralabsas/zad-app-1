@@ -537,7 +537,7 @@ class _ProfileCard extends StatelessWidget {
     final pay = switch (p.payDay) {
       final int day => <String>[
         l.memPayDay(day),
-        if (p.payFrequency case final String f) ProfileLabels.frequency(f),
+        if (p.payFrequency case final String f) ProfileLabels.frequency(f, l),
       ].join(' · '),
       null => unknown,
     };
@@ -566,15 +566,18 @@ class _ProfileCard extends StatelessWidget {
           _Line(l.memLineName, p.preferredName ?? unknown),
           _Line(
             l.memLineGender,
-            p.gender.labelled(ProfileLabels.gender) ?? unknown,
+            p.gender.labelled((v) => ProfileLabels.gender(v, l)) ?? unknown,
           ),
           _Line(
             l.memLineRole,
-            p.householdRole.labelled(ProfileLabels.role) ?? unknown,
+            p.householdRole.labelled(
+                  (v) => ProfileLabels.role(v, l),
+                ) ??
+                unknown,
           ),
           _Line(
             l.memLineAge,
-            p.ageRange.labelled(ProfileLabels.age) ?? unknown,
+            p.ageRange.labelled((v) => ProfileLabels.age(v, l)) ?? unknown,
           ),
           _Line(l.memLineJob, p.occupation ?? unknown),
           _Line(l.memLinePay, pay),
@@ -582,9 +585,13 @@ class _ProfileCard extends StatelessWidget {
           _Line(l.memLineCity, p.city ?? unknown),
           _Line(
             l.memLineDialect,
-            p.dialect.labelled(ProfileLabels.dialect) ?? l.memDialectDefault,
+            p.dialect.labelled((v) => ProfileLabels.dialect(v, l)) ??
+                l.memDialectDefault,
           ),
-          _Line(l.memLineVoice, ProfileLabels.zadVoice(p.zadVoice ?? 'female')),
+          _Line(
+            l.memLineVoice,
+            ProfileLabels.zadVoice(p.zadVoice ?? 'female', l),
+          ),
         ],
       ),
     );

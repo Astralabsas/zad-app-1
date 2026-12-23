@@ -6,6 +6,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/knowledge_map_repository.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
@@ -31,7 +33,9 @@ MapInputs mapInputsFrom({
   required List<ShoppingItem> shopping,
   required List<Medicine> medicines,
   required MapExtras extras,
+  ZadL10n? l,
 }) {
+  final t = l ?? zadL10nArabic;
   final limit = budget != null && budget.limitConfirmed
       ? budget.openingBalance
       : null;
@@ -43,11 +47,11 @@ MapInputs mapInputsFrom({
     subscriptions: <MapLine>[
       for (final s in subscriptions)
         if (s.isActive)
-          MapLine(s.title, s.amount, detail: '${_n(s.amount)}/شهر'),
+          MapLine(s.title, s.amount, detail: t.brPerMonth(_n(s.amount))),
     ],
     debts: <MapLine>[
       for (final d in extras.debts)
-        MapLine(d.name, d.amount, detail: 'فاضل ${_n(d.amount)}'),
+        MapLine(d.name, d.amount, detail: t.irLeft(_n(d.amount))),
     ],
     // [pantry] is the pantry page's own short list (a staple's brands as one
     // stock), so the node cannot say another number than its headline.
@@ -68,7 +72,7 @@ MapInputs mapInputsFrom({
         if (m.needsRestock)
           MapStock(
             m.name,
-            'فاضل ${m.remainingQuantity ?? 0} ${m.unit ?? ''}'.trim(),
+            t.irLeft('${m.remainingQuantity ?? 0} ${m.unit ?? ''}'.trim()),
           ),
     ],
     maintenance: extras.maintenance,
@@ -106,6 +110,8 @@ class KnowledgeMapController extends Notifier<KnowledgeMapView> {
   @override
   KnowledgeMapView build() {
     unawaited(Future<void>.microtask(() => ref.mounted ? refresh() : null));
+    // A language change redraws the map's words.
+    ref.watch(zadL10nProvider);
     return KnowledgeMapView(
       map: _compute(ref.read(knowledgeMapRepositoryProvider).cached()),
       currency: ref.read(settingsRepositoryProvider).cached()?.currency,
@@ -120,6 +126,7 @@ class KnowledgeMapController extends Notifier<KnowledgeMapView> {
       shopping: ref.read(shoppingListRepositoryProvider).cached(),
       medicines: ref.read(pharmacyRepositoryProvider).cached(),
       extras: extras,
+      l: ref.read(zadL10nProvider),
     ),
   );
 

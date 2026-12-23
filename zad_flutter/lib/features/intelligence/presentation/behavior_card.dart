@@ -15,6 +15,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/intelligence/domain/category_shown.dart';
 import 'package:zad/features/intelligence/domain/spending_series.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -22,13 +23,15 @@ import 'package:zad/shared/transactions/domain/transaction.dart';
 String _money(double v) => NumberFormat('#,##0', 'en').format(v);
 
 /// «القهوة زادت ٤٠٪» / «جديد الشهر ده» / «قلّت ٢٠٪».
-String changeLine((String, double, double) c) {
-  final (name, now, before) = c;
-  if (before <= 0) return '$name: جديد الشهر ده (${_money(now)})';
+String changeLine((String, double, double) c, [ZadL10n? l]) {
+  final s10n = l ?? zadL10nArabic;
+  final (category, now, before) = c;
+  final name = categoryShown(category, s10n);
+  if (before <= 0) return s10n.irChangeNew(name, _money(now));
   final pct = ((now - before) / before * 100).round();
   return pct >= 0
-      ? '$name: زادت $pct٪ (${_money(before)} ← ${_money(now)})'
-      : '$name: قلّت ${-pct}٪ (${_money(before)} ← ${_money(now)})';
+      ? s10n.irChangeUp(name, pct, _money(before), _money(now))
+      : s10n.irChangeDown(name, -pct, _money(before), _money(now));
 }
 
 /// The card.
@@ -72,11 +75,15 @@ class BehaviorCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const Text('سلوكك في الصرف', style: ZadType.titleMedium),
+              Text(context.l10n.irBehaviorTitle, style: ZadType.titleMedium),
               if (hasWeek) ...<Widget>[
                 Text(
-                  'أكتر يوم بتصرف فيه: ${peak.$1} — متوسط '
-                          '${_money(peak.$2)} $currency'
+                  context.l10n
+                      .irPeakDay(
+                        context.l10n.irWeekdayCasual('d${peak.$1}'),
+                        _money(peak.$2),
+                        currency,
+                      )
                       .trim(),
                   style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
                 ),
@@ -128,7 +135,7 @@ class BehaviorCard extends ConsumerWidget {
               ],
               if (places.isNotEmpty) ...<Widget>[
                 const SizedBox(height: ZadSpacing.lg),
-                const Text('أكتر أماكن بتصرف فيها', style: ZadType.labelLarge),
+                Text(context.l10n.irTopPlaces, style: ZadType.labelLarge),
                 const SizedBox(height: ZadSpacing.xs),
                 for (final (name, total, count) in places)
                   Padding(
@@ -144,7 +151,9 @@ class BehaviorCard extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          '${_money(total)} $currency · $count مرة'.trim(),
+                          context.l10n
+                              .irPlaceTotal(_money(total), currency, count)
+                              .trim(),
                           style: ZadType.bodySmall.copyWith(
                             color: ZadColors.inkMuted,
                           ),
@@ -155,15 +164,15 @@ class BehaviorCard extends ConsumerWidget {
               ],
               if (changes.isNotEmpty) ...<Widget>[
                 const SizedBox(height: ZadSpacing.lg),
-                const Text(
-                  'اتغيّر إيه عن الشهر اللي فات',
-                  style: ZadType.labelLarge,
-                ),
+                Text(context.l10n.irWhatChanged, style: ZadType.labelLarge),
                 const SizedBox(height: ZadSpacing.xs),
                 for (final c in changes)
                   Padding(
                     padding: const EdgeInsets.only(bottom: ZadSpacing.xs),
-                    child: Text(changeLine(c), style: ZadType.bodyMedium),
+                    child: Text(
+                      changeLine(c, context.l10n),
+                      style: ZadType.bodyMedium,
+                    ),
                   ),
               ],
             ],
