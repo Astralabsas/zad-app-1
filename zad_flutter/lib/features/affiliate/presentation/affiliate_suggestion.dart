@@ -24,6 +24,7 @@ import 'package:zad/core/design/components/zad_kotlin_surfaces.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/affiliate/presentation/affiliate_suggestion_scene.dart';
 import 'package:zad/shared/affiliate/application/affiliate_match_controller.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
@@ -71,7 +72,7 @@ class AffiliateSuggestionSection extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text(
-              'اقتراح: بديل من أمازون',
+              context.l10n.affAltTitle,
               style: ZadType.titleSmall.copyWith(
                 fontWeight: FontWeight.bold,
                 color: scheme.onSurfaceVariant,
@@ -93,7 +94,7 @@ class AffiliateSuggestionSection extends ConsumerWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'زاد سجّل $clicks نقرة على ترشيحات أمازون',
+                    context.l10n.affClicks(clicks),
                     style: ZadType.labelSmall.copyWith(
                       color: context.zadExt.textTertiary,
                     ),
@@ -108,7 +109,7 @@ class AffiliateSuggestionSection extends ConsumerWidget {
                       vertical: 4,
                     ),
                     child: Text(
-                      'إيقاف الترشيحات',
+                      context.l10n.affStop,
                       style: ZadType.labelSmall.copyWith(
                         fontWeight: FontWeight.bold,
                         color: scheme.onSurfaceVariant,
@@ -158,7 +159,7 @@ class _ConsentBanner extends StatelessWidget {
             Icon(Icons.shopping_cart, size: 32, color: scheme.primary),
             const SizedBox(height: 8),
             Text(
-              'ترشيحات الشراء من أمازون',
+              context.l10n.affConsentTitle,
               style: ZadType.titleMedium.copyWith(
                 fontWeight: FontWeight.bold,
                 color: scheme.onPrimaryContainer,
@@ -166,8 +167,7 @@ class _ConsentBanner extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'زاد بيقترح عليك منتجات من أمازون تناسب احتياجاتك. قد نحصل على '
-              'عمولة من المشتريات.',
+              context.l10n.affConsentBody,
               textAlign: TextAlign.center,
               style: ZadType.bodySmall.copyWith(
                 color: scheme.onPrimaryContainer.withValues(alpha: 0.7),
@@ -182,7 +182,7 @@ class _ConsentBanner extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text('تفعيل الترشيحات'),
+              child: Text(context.l10n.affStart),
             ),
           ],
         ),
@@ -351,9 +351,9 @@ class _ProductCard extends ConsumerWidget {
                               bottomEnd: Radius.circular(10),
                             ),
                           ),
-                          child: const Text(
-                            'أمازون',
-                            style: TextStyle(
+                          child: Text(
+                            context.l10n.affAmazon,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
@@ -417,9 +417,12 @@ class _ProductCard extends ConsumerWidget {
                     ),
                   ),
                   icon: const Icon(Icons.shopping_cart, size: 16),
-                  label: const Text(
-                    'اشترِ من أمازون',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  label: Text(
+                    context.l10n.affBuy,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ),
@@ -451,13 +454,13 @@ class _EmptyState extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'لسه بنجهز ترشيحات لـ "$term"',
+            context.l10n.affNone(term),
             textAlign: TextAlign.center,
             style: ZadType.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 4),
           Text(
-            'دوّر على المنتج مباشرة في أمازون',
+            context.l10n.affNoneHint,
             textAlign: TextAlign.center,
             style: ZadType.bodySmall.copyWith(
               color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
@@ -469,7 +472,7 @@ class _EmptyState extends ConsumerWidget {
               openAmazonSearch(ref, term, sourceScreen: 'shopping_search'),
             ),
             icon: const Icon(Icons.search, size: 18),
-            label: const Text('ابحث في أمازون'),
+            label: Text(context.l10n.affSearch),
           ),
         ],
       ),

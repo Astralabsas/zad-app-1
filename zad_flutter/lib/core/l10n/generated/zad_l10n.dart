@@ -28813,6 +28813,888 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماقدرتش أظبط المنبّه. اظبطه من تطبيق الساعة.'**
   String get alarmSetFailed;
+
+  /// No description provided for @scanOpenCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الكاميرا'**
+  String get scanOpenCamera;
+
+  /// No description provided for @scanFromGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار من الصور'**
+  String get scanFromGallery;
+
+  /// No description provided for @scanAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر تاني'**
+  String get scanAgain;
+
+  /// No description provided for @scanOtherPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار صورة تانية'**
+  String get scanOtherPhoto;
+
+  /// No description provided for @docScanRxUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أقرا الروشتة'**
+  String get docScanRxUnreadable;
+
+  /// No description provided for @docScanTableUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أقرا الجدول'**
+  String get docScanTableUnreadable;
+
+  /// No description provided for @docScanUnreadableHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر الورقة كلها قريب، من غير لمعة وفي إضاءة كويسة.'**
+  String get docScanUnreadableHint;
+
+  /// No description provided for @docScanFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أكمّل'**
+  String get docScanFailed;
+
+  /// No description provided for @docScanFailedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'النت أو السيرفر — جرب تاني كمان شوية.'**
+  String get docScanFailedHint;
+
+  /// No description provided for @docScanRxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر الروشتة'**
+  String get docScanRxTitle;
+
+  /// No description provided for @docScanTableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر جدول الحصص'**
+  String get docScanTableTitle;
+
+  /// No description provided for @docScanRxLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنقل الأدوية والجرعات زي ما هي مكتوبة، وتراجعها قبل ما تدخل الصيدلية بمواعيدها.'**
+  String get docScanRxLine;
+
+  /// No description provided for @docScanTableLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'هقرا الأيام والحصص، وتراجعها قبل ما أحفظها — وبالليل أفكّرك بشنطة بكرة.'**
+  String get docScanTableLine;
+
+  /// No description provided for @docScanReading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقرا الورقة…'**
+  String get docScanReading;
+
+  /// No description provided for @docScanRxFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقيت {n} دوا'**
+  String docScanRxFound(int n);
+
+  /// No description provided for @docScanRxNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بينقل اللي مكتوب في الروشتة بس — راجع الجرعات والمواعيد مع الصيدلي أو الدكتور.'**
+  String get docScanRxNote;
+
+  /// No description provided for @docScanRxWho.
+  ///
+  /// In ar, this message translates to:
+  /// **'الروشتة لمين؟'**
+  String get docScanRxWho;
+
+  /// No description provided for @docScanRxWhoPrinted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتوب عليها: {name} — فاضي = ليك'**
+  String docScanRxWhoPrinted(String name);
+
+  /// No description provided for @docScanRxWhoEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضي = ليك'**
+  String get docScanRxWhoEmpty;
+
+  /// No description provided for @docScanRxSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف للصيدلية ({n})'**
+  String docScanRxSave(int n);
+
+  /// No description provided for @docScanTableFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول {n} أيام'**
+  String docScanTableFound(int n);
+
+  /// No description provided for @docScanTableWho.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجدول ده لمين؟'**
+  String get docScanTableWho;
+
+  /// No description provided for @docScanTableClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصل {name}'**
+  String docScanTableClass(String name);
+
+  /// No description provided for @docScanChildName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطفل'**
+  String get docScanChildName;
+
+  /// No description provided for @docScanNameFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمه الأول'**
+  String get docScanNameFirst;
+
+  /// No description provided for @docScanTableSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ جدول {name}'**
+  String docScanTableSave(String name);
+
+  /// No description provided for @docScanRxSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضاف {n} دوا للصيدلية بمواعيدهم.'**
+  String docScanRxSaved(int n);
+
+  /// No description provided for @docScanRxNotSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'مااتضافش حاجة — راجع الصيدلية وضيف بإيدك.'**
+  String get docScanRxNotSaved;
+
+  /// No description provided for @docScanTableSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ الجدول ({n} حصة) — هفكّرك بشنطة بكرة بالليل.'**
+  String docScanTableSaved(int n);
+
+  /// No description provided for @docScanTableNotSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'مااتحفظش الجدول — جرب تاني.'**
+  String get docScanTableNotSaved;
+
+  /// No description provided for @photoScanNoItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'مالقيتش أصناف في الصورة'**
+  String get photoScanNoItems;
+
+  /// No description provided for @photoScanBoxUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أقرا العلبة'**
+  String get photoScanBoxUnreadable;
+
+  /// No description provided for @photoScanNoItemsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرّب أكتر وخلّي الأصناف والكلام اللي عليها باين، والإضاءة كويسة.'**
+  String get photoScanNoItemsHint;
+
+  /// No description provided for @photoScanBoxHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر وش العلبة اللي عليه اسم الدواء، قريب ومن غير لمعة.'**
+  String get photoScanBoxHint;
+
+  /// No description provided for @photoScanNoServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أوصل للسيرفر'**
+  String get photoScanNoServer;
+
+  /// No description provided for @photoScanNoServerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرب تاني لما النت يرجع.'**
+  String get photoScanNoServerHint;
+
+  /// No description provided for @photoScanPantryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر المخزن'**
+  String get photoScanPantryTitle;
+
+  /// No description provided for @photoScanBoxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر علبة الدواء'**
+  String get photoScanBoxTitle;
+
+  /// No description provided for @photoScanPantryLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرف أو التلاجة أو شنطة المشتريات — هقرا الأصناف وكمياتها، وأوريهالك تختار منها قبل ما تدخل المخزن.'**
+  String get photoScanPantryLine;
+
+  /// No description provided for @photoScanBoxLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'هقرا الاسم والعدد والجرعة والانتهاء، وأفتحلك فورم الإضافة متعبّي تراجعه قبل الحفظ.'**
+  String get photoScanBoxLine;
+
+  /// No description provided for @photoScanReading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقرا الصورة…'**
+  String get photoScanReading;
+
+  /// No description provided for @photoScanFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقيت {n} صنف'**
+  String photoScanFound(int n);
+
+  /// No description provided for @photoScanFoundLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل علامة أي حاجة غلط. اللي موجود هتزيد كميته، واللي في قايمة المشتريات هيتشال منها.'**
+  String get photoScanFoundLine;
+
+  /// No description provided for @photoScanSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف للمخزن ({n})'**
+  String photoScanSave(int n);
+
+  /// No description provided for @photoScanPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف مادخلتش المخزن كلها — راجع المخزن وضيف الناقص بإيدك.'**
+  String get photoScanPartial;
+
+  /// No description provided for @photoScanAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} جديد'**
+  String photoScanAdded(int n);
+
+  /// No description provided for @photoScanTopped.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} زادت كميته'**
+  String photoScanTopped(int n);
+
+  /// No description provided for @photoScanTicked.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} اتشال من المشتريات'**
+  String photoScanTicked(int n);
+
+  /// No description provided for @photoScanDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن: {what}.'**
+  String photoScanDone(String what);
+
+  /// No description provided for @docStatusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهي من {n} يوم'**
+  String docStatusExpired(int n);
+
+  /// No description provided for @docStatusToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'بينتهي النهارده'**
+  String get docStatusToday;
+
+  /// No description provided for @docStatusIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلال {n} يوم'**
+  String docStatusIn(int n);
+
+  /// No description provided for @docStatusValid.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساري'**
+  String get docStatusValid;
+
+  /// No description provided for @docExpiry.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الانتهاء'**
+  String get docExpiry;
+
+  /// No description provided for @docAddTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مستند'**
+  String get docAddTitle;
+
+  /// No description provided for @docEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المستند'**
+  String get docEditTitle;
+
+  /// No description provided for @docName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستند'**
+  String get docName;
+
+  /// No description provided for @docNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارنيه النادي'**
+  String get docNameHint;
+
+  /// No description provided for @docWhose.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمين؟'**
+  String get docWhose;
+
+  /// No description provided for @docWhoseHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضي لو بتاعك'**
+  String get docWhoseHint;
+
+  /// No description provided for @docExpiresOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'بينتهي {date}'**
+  String docExpiresOn(String date);
+
+  /// No description provided for @docMissingBoth.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم المستند واختار تاريخ انتهائه.'**
+  String get docMissingBoth;
+
+  /// No description provided for @docMissingDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار تاريخ الانتهاء.'**
+  String get docMissingDate;
+
+  /// No description provided for @maintAddTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة جهاز'**
+  String get maintAddTitle;
+
+  /// No description provided for @maintName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الجهاز'**
+  String get maintName;
+
+  /// No description provided for @maintBought.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الشراء (YYYY-MM-DD)'**
+  String get maintBought;
+
+  /// No description provided for @maintWarrantyDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ انتهاء الضمان (YYYY-MM-DD)'**
+  String get maintWarrantyDate;
+
+  /// No description provided for @maintEvery.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورة الصيانة (كل كام يوم)'**
+  String get maintEvery;
+
+  /// No description provided for @maintCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ ({currency})'**
+  String maintCost(String currency);
+
+  /// No description provided for @maintCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيف'**
+  String get maintCategory;
+
+  /// No description provided for @maintCat.
+  ///
+  /// In ar, this message translates to:
+  /// **'{cat, select, ac{تكييف} heater{سخان} washer{غسالة} car{سيارة} filter{فلتر مياه} other{عام}}'**
+  String maintCat(String cat);
+
+  /// No description provided for @techCallNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل على {phone}'**
+  String techCallNumber(String phone);
+
+  /// No description provided for @techLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أجيب القايمة'**
+  String get techLoadFailed;
+
+  /// No description provided for @techLoadFailedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من النت وافتحها تاني.'**
+  String get techLoadFailedHint;
+
+  /// No description provided for @techEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش فنيين لسه'**
+  String get techEmpty;
+
+  /// No description provided for @techEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف السباك والكهربائي اللي بتثق فيهم — وقت الطوارئ هيبقوا قدامك بنقرة من الشات.'**
+  String get techEmptyHint;
+
+  /// No description provided for @techCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بـ{name}'**
+  String techCall(String name);
+
+  /// No description provided for @techAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف فني'**
+  String get techAdd;
+
+  /// No description provided for @techSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش — يمكن الرقم ده متسجل قبل كده. جرّب تاني.'**
+  String get techSaveFailed;
+
+  /// No description provided for @techNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'فني جديد'**
+  String get techNew;
+
+  /// No description provided for @techName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get techName;
+
+  /// No description provided for @techPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم'**
+  String get techPhone;
+
+  /// No description provided for @techNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get techNote;
+
+  /// No description provided for @techNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بييجي بالليل، شاطر في السخانات…'**
+  String get techNoteHint;
+
+  /// No description provided for @techTrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'{trade, select, plumber{سباك} electrician{كهربائي} gas{فني غاز} ac{تكييف} carpenter{نجار} locksmith{كوالين ومفاتيح} appliances{أجهزة} other{تاني}}'**
+  String techTrade(String trade);
+
+  /// No description provided for @gasSafetyLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'ريحة غاز؟ اقفل المحبس وافتح الشبابيك وماتشغّلش ولا تطفّي أي كهربا — وبعدين اتصل.'**
+  String get gasSafetyLine;
+
+  /// No description provided for @docKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, passport{جواز السفر} national_id{البطاقة الشخصية} residence{الإقامة} driving_license{رخصة القيادة} vehicle_license{رخصة العربية} other{مستند تاني}}'**
+  String docKind(String kind);
+
+  /// No description provided for @bankCardAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّي زاد يقرا رسايل البنك'**
+  String get bankCardAskTitle;
+
+  /// No description provided for @bankCardAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تسمح لزاد يشوف الإشعارات، هيسجّل مصاريفك من رسايل البنك من غير ما تكتب حاجة. زاد بيقرا الإشعار بس — مش بيبعت ولا بيكتب رسايل.'**
+  String get bankCardAskBody;
+
+  /// No description provided for @bankCardOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الإعدادات'**
+  String get bankCardOpenSettings;
+
+  /// No description provided for @bankCardStalledTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بطّل يشوف رسايل البنك'**
+  String get bankCardStalledTitle;
+
+  /// No description provided for @bankCardStalledBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يومين أو أكتر ماوصلش ولا إشعار، يعني أندرويد وقّف الخدمة. اقفل السماح لزاد وافتحه تاني من الإعدادات، والمصاريف هترجع تتسجّل لوحدها.'**
+  String get bankCardStalledBody;
+
+  /// No description provided for @bankCardRecheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق تاني'**
+  String get bankCardRecheck;
+
+  /// No description provided for @bankKeepAlways.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّي زاد شغال على طول'**
+  String get bankKeepAlways;
+
+  /// No description provided for @bankKeepTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّي زاد شغال'**
+  String get bankKeepTitle;
+
+  /// No description provided for @bankGuideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل قراءة إشعارات البنك'**
+  String get bankGuideTitle;
+
+  /// No description provided for @bankGuideIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيقرا إشعار البنك عشان يسجّل مصروفك لوحده. أندرويد مابيسمحش لأي تطبيق يطلب الإذن ده، فلازم تفعّله بإيدك مرة واحدة.'**
+  String get bankGuideIntro;
+
+  /// No description provided for @bankGuideStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إذن قراءة الإشعارات واضغط على «زاد»'**
+  String get bankGuideStep1;
+
+  /// No description provided for @bankGuideStep1Restricted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو ظهرتلك رسالة «إعداد مقيَّد» أو المفتاح رمادي، دوس «حسناً» وكمّل الخطوة ٢.'**
+  String get bankGuideStep1Restricted;
+
+  /// No description provided for @bankGuideStep1Plain.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل «زاد — قراءة إشعارات البنك» وارجع هنا.'**
+  String get bankGuideStep1Plain;
+
+  /// No description provided for @bankGuideOpenAccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الإذن'**
+  String get bankGuideOpenAccess;
+
+  /// No description provided for @bankGuideStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بالإعدادات المقيدة'**
+  String get bankGuideStep2;
+
+  /// No description provided for @bankGuideStep2Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'من «معلومات التطبيق» دوس ⋮ فوق، واختار «السماح بالإعدادات المقيدة»، وأكّد برقمك السري. الخطوة دي مطلوبة لأن زاد متثبت من ملف مش من المتجر.'**
+  String get bankGuideStep2Body;
+
+  /// No description provided for @bankGuideOpenInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح معلومات التطبيق'**
+  String get bankGuideOpenInfo;
+
+  /// No description provided for @bankGuideStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للإذن وفعّله'**
+  String get bankGuideStep3;
+
+  /// No description provided for @bankGuideStep3Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح هيبقى شغال دلوقتي. فعّل «زاد — قراءة إشعارات البنك» وارجع هنا.'**
+  String get bankGuideStep3Body;
+
+  /// No description provided for @bankGuideOnlyReads.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيقرا الإشعار بس عشان يسجّل المصروف — مابيبعتش رسايل ولا بيكتب حاجة.'**
+  String get bankGuideOnlyReads;
+
+  /// No description provided for @bankGuideSketch.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسم لشاشة معلومات التطبيق، والقائمة مفتوحة من ⋮ وعليها «السماح بالإعدادات المقيدة»'**
+  String get bankGuideSketch;
+
+  /// No description provided for @bankGuideAppInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات التطبيق'**
+  String get bankGuideAppInfo;
+
+  /// No description provided for @bankGuideMenuUninstall.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التثبيت للكل'**
+  String get bankGuideMenuUninstall;
+
+  /// No description provided for @bankGuideMenuAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالإعدادات المقيدة'**
+  String get bankGuideMenuAllow;
+
+  /// No description provided for @bankBatteryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان القراءة ماتقفش لوحدها'**
+  String get bankBatteryTitle;
+
+  /// No description provided for @bankBatteryBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجهزة شاومي وأوبو وريلمي وسامسونج بتقفل التطبيقات وتسحب الإذن لتوفير البطارية. من «معلومات التطبيق ← البطارية» اختار «بدون قيود»، ولو فيه «تشغيل تلقائي» فعّله.'**
+  String get bankBatteryBody;
+
+  /// No description provided for @bankGuideDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، زاد بيقرا إشعارات البنك دلوقتي'**
+  String get bankGuideDone;
+
+  /// No description provided for @bankGuideDoneBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي خصم أو إيداع يوصلك هيتسجّل لوحده، ولو مش متأكد منه هيسألك.'**
+  String get bankGuideDoneBody;
+
+  /// No description provided for @bankGuideBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get bankGuideBack;
+
+  /// No description provided for @stuckTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار ما وصلش لزاد'**
+  String get stuckTitle;
+
+  /// No description provided for @stuckWithAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل إشعار بمبلغ {amount} ({title}) بس ما قدرناش نوصّله. أسجّله؟'**
+  String stuckWithAmount(String amount, String title);
+
+  /// No description provided for @stuckNoAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل إشعار ({title}) وما قدرناش نقرا مبلغ منه. راجعه وضيفه يدوي لو معاملة.'**
+  String stuckNoAmount(String title);
+
+  /// No description provided for @affAltTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح: بديل من أمازون'**
+  String get affAltTitle;
+
+  /// No description provided for @affClicks.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد سجّل {n} نقرة على ترشيحات أمازون'**
+  String affClicks(int n);
+
+  /// No description provided for @affStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الترشيحات'**
+  String get affStop;
+
+  /// No description provided for @affConsentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترشيحات الشراء من أمازون'**
+  String get affConsentTitle;
+
+  /// No description provided for @affConsentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيقترح عليك منتجات من أمازون تناسب احتياجاتك. قد نحصل على عمولة من المشتريات.'**
+  String get affConsentBody;
+
+  /// No description provided for @affStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الترشيحات'**
+  String get affStart;
+
+  /// No description provided for @affAmazon.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمازون'**
+  String get affAmazon;
+
+  /// No description provided for @affBuy.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترِ من أمازون'**
+  String get affBuy;
+
+  /// No description provided for @affNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه بنجهز ترشيحات لـ \"{term}\"'**
+  String affNone(String term);
+
+  /// No description provided for @affNoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على المنتج مباشرة في أمازون'**
+  String get affNoneHint;
+
+  /// No description provided for @affSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في أمازون'**
+  String get affSearch;
+
+  /// No description provided for @attCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =0{ولا محاولة} =1{محاولة واحدة} =2{محاولتين} few{{n} محاولات} other{{n} محاولة}}'**
+  String attCount(int n);
+
+  /// No description provided for @attBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك {what}'**
+  String attBalance(String what);
+
+  /// No description provided for @attTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طاقة زاد'**
+  String get attTitle;
+
+  /// No description provided for @attYouHave.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاك {what}'**
+  String attYouHave(String what);
+
+  /// No description provided for @attCostRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل مصروف أو دخل'**
+  String get attCostRecord;
+
+  /// No description provided for @attFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجاني'**
+  String get attFree;
+
+  /// No description provided for @attCostChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة شات'**
+  String get attCostChat;
+
+  /// No description provided for @attCostScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح فاتورة أو صورة'**
+  String get attCostScan;
+
+  /// No description provided for @attCostBrain.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل عميق أو خطة'**
+  String get attCostBrain;
+
+  /// No description provided for @attPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقتك {plan}'**
+  String attPlan(String plan);
+
+  /// No description provided for @attPlanRenews.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقتك {plan} — بتتجدد يوم {day}'**
+  String attPlanRenews(String day, String plan);
+
+  /// No description provided for @attFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك كامل'**
+  String get attFull;
+
+  /// No description provided for @attNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك بيرجع دلوقتي'**
+  String get attNow;
+
+  /// No description provided for @attAm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ص'**
+  String get attAm;
+
+  /// No description provided for @attPm.
+  ///
+  /// In ar, this message translates to:
+  /// **'م'**
+  String get attPm;
+
+  /// No description provided for @attBackToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيرجع {many} الساعة {time}'**
+  String attBackToday(String many, String time);
+
+  /// No description provided for @attBackTomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيرجع {many} بكرة الساعة {time}'**
+  String attBackTomorrow(String many, String time);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

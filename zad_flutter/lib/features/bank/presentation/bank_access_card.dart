@@ -41,10 +41,9 @@ class BankAccessCard extends ConsumerWidget {
       BankAccessHealth.notGranted => (
         ZadIcons.pending,
         ZadColors.mustardOchre,
-        'خلّي زاد يقرا رسايل البنك',
-        'لما تسمح لزاد يشوف الإشعارات، هيسجّل مصاريفك من رسايل البنك من غير ما '
-            'تكتب حاجة. زاد بيقرا الإشعار بس — مش بيبعت ولا بيكتب رسايل.',
-        'افتح الإعدادات',
+        context.l10n.bankCardAskTitle,
+        context.l10n.bankCardAskBody,
+        context.l10n.bankCardOpenSettings,
       ),
       // Granted and nothing yet is waiting, not a fault: nothing to open.
       BankAccessHealth.grantedButSilent => (
@@ -57,11 +56,9 @@ class BankAccessCard extends ConsumerWidget {
       BankAccessHealth.stalled => (
         ZadIcons.failed,
         ZadColors.terracottaRust,
-        'زاد بطّل يشوف رسايل البنك',
-        'من يومين أو أكتر ماوصلش ولا إشعار، يعني أندرويد وقّف الخدمة. '
-            'اقفل السماح لزاد وافتحه تاني من الإعدادات، والمصاريف هترجع '
-            'تتسجّل لوحدها.',
-        'افتح الإعدادات',
+        context.l10n.bankCardStalledTitle,
+        context.l10n.bankCardStalledBody,
+        context.l10n.bankCardOpenSettings,
       ),
       BankAccessHealth.flowing => (
         ZadIcons.synced,
@@ -137,7 +134,7 @@ class BankAccessCard extends ConsumerWidget {
               IconButton(
                 onPressed: state.checking ? null : controller.refresh,
                 icon: const Icon(ZadIcons.retry),
-                tooltip: 'تحقق تاني',
+                tooltip: context.l10n.bankCardRecheck,
               ),
             ],
           ),
@@ -150,7 +147,7 @@ class BankAccessCard extends ConsumerWidget {
             TextButton.icon(
               onPressed: () => showKeepZadRunning(context),
               icon: const Icon(ZadIcons.battery, size: 18),
-              label: const Text('خلّي زاد شغال على طول'),
+              label: Text(context.l10n.bankKeepAlways),
             ),
           ],
         ],
@@ -164,7 +161,7 @@ Future<void> showKeepZadRunning(BuildContext context) =>
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('خلّي زاد شغال')),
+          appBar: AppBar(title: Text(context.l10n.bankKeepTitle)),
           body: ListView(
             padding: const EdgeInsets.all(ZadSpacing.lg),
             children: <Widget>[ZadSlots.keepAliveGuide()],

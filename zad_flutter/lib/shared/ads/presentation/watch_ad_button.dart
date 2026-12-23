@@ -29,6 +29,7 @@ import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
+import 'package:zad/shared/quota/presentation/attempts_text.dart';
 
 /// When the balance is read again after an ad: SSV usually lands within a
 /// few seconds, sometimes later.
@@ -416,9 +417,9 @@ String rewardLabel(ZadL10n l, AdRewardPreview p) {
     if (p.rewardVoice > 1) l.rewardVoiceMany(plainDigits(p.rewardVoice)),
     if (p.rewardImages == 1) l.rewardImageOne,
     if (p.rewardImages > 1) l.rewardImageMany(plainDigits(p.rewardImages)),
-    if (p.rewardText > 0) attemptsLabel(p.rewardText),
+    if (p.rewardText > 0) attemptsLabel(l, p.rewardText),
   ];
-  return parts.isEmpty ? attemptsLabel(p.total) : parts.join(' + ');
+  return parts.isEmpty ? attemptsLabel(l, p.total) : parts.join(' + ');
 }
 
 /// «رسالة»، «رسالتين»، «٥ رسايل»، «١١ رسالة».

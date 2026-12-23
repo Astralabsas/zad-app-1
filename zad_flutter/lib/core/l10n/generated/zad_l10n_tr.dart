@@ -16618,4 +16618,588 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get alarmSetFailed => 'Alarm kurulamadı. Saat uygulamasından kurun.';
+
+  @override
+  String get scanOpenCamera => 'Kamerayı aç';
+
+  @override
+  String get scanFromGallery => 'Fotoğraflardan seç';
+
+  @override
+  String get scanAgain => 'Tekrar çek';
+
+  @override
+  String get scanOtherPhoto => 'Başka fotoğraf seç';
+
+  @override
+  String get docScanRxUnreadable => 'Reçeteyi okuyamadım';
+
+  @override
+  String get docScanTableUnreadable => 'Ders programını okuyamadım';
+
+  @override
+  String get docScanUnreadableHint => 'Sayfanın tamamını yakından, parlama olmadan ve iyi ışıkta çek.';
+
+  @override
+  String get docScanFailed => 'Tamamlayamadım';
+
+  @override
+  String get docScanFailedHint => 'Bağlantı ya da sunucu — biraz sonra tekrar dene.';
+
+  @override
+  String get docScanRxTitle => 'Reçetenin fotoğrafını çek';
+
+  @override
+  String get docScanTableTitle => 'Ders programının fotoğrafını çek';
+
+  @override
+  String get docScanRxLine => 'İlaçları ve dozları yazıldığı gibi aktarırım; saatleriyle ecza dolabına girmeden önce sen kontrol edersin.';
+
+  @override
+  String get docScanTableLine => 'Günleri ve dersleri okurum, kaydetmeden önce kontrol edersin — akşamları yarının çantasını hatırlatırım.';
+
+  @override
+  String get docScanReading => 'Sayfayı okuyorum…';
+
+  @override
+  String docScanRxFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ilaç buldum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docScanRxNote => 'Zad yalnızca reçetede yazanı aktarır — dozları ve saatleri eczacına ya da doktoruna danış.';
+
+  @override
+  String get docScanRxWho => 'Reçete kimin için?';
+
+  @override
+  String docScanRxWhoPrinted(String name) {
+    return 'Üzerinde yazan: $name — boş = sen';
+  }
+
+  @override
+  String get docScanRxWhoEmpty => 'Boş = sen';
+
+  @override
+  String docScanRxSave(int n) {
+    return 'Ecza dolabına ekle ($n)';
+  }
+
+  @override
+  String docScanTableFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n günlük program',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docScanTableWho => 'Bu program kimin?';
+
+  @override
+  String docScanTableClass(String name) {
+    return '$name sınıfı';
+  }
+
+  @override
+  String get docScanChildName => 'Çocuğun adı';
+
+  @override
+  String get docScanNameFirst => 'Önce adını yaz';
+
+  @override
+  String docScanTableSave(String name) {
+    return '$name için programı kaydet';
+  }
+
+  @override
+  String docScanRxSaved(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ilaç saatleriyle ecza dolabına eklendi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docScanRxNotSaved => 'Hiçbir şey eklenmedi — ecza dolabına bakıp elle ekle.';
+
+  @override
+  String docScanTableSaved(int n) {
+    return 'Program kaydedildi ($n ders) — akşamları yarının çantasını hatırlatırım.';
+  }
+
+  @override
+  String get docScanTableNotSaved => 'Program kaydedilmedi — tekrar dene.';
+
+  @override
+  String get photoScanNoItems => 'Fotoğrafta ürün bulamadım';
+
+  @override
+  String get photoScanBoxUnreadable => 'Kutuyu okuyamadım';
+
+  @override
+  String get photoScanNoItemsHint => 'Yaklaş; ürünler ve üzerlerindeki yazılar görünsün, ışık iyi olsun.';
+
+  @override
+  String get photoScanBoxHint => 'İlacın adının yazdığı yüzü yakından ve parlama olmadan çek.';
+
+  @override
+  String get photoScanNoServer => 'Sunucuya ulaşamadım';
+
+  @override
+  String get photoScanNoServerHint => 'İnternet gelince tekrar dene.';
+
+  @override
+  String get photoScanPantryTitle => 'Kilerin fotoğrafını çek';
+
+  @override
+  String get photoScanBoxTitle => 'İlaç kutusunun fotoğrafını çek';
+
+  @override
+  String get photoScanPantryLine => 'Raf, buzdolabı ya da alışveriş poşetleri — ürünleri ve miktarları okurum, kilere girmeden önce sen seçersin.';
+
+  @override
+  String get photoScanBoxLine => 'Adı, adedi, dozu ve son kullanma tarihini okurum; formu dolu açarım, kaydetmeden önce kontrol edersin.';
+
+  @override
+  String get photoScanReading => 'Fotoğrafı okuyorum…';
+
+  @override
+  String photoScanFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ürün buldum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoScanFoundLine => 'Yanlış olanın işaretini kaldır. Evde olanın miktarı artar, alışveriş listesindekiler listeden çıkar.';
+
+  @override
+  String photoScanSave(int n) {
+    return 'Kilere ekle ($n)';
+  }
+
+  @override
+  String get photoScanPartial => 'Ürünlerin hepsi kilere girmedi — kilere bakıp eksikleri elle ekle.';
+
+  @override
+  String photoScanAdded(int n) {
+    return '$n yeni';
+  }
+
+  @override
+  String photoScanTopped(int n) {
+    return '$n ürünün miktarı arttı';
+  }
+
+  @override
+  String photoScanTicked(int n) {
+    return '$n ürün listeden çıktı';
+  }
+
+  @override
+  String photoScanDone(String what) {
+    return 'Kiler: $what.';
+  }
+
+  @override
+  String docStatusExpired(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n gün önce doldu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docStatusToday => 'Bugün doluyor';
+
+  @override
+  String docStatusIn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n gün içinde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docStatusValid => 'Geçerli';
+
+  @override
+  String get docExpiry => 'Son geçerlilik tarihi';
+
+  @override
+  String get docAddTitle => 'Belge ekle';
+
+  @override
+  String get docEditTitle => 'Belgeyi düzenle';
+
+  @override
+  String get docName => 'Belge adı';
+
+  @override
+  String get docNameHint => 'Kulüp kartı';
+
+  @override
+  String get docWhose => 'Kimin?';
+
+  @override
+  String get docWhoseHint => 'Seninse boş bırak';
+
+  @override
+  String docExpiresOn(String date) {
+    return 'Bitiş: $date';
+  }
+
+  @override
+  String get docMissingBoth => 'Belgenin adını yaz ve bitiş tarihini seç.';
+
+  @override
+  String get docMissingDate => 'Bitiş tarihini seç.';
+
+  @override
+  String get maintAddTitle => 'Cihaz ekle';
+
+  @override
+  String get maintName => 'Cihaz adı';
+
+  @override
+  String get maintBought => 'Satın alma tarihi (YYYY-MM-DD)';
+
+  @override
+  String get maintWarrantyDate => 'Garanti bitişi (YYYY-MM-DD)';
+
+  @override
+  String get maintEvery => 'Bakım aralığı (gün)';
+
+  @override
+  String maintCost(String currency) {
+    return 'Tutar ($currency)';
+  }
+
+  @override
+  String get maintCategory => 'Kategori';
+
+  @override
+  String maintCat(String cat) {
+    String _temp0 = intl.Intl.selectLogic(
+      cat,
+      {
+        'ac': 'Klima',
+        'heater': 'Şofben',
+        'washer': 'Çamaşır makinesi',
+        'car': 'Araba',
+        'filter': 'Su filtresi',
+        'other': 'Genel',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String techCallNumber(String phone) {
+    return '$phone numarasını ara';
+  }
+
+  @override
+  String get techLoadFailed => 'Listeyi getiremedim';
+
+  @override
+  String get techLoadFailedHint => 'Bağlantını kontrol edip yeniden aç.';
+
+  @override
+  String get techEmpty => 'Henüz usta yok';
+
+  @override
+  String get techEmptyHint => 'Güvendiğin tesisatçıyı ve elektrikçiyi ekle — acil durumda sohbetten tek dokunuşla ulaşırsın.';
+
+  @override
+  String techCall(String name) {
+    return '$name kişisini ara';
+  }
+
+  @override
+  String get techAdd => 'Usta ekle';
+
+  @override
+  String get techSaveFailed => 'Kaydedilmedi — bu numara zaten kayıtlı olabilir. Tekrar dene.';
+
+  @override
+  String get techNew => 'Yeni usta';
+
+  @override
+  String get techName => 'Ad';
+
+  @override
+  String get techPhone => 'Telefon';
+
+  @override
+  String get techNote => 'Not (isteğe bağlı)';
+
+  @override
+  String get techNoteHint => 'Akşamları gelir, şofbenden iyi anlar…';
+
+  @override
+  String techTrade(String trade) {
+    String _temp0 = intl.Intl.selectLogic(
+      trade,
+      {
+        'plumber': 'Tesisatçı',
+        'electrician': 'Elektrikçi',
+        'gas': 'Doğalgaz ustası',
+        'ac': 'Klima',
+        'carpenter': 'Marangoz',
+        'locksmith': 'Çilingir',
+        'appliances': 'Beyaz eşya',
+        'other': 'Diğer',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gasSafetyLine => 'Gaz kokusu mu var? Vanayı kapat, pencereleri aç, hiçbir elektriği açıp kapatma — sonra ara.';
+
+  @override
+  String docKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'passport': 'Pasaport',
+        'national_id': 'Kimlik kartı',
+        'residence': 'Oturma izni',
+        'driving_license': 'Sürücü belgesi',
+        'vehicle_license': 'Araç ruhsatı',
+        'other': 'Başka belge',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bankCardAskTitle => 'Zad banka mesajlarını okusun';
+
+  @override
+  String get bankCardAskBody => 'Zad bildirimleri görebilince harcamalarını banka mesajlarından kendisi kaydeder. Zad yalnızca bildirimi okur — mesaj göndermez, yazmaz.';
+
+  @override
+  String get bankCardOpenSettings => 'Ayarları aç';
+
+  @override
+  String get bankCardStalledTitle => 'Zad artık banka mesajlarını görmüyor';
+
+  @override
+  String get bankCardStalledBody => 'İki gün ya da daha uzun süredir bildirim gelmedi; Android hizmeti durdurmuş. Ayarlardan Zad iznini kapatıp yeniden aç, harcamalar yine kendiliğinden kaydedilir.';
+
+  @override
+  String get bankCardRecheck => 'Tekrar kontrol et';
+
+  @override
+  String get bankKeepAlways => 'Zad hep çalışsın';
+
+  @override
+  String get bankKeepTitle => 'Zad çalışır kalsın';
+
+  @override
+  String get bankGuideTitle => 'Banka bildirimlerini okumayı aç';
+
+  @override
+  String get bankGuideIntro => 'Zad harcamanı kendiliğinden kaydetmek için banka bildirimini okur. Android hiçbir uygulamanın bu izni istemesine izin vermez; bir kez elle açman gerekir.';
+
+  @override
+  String get bankGuideStep1 => 'Bildirim erişimini aç ve \"Zad\"a dokun';
+
+  @override
+  String get bankGuideStep1Restricted => '\"Kısıtlanmış ayar\" yazısı çıkarsa ya da anahtar griyse \"Tamam\"a dokun ve 2. adıma geç.';
+
+  @override
+  String get bankGuideStep1Plain => 'Listede Zad iznini aç ve buraya dön.';
+
+  @override
+  String get bankGuideOpenAccess => 'İzni aç';
+
+  @override
+  String get bankGuideStep2 => 'Kısıtlanmış ayarlara izin ver';
+
+  @override
+  String get bankGuideStep2Body => '\"Uygulama bilgileri\"nde üstteki ⋮ simgesine dokun, \"Kısıtlanmış ayarlara izin ver\"i seç ve PIN ile onayla. Zad mağazadan değil dosyadan kurulduğu için bu adım gerekli.';
+
+  @override
+  String get bankGuideOpenInfo => 'Uygulama bilgilerini aç';
+
+  @override
+  String get bankGuideStep3 => 'İzne dönüp aç';
+
+  @override
+  String get bankGuideStep3Body => 'Anahtar artık çalışır. Listede Zad iznini aç ve buraya dön.';
+
+  @override
+  String get bankGuideOnlyReads => 'Zad yalnızca harcamayı kaydetmek için bildirimi okur — mesaj göndermez, bir şey yazmaz.';
+
+  @override
+  String get bankGuideSketch => 'Uygulama bilgileri ekranının çizimi; ⋮ menüsü açık, \"Kısıtlanmış ayarlara izin ver\" görünüyor';
+
+  @override
+  String get bankGuideAppInfo => 'Uygulama bilgileri';
+
+  @override
+  String get bankGuideMenuUninstall => 'Tüm kullanıcılar için kaldır';
+
+  @override
+  String get bankGuideMenuAllow => 'Kısıtlanmış ayarlara izin ver';
+
+  @override
+  String get bankBatteryTitle => 'Okuma kendiliğinden durmasın diye';
+
+  @override
+  String get bankBatteryBody => 'Xiaomi, Oppo, Realme ve Samsung telefonlar pil için uygulamaları kapatıp izni geri alır. \"Uygulama bilgileri > Pil\"de \"Kısıtlanmamış\"ı seç, \"Otomatik başlatma\" varsa aç.';
+
+  @override
+  String get bankGuideDone => 'Tamam, Zad artık banka bildirimlerini okuyor';
+
+  @override
+  String get bankGuideDoneBody => 'Her harcama ya da yatan para kendiliğinden kaydedilir; emin olmazsa Zad sorar.';
+
+  @override
+  String get bankGuideBack => 'Geri';
+
+  @override
+  String get stuckTitle => 'Bir bildirim Zad\'a ulaşmadı';
+
+  @override
+  String stuckWithAmount(String amount, String title) {
+    return '$amount tutarında bir bildirim ($title) geldi ama iletilemedi. Kaydedeyim mi?';
+  }
+
+  @override
+  String stuckNoAmount(String title) {
+    return 'Bir bildirim ($title) geldi ama tutarı okunamadı. Bak, işlemse elle ekle.';
+  }
+
+  @override
+  String get affAltTitle => 'Öneri: Amazon\'dan bir alternatif';
+
+  @override
+  String affClicks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Zad, Amazon önerilerinde $n dokunuş saydı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get affStop => 'Önerileri kapat';
+
+  @override
+  String get affConsentTitle => 'Amazon\'dan alışveriş önerileri';
+
+  @override
+  String get affConsentBody => 'Zad ihtiyaçlarına uyan Amazon ürünlerini önerir. Satın alımlardan komisyon kazanabiliriz.';
+
+  @override
+  String get affStart => 'Önerileri aç';
+
+  @override
+  String get affAmazon => 'Amazon';
+
+  @override
+  String get affBuy => 'Amazon\'dan al';
+
+  @override
+  String affNone(String term) {
+    return '\"$term\" için öneriler hazırlanıyor';
+  }
+
+  @override
+  String get affNoneHint => 'Ürünü doğrudan Amazon\'da ara';
+
+  @override
+  String get affSearch => 'Amazon\'da ara';
+
+  @override
+  String attCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attBalance(String what) {
+    return 'Kalan: $what';
+  }
+
+  @override
+  String get attTitle => 'Zad enerjisi';
+
+  @override
+  String attYouHave(String what) {
+    return '$what kaldı';
+  }
+
+  @override
+  String get attCostRecord => 'Gider ya da gelir kaydı';
+
+  @override
+  String get attFree => 'Ücretsiz';
+
+  @override
+  String get attCostChat => 'Sohbet mesajı';
+
+  @override
+  String get attCostScan => 'Fiş ya da fotoğraf tarama';
+
+  @override
+  String get attCostBrain => 'Derin analiz ya da plan';
+
+  @override
+  String attPlan(String plan) {
+    return 'Planın: $plan';
+  }
+
+  @override
+  String attPlanRenews(String day, String plan) {
+    return 'Planın: $plan — $day tarihinde yenilenir';
+  }
+
+  @override
+  String get attFull => 'Hakların dolu';
+
+  @override
+  String get attNow => 'Hakların şimdi yenileniyor';
+
+  @override
+  String get attAm => 'ÖÖ';
+
+  @override
+  String get attPm => 'ÖS';
+
+  @override
+  String attBackToday(String many, String time) {
+    return '$many hak saat $time yenilenir';
+  }
+
+  @override
+  String attBackTomorrow(String many, String time) {
+    return '$many hak yarın saat $time yenilenir';
+  }
 }

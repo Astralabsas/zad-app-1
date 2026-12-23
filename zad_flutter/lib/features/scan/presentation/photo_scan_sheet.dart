@@ -107,11 +107,12 @@ class PhotoScanSheet extends ConsumerWidget {
           ScanStage.ready when !isPantry => const _Working(),
           ScanStage.unreadable => _Retry(
             kind: kind,
-            title: isPantry ? 'مالقيتش أصناف في الصورة' : 'مقدرتش أقرا العلبة',
+            title: isPantry
+                ? context.l10n.photoScanNoItems
+                : context.l10n.photoScanBoxUnreadable,
             message: isPantry
-                ? 'قرّب أكتر وخلّي الأصناف والكلام اللي عليها باين، والإضاءة '
-                      'كويسة.'
-                : 'صوّر وش العلبة اللي عليه اسم الدواء، قريب ومن غير لمعة.',
+                ? context.l10n.photoScanNoItemsHint
+                : context.l10n.photoScanBoxHint,
             tone: ZadEmptyTone.waiting,
           ),
           ScanStage.failed => Column(
@@ -120,10 +121,10 @@ class PhotoScanSheet extends ConsumerWidget {
               _Retry(
                 kind: kind,
                 title: refusal == null
-                    ? 'مقدرتش أوصل للسيرفر'
+                    ? context.l10n.photoScanNoServer
                     : refusalTitle(context.l10n, refusal),
                 message: refusal == null
-                    ? 'جرب تاني لما النت يرجع.'
+                    ? context.l10n.photoScanNoServerHint
                     : refusalMessage(context.l10n, refusal),
                 tone: refusal != null
                     ? ZadEmptyTone.waiting
@@ -182,25 +183,25 @@ class _Pick extends ConsumerWidget {
               isPantry ? ZadIconArt.pantry : ZadIconArt.pill,
               size: 64,
             ),
-            title: isPantry ? 'صوّر المخزن' : 'صوّر علبة الدواء',
+            title: isPantry
+                ? context.l10n.photoScanPantryTitle
+                : context.l10n.photoScanBoxTitle,
             line: isPantry
-                ? 'الرف أو التلاجة أو شنطة المشتريات — هقرا الأصناف وكمياتها، '
-                      'وأوريهالك تختار منها قبل ما تدخل المخزن.'
-                : 'هقرا الاسم والعدد والجرعة والانتهاء، وأفتحلك فورم الإضافة '
-                      'متعبّي تراجعه قبل الحفظ.',
+                ? context.l10n.photoScanPantryLine
+                : context.l10n.photoScanBoxLine,
           ),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton.icon(
           onPressed: () => controller.scan(kind, ReceiptImageSource.camera),
           icon: const Icon(ZadIcons.scan),
-          label: const Text('افتح الكاميرا'),
+          label: Text(context.l10n.scanOpenCamera),
         ),
         const SizedBox(height: ZadSpacing.md),
         OutlinedButton.icon(
           onPressed: () => controller.scan(kind, ReceiptImageSource.gallery),
           icon: const Icon(ZadIcons.inventory),
-          label: const Text('اختار من الصور'),
+          label: Text(context.l10n.scanFromGallery),
         ),
       ],
     );
@@ -216,7 +217,7 @@ class _Working extends StatelessWidget {
     children: <Widget>[
       ZadArtLoading(art: ZadArt.icon(ZadIconArt.camera, size: 64)),
       Text(
-        'بقرا الصورة…',
+        context.l10n.photoScanReading,
         style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
       ),
       const SizedBox(height: ZadSpacing.lg),
@@ -266,12 +267,12 @@ class _Retry extends ConsumerWidget {
           onPressed: () => ref
               .read(photoScanControllerProvider.notifier)
               .scan(kind, ReceiptImageSource.camera),
-          child: const Text('صوّر تاني'),
+          child: Text(context.l10n.scanAgain),
         ),
         const SizedBox(height: ZadSpacing.sm),
         TextButton(
           onPressed: ref.read(photoScanControllerProvider.notifier).reset,
-          child: const Text('اختار صورة تانية'),
+          child: Text(context.l10n.scanOtherPhoto),
         ),
       ],
     );
@@ -297,10 +298,8 @@ class _PantryReading extends ConsumerWidget {
         Center(
           child: ZadSheetHero(
             art: ZadArt.icon(ZadIconArt.pantry, size: 64),
-            title: 'لقيت ${view.items.length} صنف',
-            line:
-                'شيل علامة أي حاجة غلط. اللي موجود هتزيد كميته، واللي في قايمة '
-                'المشتريات هيتشال منها.',
+            title: context.l10n.photoScanFound(view.items.length),
+            line: context.l10n.photoScanFoundLine,
           ),
         ),
         const SizedBox(height: ZadSpacing.md),
@@ -345,24 +344,26 @@ class _PantryReading extends ConsumerWidget {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text('ضيف للمخزن ($count)'),
+              : Text(context.l10n.photoScanSave(count)),
         ),
         const SizedBox(height: ZadSpacing.sm),
         TextButton(
           onPressed: busy ? null : controller.reset,
-          child: const Text('صوّر تاني'),
+          child: Text(context.l10n.scanAgain),
         ),
       ],
     );
   }
 
   Future<void> _save(BuildContext context, Future<bool> Function() save) async {
+    final l = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final navigator = Navigator.of(context);
     final container = ProviderScope.containerOf(context, listen: false);
     final saved = await save();
     // Said on the screen underneath, which outlives this sheet.
     final said = pantryPhotoMessage(
+      l,
       container.read(photoScanControllerProvider).lastIntake,
     );
     if (said != null) messenger?.showSnackBar(SnackBar(content: Text(said)));
@@ -372,16 +373,16 @@ class _PantryReading extends ConsumerWidget {
 }
 
 /// What a pantry photo did, in one line.
-String? pantryPhotoMessage(PantryIntakeResult? intake) {
+String? pantryPhotoMessage(ZadL10n l, PantryIntakeResult? intake) {
   if (intake == null) return null;
   if (intake.failed) {
-    return 'الأصناف مادخلتش المخزن كلها — راجع المخزن وضيف الناقص بإيدك.';
+    return l.photoScanPartial;
   }
   final parts = <String>[
-    if (intake.added > 0) '${intake.added} جديد',
-    if (intake.toppedUp > 0) '${intake.toppedUp} زادت كميته',
-    if (intake.ticked > 0) '${intake.ticked} اتشال من المشتريات',
+    if (intake.added > 0) l.photoScanAdded(intake.added),
+    if (intake.toppedUp > 0) l.photoScanTopped(intake.toppedUp),
+    if (intake.ticked > 0) l.photoScanTicked(intake.ticked),
   ];
   if (parts.isEmpty) return null;
-  return 'المخزن: ${parts.join('، ')}.';
+  return l.photoScanDone(parts.join(l.listSeparator));
 }

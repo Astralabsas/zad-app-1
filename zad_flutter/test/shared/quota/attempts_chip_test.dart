@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
@@ -11,6 +12,7 @@ import 'package:zad/shared/quota/data/attempts_remote.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
+import 'package:zad/shared/quota/presentation/attempts_text.dart';
 
 class _FakeRemote implements AttemptsRemote {
   new(this.balance);
@@ -58,6 +60,8 @@ Widget _host(_FakeRemote remote, {bool ads = false}) => ProviderScope(
   ),
 );
 
+final ZadL10n _l = lookupZadL10n(const Locale('ar'));
+
 void main() {
   setUpAll(tz_data.initializeTimeZones);
 
@@ -75,7 +79,7 @@ void main() {
       expect(b.perCycle, 1000);
       expect(b.nextRefillAt, DateTime.utc(2026, 11, 12, 10));
       expect(b.isFree, isFalse);
-      expect(b.planName, 'بلس');
+      expect(planName(_l, b.tier), _l.paywallPlusTitle);
     });
 
     test('reads the share earned from ads; a server without it says 0', () {
@@ -111,35 +115,41 @@ void main() {
   });
 
   test('the noun agrees with the count, like the server says it', () {
-    expect(attemptsLabel(0), 'ولا محاولة');
-    expect(attemptsLabel(1), 'محاولة واحدة');
-    expect(attemptsLabel(2), 'محاولتين');
-    expect(attemptsLabel(3), '3 محاولات');
-    expect(attemptsLabel(11), '11 محاولة');
-    expect(attemptsLabel(2500), '2500 محاولة');
+    expect(attemptsLabel(_l, 0), 'ولا محاولة');
+    expect(attemptsLabel(_l, 1), 'محاولة واحدة');
+    expect(attemptsLabel(_l, 2), 'محاولتين');
+    expect(attemptsLabel(_l, 3), '3 محاولات');
+    expect(attemptsLabel(_l, 11), '11 محاولة');
+    expect(attemptsLabel(_l, 2500), '2500 محاولة');
   });
 
   group('refillLine, on the account clock', () {
     final now = DateTime.utc(2026, 10, 12, 10); // 13:00 in Cairo
     test('later today', () {
       // 15:30 UTC = 18:30 Cairo.
-      expect(refillLine(_free(), now, 'Africa/Cairo'), 'بيرجع 5 الساعة 6:30 م');
+      expect(
+        refillLine(_l, _free(), now, 'Africa/Cairo'),
+        'بيرجع 5 الساعة 6:30 م',
+      );
     });
     test('after midnight says tomorrow', () {
       final b = _free(next: DateTime.utc(2026, 10, 12, 22, 5)); // 01:05 Cairo
-      expect(refillLine(b, now, 'Africa/Cairo'), 'بيرجع 5 بكرة الساعة 1:05 ص');
+      expect(
+        refillLine(_l, b, now, 'Africa/Cairo'),
+        'بيرجع 5 بكرة الساعة 1:05 ص',
+      );
     });
     test('a full balance waits for nothing', () {
-      expect(refillLine(_free(left: 5), now, 'Africa/Cairo'), 'رصيدك كامل');
+      expect(refillLine(_l, _free(left: 5), now, 'Africa/Cairo'), 'رصيدك كامل');
       expect(
-        refillLine(_free(left: 13, adLeft: 8), now, 'Africa/Cairo'),
+        refillLine(_l, _free(left: 13, adLeft: 8), now, 'Africa/Cairo'),
         'رصيدك كامل',
       );
     });
     test('attempts from ads do not hide a refill still to come', () {
       // 11 left, 8 of them from ads: 3 of the free 5, so the refill adds 2.
       expect(
-        refillLine(_free(left: 11, adLeft: 8), now, 'Africa/Cairo'),
+        refillLine(_l, _free(left: 11, adLeft: 8), now, 'Africa/Cairo'),
         'بيرجع 5 الساعة 6:30 م',
       );
     });
@@ -151,7 +161,7 @@ void main() {
         nextRefillAt: null,
         adsEnabled: false,
       );
-      expect(refillLine(plan, now, 'Africa/Cairo'), 'باقتك الأساسية');
+      expect(refillLine(_l, plan, now, 'Africa/Cairo'), 'باقتك الأساسية');
       final dated = AttemptsBalance(
         tier: 'starter',
         left: 120,
@@ -160,7 +170,7 @@ void main() {
         adsEnabled: false,
       );
       expect(
-        refillLine(dated, now, 'Africa/Cairo'),
+        refillLine(_l, dated, now, 'Africa/Cairo'),
         'باقتك الأساسية — بتتجدد يوم 12 نوفمبر',
       );
     });

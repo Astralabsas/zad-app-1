@@ -44,15 +44,22 @@ Future<void> showMaintenanceScreen(BuildContext context) =>
       MaterialPageRoute<void>(builder: (_) => const MaintenanceScreen()),
     );
 
-/// Kotlin's category chips — stored as written, so they stay Arabic.
-const List<String> _categories = <String>[
-  'عام',
-  'تكييف',
-  'سخان',
-  'غسالة',
-  'سيارة',
-  'فلتر مياه',
-];
+/// Kotlin's category chips: what is stored, and the key it is shown by.
+// l10n: data-begin
+const Map<String, String> _categoryKeys = <String, String>{
+  'عام': 'other',
+  'تكييف': 'ac',
+  'سخان': 'heater',
+  'غسالة': 'washer',
+  'سيارة': 'car',
+  'فلتر مياه': 'filter',
+};
+// l10n: data-end
+
+String _categoryText(ZadL10n l, String stored) {
+  final key = _categoryKeys[stored];
+  return key == null ? stored : l.maintCat(key);
+}
 
 const Color _warning = Color(0xFFD97706);
 
@@ -65,7 +72,8 @@ class _Item {
 
   String get id => '${row['id']}';
   String get name => (row['name'] as String?) ?? '';
-  String get category => (row['category'] as String?) ?? 'عام';
+  String get category =>
+      (row['category'] as String?) ?? _categoryKeys.keys.first;
   int? get interval => (row['service_interval_days'] as num?)?.toInt();
 
   static DateTime? _date(Object? v) {
@@ -514,7 +522,7 @@ class MaintenanceWorld extends StatelessWidget {
         ? l.maintWarrantyEnded
         : warranty != null
         ? l.maintWarrantyIn(warranty)
-        : item.category;
+        : _categoryText(l, item.category);
     double? progress;
     if (service != null && interval != null && interval > 0) {
       progress = service < 0 ? 1 : 1 - service / interval;
@@ -600,7 +608,7 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
   final TextEditingController _warranty = TextEditingController();
   final TextEditingController _interval = TextEditingController();
   final TextEditingController _cost = TextEditingController();
-  String _category = _categories.first;
+  String _category = _categoryKeys.keys.first;
 
   @override
   void dispose() {
@@ -627,7 +635,7 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
         InputDecoration(labelText: label, border: const OutlineInputBorder());
     return AlertDialog(
       title: Text(
-        'إضافة جهاز',
+        context.l10n.maintAddTitle,
         style: ZadType.titleLarge.copyWith(fontWeight: FontWeight.w700),
       ),
       content: SingleChildScrollView(
@@ -635,18 +643,21 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            TextField(controller: _name, decoration: deco('اسم الجهاز')),
+            TextField(
+              controller: _name,
+              decoration: deco(context.l10n.maintName),
+            ),
             const SizedBox(height: ZadSpacing.md),
             TextField(
               controller: _purchase,
               keyboardType: TextInputType.datetime,
-              decoration: deco('تاريخ الشراء (YYYY-MM-DD)'),
+              decoration: deco(context.l10n.maintBought),
             ),
             const SizedBox(height: ZadSpacing.md),
             TextField(
               controller: _warranty,
               keyboardType: TextInputType.datetime,
-              decoration: deco('تاريخ انتهاء الضمان (YYYY-MM-DD)'),
+              decoration: deco(context.l10n.maintWarrantyDate),
             ),
             const SizedBox(height: ZadSpacing.md),
             TextField(
@@ -655,7 +666,7 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
               inputFormatters: <TextInputFormatter>[
                 FilteringTextInputFormatter.digitsOnly,
               ],
-              decoration: deco('دورة الصيانة (كل كام يوم)'),
+              decoration: deco(context.l10n.maintEvery),
             ),
             const SizedBox(height: ZadSpacing.md),
             TextField(
@@ -663,11 +674,11 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: deco('المبلغ ($currency)'),
+              decoration: deco(context.l10n.maintCost(currency)),
             ),
             const SizedBox(height: ZadSpacing.md),
             Text(
-              'التصنيف',
+              context.l10n.maintCategory,
               style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
             ),
             const SizedBox(height: ZadSpacing.xs),
@@ -675,11 +686,11 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
               spacing: 6,
               runSpacing: ZadSpacing.xs,
               children: <Widget>[
-                for (final c in _categories)
+                for (final c in _categoryKeys.keys)
                   FilterChip(
                     selected: _category == c,
                     onSelected: (_) => setState(() => _category = c),
-                    label: Text(c),
+                    label: Text(_categoryText(context.l10n, c)),
                   ),
               ],
             ),
@@ -689,7 +700,7 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(shape: const StadiumBorder()),
@@ -704,7 +715,7 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
               'estimated_cost': double.tryParse(_cost.text) ?? 0,
             });
           },
-          child: const Text('حفظ'),
+          child: Text(context.l10n.commonSave),
         ),
       ],
     );

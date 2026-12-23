@@ -16620,4 +16620,597 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get alarmSetFailed => 'Could not set the alarm. Set it from your clock app.';
+
+  @override
+  String get scanOpenCamera => 'Open the camera';
+
+  @override
+  String get scanFromGallery => 'Choose from photos';
+
+  @override
+  String get scanAgain => 'Take another photo';
+
+  @override
+  String get scanOtherPhoto => 'Choose another photo';
+
+  @override
+  String get docScanRxUnreadable => 'I couldn\'t read the prescription';
+
+  @override
+  String get docScanTableUnreadable => 'I couldn\'t read the timetable';
+
+  @override
+  String get docScanUnreadableHint => 'Photograph the whole page up close, with no glare and in good light.';
+
+  @override
+  String get docScanFailed => 'I couldn\'t finish';
+
+  @override
+  String get docScanFailedHint => 'The connection or the server — try again in a little while.';
+
+  @override
+  String get docScanRxTitle => 'Photograph the prescription';
+
+  @override
+  String get docScanTableTitle => 'Photograph the timetable';
+
+  @override
+  String get docScanRxLine => 'I\'ll copy the medicines and doses exactly as written, and you check them before they go into the pharmacy with their times.';
+
+  @override
+  String get docScanTableLine => 'I\'ll read the days and lessons, and you check them before I save — then each evening I remind you about tomorrow\'s bag.';
+
+  @override
+  String get docScanReading => 'Reading the page…';
+
+  @override
+  String docScanRxFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Found $n medicines',
+      one: 'Found 1 medicine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docScanRxNote => 'Zad only copies what the prescription says — check the doses and times with your pharmacist or doctor.';
+
+  @override
+  String get docScanRxWho => 'Who is the prescription for?';
+
+  @override
+  String docScanRxWhoPrinted(String name) {
+    return 'It says: $name — empty = you';
+  }
+
+  @override
+  String get docScanRxWhoEmpty => 'Empty = you';
+
+  @override
+  String docScanRxSave(int n) {
+    return 'Add to the pharmacy ($n)';
+  }
+
+  @override
+  String docScanTableFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'A $n-day timetable',
+      one: 'A 1-day timetable',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docScanTableWho => 'Whose timetable is this?';
+
+  @override
+  String docScanTableClass(String name) {
+    return 'Class $name';
+  }
+
+  @override
+  String get docScanChildName => 'The child\'s name';
+
+  @override
+  String get docScanNameFirst => 'Write the name first';
+
+  @override
+  String docScanTableSave(String name) {
+    return 'Save $name\'s timetable';
+  }
+
+  @override
+  String docScanRxSaved(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n medicines went into the pharmacy with their times.',
+      one: '1 medicine went into the pharmacy with its times.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docScanRxNotSaved => 'Nothing was added — check the pharmacy and add it by hand.';
+
+  @override
+  String docScanTableSaved(int n) {
+    return 'Timetable saved ($n lessons) — I\'ll remind you about tomorrow\'s bag in the evening.';
+  }
+
+  @override
+  String get docScanTableNotSaved => 'The timetable was not saved — try again.';
+
+  @override
+  String get photoScanNoItems => 'I found no items in the photo';
+
+  @override
+  String get photoScanBoxUnreadable => 'I couldn\'t read the box';
+
+  @override
+  String get photoScanNoItemsHint => 'Get closer, with the items and their labels in view and good light.';
+
+  @override
+  String get photoScanBoxHint => 'Photograph the side with the medicine\'s name, up close and with no glare.';
+
+  @override
+  String get photoScanNoServer => 'I couldn\'t reach the server';
+
+  @override
+  String get photoScanNoServerHint => 'Try again when you\'re back online.';
+
+  @override
+  String get photoScanPantryTitle => 'Photograph the pantry';
+
+  @override
+  String get photoScanBoxTitle => 'Photograph the medicine box';
+
+  @override
+  String get photoScanPantryLine => 'The shelf, the fridge or the shopping bags — I\'ll read the items and amounts, and you choose before they go into the pantry.';
+
+  @override
+  String get photoScanBoxLine => 'I\'ll read the name, count, dose and expiry, and open the form filled in for you to check before saving.';
+
+  @override
+  String get photoScanReading => 'Reading the photo…';
+
+  @override
+  String photoScanFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Found $n items',
+      one: 'Found 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get photoScanFoundLine => 'Untick anything wrong. What you already have goes up, and what\'s on the shopping list comes off it.';
+
+  @override
+  String photoScanSave(int n) {
+    return 'Add to the pantry ($n)';
+  }
+
+  @override
+  String get photoScanPartial => 'Not every item went into the pantry — check it and add what is missing by hand.';
+
+  @override
+  String photoScanAdded(int n) {
+    return '$n new';
+  }
+
+  @override
+  String photoScanTopped(int n) {
+    return '$n topped up';
+  }
+
+  @override
+  String photoScanTicked(int n) {
+    return '$n off the shopping list';
+  }
+
+  @override
+  String photoScanDone(String what) {
+    return 'Pantry: $what.';
+  }
+
+  @override
+  String docStatusExpired(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Expired $n days ago',
+      one: 'Expired 1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docStatusToday => 'Expires today';
+
+  @override
+  String docStatusIn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'In $n days',
+      one: 'In 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get docStatusValid => 'Valid';
+
+  @override
+  String get docExpiry => 'Expiry date';
+
+  @override
+  String get docAddTitle => 'Add a document';
+
+  @override
+  String get docEditTitle => 'Edit the document';
+
+  @override
+  String get docName => 'Document name';
+
+  @override
+  String get docNameHint => 'Club card';
+
+  @override
+  String get docWhose => 'Whose is it?';
+
+  @override
+  String get docWhoseHint => 'Empty if it is yours';
+
+  @override
+  String docExpiresOn(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get docMissingBoth => 'Write the document name and pick its expiry date.';
+
+  @override
+  String get docMissingDate => 'Pick the expiry date.';
+
+  @override
+  String get maintAddTitle => 'Add an appliance';
+
+  @override
+  String get maintName => 'Appliance name';
+
+  @override
+  String get maintBought => 'Bought on (YYYY-MM-DD)';
+
+  @override
+  String get maintWarrantyDate => 'Warranty ends (YYYY-MM-DD)';
+
+  @override
+  String get maintEvery => 'Service every (days)';
+
+  @override
+  String maintCost(String currency) {
+    return 'Amount ($currency)';
+  }
+
+  @override
+  String get maintCategory => 'Category';
+
+  @override
+  String maintCat(String cat) {
+    String _temp0 = intl.Intl.selectLogic(
+      cat,
+      {
+        'ac': 'Air conditioner',
+        'heater': 'Water heater',
+        'washer': 'Washing machine',
+        'car': 'Car',
+        'filter': 'Water filter',
+        'other': 'General',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String techCallNumber(String phone) {
+    return 'Call $phone';
+  }
+
+  @override
+  String get techLoadFailed => 'I couldn\'t load the list';
+
+  @override
+  String get techLoadFailedHint => 'Check your connection and open it again.';
+
+  @override
+  String get techEmpty => 'No technicians yet';
+
+  @override
+  String get techEmptyHint => 'Add the plumber and electrician you trust — in an emergency they are one tap away from the chat.';
+
+  @override
+  String techCall(String name) {
+    return 'Call $name';
+  }
+
+  @override
+  String get techAdd => 'Add a technician';
+
+  @override
+  String get techSaveFailed => 'Not saved — this number may already be on the list. Try again.';
+
+  @override
+  String get techNew => 'New technician';
+
+  @override
+  String get techName => 'Name';
+
+  @override
+  String get techPhone => 'Phone number';
+
+  @override
+  String get techNote => 'Note (optional)';
+
+  @override
+  String get techNoteHint => 'Comes in the evening, good with water heaters…';
+
+  @override
+  String techTrade(String trade) {
+    String _temp0 = intl.Intl.selectLogic(
+      trade,
+      {
+        'plumber': 'Plumber',
+        'electrician': 'Electrician',
+        'gas': 'Gas technician',
+        'ac': 'Air conditioning',
+        'carpenter': 'Carpenter',
+        'locksmith': 'Locksmith',
+        'appliances': 'Appliances',
+        'other': 'Other',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gasSafetyLine => 'Smell gas? Close the valve, open the windows and do not switch any electricity on or off — then call.';
+
+  @override
+  String docKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'passport': 'Passport',
+        'national_id': 'National ID',
+        'residence': 'Residence permit',
+        'driving_license': 'Driving licence',
+        'vehicle_license': 'Car licence',
+        'other': 'Another document',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bankCardAskTitle => 'Let Zad read bank messages';
+
+  @override
+  String get bankCardAskBody => 'Once you let Zad see notifications, it logs your spending from bank messages without you typing. Zad only reads the notification — it never sends or writes messages.';
+
+  @override
+  String get bankCardOpenSettings => 'Open settings';
+
+  @override
+  String get bankCardStalledTitle => 'Zad stopped seeing bank messages';
+
+  @override
+  String get bankCardStalledBody => 'No notification has arrived for two days or more, so Android stopped the service. Switch Zad off and on again in settings, and spending will log itself again.';
+
+  @override
+  String get bankCardRecheck => 'Check again';
+
+  @override
+  String get bankKeepAlways => 'Keep Zad running';
+
+  @override
+  String get bankKeepTitle => 'Keep Zad running';
+
+  @override
+  String get bankGuideTitle => 'Turn on bank notification reading';
+
+  @override
+  String get bankGuideIntro => 'Zad reads the bank notification to log your spending by itself. Android lets no app ask for this permission, so you turn it on by hand, once.';
+
+  @override
+  String get bankGuideStep1 => 'Open notification access and tap \"Zad\"';
+
+  @override
+  String get bankGuideStep1Restricted => 'If you see \"Restricted setting\" or the switch is grey, tap \"OK\" and go on to step 2.';
+
+  @override
+  String get bankGuideStep1Plain => 'Switch on Zad in the list, then come back here.';
+
+  @override
+  String get bankGuideOpenAccess => 'Open the permission';
+
+  @override
+  String get bankGuideStep2 => 'Allow restricted settings';
+
+  @override
+  String get bankGuideStep2Body => 'In \"App info\" tap ⋮ at the top, choose \"Allow restricted settings\" and confirm with your PIN. This step is needed because Zad was installed from a file, not the store.';
+
+  @override
+  String get bankGuideOpenInfo => 'Open app info';
+
+  @override
+  String get bankGuideStep3 => 'Go back to the permission and switch it on';
+
+  @override
+  String get bankGuideStep3Body => 'The switch works now. Switch on Zad in the list, then come back here.';
+
+  @override
+  String get bankGuideOnlyReads => 'Zad only reads the notification to log the expense — it sends and writes nothing.';
+
+  @override
+  String get bankGuideSketch => 'A drawing of the app info screen with the ⋮ menu open on \"Allow restricted settings\"';
+
+  @override
+  String get bankGuideAppInfo => 'App info';
+
+  @override
+  String get bankGuideMenuUninstall => 'Uninstall for all users';
+
+  @override
+  String get bankGuideMenuAllow => 'Allow restricted settings';
+
+  @override
+  String get bankBatteryTitle => 'So reading does not stop by itself';
+
+  @override
+  String get bankBatteryBody => 'Xiaomi, Oppo, Realme and Samsung phones close apps and take the permission back to save battery. In \"App info > Battery\" choose \"Unrestricted\", and switch on \"Autostart\" if it is there.';
+
+  @override
+  String get bankGuideDone => 'Done, Zad reads bank notifications now';
+
+  @override
+  String get bankGuideDoneBody => 'Every charge or deposit is logged by itself, and Zad asks when it is not sure.';
+
+  @override
+  String get bankGuideBack => 'Back';
+
+  @override
+  String get stuckTitle => 'A notification did not reach Zad';
+
+  @override
+  String stuckWithAmount(String amount, String title) {
+    return 'A notification for $amount ($title) arrived but could not be delivered. Record it?';
+  }
+
+  @override
+  String stuckNoAmount(String title) {
+    return 'A notification ($title) arrived with no amount we could read. Check it and add it by hand if it is a transaction.';
+  }
+
+  @override
+  String get affAltTitle => 'Suggestion: an alternative from Amazon';
+
+  @override
+  String affClicks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Zad counted $n taps on Amazon suggestions',
+      one: 'Zad counted 1 tap on Amazon suggestions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get affStop => 'Turn suggestions off';
+
+  @override
+  String get affConsentTitle => 'Shopping suggestions from Amazon';
+
+  @override
+  String get affConsentBody => 'Zad suggests Amazon products that fit your needs. We may earn a commission from purchases.';
+
+  @override
+  String get affStart => 'Turn suggestions on';
+
+  @override
+  String get affAmazon => 'Amazon';
+
+  @override
+  String get affBuy => 'Buy on Amazon';
+
+  @override
+  String affNone(String term) {
+    return 'Still preparing suggestions for \"$term\"';
+  }
+
+  @override
+  String get affNoneHint => 'Look for the product directly on Amazon';
+
+  @override
+  String get affSearch => 'Search on Amazon';
+
+  @override
+  String attCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tries',
+      one: '1 try',
+      zero: 'no tries',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attBalance(String what) {
+    return 'Your balance: $what';
+  }
+
+  @override
+  String get attTitle => 'Zad energy';
+
+  @override
+  String attYouHave(String what) {
+    return 'You have $what';
+  }
+
+  @override
+  String get attCostRecord => 'Recording an expense or income';
+
+  @override
+  String get attFree => 'Free';
+
+  @override
+  String get attCostChat => 'A chat message';
+
+  @override
+  String get attCostScan => 'Scanning a receipt or photo';
+
+  @override
+  String get attCostBrain => 'A deep analysis or a plan';
+
+  @override
+  String attPlan(String plan) {
+    return 'Your plan: $plan';
+  }
+
+  @override
+  String attPlanRenews(String day, String plan) {
+    return 'Your plan: $plan — renews on $day';
+  }
+
+  @override
+  String get attFull => 'Your balance is full';
+
+  @override
+  String get attNow => 'Your balance is coming back now';
+
+  @override
+  String get attAm => 'AM';
+
+  @override
+  String get attPm => 'PM';
+
+  @override
+  String attBackToday(String many, String time) {
+    return '$many back at $time';
+  }
+
+  @override
+  String attBackTomorrow(String many, String time) {
+    return '$many back tomorrow at $time';
+  }
 }

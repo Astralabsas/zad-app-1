@@ -16630,6 +16630,559 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get alarmSetFailed => 'ماقدرتش أظبط المنبّه. اظبطه من تطبيق الساعة.';
+
+  @override
+  String get scanOpenCamera => 'افتح الكاميرا';
+
+  @override
+  String get scanFromGallery => 'اختار من الصور';
+
+  @override
+  String get scanAgain => 'صوّر تاني';
+
+  @override
+  String get scanOtherPhoto => 'اختار صورة تانية';
+
+  @override
+  String get docScanRxUnreadable => 'مقدرتش أقرا الروشتة';
+
+  @override
+  String get docScanTableUnreadable => 'مقدرتش أقرا الجدول';
+
+  @override
+  String get docScanUnreadableHint => 'صوّر الورقة كلها قريب، من غير لمعة وفي إضاءة كويسة.';
+
+  @override
+  String get docScanFailed => 'مقدرتش أكمّل';
+
+  @override
+  String get docScanFailedHint => 'النت أو السيرفر — جرب تاني كمان شوية.';
+
+  @override
+  String get docScanRxTitle => 'صوّر الروشتة';
+
+  @override
+  String get docScanTableTitle => 'صوّر جدول الحصص';
+
+  @override
+  String get docScanRxLine => 'هنقل الأدوية والجرعات زي ما هي مكتوبة، وتراجعها قبل ما تدخل الصيدلية بمواعيدها.';
+
+  @override
+  String get docScanTableLine => 'هقرا الأيام والحصص، وتراجعها قبل ما أحفظها — وبالليل أفكّرك بشنطة بكرة.';
+
+  @override
+  String get docScanReading => 'بقرا الورقة…';
+
+  @override
+  String docScanRxFound(int n) {
+    return 'لقيت $n دوا';
+  }
+
+  @override
+  String get docScanRxNote => 'زاد بينقل اللي مكتوب في الروشتة بس — راجع الجرعات والمواعيد مع الصيدلي أو الدكتور.';
+
+  @override
+  String get docScanRxWho => 'الروشتة لمين؟';
+
+  @override
+  String docScanRxWhoPrinted(String name) {
+    return 'مكتوب عليها: $name — فاضي = ليك';
+  }
+
+  @override
+  String get docScanRxWhoEmpty => 'فاضي = ليك';
+
+  @override
+  String docScanRxSave(int n) {
+    return 'ضيف للصيدلية ($n)';
+  }
+
+  @override
+  String docScanTableFound(int n) {
+    return 'جدول $n أيام';
+  }
+
+  @override
+  String get docScanTableWho => 'الجدول ده لمين؟';
+
+  @override
+  String docScanTableClass(String name) {
+    return 'فصل $name';
+  }
+
+  @override
+  String get docScanChildName => 'اسم الطفل';
+
+  @override
+  String get docScanNameFirst => 'اكتب اسمه الأول';
+
+  @override
+  String docScanTableSave(String name) {
+    return 'احفظ جدول $name';
+  }
+
+  @override
+  String docScanRxSaved(int n) {
+    return 'اتضاف $n دوا للصيدلية بمواعيدهم.';
+  }
+
+  @override
+  String get docScanRxNotSaved => 'مااتضافش حاجة — راجع الصيدلية وضيف بإيدك.';
+
+  @override
+  String docScanTableSaved(int n) {
+    return 'اتحفظ الجدول ($n حصة) — هفكّرك بشنطة بكرة بالليل.';
+  }
+
+  @override
+  String get docScanTableNotSaved => 'مااتحفظش الجدول — جرب تاني.';
+
+  @override
+  String get photoScanNoItems => 'مالقيتش أصناف في الصورة';
+
+  @override
+  String get photoScanBoxUnreadable => 'مقدرتش أقرا العلبة';
+
+  @override
+  String get photoScanNoItemsHint => 'قرّب أكتر وخلّي الأصناف والكلام اللي عليها باين، والإضاءة كويسة.';
+
+  @override
+  String get photoScanBoxHint => 'صوّر وش العلبة اللي عليه اسم الدواء، قريب ومن غير لمعة.';
+
+  @override
+  String get photoScanNoServer => 'مقدرتش أوصل للسيرفر';
+
+  @override
+  String get photoScanNoServerHint => 'جرب تاني لما النت يرجع.';
+
+  @override
+  String get photoScanPantryTitle => 'صوّر المخزن';
+
+  @override
+  String get photoScanBoxTitle => 'صوّر علبة الدواء';
+
+  @override
+  String get photoScanPantryLine => 'الرف أو التلاجة أو شنطة المشتريات — هقرا الأصناف وكمياتها، وأوريهالك تختار منها قبل ما تدخل المخزن.';
+
+  @override
+  String get photoScanBoxLine => 'هقرا الاسم والعدد والجرعة والانتهاء، وأفتحلك فورم الإضافة متعبّي تراجعه قبل الحفظ.';
+
+  @override
+  String get photoScanReading => 'بقرا الصورة…';
+
+  @override
+  String photoScanFound(int n) {
+    return 'لقيت $n صنف';
+  }
+
+  @override
+  String get photoScanFoundLine => 'شيل علامة أي حاجة غلط. اللي موجود هتزيد كميته، واللي في قايمة المشتريات هيتشال منها.';
+
+  @override
+  String photoScanSave(int n) {
+    return 'ضيف للمخزن ($n)';
+  }
+
+  @override
+  String get photoScanPartial => 'الأصناف مادخلتش المخزن كلها — راجع المخزن وضيف الناقص بإيدك.';
+
+  @override
+  String photoScanAdded(int n) {
+    return '$n جديد';
+  }
+
+  @override
+  String photoScanTopped(int n) {
+    return '$n زادت كميته';
+  }
+
+  @override
+  String photoScanTicked(int n) {
+    return '$n اتشال من المشتريات';
+  }
+
+  @override
+  String photoScanDone(String what) {
+    return 'المخزن: $what.';
+  }
+
+  @override
+  String docStatusExpired(int n) {
+    return 'منتهي من $n يوم';
+  }
+
+  @override
+  String get docStatusToday => 'بينتهي النهارده';
+
+  @override
+  String docStatusIn(int n) {
+    return 'خلال $n يوم';
+  }
+
+  @override
+  String get docStatusValid => 'ساري';
+
+  @override
+  String get docExpiry => 'تاريخ الانتهاء';
+
+  @override
+  String get docAddTitle => 'إضافة مستند';
+
+  @override
+  String get docEditTitle => 'تعديل المستند';
+
+  @override
+  String get docName => 'اسم المستند';
+
+  @override
+  String get docNameHint => 'كارنيه النادي';
+
+  @override
+  String get docWhose => 'لمين؟';
+
+  @override
+  String get docWhoseHint => 'فاضي لو بتاعك';
+
+  @override
+  String docExpiresOn(String date) {
+    return 'بينتهي $date';
+  }
+
+  @override
+  String get docMissingBoth => 'اكتب اسم المستند واختار تاريخ انتهائه.';
+
+  @override
+  String get docMissingDate => 'اختار تاريخ الانتهاء.';
+
+  @override
+  String get maintAddTitle => 'إضافة جهاز';
+
+  @override
+  String get maintName => 'اسم الجهاز';
+
+  @override
+  String get maintBought => 'تاريخ الشراء (YYYY-MM-DD)';
+
+  @override
+  String get maintWarrantyDate => 'تاريخ انتهاء الضمان (YYYY-MM-DD)';
+
+  @override
+  String get maintEvery => 'دورة الصيانة (كل كام يوم)';
+
+  @override
+  String maintCost(String currency) {
+    return 'المبلغ ($currency)';
+  }
+
+  @override
+  String get maintCategory => 'التصنيف';
+
+  @override
+  String maintCat(String cat) {
+    String _temp0 = intl.Intl.selectLogic(
+      cat,
+      {
+        'ac': 'تكييف',
+        'heater': 'سخان',
+        'washer': 'غسالة',
+        'car': 'سيارة',
+        'filter': 'فلتر مياه',
+        'other': 'عام',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String techCallNumber(String phone) {
+    return 'اتصل على $phone';
+  }
+
+  @override
+  String get techLoadFailed => 'مقدرتش أجيب القايمة';
+
+  @override
+  String get techLoadFailedHint => 'اتأكد من النت وافتحها تاني.';
+
+  @override
+  String get techEmpty => 'مفيش فنيين لسه';
+
+  @override
+  String get techEmptyHint => 'ضيف السباك والكهربائي اللي بتثق فيهم — وقت الطوارئ هيبقوا قدامك بنقرة من الشات.';
+
+  @override
+  String techCall(String name) {
+    return 'اتصل بـ$name';
+  }
+
+  @override
+  String get techAdd => 'ضيف فني';
+
+  @override
+  String get techSaveFailed => 'ماتسجلش — يمكن الرقم ده متسجل قبل كده. جرّب تاني.';
+
+  @override
+  String get techNew => 'فني جديد';
+
+  @override
+  String get techName => 'الاسم';
+
+  @override
+  String get techPhone => 'الرقم';
+
+  @override
+  String get techNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get techNoteHint => 'بييجي بالليل، شاطر في السخانات…';
+
+  @override
+  String techTrade(String trade) {
+    String _temp0 = intl.Intl.selectLogic(
+      trade,
+      {
+        'plumber': 'سباك',
+        'electrician': 'كهربائي',
+        'gas': 'فني غاز',
+        'ac': 'تكييف',
+        'carpenter': 'نجار',
+        'locksmith': 'كوالين ومفاتيح',
+        'appliances': 'أجهزة',
+        'other': 'تاني',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gasSafetyLine => 'ريحة غاز؟ اقفل المحبس وافتح الشبابيك وماتشغّلش ولا تطفّي أي كهربا — وبعدين اتصل.';
+
+  @override
+  String docKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'passport': 'جواز السفر',
+        'national_id': 'البطاقة الشخصية',
+        'residence': 'الإقامة',
+        'driving_license': 'رخصة القيادة',
+        'vehicle_license': 'رخصة العربية',
+        'other': 'مستند تاني',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bankCardAskTitle => 'خلّي زاد يقرا رسايل البنك';
+
+  @override
+  String get bankCardAskBody => 'لما تسمح لزاد يشوف الإشعارات، هيسجّل مصاريفك من رسايل البنك من غير ما تكتب حاجة. زاد بيقرا الإشعار بس — مش بيبعت ولا بيكتب رسايل.';
+
+  @override
+  String get bankCardOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get bankCardStalledTitle => 'زاد بطّل يشوف رسايل البنك';
+
+  @override
+  String get bankCardStalledBody => 'من يومين أو أكتر ماوصلش ولا إشعار، يعني أندرويد وقّف الخدمة. اقفل السماح لزاد وافتحه تاني من الإعدادات، والمصاريف هترجع تتسجّل لوحدها.';
+
+  @override
+  String get bankCardRecheck => 'تحقق تاني';
+
+  @override
+  String get bankKeepAlways => 'خلّي زاد شغال على طول';
+
+  @override
+  String get bankKeepTitle => 'خلّي زاد شغال';
+
+  @override
+  String get bankGuideTitle => 'تفعيل قراءة إشعارات البنك';
+
+  @override
+  String get bankGuideIntro => 'زاد بيقرا إشعار البنك عشان يسجّل مصروفك لوحده. أندرويد مابيسمحش لأي تطبيق يطلب الإذن ده، فلازم تفعّله بإيدك مرة واحدة.';
+
+  @override
+  String get bankGuideStep1 => 'افتح إذن قراءة الإشعارات واضغط على «زاد»';
+
+  @override
+  String get bankGuideStep1Restricted => 'لو ظهرتلك رسالة «إعداد مقيَّد» أو المفتاح رمادي، دوس «حسناً» وكمّل الخطوة ٢.';
+
+  @override
+  String get bankGuideStep1Plain => 'فعّل «زاد — قراءة إشعارات البنك» وارجع هنا.';
+
+  @override
+  String get bankGuideOpenAccess => 'افتح الإذن';
+
+  @override
+  String get bankGuideStep2 => 'اسمح بالإعدادات المقيدة';
+
+  @override
+  String get bankGuideStep2Body => 'من «معلومات التطبيق» دوس ⋮ فوق، واختار «السماح بالإعدادات المقيدة»، وأكّد برقمك السري. الخطوة دي مطلوبة لأن زاد متثبت من ملف مش من المتجر.';
+
+  @override
+  String get bankGuideOpenInfo => 'افتح معلومات التطبيق';
+
+  @override
+  String get bankGuideStep3 => 'ارجع للإذن وفعّله';
+
+  @override
+  String get bankGuideStep3Body => 'المفتاح هيبقى شغال دلوقتي. فعّل «زاد — قراءة إشعارات البنك» وارجع هنا.';
+
+  @override
+  String get bankGuideOnlyReads => 'زاد بيقرا الإشعار بس عشان يسجّل المصروف — مابيبعتش رسايل ولا بيكتب حاجة.';
+
+  @override
+  String get bankGuideSketch => 'رسم لشاشة معلومات التطبيق، والقائمة مفتوحة من ⋮ وعليها «السماح بالإعدادات المقيدة»';
+
+  @override
+  String get bankGuideAppInfo => 'معلومات التطبيق';
+
+  @override
+  String get bankGuideMenuUninstall => 'إلغاء التثبيت للكل';
+
+  @override
+  String get bankGuideMenuAllow => 'السماح بالإعدادات المقيدة';
+
+  @override
+  String get bankBatteryTitle => 'عشان القراءة ماتقفش لوحدها';
+
+  @override
+  String get bankBatteryBody => 'أجهزة شاومي وأوبو وريلمي وسامسونج بتقفل التطبيقات وتسحب الإذن لتوفير البطارية. من «معلومات التطبيق ← البطارية» اختار «بدون قيود»، ولو فيه «تشغيل تلقائي» فعّله.';
+
+  @override
+  String get bankGuideDone => 'تمام، زاد بيقرا إشعارات البنك دلوقتي';
+
+  @override
+  String get bankGuideDoneBody => 'أي خصم أو إيداع يوصلك هيتسجّل لوحده، ولو مش متأكد منه هيسألك.';
+
+  @override
+  String get bankGuideBack => 'رجوع';
+
+  @override
+  String get stuckTitle => 'إشعار ما وصلش لزاد';
+
+  @override
+  String stuckWithAmount(String amount, String title) {
+    return 'وصل إشعار بمبلغ $amount ($title) بس ما قدرناش نوصّله. أسجّله؟';
+  }
+
+  @override
+  String stuckNoAmount(String title) {
+    return 'وصل إشعار ($title) وما قدرناش نقرا مبلغ منه. راجعه وضيفه يدوي لو معاملة.';
+  }
+
+  @override
+  String get affAltTitle => 'اقتراح: بديل من أمازون';
+
+  @override
+  String affClicks(int n) {
+    return 'زاد سجّل $n نقرة على ترشيحات أمازون';
+  }
+
+  @override
+  String get affStop => 'إيقاف الترشيحات';
+
+  @override
+  String get affConsentTitle => 'ترشيحات الشراء من أمازون';
+
+  @override
+  String get affConsentBody => 'زاد بيقترح عليك منتجات من أمازون تناسب احتياجاتك. قد نحصل على عمولة من المشتريات.';
+
+  @override
+  String get affStart => 'تفعيل الترشيحات';
+
+  @override
+  String get affAmazon => 'أمازون';
+
+  @override
+  String get affBuy => 'اشترِ من أمازون';
+
+  @override
+  String affNone(String term) {
+    return 'لسه بنجهز ترشيحات لـ \"$term\"';
+  }
+
+  @override
+  String get affNoneHint => 'دوّر على المنتج مباشرة في أمازون';
+
+  @override
+  String get affSearch => 'ابحث في أمازون';
+
+  @override
+  String attCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n محاولة',
+      few: '$n محاولات',
+      two: 'محاولتين',
+      one: 'محاولة واحدة',
+      zero: 'ولا محاولة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String attBalance(String what) {
+    return 'رصيدك $what';
+  }
+
+  @override
+  String get attTitle => 'طاقة زاد';
+
+  @override
+  String attYouHave(String what) {
+    return 'معاك $what';
+  }
+
+  @override
+  String get attCostRecord => 'تسجيل مصروف أو دخل';
+
+  @override
+  String get attFree => 'مجاني';
+
+  @override
+  String get attCostChat => 'رسالة شات';
+
+  @override
+  String get attCostScan => 'مسح فاتورة أو صورة';
+
+  @override
+  String get attCostBrain => 'تحليل عميق أو خطة';
+
+  @override
+  String attPlan(String plan) {
+    return 'باقتك $plan';
+  }
+
+  @override
+  String attPlanRenews(String day, String plan) {
+    return 'باقتك $plan — بتتجدد يوم $day';
+  }
+
+  @override
+  String get attFull => 'رصيدك كامل';
+
+  @override
+  String get attNow => 'رصيدك بيرجع دلوقتي';
+
+  @override
+  String get attAm => 'ص';
+
+  @override
+  String get attPm => 'م';
+
+  @override
+  String attBackToday(String many, String time) {
+    return 'بيرجع $many الساعة $time';
+  }
+
+  @override
+  String attBackTomorrow(String many, String time) {
+    return 'بيرجع $many بكرة الساعة $time';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -24297,4 +24850,281 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get alarmSetFailed => 'ما قدرت أضبط المنبّه. اضبطه من تطبيق الساعة.';
+
+  @override
+  String get scanAgain => 'صوّر مرة ثانية';
+
+  @override
+  String get scanOtherPhoto => 'اختر صورة ثانية';
+
+  @override
+  String get docScanRxUnreadable => 'ما قدرت أقرا الوصفة';
+
+  @override
+  String get docScanTableUnreadable => 'ما قدرت أقرا الجدول';
+
+  @override
+  String get docScanUnreadableHint => 'صوّر الورقة كاملة من قريب، بدون لمعة وفي إضاءة زينة.';
+
+  @override
+  String get docScanFailed => 'ما قدرت أكمّل';
+
+  @override
+  String get docScanFailedHint => 'النت أو السيرفر — جرّب مرة ثانية بعد قليل.';
+
+  @override
+  String get docScanRxTitle => 'صوّر الوصفة';
+
+  @override
+  String get docScanRxLine => 'بنقل الأدوية والجرعات مثل ما هي مكتوبة، وتراجعها قبل ما تدخل الصيدلية بمواعيدها.';
+
+  @override
+  String get docScanTableLine => 'بقرا الأيام والحصص، وتراجعها قبل ما أحفظها — وبالليل أذكّرك بشنطة بكرة.';
+
+  @override
+  String get docScanRxNote => 'زاد ينقل المكتوب في الوصفة فقط — راجع الجرعات والمواعيد مع الصيدلي أو الدكتور.';
+
+  @override
+  String get docScanRxWho => 'الوصفة لمن؟';
+
+  @override
+  String docScanRxWhoPrinted(String name) {
+    return 'مكتوب عليها: $name — فاضي = لك';
+  }
+
+  @override
+  String get docScanRxWhoEmpty => 'فاضي = لك';
+
+  @override
+  String get docScanTableWho => 'هذا الجدول لمن؟';
+
+  @override
+  String docScanRxSaved(int n) {
+    return 'انضاف $n دوا للصيدلية بمواعيدها.';
+  }
+
+  @override
+  String get docScanRxNotSaved => 'ما انضاف شي — راجع الصيدلية وأضفها بنفسك.';
+
+  @override
+  String docScanTableSaved(int n) {
+    return 'انحفظ الجدول ($n حصة) — بذكّرك بشنطة بكرة بالليل.';
+  }
+
+  @override
+  String get docScanTableNotSaved => 'ما انحفظ الجدول — جرّب مرة ثانية.';
+
+  @override
+  String get photoScanNoItems => 'ما لقيت أصناف في الصورة';
+
+  @override
+  String get photoScanBoxUnreadable => 'ما قدرت أقرا العلبة';
+
+  @override
+  String get photoScanNoItemsHint => 'قرّب أكثر وخلّ الأصناف والكلام اللي عليها واضح، والإضاءة زينة.';
+
+  @override
+  String get photoScanBoxHint => 'صوّر وجه العلبة اللي عليه اسم الدواء، من قريب وبدون لمعة.';
+
+  @override
+  String get photoScanNoServer => 'ما قدرت أوصل للسيرفر';
+
+  @override
+  String get photoScanNoServerHint => 'جرّب مرة ثانية لما يرجع النت.';
+
+  @override
+  String get photoScanPantryLine => 'الرف أو الثلاجة أو أكياس المشتريات — بقرا الأصناف وكمياتها، وأوريك إياها تختار منها قبل ما تدخل المخزن.';
+
+  @override
+  String get photoScanBoxLine => 'بقرا الاسم والعدد والجرعة والانتهاء، وأفتح لك نموذج الإضافة معبّى تراجعه قبل الحفظ.';
+
+  @override
+  String get photoScanFoundLine => 'شيل علامة أي شي غلط. الموجود تزيد كميته، واللي في قائمة المشتريات ينشال منها.';
+
+  @override
+  String get photoScanPartial => 'ما دخلت كل الأصناف المخزن — راجع المخزن وأضف الناقص بنفسك.';
+
+  @override
+  String photoScanTicked(int n) {
+    return '$n انشال من المشتريات';
+  }
+
+  @override
+  String get docStatusToday => 'ينتهي اليوم';
+
+  @override
+  String get docNameHint => 'بطاقة النادي';
+
+  @override
+  String get docWhose => 'لمن؟';
+
+  @override
+  String get docWhoseHint => 'فاضي لو لك';
+
+  @override
+  String docExpiresOn(String date) {
+    return 'ينتهي $date';
+  }
+
+  @override
+  String get docMissingBoth => 'اكتب اسم المستند واختر تاريخ انتهائه.';
+
+  @override
+  String get docMissingDate => 'اختر تاريخ الانتهاء.';
+
+  @override
+  String get maintEvery => 'دورة الصيانة (كل كم يوم)';
+
+  @override
+  String get techLoadFailed => 'ما قدرت أجيب القائمة';
+
+  @override
+  String get techLoadFailedHint => 'تأكد من النت وافتحها مرة ثانية.';
+
+  @override
+  String get techEmpty => 'ما فيه فنيين للحين';
+
+  @override
+  String get techEmptyHint => 'أضف السباك والكهربائي اللي تثق فيهم — وقت الطوارئ يكونون قدامك بضغطة من المحادثة.';
+
+  @override
+  String get techAdd => 'أضف فني';
+
+  @override
+  String get techSaveFailed => 'ما انحفظ — يمكن الرقم مسجل من قبل. جرّب مرة ثانية.';
+
+  @override
+  String get techNoteHint => 'يجي بالليل، شاطر في السخانات…';
+
+  @override
+  String techTrade(String trade) {
+    String _temp0 = intl.Intl.selectLogic(
+      trade,
+      {
+        'plumber': 'سباك',
+        'electrician': 'كهربائي',
+        'gas': 'فني غاز',
+        'ac': 'تكييف',
+        'carpenter': 'نجار',
+        'locksmith': 'أقفال ومفاتيح',
+        'appliances': 'أجهزة',
+        'other': 'غيره',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gasSafetyLine => 'ريحة غاز؟ أقفل المحبس وافتح الشبابيك ولا تشغّل ولا تطفّي أي كهرباء — وبعدها اتصل.';
+
+  @override
+  String docKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'passport': 'جواز السفر',
+        'national_id': 'الهوية الوطنية',
+        'residence': 'الإقامة',
+        'driving_license': 'رخصة القيادة',
+        'vehicle_license': 'رخصة السيارة',
+        'other': 'مستند ثاني',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bankCardAskTitle => 'خلّ زاد يقرا رسائل البنك';
+
+  @override
+  String get bankCardAskBody => 'لما تسمح لزاد يشوف الإشعارات، يسجّل مصاريفك من رسائل البنك بدون ما تكتب شي. زاد يقرا الإشعار فقط — ما يرسل ولا يكتب رسائل.';
+
+  @override
+  String get bankCardStalledTitle => 'زاد ما عاد يشوف رسائل البنك';
+
+  @override
+  String get bankCardStalledBody => 'من يومين أو أكثر ما وصل ولا إشعار، يعني أندرويد وقّف الخدمة. أقفل السماح لزاد وافتحه مرة ثانية من الإعدادات، وترجع المصاريف تتسجّل لحالها.';
+
+  @override
+  String get bankCardRecheck => 'تحقق مرة ثانية';
+
+  @override
+  String get bankKeepAlways => 'خلّ زاد شغال دايم';
+
+  @override
+  String get bankKeepTitle => 'خلّ زاد شغال';
+
+  @override
+  String get bankGuideIntro => 'زاد يقرا إشعار البنك عشان يسجّل مصروفك لحاله. أندرويد ما يسمح لأي تطبيق يطلب هذا الإذن، فلازم تفعّله بنفسك مرة واحدة.';
+
+  @override
+  String get bankGuideStep1Restricted => 'لو طلعت لك رسالة «إعداد مقيَّد» أو المفتاح رمادي، اضغط «حسناً» وكمّل الخطوة ٢.';
+
+  @override
+  String get bankGuideStep2Body => 'من «معلومات التطبيق» اضغط ⋮ فوق، واختر «السماح بالإعدادات المقيدة»، وأكّد برقمك السري. هذي الخطوة مطلوبة لأن زاد متثبت من ملف وليس من المتجر.';
+
+  @override
+  String get bankGuideStep3Body => 'المفتاح يشتغل الحين. فعّل «زاد — قراءة إشعارات البنك» وارجع هنا.';
+
+  @override
+  String get bankGuideOnlyReads => 'زاد يقرا الإشعار فقط عشان يسجّل المصروف — ما يرسل رسائل ولا يكتب شي.';
+
+  @override
+  String get bankBatteryTitle => 'عشان القراءة ما توقف لحالها';
+
+  @override
+  String get bankBatteryBody => 'أجهزة شاومي وأوبو وريلمي وسامسونج تقفل التطبيقات وتسحب الإذن لتوفير البطارية. من «معلومات التطبيق ← البطارية» اختر «بدون قيود»، ولو فيه «تشغيل تلقائي» فعّله.';
+
+  @override
+  String get bankGuideDone => 'تمام، زاد يقرا إشعارات البنك الحين';
+
+  @override
+  String get bankGuideDoneBody => 'أي خصم أو إيداع يوصلك يتسجّل لحاله، ولو ما كان متأكد يسألك.';
+
+  @override
+  String get stuckTitle => 'إشعار ما وصل لزاد';
+
+  @override
+  String stuckWithAmount(String amount, String title) {
+    return 'وصل إشعار بمبلغ $amount ($title) بس ما قدرنا نوصّله. أسجّله؟';
+  }
+
+  @override
+  String stuckNoAmount(String title) {
+    return 'وصل إشعار ($title) وما قدرنا نقرا منه مبلغ. راجعه وأضفه يدوي لو كان معاملة.';
+  }
+
+  @override
+  String get affConsentBody => 'زاد يقترح عليك منتجات من أمازون تناسب احتياجاتك. قد نحصل على عمولة من المشتريات.';
+
+  @override
+  String affNone(String term) {
+    return 'نجهّز لك ترشيحات لـ \"$term\"';
+  }
+
+  @override
+  String get affNoneHint => 'ابحث عن المنتج مباشرة في أمازون';
+
+  @override
+  String attYouHave(String what) {
+    return 'معك $what';
+  }
+
+  @override
+  String attPlanRenews(String day, String plan) {
+    return 'باقتك $plan — تتجدد يوم $day';
+  }
+
+  @override
+  String get attNow => 'رصيدك يرجع الحين';
+
+  @override
+  String attBackToday(String many, String time) {
+    return 'يرجع $many الساعة $time';
+  }
+
+  @override
+  String attBackTomorrow(String many, String time) {
+    return 'يرجع $many بكرة الساعة $time';
+  }
 }
