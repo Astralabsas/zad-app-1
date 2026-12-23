@@ -36,6 +36,7 @@ import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/prices/domain/prices.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -449,9 +450,12 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
                   : CompanionState.idle,
             ),
             onRefresh: controller.refresh,
-            headerAction: ZadHeaderAction(
-              tooltip: l.pricesReportNew,
-              onPressed: widget.onReportPrice,
+            bottomBar: ZadPageActions(
+              add: (
+                label: l.commonAdd,
+                hint: l.pricesReportNew,
+                onTap: widget.onReportPrice,
+              ),
             ),
             slivers: <Widget>[
               SliverPadding(

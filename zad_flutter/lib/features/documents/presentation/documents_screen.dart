@@ -31,6 +31,7 @@ import 'package:zad/shared/documents/presentation/document_kind_label.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -288,7 +289,9 @@ class DocumentsWorld extends StatelessWidget {
         scene: (loop) => DocumentsWorldScene(loop, urgent: due > 0),
         zado: const ZadWorldZado(left: 30, top: 50, state: CompanionState.idle),
         onRefresh: onRefresh,
-        headerAction: ZadHeaderAction(tooltip: l.docsAdd, onPressed: onAdd),
+        bottomBar: ZadPageActions(
+          add: (label: l.commonAdd, hint: l.docsAdd, onTap: onAdd),
+        ),
         slivers: <Widget>[
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(

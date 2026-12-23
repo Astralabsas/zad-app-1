@@ -78,8 +78,10 @@ Future<void> openZadCamera(BuildContext context) async {
       await showCameraScreen(context, CameraMode.receipt);
     case ZadCameraChoice.inventory:
       await showCameraScreen(context, CameraMode.inventory);
-    case ZadCameraChoice.medicineBox:
-      await ZadScreens.showMedicineScanHome(context);
+    case ZadCameraChoice.medicine:
+      await ZadScreens.photographMedicine(context);
+    case ZadCameraChoice.meter:
+      await ZadScreens.showGlucoseScreen(context, photo: true);
   }
 }
 

@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/components/zad_scroll_away.dart';
-import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/domain/category_budgets.dart';
@@ -25,6 +24,7 @@ import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
+import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -33,6 +33,7 @@ import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/presentation/category_label.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -161,25 +162,20 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
             size: 140,
             state: tight ? CompanionState.alert : CompanionState.happy,
           ),
-          headerAction: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // The shell's bar has the camera under this tab; only the pushed
-              // page, which has no bar, needs its own.
-              if (ModalRoute.of(context)?.canPop ?? false) ...<Widget>[
-                ZadHeaderAction(
-                  tooltip: l.txScanReceipt,
-                  onPressed: () => unawaited(ZadScreens.openZadCamera(context)),
-                  icon: const Icon(ZadIcons.scan),
-                  secondary: true,
-                ),
-                const SizedBox(width: ZadSpacing.sm),
-              ],
-              ZadHeaderAction(
-                tooltip: l.financesAddTx,
-                onPressed: () => ZadScreens.showAddTransactionSheet(context),
+          bottomBar: ZadPageActions(
+            photo: (
+              label: l.txScanReceipt,
+              hint: null,
+              onTap: () => unawaited(
+                ZadScreens.showCameraScreen(context, CameraMode.receipt),
               ),
-            ],
+            ),
+            add: (
+              label: l.financesAddTx,
+              hint: l.txLog,
+              onTap: () =>
+                  unawaited(ZadScreens.showAddTransactionSheet(context)),
+            ),
           ),
           slivers: <Widget>[
             SliverPadding(

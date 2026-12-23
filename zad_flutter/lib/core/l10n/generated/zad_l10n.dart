@@ -36439,6 +36439,114 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'منبهات زاد'**
   String get alarmChannelName;
+
+  /// No description provided for @actionPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر'**
+  String get actionPhoto;
+
+  /// No description provided for @actionTalk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتكلم'**
+  String get actionTalk;
+
+  /// No description provided for @pantryPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر المخزون'**
+  String get pantryPhoto;
+
+  /// No description provided for @homeDecide.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاجين ردك'**
+  String get homeDecide;
+
+  /// No description provided for @homeShopTabShein.
+  ///
+  /// In ar, this message translates to:
+  /// **'شي إن'**
+  String get homeShopTabShein;
+
+  /// No description provided for @homeShopTabDeals.
+  ///
+  /// In ar, this message translates to:
+  /// **'عروض جنبك'**
+  String get homeShopTabDeals;
+
+  /// No description provided for @homeShopTabPicks.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترند'**
+  String get homeShopTabPicks;
+
+  /// No description provided for @glPickUnitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك بيكتب أنهي وحدة؟'**
+  String get glPickUnitTitle;
+
+  /// No description provided for @glPickUnitBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتلاقيها مكتوبة على شاشة الجهاز جنب الرقم.'**
+  String get glPickUnitBody;
+
+  /// No description provided for @glUnitDiffers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز في الصورة بيقرا {unit}، وإنت مختار وحدة تانية. نغيّرها ونكمّل بالرقم؟ لو كاتب حدود للواطي والعالي هتتمسح، وتكتبها تاني بالوحدة الجديدة.'**
+  String glUnitDiffers(String unit);
+
+  /// No description provided for @glUnitSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّرها وكمّل'**
+  String get glUnitSwitch;
+
+  /// No description provided for @glUnitKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ، هكتب الرقم'**
+  String get glUnitKeep;
+
+  /// No description provided for @camBlockedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا مقفولة على زاد'**
+  String get camBlockedTitle;
+
+  /// No description provided for @camBlockedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إذن الكاميرا من إعدادات الموبايل، وارجع صوّر.'**
+  String get camBlockedBody;
+
+  /// No description provided for @camLostTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة اللي صورتها رجعت'**
+  String get camLostTitle;
+
+  /// No description provided for @camLostBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموبايل قفل زاد والكاميرا مفتوحة، بس الصورة ماضاعتش.'**
+  String get camLostBody;
+
+  /// No description provided for @camLostRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقراها'**
+  String get camLostRead;
+
+  /// No description provided for @glPhotoSugar.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر جهاز السكر'**
+  String get glPhotoSugar;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

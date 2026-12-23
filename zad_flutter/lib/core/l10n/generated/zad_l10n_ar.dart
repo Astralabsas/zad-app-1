@@ -21127,6 +21127,62 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get alarmChannelName => 'منبهات زاد';
+
+  @override
+  String get actionPhoto => 'صوّر';
+
+  @override
+  String get actionTalk => 'اتكلم';
+
+  @override
+  String get pantryPhoto => 'صوّر المخزون';
+
+  @override
+  String get homeDecide => 'محتاجين ردك';
+
+  @override
+  String get homeShopTabShein => 'شي إن';
+
+  @override
+  String get homeShopTabDeals => 'عروض جنبك';
+
+  @override
+  String get homeShopTabPicks => 'ترند';
+
+  @override
+  String get glPickUnitTitle => 'جهازك بيكتب أنهي وحدة؟';
+
+  @override
+  String get glPickUnitBody => 'هتلاقيها مكتوبة على شاشة الجهاز جنب الرقم.';
+
+  @override
+  String glUnitDiffers(String unit) {
+    return 'الجهاز في الصورة بيقرا $unit، وإنت مختار وحدة تانية. نغيّرها ونكمّل بالرقم؟ لو كاتب حدود للواطي والعالي هتتمسح، وتكتبها تاني بالوحدة الجديدة.';
+  }
+
+  @override
+  String get glUnitSwitch => 'غيّرها وكمّل';
+
+  @override
+  String get glUnitKeep => 'لأ، هكتب الرقم';
+
+  @override
+  String get camBlockedTitle => 'الكاميرا مقفولة على زاد';
+
+  @override
+  String get camBlockedBody => 'افتح إذن الكاميرا من إعدادات الموبايل، وارجع صوّر.';
+
+  @override
+  String get camLostTitle => 'الصورة اللي صورتها رجعت';
+
+  @override
+  String get camLostBody => 'الموبايل قفل زاد والكاميرا مفتوحة، بس الصورة ماضاعتش.';
+
+  @override
+  String get camLostRead => 'اقراها';
+
+  @override
+  String get glPhotoSugar => 'صوّر جهاز السكر';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -30380,4 +30436,27 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get phClockDone => 'المواعيد انرسلت لتطبيق الساعة.';
+
+  @override
+  String get actionTalk => 'تكلّم';
+
+  @override
+  String get glPickUnitTitle => 'جهازك يكتب أي وحدة؟';
+
+  @override
+  String get glPickUnitBody => 'تلقاها مكتوبة على شاشة الجهاز جنب الرقم.';
+
+  @override
+  String glUnitDiffers(String unit) {
+    return 'الجهاز في الصورة يقرا $unit، وإنت مختار وحدة ثانية. نغيّرها ونكمّل بالرقم؟ لو كاتب حدود للواطي والعالي بتنمسح، وتكتبها من جديد بالوحدة الجديدة.';
+  }
+
+  @override
+  String get glUnitKeep => 'لا، بكتب الرقم';
+
+  @override
+  String get camBlockedBody => 'افتح إذن الكاميرا من إعدادات الجوال، وارجع صوّر.';
+
+  @override
+  String get camLostBody => 'الجوال قفل زاد والكاميرا مفتوحة، بس الصورة ما ضاعت.';
 }

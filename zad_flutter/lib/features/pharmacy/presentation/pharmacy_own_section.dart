@@ -1,5 +1,5 @@
-/// The customer's own tab of the pharmacy world: the overview, today's doses
-/// and the medicine cards — or the empty state.
+/// The customer's own tab of the pharmacy world: today's doses, the medicine
+/// cards — or the empty state — then the numbers.
 library;
 
 import 'package:flutter/material.dart';
@@ -82,25 +82,8 @@ class PharmacyOwnSection extends ConsumerWidget {
           ExactAlarmHint(
             hasScheduledDoses: medicines.any((m) => m.doseTimes.isNotEmpty),
           ),
-          PharmacyOverview(
-            adherence: view.adherence,
-            costLabel: !showCost
-                ? null
-                : switch (pharmacyCostKind(medicines, periodRows)) {
-                    PharmacyCostKind.spending => l.phCostSpending,
-                    PharmacyCostKind.boxes => l.phCostBoxes,
-                  },
-            costValue: showCost
-                ? '${pharmacyMoney(cost)} $currency'.trim()
-                : null,
-            total: medicines.length,
-            low: low,
-            expired: expired,
-            expiringSoon: expiringSoon,
-            daysTo: daysTo,
-          ),
           if (ownToday.isNotEmpty || medicines.isNotEmpty) ...<Widget>[
-            const SizedBox(height: ZadSpacing.lg),
+            const SizedBox(height: ZadSpacing.sm),
             Text(
               l.phDosesToday,
               style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
@@ -154,6 +137,24 @@ class PharmacyOwnSection extends ConsumerWidget {
               const SizedBox(height: ZadSpacing.md),
             ],
           ],
+          const SizedBox(height: ZadSpacing.sm),
+          PharmacyOverview(
+            adherence: view.adherence,
+            costLabel: !showCost
+                ? null
+                : switch (pharmacyCostKind(medicines, periodRows)) {
+                    PharmacyCostKind.spending => l.phCostSpending,
+                    PharmacyCostKind.boxes => l.phCostBoxes,
+                  },
+            costValue: showCost
+                ? '${pharmacyMoney(cost)} $currency'.trim()
+                : null,
+            total: medicines.length,
+            low: low,
+            expired: expired,
+            expiringSoon: expiringSoon,
+            daysTo: daysTo,
+          ),
         ],
       ),
     );

@@ -30,6 +30,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/subscriptions/presentation/subscriptions_world_scene.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
+import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -40,6 +41,7 @@ import 'package:zad/shared/subscriptions/domain/renewal.dart';
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 import 'package:zad/shared/subscriptions/presentation/subscription_brands.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -204,9 +206,18 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
       selectedIndex: _tab,
       onSelect: (i) => setState(() => _tab = i),
     );
-    final add = ZadHeaderAction(
-      tooltip: l.commonAdd,
-      onPressed: () => unawaited(showAddEditSubscriptionDialog(context)),
+    final actions = ZadPageActions(
+      photo: (
+        label: l.txScanReceipt,
+        hint: null,
+        onTap: () =>
+            unawaited(ZadScreens.showCameraScreen(context, CameraMode.receipt)),
+      ),
+      add: (
+        label: l.commonAdd,
+        hint: null,
+        onTap: () => unawaited(showAddEditSubscriptionDialog(context)),
+      ),
     );
 
     List<Widget> padded(List<Widget> children) => <Widget>[
@@ -222,19 +233,23 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
         SliverFillRemaining(child: ZadSlots.debtsTab()),
       ];
       if (widget.embedded) {
-        return Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ZadSpacing.gutter,
-                ZadSpacing.sm,
-                ZadSpacing.gutter,
-                0,
+        return ZadDocked(
+          // A loan has an add button of its own in the tab.
+          actions: ZadPageActions(photo: actions.photo),
+          child: Column(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  ZadSpacing.gutter,
+                  ZadSpacing.sm,
+                  ZadSpacing.gutter,
+                  0,
+                ),
+                child: tabs,
               ),
-              child: tabs,
-            ),
-            Expanded(child: ZadSlots.debtsTab()),
-          ],
+              Expanded(child: ZadSlots.debtsTab()),
+            ],
+          ),
         );
       }
       return _world(
@@ -244,7 +259,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
         soonestDays: soonest == null ? null : soonestDays,
         hasActive: active.isNotEmpty,
         slivers: loansSlivers,
-        add: add,
+        actions: actions,
         controller: controller,
       );
     }
@@ -265,8 +280,6 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
       Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: <Widget>[
-          // Inside the finances page there is no title of its own to sit by.
-          if (widget.embedded) ...<Widget>[add, const Spacer()],
           _Chip(
             label: l.subsActive,
             selected: !_showInactive,
@@ -413,20 +426,23 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
     final screen = widget.embedded
         ? Scaffold(
             backgroundColor: Colors.transparent,
-            body: RefreshIndicator(
-              onRefresh: () => controller.refresh(force: true),
-              child: CustomScrollView(
-                slivers: <Widget>[
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(
-                      ZadSpacing.gutter,
-                      ZadSpacing.sm,
-                      ZadSpacing.gutter,
-                      ZadSpacing.xl + MediaQuery.paddingOf(context).bottom,
+            body: ZadDocked(
+              actions: actions,
+              child: RefreshIndicator(
+                onRefresh: () => controller.refresh(force: true),
+                child: CustomScrollView(
+                  slivers: <Widget>[
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        ZadSpacing.gutter,
+                        ZadSpacing.sm,
+                        ZadSpacing.gutter,
+                        ZadSpacing.xl,
+                      ),
+                      sliver: SliverList.list(children: children),
                     ),
-                    sliver: SliverList.list(children: children),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           )
@@ -437,7 +453,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
             soonestDays: soonest == null ? null : soonestDays,
             hasActive: active.isNotEmpty,
             slivers: padded(children),
-            add: add,
+            actions: actions,
             controller: controller,
           );
     return RowHighlightScope(
@@ -446,8 +462,8 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
     );
   }
 
-  /// The world: the scene and state line on top, [slivers] under them, «إضافة»
-  /// beside the title.
+  /// The world: the scene and state line on top, [slivers] under them,
+  /// [actions] docked at the bottom.
   Widget _world(
     BuildContext context, {
     required String stateLine,
@@ -455,7 +471,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
     required int? soonestDays,
     required bool hasActive,
     required List<Widget> slivers,
-    required Widget add,
+    required ZadPageActions actions,
     required SubscriptionsController controller,
   }) {
     final l = context.l10n;
@@ -482,7 +498,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
                   : CompanionState.idle,
             ),
             onRefresh: () => controller.refresh(force: true),
-            headerAction: add,
+            bottomBar: actions,
             slivers: slivers,
           ),
         ),

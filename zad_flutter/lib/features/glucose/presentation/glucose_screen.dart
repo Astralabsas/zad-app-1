@@ -25,23 +25,77 @@ import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/session/product_events.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 
-/// Opens the screen.
-Future<void> showGlucoseScreen(BuildContext context) => Navigator.of(context)
-    .push<void>(MaterialPageRoute<void>(builder: (_) => const GlucoseScreen()));
+/// Opens the screen; [photo] goes on to the meter's camera.
+Future<void> showGlucoseScreen(BuildContext context, {bool photo = false}) =>
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => GlucoseScreen(photo: photo)),
+    );
 
 Future<void> _push(BuildContext context, Widget screen) =>
     Navigator.of(context)
         .push<void>(MaterialPageRoute<void>(builder: (_) => screen));
 
 /// The screen.
-class GlucoseScreen extends ConsumerWidget {
-  /// Creates it.
-  const new({super.key});
+class GlucoseScreen extends ConsumerStatefulWidget {
+  /// Creates it; [photo] opens the meter's camera once the page has loaded.
+  const new({this.photo = false, super.key});
+
+  /// Whether the customer came to photograph the meter.
+  final bool photo;
+
+  @override
+  ConsumerState<GlucoseScreen> createState() => _GlucoseScreenState();
+}
+
+class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
+  late bool _photoDue = widget.photo;
+
+  /// The meter's unit, asked on the spot when it was never chosen: a button
+  /// that waits for a setting behind an icon looked broken (owner,
+  /// 2026-12-23). Null when it was not chosen or not saved.
+  Future<GlucoseUnit?> _unit(BuildContext context, WidgetRef ref) async {
+    final data = ref.read(glucoseControllerProvider).data;
+    if (data.settings.unit case final unit?) return unit;
+    final l = context.l10n;
+    if (data.minor) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.glGuardianOnly)));
+      return null;
+    }
+    final picked = await showDialog<GlucoseUnit>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.glPickUnitTitle),
+        content: Text(l.glPickUnitBody),
+        actions: <Widget>[
+          for (final u in GlucoseUnit.values)
+            FilledButton(
+              key: ValueKey<String>('pick-${u.wire}'),
+              onPressed: () => Navigator.pop(c, u),
+              child: Text(u.label),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || !context.mounted) return null;
+    return await _setUnit(context, ref, picked) ? picked : null;
+  }
+
+  Future<bool> _setUnit(BuildContext context, WidgetRef ref, GlucoseUnit u) =>
+      tryGlucoseWrite(
+        context,
+        () => ref.read(glucoseControllerProvider.notifier).commit(
+          'health.glucose_settings_set',
+          <String, dynamic>{'unit': u.wire},
+        ),
+      );
 
   Future<void> _addReading(BuildContext context, WidgetRef ref) async {
-    final unit = ref.read(glucoseControllerProvider).data.settings.unit;
-    if (unit == null) return;
+    final unit = await _unit(context, ref);
+    if (unit == null || !context.mounted) return;
     final entry = await showReadingDialog(context, unit: unit);
     if (entry == null || !context.mounted) return;
     await _save(context, ref, entry);
@@ -68,10 +122,14 @@ class GlucoseScreen extends ConsumerWidget {
   /// unless the patient confirms the value, unit and time.
   Future<void> _fromPhoto(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
-    final unit = ref.read(glucoseControllerProvider).data.settings.unit;
-    if (unit == null) return;
+    var unit = await _unit(context, ref);
+    if (unit == null || !context.mounted) return;
+    // How it ended, for the support side: never the number.
+    void ended(String how) =>
+        unawaited(ref.read(productEventsProvider).log('meter_photo.$how'));
     MeterRead? read;
     ServerRefusal? refusal;
+    String? cameraFailed;
     try {
       final image = await ref
           .read(meterCameraProvider)
@@ -96,16 +154,50 @@ class GlucoseScreen extends ConsumerWidget {
       }
     } on Object catch (e) {
       debugPrint('meter capture failed: $e');
+      cameraFailed = l.camOpenFailed;
     }
     if (!context.mounted) return;
-    // Unread, or in the other unit: typed by hand, never converted.
-    if (read == null || (read.unit != null && read.unit != unit)) {
+    final shown = read?.unit;
+    // A number the meter's own unit cannot hold was misread.
+    if (read != null && !isStorableGlucose(read.value, shown ?? unit)) {
+      read = null;
+    }
+    // The other unit is never converted: the patient moves to the meter's
+    // unit and keeps the number, or types it.
+    if (read != null && shown != null && shown != unit) {
+      ended('other_unit');
+      if (!ref.read(glucoseControllerProvider).data.minor &&
+          await _askSwitch(context, shown) &&
+          context.mounted &&
+          await _setUnit(context, ref, shown)) {
+        unit = shown;
+      } else {
+        read = null;
+      }
+      if (!context.mounted) return;
+    } else {
+      ended(
+        read != null
+            ? 'read'
+            : cameraFailed != null
+            ? 'no_camera'
+            : refusal != null
+            ? 'refused'
+            : 'unclear',
+      );
+    }
+    if (read == null) {
       // A capped or unavailable photo says so; typing opens either way.
       ScaffoldMessenger.of(context).showSnackBar(
         refusal != null
             ? photoFallbackSnack(context, refusal)
             : SnackBar(
-                content: Text(read == null ? l.glUnclear : l.glOtherUnit),
+                content: Text(
+                  cameraFailed ??
+                      (shown != null && shown != unit
+                          ? l.glOtherUnit
+                          : l.glUnclear),
+                ),
               ),
       );
       await _addReading(context, ref);
@@ -131,6 +223,28 @@ class GlucoseScreen extends ConsumerWidget {
     );
     if (entry == null || !context.mounted) return;
     await _save(context, ref, entry, fromPhoto: true);
+  }
+
+  Future<bool> _askSwitch(BuildContext context, GlucoseUnit shown) async {
+    final l = context.l10n;
+    return await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            content: Text(l.glUnitDiffers(shown.label)),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(c, false),
+                child: Text(l.glUnitKeep),
+              ),
+              FilledButton(
+                key: const ValueKey<String>('glucose-switch-unit'),
+                onPressed: () => Navigator.pop(c, true),
+                child: Text(l.glUnitSwitch),
+              ),
+            ],
+          ),
+        ) ??
+        false;
   }
 
   Future<void> _save(
@@ -198,14 +312,27 @@ class GlucoseScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final view = ref.watch(glucoseControllerProvider);
     final data = view.data;
     final settings = data.settings;
     final controller = ref.read(glucoseControllerProvider.notifier);
-    final when = DateFormat('d/M  HH:mm', context.dateLocale);
-    final muted = ZadType.labelSmall.copyWith(color: ZadColors.inkMuted);
+    if (_photoDue && !view.loading) {
+      _photoDue = false;
+      if (settings.enabled) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_fromPhoto(this.context, ref));
+        });
+      }
+    }
+    final page = RefreshIndicator(
+      onRefresh: controller.refresh,
+      child: ListView(
+        padding: const EdgeInsets.all(ZadSpacing.gutter),
+        children: _content(context, view),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -231,180 +358,181 @@ class GlucoseScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: controller.refresh,
-        child: ListView(
-          padding: const EdgeInsets.all(ZadSpacing.gutter),
+      body: settings.enabled && !view.loading
+          ? ZadDocked(
+              actions: ZadPageActions(
+                photo: (
+                  label: l.glPhoto,
+                  hint: null,
+                  onTap: () => unawaited(_fromPhoto(context, ref)),
+                ),
+                add: (
+                  label: l.glAddReading,
+                  hint: null,
+                  onTap: () => unawaited(_addReading(context, ref)),
+                ),
+              ),
+              child: page,
+            )
+          : page,
+    );
+  }
+
+  List<Widget> _content(BuildContext context, GlucoseView view) {
+    final l = context.l10n;
+    final data = view.data;
+    final settings = data.settings;
+    final controller = ref.read(glucoseControllerProvider.notifier);
+    final when = DateFormat('d/M  HH:mm', context.dateLocale);
+    final muted = ZadType.labelSmall.copyWith(color: ZadColors.inkMuted);
+    return <Widget>[
+      Text(l.glNotMedical, style: muted),
+      const SizedBox(height: ZadSpacing.md),
+      if (view.loading)
+        const Center(child: CircularProgressIndicator())
+      else if (!settings.enabled) ...<Widget>[
+        Text(l.glIntro),
+        if (view.failed) Text(l.glLoadFailed, style: muted),
+        const SizedBox(height: ZadSpacing.md),
+        if (data.minor)
+          Text(l.glGuardianOnly)
+        else
+          FilledButton(
+            onPressed: () => tryGlucoseWrite(
+              context,
+              () => controller.commit(
+                'health.glucose_enabled',
+                <String, dynamic>{'on': true},
+              ),
+            ),
+            child: Text(l.glTurnOn),
+          ),
+      ] else ...<Widget>[
+        GlucoseScene(
+          latest: data.readings.firstOrNull,
+          settings: settings,
+          onAdd: () => unawaited(_addReading(context, ref)),
+          onOpenAlert: () {
+            final r = data.readings.firstOrNull;
+            final d = r == null ? null : dangerOf(r.value, r.unit, settings);
+            if (r != null && d != null) {
+              unawaited(_openAlert(context, ref, r, d));
+            }
+          },
+        ),
+        if (view.failed) Text(l.glOfflineCopy, style: muted),
+        if (settings.unit == null && !data.minor)
+          _UnitCard(onPick: (u) => unawaited(_setUnit(context, ref, u)))
+        else if (!settings.alertsReady)
+          _Notice(text: l.glAlertOff),
+        if (mealQuestionDue(data, DateTime.now()))
+          _Notice(text: '${l.glAteQuestion} ${l.glAteQuestionBody}'),
+        for (final r in data.regimens)
+          if (r.penExpiresOn != null && DateTime.now().isAfter(r.penExpiresOn!))
+            _Notice(text: l.glPenExpired(r.name)),
+        Wrap(
+          spacing: ZadSpacing.sm,
+          runSpacing: ZadSpacing.sm,
           children: <Widget>[
-            Text(l.glNotMedical, style: muted),
-            const SizedBox(height: ZadSpacing.md),
-            if (view.loading)
-              const Center(child: CircularProgressIndicator())
-            else if (!settings.enabled) ...<Widget>[
-              Text(l.glIntro),
-              if (view.failed) Text(l.glLoadFailed, style: muted),
-              const SizedBox(height: ZadSpacing.md),
-              if (data.minor)
-                Text(l.glGuardianOnly)
-              else
-                FilledButton(
-                  onPressed: () => tryGlucoseWrite(
-                    context,
-                    () => controller.commit(
-                      'health.glucose_enabled',
-                      <String, dynamic>{'on': true},
-                    ),
-                  ),
-                  child: Text(l.glTurnOn),
-                ),
-            ] else ...<Widget>[
-              GlucoseScene(
-                latest: data.readings.firstOrNull,
-                settings: settings,
-                onAdd: settings.unit == null
-                    ? null
-                    : () => unawaited(_addReading(context, ref)),
-                onOpenAlert: () {
-                  final r = data.readings.firstOrNull;
-                  final d = r == null
-                      ? null
-                      : dangerOf(r.value, r.unit, settings);
-                  if (r != null && d != null) {
-                    unawaited(_openAlert(context, ref, r, d));
-                  }
-                },
-              ),
-              if (view.failed) Text(l.glOfflineCopy, style: muted),
-              if (settings.unit == null)
-                _Notice(text: l.glChooseUnit)
-              else if (!settings.alertsReady)
-                _Notice(text: l.glAlertOff),
-              if (mealQuestionDue(data, DateTime.now()))
-                _Notice(text: '${l.glAteQuestion} ${l.glAteQuestionBody}'),
-              for (final r in data.regimens)
-                if (r.penExpiresOn != null &&
-                    DateTime.now().isAfter(r.penExpiresOn!))
-                  _Notice(text: l.glPenExpired(r.name)),
-              Wrap(
-                spacing: ZadSpacing.sm,
-                runSpacing: ZadSpacing.sm,
-                children: <Widget>[
-                  FilledButton.icon(
-                    onPressed: settings.unit == null
-                        ? null
-                        : () => _addReading(context, ref),
-                    icon: const Icon(Icons.add),
-                    label: Text(l.glAddReading),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: settings.unit == null
-                        ? null
-                        : () => _fromPhoto(context, ref),
-                    icon: const Icon(Icons.photo_camera_outlined),
-                    label: Text(l.glPhoto),
-                  ),
-                  OutlinedButton(
-                    onPressed: () => _addDose(context, ref),
-                    child: Text(l.glAddDose),
-                  ),
-                  OutlinedButton(
-                    onPressed: () => unawaited(_logMeal(context, ref)),
-                    child: Text(l.glAte),
-                  ),
-                ],
-              ),
-              Text(l.glPhotoPrivacy, style: muted),
-              _Heading(l.glReadings),
-              if (data.readings.isEmpty) Text(l.glNoReadings),
-              for (final r in data.readings.take(20))
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(r.shown, textDirection: TextDirection.ltr),
-                  subtitle: Text(
-                    '${when.format(r.at.toLocal())} · '
-                    '${readingContextName(l, r.context)}',
-                  ),
-                  trailing: IconButton(
-                    tooltip: l.glRemove,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      if (await askGlucose(context, l.glRemoveAsk)) {
-                        await controller.deleteReading(r.id);
-                      }
-                    },
-                  ),
-                ),
-              _Heading(l.glDoses),
-              if (data.doses.isEmpty) Text(l.glNoDoses),
-              for (final d in data.doses.take(10))
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    '${l.glUnitsCount(formatHealthNumber(d.units))} · '
-                    '${insulinKindName(l, d.kind)}',
-                  ),
-                  subtitle: Text(
-                    '${when.format(d.at.toLocal())}'
-                    '${d.site == null ? '' : ' · ${siteName(l, d.site!)}'}',
-                  ),
-                  trailing: IconButton(
-                    tooltip: l.glRemove,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      if (await askGlucose(context, l.glRemoveAsk)) {
-                        await controller.deleteDose(d.id);
-                      }
-                    },
-                  ),
-                ),
-              _Heading(l.glRegimen),
-              for (final r in data.regimens)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${r.name} · ${insulinKindName(l, r.kind)}'),
-                  subtitle: Text(
-                    <String>[
-                      if (r.units != null)
-                        l.glUnitsCount(formatHealthNumber(r.units!)),
-                      ...r.times,
-                      if (r.penExpiresOn != null)
-                        l.glPenUntil(
-                          DateFormat(
-                            'd/M',
-                            context.dateLocale,
-                          ).format(r.penExpiresOn!),
-                        ),
-                    ].join(' · '),
-                  ),
-                  onTap: () => _push(context, RegimenScreen(regimen: r)),
-                ),
-              TextButton.icon(
-                onPressed: () => _push(context, const RegimenScreen()),
-                icon: const Icon(Icons.add),
-                label: Text(l.glAddRegimen),
-              ),
-              GlucoseMonthSection(data: data),
-              if (!data.minor)
-                TextButton(
-                  onPressed: () async {
-                    if (await askGlucose(context, l.glTurnOffAsk) &&
-                        context.mounted) {
-                      await tryGlucoseWrite(
-                        context,
-                        () => controller.commit(
-                          'health.glucose_enabled',
-                          <String, dynamic>{'on': false},
-                        ),
-                      );
-                    }
-                  },
-                  child: Text(l.glTurnOff),
-                ),
-            ],
+            OutlinedButton(
+              onPressed: () => _addDose(context, ref),
+              child: Text(l.glAddDose),
+            ),
+            OutlinedButton(
+              onPressed: () => unawaited(_logMeal(context, ref)),
+              child: Text(l.glAte),
+            ),
           ],
         ),
-      ),
-    );
+        Text(l.glPhotoPrivacy, style: muted),
+        _Heading(l.glReadings),
+        if (data.readings.isEmpty) Text(l.glNoReadings),
+        for (final r in data.readings.take(20))
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(r.shown, textDirection: TextDirection.ltr),
+            subtitle: Text(
+              '${when.format(r.at.toLocal())} · '
+              '${readingContextName(l, r.context)}',
+            ),
+            trailing: IconButton(
+              tooltip: l.glRemove,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () async {
+                if (await askGlucose(context, l.glRemoveAsk)) {
+                  await controller.deleteReading(r.id);
+                }
+              },
+            ),
+          ),
+        _Heading(l.glDoses),
+        if (data.doses.isEmpty) Text(l.glNoDoses),
+        for (final d in data.doses.take(10))
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              '${l.glUnitsCount(formatHealthNumber(d.units))} · '
+              '${insulinKindName(l, d.kind)}',
+            ),
+            subtitle: Text(
+              '${when.format(d.at.toLocal())}'
+              '${d.site == null ? '' : ' · ${siteName(l, d.site!)}'}',
+            ),
+            trailing: IconButton(
+              tooltip: l.glRemove,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () async {
+                if (await askGlucose(context, l.glRemoveAsk)) {
+                  await controller.deleteDose(d.id);
+                }
+              },
+            ),
+          ),
+        _Heading(l.glRegimen),
+        for (final r in data.regimens)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text('${r.name} · ${insulinKindName(l, r.kind)}'),
+            subtitle: Text(
+              <String>[
+                if (r.units != null)
+                  l.glUnitsCount(formatHealthNumber(r.units!)),
+                ...r.times,
+                if (r.penExpiresOn != null)
+                  l.glPenUntil(
+                    DateFormat(
+                      'd/M',
+                      context.dateLocale,
+                    ).format(r.penExpiresOn!),
+                  ),
+              ].join(' · '),
+            ),
+            onTap: () => _push(context, RegimenScreen(regimen: r)),
+          ),
+        TextButton.icon(
+          onPressed: () => _push(context, const RegimenScreen()),
+          icon: const Icon(Icons.add),
+          label: Text(l.glAddRegimen),
+        ),
+        GlucoseMonthSection(data: data),
+        if (!data.minor)
+          TextButton(
+            onPressed: () async {
+              if (await askGlucose(context, l.glTurnOffAsk) &&
+                  context.mounted) {
+                await tryGlucoseWrite(
+                  context,
+                  () => controller.commit(
+                    'health.glucose_enabled',
+                    <String, dynamic>{'on': false},
+                  ),
+                );
+              }
+            },
+            child: Text(l.glTurnOff),
+          ),
+      ],
+    ];
   }
 }
 
@@ -417,6 +545,40 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: ZadSpacing.lg, bottom: ZadSpacing.sm),
     child: Text(text, style: ZadType.titleSmall),
+  );
+}
+
+/// The meter's unit, chosen here and not behind the settings icon.
+class _UnitCard extends StatelessWidget {
+  const new({required this.onPick});
+
+  final ValueChanged<GlucoseUnit> onPick;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: ZadSpacing.md),
+    child: Padding(
+      padding: const EdgeInsets.all(ZadSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(context.l10n.glPickUnitTitle, style: ZadType.titleSmall),
+          Text(context.l10n.glPickUnitBody),
+          const SizedBox(height: ZadSpacing.sm),
+          Wrap(
+            spacing: ZadSpacing.sm,
+            children: <Widget>[
+              for (final u in GlucoseUnit.values)
+                ChoiceChip(
+                  label: Text(u.label),
+                  selected: false,
+                  onSelected: (_) => onPick(u),
+                ),
+            ],
+          ),
+        ],
+      ),
+    ),
   );
 }
 

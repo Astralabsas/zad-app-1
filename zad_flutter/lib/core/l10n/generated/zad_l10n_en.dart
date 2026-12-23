@@ -1786,7 +1786,7 @@ class ZadL10nEn extends ZadL10n {
   String get quickCategory => 'Category';
 
   @override
-  String get txScanReceipt => 'Photograph a receipt';
+  String get txScanReceipt => 'Receipt photo';
 
   @override
   String get txLog => 'Log a transaction';
@@ -5571,7 +5571,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get phPhoto => 'Photograph a medicine';
+  String get phPhoto => 'Medicine photo';
 
   @override
   String get phAdd => 'Add';
@@ -11228,7 +11228,7 @@ class ZadL10nEn extends ZadL10n {
   String get glChannelChecks => 'Glucose tracking reminders';
 
   @override
-  String get glPhoto => 'Photograph the meter';
+  String get glPhoto => 'Meter photo';
 
   @override
   String get glPhotoPrivacy => 'The meter photo is read by a paid service only and is not stored; nothing is recorded until you confirm.';
@@ -21306,4 +21306,60 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get alarmChannelName => 'Zad alarms';
+
+  @override
+  String get actionPhoto => 'Photo';
+
+  @override
+  String get actionTalk => 'Talk';
+
+  @override
+  String get pantryPhoto => 'Pantry photo';
+
+  @override
+  String get homeDecide => 'Needs your answer';
+
+  @override
+  String get homeShopTabShein => 'SHEIN';
+
+  @override
+  String get homeShopTabDeals => 'Deals near you';
+
+  @override
+  String get homeShopTabPicks => 'Trending';
+
+  @override
+  String get glPickUnitTitle => 'Which unit does your meter show?';
+
+  @override
+  String get glPickUnitBody => 'It is written on the meter screen, next to the number.';
+
+  @override
+  String glUnitDiffers(String unit) {
+    return 'The meter in the photo reads $unit, and you chose the other unit. Switch and continue with this number? Any low and high limits you wrote are cleared, and you write them again in the new unit.';
+  }
+
+  @override
+  String get glUnitSwitch => 'Switch and continue';
+
+  @override
+  String get glUnitKeep => 'No, I will type it';
+
+  @override
+  String get camBlockedTitle => 'Zad cannot use the camera';
+
+  @override
+  String get camBlockedBody => 'Turn on the camera permission in your phone settings, then come back and take the photo.';
+
+  @override
+  String get camLostTitle => 'Your photo is back';
+
+  @override
+  String get camLostBody => 'Your phone closed Zad while the camera was open, but the photo was not lost.';
+
+  @override
+  String get camLostRead => 'Read it';
+
+  @override
+  String get glPhotoSugar => 'Glucose meter photo';
 }

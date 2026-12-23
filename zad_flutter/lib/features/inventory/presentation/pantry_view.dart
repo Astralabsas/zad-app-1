@@ -51,12 +51,15 @@ import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/inventory/presentation/quantity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -416,9 +419,19 @@ class _PantryViewState extends ConsumerState<PantryView> {
         refreshWorldViews(ref);
         return controller.refresh(force: true);
       },
-      headerAction: ZadHeaderAction(
-        tooltip: context.l10n.pantryAddManual,
-        onPressed: () => unawaited(showAddPantrySheet(context)),
+      bottomBar: ZadPageActions(
+        photo: (
+          label: context.l10n.pantryPhoto,
+          hint: null,
+          onTap: () => unawaited(
+            ZadScreens.showCameraScreen(context, CameraMode.inventory),
+          ),
+        ),
+        add: (
+          label: context.l10n.commonAdd,
+          hint: context.l10n.pantryAddManual,
+          onTap: () => unawaited(showAddPantrySheet(context)),
+        ),
       ),
       slivers: <Widget>[
         SliverPadding(

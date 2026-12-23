@@ -1786,7 +1786,7 @@ class ZadL10nTr extends ZadL10n {
   String get quickCategory => 'Kategori';
 
   @override
-  String get txScanReceipt => 'Fiş fotoğrafı çek';
+  String get txScanReceipt => 'Fiş fotoğrafı';
 
   @override
   String get txLog => 'İşlem kaydet';
@@ -5571,7 +5571,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get phPhoto => 'İlaç fotoğrafla';
+  String get phPhoto => 'İlaç fotoğrafı';
 
   @override
   String get phAdd => 'Ekle';
@@ -11228,7 +11228,7 @@ class ZadL10nTr extends ZadL10n {
   String get glChannelChecks => 'Şeker takibi hatırlatmaları';
 
   @override
-  String get glPhoto => 'Cihazın fotoğrafını çek';
+  String get glPhoto => 'Cihaz fotoğrafı';
 
   @override
   String get glPhotoPrivacy => 'Cihaz fotoğrafı yalnızca ücretli hizmetle okunur ve saklanmaz; sen onaylamadan hiçbir şey kaydedilmez.';
@@ -21272,4 +21272,60 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get alarmChannelName => 'Zad alarmları';
+
+  @override
+  String get actionPhoto => 'Fotoğraf';
+
+  @override
+  String get actionTalk => 'Konuş';
+
+  @override
+  String get pantryPhoto => 'Kiler fotoğrafı';
+
+  @override
+  String get homeDecide => 'Cevabını bekliyor';
+
+  @override
+  String get homeShopTabShein => 'SHEIN';
+
+  @override
+  String get homeShopTabDeals => 'Yakınında fırsatlar';
+
+  @override
+  String get homeShopTabPicks => 'Trend';
+
+  @override
+  String get glPickUnitTitle => 'Cihazın hangi birimi gösteriyor?';
+
+  @override
+  String get glPickUnitBody => 'Cihazın ekranında, sayının yanında yazar.';
+
+  @override
+  String glUnitDiffers(String unit) {
+    return 'Fotoğraftaki cihaz $unit gösteriyor, sen diğer birimi seçtin. Birimi değiştirip bu sayıyla devam edelim mi? Yazdığın alt ve üst sınırlar silinir, yeni birimle tekrar yazarsın.';
+  }
+
+  @override
+  String get glUnitSwitch => 'Değiştir ve devam et';
+
+  @override
+  String get glUnitKeep => 'Hayır, elle yazacağım';
+
+  @override
+  String get camBlockedTitle => 'Zad kamerayı kullanamıyor';
+
+  @override
+  String get camBlockedBody => 'Telefon ayarlarından kamera iznini aç, sonra dönüp fotoğrafı çek.';
+
+  @override
+  String get camLostTitle => 'Fotoğrafın geri geldi';
+
+  @override
+  String get camLostBody => 'Kamera açıkken telefon Zad\'ı kapattı ama fotoğraf kaybolmadı.';
+
+  @override
+  String get camLostRead => 'Oku';
+
+  @override
+  String get glPhotoSugar => 'Şeker cihazı fotoğrafı';
 }
