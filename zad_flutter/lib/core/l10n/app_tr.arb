@@ -7053,7 +7053,7 @@
   "familyFailNotAllowed": "Bu yalnızca yöneticiler için.",
   "familyFailOffline": "Bunun için internet bağlantısı gerekir.",
   "familyFailUnknown": "Bir sorun oluştu. Tekrar dene.",
-  "famDoneTasks": "{count} görev",
+  "famDoneTasks": "{count, plural, =1{{count} görev} other{{count} görev}}",
   "@famDoneTasks": {
     "placeholders": {
       "count": {
@@ -7061,7 +7061,7 @@
       }
     }
   },
-  "famTreeScore": "{count} tesbih",
+  "famTreeScore": "{count, plural, =1{{count} tesbih} other{{count} tesbih}}",
   "@famTreeScore": {
     "placeholders": {
       "count": {
@@ -7107,7 +7107,7 @@
       }
     }
   },
-  "famChoresProgress": "{done}/{total} görev",
+  "famChoresProgress": "{done}/{total} {total, plural, =1{görev} other{görev}}",
   "@famChoresProgress": {
     "placeholders": {
       "done": {
@@ -7136,7 +7136,7 @@
   "famNoChildrenForStats": "İstatistiklerini göstermek için eklenmiş çocuk yok.",
   "famChildBalanceStats": "Çocuk bakiyesi istatistikleri",
   "famTotalRewardsPaid": "Ödenen toplam ödül",
-  "famGoalSummary": "Hedef: {amount}, {days} gün içinde",
+  "famGoalSummary": "Hedef: {amount}, {days, plural, =1{{days} gün} other{{days} gün}} içinde",
   "@famGoalSummary": {
     "placeholders": {
       "amount": {
@@ -7213,7 +7213,7 @@
     }
   },
   "famClosesInHour": "bir saat içinde",
-  "famClosesInHours": "{hours} saat içinde",
+  "famClosesInHours": "{hours, plural, =1{{hours} saat} other{{hours} saat}} içinde",
   "@famClosesInHours": {
     "placeholders": {
       "hours": {
@@ -7222,7 +7222,7 @@
     }
   },
   "famClosesTomorrow": "yarın",
-  "famClosesInDays": "{days} gün içinde",
+  "famClosesInDays": "{days, plural, =1{{days} gün} other{{days} gün}} içinde",
   "@famClosesInDays": {
     "placeholders": {
       "days": {
@@ -7243,8 +7243,8 @@
   "adNoneNow": "Şu an reklam yok. Biraz sonra tekrar dene.",
   "adDoneToday": "Bugünkü reklamlar bitti",
   "adNextInMinute": "Sonraki reklam bir dakika sonra",
-  "adWeekSeen": "Bu hafta {n} reklam izledin",
-  "adWeekBody": "Yaklaşık {n} dakikanı aldı. Abonelikte hiç reklam yok, daha çok hak var.",
+  "adWeekSeen": "{n, plural, other{Bu hafta {n} reklam izledin}}",
+  "adWeekBody": "{n, plural, other{Yaklaşık {n} dakikanı aldı. Abonelikte hiç reklam yok, daha çok hak var.}}",
   "adWeekPlans": "Paketleri gör",
   "adWeekLater": "Şimdi değil",
   "camSheetTitle": "Akıllı Zad kamerası",
@@ -7255,7 +7255,7 @@
   "camSheetCancel": "İptal",
   "lbTitle": "Ailemizin bahçesi",
   "lbSubtitle": "Ailede tesbih sıralaması",
-  "lbStreak": "Üst üste {n} gün",
+  "lbStreak": "{n, plural, other{Üst üste {n} gün}}",
   "lbWho": "Bu hafta bizi kim geçecek?",
   "lbTry": "Zad'ı indir, ailenle bir hafta dene",
   "lbSubject": "Sıralamayı paylaş",
@@ -7277,8 +7277,8 @@
   "authConfirmSent": "{email} adresine onay bağlantısı gönderdik. Aç ve geri dön.",
   "authResetIfKnown": "Bu e-posta kayıtlıysa şifre değiştirme bağlantısı gönderildi.",
   "whenNow": "Şimdi",
-  "whenMinutes": "{n} dakika önce",
-  "whenHours": "{n} saat önce",
+  "whenMinutes": "{n, plural, other{{n} dakika önce}}",
+  "whenHours": "{n, plural, other{{n} saat önce}}",
   "whenYesterday": "Dün",
   "kidsHeroName": "Şampiyon",
   "famLimitDaily": "Günlük",
@@ -7288,7 +7288,7 @@
   "famAskMoneyWhy": "Harçlığa ihtiyacım var: {amount} — {why}",
   "famAskBuy": "{what} almak için {amount} lazım",
   "famPauseUnknown": "Düşünme molası açık: istek henüz 24 saati doldurmadı. İkna olmadıysan şimdi reddet.",
-  "famPauseHours": "Düşünme molası: {n} saat içinde onaylayabilirsin. İkna olmadıysan şimdi reddet.",
+  "famPauseHours": "{n, plural, other{Düşünme molası: {n} saat içinde onaylayabilirsin. İkna olmadıysan şimdi reddet.}}",
   "tsbStage": "{level, select, l5{meyveli} l4{ağaç} l3{fidan} l2{filizlenmiş tohum} other{tohum}}",
   "tsbSaidStage": "Tesbih: {tree} artık {stage} aşamasında!",
   "tsbSaidScore": "{tree} {n} tesbihe ulaştı!",

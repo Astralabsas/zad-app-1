@@ -30079,6 +30079,12 @@ class ZadL10nArSa extends ZadL10nAr {
   String get proposalAlreadyPosted => 'كانت مسجلة من قبل، وما تكررت.';
 
   @override
+  String get proposalRejected => 'تمام، ما راح يتحسب.';
+
+  @override
+  String get proposalExpired => 'هالطلب فات عليه أكثر من أسبوع وخلص وقته.';
+
+  @override
   String get proposalBalanceUnchanged => 'الرصيد ما يتغير قبل قرارك.';
 
   @override
@@ -30092,6 +30098,27 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get proposalBankWaitingHint => 'أول ما توصل رسالة بنك تحتاج تأكيدك، بتلقاها هنا.';
+
+  @override
+  String get familyFailInvalidCode => 'الكود هذا مو صحيح. خذ كود ثاني من صاحب العيلة.';
+
+  @override
+  String get familyFailAlreadyInFamily => 'أنت أصلاً في عيلة. اطلع منها أول.';
+
+  @override
+  String get familyFailLastAdmin => 'أنت آخر مسؤول. خلّ أحد ثاني يصير مسؤول أول.';
+
+  @override
+  String get familyFailNotAllowed => 'هذا للمسؤول فقط.';
+
+  @override
+  String get familyFailOffline => 'هذا يحتاج نت.';
+
+  @override
+  String get famThinkPauseHint => 'طلب الشراء ما يتوافق عليه إلا بعد يوم من إرساله. الرفض في أي وقت، وطلب المصروف ما يتأثر.';
+
+  @override
+  String get famNoGoalThisMonth => 'لين الحين ما فيه هدف ادخار لهالشهر';
 
   @override
   String get alsOff => 'مقفلة — تنبيهات زاد ما راح توصلك';
@@ -30233,6 +30260,11 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get memFailNotSaved => 'ما قدرت أحفظ هذا، حاول مرة ثانية';
+
+  @override
+  String quietExams(String date) {
+    return 'فترة اختبارات — زاد مهدّي التنبيهات لين $date';
+  }
 
   @override
   String quietUntil(String date) {

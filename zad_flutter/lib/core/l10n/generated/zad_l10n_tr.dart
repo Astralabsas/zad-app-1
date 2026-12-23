@@ -20638,12 +20638,24 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String famDoneTasks(int count) {
-    return '$count görev';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count görev',
+      one: '$count görev',
+    );
+    return '$_temp0';
   }
 
   @override
   String famTreeScore(int count) {
-    return '$count tesbih';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tesbih',
+      one: '$count tesbih',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -20705,7 +20717,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String famChoresProgress(int done, int total) {
-    return '$done/$total görev';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'görev',
+      one: 'görev',
+    );
+    return '$done/$total $_temp0';
   }
 
   @override
@@ -20745,7 +20763,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String famGoalSummary(String amount, int days) {
-    return 'Hedef: $amount, $days gün içinde';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '$days gün',
+    );
+    return 'Hedef: $amount, $_temp0 içinde';
   }
 
   @override
@@ -20825,7 +20849,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String famClosesInHours(int hours) {
-    return '$hours saat içinde';
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours saat',
+      one: '$hours saat',
+    );
+    return '$_temp0 içinde';
   }
 
   @override
@@ -20833,7 +20863,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String famClosesInDays(int days) {
-    return '$days gün içinde';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+      one: '$days gün',
+    );
+    return '$_temp0 içinde';
   }
 
   @override
@@ -20877,12 +20913,22 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String adWeekSeen(int n) {
-    return 'Bu hafta $n reklam izledin';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Bu hafta $n reklam izledin',
+    );
+    return '$_temp0';
   }
 
   @override
   String adWeekBody(int n) {
-    return 'Yaklaşık $n dakikanı aldı. Abonelikte hiç reklam yok, daha çok hak var.';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Yaklaşık $n dakikanı aldı. Abonelikte hiç reklam yok, daha çok hak var.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -20917,7 +20963,12 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String lbStreak(int n) {
-    return 'Üst üste $n gün';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Üst üste $n gün',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -20989,12 +21040,22 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String whenMinutes(int n) {
-    return '$n dakika önce';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n dakika önce',
+    );
+    return '$_temp0';
   }
 
   @override
   String whenHours(int n) {
-    return '$n saat önce';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n saat önce',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -21032,7 +21093,12 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String famPauseHours(int n) {
-    return 'Düşünme molası: $n saat içinde onaylayabilirsin. İkna olmadıysan şimdi reddet.';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Düşünme molası: $n saat içinde onaylayabilirsin. İkna olmadıysan şimdi reddet.',
+    );
+    return '$_temp0';
   }
 
   @override

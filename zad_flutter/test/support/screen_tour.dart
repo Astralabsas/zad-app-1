@@ -22,6 +22,7 @@ import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
@@ -66,7 +67,8 @@ final RegExp _arabic = RegExp(r'[\u0621-\u064A]');
 final RegExp _fixtureText = RegExp(
   'عندك بيض وطماطم وعدس — ابدأ بالشكشوكة|مكرونة بالصلصة|اعمل الصلصة|'
   'قطّع الطماطم|ضيف البيض|طماطم|شكشوكة|مكرونة|شوّحها|مهمة|سارة|بابا|جبنة|'
-  'اسلق|قلّب|قدّم|بيض|عدس|نور|رز',
+  // The last one is the language list, where each language names itself.
+  'اسلق|قلّب|قدّم|بيض|عدس|نور|رز|العربية',
 );
 
 class _Family extends FamilyController {
@@ -295,6 +297,11 @@ class ScreenTour {
   final Map<String, String> arabicLeft = <String, String>{};
 
   late final ZadL10n _l = lookupZadL10n(locale);
+  String? get _appLanguage => switch (locale.languageCode) {
+    'en' => AppLanguage.english.name,
+    'tr' => AppLanguage.turkish.name,
+    _ => null,
+  };
   final ShellHarness harness;
   final Future<void> Function(String name) capture;
 
@@ -471,6 +478,10 @@ class ScreenTour {
 
   /// The whole walk; [familyOnly] skips to the family pages (widget test).
   Future<void> run({bool familyOnly = false}) async {
+    // Text built without a context reads the chosen language, not the frame's.
+    if (_appLanguage case final language?) {
+      await harness.deviceBox.put('app_language', language);
+    }
     final root = harness.container(
       'user-1',
       extra: [tourRosterOverride(harness)],
