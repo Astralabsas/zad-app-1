@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/edge_client.dart';
@@ -135,5 +139,28 @@ void main() {
       );
       expect(heard, 0);
     });
+  });
+
+  // No fakes between the app and the reply: the real library, and the label
+  // the server file really sends. Without it the library hands a String.
+  test('a brain reply reaches the app as data, not as text', () async {
+    final server = File('../supabase/functions/zad-brain/corsHeaders.ts')
+        .readAsStringSync();
+    final label = RegExp('"Content-Type": "([^"]+)"').firstMatch(server);
+    final real = SupabaseClient(
+      'http://localhost',
+      'key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+      httpClient: MockClient(
+        (_) async => http.Response(
+          '{"ok":true,"flags":[]}',
+          200,
+          headers: <String, String>{'content-type': ?label?.group(1)},
+        ),
+      ),
+    );
+    addTearDown(real.dispose);
+    final reply = await invokeEdge(real, 'zad-brain');
+    expect(reply.data, <String, dynamic>{'ok': true, 'flags': <dynamic>[]});
   });
 }

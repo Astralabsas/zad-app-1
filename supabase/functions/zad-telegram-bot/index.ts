@@ -21,7 +21,8 @@ import { secretMatches } from "../_shared/cronSecret.ts";
 import { attentionMeta, attentionTake } from "../_shared/attentionCap.ts";
 import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/searchHealthAlert.ts";
 import { decideFlyerAlert, type FlyerReadRow } from "../_shared/flyerHealthAlert.ts";
-import { decideOpsAlert, type CronJobRow } from "../_shared/opsAlert.ts";
+import { decideOpsAlert, type AlertLogRow, type BudgetStatus, type CronJobRow, type HttpCalls } from "../_shared/opsAlert.ts";
+import { tokenlessFetch } from "../_shared/tokenlessFetch.ts";
 import { type CoverageReport, decideForecastReport } from "../_shared/forecastReport.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
 import { type ForecastInput, lastAskedDaysAgo, weeklyGateClosed, weeklyPick } from "./weeklyCheckin.ts";
@@ -128,6 +129,8 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 // It now boots regardless and the GET probe reports which config is actually present.
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const BOT_CONFIGURED = BOT_TOKEN.length > 0;
+/** Telegram's address carries the token, and a failed fetch prints its address: in the logs, and to anyone on the open GET probe. */
+const telegramFetch = tokenlessFetch(BOT_TOKEN);
 // Telegram's setWebhook secret_token, verified by grammY itself when passed to
 // webhookCallback below. If unset we derive one from the bot token rather than leaving
 // verification off entirely — see deriveWebhookSecret in context.ts.
@@ -296,7 +299,7 @@ async function sendDuplicateProposalQuestion(
 
 /** A picture with its caption and buttons — one card of the season's deals message. */
 async function sendTelegramPhotoCard(chatId: number, photo: string, caption: string, keyboard: InlineKeyboardButton[][]): Promise<void> {
-  const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+  const response = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -310,7 +313,7 @@ async function sendTelegramPhotoCard(chatId: number, photo: string, caption: str
 
 /** A picture by its public URL, ahead of the message it belongs to (ZAD_PLAN 4.20). */
 async function sendTelegramPhoto(chatId: number, photo: string, caption: string): Promise<void> {
-  const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+  const response = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ chat_id: chatId, photo, caption: caption.slice(0, 1000) }),
@@ -320,7 +323,7 @@ async function sendTelegramPhoto(chatId: number, photo: string, caption: string)
 }
 
 async function sendTelegramMessage(chatId: number, text: string, keyboard?: InlineKeyboardButton[][]): Promise<void> {
-  const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+  const response = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -340,7 +343,7 @@ async function sendTelegramVoice(chatId: number, mp3: Uint8Array<ArrayBuffer>): 
   const form = new FormData();
   form.append("chat_id", String(chatId));
   form.append("voice", new Blob([mp3], { type: "audio/mpeg" }), "zad-alert.mp3");
-  const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendVoice`, { method: "POST", body: form });
+  const response = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendVoice`, { method: "POST", body: form });
   const result = await response.json().catch(() => null) as { ok?: boolean; description?: string } | null;
   if (!response.ok || result?.ok !== true) {
     throw new Error(`Telegram sendVoice failed (${response.status}): ${result?.description ?? ""}`);
@@ -1182,14 +1185,14 @@ async function callCoreIntelligence<T>(action: string, payload: Record<string, u
  * webhook secret — this is Telegram's own API, unrelated to inbound webhook auth. */
 async function downloadTelegramFileBytes(fileId: string): Promise<ArrayBuffer | null> {
   try {
-    const infoRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getFile?file_id=${fileId}`);
+    const infoRes = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/getFile?file_id=${fileId}`);
     const info = await infoRes.json();
     const filePath = info?.result?.file_path;
     if (!filePath) {
       console.error("downloadTelegramFileBytes: getFile returned no file_path", JSON.stringify(info));
       return null;
     }
-    const fileRes = await fetch(`https://api.telegram.org/file/bot${BOT_TOKEN}/${filePath}`);
+    const fileRes = await telegramFetch(`https://api.telegram.org/file/bot${BOT_TOKEN}/${filePath}`);
     if (!fileRes.ok) {
       console.error("downloadTelegramFileBytes: file download HTTP", fileRes.status);
       return null;
@@ -3695,7 +3698,7 @@ async function ensureWebhook(force = false): Promise<Record<string, unknown>> {
     return { ok: false, reason: "TELEGRAM_BOT_TOKEN is not set on this project" };
   }
   try {
-    const infoRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo`);
+    const infoRes = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo`);
     const info = await infoRes.json();
     const current = info?.result?.url ?? "";
     if (!force && current === FUNCTION_URL) {
@@ -3709,7 +3712,7 @@ async function ensureWebhook(force = false): Promise<Record<string, unknown>> {
           ? new Date(info.result.last_error_date * 1000).toISOString() : null,
       };
     }
-    const setRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {
+    const setRes = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -3741,10 +3744,10 @@ async function ensureWebhook(force = false): Promise<Record<string, unknown>> {
  */
 async function resetWebhook(): Promise<Record<string, unknown>> {
   if (!BOT_CONFIGURED) return { ok: false, reason: "TELEGRAM_BOT_TOKEN is not set on this project" };
-  const before = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo`)
+  const before = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo`)
     .then((r) => r.json()).catch(() => null);
   const dropped = before?.result?.pending_update_count ?? null;
-  const delRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook`, {
+  const delRes = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ drop_pending_updates: true }),
@@ -3754,7 +3757,7 @@ async function resetWebhook(): Promise<Record<string, unknown>> {
     console.error("resetWebhook: deleteWebhook rejected:", JSON.stringify(del));
     return { ok: false, stage: "deleteWebhook", telegram: del };
   }
-  const setRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {
+  const setRes = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -3836,7 +3839,7 @@ const handleUpdate = webhookCallback(bot, "std/http", { secretToken: WEBHOOK_SEC
 async function identifyBot(): Promise<Record<string, unknown>> {
   if (!BOT_CONFIGURED) return { ok: false, reason: "no token" };
   try {
-    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`);
+    const res = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`);
     const j = await res.json();
     return j?.ok
       ? { ok: true, username: j.result?.username, id: j.result?.id, name: j.result?.first_name }
@@ -3965,7 +3968,7 @@ Deno.serve(async (req: Request) => {
       if (!post) {
         return new Response(JSON.stringify({ ok: true, posted: false, reason: "not enough reports" }), { headers: { "Content-Type": "application/json" } });
       }
-      const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      const res = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ chat_id: communityChat, text: post }),
@@ -4256,22 +4259,34 @@ Deno.serve(async (req: Request) => {
     try {
       const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       const now = new Date();
-      const [health, last, vfRow] = await Promise.all([
+      const [health, log, http, budget] = await Promise.all([
         sb.rpc("zad_diag_cron_health"),
-        sb.from("zad_admin_alert_log").select("last_sent").eq("kind", "ops_alert").maybeSingle(),
-        sb.from("zad_admin_alert_log").select("last_sent,state").eq("kind", "voice_fallback").maybeSingle(),
+        sb.from("zad_admin_alert_log").select("kind,last_sent,state"),
+        sb.rpc("zad_diag_http_calls"),
+        sb.rpc("zad_google_budget_status"),
       ]);
-      if (health.error || last.error) {
-        console.error("[ops_alert] read failed:", health.error?.message ?? last.error?.message);
+      // Without the log there is no cooldown, so nothing is sent. Any other failed read is itself a fault to report.
+      if (log.error) {
+        console.error("[ops_alert] read failed:", log.error.message);
         return new Response(JSON.stringify({ ok: false, reason: "read_failed" }), { status: 500 });
       }
-      const lastSent = (last.data as { last_sent?: string } | null)?.last_sent;
+      const alertLog = (log.data ?? []) as AlertLogRow[];
+      const rowOf = (kind: string) => alertLog.find((r) => r.kind === kind);
+      const lastSent = rowOf("ops_alert")?.last_sent;
+      const lastBudget = rowOf("budget_alert")?.last_sent;
+      const budgetDue = !lastBudget || now.getTime() - Date.parse(lastBudget) > 24 * 3600_000;
       const crons = ((health.data as { jobs?: CronJobRow[] } | null)?.jobs ?? []);
-      const vf = vfRow.data as { last_sent?: string; state?: string | null } | null;
+      const vf = rowOf("voice_fallback");
       let vfVia: "azure" | "none" = "none";
       try { if (JSON.parse(vf?.state ?? "{}").via === "azure") vfVia = "azure"; } catch { /* state مش JSON ⇒ none */ }
       const voiceFallback = vf?.last_sent ? { at: vf.last_sent, via: vfVia } : null;
-      const d = decideOpsAlert({ crons, voiceFallback, now, lastAlertAt: lastSent ? new Date(lastSent) : null });
+      const d = decideOpsAlert({
+        crons, voiceFallback, alertLog, now,
+        http: http.data as HttpCalls | null,
+        budget: budgetDue ? budget.data as BudgetStatus | null : null,
+        healthError: health.error?.message ?? http.error?.message ?? budget.error?.message ?? null,
+        lastAlertAt: lastSent ? new Date(lastSent) : null,
+      });
       if (!d.alert) return new Response(JSON.stringify({ ok: true, alert: false, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
       const chatId = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
       if (chatId === null) {
@@ -4284,6 +4299,7 @@ Deno.serve(async (req: Request) => {
       }
       await sendTelegramMessage(chatId, `أعطال\n\n${d.message}`);
       await sb.from("zad_admin_alert_log").upsert({ kind: "ops_alert", last_sent: now.toISOString() });
+      if (d.reason.includes("budget")) await sb.from("zad_admin_alert_log").upsert({ kind: "budget_alert", last_sent: now.toISOString() });
       return new Response(JSON.stringify({ ok: true, alert: true, delivered: true, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {
       console.error("ops_alert failed:", e);

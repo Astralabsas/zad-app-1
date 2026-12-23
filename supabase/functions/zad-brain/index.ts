@@ -79,7 +79,7 @@ import { mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
 import { deliverRestockLink } from "./restockLink.ts";
 import { TRACK_DAYS, CONSOLIDATION_MIN_USER_TURNS, consolidateDay, type DayTurn, type FamilyLine, type KnownNote, SHOPPING_ADD_ACTION, TRAIT_CONFIDENCE, TRAIT_SCOPE } from "./consolidation.ts";
 import { loadSharedHistory, markUnanswered, pickHistory, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
-import { runDailyForUsers } from "./dailyBrain.ts";
+import { accountsOfPart, runDailyForUsers, trackedRun } from "./dailyBrain.ts";
 import { familyDigestEnabled, runFamilyDigest } from "./familyDigestWiring.ts";
 import { runFamilyMeeting, shouldRunMeeting } from "./familyMeetingWiring.ts";
 import { runTravelKit, travelKitEnabled } from "./travelKitWiring.ts";
@@ -327,7 +327,7 @@ import type { ObligationRow } from "./obligationCandidate.ts";
 export type { ObligationRow };
 import { BNPL_PROVIDERS, detectBnplObligationCandidate } from "./bnplObligation.ts";
 export { BNPL_PROVIDERS, detectBnplObligationCandidate };
-import { CORS_HEADERS } from "./corsHeaders.ts";
+import { CORS_HEADERS, STREAM_HEADERS } from "./corsHeaders.ts";
 import { traceIdOf, withTrace } from "../_shared/trace.ts";
 export { CORS_HEADERS };
 import { DIRECT_INGRESS_TOOLS, NO_SNAPSHOT_INGRESS_TOOLS } from "./ingressTools.ts";
@@ -5287,7 +5287,8 @@ async function handleRequest(req: Request): Promise<Response> {
         }
         ids = (accounts ?? []).map((a: { id: string }) => a.id);
       }
-      const work = runDailyForUsers(ids, async (userId) => {
+      ids = accountsOfPart(ids, body.part);
+      const work = trackedRun(() => sbDaily.from("zad_admin_alert_log"), `daily:${body.part ?? "all"}`, ids.length, () => runDailyForUsers(ids, async (userId) => {
         try {
           const res = await fetch(`${SUPABASE_URL}/functions/v1/zad-brain`, {
             method: "POST",
@@ -5301,7 +5302,7 @@ async function handleRequest(req: Request): Promise<Response> {
           console.error(`[daily_brain] ${userId} failed:`, (e as Error).message);
           return false;
         }
-      }).then((r) => console.log(`[daily_brain] started=${r.started} ok=${r.ok} failed=${r.failed}`));
+      }));
       const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
       if (runtime?.waitUntil) runtime.waitUntil(work);
       else await work;
@@ -5353,8 +5354,8 @@ async function handleRequest(req: Request): Promise<Response> {
         if (accountsErr) {
           return new Response(JSON.stringify({ ok: false, error: accountsErr.message }), { status: 500, headers: CORS_HEADERS });
         }
-        const ids = (accounts ?? []).map((a: { id: string }) => a.id);
-        const fanOut = runDailyForUsers(ids, async (userId) => {
+        const ids = accountsOfPart((accounts ?? []).map((a: { id: string }) => a.id), body.part);
+        const fanOut = trackedRun(() => sbDream.from("zad_admin_alert_log"), `nightly:${body.part ?? "all"}`, ids.length, () => runDailyForUsers(ids, async (userId) => {
           try {
             const res = await fetch(`${SUPABASE_URL}/functions/v1/zad-brain`, {
               method: "POST",
@@ -5369,7 +5370,7 @@ async function handleRequest(req: Request): Promise<Response> {
             console.error(`[dream] ${userId} failed:`, (e as Error).message);
             return false;
           }
-        }).then((r) => console.log(`[dream] started=${r.started} ok=${r.ok} failed=${r.failed}`));
+        }));
         const dreamRuntime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
         if (dreamRuntime?.waitUntil) dreamRuntime.waitUntil(fanOut);
         else await fanOut;
@@ -6355,11 +6356,5 @@ async function handleAgentTurnStream(sb: SupabaseClient, userId: string, body: a
       controller.close();
     },
   });
-  return new Response(stream, {
-    headers: {
-      ...CORS_HEADERS,
-      "content-type": "text/event-stream",
-      "cache-control": "no-cache",
-    },
-  });
+  return new Response(stream, { headers: STREAM_HEADERS });
 }

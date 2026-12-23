@@ -26,3 +26,44 @@ export async function runDailyForUsers(
   }
   return { started: ids.length, ok, failed };
 }
+
+/**
+ * The jobs above run once a minute for ten minutes, each run taking a tenth of the accounts (migration
+ * 20261233900000). One run for everybody lost people: Supabase refuses the 31st function-to-function call of a chain
+ * inside a minute (the night did 30 accounts of 82), and stops a worker after 150 seconds (the morning did 24 of 35).
+ * shortcut: good for about 150 active accounts and 300 in total, more runs when the alarm says a run lost accounts.
+ */
+export const DAILY_PARTS = 10;
+
+/** The accounts of run number [part]; every account when the call names no part (a run by hand). */
+export function accountsOfPart(ids: string[], part: unknown): string[] {
+  const sorted = [...ids].sort();
+  return typeof part === "number" ? sorted.filter((_, i) => i % DAILY_PARTS === part) : sorted;
+}
+
+type AlertRows = {
+  upsert(row: { kind: string; last_sent: string; state: string }): PromiseLike<{ error: { message: string } | null }>;
+  delete(): { eq(column: string, value: string): PromiseLike<{ error: { message: string } | null }> };
+};
+
+/**
+ * Runs [work] for [started] accounts and leaves a row for the owner's alarm (zad-telegram-bot ?job=ops_alert) unless
+ * every account was done. The row is written before the work, so a worker stopped half way leaves it behind too.
+ */
+export async function trackedRun(
+  rows: () => AlertRows,
+  job: string,
+  started: number,
+  work: () => Promise<{ started: number; ok: number; failed: number }>,
+): Promise<void> {
+  const kind = `job_lost:${job}`;
+  const note = async (state: Record<string, number>) => {
+    const { error } = await rows().upsert({ kind, last_sent: new Date().toISOString(), state: JSON.stringify(state) });
+    if (error) console.error(`[${job}] alarm row failed:`, error.message);
+  };
+  if (started > 0) await note({ started });
+  const r = await work();
+  console.log(`[${job}] started=${r.started} ok=${r.ok} failed=${r.failed}`);
+  if (r.failed > 0) await note(r);
+  else await rows().delete().eq("kind", kind);
+}
