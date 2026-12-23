@@ -104,6 +104,11 @@ class _TripCardSlotState extends ConsumerState<TripCardSlot> {
           );
     } on Object catch (e) {
       debugPrint('[trip] budget not saved: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.docsSaveFailedAdd)));
+      }
     }
     ref.invalidate(tripBudgetProvider);
   }

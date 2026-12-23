@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/features/home/presentation/essential_permissions.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
+import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/places/data/background_location.dart';
 
@@ -36,6 +37,21 @@ void main() {
     addTearDown(c.dispose);
     final missing = await c.read(missingPermissionsProvider.future);
     expect(missing, contains(EssentialPermission.battery));
+  });
+
+  test('exact alarms refused by Android are reported', () async {
+    final c = ProviderContainer(
+      overrides: [
+        bankAccessControllerProvider.overrideWith(_BankOff.new),
+        batteryUnrestrictedProvider.overrideWithValue(() async => true),
+        localRemindersProvider.overrideWith(_NoExact.new),
+      ],
+    );
+    addTearDown(c.dispose);
+    expect(
+      await c.read(missingPermissionsProvider.future),
+      contains(EssentialPermission.exactAlarms),
+    );
   });
 
   test('a slow answer after the provider was dropped does not throw', () async {
@@ -97,6 +113,13 @@ void main() {
       isNot(contains(EssentialPermission.locationAlways)),
     );
   });
+}
+
+class _NoExact extends LocalReminders {
+  new(super._ref);
+
+  @override
+  Future<bool> canScheduleExact() async => false;
 }
 
 class _Always implements BackgroundLocationAccess {

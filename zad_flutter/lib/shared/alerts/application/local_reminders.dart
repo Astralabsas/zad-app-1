@@ -212,6 +212,17 @@ String doseAlarmBody(Medicine m, ZadL10n l10n) {
 
 const String _holdKey = 'alert_hold_sent';
 
+const int _alarmTestId = 0x7A000030;
+
+/// Android's Notification.FLAG_INSISTENT: the sound repeats until answered.
+const int _insistent = 4;
+
+/// Whether Android lets the alarm reminders ring on time.
+final FutureProvider<bool> exactAlarmGrantedProvider =
+    FutureProvider.autoDispose<bool>(
+      (ref) => ref.watch(localRemindersProvider).canScheduleExact(),
+    );
+
 /// Schedules and cancels the local reminders.
 class LocalReminders {
   /// Wraps a provider container's reader.
@@ -247,6 +258,22 @@ class LocalReminders {
     } on Object catch (e) {
       debugPrint('exact alarm request skipped: $e');
     }
+  }
+
+  /// Rings the real alarm in five seconds, on the channel and the schedule the
+  /// doses use. False when the phone blocks Zad's notifications.
+  Future<bool> ringTest() async {
+    if (!(await _android?.areNotificationsEnabled() ?? false)) return false;
+    await _channels();
+    await _plugin.zonedSchedule(
+      id: _alarmTestId,
+      title: _l.alarmNoticeTitle,
+      body: _l.alarmTestBody,
+      scheduledDate: tz.TZDateTime.now(_zone).add(const Duration(seconds: 5)),
+      notificationDetails: _alarmDetails(),
+      androidScheduleMode: await _mode(),
+    );
+    return true;
   }
 
   Future<AndroidScheduleMode> _mode() async {
@@ -321,6 +348,9 @@ class LocalReminders {
         audioAttributesUsage: channel.audioAttributesUsage,
         icon: 'ic_stat_zad',
         actions: actions,
+        // Rings on like an alarm, but not all day beside an empty room.
+        additionalFlags: Int32List.fromList(<int>[_insistent]),
+        timeoutAfter: const Duration(minutes: 5).inMilliseconds,
       ),
     );
   }

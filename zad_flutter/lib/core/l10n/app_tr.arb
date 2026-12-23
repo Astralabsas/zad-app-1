@@ -7301,5 +7301,14 @@
   "quietExams": "Sınav dönemi: Zad uyarıları {date} tarihine kadar kısıyor",
   "quietUntil": "Zad uyarıları {date} tarihine kadar kısıyor. İlaç ve randevular aynı kalıyor",
   "orbState": "{state, select, idle{Zad: sakin} listening{Zad: dinliyor} focused{Zad: düşünüyor} speaking{Zad: konuşuyor} happy{Zad: mutlu} alert{Zad: uyarı} celebrating{Zad: kutluyor} sad{Zad: üzgün} hungry{Zad: aç} thirsty{Zad: susamış} sleepy{Zad: uykulu} other{Zad}}",
-  "orbAsleep": "{name} uyuyor"
+  "orbAsleep": "{name} uyuyor",
+  "permExactAlarmsTitle": "Zamanında alarmlar",
+  "permExactAlarmsWhy": "İlaç ve sahur alarmları geç değil, tam dakikasında çalsın diye.",
+  "alarmTestCta": "Alarmı dene",
+  "alarmTestSoon": "5 saniye sonra çalacak. Ekranı kilitle ve dinle.",
+  "alarmTestBody": "Alarm çalışıyor. İlaç hatırlatmaları da bu sesle çalar.",
+  "alarmTestBlocked": "Zad bildirimleri kapalı, alarm çalamaz. Telefon ayarlarından aç.",
+  "phClockCta": "Telefon saatine ekle",
+  "phClockBody": "Saat uygulamasına her gün için alarm eklenir: {times}. Oradan silene kadar kalır, Zad'ın hatırlatması da çalışmaya devam eder.",
+  "phClockDone": "Saatler, Saat uygulamasına gönderildi."
 }

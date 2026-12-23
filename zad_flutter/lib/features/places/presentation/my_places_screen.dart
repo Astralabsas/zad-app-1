@@ -196,6 +196,11 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
           .eq('id', r.id);
     } on Object catch (e) {
       debugPrint('place reminder cancel failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.docsDeleteFailed)));
+      }
     }
     await _load();
   }
@@ -217,6 +222,11 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
           .eq('id', v.id);
     } on Object catch (e) {
       debugPrint('place visit delete failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.docsDeleteFailed)));
+      }
     }
     await _load();
   }
