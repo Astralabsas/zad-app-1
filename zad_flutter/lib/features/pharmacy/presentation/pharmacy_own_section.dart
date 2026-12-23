@@ -17,8 +17,8 @@ import 'package:zad/features/pharmacy/presentation/pharmacy_family_state.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_medicine_card.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_overview.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
@@ -41,31 +41,29 @@ class PharmacyOwnSection extends ConsumerWidget {
     final today = DateTime.utc(now.year, now.month, now.day);
     int? daysTo(Medicine m) => m.expiryDate?.difference(today).inDays;
 
-    final medicines = <Medicine>[
-      for (final m in view.medicines)
-        if (!isRelativeMedicine(m, others)) m,
-    ]
-      ..sort((a, b) {
-        // Finished courses go last: they are history, not today's care.
-        if (a.isFinishedCourse != b.isFinishedCourse) {
-          return a.isFinishedCourse ? 1 : -1;
-        }
-        final da = daysTo(a);
-        final db = daysTo(b);
-        final ea = da != null && da < 0 ? 0 : 1;
-        final eb = db != null && db < 0 ? 0 : 1;
-        if (ea != eb) return ea.compareTo(eb);
-        return (da ?? 1 << 30).compareTo(db ?? 1 << 30);
-      });
+    final medicines =
+        <Medicine>[
+          for (final m in view.medicines)
+            if (!isRelativeMedicine(m, others)) m,
+        ]..sort((a, b) {
+          // Finished courses go last: they are history, not today's care.
+          if (a.isFinishedCourse != b.isFinishedCourse) {
+            return a.isFinishedCourse ? 1 : -1;
+          }
+          final da = daysTo(a);
+          final db = daysTo(b);
+          final ea = da != null && da < 0 ? 0 : 1;
+          final eb = db != null && db < 0 ? 0 : 1;
+          if (ea != eb) return ea.compareTo(eb);
+          return (da ?? 1 << 30).compareTo(db ?? 1 << 30);
+        });
     final expiringSoon = <Medicine>[
       for (final m in medicines)
         if ((daysTo(m) ?? -1) >= 0 && daysTo(m)! <= 30) m,
     ];
     final expired = medicines.where((m) => (daysTo(m) ?? 0) < 0).length;
     final low = medicines.where((m) => m.needsRestock).length;
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(shownCurrencyProvider);
     final periodRows = ref.watch(transactionsControllerProvider).rows;
     final ownToday = <DoseSlot>[
       for (final s in view.today)

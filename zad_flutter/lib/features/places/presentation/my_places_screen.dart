@@ -45,6 +45,7 @@ import 'package:zad/features/places/presentation/street_alerts_section.dart';
 import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/pending_add_form.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/domain/places.dart';
@@ -394,9 +395,14 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
     return <String>[l.plcAway(away), if (places.isNotEmpty) places].join(' · ');
   }
 
+  String _currency(PlaceVisit v) => currencyLabel(
+    v.currency ?? '',
+    arabic: context.l10n.localeName.startsWith('ar'),
+  );
+
   String _spentLabel(PlaceVisit v) => v.spent > 0
       ? '${NumberFormat('#,##0.##', 'en').format(v.spent)} '
-                '${v.currency ?? ''}'
+                '${_currency(v)}'
             .trim()
       : context.l10n.plcNoSpend;
 }

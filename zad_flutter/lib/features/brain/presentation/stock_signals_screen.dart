@@ -25,6 +25,7 @@ import 'package:zad/features/brain/domain/stock_signals.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/domain/orb_occasion.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
@@ -438,6 +439,10 @@ class _BodyState extends ConsumerState<_Body> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final s = widget.signals;
+    final cur = currencyLabel(
+      s.currency,
+      arabic: l.localeName.startsWith('ar'),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -559,8 +564,8 @@ class _BodyState extends ConsumerState<_Body> {
                 title: l.stockSignalsPriceLine(
                   p.item,
                   p.pct,
-                  _money(p.before, s.currency),
-                  _money(p.recent, s.currency),
+                  _money(p.before, cur),
+                  _money(p.recent, cur),
                 ),
                 source: l.stockSignalsPriceSource(p.recentN, p.beforeN),
               ),
@@ -577,12 +582,12 @@ class _BodyState extends ConsumerState<_Body> {
                 title: l.stockSignalsBillLine(
                   b.label,
                   b.month,
-                  _money(b.amount, s.currency),
+                  _money(b.amount, cur),
                 ),
                 source: b.lastYear == null || b.pctVsLastYear == null
                     ? l.stockSignalsBillNoLastYear
                     : l.stockSignalsBillVs(
-                        _money(b.lastYear!, s.currency),
+                        _money(b.lastYear!, cur),
                         b.pctVsLastYear!,
                       ),
               ),

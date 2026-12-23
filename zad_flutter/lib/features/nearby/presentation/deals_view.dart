@@ -33,6 +33,7 @@ import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/market/domain/market.dart';
 
 /// What the host draws.
 typedef DealsContent = ({
@@ -358,9 +359,13 @@ class _CodeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final percent = code.percent;
+    final cur = currencyLabel(
+      code.currency ?? '',
+      arabic: l.localeName.startsWith('ar'),
+    );
     final off = percent != null && percent > 0
         ? l.dealsPercent(dealMoney(percent))
-        : '${dealMoney(code.amount ?? 0)} ${code.currency ?? ''}'.trim();
+        : '${dealMoney(code.amount ?? 0)} $cur'.trim();
     return ZadCard(
       onTap: () => openAmazonLink(code.url, ref: ref, sourceScreen: 'deals'),
       child: Row(
@@ -420,7 +425,13 @@ String _priceLine(ZadL10n l, StoreDeal d) {
   final before = d.priceBefore;
   final saving = d.saving;
   return <String>[
-    l.dealsPrice(d.store, dealMoney(d.price), d.currency).trim(),
+    l
+        .dealsPrice(
+          d.store,
+          dealMoney(d.price),
+          currencyLabel(d.currency, arabic: l.localeName.startsWith('ar')),
+        )
+        .trim(),
     if (before != null) l.dealsWasPrice(dealMoney(before)),
     if (saving != null && saving > 0) '(−${l.dealsPercent('$saving')})',
   ].join(' ');

@@ -21,6 +21,7 @@ import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart'
     show isChildRoleProvider;
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -211,7 +212,7 @@ class InteractiveHouseMap extends ConsumerWidget {
           return l.houseMapSetBudget;
         }
         final fmt = NumberFormat.compact(locale: context.dateLocale);
-        final cur = budget.snapshot?.currency ?? '';
+        final cur = ref.watch(shownCurrencyProvider);
         return '${fmt.format(spendable)} $cur'.trim();
       } on Object {
         return loading;
@@ -304,7 +305,7 @@ class _LiveBudgetCard extends ConsumerWidget {
     final money = ref.watch(budgetControllerProvider);
     final snap = money.snapshot;
     final spendable = money.spendable;
-    final currency = snap?.currency ?? '';
+    final currency = ref.watch(shownCurrencyProvider);
     final fmt = NumberFormat('#,##0', 'en');
     String n(num? v) => v == null ? '—' : fmt.format(v);
     final left = snap?.daysLeft ?? 0;

@@ -78,9 +78,12 @@ class SettingsScreen extends ConsumerWidget {
       'pro' => l.profilePlanUltra,
       _ => null,
     };
+    final cur = currencyLabel(
+      settings?.currency ?? '',
+      arabic: l.localeName.startsWith('ar'),
+    );
     final limit = switch (settings?.monthlyLimit) {
-      final double v when v > 0 =>
-        '${_money(v)} ${settings?.currency ?? ''}'.trim(),
+      final double v when v > 0 => '${_money(v)} $cur'.trim(),
       // Not "0". A zero would be a figure, and nobody gave us one — the same
       // distinction the balance card makes when `remaining` comes back null.
       _ => context.l10n.settingsLimitUnset,

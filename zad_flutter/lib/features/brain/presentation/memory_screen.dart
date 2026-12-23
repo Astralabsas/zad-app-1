@@ -34,6 +34,7 @@ import 'package:zad/shared/family/data/member_traits_remote.dart';
 import 'package:zad/shared/family/presentation/member_tastes_card.dart';
 import 'package:zad/shared/family/presentation/member_traits_card.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -296,7 +297,10 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               const HouseholdPeopleCard(),
               _HabitsCard(
                 habits: snapshot.habits,
-                currency: view.currency,
+                currency: currencyLabel(
+                  view.currency ?? '',
+                  arabic: context.l10n.localeName.startsWith('ar'),
+                ),
                 clearing: view.clearingOutings,
                 onClearOutings: _clearOutings,
               ),
@@ -316,7 +320,10 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               _TraitsCard(
                 traits: ref.watch(twinTraitsProvider),
                 muted: ref.watch(mutedTwinTraitsProvider),
-                currency: view.currency,
+                currency: currencyLabel(
+                  view.currency ?? '',
+                  arabic: context.l10n.localeName.startsWith('ar'),
+                ),
                 zone: zone,
                 onJudge: (t, {required right}) => _judge(
                   t.id,

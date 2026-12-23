@@ -17,6 +17,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/pharmacy/data/medicine_scan_remote.dart';
 
 /// A price as text: no decimals for a whole number.
@@ -42,6 +43,8 @@ class MedicinePricesView extends ConsumerWidget {
     final l = context.l10n;
     final muted = ZadType.labelSmall.copyWith(color: ZadColors.inkMuted);
     String day(DateTime d) => DateFormat.yMMMd(context.dateLocale).format(d);
+    String shownCode(String code) =>
+        currencyLabel(code, arabic: l.localeName.startsWith('ar'));
     final own = prices.own;
     final crowd = prices.crowd;
     return Column(
@@ -63,7 +66,7 @@ class MedicinePricesView extends ConsumerWidget {
           Text(l.msCrowdLabel, style: ZadType.labelMedium),
           Text(
             l.msCrowdLine(
-              moneyText(crowd.median, crowd.currency),
+              moneyText(crowd.median, shownCode(crowd.currency)),
               crowd.count,
               day(crowd.lastDate),
             ),
@@ -74,7 +77,7 @@ class MedicinePricesView extends ConsumerWidget {
           const SizedBox(height: ZadSpacing.sm),
           Text(
             '${w.official ? l.msLabelOfficial : l.msLabelStore}: '
-            '${moneyText(w.price, w.currency)}',
+            '${moneyText(w.price, shownCode(w.currency))}',
             style: ZadType.bodyMedium,
           ),
           Text(l.msSourceLine(w.store, day(w.fetchedAt)), style: muted),

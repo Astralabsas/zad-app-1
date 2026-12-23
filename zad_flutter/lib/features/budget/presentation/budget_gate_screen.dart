@@ -131,7 +131,7 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
                                           context.l10n.marketName(
                                             market.country,
                                           ),
-                                          market.currency,
+                                          context.currencyOf(market),
                                         ].join(' — '),
                                   style: ZadType.titleSmall.copyWith(
                                     fontWeight: FontWeight.w700,

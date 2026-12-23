@@ -27,11 +27,11 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/debts/data/debts_door.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/data/zad_explain.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -124,9 +124,7 @@ typedef PayoffStep = ({Debt debt, int order, int months, double interest});
 }
 
 String _money(WidgetRef ref, double v) {
-  final c = ref.watch(
-    budgetControllerProvider.select((s) => s.snapshot?.currency ?? ''),
-  );
+  final c = ref.watch(shownCurrencyProvider);
   return '${NumberFormat('#,##0.##', 'en').format(v)} $c'.trim();
 }
 

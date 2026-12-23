@@ -29,8 +29,8 @@ import 'package:zad/features/maintenance/presentation/cars_card.dart';
 import 'package:zad/features/maintenance/presentation/maintenance_scene.dart';
 import 'package:zad/features/maintenance/presentation/trusted_technicians_sheet.dart';
 import 'package:zad/shared/brain/domain/guard_reason_label.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -628,9 +628,7 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(shownCurrencyProvider);
     InputDecoration deco(String label) =>
         InputDecoration(labelText: label, border: const OutlineInputBorder());
     return AlertDialog(

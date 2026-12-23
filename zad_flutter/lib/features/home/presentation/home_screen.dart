@@ -86,6 +86,7 @@ import 'package:zad/shared/home_mode/home_mode.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -203,7 +204,7 @@ class HomeScreen extends ConsumerWidget {
       _block(const RescueCard()),
       _block(const QuietModeBanner()),
       _block(const HomeOfflineBanner()),
-      _block(RescuePlanCard(currency: view.snapshot?.currency)),
+      _block(RescuePlanCard(currency: ref.watch(shownCurrencyProvider))),
     ];
     final worlds = <Widget>[
       _block(const ZadAppearOnEntry(child: _WorldsCard())),

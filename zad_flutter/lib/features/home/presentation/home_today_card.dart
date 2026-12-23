@@ -20,8 +20,8 @@ import 'package:zad/features/home/application/home_lead.dart';
 import 'package:zad/features/home/presentation/glance_cards.dart'
     show canTakeAt, nextDoseOf;
 import 'package:zad/features/home/presentation/home_needs.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
@@ -110,9 +110,7 @@ List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
         }
         return a.$2!.compareTo(b.$2!);
       });
-  final currency = ref.watch(
-    budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-  );
+  final currency = ref.watch(shownCurrencyProvider);
 
   return <HomeTodayItem>[
     if (toBuy.isNotEmpty)

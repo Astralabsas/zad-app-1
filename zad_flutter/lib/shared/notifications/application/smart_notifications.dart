@@ -29,6 +29,7 @@ import 'package:zad/shared/inventory/data/restock_cycles.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/necessity.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/notifications/domain/app_notification.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -98,7 +99,7 @@ Future<int> generateSmartNotifications(
   final unread = existing.where((n) => !n.isRead).toList();
   bool unreadWith(bool Function(String title) test) =>
       unread.any((n) => test(n.title));
-  final currency = ref.read(budgetControllerProvider).snapshot?.currency ?? '';
+  final currency = ref.read(shownCurrencyProvider);
   final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
   final local = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
   final today = DateTime.utc(local.year, local.month, local.day);

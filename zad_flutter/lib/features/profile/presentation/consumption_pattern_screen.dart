@@ -28,11 +28,11 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/profile/data/consumption_pattern_remote.dart';
 import 'package:zad/features/profile/domain/consumption_pattern.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/data/inventory_repository.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart'
     show itemNamesMatch;
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -109,9 +109,7 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(shownCurrencyProvider);
     final weekly = p.weeklySpending;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),

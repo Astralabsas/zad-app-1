@@ -32,6 +32,7 @@ import 'package:zad/features/brain/presentation/brain_map_stage.dart';
 import 'package:zad/features/brain/presentation/brain_map_style.dart';
 import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -289,7 +290,10 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
                       MapDomain(key: MapDomainKey.budget) => _BudgetPanel(
                         key: const ValueKey<String>('budget'),
                         inputs: inputs,
-                        currency: view.currency,
+                        currency: currencyLabel(
+                          view.currency ?? '',
+                          arabic: context.l10n.localeName.startsWith('ar'),
+                        ),
                         onAsk: () =>
                             _ask(mapDomainLabel(MapDomainKey.budget, l)),
                       ),

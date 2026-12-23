@@ -413,7 +413,10 @@ class ProposalCard extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final country = ref.watch(settingsRepositoryProvider).cached()?.country;
     final currency = (proposal.currency?.trim().isNotEmpty ?? false)
-        ? proposal.currency!
+        ? currencyLabel(
+            proposal.currency!,
+            arabic: context.l10n.localeName.startsWith('ar'),
+          )
         : context.currencyOf(marketFor(country));
     final decimals = proposal.currency == null
         ? 2

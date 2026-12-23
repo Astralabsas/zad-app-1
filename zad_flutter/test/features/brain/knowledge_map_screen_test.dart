@@ -138,8 +138,8 @@ void main() {
     await tester.tap(node(MapDomainKey.budget));
     await tester.pumpAndSettle();
     expect(find.text('محجوز'), findsOneWidget);
-    expect(find.text('3,300 EGP'), findsOneWidget);
-    expect(find.text('1,200 EGP'), findsOneWidget);
+    expect(find.text('3,300 ج.م'), findsOneWidget);
+    expect(find.text('1,200 ج.م'), findsOneWidget);
     // Kotlin's budget panel offers «اسأل زاد» only.
     expect(find.text('فتح الشاشة'), findsNothing);
   });
