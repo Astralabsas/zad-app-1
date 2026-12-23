@@ -58,6 +58,7 @@ import 'package:zad/features/home/presentation/travel_banner.dart';
 import 'package:zad/features/home/presentation/trip_card.dart';
 import 'package:zad/features/home/presentation/under_header_list.dart';
 import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
+import 'package:zad/features/home/presentation/week_card.dart';
 import 'package:zad/features/home/presentation/who_are_you_card.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart';
@@ -265,6 +266,7 @@ class TodayPage extends ConsumerWidget {
           if (living) _block(const HomeFamilyStrip()),
           _block(const CloseDayCard()),
           _block(const HomeRecentTransactions()),
+          _block(const WeekCard()),
           _block(const HomeViewStrip()),
           _block(ZadSlots.brokeModeSlot()),
           _block(ZadSlots.savingsChallengeSlot()),

@@ -101,7 +101,7 @@ void main() {
     expect(find.text('جولة'), findsNothing);
     expect(find.text('حسابي'), findsOneWidget);
     // No stop is dropped when its control is not on screen.
-    expect(find.text('1 من 9'), findsOneWidget);
+    expect(find.text('1 من 10'), findsOneWidget);
   });
 
   test('the family tab has a stop, before «المزيد»', () {

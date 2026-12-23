@@ -44,7 +44,8 @@ import 'package:zad/shared/prayer/domain/prayer_day.dart';
 import 'package:zad/shared/prayer/domain/prayer_schedule.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
 
-const String _doseChannel = 'zad_pharmacy_reminders';
+/// Doses before they rang as an alarm; removed from the phone's settings.
+const String _oldDoseChannel = 'zad_pharmacy_reminders';
 const String _tasbihChannel = 'zad_tasbih_reminder';
 const String _seasonChannel = 'zad_seasonal_reminders';
 const String _documentChannel = 'zad_document_reminders';
@@ -237,6 +238,15 @@ class LocalReminders {
     await _android?.requestExactAlarmsPermission();
   }
 
+  /// Asks for on-time ringing when Android has not granted it yet.
+  Future<void> ensureExact() async {
+    try {
+      if (!await canScheduleExact()) await requestExact();
+    } on Object catch (e) {
+      debugPrint('exact alarm request skipped: $e');
+    }
+  }
+
   Future<AndroidScheduleMode> _mode() async {
     final exact = await _android?.canScheduleExactNotifications() ?? false;
     return exact
@@ -247,13 +257,21 @@ class LocalReminders {
   Future<void> _channels() async {
     final android = _android;
     if (android == null) return;
-    await android.createNotificationChannel(
-      const AndroidNotificationChannel(
-        _doseChannel,
-        'زاد — مواعيد الأدوية',
-        importance: Importance.high,
-      ),
-    );
+    final prefs = _ref.read(alertPrefsProvider);
+    try {
+      await android.createNotificationChannel(alarmChannel(prefs));
+    } on Object catch (e) {
+      // A picked file the system may not read: the phone's own tone instead.
+      debugPrint('alarm sound refused: $e');
+      prefs.setNotificationSoundUri(null);
+      await android.createNotificationChannel(alarmChannel(prefs));
+    }
+    await android.deleteNotificationChannel(channelId: _oldDoseChannel);
+    if (prefs.notificationSoundVersion > 0) {
+      await android.deleteNotificationChannel(
+        channelId: 'zad_alarm_v${prefs.notificationSoundVersion - 1}',
+      );
+    }
     await android.createNotificationChannel(
       const AndroidNotificationChannel(_tasbihChannel, 'زاد — تذكير التسبيح'),
     );
@@ -279,7 +297,6 @@ class LocalReminders {
     String name, {
     bool high = false,
     bool silent = false,
-    List<AndroidNotificationAction>? actions,
   }) => NotificationDetails(
     android: AndroidNotificationDetails(
       channel,
@@ -288,9 +305,27 @@ class LocalReminders {
       priority: high ? Priority.high : Priority.defaultPriority,
       icon: 'ic_stat_zad',
       silent: silent,
-      actions: actions,
     ),
   );
+
+  NotificationDetails _alarmDetails({
+    List<AndroidNotificationAction>? actions,
+  }) {
+    final channel = alarmChannel(_ref.read(alertPrefsProvider));
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        channel.id,
+        channel.name,
+        importance: channel.importance,
+        priority: Priority.max,
+        category: AndroidNotificationCategory.alarm,
+        sound: channel.sound,
+        audioAttributesUsage: channel.audioAttributesUsage,
+        icon: 'ic_stat_zad',
+        actions: actions,
+      ),
+    );
+  }
 
   /// Kotlin's PharmacyReminderReceiver buttons. showsUserInterface: logging
   /// a dose needs the signed-in session, which lives in the app, so a press
@@ -353,12 +388,7 @@ class LocalReminders {
             title: 'موعد الدواء',
             body: doseAlarmBody(m),
             scheduledDate: at,
-            notificationDetails: _details(
-              _doseChannel,
-              'زاد — مواعيد الأدوية',
-              high: true,
-              actions: _doseActions,
-            ),
+            notificationDetails: _alarmDetails(actions: _doseActions),
             androidScheduleMode: mode,
             matchDateTimeComponents: DateTimeComponents.time,
             // Names the slot, so «أخدتها» / «أجّل» answer this exact dose.
@@ -629,18 +659,20 @@ class LocalReminders {
             title: title,
             body: body,
             scheduledDate: at,
-            notificationDetails: _details(
-              _prayerChannel,
-              l.prayerChannel,
-              high: true,
-              // Salah rings are quiet unless full level: sound only at the
-              // time, never for Fajr or the 10-minute notice.
-              silent:
-                  (salah.containsKey(key) || key.endsWith('|pre')) &&
-                  !(settings.fullLevel &&
-                      salah.containsKey(key) &&
-                      !key.contains('|fajr|')),
-            ),
+            notificationDetails: key.startsWith('prayer|suhoor|')
+                ? _alarmDetails()
+                : _details(
+                    _prayerChannel,
+                    l.prayerChannel,
+                    high: true,
+                    // Salah rings are quiet unless full level: sound only at
+                    // the time, never for Fajr or the 10-minute notice.
+                    silent:
+                        (salah.containsKey(key) || key.endsWith('|pre')) &&
+                        !(settings.fullLevel &&
+                            salah.containsKey(key) &&
+                            !key.contains('|fajr|')),
+                  ),
             androidScheduleMode: mode,
             payload: payloadFor(AlertDestination.home),
           );

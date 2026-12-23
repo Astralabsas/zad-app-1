@@ -133,9 +133,8 @@ void main() {
             debugShowCheckedModeBanner: false,
             theme: ZadTheme.look(tokens),
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
               child: Directionality(
                 textDirection: TextDirection.rtl,
                 child: child!,
@@ -195,9 +194,8 @@ void main() {
       );
       expect(pill().color, tokens.card.withValues(alpha: .92));
       expect(
-        Theme.of(
-          tester.element(find.byType(ZadFourTabBar)),
-        ).scaffoldBackgroundColor,
+        Theme.of(tester.element(find.byType(ZadFourTabBar)))
+            .scaffoldBackgroundColor,
         tokens.bg,
       );
       expect(find.byType(ZadSlimHeader), findsOneWidget);
@@ -210,15 +208,8 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('${look.name} fits 320 wide at text scale 1.3', (
-      tester,
-    ) async {
-      await pumpShell(
-        tester,
-        look,
-        size: const Size(320, 640),
-        textScale: 1.3,
-      );
+    testWidgets('${look.name} fits 320 wide at text scale 1.3', (tester) async {
+      await pumpShell(tester, look, size: const Size(320, 640), textScale: 1.3);
       for (final tab in ZadNavDestination.values) {
         await show(tester, tab);
         expect(tester.takeException(), isNull, reason: tab.name);

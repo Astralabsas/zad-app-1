@@ -25,6 +25,7 @@ import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/features/family/presentation/family_send_sheet.dart';
 import 'package:zad/features/family/presentation/family_stories.dart';
 import 'package:zad/features/family/presentation/member_profile_page.dart';
+import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/family/application/family_chat_read.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
@@ -34,6 +35,7 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/presentation/member_traits_prompt.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/staff/my_trips_card.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -425,6 +427,29 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
                 ),
                 icon: const Icon(Icons.send_rounded),
                 label: Text(l.familySendTitle),
+              ),
+            ),
+          ),
+        // A tracked request, not a chat line: Zad picks who, and it comes
+        // back as a card to accept, buy and approve.
+        if (me != null && !ref.watch(kidsModeActiveProvider))
+          _block(
+            SizedBox(
+              height: 52,
+              child: OutlinedButton.icon(
+                key: const ValueKey<String>('family-ask-someone'),
+                onPressed: () {
+                  ref
+                      .read(chatPrefillProvider.notifier)
+                      .offer(l.familyAskStarter);
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ZadSlots.chatScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.shopping_basket_outlined),
+                label: Text(l.familyAskSomeone),
               ),
             ),
           ),

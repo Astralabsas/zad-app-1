@@ -103,9 +103,9 @@ class MainActivity : FlutterFragmentActivity() {
                 when (call.method) {
                     "pick" -> {
                         val existing = call.argument<String>("existing")?.let(Uri::parse)
-                            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                         val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
                             putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, call.argument<String>("title"))
                             putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
                             putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, existing)
@@ -117,7 +117,7 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     "title" -> {
                         val uri = call.argument<String>("uri")?.let(Uri::parse)
-                            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                         val title = try {
                             RingtoneManager.getRingtone(this, uri)?.getTitle(this)
                         } catch (e: Exception) {

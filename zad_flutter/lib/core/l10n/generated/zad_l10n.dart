@@ -6416,6 +6416,18 @@ abstract class ZadL10n {
   /// **'فلوسك المتاحة، وأهم اللي محتاج يتعمل النهارده.'**
   String get tourHomeBody;
 
+  /// No description provided for @tourSceneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتك الحي'**
+  String get tourSceneTitle;
+
+  /// No description provided for @tourSceneBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوس على أي أوضة تدخلها: المطبخ والصيدلية والمخزن. وزادو عايش فيه، أكّله وارعاه.'**
+  String get tourSceneBody;
+
   /// No description provided for @tourMoneyTitle.
   ///
   /// In ar, this message translates to:
@@ -23207,13 +23219,13 @@ abstract class ZadL10n {
   /// No description provided for @psSoundTitle.
   ///
   /// In ar, this message translates to:
-  /// **'صوت الإشعارات'**
+  /// **'نغمة المنبّه'**
   String get psSoundTitle;
 
   /// No description provided for @psSoundDesc.
   ///
   /// In ar, this message translates to:
-  /// **'اختار من أي صوت إشعار مثبّت على جهازك بدل الصوت الافتراضي'**
+  /// **'نغمة مواعيد الدوا والسحور، بترن حتى لو الموبايل صامت. باقي الإشعارات صوتها من إعدادات الموبايل.'**
   String get psSoundDesc;
 
   /// No description provided for @psSoundDefault.
@@ -28165,6 +28177,144 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'بتستخدمهم كتير'**
   String get homeMostUsed;
+
+  /// No description provided for @learnedConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'صح، سجّلها'**
+  String get learnedConfirm;
+
+  /// No description provided for @learnedReject.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ، غلط'**
+  String get learnedReject;
+
+  /// No description provided for @learnedAnswerFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجّلش ردك. جرّب تاني.'**
+  String get learnedAnswerFailed;
+
+  /// No description provided for @familyAskSomeone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب من حد'**
+  String get familyAskSomeone;
+
+  /// No description provided for @familyAskStarter.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاجين لبن، حد يجيبه وهو راجع'**
+  String get familyAskStarter;
+
+  /// No description provided for @familyRotateCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر كود العيلة'**
+  String get familyRotateCode;
+
+  /// No description provided for @familyRotateCodeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود القديم واللينك بتاعه هيبطلوا يشتغلوا. اللي في العيلة دلوقتي مش هيتأثروا.'**
+  String get familyRotateCodeBody;
+
+  /// No description provided for @familyRotateCodeDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود اتغيّر. ابعت الجديد من «ادعي».'**
+  String get familyRotateCodeDone;
+
+  /// No description provided for @familyRotateCodeFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ماتغيّرش. جرّب تاني.'**
+  String get familyRotateCodeFailed;
+
+  /// No description provided for @trashTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحذوفات'**
+  String get trashTitle;
+
+  /// No description provided for @trashNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي حاجة بتتمسح بتفضل هنا ٣٠ يوم.'**
+  String get trashNote;
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حاجة اتمسحت في آخر ٣٠ يوم.'**
+  String get trashEmpty;
+
+  /// No description provided for @trashRestore.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعها'**
+  String get trashRestore;
+
+  /// No description provided for @trashRestored.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعت مكانها.'**
+  String get trashRestored;
+
+  /// No description provided for @trashRestoreFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مارجعتش. جرّب تاني.'**
+  String get trashRestoreFailed;
+
+  /// No description provided for @trashKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'{table, select, zad_transactions{حركة فلوس} zad_inventory{صنف من المخزن} zad_pharmacy_items{دوا} zad_shopping_list{صنف من القايمة} zad_subscriptions{اشتراك} zad_debts{دين} zad_obligations{التزام} zad_maintenance_items{صيانة} zad_documents{مستند} zad_appointments{ميعاد} zad_category_budgets{ميزانية فئة} other{حاجة}}'**
+  String trashKind(String table);
+
+  /// No description provided for @weekCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعي مع زاد'**
+  String get weekCardTitle;
+
+  /// No description provided for @weekLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت أقل بـ{pct}٪ من الأسبوع اللي فات'**
+  String weekLess(int pct);
+
+  /// No description provided for @weekMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت أكتر بـ{pct}٪ من الأسبوع اللي فات'**
+  String weekMore(int pct);
+
+  /// No description provided for @weekSame.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس صرف الأسبوع اللي فات'**
+  String get weekSame;
+
+  /// No description provided for @weekFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول أسبوع مع زاد'**
+  String get weekFirst;
+
+  /// No description provided for @weekTop.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر حاجة صرفت عليها: {category}'**
+  String weekTop(String category);
+
+  /// No description provided for @weekShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك أسبوعك'**
+  String get weekShare;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

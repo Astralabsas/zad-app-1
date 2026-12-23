@@ -3572,6 +3572,12 @@ class ZadL10nTr extends ZadL10n {
   String get tourHomeBody => 'Kullanılabilir paran ve bugün en önemli olan.';
 
   @override
+  String get tourSceneTitle => 'Yaşayan evin';
+
+  @override
+  String get tourSceneBody => 'Girmek için bir odaya dokun: mutfak, eczane, kiler. Zado burada yaşıyor, onu besle ve ilgilen.';
+
+  @override
   String get tourMoneyTitle => 'Param';
 
   @override
@@ -13424,10 +13430,10 @@ class ZadL10nTr extends ZadL10n {
   String get psSleepDesc => 'Geceleri ekranın kilitlenme ve açılma saatlerinden öğrenir, böylece sen uyurken uyarı göndermez. Yalnızca yatma ve uyanma saati saklanır — anların kendisi değil. Dozlar ve acil durumlar olduğu gibi kalır.';
 
   @override
-  String get psSoundTitle => 'Bildirim sesi';
+  String get psSoundTitle => 'Alarm sesi';
 
   @override
-  String get psSoundDesc => 'Varsayılan ses yerine cihazına kurulu herhangi bir bildirim sesini seç';
+  String get psSoundDesc => 'İlaç dozları ve sahur için, telefon sessizdeyken bile çalar. Diğer bildirimlerin sesi telefon ayarlarındadır.';
 
   @override
   String get psSoundDefault => 'Varsayılan ses';
@@ -16232,4 +16238,98 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homeMostUsed => 'En çok kullandıkların';
+
+  @override
+  String get learnedConfirm => 'Doğru, kaydet';
+
+  @override
+  String get learnedReject => 'Hayır, yanlış';
+
+  @override
+  String get learnedAnswerFailed => 'Cevabın kaydedilmedi. Tekrar dene.';
+
+  @override
+  String get familyAskSomeone => 'Birinden iste';
+
+  @override
+  String get familyAskStarter => 'Süt lazım, biri gelirken getirsin';
+
+  @override
+  String get familyRotateCode => 'Aile kodunu değiştir';
+
+  @override
+  String get familyRotateCodeBody => 'Eski kod ve bağlantısı çalışmaz. Mevcut üyeler etkilenmez.';
+
+  @override
+  String get familyRotateCodeDone => 'Kod değişti. Yenisini davetten paylaş.';
+
+  @override
+  String get familyRotateCodeFailed => 'Kod değişmedi. Tekrar dene.';
+
+  @override
+  String get trashTitle => 'Silinenler';
+
+  @override
+  String get trashNote => 'Silinenler 30 gün burada kalır.';
+
+  @override
+  String get trashEmpty => 'Son 30 günde bir şey silinmedi.';
+
+  @override
+  String get trashRestore => 'Geri yükle';
+
+  @override
+  String get trashRestored => 'Geri yüklendi.';
+
+  @override
+  String get trashRestoreFailed => 'Geri yüklenmedi. Tekrar dene.';
+
+  @override
+  String trashKind(String table) {
+    String _temp0 = intl.Intl.selectLogic(
+      table,
+      {
+        'zad_transactions': 'İşlem',
+        'zad_inventory': 'Kiler ürünü',
+        'zad_pharmacy_items': 'İlaç',
+        'zad_shopping_list': 'Alışveriş ürünü',
+        'zad_subscriptions': 'Abonelik',
+        'zad_debts': 'Borç',
+        'zad_obligations': 'Fatura',
+        'zad_maintenance_items': 'Bakım',
+        'zad_documents': 'Belge',
+        'zad_appointments': 'Randevu',
+        'zad_category_budgets': 'Kategori bütçesi',
+        'other': 'Öğe',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekCardTitle => 'Zad ile haftam';
+
+  @override
+  String weekLess(int pct) {
+    return 'Geçen haftadan %$pct daha az harcadın';
+  }
+
+  @override
+  String weekMore(int pct) {
+    return 'Geçen haftadan %$pct daha çok harcadın';
+  }
+
+  @override
+  String get weekSame => 'Geçen haftayla aynı harcama';
+
+  @override
+  String get weekFirst => 'Zad ile ilk hafta';
+
+  @override
+  String weekTop(String category) {
+    return 'En çok harcanan: $category';
+  }
+
+  @override
+  String get weekShare => 'Haftanı paylaş';
 }

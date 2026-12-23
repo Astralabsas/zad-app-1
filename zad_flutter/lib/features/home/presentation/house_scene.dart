@@ -8,6 +8,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/shared/navigation/tour_keys.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
@@ -501,6 +502,7 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
     width: r.width * s,
     height: r.height * s,
     child: Semantics(
+      key: ZadTourKeys.scene,
       button: true,
       label: widget.zadoLabel ?? widget.askLabel,
       onTap: widget.onZado ?? widget.onAsk,

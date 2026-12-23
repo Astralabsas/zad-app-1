@@ -8,6 +8,9 @@ abstract final class ZadTourKeys {
   /// الرئيسية.
   static final GlobalKey home = GlobalKey(debugLabel: 'tour-home');
 
+  /// The living house at the top of Home.
+  static final GlobalKey scene = GlobalKey(debugLabel: 'tour-scene');
+
   /// The bar's «القائمة», the way to فلوسي.
   static final GlobalKey menu = GlobalKey(debugLabel: 'tour-menu');
 

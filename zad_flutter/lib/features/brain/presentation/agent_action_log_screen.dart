@@ -24,6 +24,7 @@ import 'package:zad/core/period/when_label.dart';
 import 'package:zad/features/brain/application/agent_actions_controller.dart';
 import 'package:zad/features/brain/data/agent_actions_repository.dart';
 import 'package:zad/features/brain/domain/agent_action.dart';
+import 'package:zad/features/brain/presentation/trash_screen.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -113,7 +114,15 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
       decoration: BoxDecoration(gradient: ZadColors.canvas),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: const Text('سجل تعديلات زاد')),
+        appBar: AppBar(
+          title: const Text('سجل تعديلات زاد'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => unawaited(showTrash(context)),
+              child: Text(context.l10n.trashTitle),
+            ),
+          ],
+        ),
         body: RefreshIndicator(
           onRefresh: ref.read(agentActionsControllerProvider.notifier).refresh,
           child: CustomScrollView(

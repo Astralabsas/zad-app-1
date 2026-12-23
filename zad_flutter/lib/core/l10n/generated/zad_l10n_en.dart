@@ -3572,6 +3572,12 @@ class ZadL10nEn extends ZadL10n {
   String get tourHomeBody => 'Your available money, and what matters most today.';
 
   @override
+  String get tourSceneTitle => 'Your living home';
+
+  @override
+  String get tourSceneBody => 'Tap any room to walk in: kitchen, pharmacy, pantry. Zado lives here, so feed and care for him.';
+
+  @override
   String get tourMoneyTitle => 'My money';
 
   @override
@@ -13425,10 +13431,10 @@ class ZadL10nEn extends ZadL10n {
   String get psSleepDesc => 'From when the screen locks and unlocks at night, so it does not send alerts while you sleep. Only the bedtime and wake-up time are kept — not the moments themselves. Doses and emergencies stay as they are.';
 
   @override
-  String get psSoundTitle => 'Notification sound';
+  String get psSoundTitle => 'Alarm tone';
 
   @override
-  String get psSoundDesc => 'Pick any notification sound installed on your device instead of the default';
+  String get psSoundDesc => 'Rings for medicine doses and suhoor, even when the phone is on silent. Other notifications use your phone settings.';
 
   @override
   String get psSoundDefault => 'Default sound';
@@ -16233,4 +16239,98 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeMostUsed => 'Used most';
+
+  @override
+  String get learnedConfirm => 'Right, record it';
+
+  @override
+  String get learnedReject => 'No, wrong';
+
+  @override
+  String get learnedAnswerFailed => 'Your answer was not saved. Try again.';
+
+  @override
+  String get familyAskSomeone => 'Ask someone';
+
+  @override
+  String get familyAskStarter => 'We need milk, can someone bring it on the way home';
+
+  @override
+  String get familyRotateCode => 'Change the family code';
+
+  @override
+  String get familyRotateCodeBody => 'The old code and its link stop working. Current members are not affected.';
+
+  @override
+  String get familyRotateCodeDone => 'The code changed. Share the new one from the invite.';
+
+  @override
+  String get familyRotateCodeFailed => 'The code did not change. Try again.';
+
+  @override
+  String get trashTitle => 'Deleted items';
+
+  @override
+  String get trashNote => 'Anything deleted stays here for 30 days.';
+
+  @override
+  String get trashEmpty => 'Nothing was deleted in the last 30 days.';
+
+  @override
+  String get trashRestore => 'Restore';
+
+  @override
+  String get trashRestored => 'Restored.';
+
+  @override
+  String get trashRestoreFailed => 'It was not restored. Try again.';
+
+  @override
+  String trashKind(String table) {
+    String _temp0 = intl.Intl.selectLogic(
+      table,
+      {
+        'zad_transactions': 'Transaction',
+        'zad_inventory': 'Pantry item',
+        'zad_pharmacy_items': 'Medicine',
+        'zad_shopping_list': 'Shopping item',
+        'zad_subscriptions': 'Subscription',
+        'zad_debts': 'Debt',
+        'zad_obligations': 'Bill',
+        'zad_maintenance_items': 'Maintenance',
+        'zad_documents': 'Document',
+        'zad_appointments': 'Appointment',
+        'zad_category_budgets': 'Category budget',
+        'other': 'Item',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekCardTitle => 'My week with Zad';
+
+  @override
+  String weekLess(int pct) {
+    return 'Spent $pct% less than last week';
+  }
+
+  @override
+  String weekMore(int pct) {
+    return 'Spent $pct% more than last week';
+  }
+
+  @override
+  String get weekSame => 'Same spending as last week';
+
+  @override
+  String get weekFirst => 'First week with Zad';
+
+  @override
+  String weekTop(String category) {
+    return 'Most spent on: $category';
+  }
+
+  @override
+  String get weekShare => 'Share your week';
 }

@@ -36,6 +36,11 @@ List<ZadTourStep> zadTourSteps(ZadL10n l) => <ZadTourStep>[
     target: ZadTourKeys.home,
   ),
   ZadTourStep(
+    title: l.tourSceneTitle,
+    body: l.tourSceneBody,
+    target: ZadTourKeys.scene,
+  ),
+  ZadTourStep(
     title: l.tourMoneyTitle,
     body: l.tourMoneyBody,
     target: ZadTourKeys.menu,

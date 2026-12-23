@@ -3566,6 +3566,12 @@ class ZadL10nAr extends ZadL10n {
   String get tourHomeBody => 'فلوسك المتاحة، وأهم اللي محتاج يتعمل النهارده.';
 
   @override
+  String get tourSceneTitle => 'بيتك الحي';
+
+  @override
+  String get tourSceneBody => 'دوس على أي أوضة تدخلها: المطبخ والصيدلية والمخزن. وزادو عايش فيه، أكّله وارعاه.';
+
+  @override
   String get tourMoneyTitle => 'فلوسي';
 
   @override
@@ -13451,10 +13457,10 @@ class ZadL10nAr extends ZadL10n {
   String get psSleepDesc => 'من أوقات قفل وفتح الشاشة بالليل، عشان مايبعتش تنبيهات وإنت نايم. ساعة النوم وساعة الصحيان بس اللي بتتحفظ — مش اللحظات نفسها. الجرعات والطوارئ زي ما هي.';
 
   @override
-  String get psSoundTitle => 'صوت الإشعارات';
+  String get psSoundTitle => 'نغمة المنبّه';
 
   @override
-  String get psSoundDesc => 'اختار من أي صوت إشعار مثبّت على جهازك بدل الصوت الافتراضي';
+  String get psSoundDesc => 'نغمة مواعيد الدوا والسحور، بترن حتى لو الموبايل صامت. باقي الإشعارات صوتها من إعدادات الموبايل.';
 
   @override
   String get psSoundDefault => 'الصوت الافتراضي';
@@ -16241,6 +16247,100 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get homeMostUsed => 'بتستخدمهم كتير';
+
+  @override
+  String get learnedConfirm => 'صح، سجّلها';
+
+  @override
+  String get learnedReject => 'لأ، غلط';
+
+  @override
+  String get learnedAnswerFailed => 'ماتسجّلش ردك. جرّب تاني.';
+
+  @override
+  String get familyAskSomeone => 'اطلب من حد';
+
+  @override
+  String get familyAskStarter => 'محتاجين لبن، حد يجيبه وهو راجع';
+
+  @override
+  String get familyRotateCode => 'غيّر كود العيلة';
+
+  @override
+  String get familyRotateCodeBody => 'الكود القديم واللينك بتاعه هيبطلوا يشتغلوا. اللي في العيلة دلوقتي مش هيتأثروا.';
+
+  @override
+  String get familyRotateCodeDone => 'الكود اتغيّر. ابعت الجديد من «ادعي».';
+
+  @override
+  String get familyRotateCodeFailed => 'الكود ماتغيّرش. جرّب تاني.';
+
+  @override
+  String get trashTitle => 'المحذوفات';
+
+  @override
+  String get trashNote => 'أي حاجة بتتمسح بتفضل هنا ٣٠ يوم.';
+
+  @override
+  String get trashEmpty => 'مفيش حاجة اتمسحت في آخر ٣٠ يوم.';
+
+  @override
+  String get trashRestore => 'رجّعها';
+
+  @override
+  String get trashRestored => 'رجعت مكانها.';
+
+  @override
+  String get trashRestoreFailed => 'مارجعتش. جرّب تاني.';
+
+  @override
+  String trashKind(String table) {
+    String _temp0 = intl.Intl.selectLogic(
+      table,
+      {
+        'zad_transactions': 'حركة فلوس',
+        'zad_inventory': 'صنف من المخزن',
+        'zad_pharmacy_items': 'دوا',
+        'zad_shopping_list': 'صنف من القايمة',
+        'zad_subscriptions': 'اشتراك',
+        'zad_debts': 'دين',
+        'zad_obligations': 'التزام',
+        'zad_maintenance_items': 'صيانة',
+        'zad_documents': 'مستند',
+        'zad_appointments': 'ميعاد',
+        'zad_category_budgets': 'ميزانية فئة',
+        'other': 'حاجة',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekCardTitle => 'أسبوعي مع زاد';
+
+  @override
+  String weekLess(int pct) {
+    return 'صرفت أقل بـ$pct٪ من الأسبوع اللي فات';
+  }
+
+  @override
+  String weekMore(int pct) {
+    return 'صرفت أكتر بـ$pct٪ من الأسبوع اللي فات';
+  }
+
+  @override
+  String get weekSame => 'نفس صرف الأسبوع اللي فات';
+
+  @override
+  String get weekFirst => 'أول أسبوع مع زاد';
+
+  @override
+  String weekTop(String category) {
+    return 'أكتر حاجة صرفت عليها: $category';
+  }
+
+  @override
+  String get weekShare => 'شارك أسبوعك';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23772,4 +23872,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get homeMostUsed => 'تستخدمها كثير';
+
+  @override
+  String get familyRotateCodeBody => 'الكود القديم ورابطه بيوقفون. اللي في العائلة الحين ما يتأثرون.';
+
+  @override
+  String get trashEmpty => 'ما فيه شي انحذف في آخر ٣٠ يوم.';
 }

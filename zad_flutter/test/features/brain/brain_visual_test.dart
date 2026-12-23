@@ -218,6 +218,8 @@ void main() {
     expect(tester.takeException(), isNull);
     // A scroll bar or an overscroll may still be settling.
     await tester.pump(const Duration(seconds: 2));
+    // A row under the finger: its highlight fades out after the scroll.
+    await tester.pump(const Duration(seconds: 1));
     expect(tester.hasRunningAnimations, isFalse);
   }
 

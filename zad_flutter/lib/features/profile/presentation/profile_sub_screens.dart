@@ -917,6 +917,8 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                       );
                       if (picked.cancelled) return;
                       prefs.setNotificationSoundUri(picked.uri);
+                      // Reminders already set carry the old sound's channel.
+                      unawaited(ref.read(localRemindersProvider).resyncAll());
                       await _readSoundTitle();
                     },
                     child: Text(context.l10n.commonChange),
