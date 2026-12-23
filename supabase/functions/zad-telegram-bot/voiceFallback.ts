@@ -19,7 +19,7 @@ export async function synthesizeVoiceWithFallback(
   fetcher: typeof fetch = fetch,
   style: { emotion?: VoiceEmotion; country?: string | null; voice?: ZadVoiceGender } = {},
   store: VoiceChainStore | null = null,
-  groqKey = "",
+  groqKey: string | readonly string[] = "",
   budgetGuard: VoiceBudgetGuard | null = null,
 ): Promise<{ pcm: Uint8Array | null; via: VoiceVia }> {
   const steps: ChainStep<Uint8Array>[] = [];
@@ -33,13 +33,18 @@ export async function synthesizeVoiceWithFallback(
       },
     });
   }
-  if (groqKey) {
+  const groqKeys = [groqKey].flat().filter(Boolean);
+  if (groqKeys.length) {
     // Orpheus is generative too, so it can talk past the text: same listening check as Gemini.
     // Azure reads exactly its SSML, so it has no tail to cut.
     const groq: ChainStep<Uint8Array> = {
       id: "groq_saudi",
       run: async () => {
-        const res = await groqSaudiPcm(text, style.voice ?? "female", groqKey, fetcher);
+        let res = await groqSaudiPcm(text, style.voice ?? "female", groqKeys[0], fetcher);
+        for (const key of groqKeys.slice(1)) {
+          if (res.ok || ![401, 403, 429].includes(res.status ?? 0)) break;
+          res = await groqSaudiPcm(text, style.voice ?? "female", key, fetcher);
+        }
         if (!res.ok) return res;
         return { ok: true, value: await cutSpokenTail(new Uint8Array(res.value), text, undefined, fetcher, undefined, TELEGRAM_TAIL_CHECK) };
       },

@@ -44,8 +44,15 @@ export function chatReplyEmotion(feelingFrom: unknown): VoiceEmotion {
 
 // الافتراضي = أول السلسلة (الثابت، ٢٠٢٦-١٠-١٧)؛ السر GEMINI_TTS_MODEL لو متحط بيغلب.
 export const GEMINI_TTS_MODEL = Deno.env.get("GEMINI_TTS_MODEL") ?? GEMINI_TTS_CHAIN[0];
-/** جملة قصيرة بتتقرا في ثواني؛ أكتر من كده يبقى معلّق، والأحسن ننقل للموديل/المفتاح اللي بعده. */
-const TTS_TIMEOUT_MS = 10_000;
+/**
+ * سقف المحاولة الواحدة، على قد طول الجملة. كان ١٠ ثواني وهو أطول من [TTS_POOL_BUDGET_MS]: موديل معلّق
+ * كان بياكل الميزانية كلها والموديل الأخف مايتجربش أبداً (إنتاج ٢٠٢٦-١٢-٢٣: كل طلبات الصوت وقعت بعد ١١٫٥ ثانية).
+ */
+export function ttsAttemptTimeoutMs(text: string): number {
+  return Math.min(7_000, 4_000 + text.length * 10);
+}
+/** موديل علّق مرة بيتجرب في الآخر لمدة كده. */
+const TTS_HUNG_MS = 2 * 60_000;
 
 /**
  * حالة المسبح بين الطلبات (جوه نفس الـinstance).
@@ -65,10 +72,12 @@ export interface TtsPoolState {
    * بياخد ٤٠ ثانية»). ولو كل الأزواج مرتاحة، Gemini بيتساب فوراً لـAzure.
    */
   pairCoolingUntil: Map<string, number>;
+  /** موديل ماردّش في وقته (مش 429): بيتجرب في الآخر لحد ما يرتاح. */
+  hungUntil: Map<string, number>;
 }
 
 export function freshTtsPool(): TtsPoolState {
-  return { cursor: 0, coolingUntil: new Map(), pairCoolingUntil: new Map() };
+  return { cursor: 0, coolingUntil: new Map(), pairCoolingUntil: new Map(), hungUntil: new Map() };
 }
 
 const sharedTtsPool = freshTtsPool();
@@ -116,7 +125,7 @@ export interface ValidVoiceRequest {
 
 /** Provider (and Gemini model) that spoke the first chunk of a reply. */
 export interface VoiceLock {
-  provider: "gemini" | "azure";
+  provider: "gemini" | "azure" | "groq";
   model?: string;
 }
 
@@ -124,7 +133,7 @@ export interface VoiceLock {
 export function parseVoiceLock(raw: unknown): VoiceLock | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const r = raw as Record<string, unknown>;
-  if (r.provider === "azure") return { provider: "azure" };
+  if (r.provider === "azure" || r.provider === "groq") return { provider: r.provider };
   if (r.provider !== "gemini") return undefined;
   const known = new Set<string>([GEMINI_TTS_MODEL, ...GEMINI_TTS_CHAIN]);
   return typeof r.model === "string" && known.has(r.model) ? { provider: "gemini", model: r.model } : undefined;
@@ -205,6 +214,7 @@ export async function requestGeminiVoiceWithPool(
   models: string[] = stickyModelOrder([...new Set([GEMINI_TTS_MODEL, ...GEMINI_TTS_CHAIN])], lastGoodTtsModel),
   pool: TtsPoolState = sharedTtsPool,
   now: () => number = Date.now,
+  attemptTimeoutMs: number = ttsAttemptTimeoutMs(input.text),
 ): Promise<Response> {
   const attempts: Array<{ key_index: number; model: string; status: number | null }> = [];
   if (!apiKeys.length) {
@@ -224,7 +234,8 @@ export async function requestGeminiVoiceWithPool(
     });
   }
   keys: for (const ki of ttsKeyOrder(apiKeys.length, pool, startedAt)) {
-    for (const model of models) {
+    const hung = (m: string) => Number((pool.hungUntil.get(m) ?? 0) > startedAt);
+    for (const model of [...models].sort((a, b) => hung(a) - hung(b))) {
       if (downModels.has(model)) continue;
       if (pairCooling(ki, model)) continue;
       if (now() - startedAt > TTS_POOL_BUDGET_MS) {
@@ -232,7 +243,7 @@ export async function requestGeminiVoiceWithPool(
         break keys;
       }
       try {
-        const res = await requestGeminiVoice(input, apiKeys[ki], fetcher, dialectInstruction, model);
+        const res = await requestGeminiVoice(input, apiKeys[ki], fetcher, dialectInstruction, model, attemptTimeoutMs);
         if (res.ok) {
           lastGoodTtsModel = model;
           const headers = new Headers(res.headers);
@@ -259,6 +270,10 @@ export async function requestGeminiVoiceWithPool(
         break;
       } catch (e) {
         attempts.push({ key_index: ki, model, status: null });
+        if ((e as Error)?.name === "TimeoutError") {
+          pool.hungUntil.set(model, now() + TTS_HUNG_MS);
+          downModels.add(model);
+        }
       }
     }
   }
@@ -282,6 +297,21 @@ function spoken(body: ReadableStream<Uint8Array> | BodyInit | null, provider: "g
 }
 
 /**
+ * Groq's Saudi voice on the whole key pool: the single GROQ_API_KEY this step used to get is not set
+ * in production, so Gemini had no fallback at all. A spent or refused key hands over to the next one.
+ * Orpheus is generative, so its clip goes through the same tail check as Gemini's.
+ */
+async function groqVoice(input: ValidVoiceRequest, keys: readonly string[], fetcher: typeof fetch) {
+  let r = await groqSaudiPcm(input.text, input.voice ?? "female", keys[0], fetcher);
+  for (const key of keys.slice(1)) {
+    if (r.ok || ![401, 403, 429].includes(r.status ?? 0)) break;
+    r = await groqSaudiPcm(input.text, input.voice ?? "female", key, fetcher);
+  }
+  if (!r.ok) return r;
+  return { ok: true as const, value: await cutSpokenTail(new Uint8Array(r.value), input.text, undefined, fetcher) };
+}
+
+/**
  * A chunk of a reply whose first chunk already chose the voice: the same provider and model or
  * nothing. One more try on the same voice (the shared pool's cooling is ignored on that one — a
  * chunk that waits is better than a reply in two voices), then a 502 and the client decides. The
@@ -296,6 +326,7 @@ async function requestLockedVoice(
   dialectInstruction: string,
   freeAfterPaidKeys: string[],
   budgetGuard: VoiceBudgetGuard | null = null,
+  groqKeys: readonly string[] = [],
 ): Promise<Response> {
   const attempts: unknown[] = [];
   let paidBudgetAllowed = true;
@@ -311,6 +342,17 @@ async function requestLockedVoice(
     }
   }
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (lock.provider === "groq") {
+      if (!groqKeys.length) break;
+      try {
+        const r = await groqVoice(input, groqKeys, fetcher);
+        if (r.ok) return spoken(r.value as unknown as BodyInit, "groq");
+        attempts.push({ provider: "groq_saudi", status: r.status });
+      } catch (_e) {
+        attempts.push({ provider: "groq_saudi", status: null });
+      }
+      continue;
+    }
     if (lock.provider === "azure") {
       if (!azure) break;
       try {
@@ -353,10 +395,11 @@ export async function requestVoiceWithFallback(
   /** بعد المدفوع وقبل Azure (المالك ١٢/١١): المشاعر بتفضل، لأن Azure صوته محايد. */
   freeAfterPaidKeys: string[] = [],
   chainStore: VoiceChainStore | null = null,
-  groqKey = "",
+  groqKey: string | readonly string[] = "",
   budgetGuard: VoiceBudgetGuard | null = null,
 ): Promise<Response> {
-  if (input.lock) return await requestLockedVoice(input, input.lock, geminiKeys, azure, fetcher, dialectInstruction, freeAfterPaidKeys, budgetGuard);
+  const groqKeys = [groqKey].flat().filter(Boolean);
+  if (input.lock) return await requestLockedVoice(input, input.lock, geminiKeys, azure, fetcher, dialectInstruction, freeAfterPaidKeys, budgetGuard, groqKeys);
   // One chain (_shared/voiceChain.ts): providers that hit a quota/5xx sleep in Postgres, the next speaks.
   // preferAzure (unused today) only moves Azure first: سلمى مالهاش مشاعر.
   const attempts: unknown[] = [];
@@ -381,10 +424,10 @@ export async function requestVoiceWithFallback(
       return { ok: false, status: res.status, retryAfterSec: Number(res.headers.get("Retry-After")) || undefined };
     },
   } : null;
-  const groqStep: ChainStep<Response> | null = groqKey ? {
+  const groqStep: ChainStep<Response> | null = groqKeys.length ? {
     id: "groq_saudi",
     run: async () => {
-      const r = await groqSaudiPcm(input.text, input.voice ?? "female", groqKey, fetcher);
+      const r = await groqVoice(input, groqKeys, fetcher);
       if (r.ok) return { ok: true, value: spoken(r.value as unknown as BodyInit, "groq") };
       attempts.push({ provider: "groq_saudi", status: r.status, error: r.error });
       return r;
@@ -414,6 +457,7 @@ export async function requestGeminiVoice(
   fetcher: typeof fetch = fetch,
   dialectInstruction = "",
   model: string = GEMINI_TTS_MODEL,
+  timeoutMs: number = ttsAttemptTimeoutMs(input.text),
 ): Promise<Response> {
   if (!apiKey) throw new Error("GEMINI_API_KEY is not configured");
   // البلد من الحساب هو المصدر. تلميح الجهاز القديم (مصري/سعودي بس) احتياطي لنسخ التطبيق
@@ -443,7 +487,7 @@ export async function requestGeminiVoice(
         },
       }),
       // مكانش فيه حد أصلاً: نداء معلّق كان بيسكّت زاد لحد ما المنصة نفسها تقطع.
-      signal: AbortSignal.timeout(TTS_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     },
   );
   if (!res.ok) return res;
