@@ -7310,5 +7310,12 @@
   "alarmTestBlocked": "Zad bildirimleri kapalı, alarm çalamaz. Telefon ayarlarından aç.",
   "phClockCta": "Telefon saatine ekle",
   "phClockBody": "Saat uygulamasına her gün için alarm eklenir: {times}. Oradan silene kadar kalır, Zad'ın hatırlatması da çalışmaya devam eder.",
-  "phClockDone": "Saatler, Saat uygulamasına gönderildi."
+  "phClockDone": "Saatler, Saat uygulamasına gönderildi.",
+  "pushQuietChannelName": "Sessiz gece uyarıları",
+  "pushQuietChannelDescription": "Uyku saatlerinde Zad uyarıları, sessiz",
+  "pushFamilyChatChannelName": "Aile sohbeti",
+  "pushFamilyChatChannelDescription": "Aileden gelen mesajlar",
+  "pushSosChannelName": "Acil durum çağrısı",
+  "pushSosChannelDescription": "Aileden birinin yardım çağrısı",
+  "alarmChannelName": "Zad alarmları"
 }

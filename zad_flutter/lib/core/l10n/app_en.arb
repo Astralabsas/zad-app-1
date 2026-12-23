@@ -9330,5 +9330,12 @@
   "alarmTestBlocked": "Zad's notifications are off, so the alarm cannot ring. Turn them on in phone settings.",
   "phClockCta": "Add to phone clock",
   "phClockBody": "A daily alarm goes into the Clock app: {times}. It stays until you delete it there, and Zad's own reminder keeps working too.",
-  "phClockDone": "The times were sent to the Clock app."
+  "phClockDone": "The times were sent to the Clock app.",
+  "pushQuietChannelName": "Quiet night alerts",
+  "pushQuietChannelDescription": "Zad alerts during sleep hours, without sound",
+  "pushFamilyChatChannelName": "Family chat",
+  "pushFamilyChatChannelDescription": "Messages from your family",
+  "pushSosChannelName": "Emergency call",
+  "pushSosChannelDescription": "A cry for help from someone in the family",
+  "alarmChannelName": "Zad alarms"
 }

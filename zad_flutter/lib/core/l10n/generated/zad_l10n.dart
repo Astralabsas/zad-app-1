@@ -63,8 +63,7 @@ import 'zad_l10n_tr.dart';
 /// be consistent with the languages listed in the ZadL10n.supportedLocales
 /// property.
 abstract class ZadL10n {
-  ZadL10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  ZadL10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -84,20 +83,19 @@ abstract class ZadL10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('ar', 'SA'),
     Locale('en'),
-    Locale('tr'),
+    Locale('tr')
   ];
 
   /// Said once when Google Play holds a purchase made by another Zad account on this phone
@@ -15938,12 +15936,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم'**
-  String balanceCardSemantics(
-    String balance,
-    String free,
-    String currency,
-    int days,
-  );
+  String balanceCardSemantics(String balance, String free, String currency, int days);
 
   /// No description provided for @stockSignalsCardTitle.
   ///
@@ -16339,12 +16332,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'{item}: +{pct}% ({before} ← {recent})'**
-  String stockSignalsPriceLine(
-    String item,
-    int pct,
-    String before,
-    String recent,
-  );
+  String stockSignalsPriceLine(String item, int pct, String before, String recent);
 
   /// No description provided for @stockSignalsPriceSource.
   ///
@@ -32400,11 +32388,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'متبقي {balance} {currency} · محجوز {committed} {currency}'**
-  String limitRemainingCommitted(
-    String balance,
-    String currency,
-    String committed,
-  );
+  String limitRemainingCommitted(String balance, String currency, String committed);
 
   /// No description provided for @limitAvailable.
   ///
@@ -36371,6 +36355,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'المواعيد اتبعتت لتطبيق الساعة.'**
   String get phClockDone;
+
+  /// No description provided for @pushQuietChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات هادية بالليل'**
+  String get pushQuietChannelName;
+
+  /// No description provided for @pushQuietChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات زاد وقت النوم، من غير صوت'**
+  String get pushQuietChannelDescription;
+
+  /// No description provided for @pushFamilyChatChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'شات العيلة'**
+  String get pushFamilyChatChannelName;
+
+  /// No description provided for @pushFamilyChatChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسايل العيلة'**
+  String get pushFamilyChatChannelDescription;
+
+  /// No description provided for @pushSosChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'نداء الطوارئ'**
+  String get pushSosChannelName;
+
+  /// No description provided for @pushSosChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'استغاثة من حد في العيلة'**
+  String get pushSosChannelDescription;
+
+  /// No description provided for @alarmChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبهات زاد'**
+  String get alarmChannelName;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
@@ -36382,40 +36408,35 @@ class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ZadL10nDelegate old) => false;
 }
 
 ZadL10n lookupZadL10n(Locale locale) {
+
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'ar':
-      {
-        switch (locale.countryCode) {
-          case 'SA':
-            return ZadL10nArSa();
-        }
-        break;
-      }
+    case 'ar': {
+  switch (locale.countryCode) {
+    case 'SA': return ZadL10nArSa();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return ZadL10nAr();
-    case 'en':
-      return ZadL10nEn();
-    case 'tr':
-      return ZadL10nTr();
+    case 'ar': return ZadL10nAr();
+    case 'en': return ZadL10nEn();
+    case 'tr': return ZadL10nTr();
   }
 
   throw FlutterError(
     'ZadL10n.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

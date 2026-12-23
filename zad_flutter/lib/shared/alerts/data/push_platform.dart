@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zad/core/l10n/device_strings.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
@@ -106,9 +107,10 @@ FlutterLocalNotificationsPlugin get zadLocalNotifications => _local;
 typedef PushStrings = ZadL10n Function();
 
 /// The app's engine binds its own language (`app/bootstrap.dart`); a
-/// background isolate has no `ref` and stays with Arabic.
+/// background isolate has no `ref` and reads the one the app saved.
 ZadL10n _arabic() => zadL10nArabic;
 PushStrings _strings = _arabic;
+bool _boundByApp = false;
 
 /// Whether this engine initialized the plugin. The app's engine does it in
 /// [FirebasePushPlatform.start] with the tap router; a later initialize
@@ -118,6 +120,10 @@ bool _localReady = false;
 
 Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
   _localReady = true;
+  if (!_boundByApp) {
+    final saved = await loadDeviceStrings();
+    _strings = () => saved;
+  }
   await _local.initialize(
     settings: const InitializationSettings(
       android: AndroidInitializationSettings('ic_stat_zad'),
@@ -130,39 +136,40 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
       >();
   // Made at start, so a push that arrives with the app closed finds its
   // channel and rings.
+  final l = _strings();
   for (final channel in <AndroidNotificationChannel>[
     AndroidNotificationChannel(
       kAlertChannelId,
-      _strings().pushChannelName,
-      description: _strings().pushChannelDescription,
+      l.pushChannelName,
+      description: l.pushChannelDescription,
       importance: Importance.high,
     ),
-    const AndroidNotificationChannel(
+    AndroidNotificationChannel(
       kQuietChannelId,
-      'تنبيهات هادية بالليل', // l10n: data (channel label, no context here)
-      description: 'تنبيهات زاد وقت النوم، من غير صوت', // l10n: data
+      l.pushQuietChannelName,
+      description: l.pushQuietChannelDescription,
       importance: Importance.low,
     ),
-    _familyChatChannel,
-    _sosChannel,
+    _familyChatChannel(l),
+    _sosChannel(l),
   ]) {
     await android?.createNotificationChannel(channel);
   }
 }
 
 // Sound and vibration are the plugin's defaults (both on).
-const AndroidNotificationChannel _familyChatChannel =
+AndroidNotificationChannel _familyChatChannel(ZadL10n l) =>
     AndroidNotificationChannel(
       kFamilyChatChannelId,
-      'شات العيلة', // l10n: data
-      description: 'رسايل العيلة', // l10n: data
+      l.pushFamilyChatChannelName,
+      description: l.pushFamilyChatChannelDescription,
       importance: Importance.max,
     );
 
-const AndroidNotificationChannel _sosChannel = AndroidNotificationChannel(
+AndroidNotificationChannel _sosChannel(ZadL10n l) => AndroidNotificationChannel(
   kSosChannelId,
-  'نداء الطوارئ', // l10n: data
-  description: 'استغاثة من حد في العيلة', // l10n: data
+  l.pushSosChannelName,
+  description: l.pushSosChannelDescription,
   importance: Importance.max,
 );
 
@@ -242,8 +249,8 @@ Future<void> _showTimerNotice(NativeTimerRequest request) async {
 Future<void> _showLocal(PushAlert alert) async {
   if (!alert.isShowable) return;
   final channel = switch (alert.channelId) {
-    kFamilyChatChannelId => _familyChatChannel,
-    kSosChannelId => _sosChannel,
+    kFamilyChatChannelId => _familyChatChannel(_strings()),
+    kSosChannelId => _sosChannel(_strings()),
     _ => null,
   };
   await _local.show(
@@ -428,7 +435,7 @@ const String kSharingChannelId = 'zad_family_sharing';
 /// The real one, on the local notifications plugin; works in the app's
 /// engine and in the headless one.
 class LocalSharingNotice implements SharingNotice {
-  /// Creates it, writing in [strings] (Arabic without).
+  /// Creates it, writing in [strings] (the saved language without).
   const new({this.strings});
 
   /// The language of the notice.
@@ -637,10 +644,13 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
 /// Firebase is started on the first call rather than in `bootstrap()`: it is
 /// not needed to draw the first frame, and everything here waits for it.
 class FirebasePushPlatform implements PushPlatform {
-  /// Creates the platform, writing its notifications in [strings] (Arabic
-  /// without). Touches nothing until used.
+  /// Creates the platform, writing its notifications in [strings] (the saved
+  /// language without). Touches nothing until used.
   new({PushStrings? strings}) {
-    if (strings != null) _strings = strings;
+    if (strings != null) {
+      _strings = strings;
+      _boundByApp = true;
+    }
   }
 
   final List<StreamSubscription<Object?>> _subscriptions =

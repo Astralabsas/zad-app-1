@@ -18520,5 +18520,12 @@
       }
     }
   },
-  "phClockDone": "المواعيد اتبعتت لتطبيق الساعة."
+  "phClockDone": "المواعيد اتبعتت لتطبيق الساعة.",
+  "pushQuietChannelName": "تنبيهات هادية بالليل",
+  "pushQuietChannelDescription": "تنبيهات زاد وقت النوم، من غير صوت",
+  "pushFamilyChatChannelName": "شات العيلة",
+  "pushFamilyChatChannelDescription": "رسايل العيلة",
+  "pushSosChannelName": "نداء الطوارئ",
+  "pushSosChannelDescription": "استغاثة من حد في العيلة",
+  "alarmChannelName": "منبهات زاد"
 }

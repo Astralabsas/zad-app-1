@@ -291,12 +291,12 @@ class LocalReminders {
     if (android == null) return;
     final prefs = _ref.read(alertPrefsProvider);
     try {
-      await android.createNotificationChannel(alarmChannel(prefs));
+      await android.createNotificationChannel(alarmChannel(prefs, _l));
     } on Object catch (e) {
       // A picked file the system may not read: the phone's own tone instead.
       debugPrint('alarm sound refused: $e');
       prefs.setNotificationSoundUri(null);
-      await android.createNotificationChannel(alarmChannel(prefs));
+      await android.createNotificationChannel(alarmChannel(prefs, _l));
     }
     await android.deleteNotificationChannel(channelId: _oldDoseChannel);
     if (prefs.notificationSoundVersion > 0) {
@@ -336,7 +336,7 @@ class LocalReminders {
   NotificationDetails _alarmDetails({
     List<AndroidNotificationAction>? actions,
   }) {
-    final channel = alarmChannel(_ref.read(alertPrefsProvider));
+    final channel = alarmChannel(_ref.read(alertPrefsProvider), _l);
     return NotificationDetails(
       android: AndroidNotificationDetails(
         channel.id,
