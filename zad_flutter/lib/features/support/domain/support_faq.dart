@@ -11,7 +11,8 @@ import 'package:zad/core/l10n/l10n.dart';
 
 typedef _Faq = ({List<String> keys, String Function(ZadL10n l) answer});
 
-// Matching words, never drawn. l10n: data-begin
+// Matching words, never drawn.
+// l10n: data-begin
 final List<_Faq> _faqs = <_Faq>[
   (
     keys: <String>[

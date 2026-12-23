@@ -585,7 +585,8 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     }
   }
 
-  // Read by the model, not the customer. l10n: data-begin
+  // Read by the model, not the customer.
+  // l10n: data-begin
   /// Kotlin's `buildFamilyContextBlock`: the family's real figures, fenced,
   /// so the assistant answers from them and cannot be redefined by them.
   String _contextBlock(Family family, FamilyMember me) {
@@ -1368,7 +1369,8 @@ String groceryName(String text) {
       .trim();
 }
 
-const String _contextHeader = // l10n: data-begin
+// l10n: data-begin
+const String _contextHeader =
     '=== بيانات العائلة الحقيقية (استخدمها في إجابتك، متختلقش أرقام تانية) ===';
 // l10n: data-end
 
