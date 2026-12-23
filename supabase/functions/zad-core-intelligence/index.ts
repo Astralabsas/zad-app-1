@@ -21,7 +21,8 @@ import { addressingBlock } from "../_shared/customerProfile.ts";
 import { pipelineHealth, ttsHealth } from "./pipelineHealth.ts";
 import { modelQuotaProbe } from "./modelProbe.ts";
 import { lookupDishImage, type DishImageRow } from "./dishImage.ts";
-import { foodFallbackUrl, knownItemTerm, looksLikeFoodAlt, toFoodSearchTerm } from "./foodImageQuery.ts";
+import { knownItemTerm, looksLikeFoodAlt } from "./foodImageQuery.ts";
+import { mealImage } from "./mealImage.ts";
 import { DEFAULT_TEXT_MODEL, escalateOnBadJson, escalationModel } from "./textRouting.ts";
 import { stageTimer, timingLogLine } from "../_shared/stageTiming.ts";
 import { pgVoiceChainStore } from "../_shared/voiceChain.ts";
@@ -304,80 +305,8 @@ export function normalizePharmacyCategory(raw: unknown): string {
 const PEXELS_API_KEY = Deno.env.get("PEXELS_API_KEY") || "";
 const UNSPLASH_ACCESS_KEY = Deno.env.get("UNSPLASH_ACCESS_KEY") || "";
 
-/** مفتاح الكاش اتغيّر مع مزوّد الصور: الروابط المخزّنة من Unsplash لسه صالحة بس بتبقى
- * لصور تانية خالص، ومفيش سبب نورّثها لمزوّد جديد. `meal_image_v2:` بيخلي الكاش القديم
- * يموت لوحده بالـ TTL بدل ما يحتاج مسح يدوي. */
-async function lookupMealImage(keyword: string): Promise<{ thumb: string; regular: string } | null> {
-  const q = keyword.trim().toLowerCase();
-  if (!q) return null;
-  // No key configured is not "no picture" any more — a generic food photo beats a card
-  // that renders an empty box with a cutlery icon on it.
-  if (!PEXELS_API_KEY) {
-    const url = foodFallbackUrl(q);
-    return { thumb: url, regular: url };
-  }
-
-  // Cache on the raw term but search on the normalized one: "مطبخ" and "مطبخ " should
-  // share an entry, while what actually reaches Pexels is "home cooked meal food".
-  const searchTerm = toFoodSearchTerm(q);
-  const cacheKey = "meal_image_v3:" + q;
-  const cached = await getCachedAiResponse(cacheKey);
-  if (cached && typeof (cached as Record<string, unknown>).regular === "string") {
-    return cached as { thumb: string; regular: string };
-  }
-  if (!searchTerm) {
-    const url = foodFallbackUrl(q);
-    return { thumb: url, regular: url };
-  }
-
-  try {
-    const url = "https://api.pexels.com/v1/search?per_page=8&orientation=landscape&query=" +
-      encodeURIComponent(searchTerm);
-    const resp = await fetch(url, {
-      headers: { "Authorization": PEXELS_API_KEY },
-      signal: AbortSignal.timeout(6000),
-    });
-    if (!resp.ok) {
-      console.warn(`[CoreIntel] pexels ${resp.status} for "${q}"`);
-      return null;
-    }
-    const data = await resp.json();
-    // Was `photos[0]`, whatever it happened to be. Pexels never answers "nothing" — it
-    // answers with the closest thing it has, which is how "مطبخ" produced an empty
-    // kitchen and "لبن ومية" produced a lake. Walk the results and take the first one
-    // whose own alt text does not say it is something else.
-    const photos: Array<Record<string, any>> = Array.isArray(data?.photos) ? data.photos : [];
-    let regular: string | undefined;
-    let src: Record<string, any> | undefined;
-    for (const photo of photos) {
-      const candidateSrc = photo?.src;
-      const candidate = candidateSrc?.landscape ?? candidateSrc?.large ?? candidateSrc?.original;
-      if (!candidate) continue;
-      if (looksLikeFoodAlt(photo?.alt)) {
-        regular = String(candidate);
-        src = candidateSrc;
-        break;
-      }
-    }
-    if (!regular) {
-      console.warn(`[CoreIntel] pexels had ${photos.length} results for "${searchTerm}", none read as food`);
-      const fallback = foodFallbackUrl(q);
-      const out = { thumb: fallback, regular: fallback };
-      await setCachedAiResponse(cacheKey, "meal_image", out);
-      return out;
-    }
-    const out = {
-      thumb: String(src?.tiny ?? src?.small ?? src?.medium ?? regular),
-      regular,
-    };
-    await setCachedAiResponse(cacheKey, "meal_image", out);
-    return out;
-  } catch (e) {
-    console.warn(`[CoreIntel] pexels lookup failed for "${q}":`, (e as Error).message);
-    const fallback = foodFallbackUrl(q);
-    return { thumb: fallback, regular: fallback };
-  }
-}
+const lookupMealImage = (keyword: string) =>
+  mealImage(keyword, { apiKey: PEXELS_API_KEY, cacheGet: getCachedAiResponse, cacheSet: setCachedAiResponse });
 
 const ITEM_IMAGE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
