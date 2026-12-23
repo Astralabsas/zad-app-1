@@ -5332,5 +5332,17 @@
   "petLevel": "Seviye {n}!",
   "petWait": "Bekle… bir şey oluyor!",
   "petLevelBody": "Kaydettiğin her şey {name} için büyüme oldu.",
-  "petWow": "Harika!"
+  "petWow": "Harika!",
+  "alarmSetCta": "Alarm kur",
+  "alarmLabelTitle": "Alarm ne için?",
+  "alarmLabelHint": "Örneğin: sabah namazı",
+  "alarmSetDone": "Saat uygulamasında {time} için alarm kuruldu.",
+  "@alarmSetDone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmSetFailed": "Alarm kurulamadı. Saat uygulamasından kurun."
 }

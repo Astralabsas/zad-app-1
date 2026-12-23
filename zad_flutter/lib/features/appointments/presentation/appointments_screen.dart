@@ -33,6 +33,7 @@ import 'package:zad/features/appointments/data/appointments_repository.dart';
 import 'package:zad/features/appointments/data/booking_guard.dart';
 import 'package:zad/features/appointments/domain/appointments.dart';
 import 'package:zad/features/appointments/presentation/appointments_world_scene.dart';
+import 'package:zad/features/appointments/presentation/set_alarm_button.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/pending_add_form.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -402,6 +403,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                     ),
                     const SizedBox(height: ZadSpacing.md),
                   ],
+                  const SetAlarmButton(),
                   for (final (group, list) in groups)
                     if (group == AppointmentGroup.past) ...<Widget>[
                       _PastHeader(

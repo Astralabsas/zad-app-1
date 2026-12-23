@@ -15817,5 +15817,17 @@
   "petWow": "يا سلام!",
   "@petWow": {
     "description": "Shared name: Wonderful!"
-  }
+  },
+  "alarmSetCta": "اظبط منبّه",
+  "alarmLabelTitle": "المنبّه ده لإيه؟",
+  "alarmLabelHint": "مثلاً: صلاة الفجر",
+  "alarmSetDone": "المنبّه اتظبط الساعة {time} في تطبيق الساعة.",
+  "@alarmSetDone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmSetFailed": "ماقدرتش أظبط المنبّه. اظبطه من تطبيق الساعة."
 }

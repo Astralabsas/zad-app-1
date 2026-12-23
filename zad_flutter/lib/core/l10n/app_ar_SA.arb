@@ -2522,5 +2522,9 @@
   "petGrew": "{name} كبر! صار {stage}",
   "petChanging": "{name} يتحوّل…",
   "petWait": "لحظة… فيه شي يصير!",
-  "petLevelBody": "كل شي سجّلته كبّر {name}."
+  "petLevelBody": "كل شي سجّلته كبّر {name}.",
+  "alarmSetCta": "اضبط منبّه",
+  "alarmLabelTitle": "المنبّه لإيش؟",
+  "alarmSetDone": "انضبط المنبّه الساعة {time} في تطبيق الساعة.",
+  "alarmSetFailed": "ما قدرت أضبط المنبّه. اضبطه من تطبيق الساعة."
 }

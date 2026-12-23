@@ -7352,5 +7352,17 @@
   "petLevel": "Level {n}!",
   "petWait": "Wait… something is happening!",
   "petLevelBody": "Everything you logged helped {name} grow.",
-  "petWow": "Wonderful!"
+  "petWow": "Wonderful!",
+  "alarmSetCta": "Set an alarm",
+  "alarmLabelTitle": "What is the alarm for?",
+  "alarmLabelHint": "For example: Fajr prayer",
+  "alarmSetDone": "Alarm set for {time} in your clock app.",
+  "@alarmSetDone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmSetFailed": "Could not set the alarm. Set it from your clock app."
 }

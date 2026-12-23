@@ -16613,6 +16613,23 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get petWow => 'يا سلام!';
+
+  @override
+  String get alarmSetCta => 'اظبط منبّه';
+
+  @override
+  String get alarmLabelTitle => 'المنبّه ده لإيه؟';
+
+  @override
+  String get alarmLabelHint => 'مثلاً: صلاة الفجر';
+
+  @override
+  String alarmSetDone(String time) {
+    return 'المنبّه اتظبط الساعة $time في تطبيق الساعة.';
+  }
+
+  @override
+  String get alarmSetFailed => 'ماقدرتش أظبط المنبّه. اظبطه من تطبيق الساعة.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -24266,4 +24283,18 @@ class ZadL10nArSa extends ZadL10nAr {
   String petLevelBody(String name) {
     return 'كل شي سجّلته كبّر $name.';
   }
+
+  @override
+  String get alarmSetCta => 'اضبط منبّه';
+
+  @override
+  String get alarmLabelTitle => 'المنبّه لإيش؟';
+
+  @override
+  String alarmSetDone(String time) {
+    return 'انضبط المنبّه الساعة $time في تطبيق الساعة.';
+  }
+
+  @override
+  String get alarmSetFailed => 'ما قدرت أضبط المنبّه. اضبطه من تطبيق الساعة.';
 }

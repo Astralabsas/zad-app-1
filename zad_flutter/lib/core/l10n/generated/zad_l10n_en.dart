@@ -16603,4 +16603,21 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get petWow => 'Wonderful!';
+
+  @override
+  String get alarmSetCta => 'Set an alarm';
+
+  @override
+  String get alarmLabelTitle => 'What is the alarm for?';
+
+  @override
+  String get alarmLabelHint => 'For example: Fajr prayer';
+
+  @override
+  String alarmSetDone(String time) {
+    return 'Alarm set for $time in your clock app.';
+  }
+
+  @override
+  String get alarmSetFailed => 'Could not set the alarm. Set it from your clock app.';
 }

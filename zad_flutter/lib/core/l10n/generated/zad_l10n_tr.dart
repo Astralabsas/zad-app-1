@@ -16601,4 +16601,21 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get petWow => 'Harika!';
+
+  @override
+  String get alarmSetCta => 'Alarm kur';
+
+  @override
+  String get alarmLabelTitle => 'Alarm ne için?';
+
+  @override
+  String get alarmLabelHint => 'Örneğin: sabah namazı';
+
+  @override
+  String alarmSetDone(String time) {
+    return 'Saat uygulamasında $time için alarm kuruldu.';
+  }
+
+  @override
+  String get alarmSetFailed => 'Alarm kurulamadı. Saat uygulamasından kurun.';
 }

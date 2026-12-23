@@ -233,9 +233,12 @@ class LocalReminders {
   Future<bool> canScheduleExact() async =>
       await _android?.canScheduleExactNotifications() ?? true;
 
-  /// Opens the system's exact-alarm setting for this app.
+  /// Opens the system's exact-alarm setting for this app. What is already
+  /// scheduled stays inexact until it is scheduled again, so it is, once the
+  /// customer is back.
   Future<void> requestExact() async {
     await _android?.requestExactAlarmsPermission();
+    await resyncAll();
   }
 
   /// Asks for on-time ringing when Android has not granted it yet.
@@ -348,11 +351,13 @@ class LocalReminders {
   Future<void> resyncAll() async {
     try {
       await _channels();
+      // What rings as an alarm first: it is computed on the phone, and the
+      // reads below can fail offline.
       await syncDoses(_ref.read(pharmacyRepositoryProvider).cached());
+      await syncPrayer();
       await syncTasbih();
       await syncSeasons();
       await syncDocuments();
-      await syncPrayer();
       await syncCompanionNap();
     } on Object catch (e) {
       debugPrint('local reminders resync failed: $e');

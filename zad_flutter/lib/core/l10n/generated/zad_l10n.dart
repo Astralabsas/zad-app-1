@@ -28783,6 +28783,36 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'يا سلام!'**
   String get petWow;
+
+  /// No description provided for @alarmSetCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'اظبط منبّه'**
+  String get alarmSetCta;
+
+  /// No description provided for @alarmLabelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّه ده لإيه؟'**
+  String get alarmLabelTitle;
+
+  /// No description provided for @alarmLabelHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: صلاة الفجر'**
+  String get alarmLabelHint;
+
+  /// No description provided for @alarmSetDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّه اتظبط الساعة {time} في تطبيق الساعة.'**
+  String alarmSetDone(String time);
+
+  /// No description provided for @alarmSetFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أظبط المنبّه. اظبطه من تطبيق الساعة.'**
+  String get alarmSetFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
