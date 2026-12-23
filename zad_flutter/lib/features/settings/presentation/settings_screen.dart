@@ -83,7 +83,7 @@ class SettingsScreen extends ConsumerWidget {
         '${_money(v)} ${settings?.currency ?? ''}'.trim(),
       // Not "0". A zero would be a figure, and nobody gave us one — the same
       // distinction the balance card makes when `remaining` comes back null.
-      _ => 'لسه متحددش',
+      _ => context.l10n.settingsLimitUnset,
     };
 
     return Scaffold(
@@ -123,15 +123,18 @@ class SettingsScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.coin,
                         color: color,
-                        title: 'السقف الشهري',
+                        title: context.l10n.settingsMonthlyLimitTitle,
                         subtitle: limit,
                         onTap: () => showMonthlyLimitSheet(context),
                       ),
                       ZadWorldMenuRow(
                         art: ZadIconArt.calendar,
                         color: color,
-                        title: 'يوم الراتب',
-                        subtitle: _cycleDescription(settings?.cycleStartDay),
+                        title: context.l10n.settingsSalaryDayTitle,
+                        subtitle: _cycleDescription(
+                          context.l10n,
+                          settings?.cycleStartDay,
+                        ),
                         onTap: () => _pickCycleDay(context, ref),
                       ),
                       ZadWorldMenuRow(
@@ -322,11 +325,8 @@ class SettingsScreen extends ConsumerWidget {
                       SwitchListTile(
                         key: const ValueKey<String>('ui-sounds'),
                         secondary: _tile(ZadIconArt.mic, color),
-                        title: const Text('أصوات الواجهة'),
-                        subtitle: const Text(
-                          'نغمة قصيرة لما تسجل مصروف، أو تمسح فاتورة، '
-                          'أو تحقق هدف',
-                        ),
+                        title: Text(context.l10n.settingsUiSoundsTitle),
+                        subtitle: Text(context.l10n.settingsUiSoundsSubtitle),
                         value: ref.watch(uiSoundsProvider),
                         onChanged: (on) => ref
                             .read(uiSoundsProvider.notifier)
@@ -485,8 +485,8 @@ class SettingsScreen extends ConsumerWidget {
   /// Null is a working state, not a blank: both clients fall back to the
   /// calendar month when `cycle_start_day` is unset, so the row says that
   /// instead of looking like a field somebody forgot to fill in.
-  static String _cycleDescription(int? day) =>
-      day == null ? 'من أول الشهر (لسه مش متحدد)' : 'يوم $day من كل شهر';
+  static String _cycleDescription(ZadL10n l, int? day) =>
+      day == null ? l.settingsCalendarUnset : l.settingsDayOfMonth(day);
 
   /// The zones offered. The phone's own zone is suggested, never applied
   /// silently (the account's zone is deliberately not the device's).
@@ -625,10 +625,8 @@ class _UnsentBanner extends ConsumerWidget {
           Expanded(
             child: Text(
               count == 1
-                  ? 'فيه تعديل محفوظ على تليفونك ولسه ما اتبعتش. هيروح لوحده '
-                        'أول ما يبقى في نت.'
-                  : 'فيه $count تعديلات محفوظة على تليفونك ولسه ما اتبعتش. '
-                        'هيروحوا لوحدهم أول ما يبقى في نت.',
+                  ? context.l10n.settingsPendingOne
+                  : context.l10n.settingsPendingMany(count),
               style: ZadType.bodySmall.copyWith(color: ZadColors.slate),
             ),
           ),
@@ -651,7 +649,7 @@ class _BankChannelRows extends ConsumerWidget {
       BankAccessHealth.notGranted => (
         ZadIcons.pending,
         ZadColors.mustardOchre,
-        'مش مسموح — زاد مش بيشوف رسايل البنك',
+        context.l10n.settingsBankNotGranted,
       ),
       BankAccessHealth.grantedButSilent => (
         ZadIcons.synced,
@@ -661,12 +659,12 @@ class _BankChannelRows extends ConsumerWidget {
       BankAccessHealth.stalled => (
         ZadIcons.failed,
         ZadColors.terracottaRust,
-        'محتاجة تشغيل — مفيش ولا إشعار وصل من يومين',
+        context.l10n.settingsBankStalled,
       ),
       BankAccessHealth.flowing => (
         ZadIcons.synced,
         ZadColors.green600,
-        'شغّال، والرسايل بتوصل',
+        context.l10n.settingsBankFlowing,
       ),
     };
 
@@ -678,7 +676,7 @@ class _BankChannelRows extends ConsumerWidget {
             color: accent,
             child: Icon(icon, color: accent, size: 24),
           ),
-          title: 'السماح بقراءة الإشعارات',
+          title: context.l10n.settingsNotificationsTitle,
           subtitle: status,
           trailing: state.checking
               ? const SizedBox(
@@ -689,7 +687,7 @@ class _BankChannelRows extends ConsumerWidget {
               : IconButton(
                   onPressed: controller.refresh,
                   icon: const Icon(ZadIcons.retry),
-                  tooltip: 'تحقق تاني',
+                  tooltip: context.l10n.settingsCheckAgain,
                   style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
                 ),
         ),
@@ -698,8 +696,7 @@ class _BankChannelRows extends ConsumerWidget {
           // The reassurance belongs next to the button, not in a help page:
           // this is the permission a customer is most likely to refuse, and
           // the reason is usually that it sounds like more than it is.
-          'زاد بيقرا الإشعار بس عشان يسجّل المصروف — مش بيبعت رسايل ولا '
-          'بيكتب حاجة.',
+          context.l10n.settingsBankReassure,
           style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
         ),
         // Waiting for the first message is not something to go and fix.
@@ -713,7 +710,9 @@ class _BankChannelRows extends ConsumerWidget {
                 ? controller.openSettings
                 : () => unawaited(ZadScreens.showBankAccessGuide(context)),
             child: Text(
-              state.granted ? 'افتح إعدادات النظام' : 'فعّلها خطوة بخطوة',
+              state.granted
+                  ? context.l10n.settingsOpenSystemSettings
+                  : context.l10n.settingsEnableStepByStep,
             ),
           ),
         ],
@@ -738,7 +737,7 @@ class _CycleDayDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('الراتب بينزل إمتى؟'),
+    title: Text(context.l10n.settingsSalaryDayPrompt),
     content: SizedBox(
       width: double.maxFinite,
       // RadioGroup owns the selection and the callback; the tiles only carry
@@ -753,22 +752,24 @@ class _CycleDayDialog extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
               child: Text(
-                'زاد بيحسب الدورة من اليوم ده لحد اليوم اللي قبله الشهر اللي '
-                'بعده — مش من أول الشهر التقويمي.',
+                context.l10n.settingsCycleExplainer,
                 style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
               ),
             ),
-            const RadioListTile<int?>(value: null, title: Text('من أول الشهر')),
+            RadioListTile<int?>(
+              value: null,
+              title: Text(context.l10n.settingsFromMonthStart),
+            ),
             for (var day = 1; day <= 31; day++)
               RadioListTile<int?>(
                 value: day,
-                title: Text('يوم $day'),
+                title: Text(context.l10n.settingsDayN(day)),
                 // A cycle anchored past the 28th is clamped to the month's
                 // real length by `periodPayday`, on both clients. Said here so
                 // the choice is not a surprise in February.
                 subtitle: day > 28
                     ? Text(
-                        'الشهور القصيرة بتتحسب من آخر يوم فيها',
+                        context.l10n.settingsShortMonthNote,
                         style: ZadType.labelSmall.copyWith(
                           color: ZadColors.inkMuted,
                         ),
@@ -782,7 +783,7 @@ class _CycleDayDialog extends StatelessWidget {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.commonCancel),
       ),
     ],
   );

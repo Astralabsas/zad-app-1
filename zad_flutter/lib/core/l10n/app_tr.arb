@@ -5869,5 +5869,159 @@
   "brPvDialectLY": "Libya",
   "brPvDialectSD": "Sudan",
   "brPvDialectYE": "Yemen",
-  "brPvDialectEG": "Mısır"
+  "brPvDialectEG": "Mısır",
+  "kidsSaveFailed": "Şu an kaydedilemedi. Tekrar dene.",
+  "kidsLoadingFamily": "Aile bilgileri yükleniyor...",
+  "kidsGreeting": "Merhaba, {name}!",
+  "@kidsGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsNiceDay": "Güzel bir gün, daha güzel bir bütçe",
+  "kidsChoresTitle": "Görevlerim",
+  "kidsNoChoresToday": "Şu an görev yok. Günün tadını çıkar!",
+  "kidsFamilyMessagesTitle": "Son aile mesajları",
+  "kidsOpenChat": "Sohbeti aç",
+  "kidsNoMessagesYet": "Henüz mesaj yok",
+  "kidsFirstMessageHint": "Aile sohbetindeki ilk mesaj burada görünecek.",
+  "kidsAvailableAllowance": "Kullanılabilir harçlığın",
+  "kidsSavingsGoal": "Birikim hedefi: {amount}",
+  "@kidsSavingsGoal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsSpentOfLimit": "Bugün harcanan: {spent} / {limit}",
+  "@kidsSpentOfLimit": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskMoreAllowance": "Daha fazla harçlığa mı ihtiyacın var?",
+  "kidsBadgeThreeChores": "3 görev",
+  "kidsBadgeFullWeek": "Tam bir hafta",
+  "kidsBadgeHalfGoal": "Hedefin yarısı",
+  "kidsTasbihaGarden": "Tesbih bahçesi",
+  "kidsTreeScore": "Ağacın: {score} tesbih",
+  "@kidsTreeScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "kidsPlantTree": "Ağacını dik!",
+  "kidsEnterAmount": "Tutarı yaz",
+  "kidsEnterWhatYouWant": "Ne almak istediğini yaz",
+  "kidsRequestMoney": "Para iste",
+  "kidsAllowanceChoice": "Harçlık",
+  "kidsBuyThing": "Bir şey almak istiyorum",
+  "kidsAllowanceHint": "Onaylanırsa tutar bakiyene eklenir.",
+  "kidsPurchaseHint": "Onaylanırsa tutar bakiyenden düşülür.",
+  "kidsWhyLabel": "Neden? (isteğe bağlı)",
+  "kidsWhatToBuyLabel": "Ne almak istiyorsun?",
+  "kidsAmountLabel": "Tutar ({currency})",
+  "@kidsAmountLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsWriteYourName": "Adını yaz",
+  "kidsChangePhotoAndName": "Fotoğrafını ve adını değiştir",
+  "kidsYourName": "Adın",
+  "kidsPinMinDigits": "En az 4 rakam gir",
+  "kidsPinWrong": "PIN yanlış, tekrar dene",
+  "kidsPinMismatch": "İki PIN eşleşmiyor, baştan başla",
+  "kidsExitNeedsParent": "Çocuk modundan çıkmak için bir ebeveynin PIN'i gerekir. Annene ya da babana açmasını iste.",
+  "kidsPinVerifyTitle": "Çocuk modu PIN'i",
+  "kidsPinSetupTitle": "Çocuk modundan çıkmak için bir PIN belirle",
+  "kidsPinConfirmTitle": "PIN'i onayla",
+  "kidsPinNeededEachTime": "Bu cihazda çocuk modundan çıkmak istediğin her seferde buna ihtiyacın olacak",
+  "kidsWaitAndRetry": "Bir saniye bekleyip tekrar dene",
+  "settingsLimitUnset": "Henüz belirlenmedi",
+  "settingsMonthlyLimitTitle": "Aylık limit",
+  "settingsSalaryDayTitle": "Maaş günü",
+  "settingsUiSoundsTitle": "Arayüz sesleri",
+  "settingsUiSoundsSubtitle": "Bir harcama kaydettiğinde, fatura sildiğinde veya bir hedefe ulaştığında kısa bir ses",
+  "settingsPendingOne": "Telefonunda kaydedilmiş, henüz gönderilmemiş bir değişiklik var. Çevrimiçi olunca kendiliğinden gidecek.",
+  "settingsPendingMany": "Telefonunda kaydedilmiş, henüz gönderilmemiş {count} değişiklik var. Çevrimiçi olunca kendiliğinden gidecek.",
+  "@settingsPendingMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotificationsTitle": "Bildirimleri okumaya izin ver",
+  "settingsCheckAgain": "Tekrar kontrol et",
+  "settingsBankNotGranted": "İzin verilmedi — Zad banka mesajlarını göremiyor",
+  "settingsBankStalled": "Yeniden başlatma gerekiyor — iki gündür bildirim gelmedi",
+  "settingsBankFlowing": "Çalışıyor, mesajlar geliyor",
+  "settingsBankReassure": "Zad bildirimi yalnızca harcamayı kaydetmek için okur — mesaj göndermez ve hiçbir şey yazmaz.",
+  "settingsOpenSystemSettings": "Sistem ayarlarını aç",
+  "settingsEnableStepByStep": "Adım adım etkinleştir",
+  "settingsSalaryDayPrompt": "Maaşın ne zaman yatıyor?",
+  "settingsCycleExplainer": "Zad, dönemi bu günden başlayıp bir sonraki ayın bir önceki gününe kadar sayar — takvim ayının ilk gününden değil.",
+  "settingsFromMonthStart": "Ayın 1'inden",
+  "settingsCalendarUnset": "Ayın 1'inden (henüz belirlenmedi)",
+  "settingsDayN": "{day}. gün",
+  "@settingsDayN": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDayOfMonth": "Her ayın {day}. günü",
+  "@settingsDayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShortMonthNote": "Kısa aylarda son gün baz alınır",
+  "limitEditBalanceLine": "Mevcut bakiyeni yaz, Zad ona göre çalışır: her gelir artırır, her gider azaltır.",
+  "limitFinalWord": "Bu sayı senin son sözün. Zad yanlış hesapladıysa buradan düzelt, ona göre devam etsin.",
+  "limitSavedLocally": "Hemen telefonuna kaydedilir ve çevrimiçi olunca gönderilir.",
+  "limitSavedNotSynced": "Telefonuna kaydedildi ama henüz sunucuya ulaşmadı. Tekrar deneyeceğiz.",
+  "limitStartLogging": "İlk harcamanı kaydederek başla: faturanın fotoğrafını çek ya da Zad'a sor",
+  "limitEditCategory": "Kategoriyi düzenle",
+  "limitRemainingCommitted": "Kalan {balance} {currency} · ayrılan {committed} {currency}",
+  "@limitRemainingCommitted": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      }
+    }
+  },
+  "limitAvailable": "Kullanılabilir: {amount} {currency}",
+  "@limitAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
 }

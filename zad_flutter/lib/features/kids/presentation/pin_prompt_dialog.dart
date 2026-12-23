@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -71,7 +72,7 @@ class _PinPromptDialogState extends ConsumerState<PinPromptDialog> {
     if (_lock > Duration.zero) return;
     final pin = _pin.text;
     if (pin.length < 4) {
-      setState(() => _error = 'أدخل 4 أرقام على الأقل');
+      setState(() => _error = context.l10n.kidsPinMinDigits);
       return;
     }
     final kids = ref.read(kidsModeProvider.notifier);
@@ -82,7 +83,7 @@ class _PinPromptDialogState extends ConsumerState<PinPromptDialog> {
         } else {
           _pin.clear();
           setState(() {
-            _error = 'PIN غلط، حاول تاني';
+            _error = context.l10n.kidsPinWrong;
             _lock = kids.backoffRemaining;
           });
         }
@@ -103,7 +104,7 @@ class _PinPromptDialogState extends ConsumerState<PinPromptDialog> {
           _pin.clear();
           _first = '';
           setState(() {
-            _error = 'الرقمين مش متطابقين، من الأول';
+            _error = context.l10n.kidsPinMismatch;
             _stage = _Stage.setupEnter;
           });
         }
@@ -116,16 +117,15 @@ class _PinPromptDialogState extends ConsumerState<PinPromptDialog> {
       return ZadHeroDialog(
         art: ZadArt.icon(ZadIconArt.family, size: 64),
         scrollable: true,
-        title: const Text('وضع الأطفال'),
+        title: Text(context.l10n.drawerKidsMode),
         content: Text(
-          'الخروج من وضع الأطفال محتاج PIN من ولي الأمر. اطلب من بابا أو ماما '
-          'يفتحوه لك.',
+          context.l10n.kidsExitNeedsParent,
           style: TextStyle(color: ZadColors.inkMuted),
         ),
         actions: <Widget>[
           FilledButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('تمام'),
+            child: Text(context.l10n.commonOk),
           ),
         ],
       );
@@ -135,10 +135,10 @@ class _PinPromptDialogState extends ConsumerState<PinPromptDialog> {
       art: ZadArt.icon(ZadIconArt.shield, size: 64),
       scrollable: true,
       title: Text(switch (_stage) {
-        _Stage.verify => 'PIN وضع الأطفال',
-        _Stage.setupEnter => 'حدّد PIN للخروج من وضع الأطفال',
-        _Stage.setupConfirm => 'أكّد الـ PIN',
-        _Stage.askParent => 'وضع الأطفال',
+        _Stage.verify => context.l10n.kidsPinVerifyTitle,
+        _Stage.setupEnter => context.l10n.kidsPinSetupTitle,
+        _Stage.setupConfirm => context.l10n.kidsPinConfirmTitle,
+        _Stage.askParent => context.l10n.drawerKidsMode,
       }),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -146,7 +146,7 @@ class _PinPromptDialogState extends ConsumerState<PinPromptDialog> {
         children: <Widget>[
           if (_stage != _Stage.verify) ...<Widget>[
             Text(
-              'هتحتاجه في كل مرة تحب تخرج من وضع الأطفال على الجهاز ده',
+              context.l10n.kidsPinNeededEachTime,
               style: TextStyle(color: ZadColors.inkMuted),
             ),
             const SizedBox(height: 8),
@@ -177,7 +177,7 @@ class _PinPromptDialogState extends ConsumerState<PinPromptDialog> {
           if (locked) ...<Widget>[
             const SizedBox(height: 4),
             Text(
-              'استنى ثانية وحاول تاني',
+              context.l10n.kidsWaitAndRetry,
               style: TextStyle(color: ZadColors.inkMuted),
             ),
           ],
@@ -186,11 +186,11 @@ class _PinPromptDialogState extends ConsumerState<PinPromptDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           onPressed: locked ? null : _submit,
-          child: const Text('تأكيد'),
+          child: Text(context.l10n.commonConfirm),
         ),
       ],
     );

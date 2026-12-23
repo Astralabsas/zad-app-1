@@ -2651,5 +2651,19 @@
   "brPvRoleOther": "غير كذا",
   "brPvIrregular": "غير ثابت",
   "brPvParents": "أبوي أو أمي",
-  "brPvSiblings": "إخواني"
+  "brPvSiblings": "إخواني",
+  "kidsSaveFailed": "ما قدرنا نحفظ الحين — جرّب مرة ثانية",
+  "kidsNoChoresToday": "ما فيه مهام الحين — استمتع بيومك!",
+  "kidsEnterWhatYouWant": "اكتب تبي تشتري إيش",
+  "kidsWhatToBuyLabel": "تبي تشتري إيش؟",
+  "kidsPinMismatch": "الرقمين مو متطابقين، من البداية",
+  "kidsPinNeededEachTime": "تحتاجه كل مرة تبي تطلع من وضع الأطفال على هذا الجهاز",
+  "settingsLimitUnset": "ما تحدّد لين الحين",
+  "settingsBankNotGranted": "مو مسموح — زاد ما يشوف رسائل البنك",
+  "settingsBankStalled": "تحتاج تشغيل — ما وصل ولا إشعار من يومين",
+  "settingsBankReassure": "زاد يقرا الإشعار بس عشان يسجّل المصروف — ما يرسل رسائل ولا يكتب شي.",
+  "settingsCycleExplainer": "زاد يحسب الدورة من هاليوم لين اليوم اللي قبله بالشهر اللي بعده — مو من أول الشهر الميلادي.",
+  "settingsCalendarUnset": "من أول الشهر (لين الحين ما تحدد)",
+  "limitFinalWord": "هالرقم كلمتك الأخيرة — لو زاد حسب غلط، صحّحه من هنا وهو يمشي عليه.",
+  "limitSavedNotSynced": "انسجل على الجوال، بس لين الحين ما وصل للسيرفر. نعيد المحاولة."
 }

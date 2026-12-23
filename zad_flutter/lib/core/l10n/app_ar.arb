@@ -17032,5 +17032,159 @@
   "brPvDialectLY": "ليبي",
   "brPvDialectSD": "سوداني",
   "brPvDialectYE": "يمني",
-  "brPvDialectEG": "مصري"
+  "brPvDialectEG": "مصري",
+  "kidsSaveFailed": "ماقدرناش نحفظ دلوقتي — جرّب تاني",
+  "kidsLoadingFamily": "جار تحميل بيانات العائلة...",
+  "kidsGreeting": "أهلاً يا {name}!",
+  "@kidsGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsNiceDay": "يوم حلو وميزانية أحلى",
+  "kidsChoresTitle": "مهامي",
+  "kidsNoChoresToday": "مفيش مهام دلوقتي — استمتع بيومك!",
+  "kidsFamilyMessagesTitle": "آخر رسائل العائلة",
+  "kidsOpenChat": "فتح الشات",
+  "kidsNoMessagesYet": "لا توجد رسائل بعد",
+  "kidsFirstMessageHint": "أول رسالة في شات العيلة هتظهر هنا.",
+  "kidsAvailableAllowance": "مصروفك المتاح",
+  "kidsSavingsGoal": "هدف التوفير: {amount}",
+  "@kidsSavingsGoal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsSpentOfLimit": "مصروف اليوم: {spent} من {limit}",
+  "@kidsSpentOfLimit": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskMoreAllowance": "محتاج مصروف زيادة؟",
+  "kidsBadgeThreeChores": "3 مهام",
+  "kidsBadgeFullWeek": "أسبوع كامل",
+  "kidsBadgeHalfGoal": "نص الهدف",
+  "kidsTasbihaGarden": "بستان التسبيحة",
+  "kidsTreeScore": "شجرتك: {score} تسبيحة",
+  "@kidsTreeScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "kidsPlantTree": "ازرع شجرتك!",
+  "kidsEnterAmount": "اكتب المبلغ",
+  "kidsEnterWhatYouWant": "اكتب عايز تشتري إيه",
+  "kidsRequestMoney": "طلب فلوس",
+  "kidsAllowanceChoice": "مصروف",
+  "kidsBuyThing": "أشتري حاجة",
+  "kidsAllowanceHint": "لو اتوافق، المبلغ يتضاف لرصيدك.",
+  "kidsPurchaseHint": "لو اتوافق، المبلغ يتخصم من رصيدك.",
+  "kidsWhyLabel": "ليه؟ (اختياري)",
+  "kidsWhatToBuyLabel": "عايز تشتري إيه؟",
+  "kidsAmountLabel": "المبلغ ({currency})",
+  "@kidsAmountLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsWriteYourName": "اكتب اسمك",
+  "kidsChangePhotoAndName": "غيّر صورتك واسمك",
+  "kidsYourName": "اسمك",
+  "kidsPinMinDigits": "أدخل 4 أرقام على الأقل",
+  "kidsPinWrong": "PIN غلط، حاول تاني",
+  "kidsPinMismatch": "الرقمين مش متطابقين، من الأول",
+  "kidsExitNeedsParent": "الخروج من وضع الأطفال محتاج PIN من ولي الأمر. اطلب من بابا أو ماما يفتحوه لك.",
+  "kidsPinVerifyTitle": "PIN وضع الأطفال",
+  "kidsPinSetupTitle": "حدّد PIN للخروج من وضع الأطفال",
+  "kidsPinConfirmTitle": "أكّد الـ PIN",
+  "kidsPinNeededEachTime": "هتحتاجه في كل مرة تحب تخرج من وضع الأطفال على الجهاز ده",
+  "kidsWaitAndRetry": "استنى ثانية وحاول تاني",
+  "settingsLimitUnset": "لسه متحددش",
+  "settingsMonthlyLimitTitle": "السقف الشهري",
+  "settingsSalaryDayTitle": "يوم الراتب",
+  "settingsUiSoundsTitle": "أصوات الواجهة",
+  "settingsUiSoundsSubtitle": "نغمة قصيرة لما تسجل مصروف، أو تمسح فاتورة، أو تحقق هدف",
+  "settingsPendingOne": "فيه تعديل محفوظ على تليفونك ولسه ما اتبعتش. هيروح لوحده أول ما يبقى في نت.",
+  "settingsPendingMany": "فيه {count} تعديلات محفوظة على تليفونك ولسه ما اتبعتش. هيروحوا لوحدهم أول ما يبقى في نت.",
+  "@settingsPendingMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotificationsTitle": "السماح بقراءة الإشعارات",
+  "settingsCheckAgain": "تحقق تاني",
+  "settingsBankNotGranted": "مش مسموح — زاد مش بيشوف رسايل البنك",
+  "settingsBankStalled": "محتاجة تشغيل — مفيش ولا إشعار وصل من يومين",
+  "settingsBankFlowing": "شغّال، والرسايل بتوصل",
+  "settingsBankReassure": "زاد بيقرا الإشعار بس عشان يسجّل المصروف — مش بيبعت رسايل ولا بيكتب حاجة.",
+  "settingsOpenSystemSettings": "افتح إعدادات النظام",
+  "settingsEnableStepByStep": "فعّلها خطوة بخطوة",
+  "settingsSalaryDayPrompt": "الراتب بينزل إمتى؟",
+  "settingsCycleExplainer": "زاد بيحسب الدورة من اليوم ده لحد اليوم اللي قبله الشهر اللي بعده — مش من أول الشهر التقويمي.",
+  "settingsFromMonthStart": "من أول الشهر",
+  "settingsCalendarUnset": "من أول الشهر (لسه مش متحدد)",
+  "settingsDayN": "يوم {day}",
+  "@settingsDayN": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDayOfMonth": "يوم {day} من كل شهر",
+  "@settingsDayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShortMonthNote": "الشهور القصيرة بتتحسب من آخر يوم فيها",
+  "limitEditBalanceLine": "اكتب رصيدك الحالي وزاد يمشي عليه: كل دخل بيزوّده وكل مصروف بينقّصه.",
+  "limitFinalWord": "الرقم ده كلمتك الأخيرة — لو زاد حسب غلط، صحّحه من هنا وهو هيمشي عليه.",
+  "limitSavedLocally": "هيتسجّل على تليفونك على طول، وهيتبعت أول ما يبقى في نت.",
+  "limitSavedNotSynced": "اتسجل على التليفون، بس لسه ماوصلش للسيرفر. هنعيد المحاولة.",
+  "limitStartLogging": "ابدأ بتسجيل أول مصروف — صوّر فاتورة أو اطلب من زاد",
+  "limitEditCategory": "تعديل التصنيف",
+  "limitRemainingCommitted": "متبقي {balance} {currency} · محجوز {committed} {currency}",
+  "@limitRemainingCommitted": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      }
+    }
+  },
+  "limitAvailable": "متاح: {amount} {currency}",
+  "@limitAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
 }

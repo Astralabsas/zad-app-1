@@ -7889,5 +7889,159 @@
   "brPvDialectLY": "Libyan",
   "brPvDialectSD": "Sudanese",
   "brPvDialectYE": "Yemeni",
-  "brPvDialectEG": "Egyptian"
+  "brPvDialectEG": "Egyptian",
+  "kidsSaveFailed": "Couldn't save right now. Try again.",
+  "kidsLoadingFamily": "Loading the family's data...",
+  "kidsGreeting": "Hi, {name}!",
+  "@kidsGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsNiceDay": "A good day and an even better budget",
+  "kidsChoresTitle": "My chores",
+  "kidsNoChoresToday": "No chores right now. Enjoy your day!",
+  "kidsFamilyMessagesTitle": "Latest family messages",
+  "kidsOpenChat": "Open chat",
+  "kidsNoMessagesYet": "No messages yet",
+  "kidsFirstMessageHint": "The first family chat message will appear here.",
+  "kidsAvailableAllowance": "Your available allowance",
+  "kidsSavingsGoal": "Savings goal: {amount}",
+  "@kidsSavingsGoal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsSpentOfLimit": "Spent today: {spent} of {limit}",
+  "@kidsSpentOfLimit": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskMoreAllowance": "Need more pocket money?",
+  "kidsBadgeThreeChores": "3 chores",
+  "kidsBadgeFullWeek": "A full week",
+  "kidsBadgeHalfGoal": "Half the goal",
+  "kidsTasbihaGarden": "Tasbih garden",
+  "kidsTreeScore": "Your tree: {score} tasbih",
+  "@kidsTreeScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "kidsPlantTree": "Plant your tree!",
+  "kidsEnterAmount": "Enter the amount",
+  "kidsEnterWhatYouWant": "Write what you want to buy",
+  "kidsRequestMoney": "Ask for money",
+  "kidsAllowanceChoice": "Allowance",
+  "kidsBuyThing": "I want to buy something",
+  "kidsAllowanceHint": "If approved, the amount is added to your balance.",
+  "kidsPurchaseHint": "If approved, the amount is taken from your balance.",
+  "kidsWhyLabel": "Why? (optional)",
+  "kidsWhatToBuyLabel": "What do you want to buy?",
+  "kidsAmountLabel": "Amount ({currency})",
+  "@kidsAmountLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsWriteYourName": "Enter your name",
+  "kidsChangePhotoAndName": "Change your photo and name",
+  "kidsYourName": "Your name",
+  "kidsPinMinDigits": "Enter at least 4 digits",
+  "kidsPinWrong": "Wrong PIN, try again",
+  "kidsPinMismatch": "The two PINs don't match, start again",
+  "kidsExitNeedsParent": "Leaving kids mode needs a PIN from a parent. Ask Dad or Mum to open it for you.",
+  "kidsPinVerifyTitle": "Kids mode PIN",
+  "kidsPinSetupTitle": "Set a PIN to leave kids mode",
+  "kidsPinConfirmTitle": "Confirm the PIN",
+  "kidsPinNeededEachTime": "You'll need it every time you want to leave kids mode on this device",
+  "kidsWaitAndRetry": "Wait a second and try again",
+  "settingsLimitUnset": "Not set yet",
+  "settingsMonthlyLimitTitle": "Monthly limit",
+  "settingsSalaryDayTitle": "Salary day",
+  "settingsUiSoundsTitle": "Interface sounds",
+  "settingsUiSoundsSubtitle": "A short tone when you log an expense, delete a bill or reach a goal",
+  "settingsPendingOne": "One change is saved on your phone and not sent yet. It will go on its own once you're online.",
+  "settingsPendingMany": "{count} changes are saved on your phone and not sent yet. They will go on their own once you're online.",
+  "@settingsPendingMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotificationsTitle": "Allow reading notifications",
+  "settingsCheckAgain": "Check again",
+  "settingsBankNotGranted": "Not allowed — Zad can't see bank messages",
+  "settingsBankStalled": "Needs a restart — no notification has arrived for two days",
+  "settingsBankFlowing": "Working, messages are coming in",
+  "settingsBankReassure": "Zad only reads the notification to log the expense — it doesn't send messages or write anything.",
+  "settingsOpenSystemSettings": "Open system settings",
+  "settingsEnableStepByStep": "Enable it step by step",
+  "settingsSalaryDayPrompt": "When does your salary come in?",
+  "settingsCycleExplainer": "Zad counts the cycle from this day until the day before it in the next month, not from the calendar month's first day.",
+  "settingsFromMonthStart": "From the 1st of the month",
+  "settingsCalendarUnset": "From the 1st of the month (not set yet)",
+  "settingsDayN": "Day {day}",
+  "@settingsDayN": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDayOfMonth": "Day {day} of each month",
+  "@settingsDayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShortMonthNote": "Short months count from their last day",
+  "limitEditBalanceLine": "Enter your current balance and Zad works from it: every income adds to it and every expense takes from it.",
+  "limitFinalWord": "This number is your final word. If Zad got it wrong, fix it here and it will work from it.",
+  "limitSavedLocally": "It's saved on your phone straight away and will be sent once you're online.",
+  "limitSavedNotSynced": "Saved on your phone, but it hasn't reached the server yet. We'll try again.",
+  "limitStartLogging": "Start by logging your first expense: snap a bill or ask Zad",
+  "limitEditCategory": "Edit category",
+  "limitRemainingCommitted": "Left {balance} {currency} · reserved {committed} {currency}",
+  "@limitRemainingCommitted": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      }
+    }
+  },
+  "limitAvailable": "Available: {amount} {currency}",
+  "@limitAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
 }
