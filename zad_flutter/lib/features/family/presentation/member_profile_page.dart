@@ -260,7 +260,7 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
           const SizedBox(height: ZadSpacing.md),
           if (_tab == 0) ...<Widget>[
             _ChoreSection(
-              art: ZadIconArt.star,
+              art: ZadIconArt.tasks,
               icon: ZadIcons.selected,
               color: ZadWorldColors.family,
               title: l.profileDoneTitle('${done.length}'),

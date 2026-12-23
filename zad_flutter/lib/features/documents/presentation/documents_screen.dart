@@ -220,7 +220,7 @@ class _DocumentsState extends ConsumerState<DocumentsScreen> {
 }
 
 ZadIconArt _art(DocumentKind k) => switch (k) {
-  DocumentKind.passport => ZadIconArt.passport,
+  DocumentKind.passport => ZadIconArt.travel,
   DocumentKind.nationalId || DocumentKind.residence => ZadIconArt.idcard,
   DocumentKind.drivingLicense || DocumentKind.vehicleLicense => ZadIconArt.car,
   DocumentKind.other => ZadIconArt.folder,

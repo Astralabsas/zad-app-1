@@ -159,13 +159,13 @@ class ProfileScreen extends ConsumerWidget {
                         PrivacyAccountPage.new,
                       ),
                       row(
-                        ZadIconArt.sun,
+                        ZadIconArt.clapper,
                         l.acctKnow,
                         l.acctKnowSub,
                         KnowZadPage.new,
                       ),
                       row(
-                        ZadIconArt.wrench,
+                        ZadIconArt.gear,
                         l.settingsWorldTitle,
                         l.acctSettingsSub,
                         SettingsAccountPage.new,
@@ -174,7 +174,7 @@ class ProfileScreen extends ConsumerWidget {
                       // problem does not look for it under «know Zad».
                       ZadWorldMenuRow(
                         key: const ValueKey<String>('profile-support'),
-                        art: ZadIconArt.heart,
+                        art: ZadIconArt.support,
                         color: color,
                         title: l.prfSupportTitle,
                         subtitle: l.prfSupportSubtitle,

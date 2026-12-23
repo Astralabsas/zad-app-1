@@ -72,6 +72,7 @@ import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/tour_keys.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/onboarding/presentation/explainer_video.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
@@ -81,9 +82,11 @@ import 'package:zad/shared/quota/presentation/rewards_card.dart';
 import 'package:zad/shared/staff/my_trips_card.dart';
 import 'package:zad/shared/worlds/application/world_views.dart'
     show todayViewProvider;
+import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/domain/today_view.dart';
 import 'package:zad/shared/worlds/presentation/page_actions.dart';
+import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// The page.
@@ -172,13 +175,12 @@ class TodayPage extends ConsumerWidget {
                 _Hello(greeting: greeting, pose: pose, onZadoTap: onZadoTap),
               ),
             _block(const HomeMoneyCard()),
-            if (living)
-              _block(const _AllSectionsButton())
-            else ...<Widget>[
+            if (!living) ...<Widget>[
               _block(const HomeFigures()),
               _block(const HomeNowCard()),
-              _block(_HomeTiles(look: look)),
             ],
+            _block(_HomeTiles(look: look)),
+            _block(const _GuideDoors()),
             _block(const HomeOfflineBanner()),
             _block(const FxExcludedNotice()),
             // 2. Waiting for an answer, or wrong right now: each draws nothing
@@ -317,19 +319,6 @@ class _Hello extends ConsumerWidget {
   }
 }
 
-/// «كل أقسام زاد», under the house's money and now cards.
-class _AllSectionsButton extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) => FilledButton.tonal(
-    key: const ValueKey<String>('today-all-sections'),
-    onPressed: () => unawaited(showAllSectionsScreen(context)),
-    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-    child: Text(context.l10n.homeAllZadSections),
-  );
-}
-
 /// The design's picks, in its order; the customer's most opened come first.
 const List<String> _luxeTiles = <String>[
   'inventory',
@@ -341,6 +330,18 @@ const List<String> _luxeTiles = <String>[
   'offers',
   'smart_home',
 ];
+
+/// The doors the house has no room for, each always in the same place.
+const List<String> _livingTiles = <String>[
+  'chef',
+  'appointments',
+  'prices',
+  'offers',
+  'nearby',
+  'savings',
+  'prayer',
+  'games',
+];
 const List<String> _calmTiles = <String>[
   'inventory',
   'shopping',
@@ -351,7 +352,7 @@ const List<String> _calmTiles = <String>[
   'offers',
 ];
 
-/// The sections grid of the calm and luxe homes.
+/// The sections of the home page, with the way to all of them.
 class _HomeTiles extends ConsumerWidget {
   const new({required this.look});
 
@@ -359,6 +360,24 @@ class _HomeTiles extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final byId = <String, ZadSection>{for (final s in zadSections) s.id: s};
+    List<ZadSection> visible(Iterable<ZadSection> all) => <ZadSection>[
+      for (final s in all)
+        if (s.visibleWhen?.call(ref) ?? true) s,
+    ];
+    if (look == ZadLook.living) {
+      return ZadCard(
+        child: _titled(
+          context,
+          context.l10n.homeSectionsTitle,
+          SectionsGrid(
+            sections: visible(<ZadSection>[
+              for (final id in _livingTiles) byId[id]!,
+            ]),
+          ),
+        ),
+      );
+    }
     final luxe = look == ZadLook.luxe;
     final picks = luxe ? _luxeTiles : _calmTiles;
     var opens = const <String, int>{};
@@ -367,21 +386,16 @@ class _HomeTiles extends ConsumerWidget {
     } on Object {
       // The design's order stands.
     }
-    final byId = <String, ZadSection>{for (final s in zadSections) s.id: s};
     final top = topSectionsByOpens(
-      <ZadSection>[
-        for (final s in <ZadSection>[
-          for (final id in picks) byId[id]!,
-          for (final s in zadHomeSections)
-            if (!picks.contains(s.id)) s,
-        ])
-          if (s.visibleWhen?.call(ref) ?? true) s,
-      ],
+      visible(<ZadSection>[
+        for (final id in picks) byId[id]!,
+        for (final s in zadHomeSections)
+          if (!picks.contains(s.id)) s,
+      ]),
       (s) => s.id,
       opens,
       limit: picks.length,
     );
-    void openAll() => unawaited(showAllSectionsScreen(context));
     final grid = SectionsGrid(
       sections: <ZadSection>[
         ...top,
@@ -392,31 +406,96 @@ class _HomeTiles extends ConsumerWidget {
             label: (l) => l.allSectionsTitle,
             accent: ZadSectionAccent.slate,
             group: ZadSectionGroup.zad,
-            art: ZadIconArt.folder,
+            art: ZadIconArt.puzzle,
             open: showAllSectionsScreen,
           ),
       ],
     );
-    if (!luxe) return ZadCard(child: grid);
-    return Column(
-      children: <Widget>[
-        Row(
+    return luxe
+        ? _titled(context, context.l10n.homeMostUsed, grid)
+        : ZadCard(child: grid);
+  }
+
+  static Widget _titled(BuildContext context, String title, Widget grid) =>
+      Column(
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  title,
+                  style: ZadType.titleSmall.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              TextButton(
+                key: const ValueKey<String>('today-all-sections'),
+                onPressed: () => unawaited(showAllSectionsScreen(context)),
+                child: Text(context.l10n.allSectionsTitle),
+              ),
+            ],
+          ),
+          grid,
+        ],
+      );
+}
+
+/// «فيديو عن زاد» and «جولة في زاد», side by side. The video speaks Arabic
+/// only; in another language the tour has the row.
+class _GuideDoors extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    Widget door(
+      String key,
+      ZadIconArt art,
+      Color color,
+      String label,
+      Future<void> Function(BuildContext) open,
+    ) => Expanded(
+      child: ZadCard(
+        key: ValueKey<String>(key),
+        padding: const EdgeInsets.all(ZadSpacing.md),
+        onTap: () => unawaited(open(context)),
+        child: Row(
+          spacing: ZadSpacing.sm,
           children: <Widget>[
+            ZadWorldTile(color: color, child: ZadArt.icon(art, size: 30)),
             Expanded(
               child: Text(
-                context.l10n.homeMostUsed,
-                style: ZadType.titleSmall.copyWith(fontWeight: FontWeight.w800),
+                label,
+                style: ZadType.labelLarge.copyWith(fontWeight: FontWeight.w700),
               ),
-            ),
-            TextButton(
-              key: const ValueKey<String>('today-all-sections'),
-              onPressed: openAll,
-              child: Text(context.l10n.allSectionsTitle),
             ),
           ],
         ),
-        grid,
-      ],
+      ),
+    );
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: ZadSpacing.sm,
+        children: <Widget>[
+          if (explainerSpeaks(Localizations.localeOf(context)))
+            door(
+              'home-video',
+              ZadIconArt.clapper,
+              ZadSectionAccent.violet,
+              l.tourVideo,
+              showExplainerVideo,
+            ),
+          door(
+            'home-tour',
+            ZadIconArt.compass,
+            ZadSectionAccent.amber,
+            l.tourOpen,
+            ZadScreens.showGuidedTour,
+          ),
+        ],
+      ),
     );
   }
 }

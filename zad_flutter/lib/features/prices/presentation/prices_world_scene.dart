@@ -8,13 +8,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
-import 'package:zad/shared/worlds/art/art_painter.dart';
-import 'package:zad/shared/worlds/art/zad_art.dart' show zadIconSvg;
-import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_scene.dart';
 
 // Illustrative one-off colours (a scene, not a shared component).
 const Color _string = Color(0xFF7A5A1E);
+const Color _paper = Color(0xFF8B5CF6);
 const Color _up = ZadColors.green700;
 final Color _down = ZadColors.terracottaRust;
 
@@ -31,11 +29,6 @@ class PricesWorldScene extends CustomPainter {
 
   /// Some price is falling.
   final bool down;
-
-  static final ArtPainter _tag = ArtPainter(
-    id: 'i:tag',
-    svg: zadIconSvg(ZadIconArt.tag),
-  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -58,13 +51,40 @@ class PricesWorldScene extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       )
       ..translate(-110, 30);
-    _tag.paint(canvas, const Size(160, 160));
+    _tag(canvas);
     canvas
       ..restore()
       ..drawCircle(nail, 6, Paint()..color = _string);
 
     _arrow(canvas, const Offset(350, 70), up: true, glow: up, t: t);
     _arrow(canvas, const Offset(350, 150), up: false, glow: down, t: t);
+  }
+
+  /// The tag, its hole and its percent sign, in a 160-wide square.
+  void _tag(Canvas canvas) {
+    final white = Paint()..color = Colors.white;
+    canvas
+      ..drawPath(
+        Path()
+          ..moveTo(20, 80)
+          ..lineTo(75, 25)
+          ..lineTo(135, 25)
+          ..lineTo(135, 85)
+          ..lineTo(80, 140)
+          ..close(),
+        Paint()..color = _paper,
+      )
+      ..drawCircle(const Offset(110, 50), 12.5, white)
+      ..drawLine(
+        const Offset(66, 104),
+        const Offset(90, 80),
+        Paint()
+          ..color = Colors.white
+          ..strokeWidth = 6
+          ..strokeCap = StrokeCap.round,
+      )
+      ..drawCircle(const Offset(66, 84), 6, white)
+      ..drawCircle(const Offset(90, 100), 6, white);
   }
 
   void _arrow(

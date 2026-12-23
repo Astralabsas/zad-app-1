@@ -16113,7 +16113,7 @@ class ZadL10nEn extends ZadL10n {
   String get houseMapGarden => 'Garden';
 
   @override
-  String get homeAllZadSections => 'All of Zad';
+  String get homeSectionsTitle => 'Zad sections';
 
   @override
   String get homeMostUsed => 'Used most';

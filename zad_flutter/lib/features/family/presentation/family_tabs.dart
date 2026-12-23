@@ -123,7 +123,7 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
       sliver: SliverList.list(
         children: <Widget>[
           _heading(
-            ZadIconArt.star,
+            ZadIconArt.tasks,
             context.l10n.ftbChoresTitle,
             trailing: widget.isAdmin && widget.showFinancials
                 ? FilledButton.tonalIcon(
@@ -165,12 +165,12 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
           ),
           const SizedBox(height: ZadSpacing.lg),
           if (view.isLoading && chores.isEmpty)
-            const FamilyLoading(art: ZadIconArt.star)
+            const FamilyLoading(art: ZadIconArt.tasks)
           else if (!anyVisible)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xxl),
               child: ZadEmptyState(
-                art: ZadArt.icon(ZadIconArt.star, size: 64),
+                art: ZadArt.icon(ZadIconArt.tasks, size: 64),
                 icon: ZadIcons.chore,
                 title: context.l10n.ftbNoChores,
                 message: context.l10n.ftbNoChoresBody,
@@ -592,7 +592,7 @@ class _MemberCard extends StatelessWidget {
                             text: familyMoney(member.balance, currency),
                           ),
                         _StatPill(
-                          art: ZadIconArt.star,
+                          art: ZadIconArt.check,
                           text: context.l10n.famDoneTasks(done),
                         ),
                         _StatPill(

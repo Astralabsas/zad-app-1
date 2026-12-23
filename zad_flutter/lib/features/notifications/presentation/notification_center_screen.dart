@@ -477,7 +477,6 @@ class NotificationCard extends StatelessWidget {
     // «حاجة خلصت»: a button per item rather than its encoded Amazon link.
     final body = splitAmazonLinks(message);
     final color = source.color;
-    final art = source == ZadWorld.inv ? ZadIconArt.jar : source.art;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(ZadRadii.chip),
@@ -486,7 +485,10 @@ class NotificationCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            ZadWorldTile(color: color, child: ZadArt.icon(art, size: 28)),
+            ZadWorldTile(
+              color: color,
+              child: ZadArt.icon(source.art, size: 28),
+            ),
             const SizedBox(width: ZadSpacing.md),
             Expanded(
               child: Column(

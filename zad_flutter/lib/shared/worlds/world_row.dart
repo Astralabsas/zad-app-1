@@ -4,6 +4,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -111,8 +112,9 @@ class ZadWorldRow extends StatelessWidget {
   }
 }
 
-/// The drawn square a [ZadWorldRow] starts with: [child] (art) on a soft
-/// tile of [color].
+/// The square under a picture, wherever one is shown: the place's own
+/// [color], light at the top and fuller below, in the rounded square a phone
+/// draws its apps in.
 class ZadWorldTile extends StatelessWidget {
   /// Creates the tile.
   const new({
@@ -122,10 +124,10 @@ class ZadWorldTile extends StatelessWidget {
     super.key,
   });
 
-  /// The tint under the drawing.
+  /// The place's colour.
   final Color color;
 
-  /// The drawing.
+  /// The picture.
   final Widget child;
 
   /// The side.
@@ -136,12 +138,25 @@ class ZadWorldTile extends StatelessWidget {
     width: size,
     height: size,
     alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(ZadRadii.chip),
+    decoration: ShapeDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: <Color>[_light(color, .94), _light(color, .82)],
+      ),
+      shape: zadSquircle(size * 0.3),
     ),
     child: child,
   );
+
+  // The place's hue, light and clean: its dark ink mixed with white goes muddy.
+  static Color _light(Color color, double lightness) {
+    final hsl = HSLColor.fromColor(color);
+    return hsl
+        .withSaturation(hsl.saturation < .3 ? hsl.saturation : .92)
+        .withLightness(lightness)
+        .toColor();
+  }
 }
 
 /// A hairline between two rows of a card.

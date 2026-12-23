@@ -385,11 +385,7 @@ void main() {
             alignment: WrapAlignment.center,
             children: <Widget>[
               for (final p in ZadProductArt.values)
-                cell(
-                  p == ZadProductArt.box
-                      ? ZadArt.box(tint: const Color(0xFF1976D2), size: 52)
-                      : ZadArt.product(p, size: 52),
-                ),
+                cell(ZadArt.product(p, size: 52)),
               for (final i in ZadIconArt.values) cell(ZadArt.icon(i, size: 52)),
             ],
           ),

@@ -13,6 +13,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/world_row.dart';
 
 /// Opens the page over the shell.
 Future<void> showAllSectionsScreen(BuildContext context) =>
@@ -57,7 +58,8 @@ class AllSectionsScreen extends ConsumerWidget {
   }
 }
 
-const double _kPicture = 40;
+/// `ZadWorldTile`'s own side.
+const double _kPicture = 44;
 
 final TextStyle _nameStyle = ZadType.labelMedium.copyWith(
   fontSize: 14,
@@ -151,17 +153,11 @@ class _SectionRow extends StatelessWidget {
         child: Row(
           spacing: ZadSpacing.sm,
           children: <Widget>[
-            Container(
-              width: _kPicture,
-              height: _kPicture,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: section.accent.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
-              ),
+            ZadWorldTile(
+              color: sectionColorOf(section),
               child: art == null
                   ? Icon(section.icon, size: 22, color: section.accent)
-                  : ZadArt.icon(art, size: 26),
+                  : ZadArt.icon(art, size: 30),
             ),
             Expanded(child: Text(label, style: _nameStyle)),
           ],

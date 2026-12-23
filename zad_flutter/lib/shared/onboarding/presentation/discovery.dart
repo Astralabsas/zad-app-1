@@ -118,10 +118,15 @@ class _Tour extends ConsumerWidget {
         _title(l.discTourTitle),
         const SizedBox(height: ZadSpacing.md),
         if (explainerSpeaks(Localizations.localeOf(context)))
-          card(ZadIconArt.sun, l.tourVideo, l.tourVideoBody, showExplainerVideo)
+          card(
+            ZadIconArt.clapper,
+            l.tourVideo,
+            l.tourVideoBody,
+            showExplainerVideo,
+          )
         else
           card(
-            ZadIconArt.sun,
+            ZadIconArt.compass,
             l.tourOpen,
             l.profileTourSubtitle,
             ZadScreens.showGuidedTour,
@@ -135,7 +140,7 @@ class _Tour extends ConsumerWidget {
           ZadScreens.worldScreen(ZadWorld.inv),
         ),
         card(
-          ZadIconArt.heart,
+          ZadIconArt.pill,
           l.discTourHealth,
           l.discTourHealthBody,
           ZadScreens.worldScreen(ZadWorld.ph),
