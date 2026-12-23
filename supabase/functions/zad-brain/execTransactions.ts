@@ -11,6 +11,10 @@ import { recordAction } from "./audit.ts";
 import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { bankTwinMergedReply } from "./bankTwin.ts";
 import { cashLeftNote } from "./cashLeft.ts";
+import { boughtNote, medicinePurchase } from "./medicinePurchase.ts";
+import { memberRestockText, tellMemberMedicineAdded } from "./familyMedicine.ts";
+import { pushToDevice, pushToTelegram } from "./push.ts";
+import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
 
 /**
  * تصحيح الفئة اللي العميل قاله بيبقى درس (zad_corrections)، والحركة الجاية من نفس المحل بتاخده (20261233920000).
@@ -38,6 +42,8 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
       const occurredAt = occurredAtIso(input.occurred_on, snap?.now_local?.date, snap?.now_local?.utc_offset);
       if (occurredAt === "invalid") return "مرفوض: تاريخ العملية مش مفهوم أو في المستقبل — اسأل العميل حصلت إمتى.";
       const backdated = occurredAt !== null;
+      // شرا دوا: أنهي دوا، في صيدلية مين، وكام قرص (medicinePurchase.ts).
+      const rx = await medicinePurchase(sb, userId, input);
 
       // Idempotent by (user, kind, amount) inside a short window. add_shopping_item and
       // add_pharmacy_item both got this guard; the tool that writes *money* did not, which
@@ -60,7 +66,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
       // صف البنك لنفس الدفعة، لسه من غير فئة (20261102060000): «إيجار شقة 3500» بعد إشعار BDC بـ3500 هو نفس
       // الفلوس — الصف بياخد الاسم والفئة بدل ما الدفعة تتحسب مرتين (حساب المالك ١/١١). الأصناف بتعدّي على
       // باب الشرا وهو بيدمج لوحده؛ الكاش و«دي عملية تانية» مابيتدمجوش.
-      if (!backdated && isExpense && input.allow_duplicate !== true && input.wallet !== "cash" && toolPurchaseLines(input.lines).length === 0) {
+      if (!backdated && isExpense && input.allow_duplicate !== true && input.wallet !== "cash" && toolPurchaseLines(rx.input.lines).length === 0) {
         const { data: twinId, error: twinErr } = await sb.rpc("zad_bank_twin_service", { p_user: userId, p_amount: input.amount });
         if (twinErr) console.error("[log_transaction] bank twin read failed:", twinErr.message);
         if (!twinErr && typeof twinId === "string") {
@@ -112,7 +118,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
 
       // مصروف فيه أصناف = شرا واحد (ZAD_PLAN ٣.٦ د، purchaseDoor.ts): الفلوس والمخزن والصيدلية والأسعار
       // في ترانزاكشن واحدة، فمفيش «الفلوس اتسجلت والأصناف لأ» لو add_inventory_item اتنسى أو وقع.
-      const purchaseLines = isExpense && !backdated ? toolPurchaseLines(input.lines) : [];
+      const purchaseLines = isExpense && !backdated ? toolPurchaseLines(rx.input.lines) : [];
       if (purchaseLines.length > 0) {
         const amount = Math.round(input.amount * 100) / 100;
         const title = String(input.title).trim().slice(0, 80);
@@ -144,7 +150,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
         const reply = purchaseToolReply(bought, { title, amount });
         if (!reply.ok) return reply.text;
         // باب الشرا (zad_record_purchase_service) مابيعرفش «لمين؟»، فبتتكتب على المعاملة بعده، من الباب برضه.
-        const purchaseFor = normalizeForPerson(input.for_person);
+        const purchaseFor = normalizeForPerson(rx.input.for_person);
         if (purchaseFor && reply.transactionId) {
           const forSet = await commitIntent(sb, userId, scope, name, { input, for_person: purchaseFor }, "money.updated", {
             item_id: reply.transactionId, patch: { for_person: purchaseFor },
@@ -157,7 +163,17 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
           tool: name, input, table: "zad_transactions", targetId: reply.transactionId!,
           previous: null, next: { id: reply.transactionId, amount, title, purchase: bought },
         });
-        return input.wallet === "cash" ? reply.text + await cashLeftNote(sb, userId) : reply.text;
+        // صاحب الدوا بيعرف إنه وصل، والرد بيقول بقى كام. اللي الباب مادخّلوش مابيتقالش.
+        const restocked = Number((bought?.pharmacy as { restocked?: number } | undefined)?.restocked) || 0;
+        const arrived = restocked >= rx.bought.length ? rx.bought : [];
+        for (const owner of new Set(arrived.map((b) => b.ownerId).filter((id) => id !== userId))) {
+          await tellMemberMedicineAdded(sb, owner, userId, arrived.filter((b) => b.ownerId === owner).map((b) => b.name), [], {
+            recordConversation, proactiveTurn, pushToTelegram: (u, t, b) => pushToTelegram(u, t, b),
+            pushToDevice: (c, u, t, b) => pushToDevice(c, u, t, b),
+          }, memberRestockText);
+        }
+        return reply.text + (input.wallet === "cash" ? await cashLeftNote(sb, userId) : "") + boughtNote(arrived) +
+          (rx.ask ? `\n${rx.ask}` : "");
       }
 
       // من الباب (م٢.٥). الباب بيكتب العمودين is_expense وtxn_kind مع بعض دايماً (الكلاينت بيقرا الأول والسيرفر
@@ -186,7 +202,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
       });
       return `اتسجلت المعاملة: ${input.title} — ${input.amount}` +
         (occurredAt ? ` بتاريخ ${String(input.occurred_on)} (اتحسبت في شهرها، مش الشهر ده)` : "") +
-        (isExpense && input.wallet === "cash" ? await cashLeftNote(sb, userId) : "");
+        (isExpense && input.wallet === "cash" ? await cashLeftNote(sb, userId) : "") + (rx.ask ? `\n${rx.ask}` : "");
     }
     case "update_transaction": {
       const { data: row } = await sb.from("zad_transactions")

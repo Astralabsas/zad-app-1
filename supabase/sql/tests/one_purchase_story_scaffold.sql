@@ -1,14 +1,6 @@
--- One purchase, five places («اشتريت دوا الضغط لماما بـ 120»): the rest of the shape for one_purchase_story_test.sql.
--- Scratch database only. Run in this order, each file with psql -v ON_ERROR_STOP=1:
---   the real newest purchase door chain (as pharmacy_radar_test uses it):
---     purchase_door_scaffold, purchase_lines_only_scaffold, 20261019180000, 20261019200000, 20261019220000,
---     quantity_triggers_scaffold, 20261020110000, 20261102060000, inventory_keys_scaffold, 20261104170000,
---     20261205300000, 20261208000200, pharmacy_radar_scaffold, 20261223000000
---   then this file, then the write door:
---     20261121160000, 20261121180000, 20261121200000, 20261121220000, 20261121230000, 20261122000000,
---     20261122010000, commit_intent_budgets_scaffold, 20261122020000, 20261122030000
---   then one_purchase_story_test.sql.
--- Not in the CI LIST on purpose: it is red today. Add it there when the five places pass.
+-- One purchase, every place it touches («اشتريت دوا الضغط لماما بـ 120»): the rest of the shape for one_purchase_story_test.sql.
+-- Scratch database only. Runs after the purchase door chain and pharmacy_radar_scaffold + 20261223000000, before the write
+-- door (20261121160000 … 20261122030000) and 20261233930000; the exact order is the CI LIST line in edge-functions.yml.
 \set ON_ERROR_STOP on
 
 create table if not exists public.zad_users (id uuid primary key references auth.users(id) on delete cascade, name text);
@@ -25,9 +17,16 @@ create or replace function public.zad_family_share_granted(p_viewer uuid, p_owne
 language sql security definer set search_path = public as $$
   select p_scope = 'medicines' and exists (select 1 from public.scratch_medicine_grants where viewer = p_viewer and owner = p_owner) $$;
 
--- Where a family member or a linked customer is told today (the bot pushes these rows to Telegram).
-create table public.app_notifications (id uuid primary key default gen_random_uuid(), user_id uuid not null,
-  title text, message text, is_read boolean default false, created_at timestamptz default now());
--- The open refill task (20261202090000), trimmed to what says whether it is still open.
+-- The refill task (20261202090000), trimmed, with its live guards in one (20260921150000, 20261202010000, 20261202090000):
+-- a customer's own session closes it only inside a server function that raised the flags.
 create table public.family_chores (id uuid primary key default gen_random_uuid(), family_id uuid, title text,
-  source_kind text, source_ref uuid, is_completed boolean not null default false);
+  source_kind text, source_ref uuid, is_completed boolean not null default false, completed_at timestamptz, completed_by uuid);
+create function public.scratch_chore_guard() returns trigger language plpgsql as $$
+begin
+  if auth.uid() is not null and new.is_completed is distinct from old.is_completed
+     and (coalesce(current_setting('zad.family_ledger', true), '') <> 'on' or coalesce(current_setting('zad.medicine_task', true), '') <> 'on') then
+    raise exception 'use_medicine_task_done' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+create trigger scratch_chore_guard before update on public.family_chores for each row execute function public.scratch_chore_guard();

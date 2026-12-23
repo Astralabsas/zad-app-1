@@ -226,6 +226,7 @@ import {
 import { itemSaidInMessage, shouldForceConsume } from "./forcedConsume.ts";
 import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } from "./forcedKindFix.ts";
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
+import { medicineAskResult, medicinePurchase } from "./medicinePurchase.ts";
 import { manasikStep } from "./manasikGuide.ts";
 import { forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
 import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/rememberOutcome.ts";
@@ -2139,7 +2140,10 @@ function describeProposal(
       return `${input.txn_kind === "income" ? "دخل" : "مصروف"}: ${money(input.amount)} — ${input.title}` +
         (input.occurred_on ? ` — بتاريخ ${input.occurred_on}` : "") +
         (input.category ? ` (${input.category})` : "") +
-        (lines.length && !input.occurred_on ? ` + ${lines.map((l) => l.name).join("، ")}` : "");
+        (input.for_person && !String(input.title).includes(String(input.for_person)) ? ` — لـ${input.for_person}` : "") +
+        (lines.length && !input.occurred_on
+          ? ` + ${lines.map((l) => l.item_id ? `${l.name} (${l.quantity} ${l.unit})` : l.name).join("، ")}`
+          : "");
     }
     case "update_transaction": {
       const parts: string[] = [];
@@ -3169,7 +3173,16 @@ async function handleAgentTurnInLane(
     // 4.6: 2+ writes in one turn = one card (ZAD_ONE_CARD). The lines run on «تمام» through the same runTool door.
     const bundleRound = shouldBundle(oneCardEnabled((k) => Deno.env.get(k)), reply.toolCalls.map((c) => c.name));
     const bundleLines: BundleLine[] = [];
-    for (const call of reply.toolCalls) {
+    for (let call of reply.toolCalls) {
+      // شرا دوا: أنهي دوا، في صيدلية مين، والعلبة فيها كام، قبل أي كارت (medicinePurchase.ts).
+      if (call.name === "log_transaction" && !jokeTurn) {
+        const rx = await medicinePurchase(sb, userId, call.input);
+        if (rx.ask) {
+          toolResults.push({ id: call.id, name: call.name, content: medicineAskResult(rx.ask) });
+          continue;
+        }
+        call = { ...call, input: rx.input };
+      }
       if (bundleRound && BUNDLEABLE_TOOLS.has(call.name)) {
         const v = await validateTool(call.name, call.input, snap, ctx);
         if (!v.ok) { toolResults.push({ id: call.id, name: call.name, content: `مرفوض: ${v.reason} — عدّل وحاول تاني.` }); continue; }
@@ -3358,10 +3371,14 @@ async function handleAgentTurnInLane(
         calls.model++;
         calls.retries++;
         if (forced.model && !calls.models.includes(forced.model)) calls.models.push(forced.model);
-        const call = forced.toolCalls.find((c) => c.name === "log_transaction");
-        if (call) {
+        const logCall = forced.toolCalls.find((c) => c.name === "log_transaction");
+        if (logCall) {
+          const rx = await medicinePurchase(sb, userId, logCall.input);
+          const call = { ...logCall, input: rx.input };
           const v = await validateTool(call.name, call.input, snap, ctx);
-          if (v.ok && explicit(call.name, call.input)) {
+          if (rx.ask) {
+            modelText = rx.ask;
+          } else if (v.ok && explicit(call.name, call.input)) {
             const done = await writeNow(call.name, call.input);
             // نص الموديل القديم («تبي أسجلها؟») مابقاش صح: الرد = اللي حصل، أو مفيش كتابة.
             modelText = done.wrote ? done.result : WRITE_NOT_DONE_REPLY;

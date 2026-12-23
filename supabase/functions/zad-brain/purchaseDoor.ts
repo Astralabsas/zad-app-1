@@ -17,6 +17,8 @@ export interface ToolPurchaseLine {
   category?: string;
   price?: number;
   to: "pantry" | "pharmacy";
+  /** صف الدوا في صيدلية صاحبه (medicinePurchase.ts). الباب بيتأكد إن العميل مسموحله يكتب فيه. */
+  item_id?: string;
 }
 
 /** lines الموديل كسطور للدالة: اسم فاضي بيتشال، الكمية عدد صحيح ≥ ١، to غير pharmacy = pantry. */
@@ -38,6 +40,7 @@ export function toolPurchaseLines(raw: unknown): ToolPurchaseLine[] {
     if (category) line.category = category;
     const price = Number(r.price);
     if (Number.isFinite(price) && price > 0) line.price = Math.round(price * 100) / 100;
+    if (to === "pharmacy" && /^[0-9a-f-]{36}$/i.test(String(r.item_id ?? ""))) line.item_id = String(r.item_id);
     out.push(line);
     if (out.length >= TOOL_PURCHASE_LINES_MAX) break;
   }

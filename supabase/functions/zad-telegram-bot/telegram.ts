@@ -499,6 +499,43 @@ export function parseSpendCallback(data: string): { action: "confirm" | "cancel"
 }
 
 /**
+ * مدخلات log_transaction من الصف المحجوز: كل اللي العقل فهمه (لمين، كاش، التاريخ، «دي عملية تانية»)، وفوقه المكتوب في
+ * الصف نفسه. كان بيتبني من الأعمدة بس، فالكارت بتاع البوت كان بينسى نص اللي العميل قاله.
+ */
+export function pendingSpendInput(row: {
+  txn_kind: string; amount: number | null; title: string | null; category: string | null; wallet?: string | null;
+  merchant_name?: string | null; source_type?: string | null; purchase_lines?: unknown; input?: Record<string, unknown> | null;
+}): Record<string, unknown> {
+  const said = row.input ?? {};
+  return {
+    ...said,
+    amount: row.amount,
+    title: row.title,
+    category: row.category ?? undefined,
+    txn_kind: row.txn_kind,
+    // اللي البون قاله (receiptWallet) أو العميل؛ مفيش = card.
+    wallet: row.wallet ?? said.wallet ?? "card",
+    merchant_name: row.merchant_name ?? said.merchant_name ?? undefined,
+    source_type: row.source_type ?? said.source_type ?? undefined,
+    // أصناف «اشتريت لبن وعيش بـ٤٠» (٣.٦ د): log_transaction بيبعتهم مع الفلوس لباب الشرا.
+    lines: Array.isArray(row.purchase_lines) ? row.purchase_lines : undefined,
+  };
+}
+
+/** اللي هيتكتب ومش باين في سطور الكارت التانية: لمين، كاش، التاريخ، والأصناف اللي هتزيد. */
+export function spendCardExtras(input: Record<string, unknown>): string[] {
+  const text = (v: unknown) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+  const lines = (Array.isArray(input.lines) ? input.lines : []) as Array<Record<string, unknown>>;
+  const items = lines.slice(0, 10).map((l) => l?.item_id ? `${text(l.name)} (${text(l.quantity)} ${text(l.unit)})` : text(l?.name)).filter(Boolean);
+  return [
+    ...(text(input.for_person) ? [`لمين: ${text(input.for_person)}`] : []),
+    ...(input.wallet === "cash" ? ["اتدفعت: كاش"] : []),
+    ...(text(input.occurred_on) ? [`التاريخ: ${text(input.occurred_on)}`] : []),
+    ...(items.length > 0 && !text(input.occurred_on) ? [`هيتضاف: ${items.join("، ")}`] : []),
+  ];
+}
+
+/**
  * العقل رفض التسجيل بعد «أكد» — الرد للعميل بسببه، مش «جرب تاني» (حساب المالك ١/١١: ٣ ضغطات على «أكد» للإيجار
  * ورسالة واحدة «التسجيل فشل»، والسبب إن مصروف بنفس المبلغ اتسجل من دقايق). نص الرفض مكتوب للموديل
  * («اسأل العميل… allow_duplicate=true»)، فبيتحوّل هنا لكلام وزرارين لو هو تكرار، وأول جملة بس لو حاجة تانية.

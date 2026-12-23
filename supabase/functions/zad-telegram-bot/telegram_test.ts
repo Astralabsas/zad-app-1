@@ -1019,3 +1019,18 @@ Deno.test("tool summaries pass the commission door before the customer sees them
   const ok = "https://onelink.shein.com/1/abc";
   assertEquals(telegramModule.commerceSummary(`افتح: ${ok}`, [ok], env), `افتح: ${ok}`);
 });
+
+Deno.test("pendingSpendInput: the confirmed expense is the one the brain understood, not only the card's columns", async () => {
+  const { pendingSpendInput, spendCardExtras } = await import("./telegram.ts");
+  const lines = [{ name: "كونكور", quantity: 30, unit: "قرص", to: "pharmacy", item_id: "11111111-1111-1111-1111-111111111111" }];
+  const input = { amount: 120, title: "دوا الضغط لماما", txn_kind: "expense", for_person: "ماما", wallet: "cash", allow_duplicate: true, lines };
+  const row = { txn_kind: "expense", amount: 120, title: "دوا الضغط لماما", category: "الرعاية الصحية", purchase_lines: lines, input };
+  assertEquals(pendingSpendInput(row), {
+    ...input, category: "الرعاية الصحية", merchant_name: undefined, source_type: undefined,
+  });
+  assertEquals(spendCardExtras(input), ["لمين: ماما", "اتدفعت: كاش", "هيتضاف: كونكور (30 قرص)"]);
+  // A receipt's row, and a card sent before the column existed: the columns, as before.
+  const receipt = pendingSpendInput({ ...row, input: null, purchase_lines: null, wallet: "cash", merchant_name: "كارفور" });
+  assertEquals([receipt.wallet, receipt.merchant_name, receipt.lines, receipt.for_person], ["cash", "كارفور", undefined, undefined]);
+  assertEquals(pendingSpendInput({ ...row, input: null }).wallet, "card");
+});
