@@ -23,6 +23,7 @@ import { modelQuotaProbe } from "./modelProbe.ts";
 import { lookupDishImage, type DishImageRow } from "./dishImage.ts";
 import { knownItemTerm, looksLikeFoodAlt } from "./foodImageQuery.ts";
 import { mealImage } from "./mealImage.ts";
+import { pexelsStandIn } from "./standInPhoto.ts";
 import { DEFAULT_TEXT_MODEL, escalateOnBadJson, escalationModel } from "./textRouting.ts";
 import { stageTimer, timingLogLine } from "../_shared/stageTiming.ts";
 import { pgVoiceChainStore } from "../_shared/voiceChain.ts";
@@ -3442,7 +3443,7 @@ async function handle(req: Request): Promise<Response> {
 
       case "unsplash_image": {
         const q = String(payload?.query ?? payload?.title ?? "").trim();
-        const url = q ? await lookupUnsplashImage(q) : null;
+        const url = q ? await lookupUnsplashImage(q) ?? await pexelsStandIn(q, PEXELS_API_KEY) : null;
         return jsonResponse({ ok: !!url, url });
       }
 
