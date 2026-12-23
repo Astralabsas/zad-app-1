@@ -1268,7 +1268,7 @@ class _Composer extends StatelessWidget {
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: <Widget>[
-                    for (final (art, reply) in kFamilyQuickReplies)
+                    for (final (art, reply) in familyQuickReplies(context.l10n))
                       Padding(
                         padding: const EdgeInsetsDirectional.only(end: 6),
                         child: ActionChip(
