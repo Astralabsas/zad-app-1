@@ -98,6 +98,10 @@ jobs:
         working-directory: supabase/functions/zad-brain
         run: deno test --allow-all
 
+      - name: Test scripts helpers
+        working-directory: supabase/scripts
+        run: deno test --allow-all
+
       - name: Test zad-scout
         working-directory: supabase/functions/zad-scout
         run: deno test --allow-all
