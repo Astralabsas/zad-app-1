@@ -1,0 +1,62 @@
+name: Promo salary frames
+
+# لقطات فيديو «مين ياكل الراتب؟» بموديل مفتوح (Z-Image-Turbo، Apache-2.0) على المعالج. مابيلمسش التطبيق ولا الإنتاج.
+on:
+  push:
+    branches: [promo/who-eats-salary]
+    paths: ['promo-shorts/salary/frames.txt']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promo-salary-frames
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      shots: ${{ steps.s.outputs.shots }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: echo "shots=$(jq -Rsc 'split("\n")|map(select(length>0))' promo-shorts/salary/frames.txt)" >> "$GITHUB_OUTPUT"
+
+  frame:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        shot: ${{ fromJSON(needs.plan.outputs.shots) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: promo-shorts/salary/tools
+      - name: Models
+        run: |
+          mkdir m out && cd m && H=https://huggingface.co G='curl -sSfL --retry 4 --retry-delay 5'
+          $G -o sd.zip https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1300-43c763e/sd-master-43c763e-bin-Linux-Ubuntu-24.04-x86_64.zip &
+          $G -o dit.gguf $H/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q4_0.gguf &
+          $G -o llm.gguf $H/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_0.gguf &
+          $G -o vae.safetensors $H/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors &
+          wait
+          unzip -qo sd.zip && find . -name 'sd-cli' -exec chmod +x {} + && ls -la
+      - name: Frame
+        env:
+          SHOT: ${{ matrix.shot }}
+        run: |
+          python3 promo-shorts/salary/tools/shots.py shots.json
+          B=$(find m -name sd-cli | head -1)
+          LD_LIBRARY_PATH=$(dirname "$B") "$B" --diffusion-model m/dit.gguf --llm m/llm.gguf --vae m/vae.safetensors \
+            -p "$(jq -r --arg s "$SHOT" '.[$s].p' shots.json)" --cfg-scale 1.0 --steps 8 -W 720 -H 1280 -s 7 -t 4 --diffusion-fa --vae-tiling \
+            -o "out/$SHOT.png" 2>&1 | tr '\r' '\n' | tail -60
+          test -s "out/$SHOT.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frame-${{ matrix.shot }}
+          path: out/
+          retention-days: 14
