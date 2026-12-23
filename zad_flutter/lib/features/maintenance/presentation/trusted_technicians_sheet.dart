@@ -112,6 +112,11 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
           .eq('id', t.id);
     } on Object catch (e) {
       debugPrint('[technicians] not deleted: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.docsDeleteFailed)));
+      }
     }
     await _load();
   }

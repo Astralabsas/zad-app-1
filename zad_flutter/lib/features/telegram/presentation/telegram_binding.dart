@@ -196,6 +196,10 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
                 _busy = false;
               });
               await _load();
+              // The remote only logs its failure; a link still there says so.
+              if (context.mounted && _linked == true) {
+                _toast(context, context.l10n.learningFailed);
+              }
             },
             child: Text(
               context.l10n.tgUnlink,

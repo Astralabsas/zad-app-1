@@ -63,7 +63,8 @@ class HomeInsightsSection extends ConsumerWidget {
           if (cards[i].isQuestion)
             ZadQuestionCard(
               insight: cards[i],
-              onAnswer: (a) => unawaited(controller.answer(cards[i], a)),
+              onAnswer: (a) =>
+                  unawaited(answerInsight(context, controller, cards[i], a)),
               onDismiss: () => unawaited(controller.dismiss(cards[i])),
               onOpenCamera: onOpenCamera,
             )

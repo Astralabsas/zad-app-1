@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/insights/domain/insight.dart';
 
 /// Kotlin's `ZadQuestionCard` (`ui/widgets/ZadQuestionCard.kt`): a brain
@@ -206,5 +207,22 @@ class _ZadQuestionCardState extends State<ZadQuestionCard> {
         ),
       ],
     );
+  }
+}
+
+/// Sends the customer's [text] for [question]. A decision the server did not
+/// take is said, and its card stays to be answered again.
+Future<void> answerInsight(
+  BuildContext context,
+  InsightsController insights,
+  ZadInsight question,
+  String text,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final failed = context.l10n.learningFailed;
+  try {
+    await insights.answer(question, text);
+  } on Object {
+    messenger.showSnackBar(SnackBar(content: Text(failed)));
   }
 }
