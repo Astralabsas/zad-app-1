@@ -99,6 +99,8 @@
 
 من السيرفر ومن غير واجهة، ومحتاجين قرار: `zad_responsibility_set` و`_consent`، `zad_guardian_proposal_decide`، `zad_set_home_family`، `zad_clear_item_preference`، `zad_my_countries`، `zad_brain_stats`، والفانكشنز `get-user-deals` و`shein-link-converter` و`sync-admitad-offers` و`affiliate-price-refresh` (مالقيناش ليهم cron ولا مستدعي في الريبو).
 
+«الدعم الفني» كان مدفون تحت «تعرّف على زاد»، ورجع سطر ظاهر في «حسابي» زي القديم.
+
 اتراجع واتلقى موجود: حذف الحساب، مود الطفل، سؤال «نفس العملية؟»، إعادة طلب الدوا، تقييم الوصفة، هدف الادخار المقترح، صوت زاد (ولد/بنت)، تذكيرات المكان. رادار الغلاء ماكانش معروض في Kotlin أصلاً (`InflationRadarCard` من غير مستدعي).
 
 ماتفحصش: ١٧٨ دالة ليها اسم في Dart ماتتبعوش واحدة واحدة لحد زرار ظاهر، والزراير القديمة اللي نصها مطابق.

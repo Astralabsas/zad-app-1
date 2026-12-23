@@ -27179,7 +27179,7 @@ abstract class ZadL10n {
   /// No description provided for @acctKnowSub.
   ///
   /// In ar, this message translates to:
-  /// **'فيديو الشرح والجولة والمساعدة'**
+  /// **'فيديو الشرح والجولة'**
   String get acctKnowSub;
 
   /// No description provided for @acctSettingsSub.

@@ -15698,7 +15698,7 @@ class ZadL10nEn extends ZadL10n {
   String get acctKnow => 'Get to know Zad';
 
   @override
-  String get acctKnowSub => 'Explainer video, tour and help';
+  String get acctKnowSub => 'Explainer video and tour';
 
   @override
   String get acctSettingsSub => 'Language, region, home style and more';

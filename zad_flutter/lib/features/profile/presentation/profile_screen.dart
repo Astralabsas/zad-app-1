@@ -106,7 +106,7 @@ class ProfileScreen extends ConsumerWidget {
         bottom: false,
         child: ZadWorldScaffold(
           world: ZadWorld.profile,
-          // The six doors are the whole map: no second strip of links.
+          // The doors are the whole map: no second strip of links.
           showLinks: false,
           title: l.worldLabelProfile,
           stateLine: about.isEmpty ? null : about,
@@ -127,7 +127,7 @@ class ProfileScreen extends ConsumerWidget {
                   const SizedBox(height: ZadSpacing.lg),
                   const _KidsModeCard(),
                   // The six doors, each one page (owner 2026-12-20: the app
-                  // was a maze). Every old row lives in exactly one of them.
+                  // was a maze), and support.
                   ZadWorldGroup(
                     children: <Widget>[
                       row(
@@ -167,6 +167,18 @@ class ProfileScreen extends ConsumerWidget {
                         l.settingsWorldTitle,
                         l.acctSettingsSub,
                         SettingsAccountPage.new,
+                      ),
+                      // One tap away, as in the old app: a person with a
+                      // problem does not look for it under «know Zad».
+                      ZadWorldMenuRow(
+                        key: const ValueKey<String>('profile-support'),
+                        art: ZadIconArt.heart,
+                        color: color,
+                        title: l.prfSupportTitle,
+                        subtitle: l.prfSupportSubtitle,
+                        onTap: () => unawaited(
+                          ZadScreens.showHelpSupportScreen(context),
+                        ),
                       ),
                     ],
                   ),

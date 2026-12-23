@@ -15704,7 +15704,7 @@ class ZadL10nAr extends ZadL10n {
   String get acctKnow => 'تعرّف على زاد';
 
   @override
-  String get acctKnowSub => 'فيديو الشرح والجولة والمساعدة';
+  String get acctKnowSub => 'فيديو الشرح والجولة';
 
   @override
   String get acctSettingsSub => 'اللغة والمنطقة وشكل الرئيسية وغيرها';

@@ -15697,7 +15697,7 @@ class ZadL10nTr extends ZadL10n {
   String get acctKnow => 'Zad\'ı tanı';
 
   @override
-  String get acctKnowSub => 'Tanıtım videosu, tur ve yardım';
+  String get acctKnowSub => 'Tanıtım videosu ve tur';
 
   @override
   String get acctSettingsSub => 'Dil, bölge, ana sayfa görünümü ve daha fazlası';
