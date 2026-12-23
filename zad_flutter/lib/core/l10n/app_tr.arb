@@ -6501,5 +6501,251 @@
   "salWhyHome": "Bir çıkıştan eve mi döndün? Ne kadarı nerede harcadığını söyler. Evinin konumu telefonunda kalır; sunucu yalnızca çıkış ve dönüş saatini bilir.",
   "salWhyBattery": "Dükkânları sürekli açık bir GPS değil Android izler; pil etkilenmez. İstediğin zaman buradan kapatabilirsin.",
   "salWhyNext": "Sonraki adımda \"Her zaman izin ver\"i seç.",
-  "salContinue": "Devam et"
+  "salContinue": "Devam et",
+  "occNewYearTitle": "Mutlu yıllar!",
+  "occNewYearAsk": "Zad {year} para hedeflerini tek dokunuşla hazırlasın mı?",
+  "@occNewYearAsk": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAskGulf": "Zad {year} para hedeflerini tek dokunuşla hazırlasın mı?",
+  "@occNewYearAskGulf": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAction": "Hazırla",
+  "occNewYearPrompt": "{year} para hedeflerimi gerçek rakam ve harcamalarımdan hazırla; onaylayacağım hedefler öner.",
+  "@occNewYearPrompt": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occRamadanTitle": "Ramazan mübarek",
+  "occRamadanAsk": "Evde eksik olanlardan bir Ramazan alışveriş listesi hazırlayayım mı?",
+  "occRamadanAskGulf": "Evde eksik olanlardan bir Ramazan alışveriş listesi hazırlayayım mı?",
+  "occRamadanAction": "Listeyi hazırla",
+  "occRamadanPrompt": "Evde gerçekten eksik olanlardan Ramazan listesi hazırla ve bütçe içinde alışveriş listesine ekle.",
+  "occFitrTitle": "Ramazan Bayramın kutlu olsun!",
+  "occFitrAsk": "Eldeki paradan bayram bütçesi (harçlık, giysi, davet) yapayım mı?",
+  "occFitrAskGulf": "Eldeki paradan bayram bütçesi (harçlık, giysi, davet) yapayım mı?",
+  "occEidAction": "Yap",
+  "occFitrPrompt": "Ramazan Bayramı bütçesi yap: harçlık, giysi ve davetler, eldekinden, bütçeyi aşmadan.",
+  "occAdhaTitle": "Kurban Bayramın kutlu olsun!",
+  "occAdhaAsk": "Eldeki paradan bayram bütçesi yapayım mı?",
+  "occAdhaAskGulf": "Eldeki paradan bayram bütçesi yapayım mı?",
+  "occAdhaPrompt": "Eldekinden Kurban Bayramı bütçesi yap: harçlık, davetler ve kesersek kurban.",
+  "occHijriTitle": "Hicri yılın kutlu olsun",
+  "occHijriAsk": "Hedeflerini gözden geçirip gidişatına bakalım mı?",
+  "occHijriAskGulf": "Hedeflerini gözden geçirip gidişatına bakalım mı?",
+  "occHijriAction": "Gözden geçir",
+  "occHijriPrompt": "Hedeflerimi gözden geçir, her birinin durumunu söyle ve geride kalanlar için küçük bir adım öner.",
+  "occMotherTitle": "Anneler Günü kutlu olsun",
+  "occMotherAsk": "Bütçe içinde bir Anneler Günü hediyesi önereyim mi?",
+  "occMotherAskGulf": "Bütçe içinde bir Anneler Günü hediyesi önereyim mi?",
+  "occSuggestAction": "Öner",
+  "occMotherPrompt": "Bütçem içinde bir Anneler Günü hediyesi öner.",
+  "occOwnAnnivTitle": "Yıl dönümünüz kutlu olsun",
+  "occOwnAnnivAsk": "Bu akşam için bütçe içinde bir gezme önereyim mi?",
+  "occOwnAnnivAskGulf": "Bu akşam için bütçe içinde bir gezme önereyim mi?",
+  "occOwnAnnivPrompt": "Bugün evlilik yıl dönümümüz. Bütçem içinde bu akşam için bir gezme öner.",
+  "occOwnAnnivSoonTitle": "Yıl dönümünüze 3 gün kaldı",
+  "occOwnAnnivSoonAsk": "Bütçe içinde bir hediye ya da gezme önereyim mi?",
+  "occOwnAnnivSoonAskGulf": "Bütçe içinde bir hediye ya da gezme önereyim mi?",
+  "occOwnAnnivSoonPrompt": "Yıl dönümümüz {date}. Bütçem içinde bir hediye ya da gezme öner.",
+  "@occOwnAnnivSoonPrompt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "occBirthdayOf": "{name} doğum günü",
+  "@occBirthdayOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occAnniversaryOf": "{name} evlilik yıl dönümü",
+  "@occAnniversaryOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayTitle": "Bugün: {what}",
+  "@occTodayTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayAsk": "Gönderebileceğin bir tebrik mesajı yazayım mı?",
+  "occTodayAskGulf": "Gönderebileceğin bir tebrik mesajı yazayım mı?",
+  "occTodayAction": "Yaz",
+  "occTodayPrompt": "Bugün {what}. Göndereceğim kısa, sıcak bir tebrik yaz.",
+  "@occTodayPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonTitle": "{what}: 3 gün kaldı",
+  "@occSoonTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonAsk": "Bütçe içinde bir hediye önerip parasını ayırayım mı?",
+  "occSoonAskGulf": "Bütçe içinde bir hediye önerip parasını ayırayım mı?",
+  "occSoonAction": "Hediye öner",
+  "occSoonPrompt": "{what} {date} tarihinde. Bütçem içinde iki hediye fikri öner; onaylarsam parasını o güne kadar hedef olarak ayır.",
+  "@occSoonPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "briefToday": "bugün",
+  "briefTomorrow": "yarın",
+  "briefAfterTomorrow": "öbür gün",
+  "briefInDays": "{days} gün sonra",
+  "@briefInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "briefDoseTitle": "{name} dozu zamanı",
+  "@briefDoseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "briefDoseDetail": "Saati {time}. Alınca “Aldım”a dokun.",
+  "@briefDoseDetail": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefMissedTitle": "{count, plural, =1{Kaçan bir doz} other{Kaçan {count} doz}}",
+  "@briefMissedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefMissedDetail": "Eczaneyi açıp alınanları kaydet",
+  "briefOverspentTitle": "Eldekinden {amount} fazla harcadın",
+  "@briefOverspentTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "briefOverspentDetail": "Param’a bak. Zad nereden kısacağını önerebilir.",
+  "briefInstalment": "{name} taksidi {when}",
+  "@briefInstalment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRenewal": "{name} {when}",
+  "@briefRenewal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefListComma": ", ",
+  "briefMore": " ve {count} tane daha",
+  "@briefMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefShortTitle": "Eksiğin: {names}",
+  "@briefShortTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefShortDetail": "Evim’i açıp alışveriş listesine ekle",
+  "briefAbout": "yaklaşık {when}",
+  "@briefAbout": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningTitle": "Yakında bitecek: {names}",
+  "@briefRunningTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningEstimate": "Şimdiye kadarki tüketimine göre tahmin. Alışveriş listesine ekleyelim mi?",
+  "briefRunningRate": "Tüketim hızına göre. Alışveriş listesine ekleyelim mi?",
+  "briefFamilyTitle": "Aile sohbetinden: {names}",
+  "@briefFamilyTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefFamilyNobody": "Bunların eksik olduğu söylendi. Alışveriş listesine ekleyelim mi?",
+  "briefAndJoin": " ve ",
+  "briefFamilySaid": "{count, plural, =1{{who} bunların eksik olduğunu söyledi. Alışveriş listesine ekleyelim mi?} other{{who} bunların eksik olduğunu söylediler. Alışveriş listesine ekleyelim mi?}}",
+  "@briefFamilySaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  }
 }

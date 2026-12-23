@@ -17683,5 +17683,251 @@
   "salWhyHome": "ترجع البيت بعد خروجة؟ يقولك صرفت كام وفين. مكان بيتك بيفضل على موبايلك بس — السيرفر بيعرف وقت خروجك ورجوعك بس.",
   "salWhyBattery": "أندرويد هو اللي بيراقب المحلات، مش GPS شغال طول الوقت — فالبطارية مش هتتأثر. وتقدر تقفلها من هنا في أي وقت.",
   "salWhyNext": "في الخطوة الجاية اختار «السماح طول الوقت».",
-  "salContinue": "كمّل"
+  "salContinue": "كمّل",
+  "occNewYearTitle": "سنة جديدة سعيدة!",
+  "occNewYearAsk": "حابب زاد يجهّزلك خطة أهدافك المالية لسنة {year} بنقرة واحدة؟",
+  "@occNewYearAsk": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAskGulf": "تبي زاد يجهّز لك خطة أهدافك المالية لسنة {year} بضغطة وحدة؟",
+  "@occNewYearAskGulf": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAction": "جهّزها",
+  "occNewYearPrompt": "جهّزلي خطة أهداف مالية لسنة {year} من أرقامي ومصاريفي الفعلية، واقترح عليا الأهداف أأكدها أنا.",
+  "@occNewYearPrompt": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occRamadanTitle": "رمضان كريم",
+  "occRamadanAsk": "أجهّزلك قايمة مشتريات رمضان من اللي ناقص في البيت؟",
+  "occRamadanAskGulf": "أجهّز لك قائمة مقاضي رمضان من الناقص في البيت؟",
+  "occRamadanAction": "جهّز القايمة",
+  "occRamadanPrompt": "جهّزلي قايمة مشتريات رمضان من اللي ناقص في البيت فعلاً، وضيفها لقايمة التسوق في حدود الميزانية.",
+  "occFitrTitle": "عيد فطر سعيد!",
+  "occFitrAsk": "أعملك ميزانية للعيد (عيدية ولبس وعزومات) من المتاح؟",
+  "occFitrAskGulf": "أسوي لك ميزانية العيد (عيدية ولبس وعزايم) من المتاح؟",
+  "occEidAction": "اعملها",
+  "occFitrPrompt": "اعملي ميزانية لعيد الفطر: عيدية ولبس وعزومات، من المتاح عندي من غير ما تعدّي الميزانية.",
+  "occAdhaTitle": "عيد أضحى مبارك!",
+  "occAdhaAsk": "أعملك ميزانية للعيد من المتاح؟",
+  "occAdhaAskGulf": "أسوي لك ميزانية العيد من المتاح؟",
+  "occAdhaPrompt": "اعملي ميزانية لعيد الأضحى من المتاح عندي — العيدية والعزومات، والأضحية لو بنضحّي.",
+  "occHijriTitle": "سنة هجرية سعيدة",
+  "occHijriAsk": "نراجع أهدافك ونشوف ماشية إزاي؟",
+  "occHijriAskGulf": "نراجع أهدافك ونشوف وين وصلت؟",
+  "occHijriAction": "راجعها",
+  "occHijriPrompt": "راجع أهدافي وقولّي كل هدف ماشي إزاي، واقترح خطوة صغيرة للمتأخر.",
+  "occMotherTitle": "كل سنة وكل أم بخير",
+  "occMotherAsk": "تحب أقترح عليك هدية لعيد الأم جوه الميزانية؟",
+  "occMotherAskGulf": "تبي أقترح لك هدية لعيد الأم في حدود الميزانية؟",
+  "occSuggestAction": "اقترح",
+  "occMotherPrompt": "اقترح عليا هدية لعيد الأم جوه الميزانية.",
+  "occOwnAnnivTitle": "كل سنة وإنتو طيبين",
+  "occOwnAnnivAsk": "أقترحلكم خروجة الليلة في حدود الميزانية؟",
+  "occOwnAnnivAskGulf": "تبي أقترح لكم طلعة الليلة في حدود الميزانية؟",
+  "occOwnAnnivPrompt": "النهارده ذكرى جوازنا — اقترحلي خروجة الليلة في حدود ميزانيتي.",
+  "occOwnAnnivSoonTitle": "ذكرى جوازكم بعد ٣ أيام",
+  "occOwnAnnivSoonAsk": "أقترحلك هدية أو خروجة في حدود الميزانية؟",
+  "occOwnAnnivSoonAskGulf": "تبي أقترح لك هدية أو طلعة في حدود الميزانية؟",
+  "occOwnAnnivSoonPrompt": "ذكرى جوازنا يوم {date}. اقترحلي هدية أو خروجة في حدود ميزانيتي.",
+  "@occOwnAnnivSoonPrompt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "occBirthdayOf": "عيد ميلاد {name}",
+  "@occBirthdayOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occAnniversaryOf": "ذكرى جواز {name}",
+  "@occAnniversaryOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayTitle": "النهارده {what}",
+  "@occTodayTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayAsk": "أكتبلك رسالة تهنئة حلوة تبعتها؟",
+  "occTodayAskGulf": "أكتب لك رسالة تهنئة ترسلها؟",
+  "occTodayAction": "اكتبها",
+  "occTodayPrompt": "النهارده {what} — اكتبلي رسالة تهنئة قصيرة ودافية أبعتها.",
+  "@occTodayPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonTitle": "{what} بعد ٣ أيام",
+  "@occSoonTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonAsk": "أقترحلك هدية في حدود الميزانية وأحجز مبلغها؟",
+  "occSoonAskGulf": "تبي أقترح لك هدية في حدود الميزانية وأحجز مبلغها؟",
+  "occSoonAction": "اقترح هدية",
+  "occSoonPrompt": "{what} يوم {date}. اقترحلي فكرتين هدية في حدود ميزانيتي، ولو وافقت احجز مبلغها كهدف لحد يومها.",
+  "@occSoonPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "briefToday": "النهارده",
+  "briefTomorrow": "بكرة",
+  "briefAfterTomorrow": "بعد بكرة",
+  "briefInDays": "بعد {days} أيام",
+  "@briefInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "briefDoseTitle": "وقت جرعة {name}",
+  "@briefDoseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "briefDoseDetail": "ميعادها {time} — دوس «خدتها» لما تاخدها",
+  "@briefDoseDetail": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefMissedTitle": "{count, plural, =1{جرعة فاتت} other{{count} جرعات فاتوا}}",
+  "@briefMissedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefMissedDetail": "افتح الصيدلية وسجّل اللي اتاخد",
+  "briefOverspentTitle": "صرفت أكتر من المتاح بـ{amount}",
+  "@briefOverspentTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "briefOverspentDetail": "شوف فلوسي — زاد يقدر يقترح تقلل منين",
+  "briefInstalment": "قسط {name} {when}",
+  "@briefInstalment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRenewal": "{name} {when}",
+  "@briefRenewal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefListComma": "، ",
+  "briefMore": " و{count} كمان",
+  "@briefMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefShortTitle": "ناقصك {names}",
+  "@briefShortTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefShortDetail": "افتح بيتي وضيفهم لقايمة التسوق",
+  "briefAbout": "حوالي {when}",
+  "@briefAbout": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningTitle": "هيخلص قريب: {names}",
+  "@briefRunningTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningEstimate": "تقدير من استهلاكك لحد دلوقتي — ضيفهم لقايمة التسوق؟",
+  "briefRunningRate": "من معدل استهلاكك — ضيفهم لقايمة التسوق؟",
+  "briefFamilyTitle": "من شات العيلة: {names}",
+  "@briefFamilyTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefFamilyNobody": "اتقال إنهم ناقصين — ضيفهم لقايمة التسوق؟",
+  "briefAndJoin": " و",
+  "briefFamilySaid": "{count, plural, =1{{who} قال إنهم ناقصين — ضيفهم لقايمة التسوق؟} other{{who} قالوا إنهم ناقصين — ضيفهم لقايمة التسوق؟}}",
+  "@briefFamilySaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -56,6 +56,7 @@ final Provider<List<BriefItem>> dailyBriefProvider = Provider<List<BriefItem>>((
     familyNeeds: needs,
     rates: rates ?? const {},
     max: 1 << 20,
+    l10n: ref.watch(zadL10nProvider),
   );
   HomeSignals? signals;
   try {

@@ -8521,5 +8521,251 @@
   "salWhyHome": "Back home after an outing? It tells you how much you spent and where. Your home location stays on your phone; the server only knows when you left and came back.",
   "salWhyBattery": "Android watches for the shops, not an always-on GPS, so the battery isn't affected. You can turn it off here at any time.",
   "salWhyNext": "In the next step choose \"Allow all the time\".",
-  "salContinue": "Continue"
+  "salContinue": "Continue",
+  "occNewYearTitle": "Happy New Year!",
+  "occNewYearAsk": "Want Zad to draft your {year} money goals in one tap?",
+  "@occNewYearAsk": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAskGulf": "Want Zad to draft your {year} money goals in one tap?",
+  "@occNewYearAskGulf": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAction": "Prepare it",
+  "occNewYearPrompt": "Draft my {year} money goals from my real numbers and spending, and suggest goals for me to confirm.",
+  "@occNewYearPrompt": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occRamadanTitle": "Ramadan Kareem",
+  "occRamadanAsk": "Shall I make a Ramadan shopping list from what the house is missing?",
+  "occRamadanAskGulf": "Shall I make a Ramadan shopping list from what the house is missing?",
+  "occRamadanAction": "Make the list",
+  "occRamadanPrompt": "Make a Ramadan shopping list from what the house is really missing, and add it to the shopping list within budget.",
+  "occFitrTitle": "Happy Eid al-Fitr!",
+  "occFitrAsk": "Shall I set an Eid budget (gifts, clothes, invitations) from what you have?",
+  "occFitrAskGulf": "Shall I set an Eid budget (gifts, clothes, invitations) from what you have?",
+  "occEidAction": "Do it",
+  "occFitrPrompt": "Make me an Eid al-Fitr budget: gifts, clothes and invitations, from what I have, without going over budget.",
+  "occAdhaTitle": "Happy Eid al-Adha!",
+  "occAdhaAsk": "Shall I set an Eid budget from what you have?",
+  "occAdhaAskGulf": "Shall I set an Eid budget from what you have?",
+  "occAdhaPrompt": "Make me an Eid al-Adha budget from what I have: gifts, invitations, and the sacrifice if we offer one.",
+  "occHijriTitle": "Happy Islamic New Year",
+  "occHijriAsk": "Shall we review your goals and see how they are going?",
+  "occHijriAskGulf": "Shall we review your goals and see how they are going?",
+  "occHijriAction": "Review them",
+  "occHijriPrompt": "Review my goals, tell me how each one is going, and suggest a small step for the ones behind.",
+  "occMotherTitle": "Happy Mother’s Day",
+  "occMotherAsk": "Shall I suggest a Mother’s Day gift within budget?",
+  "occMotherAskGulf": "Shall I suggest a Mother’s Day gift within budget?",
+  "occSuggestAction": "Suggest",
+  "occMotherPrompt": "Suggest a Mother’s Day gift within my budget.",
+  "occOwnAnnivTitle": "Happy anniversary",
+  "occOwnAnnivAsk": "Shall I suggest a night out within budget?",
+  "occOwnAnnivAskGulf": "Shall I suggest a night out within budget?",
+  "occOwnAnnivPrompt": "Today is our wedding anniversary. Suggest a night out within my budget.",
+  "occOwnAnnivSoonTitle": "Your anniversary is in 3 days",
+  "occOwnAnnivSoonAsk": "Shall I suggest a gift or an outing within budget?",
+  "occOwnAnnivSoonAskGulf": "Shall I suggest a gift or an outing within budget?",
+  "occOwnAnnivSoonPrompt": "Our anniversary is on {date}. Suggest a gift or an outing within my budget.",
+  "@occOwnAnnivSoonPrompt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "occBirthdayOf": "{name}’s birthday",
+  "@occBirthdayOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occAnniversaryOf": "{name}’s wedding anniversary",
+  "@occAnniversaryOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayTitle": "Today: {what}",
+  "@occTodayTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayAsk": "Shall I write a greeting you can send?",
+  "occTodayAskGulf": "Shall I write a greeting you can send?",
+  "occTodayAction": "Write it",
+  "occTodayPrompt": "Today is {what}. Write me a short, warm greeting to send.",
+  "@occTodayPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonTitle": "{what} is in 3 days",
+  "@occSoonTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonAsk": "Shall I suggest a gift within budget and set the money aside?",
+  "occSoonAskGulf": "Shall I suggest a gift within budget and set the money aside?",
+  "occSoonAction": "Suggest a gift",
+  "occSoonPrompt": "{what} is on {date}. Suggest two gift ideas within my budget, and if I agree set the money aside as a goal until then.",
+  "@occSoonPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "briefToday": "today",
+  "briefTomorrow": "tomorrow",
+  "briefAfterTomorrow": "the day after tomorrow",
+  "briefInDays": "in {days} days",
+  "@briefInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "briefDoseTitle": "Time for your {name} dose",
+  "@briefDoseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "briefDoseDetail": "Due at {time}. Tap “Taken” once you have it.",
+  "@briefDoseDetail": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefMissedTitle": "{count, plural, =1{A missed dose} other{{count} missed doses}}",
+  "@briefMissedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefMissedDetail": "Open the pharmacy and record what was taken",
+  "briefOverspentTitle": "You spent {amount} more than you had",
+  "@briefOverspentTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "briefOverspentDetail": "See My money. Zad can suggest where to cut.",
+  "briefInstalment": "{name} instalment {when}",
+  "@briefInstalment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRenewal": "{name} {when}",
+  "@briefRenewal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefListComma": ", ",
+  "briefMore": " and {count} more",
+  "@briefMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefShortTitle": "You are short of {names}",
+  "@briefShortTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefShortDetail": "Open My home and add them to the shopping list",
+  "briefAbout": "about {when}",
+  "@briefAbout": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningTitle": "Running out soon: {names}",
+  "@briefRunningTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningEstimate": "An estimate from your usage so far. Add them to the shopping list?",
+  "briefRunningRate": "From your usage rate. Add them to the shopping list?",
+  "briefFamilyTitle": "From the family chat: {names}",
+  "@briefFamilyTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefFamilyNobody": "Someone said these are missing. Add them to the shopping list?",
+  "briefAndJoin": " and ",
+  "briefFamilySaid": "{count, plural, =1{{who} said these are missing. Add them to the shopping list?} other{{who} said these are missing. Add them to the shopping list?}}",
+  "@briefFamilySaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  }
 }
