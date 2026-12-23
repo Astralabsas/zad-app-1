@@ -17183,6 +17183,1828 @@ class ZadL10nAr extends ZadL10n {
   String attBackTomorrow(String many, String time) {
     return 'بيرجع $many بكرة الساعة $time';
   }
+
+  @override
+  String irPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get irGroupHouse => 'مصاريف البيت';
+
+  @override
+  String get irGroupKids => 'مستلزمات الأطفال';
+
+  @override
+  String get irGroupPharmacy => 'الأدوية والصيدلية';
+
+  @override
+  String get irGroupActivities => 'الأنشطة والخروجات العائلية';
+
+  @override
+  String irTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرات',
+      two: 'مرتين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String irStepDuplicate(String title, String times, String amount) {
+    return '«$title» اتشرى $times في أسبوع واحد بـ $amount — اكتب قائمة المشتريات قبل ما تنزل واشتري مرة واحدة في الأسبوع.';
+  }
+
+  @override
+  String irStepTransport(String share, int trips, String amount) {
+    return 'المواصلات أخدت $share من مصروف الشهر ($trips مشوار، متوسط $amount) — جمّع المشاوير في يوم واحد وقارن سعر الرحلة قبل ما تطلبها.';
+  }
+
+  @override
+  String irStepSmall(int count, String threshold, String total) {
+    return '$count مشترى صغير (كل واحد $threshold أو أقل) وصلوا $total — حدد مبلغ أسبوعي ثابت للحاجات الصغيرة.';
+  }
+
+  @override
+  String irStepCaps(String amount) {
+    return 'لو التزمت بالسقوف المقترحة في الجدول هتوفر حوالي $amount الشهر الجاي.';
+  }
+
+  @override
+  String get irHealthExcellent => 'ممتاز';
+
+  @override
+  String get irHealthGood => 'جيد';
+
+  @override
+  String get irHealthAttention => 'يحتاج انتباه';
+
+  @override
+  String get irHealthDanger => 'خطر';
+
+  @override
+  String get irPowerUnknown => 'غير محدد';
+
+  @override
+  String get irPowerStrong => 'قوي';
+
+  @override
+  String get irPowerBalanced => 'متوازن';
+
+  @override
+  String get irPowerWeak => 'ضعيف';
+
+  @override
+  String irWeekdayFull(String day) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'd1': 'الاثنين',
+        'd2': 'الثلاثاء',
+        'd3': 'الأربعاء',
+        'd4': 'الخميس',
+        'd5': 'الجمعة',
+        'd6': 'السبت',
+        'd7': 'الأحد',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String irWeekdayCasual(String day) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'd1': 'الاتنين',
+        'd2': 'التلات',
+        'd3': 'الأربع',
+        'd4': 'الخميس',
+        'd5': 'الجمعة',
+        'd6': 'السبت',
+        'd7': 'الأحد',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get irDayUnknown => 'غير معروف';
+
+  @override
+  String irInsightTop(String category, String amount) {
+    return 'أعلى إنفاقك هذا الشهر: $category ($amount)';
+  }
+
+  @override
+  String irInsightOverBudget(String category, String amount) {
+    return 'تجاوزت ميزانية $category بـ$amount';
+  }
+
+  @override
+  String irInsightSubs(String monthly, String yearly) {
+    return 'اشتراكاتك النشطة تكلفك $monthly شهرياً ($yearly سنوياً)';
+  }
+
+  @override
+  String irInsightSubsShare(int pct, String title, String amount) {
+    return 'اشتراكاتك $pct% من ميزانيتك — راجع $title ($amount) لو مش مستخدمه';
+  }
+
+  @override
+  String irInsightStreams(int count, String amount) {
+    return 'عندك $count خدمات بث — إلغاء واحدة يوفر لك $amount شهرياً';
+  }
+
+  @override
+  String irInsightRunsOut(String name, int days) {
+    return '$name متوقع يخلص خلال $days يوم';
+  }
+
+  @override
+  String irInsightBalanceLasts(String amount, int days) {
+    return 'بمعدل إنفاقك الحالي ($amount/يوم)، الرصيد يكفي $days يوم';
+  }
+
+  @override
+  String irInsightDailyHigh(String avg, String safe) {
+    return 'معدل صرفك اليومي ($avg) أعلى من الآمن ($safe) — خفف شوية';
+  }
+
+  @override
+  String irInsightSaved(int pct, String amount) {
+    return 'صرفت $pct% أقل من نفس الفترة الشهر الماضي — وفرت $amount!';
+  }
+
+  @override
+  String irInsightSpentMore(int pct) {
+    return 'صرفك زاد $pct% عن نفس الفترة الشهر الماضي';
+  }
+
+  @override
+  String irInsightImpulse(int count) {
+    return '$count مشتريات اندفاعية آخر 30 يوم (أكبر من ضعف متوسطك)';
+  }
+
+  @override
+  String irExportTitle(int month, int year) {
+    return 'تقرير زاد المالي — $month/$year';
+  }
+
+  @override
+  String get irExportUnknown => 'لسه غير محدد';
+
+  @override
+  String irExportHealth(int score, String label) {
+    return 'الصحة المالية: $score/100 ($label)';
+  }
+
+  @override
+  String irExportPower(String status, String safe) {
+    return 'قوة الصرف: $status — الآمن يومياً: $safe';
+  }
+
+  @override
+  String get irExportNumbers => 'الأرقام:';
+
+  @override
+  String irExportBudget(String amount) {
+    return '• الميزانية: $amount';
+  }
+
+  @override
+  String irExportSpent(String amount) {
+    return '• المصروف: $amount';
+  }
+
+  @override
+  String irExportIncome(String amount) {
+    return '• الدخل: $amount';
+  }
+
+  @override
+  String irExportRemaining(String amount) {
+    return '• المتبقي: $amount';
+  }
+
+  @override
+  String irExportSubs(String amount) {
+    return '• الاشتراكات: $amount/شهر';
+  }
+
+  @override
+  String get irExportCompare => 'مقارنة بالشهر الماضي (نفس الفترة):';
+
+  @override
+  String irExportThisLast(String now, String last, String delta) {
+    return '• هذا الشهر: $now | الماضي: $last ($delta)';
+  }
+
+  @override
+  String get irExportByCategory => 'حسب الفئة:';
+
+  @override
+  String irExportOf(String amount, String pct) {
+    return ' من $amount ($pct)';
+  }
+
+  @override
+  String get irExportTop => 'أعلى الجهات:';
+
+  @override
+  String get irExportBehavior => 'سلوكك المالي:';
+
+  @override
+  String irExportTopDay(String day) {
+    return '• أكثر يوم صرف: $day';
+  }
+
+  @override
+  String irExportWeekend(String pct) {
+    return '• صرف الويكند: $pct من الإجمالي';
+  }
+
+  @override
+  String irExportAvg(String amount) {
+    return '• متوسط المعاملة: $amount';
+  }
+
+  @override
+  String irExportImpulse(int count) {
+    return '• مشتريات اندفاعية (30 يوم): $count';
+  }
+
+  @override
+  String get irExportNotes => 'ملاحظات زاد:';
+
+  @override
+  String get irExportSignature => '— تقرير من تطبيق زاد';
+
+  @override
+  String get irReportTitle => 'تقرير زاد الشهري';
+
+  @override
+  String get irShareSubject => 'تقرير زاد المالي';
+
+  @override
+  String get irShareReportTitle => 'مشاركة تقرير زاد';
+
+  @override
+  String get irShareFamily => 'شارك مع العيلة';
+
+  @override
+  String get irHealthTitle => 'الصحة المالية';
+
+  @override
+  String get irMonthlyReport => 'التقرير الشهري';
+
+  @override
+  String get irExportMonthly => 'تصدير التقرير الشهري';
+
+  @override
+  String get irStrategic => 'التقرير الاستراتيجي';
+
+  @override
+  String get irPrepareFailed => 'مقدرتش أجهّز التقرير دلوقتي';
+
+  @override
+  String get irWhereWent => 'صرفك راح فين (آخر شهر)';
+
+  @override
+  String get irSummaryHeading => 'الملخص';
+
+  @override
+  String get irNotesHeading => 'ملاحظات زاد';
+
+  @override
+  String get irAdviceHeading => 'نصايح زاد';
+
+  @override
+  String get irOverviewHeading => 'نظرة عامة على الشهر';
+
+  @override
+  String get irFamilyHeading => 'تفكيك مصاريف الأسرة والأطفال';
+
+  @override
+  String get irHabitsHeading => 'رصد العادات المالية الخاطئة وتنبيهات الاستهلاك';
+
+  @override
+  String get irSavingsHeading => 'نصائح زاد الذكية وتوصيات التوفير';
+
+  @override
+  String get irTableHeading => 'مقارنة البنود والسقف المقترح للشهر الجاي';
+
+  @override
+  String get irStampCaption => 'معتمد من عقل زاد';
+
+  @override
+  String irIssuedLine(String date) {
+    return 'صادر بتاريخ $date — تحليل عقل زاد لسلوكك المالي';
+  }
+
+  @override
+  String irPageOf(int page, String total) {
+    return 'صفحة $page من $total';
+  }
+
+  @override
+  String get irKpiSpent => 'إجمالي المصروف';
+
+  @override
+  String get irKpiIncome => 'الدخل';
+
+  @override
+  String irLeft(String amount) {
+    return 'فاضل $amount';
+  }
+
+  @override
+  String irDeficit(String amount) {
+    return 'عجز $amount';
+  }
+
+  @override
+  String get irKpiUsage => 'استهلاك الميزانية';
+
+  @override
+  String get irNoBudget => 'بدون ميزانية';
+
+  @override
+  String get irKpiCount => 'عدد العمليات';
+
+  @override
+  String irShareOfSpend(String share, int count) {
+    return '$share من المصروف · $count عملية';
+  }
+
+  @override
+  String get irGroupEmpty => 'مفيش مصاريف متسجلة هنا الشهر ده';
+
+  @override
+  String irOtherSpend(String amount, String share) {
+    return 'باقي المصاريف خارج البنود دي: $amount ($share)';
+  }
+
+  @override
+  String irTransportLine(String amount, int trips, String share, String median) {
+    return 'المواصلات: $amount على $trips مشوار ($share من المصروف، متوسط المشوار $median)';
+  }
+
+  @override
+  String irSmallLine(int count, String threshold, String total, String share) {
+    return '$count عملية كل واحدة $threshold أو أقل، مجموعها $total ($share من المصروف)';
+  }
+
+  @override
+  String get irAllClear => 'مالقيناش مشتريات مكررة ولا تنقلات مكلفة ولا مشتريات صغيرة متراكمة — كمّل كده.';
+
+  @override
+  String get irDuplicatesTitle => 'مشتريات مكررة في نفس الأسبوع';
+
+  @override
+  String irDuplicateLine(String title, String times, String amount) {
+    return '«$title» — $times بإجمالي $amount';
+  }
+
+  @override
+  String get irTransportTitle => 'تنقلات مكلفة';
+
+  @override
+  String irTripLine(String title, String amount) {
+    return 'مشوار أغلى من المعتاد: «$title» بـ $amount';
+  }
+
+  @override
+  String get irSmallTitle => 'مشتريات صغيرة بتتراكم';
+
+  @override
+  String get irNoAlerts => 'مفيش عادات مقلقة الشهر ده';
+
+  @override
+  String irTransportOk(String amount, int trips, String share) {
+    return 'المواصلات في الحدود: $amount على $trips مشوار ($share من المصروف).';
+  }
+
+  @override
+  String get irProjected => 'التوفير المتوقع الشهر الجاي';
+
+  @override
+  String get irProjectedNote => 'لو التزمت بسقف كل بند في الجدول، من غير ما نقرب من الأساسيات (الدواء، الفواتير، الإيجار، الأقساط، المدارس).';
+
+  @override
+  String get irNoLines => 'مفيش بنود كفاية للمقارنة الشهر ده.';
+
+  @override
+  String get irColItem => 'البند';
+
+  @override
+  String get irColThis => 'الشهر ده';
+
+  @override
+  String get irColLast => 'الشهر اللي فات';
+
+  @override
+  String get irColChange => 'التغيير';
+
+  @override
+  String get irColCap => 'السقف المقترح';
+
+  @override
+  String get irColSaving => 'التوفير';
+
+  @override
+  String get irEssential => 'أساسي';
+
+  @override
+  String get irNew => 'جديد';
+
+  @override
+  String get irStable => 'ثابت';
+
+  @override
+  String get irStepsHeading => 'خطوات عملية للشهر الجاي';
+
+  @override
+  String irChangeNew(String name, String amount) {
+    return '$name: جديد الشهر ده ($amount)';
+  }
+
+  @override
+  String irChangeUp(String name, int pct, String before, String now) {
+    return '$name: زادت $pct٪ ($before ← $now)';
+  }
+
+  @override
+  String irChangeDown(String name, int pct, String before, String now) {
+    return '$name: قلّت $pct٪ ($before ← $now)';
+  }
+
+  @override
+  String get irBehaviorTitle => 'سلوكك في الصرف';
+
+  @override
+  String irPeakDay(String day, String amount, String currency) {
+    return 'أكتر يوم بتصرف فيه: $day — متوسط $amount $currency';
+  }
+
+  @override
+  String get irTopPlaces => 'أكتر أماكن بتصرف فيها';
+
+  @override
+  String irPlaceTotal(String total, String currency, int count) {
+    return '$total $currency · $count مرة';
+  }
+
+  @override
+  String get irWhatChanged => 'اتغيّر إيه عن الشهر اللي فات';
+
+  @override
+  String get irDossierTitle => 'التقرير الاستراتيجي الشامل لعقل زاد';
+
+  @override
+  String irDossierIssued(String date) {
+    return 'تاريخ الإصدار: $date';
+  }
+
+  @override
+  String get irDossierDailyUnknown => '• معدل الصرف اليومي الآمن: محتاج ميزانية ورصيد محدّدين عشان يتحسب.';
+
+  @override
+  String irDossierDaily(String amount) {
+    return '• معدل الصرف اليومي الآمن الموصى به: $amount/يوم.';
+  }
+
+  @override
+  String irDossierSpent(String amount) {
+    return '• إجمالي الصرف الفعلي للدورة الحالية: $amount.';
+  }
+
+  @override
+  String irDossierFamily(int count) {
+    return '• عقل العائلة المشترك: $count أفراد متصلين ومزامنين لحظياً.';
+  }
+
+  @override
+  String irDossierLowStock(int count) {
+    return '• أصناف قاربت على النفاد في المخزون: $count صنف.';
+  }
+
+  @override
+  String irDossierAdherence(String percent) {
+    return '• الالتزام الدوائي هذا الأسبوع: $percent.';
+  }
+
+  @override
+  String get irDossierNoAdherence => '• الالتزام الدوائي: لسه مفيش جرعات كفاية مسجّلة لحساب نسبة.';
+
+  @override
+  String get irDossierShareHead => 'تقرير عقل زاد:';
+
+  @override
+  String irDossierShareSpent(String amount) {
+    return '• إجمالي الصرف: $amount';
+  }
+
+  @override
+  String irDossierShareAdherence(String percent) {
+    return '• الالتزام الدوائي: $percent';
+  }
+
+  @override
+  String get irDossierSection1 => '1. التنبؤات والتدفق المالي للشهر القادم';
+
+  @override
+  String get irDossierSection2 => '2. كفاءة إدارة المنزل والعائلة';
+
+  @override
+  String get irDossierShareTitle => 'مشاركة تقرير عقل زاد';
+
+  @override
+  String get irDossierShare => 'مشاركة التقرير';
+
+  @override
+  String get irDossierClose => 'إغلاق التقرير';
+
+  @override
+  String get brToolLogTransaction => 'تسجيل معاملة';
+
+  @override
+  String get brToolUpdateTransaction => 'تعديل معاملة';
+
+  @override
+  String get brToolDeleteTransaction => 'حذف معاملة';
+
+  @override
+  String get brToolSetTransactionCategory => 'تصنيف معاملة';
+
+  @override
+  String get brToolMergeDuplicateExpense => 'دمج معاملة مكررة';
+
+  @override
+  String get brToolReconcileCashBalance => 'تسوية الكاش';
+
+  @override
+  String get brToolParseNotificationPayload => 'قراءة رسالة بنك';
+
+  @override
+  String get brToolSetMonthlyLimit => 'تعديل سقف الميزانية';
+
+  @override
+  String get brToolConfirmCycleStart => 'تأكيد دورة الراتب';
+
+  @override
+  String get brToolSetMarket => 'تعديل البلد والعملة';
+
+  @override
+  String get brToolAddObligation => 'تسجيل التزام';
+
+  @override
+  String get brToolConfirmObligation => 'تأكيد التزام';
+
+  @override
+  String get brToolUpdateObligation => 'تعديل التزام';
+
+  @override
+  String get brToolDeleteObligation => 'حذف التزام';
+
+  @override
+  String get brToolAddSubscription => 'إضافة اشتراك';
+
+  @override
+  String get brToolUpdateSubscription => 'تعديل اشتراك';
+
+  @override
+  String get brToolDeleteSubscription => 'حذف اشتراك';
+
+  @override
+  String get brToolAddDebt => 'تسجيل دين';
+
+  @override
+  String get brToolUpdateDebt => 'تعديل دين';
+
+  @override
+  String get brToolDeleteDebt => 'حذف دين';
+
+  @override
+  String get brToolAddInventoryItem => 'إضافة صنف للمخزون';
+
+  @override
+  String get brToolUpdateInventoryQty => 'تعديل كمية مخزون';
+
+  @override
+  String get brToolDeleteInventoryItem => 'حذف صنف من المخزون';
+
+  @override
+  String get brToolAddShoppingItem => 'إضافة لقايمة المشتريات';
+
+  @override
+  String get brToolCompleteShoppingItem => 'شطب من قايمة المشتريات';
+
+  @override
+  String get brToolDeleteShoppingItem => 'حذف من قايمة المشتريات';
+
+  @override
+  String get brToolAddPharmacyItem => 'إضافة دواء';
+
+  @override
+  String get brToolUpdatePharmacyItem => 'تعديل دواء';
+
+  @override
+  String get brToolDeletePharmacyItem => 'حذف دواء';
+
+  @override
+  String get brToolLogPharmacyDose => 'تسجيل جرعة دواء';
+
+  @override
+  String get brToolAddMaintenanceItem => 'إضافة جهاز للصيانة';
+
+  @override
+  String get brToolUpdateMaintenanceItem => 'تعديل جهاز';
+
+  @override
+  String get brToolDeleteMaintenanceItem => 'حذف جهاز';
+
+  @override
+  String get brToolSaveDocument => 'تسجيل مستند';
+
+  @override
+  String get brToolDeleteDocument => 'شيل مستند';
+
+  @override
+  String get brToolAddGatheringToList => 'سطور عزومة للقايمة';
+
+  @override
+  String get brToolAddAppointment => 'إضافة ميعاد';
+
+  @override
+  String get brToolUpdateAppointment => 'تعديل ميعاد';
+
+  @override
+  String get brToolAddPlaceReminder => 'تذكير عند مكان';
+
+  @override
+  String get brToolCancelPlaceReminder => 'إلغاء تذكير مكان';
+
+  @override
+  String get brToolScheduleTask => 'جدولة تذكير';
+
+  @override
+  String get brToolRemember => 'حفظ ملاحظة عنك';
+
+  @override
+  String get brToolLinkMemory => 'ربط ملاحظات';
+
+  @override
+  String get brToolUpdateCustomerProfile => 'تحديث ملفك';
+
+  @override
+  String get brToolSetLifeGoal => 'هدف جديد';
+
+  @override
+  String get brToolSetBrokeMode => 'وضع التقشف';
+
+  @override
+  String get brToolStartSavingsChallenge => 'بدء تحدي توفير';
+
+  @override
+  String get brToolStopSavingsChallenge => 'إيقاف تحدي توفير';
+
+  @override
+  String get brToolUpdateEmergencyFundBalance => 'تحديث صندوق الطوارئ';
+
+  @override
+  String get brToolAllocateIncome => 'توزيع الدخل';
+
+  @override
+  String get brToolSetSleepWindow => 'مواعيد نومك';
+
+  @override
+  String get brToolLearnSkill => 'تعلّم مهارة';
+
+  @override
+  String get brToolSaveTrustedTechnician => 'حفظ صنايعي';
+
+  @override
+  String get brToolOpenSupportTicket => 'فتح طلب دعم';
+
+  @override
+  String get brToolAnswerSameProduct => 'مطابقة منتج';
+
+  @override
+  String get brToolOther => 'تعديل من زاد';
+
+  @override
+  String get brSourceChat => 'شات التطبيق';
+
+  @override
+  String get brSourceTelegram => 'تليجرام';
+
+  @override
+  String get brSourceVoice => 'رسالة صوتية';
+
+  @override
+  String get brSourceConfirm => 'بتأكيد منك';
+
+  @override
+  String get brSourceDaily => 'مراجعة يومية';
+
+  @override
+  String get brSourceEvent => 'حدث تلقائي';
+
+  @override
+  String get brUndoNewer => 'فيه تعديل أحدث على نفس الحاجة — ارجع فيه هو الأول';
+
+  @override
+  String get brUndoAlready => 'ده اترجع فيه قبل كده';
+
+  @override
+  String get brUndoNever => 'ده ماتنفذش أصلاً، فمفيش حاجة ترجع فيها';
+
+  @override
+  String get brUndoNot => 'ده مينفعش يترجع فيه';
+
+  @override
+  String get brUndoMissing => 'الحاجة دي اتمسحت أو مش موجودة دلوقتي';
+
+  @override
+  String get brUndoNotAllowed => 'فيه مشكلة في الدخول — اطلع وادخل تاني';
+
+  @override
+  String get brUndoOffline => 'مفيش اتصال دلوقتي — جرب لما النت يرجع';
+
+  @override
+  String get brUndoUnknown => 'معرفتش أرجع فيه، جرب تاني';
+
+  @override
+  String get brFieldAmount => 'المبلغ';
+
+  @override
+  String get brFieldQuantity => 'الكمية';
+
+  @override
+  String get brFieldRemainingQty => 'الكمية المتبقية';
+
+  @override
+  String get brFieldRemaining => 'المتبقي';
+
+  @override
+  String get brFieldPrice => 'السعر';
+
+  @override
+  String get brFieldUnit => 'الوحدة';
+
+  @override
+  String get brFieldCategory => 'الفئة';
+
+  @override
+  String get brFieldKind => 'النوع';
+
+  @override
+  String get brFieldStatus => 'الحالة';
+
+  @override
+  String get brFieldWhen => 'الميعاد';
+
+  @override
+  String get brFieldReminder => 'التذكير';
+
+  @override
+  String get brFieldRecurrence => 'التكرار';
+
+  @override
+  String get brFieldDosage => 'الجرعة';
+
+  @override
+  String get brFieldDoseTimes => 'مواعيد الجرعات';
+
+  @override
+  String get brFieldDosesToday => 'جرعات اليوم';
+
+  @override
+  String get brFieldExpiry => 'الصلاحية';
+
+  @override
+  String get brFieldRenewal => 'التجديد';
+
+  @override
+  String get brFieldDueDay => 'يوم الاستحقاق';
+
+  @override
+  String get brFieldCycle => 'الدورة';
+
+  @override
+  String get brFieldActive => 'شغّال';
+
+  @override
+  String get brFieldForPerson => 'لمين';
+
+  @override
+  String get brFieldPlace => 'المكان';
+
+  @override
+  String get brFieldNote => 'ملاحظة';
+
+  @override
+  String get brFieldNotes => 'ملاحظات';
+
+  @override
+  String get brFieldExpectedCost => 'التكلفة المتوقعة';
+
+  @override
+  String get brFieldCurrency => 'العملة';
+
+  @override
+  String get brFieldCountry => 'البلد';
+
+  @override
+  String get brFieldPayDay => 'يوم القبض';
+
+  @override
+  String get brFieldBed => 'النوم';
+
+  @override
+  String get brFieldWake => 'الصحيان';
+
+  @override
+  String get brFieldDailyCap => 'سقف اليوم';
+
+  @override
+  String get brFieldLengthDays => 'المدة بالأيام';
+
+  @override
+  String get brFieldTrade => 'الصنعة';
+
+  @override
+  String get brFieldMetric => 'المقياس';
+
+  @override
+  String get brStatusUpcoming => 'جاي';
+
+  @override
+  String get brStatusDone => 'خلص';
+
+  @override
+  String get brStatusCancelled => 'اتلغى';
+
+  @override
+  String get brStatusActive => 'شغّال';
+
+  @override
+  String get brStatusAbandoned => 'اتوقف';
+
+  @override
+  String brChange(String from, String to) {
+    return '$from ← $to';
+  }
+
+  @override
+  String get brEdited => 'اتعدّل';
+
+  @override
+  String get brRemoved => 'اتشال';
+
+  @override
+  String get brYes => 'أيوه';
+
+  @override
+  String get brNo => 'لأ';
+
+  @override
+  String brMore(String shown, int more) {
+    return '$shown • و$more كمان';
+  }
+
+  @override
+  String brItems(int count) {
+    return '$count عناصر';
+  }
+
+  @override
+  String get brKindPeople => 'الناس';
+
+  @override
+  String get brKindPerson => 'شخص';
+
+  @override
+  String get brKindPlaces => 'الأماكن';
+
+  @override
+  String get brKindPlace => 'مكان';
+
+  @override
+  String get brKindItems => 'الأصناف';
+
+  @override
+  String get brKindItem => 'صنف';
+
+  @override
+  String get brKindOrgs => 'الجهات';
+
+  @override
+  String get brKindOrg => 'جهة';
+
+  @override
+  String get brNoName => 'بدون اسم';
+
+  @override
+  String brNoNotesYet(String name) {
+    return 'لسه مفيش ملاحظات عن $name.';
+  }
+
+  @override
+  String brVaultFrom(String index) {
+    return 'من [[$index]].';
+  }
+
+  @override
+  String get brRelLeadsTo => 'بتؤدي لـ';
+
+  @override
+  String get brRelCoOccurs => 'بتحصل مع';
+
+  @override
+  String get brRelExplains => 'بتفسّر';
+
+  @override
+  String get brRelContradicts => 'بتناقض';
+
+  @override
+  String get brRelOther => 'مرتبطة بـ';
+
+  @override
+  String get brVaultTitle => 'اللي زاد عارفه';
+
+  @override
+  String brVaultExported(String date) {
+    return 'نسخة اتصدّرت من زاد يوم $date';
+  }
+
+  @override
+  String get brVaultOriginal => 'الأصل في التطبيق — التعديل هنا مابيرجعش لزاد.';
+
+  @override
+  String get brVaultLoose => 'ملاحظات من غير كيان';
+
+  @override
+  String get brVaultLinks => 'روابط بين الملاحظات';
+
+  @override
+  String get brMapBudget => 'الميزانية';
+
+  @override
+  String get brMapObligations => 'الالتزامات';
+
+  @override
+  String get brMapSubscriptions => 'الاشتراكات والأقساط';
+
+  @override
+  String get brMapDebts => 'الديون';
+
+  @override
+  String get brMapPantry => 'المخزون';
+
+  @override
+  String get brMapShopping => 'قائمة التسوق';
+
+  @override
+  String get brMapPharmacy => 'صيدلية العيلة';
+
+  @override
+  String get brMapMaintenance => 'الصيانة';
+
+  @override
+  String brPerMonth(String amount) {
+    return '$amount/شهر';
+  }
+
+  @override
+  String brAskMore(String label) {
+    return 'وضّحلي أكتر عن $label';
+  }
+
+  @override
+  String get brLegendSolid => 'علاقة محسوبة فعليًا';
+
+  @override
+  String get brLegendDashed => 'لسه برا الحساب';
+
+  @override
+  String get brLegendLive => 'فيه رؤية حية من زاد الآن';
+
+  @override
+  String get brReserved => 'محجوز';
+
+  @override
+  String get brAvailable => 'متاح';
+
+  @override
+  String get brNoItemsHere => 'لا يوجد عناصر هنا حالياً';
+
+  @override
+  String get brOpenScreen => 'فتح الشاشة';
+
+  @override
+  String get brVaultSubject => 'شبكة زاد — أوبسيديان';
+
+  @override
+  String get brVaultShare => 'صدّر شبكة زاد';
+
+  @override
+  String get brGraphTitle => 'شبكة زاد';
+
+  @override
+  String get brExportObsidian => 'صدّر لأوبسيديان';
+
+  @override
+  String get brExportFailed => 'مقدرتش أجهّز الملفات. جرّب تاني.';
+
+  @override
+  String get brGraphEmptyTitle => 'لسه مفيش شبكة';
+
+  @override
+  String get brGraphEmptyBody => 'كل ما تكلّم زاد عن ناسك وأماكنك وحاجاتك، هيظهروا هنا ويترابطوا ببعض.';
+
+  @override
+  String get brGraphFailed => 'مقدرتش أجيب الشبكة';
+
+  @override
+  String get brCheckNet => 'اتأكد من النت وجرّب تاني.';
+
+  @override
+  String brGraphSemantics(int count) {
+    return 'شبكة فيها $count — القايمة تحتها فيها نفس الحاجات';
+  }
+
+  @override
+  String get brProfileTitle => 'إنت مين عند زاد';
+
+  @override
+  String get brProfileName => 'بتحب أناديك';
+
+  @override
+  String get brProfileRole => 'دورك في البيت';
+
+  @override
+  String get brProfileAge => 'العمر';
+
+  @override
+  String get brProfileJob => 'شغلك';
+
+  @override
+  String get brProfilePayDay => 'بتقبض يوم كام في الشهر؟';
+
+  @override
+  String get brProfilePayEvery => 'بتقبض كل قد إيه';
+
+  @override
+  String get brProfileHousehold => 'عدد اللي في البيت';
+
+  @override
+  String get brProfileKids => 'عدد العيال';
+
+  @override
+  String get brProfileCity => 'المدينة';
+
+  @override
+  String get brProfileDialect => 'اللهجة';
+
+  @override
+  String get brProfileVoice => 'صوت زاد';
+
+  @override
+  String get brStaffPantry => 'أمين المخزن';
+
+  @override
+  String get brStaffNurse => 'الممرضة';
+
+  @override
+  String get brStaffAccountant => 'المحاسب';
+
+  @override
+  String get brStaffSecretary => 'سكرتير العيلة';
+
+  @override
+  String get brStaffHome => 'مسؤول البيت';
+
+  @override
+  String get brStaffResearcher => 'الباحث';
+
+  @override
+  String get brStaffCoach => 'مدرّب الإعداد';
+
+  @override
+  String get brStaffIntro => 'كل صبح الفريق بيلف على بيتك: المخزن، الصيدلية، الفلوس، العيلة، والإعدادات — ويبلّغ زاد باللي محتاج انتباه.';
+
+  @override
+  String get brStaffEmptyTitle => 'الفريق مالقاش حاجة تستاهل';
+
+  @override
+  String get brStaffEmptyBody => 'الجولة الجاية الصبح — لو لقوا حاجة هتلاقيها هنا.';
+
+  @override
+  String get brStaffFailed => 'مقدرتش أجيب ملاحظات الفريق';
+
+  @override
+  String get brPullRetry => 'اسحب لتحت نجرب تاني.';
+
+  @override
+  String brUndoAsk(String action) {
+    return 'ترجع في «$action»؟';
+  }
+
+  @override
+  String get brUndoBody => 'زاد هيرجّع الحاجة دي زي ما كانت قبل التعديل. مش هتقدر ترجع في الرجوع ده بعدين.';
+
+  @override
+  String brUndoDone(String action) {
+    return 'رجعت في «$action»';
+  }
+
+  @override
+  String get brLogFailed => 'مقدرتش أجيب السجل';
+
+  @override
+  String get brLogEmpty => 'لسه مفيش تعديلات';
+
+  @override
+  String get brLogEmptyBody => 'أي حاجة زاد يسجّلها أو يعدّلها لك هتظهر هنا.';
+
+  @override
+  String get brApplied => 'اتنفذ';
+
+  @override
+  String get brReverted => 'اترجع فيه';
+
+  @override
+  String get brRejected => 'اترفض';
+
+  @override
+  String get brWhyTitle => 'آخر التغييرات';
+
+  @override
+  String get brWhyLine => 'تعديلات زاد الآلية على بياناتك — إيه اتغيّر، وإمتى';
+
+  @override
+  String get brWhyEmpty => 'مفيش تعديلات آلية مسجلة لسه';
+
+  @override
+  String get brAgoNow => 'الآن';
+
+  @override
+  String brAgoMin(int count) {
+    return 'منذ $count د';
+  }
+
+  @override
+  String brAgoHour(int count) {
+    return 'منذ $count س';
+  }
+
+  @override
+  String brAgoDay(int count) {
+    return 'منذ $count يوم';
+  }
+
+  @override
+  String get brPvFemale => 'أنثى';
+
+  @override
+  String get brPvMale => 'ذكر';
+
+  @override
+  String get brPvVoiceBoy => 'صوت ولد';
+
+  @override
+  String get brPvVoiceGirl => 'صوت بنت';
+
+  @override
+  String get brPvFather => 'أب';
+
+  @override
+  String get brPvMother => 'أم';
+
+  @override
+  String get brPvHusband => 'زوج';
+
+  @override
+  String get brPvWife => 'زوجة';
+
+  @override
+  String get brPvSon => 'ابن';
+
+  @override
+  String get brPvDaughter => 'بنت';
+
+  @override
+  String get brPvSingle => 'عايش لوحدي';
+
+  @override
+  String get brPvStudent => 'طالب';
+
+  @override
+  String get brPvGrandparent => 'جد/جدة';
+
+  @override
+  String get brPvRoleOther => 'غير كده';
+
+  @override
+  String get brPvAgeUnder18 => 'أقل من ١٨';
+
+  @override
+  String get brPvAge18 => '١٨–٢٤';
+
+  @override
+  String get brPvAge25 => '٢٥–٣٤';
+
+  @override
+  String get brPvAge35 => '٣٥–٤٤';
+
+  @override
+  String get brPvAge45 => '٤٥–٥٤';
+
+  @override
+  String get brPvAge55 => '٥٥ وأكبر';
+
+  @override
+  String get brPvWeekly => 'أسبوعي';
+
+  @override
+  String get brPvBiweekly => 'كل أسبوعين';
+
+  @override
+  String get brPvDaily => 'يومي';
+
+  @override
+  String get brPvIrregular => 'مش ثابت';
+
+  @override
+  String get brPvMonthly => 'شهري';
+
+  @override
+  String get brPvChildren => 'أولادي';
+
+  @override
+  String get brPvParents => 'أبويا أو أمي';
+
+  @override
+  String get brPvSpouse => 'زوجي أو زوجتي';
+
+  @override
+  String get brPvSiblings => 'إخواتي';
+
+  @override
+  String get brPvGrandparents => 'جدي أو جدتي';
+
+  @override
+  String get brPvDialectSA => 'سعودي';
+
+  @override
+  String get brPvDialectGulf => 'خليجي';
+
+  @override
+  String get brPvDialectLevant => 'شامي';
+
+  @override
+  String get brPvDialectIQ => 'عراقي';
+
+  @override
+  String get brPvDialectMA => 'مغربي';
+
+  @override
+  String get brPvDialectTN => 'تونسي';
+
+  @override
+  String get brPvDialectDZ => 'جزائري';
+
+  @override
+  String get brPvDialectLY => 'ليبي';
+
+  @override
+  String get brPvDialectSD => 'سوداني';
+
+  @override
+  String get brPvDialectYE => 'يمني';
+
+  @override
+  String get brPvDialectEG => 'مصري';
+
+  @override
+  String get kidsSaveFailed => 'ماقدرناش نحفظ دلوقتي — جرّب تاني';
+
+  @override
+  String get kidsLoadingFamily => 'جار تحميل بيانات العائلة...';
+
+  @override
+  String kidsGreeting(String name) {
+    return 'أهلاً يا $name!';
+  }
+
+  @override
+  String get kidsNiceDay => 'يوم حلو وميزانية أحلى';
+
+  @override
+  String get kidsChoresTitle => 'مهامي';
+
+  @override
+  String get kidsNoChoresToday => 'مفيش مهام دلوقتي — استمتع بيومك!';
+
+  @override
+  String get kidsFamilyMessagesTitle => 'آخر رسائل العائلة';
+
+  @override
+  String get kidsOpenChat => 'فتح الشات';
+
+  @override
+  String get kidsNoMessagesYet => 'لا توجد رسائل بعد';
+
+  @override
+  String get kidsFirstMessageHint => 'أول رسالة في شات العيلة هتظهر هنا.';
+
+  @override
+  String get kidsAvailableAllowance => 'مصروفك المتاح';
+
+  @override
+  String kidsSavingsGoal(String amount) {
+    return 'هدف التوفير: $amount';
+  }
+
+  @override
+  String kidsSpentOfLimit(String spent, String limit) {
+    return 'مصروف اليوم: $spent من $limit';
+  }
+
+  @override
+  String get kidsAskMoreAllowance => 'محتاج مصروف زيادة؟';
+
+  @override
+  String get kidsBadgeThreeChores => '3 مهام';
+
+  @override
+  String get kidsBadgeFullWeek => 'أسبوع كامل';
+
+  @override
+  String get kidsBadgeHalfGoal => 'نص الهدف';
+
+  @override
+  String get kidsTasbihaGarden => 'بستان التسبيحة';
+
+  @override
+  String kidsTreeScore(int score) {
+    return 'شجرتك: $score تسبيحة';
+  }
+
+  @override
+  String get kidsPlantTree => 'ازرع شجرتك!';
+
+  @override
+  String get kidsEnterAmount => 'اكتب المبلغ';
+
+  @override
+  String get kidsEnterWhatYouWant => 'اكتب عايز تشتري إيه';
+
+  @override
+  String get kidsRequestMoney => 'طلب فلوس';
+
+  @override
+  String get kidsAllowanceChoice => 'مصروف';
+
+  @override
+  String get kidsBuyThing => 'أشتري حاجة';
+
+  @override
+  String get kidsAllowanceHint => 'لو اتوافق، المبلغ يتضاف لرصيدك.';
+
+  @override
+  String get kidsPurchaseHint => 'لو اتوافق، المبلغ يتخصم من رصيدك.';
+
+  @override
+  String get kidsWhyLabel => 'ليه؟ (اختياري)';
+
+  @override
+  String get kidsWhatToBuyLabel => 'عايز تشتري إيه؟';
+
+  @override
+  String kidsAmountLabel(String currency) {
+    return 'المبلغ ($currency)';
+  }
+
+  @override
+  String get kidsWriteYourName => 'اكتب اسمك';
+
+  @override
+  String get kidsChangePhotoAndName => 'غيّر صورتك واسمك';
+
+  @override
+  String get kidsYourName => 'اسمك';
+
+  @override
+  String get kidsPinMinDigits => 'أدخل 4 أرقام على الأقل';
+
+  @override
+  String get kidsPinWrong => 'PIN غلط، حاول تاني';
+
+  @override
+  String get kidsPinMismatch => 'الرقمين مش متطابقين، من الأول';
+
+  @override
+  String get kidsExitNeedsParent => 'الخروج من وضع الأطفال محتاج PIN من ولي الأمر. اطلب من بابا أو ماما يفتحوه لك.';
+
+  @override
+  String get kidsPinVerifyTitle => 'PIN وضع الأطفال';
+
+  @override
+  String get kidsPinSetupTitle => 'حدّد PIN للخروج من وضع الأطفال';
+
+  @override
+  String get kidsPinConfirmTitle => 'أكّد الـ PIN';
+
+  @override
+  String get kidsPinNeededEachTime => 'هتحتاجه في كل مرة تحب تخرج من وضع الأطفال على الجهاز ده';
+
+  @override
+  String get kidsWaitAndRetry => 'استنى ثانية وحاول تاني';
+
+  @override
+  String get settingsLimitUnset => 'لسه متحددش';
+
+  @override
+  String get settingsMonthlyLimitTitle => 'السقف الشهري';
+
+  @override
+  String get settingsSalaryDayTitle => 'يوم الراتب';
+
+  @override
+  String get settingsUiSoundsTitle => 'أصوات الواجهة';
+
+  @override
+  String get settingsUiSoundsSubtitle => 'نغمة قصيرة لما تسجل مصروف، أو تمسح فاتورة، أو تحقق هدف';
+
+  @override
+  String get settingsPendingOne => 'فيه تعديل محفوظ على تليفونك ولسه ما اتبعتش. هيروح لوحده أول ما يبقى في نت.';
+
+  @override
+  String settingsPendingMany(int count) {
+    return 'فيه $count تعديلات محفوظة على تليفونك ولسه ما اتبعتش. هيروحوا لوحدهم أول ما يبقى في نت.';
+  }
+
+  @override
+  String get settingsNotificationsTitle => 'السماح بقراءة الإشعارات';
+
+  @override
+  String get settingsCheckAgain => 'تحقق تاني';
+
+  @override
+  String get settingsBankNotGranted => 'مش مسموح — زاد مش بيشوف رسايل البنك';
+
+  @override
+  String get settingsBankStalled => 'محتاجة تشغيل — مفيش ولا إشعار وصل من يومين';
+
+  @override
+  String get settingsBankFlowing => 'شغّال، والرسايل بتوصل';
+
+  @override
+  String get settingsBankReassure => 'زاد بيقرا الإشعار بس عشان يسجّل المصروف — مش بيبعت رسايل ولا بيكتب حاجة.';
+
+  @override
+  String get settingsOpenSystemSettings => 'افتح إعدادات النظام';
+
+  @override
+  String get settingsEnableStepByStep => 'فعّلها خطوة بخطوة';
+
+  @override
+  String get settingsSalaryDayPrompt => 'الراتب بينزل إمتى؟';
+
+  @override
+  String get settingsCycleExplainer => 'زاد بيحسب الدورة من اليوم ده لحد اليوم اللي قبله الشهر اللي بعده — مش من أول الشهر التقويمي.';
+
+  @override
+  String get settingsFromMonthStart => 'من أول الشهر';
+
+  @override
+  String get settingsCalendarUnset => 'من أول الشهر (لسه مش متحدد)';
+
+  @override
+  String settingsDayN(int day) {
+    return 'يوم $day';
+  }
+
+  @override
+  String settingsDayOfMonth(int day) {
+    return 'يوم $day من كل شهر';
+  }
+
+  @override
+  String get settingsShortMonthNote => 'الشهور القصيرة بتتحسب من آخر يوم فيها';
+
+  @override
+  String get limitEditBalanceLine => 'اكتب رصيدك الحالي وزاد يمشي عليه: كل دخل بيزوّده وكل مصروف بينقّصه.';
+
+  @override
+  String get limitFinalWord => 'الرقم ده كلمتك الأخيرة — لو زاد حسب غلط، صحّحه من هنا وهو هيمشي عليه.';
+
+  @override
+  String get limitSavedLocally => 'هيتسجّل على تليفونك على طول، وهيتبعت أول ما يبقى في نت.';
+
+  @override
+  String get limitSavedNotSynced => 'اتسجل على التليفون، بس لسه ماوصلش للسيرفر. هنعيد المحاولة.';
+
+  @override
+  String get limitStartLogging => 'ابدأ بتسجيل أول مصروف — صوّر فاتورة أو اطلب من زاد';
+
+  @override
+  String get limitEditCategory => 'تعديل التصنيف';
+
+  @override
+  String limitRemainingCommitted(String balance, String currency, String committed) {
+    return 'متبقي $balance $currency · محجوز $committed $currency';
+  }
+
+  @override
+  String limitAvailable(String amount, String currency) {
+    return 'متاح: $amount $currency';
+  }
+
+  @override
+  String get balNoBudget => 'لسه محددتش ميزانيتك';
+
+  @override
+  String balAvailableDays(String amount, String currency, int n) {
+    return 'المتاح $amount $currency، باقي $n يوم';
+  }
+
+  @override
+  String get balSpentPeriod => 'اتصرف الفترة دي';
+
+  @override
+  String get balAskBudget => 'قوللي ميزانيتك الشهرية، وأقدر أقولك المتاح ليك كل يوم.';
+
+  @override
+  String get balThisMonth => 'المتاح هذا الشهر';
+
+  @override
+  String get balThisCycle => 'المتاح في دورة الراتب';
+
+  @override
+  String balSpent(String amount, String currency) {
+    return 'المصروف $amount $currency';
+  }
+
+  @override
+  String balReserved(String amount, String currency) {
+    return 'محجوز $amount $currency';
+  }
+
+  @override
+  String get balQuick => 'خصم سريع';
+
+  @override
+  String get balEditBudget => 'تعديل الميزانية';
+
+  @override
+  String balOnPace(int n) {
+    return 'ماشي صح مع الميزانية، عدّى $n٪ من الفترة';
+  }
+
+  @override
+  String get balAhead => 'الصرف أسرع من الأيام';
+
+  @override
+  String get priceSent => 'تم تسجيل السعر بنجاح! شكراً على مساهمتك.';
+
+  @override
+  String get priceTitle => 'سجّل السعر';
+
+  @override
+  String get priceIntro => 'ساهم في تحديث أسعار السوق الحية. بيانات العائلة تساعد تنبؤات أفضل.';
+
+  @override
+  String get priceItem => 'اسم السلعة';
+
+  @override
+  String get priceItemHint => 'مثل: خبز، لبن، بيض';
+
+  @override
+  String get priceErrItem => 'اكتب اسم الصنف';
+
+  @override
+  String get priceErrLong => 'الاسم طويل أوي';
+
+  @override
+  String get priceCategory => 'الفئة';
+
+  @override
+  String priceCat(String cat) {
+    String _temp0 = intl.Intl.selectLogic(
+      cat,
+      {
+        'bread': 'خبز ومخبوزات',
+        'milk': 'لبن وألبان',
+        'eggs': 'بيض',
+        'oil': 'زيوت',
+        'vegetables': 'خضار',
+        'fruits': 'فاكهة',
+        'other': 'عام',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pricePrice => 'السعر';
+
+  @override
+  String get pricePriceHint => 'مثل: 15.50';
+
+  @override
+  String get priceErrNone => 'اكتب السعر';
+
+  @override
+  String get priceErrHigh => 'الرقم ده كبير أوي';
+
+  @override
+  String get priceArea => 'المنطقة';
+
+  @override
+  String get priceStore => 'اسم المتجر (اختياري)';
+
+  @override
+  String get priceSend => 'أرسل السعر';
+
+  @override
+  String get compNone => 'من غير';
+
+  @override
+  String get compAccBow => 'فيونكة';
+
+  @override
+  String get compAccGlasses => 'نضارة';
+
+  @override
+  String get compAccFlower => 'وردة';
+
+  @override
+  String get compItemSunglasses => 'نضارة شمس';
+
+  @override
+  String get compItemWinterHat => 'طاقية شتوي';
+
+  @override
+  String get compItemChefHat => 'طاقية الشيف';
+
+  @override
+  String get compItemShemagh => 'شماغ';
+
+  @override
+  String get compItemGradCap => 'طاقية التخرج';
+
+  @override
+  String get compItemMorning => 'الصبح';
+
+  @override
+  String get compItemNight => 'بالليل';
+
+  @override
+  String get compItemGarden => 'الجنينة';
+
+  @override
+  String get compItemKitchen => 'المطبخ';
+
+  @override
+  String get compItemStars => 'سما النجوم';
+
+  @override
+  String get compItemShilla => 'الشلة';
+
+  @override
+  String compOpenLevel(int n) {
+    return 'يتفتح عند لفل $n';
+  }
+
+  @override
+  String compOpenInvite(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'يتفتح لما $n صحاب يسجّلوا',
+      one: 'يتفتح لما صاحب يسجّل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get compOpenPlus => 'هدية مع اشتراك بلس';
+
+  @override
+  String get compOpenRamadan => 'في رمضان بس';
+
+  @override
+  String get compOpenEid => 'في العيد بس';
+
+  @override
+  String get compLineZado => 'أهلاً! أنا زادو، معاك في أي حاجة تخص البيت.';
+
+  @override
+  String get compLineBasbous => 'وفّرنا النهارده؟ يبقى نستاهل حتة بسبوسة.';
+
+  @override
+  String get compLineFella => 'البيت ريحته فل لما كل حاجة متسجلة في مكانها.';
+
+  @override
+  String get compLineFelfool => 'يلا يا بطل! تحدي الأسبوع: نوفّر ١٠٠ ونكسب.';
+
+  @override
+  String get compLineMishmish => 'التلاجة مليانة والبيت دافي؟ يبقى أنا مبسوط.';
+
+  @override
+  String get compLineToota => 'تعالى نرسم خطة الشهر سوا.';
+
+  @override
+  String get compLineFanoos => 'رمضان كريم! جهزت لك قائمة السحور.';
+
+  @override
+  String get compLineMaamoul => 'عيدكم مبارك! العيدية اتسجلت؟';
+
+  @override
+  String compInviteText(String code) {
+    return 'جرّب زاد — بيرتب لك فلوس البيت ومعاك رفيق بيكبر معاك.\n\nلما تسجّل اكتب كود صاحبك: $code\nوهتاخد ١٠٠ بذرة هدية أول ما تسجل أول مصروف.';
+  }
+
+  @override
+  String petDreamTalked(String what) {
+    return 'حلمت بالليل إن «$what» قعد يحكيلي عن امبارح… وفهمت إنك كنت محتاجه';
+  }
+
+  @override
+  String petDreamMarket(String what) {
+    return 'حلمت إني ماشي في سوق كبير، وكل محل اسمه «$what» امبارح كان يومه';
+  }
+
+  @override
+  String petDreamChase(String what) {
+    return 'حلمت بالليل إن «$what» بيجري ورايا';
+  }
+
+  @override
+  String petDreamPlay(String what) {
+    return 'حلمت إني بلعب مع «$what». هو كان أكبر حاجة امبارح';
+  }
+
+  @override
+  String petWeekDoneGrown(int n) {
+    return '$n أيام من ٧ الأسبوع ده… ده بيت بيعرف طريقه';
+  }
+
+  @override
+  String petWeekDoneYoung(int n) {
+    return '$n أيام الأسبوع ده! أنا كبرت من الفرحة';
+  }
+
+  @override
+  String petWeekSomeGrown(int n) {
+    return 'سجّلنا $n أيام الأسبوع ده. خطوة خطوة بنوصل';
+  }
+
+  @override
+  String petWeekSomeYoung(int n) {
+    return '$n أيام سجّلناهم سوا! نكمّل؟';
+  }
+
+  @override
+  String get petWeekNewGrown => 'أسبوع جديد، صفحة بيضا. أنا هنا لما تحب';
+
+  @override
+  String get petWeekNewYoung => 'أسبوع جديد! نلعب لعبة «سجّل مصروف»؟';
+
+  @override
+  String camSumAdded(int n) {
+    return '$n منتج جديد';
+  }
+
+  @override
+  String camSumTopped(int n) {
+    return 'تحديث كمية $n';
+  }
+
+  @override
+  String camSumTicked(int n) {
+    return 'شُطب $n من النواقص';
+  }
+
+  @override
+  String get camSumNone => 'لا تغييرات';
+
+  @override
+  String get camSumOffline => 'الأصناف هتدخل المخزن أول ما النت يرجع';
+
+  @override
+  String get camReceiptName => 'فاتورة';
+
+  @override
+  String get camPharmacyName => 'صيدلية';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -25127,4 +26949,362 @@ class ZadL10nArSa extends ZadL10nAr {
   String attBackTomorrow(String many, String time) {
     return 'يرجع $many بكرة الساعة $time';
   }
+
+  @override
+  String irStepDuplicate(String title, String times, String amount) {
+    return '«$title» انشرى $times في أسبوع واحد بـ $amount — اكتب قائمة المشتريات قبل ما تطلع واشترِ مرة وحدة في الأسبوع.';
+  }
+
+  @override
+  String irStepCaps(String amount) {
+    return 'لو التزمت بالسقوف المقترحة في الجدول بتوفر حوالي $amount الشهر الجاي.';
+  }
+
+  @override
+  String irInsightSubsShare(int pct, String title, String amount) {
+    return 'اشتراكاتك $pct% من ميزانيتك — راجع $title ($amount) لو ما تستخدمه';
+  }
+
+  @override
+  String irInsightDailyHigh(String avg, String safe) {
+    return 'معدل صرفك اليومي ($avg) أعلى من الآمن ($safe) — خفّف شوي';
+  }
+
+  @override
+  String get irExportUnknown => 'للحين غير محدد';
+
+  @override
+  String get irPrepareFailed => 'ما قدرت أجهّز التقرير الحين';
+
+  @override
+  String get irWhereWent => 'وين راح صرفك (آخر شهر)';
+
+  @override
+  String get irGroupEmpty => 'ما فيه مصاريف مسجلة هنا هالشهر';
+
+  @override
+  String irOtherSpend(String amount, String share) {
+    return 'باقي المصاريف خارج هالبنود: $amount ($share)';
+  }
+
+  @override
+  String get irAllClear => 'ما لقينا مشتريات مكررة ولا تنقلات مكلفة ولا مشتريات صغيرة متراكمة — كمّل كذا.';
+
+  @override
+  String get irNoAlerts => 'ما فيه عادات مقلقة هالشهر';
+
+  @override
+  String get irNoLines => 'ما فيه بنود كافية للمقارنة هالشهر.';
+
+  @override
+  String get irColThis => 'هالشهر';
+
+  @override
+  String irChangeNew(String name, String amount) {
+    return '$name: جديد هالشهر ($amount)';
+  }
+
+  @override
+  String get irWhatChanged => 'وش تغيّر عن الشهر اللي فات';
+
+  @override
+  String get irDossierNoAdherence => '• الالتزام الدوائي: للحين ما فيه جرعات مسجّلة كافية لحساب نسبة.';
+
+  @override
+  String get brUndoNewer => 'فيه تعديل أحدث على نفس الشي — ارجع فيه هو أول';
+
+  @override
+  String get brUndoAlready => 'هذا انرجع فيه من قبل';
+
+  @override
+  String get brUndoNever => 'هذا ما تنفذ أصلاً، ما فيه شي ترجع فيه';
+
+  @override
+  String get brUndoNot => 'هذا ما ينفع ترجع فيه';
+
+  @override
+  String get brUndoMissing => 'هالشي انحذف أو ما عاد موجود';
+
+  @override
+  String get brUndoNotAllowed => 'فيه مشكلة في الدخول — سجّل خروج وادخل مرة ثانية';
+
+  @override
+  String get brUndoOffline => 'ما فيه اتصال الحين — جرّب لما يرجع النت';
+
+  @override
+  String get brUndoUnknown => 'ما قدرت أرجع فيه، جرّب مرة ثانية';
+
+  @override
+  String get brYes => 'إيوه';
+
+  @override
+  String brNoNotesYet(String name) {
+    return 'للحين ما فيه ملاحظات عن $name.';
+  }
+
+  @override
+  String get brVaultOriginal => 'الأصل في التطبيق — التعديل هنا ما يرجع لزاد.';
+
+  @override
+  String brAskMore(String label) {
+    return 'وضّح لي أكثر عن $label';
+  }
+
+  @override
+  String get brLegendDashed => 'للحين برا الحساب';
+
+  @override
+  String get brExportFailed => 'ما قدرت أجهّز الملفات. جرّب مرة ثانية.';
+
+  @override
+  String get brGraphEmptyTitle => 'للحين ما فيه شبكة';
+
+  @override
+  String get brGraphEmptyBody => 'كل ما تكلّم زاد عن ناسك وأماكنك وأغراضك، بيظهرون هنا ويترابطون.';
+
+  @override
+  String get brGraphFailed => 'ما قدرت أجيب الشبكة';
+
+  @override
+  String get brCheckNet => 'تأكد من النت وجرّب مرة ثانية.';
+
+  @override
+  String get brProfileTitle => 'من أنت عند زاد';
+
+  @override
+  String get brProfilePayEvery => 'كل متى تستلم راتبك';
+
+  @override
+  String get brStaffEmptyTitle => 'الفريق ما لقى شي يستاهل';
+
+  @override
+  String get brStaffEmptyBody => 'الجولة الجاية الصبح — لو لقوا شي بتلقاه هنا.';
+
+  @override
+  String get brStaffFailed => 'ما قدرت أجيب ملاحظات الفريق';
+
+  @override
+  String get brPullRetry => 'اسحب لتحت نجرب مرة ثانية.';
+
+  @override
+  String get brUndoBody => 'زاد بيرجّع هالشي مثل ما كان قبل التعديل. ما تقدر ترجع في هالرجوع بعدين.';
+
+  @override
+  String get brLogFailed => 'ما قدرت أجيب السجل';
+
+  @override
+  String get brLogEmpty => 'للحين ما فيه تعديلات';
+
+  @override
+  String get brLogEmptyBody => 'أي شي يسجّله زاد أو يعدّله لك بيظهر هنا.';
+
+  @override
+  String get brWhyLine => 'تعديلات زاد الآلية على بياناتك — وش تغيّر ومتى';
+
+  @override
+  String get brWhyEmpty => 'ما فيه تعديلات آلية مسجلة للحين';
+
+  @override
+  String get brPvRoleOther => 'غير كذا';
+
+  @override
+  String get brPvIrregular => 'غير ثابت';
+
+  @override
+  String get brPvParents => 'أبوي أو أمي';
+
+  @override
+  String get brPvSiblings => 'إخواني';
+
+  @override
+  String get kidsSaveFailed => 'ما قدرنا نحفظ الحين — جرّب مرة ثانية';
+
+  @override
+  String get kidsNoChoresToday => 'ما فيه مهام الحين — استمتع بيومك!';
+
+  @override
+  String get kidsEnterWhatYouWant => 'اكتب تبي تشتري إيش';
+
+  @override
+  String get kidsWhatToBuyLabel => 'تبي تشتري إيش؟';
+
+  @override
+  String get kidsPinMismatch => 'الرقمين مو متطابقين، من البداية';
+
+  @override
+  String get kidsPinNeededEachTime => 'تحتاجه كل مرة تبي تطلع من وضع الأطفال على هذا الجهاز';
+
+  @override
+  String get settingsLimitUnset => 'ما تحدّد لين الحين';
+
+  @override
+  String get settingsBankNotGranted => 'مو مسموح — زاد ما يشوف رسائل البنك';
+
+  @override
+  String get settingsBankStalled => 'تحتاج تشغيل — ما وصل ولا إشعار من يومين';
+
+  @override
+  String get settingsBankReassure => 'زاد يقرا الإشعار بس عشان يسجّل المصروف — ما يرسل رسائل ولا يكتب شي.';
+
+  @override
+  String get settingsCycleExplainer => 'زاد يحسب الدورة من هاليوم لين اليوم اللي قبله بالشهر اللي بعده — مو من أول الشهر الميلادي.';
+
+  @override
+  String get settingsCalendarUnset => 'من أول الشهر (لين الحين ما تحدد)';
+
+  @override
+  String get limitFinalWord => 'هالرقم كلمتك الأخيرة — لو زاد حسب غلط، صحّحه من هنا وهو يمشي عليه.';
+
+  @override
+  String get limitSavedNotSynced => 'انسجل على الجوال، بس لين الحين ما وصل للسيرفر. نعيد المحاولة.';
+
+  @override
+  String get balNoBudget => 'ما حددت ميزانيتك للحين';
+
+  @override
+  String get balSpentPeriod => 'المصروف هذي الفترة';
+
+  @override
+  String get balAskBudget => 'قل لي ميزانيتك الشهرية، وأقدر أقول لك المتاح لك كل يوم.';
+
+  @override
+  String get priceItemHint => 'مثل: خبز، حليب، بيض';
+
+  @override
+  String get priceErrLong => 'الاسم طويل مرة';
+
+  @override
+  String priceCat(String cat) {
+    String _temp0 = intl.Intl.selectLogic(
+      cat,
+      {
+        'bread': 'خبز ومخبوزات',
+        'milk': 'حليب وألبان',
+        'eggs': 'بيض',
+        'oil': 'زيوت',
+        'vegetables': 'خضار',
+        'fruits': 'فواكه',
+        'other': 'عام',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get priceErrHigh => 'الرقم كبير مرة';
+
+  @override
+  String get compNone => 'بدون';
+
+  @override
+  String get compAccBow => 'ربطة';
+
+  @override
+  String get compAccGlasses => 'نظارة';
+
+  @override
+  String get compItemSunglasses => 'نظارة شمس';
+
+  @override
+  String get compItemWinterHat => 'طاقية شتوية';
+
+  @override
+  String get compItemGradCap => 'قبعة التخرج';
+
+  @override
+  String get compItemGarden => 'الحديقة';
+
+  @override
+  String compOpenLevel(int n) {
+    return 'ينفتح عند مستوى $n';
+  }
+
+  @override
+  String compOpenInvite(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'ينفتح لما يسجّل $n أصدقاء',
+      one: 'ينفتح لما يسجّل صديق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get compOpenRamadan => 'في رمضان فقط';
+
+  @override
+  String get compOpenEid => 'في العيد فقط';
+
+  @override
+  String get compLineZado => 'أهلاً! أنا زادو، معك في أي شي يخص البيت.';
+
+  @override
+  String get compLineBasbous => 'وفّرنا اليوم؟ أجل نستاهل قطعة بسبوسة.';
+
+  @override
+  String get compLineFella => 'البيت ريحته فل لما كل شي متسجل في مكانه.';
+
+  @override
+  String get compLineFelfool => 'يلا يا بطل! تحدي الأسبوع: نوفّر ١٠٠ ونكسب.';
+
+  @override
+  String get compLineMishmish => 'الثلاجة مليانة والبيت دافي؟ أجل أنا مبسوط.';
+
+  @override
+  String get compLineToota => 'تعال نرسم خطة الشهر سوا.';
+
+  @override
+  String get compLineMaamoul => 'عيدكم مبارك! العيدية تسجّلت؟';
+
+  @override
+  String compInviteText(String code) {
+    return 'جرّب زاد — يرتب لك فلوس البيت ومعك رفيق يكبر معك.\n\nلما تسجّل اكتب كود صديقك: $code\nوتاخذ ١٠٠ بذرة هدية أول ما تسجل أول مصروف.';
+  }
+
+  @override
+  String petDreamTalked(String what) {
+    return 'حلمت بالليل إن «$what» جلس يحكي لي عن أمس… وفهمت إنك كنت محتاجه';
+  }
+
+  @override
+  String petDreamMarket(String what) {
+    return 'حلمت إني أمشي في سوق كبير، وكل محل اسمه «$what». أمس كان يومه';
+  }
+
+  @override
+  String petDreamChase(String what) {
+    return 'حلمت بالليل إن «$what» يركض وراي';
+  }
+
+  @override
+  String petDreamPlay(String what) {
+    return 'حلمت إني ألعب مع «$what». كان أكبر شي أمس';
+  }
+
+  @override
+  String petWeekDoneGrown(int n) {
+    return '$n أيام من ٧ هذا الأسبوع… هذا بيت يعرف طريقه';
+  }
+
+  @override
+  String petWeekDoneYoung(int n) {
+    return '$n أيام هذا الأسبوع! كبرت من الفرحة';
+  }
+
+  @override
+  String petWeekSomeGrown(int n) {
+    return 'سجّلنا $n أيام هذا الأسبوع. خطوة خطوة نوصل';
+  }
+
+  @override
+  String petWeekSomeYoung(int n) {
+    return '$n أيام سجّلناها سوا! نكمّل؟';
+  }
+
+  @override
+  String get petWeekNewGrown => 'أسبوع جديد، صفحة بيضا. أنا هنا متى ما تبي';
+
+  @override
+  String get camSumOffline => 'الأصناف بتدخل المخزن أول ما يرجع النت';
 }

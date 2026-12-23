@@ -223,7 +223,11 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
           final d = petWallClock(zone, t.createdAt);
           return d.year == y.year && d.month == y.month && d.day == y.day;
         }).toList();
-        final dream = PetStories.dream(yesterday: yesterday, stage: stage);
+        final dream = PetStories.dream(
+          context.l10n,
+          yesterday: yesterday,
+          stage: stage,
+        );
         if (dream != null) {
           unawaited(box.put(CompanionHeaderPet.dreamDayKey, today));
           return dream;
@@ -242,6 +246,7 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
           ),
         );
         return PetStories.weekly(
+          context.l10n,
           days: week.days,
           goal: week.goal,
           stage: stage,

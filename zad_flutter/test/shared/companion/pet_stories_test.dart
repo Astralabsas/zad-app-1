@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/companion/domain/pet_stories.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -16,9 +18,12 @@ ZadTransaction _txn(String title, double amount, {String kind = 'expense'}) =>
       'is_expense': kind == 'expense',
     });
 
+final ZadL10n _l = lookupZadL10n(const Locale('ar'));
+
 void main() {
   test("the dream is about yesterday's biggest expense", () {
     final line = PetStories.dream(
+      _l,
       yesterday: <ZadTransaction>[
         _txn('قهوة', 40),
         _txn('سوبرماركت', 620),
@@ -34,6 +39,7 @@ void main() {
   test('no expense yesterday: no dream rather than a made-up one', () {
     expect(
       PetStories.dream(
+        _l,
         yesterday: <ZadTransaction>[_txn('مرتب', 9000, kind: 'income')],
         stage: CompanionStage.seed,
       ),
@@ -45,6 +51,7 @@ void main() {
     final young = <String>{
       for (var i = 0; i < 8; i++)
         PetStories.dream(
+          _l,
           yesterday: <ZadTransaction>[_txn('عيش', 10)],
           stage: CompanionStage.seed,
           rng: math.Random(i),
@@ -53,6 +60,7 @@ void main() {
     final grown = <String>{
       for (var i = 0; i < 8; i++)
         PetStories.dream(
+          _l,
           yesterday: <ZadTransaction>[_txn('عيش', 10)],
           stage: CompanionStage.at(3),
           rng: math.Random(i),
@@ -66,9 +74,15 @@ void main() {
       CompanionStage.seed,
       CompanionStage.at(3),
     ]) {
-      expect(PetStories.weekly(days: 5, goal: 5, stage: stage), contains('5'));
-      expect(PetStories.weekly(days: 2, goal: 5, stage: stage), contains('2'));
-      final none = PetStories.weekly(days: 0, goal: 5, stage: stage);
+      expect(
+        PetStories.weekly(_l, days: 5, goal: 5, stage: stage),
+        contains('5'),
+      );
+      expect(
+        PetStories.weekly(_l, days: 2, goal: 5, stage: stage),
+        contains('2'),
+      );
+      final none = PetStories.weekly(_l, days: 0, goal: 5, stage: stage);
       expect(none, isNot(contains('0')));
     }
   });

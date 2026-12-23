@@ -17213,4 +17213,1912 @@ class ZadL10nEn extends ZadL10n {
   String attBackTomorrow(String many, String time) {
     return '$many back tomorrow at $time';
   }
+
+  @override
+  String irPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get irGroupHouse => 'Household';
+
+  @override
+  String get irGroupKids => 'Children';
+
+  @override
+  String get irGroupPharmacy => 'Medicine & pharmacy';
+
+  @override
+  String get irGroupActivities => 'Family outings';
+
+  @override
+  String irTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      two: 'twice',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String irStepDuplicate(String title, String times, String amount) {
+    return '“$title” was bought $times in one week for $amount — write a list before you go and shop once a week.';
+  }
+
+  @override
+  String irStepTransport(String share, int trips, String amount) {
+    return 'Transport took $share of this month’s spending (trips: $trips, typical $amount) — group your errands into one day and compare fares before booking.';
+  }
+
+  @override
+  String irStepSmall(int count, String threshold, String total) {
+    return '$count small purchases ($threshold or less each) added up to $total — set a fixed weekly amount for small things.';
+  }
+
+  @override
+  String irStepCaps(String amount) {
+    return 'Keeping to the suggested limits in the table would save about $amount next month.';
+  }
+
+  @override
+  String get irHealthExcellent => 'Excellent';
+
+  @override
+  String get irHealthGood => 'Good';
+
+  @override
+  String get irHealthAttention => 'Needs attention';
+
+  @override
+  String get irHealthDanger => 'At risk';
+
+  @override
+  String get irPowerUnknown => 'Not set';
+
+  @override
+  String get irPowerStrong => 'Strong';
+
+  @override
+  String get irPowerBalanced => 'Balanced';
+
+  @override
+  String get irPowerWeak => 'Weak';
+
+  @override
+  String irWeekdayFull(String day) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'd1': 'Monday',
+        'd2': 'Tuesday',
+        'd3': 'Wednesday',
+        'd4': 'Thursday',
+        'd5': 'Friday',
+        'd6': 'Saturday',
+        'd7': 'Sunday',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String irWeekdayCasual(String day) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'd1': 'Monday',
+        'd2': 'Tuesday',
+        'd3': 'Wednesday',
+        'd4': 'Thursday',
+        'd5': 'Friday',
+        'd6': 'Saturday',
+        'd7': 'Sunday',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get irDayUnknown => 'Unknown';
+
+  @override
+  String irInsightTop(String category, String amount) {
+    return 'Your top spending this month: $category ($amount)';
+  }
+
+  @override
+  String irInsightOverBudget(String category, String amount) {
+    return 'You went over the $category budget by $amount';
+  }
+
+  @override
+  String irInsightSubs(String monthly, String yearly) {
+    return 'Your active subscriptions cost $monthly a month ($yearly a year)';
+  }
+
+  @override
+  String irInsightSubsShare(int pct, String title, String amount) {
+    return 'Subscriptions are $pct% of your budget — check $title ($amount) if you don’t use it';
+  }
+
+  @override
+  String irInsightStreams(int count, String amount) {
+    return 'You have $count streaming services — cancelling one saves you $amount a month';
+  }
+
+  @override
+  String irInsightRunsOut(String name, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$name will likely run out in $days days',
+      one: '$name will likely run out in 1 day',
+      zero: '$name is about to run out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String irInsightBalanceLasts(String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'At your current pace ($amount/day), the balance lasts $_temp0';
+  }
+
+  @override
+  String irInsightDailyHigh(String avg, String safe) {
+    return 'Your daily spending ($avg) is above the safe amount ($safe) — ease off a little';
+  }
+
+  @override
+  String irInsightSaved(int pct, String amount) {
+    return 'You spent $pct% less than the same period last month — you saved $amount!';
+  }
+
+  @override
+  String irInsightSpentMore(int pct) {
+    return 'Your spending is up $pct% on the same period last month';
+  }
+
+  @override
+  String irInsightImpulse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count impulse purchases',
+      one: '1 impulse purchase',
+    );
+    return '$_temp0 in the last 30 days (over twice your average)';
+  }
+
+  @override
+  String irExportTitle(int month, int year) {
+    return 'Zad financial report — $month/$year';
+  }
+
+  @override
+  String get irExportUnknown => 'not set yet';
+
+  @override
+  String irExportHealth(int score, String label) {
+    return 'Financial health: $score/100 ($label)';
+  }
+
+  @override
+  String irExportPower(String status, String safe) {
+    return 'Spending power: $status — safe per day: $safe';
+  }
+
+  @override
+  String get irExportNumbers => 'The numbers:';
+
+  @override
+  String irExportBudget(String amount) {
+    return '• Budget: $amount';
+  }
+
+  @override
+  String irExportSpent(String amount) {
+    return '• Spent: $amount';
+  }
+
+  @override
+  String irExportIncome(String amount) {
+    return '• Income: $amount';
+  }
+
+  @override
+  String irExportRemaining(String amount) {
+    return '• Remaining: $amount';
+  }
+
+  @override
+  String irExportSubs(String amount) {
+    return '• Subscriptions: $amount/month';
+  }
+
+  @override
+  String get irExportCompare => 'Compared with last month (same period):';
+
+  @override
+  String irExportThisLast(String now, String last, String delta) {
+    return '• This month: $now | Last: $last ($delta)';
+  }
+
+  @override
+  String get irExportByCategory => 'By category:';
+
+  @override
+  String irExportOf(String amount, String pct) {
+    return ' of $amount ($pct)';
+  }
+
+  @override
+  String get irExportTop => 'Top payees:';
+
+  @override
+  String get irExportBehavior => 'Your money habits:';
+
+  @override
+  String irExportTopDay(String day) {
+    return '• Biggest spending day: $day';
+  }
+
+  @override
+  String irExportWeekend(String pct) {
+    return '• Weekend spending: $pct of the total';
+  }
+
+  @override
+  String irExportAvg(String amount) {
+    return '• Average transaction: $amount';
+  }
+
+  @override
+  String irExportImpulse(int count) {
+    return '• Impulse purchases (30 days): $count';
+  }
+
+  @override
+  String get irExportNotes => 'Zad’s notes:';
+
+  @override
+  String get irExportSignature => '— Report from the Zad app';
+
+  @override
+  String get irReportTitle => 'Zad monthly report';
+
+  @override
+  String get irShareSubject => 'Zad financial report';
+
+  @override
+  String get irShareReportTitle => 'Share Zad report';
+
+  @override
+  String get irShareFamily => 'Share with family';
+
+  @override
+  String get irHealthTitle => 'Financial health';
+
+  @override
+  String get irMonthlyReport => 'Monthly report';
+
+  @override
+  String get irExportMonthly => 'Export monthly report';
+
+  @override
+  String get irStrategic => 'Strategic report';
+
+  @override
+  String get irPrepareFailed => 'Couldn’t prepare the report right now';
+
+  @override
+  String get irWhereWent => 'Where your money went (last month)';
+
+  @override
+  String get irSummaryHeading => 'Summary';
+
+  @override
+  String get irNotesHeading => 'Zad’s notes';
+
+  @override
+  String get irAdviceHeading => 'Zad’s advice';
+
+  @override
+  String get irOverviewHeading => 'The month at a glance';
+
+  @override
+  String get irFamilyHeading => 'Family and children spending';
+
+  @override
+  String get irHabitsHeading => 'Costly habits and spending alerts';
+
+  @override
+  String get irSavingsHeading => 'Zad’s savings advice';
+
+  @override
+  String get irTableHeading => 'Category comparison and suggested limits for next month';
+
+  @override
+  String get irStampCaption => 'Approved by Zad';
+
+  @override
+  String irIssuedLine(String date) {
+    return 'Issued $date — Zad’s analysis of your money habits';
+  }
+
+  @override
+  String irPageOf(int page, String total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String get irKpiSpent => 'Total spent';
+
+  @override
+  String get irKpiIncome => 'Income';
+
+  @override
+  String irLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String irDeficit(String amount) {
+    return '$amount short';
+  }
+
+  @override
+  String get irKpiUsage => 'Budget used';
+
+  @override
+  String get irNoBudget => 'No budget';
+
+  @override
+  String get irKpiCount => 'Transactions';
+
+  @override
+  String irShareOfSpend(String share, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions',
+      one: '1 transaction',
+    );
+    return '$share of spending · $_temp0';
+  }
+
+  @override
+  String get irGroupEmpty => 'No expenses recorded here this month';
+
+  @override
+  String irOtherSpend(String amount, String share) {
+    return 'Spending outside these groups: $amount ($share)';
+  }
+
+  @override
+  String irTransportLine(String amount, int trips, String share, String median) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trips,
+      locale: localeName,
+      other: '$trips trips',
+      one: '1 trip',
+    );
+    return 'Transport: $amount over $_temp0 ($share of spending, typical trip $median)';
+  }
+
+  @override
+  String irSmallLine(int count, String threshold, String total, String share) {
+    return '$count transactions of $threshold or less each, $total in all ($share of spending)';
+  }
+
+  @override
+  String get irAllClear => 'No repeat purchases, costly trips or piling small buys — keep it up.';
+
+  @override
+  String get irDuplicatesTitle => 'Repeat purchases in the same week';
+
+  @override
+  String irDuplicateLine(String title, String times, String amount) {
+    return '“$title” — $times, $amount in all';
+  }
+
+  @override
+  String get irTransportTitle => 'Costly trips';
+
+  @override
+  String irTripLine(String title, String amount) {
+    return 'Pricier than usual: “$title” at $amount';
+  }
+
+  @override
+  String get irSmallTitle => 'Small purchases adding up';
+
+  @override
+  String get irNoAlerts => 'No worrying habits this month';
+
+  @override
+  String irTransportOk(String amount, int trips, String share) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trips,
+      locale: localeName,
+      other: '$trips trips',
+      one: '1 trip',
+    );
+    return 'Transport is within range: $amount over $_temp0 ($share of spending).';
+  }
+
+  @override
+  String get irProjected => 'Expected savings next month';
+
+  @override
+  String get irProjectedNote => 'If you keep to each limit in the table, without touching essentials (medicine, bills, rent, instalments, school).';
+
+  @override
+  String get irNoLines => 'Not enough categories to compare this month.';
+
+  @override
+  String get irColItem => 'Category';
+
+  @override
+  String get irColThis => 'This month';
+
+  @override
+  String get irColLast => 'Last month';
+
+  @override
+  String get irColChange => 'Change';
+
+  @override
+  String get irColCap => 'Suggested limit';
+
+  @override
+  String get irColSaving => 'Saving';
+
+  @override
+  String get irEssential => 'Essential';
+
+  @override
+  String get irNew => 'New';
+
+  @override
+  String get irStable => 'Same';
+
+  @override
+  String get irStepsHeading => 'Practical steps for next month';
+
+  @override
+  String irChangeNew(String name, String amount) {
+    return '$name: new this month ($amount)';
+  }
+
+  @override
+  String irChangeUp(String name, int pct, String before, String now) {
+    return '$name: up $pct% ($before → $now)';
+  }
+
+  @override
+  String irChangeDown(String name, int pct, String before, String now) {
+    return '$name: down $pct% ($before → $now)';
+  }
+
+  @override
+  String get irBehaviorTitle => 'Your spending habits';
+
+  @override
+  String irPeakDay(String day, String amount, String currency) {
+    return 'You spend most on $day — $amount $currency on average';
+  }
+
+  @override
+  String get irTopPlaces => 'Where you spend most';
+
+  @override
+  String irPlaceTotal(String total, String currency, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: '1 time',
+    );
+    return '$total $currency · $_temp0';
+  }
+
+  @override
+  String get irWhatChanged => 'What changed since last month';
+
+  @override
+  String get irDossierTitle => 'Zad’s full strategic report';
+
+  @override
+  String irDossierIssued(String date) {
+    return 'Issued: $date';
+  }
+
+  @override
+  String get irDossierDailyUnknown => '• Safe daily spending: needs a budget and a balance to be worked out.';
+
+  @override
+  String irDossierDaily(String amount) {
+    return '• Recommended safe daily spending: $amount/day.';
+  }
+
+  @override
+  String irDossierSpent(String amount) {
+    return '• Total spent in the current cycle: $amount.';
+  }
+
+  @override
+  String irDossierFamily(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '• Shared family brain: $_temp0 connected and synced live.';
+  }
+
+  @override
+  String irDossierLowStock(int count) {
+    return '• Pantry items running low: $count.';
+  }
+
+  @override
+  String irDossierAdherence(String percent) {
+    return '• Medicine adherence this week: $percent.';
+  }
+
+  @override
+  String get irDossierNoAdherence => '• Medicine adherence: not enough doses logged yet to work out a rate.';
+
+  @override
+  String get irDossierShareHead => 'Zad report:';
+
+  @override
+  String irDossierShareSpent(String amount) {
+    return '• Total spent: $amount';
+  }
+
+  @override
+  String irDossierShareAdherence(String percent) {
+    return '• Medicine adherence: $percent';
+  }
+
+  @override
+  String get irDossierSection1 => '1. Money flow and the month ahead';
+
+  @override
+  String get irDossierSection2 => '2. Home and family management';
+
+  @override
+  String get irDossierShareTitle => 'Share Zad report';
+
+  @override
+  String get irDossierShare => 'Share report';
+
+  @override
+  String get irDossierClose => 'Close report';
+
+  @override
+  String get brToolLogTransaction => 'Recorded a transaction';
+
+  @override
+  String get brToolUpdateTransaction => 'Edited a transaction';
+
+  @override
+  String get brToolDeleteTransaction => 'Deleted a transaction';
+
+  @override
+  String get brToolSetTransactionCategory => 'Categorised a transaction';
+
+  @override
+  String get brToolMergeDuplicateExpense => 'Merged a duplicate transaction';
+
+  @override
+  String get brToolReconcileCashBalance => 'Reconciled cash';
+
+  @override
+  String get brToolParseNotificationPayload => 'Read a bank message';
+
+  @override
+  String get brToolSetMonthlyLimit => 'Changed the budget limit';
+
+  @override
+  String get brToolConfirmCycleStart => 'Confirmed the pay cycle';
+
+  @override
+  String get brToolSetMarket => 'Changed country and currency';
+
+  @override
+  String get brToolAddObligation => 'Added a commitment';
+
+  @override
+  String get brToolConfirmObligation => 'Confirmed a commitment';
+
+  @override
+  String get brToolUpdateObligation => 'Edited a commitment';
+
+  @override
+  String get brToolDeleteObligation => 'Deleted a commitment';
+
+  @override
+  String get brToolAddSubscription => 'Added a subscription';
+
+  @override
+  String get brToolUpdateSubscription => 'Edited a subscription';
+
+  @override
+  String get brToolDeleteSubscription => 'Deleted a subscription';
+
+  @override
+  String get brToolAddDebt => 'Added a debt';
+
+  @override
+  String get brToolUpdateDebt => 'Edited a debt';
+
+  @override
+  String get brToolDeleteDebt => 'Deleted a debt';
+
+  @override
+  String get brToolAddInventoryItem => 'Added a pantry item';
+
+  @override
+  String get brToolUpdateInventoryQty => 'Changed a pantry quantity';
+
+  @override
+  String get brToolDeleteInventoryItem => 'Removed a pantry item';
+
+  @override
+  String get brToolAddShoppingItem => 'Added to the shopping list';
+
+  @override
+  String get brToolCompleteShoppingItem => 'Ticked off the shopping list';
+
+  @override
+  String get brToolDeleteShoppingItem => 'Removed from the shopping list';
+
+  @override
+  String get brToolAddPharmacyItem => 'Added a medicine';
+
+  @override
+  String get brToolUpdatePharmacyItem => 'Edited a medicine';
+
+  @override
+  String get brToolDeletePharmacyItem => 'Deleted a medicine';
+
+  @override
+  String get brToolLogPharmacyDose => 'Logged a medicine dose';
+
+  @override
+  String get brToolAddMaintenanceItem => 'Added an appliance for upkeep';
+
+  @override
+  String get brToolUpdateMaintenanceItem => 'Edited an appliance';
+
+  @override
+  String get brToolDeleteMaintenanceItem => 'Deleted an appliance';
+
+  @override
+  String get brToolSaveDocument => 'Saved a document';
+
+  @override
+  String get brToolDeleteDocument => 'Removed a document';
+
+  @override
+  String get brToolAddGatheringToList => 'Added gathering items to the list';
+
+  @override
+  String get brToolAddAppointment => 'Added an appointment';
+
+  @override
+  String get brToolUpdateAppointment => 'Edited an appointment';
+
+  @override
+  String get brToolAddPlaceReminder => 'Set a place reminder';
+
+  @override
+  String get brToolCancelPlaceReminder => 'Cancelled a place reminder';
+
+  @override
+  String get brToolScheduleTask => 'Scheduled a reminder';
+
+  @override
+  String get brToolRemember => 'Saved a note about you';
+
+  @override
+  String get brToolLinkMemory => 'Linked notes';
+
+  @override
+  String get brToolUpdateCustomerProfile => 'Updated your profile';
+
+  @override
+  String get brToolSetLifeGoal => 'New goal';
+
+  @override
+  String get brToolSetBrokeMode => 'Saver mode';
+
+  @override
+  String get brToolStartSavingsChallenge => 'Started a savings challenge';
+
+  @override
+  String get brToolStopSavingsChallenge => 'Stopped a savings challenge';
+
+  @override
+  String get brToolUpdateEmergencyFundBalance => 'Updated the emergency fund';
+
+  @override
+  String get brToolAllocateIncome => 'Split your income';
+
+  @override
+  String get brToolSetSleepWindow => 'Your sleep times';
+
+  @override
+  String get brToolLearnSkill => 'Learned a skill';
+
+  @override
+  String get brToolSaveTrustedTechnician => 'Saved a tradesperson';
+
+  @override
+  String get brToolOpenSupportTicket => 'Opened a support request';
+
+  @override
+  String get brToolAnswerSameProduct => 'Matched a product';
+
+  @override
+  String get brToolOther => 'A change by Zad';
+
+  @override
+  String get brSourceChat => 'App chat';
+
+  @override
+  String get brSourceTelegram => 'Telegram';
+
+  @override
+  String get brSourceVoice => 'Voice message';
+
+  @override
+  String get brSourceConfirm => 'Confirmed by you';
+
+  @override
+  String get brSourceDaily => 'Daily review';
+
+  @override
+  String get brSourceEvent => 'Automatic event';
+
+  @override
+  String get brUndoNewer => 'A newer change touched the same thing — undo that one first';
+
+  @override
+  String get brUndoAlready => 'This was already undone';
+
+  @override
+  String get brUndoNever => 'This never happened, so there is nothing to undo';
+
+  @override
+  String get brUndoNot => 'This can’t be undone';
+
+  @override
+  String get brUndoMissing => 'That item was deleted or no longer exists';
+
+  @override
+  String get brUndoNotAllowed => 'There’s a sign-in problem — sign out and back in';
+
+  @override
+  String get brUndoOffline => 'No connection — try again when you’re back online';
+
+  @override
+  String get brUndoUnknown => 'Couldn’t undo it, try again';
+
+  @override
+  String get brFieldAmount => 'Amount';
+
+  @override
+  String get brFieldQuantity => 'Quantity';
+
+  @override
+  String get brFieldRemainingQty => 'Quantity left';
+
+  @override
+  String get brFieldRemaining => 'Remaining';
+
+  @override
+  String get brFieldPrice => 'Price';
+
+  @override
+  String get brFieldUnit => 'Unit';
+
+  @override
+  String get brFieldCategory => 'Category';
+
+  @override
+  String get brFieldKind => 'Type';
+
+  @override
+  String get brFieldStatus => 'Status';
+
+  @override
+  String get brFieldWhen => 'Time';
+
+  @override
+  String get brFieldReminder => 'Reminder';
+
+  @override
+  String get brFieldRecurrence => 'Repeats';
+
+  @override
+  String get brFieldDosage => 'Dosage';
+
+  @override
+  String get brFieldDoseTimes => 'Dose times';
+
+  @override
+  String get brFieldDosesToday => 'Doses a day';
+
+  @override
+  String get brFieldExpiry => 'Expiry';
+
+  @override
+  String get brFieldRenewal => 'Renewal';
+
+  @override
+  String get brFieldDueDay => 'Due day';
+
+  @override
+  String get brFieldCycle => 'Cycle';
+
+  @override
+  String get brFieldActive => 'Active';
+
+  @override
+  String get brFieldForPerson => 'For';
+
+  @override
+  String get brFieldPlace => 'Place';
+
+  @override
+  String get brFieldNote => 'Note';
+
+  @override
+  String get brFieldNotes => 'Notes';
+
+  @override
+  String get brFieldExpectedCost => 'Expected cost';
+
+  @override
+  String get brFieldCurrency => 'Currency';
+
+  @override
+  String get brFieldCountry => 'Country';
+
+  @override
+  String get brFieldPayDay => 'Pay day';
+
+  @override
+  String get brFieldBed => 'Bedtime';
+
+  @override
+  String get brFieldWake => 'Wake-up';
+
+  @override
+  String get brFieldDailyCap => 'Daily limit';
+
+  @override
+  String get brFieldLengthDays => 'Length in days';
+
+  @override
+  String get brFieldTrade => 'Trade';
+
+  @override
+  String get brFieldMetric => 'Measure';
+
+  @override
+  String get brStatusUpcoming => 'Upcoming';
+
+  @override
+  String get brStatusDone => 'Done';
+
+  @override
+  String get brStatusCancelled => 'Cancelled';
+
+  @override
+  String get brStatusActive => 'Active';
+
+  @override
+  String get brStatusAbandoned => 'Stopped';
+
+  @override
+  String brChange(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get brEdited => 'Edited';
+
+  @override
+  String get brRemoved => 'Removed';
+
+  @override
+  String get brYes => 'Yes';
+
+  @override
+  String get brNo => 'No';
+
+  @override
+  String brMore(String shown, int more) {
+    return '$shown • +$more more';
+  }
+
+  @override
+  String brItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get brKindPeople => 'People';
+
+  @override
+  String get brKindPerson => 'Person';
+
+  @override
+  String get brKindPlaces => 'Places';
+
+  @override
+  String get brKindPlace => 'Place';
+
+  @override
+  String get brKindItems => 'Items';
+
+  @override
+  String get brKindItem => 'Item';
+
+  @override
+  String get brKindOrgs => 'Organisations';
+
+  @override
+  String get brKindOrg => 'Organisation';
+
+  @override
+  String get brNoName => 'Unnamed';
+
+  @override
+  String brNoNotesYet(String name) {
+    return 'No notes about $name yet.';
+  }
+
+  @override
+  String brVaultFrom(String index) {
+    return 'From [[$index]].';
+  }
+
+  @override
+  String get brRelLeadsTo => 'leads to';
+
+  @override
+  String get brRelCoOccurs => 'happens with';
+
+  @override
+  String get brRelExplains => 'explains';
+
+  @override
+  String get brRelContradicts => 'contradicts';
+
+  @override
+  String get brRelOther => 'is linked to';
+
+  @override
+  String get brVaultTitle => 'What Zad knows';
+
+  @override
+  String brVaultExported(String date) {
+    return 'A copy exported from Zad on $date';
+  }
+
+  @override
+  String get brVaultOriginal => 'The original is in the app — edits here don’t go back to Zad.';
+
+  @override
+  String get brVaultLoose => 'Notes not tied to anyone or anything';
+
+  @override
+  String get brVaultLinks => 'Links between notes';
+
+  @override
+  String get brMapBudget => 'Budget';
+
+  @override
+  String get brMapObligations => 'Commitments';
+
+  @override
+  String get brMapSubscriptions => 'Subscriptions & instalments';
+
+  @override
+  String get brMapDebts => 'Debts';
+
+  @override
+  String get brMapPantry => 'Pantry';
+
+  @override
+  String get brMapShopping => 'Shopping list';
+
+  @override
+  String get brMapPharmacy => 'Family pharmacy';
+
+  @override
+  String get brMapMaintenance => 'Maintenance';
+
+  @override
+  String brPerMonth(String amount) {
+    return '$amount/month';
+  }
+
+  @override
+  String brAskMore(String label) {
+    return 'Tell me more about $label';
+  }
+
+  @override
+  String get brLegendSolid => 'A link the numbers show';
+
+  @override
+  String get brLegendDashed => 'Not calculated yet';
+
+  @override
+  String get brLegendLive => 'Zad has a live insight here';
+
+  @override
+  String get brReserved => 'Reserved';
+
+  @override
+  String get brAvailable => 'Available';
+
+  @override
+  String get brNoItemsHere => 'Nothing here yet';
+
+  @override
+  String get brOpenScreen => 'Open screen';
+
+  @override
+  String get brVaultSubject => 'Zad network — Obsidian';
+
+  @override
+  String get brVaultShare => 'Export Zad’s network';
+
+  @override
+  String get brGraphTitle => 'Zad’s network';
+
+  @override
+  String get brExportObsidian => 'Export to Obsidian';
+
+  @override
+  String get brExportFailed => 'Couldn’t prepare the files. Try again.';
+
+  @override
+  String get brGraphEmptyTitle => 'No network yet';
+
+  @override
+  String get brGraphEmptyBody => 'As you tell Zad about your people, places and things, they appear here and link up.';
+
+  @override
+  String get brGraphFailed => 'Couldn’t load the network';
+
+  @override
+  String get brCheckNet => 'Check your connection and try again.';
+
+  @override
+  String brGraphSemantics(int count) {
+    return 'Network of $count — the list below has the same things';
+  }
+
+  @override
+  String get brProfileTitle => 'Who you are to Zad';
+
+  @override
+  String get brProfileName => 'What should I call you?';
+
+  @override
+  String get brProfileRole => 'Your role at home';
+
+  @override
+  String get brProfileAge => 'Age';
+
+  @override
+  String get brProfileJob => 'Your work';
+
+  @override
+  String get brProfilePayDay => 'Which day of the month are you paid?';
+
+  @override
+  String get brProfilePayEvery => 'How often are you paid';
+
+  @override
+  String get brProfileHousehold => 'People at home';
+
+  @override
+  String get brProfileKids => 'Number of children';
+
+  @override
+  String get brProfileCity => 'City';
+
+  @override
+  String get brProfileDialect => 'Dialect';
+
+  @override
+  String get brProfileVoice => 'Zad’s voice';
+
+  @override
+  String get brStaffPantry => 'Pantry keeper';
+
+  @override
+  String get brStaffNurse => 'Nurse';
+
+  @override
+  String get brStaffAccountant => 'Accountant';
+
+  @override
+  String get brStaffSecretary => 'Family secretary';
+
+  @override
+  String get brStaffHome => 'Home keeper';
+
+  @override
+  String get brStaffResearcher => 'Researcher';
+
+  @override
+  String get brStaffCoach => 'Setup coach';
+
+  @override
+  String get brStaffIntro => 'Every morning the team checks your home — pantry, pharmacy, money, family and settings — and tells Zad what needs attention.';
+
+  @override
+  String get brStaffEmptyTitle => 'The team found nothing worth raising';
+
+  @override
+  String get brStaffEmptyBody => 'The next round is in the morning — anything they find shows up here.';
+
+  @override
+  String get brStaffFailed => 'Couldn’t load the team’s notes';
+
+  @override
+  String get brPullRetry => 'Pull down to try again.';
+
+  @override
+  String brUndoAsk(String action) {
+    return 'Undo “$action”?';
+  }
+
+  @override
+  String get brUndoBody => 'Zad will put it back as it was before the change. You can’t reverse this undo later.';
+
+  @override
+  String brUndoDone(String action) {
+    return 'Undid “$action”';
+  }
+
+  @override
+  String get brLogFailed => 'Couldn’t load the log';
+
+  @override
+  String get brLogEmpty => 'No changes yet';
+
+  @override
+  String get brLogEmptyBody => 'Anything Zad records or edits for you shows up here.';
+
+  @override
+  String get brApplied => 'Done';
+
+  @override
+  String get brReverted => 'Undone';
+
+  @override
+  String get brRejected => 'Rejected';
+
+  @override
+  String get brWhyTitle => 'Latest changes';
+
+  @override
+  String get brWhyLine => 'Zad’s automatic edits to your data — what changed and when';
+
+  @override
+  String get brWhyEmpty => 'No automatic edits recorded yet';
+
+  @override
+  String get brAgoNow => 'Now';
+
+  @override
+  String brAgoMin(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String brAgoHour(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String brAgoDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get brPvFemale => 'Female';
+
+  @override
+  String get brPvMale => 'Male';
+
+  @override
+  String get brPvVoiceBoy => 'Boy’s voice';
+
+  @override
+  String get brPvVoiceGirl => 'Girl’s voice';
+
+  @override
+  String get brPvFather => 'Father';
+
+  @override
+  String get brPvMother => 'Mother';
+
+  @override
+  String get brPvHusband => 'Husband';
+
+  @override
+  String get brPvWife => 'Wife';
+
+  @override
+  String get brPvSon => 'Son';
+
+  @override
+  String get brPvDaughter => 'Daughter';
+
+  @override
+  String get brPvSingle => 'I live alone';
+
+  @override
+  String get brPvStudent => 'Student';
+
+  @override
+  String get brPvGrandparent => 'Grandparent';
+
+  @override
+  String get brPvRoleOther => 'Something else';
+
+  @override
+  String get brPvAgeUnder18 => 'Under 18';
+
+  @override
+  String get brPvAge18 => '18–24';
+
+  @override
+  String get brPvAge25 => '25–34';
+
+  @override
+  String get brPvAge35 => '35–44';
+
+  @override
+  String get brPvAge45 => '45–54';
+
+  @override
+  String get brPvAge55 => '55 and over';
+
+  @override
+  String get brPvWeekly => 'Weekly';
+
+  @override
+  String get brPvBiweekly => 'Every two weeks';
+
+  @override
+  String get brPvDaily => 'Daily';
+
+  @override
+  String get brPvIrregular => 'Irregular';
+
+  @override
+  String get brPvMonthly => 'Monthly';
+
+  @override
+  String get brPvChildren => 'My children';
+
+  @override
+  String get brPvParents => 'My father or mother';
+
+  @override
+  String get brPvSpouse => 'My husband or wife';
+
+  @override
+  String get brPvSiblings => 'My brothers and sisters';
+
+  @override
+  String get brPvGrandparents => 'My grandparents';
+
+  @override
+  String get brPvDialectSA => 'Saudi';
+
+  @override
+  String get brPvDialectGulf => 'Gulf';
+
+  @override
+  String get brPvDialectLevant => 'Levantine';
+
+  @override
+  String get brPvDialectIQ => 'Iraqi';
+
+  @override
+  String get brPvDialectMA => 'Moroccan';
+
+  @override
+  String get brPvDialectTN => 'Tunisian';
+
+  @override
+  String get brPvDialectDZ => 'Algerian';
+
+  @override
+  String get brPvDialectLY => 'Libyan';
+
+  @override
+  String get brPvDialectSD => 'Sudanese';
+
+  @override
+  String get brPvDialectYE => 'Yemeni';
+
+  @override
+  String get brPvDialectEG => 'Egyptian';
+
+  @override
+  String get kidsSaveFailed => 'Couldn\'t save right now. Try again.';
+
+  @override
+  String get kidsLoadingFamily => 'Loading the family\'s data...';
+
+  @override
+  String kidsGreeting(String name) {
+    return 'Hi, $name!';
+  }
+
+  @override
+  String get kidsNiceDay => 'A good day and an even better budget';
+
+  @override
+  String get kidsChoresTitle => 'My chores';
+
+  @override
+  String get kidsNoChoresToday => 'No chores right now. Enjoy your day!';
+
+  @override
+  String get kidsFamilyMessagesTitle => 'Latest family messages';
+
+  @override
+  String get kidsOpenChat => 'Open chat';
+
+  @override
+  String get kidsNoMessagesYet => 'No messages yet';
+
+  @override
+  String get kidsFirstMessageHint => 'The first family chat message will appear here.';
+
+  @override
+  String get kidsAvailableAllowance => 'Your available allowance';
+
+  @override
+  String kidsSavingsGoal(String amount) {
+    return 'Savings goal: $amount';
+  }
+
+  @override
+  String kidsSpentOfLimit(String spent, String limit) {
+    return 'Spent today: $spent of $limit';
+  }
+
+  @override
+  String get kidsAskMoreAllowance => 'Need more pocket money?';
+
+  @override
+  String get kidsBadgeThreeChores => '3 chores';
+
+  @override
+  String get kidsBadgeFullWeek => 'A full week';
+
+  @override
+  String get kidsBadgeHalfGoal => 'Half the goal';
+
+  @override
+  String get kidsTasbihaGarden => 'Tasbih garden';
+
+  @override
+  String kidsTreeScore(int score) {
+    return 'Your tree: $score tasbih';
+  }
+
+  @override
+  String get kidsPlantTree => 'Plant your tree!';
+
+  @override
+  String get kidsEnterAmount => 'Enter the amount';
+
+  @override
+  String get kidsEnterWhatYouWant => 'Write what you want to buy';
+
+  @override
+  String get kidsRequestMoney => 'Ask for money';
+
+  @override
+  String get kidsAllowanceChoice => 'Allowance';
+
+  @override
+  String get kidsBuyThing => 'I want to buy something';
+
+  @override
+  String get kidsAllowanceHint => 'If approved, the amount is added to your balance.';
+
+  @override
+  String get kidsPurchaseHint => 'If approved, the amount is taken from your balance.';
+
+  @override
+  String get kidsWhyLabel => 'Why? (optional)';
+
+  @override
+  String get kidsWhatToBuyLabel => 'What do you want to buy?';
+
+  @override
+  String kidsAmountLabel(String currency) {
+    return 'Amount ($currency)';
+  }
+
+  @override
+  String get kidsWriteYourName => 'Enter your name';
+
+  @override
+  String get kidsChangePhotoAndName => 'Change your photo and name';
+
+  @override
+  String get kidsYourName => 'Your name';
+
+  @override
+  String get kidsPinMinDigits => 'Enter at least 4 digits';
+
+  @override
+  String get kidsPinWrong => 'Wrong PIN, try again';
+
+  @override
+  String get kidsPinMismatch => 'The two PINs don\'t match, start again';
+
+  @override
+  String get kidsExitNeedsParent => 'Leaving kids mode needs a PIN from a parent. Ask Dad or Mum to open it for you.';
+
+  @override
+  String get kidsPinVerifyTitle => 'Kids mode PIN';
+
+  @override
+  String get kidsPinSetupTitle => 'Set a PIN to leave kids mode';
+
+  @override
+  String get kidsPinConfirmTitle => 'Confirm the PIN';
+
+  @override
+  String get kidsPinNeededEachTime => 'You\'ll need it every time you want to leave kids mode on this device';
+
+  @override
+  String get kidsWaitAndRetry => 'Wait a second and try again';
+
+  @override
+  String get settingsLimitUnset => 'Not set yet';
+
+  @override
+  String get settingsMonthlyLimitTitle => 'Monthly limit';
+
+  @override
+  String get settingsSalaryDayTitle => 'Salary day';
+
+  @override
+  String get settingsUiSoundsTitle => 'Interface sounds';
+
+  @override
+  String get settingsUiSoundsSubtitle => 'A short tone when you log an expense, scan a receipt or reach a goal';
+
+  @override
+  String get settingsPendingOne => 'One change is saved on your phone and not sent yet. It will go on its own once you\'re online.';
+
+  @override
+  String settingsPendingMany(int count) {
+    return '$count changes are saved on your phone and not sent yet. They will go on their own once you\'re online.';
+  }
+
+  @override
+  String get settingsNotificationsTitle => 'Allow reading notifications';
+
+  @override
+  String get settingsCheckAgain => 'Check again';
+
+  @override
+  String get settingsBankNotGranted => 'Not allowed — Zad can\'t see bank messages';
+
+  @override
+  String get settingsBankStalled => 'Needs turning on again — no notification has arrived for two days';
+
+  @override
+  String get settingsBankFlowing => 'Working, messages are coming in';
+
+  @override
+  String get settingsBankReassure => 'Zad only reads the notification to log the expense — it doesn\'t send messages or write anything.';
+
+  @override
+  String get settingsOpenSystemSettings => 'Open system settings';
+
+  @override
+  String get settingsEnableStepByStep => 'Enable it step by step';
+
+  @override
+  String get settingsSalaryDayPrompt => 'When does your salary come in?';
+
+  @override
+  String get settingsCycleExplainer => 'Zad counts the cycle from this day until the day before it in the next month, not from the calendar month\'s first day.';
+
+  @override
+  String get settingsFromMonthStart => 'From the 1st of the month';
+
+  @override
+  String get settingsCalendarUnset => 'From the 1st of the month (not set yet)';
+
+  @override
+  String settingsDayN(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String settingsDayOfMonth(int day) {
+    return 'Day $day of each month';
+  }
+
+  @override
+  String get settingsShortMonthNote => 'Short months count from their last day';
+
+  @override
+  String get limitEditBalanceLine => 'Enter your current balance and Zad works from it: every income adds to it and every expense takes from it.';
+
+  @override
+  String get limitFinalWord => 'This number is your final word. If Zad got it wrong, fix it here and it will work from it.';
+
+  @override
+  String get limitSavedLocally => 'It\'s saved on your phone straight away and will be sent once you\'re online.';
+
+  @override
+  String get limitSavedNotSynced => 'Saved on your phone, but it hasn\'t reached the server yet. We\'ll try again.';
+
+  @override
+  String get limitStartLogging => 'Start by logging your first expense: snap a bill or ask Zad';
+
+  @override
+  String get limitEditCategory => 'Edit category';
+
+  @override
+  String limitRemainingCommitted(String balance, String currency, String committed) {
+    return 'Left $balance $currency · reserved $committed $currency';
+  }
+
+  @override
+  String limitAvailable(String amount, String currency) {
+    return 'Available: $amount $currency';
+  }
+
+  @override
+  String get balNoBudget => 'You have not set your budget yet';
+
+  @override
+  String balAvailableDays(String amount, String currency, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$amount $currency available, $n days left',
+      one: '$amount $currency available, 1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get balSpentPeriod => 'Spent this period';
+
+  @override
+  String get balAskBudget => 'Tell me your monthly budget and I can tell you what you have each day.';
+
+  @override
+  String get balThisMonth => 'Available this month';
+
+  @override
+  String get balThisCycle => 'Available this pay cycle';
+
+  @override
+  String balSpent(String amount, String currency) {
+    return 'Spent $amount $currency';
+  }
+
+  @override
+  String balReserved(String amount, String currency) {
+    return 'Reserved $amount $currency';
+  }
+
+  @override
+  String get balQuick => 'Quick expense';
+
+  @override
+  String get balEditBudget => 'Edit budget';
+
+  @override
+  String balOnPace(int n) {
+    return 'On track with the budget, $n% of the period has passed';
+  }
+
+  @override
+  String get balAhead => 'Spending is faster than the days';
+
+  @override
+  String get priceSent => 'Price recorded. Thanks for your report!';
+
+  @override
+  String get priceTitle => 'Report the price';
+
+  @override
+  String get priceIntro => 'Help keep live market prices up to date. What families report makes the estimates better.';
+
+  @override
+  String get priceItem => 'Item name';
+
+  @override
+  String get priceItemHint => 'For example: bread, milk, eggs';
+
+  @override
+  String get priceErrItem => 'Write the item name';
+
+  @override
+  String get priceErrLong => 'The name is too long';
+
+  @override
+  String get priceCategory => 'Category';
+
+  @override
+  String priceCat(String cat) {
+    String _temp0 = intl.Intl.selectLogic(
+      cat,
+      {
+        'bread': 'Bread and bakery',
+        'milk': 'Milk and dairy',
+        'eggs': 'Eggs',
+        'oil': 'Oils',
+        'vegetables': 'Vegetables',
+        'fruits': 'Fruit',
+        'other': 'General',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pricePrice => 'Price';
+
+  @override
+  String get pricePriceHint => 'For example: 15.50';
+
+  @override
+  String get priceErrNone => 'Write the price';
+
+  @override
+  String get priceErrHigh => 'That number is too high';
+
+  @override
+  String get priceArea => 'Area';
+
+  @override
+  String get priceStore => 'Store name (optional)';
+
+  @override
+  String get priceSend => 'Send the price';
+
+  @override
+  String get compNone => 'None';
+
+  @override
+  String get compAccBow => 'Bow';
+
+  @override
+  String get compAccGlasses => 'Glasses';
+
+  @override
+  String get compAccFlower => 'Flower';
+
+  @override
+  String get compItemSunglasses => 'Sunglasses';
+
+  @override
+  String get compItemWinterHat => 'Winter hat';
+
+  @override
+  String get compItemChefHat => 'Chef hat';
+
+  @override
+  String get compItemShemagh => 'Shemagh';
+
+  @override
+  String get compItemGradCap => 'Graduation cap';
+
+  @override
+  String get compItemMorning => 'Morning';
+
+  @override
+  String get compItemNight => 'Night';
+
+  @override
+  String get compItemGarden => 'Garden';
+
+  @override
+  String get compItemKitchen => 'Kitchen';
+
+  @override
+  String get compItemStars => 'Starry sky';
+
+  @override
+  String get compItemShilla => 'The gang';
+
+  @override
+  String compOpenLevel(int n) {
+    return 'Opens at level $n';
+  }
+
+  @override
+  String compOpenInvite(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Opens when $n friends sign up',
+      one: 'Opens when a friend signs up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get compOpenPlus => 'A gift with the Plus plan';
+
+  @override
+  String get compOpenRamadan => 'Only in Ramadan';
+
+  @override
+  String get compOpenEid => 'Only at Eid';
+
+  @override
+  String get compLineZado => 'Hi! I\'m Zado, with you for anything about the home.';
+
+  @override
+  String get compLineBasbous => 'Did we save today? Then we deserve a piece of basbousa.';
+
+  @override
+  String get compLineFella => 'The home smells of jasmine when everything is logged in its place.';
+
+  @override
+  String get compLineFelfool => 'Come on, champ! This week\'s challenge: save 100 and win.';
+
+  @override
+  String get compLineMishmish => 'A full fridge and a warm home? Then I am happy.';
+
+  @override
+  String get compLineToota => 'Come, let\'s draw this month\'s plan together.';
+
+  @override
+  String get compLineFanoos => 'Ramadan Kareem! I got the suhoor list ready for you.';
+
+  @override
+  String get compLineMaamoul => 'Eid Mubarak! Is the Eid money logged?';
+
+  @override
+  String compInviteText(String code) {
+    return 'Try Zad — it sorts out your home\'s money, with a companion that grows with you.\n\nWhen you sign up, enter your friend\'s code: $code\nYou get 100 seeds as a gift once you log your first expense.';
+  }
+
+  @override
+  String petDreamTalked(String what) {
+    return 'I dreamt “$what” sat telling me about yesterday… and I understood you needed it';
+  }
+
+  @override
+  String petDreamMarket(String what) {
+    return 'I dreamt I was walking in a big market where every shop was called “$what”. Yesterday was its day';
+  }
+
+  @override
+  String petDreamChase(String what) {
+    return 'I dreamt “$what” was chasing me';
+  }
+
+  @override
+  String petDreamPlay(String what) {
+    return 'I dreamt I was playing with “$what”. It was the biggest thing yesterday';
+  }
+
+  @override
+  String petWeekDoneGrown(int n) {
+    return '$n days out of 7 this week… this home knows its way';
+  }
+
+  @override
+  String petWeekDoneYoung(int n) {
+    return '$n days this week! I grew from joy';
+  }
+
+  @override
+  String petWeekSomeGrown(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'We logged $n days this week. Step by step we get there',
+      one: 'We logged 1 day this week. Step by step we get there',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String petWeekSomeYoung(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days logged together! Shall we go on?',
+      one: '1 day logged together! Shall we go on?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get petWeekNewGrown => 'A new week, a clean page. I\'m here when you like';
+
+  @override
+  String get petWeekNewYoung => 'A new week! Shall we play “log an expense”?';
+
+  @override
+  String camSumAdded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n new items',
+      one: '1 new item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String camSumTopped(int n) {
+    return '$n topped up';
+  }
+
+  @override
+  String camSumTicked(int n) {
+    return '$n off the shopping list';
+  }
+
+  @override
+  String get camSumNone => 'no changes';
+
+  @override
+  String get camSumOffline => 'the items go into the pantry once you are back online';
+
+  @override
+  String get camReceiptName => 'Receipt';
+
+  @override
+  String get camPharmacyName => 'Pharmacy';
 }

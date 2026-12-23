@@ -17202,4 +17202,1896 @@ class ZadL10nTr extends ZadL10n {
   String attBackTomorrow(String many, String time) {
     return '$many hak yarın saat $time yenilenir';
   }
+
+  @override
+  String irPercent(String value) {
+    return '%$value';
+  }
+
+  @override
+  String get irGroupHouse => 'Ev giderleri';
+
+  @override
+  String get irGroupKids => 'Çocuk ihtiyaçları';
+
+  @override
+  String get irGroupPharmacy => 'İlaç ve eczane';
+
+  @override
+  String get irGroupActivities => 'Aile etkinlikleri';
+
+  @override
+  String irTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kez',
+      one: '$count kez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String irStepDuplicate(String title, String times, String amount) {
+    return '“$title” bir haftada $times alındı ($amount) — çıkmadan liste yazın ve haftada bir alışveriş yapın.';
+  }
+
+  @override
+  String irStepTransport(String share, int trips, String amount) {
+    return 'Ulaşım bu ayki harcamanın $share kadarını aldı ($trips yolculuk, ortanca $amount) — işlerinizi aynı güne toplayın ve çağırmadan önce fiyat karşılaştırın.';
+  }
+
+  @override
+  String irStepSmall(int count, String threshold, String total) {
+    return '$count küçük alışveriş (her biri en fazla $threshold) toplam $total etti — küçük şeyler için haftalık sabit bir tutar belirleyin.';
+  }
+
+  @override
+  String irStepCaps(String amount) {
+    return 'Tablodaki önerilen sınırlara uyarsanız gelecek ay yaklaşık $amount tasarruf edersiniz.';
+  }
+
+  @override
+  String get irHealthExcellent => 'Mükemmel';
+
+  @override
+  String get irHealthGood => 'İyi';
+
+  @override
+  String get irHealthAttention => 'Dikkat gerekiyor';
+
+  @override
+  String get irHealthDanger => 'Riskli';
+
+  @override
+  String get irPowerUnknown => 'Belirsiz';
+
+  @override
+  String get irPowerStrong => 'Güçlü';
+
+  @override
+  String get irPowerBalanced => 'Dengeli';
+
+  @override
+  String get irPowerWeak => 'Zayıf';
+
+  @override
+  String irWeekdayFull(String day) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'd1': 'Pazartesi',
+        'd2': 'Salı',
+        'd3': 'Çarşamba',
+        'd4': 'Perşembe',
+        'd5': 'Cuma',
+        'd6': 'Cumartesi',
+        'd7': 'Pazar',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String irWeekdayCasual(String day) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'd1': 'Pazartesi',
+        'd2': 'Salı',
+        'd3': 'Çarşamba',
+        'd4': 'Perşembe',
+        'd5': 'Cuma',
+        'd6': 'Cumartesi',
+        'd7': 'Pazar',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get irDayUnknown => 'Bilinmiyor';
+
+  @override
+  String irInsightTop(String category, String amount) {
+    return 'Bu ay en çok harcadığınız: $category ($amount)';
+  }
+
+  @override
+  String irInsightOverBudget(String category, String amount) {
+    return '$category bütçesini $amount aştınız';
+  }
+
+  @override
+  String irInsightSubs(String monthly, String yearly) {
+    return 'Etkin abonelikleriniz ayda $monthly tutuyor (yılda $yearly)';
+  }
+
+  @override
+  String irInsightSubsShare(int pct, String title, String amount) {
+    return 'Abonelikler bütçenizin %$pct kadarı — kullanmıyorsanız $title ($amount) aboneliğine bakın';
+  }
+
+  @override
+  String irInsightStreams(int count, String amount) {
+    return '$count yayın aboneliğiniz var — birini iptal etmek ayda $amount kazandırır';
+  }
+
+  @override
+  String irInsightRunsOut(String name, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$name tahminen $days gün içinde bitecek',
+      zero: '$name bitmek üzere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String irInsightBalanceLasts(String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+    );
+    return 'Şu anki hızınızla ($amount/gün) bakiye $_temp0 yeter';
+  }
+
+  @override
+  String irInsightDailyHigh(String avg, String safe) {
+    return 'Günlük harcamanız ($avg) güvenli tutarın ($safe) üzerinde — biraz kısın';
+  }
+
+  @override
+  String irInsightSaved(int pct, String amount) {
+    return 'Geçen ayın aynı dönemine göre %$pct daha az harcadınız — $amount tasarruf ettiniz!';
+  }
+
+  @override
+  String irInsightSpentMore(int pct) {
+    return 'Harcamanız geçen ayın aynı dönemine göre %$pct arttı';
+  }
+
+  @override
+  String irInsightImpulse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plansız alışveriş',
+    );
+    return 'Son 30 günde $_temp0 (ortalamanızın iki katından fazla)';
+  }
+
+  @override
+  String irExportTitle(int month, int year) {
+    return 'Zad finans raporu — $month/$year';
+  }
+
+  @override
+  String get irExportUnknown => 'henüz belirlenmedi';
+
+  @override
+  String irExportHealth(int score, String label) {
+    return 'Finansal sağlık: $score/100 ($label)';
+  }
+
+  @override
+  String irExportPower(String status, String safe) {
+    return 'Harcama gücü: $status — günlük güvenli: $safe';
+  }
+
+  @override
+  String get irExportNumbers => 'Rakamlar:';
+
+  @override
+  String irExportBudget(String amount) {
+    return '• Bütçe: $amount';
+  }
+
+  @override
+  String irExportSpent(String amount) {
+    return '• Harcanan: $amount';
+  }
+
+  @override
+  String irExportIncome(String amount) {
+    return '• Gelir: $amount';
+  }
+
+  @override
+  String irExportRemaining(String amount) {
+    return '• Kalan: $amount';
+  }
+
+  @override
+  String irExportSubs(String amount) {
+    return '• Abonelikler: $amount/ay';
+  }
+
+  @override
+  String get irExportCompare => 'Geçen ayla karşılaştırma (aynı dönem):';
+
+  @override
+  String irExportThisLast(String now, String last, String delta) {
+    return '• Bu ay: $now | Geçen ay: $last ($delta)';
+  }
+
+  @override
+  String get irExportByCategory => 'Kategoriye göre:';
+
+  @override
+  String irExportOf(String amount, String pct) {
+    return ' / $amount ($pct)';
+  }
+
+  @override
+  String get irExportTop => 'En çok ödenenler:';
+
+  @override
+  String get irExportBehavior => 'Para alışkanlıklarınız:';
+
+  @override
+  String irExportTopDay(String day) {
+    return '• En çok harcanan gün: $day';
+  }
+
+  @override
+  String irExportWeekend(String pct) {
+    return '• Hafta sonu harcaması: toplamın $pct kadarı';
+  }
+
+  @override
+  String irExportAvg(String amount) {
+    return '• Ortalama işlem: $amount';
+  }
+
+  @override
+  String irExportImpulse(int count) {
+    return '• Plansız alışveriş (30 gün): $count';
+  }
+
+  @override
+  String get irExportNotes => 'Zad’ın notları:';
+
+  @override
+  String get irExportSignature => '— Zad uygulamasından rapor';
+
+  @override
+  String get irReportTitle => 'Zad aylık raporu';
+
+  @override
+  String get irShareSubject => 'Zad finans raporu';
+
+  @override
+  String get irShareReportTitle => 'Zad raporunu paylaş';
+
+  @override
+  String get irShareFamily => 'Aileyle paylaş';
+
+  @override
+  String get irHealthTitle => 'Finansal sağlık';
+
+  @override
+  String get irMonthlyReport => 'Aylık rapor';
+
+  @override
+  String get irExportMonthly => 'Aylık raporu dışa aktar';
+
+  @override
+  String get irStrategic => 'Stratejik rapor';
+
+  @override
+  String get irPrepareFailed => 'Rapor şu anda hazırlanamadı';
+
+  @override
+  String get irWhereWent => 'Paranız nereye gitti (son ay)';
+
+  @override
+  String get irSummaryHeading => 'Özet';
+
+  @override
+  String get irNotesHeading => 'Zad’ın notları';
+
+  @override
+  String get irAdviceHeading => 'Zad’ın önerileri';
+
+  @override
+  String get irOverviewHeading => 'Aya genel bakış';
+
+  @override
+  String get irFamilyHeading => 'Aile ve çocuk harcamaları';
+
+  @override
+  String get irHabitsHeading => 'Masraflı alışkanlıklar ve tüketim uyarıları';
+
+  @override
+  String get irSavingsHeading => 'Zad’ın tasarruf önerileri';
+
+  @override
+  String get irTableHeading => 'Kategori karşılaştırması ve gelecek ay için önerilen sınırlar';
+
+  @override
+  String get irStampCaption => 'Zad onaylı';
+
+  @override
+  String irIssuedLine(String date) {
+    return '$date tarihinde hazırlandı — Zad’ın para alışkanlığı analizi';
+  }
+
+  @override
+  String irPageOf(int page, String total) {
+    return 'Sayfa $page / $total';
+  }
+
+  @override
+  String get irKpiSpent => 'Toplam harcama';
+
+  @override
+  String get irKpiIncome => 'Gelir';
+
+  @override
+  String irLeft(String amount) {
+    return '$amount kaldı';
+  }
+
+  @override
+  String irDeficit(String amount) {
+    return '$amount açık';
+  }
+
+  @override
+  String get irKpiUsage => 'Bütçe kullanımı';
+
+  @override
+  String get irNoBudget => 'Bütçe yok';
+
+  @override
+  String get irKpiCount => 'İşlem sayısı';
+
+  @override
+  String irShareOfSpend(String share, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count işlem',
+    );
+    return 'Harcamanın $share kadarı · $_temp0';
+  }
+
+  @override
+  String get irGroupEmpty => 'Bu ay burada kayıtlı gider yok';
+
+  @override
+  String irOtherSpend(String amount, String share) {
+    return 'Bu grupların dışındaki harcama: $amount ($share)';
+  }
+
+  @override
+  String irTransportLine(String amount, int trips, String share, String median) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trips,
+      locale: localeName,
+      other: '$trips yolculukta',
+    );
+    return 'Ulaşım: $_temp0 $amount (harcamanın $share kadarı, ortanca yolculuk $median)';
+  }
+
+  @override
+  String irSmallLine(int count, String threshold, String total, String share) {
+    return 'Her biri en fazla $threshold olan $count işlem, toplam $total (harcamanın $share kadarı)';
+  }
+
+  @override
+  String get irAllClear => 'Tekrarlanan alışveriş, pahalı yolculuk ya da biriken küçük harcama yok — böyle devam edin.';
+
+  @override
+  String get irDuplicatesTitle => 'Aynı hafta tekrarlanan alışverişler';
+
+  @override
+  String irDuplicateLine(String title, String times, String amount) {
+    return '“$title” — $times, toplam $amount';
+  }
+
+  @override
+  String get irTransportTitle => 'Pahalı yolculuklar';
+
+  @override
+  String irTripLine(String title, String amount) {
+    return 'Her zamankinden pahalı: “$title” ($amount)';
+  }
+
+  @override
+  String get irSmallTitle => 'Biriken küçük alışverişler';
+
+  @override
+  String get irNoAlerts => 'Bu ay endişe verici bir alışkanlık yok';
+
+  @override
+  String irTransportOk(String amount, int trips, String share) {
+    String _temp0 = intl.Intl.pluralLogic(
+      trips,
+      locale: localeName,
+      other: '$trips yolculukta',
+    );
+    return 'Ulaşım normal sınırlarda: $_temp0 $amount (harcamanın $share kadarı).';
+  }
+
+  @override
+  String get irProjected => 'Gelecek ay beklenen tasarruf';
+
+  @override
+  String get irProjectedNote => 'Tablodaki her sınıra uyarsanız; temel giderlere (ilaç, faturalar, kira, taksit, okul) dokunmadan.';
+
+  @override
+  String get irNoLines => 'Bu ay karşılaştırmak için yeterli kalem yok.';
+
+  @override
+  String get irColItem => 'Kalem';
+
+  @override
+  String get irColThis => 'Bu ay';
+
+  @override
+  String get irColLast => 'Geçen ay';
+
+  @override
+  String get irColChange => 'Değişim';
+
+  @override
+  String get irColCap => 'Önerilen sınır';
+
+  @override
+  String get irColSaving => 'Tasarruf';
+
+  @override
+  String get irEssential => 'Temel';
+
+  @override
+  String get irNew => 'Yeni';
+
+  @override
+  String get irStable => 'Sabit';
+
+  @override
+  String get irStepsHeading => 'Gelecek ay için pratik adımlar';
+
+  @override
+  String irChangeNew(String name, String amount) {
+    return '$name: bu ay yeni ($amount)';
+  }
+
+  @override
+  String irChangeUp(String name, int pct, String before, String now) {
+    return '$name: %$pct arttı ($before → $now)';
+  }
+
+  @override
+  String irChangeDown(String name, int pct, String before, String now) {
+    return '$name: %$pct azaldı ($before → $now)';
+  }
+
+  @override
+  String get irBehaviorTitle => 'Harcama alışkanlıklarınız';
+
+  @override
+  String irPeakDay(String day, String amount, String currency) {
+    return 'En çok $day günü harcıyorsunuz — ortalama $amount $currency';
+  }
+
+  @override
+  String get irTopPlaces => 'En çok harcadığınız yerler';
+
+  @override
+  String irPlaceTotal(String total, String currency, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kez',
+    );
+    return '$total $currency · $_temp0';
+  }
+
+  @override
+  String get irWhatChanged => 'Geçen aya göre ne değişti';
+
+  @override
+  String get irDossierTitle => 'Zad’ın kapsamlı stratejik raporu';
+
+  @override
+  String irDossierIssued(String date) {
+    return 'Hazırlanma tarihi: $date';
+  }
+
+  @override
+  String get irDossierDailyUnknown => '• Güvenli günlük harcama: hesaplanabilmesi için bütçe ve bakiye gerekiyor.';
+
+  @override
+  String irDossierDaily(String amount) {
+    return '• Önerilen güvenli günlük harcama: $amount/gün.';
+  }
+
+  @override
+  String irDossierSpent(String amount) {
+    return '• Bu dönemdeki toplam harcama: $amount.';
+  }
+
+  @override
+  String irDossierFamily(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count üye',
+    );
+    return '• Ortak aile zekâsı: $_temp0 bağlı ve anlık eşitleniyor.';
+  }
+
+  @override
+  String irDossierLowStock(int count) {
+    return '• Kilerde azalan ürün: $count.';
+  }
+
+  @override
+  String irDossierAdherence(String percent) {
+    return '• Bu haftaki ilaç uyumu: $percent.';
+  }
+
+  @override
+  String get irDossierNoAdherence => '• İlaç uyumu: oran için henüz yeterli doz kaydı yok.';
+
+  @override
+  String get irDossierShareHead => 'Zad raporu:';
+
+  @override
+  String irDossierShareSpent(String amount) {
+    return '• Toplam harcama: $amount';
+  }
+
+  @override
+  String irDossierShareAdherence(String percent) {
+    return '• İlaç uyumu: $percent';
+  }
+
+  @override
+  String get irDossierSection1 => '1. Nakit akışı ve gelecek ay';
+
+  @override
+  String get irDossierSection2 => '2. Ev ve aile yönetimi';
+
+  @override
+  String get irDossierShareTitle => 'Zad raporunu paylaş';
+
+  @override
+  String get irDossierShare => 'Raporu paylaş';
+
+  @override
+  String get irDossierClose => 'Raporu kapat';
+
+  @override
+  String get brToolLogTransaction => 'İşlem kaydedildi';
+
+  @override
+  String get brToolUpdateTransaction => 'İşlem düzenlendi';
+
+  @override
+  String get brToolDeleteTransaction => 'İşlem silindi';
+
+  @override
+  String get brToolSetTransactionCategory => 'İşlem kategorilendi';
+
+  @override
+  String get brToolMergeDuplicateExpense => 'Yinelenen işlem birleştirildi';
+
+  @override
+  String get brToolReconcileCashBalance => 'Nakit mutabakatı yapıldı';
+
+  @override
+  String get brToolParseNotificationPayload => 'Banka mesajı okundu';
+
+  @override
+  String get brToolSetMonthlyLimit => 'Bütçe sınırı değiştirildi';
+
+  @override
+  String get brToolConfirmCycleStart => 'Maaş dönemi onaylandı';
+
+  @override
+  String get brToolSetMarket => 'Ülke ve para birimi değiştirildi';
+
+  @override
+  String get brToolAddObligation => 'Yükümlülük eklendi';
+
+  @override
+  String get brToolConfirmObligation => 'Yükümlülük onaylandı';
+
+  @override
+  String get brToolUpdateObligation => 'Yükümlülük düzenlendi';
+
+  @override
+  String get brToolDeleteObligation => 'Yükümlülük silindi';
+
+  @override
+  String get brToolAddSubscription => 'Abonelik eklendi';
+
+  @override
+  String get brToolUpdateSubscription => 'Abonelik düzenlendi';
+
+  @override
+  String get brToolDeleteSubscription => 'Abonelik silindi';
+
+  @override
+  String get brToolAddDebt => 'Borç eklendi';
+
+  @override
+  String get brToolUpdateDebt => 'Borç düzenlendi';
+
+  @override
+  String get brToolDeleteDebt => 'Borç silindi';
+
+  @override
+  String get brToolAddInventoryItem => 'Kilere ürün eklendi';
+
+  @override
+  String get brToolUpdateInventoryQty => 'Kiler miktarı değiştirildi';
+
+  @override
+  String get brToolDeleteInventoryItem => 'Kilerden ürün silindi';
+
+  @override
+  String get brToolAddShoppingItem => 'Alışveriş listesine eklendi';
+
+  @override
+  String get brToolCompleteShoppingItem => 'Alışveriş listesinde işaretlendi';
+
+  @override
+  String get brToolDeleteShoppingItem => 'Alışveriş listesinden silindi';
+
+  @override
+  String get brToolAddPharmacyItem => 'İlaç eklendi';
+
+  @override
+  String get brToolUpdatePharmacyItem => 'İlaç düzenlendi';
+
+  @override
+  String get brToolDeletePharmacyItem => 'İlaç silindi';
+
+  @override
+  String get brToolLogPharmacyDose => 'İlaç dozu kaydedildi';
+
+  @override
+  String get brToolAddMaintenanceItem => 'Bakım için cihaz eklendi';
+
+  @override
+  String get brToolUpdateMaintenanceItem => 'Cihaz düzenlendi';
+
+  @override
+  String get brToolDeleteMaintenanceItem => 'Cihaz silindi';
+
+  @override
+  String get brToolSaveDocument => 'Belge kaydedildi';
+
+  @override
+  String get brToolDeleteDocument => 'Belge kaldırıldı';
+
+  @override
+  String get brToolAddGatheringToList => 'Davet malzemeleri listeye eklendi';
+
+  @override
+  String get brToolAddAppointment => 'Randevu eklendi';
+
+  @override
+  String get brToolUpdateAppointment => 'Randevu düzenlendi';
+
+  @override
+  String get brToolAddPlaceReminder => 'Konum hatırlatıcısı kuruldu';
+
+  @override
+  String get brToolCancelPlaceReminder => 'Konum hatırlatıcısı iptal edildi';
+
+  @override
+  String get brToolScheduleTask => 'Hatırlatıcı planlandı';
+
+  @override
+  String get brToolRemember => 'Hakkınızda not kaydedildi';
+
+  @override
+  String get brToolLinkMemory => 'Notlar bağlandı';
+
+  @override
+  String get brToolUpdateCustomerProfile => 'Profiliniz güncellendi';
+
+  @override
+  String get brToolSetLifeGoal => 'Yeni hedef';
+
+  @override
+  String get brToolSetBrokeMode => 'Tasarruf modu';
+
+  @override
+  String get brToolStartSavingsChallenge => 'Birikim mücadelesi başladı';
+
+  @override
+  String get brToolStopSavingsChallenge => 'Birikim mücadelesi durduruldu';
+
+  @override
+  String get brToolUpdateEmergencyFundBalance => 'Acil durum fonu güncellendi';
+
+  @override
+  String get brToolAllocateIncome => 'Gelir dağıtıldı';
+
+  @override
+  String get brToolSetSleepWindow => 'Uyku saatleriniz';
+
+  @override
+  String get brToolLearnSkill => 'Yeni beceri öğrenildi';
+
+  @override
+  String get brToolSaveTrustedTechnician => 'Usta kaydedildi';
+
+  @override
+  String get brToolOpenSupportTicket => 'Destek talebi açıldı';
+
+  @override
+  String get brToolAnswerSameProduct => 'Ürün eşleştirildi';
+
+  @override
+  String get brToolOther => 'Zad’ın bir değişikliği';
+
+  @override
+  String get brSourceChat => 'Uygulama sohbeti';
+
+  @override
+  String get brSourceTelegram => 'Telegram';
+
+  @override
+  String get brSourceVoice => 'Sesli mesaj';
+
+  @override
+  String get brSourceConfirm => 'Sizin onayınızla';
+
+  @override
+  String get brSourceDaily => 'Günlük kontrol';
+
+  @override
+  String get brSourceEvent => 'Otomatik olay';
+
+  @override
+  String get brUndoNewer => 'Aynı şeyde daha yeni bir değişiklik var — önce onu geri alın';
+
+  @override
+  String get brUndoAlready => 'Bu zaten geri alınmış';
+
+  @override
+  String get brUndoNever => 'Bu hiç uygulanmadı, geri alınacak bir şey yok';
+
+  @override
+  String get brUndoNot => 'Bu geri alınamaz';
+
+  @override
+  String get brUndoMissing => 'Bu öğe silinmiş ya da artık yok';
+
+  @override
+  String get brUndoNotAllowed => 'Oturumda bir sorun var — çıkıp yeniden giriş yapın';
+
+  @override
+  String get brUndoOffline => 'Bağlantı yok — internet gelince deneyin';
+
+  @override
+  String get brUndoUnknown => 'Geri alınamadı, tekrar deneyin';
+
+  @override
+  String get brFieldAmount => 'Tutar';
+
+  @override
+  String get brFieldQuantity => 'Miktar';
+
+  @override
+  String get brFieldRemainingQty => 'Kalan miktar';
+
+  @override
+  String get brFieldRemaining => 'Kalan';
+
+  @override
+  String get brFieldPrice => 'Fiyat';
+
+  @override
+  String get brFieldUnit => 'Birim';
+
+  @override
+  String get brFieldCategory => 'Kategori';
+
+  @override
+  String get brFieldKind => 'Tür';
+
+  @override
+  String get brFieldStatus => 'Durum';
+
+  @override
+  String get brFieldWhen => 'Zaman';
+
+  @override
+  String get brFieldReminder => 'Hatırlatıcı';
+
+  @override
+  String get brFieldRecurrence => 'Tekrar';
+
+  @override
+  String get brFieldDosage => 'Doz';
+
+  @override
+  String get brFieldDoseTimes => 'Doz saatleri';
+
+  @override
+  String get brFieldDosesToday => 'Günlük doz';
+
+  @override
+  String get brFieldExpiry => 'Son kullanma';
+
+  @override
+  String get brFieldRenewal => 'Yenileme';
+
+  @override
+  String get brFieldDueDay => 'Vade günü';
+
+  @override
+  String get brFieldCycle => 'Dönem';
+
+  @override
+  String get brFieldActive => 'Etkin';
+
+  @override
+  String get brFieldForPerson => 'Kimin için';
+
+  @override
+  String get brFieldPlace => 'Yer';
+
+  @override
+  String get brFieldNote => 'Not';
+
+  @override
+  String get brFieldNotes => 'Notlar';
+
+  @override
+  String get brFieldExpectedCost => 'Tahmini maliyet';
+
+  @override
+  String get brFieldCurrency => 'Para birimi';
+
+  @override
+  String get brFieldCountry => 'Ülke';
+
+  @override
+  String get brFieldPayDay => 'Maaş günü';
+
+  @override
+  String get brFieldBed => 'Yatış';
+
+  @override
+  String get brFieldWake => 'Kalkış';
+
+  @override
+  String get brFieldDailyCap => 'Günlük sınır';
+
+  @override
+  String get brFieldLengthDays => 'Süre (gün)';
+
+  @override
+  String get brFieldTrade => 'Meslek';
+
+  @override
+  String get brFieldMetric => 'Ölçüt';
+
+  @override
+  String get brStatusUpcoming => 'Yaklaşan';
+
+  @override
+  String get brStatusDone => 'Tamamlandı';
+
+  @override
+  String get brStatusCancelled => 'İptal edildi';
+
+  @override
+  String get brStatusActive => 'Etkin';
+
+  @override
+  String get brStatusAbandoned => 'Durduruldu';
+
+  @override
+  String brChange(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get brEdited => 'Düzenlendi';
+
+  @override
+  String get brRemoved => 'Kaldırıldı';
+
+  @override
+  String get brYes => 'Evet';
+
+  @override
+  String get brNo => 'Hayır';
+
+  @override
+  String brMore(String shown, int more) {
+    return '$shown • +$more daha';
+  }
+
+  @override
+  String brItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get brKindPeople => 'Kişiler';
+
+  @override
+  String get brKindPerson => 'Kişi';
+
+  @override
+  String get brKindPlaces => 'Yerler';
+
+  @override
+  String get brKindPlace => 'Yer';
+
+  @override
+  String get brKindItems => 'Ürünler';
+
+  @override
+  String get brKindItem => 'Ürün';
+
+  @override
+  String get brKindOrgs => 'Kurumlar';
+
+  @override
+  String get brKindOrg => 'Kurum';
+
+  @override
+  String get brNoName => 'Adsız';
+
+  @override
+  String brNoNotesYet(String name) {
+    return '$name hakkında henüz not yok.';
+  }
+
+  @override
+  String brVaultFrom(String index) {
+    return 'Kaynak: [[$index]].';
+  }
+
+  @override
+  String get brRelLeadsTo => 'şuna yol açar:';
+
+  @override
+  String get brRelCoOccurs => 'şununla birlikte olur:';
+
+  @override
+  String get brRelExplains => 'şunu açıklar:';
+
+  @override
+  String get brRelContradicts => 'şununla çelişir:';
+
+  @override
+  String get brRelOther => 'şununla bağlantılı:';
+
+  @override
+  String get brVaultTitle => 'Zad’ın bildikleri';
+
+  @override
+  String brVaultExported(String date) {
+    return '$date tarihinde Zad’dan dışa aktarılan kopya';
+  }
+
+  @override
+  String get brVaultOriginal => 'Asıl kayıt uygulamada — buradaki değişiklikler Zad’a geri dönmez.';
+
+  @override
+  String get brVaultLoose => 'Bir kişi ya da şeye bağlı olmayan notlar';
+
+  @override
+  String get brVaultLinks => 'Notlar arası bağlantılar';
+
+  @override
+  String get brMapBudget => 'Bütçe';
+
+  @override
+  String get brMapObligations => 'Yükümlülükler';
+
+  @override
+  String get brMapSubscriptions => 'Abonelik ve taksitler';
+
+  @override
+  String get brMapDebts => 'Borçlar';
+
+  @override
+  String get brMapPantry => 'Kiler';
+
+  @override
+  String get brMapShopping => 'Alışveriş listesi';
+
+  @override
+  String get brMapPharmacy => 'Aile eczanesi';
+
+  @override
+  String get brMapMaintenance => 'Bakım';
+
+  @override
+  String brPerMonth(String amount) {
+    return '$amount/ay';
+  }
+
+  @override
+  String brAskMore(String label) {
+    return '$label hakkında daha fazla anlat';
+  }
+
+  @override
+  String get brLegendSolid => 'Rakamlara dayanan bağlantı';
+
+  @override
+  String get brLegendDashed => 'Henüz hesaplanmıyor';
+
+  @override
+  String get brLegendLive => 'Zad’ın burada güncel bir tespiti var';
+
+  @override
+  String get brReserved => 'Ayrılan';
+
+  @override
+  String get brAvailable => 'Kullanılabilir';
+
+  @override
+  String get brNoItemsHere => 'Burada henüz bir şey yok';
+
+  @override
+  String get brOpenScreen => 'Ekranı aç';
+
+  @override
+  String get brVaultSubject => 'Zad ağı — Obsidian';
+
+  @override
+  String get brVaultShare => 'Zad ağını dışa aktar';
+
+  @override
+  String get brGraphTitle => 'Zad ağı';
+
+  @override
+  String get brExportObsidian => 'Obsidian’a aktar';
+
+  @override
+  String get brExportFailed => 'Dosyalar hazırlanamadı. Tekrar deneyin.';
+
+  @override
+  String get brGraphEmptyTitle => 'Henüz ağ yok';
+
+  @override
+  String get brGraphEmptyBody => 'Zad’a kişilerinizden, yerlerinizden ve eşyalarınızdan bahsettikçe burada görünüp birbirine bağlanırlar.';
+
+  @override
+  String get brGraphFailed => 'Ağ yüklenemedi';
+
+  @override
+  String get brCheckNet => 'Bağlantınızı kontrol edip tekrar deneyin.';
+
+  @override
+  String brGraphSemantics(int count) {
+    return '$count öğeli ağ — aşağıdaki listede aynıları var';
+  }
+
+  @override
+  String get brProfileTitle => 'Zad sizi nasıl tanıyor';
+
+  @override
+  String get brProfileName => 'Size nasıl hitap edeyim?';
+
+  @override
+  String get brProfileRole => 'Evdeki rolünüz';
+
+  @override
+  String get brProfileAge => 'Yaş';
+
+  @override
+  String get brProfileJob => 'İşiniz';
+
+  @override
+  String get brProfilePayDay => 'Ayın kaçında maaş alıyorsunuz?';
+
+  @override
+  String get brProfilePayEvery => 'Ne sıklıkla maaş alıyorsunuz';
+
+  @override
+  String get brProfileHousehold => 'Evdeki kişi sayısı';
+
+  @override
+  String get brProfileKids => 'Çocuk sayısı';
+
+  @override
+  String get brProfileCity => 'Şehir';
+
+  @override
+  String get brProfileDialect => 'Lehçe';
+
+  @override
+  String get brProfileVoice => 'Zad’ın sesi';
+
+  @override
+  String get brStaffPantry => 'Kiler sorumlusu';
+
+  @override
+  String get brStaffNurse => 'Hemşire';
+
+  @override
+  String get brStaffAccountant => 'Muhasebeci';
+
+  @override
+  String get brStaffSecretary => 'Aile sekreteri';
+
+  @override
+  String get brStaffHome => 'Ev sorumlusu';
+
+  @override
+  String get brStaffResearcher => 'Araştırmacı';
+
+  @override
+  String get brStaffCoach => 'Kurulum koçu';
+
+  @override
+  String get brStaffIntro => 'Ekip her sabah evinizi kontrol eder — kiler, eczane, para, aile ve ayarlar — ve dikkat isteyenleri Zad’a bildirir.';
+
+  @override
+  String get brStaffEmptyTitle => 'Ekip bildirmeye değer bir şey bulmadı';
+
+  @override
+  String get brStaffEmptyBody => 'Sıradaki tur sabah — bir şey bulurlarsa burada görünür.';
+
+  @override
+  String get brStaffFailed => 'Ekibin notları yüklenemedi';
+
+  @override
+  String get brPullRetry => 'Tekrar denemek için aşağı çekin.';
+
+  @override
+  String brUndoAsk(String action) {
+    return '“$action” geri alınsın mı?';
+  }
+
+  @override
+  String get brUndoBody => 'Zad bunu değişiklikten önceki haline döndürecek. Bu geri alma sonradan iptal edilemez.';
+
+  @override
+  String brUndoDone(String action) {
+    return '“$action” geri alındı';
+  }
+
+  @override
+  String get brLogFailed => 'Kayıt yüklenemedi';
+
+  @override
+  String get brLogEmpty => 'Henüz değişiklik yok';
+
+  @override
+  String get brLogEmptyBody => 'Zad’ın sizin için kaydettiği ya da değiştirdiği her şey burada görünür.';
+
+  @override
+  String get brApplied => 'Uygulandı';
+
+  @override
+  String get brReverted => 'Geri alındı';
+
+  @override
+  String get brRejected => 'Reddedildi';
+
+  @override
+  String get brWhyTitle => 'Son değişiklikler';
+
+  @override
+  String get brWhyLine => 'Zad’ın verilerinizdeki otomatik değişiklikleri — ne, ne zaman';
+
+  @override
+  String get brWhyEmpty => 'Henüz kayıtlı otomatik değişiklik yok';
+
+  @override
+  String get brAgoNow => 'Şimdi';
+
+  @override
+  String brAgoMin(int count) {
+    return '$count dk önce';
+  }
+
+  @override
+  String brAgoHour(int count) {
+    return '$count sa önce';
+  }
+
+  @override
+  String brAgoDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün önce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get brPvFemale => 'Kadın';
+
+  @override
+  String get brPvMale => 'Erkek';
+
+  @override
+  String get brPvVoiceBoy => 'Erkek sesi';
+
+  @override
+  String get brPvVoiceGirl => 'Kız sesi';
+
+  @override
+  String get brPvFather => 'Baba';
+
+  @override
+  String get brPvMother => 'Anne';
+
+  @override
+  String get brPvHusband => 'Koca';
+
+  @override
+  String get brPvWife => 'Eş (kadın)';
+
+  @override
+  String get brPvSon => 'Oğul';
+
+  @override
+  String get brPvDaughter => 'Kız çocuk';
+
+  @override
+  String get brPvSingle => 'Yalnız yaşıyorum';
+
+  @override
+  String get brPvStudent => 'Öğrenci';
+
+  @override
+  String get brPvGrandparent => 'Büyükanne/büyükbaba';
+
+  @override
+  String get brPvRoleOther => 'Diğer';
+
+  @override
+  String get brPvAgeUnder18 => '18 altı';
+
+  @override
+  String get brPvAge18 => '18–24';
+
+  @override
+  String get brPvAge25 => '25–34';
+
+  @override
+  String get brPvAge35 => '35–44';
+
+  @override
+  String get brPvAge45 => '45–54';
+
+  @override
+  String get brPvAge55 => '55 ve üzeri';
+
+  @override
+  String get brPvWeekly => 'Haftalık';
+
+  @override
+  String get brPvBiweekly => 'İki haftada bir';
+
+  @override
+  String get brPvDaily => 'Günlük';
+
+  @override
+  String get brPvIrregular => 'Düzensiz';
+
+  @override
+  String get brPvMonthly => 'Aylık';
+
+  @override
+  String get brPvChildren => 'Çocuklarım';
+
+  @override
+  String get brPvParents => 'Annem ya da babam';
+
+  @override
+  String get brPvSpouse => 'Eşim';
+
+  @override
+  String get brPvSiblings => 'Kardeşlerim';
+
+  @override
+  String get brPvGrandparents => 'Büyükannem ya da büyükbabam';
+
+  @override
+  String get brPvDialectSA => 'Suudi';
+
+  @override
+  String get brPvDialectGulf => 'Körfez';
+
+  @override
+  String get brPvDialectLevant => 'Levanten';
+
+  @override
+  String get brPvDialectIQ => 'Irak';
+
+  @override
+  String get brPvDialectMA => 'Fas';
+
+  @override
+  String get brPvDialectTN => 'Tunus';
+
+  @override
+  String get brPvDialectDZ => 'Cezayir';
+
+  @override
+  String get brPvDialectLY => 'Libya';
+
+  @override
+  String get brPvDialectSD => 'Sudan';
+
+  @override
+  String get brPvDialectYE => 'Yemen';
+
+  @override
+  String get brPvDialectEG => 'Mısır';
+
+  @override
+  String get kidsSaveFailed => 'Şu an kaydedilemedi. Tekrar dene.';
+
+  @override
+  String get kidsLoadingFamily => 'Aile bilgileri yükleniyor...';
+
+  @override
+  String kidsGreeting(String name) {
+    return 'Merhaba, $name!';
+  }
+
+  @override
+  String get kidsNiceDay => 'Güzel bir gün, daha güzel bir bütçe';
+
+  @override
+  String get kidsChoresTitle => 'Görevlerim';
+
+  @override
+  String get kidsNoChoresToday => 'Şu an görev yok. Günün tadını çıkar!';
+
+  @override
+  String get kidsFamilyMessagesTitle => 'Son aile mesajları';
+
+  @override
+  String get kidsOpenChat => 'Sohbeti aç';
+
+  @override
+  String get kidsNoMessagesYet => 'Henüz mesaj yok';
+
+  @override
+  String get kidsFirstMessageHint => 'Aile sohbetindeki ilk mesaj burada görünecek.';
+
+  @override
+  String get kidsAvailableAllowance => 'Kullanılabilir harçlığın';
+
+  @override
+  String kidsSavingsGoal(String amount) {
+    return 'Birikim hedefi: $amount';
+  }
+
+  @override
+  String kidsSpentOfLimit(String spent, String limit) {
+    return 'Bugün harcanan: $spent / $limit';
+  }
+
+  @override
+  String get kidsAskMoreAllowance => 'Daha fazla harçlığa mı ihtiyacın var?';
+
+  @override
+  String get kidsBadgeThreeChores => '3 görev';
+
+  @override
+  String get kidsBadgeFullWeek => 'Tam bir hafta';
+
+  @override
+  String get kidsBadgeHalfGoal => 'Hedefin yarısı';
+
+  @override
+  String get kidsTasbihaGarden => 'Tesbih bahçesi';
+
+  @override
+  String kidsTreeScore(int score) {
+    return 'Ağacın: $score tesbih';
+  }
+
+  @override
+  String get kidsPlantTree => 'Ağacını dik!';
+
+  @override
+  String get kidsEnterAmount => 'Tutarı yaz';
+
+  @override
+  String get kidsEnterWhatYouWant => 'Ne almak istediğini yaz';
+
+  @override
+  String get kidsRequestMoney => 'Para iste';
+
+  @override
+  String get kidsAllowanceChoice => 'Harçlık';
+
+  @override
+  String get kidsBuyThing => 'Bir şey almak istiyorum';
+
+  @override
+  String get kidsAllowanceHint => 'Onaylanırsa tutar bakiyene eklenir.';
+
+  @override
+  String get kidsPurchaseHint => 'Onaylanırsa tutar bakiyenden düşülür.';
+
+  @override
+  String get kidsWhyLabel => 'Neden? (isteğe bağlı)';
+
+  @override
+  String get kidsWhatToBuyLabel => 'Ne almak istiyorsun?';
+
+  @override
+  String kidsAmountLabel(String currency) {
+    return 'Tutar ($currency)';
+  }
+
+  @override
+  String get kidsWriteYourName => 'Adını yaz';
+
+  @override
+  String get kidsChangePhotoAndName => 'Fotoğrafını ve adını değiştir';
+
+  @override
+  String get kidsYourName => 'Adın';
+
+  @override
+  String get kidsPinMinDigits => 'En az 4 rakam gir';
+
+  @override
+  String get kidsPinWrong => 'PIN yanlış, tekrar dene';
+
+  @override
+  String get kidsPinMismatch => 'İki PIN eşleşmiyor, baştan başla';
+
+  @override
+  String get kidsExitNeedsParent => 'Çocuk modundan çıkmak için bir ebeveynin PIN\'i gerekir. Annene ya da babana açmasını iste.';
+
+  @override
+  String get kidsPinVerifyTitle => 'Çocuk modu PIN\'i';
+
+  @override
+  String get kidsPinSetupTitle => 'Çocuk modundan çıkmak için bir PIN belirle';
+
+  @override
+  String get kidsPinConfirmTitle => 'PIN\'i onayla';
+
+  @override
+  String get kidsPinNeededEachTime => 'Bu cihazda çocuk modundan çıkmak istediğin her seferde buna ihtiyacın olacak';
+
+  @override
+  String get kidsWaitAndRetry => 'Bir saniye bekleyip tekrar dene';
+
+  @override
+  String get settingsLimitUnset => 'Henüz belirlenmedi';
+
+  @override
+  String get settingsMonthlyLimitTitle => 'Aylık limit';
+
+  @override
+  String get settingsSalaryDayTitle => 'Maaş günü';
+
+  @override
+  String get settingsUiSoundsTitle => 'Arayüz sesleri';
+
+  @override
+  String get settingsUiSoundsSubtitle => 'Bir harcama kaydettiğinde, fiş taradığında veya bir hedefe ulaştığında kısa bir ses';
+
+  @override
+  String get settingsPendingOne => 'Telefonunda kaydedilmiş, henüz gönderilmemiş bir değişiklik var. Çevrimiçi olunca kendiliğinden gidecek.';
+
+  @override
+  String settingsPendingMany(int count) {
+    return 'Telefonunda kaydedilmiş, henüz gönderilmemiş $count değişiklik var. Çevrimiçi olunca kendiliğinden gidecek.';
+  }
+
+  @override
+  String get settingsNotificationsTitle => 'Bildirimleri okumaya izin ver';
+
+  @override
+  String get settingsCheckAgain => 'Tekrar kontrol et';
+
+  @override
+  String get settingsBankNotGranted => 'İzin verilmedi — Zad banka mesajlarını göremiyor';
+
+  @override
+  String get settingsBankStalled => 'Yeniden açılması gerekiyor — iki gündür bildirim gelmedi';
+
+  @override
+  String get settingsBankFlowing => 'Çalışıyor, mesajlar geliyor';
+
+  @override
+  String get settingsBankReassure => 'Zad bildirimi yalnızca harcamayı kaydetmek için okur — mesaj göndermez ve hiçbir şey yazmaz.';
+
+  @override
+  String get settingsOpenSystemSettings => 'Sistem ayarlarını aç';
+
+  @override
+  String get settingsEnableStepByStep => 'Adım adım etkinleştir';
+
+  @override
+  String get settingsSalaryDayPrompt => 'Maaşın ne zaman yatıyor?';
+
+  @override
+  String get settingsCycleExplainer => 'Zad, dönemi bu günden başlayıp bir sonraki ayın bir önceki gününe kadar sayar — takvim ayının ilk gününden değil.';
+
+  @override
+  String get settingsFromMonthStart => 'Ayın 1\'inden';
+
+  @override
+  String get settingsCalendarUnset => 'Ayın 1\'inden (henüz belirlenmedi)';
+
+  @override
+  String settingsDayN(int day) {
+    return '$day. gün';
+  }
+
+  @override
+  String settingsDayOfMonth(int day) {
+    return 'Her ayın $day. günü';
+  }
+
+  @override
+  String get settingsShortMonthNote => 'Kısa aylarda son gün baz alınır';
+
+  @override
+  String get limitEditBalanceLine => 'Mevcut bakiyeni yaz, Zad ona göre çalışır: her gelir artırır, her gider azaltır.';
+
+  @override
+  String get limitFinalWord => 'Bu sayı senin son sözün. Zad yanlış hesapladıysa buradan düzelt, ona göre devam etsin.';
+
+  @override
+  String get limitSavedLocally => 'Hemen telefonuna kaydedilir ve çevrimiçi olunca gönderilir.';
+
+  @override
+  String get limitSavedNotSynced => 'Telefonuna kaydedildi ama henüz sunucuya ulaşmadı. Tekrar deneyeceğiz.';
+
+  @override
+  String get limitStartLogging => 'İlk harcamanı kaydederek başla: faturanın fotoğrafını çek ya da Zad\'a sor';
+
+  @override
+  String get limitEditCategory => 'Kategoriyi düzenle';
+
+  @override
+  String limitRemainingCommitted(String balance, String currency, String committed) {
+    return 'Kalan $balance $currency · ayrılan $committed $currency';
+  }
+
+  @override
+  String limitAvailable(String amount, String currency) {
+    return 'Kullanılabilir: $amount $currency';
+  }
+
+  @override
+  String get balNoBudget => 'Bütçeni henüz belirlemedin';
+
+  @override
+  String balAvailableDays(String amount, String currency, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$amount $currency kullanılabilir, $n gün kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get balSpentPeriod => 'Bu dönem harcanan';
+
+  @override
+  String get balAskBudget => 'Aylık bütçeni söyle, sana her gün ne kadarın olduğunu söyleyeyim.';
+
+  @override
+  String get balThisMonth => 'Bu ay kullanılabilir';
+
+  @override
+  String get balThisCycle => 'Bu maaş döneminde kullanılabilir';
+
+  @override
+  String balSpent(String amount, String currency) {
+    return 'Harcanan $amount $currency';
+  }
+
+  @override
+  String balReserved(String amount, String currency) {
+    return 'Ayrılan $amount $currency';
+  }
+
+  @override
+  String get balQuick => 'Hızlı gider';
+
+  @override
+  String get balEditBudget => 'Bütçeyi düzenle';
+
+  @override
+  String balOnPace(int n) {
+    return 'Bütçeye uygun gidiyor, dönemin %$n kadarı geçti';
+  }
+
+  @override
+  String get balAhead => 'Harcama günlerden hızlı';
+
+  @override
+  String get priceSent => 'Fiyat kaydedildi. Katkın için teşekkürler!';
+
+  @override
+  String get priceTitle => 'Fiyatı bildir';
+
+  @override
+  String get priceIntro => 'Güncel piyasa fiyatlarına katkıda bulun. Ailelerin verisi tahminleri iyileştirir.';
+
+  @override
+  String get priceItem => 'Ürün adı';
+
+  @override
+  String get priceItemHint => 'Örneğin: ekmek, süt, yumurta';
+
+  @override
+  String get priceErrItem => 'Ürün adını yaz';
+
+  @override
+  String get priceErrLong => 'Ad çok uzun';
+
+  @override
+  String get priceCategory => 'Kategori';
+
+  @override
+  String priceCat(String cat) {
+    String _temp0 = intl.Intl.selectLogic(
+      cat,
+      {
+        'bread': 'Ekmek ve unlu mamul',
+        'milk': 'Süt ve süt ürünleri',
+        'eggs': 'Yumurta',
+        'oil': 'Yağ',
+        'vegetables': 'Sebze',
+        'fruits': 'Meyve',
+        'other': 'Genel',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pricePrice => 'Fiyat';
+
+  @override
+  String get pricePriceHint => 'Örneğin: 15.50';
+
+  @override
+  String get priceErrNone => 'Fiyatı yaz';
+
+  @override
+  String get priceErrHigh => 'Bu sayı çok yüksek';
+
+  @override
+  String get priceArea => 'Bölge';
+
+  @override
+  String get priceStore => 'Mağaza adı (isteğe bağlı)';
+
+  @override
+  String get priceSend => 'Fiyatı gönder';
+
+  @override
+  String get compNone => 'Yok';
+
+  @override
+  String get compAccBow => 'Fiyonk';
+
+  @override
+  String get compAccGlasses => 'Gözlük';
+
+  @override
+  String get compAccFlower => 'Çiçek';
+
+  @override
+  String get compItemSunglasses => 'Güneş gözlüğü';
+
+  @override
+  String get compItemWinterHat => 'Kış şapkası';
+
+  @override
+  String get compItemChefHat => 'Aşçı şapkası';
+
+  @override
+  String get compItemShemagh => 'Şemağ';
+
+  @override
+  String get compItemGradCap => 'Mezuniyet kepi';
+
+  @override
+  String get compItemMorning => 'Sabah';
+
+  @override
+  String get compItemNight => 'Gece';
+
+  @override
+  String get compItemGarden => 'Bahçe';
+
+  @override
+  String get compItemKitchen => 'Mutfak';
+
+  @override
+  String get compItemStars => 'Yıldızlı gökyüzü';
+
+  @override
+  String get compItemShilla => 'Arkadaşlar';
+
+  @override
+  String compOpenLevel(int n) {
+    return '$n. seviyede açılır';
+  }
+
+  @override
+  String compOpenInvite(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n arkadaşın kaydolunca açılır',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get compOpenPlus => 'Plus planıyla hediye';
+
+  @override
+  String get compOpenRamadan => 'Yalnızca Ramazan\'da';
+
+  @override
+  String get compOpenEid => 'Yalnızca bayramda';
+
+  @override
+  String get compLineZado => 'Merhaba! Ben Zado, evle ilgili her şeyde yanındayım.';
+
+  @override
+  String get compLineBasbous => 'Bugün tasarruf ettik mi? O zaman bir dilim revaniyi hak ettik.';
+
+  @override
+  String get compLineFella => 'Her şey yerli yerinde kayıtlıyken ev yasemin kokar.';
+
+  @override
+  String get compLineFelfool => 'Hadi şampiyon! Haftanın görevi: 100 biriktir ve kazan.';
+
+  @override
+  String get compLineMishmish => 'Buzdolabı dolu, ev sıcak mı? O zaman mutluyum.';
+
+  @override
+  String get compLineToota => 'Gel, bu ayın planını birlikte çizelim.';
+
+  @override
+  String get compLineFanoos => 'Hayırlı Ramazanlar! Sahur listeni hazırladım.';
+
+  @override
+  String get compLineMaamoul => 'Bayramın mübarek olsun! Bayram harçlığı kaydedildi mi?';
+
+  @override
+  String compInviteText(String code) {
+    return 'Zad\'ı dene — evinin parasını düzenler, seninle büyüyen bir yol arkadaşın olur.\n\nKaydolurken arkadaşının kodunu yaz: $code\nİlk harcamanı kaydedince 100 tohum hediye alırsın.';
+  }
+
+  @override
+  String petDreamTalked(String what) {
+    return 'Rüyamda “$what” bana dünü anlattı… ona ihtiyacın olduğunu anladım';
+  }
+
+  @override
+  String petDreamMarket(String what) {
+    return 'Rüyamda büyük bir çarşıdaydım, her dükkânın adı “$what” idi. Dün onun günüydü';
+  }
+
+  @override
+  String petDreamChase(String what) {
+    return 'Rüyamda “$what” beni kovalıyordu';
+  }
+
+  @override
+  String petDreamPlay(String what) {
+    return 'Rüyamda “$what” ile oynuyordum. Dünün en büyüğü oydu';
+  }
+
+  @override
+  String petWeekDoneGrown(int n) {
+    return 'Bu hafta 7 günün $n günü… bu ev yolunu biliyor';
+  }
+
+  @override
+  String petWeekDoneYoung(int n) {
+    return 'Bu hafta $n gün! Sevinçten büyüdüm';
+  }
+
+  @override
+  String petWeekSomeGrown(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Bu hafta $n gün kaydettik. Adım adım varıyoruz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String petWeekSomeYoung(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Birlikte $n gün kaydettik! Devam mı?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get petWeekNewGrown => 'Yeni hafta, temiz sayfa. İstediğinde buradayım';
+
+  @override
+  String get petWeekNewYoung => 'Yeni hafta! “Gider kaydet” oyununu oynayalım mı?';
+
+  @override
+  String camSumAdded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n yeni ürün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String camSumTopped(int n) {
+    return '$n miktar güncellendi';
+  }
+
+  @override
+  String camSumTicked(int n) {
+    return '$n ürün listeden çıktı';
+  }
+
+  @override
+  String get camSumNone => 'değişiklik yok';
+
+  @override
+  String get camSumOffline => 'ürünler internet gelince kilere girecek';
+
+  @override
+  String get camReceiptName => 'Fiş';
+
+  @override
+  String get camPharmacyName => 'Eczane';
 }
