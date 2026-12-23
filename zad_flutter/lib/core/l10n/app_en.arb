@@ -8366,5 +8366,32 @@
         "type": "String"
       }
     }
-  }
+  },
+  "achFirstStepName": "First step",
+  "achFirstStepDesc": "Add your first price",
+  "achRisingStarName": "Rising star",
+  "achRisingStarDesc": "Add 10 prices",
+  "achMarketAnalystName": "Market analyst",
+  "achMarketAnalystDesc": "Add 50 prices",
+  "achExpertReporterName": "Expert reporter",
+  "achExpertReporterDesc": "Add 100 prices",
+  "achOnFireName": "A week in a row",
+  "achOnFireDesc": "Contribute 7 days in a row",
+  "achConsistencyName": "Patience and persistence",
+  "achConsistencyDesc": "Reach 500 points",
+  "achFirstTransactionName": "First transaction",
+  "achFirstTransactionDesc": "Record your first transaction",
+  "achFirstReceiptName": "First receipt",
+  "achFirstReceiptDesc": "Snap your first receipt",
+  "achStreak7Name": "7-day streak",
+  "achStreak7Desc": "Keep your streak for 7 days",
+  "achTasbihTreeName": "Tasbih tree",
+  "achTasbihTreeDesc": "Complete your first 99-tap tasbih tree",
+  "achSaved1000Name": "A thousand saved",
+  "achSaved1000Desc": "Save 1000 towards a goal",
+  "achZadoRun300Name": "Zado Run",
+  "achZadoRun300Desc": "Score 300 in Zado Run",
+  "achProgressContributions": "Contributions: {done}/{total}",
+  "achProgressStreak": "Days in a row: {done}/{total}",
+  "achProgressPoints": "Points: {done}/{total}"
 }

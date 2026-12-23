@@ -6346,5 +6346,32 @@
         "type": "String"
       }
     }
-  }
+  },
+  "achFirstStepName": "İlk adım",
+  "achFirstStepDesc": "İlk fiyatını ekle",
+  "achRisingStarName": "Yükselen yıldız",
+  "achRisingStarDesc": "10 fiyat ekle",
+  "achMarketAnalystName": "Piyasa analisti",
+  "achMarketAnalystDesc": "50 fiyat ekle",
+  "achExpertReporterName": "Uzman muhabir",
+  "achExpertReporterDesc": "100 fiyat ekle",
+  "achOnFireName": "Aralıksız bir hafta",
+  "achOnFireDesc": "7 gün üst üste katkı yap",
+  "achConsistencyName": "Sabır ve azim",
+  "achConsistencyDesc": "Toplam 500 puana ulaş",
+  "achFirstTransactionName": "İlk işlem",
+  "achFirstTransactionDesc": "İlk işlemini kaydet",
+  "achFirstReceiptName": "İlk fiş",
+  "achFirstReceiptDesc": "İlk fişinin fotoğrafını çek",
+  "achStreak7Name": "7 günlük seri",
+  "achStreak7Desc": "Serini 7 gün koru",
+  "achTasbihTreeName": "Tesbih ağacı",
+  "achTasbihTreeDesc": "99 dokunuşluk ilk tesbih ağacını tamamla",
+  "achSaved1000Name": "Bin birikti",
+  "achSaved1000Desc": "Bir hedefte 1000 biriktir",
+  "achZadoRun300Name": "Zado Run",
+  "achZadoRun300Desc": "Zado Run'da 300 puan topla",
+  "achProgressContributions": "Katkılar: {done}/{total}",
+  "achProgressStreak": "Üst üste gün: {done}/{total}",
+  "achProgressPoints": "Puan: {done}/{total}"
 }

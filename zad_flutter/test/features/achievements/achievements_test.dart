@@ -26,7 +26,7 @@ void main() {
     expect(views.where((v) => v.unlocked), isEmpty);
     expect(stats.totalPoints, 0);
     expect(stats.level, 1);
-    expect(stats.nextName, isNotNull);
+    expect(stats.next, isNotNull);
   });
 
   test('a server row still counts', () {

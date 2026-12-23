@@ -9,6 +9,8 @@
 /// customer contributed (found 2026-10-01: 0 rows ever).
 library;
 
+import 'package:zad/core/l10n/l10n.dart';
+
 /// What unlocks an achievement.
 enum AchievementCondition {
   /// Prices contributed.
@@ -29,8 +31,6 @@ enum AchievementCondition {
 /// `tool/make_badge_lottie.py`; `icon` is what shows if it cannot load.
 typedef AchievementDef = ({
   String id,
-  String name,
-  String description,
   String icon,
   String lottieAsset,
   int points,
@@ -42,8 +42,6 @@ typedef AchievementDef = ({
 const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   (
     id: 'first_step',
-    name: 'الخطوة الأولى',
-    description: 'أضف سعرك الأول',
     icon: '🌟',
     lottieAsset: 'assets/lottie/badges/badge_first_step.json',
     points: 10,
@@ -52,8 +50,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'rising_star',
-    name: 'نجم صاعد',
-    description: 'أضف 10 أسعار',
     icon: '⭐',
     lottieAsset: 'assets/lottie/badges/badge_rising_star.json',
     points: 50,
@@ -62,8 +58,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'market_analyst',
-    name: 'محلل أسواق',
-    description: 'أضف 50 سعر',
     icon: '📊',
     lottieAsset: 'assets/lottie/badges/badge_market_analyst.json',
     points: 200,
@@ -72,8 +66,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'expert_reporter',
-    name: 'خبير التقارير',
-    description: 'أضف 100 سعر',
     icon: '🏆',
     lottieAsset: 'assets/lottie/badges/badge_expert_reporter.json',
     points: 500,
@@ -82,8 +74,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'on_fire',
-    name: 'أسبوع متتالي',
-    description: 'ساهم 7 أيام متتالية',
     icon: '🔥',
     lottieAsset: 'assets/lottie/badges/badge_on_fire.json',
     points: 100,
@@ -92,8 +82,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'consistency',
-    name: 'الصبر والمثابرة',
-    description: 'مجموع 500 نقطة',
     icon: '💪',
     lottieAsset: 'assets/lottie/badges/badge_consistency.json',
     points: 150,
@@ -102,8 +90,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'first_transaction',
-    name: 'أول معاملة',
-    description: 'سجّل أول معاملة ليك',
     icon: '🌟',
     lottieAsset: 'assets/lottie/badges/badge_first_transaction.json',
     points: 10,
@@ -112,8 +98,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'first_receipt',
-    name: 'أول فاتورة',
-    description: 'صوّر أول فاتورة',
     icon: '📊',
     lottieAsset: 'assets/lottie/badges/badge_first_receipt.json',
     points: 20,
@@ -122,8 +106,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'streak_7',
-    name: 'سلسلة ٧ أيام',
-    description: 'حافظ على سلسلتك ٧ أيام',
     icon: '🔥',
     lottieAsset: 'assets/lottie/badges/badge_streak_7.json',
     points: 100,
@@ -132,8 +114,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'tasbih_tree',
-    name: 'شجرة التسبيح',
-    description: 'كمّل أول شجرة تسبيح ٩٩ ضغطة',
     icon: '🏆',
     lottieAsset: 'assets/lottie/badges/badge_tasbih_tree.json',
     points: 30,
@@ -142,8 +122,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'saved_1000',
-    name: 'ألف متوفرة',
-    description: 'وفّر ١٠٠٠ في هدف',
     icon: '💪',
     lottieAsset: 'assets/lottie/badges/badge_saved_1000.json',
     points: 100,
@@ -152,8 +130,6 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
   ),
   (
     id: 'zado_run_300',
-    name: 'زادو ران',
-    description: 'اجمع ٣٠٠ في زادو ران',
     icon: '⭐',
     lottieAsset: 'assets/lottie/badges/badge_zado_run_300.json',
     points: 50,
@@ -161,6 +137,57 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
     threshold: 0,
   ),
 ];
+
+/// The badge's name as the customer reads it.
+String achievementName(String id, ZadL10n l) => switch (id) {
+  'first_step' => l.achFirstStepName,
+  'rising_star' => l.achRisingStarName,
+  'market_analyst' => l.achMarketAnalystName,
+  'expert_reporter' => l.achExpertReporterName,
+  'on_fire' => l.achOnFireName,
+  'consistency' => l.achConsistencyName,
+  'first_transaction' => l.achFirstTransactionName,
+  'first_receipt' => l.achFirstReceiptName,
+  'streak_7' => l.achStreak7Name,
+  'tasbih_tree' => l.achTasbihTreeName,
+  'saved_1000' => l.achSaved1000Name,
+  'zado_run_300' => l.achZadoRun300Name,
+  _ => id,
+};
+
+/// What earns the badge.
+String achievementDescription(String id, ZadL10n l) => switch (id) {
+  'first_step' => l.achFirstStepDesc,
+  'rising_star' => l.achRisingStarDesc,
+  'market_analyst' => l.achMarketAnalystDesc,
+  'expert_reporter' => l.achExpertReporterDesc,
+  'on_fire' => l.achOnFireDesc,
+  'consistency' => l.achConsistencyDesc,
+  'first_transaction' => l.achFirstTransactionDesc,
+  'first_receipt' => l.achFirstReceiptDesc,
+  'streak_7' => l.achStreak7Desc,
+  'tasbih_tree' => l.achTasbihTreeDesc,
+  'saved_1000' => l.achSaved1000Desc,
+  'zado_run_300' => l.achZadoRun300Desc,
+  _ => '',
+};
+
+/// How far along the next badge is.
+String achievementProgress(AchievementNext next, ZadL10n l) {
+  final (:def, :done) = next;
+  return switch (def.condition) {
+    AchievementCondition.contributionCount => l.achProgressContributions(
+      done,
+      def.threshold,
+    ),
+    AchievementCondition.streak => l.achProgressStreak(done, def.threshold),
+    AchievementCondition.totalScore => l.achProgressPoints(done, def.threshold),
+    AchievementCondition.serverGranted => '',
+  };
+}
+
+/// The closest badge still locked, and what counts towards it so far.
+typedef AchievementNext = ({AchievementDef def, int done});
 
 /// One real `user_achievements` row.
 typedef UnlockedRow = ({String achievementId, int points});
@@ -176,8 +203,7 @@ typedef AchievementStats = ({
   int contributions,
   int streak,
   int unlocked,
-  String? nextName,
-  String? nextProgress,
+  AchievementNext? next,
 });
 
 /// `calculateStreak` from `gamification.ts`, literally: 1 when the last
@@ -229,17 +255,6 @@ int contributionStreak(DateTime? last, DateTime now) {
     if (next == null || d.threshold < next.threshold) next = d;
   }
 
-  final progress = next == null
-      ? null
-      : switch (next.condition) {
-          AchievementCondition.contributionCount =>
-            '$contributions/${next.threshold} مساهمة',
-          AchievementCondition.streak =>
-            '$streak/${next.threshold} أيام متتالية',
-          AchievementCondition.totalScore => '$total/${next.threshold} نقطة',
-          AchievementCondition.serverGranted => '',
-        };
-
   return (
     (
       level: total ~/ 100 + 1,
@@ -247,8 +262,17 @@ int contributionStreak(DateTime? last, DateTime now) {
       contributions: contributions,
       streak: streak,
       unlocked: ids.length,
-      nextName: next?.name,
-      nextProgress: progress,
+      next: next == null
+          ? null
+          : (
+              def: next,
+              done: switch (next.condition) {
+                AchievementCondition.contributionCount => contributions,
+                AchievementCondition.streak => streak,
+                AchievementCondition.totalScore => total,
+                AchievementCondition.serverGranted => 0,
+              },
+            ),
     ),
     <AchievementView>[
       for (final d in kAchievementCatalog)

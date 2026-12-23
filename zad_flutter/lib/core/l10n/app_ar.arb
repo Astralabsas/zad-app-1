@@ -17528,5 +17528,32 @@
         "type": "String"
       }
     }
-  }
+  },
+  "achFirstStepName": "الخطوة الأولى",
+  "achFirstStepDesc": "أضف سعرك الأول",
+  "achRisingStarName": "نجم صاعد",
+  "achRisingStarDesc": "أضف 10 أسعار",
+  "achMarketAnalystName": "محلل أسواق",
+  "achMarketAnalystDesc": "أضف 50 سعر",
+  "achExpertReporterName": "خبير التقارير",
+  "achExpertReporterDesc": "أضف 100 سعر",
+  "achOnFireName": "أسبوع متتالي",
+  "achOnFireDesc": "ساهم 7 أيام متتالية",
+  "achConsistencyName": "الصبر والمثابرة",
+  "achConsistencyDesc": "مجموع 500 نقطة",
+  "achFirstTransactionName": "أول معاملة",
+  "achFirstTransactionDesc": "سجّل أول معاملة ليك",
+  "achFirstReceiptName": "أول فاتورة",
+  "achFirstReceiptDesc": "صوّر أول فاتورة",
+  "achStreak7Name": "سلسلة ٧ أيام",
+  "achStreak7Desc": "حافظ على سلسلتك ٧ أيام",
+  "achTasbihTreeName": "شجرة التسبيح",
+  "achTasbihTreeDesc": "كمّل أول شجرة تسبيح ٩٩ ضغطة",
+  "achSaved1000Name": "ألف متوفرة",
+  "achSaved1000Desc": "وفّر ١٠٠٠ في هدف",
+  "achZadoRun300Name": "زادو ران",
+  "achZadoRun300Desc": "اجمع ٣٠٠ في زادو ران",
+  "achProgressContributions": "{done}/{total} مساهمة",
+  "achProgressStreak": "{done}/{total} أيام متتالية",
+  "achProgressPoints": "{done}/{total} نقطة"
 }
