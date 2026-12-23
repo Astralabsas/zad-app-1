@@ -14,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/edge_client.dart' show newTraceId;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/app_language.dart';
-import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/data/family_life_remote.dart';
@@ -130,19 +129,20 @@ class FamilyLifeView {
   );
 }
 
-/// Kotlin's quick replies, in its order.
-const List<(ZadIconArt, String)> kFamilyQuickReplies = <(ZadIconArt, String)>[
-  (ZadIconArt.heart, 'تمام'),
-  (ZadIconArt.car, 'سأصل قريباً'),
-  (ZadIconArt.cart, 'أضف حليب إلى القائمة'),
-  (ZadIconArt.cart, 'أضف خبز إلى القائمة'),
-  (ZadIconArt.coin, 'أحتاج مصروف'),
-  (ZadIconArt.pot, 'شو رأيكم نطلب أكل؟'),
-  (ZadIconArt.star, 'أحسنتم جميعاً!'),
-  (ZadIconArt.heart, 'شكراً جزيلاً'),
-  (ZadIconArt.sun, 'الله يسعدكم'),
-  (ZadIconArt.beads, 'استمرار في التسبيحة!'),
-];
+/// Kotlin's quick replies, in its order, in the sender's language.
+List<(ZadIconArt, String)> familyQuickReplies(ZadL10n l) =>
+    <(ZadIconArt, String)>[
+      (ZadIconArt.heart, l.flqOk),
+      (ZadIconArt.car, l.flqSoon),
+      (ZadIconArt.cart, l.flqMilk),
+      (ZadIconArt.cart, l.flqBread),
+      (ZadIconArt.coin, l.flqAllowance),
+      (ZadIconArt.pot, l.flqOrderFood),
+      (ZadIconArt.star, l.flqWellDone),
+      (ZadIconArt.heart, l.flqThanks),
+      (ZadIconArt.sun, l.flqBless),
+      (ZadIconArt.beads, l.flqTasbih),
+    ];
 
 /// Holds the family's shared life and changes it.
 class FamilyLifeController extends Notifier<FamilyLifeView> {
@@ -266,10 +266,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       );
     } on Object {
       if (ref.mounted) {
-        state = state.copyWith(
-          isLoading: false,
-          notice: 'مقدرتش أجيب بيانات العيلة. اسحب لتحت نجرب تاني.',
-        );
+        state = state.copyWith(isLoading: false, notice: _l.flLoadFailed);
       }
     }
     if (ref.read(familyControllerProvider).isAdmin) {
@@ -492,24 +489,29 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
         metadata: metadata,
       );
     } on Object {
-      _say('الرسالة ماتبعتتش — اتأكد من النت.');
+      _say(_l.flMessageFailed);
       return false;
     }
     _stopTyping();
     if (type != FamilyMessageType.text) return true;
 
-    final mentionsZad = RegExp('@(Zad|زاد)', caseSensitive: false);
-    final wantsGrocery = RegExp('(أضف|نقص|شراء)');
+    final mentionsZad = RegExp(
+      '@(Zad|زاد)', // l10n: data
+      caseSensitive: false,
+    );
     if (mentionsZad.hasMatch(message)) {
       final clean = message
-          .replaceAll(RegExp(r'@(Zad|زاد)\s*', caseSensitive: false), '')
+          .replaceAll(
+            RegExp(r'@(Zad|زاد)\s*', caseSensitive: false), // l10n: data
+            '',
+          )
           .trim();
-      if (wantsGrocery.hasMatch(clean)) {
+      if (wantsGrocery(clean, toZad: true)) {
         await _groceryFromChat(clean);
       } else {
         await _zadTaskOrQuestion(clean);
       }
-    } else if (wantsGrocery.hasMatch(message)) {
+    } else if (wantsGrocery(message, toZad: false)) {
       await _groceryFromChat(message);
     }
     return true;
@@ -531,26 +533,22 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
   }
 
   Future<void> _groceryFromChat(String raw) async {
-    final name = raw
-        .replaceAll(RegExp('(أضف|نقص|احتاج|شراء|إلى القائمة|للقائمة)'), '')
-        .trim();
+    final name = groceryName(raw);
     if (name.isEmpty) {
-      await _zadSays("الرجاء تحديد اسم العنصر بوضوح. مثال: 'أضف حليب'");
+      await _zadSays(_l.flItemUnclear);
       return;
     }
     final added = await addGrocery(name, quiet: true);
-    await _zadSays(
-      added
-          ? "تم إضافة '$name' إلى قائمة التسوق بنجاح"
-          : "عذراً، حدث خطأ أثناء إضافة '$name'",
-    );
+    await _zadSays(added ? _l.flItemAdded(name) : _l.flItemError(name));
   }
 
   Future<void> _zadTaskOrQuestion(String clean) async {
     final family = _family;
     final me = _me;
     if (family == null || me == null) return;
+    // l10n: data-begin
     final task = RegExp(r'^(?:كلف|مهمة)\s+(.+)').firstMatch(clean);
+    // l10n: data-end
     if (task != null && me.role == FamilyRole.admin) {
       final rest = task.group(1)!.trim();
       final first = rest.split(' ').first;
@@ -562,7 +560,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       if (title.isNotEmpty) {
         final ok = await addChore(assignedTo: assignee.id, title: title);
         if (ok) {
-          await _zadSays("تم إضافة مهمة لـ ${assignee.alias}: '$title'");
+          await _zadSays(_l.flTaskAdded(assignee.alias, title));
         }
         return;
       }
@@ -573,21 +571,22 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
         'family_assistant',
         ref.read(familyControllerProvider).userId,
         <String, dynamic>{
+          // l10n: data-begin
           'message': '${_contextBlock(family, me)}\n\nسؤال العضو: $clean',
+          // l10n: data-end
           'role': me.role.wireName,
         },
       );
       if (ref.mounted) state = state.copyWith(isZadThinking: false);
-      await _zadSays(
-        (answer['text'] as String?) ??
-            'الذكاء الاصطناعي مشغول شوي دلوقتي. جرب تاني بعد لحظات.',
-      );
+      await _zadSays((answer['text'] as String?) ?? _l.flAiBusy);
     } on Object {
       if (ref.mounted) state = state.copyWith(isZadThinking: false);
-      await _zadSays('الذكاء الاصطناعي مشغول شوي دلوقتي. جرب تاني بعد لحظات.');
+      await _zadSays(_l.flAiBusy);
     }
   }
 
+  // Read by the model, not the customer.
+  // l10n: data-begin
   /// Kotlin's `buildFamilyContextBlock`: the family's real figures, fenced,
   /// so the assistant answers from them and cannot be redefined by them.
   String _contextBlock(Family family, FamilyMember me) {
@@ -618,6 +617,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       '=== نهاية البيانات ===',
     ].join('\n');
   }
+  // l10n: data-end
 
   /// A request in the customer's own name: pocket money when [allowance]
   /// (approval adds it to their balance), otherwise a purchase (approval
@@ -628,6 +628,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     bool allowance = false,
   }) {
     final request = moneyRequest(
+      _l,
       what: what,
       amount: amount,
       allowance: allowance,
@@ -649,12 +650,12 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       final result = await _remote.setTwoOkAbove(amount);
       if (result['ok'] == true) return true;
       _say(switch (result['reason']) {
-        'need_two_admins' => zadL10nArabic.twoOkNeedAdmins,
-        'not_an_admin' => zadL10nArabic.twoOkAdminOnly,
-        _ => zadL10nArabic.twoOkFailed,
+        'need_two_admins' => _l.twoOkNeedAdmins,
+        'not_an_admin' => _l.twoOkAdminOnly,
+        _ => _l.twoOkFailed,
       });
     } on Object {
-      _say(zadL10nArabic.twoOkFailed);
+      _say(_l.twoOkFailed);
     }
     return false;
   }
@@ -671,14 +672,14 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       if (result['ok'] != true) {
         _say(
           result['reason'] == 'not_an_admin'
-              ? 'وقفة التفكير للمسؤول بس.'
-              : 'مقدرتش أغيّر وقفة التفكير. جرّب تاني.',
+              ? _l.flPauseAdminOnly
+              : _l.flPauseFailed,
         );
         return null;
       }
       return (result['hours'] as num?)?.toInt() == 24;
     } on Object {
-      _say('مقدرتش أوصل للسيرفر. جرّب تاني.');
+      _say(_l.flServerUnreachable);
       return null;
     }
   }
@@ -689,17 +690,17 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       final result = await _remote.sendAllowance(member.id, amount);
       if (result['ok'] != true) {
         _say(switch (result['reason']) {
-          'not_an_admin' => 'تحويل المصروف للمسؤول بس.',
-          'invalid_input' => 'اكتب مبلغ أكبر من صفر.',
-          _ => 'مقدرتش أحوّل المصروف. جرّب تاني.',
+          'not_an_admin' => _l.flAllowanceAdminOnly,
+          'invalid_input' => _l.flAllowanceAmount,
+          _ => _l.flAllowanceFailed,
         });
         return false;
       }
-      await send('حوّلت لـ${member.alias} مصروف ${_plain(amount)}');
+      await send(_l.flAllowanceSent(member.alias, _plain(amount)));
       unawaited(ref.read(familyControllerProvider.notifier).refresh());
       return true;
     } on Object {
-      _say('مقدرتش أوصل للسيرفر. جرّب تاني.');
+      _say(_l.flServerUnreachable);
       return false;
     }
   }
@@ -727,8 +728,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
   );
 
   /// The SOS call.
-  Future<bool> sendSos() =>
-      send('الرجاء الانتباه، حالة طوارئ!', type: FamilyMessageType.sos);
+  Future<bool> sendSos() => send(_l.flSos, type: FamilyMessageType.sos);
 
   /// «I saw it» on someone's SOS: it stops the escalation to another adult.
   Future<void> ackSos(FamilyMessage sos) async {
@@ -738,12 +738,12 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       final result = await _remote.ackSos(sos.id);
       if (!ref.mounted) return;
       if (result['ok'] != true) {
-        _say(zadL10nArabic.familyChatSosAckFailed);
+        _say(_l.familyChatSosAckFailed);
         return;
       }
       await _readSosAcks(family.id);
     } on Object {
-      _say(zadL10nArabic.familyChatSosAckFailed);
+      _say(_l.familyChatSosAckFailed);
     }
   }
 
@@ -755,28 +755,27 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       final result = await _remote.decideRequest(request.id, approve: approve);
       if (result['ok'] != true) {
         _say(switch (result['reason']) {
-          'not_an_admin' => 'القرار ده للمسؤول بس.',
-          'insufficient_balance' =>
-            'رصيده مايكفيش الطلب ده — حوّله مصروف الأول '
-                'من «حوّل مصروف»، وبعدين وافق.',
-          'needs_second_approval' => zadL10nArabic.twoOkWaiting,
+          'not_an_admin' => _l.flDecideAdminOnly,
+          'insufficient_balance' => _l.flDecideNoBalance,
+          'needs_second_approval' => _l.twoOkWaiting,
           'cooling_off' => coolingOffMessage(
+            _l,
             DateTime.tryParse('${result['ready_at']}'),
             ref.read(nowProvider)(),
           ),
-          _ => 'مقدرتش أسجّل القرار. جرّب تاني.',
+          _ => _l.flDecideFailed,
         });
         return;
       }
       if (result['already'] == true) return;
       await send(
         approve
-            ? 'تمت الموافقة على طلب: ${request.message}'
-            : 'تم رفض طلب: ${request.message}',
+            ? _l.flApproved(request.message)
+            : _l.flRejected(request.message),
       );
       unawaited(ref.read(familyControllerProvider.notifier).refresh());
     } on Object {
-      _say('مقدرتش أوصل للسيرفر. جرّب تاني.');
+      _say(_l.flServerUnreachable);
     }
   }
 
@@ -823,9 +822,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     if (!ref.mounted) return;
     state = state.copyWith(
       messages: before,
-      notice: reason == 'closed'
-          ? 'التصويت اتقفل خلاص.'
-          : 'صوتك ماتسجلش. جرّب تاني.',
+      notice: reason == 'closed' ? _l.flPollClosed : _l.flVoteFailed,
     );
   }
 
@@ -836,12 +833,12 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       if (result['ok'] != true) {
         _say(
           result['reason'] == 'not_allowed'
-              ? 'اللي فتح التصويت أو المسؤول بس يقدر يقفله.'
-              : 'مقدرتش أقفل التصويت. جرّب تاني.',
+              ? _l.flPollCloseForbidden
+              : _l.flPollCloseFailed,
         );
       }
     } on Object {
-      _say('مقدرتش أوصل للسيرفر. جرّب تاني.');
+      _say(_l.flServerUnreachable);
     }
   }
 
@@ -857,7 +854,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       await write();
     } on Object {
       if (!ref.mounted) return;
-      state = state.copyWith(messages: before, notice: 'التعديل ماتحفظش.');
+      state = state.copyWith(messages: before, notice: _l.flEditNotSaved);
     }
   }
 
@@ -887,8 +884,8 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     } on Object catch (e) {
       _say(
         '$e'.contains('only_admins_set_rewards')
-            ? 'المكافأة يحددها المسؤول بس.'
-            : 'المهمة ماتضافتش. جرّب تاني.',
+            ? _l.flRewardAdminOnly
+            : _l.flChoreNotAdded,
       );
       return false;
     }
@@ -898,7 +895,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
   /// locale cannot be read (a test without the app's providers).
   ZadL10n get _l {
     try {
-      return lookupZadL10n(ref.read(appLocaleProvider));
+      return ref.read(zadL10nProvider);
     } on Object {
       return zadL10nArabic;
     }
@@ -1156,20 +1153,20 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
           : await _remote.completeChore(chore.id);
       if (result['ok'] != true) {
         _say(switch (result['reason']) {
-          'not_an_admin' => 'إلغاء إنجاز المهمة للمسؤول بس.',
-          'not_yours' => 'دي مهمة حد تاني.',
-          _ => 'مقدرتش أحدّث المهمة.',
+          'not_an_admin' => _l.flUndoAdminOnly,
+          'not_yours' => _l.flChoreNotYours,
+          _ => _l.flChoreUpdateFailed,
         });
         return;
       }
       final paid = (result['paid'] as num?)?.toDouble() ?? 0;
       if (!chore.isCompleted && paid > 0) {
-        _say('عمل رائع! اتضاف $paid للرصيد.');
+        _say(_l.flChorePaid('$paid'));
       }
       await refresh();
       unawaited(ref.read(familyControllerProvider.notifier).refresh());
     } on Object {
-      _say('مقدرتش أوصل للسيرفر. جرّب تاني.');
+      _say(_l.flServerUnreachable);
     }
   }
 
@@ -1215,7 +1212,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       _showGroceries();
       return true;
     } on Object {
-      if (!quiet) _say('الصنف ماتضافش. جرّب تاني.');
+      if (!quiet) _say(_l.flItemNotAdded);
       return false;
     }
   }
@@ -1231,7 +1228,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       }
       _showGroceries();
     } on Object {
-      if (ref.mounted) state = state.copyWith(notice: 'التعديل ماتحفظش.');
+      if (ref.mounted) state = state.copyWith(notice: _l.flEditNotSaved);
     }
   }
 
@@ -1250,13 +1247,13 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
         weekly: weekly,
       );
       if (row == null) {
-        _say('حدود الصرف يحطها المسؤول بس.');
+        _say(_l.flLimitsAdminOnly);
         return false;
       }
       await ref.read(familyControllerProvider.notifier).refresh();
       return true;
     } on Object {
-      _say('الحدود ماتحفظتش. جرّب تاني.');
+      _say(_l.flLimitsNotSaved);
       return false;
     }
   }
@@ -1284,15 +1281,12 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       final suggestion = GoalSuggestion.fromJson(answer);
       state = suggestion.targetAmount > 0
           ? state.copyWith(isSuggesting: false, suggestion: suggestion)
-          : state.copyWith(
-              isSuggesting: false,
-              notice: 'زاد ماقدرش يقترح هدف دلوقتي. جرّب تاني.',
-            );
+          : state.copyWith(isSuggesting: false, notice: _l.flGoalNoSuggestion);
     } on Object {
       if (ref.mounted) {
         state = state.copyWith(
           isSuggesting: false,
-          notice: 'زاد ماقدرش يقترح هدف دلوقتي. جرّب تاني.',
+          notice: _l.flGoalNoSuggestion,
         );
       }
     }
@@ -1319,7 +1313,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       state = state.copyWith(clearSuggestion: true);
       await refresh();
     } on Object {
-      _say('الهدف ماتحفظش. جرّب تاني.');
+      _say(_l.flGoalNotSaved);
     }
   }
 
@@ -1331,8 +1325,54 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
   }
 }
 
+// What the message asks for, in the three languages the app speaks. Arabic
+// matches anywhere, as Kotlin did; English and Turkish only as a command (the
+// verb first in English, last in Turkish), because «need» and «al» turn up in
+// ordinary talk. Without «@Zad» only add / ekle count.
+final RegExp _arabicGrocery = RegExp('(أضف|نقص|شراء)'); // l10n: data
+final RegExp _addCommand = RegExp(
+  r'^(?:please\s+)?add\s+|\s+ekle[.!]*$',
+  caseSensitive: false,
+);
+final RegExp _zadCommand = RegExp(
+  r'^(?:please\s+)?(?:add|buy|(?:we\s+|i\s+)?need)\s+|'
+  r'\s+(?:ekle|al|lazım)[.!]*$', // l10n: data
+  caseSensitive: false,
+);
+final RegExp _listWords = RegExp(
+  r'\s+(?:to|on)\s+(?:the\s+|our\s+|my\s+)?(?:(?:shopping|grocery)\s+)?list\b|'
+  r'^(?:alışveriş\s+)?listeye\s+', // l10n: data
+  caseSensitive: false,
+);
+
+/// Whether [text] asks for something on the grocery list; [toZad] when it was
+/// addressed to the assistant.
+bool wantsGrocery(String text, {required bool toZad}) =>
+    _arabicGrocery.hasMatch(text) ||
+    (toZad ? _zadCommand : _addCommand).hasMatch(text.trim());
+
+/// The item named in such a message.
+String groceryName(String text) {
+  final t = text.trim();
+  if (_arabicGrocery.hasMatch(t) || !_zadCommand.hasMatch(t)) {
+    return t
+        .replaceAll(
+          RegExp('(أضف|نقص|احتاج|شراء|إلى القائمة|للقائمة)'), // l10n: data
+          '',
+        )
+        .trim();
+  }
+  return t
+      .replaceAll(_listWords, '')
+      .replaceAll(_zadCommand, '')
+      .replaceAll(RegExp(r'[.!]+$'), '')
+      .trim();
+}
+
+// l10n: data-begin
 const String _contextHeader =
     '=== بيانات العائلة الحقيقية (استخدمها في إجابتك، متختلقش أرقام تانية) ===';
+// l10n: data-end
 
 String _plain(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);

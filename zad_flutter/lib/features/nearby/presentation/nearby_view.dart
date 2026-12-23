@@ -112,34 +112,30 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                     LocationAccess.deniedForever => ZadEmptyState(
                       icon: ZadIcons.location,
                       art: ZadArt.icon(ZadIconArt.pin, size: 64),
-                      title: 'الموقع مقفول لزاد',
-                      message:
-                          'افتحه من الإعدادات لو عايز تشوف المحلات اللي '
-                          'حواليك.',
+                      title: context.l10n.nbyBlockedTitle,
+                      message: context.l10n.nbyBlockedBody,
                       tone: ZadEmptyTone.problem,
                       action: TextButton(
                         onPressed: () => unawaited(controller.openSettings()),
-                        child: const Text('افتح الإعدادات'),
+                        child: Text(context.l10n.placesOpenSettings),
                       ),
                     ),
                     LocationAccess.serviceOff => ZadEmptyState(
                       icon: ZadIcons.location,
                       art: ZadArt.icon(ZadIconArt.pin, size: 64),
-                      title: 'الموقع مقفول في الموبايل',
-                      message: 'شغّله، وبعدين دوس «حدّد مكاني».',
+                      title: context.l10n.nbyServiceOffTitle,
+                      message: context.l10n.nbyServiceOffBody,
                       tone: ZadEmptyTone.waiting,
                       action: TextButton(
                         onPressed: () => unawaited(controller.openSettings()),
-                        child: const Text('افتح إعدادات الموقع'),
+                        child: Text(context.l10n.nbyOpenLocationSettings),
                       ),
                     ),
                     _ => ZadEmptyState(
                       icon: ZadIcons.store,
                       art: ZadArt.icon(ZadIconArt.store, size: 64),
-                      title: 'نشوف إيه حواليك؟',
-                      message:
-                          'دوس «حدّد مكاني». بناخد مكانك مرة واحدة وقت ما '
-                          'تدوس، ومش بنتابعك.',
+                      title: context.l10n.nbyStartTitle,
+                      message: context.l10n.nbyStartBody,
                     ),
                   },
                 )
@@ -157,7 +153,7 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                       children: <Widget>[
                         for (final r in kNearbyRadii)
                           ChoiceChip(
-                            label: Text(formatDistance(r)),
+                            label: Text(formatDistance(r, context.l10n)),
                             selected: view.radius == r,
                             onSelected: (_) => controller.setRadius(r),
                           ),
@@ -168,16 +164,18 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                 if (view.error != null || view.noFix)
                   _Note(
                     text: view.noFix
-                        ? 'مقدرتش أحدد مكانك دلوقتي — جرّب تاني بره أو '
-                              'جنب الشباك.'
-                        : 'مقدرتش أجيب المحلات — دي آخر قايمة عندي.',
+                        ? context.l10n.nbyNoFix
+                        : context.l10n.nbyStale,
                   ),
                 ..._group(
-                  'سوبر ماركت',
+                  context.l10n,
+                  context.l10n.nbySupermarkets,
                   markets,
                   view.onList.isEmpty
                       ? null
-                      : 'على قايمتك: ${view.onList.take(3).join('، ')}',
+                      : context.l10n.nbyOnList(
+                          view.onList.take(3).join(context.l10n.memListSep),
+                        ),
                   view.radius,
                 ),
                 if (view.onList.isNotEmpty)
@@ -204,11 +202,14 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                   sliver: SliverToBoxAdapter(child: ZadNativeAd()),
                 ),
                 ..._group(
-                  'صيدليات',
+                  context.l10n,
+                  context.l10n.nbyPharmacies,
                   pharmacies,
                   view.runningOut.isEmpty
                       ? null
-                      : 'هيخلص: ${view.runningOut.take(3).join('، ')}',
+                      : context.l10n.nbyRunningOut(
+                          view.runningOut.take(3).join(context.l10n.memListSep),
+                        ),
                   view.radius,
                 ),
                 SliverPadding(
@@ -227,10 +228,7 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                     ),
                   ),
                 ),
-                const _Note(
-                  text: 'المسافات من خرائط مفتوحة — مش أسعار ولا عروض.',
-                  muted: true,
-                ),
+                _Note(text: context.l10n.nbyDisclaimer, muted: true),
                 const SliverPadding(
                   padding: EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
                   sliver: SliverToBoxAdapter(child: ZadPageEndAd()),
@@ -262,10 +260,10 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                   : const Icon(ZadIcons.location),
               label: Text(
                 view.isLocating
-                    ? 'بحدّد مكانك…'
+                    ? context.l10n.nbyLocating
                     : view.snapshot == null
-                    ? 'حدّد مكاني'
-                    : 'حدّث مكاني',
+                    ? context.l10n.nbyLocate
+                    : context.l10n.nbyRelocate,
               ),
             ),
           ),
@@ -275,6 +273,7 @@ class _NearbyListState extends ConsumerState<NearbyList> {
   }
 
   static List<Widget> _group(
+    ZadL10n l,
     String title,
     List<StoreDistance> stores,
     String? hint,
@@ -299,7 +298,7 @@ class _NearbyListState extends ConsumerState<NearbyList> {
         padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
         sliver: SliverToBoxAdapter(
           child: Text(
-            'مفيش في نطاق ${formatDistance(radius)} — كبّر المسافة.',
+            l.nbyNoneInRange(formatDistance(radius, l)),
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
         ),
@@ -355,7 +354,7 @@ class _StoreCard extends StatelessWidget {
                 Text(store.store.name, style: ZadType.titleSmall),
                 const SizedBox(height: ZadSpacing.xs),
                 Text(
-                  formatDistance(store.metres),
+                  formatDistance(store.metres, context.l10n),
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
                 if (hint case final h?) ...<Widget>[

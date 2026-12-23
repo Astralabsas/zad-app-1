@@ -50,13 +50,14 @@ watcher_pid=$!
 # test on the software GPU.
 timeout --signal=TERM --kill-after=30s 32m flutter drive \
   --no-enable-impeller \
+  --dart-define=ZAD_TOUR_LANG="${ZAD_TOUR_LANG:-ar}" \
   --driver=test_driver/integration_test.dart \
   --target=integration_test/visual_check_test.dart
 code=$?
 echo "flutter drive exit=$code"
 sleep 1
 stop_bg
-grep -ao 'ZAD\(VISITED\|FINDING\|JOURNEY\)|.*' diag/logcat.txt > diag/findings.txt || true
+grep -ao 'ZAD\(VISITED\|FINDING\|JOURNEY\|ARABIC\)|.*' diag/logcat.txt > diag/findings.txt || true
 cat diag/findings.txt
 echo "screenshots: $(ls screenshots | wc -l)"
 pgrep -af qemu-system > /dev/null || echo "emulator process is gone"

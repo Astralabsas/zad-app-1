@@ -8,6 +8,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:zad/core/l10n/l10n.dart';
 
 /// Allowed values, copied from the table's check constraints (read off the
 /// live project 2026-09-21).
@@ -307,68 +308,70 @@ class CustomerProfile {
 /// Display text for the fixed values.
 abstract final class ProfileLabels {
   /// `gender`.
-  static String gender(String v) => v == 'female' ? 'أنثى' : 'ذكر';
+  static String gender(String v, ZadL10n l) =>
+      v == 'female' ? l.brPvFemale : l.brPvMale;
 
   /// `zad_voice`.
-  static String zadVoice(String v) => v == 'male' ? 'صوت ولد' : 'صوت بنت';
+  static String zadVoice(String v, ZadL10n l) =>
+      v == 'male' ? l.brPvVoiceBoy : l.brPvVoiceGirl;
 
   /// `household_role`.
-  static String role(String v) => switch (v) {
-    'father' => 'أب',
-    'mother' => 'أم',
-    'husband' => 'زوج',
-    'wife' => 'زوجة',
-    'son' => 'ابن',
-    'daughter' => 'بنت',
-    'single' => 'عايش لوحدي',
-    'student' => 'طالب',
-    'grandparent' => 'جد/جدة',
-    _ => 'غير كده',
+  static String role(String v, ZadL10n l) => switch (v) {
+    'father' => l.brPvFather,
+    'mother' => l.brPvMother,
+    'husband' => l.brPvHusband,
+    'wife' => l.brPvWife,
+    'son' => l.brPvSon,
+    'daughter' => l.brPvDaughter,
+    'single' => l.brPvSingle,
+    'student' => l.brPvStudent,
+    'grandparent' => l.brPvGrandparent,
+    _ => l.brPvRoleOther,
   };
 
   /// `age_range`.
-  static String age(String v) => switch (v) {
-    'under_18' => 'أقل من ١٨',
-    '18_24' => '١٨–٢٤',
-    '25_34' => '٢٥–٣٤',
-    '35_44' => '٣٥–٤٤',
-    '45_54' => '٤٥–٥٤',
-    _ => '٥٥ وأكبر',
+  static String age(String v, ZadL10n l) => switch (v) {
+    'under_18' => l.brPvAgeUnder18,
+    '18_24' => l.brPvAge18,
+    '25_34' => l.brPvAge25,
+    '35_44' => l.brPvAge35,
+    '45_54' => l.brPvAge45,
+    _ => l.brPvAge55,
   };
 
   /// `pay_frequency`.
-  static String frequency(String v) => switch (v) {
-    'weekly' => 'أسبوعي',
-    'biweekly' => 'كل أسبوعين',
-    'daily' => 'يومي',
-    'irregular' => 'مش ثابت',
-    _ => 'شهري',
+  static String frequency(String v, ZadL10n l) => switch (v) {
+    'weekly' => l.brPvWeekly,
+    'biweekly' => l.brPvBiweekly,
+    'daily' => l.brPvDaily,
+    'irregular' => l.brPvIrregular,
+    _ => l.brPvMonthly,
   };
 
   /// `cares_for`.
-  static String caresFor(String v) => switch (v) {
-    'children' => 'أولادي',
-    'parents' => 'أبويا أو أمي',
-    'spouse' => 'زوجي أو زوجتي',
-    'siblings' => 'إخواتي',
-    'grandparents' => 'جدي أو جدتي',
+  static String caresFor(String v, ZadL10n l) => switch (v) {
+    'children' => l.brPvChildren,
+    'parents' => l.brPvParents,
+    'spouse' => l.brPvSpouse,
+    'siblings' => l.brPvSiblings,
+    'grandparents' => l.brPvGrandparents,
     _ => v,
   };
 
   /// `dialect`.
-  static String dialect(String v) => switch (v) {
-    'SA' => 'سعودي',
-    'GULF' => 'خليجي',
-    'LEVANT' => 'شامي',
-    'IQ' => 'عراقي',
-    'MA' => 'مغربي',
-    'TN' => 'تونسي',
-    'DZ' => 'جزائري',
-    'LY' => 'ليبي',
-    'SD' => 'سوداني',
-    'YE' => 'يمني',
+  static String dialect(String v, ZadL10n l) => switch (v) {
+    'SA' => l.brPvDialectSA,
+    'GULF' => l.brPvDialectGulf,
+    'LEVANT' => l.brPvDialectLevant,
+    'IQ' => l.brPvDialectIQ,
+    'MA' => l.brPvDialectMA,
+    'TN' => l.brPvDialectTN,
+    'DZ' => l.brPvDialectDZ,
+    'LY' => l.brPvDialectLY,
+    'SD' => l.brPvDialectSD,
+    'YE' => l.brPvDialectYE,
     'TR' => 'Türkçe',
     'EN' => 'English',
-    _ => 'مصري',
+    _ => l.brPvDialectEG,
   };
 }

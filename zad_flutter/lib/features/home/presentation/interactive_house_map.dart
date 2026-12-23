@@ -1,4 +1,4 @@
-/// «البيت الحي»: the house as rooms you can enter. Each room shows one short
+/// «البيت الحي»: what each room of the drawn house says and opens. One short
 /// live status line and opens its real section. Draws from providers
 /// defensively so a missing/slow source never blanks the screen.
 library;
@@ -8,24 +8,40 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
-import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/application/home_lead.dart';
 import 'package:zad/features/home/presentation/home_needs.dart';
+import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/companion/application/pet_care_controller.dart';
+import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart'
+    show isChildRoleProvider;
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
-import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
-/// The live house map card + budget card.
+/// The drawn house with its live lines, and the budget card under it where
+/// the page has no money card of its own.
 class InteractiveHouseMap extends ConsumerWidget {
   /// Creates the map.
-  const new({super.key, this.onAsk, this.showBudget = true});
+  const new({
+    super.key,
+    this.onAsk,
+    this.showBudget = true,
+    this.pose = CompanionState.happy,
+    this.header,
+  });
 
   /// "محتاج حاجة؟" action.
   final VoidCallback? onAsk;
@@ -33,69 +49,111 @@ class InteractiveHouseMap extends ConsumerWidget {
   /// False where the page already has its own money card (Today).
   final bool showBudget;
 
+  /// Zado's mood.
+  final CompanionState pose;
+
+  /// Laid over the sky (Today's greeting); the house then has no card frame.
+  final Widget? header;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = zadLookTokens(ref.watch(zadLookProvider));
-    final rooms = _rooms(context, ref);
+    final hour = ref.read(nowProvider)().toLocal().hour;
+    final now = ref.read(nowProvider)();
+    final roster = ref.watch(familyRosterProvider).value;
+    // Alone in the roster is the same as no family.
+    final online = <RosterMember>[
+      for (final m in roster?.members ?? const <RosterMember>[])
+        if (rosterIsOnline(m, now)) m,
+    ];
+    // What Zado would say in each room, filled as the statuses are read.
+    final needs = <String, String>{};
+    final rooms = _rooms(
+      context,
+      ref,
+      online: (roster?.members.length ?? 0) < 2 ? null : online.length,
+      needs: needs,
+    );
+    // The same pet as the floating one: its needs show on it, and a tap on
+    // it opens its care. Signed out there is none, and Zado is the helper.
+    final care = ref.watch(petCareProvider);
+    final mood = care == null
+        ? null
+        : petMood(ref, care, ref.watch(petClockProvider)());
+    final house = HouseScene(
+      key: const ValueKey<String>('live-house-map'),
+      rooms: rooms,
+      call: _call(context, ref, rooms, needs),
+      sofa: online,
+      fridge: ref
+          .watch(pantryControllerProvider)
+          .items
+          .where((i) => i.quantity > 0)
+          .length,
+      goLabel: context.l10n.houseNeedGo,
+      sky: HouseSky.at(hour),
+      askLabel: context.l10n.houseMapNeedSomething,
+      onAsk: onAsk,
+      pose: mood != null && mood.isNeed ? mood : pose,
+      onZado: care == null ? null : () => showCompanionCareSheet(context),
+      zadoLabel: care == null ? null : context.l10n.settingsCompanionSection,
+      header: header,
+    );
+    if (!showBudget) return house;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Container(
-          key: const ValueKey<String>('live-house-map'),
-          decoration: BoxDecoration(
-            color: tokens.card,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: tokens.line),
-          ),
-          padding: const EdgeInsets.all(ZadSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      context.l10n.zadLookLiving,
-                      style: ZadType.headlineMedium.copyWith(color: tokens.ink),
-                    ),
-                  ),
-                  _AskButton(
-                    label: context.l10n.houseMapNeedSomething,
-                    onTap: onAsk,
-                    tokens: tokens,
-                  ),
-                ],
-              ),
-              const SizedBox(height: ZadSpacing.sm),
-              LayoutBuilder(
-                builder: (context, c) {
-                  final wide = c.maxWidth >= 360;
-                  final tileW = wide ? (c.maxWidth - 8) / 2 : c.maxWidth;
-                  return Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: <Widget>[
-                      for (final room in rooms)
-                        SizedBox(
-                          width: tileW,
-                          child: _RoomTile(room: room, tokens: tokens),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-        if (showBudget) ...const <Widget>[
-          SizedBox(height: ZadSpacing.md),
-          _LiveBudgetCard(),
-        ],
+        house,
+        const SizedBox(height: ZadSpacing.md),
+        const _LiveBudgetCard(),
       ],
     );
   }
 
-  List<_RoomData> _rooms(BuildContext context, WidgetRef ref) {
+  /// The server's first card leads; with none (offline, error) the first
+  /// local need, most urgent first. `why` is Arabic only.
+  HouseCall? _call(
+    BuildContext context,
+    WidgetRef ref,
+    List<HouseRoom> rooms,
+    Map<String, String> needs,
+  ) {
+    final lead = ref.watch(homeLeadProvider);
+    if (lead == null) {
+      for (final id in const <String>[
+        'health',
+        'kitchen',
+        'shopping',
+        'office',
+      ]) {
+        final line = needs[id];
+        if (line != null) return HouseCall(line: line, room: id);
+      }
+      return null;
+    }
+    final id = kLeadRooms[lead.kind];
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    var line = arabic && lead.why.isNotEmpty ? lead.why : needs[id];
+    if (line == null) {
+      for (final r in rooms) {
+        if (r.id != id) continue;
+        line = r.status == context.l10n.houseMapAllGood
+            ? r.name
+            : '${r.name}: ${r.status}';
+      }
+    }
+    return HouseCall(
+      line: line ?? context.l10n.drawerAppointments,
+      room: id,
+      open: () => ZadScreens.showAppointmentsScreen(context),
+    );
+  }
+
+  List<HouseRoom> _rooms(
+    BuildContext context,
+    WidgetRef ref, {
+    required int? online,
+    required Map<String, String> needs,
+  }) {
     final l = context.l10n;
     final now = ref.read(nowProvider)();
     final ok = l.houseMapAllGood;
@@ -105,6 +163,7 @@ class InteractiveHouseMap extends ConsumerWidget {
       try {
         final shortages = ref.watch(pantryControllerProvider).shortages.length;
         if (shortages > 0) {
+          needs['kitchen'] = l.houseNeedKitchen(shortages);
           return l.houseMapMissing(shortages);
         }
         return ok;
@@ -116,7 +175,10 @@ class InteractiveHouseMap extends ConsumerWidget {
     String shoppingStatus() {
       try {
         final n = ref.watch(homeNeedsProvider).length;
-        if (n > 0) return l.houseMapItems(n);
+        if (n > 0) {
+          needs['shopping'] = l.houseNeedShopping(n);
+          return l.houseMapItems(n);
+        }
         return ok;
       } on Object {
         return loading;
@@ -130,7 +192,10 @@ class InteractiveHouseMap extends ConsumerWidget {
           final state = s.stateAt(now);
           return state.name == 'due' || state.name == 'overdue';
         }).length;
-        if (due > 0) return l.houseMapDoses(due);
+        if (due > 0) {
+          needs['health'] = l.houseNeedDoses(due);
+          return l.houseMapDoses(due);
+        }
         final meds = p.medicines.length;
         return meds > 0 ? l.houseMapNoDoseNow : ok;
       } on Object {
@@ -142,213 +207,91 @@ class InteractiveHouseMap extends ConsumerWidget {
       try {
         final budget = ref.watch(budgetControllerProvider);
         final spendable = budget.spendable;
-        if (spendable == null) return l.houseMapSetBudget;
+        if (spendable == null) {
+          needs['office'] = l.houseNeedBudget;
+          return l.houseMapSetBudget;
+        }
         final fmt = NumberFormat.compact(locale: context.dateLocale);
-        final cur = budget.snapshot?.currency ?? '';
+        final cur = ref.watch(shownCurrencyProvider);
         return '${fmt.format(spendable)} $cur'.trim();
       } on Object {
         return loading;
       }
     }
 
-    String salonStatus() {
-      try {
-        final subs = ref.watch(subscriptionsControllerProvider);
-        final due = subs.active.where((s) {
-          final next = s.nextRenewalFrom(subs.today);
-          if (next == null) return false;
-          return !next.isAfter(subs.today.add(const Duration(days: 7)));
-        }).length;
-        if (due > 0) return l.houseMapRenewals(due);
-        return ok;
-      } on Object {
-        return loading;
-      }
-    }
-
-    String garageStatus() {
-      // Devices provider is not wired in this build; keep the room navigable.
-      return l.houseMapOpenGarage;
-    }
-
-    String gardenStatus() {
-      try {
-        // Family/life area: show simple ok; avoids depending on unstable providers.
-        return ok;
-      } on Object {
-        return loading;
-      }
-    }
+    // Online is all we know; it is not «at home».
+    final salonStatus = switch (online) {
+      null => l.houseMapOpenFamily,
+      0 => l.houseMapNoneOnline,
+      final n => l.houseMapOnline(n),
+    };
 
     void openMoney() =>
         ref.read(shellNavigationProvider.notifier).open(ShellTab.money);
 
-    return <_RoomData>[
-      _RoomData(
+    final office = officeStatus();
+    final health = healthStatus();
+    final kitchen = pantryStatus();
+    final shopping = shoppingStatus();
+
+    return <HouseRoom>[
+      HouseRoom(
         id: 'office',
         name: l.houseMapOffice,
-        status: officeStatus(),
-        icon: Icons.work_outline_rounded,
-        color: const Color(0xFF2E6B4F),
+        status: office,
         onTap: openMoney,
       ),
-      _RoomData(
+      HouseRoom(
         id: 'salon',
         name: l.houseMapLivingRoom,
-        status: salonStatus(),
-        icon: Icons.weekend_outlined,
-        color: const Color(0xFF8A5A2B),
-        onTap: () => ZadScreens.showSubscriptionsScreen(context),
-      ),
-      _RoomData(
-        id: 'health',
-        name: l.houseMapHealth,
-        status: healthStatus(),
-        icon: Icons.favorite_border_rounded,
-        color: const Color(0xFFB24A3C),
-        onTap: () =>
-            ZadScreens.showHouseholdSection(context, HouseholdSection.pharmacy),
-      ),
-      _RoomData(
-        id: 'kitchen',
-        name: l.houseMapKitchen,
-        status: pantryStatus(),
-        icon: Icons.kitchen_outlined,
-        color: const Color(0xFF4C7A3F),
-        onTap: () =>
-            ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
-      ),
-      _RoomData(
-        id: 'shopping',
-        name: l.houseMapShopping,
-        status: shoppingStatus(),
-        icon: Icons.shopping_cart_outlined,
-        color: const Color(0xFF3D6F8F),
-        onTap: () =>
-            ZadScreens.showHouseholdSection(context, HouseholdSection.shopping),
-      ),
-      _RoomData(
-        id: 'garage',
-        name: l.houseMapGarage,
-        status: garageStatus(),
-        icon: Icons.garage_outlined,
-        color: const Color(0xFF6B6B6B),
-        onTap: () =>
-            ZadScreens.showHouseholdSection(context, HouseholdSection.devices),
-      ),
-      _RoomData(
-        id: 'garden',
-        name: l.houseMapGarden,
-        status: gardenStatus(),
-        icon: Icons.yard_outlined,
-        color: const Color(0xFF5A8A3A),
+        status: salonStatus,
         onTap: () =>
             ref.read(shellNavigationProvider.notifier).open(ShellTab.family),
       ),
-    ];
-  }
-}
-
-class _RoomData {
-  const new({
-    required this.id,
-    required this.name,
-    required this.status,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-  final String id;
-  final String name;
-  final String status;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-}
-
-class _RoomTile extends StatelessWidget {
-  const new({required this.room, required this.tokens});
-  final _RoomData room;
-  final ZadLookTokens tokens;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: tokens.soft,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        key: ValueKey<String>('house-room-${room.id}'),
-        borderRadius: BorderRadius.circular(18),
-        onTap: room.onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: room.color.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(room.icon, color: room.color, size: 22),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      room.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ZadType.labelLarge.copyWith(
-                        color: tokens.ink,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      room.status,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ZadType.labelSmall.copyWith(color: tokens.dim),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+      HouseRoom(
+        id: 'health',
+        name: l.houseMapHealth,
+        status: health,
+        onTap: () =>
+            ZadScreens.showHouseholdSection(context, HouseholdSection.pharmacy),
+      ),
+      HouseRoom(
+        id: 'kitchen',
+        name: l.houseMapKitchen,
+        status: kitchen,
+        onTap: () =>
+            ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
+      ),
+      HouseRoom(
+        id: 'shopping',
+        name: l.houseMapShopping,
+        status: shopping,
+        onTap: () =>
+            ZadScreens.showHouseholdSection(context, HouseholdSection.shopping),
+      ),
+      HouseRoom(
+        id: 'garage',
+        name: l.houseMapGarage,
+        status: l.houseMapOpenGarage,
+        onTap: () => ZadScreens.showMaintenanceScreen(context),
+      ),
+      HouseRoom(
+        id: 'garden',
+        name: l.houseMapGarden,
+        status: l.houseMapTasbih,
+        onTap: () => ZadScreens.showTasbihaScreen(context),
+      ),
+      // The attic window: the smart home, for adults as the household chip.
+      if (!ref.watch(isChildRoleProvider))
+        HouseRoom(
+          id: 'attic',
+          name: l.smartHomeTitle,
+          onTap: () => ZadScreens.showHouseholdSection(
+            context,
+            HouseholdSection.devices,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _AskButton extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.onTap,
-    required this.tokens,
-  });
-  final String label;
-  final VoidCallback? onTap;
-  final ZadLookTokens tokens;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton.icon(
-      key: const ValueKey<String>('house-ask'),
-      onPressed: onTap,
-      icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-      style: TextButton.styleFrom(
-        foregroundColor: tokens.onAccent,
-        backgroundColor: tokens.accent,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        shape: const StadiumBorder(),
-      ),
-    );
+    ];
   }
 }
 
@@ -362,7 +305,7 @@ class _LiveBudgetCard extends ConsumerWidget {
     final money = ref.watch(budgetControllerProvider);
     final snap = money.snapshot;
     final spendable = money.spendable;
-    final currency = snap?.currency ?? '';
+    final currency = ref.watch(shownCurrencyProvider);
     final fmt = NumberFormat('#,##0', 'en');
     String n(num? v) => v == null ? '—' : fmt.format(v);
     final left = snap?.daysLeft ?? 0;

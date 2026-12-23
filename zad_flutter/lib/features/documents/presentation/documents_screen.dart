@@ -27,6 +27,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/documents/presentation/documents_scene.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/documents/domain/important_document.dart';
+import 'package:zad/shared/documents/presentation/document_kind_label.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -201,16 +202,20 @@ class _DocumentsState extends ConsumerState<DocumentsScreen> {
 }
 
 /// The colour and words for where a document stands on [today].
-(Color, String) documentStatus(ImportantDocument doc, DateTime today) {
+(Color, String) documentStatus(
+  ZadL10n l,
+  ImportantDocument doc,
+  DateTime today,
+) {
   final left = doc.daysLeft(today);
-  if (left < 0) return (ZadColors.terracottaRust, 'منتهي من ${-left} يوم');
-  if (left == 0) return (ZadColors.terracottaRust, 'بينتهي النهارده');
+  if (left < 0) return (ZadColors.terracottaRust, l.docStatusExpired(-left));
+  if (left == 0) return (ZadColors.terracottaRust, l.docStatusToday);
   final stage = doc.stageOn(today);
   if (stage != null && stage <= 7) {
-    return (ZadColors.terracottaRust, 'خلال $left يوم');
+    return (ZadColors.terracottaRust, l.docStatusIn(left));
   }
-  if (stage != null) return (_warning, 'خلال $left يوم');
-  return (ZadColors.green700, 'ساري');
+  if (stage != null) return (_warning, l.docStatusIn(left));
+  return (ZadColors.green700, l.docStatusValid);
 }
 
 ZadIconArt _art(DocumentKind k) => switch (k) {
@@ -220,8 +225,10 @@ ZadIconArt _art(DocumentKind k) => switch (k) {
   DocumentKind.other => ZadIconArt.folder,
 };
 
-String _name(ImportantDocument d) =>
-    d.holder.isEmpty ? d.title : '${d.title} — ${d.holder}';
+String _name(ZadL10n l, ImportantDocument d) {
+  final title = documentTitle(l, d);
+  return d.holder.isEmpty ? title : '$title — ${d.holder}';
+}
 
 /// The world: the nearest expiry on top, every document one row of a calm
 /// card, add docked in the thumb zone.
@@ -275,8 +282,8 @@ class DocumentsWorld extends StatelessWidget {
         stateLine: nearest == null
             ? l.docsStateEmpty
             : l.docsStateNearest(
-                _name(nearest),
-                documentStatus(nearest, today).$2,
+                _name(l, nearest),
+                documentStatus(l, nearest, today).$2,
               ),
         scene: (loop) => DocumentsWorldScene(loop, urgent: due > 0),
         zado: const ZadWorldZado(left: 30, top: 50, state: CompanionState.idle),
@@ -348,13 +355,13 @@ class DocumentsWorld extends StatelessWidget {
   }
 
   Widget _row(ZadL10n l, ImportantDocument doc) {
-    final (color, status) = documentStatus(doc, today);
+    final (color, status) = documentStatus(l, doc, today);
     return ZadWorldRow(
       leading: ZadWorldTile(
         color: color,
         child: ZadArt.icon(_art(doc.kind), size: 30),
       ),
-      title: _name(doc),
+      title: _name(l, doc),
       subtitle: '${l.docsExpires(doc.expiresOnIso)} · $status',
       stateColor: color,
       onTap: () => onEdit(doc),
@@ -416,7 +423,7 @@ class _DocumentDialogState extends State<_DocumentDialog> {
       initialDate: _expires ?? widget.today.add(const Duration(days: 365)),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100, 12, 31),
-      helpText: 'تاريخ الانتهاء',
+      helpText: context.l10n.docExpiry,
     );
     if (picked != null && mounted) setState(() => _expires = picked);
   }
@@ -444,7 +451,9 @@ class _DocumentDialogState extends State<_DocumentDialog> {
     final expires = _expires;
     return AlertDialog(
       title: Text(
-        widget.doc == null ? 'إضافة مستند' : 'تعديل المستند',
+        widget.doc == null
+            ? context.l10n.docAddTitle
+            : context.l10n.docEditTitle,
         style: ZadType.titleLarge,
       ),
       content: SingleChildScrollView(
@@ -460,7 +469,7 @@ class _DocumentDialogState extends State<_DocumentDialog> {
                   ChoiceChip(
                     selected: _kind == k,
                     onSelected: (_) => setState(() => _kind = k),
-                    label: Text(k.label),
+                    label: Text(documentKindLabel(context.l10n, k)),
                   ),
               ],
             ),
@@ -469,14 +478,20 @@ class _DocumentDialogState extends State<_DocumentDialog> {
               TextField(
                 controller: _label,
                 maxLength: 40,
-                decoration: _deco('اسم المستند', hint: 'كارنيه النادي'),
+                decoration: _deco(
+                  context.l10n.docName,
+                  hint: context.l10n.docNameHint,
+                ),
               ),
             ],
             const SizedBox(height: ZadSpacing.md),
             TextField(
               controller: _holder,
               maxLength: 40,
-              decoration: _deco('لمين؟', hint: 'فاضي لو بتاعك'),
+              decoration: _deco(
+                context.l10n.docWhose,
+                hint: context.l10n.docWhoseHint,
+              ),
             ),
             const SizedBox(height: ZadSpacing.sm),
             OutlinedButton.icon(
@@ -485,7 +500,9 @@ class _DocumentDialogState extends State<_DocumentDialog> {
               ),
               icon: const Icon(Icons.event),
               label: Text(
-                expires == null ? 'تاريخ الانتهاء' : 'بينتهي ${_iso(expires)}',
+                expires == null
+                    ? context.l10n.docExpiry
+                    : context.l10n.docExpiresOn(_iso(expires)),
               ),
               onPressed: () => unawaited(_pickDate()),
             ),
@@ -494,8 +511,8 @@ class _DocumentDialogState extends State<_DocumentDialog> {
                 padding: const EdgeInsets.only(top: ZadSpacing.sm),
                 child: Text(
                   _kind == DocumentKind.other && _label.text.trim().isEmpty
-                      ? 'اكتب اسم المستند واختار تاريخ انتهائه.'
-                      : 'اختار تاريخ الانتهاء.',
+                      ? context.l10n.docMissingBoth
+                      : context.l10n.docMissingDate,
                   style: ZadType.bodySmall.copyWith(
                     color: ZadColors.terracottaRust,
                   ),
@@ -507,12 +524,12 @@ class _DocumentDialogState extends State<_DocumentDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(shape: const StadiumBorder()),
           onPressed: _save,
-          child: const Text('حفظ'),
+          child: Text(context.l10n.commonSave),
         ),
       ],
     );

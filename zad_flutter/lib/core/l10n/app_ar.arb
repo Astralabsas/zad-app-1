@@ -2635,6 +2635,8 @@
   "tourWelcomeBody": "في نص دقيقة هنوريك كل حاجة فين.",
   "tourHomeTitle": "الرئيسية",
   "tourHomeBody": "فلوسك المتاحة، وأهم اللي محتاج يتعمل النهارده.",
+  "tourSceneTitle": "بيتك الحي",
+  "tourSceneBody": "دوس على أي أوضة تدخلها: المطبخ والصيدلية والمخزن. وزادو عايش فيه، أكّله وارعاه.",
   "tourMoneyTitle": "فلوسي",
   "tourMoneyBody": "ميزانيتك ومصاريفك والتزاماتك الشهرية في مكان واحد.",
   "tourMicTitle": "كلّم زاد",
@@ -13406,8 +13408,8 @@
   "psCareDesc": "إشعار واحد لما يجوع أو يعطش، بيتأجّل كل ما تأكّله أو تسقيه — ومش بالليل",
   "psSleepTitle": "زاد يتعلّم مواعيد نومي",
   "psSleepDesc": "من أوقات قفل وفتح الشاشة بالليل، عشان مايبعتش تنبيهات وإنت نايم. ساعة النوم وساعة الصحيان بس اللي بتتحفظ — مش اللحظات نفسها. الجرعات والطوارئ زي ما هي.",
-  "psSoundTitle": "صوت الإشعارات",
-  "psSoundDesc": "اختار من أي صوت إشعار مثبّت على جهازك بدل الصوت الافتراضي",
+  "psSoundTitle": "نغمة المنبّه",
+  "psSoundDesc": "نغمة مواعيد الدوا والسحور، بترن حتى لو الموبايل صامت. باقي الإشعارات صوتها من إعدادات الموبايل.",
   "psSoundDefault": "الصوت الافتراضي",
   "ffLocationDisclosure": "زاد هيعرف لما تدخل أو تخرج من الأماكن اللي {asker} يحددها (زي المدرسة) — حتى والتطبيق مقفول — ويقوله لو خرجت في المواعيد اللي حددها. مش هيتبعت مكانك طول الوقت ولا خط سيرك. هيفضل فيه إشعار ظاهر طول ما المشاركة شغالة، وتقدر توقفها من «عيلتي» في أي وقت. في الخطوة الجاية اختار «السماح طول الوقت».",
   "@ffLocationDisclosure": {
@@ -14974,7 +14976,7 @@
   "acctPrivacy": "الخصوصية والأمان",
   "acctPrivacySub": "ما يعرفه زاد عنك وبياناتك وحذف الحساب",
   "acctKnow": "تعرّف على زاد",
-  "acctKnowSub": "فيديو الشرح والجولة والمساعدة",
+  "acctKnowSub": "فيديو الشرح والجولة",
   "acctSettingsSub": "اللغة والمنطقة وشكل الرئيسية وغيرها",
   "acctGroupGoals": "أهدافي وإنجازاتي",
   "acctGroupAlerts": "التنبيهات",
@@ -15221,6 +15223,10 @@
   "sectionGroupHome": "البيت",
   "sectionGroupCalm": "هدوء",
   "sectionGroupZad": "زاد وحسابي",
+  "sectionBankLink": "ربط البنك",
+  "@sectionBankLink": {
+    "description": "Tile on «كل الأقسام» that opens the bank-reading guide."
+  },
   "pantryStarterShelf": "أو صوّر رف المطبخ",
   "@pantryStarterShelf": {
     "description": "Link on the empty pantry card that opens the shelf photo sheet"
@@ -15413,6 +15419,19 @@
   "calendarDiscloseOff": "تقدر تقفلها في أي وقت، ولما تقفلها زاد بيمسح اللي نسخه.",
   "permCalendarTitle": "مواعيد التقويم",
   "permCalendarWhy": "عشان زاد يفكّرك بمواعيدك وينبّهك لو في ميعادين على بعض.",
+  "houseMapOnline": "{count} متصل دلوقتي",
+  "@houseMapOnline": {"placeholders": {"count": {"type": "int"}}},
+  "houseMapNoneOnline": "مفيش حد متصل",
+  "houseMapOpenFamily": "افتح العيلة",
+  "houseMapTasbih": "سبّح شوية",
+  "houseNeedDoses": "فيه {count} جرعة جه ميعادها",
+  "@houseNeedDoses": {"placeholders": {"count": {"type": "int"}}},
+  "houseNeedKitchen": "المطبخ ناقصه {count}",
+  "@houseNeedKitchen": {"placeholders": {"count": {"type": "int"}}},
+  "houseNeedShopping": "محتاجين نشتري {count}",
+  "@houseNeedShopping": {"placeholders": {"count": {"type": "int"}}},
+  "houseNeedBudget": "حدد ميزانية البيت",
+  "houseNeedGo": "يلا نشوف",
   "houseMapNeedSomething": "محتاج حاجة؟",
   "houseMapAllGood": "كله تمام",
   "houseMapMissing": "{count} ناقص",
@@ -15423,8 +15442,6 @@
   "@houseMapDoses": {"placeholders": {"count": {"type": "int"}}},
   "houseMapNoDoseNow": "مفيش جرعة دلوقتي",
   "houseMapSetBudget": "حدد الميزانية",
-  "houseMapRenewals": "{count} تجديد قريب",
-  "@houseMapRenewals": {"placeholders": {"count": {"type": "int"}}},
   "houseMapOpenGarage": "افتح الجراج",
   "houseMapOffice": "المكتب",
   "houseMapLivingRoom": "الصالة",
@@ -15432,5 +15449,3076 @@
   "houseMapKitchen": "المطبخ",
   "houseMapShopping": "التسوق",
   "houseMapGarage": "الجراج",
-  "houseMapGarden": "الجنينة"
+  "houseMapGarden": "الجنينة",
+  "homeAllZadSections": "كل أقسام زاد",
+  "homeMostUsed": "بتستخدمهم كتير",
+  "learnedConfirm": "صح، سجّلها",
+  "learnedReject": "لأ، غلط",
+  "learnedAnswerFailed": "ماتسجّلش ردك. جرّب تاني.",
+  "familyAskSomeone": "اطلب من حد",
+  "familyAskStarter": "محتاجين لبن، حد يجيبه وهو راجع",
+  "familyRotateCode": "غيّر كود العيلة",
+  "familyRotateCodeBody": "الكود القديم واللينك بتاعه هيبطلوا يشتغلوا. اللي في العيلة دلوقتي مش هيتأثروا.",
+  "familyRotateCodeDone": "الكود اتغيّر. ابعت الجديد من «ادعي».",
+  "familyRotateCodeFailed": "الكود ماتغيّرش. جرّب تاني.",
+  "trashTitle": "المحذوفات",
+  "trashNote": "أي حاجة بتتمسح بتفضل هنا ٣٠ يوم.",
+  "trashEmpty": "مفيش حاجة اتمسحت في آخر ٣٠ يوم.",
+  "trashRestore": "رجّعها",
+  "trashRestored": "رجعت مكانها.",
+  "trashRestoreFailed": "مارجعتش. جرّب تاني.",
+  "trashKind": "{table, select, zad_transactions{حركة فلوس} zad_inventory{صنف من المخزن} zad_pharmacy_items{دوا} zad_shopping_list{صنف من القايمة} zad_subscriptions{اشتراك} zad_debts{دين} zad_obligations{التزام} zad_maintenance_items{صيانة} zad_documents{مستند} zad_appointments{ميعاد} zad_category_budgets{ميزانية فئة} other{حاجة}}",
+  "@trashKind": {"placeholders": {"table": {"type": "String"}}},
+  "weekCardTitle": "أسبوعي مع زاد",
+  "weekLess": "صرفت أقل بـ{pct}٪ من الأسبوع اللي فات",
+  "@weekLess": {"placeholders": {"pct": {"type": "int"}}},
+  "weekMore": "صرفت أكتر بـ{pct}٪ من الأسبوع اللي فات",
+  "@weekMore": {"placeholders": {"pct": {"type": "int"}}},
+  "weekSame": "نفس صرف الأسبوع اللي فات",
+  "weekFirst": "أول أسبوع مع زاد",
+  "weekTop": "أكتر حاجة صرفت عليها: {category}",
+  "@weekTop": {"placeholders": {"category": {"type": "String"}}},
+  "weekShare": "شارك أسبوعك",
+  "houseMoneyTitle": "مين يدفع من فلوس البيت",
+  "houseMoneyNote": "لما حد يخلّص مشوار، اللي هنا بس يقدر يحسبه على فلوس البيت.",
+  "houseMoneySaved": "اتحفظت.",
+  "houseMoneyFailed": "ماتحفظش. جرّب تاني.",
+  "itemPrefTitle": "ماركات بيتك",
+  "itemPrefEmpty": "لسه مفيش. قول لزاد مثلاً: «بنجيب لبن جهينة».",
+  "itemPrefLine": "{kind, select, preferred_brand{{item}: بتجيبوا {brand}} rejected_brand{{item}: مش عايزين {brand}} other{{item}: مرة وعدّت}}",
+  "@itemPrefLine": {"placeholders": {"kind": {"type": "String"}, "item": {"type": "String"}, "brand": {"type": "String"}}},
+  "itemPrefClear": "امسح",
+  "itemPrefCleared": "اتمسحت.",
+  "itemPrefClearFailed": "ماتمسحتش. جرّب تاني.",
+  "txCatGrocery": "البقالة",
+  "@txCatGrocery": {
+    "description": "Shared name: Groceries"
+  },
+  "txCatRestaurants": "المطاعم",
+  "@txCatRestaurants": {
+    "description": "Shared name: Restaurants"
+  },
+  "txCatTransport": "المواصلات",
+  "@txCatTransport": {
+    "description": "Shared name: Transport"
+  },
+  "txCatFuel": "الوقود",
+  "@txCatFuel": {
+    "description": "Shared name: Fuel"
+  },
+  "txCatBills": "الفواتير",
+  "@txCatBills": {
+    "description": "Shared name: Bills"
+  },
+  "txCatSubscriptions": "الاشتراكات",
+  "@txCatSubscriptions": {
+    "description": "Shared name: Subscriptions"
+  },
+  "txCatHealth": "الرعاية الصحية",
+  "@txCatHealth": {
+    "description": "Shared name: Health"
+  },
+  "txCatEducation": "التعليم",
+  "@txCatEducation": {
+    "description": "Shared name: Education"
+  },
+  "txCatFun": "الترفيه",
+  "@txCatFun": {
+    "description": "Shared name: Entertainment"
+  },
+  "txCatClothes": "الملابس",
+  "@txCatClothes": {
+    "description": "Shared name: Clothes"
+  },
+  "txCatInstallments": "الأقساط",
+  "@txCatInstallments": {
+    "description": "Shared name: Installments"
+  },
+  "txCatOther": "أخرى",
+  "@txCatOther": {
+    "description": "Shared name: Other"
+  },
+  "txCatIncome": "دخل",
+  "@txCatIncome": {
+    "description": "Shared name: Income"
+  },
+  "phUnitTablet": "قرص",
+  "@phUnitTablet": {
+    "description": "Shared name: tablet"
+  },
+  "phUnitCapsule": "كبسولة",
+  "@phUnitCapsule": {
+    "description": "Shared name: capsule"
+  },
+  "phUnitMl": "مل",
+  "@phUnitMl": {
+    "description": "Shared name: ml"
+  },
+  "phUnitSpray": "بخاخ",
+  "@phUnitSpray": {
+    "description": "Shared name: spray"
+  },
+  "phUnitDrop": "نقطة",
+  "@phUnitDrop": {
+    "description": "Shared name: drop"
+  },
+  "phUnitCream": "دهان",
+  "@phUnitCream": {
+    "description": "Shared name: cream"
+  },
+  "phUnitSachet": "كيس",
+  "@phUnitSachet": {
+    "description": "Shared name: sachet"
+  },
+  "phUnitAmpoule": "أمبول",
+  "@phUnitAmpoule": {
+    "description": "Shared name: ampoule"
+  },
+  "phUnitBox": "علبة",
+  "@phUnitBox": {
+    "description": "Shared name: box"
+  },
+  "petStageSeed": "بذرة",
+  "@petStageSeed": {
+    "description": "Shared name: Seed"
+  },
+  "petStageSprout": "بُرعم",
+  "@petStageSprout": {
+    "description": "Shared name: Sprout"
+  },
+  "petStageLittle": "صغيّر",
+  "@petStageLittle": {
+    "description": "Shared name: Little one"
+  },
+  "petStageCompanion": "رفيق",
+  "@petStageCompanion": {
+    "description": "Shared name: Companion"
+  },
+  "petStageSage": "حكيم",
+  "@petStageSage": {
+    "description": "Shared name: Sage"
+  },
+  "petStageSeedLine": "لسه في قشرته، وعينيه كبيرة.",
+  "@petStageSeedLine": {
+    "description": "Shared name: Still in its shell, with big eyes."
+  },
+  "petStageSproutLine": "خرج من القشرة وطلع له إيدين.",
+  "@petStageSproutLine": {
+    "description": "Shared name: Out of the shell, with two little hands."
+  },
+  "petStageLittleLine": "طلع له رجلين، وبقى يلبس كل حاجة.",
+  "@petStageLittleLine": {
+    "description": "Shared name: It has feet now and can wear everything."
+  },
+  "petStageCompanionLine": "هالة نور حواليه، وبيرقص لما تفرح.",
+  "@petStageCompanionLine": {
+    "description": "Shared name: A soft light around it, and it dances when you are happy."
+  },
+  "petStageSageLine": "هالة دهب ونجوم بتلف حواليه.",
+  "@petStageSageLine": {
+    "description": "Shared name: A gold halo, with stars circling it."
+  },
+  "petMoodIdle": "هادئ",
+  "@petMoodIdle": {
+    "description": "Shared name: calm"
+  },
+  "petMoodListening": "بيسمع",
+  "@petMoodListening": {
+    "description": "Shared name: listening"
+  },
+  "petMoodFocused": "بيفكر",
+  "@petMoodFocused": {
+    "description": "Shared name: thinking"
+  },
+  "petMoodSpeaking": "بيتكلم",
+  "@petMoodSpeaking": {
+    "description": "Shared name: speaking"
+  },
+  "petMoodHappy": "مبسوط",
+  "@petMoodHappy": {
+    "description": "Shared name: happy"
+  },
+  "petMoodAlert": "تنبيه",
+  "@petMoodAlert": {
+    "description": "Shared name: alert"
+  },
+  "petMoodCelebrating": "بيحتفل",
+  "@petMoodCelebrating": {
+    "description": "Shared name: celebrating"
+  },
+  "petMoodSad": "زعلان",
+  "@petMoodSad": {
+    "description": "Shared name: sad"
+  },
+  "petMoodHungry": "جعان",
+  "@petMoodHungry": {
+    "description": "Shared name: hungry"
+  },
+  "petMoodThirsty": "عطشان",
+  "@petMoodThirsty": {
+    "description": "Shared name: thirsty"
+  },
+  "petMoodSleepy": "نعسان",
+  "@petMoodSleepy": {
+    "description": "Shared name: sleepy"
+  },
+  "petLoggedFull": "اتسجّل ✓ بس أنا شبعان خلاص",
+  "@petLoggedFull": {
+    "description": "Shared name: Saved ✓ but I am already full"
+  },
+  "petLoggedYum": "اتسجّل ✓ يمّ يمّ!",
+  "@petLoggedYum": {
+    "description": "Shared name: Saved ✓ Yum!"
+  },
+  "petCareSemantics": "{name} — {mood}. اضغط علشان تأكّله وتسقيه",
+  "@petCareSemantics": {
+    "description": "Shared name: {name} — {mood}. Tap to feed it and give it water",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "petCareStreak": "{n, plural, =1{يوم رعاية} =2{يومين رعاية} few{{n} أيام رعاية} other{{n} يوم رعاية}}",
+  "@petCareStreak": {
+    "description": "Shared name: {n, plural, =1{1 day of care} other{{n} days of care}}",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "petMeterFood": "الشبع",
+  "@petMeterFood": {
+    "description": "Shared name: Food"
+  },
+  "petMeterWater": "الريّ",
+  "@petMeterWater": {
+    "description": "Shared name: Water"
+  },
+  "petMeterJoy": "السعادة",
+  "@petMeterJoy": {
+    "description": "Shared name: Happiness"
+  },
+  "petPatHint": "اضغط على {name} علشان تدلّعه",
+  "@petPatHint": {
+    "description": "Shared name: Tap {name} to pat it",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petFeed": "أكّله",
+  "@petFeed": {
+    "description": "Shared name: Feed"
+  },
+  "petWater": "اسقيه",
+  "@petWater": {
+    "description": "Shared name: Give water"
+  },
+  "petStudio": "استوديو الرفيق",
+  "@petStudio": {
+    "description": "Shared name: Companion studio"
+  },
+  "petMissedYou": "وحشتني!",
+  "@petMissedYou": {
+    "description": "Shared name: I missed you!"
+  },
+  "petWasAsleep": "{name} كان نايم مستنيك…",
+  "@petWasAsleep": {
+    "description": "Shared name: {name} was asleep, waiting for you…",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petWelcomeSeeds": "جبت لك {n} بذرة هدية رجوعك. يلا نكمّل سوا!",
+  "@petWelcomeSeeds": {
+    "description": "Shared name: I brought you {n} seeds for coming back. Let’s go on together!",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "petGoOn": "يلا نكمّل سوا!",
+  "@petGoOn": {
+    "description": "Shared name: Let’s go on together!"
+  },
+  "petAwayDays": "بقالك {n} أيام مش هنا، فنام تحت البطانية. دوس عليه يصحى.",
+  "@petAwayDays": {
+    "description": "Shared name: You were away {n} days, so it fell asleep under the blanket. Tap it to wake it.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "petTapWake": "دوس عليه يصحى.",
+  "@petTapWake": {
+    "description": "Shared name: Tap it to wake it."
+  },
+  "petLetsGo": "يلا بينا",
+  "@petLetsGo": {
+    "description": "Shared name: Let’s go"
+  },
+  "petWakeUp": "صحّيه",
+  "@petWakeUp": {
+    "description": "Shared name: Wake it"
+  },
+  "petGrew": "{name} كبر! بقى {stage}",
+  "@petGrew": {
+    "description": "Shared name: {name} grew! Now: {stage}",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "petChanging": "{name} بيتحوّل…",
+  "@petChanging": {
+    "description": "Shared name: {name} is changing…",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petLevel": "لفل {n}!",
+  "@petLevel": {
+    "description": "Shared name: Level {n}!",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "petWait": "استنى… فيه حاجة بتحصل!",
+  "@petWait": {
+    "description": "Shared name: Wait… something is happening!"
+  },
+  "petLevelBody": "كل حاجة سجّلتها كبّرت {name}.",
+  "@petLevelBody": {
+    "description": "Shared name: Everything you logged helped {name} grow.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petWow": "يا سلام!",
+  "@petWow": {
+    "description": "Shared name: Wonderful!"
+  },
+  "alarmSetCta": "اظبط منبّه",
+  "alarmLabelTitle": "المنبّه ده لإيه؟",
+  "alarmLabelHint": "مثلاً: صلاة الفجر",
+  "alarmSetDone": "المنبّه اتظبط الساعة {time} في تطبيق الساعة.",
+  "@alarmSetDone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmSetFailed": "ماقدرتش أظبط المنبّه. اظبطه من تطبيق الساعة.",
+  "scanOpenCamera": "افتح الكاميرا",
+  "scanFromGallery": "اختار من الصور",
+  "scanAgain": "صوّر تاني",
+  "scanOtherPhoto": "اختار صورة تانية",
+  "docScanRxUnreadable": "مقدرتش أقرا الروشتة",
+  "docScanTableUnreadable": "مقدرتش أقرا الجدول",
+  "docScanUnreadableHint": "صوّر الورقة كلها قريب، من غير لمعة وفي إضاءة كويسة.",
+  "docScanFailed": "مقدرتش أكمّل",
+  "docScanFailedHint": "النت أو السيرفر — جرب تاني كمان شوية.",
+  "docScanRxTitle": "صوّر الروشتة",
+  "docScanTableTitle": "صوّر جدول الحصص",
+  "docScanRxLine": "هنقل الأدوية والجرعات زي ما هي مكتوبة، وتراجعها قبل ما تدخل الصيدلية بمواعيدها.",
+  "docScanTableLine": "هقرا الأيام والحصص، وتراجعها قبل ما أحفظها — وبالليل أفكّرك بشنطة بكرة.",
+  "docScanReading": "بقرا الورقة…",
+  "docScanRxFound": "لقيت {n} دوا",
+  "@docScanRxFound": {"placeholders": {"n": {"type": "int"}}},
+  "docScanRxNote": "زاد بينقل اللي مكتوب في الروشتة بس — راجع الجرعات والمواعيد مع الصيدلي أو الدكتور.",
+  "docScanRxWho": "الروشتة لمين؟",
+  "docScanRxWhoPrinted": "مكتوب عليها: {name} — فاضي = ليك",
+  "@docScanRxWhoPrinted": {"placeholders": {"name": {"type": "String"}}},
+  "docScanRxWhoEmpty": "فاضي = ليك",
+  "docScanRxSave": "ضيف للصيدلية ({n})",
+  "@docScanRxSave": {"placeholders": {"n": {"type": "int"}}},
+  "docScanTableFound": "جدول {n} أيام",
+  "@docScanTableFound": {"placeholders": {"n": {"type": "int"}}},
+  "docScanTableWho": "الجدول ده لمين؟",
+  "docScanTableClass": "فصل {name}",
+  "@docScanTableClass": {"placeholders": {"name": {"type": "String"}}},
+  "docScanChildName": "اسم الطفل",
+  "docScanNameFirst": "اكتب اسمه الأول",
+  "docScanTableSave": "احفظ جدول {name}",
+  "@docScanTableSave": {"placeholders": {"name": {"type": "String"}}},
+  "docScanRxSaved": "اتضاف {n} دوا للصيدلية بمواعيدهم.",
+  "@docScanRxSaved": {"placeholders": {"n": {"type": "int"}}},
+  "docScanRxNotSaved": "مااتضافش حاجة — راجع الصيدلية وضيف بإيدك.",
+  "docScanTableSaved": "اتحفظ الجدول ({n} حصة) — هفكّرك بشنطة بكرة بالليل.",
+  "@docScanTableSaved": {"placeholders": {"n": {"type": "int"}}},
+  "docScanTableNotSaved": "مااتحفظش الجدول — جرب تاني.",
+  "photoScanNoItems": "مالقيتش أصناف في الصورة",
+  "photoScanBoxUnreadable": "مقدرتش أقرا العلبة",
+  "photoScanNoItemsHint": "قرّب أكتر وخلّي الأصناف والكلام اللي عليها باين، والإضاءة كويسة.",
+  "photoScanBoxHint": "صوّر وش العلبة اللي عليه اسم الدواء، قريب ومن غير لمعة.",
+  "photoScanNoServer": "مقدرتش أوصل للسيرفر",
+  "photoScanNoServerHint": "جرب تاني لما النت يرجع.",
+  "photoScanPantryTitle": "صوّر المخزن",
+  "photoScanBoxTitle": "صوّر علبة الدواء",
+  "photoScanPantryLine": "الرف أو التلاجة أو شنطة المشتريات — هقرا الأصناف وكمياتها، وأوريهالك تختار منها قبل ما تدخل المخزن.",
+  "photoScanBoxLine": "هقرا الاسم والعدد والجرعة والانتهاء، وأفتحلك فورم الإضافة متعبّي تراجعه قبل الحفظ.",
+  "photoScanReading": "بقرا الصورة…",
+  "photoScanFound": "لقيت {n} صنف",
+  "@photoScanFound": {"placeholders": {"n": {"type": "int"}}},
+  "photoScanFoundLine": "شيل علامة أي حاجة غلط. اللي موجود هتزيد كميته، واللي في قايمة المشتريات هيتشال منها.",
+  "photoScanSave": "ضيف للمخزن ({n})",
+  "@photoScanSave": {"placeholders": {"n": {"type": "int"}}},
+  "photoScanPartial": "الأصناف مادخلتش المخزن كلها — راجع المخزن وضيف الناقص بإيدك.",
+  "photoScanAdded": "{n} جديد",
+  "@photoScanAdded": {"placeholders": {"n": {"type": "int"}}},
+  "photoScanTopped": "{n} زادت كميته",
+  "@photoScanTopped": {"placeholders": {"n": {"type": "int"}}},
+  "photoScanTicked": "{n} اتشال من المشتريات",
+  "@photoScanTicked": {"placeholders": {"n": {"type": "int"}}},
+  "photoScanDone": "المخزن: {what}.",
+  "@photoScanDone": {"placeholders": {"what": {"type": "String"}}},
+  "docStatusExpired": "منتهي من {n} يوم",
+  "@docStatusExpired": {"placeholders": {"n": {"type": "int"}}},
+  "docStatusToday": "بينتهي النهارده",
+  "docStatusIn": "خلال {n} يوم",
+  "@docStatusIn": {"placeholders": {"n": {"type": "int"}}},
+  "docStatusValid": "ساري",
+  "docExpiry": "تاريخ الانتهاء",
+  "docAddTitle": "إضافة مستند",
+  "docEditTitle": "تعديل المستند",
+  "docName": "اسم المستند",
+  "docNameHint": "كارنيه النادي",
+  "docWhose": "لمين؟",
+  "docWhoseHint": "فاضي لو بتاعك",
+  "docExpiresOn": "بينتهي {date}",
+  "@docExpiresOn": {"placeholders": {"date": {"type": "String"}}},
+  "docMissingBoth": "اكتب اسم المستند واختار تاريخ انتهائه.",
+  "docMissingDate": "اختار تاريخ الانتهاء.",
+  "maintAddTitle": "إضافة جهاز",
+  "maintName": "اسم الجهاز",
+  "maintBought": "تاريخ الشراء (YYYY-MM-DD)",
+  "maintWarrantyDate": "تاريخ انتهاء الضمان (YYYY-MM-DD)",
+  "maintEvery": "دورة الصيانة (كل كام يوم)",
+  "maintCost": "المبلغ ({currency})",
+  "@maintCost": {"placeholders": {"currency": {"type": "String"}}},
+  "maintCategory": "التصنيف",
+  "maintCat": "{cat, select, ac{تكييف} heater{سخان} washer{غسالة} car{سيارة} filter{فلتر مياه} other{عام}}",
+  "@maintCat": {"placeholders": {"cat": {"type": "String"}}},
+  "techCallNumber": "اتصل على {phone}",
+  "@techCallNumber": {"placeholders": {"phone": {"type": "String"}}},
+  "techLoadFailed": "مقدرتش أجيب القايمة",
+  "techLoadFailedHint": "اتأكد من النت وافتحها تاني.",
+  "techEmpty": "مفيش فنيين لسه",
+  "techEmptyHint": "ضيف السباك والكهربائي اللي بتثق فيهم — وقت الطوارئ هيبقوا قدامك بنقرة من الشات.",
+  "techCall": "اتصل بـ{name}",
+  "@techCall": {"placeholders": {"name": {"type": "String"}}},
+  "techAdd": "ضيف فني",
+  "techSaveFailed": "ماتسجلش — يمكن الرقم ده متسجل قبل كده. جرّب تاني.",
+  "techNew": "فني جديد",
+  "techName": "الاسم",
+  "techPhone": "الرقم",
+  "techNote": "ملاحظة (اختياري)",
+  "techNoteHint": "بييجي بالليل، شاطر في السخانات…",
+  "techTrade": "{trade, select, plumber{سباك} electrician{كهربائي} gas{فني غاز} ac{تكييف} carpenter{نجار} locksmith{كوالين ومفاتيح} appliances{أجهزة} other{تاني}}",
+  "@techTrade": {"placeholders": {"trade": {"type": "String"}}},
+  "gasSafetyLine": "ريحة غاز؟ اقفل المحبس وافتح الشبابيك وماتشغّلش ولا تطفّي أي كهربا — وبعدين اتصل.",
+  "docKind": "{kind, select, passport{جواز السفر} national_id{البطاقة الشخصية} residence{الإقامة} driving_license{رخصة القيادة} vehicle_license{رخصة العربية} other{مستند تاني}}",
+  "@docKind": {"placeholders": {"kind": {"type": "String"}}},
+  "bankCardAskTitle": "خلّي زاد يقرا رسايل البنك",
+  "bankCardAskBody": "لما تسمح لزاد يشوف الإشعارات، هيسجّل مصاريفك من رسايل البنك من غير ما تكتب حاجة. زاد بيقرا الإشعار بس — مش بيبعت ولا بيكتب رسايل.",
+  "bankCardOpenSettings": "افتح الإعدادات",
+  "bankCardStalledTitle": "زاد بطّل يشوف رسايل البنك",
+  "bankCardStalledBody": "من يومين أو أكتر ماوصلش ولا إشعار، يعني أندرويد وقّف الخدمة. اقفل السماح لزاد وافتحه تاني من الإعدادات، والمصاريف هترجع تتسجّل لوحدها.",
+  "bankCardRecheck": "تحقق تاني",
+  "bankKeepAlways": "خلّي زاد شغال على طول",
+  "bankKeepTitle": "خلّي زاد شغال",
+  "bankGuideTitle": "تفعيل قراءة إشعارات البنك",
+  "bankGuideIntro": "زاد بيقرا إشعار البنك عشان يسجّل مصروفك لوحده. أندرويد مابيسمحش لأي تطبيق يطلب الإذن ده، فلازم تفعّله بإيدك مرة واحدة.",
+  "bankGuideStep1": "افتح إذن قراءة الإشعارات واضغط على «زاد»",
+  "bankGuideStep1Restricted": "لو ظهرتلك رسالة «إعداد مقيَّد» أو المفتاح رمادي، دوس «حسناً» وكمّل الخطوة ٢.",
+  "bankGuideStep1Plain": "فعّل «زاد — قراءة إشعارات البنك» وارجع هنا.",
+  "bankGuideOpenAccess": "افتح الإذن",
+  "bankGuideStep2": "اسمح بالإعدادات المقيدة",
+  "bankGuideStep2Body": "من «معلومات التطبيق» دوس ⋮ فوق، واختار «السماح بالإعدادات المقيدة»، وأكّد برقمك السري. الخطوة دي مطلوبة لأن زاد متثبت من ملف مش من المتجر.",
+  "bankGuideOpenInfo": "افتح معلومات التطبيق",
+  "bankGuideStep3": "ارجع للإذن وفعّله",
+  "bankGuideStep3Body": "المفتاح هيبقى شغال دلوقتي. فعّل «زاد — قراءة إشعارات البنك» وارجع هنا.",
+  "bankGuideOnlyReads": "زاد بيقرا الإشعار بس عشان يسجّل المصروف — مابيبعتش رسايل ولا بيكتب حاجة.",
+  "bankGuideSketch": "رسم لشاشة معلومات التطبيق، والقائمة مفتوحة من ⋮ وعليها «السماح بالإعدادات المقيدة»",
+  "bankGuideAppInfo": "معلومات التطبيق",
+  "bankGuideMenuUninstall": "إلغاء التثبيت للكل",
+  "bankGuideMenuAllow": "السماح بالإعدادات المقيدة",
+  "bankBatteryTitle": "عشان القراءة ماتقفش لوحدها",
+  "bankBatteryBody": "أجهزة شاومي وأوبو وريلمي وسامسونج بتقفل التطبيقات وتسحب الإذن لتوفير البطارية. من «معلومات التطبيق ← البطارية» اختار «بدون قيود»، ولو فيه «تشغيل تلقائي» فعّله.",
+  "bankGuideDone": "تمام، زاد بيقرا إشعارات البنك دلوقتي",
+  "bankGuideDoneBody": "أي خصم أو إيداع يوصلك هيتسجّل لوحده، ولو مش متأكد منه هيسألك.",
+  "bankGuideBack": "رجوع",
+  "stuckTitle": "إشعار ما وصلش لزاد",
+  "stuckWithAmount": "وصل إشعار بمبلغ {amount} ({title}) بس ما قدرناش نوصّله. أسجّله؟",
+  "@stuckWithAmount": {"placeholders": {"amount": {"type": "String"}, "title": {"type": "String"}}},
+  "stuckNoAmount": "وصل إشعار ({title}) وما قدرناش نقرا مبلغ منه. راجعه وضيفه يدوي لو معاملة.",
+  "@stuckNoAmount": {"placeholders": {"title": {"type": "String"}}},
+  "affAltTitle": "اقتراح: بديل من أمازون",
+  "affClicks": "زاد سجّل {n} نقرة على ترشيحات أمازون",
+  "@affClicks": {"placeholders": {"n": {"type": "int"}}},
+  "affStop": "إيقاف الترشيحات",
+  "affConsentTitle": "ترشيحات الشراء من أمازون",
+  "affConsentBody": "زاد بيقترح عليك منتجات من أمازون تناسب احتياجاتك. قد نحصل على عمولة من المشتريات.",
+  "affStart": "تفعيل الترشيحات",
+  "affAmazon": "أمازون",
+  "affBuy": "اشترِ من أمازون",
+  "affNone": "لسه بنجهز ترشيحات لـ \"{term}\"",
+  "@affNone": {"placeholders": {"term": {"type": "String"}}},
+  "affNoneHint": "دوّر على المنتج مباشرة في أمازون",
+  "affSearch": "ابحث في أمازون",
+  "attCount": "{n, plural, =0{ولا محاولة} =1{محاولة واحدة} =2{محاولتين} few{{n} محاولات} other{{n} محاولة}}",
+  "@attCount": {"placeholders": {"n": {"type": "int"}}},
+  "attBalance": "رصيدك {what}",
+  "@attBalance": {"placeholders": {"what": {"type": "String"}}},
+  "attTitle": "طاقة زاد",
+  "attYouHave": "معاك {what}",
+  "@attYouHave": {"placeholders": {"what": {"type": "String"}}},
+  "attCostRecord": "تسجيل مصروف أو دخل",
+  "attFree": "مجاني",
+  "attCostChat": "رسالة شات",
+  "attCostScan": "مسح فاتورة أو صورة",
+  "attCostBrain": "تحليل عميق أو خطة",
+  "attPlan": "باقتك {plan}",
+  "@attPlan": {"placeholders": {"plan": {"type": "String"}}},
+  "attPlanRenews": "باقتك {plan} — بتتجدد يوم {day}",
+  "@attPlanRenews": {"placeholders": {"plan": {"type": "String"}, "day": {"type": "String"}}},
+  "attFull": "رصيدك كامل",
+  "attNow": "رصيدك بيرجع دلوقتي",
+  "attAm": "ص",
+  "attPm": "م",
+  "attBackToday": "بيرجع {many} الساعة {time}",
+  "@attBackToday": {"placeholders": {"many": {"type": "String"}, "time": {"type": "String"}}},
+  "attBackTomorrow": "بيرجع {many} بكرة الساعة {time}",
+  "@attBackTomorrow": {"placeholders": {"many": {"type": "String"}, "time": {"type": "String"}}},
+  "irPercent": "{value}%",
+  "@irPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "irGroupHouse": "مصاريف البيت",
+  "irGroupKids": "مستلزمات الأطفال",
+  "irGroupPharmacy": "الأدوية والصيدلية",
+  "irGroupActivities": "الأنشطة والخروجات العائلية",
+  "irTimes": "{count, plural, =2{مرتين} other{{count} مرات}}",
+  "@irTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irStepDuplicate": "«{title}» اتشرى {times} في أسبوع واحد بـ {amount} — اكتب قائمة المشتريات قبل ما تنزل واشتري مرة واحدة في الأسبوع.",
+  "@irStepDuplicate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irStepTransport": "المواصلات أخدت {share} من مصروف الشهر ({trips} مشوار، متوسط {amount}) — جمّع المشاوير في يوم واحد وقارن سعر الرحلة قبل ما تطلبها.",
+  "@irStepTransport": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "trips": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irStepSmall": "{count} مشترى صغير (كل واحد {threshold} أو أقل) وصلوا {total} — حدد مبلغ أسبوعي ثابت للحاجات الصغيرة.",
+  "@irStepSmall": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "threshold": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "irStepCaps": "لو التزمت بالسقوف المقترحة في الجدول هتوفر حوالي {amount} الشهر الجاي.",
+  "@irStepCaps": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irHealthExcellent": "ممتاز",
+  "irHealthGood": "جيد",
+  "irHealthAttention": "يحتاج انتباه",
+  "irHealthDanger": "خطر",
+  "irPowerUnknown": "غير محدد",
+  "irPowerStrong": "قوي",
+  "irPowerBalanced": "متوازن",
+  "irPowerWeak": "ضعيف",
+  "irWeekdayFull": "{day, select, d1{الاثنين} d2{الثلاثاء} d3{الأربعاء} d4{الخميس} d5{الجمعة} d6{السبت} d7{الأحد} other{}}",
+  "@irWeekdayFull": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "irWeekdayCasual": "{day, select, d1{الاتنين} d2{التلات} d3{الأربع} d4{الخميس} d5{الجمعة} d6{السبت} d7{الأحد} other{}}",
+  "@irWeekdayCasual": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "irDayUnknown": "غير معروف",
+  "irInsightTop": "أعلى إنفاقك هذا الشهر: {category} ({amount})",
+  "@irInsightTop": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightOverBudget": "تجاوزت ميزانية {category} بـ{amount}",
+  "@irInsightOverBudget": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightSubs": "اشتراكاتك النشطة تكلفك {monthly} شهرياً ({yearly} سنوياً)",
+  "@irInsightSubs": {
+    "placeholders": {
+      "monthly": {
+        "type": "String"
+      },
+      "yearly": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightSubsShare": "اشتراكاتك {pct}% من ميزانيتك — راجع {title} ({amount}) لو مش مستخدمه",
+  "@irInsightSubsShare": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightStreams": "عندك {count} خدمات بث — إلغاء واحدة يوفر لك {amount} شهرياً",
+  "@irInsightStreams": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightRunsOut": "{name} متوقع يخلص خلال {days} يوم",
+  "@irInsightRunsOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "irInsightBalanceLasts": "بمعدل إنفاقك الحالي ({amount}/يوم)، الرصيد يكفي {days} يوم",
+  "@irInsightBalanceLasts": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "irInsightDailyHigh": "معدل صرفك اليومي ({avg}) أعلى من الآمن ({safe}) — خفف شوية",
+  "@irInsightDailyHigh": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "safe": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightSaved": "صرفت {pct}% أقل من نفس الفترة الشهر الماضي — وفرت {amount}!",
+  "@irInsightSaved": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irInsightSpentMore": "صرفك زاد {pct}% عن نفس الفترة الشهر الماضي",
+  "@irInsightSpentMore": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "irInsightImpulse": "{count} مشتريات اندفاعية آخر 30 يوم (أكبر من ضعف متوسطك)",
+  "@irInsightImpulse": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irExportTitle": "تقرير زاد المالي — {month}/{year}",
+  "@irExportTitle": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "irExportUnknown": "لسه غير محدد",
+  "irExportHealth": "الصحة المالية: {score}/100 ({label})",
+  "@irExportHealth": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportPower": "قوة الصرف: {status} — الآمن يومياً: {safe}",
+  "@irExportPower": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "safe": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportNumbers": "الأرقام:",
+  "irExportBudget": "• الميزانية: {amount}",
+  "@irExportBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportSpent": "• المصروف: {amount}",
+  "@irExportSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportIncome": "• الدخل: {amount}",
+  "@irExportIncome": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportRemaining": "• المتبقي: {amount}",
+  "@irExportRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportSubs": "• الاشتراكات: {amount}/شهر",
+  "@irExportSubs": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportCompare": "مقارنة بالشهر الماضي (نفس الفترة):",
+  "irExportThisLast": "• هذا الشهر: {now} | الماضي: {last} ({delta})",
+  "@irExportThisLast": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportByCategory": "حسب الفئة:",
+  "irExportOf": " من {amount} ({pct})",
+  "@irExportOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportTop": "أعلى الجهات:",
+  "irExportBehavior": "سلوكك المالي:",
+  "irExportTopDay": "• أكثر يوم صرف: {day}",
+  "@irExportTopDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportWeekend": "• صرف الويكند: {pct} من الإجمالي",
+  "@irExportWeekend": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportAvg": "• متوسط المعاملة: {amount}",
+  "@irExportAvg": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irExportImpulse": "• مشتريات اندفاعية (30 يوم): {count}",
+  "@irExportImpulse": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irExportNotes": "ملاحظات زاد:",
+  "irExportSignature": "— تقرير من تطبيق زاد",
+  "irReportTitle": "تقرير زاد الشهري",
+  "irShareSubject": "تقرير زاد المالي",
+  "irShareReportTitle": "مشاركة تقرير زاد",
+  "irShareFamily": "شارك مع العيلة",
+  "irHealthTitle": "الصحة المالية",
+  "irMonthlyReport": "التقرير الشهري",
+  "irExportMonthly": "تصدير التقرير الشهري",
+  "irStrategic": "التقرير الاستراتيجي",
+  "irPrepareFailed": "مقدرتش أجهّز التقرير دلوقتي",
+  "irWhereWent": "صرفك راح فين (آخر شهر)",
+  "irSummaryHeading": "الملخص",
+  "irNotesHeading": "ملاحظات زاد",
+  "irAdviceHeading": "نصايح زاد",
+  "irOverviewHeading": "نظرة عامة على الشهر",
+  "irFamilyHeading": "تفكيك مصاريف الأسرة والأطفال",
+  "irHabitsHeading": "رصد العادات المالية الخاطئة وتنبيهات الاستهلاك",
+  "irSavingsHeading": "نصائح زاد الذكية وتوصيات التوفير",
+  "irTableHeading": "مقارنة البنود والسقف المقترح للشهر الجاي",
+  "irStampCaption": "معتمد من عقل زاد",
+  "irIssuedLine": "صادر بتاريخ {date} — تحليل عقل زاد لسلوكك المالي",
+  "@irIssuedLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "irPageOf": "صفحة {page} من {total}",
+  "@irPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "irKpiSpent": "إجمالي المصروف",
+  "irKpiIncome": "الدخل",
+  "irLeft": "فاضل {amount}",
+  "@irLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irDeficit": "عجز {amount}",
+  "@irDeficit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irKpiUsage": "استهلاك الميزانية",
+  "irNoBudget": "بدون ميزانية",
+  "irKpiCount": "عدد العمليات",
+  "irShareOfSpend": "{share} من المصروف · {count} عملية",
+  "@irShareOfSpend": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irGroupEmpty": "مفيش مصاريف متسجلة هنا الشهر ده",
+  "irOtherSpend": "باقي المصاريف خارج البنود دي: {amount} ({share})",
+  "@irOtherSpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "irTransportLine": "المواصلات: {amount} على {trips} مشوار ({share} من المصروف، متوسط المشوار {median})",
+  "@irTransportLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "trips": {
+        "type": "int"
+      },
+      "share": {
+        "type": "String"
+      },
+      "median": {
+        "type": "String"
+      }
+    }
+  },
+  "irSmallLine": "{count} عملية كل واحدة {threshold} أو أقل، مجموعها {total} ({share} من المصروف)",
+  "@irSmallLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "threshold": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "irAllClear": "مالقيناش مشتريات مكررة ولا تنقلات مكلفة ولا مشتريات صغيرة متراكمة — كمّل كده.",
+  "irDuplicatesTitle": "مشتريات مكررة في نفس الأسبوع",
+  "irDuplicateLine": "«{title}» — {times} بإجمالي {amount}",
+  "@irDuplicateLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irTransportTitle": "تنقلات مكلفة",
+  "irTripLine": "مشوار أغلى من المعتاد: «{title}» بـ {amount}",
+  "@irTripLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irSmallTitle": "مشتريات صغيرة بتتراكم",
+  "irNoAlerts": "مفيش عادات مقلقة الشهر ده",
+  "irTransportOk": "المواصلات في الحدود: {amount} على {trips} مشوار ({share} من المصروف).",
+  "@irTransportOk": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "trips": {
+        "type": "int"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "irProjected": "التوفير المتوقع الشهر الجاي",
+  "irProjectedNote": "لو التزمت بسقف كل بند في الجدول، من غير ما نقرب من الأساسيات (الدواء، الفواتير، الإيجار، الأقساط، المدارس).",
+  "irNoLines": "مفيش بنود كفاية للمقارنة الشهر ده.",
+  "irColItem": "البند",
+  "irColThis": "الشهر ده",
+  "irColLast": "الشهر اللي فات",
+  "irColChange": "التغيير",
+  "irColCap": "السقف المقترح",
+  "irColSaving": "التوفير",
+  "irEssential": "أساسي",
+  "irNew": "جديد",
+  "irStable": "ثابت",
+  "irStepsHeading": "خطوات عملية للشهر الجاي",
+  "irChangeNew": "{name}: جديد الشهر ده ({amount})",
+  "@irChangeNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irChangeUp": "{name}: زادت {pct}٪ ({before} ← {now})",
+  "@irChangeUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      },
+      "before": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "irChangeDown": "{name}: قلّت {pct}٪ ({before} ← {now})",
+  "@irChangeDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      },
+      "before": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "irBehaviorTitle": "سلوكك في الصرف",
+  "irPeakDay": "أكتر يوم بتصرف فيه: {day} — متوسط {amount} {currency}",
+  "@irPeakDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "irTopPlaces": "أكتر أماكن بتصرف فيها",
+  "irPlaceTotal": "{total} {currency} · {count} مرة",
+  "@irPlaceTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irWhatChanged": "اتغيّر إيه عن الشهر اللي فات",
+  "irDossierTitle": "التقرير الاستراتيجي الشامل لعقل زاد",
+  "irDossierIssued": "تاريخ الإصدار: {date}",
+  "@irDossierIssued": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierDailyUnknown": "• معدل الصرف اليومي الآمن: محتاج ميزانية ورصيد محدّدين عشان يتحسب.",
+  "irDossierDaily": "• معدل الصرف اليومي الآمن الموصى به: {amount}/يوم.",
+  "@irDossierDaily": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierSpent": "• إجمالي الصرف الفعلي للدورة الحالية: {amount}.",
+  "@irDossierSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierFamily": "• عقل العائلة المشترك: {count} أفراد متصلين ومزامنين لحظياً.",
+  "@irDossierFamily": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irDossierLowStock": "• أصناف قاربت على النفاد في المخزون: {count} صنف.",
+  "@irDossierLowStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "irDossierAdherence": "• الالتزام الدوائي هذا الأسبوع: {percent}.",
+  "@irDossierAdherence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierNoAdherence": "• الالتزام الدوائي: لسه مفيش جرعات كفاية مسجّلة لحساب نسبة.",
+  "irDossierShareHead": "تقرير عقل زاد:",
+  "irDossierShareSpent": "• إجمالي الصرف: {amount}",
+  "@irDossierShareSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierShareAdherence": "• الالتزام الدوائي: {percent}",
+  "@irDossierShareAdherence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "irDossierSection1": "1. التنبؤات والتدفق المالي للشهر القادم",
+  "irDossierSection2": "2. كفاءة إدارة المنزل والعائلة",
+  "irDossierShareTitle": "مشاركة تقرير عقل زاد",
+  "irDossierShare": "مشاركة التقرير",
+  "irDossierClose": "إغلاق التقرير",
+  "brToolLogTransaction": "تسجيل معاملة",
+  "brToolUpdateTransaction": "تعديل معاملة",
+  "brToolDeleteTransaction": "حذف معاملة",
+  "brToolSetTransactionCategory": "تصنيف معاملة",
+  "brToolMergeDuplicateExpense": "دمج معاملة مكررة",
+  "brToolReconcileCashBalance": "تسوية الكاش",
+  "brToolParseNotificationPayload": "قراءة رسالة بنك",
+  "brToolSetMonthlyLimit": "تعديل سقف الميزانية",
+  "brToolConfirmCycleStart": "تأكيد دورة الراتب",
+  "brToolSetMarket": "تعديل البلد والعملة",
+  "brToolAddObligation": "تسجيل التزام",
+  "brToolConfirmObligation": "تأكيد التزام",
+  "brToolUpdateObligation": "تعديل التزام",
+  "brToolDeleteObligation": "حذف التزام",
+  "brToolAddSubscription": "إضافة اشتراك",
+  "brToolUpdateSubscription": "تعديل اشتراك",
+  "brToolDeleteSubscription": "حذف اشتراك",
+  "brToolAddDebt": "تسجيل دين",
+  "brToolUpdateDebt": "تعديل دين",
+  "brToolDeleteDebt": "حذف دين",
+  "brToolAddInventoryItem": "إضافة صنف للمخزون",
+  "brToolUpdateInventoryQty": "تعديل كمية مخزون",
+  "brToolDeleteInventoryItem": "حذف صنف من المخزون",
+  "brToolAddShoppingItem": "إضافة لقايمة المشتريات",
+  "brToolCompleteShoppingItem": "شطب من قايمة المشتريات",
+  "brToolDeleteShoppingItem": "حذف من قايمة المشتريات",
+  "brToolAddPharmacyItem": "إضافة دواء",
+  "brToolUpdatePharmacyItem": "تعديل دواء",
+  "brToolDeletePharmacyItem": "حذف دواء",
+  "brToolLogPharmacyDose": "تسجيل جرعة دواء",
+  "brToolAddMaintenanceItem": "إضافة جهاز للصيانة",
+  "brToolUpdateMaintenanceItem": "تعديل جهاز",
+  "brToolDeleteMaintenanceItem": "حذف جهاز",
+  "brToolSaveDocument": "تسجيل مستند",
+  "brToolDeleteDocument": "شيل مستند",
+  "brToolAddGatheringToList": "سطور عزومة للقايمة",
+  "brToolAddAppointment": "إضافة ميعاد",
+  "brToolUpdateAppointment": "تعديل ميعاد",
+  "brToolAddPlaceReminder": "تذكير عند مكان",
+  "brToolCancelPlaceReminder": "إلغاء تذكير مكان",
+  "brToolScheduleTask": "جدولة تذكير",
+  "brToolRemember": "حفظ ملاحظة عنك",
+  "brToolLinkMemory": "ربط ملاحظات",
+  "brToolUpdateCustomerProfile": "تحديث ملفك",
+  "brToolSetLifeGoal": "هدف جديد",
+  "brToolSetBrokeMode": "وضع التقشف",
+  "brToolStartSavingsChallenge": "بدء تحدي توفير",
+  "brToolStopSavingsChallenge": "إيقاف تحدي توفير",
+  "brToolUpdateEmergencyFundBalance": "تحديث صندوق الطوارئ",
+  "brToolAllocateIncome": "توزيع الدخل",
+  "brToolSetSleepWindow": "مواعيد نومك",
+  "brToolLearnSkill": "تعلّم مهارة",
+  "brToolSaveTrustedTechnician": "حفظ صنايعي",
+  "brToolOpenSupportTicket": "فتح طلب دعم",
+  "brToolAnswerSameProduct": "مطابقة منتج",
+  "brToolOther": "تعديل من زاد",
+  "brSourceChat": "شات التطبيق",
+  "brSourceTelegram": "تليجرام",
+  "brSourceVoice": "رسالة صوتية",
+  "brSourceConfirm": "بتأكيد منك",
+  "brSourceDaily": "مراجعة يومية",
+  "brSourceEvent": "حدث تلقائي",
+  "brUndoNewer": "فيه تعديل أحدث على نفس الحاجة — ارجع فيه هو الأول",
+  "brUndoAlready": "ده اترجع فيه قبل كده",
+  "brUndoNever": "ده ماتنفذش أصلاً، فمفيش حاجة ترجع فيها",
+  "brUndoNot": "ده مينفعش يترجع فيه",
+  "brUndoMissing": "الحاجة دي اتمسحت أو مش موجودة دلوقتي",
+  "brUndoNotAllowed": "فيه مشكلة في الدخول — اطلع وادخل تاني",
+  "brUndoOffline": "مفيش اتصال دلوقتي — جرب لما النت يرجع",
+  "brUndoUnknown": "معرفتش أرجع فيه، جرب تاني",
+  "brFieldAmount": "المبلغ",
+  "brFieldQuantity": "الكمية",
+  "brFieldRemainingQty": "الكمية المتبقية",
+  "brFieldRemaining": "المتبقي",
+  "brFieldPrice": "السعر",
+  "brFieldUnit": "الوحدة",
+  "brFieldCategory": "الفئة",
+  "brFieldKind": "النوع",
+  "brFieldStatus": "الحالة",
+  "brFieldWhen": "الميعاد",
+  "brFieldReminder": "التذكير",
+  "brFieldRecurrence": "التكرار",
+  "brFieldDosage": "الجرعة",
+  "brFieldDoseTimes": "مواعيد الجرعات",
+  "brFieldDosesToday": "جرعات اليوم",
+  "brFieldExpiry": "الصلاحية",
+  "brFieldRenewal": "التجديد",
+  "brFieldDueDay": "يوم الاستحقاق",
+  "brFieldCycle": "الدورة",
+  "brFieldActive": "شغّال",
+  "brFieldForPerson": "لمين",
+  "brFieldPlace": "المكان",
+  "brFieldNote": "ملاحظة",
+  "brFieldNotes": "ملاحظات",
+  "brFieldExpectedCost": "التكلفة المتوقعة",
+  "brFieldCurrency": "العملة",
+  "brFieldCountry": "البلد",
+  "brFieldPayDay": "يوم القبض",
+  "brFieldBed": "النوم",
+  "brFieldWake": "الصحيان",
+  "brFieldDailyCap": "سقف اليوم",
+  "brFieldLengthDays": "المدة بالأيام",
+  "brFieldTrade": "الصنعة",
+  "brFieldMetric": "المقياس",
+  "brStatusUpcoming": "جاي",
+  "brStatusDone": "خلص",
+  "brStatusCancelled": "اتلغى",
+  "brStatusActive": "شغّال",
+  "brStatusAbandoned": "اتوقف",
+  "brChange": "{from} ← {to}",
+  "@brChange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "brEdited": "اتعدّل",
+  "brRemoved": "اتشال",
+  "brYes": "أيوه",
+  "brNo": "لأ",
+  "brMore": "{shown} • و{more} كمان",
+  "@brMore": {
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "more": {
+        "type": "int"
+      }
+    }
+  },
+  "brItems": "{count} عناصر",
+  "@brItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brKindPeople": "الناس",
+  "brKindPerson": "شخص",
+  "brKindPlaces": "الأماكن",
+  "brKindPlace": "مكان",
+  "brKindItems": "الأصناف",
+  "brKindItem": "صنف",
+  "brKindOrgs": "الجهات",
+  "brKindOrg": "جهة",
+  "brNoName": "بدون اسم",
+  "brNoNotesYet": "لسه مفيش ملاحظات عن {name}.",
+  "@brNoNotesYet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brVaultFrom": "من [[{index}]].",
+  "@brVaultFrom": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "brRelLeadsTo": "بتؤدي لـ",
+  "brRelCoOccurs": "بتحصل مع",
+  "brRelExplains": "بتفسّر",
+  "brRelContradicts": "بتناقض",
+  "brRelOther": "مرتبطة بـ",
+  "brVaultTitle": "اللي زاد عارفه",
+  "brVaultExported": "نسخة اتصدّرت من زاد يوم {date}",
+  "@brVaultExported": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "brVaultOriginal": "الأصل في التطبيق — التعديل هنا مابيرجعش لزاد.",
+  "brVaultLoose": "ملاحظات من غير كيان",
+  "brVaultLinks": "روابط بين الملاحظات",
+  "brMapBudget": "الميزانية",
+  "brMapObligations": "الالتزامات",
+  "brMapSubscriptions": "الاشتراكات والأقساط",
+  "brMapDebts": "الديون",
+  "brMapPantry": "المخزون",
+  "brMapShopping": "قائمة التسوق",
+  "brMapPharmacy": "صيدلية العيلة",
+  "brMapMaintenance": "الصيانة",
+  "brPerMonth": "{amount}/شهر",
+  "@brPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "brAskMore": "وضّحلي أكتر عن {label}",
+  "@brAskMore": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "brLegendSolid": "علاقة محسوبة فعليًا",
+  "brLegendDashed": "لسه برا الحساب",
+  "brLegendLive": "فيه رؤية حية من زاد الآن",
+  "brReserved": "محجوز",
+  "brAvailable": "متاح",
+  "brNoItemsHere": "لا يوجد عناصر هنا حالياً",
+  "brOpenScreen": "فتح الشاشة",
+  "brVaultSubject": "شبكة زاد — أوبسيديان",
+  "brVaultShare": "صدّر شبكة زاد",
+  "brGraphTitle": "شبكة زاد",
+  "brExportObsidian": "صدّر لأوبسيديان",
+  "brExportFailed": "مقدرتش أجهّز الملفات. جرّب تاني.",
+  "brGraphEmptyTitle": "لسه مفيش شبكة",
+  "brGraphEmptyBody": "كل ما تكلّم زاد عن ناسك وأماكنك وحاجاتك، هيظهروا هنا ويترابطوا ببعض.",
+  "brGraphFailed": "مقدرتش أجيب الشبكة",
+  "brCheckNet": "اتأكد من النت وجرّب تاني.",
+  "brGraphSemantics": "شبكة فيها {count} — القايمة تحتها فيها نفس الحاجات",
+  "@brGraphSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brProfileTitle": "إنت مين عند زاد",
+  "brProfileName": "بتحب أناديك",
+  "brProfileRole": "دورك في البيت",
+  "brProfileAge": "العمر",
+  "brProfileJob": "شغلك",
+  "brProfilePayDay": "بتقبض يوم كام في الشهر؟",
+  "brProfilePayEvery": "بتقبض كل قد إيه",
+  "brProfileHousehold": "عدد اللي في البيت",
+  "brProfileKids": "عدد العيال",
+  "brProfileCity": "المدينة",
+  "brProfileDialect": "اللهجة",
+  "brProfileVoice": "صوت زاد",
+  "brStaffPantry": "أمين المخزن",
+  "brStaffNurse": "الممرضة",
+  "brStaffAccountant": "المحاسب",
+  "brStaffSecretary": "سكرتير العيلة",
+  "brStaffHome": "مسؤول البيت",
+  "brStaffResearcher": "الباحث",
+  "brStaffCoach": "مدرّب الإعداد",
+  "brStaffIntro": "كل صبح الفريق بيلف على بيتك: المخزن، الصيدلية، الفلوس، العيلة، والإعدادات — ويبلّغ زاد باللي محتاج انتباه.",
+  "brStaffEmptyTitle": "الفريق مالقاش حاجة تستاهل",
+  "brStaffEmptyBody": "الجولة الجاية الصبح — لو لقوا حاجة هتلاقيها هنا.",
+  "brStaffFailed": "مقدرتش أجيب ملاحظات الفريق",
+  "brPullRetry": "اسحب لتحت نجرب تاني.",
+  "brUndoAsk": "ترجع في «{action}»؟",
+  "@brUndoAsk": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "brUndoBody": "زاد هيرجّع الحاجة دي زي ما كانت قبل التعديل. مش هتقدر ترجع في الرجوع ده بعدين.",
+  "brUndoDone": "رجعت في «{action}»",
+  "@brUndoDone": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "brLogFailed": "مقدرتش أجيب السجل",
+  "brLogEmpty": "لسه مفيش تعديلات",
+  "brLogEmptyBody": "أي حاجة زاد يسجّلها أو يعدّلها لك هتظهر هنا.",
+  "brApplied": "اتنفذ",
+  "brReverted": "اترجع فيه",
+  "brRejected": "اترفض",
+  "brWhyTitle": "آخر التغييرات",
+  "brWhyLine": "تعديلات زاد الآلية على بياناتك — إيه اتغيّر، وإمتى",
+  "brWhyEmpty": "مفيش تعديلات آلية مسجلة لسه",
+  "brAgoNow": "الآن",
+  "brAgoMin": "منذ {count} د",
+  "@brAgoMin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brAgoHour": "منذ {count} س",
+  "@brAgoHour": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brAgoDay": "منذ {count} يوم",
+  "@brAgoDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brPvFemale": "أنثى",
+  "brPvMale": "ذكر",
+  "brPvVoiceBoy": "صوت ولد",
+  "brPvVoiceGirl": "صوت بنت",
+  "brPvFather": "أب",
+  "brPvMother": "أم",
+  "brPvHusband": "زوج",
+  "brPvWife": "زوجة",
+  "brPvSon": "ابن",
+  "brPvDaughter": "بنت",
+  "brPvSingle": "عايش لوحدي",
+  "brPvStudent": "طالب",
+  "brPvGrandparent": "جد/جدة",
+  "brPvRoleOther": "غير كده",
+  "brPvAgeUnder18": "أقل من ١٨",
+  "brPvAge18": "١٨–٢٤",
+  "brPvAge25": "٢٥–٣٤",
+  "brPvAge35": "٣٥–٤٤",
+  "brPvAge45": "٤٥–٥٤",
+  "brPvAge55": "٥٥ وأكبر",
+  "brPvWeekly": "أسبوعي",
+  "brPvBiweekly": "كل أسبوعين",
+  "brPvDaily": "يومي",
+  "brPvIrregular": "مش ثابت",
+  "brPvMonthly": "شهري",
+  "brPvChildren": "أولادي",
+  "brPvParents": "أبويا أو أمي",
+  "brPvSpouse": "زوجي أو زوجتي",
+  "brPvSiblings": "إخواتي",
+  "brPvGrandparents": "جدي أو جدتي",
+  "brPvDialectSA": "سعودي",
+  "brPvDialectGulf": "خليجي",
+  "brPvDialectLevant": "شامي",
+  "brPvDialectIQ": "عراقي",
+  "brPvDialectMA": "مغربي",
+  "brPvDialectTN": "تونسي",
+  "brPvDialectDZ": "جزائري",
+  "brPvDialectLY": "ليبي",
+  "brPvDialectSD": "سوداني",
+  "brPvDialectYE": "يمني",
+  "brPvDialectEG": "مصري",
+  "kidsSaveFailed": "ماقدرناش نحفظ دلوقتي — جرّب تاني",
+  "kidsLoadingFamily": "جار تحميل بيانات العائلة...",
+  "kidsGreeting": "أهلاً يا {name}!",
+  "@kidsGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsNiceDay": "يوم حلو وميزانية أحلى",
+  "kidsChoresTitle": "مهامي",
+  "kidsNoChoresToday": "مفيش مهام دلوقتي — استمتع بيومك!",
+  "kidsFamilyMessagesTitle": "آخر رسائل العائلة",
+  "kidsOpenChat": "فتح الشات",
+  "kidsNoMessagesYet": "لا توجد رسائل بعد",
+  "kidsFirstMessageHint": "أول رسالة في شات العيلة هتظهر هنا.",
+  "kidsAvailableAllowance": "مصروفك المتاح",
+  "kidsSavingsGoal": "هدف التوفير: {amount}",
+  "@kidsSavingsGoal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsSpentOfLimit": "مصروف اليوم: {spent} من {limit}",
+  "@kidsSpentOfLimit": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskMoreAllowance": "محتاج مصروف زيادة؟",
+  "kidsBadgeThreeChores": "3 مهام",
+  "kidsBadgeFullWeek": "أسبوع كامل",
+  "kidsBadgeHalfGoal": "نص الهدف",
+  "kidsTasbihaGarden": "بستان التسبيحة",
+  "kidsTreeScore": "شجرتك: {score} تسبيحة",
+  "@kidsTreeScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "kidsPlantTree": "ازرع شجرتك!",
+  "kidsEnterAmount": "اكتب المبلغ",
+  "kidsEnterWhatYouWant": "اكتب عايز تشتري إيه",
+  "kidsRequestMoney": "طلب فلوس",
+  "kidsAllowanceChoice": "مصروف",
+  "kidsBuyThing": "أشتري حاجة",
+  "kidsAllowanceHint": "لو اتوافق، المبلغ يتضاف لرصيدك.",
+  "kidsPurchaseHint": "لو اتوافق، المبلغ يتخصم من رصيدك.",
+  "kidsWhyLabel": "ليه؟ (اختياري)",
+  "kidsWhatToBuyLabel": "عايز تشتري إيه؟",
+  "kidsAmountLabel": "المبلغ ({currency})",
+  "@kidsAmountLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsWriteYourName": "اكتب اسمك",
+  "kidsChangePhotoAndName": "غيّر صورتك واسمك",
+  "kidsYourName": "اسمك",
+  "kidsPinMinDigits": "أدخل 4 أرقام على الأقل",
+  "kidsPinWrong": "PIN غلط، حاول تاني",
+  "kidsPinMismatch": "الرقمين مش متطابقين، من الأول",
+  "kidsExitNeedsParent": "الخروج من وضع الأطفال محتاج PIN من ولي الأمر. اطلب من بابا أو ماما يفتحوه لك.",
+  "kidsPinVerifyTitle": "PIN وضع الأطفال",
+  "kidsPinSetupTitle": "حدّد PIN للخروج من وضع الأطفال",
+  "kidsPinConfirmTitle": "أكّد الـ PIN",
+  "kidsPinNeededEachTime": "هتحتاجه في كل مرة تحب تخرج من وضع الأطفال على الجهاز ده",
+  "kidsWaitAndRetry": "استنى ثانية وحاول تاني",
+  "settingsLimitUnset": "لسه متحددش",
+  "settingsMonthlyLimitTitle": "السقف الشهري",
+  "settingsSalaryDayTitle": "يوم الراتب",
+  "settingsUiSoundsTitle": "أصوات الواجهة",
+  "settingsUiSoundsSubtitle": "نغمة قصيرة لما تسجل مصروف، أو تمسح فاتورة، أو تحقق هدف",
+  "settingsPendingOne": "فيه تعديل محفوظ على تليفونك ولسه ما اتبعتش. هيروح لوحده أول ما يبقى في نت.",
+  "settingsPendingMany": "فيه {count} تعديلات محفوظة على تليفونك ولسه ما اتبعتش. هيروحوا لوحدهم أول ما يبقى في نت.",
+  "@settingsPendingMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotificationsTitle": "السماح بقراءة الإشعارات",
+  "settingsCheckAgain": "تحقق تاني",
+  "settingsBankNotGranted": "مش مسموح — زاد مش بيشوف رسايل البنك",
+  "settingsBankStalled": "محتاجة تشغيل — مفيش ولا إشعار وصل من يومين",
+  "settingsBankFlowing": "شغّال، والرسايل بتوصل",
+  "settingsBankReassure": "زاد بيقرا الإشعار بس عشان يسجّل المصروف — مش بيبعت رسايل ولا بيكتب حاجة.",
+  "settingsOpenSystemSettings": "افتح إعدادات النظام",
+  "settingsEnableStepByStep": "فعّلها خطوة بخطوة",
+  "settingsSalaryDayPrompt": "الراتب بينزل إمتى؟",
+  "settingsCycleExplainer": "زاد بيحسب الدورة من اليوم ده لحد اليوم اللي قبله الشهر اللي بعده — مش من أول الشهر التقويمي.",
+  "settingsFromMonthStart": "من أول الشهر",
+  "settingsCalendarUnset": "من أول الشهر (لسه مش متحدد)",
+  "settingsDayN": "يوم {day}",
+  "@settingsDayN": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDayOfMonth": "يوم {day} من كل شهر",
+  "@settingsDayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShortMonthNote": "الشهور القصيرة بتتحسب من آخر يوم فيها",
+  "limitEditBalanceLine": "اكتب رصيدك الحالي وزاد يمشي عليه: كل دخل بيزوّده وكل مصروف بينقّصه.",
+  "limitFinalWord": "الرقم ده كلمتك الأخيرة — لو زاد حسب غلط، صحّحه من هنا وهو هيمشي عليه.",
+  "limitSavedLocally": "هيتسجّل على تليفونك على طول، وهيتبعت أول ما يبقى في نت.",
+  "limitSavedNotSynced": "اتسجل على التليفون، بس لسه ماوصلش للسيرفر. هنعيد المحاولة.",
+  "limitStartLogging": "ابدأ بتسجيل أول مصروف — صوّر فاتورة أو اطلب من زاد",
+  "limitEditCategory": "تعديل التصنيف",
+  "limitRemainingCommitted": "متبقي {balance} {currency} · محجوز {committed} {currency}",
+  "@limitRemainingCommitted": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      }
+    }
+  },
+  "limitAvailable": "متاح: {amount} {currency}",
+  "@limitAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "balNoBudget": "لسه محددتش ميزانيتك",
+  "balAvailableDays": "المتاح {amount} {currency}، باقي {n} يوم",
+  "@balAvailableDays": {"placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}, "n": {"type": "int"}}},
+  "balSpentPeriod": "اتصرف الفترة دي",
+  "balAskBudget": "قوللي ميزانيتك الشهرية، وأقدر أقولك المتاح ليك كل يوم.",
+  "balThisMonth": "المتاح هذا الشهر",
+  "balThisCycle": "المتاح في دورة الراتب",
+  "balSpent": "المصروف {amount} {currency}",
+  "@balSpent": {"placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}}},
+  "balReserved": "محجوز {amount} {currency}",
+  "@balReserved": {"placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}}},
+  "balQuick": "خصم سريع",
+  "balEditBudget": "تعديل الميزانية",
+  "balOnPace": "ماشي صح مع الميزانية، عدّى {n}٪ من الفترة",
+  "@balOnPace": {"placeholders": {"n": {"type": "int"}}},
+  "balAhead": "الصرف أسرع من الأيام",
+  "priceSent": "تم تسجيل السعر بنجاح! شكراً على مساهمتك.",
+  "priceTitle": "سجّل السعر",
+  "priceIntro": "ساهم في تحديث أسعار السوق الحية. بيانات العائلة تساعد تنبؤات أفضل.",
+  "priceItem": "اسم السلعة",
+  "priceItemHint": "مثل: خبز، لبن، بيض",
+  "priceErrItem": "اكتب اسم الصنف",
+  "priceErrLong": "الاسم طويل أوي",
+  "priceCategory": "الفئة",
+  "priceCat": "{cat, select, bread{خبز ومخبوزات} milk{لبن وألبان} eggs{بيض} oil{زيوت} vegetables{خضار} fruits{فاكهة} other{عام}}",
+  "@priceCat": {"placeholders": {"cat": {"type": "String"}}},
+  "pricePrice": "السعر",
+  "pricePriceHint": "مثل: 15.50",
+  "priceErrNone": "اكتب السعر",
+  "priceErrHigh": "الرقم ده كبير أوي",
+  "priceArea": "المنطقة",
+  "priceStore": "اسم المتجر (اختياري)",
+  "priceSend": "أرسل السعر",
+  "compNone": "من غير",
+  "compAccBow": "فيونكة",
+  "compAccGlasses": "نضارة",
+  "compAccFlower": "وردة",
+  "compItemSunglasses": "نضارة شمس",
+  "compItemWinterHat": "طاقية شتوي",
+  "compItemChefHat": "طاقية الشيف",
+  "compItemShemagh": "شماغ",
+  "compItemGradCap": "طاقية التخرج",
+  "compItemMorning": "الصبح",
+  "compItemNight": "بالليل",
+  "compItemGarden": "الجنينة",
+  "compItemKitchen": "المطبخ",
+  "compItemStars": "سما النجوم",
+  "compItemShilla": "الشلة",
+  "compOpenLevel": "يتفتح عند لفل {n}",
+  "@compOpenLevel": {"placeholders": {"n": {"type": "int"}}},
+  "compOpenInvite": "{n, plural, =1{يتفتح لما صاحب يسجّل} other{يتفتح لما {n} صحاب يسجّلوا}}",
+  "@compOpenInvite": {"placeholders": {"n": {"type": "int"}}},
+  "compOpenPlus": "هدية مع اشتراك بلس",
+  "compOpenRamadan": "في رمضان بس",
+  "compOpenEid": "في العيد بس",
+  "compLineZado": "أهلاً! أنا زادو، معاك في أي حاجة تخص البيت.",
+  "compLineBasbous": "وفّرنا النهارده؟ يبقى نستاهل حتة بسبوسة.",
+  "compLineFella": "البيت ريحته فل لما كل حاجة متسجلة في مكانها.",
+  "compLineFelfool": "يلا يا بطل! تحدي الأسبوع: نوفّر ١٠٠ ونكسب.",
+  "compLineMishmish": "التلاجة مليانة والبيت دافي؟ يبقى أنا مبسوط.",
+  "compLineToota": "تعالى نرسم خطة الشهر سوا.",
+  "compLineFanoos": "رمضان كريم! جهزت لك قائمة السحور.",
+  "compLineMaamoul": "عيدكم مبارك! العيدية اتسجلت؟",
+  "compInviteText": "جرّب زاد — بيرتب لك فلوس البيت ومعاك رفيق بيكبر معاك.\n\nلما تسجّل اكتب كود صاحبك: {code}\nوهتاخد ١٠٠ بذرة هدية أول ما تسجل أول مصروف.",
+  "@compInviteText": {"placeholders": {"code": {"type": "String"}}},
+  "petDreamTalked": "حلمت بالليل إن «{what}» قعد يحكيلي عن امبارح… وفهمت إنك كنت محتاجه",
+  "@petDreamTalked": {"placeholders": {"what": {"type": "String"}}},
+  "petDreamMarket": "حلمت إني ماشي في سوق كبير، وكل محل اسمه «{what}» امبارح كان يومه",
+  "@petDreamMarket": {"placeholders": {"what": {"type": "String"}}},
+  "petDreamChase": "حلمت بالليل إن «{what}» بيجري ورايا",
+  "@petDreamChase": {"placeholders": {"what": {"type": "String"}}},
+  "petDreamPlay": "حلمت إني بلعب مع «{what}». هو كان أكبر حاجة امبارح",
+  "@petDreamPlay": {"placeholders": {"what": {"type": "String"}}},
+  "petWeekDoneGrown": "{n} أيام من ٧ الأسبوع ده… ده بيت بيعرف طريقه",
+  "@petWeekDoneGrown": {"placeholders": {"n": {"type": "int"}}},
+  "petWeekDoneYoung": "{n} أيام الأسبوع ده! أنا كبرت من الفرحة",
+  "@petWeekDoneYoung": {"placeholders": {"n": {"type": "int"}}},
+  "petWeekSomeGrown": "سجّلنا {n} أيام الأسبوع ده. خطوة خطوة بنوصل",
+  "@petWeekSomeGrown": {"placeholders": {"n": {"type": "int"}}},
+  "petWeekSomeYoung": "{n} أيام سجّلناهم سوا! نكمّل؟",
+  "@petWeekSomeYoung": {"placeholders": {"n": {"type": "int"}}},
+  "petWeekNewGrown": "أسبوع جديد، صفحة بيضا. أنا هنا لما تحب",
+  "petWeekNewYoung": "أسبوع جديد! نلعب لعبة «سجّل مصروف»؟",
+  "camSumAdded": "{n} منتج جديد",
+  "@camSumAdded": {"placeholders": {"n": {"type": "int"}}},
+  "camSumTopped": "تحديث كمية {n}",
+  "@camSumTopped": {"placeholders": {"n": {"type": "int"}}},
+  "camSumTicked": "شُطب {n} من النواقص",
+  "@camSumTicked": {"placeholders": {"n": {"type": "int"}}},
+  "camSumNone": "لا تغييرات",
+  "camSumOffline": "الأصناف هتدخل المخزن أول ما النت يرجع",
+  "camReceiptName": "فاتورة",
+  "camPharmacyName": "صيدلية",
+  "apptDoneOnce": "سجلت المرة دي، والميعاد لسه متكرر.",
+  "apptForWho": "لـ{name}",
+  "@apptForWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apptCancelOne": "إلغاء الميعاد",
+  "apptNewTitle": "ميعاد جديد",
+  "apptLoadFailedTitle": "مقدرناش نجيب مواعيدك دلوقتي",
+  "apptLoadFailedBody": "اتأكد من النت وجرّب تاني.",
+  "apptEmptyTitle": "مفيش مواعيد جاية",
+  "apptEmptyBody": "سجّل ميعاد أو مشوار، أو قولها لزاد بصوتك — وهي هتفكّرك قبلها.",
+  "apptZadReminders": "تذكيرات زاد",
+  "apptSayTitle": "قولها لزاد وهي تسجّل وتفكّرك",
+  "apptSayExample": "«فكّريني بكرة الساعة ٥ أروح البنك» — وهتفكّرك بصوتها قبلها",
+  "apptMyPlaces": "أماكني: تذكيرات لما توصل مكان، وخروجاتك",
+  "apptMoneyDues": "التزاماتك المالية (إيجار، أقساط، فواتير)",
+  "apptDoneTooltip": "خلص",
+  "apptPastCount": "اللي فات ({count})",
+  "@apptPastCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTitleField": "الميعاد",
+  "apptPlaceField": "المكان (اختياري)",
+  "apptForField": "لمين؟ (سيبها فاضية لو ليك)",
+  "apptForHint": "ماما، بابا، يوسف…",
+  "apptRemindBefore": "فكّرني قبلها بـ",
+  "apptRemindOnTime": "في وقته",
+  "apptRemindMinutes": "{minutes} دقيقة",
+  "@apptRemindMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTimePassed": "الوقت ده فات — اختار وقت جاي",
+  "apptErrorInvalid": "فيه قيمة مش مقبولة (العنوان من ٢ لـ١٦٠ حرف). راجعها وجرّب تاني.",
+  "apptErrorSession": "الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل الميعاد.",
+  "apptErrorGeneric": "ماتسجلش الميعاد، جرّب تاني.",
+  "apptErrorOffline": "مفيش نت دلوقتي — الميعاد ماتسجلش. اتأكد من النت وجرّب تاني.",
+  "apptGroupToday": "النهارده",
+  "apptGroupTomorrow": "بكرة",
+  "apptGroupWeek": "الأسبوع ده",
+  "apptGroupLater": "بعد كده",
+  "apptGroupPast": "اللي فات",
+  "apptKindWork": "شغل",
+  "apptKindErrand": "مشوار",
+  "apptKindMedical": "دكتور وصحة",
+  "apptKindFamily": "عيلة",
+  "apptKindPersonal": "شخصي",
+  "apptKindOther": "تاني",
+  "apptRepeatHourly": "كل ساعة",
+  "apptRepeatDaily": "كل يوم",
+  "apptRepeatWeekly": "كل أسبوع",
+  "apptRepeatMonthly": "كل شهر",
+  "apptRepeatOnce": "مرة واحدة",
+  "apptClashTwo": "{first} و{second}",
+  "@apptClashTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "apptClashWarning": "في نفس الوقت تقريباً عندك {names} — تقدر تحفظ عادي أو تغيّر الوقت.",
+  "@apptClashWarning": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTitle": "موعد الدواء",
+  "remDoseBody": "حان موعد جرعة {medicine}",
+  "@remDoseBody": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTaken": "أخدتها",
+  "remDoseSnooze": "أجّل",
+  "remChannelTasbih": "زاد — تذكير التسبيح",
+  "remChannelPet": "رفيق زاد",
+  "remChannelSeason": "زاد — المناسبات القادمة",
+  "remChannelDocument": "زاد — المستندات قبل ما تنتهي",
+  "remPetThirsty": "{name} عطشان",
+  "@remPetThirsty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetHungry": "{name} جعان",
+  "@remPetHungry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetThirstyBody": "كوباية مية واحدة ويرجع يلعب — تعالى اسقيه",
+  "remPetHungryBody": "مستنيك تأكّله… وحشته",
+  "remPetCall1": "{name} لسه مستنيك",
+  "@remPetCall1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall1Body": "بطنه بتصوصو من الصبح… لقمة واحدة بس؟",
+  "remPetCall2": "{name} بيسأل عليك",
+  "@remPetCall2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall2Body": "قاعد جنب الطبق فاضي — تعالى أكّله وأسقيه",
+  "remPetCall3": "{name} زعلان",
+  "@remPetCall3": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall3Body": "بقاله يوم من غير أكل… شكله اتبهدل ومستنيك",
+  "remPetCall4": "{name} وحشته أوي",
+  "@remPetCall4": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall4Body": "مش راضي يلعب من غيرك — دقيقة واحدة ترجّعه مبسوط",
+  "remPetCall5": "{name} تعبان من الجوع",
+  "@remPetCall5": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall5Body": "يومين من غير أكل ولا مية… هو لسه مستنيك",
+  "remPetCall6": "{name} قاعد لوحده",
+  "@remPetCall6": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall6Body": "كل يوم بيبص على الباب — تعالى طمّنه",
+  "remNap1": "{name} نام مستنيك",
+  "@remNap1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap1Body": "بقالك يومين مش هنا — ارجع صحّيه، ومعاه بذور هدية رجوعك",
+  "remNap2": "{name} لسه نايم…",
+  "@remNap2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap2Body": "سجّل مصروف واحد بس وهيصحى فرحان، والسلسلة تبدأ من جديد",
+  "remTasbihTitle": "وقت التسبيح",
+  "remTasbihBody": "شجرتك مستنياك — سبّح شوية ونمّيها",
+  "remSeasonRamadan": "رمضان",
+  "remSeasonFitr": "عيد الفطر",
+  "remSeasonAdha": "عيد الأضحى",
+  "remSeasonSchool": "العودة للمدارس",
+  "remSeasonTitle": "{name} قريباً",
+  "@remSeasonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remSeasonBody": "استعد لمصاريف {name} — ابدأ التوفير الآن",
+  "@remSeasonBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocOwned": "{title} بتاع {holder}",
+  "@remDocOwned": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "holder": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocToday": "{document} بينتهي النهارده",
+  "@remDocToday": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocInDays": "{document} بينتهي بعد {days} يوم",
+  "@remDocInDays": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remDocPassportBody": "دول كتير بتطلب الجواز صالح ٦ شهور للسفر — لو فيه سفر، جدّده بدري.",
+  "remDocBody": "آخر يوم {date} — ابدأ التجديد بدري.",
+  "@remDocBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "achFirstStepName": "الخطوة الأولى",
+  "achFirstStepDesc": "أضف سعرك الأول",
+  "achRisingStarName": "نجم صاعد",
+  "achRisingStarDesc": "أضف 10 أسعار",
+  "achMarketAnalystName": "محلل أسواق",
+  "achMarketAnalystDesc": "أضف 50 سعر",
+  "achExpertReporterName": "خبير التقارير",
+  "achExpertReporterDesc": "أضف 100 سعر",
+  "achOnFireName": "أسبوع متتالي",
+  "achOnFireDesc": "ساهم 7 أيام متتالية",
+  "achConsistencyName": "الصبر والمثابرة",
+  "achConsistencyDesc": "مجموع 500 نقطة",
+  "achFirstTransactionName": "أول معاملة",
+  "achFirstTransactionDesc": "سجّل أول معاملة ليك",
+  "achFirstReceiptName": "أول فاتورة",
+  "achFirstReceiptDesc": "صوّر أول فاتورة",
+  "achStreak7Name": "سلسلة ٧ أيام",
+  "achStreak7Desc": "حافظ على سلسلتك ٧ أيام",
+  "achTasbihTreeName": "شجرة التسبيح",
+  "achTasbihTreeDesc": "كمّل أول شجرة تسبيح ٩٩ ضغطة",
+  "achSaved1000Name": "ألف متوفرة",
+  "achSaved1000Desc": "وفّر ١٠٠٠ في هدف",
+  "achZadoRun300Name": "زادو ران",
+  "achZadoRun300Desc": "اجمع ٣٠٠ في زادو ران",
+  "achProgressContributions": "{done}/{total} مساهمة",
+  "achProgressStreak": "{done}/{total} أيام متتالية",
+  "achProgressPoints": "{done}/{total} نقطة",
+  "supWelcome": "أهلاً! أنا مساعد أسئلة استخدام تطبيق زاد — أقدر أساعدك تفهم أي ميزة أو تحل مشكلة تقنية. لو سؤالك عن بياناتك الشخصية (مصاريفك، رصيدك، اشتراكاتك)، الأفضل تسأل شات \"عقل زاد\" لأنه هو بس اللي شايف حسابك الفعلي.",
+  "supFallback": "مش قادر أرد دلوقتي. جرّب تاني كمان شوية، ولو المشكلة مستمرة افتح «سجل الأعطال» من الشاشة دي وابعته لنا — فيه اللي نحتاجه عشان نصلحها.",
+  "supContactTeam": "كلّم فريق الدعم",
+  "supFormIntro": "اكتب المشكلة أو الشكوى، وهيوصل لفريق الدعم على طول ويردوا عليك على إيميلك.",
+  "supSubject": "الموضوع",
+  "supSubjectHint": "مثال: صفحة الصيدلية فاضية",
+  "supDetails": "التفاصيل",
+  "supAttachLog": "أرفق سجل الأعطال (يساعدنا نصلحها أسرع)",
+  "supTicketSent": "وصلت رسالتك لفريق الدعم — هيردوا عليك على إيميلك في أقرب وقت.",
+  "supMailOpened": "فتحنالك الإيميل — دوس إرسال وهتوصل لفريق الدعم",
+  "supMailUs": "ابعت لنا على {email}",
+  "supCrashLog": "سجل الأعطال",
+  "supShareLogSubject": "مشاركة السجل",
+  "supClearLog": "مسح",
+  "supScreenTitle": "مساعدة استخدام التطبيق",
+  "supScreenEyebrow": "أسئلة عامة — مش وصل لحسابك الشخصي",
+  "supInputHint": "اكتب رسالتك هنا...",
+  "supPersonBarText": "عندك شكوى أو مشكلة؟ كلّم فريق الدعم",
+  "supTyping": "جاري الكتابة...",
+  "tgNoApp": "مفيش تطبيق تليجرام أو متصفح على الجهاز",
+  "tgLinkTitle": "ربط تليجرام",
+  "tgLinkSubtitle": "شوف رصيدك ومعاملاتك من بوت زاد",
+  "tgAlreadyLinked": "حسابك مربوط بتليجرام بالفعل",
+  "tgUnlink": "فصل الربط",
+  "tgCodeFailed": "معرفناش نولّد كود — جرب تاني",
+  "tgNewCode": "كود جديد",
+  "tgCodeCopied": "تم نسخ الكود",
+  "tgOpenBot": "افتح البوت واربط تلقائياً",
+  "tgManualStart": "مش اشتغل الزرار؟ ابعت للبوت: {command}",
+  "tgCodeValid": "الكود صالح ١٠ دقايق بس — دوس عليه عشان تنسخه",
+  "tgLinked": "مربوط بتليجرام",
+  "tgBenefitVoice": "ينبهك بفويس بصوت زاد للحاجات المهمة: دوا اتفوّت، ميعاد قرّب، ميزانية في خطر",
+  "tgBenefitBank": "يأكد معاك أي حركة بنكية قبل ما تتحسب من رصيدك",
+  "tgBenefitShortages": "ينبهك بالنواقص والفواتير اللي قربت",
+  "tgBenefitSummary": "يبعتلك ملخص البيت وتوقع الصرف",
+  "tgBenefitOneMessage": "تسجل مصروفك برسالة واحدة",
+  "tgPromptTitle": "خلّي زاد يكلمك على تيليجرام",
+  "tgPromptBody": "زاد ليه بوت على تيليجرام، ومنه بتوصلك التنبيهات والمتابعة. حمّل تطبيق تيليجرام لو مش عندك، واضغط «ربط» مرة واحدة — وزاد يوصلك بالمهم حتى لو التطبيق مقفول.",
+  "tgWithoutLink": "من غير الربط مش هتوصلك التقارير ولا التنبيهات الصوتية برّه التطبيق — تجربة زاد بتبقى ناقصة.",
+  "tgBannerTitle": "ربط بوت تليجرام (مهم لاكتمال التجربة)",
+  "tgBannerBody": "زاد بيبعتلك التنبيهات والمتابعة من بوت على تليجرام. حمّل تليجرام واربط حسابك علشان توصلك.",
+  "tgStartBot": "تشغيل البوت الآن",
+  "tgCardBody": "تسجّل مصروف وتسأل زاد ويوصلك التنبيهات — اربط حسابك",
+  "plcPharmacy": "صيدلية",
+  "plcSupermarket": "سوبرماركت",
+  "plcMall": "مول",
+  "plcAnyShop": "أي محل",
+  "plcSessionExpired": "الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل التذكير.",
+  "plcSaveOffline": "مفيش نت دلوقتي — التذكير ماتسجلش. اتأكد من النت وجرّب تاني.",
+  "plcSaveFailed": "ماتسجلش التذكير، جرّب تاني.",
+  "plcStillLearning": "لسه بتعلّم — بعد كام خروجة هعرف المحلات اللي بتروحها على طول وأفكّرك بالناقص قبلها.",
+  "plcAddReminder": "تذكير بمكان",
+  "plcLearnedTitle": "اتعلّمت من خروجاتك",
+  "plcLearning": "بنشوف خروجاتك…",
+  "plcOutingsTitle": "خروجاتك",
+  "plcAwayHours": "{hours} س {minutes} د",
+  "plcAwayMinutes": "{minutes} د",
+  "plcAway": "برّه {time}",
+  "plcNoSpend": "من غير صرف",
+  "plcNoOutings": "مفيش خروجات متسجّلة",
+  "plcForgetOuting": "امسح الخروجة دي",
+  "plcArriveTitle": "لما توصل مكان",
+  "plcArriveEmpty": "قول لزاد «فكّريني لما أروح الصيدلية أجيب بنادول» — هتقولهالك بصوتها أول ما توصل.",
+  "plcCancelReminder": "إلغاء التذكير",
+  "plcWhat": "أفكّرك بإيه؟",
+  "nbyMetres": "{metres} م",
+  "nbyKilometres": "{km} كم",
+  "nbyBlockedTitle": "الموقع مقفول لزاد",
+  "nbyBlockedBody": "افتحه من الإعدادات لو عايز تشوف المحلات اللي حواليك.",
+  "nbyServiceOffTitle": "الموقع مقفول في الموبايل",
+  "nbyServiceOffBody": "شغّله، وبعدين دوس «حدّد مكاني».",
+  "nbyOpenLocationSettings": "افتح إعدادات الموقع",
+  "nbyStartTitle": "نشوف إيه حواليك؟",
+  "nbyStartBody": "دوس «حدّد مكاني». بناخد مكانك مرة واحدة وقت ما تدوس، ومش بنتابعك.",
+  "nbyNoFix": "مقدرتش أحدد مكانك دلوقتي — جرّب تاني بره أو جنب الشباك.",
+  "nbyStale": "مقدرتش أجيب المحلات — دي آخر قايمة عندي.",
+  "nbySupermarkets": "سوبر ماركت",
+  "nbyOnList": "على قايمتك: {items}",
+  "nbyPharmacies": "صيدليات",
+  "nbyRunningOut": "هيخلص: {items}",
+  "nbyDisclaimer": "المسافات من خرائط مفتوحة — مش أسعار ولا عروض.",
+  "nbyLocating": "بحدّد مكانك…",
+  "nbyLocate": "حدّد مكاني",
+  "nbyRelocate": "حدّث مكاني",
+  "nbyNoneInRange": "مفيش في نطاق {distance} — كبّر المسافة.",
+  "faqBank": "عشان زاد يقرا رسايل البنك: من الرئيسية دوس «فعّل قراءة إشعارات البنك» وامشي على الخطوات. لو المفتاح رمادي أو ظهرت «إعداد مقيَّد»: افتح «معلومات التطبيق» ← ⋮ فوق ← «السماح بالإعدادات المقيدة»، وارجع فعّل الإذن. وعلى شاومي وأوبو خلي البطارية «بدون قيود» عشان مايقفش.",
+  "faqAllowance": "من «العائلة» ← «مصاريف الأبناء» تلاقي كل طفل ورصيده. «حوّل مصروف» بيزوّد رصيده على طول. والطفل يقدر يطلب «مصروف» (بيتضاف لو وافقت) أو «أشتري حاجة» (بيتخصم لو وافقت ورصيده يكفي).",
+  "faqReceipt": "صوّر الفاتورة من زرار الكاميرا. زاد بيقرا المبلغ والأصناف وتاريخ الفاتورة، وبيسجلها على يومها. راجع المبلغ والفئة قبل الحفظ، وتقدر تضيف الأصناف للمخزن في نفس الخطوة.",
+  "faqCountry": "البلد والعملة بيتحددوا وقت التسجيل. لو محتاج تغيّرهم: «حسابي» ← «الإعدادات» ← السوق. التوقيت ومواعيد التذكير بيمشوا على بلد الحساب.",
+  "faqVoice": "دوس على المايك في الشات واتكلم، وزاد بيرد بصوت. لو الرد اتأخر أو ماجاش صوت، اتأكد من النت وجرّب تاني — والرد المكتوب بيفضل ظاهر في الشات.",
+  "faqAppointments": "المواعيد من «مواعيدي» ← «ميعاد جديد»، أو قول لزاد في الشات «فكرني بميعاد الدكتور يوم الخميس الساعة ٥». الأدوية من «صيدلية العائلة»، وتقدر تحدد الدوا لمين في العيلة.",
+  "faqFamily": "من «العائلة» اعمل عيلة جديدة وابعت الكود لأهلك، أو دوس «انضم» واكتب الكود اللي وصلك. المسؤول بس هو اللي يقدر يغيّر الأدوار والمكافآت.",
+  "faqPassword": "من شاشة الدخول دوس «نسيت كلمة المرور» واكتب إيميلك، هيوصلك لينك تغيّرها منه.",
+  "faqDeleteAccount": "حذف الحساب من «حسابي» ← «حذف الحساب». بيتمسح هو وبياناتك نهائياً بعد ١٤ يوم، ولو دخلت قبلها تقدر ترجّعه.",
+  "kagBrandXiaomi": "شاومي / ريدمي / بوكو",
+  "kagStepsXiaomi": "الإعدادات ← التطبيقات ← زاد ← «التشغيل التلقائي» شغّال، و«توفير البطارية» ← «بدون قيود».",
+  "kagBrandOppo": "أوبو / ريلمي / ون بلس",
+  "kagStepsOppo": "الإعدادات ← البطارية ← زاد ← «السماح بالنشاط في الخلفية»، و«التشغيل التلقائي» شغّال.",
+  "kagBrandVivo": "فيفو",
+  "kagStepsVivo": "الإعدادات ← البطارية ← «استهلاك عالي في الخلفية» ← زاد، و«التشغيل التلقائي» شغّال.",
+  "kagBrandHuawei": "هواوي / أونر",
+  "kagStepsHuawei": "الإعدادات ← البطارية ← تشغيل التطبيقات ← زاد ← «إدارة يدوي» وشغّل الثلاث اختيارات.",
+  "kagBrandSamsung": "سامسونج",
+  "kagStepsSamsung": "الإعدادات ← التطبيقات ← زاد ← البطارية ← «غير مقيّد»، وشيله من «التطبيقات النايمة».",
+  "kagBrandOther": "باقي الأجهزة",
+  "kagStepsOther": "معلومات التطبيق ← البطارية ← «بدون قيود».",
+  "kagTitleOk": "البطارية مش هتقفل زاد",
+  "kagTitle": "عشان زاد يفضل صاحي في الخلفية",
+  "kagBodyOk": "لو موبايلك شاومي أو أوبو أو ريلمي أو فيفو، اتأكد كمان إن «التشغيل التلقائي» شغّال.",
+  "kagBody": "موبايلات كتير بتقفل التطبيقات لتوفير البطارية، فتنبيهات الشارع والتذكيرات وقراءة البنك تقف. خطوة واحدة من الإعدادات بتحل ده.",
+  "kagHideSteps": "اخفي الخطوات",
+  "kagShowSteps": "الخطوات لموبايلي",
+  "kagOpenSettings": "افتح إعدادات زاد",
+  "salOnHome": "شغّالة — زاد عارف بيتك وهيفكّرك عند المحلات",
+  "salOnLearning": "شغّالة — زاد بيتعلّم مكان بيتك في ليلتين",
+  "salNeedsAlways": "محتاجة «السماح طول الوقت» عشان تشتغل والتطبيق مقفول",
+  "salNeedsLocation": "الموقع مقفول أو مرفوض على الموبايل",
+  "salNoFix": "ماقدرناش نعرف مكانك دلوقتي — جرّب تاني برّه",
+  "salFailed": "أندرويد رفض تسجيل المحلات — جرّب تاني",
+  "salOff": "زاد يفكّرك بنواقصك لما تعدّي جنب ماركت أو صيدلية",
+  "salSection": "وانت في الشارع",
+  "salSwitch": "تنبيهات قرب المحلات",
+  "salWhyTitle": "زاد معاك في الشارع",
+  "salWhyShops": "تعدّي جنب ماركت أو صيدلية؟ زاد يقولك الناقص في البيت والأدوية اللي قربت تخلص.",
+  "salWhyHome": "ترجع البيت بعد خروجة؟ يقولك صرفت كام وفين. مكان بيتك بيفضل على موبايلك بس — السيرفر بيعرف وقت خروجك ورجوعك بس.",
+  "salWhyBattery": "أندرويد هو اللي بيراقب المحلات، مش GPS شغال طول الوقت — فالبطارية مش هتتأثر. وتقدر تقفلها من هنا في أي وقت.",
+  "salWhyNext": "في الخطوة الجاية اختار «السماح طول الوقت».",
+  "salContinue": "كمّل",
+  "occNewYearTitle": "سنة جديدة سعيدة!",
+  "occNewYearAsk": "حابب زاد يجهّزلك خطة أهدافك المالية لسنة {year} بنقرة واحدة؟",
+  "@occNewYearAsk": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAskGulf": "تبي زاد يجهّز لك خطة أهدافك المالية لسنة {year} بضغطة وحدة؟",
+  "@occNewYearAskGulf": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAction": "جهّزها",
+  "occNewYearPrompt": "جهّزلي خطة أهداف مالية لسنة {year} من أرقامي ومصاريفي الفعلية، واقترح عليا الأهداف أأكدها أنا.",
+  "@occNewYearPrompt": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occRamadanTitle": "رمضان كريم",
+  "occRamadanAsk": "أجهّزلك قايمة مشتريات رمضان من اللي ناقص في البيت؟",
+  "occRamadanAskGulf": "أجهّز لك قائمة مقاضي رمضان من الناقص في البيت؟",
+  "occRamadanAction": "جهّز القايمة",
+  "occRamadanPrompt": "جهّزلي قايمة مشتريات رمضان من اللي ناقص في البيت فعلاً، وضيفها لقايمة التسوق في حدود الميزانية.",
+  "occFitrTitle": "عيد فطر سعيد!",
+  "occFitrAsk": "أعملك ميزانية للعيد (عيدية ولبس وعزومات) من المتاح؟",
+  "occFitrAskGulf": "أسوي لك ميزانية العيد (عيدية ولبس وعزايم) من المتاح؟",
+  "occEidAction": "اعملها",
+  "occFitrPrompt": "اعملي ميزانية لعيد الفطر: عيدية ولبس وعزومات، من المتاح عندي من غير ما تعدّي الميزانية.",
+  "occAdhaTitle": "عيد أضحى مبارك!",
+  "occAdhaAsk": "أعملك ميزانية للعيد من المتاح؟",
+  "occAdhaAskGulf": "أسوي لك ميزانية العيد من المتاح؟",
+  "occAdhaPrompt": "اعملي ميزانية لعيد الأضحى من المتاح عندي — العيدية والعزومات، والأضحية لو بنضحّي.",
+  "occHijriTitle": "سنة هجرية سعيدة",
+  "occHijriAsk": "نراجع أهدافك ونشوف ماشية إزاي؟",
+  "occHijriAskGulf": "نراجع أهدافك ونشوف وين وصلت؟",
+  "occHijriAction": "راجعها",
+  "occHijriPrompt": "راجع أهدافي وقولّي كل هدف ماشي إزاي، واقترح خطوة صغيرة للمتأخر.",
+  "occMotherTitle": "كل سنة وكل أم بخير",
+  "occMotherAsk": "تحب أقترح عليك هدية لعيد الأم جوه الميزانية؟",
+  "occMotherAskGulf": "تبي أقترح لك هدية لعيد الأم في حدود الميزانية؟",
+  "occSuggestAction": "اقترح",
+  "occMotherPrompt": "اقترح عليا هدية لعيد الأم جوه الميزانية.",
+  "occOwnAnnivTitle": "كل سنة وإنتو طيبين",
+  "occOwnAnnivAsk": "أقترحلكم خروجة الليلة في حدود الميزانية؟",
+  "occOwnAnnivAskGulf": "تبي أقترح لكم طلعة الليلة في حدود الميزانية؟",
+  "occOwnAnnivPrompt": "النهارده ذكرى جوازنا — اقترحلي خروجة الليلة في حدود ميزانيتي.",
+  "occOwnAnnivSoonTitle": "ذكرى جوازكم بعد ٣ أيام",
+  "occOwnAnnivSoonAsk": "أقترحلك هدية أو خروجة في حدود الميزانية؟",
+  "occOwnAnnivSoonAskGulf": "تبي أقترح لك هدية أو طلعة في حدود الميزانية؟",
+  "occOwnAnnivSoonPrompt": "ذكرى جوازنا يوم {date}. اقترحلي هدية أو خروجة في حدود ميزانيتي.",
+  "@occOwnAnnivSoonPrompt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "occBirthdayOf": "عيد ميلاد {name}",
+  "@occBirthdayOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occAnniversaryOf": "ذكرى جواز {name}",
+  "@occAnniversaryOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayTitle": "النهارده {what}",
+  "@occTodayTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayAsk": "أكتبلك رسالة تهنئة حلوة تبعتها؟",
+  "occTodayAskGulf": "أكتب لك رسالة تهنئة ترسلها؟",
+  "occTodayAction": "اكتبها",
+  "occTodayPrompt": "النهارده {what} — اكتبلي رسالة تهنئة قصيرة ودافية أبعتها.",
+  "@occTodayPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonTitle": "{what} بعد ٣ أيام",
+  "@occSoonTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonAsk": "أقترحلك هدية في حدود الميزانية وأحجز مبلغها؟",
+  "occSoonAskGulf": "تبي أقترح لك هدية في حدود الميزانية وأحجز مبلغها؟",
+  "occSoonAction": "اقترح هدية",
+  "occSoonPrompt": "{what} يوم {date}. اقترحلي فكرتين هدية في حدود ميزانيتي، ولو وافقت احجز مبلغها كهدف لحد يومها.",
+  "@occSoonPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "briefToday": "النهارده",
+  "briefTomorrow": "بكرة",
+  "briefAfterTomorrow": "بعد بكرة",
+  "briefInDays": "بعد {days} أيام",
+  "@briefInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "briefDoseTitle": "وقت جرعة {name}",
+  "@briefDoseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "briefDoseDetail": "ميعادها {time} — دوس «خدتها» لما تاخدها",
+  "@briefDoseDetail": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefMissedTitle": "{count, plural, =1{جرعة فاتت} other{{count} جرعات فاتوا}}",
+  "@briefMissedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefMissedDetail": "افتح الصيدلية وسجّل اللي اتاخد",
+  "briefOverspentTitle": "صرفت أكتر من المتاح بـ{amount}",
+  "@briefOverspentTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "briefOverspentDetail": "شوف فلوسي — زاد يقدر يقترح تقلل منين",
+  "briefInstalment": "قسط {name} {when}",
+  "@briefInstalment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRenewal": "{name} {when}",
+  "@briefRenewal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefListComma": "، ",
+  "briefMore": " و{count} كمان",
+  "@briefMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefShortTitle": "ناقصك {names}",
+  "@briefShortTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefShortDetail": "افتح بيتي وضيفهم لقايمة التسوق",
+  "briefAbout": "حوالي {when}",
+  "@briefAbout": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningTitle": "هيخلص قريب: {names}",
+  "@briefRunningTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningEstimate": "تقدير من استهلاكك لحد دلوقتي — ضيفهم لقايمة التسوق؟",
+  "briefRunningRate": "من معدل استهلاكك — ضيفهم لقايمة التسوق؟",
+  "briefFamilyTitle": "من شات العيلة: {names}",
+  "@briefFamilyTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefFamilyNobody": "اتقال إنهم ناقصين — ضيفهم لقايمة التسوق؟",
+  "briefAndJoin": " و",
+  "briefFamilySaid": "{count, plural, =1{{who} قال إنهم ناقصين — ضيفهم لقايمة التسوق؟} other{{who} قالوا إنهم ناقصين — ضيفهم لقايمة التسوق؟}}",
+  "@briefFamilySaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayTitle": "اقفل يومك",
+  "closeDayIntro": "أي إجابة بتقفل يومك، ورفيقك بياكل عشاه.",
+  "closeDayAllGood": "تمام كده",
+  "closeDayCash": "صرفت كاش",
+  "closeDayMissing": "في حاجة ناقصة",
+  "closeDayLinkBank": "اربط البنك عشان أشوف لوحدي",
+  "closeDayOffline": "مفيش نت دلوقتي — اقفل يومك لما النت يرجع",
+  "closeDayFailed": "ماقدرتش أقفل يومك دلوقتي — جرّب تاني",
+  "closeDayNothing": "النهارده ماشفتش ولا مصروف. صرفت حاجة كاش؟",
+  "closeDayUnnamed": "مصروف",
+  "closeDayThings": "{count, plural, =1{حاجة واحدة} =2{حاجتين} few{{count} حاجات} other{{count} حاجة}}",
+  "@closeDayThings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayAndMore": " وكمان {count}",
+  "@closeDayAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDaySeen": "النهارده شفت {things}: {listed}{more}. فيه حاجة كاش؟",
+  "@closeDaySeen": {
+    "placeholders": {
+      "things": {
+        "type": "String"
+      },
+      "listed": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayAlready": "يومك متقفل خلاص",
+  "closeDayPoints": " +{xp} نقطة لرفيقك",
+  "@closeDayPoints": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayDinner": "، واتعشى",
+  "closeDayDone": "يومك اتقفل{points}{dinner}",
+  "@closeDayDone": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "dinner": {
+        "type": "String"
+      }
+    }
+  },
+  "questionYes": "أيوة",
+  "questionNo": "لأ",
+  "questionOpenCamera": "افتح الكاميرا",
+  "questionSend": "إرسال",
+  "insightsTitle": "رؤية زاد الذكي",
+  "insightsRegion": "البلد والعملة",
+  "insightsWarning": "تحذير",
+  "insightsInfo": "معلومة",
+  "insightsNotRelevant": "مش مهم",
+  "insightsWrongNumber": "الرقم غلط",
+  "insightsAlreadyKnew": "عرفت خلاص",
+  "localBudgetTitle": "ميزانية {category} على وشك النفاد",
+  "@localBudgetTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localBudgetBody": "صرفت {spent} من أصل {budget} في {category} هذا الشهر.",
+  "@localBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleTitle": "اشتراك غير مستغل: {name}",
+  "@localSubIdleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleBody": "لم نلاحظ أي نشاط لاشتراك {name} مؤخراً. التوفير المحتمل: {amount} سنوياً عند الإلغاء.",
+  "@localSubIdleBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyTitle": "تكلفة اشتراك عالية: {name}",
+  "@localSubCostlyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyBody": "هذا الاشتراك يكلفك {amount} سنوياً. هل يستحق الاستمرار؟",
+  "@localSubCostlyBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localWelcomeTitle": "أهلاً بك في زاد",
+  "localWelcomeBody": "أضف معاملات أو عناصر للمخزون لنتمكن من تحليل بياناتك وتقديم توصيات ذكية.",
+  "smartBudgetHead": "تنبيه الميزانية",
+  "smartBudgetTitle": "تنبيه الميزانية — {pct}%",
+  "@smartBudgetTitle": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "smartBudgetBody": "لقد صرفت {spent} من ميزانيتك {limit}. راجع مصاريفك!",
+  "@smartBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewTitle": "تجديد {name} قريب!",
+  "@smartRenewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewBody": "سيتجدد اشتراكك في {name} بمبلغ {amount} {days, plural, =0{النهارده} =1{خلال يوم} =2{خلال يومين} other{خلال {days} أيام}}.",
+  "@smartRenewBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLowTitle": "مخزون منخفض",
+  "smartLowBody": "هذه الأصناف نزلت تلقائياً في قائمة التسوق: {items}",
+  "@smartLowBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckTitle": "هل خلص {name}؟",
+  "@smartCheckTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckBody": "حسب معدل استهلاكك، المفروض {name} قرب يخلص. افتح المخزون وحدّث الكمية عشان أتعلم أكتر",
+  "@smartCheckBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pushChannelName": "تنبيهات زاد",
+  "pushChannelDescription": "تنبيهات استباقية من مساعد زاد",
+  "pushListen": "اسمع زاد",
+  "pushYesMe": "أيوه، أنا",
+  "pushNotMe": "مش أنا",
+  "sharingTitle": "بتشارك دخولك وخروجك",
+  "sharingBody": "{who} بيعرف لما تدخل أو تخرج من: {places}. مش مكانك طول الوقت. تقدر توقفها من «عيلتي».",
+  "@sharingBody": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingSomeone": "حد من العيلة",
+  "sharingAnd": " و",
+  "sharingChannelName": "مشاركة الأماكن مع العيلة",
+  "sharingChannelDescription": "بيفضل ظاهر طول ما مشاركة الدخول والخروج شغالة",
+  "flqOk": "تمام",
+  "flqSoon": "سأصل قريباً",
+  "flqMilk": "أضف حليب إلى القائمة",
+  "flqBread": "أضف خبز إلى القائمة",
+  "flqAllowance": "أحتاج مصروف",
+  "flqOrderFood": "شو رأيكم نطلب أكل؟",
+  "flqWellDone": "أحسنتم جميعاً!",
+  "flqThanks": "شكراً جزيلاً",
+  "flqBless": "الله يسعدكم",
+  "flqTasbih": "استمرار في التسبيحة!",
+  "flLoadFailed": "مقدرتش أجيب بيانات العيلة. اسحب لتحت نجرب تاني.",
+  "flMessageFailed": "الرسالة ماتبعتتش — اتأكد من النت.",
+  "flItemUnclear": "الرجاء تحديد اسم العنصر بوضوح. مثال: 'أضف حليب'",
+  "flItemAdded": "تم إضافة '{name}' إلى قائمة التسوق بنجاح",
+  "flItemError": "عذراً، حدث خطأ أثناء إضافة '{name}'",
+  "flTaskAdded": "تم إضافة مهمة لـ {name}: '{title}'",
+  "flAiBusy": "الذكاء الاصطناعي مشغول شوي دلوقتي. جرب تاني بعد لحظات.",
+  "flPauseAdminOnly": "وقفة التفكير للمسؤول بس.",
+  "flPauseFailed": "مقدرتش أغيّر وقفة التفكير. جرّب تاني.",
+  "flServerUnreachable": "مقدرتش أوصل للسيرفر. جرّب تاني.",
+  "flAllowanceAdminOnly": "تحويل المصروف للمسؤول بس.",
+  "flAllowanceAmount": "اكتب مبلغ أكبر من صفر.",
+  "flAllowanceFailed": "مقدرتش أحوّل المصروف. جرّب تاني.",
+  "flAllowanceSent": "حوّلت لـ{name} مصروف {amount}",
+  "flSos": "الرجاء الانتباه، حالة طوارئ!",
+  "flDecideAdminOnly": "القرار ده للمسؤول بس.",
+  "flDecideNoBalance": "رصيده مايكفيش الطلب ده — حوّله مصروف الأول من «حوّل مصروف»، وبعدين وافق.",
+  "flDecideFailed": "مقدرتش أسجّل القرار. جرّب تاني.",
+  "flApproved": "تمت الموافقة على طلب: {request}",
+  "flRejected": "تم رفض طلب: {request}",
+  "flPollClosed": "التصويت اتقفل خلاص.",
+  "flVoteFailed": "صوتك ماتسجلش. جرّب تاني.",
+  "flPollCloseForbidden": "اللي فتح التصويت أو المسؤول بس يقدر يقفله.",
+  "flPollCloseFailed": "مقدرتش أقفل التصويت. جرّب تاني.",
+  "flEditNotSaved": "التعديل ماتحفظش.",
+  "flRewardAdminOnly": "المكافأة يحددها المسؤول بس.",
+  "flChoreNotAdded": "المهمة ماتضافتش. جرّب تاني.",
+  "flUndoAdminOnly": "إلغاء إنجاز المهمة للمسؤول بس.",
+  "flChoreNotYours": "دي مهمة حد تاني.",
+  "flChoreUpdateFailed": "مقدرتش أحدّث المهمة.",
+  "flChorePaid": "عمل رائع! اتضاف {amount} للرصيد.",
+  "flItemNotAdded": "الصنف ماتضافش. جرّب تاني.",
+  "flLimitsAdminOnly": "حدود الصرف يحطها المسؤول بس.",
+  "flLimitsNotSaved": "الحدود ماتحفظتش. جرّب تاني.",
+  "flGoalNoSuggestion": "زاد ماقدرش يقترح هدف دلوقتي. جرّب تاني.",
+  "flGoalNotSaved": "الهدف ماتحفظش. جرّب تاني.",
+  "proposalAlreadyPosted": "كانت متسجلة بالفعل، وماتكررتش.",
+  "proposalPosted": "تمام، اتسجلت.",
+  "proposalAlreadyRejected": "كانت مرفوضة بالفعل.",
+  "proposalRejected": "تمام، مش هتتحسب.",
+  "proposalMerged": "اعتبرناهم عملية واحدة، ومش هتتحسب مرتين.",
+  "proposalExpired": "الطلب ده عدت عليه أكتر من أسبوع وانتهت صلاحيته.",
+  "proposalPostpone4h": "أجّل ٤ ساعات",
+  "proposalPickDirection": "حدد الاتجاه",
+  "proposalIncomeExpected": "دخل متوقع",
+  "proposalTransferExpected": "تحويل متوقع",
+  "proposalExpenseExpected": "مصروف متوقع",
+  "proposalSource": "المصدر: {source}",
+  "@proposalSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalBalanceUnchanged": "لن يتغير الرصيد قبل قرارك.",
+  "proposalDecideFailed": "تعذر تنفيذ القرار. حاول مرة أخرى.",
+  "proposalDeciding": "جارٍ تنفيذ القرار…",
+  "proposalDuplicateQuestion": "توجد عملية أخرى بنفس المبلغ في نفس الوقت تقريبًا. هل هذه نفس المعاملة؟",
+  "proposalSameTransaction": "نفس المعاملة",
+  "proposalSeparateTransaction": "عملية أخرى",
+  "proposalDirectionWrong": "الاتجاه غير صحيح؟",
+  "proposalLoadFailed": "مقدرتش أجيب الطلبات",
+  "proposalNothingWaiting": "مفيش حاجة مستنية منك",
+  "proposalBankWaitingHint": "أول ما توصل رسالة بنك محتاجة تأكيدك، هتلاقيها هنا.",
+  "proposalKindTransfer": "تحويل",
+  "familyRoleAdmin": "مسؤول",
+  "familyRoleMember": "فرد",
+  "familyRoleChild": "طفل",
+  "familyFailInvalidCode": "الكود ده مش صح. خده تاني من صاحب العيلة.",
+  "familyFailTooMany": "جربت أكواد كتير. استنى ساعة وجرّب تاني.",
+  "familyFailAlreadyInFamily": "إنت بالفعل في عيلة. اخرج منها الأول.",
+  "familyFailLastAdmin": "إنت آخر مسؤول. خلّي حد تاني مسؤول الأول.",
+  "familyFailNotAllowed": "ده للمسؤول بس.",
+  "familyFailOffline": "محتاج نت عشان ده.",
+  "familyFailUnknown": "حصلت مشكلة. جرّب تاني.",
+  "famDoneTasks": "{count} مهام",
+  "@famDoneTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famTreeScore": "{count} تسبيحة",
+  "@famTreeScore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famSavingsGoalTitle": "هدف التوفير",
+  "famNoLimit": "بدون حد",
+  "famGroceriesTitle": "البقالة المشتركة",
+  "famGroceriesSubtitle": "قائمة المشتريات التي تمت إضافتها من قبل أفراد العائلة أو اقترحها زاد.",
+  "famNoGroceryRequests": "لا توجد طلبات بقالة حالياً.",
+  "famGroceryHint": "اكتب في الشات \"أضف حليب\" أو دوس + فوق.",
+  "famExpensesTitle": "مصاريف الأبناء",
+  "famChildrenOverview": "نظرة عامة على أرصدة وطلبات الأبناء",
+  "famNoChildrenYet": "لا يوجد أبناء مسجلين بعد",
+  "famSetChildHint": "من صفحة الأعضاء خلّي أي فرد \"طفل\".",
+  "famThinkPause": "وقفة تفكير ٢٤ ساعة",
+  "famThinkPauseHint": "طلب الشرا مايتوافقش عليه قبل يوم من ما اتبعت. الرفض في أي وقت، وطلب المصروف مش متأثر.",
+  "famChildExpenseTitle": "مصروف لـ{alias}",
+  "@famChildExpenseTitle": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famAddedToBalance": "بيتضاف لرصيده على طول",
+  "famTransferAction": "حوّل",
+  "famBalanceLine": "الرصيد: {amount}",
+  "@famBalanceLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famGoalLine": "الهدف: {amount}",
+  "@famGoalLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famChoresProgress": "{done}/{total} مهام",
+  "@famChoresProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "famSendAllowance": "حوّل مصروف",
+  "famMonthlySpending": "المصروف الشهري",
+  "famPendingRequests": "الطلبات المعلقة ({count})",
+  "@famPendingRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famApprove": "موافقة",
+  "famBudgetRewards": "الميزانية والمكافآت",
+  "famSavingsGoalFamily": "هدف الادخار العائلي",
+  "famNoGoalThisMonth": "لسه مفيش هدف ادخار للشهر ده",
+  "famSuggestGoal": "اقترح هدف بالذكاء الاصطناعي",
+  "famNoChildrenForStats": "لا يوجد أبناء مضافين لعرض إحصائياتهم.",
+  "famChildBalanceStats": "إحصائيات أرصدة الأبناء",
+  "famTotalRewardsPaid": "إجمالي المكافآت المدفوعة",
+  "famGoalSummary": "الهدف: {amount} خلال {days} يوم",
+  "@famGoalSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famApproveGoal": "اعتماد الهدف",
+  "famChatStartHint": "ابدأ المحادثة بإرسال أول رسالة لعائلتك",
+  "famChatAddChores": "أضف مهام",
+  "famChatRequestGroceries": "اطلب بقالة",
+  "famChatAskZad": "استشر @Zad",
+  "famUnpin": "إلغاء التثبيت",
+  "famPin": "تثبيت",
+  "famReact": "تفاعل",
+  "famEmergencyFrom": "نداء طوارئ من {alias}!",
+  "@famEmergencyFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPurchaseFrom": "طلب شراء من {alias}",
+  "@famPurchaseFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famApproveAndDeduct": "موافقة وخصم",
+  "famApproved": "تمت الموافقة",
+  "famRejected": "مرفوض",
+  "famVoteFrom": "تصويت من {alias}",
+  "@famVoteFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollCloses": "{time} · بيقفل {closesIn}",
+  "@famPollCloses": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "closesIn": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosePoll": "اقفل التصويت",
+  "famPollNoVotes": "اتقفل من غير أصوات",
+  "famPollTie": "اتقفل بتعادل — القرار لكم",
+  "famPollAdultsAgreed": "الكبار كلهم اتفقوا على «{option}»",
+  "@famPollAdultsAgreed": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollMajority": "الأغلبية اختارت «{option}»",
+  "@famPollMajority": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosesInHour": "خلال ساعة",
+  "famClosesInHours": "بعد {hours} ساعة",
+  "@famClosesInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "famClosesTomorrow": "بكرة",
+  "famClosesInDays": "بعد {days} أيام",
+  "@famClosesInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famComposerHint": "اكتب رسالة أو @Zad...",
+  "alsOn": "شغّالة — زاد يقدر ينبهك حتى والتطبيق مقفول",
+  "alsOff": "مقفولة — تنبيهات زاد مش هتوصلك",
+  "alsChecking": "بنتأكد…",
+  "alsTitle": "التنبيهات",
+  "alsPhone": "تنبيهات زاد على الموبايل",
+  "alsOpenSystem": "افتح إعدادات النظام",
+  "alsTurnOn": "شغّل التنبيهات",
+  "adEarned": "المكافأة في الطريق لرصيدك…",
+  "adDismissed": "الإعلان اتقفل قبل المكافأة.",
+  "adNoneNow": "مفيش إعلان دلوقتي. جرّب كمان شوية.",
+  "adDoneToday": "خلصت إعلانات النهارده",
+  "adNextInMinute": "الإعلان الجاي بعد دقيقة",
+  "adWeekSeen": "شفت {n} إعلان الأسبوع ده",
+  "@adWeekSeen": {"placeholders": {"n": {"type": "int"}}},
+  "adWeekBody": "يعني حوالي {n} دقيقة من وقتك. الاشتراك من غير إعلانات خالص، ومعاه محاولات أكتر.",
+  "@adWeekBody": {"placeholders": {"n": {"type": "int"}}},
+  "adWeekPlans": "شوف الباقات",
+  "adWeekLater": "مش دلوقتي",
+  "camSheetTitle": "زاد الذكي بالكاميرا",
+  "camSheetPantry": "مسح مخزون",
+  "camSheetReceipt": "مسح فاتورة",
+  "camSheetPrescription": "روشتة",
+  "camSheetTimetable": "جدول حصص",
+  "camSheetCancel": "إلغاء",
+  "lbTitle": "بستان عيلتنا",
+  "lbSubtitle": "ترتيب التسبيح في العيلة",
+  "lbStreak": "{n} يوم ورا بعض",
+  "@lbStreak": {"placeholders": {"n": {"type": "int"}}},
+  "lbWho": "مين هيسبقنا الأسبوع ده؟",
+  "lbTry": "نزّل زاد وجرّب أسبوع مع عيلتك",
+  "lbSubject": "شارك الترتيب",
+  "affBuyAmazon": "اشترِ من أمازون",
+  "mktSaveFailed": "ماقدرناش نحفظ اختيارك. جرّب تاني.",
+  "mktTitle": "وين موطنك؟",
+  "mktState": "زاد بيتكلم بلهجتك وبيحسب مصروفك بعملة بلدك",
+  "mktContinue": "متابعة",
+  "billPending": "الدفع لسه بيتأكد من Google Play — هنفعّل الباقة أول ما يخلص.",
+  "billCanceled": "اتلغى الدفع.",
+  "billRefused": "Google Play رفض الدفع: {why}",
+  "@billRefused": {"placeholders": {"why": {"type": "String"}}},
+  "billUnknown": "خطأ غير معروف",
+  "billNotGranted": "Google أكّد الدفع بس الباقة ماتفعّلتش — كلّم الدعم.",
+  "billPetAdded": "اتضاف لدولاب الرفيق",
+  "billGranted": "اتفعّلت باقتك",
+  "billRetryLater": "مقدرناش نفعّل الباقة دلوقتي — هنحاول تاني أول ما تفتح زاد.",
+  "briefTook": "خدتها",
+  "briefAddThem": "ضيفهم",
+  "authConfirmSent": "بعتنا لينك تأكيد على {email}. افتحه وارجع لنا.",
+  "@authConfirmSent": {"placeholders": {"email": {"type": "String"}}},
+  "authResetIfKnown": "لو الإيميل ده مسجّل عندنا، هيوصله لينك لتغيير كلمة السر.",
+  "whenNow": "دلوقتي",
+  "whenMinutes": "من {n} دقيقة",
+  "@whenMinutes": {"placeholders": {"n": {"type": "int"}}},
+  "whenHours": "من {n} ساعة",
+  "@whenHours": {"placeholders": {"n": {"type": "int"}}},
+  "whenYesterday": "امبارح",
+  "kidsHeroName": "بطل",
+  "famLimitDaily": "اليومي",
+  "refusalNoAttempts": "رصيد المحاولات مايكفيش",
+  "refusalWait": "استنى شوية",
+  "famAskMoney": "محتاج مصروف {amount}",
+  "@famAskMoney": {"placeholders": {"amount": {"type": "String"}}},
+  "famAskMoneyWhy": "محتاج مصروف {amount} — {why}",
+  "@famAskMoneyWhy": {"placeholders": {"amount": {"type": "String"}, "why": {"type": "String"}}},
+  "famAskBuy": "أحتاج {amount} لشراء {what}",
+  "@famAskBuy": {"placeholders": {"amount": {"type": "String"}, "what": {"type": "String"}}},
+  "famPauseUnknown": "وقفة التفكير شغالة: الطلب لسه ماكملش ٢٤ ساعة — أو ارفضه دلوقتي لو مش مقتنع.",
+  "famPauseHours": "{n, plural, one{وقفة التفكير: تقدر توافق خلال ساعة} other{وقفة التفكير: تقدر توافق بعد {n} ساعة}} — أو ارفضه دلوقتي لو مش مقتنع.",
+  "@famPauseHours": {"placeholders": {"n": {"type": "int"}}},
+  "tsbStage": "{level, select, l5{مثمرة} l4{شجرة} l3{شتلة} l2{بذرة نبتت} other{بذرة}}",
+  "@tsbStage": {"placeholders": {"level": {"type": "String"}}},
+  "tsbSaidStage": "تسبيحة: {tree} وصلت لمرحلة {stage}!",
+  "@tsbSaidStage": {"placeholders": {"tree": {"type": "String"}, "stage": {"type": "String"}}},
+  "tsbSaidScore": "{tree} وصلت {n} تسبيحة!",
+  "@tsbSaidScore": {"placeholders": {"tree": {"type": "String"}, "n": {"type": "int"}}},
+  "tsbSaidFruit": "مبروك! شجرة {tree} أثمرت لأول مرة!",
+  "@tsbSaidFruit": {"placeholders": {"tree": {"type": "String"}}},
+  "tsbSaidStreak": "{tree} نشطة لمدة {n} أيام متتالية! استمروا!",
+  "@tsbSaidStreak": {"placeholders": {"tree": {"type": "String"}, "n": {"type": "int"}}},
+  "tsbSeedName": "بذرة",
+  "memScope": "{scope, select, general{عنك} spending_pattern{صرفك} cycle_pattern{دورة القبض} weekly_synthesis{ملخص الأسبوع} data_quality{دقة البيانات} dismissal{تنبيه رفضته} proactive_dismissal{تنبيه رفضته} other{ملاحظة}}",
+  "@memScope": {"placeholders": {"scope": {"type": "String"}}},
+  "memFailOffline": "مفيش اتصال دلوقتي — جرب لما النت يرجع",
+  "memFailNotSaved": "مقدرتش أحفظ ده، جرب تاني",
+  "quietExams": "فترة امتحانات — زاد مهدّي التنبيهات لحد {date}",
+  "@quietExams": {"placeholders": {"date": {"type": "String"}}},
+  "quietUntil": "زاد مهدّي التنبيهات لحد {date} — الجرعات والمواعيد زي ما هي",
+  "@quietUntil": {"placeholders": {"date": {"type": "String"}}},
+  "orbState": "{state, select, idle{زاد: هادئ} listening{زاد: بيسمع} focused{زاد: بيفكر} speaking{زاد: بيتكلم} happy{زاد: مبسوط} alert{زاد: تنبيه} celebrating{زاد: بيحتفل} sad{زاد: زعلان} hungry{زاد: جعان} thirsty{زاد: عطشان} sleepy{زاد: نعسان} other{زاد}}",
+  "@orbState": {"placeholders": {"state": {"type": "String"}}},
+  "orbAsleep": "{name} نايم",
+  "@orbAsleep": {"placeholders": {"name": {"type": "String"}}},
+  "permExactAlarmsTitle": "المنبهات في ميعادها",
+  "permExactAlarmsWhy": "عشان منبّه الدوا والسحور يرن في دقيقته، مش متأخر.",
+  "alarmTestCta": "جرّب المنبّه",
+  "alarmTestSoon": "هيرن كمان ٥ ثواني. اقفل الشاشة واسمعه.",
+  "alarmTestBody": "المنبّه شغال. تنبيه الدوا هيرن بنفس الصوت.",
+  "alarmTestBlocked": "إشعارات زاد مقفولة، فالمنبّه مش هيرن. افتحها من إعدادات الموبايل.",
+  "phClockCta": "حطّه في ساعة الموبايل",
+  "phClockBody": "هيتحط منبّه كل يوم في تطبيق الساعة: {times}. بيفضل شغال لحد ما تمسحه من هناك، وتنبيه زاد شغال معاه.",
+  "@phClockBody": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "phClockDone": "المواعيد اتبعتت لتطبيق الساعة."
 }

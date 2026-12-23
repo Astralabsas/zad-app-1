@@ -24,6 +24,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
@@ -94,7 +95,10 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
   Widget build(BuildContext context) {
     final view = ref.watch(settingsControllerProvider);
     final inset = MediaQuery.viewInsetsOf(context).bottom;
-    final currency = view.settings?.currency ?? '';
+    final currency = currencyLabel(
+      view.settings?.currency ?? '',
+      arabic: context.l10n.localeName.startsWith('ar'),
+    );
     final committed =
         ref.watch(budgetControllerProvider).snapshot?.committed ?? 0;
 
@@ -113,15 +117,12 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
             ZadSheetHero(
               art: ZadArt.icon(ZadIconArt.coin, size: 64),
               tint: ZadColors.mustardOchre,
-              title: 'تعديل الرصيد',
-              line:
-                  'اكتب رصيدك الحالي وزاد يمشي عليه: كل دخل بيزوّده وكل مصروف '
-                  'بينقّصه.',
+              title: context.l10n.financesEditBalance,
+              line: context.l10n.limitEditBalanceLine,
             ),
             const SizedBox(height: ZadSpacing.sm),
             Text(
-              'الرقم ده كلمتك الأخيرة — لو زاد حسب غلط، صحّحه من هنا وهو '
-              'هيمشي عليه.',
+              context.l10n.limitFinalWord,
               style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
             ),
             const SizedBox(height: ZadSpacing.lg),
@@ -135,7 +136,7 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
               textDirection: TextDirection.ltr,
               style: ZadType.figure(28),
               decoration: InputDecoration(
-                labelText: 'الرصيد',
+                labelText: context.l10n.rscBalanceLabel,
                 hintText: '0',
                 suffixText: currency.isEmpty ? null : currency,
               ),
@@ -161,7 +162,7 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('احفظ'),
+                  : Text(context.l10n.prfGoalSave),
             ),
             const SizedBox(height: ZadSpacing.sm),
             Text(
@@ -169,7 +170,7 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
               // network for a moment: the value is queued and then flushed, so
               // the home screen can show the new figure straight away. It still
               // saves offline — hence "وهيتبعت"، not "بنبعته".
-              'هيتسجّل على تليفونك على طول، وهيتبعت أول ما يبقى في نت.',
+              context.l10n.limitSavedLocally,
               style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
             ),
 
@@ -177,7 +178,7 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
             if (view.error != null && view.hasUnsentChanges) ...<Widget>[
               const SizedBox(height: ZadSpacing.md),
               Text(
-                'اتسجل على التليفون، بس لسه ماوصلش للسيرفر. هنعيد المحاولة.',
+                context.l10n.limitSavedNotSynced,
                 style: ZadType.labelSmall.copyWith(
                   color: ZadColors.terracottaRust,
                 ),
@@ -227,8 +228,8 @@ class _CycleExpenses extends ConsumerWidget {
           ZadEmptyState(
             art: ZadArt.icon(ZadIconArt.receipt, size: 64),
             icon: ZadIcons.expense,
-            title: 'لا توجد معاملات بعد.',
-            message: 'ابدأ بتسجيل أول مصروف — صوّر فاتورة أو اطلب من زاد',
+            title: context.l10n.budgetNoTransactions,
+            message: context.l10n.limitStartLogging,
           )
         else
           for (final t in expenses)
@@ -273,14 +274,14 @@ class _CycleExpenses extends ConsumerWidget {
                       onPressed: () => unawaited(
                         ZadScreens.showEditTransactionSheet(context, t),
                       ),
-                      tooltip: 'تعديل التصنيف',
+                      tooltip: context.l10n.limitEditCategory,
                       icon: const Icon(ZadIcons.edit, size: 18),
                     ),
                     IconButton(
                       onPressed: () => unawaited(
                         ZadScreens.confirmDeleteTransaction(context, ref, t),
                       ),
-                      tooltip: 'حذف',
+                      tooltip: context.l10n.commonDelete,
                       icon: Icon(
                         ZadIcons.delete,
                         size: 18,
@@ -316,12 +317,15 @@ class _Preview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'متبقي ${_shown(balance)} $currency · محجوز ${_shown(committed)} '
-          '$currency',
+          context.l10n.limitRemainingCommitted(
+            _shown(balance),
+            currency,
+            _shown(committed),
+          ),
           style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
         ),
         Text(
-          'متاح: ${_shown(available)} $currency',
+          context.l10n.limitAvailable(_shown(available), currency),
           style: ZadType.bodyMedium.copyWith(
             fontWeight: FontWeight.w600,
             color: available >= 0

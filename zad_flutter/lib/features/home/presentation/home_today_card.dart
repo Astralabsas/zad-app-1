@@ -16,11 +16,12 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/application/home_lead.dart';
 import 'package:zad/features/home/presentation/glance_cards.dart'
     show canTakeAt, nextDoseOf;
 import 'package:zad/features/home/presentation/home_needs.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
@@ -109,9 +110,7 @@ List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
         }
         return a.$2!.compareTo(b.$2!);
       });
-  final currency = ref.watch(
-    budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-  );
+  final currency = ref.watch(shownCurrencyProvider);
 
   return <HomeTodayItem>[
     if (toBuy.isNotEmpty)
@@ -158,10 +157,16 @@ List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
   ];
 }
 
-/// The one item to lead with, or null on a calm day.
-HomeTodayItem? homeNowItem(List<HomeTodayItem> items) {
+/// The one item to lead with, or null on a calm day. With a server card
+/// ([leadKind]) it is that kind's item or none, never another kind's.
+HomeTodayItem? homeNowItem(List<HomeTodayItem> items, {String? leadKind}) {
+  final world = switch (leadKind) {
+    'dose' => ZadWorld.ph,
+    'shortage' => ZadWorld.shop,
+    _ => null,
+  };
   for (final item in items) {
-    if (item.urgent) return item;
+    if (leadKind == null ? item.urgent : item.world == world) return item;
   }
   return null;
 }
@@ -178,7 +183,9 @@ class HomeTodayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final all = homeTodayItems(context, ref);
-    final now = skipNow ? homeNowItem(all) : null;
+    final now = skipNow
+        ? homeNowItem(all, leadKind: ref.watch(homeLeadProvider)?.kind)
+        : null;
     final rows = <Widget>[
       for (final item in all)
         if (!identical(item, now)) HomeTodayRow(item),

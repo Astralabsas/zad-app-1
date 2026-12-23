@@ -24,6 +24,7 @@ import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/domain/orb_occasion.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
@@ -302,7 +303,11 @@ class _ResilienceCardState extends ConsumerState<_ResilienceCard> {
     if (r.empty != null || r.verdict.isEmpty) {
       return <Widget>[_Note(l.brainLabFailedTitle, l.brainLabFailedBody)];
     }
-    String amt(num v) => _money(v.toDouble(), r.currency);
+    final cur = currencyLabel(
+      r.currency,
+      arabic: l.localeName.startsWith('ar'),
+    );
+    String amt(num v) => _money(v.toDouble(), cur);
     return <Widget>[
       _Note(switch (r.verdict) {
         'affordable' => l.brainLabVerdictAffordable,
@@ -410,21 +415,21 @@ class _BasketCardState extends ConsumerState<_BasketCard> {
         _Note(l.brainLabBasketNoPricesTitle, l.brainLabBasketNoPricesBody),
       ];
     }
+    final cur = currencyLabel(
+      r.currency,
+      arabic: l.localeName.startsWith('ar'),
+    );
     return <Widget>[
       const SizedBox(height: ZadSpacing.sm),
       for (final store in r.stores) ...<Widget>[
         _Note(store),
         for (final line in r.lines.where((x) => x.store == store))
           _Line(
-            l.brainLabBasketLine(
-              line.item,
-              line.qty,
-              _money(line.cost, r.currency),
-            ),
+            l.brainLabBasketLine(line.item, line.qty, _money(line.cost, cur)),
           ),
       ],
       const SizedBox(height: ZadSpacing.sm),
-      _Note(l.brainLabBasketTotal(_money(r.total, r.currency))),
+      _Note(l.brainLabBasketTotal(_money(r.total, cur))),
       if (r.unavailable.isNotEmpty)
         _Line(
           l.brainLabBasketUnavailable(r.unavailable.join('، ')), // l10n: data

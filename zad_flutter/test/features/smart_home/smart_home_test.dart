@@ -318,6 +318,11 @@ void main() {
             locale: const Locale('ar'),
             supportedLocales: ZadL10n.supportedLocales,
             localizationsDelegates: ZadL10n.localizationsDelegates,
+            // The scene loops for ever; reduced motion lets pumpAndSettle end.
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            ),
             home: home,
           ),
         ),

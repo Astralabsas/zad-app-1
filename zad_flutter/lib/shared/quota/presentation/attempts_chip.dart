@@ -11,6 +11,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -23,6 +24,7 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/attempts_text.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
 /// The chip. Draws nothing until there is a real balance to show.
@@ -40,7 +42,9 @@ class AttemptsChip extends ConsumerWidget {
       padding: const EdgeInsetsDirectional.only(end: ZadSpacing.xs),
       child: Semantics(
         button: true,
-        label: 'رصيدك ${attemptsLabel(balance.left)}',
+        label: context.l10n.attBalance(
+          attemptsLabel(context.l10n, balance.left),
+        ),
         excludeSemantics: true,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
@@ -48,6 +52,8 @@ class AttemptsChip extends ConsumerWidget {
             child: Material(
               color: low
                   ? ZadColors.mustardOchre.withValues(alpha: .14)
+                  : ZadColors.isDark
+                  ? ZadColors.surface
                   : ZadColors.mint100,
               shape: const StadiumBorder(),
               child: InkWell(
@@ -117,7 +123,7 @@ Future<void> showAttemptsSheet(
           children: <Widget>[
             ZadSheetHero(
               art: ZadArt.icon(ZadIconArt.bolt, size: 64),
-              title: 'طاقة زاد',
+              title: context.l10n.attTitle,
               tint: ZadColors.mustardOchre,
             ),
             const SizedBox(height: ZadSpacing.xs),
@@ -129,7 +135,9 @@ Future<void> showAttemptsSheet(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Text(
-                      'معاك ${attemptsLabel(now.left)}',
+                      context.l10n.attYouHave(
+                        attemptsLabel(context.l10n, now.left),
+                      ),
                       style: ZadType.headlineMedium.copyWith(
                         color: ZadColors.ink,
                         fontWeight: FontWeight.w800,
@@ -137,7 +145,7 @@ Future<void> showAttemptsSheet(
                     ),
                     const SizedBox(height: ZadSpacing.xs),
                     Text(
-                      refillLine(now, DateTime.now(), zone),
+                      refillLine(context.l10n, now, DateTime.now(), zone),
                       style: ZadType.bodyMedium.copyWith(
                         color: ZadColors.inkMuted,
                       ),
@@ -168,20 +176,23 @@ Future<void> showAttemptsSheet(
               },
             ),
             const SizedBox(height: ZadSpacing.lg),
-            const _CostRow(label: 'تسجيل مصروف أو دخل', cost: 'مجاني'),
             _CostRow(
-              label: 'رسالة شات',
-              cost: attemptsLabel(AttemptCosts.chat),
+              label: sheetContext.l10n.attCostRecord,
+              cost: sheetContext.l10n.attFree,
             ),
             _CostRow(
-              label: 'مسح فاتورة أو صورة',
+              label: sheetContext.l10n.attCostChat,
+              cost: attemptsLabel(sheetContext.l10n, AttemptCosts.chat),
+            ),
+            _CostRow(
+              label: sheetContext.l10n.attCostScan,
               cost: balance.imagesSeparate
                   ? sheetContext.l10n.quotaScanFromImages
-                  : attemptsLabel(AttemptCosts.scan),
+                  : attemptsLabel(sheetContext.l10n, AttemptCosts.scan),
             ),
             _CostRow(
-              label: 'تحليل عميق أو خطة',
-              cost: attemptsLabel(AttemptCosts.brain),
+              label: sheetContext.l10n.attCostBrain,
+              cost: attemptsLabel(sheetContext.l10n, AttemptCosts.brain),
             ),
             const SizedBox(height: ZadSpacing.xl),
             AdOrPremiumActions(
@@ -277,25 +288,28 @@ class _CostRow extends StatelessWidget {
 /// When the balance comes back, on the account's clock:
 /// «بيرجع ٥ الساعة ٦:٣٠ م»، «بيرجع ٥ بكرة الساعة ١:١٥ ص»، or for a plan
 /// «باقتك الأساسية — بتتجدد يوم ١٢ نوفمبر».
-String refillLine(AttemptsBalance b, DateTime now, String zone) {
+String refillLine(ZadL10n l, AttemptsBalance b, DateTime now, String zone) {
   final next = b.nextRefillAt;
   if (!b.isFree) {
-    if (next == null) return 'باقتك ${b.planName}';
+    if (next == null) return l.attPlan(planName(l, b.tier));
     final at = _inZone(next, zone);
-    final day = '${plainDigits(at.day)} ${_months[at.month - 1]}';
-    return 'باقتك ${b.planName} — بتتجدد يوم $day';
+    final day =
+        '${plainDigits(at.day)} ${DateFormat.MMMM(l.localeName).format(at)}';
+    return l.attPlanRenews(planName(l, b.tier), day);
   }
-  if (b.cycleLeft >= b.perCycle) return 'رصيدك كامل';
-  if (next == null || !next.isAfter(now)) return 'رصيدك بيرجع دلوقتي';
+  if (b.cycleLeft >= b.perCycle) return l.attFull;
+  if (next == null || !next.isAfter(now)) return l.attNow;
   final at = _inZone(next, zone);
   final today = _inZone(now, zone);
   final sameDay =
       at.year == today.year && at.month == today.month && at.day == today.day;
   final h12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
   final mm = '${plainDigits(at.minute ~/ 10)}${plainDigits(at.minute % 10)}';
-  final clock = '${plainDigits(h12)}:$mm ${at.hour < 12 ? 'ص' : 'م'}';
-  final when = sameDay ? 'الساعة $clock' : 'بكرة الساعة $clock';
-  return 'بيرجع ${plainDigits(b.perCycle)} $when';
+  final clock = '${plainDigits(h12)}:$mm ${at.hour < 12 ? l.attAm : l.attPm}';
+  final count = plainDigits(b.perCycle);
+  return sameDay
+      ? l.attBackToday(count, clock)
+      : l.attBackTomorrow(count, clock);
 }
 
 DateTime _inZone(DateTime t, String zone) {
@@ -305,18 +319,3 @@ DateTime _inZone(DateTime t, String zone) {
     return t.toLocal();
   }
 }
-
-const List<String> _months = <String>[
-  'يناير',
-  'فبراير',
-  'مارس',
-  'أبريل',
-  'مايو',
-  'يونيو',
-  'يوليو',
-  'أغسطس',
-  'سبتمبر',
-  'أكتوبر',
-  'نوفمبر',
-  'ديسمبر',
-];

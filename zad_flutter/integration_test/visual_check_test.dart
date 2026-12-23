@@ -8,6 +8,7 @@
 // photographed survives an emulator that dies half way.
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -17,6 +18,11 @@ import 'package:zad/app/wiring/zad_wiring.dart';
 import '../test/support/journeys.dart';
 import '../test/support/screen_tour.dart';
 import '../test/support/shell_harness.dart';
+
+const String _language = String.fromEnvironment(
+  'ZAD_TOUR_LANG',
+  defaultValue: 'ar',
+);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +34,10 @@ void main() {
     tz_data.initializeTimeZones();
     await initializeDateFormatting('ar');
     await initializeDateFormatting('en');
-    await harness.open();
+    await initializeDateFormatting('tr');
+    // The default only when the run names no language.
+    // ignore: avoid_redundant_argument_values
+    await harness.open(currency: _language == 'ar' ? null : 'EGP');
   });
 
   Future<void> shot(String name) async {
@@ -39,15 +48,29 @@ void main() {
 
   // First: a few minutes at most, so a tour that runs long or an emulator
   // that dies late cannot cost them.
-  defineJourneys(harness, (_) => shot);
+  // The journeys tap by Arabic words.
+  if (_language == 'ar') defineJourneys(harness, (_) => shot);
 
   testWidgets('every screen, photographed', (tester) async {
-    final tour = ScreenTour(tester, harness, shot);
+    final tour = ScreenTour(
+      tester,
+      harness,
+      shot,
+      // The default only when the run names no language.
+      // ignore: avoid_redundant_argument_values
+      locale: const Locale(_language),
+    );
     await tour.run();
     debugPrintSynchronously('ZADVISITED|${tour.visited.join(',')}');
     for (final finding in tour.findings) {
       debugPrintSynchronously('ZADFINDING|$finding');
     }
+    for (final e in tour.arabicLeft.entries) {
+      debugPrintSynchronously(
+        'ZADARABIC|${e.value}|${e.key.replaceAll('\n', ' ')}',
+      );
+    }
+    expect(tour.arabicLeft, isEmpty);
     expect(tour.findings, isEmpty, reason: tour.findings.join('\n'));
   }, timeout: const Timeout(Duration(minutes: 25)));
 }

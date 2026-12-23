@@ -10,6 +10,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/brain/domain/memory_occasion.dart';
 
 /// Which occasion.
@@ -67,8 +68,8 @@ class Occasion {
   /// The button that does it.
   final String actionLabel;
 
-  /// What is sent to زاد on that tap — data for the brain, in the
-  /// customer's words.
+  /// What is sent to زاد on that tap; it shows in the chat as the customer's
+  /// own message, so it is in their language.
   final String prompt;
 }
 
@@ -102,7 +103,8 @@ String _iso(DateTime d) =>
 
 /// The occasion on [day] (the account's local calendar day), in the
 /// market's dialect, or null.
-Occasion? occasionOn(DateTime day, {String? country}) {
+Occasion? occasionOn(DateTime day, {String? country, ZadL10n? l10n}) {
+  final l = l10n ?? zadL10nArabic;
   final date = _iso(day);
   final gulf = _gulf.contains(country?.toUpperCase());
   final kind = switch ((day.month, day.day)) {
@@ -122,70 +124,50 @@ Occasion? occasionOn(DateTime day, {String? country}) {
     OccasionKind.newYear => Occasion(
       kind: kind,
       id: id,
-      title: 'سنة جديدة سعيدة!',
-      question: gulf
-          ? 'تبي زاد يجهّز لك خطة أهدافك المالية لسنة $year بضغطة وحدة؟'
-          : 'حابب زاد يجهّزلك خطة أهدافك المالية لسنة $year بنقرة واحدة؟',
-      actionLabel: 'جهّزها',
-      prompt:
-          'جهّزلي خطة أهداف مالية لسنة $year من أرقامي ومصاريفي الفعلية، '
-          'واقترح عليا الأهداف أأكدها أنا.',
+      title: l.occNewYearTitle,
+      question: gulf ? l.occNewYearAskGulf(year) : l.occNewYearAsk(year),
+      actionLabel: l.occNewYearAction,
+      prompt: l.occNewYearPrompt(year),
     ),
     OccasionKind.ramadan => Occasion(
       kind: kind,
       id: id,
-      title: 'رمضان كريم',
-      question: gulf
-          ? 'أجهّز لك قائمة مقاضي رمضان من الناقص في البيت؟'
-          : 'أجهّزلك قايمة مشتريات رمضان من اللي ناقص في البيت؟',
-      actionLabel: 'جهّز القايمة',
-      prompt:
-          'جهّزلي قايمة مشتريات رمضان من اللي ناقص في البيت فعلاً، وضيفها '
-          'لقايمة التسوق في حدود الميزانية.',
+      title: l.occRamadanTitle,
+      question: gulf ? l.occRamadanAskGulf : l.occRamadanAsk,
+      actionLabel: l.occRamadanAction,
+      prompt: l.occRamadanPrompt,
     ),
     OccasionKind.eidFitr => Occasion(
       kind: kind,
       id: id,
-      title: 'عيد فطر سعيد!',
-      question: gulf
-          ? 'أسوي لك ميزانية العيد (عيدية ولبس وعزايم) من المتاح؟'
-          : 'أعملك ميزانية للعيد (عيدية ولبس وعزومات) من المتاح؟',
-      actionLabel: 'اعملها',
-      prompt:
-          'اعملي ميزانية لعيد الفطر: عيدية ولبس وعزومات، من المتاح عندي '
-          'من غير ما تعدّي الميزانية.',
+      title: l.occFitrTitle,
+      question: gulf ? l.occFitrAskGulf : l.occFitrAsk,
+      actionLabel: l.occEidAction,
+      prompt: l.occFitrPrompt,
     ),
     OccasionKind.eidAdha => Occasion(
       kind: kind,
       id: id,
-      title: 'عيد أضحى مبارك!',
-      question: gulf
-          ? 'أسوي لك ميزانية العيد من المتاح؟'
-          : 'أعملك ميزانية للعيد من المتاح؟',
-      actionLabel: 'اعملها',
-      prompt:
-          'اعملي ميزانية لعيد الأضحى من المتاح عندي — العيدية والعزومات، '
-          'والأضحية لو بنضحّي.',
+      title: l.occAdhaTitle,
+      question: gulf ? l.occAdhaAskGulf : l.occAdhaAsk,
+      actionLabel: l.occEidAction,
+      prompt: l.occAdhaPrompt,
     ),
     OccasionKind.hijriNewYear => Occasion(
       kind: kind,
       id: id,
-      title: 'سنة هجرية سعيدة',
-      question: gulf
-          ? 'نراجع أهدافك ونشوف وين وصلت؟'
-          : 'نراجع أهدافك ونشوف ماشية إزاي؟',
-      actionLabel: 'راجعها',
-      prompt: 'راجع أهدافي وقولّي كل هدف ماشي إزاي، واقترح خطوة صغيرة للمتأخر.',
+      title: l.occHijriTitle,
+      question: gulf ? l.occHijriAskGulf : l.occHijriAsk,
+      actionLabel: l.occHijriAction,
+      prompt: l.occHijriPrompt,
     ),
     OccasionKind.mothersDay => Occasion(
       kind: kind,
       id: id,
-      title: 'كل سنة وكل أم بخير',
-      question: gulf
-          ? 'تبي أقترح لك هدية لعيد الأم في حدود الميزانية؟'
-          : 'تحب أقترح عليك هدية لعيد الأم جوه الميزانية؟',
-      actionLabel: 'اقترح',
-      prompt: 'اقترح عليا هدية لعيد الأم جوه الميزانية.',
+      title: l.occMotherTitle,
+      question: gulf ? l.occMotherAskGulf : l.occMotherAsk,
+      actionLabel: l.occSuggestAction,
+      prompt: l.occMotherPrompt,
     ),
     OccasionKind.birthday || OccasionKind.anniversary => null,
   };
@@ -199,7 +181,9 @@ Occasion? personalOccasionOn(
   DateTime day,
   List<MemoryOccasion> remembered, {
   String? country,
+  ZadL10n? l10n,
 }) {
+  final l = l10n ?? zadL10nArabic;
   final gulf = _gulf.contains(country?.toUpperCase());
   MemoryOccasion? pick(int inDays) => remembered
       .where(
@@ -213,7 +197,7 @@ Occasion? personalOccasionOn(
   final o = today ?? soon;
   if (o == null) return null;
   final on = o.nextFrom(day);
-  final label = occasionDateLabel(on);
+  final label = occasionDateLabel(on, l);
   final when = today != null ? 'day' : 'before';
   final id = '${o.kind.name}:${o.forName ?? 'self'}:${_iso(on)}:$when';
   final ownAnniversary = o.isOwn && o.kind == MemoryOccasionKind.anniversary;
@@ -222,54 +206,41 @@ Occasion? personalOccasionOn(
         ? Occasion(
             kind: OccasionKind.anniversary,
             id: id,
-            title: 'كل سنة وإنتو طيبين',
-            question: gulf
-                ? 'تبي أقترح لكم طلعة الليلة في حدود الميزانية؟'
-                : 'أقترحلكم خروجة الليلة في حدود الميزانية؟',
-            actionLabel: 'اقترح',
-            prompt:
-                'النهارده ذكرى جوازنا — اقترحلي خروجة الليلة في حدود ميزانيتي.',
+            title: l.occOwnAnnivTitle,
+            question: gulf ? l.occOwnAnnivAskGulf : l.occOwnAnnivAsk,
+            actionLabel: l.occSuggestAction,
+            prompt: l.occOwnAnnivPrompt,
           )
         : Occasion(
             kind: OccasionKind.anniversary,
             id: id,
-            title: 'ذكرى جوازكم بعد ٣ أيام',
-            question: gulf
-                ? 'تبي أقترح لك هدية أو طلعة في حدود الميزانية؟'
-                : 'أقترحلك هدية أو خروجة في حدود الميزانية؟',
-            actionLabel: 'اقترح',
-            prompt:
-                'ذكرى جوازنا يوم $label. اقترحلي هدية أو خروجة في حدود '
-                'ميزانيتي.',
+            title: l.occOwnAnnivSoonTitle,
+            question: gulf ? l.occOwnAnnivSoonAskGulf : l.occOwnAnnivSoonAsk,
+            actionLabel: l.occSuggestAction,
+            prompt: l.occOwnAnnivSoonPrompt(label),
           );
   }
   final kind = o.kind == MemoryOccasionKind.birthday
       ? OccasionKind.birthday
       : OccasionKind.anniversary;
   final what = o.kind == MemoryOccasionKind.birthday
-      ? 'عيد ميلاد ${o.forName}'
-      : 'ذكرى جواز ${o.forName}';
+      ? l.occBirthdayOf(o.forName ?? '')
+      : l.occAnniversaryOf(o.forName ?? '');
   return today != null
       ? Occasion(
           kind: kind,
           id: id,
-          title: 'النهارده $what',
-          question: gulf
-              ? 'أكتب لك رسالة تهنئة ترسلها؟'
-              : 'أكتبلك رسالة تهنئة حلوة تبعتها؟',
-          actionLabel: 'اكتبها',
-          prompt: 'النهارده $what — اكتبلي رسالة تهنئة قصيرة ودافية أبعتها.',
+          title: l.occTodayTitle(what),
+          question: gulf ? l.occTodayAskGulf : l.occTodayAsk,
+          actionLabel: l.occTodayAction,
+          prompt: l.occTodayPrompt(what),
         )
       : Occasion(
           kind: kind,
           id: id,
-          title: '$what بعد ٣ أيام',
-          question: gulf
-              ? 'تبي أقترح لك هدية في حدود الميزانية وأحجز مبلغها؟'
-              : 'أقترحلك هدية في حدود الميزانية وأحجز مبلغها؟',
-          actionLabel: 'اقترح هدية',
-          prompt:
-              '$what يوم $label. اقترحلي فكرتين هدية في حدود ميزانيتي، ولو '
-              'وافقت احجز مبلغها كهدف لحد يومها.',
+          title: l.occSoonTitle(what),
+          question: gulf ? l.occSoonAskGulf : l.occSoonAsk,
+          actionLabel: l.occSoonAction,
+          prompt: l.occSoonPrompt(what, label),
         );
 }

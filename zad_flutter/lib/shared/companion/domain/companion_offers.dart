@@ -78,19 +78,6 @@ class CompanionOffer {
 
   /// Its price on Google Play, in US dollars.
   final double? usdPrice;
-
-  /// What opens it, said plainly; null for a free item.
-  String? get howToOpen => switch (unlock) {
-    OfferUnlock.free => null,
-    OfferUnlock.level => 'يتفتح عند لفل ${unlockValue ?? 0}',
-    OfferUnlock.invite =>
-      (unlockValue ?? 1) == 1
-          ? 'يتفتح لما صاحب يسجّل'
-          : 'يتفتح لما $unlockValue صحاب يسجّلوا',
-    OfferUnlock.plus => 'هدية مع اشتراك بلس',
-    OfferUnlock.season => season == 'ramadan' ? 'في رمضان بس' : 'في العيد بس',
-    OfferUnlock.seeds => null,
-  };
 }
 
 /// Everything in the wardrobe, in the studio's order.

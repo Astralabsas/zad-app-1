@@ -3,9 +3,10 @@
 library;
 
 import 'package:flutter/painting.dart';
+import 'package:zad/core/design/tokens/zad_colors.dart';
 
 /// Kotlin's `primary`.
-const Color kShellPrimary = Color(0xFF1B4332);
+Color get kShellPrimary => ZadColors.forestEmerald;
 
 /// Kotlin's `textPrimary` (`onSurface`, ZadNeutralDark).
-const Color kShellTextPrimary = Color(0xFF1F1F14);
+Color get kShellTextPrimary => ZadColors.ink;

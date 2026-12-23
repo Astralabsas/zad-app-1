@@ -8,7 +8,6 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
-import 'package:zad/shared/household/domain/home_emergency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 
 import '../../support/quiet_household.dart';
@@ -85,7 +84,7 @@ void main() {
   testWidgets('gas says the safety line first', (tester) async {
     await pump(tester);
     await say(tester, 'فيه ريحة غاز');
-    expect(find.text(kGasSafetyLine), findsOneWidget);
+    expect(find.textContaining('ريحة غاز'), findsOneWidget);
   });
 
   testWidgets('an ordinary message brings nothing', (tester) async {

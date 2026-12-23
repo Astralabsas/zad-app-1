@@ -22,7 +22,8 @@ import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_theme.dart';
-import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
@@ -59,6 +60,16 @@ import 'fake_member_traits_remote.dart';
 import 'fake_receipt_bank_door.dart';
 import 'fake_receipt_scanner.dart';
 import 'shell_harness.dart';
+
+final RegExp _arabic = RegExp(r'[\u0621-\u064A]');
+
+/// What the fixtures below are called, longest first.
+final RegExp _fixtureText = RegExp(
+  'عندك بيض وطماطم وعدس — ابدأ بالشكشوكة|مكرونة بالصلصة|اعمل الصلصة|'
+  'قطّع الطماطم|ضيف البيض|طماطم|شكشوكة|مكرونة|شوّحها|مهمة|سارة|بابا|جبنة|'
+  // The last one is the language list, where each language names itself.
+  'اسلق|قلّب|قدّم|بيض|عدس|نور|رز|العربية',
+);
 
 class _Family extends FamilyController {
   new(this.initial);
@@ -240,35 +251,57 @@ Override tourChefOverride(ShellHarness harness) =>
       () => _Chef(RecipesView(suggestions: _chefAnswer(harness.now))),
     );
 
-/// The app's frame around [home], Arabic.
-Widget tourApp(ProviderContainer container, Widget home) =>
-    UncontrolledProviderScope(
-      container: container,
-      child: RepaintBoundary(
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: ZadTheme.light(),
-          locale: const Locale('ar'),
-          supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
-          localizationsDelegates: const <LocalizationsDelegate<Object>>[
-            ZadL10n.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          builder: (context, child) =>
-              SeasonWash(child: child ?? const SizedBox.shrink()),
-          home: home,
-        ),
-      ),
-    );
+/// The app's frame around [home], Arabic unless [locale] says otherwise.
+Widget tourApp(
+  ProviderContainer container,
+  Widget home, {
+  Locale locale = const Locale('ar'),
+}) => UncontrolledProviderScope(
+  container: container,
+  child: RepaintBoundary(
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ZadTheme.light(),
+      locale: locale,
+      supportedLocales: ZadL10n.supportedLocales,
+      localizationsDelegates: const <LocalizationsDelegate<Object>>[
+        ZadL10n.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (context, child) =>
+          SeasonWash(child: child ?? const SizedBox.shrink()),
+      home: home,
+    ),
+  ),
+);
 
 /// Walks the screens, handing each one to [capture] under an ASCII name.
 class ScreenTour {
   /// [capture] saves what is on screen now.
-  new(this.tester, this.harness, this.capture);
+  new(
+    this.tester,
+    this.harness,
+    this.capture, {
+    this.locale = const Locale('ar'),
+  });
 
   final WidgetTester tester;
+
+  /// The language walked.
+  final Locale locale;
+
+  /// In another language: every Arabic text still drawn, and the first screen
+  /// it was seen on. The fixtures' own names are not counted.
+  final Map<String, String> arabicLeft = <String, String>{};
+
+  late final ZadL10n _l = lookupZadL10n(locale);
+  String? get _appLanguage => switch (locale.languageCode) {
+    'en' => AppLanguage.english.name,
+    'tr' => AppLanguage.turkish.name,
+    _ => null,
+  };
   final ShellHarness harness;
   final Future<void> Function(String name) capture;
 
@@ -302,10 +335,19 @@ class ScreenTour {
   Future<void> _shot(String name) async {
     final label = '${(_shots++).toString().padLeft(3, '0')}_$name';
     await _settle();
+    if (locale.languageCode != 'ar') _collectArabic();
     try {
       await capture(label);
     } on Object catch (e) {
       _find('capture $label failed: $e');
+    }
+  }
+
+  void _collectArabic() {
+    for (final element in find.byType(RichText).evaluate()) {
+      final text = (element.widget as RichText).text.toPlainText().trim();
+      final own = text.replaceAll(_fixtureText, '');
+      if (_arabic.hasMatch(own)) arabicLeft.putIfAbsent(text, () => _step);
     }
   }
 
@@ -425,9 +467,9 @@ class ScreenTour {
     for (var i = 0; i < 4; i++) {
       await _settle(3);
       final close = <Finder>[
-        find.text('مش دلوقتي'),
-        find.text('تخطي'),
-        find.text('تمام'),
+        find.text(_l.commonNotNow),
+        find.text(_l.tourSkip),
+        find.text(_l.commonOk),
       ].where((f) => f.evaluate().isNotEmpty);
       if (close.isEmpty) return;
       await tester.tap(close.first.first, warnIfMissed: false);
@@ -436,6 +478,10 @@ class ScreenTour {
 
   /// The whole walk; [familyOnly] skips to the family pages (widget test).
   Future<void> run({bool familyOnly = false}) async {
+    // Text built without a context reads the chosen language, not the frame's.
+    if (_appLanguage case final language?) {
+      await harness.deviceBox.put('app_language', language);
+    }
     final root = harness.container(
       'user-1',
       extra: [tourRosterOverride(harness)],
@@ -467,7 +513,9 @@ class ScreenTour {
     FlutterError.onError = _onError;
     try {
       if (familyOnly) {
-        await tester.pumpWidget(tourApp(container, const ZadShell()));
+        await tester.pumpWidget(
+          tourApp(container, const ZadShell(), locale: locale),
+        );
         await _settle();
         await _dismissOverlays();
       } else {
@@ -489,7 +537,9 @@ class ScreenTour {
   Future<void> _welcome(ProviderContainer container) async {
     _step = 'welcome';
     visited.add('welcome');
-    await tester.pumpWidget(tourApp(container, const IntroScreen()));
+    await tester.pumpWidget(
+      tourApp(container, const IntroScreen(), locale: locale),
+    );
     await _shot('welcome_1');
     for (var page = 2; page <= 4; page++) {
       final next = find.byType(ZadPrimaryButton);
@@ -507,7 +557,9 @@ class ScreenTour {
 
   Future<void> _tabs(ProviderContainer container) async {
     _step = 'first_run';
-    await tester.pumpWidget(tourApp(container, const ZadShell()));
+    await tester.pumpWidget(
+      tourApp(container, const ZadShell(), locale: locale),
+    );
     await _settle();
     await _shot('first_run');
     await _dismissOverlays();
@@ -574,7 +626,7 @@ class ScreenTour {
       () => showExplainerVideo(_shell),
       pages: 1,
       then: () async {
-        final failed = find.text(zadL10nArabic.tourVideoFailed);
+        final failed = find.text(_l.tourVideoFailed);
         if (failed.evaluate().isNotEmpty ||
             find.byType(VideoPlayer).evaluate().isEmpty) {
           _find('the explainer video did not play');
@@ -668,7 +720,7 @@ class ScreenTour {
         await _settle(4);
         final yearly = find.descendant(
           of: period,
-          matching: find.text(zadL10nArabic.paywallPeriodYearly),
+          matching: find.text(_l.paywallPeriodYearly),
         );
         if (await _tap(yearly, 'the yearly switch')) {
           await _page('paywall_yearly', pages: 3);
@@ -783,7 +835,7 @@ class ScreenTour {
       find.text('سارة'),
       next: find.byKey(const ValueKey<String>('profile-tab-2')),
     );
-    await onFamily('family_add', find.text('إضافة'));
+    await onFamily('family_add', find.text(_l.familyAddLabel));
     await onFamily(
       'family_members',
       find.byKey(const ValueKey<String>('place-members'), skipOffstage: false),

@@ -29,6 +29,7 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/memory_graph_remote.dart';
 import 'package:zad/features/brain/domain/memory_graph.dart';
@@ -46,7 +47,8 @@ Future<void> showMemoryGraph(BuildContext context) => Navigator.of(context)
 
 /// Writes the vault's files to a fresh folder and hands them to the share
 /// sheet, where the customer saves them into an Obsidian vault folder.
-Future<void> shareVaultFiles(Map<String, String> files) async {
+Future<void> shareVaultFiles(Map<String, String> files, [ZadL10n? l]) async {
+  final t = l ?? zadL10nArabic;
   final root = await getTemporaryDirectory();
   final dir = Directory('${root.path}/zad_vault');
   if (dir.existsSync()) dir.deleteSync(recursive: true);
@@ -60,8 +62,8 @@ Future<void> shareVaultFiles(Map<String, String> files) async {
   await SharePlus.instance.share(
     ShareParams(
       files: written,
-      subject: 'شبكة زاد — أوبسيديان',
-      title: 'صدّر شبكة زاد',
+      subject: t.brVaultSubject,
+      title: t.brVaultShare,
     ),
   );
 }
@@ -69,7 +71,8 @@ Future<void> shareVaultFiles(Map<String, String> files) async {
 /// How the vault leaves the phone; a test replaces it.
 final vaultSharerProvider =
     Provider<Future<void> Function(Map<String, String> files)>(
-      (ref) => shareVaultFiles,
+      (ref) =>
+          (files) => shareVaultFiles(files, ref.read(zadL10nProvider)),
     );
 
 /// A kind's colour on the graph and its legend.
@@ -91,7 +94,7 @@ class MemoryGraphScreen extends StatelessWidget {
     child: Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('شبكة زاد'),
+        title: Text(context.l10n.brGraphTitle),
         actions: const <Widget>[MemoryGraphExportButton()],
       ),
       body: const MemoryGraphView(),
@@ -113,21 +116,22 @@ class _ExportState extends ConsumerState<MemoryGraphExportButton> {
 
   Future<void> _export(MemoryGraph graph) async {
     setState(() => _exporting = true);
+    final l = context.l10n;
     final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
     final today = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
     String two(int n) => n.toString().padLeft(2, '0');
     final files = buildObsidianVault(
       graph,
       exportedOn: '${today.year}-${two(today.month)}-${two(today.day)}',
-      lastDay: (until) => lastDayLabel(until, zone) ?? '',
+      lastDay: (until) => lastDayLabel(until, zone, l) ?? '',
+      l: l,
     );
     try {
       await ref.read(vaultSharerProvider)(files);
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          const SnackBar(content: Text('مقدرتش أجهّز الملفات. جرّب تاني.')),
-        );
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text(l.brExportFailed)));
       }
     } finally {
       if (mounted) setState(() => _exporting = false);
@@ -141,7 +145,7 @@ class _ExportState extends ConsumerState<MemoryGraphExportButton> {
       onPressed: graph == null || graph.isEmpty || _exporting
           ? null
           : () => unawaited(_export(graph)),
-      tooltip: 'صدّر لأوبسيديان',
+      tooltip: context.l10n.brExportObsidian,
       icon: _exporting
           ? const SizedBox.square(
               dimension: 18,
@@ -176,15 +180,13 @@ class _MemoryGraphViewState extends ConsumerState<MemoryGraphView> {
   Widget build(BuildContext context) {
     final async = ref.watch(memoryGraphProvider);
     return switch (async) {
-      AsyncValue(:final value?) when value.isEmpty => const Padding(
-        padding: EdgeInsets.all(ZadSpacing.xl),
+      AsyncValue(:final value?) when value.isEmpty => Padding(
+        padding: const EdgeInsets.all(ZadSpacing.xl),
         child: Center(
           child: ZadEmptyState(
             icon: ZadIcons.memoryGraph,
-            title: 'لسه مفيش شبكة',
-            message:
-                'كل ما تكلّم زاد عن ناسك وأماكنك وحاجاتك، '
-                'هيظهروا هنا ويترابطوا ببعض.',
+            title: context.l10n.brGraphEmptyTitle,
+            message: context.l10n.brGraphEmptyBody,
           ),
         ),
       ),
@@ -197,12 +199,12 @@ class _MemoryGraphViewState extends ConsumerState<MemoryGraphView> {
         child: Center(
           child: ZadEmptyState(
             icon: ZadIcons.memoryGraph,
-            title: 'مقدرتش أجيب الشبكة',
-            message: 'اتأكد من النت وجرّب تاني.',
+            title: context.l10n.brGraphFailed,
+            message: context.l10n.brCheckNet,
             action: FilledButton(
               onPressed: () => ref.invalidate(memoryGraphProvider),
               style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-              child: const Text('جرّب تاني'),
+              child: Text(context.l10n.commonRetry),
             ),
           ),
         ),
@@ -417,9 +419,9 @@ class _GraphBodyState extends State<_GraphBody> with TickerProviderStateMixin {
                           unawaited(_open(e));
                         },
                         child: Semantics(
-                          label:
-                              'شبكة فيها ${graph.entities.length} — '
-                              'القايمة تحتها فيها نفس الحاجات',
+                          label: context.l10n.brGraphSemantics(
+                            graph.entities.length,
+                          ),
                           child: RepaintBoundary(
                             child: CustomPaint(
                               size: Size.square(side),
@@ -507,7 +509,7 @@ class _GraphBodyState extends State<_GraphBody> with TickerProviderStateMixin {
                               ),
                               const SizedBox(width: ZadSpacing.xs),
                               Text(
-                                kind.plural,
+                                kind.plural(context.l10n),
                                 style: ZadType.labelSmall.copyWith(
                                   color: ZadColors.inkMuted,
                                 ),
@@ -536,7 +538,8 @@ class _GraphBodyState extends State<_GraphBody> with TickerProviderStateMixin {
                               child: Text(e.name, style: ZadType.bodyMedium),
                             ),
                             Text(
-                              '${e.kind.singular} · ${_notes(context, e)}',
+                              '${e.kind.singular(context.l10n)} · '
+                              '${_notes(context, e)}',
                               style: ZadType.labelSmall.copyWith(
                                 color: ZadColors.inkMuted,
                               ),
@@ -735,13 +738,13 @@ class _EntitySheet extends StatelessWidget {
         children: <Widget>[
           Text(entity.name, style: ZadType.titleLarge),
           Text(
-            entity.kind.singular,
+            entity.kind.singular(context.l10n),
             style: ZadType.labelSmall.copyWith(color: entityColor(entity.kind)),
           ),
           const SizedBox(height: ZadSpacing.md),
           if (notes.isEmpty)
             Text(
-              'لسه مفيش ملاحظات عن ${entity.name}.',
+              context.l10n.brNoNotesYet(entity.name),
               style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
             ),
           for (final n in notes)
@@ -752,7 +755,7 @@ class _EntitySheet extends StatelessWidget {
                 children: <Widget>[
                   Text(n.note, style: ZadType.bodyMedium),
                   if (<String>[
-                        ?lastDayLabel(n.validUntil, zone),
+                        ?lastDayLabel(n.validUntil, zone, context.l10n),
                         for (final id in n.entityIds)
                           if (id != entity.id && names[id] != null) names[id]!,
                       ]

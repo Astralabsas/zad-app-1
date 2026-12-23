@@ -9,6 +9,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/auth/domain/auth_failure.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 
 const Color _fieldBorder = Color(0xFFE1E4DD);
 const double _fieldRadius = 14;
@@ -183,7 +184,8 @@ class AuthMarketField extends StatelessWidget {
               child: Text(
                 m == null
                     ? context.l10n.authPickCountry
-                    : '${m.flag}  ${m.nameAr} · ${m.currencySymbol}',
+                    : '${m.flag}  ${context.l10n.marketName(m.country)} · '
+                          '${context.currencyOf(m)}',
                 style: TextStyle(
                   color: m == null ? scheme.onSurfaceVariant : scheme.onSurface,
                 ),

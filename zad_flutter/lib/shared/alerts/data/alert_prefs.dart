@@ -8,6 +8,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/providers.dart';
@@ -66,7 +67,7 @@ class AlertPrefs {
 
   set voiceToneMode(String mode) => unawaited(_box.put(_k(_toneMode), mode));
 
-  /// The picked notification sound, or null for the system default.
+  /// The picked alarm sound, or null for the phone's own alarm tone.
   String? get notificationSoundUri => _box.get(_k(_soundUri));
 
   /// Picks a sound. The version moves every time, because an Android channel's
@@ -83,6 +84,20 @@ class AlertPrefs {
       int.tryParse(_box.get(_k(_soundVersion)) ?? '') ?? 0;
 }
 
+/// The channel of what must be heard at its time (doses, suhoor): the alarm
+/// tone at the alarm volume, so a phone on silent still rings. A channel's
+/// sound is fixed once created, so each picked sound gets a new id.
+AndroidNotificationChannel alarmChannel(AlertPrefs prefs) =>
+    AndroidNotificationChannel(
+      'zad_alarm_v${prefs.notificationSoundVersion}',
+      'منبهات زاد', // l10n: data (channel label, no context here)
+      importance: Importance.max,
+      sound: UriAndroidNotificationSound(
+        prefs.notificationSoundUri ?? 'content://settings/system/alarm_alert',
+      ),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+    );
+
 /// The switches.
 final alertPrefsProvider = Provider<AlertPrefs>(
   (ref) => AlertPrefs(ref.watch(localStoreProvider).device),
@@ -90,7 +105,7 @@ final alertPrefsProvider = Provider<AlertPrefs>(
 
 const MethodChannel _ringtone = MethodChannel('zad/ringtone');
 
-/// The system notification-sound picker. Returns `(cancelled, uri)`.
+/// The system alarm-sound picker. Returns `(cancelled, uri)`.
 Future<({bool cancelled, String? uri})> pickNotificationSound({
   required String title,
   String? existing,

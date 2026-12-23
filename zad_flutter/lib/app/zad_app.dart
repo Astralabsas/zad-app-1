@@ -11,6 +11,8 @@ import 'package:zad/app/auth_gate.dart';
 import 'package:zad/app/shell/zad_pet_dock.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/core/design/zad_look.dart';
+import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -63,7 +65,11 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    ZadColors.isDark = _systemIsDark;
+    _applyLook(ref.read(zadLookProvider));
+    ref.listenManual<ZadLook>(zadLookProvider, (_, look) {
+      _applyLook(look);
+      _repaint();
+    });
     // A return after half an hour away may carry an App Open ad.
     ref.read(appOpenProvider);
     // Consent once a run, as soon as ads may show (Google's advice: at
@@ -91,8 +97,18 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
   @override
   void didChangePlatformBrightness() {
     final dark = _systemIsDark;
-    if (dark == ZadColors.isDark) return;
-    ZadColors.isDark = dark;
+    if (dark == (ZadColors.look == null)) return;
+    _applyLook(ref.read(zadLookProvider));
+    _repaint();
+  }
+
+  /// A phone in dark mode (when followed) keeps the base dark palette.
+  void _applyLook(ZadLook look) {
+    ZadColors.look = _systemIsDark ? null : zadLookTokens(look);
+    ZadColors.isDark = _systemIsDark || zadLookTokens(look).isDark;
+  }
+
+  void _repaint() {
     // The theme-aware [ZadColors] tokens are plain getters, so a widget that
     // reads one without also reading `Theme.of` would keep the old colour.
     // Every element is marked dirty instead — a rebuild, not a remount, so
@@ -129,7 +145,10 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
         _adBreaks,
         ref.watch(petStageProvider).observer,
       ],
-      theme: ZadTheme.light(accent: seasonal?.accent, tint: seasonal?.tint),
+      theme: ZadTheme.look(
+        zadLookTokens(ref.watch(zadLookProvider)),
+        accent: seasonal?.accent,
+      ),
       darkTheme: ZadTheme.dark(accent: seasonal?.accent, tint: seasonal?.tint),
       themeMode: followSystemDarkMode ? ThemeMode.system : ThemeMode.light,
       // A switch is a swap, as in Compose: tweening from the light theme would

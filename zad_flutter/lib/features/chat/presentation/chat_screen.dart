@@ -30,6 +30,7 @@ import 'package:zad/shared/chat/domain/chat_message.dart';
 import 'package:zad/shared/companion/application/pet_stage_provider.dart';
 import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/household/domain/home_emergency.dart';
+import 'package:zad/shared/household/presentation/trade_label.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/onboarding/presentation/discovery.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -398,13 +399,15 @@ ChatMessage zadWelcomeMessage(ZadL10n l10n) => ChatMessage(
 );
 
 /// Kotlin's reply when a turn fails: `zad_ai_busy` when the providers were
-/// out of capacity, `zad_unexpected_error` otherwise.
+/// out of capacity, `zad_unexpected_error` otherwise. `zad-brain` says that
+/// case as `model_unavailable` (the `done` frame), not as a status.
 String chatFailureReply(Object? error, [ZadL10n? l10n]) {
   final l = l10n ?? zadL10nArabic;
   final e = '$error';
   return e.contains('429') ||
           e.contains('503') ||
-          e.contains('ProviderUnavailable')
+          e.contains('ProviderUnavailable') ||
+          e.contains('model_unavailable')
       ? l.chatBusy
       : l.chatUnexpected;
 }
@@ -1314,8 +1317,10 @@ class EmergencyTechniciansCard extends StatelessWidget {
             Expanded(
               child: Text(
                 trade == TechnicianTrade.gas
-                    ? kGasSafetyLine
-                    : context.l10n.chatEmergency(trade.label),
+                    ? context.l10n.gasSafetyLine
+                    : context.l10n.chatEmergency(
+                        tradeLabel(context.l10n, trade),
+                      ),
                 style: ZadType.bodySmall.copyWith(color: ZadColors.ink),
               ),
             ),

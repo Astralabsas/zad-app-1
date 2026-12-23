@@ -115,6 +115,7 @@ class KidsHome extends ConsumerWidget {
     WidgetRef ref,
     FamilyMember me,
   ) async {
+    final l = context.l10n;
     final picked = await showFieldDialog<({String alias, String emoji})>(
       context: context,
       // The emoji rides in a second field so the pick survives the keyboard
@@ -128,9 +129,8 @@ class KidsHome extends ConsumerWidget {
         .read(familyControllerProvider.notifier)
         .updateIdentity(me, alias: picked.alias, avatarEmoji: picked.emoji);
     if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ماقدرناش نحفظ دلوقتي — جرّب تاني')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.kidsSaveFailed)));
     }
   }
 
@@ -150,7 +150,7 @@ class KidsHome extends ConsumerWidget {
                 tint: _kidsPrimary,
               ),
               Text(
-                'جار تحميل بيانات العائلة...',
+                context.l10n.kidsLoadingFamily,
                 style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
               ),
             ],
@@ -174,7 +174,9 @@ class KidsHome extends ConsumerWidget {
     final recent = life.messages.length > 3
         ? life.messages.sublist(life.messages.length - 3)
         : life.messages;
-    final alias = me.alias.trim().isEmpty ? 'بطل' : me.alias;
+    final alias = me.alias.trim().isEmpty
+        ? context.l10n.kidsHeroName
+        : me.alias;
     final goal = me.savingsGoal;
     final savings = goal > 0 ? (me.balance / goal).clamp(0.0, 1.0) : 0.0;
 
@@ -188,7 +190,7 @@ class KidsHome extends ConsumerWidget {
             children: <Widget>[
               Semantics(
                 button: true,
-                label: 'غيّر صورتك واسمك',
+                label: context.l10n.kidsChangePhotoAndName,
                 child: GestureDetector(
                   onTap: () => unawaited(_editMe(context, ref, me)),
                   child: Stack(
@@ -227,13 +229,13 @@ class KidsHome extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'أهلاً يا $alias!',
+                      context.l10n.kidsGreeting(alias),
                       style: ZadType.titleLarge.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
-                      'يوم حلو وميزانية أحلى',
+                      context.l10n.kidsNiceDay,
                       style: ZadType.labelMedium.copyWith(
                         color: ZadColors.inkMuted,
                       ),
@@ -248,7 +250,10 @@ class KidsHome extends ConsumerWidget {
           const SizedBox(height: 18),
           _BalanceCard(member: me, messages: life.messages, currency: currency),
           const SizedBox(height: 22),
-          const _SectionTitle(kind: ZadAnimKind.star, title: 'مهامي'),
+          _SectionTitle(
+            kind: ZadAnimKind.star,
+            title: context.l10n.kidsChoresTitle,
+          ),
           const SizedBox(height: 10),
           if (chores.isEmpty)
             DecoratedBox(
@@ -264,7 +269,7 @@ class KidsHome extends ConsumerWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'مفيش مهام دلوقتي — استمتع بيومك!',
+                        context.l10n.kidsNoChoresToday,
                         style: ZadType.bodyMedium.copyWith(
                           color: const Color(0xFF15803D),
                           fontWeight: FontWeight.w600,
@@ -309,16 +314,19 @@ class KidsHome extends ConsumerWidget {
           const SizedBox(height: 22),
           Row(
             children: <Widget>[
-              const _SectionTitle(
+              _SectionTitle(
                 kind: ZadAnimKind.heart,
-                title: 'آخر رسائل العائلة',
+                title: context.l10n.kidsFamilyMessagesTitle,
               ),
               const Spacer(),
               TextButton.icon(
                 onPressed: onOpenFamily,
                 iconAlignment: IconAlignment.end,
                 icon: const Icon(ZadIcons.back, size: 16),
-                label: const Text('فتح الشات', style: TextStyle(fontSize: 12)),
+                label: Text(
+                  context.l10n.kidsOpenChat,
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
             ],
           ),
@@ -327,8 +335,8 @@ class KidsHome extends ConsumerWidget {
             ZadEmptyState(
               art: ZadArt.icon(ZadIconArt.chat, size: 64),
               icon: ZadIcons.ask,
-              title: 'لا توجد رسائل بعد',
-              message: 'أول رسالة في شات العيلة هتظهر هنا.',
+              title: context.l10n.kidsNoMessagesYet,
+              message: context.l10n.kidsFirstMessageHint,
             )
           else
             for (final m in recent) _MessageRow(message: m, family: family),
@@ -473,7 +481,7 @@ class _BalanceCard extends ConsumerWidget {
                 const ZadAnimIcon(ZadAnimKind.money),
                 const SizedBox(width: 6),
                 Text(
-                  'مصروفك المتاح',
+                  context.l10n.kidsAvailableAllowance,
                   style: ZadType.labelLarge.copyWith(
                     color: white90,
                     fontWeight: FontWeight.w600,
@@ -512,7 +520,7 @@ class _BalanceCard extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      'هدف التوفير: ${familyMoney(goal, currency)}',
+                      context.l10n.kidsSavingsGoal(familyMoney(goal, currency)),
                       style: ZadType.labelMedium.copyWith(
                         color: Colors.white.withValues(alpha: 0.95),
                         fontWeight: FontWeight.w600,
@@ -528,8 +536,10 @@ class _BalanceCard extends ConsumerWidget {
             if ((limit ?? 0) > 0) ...<Widget>[
               const SizedBox(height: 14),
               Text(
-                'مصروف اليوم: ${familyMoney(spentToday, currency)} من '
-                '${familyMoney(limit!, currency)}',
+                context.l10n.kidsSpentOfLimit(
+                  familyMoney(spentToday, currency),
+                  familyMoney(limit!, currency),
+                ),
                 style: ZadType.labelMedium.copyWith(
                   color: Colors.white.withValues(alpha: 0.95),
                   fontWeight: FontWeight.w600,
@@ -551,9 +561,9 @@ class _BalanceCard extends ConsumerWidget {
               ),
               onPressed: () => unawaited(_wish(context, ref)),
               icon: const ZadAnimIcon(ZadAnimKind.sparkle, size: 18),
-              label: const Text(
-                'محتاج مصروف زيادة؟',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              label: Text(
+                context.l10n.kidsAskMoreAllowance,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -752,9 +762,24 @@ class _BadgeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final badges = <(String, ZadAnimKind?, String, bool)>[
-      ('', ZadAnimKind.star, '3 مهام', completedChores >= 3),
-      ('', ZadAnimKind.fire, 'أسبوع كامل', tasbihaStreakDays >= 7),
-      ('', ZadAnimKind.money, 'نص الهدف', savingsProgress >= 0.5),
+      (
+        '',
+        ZadAnimKind.star,
+        context.l10n.kidsBadgeThreeChores,
+        completedChores >= 3,
+      ),
+      (
+        '',
+        ZadAnimKind.fire,
+        context.l10n.kidsBadgeFullWeek,
+        tasbihaStreakDays >= 7,
+      ),
+      (
+        '',
+        ZadAnimKind.money,
+        context.l10n.kidsBadgeHalfGoal,
+        savingsProgress >= 0.5,
+      ),
       for (final b in seasonal) (b.badge, null, b.title, true),
     ];
     const colors = <Color>[
@@ -950,17 +975,17 @@ class _TasbihaCardState extends ConsumerState<_TasbihaCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Text(
-                      'بستان التسبيحة',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.kidsTasbihaGarden,
+                      style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         color: Color(0xFF2E7D32),
                       ),
                     ),
                     Text(
                       tree != null
-                          ? 'شجرتك: ${tree.score} تسبيحة'
-                          : 'ازرع شجرتك!',
+                          ? context.l10n.kidsTreeScore(tree.score)
+                          : context.l10n.kidsPlantTree,
                       style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFF558B2F),
@@ -999,11 +1024,11 @@ class _MoneyRequestDialogState extends State<_MoneyRequestDialog> {
     final value = parseMoneyInput(widget.amount.text);
     final what = widget.what.text.trim();
     if (value == null) {
-      setState(() => _error = 'اكتب المبلغ');
+      setState(() => _error = context.l10n.kidsEnterAmount);
       return;
     }
     if (!_allowance && what.isEmpty) {
-      setState(() => _error = 'اكتب عايز تشتري إيه');
+      setState(() => _error = context.l10n.kidsEnterWhatYouWant);
       return;
     }
     Navigator.of(context)
@@ -1015,15 +1040,21 @@ class _MoneyRequestDialogState extends State<_MoneyRequestDialog> {
     art: ZadArt.icon(ZadIconArt.jar, size: 64),
     tint: _kidsPrimary,
     scrollable: true,
-    title: const Text('طلب فلوس'),
+    title: Text(context.l10n.kidsRequestMoney),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         SegmentedButton<bool>(
-          segments: const <ButtonSegment<bool>>[
-            ButtonSegment<bool>(value: true, label: Text('مصروف')),
-            ButtonSegment<bool>(value: false, label: Text('أشتري حاجة')),
+          segments: <ButtonSegment<bool>>[
+            ButtonSegment<bool>(
+              value: true,
+              label: Text(context.l10n.kidsAllowanceChoice),
+            ),
+            ButtonSegment<bool>(
+              value: false,
+              label: Text(context.l10n.kidsBuyThing),
+            ),
           ],
           selected: <bool>{_allowance},
           onSelectionChanged: (v) => setState(() {
@@ -1034,15 +1065,17 @@ class _MoneyRequestDialogState extends State<_MoneyRequestDialog> {
         const SizedBox(height: ZadSpacing.xs),
         Text(
           _allowance
-              ? 'لو اتوافق، المبلغ يتضاف لرصيدك.'
-              : 'لو اتوافق، المبلغ يتخصم من رصيدك.',
+              ? context.l10n.kidsAllowanceHint
+              : context.l10n.kidsPurchaseHint,
           style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
         ),
         const SizedBox(height: ZadSpacing.md),
         TextField(
           controller: widget.what,
           decoration: InputDecoration(
-            labelText: _allowance ? 'ليه؟ (اختياري)' : 'عايز تشتري إيه؟',
+            labelText: _allowance
+                ? context.l10n.kidsWhyLabel
+                : context.l10n.kidsWhatToBuyLabel,
             border: const OutlineInputBorder(),
           ),
         ),
@@ -1051,7 +1084,7 @@ class _MoneyRequestDialogState extends State<_MoneyRequestDialog> {
           controller: widget.amount,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            labelText: 'المبلغ (${widget.currency})',
+            labelText: context.l10n.kidsAmountLabel(widget.currency),
             border: const OutlineInputBorder(),
             errorText: _error,
           ),
@@ -1061,12 +1094,12 @@ class _MoneyRequestDialogState extends State<_MoneyRequestDialog> {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         style: FilledButton.styleFrom(shape: const StadiumBorder()),
         onPressed: _send,
-        child: const Text('إرسال الطلب'),
+        child: Text(context.l10n.fdlRequestSend),
       ),
     ],
   );
@@ -1092,7 +1125,7 @@ class _IdentityDialogState extends State<_IdentityDialog> {
   void _save() {
     final name = widget.name.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'اكتب اسمك');
+      setState(() => _error = context.l10n.kidsWriteYourName);
       return;
     }
     Navigator.of(context).pop((alias: name, emoji: widget.emoji.text));
@@ -1100,7 +1133,7 @@ class _IdentityDialogState extends State<_IdentityDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('غيّر صورتك واسمك'),
+    title: Text(context.l10n.kidsChangePhotoAndName),
     content: SingleChildScrollView(
       child: ValueListenableBuilder<TextEditingValue>(
         valueListenable: widget.emoji,
@@ -1151,7 +1184,7 @@ class _IdentityDialogState extends State<_IdentityDialog> {
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
-                labelText: 'اسمك',
+                labelText: context.l10n.kidsYourName,
                 border: const OutlineInputBorder(),
                 errorText: _error,
               ),
@@ -1163,7 +1196,7 @@ class _IdentityDialogState extends State<_IdentityDialog> {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         style: FilledButton.styleFrom(
@@ -1171,7 +1204,7 @@ class _IdentityDialogState extends State<_IdentityDialog> {
           backgroundColor: _kidsPrimary,
         ),
         onPressed: _save,
-        child: const Text('حفظ'),
+        child: Text(context.l10n.commonSave),
       ),
     ],
   );

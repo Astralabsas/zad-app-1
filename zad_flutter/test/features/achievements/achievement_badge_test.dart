@@ -13,8 +13,6 @@ import 'package:zad/features/achievements/presentation/achievements_screen.dart'
 
 AchievementDef _def(String asset) => (
   id: 'first_step',
-  name: 'الخطوة الأولى',
-  description: 'أضف سعرك الأول',
   icon: '🌟',
   lottieAsset: asset,
   points: 10,

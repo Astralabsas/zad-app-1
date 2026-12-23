@@ -18,6 +18,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/profile/presentation/alarm_check.dart';
 import 'package:zad/features/profile/presentation/urgent_relay_switch.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
@@ -31,6 +32,7 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/market/domain/market_examples.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/sleep/application/sleep_sync.dart';
@@ -331,7 +333,7 @@ class _PaymentState extends ConsumerState<PaymentAndBudgetScreen> {
     final scheme = Theme.of(context).colorScheme;
     final settings = ref.watch(settingsControllerProvider).settings;
     final budget = settings?.monthlyLimit ?? 0;
-    final symbol = marketFor(settings?.country)?.currencySymbol ?? '';
+    final symbol = context.currencyOf(marketFor(settings?.country));
     final shown = '${NumberFormat('#,##0.##', 'en').format(budget)} $symbol'
         .trim();
 
@@ -505,21 +507,22 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
     final amount = verdict.amount;
     final ok = amount != null && verdict.reason == null;
     final lifeEventLabel = context.l10n.bankTestLifeEvent;
+    final cur = currencyLabel(
+      verdict.currency ?? '',
+      arabic: context.l10n.localeName.startsWith('ar'),
+    );
     final result = ok
-        ? context.l10n.psParseOk(
-            '$amount ${verdict.currency ?? ''}',
-            switch (verdict.classification) {
-              BankNotificationClass.completedTransaction =>
-                context.l10n.psKindCompleted,
-              BankNotificationClass.failedOrPendingTransaction =>
-                context.l10n.psKindPending,
-              BankNotificationClass.informationalOnly =>
-                context.l10n.psKindInfo,
-              BankNotificationClass.ambiguous => context.l10n.psKindAmbiguous,
-              BankNotificationClass.lifeEvent => lifeEventLabel,
-              BankNotificationClass.offer => context.l10n.psKindOffer,
-            },
-          )
+        ? context.l10n.psParseOk('$amount $cur', switch (verdict
+              .classification) {
+            BankNotificationClass.completedTransaction =>
+              context.l10n.psKindCompleted,
+            BankNotificationClass.failedOrPendingTransaction =>
+              context.l10n.psKindPending,
+            BankNotificationClass.informationalOnly => context.l10n.psKindInfo,
+            BankNotificationClass.ambiguous => context.l10n.psKindAmbiguous,
+            BankNotificationClass.lifeEvent => lifeEventLabel,
+            BankNotificationClass.offer => context.l10n.psKindOffer,
+          })
         : context.l10n.psParseFail;
     unawaited(
       showDialog<void>(
@@ -917,12 +920,16 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                       );
                       if (picked.cancelled) return;
                       prefs.setNotificationSoundUri(picked.uri);
+                      // Reminders already set carry the old sound's channel.
+                      unawaited(ref.read(localRemindersProvider).resyncAll());
                       await _readSoundTitle();
                     },
                     child: Text(context.l10n.commonChange),
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
+              const AlarmCheck(),
             ],
           ),
         ),

@@ -1,6 +1,6 @@
-// The profile world: the state line (name · market · plan) from real data,
+// The profile world: the state line (market · plan) from real data,
 // the four groups with every row still reachable, a new account's state line
-// with only a name, and sign-out / delete-account keeping their questions.
+// with only a name card, and sign-out / delete-account keeping their questions.
 
 import 'dart:io';
 
@@ -113,12 +113,12 @@ void main() {
           tier: e.key,
         ),
       );
-      expect(find.text('محمد · السعودية · ${e.value}'), findsOneWidget);
+      expect(find.text('السعودية · ${e.value}'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
   }
 
-  testWidgets('the state line is name · market · plan, over six doors', (
+  testWidgets('the state line is market · plan, over six doors', (
     tester,
   ) async {
     await _open(
@@ -130,7 +130,7 @@ void main() {
       ),
     );
     expect(find.text('حسابي'), findsOneWidget);
-    expect(find.text('محمد · السعودية · المتقدمة'), findsOneWidget);
+    expect(find.text('السعودية · المتقدمة'), findsOneWidget);
     // The six doors, then the way out.
     for (final r in <String>[
       'بياناتي',
@@ -172,7 +172,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, _app(view: const ProfileView()));
-    expect(find.text('مستخدم زاد'), findsWidgets);
+    expect(find.text('مستخدم زاد'), findsOneWidget);
     expect(find.textContaining('·'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });

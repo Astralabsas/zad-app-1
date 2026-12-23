@@ -196,7 +196,7 @@ class _StoreCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        formatDistance(store.metres),
+                        formatDistance(store.metres, context.l10n),
                         maxLines: 1,
                         style: ZadType.labelSmall.copyWith(
                           color: ZadColors.inkMuted,

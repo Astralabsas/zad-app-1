@@ -98,7 +98,7 @@ class _GuideState extends ConsumerState<BankAccessGuideScreen> {
     final listener = ref.read(bankListenerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('تفعيل قراءة إشعارات البنك')),
+      appBar: AppBar(title: Text(context.l10n.bankGuideTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(ZadSpacing.lg),
@@ -115,51 +115,39 @@ class _GuideState extends ConsumerState<BankAccessGuideScreen> {
                 child: Text(context.l10n.appChoiceTitle),
               ),
             ] else ...<Widget>[
-              const Text(
-                'زاد بيقرا إشعار البنك عشان يسجّل مصروفك لوحده. أندرويد '
-                'مابيسمحش لأي تطبيق يطلب الإذن ده، فلازم تفعّله بإيدك مرة '
-                'واحدة.',
-                style: ZadType.bodyMedium,
-              ),
+              Text(context.l10n.bankGuideIntro, style: ZadType.bodyMedium),
               const SizedBox(height: ZadSpacing.xl),
               _Step(
                 number: 1,
-                title: 'افتح إذن قراءة الإشعارات واضغط على «زاد»',
+                title: context.l10n.bankGuideStep1,
                 body: restricted
-                    ? 'لو ظهرتلك رسالة «إعداد مقيَّد» أو المفتاح رمادي، دوس '
-                          '«حسناً» وكمّل الخطوة ٢.'
-                    : 'فعّل «زاد — قراءة إشعارات البنك» وارجع هنا.',
-                action: 'افتح الإذن',
+                    ? context.l10n.bankGuideStep1Restricted
+                    : context.l10n.bankGuideStep1Plain,
+                action: context.l10n.bankGuideOpenAccess,
                 onAction: () => unawaited(_openAccess(listener)),
               ),
               if (restricted) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),
                 _Step(
                   number: 2,
-                  title: 'اسمح بالإعدادات المقيدة',
-                  body:
-                      'من «معلومات التطبيق» دوس ⋮ فوق، واختار «السماح '
-                      'بالإعدادات المقيدة»، وأكّد برقمك السري. الخطوة دي '
-                      'مطلوبة لأن زاد متثبت من ملف مش من المتجر.',
+                  title: context.l10n.bankGuideStep2,
+                  body: context.l10n.bankGuideStep2Body,
                   illustration: const _RestrictedMenuSketch(),
-                  action: 'افتح معلومات التطبيق',
+                  action: context.l10n.bankGuideOpenInfo,
                   onAction: () => unawaited(listener.openAppDetails()),
                 ),
                 const SizedBox(height: ZadSpacing.md),
                 _Step(
                   number: 3,
-                  title: 'ارجع للإذن وفعّله',
-                  body:
-                      'المفتاح هيبقى شغال دلوقتي. فعّل «زاد — قراءة '
-                      'إشعارات البنك» وارجع هنا.',
-                  action: 'افتح الإذن',
+                  title: context.l10n.bankGuideStep3,
+                  body: context.l10n.bankGuideStep3Body,
+                  action: context.l10n.bankGuideOpenAccess,
                   onAction: () => unawaited(_openAccess(listener)),
                 ),
               ],
               const SizedBox(height: ZadSpacing.xl),
               Text(
-                'زاد بيقرا الإشعار بس عشان يسجّل المصروف — مابيبعتش رسايل '
-                'ولا بيكتب حاجة.',
+                context.l10n.bankGuideOnlyReads,
                 style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
               ),
             ],
@@ -246,9 +234,7 @@ class _RestrictedMenuSketch extends StatelessWidget {
   Widget build(BuildContext context) {
     final line = ZadColors.outlineVariant;
     return Semantics(
-      label:
-          'رسم لشاشة معلومات التطبيق، والقائمة مفتوحة من ⋮ وعليها «السماح '
-          'بالإعدادات المقيدة»',
+      label: context.l10n.bankGuideSketch,
       child: ExcludeSemantics(
         child: Container(
           decoration: BoxDecoration(
@@ -264,8 +250,11 @@ class _RestrictedMenuSketch extends StatelessWidget {
                 children: <Widget>[
                   Icon(ZadIcons.back, size: 18, color: ZadColors.inkMuted),
                   const SizedBox(width: ZadSpacing.sm),
-                  const Expanded(
-                    child: Text('معلومات التطبيق', style: ZadType.labelLarge),
+                  Expanded(
+                    child: Text(
+                      context.l10n.bankGuideAppInfo,
+                      style: ZadType.labelLarge,
+                    ),
                   ),
                   Container(
                     padding: const EdgeInsets.all(ZadSpacing.xs),
@@ -297,8 +286,14 @@ class _RestrictedMenuSketch extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      _menuRow('إلغاء التثبيت للكل', highlighted: false),
-                      _menuRow('السماح بالإعدادات المقيدة', highlighted: true),
+                      _menuRow(
+                        context.l10n.bankGuideMenuUninstall,
+                        highlighted: false,
+                      ),
+                      _menuRow(
+                        context.l10n.bankGuideMenuAllow,
+                        highlighted: true,
+                      ),
                     ],
                   ),
                 ),
@@ -308,7 +303,7 @@ class _RestrictedMenuSketch extends StatelessWidget {
                 children: <Widget>[
                   Container(width: 28, height: 28, color: line),
                   const SizedBox(width: ZadSpacing.sm),
-                  const Text('زاد', style: ZadType.labelLarge),
+                  Text(context.l10n.appTitle, style: ZadType.labelLarge),
                 ],
               ),
             ],
@@ -356,9 +351,9 @@ class _BatteryTip extends StatelessWidget {
           children: <Widget>[
             Icon(Icons.battery_saver, color: ZadColors.mustardOchre),
             const SizedBox(width: ZadSpacing.sm),
-            const Expanded(
+            Expanded(
               child: Text(
-                'عشان القراءة ماتقفش لوحدها',
+                context.l10n.bankBatteryTitle,
                 style: ZadType.titleSmall,
               ),
             ),
@@ -366,9 +361,7 @@ class _BatteryTip extends StatelessWidget {
         ),
         const SizedBox(height: ZadSpacing.xs),
         Text(
-          'أجهزة شاومي وأوبو وريلمي وسامسونج بتقفل التطبيقات وتسحب الإذن '
-          'لتوفير البطارية. من «معلومات التطبيق ← البطارية» اختار «بدون '
-          'قيود»، ولو فيه «تشغيل تلقائي» فعّله.',
+          context.l10n.bankBatteryBody,
           style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
         ),
         const SizedBox(height: ZadSpacing.md),
@@ -376,7 +369,7 @@ class _BatteryTip extends StatelessWidget {
           alignment: AlignmentDirectional.centerEnd,
           child: TextButton(
             onPressed: onOpen,
-            child: const Text('افتح معلومات التطبيق'),
+            child: Text(context.l10n.bankGuideOpenInfo),
           ),
         ),
       ],
@@ -394,21 +387,21 @@ class _Done extends StatelessWidget {
       children: <Widget>[
         const Icon(ZadIcons.selected, size: 56, color: ZadColors.green700),
         const SizedBox(height: ZadSpacing.md),
-        const Text(
-          'تمام، زاد بيقرا إشعارات البنك دلوقتي',
+        Text(
+          context.l10n.bankGuideDone,
           style: ZadType.titleMedium,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: ZadSpacing.xs),
         Text(
-          'أي خصم أو إيداع يوصلك هيتسجّل لوحده، ولو مش متأكد منه هيسألك.',
+          context.l10n.bankGuideDoneBody,
           style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: ZadSpacing.lg),
         FilledButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          child: const Text('رجوع'),
+          child: Text(context.l10n.bankGuideBack),
         ),
       ],
     ),

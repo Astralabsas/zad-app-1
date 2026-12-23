@@ -37,7 +37,6 @@ import 'package:zad/features/home/presentation/metrics_duo.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
 import 'package:zad/features/home/presentation/today_page.dart';
-import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/transactions/presentation/quick_expense_sheet.dart';
@@ -476,7 +475,8 @@ void main() {
 
     expect(find.byType(TodayPage), findsOneWidget);
     expect(find.byType(HomeFigures), findsOneWidget);
-    expect(find.byType(UrgentRecipeSlot), findsNothing);
+    // The recipe slot stands on its own triggers; only the ranking is empty.
+    expect(tester.widget<TodayRanked>(find.byType(TodayRanked)).cards, isEmpty);
     expect(tester.takeException(), isNull);
   });
 
@@ -642,8 +642,12 @@ void main() {
     expect(find.text('ماما'), findsOneWidget);
     expect(find.text('متصل دلوقتي'), findsOneWidget);
     // The same faces as the family tab, and the status is never cut off.
-    expect(find.byType(RosterAvatar), findsNWidgets(2));
     final strip = find.byKey(const ValueKey<String>('home-family-strip'));
+    // Counted in the strip: the house's sofa shows the same faces.
+    expect(
+      find.descendant(of: strip, matching: find.byType(RosterAvatar)),
+      findsNWidgets(2),
+    );
     for (final t in tester.widgetList<Text>(
       find.descendant(of: strip, matching: find.byType(Text)),
     )) {

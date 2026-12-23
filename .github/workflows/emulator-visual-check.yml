@@ -10,7 +10,8 @@ name: Emulator visual check
 # a notice. It never fails the job (continue-on-error).
 # Output: a screenshot of every journey step and every screen the tour visits
 # (screenshots), the logcat and the findings (diagnostics) + the debug APK.
-# The four emulator checks run in parallel, one runner each (matrix `part`).
+# The emulator checks run in parallel, one runner each (matrix `part`);
+# visual-en and visual-tr are the screen tour in English and Turkish.
 on:
   workflow_dispatch:
 
@@ -28,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [visual, backend, fresh, ads]
+        part: [visual, visual-en, visual-tr, backend, fresh, ads]
     steps:
       - name: Free disk space
         run: |
@@ -77,9 +78,11 @@ jobs:
           free -m
 
       - name: Run the visual check on the emulator
-        if: matrix.part == 'visual'
+        if: startsWith(matrix.part, 'visual')
         timeout-minutes: 35
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ZAD_TOUR_LANG: ${{ matrix.part == 'visual-en' && 'en' || matrix.part == 'visual-tr' && 'tr' || 'ar' }}
         with:
           api-level: 30
           arch: x86_64
@@ -204,17 +207,17 @@ jobs:
           retention-days: 5
 
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && matrix.part == 'visual' }}
+        if: ${{ always() && startsWith(matrix.part, 'visual') }}
         with:
-          name: screenshots
+          name: ${{ matrix.part == 'visual' && 'screenshots' || format('screenshots-{0}', matrix.part) }}
           path: zad_flutter/screenshots/
           if-no-files-found: warn
           retention-days: 5
 
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && matrix.part == 'visual' }}
+        if: ${{ always() && startsWith(matrix.part, 'visual') }}
         with:
-          name: diagnostics
+          name: ${{ matrix.part == 'visual' && 'diagnostics' || format('diagnostics-{0}', matrix.part) }}
           path: zad_flutter/diag/
           if-no-files-found: warn
           retention-days: 5

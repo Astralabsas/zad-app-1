@@ -218,4 +218,26 @@ void main() {
     expect(sent.payload['user_id'], 'dad');
     expect(sent.payload['is_purchased'], isTrue);
   });
+
+  test('«@Zad add milk» adds the item in English and Turkish', () async {
+    await settle();
+    final life = container.read(familyLifeControllerProvider.notifier);
+    await life.send('@Zad add milk to the list');
+    await life.send('@Zad listeye ekmek ekle');
+    await life.send('@Zad we need eggs');
+    expect(shown(), containsAll(<String>['milk', 'ekmek', 'eggs']));
+  });
+
+  test('a quick reply adds without «@Zad»; ordinary talk does not', () {
+    expect(wantsGrocery('Add milk to the list', toZad: false), isTrue);
+    expect(groceryName('Add milk to the list'), 'milk');
+    expect(wantsGrocery('Listeye süt ekle', toZad: false), isTrue);
+    expect(groceryName('Listeye süt ekle'), 'süt');
+    expect(wantsGrocery('I need to go now', toZad: false), isFalse);
+    expect(wantsGrocery('Alışveriş yaptım', toZad: true), isFalse);
+    expect(wantsGrocery('What should I buy?', toZad: true), isFalse);
+    expect(groceryName('süt al'), 'süt');
+    expect(wantsGrocery('أضف حليب', toZad: false), isTrue);
+    expect(groceryName('أضف حليب إلى القائمة'), 'حليب');
+  });
 }

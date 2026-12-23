@@ -134,7 +134,7 @@ void main() {
       'Brought back something deleted',
     );
     // The older labels are untouched by the language.
-    expect(agentToolLabel('log_transaction', en), 'تسجيل معاملة');
+    expect(agentToolLabel('log_transaction', en), 'Recorded a transaction');
   });
 
   test('an unknown tool reads as a change by زاد, never as its id', () {

@@ -31,6 +31,7 @@ import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/companion/domain/companion_offers.dart';
 import 'package:zad/shared/companion/domain/companion_status.dart';
+import 'package:zad/shared/companion/presentation/companion_text.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
 import 'package:zad/shared/orb/application/orb_occasion_controller.dart';
@@ -64,7 +65,43 @@ String companionItemName(ZadL10n l, String id, String fallback) => switch (id) {
   'sea' => l.compItemSea,
   'desert' => l.compItemDesert,
   'space' => l.compItemSpace,
-  _ => fallback,
+  'sunglasses' => l.compItemSunglasses,
+  'winter_hat' => l.compItemWinterHat,
+  'chef_hat' => l.compItemChefHat,
+  'shemagh' => l.compItemShemagh,
+  'grad_cap' => l.compItemGradCap,
+  'morning' => l.compItemMorning,
+  'night' => l.compItemNight,
+  'garden' => l.compItemGarden,
+  'kitchen' => l.compItemKitchen,
+  'stars' => l.compItemStars,
+  'shilla' => l.compItemShilla,
+  _ => _personaName(l, id) ?? fallback,
+};
+
+String? _personaName(ZadL10n l, String id) {
+  for (final p in CompanionPersona.values) {
+    if (p.id == id) return companionName(l, p);
+  }
+  return null;
+}
+
+String _accessoryName(ZadL10n l, OrbAccessory a) => switch (a) {
+  OrbAccessory.none => l.compNone,
+  OrbAccessory.bow => l.compAccBow,
+  OrbAccessory.glasses => l.compAccGlasses,
+  OrbAccessory.flower => l.compAccFlower,
+  OrbAccessory.crown => l.compItemCrown,
+};
+
+/// What opens [o], said plainly; null for a free item or one seeds buy.
+String? _howToOpen(ZadL10n l, CompanionOffer o) => switch (o.unlock) {
+  OfferUnlock.free || OfferUnlock.seeds => null,
+  OfferUnlock.level => l.compOpenLevel(o.unlockValue ?? 0),
+  OfferUnlock.invite => l.compOpenInvite(o.unlockValue ?? 1),
+  OfferUnlock.plus => l.compOpenPlus,
+  OfferUnlock.season =>
+    o.season == 'ramadan' ? l.compOpenRamadan : l.compOpenEid,
 };
 
 /// What a character says about itself, in the same way.
@@ -72,14 +109,18 @@ String companionPersonaLine(ZadL10n l, CompanionPersona p) => switch (p) {
   CompanionPersona.tamra => l.compLineTamra,
   CompanionPersona.rumman => l.compLineRumman,
   CompanionPersona.ghayma => l.compLineGhayma,
-  _ => p.line,
+  CompanionPersona.zado => l.compLineZado,
+  CompanionPersona.basbous => l.compLineBasbous,
+  CompanionPersona.fella => l.compLineFella,
+  CompanionPersona.felfool => l.compLineFelfool,
+  CompanionPersona.mishmish => l.compLineMishmish,
+  CompanionPersona.toota => l.compLineToota,
+  CompanionPersona.fanoos => l.compLineFanoos,
+  CompanionPersona.maamoul => l.compLineMaamoul,
 };
 
 /// The invite message.
-String companionInviteText(String code) =>
-    'جرّب زاد — بيرتب لك فلوس البيت ومعاك رفيق بيكبر معاك.\n\n'
-    'لما تسجّل اكتب كود صاحبك: $code\n'
-    'وهتاخد ١٠٠ بذرة هدية أول ما تسجل أول مصروف.';
+String companionInviteText(ZadL10n l, String code) => l.compInviteText(code);
 
 /// The studio.
 class CompanionStudioScreen extends ConsumerStatefulWidget {
@@ -387,11 +428,11 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
 
   String _stateLine(CompanionStatus s, CompanionLook look) {
     final l = context.l10n;
-    if (look.asleep) return l.compStateAsleep(look.persona.name);
+    if (look.asleep) return l.compStateAsleep(companionName(l, look.persona));
     final left = 3 - s.missions.done;
     return left > 0
         ? l.compStateMissions(left)
-        : l.compStateAllDone(look.persona.name);
+        : l.compStateAllDone(companionName(l, look.persona));
   }
 
   @override
@@ -524,7 +565,7 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
       ];
     }
 
-    final name = look?.persona.name ?? CompanionPersona.zado.name;
+    final name = companionName(context.l10n, look?.persona);
     final dock = s == null
         ? null
         : PositionedDirectional(
@@ -723,7 +764,8 @@ class _LevelCard extends StatelessWidget {
               color: ZadWorld.comp.color,
               child: ZadArt.icon(ZadIconArt.sprout, size: 28),
             ),
-            title: '${l.compLevel(s.level)} · ${s.stage.label}',
+            title:
+                '${l.compLevel(s.level)} · ${companionStageName(l, s.stage)}',
             subtitle: look.asleep
                 ? l.compAsleepLine
                 : companionPersonaLine(l, look.persona),
@@ -897,7 +939,7 @@ class _Evolution extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            l.compJourney(s.persona.name),
+            l.compJourney(companionName(l, s.persona)),
             style: ZadType.titleMedium.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: ZadSpacing.md),
@@ -916,7 +958,7 @@ class _Evolution extends StatelessWidget {
                         animated: false,
                       ),
                       Text(
-                        st.label,
+                        companionStageName(l, st),
                         style: ZadType.labelSmall.copyWith(
                           fontWeight: st == s.stage
                               ? FontWeight.w800
@@ -934,10 +976,13 @@ class _Evolution extends StatelessWidget {
           const SizedBox(height: ZadSpacing.md),
           Text(
             next == null
-                ? l.compMaxStage(s.persona.name)
+                ? l.compMaxStage(companionName(l, s.persona))
                 : wait.isEmpty
-                ? l.compSoon(next.label)
-                : l.compNeeds(next.label, wait.join(l.compNeedJoin)),
+                ? l.compSoon(companionStageName(l, next))
+                : l.compNeeds(
+                    companionStageName(l, next),
+                    wait.join(l.compNeedJoin),
+                  ),
             style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
           ),
         ],
@@ -1026,7 +1071,7 @@ class _ItemCard extends StatelessWidget {
         ),
       ),
     };
-    final hint = o.howToOpen;
+    final hint = _howToOpen(l, o);
     final affordable = (o.seedPrice ?? 1 << 30) <= status.seeds;
     Widget action;
     if (busy) {
@@ -1223,7 +1268,7 @@ class _Invite extends StatelessWidget {
                 tooltip: l.compInviteSend,
                 onPressed: () => SharePlus.instance.share(
                   ShareParams(
-                    text: companionInviteText(s.inviteCode),
+                    text: companionInviteText(l, s.inviteCode),
                     subject: l.compInviteSubject,
                   ),
                 ),
@@ -1520,14 +1565,14 @@ class _OutfitEditorCard extends StatelessWidget {
     );
     final stageText = background.dark ? Colors.white : ZadColors.ink;
     final summary = <String>[
-      companionItemName(l, persona.id, persona.name),
+      companionItemName(l, persona.id, companionName(l, persona)),
       if (outfit != CompanionOutfit.none)
         companionItemName(l, outfit.id, outfit.label),
       if (accessory != OrbAccessory.none && layers.contains(OrbLayer.accessory))
-        accessory.label,
+        _accessoryName(l, accessory),
       if (occasion.look == OrbOccasionLook.winterCap &&
           layers.contains(OrbLayer.season))
-        '${CompanionOutfit.winterHat.label} ❄',
+        '${l.compItemWinterHat} ❄',
     ];
     return ZadWorldCard(
       child: Column(
@@ -1626,7 +1671,8 @@ class _OutfitEditorCard extends StatelessWidget {
                     animated: false,
                   ),
                   label: Text(
-                    '${companionItemName(l, p.persona.id, p.persona.name)} · '
+                    '${companionName(l, p.persona)}'
+                    ' · '
                     '${companionItemName(l, p.outfit.id, p.outfit.label)}',
                   ),
                   onPressed: locked ? null : () => onPreset(p),
@@ -1640,7 +1686,7 @@ class _OutfitEditorCard extends StatelessWidget {
               for (final p in CompanionPersona.values)
                 _EditorChip(
                   chipKey: ValueKey<String>('editor-skin-${p.id}'),
-                  label: companionItemName(l, p.id, p.name),
+                  label: companionItemName(l, p.id, companionName(l, p)),
                   selected: p == persona,
                   locked: !status.owns(p.id),
                   dotColor: p.body,
@@ -1654,7 +1700,7 @@ class _OutfitEditorCard extends StatelessWidget {
             children: <Widget>[
               _EditorChip(
                 chipKey: const ValueKey<String>('editor-hat-none'),
-                label: OrbAccessory.none.label,
+                label: l.compNone,
                 selected: !outfit.coversHead,
                 locked: false,
                 onTap: locked || !outfit.coversHead
@@ -1669,14 +1715,12 @@ class _OutfitEditorCard extends StatelessWidget {
                   locked: !status.owns(o.id),
                   onTap: locked
                       ? null
-                      : () => onOutfit(
-                          o == outfit ? CompanionOutfit.none : o,
-                        ),
+                      : () => onOutfit(o == outfit ? CompanionOutfit.none : o),
                 ),
               FilterChip(
                 key: const ValueKey<String>('editor-ice-cap'),
                 avatar: const Icon(Icons.ac_unit_rounded, size: 16),
-                label: Text('${CompanionOutfit.winterHat.label} ❄'),
+                label: Text('${l.compItemWinterHat} ❄'),
                 selected: winterCapPreview,
                 onSelected: locked ? null : onWinterCap,
               ),
@@ -1694,14 +1738,12 @@ class _OutfitEditorCard extends StatelessWidget {
                   locked: !status.owns(o.id),
                   onTap: locked
                       ? null
-                      : () => onOutfit(
-                          o == outfit ? CompanionOutfit.none : o,
-                        ),
+                      : () => onOutfit(o == outfit ? CompanionOutfit.none : o),
                 ),
               for (final a in OrbAccessory.values)
                 _EditorChip(
                   chipKey: ValueKey<String>('editor-acc-${a.prefValue}'),
-                  label: a.label,
+                  label: _accessoryName(l, a),
                   selected: a == accessory,
                   locked: false,
                   onTap: locked ? null : () => onAccessory(a),
@@ -1714,7 +1756,7 @@ class _OutfitEditorCard extends StatelessWidget {
             children: <Widget>[
               _EditorChip(
                 chipKey: const ValueKey<String>('editor-outfit-none'),
-                label: OrbAccessory.none.label,
+                label: l.compNone,
                 selected: outfit == CompanionOutfit.none,
                 locked: false,
                 onTap: locked || outfit == CompanionOutfit.none
@@ -1729,9 +1771,7 @@ class _OutfitEditorCard extends StatelessWidget {
                   locked: !status.owns(o.id),
                   onTap: locked
                       ? null
-                      : () => onOutfit(
-                          o == outfit ? CompanionOutfit.none : o,
-                        ),
+                      : () => onOutfit(o == outfit ? CompanionOutfit.none : o),
                 ),
             ],
           ),

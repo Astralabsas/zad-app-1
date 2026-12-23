@@ -32,6 +32,7 @@ import 'package:zad/features/prices/application/prices_controller.dart';
 import 'package:zad/features/prices/presentation/prices_world_scene.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market_examples.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/prices/domain/prices.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -152,6 +153,7 @@ class _PriceReportFormState extends ConsumerState<PriceReportForm> {
           category: _category,
         );
     if (!mounted) return;
+    final sent = context.l10n.priceSent;
     if (problem != null) {
       setState(() {
         _problem = problem;
@@ -163,20 +165,16 @@ class _PriceReportFormState extends ConsumerState<PriceReportForm> {
     if (city.isNotEmpty) {
       unawaited(ref.read(pricesControllerProvider.notifier).setCity(city));
     }
-    messenger?.showSnackBar(
-      const SnackBar(content: Text('تم تسجيل السعر بنجاح! شكراً على مساهمتك.')),
-    );
+    messenger?.showSnackBar(SnackBar(content: Text(sent)));
     widget.onSubmitted();
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final symbol =
-        ref
-            .watch(pricesControllerProvider.select((v) => v.market))
-            ?.currencySymbol ??
-        '';
+    final symbol = context.currencyOf(
+      ref.watch(pricesControllerProvider.select((v) => v.market)),
+    );
     const labelStyle = TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w600,
@@ -247,13 +245,13 @@ class _PriceReportFormState extends ConsumerState<PriceReportForm> {
                 child: IconButton(
                   padding: EdgeInsets.zero,
                   onPressed: widget.onBack,
-                  tooltip: 'Back',
+                  tooltip: context.l10n.bankGuideBack,
                   icon: Icon(Icons.arrow_back, color: scheme.primary),
                 ),
               ),
-              const Text(
-                'سجّل السعر',
-                style: TextStyle(
+              Text(
+                context.l10n.priceTitle,
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: _ink,
@@ -277,11 +275,10 @@ class _PriceReportFormState extends ConsumerState<PriceReportForm> {
             children: <Widget>[
               Icon(Icons.info, color: scheme.primary, size: 20),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'ساهم في تحديث أسعار السوق الحية. بيانات العائلة تساعد '
-                  'تنبؤات أفضل.',
-                  style: TextStyle(fontSize: 12, color: _slate),
+                  context.l10n.priceIntro,
+                  style: const TextStyle(fontSize: 12, color: _slate),
                 ),
               ),
             ],
@@ -289,17 +286,17 @@ class _PriceReportFormState extends ConsumerState<PriceReportForm> {
         ),
         const SizedBox(height: 16),
         field(
-          'اسم السلعة',
+          context.l10n.priceItem,
           _item,
-          'مثل: خبز، لبن، بيض',
+          context.l10n.priceItemHint,
           error: switch (_problem) {
-            ReportProblem.itemTooShort => 'اكتب اسم الصنف',
-            ReportProblem.itemTooLong => 'الاسم طويل أوي',
+            ReportProblem.itemTooShort => context.l10n.priceErrItem,
+            ReportProblem.itemTooLong => context.l10n.priceErrLong,
             _ => null,
           },
         ),
         const SizedBox(height: 16),
-        const Text('الفئة', style: labelStyle),
+        Text(context.l10n.priceCategory, style: labelStyle),
         DropdownMenu<String>(
           initialSelection: _category,
           expandedInsets: EdgeInsets.zero,
@@ -312,37 +309,40 @@ class _PriceReportFormState extends ConsumerState<PriceReportForm> {
           },
           dropdownMenuEntries: <DropdownMenuEntry<String>>[
             for (final c in _categories)
-              DropdownMenuEntry<String>(value: c, label: c),
+              DropdownMenuEntry<String>(
+                value: c,
+                label: context.l10n.priceCat(c),
+              ),
           ],
         ),
         const SizedBox(height: 16),
         field(
-          'السعر',
+          context.l10n.pricePrice,
           _price,
-          'مثل: 15.50',
+          context.l10n.pricePriceHint,
           number: true,
           error: switch (_problem) {
-            ReportProblem.noPrice => 'اكتب السعر',
-            ReportProblem.priceTooHigh => 'الرقم ده كبير أوي',
+            ReportProblem.noPrice => context.l10n.priceErrNone,
+            ReportProblem.priceTooHigh => context.l10n.priceErrHigh,
             _ => null,
           },
         ),
         const SizedBox(height: 16),
         field(
-          'المنطقة',
+          context.l10n.priceArea,
           _location,
           cityExample(context.l10n, ref.watch(accountCountryProvider)),
           error: _problem == ReportProblem.cityTooLong
-              ? 'الاسم طويل أوي'
+              ? context.l10n.priceErrLong
               : null,
         ),
         const SizedBox(height: 16),
         field(
-          'اسم المتجر (اختياري)',
+          context.l10n.priceStore,
           _store,
           storeExample(context.l10n, ref.watch(accountCountryProvider)),
           error: _problem == ReportProblem.storeTooLong
-              ? 'الاسم طويل أوي'
+              ? context.l10n.priceErrLong
               : null,
         ),
         const SizedBox(height: 16),
@@ -356,14 +356,14 @@ class _PriceReportFormState extends ConsumerState<PriceReportForm> {
                     dimension: 20,
                     child: CircularProgressIndicator(color: Colors.white),
                   )
-                : const Row(
+                : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(Icons.check, color: Colors.white),
-                      SizedBox(width: 8),
+                      const Icon(Icons.check, color: Colors.white),
+                      const SizedBox(width: 8),
                       Text(
-                        'أرسل السعر',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        context.l10n.priceSend,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -712,7 +712,7 @@ class _CheapestNearYou extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final rows = view.rows;
-    final symbol = view.market?.currencySymbol ?? '';
+    final symbol = context.currencyOf(view.market);
     final hasRows = view.snapshot != null && rows.isNotEmpty;
 
     final Widget body;
@@ -750,7 +750,7 @@ class _CheapestNearYou extends StatelessWidget {
                 child: zadItemArt(row.itemName, size: 30),
               ),
               title: row.itemName,
-              subtitle: l.pricesRowMeta(_where(row), row.reports),
+              subtitle: l.pricesRowMeta(_where(l, row), row.reports),
               stateColor: ZadColors.inkMuted,
               trailing: Text(
                 '${formatPrice(row.minPrice)} $symbol'.trim(),
@@ -806,8 +806,8 @@ class _CheapestNearYou extends StatelessWidget {
     );
   }
 
-  static String _where(CheapestPrice row) {
-    final where = <String>[?row.store, ?row.location].join('، ');
+  static String _where(ZadL10n l, CheapestPrice row) {
+    final where = <String>[?row.store, ?row.location].join(l.listSeparator);
     return where.isEmpty ? '—' : where;
   }
 }

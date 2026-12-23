@@ -112,6 +112,8 @@ void main() {
         ZadTourKeys.family,
         ZadTourKeys.house,
         ZadTourKeys.menu,
+        ZadTourKeys.mic,
+        ZadTourKeys.camera,
         ZadTourKeys.more,
         ZadTourKeys.bell,
       ]) {

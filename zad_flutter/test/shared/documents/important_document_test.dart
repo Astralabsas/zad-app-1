@@ -3,8 +3,10 @@
 
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/documents/presentation/documents_screen.dart';
 import 'package:zad/shared/documents/domain/important_document.dart';
 
@@ -29,6 +31,8 @@ ImportantDocument _doc(
       s.split(',').map((v) => int.parse(v.trim())).toList();
   return (parse(m.group(1)!), parse(m.group(2)!));
 }
+
+final ZadL10n _l = lookupZadL10n(const Locale('ar'));
 
 void main() {
   test('the phone reminds on the same stages the brain speaks on', () {
@@ -108,14 +112,14 @@ void main() {
 
   test('the screen says expired, urgent, coming up or fine', () {
     final today = DateTime(2026, 10, 5);
-    final (c1, s1) = documentStatus(_doc('2026-10-01'), today);
+    final (c1, s1) = documentStatus(_l, _doc('2026-10-01'), today);
     expect((c1, s1), (ZadColors.terracottaRust, 'منتهي من 4 يوم'));
-    expect(documentStatus(_doc('2026-10-05'), today).$2, 'بينتهي النهارده');
+    expect(documentStatus(_l, _doc('2026-10-05'), today).$2, 'بينتهي النهارده');
     expect(
-      documentStatus(_doc('2026-10-10'), today).$1,
+      documentStatus(_l, _doc('2026-10-10'), today).$1,
       ZadColors.terracottaRust,
     );
-    expect(documentStatus(_doc('2027-02-01'), today).$2, 'خلال 119 يوم');
-    expect(documentStatus(_doc('2028-02-01'), today).$2, 'ساري');
+    expect(documentStatus(_l, _doc('2027-02-01'), today).$2, 'خلال 119 يوم');
+    expect(documentStatus(_l, _doc('2028-02-01'), today).$2, 'ساري');
   });
 }

@@ -35,11 +35,12 @@ import 'package:zad/features/recipes/presentation/recipes_view.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/domain/quantity.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -307,9 +308,7 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailPage> {
       ..watch(shoppingControllerProvider.select((v) => v.items))
       ..watch(pantryControllerProvider.select((v) => v.items));
     final toBuy = controller.toBuy(widget.recipe);
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(shownCurrencyProvider);
     final cooking = _cookAlong && !_loading && parsed.steps.isNotEmpty;
     if (cooking) {
       // Cook-along is its own full page (its own prev/next, timers and voice);
@@ -739,6 +738,8 @@ class _Overview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    String shownCode(String code) =>
+        currencyLabel(code, arabic: l.localeName.startsWith('ar'));
     final meta = recipeMeta(context, recipe, currency);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -780,7 +781,7 @@ class _Overview extends ConsumerWidget {
                   child: Text(
                     '${d.item} · ${d.store} · '
                     '${d.price % 1 == 0 ? d.price.toInt() : d.price} '
-                    '${d.currency}',
+                    '${shownCode(d.currency)}',
                     style: ZadType.bodySmall,
                   ),
                 ),

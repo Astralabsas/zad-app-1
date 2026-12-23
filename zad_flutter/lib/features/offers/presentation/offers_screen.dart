@@ -27,6 +27,7 @@ import 'package:zad/features/offers/domain/offers.dart';
 import 'package:zad/features/offers/presentation/offers_scene.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
@@ -229,7 +230,13 @@ class _OfferRow extends StatelessWidget {
       return l.offersPercentOff(fmt.format(p));
     }
     if (offer.amount case final a? when a > 0) {
-      return l.offersAmountOff(fmt.format(a), offer.currency ?? '');
+      return l.offersAmountOff(
+        fmt.format(a),
+        currencyLabel(
+          offer.currency ?? '',
+          arabic: l.localeName.startsWith('ar'),
+        ),
+      );
     }
     return l.offersFallbackTitle;
   }

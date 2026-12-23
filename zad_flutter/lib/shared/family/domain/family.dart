@@ -8,25 +8,49 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:zad/core/l10n/l10n.dart';
+
+/// What the screen calls a role. Arabic when no [l] is given.
+String familyRoleLabel(FamilyRole role, [ZadL10n? l]) {
+  final t = l ?? zadL10nArabic;
+  return switch (role) {
+    FamilyRole.admin => t.familyRoleAdmin,
+    FamilyRole.member => t.familyRoleMember,
+    FamilyRole.child => t.familyRoleChild,
+  };
+}
+
+/// What to tell the customer about a failure. Arabic when no [l] is given.
+/// `needsConsent` is shown through its own key, so it has no text here.
+String familyFailureMessage(FamilyFailure failure, [ZadL10n? l]) {
+  final t = l ?? zadL10nArabic;
+  return switch (failure) {
+    FamilyFailure.invalidCode => t.familyFailInvalidCode,
+    FamilyFailure.tooManyAttempts => t.familyFailTooMany,
+    FamilyFailure.alreadyInFamily => t.familyFailAlreadyInFamily,
+    FamilyFailure.lastAdmin => t.familyFailLastAdmin,
+    FamilyFailure.notAllowed => t.familyFailNotAllowed,
+    FamilyFailure.needsConsent => '',
+    FamilyFailure.offline => t.familyFailOffline,
+    FamilyFailure.unknown => t.familyFailUnknown,
+  };
+}
 
 /// A member's role, as `family_members.role` stores it.
 enum FamilyRole {
   /// Runs the family: invites, roles, limits.
-  admin('admin', 'مسؤول'),
+  admin('admin'),
 
   /// An adult member.
-  member('member', 'فرد'),
+  member('member'),
 
   /// A child account — a different assistant voice, and limits a parent sets.
-  child('child', 'طفل');
+  child('child');
 
-  new(this.wireName, this.label);
+  new(this.wireName);
 
   /// The stored value.
   final String wireName;
-
-  /// What the screen calls it.
-  final String label;
 
   /// Reads a stored role; anything unknown is an ordinary member, never an
   /// admin.
@@ -195,33 +219,28 @@ class Family {
 /// Why a family action did not happen.
 enum FamilyFailure {
   /// No family has that code.
-  invalidCode('الكود ده مش صح. خده تاني من صاحب العيلة.'),
+  invalidCode,
 
   /// Ten wrong codes in the last hour.
-  tooManyAttempts('جربت أكواد كتير. استنى ساعة وجرّب تاني.'),
+  tooManyAttempts,
 
   /// One family per account.
-  alreadyInFamily('إنت بالفعل في عيلة. اخرج منها الأول.'),
+  alreadyInFamily,
 
   /// The last admin tried to leave or step down while others remain.
-  lastAdmin('إنت آخر مسؤول. خلّي حد تاني مسؤول الأول.'),
+  lastAdmin,
 
   /// Something only an admin may do.
-  notAllowed('ده للمسؤول بس.'),
+  notAllowed,
 
   /// A grown-up's Child Mode that only they can agree to.
-  needsConsent(''), // shown through l10n: profileChildModeNeedsConsent
+  needsConsent,
 
   /// No network — joining is the server checking a code, it cannot wait.
-  offline('محتاج نت عشان ده.'),
+  offline,
 
   /// The server answered, but not as asked.
-  unknown('حصلت مشكلة. جرّب تاني.');
-
-  new(this.message);
-
-  /// What to tell the customer.
-  final String message;
+  unknown;
 
   /// Reads a server reason string.
   static FamilyFailure fromReason(String? reason) => switch (reason) {

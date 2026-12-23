@@ -6,6 +6,8 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/receipt_purchase.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
@@ -23,13 +25,13 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
 /// Kotlin's `InjectionResult.summary`.
-String intakeSummary(PantryIntakeResult r) {
+String intakeSummary(ZadL10n l, PantryIntakeResult r) {
   final parts = <String>[
-    if (r.added > 0) '${r.added} منتج جديد',
-    if (r.toppedUp > 0) 'تحديث كمية ${r.toppedUp}',
-    if (r.ticked > 0) 'شُطب ${r.ticked} من النواقص',
+    if (r.added > 0) l.camSumAdded(r.added),
+    if (r.toppedUp > 0) l.camSumTopped(r.toppedUp),
+    if (r.ticked > 0) l.camSumTicked(r.ticked),
   ];
-  return parts.isEmpty ? 'لا تغييرات' : parts.join(' + ');
+  return parts.isEmpty ? l.camSumNone : parts.join(' + ');
 }
 
 /// Kotlin's household receipt test: every line cleaning, household or
@@ -37,8 +39,11 @@ String intakeSummary(PantryIntakeResult r) {
 bool isHouseholdReceipt(ScannedReceipt r) =>
     r.items.isNotEmpty &&
     r.items.every(
-      (i) =>
-          const <String>{'تنظيف', 'أدوات منزلية', 'صيانة'}.contains(i.category),
+      (i) => const <String>{
+        'تنظيف', // l10n: data
+        'أدوات منزلية', // l10n: data
+        'صيانة', // l10n: data
+      }.contains(i.category),
     );
 
 /// The camera screen's writes.
@@ -47,8 +52,10 @@ class CameraActions extends Notifier<void> {
   void build() {}
 
   /// Kotlin's `injectScannedItems`.
-  Future<String> injectPantry(List<IntakeLine> lines) async =>
-      intakeSummary(await intakeIntoPantry(ref, lines));
+  Future<String> injectPantry(List<IntakeLine> lines) async => intakeSummary(
+    ref.read(zadL10nProvider),
+    await intakeIntoPantry(ref, lines),
+  );
 
   /// Kotlin's `addPharmacyItem` from a scanned box.
   Future<void> addMedicine(ScannedMedicine m) => ref
@@ -122,7 +129,9 @@ class CameraActions extends Notifier<void> {
     final store = (merchantName?.trim().isEmpty ?? true)
         ? null
         : merchantName!.trim();
-    final name = title.trim().isEmpty ? 'فاتورة' : title.trim();
+    final name = title.trim().isEmpty
+        ? ref.read(zadL10nProvider).camReceiptName
+        : title.trim();
     // The server says who the bank's record is. [separate]: the customer was
     // asked and said it is another payment.
     final twin = separate ? null : await _bankTwin(amount, now);
@@ -213,8 +222,8 @@ class CameraActions extends Notifier<void> {
     await afterReceiptPurchase(ref, lines: lines, pharmacy: pharmacy?.plan);
     // Deduct only: the screen words «recorded, pantry unchanged».
     if (!stock) return '';
-    if (outcome == null) return 'الأصناف هتدخل المخزن أول ما النت يرجع';
-    return intakeSummary(pantryResultOf(outcome));
+    if (outcome == null) return ref.read(zadL10nProvider).camSumOffline;
+    return intakeSummary(ref.read(zadL10nProvider), pantryResultOf(outcome));
   }
 
   List<IntakeLine> _lines(ScannedReceipt r) => <IntakeLine>[
@@ -243,9 +252,11 @@ class CameraActions extends Notifier<void> {
       await _restockOnly(pharmacy.plan);
     } else {
       await _purchase(
-        title: r.storeName.trim().isEmpty ? 'صيدلية' : r.storeName,
+        title: r.storeName.trim().isEmpty
+            ? ref.read(zadL10nProvider).camPharmacyName
+            : r.storeName,
         amount: total,
-        category: 'الرعاية الصحية',
+        category: 'الرعاية الصحية', // l10n: data
         sourceType: 'pharmacy',
         lines: pharmacy.lines,
         separate: separate,
@@ -287,7 +298,7 @@ class CameraActions extends Notifier<void> {
     ReceiptSaveMode mode = ReceiptSaveMode.deductAndStock,
   }) => _pantryReceipt(
     r,
-    category: 'أدوات منزلية',
+    category: 'أدوات منزلية', // l10n: data
     separate: separate,
     mode: mode,
   );

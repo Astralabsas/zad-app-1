@@ -40,36 +40,27 @@ List<(String, double)> categoryShares(
   for (final t in rows) {
     if (!_spent(t)) continue;
     final c = (t.category ?? '').trim();
-    final key = c.isEmpty ? 'أخرى' : c;
+    final key = c.isEmpty ? 'أخرى' : c; // l10n: data
     totals[key] = (totals[key] ?? 0) + t.amount;
   }
   final sorted = totals.entries.toList()
     ..sort((a, b) => b.value.compareTo(a.value));
+  // l10n: data-begin
   final head = sorted.where((e) => e.key != 'أخرى').take(top).toList();
+  // l10n: data-end
   final rest = sorted
       .where((e) => !head.contains(e))
       .fold<double>(0, (sum, e) => sum + e.value);
   return <(String, double)>[
     for (final e in head) (e.key, e.value),
-    if (rest > 0) ('أخرى', rest),
+    if (rest > 0) ('أخرى', rest), // l10n: data
   ];
 }
 
-/// Arabic weekday names, Saturday first (the week as the region counts it).
-const List<String> kWeekdaysAr = <String>[
-  'السبت',
-  'الأحد',
-  'الاتنين',
-  'التلات',
-  'الأربع',
-  'الخميس',
-  'الجمعة',
-];
-
 /// The average spent on each weekday over the [weeks] weeks up to [today],
-/// Saturday first. «إمتى بتصرف أكتر؟» — the owner asked for behaviour, not
-/// only totals (2026-10-01).
-List<(String, double)> weekdayAverages(
+/// Saturday first, each as its `DateTime.weekday`. «إمتى بتصرف أكتر؟» —
+/// the owner asked for behaviour, not only totals (2026-10-01).
+List<(int, double)> weekdayAverages(
   Iterable<ZadTransaction> rows, {
   required DateTime today,
   required DateTime Function(DateTime utc) local,
@@ -89,8 +80,9 @@ List<(String, double)> weekdayAverages(
     // DateTime.weekday: Monday 1 … Sunday 7; Saturday is 6.
     sums[(day.weekday + 1) % 7] += t.amount;
   }
-  return <(String, double)>[
-    for (var i = 0; i < 7; i++) (kWeekdaysAr[i], sums[i] / weeks),
+  return <(int, double)>[
+    // Saturday first: index 0 is weekday 6.
+    for (var i = 0; i < 7; i++) ((i + 5) % 7 + 1, sums[i] / weeks),
   ];
 }
 
@@ -136,7 +128,9 @@ List<(String, double, double)> categoryChanges(
     if (!_spent(t)) continue;
     final l = local(t.createdAt);
     final day = DateTime.utc(l.year, l.month, l.day);
+    // l10n: data-begin
     final c = (t.category ?? '').trim().isEmpty ? 'أخرى' : t.category!.trim();
+    // l10n: data-end
     if (!day.isBefore(cut) && !day.isAfter(now)) {
       recent[c] = (recent[c] ?? 0) + t.amount;
     } else if (!day.isBefore(before) && day.isBefore(cut)) {

@@ -12,6 +12,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
+import 'package:zad/shared/pharmacy/presentation/medicine_unit_label.dart';
 
 /// The presets, any custom time as a removable chip, and «إضافة ميعاد».
 /// [times] is edited in place; [onChanged] asks the owner to rebuild.
@@ -100,7 +101,7 @@ class UnitChips extends StatelessWidget {
         if (!kMedicineUnits.contains(unit)) unit,
       ])
         ChoiceChip(
-          label: Text(u),
+          label: Text(medicineUnitLabel(context.l10n, u)),
           selected: unit == u,
           onSelected: (_) => onPick(u),
         ),

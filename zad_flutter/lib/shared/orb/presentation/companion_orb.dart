@@ -32,6 +32,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_idle_motion.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
@@ -537,10 +538,11 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
     if (widget.animated) {
       orb = Semantics(
         label: look == null
-            ? widget.state.description
+            ? context.l10n.orbState(widget.state.name)
             : look.asleep
-            ? '${look.persona.name} نايم'
-            : '${look.persona.name}: ${widget.state.description}',
+            ? context.l10n.orbAsleep(look.persona.name)
+            : '${look.persona.name}: '
+                  '${context.l10n.orbState(widget.state.name)}',
         child: orb,
       );
     }

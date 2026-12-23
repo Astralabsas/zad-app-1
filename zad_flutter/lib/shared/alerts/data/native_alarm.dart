@@ -14,8 +14,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:zad/core/l10n/l10n.dart';
 
-/// `--dart-define=ZAD_NATIVE_ALARM=true` turns the handler on.
-const bool kNativeAlarmEnabled = bool.fromEnvironment('ZAD_NATIVE_ALARM');
+/// On in every build: the server asks only while its own `ZAD_NATIVE_ALARM`
+/// is on. `--dart-define=ZAD_NATIVE_ALARM=false` turns the handler off.
+const bool kNativeAlarmEnabled = bool.fromEnvironment(
+  'ZAD_NATIVE_ALARM',
+  defaultValue: true,
+);
 
 /// The push's `action` value for alarms.
 const String kSetNativeAlarmAction = 'SET_NATIVE_ALARM';
@@ -38,13 +42,10 @@ const int kMaxNativeTimerSeconds = 86400;
 const int _kMaxLabelLength = 80;
 const String _arabicDigits = '٠١٢٣٤٥٦٧٨٩'; // l10n: data
 
-String _toArabicDigits(String s) => s
-    .split('')
-    .map((c) {
-      final d = int.tryParse(c);
-      return d == null ? c : _arabicDigits[d];
-    })
-    .join();
+String _toArabicDigits(String s) => s.split('').map((c) {
+  final d = int.tryParse(c);
+  return d == null ? c : _arabicDigits[d];
+}).join();
 
 const MethodChannel _channel = MethodChannel('zad/alarm');
 

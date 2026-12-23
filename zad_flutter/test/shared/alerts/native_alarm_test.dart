@@ -70,6 +70,7 @@ void main() {
       final consumed = await handleNativeAlarmPush(
         _push(),
         inForeground: true,
+        enabled: false,
         setter: (_) async => ++calls > 0,
         showNotice: (_) async => calls++,
       );
@@ -83,7 +84,6 @@ void main() {
       final consumed = await handleNativeAlarmPush(
         _push(),
         inForeground: true,
-        enabled: true,
         setter: (r) async {
           set.add(r);
           return true;
@@ -101,7 +101,6 @@ void main() {
       final consumed = await handleNativeAlarmPush(
         _push(),
         inForeground: false,
-        enabled: true,
         setter: (_) async => ++sets > 0,
         showNotice: (r) async => notices.add(r),
       );
@@ -116,7 +115,6 @@ void main() {
       await handleNativeAlarmPush(
         {..._push(), 'suggest': '1'},
         inForeground: true,
-        enabled: true,
         setter: (_) async => ++sets > 0,
         showNotice: (_) async => notices++,
       );
@@ -128,7 +126,6 @@ void main() {
       final consumed = await handleNativeAlarmPush(
         _push(hour: '99'),
         inForeground: true,
-        enabled: true,
         showNotice: (_) async {},
       );
       expect(consumed, isFalse);
@@ -200,10 +197,7 @@ void main() {
   test('timer payload round trip and notice text', () {
     final r = parseNativeTimerPayload(_timerPush())!;
     expect(timerFromPayload(r.toPayload()), r);
-    expect(
-      r.noticeText(zadL10nArabic),
-      'اضغط عشان أظبط المنبه ١٠:٠٠',
-    );
+    expect(r.noticeText(zadL10nArabic), 'اضغط عشان أظبط المنبه ١٠:٠٠');
     const longTimer = NativeTimerRequest(durationSeconds: 3665, label: 'bake');
     expect(
       longTimer.noticeText(zadL10nArabic),
@@ -223,6 +217,7 @@ void main() {
       final consumed = await handleNativeTimerPush(
         _timerPush(),
         inForeground: true,
+        enabled: false,
         setter: (_) async => ++calls > 0,
         showNotice: (_) async => calls++,
       );
@@ -236,7 +231,6 @@ void main() {
       final consumed = await handleNativeTimerPush(
         _timerPush(),
         inForeground: true,
-        enabled: true,
         setter: (r) async {
           set.add(r);
           return true;
@@ -254,7 +248,6 @@ void main() {
       final consumed = await handleNativeTimerPush(
         _timerPush(),
         inForeground: false,
-        enabled: true,
         setter: (_) async => ++sets > 0,
         showNotice: (r) async => notices.add(r),
       );
@@ -267,7 +260,6 @@ void main() {
       final consumed = await handleNativeTimerPush(
         _timerPush(durationSeconds: '999999'),
         inForeground: true,
-        enabled: true,
         showNotice: (_) async {},
       );
       expect(consumed, isFalse);

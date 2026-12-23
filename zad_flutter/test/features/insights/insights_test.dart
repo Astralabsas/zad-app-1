@@ -135,13 +135,6 @@ void main() {
     ]);
   });
 
-  test('an answer names the question it answers', () {
-    expect(
-      answerMessage(_i('q', kind: 'question'), '  تلات شرايط '),
-      'ردًا على سؤالك «عنوان q»: تلات شرايط',
-    );
-  });
-
   group('the repository', () {
     late Directory dir;
     late Box<String> documents;

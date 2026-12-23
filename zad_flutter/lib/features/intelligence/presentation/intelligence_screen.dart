@@ -51,6 +51,7 @@ import 'package:zad/shared/chat/data/zad_explain.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/application/companion_mood.dart';
@@ -100,6 +101,7 @@ class IntelligenceScreen extends ConsumerStatefulWidget {
 
 class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
   bool _chatExpanded = false;
+  final GlobalKey _chatKey = GlobalKey();
 
   /// Kotlin: the orb, a quick prompt or «اتكلم مع زاد» open the chat card on
   /// this screen; a prompt is also sent.
@@ -108,6 +110,11 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
       unawaited(ref.read(chatControllerProvider.notifier).send(prompt));
     }
     setState(() => _chatExpanded = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final card = _chatKey.currentContext;
+      if (card == null) return;
+      Scrollable.ensureVisible(card, duration: ZadDuration.enter);
+    });
   }
 
   @override
@@ -115,6 +122,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
     final embedded = widget.embedded;
     final all = ref.watch(transactionsRepositoryProvider).allCached();
     final budget = ref.watch(budgetControllerProvider).snapshot;
+    final currency = ref.watch(shownCurrencyProvider);
     final expenses = all.where(_isExpense).toList();
     final start = budget?.cycleStart;
     final end = budget?.cycleEnd;
@@ -139,18 +147,23 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
               // The numbers are shown from the first expense; only the
               // written report waits for three (owner, 2026-11-09).
               if (expenses.isNotEmpty)
-                BrainPulseCard(
-                  rows: all,
-                  currency: budget?.currency ?? '',
-                  onAsk: _ask,
-                ),
+                BrainPulseCard(rows: all, currency: currency, onAsk: _ask),
               _Hero(onOrb: _ask, onPrompt: _ask),
+              // Under what opens it: at the page's end a prompt looked dead.
+              KeyedSubtree(
+                key: _chatKey,
+                child: ZadSlots.chatSectionCard(
+                  expanded: _chatExpanded,
+                  onToggle: () =>
+                      setState(() => _chatExpanded = !_chatExpanded),
+                ),
+              ),
               if (expenses.isNotEmpty)
-                SpendingCharts(rows: all, currency: budget?.currency ?? ''),
+                SpendingCharts(rows: all, currency: currency),
               if (!enough)
                 _NotEnough(count: expenses.length, onTalk: _ask)
               else ...<Widget>[
-                BehaviorCard(rows: all, currency: budget?.currency ?? ''),
+                BehaviorCard(rows: all, currency: currency),
                 _ReportCard(
                   transactions: all,
                   budget: budget?.openingBalance ?? 0,
@@ -159,7 +172,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
                   categories: categoryList.take(5).toList(),
                   cycleStart: start,
                   cycleEnd: end,
-                  currency: budget?.currency ?? '',
+                  currency: currency,
                 ),
                 _StressTestCard(
                   expenses: expenses,
@@ -183,10 +196,6 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
                   onTap: () => unawaited(showPeriodReport(context)),
                 ),
               ],
-              ZadSlots.chatSectionCard(
-                expanded: _chatExpanded,
-                onToggle: () => setState(() => _chatExpanded = !_chatExpanded),
-              ),
             ]
             .map(
               (w) => Padding(
@@ -564,9 +573,7 @@ class _NarrativeState extends ConsumerState<_Narrative> {
 }
 
 String _money(WidgetRef ref, double v) {
-  final currency = ref.watch(
-    budgetControllerProvider.select((s) => s.snapshot?.currency ?? ''),
-  );
+  final currency = ref.watch(shownCurrencyProvider);
   return '${formatMoney(v, currency)} $currency'.trim();
 }
 
@@ -756,7 +763,8 @@ class _ReportState extends ConsumerState<_ReportCard> {
   Future<void> _share(MonthlyReport r) async {
     if (_sharing) return;
     setState(() => _sharing = true);
-    final text = r.toShareText();
+    final l = context.l10n;
+    final text = r.toShareText(l);
     try {
       final now = DateTime.now();
       // The budget cycle when there is one, otherwise this calendar month.
@@ -770,7 +778,8 @@ class _ReportState extends ConsumerState<_ReportCard> {
         r,
         font: await rootBundle.load(monthlyReportFontAsset),
         issuedOn: now,
-        cycle: DateFormat('MMMM yyyy', 'ar').format(start),
+        cycle: DateFormat('MMMM yyyy', l.localeName).format(start),
+        l: l,
         currency: widget.currency,
         analysis: analyzeMonth(
           transactions: widget.transactions,
@@ -787,13 +796,13 @@ class _ReportState extends ConsumerState<_ReportCard> {
         ShareParams(
           files: <XFile>[XFile(path, mimeType: 'application/pdf', name: name)],
           text: text,
-          subject: monthlyReportShareSubject,
+          subject: l.irShareSubject,
         ),
       );
     } on Object catch (e) {
       debugPrint('monthly report PDF failed: $e');
       await SharePlus.instance.share(
-        ShareParams(text: text, subject: monthlyReportShareSubject),
+        ShareParams(text: text, subject: l.irShareSubject),
       );
     } finally {
       if (mounted) setState(() => _sharing = false);
@@ -902,7 +911,7 @@ class _ReportState extends ConsumerState<_ReportCard> {
             if (report.recommendations.isNotEmpty) ...<Widget>[
               const SizedBox(height: ZadSpacing.md),
               Text(
-                monthlyReportRecommendationsHeading,
+                context.l10n.irAdviceHeading,
                 style: ZadType.labelMedium.copyWith(
                   fontWeight: FontWeight.w700,
                 ),

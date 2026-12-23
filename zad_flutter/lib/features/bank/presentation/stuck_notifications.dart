@@ -108,7 +108,9 @@ class StuckNotificationsSlot extends ConsumerWidget {
               id: id,
               userId: userId,
               amount: amount,
-              title: title == null || title.isEmpty ? 'مصروف' : title,
+              title: title == null || title.isEmpty
+                  ? 'مصروف'
+                  : title, // l10n: data
               createdAt: ref.read(nowProvider)(),
               wallet: Wallet.card,
             ),
@@ -143,12 +145,10 @@ class StuckNotificationsSlot extends ConsumerWidget {
                       .trim();
             final insight = ZadInsight(
               id: 'local_outbox_${e.id}',
-              title: 'إشعار ما وصلش لزاد',
+              title: context.l10n.stuckTitle,
               body: amountText != null
-                  ? 'وصل إشعار بمبلغ $amountText ($title) بس ما قدرناش '
-                        'نوصّله. أسجّله؟'
-                  : 'وصل إشعار ($title) وما قدرناش نقرا مبلغ منه. راجعه '
-                        'وضيفه يدوي لو معاملة.',
+                  ? context.l10n.stuckWithAmount(amountText, title)
+                  : context.l10n.stuckNoAmount(title),
               kind: 'question',
               actionType: amountText != null ? 'yes_no' : null,
               aboutItem: (e.payload['text'] as String?)?.characters
@@ -161,7 +161,8 @@ class StuckNotificationsSlot extends ConsumerWidget {
                 insight: insight,
                 yesLabel: context.l10n.stuckNotificationRecord,
                 onAnswer: (answer) => unawaited(
-                  answer == 'أيوة' && amount != null
+                  answer == 'أيوة' && // l10n: data
+                          amount != null
                       ? _accept(ref, e, amount)
                       : _drop(ref, e),
                 ),

@@ -4,11 +4,12 @@ library;
 
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/data/family_report_pdf.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/application/parent_digest_provider.dart';
@@ -77,6 +78,8 @@ String? _weekly(FamilyMember m, List<ParentDigest> digests) {
 /// Builds and shares the PDF. A failure is logged and swallowed: it is an
 /// extra, not the family page.
 Future<void> shareFamilyReport(WidgetRef ref, Family family) async {
+  final messenger = ScaffoldMessenger.maybeOf(ref.context);
+  final failed = ref.context.l10n.profileExportFailed;
   try {
     final now = DateTime.now();
     // The scores are the server's; the report never recomputes them.
@@ -106,5 +109,6 @@ Future<void> shareFamilyReport(WidgetRef ref, Family family) async {
     );
   } on Object catch (e) {
     debugPrint('family report PDF failed: $e');
+    messenger?.showSnackBar(SnackBar(content: Text(failed)));
   }
 }

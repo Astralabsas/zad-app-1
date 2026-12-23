@@ -14,6 +14,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_clock_button.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_dialogs.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_strips.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_times_sheet.dart';
@@ -22,6 +23,7 @@ import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
+import 'package:zad/shared/pharmacy/presentation/medicine_unit_label.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
@@ -87,7 +89,7 @@ class MedicineCard extends ConsumerWidget {
         ? l.phExpiredAgo(-d)
         : expiringSoon
         ? l.phExpiresIn(d)
-        : l.phRemaining(remaining, medicine.unit ?? '').trim();
+        : l.phRemaining(remaining, medicineUnitLabel(l, medicine.unit)).trim();
     final invalid =
         medicine.hasUnreadableDoseTime || medicine.serverSaysInvalidDoseTime;
     final dosage = medicine.dosage;
@@ -261,6 +263,7 @@ class MedicineCard extends ConsumerWidget {
                 icon: const Icon(Icons.edit_rounded, size: 18),
                 label: Text(l.phHowMuchLeft),
               ),
+              if (medicine.isScheduled) PharmacyClockButton(medicine: medicine),
             ],
           ),
         ],

@@ -5,11 +5,13 @@
 
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/core/period/when_label.dart';
 import 'package:zad/shared/notifications/data/notifications_remote.dart';
 import 'package:zad/shared/notifications/data/notifications_repository.dart';
@@ -206,15 +208,30 @@ void main() {
 
     test('minutes and hours', () {
       expect(
-        whenLabel(now.subtract(const Duration(seconds: 20)), now, 'UTC'),
+        whenLabel(
+          lookupZadL10n(const Locale('ar')),
+          now.subtract(const Duration(seconds: 20)),
+          now,
+          'UTC',
+        ),
         'دلوقتي',
       );
       expect(
-        whenLabel(now.subtract(const Duration(minutes: 5)), now, 'UTC'),
+        whenLabel(
+          lookupZadL10n(const Locale('ar')),
+          now.subtract(const Duration(minutes: 5)),
+          now,
+          'UTC',
+        ),
         'من 5 دقيقة',
       );
       expect(
-        whenLabel(now.subtract(const Duration(hours: 3)), now, 'UTC'),
+        whenLabel(
+          lookupZadL10n(const Locale('ar')),
+          now.subtract(const Duration(hours: 3)),
+          now,
+          'UTC',
+        ),
         'من 3 ساعة',
       );
     });
@@ -223,8 +240,14 @@ void main() {
       // 20:00 UTC on the 21st: the same day in UTC, but yesterday in Cairo,
       // where it is already past midnight.
       final at = DateTime.utc(2026, 9, 21, 20);
-      expect(whenLabel(at, now, 'UTC'), 'من 1 ساعة');
-      expect(whenLabel(at, now, 'Africa/Cairo'), 'امبارح');
+      expect(
+        whenLabel(lookupZadL10n(const Locale('ar')), at, now, 'UTC'),
+        'من 1 ساعة',
+      );
+      expect(
+        whenLabel(lookupZadL10n(const Locale('ar')), at, now, 'Africa/Cairo'),
+        'امبارح',
+      );
     });
   });
 }

@@ -136,8 +136,14 @@ Future<void> bootstrap(Widget app) async {
           // The alerts, real on a phone. Firebase starts on first use, after
           // the first frame; everything outside this function (every test)
           // keeps the silent defaults.
-          pushPlatformProvider.overrideWithValue(FirebasePushPlatform()),
-          sharingNoticeProvider.overrideWithValue(const LocalSharingNotice()),
+          pushPlatformProvider.overrideWith(
+            (ref) =>
+                FirebasePushPlatform(strings: () => ref.read(zadL10nProvider)),
+          ),
+          sharingNoticeProvider.overrideWith(
+            (ref) =>
+                LocalSharingNotice(strings: () => ref.read(zadL10nProvider)),
+          ),
           notificationPermissionProvider.overrideWithValue(
             const PluginNotificationPermission(),
           ),

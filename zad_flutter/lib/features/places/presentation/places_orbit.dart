@@ -289,7 +289,7 @@ class PlaceHabitCards extends StatelessWidget {
                       ? context.l10n.placesHabitVisits(h.visits)
                       : context.l10n.placesHabitVisitsOn(
                           h.visits,
-                          weekdayLabel(h.usualWeekday!),
+                          weekdayLabel(h.usualWeekday!, context.l10n),
                         ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

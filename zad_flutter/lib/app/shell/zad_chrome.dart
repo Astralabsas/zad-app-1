@@ -24,7 +24,9 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
+import 'package:zad/shared/companion/presentation/companion_text.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Kotlin's `textTertiary`.
@@ -136,7 +138,7 @@ class ZadTopHeader extends StatelessWidget {
                           color: kShellPrimary.withValues(alpha: 0.08),
                           onTap: onOpenDrawer,
                           semantic: context.l10n.navMore,
-                          child: const Icon(
+                          child: Icon(
                             Icons.menu,
                             size: 24,
                             color: kShellPrimary,
@@ -160,7 +162,7 @@ class ZadTopHeader extends StatelessWidget {
                           fold: fold,
                           builder: (t) {
                             final p = ((t - 0.5) * 2).clamp(0.0, 1.0);
-                            const style = TextStyle(
+                            final style = TextStyle(
                               fontSize: 19,
                               height: 22 / 19,
                               letterSpacing: 0.2,
@@ -269,6 +271,208 @@ class ZadTopHeader extends StatelessWidget {
   );
 }
 
+/// The four-tab header, the design's one row: the menu, the page's name once,
+/// then round 44dp buttons. No bar of its own: it sits on the look's
+/// background, and over the page on the living Today.
+class ZadSlimHeader extends StatelessWidget {
+  /// Creates the header.
+  const new({
+    required this.title,
+    required this.onOpenDrawer,
+    required this.onNotifications,
+    required this.onAvatar,
+    required this.fold,
+    this.hasUnreadNotifications = false,
+    this.avatarUrl,
+    this.balance,
+    this.season,
+    this.titleWithScroll = false,
+    this.overPage = false,
+    super.key,
+  });
+
+  /// The row's height under the status bar.
+  static const double height = 64;
+
+  /// The page's name.
+  final String title;
+
+  /// The menu button.
+  final VoidCallback onOpenDrawer;
+
+  /// The bell.
+  final VoidCallback onNotifications;
+
+  /// The person.
+  final VoidCallback onAvatar;
+
+  /// How far the page has scrolled, 0 to 1.
+  final ValueListenable<double> fold;
+
+  /// Shakes the bell and shows its dot.
+  final bool hasUnreadNotifications;
+
+  /// The picture, when there is one.
+  final String? avatarUrl;
+
+  /// The attempts balance (`AttemptsChip`).
+  final Widget? balance;
+
+  /// The occasion's colours behind the row; null on a plain day.
+  final Widget? season;
+
+  /// The page opens with its own greeting: the name shows once it scrolls.
+  final bool titleWithScroll;
+
+  /// The page draws under this row: clear until it scrolls.
+  final bool overPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final url = avatarUrl;
+    final person = ZadArt.icon(ZadIconArt.person, size: 26);
+    final row = SafeArea(
+      bottom: false,
+      child: SizedBox(
+        height: height,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: <Widget>[
+              _Round(
+                key: ZadTourKeys.more,
+                label: context.l10n.navMore,
+                onTap: onOpenDrawer,
+                child: Icon(
+                  Icons.menu,
+                  size: 24,
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ValueListenableBuilder<double>(
+                  valueListenable: fold,
+                  builder: (_, t, child) =>
+                      Opacity(opacity: titleWithScroll ? t : 1, child: child),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 27,
+                        height: 1.3,
+                        fontWeight: FontWeight.w800,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ?balance,
+              KeyedSubtree(
+                key: ZadTourKeys.bell,
+                child: _Round(
+                  label: context.l10n.drawerNotifications,
+                  onTap: onNotifications,
+                  dot: hasUnreadNotifications,
+                  child: ZadBellShake(
+                    enabled: hasUnreadNotifications,
+                    child: ZadArt.icon(ZadIconArt.bell, size: 24),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _Round(
+                label: context.l10n.shellOpenProfile,
+                onTap: onAvatar,
+                child: url == null || url.isEmpty
+                    ? person
+                    : ZadNetworkImage(
+                        url,
+                        width: 44,
+                        height: 44,
+                        fit: BoxFit.cover,
+                        fallback: Center(child: person),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final layered = season == null
+        ? row
+        : Stack(
+            children: <Widget>[
+              Positioned.fill(child: season!),
+              row,
+            ],
+          );
+    if (!overPage) return layered;
+    return ValueListenableBuilder<double>(
+      valueListenable: fold,
+      builder: (_, t, child) => ColoredBox(
+        color: theme.scaffoldBackgroundColor.withValues(alpha: t),
+        child: child,
+      ),
+      child: layered,
+    );
+  }
+}
+
+class _Round extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.onTap,
+    required this.child,
+    this.dot = false,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final Widget child;
+  final bool dot;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: Stack(
+      children: <Widget>[
+        Material(
+          color: Theme.of(context).colorScheme.surface,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox.square(dimension: 44, child: Center(child: child)),
+          ),
+        ),
+        if (dot)
+          PositionedDirectional(
+            top: 2,
+            end: 2,
+            child: SizedBox.square(
+              dimension: 9,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: _danger,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
 /// How far the header has scrolled before the large title has folded away.
 const double headerFoldDistance = 56;
 
@@ -309,7 +513,7 @@ class _LargeTitle extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 26,
               height: 32 / 26,
               letterSpacing: 0.2,
@@ -429,13 +633,13 @@ class _Avatar extends StatelessWidget {
     final fallback = initial != null
         ? Text(
             initial!,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
               color: kShellPrimary,
             ),
           )
-        : const Icon(Icons.person, size: 20, color: kShellPrimary);
+        : Icon(Icons.person, size: 20, color: kShellPrimary);
     return Semantics(
       button: true,
       label: context.l10n.shellOpenProfile,
@@ -513,7 +717,7 @@ class _BellPill extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               child: ZadBellShake(
                 enabled: unread,
-                child: const Icon(
+                child: Icon(
                   Icons.notifications,
                   size: 18,
                   color: kShellPrimary,
@@ -831,6 +1035,13 @@ const List<ZadDrawerEntry> zadHouseMapEntries = <ZadDrawerEntry>[
     group: _drawerGroupMoney,
   ),
   ZadDrawerEntry(
+    id: 'deals',
+    icon: Icons.storefront,
+    label: _drawerNearby,
+    accent: ZadSectionAccent.teal,
+    group: _drawerGroupMoney,
+  ),
+  ZadDrawerEntry(
     id: 'offers',
     icon: Icons.card_giftcard,
     label: _worldOffers,
@@ -956,6 +1167,20 @@ const List<ZadDrawerEntry> zadHouseMapEntries = <ZadDrawerEntry>[
     icon: Icons.place,
     label: _drawerPlaces,
     accent: ZadSectionAccent.rose,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'notifications',
+    icon: Icons.notifications,
+    label: _drawerNotifications,
+    accent: ZadSectionAccent.blue,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'premium',
+    icon: Icons.star_rounded,
+    label: _drawerPlans,
+    accent: ZadSectionAccent.amber,
     group: _drawerGroupZad,
   ),
   ZadDrawerEntry(
@@ -1345,7 +1570,7 @@ class _CompanionHeader extends ConsumerWidget {
                             status == null
                                 ? context.l10n.drawerCompanion
                                 : context.l10n.shellCompanionTag(
-                                    status.persona.name,
+                                    companionName(context.l10n, status.persona),
                                     status.level,
                                   ),
                             style: ZadType.labelMedium.copyWith(
@@ -1389,6 +1614,26 @@ class _CompanionHeader extends ConsumerWidget {
   }
 }
 
+/// The coloured drawing of a drawer row: the section's own, else one that
+/// fits the id; null keeps the Material icon.
+ZadIconArt? _drawerArt(String id) {
+  for (final s in zadSections) {
+    if (s.id == id) {
+      final art = sectionArtOf(s);
+      if (art != null) return art;
+    }
+  }
+  return switch (id) {
+    'home' => ZadIconArt.house,
+    'subscriptions' => ZadIconArt.repeat,
+    'receipt' => ZadIconArt.camera,
+    'family_chat' => ZadIconArt.chat,
+    'settings' => ZadIconArt.wrench,
+    'emergency' => ZadIconArt.idcard,
+    _ => null,
+  };
+}
+
 class _DrawerRow extends StatelessWidget {
   const new({required this.entry, required this.active, required this.onTap});
 
@@ -1397,66 +1642,77 @@ class _DrawerRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 1),
-    child: Material(
-      color: active ? entry.accent.withValues(alpha: 0.10) : Colors.transparent,
-      borderRadius: BorderRadius.circular(ZadRadii.chip),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ZadSpacing.sm,
-              vertical: 6,
-            ),
-            child: Row(
-              children: <Widget>[
-                AnimatedContainer(
-                  duration: ZadDuration.quick,
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: active
-                        ? entry.accent
-                        : entry.accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(ZadRadii.chip - 2),
-                  ),
-                  child: Icon(
-                    entry.icon,
-                    size: 19,
-                    color: active ? Colors.white : entry.accent,
-                  ),
-                ),
-                const SizedBox(width: ZadSpacing.md),
-                Expanded(
-                  child: Text(
-                    entry.label(context.l10n),
-                    style: ZadType.titleSmall.copyWith(
-                      fontSize: 14.5,
-                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                      color: active ? entry.accent : kShellTextPrimary,
-                    ),
-                  ),
-                ),
-                if (active)
-                  Container(
-                    width: 6,
-                    height: 6,
+  Widget build(BuildContext context) {
+    final art = _drawerArt(entry.id);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Material(
+        color: active
+            ? entry.accent.withValues(alpha: 0.10)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(ZadRadii.chip),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: ZadSpacing.sm,
+                vertical: 6,
+              ),
+              child: Row(
+                children: <Widget>[
+                  AnimatedContainer(
+                    duration: ZadDuration.quick,
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: entry.accent,
-                      shape: BoxShape.circle,
+                      // A drawing keeps its own colours: the tile only tints.
+                      color: art != null
+                          ? entry.accent.withValues(alpha: active ? 0.24 : 0.12)
+                          : active
+                          ? entry.accent
+                          : entry.accent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(ZadRadii.chip - 2),
+                    ),
+                    child: art != null
+                        ? ZadArt.icon(art, size: 24)
+                        : Icon(
+                            entry.icon,
+                            size: 19,
+                            color: active ? Colors.white : entry.accent,
+                          ),
+                  ),
+                  const SizedBox(width: ZadSpacing.md),
+                  Expanded(
+                    child: Text(
+                      entry.label(context.l10n),
+                      style: ZadType.titleSmall.copyWith(
+                        fontSize: 14.5,
+                        fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                        color: active ? entry.accent : kShellTextPrimary,
+                      ),
                     ),
                   ),
-              ],
+                  if (active)
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: entry.accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 // ── المزيد ───────────────────────────────────────────────────────────────────
@@ -1495,7 +1751,7 @@ class _MoreSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Text(
                 context.l10n.navMore,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: kShellTextPrimary,
@@ -1536,9 +1792,9 @@ class _MoreTile extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: ZadColors.surfaceLow,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: ZadColors.outline),
       ),
       child: Row(
         children: <Widget>[
@@ -1557,7 +1813,7 @@ class _MoreTile extends StatelessWidget {
               section.label(context.l10n),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 22 / 13,
                 letterSpacing: 0.2,

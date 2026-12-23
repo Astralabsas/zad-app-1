@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/appointments/presentation/appointments_screen.dart';
 
 void main() {
@@ -10,22 +11,27 @@ void main() {
     expect(
       appointmentSaveError(
         const PostgrestException(message: 'x', code: '23514'),
+        zadL10nArabic,
       ),
       contains('من ٢ لـ١٦٠ حرف'),
     );
     expect(
       appointmentSaveError(
         const PostgrestException(message: 'x', code: '42501'),
+        zadL10nArabic,
       ),
       contains('الجلسة انتهت'),
     );
     expect(
-      appointmentSaveError(const SocketException('offline')),
+      appointmentSaveError(const SocketException('offline'), zadL10nArabic),
       contains('مفيش نت'),
     );
-    expect(appointmentSaveError(TimeoutException('slow')), contains('مفيش نت'));
     expect(
-      appointmentSaveError(StateError('?')),
+      appointmentSaveError(TimeoutException('slow'), zadL10nArabic),
+      contains('مفيش نت'),
+    );
+    expect(
+      appointmentSaveError(StateError('?'), zadL10nArabic),
       'ماتسجلش الميعاد، جرّب تاني.',
     );
   });
@@ -35,11 +41,11 @@ void main() {
         'PostgrestException(message: new row violates check constraint, '
         'code: 23514, details: null, hint: null)';
     expect(
-      appointmentSaveError(appointmentRefusal(recorded)),
+      appointmentSaveError(appointmentRefusal(recorded), zadL10nArabic),
       contains('من ٢ لـ١٦٠ حرف'),
     );
     expect(
-      appointmentSaveError(appointmentRefusal(null)),
+      appointmentSaveError(appointmentRefusal(null), zadL10nArabic),
       'ماتسجلش الميعاد، جرّب تاني.',
     );
   });
@@ -49,7 +55,10 @@ void main() {
       PostgrestException(message: 'relation missing', code: '42P01'),
       PostgrestException(message: 'relation missing'),
     ]) {
-      expect(appointmentSaveError(error), 'ماتسجلش الميعاد، جرّب تاني.');
+      expect(
+        appointmentSaveError(error, zadL10nArabic),
+        'ماتسجلش الميعاد، جرّب تاني.',
+      );
     }
   });
 }

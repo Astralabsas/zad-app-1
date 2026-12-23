@@ -15,6 +15,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -52,7 +53,11 @@ class HomeGlanceCard extends ConsumerWidget {
       error: (_, _) => (_grey, l.homeGlanceUnknown),
       data: (m) {
         if (m == null) return (_grey, l.homeGlanceUnknown);
-        final a = '${fmt.format(m.available.abs())} ${m.currency}'.trim();
+        final cur = currencyLabel(
+          m.currency,
+          arabic: l.localeName.startsWith('ar'),
+        );
+        final a = '${fmt.format(m.available.abs())} $cur'.trim();
         if (m.available < 0) return (_red, l.homeGlanceMoneyNeg(a));
         if (m.available < kGlanceMoneyMargin) {
           return (_yellow, l.homeGlanceMoneyLow(a));

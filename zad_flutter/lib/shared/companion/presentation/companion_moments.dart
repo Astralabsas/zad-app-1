@@ -22,10 +22,12 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/companion/domain/companion_status.dart';
+import 'package:zad/shared/companion/presentation/companion_text.dart';
 import 'package:zad/shared/orb/application/pet_sound.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
@@ -240,7 +242,8 @@ class _WelcomeDialogState extends ConsumerState<_WelcomeDialog> {
   @override
   Widget build(BuildContext context) {
     final s = widget.status;
-    final name = s.persona.name;
+    final l = context.l10n;
+    final name = companionName(l, s.persona);
     final days = (s.awayHours / 24).floor();
     return _MomentCard(
       confetti: _awake,
@@ -252,15 +255,13 @@ class _WelcomeDialogState extends ConsumerState<_WelcomeDialog> {
         onTap: _awake ? null : _wake,
       ),
       titleIcon: _awake ? ZadAnimKind.heart : null,
-      title: _awake ? 'وحشتني!' : '$name كان نايم مستنيك…',
+      title: _awake ? l.petMissedYou : l.petWasAsleep(name),
       body: _awake
-          ? (s.welcomeBack > 0
-                ? 'جبت لك ${s.welcomeBack} بذرة هدية رجوعك. يلا نكمّل سوا!'
-                : 'يلا نكمّل سوا!')
+          ? (s.welcomeBack > 0 ? l.petWelcomeSeeds(s.welcomeBack) : l.petGoOn)
           : days >= 2
-          ? 'بقالك $days أيام مش هنا، فنام تحت البطانية. دوس عليه يصحى.'
-          : 'دوس عليه يصحى.',
-      action: _awake ? 'يلا بينا' : 'صحّيه',
+          ? l.petAwayDays(days)
+          : l.petTapWake,
+      action: _awake ? l.petLetsGo : l.petWakeUp,
       onAction: _awake ? _close : _wake,
     );
   }
@@ -318,8 +319,10 @@ class _CelebrationDialogState extends State<_CelebrationDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final m = widget.moment;
     final s = widget.status;
+    final name = companionName(l, s.persona);
     final stage = _grown ? m.toStage : m.fromStage;
     final orb = AnimatedSwitcher(
       duration: ZadDuration.settle,
@@ -341,14 +344,14 @@ class _CelebrationDialogState extends State<_CelebrationDialog> {
           : ZadAnimKind.celebrate,
       title: m.evolved
           ? (_grown
-                ? '${s.persona.name} كبر! بقى ${m.toStage.label}'
-                : '${s.persona.name} بيتحوّل…')
-          : 'لفل ${m.toLevel}!',
+                ? l.petGrew(name, companionStageName(l, m.toStage))
+                : l.petChanging(name))
+          : l.petLevel(m.toLevel),
       body: m.evolved
-          ? (_grown ? m.toStage.description : 'استنى… فيه حاجة بتحصل!')
-          : 'كل حاجة سجّلتها كبّرت ${s.persona.name}.',
+          ? (_grown ? companionStageLine(l, m.toStage) : l.petWait)
+          : l.petLevelBody(name),
       seeds: _grown && m.seeds > 0 ? m.seeds : null,
-      action: 'يا سلام!',
+      action: l.petWow,
       onAction: _grown ? () => Navigator.of(context).pop() : null,
     );
   }

@@ -253,8 +253,12 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             SwitchListTile(
               title: Text(l.prayerSuhoorAlert),
               value: _settings.suhoorAlert,
-              onChanged: (v) =>
-                  unawaited(_change(_settings.copyWith(suhoorAlert: v))),
+              onChanged: (v) {
+                unawaited(_change(_settings.copyWith(suhoorAlert: v)));
+                if (v) {
+                  unawaited(ref.read(localRemindersProvider).ensureExact());
+                }
+              },
             ),
             SwitchListTile(
               title: Text(l.rmWaterAlert),

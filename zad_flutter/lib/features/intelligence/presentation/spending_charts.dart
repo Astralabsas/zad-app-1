@@ -15,6 +15,8 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/intelligence/domain/category_shown.dart';
 import 'package:zad/features/intelligence/domain/spending_series.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -65,7 +67,7 @@ class SpendingCharts extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text('صرفك راح فين (آخر شهر)', style: ZadType.titleMedium),
+            Text(context.l10n.irWhereWent, style: ZadType.titleMedium),
             const SizedBox(height: ZadSpacing.md),
             _Ring(shares: shares, total: total, currency: currency),
           ],
@@ -146,7 +148,7 @@ class _RingState extends State<_Ring> {
                     Text(
                       touched == null
                           ? _money(widget.total)
-                          : '${percent(touched)}%',
+                          : context.l10n.irPercent('${percent(touched)}'),
                       style: ZadType.titleMedium,
                     ),
                     if (touched == null && widget.currency.isNotEmpty)
@@ -186,7 +188,7 @@ class _RingState extends State<_Ring> {
                         const SizedBox(width: ZadSpacing.sm),
                         Expanded(
                           child: Text(
-                            shares[i].$1,
+                            categoryShown(shares[i].$1, context.l10n),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: i == touched
@@ -194,7 +196,10 @@ class _RingState extends State<_Ring> {
                                 : ZadType.bodySmall,
                           ),
                         ),
-                        Text('${percent(i)}%', style: ZadType.labelMedium),
+                        Text(
+                          context.l10n.irPercent('${percent(i)}'),
+                          style: ZadType.labelMedium,
+                        ),
                       ],
                     ),
                   ),

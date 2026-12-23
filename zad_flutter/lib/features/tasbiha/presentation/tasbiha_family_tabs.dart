@@ -51,7 +51,8 @@ class TasbihaFamilyTab extends ConsumerWidget {
             if (gardens.isNotEmpty)
               FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                onPressed: () => unawaited(shareLeaderboard(gardens)),
+                onPressed: () =>
+                    unawaited(shareLeaderboard(context.l10n, gardens)),
                 icon: const Icon(ZadIcons.share, size: 18),
                 label: Text(l.tasShare),
               ),
@@ -213,7 +214,7 @@ class _MiniTree extends StatelessWidget {
           ZadArt.icon(ZadIconArt.tree, size: 20),
           const SizedBox(width: ZadSpacing.xs),
           Text(
-            '${_short(tree.treeName)} ${tree.score}',
+            '${_short(tree.shownName(context.l10n))} ${tree.score}',
             maxLines: 1,
             style: ZadType.labelSmall,
           ),

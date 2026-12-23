@@ -12,12 +12,6 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 
-/// Whether Android lets the dose reminders ring on time.
-final FutureProvider<bool> exactAlarmGrantedProvider =
-    FutureProvider.autoDispose<bool>(
-      (ref) => ref.watch(localRemindersProvider).canScheduleExact(),
-    );
-
 /// Kotlin's exact-alarm hint, shown when [hasScheduledDoses] and Android
 /// will not ring on time.
 class ExactAlarmHint extends ConsumerStatefulWidget {

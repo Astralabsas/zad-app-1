@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/intelligence/data/report_pdf.dart';
 import 'package:zad/features/intelligence/domain/brain_report.dart';
@@ -19,6 +20,7 @@ import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/data/pantry_learning.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart'
     show kStandardCategories;
 import 'package:zad/shared/settings/application/settings_controller.dart';
@@ -30,12 +32,13 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
 /// and the text the PDF carries.
 ({BrainReport report, String text, DateTime today}) _buildReport(
   WidgetRef ref,
+  ZadL10n l,
 ) {
   final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
   final now = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
   final today = DateTime.utc(now.year, now.month, now.day);
   final view = ref.read(budgetControllerProvider);
-  final currency = view.snapshot?.currency ?? '';
+  final currency = ref.read(shownCurrencyProvider);
   String money(double v) => '${formatMoney(v, currency)} $currency'.trim();
   final learning = ref.read(pantryLearningViewProvider);
   final report = buildBrainReport(
@@ -56,24 +59,25 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
     local: (t) => tz.TZDateTime.from(t.toUtc(), zone),
     predictDaysLeft: learning.predictDaysLeft,
     money: money,
+    l: l,
   );
   return (
     report: report,
-    text: buildExportText(report, today: today, money: money),
+    text: buildExportText(report, today: today, money: money, l: l),
     today: today,
   );
 }
 
 /// Builds the month's report, writes Kotlin's PDF and hands it to the share
 /// sheet — for the family, or anyone.
-Future<void> shareBrainReportPdf(WidgetRef ref) async {
-  final built = _buildReport(ref);
-  final file = await buildReportPdf(built.text, today: built.today);
+Future<void> shareBrainReportPdf(WidgetRef ref, ZadL10n l) async {
+  final built = _buildReport(ref, l);
+  final file = await buildReportPdf(built.text, today: built.today, l: l);
   await SharePlus.instance.share(
     ShareParams(
       files: <XFile>[XFile(file.path, mimeType: 'application/pdf')],
-      subject: 'تقرير زاد المالي',
-      title: 'مشاركة تقرير زاد',
+      subject: l.irShareSubject,
+      title: l.irShareReportTitle,
     ),
   );
 }
@@ -82,7 +86,7 @@ Future<void> shareBrainReportPdf(WidgetRef ref) async {
 /// (owner, 2026-10-01: «لازم أعمل شير عشان يطلع تقرير»). Sharing is a
 /// button on it.
 Future<void> showBrainReport(BuildContext context, WidgetRef ref) {
-  final built = _buildReport(ref);
+  final built = _buildReport(ref, context.l10n);
   return Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
       builder: (_) => _ReportScreen(report: built.report, text: built.text),
@@ -107,7 +111,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
     if (_sharing) return;
     setState(() => _sharing = true);
     try {
-      await shareBrainReportPdf(ref);
+      await shareBrainReportPdf(ref, context.l10n);
     } on Object catch (e) {
       debugPrint('PDF share failed: $e');
     } finally {
@@ -124,11 +128,11 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
         .where((l) => l.trim().isNotEmpty)
         .toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('تقرير زاد الشهري')),
+      appBar: AppBar(title: Text(context.l10n.irReportTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _sharing ? null : () => unawaited(_share()),
         icon: const Icon(Icons.ios_share),
-        label: const Text('شارك مع العيلة'),
+        label: Text(context.l10n.irShareFamily),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
@@ -157,7 +161,10 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        const Text('الصحة المالية', style: ZadType.labelLarge),
+                        Text(
+                          context.l10n.irHealthTitle,
+                          style: ZadType.labelLarge,
+                        ),
                         Text(r.healthLabel, style: ZadType.titleMedium),
                       ],
                     ),
@@ -237,7 +244,7 @@ class _ExportState extends ConsumerState<ExportReportButton> {
                 ),
               const SizedBox(width: 8),
               Text(
-                'التقرير الشهري',
+                context.l10n.irMonthlyReport,
                 style: ZadType.titleSmall.copyWith(
                   fontWeight: FontWeight.bold,
                   color: scheme.onPrimaryContainer,

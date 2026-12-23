@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/zad_look.dart';
 
 /// Builds the app theme.
 abstract final class ZadTheme {
@@ -116,9 +117,11 @@ abstract final class ZadTheme {
   /// the light theme, light ones on the dark. Screens without an AppBar get
   /// the same from the app root.
   static SystemUiOverlayStyle overlayStyleFor(Brightness brightness) =>
-      brightness == Brightness.dark
-      ? SystemUiOverlayStyle.light
-      : SystemUiOverlayStyle.dark;
+      (brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark)
+          // Below Android 15 an unset colour is a grey band over the header.
+          .copyWith(statusBarColor: Colors.transparent);
 
   /// The light theme. [accent] and [tint] (the seasonal accent) replace the
   /// primary colour and give the page a hint of colour; null is the base look.
@@ -149,6 +152,38 @@ abstract final class ZadTheme {
             ),
       ZadExtendedColors.dark,
       _tinted(ZadPalette.iosBackgroundDark, tint),
+    );
+  }
+
+  /// The theme of one look: its background, card, ink and accent over the
+  /// light or dark scheme. [accent] is the seasonal accent, when there is one.
+  static ThemeData look(ZadLookTokens t, {Color? accent}) {
+    final primary = accent == null
+        ? t.accent
+        : t.isDark
+        ? Color.lerp(accent, const Color(0xFFFFFFFF), 0.5)!
+        : accent;
+    return _build(
+      (t.isDark ? darkScheme : lightScheme).copyWith(
+        primary: primary,
+        onPrimary: t.onAccent,
+        primaryContainer: t.soft,
+        onPrimaryContainer: primary,
+        secondaryContainer: t.soft,
+        onSecondaryContainer: t.ink,
+        surfaceTint: primary,
+        surface: t.card,
+        onSurface: t.ink,
+        onSurfaceVariant: t.dim,
+        outlineVariant: t.line,
+        surfaceContainerLowest: t.card,
+        surfaceContainerLow: t.card,
+        surfaceContainer: t.card,
+        surfaceContainerHigh: t.card,
+        surfaceContainerHighest: t.soft,
+      ),
+      t.isDark ? ZadExtendedColors.dark : ZadExtendedColors.light,
+      t.bg,
     );
   }
 

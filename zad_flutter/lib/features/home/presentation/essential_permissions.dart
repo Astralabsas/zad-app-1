@@ -18,6 +18,7 @@ import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
+import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/alerts/domain/notification_asked.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
@@ -32,6 +33,9 @@ import 'package:zad/shared/worlds/art/art.dart';
 enum EssentialPermission {
   /// Push alerts: doses, bills, the morning brief.
   notifications,
+
+  /// Doses and suhoor at their minute; Android 14 starts with it off.
+  exactAlarms,
 
   /// Reading bank notifications.
   bankReading,
@@ -66,11 +70,15 @@ final FutureProvider<List<EssentialPermission>> missingPermissionsProvider =
             null,
       );
       final calendarOn = _now(() => ref.read(calendarSyncProvider).isOn);
+      final readExact = _now(
+        () => ref.read(localRemindersProvider).canScheduleExact,
+      );
       final readBattery = ref.read(batteryUnrestrictedProvider);
       final readNeedsAlways = _now(
         () => ref.read(rescueLocationNeededProvider),
       );
       final background = _now(() => ref.read(backgroundLocationProvider));
+      final exact = readExact == null ? null : await _try(readExact);
       final battery = await readBattery();
       final needsAlways = readNeedsAlways == null
           ? null
@@ -83,6 +91,7 @@ final FutureProvider<List<EssentialPermission>> missingPermissionsProvider =
             (alerts == NotificationStand.denied ||
                 alerts == NotificationStand.blocked))
           EssentialPermission.notifications,
+        if (exact == false) EssentialPermission.exactAlarms,
         if (!bank) EssentialPermission.bankReading,
         if (calendarOn == false) EssentialPermission.calendar,
         if (battery == false) EssentialPermission.battery,
@@ -120,6 +129,8 @@ Future<void> requestEssential(
   switch (p) {
     case EssentialPermission.notifications:
       await ref.read(enableNotificationsProvider)();
+    case EssentialPermission.exactAlarms:
+      await ref.read(localRemindersProvider).requestExact();
     case EssentialPermission.bankReading:
       final bank = ref.read(bankAccessControllerProvider.notifier);
       if (!await discloseBankReading(context)) return;
@@ -137,6 +148,7 @@ Future<void> requestEssential(
 
 String _title(ZadL10n l, EssentialPermission p) => switch (p) {
   EssentialPermission.notifications => l.permNotificationsTitle,
+  EssentialPermission.exactAlarms => l.permExactAlarmsTitle,
   EssentialPermission.bankReading => l.permBankTitle,
   EssentialPermission.calendar => l.permCalendarTitle,
   EssentialPermission.battery => l.permBatteryTitle,
@@ -145,6 +157,7 @@ String _title(ZadL10n l, EssentialPermission p) => switch (p) {
 
 String _why(ZadL10n l, EssentialPermission p) => switch (p) {
   EssentialPermission.notifications => l.permNotificationsWhy,
+  EssentialPermission.exactAlarms => l.permExactAlarmsWhy,
   EssentialPermission.bankReading => l.permBankWhy,
   EssentialPermission.calendar => l.permCalendarWhy,
   EssentialPermission.battery => l.permBatteryWhy,
@@ -153,6 +166,7 @@ String _why(ZadL10n l, EssentialPermission p) => switch (p) {
 
 IconData _icon(EssentialPermission p) => switch (p) {
   EssentialPermission.notifications => Icons.notifications_active_outlined,
+  EssentialPermission.exactAlarms => Icons.alarm_on_outlined,
   EssentialPermission.bankReading => Icons.account_balance_outlined,
   EssentialPermission.calendar => Icons.event_outlined,
   EssentialPermission.battery => Icons.battery_charging_full_outlined,

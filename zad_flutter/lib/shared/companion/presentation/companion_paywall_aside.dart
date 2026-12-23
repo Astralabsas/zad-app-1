@@ -12,6 +12,7 @@ import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
+import 'package:zad/shared/companion/presentation/companion_text.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 
 /// The pet beside the plans, with one line about the screen it is on.
@@ -40,7 +41,10 @@ class _CompanionPaywallAsideState extends ConsumerState<CompanionPaywallAside> {
       return const SizedBox.shrink(); // No store (a test host).
     }
     if (care == null) return const SizedBox.shrink();
-    final name = ref.watch(companionProvider).value?.persona.name ?? 'زادو';
+    final name = companionName(
+      context.l10n,
+      ref.watch(companionProvider).value?.persona,
+    );
     // Not held back by the gap or the cap (a product moment); off and kids
     // mode still silence it.
     final line = _line ??= ref

@@ -231,7 +231,11 @@ class PrivacyAccountPage extends ConsumerWidget {
   }
 }
 
-/// تعرّف على زاد: the video, the tour, help.
+/// Opens «تعرّف على زاد».
+Future<void> showKnowZad(BuildContext context) => Navigator.of(context)
+    .push<void>(MaterialPageRoute<void>(builder: (_) => const KnowZadPage()));
+
+/// تعرّف على زاد: the video and the tour. Support has its own row in حسابي.
 class KnowZadPage extends ConsumerWidget {
   /// Creates the page.
   const new({super.key});
@@ -259,24 +263,18 @@ class KnowZadPage extends ConsumerWidget {
             ),
           ],
         ),
-        ZadWorldGroup(
-          title: l.acctGroupHelp,
-          children: <Widget>[
-            _row(
-              ZadIconArt.heart,
-              l.prfSupportTitle,
-              l.prfSupportSubtitle,
-              () => unawaited(ZadScreens.showHelpSupportScreen(context)),
-            ),
-            if (ref.watch(supportToolsProvider))
+        if (ref.watch(supportToolsProvider))
+          ZadWorldGroup(
+            title: l.acctGroupHelp,
+            children: <Widget>[
               _row(
                 ZadIconArt.bolt,
                 l.diagTitle,
                 l.diagMenuSubtitle,
                 () => unawaited(showAutomationDiagnosticsScreen(context)),
               ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
   }

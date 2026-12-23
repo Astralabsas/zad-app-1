@@ -102,8 +102,13 @@ final FlutterLocalNotificationsPlugin _local =
 /// tap on one of them is routed by the same callback as a tap on a push.
 FlutterLocalNotificationsPlugin get zadLocalNotifications => _local;
 
-const String _channelName = 'تنبيهات زاد';
-const String _channelDescription = 'تنبيهات استباقية من مساعد زاد';
+/// The strings the notifications here are written in.
+typedef PushStrings = ZadL10n Function();
+
+/// The app's engine binds its own language (`app/bootstrap.dart`); a
+/// background isolate has no `ref` and stays with Arabic.
+ZadL10n _arabic() => zadL10nArabic;
+PushStrings _strings = _arabic;
 
 /// Whether this engine initialized the plugin. The app's engine does it in
 /// [FirebasePushPlatform.start] with the tap router; a later initialize
@@ -126,10 +131,10 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
   // Made at start, so a push that arrives with the app closed finds its
   // channel and rings.
   for (final channel in <AndroidNotificationChannel>[
-    const AndroidNotificationChannel(
+    AndroidNotificationChannel(
       kAlertChannelId,
-      _channelName,
-      description: _channelDescription,
+      _strings().pushChannelName,
+      description: _strings().pushChannelDescription,
       importance: Importance.high,
     ),
     const AndroidNotificationChannel(
@@ -161,10 +166,9 @@ const AndroidNotificationChannel _sosChannel = AndroidNotificationChannel(
   importance: Importance.max,
 );
 
-/// A trial's two buttons for its stage. Arabic only until the launch has a
-/// second language (owner's decision 2026-09-29), as the rest of this file.
+/// A trial's two buttons for its stage.
 List<AndroidNotificationAction> _habitActions(HabitTrialStage stage) {
-  final l10n = zadL10nArabic;
+  final l10n = _strings();
   final (yes, no) = switch (stage) {
     HabitTrialStage.proposed => (l10n.habitTrialTry, l10n.habitTrialNo),
     HabitTrialStage.measured => (l10n.habitTrialKeep, l10n.habitTrialDrop),
@@ -179,7 +183,7 @@ List<AndroidNotificationAction> _habitActions(HabitTrialStage stage) {
 
 /// «صح / مش صح» under a weekly learning (ZAD_PLAN 5.2) — the bot's words.
 List<AndroidNotificationAction> _learningActions() {
-  final l10n = zadL10nArabic;
+  final l10n = _strings();
   return <AndroidNotificationAction>[
     AndroidNotificationAction(
       kLearningYesActionId,
@@ -199,15 +203,13 @@ List<AndroidNotificationAction> _learningActions() {
 Future<void> _showAlarmNotice(AlarmRequest request) async {
   await _local.show(
     id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
-    title: request.label.isEmpty
-        ? zadL10nArabic.alarmNoticeTitle
-        : request.label,
-    body: request.noticeText(zadL10nArabic),
-    notificationDetails: const NotificationDetails(
+    title: request.label.isEmpty ? _strings().alarmNoticeTitle : request.label,
+    body: request.noticeText(_strings()),
+    notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         kAlertChannelId,
-        _channelName,
-        channelDescription: _channelDescription,
+        _strings().pushChannelName,
+        channelDescription: _strings().pushChannelDescription,
         importance: Importance.high,
         priority: Priority.high,
         icon: 'ic_stat_zad',
@@ -221,15 +223,13 @@ Future<void> _showAlarmNotice(AlarmRequest request) async {
 Future<void> _showTimerNotice(NativeTimerRequest request) async {
   await _local.show(
     id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
-    title: request.label.isEmpty
-        ? zadL10nArabic.alarmNoticeTitle
-        : request.label,
-    body: request.noticeText(zadL10nArabic),
-    notificationDetails: const NotificationDetails(
+    title: request.label.isEmpty ? _strings().alarmNoticeTitle : request.label,
+    body: request.noticeText(_strings()),
+    notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         kAlertChannelId,
-        _channelName,
-        channelDescription: _channelDescription,
+        _strings().pushChannelName,
+        channelDescription: _strings().pushChannelDescription,
         importance: Importance.high,
         priority: Priority.high,
         icon: 'ic_stat_zad',
@@ -254,8 +254,9 @@ Future<void> _showLocal(PushAlert alert) async {
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         channel?.id ?? kAlertChannelId,
-        channel?.name ?? _channelName,
-        channelDescription: channel?.description ?? _channelDescription,
+        channel?.name ?? _strings().pushChannelName,
+        channelDescription:
+            channel?.description ?? _strings().pushChannelDescription,
         importance: channel?.importance ?? Importance.high,
         priority: Priority.high,
         icon: 'ic_stat_zad',
@@ -274,8 +275,8 @@ Future<void> _showLocal(PushAlert alert) async {
                 AndroidNotificationAction(
                   kAppointmentWentActionId,
                   alert.appointmentId!.endsWith(kChildReferenceSuffix)
-                      ? zadL10nArabic.apptWentChildYes
-                      : zadL10nArabic.apptWentYes,
+                      ? _strings().apptWentChildYes
+                      : _strings().apptWentYes,
                   showsUserInterface: true,
                 ),
               ]
@@ -283,29 +284,29 @@ Future<void> _showLocal(PushAlert alert) async {
             ? <AndroidNotificationAction>[
                 // Speaking needs the app's player, so the press brings the
                 // app up and زاد says it there (AlertsController).
-                const AndroidNotificationAction(
+                AndroidNotificationAction(
                   kListenActionId,
-                  'اسمع زاد',
+                  _strings().pushListen,
                   showsUserInterface: true,
                 ),
                 if (alert.sourceUrl != null)
                   AndroidNotificationAction(
                     kOpenSourceActionId,
-                    zadL10nArabic.openOfferSource,
+                    _strings().openOfferSource,
                     showsUserInterface: true,
                   ),
               ]
             : alert.proposalId == null
             ? null
-            : const <AndroidNotificationAction>[
+            : <AndroidNotificationAction>[
                 AndroidNotificationAction(
                   kConfirmActionId,
-                  'أيوه، أنا',
+                  _strings().pushYesMe,
                   showsUserInterface: true,
                 ),
                 AndroidNotificationAction(
                   kRejectActionId,
-                  'مش أنا',
+                  _strings().pushNotMe,
                   showsUserInterface: true,
                 ),
               ],
@@ -412,19 +413,26 @@ const String kSharingChannelId = 'zad_family_sharing';
 ({String title, String body}) sharingNoticeText({
   required List<String> watchers,
   required List<String> places,
-}) => (
-  title: 'بتشارك دخولك وخروجك',
-  body:
-      '${watchers.isEmpty ? 'حد من العيلة' : watchers.join(' و')} '
-      'بيعرف لما تدخل أو تخرج من: ${places.join('، ')}. '
-      'مش مكانك طول الوقت. تقدر توقفها من «عيلتي».',
-);
+  ZadL10n? l10n,
+}) {
+  final l = l10n ?? zadL10nArabic;
+  return (
+    title: l.sharingTitle,
+    body: l.sharingBody(
+      watchers.isEmpty ? l.sharingSomeone : watchers.join(l.sharingAnd),
+      places.join(l.listSeparator),
+    ),
+  );
+}
 
 /// The real one, on the local notifications plugin; works in the app's
 /// engine and in the headless one.
 class LocalSharingNotice implements SharingNotice {
-  /// Creates it.
-  const new();
+  /// Creates it, writing in [strings] (Arabic without).
+  const new({this.strings});
+
+  /// The language of the notice.
+  final PushStrings? strings;
 
   @override
   Future<void> show({
@@ -432,19 +440,20 @@ class LocalSharingNotice implements SharingNotice {
     required List<String> places,
   }) async {
     if (!_localReady) await _initLocal();
+    final l = strings?.call() ?? _strings();
     final android = _local
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
     await android?.createNotificationChannel(
-      const AndroidNotificationChannel(
+      AndroidNotificationChannel(
         kSharingChannelId,
-        'مشاركة الأماكن مع العيلة',
-        description: 'بيفضل ظاهر طول ما مشاركة الدخول والخروج شغالة',
+        l.sharingChannelName,
+        description: l.sharingChannelDescription,
         importance: Importance.low,
       ),
     );
-    final text = sharingNoticeText(watchers: watchers, places: places);
+    final text = sharingNoticeText(watchers: watchers, places: places, l10n: l);
     await _local.show(
       id: kSharingNoticeId,
       title: text.title,
@@ -452,8 +461,8 @@ class LocalSharingNotice implements SharingNotice {
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           kSharingChannelId,
-          'مشاركة الأماكن مع العيلة',
-          channelDescription: 'بيفضل ظاهر طول ما مشاركة الدخول والخروج شغالة',
+          l.sharingChannelName,
+          channelDescription: l.sharingChannelDescription,
           importance: Importance.low,
           priority: Priority.low,
           icon: 'ic_stat_zad',
@@ -628,8 +637,11 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
 /// Firebase is started on the first call rather than in `bootstrap()`: it is
 /// not needed to draw the first frame, and everything here waits for it.
 class FirebasePushPlatform implements PushPlatform {
-  /// Creates the platform. Touches nothing until used.
-  new();
+  /// Creates the platform, writing its notifications in [strings] (Arabic
+  /// without). Touches nothing until used.
+  new({PushStrings? strings}) {
+    if (strings != null) _strings = strings;
+  }
 
   final List<StreamSubscription<Object?>> _subscriptions =
       <StreamSubscription<Object?>>[];

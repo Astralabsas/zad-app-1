@@ -24,6 +24,7 @@ import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/data/consumption_rates.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -52,10 +53,14 @@ final Provider<List<BriefItem>> dailyBriefProvider = Provider<List<BriefItem>>((
     today: subs.today,
     now: ref.read(nowProvider)(),
     spendable: budget.snapshot == null ? null : budget.spendable,
-    currency: budget.snapshot?.currency ?? '',
+    currency: currencyLabel(
+      budget.snapshot?.currency ?? '',
+      arabic: ref.watch(zadL10nProvider).localeName.startsWith('ar'),
+    ),
     familyNeeds: needs,
     rates: rates ?? const {},
     max: 1 << 20,
+    l10n: ref.watch(zadL10nProvider),
   );
   HomeSignals? signals;
   try {
@@ -106,7 +111,10 @@ List<BriefItem> withHomeSignals(
       available >= 0 &&
       daily != null &&
       days != null) {
-    final cur = s.currency;
+    final cur = currencyLabel(
+      s.currency,
+      arabic: l10n.localeName.startsWith('ar'),
+    );
     extra.add(
       BriefItem(
         kind: BriefKind.budgetDanger,
@@ -171,7 +179,7 @@ final familyNeedsProvider = Provider<List<FamilyNeed>>((ref) {
 
 /// «ماما قال في شات العيلة…» → «ماما», as zad-brain wrote it.
 String? _whoOf(String body) {
-  final at = body.indexOf(' قال في شات العيلة');
+  final at = body.indexOf(' قال في شات العيلة'); // l10n: data
   return at > 0 ? body.substring(0, at).trim() : null;
 }
 
@@ -386,7 +394,7 @@ class _LineState extends State<_Line> {
                     minimumSize: const Size(0, 44),
                     shape: const StadiumBorder(),
                   ),
-                  child: const Text('خدتها'),
+                  child: Text(context.l10n.briefTook),
                 ),
               if (onAdd != null)
                 FilledButton(
@@ -395,7 +403,7 @@ class _LineState extends State<_Line> {
                     minimumSize: const Size(0, 44),
                     shape: const StadiumBorder(),
                   ),
-                  child: const Text('ضيفهم'),
+                  child: Text(context.l10n.briefAddThem),
                 ),
             ],
           ),
