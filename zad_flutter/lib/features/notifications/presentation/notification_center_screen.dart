@@ -341,7 +341,9 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
                             ),
                             child: ZadQuestionCard(
                               insight: a,
-                              onAnswer: (t) => unawaited(insights.answer(a, t)),
+                              onAnswer: (t) => unawaited(
+                                answerInsight(context, insights, a, t),
+                              ),
                               onDismiss: () => unawaited(insights.dismiss(a)),
                             ),
                           )

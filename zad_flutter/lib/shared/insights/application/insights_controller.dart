@@ -78,12 +78,30 @@ class InsightsController extends Notifier<InsightsView> {
     _afterDecision();
   }
 
-  /// Kotlin's `answerBrainQuestion`: the card is marked acted, and the
-  /// answer reaches zad-brain as an event (`trigger: event`) — the same
-  /// pipeline as the daily run, which may raise a fresh card. Insights are
-  /// read again afterwards so it can show.
+  /// A life event's card (ZAD_PLAN ٢.٨) is decided by the server's
+  /// `life_event_decide` — yes books the appointment with its reminder, with
+  /// no model turn. That call throws when it fails, and the card stays.
+  ///
+  /// Any other question, Kotlin's `answerBrainQuestion`: the card is marked
+  /// acted, and the answer reaches zad-brain as an event (`trigger: event`) —
+  /// the same pipeline as the daily run, which may raise a fresh card. Insights
+  /// are read again afterwards so it can show.
   Future<void> answer(ZadInsight question, String text) async {
     if (text.trim().isEmpty) return;
+    if (lifeEventIdOf(question) case final id?) {
+      await invokeEdge(
+        ref.read(supabaseClientProvider),
+        'zad-brain',
+        body: <String, dynamic>{
+          'action': 'life_event_decide',
+          'life_event_id': id,
+          'yes': text.trim() == kYesAnswer,
+        },
+      );
+      await ref.read(insightsRepositoryProvider).markActed(question);
+      _afterDecision();
+      return;
+    }
     await ref.read(insightsRepositoryProvider).markActed(question);
     _afterDecision();
     final client = ref.read(supabaseClientProvider);
