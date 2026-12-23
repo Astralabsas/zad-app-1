@@ -82,7 +82,7 @@ String scheduleText(
 }
 
 ZadIconArt _artFor(DocumentKind kind) => switch (kind) {
-  DocumentKind.prescription => ZadIconArt.pill,
+  DocumentKind.prescription => ZadIconArt.prescription,
   DocumentKind.timetable => ZadIconArt.school,
 };
 
@@ -340,7 +340,7 @@ class _PrescriptionReview extends ConsumerWidget {
       children: <Widget>[
         Center(
           child: ZadSheetHero(
-            art: ZadArt.icon(ZadIconArt.pill, size: 64),
+            art: ZadArt.icon(ZadIconArt.prescription, size: 64),
             title: context.l10n.docScanRxFound(p.medicines.length),
           ),
         ),

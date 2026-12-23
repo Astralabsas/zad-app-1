@@ -6,14 +6,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
-import 'package:zad/shared/worlds/art/art_painter.dart';
-import 'package:zad/shared/worlds/art/zad_art.dart' show zadIconSvg;
-import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_scene.dart';
 
 // Illustrative one-off colours (a scene, not a shared component).
 const Color _gold = Color(0xFFF5B93A);
 const Color _coral = Color(0xFFE5473C);
+const Color _box = Color(0xFFF2416B);
+const Color _lid = Color(0xFFFF7A9A);
 
 /// Paints the gift and the tickets. [live]: some offer is running.
 class OffersWorldScene extends CustomPainter {
@@ -26,11 +25,6 @@ class OffersWorldScene extends CustomPainter {
   /// Whether any offer is live.
   final bool live;
 
-  static final ArtPainter _gift = ArtPainter(
-    id: 'i:gift',
-    svg: zadIconSvg(ZadIconArt.gift),
-  );
-
   @override
   void paint(Canvas canvas, Size size) {
     final t = loop.value;
@@ -40,10 +34,37 @@ class OffersWorldScene extends CustomPainter {
       ..save()
       ..translate(215, 40 + bob)
       ..translate(-80, 0);
-    _gift.paint(canvas, const Size(160, 160));
+    _gift(canvas);
     canvas.restore();
     _ticket(canvas, const Offset(350, 80), _gold, -0.2, t, 0);
     _ticket(canvas, const Offset(345, 160), _coral, 0.14, t, 0.4);
+  }
+
+  /// The box, its lid and its ribbon, in a 160-wide square.
+  void _gift(Canvas canvas) {
+    const bow = Offset(80, 45);
+    canvas
+      ..drawRRect(
+        RRect.fromLTRBR(25, 65, 135, 140, const Radius.circular(12)),
+        Paint()..color = _box,
+      )
+      ..drawRRect(
+        RRect.fromLTRBR(20, 45, 140, 70, const Radius.circular(10)),
+        Paint()..color = _lid,
+      )
+      ..drawRect(const Rect.fromLTRB(70, 45, 90, 140), Paint()..color = _gold)
+      ..drawPath(
+        Path()
+          ..moveTo(bow.dx, bow.dy)
+          ..relativeCubicTo(-15, -30, -45, -15, -25, 0)
+          ..moveTo(bow.dx, bow.dy)
+          ..relativeCubicTo(15, -30, 45, -15, 25, 0),
+        Paint()
+          ..color = _gold
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10
+          ..strokeCap = StrokeCap.round,
+      );
   }
 
   void _ticket(

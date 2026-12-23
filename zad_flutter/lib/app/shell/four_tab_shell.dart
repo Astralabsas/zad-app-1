@@ -71,19 +71,11 @@ class ZadFourTabBody extends StatelessWidget {
 }
 
 ZadIconArt _icon(ZadNavDestination tab) => switch (tab) {
-  ZadNavDestination.home => ZadIconArt.house,
+  ZadNavDestination.home => ZadIconArt.sun,
   ZadNavDestination.family => ZadIconArt.family,
-  ZadNavDestination.inventory => ZadIconArt.pantry,
+  ZadNavDestination.inventory => ZadIconArt.house,
   ZadNavDestination.money => ZadIconArt.coin,
 };
-
-/// The design's `grayscale(.7)` for a tab that is not showing.
-const ColorFilter _faded = ColorFilter.matrix(<double>[
-  .449, .501, .050, 0, 0, //
-  .149, .801, .050, 0, 0, //
-  .149, .501, .350, 0, 0, //
-  0, 0, 0, 1, 0,
-]);
 
 /// The floating bar: two tabs, the raised زاد button, two tabs. It draws
 /// over the page (the shell's Scaffold extends the body behind it), in the
@@ -113,7 +105,6 @@ class ZadFourTabBar extends StatelessWidget {
   Widget _tab(BuildContext context, ZadNavDestination tab) {
     final scheme = Theme.of(context).colorScheme;
     final selected = tab == current;
-    final art = ZadArt.icon(_icon(tab), size: 26);
     return Expanded(
       // The guided tour's anchor.
       key: switch (tab) {
@@ -131,14 +122,20 @@ class ZadFourTabBar extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              if (selected)
-                art
-              else
-                Opacity(
-                  opacity: .62,
-                  child: ColorFiltered(colorFilter: _faded, child: art),
+              // Every picture keeps its colours; the pill marks this tab.
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: selected ? scheme.primaryContainer : null,
+                  shape: const StadiumBorder(),
                 ),
-              const SizedBox(height: 2),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 2,
+                  ),
+                  child: ZadArt.icon(_icon(tab), size: 26),
+                ),
+              ),
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,

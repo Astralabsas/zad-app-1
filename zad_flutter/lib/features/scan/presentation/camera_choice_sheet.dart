@@ -54,8 +54,12 @@ class _CameraSheet extends StatelessWidget {
       (ZadCameraChoice.receipt, l.txScanReceipt, ZadIconArt.receipt),
       (ZadCameraChoice.inventory, l.pantryPhoto, ZadIconArt.pantry),
       (ZadCameraChoice.medicine, l.phPhoto, ZadIconArt.pill),
-      (ZadCameraChoice.meter, l.glPhotoSugar, ZadIconArt.drop),
-      (ZadCameraChoice.prescription, l.camSheetPrescription, ZadIconArt.folder),
+      (ZadCameraChoice.meter, l.glPhotoSugar, ZadIconArt.blood),
+      (
+        ZadCameraChoice.prescription,
+        l.camSheetPrescription,
+        ZadIconArt.prescription,
+      ),
       (ZadCameraChoice.timetable, l.camSheetTimetable, ZadIconArt.school),
     ];
     Widget button(int i) => Expanded(

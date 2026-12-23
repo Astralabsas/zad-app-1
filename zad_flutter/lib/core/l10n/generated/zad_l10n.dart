@@ -27950,11 +27950,11 @@ abstract class ZadL10n {
   /// **'الجنينة'**
   String get houseMapGarden;
 
-  /// No description provided for @homeAllZadSections.
+  /// No description provided for @homeSectionsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'كل أقسام زاد'**
-  String get homeAllZadSections;
+  /// **'أقسام زاد'**
+  String get homeSectionsTitle;
 
   /// No description provided for @homeMostUsed.
   ///

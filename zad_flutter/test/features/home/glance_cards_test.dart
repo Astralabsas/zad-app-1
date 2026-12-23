@@ -22,6 +22,7 @@ import 'package:zad/shared/subscriptions/application/subscriptions_controller.da
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 
 import '../../support/fonts.dart';
+import '../../support/icons.dart';
 import '../../support/quiet_household.dart';
 
 final DateTime _now = DateTime.utc(2026, 9, 25, 9);
@@ -298,6 +299,7 @@ void main() {
     final milk = _item('1', 'لبن', 0);
     final rice = _item('2', 'أرز بسمتي', 6);
     final m = _med('بنادول', times: '09:00');
+    await loadZadIcons(tester);
     await pump(
       tester,
       const Padding(

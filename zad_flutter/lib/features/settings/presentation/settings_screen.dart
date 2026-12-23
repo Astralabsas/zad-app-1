@@ -149,7 +149,7 @@ class SettingsScreen extends ConsumerWidget {
                       const _LanguageRows(),
                       ZadWorldMenuRow(
                         key: const ValueKey<String>('time-zone-row'),
-                        art: ZadIconArt.calendar,
+                        art: ZadIconArt.alarm,
                         color: color,
                         title: l.settingsTimeZoneTitle,
                         subtitle:
@@ -177,7 +177,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       ListTile(
                         key: const ValueKey<String>('zad-look'),
-                        leading: _tile(ZadIconArt.house, color),
+                        leading: _tile(ZadIconArt.palette, color),
                         title: Text(l.zadLookTitle),
                       ),
                       for (final (look, name) in <(ZadLook, String)>[
@@ -196,7 +196,7 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       _SwitchRow(
                         key: const ValueKey<String>('auto-accent'),
-                        art: ZadIconArt.sprout,
+                        art: ZadIconArt.palette,
                         color: color,
                         title: l.settingsAutoAccentTitle,
                         body: l.settingsAutoAccentBody,
@@ -207,7 +207,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       _SwitchRow(
                         key: const ValueKey<String>('season-look'),
-                        art: ZadIconArt.sprout,
+                        art: ZadIconArt.sun,
                         color: color,
                         title: l.settingsSeasonTitle,
                         body: l.settingsSeasonBody,
@@ -300,7 +300,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       _SwitchRow(
                         key: const ValueKey<String>('prayer-mode'),
-                        art: ZadIconArt.sprout,
+                        art: ZadIconArt.mosque,
                         color: color,
                         title: l.settingsPrayerModeTitle,
                         body: l.settingsPrayerModeBody,
@@ -330,7 +330,7 @@ class SettingsScreen extends ConsumerWidget {
                     title: l.settingsGroupSounds,
                     children: <Widget>[
                       ZadWorldMenuRow(
-                        art: ZadIconArt.brain,
+                        art: ZadIconArt.bell,
                         color: color,
                         title: l.notifReadsSwitchesTitle,
                         subtitle: l.notifReadsPrivacy,
@@ -339,7 +339,7 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ),
                       ZadWorldMenuRow(
-                        art: ZadIconArt.brain,
+                        art: ZadIconArt.bell,
                         color: color,
                         title: l.notifReadsTodayTitle,
                         subtitle: l.notifReadsExplain,
@@ -382,7 +382,7 @@ class SettingsScreen extends ConsumerWidget {
                             unawaited(ZadScreens.showBrainHealth(context)),
                       ),
                       ZadWorldMenuRow(
-                        art: ZadIconArt.brain,
+                        art: ZadIconArt.shield,
                         color: color,
                         title: l.guardEventsTitle,
                         subtitle: l.settingsGuardEventsSubtitle,

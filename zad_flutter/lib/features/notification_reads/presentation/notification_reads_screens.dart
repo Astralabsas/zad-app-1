@@ -45,7 +45,7 @@ String _kindTitle(ZadL10n l, ReadKind k) => switch (k) {
 
 ZadIconArt _kindArt(ReadKind k) => switch (k) {
   ReadKind.appointment => ZadIconArt.calendar,
-  ReadKind.trip => ZadIconArt.passport,
+  ReadKind.trip => ZadIconArt.travel,
   ReadKind.documentDue => ZadIconArt.idcard,
 };
 

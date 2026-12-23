@@ -39,13 +39,8 @@ const Set<String> _dataFiles = <String>{
   // The eight category keys the server's door accepts, copied from it: data
   // compared against `zad_inventory.category`, never shown.
   'shared/inventory/domain/inventory_rules.dart',
-  // The art kit: words matched against item names, and the lettering drawn
-  // inside the pictures themselves (the milk carton's «حليب», the calendar's
-  // day number) — part of the artwork, not screen text.
+  // Words matched against item names to pick a picture.
   'shared/worlds/art/art_item_match.dart',
-  'shared/worlds/art/art_data_products.dart',
-  'shared/worlds/art/art_data_icons_1.dart',
-  'shared/worlds/art/art_data_icons_3.dart',
   'shared/transactions/domain/expense_categories.dart',
   // Text for the Arabic voice (TTS): punctuation the speech is split on, and
   // the openers spoken while the brain thinks. The voice follows the

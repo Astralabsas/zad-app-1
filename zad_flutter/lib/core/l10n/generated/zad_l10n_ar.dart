@@ -16119,7 +16119,7 @@ class ZadL10nAr extends ZadL10n {
   String get houseMapGarden => 'الجنينة';
 
   @override
-  String get homeAllZadSections => 'كل أقسام زاد';
+  String get homeSectionsTitle => 'أقسام زاد';
 
   @override
   String get homeMostUsed => 'بتستخدمهم كتير';
@@ -28969,9 +28969,6 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get houseMapGarden => 'الحديقة';
-
-  @override
-  String get homeAllZadSections => 'كل أقسام زاد';
 
   @override
   String get homeMostUsed => 'تستخدمها كثير';

@@ -100,7 +100,8 @@ void main() {
         onDelete: (id) => deleted = id,
       ),
     );
-    expect(find.text('الصيانة'), findsOneWidget);
+    // The page's title, and its own mark in the strip of its neighbours.
+    expect(find.text('الصيانة'), findsNWidgets(2));
     expect(find.text('فلتر المية متأخر 6 يوم'), findsOneWidget);
     expect(find.text('3 أجهزة'), findsOneWidget);
     expect(find.text('1 جهاز متأخر عن موعد الصيانة'), findsOneWidget);

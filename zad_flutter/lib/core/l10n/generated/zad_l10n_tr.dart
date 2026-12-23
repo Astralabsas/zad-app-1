@@ -16112,7 +16112,7 @@ class ZadL10nTr extends ZadL10n {
   String get houseMapGarden => 'Bahçe';
 
   @override
-  String get homeAllZadSections => 'Zad\'ın tüm bölümleri';
+  String get homeSectionsTitle => 'Zad bölümleri';
 
   @override
   String get homeMostUsed => 'En çok kullandıkların';

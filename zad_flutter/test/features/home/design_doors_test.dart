@@ -187,10 +187,14 @@ void main() {
     onRefresh: () async {},
   );
 
-  testWidgets('the living home has one door to every section', (tester) async {
+  testWidgets('the living home shows eight sections and a door to all', (
+    tester,
+  ) async {
     await pump(tester, today());
-    expect(find.byType(SectionsGrid), findsNothing);
-    await tester.tap(find.byKey(const ValueKey<String>('today-all-sections')));
+    expect(find.byType(SectionTile), findsNWidgets(8));
+    final all = find.byKey(const ValueKey<String>('today-all-sections'));
+    await tester.ensureVisible(all);
+    await tester.tap(all);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(AllSectionsScreen), findsOneWidget);

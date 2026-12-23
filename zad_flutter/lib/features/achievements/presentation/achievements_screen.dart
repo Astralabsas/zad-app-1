@@ -133,7 +133,7 @@ class _AchievementsState extends ConsumerState<AchievementsScreen> {
                     children: <Widget>[
                       if (!done)
                         ZadArtLoading(
-                          art: ZadArt.icon(ZadIconArt.star, size: 64),
+                          art: ZadArt.icon(ZadIconArt.trophy, size: 64),
                         )
                       else if (failed)
                         ZadEmptyState(
@@ -212,7 +212,7 @@ class _AchievementsState extends ConsumerState<AchievementsScreen> {
           child: ZadWorldRow(
             leading: ZadWorldTile(
               color: gold,
-              child: ZadArt.icon(ZadIconArt.star, size: 28),
+              child: ZadArt.icon(ZadIconArt.trophy, size: 28),
             ),
             title: achievementName(next.def.id, l),
             subtitle: '${l.achNext} · ${achievementProgress(next, l)}',

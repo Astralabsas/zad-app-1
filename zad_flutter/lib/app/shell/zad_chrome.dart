@@ -21,6 +21,7 @@ import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/presentation/companion_text.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Kotlin's `textTertiary`.
@@ -942,8 +943,8 @@ ZadIconArt? _drawerArt(String id) {
     'subscriptions' => ZadIconArt.repeat,
     'receipt' => ZadIconArt.camera,
     'family_chat' => ZadIconArt.chat,
-    'settings' => ZadIconArt.wrench,
-    'emergency' => ZadIconArt.idcard,
+    'settings' => ZadIconArt.gear,
+    'emergency' => ZadIconArt.sos,
     _ => null,
   };
 }
@@ -977,28 +978,30 @@ class _DrawerRow extends StatelessWidget {
               ),
               child: Row(
                 children: <Widget>[
-                  AnimatedContainer(
-                    duration: ZadDuration.quick,
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      // A drawing keeps its own colours: the tile only tints.
-                      color: art != null
-                          ? entry.accent.withValues(alpha: active ? 0.24 : 0.12)
-                          : active
-                          ? entry.accent
-                          : entry.accent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(ZadRadii.chip - 2),
+                  if (art != null)
+                    ZadWorldTile(
+                      color: entry.accent,
+                      size: 40,
+                      child: ZadArt.icon(art, size: 28),
+                    )
+                  else
+                    AnimatedContainer(
+                      duration: ZadDuration.quick,
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: active
+                            ? entry.accent
+                            : entry.accent.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(ZadRadii.chip),
+                      ),
+                      child: Icon(
+                        entry.icon,
+                        size: 19,
+                        color: active ? Colors.white : entry.accent,
+                      ),
                     ),
-                    child: art != null
-                        ? ZadArt.icon(art, size: 24)
-                        : Icon(
-                            entry.icon,
-                            size: 19,
-                            color: active ? Colors.white : entry.accent,
-                          ),
-                  ),
                   const SizedBox(width: ZadSpacing.md),
                   Expanded(
                     child: Text(

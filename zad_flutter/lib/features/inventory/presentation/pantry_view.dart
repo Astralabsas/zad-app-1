@@ -160,15 +160,15 @@ const List<_CategoryDef> _categoryDefs = <_CategoryDef>[
 // l10n: data-begin
 /// The drawn picture of a category chip (no Material icons in a world).
 Widget _categoryArt(String key, double size) => switch (key) {
-  'الكل' => ZadArt.icon(ZadIconArt.house, size: size),
-  'البقالة' => ZadArt.icon(ZadIconArt.jar, size: size),
-  'الخضار' => ZadArt.icon(ZadIconArt.sprout, size: size),
-  'الفواكه' => ZadArt.product(ZadProductArt.tomato, size: size),
-  'اللحوم' => ZadArt.product(ZadProductArt.chicken, size: size),
+  'الكل' => ZadArt.product(ZadProductArt.basket, size: size),
+  'البقالة' => ZadArt.product(ZadProductArt.canned, size: size),
+  'الخضار' => ZadArt.product(ZadProductArt.vegetables, size: size),
+  'الفواكه' => ZadArt.product(ZadProductArt.fruit, size: size),
+  'اللحوم' => ZadArt.product(ZadProductArt.meat, size: size),
   'الألبان' => ZadArt.product(ZadProductArt.milk, size: size),
-  'المشروبات' => ZadArt.product(ZadProductArt.coffee, size: size),
+  'المشروبات' => ZadArt.product(ZadProductArt.drinks, size: size),
   'العناية' => ZadArt.product(ZadProductArt.shampoo, size: size),
-  _ => ZadArt.box(tint: zadCategoryTint(key), size: size),
+  _ => ZadArt.product(ZadProductArt.box, size: size),
 };
 // l10n: data-end
 

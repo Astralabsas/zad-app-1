@@ -178,6 +178,8 @@ flutter:
 
   assets:
     - assets/brand/
+    # Every picture of a thing (shared/worlds/art), built by tool/make_icons.py.
+    - assets/icons/
     # The drawn house of «بيت حي» (home/presentation/house_scene.dart).
     - assets/house/
     - assets/video/
