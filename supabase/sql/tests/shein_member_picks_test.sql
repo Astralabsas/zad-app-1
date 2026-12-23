@@ -1,5 +1,5 @@
 -- zad_shein_member_picks (20261231600000): منتجات العميل نفسه الأول، بلينك لوحة بلده وفئته، وتركيا والطفل فاضيين. Scratch only:
---   scratch_scaffold.sql ; 20261112090000 ; 20261129155000 ; 20261129160000 ; 20261129170000 ; 20261231600000 ; this
+--   scratch_scaffold.sql ; 20261112090000 ; 20261129155000 ; 20261129160000 ; 20261129170000 ; 20261231600000 ; 20261233700000 ; this
 \set ON_ERROR_STOP on
 do $$ begin
   if exists (select 1 from pg_namespace where nspname in ('storage', 'supabase_functions', 'realtime')) then
@@ -59,7 +59,14 @@ begin
   assert public.zad_shein_picks(8) #>> '{items,0,title}' = 'ستارة', 'the app lost its picks';
   perform set_config('request.jwt.claims', '', true);
   assert not (r::text like '%قديم%'), 'expired pick shown';
-  assert jsonb_array_length(r -> 'items') = 7, 'two own picks plus the five catalog titles that have the link: ' || r::text;
+  -- with own picks, the fixed catalog titles do not fill the row
+  assert jsonb_array_length(r -> 'items') = 2, 'catalog titles filled the row: ' || r::text;
+  -- a member with no picks still sees the catalog
+  assert jsonb_array_length(public.zad_shein_picks_for(other, 8) -> 'items') = 5, 'no catalog for a member without picks';
+  -- a pick without a picture comes last, whatever its signal
+  update public.zad_shein_member_picks set signal = 'shopping' where page_url like '%b-p-2%';
+  update public.zad_shein_member_picks set signal = 'trending' where page_url like '%a-p-1%';
+  assert public.zad_shein_picks_for(eg, 8) #>> '{items,0,title}' = 'ستارة', 'a pick without a picture came first';
 
   -- the customer's country wins, then the product's category
   insert into public.zad_affiliate_offers (title, affiliate_url, koc_id, target_countries, category)
@@ -78,7 +85,8 @@ begin
   assert public.zad_shein_picks_for(kid, 8) -> 'items' = '[]'::jsonb, 'a child got picks';
 
   -- the limit is overall, not per group
-  assert jsonb_array_length(public.zad_shein_picks_for(eg, 3) -> 'items') = 3, 'limit not applied overall';
+  assert jsonb_array_length(public.zad_shein_picks_for(eg, 1) -> 'items') = 1, 'limit not applied';
+  assert jsonb_array_length(public.zad_shein_picks_for(other, 3) -> 'items') = 3, 'limit not applied to the catalog';
 
   -- deleting the account deletes its picks
   delete from auth.users where id = eg;

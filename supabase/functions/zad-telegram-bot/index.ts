@@ -39,7 +39,7 @@ import {
 import { alertEmotion, alertSpeechText, geminiKeysFromEnv, pcmToMp3, synthesizeAlertPcm, wantsVoice, speechLimitForMoment } from "./voiceAlert.ts";
 import { synthesizeVoiceWithFallback } from "./voiceFallback.ts";
 import { pgVoiceChainStore } from "../_shared/voiceChain.ts";
-import { aiDataTier } from "../_shared/keyPool.ts";
+import { aiDataTier, groqKeys } from "../_shared/keyPool.ts";
 import { estimateTtsCostUsd, loadUserAdGate, pgBudgetStore } from "../_shared/budgetGuard.ts";
 import { azureSpeechConfig } from "../_shared/azureVoice.ts";
 import { detectDialectFromText } from "../_shared/dialect.ts";
@@ -430,7 +430,7 @@ async function deliverVoiceAlert(
       costUsd: estimateTtsCostUsd(text.length),
     }
     : null;
-  const { pcm, via } = await synthesizeVoiceWithFallback(text, geminiKeysFromEnv(), azureSpeechConfig((n) => Deno.env.get(n)), fetch, { emotion, country, voice }, pgVoiceChainStore(sb), Deno.env.get("GROQ_API_KEY") ?? "", ttsBudget);
+  const { pcm, via } = await synthesizeVoiceWithFallback(text, geminiKeysFromEnv(), azureSpeechConfig((n) => Deno.env.get(n)), fetch, { emotion, country, voice }, pgVoiceChainStore(sb), groqKeys((n) => Deno.env.get(n)), ttsBudget);
   if (via === "azure" || via === "none") {
     // Gemini وقع: صف واحد يقراه ?job=ops_alert (kind='voice_fallback')، وماينكسرش الفويس بسببه.
     sb.from("zad_admin_alert_log").upsert({ kind: "voice_fallback", last_sent: new Date().toISOString(), state: JSON.stringify({ via }) })
