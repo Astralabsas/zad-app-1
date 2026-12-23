@@ -78,7 +78,7 @@ Deno.test("price is computed only from a stated old price and percent", () => {
 });
 
 Deno.test("store name matches its hashtag form, and Turkish offer words count", () => {
-  const hit = (snippet: string) => ({ title: "v", url: "https://www.tiktok.com/@a/video/7440000000000000000", snippet });
+  const hit = (snippet: string) => ({ title: "v", url: "https://www.tiktok.com/@ab/video/7440000000000000000", snippet });
   assertEquals(tiktokDealHits([hit("#FILE_MARKET İndirim")], "FILE MARKET", "TR").length, 1);
   assertEquals(tiktokDealHits([hit("BİM KAMPANYA")], "BIM", "TR").length, 1);
   const post = { caption: "#عروض_FILE_MARKET السعر 40", image_url: null as string | null };
