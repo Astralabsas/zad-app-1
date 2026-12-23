@@ -87,7 +87,7 @@ import { isFreshPick, PICK_MIN_LIKES, readSocialPick, type SocialPick, tiktokPos
 import { readWeekTrends, TREND_HITS_MAX, weekTrendHits, weekTrendsPrompt, weekTrendsQuery, youtubeTrendHits, youtubeTrendsQuery } from "./weekTrends.ts";
 import { brochureEntries, imageEntries, MAX_FLYERS_PER_SITE, OFFICIAL_FLYER_SITES, OFFICIAL_FLYER_UA, officialFlyerDeals, officialFlyerPrompt, robotsAllows, siteForPdf } from "./officialFlyers.ts";
 import { apifyTokens, flyerLinkSample, renderPageWithApify } from "./apifyPool.ts";
-import { fillMarketCurrency, dealQuery, dealsFromHitsPrompt, dealSearchItems, readDeals, readReverseCity, readStoreDeals, reverseCityUrl, sameCurrency, cleanCity, searchStoreName, storeDealsPrompt, storeDealsQuery, videoDealsPrompt, youtubeDealVideos, instagramDealPosts, postDealsPrompt, flyerDealsPrompt, readDealCodes, type DealCode } from "./liveDeals.ts";
+import { fillMarketCurrency, dealQuery, dealsFromHitsPrompt, dealSearchItems, readDeals, readReverseCity, readStoreDeals, tally, type Why, reverseCityUrl, sameCurrency, cleanCity, searchStoreName, storeDealsPrompt, storeDealsQuery, videoDealsPrompt, youtubeDealVideos, instagramDealPosts, postDealsPrompt, flyerDealsPrompt, readDealCodes, type DealCode } from "./liveDeals.ts";
 import { fuelPricePrompt, fuelPriceQuery, readFuelPrice } from "./fuelPrice.ts";
 import {
   exchangeLongLivedToken, instagramAccountPosts, instagramHandles, instagramHashtagPosts, metaAppKeys, MIN_STORE_FOLLOWERS, instagramProbe, instagramTokenInfo, storeHashtag, tokenDaysLeft, tokenNeedsRefresh,
@@ -3758,10 +3758,11 @@ async function handle(req: Request): Promise<Response> {
         } else {
           const searched = await cachedDealSearch(handle ? recipeAccountQuery(handle) : recipeTopicQuery(topic, marketOf(countryCode).name), 10, countryCode ?? undefined, "recipes");
           found = searched.length;
-          hits = socialVideoHits(searched, handle, known, handle ? null : countryCode, 3);
+          const why: Why = {};
+          hits = socialVideoHits(searched, handle, known, handle ? null : countryCode, 3, why);
           // Why TikTok came back empty, per source (statuses and counts only, never the key): «search: none» alone
           // hid the cause for days (ZAD_PLAN 10.9).
-          if (hits.length === 0) console.log(`[social_recipes_scan] tiktok empty ${handle ? `@${handle}` : `${countryCode}:${topic}`} found=${found} search=${lastWebSearchSource} attempts=${JSON.stringify(lastWebSearchAttempts.slice(0, 14))}`);
+          if (hits.length === 0) console.log(`[social_recipes_scan] tiktok empty ${handle ? `@${handle}` : `${countryCode}:${topic}`} found=${found} why=${JSON.stringify(why)} search=${lastWebSearchSource} attempts=${JSON.stringify(lastWebSearchAttempts.slice(0, 14))}`);
         }
         const today = new Date().toISOString().slice(0, 10);
         const videos: SocialVideo[] = [];
@@ -3787,7 +3788,8 @@ async function handle(req: Request): Promise<Response> {
           .then((r) => r, () => ({ data: null }));
         const found = await cachedDealSearch(tiktokQuery(store, market.name, city, (seedRow as { kind?: string } | null)?.kind), 10, country, "deals");
         if (found.length === 0) console.log(`[store_deals_tiktok] empty ${country}:${store} search=${lastWebSearchSource} attempts=${JSON.stringify(lastWebSearchAttempts.slice(0, 14))}`);
-        const videos = tiktokDealHits(found, store, country, 3);
+        const why: Why = {};
+        const videos = tiktokDealHits(found, store, country, 3, why);
         const today = new Date().toISOString().slice(0, 10);
         const deals: ReturnType<typeof readStoreDeals> = [];
         const codes: DealCode[] = [];
@@ -3798,18 +3800,19 @@ async function handle(req: Request): Promise<Response> {
           const answer = await readPublicDeals({
             systemPrompt: system, content: user, maxTokens: 1200, timeoutMs: 25_000, deadline: Date.now() + 30_000, groqText: user,
           });
-          if (!answer.ok || !answer.content) continue;
+          if (!answer.ok || !answer.content) { tally(why, "model_failed"); continue; }
           read++;
           const raw = (() => { try { return JSON.parse(answer.content!); } catch { return null; } })();
+          if (raw === null) tally(why, "bad_json");
           const parsed = fillMarketCurrency(withPriceFromPercent(raw), currency);
-          deals.push(...readStoreDeals(parsed, [{ ...hit, published: tiktokPostedAt(hit.url) ?? undefined }], currency, new Date()));
+          deals.push(...readStoreDeals(parsed, [{ ...hit, published: tiktokPostedAt(hit.url) ?? undefined }], currency, new Date(), why));
           codes.push(...readDealCodes(parsed, hit.url, new Date()));
           // From the video's own id: a pick older than two weeks is no longer a trend.
           const pick = readSocialPick(raw, hit.url, tiktokPostedAt(hit.url));
           if (pick && isFreshPick(pick.posted_at)) picks.push(pick);
         }
         return jsonResponse({
-          ok: true, deals, codes, picks, hits: found.length, videos: videos.length, read, source: "tiktok", search: lastWebSearchSource,
+          ok: true, deals, codes, picks, hits: found.length, videos: videos.length, read, why, source: "tiktok", search: lastWebSearchSource,
         });
       }
 
@@ -3864,7 +3867,8 @@ async function handle(req: Request): Promise<Response> {
         const tag = storeHashtag(searchStoreName(store));
         const found = own?.ok ? own : await instagramHashtagPosts(igToken, igAccount, tag, { days: 10, max: 15 });
         if (!found.ok) return jsonResponse({ ok: false, reason: found.reason ?? `instagram_${found.status}` });
-        const posts = instagramDealPosts(found.items, store, 3, via === "account");
+        const why: Why = {};
+        const posts = instagramDealPosts(found.items, store, 3, via === "account", why);
         const today = new Date().toISOString().slice(0, 10);
         const deals: ReturnType<typeof readStoreDeals> = [];
         const codes: DealCode[] = [];
@@ -3879,10 +3883,11 @@ async function handle(req: Request): Promise<Response> {
             systemPrompt: system, content, maxTokens: 1500, timeoutMs: 30_000, deadline: Date.now() + 35_000,
             groqText: post.caption.trim().length >= 20 ? user : undefined,
           });
-          if (!answer.ok || !answer.content) continue;
+          if (!answer.ok || !answer.content) { tally(why, "model_failed"); continue; }
           read++;
           const parsed = fillMarketCurrency((() => { try { return JSON.parse(answer.content!); } catch { return null; } })(), currency);
-          const postDeals = readStoreDeals(parsed, [{ title: post.caption.slice(0, 120), url: post.permalink, snippet: "", published: post.timestamp ?? undefined, official: via === "account" }], currency, new Date());
+          if (parsed === null) tally(why, "bad_json");
+          const postDeals = readStoreDeals(parsed, [{ title: post.caption.slice(0, 120), url: post.permalink, snippet: "", published: post.timestamp ?? undefined, official: via === "account" }], currency, new Date(), why);
           const postCodes = readDealCodes(parsed, post.permalink, new Date());
           const pick = readSocialPick(parsed, post.permalink, post.timestamp, post.likes);
           // The store's own account was vetted for followers; a hashtag post needs its own likes.
@@ -3893,7 +3898,7 @@ async function handle(req: Request): Promise<Response> {
           codes.push(...postCodes);
         }
         return jsonResponse({
-          ok: true, deals, codes, picks, hits: found.items.length, posts: posts.length, read, source: "instagram", via,
+          ok: true, deals, codes, picks, hits: found.items.length, posts: posts.length, read, why, source: "instagram", via,
           ...(via === "account" ? { account: handle } : { tag }),
         });
       }

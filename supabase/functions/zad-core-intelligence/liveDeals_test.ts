@@ -248,3 +248,15 @@ Deno.test("fetch_live_deals only uses the gated web search, never a model-side s
   const body = src.slice(start, src.indexOf('case "store_deals"', start));
   assertEquals([start > 0, body.includes("dealsFromWebSearch("), /callGroundedJson\(|callCompoundSearch\(/.test(body)], [true, true, false]);
 });
+
+Deno.test("why: every dropped offer is counted by reason", () => {
+  const why: Record<string, number> = {};
+  const hits = [{ title: "v", url: "https://www.tiktok.com/@ab/video/7440000000000000000", snippet: "" }];
+  const deals = [
+    { item: "زيت", price: 0, currency: "EGP", source: 1 },
+    { item: "سكر", price: 30, currency: "EGP", source: 1 },
+    { item: "رز", price: 30, currency: "EGP", source: 1, valid_until: "2020-01-01" },
+  ];
+  assertEquals(readStoreDeals({ deals }, hits, "EGP", new Date("2026-12-23T00:00:00Z"), why), []);
+  assertEquals(why, { no_price: 1, no_end_date: 1, expired: 1 });
+});
