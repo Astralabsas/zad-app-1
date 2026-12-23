@@ -1,8 +1,8 @@
 import { GEMINI_TTS_CHAIN } from "../_shared/zadVoice.ts";
 // اختبارات مسبح مفاتيح TTS: 429 على مفتاح → ينط للمفتاح التالي،
 // و404 على موديل → ينط للموديل الاحتياطي بنفس المفتاح. كل النداءات mock fetcher.
-import { assertEquals } from "jsr:@std/assert@1";
-import { freshTtsPool, requestGeminiVoiceWithPool, ttsKeyOrder } from "./voice.ts";
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { freshTtsPool, parseVoiceLock, requestGeminiVoiceWithPool, requestVoiceWithFallback, ttsAttemptTimeoutMs, ttsKeyOrder } from "./voice.ts";
 
 function audioResponse(): Response {
   return new Response(
@@ -217,4 +217,58 @@ Deno.test("TTS pool: every pair out of quota — no call at all, straight to the
   t += 25 * 60_000;
   await requestGeminiVoiceWithPool({ text: "ج", voiceId: "Kore" } as any, ["K1", "K2"], fetcher, "", ["m"], pool, () => t);
   assertEquals(calls > 2, true);
+});
+
+Deno.test("TTS pool: a model that hangs gives way to the lighter one, and is tried last next time", async () => {
+  const calls: string[] = [];
+  const fetcher = ((input: string, init: RequestInit) => {
+    const model = String(input).split("/models/")[1].split(":")[0];
+    calls.push(model);
+    if (model !== GEMINI_TTS_CHAIN[0]) return Promise.resolve(audioResponse());
+    return new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason)));
+  }) as typeof fetch;
+  const pool = freshTtsPool();
+  const run = () => requestGeminiVoiceWithPool({ text: "مرحبا", voiceId: "Kore" }, ["K"], fetcher, "", [...GEMINI_TTS_CHAIN], pool, Date.now, 50);
+  assertEquals((await run()).status, 200);
+  assertEquals(calls, [GEMINI_TTS_CHAIN[0], GEMINI_TTS_CHAIN[1]]);
+  assertEquals((await run()).status, 200);
+  assertEquals(calls.at(-1), GEMINI_TTS_CHAIN[1]);
+});
+
+Deno.test("an attempt is shorter than the pool budget, so the next model gets its turn", () => {
+  assert(ttsAttemptTimeoutMs("جملة") < 8_000);
+  assertEquals(ttsAttemptTimeoutMs("ا".repeat(1200)), 7_000);
+});
+
+/** A 24 kHz mono WAV, as Groq answers. */
+function groqWav(): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(44 + 4800);
+  const v = new DataView(out.buffer);
+  v.setUint32(0, 0x52494646);
+  v.setUint32(8, 0x57415645);
+  v.setUint32(12, 0x666d7420);
+  v.setUint32(16, 16, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, 24000, true);
+  v.setUint16(34, 16, true);
+  v.setUint32(36, 0x64617461);
+  v.setUint32(40, 4800, true);
+  return out;
+}
+
+Deno.test("Groq speaks when Gemini fails, on whichever key has quota, and keeps the rest of the reply", async () => {
+  const groq: string[] = [];
+  const fetcher = ((input: string, init: RequestInit) => {
+    if (!String(input).includes("api.groq.com")) return Promise.resolve(new Response("busy", { status: 503 }));
+    const key = String((init.headers as Record<string, string>).Authorization).slice(7);
+    groq.push(key);
+    return Promise.resolve(key === "spent" ? new Response("{}", { status: 429 }) : new Response(groqWav()));
+  }) as typeof fetch;
+  const say = (lock?: { provider: "groq" }) =>
+    requestVoiceWithFallback({ text: "مرحبا", voiceId: "Kore", lock }, ["G"], null, fetcher, "", false, [], null, ["spent", "ok"]);
+  for (const res of [await say(), await say(parseVoiceLock({ provider: "groq" }) as { provider: "groq" })]) {
+    assertEquals([res.status, res.headers.get("X-Zad-Voice-Provider")], [200, "groq"]);
+    await res.body?.cancel();
+  }
+  assertEquals(groq, ["spent", "ok", "spent", "ok"]);
 });

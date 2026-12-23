@@ -68,6 +68,42 @@ export function sheinQueries(s: SheinSignals, max = SHEIN_MAX_QUERIES): SheinQue
   return out;
 }
 
+const HOME_TERMS = ["مفارش سرير", "ستاير", "ديكور البيت", "تنظيم المطبخ", "مخدات", "سجادة صغيرة"];
+const WOMEN_TERMS = ["فستان", "بلوزة", "شنطة حريمي", "اكسسوارات", "جيبة", "بنطلون حريمي"];
+const MEN_TERMS = ["قميص رجالي", "بنطلون رجالي", "جزمة رجالي", "لبس رياضي رجالي", "شنطة رجالي"];
+const ABAYA_COUNTRIES = new Set(["SA", "AE", "KW", "QA", "BH", "OM"]);
+
+export interface SheinPerson {
+  gender?: string | null;
+  role?: string | null;
+}
+
+/**
+ * كلمات من ملف العميل لما قايمته ومخزنه مافيهمش حاجة SHEIN بتبيعها (بقالة بس): على حسب النوع والدور والبلد، وأي
+ * حد بيته. من غير نوع معروف = حاجات البيت بس.
+ */
+export function profileTerms(person: SheinPerson, country: string): string[] {
+  const wear = person.gender === "female"
+    ? (ABAYA_COUNTRIES.has(country) ? ["عباية", ...WOMEN_TERMS] : WOMEN_TERMS)
+    : person.gender === "male" ? MEN_TERMS : [];
+  const kids = person.role === "mother" || person.role === "father" ? ["ملابس أطفال"] : [];
+  const out: string[] = [];
+  for (let i = 0; i < Math.max(wear.length, HOME_TERMS.length); i++) {
+    if (wear[i]) out.push(wear[i]);
+    if (HOME_TERMS[i]) out.push(HOME_TERMS[i]);
+    if (kids[i]) out.push(kids[i]);
+  }
+  return out;
+}
+
+/** نفس القايمة بتبدأ من مكان تاني كل يوم (ومن مكان تاني لكل عميل)، فزيارة بكرة غير النهارده. نقي. */
+export function rotateDaily<T>(list: readonly T[], userId: string, now: number, step = 2): T[] {
+  if (!list.length) return [];
+  const seed = [...userId].reduce((n, c) => (n + c.charCodeAt(0)) % 997, 0);
+  const at = (Math.floor(now / 86_400_000) * step + seed) % list.length;
+  return [...list.slice(at), ...list.slice(0, at)];
+}
+
 /** فئة لوحة SHEIN اللي يتوجّه ليها: لينك اللوحة بيتختار بالفئة (zad_affiliate_offers.category). */
 export function sheinCategory(term: string): string {
   return /ميكب|مكياج|عطر|كريم|بشره|شعر|اظافر|beauty|makeup/.test(normalizeTerm(term)) ? "beauty" : "fashion_home";
@@ -158,7 +194,10 @@ export interface DiscoverDeps {
 export async function discoverSheinRows(userId: string, country: string, queries: readonly SheinQuery[], deps: DiscoverDeps): Promise<SheinRow[]> {
   const found = await Promise.all(queries.map(async (q) => {
     const hits = await deps.search(`${q.term} SHEIN site:shein.com`, country).catch(() => []);
-    return { q, items: parseSheinHits(hits) };
+    const items = parseSheinHits(hits);
+    // Numbers only: which of search or the product-page shape is losing the picks.
+    console.log(`[sheinPicks] signal=${q.signal} hits=${hits.length} product_pages=${items.length}`);
+    return { q, items };
   }));
   const chosen: Array<{ q: SheinQuery; c: SheinCandidate }> = [];
   const seen = new Set<string>();
@@ -201,7 +240,7 @@ export async function loadSheinSignals(sb: SupabaseClient, userId: string, count
     }
   };
   const family = await soft(() => householdFamilyId(sb, userId), null);
-  const [shopping, state, affinities, trending] = await Promise.all([
+  const [shopping, state, affinities, person] = await Promise.all([
     soft(async () => {
       const { data } = await sb.from("zad_shopping_list").select("item_name").or(householdFilter(userId, family)).eq("is_purchased", false).limit(20);
       return ((data ?? []) as Array<{ item_name: string | null }>).map((r) => String(r.item_name ?? ""));
@@ -212,15 +251,27 @@ export async function loadSheinSignals(sb: SupabaseClient, userId: string, count
     }, [] as string[]),
     soft(() => loadAffinity(sb, userId, now), [] as Affinity[]),
     soft(async () => {
-      const { data } = await sb.from("zad_shein_products").select("title").eq("is_active", true)
-        .in("country", [country || "ALL", "ALL"]).order("trending_rank", { ascending: true }).limit(3);
-      return ((data ?? []) as Array<{ title: string | null }>).map((r) => String(r.title ?? ""));
-    }, [] as string[]),
+      const [{ data: cp }, { data: acct }] = await Promise.all([
+        sb.from("zad_customer_profile").select("gender,household_role").eq("user_id", userId).maybeSingle(),
+        sb.from("zad_users").select("gender").eq("id", userId).maybeSingle(),
+      ]);
+      const c = cp as { gender?: string | null; household_role?: string | null } | null;
+      return { gender: c?.gender ?? (acct as { gender?: string | null } | null)?.gender, role: c?.household_role };
+    }, {} as SheinPerson),
   ]);
   const today = new Date(now).toISOString().slice(0, 10);
   // مواسم الأطفال بره (kidsCount = 0): حاجات الأطفال بتتعرض للأهل من قايمتهم، مش من موسم.
   const season = upcomingCalendarSeasons(country, today, 30, 0).flatMap((s) => s.needs);
-  return { shopping, needed: state, liked: likedTerms(affinities, 5), season, trending, affinities };
+  const daily = (list: string[]) => rotateDaily(list, userId, now);
+  return {
+    shopping: daily(shopping),
+    needed: daily(state),
+    liked: daily(likedTerms(affinities, 5)),
+    season: daily(season),
+    // مش كتالوج ثابت: من ملفه، وبتلف كل يوم. السبب اللي بيتعرض للعميل «trending».
+    trending: daily(profileTerms(person, country)),
+    affinities,
+  };
 }
 
 export interface RefreshDeps extends DiscoverDeps {}
@@ -232,7 +283,10 @@ export type RefreshResult = { ok: true; refreshed: boolean; count?: number; skip
  * بحث أصلاً. بيرجّع refreshed=true لما اتحفظ حاجة جديدة.
  */
 export async function refreshSheinPicks(sb: SupabaseClient, userId: string, deps: RefreshDeps): Promise<RefreshResult> {
-  const skip = (why: string): RefreshResult => ({ ok: true, refreshed: false, skipped: why });
+  const skip = (why: string): RefreshResult => {
+    console.log(`[sheinPicks] skipped: ${why}`);
+    return { ok: true, refreshed: false, skipped: why };
+  };
   try {
     const { data: user } = await sb.from("zad_users").select("country").eq("id", userId).maybeSingle();
     const country = String((user as { country?: string | null } | null)?.country ?? "").trim().toUpperCase();

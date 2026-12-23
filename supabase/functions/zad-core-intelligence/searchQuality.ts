@@ -79,6 +79,9 @@ export function answersQuery(query: string, hit: Pick<SearchHit, "title" | "snip
 }
 
 export function keepAnswering(query: string, hits: SearchHit[]): SearchHit[] {
+  // SHEIN picks (zad-brain/sheinPicks.ts) ask in Arabic for pages whose titles are often English: word
+  // matching threw them all away. The page's own shape is checked there, so being on the site is enough.
+  if (/(^|\s)site:shein\.com(\s|$)/.test(query)) return hits.filter((h) => /^https:\/\/([a-z0-9-]+\.)*shein\.com\//i.test(h.url));
   return hits.filter((h) => answersQuery(query, h));
 }
 
