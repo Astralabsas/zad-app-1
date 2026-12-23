@@ -19,7 +19,7 @@ const Duration kIntroGrowDuration = Duration(milliseconds: 1560);
 /// holds whole cycles of the 4s float, the 5.6s float and the 14s spin.
 const Duration kIntroLoopDuration = Duration(seconds: 28);
 
-const String _coinText = '٤٢'; // l10n: data
+const String _coinText = '42';
 const String _riyalGlyph = 'ر'; // l10n: data
 const Color _ink = Color(0xFFDCE6E0);
 const Color _forest = Color(0xFF1B4332);

@@ -16,6 +16,8 @@ import 'package:zad/features/brain/presentation/brain_hub_screen.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/brain/domain/daily_brief.dart';
+import 'package:zad/shared/brain/presentation/daily_brief_lines.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -51,6 +53,7 @@ void main() {
           adsAllowedProvider.overrideWithValue(false),
           ...quietOrbOverrides,
           bankAccessControllerProvider.overrideWith(QuietBank.new),
+          dailyBriefProvider.overrideWithValue(const <BriefItem>[]),
           knowledgeMapControllerProvider.overrideWith(() => _Map(inputs)),
         ],
         child: MaterialApp(
@@ -85,7 +88,7 @@ void main() {
     expect(find.text('عقل زاد'), findsOneWidget);
     expect(find.text('متصل ويتعلم'), findsOneWidget);
     // One node per area, and no filter bar repeating them.
-    expect(find.text('المخزون'), findsOneWidget);
+    expect(find.text('المخزن'), findsOneWidget);
     expect(find.byKey(brainNodeKey(MapDomainKey.pantry)), findsOneWidget);
     expect(find.text('الكل'), findsNothing);
     // No technical indicators for the customer.
@@ -111,8 +114,8 @@ void main() {
       'فريق زاد',
       'زاد عارف عني إيه',
       'خريطة زاد',
-      'سجل تعديلات زاد',
-      'سجل زاد',
+      'اللي زاد عمله ليك',
+      'زاد صح كام مرة',
     ]) {
       // Small steps: a 300px one can jump clean over a card.
       await tester.scrollUntilVisible(

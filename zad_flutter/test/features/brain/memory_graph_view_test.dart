@@ -13,7 +13,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/brain/data/memory_graph_remote.dart';
 import 'package:zad/features/brain/domain/memory_graph.dart';
-import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
+import 'package:zad/features/brain/presentation/memory_graph_view.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 
 final _graph = MemoryGraph.fromRows(
@@ -79,7 +79,14 @@ void main() {
           ),
           home: const Directionality(
             textDirection: TextDirection.rtl,
-            child: MemoryGraphScreen(),
+            child: Scaffold(
+              body: Column(
+                children: <Widget>[
+                  MemoryGraphExportButton(),
+                  Expanded(child: MemoryGraphView()),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -201,7 +208,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(matrix.value.getTranslation().y, isNot(before));
 
-      final reset = ZadL10n.of(tester.element(find.byType(MemoryGraphScreen)))
+      final reset = ZadL10n.of(tester.element(find.byType(MemoryGraphView)))
           .memoryGraphResetView;
       await tester.tap(find.byTooltip(reset));
       await tester.pumpAndSettle();

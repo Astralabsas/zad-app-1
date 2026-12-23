@@ -91,7 +91,7 @@ void main() {
     expect(find.textContaining('كارفور'), findsOneWidget);
     expect(find.textContaining('البحث مشغول دلوقتي'), findsOneWidget);
     expect(
-      find.text('تعذّر البحث الآن — جرّب تحدّث تاني بعد شوية'),
+      find.text('البحث مانفعش دلوقتي. جرّب تاني بعد شوية'),
       findsNothing,
     );
   });
@@ -103,7 +103,7 @@ void main() {
     await open(tester);
     await search(tester);
     expect(
-      find.text('تعذّر البحث الآن — جرّب تحدّث تاني بعد شوية'),
+      find.text('البحث مانفعش دلوقتي. جرّب تاني بعد شوية'),
       findsOneWidget,
     );
     expect(find.textContaining('ما ردّش في الوقت'), findsNothing);

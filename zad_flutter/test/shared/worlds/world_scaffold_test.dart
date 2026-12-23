@@ -259,7 +259,7 @@ void main() {
     ) async {
       await pumpInv(tester);
       expect(tester.takeException(), isNull);
-      expect(find.text('المخزون'), findsWidgets);
+      expect(find.text('المخزن'), findsWidgets);
       expect(find.textContaining('أصناف'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });

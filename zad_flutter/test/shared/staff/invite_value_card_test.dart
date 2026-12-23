@@ -36,10 +36,8 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import '../../support/quiet_household.dart';
 
 class _FakeInviteCardRemote implements InviteCardRemote {
-  new({
-    InviteCardPreview? previewData,
-    this.previewError,
-  }) : _previewData = previewData ?? _defaultPreview();
+  new({InviteCardPreview? previewData, this.previewError})
+    : _previewData = previewData ?? _defaultPreview();
 
   static InviteCardPreview _defaultPreview() => InviteCardPreview(
     inviterAlias: 'أبو عمر',
@@ -280,77 +278,78 @@ void main() {
     test(
       'preview and respond send expected JSON and parse responses',
       () async {
-      final requests = <Map<String, dynamic>>[];
-      final client = MockClient((req) async {
-        expect(
-          req.url.toString(),
-          'https://proj.supabase.co/functions/v1/zad-invite-card',
-        );
-        expect(req.headers['apikey'], 'anon-key');
-        final body = jsonDecode(req.body) as Map<String, dynamic>;
-        requests.add(body);
-        if (body['action'] == 'preview') {
+        final requests = <Map<String, dynamic>>[];
+        final client = MockClient((req) async {
+          expect(
+            req.url.toString(),
+            'https://proj.supabase.co/functions/v1/zad-invite-card',
+          );
+          expect(req.headers['apikey'], 'anon-key');
+          final body = jsonDecode(req.body) as Map<String, dynamic>;
+          requests.add(body);
+          if (body['action'] == 'preview') {
+            return http.Response(
+              jsonEncode(<String, dynamic>{
+                'ok': true,
+                'inviter_alias': 'أبو عمر',
+                'staff_role': 'driver',
+                'trips': <Map<String, dynamic>>[
+                  <String, dynamic>{
+                    'id': 'tr-1',
+                    'title': 'توصيل المدرسة',
+                    'place': 'مدرسة النور',
+                    'status': 'pending',
+                    'response_status': 'pending',
+                  },
+                ],
+              }),
+              200,
+              headers: const <String, String>{
+                'content-type': 'application/json; charset=utf-8',
+              },
+            );
+          }
           return http.Response(
             jsonEncode(<String, dynamic>{
               'ok': true,
-              'inviter_alias': 'أبو عمر',
-              'staff_role': 'driver',
-              'trips': <Map<String, dynamic>>[
-                <String, dynamic>{
-                  'id': 'tr-1',
-                  'title': 'توصيل المدرسة',
-                  'place': 'مدرسة النور',
-                  'status': 'pending',
-                  'response_status': 'pending',
-                },
-              ],
+              'trip_id': 'tr-1',
+              'action': 'approve',
+              'status': 'pending',
+              'response_status': 'approved',
             }),
             200,
             headers: const <String, String>{
               'content-type': 'application/json; charset=utf-8',
             },
           );
-        }
-        return http.Response(
-          jsonEncode(<String, dynamic>{
-            'ok': true,
-            'trip_id': 'tr-1',
-            'action': 'approve',
-            'status': 'pending',
-            'response_status': 'approved',
-          }),
-          200,
-          headers: const <String, String>{
-            'content-type': 'application/json; charset=utf-8',
-          },
+        });
+
+        final remote = HttpInviteCardRemote(
+          client: client,
+          supabaseUrl: 'https://proj.supabase.co/',
+          anonKey: 'anon-key',
         );
-      });
+        final preview = await remote.preview('drv1234');
+        expect(preview.inviterAlias, 'أبو عمر');
+        expect(preview.staffRole, 'driver');
+        expect(preview.trips.single.title, 'توصيل المدرسة');
 
-      final remote = HttpInviteCardRemote(
-        client: client,
-        supabaseUrl: 'https://proj.supabase.co/',
-        anonKey: 'anon-key',
-      );
-      final preview = await remote.preview('drv1234');
-      expect(preview.inviterAlias, 'أبو عمر');
-      expect(preview.staffRole, 'driver');
-      expect(preview.trips.single.title, 'توصيل المدرسة');
-
-      final res = await remote.respond(
-        code: 'drv1234',
-        tripId: 'tr-1',
-        action: 'approve',
-      );
-      expect(res.responseStatus, 'approved');
-      expect(requests, <Map<String, dynamic>>[
-        <String, dynamic>{'action': 'preview', 'code': 'DRV1234'},
-        <String, dynamic>{
-          'action': 'approve',
-          'code': 'DRV1234',
-          'trip_id': 'tr-1',
-        },
-      ]);
-    });
+        final res = await remote.respond(
+          code: 'drv1234',
+          tripId: 'tr-1',
+          action: 'approve',
+        );
+        expect(res.responseStatus, 'approved');
+        expect(requests, <Map<String, dynamic>>[
+          <String, dynamic>{'action': 'preview', 'code': 'DRV1234'},
+          <String, dynamic>{
+            'action': 'approve',
+            'code': 'DRV1234',
+            'trip_id': 'tr-1',
+          },
+        ]);
+      },
+    );
 
     test('maps 429 to rate_limited and empty URL to offline', () async {
       final limitedRemote = HttpInviteCardRemote(
@@ -444,7 +443,7 @@ void main() {
       expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
 
       // Continue to signup.
-      await tester.tap(find.text('سجل الآن'));
+      await tester.tap(find.text('سجّل دلوقتي'));
       await tester.pump();
       expect(continued, isTrue);
     });
@@ -639,7 +638,7 @@ void main() {
         expect(find.text('DRV7788'), findsOneWidget);
         expect(find.text('توصيل المدرسة'), findsOneWidget);
 
-        await tester.tap(find.text('سجل الآن'));
+        await tester.tap(find.text('سجّل دلوقتي'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
 

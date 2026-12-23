@@ -33,13 +33,7 @@ class ZadL10nEn extends ZadL10n {
   String get languageEnglish => 'English';
 
   @override
-  String get languageEnglishPreview => 'English is still being translated — many screens stay in Arabic until it is done.';
-
-  @override
   String get languageTurkish => 'Türkçe';
-
-  @override
-  String get languageTurkishPreview => 'Turkish is still new — many screens stay in Arabic until it is done.';
 
   @override
   String get authTagline => 'Smart running for a calm home';
@@ -396,7 +390,7 @@ class ZadL10nEn extends ZadL10n {
   String get shareStatement => 'A bank statement';
 
   @override
-  String get drawerCompanion => 'Zad companion';
+  String get drawerCompanion => 'Zad\'s companion';
 
   @override
   String get drawerBrain => 'Zad\'s brain';
@@ -3449,7 +3443,7 @@ class ZadL10nEn extends ZadL10n {
   String get profileLanguageSubtitle => 'Arabic, English or Türkçe';
 
   @override
-  String get profileCompanionTitle => 'Zad companion';
+  String get profileCompanionTitle => 'Zad\'s companion';
 
   @override
   String get profileCompanionSubtitle => 'Zado, outfits, games and level';
@@ -7343,13 +7337,13 @@ class ZadL10nEn extends ZadL10n {
   String get guardReason_obligation_title_invalid => 'The obligation name must be 2 to 120 characters';
 
   @override
-  String get guardReason_obligation_kind_invalid => 'The obligation type must be rent, installment, tuition, utility or other';
+  String get guardReason_obligation_kind_invalid => 'The obligation type must be rent, instalment, tuition, utility or other';
 
   @override
   String get guardReason_recurrence_invalid => 'The recurrence must be monthly, quarterly, yearly or once';
 
   @override
-  String get guardReason_installments_invalid => 'The number of installments must be a whole number from 1 to 600';
+  String get guardReason_installments_invalid => 'The number of instalments must be a whole number from 1 to 600';
 
   @override
   String get guardReason_already_inactive => 'This obligation was already cancelled';
@@ -16289,7 +16283,7 @@ class ZadL10nEn extends ZadL10n {
   String get txCatClothes => 'Clothes';
 
   @override
-  String get txCatInstallments => 'Installments';
+  String get txCatInstallments => 'Instalments';
 
   @override
   String get txCatOther => 'Other';
@@ -18184,9 +18178,6 @@ class ZadL10nEn extends ZadL10n {
   String get brVaultShare => 'Export Zad’s network';
 
   @override
-  String get brGraphTitle => 'Zad’s network';
-
-  @override
   String get brExportObsidian => 'Export to Obsidian';
 
   @override
@@ -19177,7 +19168,7 @@ class ZadL10nEn extends ZadL10n {
   String get remChannelTasbih => 'Zad: tasbih reminder';
 
   @override
-  String get remChannelPet => 'Zad companion';
+  String get remChannelPet => 'Zad\'s companion';
 
   @override
   String get remChannelSeason => 'Zad: upcoming occasions';
@@ -19404,7 +19395,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get supWelcome => 'Hi! I answer questions about using the Zad app: I can help you understand a feature or fix a technical problem. If your question is about your own data (spending, balance, subscriptions), ask the \"Zad\'s Mind\" chat, the only one that sees your actual account.';
+  String get supWelcome => 'Hi! I answer questions about using the Zad app: I can help you understand a feature or fix a technical problem. If your question is about your own data (spending, balance, subscriptions), ask the \"Zad\'s brain\" chat, the only one that sees your actual account.';
 
   @override
   String get supFallback => 'I can\'t answer right now. Try again in a little while. If the problem continues, open the crash log on this screen and send it to us: it has what we need to fix it.';
@@ -19600,7 +19591,7 @@ class ZadL10nEn extends ZadL10n {
   String get plcArriveTitle => 'When you arrive somewhere';
 
   @override
-  String get plcArriveEmpty => 'Tell Zad \"Remind me to get Panadol when I go to the pharmacy\" and she\'ll say it aloud when you arrive.';
+  String get plcArriveEmpty => 'Tell Zad \"Remind me to get Panadol when I go to the pharmacy\" and it will say it aloud when you arrive.';
 
   @override
   String get plcCancelReminder => 'Cancel reminder';
@@ -21231,4 +21222,29 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeRefillTitle => 'Medicines to buy again';
+
+  @override
+  String get marketSearchHint => 'Search your country or currency';
+
+  @override
+  String get stmtUnreadable => 'I could not read this file. Send a CSV, a PDF or a photo of the statement.';
+
+  @override
+  String get stmtTooBig => 'This file is over 10 MB. Send the statement month by month, or photograph the pages.';
+
+  @override
+  String get stmtNothingFound => 'I found no transactions I can read in this statement. Try a clearer photo, or a PDF from your bank\'s app.';
+
+  @override
+  String get stmtOffline => 'I could not reach the server. Check your connection and try again.';
+
+  @override
+  String stmtImported(int added, int skipped) {
+    return 'Added $added transactions, $skipped were already recorded';
+  }
+
+  @override
+  String stmtImportCount(int count) {
+    return 'Import $count transactions';
+  }
 }

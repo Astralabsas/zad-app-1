@@ -3133,5 +3133,7 @@
   "famChatStartHint": "ابدأ المحادثة بإرسال أول رسالة لعائلتك",
   "pantryPhoto": "صوّر المخزون",
   "settingsGroupSounds": "اللي يقراه زاد ويعرفه",
-  "brainCardLogTitle": "اللي سواه زاد لك"
+  "brainCardLogTitle": "اللي سواه زاد لك",
+  "stmtNothingFound": "ما لقيت حركات أقدر أقراها في هذا الكشف. جرّب صورة أوضح أو ملف PDF من تطبيق البنك.",
+  "stmtImported": "انضافت {added} معاملة، و{skipped} كانت مسجلة من قبل"
 }

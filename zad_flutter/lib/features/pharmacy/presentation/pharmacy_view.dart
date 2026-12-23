@@ -102,7 +102,6 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
       resetWhenChanged: openId,
       child: ZadWorldScaffold(
         world: ZadWorld.ph,
-        sisters: true,
         showBack: false,
         eyebrow: member != null
             ? l.phFamilyEyebrow

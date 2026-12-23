@@ -181,61 +181,73 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
               // household feeds that used to sit in the app bar.
               SizedBox(
                 height: 56,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ZadSpacing.sm,
-                    vertical: ZadSpacing.xs,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      if (!widget.embedded)
-                        IconButton(
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          tooltip: l.worldBack,
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                          style: IconButton.styleFrom(
-                            minimumSize: const Size(44, 44),
-                            foregroundColor: ZadColors.ink,
-                          ),
+                child: Row(
+                  children: <Widget>[
+                    // Beside the chips, not among them: the chosen chip is
+                    // scrolled into view and took the way back off the edge.
+                    if (!widget.embedded)
+                      IconButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        tooltip: l.worldBack,
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(44, 44),
+                          foregroundColor: ZadColors.ink,
                         ),
-                      // The chef sits right after the pantry: past the third
-                      // chip on a 360dp phone it was off the edge, unfindable.
-                      sectionChip(
-                        HouseholdSection.pantry,
-                        ZadWorld.inv,
-                        l.worldLabelInv,
                       ),
-                      actionChip(ZadWorld.chef, l.worldLabelChef, showChefPage),
-                      sectionChip(
-                        HouseholdSection.shopping,
-                        ZadWorld.shop,
-                        l.worldLabelShop,
-                      ),
-                      sectionChip(
-                        HouseholdSection.pharmacy,
-                        ZadWorld.ph,
-                        l.worldLabelPh,
-                      ),
-                      // Not for a child account or kids mode.
-                      if (ref.watch(privateSpaceAllowedProvider))
-                        sectionChip(
-                          HouseholdSection.devices,
-                          ZadWorld.home,
-                          l.smartHomeChip,
+                    Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: ZadSpacing.sm,
+                          vertical: ZadSpacing.xs,
                         ),
-                      actionChip(
-                        ZadWorld.prices,
-                        l.householdPrices,
-                        ZadScreens.showPricesScreen,
+                        child: Row(
+                          children: <Widget>[
+                            // The chef sits right after the pantry: past the
+                            // third chip on a 360dp phone it was off the edge.
+                            sectionChip(
+                              HouseholdSection.pantry,
+                              ZadWorld.inv,
+                              l.worldLabelInv,
+                            ),
+                            actionChip(
+                              ZadWorld.chef,
+                              l.worldLabelChef,
+                              showChefPage,
+                            ),
+                            sectionChip(
+                              HouseholdSection.shopping,
+                              ZadWorld.shop,
+                              l.worldLabelShop,
+                            ),
+                            sectionChip(
+                              HouseholdSection.pharmacy,
+                              ZadWorld.ph,
+                              l.worldLabelPh,
+                            ),
+                            // Not for a child account or kids mode.
+                            if (ref.watch(privateSpaceAllowedProvider))
+                              sectionChip(
+                                HouseholdSection.devices,
+                                ZadWorld.home,
+                                l.smartHomeChip,
+                              ),
+                            actionChip(
+                              ZadWorld.prices,
+                              l.householdPrices,
+                              ZadScreens.showPricesScreen,
+                            ),
+                            actionChip(
+                              ZadWorld.family,
+                              l.worldLabelFamily,
+                              (c) => ZadScreens.showFamilyScreen(c),
+                            ),
+                          ],
+                        ),
                       ),
-                      actionChip(
-                        ZadWorld.family,
-                        l.worldLabelFamily,
-                        (c) => ZadScreens.showFamilyScreen(c),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(

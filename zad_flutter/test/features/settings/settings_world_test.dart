@@ -133,10 +133,10 @@ void main() {
     expect(find.text('السعودية · 8,000 ر.س'), findsOneWidget);
     for (final g in <String>[
       'الفلوس',
-      'رفيق زاد',
-      'الأصوات واللغة',
-      'الإعلانات والخصوصية',
-      'الحساب',
+      'الرفيق والأصوات والصلاة',
+      'اللي زاد بيقراه ويعرفه',
+      'الخصوصية والإعلانات',
+      'الشكل واللغة',
     ]) {
       expect(find.text(g), findsOneWidget, reason: g);
     }
@@ -174,7 +174,14 @@ void main() {
     await tester.tap(key);
     await tester.pump();
     expect(container.read(fourthWallEnabledProvider), isFalse);
-    expect(tester.widget<SwitchListTile>(key).value, isFalse);
+    expect(
+      tester
+          .widget<SwitchListTile>(
+            find.descendant(of: key, matching: find.byType(SwitchListTile)),
+          )
+          .value,
+      isFalse,
+    );
     await tester.pumpWidget(const SizedBox());
   });
 

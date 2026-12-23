@@ -183,7 +183,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('أشجار العيلة'));
     await tester.pump();
-    expect(find.text('لا توجد أشجار بعد'), findsOneWidget);
+    expect(find.text('لسه مفيش أشجار'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('tasbiha-bead')),
       findsNothing,

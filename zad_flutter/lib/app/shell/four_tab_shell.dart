@@ -211,15 +211,20 @@ class ZadFourTabBar extends StatelessWidget {
                               : BorderSide.none,
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Row(
-                            children: <Widget>[
-                              _tab(context, fourTabOrder[0]),
-                              _tab(context, fourTabOrder[1]),
-                              const SizedBox(width: 68),
-                              _tab(context, fourTabOrder[2]),
-                              _tab(context, fourTabOrder[3]),
-                            ],
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          // The pill has one height: past this size the four
+                          // names touch each other and the pill's ends.
+                          child: MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: 1.15,
+                            child: Row(
+                              children: <Widget>[
+                                _tab(context, fourTabOrder[0]),
+                                _tab(context, fourTabOrder[1]),
+                                const SizedBox(width: 68),
+                                _tab(context, fourTabOrder[2]),
+                                _tab(context, fourTabOrder[3]),
+                              ],
+                            ),
                           ),
                         ),
                       ),

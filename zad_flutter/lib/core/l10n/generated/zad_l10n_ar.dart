@@ -33,13 +33,7 @@ class ZadL10nAr extends ZadL10n {
   String get languageEnglish => 'English';
 
   @override
-  String get languageEnglishPreview => 'الإنجليزي لسه بيتترجم — شاشات كتير هتفضل عربي لحد ما يخلص.';
-
-  @override
   String get languageTurkish => 'Türkçe';
-
-  @override
-  String get languageTurkishPreview => 'التركي لسه جديد — شاشات كتير هتفضل عربي لحد ما يخلص.';
 
   @override
   String get authTagline => 'تدبير ذكي لبيت هادئ';
@@ -18096,9 +18090,6 @@ class ZadL10nAr extends ZadL10n {
   String get brVaultShare => 'صدّر شبكة زاد';
 
   @override
-  String get brGraphTitle => 'شبكة زاد';
-
-  @override
   String get brExportObsidian => 'صدّر لأوبسيديان';
 
   @override
@@ -21050,6 +21041,31 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get homeRefillTitle => 'أدوية لازم تتجاب';
+
+  @override
+  String get marketSearchHint => 'دوّر على بلدك أو عملتك';
+
+  @override
+  String get stmtUnreadable => 'مقدرتش أقرا الملف. ابعت ملف CSV أو PDF أو صورة للكشف.';
+
+  @override
+  String get stmtTooBig => 'الملف أكبر من 10 ميجا. ابعت الكشف شهر شهر أو صوّر الصفحات.';
+
+  @override
+  String get stmtNothingFound => 'ما لقيتش حركات أقدر أقراها في الكشف ده. جرّب صورة أوضح أو ملف PDF من تطبيق البنك.';
+
+  @override
+  String get stmtOffline => 'مقدرتش أوصل للسيرفر. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String stmtImported(int added, int skipped) {
+    return 'اتضاف $added معاملة، و$skipped كانت متسجلة قبل كده';
+  }
+
+  @override
+  String stmtImportCount(int count) {
+    return 'استيراد $count معاملة';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -21064,12 +21080,6 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get splashPrivacy => 'خصوصية بياناتك أولوية، دائماً';
-
-  @override
-  String get languageEnglishPreview => 'الإنجليزي للحين ينترجم — شاشات كثير بتظل عربي لين يخلص.';
-
-  @override
-  String get languageTurkishPreview => 'التركي للحين جديد — شاشات كثير بتظل عربي لين يخلص.';
 
   @override
   String get authSignInSubtitle => 'أدخل بريدك الإلكتروني وكلمة المرور';
@@ -30854,4 +30864,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get homeRefillTitle => 'أدوية لازم تنشترى';
+
+  @override
+  String get stmtNothingFound => 'ما لقيت حركات أقدر أقراها في هذا الكشف. جرّب صورة أوضح أو ملف PDF من تطبيق البنك.';
+
+  @override
+  String stmtImported(int added, int skipped) {
+    return 'انضافت $added معاملة، و$skipped كانت مسجلة من قبل';
+  }
 }

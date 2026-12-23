@@ -50,11 +50,14 @@ Future<ScannedMedicine?> showMedicinePhotoSheet(BuildContext context) =>
     _open<ScannedMedicine>(context, PhotoKind.medicine);
 
 Future<T?> _open<T>(BuildContext context, PhotoKind kind) {
-  // A sheet left from a previous photo would show that reading again.
-  ProviderScope.containerOf(
+  // A sheet left from a previous photo would show that reading again. The
+  // customer tapped a photo button, so the camera opens at once; backing out
+  // of it leaves the sheet's other ways in.
+  final controller = ProviderScope.containerOf(
     context,
     listen: false,
-  ).read(photoScanControllerProvider.notifier).reset();
+  ).read(photoScanControllerProvider.notifier)..reset();
+  unawaited(controller.scan(kind, ReceiptImageSource.camera));
 
   return showModalBottomSheet<T>(
     context: context,

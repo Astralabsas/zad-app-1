@@ -127,7 +127,7 @@ void main() {
 
   testWidgets("an empty list says so, in Kotlin's words", (tester) async {
     await pump(tester, <AppNotification>[]);
-    expect(find.text('لا توجد إشعارات حالياً.'), findsOneWidget);
+    expect(find.text('مفيش إشعارات دلوقتي.'), findsOneWidget);
     expect(find.text('هنعلمك أول ما يحصل حاجة تستاهل انتباهك'), findsOneWidget);
   });
 

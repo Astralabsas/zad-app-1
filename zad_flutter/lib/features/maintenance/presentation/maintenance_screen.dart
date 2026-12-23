@@ -555,10 +555,12 @@ class MaintenanceWorld extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (interval != null)
-                TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-                  onPressed: () => onServiced(item.id),
-                  child: Text(l.maintServicedToday),
+                Flexible(
+                  child: TextButton(
+                    style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
+                    onPressed: () => onServiced(item.id),
+                    child: Text(l.maintServicedToday),
+                  ),
                 ),
               IconButton(
                 tooltip: l.maintDelete,

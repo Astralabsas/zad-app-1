@@ -19,6 +19,8 @@ import 'package:zad/features/brain/presentation/agent_action_log_screen.dart';
 import 'package:zad/features/brain/presentation/brain_hub_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/brain/domain/daily_brief.dart';
+import 'package:zad/shared/brain/presentation/daily_brief_lines.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 
 import '../../support/quiet_household.dart';
@@ -92,6 +94,7 @@ void main() {
           agentActionsControllerProvider.overrideWith(() => fake),
           ...quietOrbOverrides,
           bankAccessControllerProvider.overrideWith(QuietBank.new),
+          dailyBriefProvider.overrideWithValue(const <BriefItem>[]),
           knowledgeMapControllerProvider.overrideWith(_EmptyMap.new),
           nowProvider.overrideWithValue(() => DateTime.utc(2026, 9, 21, 12)),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
@@ -176,8 +179,8 @@ void main() {
   testWidgets('the hub opens the log', (tester) async {
     await pump(tester, <AgentAction>[], home: const BrainHubScreen());
 
-    await tester.scrollUntilVisible(find.text('سجل تعديلات زاد'), 300);
-    await tester.tap(find.text('سجل تعديلات زاد'));
+    await tester.scrollUntilVisible(find.text('اللي زاد عمله ليك'), 300);
+    await tester.tap(find.text('اللي زاد عمله ليك'));
     await tester.pumpAndSettle();
     expect(find.text('لسه مفيش تعديلات'), findsOneWidget);
   });

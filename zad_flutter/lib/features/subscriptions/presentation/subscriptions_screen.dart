@@ -372,7 +372,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
       ],
       const SizedBox(height: ZadSpacing.md),
       if (filtered.isEmpty)
-        switch (obligationKinds) {
+        switch (_tab == 0 ? null : obligationKinds) {
           null => empty,
           final kinds => ZadSlots.obligationRows(
             kinds: kinds,
@@ -419,14 +419,13 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
             ),
           ),
         ],
-      if (filtered.isNotEmpty && obligationKinds != null)
-        ZadSlots.obligationRows(kinds: obligationKinds, title: l.subsFixed),
-      // The fixed commitments and the one button that adds them; they stood on
-      // the movements tab, next to this one.
+      // «الكل»: the fixed commitments with their total and the button that adds
+      // one. The other tabs show only the rows of their kinds.
       if (_tab == 0) ...<Widget>[
         const SizedBox(height: ZadSpacing.lg),
         ZadSlots.obligationsSection(),
-      ],
+      ] else if (filtered.isNotEmpty && obligationKinds != null)
+        ZadSlots.obligationRows(kinds: obligationKinds, title: l.subsFixed),
     ];
 
     final screen = widget.embedded

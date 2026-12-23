@@ -155,7 +155,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ChatScreen), findsOneWidget);
-    expect(find.text('وضّحلي أكتر عن المخزون'), findsOneWidget);
+    expect(find.text('وضّحلي أكتر عن المخزن'), findsOneWidget);
   });
 
   testWidgets('an empty map says so instead of drawing nothing', (
