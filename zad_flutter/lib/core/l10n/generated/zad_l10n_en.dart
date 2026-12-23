@@ -15362,10 +15362,10 @@ class ZadL10nEn extends ZadL10n {
   String get prayerSalahPreBody => 'In 10 minutes';
 
   @override
-  String get prayerLevelFullTitle => 'Full alert level';
+  String get prayerLevelFullTitle => 'Sound at prayer time';
 
   @override
-  String get prayerLevelFullHint => 'A sound at prayer time plus a quiet notice 10 minutes before (Fajr stays quiet)';
+  String get prayerLevelFullHint => 'Without it the prayer alert appears silently. Turn it on for a sound at prayer time, plus a quiet notice 10 minutes before (Fajr stays quiet)';
 
   @override
   String get councilTitle => 'Family council';

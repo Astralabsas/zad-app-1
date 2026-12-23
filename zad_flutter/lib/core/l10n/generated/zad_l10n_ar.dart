@@ -15368,10 +15368,10 @@ class ZadL10nAr extends ZadL10n {
   String get prayerSalahPreBody => 'بعد ١٠ دقايق';
 
   @override
-  String get prayerLevelFullTitle => 'مستوى التنبيه الكامل';
+  String get prayerLevelFullTitle => 'صوت وقت الصلاة';
 
   @override
-  String get prayerLevelFullHint => 'صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)';
+  String get prayerLevelFullHint => 'من غيره تنبيه الصلاة بيظهر صامت. شغّله عشان تسمع صوت عند الوقت، وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)';
 
   @override
   String get councilTitle => 'مجلس العيلة';
@@ -28050,10 +28050,10 @@ class ZadL10nArSa extends ZadL10nAr {
   String get prayerSalahPreBody => 'بعد ١٠ دقايق';
 
   @override
-  String get prayerLevelFullTitle => 'مستوى التنبيه الكامل';
+  String get prayerLevelFullTitle => 'صوت وقت الصلاة';
 
   @override
-  String get prayerLevelFullHint => 'صوت عند الوقت وتنبيه هادي قبله بـ١٠ دقايق (الفجر يبقى هادي)';
+  String get prayerLevelFullHint => 'بدونه تنبيه الصلاة يظهر صامت. شغّله عشان تسمع صوت عند الوقت، وتنبيه هادي قبله بـ١٠ دقايق (الفجر يبقى هادي)';
 
   @override
   String get councilTitle => 'مجلس الأسرة';

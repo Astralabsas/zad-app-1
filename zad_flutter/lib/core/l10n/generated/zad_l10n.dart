@@ -26555,13 +26555,13 @@ abstract class ZadL10n {
   /// No description provided for @prayerLevelFullTitle.
   ///
   /// In ar, this message translates to:
-  /// **'مستوى التنبيه الكامل'**
+  /// **'صوت وقت الصلاة'**
   String get prayerLevelFullTitle;
 
   /// No description provided for @prayerLevelFullHint.
   ///
   /// In ar, this message translates to:
-  /// **'صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)'**
+  /// **'من غيره تنبيه الصلاة بيظهر صامت. شغّله عشان تسمع صوت عند الوقت، وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)'**
   String get prayerLevelFullHint;
 
   /// No description provided for @councilTitle.

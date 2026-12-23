@@ -15361,10 +15361,10 @@ class ZadL10nTr extends ZadL10n {
   String get prayerSalahPreBody => '10 dakika sonra';
 
   @override
-  String get prayerLevelFullTitle => 'Tam bildirim düzeyi';
+  String get prayerLevelFullTitle => 'Namaz vaktinde ses';
 
   @override
-  String get prayerLevelFullHint => 'Vakitte ses ve 10 dakika önce sessiz bir bildirim (sabah sessiz kalır)';
+  String get prayerLevelFullHint => 'Bu kapalıyken namaz bildirimi sessiz görünür. Vakitte ses için açın; 10 dakika önce de sessiz bir bildirim gelir (sabah sessiz kalır)';
 
   @override
   String get councilTitle => 'Aile meclisi';

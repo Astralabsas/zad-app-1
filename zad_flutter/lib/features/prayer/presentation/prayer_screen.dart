@@ -210,6 +210,19 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             ),
           ),
           Text(l.prayerAlertsHint),
+          // Above the prayers: it is what makes any of them heard.
+          SwitchListTile(
+            secondary: Icon(
+              _settings.fullLevel
+                  ? Icons.volume_up_rounded
+                  : Icons.volume_off_rounded,
+            ),
+            title: Text(l.prayerLevelFullTitle),
+            subtitle: Text(l.prayerLevelFullHint),
+            value: _settings.fullLevel,
+            onChanged: (v) =>
+                unawaited(_change(_settings.copyWith(fullLevel: v))),
+          ),
           for (final slot in kPrayerAlertSlots)
             SwitchListTile(
               title: Text(names[slot]!),
@@ -226,13 +239,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                 ),
               ),
             ),
-          SwitchListTile(
-            title: Text(l.prayerLevelFullTitle),
-            subtitle: Text(l.prayerLevelFullHint),
-            value: _settings.fullLevel,
-            onChanged: (v) =>
-                unawaited(_change(_settings.copyWith(fullLevel: v))),
-          ),
           SwitchListTile(
             title: Text(l.rmFasting),
             value: _settings.fasting,
