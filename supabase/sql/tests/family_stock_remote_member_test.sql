@@ -52,6 +52,8 @@ begin
   if (r -> 'medicines' ->> 'active')::int <> 1 or (r -> 'medicines' ->> 'missed_7d')::int <> 1 then raise exception 'private medicine leaked: %', r -> 'medicines'; end if;
   if r ->> 'currency' is distinct from 'CAD' then raise exception 'subject currency: %', r; end if;
   if (r -> 'spending' ->> 'spent_30d')::numeric <> 150 then raise exception 'spend: %', r -> 'spending'; end if;
+  -- amount is double precision in production: the per-category rounding is what failed there (20261233800000).
+  if r -> 'spending' -> 'top' -> 0 <> '{"category":"أكل","amount":100.00}'::jsonb then raise exception 'top: %', r -> 'spending'; end if;
   if r::text like '%999%' or r::text like '%مرتب%' then raise exception 'income leaked'; end if;
   if r -> 'spending' ? 'transactions' then raise exception 'no transactions'; end if;
   -- حمزة: ولي أمره: مخزن + دوا بالموافقة التلقائية، من غير أي صرف (ولا حتى «محتاج موافقة»)

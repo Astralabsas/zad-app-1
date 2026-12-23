@@ -12,7 +12,7 @@ create table public.zad_pharmacy_doses (
   id uuid primary key default gen_random_uuid(), user_id uuid not null, item_id uuid not null references public.zad_pharmacy_items(id) on delete cascade,
   scheduled_at timestamptz, taken_at timestamptz, status text not null, units numeric not null default 1, created_at timestamptz not null default now());
 create table public.zad_transactions (
-  id uuid primary key default gen_random_uuid(), user_id uuid not null, amount numeric not null, txn_kind text not null default 'expense',
+  id uuid primary key default gen_random_uuid(), user_id uuid not null, amount double precision not null, txn_kind text not null default 'expense',
   category text, created_at timestamptz not null default now());
 create table public.zad_family_shares (
   id uuid primary key default gen_random_uuid(), family_id uuid not null, owner_id uuid not null, viewer_id uuid not null,
