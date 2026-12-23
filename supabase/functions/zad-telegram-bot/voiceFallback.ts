@@ -4,12 +4,13 @@
 import { type AzureSpeechConfig, requestAzureVoice } from "../_shared/azureVoice.ts";
 import type { BudgetGuardResult } from "../_shared/budgetGuard.ts";
 import { groqSaudiPcm } from "../_shared/groqVoice.ts";
-import { type ChainStep, runVoiceChain, type VoiceBudgetGuard, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
+import { accountRefused, type ChainStep, runVoiceChain, type VoiceBudgetGuard, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
 import { countryCode, voiceNameFor, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 import { cutSpokenTail, TELEGRAM_TAIL_CHECK } from "../_shared/ttsTail.ts";
 import { synthesizeAlertPcm } from "./voiceAlert.ts";
 
-export type VoiceVia = "gemini" | "azure" | "groq" | "none" | "not_entitled";
+/** "free_down": the account may not use the paid voice, and the free one refused. "none": the paid voice itself fell. */
+export type VoiceVia = "gemini" | "azure" | "groq" | "none" | "not_entitled" | "free_down";
 
 /** PCM 24kHz خام — نفس فورمات Gemini، فـpcmToMp3 بيشتغل على الاتنين من غير تعديل. */
 export async function synthesizeVoiceWithFallback(
@@ -21,8 +22,9 @@ export async function synthesizeVoiceWithFallback(
   store: VoiceChainStore | null = null,
   groqKey: string | readonly string[] = "",
   budgetGuard: VoiceBudgetGuard | null = null,
-): Promise<{ pcm: Uint8Array | null; via: VoiceVia }> {
+): Promise<{ pcm: Uint8Array | null; via: VoiceVia; why?: string }> {
   const steps: ChainStep<Uint8Array>[] = [];
+  let freeWhy = "";
   if (geminiKeys.length) {
     steps.push({
       id: "gemini_paid",
@@ -40,12 +42,16 @@ export async function synthesizeVoiceWithFallback(
     const groq: ChainStep<Uint8Array> = {
       id: "groq_saudi",
       run: async () => {
+        freeWhy = "no_answer"; // what is left if the call throws (timeout)
         let res = await groqSaudiPcm(text, style.voice ?? "female", groqKeys[0], fetcher);
         for (const key of groqKeys.slice(1)) {
-          if (res.ok || ![401, 403, 429].includes(res.status ?? 0)) break;
+          if (res.ok || !(res.status === 429 || accountRefused(res))) break;
           res = await groqSaudiPcm(text, style.voice ?? "female", key, fetcher);
         }
-        if (!res.ok) return res;
+        if (!res.ok) {
+          freeWhy = res.error ?? `http_${res.status}`;
+          return res;
+        }
         return { ok: true, value: await cutSpokenTail(new Uint8Array(res.value), text, undefined, fetcher, undefined, TELEGRAM_TAIL_CHECK) };
       },
     };
@@ -63,6 +69,7 @@ export async function synthesizeVoiceWithFallback(
         if (!res.ok) {
           console.error(`[voiceAlert] Azure fallback failed: ${res.status}`);
           await res.body?.cancel();
+          freeWhy = `azure_${res.status}`;
           return { ok: false, status: res.status, retryAfterSec: Number(res.headers.get("Retry-After")) || undefined };
         }
         const pcm = new Uint8Array(await res.arrayBuffer());
@@ -74,6 +81,7 @@ export async function synthesizeVoiceWithFallback(
   let needsAd = false;
   const guard = budgetGuard && { ...budgetGuard, onDenied: (id: string, r: BudgetGuardResult) => { needsAd = r.reason === "rewarded_ad_required"; budgetGuard.onDenied?.(id, r); } };
   const hit = await runVoiceChain(steps, store, Date.now, guard);
-  if (!hit && needsAd && steps.length === 1) return { pcm: null, via: "not_entitled" };
+  // نايم أو مش موجود = freeWhy فاضي: مفيش عطل جديد يتقال.
+  if (!hit && needsAd) return freeWhy ? { pcm: null, via: "free_down", why: freeWhy } : { pcm: null, via: "not_entitled" };
   return hit ? { pcm: hit.value, via: hit.id === "azure" ? "azure" : hit.id === "groq_saudi" ? "groq" : "gemini" } : { pcm: null, via: "none" };
 }

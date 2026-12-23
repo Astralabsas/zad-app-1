@@ -70,8 +70,9 @@ function stoppedFor(since: string | null | undefined, nowMs: number): string {
 
 export function decideOpsAlert(input: {
   crons?: CronJobRow[]; queueFailures?: FailedQueueJob[]; killSwitches?: KillSwitch[];
-  /** آخر مرة صوت تليجرام وقع من Gemini (zad_admin_alert_log kind='voice_fallback'): via=azure اتنقذ، none اتفقد. */
-  voiceFallback?: { at: string; via: "azure" | "none" } | null;
+  /** آخر عطل صوت في تليجرام (zad_admin_alert_log kind='voice_fallback'): via=azure اتنقذ، free_down الصوت المجاني رافض
+   *  (why = سببه)، وأي حاجة تانية Gemini وقع والفويس اتفقد. */
+  voiceFallback?: { at: string; via?: string; why?: string } | null;
   alertLog?: AlertLogRow[];
   http?: HttpCalls | null;
   budget?: BudgetStatus | null;
@@ -140,6 +141,9 @@ export function decideOpsAlert(input: {
     kinds.add("voice_fallback");
     issues.push(vf.via === "azure"
       ? "صوت Gemini وقع في تليجرام، والفويس اتبعت من Azure"
+      : vf.via === "free_down"
+      ? `الصوت المجاني (Groq) مش شغال (${clip(vf.why, 60)})، فالحسابات المجانية بيوصلها نص من غير صوت.` +
+        (vf.why === "model_terms_required" ? " الحل: افتح console.groq.com ووافق على شروط موديل الصوت orpheus-arabic-saudi" : "")
       : "صوت Gemini وقع في تليجرام ومفيش احتياطي اشتغل، الفويس اتبعت نص بس");
   }
   for (const c of input.crons ?? []) {
