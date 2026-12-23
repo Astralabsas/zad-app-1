@@ -17279,5 +17279,254 @@
   "camSumNone": "لا تغييرات",
   "camSumOffline": "الأصناف هتدخل المخزن أول ما النت يرجع",
   "camReceiptName": "فاتورة",
-  "camPharmacyName": "صيدلية"
+  "camPharmacyName": "صيدلية",
+  "apptDoneOnce": "سجلت المرة دي، والميعاد لسه متكرر.",
+  "apptForWho": "لـ{name}",
+  "@apptForWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apptCancelOne": "إلغاء الميعاد",
+  "apptNewTitle": "ميعاد جديد",
+  "apptLoadFailedTitle": "مقدرناش نجيب مواعيدك دلوقتي",
+  "apptLoadFailedBody": "اتأكد من النت وجرّب تاني.",
+  "apptEmptyTitle": "مفيش مواعيد جاية",
+  "apptEmptyBody": "سجّل ميعاد أو مشوار، أو قولها لزاد بصوتك — وهي هتفكّرك قبلها.",
+  "apptZadReminders": "تذكيرات زاد",
+  "apptSayTitle": "قولها لزاد وهي تسجّل وتفكّرك",
+  "apptSayExample": "«فكّريني بكرة الساعة ٥ أروح البنك» — وهتفكّرك بصوتها قبلها",
+  "apptMyPlaces": "أماكني: تذكيرات لما توصل مكان، وخروجاتك",
+  "apptMoneyDues": "التزاماتك المالية (إيجار، أقساط، فواتير)",
+  "apptDoneTooltip": "خلص",
+  "apptPastCount": "اللي فات ({count})",
+  "@apptPastCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTitleField": "الميعاد",
+  "apptPlaceField": "المكان (اختياري)",
+  "apptForField": "لمين؟ (سيبها فاضية لو ليك)",
+  "apptForHint": "ماما، بابا، يوسف…",
+  "apptRemindBefore": "فكّرني قبلها بـ",
+  "apptRemindOnTime": "في وقته",
+  "apptRemindMinutes": "{minutes} دقيقة",
+  "@apptRemindMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTimePassed": "الوقت ده فات — اختار وقت جاي",
+  "apptErrorInvalid": "فيه قيمة مش مقبولة (العنوان من ٢ لـ١٦٠ حرف). راجعها وجرّب تاني.",
+  "apptErrorSession": "الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل الميعاد.",
+  "apptErrorGeneric": "ماتسجلش الميعاد، جرّب تاني.",
+  "apptErrorOffline": "مفيش نت دلوقتي — الميعاد ماتسجلش. اتأكد من النت وجرّب تاني.",
+  "apptGroupToday": "النهارده",
+  "apptGroupTomorrow": "بكرة",
+  "apptGroupWeek": "الأسبوع ده",
+  "apptGroupLater": "بعد كده",
+  "apptGroupPast": "اللي فات",
+  "apptKindWork": "شغل",
+  "apptKindErrand": "مشوار",
+  "apptKindMedical": "دكتور وصحة",
+  "apptKindFamily": "عيلة",
+  "apptKindPersonal": "شخصي",
+  "apptKindOther": "تاني",
+  "apptRepeatHourly": "كل ساعة",
+  "apptRepeatDaily": "كل يوم",
+  "apptRepeatWeekly": "كل أسبوع",
+  "apptRepeatMonthly": "كل شهر",
+  "apptRepeatOnce": "مرة واحدة",
+  "apptClashTwo": "{first} و{second}",
+  "@apptClashTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "apptClashWarning": "في نفس الوقت تقريباً عندك {names} — تقدر تحفظ عادي أو تغيّر الوقت.",
+  "@apptClashWarning": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTitle": "موعد الدواء",
+  "remDoseBody": "حان موعد جرعة {medicine}",
+  "@remDoseBody": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTaken": "أخدتها",
+  "remDoseSnooze": "أجّل",
+  "remChannelTasbih": "زاد — تذكير التسبيح",
+  "remChannelPet": "رفيق زاد",
+  "remChannelSeason": "زاد — المناسبات القادمة",
+  "remChannelDocument": "زاد — المستندات قبل ما تنتهي",
+  "remPetThirsty": "{name} عطشان",
+  "@remPetThirsty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetHungry": "{name} جعان",
+  "@remPetHungry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetThirstyBody": "كوباية مية واحدة ويرجع يلعب — تعالى اسقيه",
+  "remPetHungryBody": "مستنيك تأكّله… وحشته",
+  "remPetCall1": "{name} لسه مستنيك",
+  "@remPetCall1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall1Body": "بطنه بتصوصو من الصبح… لقمة واحدة بس؟",
+  "remPetCall2": "{name} بيسأل عليك",
+  "@remPetCall2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall2Body": "قاعد جنب الطبق فاضي — تعالى أكّله وأسقيه",
+  "remPetCall3": "{name} زعلان",
+  "@remPetCall3": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall3Body": "بقاله يوم من غير أكل… شكله اتبهدل ومستنيك",
+  "remPetCall4": "{name} وحشته أوي",
+  "@remPetCall4": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall4Body": "مش راضي يلعب من غيرك — دقيقة واحدة ترجّعه مبسوط",
+  "remPetCall5": "{name} تعبان من الجوع",
+  "@remPetCall5": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall5Body": "يومين من غير أكل ولا مية… هو لسه مستنيك",
+  "remPetCall6": "{name} قاعد لوحده",
+  "@remPetCall6": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall6Body": "كل يوم بيبص على الباب — تعالى طمّنه",
+  "remNap1": "{name} نام مستنيك",
+  "@remNap1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap1Body": "بقالك يومين مش هنا — ارجع صحّيه، ومعاه بذور هدية رجوعك",
+  "remNap2": "{name} لسه نايم…",
+  "@remNap2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap2Body": "سجّل مصروف واحد بس وهيصحى فرحان، والسلسلة تبدأ من جديد",
+  "remTasbihTitle": "وقت التسبيح",
+  "remTasbihBody": "شجرتك مستنياك — سبّح شوية ونمّيها",
+  "remSeasonRamadan": "رمضان",
+  "remSeasonFitr": "عيد الفطر",
+  "remSeasonAdha": "عيد الأضحى",
+  "remSeasonSchool": "العودة للمدارس",
+  "remSeasonTitle": "{name} قريباً",
+  "@remSeasonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remSeasonBody": "استعد لمصاريف {name} — ابدأ التوفير الآن",
+  "@remSeasonBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocOwned": "{title} بتاع {holder}",
+  "@remDocOwned": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "holder": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocToday": "{document} بينتهي النهارده",
+  "@remDocToday": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocInDays": "{document} بينتهي بعد {days} يوم",
+  "@remDocInDays": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remDocPassportBody": "دول كتير بتطلب الجواز صالح ٦ شهور للسفر — لو فيه سفر، جدّده بدري.",
+  "remDocBody": "آخر يوم {date} — ابدأ التجديد بدري.",
+  "@remDocBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

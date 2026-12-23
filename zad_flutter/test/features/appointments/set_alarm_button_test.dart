@@ -28,13 +28,12 @@ void main() {
   for (final answer in <bool>[true, false]) {
     testWidgets('the clock answers $answer', (tester) async {
       final calls = <MethodCall>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        _channel,
-        (call) async {
-          calls.add(call);
-          return answer;
-        },
-      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_channel, (
+        call,
+      ) async {
+        calls.add(call);
+        return answer;
+      });
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           _channel,

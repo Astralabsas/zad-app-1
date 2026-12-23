@@ -47,9 +47,7 @@ void main() {
     ran = <String>[];
     final provider = Provider<LocalReminders>((ref) => _Offline(ref, ran));
     final container = ProviderContainer(
-      overrides: [
-        pharmacyRepositoryProvider.overrideWithValue(_NoMedicines()),
-      ],
+      overrides: [pharmacyRepositoryProvider.overrideWithValue(_NoMedicines())],
     );
     addTearDown(container.dispose);
     reminders = container.read(provider);

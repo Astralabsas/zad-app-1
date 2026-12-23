@@ -6097,5 +6097,254 @@
   "camSumNone": "değişiklik yok",
   "camSumOffline": "ürünler internet gelince kilere girecek",
   "camReceiptName": "Fiş",
-  "camPharmacyName": "Eczane"
+  "camPharmacyName": "Eczane",
+  "apptDoneOnce": "Bu seferki kaydedildi; randevu tekrarlanmaya devam ediyor.",
+  "apptForWho": "{name} için",
+  "@apptForWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apptCancelOne": "Randevuyu iptal et",
+  "apptNewTitle": "Yeni randevu",
+  "apptLoadFailedTitle": "Randevuların şu an yüklenemedi",
+  "apptLoadFailedBody": "Bağlantını kontrol edip tekrar dene.",
+  "apptEmptyTitle": "Yaklaşan randevu yok",
+  "apptEmptyBody": "Bir randevu ya da iş ekle veya Zad’a sesli söyle; öncesinde sana hatırlatır.",
+  "apptZadReminders": "Zad hatırlatmaları",
+  "apptSayTitle": "Zad’a söyle, kaydedip hatırlatsın",
+  "apptSayExample": "“Yarın 5’te bankaya gitmeyi hatırlat” de; öncesinde sesli hatırlatır.",
+  "apptMyPlaces": "Yerlerim: bir yere varınca hatırlatmalar ve gezilerin",
+  "apptMoneyDues": "Ödemelerin (kira, taksit, faturalar)",
+  "apptDoneTooltip": "Tamam",
+  "apptPastCount": "Geçmiş ({count})",
+  "@apptPastCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTitleField": "Randevu",
+  "apptPlaceField": "Yer (isteğe bağlı)",
+  "apptForField": "Kimin için? (senin içinse boş bırak)",
+  "apptForHint": "Anne, baba, Yusuf…",
+  "apptRemindBefore": "Öncesinde hatırlat",
+  "apptRemindOnTime": "Tam vaktinde",
+  "apptRemindMinutes": "{minutes} dk",
+  "@apptRemindMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTimePassed": "Bu saat geçti. İleri bir saat seç.",
+  "apptErrorInvalid": "Bir değer kabul edilmedi (başlık 2-160 karakter). Kontrol edip tekrar dene.",
+  "apptErrorSession": "Oturum sona erdi. Çıkıp tekrar giriş yap, sonra randevuyu ekle.",
+  "apptErrorGeneric": "Randevu kaydedilmedi. Tekrar dene.",
+  "apptErrorOffline": "Bağlantı yok, randevu kaydedilmedi. Kontrol edip tekrar dene.",
+  "apptGroupToday": "Bugün",
+  "apptGroupTomorrow": "Yarın",
+  "apptGroupWeek": "Bu hafta",
+  "apptGroupLater": "Daha sonra",
+  "apptGroupPast": "Geçmiş",
+  "apptKindWork": "İş",
+  "apptKindErrand": "Ayak işi",
+  "apptKindMedical": "Doktor ve sağlık",
+  "apptKindFamily": "Aile",
+  "apptKindPersonal": "Kişisel",
+  "apptKindOther": "Diğer",
+  "apptRepeatHourly": "Her saat",
+  "apptRepeatDaily": "Her gün",
+  "apptRepeatWeekly": "Her hafta",
+  "apptRepeatMonthly": "Her ay",
+  "apptRepeatOnce": "Bir kez",
+  "apptClashTwo": "{first} ve {second}",
+  "@apptClashTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "apptClashWarning": "Aynı saatlerde {names} var. Yine de kaydedebilir ya da saati değiştirebilirsin.",
+  "@apptClashWarning": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTitle": "İlaç saati",
+  "remDoseBody": "{medicine} dozunun zamanı",
+  "@remDoseBody": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTaken": "Aldım",
+  "remDoseSnooze": "Ertele",
+  "remChannelTasbih": "Zad: tesbih hatırlatması",
+  "remChannelPet": "Zad yoldaşı",
+  "remChannelSeason": "Zad: yaklaşan özel günler",
+  "remChannelDocument": "Zad: süresi dolacak belgeler",
+  "remPetThirsty": "{name} susadı",
+  "@remPetThirsty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetHungry": "{name} acıktı",
+  "@remPetHungry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetThirstyBody": "Bir bardak suyla yine oynar. Gel su ver.",
+  "remPetHungryBody": "Onu beslemeni bekliyor. Seni özledi.",
+  "remPetCall1": "{name} hâlâ seni bekliyor",
+  "@remPetCall1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall1Body": "Sabahtan beri karnı gurulduyor. Tek bir lokma?",
+  "remPetCall2": "{name} seni soruyor",
+  "@remPetCall2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall2Body": "Boş kabın yanında oturuyor. Gel besle.",
+  "remPetCall3": "{name} üzgün",
+  "@remPetCall3": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall3Body": "Bir gündür yemek yemedi. Bitkin, seni bekliyor.",
+  "remPetCall4": "{name} seni çok özledi",
+  "@remPetCall4": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall4Body": "Sensiz oynamıyor. Bir dakika onu mutlu eder.",
+  "remPetCall5": "{name} açlıktan halsiz",
+  "@remPetCall5": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall5Body": "İki gündür ne yemek ne su. Hâlâ bekliyor.",
+  "remPetCall6": "{name} yapayalnız",
+  "@remPetCall6": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall6Body": "Her gün kapıya bakıyor. Gel içini rahatlat.",
+  "remNap1": "{name} seni beklerken uyudu",
+  "@remNap1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap1Body": "İki gündür yoksun. Gel uyandır; dönüş hediyesi tohumların hazır.",
+  "remNap2": "{name} hâlâ uyuyor",
+  "@remNap2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap2Body": "Tek bir harcama kaydet, mutlu uyansın; serin yeniden başlasın.",
+  "remTasbihTitle": "Tesbih vakti",
+  "remTasbihBody": "Ağacın seni bekliyor. Biraz tesbih çek, büyüsün.",
+  "remSeasonRamadan": "Ramazan",
+  "remSeasonFitr": "Ramazan Bayramı",
+  "remSeasonAdha": "Kurban Bayramı",
+  "remSeasonSchool": "Okula dönüş",
+  "remSeasonTitle": "{name} yaklaşıyor",
+  "@remSeasonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remSeasonBody": "{name} masraflarına hazırlan. Şimdiden biriktir.",
+  "@remSeasonBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocOwned": "{holder}: {title}",
+  "@remDocOwned": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "holder": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocToday": "{document} bugün sona eriyor",
+  "@remDocToday": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocInDays": "{document} {days} gün sonra sona eriyor",
+  "@remDocInDays": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remDocPassportBody": "Birçok ülke pasaportta 6 ay geçerlilik ister. Seyahat varsa erken yenile.",
+  "remDocBody": "Son gün {date}. Yenilemeye erken başla.",
+  "@remDocBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

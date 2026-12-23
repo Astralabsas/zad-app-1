@@ -8117,5 +8117,254 @@
   "camSumNone": "no changes",
   "camSumOffline": "the items go into the pantry once you are back online",
   "camReceiptName": "Receipt",
-  "camPharmacyName": "Pharmacy"
+  "camPharmacyName": "Pharmacy",
+  "apptDoneOnce": "Recorded this time; the appointment still repeats.",
+  "apptForWho": "for {name}",
+  "@apptForWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apptCancelOne": "Cancel appointment",
+  "apptNewTitle": "New appointment",
+  "apptLoadFailedTitle": "We could not load your appointments",
+  "apptLoadFailedBody": "Check your connection and try again.",
+  "apptEmptyTitle": "No upcoming appointments",
+  "apptEmptyBody": "Add an appointment or errand, or tell Zad by voice, and it will remind you before.",
+  "apptZadReminders": "Zad reminders",
+  "apptSayTitle": "Tell Zad and it will record it and remind you",
+  "apptSayExample": "“Remind me tomorrow at 5 to go to the bank”, and it reminds you aloud before.",
+  "apptMyPlaces": "My places: reminders when you arrive, and your outings",
+  "apptMoneyDues": "Your payments due (rent, instalments, bills)",
+  "apptDoneTooltip": "Done",
+  "apptPastCount": "Past ({count})",
+  "@apptPastCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTitleField": "Appointment",
+  "apptPlaceField": "Place (optional)",
+  "apptForField": "For whom? (leave empty if for you)",
+  "apptForHint": "Mum, Dad, Youssef…",
+  "apptRemindBefore": "Remind me before",
+  "apptRemindOnTime": "On time",
+  "apptRemindMinutes": "{minutes} min",
+  "@apptRemindMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTimePassed": "That time has passed. Pick a later one.",
+  "apptErrorInvalid": "A value is not accepted (the title is 2 to 160 characters). Check it and try again.",
+  "apptErrorSession": "Your session ended. Sign out, sign in again, then add the appointment.",
+  "apptErrorGeneric": "The appointment was not saved. Try again.",
+  "apptErrorOffline": "No connection, so the appointment was not saved. Check it and try again.",
+  "apptGroupToday": "Today",
+  "apptGroupTomorrow": "Tomorrow",
+  "apptGroupWeek": "This week",
+  "apptGroupLater": "Later",
+  "apptGroupPast": "Past",
+  "apptKindWork": "Work",
+  "apptKindErrand": "Errand",
+  "apptKindMedical": "Doctor and health",
+  "apptKindFamily": "Family",
+  "apptKindPersonal": "Personal",
+  "apptKindOther": "Other",
+  "apptRepeatHourly": "Every hour",
+  "apptRepeatDaily": "Every day",
+  "apptRepeatWeekly": "Every week",
+  "apptRepeatMonthly": "Every month",
+  "apptRepeatOnce": "Once",
+  "apptClashTwo": "{first} and {second}",
+  "@apptClashTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "apptClashWarning": "Around the same time you have {names}. You can save anyway or change the time.",
+  "@apptClashWarning": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTitle": "Medicine time",
+  "remDoseBody": "Time for your {medicine} dose",
+  "@remDoseBody": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTaken": "Taken",
+  "remDoseSnooze": "Snooze",
+  "remChannelTasbih": "Zad: tasbih reminder",
+  "remChannelPet": "Zad companion",
+  "remChannelSeason": "Zad: upcoming occasions",
+  "remChannelDocument": "Zad: documents before they expire",
+  "remPetThirsty": "{name} is thirsty",
+  "@remPetThirsty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetHungry": "{name} is hungry",
+  "@remPetHungry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetThirstyBody": "One glass of water and he plays again. Come give him a drink.",
+  "remPetHungryBody": "Waiting for you to feed him. He misses you.",
+  "remPetCall1": "{name} is still waiting",
+  "@remPetCall1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall1Body": "His tummy has rumbled since morning. Just one bite?",
+  "remPetCall2": "{name} is asking for you",
+  "@remPetCall2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall2Body": "He is sitting by an empty bowl. Come feed him.",
+  "remPetCall3": "{name} is sad",
+  "@remPetCall3": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall3Body": "A day without food. He looks worn out and is waiting.",
+  "remPetCall4": "{name} misses you a lot",
+  "@remPetCall4": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall4Body": "He will not play without you. One minute makes him happy.",
+  "remPetCall5": "{name} is weak with hunger",
+  "@remPetCall5": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall5Body": "Two days without food or water. He is still waiting.",
+  "remPetCall6": "{name} is all alone",
+  "@remPetCall6": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall6Body": "Every day he watches the door. Come reassure him.",
+  "remNap1": "{name} fell asleep waiting",
+  "@remNap1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap1Body": "You have been away two days. Come wake him; he has seeds waiting as a welcome.",
+  "remNap2": "{name} is still asleep",
+  "@remNap2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap2Body": "Log one expense and he wakes up happy, and your streak starts again.",
+  "remTasbihTitle": "Time for tasbih",
+  "remTasbihBody": "Your tree is waiting. Say some tasbih and grow it.",
+  "remSeasonRamadan": "Ramadan",
+  "remSeasonFitr": "Eid al-Fitr",
+  "remSeasonAdha": "Eid al-Adha",
+  "remSeasonSchool": "Back to school",
+  "remSeasonTitle": "{name} is coming",
+  "@remSeasonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remSeasonBody": "Get ready for {name} costs. Start saving now.",
+  "@remSeasonBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocOwned": "{holder}: {title}",
+  "@remDocOwned": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "holder": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocToday": "{document} expires today",
+  "@remDocToday": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocInDays": "{document} expires in {days} days",
+  "@remDocInDays": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remDocPassportBody": "Many countries require six months of passport validity. If you plan to travel, renew early.",
+  "remDocBody": "Last day {date}. Start renewing early.",
+  "@remDocBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
