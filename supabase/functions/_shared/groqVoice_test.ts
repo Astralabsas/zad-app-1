@@ -80,3 +80,12 @@ Deno.test("telegram chain: Saudi first, no key = no Groq call", async () => {
   await synthesizeVoiceWithFallback("مرحبا", ["g"], azure, n.f, { country: "SA" }, null, "");
   assert(!n.seen.includes("api.groq.com"));
 });
+
+Deno.test("a hanging Groq request is dropped so the chain can go on", async () => {
+  const hang = ((_u: string, init?: RequestInit) =>
+    new Promise((_, no) => init?.signal?.addEventListener("abort", () => no(init.signal!.reason)))) as unknown as typeof fetch;
+  const alive = setInterval(() => {}, 1000);
+  const name = await groqSaudiPcm("مرحبا", "female", "k", hang, 20).catch((e) => (e as Error).name);
+  clearInterval(alive);
+  assertEquals(name, "TimeoutError");
+});

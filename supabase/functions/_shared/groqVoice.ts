@@ -8,6 +8,8 @@ export const GROQ_MAX_CHARS = 200;
 /** shortcut: long text skips Groq (Azure speaks it) instead of paying for many sequential calls; raise if replies need it. */
 export const GROQ_MAX_CHUNKS = 4;
 const RATE = 24000;
+/** The whole call: Saudi accounts hear Groq first, so a hanging request must hand over to Gemini. */
+const TIMEOUT_MS = 6_000;
 
 export function splitForGroq(text: string): string[] {
   const out: string[] = [];
@@ -45,15 +47,18 @@ export async function groqSaudiPcm(
   gender: "female" | "male",
   key: string,
   fetcher: typeof fetch = fetch,
+  timeoutMs = TIMEOUT_MS,
 ): Promise<StepResult<Uint8Array>> {
   const chunks = splitForGroq(text);
   if (!chunks.length || chunks.length > GROQ_MAX_CHUNKS) return { ok: false, status: null, error: "text_length" };
   const parts: Uint8Array[] = [];
+  const signal = AbortSignal.timeout(timeoutMs);
   for (const input of chunks) {
     const res = await fetcher("https://api.groq.com/openai/v1/audio/speech", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ model: GROQ_TTS_MODEL, input, voice: gender === "male" ? "abdullah" : "noura", response_format: "wav", sample_rate: RATE }),
+      signal,
     });
     if (!res.ok) {
       await res.body?.cancel();
