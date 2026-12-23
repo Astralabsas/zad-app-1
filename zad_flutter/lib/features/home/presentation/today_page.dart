@@ -90,6 +90,7 @@ import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/domain/today_view.dart';
 import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
 import 'package:zad/shared/worlds/presentation/house_home_strips.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// The page.
 class TodayPage extends ConsumerWidget {
@@ -431,10 +432,20 @@ class HomeNowCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = homeNowItem(
-      homeTodayItems(context, ref),
-      leadKind: ref.watch(homeLeadProvider)?.kind,
-    );
+    final lead = ref.watch(homeLeadProvider);
+    // No other card on the page carries an appointment.
+    final item = lead?.kind == 'appointment'
+        ? HomeTodayItem(
+            world: ZadWorld.appt,
+            art: ZadIconArt.calendar,
+            title: context.l10n.drawerAppointments,
+            // The server's line is Arabic only.
+            line: Localizations.localeOf(context).languageCode == 'ar'
+                ? lead!.why
+                : '',
+            onTap: () => ZadScreens.showAppointmentsScreen(context),
+          )
+        : homeNowItem(homeTodayItems(context, ref), leadKind: lead?.kind);
     if (item == null) return const SizedBox.shrink();
     return ZadCard(
       key: const ValueKey<String>('home-now'),
@@ -603,7 +614,7 @@ class _Figure extends StatelessWidget {
 }
 
 /// The server's ranking of what to show first, each card with its «ليه» line.
-/// Dose and appointment are already on [HomeNowCard] and the today card.
+/// Dose and appointment are drawn by [HomeNowCard].
 class TodayRanked extends ConsumerWidget {
   /// Creates the section.
   const new({

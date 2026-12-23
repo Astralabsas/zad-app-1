@@ -112,6 +112,32 @@ void main() {
 
   Finder room(String id) => find.byKey(ValueKey<String>('house-room-$id'));
 
+  for (final arabic in <bool>[true, false]) {
+    testWidgets('an appointment that leads is on the now card (ar: $arabic)', (
+      tester,
+    ) async {
+      var opened = 0;
+      ZadScreens.showAppointmentsScreen = (_) async => opened++;
+      await pump(
+        tester,
+        locale: Locale(arabic ? 'ar' : 'en'),
+        today: const <TodayCard>[
+          TodayCard(kind: 'appointment', why: 'عندك ميعاد خلال ٢٤ ساعة: دكتور'),
+        ],
+      );
+      await tester.pump();
+      final card = find.byKey(const ValueKey<String>('home-now'));
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.textContaining('دكتور')),
+        arabic ? findsOneWidget : findsNothing,
+      );
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      expect(opened, 1);
+    });
+  }
+
   for (final width in <double>[320, 412]) {
     testWidgets('every room opens its place at ${width.toInt()} wide', (
       tester,
