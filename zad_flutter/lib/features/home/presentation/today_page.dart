@@ -19,6 +19,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/application/home_lead.dart';
 import 'package:zad/features/home/data/rescue_plan_remote.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
 import 'package:zad/features/home/presentation/bank_listening_pill.dart';
@@ -430,7 +431,10 @@ class HomeNowCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = homeNowItem(homeTodayItems(context, ref));
+    final item = homeNowItem(
+      homeTodayItems(context, ref),
+      leadKind: ref.watch(homeLeadProvider)?.kind,
+    );
     if (item == null) return const SizedBox.shrink();
     return ZadCard(
       key: const ValueKey<String>('home-now'),

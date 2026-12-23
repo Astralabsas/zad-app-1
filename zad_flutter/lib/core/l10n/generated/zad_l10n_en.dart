@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'zad_l10n.dart';
 
 // ignore_for_file: type=lint
@@ -10,8 +9,7 @@ class ZadL10nEn extends ZadL10n {
   ZadL10nEn([String locale = 'en']) : super(locale);
 
   @override
-  String get purchaseOtherAccount =>
-      'A Google Play purchase was made from another Zad account. Sign in with the account you paid from to activate it.';
+  String get purchaseOtherAccount => 'A Google Play purchase was made from another Zad account. Sign in with the account you paid from to activate it.';
 
   @override
   String get appTitle => 'Zad';
@@ -35,15 +33,13 @@ class ZadL10nEn extends ZadL10n {
   String get languageEnglish => 'English';
 
   @override
-  String get languageEnglishPreview =>
-      'English is still being translated — many screens stay in Arabic until it is done.';
+  String get languageEnglishPreview => 'English is still being translated — many screens stay in Arabic until it is done.';
 
   @override
   String get languageTurkish => 'Türkçe';
 
   @override
-  String get languageTurkishPreview =>
-      'Turkish is still new — many screens stay in Arabic until it is done.';
+  String get languageTurkishPreview => 'Turkish is still new — many screens stay in Arabic until it is done.';
 
   @override
   String get authTagline => 'Smart running for a calm home';
@@ -79,8 +75,7 @@ class ZadL10nEn extends ZadL10n {
   String get authResetTitle => 'Reset password';
 
   @override
-  String get authResetBody =>
-      'Enter your email. We\'ll send you a link to reset your password.';
+  String get authResetBody => 'Enter your email. We\'ll send you a link to reset your password.';
 
   @override
   String get authResetSent => 'Link sent!';
@@ -146,8 +141,7 @@ class ZadL10nEn extends ZadL10n {
   String get authSignOutTitle => 'Sign out?';
 
   @override
-  String get authSignOutBody =>
-      'You\'ll need to sign in again to reach your accounts.';
+  String get authSignOutBody => 'You\'ll need to sign in again to reach your accounts.';
 
   @override
   String get commonWait => 'Wait';
@@ -162,23 +156,19 @@ class ZadL10nEn extends ZadL10n {
   String get authErrorInvalidCredentials => 'The email or password is wrong.';
 
   @override
-  String get authErrorEmailTaken =>
-      'This email already has an account. Try signing in with it, or reset the password.';
+  String get authErrorEmailTaken => 'This email already has an account. Try signing in with it, or reset the password.';
 
   @override
-  String get authErrorWeakPassword =>
-      'The password is too short — use at least 6 characters.';
+  String get authErrorWeakPassword => 'The password is too short — use at least 6 characters.';
 
   @override
   String get authErrorInvalidEmail => 'This email doesn\'t look right.';
 
   @override
-  String get authErrorEmailNotConfirmed =>
-      'You still need to confirm your email. Check your inbox for the link we sent.';
+  String get authErrorEmailNotConfirmed => 'You still need to confirm your email. Check your inbox for the link we sent.';
 
   @override
-  String get authErrorRateLimited =>
-      'Too many tries in a short time. Wait a little and try again.';
+  String get authErrorRateLimited => 'Too many tries in a short time. Wait a little and try again.';
 
   @override
   String get authErrorSignupDisabled => 'Sign-up is closed right now.';
@@ -187,12 +177,10 @@ class ZadL10nEn extends ZadL10n {
   String get authErrorUserBanned => 'This account is suspended.';
 
   @override
-  String get authErrorOffline =>
-      'No internet connection — signing in needs one.';
+  String get authErrorOffline => 'No internet connection — signing in needs one.';
 
   @override
-  String get authErrorServer =>
-      'The service isn\'t answering right now. Try again in a bit.';
+  String get authErrorServer => 'The service isn\'t answering right now. Try again in a bit.';
 
   @override
   String get authErrorUnknown => 'Something unexpected went wrong. Try again.';
@@ -202,8 +190,7 @@ class ZadL10nEn extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count changes haven\'t reached the server yet. If you sign out now they won\'t be sent. Better to wait until you\'re back online.',
+      other: '$count changes haven\'t reached the server yet. If you sign out now they won\'t be sent. Better to wait until you\'re back online.',
       one: 'One change hasn\'t reached the server yet. If you sign out now it won\'t be sent. Better to wait until you\'re back online.',
     );
     return '$_temp0';
@@ -219,16 +206,13 @@ class ZadL10nEn extends ZadL10n {
   String get paywallBasicPerkNoAds => 'No ads at all';
 
   @override
-  String get paywallBasicPerkAttempts =>
-      '300 attempts a month (about 10 a day)';
+  String get paywallBasicPerkAttempts => '300 attempts a month (about 10 a day)';
 
   @override
-  String get paywallBasicPerkPriority =>
-      'Your place is kept at busy times, and Zad remembers your conversations longer';
+  String get paywallBasicPerkPriority => 'Your place is kept at busy times, and Zad remembers your conversations longer';
 
   @override
-  String get paywallBasicPerkTelegram =>
-      'Photos and voice notes in the Telegram bot';
+  String get paywallBasicPerkTelegram => 'Photos and voice notes in the Telegram bot';
 
   @override
   String get paywallPlusTitle => 'Plus';
@@ -240,12 +224,10 @@ class ZadL10nEn extends ZadL10n {
   String get paywallAllBasicPerks => 'Everything in Basic';
 
   @override
-  String get paywallPlusPerkAttempts =>
-      '1,000 attempts a month (about 33 a day)';
+  String get paywallPlusPerkAttempts => '1,000 attempts a month (about 33 a day)';
 
   @override
-  String get paywallPlusPerkDaily =>
-      'Enough for receipt scans and a deep analysis every day';
+  String get paywallPlusPerkDaily => 'Enough for receipt scans and a deep analysis every day';
 
   @override
   String get paywallFamilyTitle => 'Family';
@@ -254,8 +236,7 @@ class ZadL10nEn extends ZadL10n {
   String get paywallFamilyBadge => 'Biggest allowance';
 
   @override
-  String get paywallFamilyPerkAttempts =>
-      '2,500 attempts a month (about 83 a day)';
+  String get paywallFamilyPerkAttempts => '2,500 attempts a month (about 83 a day)';
 
   @override
   String get paywallFamilyPerkHeavy => 'For whoever leans on Zad most at home';
@@ -264,22 +245,19 @@ class ZadL10nEn extends ZadL10n {
   String get paywallNoPlayTitle => 'Google Play isn\'t available';
 
   @override
-  String get paywallNoPlayBody =>
-      'Subscriptions go through Google Play. If Zad was installed from a file rather than the store, install it from Google Play and subscribe here.';
+  String get paywallNoPlayBody => 'Subscriptions go through Google Play. If Zad was installed from a file rather than the store, install it from Google Play and subscribe here.';
 
   @override
   String get paywallNotOnPlayTitle => 'This plan isn\'t in the store yet';
 
   @override
-  String get paywallNotOnPlayBody =>
-      'This plan isn\'t live on Google Play yet. Try again soon.';
+  String get paywallNotOnPlayBody => 'This plan isn\'t live on Google Play yet. Try again soon.';
 
   @override
   String get paywallFailedTitle => 'We couldn\'t open Google Play';
 
   @override
-  String get paywallFailedBody =>
-      'Something went wrong opening the payment. Check your connection and try again.';
+  String get paywallFailedBody => 'Something went wrong opening the payment. Check your connection and try again.';
 
   @override
   String get commonOk => 'OK';
@@ -291,22 +269,19 @@ class ZadL10nEn extends ZadL10n {
   String get paywallHeadline => 'Choose the Zad plan that fits your family';
 
   @override
-  String get paywallSubhead =>
-      'No ads, more attempts, a place kept at busy times — paid through the official Google Play store.';
+  String get paywallSubhead => 'No ads, more attempts, a place kept at busy times — paid through the official Google Play store.';
 
   @override
   String get paywallSafePayment => 'Safe, secure payment';
 
   @override
-  String get paywallBillingNote =>
-      'Payment and renewal go securely through your Google Play account, and you can cancel any time from the store.';
+  String get paywallBillingNote => 'Payment and renewal go securely through your Google Play account, and you can cancel any time from the store.';
 
   @override
   String get paywallStayFree => 'Or stay on the free plan';
 
   @override
-  String get paywallFreeTerms =>
-      'Every 2 hours: 20 messages, 3 voice questions and 2 images, and logging expenses is always free. A deep analysis costs 3 messages.';
+  String get paywallFreeTerms => 'Every 2 hours: 20 messages, 3 voice questions and 2 images, and logging expenses is always free. A deep analysis costs 3 messages.';
 
   @override
   String get paywallFromPlay => 'From Google Play';
@@ -406,23 +381,19 @@ class ZadL10nEn extends ZadL10n {
   String get authPreparingAccount => 'Getting your account ready…';
 
   @override
-  String get shareTooLarge =>
-      'The file is too big for Zad to read in one go — send a smaller one';
+  String get shareTooLarge => 'The file is too big for Zad to read in one go — send a smaller one';
 
   @override
-  String get shareUnsupported =>
-      'Zad reads text, pictures, PDF and CSV files only';
+  String get shareUnsupported => 'Zad reads text, pictures, PDF and CSV files only';
 
   @override
-  String get shareUnreadable =>
-      'I couldn\'t open what was shared — try sending it again';
+  String get shareUnreadable => 'I couldn\'t open what was shared — try sending it again';
 
   @override
   String get shareWhatImage => 'What is this picture?';
 
   @override
-  String get shareWhatImageHint =>
-      'Zad will read it and show you what it found before saving anything';
+  String get shareWhatImageHint => 'Zad will read it and show you what it found before saving anything';
 
   @override
   String get shareReceipt => 'A shopping receipt';
@@ -512,8 +483,7 @@ class ZadL10nEn extends ZadL10n {
   String get placesOrbitHome => 'Home';
 
   @override
-  String get placesOrbitCaption =>
-      'Closest to home means you go most often, not the real distance.';
+  String get placesOrbitCaption => 'Closest to home means you go most often, not the real distance.';
 
   @override
   String placesHabitVisits(int count) {
@@ -581,20 +551,17 @@ class ZadL10nEn extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count transactions left out of the total — their currency has no exchange rate',
+      other: '$count transactions left out of the total — their currency has no exchange rate',
       one: 'One transaction left out of the total — its currency has no exchange rate',
     );
     return '$_temp0';
   }
 
   @override
-  String get homeBankListening =>
-      'Listening to bank messages and updating your balance';
+  String get homeBankListening => 'Listening to bank messages and updating your balance';
 
   @override
-  String get homeBankStopped =>
-      'Bank message reading needs turning on — tap to fix';
+  String get homeBankStopped => 'Bank message reading needs turning on — tap to fix';
 
   @override
   String get homeBirthday => 'Happy birthday!';
@@ -605,8 +572,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get homeBirthdayWish =>
-      'Zad wishes you a lovely year full of good things and peace of mind.';
+  String get homeBirthdayWish => 'Zad wishes you a lovely year full of good things and peace of mind.';
 
   @override
   String get homeBirthdayThanks => 'Thank you, Zad';
@@ -626,15 +592,13 @@ class ZadL10nEn extends ZadL10n {
   String get homeCloseDay => 'Close your day';
 
   @override
-  String get homeCloseDayHint =>
-      'Ten seconds: did you pay cash for anything today? And your companion gets dinner';
+  String get homeCloseDayHint => 'Ten seconds: did you pay cash for anything today? And your companion gets dinner';
 
   @override
   String get coverageBlind => 'I can\'t see any spending this cycle yet';
 
   @override
-  String get coverageBlindHint =>
-      'Close your day or link your bank so I can see';
+  String get coverageBlindHint => 'Close your day or link your bank so I can see';
 
   @override
   String get coverageFull => 'I can see nearly all your spending';
@@ -648,8 +612,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get coveragePartialHint =>
-      'Close your day or link your bank so I can see more';
+  String get coveragePartialHint => 'Close your day or link your bank so I can see more';
 
   @override
   String get briefTitle => 'Zad\'s brief for today';
@@ -664,8 +627,7 @@ class ZadL10nEn extends ZadL10n {
   String get glanceStockTitle => 'Stock health and shortages';
 
   @override
-  String get glanceStockSubtitle =>
-      'Watching spoilage and what you really need';
+  String get glanceStockSubtitle => 'Watching spoilage and what you really need';
 
   @override
   String get glanceOpenStock => 'Open the pantry →';
@@ -682,8 +644,7 @@ class ZadL10nEn extends ZadL10n {
   String get glanceStockEmpty => 'The pantry is empty';
 
   @override
-  String get glanceStockEmptyHint =>
-      'Photograph a supermarket receipt or add your items, and Zad tells you what\'s running out before you need it';
+  String get glanceStockEmptyHint => 'Photograph a supermarket receipt or add your items, and Zad tells you what\'s running out before you need it';
 
   @override
   String glanceLowCount(int count) {
@@ -744,8 +705,7 @@ class ZadL10nEn extends ZadL10n {
   String get glancePharmacyEmpty => 'The pharmacy is empty';
 
   @override
-  String get glancePharmacyEmptyHint =>
-      'Photograph a medicine strip or add it by hand, and Zad reminds you of doses and warns you before it runs out';
+  String get glancePharmacyEmptyHint => 'Photograph a medicine strip or add it by hand, and Zad reminds you of doses and warns you before it runs out';
 
   @override
   String get glanceNextDose => 'Next dose';
@@ -782,8 +742,7 @@ class ZadL10nEn extends ZadL10n {
   String get glanceSubsEmpty => 'No subscriptions yet';
 
   @override
-  String get glanceSubsEmptyHint =>
-      'Add your monthly subscriptions so Zad counts them in what\'s available and reminds you of renewals';
+  String get glanceSubsEmptyHint => 'Add your monthly subscriptions so Zad counts them in what\'s available and reminds you of renewals';
 
   @override
   String glanceNextRenewal(String title) {
@@ -824,8 +783,7 @@ class ZadL10nEn extends ZadL10n {
   String get activationTitle => 'Set Zad up for your home';
 
   @override
-  String get activationSubtitle =>
-      'Four steps that make the balance, alerts and forecasts useful from day one';
+  String get activationSubtitle => 'Four steps that make the balance, alerts and forecasts useful from day one';
 
   @override
   String activationProgress(int done, int total) {
@@ -836,22 +794,19 @@ class ZadL10nEn extends ZadL10n {
   String get activationBalance => 'Set your starting balance';
 
   @override
-  String get activationBalanceHint =>
-      'Enter what you have now so Zad tracks money in and out accurately';
+  String get activationBalanceHint => 'Enter what you have now so Zad tracks money in and out accurately';
 
   @override
   String get activationBank => 'Turn on bank notification reading';
 
   @override
-  String get activationBankHint =>
-      'Let Zad pick up transactions and show them for you to confirm';
+  String get activationBankHint => 'Let Zad pick up transactions and show them for you to confirm';
 
   @override
   String get activationFirstItem => 'Add your first home item';
 
   @override
-  String get activationFirstItemHint =>
-      'Start with something you buy often so Zad learns how fast you use it';
+  String get activationFirstItemHint => 'Start with something you buy often so Zad learns how fast you use it';
 
   @override
   String get activationGoal => 'Set your home\'s first goal';
@@ -860,8 +815,7 @@ class ZadL10nEn extends ZadL10n {
   String get activationGoalHint => 'Zad follows it with you every week';
 
   @override
-  String get activationAllSet =>
-      'All set! Try telling Zad \"spent 50 on groceries\" by voice or in the Telegram bot — it asks you to confirm and records it.';
+  String get activationAllSet => 'All set! Try telling Zad \"spent 50 on groceries\" by voice or in the Telegram bot — it asks you to confirm and records it.';
 
   @override
   String get commonOpen => 'Open';
@@ -896,8 +850,7 @@ class ZadL10nEn extends ZadL10n {
   String get amazonName => 'Amazon';
 
   @override
-  String get amazonDisclosure =>
-      'Affiliate link — Zad earns a commission at no extra cost to you';
+  String get amazonDisclosure => 'Affiliate link — Zad earns a commission at no extra cost to you';
 
   @override
   String get amazonOut => 'Ran out';
@@ -906,8 +859,7 @@ class ZadL10nEn extends ZadL10n {
   String get shopPhotoCredit => 'Photos provided by Pexels';
 
   @override
-  String get sheinUnsplashCredit =>
-      'Illustrative photos from Unsplash, not the item itself';
+  String get sheinUnsplashCredit => 'Illustrative photos from Unsplash, not the item itself';
 
   @override
   String get amazonLow => 'Running low';
@@ -949,8 +901,7 @@ class ZadL10nEn extends ZadL10n {
   String get homeOffline => 'No internet connection';
 
   @override
-  String get homeOfflineHint =>
-      'Your data is saved on the phone and syncs as soon as you\'re back online';
+  String get homeOfflineHint => 'Your data is saved on the phone and syncs as soon as you\'re back online';
 
   @override
   String get homeTalkToZad => 'Talk to Zad';
@@ -996,8 +947,7 @@ class ZadL10nEn extends ZadL10n {
   String get homePreparing => 'Getting your budget ready';
 
   @override
-  String get homeServerDownHint =>
-      'We\'ll try again on our own. You can pull the screen down now.';
+  String get homeServerDownHint => 'We\'ll try again on our own. You can pull the screen down now.';
 
   @override
   String get homePreparingHint => 'One second and everything will be here.';
@@ -1040,8 +990,7 @@ class ZadL10nEn extends ZadL10n {
   String get commonNotNow => 'Not now';
 
   @override
-  String get quietRestoreFailed =>
-      'I couldn\'t bring the alerts back. Try again.';
+  String get quietRestoreFailed => 'I couldn\'t bring the alerts back. Try again.';
 
   @override
   String get quietRestore => 'Bring the alerts back';
@@ -1129,8 +1078,7 @@ class ZadL10nEn extends ZadL10n {
   String get whoTitle => 'Introduce yourself';
 
   @override
-  String get whoBody =>
-      'Your name, how you\'d like to be addressed, your work and payday — so I talk to you right and remember you.';
+  String get whoBody => 'Your name, how you\'d like to be addressed, your work and payday — so I talk to you right and remember you.';
 
   @override
   String get whoGo => 'Let\'s get acquainted';
@@ -1140,27 +1088,29 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String monthName(String month) {
-    String _temp0 = intl.Intl.selectLogic(month, {
-      'm1': 'January',
-      'm2': 'February',
-      'm3': 'March',
-      'm4': 'April',
-      'm5': 'May',
-      'm6': 'June',
-      'm7': 'July',
-      'm8': 'August',
-      'm9': 'September',
-      'm10': 'October',
-      'm11': 'November',
-      'm12': 'December',
-      'other': '',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      month,
+      {
+        'm1': 'January',
+        'm2': 'February',
+        'm3': 'March',
+        'm4': 'April',
+        'm5': 'May',
+        'm6': 'June',
+        'm7': 'July',
+        'm8': 'August',
+        'm9': 'September',
+        'm10': 'October',
+        'm11': 'November',
+        'm12': 'December',
+        'other': '',
+      },
+    );
     return '$_temp0';
   }
 
   @override
-  String get chatVoiceUnavailable =>
-      'Voice isn\'t available right now — the reply is written in front of you';
+  String get chatVoiceUnavailable => 'Voice isn\'t available right now — the reply is written in front of you';
 
   @override
   String get chatNewTooltip => 'Start a new conversation';
@@ -1169,19 +1119,16 @@ class ZadL10nEn extends ZadL10n {
   String get chatNewTitle => 'Start a new conversation?';
 
   @override
-  String get chatNewBody =>
-      'The conversation so far is cleared from this phone. What Zad has learned about you stays as it is.';
+  String get chatNewBody => 'The conversation so far is cleared from this phone. What Zad has learned about you stays as it is.';
 
   @override
   String get chatClear => 'Clear';
 
   @override
-  String get chatWelcome =>
-      'Welcome! I\'m Zad, your smart family assistant. How can I help you today?\nAsk me about recipes, check your fridge, or add what\'s missing to the shopping list!';
+  String get chatWelcome => 'Welcome! I\'m Zad, your smart family assistant. How can I help you today?\nAsk me about recipes, check your fridge, or add what\'s missing to the shopping list!';
 
   @override
-  String get chatBusy =>
-      'The AI is a bit busy right now Try again in a moment.';
+  String get chatBusy => 'The AI is a bit busy right now Try again in a moment.';
 
   @override
   String get chatUnexpected => 'Something unexpected went wrong.';
@@ -1223,8 +1170,7 @@ class ZadL10nEn extends ZadL10n {
   String get chatReportOther => 'Something else';
 
   @override
-  String get chatReportSent =>
-      'Thanks — we got your report and will review this reply.';
+  String get chatReportSent => 'Thanks — we got your report and will review this reply.';
 
   @override
   String get chatReportFailed => 'The report didn\'t go through — try again';
@@ -1326,12 +1272,10 @@ class ZadL10nEn extends ZadL10n {
   String get chatSend => 'Send';
 
   @override
-  String get voiceTooShort =>
-      'That was a quick tap — press, start talking, then stop.';
+  String get voiceTooShort => 'That was a quick tap — press, start talking, then stop.';
 
   @override
-  String get voiceDenied =>
-      'I need microphone permission. Open the app\'s settings and allow recording.';
+  String get voiceDenied => 'I need microphone permission. Open the app\'s settings and allow recording.';
 
   @override
   String get voiceFailed => 'I couldn\'t turn the speech into text. Try again.';
@@ -1340,15 +1284,13 @@ class ZadL10nEn extends ZadL10n {
   String get subscribePulseTitle => 'Subscribe and keep Zad with you';
 
   @override
-  String get subscribePulseBody =>
-      'No ads, more attempts, and voice without a limit.';
+  String get subscribePulseBody => 'No ads, more attempts, and voice without a limit.';
 
   @override
   String get subscribePulseClose => 'Close';
 
   @override
-  String get voiceOutToday =>
-      'That\'s your voice questions (3 every 2 hours) — they come back on their own, or watch an ad for one more. Type your question, or subscribe to talk to Zad without a limit.';
+  String get voiceOutToday => 'That\'s your voice questions (3 every 2 hours) — they come back on their own, or watch an ad for one more. Type your question, or subscribe to talk to Zad without a limit.';
 
   @override
   String get voiceRecord => 'Record voice';
@@ -1371,8 +1313,7 @@ class ZadL10nEn extends ZadL10n {
   String get intChatTitle => 'Chat with Zad';
 
   @override
-  String get intChatSubtitle =>
-      'Ask about your spending, your pantry, or anything';
+  String get intChatSubtitle => 'Ask about your spending, your pantry, or anything';
 
   @override
   String get intChatHide => 'Hide the chat';
@@ -1402,8 +1343,7 @@ class ZadL10nEn extends ZadL10n {
   String get intChatClear => 'Clear the chat';
 
   @override
-  String get intChatClearBody =>
-      'We\'ll clear every message in the chat with Zad\'s brain. Your money data and pantry aren\'t affected.';
+  String get intChatClearBody => 'We\'ll clear every message in the chat with Zad\'s brain. Your money data and pantry aren\'t affected.';
 
   @override
   String get intChatEmpty => 'Ask Zad anything';
@@ -1450,23 +1390,19 @@ class ZadL10nEn extends ZadL10n {
   String get voiceChipCoffee => 'I spent 50 on coffee';
 
   @override
-  String get voiceSheetDenied =>
-      'Give the app permission to use the microphone';
+  String get voiceSheetDenied => 'Give the app permission to use the microphone';
 
   @override
   String get voiceSheetFailed => 'Something went wrong recognising your voice';
 
   @override
-  String get voiceSheetOutToday =>
-      'That\'s your voice questions — 3 every 2 hours, back on their own';
+  String get voiceSheetOutToday => 'That\'s your voice questions — 3 every 2 hours, back on their own';
 
   @override
-  String get voiceOutOfAttempts =>
-      'You\'re out of attempts — watch an ad and I\'ll transcribe your recording without you repeating it.';
+  String get voiceOutOfAttempts => 'You\'re out of attempts — watch an ad and I\'ll transcribe your recording without you repeating it.';
 
   @override
-  String get voiceSheetOutOfAttempts =>
-      'You\'re out of attempts — watch an ad and I\'ll carry on';
+  String get voiceSheetOutOfAttempts => 'You\'re out of attempts — watch an ad and I\'ll carry on';
 
   @override
   String get voiceSheetTooShort => 'I didn\'t hear anything clear — try again';
@@ -1495,8 +1431,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get voiceWorking =>
-      'Zad\'s brain is thinking and doing what you asked…';
+  String get voiceWorking => 'Zad\'s brain is thinking and doing what you asked…';
 
   @override
   String get voiceListening => 'Zad is listening — take your time';
@@ -1508,8 +1443,7 @@ class ZadL10nEn extends ZadL10n {
   String get voiceHoldToTalk => 'Tap and talk, tap again to send';
 
   @override
-  String get voiceReleaseToReply =>
-      'I\'m listening… let go or tap again to send';
+  String get voiceReleaseToReply => 'I\'m listening… let go or tap again to send';
 
   @override
   String get voicePressToInterrupt => 'Press and talk to interrupt me';
@@ -1544,8 +1478,7 @@ class ZadL10nEn extends ZadL10n {
   String get budgetNoTransactions => 'No transactions yet.';
 
   @override
-  String get budgetNoTransactionsHint =>
-      'Add a transaction or link your bank to track spending automatically';
+  String get budgetNoTransactionsHint => 'Add a transaction or link your bank to track spending automatically';
 
   @override
   String get txEdit => 'Edit transaction';
@@ -1569,8 +1502,7 @@ class ZadL10nEn extends ZadL10n {
   String get financesSetCategory => 'Set a category';
 
   @override
-  String get financesNoCategories =>
-      'You haven\'t set a budget for any category yet. Tap \"Set a category\" so Zad follows each one on its own.';
+  String get financesNoCategories => 'You haven\'t set a budget for any category yet. Tap \"Set a category\" so Zad follows each one on its own.';
 
   @override
   String get financesAvailable => 'Available';
@@ -1620,8 +1552,7 @@ class ZadL10nEn extends ZadL10n {
   String get financesAnalysing => 'Analysing...';
 
   @override
-  String get financesInsightEmpty =>
-      'Not enough data to analyse this category yet.';
+  String get financesInsightEmpty => 'Not enough data to analyse this category yet.';
 
   @override
   String financesPredictedNext(String amount) {
@@ -1632,8 +1563,7 @@ class ZadL10nEn extends ZadL10n {
   String get gateTitle => 'Before we start, how much do you have this month?';
 
   @override
-  String get gateBody =>
-      'Zad doesn\'t make numbers up. This is what \"available\" and \"left\" are worked out from each day, and you can change it any time.';
+  String get gateBody => 'Zad doesn\'t make numbers up. This is what \"available\" and \"left\" are worked out from each day, and you can change it any time.';
 
   @override
   String get gateMarket => 'Country and currency';
@@ -1694,16 +1624,19 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String weekdayName(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      'd1': 'Monday',
-      'd2': 'Tuesday',
-      'd3': 'Wednesday',
-      'd4': 'Thursday',
-      'd5': 'Friday',
-      'd6': 'Saturday',
-      'd7': 'Sunday',
-      'other': '',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'd1': 'Monday',
+        'd2': 'Tuesday',
+        'd3': 'Wednesday',
+        'd4': 'Thursday',
+        'd5': 'Friday',
+        'd6': 'Saturday',
+        'd7': 'Sunday',
+        'other': '',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1749,8 +1682,7 @@ class ZadL10nEn extends ZadL10n {
   String get txDescription => 'Description';
 
   @override
-  String get txForPerson =>
-      'For whom? (leave empty if for you or the whole house)';
+  String get txForPerson => 'For whom? (leave empty if for you or the whole house)';
 
   @override
   String get txForPersonHint => 'Mum, Dad, Youssef…';
@@ -1776,15 +1708,13 @@ class ZadL10nEn extends ZadL10n {
   String get habitTrialDrop => 'Drop it';
 
   @override
-  String get habitTrialStarted =>
-      'Let\'s go. The trial starts today for two weeks, then I\'ll tell you how it went in numbers.';
+  String get habitTrialStarted => 'Let\'s go. The trial starts today for two weeks, then I\'ll tell you how it went in numbers.';
 
   @override
   String get habitTrialDeclined => 'OK, I won\'t suggest it again for a while.';
 
   @override
-  String get habitTrialKept =>
-      'Done. It\'s kept — I\'ll remember it and build on it.';
+  String get habitTrialKept => 'Done. It\'s kept — I\'ll remember it and build on it.';
 
   @override
   String get habitTrialDropped => 'OK, dropped. Thanks for trying.';
@@ -1796,8 +1726,7 @@ class ZadL10nEn extends ZadL10n {
   String get habitTrialGone => 'That trial no longer exists.';
 
   @override
-  String get habitTrialFailed =>
-      'Sorry, I couldn\'t record your answer right now — try again in a bit.';
+  String get habitTrialFailed => 'Sorry, I couldn\'t record your answer right now — try again in a bit.';
 
   @override
   String get learningTitle => 'I\'ve learned';
@@ -1815,8 +1744,7 @@ class ZadL10nEn extends ZadL10n {
   String get learningKept => 'Got it. I\'ll remember that.';
 
   @override
-  String get learningCorrected =>
-      'OK, thanks for correcting me — I won\'t say it again.';
+  String get learningCorrected => 'OK, thanks for correcting me — I won\'t say it again.';
 
   @override
   String get learningAlready => 'OK, your answer was already recorded.';
@@ -1825,8 +1753,7 @@ class ZadL10nEn extends ZadL10n {
   String get learningGone => 'That note no longer exists.';
 
   @override
-  String get learningFailed =>
-      'Sorry, I couldn\'t record your answer right now — try again in a bit.';
+  String get learningFailed => 'Sorry, I couldn\'t record your answer right now — try again in a bit.';
 
   @override
   String get txType => 'Type';
@@ -1900,8 +1827,7 @@ class ZadL10nEn extends ZadL10n {
   String get txPullToRetry => 'Pull the screen down to try again.';
 
   @override
-  String get txNoneHint =>
-      'As soon as you log an expense — or a bank message arrives — you\'ll find it here.';
+  String get txNoneHint => 'As soon as you log an expense — or a bank message arrives — you\'ll find it here.';
 
   @override
   String get dateDayHeader => 'EEEE, d MMMM';
@@ -2138,8 +2064,7 @@ class ZadL10nEn extends ZadL10n {
   String get oblNone => 'No commitments';
 
   @override
-  String get oblNoneHint =>
-      'Fixed instalments and bills show here as soon as they\'re recorded';
+  String get oblNoneHint => 'Fixed instalments and bills show here as soon as they\'re recorded';
 
   @override
   String oblDeleteConfirm(String title) {
@@ -2206,8 +2131,7 @@ class ZadL10nEn extends ZadL10n {
   String get debtNone => 'No debts recorded';
 
   @override
-  String get debtNoneHint =>
-      'Add your debts and we\'ll help you plan the payoff';
+  String get debtNoneHint => 'Add your debts and we\'ll help you plan the payoff';
 
   @override
   String get debtSnowball => 'Snowball (smallest first)';
@@ -2282,12 +2206,10 @@ class ZadL10nEn extends ZadL10n {
   String get dealSearching => 'Searching the web...';
 
   @override
-  String get dealFailed =>
-      'Couldn\'t search right now — try refreshing in a bit';
+  String get dealFailed => 'Couldn\'t search right now — try refreshing in a bit';
 
   @override
-  String get dealFailedHint =>
-      'The search service is busy. Tap refresh again in a bit — and if it keeps happening, check your connection.';
+  String get dealFailedHint => 'The search service is busy. Tap refresh again in a bit — and if it keeps happening, check your connection.';
 
   @override
   String get dealNone => 'No specific results right now';
@@ -2299,15 +2221,13 @@ class ZadL10nEn extends ZadL10n {
   String get goalTitle => 'What\'s your home\'s most important goal right now?';
 
   @override
-  String get goalBody =>
-      'Pick one — Zad follows it with you every week for 3 months, and you can cancel any time.';
+  String get goalBody => 'Pick one — Zad follows it with you every week for 3 months, and you can cancel any time.';
 
   @override
   String get goalSave => 'Save an amount every month';
 
   @override
-  String get goalSaveHint =>
-      'Set the amount, and Zad watches your spending so you reach it';
+  String get goalSaveHint => 'Set the amount, and Zad watches your spending so you reach it';
 
   @override
   String get goalMonthly => 'Monthly amount';
@@ -2316,15 +2236,13 @@ class ZadL10nEn extends ZadL10n {
   String get goalBudget => 'Stay within the month\'s budget';
 
   @override
-  String get goalBudgetHint =>
-      'Zad warns you before spending outruns the budget';
+  String get goalBudgetHint => 'Zad warns you before spending outruns the budget';
 
   @override
   String get goalDebts => 'Pay off my debts';
 
   @override
-  String get goalDebtsHint =>
-      'Zad follows what\'s left and the next instalment with you';
+  String get goalDebtsHint => 'Zad follows what\'s left and the next instalment with you';
 
   @override
   String get goalWaste => 'Waste less food';
@@ -2342,8 +2260,7 @@ class ZadL10nEn extends ZadL10n {
   String get goalWrite => 'Write your goal';
 
   @override
-  String get goalTooMany =>
-      'You have 5 goals running — finish or cancel one first';
+  String get goalTooMany => 'You have 5 goals running — finish or cancel one first';
 
   @override
   String get goalSaveFailed => 'I couldn\'t save the goal — try again';
@@ -2355,8 +2272,7 @@ class ZadL10nEn extends ZadL10n {
   String get heldTitle => 'What I held back, and why';
 
   @override
-  String get heldNone =>
-      'Nothing held back this week — everything worth saying was said.';
+  String get heldNone => 'Nothing held back this week — everything worth saying was said.';
 
   @override
   String get heldFailed => 'I can\'t read what I held back right now.';
@@ -2365,8 +2281,7 @@ class ZadL10nEn extends ZadL10n {
   String get heldLoading => 'Reading…';
 
   @override
-  String get heldAskHint =>
-      'You can ask me «what didn\'t you tell me?» in the chat for the details.';
+  String get heldAskHint => 'You can ask me «what didn\'t you tell me?» in the chat for the details.';
 
   @override
   String heldTimes(int count) {
@@ -2386,15 +2301,13 @@ class ZadL10nEn extends ZadL10n {
   String get heldReasonMuted => 'you asked me to stop this kind for a while';
 
   @override
-  String get heldReasonLearnedQuiet =>
-      'I noticed you rarely act on this kind, so I send it less';
+  String get heldReasonLearnedQuiet => 'I noticed you rarely act on this kind, so I send it less';
 
   @override
   String get heldReasonQuietHours => 'it was your sleeping time';
 
   @override
-  String get heldReasonReplyHour =>
-      'I waited for the hour you usually reply in';
+  String get heldReasonReplyHour => 'I waited for the hour you usually reply in';
 
   @override
   String get heldReasonPacing => 'something had just reached you';
@@ -2511,8 +2424,7 @@ class ZadL10nEn extends ZadL10n {
   String get diagTitle => 'Automation check';
 
   @override
-  String get diagMenuSubtitle =>
-      'Bank notifications and Zad\'s messages — where exactly they stop';
+  String get diagMenuSubtitle => 'Bank notifications and Zad\'s messages — where exactly they stop';
 
   @override
   String get diagRefresh => 'Refresh';
@@ -2521,53 +2433,43 @@ class ZadL10nEn extends ZadL10n {
   String get diagBankTitle => 'What reached the server from bank notifications';
 
   @override
-  String get diagBankNote =>
-      'The last 14 days: every notification the phone sent, and what Zad did with it and why.';
+  String get diagBankNote => 'The last 14 days: every notification the phone sent, and what Zad did with it and why.';
 
   @override
   String get diagReadFailedTitle => 'Couldn\'t read from the server';
 
   @override
-  String get diagReadFailedBody =>
-      'Check your connection and pull down to refresh.';
+  String get diagReadFailedBody => 'Check your connection and pull down to refresh.';
 
   @override
   String get diagBankEmptyTitle => 'No notification reached the server';
 
   @override
-  String get diagBankEmptyBody =>
-      'If you paid by card lately, the break is on the phone — see the section above.';
+  String get diagBankEmptyBody => 'If you paid by card lately, the break is on the phone — see the section above.';
 
   @override
   String get diagNotification => 'Notification';
 
   @override
-  String get diagBankNoAccess =>
-      'Stopped at the first step: notification access is off. Turn it on in the section above.';
+  String get diagBankNoAccess => 'Stopped at the first step: notification access is off. Turn it on in the section above.';
 
   @override
-  String get diagBankNotBound =>
-      'Access is on but the reading service never connected. Turn access off and on again.';
+  String get diagBankNotBound => 'Access is on but the reading service never connected. Turn access off and on again.';
 
   @override
-  String get diagBankSilent =>
-      'The reading service has seen nothing for two days — Android stopped it. Turn access off and on, and take Zad out of battery saving.';
+  String get diagBankSilent => 'The reading service has seen nothing for two days — Android stopped it. Turn access off and on, and take Zad out of battery saving.';
 
   @override
-  String get diagBankStuck =>
-      'Some notifications were read on the phone but not sent yet. Go online and keep Zad open for a minute.';
+  String get diagBankStuck => 'Some notifications were read on the phone but not sent yet. Go online and keep Zad open for a minute.';
 
   @override
-  String get diagBankNothing =>
-      'The phone is working but no bank notification reached the server. If you paid by card, your bank sends from an app we don\'t follow — tell us its name.';
+  String get diagBankNothing => 'The phone is working but no bank notification reached the server. If you paid by card, your bank sends from an app we don\'t follow — tell us its name.';
 
   @override
-  String get diagBankSetAside =>
-      'Notifications reached the server but all were set aside — the reason is next to each one below.';
+  String get diagBankSetAside => 'Notifications reached the server but all were set aside — the reason is next to each one below.';
 
   @override
-  String get diagBankWaiting =>
-      'Some transactions are waiting for you. Confirm them from the notification or the home screen so they are recorded.';
+  String get diagBankWaiting => 'Some transactions are waiting for you. Confirm them from the notification or the home screen so they are recorded.';
 
   @override
   String get diagBankOk => 'Working: notifications arrive and are recorded.';
@@ -2576,8 +2478,7 @@ class ZadL10nEn extends ZadL10n {
   String get diagProTitle => 'Messages Zad starts';
 
   @override
-  String get diagProNote =>
-      'Good morning, doses, appointments, «close your day» — whether they arrived and why.';
+  String get diagProNote => 'Good morning, doses, appointments, «close your day» — whether they arrived and why.';
 
   @override
   String get diagTelegram => 'Telegram';
@@ -2595,27 +2496,22 @@ class ZadL10nEn extends ZadL10n {
   String get diagNotLinked => 'Not linked';
 
   @override
-  String get diagPushOff =>
-      'This phone is not registered for Zad\'s notifications';
+  String get diagPushOff => 'This phone is not registered for Zad\'s notifications';
 
   @override
   String get diagProEmptyTitle => 'Zad started no message in the last 14 days';
 
   @override
-  String get diagProEmptyBody =>
-      'The first good-morning arrives next morning if there is a way to reach you.';
+  String get diagProEmptyBody => 'The first good-morning arrives next morning if there is a way to reach you.';
 
   @override
-  String get diagProNoChannel =>
-      'Zad has no way to reach you: no Telegram linked and this phone isn\'t registered for notifications. Link Telegram in settings, or open the app and allow notifications.';
+  String get diagProNoChannel => 'Zad has no way to reach you: no Telegram linked and this phone isn\'t registered for notifications. Link Telegram in settings, or open the app and allow notifications.';
 
   @override
-  String get diagProNothing =>
-      'The server sent nothing in 14 days. That isn\'t normal — send us a screenshot of this.';
+  String get diagProNothing => 'The server sent nothing in 14 days. That isn\'t normal — send us a screenshot of this.';
 
   @override
-  String get diagProFailing =>
-      'Most messages failed — the reason is next to each one below.';
+  String get diagProFailing => 'Most messages failed — the reason is next to each one below.';
 
   @override
   String get diagProOk => 'Working: Zad starts messages and they reach you.';
@@ -2669,8 +2565,7 @@ class ZadL10nEn extends ZadL10n {
   String get diagIngestNonFinancial => 'Not about money';
 
   @override
-  String get diagIngestUnavailable =>
-      'The brain didn\'t answer and the sender is unknown';
+  String get diagIngestUnavailable => 'The brain didn\'t answer and the sender is unknown';
 
   @override
   String get diagIngestInfo => 'An information message (balance or alert)';
@@ -2679,8 +2574,7 @@ class ZadL10nEn extends ZadL10n {
   String get diagIngestFailedTxn => 'A failed or pending transaction';
 
   @override
-  String get diagIngestMerged =>
-      'The same transaction arrived elsewhere and was merged';
+  String get diagIngestMerged => 'The same transaction arrived elsewhere and was merged';
 
   @override
   String get diagIngestServerError => 'A server error — it will be retried';
@@ -2689,12 +2583,10 @@ class ZadL10nEn extends ZadL10n {
   String get diagIngestReviewing => 'Arrived, still being reviewed';
 
   @override
-  String get diagMomentNoChannel =>
-      'No way to reach you: no Telegram and no app notifications';
+  String get diagMomentNoChannel => 'No way to reach you: no Telegram and no app notifications';
 
   @override
-  String get diagMomentSkipped =>
-      'Postponed or dropped (quiet hours or the daily cap)';
+  String get diagMomentSkipped => 'Postponed or dropped (quiet hours or the daily cap)';
 
   @override
   String get diagMomentSent => 'Delivered';
@@ -2719,8 +2611,7 @@ class ZadL10nEn extends ZadL10n {
   String get introPantryTitle => 'Your pantry';
 
   @override
-  String get introPantryBody =>
-      'Keep track of everything in your kitchen and home';
+  String get introPantryBody => 'Keep track of everything in your kitchen and home';
 
   @override
   String get introFamilyTitle => 'The whole family';
@@ -2732,8 +2623,7 @@ class ZadL10nEn extends ZadL10n {
   String get introAssistantTitle => 'A smart assistant';
 
   @override
-  String get introAssistantBody =>
-      'AI that sees what you need and learns from you';
+  String get introAssistantBody => 'AI that sees what you need and learns from you';
 
   @override
   String get introBudgetTitle => 'A smarter budget';
@@ -2781,8 +2671,7 @@ class ZadL10nEn extends ZadL10n {
   String get scanLineToPharmacy => 'To pharmacy';
 
   @override
-  String get scanPantryWithMedicines =>
-      'What you have goes up, what\'s on the shopping list comes off it, and medicines go to the pharmacy.';
+  String get scanPantryWithMedicines => 'What you have goes up, what\'s on the shopping list comes off it, and medicines go to the pharmacy.';
 
   @override
   String scanBankQuestion(String amount, String merchant) {
@@ -2808,15 +2697,13 @@ class ZadL10nEn extends ZadL10n {
   String get scanModePrompt => 'Paid cash and already deducted it? Choose:';
 
   @override
-  String get scanDeductOnlyDone =>
-      'The expense was recorded and the pantry was left unchanged';
+  String get scanDeductOnlyDone => 'The expense was recorded and the pantry was left unchanged';
 
   @override
   String get scanBankOther => 'Something else (record both)';
 
   @override
-  String get scanBankCashHint =>
-      'That bank record will count as a cash withdrawal, and this receipt comes out of your cash.';
+  String get scanBankCashHint => 'That bank record will count as a cash withdrawal, and this receipt comes out of your cash.';
 
   @override
   String scanDeductQuestion(String amount) {
@@ -2836,8 +2723,7 @@ class ZadL10nEn extends ZadL10n {
   String get dealsFailedTitle => 'Couldn\'t load the deals';
 
   @override
-  String get dealsFailedBody =>
-      'Check your connection and pull down to try again.';
+  String get dealsFailedBody => 'Check your connection and pull down to try again.';
 
   @override
   String get dealsCodesHeader => 'Discount codes';
@@ -2846,8 +2732,7 @@ class ZadL10nEn extends ZadL10n {
   String get dealsStoresHeader => 'Store deals';
 
   @override
-  String get dealsFootnote =>
-      'Deals come from their sources with their dates — a deal may have ended. The Amazon button opens a search in your country\'s store, and Zad earns a small commission from it.';
+  String get dealsFootnote => 'Deals come from their sources with their dates — a deal may have ended. The Amazon button opens a search in your country\'s store, and Zad earns a small commission from it.';
 
   @override
   String get dealsOnAmazon => 'On Amazon';
@@ -2951,8 +2836,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get chefStateEmpty =>
-      'The pantry is empty — add food and I will suggest';
+  String get chefStateEmpty => 'The pantry is empty — add food and I will suggest';
 
   @override
   String get chefStateReady => 'Ready to suggest a dish from your pantry';
@@ -2964,22 +2848,19 @@ class ZadL10nEn extends ZadL10n {
   String get chefError => 'I could not reach Chef Zad. Try again in a moment.';
 
   @override
-  String get chefStale =>
-      'Your pantry has changed since the last suggestions — ask for new ones if you like.';
+  String get chefStale => 'Your pantry has changed since the last suggestions — ask for new ones if you like.';
 
   @override
   String get chefReadyTitle => 'Chef Zad is ready';
 
   @override
-  String get chefReadyBody =>
-      'Tap \"Recipes from my pantry\" and Chef Zad tells you what to cook from what you have, and what is only missing a little.';
+  String get chefReadyBody => 'Tap \"Recipes from my pantry\" and Chef Zad tells you what to cook from what you have, and what is only missing a little.';
 
   @override
   String get chefEmptyTitle => 'The pantry is empty';
 
   @override
-  String get chefEmptyBody =>
-      'Add what you have to the pantry and Chef Zad suggests dishes from it.';
+  String get chefEmptyBody => 'Add what you have to the pantry and Chef Zad suggests dishes from it.';
 
   @override
   String get chefAskCta => 'Recipes from my pantry';
@@ -3040,8 +2921,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get chefNothingToAdd =>
-      'Everything missing is already on the list or in the pantry.';
+  String get chefNothingToAdd => 'Everything missing is already on the list or in the pantry.';
 
   @override
   String get chefRatePrompt => 'Did you like it? Chef Zad remembers.';
@@ -3077,19 +2957,16 @@ class ZadL10nEn extends ZadL10n {
   String get chefDetailSlow => 'Chef Zad is slow to answer — try again';
 
   @override
-  String get chefDetailFailed =>
-      'Sorry, something went wrong loading the recipe';
+  String get chefDetailFailed => 'Sorry, something went wrong loading the recipe';
 
   @override
   String get chefHomeTitle => 'Chef Zad (smart suggestions)';
 
   @override
-  String get chefHomeAllDepleted =>
-      'Your pantry is all used up — put the shortages on the shopping list and I will suggest food.';
+  String get chefHomeAllDepleted => 'Your pantry is all used up — put the shortages on the shopping list and I will suggest food.';
 
   @override
-  String get chefHomePantryEmpty =>
-      'Add items to your pantry so Chef Zad can suggest today\'s dish.';
+  String get chefHomePantryEmpty => 'Add items to your pantry so Chef Zad can suggest today\'s dish.';
 
   @override
   String get chefHomeComplete => 'Complete from your pantry';
@@ -3114,15 +2991,13 @@ class ZadL10nEn extends ZadL10n {
   String get homeDealsSeeAll => 'All deals';
 
   @override
-  String get homeDealsSearching =>
-      'Looking for deals in your stores — tap to see what we found';
+  String get homeDealsSearching => 'Looking for deals in your stores — tap to see what we found';
 
   @override
   String get sheinShop => 'Shop on SHEIN';
 
   @override
-  String get sheinDisclosure =>
-      'Zad earns a commission from SHEIN on purchases through these links, at no extra cost to you.';
+  String get sheinDisclosure => 'Zad earns a commission from SHEIN on purchases through these links, at no extra cost to you.';
 
   @override
   String get homeNearbyTitle => 'Shops near you';
@@ -3131,15 +3006,13 @@ class ZadL10nEn extends ZadL10n {
   String get homeNearbySeeAll => 'My places';
 
   @override
-  String get homeNearbyFind =>
-      'See the supermarkets and pharmacies near you — tap to set your location';
+  String get homeNearbyFind => 'See the supermarkets and pharmacies near you — tap to set your location';
 
   @override
   String get homeDealsOrderOnAmazon => 'Order it on Amazon — fast delivery';
 
   @override
-  String get amazonAssociatesDisclosure =>
-      'As an Amazon Associate, Zad earns from qualifying purchases — at no extra cost to you.';
+  String get amazonAssociatesDisclosure => 'As an Amazon Associate, Zad earns from qualifying purchases — at no extra cost to you.';
 
   @override
   String get homeDealsWhyNeed => 'You\'re out';
@@ -3183,19 +3056,16 @@ class ZadL10nEn extends ZadL10n {
   String get patternTitle => 'Your shopping pattern';
 
   @override
-  String get patternMenuSubtitle =>
-      'Your stores, when you shop, and each item\'s cycle';
+  String get patternMenuSubtitle => 'Your stores, when you shop, and each item\'s cycle';
 
   @override
   String get patternLearningTitle => 'Still learning';
 
   @override
-  String get patternLearningMessage =>
-      'Zad works out your pattern every night from your receipts and spending. Scan a receipt or log a purchase and check back tomorrow.';
+  String get patternLearningMessage => 'Zad works out your pattern every night from your receipts and spending. Scan a receipt or log a purchase and check back tomorrow.';
 
   @override
-  String get patternReadFailed =>
-      'Couldn\'t read your pattern right now. Pull down to try again.';
+  String get patternReadFailed => 'Couldn\'t read your pattern right now. Pull down to try again.';
 
   @override
   String get patternWeekly => 'Your average weekly spending';
@@ -3222,8 +3092,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get patternWhenUnknown =>
-      'I need at least 4 shopping trips to know when you shop';
+  String get patternWhenUnknown => 'I need at least 4 shopping trips to know when you shop';
 
   @override
   String get patternPartMorning => 'in the morning';
@@ -3283,8 +3152,7 @@ class ZadL10nEn extends ZadL10n {
   String get patternEditReset => 'Let Zad decide';
 
   @override
-  String get patternEditNotInPantry =>
-      'This item isn\'t in your pantry right now';
+  String get patternEditNotInPantry => 'This item isn\'t in your pantry right now';
 
   @override
   String patternEditSaved(String item) {
@@ -3292,16 +3160,13 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get homeBankOffBanner =>
-      'Bank message reading needs turning on. Tap here to turn it back on so your balance and spending update by themselves.';
+  String get homeBankOffBanner => 'Bank message reading needs turning on. Tap here to turn it back on so your balance and spending update by themselves.';
 
   @override
-  String get homeBankStalledHint =>
-      'If it is already on: switch it off and on again on the screen that opens.';
+  String get homeBankStalledHint => 'If it is already on: switch it off and on again on the screen that opens.';
 
   @override
-  String get homeLocationOffBanner =>
-      'Your location is off. Turn it on so Zad can match supermarket deals and nearby shops and do its job properly.';
+  String get homeLocationOffBanner => 'Your location is off. Turn it on so Zad can match supermarket deals and nearby shops and do its job properly.';
 
   @override
   String get homeLocationLater => 'Not now';
@@ -3310,8 +3175,7 @@ class ZadL10nEn extends ZadL10n {
   String get channelCardTitle => 'Zad has no way to reach you';
 
   @override
-  String get channelCardBody =>
-      'Notifications are off and Telegram isn\'t linked, so medicine times, bills and budget alerts won\'t reach you. Either one is enough.';
+  String get channelCardBody => 'Notifications are off and Telegram isn\'t linked, so medicine times, bills and budget alerts won\'t reach you. Either one is enough.';
 
   @override
   String get channelCardNotifications => 'Turn on notifications';
@@ -3333,8 +3197,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get briefWhyOverspent =>
-      'This period\'s available money is below zero: the opening balance minus what was spent and the fixed commitments.';
+  String get briefWhyOverspent => 'This period\'s available money is below zero: the opening balance minus what was spent and the fixed commitments.';
 
   @override
   String briefWhyRenewal(String name) {
@@ -3357,8 +3220,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get briefWhyFamily =>
-      'Someone in the family chat said it\'s needed, and Zad picked it up reviewing the chat.';
+  String get briefWhyFamily => 'Someone in the family chat said it\'s needed, and Zad picked it up reviewing the chat.';
 
   @override
   String briefMedicineLow(String name, String days) {
@@ -3374,8 +3236,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get briefBudgetDangerDetail =>
-      'Open money — there\'s still time to catch up';
+  String get briefBudgetDangerDetail => 'Open money — there\'s still time to catch up';
 
   @override
   String briefSeasonRamadan(String days) {
@@ -3401,8 +3262,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get briefWhySeason =>
-      'From the Umm al-Qura calendar in your country\'s time — prices rise before the season.';
+  String get briefWhySeason => 'From the Umm al-Qura calendar in your country\'s time — prices rise before the season.';
 
   @override
   String get accountRestoreTitle => 'Your account is scheduled for deletion';
@@ -3419,8 +3279,7 @@ class ZadL10nEn extends ZadL10n {
   String get accountRestoreYes => 'Restore my account';
 
   @override
-  String get accountRestoreFailed =>
-      'Couldn\'t restore the account right now. Reopen the app and try again.';
+  String get accountRestoreFailed => 'Couldn\'t restore the account right now. Reopen the app and try again.';
 
   @override
   String get settingsCompanionSection => 'Your companion';
@@ -3429,8 +3288,7 @@ class ZadL10nEn extends ZadL10n {
   String get settingsFoodPatternTitle => 'Your home\'s food picture';
 
   @override
-  String get settingsFoodPatternBody =>
-      'At most once a month, Zad describes your home\'s food from recorded purchases and suggests additions. A description of purchases, not medical advice.';
+  String get settingsFoodPatternBody => 'At most once a month, Zad describes your home\'s food from recorded purchases and suggests additions. A description of purchases, not medical advice.';
 
   @override
   String get commuteTitle => 'Learn when I leave and come back';
@@ -3442,8 +3300,7 @@ class ZadL10nEn extends ZadL10n {
   String get commuteConsentTitle => 'Let Zad learn your daily times?';
 
   @override
-  String get commuteConsentBody =>
-      'Zad works out when you usually leave home and return, from your leaving and coming home, so it can fit reminders to your day and reach you at the right time.\n\nThis is worked out on your phone. Only a summary of times and weekdays goes to the server: no coordinates, workplace or route. Nobody in your family sees it. Turning this off erases it from your phone and the server.';
+  String get commuteConsentBody => 'Zad works out when you usually leave home and return, from your leaving and coming home, so it can fit reminders to your day and reach you at the right time.\n\nThis is worked out on your phone. Only a summary of times and weekdays goes to the server: no coordinates, workplace or route. Nobody in your family sees it. Turning this off erases it from your phone and the server.';
 
   @override
   String get commuteConsentAgree => 'I agree';
@@ -3455,15 +3312,13 @@ class ZadL10nEn extends ZadL10n {
   String get settingsPetCallsTitle => 'Zado\'s calls';
 
   @override
-  String get settingsPetCallsBody =>
-      'Zado messages you when it\'s hungry or thirsty, on Telegram and by notification. Turning this off doesn\'t stop the morning greeting or the deals.';
+  String get settingsPetCallsBody => 'Zado messages you when it\'s hungry or thirsty, on Telegram and by notification. Turning this off doesn\'t stop the morning greeting or the deals.';
 
   @override
   String get settingsFourthWallTitle => 'Zado\'s chatter';
 
   @override
-  String get settingsFourthWallBody =>
-      'Zado sometimes comments on taps or on you being away. Turn it off and he stays quiet; everything else works as before.';
+  String get settingsFourthWallBody => 'Zado sometimes comments on taps or on you being away. Turn it off and he stays quiet; everything else works as before.';
 
   @override
   String get homeWidgetSubs => 'Subscriptions';
@@ -3547,8 +3402,7 @@ class ZadL10nEn extends ZadL10n {
   String get shellLanguageShort => 'EN';
 
   @override
-  String get chefHomeTapHint =>
-      'Tap and I\'ll suggest a dish from your pantry.';
+  String get chefHomeTapHint => 'Tap and I\'ll suggest a dish from your pantry.';
 
   @override
   String get chefFullRecipe => 'Full recipe and chef\'s secrets';
@@ -3656,8 +3510,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get brainReportWaits =>
-      'Log 3 expenses and Zad\'s full report is ready';
+  String get brainReportWaits => 'Log 3 expenses and Zad\'s full report is ready';
 
   @override
   String get profileLanguageSubtitle => 'Arabic, English or Türkçe';
@@ -3684,15 +3537,13 @@ class ZadL10nEn extends ZadL10n {
   String get tourVideo => 'Zad in a video';
 
   @override
-  String get tourVideoBody =>
-      'One minute, in Arabic: what Zad does for your home';
+  String get tourVideoBody => 'One minute, in Arabic: what Zad does for your home';
 
   @override
   String get tourVideoFailed => 'The video did not play on this phone';
 
   @override
-  String get profileTourSubtitle =>
-      'A quick walk through every part of the app';
+  String get profileTourSubtitle => 'A quick walk through every part of the app';
 
   @override
   String get tourNext => 'Next';
@@ -3712,43 +3563,37 @@ class ZadL10nEn extends ZadL10n {
   String get tourWelcomeTitle => 'Welcome to Zad';
 
   @override
-  String get tourWelcomeBody =>
-      'In half a minute you\'ll know where everything is.';
+  String get tourWelcomeBody => 'In half a minute you\'ll know where everything is.';
 
   @override
   String get tourHomeTitle => 'Home';
 
   @override
-  String get tourHomeBody =>
-      'Your available money, and what matters most today.';
+  String get tourHomeBody => 'Your available money, and what matters most today.';
 
   @override
   String get tourMoneyTitle => 'My money';
 
   @override
-  String get tourMoneyBody =>
-      'Your budget, spending and monthly commitments, in one place.';
+  String get tourMoneyBody => 'Your budget, spending and monthly commitments, in one place.';
 
   @override
   String get tourMicTitle => 'Talk to Zad';
 
   @override
-  String get tourMicBody =>
-      'Say \"log 50 for coffee\" or ask anything, and Zad answers.';
+  String get tourMicBody => 'Say \"log 50 for coffee\" or ask anything, and Zad answers.';
 
   @override
   String get tourCameraTitle => 'Scan a receipt';
 
   @override
-  String get tourCameraBody =>
-      'Snap a receipt and Zad logs the spending and fills the pantry.';
+  String get tourCameraBody => 'Snap a receipt and Zad logs the spending and fills the pantry.';
 
   @override
   String get tourHouseTitle => 'My home';
 
   @override
-  String get tourHouseBody =>
-      'Pantry, shopping list, pharmacy and the chef\'s recipes.';
+  String get tourHouseBody => 'Pantry, shopping list, pharmacy and the chef\'s recipes.';
 
   @override
   String get tourMoreTitle => 'More';
@@ -3760,8 +3605,7 @@ class ZadL10nEn extends ZadL10n {
   String get tourFamilyTitle => 'My family';
 
   @override
-  String get tourFamilyBody =>
-      'Family members, shared spending and tasks in one place.';
+  String get tourFamilyBody => 'Family members, shared spending and tasks in one place.';
 
   @override
   String get homeQuickRecipes => 'What to cook?';
@@ -3834,8 +3678,7 @@ class ZadL10nEn extends ZadL10n {
   String get tickerError => 'Couldn\'t fetch live prices right now — try again';
 
   @override
-  String get tickerEmpty =>
-      'No live prices for your country yet — tap to refresh';
+  String get tickerEmpty => 'No live prices for your country yet — tap to refresh';
 
   @override
   String get tickerRefresh => 'Refresh prices';
@@ -3879,8 +3722,7 @@ class ZadL10nEn extends ZadL10n {
   String get notifEmptyTitle => 'No notifications right now.';
 
   @override
-  String get notifEmptyBody =>
-      'We\'ll let you know as soon as something needs your attention';
+  String get notifEmptyBody => 'We\'ll let you know as soon as something needs your attention';
 
   @override
   String get notifBankSection => 'Bank transactions waiting for you';
@@ -3947,8 +3789,7 @@ class ZadL10nEn extends ZadL10n {
   String get shopEmptyTitle => 'Nothing missing right now';
 
   @override
-  String get shopEmptyBody =>
-      'Add what you need to the shopping list and it shows up here with its picture';
+  String get shopEmptyBody => 'Add what you need to the shopping list and it shows up here with its picture';
 
   @override
   String get shopFilterEmptyTitle => 'Nothing with this priority';
@@ -4085,8 +3926,7 @@ class ZadL10nEn extends ZadL10n {
   String get pantryEmptyTitle => 'Your pantry is empty';
 
   @override
-  String get pantryEmptyBody =>
-      'Start adding products to organise your home\'s pantry';
+  String get pantryEmptyBody => 'Start adding products to organise your home\'s pantry';
 
   @override
   String get pantryScan => 'Scan';
@@ -4101,8 +3941,7 @@ class ZadL10nEn extends ZadL10n {
   String get pantryAllOutTitle => 'What ran out is on your shopping list';
 
   @override
-  String get pantryAllOutBody =>
-      'Tick it there when you buy it and it comes back here';
+  String get pantryAllOutBody => 'Tick it there when you buy it and it comes back here';
 
   @override
   String get pantryScanTooltip => 'Scan the pantry';
@@ -4231,8 +4070,7 @@ class ZadL10nEn extends ZadL10n {
   String get necessityAuto => 'Auto';
 
   @override
-  String get pantryNecessityHelp =>
-      'Auto lets Zad decide. A luxury never counts as short.';
+  String get pantryNecessityHelp => 'Auto lets Zad decide. A luxury never counts as short.';
 
   @override
   String get pantryExpiryPick => 'Pick a date';
@@ -4243,8 +4081,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get pantryExpiryEstimateNote =>
-      'Leave it and I\'ll save this estimate; change it if you know the real date';
+  String get pantryExpiryEstimateNote => 'Leave it and I\'ll save this estimate; change it if you know the real date';
 
   @override
   String get pantryExpiryIn3Days => '3 days';
@@ -4279,8 +4116,7 @@ class ZadL10nEn extends ZadL10n {
   String get pantryStarterTitle => 'Add your home\'s basics in one tap';
 
   @override
-  String get pantryStarterBody =>
-      'Tick what you have now; Zad keeps track and tells you before it runs out.';
+  String get pantryStarterBody => 'Tick what you have now; Zad keeps track and tells you before it runs out.';
 
   @override
   String pantryStarterAdd(int count) {
@@ -4294,8 +4130,7 @@ class ZadL10nEn extends ZadL10n {
   String get introTitle => 'Tell me about you';
 
   @override
-  String get introLead =>
-      'Five questions and one optional, so I talk to you right and look after the people you care for.';
+  String get introLead => 'Five questions and one optional, so I talk to you right and look after the people you care for.';
 
   @override
   String get introNameQuestion => 'What should I call you?';
@@ -4373,8 +4208,7 @@ class ZadL10nEn extends ZadL10n {
   String get introHouseholdQuestion => 'How many people live at home?';
 
   @override
-  String get introHouseholdHint =>
-      'Counting you. So I can work out what the home uses.';
+  String get introHouseholdHint => 'Counting you. So I can work out what the home uses.';
 
   @override
   String get introHouseholdMany => '7 or more';
@@ -4415,22 +4249,19 @@ class ZadL10nEn extends ZadL10n {
   String get introSave => 'Let\'s go';
 
   @override
-  String get introSaveFailed =>
-      'I couldn\'t save — check your connection and try again.';
+  String get introSaveFailed => 'I couldn\'t save — check your connection and try again.';
 
   @override
   String get firstStepsTitle => 'First steps';
 
   @override
-  String get firstStepsLead =>
-      'Three steps in two minutes, and Zad starts working with you today.';
+  String get firstStepsLead => 'Three steps in two minutes, and Zad starts working with you today.';
 
   @override
   String get firstStepsSpendTitle => 'Log your first expense';
 
   @override
-  String get firstStepsSpendBody =>
-      'Anything you spent today — coffee, a ride, bread. That\'s where Zad starts to understand your month.';
+  String get firstStepsSpendBody => 'Anything you spent today — coffee, a ride, bread. That\'s where Zad starts to understand your month.';
 
   @override
   String get firstStepsSpendDone => 'Logged ✓';
@@ -4442,8 +4273,7 @@ class ZadL10nEn extends ZadL10n {
   String get firstStepsAlertsTitle => 'Turn on notifications';
 
   @override
-  String get firstStepsAlertsBody =>
-      'So I can tell you when the budget is running low, and remind you of medicine and bills on time.';
+  String get firstStepsAlertsBody => 'So I can tell you when the budget is running low, and remind you of medicine and bills on time.';
 
   @override
   String get firstStepsAlertsDone => 'On ✓';
@@ -4455,8 +4285,7 @@ class ZadL10nEn extends ZadL10n {
   String get firstStepsTelegramTitle => 'Connect the Telegram bot';
 
   @override
-  String get firstStepsTelegramBody =>
-      'Without it, reminders and the «close your day» question won\'t reach you outside the app.';
+  String get firstStepsTelegramBody => 'Without it, reminders and the «close your day» question won\'t reach you outside the app.';
 
   @override
   String get firstStepsGo => 'On to Zad';
@@ -4465,16 +4294,13 @@ class ZadL10nEn extends ZadL10n {
   String get firstStepsLater => 'Finish later — open Zad';
 
   @override
-  String get petLinesHungry =>
-      'My tummy\'s rumbling… feed me?\nSo hungry, just a little something\nSmell food? No, that\'s me being hungry';
+  String get petLinesHungry => 'My tummy\'s rumbling… feed me?\nSo hungry, just a little something\nSmell food? No, that\'s me being hungry';
 
   @override
-  String get petLinesThirsty =>
-      'Thirsty… a little water?\nMy mouth is dry, water me\nOne glass of water and I\'m perfect';
+  String get petLinesThirsty => 'Thirsty… a little water?\nMy mouth is dry, water me\nOne glass of water and I\'m perfect';
 
   @override
-  String get petLinesSleepy =>
-      'Sleepy… good night\nYaaawn, carry on tomorrow?\nMy eyes are closing on their own…';
+  String get petLinesSleepy => 'Sleepy… good night\nYaaawn, carry on tomorrow?\nMy eyes are closing on their own…';
 
   @override
   String petLinesSad(String name) {
@@ -4482,20 +4308,16 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get petLinesHappy =>
-      'I\'m happy with you\nThanks for remembering me\nYou\'re the best friend';
+  String get petLinesHappy => 'I\'m happy with you\nThanks for remembering me\nYou\'re the best friend';
 
   @override
-  String get petFirstMicHint =>
-      'Try saying: “add an expense of 50”\nTap here and talk to me';
+  String get petFirstMicHint => 'Try saying: “add an expense of 50”\nTap here and talk to me';
 
   @override
-  String get petLinesIdleLogged =>
-      'How\'s your day?\nI\'m here if you need me\nYou logged today — well done';
+  String get petLinesIdleLogged => 'How\'s your day?\nI\'m here if you need me\nYou logged today — well done';
 
   @override
-  String get petLinesIdleNotLogged =>
-      'Logged your spending today?\nJust one expense and I\'ll be proud of you';
+  String get petLinesIdleNotLogged => 'Logged your spending today?\nJust one expense and I\'ll be proud of you';
 
   @override
   String get petLinesFed => 'Yum yum!\nThank you\nBest meal ever';
@@ -4519,8 +4341,7 @@ class ZadL10nEn extends ZadL10n {
   String get cookSheetTitle => 'Take what you used off the pantry';
 
   @override
-  String get cookSheetHint =>
-      'These are my guesses — change them if you used more or less.';
+  String get cookSheetHint => 'These are my guesses — change them if you used more or less.';
 
   @override
   String cookConfirm(int count) {
@@ -4528,8 +4349,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get cookNothing =>
-      'None of this recipe\'s ingredients are in your pantry.';
+  String get cookNothing => 'None of this recipe\'s ingredients are in your pantry.';
 
   @override
   String cookDoneSnack(int count) {
@@ -4658,8 +4478,7 @@ class ZadL10nEn extends ZadL10n {
   String get rewardsCardTitle => 'Zad rewards';
 
   @override
-  String get rewardsCardBody =>
-      'Watch an ad for extra messages, or subscribe and skip the ads.';
+  String get rewardsCardBody => 'Watch an ad for extra messages, or subscribe and skip the ads.';
 
   @override
   String get rewardsSubscribe => 'Go Zad Premium';
@@ -4668,15 +4487,13 @@ class ZadL10nEn extends ZadL10n {
   String get rewardsTelegram => 'Zad bot on Telegram';
 
   @override
-  String get profileTelegramSubtitle =>
-      'Link your account so reminders reach you';
+  String get profileTelegramSubtitle => 'Link your account so reminders reach you';
 
   @override
   String get profileExportTitle => 'Export my data';
 
   @override
-  String get profileExportSubtitle =>
-      'A copy of everything Zad knows about you';
+  String get profileExportSubtitle => 'A copy of everything Zad knows about you';
 
   @override
   String get profileExportFailed => 'Couldn\'t prepare the file, try again';
@@ -4716,8 +4533,7 @@ class ZadL10nEn extends ZadL10n {
   String get introSayBudget => 'And we save together';
 
   @override
-  String get authZadoWatching =>
-      'Zado watches what you type… except the password.';
+  String get authZadoWatching => 'Zado watches what you type… except the password.';
 
   @override
   String get authZadoNotLooking => 'Not looking, promise';
@@ -4739,58 +4555,49 @@ class ZadL10nEn extends ZadL10n {
   String get consentPoint1Lead => 'We only keep what you enter.';
 
   @override
-  String get consentPoint1Body =>
-      'Your account, money, pantry, medicines, appointments and family chat, so Zad can help you with them.';
+  String get consentPoint1Body => 'Your account, money, pantry, medicines, appointments and family chat, so Zad can help you with them.';
 
   @override
   String get consentPoint2Lead => 'Every permission is yours to give.';
 
   @override
-  String get consentPoint2Body =>
-      'Bank notifications, location, camera and microphone: each one is asked for when you use the feature, and you can switch it off at any time.';
+  String get consentPoint2Body => 'Bank notifications, location, camera and microphone: each one is asked for when you use the feature, and you can switch it off at any time.';
 
   @override
   String get consentPoint3Lead => 'We never sell your data.';
 
   @override
-  String get consentPoint3Body =>
-      'And we never read bank passwords, card numbers or OTP codes.';
+  String get consentPoint3Body => 'And we never read bank passwords, card numbers or OTP codes.';
 
   @override
-  String get consentPointAiLead =>
-      'What you send goes to outside AI providers.';
+  String get consentPointAiLead => 'What you send goes to outside AI providers.';
 
   @override
-  String get consentPointAiBody =>
-      'To understand you and answer, what you type or say, your bank messages and your receipts are sent to third-party AI providers (such as Google and Groq) to be processed, and for nothing else.';
+  String get consentPointAiBody => 'To understand you and answer, what you type or say, your bank messages and your receipts are sent to third-party AI providers (such as Google and Groq) to be processed, and for nothing else.';
 
   @override
   String get consentPoint4Lead => 'The AI helps, and it can be wrong.';
 
   @override
-  String get consentPoint4Body =>
-      'Check the numbers before any decision; Zad is not a bank or a financial adviser.';
+  String get consentPoint4Body => 'Check the numbers before any decision; Zad is not a bank or a financial adviser.';
 
   @override
   String get consentPoint5Lead => 'The free plan has ads';
 
   @override
-  String get consentPoint5Body =>
-      ' from Google. Children\'s accounts have no ads at all.';
+  String get consentPoint5Body => ' from Google. Children\'s accounts have no ads at all.';
 
   @override
   String get consentPoint6Lead => 'Your data is yours.';
 
   @override
-  String get consentPoint6Body =>
-      'Export it at any time, or delete your account; deletion completes after 14 days, during which you can come back.';
+  String get consentPoint6Body => 'Export it at any time, or delete your account; deletion completes after 14 days, during which you can come back.';
 
   @override
   String get consentPoint7Lead => 'Zad is for adults, 18 and over.';
 
   @override
-  String get consentPoint7Body =>
-      'Children join as members of their guardian\'s family.';
+  String get consentPoint7Body => 'Children join as members of their guardian\'s family.';
 
   @override
   String get consentLegalToggle => 'Full legal text (in English)';
@@ -4949,8 +4756,7 @@ class ZadL10nEn extends ZadL10n {
   String get brainNetworkEmptyTitle => 'Zad is still learning about you';
 
   @override
-  String get brainNetworkEmptyMessage =>
-      'Log your spending or add pantry items and medicines, and this network grows.';
+  String get brainNetworkEmptyMessage => 'Log your spending or add pantry items and medicines, and this network grows.';
 
   @override
   String get brainCardsTitle => 'Inside Zad\'s brain';
@@ -4959,43 +4765,37 @@ class ZadL10nEn extends ZadL10n {
   String get brainCardStaffTitle => 'Zad\'s team';
 
   @override
-  String get brainCardStaffBody =>
-      'What the staff noticed on the morning round of your home, money and family';
+  String get brainCardStaffBody => 'What the staff noticed on the morning round of your home, money and family';
 
   @override
   String get brainCardMemoryTitle => 'What Zad knows about me';
 
   @override
-  String get brainCardMemoryBody =>
-      'What Zad remembers about you and talks to you from — correct it or let it forget';
+  String get brainCardMemoryBody => 'What Zad remembers about you and talks to you from — correct it or let it forget';
 
   @override
   String get brainCardGraphTitle => 'Zad\'s network';
 
   @override
-  String get brainCardGraphBody =>
-      'The people, places and things Zad knows and how they connect — export to Obsidian';
+  String get brainCardGraphBody => 'The people, places and things Zad knows and how they connect — export to Obsidian';
 
   @override
   String get brainCardMapTitle => 'Zad\'s map';
 
   @override
-  String get brainCardMapBody =>
-      'How your budget, subscriptions and home connect — full screen';
+  String get brainCardMapBody => 'How your budget, subscriptions and home connect — full screen';
 
   @override
   String get brainCardLogTitle => 'Zad\'s change log';
 
   @override
-  String get brainCardLogBody =>
-      'Everything Zad recorded or changed for you, with undo if it got it wrong';
+  String get brainCardLogBody => 'Everything Zad recorded or changed for you, with undo if it got it wrong';
 
   @override
   String get brainCardHealthTitle => 'Zad\'s brain health';
 
   @override
-  String get brainCardHealthBody =>
-      'Whether Zad is working in the background or stopped, and why';
+  String get brainCardHealthBody => 'Whether Zad is working in the background or stopped, and why';
 
   @override
   String brainTelemetryLinks(int active, int total) {
@@ -5041,68 +4841,55 @@ class ZadL10nEn extends ZadL10n {
   String get zadStatusBank => 'Bank message reading';
 
   @override
-  String get zadStatusBankOk =>
-      'Zad is reading your bank messages and logging them.';
+  String get zadStatusBankOk => 'Zad is reading your bank messages and logging them.';
 
   @override
-  String get zadStatusBankOff =>
-      'Bank message reading is off. Turn it on so your balance and spending update by themselves.';
+  String get zadStatusBankOff => 'Bank message reading is off. Turn it on so your balance and spending update by themselves.';
 
   @override
-  String get zadStatusBankStalled =>
-      'The service has not seen a notification for a while. If it is on: switch it off and on again on the screen that opens.';
+  String get zadStatusBankStalled => 'The service has not seen a notification for a while. If it is on: switch it off and on again on the screen that opens.';
 
   @override
-  String get zadStatusBankSilent =>
-      'On, but no message has arrived yet. If you expect a bank message and it did not come: switch it off and on again.';
+  String get zadStatusBankSilent => 'On, but no message has arrived yet. If you expect a bank message and it did not come: switch it off and on again.';
 
   @override
   String get zadStatusNotifications => 'Notifications';
 
   @override
-  String get zadStatusNotificationsOk =>
-      'Dose, bill and budget alerts reach you.';
+  String get zadStatusNotificationsOk => 'Dose, bill and budget alerts reach you.';
 
   @override
-  String get zadStatusNotificationsOff =>
-      'Notifications are off, so dose and bill alerts will not reach you.';
+  String get zadStatusNotificationsOff => 'Notifications are off, so dose and bill alerts will not reach you.';
 
   @override
   String get zadStatusLocation => 'Location';
 
   @override
-  String get zadStatusLocationOk =>
-      'Location is on; deals and nearby shops are worked out from where you are.';
+  String get zadStatusLocationOk => 'Location is on; deals and nearby shops are worked out from where you are.';
 
   @override
-  String get zadStatusLocationServiceOff =>
-      'Location is switched off on the phone, so readings will not be from where you really are.';
+  String get zadStatusLocationServiceOff => 'Location is switched off on the phone, so readings will not be from where you really are.';
 
   @override
-  String get zadStatusLocationDenied =>
-      'Zad is not allowed to know where you are, so deals and nearby shops will not work.';
+  String get zadStatusLocationDenied => 'Zad is not allowed to know where you are, so deals and nearby shops will not work.';
 
   @override
   String get zadStatusBackground => 'Location all the time';
 
   @override
-  String get zadStatusBackgroundOk =>
-      'Street alerts work even with the app closed.';
+  String get zadStatusBackgroundOk => 'Street alerts work even with the app closed.';
 
   @override
-  String get zadStatusBackgroundOff =>
-      'Without \"all the time\", street alerts will not work while the app is closed.';
+  String get zadStatusBackgroundOff => 'Without \"all the time\", street alerts will not work while the app is closed.';
 
   @override
   String get zadStatusBattery => 'Battery saver';
 
   @override
-  String get zadStatusBatteryOk =>
-      'The phone is not restricting Zad in the background.';
+  String get zadStatusBatteryOk => 'The phone is not restricting Zad in the background.';
 
   @override
-  String get zadStatusBatteryWarn =>
-      'The phone may stop Zad in the background. Choose \"Unrestricted\" so reading does not cut out.';
+  String get zadStatusBatteryWarn => 'The phone may stop Zad in the background. Choose \"Unrestricted\" so reading does not cut out.';
 
   @override
   String get zadStatusFixOpenSettings => 'Open settings';
@@ -5123,8 +4910,7 @@ class ZadL10nEn extends ZadL10n {
   String get pasteMessageTitle => 'Paste the bank message';
 
   @override
-  String get pasteMessageBody =>
-      'Copy the bank or bill message and paste it here, or share it to Zad from your messages. Zad asks you before saving anything.';
+  String get pasteMessageBody => 'Copy the bank or bill message and paste it here, or share it to Zad from your messages. Zad asks you before saving anything.';
 
   @override
   String get pasteMessageHint => 'Paste the message here';
@@ -5133,8 +4919,7 @@ class ZadL10nEn extends ZadL10n {
   String get pasteMessageSend => 'Send to Zad';
 
   @override
-  String get pasteMessageSent =>
-      'Zad got it — it will ask you before saving anything';
+  String get pasteMessageSent => 'Zad got it — it will ask you before saving anything';
 
   @override
   String get pasteMessageFailed => 'It was not sent — try again';
@@ -5143,15 +4928,13 @@ class ZadL10nEn extends ZadL10n {
   String get rescueBankTitle => 'Bank message reading needs turning on';
 
   @override
-  String get rescueBankBody =>
-      'The phone shut Zad down in the background, so new payments are not being recorded. Turn notification access back on and remove the battery limits.';
+  String get rescueBankBody => 'The phone shut Zad down in the background, so new payments are not being recorded. Turn notification access back on and remove the battery limits.';
 
   @override
   String get rescueLocationTitle => 'Location was switched off for Zad';
 
   @override
-  String get rescueLocationBody =>
-      'Without location, store and area alerts do not work. Allow it again.';
+  String get rescueLocationBody => 'Without location, store and area alerts do not work. Allow it again.';
 
   @override
   String get rescueOpenListener => 'Notification access';
@@ -5223,12 +5006,10 @@ class ZadL10nEn extends ZadL10n {
   String get gameNameStar => 'Catch the Stars';
 
   @override
-  String get gameBlurbBall =>
-      'A ball keeps dodging: catch it fast and build a combo';
+  String get gameBlurbBall => 'A ball keeps dodging: catch it fast and build a combo';
 
   @override
-  String get gameBlurbRun =>
-      'Jump the crates, grab seeds, the pace keeps rising';
+  String get gameBlurbRun => 'Jump the crates, grab seeds, the pace keeps rising';
 
   @override
   String get gameBlurbSort => 'Merge matching seeds, a new puzzle every day';
@@ -5294,8 +5075,7 @@ class ZadL10nEn extends ZadL10n {
   String get gameAdUnavailable => 'No ad available right now';
 
   @override
-  String get gameAdDismissed =>
-      'The ad was closed early. Watch it to the end to double the seeds';
+  String get gameAdDismissed => 'The ad was closed early. Watch it to the end to double the seeds';
 
   @override
   String get gameAdFailed => 'The ad didn\'t load. Try again in a moment';
@@ -5363,8 +5143,7 @@ class ZadL10nEn extends ZadL10n {
   String get sortGameTitle => 'Zado Sorts';
 
   @override
-  String get sortGameHint =>
-      'Swipe any way or use the arrows, and merge matching seeds';
+  String get sortGameHint => 'Swipe any way or use the arrows, and merge matching seeds';
 
   @override
   String get sortGameDaily => 'Today\'s puzzle';
@@ -5671,8 +5450,7 @@ class ZadL10nEn extends ZadL10n {
   String get phNoDosesLeft => 'No doses left today.';
 
   @override
-  String get phNoTimesYet =>
-      'No medicine has times yet — set times on one below and I will remind you.';
+  String get phNoTimesYet => 'No medicine has times yet — set times on one below and I will remind you.';
 
   @override
   String get phLoadFailed => 'Couldn\'t load the medicines';
@@ -5684,8 +5462,7 @@ class ZadL10nEn extends ZadL10n {
   String get phPullRetry => 'Pull down to try again.';
 
   @override
-  String get phEmptyGuide =>
-      'Add it with the button, photograph the box, or tell Zad: \"I take Concor one tablet morning and night\" and it will log it with its times.';
+  String get phEmptyGuide => 'Add it with the button, photograph the box, or tell Zad: \"I take Concor one tablet morning and night\" and it will log it with its times.';
 
   @override
   String get phMedicines => 'Medicines';
@@ -5696,8 +5473,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get phTimesHint =>
-      'I will remind you at each time, and you can log the dose in one tap.';
+  String get phTimesHint => 'I will remind you at each time, and you can log the dose in one tap.';
 
   @override
   String get phSaveTimes => 'Save times';
@@ -5770,8 +5546,7 @@ class ZadL10nEn extends ZadL10n {
   String get phMemberEmptyTitle => 'No medicines you can see yet';
 
   @override
-  String get phMemberEmptyGuide =>
-      'Each person\'s medicines show here once they agree — ask to follow from their page in My Family';
+  String get phMemberEmptyGuide => 'Each person\'s medicines show here once they agree — ask to follow from their page in My Family';
 
   @override
   String phMemberDoses(String name) {
@@ -5793,8 +5568,7 @@ class ZadL10nEn extends ZadL10n {
   String get phAdd => 'Add';
 
   @override
-  String get phScanUnclear =>
-      'Couldn\'t read the box clearly — try a better angle';
+  String get phScanUnclear => 'Couldn\'t read the box clearly — try a better angle';
 
   @override
   String get phScanOk => 'Medicine details read';
@@ -5812,8 +5586,7 @@ class ZadL10nEn extends ZadL10n {
   String get phReviewTitle => 'Review the medicine';
 
   @override
-  String get phReadFromBox =>
-      'Read from the box — fix anything wrong before you save.';
+  String get phReadFromBox => 'Read from the box — fix anything wrong before you save.';
 
   @override
   String get phFieldName => 'Medicine name';
@@ -5822,8 +5595,7 @@ class ZadL10nEn extends ZadL10n {
   String get phCareTitle => 'Who gets the reminders?';
 
   @override
-  String get phCareHint =>
-      'Dose and missed-dose reminders go to that person and say whose medicine it is. With no choice they stay with you.';
+  String get phCareHint => 'Dose and missed-dose reminders go to that person and say whose medicine it is. With no choice they stay with you.';
 
   @override
   String phCareFor(String person) {
@@ -5831,8 +5603,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get phCarePending =>
-      'Waiting for a yes — reminders stay with you until then';
+  String get phCarePending => 'Waiting for a yes — reminders stay with you until then';
 
   @override
   String get phCareAccepted => 'Accepted — reminders go there';
@@ -5961,8 +5732,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get phPerDoseHelp =>
-      'Without this I can\'t work out how many days the stock lasts';
+  String get phPerDoseHelp => 'Without this I can\'t work out how many days the stock lasts';
 
   @override
   String phRefillTitle(String name) {
@@ -5981,24 +5751,19 @@ class ZadL10nEn extends ZadL10n {
   String get phExpiryDate => 'Expiry date';
 
   @override
-  String get phAlarmHint =>
-      'Turn on \"Exact alarms\" in Settings so dose reminders ring on time';
+  String get phAlarmHint => 'Turn on \"Exact alarms\" in Settings so dose reminders ring on time';
 
   @override
-  String get phErrNotHead =>
-      'Only the family head can edit a family member\'s medicines.';
+  String get phErrNotHead => 'Only the family head can edit a family member\'s medicines.';
 
   @override
-  String get phErrOffline =>
-      'No internet right now — nothing was saved. Try again when it is back.';
+  String get phErrOffline => 'No internet right now — nothing was saved. Try again when it is back.';
 
   @override
-  String get phErrNotFound =>
-      'That medicine is no longer there — refresh the page.';
+  String get phErrNotFound => 'That medicine is no longer there — refresh the page.';
 
   @override
-  String get phErrDuplicate =>
-      'This member already has a medicine with that name.';
+  String get phErrDuplicate => 'This member already has a medicine with that name.';
 
   @override
   String get phErrRejected => 'The server refused to save. Try again.';
@@ -6136,8 +5901,7 @@ class ZadL10nEn extends ZadL10n {
   String get tasNoTreesTitle => 'No trees yet';
 
   @override
-  String get tasNoTreesMsg =>
-      'As soon as someone in the family counts, their tree shows up here.';
+  String get tasNoTreesMsg => 'As soon as someone in the family counts, their tree shows up here.';
 
   @override
   String tasMemberTrees(int trees, int mature) {
@@ -6160,8 +5924,7 @@ class ZadL10nEn extends ZadL10n {
   String get tasNoChallengesTitle => 'No challenges right now';
 
   @override
-  String get tasNoChallengesAdmin =>
-      'Tap + to start the family\'s first challenge.';
+  String get tasNoChallengesAdmin => 'Tap + to start the family\'s first challenge.';
 
   @override
   String get tasNoChallengesMember => 'Ask the admin to start a new challenge!';
@@ -6269,16 +6032,13 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get statementWorldStateSame =>
-      'Your spending is level with last month';
+  String get statementWorldStateSame => 'Your spending is level with last month';
 
   @override
-  String get statementWorldStateNone =>
-      'Import a statement to see where your money goes';
+  String get statementWorldStateNone => 'Import a statement to see where your money goes';
 
   @override
-  String get statementWorldBreakdownTitle =>
-      'Where your money comes from and goes';
+  String get statementWorldBreakdownTitle => 'Where your money comes from and goes';
 
   @override
   String get statementWorldIn => 'Income';
@@ -6287,23 +6047,19 @@ class ZadL10nEn extends ZadL10n {
   String get statementWorldEmptyTitle => 'Nothing this month yet';
 
   @override
-  String get statementWorldEmptyBody =>
-      'Import a statement or log a transaction and your income and spending by category show up here.';
+  String get statementWorldEmptyBody => 'Import a statement or log a transaction and your income and spending by category show up here.';
 
   @override
-  String get statementPickBody =>
-      'Choose your statement: a PDF from your bank app, a photo, or a CSV file. Zad reads the entries and checks them against the statement balance, and nothing is saved until you review it.';
+  String get statementPickBody => 'Choose your statement: a PDF from your bank app, a photo, or a CSV file. Zad reads the entries and checks them against the statement balance, and nothing is saved until you review it.';
 
   @override
-  String get statementReading =>
-      'Reading the statement… a long one takes a minute';
+  String get statementReading => 'Reading the statement… a long one takes a minute';
 
   @override
   String get statementPickButton => 'Choose statement';
 
   @override
-  String get statementMapIntro =>
-      'Say which column of the file is which — files differ from bank to bank';
+  String get statementMapIntro => 'Say which column of the file is which — files differ from bank to bank';
 
   @override
   String get statementMapDate => 'Date column';
@@ -6318,8 +6074,7 @@ class ZadL10nEn extends ZadL10n {
   String get statementMapCategory => 'Category column (optional)';
 
   @override
-  String get statementMapInvert =>
-      'Flip the amount sign (if negative means money in here)';
+  String get statementMapInvert => 'Flip the amount sign (if negative means money in here)';
 
   @override
   String get statementMapContinue => 'Continue to review';
@@ -6341,28 +6096,22 @@ class ZadL10nEn extends ZadL10n {
   String get statementPreviewEmptyTitle => 'No transactions found in the file';
 
   @override
-  String get statementPreviewEmptyBody =>
-      'The file was read but has no rows I can import — make sure it is a statement in CSV or readable PDF form.';
+  String get statementPreviewEmptyBody => 'The file was read but has no rows I can import — make sure it is a statement in CSV or readable PDF form.';
 
   @override
-  String get statementRowUnreadable =>
-      'The date or amount of this row could not be read';
+  String get statementRowUnreadable => 'The date or amount of this row could not be read';
 
   @override
-  String get statementRowBalance =>
-      'The statement balance does not match this row — check the amount';
+  String get statementRowBalance => 'The statement balance does not match this row — check the amount';
 
   @override
-  String get statementCheckBalanced =>
-      'The numbers match the statement balance';
+  String get statementCheckBalanced => 'The numbers match the statement balance';
 
   @override
-  String get statementCheckMismatch =>
-      'Some numbers do not match the statement balance — those rows are left unticked, review them';
+  String get statementCheckMismatch => 'Some numbers do not match the statement balance — those rows are left unticked, review them';
 
   @override
-  String get statementCheckUnknown =>
-      'The statement has no balance to check against — review every row before importing';
+  String get statementCheckUnknown => 'The statement has no balance to check against — review every row before importing';
 
   @override
   String statementDropped(String text, int n) {
@@ -6390,10 +6139,13 @@ class ZadL10nEn extends ZadL10n {
       one: '1 place',
       zero: 'No places',
     );
-    String _temp1 = intl.Intl.selectLogic(alerts, {
-      'on': 'street alerts on',
-      'other': 'street alerts off',
-    });
+    String _temp1 = intl.Intl.selectLogic(
+      alerts,
+      {
+        'on': 'street alerts on',
+        'other': 'street alerts off',
+      },
+    );
     return '$_temp0 · $_temp1';
   }
 
@@ -6417,8 +6169,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get docsPrivacy =>
-      'Zad keeps only the kind of document and its expiry date — no number, no photo — and reminds you ahead.';
+  String get docsPrivacy => 'Zad keeps only the kind of document and its expiry date — no number, no photo — and reminds you ahead.';
 
   @override
   String get docsDueOne => 'One document needs renewing soon';
@@ -6432,8 +6183,7 @@ class ZadL10nEn extends ZadL10n {
   String get docsEmptyTitle => 'No documents yet';
 
   @override
-  String get docsEmptyMessage =>
-      'Add your passport, ID or licence with its expiry date and Zad reminds you in good time to renew. Or tell Zad in chat: \"my passport expires 15 March 2027\".';
+  String get docsEmptyMessage => 'Add your passport, ID or licence with its expiry date and Zad reminds you in good time to renew. Or tell Zad in chat: \"my passport expires 15 March 2027\".';
 
   @override
   String get docsAdd => 'Add a document';
@@ -6447,8 +6197,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get docsSaveFailedEdit =>
-      'Not saved — a document with the same kind and name may exist, or you are offline.';
+  String get docsSaveFailedEdit => 'Not saved — a document with the same kind and name may exist, or you are offline.';
 
   @override
   String get docsSaveFailedAdd => 'Not saved — check your connection.';
@@ -6471,8 +6220,7 @@ class ZadL10nEn extends ZadL10n {
   String get maintStateNone => 'Nothing registered yet';
 
   @override
-  String get maintStateNoSchedule =>
-      'Set a service interval and Zad reminds you';
+  String get maintStateNoSchedule => 'Set a service interval and Zad reminds you';
 
   @override
   String maintStateNext(String name, String status) {
@@ -6523,8 +6271,7 @@ class ZadL10nEn extends ZadL10n {
   String get maintEmptyTitle => 'No appliances yet';
 
   @override
-  String get maintEmptyMessage =>
-      'Add the AC, the water heater or the car and Zad reminds you of its service and warranty.';
+  String get maintEmptyMessage => 'Add the AC, the water heater or the car and Zad reminds you of its service and warranty.';
 
   @override
   String get maintAdd => 'Add an appliance';
@@ -6539,12 +6286,10 @@ class ZadL10nEn extends ZadL10n {
   String get maintTechnicians => 'Technicians I trust';
 
   @override
-  String get maintTechniciansHint =>
-      'Call or WhatsApp a technician you have tried';
+  String get maintTechniciansHint => 'Call or WhatsApp a technician you have tried';
 
   @override
-  String get maintAddFailed =>
-      'The appliance was not saved — check your connection.';
+  String get maintAddFailed => 'The appliance was not saved — check your connection.';
 
   @override
   String get notifMarkAllRead => 'Mark all read';
@@ -6628,8 +6373,7 @@ class ZadL10nEn extends ZadL10n {
   String get pricesCheapestTitle => 'Cheapest near you';
 
   @override
-  String get pricesCheapestNote =>
-      'From Zad community reports in the last 14 days — not official prices';
+  String get pricesCheapestNote => 'From Zad community reports in the last 14 days — not official prices';
 
   @override
   String get pricesCityLabel => 'City or area (optional)';
@@ -6650,8 +6394,7 @@ class ZadL10nEn extends ZadL10n {
   String get pricesNoReportsTitle => 'No reports here yet';
 
   @override
-  String get pricesNoReportsHint =>
-      'Be the first to report a price — your neighbours will thank you';
+  String get pricesNoReportsHint => 'Be the first to report a price — your neighbours will thank you';
 
   @override
   String get pricesFirstReport => 'Report the first price';
@@ -6707,8 +6450,7 @@ class ZadL10nEn extends ZadL10n {
   String get pricesTopNone => 'No contributions yet';
 
   @override
-  String get pricesTopNoneHint =>
-      'Report the first price you saw in the market — your report shows here and helps neighbours find the cheapest place.';
+  String get pricesTopNoneHint => 'Report the first price you saw in the market — your report shows here and helps neighbours find the cheapest place.';
 
   @override
   String pricesContributor(int rank) {
@@ -6774,30 +6516,25 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get settingsSupportOpen =>
-      'Diagnostics are open: automation diagnostics in your account, and the bank test beside bank reading';
+  String get settingsSupportOpen => 'Diagnostics are open: automation diagnostics in your account, and the bank test beside bank reading';
 
   @override
   String get settingsAdsTitle => 'Ads';
 
   @override
-  String get settingsAdsBody =>
-      'Personalised for you? Change your choice any time';
+  String get settingsAdsBody => 'Personalised for you? Change your choice any time';
 
   @override
-  String get settingsAdsUnavailable =>
-      'No privacy choices are available right now';
+  String get settingsAdsUnavailable => 'No privacy choices are available right now';
 
   @override
   String get crowdSharingTitle => 'Share your prices with the crowd';
 
   @override
-  String get crowdSharingBody =>
-      'The prices you report and items on your shopping list feed the cheapest prices and the trends. Medicine and health items never do. If you turn it off, your data drops out of the shared numbers from the next refresh. Nothing is deleted.';
+  String get crowdSharingBody => 'The prices you report and items on your shopping list feed the cheapest prices and the trends. Medicine and health items never do. If you turn it off, your data drops out of the shared numbers from the next refresh. Nothing is deleted.';
 
   @override
-  String get crowdSharingSaveFailed =>
-      'Couldn\'t save that just now. Try again when you\'re online.';
+  String get crowdSharingSaveFailed => 'Couldn\'t save that just now. Try again when you\'re online.';
 
   @override
   String get settingsTermsTitle => 'Terms and conditions';
@@ -6863,8 +6600,7 @@ class ZadL10nEn extends ZadL10n {
   String get homeTodayEmpty => 'No shortages, doses or renewals coming up';
 
   @override
-  String get homeTodayEmptyHint =>
-      'A calm day. Anything that needs you will show here.';
+  String get homeTodayEmptyHint => 'A calm day. Anything that needs you will show here.';
 
   @override
   String get homeTodayShortTitle => 'Running short';
@@ -6935,8 +6671,7 @@ class ZadL10nEn extends ZadL10n {
   String get compUnreachableTitle => 'Your companion cannot be reached';
 
   @override
-  String get compUnreachableMsg =>
-      'Make sure you are signed in and online, then come back.';
+  String get compUnreachableMsg => 'Make sure you are signed in and online, then come back.';
 
   @override
   String get compRetry => 'Try again';
@@ -7103,8 +6838,7 @@ class ZadL10nEn extends ZadL10n {
   String get compEnterCode => 'Have a friend\'s code? Enter it here';
 
   @override
-  String get compCodeOk =>
-      'Done! Log your first expense and you and your friend both get seeds';
+  String get compCodeOk => 'Done! Log your first expense and you and your friend both get seeds';
 
   @override
   String get compReasonNotOwned => 'You do not own it yet — unlock it first.';
@@ -7125,8 +6859,7 @@ class ZadL10nEn extends ZadL10n {
   String get compReasonClaimed => 'You already entered a friend\'s code.';
 
   @override
-  String get compReasonTooLate =>
-      'A friend\'s code can only be entered in the first 14 days.';
+  String get compReasonTooLate => 'A friend\'s code can only be entered in the first 14 days.';
 
   @override
   String get compReasonTooMany => 'Too many tries — try again in an hour.';
@@ -7135,8 +6868,7 @@ class ZadL10nEn extends ZadL10n {
   String get compReasonOffline => 'No connection right now — try again.';
 
   @override
-  String get compPlayUnavailable =>
-      'Google Play is not available on this phone.';
+  String get compPlayUnavailable => 'Google Play is not available on this phone.';
 
   @override
   String get compPlayNotOnPlay => 'Not on Google Play yet — try seeds.';
@@ -7148,8 +6880,7 @@ class ZadL10nEn extends ZadL10n {
   String get compSeedShopTitle => 'In a hurry? Top up seeds';
 
   @override
-  String get compSeedShopBody =>
-      'Seeds are free from your habits; this is for those who do not want to wait.';
+  String get compSeedShopBody => 'Seeds are free from your habits; this is for those who do not want to wait.';
 
   @override
   String compAllCharacters(String price) {
@@ -7160,8 +6891,7 @@ class ZadL10nEn extends ZadL10n {
   String get compInviteTitle => 'Invite your friends';
 
   @override
-  String get compInviteBody =>
-      'Each friend who logs a first expense = 200 seeds for you and 100 for them. One friend unlocks Felfool, three unlock the graduation cap and the crew background.';
+  String get compInviteBody => 'Each friend who logs a first expense = 200 seeds for you and 100 for them. One friend unlocks Felfool, three unlock the graduation cap and the crew background.';
 
   @override
   String get compInviteCopy => 'Copy the code';
@@ -7189,31 +6919,25 @@ class ZadL10nEn extends ZadL10n {
   String get compHowTitle => 'How does the companion grow?';
 
   @override
-  String get compHowXp =>
-      'Points come from your habits only: expense +10, receipt +20, pantry or list +5, a streak day +25, a new family member +200.';
+  String get compHowXp => 'Points come from your habits only: expense +10, receipt +20, pantry or list +5, a streak day +25, a new family member +200.';
 
   @override
-  String get compHowSeeds =>
-      'Seeds: each new level +30, the three daily tasks +15, 7 days in a row +60, and 30 days +200.';
+  String get compHowSeeds => 'Seeds: each new level +30, the three daily tasks +15, 7 days in a row +60, and 30 days +200.';
 
   @override
-  String get compHowAi =>
-      'Seeds are for the wardrobe only — they do not turn into AI attempts.';
+  String get compHowAi => 'Seeds are for the wardrobe only — they do not turn into AI attempts.';
 
   @override
-  String get compHowSleep =>
-      'If you are away two days it sleeps. Come back and it wakes up happy with a gift.';
+  String get compHowSleep => 'If you are away two days it sleeps. Come back and it wakes up happy with a gift.';
 
   @override
-  String get compHowKind =>
-      'It never gets upset with you and never drops a level.';
+  String get compHowKind => 'It never gets upset with you and never drops a level.';
 
   @override
   String get gamesWorldEmpty => 'You have not played yet';
 
   @override
-  String get gamesWorldEmptyHint =>
-      'Start with any game — your first round begins your streak and earns seeds.';
+  String get gamesWorldEmptyHint => 'Start with any game — your first round begins your streak and earns seeds.';
 
   @override
   String offersEyebrowMine(int count) {
@@ -7288,8 +7012,7 @@ class ZadL10nEn extends ZadL10n {
   String get offersEmptyTitle => 'No live offers';
 
   @override
-  String get offersEmptyMessage =>
-      'When a coupon for your country shows up, or a shopping app sends you a discount notification, it lands here. Pull down to refresh.';
+  String get offersEmptyMessage => 'When a coupon for your country shows up, or a shopping app sends you a discount notification, it lands here. Pull down to refresh.';
 
   @override
   String get offersOpenFailed => 'Could not open the offer';
@@ -7326,8 +7049,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyLoadingTitle => 'Looking for your family';
 
   @override
-  String get familyLoadingMessage =>
-      'The first time needs internet. Pull down if it takes long.';
+  String get familyLoadingMessage => 'The first time needs internet. Pull down if it takes long.';
 
   @override
   String get familyRetry => 'Try again';
@@ -7336,8 +7058,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyWelcomeTitle => 'Welcome to your Zad family';
 
   @override
-  String get familyWelcomeBody =>
-      'Create a new family and be its admin, or join an existing one with an invite code.';
+  String get familyWelcomeBody => 'Create a new family and be its admin, or join an existing one with an invite code.';
 
   @override
   String get familyCreateButton => 'Create a new family';
@@ -7367,8 +7088,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyJoinPasteLink => 'Have an invite link? Open the join window';
 
   @override
-  String get familyJoinSentNotice =>
-      'Your request was sent. Waiting for the admin\'s approval';
+  String get familyJoinSentNotice => 'Your request was sent. Waiting for the admin\'s approval';
 
   @override
   String get familyJoinReqTitle => 'Join requests';
@@ -7450,8 +7170,7 @@ class ZadL10nEn extends ZadL10n {
   String get choreSaved => 'Saved.';
 
   @override
-  String get chorePrefNotSaved =>
-      'Not saved. Only an admin can change someone else\'s preferences.';
+  String get chorePrefNotSaved => 'Not saved. Only an admin can change someone else\'s preferences.';
 
   @override
   String get chorePlanFailed => 'Couldn\'t distribute the chores right now.';
@@ -7463,8 +7182,7 @@ class ZadL10nEn extends ZadL10n {
   String get choreAdminsOnly => 'Only an admin can distribute chores.';
 
   @override
-  String get choreNotOpen =>
-      'A chore was done or removed since. Distribute again.';
+  String get choreNotOpen => 'A chore was done or removed since. Distribute again.';
 
   @override
   String get chorePlanNotApplied => 'The distribution wasn\'t applied.';
@@ -7490,15 +7208,13 @@ class ZadL10nEn extends ZadL10n {
   String get chorePlanTitle => 'Chore distribution';
 
   @override
-  String get chorePlanSubtitle =>
-      'By each chore\'s duration and each member\'s time and taste.';
+  String get chorePlanSubtitle => 'By each chore\'s duration and each member\'s time and taste.';
 
   @override
   String get chorePlanEmptyTitle => 'No open chores to distribute';
 
   @override
-  String get chorePlanEmptyMessage =>
-      'Add chores first, or give members more time.';
+  String get chorePlanEmptyMessage => 'Add chores first, or give members more time.';
 
   @override
   String choreMinutesValue(int minutes) {
@@ -7555,8 +7271,7 @@ class ZadL10nEn extends ZadL10n {
   String get guardEventsEmptyTitle => 'Zad hasn\'t refused anything yet';
 
   @override
-  String get guardEventsEmptyBody =>
-      'When Zad refuses to write something (a wrong amount, an item that doesn\'t exist…) the reason will show here.';
+  String get guardEventsEmptyBody => 'When Zad refuses to write something (a wrong amount, an item that doesn\'t exist…) the reason will show here.';
 
   @override
   String get guardEventsLast7Days => 'Last 7 days';
@@ -7574,156 +7289,121 @@ class ZadL10nEn extends ZadL10n {
   String get guardEventsErrorBody => 'Pull down to try again.';
 
   @override
-  String get settingsGuardEventsSubtitle =>
-      'What Zad refused to write, and why';
+  String get settingsGuardEventsSubtitle => 'What Zad refused to write, and why';
 
   @override
-  String get settingsBrainHealthSubtitle =>
-      'Whether Zad is working as it should, and what is stuck';
+  String get settingsBrainHealthSubtitle => 'Whether Zad is working as it should, and what is stuck';
 
   @override
   String get guardReason_item_not_found => 'This record isn’t in your account';
 
   @override
-  String get guardReason_member_not_found =>
-      'That person isn’t in your household';
+  String get guardReason_member_not_found => 'That person isn’t in your household';
 
   @override
-  String get guardReason_name_invalid =>
-      'The item name must be 2 to 120 characters';
+  String get guardReason_name_invalid => 'The item name must be 2 to 120 characters';
 
   @override
-  String get guardReason_qty_not_positive =>
-      'The quantity must be more than zero';
+  String get guardReason_qty_not_positive => 'The quantity must be more than zero';
 
   @override
-  String get guardReason_qty_too_large =>
-      'The quantity is unreasonably large — check with the customer';
+  String get guardReason_qty_too_large => 'The quantity is unreasonably large — check with the customer';
 
   @override
   String get guardReason_qty_negative => 'The quantity can’t be negative';
 
   @override
-  String get guardReason_category_unknown =>
-      'The category isn’t one of the known categories';
+  String get guardReason_category_unknown => 'The category isn’t one of the known categories';
 
   @override
-  String get guardReason_expiry_bad_format =>
-      'The expiry date must be YYYY-MM-DD';
+  String get guardReason_expiry_bad_format => 'The expiry date must be YYYY-MM-DD';
 
   @override
-  String get guardReason_expiry_before_purchase =>
-      'The expiry date is before today — check with the customer';
+  String get guardReason_expiry_before_purchase => 'The expiry date is before today — check with the customer';
 
   @override
-  String get guardReason_amount_invalid =>
-      'The amount used must be more than zero';
+  String get guardReason_amount_invalid => 'The amount used must be more than zero';
 
   @override
-  String get guardReason_amount_too_large =>
-      'The amount used is unreasonably large';
+  String get guardReason_amount_too_large => 'The amount used is unreasonably large';
 
   @override
-  String get guardReason_restock_mode_unknown =>
-      'The type must be staple or occasional';
+  String get guardReason_restock_mode_unknown => 'The type must be staple or occasional';
 
   @override
-  String get guardReason_already_purchased =>
-      'This line was already crossed off the list';
+  String get guardReason_already_purchased => 'This line was already crossed off the list';
 
   @override
-  String get guardReason_member_not_granted =>
-      'This person isn’t in the family, or hasn’t agreed to let you follow their medicines';
+  String get guardReason_member_not_granted => 'This person isn’t in the family, or hasn’t agreed to let you follow their medicines';
 
   @override
   String get guardReason_patch_empty => 'There’s nothing to change';
 
   @override
-  String get guardReason_patch_field_unknown =>
-      'This field can’t be changed from here';
+  String get guardReason_patch_field_unknown => 'This field can’t be changed from here';
 
   @override
-  String get guardReason_dose_times_invalid =>
-      'Dose times must be HH:MM, separated by commas';
+  String get guardReason_dose_times_invalid => 'Dose times must be HH:MM, separated by commas';
 
   @override
-  String get guardReason_dose_count_invalid =>
-      'The number of doses a day must be 1 to 24';
+  String get guardReason_dose_count_invalid => 'The number of doses a day must be 1 to 24';
 
   @override
-  String get guardReason_qty_invalid =>
-      'The quantity must be a whole number from 0 to 10,000';
+  String get guardReason_qty_invalid => 'The quantity must be a whole number from 0 to 10,000';
 
   @override
   String get guardReason_dosage_too_long => 'The dosage text is too long';
 
   @override
-  String get guardReason_dose_already_logged =>
-      'This dose was already logged — the quantity wasn’t deducted again';
+  String get guardReason_dose_already_logged => 'This dose was already logged — the quantity wasn’t deducted again';
 
   @override
-  String get guardReason_amount_not_positive =>
-      'The amount must be a positive number';
+  String get guardReason_amount_not_positive => 'The amount must be a positive number';
 
   @override
-  String get guardReason_amount_over_cap =>
-      'This amount is unreasonably large — please double-check it';
+  String get guardReason_amount_over_cap => 'This amount is unreasonably large — please double-check it';
 
   @override
-  String get guardReason_title_invalid =>
-      'Write a short description for the transaction (up to 80 characters)';
+  String get guardReason_title_invalid => 'Write a short description for the transaction (up to 80 characters)';
 
   @override
-  String get guardReason_title_guessed =>
-      'This description is a guess — ask the customer what the money was spent on before you record it';
+  String get guardReason_title_guessed => 'This description is a guess — ask the customer what the money was spent on before you record it';
 
   @override
-  String get guardReason_txn_kind_unknown =>
-      'The type must be expense or income';
+  String get guardReason_txn_kind_unknown => 'The type must be expense or income';
 
   @override
-  String get guardReason_wallet_unknown =>
-      'The wallet must be cash, card or bank';
+  String get guardReason_wallet_unknown => 'The wallet must be cash, card or bank';
 
   @override
-  String get guardReason_transfer_to_missing =>
-      'The transfer must say where it’s going';
+  String get guardReason_transfer_to_missing => 'The transfer must say where it’s going';
 
   @override
-  String get guardReason_transfer_change_unsupported =>
-      'A transfer can’t be edited — record it as a new transaction';
+  String get guardReason_transfer_change_unsupported => 'A transfer can’t be edited — record it as a new transaction';
 
   @override
-  String get guardReason_text_too_long =>
-      'The category or shop name is too long';
+  String get guardReason_text_too_long => 'The category or shop name is too long';
 
   @override
-  String get guardReason_for_person_invalid =>
-      '“For whom” must be 1 to 40 characters';
+  String get guardReason_for_person_invalid => '“For whom” must be 1 to 40 characters';
 
   @override
-  String get guardReason_date_invalid =>
-      'The transaction date isn’t valid, is in the future, or is more than a year old';
+  String get guardReason_date_invalid => 'The transaction date isn’t valid, is in the future, or is more than a year old';
 
   @override
-  String get guardReason_category_invalid =>
-      'The category name must be 2 to 40 characters';
+  String get guardReason_category_invalid => 'The category name must be 2 to 40 characters';
 
   @override
-  String get guardReason_no_category_budget =>
-      'This category has no budget limit to begin with';
+  String get guardReason_no_category_budget => 'This category has no budget limit to begin with';
 
   @override
-  String get guardReason_subscription_title_invalid =>
-      'The subscription name must be 2 to 120 characters';
+  String get guardReason_subscription_title_invalid => 'The subscription name must be 2 to 120 characters';
 
   @override
-  String get guardReason_renewal_date_invalid =>
-      'The renewal date must be a real date in YYYY-MM-DD format';
+  String get guardReason_renewal_date_invalid => 'The renewal date must be a real date in YYYY-MM-DD format';
 
   @override
-  String get guardReason_billing_cycle_invalid =>
-      'The billing cycle must be MONTHLY or YEARLY';
+  String get guardReason_billing_cycle_invalid => 'The billing cycle must be MONTHLY or YEARLY';
 
   @override
   String get guardReason_due_day_invalid => 'The due day must be 1 to 31';
@@ -7732,156 +7412,118 @@ class ZadL10nEn extends ZadL10n {
   String get guardReason_is_active_invalid => 'Active must be true or false';
 
   @override
-  String get guardReason_debt_name_invalid =>
-      'The debt name must be 2 to 120 characters';
+  String get guardReason_debt_name_invalid => 'The debt name must be 2 to 120 characters';
 
   @override
-  String get guardReason_minimum_invalid =>
-      'The monthly minimum must be a non-negative number';
+  String get guardReason_minimum_invalid => 'The monthly minimum must be a non-negative number';
 
   @override
-  String get guardReason_interest_invalid =>
-      'The interest rate must be 0 to 1,000';
+  String get guardReason_interest_invalid => 'The interest rate must be 0 to 1,000';
 
   @override
-  String get guardReason_balance_negative =>
-      'The remaining balance can’t be negative';
+  String get guardReason_balance_negative => 'The remaining balance can’t be negative';
 
   @override
-  String get guardReason_obligation_title_invalid =>
-      'The obligation name must be 2 to 120 characters';
+  String get guardReason_obligation_title_invalid => 'The obligation name must be 2 to 120 characters';
 
   @override
-  String get guardReason_obligation_kind_invalid =>
-      'The obligation type must be rent, installment, tuition, utility or other';
+  String get guardReason_obligation_kind_invalid => 'The obligation type must be rent, installment, tuition, utility or other';
 
   @override
-  String get guardReason_recurrence_invalid =>
-      'The recurrence must be monthly, quarterly, yearly or once';
+  String get guardReason_recurrence_invalid => 'The recurrence must be monthly, quarterly, yearly or once';
 
   @override
-  String get guardReason_installments_invalid =>
-      'The number of installments must be a whole number from 1 to 600';
+  String get guardReason_installments_invalid => 'The number of installments must be a whole number from 1 to 600';
 
   @override
-  String get guardReason_already_inactive =>
-      'This obligation was already cancelled';
+  String get guardReason_already_inactive => 'This obligation was already cancelled';
 
   @override
-  String get guardReason_device_name_invalid =>
-      'The device name must be 2 to 120 characters';
+  String get guardReason_device_name_invalid => 'The device name must be 2 to 120 characters';
 
   @override
-  String get guardReason_device_category_invalid =>
-      'The device category is too long (60 characters at most)';
+  String get guardReason_device_category_invalid => 'The device category is too long (60 characters at most)';
 
   @override
-  String get guardReason_day_invalid =>
-      'The date must be a real day in YYYY-MM-DD format';
+  String get guardReason_day_invalid => 'The date must be a real day in YYYY-MM-DD format';
 
   @override
-  String get guardReason_interval_invalid =>
-      'The gap between maintenance visits must be a positive whole number of days';
+  String get guardReason_interval_invalid => 'The gap between maintenance visits must be a positive whole number of days';
 
   @override
-  String get guardReason_cost_invalid =>
-      'The cost must be a positive number within a reasonable range';
+  String get guardReason_cost_invalid => 'The cost must be a positive number within a reasonable range';
 
   @override
-  String get guardReason_kind_invalid =>
-      'The type isn’t one of the known types';
+  String get guardReason_kind_invalid => 'The type isn’t one of the known types';
 
   @override
-  String get guardReason_holder_invalid =>
-      'The document holder’s name must have no extra spaces and be up to 40 characters';
+  String get guardReason_holder_invalid => 'The document holder’s name must have no extra spaces and be up to 40 characters';
 
   @override
-  String get guardReason_label_invalid =>
-      'The document name must have no extra spaces and be up to 40 characters';
+  String get guardReason_label_invalid => 'The document name must have no extra spaces and be up to 40 characters';
 
   @override
-  String get guardReason_label_required =>
-      'A document marked “other” needs a name';
+  String get guardReason_label_required => 'A document marked “other” needs a name';
 
   @override
-  String get guardReason_date_out_of_range =>
-      'The expiry date isn’t reasonable (between 2000 and 2100)';
+  String get guardReason_date_out_of_range => 'The expiry date isn’t reasonable (between 2000 and 2100)';
 
   @override
-  String get guardReason_appt_title_invalid =>
-      'The appointment name must be 2 to 160 characters';
+  String get guardReason_appt_title_invalid => 'The appointment name must be 2 to 160 characters';
 
   @override
-  String get guardReason_starts_at_invalid =>
-      'The appointment time isn’t clear';
+  String get guardReason_starts_at_invalid => 'The appointment time isn’t clear';
 
   @override
-  String get guardReason_appt_recurrence_invalid =>
-      'The recurrence must be once, hourly, daily, weekly or monthly';
+  String get guardReason_appt_recurrence_invalid => 'The recurrence must be once, hourly, daily, weekly or monthly';
 
   @override
-  String get guardReason_source_invalid =>
-      'The appointment’s source isn’t known';
+  String get guardReason_source_invalid => 'The appointment’s source isn’t known';
 
   @override
-  String get guardReason_remind_invalid =>
-      'The reminder before it must be a whole number of minutes from 0 to 10,080';
+  String get guardReason_remind_invalid => 'The reminder before it must be a whole number of minutes from 0 to 10,080';
 
   @override
-  String get guardReason_place_too_long =>
-      'The place name is too long (120 characters at most)';
+  String get guardReason_place_too_long => 'The place name is too long (120 characters at most)';
 
   @override
-  String get guardReason_status_invalid =>
-      'The status must be upcoming, done or cancelled';
+  String get guardReason_status_invalid => 'The status must be upcoming, done or cancelled';
 
   @override
-  String get guardReason_user_not_found =>
-      'The customer’s account wasn’t found';
+  String get guardReason_user_not_found => 'The customer’s account wasn’t found';
 
   @override
-  String get guardReason_cycle_day_invalid =>
-      'The cycle start day must be a whole number from 1 to 31';
+  String get guardReason_cycle_day_invalid => 'The cycle start day must be a whole number from 1 to 31';
 
   @override
-  String get guardReason_currency_invalid =>
-      'The currency must be a 3-letter uppercase ISO code (such as EGP)';
+  String get guardReason_currency_invalid => 'The currency must be a 3-letter uppercase ISO code (such as EGP)';
 
   @override
-  String get guardReason_country_invalid =>
-      'The country must be a 2-letter uppercase ISO code (such as EG)';
+  String get guardReason_country_invalid => 'The country must be a 2-letter uppercase ISO code (such as EG)';
 
   @override
-  String get guardReason_balance_invalid =>
-      'The balance must be a non-negative number';
+  String get guardReason_balance_invalid => 'The balance must be a non-negative number';
 
   @override
-  String get guardReason_sleep_time_invalid =>
-      'Times must be in HH:MM format (24-hour)';
+  String get guardReason_sleep_time_invalid => 'Times must be in HH:MM format (24-hour)';
 
   @override
-  String get guardReason_sleep_bed_out_of_range =>
-      'Bedtime must be between 20:00 and 03:00 — night shift? Ask, and don’t save it';
+  String get guardReason_sleep_bed_out_of_range => 'Bedtime must be between 20:00 and 03:00 — night shift? Ask, and don’t save it';
 
   @override
-  String get guardReason_sleep_wake_out_of_range =>
-      'Wake-up must be between 04:00 and 12:00';
+  String get guardReason_sleep_wake_out_of_range => 'Wake-up must be between 04:00 and 12:00';
 
   @override
-  String get guardReason_setting_unknown =>
-      'The setting must be pet_calls or food_pattern';
+  String get guardReason_setting_unknown => 'The setting must be pet_calls or food_pattern';
 
   @override
-  String get guardReason_goal_title_invalid =>
-      'The goal title must be 4 to 200 characters';
+  String get guardReason_goal_title_invalid => 'The goal title must be 4 to 200 characters';
 
   @override
-  String get guardReason_metric_too_long =>
-      'The measure description is too long';
+  String get guardReason_metric_too_long => 'The measure description is too long';
 
   @override
-  String get guardReason_target_invalid =>
-      'The target amount must be a reasonable positive number';
+  String get guardReason_target_invalid => 'The target amount must be a reasonable positive number';
 
   @override
   String get guardReason_deadline_invalid => 'The goal date isn’t clear';
@@ -7890,44 +7532,34 @@ class ZadL10nEn extends ZadL10n {
   String get guardReason_unit_invalid => 'The unit must be money or count';
 
   @override
-  String get guardReason_goal_not_found =>
-      'The customer has no goal with that name';
+  String get guardReason_goal_not_found => 'The customer has no goal with that name';
 
   @override
-  String get guardReason_goal_amount_invalid =>
-      'The amount must be a non-zero number within reason';
+  String get guardReason_goal_amount_invalid => 'The amount must be a non-zero number within reason';
 
   @override
-  String get guardReason_goal_not_amount =>
-      'This goal is counted by tasks, not money — its progress is worked out on its own.';
+  String get guardReason_goal_not_amount => 'This goal is counted by tasks, not money — its progress is worked out on its own.';
 
   @override
-  String get guardReason_challenge_already_active =>
-      'They already have a challenge running — encourage them to finish it, or ask if they want to stop it first (stop_savings_challenge).';
+  String get guardReason_challenge_already_active => 'They already have a challenge running — encourage them to finish it, or ask if they want to stop it first (stop_savings_challenge).';
 
   @override
-  String get guardReason_no_active_challenge =>
-      'There’s no challenge running to begin with';
+  String get guardReason_no_active_challenge => 'There’s no challenge running to begin with';
 
   @override
-  String get guardReason_challenge_cap_invalid =>
-      'The daily cap must be a reasonable positive number';
+  String get guardReason_challenge_cap_invalid => 'The daily cap must be a reasonable positive number';
 
   @override
-  String get guardReason_challenge_length_invalid =>
-      'The challenge length must be 7 to 90 days';
+  String get guardReason_challenge_length_invalid => 'The challenge length must be 7 to 90 days';
 
   @override
-  String get guardReason_challenge_date_invalid =>
-      'The challenge start date isn’t clear';
+  String get guardReason_challenge_date_invalid => 'The challenge start date isn’t clear';
 
   @override
-  String get guardReason_dose_slot_invalid =>
-      'The dose time isn’t a clear date';
+  String get guardReason_dose_slot_invalid => 'The dose time isn’t a clear date';
 
   @override
-  String get guardReason_snooze_minutes_invalid =>
-      'The snooze must be 5 to 240 minutes';
+  String get guardReason_snooze_minutes_invalid => 'The snooze must be 5 to 240 minutes';
 
   @override
   String get guardReason_fallback => 'The write was refused';
@@ -7956,36 +7588,31 @@ class ZadL10nEn extends ZadL10n {
   String get permSheetTitle => 'Let Zad work for your home from day one';
 
   @override
-  String get permSheetBody =>
-      'So Zad can alert you and follow your home without opening the app, it needs these permissions. Each is optional and you can change it in phone settings any time.';
+  String get permSheetBody => 'So Zad can alert you and follow your home without opening the app, it needs these permissions. Each is optional and you can change it in phone settings any time.';
 
   @override
   String get permNotificationsTitle => 'Notifications';
 
   @override
-  String get permNotificationsWhy =>
-      'Alerts for doses, appointments, bills and the morning brief.';
+  String get permNotificationsWhy => 'Alerts for doses, appointments, bills and the morning brief.';
 
   @override
   String get permBankTitle => 'Reading bank notifications';
 
   @override
-  String get permBankWhy =>
-      'Zad reads bank and payment notifications to record purchases for you. Before you turn it on you will see exactly what is read and who receives it.';
+  String get permBankWhy => 'Zad reads bank and payment notifications to record purchases for you. Before you turn it on you will see exactly what is read and who receives it.';
 
   @override
   String get permBatteryTitle => 'Background work';
 
   @override
-  String get permBatteryWhy =>
-      'So notification reading and reminders are not stopped when the phone saves battery.';
+  String get permBatteryWhy => 'So notification reading and reminders are not stopped when the phone saves battery.';
 
   @override
   String get permLocationAlwaysTitle => 'Location all the time';
 
   @override
-  String get permLocationAlwaysWhy =>
-      'So street alerts and the kids\' zones work while the app is closed.';
+  String get permLocationAlwaysWhy => 'So street alerts and the kids\' zones work while the app is closed.';
 
   @override
   String get permEnable => 'Enable';
@@ -7997,12 +7624,10 @@ class ZadL10nEn extends ZadL10n {
   String get permDone => 'Done';
 
   @override
-  String get permPrivacy =>
-      'Your data is handled as the published privacy policy says; Zad promises nothing beyond it.';
+  String get permPrivacy => 'Your data is handled as the published privacy policy says; Zad promises nothing beyond it.';
 
   @override
-  String get permCardBody =>
-      'Turn them on in one tap so Zad\'s alerts reach you.';
+  String get permCardBody => 'Turn them on in one tap so Zad\'s alerts reach you.';
 
   @override
   String permCardTitle(int count) {
@@ -8050,8 +7675,7 @@ class ZadL10nEn extends ZadL10n {
   String get notifReadsSwitchesTitle => 'Notification reading';
 
   @override
-  String get notifReadsPrivacy =>
-      'Each one stays off until you turn it on yourself. You can turn it off any time.';
+  String get notifReadsPrivacy => 'Each one stays off until you turn it on yourself. You can turn it off any time.';
 
   @override
   String get notifReadsAppointment => 'Doctor bookings';
@@ -8063,8 +7687,7 @@ class ZadL10nEn extends ZadL10n {
   String get notifReadsDocument => 'Absher and services';
 
   @override
-  String get notifReadsExplain =>
-      'We read the notification and pull out only the date and place; the text is deleted.';
+  String get notifReadsExplain => 'We read the notification and pull out only the date and place; the text is deleted.';
 
   @override
   String get notifReadsSaveFailed => 'Could not save the change, try again';
@@ -8076,8 +7699,7 @@ class ZadL10nEn extends ZadL10n {
   String get notifReadsEmptyTitle => 'Nothing read yet today';
 
   @override
-  String get notifReadsEmptyBody =>
-      'When a notification of a kind you turned on arrives, the date and place we pulled out of it will show here.';
+  String get notifReadsEmptyBody => 'When a notification of a kind you turned on arrives, the date and place we pulled out of it will show here.';
 
   @override
   String get notifReadsLoadFailed => 'Could not load, tap to try again';
@@ -8289,16 +7911,13 @@ class ZadL10nEn extends ZadL10n {
   String get storeTitle => 'My store';
 
   @override
-  String get storeSubtitle =>
-      'Pick a category and browse it in your Amazon store';
+  String get storeSubtitle => 'Pick a category and browse it in your Amazon store';
 
   @override
-  String get storeDisclosure =>
-      'Affiliate links: Zad may earn a small commission at no extra cost to you';
+  String get storeDisclosure => 'Affiliate links: Zad may earn a small commission at no extra cost to you';
 
   @override
-  String get storeOpenError =>
-      'Couldn\'t open the store right now, try again shortly';
+  String get storeOpenError => 'Couldn\'t open the store right now, try again shortly';
 
   @override
   String get storeChipClothes => 'Clothes';
@@ -8339,8 +7958,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyChatAttachTooBig => 'The file is over 10 MB';
 
   @override
-  String get familyChatAttachFailed =>
-      'The attachment was not sent. Check your connection and try again.';
+  String get familyChatAttachFailed => 'The attachment was not sent. Check your connection and try again.';
 
   @override
   String get familyChatPhoto => 'Photo';
@@ -8453,32 +8071,25 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get fourthWallRepeatedPetTap1 =>
-      'Enough tickling, I am a character in an app, not a tapping game.';
+  String get fourthWallRepeatedPetTap1 => 'Enough tickling, I am a character in an app, not a tapping game.';
 
   @override
-  String get fourthWallRepeatedPetTap2 =>
-      'Keep tapping like that and the carrot will get upset.';
+  String get fourthWallRepeatedPetTap2 => 'Keep tapping like that and the carrot will get upset.';
 
   @override
-  String get fourthWallRepeatedPetTap3 =>
-      'I can feel you from behind the screen.';
+  String get fourthWallRepeatedPetTap3 => 'I can feel you from behind the screen.';
 
   @override
-  String get fourthWallLongIdle1 =>
-      'You have been quiet for a while, need anything?';
+  String get fourthWallLongIdle1 => 'You have been quiet for a while, need anything?';
 
   @override
-  String get fourthWallLongIdle2 =>
-      'I am right here, on the screen in front of you.';
+  String get fourthWallLongIdle2 => 'I am right here, on the screen in front of you.';
 
   @override
-  String get fourthWallLongIdle3 =>
-      'If you do not know where to start, tap the mic and say anything.';
+  String get fourthWallLongIdle3 => 'If you do not know where to start, tap the mic and say anything.';
 
   @override
-  String get fourthWallPointAtAction1 =>
-      'The button you are looking for is here.';
+  String get fourthWallPointAtAction1 => 'The button you are looking for is here.';
 
   @override
   String get fourthWallPointAtAction2 => 'This is the right place.';
@@ -8490,12 +8101,10 @@ class ZadL10nEn extends ZadL10n {
   String get fourthWallReturnAfterAbsence1 => 'I missed you, where were you?';
 
   @override
-  String get fourthWallReturnAfterAbsence2 =>
-      'Welcome back, home was waiting for you.';
+  String get fourthWallReturnAfterAbsence2 => 'Welcome back, home was waiting for you.';
 
   @override
-  String get fourthWallReturnAfterAbsence3 =>
-      'You came back, and I am still here.';
+  String get fourthWallReturnAfterAbsence3 => 'You came back, and I am still here.';
 
   @override
   String fourthWallAwayHours1(int hours) {
@@ -8513,16 +8122,13 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get fourthWallAwayDay1 =>
-      'A whole day without you, I thought you forgot me.';
+  String get fourthWallAwayDay1 => 'A whole day without you, I thought you forgot me.';
 
   @override
-  String get fourthWallAwayDay2 =>
-      'A full day? I was sitting here counting tiles.';
+  String get fourthWallAwayDay2 => 'A full day? I was sitting here counting tiles.';
 
   @override
-  String get fourthWallAwayDay3 =>
-      'A whole day without you, the house was very quiet.';
+  String get fourthWallAwayDay3 => 'A whole day without you, the house was very quiet.';
 
   @override
   String fourthWallSmallHours1(int hour) {
@@ -8543,22 +8149,19 @@ class ZadL10nEn extends ZadL10n {
   String get fourthWallDawn1 => 'Up early, or have you not slept yet?';
 
   @override
-  String get fourthWallDawn2 =>
-      'Dawn has only just come up and you are here? Well done.';
+  String get fourthWallDawn2 => 'Dawn has only just come up and you are here? Well done.';
 
   @override
   String get fourthWallDawn3 => 'An early morning, I am ready if you are.';
 
   @override
-  String get fourthWallPeek1 =>
-      'Boo! I was hiding behind the edge of the screen.';
+  String get fourthWallPeek1 => 'Boo! I was hiding behind the edge of the screen.';
 
   @override
   String get fourthWallPeek2 => 'Looking for me? Right here.';
 
   @override
-  String get fourthWallPeek3 =>
-      'Back from behind the screen, and you are still here.';
+  String get fourthWallPeek3 => 'Back from behind the screen, and you are still here.';
 
   @override
   String get fourthWallPetMoved1 => 'Here? Fine, the view is better from here.';
@@ -8570,27 +8173,22 @@ class ZadL10nEn extends ZadL10n {
   String get fourthWallPetMoved3 => 'Okay, I will sit here and watch you.';
 
   @override
-  String get fourthWallSpendLogged1 =>
-      'I saw you log that, the numbers are straight.';
+  String get fourthWallSpendLogged1 => 'I saw you log that, the numbers are straight.';
 
   @override
-  String get fourthWallSpendLogged2 =>
-      'Logged right in front of me, well done.';
+  String get fourthWallSpendLogged2 => 'Logged right in front of me, well done.';
 
   @override
-  String get fourthWallSpendLogged3 =>
-      'Every entry helps me know your home better.';
+  String get fourthWallSpendLogged3 => 'Every entry helps me know your home better.';
 
   @override
   String get fourthWallGameInvite1 => 'Fancy a quick game with me? Tap here.';
 
   @override
-  String get fourthWallGameInvite2 =>
-      'I am free and a game is waiting, tap here.';
+  String get fourthWallGameInvite2 => 'I am free and a game is waiting, tap here.';
 
   @override
-  String get fourthWallGameInvite3 =>
-      'I have a fun game, will you play? Tap here.';
+  String get fourthWallGameInvite3 => 'I have a fun game, will you play? Tap here.';
 
   @override
   String fourthWallPaywall1(String name) {
@@ -8611,8 +8209,7 @@ class ZadL10nEn extends ZadL10n {
   String get gameNameQuest => 'Zado\'s Quest';
 
   @override
-  String get gameBlurbQuest =>
-      'Run and jump over gaps and spikes, stomp enemies, collect seeds';
+  String get gameBlurbQuest => 'Run and jump over gaps and spikes, stomp enemies, collect seeds';
 
   @override
   String questTitle(String name) {
@@ -8690,8 +8287,7 @@ class ZadL10nEn extends ZadL10n {
   String get savingsSceneWaiting => 'Gathering your funds, one moment…';
 
   @override
-  String get savingsSceneEmpty =>
-      'No fund yet. Open the first one and I will count with you.';
+  String get savingsSceneEmpty => 'No fund yet. Open the first one and I will count with you.';
 
   @override
   String savingsSceneProgress(int done, int total) {
@@ -8699,12 +8295,10 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get savingsSceneAllDone =>
-      'Every fund is complete. Well done, all of you!';
+  String get savingsSceneAllDone => 'Every fund is complete. Well done, all of you!';
 
   @override
-  String get aiSceneWaiting =>
-      'Reading your transactions and writing the report, one moment…';
+  String get aiSceneWaiting => 'Reading your transactions and writing the report, one moment…';
 
   @override
   String aiSceneEmpty(int count) {
@@ -8718,8 +8312,7 @@ class ZadL10nEn extends ZadL10n {
   String get nearbySceneWaiting => 'Looking around you, one moment…';
 
   @override
-  String get nearbySceneEmpty =>
-      'Nothing near you right now. Set your location and I will look.';
+  String get nearbySceneEmpty => 'Nothing near you right now. Set your location and I will look.';
 
   @override
   String nearbySceneResult(int count) {
@@ -8736,53 +8329,43 @@ class ZadL10nEn extends ZadL10n {
   String get scanSceneWaiting => 'Reading your receipt, one moment…';
 
   @override
-  String get scanSceneEmpty =>
-      'I can\'t make the paper out. Photograph it again and I\'m with you.';
+  String get scanSceneEmpty => 'I can\'t make the paper out. Photograph it again and I\'m with you.';
 
   @override
-  String get scanSceneResult =>
-      'Read it. Check the amount and category, I\'m right here.';
+  String get scanSceneResult => 'Read it. Check the amount and category, I\'m right here.';
 
   @override
   String get supportSceneWaiting => 'Ask me anything about Zad, I\'m with you.';
 
   @override
-  String get supportSceneChatting =>
-      'Keep going with me. If we get nowhere, talk to the support team.';
+  String get supportSceneChatting => 'Keep going with me. If we get nowhere, talk to the support team.';
 
   @override
-  String get supportSceneTicketSent =>
-      'Your message reached the support team. They will reply by email.';
+  String get supportSceneTicketSent => 'Your message reached the support team. They will reply by email.';
 
   @override
-  String get marketScenePicking =>
-      'Pick your country and I\'ll set the dialect and currency.';
+  String get marketScenePicking => 'Pick your country and I\'ll set the dialect and currency.';
 
   @override
   String get marketScenePicked => 'Done. Tap continue and I\'m with you.';
 
   @override
-  String get bankSceneNotGranted =>
-      'Let me read your bank notifications and I\'ll log your spending.';
+  String get bankSceneNotGranted => 'Let me read your bank notifications and I\'ll log your spending.';
 
   @override
   String get bankSceneSilent => 'On • waiting for the first notification.';
 
   @override
-  String get bankSceneStalled =>
-      'Bank message reading needs turning on again. Switch the access off and on.';
+  String get bankSceneStalled => 'Bank message reading needs turning on again. Switch the access off and on.';
 
   @override
-  String get bankSceneFlowing =>
-      'Bank messages are coming in and I\'m logging them with you.';
+  String get bankSceneFlowing => 'Bank messages are coming in and I\'m logging them with you.';
 
   @override
-  String get bankSceneGuideStep =>
-      'One step at a time, I\'m with you. You only turn this on once.';
+  String get bankSceneGuideStep => 'One step at a time, I\'m with you. You only turn this on once.';
 
   @override
-  String get budgetSuggestionSceneIdle =>
-      'I worked out a budget closer to what you really spend. Want to apply it?';
+  String get budgetSuggestionSceneIdle => 'I worked out a budget closer to what you really spend. Want to apply it?';
 
   @override
   String get budgetSuggestionSceneApplied => 'Applied. Your budget is updated.';
@@ -8791,12 +8374,10 @@ class ZadL10nEn extends ZadL10n {
   String get budgetSuggestionSceneDismissed => 'Okay, we left it as it is.';
 
   @override
-  String get affiliateSuggestionSceneConsent =>
-      'I can suggest alternatives for what you ran out of. Your call.';
+  String get affiliateSuggestionSceneConsent => 'I can suggest alternatives for what you ran out of. Your call.';
 
   @override
-  String get affiliateSuggestionSceneBrowsing =>
-      'These are alternatives for what you finished. Pick what suits you.';
+  String get affiliateSuggestionSceneBrowsing => 'These are alternatives for what you finished. Pick what suits you.';
 
   @override
   String get chefSceneToss => 'Hup! Flipped it in the air';
@@ -8936,12 +8517,10 @@ class ZadL10nEn extends ZadL10n {
   String get chefStuckFailed => 'Zado could not answer this time. Try again.';
 
   @override
-  String get chefStuckBusy =>
-      'Zado is still answering another question. Wait a moment.';
+  String get chefStuckBusy => 'Zado is still answering another question. Wait a moment.';
 
   @override
-  String get chefStuckLocked =>
-      'You reached today\'s question limit. We continue tomorrow.';
+  String get chefStuckLocked => 'You reached today\'s question limit. We continue tomorrow.';
 
   @override
   String get chefStuckWait1 => 'Zado is stirring the pot and thinking…';
@@ -8950,8 +8529,7 @@ class ZadL10nEn extends ZadL10n {
   String get chefStuckWait2 => 'Looking through the chef\'s notebook…';
 
   @override
-  String get chefStuckWait3 =>
-      'A moment, the answer is coming. Keep an eye on the pot.';
+  String get chefStuckWait3 => 'A moment, the answer is coming. Keep an eye on the pot.';
 
   @override
   String get chefStuckWait4 => 'Tasting and adjusting the salt…';
@@ -8984,8 +8562,7 @@ class ZadL10nEn extends ZadL10n {
   String get parentReportTitle => 'Weekly report';
 
   @override
-  String get parentReportSubtitle =>
-      'A summary for each child, not each purchase.';
+  String get parentReportSubtitle => 'A summary for each child, not each purchase.';
 
   @override
   String get parentReportSceneWaiting => 'Fetching the weekly reports…';
@@ -9166,12 +8743,10 @@ class ZadL10nEn extends ZadL10n {
   String get choreAssignMinor => 'A minor can\'t hand out chores.';
 
   @override
-  String get choreAssignNotAllowed =>
-      'Only a family admin or whoever invited the member can assign a chore.';
+  String get choreAssignNotAllowed => 'Only a family admin or whoever invited the member can assign a chore.';
 
   @override
-  String get choreAssignInvalidTitle =>
-      'Write the chore\'s name (up to 120 characters).';
+  String get choreAssignInvalidTitle => 'Write the chore\'s name (up to 120 characters).';
 
   @override
   String get choreAssignFailed => 'The chore wasn\'t assigned. Try again.';
@@ -9194,8 +8769,7 @@ class ZadL10nEn extends ZadL10n {
   String get choreSuggestFailed => 'Couldn\'t get Zad\'s suggestion right now.';
 
   @override
-  String get memberTraitsNotAllowed =>
-      'Only the admin or the member\'s inviter can edit this.';
+  String get memberTraitsNotAllowed => 'Only the admin or the member\'s inviter can edit this.';
 
   @override
   String get memberTraitsFailed => 'Couldn\'t save. Try again.';
@@ -9263,8 +8837,7 @@ class ZadL10nEn extends ZadL10n {
   String get memberAssignSuggest => 'Zad suggests';
 
   @override
-  String get memberAssignSuggestHint =>
-      'Zad ranks members by load and taste; you decide.';
+  String get memberAssignSuggestHint => 'Zad ranks members by load and taste; you decide.';
 
   @override
   String get memberAssignNoMembers => 'No members to rank.';
@@ -9312,12 +8885,10 @@ class ZadL10nEn extends ZadL10n {
   String get memberKindOther => 'Other';
 
   @override
-  String get choreUndoAnswered =>
-      'This assignment was answered or is done, so it can\'t be taken back.';
+  String get choreUndoAnswered => 'This assignment was answered or is done, so it can\'t be taken back.';
 
   @override
-  String get choreUndoFailed =>
-      'Couldn\'t take the assignment back. Try again.';
+  String get choreUndoFailed => 'Couldn\'t take the assignment back. Try again.';
 
   @override
   String get profileTabTasks => 'Tasks';
@@ -9345,8 +8916,7 @@ class ZadL10nEn extends ZadL10n {
   String get profileUpcomingEmpty => 'Nothing coming up.';
 
   @override
-  String get profileTreesEmpty =>
-      'No tasbiha tree yet. The first tasbiha plants one.';
+  String get profileTreesEmpty => 'No tasbiha tree yet. The first tasbiha plants one.';
 
   @override
   String profileResponsibleBy(String name) {
@@ -9359,12 +8929,10 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get profileScoreHint =>
-      'Score = tasks and commitments, an adult\'s savings goal, and tasbiha. Never compared by money.';
+  String get profileScoreHint => 'Score = tasks and commitments, an adult\'s savings goal, and tasbiha. Never compared by money.';
 
   @override
-  String get profileScoreNone =>
-      'Nothing to count yet. The first task starts the score.';
+  String get profileScoreNone => 'Nothing to count yet. The first task starts the score.';
 
   @override
   String profileReward(String amount) {
@@ -9387,8 +8955,7 @@ class ZadL10nEn extends ZadL10n {
   String get profileChildModeTitle => 'Child mode';
 
   @override
-  String get profileChildModeNeedsConsent =>
-      'This person is an adult; only they can agree to child mode.';
+  String get profileChildModeNeedsConsent => 'This person is an adult; only they can agree to child mode.';
 
   @override
   String get profileRoleTitle => 'Role in the family';
@@ -9414,12 +8981,10 @@ class ZadL10nEn extends ZadL10n {
   String get familyAddBirthYear => 'Birth year (optional)';
 
   @override
-  String get familyAddResponsible =>
-      'When they join with the code, you are recorded as the one who invited them and look after them, and their kind and age are saved with them.';
+  String get familyAddResponsible => 'When they join with the code, you are recorded as the one who invited them and look after them, and their kind and age are saved with them.';
 
   @override
-  String get familyAddChildNote =>
-      'Children join with no money items, and you do the following.';
+  String get familyAddChildNote => 'Children join with no money items, and you do the following.';
 
   @override
   String profilePercent(String value) {
@@ -9427,48 +8992,40 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get familyAddBirthYearBad =>
-      'That year is not valid. Use four digits like 2012.';
+  String get familyAddBirthYearBad => 'That year is not valid. Use four digits like 2012.';
 
   @override
-  String get undoChoreAnswered =>
-      'This chore was already answered or finished, so it cannot be taken back.';
+  String get undoChoreAnswered => 'This chore was already answered or finished, so it cannot be taken back.';
 
   @override
-  String get undoChoreFinal =>
-      'Accepting or declining a chore is final, so it cannot be taken back.';
+  String get undoChoreFinal => 'Accepting or declining a chore is final, so it cannot be taken back.';
 
   @override
-  String get familyAddPrepareFailed =>
-      'The invite went out, but the kind and year were not saved. You can add them from the profile after they join.';
+  String get familyAddPrepareFailed => 'The invite went out, but the kind and year were not saved. You can add them from the profile after they join.';
 
   @override
   String get brainWeekTitle => 'What I learned this week';
 
   @override
-  String get brainWeekSubtitle =>
-      'What Zad found out about you in the last 7 days. Anything wrong, take it back.';
+  String get brainWeekSubtitle => 'What Zad found out about you in the last 7 days. Anything wrong, take it back.';
 
   @override
   String get brainWeekEmptyTitle => 'Nothing new learned yet';
 
   @override
-  String get brainWeekEmptyBody =>
-      'Whenever you talk to Zad or tell it about your home, what it understood shows up here.';
+  String get brainWeekEmptyBody => 'Whenever you talk to Zad or tell it about your home, what it understood shows up here.';
 
   @override
   String get brainDecisionsTitle => 'Decisions you can undo';
 
   @override
-  String get brainDecisionsSubtitle =>
-      'What Zad recorded or changed in the last 7 days. Undoing puts it back as it was.';
+  String get brainDecisionsSubtitle => 'What Zad recorded or changed in the last 7 days. Undoing puts it back as it was.';
 
   @override
   String get brainDecisionsEmptyTitle => 'No decisions this week';
 
   @override
-  String get brainDecisionsEmptyBody =>
-      'Anything Zad records or changes for you shows up here, and you can undo it.';
+  String get brainDecisionsEmptyBody => 'Anything Zad records or changes for you shows up here, and you can undo it.';
 
   @override
   String get brainWeekFailedTitle => 'Couldn\'t load Zad\'s week';
@@ -9494,8 +9051,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get brainWeekUndoConfirmBody =>
-      'Zad will put it back as it was before the change. You won\'t be able to undo the undo.';
+  String get brainWeekUndoConfirmBody => 'Zad will put it back as it was before the change. You won\'t be able to undo the undo.';
 
   @override
   String get brainWeekUndoKeep => 'Wait';
@@ -9517,8 +9073,7 @@ class ZadL10nEn extends ZadL10n {
   String get brainLabCardTitle => 'Zad\'s lab';
 
   @override
-  String get brainLabCardBody =>
-      'Try before you decide: can your home afford it? What is the cheapest basket? Who does what?';
+  String get brainLabCardBody => 'Try before you decide: can your home afford it? What is the cheapest basket? Who does what?';
 
   @override
   String get brainLabEyebrow => 'Experiments on your real data';
@@ -9530,22 +9085,19 @@ class ZadL10nEn extends ZadL10n {
   String get brainLabNotAllowedTitle => 'The lab is for adults';
 
   @override
-  String get brainLabNotAllowedBody =>
-      'These numbers belong to the adults of the home.';
+  String get brainLabNotAllowedBody => 'These numbers belong to the adults of the home.';
 
   @override
   String get brainLabFailedTitle => 'Couldn\'t calculate';
 
   @override
-  String get brainLabFailedBody =>
-      'Check your connection and try again shortly.';
+  String get brainLabFailedBody => 'Check your connection and try again shortly.';
 
   @override
   String get brainLabResTitle => 'Can your home afford it?';
 
   @override
-  String get brainLabResBody =>
-      'Enter an amount you will pay once or every month, and Zad works it out over 6 months from your home\'s real history.';
+  String get brainLabResBody => 'Enter an amount you will pay once or every month, and Zad works it out over 6 months from your home\'s real history.';
 
   @override
   String get brainLabResOneTime => 'One-time amount';
@@ -9563,19 +9115,16 @@ class ZadL10nEn extends ZadL10n {
   String get brainLabResNoHistoryTitle => 'Not enough activity yet';
 
   @override
-  String get brainLabResNoHistoryBody =>
-      'Record some income and spending first, and Zad will calculate it.';
+  String get brainLabResNoHistoryBody => 'Record some income and spending first, and Zad will calculate it.';
 
   @override
   String get brainLabVerdictAffordable => 'You can afford it comfortably';
 
   @override
-  String get brainLabVerdictTight =>
-      'It will be tight, but you will not go under';
+  String get brainLabVerdictTight => 'It will be tight, but you will not go under';
 
   @override
-  String get brainLabVerdictNot =>
-      'You can\'t afford it: the balance goes below zero';
+  String get brainLabVerdictNot => 'You can\'t afford it: the balance goes below zero';
 
   @override
   String brainLabResFirstNegative(String month) {
@@ -9598,8 +9147,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get brainLabResLowHistory =>
-      'Under two months of history, so this is approximate';
+  String get brainLabResLowHistory => 'Under two months of history, so this is approximate';
 
   @override
   String get brainLabResFits => 'This cycle: absorbed without you noticing';
@@ -9617,8 +9165,7 @@ class ZadL10nEn extends ZadL10n {
   String get brainLabBasketTitle => 'Cheapest basket';
 
   @override
-  String get brainLabBasketBody =>
-      'Zad splits your shopping list across the stores for the lowest total from prices people reported.';
+  String get brainLabBasketBody => 'Zad splits your shopping list across the stores for the lowest total from prices people reported.';
 
   @override
   String get brainLabBasketRun => 'Calculate from my list';
@@ -9633,8 +9180,7 @@ class ZadL10nEn extends ZadL10n {
   String get brainLabBasketNoPricesTitle => 'Not enough trusted prices';
 
   @override
-  String get brainLabBasketNoPricesBody =>
-      'Zad only quotes a price once at least three homes reported it.';
+  String get brainLabBasketNoPricesBody => 'Zad only quotes a price once at least three homes reported it.';
 
   @override
   String brainLabBasketTotal(String amount) {
@@ -9652,15 +9198,13 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get brainLabBasketThin =>
-      'Few prices are available, so the comparison is approximate';
+  String get brainLabBasketThin => 'Few prices are available, so the comparison is approximate';
 
   @override
   String get brainLabChoreTitle => 'Who does what';
 
   @override
-  String get brainLabChoreBody =>
-      'Zad proposes how to share the open chores by each person\'s time and taste. You decide.';
+  String get brainLabChoreBody => 'Zad proposes how to share the open chores by each person\'s time and taste. You decide.';
 
   @override
   String get brainLabChoreRun => 'Propose a split';
@@ -9669,12 +9213,10 @@ class ZadL10nEn extends ZadL10n {
   String get brainLabChoreApply => 'Apply the split';
 
   @override
-  String get brainLabChoreApplied =>
-      'Applied. If you change your mind, find it under \"Decisions you can undo\" above.';
+  String get brainLabChoreApplied => 'Applied. If you change your mind, find it under \"Decisions you can undo\" above.';
 
   @override
-  String get brainLabChoreNoFamily =>
-      'The split is for a family. Add members from My family first.';
+  String get brainLabChoreNoFamily => 'The split is for a family. Add members from My family first.';
 
   @override
   String get agentToolFamilyChorePlanApply => 'Family chore split';
@@ -9696,12 +9238,7 @@ class ZadL10nEn extends ZadL10n {
   String get monthlyLimitCycleTransactions => 'This cycle\'s transactions';
 
   @override
-  String balanceCardSemantics(
-    String balance,
-    String free,
-    String currency,
-    int days,
-  ) {
+  String balanceCardSemantics(String balance, String free, String currency, int days) {
     return 'Your balance $balance $currency, free to spend $free $currency, $days days left';
   }
 
@@ -9712,8 +9249,7 @@ class ZadL10nEn extends ZadL10n {
   String get trackRecordCardTitle => 'Zad\'s record';
 
   @override
-  String get trackRecordCardBody =>
-      'How accurate its memory is, what followed its messages, and what is trending.';
+  String get trackRecordCardBody => 'How accurate its memory is, what followed its messages, and what is trending.';
 
   @override
   String get trackRecordEyebrow => 'In numbers';
@@ -9728,8 +9264,7 @@ class ZadL10nEn extends ZadL10n {
   String get trackAccuracyTitle => 'Memory accuracy (last 90 days)';
 
   @override
-  String get trackAccuracyNone =>
-      'Zad has not asked you to check anything it remembers yet.';
+  String get trackAccuracyNone => 'Zad has not asked you to check anything it remembers yet.';
 
   @override
   String trackAccuracyFew(int answered, int asked) {
@@ -9742,8 +9277,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get trackOutcomesTitle =>
-      'What followed Zad\'s messages (last 60 days)';
+  String get trackOutcomesTitle => 'What followed Zad\'s messages (last 60 days)';
 
   @override
   String get trackOutcomesNone => 'No message has a counted outcome yet.';
@@ -9755,25 +9289,28 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String trackKind(String kind) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'bill_reminder': 'Bill reminder',
-      'car_reminder': 'Car reminder',
-      'goal_review': 'Goal review',
-      'habit_budget': 'Habit budget',
-      'habit_trial': 'Habit trial',
-      'habit_trial_result': 'Habit trial result',
-      'home_weekly_digest': 'Weekly summary',
-      'listener_gap_alert': 'Bank notifications need turning on',
-      'med_followup': 'Medicine follow-up',
-      'memory_check': 'Memory check',
-      'pet_call': 'Companion call',
-      'predicted_shortage': 'Running out soon',
-      'restock_link': 'Restock link',
-      'spend_forecast': 'Spending forecast',
-      'spending_ahead': 'Spending ahead of the month',
-      'warranty_reminder': 'Warranty reminder',
-      'other': 'Other messages',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'bill_reminder': 'Bill reminder',
+        'car_reminder': 'Car reminder',
+        'goal_review': 'Goal review',
+        'habit_budget': 'Habit budget',
+        'habit_trial': 'Habit trial',
+        'habit_trial_result': 'Habit trial result',
+        'home_weekly_digest': 'Weekly summary',
+        'listener_gap_alert': 'Bank notifications need turning on',
+        'med_followup': 'Medicine follow-up',
+        'memory_check': 'Memory check',
+        'pet_call': 'Companion call',
+        'predicted_shortage': 'Running out soon',
+        'restock_link': 'Restock link',
+        'spend_forecast': 'Spending forecast',
+        'spending_ahead': 'Spending ahead of the month',
+        'warranty_reminder': 'Warranty reminder',
+        'other': 'Other messages',
+      },
+    );
     return '$_temp0';
   }
 
@@ -9795,37 +9332,31 @@ class ZadL10nEn extends ZadL10n {
   String get trackLoadFailed => 'Could not load this from the server.';
 
   @override
-  String get stockSignalsCardBody =>
-      'Pantry, medicine, prices and bills, each number with its source.';
+  String get stockSignalsCardBody => 'Pantry, medicine, prices and bills, each number with its source.';
 
   @override
-  String get stockSignalsEyebrow =>
-      'Numbers from the server, with their source';
+  String get stockSignalsEyebrow => 'Numbers from the server, with their source';
 
   @override
-  String get stockSignalsState =>
-      'Calculations only. Nothing changes unless you tap it';
+  String get stockSignalsState => 'Calculations only. Nothing changes unless you tap it';
 
   @override
   String get stockSignalsNotAllowedTitle => 'These numbers are for adults';
 
   @override
-  String get stockSignalsNotAllowedBody =>
-      'These are the pantry and money numbers of the adults in the home.';
+  String get stockSignalsNotAllowedBody => 'These are the pantry and money numbers of the adults in the home.';
 
   @override
   String get stockSignalsFailedTitle => 'The numbers did not come';
 
   @override
-  String get stockSignalsFailedBody =>
-      'Check your connection and try again shortly.';
+  String get stockSignalsFailedBody => 'Check your connection and try again shortly.';
 
   @override
   String get stockSignalsRetry => 'Try again';
 
   @override
-  String get stockSignalsChannelFailed =>
-      'This section could not be read, which is not the same as nothing to show. Try again shortly.';
+  String get stockSignalsChannelFailed => 'This section could not be read, which is not the same as nothing to show. Try again shortly.';
 
   @override
   String get stockSignalsSugTitle => 'Today\'s suggestions';
@@ -9836,8 +9367,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get stockSignalsSugEmpty =>
-      'No suggestion today: nothing is running short.';
+  String get stockSignalsSugEmpty => 'No suggestion today: nothing is running short.';
 
   @override
   String stockSignalsSugHeld(int count) {
@@ -9893,23 +9423,19 @@ class ZadL10nEn extends ZadL10n {
   String get stockSignalsStockTitle => 'Pantry: out or running out';
 
   @override
-  String get stockSignalsStockBody =>
-      'Judged from your home\'s buying cycle, not a guess. Needed means you buy it often or marked it a staple; the rest is bought when it comes to mind.';
+  String get stockSignalsStockBody => 'Judged from your home\'s buying cycle, not a guess. Needed means you buy it often or marked it a staple; the rest is bought when it comes to mind.';
 
   @override
-  String get stockSignalsStockEmpty =>
-      'Everything in the pantry is there. Nothing is running out.';
+  String get stockSignalsStockEmpty => 'Everything in the pantry is there. Nothing is running out.';
 
   @override
   String get stockSignalsMedTitle => 'Medicine: by dose and duration';
 
   @override
-  String get stockSignalsMedBody =>
-      'Stock ÷ doses a day × units per dose, not a general consumption rate.';
+  String get stockSignalsMedBody => 'Stock ÷ doses a day × units per dose, not a general consumption rate.';
 
   @override
-  String get stockSignalsMedEmpty =>
-      'Every medicine has more than a week of stock.';
+  String get stockSignalsMedEmpty => 'Every medicine has more than a week of stock.';
 
   @override
   String stockSignalsMedDays(int days) {
@@ -9920,15 +9446,13 @@ class ZadL10nEn extends ZadL10n {
   String get stockSignalsMedNoForecast => 'No forecast';
 
   @override
-  String get stockSignalsMedAsNeeded =>
-      'As needed with no dose schedule, so we do not forecast when it runs out.';
+  String get stockSignalsMedAsNeeded => 'As needed with no dose schedule, so we do not forecast when it runs out.';
 
   @override
   String get stockSignalsTrendsTitle => 'What homes are buying today';
 
   @override
-  String get stockSignalsTrendsBody =>
-      'Pooled numbers from 5 homes or more. A description, not buying advice.';
+  String get stockSignalsTrendsBody => 'Pooled numbers from 5 homes or more. A description, not buying advice.';
 
   @override
   String get stockSignalsTrendsEmpty => 'No jump in buying today.';
@@ -9942,12 +9466,10 @@ class ZadL10nEn extends ZadL10n {
   String get stockSignalsAudTitle => 'Where is what you are short of?';
 
   @override
-  String get stockSignalsAudBody =>
-      'The chance the item is in stock at the store, from people\'s reports over the last 90 days.';
+  String get stockSignalsAudBody => 'The chance the item is in stock at the store, from people\'s reports over the last 90 days.';
 
   @override
-  String get stockSignalsAudEmpty =>
-      'Not enough reports yet about the items you are short of.';
+  String get stockSignalsAudEmpty => 'Not enough reports yet about the items you are short of.';
 
   @override
   String stockSignalsAudLine(String item, String store, int pct) {
@@ -9958,19 +9480,13 @@ class ZadL10nEn extends ZadL10n {
   String get stockSignalsPriceTitle => 'Prices that rose';
 
   @override
-  String get stockSignalsPriceBody =>
-      'Median of the last 14 days against the median of the 15 to 60 days before.';
+  String get stockSignalsPriceBody => 'Median of the last 14 days against the median of the 15 to 60 days before.';
 
   @override
   String get stockSignalsPriceEmpty => 'No item has clearly risen in price.';
 
   @override
-  String stockSignalsPriceLine(
-    String item,
-    int pct,
-    String before,
-    String recent,
-  ) {
+  String stockSignalsPriceLine(String item, int pct, String before, String recent) {
     return '$item: +$pct% ($before → $recent)';
   }
 
@@ -9983,8 +9499,7 @@ class ZadL10nEn extends ZadL10n {
   String get stockSignalsBillTitle => 'Bills against last year';
 
   @override
-  String get stockSignalsBillBody =>
-      'The same month last year, actual numbers. The seasonal forecast stays off until it is measured.';
+  String get stockSignalsBillBody => 'The same month last year, actual numbers. The seasonal forecast stays off until it is measured.';
 
   @override
   String get stockSignalsBillEmpty => 'No utility bill this month or last.';
@@ -10000,8 +9515,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get stockSignalsBillNoLastYear =>
-      'No bill from the same month last year to compare with.';
+  String get stockSignalsBillNoLastYear => 'No bill from the same month last year to compare with.';
 
   @override
   String get agentToolStockSuggestionAdd => 'Added a suggestion to the list';
@@ -10050,8 +9564,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyStockLowListTitle => 'Closest to running out';
 
   @override
-  String get familyStockEmpty =>
-      'The stock is still empty. The first item anyone at home adds will show here.';
+  String get familyStockEmpty => 'The stock is still empty. The first item anyone at home adds will show here.';
 
   @override
   String get remoteMemberTitle => 'From afar';
@@ -10066,8 +9579,7 @@ class ZadL10nEn extends ZadL10n {
   String get remoteAskPending => 'Request sent. Waiting for their answer.';
 
   @override
-  String get remoteAskSent =>
-      'Your request was sent. They will get a notification.';
+  String get remoteAskSent => 'Your request was sent. They will get a notification.';
 
   @override
   String get remoteAskFailed => 'Could not send the request. Try again.';
@@ -10085,12 +9597,10 @@ class ZadL10nEn extends ZadL10n {
   String get remoteSpendingTitle => 'Their spending, last 30 days';
 
   @override
-  String get remoteLockedMedicines =>
-      'Their medicines need their consent before you can see them.';
+  String get remoteLockedMedicines => 'Their medicines need their consent before you can see them.';
 
   @override
-  String get remoteLockedSpending =>
-      'Their spending needs their consent before you can see it.';
+  String get remoteLockedSpending => 'Their spending needs their consent before you can see it.';
 
   @override
   String familyStockLowItem(String name, int qty) {
@@ -10123,8 +9633,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get medTaskNotEnoughToday =>
-      'What is left will not cover today\'s doses';
+  String get medTaskNotEnoughToday => 'What is left will not cover today\'s doses';
 
   @override
   String get medTaskPharmacyStep => 'Next step: the pharmacy';
@@ -10135,8 +9644,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get medTaskNoPharmacy =>
-      'No recent location, so no pharmacy is suggested.';
+  String get medTaskNoPharmacy => 'No recent location, so no pharmacy is suggested.';
 
   @override
   String get medTaskDoneButton => 'Record the refill';
@@ -10154,8 +9662,7 @@ class ZadL10nEn extends ZadL10n {
   String get medTaskQtyConfirm => 'Record';
 
   @override
-  String get medTaskQueued =>
-      'Saved on your phone; it is sent as soon as you are back online.';
+  String get medTaskQueued => 'Saved on your phone; it is sent as soon as you are back online.';
 
   @override
   String get medTaskRecorded => 'Refill recorded and the stock went up.';
@@ -10179,15 +9686,13 @@ class ZadL10nEn extends ZadL10n {
   String get medTaskStripEmpty => 'No medicine needs a refill right now.';
 
   @override
-  String get medTaskUseCard =>
-      'Record the refill from the medicine card so the stock goes up.';
+  String get medTaskUseCard => 'Record the refill from the medicine card so the stock goes up.';
 
   @override
   String get settingsSeasonTitle => 'Seasonal look';
 
   @override
-  String get eidDateApprox =>
-      'The Eid date is approximate, subject to the official moon sighting.';
+  String get eidDateApprox => 'The Eid date is approximate, subject to the official moon sighting.';
 
   @override
   String widgetSeasonApprox(String line) {
@@ -10198,15 +9703,13 @@ class ZadL10nEn extends ZadL10n {
   String get settingsAutoAccentTitle => 'Colours that change over time';
 
   @override
-  String get settingsAutoAccentBody =>
-      'A new accent colour each week, and special ones for Ramadan, Eid and National Day. Turn it off for the classic look.';
+  String get settingsAutoAccentBody => 'A new accent colour each week, and special ones for Ramadan, Eid and National Day. Turn it off for the classic look.';
 
   @override
   String get settingsSeasonCountry => 'Occasions of the country you are in';
 
   @override
-  String get settingsSeasonBody =>
-      'Quiet colours by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.';
+  String get settingsSeasonBody => 'Quiet colours by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.';
 
   @override
   String get settingsSeasonChristmas => 'Christmas';
@@ -10241,8 +9744,7 @@ class ZadL10nEn extends ZadL10n {
   String get rescuePlanTitle => 'Rescue plan until payday';
 
   @override
-  String get rescuePlanHint =>
-      'A suggestion only. Tap an item to open it and decide. Nothing is paid or postponed on its own.';
+  String get rescuePlanHint => 'A suggestion only. Tap an item to open it and decide. Nothing is paid or postponed on its own.';
 
   @override
   String get rescuePlanPayNow => 'Pay these first';
@@ -10268,12 +9770,10 @@ class ZadL10nEn extends ZadL10n {
   String get apptWentDone => 'Done, the appointment is marked as attended.';
 
   @override
-  String get apptWentGone =>
-      'This appointment was cancelled or no longer exists, so nothing changed.';
+  String get apptWentGone => 'This appointment was cancelled or no longer exists, so nothing changed.';
 
   @override
-  String get apptWentFailed =>
-      'Sorry, I couldn\'t record that — press “Done” in My appointments.';
+  String get apptWentFailed => 'Sorry, I couldn\'t record that — press “Done” in My appointments.';
 
   @override
   String get apptWentChildYes => 'Yes, they went';
@@ -10282,8 +9782,7 @@ class ZadL10nEn extends ZadL10n {
   String get apptWentChildDone => 'Done, recorded that they went.';
 
   @override
-  String get apptWentChildFailed =>
-      'Sorry, I couldn\'t record that — try again in a little while.';
+  String get apptWentChildFailed => 'Sorry, I couldn\'t record that — try again in a little while.';
 
   @override
   String get familyChatSosAck => 'I saw it, I\'m on it';
@@ -10300,8 +9799,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyLinksTitle => 'Linked homes';
 
   @override
-  String get familyLinksNote =>
-      'Linking alone opens no data. Only the people you pick by name can see your medicines.';
+  String get familyLinksNote => 'Linking alone opens no data. Only the people you pick by name can see your medicines.';
 
   @override
   String get familyLinksCreate => 'Create a link code';
@@ -10324,8 +9822,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get familyLinksWaiting =>
-      'Waiting for the other home. The code works once, for 7 days.';
+  String get familyLinksWaiting => 'Waiting for the other home. The code works once, for 7 days.';
 
   @override
   String get familyLinksCopy => 'Copy the code';
@@ -10346,16 +9843,13 @@ class ZadL10nEn extends ZadL10n {
   String get familyLinksInvalidCode => 'That code isn\'t right.';
 
   @override
-  String get familyLinksUsedCode =>
-      'That code was already used or cancelled. Ask for a new one.';
+  String get familyLinksUsedCode => 'That code was already used or cancelled. Ask for a new one.';
 
   @override
-  String get familyLinksExpiredCode =>
-      'That code has expired. Ask for a new one.';
+  String get familyLinksExpiredCode => 'That code has expired. Ask for a new one.';
 
   @override
-  String get familyLinksSelf =>
-      'That\'s your own home\'s code. Send it to the other home.';
+  String get familyLinksSelf => 'That\'s your own home\'s code. Send it to the other home.';
 
   @override
   String get familyLinksAlready => 'These two homes are already linked.';
@@ -10364,8 +9858,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyLinksTooMany => 'Too many tries. Try again later.';
 
   @override
-  String get familyLinksTooManyCodes =>
-      'Too many codes are waiting. Cancel one first.';
+  String get familyLinksTooManyCodes => 'Too many codes are waiting. Cancel one first.';
 
   @override
   String get familyLinksFailed => 'That didn\'t go through. Try again.';
@@ -10374,27 +9867,22 @@ class ZadL10nEn extends ZadL10n {
   String get bankDiscloseTitle => 'Zad needs to read your notifications';
 
   @override
-  String get bankDiscloseBody =>
-      '\"Notification access\" lets Zad see all notifications on your phone, even when the app is closed. On the phone, Zad takes the text only from your SMS app, the banks it knows and the apps you choose, to record your spending and remind you of what concerns you. It does not take the text of chat apps or of apps you did not choose, and nothing is read on a child\'s account.\n\nSent to Zad\'s server (title and text): from those only: bank and wallet notifications, any notification that carries an amount (even from a messaging app), offers from shopping and delivery apps, and notices about appointments, government paperwork, results (including lab results) and parcels. A copy with account and card numbers masked is kept for 30 days, then the text is erased; what was recorded from it (an expense or an appointment) stays until you delete it.\n\nWho receives it: Zad\'s server, the AI service (Google Gemini or Groq) to understand it, and Telegram if you linked it. We do not sell it or use it for ads. One-time passcodes (OTP) are ignored.\n\nYou can turn the access off in your phone\'s settings at any time.';
+  String get bankDiscloseBody => '\"Notification access\" lets Zad see all notifications on your phone, even when the app is closed. On the phone, Zad takes the text only from your SMS app, the banks it knows and the apps you choose, to record your spending and remind you of what concerns you. It does not take the text of chat apps or of apps you did not choose, and nothing is read on a child\'s account.\n\nSent to Zad\'s server (title and text): from those only: bank and wallet notifications, any notification that carries an amount (even from a messaging app), offers from shopping and delivery apps, and notices about appointments, government paperwork, results (including lab results) and parcels. A copy with account and card numbers masked is kept for 30 days, then the text is erased; what was recorded from it (an expense or an appointment) stays until you delete it.\n\nWho receives it: Zad\'s server, the AI service (Google Gemini or Groq) to understand it, and Telegram if you linked it. We do not sell it or use it for ads. One-time passcodes (OTP) are ignored.\n\nYou can turn the access off in your phone\'s settings at any time.';
 
   @override
-  String get pharmacyNotMedical =>
-      'Zad is a household organiser, not a medical device: it does not diagnose, treat, cure or prevent any condition. Ask your doctor or pharmacist before any decision about medicine.';
+  String get pharmacyNotMedical => 'Zad is a household organiser, not a medical device: it does not diagnose, treat, cure or prevent any condition. Ask your doctor or pharmacist before any decision about medicine.';
 
   @override
   String get locationDiscloseTitle => 'Zad needs your location';
 
   @override
-  String get locationDiscloseBody =>
-      'Zad reads your phone\'s location when you open \"Near you\" or tap a button that needs it, to show nearby shops and pharmacies, to turn on street alerts, and to save a place you set for your children.\n\nWho receives it: an approximate point (about 100 m) goes to Zad\'s server and is kept as your last location, to map services (Google Places, LocationIQ, OpenStreetMap) and to a weather service (Open-Meteo). The AI assistant (Google Gemini or Groq) may receive your city and the names of nearby shops. If you save where you are as a place for your child, the exact point is stored and sent to their phone.\n\nThis permission is only while the app is open. Background use has its own separate permission.';
+  String get locationDiscloseBody => 'Zad reads your phone\'s location when you open \"Near you\" or tap a button that needs it, to show nearby shops and pharmacies, to turn on street alerts, and to save a place you set for your children.\n\nWho receives it: an approximate point (about 100 m) goes to Zad\'s server and is kept as your last location, to map services (Google Places, LocationIQ, OpenStreetMap) and to a weather service (Open-Meteo). The AI assistant (Google Gemini or Groq) may receive your city and the names of nearby shops. If you save where you are as a place for your child, the exact point is stored and sent to their phone.\n\nThis permission is only while the app is open. Background use has its own separate permission.';
 
   @override
-  String get locationDiscloseBackgroundTitle =>
-      'Location all the time, even when the app is closed';
+  String get locationDiscloseBackgroundTitle => 'Location all the time, even when the app is closed';
 
   @override
-  String get locationDiscloseBackgroundBody =>
-      'Zad uses your phone\'s location in the background, even when the app is closed or not in use, for:\n• Street alerts: reminding you of what you are missing near a supermarket or pharmacy, and noticing when you leave home and come back.\n• Pharmacy radar: if you turned on \"Help others find medicine\", reaching a pharmacy is shared as an anonymous signal that someone was there.\n• Children\'s places: if you agreed to be followed, the person following learns that you entered or left a place they set.\n\nWho receives it: Zad\'s server gets the name and position of a shop you pass, the times you left and returned, and an approximate point (about 100 m) when it looks for shops. Map services (Google Places, LocationIQ, OpenStreetMap) get the approximate point, and the AI assistant (Google Gemini or Groq) may see your outings and shop names. The person following you gets entered and left only.\n\nYou can stop it in Zad or in Android settings at any time. On the next step, choose \"Allow all the time\".';
+  String get locationDiscloseBackgroundBody => 'Zad uses your phone\'s location in the background, even when the app is closed or not in use, for:\n• Street alerts: reminding you of what you are missing near a supermarket or pharmacy, and noticing when you leave home and come back.\n• Pharmacy radar: if you turned on \"Help others find medicine\", reaching a pharmacy is shared as an anonymous signal that someone was there.\n• Children\'s places: if you agreed to be followed, the person following learns that you entered or left a place they set.\n\nWho receives it: Zad\'s server gets the name and position of a shop you pass, the times you left and returned, and an approximate point (about 100 m) when it looks for shops. Map services (Google Places, LocationIQ, OpenStreetMap) get the approximate point, and the AI assistant (Google Gemini or Groq) may see your outings and shop names. The person following you gets entered and left only.\n\nYou can stop it in Zad or in Android settings at any time. On the next step, choose \"Allow all the time\".';
 
   @override
   String get locationDiscloseAccept => 'I agree';
@@ -10406,12 +9894,10 @@ class ZadL10nEn extends ZadL10n {
   String get staplesTitle => 'Buying habits Zad noticed';
 
   @override
-  String get staplesBody =>
-      'From your purchase days only. Confidence drops if the habit stops.';
+  String get staplesBody => 'From your purchase days only. Confidence drops if the habit stops.';
 
   @override
-  String get staplesEmpty =>
-      'None yet: it takes at least 3 purchase days of the same item, evenly spaced.';
+  String get staplesEmpty => 'None yet: it takes at least 3 purchase days of the same item, evenly spaced.';
 
   @override
   String get staplesFailed => 'Could not read the habits right now.';
@@ -10476,8 +9962,7 @@ class ZadL10nEn extends ZadL10n {
   String get twinTitle => 'Other things Zad noticed';
 
   @override
-  String get twinBody =>
-      'From what you have recorded only. Confidence drops if the habit changes.';
+  String get twinBody => 'From what you have recorded only. Confidence drops if the habit changes.';
 
   @override
   String get twinEmpty => 'Not enough evidence yet.';
@@ -10494,12 +9979,15 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String twinSeason(String season, int percent) {
-    String _temp0 = intl.Intl.selectLogic(season, {
-      'winter': 'winter',
-      'spring': 'spring',
-      'summer': 'summer',
-      'other': 'autumn',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      season,
+      {
+        'winter': 'winter',
+        'spring': 'spring',
+        'summer': 'summer',
+        'other': 'autumn',
+      },
+    );
     return 'Grocery spending rises about $percent% in $_temp0';
   }
 
@@ -10510,11 +9998,14 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String twinTransport(String mode, int count) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'fuel': 'You pay for fuel',
-      'ride': 'You pay for taxis or ride apps',
-      'other': 'You pay for public transport',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'fuel': 'You pay for fuel',
+        'ride': 'You pay for taxis or ride apps',
+        'other': 'You pay for public transport',
+      },
+    );
     return '$_temp0 (about $count a month)';
   }
 
@@ -10554,15 +10045,13 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get twinWrongBody =>
-      'It will be hidden for 30 days. It may show again after that, and you can bring it back any time.';
+  String get twinWrongBody => 'It will be hidden for 30 days. It may show again after that, and you can bring it back any time.';
 
   @override
   String get sleepDiscloseTitle => 'Let Zad learn your sleep times?';
 
   @override
-  String get sleepDiscloseBody =>
-      'If you agree, your phone records when the screen is locked and unlocked at night, even while the app is closed, so Zad stays quiet while you sleep. Those moments stay on your phone; only your bedtime, wake time and the number of nights are sent to Zad\'s server. You can turn it off at any time, which clears what was learned.';
+  String get sleepDiscloseBody => 'If you agree, your phone records when the screen is locked and unlocked at night, even while the app is closed, so Zad stays quiet while you sleep. Those moments stay on your phone; only your bedtime, wake time and the number of nights are sent to Zad\'s server. You can turn it off at any time, which clears what was learned.';
 
   @override
   String get adSheetWatch => 'Watch an ad and carry on';
@@ -10571,8 +10060,7 @@ class ZadL10nEn extends ZadL10n {
   String get adSheetBody => 'One ad, and your request is sent again by itself.';
 
   @override
-  String get adSheetConfirming =>
-      'Confirming the reward, then sending your request…';
+  String get adSheetConfirming => 'Confirming the reward, then sending your request…';
 
   @override
   String get adSheetLate => 'The reward has not reached your balance yet.';
@@ -10600,8 +10088,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyLinksMeds => 'Who sees my medicines';
 
   @override
-  String get familyLinksMedsNote =>
-      'Nobody until you switch them on. They see names, doses and times only, never your stock or spending. Private medicines stay private.';
+  String get familyLinksMedsNote => 'Nobody until you switch them on. They see names, doses and times only, never your stock or spending. Private medicines stay private.';
 
   @override
   String get familyLinksMedsShared => 'Medicines opened to you';
@@ -10626,8 +10113,7 @@ class ZadL10nEn extends ZadL10n {
   String get urgentRelayTitle => 'If I\'m asleep, also tell someone awake';
 
   @override
-  String get urgentRelayNote =>
-      'Urgent only (an unconfirmed dose or appointment, an SOS). You still get it; a copy goes to an awake family member who is allowed to know.';
+  String get urgentRelayNote => 'Urgent only (an unconfirmed dose or appointment, an SOS). You still get it; a copy goes to an awake family member who is allowed to know.';
 
   @override
   String get urgentRelayFailed => 'That wasn\'t saved. Try again.';
@@ -10636,8 +10122,7 @@ class ZadL10nEn extends ZadL10n {
   String get carsTitle => 'Cars';
 
   @override
-  String get carsHint =>
-      'Oil, tyres, battery, insurance and licence, by date and by km';
+  String get carsHint => 'Oil, tyres, battery, insurance and licence, by date and by km';
 
   @override
   String carsStateCount(int count) {
@@ -10714,8 +10199,7 @@ class ZadL10nEn extends ZadL10n {
   String get carDoneToday => 'Done today';
 
   @override
-  String get carDoneKm =>
-      'Odometer now (km); without it there is no km reminder';
+  String get carDoneKm => 'Odometer now (km); without it there is no km reminder';
 
   @override
   String get carEdit => 'Edit';
@@ -10757,8 +10241,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get carKmNeeds =>
-      'A km reminder needs the odometer now and at the last time';
+  String get carKmNeeds => 'A km reminder needs the odometer now and at the last time';
 
   @override
   String get carUnknown => 'Unknown yet, add its details';
@@ -10770,20 +10253,16 @@ class ZadL10nEn extends ZadL10n {
   String get guardReason_car_task_invalid => 'Unknown car item';
 
   @override
-  String get guardReason_car_not_found =>
-      'That car is not saved in your account';
+  String get guardReason_car_not_found => 'That car is not saved in your account';
 
   @override
-  String get guardReason_car_task_exists =>
-      'That item is already saved for this car';
+  String get guardReason_car_task_exists => 'That item is already saved for this car';
 
   @override
-  String get guardReason_car_field_invalid =>
-      'That field does not belong to this item';
+  String get guardReason_car_field_invalid => 'That field does not belong to this item';
 
   @override
-  String get guardReason_km_invalid =>
-      'Odometer or distance must be a whole number of km';
+  String get guardReason_km_invalid => 'Odometer or distance must be a whole number of km';
 
   @override
   String get pantryMergeAction => 'Same as another item? Merge';
@@ -10807,27 +10286,22 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get pantryMergeFailed =>
-      'Nothing was merged. Check your connection and try again.';
+  String get pantryMergeFailed => 'Nothing was merged. Check your connection and try again.';
 
   @override
   String get pantryMergeNotSame => 'Not the same product';
 
   @override
-  String get pantryMergeNotSameDone =>
-      'Got it, we won\'t ask about these two again';
+  String get pantryMergeNotSameDone => 'Got it, we won\'t ask about these two again';
 
   @override
-  String get pantryMergeNotSameFailed =>
-      'The answer was not saved. Check your connection and try again.';
+  String get pantryMergeNotSameFailed => 'The answer was not saved. Check your connection and try again.';
 
   @override
-  String get notifShareTitle =>
-      'Sharing what was learned from your notifications';
+  String get notifShareTitle => 'Sharing what was learned from your notifications';
 
   @override
-  String get notifShareNote =>
-      'Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.';
+  String get notifShareNote => 'Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.';
 
   @override
   String notifShareAsk(String name) {
@@ -10855,22 +10329,19 @@ class ZadL10nEn extends ZadL10n {
   String get notifShareFailed => 'Not saved. Try again.';
 
   @override
-  String get notifShareItemsTitle =>
-      'From their notifications (shared with you)';
+  String get notifShareItemsTitle => 'From their notifications (shared with you)';
 
   @override
   String get notifShareSomeone => 'A family member';
 
   @override
-  String get familyPantryAlertHint =>
-      'When Zad tells them something is running out, you get a line with the items in Notifications.';
+  String get familyPantryAlertHint => 'When Zad tells them something is running out, you get a line with the items in Notifications.';
 
   @override
   String get familyPantryOpenNotifications => 'Open notifications';
 
   @override
-  String get familyReportPantry =>
-      'Pantry shortages: sent to your notifications';
+  String get familyReportPantry => 'Pantry shortages: sent to your notifications';
 
   @override
   String get familySharePantry => 'Pantry';
@@ -10882,16 +10353,19 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String weekdayShort(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      'd1': 'Mon',
-      'd2': 'Tue',
-      'd3': 'Wed',
-      'd4': 'Thu',
-      'd5': 'Fri',
-      'd6': 'Sat',
-      'd7': 'Sun',
-      'other': '',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'd1': 'Mon',
+        'd2': 'Tue',
+        'd3': 'Wed',
+        'd4': 'Thu',
+        'd5': 'Fri',
+        'd6': 'Sat',
+        'd7': 'Sun',
+        'other': '',
+      },
+    );
     return '$_temp0';
   }
 
@@ -10911,8 +10385,7 @@ class ZadL10nEn extends ZadL10n {
   String get traitPromptTitle => 'Let the family admin see your traits?';
 
   @override
-  String get traitPromptBody =>
-      'Zad works some things out from your own data, and only you see them. You can let the family admin see them, or keep them private. You can change this from your own page in Family.';
+  String get traitPromptBody => 'Zad works some things out from your own data, and only you see them. You can let the family admin see them, or keep them private. You can change this from your own page in Family.';
 
   @override
   String get traitPromptKeep => 'Keep private';
@@ -10921,31 +10394,25 @@ class ZadL10nEn extends ZadL10n {
   String get traitCardTitle => 'Traits';
 
   @override
-  String get traitCardPrivate =>
-      'Worked out from your own data. No one else sees what was inferred unless you approve.';
+  String get traitCardPrivate => 'Worked out from your own data. No one else sees what was inferred unless you approve.';
 
   @override
-  String get traitCardShared =>
-      'You approved: the family admin can see what is below.';
+  String get traitCardShared => 'You approved: the family admin can see what is below.';
 
   @override
-  String get traitCardSharedWithYou =>
-      'This person approved you seeing what was inferred from their data.';
+  String get traitCardSharedWithYou => 'This person approved you seeing what was inferred from their data.';
 
   @override
-  String get traitCardMinor =>
-      'Nothing is inferred about a child. Only what was typed in is here.';
+  String get traitCardMinor => 'Nothing is inferred about a child. Only what was typed in is here.';
 
   @override
-  String get traitCardNoAccount =>
-      'No account of their own, so nothing is inferred. Only what was typed in is here.';
+  String get traitCardNoAccount => 'No account of their own, so nothing is inferred. Only what was typed in is here.';
 
   @override
   String get traitCardStopped => 'You stopped inference about you.';
 
   @override
-  String get traitCardNotApproved =>
-      'Nothing inferred is shown to you until they approve it from their account.';
+  String get traitCardNotApproved => 'Nothing inferred is shown to you until they approve it from their account.';
 
   @override
   String get traitCardEmpty => 'Nothing yet.';
@@ -10986,12 +10453,15 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String traitCardCommitment(String title, String recurrence) {
-    String _temp0 = intl.Intl.selectLogic(recurrence, {
-      'monthly': 'monthly',
-      'quarterly': 'quarterly',
-      'yearly': 'yearly',
-      'other': 'recurring',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      recurrence,
+      {
+        'monthly': 'monthly',
+        'quarterly': 'quarterly',
+        'yearly': 'yearly',
+        'other': 'recurring',
+      },
+    );
     return 'Recurring commitment: $title ($_temp0)';
   }
 
@@ -11002,28 +10472,34 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String traitCardAppointment(String title, String recurrence) {
-    String _temp0 = intl.Intl.selectLogic(recurrence, {
-      'daily': 'daily',
-      'weekly': 'weekly',
-      'monthly': 'monthly',
-      'other': 'recurring',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      recurrence,
+      {
+        'daily': 'daily',
+        'weekly': 'weekly',
+        'monthly': 'monthly',
+        'other': 'recurring',
+      },
+    );
     return 'Recurring appointment: $title ($_temp0)';
   }
 
   @override
   String traitCardSource(String source) {
-    String _temp0 = intl.Intl.selectLogic(source, {
-      'you': 'You wrote it',
-      'member': 'They wrote it',
-      'holder': 'From the family admin',
-      'said': 'You told Zad in chat',
-      'transactions': 'From spending',
-      'obligations': 'From commitments',
-      'subscriptions': 'From subscriptions',
-      'appointments': 'From appointments',
-      'other': 'Another source',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      source,
+      {
+        'you': 'You wrote it',
+        'member': 'They wrote it',
+        'holder': 'From the family admin',
+        'said': 'You told Zad in chat',
+        'transactions': 'From spending',
+        'obligations': 'From commitments',
+        'subscriptions': 'From subscriptions',
+        'appointments': 'From appointments',
+        'other': 'Another source',
+      },
+    );
     return '$_temp0';
   }
 
@@ -11041,16 +10517,13 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get supportLiveStarted =>
-      'You are now with a support agent. Write here and they will get it; their reply shows here.';
+  String get supportLiveStarted => 'You are now with a support agent. Write here and they will get it; their reply shows here.';
 
   @override
-  String get supportLiveFailed =>
-      'I couldn\'t connect you just now — try again in a little while.';
+  String get supportLiveFailed => 'I couldn\'t connect you just now — try again in a little while.';
 
   @override
-  String get supportLiveSendFailed =>
-      'Your message didn\'t arrive — send it again.';
+  String get supportLiveSendFailed => 'Your message didn\'t arrive — send it again.';
 
   @override
   String get supportLiveNow => 'You\'re talking to a support agent';
@@ -11065,8 +10538,7 @@ class ZadL10nEn extends ZadL10n {
   String get custodyTitle => 'Where the child stays';
 
   @override
-  String get custodyNote =>
-      'The other home must approve before a schedule works. Either home can stop it.';
+  String get custodyNote => 'The other home must approve before a schedule works. Either home can stop it.';
 
   @override
   String get custodyPropose => 'Propose a schedule';
@@ -11111,8 +10583,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get custodyOldStays =>
-      'The approved schedule keeps working until the change is approved.';
+  String get custodyOldStays => 'The approved schedule keeps working until the change is approved.';
 
   @override
   String get custodyApprove => 'Approve';
@@ -11152,8 +10623,7 @@ class ZadL10nEn extends ZadL10n {
   String get custodyTwoWeeks => 'Two weeks';
 
   @override
-  String get custodyDaysHint =>
-      'Tap a day to switch it. Each home needs at least one day.';
+  String get custodyDaysHint => 'Tap a day to switch it. Each home needs at least one day.';
 
   @override
   String custodyWeekOf(String date) {
@@ -11229,8 +10699,7 @@ class ZadL10nEn extends ZadL10n {
   String get custodyDelegationWithdraw => 'Withdraw the offer';
 
   @override
-  String get custodyDelegateNotYours =>
-      'Only the home responsible right now can delegate.';
+  String get custodyDelegateNotYours => 'Only the home responsible right now can delegate.';
 
   @override
   String get introCarQuestion => 'Do you have a car?';
@@ -11261,20 +10730,16 @@ class ZadL10nEn extends ZadL10n {
   String get discPrivacyTitle => 'Your home’s safety and privacy';
 
   @override
-  String get discPrivacySubtitle =>
-      'Your home is a trust: how your data is protected';
+  String get discPrivacySubtitle => 'Your home is a trust: how your data is protected';
 
   @override
-  String get discPrivacyIsolated =>
-      'Your data is kept apart from every other home.';
+  String get discPrivacyIsolated => 'Your data is kept apart from every other home.';
 
   @override
-  String get discPrivacyTransit =>
-      'Encrypted on the way between your phone and our server.';
+  String get discPrivacyTransit => 'Encrypted on the way between your phone and our server.';
 
   @override
-  String get discPrivacySharing =>
-      'Optional sharing stays off until you turn it on.';
+  String get discPrivacySharing => 'Optional sharing stays off until you turn it on.';
 
   @override
   String get discPrivacyNoSale => 'We do not sell your data.';
@@ -11283,8 +10748,7 @@ class ZadL10nEn extends ZadL10n {
   String get discPrivacyControl => 'Download or delete it whenever you like.';
 
   @override
-  String get discPrivacyWhere =>
-      'Download and account deletion are in your account screen.';
+  String get discPrivacyWhere => 'Download and account deletion are in your account screen.';
 
   @override
   String get discPrivacyFull => 'The full privacy policy';
@@ -11302,22 +10766,19 @@ class ZadL10nEn extends ZadL10n {
   String get discTourChat => 'Send anything';
 
   @override
-  String get discTourChatBody =>
-      'A receipt photo, a bank message, a voice note or a question, in one box.';
+  String get discTourChatBody => 'A receipt photo, a bank message, a voice note or a question, in one box.';
 
   @override
   String get discTourHome => 'Spending and the pantry';
 
   @override
-  String get discTourHomeBody =>
-      'What you have, what is running out, what you spent.';
+  String get discTourHomeBody => 'What you have, what is running out, what you spent.';
 
   @override
   String get discTourHealth => 'Family health and medicines';
 
   @override
-  String get discTourHealthBody =>
-      'Dose times and a warning before a medicine runs out.';
+  String get discTourHealthBody => 'Dose times and a warning before a medicine runs out.';
 
   @override
   String get discTourOffers => 'Offers and saving';
@@ -11329,12 +10790,10 @@ class ZadL10nEn extends ZadL10n {
   String get discWhatCanI => 'What can I do?';
 
   @override
-  String get discSendAnything =>
-      'Send anything here (photo, voice, bank message or a question) and I will file it.';
+  String get discSendAnything => 'Send anything here (photo, voice, bank message or a question) and I will file it.';
 
   @override
-  String get discWelcomeSafety =>
-      '🔒 Your data is kept apart from other homes, and sharing is off until you turn it on.';
+  String get discWelcomeSafety => '🔒 Your data is kept apart from other homes, and sharing is off until you turn it on.';
 
   @override
   String get discButtonExpense => 'Try recording an expense';
@@ -11355,15 +10814,13 @@ class ZadL10nEn extends ZadL10n {
   String get discExampleMeal => 'What can I cook with what I have?';
 
   @override
-  String get discExampleAppointment =>
-      'I have a doctor’s appointment Thursday at 6 pm';
+  String get discExampleAppointment => 'I have a doctor’s appointment Thursday at 6 pm';
 
   @override
   String get discExampleMonth => 'How much did I spend this month?';
 
   @override
-  String get heldReasonLowValue =>
-      'I was not sure it was worth interrupting you';
+  String get heldReasonLowValue => 'I was not sure it was worth interrupting you';
 
   @override
   String get heldReasonFasting => 'I waited for Maghrib while you were fasting';
@@ -11392,8 +10849,7 @@ class ZadL10nEn extends ZadL10n {
   String get tasteTitle => 'Food likes and dislikes';
 
   @override
-  String get tasteBody =>
-      'Used only for meal suggestions, without names. No food is ruled out.';
+  String get tasteBody => 'Used only for meal suggestions, without names. No food is ruled out.';
 
   @override
   String get tasteEmpty => 'Nothing recorded yet.';
@@ -11424,12 +10880,10 @@ class ZadL10nEn extends ZadL10n {
   String get glTitle => 'Glucose and insulin';
 
   @override
-  String get glNotMedical =>
-      'Zad is not a medical device and does not replace your doctor or emergency services.';
+  String get glNotMedical => 'Zad is not a medical device and does not replace your doctor or emergency services.';
 
   @override
-  String get glIntro =>
-      'Record your readings and doses. Zad watches them with you, alerts you at the limits your doctor gave you and prepares them for your visit. Zad does not diagnose and never suggests a dose.';
+  String get glIntro => 'Record your readings and doses. Zad watches them with you, alerts you at the limits your doctor gave you and prepares them for your visit. Zad does not diagnose and never suggests a dose.';
 
   @override
   String get glTurnOn => 'Turn tracking on';
@@ -11438,19 +10892,16 @@ class ZadL10nEn extends ZadL10n {
   String get glTurnOff => 'Turn tracking off';
 
   @override
-  String get glTurnOffAsk =>
-      'Turn tracking off? Your records stay, and nobody but you can see them.';
+  String get glTurnOffAsk => 'Turn tracking off? Your records stay, and nobody but you can see them.';
 
   @override
   String get glGuardianOnly => 'Your guardian turns this on and sets it up.';
 
   @override
-  String get glChooseUnit =>
-      'First choose your meter\'s unit (mg/dL or mmol/L) in settings.';
+  String get glChooseUnit => 'First choose your meter\'s unit (mg/dL or mmol/L) in settings.';
 
   @override
-  String get glAlertOff =>
-      'The danger alert is not working. Enter the low and high limits your doctor gave you.';
+  String get glAlertOff => 'The danger alert is not working. Enter the low and high limits your doctor gave you.';
 
   @override
   String get glAddReading => 'Add reading';
@@ -11491,8 +10942,7 @@ class ZadL10nEn extends ZadL10n {
   String get glAddRegimen => 'Add insulin from the prescription';
 
   @override
-  String get glFromPrescription =>
-      'Type what your prescription says, as it is. Zad never calculates or changes a number.';
+  String get glFromPrescription => 'Type what your prescription says, as it is. Zad never calculates or changes a number.';
 
   @override
   String get glKindMeal => 'Meal-time';
@@ -11603,8 +11053,7 @@ class ZadL10nEn extends ZadL10n {
   String get glConfirmPhotoTitle => 'Confirm the reading';
 
   @override
-  String get glConfirmPhotoBody =>
-      'Check the number, unit and time against the meter. Nothing is saved until you confirm.';
+  String get glConfirmPhotoBody => 'Check the number, unit and time against the meter. Nothing is saved until you confirm.';
 
   @override
   String get glConfirmSave => 'Yes, save';
@@ -11649,8 +11098,7 @@ class ZadL10nEn extends ZadL10n {
   String get glUnit => 'Meter unit';
 
   @override
-  String get glLimitsFromDoctor =>
-      'Take the limits from your doctor. Zad does not set numbers of its own.';
+  String get glLimitsFromDoctor => 'Take the limits from your doctor. Zad does not set numbers of its own.';
 
   @override
   String get glLowLimit => 'Dangerous low limit';
@@ -11659,8 +11107,7 @@ class ZadL10nEn extends ZadL10n {
   String get glHighLimit => 'Dangerous high limit';
 
   @override
-  String get glDoctorInstructions =>
-      'My doctor\'s instructions for a low or a high';
+  String get glDoctorInstructions => 'My doctor\'s instructions for a low or a high';
 
   @override
   String get glDoctorPhone => 'Doctor\'s number';
@@ -11672,8 +11119,7 @@ class ZadL10nEn extends ZadL10n {
   String get glContactPhone => 'My number (for my caregiver to call)';
 
   @override
-  String get glMealCheckMinutes =>
-      'Ask “did you eat?” how many minutes after a meal-time dose (empty = never)';
+  String get glMealCheckMinutes => 'Ask “did you eat?” how many minutes after a meal-time dose (empty = never)';
 
   @override
   String get glHba1cEvery => 'HbA1c every how many months';
@@ -11688,8 +11134,7 @@ class ZadL10nEn extends ZadL10n {
   String get glSleepOptIn => 'Compare readings with my sleep hours';
 
   @override
-  String get glLimitsInvalid =>
-      'Check the unit and limits: the high must be above the low.';
+  String get glLimitsInvalid => 'Check the unit and limits: the high must be above the low.';
 
   @override
   String get glRemindersInvalid => 'Minutes are 15 to 360, months 1 to 12.';
@@ -11698,12 +11143,10 @@ class ZadL10nEn extends ZadL10n {
   String get glSharing => 'Who can see';
 
   @override
-  String get glSharingBody =>
-      'Off until you choose someone by name, and you can revoke it any time. It never appears in the family group or a Telegram group.';
+  String get glSharingBody => 'Off until you choose someone by name, and you can revoke it any time. It never appears in the family group or a Telegram group.';
 
   @override
-  String get glAlertNeedsInternet =>
-      'The danger alert on your phone works offline; the caregiver notification needs internet.';
+  String get glAlertNeedsInternet => 'The danger alert on your phone works offline; the caregiver notification needs internet.';
 
   @override
   String get glNoOneToChoose => 'No adult in your family has an account yet.';
@@ -11729,16 +11172,13 @@ class ZadL10nEn extends ZadL10n {
   String get glDoctorSays => 'Your doctor\'s instructions:';
 
   @override
-  String get glMeasureAgainHint =>
-      'Measure again, and call your doctor or emergency services if needed.';
+  String get glMeasureAgainHint => 'Measure again, and call your doctor or emergency services if needed.';
 
   @override
-  String get glPastLow =>
-      'This reading is at the low limit your doctor gave you. Stay calm.';
+  String get glPastLow => 'This reading is at the low limit your doctor gave you. Stay calm.';
 
   @override
-  String get glPastHigh =>
-      'This reading is at the high limit your doctor gave you. Stay calm.';
+  String get glPastHigh => 'This reading is at the high limit your doctor gave you. Stay calm.';
 
   @override
   String get glCallDoctor => 'Call the doctor';
@@ -11764,8 +11204,7 @@ class ZadL10nEn extends ZadL10n {
   String get glCheckedOnThem => 'I checked on them';
 
   @override
-  String get glNoOneSharedWithMe =>
-      'Nobody has shared their readings with you.';
+  String get glNoOneSharedWithMe => 'Nobody has shared their readings with you.';
 
   @override
   String get glChildTracking => 'Glucose tracking for my child';
@@ -11774,8 +11213,7 @@ class ZadL10nEn extends ZadL10n {
   String get glAteQuestion => 'Did you eat?';
 
   @override
-  String get glAteQuestionBody =>
-      'You recorded a meal-time dose and no meal after it. Without food, sugar can drop. If you ate, tap “I ate”.';
+  String get glAteQuestionBody => 'You recorded a meal-time dose and no meal after it. Without food, sugar can drop. If you ate, tap “I ate”.';
 
   @override
   String get glChannelChecks => 'Glucose tracking reminders';
@@ -11784,15 +11222,13 @@ class ZadL10nEn extends ZadL10n {
   String get glPhoto => 'Photograph the meter';
 
   @override
-  String get glPhotoPrivacy =>
-      'The meter photo is read by a paid service only and is not stored; nothing is recorded until you confirm.';
+  String get glPhotoPrivacy => 'The meter photo is read by a paid service only and is not stored; nothing is recorded until you confirm.';
 
   @override
   String get glUnclear => 'The photo is not clear. Type the number yourself.';
 
   @override
-  String get glOtherUnit =>
-      'The photo shows a different unit from yours. Check the meter and type the number.';
+  String get glOtherUnit => 'The photo shows a different unit from yours. Check the meter and type the number.';
 
   @override
   String get prayerTitle => 'Prayer and Ramadan';
@@ -11816,16 +11252,13 @@ class ZadL10nEn extends ZadL10n {
   String get prayerIsha => 'Isha';
 
   @override
-  String get prayerFromPhone =>
-      'Computed on your phone from its location. The location is not sent.';
+  String get prayerFromPhone => 'Computed on your phone from its location. The location is not sent.';
 
   @override
-  String get prayerFromCapital =>
-      'These are your country capital\'s times. Allow location in My places for your own.';
+  String get prayerFromCapital => 'These are your country capital\'s times. Allow location in My places for your own.';
 
   @override
-  String get prayerCheck =>
-      'Calculated to the minute. Compare with your mosque and correct with plus and minus.';
+  String get prayerCheck => 'Calculated to the minute. Compare with your mosque and correct with plus and minus.';
 
   @override
   String get prayerHanafi => 'Hanafi Asr';
@@ -11834,15 +11267,13 @@ class ZadL10nEn extends ZadL10n {
   String get prayerIftarAlert => 'Alert me at Maghrib';
 
   @override
-  String get prayerSuhoorAlert =>
-      'Suhoor alert (household time, or 45 minutes before Fajr)';
+  String get prayerSuhoorAlert => 'Suhoor alert (household time, or 45 minutes before Fajr)';
 
   @override
   String get prayerThirstTitle => 'To be less thirsty';
 
   @override
-  String get prayerThirstBody =>
-      'At suhoor go easy on salty and pickled food, caffeine and heavy sweets. Water, yoghurt, cucumber and fruit help. Spread your water between Maghrib and Fajr. With a chronic condition, medicine or pregnancy, ask your doctor about fasting and dose times.';
+  String get prayerThirstBody => 'At suhoor go easy on salty and pickled food, caffeine and heavy sweets. Water, yoghurt, cucumber and fruit help. Spread your water between Maghrib and Fajr. With a chronic condition, medicine or pregnancy, ask your doctor about fasting and dose times.';
 
   @override
   String get prayerNextTitle => 'Next prayer';
@@ -11879,8 +11310,7 @@ class ZadL10nEn extends ZadL10n {
   String get prayerAlertsTitle => 'Alert me at each prayer';
 
   @override
-  String get prayerAlertsHint =>
-      'Pick the prayers you want an alert for, all year round';
+  String get prayerAlertsHint => 'Pick the prayers you want an alert for, all year round';
 
   @override
   String prayerSalahTitle(String prayer) {
@@ -11914,8 +11344,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get glPatternsNone =>
-      'Nothing repeating shows in this month\'s readings.';
+  String get glPatternsNone => 'Nothing repeating shows in this month\'s readings.';
 
   @override
   String get glSlotNight => 'night';
@@ -11992,8 +11421,7 @@ class ZadL10nEn extends ZadL10n {
   String get glReportShare => 'Share the month\'s report (PDF)';
 
   @override
-  String get glReportPrivacy =>
-      'The report is made on your phone; nobody gets it unless you share it.';
+  String get glReportPrivacy => 'The report is made on your phone; nobody gets it unless you share it.';
 
   @override
   String get glReportTitle => 'Glucose and insulin report';
@@ -12010,8 +11438,7 @@ class ZadL10nEn extends ZadL10n {
   String get hcTitle => 'My health';
 
   @override
-  String get hcIntro =>
-      'Changes the order of food suggestions, and a food allergy puts a warning on your shopping list, for you only. Nothing is blocked. The AI gets a short preference without your name, diagnosis or history.';
+  String get hcIntro => 'Changes the order of food suggestions, and a food allergy puts a warning on your shopping list, for you only. Nothing is blocked. The AI gets a short preference without your name, diagnosis or history.';
 
   @override
   String get hcDiabetes => 'I have diabetes';
@@ -12056,19 +11483,16 @@ class ZadL10nEn extends ZadL10n {
   String get hcAllergenSoy => 'Soy';
 
   @override
-  String get hcAllergyWarning =>
-      'Suggestions are no guarantee: always check the ingredients yourself.';
+  String get hcAllergyWarning => 'Suggestions are no guarantee: always check the ingredients yourself.';
 
   @override
-  String get hcSaveFailed =>
-      'Not saved. This is for adults only and needs the internet.';
+  String get hcSaveFailed => 'Not saved. This is for adults only and needs the internet.';
 
   @override
   String get rmFasting => 'I am fasting';
 
   @override
-  String get rmWaterAlert =>
-      'Remind me to drink water between Maghrib and Fajr';
+  String get rmWaterAlert => 'Remind me to drink water between Maghrib and Fajr';
 
   @override
   String get rmWaterHint => 'Works in Ramadan, or while “I am fasting” is on';
@@ -12093,8 +11517,7 @@ class ZadL10nEn extends ZadL10n {
   String get rmMedsTitle => 'Some medicine times fall while fasting';
 
   @override
-  String get rmMedsBody =>
-      'Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are.';
+  String get rmMedsBody => 'Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are.';
 
   @override
   String get rmOpenPharmacy => 'Open the pharmacy';
@@ -12141,8 +11564,7 @@ class ZadL10nEn extends ZadL10n {
   String get rmPlanTitle => 'Your sleep around suhoor';
 
   @override
-  String get rmPlanAsk =>
-      'Tell Zad when you usually sleep and wake. Without that we will not guess.';
+  String get rmPlanAsk => 'Tell Zad when you usually sleep and wake. Without that we will not guess.';
 
   @override
   String get rmPlanSet => 'Set my sleep times';
@@ -12174,19 +11596,16 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get rmSleepRange =>
-      'Bedtime from 8 pm to 3 am, waking from 4 am to noon';
+  String get rmSleepRange => 'Bedtime from 8 pm to 3 am, waking from 4 am to noon';
 
   @override
   String get rxTitle => 'Pharmacy radar';
 
   @override
-  String get rxIntro =>
-      'The nearest open pharmacies around you, also while travelling.';
+  String get rxIntro => 'The nearest open pharmacies around you, also while travelling.';
 
   @override
-  String get rxTravel =>
-      'Travelling? Carry enough medicine for the trip and some spare, with your prescription. If you take insulin and the time zone changes, ask your doctor about the timing.';
+  String get rxTravel => 'Travelling? Carry enough medicine for the trip and some spare, with your prescription. If you take insulin and the time zone changes, ask your doctor about the timing.';
 
   @override
   String get rxMedicine => 'Medicine name (optional)';
@@ -12198,8 +11617,7 @@ class ZadL10nEn extends ZadL10n {
   String get rxWebToo => 'Also search web pages for the medicine';
 
   @override
-  String get rxNoLocation =>
-      'I need your location to find the nearest pharmacy.';
+  String get rxNoLocation => 'I need your location to find the nearest pharmacy.';
 
   @override
   String get rxFailed => 'The search did not work. Try again.';
@@ -12234,8 +11652,7 @@ class ZadL10nEn extends ZadL10n {
   String get rxSourceGoogle => 'Hours from Google';
 
   @override
-  String get rxAttribution =>
-      'Place data: © OpenStreetMap contributors, some from Google.';
+  String get rxAttribution => 'Place data: © OpenStreetMap contributors, some from Google.';
 
   @override
   String rxSold(String week) {
@@ -12267,8 +11684,7 @@ class ZadL10nEn extends ZadL10n {
   String get rxWeb => 'From web search, not a confirmation';
 
   @override
-  String get rxNeverAvailable =>
-      'Zad cannot promise a medicine is in stock and never suggests another one. Ask only a pharmacist about the active ingredient.';
+  String get rxNeverAvailable => 'Zad cannot promise a medicine is in stock and never suggests another one. Ask only a pharmacist about the active ingredient.';
 
   @override
   String get rxCall => 'Call';
@@ -12286,8 +11702,7 @@ class ZadL10nEn extends ZadL10n {
   String get rxShareTitle => 'Help others find medicine';
 
   @override
-  String get rxShareBody =>
-      'Off until you turn it on. Shared: a medicine name from a pharmacy receipt, the pharmacy, the city and the week. If street alerts are on and you reach a pharmacy: that someone was there. No name, price, photo or time of day, and it appears days later. Psychiatric, addiction, sexually transmitted disease, fertility and abortion medicines are never shared. Turn it off at any time; what was shared before is anonymous and cannot be traced to you.';
+  String get rxShareBody => 'Off until you turn it on. Shared: a medicine name from a pharmacy receipt, the pharmacy, the city and the week. If street alerts are on and you reach a pharmacy: that someone was there. No name, price, photo or time of day, and it appears days later. Psychiatric, addiction, sexually transmitted disease, fertility and abortion medicines are never shared. Turn it off at any time; what was shared before is anonymous and cannot be traced to you.';
 
   @override
   String get rxShareFirst => 'Turn on \"Help others find medicine\" first.';
@@ -12311,16 +11726,13 @@ class ZadL10nEn extends ZadL10n {
   String get psMenuSubtitle => 'Your own notes, things and spending, encrypted';
 
   @override
-  String get psOnlyYou =>
-      'What is in here is only yours. Even we cannot see it';
+  String get psOnlyYou => 'What is in here is only yours. Even we cannot see it';
 
   @override
-  String get psIntro =>
-      'Private notes, your own things and spending, and a cycle log. All of it is encrypted on your phone before it is saved.';
+  String get psIntro => 'Private notes, your own things and spending, and a cycle log. All of it is encrypted on your phone before it is saved.';
 
   @override
-  String get psNotInBudget =>
-      'Spending written here is not added to the household budget.';
+  String get psNotInBudget => 'Spending written here is not added to the household budget.';
 
   @override
   String get psStart => 'Turn it on';
@@ -12329,12 +11741,10 @@ class ZadL10nEn extends ZadL10n {
   String get psRecoveryTitle => 'Recovery key';
 
   @override
-  String get psRecoveryExplain =>
-      'This is the only key that brings your data back on a new phone. Copy it and keep it somewhere safe, away from this phone.';
+  String get psRecoveryExplain => 'This is the only key that brings your data back on a new phone. Copy it and keep it somewhere safe, away from this phone.';
 
   @override
-  String get psRecoveryWarning =>
-      'If you lose both this key and your phone, this data is gone for good. We cannot recover it.';
+  String get psRecoveryWarning => 'If you lose both this key and your phone, this data is gone for good. We cannot recover it.';
 
   @override
   String get psCopy => 'Copy the key';
@@ -12355,8 +11765,7 @@ class ZadL10nEn extends ZadL10n {
   String get psActivate => 'Activate';
 
   @override
-  String get psRestoreExplain =>
-      'This space is already on for your account. Enter the recovery key and choose a PIN for this phone.';
+  String get psRestoreExplain => 'This space is already on for your account. Enter the recovery key and choose a PIN for this phone.';
 
   @override
   String get psRestore => 'Restore';
@@ -12368,8 +11777,7 @@ class ZadL10nEn extends ZadL10n {
   String get psWrongKey => 'That is not the key of this space';
 
   @override
-  String get psFailed =>
-      'Could not connect. Check your internet and try again.';
+  String get psFailed => 'Could not connect. Check your internet and try again.';
 
   @override
   String get psRetry => 'Try again';
@@ -12395,8 +11803,7 @@ class ZadL10nEn extends ZadL10n {
   String get psDeleteSpace => 'Delete the whole space';
 
   @override
-  String get psDeleteSpaceConfirm =>
-      'Everything in the space will be permanently deleted from the server and this phone. Continue?';
+  String get psDeleteSpaceConfirm => 'Everything in the space will be permanently deleted from the server and this phone. Continue?';
 
   @override
   String get psShowKey => 'Show the recovery key';
@@ -12520,8 +11927,7 @@ class ZadL10nEn extends ZadL10n {
   String get psEstimateNeeds => 'Log at least two starts to see an estimate';
 
   @override
-  String get psEstimateNote =>
-      'This is only an estimate: not contraception, fertility planning or a diagnosis.';
+  String get psEstimateNote => 'This is only an estimate: not contraception, fertility planning or a diagnosis.';
 
   @override
   String get psSeeDoctor => 'It is better to ask a doctor';
@@ -12549,19 +11955,16 @@ class ZadL10nEn extends ZadL10n {
   String get brainCardAnalysisTitle => 'Zad analysis';
 
   @override
-  String get brainCardAnalysisBody =>
-      'Where the money goes and what changed, in numbers';
+  String get brainCardAnalysisBody => 'Where the money goes and what changed, in numbers';
 
   @override
-  String get brainCardFamilyBody =>
-      'The home\'s dates, tasks and family medicine, on their own page';
+  String get brainCardFamilyBody => 'The home\'s dates, tasks and family medicine, on their own page';
 
   @override
   String get periodReportTitle => 'Report for a period';
 
   @override
-  String get periodReportBody =>
-      'A week, a month or three, for the home or one person';
+  String get periodReportBody => 'A week, a month or three, for the home or one person';
 
   @override
   String get periodReportWeek => 'Week';
@@ -12594,8 +11997,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get periodReportTooFew =>
-      'Too few transactions to draw shares or a comparison.';
+  String get periodReportTooFew => 'Too few transactions to draw shares or a comparison.';
 
   @override
   String get periodReportByCategory => 'By category';
@@ -12652,28 +12054,22 @@ class ZadL10nEn extends ZadL10n {
   String get zadStatusSleep => 'Sleep time learning';
 
   @override
-  String get zadStatusBankIdle =>
-      'Zad is not reading bank notifications. Turn it on to record purchases automatically.';
+  String get zadStatusBankIdle => 'Zad is not reading bank notifications. Turn it on to record purchases automatically.';
 
   @override
-  String get zadStatusStreetsIdle =>
-      'A reminder of what home is missing when you pass a shop or pharmacy.';
+  String get zadStatusStreetsIdle => 'A reminder of what home is missing when you pass a shop or pharmacy.';
 
   @override
-  String get zadStatusStreetsNoLocation =>
-      'Location is off or refused, so shop alerts are stopped.';
+  String get zadStatusStreetsNoLocation => 'Location is off or refused, so shop alerts are stopped.';
 
   @override
-  String get zadStatusSleepOk =>
-      'Learned from screen lock times at night, so Zad stays quiet while you sleep.';
+  String get zadStatusSleepOk => 'Learned from screen lock times at night, so Zad stays quiet while you sleep.';
 
   @override
-  String get zadStatusSleepIdle =>
-      'Uses screen lock times at night. Needs notification access.';
+  String get zadStatusSleepIdle => 'Uses screen lock times at night. Needs notification access.';
 
   @override
-  String get zadStatusSleepNoAccess =>
-      'On, but nothing is recorded without notification access.';
+  String get zadStatusSleepNoAccess => 'On, but nothing is recorded without notification access.';
 
   @override
   String get zadStatusTurnOn => 'Turn on';
@@ -12685,12 +12081,10 @@ class ZadL10nEn extends ZadL10n {
   String get zadStatusTurnOffSettings => 'Turn off in settings';
 
   @override
-  String get zadStatusYourCall =>
-      'You decide what is on, and can change it any time.';
+  String get zadStatusYourCall => 'You decide what is on, and can change it any time.';
 
   @override
-  String get activationStreetsFailed =>
-      'Could not turn it on just now. Try again from “My places”.';
+  String get activationStreetsFailed => 'Could not turn it on just now. Try again from “My places”.';
 
   @override
   String activationReminderTitle(String what) {
@@ -12698,8 +12092,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get activationReminderBody =>
-      'It was on and now needs turning on again. Open Zad if you want it back.';
+  String get activationReminderBody => 'It was on and now needs turning on again. Open Zad if you want it back.';
 
   @override
   String get zadStatusApps => 'Your apps';
@@ -12708,8 +12101,7 @@ class ZadL10nEn extends ZadL10n {
   String get zadStatusAppsOk => 'Zad reads the apps you chose.';
 
   @override
-  String get zadStatusAppsIdle =>
-      'No app chosen. Banks and SMS are covered by bank reading.';
+  String get zadStatusAppsIdle => 'No app chosen. Banks and SMS are covered by bank reading.';
 
   @override
   String get zadStatusChoose => 'Choose';
@@ -12718,28 +12110,22 @@ class ZadL10nEn extends ZadL10n {
   String get appChoiceTitle => 'What does Zad read?';
 
   @override
-  String get appChoiceAskBody =>
-      'Zad now reads only your SMS app and the banks it knows. Any other app (delivery, shops, Absher, or a bank it does not know) is not read unless you choose it.';
+  String get appChoiceAskBody => 'Zad now reads only your SMS app and the banks it knows. Any other app (delivery, shops, Absher, or a bank it does not know) is not read unless you choose it.';
 
   @override
-  String get appChoiceAlways =>
-      'Your SMS app and the banks Zad knows are read while access is on. If your bank\'s app is not being recorded, choose it below.';
+  String get appChoiceAlways => 'Your SMS app and the banks Zad knows are read while access is on. If your bank\'s app is not being recorded, choose it below.';
 
   @override
-  String get appChoiceOffByDefault =>
-      'Every other app is off until you turn it on. The app list is read from your phone only to show it here; it is not sent or stored. What your phone keeps is your choice and the names of apps that sent a notification.';
+  String get appChoiceOffByDefault => 'Every other app is off until you turn it on. The app list is read from your phone only to show it here; it is not sent or stored. What your phone keeps is your choice and the names of apps that sent a notification.';
 
   @override
-  String get appChoiceNeverChat =>
-      'Chat apps such as WhatsApp and Telegram are never read, and one-time passcodes (OTP) are not sent.';
+  String get appChoiceNeverChat => 'Chat apps such as WhatsApp and Telegram are never read, and one-time passcodes (OTP) are not sent.';
 
   @override
-  String get appChoiceWhatIsSent =>
-      'Sorting happens on the phone: what carries an amount, a declined or pending payment, an offer, an appointment, a result, a parcel or government paperwork, and any message from a bank app Zad knows even without an amount, is sent to Zad\'s server and its AI service (Google Gemini or Groq), and a copy with numbers masked is kept until you delete your account.';
+  String get appChoiceWhatIsSent => 'Sorting happens on the phone: what carries an amount, a declined or pending payment, an offer, an appointment, a result, a parcel or government paperwork, and any message from a bank app Zad knows even without an amount, is sent to Zad\'s server and its AI service (Google Gemini or Groq), and a copy with numbers masked is kept until you delete your account.';
 
   @override
-  String get appChoiceAbsher =>
-      'From the Absher app: only the type and the date, no ID numbers, plates or codes.';
+  String get appChoiceAbsher => 'From the Absher app: only the type and the date, no ID numbers, plates or codes.';
 
   @override
   String get appChoiceChildNothing => 'Nothing is read on a child\'s account.';
@@ -12748,8 +12134,7 @@ class ZadL10nEn extends ZadL10n {
   String get appChoiceChild => 'Nothing is read on a child\'s account.';
 
   @override
-  String get appChoiceNeedsAccess =>
-      'Notification access is needed for any choice to work.';
+  String get appChoiceNeedsAccess => 'Notification access is needed for any choice to work.';
 
   @override
   String get appChoiceSuggested => 'Suggested, from your phone';
@@ -12764,23 +12149,19 @@ class ZadL10nEn extends ZadL10n {
   String get appChoiceSearch => 'Search for an app';
 
   @override
-  String get bankDiscloseReads =>
-      'Read, even when the app is closed: notifications of your SMS app, the banks Zad knows, and only the apps you choose.';
+  String get bankDiscloseReads => 'Read, even when the app is closed: notifications of your SMS app, the banks Zad knows, and only the apps you choose.';
 
   @override
-  String get bankDiscloseSends =>
-      'For what concerns you (an amount, a payment, an offer, an appointment, a parcel), the title and text are sent to Zad\'s server, its AI service (Google Gemini or Groq), and Telegram if you linked it.';
+  String get bankDiscloseSends => 'For what concerns you (an amount, a payment, an offer, an appointment, a parcel), the title and text are sent to Zad\'s server, its AI service (Google Gemini or Groq), and Telegram if you linked it.';
 
   @override
-  String get bankDiscloseWhy =>
-      'Why: to record your spending and remind you. We do not sell it or use it for ads.';
+  String get bankDiscloseWhy => 'Why: to record your spending and remind you. We do not sell it or use it for ads.';
 
   @override
   String get bankDiscloseOtp => 'One-time passcodes (OTP) are ignored.';
 
   @override
-  String get bankDiscloseOff =>
-      'You can switch it off any time in your phone\'s settings.';
+  String get bankDiscloseOff => 'You can switch it off any time in your phone\'s settings.';
 
   @override
   String get bankDiscloseMore => 'Full details';
@@ -12795,8 +12176,7 @@ class ZadL10nEn extends ZadL10n {
   String get presenceShare => 'Share my status with the family';
 
   @override
-  String get presenceShareNote =>
-      'Only at home or out. Your location is not sent to anyone.';
+  String get presenceShareNote => 'Only at home or out. Your location is not sent to anyone.';
 
   @override
   String get presenceHome => 'Home 🏠';
@@ -12823,12 +12203,10 @@ class ZadL10nEn extends ZadL10n {
   String get presenceWifiSaved => 'Home Wi-Fi saved';
 
   @override
-  String get presenceNoWifi =>
-      'Connect to the home Wi-Fi, turn location on and try again';
+  String get presenceNoWifi => 'Connect to the home Wi-Fi, turn location on and try again';
 
   @override
-  String get presenceLocationWhy =>
-      'So Zad can tell you are home, Android needs location permission while you use the app: to read the home Wi-Fi, and to compare where you are on your phone only. Your location is not sent.';
+  String get presenceLocationWhy => 'So Zad can tell you are home, Android needs location permission while you use the app: to read the home Wi-Fi, and to compare where you are on your phone only. Your location is not sent.';
 
   @override
   String get presenceContinue => 'Continue';
@@ -12837,8 +12215,7 @@ class ZadL10nEn extends ZadL10n {
   String get presenceFailed => 'That didn\'t work, try again';
 
   @override
-  String get bankDiscloseTls =>
-      'Your data is encrypted in transit with the global security standard (TLS).';
+  String get bankDiscloseTls => 'Your data is encrypted in transit with the global security standard (TLS).';
 
   @override
   String get brainStatusTitle => 'Zad\'s status';
@@ -12933,8 +12310,7 @@ class ZadL10nEn extends ZadL10n {
   String get careTitle => 'My check-ups';
 
   @override
-  String get careAskDoctor =>
-      'A general reminder, not medical advice. Ask your doctor what timing suits you.';
+  String get careAskDoctor => 'A general reminder, not medical advice. Ask your doctor what timing suits you.';
 
   @override
   String get careNever => 'No date yet';
@@ -12992,15 +12368,13 @@ class ZadL10nEn extends ZadL10n {
   String get photoCapTitle => 'Today\'s photos are used';
 
   @override
-  String get photoCapMessage =>
-      'You\'ve used today\'s free photos (3 a day). They come back tomorrow. Say it by voice or type it.';
+  String get photoCapMessage => 'You\'ve used today\'s free photos (3 a day). They come back tomorrow. Say it by voice or type it.';
 
   @override
   String get photoUnavailableTitle => 'Photo reading is unavailable';
 
   @override
-  String get photoUnavailableMessage =>
-      'I couldn\'t read the photo just now. Try again in a while, or say it by voice.';
+  String get photoUnavailableMessage => 'I couldn\'t read the photo just now. Try again in a while, or say it by voice.';
 
   @override
   String get photoSayIt => 'Say it by voice';
@@ -13009,19 +12383,16 @@ class ZadL10nEn extends ZadL10n {
   String get photoTypeIt => 'Type it';
 
   @override
-  String get placesNeedHome =>
-      'On, but Zad does not know where home is yet. If you are home now, tap “This is my home”, or let it learn over two nights. The place stays on your phone.';
+  String get placesNeedHome => 'On, but Zad does not know where home is yet. If you are home now, tap “This is my home”, or let it learn over two nights. The place stays on your phone.';
 
   @override
   String get placesSetHome => 'This is my home';
 
   @override
-  String get placesSetHomeFailed =>
-      'Could not get your position now. Try again.';
+  String get placesSetHomeFailed => 'Could not get your position now. Try again.';
 
   @override
-  String get placesNeedAlways =>
-      '“Allow all the time” is missing in location settings; without it no outing is recorded while the app is closed.';
+  String get placesNeedAlways => '“Allow all the time” is missing in location settings; without it no outing is recorded while the app is closed.';
 
   @override
   String get placesNeedLocation => 'Location is off or refused on your phone.';
@@ -13030,8 +12401,7 @@ class ZadL10nEn extends ZadL10n {
   String get placesOpenSettings => 'Open settings';
 
   @override
-  String get placesOutingsOff =>
-      'With street alerts on, Zad knows when you left, came back and what you spent — without your home’s place leaving your phone.';
+  String get placesOutingsOff => 'With street alerts on, Zad knows when you left, came back and what you spent — without your home’s place leaving your phone.';
 
   @override
   String get placesOutingsFailed => 'Could not read your outings';
@@ -13040,8 +12410,7 @@ class ZadL10nEn extends ZadL10n {
   String get placesRetry => 'Try again';
 
   @override
-  String get placesOutingsFailedBody =>
-      'Your outings are there, the connection did not bring them.';
+  String get placesOutingsFailedBody => 'Your outings are there, the connection did not bring them.';
 
   @override
   String homeDealsPaidHome(String price, String name) {
@@ -13122,8 +12491,7 @@ class ZadL10nEn extends ZadL10n {
   String get periodPharmacyEmpty => 'No medicines recorded.';
 
   @override
-  String get periodDosesNote =>
-      'Recorded doses only; this is not a judgement of adherence.';
+  String get periodDosesNote => 'Recorded doses only; this is not a judgement of adherence.';
 
   @override
   String periodDosesLine(String name, int count) {
@@ -13136,15 +12504,13 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get periodFamilyEmpty =>
-      'No family member shares their spending with you yet.';
+  String get periodFamilyEmpty => 'No family member shares their spending with you yet.';
 
   @override
   String get periodFamilyMe => 'Me';
 
   @override
-  String get periodFamilyNote =>
-      'Last 30 days. Only members who share their spending with you.';
+  String get periodFamilyNote => 'Last 30 days. Only members who share their spending with you.';
 
   @override
   String periodFamilyTotal(String amount) {
@@ -13158,8 +12524,7 @@ class ZadL10nEn extends ZadL10n {
   String get periodTasksEmpty => 'No tasks in this period.';
 
   @override
-  String get periodTasksNote =>
-      'Tasks set over the period, and how many are done.';
+  String get periodTasksNote => 'Tasks set over the period, and how many are done.';
 
   @override
   String periodTasksLine(String name, int done, int total) {
@@ -13205,26 +12570,29 @@ class ZadL10nEn extends ZadL10n {
   String get profileEditName => 'Change the name';
 
   @override
-  String get profileEditNameFailed =>
-      'Could not save the name right now. Try again.';
+  String get profileEditNameFailed => 'Could not save the name right now. Try again.';
 
   @override
   String twinContextWeekend(String higher, int percent) {
-    String _temp0 = intl.Intl.selectLogic(higher, {
-      'weekend':
-          'You spend about $percent% more at the weekend than on other days',
-      'other':
-          'You spend about $percent% less at the weekend than on other days',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      higher,
+      {
+        'weekend': 'You spend about $percent% more at the weekend than on other days',
+        'other': 'You spend about $percent% less at the weekend than on other days',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String twinContextRain(String higher, int percent) {
-    String _temp0 = intl.Intl.selectLogic(higher, {
-      'rainy': 'You spend about $percent% more on rainy days than on dry ones',
-      'other': 'You spend about $percent% less on rainy days than on dry ones',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      higher,
+      {
+        'rainy': 'You spend about $percent% more on rainy days than on dry ones',
+        'other': 'You spend about $percent% less on rainy days than on dry ones',
+      },
+    );
     return '$_temp0';
   }
 
@@ -13234,8 +12602,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get msDisclaimer =>
-      'This only identifies what is written on the box or the prescription. It is not a recommendation and not a substitute for your doctor or pharmacist. Zad is not responsible for any treatment or purchase decision. Prices are approximate and may differ.';
+  String get msDisclaimer => 'This only identifies what is written on the box or the prescription. It is not a recommendation and not a substitute for your doctor or pharmacist. Zad is not responsible for any treatment or purchase decision. Prices are approximate and may differ.';
 
   @override
   String get msEntryBox => 'Scan a medicine box';
@@ -13247,15 +12614,13 @@ class ZadL10nEn extends ZadL10n {
   String get msHomeTitle => 'Know your medicine';
 
   @override
-  String get msHomeIntro =>
-      'Photograph a box or a prescription to see what is written on it, its prices and the nearest pharmacies. Information only, never a recommendation.';
+  String get msHomeIntro => 'Photograph a box or a prescription to see what is written on it, its prices and the nearest pharmacies. Information only, never a recommendation.';
 
   @override
   String get msConsentTitle => 'Your consent to read medicine photos';
 
   @override
-  String get msConsentBody =>
-      'The photo is sent to an AI service that reads only what is written on it, and we do not store it. The text it reads is kept only if you tap Save on a prescription. Prices are searched by the medicine name only, never your name or the patient\'s. You can withdraw your consent at any time.';
+  String get msConsentBody => 'The photo is sent to an AI service that reads only what is written on it, and we do not store it. The text it reads is kept only if you tap Save on a prescription. Prices are searched by the medicine name only, never your name or the patient\'s. You can withdraw your consent at any time.';
 
   @override
   String get msConsentAgree => 'I agree, continue';
@@ -13264,15 +12629,13 @@ class ZadL10nEn extends ZadL10n {
   String get msConsentWithdraw => 'Withdraw consent';
 
   @override
-  String get msChildBlocked =>
-      'Medicine scanning is not available on a child account.';
+  String get msChildBlocked => 'Medicine scanning is not available on a child account.';
 
   @override
   String get msReading => 'Reading what is written on the photo...';
 
   @override
-  String get msUnclear =>
-      'Could not read the photo. Try closer and with better light.';
+  String get msUnclear => 'Could not read the photo. Try closer and with better light.';
 
   @override
   String get msFailed => 'Something went wrong. Try again.';
@@ -13335,8 +12698,7 @@ class ZadL10nEn extends ZadL10n {
   String get msNearest => 'Nearest pharmacies';
 
   @override
-  String get msNoPharmacies =>
-      'Could not find the nearest pharmacies (location needed).';
+  String get msNoPharmacies => 'Could not find the nearest pharmacies (location needed).';
 
   @override
   String get msAvailTitle => 'Available at';
@@ -13347,8 +12709,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get msAvailUnknown =>
-      'Availability is unknown. Call the pharmacy before you go.';
+  String get msAvailUnknown => 'Availability is unknown. Call the pharmacy before you go.';
 
   @override
   String get msForTitle => 'What it is for';
@@ -13359,8 +12720,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get msForUnknown =>
-      'Not written on what was photographed. Ask the pharmacist.';
+  String get msForUnknown => 'Not written on what was photographed. Ask the pharmacist.';
 
   @override
   String get msIllegible => 'Not legible, ask the pharmacist';
@@ -13381,8 +12741,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get msRxNoTotal =>
-      'No total because a line has no price or is not legible.';
+  String get msRxNoTotal => 'No total because a line has no price or is not legible.';
 
   @override
   String get msRxSave => 'Save';
@@ -13394,8 +12753,7 @@ class ZadL10nEn extends ZadL10n {
   String get msShareTitle => 'Share medicine prices with neighbours';
 
   @override
-  String get msShareBody =>
-      'When you record a pharmacy purchase, we share only the medicine, price, city and day, never your name or address. Off until you turn it on.';
+  String get msShareBody => 'When you record a pharmacy purchase, we share only the medicine, price, city and day, never your name or address. Off until you turn it on.';
 
   @override
   String get msOpenSource => 'Open the source';
@@ -13426,16 +12784,13 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get glSceneNone =>
-      'No reading yet. Long-press Zado to add your first one.';
+  String get glSceneNone => 'No reading yet. Long-press Zado to add your first one.';
 
   @override
-  String get glSceneInRange =>
-      'Your reading is within the limits your doctor set. Nice!';
+  String get glSceneInRange => 'Your reading is within the limits your doctor set. Nice!';
 
   @override
-  String get glSceneNoLimits =>
-      'That is the latest reading you logged. Add your doctor\'s limits in settings.';
+  String get glSceneNoLimits => 'That is the latest reading you logged. Add your doctor\'s limits in settings.';
 
   @override
   String get glSceneOpenAlert => 'Open the alert';
@@ -13465,25 +12820,27 @@ class ZadL10nEn extends ZadL10n {
   String get learnedSettingsBody => 'What Zad learned about you and its log';
 
   @override
-  String get placesNeedNotifications =>
-      'Notifications are off for Zad, so the alert will not appear when you reach a shop.';
+  String get placesNeedNotifications => 'Notifications are off for Zad, so the alert will not appear when you reach a shop.';
 
   @override
   String get placesAllowNotifications => 'Turn on notifications';
 
   @override
   String pantryUnitShown(String unit, String stored) {
-    String _temp0 = intl.Intl.selectLogic(unit, {
-      'piece': 'pcs',
-      'kilo': 'kg',
-      'gram': 'g',
-      'litre': 'L',
-      'box': 'box',
-      'bag': 'bag',
-      'bottle': 'bottle',
-      'crate': 'crate',
-      'other': '$stored',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'piece': 'pcs',
+        'kilo': 'kg',
+        'gram': 'g',
+        'litre': 'L',
+        'box': 'box',
+        'bag': 'bag',
+        'bottle': 'bottle',
+        'crate': 'crate',
+        'other': '$stored',
+      },
+    );
     return '$_temp0';
   }
 
@@ -13592,15 +12949,13 @@ class ZadL10nEn extends ZadL10n {
   String get settingsNewNavTitle => 'New layout';
 
   @override
-  String get settingsNewNavBody =>
-      'Four tabs: Today, Family, Home and Money, with Zad in the middle. Switch back to the old layout any time.';
+  String get settingsNewNavBody => 'Four tabs: Today, Family, Home and Money, with Zad in the middle. Switch back to the old layout any time.';
 
   @override
   String get fdlSosTitle => 'Confirm emergency call';
 
   @override
-  String get fdlSosBody =>
-      'An instant alert will go to everyone in the family saying you need help. Sure?';
+  String get fdlSosBody => 'An instant alert will go to everyone in the family saying you need help. Sure?';
 
   @override
   String get fdlSosSend => 'Send the call';
@@ -13749,8 +13104,7 @@ class ZadL10nEn extends ZadL10n {
   String get fdlPollSend => 'Send the poll';
 
   @override
-  String get prfMemorySubtitle =>
-      'Zad learns from your spending and stock to help you — see what it learnt and delete anything';
+  String get prfMemorySubtitle => 'Zad learns from your spending and stock to help you — see what it learnt and delete anything';
 
   @override
   String get prfLogSubtitle => 'Everything Zad recorded or changed for you';
@@ -13765,8 +13119,7 @@ class ZadL10nEn extends ZadL10n {
   String get prfNewGoalTitle => 'New life goal';
 
   @override
-  String get prfNewGoalSubtitle =>
-      'Let Zad follow a saving goal or a habit with you';
+  String get prfNewGoalSubtitle => 'Let Zad follow a saving goal or a habit with you';
 
   @override
   String get prfEditProfileTitle => 'Edit profile';
@@ -13790,8 +13143,7 @@ class ZadL10nEn extends ZadL10n {
   String get prfSupportTitle => 'Support';
 
   @override
-  String get prfSupportSubtitle =>
-      'A complaint or a problem? Talk to the support team';
+  String get prfSupportSubtitle => 'A complaint or a problem? Talk to the support team';
 
   @override
   String get prfTermsSubtitle => 'Usage and privacy policy';
@@ -13812,29 +13164,25 @@ class ZadL10nEn extends ZadL10n {
   String get prfStatementSubtitle => 'Import a CSV statement from the bank';
 
   @override
-  String get prfAchievementsSubtitle =>
-      'Your points and achievements from contributing prices';
+  String get prfAchievementsSubtitle => 'Your points and achievements from contributing prices';
 
   @override
   String get prfSignOut => 'Sign out';
 
   @override
-  String get prfDeleteBody =>
-      'We will close your account now, and after 14 days it and all its data are deleted for good. If you change your mind, sign in to the same account before then and you can restore it.';
+  String get prfDeleteBody => 'We will close your account now, and after 14 days it and all its data are deleted for good. If you change your mind, sign in to the same account before then and you can restore it.';
 
   @override
   String get prfDeleteConfirm => 'Yes, delete the account';
 
   @override
-  String get prfDeleteFailed =>
-      'Could not delete the account. Check your connection and try again.';
+  String get prfDeleteFailed => 'Could not delete the account. Check your connection and try again.';
 
   @override
   String get prfSaved => 'Changes saved';
 
   @override
-  String get prfSaveFailed =>
-      'Could not save the changes — check your connection and try again';
+  String get prfSaveFailed => 'Could not save the changes — check your connection and try again';
 
   @override
   String get prfEditNameTitle => 'Edit name';
@@ -13870,8 +13218,7 @@ class ZadL10nEn extends ZadL10n {
   String get prfCurrency => 'Currency';
 
   @override
-  String get prfCurrencyAuto =>
-      'The currency follows the country you picked above';
+  String get prfCurrencyAuto => 'The currency follows the country you picked above';
 
   @override
   String prfChangeCountryTitle(String country) {
@@ -13889,8 +13236,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get prfNoRate =>
-      'I do not know the exchange rate, so your monthly limit stays at the same number — review it after the change.';
+  String get prfNoRate => 'I do not know the exchange rate, so your monthly limit stays at the same number — review it after the change.';
 
   @override
   String get prfChange => 'Change';
@@ -13905,8 +13251,7 @@ class ZadL10nEn extends ZadL10n {
   String get prfKidsEnterTitle => 'Switch to kids mode';
 
   @override
-  String get prfKidsEnterSubtitle =>
-      'For when you hand the device to your child for a while — leaving needs the PIN';
+  String get prfKidsEnterSubtitle => 'For when you hand the device to your child for a while — leaving needs the PIN';
 
   @override
   String get psNoFamily => 'You have not joined any family yet.';
@@ -13915,12 +13260,10 @@ class ZadL10nEn extends ZadL10n {
   String get psFamilyInviteCode => 'Family invite code';
 
   @override
-  String get psKickFailed =>
-      'Could not remove the member, please try again later.';
+  String get psKickFailed => 'Could not remove the member, please try again later.';
 
   @override
-  String get psRoleFailed =>
-      'Could not change the role, please try again later.';
+  String get psRoleFailed => 'Could not change the role, please try again later.';
 
   @override
   String get psPromoteAdmin => 'Promote to admin';
@@ -13941,20 +13284,16 @@ class ZadL10nEn extends ZadL10n {
   String get psCurrentMonthlyBudget => 'Current monthly budget';
 
   @override
-  String get psDiagNoPermission =>
-      'Permission is not granted — turn it on in the notification access settings';
+  String get psDiagNoPermission => 'Permission is not granted — turn it on in the notification access settings';
 
   @override
-  String get psDiagNotBound =>
-      'The service is not bound — tap the rebind button';
+  String get psDiagNotBound => 'The service is not bound — tap the rebind button';
 
   @override
-  String get psDiagNoNotifs =>
-      'The service is bound but no notifications reach it — try requestRebind';
+  String get psDiagNoNotifs => 'The service is bound but no notifications reach it — try requestRebind';
 
   @override
-  String get psDiagWaiting =>
-      'Waiting for the test notification to reach the listener...';
+  String get psDiagWaiting => 'Waiting for the test notification to reach the listener...';
 
   @override
   String get psDiagAllGood => 'Monitoring works end to end';
@@ -13992,8 +13331,7 @@ class ZadL10nEn extends ZadL10n {
   String get psTest => 'Test';
 
   @override
-  String get psBankReadTitle =>
-      'The real state of the permissions — if one is withdrawn in system settings, you see it here at once';
+  String get psBankReadTitle => 'The real state of the permissions — if one is withdrawn in system settings, you see it here at once';
 
   @override
   String get psRowReading => 'Reading service connection';
@@ -14007,8 +13345,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get psNotConnectedYet =>
-      'The service has not connected yet, even if the permission is on';
+  String get psNotConnectedYet => 'The service has not connected yet, even if the permission is on';
 
   @override
   String psLastSeen(String time) {
@@ -14033,8 +13370,7 @@ class ZadL10nEn extends ZadL10n {
   String get psRejectedTitle => 'Latest rejected messages';
 
   @override
-  String get psRejectedBody =>
-      'If a bank or wallet is not being recorded, you will find the reason here (OTP, a pending message, or text that was not understood).';
+  String get psRejectedBody => 'If a bank or wallet is not being recorded, you will find the reason here (OTP, a pending message, or text that was not understood).';
 
   @override
   String psStatusOn(String label) {
@@ -14050,57 +13386,49 @@ class ZadL10nEn extends ZadL10n {
   String get psVoiceTitle => 'Spoken notifications and doses';
 
   @override
-  String get psVoiceDesc =>
-      'Zad says the medicine and appointment reminders aloud while the app is open; when it is closed the notification carries «Listen to Zad».';
+  String get psVoiceDesc => 'Zad says the medicine and appointment reminders aloud while the app is open; when it is closed the notification carries «Listen to Zad».';
 
   @override
   String get psLowStockTitle => 'Low stock alerts';
 
   @override
-  String get psLowStockDesc =>
-      'Sends a notification when a staple product is about to run out';
+  String get psLowStockDesc => 'Sends a notification when a staple product is about to run out';
 
   @override
   String get psOverBudgetTitle => 'Over-budget alerts';
 
   @override
-  String get psOverBudgetDesc =>
-      'An early warning when a large part of the budget is spent';
+  String get psOverBudgetDesc => 'An early warning when a large part of the budget is spent';
 
   @override
   String get psTasbihTitle => 'Tasbih reminder';
 
   @override
-  String get psTasbihDesc =>
-      'A gentle reminder at 5 pm if you have not done your tasbih today';
+  String get psTasbihDesc => 'A gentle reminder at 5 pm if you have not done your tasbih today';
 
   @override
   String get psNapTitle => 'My Zad companion calls me when I am away';
 
   @override
-  String get psNapDesc =>
-      'One notification if you are away two days, and one more two days later — no more than once a day, never at night';
+  String get psNapDesc => 'One notification if you are away two days, and one more two days later — no more than once a day, never at night';
 
   @override
   String get psCareTitle => 'My Zad companion reminds me to feed and water it';
 
   @override
-  String get psCareDesc =>
-      'One notification when it is hungry or thirsty, pushed back each time you feed or water it — never at night';
+  String get psCareDesc => 'One notification when it is hungry or thirsty, pushed back each time you feed or water it — never at night';
 
   @override
   String get psSleepTitle => 'Zad learns my sleep times';
 
   @override
-  String get psSleepDesc =>
-      'From when the screen locks and unlocks at night, so it does not send alerts while you sleep. Only the bedtime and wake-up time are kept — not the moments themselves. Doses and emergencies stay as they are.';
+  String get psSleepDesc => 'From when the screen locks and unlocks at night, so it does not send alerts while you sleep. Only the bedtime and wake-up time are kept — not the moments themselves. Doses and emergencies stay as they are.';
 
   @override
   String get psSoundTitle => 'Notification sound';
 
   @override
-  String get psSoundDesc =>
-      'Pick any notification sound installed on your device instead of the default';
+  String get psSoundDesc => 'Pick any notification sound installed on your device instead of the default';
 
   @override
   String get psSoundDefault => 'Default sound';
@@ -14120,22 +13448,19 @@ class ZadL10nEn extends ZadL10n {
   String get ffAgreeContinue => 'I agree, continue';
 
   @override
-  String get ffNeedAlways =>
-      'Agreed, but location needs «Allow all the time» to work with the app closed.';
+  String get ffNeedAlways => 'Agreed, but location needs «Allow all the time» to work with the app closed.';
 
   @override
   String get ffAgreedZones => 'Agreed — it will work on the places they set.';
 
   @override
-  String get ffAgreedOffline =>
-      'Agreed. I will finish when the internet is back.';
+  String get ffAgreedOffline => 'Agreed. I will finish when the internet is back.';
 
   @override
   String get ffRequestsTitle => 'Follow requests';
 
   @override
-  String get ffRequestsNote =>
-      'Nobody sees anything without your yes, and you can cancel any time.';
+  String get ffRequestsNote => 'Nobody sees anything without your yes, and you can cancel any time.';
 
   @override
   String get ffDeclined => 'OK, they will not see it.';
@@ -14194,8 +13519,7 @@ class ZadL10nEn extends ZadL10n {
   String get ffAskWhat => 'What do you want to follow?';
 
   @override
-  String get ffAskLine =>
-      'They get a request and choose. Nothing shows before their yes.';
+  String get ffAskLine => 'They get a request and choose. Nothing shows before their yes.';
 
   @override
   String get ffAskSend => 'Send the request';
@@ -14284,12 +13608,10 @@ class ZadL10nEn extends ZadL10n {
   String get ffReportTitle => 'Family report';
 
   @override
-  String get ffReportLine =>
-      'Only what each member agreed to share — the rest shows after their yes.';
+  String get ffReportLine => 'Only what each member agreed to share — the rest shows after their yes.';
 
   @override
-  String get ffReportNobody =>
-      'Nobody has joined the family yet. Send the invite code from «My family».';
+  String get ffReportNobody => 'Nobody has joined the family yet. Send the invite code from «My family».';
 
   @override
   String get ffFamilyMember => 'A family member';
@@ -14348,8 +13670,7 @@ class ZadL10nEn extends ZadL10n {
   String get ffPlaces => 'Places';
 
   @override
-  String get ffNoZones =>
-      'No zones yet. While you are at the school itself, tap «Add a zone».';
+  String get ffNoZones => 'No zones yet. While you are at the school itself, tap «Add a zone».';
 
   @override
   String get ffRemoveZone => 'Remove the zone';
@@ -14367,15 +13688,13 @@ class ZadL10nEn extends ZadL10n {
   String get ffKindOther => 'Another place';
 
   @override
-  String get ffNoLocation =>
-      'I could not find your location. Turn location on and try again.';
+  String get ffNoLocation => 'I could not find your location. Turn location on and try again.';
 
   @override
   String get ffNewZone => 'New zone';
 
   @override
-  String get ffNewZoneLine =>
-      'You get an alert if they leave it on these days and hours. Outside them it is logged without an alert.';
+  String get ffNewZoneLine => 'You get an alert if they leave it on these days and hours. Outside them it is logged without an alert.';
 
   @override
   String get ffZoneName => 'Its name';
@@ -14390,8 +13709,7 @@ class ZadL10nEn extends ZadL10n {
   String get ffPlaceSet => 'Place set ✓ — tap again if you moved';
 
   @override
-  String get ffMustBeThere =>
-      'You must be at the place itself while you set it.';
+  String get ffMustBeThere => 'You must be at the place itself while you set it.';
 
   @override
   String get ffRadius => 'How far around it';
@@ -14424,8 +13742,7 @@ class ZadL10nEn extends ZadL10n {
   String get ffSaveZone => 'Save the zone';
 
   @override
-  String get ffChatDisclosure =>
-      'Zad will read only your messages in the family chat — not anyone else\'s who has not agreed — to understand household requests like «we need bread» and to answer if someone in the family asks about what was said. The messages go to an AI model (Google Gemini) to be understood. The whole family will see that you agreed, and you can stop any time from here.';
+  String get ffChatDisclosure => 'Zad will read only your messages in the family chat — not anyone else\'s who has not agreed — to understand household requests like «we need bread» and to answer if someone in the family asks about what was said. The messages go to an AI model (Google Gemini) to be understood. The whole family will see that you agreed, and you can stop any time from here.';
 
   @override
   String get ffChatReadTitle => 'Should Zad read your messages?';
@@ -14481,27 +13798,22 @@ class ZadL10nEn extends ZadL10n {
   String get camOk => 'OK';
 
   @override
-  String get camStatusInitial =>
-      'Take a photo of the fridge, the grocery bags or a receipt and the AI will read it!';
+  String get camStatusInitial => 'Take a photo of the fridge, the grocery bags or a receipt and the AI will read it!';
 
   @override
   String get camAnalyzingImage => 'Analysing the photo with AI...';
 
   @override
-  String get camPermBlocked =>
-      'Camera permission is blocked for good — open settings and turn it on so you can take photos';
+  String get camPermBlocked => 'Camera permission is blocked for good — open settings and turn it on so you can take photos';
 
   @override
-  String get camPermNeeded =>
-      'We need camera permission to scan. You can add by hand';
+  String get camPermNeeded => 'We need camera permission to scan. You can add by hand';
 
   @override
-  String get camOpenFailed =>
-      'Could not open the camera. Install a camera app or enter by hand';
+  String get camOpenFailed => 'Could not open the camera. Install a camera app or enter by hand';
 
   @override
-  String get camAnalyzeError =>
-      'Something went wrong during analysis. Try again';
+  String get camAnalyzeError => 'Something went wrong during analysis. Try again';
 
   @override
   String camRecognized(String name) {
@@ -14509,8 +13821,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get camMedUnclear =>
-      'Could not read the box clearly, please try a clearer angle';
+  String get camMedUnclear => 'Could not read the box clearly, please try a clearer angle';
 
   @override
   String camItemsExtracted(int n) {
@@ -14518,8 +13829,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get camNoItems =>
-      'The AI did not find clear items. Try a closer photo or better light, or add them by hand';
+  String get camNoItems => 'The AI did not find clear items. Try a closer photo or better light, or add them by hand';
 
   @override
   String camReceiptExtracted(String store) {
@@ -14527,8 +13837,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get camReceiptUnreadable =>
-      'We could not read the receipt, please try a clearer photo';
+  String get camReceiptUnreadable => 'We could not read the receipt, please try a clearer photo';
 
   @override
   String get camAddCancelled => 'Adding was cancelled';
@@ -14595,8 +13904,7 @@ class ZadL10nEn extends ZadL10n {
   String get camConfirmInventory => 'Confirm the extracted items';
 
   @override
-  String get camExtractedList =>
-      'These items were found. You can review them before saving:';
+  String get camExtractedList => 'These items were found. You can review them before saving:';
 
   @override
   String get camInject => 'Add to the pantry';
@@ -14613,12 +13921,10 @@ class ZadL10nEn extends ZadL10n {
   String get camConfirmReceipt => 'Confirm the extracted receipt';
 
   @override
-  String get camReviewItems =>
-      'Review the items before recording them in spending and the pantry:';
+  String get camReviewItems => 'Review the items before recording them in spending and the pantry:';
 
   @override
-  String get camReceiptTypeHint =>
-      'Receipt type (Zad picked it, and you can change it):';
+  String get camReceiptTypeHint => 'Receipt type (Zad picked it, and you can change it):';
 
   @override
   String get camTypeGrocery => 'Supermarket';
@@ -14700,12 +14006,10 @@ class ZadL10nEn extends ZadL10n {
   String get emergencyBiometricReason => 'Open the emergency card';
 
   @override
-  String get emergencyBiometricTitle =>
-      'Lock the card with fingerprint or face';
+  String get emergencyBiometricTitle => 'Lock the card with fingerprint or face';
 
   @override
-  String get emergencyBiometricNote =>
-      'Optional, only for you on this phone. The card still opens offline.';
+  String get emergencyBiometricNote => 'Optional, only for you on this phone. The card still opens offline.';
 
   @override
   String get emergencyBiometricUnlock => 'Unlock the card';
@@ -14739,8 +14043,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get emergencyCardUnavailable =>
-      'Could not load the card and there is no saved copy. Call the ambulance.';
+  String get emergencyCardUnavailable => 'Could not load the card and there is no saved copy. Call the ambulance.';
 
   @override
   String get emergencyCardPhoneEmergency => 'Call the emergency number';
@@ -14783,28 +14086,31 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String marketName(String country) {
-    String _temp0 = intl.Intl.selectLogic(country, {
-      'SA': 'Saudi Arabia',
-      'EG': 'Egypt',
-      'AE': 'UAE',
-      'KW': 'Kuwait',
-      'QA': 'Qatar',
-      'BH': 'Bahrain',
-      'OM': 'Oman',
-      'JO': 'Jordan',
-      'LB': 'Lebanon',
-      'IQ': 'Iraq',
-      'SY': 'Syria',
-      'YE': 'Yemen',
-      'PS': 'Palestine',
-      'LY': 'Libya',
-      'SD': 'Sudan',
-      'MA': 'Morocco',
-      'TN': 'Tunisia',
-      'DZ': 'Algeria',
-      'TR': 'Türkiye',
-      'other': '',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      country,
+      {
+        'SA': 'Saudi Arabia',
+        'EG': 'Egypt',
+        'AE': 'UAE',
+        'KW': 'Kuwait',
+        'QA': 'Qatar',
+        'BH': 'Bahrain',
+        'OM': 'Oman',
+        'JO': 'Jordan',
+        'LB': 'Lebanon',
+        'IQ': 'Iraq',
+        'SY': 'Syria',
+        'YE': 'Yemen',
+        'PS': 'Palestine',
+        'LY': 'Libya',
+        'SD': 'Sudan',
+        'MA': 'Morocco',
+        'TN': 'Tunisia',
+        'DZ': 'Algeria',
+        'TR': 'Türkiye',
+        'other': '',
+      },
+    );
     return '$_temp0';
   }
 
@@ -14844,12 +14150,10 @@ class ZadL10nEn extends ZadL10n {
   String get ftbLeaveFamilyTitle => 'Confirm leaving';
 
   @override
-  String get ftbDeleteFamilyBody =>
-      'You are the last member of this family. Deleting it erases the chat, the chores and all data for good, and you cannot undo it. You can create a new family afterwards.';
+  String get ftbDeleteFamilyBody => 'You are the last member of this family. Deleting it erases the chat, the chores and all data for good, and you cannot undo it. You can create a new family afterwards.';
 
   @override
-  String get ftbLeaveFamilyBody =>
-      'You will lose access to the family chat, the chores and the shared balances. Are you sure you want to leave the family?';
+  String get ftbLeaveFamilyBody => 'You will lose access to the family chat, the chores and the shared balances. Are you sure you want to leave the family?';
 
   @override
   String get ftbDeleteConfirm => 'Delete for good';
@@ -14864,81 +14168,67 @@ class ZadL10nEn extends ZadL10n {
   String get termsTitle => 'Terms of use and user agreement';
 
   @override
-  String get termsUpdated =>
-      'Last updated: July 2026\n\nPlease read these terms of use carefully before you use the Zad app.';
+  String get termsUpdated => 'Last updated: July 2026\n\nPlease read these terms of use carefully before you use the Zad app.';
 
   @override
   String get termsS1Title => '1. Acceptance of the terms';
 
   @override
-  String get termsS1Body =>
-      'By creating an account or using the Zad app, you agree to these terms. If you do not agree, please do not use the app.';
+  String get termsS1Body => 'By creating an account or using the Zad app, you agree to these terms. If you do not agree, please do not use the app.';
 
   @override
-  String get termsS2Title =>
-      '2. Nature of the service — we are a tool, not a responsible party';
+  String get termsS2Title => '2. Nature of the service — we are a tool, not a responsible party';
 
   @override
-  String get termsS2Body =>
-      'Zad is an organising and personal-assistance tool only. We provide software that helps you track, organise and view your own financial and household data. We do not manage your money, we do not make decisions on your behalf, we do not hold your funds, we do not process payments, and we do not act as a financial institution, a financial adviser or a fiduciary of any kind.\n\nEvery feature in the app — including budget management, expense tracking, receipt scanning, inventory tracking, subscription tracking, transaction detection through notifications, and any \"smart\" or \"AI-powered\" insight — exists only to help you organise information you already have or produce. We do not verify the accuracy of this information, we do not guarantee it, and we do not accept responsibility for it, nor for any action you take based on it.\n\nYou, and you alone, are responsible for:\n- every financial decision you make;\n- making sure that any data shown, calculated, detected or suggested by the app is accurate;\n- the results of relying on any automated feature, including insights or forecasts generated by AI or detection through notifications;\n- all outcomes relating to your budget, your spending, your savings or the running of your home, whether or not the information in the app was accurate.\n\nWe accept no responsibility or liability of any kind for the results of your use of the app. Your use of Zad does not create any advisory relationship, fiduciary duty or guarantee of any outcome between you and us. The app is offered purely as an organising and facilitating tool — how you use the information it shows is entirely your responsibility.';
+  String get termsS2Body => 'Zad is an organising and personal-assistance tool only. We provide software that helps you track, organise and view your own financial and household data. We do not manage your money, we do not make decisions on your behalf, we do not hold your funds, we do not process payments, and we do not act as a financial institution, a financial adviser or a fiduciary of any kind.\n\nEvery feature in the app — including budget management, expense tracking, receipt scanning, inventory tracking, subscription tracking, transaction detection through notifications, and any \"smart\" or \"AI-powered\" insight — exists only to help you organise information you already have or produce. We do not verify the accuracy of this information, we do not guarantee it, and we do not accept responsibility for it, nor for any action you take based on it.\n\nYou, and you alone, are responsible for:\n- every financial decision you make;\n- making sure that any data shown, calculated, detected or suggested by the app is accurate;\n- the results of relying on any automated feature, including insights or forecasts generated by AI or detection through notifications;\n- all outcomes relating to your budget, your spending, your savings or the running of your home, whether or not the information in the app was accurate.\n\nWe accept no responsibility or liability of any kind for the results of your use of the app. Your use of Zad does not create any advisory relationship, fiduciary duty or guarantee of any outcome between you and us. The app is offered purely as an organising and facilitating tool — how you use the information it shows is entirely your responsibility.';
 
   @override
   String get termsS3Title => '3. Privacy and data';
 
   @override
-  String get termsS3Body =>
-      'We respect your privacy. Your data is stored securely. We do not sell your personal financial data to any third party.';
+  String get termsS3Body => 'We respect your privacy. Your data is stored securely. We do not sell your personal financial data to any third party.';
 
   @override
-  String get termsS4Title =>
-      '4. Third-party AI features — assistance only, not authoritative';
+  String get termsS4Title => '4. Third-party AI features — assistance only, not authoritative';
 
   @override
-  String get termsS4Body =>
-      'Some features (receipt scanning, spending forecasts, subscription detection, behavioural insights, meal suggestions, voice input) use third-party AI services to process data and generate suggestions. These outputs are offered as a convenience only, and must never be treated as accurate, complete, verified or authoritative. AI-generated content may be wrong, out of date or unsuitable for your situation.\n\nWe do not own or control the AI models used. We are not responsible for anything the AI generates, suggests, predicts or fails to detect. You must check any figure, category or recommendation yourself before you act on it. Relying on any AI output as financial guidance is entirely at your own risk.';
+  String get termsS4Body => 'Some features (receipt scanning, spending forecasts, subscription detection, behavioural insights, meal suggestions, voice input) use third-party AI services to process data and generate suggestions. These outputs are offered as a convenience only, and must never be treated as accurate, complete, verified or authoritative. AI-generated content may be wrong, out of date or unsuitable for your situation.\n\nWe do not own or control the AI models used. We are not responsible for anything the AI generates, suggests, predicts or fails to detect. You must check any figure, category or recommendation yourself before you act on it. Relying on any AI output as financial guidance is entirely at your own risk.';
 
   @override
   String get termsS5Title => '5. Family sharing';
 
   @override
-  String get termsS5Body =>
-      'If you invite members of your family, you are responsible for their access to your household data.';
+  String get termsS5Body => 'If you invite members of your family, you are responsible for their access to your household data.';
 
   @override
   String get termsS6Title => '6. Prohibited conduct';
 
   @override
-  String get termsS6Body =>
-      'You must not reverse-engineer or hack Zad, or use it for any illegal activity.';
+  String get termsS6Body => 'You must not reverse-engineer or hack Zad, or use it for any illegal activity.';
 
   @override
-  String get termsS7Title =>
-      '7. We provide the tool — you are responsible for the outcome';
+  String get termsS7Title => '7. We provide the tool — you are responsible for the outcome';
 
   @override
-  String get termsS7Body =>
-      'We do not guarantee, and accept no responsibility for, the accuracy of any balance, expense category, subscription status, stock level, shortage alert or budget forecast shown in the app. Nor do we guarantee that automatic transaction detection will catch every transaction, or that it will always be right when it does.\n\nBy using Zad, you acknowledge that:\n- we are a passive information-organising tool, not an active party in your financial decisions;\n- any financial loss, missed payment, overspending, spoiled stock, family dispute or other negative outcome resulting from your use of, or reliance on, the app is your responsibility alone;\n- we will accept no responsibility, financial or otherwise, for these outcomes, to the fullest extent permitted by law.';
+  String get termsS7Body => 'We do not guarantee, and accept no responsibility for, the accuracy of any balance, expense category, subscription status, stock level, shortage alert or budget forecast shown in the app. Nor do we guarantee that automatic transaction detection will catch every transaction, or that it will always be right when it does.\n\nBy using Zad, you acknowledge that:\n- we are a passive information-organising tool, not an active party in your financial decisions;\n- any financial loss, missed payment, overspending, spoiled stock, family dispute or other negative outcome resulting from your use of, or reliance on, the app is your responsibility alone;\n- we will accept no responsibility, financial or otherwise, for these outcomes, to the fullest extent permitted by law.';
 
   @override
   String get rscUnreadableTitle => 'I couldn\'t read the receipt';
 
   @override
-  String get rscUnreadableBody =>
-      'Try a clearer photo — paper flat, good light, and the final total visible in the picture.';
+  String get rscUnreadableBody => 'Try a clearer photo — paper flat, good light, and the final total visible in the picture.';
 
   @override
   String get rscOfflineTitle => 'I couldn\'t reach the server';
 
   @override
-  String get rscOfflineBody =>
-      'You still have the photo. Try again when the internet is back.';
+  String get rscOfflineBody => 'You still have the photo. Try again when the internet is back.';
 
   @override
   String get rscPickTitle => 'Photograph the receipt';
 
   @override
-  String get rscPickBody =>
-      'I\'ll read the store, the total and the items, and show them to you to check before I record anything.';
+  String get rscPickBody => 'I\'ll read the store, the total and the items, and show them to you to check before I record anything.';
 
   @override
   String get rscOpenCamera => 'Open the camera';
@@ -14947,8 +14237,7 @@ class ZadL10nEn extends ZadL10n {
   String get rscPickFromGallery => 'Choose from photos';
 
   @override
-  String get rscPickHint =>
-      'You can also pick a screenshot of a balance or salary notice, and I will offer to make it your budget.';
+  String get rscPickHint => 'You can also pick a screenshot of a balance or salary notice, and I will offer to make it your budget.';
 
   @override
   String get rscScanAgain => 'Scan again';
@@ -14960,12 +14249,10 @@ class ZadL10nEn extends ZadL10n {
   String get rscNotPurchaseTitle => 'This isn\'t a purchase receipt';
 
   @override
-  String get rscConfirmBody =>
-      'Check the total and the category before you save. Nothing has been recorded yet.';
+  String get rscConfirmBody => 'Check the total and the category before you save. Nothing has been recorded yet.';
 
   @override
-  String get rscNotPurchaseBody =>
-      'This looks like a balance or salary screenshot, not something spent. I can make this figure your budget instead of recording it as an expense.';
+  String get rscNotPurchaseBody => 'This looks like a balance or salary screenshot, not something spent. I can make this figure your budget instead of recording it as an expense.';
 
   @override
   String rscDate(String date) {
@@ -14991,8 +14278,7 @@ class ZadL10nEn extends ZadL10n {
   String get rscDeductTitle => 'Deduct the total from my balance';
 
   @override
-  String get rscDeductHint =>
-      'Turn it off if you paid cash and already deducted it; the items only go into the pantry.';
+  String get rscDeductHint => 'Turn it off if you paid cash and already deducted it; the items only go into the pantry.';
 
   @override
   String rscAddPantry(int n) {
@@ -15000,8 +14286,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get rscPantryHint =>
-      'Items already there get a higher quantity, and those on the shopping list are ticked off.';
+  String get rscPantryHint => 'Items already there get a higher quantity, and those on the shopping list are ticked off.';
 
   @override
   String rscAddPharmacy(int n) {
@@ -15009,8 +14294,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get rscPharmacyHint =>
-      'What you already have goes up by the pill, not the box, and new ones are recorded. Tap the count to change it.';
+  String get rscPharmacyHint => 'What you already have goes up by the pill, not the box, and new ones are recorded. Tap the count to change it.';
 
   @override
   String rscItemsReadOnly(int n) {
@@ -15033,8 +14317,7 @@ class ZadL10nEn extends ZadL10n {
   String get rscMakeBudget => 'Make it my budget';
 
   @override
-  String get rscSavedQueued =>
-      'The expense is recorded, and the items will go in as soon as the internet is back.';
+  String get rscSavedQueued => 'The expense is recorded, and the items will go in as soon as the internet is back.';
 
   @override
   String rscIntakeNew(int n) {
@@ -15072,8 +14355,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get rscPharmacyFailed =>
-      'The expense was recorded, but not every medicine made it into the pharmacy. Check it from Home.';
+  String get rscPharmacyFailed => 'The expense was recorded, but not every medicine made it into the pharmacy. Check it from Home.';
 
   @override
   String get rscListSep => ', ';
@@ -15132,8 +14414,7 @@ class ZadL10nEn extends ZadL10n {
   String get intHeroTyping => 'Zad is analysing your data now';
 
   @override
-  String get intHeroReady =>
-      'Online and ready to help you manage your money and your home';
+  String get intHeroReady => 'Online and ready to help you manage your money and your home';
 
   @override
   String get intNoReply => 'Zad couldn\'t reply right now — try again.';
@@ -15145,8 +14426,7 @@ class ZadL10nEn extends ZadL10n {
   String get intExplainAi => 'Explain with AI';
 
   @override
-  String get intNeedThree =>
-      'Zad needs at least 3 expenses to analyse your financial behaviour accurately and produce resilience reports.';
+  String get intNeedThree => 'Zad needs at least 3 expenses to analyse your financial behaviour accurately and produce resilience reports.';
 
   @override
   String intExpensesLogged(int count) {
@@ -15160,15 +14440,13 @@ class ZadL10nEn extends ZadL10n {
   String get intReportTitle => 'Generate the full AI report';
 
   @override
-  String get intReportSubtitle =>
-      'An instant, detailed analysis of all your transactions and spending through AI models';
+  String get intReportSubtitle => 'An instant, detailed analysis of all your transactions and spending through AI models';
 
   @override
   String get intShareReport => 'Share the report as PDF';
 
   @override
-  String get intSaveFailed =>
-      'Could not save the changes — check your connection and try again';
+  String get intSaveFailed => 'Could not save the changes — check your connection and try again';
 
   @override
   String get intRetry => 'Try again';
@@ -15201,12 +14479,10 @@ class ZadL10nEn extends ZadL10n {
   String get intStressTitle => 'Financial resilience test';
 
   @override
-  String get intStressQuestion =>
-      'How many days could you hold out if your income stopped?';
+  String get intStressQuestion => 'How many days could you hold out if your income stopped?';
 
   @override
-  String get intStressNotEnough =>
-      'Not enough expenses yet to calculate: I need at least 5 over a week.';
+  String get intStressNotEnough => 'Not enough expenses yet to calculate: I need at least 5 over a week.';
 
   @override
   String intCoverageDays(int days) {
@@ -15219,8 +14495,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get intUsingAvailable =>
-      'Your available balance (you haven\'t set an emergency fund yet)';
+  String get intUsingAvailable => 'Your available balance (you haven\'t set an emergency fund yet)';
 
   @override
   String get intFundBalance => 'Emergency fund balance';
@@ -15237,8 +14512,7 @@ class ZadL10nEn extends ZadL10n {
   String get intDistTitle => 'Spending breakdown and behaviour notes';
 
   @override
-  String get intDistSubtitle =>
-      'Analysis of spending shares by category and smart behaviour notes';
+  String get intDistSubtitle => 'Analysis of spending shares by category and smart behaviour notes';
 
   @override
   String intTopCategory(String category, int percent) {
@@ -15274,8 +14548,7 @@ class ZadL10nEn extends ZadL10n {
   String get bhNow => 'Just now';
 
   @override
-  String get bhReasonNoProactive =>
-      'Zad is still getting to know you, and will start sending proactive alerts after a little use';
+  String get bhReasonNoProactive => 'Zad is still getting to know you, and will start sending proactive alerts after a little use';
 
   @override
   String bhReasonSilent(String since) {
@@ -15308,8 +14581,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get bhCannotSee =>
-      'I couldn\'t read the brain\'s state right now. That doesn\'t mean everything is fine — it means I can\'t see.';
+  String get bhCannotSee => 'I couldn\'t read the brain\'s state right now. That doesn\'t mean everything is fine — it means I can\'t see.';
 
   @override
   String get bhTitle => 'Zad\'s brain health';
@@ -15383,8 +14655,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get bhQuotaNote =>
-      'This allowance is for chat replies only and resets every day at GMT — it has nothing to do with the work Zad does in the background';
+  String get bhQuotaNote => 'This allowance is for chat replies only and resets every day at GMT — it has nothing to do with the work Zad does in the background';
 
   @override
   String get bhLearning => 'Learning';
@@ -15405,8 +14676,7 @@ class ZadL10nEn extends ZadL10n {
   String get bhStatusStalled => 'The brain has stopped and needs attention';
 
   @override
-  String get bhNoProblem =>
-      'No problem detected. Zad works in the background and records every step.';
+  String get bhNoProblem => 'No problem detected. Zad works in the background and records every step.';
 
   @override
   String get memWait => 'Wait';
@@ -15427,8 +14697,7 @@ class ZadL10nEn extends ZadL10n {
   String get memClearTitle => 'Delete your outings?';
 
   @override
-  String get memClearBody =>
-      'This deletes every recorded outing (times, spending and stores). The expenses themselves are not deleted.';
+  String get memClearBody => 'This deletes every recorded outing (times, spending and stores). The expenses themselves are not deleted.';
 
   @override
   String get memClearYes => 'Delete them';
@@ -15443,8 +14712,7 @@ class ZadL10nEn extends ZadL10n {
   String get memTitle => 'What Zad knows about me';
 
   @override
-  String get memStale =>
-      'I couldn\'t fetch the latest copy — what you see is the last thing saved here.';
+  String get memStale => 'I couldn\'t fetch the latest copy — what you see is the last thing saved here.';
 
   @override
   String get memRemembers => 'What Zad remembers about you';
@@ -15453,8 +14721,7 @@ class ZadL10nEn extends ZadL10n {
   String get memNoneTitle => 'No memories yet';
 
   @override
-  String get memNoneBody =>
-      'Zad will learn about you gradually from what you say and how you use the app.';
+  String get memNoneBody => 'Zad will learn about you gradually from what you say and how you use the app.';
 
   @override
   String get memUnknown => 'Not known yet';
@@ -15490,8 +14757,7 @@ class ZadL10nEn extends ZadL10n {
   String get memWho => 'Who you are to Zad';
 
   @override
-  String get memWhoSub =>
-      'Zad talks to you on this basis — edit it as you like';
+  String get memWhoSub => 'Zad talks to you on this basis — edit it as you like';
 
   @override
   String get memEdit => 'Edit';
@@ -15533,12 +14799,10 @@ class ZadL10nEn extends ZadL10n {
   String get memHabitsTitle => 'Your habits and movements';
 
   @override
-  String get memHabitsSub =>
-      'From your spending and outings — with no places or coordinates';
+  String get memHabitsSub => 'From your spending and outings — with no places or coordinates';
 
   @override
-  String get memHabitsLearning =>
-      'Still learning your habits — log your expenses and they will show up here.';
+  String get memHabitsLearning => 'Still learning your habits — log your expenses and they will show up here.';
 
   @override
   String get memHabitWeekly => 'Your average weekly spending';
@@ -15643,8 +14907,7 @@ class ZadL10nEn extends ZadL10n {
   String get modesBrokeTitle => 'Broke until month end?';
 
   @override
-  String get modesBrokeSubtitle =>
-      'Zad splits what you have over the days left and stops any purchase suggestions.';
+  String get modesBrokeSubtitle => 'Zad splits what you have over the days left and stops any purchase suggestions.';
 
   @override
   String get modesBrokeAction => 'Turn on emergency mode';
@@ -15653,8 +14916,7 @@ class ZadL10nEn extends ZadL10n {
   String get modesEmergencyActive => 'Emergency mode is on';
 
   @override
-  String get modesBrokePrompt =>
-      'Tell me how much you have until month end and I will split it across the days.';
+  String get modesBrokePrompt => 'Tell me how much you have until month end and I will split it across the days.';
 
   @override
   String modesBrokeAllowance(String money, int days) {
@@ -15662,8 +14924,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get modesBrokeBannerHint =>
-      'Purchase suggestions are paused; only recipes from what\'s at home. We\'ll get through this together.';
+  String get modesBrokeBannerHint => 'Purchase suggestions are paused; only recipes from what\'s at home. We\'ll get through this together.';
 
   @override
   String get modesHowMuchHave => 'How much do I have?';
@@ -15686,8 +14947,7 @@ class ZadL10nEn extends ZadL10n {
   String get modesChallengeTitle => '30-day saving challenge';
 
   @override
-  String get modesChallengeSubtitle =>
-      'A daily cap, a streak of days, and Zad celebrates with you in its voice at every milestone.';
+  String get modesChallengeSubtitle => 'A daily cap, a streak of days, and Zad celebrates with you in its voice at every milestone.';
 
   @override
   String get modesStartChallenge => 'Start the challenge';
@@ -15728,8 +14988,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get modesCapSuggestion =>
-      'I suggested a cap a bit lower than your average spending. Adjust it as you like.';
+  String get modesCapSuggestion => 'I suggested a cap a bit lower than your average spending. Adjust it as you like.';
 
   @override
   String get modesCapSpecify => 'Set the most you will spend in a day.';
@@ -15746,8 +15005,7 @@ class ZadL10nEn extends ZadL10n {
   String get modesStopConfirmTitle => 'Stop the challenge?';
 
   @override
-  String get modesStopConfirmBody =>
-      'Your streak will end, but the days you have won will still count. You can start again whenever you like.';
+  String get modesStopConfirmBody => 'Your streak will end, but the days you have won will still count. You can start again whenever you like.';
 
   @override
   String get docScanNotClear => 'Not clear in the photo — fix it or remove it';
@@ -15766,8 +15024,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get docScanTimesNotWritten =>
-      'Times not written — set them at the pharmacy';
+  String get docScanTimesNotWritten => 'Times not written — set them at the pharmacy';
 
   @override
   String get famSavRamadan => 'Ramadan';
@@ -15785,19 +15042,16 @@ class ZadL10nEn extends ZadL10n {
   String get famSavErrClosed => 'This challenge has ended.';
 
   @override
-  String get famSavErrNoAccount =>
-      'This member has no account to record it on.';
+  String get famSavErrNoAccount => 'This member has no account to record it on.';
 
   @override
   String get famSavErrRecord => 'Couldn\'t record it — try again.';
 
   @override
-  String get famSavErrChallengeRecord =>
-      'Couldn\'t record the challenge — try again.';
+  String get famSavErrChallengeRecord => 'Couldn\'t record the challenge — try again.';
 
   @override
-  String get famSavChallengeRewardAdded =>
-      'Challenge complete! The reward was added to your balance.';
+  String get famSavChallengeRewardAdded => 'Challenge complete! The reward was added to your balance.';
 
   @override
   String get famSavErrNet => 'Couldn\'t record it — check your connection.';
@@ -15890,8 +15144,7 @@ class ZadL10nEn extends ZadL10n {
   String get homeModeTitle => 'How Zad looks';
 
   @override
-  String get homeModeBody =>
-      'Pick the look that suits you. Current stays as it is, Smart puts what matters now first, Simple has big icons and voice first.';
+  String get homeModeBody => 'Pick the look that suits you. Current stays as it is, Smart puts what matters now first, Simple has big icons and voice first.';
 
   @override
   String get homeModeCurrent => 'Current';
@@ -15903,8 +15156,7 @@ class ZadL10nEn extends ZadL10n {
   String get homeModeSimple => 'Simple';
 
   @override
-  String get homeModeSuggestBody =>
-      'Would you like a simpler look? Bigger icons, fewer steps, voice first.';
+  String get homeModeSuggestBody => 'Would you like a simpler look? Bigger icons, fewer steps, voice first.';
 
   @override
   String get homeModeSuggestTry => 'Try Simple';
@@ -16086,8 +15338,7 @@ class ZadL10nEn extends ZadL10n {
   String get staffClose => 'OK';
 
   @override
-  String get prayerModeAskBody =>
-      'Turn on prayer mode? (prayer times, azkar and tasbih)';
+  String get prayerModeAskBody => 'Turn on prayer mode? (prayer times, azkar and tasbih)';
 
   @override
   String get prayerModeAskYes => 'Yes, turn it on';
@@ -16099,8 +15350,7 @@ class ZadL10nEn extends ZadL10n {
   String get settingsPrayerModeTitle => 'Prayer mode';
 
   @override
-  String get settingsPrayerModeBody =>
-      'Prayer times, azkar and tasbih. Turn it off any time.';
+  String get settingsPrayerModeBody => 'Prayer times, azkar and tasbih. Turn it off any time.';
 
   @override
   String get prayerSalahPreBody => 'In 10 minutes';
@@ -16109,15 +15359,13 @@ class ZadL10nEn extends ZadL10n {
   String get prayerLevelFullTitle => 'Full alert level';
 
   @override
-  String get prayerLevelFullHint =>
-      'A sound at prayer time plus a quiet notice 10 minutes before (Fajr stays quiet)';
+  String get prayerLevelFullHint => 'A sound at prayer time plus a quiet notice 10 minutes before (Fajr stays quiet)';
 
   @override
   String get councilTitle => 'Family council';
 
   @override
-  String get councilNote =>
-      'Everyone says what they think and the decision comes from all of us. Nobody sees who voted what.';
+  String get councilNote => 'Everyone says what they think and the decision comes from all of us. Nobody sees who voted what.';
 
   @override
   String get councilOpen => 'Open a council';
@@ -16225,8 +15473,7 @@ class ZadL10nEn extends ZadL10n {
   String get councilCancelled => 'Cancelled';
 
   @override
-  String get councilGaveWay =>
-      'Thank you for giving way. Your view comes first next time.';
+  String get councilGaveWay => 'Thank you for giving way. Your view comes first next time.';
 
   @override
   String get councilRateAsk => 'Did this decision work?';
@@ -16249,16 +15496,13 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get councilNeedVotesPlain =>
-      'More votes are needed. Wait for the rest of the family to vote.';
+  String get councilNeedVotesPlain => 'More votes are needed. Wait for the rest of the family to vote.';
 
   @override
-  String get councilTie =>
-      'It\'s a tie. Talk it over, and settle again if someone changes their mind.';
+  String get councilTie => 'It\'s a tie. Talk it over, and settle again if someone changes their mind.';
 
   @override
-  String get councilNoAgreement =>
-      'No option works for everyone. Open a new council with different options.';
+  String get councilNoAgreement => 'No option works for everyone. Open a new council with different options.';
 
   @override
   String get councilNotAllowed => 'You cannot decide this council.';
@@ -16267,23 +15511,19 @@ class ZadL10nEn extends ZadL10n {
   String get councilClosed => 'This council is closed.';
 
   @override
-  String get councilMinorVeto =>
-      'Only adults can rule out a money or health option. You can say it doesn\'t suit you.';
+  String get councilMinorVeto => 'Only adults can rule out a money or health option. You can say it doesn\'t suit you.';
 
   @override
-  String get councilTooMany =>
-      'There are many open councils. Decide one first.';
+  String get councilTooMany => 'There are many open councils. Decide one first.';
 
   @override
-  String get councilBadTopic =>
-      'Write the question in at least two characters.';
+  String get councilBadTopic => 'Write the question in at least two characters.';
 
   @override
   String get councilBadOptions => 'Write at least two different options.';
 
   @override
-  String get councilMinorNotAllowed =>
-      'Money and health decisions are opened by adults.';
+  String get councilMinorNotAllowed => 'Money and health decisions are opened by adults.';
 
   @override
   String get councilFailed => 'That did not go through. Try again.';
@@ -16305,8 +15545,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get twoOkHelp =>
-      'Purchase or allowance requests from this amount up wait for a second approval. One refusal is enough.';
+  String get twoOkHelp => 'Purchase or allowance requests from this amount up wait for a second approval. One refusal is enough.';
 
   @override
   String get twoOkTurnOff => 'Turn the rule off';
@@ -16321,19 +15560,16 @@ class ZadL10nEn extends ZadL10n {
   String get twoOkFailed => 'Couldn\'t change the rule. Try again.';
 
   @override
-  String get twoOkWaiting =>
-      'Your approval is saved. One more admin has to agree.';
+  String get twoOkWaiting => 'Your approval is saved. One more admin has to agree.';
 
   @override
   String get vaultTitle => 'Family vault';
 
   @override
-  String get vaultMenuSubtitle =>
-      'Documents and the emergency card, encrypted so only the family\'s adults can read them';
+  String get vaultMenuSubtitle => 'Documents and the emergency card, encrypted so only the family\'s adults can read them';
 
   @override
-  String get vaultFailed =>
-      'Couldn\'t open the vault. Check your connection and try again.';
+  String get vaultFailed => 'Couldn\'t open the vault. Check your connection and try again.';
 
   @override
   String get vaultRetry => 'Try again';
@@ -16342,12 +15578,10 @@ class ZadL10nEn extends ZadL10n {
   String get vaultSetupTitle => 'A locked box for the family\'s adults';
 
   @override
-  String get vaultSetupBody =>
-      'Documents and the emergency card are encrypted on this phone before they leave it. Zad\'s servers keep only scrambled data and cannot read it.';
+  String get vaultSetupBody => 'Documents and the emergency card are encrypted on this phone before they leave it. Zad\'s servers keep only scrambled data and cannot read it.';
 
   @override
-  String get vaultLossWarning =>
-      'If every phone and the recovery code are lost, the content cannot be recovered by anyone, including us.';
+  String get vaultLossWarning => 'If every phone and the recovery code are lost, the content cannot be recovered by anyone, including us.';
 
   @override
   String get vaultCreate => 'Create the vault';
@@ -16356,8 +15590,7 @@ class ZadL10nEn extends ZadL10n {
   String get vaultCodeTitle => 'Your recovery code';
 
   @override
-  String get vaultCodeBody =>
-      'Write this code down and keep it somewhere safe. It is shown only once. Another adult in the family needs it to open the vault on their phone.';
+  String get vaultCodeBody => 'Write this code down and keep it somewhere safe. It is shown only once. Another adult in the family needs it to open the vault on their phone.';
 
   @override
   String get vaultCodeSaved => 'I wrote the code down and saved it';
@@ -16369,8 +15602,7 @@ class ZadL10nEn extends ZadL10n {
   String get vaultJoinTitle => 'Open the family vault on this phone';
 
   @override
-  String get vaultJoinBody =>
-      'Enter the recovery code. It was shown once when the vault was created.';
+  String get vaultJoinBody => 'Enter the recovery code. It was shown once when the vault was created.';
 
   @override
   String get vaultCodeLabel => 'Recovery code';
@@ -16379,15 +15611,13 @@ class ZadL10nEn extends ZadL10n {
   String get vaultOpen => 'Open';
 
   @override
-  String get vaultWrongCode =>
-      'That is not the family\'s recovery code. Check it and try again.';
+  String get vaultWrongCode => 'That is not the family\'s recovery code. Check it and try again.';
 
   @override
   String get vaultJoinFailed => 'Couldn\'t reach the vault. Try again.';
 
   @override
-  String get vaultEmpty =>
-      'Nothing here yet. Add a document or the emergency card.';
+  String get vaultEmpty => 'Nothing here yet. Add a document or the emergency card.';
 
   @override
   String get vaultOfflineNote => 'Showing the copy saved on this phone.';
@@ -16426,8 +15656,7 @@ class ZadL10nEn extends ZadL10n {
   String get vaultNewCodeNote => 'The old code stops working.';
 
   @override
-  String get vaultSignOutUnsaved =>
-      'You haven\'t confirmed that you saved the family vault\'s recovery code. Signing out removes the vault\'s key from this phone, and without the code or another signed-in phone you can\'t open it again.';
+  String get vaultSignOutUnsaved => 'You haven\'t confirmed that you saved the family vault\'s recovery code. Signing out removes the vault\'s key from this phone, and without the code or another signed-in phone you can\'t open it again.';
 
   @override
   String get vaultSaveCopy => 'Save a copy in the family vault';
@@ -16463,8 +15692,7 @@ class ZadL10nEn extends ZadL10n {
   String get acctPrivacy => 'Privacy and security';
 
   @override
-  String get acctPrivacySub =>
-      'What Zad knows, your data and deleting the account';
+  String get acctPrivacySub => 'What Zad knows, your data and deleting the account';
 
   @override
   String get acctKnow => 'Get to know Zad';
@@ -16509,8 +15737,7 @@ class ZadL10nEn extends ZadL10n {
   String get smartHomeTitle => 'Home devices';
 
   @override
-  String get smartHomeIntro =>
-      'Connect your own Home Assistant to control your devices while you are at home. The address and key stay on this phone only and never go to Zad\'s servers.';
+  String get smartHomeIntro => 'Connect your own Home Assistant to control your devices while you are at home. The address and key stay on this phone only and never go to Zad\'s servers.';
 
   @override
   String get smartHomeAddressLabel => 'Home Assistant address';
@@ -16528,16 +15755,13 @@ class ZadL10nEn extends ZadL10n {
   String get smartHomeConnecting => 'Connecting…';
 
   @override
-  String get smartHomeErrAddress =>
-      'That address is not accepted. Use https, or http only for an address inside your home (192.168…, 10… or a .local name).';
+  String get smartHomeErrAddress => 'That address is not accepted. Use https, or http only for an address inside your home (192.168…, 10… or a .local name).';
 
   @override
-  String get smartHomeErrToken =>
-      'The key was refused. Create a new long-lived access token from your Home Assistant profile.';
+  String get smartHomeErrToken => 'The key was refused. Create a new long-lived access token from your Home Assistant profile.';
 
   @override
-  String get smartHomeErrUnreachable =>
-      'Cannot reach it. Make sure you are on your home network and the address is right.';
+  String get smartHomeErrUnreachable => 'Cannot reach it. Make sure you are on your home network and the address is right.';
 
   @override
   String get smartHomeRetry => 'Try again';
@@ -16549,8 +15773,7 @@ class ZadL10nEn extends ZadL10n {
   String get smartHomeEmptyTitle => 'No devices';
 
   @override
-  String get smartHomeEmptyBody =>
-      'Your Home Assistant has no lights, switches, fans, climate, covers or locks.';
+  String get smartHomeEmptyBody => 'Your Home Assistant has no lights, switches, fans, climate, covers or locks.';
 
   @override
   String get smartHomeKindLight => 'Lights';
@@ -16616,8 +15839,7 @@ class ZadL10nEn extends ZadL10n {
   String get prfGoalMetricOther => 'How do we measure it? (e.g. 500 a month)';
 
   @override
-  String get bankMarketUnverifiedNote =>
-      'Reading bank messages has not been tested on your country\'s banks yet, so some messages may be missed.';
+  String get bankMarketUnverifiedNote => 'Reading bank messages has not been tested on your country\'s banks yet, so some messages may be missed.';
 
   @override
   String get familySendTitle => 'Send a message';
@@ -16632,8 +15854,7 @@ class ZadL10nEn extends ZadL10n {
   String get familySendHint => 'Write your message';
 
   @override
-  String get familySendNote =>
-      'The message shows in the family chat, for everyone in it.';
+  String get familySendNote => 'The message shows in the family chat, for everyone in it.';
 
   @override
   String get familySendAction => 'Send';
@@ -16642,8 +15863,7 @@ class ZadL10nEn extends ZadL10n {
   String get familySendDone => 'The message reached the family chat';
 
   @override
-  String get familySendFailed =>
-      'The message did not go. Check your connection and try again.';
+  String get familySendFailed => 'The message did not go. Check your connection and try again.';
 
   @override
   String get familyActivityTitle => 'What\'s happening';
@@ -16778,8 +15998,7 @@ class ZadL10nEn extends ZadL10n {
   String get errandStDeclined => 'Nobody could';
 
   @override
-  String get errandStApprovalDeclined =>
-      'House money was refused, pay yourself';
+  String get errandStApprovalDeclined => 'House money was refused, pay yourself';
 
   @override
   String errandHeadroomLeft(String after, String currency, int days) {
@@ -16855,23 +16074,19 @@ class ZadL10nEn extends ZadL10n {
   String get errandErrItem => 'Enter the item name';
 
   @override
-  String get errandErrNoHouseMoney =>
-      'Nobody is in charge of house money, pay from your own';
+  String get errandErrNoHouseMoney => 'Nobody is in charge of house money, pay from your own';
 
   @override
-  String get errandErrNotAccepted =>
-      'The request isn\'t at a stage that allows this';
+  String get errandErrNotAccepted => 'The request isn\'t at a stage that allows this';
 
   @override
   String get errandErrMinor => 'Not available for children';
 
   @override
-  String get errandErrStore =>
-      'The purchase didn\'t go through, nothing was charged, try again';
+  String get errandErrStore => 'The purchase didn\'t go through, nothing was charged, try again';
 
   @override
-  String get errandErrInvalid =>
-      'Something is wrong with the details, check them';
+  String get errandErrInvalid => 'Something is wrong with the details, check them';
 
   @override
   String get errandErrNotFound => 'The request is gone';
@@ -16910,26 +16125,22 @@ class ZadL10nEn extends ZadL10n {
   String get calendarDiscloseTitle => 'Let Zad read your calendar events?';
 
   @override
-  String get calendarDiscloseReads =>
-      'Zad reads the titles, times and places of your calendar events for the next 14 days, and nothing else.';
+  String get calendarDiscloseReads => 'Zad reads the titles, times and places of your calendar events for the next 14 days, and nothing else.';
 
   @override
-  String get calendarDiscloseSends =>
-      'They are sent to Zad\'s server so it can remind you and spot clashes.';
+  String get calendarDiscloseSends => 'They are sent to Zad\'s server so it can remind you and spot clashes.';
 
   @override
   String get calendarDiscloseNotShared => 'They are not shared with anyone.';
 
   @override
-  String get calendarDiscloseOff =>
-      'You can switch it off any time; turning it off deletes what Zad copied.';
+  String get calendarDiscloseOff => 'You can switch it off any time; turning it off deletes what Zad copied.';
 
   @override
   String get permCalendarTitle => 'Calendar events';
 
   @override
-  String get permCalendarWhy =>
-      'So Zad can remind you of your events and warn you when two overlap.';
+  String get permCalendarWhy => 'So Zad can remind you of your events and warn you when two overlap.';
 
   @override
   String houseMapOnline(int count) {
@@ -16962,6 +16173,9 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get houseNeedBudget => 'Set the home budget';
+
+  @override
+  String get houseNeedGo => 'Take a look';
 
   @override
   String get houseMapNeedSomething => 'Need something?';

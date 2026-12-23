@@ -642,8 +642,12 @@ void main() {
     expect(find.text('ماما'), findsOneWidget);
     expect(find.text('متصل دلوقتي'), findsOneWidget);
     // The same faces as the family tab, and the status is never cut off.
-    expect(find.byType(RosterAvatar), findsNWidgets(2));
     final strip = find.byKey(const ValueKey<String>('home-family-strip'));
+    // Counted in the strip: the house's sofa shows the same faces.
+    expect(
+      find.descendant(of: strip, matching: find.byType(RosterAvatar)),
+      findsNWidgets(2),
+    );
     for (final t in tester.widgetList<Text>(
       find.descendant(of: strip, matching: find.byType(Text)),
     )) {

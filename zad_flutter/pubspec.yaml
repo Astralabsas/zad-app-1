@@ -178,6 +178,8 @@ flutter:
 
   assets:
     - assets/brand/
+    # The drawn house of «بيت حي» (home/presentation/house_scene.dart).
+    - assets/house/
     - assets/video/
     # Kotlin's res/raw Lottie files, byte for byte.
     - assets/lottie/

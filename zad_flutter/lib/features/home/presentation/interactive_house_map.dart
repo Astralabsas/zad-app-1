@@ -11,10 +11,13 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/application/home_lead.dart';
 import 'package:zad/features/home/presentation/home_needs.dart';
 import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/features/home/presentation/zad_budget_card.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/companion/application/pet_care_controller.dart';
+import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart'
     show isChildRoleProvider;
@@ -24,6 +27,7 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 /// The drawn house with its live lines, and the budget card under it where
@@ -55,30 +59,42 @@ class InteractiveHouseMap extends ConsumerWidget {
     final hour = ref.read(nowProvider)().toLocal().hour;
     final now = ref.read(nowProvider)();
     final roster = ref.watch(familyRosterProvider).value;
-    final online =
-        roster?.members.where((m) => rosterIsOnline(m, now)).length ?? 0;
+    // Alone in the roster is the same as no family.
+    final online = <RosterMember>[
+      for (final m in roster?.members ?? const <RosterMember>[])
+        if (rosterIsOnline(m, now)) m,
+    ];
+    // What Zado would say in each room, filled as the statuses are read.
+    final needs = <String, String>{};
+    final rooms = _rooms(
+      context,
+      ref,
+      online: (roster?.members.length ?? 0) < 2 ? null : online.length,
+      needs: needs,
+    );
+    // The same pet as the floating one: its needs show on it, and a tap on
+    // it opens its care. Signed out there is none, and Zado is the helper.
+    final care = ref.watch(petCareProvider);
+    final mood = care == null
+        ? null
+        : petMood(ref, care, ref.watch(petClockProvider)());
     final house = HouseScene(
       key: const ValueKey<String>('live-house-map'),
-      // Alone in the roster is the same as no family.
-      rooms: _rooms(
-        context,
-        ref,
-        online: (roster?.members.length ?? 0) < 2 ? null : online,
-      ),
-      seated: online,
-      fridge: <(String, String?)>[
-        for (final i
-            in ref
-                .watch(pantryControllerProvider)
-                .items
-                .where((i) => i.quantity > 0)
-                .take(6))
-          (i.itemName, i.category),
-      ],
+      rooms: rooms,
+      call: _call(context, ref, rooms, needs),
+      sofa: online,
+      fridge: ref
+          .watch(pantryControllerProvider)
+          .items
+          .where((i) => i.quantity > 0)
+          .length,
+      goLabel: context.l10n.houseNeedGo,
       sky: HouseSky.at(hour),
       askLabel: context.l10n.houseMapNeedSomething,
       onAsk: onAsk,
-      pose: pose,
+      pose: mood != null && mood.isNeed ? mood : pose,
+      onZado: care == null ? null : () => showCompanionCareSheet(context),
+      zadoLabel: care == null ? null : context.l10n.settingsCompanionSection,
       header: header,
     );
     if (!showBudget) return house;
@@ -92,18 +108,55 @@ class InteractiveHouseMap extends ConsumerWidget {
     );
   }
 
+  /// The server's first card leads; with none (offline, error) the first
+  /// local need, most urgent first. `why` is Arabic only.
+  HouseCall? _call(
+    BuildContext context,
+    WidgetRef ref,
+    List<HouseRoom> rooms,
+    Map<String, String> needs,
+  ) {
+    final lead = ref.watch(homeLeadProvider);
+    if (lead == null) {
+      for (final id in const <String>[
+        'health',
+        'kitchen',
+        'shopping',
+        'office',
+      ]) {
+        final line = needs[id];
+        if (line != null) return HouseCall(line: line, room: id);
+      }
+      return null;
+    }
+    final id = kLeadRooms[lead.kind];
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    var line = arabic && lead.why.isNotEmpty ? lead.why : needs[id];
+    if (line == null) {
+      for (final r in rooms) {
+        if (r.id != id) continue;
+        line = r.status == context.l10n.houseMapAllGood
+            ? r.name
+            : '${r.name}: ${r.status}';
+      }
+    }
+    return HouseCall(
+      line: line ?? context.l10n.drawerAppointments,
+      room: id,
+      open: () => ZadScreens.showAppointmentsScreen(context),
+    );
+  }
+
   List<HouseRoom> _rooms(
     BuildContext context,
     WidgetRef ref, {
     required int? online,
+    required Map<String, String> needs,
   }) {
     final l = context.l10n;
     final now = ref.read(nowProvider)();
     final ok = l.houseMapAllGood;
     const loading = '...';
-
-    // What Zado says in a room, set while its status is read.
-    final needs = <String, String>{};
 
     String pantryStatus() {
       try {
@@ -185,7 +238,6 @@ class InteractiveHouseMap extends ConsumerWidget {
         id: 'office',
         name: l.houseMapOffice,
         status: office,
-        need: needs['office'],
         onTap: openMoney,
       ),
       HouseRoom(
@@ -199,7 +251,6 @@ class InteractiveHouseMap extends ConsumerWidget {
         id: 'health',
         name: l.houseMapHealth,
         status: health,
-        need: needs['health'],
         onTap: () =>
             ZadScreens.showHouseholdSection(context, HouseholdSection.pharmacy),
       ),
@@ -207,7 +258,6 @@ class InteractiveHouseMap extends ConsumerWidget {
         id: 'kitchen',
         name: l.houseMapKitchen,
         status: kitchen,
-        need: needs['kitchen'],
         onTap: () =>
             ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
       ),
@@ -215,7 +265,6 @@ class InteractiveHouseMap extends ConsumerWidget {
         id: 'shopping',
         name: l.houseMapShopping,
         status: shopping,
-        need: needs['shopping'],
         onTap: () =>
             ZadScreens.showHouseholdSection(context, HouseholdSection.shopping),
       ),
