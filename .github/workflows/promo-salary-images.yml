@@ -1,0 +1,28 @@
+name: Promo salary images
+
+# صور فيديو «مين ياكل الراتب؟» بس. مابيلمسش التطبيق ولا الإنتاج.
+on:
+  push:
+    branches: [promo/who-eats-salary]
+    paths: ['promo-shorts/scripts/salary_images.py']
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          K1: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          K2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+        run: python3 promo-shorts/scripts/salary_images.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: salary-images
+          path: promo-shorts/out/salary-images/
+          if-no-files-found: ignore
+          retention-days: 14

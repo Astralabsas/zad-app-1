@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill,Img,interpolate,Easing} from 'remotion';
 import LAND from './land.json';
-import {C,i,cl,useT,lerp,pop,wob,Paper,Rosette,Cut,Strip,Stamp,Src,Card,Num,Cam} from './kit';
+import {C,i,cl,useT,lerp,pop,wob,Paper,Rosette,Cut,Strip,Stamp,Src,Card,Num,Cam,Mark,Arrow} from './kit';
 const R=(t)=>({t,c:C.red});
 const txt=(size,w=800,c=C.ink)=>({fontFamily:'Alex',fontWeight:w,fontSize:size,color:c,direction:'rtl',textAlign:'center',lineHeight:1.25});
 const ease=Easing.inOut(Easing.cubic);
@@ -22,7 +22,7 @@ export const Hook=({at,d})=>{const t=useT(),e=at('الشهر'),q=at('مين');
   {n<B.length?<div style={{position:'absolute',left:160,top:960+(n&&t<q?wob(t*3,2,7):0),rotate:`${-4+wob(t,3,.8)}deg`,filter:'drop-shadow(0 14px 12px #0005)'}}><Note bites={B.slice(0,n)}/></div>:null}
   {t>=e&&t<q+.2?[0,1,2,3,4,5,6,7].map(j=><div key={j} style={{position:'absolute',left:300+j*62,top:1250+((t*620+j*137)%300),width:24,height:17,background:'#e9f3cf',border:`3px solid ${C.em}`,rotate:`${j*47+t*300}deg`}}/>):null}
  </Cam>
- {t<q?<Strip y={120} size={98} s={-1} lines={[['راتب ',{t:money.toLocaleString('en'),c:n?C.red:C.ink},' ريال']]}/>:<Strip y={120} size={112} s={q} lines={[['مين ',R('أكل'),' الراتب؟']]}/>}
+ {t<q?<><Strip y={120} size={98} s={-1} lines={[['راتب ',{t:money.toLocaleString('en'),c:n?C.red:C.ink},' ريال']]}/><Mark p={[548,190,390,150]} s={at('ثمنطعش')} seed={2}/></>:<><Strip y={120} size={112} s={q} lines={[['مين ',R('أكل'),' الراتب؟']]}/><Mark k="line" p={[190,296,890,282]} s={q+.3} w={12}/></>}
  </Paper>};
 
 export const Sting=()=>{const t=useT();return <Paper color={C.em}>
@@ -36,12 +36,12 @@ export const Sting=()=>{const t=useT();return <Paper color={C.em}>
 export const Income=({at,d})=>{const t=useT(),a=at('متوسط'),b=at('وتصرف'),c=at('يعني'),k=at('حدعش');
  const row=(y,s,label,val,w,col)=>t<s?null:<div style={{position:'absolute',right:90,top:y}}><div style={{...txt(50,700),textAlign:'right'}}>{label}</div><div style={{height:170,width:lerp(t,s,s+.7,0,w),background:col,marginTop:10,overflow:'hidden',boxShadow:'0 12px 0 #0002',marginRight:0,display:'flex',alignItems:'center',justifyContent:'center'}}><span style={{...txt(98,900,'#fff'),direction:'ltr',whiteSpace:'nowrap'}}>{Math.round(lerp(t,s,s+.8,0,val)).toLocaleString('en')}</span></div></div>;
  return <Paper color={C.cream} grid>
- {t<a?<Cam k={[[0,540,900,1],[a,540,900,1.12]]}>{[[200,560],[880,560],[540,760],[200,1060],[880,1060]].map(([x,y],n)=><Cut key={n} src="tarek" x={x} y={y} w={430} s={n===2?0:.25+n*.09} seed={n} style={{filter:n===2?'none':'grayscale(1) sepia(.35)'}}/>)}<Strip y={1190} s={.25} size={96} lines={[['أبو فهد ',R('مو لحاله')]]}/></Cam>:null}
- {t>=a&&t<c?<><Src>المصدر: الهيئة العامة للإحصاء، مسح 2023</Src><Strip y={150} s={a} size={70} lines={[['متوسط الأسرة السعودية'],['في الشهر']]}/>{row(520,a+.3,'الدخل',18056,900,C.em)}{row(860,b,'المصروف',16028,799,C.red)}<Cut src="money_with_wings" x={250} y={1260} w={360} s={b+.3} from="right" rot={-8}/></>:null}
+ {t<a?<Cam k={[[0,540,900,1],[a,540,900,1.12]]}>{[[200,560],[880,560],[540,760],[200,1060],[880,1060]].map(([x,y],n)=><Cut key={n} src="tarek" x={x} y={y} w={430} s={n===2?0:.25+n*.09} seed={n} style={{filter:n===2?'none':'grayscale(1) sepia(.35)'}}/>)}<Strip y={1190} s={.25} size={96} lines={[['أبو فهد ',R('مو لحاله')]]}/><Mark p={[540,700,470,560]} s={.05} w={12} seed={8}/></Cam>:null}
+ {t>=a&&t<c?<><Src>المصدر: الهيئة العامة للإحصاء، مسح 2023</Src><Strip y={150} s={a} size={70} lines={[['متوسط الأسرة السعودية'],['في الشهر']]}/>{row(520,a+.3,'الدخل',18056,900,C.em)}{row(860,b,'المصروف',16028,799,C.red)}<Arrow p={[[250,790],[170,850],[178,960]]} s={b+.15}/><Cut src="money_with_wings" x={250} y={1260} w={360} s={b+.3} from="right" rot={-8}/></>:null}
  {t>=c?<><Src>المصدر: الهيئة العامة للإحصاء، مسح 2023</Src><Strip y={130} s={c} size={92} lines={[['من كل ',{t:'100',c:C.em},' ريال']]}/>
   {Array.from({length:100},(_,n)=>{const x=162+(n%10)*84,y=400+Math.floor(n/10)*84,keep=n>=89,f=k-.75+(n*37%89)/89*.75,g=t-f,q=pop(t,c+.05+n*.004,.25);if(!keep&&g>1.1)return null;
    return <Img key={n} src={i('coin')} style={{position:'absolute',left:x-40,top:y-40+(keep||g<0?0:g*g*2600-g*300),width:80,scale:q*(keep&&t>k?1+.12*Math.abs(Math.sin((t-k)*6+n)):1),rotate:`${keep||g<0?0:g*400}deg`}}/>})}
-  <Num x={540} y={680} size={400} c={C.red} s={k} style={{textShadow:`0 0 0 #fff,8px 8px 0 #fff,-8px 8px 0 #fff,8px -8px 0 #fff,-8px -8px 0 #fff`}}>11</Num><Strip y={910} s={k+.12} size={90} lines={[['ريال ',R('بس')]]}/></>:null}</Paper>};
+  <Num x={540} y={680} size={400} c={C.red} s={k} style={{textShadow:`0 0 0 #fff,8px 8px 0 #fff,-8px 8px 0 #fff,8px -8px 0 #fff,-8px -8px 0 #fff`}}>11</Num><Strip y={910} s={k+.12} size={90} lines={[['ريال ',R('بس')]]}/><Mark p={[540,690,640,470]} s={k+.1} w={14} seed={4}/></>:null}</Paper>};
 
 const Sack=({x,y,s,rot})=>{const t=useT(),p=pop(t,s);return t<s?null:<svg width="230" height="290" viewBox="0 0 230 290" style={{position:'absolute',left:x-115,top:y-145,rotate:`${rot+wob(t,x)}deg`,scale:p,filter:'drop-shadow(0 10px 8px #0005)'}}><path d="M30 40Q115 12 200 40Q226 160 206 268Q115 292 24 268Q4 160 30 40Z" fill="#f7efd9" stroke="#fff" strokeWidth="10"/><path d="M42 48Q115 26 188 48L182 78Q115 60 48 78Z" fill={C.red}/><path d="M22 215Q115 238 208 215L204 246Q115 268 26 246Z" fill={C.em}/><text x="115" y="170" textAnchor="middle" fontFamily="Rakkas" fontSize="96" fill={C.ink}>رز</text></svg>};
 export const Case=({at,d})=>{const t=useT(),o=at('مصروف')-.2,l=at('لقى',1),q=[at('قهوة'),at('وتوصيل'),at('واشتراك'),at('وكيس')],z=at('اثنين');
@@ -55,7 +55,7 @@ export const Case=({at,d})=>{const t=useT(),o=at('مصروف')-.2,l=at('لقى',
   <svg width="1080" height="1920" style={{position:'absolute',overflow:'visible'}}><path d="M290 240 L790 290 L290 830 L790 880" fill="none" stroke={C.red} strokeWidth="7" pathLength="1" strokeDasharray="1" strokeDashoffset={1-lerp(t,q[0],q[3]+.3,0,1,Easing.linear)}/></svg>
   <Cut src="hot_beverage" x={290} y={440} w={330} s={q[0]} seed={4}/><Cut src="motor_scooter" x={790} y={500} w={350} s={q[1]} from="left" seed={5}/>
   <Cut src="television" x={290} y={1030} w={320} s={q[2]} seed={6}/>{t>q[2]+.5?<Num x={300} y={1040} size={42} c="#fff" s={q[2]+.5} style={{background:C.red,padding:'4px 16px'}}>يتجدد تلقائي</Num>:null}
-  <Sack x={t>z?710:790} y={1080} s={q[3]} rot={-4}/><Sack x={885} y={1090} s={z} rot={7}/>
+  <Sack x={t>z?710:790} y={1080} s={q[3]} rot={-4}/><Sack x={885} y={1090} s={z} rot={7}/><Mark p={[795,1080,430,360]} s={z+.12} w={9} seed={6}/>
   {P.map(([x,y],n)=><Stamp key={n} text="مشتبه" x={x+(n%2?90:-90)} y={y-150} s={n===3?z+.45:q[n]+.6} size={48}/>)}
  </Cam>}</Paper>};
 
@@ -64,7 +64,7 @@ export const Waste=({at,d})=>{const t=useT(),h=at('هدر'),n4=at('أربعين'
  if(t<w)return <Paper color="#e3b98f" grid><Src>المصدر: وزارة البيئة والمياه والزراعة، 2021</Src>
   {F.concat(F).map((f,n)=>{const s=h-.3+n*.21,g=t-s;if(g<0||g>1.15)return null;return <Img key={n} src={i('o_'+f)} style={{position:'absolute',left:540+(n%2?1:-1)*(455-(g/1.15)**3*400)-105,top:-220+g*g*1080+g*150,width:210,rotate:`${n*40+g*190}deg`}}/>})}
   <Cut src="wastebasket" x={540} y={1190} w={560} s={0} seed={1}/>{t<h?<Strip y={180} s={0} size={98} lines={[['السالفة ',R('أكبر')],['من بيت أبو فهد']]}/>:null}
-  {t>=n4?<><Num x={540} y={370} size={300} c={C.red} s={n4} style={{textShadow:'0 10px 0 #fff'}}>40</Num><Strip y={540} s={n4+.18} size={104} lines={[['مليار ريال'],['هدر كل سنة']]}/></>:null}</Paper>;
+  {t>=n4?<><Num x={540} y={370} size={300} c={C.red} s={n4} style={{textShadow:'0 10px 0 #fff'}}>40</Num><Strip y={540} s={n4+.18} size={104} lines={[['مليار ريال'],['هدر كل سنة']]}/><Mark p={[540,372,560,350]} s={n4+.1} w={13} seed={9}/></>:null}</Paper>;
  const G=360,rot=-(t-w)*.75;return <Paper color="#0f3f4d"><Src dark>المصدر: برنامج الأمم المتحدة للبيئة 2024</Src>
   <div style={{position:'absolute',left:540-G,top:830-G,scale:pop(t,w,.5)}}><svg width={2*G} height={2*G} viewBox={`${-G} ${-G} ${2*G} ${2*G}`} style={{overflow:'visible'}}><circle r={G} fill="#7ae3b6" stroke="#fcf9f0" strokeWidth="14"/>
    {Array.from({length:9},(_,n)=>{const q=(n/9*Math.PI+rot)%Math.PI,k=Math.cos(q)*G;return <ellipse key={n} rx={Math.abs(k)} ry={G} fill="none" stroke="#0c3b2a22" strokeWidth="3"/>})}
@@ -105,11 +105,11 @@ export const Features=({at,d})=>{const t=useT(),f=at('الفاتورة')-.1,g=at
  if(t<m)return <Paper color="#bfe6cf" grid><AbsoluteFill style={{background:'#fff',opacity:t<f+.35?0:lerp(t,f+.35,f+.6,.95,0)}}/>
   <div style={{position:'absolute',inset:0,translate:`${lerp(t,g-.1,g+.3,0,-1250)}px 0`}}><Cut src="tarek" x={260} y={1020} w={620} s={-.2} from="left" seed={1}/><Cut src="receipt" x={740} y={720} w={520} s={.1} rot={5} seed={2}/>
   <svg width="1080" height="1920" style={{position:'absolute',scale:lerp(t,f-.3,f+.2,1.25,1)}}>{[[470,430,1,1],[1010,430,-1,1],[470,1010,1,-1],[1010,1010,-1,-1]].map(([x,y,a,b],n)=><path key={n} d={`M${x} ${y+b*90}V${y}H${x+a*90}`} fill="none" stroke={C.red} strokeWidth="14"/>)}</svg></div>
-  {t>g?<>{[0,1].map(l=><div key={l} style={{position:'absolute',left:150,top:640+l*330,width:780,height:32,background:'#8a5a33',boxShadow:'0 12px 10px #0004'}}/>)}{J.map((n,v)=><Cut key={n} src={n} x={290+(v%3)*250} y={545+Math.floor(v/3)*330} w={225} s={g+.2+v*.09} from="left" seed={v}/>)}<Cut src="z_help" x={560} y={1210} w={430} s={g+.1} seed={7}/></>:null}
+  {t>g?<>{[0,1].map(l=><div key={l} style={{position:'absolute',left:150,top:640+l*330,width:780,height:32,background:'#8a5a33',boxShadow:'0 12px 10px #0004'}}/>)}{J.map((n,v)=><Cut key={n} src={n} x={290+(v%3)*250} y={545+Math.floor(v/3)*330} w={225} s={g+.2+v*.09} from="left" seed={v}/>)}{J.map((n,v)=>{const x=290+(v%3)*250+62,y=545+Math.floor(v/3)*330+70;return <Mark key={n} k="linearPath" p={[[[x-34,y],[x-8,y+28],[x+44,y-44]]]} s={at('المخزن')+v*.07} c={C.em} w={13} d={.16} seed={v+1} o={{roughness:1}}/>})}<Cut src="z_help" x={560} y={1210} w={430} s={g+.1} seed={7}/></>:null}
   <Strip y={150} s={t<g?.1:g} size={104} lines={t<g?[['صوّر ',R('الفاتورة')]]:[['والمخزن ',{t:'يترتّب',c:C.em}]]}/></Paper>;
  if(t<p)return <Paper color="#f0d3a1" grid><Cut src="sara" x={270} y={1010} w={650} s={m} from="left" seed={3}/><Cut src="z_chef" x={775} y={1090} w={480} s={q+.15} from="right" seed={4}/>
   {t<r?<Card x={600} y={520} w={680} h={220} s={q} rot={-2} style={{borderRadius:46}}><div style={{...txt(104,900),marginTop:44}}>وش نطبخ؟</div></Card>:<Card x={600} y={540} w={780} h={400} s={r} rot={2} pin><div style={{...txt(76,900),marginTop:44}}>شكشوكة</div><div style={{display:'flex',justifyContent:'center',gap:10}}>{['shallow_pan_of_food','tomato','egg'].map(n=><Img key={n} src={i(n)} style={{width:140}}/>)}</div><div style={txt(44,700,C.em)}>من اللي عندكم ✓</div></Card>}</Paper>;
- return <Paper color="#a9d9c2" grid><Phone src="11_money" x={540} y={830} w={600} s={p}/>{t>k-.1?<><svg width="1080" height="1920" style={{position:'absolute'}}><ellipse cx="640" cy="560" rx="265" ry="62" fill="none" stroke={C.red} strokeWidth="13" pathLength="1" strokeDasharray="1" strokeDashoffset={1-lerp(t,k-.1,k+.3,0,1)} transform="rotate(-3 640 560)"/></svg><Strip y={1070} s={k+.15} size={92} lines={[['باقي لكم اليوم'],[{t:'200',c:C.em},' ريال']]}/></>:null}<Cut src="z_idea" x={190} y={1150} w={330} s={p+.25} seed={5}/><div style={{position:'absolute',left:70,top:62,...txt(26,500)}}>أرقام للتوضيح</div></Paper>};
+ return <Paper color="#a9d9c2" grid><Phone src="11_money" x={540} y={830} w={600} s={p}/>{t>k-.1?<><Mark p={[640,560,540,140]} s={k-.1} w={11} seed={2}/><Strip y={1070} s={k+.15} size={92} lines={[['باقي لكم اليوم'],[{t:'200',c:C.em},' ريال']]}/></>:null}<Cut src="z_idea" x={190} y={1150} w={330} s={p+.25} seed={5}/><div style={{position:'absolute',left:70,top:62,...txt(26,500)}}>أرقام للتوضيح</div></Paper>};
 
 export const Family=({at,d})=>{const t=useT(),a=[at('الأب'),at('والأم'),at('والعيال'),at('الجدة')],fl=a[3]+.55;const z=t>fl;
  const pic=<><Cut src="tarek" x={800} y={650} w={560} s={a[0]} from="up" seed={1}/><Cut src="sara" x={290} y={690} w={540} s={a[1]} from="up" seed={2}/><Cut src="teta" x={550} y={830} w={520} s={a[3]} from="up" seed={4}/><Cut src="malak" x={830} y={1040} w={420} s={a[2]} from="up" seed={3}/><Cut src="z_front" x={290} y={1130} w={400} s={0} seed={5}/></>;

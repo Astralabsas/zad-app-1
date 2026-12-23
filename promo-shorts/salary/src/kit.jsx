@@ -1,5 +1,6 @@
 import React from 'react';
 import {AbsoluteFill,Img,staticFile,useCurrentFrame,useVideoConfig,interpolate,Easing} from 'remotion';
+import rough from 'roughjs/bundled/rough.esm.js';
 export const C={ink:'#0c3b2a',em:'#12633f',lime:'#dbe78b',cream:'#f4ecd6',sand:'#dcc9a3',red:'#c9241f',mint:'#7ae3b6',night:'#071c15'};
 export const i=(n)=>staticFile('i/'+n+'.png');
 export const cl={extrapolateLeft:'clamp',extrapolateRight:'clamp'};
@@ -31,3 +32,10 @@ export const Num=({x,y,size,c=C.ink,children,s=0,style})=>{const t=useT();if(t<s
 // كاميرا: [وقت، مركز س، مركز ص، زووم]
 export const Cam=({k,children})=>{const t=useT();const v=(n)=>k.length>1?interpolate(t,k.map(a=>a[0]),k.map(a=>a[n]),{...cl,easing:Easing.bezier(.6,0,.15,1)}):k[0][n];
  return <AbsoluteFill style={{transformOrigin:'0 0',transform:`translate(540px,900px) scale(${v(3)}) translate(${-v(1)}px,${-v(2)}px)`}}>{children}</AbsoluteFill>};
+// خط بالإيد (Rough.js): بيترسم مع الكلمة وبيتهز زي القلم. k: نوع الشكل، p: قياساته
+const RG=rough.generator();
+export const Mark=({k='ellipse',p,s=0,d=.38,c=C.red,w=10,seed=3,o})=>{const t=useT();if(t<s)return null;
+ const S=RG.toPaths(RG[k](...p,{seed:seed+Math.floor((t-s)*6)%3,stroke:c,strokeWidth:w,roughness:2.4,bowing:1.6,...o})),q=lerp(t,s,s+d,0,1,Easing.out(Easing.quad));
+ return <svg width="1080" height="1920" style={{position:'absolute',left:0,top:0,overflow:'visible'}}>{S.map((a,n)=><path key={n} d={a.d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" pathLength="1" strokeDasharray="1 1" strokeDashoffset={1-q}/>)}</svg>};
+export const Arrow=({p,s=0,c=C.red,w=10,h=46,seed=5})=>{const [a,b]=p.slice(-2),g=Math.atan2(b[1]-a[1],b[0]-a[0]),H=[2.55,-2.55].map(e=>[b[0]+Math.cos(g+e)*h,b[1]+Math.sin(g+e)*h]);
+ return <><Mark k="curve" p={[p]} s={s} c={c} w={w} seed={seed} d={.3} o={{roughness:1.4}}/>{H.map((e,n)=><Mark key={n} k="line" p={[b[0],b[1],e[0],e[1]]} s={s+.24} c={c} w={w} seed={seed+n} d={.14} o={{roughness:1.2}}/>)}</>};
