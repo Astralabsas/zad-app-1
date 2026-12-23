@@ -1,8 +1,9 @@
 /// The drawn house of «بيت حي». The artwork is `assets/house/*.svg` in a fixed
 /// 400x652 design space, scaled to the width; the sky is painted behind it and
-/// the night, the need outline and Zado go over it. Zado walks to the room
-/// that needs someone. Design x is absolute, so the house is the same in RTL
-/// and LTR; only text is directional.
+/// the night, the need outline and Zado go over it. Zado rests on the path,
+/// clear of every room, and walks into the one being entered. Design x is
+/// absolute, so the house is the same in RTL and LTR; only text is
+/// directional.
 library;
 
 import 'dart:math' as math;
@@ -95,7 +96,7 @@ const Map<String, Offset> _spots = <String, Offset>{
   'attic': Offset(200, 204),
 };
 
-/// Where Zado stands when no room needs him: on the path, beside the garden.
+/// Where Zado rests: on the path, beside the garden.
 const Rect _zadoHome = Rect.fromLTWH(120, 558, 84, 84);
 
 /// The top of the path, under the lower floor: nothing standing on the path
@@ -272,7 +273,10 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
         final needy = _needy;
         final needRect = needy == null ? null : _rects[needy.id]!;
         final call = widget.call;
-        final goal = _visit ?? needy?.id;
+        // He goes into a room only as it is being entered. A room that calls
+        // shows it by its outline and his card: standing in it, he covered
+        // what is drawn there and part of its tap.
+        final goal = _visit;
         // The shell's header floats over the page: ours starts below it, and
         // the sky grows by as much so the greeting stays off the roof.
         final top = widget.header == null
