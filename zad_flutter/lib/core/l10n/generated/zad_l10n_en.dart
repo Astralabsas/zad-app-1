@@ -16175,6 +16175,9 @@ class ZadL10nEn extends ZadL10n {
   String get houseNeedBudget => 'Set the home budget';
 
   @override
+  String get houseNeedGo => 'Take a look';
+
+  @override
   String get houseMapNeedSomething => 'Need something?';
 
   @override

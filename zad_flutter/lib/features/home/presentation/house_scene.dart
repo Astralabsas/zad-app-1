@@ -1,19 +1,20 @@
-/// The drawn house of «بيت حي»: sky, roof, six rooms, the garden and Zado,
-/// who walks to the room that needs someone; drawn in a fixed 374x520 design
-/// space and scaled to the width. Design x is absolute, so the house is the
-/// same in RTL and LTR; only text is directional.
+/// The drawn house of «بيت حي». The artwork is `assets/house/*.svg` in a fixed
+/// 400x652 design space, scaled to the width; the sky is painted behind it and
+/// the night, the need outline and Zado go over it. Zado walks to the room
+/// that needs someone. Design x is absolute, so the house is the same in RTL
+/// and LTR; only text is directional.
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
-import 'package:zad/shared/worlds/art/art_item_match.dart';
-import 'package:zad/shared/worlds/art/zad_art.dart';
-import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 /// The design canvas.
-const Size kHouseDesign = Size(374, 520);
+const Size kHouseDesign = Size(400, 652);
 
 /// What the sky looks like.
 enum HouseSky {
@@ -64,26 +65,39 @@ class HouseRoom {
   final Object? Function() onTap;
 }
 
-/// Where each room is, in design units.
+/// Where each room is, in design units (the artwork's own).
 const Map<String, Rect> _rects = <String, Rect>{
-  'office': Rect.fromLTWH(24, 206, 112, 106),
-  'salon': Rect.fromLTWH(140, 206, 118, 106),
-  'health': Rect.fromLTWH(262, 206, 88, 106),
-  'kitchen': Rect.fromLTWH(24, 316, 138, 108),
-  'shopping': Rect.fromLTWH(166, 316, 86, 108),
-  'garage': Rect.fromLTWH(256, 316, 94, 108),
-  'garden': Rect.fromLTWH(8, 436, 118, 80),
+  'office': Rect.fromLTWH(28, 240, 116, 112),
+  'salon': Rect.fromLTWH(150, 240, 130, 112),
+  'health': Rect.fromLTWH(286, 240, 86, 112),
+  'kitchen': Rect.fromLTWH(28, 360, 146, 118),
+  'shopping': Rect.fromLTWH(180, 360, 88, 118),
+  'garage': Rect.fromLTWH(274, 360, 98, 118),
+  // The tree, and the grass under it where the name stands.
+  'garden': Rect.fromLTWH(8, 502, 110, 148),
 };
 
-/// The attic window's hit area: 60 design units stays over 48px at 320 wide.
-const Rect _attic = Rect.fromLTWH(157, 142, 60, 60);
+/// The attic window's hit area: 62 design units stays over 48px at 320 wide.
+const Rect _attic = Rect.fromLTWH(169, 159, 62, 62);
 
-/// Where Zado stands when no room needs him.
-const Rect _zadoHome = Rect.fromLTWH(157, 425, 86, 86);
+/// Where Zado stands in each room: the middle of him, under the name plate.
+const Map<String, Offset> _spots = <String, Offset>{
+  'office': Offset(90, 326),
+  'salon': Offset(176, 328),
+  'health': Offset(340, 327),
+  'kitchen': Offset(110, 448),
+  'shopping': Offset(236, 448),
+  'garage': Offset(322, 448),
+  'garden': Offset(90, 570),
+  'attic': Offset(200, 204),
+};
 
-/// Zado inside [room]: bottom corner, under the name and status lines.
-Rect _zadoIn(Rect room) =>
-    Rect.fromLTWH(room.right - 58, room.bottom - 56, 58, 58);
+/// Where Zado stands when no room needs him: on the path, beside the garden.
+const Rect _zadoHome = Rect.fromLTWH(120, 558, 84, 84);
+
+/// Zado's box in the room [id]; 62 design units stays over 48px at 320 wide.
+Rect _zadoIn(String id) =>
+    Rect.fromCenter(center: _spots[id]!, width: 62, height: 62);
 
 /// What Zado calls the customer to.
 class HouseCall {
@@ -113,16 +127,20 @@ class HouseScene extends StatefulWidget {
     this.call,
     this.onZado,
     this.zadoLabel,
-    this.seated = 0,
-    this.fridge = const <(String, String?)>[],
+    this.sofa = const <RosterMember>[],
+    this.fridge = 0,
+    this.goLabel = '',
     super.key,
   });
 
-  /// How many of the family sit on the sofa (at most 4 are drawn).
-  final int seated;
+  /// The family online now, on the sofa (at most 4 are drawn).
+  final List<RosterMember> sofa;
 
-  /// (name, category) of what is in the pantry; at most 6 are drawn.
-  final List<(String, String?)> fridge;
+  /// How many things the pantry holds (at most 8 are drawn).
+  final int fridge;
+
+  /// The button in Zado's bubble when a room needs someone.
+  final String goLabel;
 
   /// A tap on Zado himself, said by [zadoLabel]; without them it is [onAsk].
   final VoidCallback? onZado;
@@ -248,61 +266,48 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
         final needRect = needy == null ? null : _rects[needy.id]!;
         final call = widget.call;
         final goal = _visit ?? needy?.id;
-        final goalRect = _rects[goal] ?? (goal == 'attic' ? _attic : null);
-        // The need bubble stays in the strip under the house, its tail
-        // toward the room.
-        final bubble = needRect == null
-            ? const Rect.fromLTWH(242, 438, 120, 58)
-            : Rect.fromLTWH(
-                (needRect.center.dx - 105).clamp(132, 154),
-                436,
-                210,
-                62,
-              );
         // The shell's header floats over the page: ours starts below it, and
         // the sky grows by as much so the greeting stays off the roof.
         final top = widget.header == null
             ? 0.0
             : MediaQuery.paddingOf(context).top;
+        final sofa = widget.sofa.take(4).toList();
+        Widget art(String name) => SvgPicture.asset('assets/house/$name.svg');
         final scene = Stack(
           children: <Widget>[
             Positioned.fill(
               child: ExcludeSemantics(
-                child: CustomPaint(
-                  painter: _HousePainter(
-                    widget.sky,
-                    seated: widget.seated.clamp(0, 4),
-                    tailX: needRect?.center.dx.clamp(
-                      bubble.left + 18,
-                      bubble.right - 18,
-                    ),
-                  ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    CustomPaint(painter: _SkyPainter(widget.sky)),
+                    art('hills'),
+                    CustomPaint(painter: _DuskPainter(widget.sky)),
+                    art('house'),
+                    CustomPaint(painter: _LightsPainter(widget.sky)),
+                  ],
                 ),
               ),
             ),
-            for (final (art, x, y, size) in _icons)
+            for (var i = 0; i < widget.fridge && i < 8; i++)
               at(
-                Rect.fromLTWH(x, y, size, size),
-                IgnorePointer(child: ZadArt.icon(art, size: size * s)),
-              ),
-            at(
-              const Rect.fromLTWH(122, 360, 24, 24),
-              IgnorePointer(
-                child: ZadArt.product(ZadProductArt.tomato, size: 24 * s),
-              ),
-            ),
-            for (final (i, (name, category)) in widget.fridge.take(6).indexed)
-              at(
-                Rect.fromLTWH(
-                  33.0 + 17 * (i % 2),
-                  362.0 + 18 * (i ~/ 2),
-                  15,
-                  15,
-                ),
+                _rects['kitchen']!,
                 IgnorePointer(
                   key: ValueKey<String>('house-fridge-$i'),
+                  child: ExcludeSemantics(child: art('fridge_$i')),
+                ),
+              ),
+            for (final (i, member) in sofa.indexed)
+              at(
+                Rect.fromCenter(
+                  center: Offset(215 + (i - (sofa.length - 1) / 2) * 21, 318),
+                  width: 26,
+                  height: 26,
+                ),
+                IgnorePointer(
+                  key: ValueKey<String>('house-seat-$i'),
                   child: ExcludeSemantics(
-                    child: zadItemArt(name, category: category, size: 15 * s),
+                    child: RosterAvatar(member: member, size: 26 * s),
                   ),
                 ),
               ),
@@ -338,10 +343,13 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
               ),
             // With no need it is Zado's own words, and he carries the label.
             if (call != null)
-              at(bubble, _needBubble(call, needy, needRect, s))
+              at(
+                const Rect.fromLTWH(208, 536, 184, 108),
+                _needBubble(call, needy, needRect, s),
+              )
             else if (_visit == null)
               at(
-                bubble,
+                const Rect.fromLTWH(234, 562, 154, 62),
                 widget.onZado == null
                     ? ExcludeSemantics(child: _askBubble(s))
                     : Semantics(
@@ -352,7 +360,7 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                         child: _askBubble(s),
                       ),
               ),
-            _zado(s, goalRect == null ? _zadoHome : _zadoIn(goalRect)),
+            _zado(s, goal == null ? _zadoHome : _zadoIn(goal)),
           ],
         );
         return ClipRRect(
@@ -404,13 +412,13 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
 
   Widget _wall(HouseRoom room, Rect r, double s) {
     final garden = room.id == 'garden';
-    // One line each; a long one shrinks instead of spilling off the wall.
+    // One line each; a long one shrinks instead of spilling off the plate.
     Widget line(String text, double height, TextStyle style) => SizedBox(
       height: height * s,
       width: double.infinity,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.topStart,
+        alignment: AlignmentDirectional.centerStart,
         child: Text(text, maxLines: 1, style: style),
       ),
     );
@@ -423,45 +431,41 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
         type: MaterialType.transparency,
         child: InkWell(
           key: ValueKey<String>('house-room-${room.id}'),
-          borderRadius: BorderRadius.circular(garden ? 20 * s : 0),
+          borderRadius: BorderRadius.circular(garden ? 20 * s : 3 * s),
           onTap: () => _enter(room, r),
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              // The garden's tree stands on its left in both directions.
-              garden && Directionality.of(context) == TextDirection.ltr
-                  ? 54 * s
-                  : 8 * s,
-              5 * s,
-              garden && Directionality.of(context) == TextDirection.rtl
-                  ? 54 * s
-                  : 8 * s,
-              0,
-            ),
-            child: Align(
-              alignment: Alignment.topCenter,
+          child: Align(
+            // The garden's plate lies on the grass under the tree.
+            alignment: garden ? Alignment.bottomCenter : Alignment.topCenter,
+            child: Container(
+              key: ValueKey<String>('house-plate-${room.id}'),
+              height: 33 * s,
+              margin: EdgeInsets.all(3.5 * s),
+              padding: EdgeInsets.symmetric(horizontal: 6 * s),
+              decoration: BoxDecoration(
+                color: const Color(0xE6FFFFFF),
+                borderRadius: BorderRadius.circular(9 * s),
+              ),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   line(
                     room.name,
-                    21,
+                    16,
                     ZadType.labelLarge.copyWith(
-                      fontSize: 14 * s,
-                      height: 1.35,
-                      fontWeight: FontWeight.w800,
-                      color: garden
-                          ? const Color(0xFF1F4423)
-                          : const Color(0xFF2A2117),
+                      fontSize: 13 * s,
+                      height: 1.2,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xFF2A2117),
                     ),
                   ),
                   line(
                     room.status,
-                    19,
+                    14,
                     ZadType.labelSmall.copyWith(
-                      fontSize: 12.5 * s,
-                      height: 1.35,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF4F4334),
+                      fontSize: 11.5 * s,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF54493B),
                     ),
                   ),
                 ],
@@ -523,8 +527,8 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
   Widget _askBubble(double s) => _bubble(
     s,
     const ValueKey<String>('house-ask-bubble'),
-    widget.askLabel,
     widget.onAsk,
+    <Widget>[_says(widget.askLabel, s)],
   );
 
   Widget _needBubble(HouseCall call, HouseRoom? room, Rect? r, double s) {
@@ -534,364 +538,273 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
       label: call.line,
       onTap: open,
       excludeSemantics: true,
-      child: _bubble(s, const ValueKey<String>('house-need'), call.line, open),
+      child: _bubble(s, const ValueKey<String>('house-need'), open, <Widget>[
+        _says(call.line, s),
+        SizedBox(height: 7 * s),
+        Container(
+          height: 42 * s,
+          width: double.infinity,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xFFC64F1E),
+            borderRadius: BorderRadius.circular(21 * s),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[_says(widget.goLabel, s, color: Colors.white)],
+          ),
+        ),
+      ]),
     );
   }
 
-  Widget _bubble(double s, Key key, String text, VoidCallback? onTap) =>
-      Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14 * s),
-        child: InkWell(
-          key: key,
-          borderRadius: BorderRadius.circular(14 * s),
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10 * s),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  text,
-                  style: ZadType.labelLarge.copyWith(
-                    fontSize: 14 * s,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF23201A),
-                  ),
-                ),
-              ),
-            ),
-          ),
+  Widget _says(
+    String text,
+    double s, {
+    Color color = const Color(0xFF23201A),
+  }) => Flexible(
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        style: ZadType.labelLarge.copyWith(
+          fontSize: 14 * s,
+          height: 1.35,
+          fontWeight: FontWeight.w800,
+          color: color,
         ),
-      );
+      ),
+    ),
+  );
+
+  Widget _bubble(
+    double s,
+    Key key,
+    VoidCallback? onTap,
+    List<Widget> children,
+  ) => Material(
+    color: Colors.white,
+    elevation: 4,
+    borderRadius: BorderRadius.circular(22 * s),
+    child: InkWell(
+      key: key,
+      borderRadius: BorderRadius.circular(22 * s),
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12 * s, vertical: 8 * s),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: children,
+        ),
+      ),
+    ),
+  );
 }
 
-/// The drawings standing in the rooms: (art, x, y, side).
-const List<(ZadIconArt, double, double, double)> _icons =
-    <(ZadIconArt, double, double, double)>[
-      (ZadIconArt.bolt, 171, 156, 32),
-      (ZadIconArt.jar, 40, 250, 34),
-      (ZadIconArt.chart, 80, 252, 32),
-      (ZadIconArt.pill, 276, 260, 28),
-      (ZadIconArt.drop, 309, 260, 26),
-      (ZadIconArt.pot, 78, 350, 34),
-      (ZadIconArt.cart, 212, 378, 38),
-      (ZadIconArt.car, 276, 368, 52),
-      (ZadIconArt.tree, 12, 446, 56),
-      (ZadIconArt.beads, 74, 482, 30),
-    ];
-
-class _HousePainter extends CustomPainter {
-  new(this.sky, {required this.seated, this.tailX});
+/// Everything behind the house: the sky of the hour.
+class _SkyPainter extends CustomPainter {
+  new(this.sky);
 
   final HouseSky sky;
-  final int seated;
-
-  /// Where the need bubble's tail points up; null for Zado's own bubble.
-  final double? tailX;
 
   @override
-  bool shouldRepaint(_HousePainter old) =>
-      old.sky != sky || old.seated != seated || old.tailX != tailX;
+  bool shouldRepaint(_SkyPainter old) => old.sky != sky;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas
-      ..save()
-      ..scale(size.width / kHouseDesign.width);
-    final night = sky == HouseSky.night;
-
-    Paint fill(int argb) => Paint()..color = Color(argb);
-    Paint line(int argb, double width) => Paint()
-      ..color = Color(argb)
-      ..strokeWidth = width
-      ..style = PaintingStyle.stroke;
-    void box(
-      double x,
-      double y,
-      double w,
-      double h,
-      int argb, [
-      double r = 0,
-    ]) => canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r)),
-      fill(argb),
-    );
+    canvas.scale(size.width / kHouseDesign.width);
     void circle(double x, double y, double r, int argb) =>
-        canvas.drawCircle(Offset(x, y), r, fill(argb));
-    Paint vertical(Rect r, List<Color> colors, [List<double>? stops]) =>
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: colors,
-            stops: stops,
-          ).createShader(r);
+        canvas.drawCircle(Offset(x, y), r, Paint()..color = Color(argb));
+    void halo(Offset c, double r) => canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: <Color>[Color(0xBFFFF2C2), Color(0x00FFF2C2)],
+        ).createShader(Rect.fromCircle(center: c, radius: r)),
+    );
+    void cloud(double x, double y, double k) {
+      canvas
+        ..save()
+        ..translate(x, y)
+        ..scale(k)
+        ..drawPath(
+          Path()
+            ..addOval(const Rect.fromLTWH(0, 7, 60, 22))
+            ..addOval(const Rect.fromLTWH(10, -2, 24, 24))
+            ..addOval(const Rect.fromLTWH(24, -7, 30, 30)),
+          Paint()..color = const Color(0xEBFFFFFF),
+        )
+        ..restore();
+    }
 
-    // Sky.
-    const all = Rect.fromLTWH(0, 0, 374, 520);
+    final all = Offset.zero & kHouseDesign;
     canvas.drawRect(
       all,
-      vertical(
-        all,
-        switch (sky) {
-          HouseSky.day => const <Color>[Color(0xFF8FD0EE), Color(0xFFFFE9C7)],
-          HouseSky.sunset => const <Color>[
-            Color(0xFF8E7CC3),
-            Color(0xFFFFB877),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            sky.zenith,
+            switch (sky) {
+              HouseSky.day => const Color(0xFFDDF3F8),
+              HouseSky.sunset => const Color(0xFFFFAE70),
+              HouseSky.night => const Color(0xFF42588F),
+            },
           ],
-          HouseSky.night => const <Color>[Color(0xFF0E1A3A), Color(0xFF38507E)],
-        },
-        const <double>[0, .75],
-      ),
+        ).createShader(all),
     );
-    if (night) {
+    if (sky == HouseSky.night) {
       for (final (x, y, r) in const <(double, double, double)>[
-        (30, 92, 1.4),
-        (70, 128, 1),
-        (112, 84, 1.2),
-        (150, 112, .9),
-        (232, 90, 1.1),
-        (338, 140, 1.3),
-        (44, 168, .9),
-        (356, 196, 1),
+        (30, 96, 1),
+        (66, 140, 1.5),
+        (108, 92, 2),
+        (150, 120, 1),
+        (252, 84, 1.5),
+        (300, 130, 2),
+        (346, 100, 1),
+        (372, 160, 1.5),
+        (24, 190, 2),
+        (214, 72, 1),
+        (330, 58, 1.5),
+        (88, 48, 2),
       ]) {
         circle(x, y, r, 0xCCFFFFFF);
       }
-      circle(92, 140, 30, 0x22FFF3C4);
-      circle(92, 140, 17, 0xFFFFF3C4);
-      circle(100, 134, 15, 0xFF1C2A52);
-    } else {
-      if (sky == HouseSky.sunset) circle(78, 150, 22, 0xFFFFD27A);
+      halo(const Offset(78, 112), 46);
+      // The crescent.
       canvas.drawPath(
         Path()
-          ..moveTo(258, 112)
-          ..cubicTo(244, 112, 246, 94, 262, 95)
-          ..cubicTo(264, 80, 282, 76, 289, 88)
-          ..cubicTo(302, 79, 320, 88, 317, 100)
-          ..cubicTo(331, 99, 332, 112, 317, 112)
-          ..close(),
-        fill(sky == HouseSky.day ? 0xB3FFFFFF : 0x80FFF1E0),
-      );
-    }
-
-    // Hills.
-    canvas
-      ..drawPath(
-        Path()
-          ..moveTo(0, 330)
-          ..quadraticBezierTo(90, 260, 190, 296)
-          ..quadraticBezierTo(290, 332, 374, 266)
-          ..lineTo(374, 520)
-          ..lineTo(0, 520)
-          ..close(),
-        fill(night ? 0xFF2C4A48 : 0xFFB7DDB8),
-      )
-      ..drawPath(
-        Path()
-          ..moveTo(0, 408)
-          ..quadraticBezierTo(120, 374, 374, 400)
-          ..lineTo(374, 520)
-          ..lineTo(0, 520)
-          ..close(),
-        fill(night ? 0xFF1F3A34 : 0xFF8CC58D),
-      );
-
-    // Chimney, roof, attic window.
-    box(276, 116, 26, 56, 0xFFA3441D);
-    box(271, 110, 36, 10, 0xFF7F3415, 3);
-    const roof = Rect.fromLTWH(10, 108, 354, 98);
-    canvas
-      ..drawPath(
-        Path()
-          ..moveTo(10, 206)
-          ..lineTo(187, 108)
-          ..lineTo(364, 206)
-          ..close(),
-        vertical(roof, const <Color>[Color(0xFFE07A4B), Color(0xFFB94E22)]),
-      )
-      ..drawPath(
-        Path()
-          ..moveTo(187, 108)
-          ..lineTo(364, 206)
-          ..lineTo(324, 206)
-          ..lineTo(187, 130)
-          ..close(),
-        fill(0x18000000),
-      );
-    // Roof tiles, clipped to the slope by their own lengths.
-    for (var y = 146.0; y < 206; y += 20) {
-      final half = (y - 108) * 177 / 98 - 6;
-      canvas.drawLine(
-        Offset(187 - half, y),
-        Offset(187 + half, y),
-        line(0x14000000, 1.5),
-      );
-    }
-    if (night) circle(187, 172, 38, 0x44FFD873);
-    circle(187, 172, 25, night ? 0xFFFFDF8A : 0xFFFFF3D6);
-    canvas.drawCircle(const Offset(187, 172), 25, line(0xFF8C3A17, 5));
-
-    // The walls.
-    box(20, 202, 334, 226, 0xFFFFF6E5);
-    for (final (id, color) in const <(String, int)>[
-      ('office', 0xFFDDEFE4),
-      ('salon', 0xFFFBDDEA),
-      ('health', 0xFFE2DEF7),
-      ('kitchen', 0xFFFFE0C4),
-      ('shopping', 0xFFD7E8FB),
-      ('garage', 0xFFE3E6E8),
-    ]) {
-      final r = _rects[id]!;
-      canvas.drawRect(r, fill(color));
-      box(r.left, r.bottom - 9, r.width, 9, 0x1C000000);
-      if (night) {
-        // A lamp on in every room.
-        final glow = Rect.fromCircle(center: r.center, radius: r.width * .55);
-        canvas
-          ..save()
-          ..clipRect(r)
-          ..drawRect(
-            r,
-            Paint()
-              ..shader = const RadialGradient(
-                colors: <Color>[Color(0x66FFC44D), Color(0x00FFC44D)],
-              ).createShader(glow),
+          ..moveTo(84, 95)
+          ..arcToPoint(
+            const Offset(93, 121),
+            radius: const Radius.circular(17),
+            largeArc: true,
+            clockwise: false,
           )
-          ..restore();
-      }
-    }
-
-    // Office: a desk.
-    box(36, 284, 84, 6, 0xFF8A5A2B, 3);
-    box(41.5, 290, 5, 13, 0xFF8A5A2B);
-    box(109.5, 290, 5, 13, 0xFF8A5A2B);
-
-    // Living room: a sofa; who is online sits on it.
-    canvas.drawPath(
-      Path()
-        ..moveTo(152, 302)
-        ..lineTo(152, 282)
-        ..quadraticBezierTo(152, 268, 164, 268)
-        ..lineTo(234, 268)
-        ..quadraticBezierTo(246, 268, 246, 282)
-        ..lineTo(246, 302)
-        ..close(),
-      fill(0xFFB2358F),
-    );
-    void person(double x, int body, int hair) {
-      box(x - 13, 270, 26, 22, body, 11);
-      circle(x, 262, 10, 0xFFF2C29B);
-      canvas.drawArc(
-        Rect.fromCircle(center: Offset(x, 261), radius: 10.5),
-        3.14,
-        3.14,
-        true,
-        fill(hair),
+          ..arcToPoint(const Offset(84, 95), radius: const Radius.circular(14))
+          ..close(),
+        Paint()..color = const Color(0xFFFFF3C8),
       );
-      circle(x - 3.5, 263, 1.4, 0xFF23201A);
-      circle(x + 3.5, 263, 1.4, 0xFF23201A);
-      canvas.drawArc(
-        Rect.fromCircle(center: Offset(x, 265), radius: 4),
-        .5,
-        2.1,
-        false,
-        line(0xFF23201A, 1.2),
-      );
+    } else {
+      final sun = sky == HouseSky.day
+          ? const Offset(214, 98)
+          : const Offset(44, 236);
+      halo(sun, 52);
+      circle(sun.dx, sun.dy, 19, 0xFFFFD765);
+      cloud(46, 92, .9);
+      cloud(296, 150, .62);
     }
+  }
+}
 
-    const looks = <(int, int)>[
-      (0xFF2F7BD8, 0xFF4A2E1E),
-      (0xFFE8833A, 0xFF23201A),
-      (0xFF3F9E6A, 0xFF6B3F22),
-      (0xFF7A5BC4, 0xFF23201A),
-    ];
-    const seats = <List<double>>[
-      <double>[],
-      <double>[199],
-      <double>[179, 219],
-      <double>[172, 199, 226],
-      <double>[166, 188, 210, 232],
-    ];
-    for (final (i, x) in seats[seated].indexed) {
-      person(x, looks[i].$1, looks[i].$2);
-    }
-    box(162, 280, 34, 18, 0xFFCC5CAD, 4);
-    box(201, 280, 34, 18, 0xFFCC5CAD, 4);
-    box(158, 302, 5, 5, 0xFF7A2563);
-    box(235, 302, 5, 5, 0xFF7A2563);
+/// How dark the hour is, 0 (day) to 1 (night).
+double _dark(HouseSky sky) => switch (sky) {
+  HouseSky.day => 0,
+  HouseSky.sunset => .42,
+  HouseSky.night => 1,
+};
 
-    // Health: the medicine cabinet.
-    box(274, 254, 64, 46, 0xFFFFFFFF, 8);
-    canvas.drawLine(
-      const Offset(306, 254),
-      const Offset(306, 300),
-      line(0xFFC9C2EE, 3),
-    );
+/// Darkens the hills behind the house.
+class _DuskPainter extends CustomPainter {
+  new(this.sky);
 
-    // Kitchen: fridge and counter.
-    box(32, 360, 34, 56, 0xFFE9F1F0, 6);
+  final HouseSky sky;
+
+  @override
+  bool shouldRepaint(_DuskPainter old) => old.sky != sky;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (_dark(sky) == 0) return;
     canvas
-      ..drawLine(
-        const Offset(32, 381),
-        const Offset(66, 381),
-        line(0xFFA9BFBC, 3),
-      )
-      ..drawLine(
-        const Offset(38, 368),
-        const Offset(38, 375),
-        line(0xFF7F9995, 3),
-      )
-      ..drawLine(
-        const Offset(38, 387),
-        const Offset(38, 397),
-        line(0xFF7F9995, 3),
-      );
-    box(72, 388, 84, 28, 0xFFB9622E, 3);
-    box(70, 383, 88, 6, 0xFF7F3F18, 3);
-    box(113, 394, 2, 18, 0x33000000);
-
-    // Shopping: the front door.
-    box(176, 360, 36, 56, 0xFF2F6E56, 5);
-    circle(205, 390, 2.5, 0xFFFFE08A);
-
-    // Garage: the shutter.
-    box(264, 362, 78, 54, 0xFFC6CDD2);
-    for (var y = 376.0; y < 410; y += 14) {
-      canvas.drawLine(Offset(264, y), Offset(342, y), line(0xFFAEB7BD, 2));
-    }
-
-    // Floors and the outer frame.
-    canvas
-      ..drawLine(
-        const Offset(20, 312),
-        const Offset(354, 312),
-        line(0xFFB88755, 5),
-      )
-      ..drawLine(
-        const Offset(20, 426),
-        const Offset(354, 426),
-        line(0xFFB88755, 5),
-      )
-      // The garden, then the bubble's tail: toward Zado, or up to the room.
-      ..drawRRect(
-        RRect.fromRectAndRadius(_rects['garden']!, const Radius.circular(20)),
-        fill(night ? 0xFFB5D6B4 : 0xFFCFEBC8),
-      )
+      ..scale(size.width / kHouseDesign.width)
       ..drawPath(
-        tailX == null
-            ? (Path()
-                ..moveTo(246, 472)
-                ..lineTo(230, 492)
-                ..lineTo(258, 484)
-                ..close())
-            : (Path()
-                ..moveTo(tailX! - 9, 438)
-                ..lineTo(tailX!, 424)
-                ..lineTo(tailX! + 9, 438)
-                ..close()),
-        fill(0xFFFFFFFF),
-      )
-      ..restore();
+        Path()
+          ..moveTo(0, 392)
+          ..quadraticBezierTo(70, 300, 160, 350)
+          ..quadraticBezierTo(250, 400, 320, 322)
+          ..quadraticBezierTo(390, 244, 400, 306)
+          ..lineTo(400, 652)
+          ..lineTo(0, 652)
+          ..close(),
+        Paint()
+          ..color = const Color(0xFF0A1840).withValues(alpha: .55 * _dark(sky)),
+      );
+  }
+}
+
+/// The evening inside: each room a shade darker under its own lamp, the
+/// windows dark and the attic window lit.
+class _LightsPainter extends CustomPainter {
+  new(this.sky);
+
+  final HouseSky sky;
+
+  @override
+  bool shouldRepaint(_LightsPainter old) => old.sky != sky;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final dark = _dark(sky);
+    if (dark == 0) return;
+    canvas.scale(size.width / kHouseDesign.width);
+    Paint fill(int argb, double alpha) =>
+        Paint()..color = Color(argb).withValues(alpha: alpha);
+    for (final MapEntry(:key, value: r) in _rects.entries) {
+      if (key == 'garden') continue;
+      final lamp = Rect.fromCenter(
+        center: Offset(r.center.dx, r.top + 20),
+        width: r.width * 1.24,
+        height: r.height * 1.9,
+      );
+      canvas
+        ..save()
+        ..clipRect(r)
+        ..drawRect(r, fill(0xFF0B1546, .27 * dark))
+        ..drawOval(
+          lamp,
+          Paint()
+            ..shader = RadialGradient(
+              colors: <Color>[
+                const Color(0xFFFFC869).withValues(alpha: .48 * dark),
+                const Color(0x00FF9A3D),
+              ],
+            ).createShader(lamp),
+        )
+        ..restore();
+    }
+    // The living-room and kitchen windows.
+    for (final w in const <Rect>[
+      Rect.fromLTWH(162, 280, 28, 24),
+      Rect.fromLTWH(132, 402, 24, 20),
+    ]) {
+      canvas
+        ..drawRect(w, fill(0xFF1B2C63, dark))
+        ..drawRect(
+          Rect.fromCenter(center: w.center, width: 2, height: w.height),
+          fill(0xFFFFFFFF, 1),
+        )
+        ..drawRect(
+          Rect.fromCenter(center: w.center, width: w.width, height: 2),
+          fill(0xFFFFFFFF, 1),
+        );
+    }
+    if (sky != HouseSky.night) return;
+    canvas
+      ..drawCircle(const Offset(200, 190), 44, fill(0xFFFFC869, .25))
+      ..drawCircle(const Offset(200, 190), 26, fill(0xFFFFD873, 1))
+      ..drawPath(
+        Path()
+          ..moveTo(203, 173)
+          ..lineTo(190, 192)
+          ..lineTo(199, 192)
+          ..lineTo(196, 207)
+          ..lineTo(210, 187)
+          ..lineTo(201, 187)
+          ..close(),
+        fill(0xFFF5A81C, 1),
+      );
   }
 }

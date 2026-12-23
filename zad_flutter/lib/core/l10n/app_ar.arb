@@ -15429,6 +15429,7 @@
   "houseNeedShopping": "محتاجين نشتري {count}",
   "@houseNeedShopping": {"placeholders": {"count": {"type": "int"}}},
   "houseNeedBudget": "حدد ميزانية البيت",
+  "houseNeedGo": "يلا نشوف",
   "houseMapNeedSomething": "محتاج حاجة؟",
   "houseMapAllGood": "كله تمام",
   "houseMapMissing": "{count} ناقص",

@@ -28058,6 +28058,12 @@ abstract class ZadL10n {
   /// **'حدد ميزانية البيت'**
   String get houseNeedBudget;
 
+  /// No description provided for @houseNeedGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلا نشوف'**
+  String get houseNeedGo;
+
   /// No description provided for @houseMapNeedSomething.
   ///
   /// In ar, this message translates to:

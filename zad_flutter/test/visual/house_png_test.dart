@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -27,7 +28,10 @@ import 'package:zad/shared/worlds/domain/family_roster.dart';
 import '../support/fonts.dart';
 import '../support/shell_harness.dart';
 
-const String _out = '/workspaces/ui-ref/renders';
+const String _out = String.fromEnvironment(
+  'RENDERS',
+  defaultValue: '/workspaces/ui-ref/renders',
+);
 
 final FamilyRoster _roster = FamilyRoster.tryParse(<String, dynamic>{
   'ok': true,
@@ -52,6 +56,14 @@ void main() {
     await loadZadFonts();
   });
   setUp(harness.open);
+  // The header's mic makes a recorder; there is no plugin on a test host.
+  setUp(
+    () => TestWidgetsFlutterBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('com.llfbandit.record/messages'),
+          (_) async => null,
+        ),
+  );
 
   const shots = <(String, ZadLook, int, Size)>[
     ('living_day', ZadLook.living, 12, Size(412, 900)),
@@ -108,7 +120,11 @@ void main() {
           ),
         ),
       );
+      // The drawings load off the fake clock.
       for (var i = 0; i < 8; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
         await tester.pump(const Duration(milliseconds: 150));
       }
       if (Directory(_out).parent.existsSync()) {

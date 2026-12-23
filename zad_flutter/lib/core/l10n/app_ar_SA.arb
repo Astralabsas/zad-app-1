@@ -2485,6 +2485,7 @@
   "houseNeedKitchen": "المطبخ ناقصه {count}",
   "houseNeedShopping": "نحتاج نشتري {count}",
   "houseNeedBudget": "حدد ميزانية البيت",
+  "houseNeedGo": "يلا نشوف",
   "houseMapNeedSomething": "تحتاج شي؟",
   "houseMapNoDoseNow": "ما فيه جرعة الحين",
   "houseMapGarden": "الحديقة",

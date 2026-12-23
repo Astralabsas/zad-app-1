@@ -5212,6 +5212,7 @@
   "houseNeedShopping": "Alınacaklar: {count}",
   "@houseNeedShopping": {"placeholders": {"count": {"type": "int"}}},
   "houseNeedBudget": "Ev bütçesini belirle",
+  "houseNeedGo": "Bakalım",
   "houseMapNeedSomething": "Bir şey lazım mı?",
   "houseMapAllGood": "Her şey yolunda",
   "houseMapMissing": "{count} eksik",

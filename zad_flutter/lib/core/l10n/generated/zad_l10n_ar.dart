@@ -16183,6 +16183,9 @@ class ZadL10nAr extends ZadL10n {
   String get houseNeedBudget => 'حدد ميزانية البيت';
 
   @override
+  String get houseNeedGo => 'يلا نشوف';
+
+  @override
   String get houseMapNeedSomething => 'محتاج حاجة؟';
 
   @override
@@ -23751,6 +23754,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get houseNeedBudget => 'حدد ميزانية البيت';
+
+  @override
+  String get houseNeedGo => 'يلا نشوف';
 
   @override
   String get houseMapNeedSomething => 'تحتاج شي؟';

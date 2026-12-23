@@ -20,6 +20,7 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/domain/today_view.dart';
 
 import '../../support/fonts.dart';
@@ -235,11 +236,12 @@ void main() {
       final zado = tester.getRect(ask());
       expect(kitchen.contains(zado.center), isTrue);
       expect(zado.shortestSide, greaterThanOrEqualTo(48));
-      for (final text in tester.widgetList<Text>(
-        find.descendant(of: room('kitchen'), matching: find.byType(Text)),
-      )) {
-        expect(tester.getRect(find.text(text.data!)).overlaps(zado), isFalse);
-      }
+      final plate = find.byKey(const ValueKey<String>('house-plate-kitchen'));
+      expect(tester.getRect(plate).overlaps(zado), isFalse);
+      expect(
+        tester.getRect(need()).overlaps(tester.getRect(room('garden'))),
+        isFalse,
+      );
       expect(tester.getSize(need()).shortestSide, greaterThanOrEqualTo(48));
       expect(
         find.byKey(const ValueKey<String>('house-need-glow')),
@@ -264,7 +266,14 @@ void main() {
       tester.getTopLeft(ask()).dy,
       greaterThan(tester.getBottomLeft(room('kitchen')).dy),
     );
-    await tester.tap(find.byKey(const ValueKey<String>('house-ask-bubble')));
+    final bubble = find.byKey(const ValueKey<String>('house-ask-bubble'));
+    for (final r in <Finder>[ask(), bubble]) {
+      expect(
+        tester.getRect(r).overlaps(tester.getRect(room('garden'))),
+        isFalse,
+      );
+    }
+    await tester.tap(bubble);
     expect(asked, 1);
   });
 
@@ -285,7 +294,17 @@ void main() {
               sky: HouseSky.night,
               askLabel: 'ask',
               onAsk: null,
-              seated: 4,
+              sofa: <RosterMember>[
+                for (var i = 0; i < 6; i++)
+                  RosterMember(
+                    id: '$i',
+                    userId: 'u$i',
+                    name: 'n',
+                    isMe: i == 0,
+                    kind: 'adult',
+                    role: 'admin',
+                  ),
+              ],
             ),
           ),
         ),
@@ -298,6 +317,8 @@ void main() {
       tester.getRect(room('health')).contains(tester.getCenter(ask())),
       isTrue,
     );
+    expect(find.byKey(const ValueKey<String>('house-seat-3')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('house-seat-4')), findsNothing);
   });
 
   testWidgets('the fridge holds what the pantry holds', (tester) async {
@@ -309,13 +330,13 @@ void main() {
       tester,
       pantry: PantryView(
         items: <InventoryItem>[
-          for (var i = 0; i < 8; i++)
+          for (var i = 0; i < 9; i++)
             InventoryItem(id: '$i', userId: 'u', itemName: 'رز', quantity: 1),
         ],
       ),
     );
-    expect(fridge(5), findsOneWidget);
-    expect(fridge(6), findsNothing);
+    expect(fridge(7), findsOneWidget);
+    expect(fridge(8), findsNothing);
   });
 
   testWidgets('the server leads: budget first, though the pantry is short', (

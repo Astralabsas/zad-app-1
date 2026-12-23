@@ -27,6 +27,7 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 /// The drawn house with its live lines, and the budget card under it where
@@ -59,14 +60,16 @@ class InteractiveHouseMap extends ConsumerWidget {
     final now = ref.read(nowProvider)();
     final roster = ref.watch(familyRosterProvider).value;
     // Alone in the roster is the same as no family.
-    final online =
-        roster?.members.where((m) => rosterIsOnline(m, now)).length ?? 0;
+    final online = <RosterMember>[
+      for (final m in roster?.members ?? const <RosterMember>[])
+        if (rosterIsOnline(m, now)) m,
+    ];
     // What Zado would say in each room, filled as the statuses are read.
     final needs = <String, String>{};
     final rooms = _rooms(
       context,
       ref,
-      online: (roster?.members.length ?? 0) < 2 ? null : online,
+      online: (roster?.members.length ?? 0) < 2 ? null : online.length,
       needs: needs,
     );
     // The same pet as the floating one: its needs show on it, and a tap on
@@ -79,16 +82,13 @@ class InteractiveHouseMap extends ConsumerWidget {
       key: const ValueKey<String>('live-house-map'),
       rooms: rooms,
       call: _call(context, ref, rooms, needs),
-      seated: online,
-      fridge: <(String, String?)>[
-        for (final i
-            in ref
-                .watch(pantryControllerProvider)
-                .items
-                .where((i) => i.quantity > 0)
-                .take(6))
-          (i.itemName, i.category),
-      ],
+      sofa: online,
+      fridge: ref
+          .watch(pantryControllerProvider)
+          .items
+          .where((i) => i.quantity > 0)
+          .length,
+      goLabel: context.l10n.houseNeedGo,
       sky: HouseSky.at(hour),
       askLabel: context.l10n.houseMapNeedSomething,
       onAsk: onAsk,
@@ -134,7 +134,10 @@ class InteractiveHouseMap extends ConsumerWidget {
     var line = arabic && lead.why.isNotEmpty ? lead.why : needs[id];
     if (line == null) {
       for (final r in rooms) {
-        if (r.id == id) line = '${r.name}: ${r.status}';
+        if (r.id != id) continue;
+        line = r.status == context.l10n.houseMapAllGood
+            ? r.name
+            : '${r.name}: ${r.status}';
       }
     }
     return HouseCall(

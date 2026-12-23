@@ -7232,6 +7232,7 @@
   "houseNeedShopping": "Things to buy: {count}",
   "@houseNeedShopping": {"placeholders": {"count": {"type": "int"}}},
   "houseNeedBudget": "Set the home budget",
+  "houseNeedGo": "Take a look",
   "houseMapNeedSomething": "Need something?",
   "houseMapAllGood": "All good",
   "houseMapMissing": "{count} missing",
