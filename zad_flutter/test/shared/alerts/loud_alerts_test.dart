@@ -57,11 +57,12 @@ void main() {
     expect(android['audioAttributesUsage'], AudioAttributesUsage.alarm.value);
     expect(android['additionalFlags'], <int>[4]);
     expect(android['timeoutAfter'], 120000);
+    // The server names this one when the app is closed.
     expect(
       calls
-          .where((c) => c.method == 'deleteNotificationChannel')
-          .map((c) => c.arguments),
-      contains(kSosChannelId),
+          .where((c) => c.method == 'createNotificationChannel')
+          .map((c) => (c.arguments as Map)['id']),
+      containsAll(<String>[kSosChannelId, kSosAlarmChannelId]),
     );
   });
 

@@ -1,6 +1,6 @@
 import { assert } from "jsr:@std/assert@1";
 import { assertEquals } from "jsr:@std/assert@1";
-import { familyAttention, familyChannel, familyDataOnly, familyPushText } from "./familyPush.ts";
+import { familyAttention, familyChannel, familyPushText } from "./familyPush.ts";
 import { deliveryOptions } from "./push.ts";
 import { isUrgentPush, shouldSendQuiet } from "./quietPush.ts";
 
@@ -47,10 +47,4 @@ Deno.test("الاستغاثة بتعدّي السقف وبتوصل بصوت ال
     shouldSendQuiet(night, "Africa/Cairo", { start: 22, end: 7 }, data, familyAttention(type)?.critical ?? false);
   assertEquals([isUrgentPush(data, familyAttention("SOS")?.critical), isUrgentPush(data, familyAttention("TEXT")?.critical)], [true, false]);
   assertEquals([quiet("SOS"), quiet("TEXT")], [false, true]);
-});
-
-Deno.test("the SOS is data-only so the app can ring it; the chat is not", () => {
-  assert(familyDataOnly("SOS"));
-  assert(!familyDataOnly("TEXT"));
-  assert(!familyDataOnly(null));
 });
