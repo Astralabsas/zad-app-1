@@ -1,6 +1,6 @@
 // Tavily (ZAD_PLAN ٤.١٤): النتايج من غير ملخّص الموديل، والفحص بيقول السبب ومابيطلّعش المفتاح.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { resetTavilyRotation, restFor, tavilyKeys, tavilyProbe, tavilySearch, tavilySearchRotating, type TavilyResult } from "./tavily.ts";
+import { resetTavilyRotation, restFor, tavilyKeys, tavilyProbe, tavilyQuery, tavilySearch, tavilySearchRotating, type TavilyResult } from "./tavily.ts";
 
 const realFetch = globalThis.fetch;
 function stubFetch(status: number, body: unknown, seen: Request[] = []) {
@@ -78,4 +78,10 @@ Deno.test("tavily probe: counts working keys and never prints a key", async () =
   assertEquals([p.keys, p.working], [2, 1]);
   assert(!JSON.stringify(p).includes("SECRET"));
   globalThis.fetch = realFetch;
+});
+
+Deno.test("tavily: site: becomes include_domains, never a query of operators only", () => {
+  assertEquals(tavilyQuery("site:tiktok.com/@bashacook"), { query: "@bashacook", include_domains: ["tiktok.com"] });
+  assertEquals(tavilyQuery("site:tiktok.com عروض كارفور الرياض"), { query: "عروض كارفور الرياض", include_domains: ["tiktok.com"] });
+  assertEquals(tavilyQuery("عروض كارفور"), { query: "عروض كارفور" });
 });
