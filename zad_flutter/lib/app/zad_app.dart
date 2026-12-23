@@ -24,6 +24,7 @@ import 'package:zad/shared/ads/application/app_open.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/companion/application/pet_stage_provider.dart';
+import 'package:zad/shared/navigation/root_navigator.dart';
 import 'package:zad/shared/seasons/season_accent_controller.dart';
 import 'package:zad/shared/seasons/season_wash.dart';
 
@@ -60,7 +61,9 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
     () => ref.read(interstitialsProvider),
   );
   // What the floating pet opens goes through the app's own navigator.
-  final GlobalKey<NavigatorState> _navigator = GlobalKey<NavigatorState>();
+  late final GlobalKey<NavigatorState> _navigator = ref.read(
+    rootNavigatorProvider,
+  );
 
   @override
   void initState() {

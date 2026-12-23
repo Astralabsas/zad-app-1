@@ -27,6 +27,7 @@ import 'package:zad/shared/quota/domain/attempts_balance.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/quiet_household.dart';
@@ -49,7 +50,10 @@ class _Preview implements AdRewardPreviewRemote {
 
 class _Camera implements ReceiptCamera {
   @override
-  Future<Uint8List?> capture(ReceiptImageSource source) async => _png;
+  Future<Uint8List?> capture(
+    ReceiptImageSource source, {
+    PhotoPurpose? purpose,
+  }) async => _png;
 }
 
 FunctionException _refusal() => const FunctionException(
@@ -101,7 +105,12 @@ void main() {
         .setMockMethodCallHandler(permissions, null);
   });
 
-  Future<_Slow> open(WidgetTester tester, CameraMode mode) async {
+  Future<_Slow> open(
+    WidgetTester tester,
+    CameraMode mode, {
+    Uint8List? image,
+    bool shoot = false,
+  }) async {
     final scanner = _Slow();
     await tester.binding.setSurfaceSize(const Size(420, 1800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -135,7 +144,13 @@ void main() {
           ),
           home: Directionality(
             textDirection: TextDirection.rtl,
-            child: Scaffold(body: CameraScreen(initialMode: mode)),
+            child: Scaffold(
+              body: CameraScreen(
+                initialMode: mode,
+                initialImage: image,
+                shoot: shoot,
+              ),
+            ),
           ),
         ),
       ),
@@ -143,6 +158,31 @@ void main() {
     await tester.pump();
     return scanner;
   }
+
+  testWidgets('a photo handed to the screen is read in its mode', (
+    tester,
+  ) async {
+    final scanner = await open(tester, CameraMode.inventory, image: _png);
+    await tester.pump();
+    expect(find.textContaining('جاري تحليل الصورة'), findsOneWidget);
+
+    scanner.gate.complete();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('لم يتعرف AI'), findsOneWidget);
+  });
+
+  testWidgets('opened from a photo button, the camera starts by itself', (
+    tester,
+  ) async {
+    final scanner = await open(tester, CameraMode.inventory, shoot: true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('جاري تحليل الصورة'), findsOneWidget);
+    scanner.gate.complete();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+  });
 
   testWidgets('a pantry photo being read carries one ad, none after', (
     tester,

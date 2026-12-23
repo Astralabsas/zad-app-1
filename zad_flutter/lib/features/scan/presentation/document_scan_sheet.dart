@@ -35,12 +35,18 @@ import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
-/// Opens the document photo for [kind].
-Future<void> showDocumentScanSheet(BuildContext context, DocumentKind kind) {
-  ProviderScope.containerOf(
+/// Opens the document photo for [kind]; with [image] it opens already reading
+/// it.
+Future<void> showDocumentScanSheet(
+  BuildContext context,
+  DocumentKind kind, {
+  Uint8List? image,
+}) {
+  final controller = ProviderScope.containerOf(
     context,
     listen: false,
-  ).read(documentScanControllerProvider.notifier).reset();
+  ).read(documentScanControllerProvider.notifier)..reset();
+  if (image != null) unawaited(controller.scanImage(kind, image));
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

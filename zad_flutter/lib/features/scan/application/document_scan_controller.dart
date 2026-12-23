@@ -17,6 +17,7 @@ import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/scan/data/document_scanner.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 
 /// What the document sheet draws.
@@ -125,8 +126,21 @@ class DocumentScanController extends Notifier<DocumentScanView> {
   bool _retried = false;
 
   /// Takes a photograph and has it read as [kind].
-  Future<void> scan(DocumentKind kind, ReceiptImageSource source) =>
-      _scan(kind, () => ref.read(receiptCameraProvider).capture(source));
+  Future<void> scan(DocumentKind kind, ReceiptImageSource source) => _scan(
+    kind,
+    () => ref
+        .read(receiptCameraProvider)
+        .capture(
+          source,
+          purpose: kind == DocumentKind.prescription
+              ? PhotoPurpose.prescription
+              : PhotoPurpose.timetable,
+        ),
+  );
+
+  /// Has a picture that is already here read (lost_photo.dart).
+  Future<void> scanImage(DocumentKind kind, Uint8List image) =>
+      _scan(kind, () async => image);
 
   /// Reads the picture that failed again; nothing without one.
   Future<void> retryRefused() async {

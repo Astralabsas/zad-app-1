@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/app/account_restore.dart';
 import 'package:zad/app/link/app_link.dart';
+import 'package:zad/app/lost_photo.dart';
 import 'package:zad/app/places_offers_screen.dart';
 import 'package:zad/app/share/share_intake.dart';
 import 'package:zad/app/share/share_router.dart';
@@ -167,6 +168,11 @@ class _ZadShellState extends ConsumerState<ZadShell> {
           if (mounted) unawaited(openShared(context, ref, item));
         }),
       );
+      // A photo taken while Android closed the app. Not awaited: nothing
+      // waits for the customer's answer.
+      if (!ref.read(kidsModeActiveProvider)) {
+        unawaited(offerLostPhoto(context, ref));
+      }
       final links = ref.read(appLinkIntakeProvider);
       _links = links;
       unawaited(links.listen(_openAppLink));

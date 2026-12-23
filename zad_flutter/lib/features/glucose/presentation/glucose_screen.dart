@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,14 +26,20 @@ import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/session/product_events.dart';
 import 'package:zad/shared/worlds/presentation/page_actions.dart';
 
 /// Opens the screen; [photo] goes on to the meter's camera.
-Future<void> showGlucoseScreen(BuildContext context, {bool photo = false}) =>
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => GlucoseScreen(photo: photo)),
-    );
+Future<void> showGlucoseScreen(
+  BuildContext context, {
+  bool photo = false,
+  Uint8List? image,
+}) => Navigator.of(context).push<void>(
+  MaterialPageRoute<void>(
+    builder: (_) => GlucoseScreen(photo: photo, image: image),
+  ),
+);
 
 Future<void> _push(BuildContext context, Widget screen) =>
     Navigator.of(context)
@@ -41,7 +48,10 @@ Future<void> _push(BuildContext context, Widget screen) =>
 /// The screen.
 class GlucoseScreen extends ConsumerStatefulWidget {
   /// Creates it; [photo] opens the meter's camera once the page has loaded.
-  const new({this.photo = false, super.key});
+  const new({this.photo = false, this.image, super.key});
+
+  /// A meter photo already taken, read instead of opening the camera.
+  final Uint8List? image;
 
   /// Whether the customer came to photograph the meter.
   final bool photo;
@@ -120,7 +130,11 @@ class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
 
   /// A photo only fills the confirm dialog. Nothing is saved or alerted
   /// unless the patient confirms the value, unit and time.
-  Future<void> _fromPhoto(BuildContext context, WidgetRef ref) async {
+  Future<void> _fromPhoto(
+    BuildContext context,
+    WidgetRef ref, [
+    Uint8List? taken,
+  ]) async {
     final l = context.l10n;
     var unit = await _unit(context, ref);
     if (unit == null || !context.mounted) return;
@@ -131,9 +145,11 @@ class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
     ServerRefusal? refusal;
     String? cameraFailed;
     try {
-      final image = await ref
-          .read(meterCameraProvider)
-          .capture(ReceiptImageSource.camera);
+      final image =
+          taken ??
+          await ref
+              .read(meterCameraProvider)
+              .capture(ReceiptImageSource.camera, purpose: PhotoPurpose.meter);
       if (image == null) return;
       // Out of attempts: the rewarded ad can bring one, and the same picture
       // is read once more (never in a loop).
@@ -322,7 +338,9 @@ class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
       _photoDue = false;
       if (settings.enabled) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) unawaited(_fromPhoto(this.context, ref));
+          if (mounted) {
+            unawaited(_fromPhoto(this.context, ref, widget.image));
+          }
         });
       }
     }
