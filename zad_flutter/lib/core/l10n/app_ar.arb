@@ -17929,5 +17929,136 @@
         "type": "String"
       }
     }
-  }
+  },
+  "closeDayTitle": "اقفل يومك",
+  "closeDayIntro": "أي إجابة بتقفل يومك، ورفيقك بياكل عشاه.",
+  "closeDayAllGood": "تمام كده",
+  "closeDayCash": "صرفت كاش",
+  "closeDayMissing": "في حاجة ناقصة",
+  "closeDayLinkBank": "اربط البنك عشان أشوف لوحدي",
+  "closeDayOffline": "مفيش نت دلوقتي — اقفل يومك لما النت يرجع",
+  "closeDayFailed": "ماقدرتش أقفل يومك دلوقتي — جرّب تاني",
+  "closeDayNothing": "النهارده ماشفتش ولا مصروف. صرفت حاجة كاش؟",
+  "closeDayUnnamed": "مصروف",
+  "closeDayThings": "{count, plural, =1{حاجة واحدة} =2{حاجتين} few{{count} حاجات} other{{count} حاجة}}",
+  "@closeDayThings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayAndMore": " وكمان {count}",
+  "@closeDayAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDaySeen": "النهارده شفت {things}: {listed}{more}. فيه حاجة كاش؟",
+  "@closeDaySeen": {
+    "placeholders": {
+      "things": {
+        "type": "String"
+      },
+      "listed": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayAlready": "يومك متقفل خلاص",
+  "closeDayPoints": " +{xp} نقطة لرفيقك",
+  "@closeDayPoints": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayDinner": "، واتعشى",
+  "closeDayDone": "يومك اتقفل{points}{dinner}",
+  "@closeDayDone": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "dinner": {
+        "type": "String"
+      }
+    }
+  },
+  "questionYes": "أيوة",
+  "questionNo": "لأ",
+  "questionOpenCamera": "افتح الكاميرا",
+  "questionSend": "إرسال",
+  "insightsTitle": "رؤية زاد الذكي",
+  "insightsRegion": "البلد والعملة",
+  "insightsWarning": "تحذير",
+  "insightsInfo": "معلومة",
+  "insightsNotRelevant": "مش مهم",
+  "insightsWrongNumber": "الرقم غلط",
+  "insightsAlreadyKnew": "عرفت خلاص",
+  "localBudgetTitle": "ميزانية {category} على وشك النفاد",
+  "@localBudgetTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localBudgetBody": "صرفت {spent} من أصل {budget} في {category} هذا الشهر.",
+  "@localBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleTitle": "اشتراك غير مستغل: {name}",
+  "@localSubIdleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleBody": "لم نلاحظ أي نشاط لاشتراك {name} مؤخراً. التوفير المحتمل: {amount} سنوياً عند الإلغاء.",
+  "@localSubIdleBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyTitle": "تكلفة اشتراك عالية: {name}",
+  "@localSubCostlyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyBody": "هذا الاشتراك يكلفك {amount} سنوياً. هل يستحق الاستمرار؟",
+  "@localSubCostlyBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localWelcomeTitle": "أهلاً بك في زاد",
+  "localWelcomeBody": "أضف معاملات أو عناصر للمخزون لنتمكن من تحليل بياناتك وتقديم توصيات ذكية."
 }

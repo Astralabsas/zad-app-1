@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/insights/domain/insight.dart';
 
 /// Kotlin's `ZadQuestionCard` (`ui/widgets/ZadQuestionCard.kt`): a brain
@@ -16,12 +17,12 @@ class ZadQuestionCard extends StatefulWidget {
     required this.onAnswer,
     required this.onDismiss,
     this.onOpenCamera,
-    this.yesLabel = 'أيوة',
+    this.yesLabel,
     super.key,
   });
 
   /// The label of the confirming button of a yes/no question.
-  final String yesLabel;
+  final String? yesLabel;
 
   /// The question.
   final ZadInsight insight;
@@ -119,7 +120,10 @@ class _ZadQuestionCardState extends State<ZadQuestionCard> {
                     minimumSize: const Size(64, 44),
                   ),
                   onPressed: () => widget.onAnswer(kYesAnswer),
-                  child: Text(widget.yesLabel, style: ZadType.labelSmall),
+                  child: Text(
+                    widget.yesLabel ?? context.l10n.questionYes,
+                    style: ZadType.labelSmall,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -129,8 +133,11 @@ class _ZadQuestionCardState extends State<ZadQuestionCard> {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(64, 44),
                   ),
-                  onPressed: () => widget.onAnswer('لأ'),
-                  child: const Text('لأ', style: ZadType.labelSmall),
+                  onPressed: () => widget.onAnswer('لأ'), // l10n: data
+                  child: Text(
+                    context.l10n.questionNo,
+                    style: ZadType.labelSmall,
+                  ),
                 ),
               ),
             ],
@@ -143,7 +150,10 @@ class _ZadQuestionCardState extends State<ZadQuestionCard> {
             child: FilledButton.icon(
               onPressed: widget.onOpenCamera,
               icon: const Icon(Icons.camera_alt, size: 16),
-              label: const Text('افتح الكاميرا', style: ZadType.labelSmall),
+              label: Text(
+                context.l10n.questionOpenCamera,
+                style: ZadType.labelSmall,
+              ),
             ),
           ),
         ];
@@ -191,7 +201,7 @@ class _ZadQuestionCardState extends State<ZadQuestionCard> {
                         : _value.text;
                     widget.onAnswer(text);
                   },
-            child: const Text('إرسال', style: ZadType.labelSmall),
+            child: Text(context.l10n.questionSend, style: ZadType.labelSmall),
           ),
         ),
       ],

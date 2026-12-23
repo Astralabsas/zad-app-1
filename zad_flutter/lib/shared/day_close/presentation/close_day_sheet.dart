@@ -14,6 +14,7 @@ import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/day_close/application/day_close_controller.dart';
 import 'package:zad/shared/day_close/data/day_close_remote.dart';
@@ -107,8 +108,8 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
         SnackBar(
           content: Text(
             r.reason == 'offline'
-                ? 'مفيش نت دلوقتي — اقفل يومك لما النت يرجع'
-                : 'ماقدرتش أقفل يومك دلوقتي — جرّب تاني',
+                ? context.l10n.closeDayOffline
+                : context.l10n.closeDayFailed,
           ),
         ),
       );
@@ -118,7 +119,12 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          closeDayThanks(already: r.already, xp: r.xp, petAte: done.petAte),
+          closeDayThanks(
+            already: r.already,
+            xp: r.xp,
+            petAte: done.petAte,
+            l10n: context.l10n,
+          ),
         ),
       ),
     );
@@ -141,6 +147,7 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
         today: controller.today(),
       ),
       currency: currency,
+      l10n: context.l10n,
     );
     return SafeArea(
       // Scrolls rather than overflows on a short screen with large text.
@@ -158,8 +165,8 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
             ZadSheetHero(
               art: const ZadAnimIcon(ZadAnimKind.moon, size: 64),
               tint: ZadColors.mustardOchre,
-              title: 'اقفل يومك',
-              line: 'أي إجابة بتقفل يومك، ورفيقك بياكل عشاه.',
+              title: context.l10n.closeDayTitle,
+              line: context.l10n.closeDayIntro,
             ),
             const SizedBox(height: ZadSpacing.md),
             Text(
@@ -168,7 +175,7 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
             ),
             const SizedBox(height: ZadSpacing.lg),
             _Answer(
-              label: 'تمام كده',
+              label: context.l10n.closeDayAllGood,
               kind: ZadAnimKind.done,
               primary: true,
               busy: _sending == DayCloseOutcome.allGood,
@@ -181,7 +188,7 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
               children: <Widget>[
                 Expanded(
                   child: _Answer(
-                    label: 'صرفت كاش',
+                    label: context.l10n.closeDayCash,
                     kind: ZadAnimKind.money,
                     busy: _sending == DayCloseOutcome.cash,
                     onPressed: _sending == null
@@ -192,7 +199,7 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
                 const SizedBox(width: ZadSpacing.sm),
                 Expanded(
                   child: _Answer(
-                    label: 'في حاجة ناقصة',
+                    label: context.l10n.closeDayMissing,
                     kind: ZadAnimKind.sparkle,
                     busy: _sending == DayCloseOutcome.missing,
                     onPressed: _sending == null
@@ -207,7 +214,7 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
               onPressed: _sending == null
                   ? () => Navigator.of(context).pop(CloseDayNext.bank)
                   : null,
-              child: const Text('اربط البنك عشان أشوف لوحدي'),
+              child: Text(context.l10n.closeDayLinkBank),
             ),
           ],
         ),

@@ -89,11 +89,14 @@ class InsightsController extends Notifier<InsightsView> {
     final client = ref.read(supabaseClientProvider);
     final userId = client.auth.currentUser?.id;
     if (userId == null) return;
+    // For the brain only; the customer never sees it.
+    // l10n: data-begin
     final message = StringBuffer(
       'العميل جاوب على سؤال: "${question.title} — ${question.body}"',
     );
     if (question.aboutItem case final item?) message.write(' (بخصوص: $item)');
     message.write('. الإجابة: $text');
+    // l10n: data-end
     try {
       await invokeEdge(
         client,

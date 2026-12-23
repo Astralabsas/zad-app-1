@@ -8767,5 +8767,136 @@
         "type": "String"
       }
     }
-  }
+  },
+  "closeDayTitle": "Close your day",
+  "closeDayIntro": "Any answer closes your day, and your companion has dinner.",
+  "closeDayAllGood": "All good",
+  "closeDayCash": "I spent cash",
+  "closeDayMissing": "Something is missing",
+  "closeDayLinkBank": "Link the bank so I can see it myself",
+  "closeDayOffline": "No connection. Close your day when it is back.",
+  "closeDayFailed": "I could not close your day. Try again.",
+  "closeDayNothing": "I saw no spending today. Did you spend any cash?",
+  "closeDayUnnamed": "Expense",
+  "closeDayThings": "{count, plural, =1{one item} other{{count} items}}",
+  "@closeDayThings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayAndMore": " and {count} more",
+  "@closeDayAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDaySeen": "Today I saw {things}: {listed}{more}. Anything in cash?",
+  "@closeDaySeen": {
+    "placeholders": {
+      "things": {
+        "type": "String"
+      },
+      "listed": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayAlready": "Your day is already closed",
+  "closeDayPoints": " +{xp} points for your companion",
+  "@closeDayPoints": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayDinner": ", and it had dinner",
+  "closeDayDone": "Your day is closed{points}{dinner}",
+  "@closeDayDone": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "dinner": {
+        "type": "String"
+      }
+    }
+  },
+  "questionYes": "Yes",
+  "questionNo": "No",
+  "questionOpenCamera": "Open the camera",
+  "questionSend": "Send",
+  "insightsTitle": "Zad’s smart view",
+  "insightsRegion": "Country and currency",
+  "insightsWarning": "Warning",
+  "insightsInfo": "Info",
+  "insightsNotRelevant": "Not important",
+  "insightsWrongNumber": "The number is wrong",
+  "insightsAlreadyKnew": "Already knew",
+  "localBudgetTitle": "The {category} budget is almost used up",
+  "@localBudgetTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localBudgetBody": "You spent {spent} of {budget} on {category} this month.",
+  "@localBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleTitle": "Unused subscription: {name}",
+  "@localSubIdleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleBody": "No recent activity for {name}. Cancelling could save {amount} a year.",
+  "@localSubIdleBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyTitle": "Expensive subscription: {name}",
+  "@localSubCostlyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyBody": "This subscription costs you {amount} a year. Is it worth keeping?",
+  "@localSubCostlyBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localWelcomeTitle": "Welcome to Zad",
+  "localWelcomeBody": "Add transactions or pantry items so we can analyse your data and give smart suggestions."
 }

@@ -13,6 +13,7 @@ import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_pulses.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/insights/domain/insight.dart';
 import 'package:zad/shared/insights/presentation/question_card.dart';
@@ -48,7 +49,7 @@ class HomeInsightsSection extends ConsumerWidget {
               const ZadAnimIcon(ZadAnimKind.sparkle, size: 22),
               const SizedBox(width: ZadSpacing.xs),
               Text(
-                'رؤية زاد الذكي',
+                context.l10n.insightsTitle,
                 style: ZadType.titleMedium.copyWith(
                   fontWeight: FontWeight.bold,
                   color: scheme.onSurface,
@@ -88,8 +89,8 @@ class _InsightRow extends ConsumerWidget {
     // route «البلد والعملة» to the right screen.
     final haystack = '${insight.title} ${insight.body}';
     final isCurrency =
-        haystack.contains('عملة') ||
-        haystack.contains('البلد') ||
+        haystack.contains('عملة') || // l10n: data
+        haystack.contains('البلد') || // l10n: data
         haystack.toLowerCase().contains('currency') ||
         haystack.toLowerCase().contains('country');
 
@@ -168,7 +169,7 @@ class _InsightRow extends ConsumerWidget {
                                   ZadScreens.showRegionalSheet(context),
                                 ),
                                 child: Text(
-                                  'البلد والعملة',
+                                  context.l10n.insightsRegion,
                                   style: ZadType.labelMedium.copyWith(
                                     fontWeight: FontWeight.bold,
                                     color: accent,
@@ -190,7 +191,9 @@ class _InsightRow extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(50),
                       ),
                       child: Text(
-                        critical ? 'تحذير' : 'معلومة',
+                        critical
+                            ? context.l10n.insightsWarning
+                            : context.l10n.insightsInfo,
                         maxLines: 1,
                         style: ZadType.labelSmall.copyWith(
                           fontWeight: FontWeight.bold,
@@ -232,18 +235,21 @@ class _DismissReasonMenu extends ConsumerWidget {
               .dismiss(insight, reason: reason),
         ),
         itemBuilder: (_) => <PopupMenuEntry<DismissReason>>[
-          const PopupMenuItem<DismissReason>(
+          PopupMenuItem<DismissReason>(
             value: DismissReason.notRelevant,
-            child: Text('مش مهم'),
+            child: Text(context.l10n.insightsNotRelevant),
           ),
           PopupMenuItem<DismissReason>(
             value: DismissReason.wrongData,
-            child: Text('الرقم غلط', style: TextStyle(color: scheme.error)),
+            child: Text(
+              context.l10n.insightsWrongNumber,
+              style: TextStyle(color: scheme.error),
+            ),
           ),
           PopupMenuItem<DismissReason>(
             value: DismissReason.timing,
             child: Text(
-              'عرفت خلاص',
+              context.l10n.insightsAlreadyKnew,
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
           ),

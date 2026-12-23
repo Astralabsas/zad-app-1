@@ -6747,5 +6747,136 @@
         "type": "String"
       }
     }
-  }
+  },
+  "closeDayTitle": "Gününü kapat",
+  "closeDayIntro": "Her cevap gününü kapatır, yoldaşın da akşam yemeğini yer.",
+  "closeDayAllGood": "Hepsi tamam",
+  "closeDayCash": "Nakit harcadım",
+  "closeDayMissing": "Eksik bir şey var",
+  "closeDayLinkBank": "Kendim görebilmem için bankayı bağla",
+  "closeDayOffline": "Bağlantı yok. Geri gelince gününü kapat.",
+  "closeDayFailed": "Gününü şu an kapatamadım. Tekrar dene.",
+  "closeDayNothing": "Bugün hiç harcama görmedim. Nakit harcadın mı?",
+  "closeDayUnnamed": "Harcama",
+  "closeDayThings": "{count, plural, =1{bir harcama} other{{count} harcama}}",
+  "@closeDayThings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayAndMore": " ve {count} tane daha",
+  "@closeDayAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDaySeen": "Bugün {things} gördüm: {listed}{more}. Nakit bir şey var mı?",
+  "@closeDaySeen": {
+    "placeholders": {
+      "things": {
+        "type": "String"
+      },
+      "listed": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayAlready": "Günün zaten kapalı",
+  "closeDayPoints": " yoldaşına +{xp} puan",
+  "@closeDayPoints": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayDinner": ", akşam yemeğini de yedi",
+  "closeDayDone": "Günün kapandı{points}{dinner}",
+  "@closeDayDone": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "dinner": {
+        "type": "String"
+      }
+    }
+  },
+  "questionYes": "Evet",
+  "questionNo": "Hayır",
+  "questionOpenCamera": "Kamerayı aç",
+  "questionSend": "Gönder",
+  "insightsTitle": "Zad’ın akıllı bakışı",
+  "insightsRegion": "Ülke ve para birimi",
+  "insightsWarning": "Uyarı",
+  "insightsInfo": "Bilgi",
+  "insightsNotRelevant": "Önemli değil",
+  "insightsWrongNumber": "Sayı yanlış",
+  "insightsAlreadyKnew": "Zaten biliyordum",
+  "localBudgetTitle": "{category} bütçesi tükenmek üzere",
+  "@localBudgetTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localBudgetBody": "Bu ay {category} için {budget} tutarının {spent} kadarını harcadın.",
+  "@localBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleTitle": "Kullanılmayan abonelik: {name}",
+  "@localSubIdleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleBody": "{name} için son zamanlarda hareket yok. İptal edersen yılda {amount} tasarruf edebilirsin.",
+  "@localSubIdleBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyTitle": "Pahalı abonelik: {name}",
+  "@localSubCostlyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyBody": "Bu abonelik sana yılda {amount} tutuyor. Devam etmeye değer mi?",
+  "@localSubCostlyBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localWelcomeTitle": "Zad’a hoş geldin",
+  "localWelcomeBody": "Verilerini inceleyip akıllı öneriler verebilmemiz için işlem ya da kiler ürünü ekle."
 }
