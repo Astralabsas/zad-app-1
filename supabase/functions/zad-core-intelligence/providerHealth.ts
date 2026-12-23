@@ -117,7 +117,7 @@ export async function providerHealth(env: Env, envNames: string[], fetchImpl: ty
     return r;
   })();
 
-  const [locationiq, pexels, telegram, elevenlabs, exchange_rate, usda, ...rest] = await Promise.all([
+  const [locationiq, pexels, unsplash, telegram, elevenlabs, exchange_rate, usda, ...rest] = await Promise.all([
     probe(fetchImpl, env("LOCATIONIQ_API_KEY"), (k) => ({
       url: `https://us1.locationiq.com/v1/nearby?key=${encodeURIComponent(k)}&lat=30.0444&lon=31.2357&tag=supermarket&radius=2000&format=json`,
     }), async (res) => {
@@ -128,6 +128,10 @@ export async function providerHealth(env: Env, envNames: string[], fetchImpl: ty
     probe(fetchImpl, env("PEXELS_API_KEY"), (k) => ({
       url: "https://api.pexels.com/v1/search?per_page=1&query=food",
       init: { headers: { Authorization: k } },
+    })),
+    probe(fetchImpl, env("UNSPLASH_ACCESS_KEY"), (k) => ({
+      url: "https://api.unsplash.com/search/photos?per_page=1&query=food",
+      init: { headers: { Authorization: `Client-ID ${k}`, "Accept-Version": "v1" } },
     })),
     probe(fetchImpl, env("TELEGRAM_BOT_TOKEN"), (k) => ({ url: `https://api.telegram.org/bot${k}/getMe` })),
     probe(fetchImpl, env("ELEVENLABS_API_KEY"), (k) => ({ url: "https://api.elevenlabs.io/v1/user", init: { headers: { "xi-api-key": k } } })),
@@ -161,6 +165,7 @@ export async function providerHealth(env: Env, envNames: string[], fetchImpl: ty
     locationiq,
     google_places: await googlePlaces,
     pexels,
+    unsplash,
     telegram,
     elevenlabs,
     exchange_rate,
@@ -176,6 +181,6 @@ export async function providerHealth(env: Env, envNames: string[], fetchImpl: ty
     free_pool: rest.slice(geminiKeys.length + groqKeys.length),
     community_chat_configured: !!env("TELEGRAM_COMMUNITY_CHAT_ID"),
     unread_ai_key_names: unreadAiKeyNames(envNames),
-    other_key_like_secret_names: interestingSecretNames(envNames).filter((n) => !["LOCATIONIQ_API_KEY", "PEXELS_API_KEY"].includes(n)),
+    other_key_like_secret_names: interestingSecretNames(envNames).filter((n) => !["LOCATIONIQ_API_KEY", "PEXELS_API_KEY", "UNSPLASH_ACCESS_KEY"].includes(n)),
   };
 }

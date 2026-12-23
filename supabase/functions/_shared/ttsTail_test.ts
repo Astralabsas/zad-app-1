@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { cutSpokenTail, pcmToWav, tailStartSeconds } from "./ttsTail.ts";
+import { cutSpokenTail, pcmToWav, tailStartSeconds, TELEGRAM_TAIL_CHECK } from "./ttsTail.ts";
 import { TTS_SAMPLE_RATE } from "./ttsTrim.ts";
 
 const SR = TTS_SAMPLE_RATE;
@@ -84,4 +84,68 @@ Deno.test("the WAV header says 24 kHz, 16-bit mono", () => {
   assertEquals(v.getUint32(24, true), SR);
   assertEquals(v.getUint16(34, true), 16);
   assertEquals(v.getUint32(40, true), 10);
+});
+
+const BRAND = "اشتراك Netflix اتجدد النهارده";
+
+Deno.test("Telegram waits longer for Whisper than the app does", async () => {
+  const pcm = tone(8);
+  const slow = ((_u: string, init: RequestInit) =>
+    new Promise<Response>((resolve, reject) => {
+      const t = setTimeout(() => resolve(Response.json({ words: words("صباح الخير يا قمر متنساش تفطر وتاخد دواك Merci") })), 1_800);
+      init.signal?.addEventListener("abort", () => (clearTimeout(t), reject(new DOMException("slow", "TimeoutError"))));
+    })) as typeof fetch;
+  assertEquals(await cutSpokenTail(pcm, TEXT, ["k"], slow), pcm);
+  assertEquals(secondsOf(await cutSpokenTail(pcm, TEXT, ["k"], slow, SR, TELEGRAM_TAIL_CHECK)), 4);
+});
+
+Deno.test("Telegram checks a clip shorter than the app's threshold", async () => {
+  const pcm = tone(4);
+  const heard = words("صباح الخير يا قمر Thank you").map((w, i) => ({ ...w, start: i * 0.5 }));
+  const { fetcher, calls } = whisper(heard);
+  assertEquals(await cutSpokenTail(pcm, TEXT, ["k"], fetcher), pcm);
+  assertEquals(calls.length, 0);
+  assertEquals(secondsOf(await cutSpokenTail(pcm, TEXT, ["k"], fetcher, SR, TELEGRAM_TAIL_CHECK)), 2);
+});
+
+Deno.test("an English tail is cut even when the text names a brand in Latin letters", () => {
+  assertEquals(tailStartSeconds(words("اشتراك Netflix اتجدد النهارده this is"), BRAND), 2);
+});
+
+Deno.test("a brand at the end heard in Arabic letters is not taken for a tail", () => {
+  assertEquals(tailStartSeconds(words("اشتركت في نتفليكس"), "اشتركت في Netflix"), null);
+});
+
+const timed = (list: string) => words(list).map((w) => ({ ...w, end: w.start + 0.4 }));
+
+Deno.test("a noise with no words after the last word is cut shortly after it", async () => {
+  const heard = timed("صباح الخير يا قمر متنساش تفطر وتاخد دواك"); // ends at 3.9
+  assertEquals(tailStartSeconds(heard, TEXT, 6), 3.9 + 0.35);
+  const out = await cutSpokenTail(tone(6), TEXT, ["k"], whisper(heard).fetcher);
+  assertEquals(secondsOf(out), 4.25);
+});
+
+Deno.test("a noise is left alone unless the whole text was surely heard", () => {
+  assertEquals(tailStartSeconds(timed("صباح الخير يا قمر متنساش تفطر"), TEXT, 6), null);
+  // Split words reach the text's count before its end: the last word was not heard.
+  assertEquals(tailStartSeconds(timed("صباح ال خير يا قمر متنساش تفطر و"), TEXT, 6), null);
+  assertEquals(tailStartSeconds(timed("دواك"), TEXT, 6), null);
+});
+
+Deno.test("a normal clip is untouched", async () => {
+  const pcm = tone(4.3);
+  const heard = timed("صباح الخير يا قمر متنساش تفطر وتاخد دواك");
+  assertEquals(await cutSpokenTail(pcm, TEXT, ["k"], whisper(heard).fetcher, SR, TELEGRAM_TAIL_CHECK), pcm);
+});
+
+Deno.test("a key at 429 is tried last on the next sentence", async () => {
+  const seen: string[] = [];
+  const fetcher = ((_u: string, init: RequestInit) => {
+    const key = String((init.headers as Record<string, string>).Authorization).slice(7);
+    seen.push(key);
+    return Promise.resolve(key === "spent" ? new Response("{}", { status: 429 }) : Response.json({ words: [] }));
+  }) as typeof fetch;
+  await cutSpokenTail(tone(8), TEXT, ["spent", "fresh"], fetcher);
+  await cutSpokenTail(tone(8), TEXT, ["spent", "fresh"], fetcher);
+  assertEquals(seen, ["spent", "fresh", "fresh"]);
 });

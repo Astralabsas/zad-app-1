@@ -45,3 +45,14 @@ export async function takeCse(
     return { ok: true, note: `budget_threw ${String((e as Error)?.message ?? e).slice(0, 40)}` };
   }
 }
+
+/** مفتاح أو محرك مرفوض مش بيتصلح لوحده: يوم كامل قبل ما نجرّب تاني. */
+export const CSE_CONFIG_REST_MS = 24 * 3_600_000;
+
+/** سبب رفض جوجل في سطر قصير، من غير المفتاح ولا رقم المحرك ([secrets]). */
+export function cseErrorReason(body: unknown, secrets: readonly string[]): string {
+  const error = (body as { error?: { message?: unknown; errors?: Array<{ reason?: unknown }> } } | null)?.error;
+  let text = [error?.errors?.[0]?.reason, error?.message].filter((v) => typeof v === "string").join(": ");
+  for (const s of secrets) if (s) text = text.split(s).join("…");
+  return text.slice(0, 70) || "no reason given";
+}

@@ -8,7 +8,7 @@
  * 2026-09-30). The list is now de-duplicated and capped: the card shows six
  * deals at most, so asking for more only buys a timeout.
  */
-import { acceptOffer } from "../_shared/dealFreshness.ts";
+import { offerRefusal } from "../_shared/dealFreshness.ts";
 import { PICK_RULE } from "./socialPicks.ts";
 
 export const MAX_DEAL_ITEMS = 5;
@@ -229,32 +229,41 @@ export function fillMarketCurrency(parsed: unknown, currency: string): unknown {
 /** A monthly instalment is not the item's price (Carrefour Qatar's 75" TV stored at 299.75 beside its real 1199, 8/11). */
 const INSTALLMENT_NAME = /قسط|اقساط|أقساط|تقسيط|شهريا|شهرياً|installment|instalment|per month|monthly|\/\s?mo\b/i;
 
-export function readStoreDeals(parsed: unknown, hits: DealHit[], currency: string, now: Date): StoreDeal[] {
+/** عدّاد أسباب السقوط لسطر اللوج: أسماء أسباب وأرقام بس، من غير أي نص من البوست. */
+export type Why = Record<string, number>;
+export const tally = (why: Why | undefined, reason: string) => {
+  if (why) why[reason] = (why[reason] ?? 0) + 1;
+};
+
+export function readStoreDeals(parsed: unknown, hits: DealHit[], currency: string, now: Date, why?: Why): StoreDeal[] {
   const list = parsed && typeof parsed === "object" && Array.isArray((parsed as { deals?: unknown }).deals)
     ? (parsed as { deals: unknown[] }).deals
     : Array.isArray(parsed) ? parsed : [];
   const out: StoreDeal[] = [];
   const seen = new Set<string>();
+  if (list.length === 0) tally(why, "model_no_deals");
   for (const d of list) {
     if (!d || typeof d !== "object") continue;
     const r = d as Record<string, unknown>;
     const item = typeof r.item === "string" ? r.item.trim().replace(/\s+/g, " ") : "";
     const price = Number(r.price);
     const hit = hits[Number(r.source) - 1];
-    if (item.length < 2 || item.length > 80 || !Number.isFinite(price) || price <= 0 || price > 1_000_000) continue;
-    if (INSTALLMENT_NAME.test(item)) continue;
-    if (!hit || !/^https:\/\//.test(hit.url) || hit.url.length > 500) continue;
-    if (!sameCurrency(currency, typeof r.currency === "string" ? r.currency : "")) continue;
+    if (!Number.isFinite(price) || price <= 0 || price > 1_000_000) { tally(why, "no_price"); continue; }
+    if (item.length < 2 || item.length > 80) { tally(why, "bad_item"); continue; }
+    if (INSTALLMENT_NAME.test(item)) { tally(why, "installment"); continue; }
+    if (!hit || !/^https:\/\//.test(hit.url) || hit.url.length > 500) { tally(why, "no_link"); continue; }
+    if (!sameCurrency(currency, typeof r.currency === "string" ? r.currency : "")) { tally(why, "other_currency"); continue; }
     const before = Number(r.price_before);
     let validUntil: string | null = null;
     if (typeof r.valid_until === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.valid_until)) {
       const end = new Date(`${r.valid_until}T23:59:59Z`);
       const days = (end.getTime() - now.getTime()) / 86_400_000;
-      if (!Number.isFinite(days) || days <= 0) continue;
+      if (!Number.isFinite(days) || days <= 0) { tally(why, "expired"); continue; }
       if (days <= 60) validUntil = end.toISOString();
     }
     const evidence = { texts: [item, hit.title, hit.snippet], url: hit.url, published: hit.published, official: hit.official };
-    if (!acceptOffer({ ...evidence, validUntil }, now)) continue;
+    const refusal = offerRefusal({ ...evidence, validUntil }, now);
+    if (refusal) { tally(why, refusal); continue; }
     const key = item.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -293,12 +302,13 @@ export function flyerDealsPrompt(
 
 // ── يوتيوب (ZAD_PLAN ٤.١١): فيديو «عروض» المحل بيتقري بجيميناي، والعرض بيدخل zad_deals برابط الفيديو ──
 
-const arabicKey = (text: string) =>
-  text.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
-    .replace(/\s+/g, " ").trim().toLowerCase();
+// «_» مسافة (الهاشتاج «#عروض_FILE_MARKET» فيه اسم المحل)، ونقطة «İ» التركي بتتشال بعد الـtoLowerCase.
+export const arabicKey = (text: string) =>
+  text.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[\s_]+/g, " ").trim().toLowerCase().replace(/\u0307/g, "");
 
 /** فيديو عروض: «عروض»، «خصومات»، «تخفيضات»، «offers» في العنوان. */
-const OFFER_TITLE = /(عروض|عرض|خصومات|خصم|تخفيضات|تخفيض|اوكازيون|كود|كوبون|offers?|deals?|sale|promo|code|coupon|voucher)/i;
+const OFFER_TITLE = /(عروض|عرض|خصومات|خصم|تخفيضات|تخفيض|اوكازيون|كود|كوبون|offers?|deals?|sale|promo|code|coupon|voucher|indirim|İndirim|kampanya|f[ıiI]rsat)/i;
 
 /**
  * الفيديوهات اللي تستاهل تتقري لمحل: عنوانها فيه اسم المحل (اسم البحث، من غير «شركة … ستورز») وكلمة عرض. الأحدث
@@ -437,13 +447,17 @@ export function videoDealsPrompt(
  * نفسه ([ownAccount]) مش لازم تذكر اسمه — المحل هو اللي كاتبها، وكتير منها بالإنجليزي أو من غير اسم.
  */
 export function instagramDealPosts<T extends { caption: string; image_url: string | null }>(
-  posts: T[], store: string, max = 3, ownAccount = false,
+  posts: T[], store: string, max = 3, ownAccount = false, why?: Why,
 ): T[] {
   const name = arabicKey(searchStoreName(store));
   if (name.length < 2) return [];
   return posts.filter((p) => {
     const caption = arabicKey(p.caption);
-    return (ownAccount || caption.includes(name)) && OFFER_TITLE.test(caption) && (p.image_url !== null || caption.length >= 20);
+    const drop = !(ownAccount || caption.includes(name))
+      ? "no_store_name"
+      : !OFFER_TITLE.test(caption) ? "no_offer_word" : p.image_url === null && caption.length < 20 ? "nothing_to_read" : null;
+    if (drop) tally(why, drop);
+    return !drop;
   }).slice(0, max);
 }
 

@@ -23,6 +23,77 @@ const FADE_MS = 40;
 const MIN_TAIL_MS = 400;
 
 /**
+ * The samples of what Gemini returned. The 3.8 TTS models answer a plain generateContent with a
+ * whole WAV file, not the raw PCM the older ones sent: played as PCM, its header is a click and
+ * any chunk after «data» is noise at the end. Raw PCM goes through as it is.
+ */
+export function pcmFromAudio(bytes: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
+  if (bytes.byteLength < 12) return bytes;
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (v.getUint32(0) !== 0x52494646 || v.getUint32(8) !== 0x57415645) return bytes; // "RIFF" … "WAVE"
+  for (let pos = 12; pos + 8 <= bytes.byteLength;) {
+    const size = v.getUint32(pos + 4, true);
+    if (v.getUint32(pos) === 0x64617461) { // "data"
+      const length = Math.min(size, bytes.byteLength - pos - 8);
+      return bytes.slice(pos + 8, pos + 8 + length - (length % 2));
+    }
+    pos += 8 + size + (size % 2);
+  }
+  return bytes;
+}
+
+/** A trailing stretch with no voiced sound at least this long is noise, not a word. */
+const MIN_HISS_MS = 300;
+/** Sign changes per sample: white noise sits near 0.5, a voiced sound well under this. */
+const HISS_ZCR = 0.35;
+
+/**
+ * The clip without a hiss after its last pause, judged with no network: every loud frame after
+ * that pause crosses zero like noise. A word always has a vowel, so no word is ever cut.
+ */
+export function trimTrailingHiss(pcm: Uint8Array<ArrayBuffer>, sampleRate = TTS_SAMPLE_RATE): Uint8Array<ArrayBuffer> {
+  const samples = new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.byteLength / 2));
+  const frame = Math.max(1, Math.round((sampleRate * FRAME_MS) / 1000));
+  const rms: number[] = [];
+  for (let i = 0; i < samples.length; i += frame) rms.push(frameRms(samples, i, frame));
+  const quiet = quietLevel(rms);
+  const pauseFrames = Math.ceil(PAUSE_MS / FRAME_MS);
+  let loud = 0;
+  let run = 0;
+  for (let f = rms.length - 1; f >= 0; f--) {
+    if (rms[f] >= quiet) {
+      let crossings = 0;
+      const end = Math.min(samples.length, (f + 1) * frame);
+      for (let i = f * frame + 1; i < end; i++) if ((samples[i] >= 0) !== (samples[i - 1] >= 0)) crossings++;
+      if (crossings / (end - f * frame) < HISS_ZCR) return pcm; // a voiced sound: speech
+      loud++;
+      run = 0;
+    } else if (++run >= pauseFrames && loud * FRAME_MS >= MIN_HISS_MS) {
+      // Cut just after the pause began, so the last word keeps its own decay.
+      return fadedCut(samples, Math.min(samples.length, (f + Math.ceil(run / 2)) * frame), sampleRate);
+    }
+  }
+  return pcm;
+}
+
+/** Quiet = under a tenth of the loud frames' level (90th percentile), so it follows the voice. */
+function quietLevel(rms: readonly number[]): number {
+  const loud = [...rms].sort((a, b) => a - b)[Math.floor(rms.length * 0.9)] ?? 0;
+  return Math.max(150, loud * 0.1);
+}
+
+function fadedCut(samples: Int16Array, cutSample: number, sampleRate: number): Uint8Array<ArrayBuffer> {
+  const out = new Int16Array(cutSample);
+  out.set(samples.subarray(0, cutSample));
+  const fade = Math.min(cutSample, Math.round((sampleRate * FADE_MS) / 1000));
+  for (let i = 0; i < fade; i++) {
+    const idx = cutSample - fade + i;
+    out[idx] = Math.round(out[idx] * (1 - (i + 1) / fade));
+  }
+  return new Uint8Array(out.buffer);
+}
+
+/**
  * How long the text could take at a slow, emotional delivery (sighs and laughs included):
  * two words a second plus a second of breath. Generous on purpose — only a runaway goes past it.
  */
@@ -67,7 +138,8 @@ function frameRms(samples: Int16Array, start: number, length: number): number {
  * The clip, cut at the first pause after the text's expected length when it runs past
  * [runawayLimitSeconds]; untouched otherwise. With no pause to cut at, it ends at the limit.
  */
-export function trimRunawaySpeech(pcm: Uint8Array<ArrayBuffer>, text: string, sampleRate = TTS_SAMPLE_RATE): Uint8Array<ArrayBuffer> {
+export function trimRunawaySpeech(clip: Uint8Array<ArrayBuffer>, text: string, sampleRate = TTS_SAMPLE_RATE): Uint8Array<ArrayBuffer> {
+  const pcm = trimTrailingHiss(clip, sampleRate);
   const samples = new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.byteLength / 2));
   const seconds = samples.length / sampleRate;
   if (seconds <= tailCheckSeconds(text)) return pcm;
@@ -76,9 +148,7 @@ export function trimRunawaySpeech(pcm: Uint8Array<ArrayBuffer>, text: string, sa
   const frame = Math.max(1, Math.round((sampleRate * FRAME_MS) / 1000));
   const rms: number[] = [];
   for (let i = 0; i < samples.length; i += frame) rms.push(frameRms(samples, i, frame));
-  // Quiet = under a tenth of the loud frames' level (90th percentile), so it follows the voice.
-  const loud = [...rms].sort((a, b) => a - b)[Math.floor(rms.length * 0.9)] ?? 0;
-  const quiet = Math.max(150, loud * 0.1);
+  const quiet = quietLevel(rms);
   const pauseFrames = Math.ceil(PAUSE_MS / FRAME_MS);
   // Real speech is quicker than the generous estimate, so the search starts at half of it; a
   // pause that began just before counts from its own start.
@@ -101,14 +171,5 @@ export function trimRunawaySpeech(pcm: Uint8Array<ArrayBuffer>, text: string, sa
     if (cutFrame >= limitFrame || tailFrames * FRAME_MS < MIN_TAIL_MS) return pcm;
   }
   cutFrame = Math.min(cutFrame, limitFrame);
-  const cutSample = Math.min(samples.length, cutFrame * frame);
-
-  const out = new Int16Array(cutSample);
-  out.set(samples.subarray(0, cutSample));
-  const fade = Math.min(cutSample, Math.round((sampleRate * FADE_MS) / 1000));
-  for (let i = 0; i < fade; i++) {
-    const idx = cutSample - fade + i;
-    out[idx] = Math.round(out[idx] * (1 - (i + 1) / fade));
-  }
-  return new Uint8Array(out.buffer);
+  return fadedCut(samples, Math.min(samples.length, cutFrame * frame), sampleRate);
 }

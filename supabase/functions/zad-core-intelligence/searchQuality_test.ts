@@ -82,3 +82,11 @@ Deno.test("search operators are not words a result must contain (ZAD_PLAN 10.9, 
   // A plain question still filters.
   assert(!answersQuery("سعر الذهب اليوم في مصر عيار 21", { title: "حفل زفاف الأمير وليم", snippet: "" }));
 });
+
+Deno.test("a SHEIN pick search keeps English product pages on shein.com, and only shein.com", () => {
+  const hits = [
+    { title: "Bedding Set | SHEIN", url: "https://us.shein.com/Bedding-p-1.html", snippet: "" },
+    { title: "طقم مفارش سرير شي ان", url: "https://evil.example/shein.com/", snippet: "" },
+  ];
+  assertEquals(keepAnswering("طقم مفارش سرير SHEIN site:shein.com", hits), [hits[0]]);
+});

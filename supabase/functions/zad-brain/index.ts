@@ -261,7 +261,7 @@ import { knownLinkCheck } from "./knownLinks.ts";
 import { socialPickRows, weekTrendRows } from "./socialPicksStore.ts";
 import { videoAlive } from "./videoLinks.ts";
 import { dealCountry, dealsAtPlace, dealsHere, dealSource, linkCheck, nearbySource, type StoredDealRow } from "./tasteDeals.ts";
-import { dealPutPayload, findCustomerCities, type FlyerReadRow, flyerEntries, flyerReadOutcome, INSTAGRAM_STORES_PER_RUN, accountDayTargets, isInstagramHashtagDay, nextFlyer, searchedDeals, STORES_PER_RUN, TIKTOK_STORES_PER_RUN, YOUTUBE_STORES_PER_RUN } from "./storeDeals.ts";
+import { countRefusal, dealPutPayload, runWhy, findCustomerCities, type FlyerReadRow, flyerEntries, flyerReadOutcome, INSTAGRAM_STORES_PER_RUN, accountDayTargets, isInstagramHashtagDay, nextFlyer, searchedDeals, STORES_PER_RUN, TIKTOK_STORES_PER_RUN, YOUTUBE_STORES_PER_RUN } from "./storeDeals.ts";
 import { type DisputableNote, disputeAskBlock, disputeBlock, disputeMemoryFact, factUsedInReply, isMemoryDispute } from "./memoryDispute.ts";
 import { replyCadence, replyCadenceRule } from "./replyCadence.ts";
 import { DISMISS_MUTE_DAYS, engagementFrom, type InsightRow } from "./engagement.ts";
@@ -4613,10 +4613,15 @@ async function handleRequest(req: Request): Promise<Response> {
         const reply = await callCoreIntel("store_deals_tiktok", t, "deals_tiktok_run", 60_000);
         let put = 0;
         let refused = 0;
-        for (const deal of searchedDeals(reply)) {
+        const kept = searchedDeals(reply);
+        const why = runWhy(reply, kept.length);
+        for (const deal of kept) {
           const { data, error } = await sbDeals.rpc("zad_deal_put", { p: dealPutPayload(t, deal, "tiktok") });
           if (!error && (data as { ok?: boolean } | null)?.ok) put++;
-          else refused++;
+          else {
+            refused++;
+            countRefusal(why, data, error);
+          }
         }
         const codeRows = dealCodeRows(t, reply?.codes, "tiktok");
         if (codeRows.length) {
@@ -4629,7 +4634,7 @@ async function handleRequest(req: Request): Promise<Response> {
           const { error: pickErr } = await sbDeals.from("zad_social_picks").upsert(pickRows, { onConflict: "source_url" });
           if (pickErr) console.error("[deals_tiktok_run] picks failed:", pickErr.message);
         }
-        stores.push({ country: t.country, store: t.store, ok: reply?.ok ?? false, hits: reply?.hits ?? 0, videos: reply?.videos ?? 0, read: reply?.read ?? 0, put, refused, codes: codeRows.length, picks: pickRows.length, search: reply?.search ?? null, reason: reply?.reason ?? null });
+        stores.push({ country: t.country, store: t.store, ok: reply?.ok ?? false, hits: reply?.hits ?? 0, videos: reply?.videos ?? 0, read: reply?.read ?? 0, put, refused, why, codes: codeRows.length, picks: pickRows.length, search: reply?.search ?? null, reason: reply?.reason ?? null });
         // A store looked up — even with nothing found — waits for its next turn instead of being searched again now.
         if (reply?.ok) {
           const { error: logErr } = await sbDeals.from("zad_deal_search_log").insert({
@@ -4680,10 +4685,15 @@ async function handleRequest(req: Request): Promise<Response> {
         }
         let put = 0;
         let refused = 0;
-        for (const deal of searchedDeals(reply)) {
+        const kept = searchedDeals(reply);
+        const why = runWhy(reply, kept.length);
+        for (const deal of kept) {
           const { data, error } = await sbDeals.rpc("zad_deal_put", { p: dealPutPayload(t, deal, "instagram") });
           if (!error && (data as { ok?: boolean } | null)?.ok) put++;
-          else refused++;
+          else {
+            refused++;
+            countRefusal(why, data, error);
+          }
         }
         // ٤.٢٢: أكواد الخصم (تطبيقات التوصيل مالهاش صنف وسعر). نفس الكود لنفس المحل بيتحدّث مش بيتكرر.
         const codeRows = dealCodeRows(t, reply?.codes, "instagram");
@@ -4697,7 +4707,7 @@ async function handleRequest(req: Request): Promise<Response> {
           const { error: pickErr } = await sbDeals.from("zad_social_picks").upsert(pickRows, { onConflict: "source_url" });
           if (pickErr) console.error("[deals_instagram_run] picks failed:", pickErr.message);
         }
-        stores.push({ country: t.country, store: t.store, ok: reply?.ok ?? false, posts: reply?.posts ?? 0, read: reply?.read ?? 0, put, refused, codes: codeRows.length, picks: pickRows.length, reason: reply?.reason ?? null });
+        stores.push({ country: t.country, store: t.store, ok: reply?.ok ?? false, posts: reply?.posts ?? 0, read: reply?.read ?? 0, via: reply?.via ?? null, put, refused, why, codes: codeRows.length, picks: pickRows.length, reason: reply?.reason ?? null });
         // A hashtag that answered — even with no posts — has spent its slot this week: logged so it is not asked again.
         if (reply?.ok) {
           const { error: logErr } = await sbDeals.from("zad_deal_search_log").insert({

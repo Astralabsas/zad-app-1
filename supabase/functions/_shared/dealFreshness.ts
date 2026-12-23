@@ -79,15 +79,22 @@ export interface OfferEvidence {
   official?: boolean;
 }
 
+export type OfferRefusal = "old_year" | "old_post" | "expired" | "no_end_date";
+
+/** ليه العرض مرفوض، أو null لو ينفع. */
+export function offerRefusal(e: OfferEvidence, now: Date): OfferRefusal | null {
+  const year = now.getUTCFullYear();
+  if ((e.texts ?? []).some((t) => t && namesOldYear(t, year))) return "old_year";
+  if (!e.official && e.url && namesOldYear(pathOf(e.url), year)) return "old_year";
+  const published = e.published ? Date.parse(e.published) : NaN;
+  if (now.getTime() - published > MAX_PUBLISHED_AGE_DAYS * 86_400_000) return "old_post";
+  if (e.validUntil) return e.validUntil.slice(0, 10) >= now.toISOString().slice(0, 10) ? null : "expired";
+  return e.official === true || isTrustedDealUrl(e.url) ? null : "no_end_date";
+}
+
 /** العرض ينفع يتعرض على عميل؟ */
 export function acceptOffer(e: OfferEvidence, now: Date): boolean {
-  const year = now.getUTCFullYear();
-  if ((e.texts ?? []).some((t) => t && namesOldYear(t, year))) return false;
-  if (!e.official && e.url && namesOldYear(pathOf(e.url), year)) return false;
-  const published = e.published ? Date.parse(e.published) : NaN;
-  if (now.getTime() - published > MAX_PUBLISHED_AGE_DAYS * 86_400_000) return false;
-  if (e.validUntil) return e.validUntil.slice(0, 10) >= now.toISOString().slice(0, 10);
-  return e.official === true || isTrustedDealUrl(e.url);
+  return offerRefusal(e, now) === null;
 }
 
 /** صف zad_deals وقت القراية — الصفوف المتخزّنة قبل البوابة بتتفلتر هنا. */

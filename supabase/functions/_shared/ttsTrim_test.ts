@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { expectedSpeechSeconds, runawayLimitSeconds, tailCheckSeconds, tailSearchFromSeconds, trimRunawaySpeech, TTS_SAMPLE_RATE } from "./ttsTrim.ts";
+import { expectedSpeechSeconds, runawayLimitSeconds, tailCheckSeconds, tailSearchFromSeconds, trimRunawaySpeech, TTS_SAMPLE_RATE, pcmFromAudio, trimTrailingHiss } from "./ttsTrim.ts";
 
 const SR = TTS_SAMPLE_RATE;
 
@@ -88,4 +88,55 @@ Deno.test("the comma's pause in a slow short line is not taken for the end", () 
 Deno.test("a slow short line ending in silence keeps its silence (no words after it)", () => {
   const pcm = clip([[2.6, true], [1.4, false]]);
   assertEquals(trimRunawaySpeech(pcm, SHORT), pcm);
+});
+
+function wav(pcm: Uint8Array, after: Uint8Array = new Uint8Array(0)): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(44 + pcm.byteLength + after.byteLength);
+  const v = new DataView(out.buffer);
+  v.setUint32(0, 0x52494646); // RIFF
+  v.setUint32(4, out.byteLength - 8, true);
+  v.setUint32(8, 0x57415645); // WAVE
+  v.setUint32(12, 0x666d7420); // "fmt "
+  v.setUint32(16, 16, true);
+  v.setUint32(36, 0x64617461); // data
+  v.setUint32(40, pcm.byteLength, true);
+  out.set(pcm, 44);
+  out.set(after, 44 + pcm.byteLength);
+  return out;
+}
+
+Deno.test("a WAV answer gives its samples only: no header, nothing after data; raw PCM is left alone", () => {
+  const pcm = new Uint8Array([1, 2, 3, 4, 5, 6]);
+  assertEquals(pcmFromAudio(wav(pcm, new Uint8Array([9, 9, 9, 9, 9, 9, 9, 9]))), pcm);
+  assertEquals(pcmFromAudio(pcm), pcm);
+});
+
+/** Seconds of a voiced tone (220 Hz), silence, or white-noise hiss. */
+function sounds(...parts: Array<["voice" | "silence" | "hiss", number]>): Uint8Array<ArrayBuffer> {
+  const out: number[] = [];
+  let seed = 1;
+  for (const [kind, seconds] of parts) {
+    for (let i = 0; i < Math.round(seconds * TTS_SAMPLE_RATE); i++) {
+      seed = (seed * 16807) % 2147483647;
+      out.push(
+        kind === "voice" ? Math.round(8000 * Math.sin((2 * Math.PI * 220 * i) / TTS_SAMPLE_RATE)) : kind === "hiss" ? (seed % 6000) - 3000 : 0,
+      );
+    }
+  }
+  return new Uint8Array(new Int16Array(out).buffer);
+}
+const lengthOf = (pcm: Uint8Array) => pcm.byteLength / 2 / TTS_SAMPLE_RATE;
+
+Deno.test("a hiss after the last pause is cut without asking anyone", () => {
+  const out = trimTrailingHiss(sounds(["voice", 2], ["silence", 0.5], ["hiss", 1]));
+  assert(lengthOf(out) >= 2 && lengthOf(out) <= 2.5, String(lengthOf(out)));
+});
+
+Deno.test("voice after a pause, a hiss with no pause, and a short «s» are all kept", () => {
+  for (const c of [
+    sounds(["voice", 2], ["silence", 0.5], ["voice", 1]),
+    sounds(["voice", 2], ["silence", 0.5], ["hiss", 0.3], ["voice", 0.3], ["hiss", 0.4]),
+    sounds(["voice", 2], ["hiss", 1]),
+    sounds(["voice", 2], ["silence", 0.5], ["hiss", 0.2]),
+  ]) assertEquals(trimTrailingHiss(c), c);
 });

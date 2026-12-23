@@ -21,7 +21,9 @@ import { addressingBlock } from "../_shared/customerProfile.ts";
 import { pipelineHealth, ttsHealth } from "./pipelineHealth.ts";
 import { modelQuotaProbe } from "./modelProbe.ts";
 import { lookupDishImage, type DishImageRow } from "./dishImage.ts";
-import { foodFallbackUrl, knownItemTerm, looksLikeFoodAlt, toFoodSearchTerm } from "./foodImageQuery.ts";
+import { knownItemTerm, looksLikeFoodAlt } from "./foodImageQuery.ts";
+import { mealImage } from "./mealImage.ts";
+import { pexelsStandIn } from "./standInPhoto.ts";
 import { DEFAULT_TEXT_MODEL, escalateOnBadJson, escalationModel } from "./textRouting.ts";
 import { stageTimer, timingLogLine } from "../_shared/stageTiming.ts";
 import { pgVoiceChainStore } from "../_shared/voiceChain.ts";
@@ -78,14 +80,14 @@ import {
 } from "./pharmacyRadar.ts";
 import { dealRelevance, loadAffinity, rankByRelevance } from "../_shared/dealRelevance.ts";
 import { acceptOffer, acceptStoredDeal } from "../_shared/dealFreshness.ts";
-import { cseCaps, type SearchPurpose, takeCse } from "./cseBudget.ts";
+import { CSE_CONFIG_REST_MS, cseCaps, cseErrorReason, type SearchPurpose, takeCse } from "./cseBudget.ts";
 import { DEAL_SEARCH_CACHE_MS, dealSearchCacheKey, refused, SOURCE_REST_MS, withoutResting } from "./sourcePool.ts";
 import { tiktokDealHits, tiktokDealsPrompt, tiktokQuery, withPriceFromPercent } from "./tiktokDeals.ts";
 import { isFreshPick, PICK_MIN_LIKES, readSocialPick, type SocialPick, tiktokPostedAt } from "./socialPicks.ts";
 import { readWeekTrends, TREND_HITS_MAX, weekTrendHits, weekTrendsPrompt, weekTrendsQuery, youtubeTrendHits, youtubeTrendsQuery } from "./weekTrends.ts";
 import { brochureEntries, imageEntries, MAX_FLYERS_PER_SITE, OFFICIAL_FLYER_SITES, OFFICIAL_FLYER_UA, officialFlyerDeals, officialFlyerPrompt, robotsAllows, siteForPdf } from "./officialFlyers.ts";
 import { apifyTokens, flyerLinkSample, renderPageWithApify } from "./apifyPool.ts";
-import { fillMarketCurrency, dealQuery, dealsFromHitsPrompt, dealSearchItems, readDeals, readReverseCity, readStoreDeals, reverseCityUrl, sameCurrency, cleanCity, searchStoreName, storeDealsPrompt, storeDealsQuery, videoDealsPrompt, youtubeDealVideos, instagramDealPosts, postDealsPrompt, flyerDealsPrompt, readDealCodes, type DealCode } from "./liveDeals.ts";
+import { fillMarketCurrency, dealQuery, dealsFromHitsPrompt, dealSearchItems, readDeals, readReverseCity, readStoreDeals, tally, type Why, reverseCityUrl, sameCurrency, cleanCity, searchStoreName, storeDealsPrompt, storeDealsQuery, videoDealsPrompt, youtubeDealVideos, instagramDealPosts, postDealsPrompt, flyerDealsPrompt, readDealCodes, type DealCode } from "./liveDeals.ts";
 import { fuelPricePrompt, fuelPriceQuery, readFuelPrice } from "./fuelPrice.ts";
 import {
   exchangeLongLivedToken, instagramAccountPosts, instagramHandles, instagramHashtagPosts, metaAppKeys, MIN_STORE_FOLLOWERS, instagramProbe, instagramTokenInfo, storeHashtag, tokenDaysLeft, tokenNeedsRefresh,
@@ -304,80 +306,8 @@ export function normalizePharmacyCategory(raw: unknown): string {
 const PEXELS_API_KEY = Deno.env.get("PEXELS_API_KEY") || "";
 const UNSPLASH_ACCESS_KEY = Deno.env.get("UNSPLASH_ACCESS_KEY") || "";
 
-/** مفتاح الكاش اتغيّر مع مزوّد الصور: الروابط المخزّنة من Unsplash لسه صالحة بس بتبقى
- * لصور تانية خالص، ومفيش سبب نورّثها لمزوّد جديد. `meal_image_v2:` بيخلي الكاش القديم
- * يموت لوحده بالـ TTL بدل ما يحتاج مسح يدوي. */
-async function lookupMealImage(keyword: string): Promise<{ thumb: string; regular: string } | null> {
-  const q = keyword.trim().toLowerCase();
-  if (!q) return null;
-  // No key configured is not "no picture" any more — a generic food photo beats a card
-  // that renders an empty box with a cutlery icon on it.
-  if (!PEXELS_API_KEY) {
-    const url = foodFallbackUrl(q);
-    return { thumb: url, regular: url };
-  }
-
-  // Cache on the raw term but search on the normalized one: "مطبخ" and "مطبخ " should
-  // share an entry, while what actually reaches Pexels is "home cooked meal food".
-  const searchTerm = toFoodSearchTerm(q);
-  const cacheKey = "meal_image_v3:" + q;
-  const cached = await getCachedAiResponse(cacheKey);
-  if (cached && typeof (cached as Record<string, unknown>).regular === "string") {
-    return cached as { thumb: string; regular: string };
-  }
-  if (!searchTerm) {
-    const url = foodFallbackUrl(q);
-    return { thumb: url, regular: url };
-  }
-
-  try {
-    const url = "https://api.pexels.com/v1/search?per_page=8&orientation=landscape&query=" +
-      encodeURIComponent(searchTerm);
-    const resp = await fetch(url, {
-      headers: { "Authorization": PEXELS_API_KEY },
-      signal: AbortSignal.timeout(6000),
-    });
-    if (!resp.ok) {
-      console.warn(`[CoreIntel] pexels ${resp.status} for "${q}"`);
-      return null;
-    }
-    const data = await resp.json();
-    // Was `photos[0]`, whatever it happened to be. Pexels never answers "nothing" — it
-    // answers with the closest thing it has, which is how "مطبخ" produced an empty
-    // kitchen and "لبن ومية" produced a lake. Walk the results and take the first one
-    // whose own alt text does not say it is something else.
-    const photos: Array<Record<string, any>> = Array.isArray(data?.photos) ? data.photos : [];
-    let regular: string | undefined;
-    let src: Record<string, any> | undefined;
-    for (const photo of photos) {
-      const candidateSrc = photo?.src;
-      const candidate = candidateSrc?.landscape ?? candidateSrc?.large ?? candidateSrc?.original;
-      if (!candidate) continue;
-      if (looksLikeFoodAlt(photo?.alt)) {
-        regular = String(candidate);
-        src = candidateSrc;
-        break;
-      }
-    }
-    if (!regular) {
-      console.warn(`[CoreIntel] pexels had ${photos.length} results for "${searchTerm}", none read as food`);
-      const fallback = foodFallbackUrl(q);
-      const out = { thumb: fallback, regular: fallback };
-      await setCachedAiResponse(cacheKey, "meal_image", out);
-      return out;
-    }
-    const out = {
-      thumb: String(src?.tiny ?? src?.small ?? src?.medium ?? regular),
-      regular,
-    };
-    await setCachedAiResponse(cacheKey, "meal_image", out);
-    return out;
-  } catch (e) {
-    console.warn(`[CoreIntel] pexels lookup failed for "${q}":`, (e as Error).message);
-    const fallback = foodFallbackUrl(q);
-    return { thumb: fallback, regular: fallback };
-  }
-}
+const lookupMealImage = (keyword: string) =>
+  mealImage(keyword, { apiKey: PEXELS_API_KEY, cacheGet: getCachedAiResponse, cacheSet: setCachedAiResponse });
 
 const ITEM_IMAGE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -1808,7 +1738,10 @@ async function keyedSearchSnippets(query: string, maxResults: number, purpose: S
   const googleKey = Deno.env.get("GOOGLE_SEARCH_API_KEY") ?? Deno.env.get("GOOGLE_CSE_KEY");
   const googleCx = Deno.env.get("GOOGLE_SEARCH_CX") ?? Deno.env.get("GOOGLE_CSE_ID");
   // حصة CSE متقسّمة (١٠.٩): العروض ماتاخدش أكتر من نصيبها، فالوصفات (تيك توك) والشات يفضلّهم رصيد.
-  const budget = googleKey && googleCx ? await takeCse((fn, args) => supabase.rpc(fn, args), purpose, cseCaps((n) => Deno.env.get(n))) : null;
+  // 400 = المفتاح أو رقم المحرك نفسه مرفوض: مستريح، فمفيش نداء ولا خصم من الحصة.
+  const cseOff = !!(googleKey && googleCx) && (await restingSources()).has("google_cse");
+  if (cseOff) lastWebSearchAttempts.push("google_cse:off after 400");
+  const budget = !cseOff && googleKey && googleCx ? await takeCse((fn, args) => supabase.rpc(fn, args), purpose, cseCaps((n) => Deno.env.get(n))) : null;
   if (budget?.note) lastWebSearchAttempts.push(`google_cse:${budget.note}`);
   if (googleKey && googleCx && budget?.ok) {
     try {
@@ -1824,8 +1757,15 @@ async function keyedSearchSnippets(query: string, maxResults: number, purpose: S
         if (hits.length > 0) return hits.slice(0, maxResults);
       } else {
         // الحالة بس — الرد ممكن يحمل المفتاح في رسالة الخطأ.
-        lastWebSearchAttempts.push(`google_cse:${res.status}`);
-        await res.body?.cancel();
+        if (res.status === 400) {
+          const reason = cseErrorReason(await res.json().catch(() => null), [googleKey, googleCx]);
+          lastWebSearchAttempts.push(`google_cse:400 ${reason}`);
+          console.error(`[search] google_cse refused (400 ${reason}) — off for 24h. Check secrets GOOGLE_SEARCH_API_KEY (or GOOGLE_CSE_KEY) and GOOGLE_SEARCH_CX (or GOOGLE_CSE_ID)`);
+          await restSource("google_cse", `400 ${reason}`, CSE_CONFIG_REST_MS);
+        } else {
+          lastWebSearchAttempts.push(`google_cse:${res.status}`);
+          await res.body?.cancel();
+        }
       }
     } catch (e) {
       lastWebSearchAttempts.push(`google_cse:threw ${String((e as Error)?.message ?? e).slice(0, 50)}`);
@@ -1969,10 +1909,10 @@ async function restingSources(): Promise<Set<string>> {
   }
   return restRead.names;
 }
-async function restSource(name: string, reason: string): Promise<void> {
+async function restSource(name: string, reason: string, ms = SOURCE_REST_MS): Promise<void> {
   restRead.names.add(name);
   const { error } = await supabase.from("zad_search_source_rest")
-    .upsert({ source: name, until: new Date(Date.now() + SOURCE_REST_MS).toISOString(), reason: reason.slice(0, 80) });
+    .upsert({ source: name, until: new Date(Date.now() + ms).toISOString(), reason: reason.slice(0, 80) });
   if (error) console.warn("[search] source rest not saved:", error.message);
 }
 
@@ -2362,7 +2302,16 @@ async function handle(req: Request): Promise<Response> {
       if (!GEMINI_API_KEY && !AZURE_SPEECH) return jsonResponse({ error: "voice provider unavailable" }, 503);
       // لهجة الصوت من بلد الحساب، وصوت زاد من اختيار العميل في «ملفي» (20261004090000) — الاتنين من
       // السيرفر، وبيتقروا مع بعض (`_shared/voiceAccount.ts`).
-      const voiceAccount = await loadVoiceAccount(supabase, caller.user.id);
+      // بوابة الإعلان مابتحتاجش الحساب، فبتتقرا معاه مش بعده (كل جملة من الرد بتدفع الرحلة دي).
+      const ttsMoment = typeof (payload as { moment?: unknown } | null)?.moment === "string"
+        ? (payload as { moment: string }).moment
+        : undefined;
+      const [voiceAccount, ttsAdGate] = await Promise.all([
+        loadVoiceAccount(supabase, caller.user.id),
+        PAID_TIER
+          ? loadUserAdGate(supabase, caller.user.id, { feature: ttsMoment, text: voiceRequest.text }, "google_tts_paid")
+          : null,
+      ]);
       voiceRequest.country = voiceAccount.country;
       voiceRequest.voice = voiceAccount.voice;
       voiceRequest.voiceId = voiceNameFor(voiceRequest.voice);
@@ -2378,23 +2327,15 @@ async function handle(req: Request): Promise<Response> {
       // رد الشات كمان على Gemini الأول (طلب المالك ٢٠٢٦-١٠-٢٧: «بشري بشهقات ونبرات ومشاعر»).
       // سلمى (Azure) كانت الأول من ٢٠٢٦-١٠-٠١ — صوت واحد ثابت بس من غير أي مشاعر، فالمساعد كله
       // كان بيتقال محايد. دلوقتي Azure احتياطي بس لما كوتة Gemini تخلص.
-      const ttsMoment = typeof (payload as { moment?: unknown } | null)?.moment === "string"
-        ? (payload as { moment: string }).moment
-        : undefined;
       const ttsBudgetGuard = PAID_TIER
         ? {
           store: pgBudgetStore(supabase),
-          adGate: await loadUserAdGate(
-            supabase,
-            caller.user.id,
-            { feature: ttsMoment, text: voiceRequest.text },
-            "google_tts_paid",
-          ),
+          adGate: ttsAdGate,
           costUsd: estimateTtsCostUsd(voiceRequest.text.length),
         }
         : null;
       const upstream = await requestVoiceWithFallback(
-        voiceRequest, GEMINI_KEYS, AZURE_SPEECH, fetch, extractDialectHint(payload), false, FREE_AFTER_PAID_KEYS, pgVoiceChainStore(supabase), Deno.env.get("GROQ_API_KEY") ?? "", ttsBudgetGuard,
+        voiceRequest, GEMINI_KEYS, AZURE_SPEECH, fetch, extractDialectHint(payload), false, FREE_AFTER_PAID_KEYS, pgVoiceChainStore(supabase), GROQ_KEYS, ttsBudgetGuard,
       );
       ttsClock.stage("tts_first_byte");
       console.log(timingLogLine("zad-core-intelligence", "voice_synthesize", ttsClock.done(), {
@@ -2449,7 +2390,8 @@ async function handle(req: Request): Promise<Response> {
     const personTag = personPrefix ? (await payloadFingerprint(null, "person", personPrefix)).slice(-12) : "";
 
     let profile = null;
-    if (user_id) {
+    // zad-brain's jobs send a job name ("social_recipes_run") as user_id: not a uuid, and a 400 on every call.
+    if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(user_id))) {
       const { data } = await supabase.from("user_behavior_profile").select("*").eq("user_id", user_id).maybeSingle();
       profile = data;
     }
@@ -3512,7 +3454,7 @@ async function handle(req: Request): Promise<Response> {
 
       case "unsplash_image": {
         const q = String(payload?.query ?? payload?.title ?? "").trim();
-        const url = q ? await lookupUnsplashImage(q) : null;
+        const url = q ? await lookupUnsplashImage(q) ?? await pexelsStandIn(q, PEXELS_API_KEY) : null;
         return jsonResponse({ ok: !!url, url });
       }
 
@@ -3816,10 +3758,11 @@ async function handle(req: Request): Promise<Response> {
         } else {
           const searched = await cachedDealSearch(handle ? recipeAccountQuery(handle) : recipeTopicQuery(topic, marketOf(countryCode).name), 10, countryCode ?? undefined, "recipes");
           found = searched.length;
-          hits = socialVideoHits(searched, handle, known, handle ? null : countryCode, 3);
+          const why: Why = {};
+          hits = socialVideoHits(searched, handle, known, handle ? null : countryCode, 3, why);
           // Why TikTok came back empty, per source (statuses and counts only, never the key): «search: none» alone
           // hid the cause for days (ZAD_PLAN 10.9).
-          if (hits.length === 0) console.log(`[social_recipes_scan] tiktok empty ${handle ? `@${handle}` : `${countryCode}:${topic}`} found=${found} search=${lastWebSearchSource} attempts=${JSON.stringify(lastWebSearchAttempts.slice(0, 14))}`);
+          if (hits.length === 0) console.log(`[social_recipes_scan] tiktok empty ${handle ? `@${handle}` : `${countryCode}:${topic}`} found=${found} why=${JSON.stringify(why)} search=${lastWebSearchSource} attempts=${JSON.stringify(lastWebSearchAttempts.slice(0, 14))}`);
         }
         const today = new Date().toISOString().slice(0, 10);
         const videos: SocialVideo[] = [];
@@ -3845,7 +3788,8 @@ async function handle(req: Request): Promise<Response> {
           .then((r) => r, () => ({ data: null }));
         const found = await cachedDealSearch(tiktokQuery(store, market.name, city, (seedRow as { kind?: string } | null)?.kind), 10, country, "deals");
         if (found.length === 0) console.log(`[store_deals_tiktok] empty ${country}:${store} search=${lastWebSearchSource} attempts=${JSON.stringify(lastWebSearchAttempts.slice(0, 14))}`);
-        const videos = tiktokDealHits(found, store, country, 3);
+        const why: Why = {};
+        const videos = tiktokDealHits(found, store, country, 3, why);
         const today = new Date().toISOString().slice(0, 10);
         const deals: ReturnType<typeof readStoreDeals> = [];
         const codes: DealCode[] = [];
@@ -3856,18 +3800,19 @@ async function handle(req: Request): Promise<Response> {
           const answer = await readPublicDeals({
             systemPrompt: system, content: user, maxTokens: 1200, timeoutMs: 25_000, deadline: Date.now() + 30_000, groqText: user,
           });
-          if (!answer.ok || !answer.content) continue;
+          if (!answer.ok || !answer.content) { tally(why, "model_failed"); continue; }
           read++;
           const raw = (() => { try { return JSON.parse(answer.content!); } catch { return null; } })();
+          if (raw === null) tally(why, "bad_json");
           const parsed = fillMarketCurrency(withPriceFromPercent(raw), currency);
-          deals.push(...readStoreDeals(parsed, [{ ...hit, published: tiktokPostedAt(hit.url) ?? undefined }], currency, new Date()));
+          deals.push(...readStoreDeals(parsed, [{ ...hit, published: tiktokPostedAt(hit.url) ?? undefined }], currency, new Date(), why));
           codes.push(...readDealCodes(parsed, hit.url, new Date()));
           // From the video's own id: a pick older than two weeks is no longer a trend.
           const pick = readSocialPick(raw, hit.url, tiktokPostedAt(hit.url));
           if (pick && isFreshPick(pick.posted_at)) picks.push(pick);
         }
         return jsonResponse({
-          ok: true, deals, codes, picks, hits: found.length, videos: videos.length, read, source: "tiktok", search: lastWebSearchSource,
+          ok: true, deals, codes, picks, hits: found.length, videos: videos.length, read, why, source: "tiktok", search: lastWebSearchSource,
         });
       }
 
@@ -3922,7 +3867,8 @@ async function handle(req: Request): Promise<Response> {
         const tag = storeHashtag(searchStoreName(store));
         const found = own?.ok ? own : await instagramHashtagPosts(igToken, igAccount, tag, { days: 10, max: 15 });
         if (!found.ok) return jsonResponse({ ok: false, reason: found.reason ?? `instagram_${found.status}` });
-        const posts = instagramDealPosts(found.items, store, 3, via === "account");
+        const why: Why = {};
+        const posts = instagramDealPosts(found.items, store, 3, via === "account", why);
         const today = new Date().toISOString().slice(0, 10);
         const deals: ReturnType<typeof readStoreDeals> = [];
         const codes: DealCode[] = [];
@@ -3937,10 +3883,11 @@ async function handle(req: Request): Promise<Response> {
             systemPrompt: system, content, maxTokens: 1500, timeoutMs: 30_000, deadline: Date.now() + 35_000,
             groqText: post.caption.trim().length >= 20 ? user : undefined,
           });
-          if (!answer.ok || !answer.content) continue;
+          if (!answer.ok || !answer.content) { tally(why, "model_failed"); continue; }
           read++;
           const parsed = fillMarketCurrency((() => { try { return JSON.parse(answer.content!); } catch { return null; } })(), currency);
-          const postDeals = readStoreDeals(parsed, [{ title: post.caption.slice(0, 120), url: post.permalink, snippet: "", published: post.timestamp ?? undefined, official: via === "account" }], currency, new Date());
+          if (parsed === null) tally(why, "bad_json");
+          const postDeals = readStoreDeals(parsed, [{ title: post.caption.slice(0, 120), url: post.permalink, snippet: "", published: post.timestamp ?? undefined, official: via === "account" }], currency, new Date(), why);
           const postCodes = readDealCodes(parsed, post.permalink, new Date());
           const pick = readSocialPick(parsed, post.permalink, post.timestamp, post.likes);
           // The store's own account was vetted for followers; a hashtag post needs its own likes.
@@ -3951,7 +3898,7 @@ async function handle(req: Request): Promise<Response> {
           codes.push(...postCodes);
         }
         return jsonResponse({
-          ok: true, deals, codes, picks, hits: found.items.length, posts: posts.length, read, source: "instagram", via,
+          ok: true, deals, codes, picks, hits: found.items.length, posts: posts.length, read, why, source: "instagram", via,
           ...(via === "account" ? { account: handle } : { tag }),
         });
       }
