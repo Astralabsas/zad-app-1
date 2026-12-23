@@ -13401,7 +13401,7 @@ class ZadL10nEn extends ZadL10n {
   String get psSayMedicineTitle => 'Say the medicine\'s name';
 
   @override
-  String get psSayMedicineDesc => 'At dose time the phone says the name aloud. Off, it only says «Medicine time».';
+  String get psSayMedicineDesc => 'At dose time the phone says the name aloud. Off, it only says that it is medicine time.';
 
   @override
   String get psLowStockTitle => 'Low stock alerts';
@@ -19280,7 +19280,7 @@ class ZadL10nEn extends ZadL10n {
   String get remDoseTitle => 'Medicine time';
 
   @override
-  String get remDoseSpeech => 'Medicine time';
+  String get remDoseSpeech => 'It\'s time for your medicine. Take it now, and take care.';
 
   @override
   String remDoseSpeechNamed(String medicine) {

@@ -17367,7 +17367,7 @@
     }
   },
   "remDoseTitle": "موعد الدواء",
-  "remDoseSpeech": "معاد الدوا",
+  "remDoseSpeech": "معاد الدوا جه. خده دلوقتي وطمّني عليك.",
   "remDoseSpeechNamed": "معاد دوا {medicine}",
   "@remDoseSpeechNamed": {
     "placeholders": {

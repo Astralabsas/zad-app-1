@@ -26,6 +26,7 @@ class SpokenAlert {
     required this.zone,
     required this.text,
     required this.language,
+    this.clip,
   });
 
   /// Stable within its group.
@@ -49,6 +50,10 @@ class SpokenAlert {
   /// The app's locale name (`ar`, `ar_SA`, `en`, `tr`).
   final String language;
 
+  /// A recorded clip saying [text] (`res/raw`), played instead of the phone's
+  /// voice when the app ships it. Null when no recording can say it.
+  final String? clip;
+
   /// As the channel takes it.
   Map<String, Object> toMap() => <String, Object>{
     'id': id,
@@ -58,6 +63,7 @@ class SpokenAlert {
     'zone': zone,
     'text': text,
     'language': language,
+    'clip': ?clip,
   };
 }
 

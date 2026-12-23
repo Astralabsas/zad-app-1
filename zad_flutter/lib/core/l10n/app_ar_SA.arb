@@ -1,6 +1,6 @@
 {
   "errandHeadroomOver": "المبلغ هذا أكثر من المتاح بـ{over} {currency}",
-  "remDoseSpeech": "وقت الدوا",
+  "remDoseSpeech": "حان وقت الدواء. خذه الحين وطمّني عليك.",
   "remDoseSpeechNamed": "وقت دوا {medicine}",
   "@@locale": "ar_SA",
   "purchaseOtherAccount": "فيه عملية شراء من Google Play تمت من حساب زاد ثاني. ادخل بالحساب اللي دفعت منه عشان تتفعّل.",

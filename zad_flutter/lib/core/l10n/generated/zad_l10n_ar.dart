@@ -19164,7 +19164,7 @@ class ZadL10nAr extends ZadL10n {
   String get remDoseTitle => 'موعد الدواء';
 
   @override
-  String get remDoseSpeech => 'معاد الدوا';
+  String get remDoseSpeech => 'معاد الدوا جه. خده دلوقتي وطمّني عليك.';
 
   @override
   String remDoseSpeechNamed(String medicine) {
@@ -29522,6 +29522,14 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String apptClashWarning(String names) {
     return 'بنفس الوقت تقريباً عندك $names — تقدر تحفظ أو تغيّر الوقت.';
+  }
+
+  @override
+  String get remDoseSpeech => 'حان وقت الدواء. خذه الحين وطمّني عليك.';
+
+  @override
+  String remDoseSpeechNamed(String medicine) {
+    return 'وقت دوا $medicine';
   }
 
   @override

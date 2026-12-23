@@ -25,6 +25,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart' show lookupZadL10n;
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
@@ -222,9 +223,19 @@ bool inQuietHours(int minute, {required int bed, required int wake}) =>
     ? minute >= bed && minute < wake
     : minute >= bed || minute < wake;
 
+/// The markets whose Arabic clips are the Saudi ones.
+const Set<String> _gulfMarkets = <String>{'SA', 'AE', 'KW', 'QA', 'BH', 'OM'};
+
+/// Which recording of a fixed sentence fits: `eg`, `sa`, `en` or `tr`.
+String speechClipLanguage(String localeName, String? country) {
+  if (!localeName.startsWith('ar')) return localeName.split('_').first;
+  return localeName == 'ar_SA' || _gulfMarkets.contains(country) ? 'sa' : 'eg';
+}
+
 /// What is said when the doses ring: one sentence a time of day, none for a
 /// time inside the sleep hours (the ring is untouched either way). Without
-/// [sayName] it names neither the medicine nor whose it is.
+/// [sayName] it names neither the medicine nor whose it is, and a recorded
+/// clip of the same words may say it; a name only the phone's voice can say.
 List<SpokenAlert> doseSpeech(
   Iterable<Medicine> medicines, {
   required ZadL10n l10n,
@@ -232,7 +243,12 @@ List<SpokenAlert> doseSpeech(
   required int bed,
   required int wake,
   required bool sayName,
+  String? country,
 }) {
+  final voice = speechClipLanguage(l10n.localeName, country);
+  // A Gulf account on the Egyptian wording hears the Saudi clip, so the
+  // phone's voice says the Saudi words too.
+  final fixed = voice == 'sa' ? lookupZadL10n(kSaudiArabic) : l10n;
   final slots = <int, List<(int, Medicine)>>{};
   for (final m in medicinesToRemind(medicines.toList())) {
     for (final t in m.doseTimes) {
@@ -260,8 +276,9 @@ List<SpokenAlert> doseSpeech(
         zone: zone,
         text: sayName
             ? <String>[for (final (_, m) in doses) named(m)].join('. ')
-            : l10n.remDoseSpeech,
-        language: l10n.localeName,
+            : fixed.remDoseSpeech,
+        language: sayName ? l10n.localeName : fixed.localeName,
+        clip: sayName ? null : 'zad_voice_medicine_$voice',
       ),
   ];
 }
@@ -523,6 +540,7 @@ class LocalReminders {
             bed: int.tryParse(parts?.first ?? '') ?? quietFromHour * 60,
             wake: int.tryParse(parts?.last ?? '') ?? quietUntilHour * 60,
             sayName: prefs.isEnabled(AlertPrefs.sayMedicineName),
+            country: _ref.read(accountCountryProvider),
           ),
         );
       }

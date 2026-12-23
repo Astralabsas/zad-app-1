@@ -33137,7 +33137,7 @@ abstract class ZadL10n {
   /// No description provided for @remDoseSpeech.
   ///
   /// In ar, this message translates to:
-  /// **'معاد الدوا'**
+  /// **'معاد الدوا جه. خده دلوقتي وطمّني عليك.'**
   String get remDoseSpeech;
 
   /// No description provided for @remDoseSpeechNamed.

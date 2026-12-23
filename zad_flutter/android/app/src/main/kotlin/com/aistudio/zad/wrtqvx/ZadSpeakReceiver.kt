@@ -171,6 +171,7 @@ class ZadSpeakReceiver : BroadcastReceiver() {
             context,
             text,
             alert.getString("language"),
+            clip = if (alert.has("clip")) alert.getString("clip") else null,
             // Stops when the dose is cancelled or edited, or its notification
             // is answered or swiped away.
             wanted = {

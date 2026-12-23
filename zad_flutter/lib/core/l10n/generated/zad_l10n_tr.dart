@@ -13400,7 +13400,7 @@ class ZadL10nTr extends ZadL10n {
   String get psSayMedicineTitle => 'İlacın adını söyle';
 
   @override
-  String get psSayMedicineDesc => 'Doz saatinde telefon ilacın adını yüksek sesle söyler. Kapalıyken yalnızca «İlaç saati» der.';
+  String get psSayMedicineDesc => 'Doz saatinde telefon ilacın adını yüksek sesle söyler. Kapalıyken yalnızca ilaç vakti olduğunu söyler.';
 
   @override
   String get psLowStockTitle => 'Düşük stok uyarıları';
@@ -19253,7 +19253,7 @@ class ZadL10nTr extends ZadL10n {
   String get remDoseTitle => 'İlaç saati';
 
   @override
-  String get remDoseSpeech => 'İlaç saati';
+  String get remDoseSpeech => 'İlaç vaktin geldi. Şimdi al, kendine iyi bak.';
 
   @override
   String remDoseSpeechNamed(String medicine) {

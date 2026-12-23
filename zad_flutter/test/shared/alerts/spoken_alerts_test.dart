@@ -98,7 +98,8 @@ void main() {
 
   test('the name is not said unless chosen', () async {
     final alert = (await sync()).single;
-    expect(alert.text, 'معاد الدوا');
+    expect(alert.text, 'معاد الدوا جه. خده دلوقتي وطمّني عليك.');
+    expect(alert.clip, 'zad_voice_medicine_eg');
     expect((alert.hour, alert.minute), (14, 0));
     expect(alert.zone, 'Africa/Cairo');
     expect(alert.language, 'ar');
@@ -107,7 +108,32 @@ void main() {
 
   test('with the name on, it is said', () async {
     AlertPrefs(box).setEnabled(AlertPrefs.sayMedicineName, enabled: true);
-    expect((await sync()).single.text, 'معاد دوا Panadol');
+    final alert = (await sync()).single;
+    expect(alert.text, 'معاد دوا Panadol');
+    // A recording cannot hold the name.
+    expect(alert.clip, isNull);
+  });
+
+  test('a Gulf account hears the Saudi clip and the same words', () {
+    final said = doseSpeech(
+      <Medicine>[_medicine('14:00')],
+      l10n: lookupZadL10n(const Locale('ar')),
+      zone: 'Asia/Kuwait',
+      bed: 23 * 60,
+      wake: 7 * 60,
+      sayName: false,
+      country: 'KW',
+    ).single;
+    expect(said.clip, 'zad_voice_medicine_sa');
+    expect(said.text, 'حان وقت الدواء. خذه الحين وطمّني عليك.');
+    expect(said.language, 'ar_SA');
+  });
+
+  test('the clip follows the app language', () {
+    expect(speechClipLanguage('en', 'SA'), 'en');
+    expect(speechClipLanguage('tr', null), 'tr');
+    expect(speechClipLanguage('ar_SA', 'EG'), 'sa');
+    expect(speechClipLanguage('ar', null), 'eg');
   });
 
   test('switch off: nothing is left to say', () async {
@@ -147,7 +173,7 @@ void main() {
       wake: 7 * 60,
       sayName: false,
     );
-    expect(said.single.text, 'معاد الدوا');
+    expect(said.single.text, 'معاد الدوا جه. خده دلوقتي وطمّني عليك.');
     expect(said.single.watch, hasLength(2));
   });
 

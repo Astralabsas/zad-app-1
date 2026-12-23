@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -12,27 +13,30 @@ import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 
 /**
- * Says one sentence with the phone's own on-device voice, over an alarm that
- * is already ringing. Knows nothing about what rings or why: any alert type
- * can call it. It never touches the ring, and whatever fails it just ends.
+ * Says one sentence over an alarm that is already ringing: the recorded clip
+ * in res/raw when the app ships one, the phone's own on-device voice when it
+ * does not. Knows nothing about what rings or why: any alert type can call
+ * it. It never touches the ring, and whatever fails it just ends.
  * Main thread only.
  */
 object ZadSpeaker {
     private var current: Session? = null
 
     /**
-     * [wanted] is asked twice a second; false stops the speech. [done] runs
+     * [clip] is a raw resource's name (`zad_voice_<id>_<lang>`), or null when
+     * only [text] can say it. [wanted] is asked twice a second; false stops the speech. [done] runs
      * exactly once, within [CUTOFF_MS] — a broadcast has about ten seconds.
      */
     fun speak(
         context: Context,
         text: String,
         language: String,
+        clip: String?,
         wanted: () -> Boolean,
         done: () -> Unit,
     ) {
         stop()
-        Session(context.applicationContext, text, language, wanted, done)
+        Session(context.applicationContext, text, language, clip, wanted, done)
             .also { current = it }
             .start()
     }
@@ -51,6 +55,7 @@ object ZadSpeaker {
         private val app: Context,
         private val text: String,
         private val language: String,
+        private val clip: String?,
         private val wanted: () -> Boolean,
         private val done: () -> Unit,
     ) {
@@ -61,6 +66,7 @@ object ZadSpeaker {
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
         private var tts: TextToSpeech? = null
+        private var player: MediaPlayer? = null
         private var focus: AudioFocusRequest? = null
         private var over = false
         private val cutoff = Runnable { end() }
@@ -73,6 +79,41 @@ object ZadSpeaker {
         fun start() {
             main.postDelayed(cutoff, CUTOFF_MS)
             main.postDelayed(watch, WATCH_MS)
+            if (!playClip()) startTts()
+        }
+
+        // False when there is no such clip or it will not play.
+        private fun playClip(): Boolean {
+            if (clip.isNullOrEmpty()) return false
+            return try {
+                val resource = app.resources.getIdentifier(clip, "raw", app.packageName)
+                if (resource == 0) return false
+                // create() prepares with these attributes; setting them later
+                // would be too late.
+                val media = MediaPlayer.create(app, resource, attributes, audio.generateAudioSessionId())
+                    ?: return false
+                player = media
+                media.setOnCompletionListener { end() }
+                media.setOnErrorListener { _, _, _ ->
+                    releasePlayer()
+                    if (!over) startTts()
+                    true
+                }
+                requestFocus()
+                media.start()
+                true
+            } catch (e: Exception) {
+                releasePlayer()
+                false
+            }
+        }
+
+        private fun releasePlayer() {
+            player?.release()
+            player = null
+        }
+
+        private fun startTts() {
             try {
                 // Posted: a failed init can call back inside the constructor.
                 tts = TextToSpeech(app) { status -> main.post { ready(status) } }
@@ -135,6 +176,8 @@ object ZadSpeaker {
         // Asks others to lower themselves. Refused (Android 15+ from the
         // background) is not a reason to stay quiet.
         private fun requestFocus() {
+            // A clip that failed already asked.
+            releaseFocus()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                     .setAudioAttributes(attributes)
@@ -162,6 +205,7 @@ object ZadSpeaker {
             main.removeCallbacks(cutoff)
             main.removeCallbacks(watch)
             try {
+                releasePlayer()
                 tts?.stop()
                 tts?.shutdown()
                 releaseFocus()
