@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/telegram/data/telegram_link.dart';
 import 'package:zad/features/telegram/presentation/telegram_binding.dart';
 
@@ -35,6 +36,8 @@ void main() {
       ProviderScope(
         overrides: [telegramLinkRemoteProvider.overrideWithValue(remote)],
         child: MaterialApp(
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          supportedLocales: ZadL10n.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
               child: TelegramBindingSection(onLinked: calls.add),
@@ -84,5 +87,13 @@ void main() {
     final calls = await pump(tester, remote);
     await comeBack(tester);
     expect(calls, isEmpty);
+  });
+
+  testWidgets('an unlink that left the account linked is said', (tester) async {
+    await pump(tester, _Remote(<bool?>[true]));
+    await tester.tap(find.byType(TextButton));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 }
