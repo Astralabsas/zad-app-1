@@ -137,3 +137,15 @@ Deno.test("a normal clip is untouched", async () => {
   const heard = timed("صباح الخير يا قمر متنساش تفطر وتاخد دواك");
   assertEquals(await cutSpokenTail(pcm, TEXT, ["k"], whisper(heard).fetcher, SR, TELEGRAM_TAIL_CHECK), pcm);
 });
+
+Deno.test("a key at 429 is tried last on the next sentence", async () => {
+  const seen: string[] = [];
+  const fetcher = ((_u: string, init: RequestInit) => {
+    const key = String((init.headers as Record<string, string>).Authorization).slice(7);
+    seen.push(key);
+    return Promise.resolve(key === "spent" ? new Response("{}", { status: 429 }) : Response.json({ words: [] }));
+  }) as typeof fetch;
+  await cutSpokenTail(tone(8), TEXT, ["spent", "fresh"], fetcher);
+  await cutSpokenTail(tone(8), TEXT, ["spent", "fresh"], fetcher);
+  assertEquals(seen, ["spent", "fresh", "fresh"]);
+});

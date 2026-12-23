@@ -2362,7 +2362,16 @@ async function handle(req: Request): Promise<Response> {
       if (!GEMINI_API_KEY && !AZURE_SPEECH) return jsonResponse({ error: "voice provider unavailable" }, 503);
       // لهجة الصوت من بلد الحساب، وصوت زاد من اختيار العميل في «ملفي» (20261004090000) — الاتنين من
       // السيرفر، وبيتقروا مع بعض (`_shared/voiceAccount.ts`).
-      const voiceAccount = await loadVoiceAccount(supabase, caller.user.id);
+      // بوابة الإعلان مابتحتاجش الحساب، فبتتقرا معاه مش بعده (كل جملة من الرد بتدفع الرحلة دي).
+      const ttsMoment = typeof (payload as { moment?: unknown } | null)?.moment === "string"
+        ? (payload as { moment: string }).moment
+        : undefined;
+      const [voiceAccount, ttsAdGate] = await Promise.all([
+        loadVoiceAccount(supabase, caller.user.id),
+        PAID_TIER
+          ? loadUserAdGate(supabase, caller.user.id, { feature: ttsMoment, text: voiceRequest.text }, "google_tts_paid")
+          : null,
+      ]);
       voiceRequest.country = voiceAccount.country;
       voiceRequest.voice = voiceAccount.voice;
       voiceRequest.voiceId = voiceNameFor(voiceRequest.voice);
@@ -2378,18 +2387,10 @@ async function handle(req: Request): Promise<Response> {
       // رد الشات كمان على Gemini الأول (طلب المالك ٢٠٢٦-١٠-٢٧: «بشري بشهقات ونبرات ومشاعر»).
       // سلمى (Azure) كانت الأول من ٢٠٢٦-١٠-٠١ — صوت واحد ثابت بس من غير أي مشاعر، فالمساعد كله
       // كان بيتقال محايد. دلوقتي Azure احتياطي بس لما كوتة Gemini تخلص.
-      const ttsMoment = typeof (payload as { moment?: unknown } | null)?.moment === "string"
-        ? (payload as { moment: string }).moment
-        : undefined;
       const ttsBudgetGuard = PAID_TIER
         ? {
           store: pgBudgetStore(supabase),
-          adGate: await loadUserAdGate(
-            supabase,
-            caller.user.id,
-            { feature: ttsMoment, text: voiceRequest.text },
-            "google_tts_paid",
-          ),
+          adGate: ttsAdGate,
           costUsd: estimateTtsCostUsd(voiceRequest.text.length),
         }
         : null;

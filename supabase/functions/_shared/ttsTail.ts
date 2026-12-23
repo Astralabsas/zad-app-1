@@ -149,6 +149,10 @@ export function pcmToWav(pcm: Uint8Array, sampleRate = TTS_SAMPLE_RATE): Uint8Ar
   return out;
 }
 
+/** A key that answered 429 is tried last until it rests: each refusal is a round trip out of the check's time. */
+const coolingUntil = new Map<string, number>();
+const KEY_REST_MS = 60_000;
+
 /** Whisper's words with their start times, or null when it could not be asked. */
 async function whisperWords(
   pcm: Uint8Array,
@@ -158,7 +162,9 @@ async function whisperWords(
   timeoutMs: number,
 ): Promise<SpokenWord[] | null> {
   const signal = AbortSignal.timeout(timeoutMs);
-  for (const key of keys) {
+  const now = Date.now();
+  const rests = (k: string) => Number((coolingUntil.get(k) ?? 0) > now);
+  for (const key of [...keys].sort((a, b) => rests(a) - rests(b))) {
     const form = new FormData();
     form.append("file", new Blob([pcmToWav(pcm, sampleRate)], { type: "audio/wav" }), "zad.wav");
     form.append("model", WHISPER_MODEL);
@@ -168,6 +174,7 @@ async function whisperWords(
     try {
       const res = await fetcher(WHISPER_URL, { method: "POST", headers: { Authorization: `Bearer ${key}` }, body: form, signal });
       if (res.status === 401 || res.status === 403 || res.status === 429) {
+        if (res.status === 429) coolingUntil.set(key, now + (Number(res.headers.get("Retry-After")) * 1000 || KEY_REST_MS));
         await res.body?.cancel();
         continue;
       }

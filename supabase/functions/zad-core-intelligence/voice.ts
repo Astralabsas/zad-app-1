@@ -26,7 +26,7 @@ import { type AzureSpeechConfig, requestAzureVoice } from "../_shared/azureVoice
 import { groqSaudiPcm } from "../_shared/groqVoice.ts";
 import { type ChainStep, runVoiceChain, type VoiceBudgetGuard, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
 import { authorizeGoogleSpend } from "../_shared/budgetGuard.ts";
-import { trimRunawaySpeech } from "../_shared/ttsTrim.ts";
+import { pcmFromAudio, trimRunawaySpeech } from "../_shared/ttsTrim.ts";
 import { cutSpokenTail } from "../_shared/ttsTail.ts";
 import { TTS_SAMPLE_RATE } from "../_shared/ttsTrim.ts";
 
@@ -464,7 +464,8 @@ export async function requestGeminiVoice(
   // What Whisper hears after the text goes first (ttsTail.ts), then the length guard.
   // The rate Gemini reports, not a hard-coded 24 kHz: every cut and the player's WAV header use it.
   const rate = pcmRateFromMime(inline.inlineData.mimeType);
-  const heard = await cutSpokenTail(Uint8Array.from(atob(inline.inlineData.data), (c) => c.charCodeAt(0)), input.text, undefined, undefined, rate);
+  const raw = pcmFromAudio(Uint8Array.from(atob(inline.inlineData.data), (c) => c.charCodeAt(0)));
+  const heard = await cutSpokenTail(raw, input.text, undefined, undefined, rate);
   const pcmBytes = trimRunawaySpeech(heard, input.text, rate);
   return new Response(pcmBytes, {
     status: 200,

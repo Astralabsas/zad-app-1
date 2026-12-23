@@ -15,7 +15,7 @@
 
 import { Mp3Encoder } from "npm:@breezystack/lamejs@1.2.7";
 import { freeAfterPaidKeys, geminiKeys } from "../_shared/keyPool.ts";
-import { trimRunawaySpeech } from "../_shared/ttsTrim.ts";
+import { pcmFromAudio, trimRunawaySpeech } from "../_shared/ttsTrim.ts";
 import { cutSpokenTail, TELEGRAM_TAIL_CHECK } from "../_shared/ttsTail.ts";
 import { buildTtsPrompt, DEFAULT_VOICE, emotionForMoment, GEMINI_TTS_CHAIN, isVoiceEmotion, type VoiceEmotion, voiceNameFor, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 
@@ -159,7 +159,7 @@ export async function synthesizeAlertPcm(
           continue;
         }
         // Gemini sometimes keeps speaking after the text (ttsTrim.ts): the tail goes before the MP3.
-        const raw = Uint8Array.from(atob(inline.inlineData.data), (c) => c.charCodeAt(0));
+        const raw = pcmFromAudio(Uint8Array.from(atob(inline.inlineData.data), (c) => c.charCodeAt(0)));
         const heard = await cutSpokenTail(raw, text, undefined, fetcher, undefined, TELEGRAM_TAIL_CHECK);
         return trimRunawaySpeech(heard, text);
       } catch (e) {
