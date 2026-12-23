@@ -398,13 +398,15 @@ ChatMessage zadWelcomeMessage(ZadL10n l10n) => ChatMessage(
 );
 
 /// Kotlin's reply when a turn fails: `zad_ai_busy` when the providers were
-/// out of capacity, `zad_unexpected_error` otherwise.
+/// out of capacity, `zad_unexpected_error` otherwise. `zad-brain` says that
+/// case as `model_unavailable` (the `done` frame), not as a status.
 String chatFailureReply(Object? error, [ZadL10n? l10n]) {
   final l = l10n ?? zadL10nArabic;
   final e = '$error';
   return e.contains('429') ||
           e.contains('503') ||
-          e.contains('ProviderUnavailable')
+          e.contains('ProviderUnavailable') ||
+          e.contains('model_unavailable')
       ? l.chatBusy
       : l.chatUnexpected;
 }
