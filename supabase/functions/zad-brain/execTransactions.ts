@@ -12,6 +12,22 @@ import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { bankTwinMergedReply } from "./bankTwin.ts";
 import { cashLeftNote } from "./cashLeft.ts";
 
+/**
+ * تصحيح الفئة اللي العميل قاله بيبقى درس (zad_corrections)، والحركة الجاية من نفس المحل بتاخده (20261233920000).
+ * الحلقة الخلفية (daily/event) لما تصنّف لوحدها ده تخمينها، مش كلام العميل. فشل التسجيل مايلغيش التصحيح.
+ */
+export async function recordCategoryLesson(
+  sb: SupabaseClient, userId: string, scope: AuditScope,
+  before: { category: string | null; title: string | null; merchant_name: string | null }, right: string,
+): Promise<void> {
+  if (scope.source === "daily" || scope.source === "event") return;
+  const { error } = await sb.rpc("zad_record_correction", {
+    p_user: userId, p_kind: "category", p_subject: before.merchant_name || before.title,
+    p_wrong: before.category, p_right: right, p_source: "chat",
+  });
+  if (error) console.error("[corrections] record failed:", error.message);
+}
+
 /** Returns undefined when `name` is not one of this file's tools. */
 export async function execTransactions(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
   switch (name) {
@@ -173,10 +189,11 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
         (isExpense && input.wallet === "cash" ? await cashLeftNote(sb, userId) : "");
     }
     case "update_transaction": {
-      const { data: before } = await sb.from("zad_transactions")
+      const { data: row } = await sb.from("zad_transactions")
         // is_expense لازم يرجع مع النوع في التراجع، وإلا تريجر zad_enforce_txn_kind بيقلب النوع تاني.
-        .select("amount,title,category,txn_kind,is_expense,for_person").eq("id", input.transaction_id).eq("user_id", userId).maybeSingle();
-      if (!before) return "مرفوض: المعاملة مش بتاعت العميل ده — عدّل وحاول تاني.";
+        .select("amount,title,category,txn_kind,is_expense,for_person,merchant_name").eq("id", input.transaction_id).eq("user_id", userId).maybeSingle();
+      if (!row) return "مرفوض: المعاملة مش بتاعت العميل ده — عدّل وحاول تاني.";
+      const { merchant_name, ...before } = row;
       const patch: Record<string, unknown> = {};
       if (input.for_person !== undefined) patch.for_person = normalizeForPerson(input.for_person);
       if (input.amount !== undefined) patch.amount = Math.round(input.amount * 100) / 100;
@@ -197,6 +214,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
         tool: name, input, table: "zad_transactions", targetId: input.transaction_id,
         previous: before, next: w.payload.after ?? patch,
       });
+      if (patch.category) await recordCategoryLesson(sb, userId, scope, { ...before, merchant_name }, String(patch.category));
       return "اتعدلت المعاملة";
     }
     case "log_cash_withdrawal":

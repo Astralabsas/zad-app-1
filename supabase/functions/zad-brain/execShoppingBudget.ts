@@ -6,6 +6,7 @@ import type { ToolDeps } from "./execDeps.ts";
 import { qtyFromFraction } from "./readingFraction.ts";
 import { CONFIRM_REQUIRED_TOOLS } from "./validators.ts";
 import { recordAction } from "./audit.ts";
+import { recordCategoryLesson } from "./execTransactions.ts";
 import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { listWhatRanOut } from "./ranOut.ts";
@@ -156,12 +157,7 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
         tool: name, input, table: "zad_transactions", targetId: input.transaction_id,
         previous: { category: before.category }, next: { category: input.category },
       });
-      // ٣.١١: تصحيح الفئة من الشات بيبقى درس (zad_corrections). فشل التسجيل مايلغيش التصحيح.
-      const { error: lessonErr } = await sb.rpc("zad_record_correction", {
-        p_user: userId, p_kind: "category", p_subject: before.merchant_name || before.title,
-        p_wrong: before.category, p_right: input.category, p_source: "chat",
-      });
-      if (lessonErr) console.error("[corrections] record failed:", lessonErr.message);
+      await recordCategoryLesson(sb, userId, scope, before, input.category);
       return "اتصنفت المعاملة";
     }
     case "suggest_budget_change": {
