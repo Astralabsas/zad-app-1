@@ -619,6 +619,20 @@ void main() {
       return saved ? null : 'medicine not on the server ${said()}';
     });
 
+    // A new account's home asks once for the month's balance.
+    await step('first_balance', () async {
+      final start = find.widgetWithText(FilledButton, l.gateStart);
+      if (!await until(() => start.evaluate().isNotEmpty)) {
+        return 'the balance question did not show';
+      }
+      await tester.enterText(find.byType(TextField).first, '5000');
+      await settle(4);
+      if (!await press(start)) return 'cannot press start';
+      return await until(() => key('page-add').evaluate().isNotEmpty)
+          ? null
+          : 'home did not open after the balance';
+    });
+
     await step('expense', () async {
       if (!await press(key('page-add'))) return 'no add button on home';
       final fields = find.descendant(
