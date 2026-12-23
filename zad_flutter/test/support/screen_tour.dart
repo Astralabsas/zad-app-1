@@ -25,6 +25,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
+import 'package:zad/features/home/presentation/home_needs.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
@@ -494,6 +495,8 @@ class ScreenTour {
       overrides: [
         ...tourFamilyOverrides,
         pantryControllerProvider.overrideWith(() => _Kitchen(_pantry)),
+        // A provider on the root cannot see this child's pantry.
+        homeNeedsProvider.overrideWithValue(const <String>['رز']),
         tourChefOverride(harness),
         chefPicksProvider.overrideWithValue(const []),
         adsAllowedProvider.overrideWithValue(false),

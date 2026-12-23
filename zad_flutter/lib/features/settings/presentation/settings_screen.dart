@@ -125,7 +125,7 @@ class SettingsScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.coin,
                         color: color,
-                        title: context.l10n.settingsMonthlyLimitTitle,
+                        title: context.l10n.financesEditBalance,
                         subtitle: limit,
                         onTap: () => showMonthlyLimitSheet(context),
                       ),
