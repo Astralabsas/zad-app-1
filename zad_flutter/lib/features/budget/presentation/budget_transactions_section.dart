@@ -18,10 +18,14 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/budget_available_card.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
+import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 import 'package:zad/shared/transactions/presentation/transaction_row.dart';
 import 'package:zad/shared/worlds/world_card.dart';
+
+/// How many movements the money page shows; the rest are on their own page.
+const int kBudgetTransactions = 6;
 
 /// The section.
 class BudgetTransactionsSection extends ConsumerStatefulWidget {
@@ -71,8 +75,9 @@ class _SectionState extends ConsumerState<BudgetTransactionsSection> {
     final zone = tz.getLocation(ref.watch(accountTimeZoneProvider));
     final filtered = rows.where(_filter.keeps).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final shown = filtered.take(kBudgetTransactions);
     final grouped = <DateTime, List<ZadTransaction>>{};
-    for (final t in filtered) {
+    for (final t in shown) {
       final d = tz.TZDateTime.from(t.createdAt.toUtc(), zone);
       (grouped[DateTime.utc(d.year, d.month, d.day)] ??= <ZadTransaction>[])
           .add(t);
@@ -152,6 +157,13 @@ class _SectionState extends ConsumerState<BudgetTransactionsSection> {
               ),
             ),
           ],
+        if (filtered.length > kBudgetTransactions)
+          TextButton(
+            onPressed: () => ref
+                .read(shellNavigationProvider.notifier)
+                .open(ShellTab.transactions),
+            child: Text(l.commonSeeAll),
+          ),
       ],
     );
   }

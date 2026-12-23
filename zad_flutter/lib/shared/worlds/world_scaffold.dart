@@ -326,36 +326,41 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
       ),
       child: ZadWorldToneScope(
         tone: widget.tone,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: docked ? under : 0),
-          child: Stack(
-            children: <Widget>[
-              // A pushed page has no app bar above it: without this its back
-              // arrow and title drew under the clock and battery (emulator,
-              // 2026-12-03). A tab sits under the shell header already.
-              Positioned.fill(
-                bottom: widget.dockHeight,
-                child: bar == null
-                    ? body
-                    : Column(
-                        children: <Widget>[
-                          Expanded(child: body),
-                          Padding(
-                            padding: EdgeInsets.only(
-                              bottom: MediaQuery.viewInsetsOf(context).bottom,
+        child: Theme(
+          data: widget.tone.isDark
+              ? zadDarkControls(Theme.of(context))
+              : Theme.of(context),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: docked ? under : 0),
+            child: Stack(
+              children: <Widget>[
+                // A pushed page has no app bar above it: without this its back
+                // arrow and title drew under the clock and battery (emulator,
+                // 2026-12-03). A tab sits under the shell header already.
+                Positioned.fill(
+                  bottom: widget.dockHeight,
+                  child: bar == null
+                      ? body
+                      : Column(
+                          children: <Widget>[
+                            Expanded(child: body),
+                            Padding(
+                              padding: EdgeInsets.only(
+                                bottom: MediaQuery.viewInsetsOf(context).bottom,
+                              ),
+                              // The bottom is cleared once, above ([under]).
+                              child: SafeArea(
+                                top: false,
+                                bottom: false,
+                                child: bar,
+                              ),
                             ),
-                            // The bottom is cleared once, above ([under]).
-                            child: SafeArea(
-                              top: false,
-                              bottom: false,
-                              child: bar,
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-              ?widget.overlay,
-            ],
+                          ],
+                        ),
+                ),
+                ?widget.overlay,
+              ],
+            ),
           ),
         ),
       ),

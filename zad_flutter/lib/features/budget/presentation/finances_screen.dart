@@ -29,7 +29,7 @@ class FinancesScreen extends StatefulWidget {
   /// shell's header and no back arrow.
   const new({this.initialTab = 0, this.embedded = false, super.key});
 
-  /// 0 الحركات والميزانية, 1 التزاماتي, 2 التزاماتي › قروض (was الديون).
+  /// 0 الحركات والميزانية, 1 الالتزامات, 2 الالتزامات › قروض (was الديون).
   final int initialTab;
 
   /// Whether the shell hosts it.
@@ -52,9 +52,9 @@ class _FinancesState extends State<FinancesScreen> {
       showSelectedIcon: false,
       segments: <ButtonSegment<int>>[
         ButtonSegment<int>(value: 0, label: Text(l.financesTabMoves)),
-        // «التزاماتي»: subscriptions, bills, instalments (BNPL too) and
+        // «الالتزامات»: subscriptions, bills, instalments (BNPL too) and
         // loans in one place (owner, 2026-09-30).
-        ButtonSegment<int>(value: 1, label: Text(l.drawerObligations)),
+        ButtonSegment<int>(value: 1, label: Text(l.worldLabelSubs)),
       ],
       selected: <int>{_tab},
       onSelectionChanged: (s) => setState(() => _tab = s.first),

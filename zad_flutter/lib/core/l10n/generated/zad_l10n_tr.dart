@@ -426,7 +426,7 @@ class ZadL10nTr extends ZadL10n {
   String get drawerDocuments => 'Belgelerim';
 
   @override
-  String get drawerNearby => 'Yakındaki fırsatlar ve dükkanlar';
+  String get drawerNearby => 'Yakındaki dükkanlar';
 
   @override
   String get drawerTips => 'Zad\'ın ipuçları';
@@ -1861,7 +1861,7 @@ class ZadL10nTr extends ZadL10n {
   String get subsFixed => 'Sabit yükümlülükler';
 
   @override
-  String get subsTitle => 'Abonelikler ve faturalar';
+  String get subsTitle => 'Abonelik, fatura, taksit';
 
   @override
   String get subsWorldNone => 'Henüz abonelik yok';
@@ -3496,7 +3496,7 @@ class ZadL10nTr extends ZadL10n {
   String get tourWelcomeBody => 'Yarım dakikada her şeyin yerini öğreneceksin.';
 
   @override
-  String get tourHomeTitle => 'Ana sayfa';
+  String get tourHomeTitle => 'Bugün';
 
   @override
   String get tourHomeBody => 'Kullanılabilir paran ve bugün en önemli olan.';
@@ -3508,7 +3508,7 @@ class ZadL10nTr extends ZadL10n {
   String get tourSceneBody => 'Girmek için bir odaya dokun: mutfak, eczane, kiler. Zado burada yaşıyor, onu besle ve ilgilen.';
 
   @override
-  String get tourMoneyTitle => 'Param';
+  String get tourMoneyTitle => 'Para';
 
   @override
   String get tourMoneyBody => 'Bütçen, harcamaların ve aylık yükümlülüklerin tek yerde.';
@@ -3526,7 +3526,7 @@ class ZadL10nTr extends ZadL10n {
   String get tourCameraBody => 'Bir fişin fotoğrafını çek; Zad harcamayı kaydedip kileri doldursun.';
 
   @override
-  String get tourHouseTitle => 'Evim';
+  String get tourHouseTitle => 'Ev';
 
   @override
   String get tourHouseBody => 'Kiler, alışveriş listesi, eczane ve şefin tarifleri.';
@@ -3538,7 +3538,7 @@ class ZadL10nTr extends ZadL10n {
   String get tourMoreBody => 'Zad\'ın beyni, hesabın ve tüm özellikler.';
 
   @override
-  String get tourFamilyTitle => 'Ailem';
+  String get tourFamilyTitle => 'Aile';
 
   @override
   String get tourFamilyBody => 'Aile üyeleri, ortak harcamalar ve görevler tek yerde.';
@@ -4560,13 +4560,13 @@ class ZadL10nTr extends ZadL10n {
   String get worldLabelTx => 'İşlemler';
 
   @override
-  String get worldLabelBudget => 'Param';
+  String get worldLabelBudget => 'Para';
 
   @override
   String get worldLabelStmt => 'Ekstre';
 
   @override
-  String get worldLabelSubs => 'Abonelikler';
+  String get worldLabelSubs => 'Yükümlülükler';
 
   @override
   String get worldLabelPh => 'Eczane';
@@ -4596,7 +4596,7 @@ class ZadL10nTr extends ZadL10n {
   String get worldLabelProfile => 'Hesabım';
 
   @override
-  String get worldLabelPrem => 'Premium';
+  String get worldLabelPrem => 'Zad planları';
 
   @override
   String get worldLabelTas => 'Tesbih bahçesi';
@@ -4716,7 +4716,7 @@ class ZadL10nTr extends ZadL10n {
   String get brainCardMapBody => 'Bütçen, aboneliklerin ve evin nasıl bağlanıyor — tam ekran';
 
   @override
-  String get brainCardLogTitle => 'Zad\'ın değişiklik günlüğü';
+  String get brainCardLogTitle => 'Zad senin için ne yaptı';
 
   @override
   String get brainCardLogBody => 'Zad\'ın senin için kaydettiği veya değiştirdiği her şey; yanlışsa geri al';
@@ -6429,16 +6429,16 @@ class ZadL10nTr extends ZadL10n {
   String get settingsGroupMoney => 'Para';
 
   @override
-  String get settingsGroupCompanion => 'Yol arkadaşın';
+  String get settingsGroupCompanion => 'Yol arkadaşı, sesler ve namaz';
 
   @override
-  String get settingsGroupSounds => 'Sesler ve dil';
+  String get settingsGroupSounds => 'Zad\'ın okuduğu ve bildiği';
 
   @override
-  String get settingsGroupPrivacy => 'Reklamlar ve gizlilik';
+  String get settingsGroupPrivacy => 'Gizlilik ve reklamlar';
 
   @override
-  String get settingsGroupAccount => 'Hesap';
+  String get settingsGroupAccount => 'Görünüm ve dil';
 
   @override
   String settingsVersion(String version) {
@@ -6473,7 +6473,7 @@ class ZadL10nTr extends ZadL10n {
   String get settingsTermsBody => 'Kullanım ve gizlilik politikası';
 
   @override
-  String get worldLabelHome => 'Ana sayfa';
+  String get worldLabelHome => 'Bugün';
 
   @override
   String homeGreetDawn(String name) {
@@ -7181,7 +7181,7 @@ class ZadL10nTr extends ZadL10n {
   String get choreSave => 'Kaydet';
 
   @override
-  String get guardEventsTitle => 'Zihin sağlığı';
+  String get guardEventsTitle => 'Zad\'ın yazmayı reddettikleri';
 
   @override
   String get guardEventsEmptyTitle => 'Zad henüz hiçbir şeyi reddetmedi';
@@ -7205,7 +7205,7 @@ class ZadL10nTr extends ZadL10n {
   String get guardEventsErrorBody => 'Tekrar denemek için aşağı çek.';
 
   @override
-  String get settingsGuardEventsSubtitle => 'Zad neyi yazmayı reddetti ve neden';
+  String get settingsGuardEventsSubtitle => 'Ve nedeni';
 
   @override
   String get settingsBrainHealthSubtitle => 'Zad olması gerektiği gibi çalışıyor mu, ne takılı kaldı';
@@ -9148,7 +9148,7 @@ class ZadL10nTr extends ZadL10n {
   String get stockSignalsCardTitle => 'Evinin rakamları';
 
   @override
-  String get trackRecordCardTitle => 'Zad\'ın sicili';
+  String get trackRecordCardTitle => 'Zad ne kadar haklıydı';
 
   @override
   String get trackRecordCardBody => 'Hafızası ne kadar doğru, mesajlarının ardından ne oldu ve gündemde ne var.';
@@ -9157,7 +9157,7 @@ class ZadL10nTr extends ZadL10n {
   String get trackRecordEyebrow => 'Rakamlarla';
 
   @override
-  String get trackRecordTitle => 'Zad\'ın sicili';
+  String get trackRecordTitle => 'Zad ne kadar haklıydı';
 
   @override
   String get trackRecordState => 'Gerçekte olanlardan sayıldı';
@@ -18117,10 +18117,10 @@ class ZadL10nTr extends ZadL10n {
   String get brMapPantry => 'Kiler';
 
   @override
-  String get brMapShopping => 'Alışveriş listesi';
+  String get brMapShopping => 'Alışveriş';
 
   @override
-  String get brMapPharmacy => 'Aile eczanesi';
+  String get brMapPharmacy => 'Eczane';
 
   @override
   String get brMapMaintenance => 'Bakım';

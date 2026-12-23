@@ -100,7 +100,12 @@ class _ScreenState extends State<FamilySavingsScreen> {
       bottomInset: 120,
       slivers: <Widget>[
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, ZadSpacing.xs, 20, 0),
+          padding: const EdgeInsets.fromLTRB(
+            ZadSpacing.gutter,
+            ZadSpacing.xs,
+            ZadSpacing.gutter,
+            0,
+          ),
           sliver: SliverList(
             delegate: SliverChildListDelegate.fixed(<Widget>[
               SinkingFundsCard(saved: _saved),
@@ -115,12 +120,7 @@ class _ScreenState extends State<FamilySavingsScreen> {
 }
 
 class _Card extends StatelessWidget {
-  const new({
-    required this.children,
-    this.icon,
-    this.title,
-    this.action,
-  });
+  const new({required this.children, this.icon, this.title, this.action});
 
   final Widget? icon;
   final String? title;

@@ -48,7 +48,7 @@ class ZadL10nAr extends ZadL10n {
   String get authSignInTitle => 'تسجيل الدخول';
 
   @override
-  String get authSignInSubtitle => 'أدخل بريدك الإلكتروني وكلمة المرور';
+  String get authSignInSubtitle => 'اكتب بريدك الإلكتروني وكلمة المرور';
 
   @override
   String get authEmail => 'البريد الإلكتروني';
@@ -66,19 +66,19 @@ class ZadL10nAr extends ZadL10n {
   String get authSignInButton => 'دخول';
 
   @override
-  String get authNoAccount => 'ليس لديك حساب؟ ';
+  String get authNoAccount => 'معندكش حساب؟ ';
 
   @override
-  String get authSignUpNow => 'سجل الآن';
+  String get authSignUpNow => 'سجّل دلوقتي';
 
   @override
   String get authResetTitle => 'استعادة كلمة المرور';
 
   @override
-  String get authResetBody => 'أدخل بريدك الإلكتروني. سنرسل لك رابطاً لاستعادة كلمة المرور.';
+  String get authResetBody => 'اكتب بريدك الإلكتروني، وهنبعتلك رابط ترجّع بيه كلمة المرور.';
 
   @override
-  String get authResetSent => 'تم إرسال الرابط بنجاح!';
+  String get authResetSent => 'الرابط اتبعت!';
 
   @override
   String get authNewPasswordTitle => 'كلمة سر جديدة';
@@ -114,7 +114,7 @@ class ZadL10nAr extends ZadL10n {
   String get authSignUpTitle => 'إنشاء حساب';
 
   @override
-  String get authSignUpSubtitle => 'أدخل بياناتك للمتابعة';
+  String get authSignUpSubtitle => 'اكتب بياناتك عشان نكمّل';
 
   @override
   String get authName => 'اسم المستخدم';
@@ -129,10 +129,10 @@ class ZadL10nAr extends ZadL10n {
   String get authTermsLink => 'الشروط وسياسة الخصوصية';
 
   @override
-  String get authSignUpDone => 'تم التسجيل بنجاح! جاري التوجيه...';
+  String get authSignUpDone => 'حسابك اتعمل! ثانية وندخل...';
 
   @override
-  String get authHaveAccount => 'لديك حساب بالفعل؟ ';
+  String get authHaveAccount => 'عندك حساب؟ ';
 
   @override
   String get authSignOut => 'اخرج من الحساب';
@@ -266,16 +266,16 @@ class ZadL10nAr extends ZadL10n {
   String get paywallTitle => 'اشتراكات زاد بريميوم (Zad VIP)';
 
   @override
-  String get paywallHeadline => 'اختر خطة زاد المناسبة لعائلتك';
+  String get paywallHeadline => 'اختار باقة زاد اللي تناسب عيلتك';
 
   @override
-  String get paywallSubhead => 'من غير إعلانات، برصيد محاولات أكبر، ومكان محجوز وقت الزحمة — والدفع عبر متجر Google Play الرسمي.';
+  String get paywallSubhead => 'من غير إعلانات، ورصيد محاولات أكبر، ومكانك محجوز وقت الزحمة. والدفع من Google Play.';
 
   @override
   String get paywallSafePayment => 'دفع آمن ومحمي';
 
   @override
-  String get paywallBillingNote => 'يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.';
+  String get paywallBillingNote => 'الدفع والتجديد من حسابك في Google Play، وتقدر تلغي في أي وقت من المتجر.';
 
   @override
   String get paywallStayFree => 'أو كمّل على المجاني';
@@ -336,7 +336,7 @@ class ZadL10nAr extends ZadL10n {
   String get navMore => 'المزيد';
 
   @override
-  String get navFamily => 'العائلة';
+  String get navFamily => 'العيلة';
 
   @override
   String get navVoiceAssistant => 'زاد — المساعد الصوتي';
@@ -414,10 +414,10 @@ class ZadL10nAr extends ZadL10n {
   String get drawerPlans => 'باقات زاد الشهرية';
 
   @override
-  String get drawerShopping => 'قائمة التسوق';
+  String get drawerShopping => 'قايمة التسوق';
 
   @override
-  String get drawerPharmacy => 'صيدلية العائلة';
+  String get drawerPharmacy => 'صيدلية العيلة';
 
   @override
   String get drawerMaintenance => 'صيانة المنزل';
@@ -426,7 +426,7 @@ class ZadL10nAr extends ZadL10n {
   String get drawerDocuments => 'مستنداتي';
 
   @override
-  String get drawerNearby => 'العروض والمحلات القريبة';
+  String get drawerNearby => 'المحلات القريبة';
 
   @override
   String get drawerTips => 'نصايح زاد';
@@ -603,13 +603,13 @@ class ZadL10nAr extends ZadL10n {
   String get briefAskZad => 'اسأل زاد عن أي حاجة';
 
   @override
-  String get glanceStockTitle => 'صحة المخزون والنواقص';
+  String get glanceStockTitle => 'صحة المخزن والنواقص';
 
   @override
   String get glanceStockSubtitle => 'مراقبة التلف والاحتياج الفعلي';
 
   @override
-  String get glanceOpenStock => 'فتح المخزون ←';
+  String get glanceOpenStock => 'فتح المخزن ←';
 
   @override
   String get glanceStockHealth => 'مؤشر سلامة المؤونة';
@@ -678,7 +678,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get glancePharmacyTitle => 'صيدلية العائلة والجرعات';
+  String get glancePharmacyTitle => 'صيدلية العيلة والجرعات';
 
   @override
   String get glanceOpenPharmacy => 'فتح الصيدلية ←';
@@ -722,7 +722,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String glanceNextRenewal(String title) {
-    return 'التجديد القادم: $title';
+    return 'التجديد الجاي: $title';
   }
 
   @override
@@ -732,7 +732,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String groceryWhatToAdd(String shop, String amount) {
-    return 'اشتريت من $shop بـ $amount — ضيف إيه للمخزون؟';
+    return 'اشتريت من $shop بـ $amount — ضيف إيه للمخزن؟';
   }
 
   @override
@@ -764,7 +764,7 @@ class ZadL10nAr extends ZadL10n {
   String get activationBalance => 'ثبّت رصيد البداية';
 
   @override
-  String get activationBalanceHint => 'اكتب المبلغ الموجود الآن ليحسب زاد السحب والإيداع بدقة';
+  String get activationBalanceHint => 'اكتب اللي معاك دلوقتي عشان زاد يحسب الداخل والخارج صح';
 
   @override
   String get activationBank => 'فعّل قراءة إشعارات البنك';
@@ -955,7 +955,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get sectionPantry => 'المخزون';
+  String get sectionPantry => 'المخزن';
 
   @override
   String get sectionBudget => 'الميزانية';
@@ -1079,7 +1079,7 @@ class ZadL10nAr extends ZadL10n {
   String get chatClear => 'امسح';
 
   @override
-  String get chatWelcome => 'أهلاً بيك! أنا زاد، مساعدك العائلي الذكي. أقدر أساعدك إزاي النهاردة؟\nاسألني عن الوصفات، أو راجع ثلاجتك، أو ضيف النواقص لقائمة التسوق!';
+  String get chatWelcome => 'أهلاً بيك! أنا زاد، مساعدك العائلي الذكي. أقدر أساعدك إزاي النهاردة؟\nاسألني عن الوصفات، أو راجع ثلاجتك، أو ضيف النواقص لقايمة التسوق!';
 
   @override
   String get chatBusy => 'الذكاء الاصطناعي مشغول شوية دلوقتي جرب تاني بعد لحظات.';
@@ -1161,7 +1161,7 @@ class ZadL10nAr extends ZadL10n {
   String get chatThinking => 'بفكر…';
 
   @override
-  String get chatChecking => 'جاري التحقق…';
+  String get chatChecking => 'بتأكد…';
 
   @override
   String get refillBack => 'رصيدك رجع — ابعت رسالتك تاني';
@@ -1281,13 +1281,13 @@ class ZadL10nAr extends ZadL10n {
   String get intPromptRecipe => 'اقترح وصفة من الثلاجة';
 
   @override
-  String get intPromptSpending => 'حلل مصاريفي هذا الشهر';
+  String get intPromptSpending => 'حلّل مصاريفي الشهر ده';
 
   @override
-  String get intPromptShopping => 'ما الذي ينقصني للتسوق؟';
+  String get intPromptShopping => 'إيه اللي ناقصني أشتريه؟';
 
   @override
-  String get intPromptSave => 'كيف أوفر أكثر هذا الشهر؟';
+  String get intPromptSave => 'أوفّر أكتر إزاي الشهر ده؟';
 
   @override
   String get intPromptSubs => 'اكتشف اشتراكاتي';
@@ -1299,7 +1299,7 @@ class ZadL10nAr extends ZadL10n {
   String get intChatClear => 'مسح المحادثة';
 
   @override
-  String get intChatClearBody => 'هنمسح كل رسائل المحادثة مع عقل زاد. البيانات المالية والمخزون مش هتتأثر.';
+  String get intChatClearBody => 'هنمسح كل رسائل المحادثة مع عقل زاد. البيانات المالية والمخزن مش هتتأثر.';
 
   @override
   String get intChatEmpty => 'اسأل زاد عن أي شيء';
@@ -1322,13 +1322,13 @@ class ZadL10nAr extends ZadL10n {
   String get meshFinance => 'وكيل المال متصل';
 
   @override
-  String get meshPantry => 'وكيل المطبخ والمخزون متصل';
+  String get meshPantry => 'وكيل المطبخ والمخزن متصل';
 
   @override
   String get meshPharmacy => 'وكيل الصيدلية متصل';
 
   @override
-  String get meshFamily => 'وكيل العائلة متصل';
+  String get meshFamily => 'وكيل العيلة متصل';
 
   @override
   String get meshDefault => 'شبكة وكلاء زاد';
@@ -1361,7 +1361,7 @@ class ZadL10nAr extends ZadL10n {
   String get voiceSheetOutOfAttempts => 'محاولاتك خلصت — شاهد إعلان وهكمّل من غير ما تعيد';
 
   @override
-  String get voiceSheetTooShort => 'لم أسمع كلامًا واضحًا، حاول مرة أخرى';
+  String get voiceSheetTooShort => 'ماسمعتش كلام واضح، قول تاني';
 
   @override
   String get voiceSheetBrainDown => 'ماقدرتش أوصل لعقل زاد دلوقتي';
@@ -1428,10 +1428,10 @@ class ZadL10nAr extends ZadL10n {
   String get txFilterBank => 'البنك';
 
   @override
-  String get budgetThisMonth => 'هذا الشهر';
+  String get budgetThisMonth => 'الشهر ده';
 
   @override
-  String get budgetNoTransactions => 'لا توجد معاملات بعد.';
+  String get budgetNoTransactions => 'لسه مفيش معاملات.';
 
   @override
   String get budgetNoTransactionsHint => 'أضف معاملة أو اربط البنك لتتبع مصاريفك تلقائياً';
@@ -1455,10 +1455,10 @@ class ZadL10nAr extends ZadL10n {
   String get financesCategoryBudgets => 'ميزانيات الفئات';
 
   @override
-  String get financesSetCategory => 'تحديد فئة';
+  String get financesSetCategory => 'حدّد فئة';
 
   @override
-  String get financesNoCategories => 'لسه ما حددتش ميزانية لأي فئة. اضغط \"تحديد فئة\" عشان زاد يتابعلك كل فئة لوحدها.';
+  String get financesNoCategories => 'لسه ما حددتش ميزانية لأي فئة. اضغط «حدّد فئة» عشان زاد يتابعلك كل فئة لوحدها.';
 
   @override
   String get financesAvailable => 'متاح';
@@ -1483,7 +1483,7 @@ class ZadL10nAr extends ZadL10n {
   String get financesSmartAnalysis => 'تحليل ذكي';
 
   @override
-  String get financesSetCategoryBudget => 'تحديد ميزانية فئة';
+  String get financesSetCategoryBudget => 'حدّد ميزانية فئة';
 
   @override
   String financesEditCategoryBudget(String category) {
@@ -1505,14 +1505,14 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get financesAnalysing => 'جاري التحليل...';
+  String get financesAnalysing => 'بحلّل...';
 
   @override
-  String get financesInsightEmpty => 'مفيش بيانات كافية لتحليل الفئة دي حالياً.';
+  String get financesInsightEmpty => 'مفيش بيانات كفاية لتحليل الفئة دي دلوقتي.';
 
   @override
   String financesPredictedNext(String amount) {
-    return 'المتوقع الشهر القادم: $amount';
+    return 'المتوقع الشهر الجاي: $amount';
   }
 
   @override
@@ -1534,7 +1534,7 @@ class ZadL10nAr extends ZadL10n {
   String get gateStart => 'يلا نبدأ';
 
   @override
-  String get budgetOver => 'تجاوزت الميزانية! حاول تقليل المصاريف';
+  String get budgetOver => 'عدّيت الميزانية! حاول تقلل المصاريف';
 
   @override
   String budgetNear(int pct) {
@@ -1548,7 +1548,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String budgetGreat(int pct) {
-    return 'رائع! أنت في المسار الصحيح. صرفت $pct% فقط';
+    return 'ماشي كويس. صرفت $pct% بس';
   }
 
   @override
@@ -1631,7 +1631,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String txDeleteConfirm(String title) {
-    return 'هل أنت متأكد من حذف معاملة \"$title\"؟';
+    return 'متأكد إنك عايز تمسح معاملة «$title»؟';
   }
 
   @override
@@ -1813,10 +1813,10 @@ class ZadL10nAr extends ZadL10n {
   String get subsTabLoans => 'قروض';
 
   @override
-  String get subsNone => 'لا توجد اشتراكات';
+  String get subsNone => 'مفيش اشتراكات';
 
   @override
-  String get subsNoneInTab => 'لا توجد عناصر في هذا التصنيف';
+  String get subsNoneInTab => 'مفيش حاجة هنا';
 
   @override
   String get subsActive => 'النشطة';
@@ -1843,14 +1843,14 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String subsPaid(String title) {
-    return 'تم تسجيل سداد $title وترحيل الموعد للشهر القادم بنجاح';
+    return 'اتسجّل سداد $title، والميعاد اتنقل للشهر الجاي';
   }
 
   @override
   String get subsFixed => 'التزامات ثابتة';
 
   @override
-  String get subsTitle => 'الاشتراكات والفواتير';
+  String get subsTitle => 'اشتراكات وفواتير وأقساط';
 
   @override
   String get subsWorldNone => 'مفيش اشتراكات لسه';
@@ -1879,7 +1879,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get subsRenewsToday => 'يُجدد اليوم';
+  String get subsRenewsToday => 'بيتجدد النهارده';
 
   @override
   String subsExpiredAgo(int days) {
@@ -1897,7 +1897,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get subsPaidMark => 'تم الدفع';
+  String get subsPaidMark => 'اتدفع';
 
   @override
   String get subsToggleAuto => 'تفعيل/إيقاف الخصم التلقائي';
@@ -1956,7 +1956,7 @@ class ZadL10nAr extends ZadL10n {
   String get subsRenewalDate => 'تاريخ التجديد (YYYY-MM-DD)';
 
   @override
-  String get commonPickDate => 'اختر التاريخ';
+  String get commonPickDate => 'اختار التاريخ';
 
   @override
   String get subsCycle => 'دورة الفوترة';
@@ -2017,7 +2017,7 @@ class ZadL10nAr extends ZadL10n {
   String get oblAdd => 'إضافة التزام';
 
   @override
-  String get oblNone => 'لا توجد التزامات';
+  String get oblNone => 'مفيش التزامات';
 
   @override
   String get oblNoneHint => 'الأقساط والفواتير الثابتة هتظهر هنا أول ما تتسجل';
@@ -2081,10 +2081,10 @@ class ZadL10nAr extends ZadL10n {
   String get debtAdd => 'إضافة دين';
 
   @override
-  String get debtPickStrategy => 'اختر استراتيجية السداد المناسبة لك';
+  String get debtPickStrategy => 'اختار طريقة السداد اللي تناسبك';
 
   @override
-  String get debtNone => 'لا توجد ديون مسجلة';
+  String get debtNone => 'مفيش ديون متسجلة';
 
   @override
   String get debtNoneHint => 'أضف ديونك لنساعدك في التخطيط للسداد';
@@ -2162,13 +2162,13 @@ class ZadL10nAr extends ZadL10n {
   String get dealSearching => 'يبحث في الإنترنت...';
 
   @override
-  String get dealFailed => 'تعذّر البحث الآن — جرّب تحدّث تاني بعد شوية';
+  String get dealFailed => 'البحث مانفعش دلوقتي. جرّب تاني بعد شوية';
 
   @override
   String get dealFailedHint => 'خدمة البحث مشغولة دلوقتي. دوس تحديث تاني بعد شوية — ولو اتكررت شوف النت.';
 
   @override
-  String get dealNone => 'لا توجد نتائج بحث محددة متوفرة حالياً';
+  String get dealNone => 'مفيش نتايج دلوقتي';
 
   @override
   String get dealRefresh => 'تحديث من النت';
@@ -2564,16 +2564,16 @@ class ZadL10nAr extends ZadL10n {
   String get introTagline => 'تدبير ذكي لبيت هادئ';
 
   @override
-  String get introPantryTitle => 'إدارة المخزون';
+  String get introPantryTitle => 'إدارة المخزن';
 
   @override
   String get introPantryBody => 'تتبع كل ما في مطبخك وبيتك بذكاء';
 
   @override
-  String get introFamilyTitle => 'العائلة كلها';
+  String get introFamilyTitle => 'العيلة كلها';
 
   @override
-  String get introFamilyBody => 'شارك الميزانية والمهام مع عائلتك';
+  String get introFamilyBody => 'شارك الميزانية والمهام مع عيلتك';
 
   @override
   String get introAssistantTitle => 'مساعد ذكي';
@@ -2597,7 +2597,7 @@ class ZadL10nAr extends ZadL10n {
   String get introSkip => 'تخطي';
 
   @override
-  String get introSignUp => 'ليس لديك حساب؟ أنشئ حساباً جديداً';
+  String get introSignUp => 'معندكش حساب؟ اعمل حساب جديد';
 
   @override
   String get introLogoLabel => 'شعار زاد';
@@ -2903,7 +2903,7 @@ class ZadL10nAr extends ZadL10n {
   String get chefDetailClose => 'إغلاق';
 
   @override
-  String get chefDetailRetry => 'إعادة المحاولة';
+  String get chefDetailRetry => 'جرّب تاني';
 
   @override
   String get chefDetailLoading => 'شيف زاد يجهز لك الوصفة…';
@@ -2915,7 +2915,7 @@ class ZadL10nAr extends ZadL10n {
   String get chefDetailSlow => 'شيف زاد اتأخر في الرد — جرب تاني';
 
   @override
-  String get chefDetailFailed => 'عذراً، حدث خطأ أثناء تحميل الوصفة';
+  String get chefDetailFailed => 'ماقدرتش أحمّل الوصفة';
 
   @override
   String get homeDealsSeeAll => 'كل العروض';
@@ -3209,7 +3209,7 @@ class ZadL10nAr extends ZadL10n {
   String get accountRestoreYes => 'رجّع حسابي';
 
   @override
-  String get accountRestoreFailed => 'تعذر استرجاع الحساب دلوقتي. افتح التطبيق تاني وجرّب.';
+  String get accountRestoreFailed => 'ماقدرناش نرجّع الحساب دلوقتي. افتح التطبيق تاني وجرّب.';
 
   @override
   String get settingsCompanionSection => 'رفيقك';
@@ -3268,7 +3268,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get homeWidgetPantry => 'المخزون';
+  String get homeWidgetPantry => 'المخزن';
 
   @override
   String homeWidgetPantryShort(Object count) {
@@ -3490,7 +3490,7 @@ class ZadL10nAr extends ZadL10n {
   String get tourWelcomeBody => 'في نص دقيقة هنوريك كل حاجة فين.';
 
   @override
-  String get tourHomeTitle => 'الرئيسية';
+  String get tourHomeTitle => 'النهارده';
 
   @override
   String get tourHomeBody => 'فلوسك المتاحة، وأهم اللي محتاج يتعمل النهارده.';
@@ -3502,7 +3502,7 @@ class ZadL10nAr extends ZadL10n {
   String get tourSceneBody => 'دوس على أي أوضة تدخلها: المطبخ والصيدلية والمخزن. وزادو عايش فيه، أكّله وارعاه.';
 
   @override
-  String get tourMoneyTitle => 'فلوسي';
+  String get tourMoneyTitle => 'الفلوس';
 
   @override
   String get tourMoneyBody => 'ميزانيتك ومصاريفك والتزاماتك الشهرية في مكان واحد.';
@@ -3520,7 +3520,7 @@ class ZadL10nAr extends ZadL10n {
   String get tourCameraBody => 'صوّر إيصال، وزاد يسجله في مصاريفك ويضيف الحاجات للمخزن.';
 
   @override
-  String get tourHouseTitle => 'بيتي';
+  String get tourHouseTitle => 'البيت';
 
   @override
   String get tourHouseBody => 'المخزن والنواقص والصيدلية ووصفات الشيف.';
@@ -3532,7 +3532,7 @@ class ZadL10nAr extends ZadL10n {
   String get tourMoreBody => 'عقل زاد وحسابك وكل المزايا.';
 
   @override
-  String get tourFamilyTitle => 'عيلتي';
+  String get tourFamilyTitle => 'العيلة';
 
   @override
   String get tourFamilyBody => 'أفراد العيلة والمصروف المشترك والمهام في مكان واحد.';
@@ -3596,10 +3596,10 @@ class ZadL10nAr extends ZadL10n {
   String get quotaScanFromImages => 'صورة من رصيد الصور';
 
   @override
-  String get tickerLoading => 'جاري جلب الأسعار...';
+  String get tickerLoading => 'بجيب الأسعار...';
 
   @override
-  String get tickerError => 'تعذر جلب الأسعار الحية الآن — جرب تاني';
+  String get tickerError => 'ماقدرتش أجيب الأسعار دلوقتي. جرّب تاني';
 
   @override
   String get tickerEmpty => 'لسه مفيش أسعار حية لبلدك — اضغط للتحديث';
@@ -3643,7 +3643,7 @@ class ZadL10nAr extends ZadL10n {
   String get notifReadAloud => 'قراءة التنبيهات صوتيًا';
 
   @override
-  String get notifEmptyTitle => 'لا توجد إشعارات حالياً.';
+  String get notifEmptyTitle => 'مفيش إشعارات دلوقتي.';
 
   @override
   String get notifEmptyBody => 'هنعلمك أول ما يحصل حاجة تستاهل انتباهك';
@@ -3716,7 +3716,7 @@ class ZadL10nAr extends ZadL10n {
   String get shopEmptyBody => 'ضيف اللي ناقصك في قايمة التسوق وهيظهر هنا بصورته';
 
   @override
-  String get shopFilterEmptyTitle => 'لا توجد عناصر بهذا التصنيف';
+  String get shopFilterEmptyTitle => 'مفيش حاجة في النوع ده';
 
   @override
   String get shopFilterEmptyBody => 'جرّب أولوية تانية.';
@@ -3746,7 +3746,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get shopOverBudget => 'هذه القائمة تتجاوز الميزانية المتبقية!';
+  String get shopOverBudget => 'القايمة دي أكبر من اللي فاضل في الميزانية!';
 
   @override
   String get shopCanWait => 'ممكن تستنى';
@@ -3789,7 +3789,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String shopBoughtItem(String name) {
-    return 'تم شراء $name';
+    return 'اتشترى $name';
   }
 
   @override
@@ -3829,16 +3829,16 @@ class ZadL10nAr extends ZadL10n {
   String get shopFieldStore => 'المتجر (اختياري)';
 
   @override
-  String get pantryEmptyTitle => 'المخزون فارغ';
+  String get pantryEmptyTitle => 'المخزن فاضي';
 
   @override
-  String get pantryEmptyBody => 'ابدأ بإضافة منتجات لتنظم مخزون منزلك';
+  String get pantryEmptyBody => 'ضيف منتجات عشان زاد يتابع مخزن بيتك';
 
   @override
   String get pantryScan => 'تصوير';
 
   @override
-  String get pantrySearchEmptyTitle => 'لا توجد نتائج';
+  String get pantrySearchEmptyTitle => 'مفيش نتايج';
 
   @override
   String get pantrySearchEmptyBody => 'جرّب البحث بكلمة مختلفة';
@@ -3850,14 +3850,14 @@ class ZadL10nAr extends ZadL10n {
   String get pantryAllOutBody => 'اشطبه هناك لما تشتريه وهيرجع هنا';
 
   @override
-  String get pantryScanTooltip => 'تصوير المخزون';
+  String get pantryScanTooltip => 'تصوير المخزن';
 
   @override
   String get pantryAddManual => 'إضافة يدوية';
 
   @override
   String pantryLowBanner(int count) {
-    return 'نواقص المخزون ($count)';
+    return 'نواقص المخزن ($count)';
   }
 
   @override
@@ -4515,7 +4515,7 @@ class ZadL10nAr extends ZadL10n {
   String get worldLabelChef => 'شيف زاد';
 
   @override
-  String get worldLabelInv => 'المخزون';
+  String get worldLabelInv => 'المخزن';
 
   @override
   String get worldLabelShop => 'التسوق';
@@ -4524,13 +4524,13 @@ class ZadL10nAr extends ZadL10n {
   String get worldLabelTx => 'المعاملات';
 
   @override
-  String get worldLabelBudget => 'فلوسي';
+  String get worldLabelBudget => 'الفلوس';
 
   @override
   String get worldLabelStmt => 'كشف الحساب';
 
   @override
-  String get worldLabelSubs => 'الاشتراكات';
+  String get worldLabelSubs => 'الالتزامات';
 
   @override
   String get worldLabelPh => 'الصيدلية';
@@ -4560,7 +4560,7 @@ class ZadL10nAr extends ZadL10n {
   String get worldLabelProfile => 'حسابي';
 
   @override
-  String get worldLabelPrem => 'بريميوم';
+  String get worldLabelPrem => 'باقات زاد';
 
   @override
   String get worldLabelTas => 'بستان التسبيح';
@@ -4683,7 +4683,7 @@ class ZadL10nAr extends ZadL10n {
   String get brainCardMapBody => 'إزاي ميزانيتك واشتراكاتك وبيتك متصلين ببعض — بملء الشاشة';
 
   @override
-  String get brainCardLogTitle => 'سجل تعديلات زاد';
+  String get brainCardLogTitle => 'اللي زاد عمله ليك';
 
   @override
   String get brainCardLogBody => 'كل حاجة زاد سجّلها أو عدّلها لك، وترجع فيها لو غلط';
@@ -5373,7 +5373,7 @@ class ZadL10nAr extends ZadL10n {
   String get phLoadFailed => 'مقدرتش أجيب الأدوية';
 
   @override
-  String get phEmptyTitle => 'لا توجد أدوية مسجلة بعد';
+  String get phEmptyTitle => 'لسه مفيش أدوية متسجلة';
 
   @override
   String get phPullRetry => 'اسحب لتحت نجرب تاني.';
@@ -5408,7 +5408,7 @@ class ZadL10nAr extends ZadL10n {
   String get phCountExpiring => 'قرب الانتهاء';
 
   @override
-  String get phCountLow => 'مخزون منخفض';
+  String get phCountLow => 'قرب يخلص';
 
   @override
   String phExpiredBanner(int count) {
@@ -5487,13 +5487,13 @@ class ZadL10nAr extends ZadL10n {
   String get phAdd => 'إضافة';
 
   @override
-  String get phScanUnclear => 'تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح';
+  String get phScanUnclear => 'العلبة مش واضحة. صوّرها من زاوية أوضح';
 
   @override
-  String get phScanOk => 'تم استخراج بيانات الدواء بنجاح';
+  String get phScanOk => 'بيانات الدوا اتقرت';
 
   @override
-  String get phScanReading => 'جاري قراءة علبة الدواء بالذكاء الاصطناعي...';
+  String get phScanReading => 'بقرا علبة الدوا...';
 
   @override
   String get phScanBtn => 'مسح العبوة بالكاميرا';
@@ -5591,7 +5591,7 @@ class ZadL10nAr extends ZadL10n {
   String get phConfirm => 'تأكيد';
 
   @override
-  String get phPickTime => 'اختر ميعاد الجرعة';
+  String get phPickTime => 'اختار ميعاد الجرعة';
 
   @override
   String get phAddTime => 'إضافة ميعاد';
@@ -5635,7 +5635,7 @@ class ZadL10nAr extends ZadL10n {
   String get phChronic => 'دواء مزمن / روشتة متجددة شهرياً';
 
   @override
-  String get phForFamilyMember => 'لمين في العائلة';
+  String get phForFamilyMember => 'لمين في العيلة';
 
   @override
   String get phNone => 'بدون';
@@ -5651,7 +5651,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get phPerDoseHelp => 'من غير الرقم ده مقدرش أحسب المخزون هيكفي كام يوم';
+  String get phPerDoseHelp => 'من غير الرقم ده مقدرش أحسب المخزن هيكفي كام يوم';
 
   @override
   String phRefillTitle(String name) {
@@ -5817,7 +5817,7 @@ class ZadL10nAr extends ZadL10n {
   String get tasShare => 'شارك الترتيب';
 
   @override
-  String get tasNoTreesTitle => 'لا توجد أشجار بعد';
+  String get tasNoTreesTitle => 'لسه مفيش أشجار';
 
   @override
   String get tasNoTreesMsg => 'أول ما حد من العيلة يسبّح، شجرته هتظهر هنا.';
@@ -5834,13 +5834,13 @@ class ZadL10nAr extends ZadL10n {
   String get tasChallengesTitle => 'التحديات العائلية';
 
   @override
-  String get tasChallengesTagline => 'تحدَ أفراد عائلتك في التسبيحة!';
+  String get tasChallengesTagline => 'تحدَ أفراد عيلتك في التسبيحة!';
 
   @override
   String get tasNewChallenge => 'تحدي جديد';
 
   @override
-  String get tasNoChallengesTitle => 'لا توجد تحديات حالياً';
+  String get tasNoChallengesTitle => 'مفيش تحديات دلوقتي';
 
   @override
   String get tasNoChallengesAdmin => 'اضغط + وابدأ أول تحدي للعيلة.';
@@ -6024,7 +6024,7 @@ class ZadL10nAr extends ZadL10n {
   String get statementPreviewEmptyBody => 'الملف اتقرا لكن مفيهوش صفوف أقدر أستوردها — اتأكد إنه كشف حساب وإن صيغته CSV أو PDF مقروء.';
 
   @override
-  String get statementRowUnreadable => 'تعذّرت قراءة التاريخ أو المبلغ في هذا الصف';
+  String get statementRowUnreadable => 'ماقدرتش أقرا التاريخ أو المبلغ في الصف ده';
 
   @override
   String get statementRowBalance => 'الرصيد في الكشف مش متطابق مع الصف ده — راجع المبلغ';
@@ -6201,7 +6201,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get maintEmptyTitle => 'لا توجد أجهزة مسجلة بعد';
+  String get maintEmptyTitle => 'لسه مفيش أجهزة متسجلة';
 
   @override
   String get maintEmptyMessage => 'سجّل التكييف أو السخان أو العربية، وزاد يفكّرك بميعاد صيانتها وضمانها.';
@@ -6210,7 +6210,7 @@ class ZadL10nAr extends ZadL10n {
   String get maintAdd => 'إضافة جهاز';
 
   @override
-  String get maintServicedToday => 'تمت الصيانة اليوم';
+  String get maintServicedToday => 'الصيانة اتعملت النهارده';
 
   @override
   String get maintDelete => 'حذف';
@@ -6246,7 +6246,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get achOnTrack => 'أنت على الطريق الصحيح!';
+  String get achOnTrack => 'إنت ماشي صح!';
 
   @override
   String get achContributions => 'المساهمات';
@@ -6432,16 +6432,16 @@ class ZadL10nAr extends ZadL10n {
   String get settingsGroupMoney => 'الفلوس';
 
   @override
-  String get settingsGroupCompanion => 'رفيق زاد';
+  String get settingsGroupCompanion => 'الرفيق والأصوات والصلاة';
 
   @override
-  String get settingsGroupSounds => 'الأصوات واللغة';
+  String get settingsGroupSounds => 'اللي زاد بيقراه ويعرفه';
 
   @override
-  String get settingsGroupPrivacy => 'الإعلانات والخصوصية';
+  String get settingsGroupPrivacy => 'الخصوصية والإعلانات';
 
   @override
-  String get settingsGroupAccount => 'الحساب';
+  String get settingsGroupAccount => 'الشكل واللغة';
 
   @override
   String settingsVersion(String version) {
@@ -6476,7 +6476,7 @@ class ZadL10nAr extends ZadL10n {
   String get settingsTermsBody => 'سياسة الاستخدام والخصوصية';
 
   @override
-  String get worldLabelHome => 'الرئيسية';
+  String get worldLabelHome => 'النهارده';
 
   @override
   String homeGreetDawn(String name) {
@@ -6621,7 +6621,7 @@ class ZadL10nAr extends ZadL10n {
   String get compMissionLog => 'سجّل مصروف أو دخل';
 
   @override
-  String get compMissionHome => 'حدّث المخزن أو قائمة التسوق';
+  String get compMissionHome => 'حدّث المخزن أو قايمة التسوق';
 
   @override
   String get compMissionScan => 'صوّر فاتورة';
@@ -6984,16 +6984,16 @@ class ZadL10nAr extends ZadL10n {
   String get familyRetry => 'جرّب تاني';
 
   @override
-  String get familyWelcomeTitle => 'أهلاً بك في عائلة زاد';
+  String get familyWelcomeTitle => 'أهلاً بيك في عيلة زاد';
 
   @override
-  String get familyWelcomeBody => 'يمكنك إنشاء عائلة جديدة لتكون أنت المدير، أو الانضمام لعائلة موجودة عبر كود الدعوة.';
+  String get familyWelcomeBody => 'اعمل عيلة جديدة وتبقى إنت المدير، أو ادخل عيلة موجودة بكود الدعوة.';
 
   @override
   String get familyCreateButton => 'إنشاء عيلة جديدة';
 
   @override
-  String get familyJoinButton => 'الانضمام للعائلة';
+  String get familyJoinButton => 'الانضمام للعيلة';
 
   @override
   String get familyAliasCardTitle => 'اسمك في العيلة';
@@ -7072,7 +7072,7 @@ class ZadL10nAr extends ZadL10n {
   String get familyTabTasks => 'المهام';
 
   @override
-  String get familyTabMembers => 'الأعضاء';
+  String get familyTabMembers => 'الأفراد';
 
   @override
   String get familyTabGroceries => 'البقالة';
@@ -7194,7 +7194,7 @@ class ZadL10nAr extends ZadL10n {
   String get choreSave => 'حفظ';
 
   @override
-  String get guardEventsTitle => 'صحة العقل';
+  String get guardEventsTitle => 'حاجات زاد رفض يكتبها';
 
   @override
   String get guardEventsEmptyTitle => 'زاد مارفضش حاجة لحد دلوقتي';
@@ -7218,7 +7218,7 @@ class ZadL10nAr extends ZadL10n {
   String get guardEventsErrorBody => 'اسحب لتحت نجرب تاني.';
 
   @override
-  String get settingsGuardEventsSubtitle => 'اللي زاد رفض يكتبه، وأسباب الرفض';
+  String get settingsGuardEventsSubtitle => 'وليه رفضها';
 
   @override
   String get settingsBrainHealthSubtitle => 'هل زاد شغال زي ما لازم، وإيه اللي واقف';
@@ -7755,7 +7755,7 @@ class ZadL10nAr extends ZadL10n {
   String get wsMissedAction => 'شوف الجرعة في الصيدلية';
 
   @override
-  String get wsFamilyMembers => 'أفراد العائلة';
+  String get wsFamilyMembers => 'أفراد العيلة';
 
   @override
   String wsMemberMissed(int count) {
@@ -7853,7 +7853,7 @@ class ZadL10nAr extends ZadL10n {
   String get wsNumGoals => 'أهداف شغالة';
 
   @override
-  String get wsNumInventory => 'أصناف في المخزون';
+  String get wsNumInventory => 'أصناف في المخزن';
 
   @override
   String get wsMemberDetails => 'تفاصيل من زاد';
@@ -7982,7 +7982,7 @@ class ZadL10nAr extends ZadL10n {
   String get sheinBarTitle => 'تسوق من SHEIN';
 
   @override
-  String get sheinBarSub => 'الرائج الآن وما يحتاجه بيتك';
+  String get sheinBarSub => 'الرايج دلوقتي واللي بيتك محتاجه';
 
   @override
   String get sheinBarTrending => 'رائج';
@@ -8639,7 +8639,7 @@ class ZadL10nAr extends ZadL10n {
   String get memberTreesLabel => 'الأشجار';
 
   @override
-  String get memberRoleAdmin => 'مدير العائلة';
+  String get memberRoleAdmin => 'مدير العيلة';
 
   @override
   String get memberRoleChild => 'ابن/ابنة';
@@ -8648,7 +8648,7 @@ class ZadL10nAr extends ZadL10n {
   String get memberRoleMember => 'عضو';
 
   @override
-  String get familyReportTile => 'تقرير العائلة';
+  String get familyReportTile => 'تقرير العيلة';
 
   @override
   String get familyAddWho => 'مين هتضيف؟';
@@ -8835,7 +8835,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String profileUpcomingTitle(String count) {
-    return 'المهام القادمة ($count)';
+    return 'المهام الجاية ($count)';
   }
 
   @override
@@ -8901,7 +8901,7 @@ class ZadL10nAr extends ZadL10n {
   String get profileRemoveYes => 'شيله';
 
   @override
-  String get profileReportAction => 'تقرير العائلة PDF';
+  String get profileReportAction => 'تقرير العيلة PDF';
 
   @override
   String get profileRetry => 'حاول تاني';
@@ -9175,7 +9175,7 @@ class ZadL10nAr extends ZadL10n {
   String get stockSignalsCardTitle => 'أرقام بيتك';
 
   @override
-  String get trackRecordCardTitle => 'سجل زاد';
+  String get trackRecordCardTitle => 'زاد صح كام مرة';
 
   @override
   String get trackRecordCardBody => 'دقة اللي فاكره، وإيه اللي حصل بعد تنبيهاته، والمنتشر في بلدك.';
@@ -9184,7 +9184,7 @@ class ZadL10nAr extends ZadL10n {
   String get trackRecordEyebrow => 'بالأرقام';
 
   @override
-  String get trackRecordTitle => 'سجل زاد';
+  String get trackRecordTitle => 'زاد صح كام مرة';
 
   @override
   String get trackRecordState => 'أرقام محسوبة من اللي حصل فعلاً';
@@ -10278,10 +10278,10 @@ class ZadL10nAr extends ZadL10n {
   String get familyPantryOpenNotifications => 'افتح الإشعارات';
 
   @override
-  String get familyReportPantry => 'نواقص المخزون: بتوصلك في الإشعارات';
+  String get familyReportPantry => 'نواقص المخزن: بتوصلك في الإشعارات';
 
   @override
-  String get familySharePantry => 'المخزون';
+  String get familySharePantry => 'المخزن';
 
   @override
   String familyShareAskPantry(String name) {
@@ -12768,7 +12768,7 @@ class ZadL10nAr extends ZadL10n {
   String get popularStoresHeader => 'متاجر مشهورة في بلدك';
 
   @override
-  String get popularStoresEmpty => 'لا توجد متاجر مسجّلة لبلدك حتى الآن.';
+  String get popularStoresEmpty => 'لسه مفيش متاجر متسجلة لبلدك.';
 
   @override
   String popularStoresOpen(String store) {
@@ -12869,7 +12869,7 @@ class ZadL10nAr extends ZadL10n {
   String get fdlSosTitle => 'تأكيد نداء الطوارئ';
 
   @override
-  String get fdlSosBody => 'هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟';
+  String get fdlSosBody => 'هيتبعت تنبيه فوري لكل أفراد العيلة إنك محتاج مساعدة. متأكد؟';
 
   @override
   String get fdlSosSend => 'أرسل النداء';
@@ -13042,7 +13042,7 @@ class ZadL10nAr extends ZadL10n {
   String get prfEditProfileSubtitle => 'الاسم أو اللقب';
 
   @override
-  String get prfFamilyTitle => 'إدارة العائلة';
+  String get prfFamilyTitle => 'إدارة العيلة';
 
   @override
   String get prfFamilySubtitle => 'الأعضاء والصلاحيات';
@@ -13090,13 +13090,13 @@ class ZadL10nAr extends ZadL10n {
   String get prfDeleteConfirm => 'نعم، احذف الحساب';
 
   @override
-  String get prfDeleteFailed => 'تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.';
+  String get prfDeleteFailed => 'ماقدرناش نمسح الحساب. اتأكد من النت وجرّب تاني.';
 
   @override
-  String get prfSaved => 'تم حفظ التغييرات';
+  String get prfSaved => 'التغييرات اتحفظت';
 
   @override
-  String get prfSaveFailed => 'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى';
+  String get prfSaveFailed => 'التغييرات مااتحفظتش. اتأكد من النت وجرّب تاني';
 
   @override
   String get prfEditNameTitle => 'تعديل الاسم';
@@ -13168,16 +13168,16 @@ class ZadL10nAr extends ZadL10n {
   String get prfKidsEnterSubtitle => 'لما تدي الجهاز لطفلك مؤقتاً — الخروج محتاج PIN';
 
   @override
-  String get psNoFamily => 'أنت لست منضماً لأي عائلة حالياً.';
+  String get psNoFamily => 'إنت لسه مش في عيلة.';
 
   @override
-  String get psFamilyInviteCode => 'كود دعوة العائلة';
+  String get psFamilyInviteCode => 'كود دعوة العيلة';
 
   @override
-  String get psKickFailed => 'فشل طرد العضو، يرجى المحاولة لاحقاً.';
+  String get psKickFailed => 'ماقدرناش نشيل الفرد ده. جرّب بعد شوية.';
 
   @override
-  String get psRoleFailed => 'فشل تغيير الصلاحية، يرجى المحاولة لاحقاً.';
+  String get psRoleFailed => 'الصلاحية مااتغيرتش. جرّب بعد شوية.';
 
   @override
   String get psPromoteAdmin => 'ترقية لمدير';
@@ -13259,7 +13259,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get psNotConnectedYet => 'الخدمة لم تتصل بعد، حتى لو كانت الصلاحية مفعلة';
+  String get psNotConnectedYet => 'الخدمة لسه مااتصلتش، حتى لو الصلاحية متفعلة';
 
   @override
   String psLastSeen(String time) {
@@ -13267,7 +13267,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get psNoneSeen => 'لم يصل أي إشعار للخدمة بعد';
+  String get psNoneSeen => 'لسه مفيش أي إشعار وصل للخدمة';
 
   @override
   String psLastParsed(int minutes) {
@@ -13309,7 +13309,7 @@ class ZadL10nAr extends ZadL10n {
   String get psSayMedicineDesc => 'وقت الجرعة الموبايل يقول اسم الدوا بصوت عالي. وهو مقفول بيقول «معاد الدوا» بس.';
 
   @override
-  String get psLowStockTitle => 'تنبيهات نقص المخزون';
+  String get psLowStockTitle => 'تنبيهات نقص المخزن';
 
   @override
   String get psLowStockDesc => 'يرسل إشعاراً عند اقتراب نفاذ منتج أساسي';
@@ -13706,7 +13706,7 @@ class ZadL10nAr extends ZadL10n {
   String get camScanMedicine => 'مسح علبة دواء';
 
   @override
-  String get camScanInventory => 'مسح المخزون';
+  String get camScanInventory => 'مسح المخزن';
 
   @override
   String get camScanReceipt => 'مسح الفاتورة';
@@ -13721,71 +13721,71 @@ class ZadL10nAr extends ZadL10n {
   String get camStatusInitial => 'التقط صورة للثلاجة أو أكياس البقالة أو الفاتورة وسيستخرجها الذكاء الاصطناعي!';
 
   @override
-  String get camAnalyzingImage => 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+  String get camAnalyzingImage => 'بقرا الصورة...';
 
   @override
   String get camPermBlocked => 'صلاحية الكاميرا ممنوعة نهائياً — افتح الإعدادات وفعّلها عشان تقدر تصوّر';
 
   @override
-  String get camPermNeeded => 'نحتاج صلاحية الكاميرا للمسح. يمكنك الإضافة يدوياً';
+  String get camPermNeeded => 'محتاجين إذن الكاميرا عشان نصوّر. وتقدر تضيف بإيدك';
 
   @override
-  String get camOpenFailed => 'تعذر فتح الكاميرا. ثبّت تطبيق كاميرا أو استخدم الإدخال اليدوي';
+  String get camOpenFailed => 'الكاميرا مافتحتش. نزّل تطبيق كاميرا أو ضيف بإيدك';
 
   @override
   String get camAnalyzeError => 'حدث خطأ أثناء التحليل. جرب مرة أخرى';
 
   @override
   String camRecognized(String name) {
-    return 'تم التعرف على: $name';
+    return 'عرفت: $name';
   }
 
   @override
-  String get camMedUnclear => 'تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح';
+  String get camMedUnclear => 'العلبة مش واضحة. صوّرها من زاوية أوضح';
 
   @override
   String camItemsExtracted(int n) {
-    return 'تم استخراج $n منتج! راجعها وأكّد';
+    return 'لقيت $n منتج! راجعهم وأكّد';
   }
 
   @override
-  String get camNoItems => 'لم يتعرف AI على منتجات واضحة. جرب تصوير أقرب أو بإضاءة أفضل، أو أضفها يدوياً';
+  String get camNoItems => 'ماعرفتش المنتجات. صوّر من قريب أو في نور أحسن، أو ضيفها بإيدك';
 
   @override
   String camReceiptExtracted(String store) {
-    return 'تم استخراج فاتورة $store! راجعها وأكّد';
+    return 'فاتورة $store اتقرت! راجعها وأكّد';
   }
 
   @override
-  String get camReceiptUnreadable => 'لم نتمكن من قراءة الفاتورة، يرجى المحاولة بصورة أوضح';
+  String get camReceiptUnreadable => 'ماقدرتش أقرا الفاتورة. جرّب صورة أوضح';
 
   @override
-  String get camAddCancelled => 'تم إلغاء الإضافة';
+  String get camAddCancelled => 'الإضافة اتلغت';
 
   @override
   String camInjecting(int n) {
-    return 'جاري حقن $n منتجات في المخزون...';
+    return 'بضيف $n منتجات للمخزن...';
   }
 
   @override
   String camInjected(String summary) {
-    return 'تم الحقن: $summary';
+    return 'اتضاف: $summary';
   }
 
   @override
   String get camReceiptErrTitle => 'تعذّرت قراءة الفاتورة';
 
   @override
-  String get camReceiptCancelled => 'تم إلغاء الفاتورة';
+  String get camReceiptCancelled => 'الفاتورة اتلغت';
 
   @override
   String camSavedPharmacy(String store, String total) {
-    return 'تم تسجيل فاتورة $store ($total) في الصيدلية!';
+    return 'فاتورة $store ($total) اتسجلت في الصيدلية!';
   }
 
   @override
   String camSavedHousehold(String store, String total) {
-    return 'تم تسجيل فاتورة $store ($total) وتحديث المخزون!';
+    return 'فاتورة $store ($total) اتسجلت والمخزن اتحدّث!';
   }
 
   @override
@@ -13795,7 +13795,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String camSavedWithTotal(String store, String total) {
-    return 'تم تسجيل فاتورة $store بقيمة $total والمنتجات في المخزون!';
+    return 'فاتورة $store اتسجلت بـ$total والمنتجات في المخزن!';
   }
 
   @override
@@ -13812,7 +13812,7 @@ class ZadL10nAr extends ZadL10n {
   String get camCapturedImage => 'الصورة الملتقطة';
 
   @override
-  String get camPromptCapture => 'التقط صورة للمخزون أو الفاتورة';
+  String get camPromptCapture => 'صوّر المخزن أو الفاتورة';
 
   @override
   String get camPromptAi => 'سيقوم AI باستخراج المنتجات تلقائياً';
@@ -13821,13 +13821,13 @@ class ZadL10nAr extends ZadL10n {
   String get camOpenSettings => 'افتح إعدادات التطبيق';
 
   @override
-  String get camConfirmInventory => 'تأكيد المخزون المستخرج';
+  String get camConfirmInventory => 'راجع وأكّد';
 
   @override
-  String get camExtractedList => 'تم استخراج المنتجات التالية. يمكنك مراجعتها قبل الحفظ:';
+  String get camExtractedList => 'دي المنتجات اللي لقيتها. راجعها قبل الحفظ:';
 
   @override
-  String get camInject => 'حقن في المخزون';
+  String get camInject => 'ضيف للمخزن';
 
   @override
   String get camSaveToPharmacy => 'حفظ في الصيدلية';
@@ -13841,7 +13841,7 @@ class ZadL10nAr extends ZadL10n {
   String get camConfirmReceipt => 'تأكيد الفاتورة المستخرجة';
 
   @override
-  String get camReviewItems => 'راجع المنتجات قبل التسجيل في المصروفات والمخزون:';
+  String get camReviewItems => 'راجع المنتجات قبل التسجيل في المصروفات والمخزن:';
 
   @override
   String get camReceiptTypeHint => 'نوع الفاتورة (زاد صنّفها تلقائياً، وتقدر تغيّرها):';
@@ -13916,7 +13916,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String settingsTimeZoneDeviceNow(String device) {
-    return 'توقيت جهازك الآن: $device';
+    return 'توقيت جهازك دلوقتي: $device';
   }
 
   @override
@@ -14049,31 +14049,31 @@ class ZadL10nAr extends ZadL10n {
   String get ftbFilterDone => 'منجزة';
 
   @override
-  String get ftbNoChores => 'لا توجد مهام';
+  String get ftbNoChores => 'مفيش مهام';
 
   @override
-  String get ftbNoChoresBody => 'ضيف مهمة عشان أفراد العائلة يشاركوا فيها';
+  String get ftbNoChoresBody => 'ضيف مهمة عشان أفراد العيلة يشاركوا فيها';
 
   @override
   String get ftbMembersHint => 'اضغط على أي عضو لتفاصيل إنجازاته';
 
   @override
-  String get ftbDeleteFamilyButton => 'حذف العائلة وإعادة الإنشاء';
+  String get ftbDeleteFamilyButton => 'حذف العيلة وإعادة الإنشاء';
 
   @override
-  String get ftbLeaveFamilyButton => 'مغادرة العائلة';
+  String get ftbLeaveFamilyButton => 'مغادرة العيلة';
 
   @override
-  String get ftbDeleteFamilyTitle => 'حذف العائلة نهائياً';
+  String get ftbDeleteFamilyTitle => 'حذف العيلة نهائياً';
 
   @override
   String get ftbLeaveFamilyTitle => 'تأكيد المغادرة';
 
   @override
-  String get ftbDeleteFamilyBody => 'إنت آخر فرد في العائلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تنشئ عائلة جديدة بعد كده.';
+  String get ftbDeleteFamilyBody => 'إنت آخر فرد في العيلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تعمل عيلة جديدة بعد كده.';
 
   @override
-  String get ftbLeaveFamilyBody => 'هتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العائلة؟';
+  String get ftbLeaveFamilyBody => 'هتفقد الوصول لشات العيلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العيلة؟';
 
   @override
   String get ftbDeleteConfirm => 'حذف نهائي';
@@ -14314,7 +14314,7 @@ class ZadL10nAr extends ZadL10n {
   String get intPromptAnalyze => 'حلل مصاريفي';
 
   @override
-  String get intPromptForecast => 'توقع مصاريف الشهر القادم';
+  String get intPromptForecast => 'توقّع مصاريف الشهر الجاي';
 
   @override
   String get intPromptMeal => 'اقترح وجبة للغداء';
@@ -14331,7 +14331,7 @@ class ZadL10nAr extends ZadL10n {
   String get intHeroTitle => 'عقل زاد الذكي';
 
   @override
-  String get intHeroTyping => 'زاد يحلل بياناتك الآن';
+  String get intHeroTyping => 'زاد بيحلل بياناتك دلوقتي';
 
   @override
   String get intHeroReady => 'متصل ومستعد لمساعدتك في إدارتك المالية والمنزلية';
@@ -14350,11 +14350,11 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String intExpensesLogged(int count) {
-    return 'تم تسجيل $count من 3 مصاريف';
+    return 'سجّلت $count من 3 مصاريف';
   }
 
   @override
-  String get intTalkNow => 'تحدث مع زاد الآن';
+  String get intTalkNow => 'كلّم زاد دلوقتي';
 
   @override
   String get intReportTitle => 'توليد تقرير الذكاء الاصطناعي الشامل';
@@ -14366,10 +14366,10 @@ class ZadL10nAr extends ZadL10n {
   String get intShareReport => 'مشاركة التقرير PDF';
 
   @override
-  String get intSaveFailed => 'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى';
+  String get intSaveFailed => 'التغييرات مااتحفظتش. اتأكد من النت وجرّب تاني';
 
   @override
-  String get intRetry => 'إعادة المحاولة';
+  String get intRetry => 'جرّب تاني';
 
   @override
   String get intRefreshReport => 'تحديث التقرير';
@@ -14415,7 +14415,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get intUsingAvailable => 'رصيدك المتاح حالياً (لسه محددتش صندوق طوارئ)';
+  String get intUsingAvailable => 'رصيدك المتاح دلوقتي (لسه محددتش صندوق طوارئ)';
 
   @override
   String get intFundBalance => 'رصيد صندوق الطوارئ';
@@ -14891,7 +14891,7 @@ class ZadL10nAr extends ZadL10n {
   String get modesCapSuggestion => 'اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.';
 
   @override
-  String get modesCapSpecify => 'حدد أقصى مبلغ هتصرفه في اليوم.';
+  String get modesCapSpecify => 'حدّد أقصى مبلغ هتصرفه في اليوم.';
 
   @override
   String get modesDailyCap => 'السقف اليومي';
@@ -14965,13 +14965,13 @@ class ZadL10nAr extends ZadL10n {
   String get famSavAdminRewardOnly => 'المكافأة يحددها مسؤول العيلة بس.';
 
   @override
-  String get famSavChallengesTitle => 'تحديات العائلة المالية';
+  String get famSavChallengesTitle => 'تحديات العيلة المالية';
 
   @override
   String get famSavNewChallenge => 'تحدٍ جديد';
 
   @override
-  String get famSavNoActiveChallenges => 'لا توجد تحديات نشطة حالياً';
+  String get famSavNoActiveChallenges => 'مفيش تحديات شغالة دلوقتي';
 
   @override
   String famSavBadgeSemantics(String title, String badge) {
@@ -14984,7 +14984,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get famSavFundDone => 'تم إنجاز التحدي!';
+  String get famSavFundDone => 'التحدي خلص!';
 
   @override
   String get famSavCompleteChallenge => 'إتمام التحدي';
@@ -15021,7 +15021,7 @@ class ZadL10nAr extends ZadL10n {
   String get famSavFundsTitle => 'صناديق التجميع';
 
   @override
-  String get famSavJoinFamily => 'انضم إلى عائلة لتتمكن من المشاركة في التحديات';
+  String get famSavJoinFamily => 'ادخل عيلة عشان تشارك في التحديات';
 
   @override
   String famSavSeasonOffer(String name) {
@@ -15117,7 +15117,7 @@ class ZadL10nAr extends ZadL10n {
   String get goBubbleShopping => 'تعالى نروح قائمة الشراء';
 
   @override
-  String get goBubbleInventory => 'تعالى نروح المخزون';
+  String get goBubbleInventory => 'تعالى نروح المخزن';
 
   @override
   String get goBubbleRecipes => 'تعالى نروح شيف زاد';
@@ -17567,12 +17567,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String irDossierFamily(int count) {
-    return '• عقل العائلة المشترك: $count أفراد متصلين ومزامنين لحظياً.';
+    return '• عقل العيلة المشترك: $count أفراد متصلين ومزامنين لحظياً.';
   }
 
   @override
   String irDossierLowStock(int count) {
-    return '• أصناف قاربت على النفاد في المخزون: $count صنف.';
+    return '• أصناف قاربت على النفاد في المخزن: $count صنف.';
   }
 
   @override
@@ -17600,7 +17600,7 @@ class ZadL10nAr extends ZadL10n {
   String get irDossierSection1 => '1. التنبؤات والتدفق المالي للشهر القادم';
 
   @override
-  String get irDossierSection2 => '2. كفاءة إدارة المنزل والعائلة';
+  String get irDossierSection2 => '2. كفاءة إدارة المنزل والعيلة';
 
   @override
   String get irDossierShareTitle => 'مشاركة تقرير عقل زاد';
@@ -17672,13 +17672,13 @@ class ZadL10nAr extends ZadL10n {
   String get brToolDeleteDebt => 'حذف دين';
 
   @override
-  String get brToolAddInventoryItem => 'إضافة صنف للمخزون';
+  String get brToolAddInventoryItem => 'إضافة صنف للمخزن';
 
   @override
   String get brToolUpdateInventoryQty => 'تعديل كمية مخزون';
 
   @override
-  String get brToolDeleteInventoryItem => 'حذف صنف من المخزون';
+  String get brToolDeleteInventoryItem => 'حذف صنف من المخزن';
 
   @override
   String get brToolAddShoppingItem => 'إضافة لقايمة المشتريات';
@@ -18047,13 +18047,13 @@ class ZadL10nAr extends ZadL10n {
   String get brMapDebts => 'الديون';
 
   @override
-  String get brMapPantry => 'المخزون';
+  String get brMapPantry => 'المخزن';
 
   @override
-  String get brMapShopping => 'قائمة التسوق';
+  String get brMapShopping => 'التسوق';
 
   @override
-  String get brMapPharmacy => 'صيدلية العيلة';
+  String get brMapPharmacy => 'الصيدلية';
 
   @override
   String get brMapMaintenance => 'الصيانة';
@@ -18075,7 +18075,7 @@ class ZadL10nAr extends ZadL10n {
   String get brLegendDashed => 'لسه برا الحساب';
 
   @override
-  String get brLegendLive => 'فيه رؤية حية من زاد الآن';
+  String get brLegendLive => 'فيه رؤية حية من زاد دلوقتي';
 
   @override
   String get brReserved => 'محجوز';
@@ -18084,7 +18084,7 @@ class ZadL10nAr extends ZadL10n {
   String get brAvailable => 'متاح';
 
   @override
-  String get brNoItemsHere => 'لا يوجد عناصر هنا حالياً';
+  String get brNoItemsHere => 'مفيش حاجة هنا دلوقتي';
 
   @override
   String get brOpenScreen => 'فتح الشاشة';
@@ -18234,7 +18234,7 @@ class ZadL10nAr extends ZadL10n {
   String get brWhyEmpty => 'مفيش تعديلات آلية مسجلة لسه';
 
   @override
-  String get brAgoNow => 'الآن';
+  String get brAgoNow => 'دلوقتي';
 
   @override
   String brAgoMin(int count) {
@@ -18378,7 +18378,7 @@ class ZadL10nAr extends ZadL10n {
   String get kidsSaveFailed => 'ماقدرناش نحفظ دلوقتي — جرّب تاني';
 
   @override
-  String get kidsLoadingFamily => 'جار تحميل بيانات العائلة...';
+  String get kidsLoadingFamily => 'جار تحميل بيانات العيلة...';
 
   @override
   String kidsGreeting(String name) {
@@ -18395,13 +18395,13 @@ class ZadL10nAr extends ZadL10n {
   String get kidsNoChoresToday => 'مفيش مهام دلوقتي — استمتع بيومك!';
 
   @override
-  String get kidsFamilyMessagesTitle => 'آخر رسائل العائلة';
+  String get kidsFamilyMessagesTitle => 'آخر رسائل العيلة';
 
   @override
   String get kidsOpenChat => 'فتح الشات';
 
   @override
-  String get kidsNoMessagesYet => 'لا توجد رسائل بعد';
+  String get kidsNoMessagesYet => 'لسه مفيش رسايل';
 
   @override
   String get kidsFirstMessageHint => 'أول رسالة في شات العيلة هتظهر هنا.';
@@ -18484,7 +18484,7 @@ class ZadL10nAr extends ZadL10n {
   String get kidsYourName => 'اسمك';
 
   @override
-  String get kidsPinMinDigits => 'أدخل 4 أرقام على الأقل';
+  String get kidsPinMinDigits => 'اكتب 4 أرقام على الأقل';
 
   @override
   String get kidsPinWrong => 'PIN غلط، حاول تاني';
@@ -18625,7 +18625,7 @@ class ZadL10nAr extends ZadL10n {
   String get balAskBudget => 'قوللي ميزانيتك الشهرية، وأقدر أقولك المتاح ليك كل يوم.';
 
   @override
-  String get balThisMonth => 'المتاح هذا الشهر';
+  String get balThisMonth => 'المتاح الشهر ده';
 
   @override
   String get balThisCycle => 'المتاح في دورة الراتب';
@@ -18655,13 +18655,13 @@ class ZadL10nAr extends ZadL10n {
   String get balAhead => 'الصرف أسرع من الأيام';
 
   @override
-  String get priceSent => 'تم تسجيل السعر بنجاح! شكراً على مساهمتك.';
+  String get priceSent => 'السعر اتسجّل! شكراً على مساهمتك.';
 
   @override
   String get priceTitle => 'سجّل السعر';
 
   @override
-  String get priceIntro => 'ساهم في تحديث أسعار السوق الحية. بيانات العائلة تساعد تنبؤات أفضل.';
+  String get priceIntro => 'ساهم في تحديث أسعار السوق الحية. بيانات العيلة تساعد تنبؤات أفضل.';
 
   @override
   String get priceItem => 'اسم السلعة';
@@ -19172,7 +19172,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String remSeasonBody(String name) {
-    return 'استعد لمصاريف $name — ابدأ التوفير الآن';
+    return 'استعد لمصاريف $name. ابدأ وفّر من دلوقتي';
   }
 
   @override
@@ -19342,7 +19342,7 @@ class ZadL10nAr extends ZadL10n {
   String get supPersonBarText => 'عندك شكوى أو مشكلة؟ كلّم فريق الدعم';
 
   @override
-  String get supTyping => 'جاري الكتابة...';
+  String get supTyping => 'بيكتب...';
 
   @override
   String get tgNoApp => 'مفيش تطبيق تليجرام أو متصفح على الجهاز';
@@ -19366,7 +19366,7 @@ class ZadL10nAr extends ZadL10n {
   String get tgNewCode => 'كود جديد';
 
   @override
-  String get tgCodeCopied => 'تم نسخ الكود';
+  String get tgCodeCopied => 'الكود اتنسخ';
 
   @override
   String get tgOpenBot => 'افتح البوت واربط تلقائياً';
@@ -19413,7 +19413,7 @@ class ZadL10nAr extends ZadL10n {
   String get tgBannerBody => 'زاد بيبعتلك التنبيهات والمتابعة من بوت على تليجرام. حمّل تليجرام واربط حسابك علشان توصلك.';
 
   @override
-  String get tgStartBot => 'تشغيل البوت الآن';
+  String get tgStartBot => 'شغّل البوت دلوقتي';
 
   @override
   String get tgCardBody => 'تسجّل مصروف وتسأل زاد ويوصلك التنبيهات — اربط حسابك';
@@ -19564,7 +19564,7 @@ class ZadL10nAr extends ZadL10n {
   String get faqBank => 'عشان زاد يقرا رسايل البنك: من الرئيسية دوس «فعّل قراءة إشعارات البنك» وامشي على الخطوات. لو المفتاح رمادي أو ظهرت «إعداد مقيَّد»: افتح «معلومات التطبيق» ← ⋮ فوق ← «السماح بالإعدادات المقيدة»، وارجع فعّل الإذن. وعلى شاومي وأوبو خلي البطارية «بدون قيود» عشان مايقفش.';
 
   @override
-  String get faqAllowance => 'من «العائلة» ← «مصاريف الأبناء» تلاقي كل طفل ورصيده. «حوّل مصروف» بيزوّد رصيده على طول. والطفل يقدر يطلب «مصروف» (بيتضاف لو وافقت) أو «أشتري حاجة» (بيتخصم لو وافقت ورصيده يكفي).';
+  String get faqAllowance => 'من «العيلة» ← «مصاريف الأبناء» تلاقي كل طفل ورصيده. «حوّل مصروف» بيزوّد رصيده على طول. والطفل يقدر يطلب «مصروف» (بيتضاف لو وافقت) أو «أشتري حاجة» (بيتخصم لو وافقت ورصيده يكفي).';
 
   @override
   String get faqReceipt => 'صوّر الفاتورة من زرار الكاميرا. زاد بيقرا المبلغ والأصناف وتاريخ الفاتورة، وبيسجلها على يومها. راجع المبلغ والفئة قبل الحفظ، وتقدر تضيف الأصناف للمخزن في نفس الخطوة.';
@@ -19576,10 +19576,10 @@ class ZadL10nAr extends ZadL10n {
   String get faqVoice => 'دوس على المايك في الشات واتكلم، وزاد بيرد بصوت. لو الرد اتأخر أو ماجاش صوت، اتأكد من النت وجرّب تاني — والرد المكتوب بيفضل ظاهر في الشات.';
 
   @override
-  String get faqAppointments => 'المواعيد من «مواعيدي» ← «ميعاد جديد»، أو قول لزاد في الشات «فكرني بميعاد الدكتور يوم الخميس الساعة ٥». الأدوية من «صيدلية العائلة»، وتقدر تحدد الدوا لمين في العيلة.';
+  String get faqAppointments => 'المواعيد من «مواعيدي» ← «ميعاد جديد»، أو قول لزاد في الشات «فكرني بميعاد الدكتور يوم الخميس الساعة ٥». الأدوية من «صيدلية العيلة»، وتقدر تحدد الدوا لمين في العيلة.';
 
   @override
-  String get faqFamily => 'من «العائلة» اعمل عيلة جديدة وابعت الكود لأهلك، أو دوس «انضم» واكتب الكود اللي وصلك. المسؤول بس هو اللي يقدر يغيّر الأدوار والمكافآت.';
+  String get faqFamily => 'من «العيلة» اعمل عيلة جديدة وابعت الكود لأهلك، أو دوس «انضم» واكتب الكود اللي وصلك. المسؤول بس هو اللي يقدر يغيّر الأدوار والمكافآت.';
 
   @override
   String get faqPassword => 'من شاشة الدخول دوس «نسيت كلمة المرور» واكتب إيميلك، هيوصلك لينك تغيّرها منه.';
@@ -20075,7 +20075,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String localBudgetBody(String spent, String budget, String category) {
-    return 'صرفت $spent من أصل $budget في $category هذا الشهر.';
+    return 'صرفت $spent من $budget في $category الشهر ده.';
   }
 
   @override
@@ -20085,7 +20085,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String localSubIdleBody(String name, String amount) {
-    return 'لم نلاحظ أي نشاط لاشتراك $name مؤخراً. التوفير المحتمل: $amount سنوياً عند الإلغاء.';
+    return 'ماشفناش أي استخدام لاشتراك $name من فترة. لو لغيته توفّر $amount في السنة.';
   }
 
   @override
@@ -20095,14 +20095,14 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String localSubCostlyBody(String amount) {
-    return 'هذا الاشتراك يكلفك $amount سنوياً. هل يستحق الاستمرار؟';
+    return 'الاشتراك ده بيكلفك $amount في السنة. يستاهل تكمّل فيه؟';
   }
 
   @override
   String get localWelcomeTitle => 'أهلاً بك في زاد';
 
   @override
-  String get localWelcomeBody => 'أضف معاملات أو عناصر للمخزون لنتمكن من تحليل بياناتك وتقديم توصيات ذكية.';
+  String get localWelcomeBody => 'ضيف معاملات أو حاجات للمخزن عشان زاد يعرف يساعدك.';
 
   @override
   String get smartBudgetHead => 'تنبيه الميزانية';
@@ -20136,11 +20136,11 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get smartLowTitle => 'مخزون منخفض';
+  String get smartLowTitle => 'قرب يخلص';
 
   @override
   String smartLowBody(String items) {
-    return 'هذه الأصناف نزلت تلقائياً في قائمة التسوق: $items';
+    return 'الأصناف دي نزلت لوحدها في قايمة التسوق: $items';
   }
 
   @override
@@ -20150,7 +20150,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String smartCheckBody(String name) {
-    return 'حسب معدل استهلاكك، المفروض $name قرب يخلص. افتح المخزون وحدّث الكمية عشان أتعلم أكتر';
+    return 'حسب معدل استهلاكك، المفروض $name قرب يخلص. افتح المخزن وحدّث الكمية عشان أتعلم أكتر';
   }
 
   @override
@@ -20225,21 +20225,21 @@ class ZadL10nAr extends ZadL10n {
   String get flMessageFailed => 'الرسالة ماتبعتتش — اتأكد من النت.';
 
   @override
-  String get flItemUnclear => 'الرجاء تحديد اسم العنصر بوضوح. مثال: \'أضف حليب\'';
+  String get flItemUnclear => 'اكتب اسم الصنف بوضوح. مثال: «ضيف لبن»';
 
   @override
   String flItemAdded(Object name) {
-    return 'تم إضافة \'$name\' إلى قائمة التسوق بنجاح';
+    return '«$name» اتضاف لقايمة التسوق';
   }
 
   @override
   String flItemError(Object name) {
-    return 'عذراً، حدث خطأ أثناء إضافة \'$name\'';
+    return 'ماقدرتش أضيف «$name»';
   }
 
   @override
   String flTaskAdded(Object name, Object title) {
-    return 'تم إضافة مهمة لـ $name: \'$title\'';
+    return 'اتضافت مهمة لـ$name: «$title»';
   }
 
   @override
@@ -20287,7 +20287,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String flRejected(Object request) {
-    return 'تم رفض طلب: $request';
+    return 'الطلب اترفض: $request';
   }
 
   @override
@@ -20322,7 +20322,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String flChorePaid(Object amount) {
-    return 'عمل رائع! اتضاف $amount للرصيد.';
+    return 'عمل هايل! اتضاف $amount للرصيد.';
   }
 
   @override
@@ -20379,16 +20379,16 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get proposalBalanceUnchanged => 'لن يتغير الرصيد قبل قرارك.';
+  String get proposalBalanceUnchanged => 'الرصيد مش هيتغير قبل قرارك.';
 
   @override
-  String get proposalDecideFailed => 'تعذر تنفيذ القرار. حاول مرة أخرى.';
+  String get proposalDecideFailed => 'القرار مااتنفذش. جرّب تاني.';
 
   @override
   String get proposalDeciding => 'جارٍ تنفيذ القرار…';
 
   @override
-  String get proposalDuplicateQuestion => 'توجد عملية أخرى بنفس المبلغ في نفس الوقت تقريبًا. هل هذه نفس المعاملة؟';
+  String get proposalDuplicateQuestion => 'فيه عملية تانية بنفس المبلغ في نفس الوقت تقريباً. هي نفس المعاملة؟';
 
   @override
   String get proposalSameTransaction => 'نفس المعاملة';
@@ -20461,10 +20461,10 @@ class ZadL10nAr extends ZadL10n {
   String get famGroceriesTitle => 'البقالة المشتركة';
 
   @override
-  String get famGroceriesSubtitle => 'قائمة المشتريات التي تمت إضافتها من قبل أفراد العائلة أو اقترحها زاد.';
+  String get famGroceriesSubtitle => 'الحاجات اللي أفراد العيلة طلبوها أو زاد اقترحها.';
 
   @override
-  String get famNoGroceryRequests => 'لا توجد طلبات بقالة حالياً.';
+  String get famNoGroceryRequests => 'مفيش طلبات بقالة دلوقتي.';
 
   @override
   String get famGroceryHint => 'اكتب في الشات \"أضف حليب\" أو دوس + فوق.';
@@ -20476,7 +20476,7 @@ class ZadL10nAr extends ZadL10n {
   String get famChildrenOverview => 'نظرة عامة على أرصدة وطلبات الأبناء';
 
   @override
-  String get famNoChildrenYet => 'لا يوجد أبناء مسجلين بعد';
+  String get famNoChildrenYet => 'لسه مفيش أولاد متسجلين';
 
   @override
   String get famSetChildHint => 'من صفحة الأعضاء خلّي أي فرد \"طفل\".';
@@ -20540,7 +20540,7 @@ class ZadL10nAr extends ZadL10n {
   String get famSuggestGoal => 'اقترح هدف بالذكاء الاصطناعي';
 
   @override
-  String get famNoChildrenForStats => 'لا يوجد أبناء مضافين لعرض إحصائياتهم.';
+  String get famNoChildrenForStats => 'مفيش أولاد متضافين عشان نعرض أرقامهم.';
 
   @override
   String get famChildBalanceStats => 'إحصائيات أرصدة الأبناء';
@@ -20557,7 +20557,7 @@ class ZadL10nAr extends ZadL10n {
   String get famApproveGoal => 'اعتماد الهدف';
 
   @override
-  String get famChatStartHint => 'ابدأ المحادثة بإرسال أول رسالة لعائلتك';
+  String get famChatStartHint => 'ابدأ المحادثة بإرسال أول رسالة لعيلتك';
 
   @override
   String get famChatAddChores => 'أضف مهام';
@@ -21002,7 +21002,7 @@ class ZadL10nAr extends ZadL10n {
   String get actionTalk => 'اتكلم';
 
   @override
-  String get pantryPhoto => 'صوّر المخزون';
+  String get pantryPhoto => 'صوّر المخزن';
 
   @override
   String get homeShopTabShein => 'شي إن';
@@ -21072,6 +21072,30 @@ class ZadL10nArSa extends ZadL10nAr {
   String get languageTurkishPreview => 'التركي للحين جديد — شاشات كثير بتظل عربي لين يخلص.';
 
   @override
+  String get authSignInSubtitle => 'أدخل بريدك الإلكتروني وكلمة المرور';
+
+  @override
+  String get authNoAccount => 'ليس لديك حساب؟ ';
+
+  @override
+  String get authSignUpNow => 'سجل الآن';
+
+  @override
+  String get authResetBody => 'أدخل بريدك الإلكتروني. سنرسل لك رابطاً لاستعادة كلمة المرور.';
+
+  @override
+  String get authResetSent => 'تم إرسال الرابط بنجاح!';
+
+  @override
+  String get authSignUpSubtitle => 'أدخل بياناتك للمتابعة';
+
+  @override
+  String get authSignUpDone => 'تم التسجيل بنجاح! جاري التوجيه...';
+
+  @override
+  String get authHaveAccount => 'لديك حساب بالفعل؟ ';
+
+  @override
   String get authSignOutBody => 'بنحتاجك تدخل مرة ثانية عشان توصل لحساباتك.';
 
   @override
@@ -21134,12 +21158,24 @@ class ZadL10nArSa extends ZadL10nAr {
   String get paywallNotOnPlayBody => 'الباقة هذي للحين ما تفعّلت على Google Play. جرّب مرة ثانية قريب.';
 
   @override
+  String get paywallHeadline => 'اختر خطة زاد المناسبة لعائلتك';
+
+  @override
+  String get paywallSubhead => 'من غير إعلانات، برصيد محاولات أكبر، ومكان محجوز وقت الزحمة — والدفع عبر متجر Google Play الرسمي.';
+
+  @override
+  String get paywallBillingNote => 'يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.';
+
+  @override
   String paywallStatePlan(String plan) {
     return 'خطتك الحين: $plan';
   }
 
   @override
   String get paywallStateInvite => 'اختر الباقة اللي تناسب بيتك';
+
+  @override
+  String get navFamily => 'العائلة';
 
   @override
   String get pulseOneSaved => 'شي واحد محفوظ';
@@ -21190,6 +21226,12 @@ class ZadL10nArSa extends ZadL10nAr {
   String get shareReceipt => 'فاتورة شراء';
 
   @override
+  String get drawerShopping => 'قائمة التسوق';
+
+  @override
+  String get drawerPharmacy => 'صيدلية العائلة';
+
+  @override
   String get placesOrbitCaption => 'الأقرب للبيت هو اللي تروح له أكثر، مو المسافة الحقيقية.';
 
   @override
@@ -21237,6 +21279,12 @@ class ZadL10nArSa extends ZadL10nAr {
   String get briefAskZad => 'اسأل زاد عن أي شي';
 
   @override
+  String get glanceStockTitle => 'صحة المخزون والنواقص';
+
+  @override
+  String get glanceOpenStock => 'فتح المخزون ←';
+
+  @override
   String get glanceStockEmpty => 'المخزون للحين فاضي';
 
   @override
@@ -21249,6 +21297,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String glanceActiveMedicines(int count) {
     return '$count دواء نشط • للحين نجمع بيانات الالتزام';
   }
+
+  @override
+  String get glancePharmacyTitle => 'صيدلية العائلة والجرعات';
 
   @override
   String get glancePharmacyEmptyHint => 'صوّر شريط الدواء أو أضفه يدوي، وزاد بيذكّرك بمواعيد الجرعات وينبّهك قبل ما يخلص';
@@ -21266,12 +21317,20 @@ class ZadL10nArSa extends ZadL10nAr {
   String get glanceSubsEmptyHint => 'أضف اشتراكاتك الشهرية عشان زاد يحسبها في المتاح ويذكّرك بمواعيد التجديد';
 
   @override
+  String glanceNextRenewal(String title) {
+    return 'التجديد القادم: $title';
+  }
+
+  @override
   String groceryWhatToAdd(String shop, String amount) {
     return 'اشتريت من $shop بـ $amount — وش أضيف للمخزون؟';
   }
 
   @override
   String get groceryOtherItem => 'اسم منتج ثاني…';
+
+  @override
+  String get activationBalanceHint => 'اكتب المبلغ الموجود الآن ليحسب زاد السحب والإيداع بدقة';
 
   @override
   String get activationGoalHint => 'زاد بيتابعه معك كل أسبوع';
@@ -21338,6 +21397,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get quietRestoreFailed => 'ما قدرت أرجّع التنبيهات. جرّب مرة ثانية.';
+
+  @override
+  String get sectionPantry => 'المخزون';
 
   @override
   String recipeStagnant(String names) {
@@ -21501,6 +21563,15 @@ class ZadL10nArSa extends ZadL10nAr {
   String get intChatSubtitle => 'اسأل عن مصاريفك، مخزونك، أو أي شي';
 
   @override
+  String get intPromptSpending => 'حلل مصاريفي هذا الشهر';
+
+  @override
+  String get intPromptShopping => 'ما الذي ينقصني للتسوق؟';
+
+  @override
+  String get intPromptSave => 'كيف أوفر أكثر هذا الشهر؟';
+
+  @override
   String get intChatClearBody => 'بنمسح كل رسائل المحادثة مع عقل زاد. البيانات المالية والمخزون ما بتتأثر.';
 
   @override
@@ -21512,6 +21583,15 @@ class ZadL10nArSa extends ZadL10nAr {
   String get meshThinking => 'الشبكة العصبية تشتغل...';
 
   @override
+  String get meshPantry => 'وكيل المطبخ والمخزون متصل';
+
+  @override
+  String get meshFamily => 'وكيل العائلة متصل';
+
+  @override
+  String get voiceSheetTooShort => 'لم أسمع كلامًا واضحًا، حاول مرة أخرى';
+
+  @override
   String get voiceSheetBrainDown => 'ما قدرت أوصل لعقل زاد الحين';
 
   @override
@@ -21521,13 +21601,36 @@ class ZadL10nArSa extends ZadL10nAr {
   String get voiceReleaseToReply => 'أسمعك… ارفع إصبعك أو اضغط مرة ثانية عشان أرد';
 
   @override
+  String get budgetThisMonth => 'هذا الشهر';
+
+  @override
+  String get budgetNoTransactions => 'لا توجد معاملات بعد.';
+
+  @override
+  String get financesTabMoves => 'الحركات والميزانية';
+
+  @override
+  String get financesSetCategory => 'تحديد فئة';
+
+  @override
   String get financesNoCategories => 'للحين ما حددت ميزانية لأي فئة. اضغط \"تحديد فئة\" عشان زاد يتابع لك كل فئة لحالها.';
 
   @override
   String get financesNoBudget => 'للحين ما حددت ميزانيتك';
 
   @override
+  String get financesSetCategoryBudget => 'تحديد ميزانية فئة';
+
+  @override
+  String get financesAnalysing => 'جاري التحليل...';
+
+  @override
   String get financesInsightEmpty => 'ما فيه بيانات كافية لتحليل هالفئة حالياً.';
+
+  @override
+  String financesPredictedNext(String amount) {
+    return 'المتوقع الشهر القادم: $amount';
+  }
 
   @override
   String get gateTitle => 'قبل ما نبدأ، كم معك هالشهر؟';
@@ -21542,8 +21645,21 @@ class ZadL10nArSa extends ZadL10nAr {
   String get gateStart => 'يلّا نبدأ';
 
   @override
+  String get budgetOver => 'تجاوزت الميزانية! حاول تقليل المصاريف';
+
+  @override
+  String budgetGreat(int pct) {
+    return 'رائع! أنت في المسار الصحيح. صرفت $pct% فقط';
+  }
+
+  @override
   String eventToday(String title) {
     return 'زوّدناه عشان «$title» اليوم';
+  }
+
+  @override
+  String txDeleteConfirm(String title) {
+    return 'هل أنت متأكد من حذف معاملة \"$title\"؟';
   }
 
   @override
@@ -21612,7 +21728,18 @@ class ZadL10nArSa extends ZadL10nAr {
   String get txNoneHint => 'أول ما تسجّل مصروف — أو توصلك رسالة من البنك — بتلقاها هنا.';
 
   @override
+  String get subsNone => 'لا توجد اشتراكات';
+
+  @override
+  String get subsNoneInTab => 'لا توجد عناصر في هذا التصنيف';
+
+  @override
   String get subsBnpl => 'اشترِ الحين وادفع بعدين';
+
+  @override
+  String subsPaid(String title) {
+    return 'تم تسجيل سداد $title وترحيل الموعد للشهر القادم بنجاح';
+  }
 
   @override
   String get subsWorldNone => 'ما فيه اشتراكات للحين';
@@ -21636,7 +21763,25 @@ class ZadL10nArSa extends ZadL10nAr {
   String get subsEmptyHint => 'اضغط «إضافة» وزاد يحسب لك التجديد الجاي.';
 
   @override
+  String get subsRenewsToday => 'يُجدد اليوم';
+
+  @override
+  String get subsPaidMark => 'تم الدفع';
+
+  @override
+  String get commonPickDate => 'اختر التاريخ';
+
+  @override
+  String get oblNone => 'لا توجد التزامات';
+
+  @override
   String get oblNoneHint => 'الأقساط والفواتير الثابتة بتطلع هنا أول ما تنسجل';
+
+  @override
+  String get debtPickStrategy => 'اختر استراتيجية السداد المناسبة لك';
+
+  @override
+  String get debtNone => 'لا توجد ديون مسجلة';
 
   @override
   String dealCached(String when) {
@@ -21648,6 +21793,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get dealFailedHint => 'خدمة البحث مشغولة الحين. اضغط تحديث مرة ثانية بعد شوي — ولو تكررت شيّك على النت.';
+
+  @override
+  String get dealNone => 'لا توجد نتائج بحث محددة متوفرة حالياً';
 
   @override
   String get goalTitle => 'وش أهم هدف لبيتك الحين؟';
@@ -21729,6 +21877,18 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get diagMomentSkipped => 'تأجلت أو انشالت (هدوء أو حد اليوم)';
+
+  @override
+  String get introPantryTitle => 'إدارة المخزون';
+
+  @override
+  String get introFamilyTitle => 'العائلة كلها';
+
+  @override
+  String get introFamilyBody => 'شارك الميزانية والمهام مع عائلتك';
+
+  @override
+  String get introSignUp => 'ليس لديك حساب؟ أنشئ حساباً جديداً';
 
   @override
   String get appointmentGuardAsk => 'تسجّله كذا ولا تغيّر الوقت؟';
@@ -21837,6 +21997,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get chefDislike => 'مو على ذوقي';
 
   @override
+  String get chefDetailRetry => 'إعادة المحاولة';
+
+  @override
   String get chefDetailLoading => 'شيف زاد يجهّز لك الوصفة…';
 
   @override
@@ -21942,6 +22105,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get homeWidgetSubsToday => 'اليوم';
 
   @override
+  String get homeWidgetPantry => 'المخزون';
+
+  @override
   String get homeWidgetPantryEmpty => 'أضف أصناف';
 
   @override
@@ -21987,6 +22153,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get tourWelcomeBody => 'في نص دقيقة بنوريك وين كل شي.';
 
   @override
+  String get tourHomeTitle => 'اليوم';
+
+  @override
   String get tourHomeBody => 'فلوسك المتاحة، وأهم شي لازم يتسوّى اليوم.';
 
   @override
@@ -22002,7 +22171,13 @@ class ZadL10nArSa extends ZadL10nAr {
   String get tourMoreBody => 'عقل زاد وحسابك وكل المزايا.';
 
   @override
+  String get tourFamilyTitle => 'العائلة';
+
+  @override
   String get shoppingBasketEmpty => 'السلة فاضية — أضف اللي ناقصك';
+
+  @override
+  String get tickerLoading => 'جاري جلب الأسعار...';
 
   @override
   String get tickerError => 'ما قدرنا نجيب الأسعار الحية الحين — جرّب مرة ثانية';
@@ -22018,6 +22193,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get householdShopping => 'المقاضي';
+
+  @override
+  String get notifEmptyTitle => 'لا توجد إشعارات حالياً.';
 
   @override
   String get notifEmptyBody => 'بنعلمك أول ما يصير شي يستاهل انتباهك';
@@ -22046,10 +22224,16 @@ class ZadL10nArSa extends ZadL10nAr {
   String get shopEmptyBody => 'أضف ما ينقصك إلى قائمة التسوق وسيظهر هنا بصورته';
 
   @override
+  String get shopFilterEmptyTitle => 'لا توجد عناصر بهذا التصنيف';
+
+  @override
   String get shopFilterEmptyBody => 'جرّب أولوية ثانية.';
 
   @override
   String get shopBought => 'تم الشراء';
+
+  @override
+  String get shopOverBudget => 'هذه القائمة تتجاوز الميزانية المتبقية!';
 
   @override
   String shopStockEnough(String qty) {
@@ -22078,10 +22262,24 @@ class ZadL10nArSa extends ZadL10nAr {
   String get shopShowKinds => 'ورني الأنواع';
 
   @override
+  String get pantryEmptyTitle => 'المخزون فارغ';
+
+  @override
+  String get pantrySearchEmptyTitle => 'لا توجد نتائج';
+
+  @override
   String get pantryAllOutTitle => 'كل اللي خلص في قائمة المقاضي';
 
   @override
   String get pantryAllOutBody => 'اشطبه هناك إذا اشتريته ويرجع هنا';
+
+  @override
+  String get pantryScanTooltip => 'تصوير المخزون';
+
+  @override
+  String pantryLowBanner(int count) {
+    return 'نواقص المخزون ($count)';
+  }
 
   @override
   String get pantryToShopping => 'نزّلها في المقاضي';
@@ -22340,6 +22538,12 @@ class ZadL10nArSa extends ZadL10nAr {
   String get consentPoint4Body => 'راجع الأرقام قبل أي قرار؛ زاد مو بنك ولا مستشار مالي.';
 
   @override
+  String get worldLabelInv => 'المخزون';
+
+  @override
+  String get worldLabelShop => 'المقاضي';
+
+  @override
   String get worldLabelPrices => 'أسعار اليوم';
 
   @override
@@ -22404,6 +22608,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get brainCardMapBody => 'كيف ميزانيتك واشتراكاتك وبيتك مرتبطين ببعض — بملء الشاشة';
+
+  @override
+  String get brainCardLogTitle => 'اللي سواه زاد لك';
 
   @override
   String get brainCardLogBody => 'كل شي سجّله زاد أو عدّله لك، وتتراجع عنه لو غلط';
@@ -23233,10 +23440,19 @@ class ZadL10nArSa extends ZadL10nAr {
   String get tasNoTreeTitle => 'للحين ما فيه شجرة';
 
   @override
+  String get tasNoTreesTitle => 'لا توجد أشجار بعد';
+
+  @override
   String get tasNoTreesMsg => 'أول ما أحد من العائلة يسبّح تظهر شجرته هنا.';
 
   @override
   String get tasChallengesTitle => 'التحديات العائلية';
+
+  @override
+  String get tasChallengesTagline => 'تحدَ أفراد عائلتك في التسبيحة!';
+
+  @override
+  String get tasNoChallengesTitle => 'لا توجد تحديات حالياً';
 
   @override
   String get tasNoChallengesAdmin => 'اضغط + وابدأ أول تحدي للعائلة.';
@@ -23481,6 +23697,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get maintEmptyMessage => 'سجّل المكيف أو السخان أو السيارة، وزاد يذكّرك بموعد صيانتها وضمانها.';
 
   @override
+  String get maintServicedToday => 'تمت الصيانة اليوم';
+
+  @override
   String get maintTechnicians => 'فنيين أثق فيهم';
 
   @override
@@ -23661,6 +23880,9 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get settingsGroupSounds => 'اللي يقراه زاد ويعرفه';
+
+  @override
   String get settingsAdsUnavailable => 'ما فيه اختيارات خصوصية متاحة الحين';
 
   @override
@@ -23671,6 +23893,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get crowdSharingSaveFailed => 'ما قدرنا نحفظ الاختيار هذا الحين. جرّب مرة ثانية لما يكون فيه نت.';
+
+  @override
+  String get worldLabelHome => 'اليوم';
 
   @override
   String get homeNowTitle => 'الأهم الحين';
@@ -23728,6 +23953,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get compMissionsTitle => 'مهام اليوم';
+
+  @override
+  String get compMissionHome => 'حدّث المخزن أو قائمة التسوق';
 
   @override
   String compMissionsAllDone(int n) {
@@ -23868,6 +24096,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get offersOpenFailed => 'ما قدرنا نفتح العرض';
 
   @override
+  String get worldLabelFamily => 'العائلة';
+
+  @override
   String get familyWorldNone => 'ما عندك عيلة للحين';
 
   @override
@@ -23903,6 +24134,12 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyRetry => 'جرّب مرة ثانية';
 
   @override
+  String get familyWelcomeBody => 'يمكنك إنشاء عائلة جديدة لتكون أنت المدير، أو الانضمام لعائلة موجودة عبر كود الدعوة.';
+
+  @override
+  String get familyJoinButton => 'الانضمام للعائلة';
+
+  @override
   String get familyCodeHint => 'مثال: ZAD-1234';
 
   @override
@@ -23932,7 +24169,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get chorePlanEmptyTitle => 'ما فيه مهام مفتوحة تتوزع';
 
   @override
-  String get guardEventsTitle => 'صحة العقل';
+  String get guardEventsTitle => 'أشياء رفض زاد يكتبها';
 
   @override
   String get guardEventsEmptyTitle => 'زاد ما رفض شي لين الحين';
@@ -23956,7 +24193,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get guardEventsErrorBody => 'اسحب لتحت نجرب مرة ثانية.';
 
   @override
-  String get settingsGuardEventsSubtitle => 'اللي رفض زاد يكتبه، وأسباب الرفض';
+  String get settingsGuardEventsSubtitle => 'وليش رفضها';
 
   @override
   String get settingsBrainHealthSubtitle => 'هل زاد يشتغل كما ينبغي، وايش المتعطل';
@@ -24319,6 +24556,9 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get wsFamilyMembers => 'أفراد العائلة';
+
+  @override
   String wsMemberTasks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24337,6 +24577,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get wsLastSeenNever => 'للحين ما ظهر';
+
+  @override
+  String get wsNumInventory => 'أصناف في المخزون';
 
   @override
   String get storeOpenError => 'ما قدرنا نفتح المتجر الحين، جرّب بعد شوي';
@@ -24868,6 +25111,12 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get memberRoleAdmin => 'مدير العائلة';
+
+  @override
+  String get familyReportTile => 'تقرير العائلة';
+
+  @override
   String get choreAssignInvalidTitle => 'اكتب اسم المهمة (حتى ١٢٠ حرف).';
 
   @override
@@ -24895,6 +25144,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String get choreUndoAnswered => 'هذا التكليف تم الرد عليه أو انتهى، فما ينفع ترجع فيه.';
 
   @override
+  String profileUpcomingTitle(String count) {
+    return 'المهام القادمة ($count)';
+  }
+
+  @override
   String get profileDoneEmpty => 'ما فيه مهمة انتهت للحين.';
 
   @override
@@ -24911,6 +25165,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get profileChildModeNeedsConsent => 'هذا الشخص بالغ، ولازم هو بنفسه يوافق على وضع الطفل.';
+
+  @override
+  String get profileReportAction => 'تقرير العائلة PDF';
 
   @override
   String get familyAddResponsible => 'لما يدخل بالكود، بتتسجّل أنت اللي دعيته وتصير مسؤول عنه، ونوعه وعمره بينحفظون معاه تلقائي.';
@@ -24985,7 +25242,7 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
-  String get trackRecordCardTitle => 'سجل زاد';
+  String get trackRecordCardTitle => 'كم مرة أصاب زاد';
 
   @override
   String get trackRecordCardBody => 'دقة اللي يتذكره، ووش صار بعد تنبيهاته، والمنتشر في بلدك.';
@@ -24994,7 +25251,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get trackRecordEyebrow => 'بالأرقام';
 
   @override
-  String get trackRecordTitle => 'سجل زاد';
+  String get trackRecordTitle => 'كم مرة أصاب زاد';
 
   @override
   String get trackRecordState => 'أرقام محسوبة من اللي صار فعلاً';
@@ -27368,6 +27625,24 @@ class ZadL10nArSa extends ZadL10nAr {
   String get navFourToday => 'اليوم';
 
   @override
+  String get navFourFamily => 'العائلة';
+
+  @override
+  String get fdlSosBody => 'هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟';
+
+  @override
+  String get prfFamilyTitle => 'إدارة العائلة';
+
+  @override
+  String get prfDeleteFailed => 'تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get prfSaved => 'تم حفظ التغييرات';
+
+  @override
+  String get prfSaveFailed => 'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى';
+
+  @override
   String get prfGoalMetricEg => 'كيف نقيسه؟ (مثال: 500 جنيه شهرياً)';
 
   @override
@@ -27375,6 +27650,18 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get prfNoRate => 'ما أعرف سعر التحويل، فسقفك الشهري بيبقى على نفس الرقم — راجعه بعد التغيير.';
+
+  @override
+  String get psNoFamily => 'أنت لست منضماً لأي عائلة حالياً.';
+
+  @override
+  String get psFamilyInviteCode => 'كود دعوة العائلة';
+
+  @override
+  String get psKickFailed => 'فشل طرد العضو، يرجى المحاولة لاحقاً.';
+
+  @override
+  String get psRoleFailed => 'فشل تغيير الصلاحية، يرجى المحاولة لاحقاً.';
 
   @override
   String get psDiagNoPermission => 'الصلاحية ما هي ممنوحة — فعّلها من إعدادات الوصول للإشعارات';
@@ -27386,6 +27673,12 @@ class ZadL10nArSa extends ZadL10nAr {
   String get psDiagNoNotifs => 'الخدمة مربوطة بس ما توصلها إشعارات — جرّب requestRebind';
 
   @override
+  String get psNotConnectedYet => 'الخدمة لم تتصل بعد، حتى لو كانت الصلاحية مفعلة';
+
+  @override
+  String get psNoneSeen => 'لم يصل أي إشعار للخدمة بعد';
+
+  @override
   String get psNoneParsed => 'للحين ما انقرأت أي عملية';
 
   @override
@@ -27395,6 +27688,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String psStatusOff(String label) {
     return '$label: ما هي شغالة';
   }
+
+  @override
+  String get psLowStockTitle => 'تنبيهات نقص المخزون';
 
   @override
   String get psTasbihDesc => 'تذكير لطيف الساعة 5 العصر لو للحين ما سبّحت اليوم';
@@ -27488,6 +27784,90 @@ class ZadL10nArSa extends ZadL10nAr {
   String get ffChatNobody => 'زاد ما يقرأ رسائل الشات';
 
   @override
+  String get camScanInventory => 'مسح المخزون';
+
+  @override
+  String get camAnalyzingImage => 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+
+  @override
+  String get camPermNeeded => 'نحتاج صلاحية الكاميرا للمسح. يمكنك الإضافة يدوياً';
+
+  @override
+  String get camOpenFailed => 'تعذر فتح الكاميرا. ثبّت تطبيق كاميرا أو استخدم الإدخال اليدوي';
+
+  @override
+  String camRecognized(String name) {
+    return 'تم التعرف على: $name';
+  }
+
+  @override
+  String get camMedUnclear => 'تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح';
+
+  @override
+  String camItemsExtracted(int n) {
+    return 'تم استخراج $n منتج! راجعها وأكّد';
+  }
+
+  @override
+  String get camNoItems => 'لم يتعرف AI على منتجات واضحة. جرب تصوير أقرب أو بإضاءة أفضل، أو أضفها يدوياً';
+
+  @override
+  String camReceiptExtracted(String store) {
+    return 'تم استخراج فاتورة $store! راجعها وأكّد';
+  }
+
+  @override
+  String get camReceiptUnreadable => 'لم نتمكن من قراءة الفاتورة، يرجى المحاولة بصورة أوضح';
+
+  @override
+  String get camAddCancelled => 'تم إلغاء الإضافة';
+
+  @override
+  String camInjecting(int n) {
+    return 'جاري حقن $n منتجات في المخزون...';
+  }
+
+  @override
+  String camInjected(String summary) {
+    return 'تم الحقن: $summary';
+  }
+
+  @override
+  String get camReceiptCancelled => 'تم إلغاء الفاتورة';
+
+  @override
+  String camSavedPharmacy(String store, String total) {
+    return 'تم تسجيل فاتورة $store ($total) في الصيدلية!';
+  }
+
+  @override
+  String camSavedHousehold(String store, String total) {
+    return 'تم تسجيل فاتورة $store ($total) وتحديث المخزون!';
+  }
+
+  @override
+  String camSavedWithTotal(String store, String total) {
+    return 'تم تسجيل فاتورة $store بقيمة $total والمنتجات في المخزون!';
+  }
+
+  @override
+  String get camConfirmInventory => 'تأكيد المخزون المستخرج';
+
+  @override
+  String get camExtractedList => 'تم استخراج المنتجات التالية. يمكنك مراجعتها قبل الحفظ:';
+
+  @override
+  String get camInject => 'حقن في المخزون';
+
+  @override
+  String get camReviewItems => 'راجع المنتجات قبل التسجيل في المصروفات والمخزون:';
+
+  @override
+  String settingsTimeZoneDeviceNow(String device) {
+    return 'توقيت جهازك الآن: $device';
+  }
+
+  @override
   String get emergencyCardTitle => 'كارت الطوارئ';
 
   @override
@@ -27573,6 +27953,21 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get ftbNoChores => 'لا توجد مهام';
+
+  @override
+  String get ftbNoChoresBody => 'ضيف مهمة عشان أفراد العائلة يشاركوا فيها';
+
+  @override
+  String get ftbDeleteFamilyButton => 'حذف العائلة وإعادة الإنشاء';
+
+  @override
+  String get ftbLeaveFamilyButton => 'مغادرة العائلة';
+
+  @override
+  String get ftbDeleteFamilyTitle => 'حذف العائلة نهائياً';
+
+  @override
   String get ftbDeleteFamilyBody => 'أنت آخر فرد في هذه العائلة. حذفها يمسح الشات والمهام وكل البيانات نهائياً ولا يمكن التراجع عنه، وتقدر تنشئ عائلة جديدة بعدها.';
 
   @override
@@ -27627,7 +28022,27 @@ class ZadL10nArSa extends ZadL10nAr {
   String get rscPharmacyFailed => 'تم تسجيل المصروف، لكن لم تدخل كل الأدوية الصيدلية. راجعها من المنزل.';
 
   @override
+  String get intPromptForecast => 'توقع مصاريف الشهر القادم';
+
+  @override
+  String get intHeroTyping => 'زاد يحلل بياناتك الآن';
+
+  @override
   String get intNoReply => 'زاد ما قدر يرد الحين — جرّب مرة ثانية.';
+
+  @override
+  String intExpensesLogged(int count) {
+    return 'تم تسجيل $count من 3 مصاريف';
+  }
+
+  @override
+  String get intTalkNow => 'تحدث مع زاد الآن';
+
+  @override
+  String get intSaveFailed => 'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى';
+
+  @override
+  String get intRetry => 'إعادة المحاولة';
 
   @override
   String get intStressNotEnough => 'ما فيه مصروفات كافية للحساب بعد: نحتاج ٥ على الأقل خلال أسبوع.';
@@ -27744,6 +28159,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get modesCapSuggestion => 'اقترحت سقف أقل قليلاً من متوسط صرفك — عدّله براحتك.';
 
   @override
+  String get modesCapSpecify => 'حدد أقصى مبلغ هتصرفه في اليوم.';
+
+  @override
   String get docScanNotClear => 'مو واضحة في الصورة — صحّحها أو احذفها';
 
   @override
@@ -27754,6 +28172,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get famSavErrNoAccount => 'هذا العضو ما له حساب يُسجَّل عليه.';
+
+  @override
+  String get famSavChallengesTitle => 'تحديات العائلة المالية';
+
+  @override
+  String get famSavNoActiveChallenges => 'لا توجد تحديات نشطة حالياً';
+
+  @override
+  String get famSavFundDone => 'تم إنجاز التحدي!';
 
   @override
   String get homeGlanceTitle => 'نظرة سريعة';
@@ -29010,7 +29437,23 @@ class ZadL10nArSa extends ZadL10nAr {
   String get irWhatChanged => 'وش تغيّر عن الشهر اللي فات';
 
   @override
+  String irDossierFamily(int count) {
+    return '• عقل العائلة المشترك: $count أفراد متصلين ومزامنين لحظياً.';
+  }
+
+  @override
+  String irDossierLowStock(int count) {
+    return '• أصناف قاربت على النفاد في المخزون: $count صنف.';
+  }
+
+  @override
   String get irDossierNoAdherence => '• الالتزام الدوائي: للحين ما فيه جرعات مسجّلة كافية لحساب نسبة.';
+
+  @override
+  String get irDossierSection2 => '2. كفاءة إدارة المنزل والعائلة';
+
+  @override
+  String get brToolDeleteInventoryItem => 'حذف صنف من المخزون';
 
   @override
   String get brUndoNewer => 'فيه تعديل أحدث على نفس الشي — ارجع فيه هو أول';
@@ -29048,12 +29491,24 @@ class ZadL10nArSa extends ZadL10nAr {
   String get brVaultOriginal => 'الأصل في التطبيق — التعديل هنا ما يرجع لزاد.';
 
   @override
+  String get brMapPantry => 'المخزون';
+
+  @override
+  String get brMapShopping => 'المقاضي';
+
+  @override
   String brAskMore(String label) {
     return 'وضّح لي أكثر عن $label';
   }
 
   @override
   String get brLegendDashed => 'للحين برا الحساب';
+
+  @override
+  String get brLegendLive => 'فيه رؤية حية من زاد الآن';
+
+  @override
+  String get brNoItemsHere => 'لا يوجد عناصر هنا حالياً';
 
   @override
   String get brExportFailed => 'ما قدرت أجهّز الملفات. جرّب مرة ثانية.';
@@ -29107,6 +29562,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get brWhyEmpty => 'ما فيه تعديلات آلية مسجلة للحين';
 
   @override
+  String get brAgoNow => 'الآن';
+
+  @override
   String get brPvRoleOther => 'غير كذا';
 
   @override
@@ -29122,13 +29580,25 @@ class ZadL10nArSa extends ZadL10nAr {
   String get kidsSaveFailed => 'ما قدرنا نحفظ الحين — جرّب مرة ثانية';
 
   @override
+  String get kidsLoadingFamily => 'جار تحميل بيانات العائلة...';
+
+  @override
   String get kidsNoChoresToday => 'ما فيه مهام الحين — استمتع بيومك!';
+
+  @override
+  String get kidsFamilyMessagesTitle => 'آخر رسائل العائلة';
+
+  @override
+  String get kidsNoMessagesYet => 'لا توجد رسائل بعد';
 
   @override
   String get kidsEnterWhatYouWant => 'اكتب تبي تشتري إيش';
 
   @override
   String get kidsWhatToBuyLabel => 'تبي تشتري إيش؟';
+
+  @override
+  String get kidsPinMinDigits => 'أدخل 4 أرقام على الأقل';
 
   @override
   String get kidsPinMismatch => 'الرقمين مو متطابقين، من البداية';
@@ -29168,6 +29638,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get balAskBudget => 'قل لي ميزانيتك الشهرية، وأقدر أقول لك المتاح لك كل يوم.';
+
+  @override
+  String get balThisMonth => 'المتاح هذا الشهر';
+
+  @override
+  String get priceSent => 'تم تسجيل السعر بنجاح! شكراً على مساهمتك.';
+
+  @override
+  String get priceIntro => 'ساهم في تحديث أسعار السوق الحية. بيانات العائلة تساعد تنبؤات أفضل.';
 
   @override
   String get priceItemHint => 'مثل: خبز، حليب، بيض';
@@ -29484,6 +29963,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String get remTasbihBody => 'شجرتك تنتظرك — سبّح شوي ونمّها';
 
   @override
+  String remSeasonBody(String name) {
+    return 'استعد لمصاريف $name — ابدأ التوفير الآن';
+  }
+
+  @override
   String remDocOwned(String title, String holder) {
     return '$title حق $holder';
   }
@@ -29520,6 +30004,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get supScreenEyebrow => 'أسئلة عامة — ما يوصل لحسابك الشخصي';
 
   @override
+  String get supTyping => 'جاري الكتابة...';
+
+  @override
   String get tgNoApp => 'ما فيه تطبيق تليجرام أو متصفح على الجهاز';
 
   @override
@@ -29527,6 +30014,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get tgCodeFailed => 'ما قدرنا ننشئ كود — جرّب مرة ثانية';
+
+  @override
+  String get tgCodeCopied => 'تم نسخ الكود';
 
   @override
   String tgManualStart(Object command) {
@@ -29556,6 +30046,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get tgBannerBody => 'زاد يرسل لك التنبيهات والمتابعة من بوت على تليجرام. حمّل تليجرام واربط حسابك عشان توصلك.';
+
+  @override
+  String get tgStartBot => 'تشغيل البوت الآن';
 
   @override
   String get plcSessionExpired => 'انتهت الجلسة — اطلع وادخل مرة ثانية وبعدين سجّل التذكير.';
@@ -29634,7 +30127,16 @@ class ZadL10nArSa extends ZadL10nAr {
   String get faqBank => 'عشان زاد يقرا رسايل البنك: من الرئيسية اضغط «فعّل قراءة إشعارات البنك» وامش على الخطوات. لو المفتاح رمادي أو ظهرت «إعداد مقيَّد»: افتح «معلومات التطبيق» ← ⋮ فوق ← «السماح بالإعدادات المقيدة»، وارجع فعّل الإذن. وعلى شاومي وأوبو خلي البطارية «بدون قيود» عشان ما يوقف.';
 
   @override
+  String get faqAllowance => 'من «العائلة» ← «مصاريف الأبناء» تلاقي كل طفل ورصيده. «حوّل مصروف» بيزوّد رصيده على طول. والطفل يقدر يطلب «مصروف» (بيتضاف لو وافقت) أو «أشتري حاجة» (بيتخصم لو وافقت ورصيده يكفي).';
+
+  @override
   String get faqVoice => 'اضغط على المايك في الشات وتكلم، وزاد يرد بصوت. لو تأخر الرد أو ما جا صوت، تأكد من النت وجرّب مرة ثانية — والرد المكتوب يبقى ظاهر في الشات.';
+
+  @override
+  String get faqAppointments => 'المواعيد من «مواعيدي» ← «ميعاد جديد»، أو قول لزاد في الشات «فكرني بميعاد الدكتور يوم الخميس الساعة ٥». الأدوية من «صيدلية العائلة»، وتقدر تحدد الدوا لمين في العيلة.';
+
+  @override
+  String get faqFamily => 'من «العائلة» اعمل عيلة جديدة وابعت الكود لأهلك، أو دوس «انضم» واكتب الكود اللي وصلك. المسؤول بس هو اللي يقدر يغيّر الأدوار والمكافآت.';
 
   @override
   String get kagStepsSamsung => 'الإعدادات ← التطبيقات ← زاد ← البطارية ← «غير مقيّد»، واحذفه من «التطبيقات النايمة».';
@@ -29924,6 +30426,21 @@ class ZadL10nArSa extends ZadL10nAr {
   String get insightsAlreadyKnew => 'عرفت';
 
   @override
+  String localBudgetBody(String spent, String budget, String category) {
+    return 'صرفت $spent من أصل $budget في $category هذا الشهر.';
+  }
+
+  @override
+  String localSubIdleBody(String name, String amount) {
+    return 'لم نلاحظ أي نشاط لاشتراك $name مؤخراً. التوفير المحتمل: $amount سنوياً عند الإلغاء.';
+  }
+
+  @override
+  String localSubCostlyBody(String amount) {
+    return 'هذا الاشتراك يكلفك $amount سنوياً. هل يستحق الاستمرار؟';
+  }
+
+  @override
   String smartRenewBody(String name, String amount, int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
@@ -29934,6 +30451,11 @@ class ZadL10nArSa extends ZadL10nAr {
       zero: 'اليوم',
     );
     return 'سيتجدد اشتراكك في $name بمبلغ $amount $_temp0.';
+  }
+
+  @override
+  String smartLowBody(String items) {
+    return 'هذه الأصناف نزلت تلقائياً في قائمة التسوق: $items';
   }
 
   @override
@@ -29968,6 +30490,24 @@ class ZadL10nArSa extends ZadL10nAr {
   String get flMessageFailed => 'ما انرسلت الرسالة — تأكد من النت.';
 
   @override
+  String get flItemUnclear => 'الرجاء تحديد اسم العنصر بوضوح. مثال: \'أضف حليب\'';
+
+  @override
+  String flItemAdded(Object name) {
+    return 'تم إضافة \'$name\' إلى قائمة التسوق بنجاح';
+  }
+
+  @override
+  String flItemError(Object name) {
+    return 'عذراً، حدث خطأ أثناء إضافة \'$name\'';
+  }
+
+  @override
+  String flTaskAdded(Object name, Object title) {
+    return 'تم إضافة مهمة لـ $name: \'$title\'';
+  }
+
+  @override
   String get flAiBusy => 'الذكاء الاصطناعي مشغول شوي الحين. جرب مرة ثانية بعد لحظات.';
 
   @override
@@ -29993,6 +30533,11 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get flDecideFailed => 'ما قدرت أسجّل القرار. جرّب مرة ثانية.';
+
+  @override
+  String flRejected(Object request) {
+    return 'تم رفض طلب: $request';
+  }
 
   @override
   String get flPollClosed => 'التصويت تقفل خلاص.';
@@ -30022,6 +30567,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String get flChoreUpdateFailed => 'ما قدرت أحدّث المهمة.';
 
   @override
+  String flChorePaid(Object amount) {
+    return 'عمل رائع! اتضاف $amount للرصيد.';
+  }
+
+  @override
   String get flItemNotAdded => 'ما انضاف الصنف. جرّب مرة ثانية.';
 
   @override
@@ -30047,6 +30597,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get proposalBalanceUnchanged => 'الرصيد ما يتغير قبل قرارك.';
+
+  @override
+  String get proposalDecideFailed => 'تعذر تنفيذ القرار. حاول مرة أخرى.';
 
   @override
   String get proposalDuplicateQuestion => 'فيه عملية ثانية بنفس المبلغ تقريباً بنفس الوقت. هل هذي نفس المعاملة؟';
@@ -30076,10 +30629,25 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyFailOffline => 'هذا يحتاج نت.';
 
   @override
+  String get famGroceriesSubtitle => 'قائمة المشتريات التي تمت إضافتها من قبل أفراد العائلة أو اقترحها زاد.';
+
+  @override
+  String get famNoGroceryRequests => 'لا توجد طلبات بقالة حالياً.';
+
+  @override
+  String get famNoChildrenYet => 'لا يوجد أبناء مسجلين بعد';
+
+  @override
   String get famThinkPauseHint => 'طلب الشراء ما يتوافق عليه إلا بعد يوم من إرساله. الرفض في أي وقت، وطلب المصروف ما يتأثر.';
 
   @override
   String get famNoGoalThisMonth => 'لين الحين ما فيه هدف ادخار لهالشهر';
+
+  @override
+  String get famNoChildrenForStats => 'لا يوجد أبناء مضافين لعرض إحصائياتهم.';
+
+  @override
+  String get famChatStartHint => 'ابدأ المحادثة بإرسال أول رسالة لعائلتك';
 
   @override
   String get alsOff => 'مقفلة — تنبيهات زاد ما راح توصلك';
@@ -30260,6 +30828,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get actionTalk => 'تكلّم';
+
+  @override
+  String get pantryPhoto => 'صوّر المخزون';
 
   @override
   String get glPickUnitTitle => 'جهازك يكتب أي وحدة؟';

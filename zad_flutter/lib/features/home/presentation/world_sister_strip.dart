@@ -38,7 +38,7 @@ class WorldSisterStrip extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: ZadSpacing.sm),
       child: SizedBox(
-        height: 72,
+        height: 88 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
@@ -60,7 +60,7 @@ class WorldSisterStrip extends ConsumerWidget {
                       unawaited(s.open(host));
                     },
               child: Container(
-                width: 76,
+                width: 84,
                 padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
                 decoration: BoxDecoration(
                   color: on ? tone.surface : null,
@@ -76,10 +76,12 @@ class WorldSisterStrip extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       label,
-                      maxLines: 1,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       style: ZadType.labelMedium.copyWith(
                         fontSize: 13,
+                        height: 1.2,
                         fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                         color: on ? tone.ink : tone.inkMuted,
                       ),

@@ -421,6 +421,12 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
         ],
       if (filtered.isNotEmpty && obligationKinds != null)
         ZadSlots.obligationRows(kinds: obligationKinds, title: l.subsFixed),
+      // The fixed commitments and the one button that adds them; they stood on
+      // the movements tab, next to this one.
+      if (_tab == 0) ...<Widget>[
+        const SizedBox(height: ZadSpacing.lg),
+        ZadSlots.obligationsSection(),
+      ],
     ];
 
     final screen = widget.embedded

@@ -46,13 +46,19 @@ class ZadWorldGroup extends StatelessWidget {
         ZadWorldCard(
           child: Material(
             type: MaterialType.transparency,
-            child: Column(
-              children: <Widget>[
-                for (final (i, c) in children.indexed) ...<Widget>[
-                  if (i > 0) const ZadWorldDivider(),
-                  c,
+            // The card has its own padding; a tile's on top of it left the
+            // words a third of a small phone.
+            child: ListTileTheme.merge(
+              contentPadding: EdgeInsets.zero,
+              horizontalTitleGap: ZadSpacing.md,
+              child: Column(
+                children: <Widget>[
+                  for (final (i, c) in children.indexed) ...<Widget>[
+                    if (i > 0) const ZadWorldDivider(),
+                    c,
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

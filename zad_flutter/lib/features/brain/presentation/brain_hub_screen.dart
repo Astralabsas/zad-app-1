@@ -27,7 +27,6 @@ import 'package:zad/features/brain/presentation/brain_status_card.dart';
 import 'package:zad/features/brain/presentation/brain_week_cards.dart';
 import 'package:zad/features/brain/presentation/daily_brief_card.dart';
 import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
-import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/staff_screen.dart';
 import 'package:zad/features/brain/presentation/stock_signals_screen.dart';
@@ -111,12 +110,6 @@ class BrainHubScreen extends ConsumerWidget {
         l.trackRecordCardTitle,
         l.trackRecordCardBody,
         showTrackRecord,
-      ),
-      _Entry(
-        ZadIcons.memoryGraph,
-        l.brainCardGraphTitle,
-        l.brainCardGraphBody,
-        showMemoryGraph,
       ),
     ];
 

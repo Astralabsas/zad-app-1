@@ -315,22 +315,22 @@ class ZadDrawerEntry {
 }
 
 // The drawer's names, resolved in the app's language when drawn.
-String _navHome(ZadL10n l) => l.navHome;
-String _drawerCompanion(ZadL10n l) => l.drawerCompanion;
-String _drawerBrain(ZadL10n l) => l.drawerBrain;
-String _drawerAppointments(ZadL10n l) => l.drawerAppointments;
-String _drawerPlaces(ZadL10n l) => l.drawerPlaces;
-String _drawerObligations(ZadL10n l) => l.drawerObligations;
-String _drawerPlans(ZadL10n l) => l.drawerPlans;
-String _navHomeStock(ZadL10n l) => l.navHomeStock;
-String _drawerShopping(ZadL10n l) => l.drawerShopping;
-String _drawerPharmacy(ZadL10n l) => l.drawerPharmacy;
-String _drawerMaintenance(ZadL10n l) => l.drawerMaintenance;
-String _drawerDocuments(ZadL10n l) => l.drawerDocuments;
+String _navHome(ZadL10n l) => ZadWorld.home.label(l);
+String _drawerCompanion(ZadL10n l) => ZadWorld.comp.label(l);
+String _drawerBrain(ZadL10n l) => ZadWorld.brain.label(l);
+String _drawerAppointments(ZadL10n l) => ZadWorld.appt.label(l);
+String _drawerPlaces(ZadL10n l) => ZadWorld.places.label(l);
+String _drawerObligations(ZadL10n l) => ZadWorld.subs.label(l);
+String _drawerPlans(ZadL10n l) => ZadWorld.prem.label(l);
+String _navHomeStock(ZadL10n l) => ZadWorld.inv.label(l);
+String _drawerShopping(ZadL10n l) => ZadWorld.shop.label(l);
+String _drawerPharmacy(ZadL10n l) => ZadWorld.ph.label(l);
+String _drawerMaintenance(ZadL10n l) => ZadWorld.maint.label(l);
+String _drawerDocuments(ZadL10n l) => ZadWorld.docs.label(l);
 String _drawerNearby(ZadL10n l) => l.drawerNearby;
-String _drawerTasbiha(ZadL10n l) => l.drawerTasbiha;
-String _drawerNotifications(ZadL10n l) => l.drawerNotifications;
-String _drawerAccount(ZadL10n l) => l.drawerAccount;
+String _drawerTasbiha(ZadL10n l) => ZadWorld.tas.label(l);
+String _drawerNotifications(ZadL10n l) => ZadWorld.notif.label(l);
+String _drawerAccount(ZadL10n l) => ZadWorld.profile.label(l);
 String _drawerGroupZad(ZadL10n l) => l.drawerGroupZad;
 String _drawerGroupMoney(ZadL10n l) => l.drawerGroupMoney;
 
@@ -344,14 +344,14 @@ String _drawerSettings(ZadL10n l) => l.profileSettingsTitle;
 String _drawerEmergency(ZadL10n l) => l.emergencyCardTitle;
 String _drawerPrayer(ZadL10n l) => l.prayerTitle;
 String _drawerFamilyChat(ZadL10n l) => l.familyChatCardTitle;
-String _drawerStatement(ZadL10n l) => l.sectionStatement;
+String _drawerStatement(ZadL10n l) => ZadWorld.stmt.label(l);
 String _wLabel(ZadL10n l, ZadWorld w) => w.label(l);
 String _worldPrices(ZadL10n l) => _wLabel(l, ZadWorld.prices);
 String _worldOffers(ZadL10n l) => _wLabel(l, ZadWorld.offers);
 String _worldChef(ZadL10n l) => _wLabel(l, ZadWorld.chef);
 String _worldAch(ZadL10n l) => _wLabel(l, ZadWorld.ach);
 String _worldGames(ZadL10n l) => _wLabel(l, ZadWorld.games);
-String _worldMoney(ZadL10n l) => l.worldLabelBudget;
+String _worldMoney(ZadL10n l) => ZadWorld.budget.label(l);
 
 /// The drawer as a house map (plan 5.8, owner-approved board «Rooms»): five
 /// rooms, every screen at most two taps away. Used when `new_nav_enabled` is

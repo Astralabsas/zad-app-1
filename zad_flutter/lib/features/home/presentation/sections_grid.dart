@@ -169,24 +169,24 @@ enum ZadSectionGroup {
 }
 
 // The sections' names, resolved in the app's language when drawn.
-String _sectionPantry(ZadL10n l) => l.sectionPantry;
-String _drawerShopping(ZadL10n l) => l.drawerShopping;
-String _drawerAppointments(ZadL10n l) => l.drawerAppointments;
-String _drawerPlaces(ZadL10n l) => l.drawerPlaces;
+String _sectionPantry(ZadL10n l) => ZadWorld.inv.label(l);
+String _drawerShopping(ZadL10n l) => ZadWorld.shop.label(l);
+String _drawerAppointments(ZadL10n l) => ZadWorld.appt.label(l);
+String _drawerPlaces(ZadL10n l) => ZadWorld.places.label(l);
 String _drawerPrayer(ZadL10n l) => l.prayerTitle;
-String _navFamily(ZadL10n l) => l.navFamily;
-String _sectionBudget(ZadL10n l) => l.sectionBudget;
-String _sectionSubscriptions(ZadL10n l) => l.sectionSubscriptions;
-String _drawerPharmacy(ZadL10n l) => l.drawerPharmacy;
-String _drawerTasbiha(ZadL10n l) => l.drawerTasbiha;
-String _drawerMaintenance(ZadL10n l) => l.drawerMaintenance;
-String _drawerDocuments(ZadL10n l) => l.drawerDocuments;
-String _drawerCompanion(ZadL10n l) => l.drawerCompanion;
-String _drawerBrain(ZadL10n l) => l.drawerBrain;
-String _drawerNotifications(ZadL10n l) => l.drawerNotifications;
-String _sectionStatement(ZadL10n l) => l.sectionStatement;
-String _sectionPlans(ZadL10n l) => l.sectionPlans;
-String _drawerAccount(ZadL10n l) => l.drawerAccount;
+String _navFamily(ZadL10n l) => ZadWorld.family.label(l);
+String _sectionBudget(ZadL10n l) => ZadWorld.budget.label(l);
+String _sectionSubscriptions(ZadL10n l) => ZadWorld.subs.label(l);
+String _drawerPharmacy(ZadL10n l) => ZadWorld.ph.label(l);
+String _drawerTasbiha(ZadL10n l) => ZadWorld.tas.label(l);
+String _drawerMaintenance(ZadL10n l) => ZadWorld.maint.label(l);
+String _drawerDocuments(ZadL10n l) => ZadWorld.docs.label(l);
+String _drawerCompanion(ZadL10n l) => ZadWorld.comp.label(l);
+String _drawerBrain(ZadL10n l) => ZadWorld.brain.label(l);
+String _drawerNotifications(ZadL10n l) => ZadWorld.notif.label(l);
+String _sectionStatement(ZadL10n l) => ZadWorld.stmt.label(l);
+String _sectionPlans(ZadL10n l) => ZadWorld.prem.label(l);
+String _drawerAccount(ZadL10n l) => ZadWorld.profile.label(l);
 String _worldGames(ZadL10n l) => ZadWorld.games.label(l);
 String _worldPrices(ZadL10n l) => ZadWorld.prices.label(l);
 String _worldOffers(ZadL10n l) => ZadWorld.offers.label(l);

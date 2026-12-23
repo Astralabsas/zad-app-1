@@ -58,7 +58,8 @@ void main() {
     (tester) async {
       final side = _size.split('x').map(double.parse).toList();
       tester.view
-        ..devicePixelRatio = 1
+        ..devicePixelRatio =
+            1
         ..physicalSize = Size(side.first, side.last)
         ..padding = const FakeViewPadding(top: 40, bottom: 24)
         ..viewPadding = const FakeViewPadding(top: 40, bottom: 24);
@@ -87,13 +88,18 @@ void main() {
         });
       }
 
+      // The test host draws a shadow as a solid outline; here the look counts.
+      debugDisableShadows = false;
+      addTearDown(() => debugDisableShadows = true);
       final tour = ScreenTour(
         tester,
         harness,
         save,
+        // ignore: avoid_redundant_argument_values, only the default run is Arabic
         locale: const Locale(_lang),
       );
       await tour.run();
+      debugDisableShadows = true;
       for (final f in tour.findings) {
         debugPrint('ZADFINDING|$_lang|$f');
       }

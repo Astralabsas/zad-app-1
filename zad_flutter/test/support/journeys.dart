@@ -346,7 +346,7 @@ Future<void> _medicine(_Journey j, ProviderContainer container) async {
   });
   await j.step('open the pharmacy', () async {
     await j.tap(
-      find.widgetWithText(ChoiceChip, l.householdPharmacy),
+      find.widgetWithText(ChoiceChip, l.worldLabelPh),
       'the pharmacy chip',
     );
     await j.dismissOverlays();
@@ -415,7 +415,7 @@ Future<void> _pantryAndList(_Journey j, ProviderContainer container) async {
   });
   await j.step('open the shopping list', () async {
     await j.tap(
-      find.widgetWithText(ChoiceChip, l.householdShopping),
+      find.widgetWithText(ChoiceChip, l.worldLabelShop),
       'the shopping chip',
     );
     await j.dismissOverlays();

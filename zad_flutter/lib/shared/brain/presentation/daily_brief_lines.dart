@@ -30,6 +30,7 @@ import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
+import 'package:zad/shared/worlds/world_tone.dart';
 
 /// The brief as it stands, from what is on the device — no model call.
 List<BriefItem> watchDailyBrief(WidgetRef ref, {int max = 5}) =>
@@ -355,7 +356,7 @@ class _LineState extends State<_Line> {
                     Text(
                       item.detail,
                       style: ZadType.bodySmall.copyWith(
-                        color: ZadColors.inkMuted,
+                        color: ZadWorldTone.of(context).inkMuted,
                       ),
                     ),
                     AmazonNamedBuys(
@@ -368,7 +369,7 @@ class _LineState extends State<_Line> {
                         child: Text(
                           briefWhyText(context.l10n, why),
                           style: ZadType.bodySmall.copyWith(
-                            color: ZadColors.ink,
+                            color: ZadWorldTone.of(context).ink,
                           ),
                         ),
                       )

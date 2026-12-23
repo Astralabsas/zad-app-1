@@ -310,7 +310,7 @@ class SettingsAccountPage extends StatelessWidget {
             ),
             _row(
               ZadIconArt.receipt,
-              l.sectionStatement,
+              l.worldLabelStmt,
               l.prfStatementSubtitle,
               () => unawaited(ZadScreens.showStatementImportScreen(context)),
             ),

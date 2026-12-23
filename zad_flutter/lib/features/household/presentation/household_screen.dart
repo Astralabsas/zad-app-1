@@ -204,18 +204,18 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
                       sectionChip(
                         HouseholdSection.pantry,
                         ZadWorld.inv,
-                        l.householdPantry,
+                        l.worldLabelInv,
                       ),
                       actionChip(ZadWorld.chef, l.worldLabelChef, showChefPage),
                       sectionChip(
                         HouseholdSection.shopping,
                         ZadWorld.shop,
-                        l.householdShopping,
+                        l.worldLabelShop,
                       ),
                       sectionChip(
                         HouseholdSection.pharmacy,
                         ZadWorld.ph,
-                        l.householdPharmacy,
+                        l.worldLabelPh,
                       ),
                       // Not for a child account or kids mode.
                       if (ref.watch(privateSpaceAllowedProvider))
@@ -231,7 +231,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
                       ),
                       actionChip(
                         ZadWorld.family,
-                        l.householdFamily,
+                        l.worldLabelFamily,
                         (c) => ZadScreens.showFamilyScreen(c),
                       ),
                     ],

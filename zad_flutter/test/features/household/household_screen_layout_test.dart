@@ -115,9 +115,9 @@ void main() {
     await _pump(tester, HouseholdSection.pantry);
     final l = tester.element(find.byType(HouseholdScreen)).l10n;
     final labels = <(Type, String)>[
-      (ChoiceChip, l.householdPantry),
-      (ChoiceChip, l.householdShopping),
-      (ChoiceChip, l.householdPharmacy),
+      (ChoiceChip, l.worldLabelInv),
+      (ChoiceChip, l.worldLabelShop),
+      (ChoiceChip, l.worldLabelPh),
       (ActionChip, l.worldLabelChef),
     ];
     for (final (type, label) in labels) {
@@ -166,9 +166,9 @@ void main() {
         })
         .toList();
     expect(order.take(3).toList(), <String?>[
-      l.householdPantry,
+      l.worldLabelInv,
       l.worldLabelChef,
-      l.householdShopping,
+      l.worldLabelShop,
     ]);
     expect(tester.takeException(), isNull);
   });
@@ -176,7 +176,7 @@ void main() {
   testWidgets('selecting a section scrolls its chip into view', (tester) async {
     await _pump(tester, HouseholdSection.pantry);
     final l = tester.element(find.byType(HouseholdScreen)).l10n;
-    final chip = find.widgetWithText(ChoiceChip, l.householdPharmacy);
+    final chip = find.widgetWithText(ChoiceChip, l.worldLabelPh);
     tester.widget<ChoiceChip>(chip).onSelected!(true);
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 100));

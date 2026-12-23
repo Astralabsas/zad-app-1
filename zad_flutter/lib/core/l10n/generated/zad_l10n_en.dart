@@ -426,7 +426,7 @@ class ZadL10nEn extends ZadL10n {
   String get drawerDocuments => 'My documents';
 
   @override
-  String get drawerNearby => 'Deals and shops nearby';
+  String get drawerNearby => 'Shops nearby';
 
   @override
   String get drawerTips => 'Zad\'s tips';
@@ -1861,7 +1861,7 @@ class ZadL10nEn extends ZadL10n {
   String get subsFixed => 'Fixed commitments';
 
   @override
-  String get subsTitle => 'Subscriptions and bills';
+  String get subsTitle => 'Subscriptions, bills, instalments';
 
   @override
   String get subsWorldNone => 'No subscriptions yet';
@@ -3496,7 +3496,7 @@ class ZadL10nEn extends ZadL10n {
   String get tourWelcomeBody => 'In half a minute you\'ll know where everything is.';
 
   @override
-  String get tourHomeTitle => 'Home';
+  String get tourHomeTitle => 'Today';
 
   @override
   String get tourHomeBody => 'Your available money, and what matters most today.';
@@ -3508,7 +3508,7 @@ class ZadL10nEn extends ZadL10n {
   String get tourSceneBody => 'Tap any room to walk in: kitchen, pharmacy, pantry. Zado lives here, so feed and care for him.';
 
   @override
-  String get tourMoneyTitle => 'My money';
+  String get tourMoneyTitle => 'Money';
 
   @override
   String get tourMoneyBody => 'Your budget, spending and monthly commitments, in one place.';
@@ -3526,7 +3526,7 @@ class ZadL10nEn extends ZadL10n {
   String get tourCameraBody => 'Snap a receipt and Zad logs the spending and fills the pantry.';
 
   @override
-  String get tourHouseTitle => 'My home';
+  String get tourHouseTitle => 'Home';
 
   @override
   String get tourHouseBody => 'Pantry, shopping list, pharmacy and the chef\'s recipes.';
@@ -3538,7 +3538,7 @@ class ZadL10nEn extends ZadL10n {
   String get tourMoreBody => 'Zad\'s brain, your account and every feature.';
 
   @override
-  String get tourFamilyTitle => 'My family';
+  String get tourFamilyTitle => 'Family';
 
   @override
   String get tourFamilyBody => 'Family members, shared spending and tasks in one place.';
@@ -4560,13 +4560,13 @@ class ZadL10nEn extends ZadL10n {
   String get worldLabelTx => 'Transactions';
 
   @override
-  String get worldLabelBudget => 'My money';
+  String get worldLabelBudget => 'Money';
 
   @override
   String get worldLabelStmt => 'Statement';
 
   @override
-  String get worldLabelSubs => 'Subscriptions';
+  String get worldLabelSubs => 'Commitments';
 
   @override
   String get worldLabelPh => 'Pharmacy';
@@ -4596,7 +4596,7 @@ class ZadL10nEn extends ZadL10n {
   String get worldLabelProfile => 'My account';
 
   @override
-  String get worldLabelPrem => 'Premium';
+  String get worldLabelPrem => 'Zad plans';
 
   @override
   String get worldLabelTas => 'Tasbih garden';
@@ -4716,7 +4716,7 @@ class ZadL10nEn extends ZadL10n {
   String get brainCardMapBody => 'How your budget, subscriptions and home connect — full screen';
 
   @override
-  String get brainCardLogTitle => 'Zad\'s change log';
+  String get brainCardLogTitle => 'What Zad did for you';
 
   @override
   String get brainCardLogBody => 'Everything Zad recorded or changed for you, with undo if it got it wrong';
@@ -6429,16 +6429,16 @@ class ZadL10nEn extends ZadL10n {
   String get settingsGroupMoney => 'Money';
 
   @override
-  String get settingsGroupCompanion => 'Your companion';
+  String get settingsGroupCompanion => 'Companion, sounds and prayer';
 
   @override
-  String get settingsGroupSounds => 'Sounds and language';
+  String get settingsGroupSounds => 'What Zad reads and knows';
 
   @override
-  String get settingsGroupPrivacy => 'Ads and privacy';
+  String get settingsGroupPrivacy => 'Privacy and ads';
 
   @override
-  String get settingsGroupAccount => 'Account';
+  String get settingsGroupAccount => 'Look and language';
 
   @override
   String settingsVersion(String version) {
@@ -6473,7 +6473,7 @@ class ZadL10nEn extends ZadL10n {
   String get settingsTermsBody => 'Usage and privacy policy';
 
   @override
-  String get worldLabelHome => 'Home';
+  String get worldLabelHome => 'Today';
 
   @override
   String homeGreetDawn(String name) {
@@ -7181,7 +7181,7 @@ class ZadL10nEn extends ZadL10n {
   String get choreSave => 'Save';
 
   @override
-  String get guardEventsTitle => 'Mind health';
+  String get guardEventsTitle => 'What Zad refused to write';
 
   @override
   String get guardEventsEmptyTitle => 'Zad hasn\'t refused anything yet';
@@ -7205,7 +7205,7 @@ class ZadL10nEn extends ZadL10n {
   String get guardEventsErrorBody => 'Pull down to try again.';
 
   @override
-  String get settingsGuardEventsSubtitle => 'What Zad refused to write, and why';
+  String get settingsGuardEventsSubtitle => 'And why';
 
   @override
   String get settingsBrainHealthSubtitle => 'Whether Zad is working as it should, and what is stuck';
@@ -9148,7 +9148,7 @@ class ZadL10nEn extends ZadL10n {
   String get stockSignalsCardTitle => 'Your home in numbers';
 
   @override
-  String get trackRecordCardTitle => 'Zad\'s record';
+  String get trackRecordCardTitle => 'How often Zad was right';
 
   @override
   String get trackRecordCardBody => 'How accurate its memory is, what followed its messages, and what is trending.';
@@ -9157,7 +9157,7 @@ class ZadL10nEn extends ZadL10n {
   String get trackRecordEyebrow => 'In numbers';
 
   @override
-  String get trackRecordTitle => 'Zad\'s record';
+  String get trackRecordTitle => 'How often Zad was right';
 
   @override
   String get trackRecordState => 'Counted from what actually happened';
@@ -18138,10 +18138,10 @@ class ZadL10nEn extends ZadL10n {
   String get brMapPantry => 'Pantry';
 
   @override
-  String get brMapShopping => 'Shopping list';
+  String get brMapShopping => 'Shopping';
 
   @override
-  String get brMapPharmacy => 'Family pharmacy';
+  String get brMapPharmacy => 'Pharmacy';
 
   @override
   String get brMapMaintenance => 'Maintenance';

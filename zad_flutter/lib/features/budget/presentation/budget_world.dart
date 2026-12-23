@@ -195,6 +195,10 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                   BudgetAvailableCard(view: budget, currency: currency),
                   BudgetDaily(view: budget, currency: currency),
                   const SizedBox(height: ZadSpacing.md),
+                  // The latest movements, before anything that is only read:
+                  // they are what the page is opened for.
+                  BudgetTransactionsSection(income: income, spent: spent),
+                  const SizedBox(height: ZadSpacing.lg),
                   // The one ad of the money tab, between two sections that
                   // are only read: neither has a button on the edge it
                   // shares with the ad.
@@ -223,11 +227,10 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                     child: SavedCardSlot(),
                   ),
                   const ZadTrailingGap(gap: ZadSpacing.md, child: WeekCard()),
-                  BudgetInsightCard(spent: spent, budget: limit),
+                  // Nothing recorded yet is not «you are doing well».
+                  if (spent > 0) BudgetInsightCard(spent: spent, budget: limit),
                   BudgetSuggestionCard(currency: currency),
                   const SizedBox(height: ZadSpacing.md),
-                  ZadSlots.obligationsSection(),
-                  const SizedBox(height: ZadSpacing.lg),
                   BudgetCategories(
                     lines: lines,
                     currency: currency,
@@ -242,8 +245,6 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                     offerEntry: true,
                     offerStop: true,
                   ),
-                  const SizedBox(height: ZadSpacing.lg),
-                  BudgetTransactionsSection(income: income, spent: spent),
                 ],
               ),
             ),
