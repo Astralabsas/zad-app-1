@@ -30,8 +30,23 @@ export function isWrite(tool: string, result: string, mutated: boolean): boolean
 }
 
 /** اللي يطلع للعميل من `executed` — من غير الكتابات الصامتة. */
-export function visibleReceipts<T extends { tool: string }>(executed: readonly T[]): T[] {
-  return executed.filter((e) => !SILENT_WRITE_TOOLS.has(e.tool));
+export function visibleReceipts<T extends { tool: string; summary?: string }>(executed: readonly T[]): T[] {
+  return executed.filter((e) => !SILENT_WRITE_TOOLS.has(e.tool))
+    .map((e) => e.summary ? { ...e, summary: customerLine(e.summary) } : e);
+}
+
+/** تعليمات للموديل جوه نتيجة الأداة. اللي بين «» كلام العميل نفسه، فمابيتلمسش. */
+const MODEL_NOTE = /«[^»]*»|\s*[—،.]?\s*(?:و?ما?تقول(?:ش|وش|هوش)|ماتختارش|و?قول للعميل|و?اسأل العميل|نادي الأداة)(?=\s)[^.؟!\n]*[.؟!]?/g;
+
+/**
+ * نتيجة الأداة زي ما العميل يقراها: من غير كود الحالة (`scheduled:`) ولا تعليمات الموديل.
+ * محاكي ٢٣/١٢: «scheduled: طلب «لبن» اتبعت لـ… — ماتقولش إنه وافق … قول للعميل السبب.» ظهرت في الشات.
+ */
+export function customerLine(result: string): string {
+  const line = result.replace(/^\s*[a-z_]+:\s*/, "").replaceAll("**", "")
+    .replace(MODEL_NOTE, (m) => m.startsWith("«") ? m : ".")
+    .replace(/\.(?:\s*\.)+/g, ".").replace(/^[.\s]+/, "").trim();
+  return line || "تمام";
 }
 
 /**
