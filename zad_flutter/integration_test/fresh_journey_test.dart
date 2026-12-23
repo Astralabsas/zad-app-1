@@ -11,6 +11,7 @@
 //   A  presses what customers say is broken: meter photo, medicine photo,
 //      expense, budget from its card, voice (UI, checked on the server).
 //      The camera is faked with two drawn photos (test/support).
+//   A  opens from Home: all sections, the explainer video, the guided tour (UI)
 //
 // Every screen is photographed («ZADSHOT|name», taken by .github/scripts/
 // fresh_journey.sh) and a blank one fails its step. Results are
@@ -33,6 +34,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:video_player/video_player.dart';
+import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/app/wiring/zad_wiring.dart';
 import 'package:zad/app/zad_app.dart';
 import 'package:zad/app/zad_shell.dart';
@@ -41,11 +44,14 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/auth/presentation/auth_form_parts.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
+import 'package:zad/features/home/presentation/all_sections_screen.dart';
+import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/transactions/presentation/quick_expense_sheet.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/onboarding/presentation/explainer_video.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
@@ -64,11 +70,17 @@ class _Camera implements ReceiptCamera {
 
   final Uint8List photo;
 
+  // How often the app asked for the camera: 0 means it never opened.
+  int shots = 0;
+
   @override
   Future<Uint8List?> capture(
     ReceiptImageSource source, {
     PhotoPurpose? purpose,
-  }) async => photo;
+  }) async {
+    if (source == ReceiptImageSource.camera) shots++;
+    return photo;
+  }
 }
 
 void main() {
@@ -163,11 +175,13 @@ void main() {
         errors.add(d.exceptionAsString().split('\n').first);
     addTearDown(() => FlutterError.onError = previous);
 
+    final meterCamera = _Camera(meterPhoto);
+    final medicineCamera = _Camera(medicinePhoto);
     final container = ProviderContainer(
       overrides: [
         localStoreProvider.overrideWithValue(store),
-        meterCameraProvider.overrideWithValue(_Camera(meterPhoto)),
-        receiptCameraProvider.overrideWithValue(_Camera(medicinePhoto)),
+        meterCameraProvider.overrideWithValue(meterCamera),
+        receiptCameraProvider.overrideWithValue(medicineCamera),
       ],
     );
     addTearDown(container.dispose);
@@ -488,6 +502,40 @@ void main() {
       await settle(2);
     }
 
+    // Home builds only what is near the screen: walk its list from the top.
+    Future<bool> reveal(Finder f) async {
+      final list = find.descendant(
+        of: find.byKey(const PageStorageKey<String>('today')),
+        matching: find.byType(Scrollable),
+      );
+      if (f.evaluate().isEmpty) {
+        if (!await until(() => list.evaluate().isNotEmpty, seconds: 10)) {
+          return false;
+        }
+        final at = tester.state<ScrollableState>(list.first).position
+          ..jumpTo(0);
+        for (var i = 0; i < 40; i++) {
+          await settle(2);
+          if (f.evaluate().isNotEmpty || at.pixels >= at.maxScrollExtent) break;
+          at.jumpTo(
+            min(at.pixels + at.viewportDimension * 0.7, at.maxScrollExtent),
+          );
+        }
+        if (f.evaluate().isEmpty) return false;
+      }
+      await scrollTo(f);
+      return true;
+    }
+
+    // The page's own arrow, or the cross of a full-screen one.
+    Future<bool> comeBack(Finder page) async {
+      final back = find.byWidgetPredicate(
+        (w) => w is BackButton || w is CloseButton,
+      );
+      if (!await press(back)) return false;
+      return await until(() => page.evaluate().isEmpty, seconds: 10);
+    }
+
     // What the app said when it stopped, for the report.
     String said() => find
         .descendant(of: find.byType(SnackBar), matching: find.byType(Text))
@@ -524,6 +572,9 @@ void main() {
         return 'no camera button on the glucose page';
       }
       if (!await press(key('pick-mg_dl'))) return 'the unit was not asked';
+      if (!await until(() => meterCamera.shots > 0, seconds: 10)) {
+        return 'the camera did not open ${said()}';
+      }
       final confirm = find.text(l.glConfirmPhotoTitle);
       if (!await until(() => confirm.evaluate().isNotEmpty, seconds: 60)) {
         return 'no confirm dialog in 60s ${said()}';
@@ -543,11 +594,14 @@ void main() {
         ZadScreens.showHouseholdSection(ctx(), HouseholdSection.pharmacy),
       );
       await settle(12);
+      final before = medicineCamera.shots;
       if (!await press(key('page-camera'))) {
         return 'no camera button on the pharmacy page';
       }
-      // The sheet asks again: camera or gallery.
-      await press(find.text(l.scanOpenCamera));
+      // One press: the sheet opens the camera by itself.
+      if (!await until(() => medicineCamera.shots > before, seconds: 10)) {
+        return 'the camera did not open ${said()}';
+      }
       final review = find.text(l.phReviewTitle);
       if (!await until(() => review.evaluate().isNotEmpty, seconds: 60)) {
         return 'no review form in 60s ${said()}';
@@ -643,6 +697,55 @@ void main() {
       } finally {
         sub.close();
       }
+    });
+
+    await step('home_sections', () async {
+      final grid = await reveal(find.byType(SectionsGrid));
+      final button = key('today-all-sections');
+      if (!await reveal(button)) return 'no today-all-sections key on home';
+      if (!await press(button)) return 'cannot press all sections';
+      final page = find.byType(AllSectionsScreen);
+      if (!await until(() => page.evaluate().isNotEmpty, seconds: 10)) {
+        return 'the all-sections page did not open';
+      }
+      await shot('b_home_sections_open');
+      if (!await comeBack(page)) return 'cannot come back from all sections';
+      return grid ? null : 'no sections grid on home (the button worked)';
+    });
+
+    await step('home_video', () async {
+      final button = key('home-video');
+      if (!await reveal(button)) return 'no home-video key on home';
+      if (!await press(button)) return 'cannot press the video button';
+      final page = find.byType(ExplainerVideoScreen);
+      if (!await until(() => page.evaluate().isNotEmpty, seconds: 10)) {
+        return 'the video page did not open';
+      }
+      final player = find.byType(VideoPlayer);
+      final played = await until(
+        () =>
+            player.evaluate().isNotEmpty &&
+            tester.widget<VideoPlayer>(player).controller.value.position >
+                Duration.zero,
+      );
+      await shot('b_home_video_open');
+      if (!await comeBack(page)) return 'cannot come back from the video';
+      return played ? null : 'the video did not play';
+    });
+
+    await step('home_tour', () async {
+      final button = key('home-tour');
+      if (!await reveal(button)) return 'no home-tour key on home';
+      if (!await press(button)) return 'cannot press the tour button';
+      final tour = find.byType(ZadTourOverlay);
+      if (!await until(() => tour.evaluate().isNotEmpty, seconds: 10)) {
+        return 'the tour did not start';
+      }
+      await settle(4);
+      await shot('b_home_tour_open');
+      if (!await press(find.text(l.tourSkip))) return 'no skip on the tour';
+      final closed = await until(() => tour.evaluate().isEmpty, seconds: 10);
+      return closed ? null : 'the tour did not close';
     });
 
     result('done', ok: true, detail: 'run $runId');
