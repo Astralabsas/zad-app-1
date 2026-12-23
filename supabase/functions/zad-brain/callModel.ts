@@ -54,6 +54,12 @@ export type ModelReply = {
   model?: string;
 };
 
+/** A weaker backup answered instead of the intended model: the turn's reply says so. */
+function markBackupModel(): void {
+  const ctx = currentBudgetGuard();
+  if (ctx) ctx.backupModel = true;
+}
+
 export type Provider = "anthropic" | "gemini" | "openai_compatible";
 
 // Same ZAD_API_KEY_n pool zad-core-intelligence reads — shared deliberately, not a
@@ -101,7 +107,7 @@ export function keySlotLabel(keyIndex: number, poolSize: number, evalIndex: numb
 }
 const PAID_TIER = paidGeminiKeys((n) => Deno.env.get(n)).length > 0;
 // Emergency paid Gemini keys: tried STRICTLY LAST (after free Gemini keys + Groq keys),
-// gated by budgetGuard (`google_llm_emergency`, $1.00 cap / $9.00 global cap + Rewarded Ad gate
+// gated by budgetGuard (`google_llm_emergency`, monthly and household caps + Rewarded Ad gate
 // with Family Care exemption, fail-closed).
 const EMERGENCY_PAID_KEYS: string[] = emergencyPaidGeminiKeys((n) => Deno.env.get(n));
 
@@ -491,6 +497,7 @@ async function callModelRaw(opts: {
     try {
       const reply = await withRetry(() => sendGroq({ ...opts, model: groqModel }));
       recordRound({ engine: `groq:${groqModel}`, ok: true, startedAtMs: t0 });
+      markBackupModel();
       return { ...reply, model: groqModel };
     } catch (e) {
       groqErrMsg = e instanceof Error ? e.message : String(e);
@@ -501,7 +508,7 @@ async function callModelRaw(opts: {
 
   // Emergency paid Google LLM lane: STRICTLY after free Gemini pool + Groq pool are exhausted
   // (or health strict-paid-only). Always gated by budgetGuard (Rewarded Ad gate with Family Care
-  // exemption + $1.00 bucket cap + $9.00 global cap, strictly fail-closed).
+  // exemption + monthly bucket, household and $9.00 global caps, strictly fail-closed).
   if (EMERGENCY_PAID_KEYS.length > 0 && paidPoolBlockedReason === null) {
     if (!emergencyBudgetReserved) {
       const emergencyDecision = await guardEmergencyLlmCall({
@@ -1240,6 +1247,18 @@ export async function streamGeminiTurn(opts: {
   // أول موديل مش في الانتظار بس: البث محاولة سريعة، والسلسلة كاملة شغلة callModel.
   const model = modelChain(opts.model).find((m) => (modelCooldownUntil.get(m) ?? 0) <= now);
   if (!model) throw new ProviderUnavailableError("every gemini model cooling down", "cooldown");
+  // A streamed call on the paid key spends the same money: same bucket, household and test-account caps.
+  // Refused ⇒ the caller falls back to callModel.
+  const onFreeKeys = (currentLane() === "internal" && INTERNAL_KEYS.length > 0) || currentLane() === "eval";
+  if (PAID_TIER && !onFreeKeys && currentBudgetGuard()) {
+    const paid = await guardEmergencyLlmCall({
+      history: opts.history,
+      systemChars: opts.system.length,
+      maxTokens: opts.maxTokens,
+      skipAdGate: true,
+    });
+    if (!paid.allowed) throw new ProviderUnavailableError(`google_llm_emergency blocked: ${paid.reason}`, "budget");
+  }
   const sendThinkingConfig = !THINKING_CONFIG_UNSUPPORTED.has(model);
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: opts.system }] },

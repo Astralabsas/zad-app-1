@@ -109,3 +109,21 @@ Deno.test("failed scheduled calls, a spent budget and a dead check all alert", (
   assertEquals(d.reason, "budget");
   assertEquals(d.issues, ["رصيد جوجل خلص: الشات الذكي (1.00 من 1.00 دولار)", "رصيد جوجل قرب يخلص: الخرايط (2.27 من 2.50 دولار)"]);
 });
+
+Deno.test("each budget threshold is told once a month, then again in a new month", () => {
+  const budget = (spent: number, period_start = "2027-01-01") => ({
+    period_start,
+    buckets: { google_llm_emergency: { cap_usd: 3.5, spent_usd: spent } },
+  });
+  assertEquals(decideOpsAlert({ budget: budget(1.7), now }).alert, false);
+  const half = decideOpsAlert({ budget: budget(1.8), now });
+  assertEquals(half.issues, ["رصيد جوجل عدّى النص: الشات الذكي (1.80 من 3.50 دولار)"]);
+  assertEquals(half.budgetSent, { period: "2027-01-01", sent: { google_llm_emergency: 50 } });
+  assertEquals(decideOpsAlert({ budget: budget(2.0), budgetSent: half.budgetSent, now }).alert, false);
+  const most = decideOpsAlert({ budget: budget(2.9), budgetSent: half.budgetSent, now });
+  assertEquals(most.budgetSent?.sent, { google_llm_emergency: 80 });
+  const all = decideOpsAlert({ budget: budget(3.499), budgetSent: most.budgetSent, now });
+  assertEquals(all.budgetSent?.sent, { google_llm_emergency: 100 });
+  assertEquals(decideOpsAlert({ budget: budget(3.5), budgetSent: all.budgetSent, now }).alert, false);
+  assertEquals(decideOpsAlert({ budget: budget(1.8, "2027-02-01"), budgetSent: all.budgetSent, now }).alert, true);
+});

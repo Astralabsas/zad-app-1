@@ -21,7 +21,7 @@ import { secretMatches } from "../_shared/cronSecret.ts";
 import { attentionMeta, attentionTake } from "../_shared/attentionCap.ts";
 import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/searchHealthAlert.ts";
 import { decideFlyerAlert, type FlyerReadRow } from "../_shared/flyerHealthAlert.ts";
-import { decideOpsAlert, type AlertLogRow, type BudgetStatus, type CronJobRow, type HttpCalls } from "../_shared/opsAlert.ts";
+import { decideOpsAlert, type AlertLogRow, type BudgetSent, type BudgetStatus, type CronJobRow, type HttpCalls } from "../_shared/opsAlert.ts";
 import { tokenlessFetch } from "../_shared/tokenlessFetch.ts";
 import { type CoverageReport, decideForecastReport } from "../_shared/forecastReport.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
@@ -428,7 +428,7 @@ async function deliverVoiceAlert(
   const text = speech?.trim() ? alertSpeechText("", speech, speechLimitForMoment(moment)) : alertSpeechText(title, body);
   const ttsBudget = aiDataTier((n) => Deno.env.get(n)) === "paid"
     ? {
-      store: pgBudgetStore(sb),
+      store: pgBudgetStore(sb, userId),
       adGate: await loadUserAdGate(sb, userId, { feature: typeof moment === "string" ? moment : undefined, text }, "google_tts_paid"),
       costUsd: estimateTtsCostUsd(text.length),
     }
@@ -4273,8 +4273,8 @@ Deno.serve(async (req: Request) => {
       const alertLog = (log.data ?? []) as AlertLogRow[];
       const rowOf = (kind: string) => alertLog.find((r) => r.kind === kind);
       const lastSent = rowOf("ops_alert")?.last_sent;
-      const lastBudget = rowOf("budget_alert")?.last_sent;
-      const budgetDue = !lastBudget || now.getTime() - Date.parse(lastBudget) > 24 * 3600_000;
+      let budgetSent: BudgetSent | null = null;
+      try { budgetSent = JSON.parse(rowOf("budget_alert")?.state ?? "null"); } catch { /* not json ⇒ nothing told yet */ }
       const crons = ((health.data as { jobs?: CronJobRow[] } | null)?.jobs ?? []);
       const vf = rowOf("voice_fallback");
       let vfVia: "azure" | "none" = "none";
@@ -4283,7 +4283,8 @@ Deno.serve(async (req: Request) => {
       const d = decideOpsAlert({
         crons, voiceFallback, alertLog, now,
         http: http.data as HttpCalls | null,
-        budget: budgetDue ? budget.data as BudgetStatus | null : null,
+        budget: budget.data as BudgetStatus | null,
+        budgetSent,
         healthError: health.error?.message ?? http.error?.message ?? budget.error?.message ?? null,
         lastAlertAt: lastSent ? new Date(lastSent) : null,
       });
@@ -4299,7 +4300,9 @@ Deno.serve(async (req: Request) => {
       }
       await sendTelegramMessage(chatId, `أعطال\n\n${d.message}`);
       await sb.from("zad_admin_alert_log").upsert({ kind: "ops_alert", last_sent: now.toISOString() });
-      if (d.reason.includes("budget")) await sb.from("zad_admin_alert_log").upsert({ kind: "budget_alert", last_sent: now.toISOString() });
+      if (d.budgetSent) {
+        await sb.from("zad_admin_alert_log").upsert({ kind: "budget_alert", last_sent: now.toISOString(), state: JSON.stringify(d.budgetSent) });
+      }
       return new Response(JSON.stringify({ ok: true, alert: true, delivered: true, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {
       console.error("ops_alert failed:", e);

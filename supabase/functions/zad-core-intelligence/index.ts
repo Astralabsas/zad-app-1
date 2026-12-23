@@ -494,7 +494,6 @@ function radarDeps(): RadarDeps {
       const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
       runtime?.waitUntil?.(work);
     },
-    budgetStore: pgBudgetStore(supabase),
     hasGoogleKeys: GOOGLE_PLACES_KEYS.length > 0,
   };
 }
@@ -2329,7 +2328,7 @@ async function handle(req: Request): Promise<Response> {
       // كان بيتقال محايد. دلوقتي Azure احتياطي بس لما كوتة Gemini تخلص.
       const ttsBudgetGuard = PAID_TIER
         ? {
-          store: pgBudgetStore(supabase),
+          store: pgBudgetStore(supabase, caller.user?.id),
           adGate: ttsAdGate,
           costUsd: estimateTtsCostUsd(voiceRequest.text.length),
         }
@@ -3355,7 +3354,7 @@ async function handle(req: Request): Promise<Response> {
             {
               fetch,
               keys: GOOGLE_PLACES_KEYS,
-              budgetStore: pgBudgetStore(supabase),
+              budgetStore: pgBudgetStore(supabase, nearbyUserId),
               adGate: mapsAdGate,
               takeDailyQuota: async () => (await supabase.rpc("zad_places_quota_take", { p_bucket: "nearby", p_limit: 150 })).data === true,
             },

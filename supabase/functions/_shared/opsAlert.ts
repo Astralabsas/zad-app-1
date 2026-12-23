@@ -20,17 +20,22 @@ export type AlertLogRow = { kind: string; last_sent: string; state?: string | nu
 /** zad_diag_http_calls: what our own functions answered the database in the last 6 hours. */
 export type HttpCalls = { total?: number; failed?: number; sample?: string | null };
 /** zad_google_budget_status. */
-export type BudgetStatus = { buckets?: Record<string, { cap_usd: number; spent_usd: number }> };
+export type BudgetStatus = { period_start?: string; buckets?: Record<string, { cap_usd: number; spent_usd: number }> };
+/** The thresholds (50/80/100) already reported this month; kept as zad_admin_alert_log.state of 'budget_alert'. */
+export type BudgetSent = { period?: string; sent?: Record<string, number> };
 
 /** A run still working is not a lost one: a worker lives 150 seconds. */
 const RUN_LIFE_MS = 5 * 60_000;
-const BUDGET_WARN = 0.8;
 const JOB_NAMES: Record<string, string> = { nightly: "تعلّم الليل", daily: "تحليل الصبح" };
 const BUDGET_NAMES: Record<string, string> = {
   google_llm_emergency: "الشات الذكي", google_maps_paid: "الخرايط", google_tts_paid: "الصوت", google_pharmacy_paid: "الصيدلية",
 };
 
-export type OpsAlertDecision = { alert: boolean; message: string; reason: string; issues: string[] };
+export type OpsAlertDecision = {
+  alert: boolean; message: string; reason: string; issues: string[];
+  /** Store after the message is sent, so each threshold is told once a month. */
+  budgetSent?: BudgetSent;
+};
 
 const MIN = 60_000;
 export const ALERT_GAP_MS = 6 * 3600_000;
@@ -69,8 +74,8 @@ export function decideOpsAlert(input: {
   voiceFallback?: { at: string; via: "azure" | "none" } | null;
   alertLog?: AlertLogRow[];
   http?: HttpCalls | null;
-  /** null when the budget was already reported in the last day. */
   budget?: BudgetStatus | null;
+  budgetSent?: BudgetSent | null;
   /** The cron check itself did not answer. */
   healthError?: string | null;
   now: Date; lastAlertAt?: Date | null;
@@ -103,11 +108,18 @@ export function decideOpsAlert(input: {
     kinds.add("http_failed");
     issues.push(`نداءات مجدولة وقعت: ${input.http!.failed} من ${input.http!.total ?? "?"} في آخر ٦ ساعات (${clip(input.http!.sample, 80)})`);
   }
+  const period = input.budget?.period_start ?? "";
+  const told = input.budgetSent?.period === period ? { ...input.budgetSent.sent } : {};
+  let budgetSent: BudgetSent | undefined;
   for (const [bucket, b] of Object.entries(input.budget?.buckets ?? {})) {
-    if (!(b.cap_usd > 0) || b.spent_usd < b.cap_usd * BUDGET_WARN) continue;
+    if (!(b.cap_usd > 0)) continue;
+    // A call is refused when it would pass the cap, so the last cent is never spent: 99% is «100%».
+    const level = b.spent_usd >= b.cap_usd * 0.99 ? 100 : b.spent_usd >= b.cap_usd * 0.8 ? 80 : b.spent_usd >= b.cap_usd * 0.5 ? 50 : 0;
+    if (level <= (told[bucket] ?? 0)) continue;
+    told[bucket] = level;
+    budgetSent = { period, sent: told };
     kinds.add("budget");
-    // A call is refused when it would pass the cap, so the last cent is never spent.
-    const word = b.spent_usd >= b.cap_usd * 0.99 ? "خلص" : "قرب يخلص";
+    const word = level === 100 ? "خلص" : level === 80 ? "قرب يخلص" : "عدّى النص";
     issues.push(`رصيد جوجل ${word}: ${BUDGET_NAMES[bucket] ?? clip(bucket, 40)} (${b.spent_usd.toFixed(2)} من ${b.cap_usd.toFixed(2)} دولار)`);
   }
   for (const q of input.queueFailures ?? []) {
@@ -153,8 +165,9 @@ export function decideOpsAlert(input: {
   if (input.lastAlertAt && nowMs - input.lastAlertAt.getTime() < ALERT_GAP_MS) {
     return { alert: false, message: "", reason: "cooldown", issues };
   }
-  const shown = issues.slice(0, 8);
+  // Budget lines first: a line cut from the message would still be marked as told.
+  const shown = [...issues].sort((a, b) => Number(b.startsWith("رصيد جوجل")) - Number(a.startsWith("رصيد جوجل"))).slice(0, 8);
   const lines = ["تنبيه: في أعطال محتاجة نظرة.", ...shown.map((i) => `- ${i}`)];
   if (issues.length > shown.length) lines.push(`وفي ${issues.length - shown.length} تانيين.`);
-  return { alert: true, message: lines.join("\n"), reason: [...kinds].sort().join("+"), issues };
+  return { alert: true, message: lines.join("\n"), reason: [...kinds].sort().join("+"), issues, budgetSent };
 }

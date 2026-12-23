@@ -497,7 +497,7 @@ export async function pharmacyRadar(deps: RadarDeps, userId: string, q: RadarInp
     await take(deps, "hours", GOOGLE_HOURS_APP_DAILY, userId, GOOGLE_HOURS_USER_DAILY)
   ) {
     const budget = await authorizeGoogleSpend(
-      deps.budgetStore !== undefined ? deps.budgetStore : pgBudgetStore({ rpc: deps.rpc }),
+      deps.budgetStore !== undefined ? deps.budgetStore : pgBudgetStore({ rpc: deps.rpc }, userId),
       {
         bucket: "google_pharmacy_paid",
         adGate: { tier: "free", familyCare: { feature: "pharmacy_radar", text: q.medicine } },

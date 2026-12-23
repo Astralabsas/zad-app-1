@@ -212,7 +212,7 @@ Deno.test("a signal asks for consent before anything, and never keeps a map name
   assertEquals(readSignalInput({ kind: "sold", pharmacy: "x", lat: 30, lon: 31 }), null, "sold comes from receipts only");
 });
 
-Deno.test("guardedGoogleNearby: enforces google_maps_paid $2.50 cap, Rewarded Ad gate, and pharmacy Family Care exemption", async () => {
+Deno.test("guardedGoogleNearby: enforces google_maps_paid monthly cap, Rewarded Ad gate, and pharmacy Family Care exemption", async () => {
   let fetched = 0;
   const okFetch: typeof fetch = () => {
     fetched++;
@@ -254,8 +254,8 @@ Deno.test("guardedGoogleNearby: enforces google_maps_paid $2.50 cap, Rewarded Ad
   assertEquals(fetched, 1);
   assertEquals(store.snapshot().buckets.google_maps_paid.spentUsd, 0.032);
 
-  // 3) Exhausted google_maps_paid ($2.50) -> fails closed, returns null so caller falls back to LocationIQ / OSM
-  const full = memoryBudgetStore({ google_maps_paid: 2.5 });
+  // 3) Exhausted google_maps_paid -> fails closed, returns null so caller falls back to LocationIQ / OSM
+  const full = memoryBudgetStore({ google_maps_paid: 3.0 });
   const capped = await guardedGoogleNearby(
     {
       fetch: okFetch,

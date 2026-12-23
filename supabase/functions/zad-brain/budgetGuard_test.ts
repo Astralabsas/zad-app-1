@@ -91,10 +91,10 @@ Deno.test("zad-brain budgetGuard re-exports exact $9.00/$10.00 caps and detects 
   assertEquals(GOOGLE_TOTAL_CREDIT_USD, 10.0);
   assertEquals(GOOGLE_HARD_SAFETY_CAP_USD, 9.0);
   assertEquals(GOOGLE_BUCKET_CAPS_USD, {
-    google_pharmacy_paid: 2.0,
-    google_maps_paid: 2.5,
-    google_tts_paid: 3.5,
-    google_llm_emergency: 1.0,
+    google_pharmacy_paid: 1.0,
+    google_maps_paid: 3.0,
+    google_tts_paid: 1.5,
+    google_llm_emergency: 3.5,
   });
   assertEquals(totalBucketCapsUsd(), 9.0);
 
@@ -184,11 +184,11 @@ Deno.test("Family Care exemption bypasses Rewarded Ad gate for medicines/doses/h
   }
 });
 
-Deno.test("fail-closed on google_llm_emergency $1.00 bucket exhaustion, $9.00 global exhaustion, and missing store", async () => {
+Deno.test("fail-closed on google_llm_emergency bucket exhaustion, $9.00 global exhaustion, and missing store", async () => {
   const s = stubPoolFetch();
   try {
-    // 1) Bucket cap ($1.00) exhausted -> fails closed even for Family Care / paid subscriber
-    const exhaustedBucket = memoryBudgetStore({ google_llm_emergency: 1.0 });
+    // 1) Bucket cap exhausted -> fails closed even for Family Care / paid subscriber
+    const exhaustedBucket = memoryBudgetStore({ google_llm_emergency: 3.5 });
     const err1 = await assertRejects(() =>
       withBudgetGuard(
         { store: exhaustedBucket, adGate: { tier: "pro", isPaidSubscriber: true } },
@@ -200,10 +200,10 @@ Deno.test("fail-closed on google_llm_emergency $1.00 bucket exhaustion, $9.00 gl
 
     // 2) Global cap ($9.00) exhausted -> fails closed
     const exhaustedGlobal = memoryBudgetStore({
-      google_pharmacy_paid: 2.0,
-      google_maps_paid: 2.5,
-      google_tts_paid: 3.5,
-      google_llm_emergency: 1.0,
+      google_pharmacy_paid: 1.0,
+      google_maps_paid: 3.0,
+      google_tts_paid: 1.5,
+      google_llm_emergency: 3.5,
     });
     const dGlobal = await guardEmergencyLlmCall({
       history: [{ role: "user", text: "طوارئ" }],
@@ -256,6 +256,24 @@ Deno.test("PAID_TIER: free_busy, internal free-key lane, and cooling models spen
       )
     );
     assertEquals(r1.text, "من جروك");
+    const backupCtx = { store: memoryBudgetStore(), backupModel: false };
+    await paidMod.inLane("free_busy", () =>
+      withBudgetGuard(backupCtx, () =>
+        paidMod.callModel({ model: "paid-model-1", system: "s", tools: [], history: [{ role: "user", text: "أهلاً" }] })));
+    assertEquals(backupCtx.backupModel, true, "a Groq answer marks the turn");
+
+    // A streamed call on the paid key obeys the same caps: refused before any request leaves.
+    globalThis.fetch = (() => {
+      throw new Error("a refused stream must not reach Gemini");
+    }) as typeof fetch;
+    const spentOut = memoryBudgetStore({ google_llm_emergency: 3.5 });
+    const refused = await assertRejects(() =>
+      withBudgetGuard({ store: spentOut }, () =>
+        paidMod.streamGeminiTurn({
+          model: "paid-model-1", system: "s", tools: [], history: [{ role: "user", text: "أهلاً" }], onText: () => {},
+        }))
+    );
+    assert(String(refused).includes("bucket_cap_exhausted"), String(refused));
     assertEquals(store1.snapshot().buckets.google_llm_emergency.calls, 0);
     assertEquals(store1.snapshot().totalSpentUsd, 0);
 
@@ -273,6 +291,12 @@ Deno.test("PAID_TIER: free_busy, internal free-key lane, and cooling models spen
       )
     );
     assertEquals(r2.text, "من المفتاح المجاني الداخلي");
+    const primary = { store: memoryBudgetStore({ google_llm_emergency: 0 }), backupModel: false };
+    await paidMod.inLane("internal", () =>
+      withBudgetGuard(primary, () =>
+        paidMod.callModel({ model: "paid-model-1", system: "s", tools: [], history: [{ role: "user", text: "اختبار" }] })));
+    assertEquals(primary.backupModel, false, "the intended model is not marked");
+    internalKeysSeen.pop();
     assertEquals(internalKeysSeen, ["free_internal_1"]);
     assertEquals(store2.snapshot().buckets.google_llm_emergency.calls, 0);
 

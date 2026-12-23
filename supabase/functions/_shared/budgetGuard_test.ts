@@ -11,6 +11,8 @@ import {
   FREE_GROQ_KEY_TARGET,
   freeFirstKeyPlan,
   GOOGLE_BUCKET_CAPS_USD,
+  householdLlmCapUsd,
+  isTestAccount,
   GOOGLE_BUDGET_BUCKETS,
   GOOGLE_HARD_SAFETY_CAP_USD,
   GOOGLE_SAFETY_RESERVE_USD,
@@ -37,10 +39,10 @@ Deno.test("exact Google credit caps: $10.00 credit, $9.00 hard safety cap = $2.0
     "google_tts_paid",
     "google_llm_emergency",
   ]);
-  assertEquals(GOOGLE_BUCKET_CAPS_USD.google_pharmacy_paid, 2.0);
-  assertEquals(GOOGLE_BUCKET_CAPS_USD.google_maps_paid, 2.5);
-  assertEquals(GOOGLE_BUCKET_CAPS_USD.google_tts_paid, 3.5);
-  assertEquals(GOOGLE_BUCKET_CAPS_USD.google_llm_emergency, 1.0);
+  assertEquals(GOOGLE_BUCKET_CAPS_USD.google_pharmacy_paid, 1.0);
+  assertEquals(GOOGLE_BUCKET_CAPS_USD.google_maps_paid, 3.0);
+  assertEquals(GOOGLE_BUCKET_CAPS_USD.google_tts_paid, 1.5);
+  assertEquals(GOOGLE_BUCKET_CAPS_USD.google_llm_emergency, 3.5);
   assertEquals(totalBucketCapsUsd(), 9.0);
   assertEquals(totalBucketCapsUsd(), GOOGLE_HARD_SAFETY_CAP_USD);
 });
@@ -69,12 +71,12 @@ Deno.test("per-bucket cap exhaustion blocks exact boundary for every bucket", as
 });
 
 Deno.test("global $9.00 hard cap blocks spend even when an individual bucket has room", async () => {
-  // Spend $8.90 across 3 buckets, leaving $0.10 globally while google_llm_emergency still has $1.00 bucket room.
+  // Spend $8.90 across 3 buckets, leaving $0.10 globally while google_llm_emergency still has bucket room.
   const store = memoryBudgetStore({
-    google_pharmacy_paid: 2.0,
-    google_maps_paid: 2.5,
-    google_tts_paid: 3.5,
-    google_llm_emergency: 0.9,
+    google_pharmacy_paid: 1.0,
+    google_maps_paid: 3.0,
+    google_tts_paid: 1.5,
+    google_llm_emergency: 3.4,
   });
   assertEquals(store.snapshot().totalSpentUsd, 8.9);
 
@@ -85,7 +87,7 @@ Deno.test("global $9.00 hard cap blocks spend even when an individual bucket has
 
   // Now global cap is $9.00; even a lowered global cap scenario enforces global_cap_exhausted before bucket cap.
   const storeTight = memoryBudgetStore(
-    { google_pharmacy_paid: 2.0, google_maps_paid: 2.5, google_tts_paid: 3.5, google_llm_emergency: 0.0 },
+    { google_pharmacy_paid: 1.0, google_maps_paid: 3.0, google_tts_paid: 1.5, google_llm_emergency: 2.5 },
     {},
     8.5, // tight global cap < sum of bucket caps
   );
@@ -96,7 +98,7 @@ Deno.test("global $9.00 hard cap blocks spend even when an individual bucket has
   const blocked = await authorizeGoogleSpend(storeTight, { bucket: "google_llm_emergency", costUsd: 0.01 });
   assertEquals(blocked.allowed, false);
   assertEquals(blocked.reason, "global_cap_exhausted");
-  assertEquals(storeTight.snapshot().buckets.google_llm_emergency.spentUsd, 0.5);
+  assertEquals(storeTight.snapshot().buckets.google_llm_emergency.spentUsd, 3.0);
 });
 
 Deno.test("free-first LLM routing ALWAYS orders 10 Gemini free keys + 10 Groq keys before google_llm_emergency", () => {
@@ -203,7 +205,7 @@ Deno.test("Family Care exemption: medicines, doses, health/care plans, pharmacy 
   assertEquals(isFamilyCareExempt({ feature: "nearby_pois", text: "عايز مطعم بيتزا وسوبرماركت" }), false);
 
   // Even Family Care exempt requests are STILL hard-capped by the $9.00 / per-bucket safety cap!
-  const full = memoryBudgetStore({ google_pharmacy_paid: 2.0 });
+  const full = memoryBudgetStore({ google_pharmacy_paid: 1.0 });
   const capped = await authorizeGoogleSpend(full, {
     bucket: "google_pharmacy_paid",
     adGate: { tier: "free", hasRewardedAdCredit: false, familyCare: { feature: "pharmacy_radar" } },
@@ -271,7 +273,7 @@ Deno.test("fail-closed on null store, RPC error, thrown exception, malformed pay
   assertEquals(checkRewardedAdGate(nonCareGate), { allowed: false, reason: "rewarded_ad_required" });
 });
 
-Deno.test("voiceChain integration: google_tts_paid respects $3.50 cap, Rewarded Ad gate, Family Care exemption, and falls back gracefully", async () => {
+Deno.test("voiceChain integration: google_tts_paid respects its monthly cap, Rewarded Ad gate, Family Care exemption, and falls back gracefully", async () => {
   const ran: string[] = [];
   const makeSteps = (): ChainStep<string>[] => [
     { id: "gemini_paid", run: () => { ran.push("gemini_paid"); return Promise.resolve({ ok: true, value: "paid-pcm" }); } },
@@ -298,13 +300,13 @@ Deno.test("voiceChain integration: google_tts_paid respects $3.50 cap, Rewarded 
   const hit2 = await runVoiceChain(makeSteps(), null, () => 0, {
     store,
     adGate: { tier: "free", hasRewardedAdCredit: false, familyCare: { feature: "dose_missed", text: "خد دواك" } },
-    costUsd: 3.5,
+    costUsd: 1.5,
   });
   assertEquals(hit2, { id: "gemini_paid", value: "paid-pcm" });
   assertEquals(ran, ["gemini_paid"]);
-  assertEquals(store.snapshot().buckets.google_tts_paid.spentUsd, 3.5);
+  assertEquals(store.snapshot().buckets.google_tts_paid.spentUsd, 1.5);
 
-  // 3) Budget now exhausted ($3.50 / $3.50) -> fails closed even for paid subscriber, falls back to azure (or null -> text)
+  // 3) Budget now exhausted -> fails closed even for paid subscriber, falls back to azure (or null -> text)
   ran.length = 0;
   deniedReasons.length = 0;
   const hit3 = await runVoiceChain(makeSteps(), null, () => 0, {
@@ -338,4 +340,28 @@ Deno.test("helpers: emergencyPaidGeminiKeys and positive bounded cost estimators
   assertEquals(emergencyPaidGeminiKeys(env), ["ep1", "ep2", "ep3"]);
   assert(estimateTtsCostUsd(200) > 0 && estimateTtsCostUsd(200) <= GOOGLE_BUCKET_CAPS_USD.google_tts_paid);
   assert(estimateLlmCostUsd(3000, 1000) > 0 && estimateLlmCostUsd(3000, 1000) <= GOOGLE_BUCKET_CAPS_USD.google_llm_emergency);
+});
+
+Deno.test("pgBudgetStore names the spender and the household cap; only test accounts answer true", async () => {
+  const seen: Array<Record<string, unknown>> = [];
+  const sb = {
+    rpc: (_fn: string, args: Record<string, unknown>) => {
+      seen.push(args);
+      return Promise.resolve({ data: { allowed: false, reason: "household_cap_exhausted" }, error: null });
+    },
+  };
+  const r = await authorizeGoogleSpend(pgBudgetStore(sb, "u1"), { bucket: "google_llm_emergency" });
+  assertEquals(r.reason, "household_cap_exhausted");
+  assertEquals(seen[0].p_user, "u1");
+  assert("p_household_cap_usd" in seen[0]);
+  await authorizeGoogleSpend(pgBudgetStore(sb), { bucket: "google_llm_emergency" });
+  assert(!("p_user" in seen[1]));
+
+  assertEquals(householdLlmCapUsd(() => "1.25"), 1.25);
+  assertEquals(householdLlmCapUsd(() => "0"), 0);
+  for (const bad of [undefined, "", "abc", "-1"]) assertEquals(householdLlmCapUsd(() => bad), null);
+
+  assertEquals(await isTestAccount({ rpc: () => Promise.resolve({ data: true, error: null }) }, "u"), true);
+  assertEquals(await isTestAccount({ rpc: () => Promise.resolve({ data: true, error: { message: "x" } }) }, "u"), false);
+  assertEquals(await isTestAccount({ rpc: () => Promise.reject(new Error("down")) }, "u"), false);
 });
