@@ -54,10 +54,7 @@ typedef StaffNote = ({
 /// The mailbox rows as notes, newest first. A tool's own receipt («نفّذ
 /// add_…», written after every action) is not a note: it is in «سجل تعديلات
 /// زاد» already.
-List<StaffNote> staffFeed(
-  Iterable<Map<String, dynamic>> rows, [
-  ZadL10n? l,
-]) {
+List<StaffNote> staffFeed(Iterable<Map<String, dynamic>> rows, [ZadL10n? l]) {
   final notes = <StaffNote>[];
   for (final r in rows) {
     final subject = ((r['subject'] as String?) ?? '').trim();

@@ -101,7 +101,7 @@ class TasbihaTreeCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  tree.treeName,
+                  tree.shownName(context.l10n),
                   style: ZadType.titleLarge.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -312,9 +312,9 @@ class _TreeChip extends StatelessWidget {
               ZadArt.icon(ZadIconArt.tree, size: 24),
               const SizedBox(height: ZadSpacing.xs),
               Text(
-                tree.treeName.length > 10
-                    ? tree.treeName.substring(0, 10)
-                    : tree.treeName,
+                tree.shownName(context.l10n).length > 10
+                    ? tree.shownName(context.l10n).substring(0, 10)
+                    : tree.shownName(context.l10n),
                 maxLines: 1,
                 style: ZadType.labelSmall,
               ),

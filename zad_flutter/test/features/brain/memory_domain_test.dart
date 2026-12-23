@@ -2,7 +2,9 @@
 // only the columns this screen owns; the habits card shows only what a row
 // says.
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/brain/presentation/profile_sheet.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/brain/domain/habits.dart';
@@ -147,7 +149,7 @@ void main() {
       'spending_pattern',
       'weekly_synthesis',
     ]) {
-      final label = memoryScopeLabel(scope);
+      final label = memoryScopeLabel(lookupZadL10n(const Locale('ar')), scope);
       expect(label, isNot('ملاحظة'), reason: scope);
       expect(label, isNot(contains('_')), reason: scope);
     }

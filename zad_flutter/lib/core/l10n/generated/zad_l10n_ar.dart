@@ -20753,6 +20753,307 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get famComposerHint => 'اكتب رسالة أو @Zad...';
+
+  @override
+  String get alsOn => 'شغّالة — زاد يقدر ينبهك حتى والتطبيق مقفول';
+
+  @override
+  String get alsOff => 'مقفولة — تنبيهات زاد مش هتوصلك';
+
+  @override
+  String get alsChecking => 'بنتأكد…';
+
+  @override
+  String get alsTitle => 'التنبيهات';
+
+  @override
+  String get alsPhone => 'تنبيهات زاد على الموبايل';
+
+  @override
+  String get alsOpenSystem => 'افتح إعدادات النظام';
+
+  @override
+  String get alsTurnOn => 'شغّل التنبيهات';
+
+  @override
+  String get adEarned => 'المكافأة في الطريق لرصيدك…';
+
+  @override
+  String get adDismissed => 'الإعلان اتقفل قبل المكافأة.';
+
+  @override
+  String get adNoneNow => 'مفيش إعلان دلوقتي. جرّب كمان شوية.';
+
+  @override
+  String get adDoneToday => 'خلصت إعلانات النهارده';
+
+  @override
+  String get adNextInMinute => 'الإعلان الجاي بعد دقيقة';
+
+  @override
+  String adWeekSeen(int n) {
+    return 'شفت $n إعلان الأسبوع ده';
+  }
+
+  @override
+  String adWeekBody(int n) {
+    return 'يعني حوالي $n دقيقة من وقتك. الاشتراك من غير إعلانات خالص، ومعاه محاولات أكتر.';
+  }
+
+  @override
+  String get adWeekPlans => 'شوف الباقات';
+
+  @override
+  String get adWeekLater => 'مش دلوقتي';
+
+  @override
+  String get camSheetTitle => 'زاد الذكي بالكاميرا';
+
+  @override
+  String get camSheetPantry => 'مسح مخزون';
+
+  @override
+  String get camSheetReceipt => 'مسح فاتورة';
+
+  @override
+  String get camSheetPrescription => 'روشتة';
+
+  @override
+  String get camSheetTimetable => 'جدول حصص';
+
+  @override
+  String get camSheetCancel => 'إلغاء';
+
+  @override
+  String get lbTitle => 'بستان عيلتنا';
+
+  @override
+  String get lbSubtitle => 'ترتيب التسبيح في العيلة';
+
+  @override
+  String lbStreak(int n) {
+    return '$n يوم ورا بعض';
+  }
+
+  @override
+  String get lbWho => 'مين هيسبقنا الأسبوع ده؟';
+
+  @override
+  String get lbTry => 'نزّل زاد وجرّب أسبوع مع عيلتك';
+
+  @override
+  String get lbSubject => 'شارك الترتيب';
+
+  @override
+  String get affBuyAmazon => 'اشترِ من أمازون';
+
+  @override
+  String get mktSaveFailed => 'ماقدرناش نحفظ اختيارك. جرّب تاني.';
+
+  @override
+  String get mktTitle => 'وين موطنك؟';
+
+  @override
+  String get mktState => 'زاد بيتكلم بلهجتك وبيحسب مصروفك بعملة بلدك';
+
+  @override
+  String get mktContinue => 'متابعة';
+
+  @override
+  String get billPending => 'الدفع لسه بيتأكد من Google Play — هنفعّل الباقة أول ما يخلص.';
+
+  @override
+  String get billCanceled => 'اتلغى الدفع.';
+
+  @override
+  String billRefused(String why) {
+    return 'Google Play رفض الدفع: $why';
+  }
+
+  @override
+  String get billUnknown => 'خطأ غير معروف';
+
+  @override
+  String get billNotGranted => 'Google أكّد الدفع بس الباقة ماتفعّلتش — كلّم الدعم.';
+
+  @override
+  String get billPetAdded => 'اتضاف لدولاب الرفيق';
+
+  @override
+  String get billGranted => 'اتفعّلت باقتك';
+
+  @override
+  String get billRetryLater => 'مقدرناش نفعّل الباقة دلوقتي — هنحاول تاني أول ما تفتح زاد.';
+
+  @override
+  String get briefTook => 'خدتها';
+
+  @override
+  String get briefAddThem => 'ضيفهم';
+
+  @override
+  String authConfirmSent(String email) {
+    return 'بعتنا لينك تأكيد على $email. افتحه وارجع لنا.';
+  }
+
+  @override
+  String get authResetIfKnown => 'لو الإيميل ده مسجّل عندنا، هيوصله لينك لتغيير كلمة السر.';
+
+  @override
+  String get whenNow => 'دلوقتي';
+
+  @override
+  String whenMinutes(int n) {
+    return 'من $n دقيقة';
+  }
+
+  @override
+  String whenHours(int n) {
+    return 'من $n ساعة';
+  }
+
+  @override
+  String get whenYesterday => 'امبارح';
+
+  @override
+  String get kidsHeroName => 'بطل';
+
+  @override
+  String get famLimitDaily => 'اليومي';
+
+  @override
+  String get refusalNoAttempts => 'رصيد المحاولات مايكفيش';
+
+  @override
+  String get refusalWait => 'استنى شوية';
+
+  @override
+  String famAskMoney(String amount) {
+    return 'محتاج مصروف $amount';
+  }
+
+  @override
+  String famAskMoneyWhy(String amount, String why) {
+    return 'محتاج مصروف $amount — $why';
+  }
+
+  @override
+  String famAskBuy(String amount, String what) {
+    return 'أحتاج $amount لشراء $what';
+  }
+
+  @override
+  String get famPauseUnknown => 'وقفة التفكير شغالة: الطلب لسه ماكملش ٢٤ ساعة — أو ارفضه دلوقتي لو مش مقتنع.';
+
+  @override
+  String famPauseHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'وقفة التفكير: تقدر توافق بعد $n ساعة',
+      one: 'وقفة التفكير: تقدر توافق خلال ساعة',
+    );
+    return '$_temp0 — أو ارفضه دلوقتي لو مش مقتنع.';
+  }
+
+  @override
+  String tsbStage(String level) {
+    String _temp0 = intl.Intl.selectLogic(
+      level,
+      {
+        'l5': 'مثمرة',
+        'l4': 'شجرة',
+        'l3': 'شتلة',
+        'l2': 'بذرة نبتت',
+        'other': 'بذرة',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tsbSaidStage(String tree, String stage) {
+    return 'تسبيحة: $tree وصلت لمرحلة $stage!';
+  }
+
+  @override
+  String tsbSaidScore(String tree, int n) {
+    return '$tree وصلت $n تسبيحة!';
+  }
+
+  @override
+  String tsbSaidFruit(String tree) {
+    return 'مبروك! شجرة $tree أثمرت لأول مرة!';
+  }
+
+  @override
+  String tsbSaidStreak(String tree, int n) {
+    return '$tree نشطة لمدة $n أيام متتالية! استمروا!';
+  }
+
+  @override
+  String get tsbSeedName => 'بذرة';
+
+  @override
+  String memScope(String scope) {
+    String _temp0 = intl.Intl.selectLogic(
+      scope,
+      {
+        'general': 'عنك',
+        'spending_pattern': 'صرفك',
+        'cycle_pattern': 'دورة القبض',
+        'weekly_synthesis': 'ملخص الأسبوع',
+        'data_quality': 'دقة البيانات',
+        'dismissal': 'تنبيه رفضته',
+        'proactive_dismissal': 'تنبيه رفضته',
+        'other': 'ملاحظة',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memFailOffline => 'مفيش اتصال دلوقتي — جرب لما النت يرجع';
+
+  @override
+  String get memFailNotSaved => 'مقدرتش أحفظ ده، جرب تاني';
+
+  @override
+  String quietExams(String date) {
+    return 'فترة امتحانات — زاد مهدّي التنبيهات لحد $date';
+  }
+
+  @override
+  String quietUntil(String date) {
+    return 'زاد مهدّي التنبيهات لحد $date — الجرعات والمواعيد زي ما هي';
+  }
+
+  @override
+  String orbState(String state) {
+    String _temp0 = intl.Intl.selectLogic(
+      state,
+      {
+        'idle': 'زاد: هادئ',
+        'listening': 'زاد: بيسمع',
+        'focused': 'زاد: بيفكر',
+        'speaking': 'زاد: بيتكلم',
+        'happy': 'زاد: مبسوط',
+        'alert': 'زاد: تنبيه',
+        'celebrating': 'زاد: بيحتفل',
+        'sad': 'زاد: زعلان',
+        'hungry': 'زاد: جعان',
+        'thirsty': 'زاد: عطشان',
+        'sleepy': 'زاد: نعسان',
+        'other': 'زاد',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orbAsleep(String name) {
+    return '$name نايم';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -29791,4 +30092,150 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get proposalBankWaitingHint => 'أول ما توصل رسالة بنك تحتاج تأكيدك، بتلقاها هنا.';
+
+  @override
+  String get alsOff => 'مقفلة — تنبيهات زاد ما راح توصلك';
+
+  @override
+  String get alsChecking => 'نتأكد…';
+
+  @override
+  String get alsPhone => 'تنبيهات زاد على الجوال';
+
+  @override
+  String get adDismissed => 'الإعلان تقفل قبل المكافأة.';
+
+  @override
+  String get adNoneNow => 'ما فيه إعلان الحين. جرّب بعد شوي.';
+
+  @override
+  String get adDoneToday => 'خلصت إعلانات اليوم';
+
+  @override
+  String adWeekSeen(int n) {
+    return 'شفت $n إعلان هذا الأسبوع';
+  }
+
+  @override
+  String adWeekBody(int n) {
+    return 'يعني حوالي $n دقيقة من وقتك. الاشتراك بدون إعلانات أبداً، ومعه محاولات أكثر.';
+  }
+
+  @override
+  String get adWeekLater => 'مو الحين';
+
+  @override
+  String get camSheetPrescription => 'وصفة';
+
+  @override
+  String get lbTitle => 'بستان عائلتنا';
+
+  @override
+  String get lbSubtitle => 'ترتيب التسبيح في العائلة';
+
+  @override
+  String lbStreak(int n) {
+    return '$n يوم ورا بعض';
+  }
+
+  @override
+  String get lbWho => 'مين يسبقنا هذا الأسبوع؟';
+
+  @override
+  String get lbTry => 'نزّل زاد وجرّب أسبوع مع عائلتك';
+
+  @override
+  String get mktSaveFailed => 'ما قدرنا نحفظ اختيارك. حاول مرة ثانية.';
+
+  @override
+  String get mktState => 'زاد يتكلم بلهجتك ويحسب مصروفك بعملة بلدك';
+
+  @override
+  String get billPending => 'الدفع للحين يتأكد من Google Play — نفعّل الباقة أول ما يخلص.';
+
+  @override
+  String get billCanceled => 'تم إلغاء الدفع.';
+
+  @override
+  String get billNotGranted => 'Google أكّد الدفع بس الباقة ما تفعّلت — كلّم الدعم.';
+
+  @override
+  String get billPetAdded => 'انضاف لدولاب الرفيق';
+
+  @override
+  String get billGranted => 'تفعّلت باقتك';
+
+  @override
+  String get billRetryLater => 'ما قدرنا نفعّل الباقة الحين — نحاول مرة ثانية أول ما تفتح زاد.';
+
+  @override
+  String get briefTook => 'أخذتها';
+
+  @override
+  String get briefAddThem => 'أضفهم';
+
+  @override
+  String authConfirmSent(String email) {
+    return 'أرسلنا رابط تأكيد على $email. افتحه وارجع لنا.';
+  }
+
+  @override
+  String get authResetIfKnown => 'إذا الإيميل مسجّل عندنا، يوصله رابط لتغيير كلمة السر.';
+
+  @override
+  String get whenNow => 'الحين';
+
+  @override
+  String whenMinutes(int n) {
+    return 'قبل $n دقيقة';
+  }
+
+  @override
+  String whenHours(int n) {
+    return 'قبل $n ساعة';
+  }
+
+  @override
+  String get whenYesterday => 'أمس';
+
+  @override
+  String get refusalNoAttempts => 'رصيد المحاولات ما يكفي';
+
+  @override
+  String get refusalWait => 'انتظر شوي';
+
+  @override
+  String famAskMoney(String amount) {
+    return 'أحتاج مصروف $amount';
+  }
+
+  @override
+  String famAskMoneyWhy(String amount, String why) {
+    return 'أحتاج مصروف $amount — $why';
+  }
+
+  @override
+  String get famPauseUnknown => 'وقفة التفكير شغّالة: الطلب ما كمّل ٢٤ ساعة — أو ارفضه الحين إذا مو مقتنع.';
+
+  @override
+  String famPauseHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'وقفة التفكير: تقدر توافق بعد $n ساعة',
+      one: 'وقفة التفكير: تقدر توافق خلال ساعة',
+    );
+    return '$_temp0 — أو ارفضه الحين إذا مو مقتنع.';
+  }
+
+  @override
+  String get memFailOffline => 'ما فيه اتصال الحين — جرّب لما يرجع النت';
+
+  @override
+  String get memFailNotSaved => 'ما قدرت أحفظ هذا، حاول مرة ثانية';
+
+  @override
+  String quietUntil(String date) {
+    return 'زاد مهدّي التنبيهات لين $date — الجرعات والمواعيد مثل ما هي';
+  }
 }

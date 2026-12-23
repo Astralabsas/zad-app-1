@@ -172,7 +172,7 @@ final familyNeedsProvider = Provider<List<FamilyNeed>>((ref) {
 
 /// «ماما قال في شات العيلة…» → «ماما», as zad-brain wrote it.
 String? _whoOf(String body) {
-  final at = body.indexOf(' قال في شات العيلة');
+  final at = body.indexOf(' قال في شات العيلة'); // l10n: data
   return at > 0 ? body.substring(0, at).trim() : null;
 }
 
@@ -387,7 +387,7 @@ class _LineState extends State<_Line> {
                     minimumSize: const Size(0, 44),
                     shape: const StadiumBorder(),
                   ),
-                  child: const Text('خدتها'),
+                  child: Text(context.l10n.briefTook),
                 ),
               if (onAdd != null)
                 FilledButton(
@@ -396,7 +396,7 @@ class _LineState extends State<_Line> {
                     minimumSize: const Size(0, 44),
                     shape: const StadiumBorder(),
                   ),
-                  child: const Text('ضيفهم'),
+                  child: Text(context.l10n.briefAddThem),
                 ),
             ],
           ),

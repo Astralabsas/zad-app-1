@@ -20902,4 +20902,335 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get famComposerHint => 'Write a message or @Zad...';
+
+  @override
+  String get alsOn => 'On: Zad can alert you even when the app is closed';
+
+  @override
+  String get alsOff => 'Off: Zad\'s alerts will not reach you';
+
+  @override
+  String get alsChecking => 'Checking…';
+
+  @override
+  String get alsTitle => 'Alerts';
+
+  @override
+  String get alsPhone => 'Zad\'s alerts on this phone';
+
+  @override
+  String get alsOpenSystem => 'Open system settings';
+
+  @override
+  String get alsTurnOn => 'Turn alerts on';
+
+  @override
+  String get adEarned => 'Your reward is on its way…';
+
+  @override
+  String get adDismissed => 'The ad was closed before the reward.';
+
+  @override
+  String get adNoneNow => 'No ad right now. Try again in a while.';
+
+  @override
+  String get adDoneToday => 'Today\'s ads are used up';
+
+  @override
+  String get adNextInMinute => 'Next ad in a minute';
+
+  @override
+  String adWeekSeen(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'You watched $n ads this week',
+      one: 'You watched 1 ad this week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adWeekBody(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'About $n minutes of your time.',
+      one: 'About 1 minute of your time.',
+    );
+    return '$_temp0 A subscription has no ads at all, and more tries.';
+  }
+
+  @override
+  String get adWeekPlans => 'See the plans';
+
+  @override
+  String get adWeekLater => 'Not now';
+
+  @override
+  String get camSheetTitle => 'Smart Zad camera';
+
+  @override
+  String get camSheetPantry => 'Scan pantry';
+
+  @override
+  String get camSheetReceipt => 'Scan a receipt';
+
+  @override
+  String get camSheetPrescription => 'Prescription';
+
+  @override
+  String get camSheetTimetable => 'Class timetable';
+
+  @override
+  String get camSheetCancel => 'Cancel';
+
+  @override
+  String get lbTitle => 'Our family\'s garden';
+
+  @override
+  String get lbSubtitle => 'Family tasbih ranking';
+
+  @override
+  String lbStreak(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days in a row',
+      one: '1 day in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lbWho => 'Who will beat us this week?';
+
+  @override
+  String get lbTry => 'Get Zad and try a week with your family';
+
+  @override
+  String get lbSubject => 'Share the ranking';
+
+  @override
+  String get affBuyAmazon => 'Buy on Amazon';
+
+  @override
+  String get mktSaveFailed => 'We could not save your choice. Try again.';
+
+  @override
+  String get mktTitle => 'Where is home?';
+
+  @override
+  String get mktState => 'Zad speaks your way and counts in your country\'s currency';
+
+  @override
+  String get mktContinue => 'Continue';
+
+  @override
+  String get billPending => 'Google Play is still confirming the payment. The plan starts as soon as it is done.';
+
+  @override
+  String get billCanceled => 'Payment cancelled.';
+
+  @override
+  String billRefused(String why) {
+    return 'Google Play refused the payment: $why';
+  }
+
+  @override
+  String get billUnknown => 'unknown error';
+
+  @override
+  String get billNotGranted => 'Google confirmed the payment but the plan did not start. Contact support.';
+
+  @override
+  String get billPetAdded => 'Added to the companion\'s wardrobe';
+
+  @override
+  String get billGranted => 'Your plan is active';
+
+  @override
+  String get billRetryLater => 'We could not start the plan right now. We will try again when you open Zad.';
+
+  @override
+  String get briefTook => 'Taken';
+
+  @override
+  String get briefAddThem => 'Add them';
+
+  @override
+  String authConfirmSent(String email) {
+    return 'We sent a confirmation link to $email. Open it and come back.';
+  }
+
+  @override
+  String get authResetIfKnown => 'If this email has an account, a link to change the password is on its way.';
+
+  @override
+  String get whenNow => 'Just now';
+
+  @override
+  String whenMinutes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String whenHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get whenYesterday => 'Yesterday';
+
+  @override
+  String get kidsHeroName => 'Champ';
+
+  @override
+  String get famLimitDaily => 'Daily';
+
+  @override
+  String get refusalNoAttempts => 'Not enough tries left';
+
+  @override
+  String get refusalWait => 'Wait a little';
+
+  @override
+  String famAskMoney(String amount) {
+    return 'I need pocket money: $amount';
+  }
+
+  @override
+  String famAskMoneyWhy(String amount, String why) {
+    return 'I need pocket money: $amount — $why';
+  }
+
+  @override
+  String famAskBuy(String amount, String what) {
+    return 'I need $amount to buy $what';
+  }
+
+  @override
+  String get famPauseUnknown => 'Thinking pause is on: the request is not 24 hours old yet. Or refuse it now if you are not convinced.';
+
+  @override
+  String famPauseHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Thinking pause: you can approve in $n hours.',
+      one: 'Thinking pause: you can approve within an hour.',
+    );
+    return '$_temp0 Or refuse it now if you are not convinced.';
+  }
+
+  @override
+  String tsbStage(String level) {
+    String _temp0 = intl.Intl.selectLogic(
+      level,
+      {
+        'l5': 'fruiting',
+        'l4': 'tree',
+        'l3': 'seedling',
+        'l2': 'sprouted seed',
+        'other': 'seed',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tsbSaidStage(String tree, String stage) {
+    return 'Tasbih: $tree reached the $stage stage!';
+  }
+
+  @override
+  String tsbSaidScore(String tree, int n) {
+    return '$tree reached $n tasbih!';
+  }
+
+  @override
+  String tsbSaidFruit(String tree) {
+    return 'Congratulations! $tree bore fruit for the first time!';
+  }
+
+  @override
+  String tsbSaidStreak(String tree, int n) {
+    return '$tree has been active $n days in a row! Keep going!';
+  }
+
+  @override
+  String get tsbSeedName => 'Seed';
+
+  @override
+  String memScope(String scope) {
+    String _temp0 = intl.Intl.selectLogic(
+      scope,
+      {
+        'general': 'About you',
+        'spending_pattern': 'Your spending',
+        'cycle_pattern': 'Pay cycle',
+        'weekly_synthesis': 'Week in short',
+        'data_quality': 'Data accuracy',
+        'dismissal': 'An alert you dismissed',
+        'proactive_dismissal': 'An alert you dismissed',
+        'other': 'Note',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memFailOffline => 'No connection right now. Try when you are back online';
+
+  @override
+  String get memFailNotSaved => 'I could not save that, try again';
+
+  @override
+  String quietExams(String date) {
+    return 'Exam time: Zad keeps alerts quiet until $date';
+  }
+
+  @override
+  String quietUntil(String date) {
+    return 'Zad keeps alerts quiet until $date. Doses and appointments stay as they are';
+  }
+
+  @override
+  String orbState(String state) {
+    String _temp0 = intl.Intl.selectLogic(
+      state,
+      {
+        'idle': 'Zad: calm',
+        'listening': 'Zad: listening',
+        'focused': 'Zad: thinking',
+        'speaking': 'Zad: speaking',
+        'happy': 'Zad: happy',
+        'alert': 'Zad: alert',
+        'celebrating': 'Zad: celebrating',
+        'sad': 'Zad: sad',
+        'hungry': 'Zad: hungry',
+        'thirsty': 'Zad: thirsty',
+        'sleepy': 'Zad: sleepy',
+        'other': 'Zad',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orbAsleep(String name) {
+    return '$name is asleep';
+  }
 }

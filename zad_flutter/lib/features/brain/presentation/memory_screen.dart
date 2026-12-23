@@ -123,7 +123,9 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .forget(note);
-    if (mounted) _say(failure?.message ?? context.l10n.memForgotten);
+    if (mounted) {
+      _say(failure?.message(context.l10n) ?? context.l10n.memForgotten);
+    }
   }
 
   Future<void> _correct(MemoryNote note) async {
@@ -137,7 +139,9 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .correct(note, typed);
-    if (mounted) _say(failure?.message ?? context.l10n.memCorrected);
+    if (mounted) {
+      _say(failure?.message(context.l10n) ?? context.l10n.memCorrected);
+    }
   }
 
   Future<void> _freeze(MemoryNote note) async {
@@ -146,7 +150,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         .setFrozen(note, frozen: !note.frozen);
     if (!mounted) return;
     _say(
-      failure?.message ??
+      failure?.message(context.l10n) ??
           (note.frozen
               ? context.l10n.memUnfrozenDone
               : context.l10n.memFrozenDone),
@@ -164,7 +168,9 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .clearOutings();
-    if (mounted) _say(failure?.message ?? context.l10n.memCleared);
+    if (mounted) {
+      _say(failure?.message(context.l10n) ?? context.l10n.memCleared);
+    }
   }
 
   /// "Right" or "wrong" on a staple or another trait; [wrongBody] is what
@@ -238,7 +244,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .saveProfile(edited);
-    if (mounted) _say(failure?.message ?? context.l10n.memSaved);
+    if (mounted) _say(failure?.message(context.l10n) ?? context.l10n.memSaved);
   }
 
   @override
@@ -570,9 +576,7 @@ class _ProfileCard extends StatelessWidget {
           ),
           _Line(
             l.memLineRole,
-            p.householdRole.labelled(
-                  (v) => ProfileLabels.role(v, l),
-                ) ??
+            p.householdRole.labelled((v) => ProfileLabels.role(v, l)) ??
                 unknown,
           ),
           _Line(
@@ -1115,7 +1119,7 @@ class _NoteCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       child: Text(
-                        memoryScopeLabel(note.scope),
+                        memoryScopeLabel(context.l10n, note.scope),
                         style: ZadType.labelSmall.copyWith(
                           color: ZadColors.green700,
                         ),

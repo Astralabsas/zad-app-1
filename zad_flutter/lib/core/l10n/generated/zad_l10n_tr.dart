@@ -20838,4 +20838,299 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get famComposerHint => 'Mesaj yaz ya da @Zad...';
+
+  @override
+  String get alsOn => 'Açık: Zad uygulama kapalıyken de seni uyarabilir';
+
+  @override
+  String get alsOff => 'Kapalı: Zad\'ın uyarıları sana ulaşmaz';
+
+  @override
+  String get alsChecking => 'Kontrol ediliyor…';
+
+  @override
+  String get alsTitle => 'Uyarılar';
+
+  @override
+  String get alsPhone => 'Zad\'ın bu telefondaki uyarıları';
+
+  @override
+  String get alsOpenSystem => 'Sistem ayarlarını aç';
+
+  @override
+  String get alsTurnOn => 'Uyarıları aç';
+
+  @override
+  String get adEarned => 'Ödülün yolda…';
+
+  @override
+  String get adDismissed => 'Reklam ödülden önce kapatıldı.';
+
+  @override
+  String get adNoneNow => 'Şu an reklam yok. Biraz sonra tekrar dene.';
+
+  @override
+  String get adDoneToday => 'Bugünkü reklamlar bitti';
+
+  @override
+  String get adNextInMinute => 'Sonraki reklam bir dakika sonra';
+
+  @override
+  String adWeekSeen(int n) {
+    return 'Bu hafta $n reklam izledin';
+  }
+
+  @override
+  String adWeekBody(int n) {
+    return 'Yaklaşık $n dakikanı aldı. Abonelikte hiç reklam yok, daha çok hak var.';
+  }
+
+  @override
+  String get adWeekPlans => 'Paketleri gör';
+
+  @override
+  String get adWeekLater => 'Şimdi değil';
+
+  @override
+  String get camSheetTitle => 'Akıllı Zad kamerası';
+
+  @override
+  String get camSheetPantry => 'Kileri tara';
+
+  @override
+  String get camSheetReceipt => 'Fiş tara';
+
+  @override
+  String get camSheetPrescription => 'Reçete';
+
+  @override
+  String get camSheetTimetable => 'Ders programı';
+
+  @override
+  String get camSheetCancel => 'İptal';
+
+  @override
+  String get lbTitle => 'Ailemizin bahçesi';
+
+  @override
+  String get lbSubtitle => 'Ailede tesbih sıralaması';
+
+  @override
+  String lbStreak(int n) {
+    return 'Üst üste $n gün';
+  }
+
+  @override
+  String get lbWho => 'Bu hafta bizi kim geçecek?';
+
+  @override
+  String get lbTry => 'Zad\'ı indir, ailenle bir hafta dene';
+
+  @override
+  String get lbSubject => 'Sıralamayı paylaş';
+
+  @override
+  String get affBuyAmazon => 'Amazon\'dan al';
+
+  @override
+  String get mktSaveFailed => 'Seçimini kaydedemedik. Tekrar dene.';
+
+  @override
+  String get mktTitle => 'Yurdun neresi?';
+
+  @override
+  String get mktState => 'Zad senin dilinle konuşur, ülkenin para birimiyle hesaplar';
+
+  @override
+  String get mktContinue => 'Devam';
+
+  @override
+  String get billPending => 'Google Play ödemeyi hâlâ onaylıyor. Biter bitmez paket açılacak.';
+
+  @override
+  String get billCanceled => 'Ödeme iptal edildi.';
+
+  @override
+  String billRefused(String why) {
+    return 'Google Play ödemeyi reddetti: $why';
+  }
+
+  @override
+  String get billUnknown => 'bilinmeyen hata';
+
+  @override
+  String get billNotGranted => 'Google ödemeyi onayladı ama paket açılmadı. Desteğe yaz.';
+
+  @override
+  String get billPetAdded => 'Yol arkadaşının dolabına eklendi';
+
+  @override
+  String get billGranted => 'Paketin açıldı';
+
+  @override
+  String get billRetryLater => 'Paketi şu an açamadık. Zad\'ı açtığında tekrar deneyeceğiz.';
+
+  @override
+  String get briefTook => 'Aldım';
+
+  @override
+  String get briefAddThem => 'Ekle';
+
+  @override
+  String authConfirmSent(String email) {
+    return '$email adresine onay bağlantısı gönderdik. Aç ve geri dön.';
+  }
+
+  @override
+  String get authResetIfKnown => 'Bu e-posta kayıtlıysa şifre değiştirme bağlantısı gönderildi.';
+
+  @override
+  String get whenNow => 'Şimdi';
+
+  @override
+  String whenMinutes(int n) {
+    return '$n dakika önce';
+  }
+
+  @override
+  String whenHours(int n) {
+    return '$n saat önce';
+  }
+
+  @override
+  String get whenYesterday => 'Dün';
+
+  @override
+  String get kidsHeroName => 'Şampiyon';
+
+  @override
+  String get famLimitDaily => 'Günlük';
+
+  @override
+  String get refusalNoAttempts => 'Yeterli hakkın kalmadı';
+
+  @override
+  String get refusalWait => 'Biraz bekle';
+
+  @override
+  String famAskMoney(String amount) {
+    return 'Harçlığa ihtiyacım var: $amount';
+  }
+
+  @override
+  String famAskMoneyWhy(String amount, String why) {
+    return 'Harçlığa ihtiyacım var: $amount — $why';
+  }
+
+  @override
+  String famAskBuy(String amount, String what) {
+    return '$what almak için $amount lazım';
+  }
+
+  @override
+  String get famPauseUnknown => 'Düşünme molası açık: istek henüz 24 saati doldurmadı. İkna olmadıysan şimdi reddet.';
+
+  @override
+  String famPauseHours(int n) {
+    return 'Düşünme molası: $n saat içinde onaylayabilirsin. İkna olmadıysan şimdi reddet.';
+  }
+
+  @override
+  String tsbStage(String level) {
+    String _temp0 = intl.Intl.selectLogic(
+      level,
+      {
+        'l5': 'meyveli',
+        'l4': 'ağaç',
+        'l3': 'fidan',
+        'l2': 'filizlenmiş tohum',
+        'other': 'tohum',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tsbSaidStage(String tree, String stage) {
+    return 'Tesbih: $tree artık $stage aşamasında!';
+  }
+
+  @override
+  String tsbSaidScore(String tree, int n) {
+    return '$tree $n tesbihe ulaştı!';
+  }
+
+  @override
+  String tsbSaidFruit(String tree) {
+    return 'Tebrikler! $tree ilk kez meyve verdi!';
+  }
+
+  @override
+  String tsbSaidStreak(String tree, int n) {
+    return '$tree $n gündür aralıksız etkin! Devam!';
+  }
+
+  @override
+  String get tsbSeedName => 'Tohum';
+
+  @override
+  String memScope(String scope) {
+    String _temp0 = intl.Intl.selectLogic(
+      scope,
+      {
+        'general': 'Senin hakkında',
+        'spending_pattern': 'Harcaman',
+        'cycle_pattern': 'Maaş dönemi',
+        'weekly_synthesis': 'Haftanın özeti',
+        'data_quality': 'Veri doğruluğu',
+        'dismissal': 'Kapattığın uyarı',
+        'proactive_dismissal': 'Kapattığın uyarı',
+        'other': 'Not',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memFailOffline => 'Şu an bağlantı yok. İnternet gelince tekrar dene';
+
+  @override
+  String get memFailNotSaved => 'Bunu kaydedemedim, tekrar dene';
+
+  @override
+  String quietExams(String date) {
+    return 'Sınav dönemi: Zad uyarıları $date tarihine kadar kısıyor';
+  }
+
+  @override
+  String quietUntil(String date) {
+    return 'Zad uyarıları $date tarihine kadar kısıyor. İlaç ve randevular aynı kalıyor';
+  }
+
+  @override
+  String orbState(String state) {
+    String _temp0 = intl.Intl.selectLogic(
+      state,
+      {
+        'idle': 'Zad: sakin',
+        'listening': 'Zad: dinliyor',
+        'focused': 'Zad: düşünüyor',
+        'speaking': 'Zad: konuşuyor',
+        'happy': 'Zad: mutlu',
+        'alert': 'Zad: uyarı',
+        'celebrating': 'Zad: kutluyor',
+        'sad': 'Zad: üzgün',
+        'hungry': 'Zad: aç',
+        'thirsty': 'Zad: susamış',
+        'sleepy': 'Zad: uykulu',
+        'other': 'Zad',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orbAsleep(String name) {
+    return '$name uyuyor';
+  }
 }

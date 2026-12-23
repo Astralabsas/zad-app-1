@@ -10,6 +10,7 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/family/domain/family_chat_state.dart';
 import 'package:zad/shared/family/domain/medicine_task.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
@@ -744,7 +745,8 @@ class ChildSpending {
 /// What a child's request says in the family chat, and the metadata the
 /// server decides it by. [allowance] asks for pocket money; otherwise it asks
 /// to buy [what]. [what] is optional for an allowance (a reason, if any).
-({String text, Map<String, dynamic> metadata}) moneyRequest({
+({String text, Map<String, dynamic> metadata}) moneyRequest(
+  ZadL10n l, {
   required String what,
   required double amount,
   required bool allowance,
@@ -755,8 +757,10 @@ class ChildSpending {
   final reason = what.trim();
   return (
     text: allowance
-        ? 'محتاج مصروف $value${reason.isEmpty ? '' : ' — $reason'}'
-        : 'أحتاج $value لشراء $reason',
+        ? (reason.isEmpty
+              ? l.famAskMoney(value)
+              : l.famAskMoneyWhy(value, reason))
+        : l.famAskBuy(value, reason),
     metadata: <String, dynamic>{
       'amount': amount,
       'status': 'PENDING',
@@ -768,13 +772,11 @@ class ChildSpending {
 /// The purchase pause's answer to an approval that came too early
 /// (20261005231147): how long until it may go through — or that it may be
 /// refused now. [readyAt] null (an old server) still says it waits.
-String coolingOffMessage(DateTime? readyAt, DateTime now) {
-  const tail = ' — أو ارفضه دلوقتي لو مش مقتنع.';
+String coolingOffMessage(ZadL10n l, DateTime? readyAt, DateTime now) {
   if (readyAt == null) {
-    return 'وقفة التفكير شغالة: الطلب لسه ماكملش ٢٤ ساعة$tail';
+    return l.famPauseUnknown;
   }
   final left = readyAt.difference(now.toUtc());
   final hours = (left.inMinutes / 60).ceil();
-  if (hours <= 1) return 'وقفة التفكير: تقدر توافق خلال ساعة$tail';
-  return 'وقفة التفكير: تقدر توافق بعد $hours ساعة$tail';
+  return l.famPauseHours(hours < 1 ? 1 : hours);
 }

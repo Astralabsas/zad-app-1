@@ -174,7 +174,9 @@ class KidsHome extends ConsumerWidget {
     final recent = life.messages.length > 3
         ? life.messages.sublist(life.messages.length - 3)
         : life.messages;
-    final alias = me.alias.trim().isEmpty ? 'بطل' : me.alias;
+    final alias = me.alias.trim().isEmpty
+        ? context.l10n.kidsHeroName
+        : me.alias;
     final goal = me.savingsGoal;
     final savings = goal > 0 ? (me.balance / goal).clamp(0.0, 1.0) : 0.0;
 

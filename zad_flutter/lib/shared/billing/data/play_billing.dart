@@ -210,17 +210,14 @@ class PlayBilling {
     final earlier = p.status == PurchaseStatus.restored;
     switch (p.status) {
       case PurchaseStatus.pending:
-        _say(
-          'الدفع لسه بيتأكد من Google Play — هنفعّل الباقة أول ما يخلص.',
-          earlier: false,
-        );
+        _say(_l10n().billPending, earlier: false);
         return;
       case PurchaseStatus.canceled:
-        _say('اتلغى الدفع.', earlier: false);
+        _say(_l10n().billCanceled, earlier: false);
         return;
       case PurchaseStatus.error:
         _say(
-          'Google Play رفض الدفع: ${p.error?.message ?? 'خطأ غير معروف'}',
+          _l10n().billRefused(p.error?.message ?? _l10n().billUnknown),
           earlier: false,
         );
         return;
@@ -252,10 +249,7 @@ class PlayBilling {
       });
       final valid = data is Map && data['valid'] == true;
       if (!valid) {
-        _say(
-          'Google أكّد الدفع بس الباقة ماتفعّلتش — كلّم الدعم.',
-          earlier: earlier,
-        );
+        _say(_l10n().billNotGranted, earlier: earlier);
         return;
       }
       if (_isSeedPack(p.productID)) {
@@ -271,17 +265,14 @@ class PlayBilling {
         _results.add((
           granted: true,
           tier: data['tier'] as String?,
-          message: pet ? 'اتضاف لدولاب الرفيق' : 'اتفعّلت باقتك',
+          message: pet ? _l10n().billPetAdded : _l10n().billGranted,
           earlier: earlier,
         ));
       }
     } on Object catch (e) {
       // Not acknowledged, so Play keeps it owned: the next start finds it.
       debugPrint('[billing] verify failed: $e');
-      _say(
-        'مقدرناش نفعّل الباقة دلوقتي — هنحاول تاني أول ما تفتح زاد.',
-        earlier: earlier,
-      );
+      _say(_l10n().billRetryLater, earlier: earlier);
     } finally {
       _inFlight.remove(token);
     }

@@ -35875,6 +35875,432 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اكتب رسالة أو @Zad...'**
   String get famComposerHint;
+
+  /// No description provided for @alsOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّالة — زاد يقدر ينبهك حتى والتطبيق مقفول'**
+  String get alsOn;
+
+  /// No description provided for @alsOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة — تنبيهات زاد مش هتوصلك'**
+  String get alsOff;
+
+  /// No description provided for @alsChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنتأكد…'**
+  String get alsChecking;
+
+  /// No description provided for @alsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات'**
+  String get alsTitle;
+
+  /// No description provided for @alsPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات زاد على الموبايل'**
+  String get alsPhone;
+
+  /// No description provided for @alsOpenSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات النظام'**
+  String get alsOpenSystem;
+
+  /// No description provided for @alsTurnOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل التنبيهات'**
+  String get alsTurnOn;
+
+  /// No description provided for @adEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكافأة في الطريق لرصيدك…'**
+  String get adEarned;
+
+  /// No description provided for @adDismissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلان اتقفل قبل المكافأة.'**
+  String get adDismissed;
+
+  /// No description provided for @adNoneNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش إعلان دلوقتي. جرّب كمان شوية.'**
+  String get adNoneNow;
+
+  /// No description provided for @adDoneToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت إعلانات النهارده'**
+  String get adDoneToday;
+
+  /// No description provided for @adNextInMinute.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلان الجاي بعد دقيقة'**
+  String get adNextInMinute;
+
+  /// No description provided for @adWeekSeen.
+  ///
+  /// In ar, this message translates to:
+  /// **'شفت {n} إعلان الأسبوع ده'**
+  String adWeekSeen(int n);
+
+  /// No description provided for @adWeekBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعني حوالي {n} دقيقة من وقتك. الاشتراك من غير إعلانات خالص، ومعاه محاولات أكتر.'**
+  String adWeekBody(int n);
+
+  /// No description provided for @adWeekPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الباقات'**
+  String get adWeekPlans;
+
+  /// No description provided for @adWeekLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش دلوقتي'**
+  String get adWeekLater;
+
+  /// No description provided for @camSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد الذكي بالكاميرا'**
+  String get camSheetTitle;
+
+  /// No description provided for @camSheetPantry.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح مخزون'**
+  String get camSheetPantry;
+
+  /// No description provided for @camSheetReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح فاتورة'**
+  String get camSheetReceipt;
+
+  /// No description provided for @camSheetPrescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'روشتة'**
+  String get camSheetPrescription;
+
+  /// No description provided for @camSheetTimetable.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول حصص'**
+  String get camSheetTimetable;
+
+  /// No description provided for @camSheetCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get camSheetCancel;
+
+  /// No description provided for @lbTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بستان عيلتنا'**
+  String get lbTitle;
+
+  /// No description provided for @lbSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب التسبيح في العيلة'**
+  String get lbSubtitle;
+
+  /// No description provided for @lbStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} يوم ورا بعض'**
+  String lbStreak(int n);
+
+  /// No description provided for @lbWho.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين هيسبقنا الأسبوع ده؟'**
+  String get lbWho;
+
+  /// No description provided for @lbTry.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزّل زاد وجرّب أسبوع مع عيلتك'**
+  String get lbTry;
+
+  /// No description provided for @lbSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك الترتيب'**
+  String get lbSubject;
+
+  /// No description provided for @affBuyAmazon.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترِ من أمازون'**
+  String get affBuyAmazon;
+
+  /// No description provided for @mktSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرناش نحفظ اختيارك. جرّب تاني.'**
+  String get mktSaveFailed;
+
+  /// No description provided for @mktTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وين موطنك؟'**
+  String get mktTitle;
+
+  /// No description provided for @mktState.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيتكلم بلهجتك وبيحسب مصروفك بعملة بلدك'**
+  String get mktState;
+
+  /// No description provided for @mktContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get mktContinue;
+
+  /// No description provided for @billPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع لسه بيتأكد من Google Play — هنفعّل الباقة أول ما يخلص.'**
+  String get billPending;
+
+  /// No description provided for @billCanceled.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى الدفع.'**
+  String get billCanceled;
+
+  /// No description provided for @billRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'Google Play رفض الدفع: {why}'**
+  String billRefused(String why);
+
+  /// No description provided for @billUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطأ غير معروف'**
+  String get billUnknown;
+
+  /// No description provided for @billNotGranted.
+  ///
+  /// In ar, this message translates to:
+  /// **'Google أكّد الدفع بس الباقة ماتفعّلتش — كلّم الدعم.'**
+  String get billNotGranted;
+
+  /// No description provided for @billPetAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضاف لدولاب الرفيق'**
+  String get billPetAdded;
+
+  /// No description provided for @billGranted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتفعّلت باقتك'**
+  String get billGranted;
+
+  /// No description provided for @billRetryLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نفعّل الباقة دلوقتي — هنحاول تاني أول ما تفتح زاد.'**
+  String get billRetryLater;
+
+  /// No description provided for @briefTook.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدتها'**
+  String get briefTook;
+
+  /// No description provided for @briefAddThem.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيفهم'**
+  String get briefAddThem;
+
+  /// No description provided for @authConfirmSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعتنا لينك تأكيد على {email}. افتحه وارجع لنا.'**
+  String authConfirmSent(String email);
+
+  /// No description provided for @authResetIfKnown.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو الإيميل ده مسجّل عندنا، هيوصله لينك لتغيير كلمة السر.'**
+  String get authResetIfKnown;
+
+  /// No description provided for @whenNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'دلوقتي'**
+  String get whenNow;
+
+  /// No description provided for @whenMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {n} دقيقة'**
+  String whenMinutes(int n);
+
+  /// No description provided for @whenHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {n} ساعة'**
+  String whenHours(int n);
+
+  /// No description provided for @whenYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'امبارح'**
+  String get whenYesterday;
+
+  /// No description provided for @kidsHeroName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطل'**
+  String get kidsHeroName;
+
+  /// No description provided for @famLimitDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليومي'**
+  String get famLimitDaily;
+
+  /// No description provided for @refusalNoAttempts.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد المحاولات مايكفيش'**
+  String get refusalNoAttempts;
+
+  /// No description provided for @refusalWait.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى شوية'**
+  String get refusalWait;
+
+  /// No description provided for @famAskMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج مصروف {amount}'**
+  String famAskMoney(String amount);
+
+  /// No description provided for @famAskMoneyWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج مصروف {amount} — {why}'**
+  String famAskMoneyWhy(String amount, String why);
+
+  /// No description provided for @famAskBuy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحتاج {amount} لشراء {what}'**
+  String famAskBuy(String amount, String what);
+
+  /// No description provided for @famPauseUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقفة التفكير شغالة: الطلب لسه ماكملش ٢٤ ساعة — أو ارفضه دلوقتي لو مش مقتنع.'**
+  String get famPauseUnknown;
+
+  /// No description provided for @famPauseHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, one{وقفة التفكير: تقدر توافق خلال ساعة} other{وقفة التفكير: تقدر توافق بعد {n} ساعة}} — أو ارفضه دلوقتي لو مش مقتنع.'**
+  String famPauseHours(int n);
+
+  /// No description provided for @tsbStage.
+  ///
+  /// In ar, this message translates to:
+  /// **'{level, select, l5{مثمرة} l4{شجرة} l3{شتلة} l2{بذرة نبتت} other{بذرة}}'**
+  String tsbStage(String level);
+
+  /// No description provided for @tsbSaidStage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسبيحة: {tree} وصلت لمرحلة {stage}!'**
+  String tsbSaidStage(String tree, String stage);
+
+  /// No description provided for @tsbSaidScore.
+  ///
+  /// In ar, this message translates to:
+  /// **'{tree} وصلت {n} تسبيحة!'**
+  String tsbSaidScore(String tree, int n);
+
+  /// No description provided for @tsbSaidFruit.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبروك! شجرة {tree} أثمرت لأول مرة!'**
+  String tsbSaidFruit(String tree);
+
+  /// No description provided for @tsbSaidStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'{tree} نشطة لمدة {n} أيام متتالية! استمروا!'**
+  String tsbSaidStreak(String tree, int n);
+
+  /// No description provided for @tsbSeedName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بذرة'**
+  String get tsbSeedName;
+
+  /// No description provided for @memScope.
+  ///
+  /// In ar, this message translates to:
+  /// **'{scope, select, general{عنك} spending_pattern{صرفك} cycle_pattern{دورة القبض} weekly_synthesis{ملخص الأسبوع} data_quality{دقة البيانات} dismissal{تنبيه رفضته} proactive_dismissal{تنبيه رفضته} other{ملاحظة}}'**
+  String memScope(String scope);
+
+  /// No description provided for @memFailOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش اتصال دلوقتي — جرب لما النت يرجع'**
+  String get memFailOffline;
+
+  /// No description provided for @memFailNotSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أحفظ ده، جرب تاني'**
+  String get memFailNotSaved;
+
+  /// No description provided for @quietExams.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة امتحانات — زاد مهدّي التنبيهات لحد {date}'**
+  String quietExams(String date);
+
+  /// No description provided for @quietUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد مهدّي التنبيهات لحد {date} — الجرعات والمواعيد زي ما هي'**
+  String quietUntil(String date);
+
+  /// No description provided for @orbState.
+  ///
+  /// In ar, this message translates to:
+  /// **'{state, select, idle{زاد: هادئ} listening{زاد: بيسمع} focused{زاد: بيفكر} speaking{زاد: بيتكلم} happy{زاد: مبسوط} alert{زاد: تنبيه} celebrating{زاد: بيحتفل} sad{زاد: زعلان} hungry{زاد: جعان} thirsty{زاد: عطشان} sleepy{زاد: نعسان} other{زاد}}'**
+  String orbState(String state);
+
+  /// No description provided for @orbAsleep.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} نايم'**
+  String orbAsleep(String name);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

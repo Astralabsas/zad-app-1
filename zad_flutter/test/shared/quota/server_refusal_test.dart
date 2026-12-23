@@ -13,7 +13,6 @@ void main() {
         },
       ),
     );
-    expect(r?.title, 'رصيد المحاولات مايكفيش');
     expect(r?.message, 'رصيد محاولاتك مايكفيش قراية الصورة');
     // An ad can bring an attempt here (ZAD_PLAN 8b.2).
     expect(r?.outOfAttempts, isTrue);
@@ -26,7 +25,6 @@ void main() {
         details: '{"error":"too_fast","message":"بالراحة عليّ شوية"}',
       ),
     );
-    expect(r?.title, 'استنى شوية');
     expect(r?.message, 'بالراحة عليّ شوية');
     expect(r?.outOfAttempts, isFalse);
   });

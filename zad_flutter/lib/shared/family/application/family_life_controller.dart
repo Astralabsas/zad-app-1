@@ -627,6 +627,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     bool allowance = false,
   }) {
     final request = moneyRequest(
+      _l,
       what: what,
       amount: amount,
       allowance: allowance,
@@ -757,6 +758,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
           'insufficient_balance' => _l.flDecideNoBalance,
           'needs_second_approval' => _l.twoOkWaiting,
           'cooling_off' => coolingOffMessage(
+            _l,
             DateTime.tryParse('${result['ready_at']}'),
             ref.read(nowProvider)(),
           ),

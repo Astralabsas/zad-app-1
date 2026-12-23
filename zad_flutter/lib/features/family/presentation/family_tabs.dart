@@ -1210,7 +1210,7 @@ class _KidCard extends ConsumerWidget {
           if ((child.dailyLimit ?? 0) > 0) ...<Widget>[
             const SizedBox(height: ZadSpacing.sm),
             SpendLimitBar(
-              label: 'اليومي',
+              label: context.l10n.famLimitDaily,
               spent: spentToday,
               limit: child.dailyLimit,
               currency: currency,

@@ -67,7 +67,7 @@ class _QuietModeBannerState extends ConsumerState<QuietModeBanner> {
             const SizedBox(width: ZadSpacing.sm),
             Expanded(
               child: Text(
-                quiet.banner(localEnd),
+                quiet.banner(context.l10n, localEnd),
                 style: ZadType.bodySmall.copyWith(color: ZadColors.ink),
               ),
             ),

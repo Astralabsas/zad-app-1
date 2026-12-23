@@ -130,9 +130,8 @@ class _ExportState extends ConsumerState<MemoryGraphExportButton> {
       await ref.read(vaultSharerProvider)(files);
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(l.brExportFailed)),
-        );
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text(l.brExportFailed)));
       }
     } finally {
       if (mounted) setState(() => _exporting = false);

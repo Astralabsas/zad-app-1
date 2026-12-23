@@ -1,12 +1,19 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 
 void main() {
   group('a child asks for money', () {
     test('an allowance says so and carries its kind', () {
-      final r = moneyRequest(what: '', amount: 50, allowance: true);
+      final r = moneyRequest(
+        lookupZadL10n(const Locale('ar')),
+        what: '',
+        amount: 50,
+        allowance: true,
+      );
       expect(r.text, 'محتاج مصروف 50');
       expect(r.metadata, <String, dynamic>{
         'amount': 50.0,
@@ -17,6 +24,7 @@ void main() {
 
     test('an allowance may give a reason', () {
       final r = moneyRequest(
+        lookupZadL10n(const Locale('ar')),
         what: 'رحلة المدرسة',
         amount: 75.5,
         allowance: true,
@@ -25,7 +33,12 @@ void main() {
     });
 
     test('a purchase names what it is for', () {
-      final r = moneyRequest(what: 'لعبة', amount: 100, allowance: false);
+      final r = moneyRequest(
+        lookupZadL10n(const Locale('ar')),
+        what: 'لعبة',
+        amount: 100,
+        allowance: false,
+      );
       expect(r.text, 'أحتاج 100 لشراء لعبة');
       expect(r.metadata['kind'], 'purchase');
     });

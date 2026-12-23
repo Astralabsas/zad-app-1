@@ -71,9 +71,7 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
         art: ZadArt.icon(ZadIconArt.repeat, size: 64),
         scrollable: true,
         title: Text(
-          context.l10n.brUndoAsk(
-            agentToolLabel(action.toolName, context.l10n),
-          ),
+          context.l10n.brUndoAsk(agentToolLabel(action.toolName, context.l10n)),
         ),
         content: Text(context.l10n.brUndoBody),
         actions: <Widget>[
@@ -180,7 +178,12 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
                       final action = view.items[i];
                       return _ActionCard(
                         action: action,
-                        when: whenLabel(action.createdAt, now, zone),
+                        when: whenLabel(
+                          context.l10n,
+                          action.createdAt,
+                          now,
+                          zone,
+                        ),
                         undoing: view.undoingId == action.id,
                         // Only one undo at a time: the next one may depend on
                         // this one landing first.

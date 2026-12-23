@@ -8,6 +8,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/brain/data/item_preferences_remote.dart';
 import 'package:zad/features/brain/data/staples_remote.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
@@ -381,7 +382,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('انساها'));
     await tester.pumpAndSettle();
-    expect(find.text(MemoryWriteFailure.offline.message), findsOneWidget);
+    expect(
+      find.text(
+        MemoryWriteFailure.offline.message(lookupZadL10n(const Locale('ar'))),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('اتنسيت'), findsNothing);
   });
 

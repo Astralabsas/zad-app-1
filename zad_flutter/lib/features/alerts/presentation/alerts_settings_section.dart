@@ -11,6 +11,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/alerts/application/alerts_controller.dart';
 import 'package:zad/features/alerts/data/notification_permission.dart';
 
@@ -64,17 +65,17 @@ class _AlertsSettingsSectionState extends ConsumerState<AlertsSettingsSection>
       AlertPermission.granted => (
         ZadIcons.synced,
         ZadColors.green600,
-        'شغّالة — زاد يقدر ينبهك حتى والتطبيق مقفول',
+        context.l10n.alsOn,
       ),
       AlertPermission.denied || AlertPermission.blocked => (
         ZadIcons.noNotifications,
         ZadColors.mustardOchre,
-        'مقفولة — تنبيهات زاد مش هتوصلك',
+        context.l10n.alsOff,
       ),
       AlertPermission.unknown => (
         ZadIcons.notifications,
         ZadColors.inkMuted,
-        'بنتأكد…',
+        context.l10n.alsChecking,
       ),
     };
 
@@ -87,7 +88,7 @@ class _AlertsSettingsSectionState extends ConsumerState<AlertsSettingsSection>
             bottom: ZadSpacing.sm,
           ),
           child: Text(
-            'التنبيهات',
+            context.l10n.alsTitle,
             style: ZadType.labelLarge.copyWith(color: ZadColors.inkMuted),
           ),
         ),
@@ -97,7 +98,7 @@ class _AlertsSettingsSectionState extends ConsumerState<AlertsSettingsSection>
             children: <Widget>[
               ListTile(
                 leading: Icon(icon, color: accent),
-                title: const Text('تنبيهات زاد على الموبايل'),
+                title: Text(context.l10n.alsPhone),
                 subtitle: Text(
                   status,
                   style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
@@ -118,8 +119,8 @@ class _AlertsSettingsSectionState extends ConsumerState<AlertsSettingsSection>
                         .enable,
                     child: Text(
                       permission == AlertPermission.blocked
-                          ? 'افتح إعدادات النظام'
-                          : 'شغّل التنبيهات',
+                          ? context.l10n.alsOpenSystem
+                          : context.l10n.alsTurnOn,
                     ),
                   ),
                 ),

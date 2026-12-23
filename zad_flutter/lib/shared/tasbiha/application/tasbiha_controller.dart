@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -263,26 +264,19 @@ class TasbihaController extends Notifier<TasbihaView> {
     });
 
     // Kotlin's milestone messages to the family chat.
+    final l = ref.read(zadL10nProvider);
+    final name = updated.shownName(l);
     if (level > tree.level) {
-      unawaited(
-        _announce(
-          'تسبيحة: ${updated.treeName} وصلت لمرحلة '
-          '${updated.stageName()}!',
-        ),
-      );
+      unawaited(_announce(l.tsbSaidStage(name, updated.stageName(l))));
     }
     if (score % 100 == 0) {
-      unawaited(_announce('${updated.treeName} وصلت $score تسبيحة!'));
+      unawaited(_announce(l.tsbSaidScore(name, score)));
     }
     if (!tree.isMature && matureNow) {
-      unawaited(_announce("مبروك! شجرة '${updated.treeName}' أثمرت لأول مرة!"));
+      unawaited(_announce(l.tsbSaidFruit(name)));
     }
     if (streak > 0 && streak % 7 == 0 && streak != tree.streakDays) {
-      unawaited(
-        _announce(
-          '${updated.treeName} نشطة لمدة $streak أيام متتالية! استمروا!',
-        ),
-      );
+      unawaited(_announce(l.tsbSaidStreak(name, streak)));
     }
   }
 

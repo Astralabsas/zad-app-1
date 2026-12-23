@@ -116,10 +116,10 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
     setState(() {
       _busy = false;
       _note = switch (outcome) {
-        RewardedOutcome.earned => 'المكافأة في الطريق لرصيدك…',
+        RewardedOutcome.earned => l.adEarned,
         RewardedOutcome.unverified => l.adSheetLate,
-        RewardedOutcome.dismissed => 'الإعلان اتقفل قبل المكافأة.',
-        RewardedOutcome.unavailable => 'مفيش إعلان دلوقتي. جرّب كمان شوية.',
+        RewardedOutcome.dismissed => l.adDismissed,
+        RewardedOutcome.unavailable => l.adNoneNow,
       };
     });
     if (outcome == RewardedOutcome.earned) {
@@ -170,9 +170,9 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
 
     final String title;
     if (preview.capped) {
-      title = 'خلصت إعلانات النهارده';
+      title = l.adDoneToday;
     } else if (waiting) {
-      title = 'الإعلان الجاي بعد دقيقة';
+      title = l.adNextInMinute;
     } else {
       title = widget.label ?? l.adCardTitle;
     }
