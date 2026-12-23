@@ -28315,6 +28315,66 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'شارك أسبوعك'**
   String get weekShare;
+
+  /// No description provided for @houseMoneyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين يدفع من فلوس البيت'**
+  String get houseMoneyTitle;
+
+  /// No description provided for @houseMoneyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما حد يخلّص مشوار، اللي هنا بس يقدر يحسبه على فلوس البيت.'**
+  String get houseMoneyNote;
+
+  /// No description provided for @houseMoneySaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظت.'**
+  String get houseMoneySaved;
+
+  /// No description provided for @houseMoneyFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. جرّب تاني.'**
+  String get houseMoneyFailed;
+
+  /// No description provided for @itemPrefTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماركات بيتك'**
+  String get itemPrefTitle;
+
+  /// No description provided for @itemPrefEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش. قول لزاد مثلاً: «بنجيب لبن جهينة».'**
+  String get itemPrefEmpty;
+
+  /// No description provided for @itemPrefLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, preferred_brand{{item}: بتجيبوا {brand}} rejected_brand{{item}: مش عايزين {brand}} other{{item}: مرة وعدّت}}'**
+  String itemPrefLine(String kind, String item, String brand);
+
+  /// No description provided for @itemPrefClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get itemPrefClear;
+
+  /// No description provided for @itemPrefCleared.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتمسحت.'**
+  String get itemPrefCleared;
+
+  /// No description provided for @itemPrefClearFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتمسحتش. جرّب تاني.'**
+  String get itemPrefClearFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

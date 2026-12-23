@@ -26,6 +26,7 @@ import 'package:zad/features/family/presentation/family_art.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
+import 'package:zad/features/family/presentation/house_money_card.dart';
 import 'package:zad/features/family/presentation/member_profile_page.dart';
 import 'package:zad/features/family/presentation/morning_digest_card.dart';
 import 'package:zad/features/family/presentation/notification_sharing.dart';
@@ -393,6 +394,8 @@ class FamilyMembersTab extends ConsumerWidget {
           const FamilyStatusCard(),
           const FamilyFollowRequestsCard(),
           const NotificationSharingCard(),
+          if (showFinancials && !sole)
+            HouseMoneyCard(family: family, userId: view.userId),
           if (view.isAdmin && !sole)
             Padding(
               padding: const EdgeInsets.only(bottom: ZadSpacing.lg),

@@ -16341,6 +16341,46 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get weekShare => 'شارك أسبوعك';
+
+  @override
+  String get houseMoneyTitle => 'مين يدفع من فلوس البيت';
+
+  @override
+  String get houseMoneyNote => 'لما حد يخلّص مشوار، اللي هنا بس يقدر يحسبه على فلوس البيت.';
+
+  @override
+  String get houseMoneySaved => 'اتحفظت.';
+
+  @override
+  String get houseMoneyFailed => 'ماتحفظش. جرّب تاني.';
+
+  @override
+  String get itemPrefTitle => 'ماركات بيتك';
+
+  @override
+  String get itemPrefEmpty => 'لسه مفيش. قول لزاد مثلاً: «بنجيب لبن جهينة».';
+
+  @override
+  String itemPrefLine(String kind, String item, String brand) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'preferred_brand': '$item: بتجيبوا $brand',
+        'rejected_brand': '$item: مش عايزين $brand',
+        'other': '$item: مرة وعدّت',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemPrefClear => 'امسح';
+
+  @override
+  String get itemPrefCleared => 'اتمسحت.';
+
+  @override
+  String get itemPrefClearFailed => 'ماتمسحتش. جرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23878,4 +23918,35 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get trashEmpty => 'ما فيه شي انحذف في آخر ٣٠ يوم.';
+
+  @override
+  String get houseMoneyNote => 'إذا أحد خلّص مشوار، بس اللي هنا يقدر يحسبه على فلوس البيت.';
+
+  @override
+  String get houseMoneySaved => 'انحفظ.';
+
+  @override
+  String get houseMoneyFailed => 'ما انحفظ. جرّب مرة ثانية.';
+
+  @override
+  String get itemPrefEmpty => 'ما فيه شي للحين. قل لزاد مثلاً: «نشتري حليب المراعي».';
+
+  @override
+  String itemPrefLine(String kind, String item, String brand) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'preferred_brand': '$item: تشترون $brand',
+        'rejected_brand': '$item: ما تبون $brand',
+        'other': '$item: مرة وحدة وخلاص',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemPrefCleared => 'انمسحت.';
+
+  @override
+  String get itemPrefClearFailed => 'ما انمسحت. جرّب مرة ثانية.';
 }

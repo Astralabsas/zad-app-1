@@ -16333,4 +16333,44 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get weekShare => 'Share your week';
+
+  @override
+  String get houseMoneyTitle => 'Who pays from house money';
+
+  @override
+  String get houseMoneyNote => 'When someone finishes an errand, only these people can charge it to the house money.';
+
+  @override
+  String get houseMoneySaved => 'Saved.';
+
+  @override
+  String get houseMoneyFailed => 'Not saved. Try again.';
+
+  @override
+  String get itemPrefTitle => 'Your home’s brands';
+
+  @override
+  String get itemPrefEmpty => 'Nothing yet. Tell Zad, for example: “We buy Juhayna milk.”';
+
+  @override
+  String itemPrefLine(String kind, String item, String brand) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'preferred_brand': '$item: you buy $brand',
+        'rejected_brand': '$item: not $brand',
+        'other': '$item: a one-time buy',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemPrefClear => 'Remove';
+
+  @override
+  String get itemPrefCleared => 'Removed.';
+
+  @override
+  String get itemPrefClearFailed => 'Not removed. Try again.';
 }

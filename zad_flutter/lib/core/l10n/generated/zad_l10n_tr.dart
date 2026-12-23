@@ -16332,4 +16332,44 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get weekShare => 'Haftanı paylaş';
+
+  @override
+  String get houseMoneyTitle => 'Ev parasından kim öder';
+
+  @override
+  String get houseMoneyNote => 'Biri bir işi bitirince, tutarı ev parasına yalnızca buradakiler yazabilir.';
+
+  @override
+  String get houseMoneySaved => 'Kaydedildi.';
+
+  @override
+  String get houseMoneyFailed => 'Kaydedilmedi. Tekrar dene.';
+
+  @override
+  String get itemPrefTitle => 'Evinin markaları';
+
+  @override
+  String get itemPrefEmpty => 'Henüz yok. Zad’a örneğin şunu söyle: “Pınar süt alıyoruz.”';
+
+  @override
+  String itemPrefLine(String kind, String item, String brand) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'preferred_brand': '$item: $brand alıyorsunuz',
+        'rejected_brand': '$item: $brand istemiyorsunuz',
+        'other': '$item: tek seferlik',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemPrefClear => 'Sil';
+
+  @override
+  String get itemPrefCleared => 'Silindi.';
+
+  @override
+  String get itemPrefClearFailed => 'Silinmedi. Tekrar dene.';
 }

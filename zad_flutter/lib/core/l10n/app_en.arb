@@ -7274,5 +7274,15 @@
   "weekSame": "Same spending as last week",
   "weekFirst": "First week with Zad",
   "weekTop": "Most spent on: {category}",
-  "weekShare": "Share your week"
+  "weekShare": "Share your week",
+  "houseMoneyTitle": "Who pays from house money",
+  "houseMoneyNote": "When someone finishes an errand, only these people can charge it to the house money.",
+  "houseMoneySaved": "Saved.",
+  "houseMoneyFailed": "Not saved. Try again.",
+  "itemPrefTitle": "Your home’s brands",
+  "itemPrefEmpty": "Nothing yet. Tell Zad, for example: “We buy Juhayna milk.”",
+  "itemPrefLine": "{kind, select, preferred_brand{{item}: you buy {brand}} rejected_brand{{item}: not {brand}} other{{item}: a one-time buy}}",
+  "itemPrefClear": "Remove",
+  "itemPrefCleared": "Removed.",
+  "itemPrefClearFailed": "Not removed. Try again."
 }

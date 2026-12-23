@@ -8,6 +8,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/brain/data/item_preferences_remote.dart';
 import 'package:zad/features/brain/data/staples_remote.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
@@ -176,6 +177,14 @@ const _note = MemoryNote(
 // 2026-10-03 12:00 in Cairo.
 final _now = DateTime.utc(2026, 10, 3, 9);
 
+class _NoPreferences implements ItemPreferencesRemote {
+  @override
+  Future<List<ItemPreference>> load() async => const <ItemPreference>[];
+
+  @override
+  Future<void> clear(String id) async {}
+}
+
 void main() {
   late _Memory fake;
   late _Staples staples;
@@ -231,6 +240,7 @@ void main() {
       ProviderScope(
         overrides: [
           adsAllowedProvider.overrideWithValue(false),
+          itemPreferencesRemoteProvider.overrideWithValue(_NoPreferences()),
           memoryControllerProvider.overrideWith(_Unread.new),
           staplesRemoteProvider.overrideWithValue(staples),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),

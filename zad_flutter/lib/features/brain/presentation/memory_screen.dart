@@ -22,6 +22,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/staples_remote.dart';
+import 'package:zad/features/brain/presentation/item_preferences_card.dart';
 import 'package:zad/features/brain/presentation/profile_sheet.dart';
 import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
@@ -318,6 +319,8 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 ),
                 onRestore: _restore,
               ),
+              const SizedBox(height: ZadSpacing.md),
+              const ItemPreferencesCard(),
               const SizedBox(height: ZadSpacing.xl),
               Padding(
                 padding: const EdgeInsets.only(

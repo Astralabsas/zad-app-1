@@ -15478,5 +15478,16 @@
   "weekFirst": "أول أسبوع مع زاد",
   "weekTop": "أكتر حاجة صرفت عليها: {category}",
   "@weekTop": {"placeholders": {"category": {"type": "String"}}},
-  "weekShare": "شارك أسبوعك"
+  "weekShare": "شارك أسبوعك",
+  "houseMoneyTitle": "مين يدفع من فلوس البيت",
+  "houseMoneyNote": "لما حد يخلّص مشوار، اللي هنا بس يقدر يحسبه على فلوس البيت.",
+  "houseMoneySaved": "اتحفظت.",
+  "houseMoneyFailed": "ماتحفظش. جرّب تاني.",
+  "itemPrefTitle": "ماركات بيتك",
+  "itemPrefEmpty": "لسه مفيش. قول لزاد مثلاً: «بنجيب لبن جهينة».",
+  "itemPrefLine": "{kind, select, preferred_brand{{item}: بتجيبوا {brand}} rejected_brand{{item}: مش عايزين {brand}} other{{item}: مرة وعدّت}}",
+  "@itemPrefLine": {"placeholders": {"kind": {"type": "String"}, "item": {"type": "String"}, "brand": {"type": "String"}}},
+  "itemPrefClear": "امسح",
+  "itemPrefCleared": "اتمسحت.",
+  "itemPrefClearFailed": "ماتمسحتش. جرّب تاني."
 }

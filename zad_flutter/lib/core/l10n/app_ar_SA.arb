@@ -2492,5 +2492,12 @@
   "homeAllZadSections": "كل أقسام زاد",
   "homeMostUsed": "تستخدمها كثير",
   "familyRotateCodeBody": "الكود القديم ورابطه بيوقفون. اللي في العائلة الحين ما يتأثرون.",
-  "trashEmpty": "ما فيه شي انحذف في آخر ٣٠ يوم."
+  "trashEmpty": "ما فيه شي انحذف في آخر ٣٠ يوم.",
+  "houseMoneyNote": "إذا أحد خلّص مشوار، بس اللي هنا يقدر يحسبه على فلوس البيت.",
+  "houseMoneyFailed": "ما انحفظ. جرّب مرة ثانية.",
+  "houseMoneySaved": "انحفظ.",
+  "itemPrefEmpty": "ما فيه شي للحين. قل لزاد مثلاً: «نشتري حليب المراعي».",
+  "itemPrefLine": "{kind, select, preferred_brand{{item}: تشترون {brand}} rejected_brand{{item}: ما تبون {brand}} other{{item}: مرة وحدة وخلاص}}",
+  "itemPrefCleared": "انمسحت.",
+  "itemPrefClearFailed": "ما انمسحت. جرّب مرة ثانية."
 }

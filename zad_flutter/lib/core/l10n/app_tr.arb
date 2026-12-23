@@ -5254,5 +5254,15 @@
   "weekSame": "Geçen haftayla aynı harcama",
   "weekFirst": "Zad ile ilk hafta",
   "weekTop": "En çok harcanan: {category}",
-  "weekShare": "Haftanı paylaş"
+  "weekShare": "Haftanı paylaş",
+  "houseMoneyTitle": "Ev parasından kim öder",
+  "houseMoneyNote": "Biri bir işi bitirince, tutarı ev parasına yalnızca buradakiler yazabilir.",
+  "houseMoneySaved": "Kaydedildi.",
+  "houseMoneyFailed": "Kaydedilmedi. Tekrar dene.",
+  "itemPrefTitle": "Evinin markaları",
+  "itemPrefEmpty": "Henüz yok. Zad’a örneğin şunu söyle: “Pınar süt alıyoruz.”",
+  "itemPrefLine": "{kind, select, preferred_brand{{item}: {brand} alıyorsunuz} rejected_brand{{item}: {brand} istemiyorsunuz} other{{item}: tek seferlik}}",
+  "itemPrefClear": "Sil",
+  "itemPrefCleared": "Silindi.",
+  "itemPrefClearFailed": "Silinmedi. Tekrar dene."
 }
