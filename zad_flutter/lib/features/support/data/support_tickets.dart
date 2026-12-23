@@ -79,7 +79,8 @@ class SupportTickets {
         : crashLog;
     final log = shortLog == null || shortLog.trim().isEmpty
         ? ''
-        // The support inbox reads these two. l10n: data-begin
+        // The support inbox reads these two.
+        // l10n: data-begin
         : '\n\n── سجل الأعطال ──\n$shortLog';
     return Uri(
       scheme: 'mailto',
