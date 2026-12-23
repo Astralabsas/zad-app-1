@@ -15,6 +15,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
+import 'package:zad/shared/scan/presentation/camera_door.dart';
 
 /// Where the photograph comes from.
 enum ReceiptImageSource {
@@ -35,12 +36,17 @@ abstract interface class ReceiptCamera {
 /// The real camera, over `image_picker`.
 class ImagePickerCamera implements ReceiptCamera {
   /// Creates a camera.
-  new([ImagePicker? picker, this.edge = maxEdge, this.jpegQuality = quality])
-    : _picker = picker ?? ImagePicker();
+  new({
+    ImagePicker? picker,
+    this.edge = maxEdge,
+    this.jpegQuality = quality,
+    this.allowed,
+  }) : _picker = picker ?? ImagePicker();
 
   /// The camera for a meter's small LCD digits: 1024px / q70 smears them.
   /// Not larger: image tokens grow with the area and the free tier caps them.
-  new sharp() : this(null, 1536, 85);
+  new sharp({Future<bool> Function()? allowed})
+    : this(edge: 1536, jpegQuality: 85, allowed: allowed);
 
   final ImagePicker _picker;
 
@@ -49,6 +55,9 @@ class ImagePickerCamera implements ReceiptCamera {
 
   /// This camera's JPEG quality.
   final int jpegQuality;
+
+  /// Asked before the camera opens; false means do not open it.
+  final Future<bool> Function()? allowed;
 
   /// The longest edge, in pixels, and the JPEG quality.
   ///
@@ -65,6 +74,10 @@ class ImagePickerCamera implements ReceiptCamera {
 
   @override
   Future<Uint8List?> capture(ReceiptImageSource source) async {
+    final ask = allowed;
+    if (source == ReceiptImageSource.camera && ask != null && !await ask()) {
+      return null;
+    }
     final file = await _picker.pickImage(
       source: source == ReceiptImageSource.camera
           ? ImageSource.camera
@@ -139,12 +152,12 @@ class SupabaseReceiptScanner implements ReceiptScanner {
 
 /// The camera.
 final receiptCameraProvider = Provider<ReceiptCamera>(
-  (ref) => ImagePickerCamera(),
+  (ref) => ImagePickerCamera(allowed: () => askForCamera(ref)),
 );
 
 /// The camera for a glucose meter's screen.
 final meterCameraProvider = Provider<ReceiptCamera>(
-  (ref) => ImagePickerCamera.sharp(),
+  (ref) => ImagePickerCamera.sharp(allowed: () => askForCamera(ref)),
 );
 
 /// The vision call.
