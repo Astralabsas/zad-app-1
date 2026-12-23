@@ -13,6 +13,10 @@ import {
 
 export const QUOTA_COOLDOWN_MS = 60 * 60_000;
 export const SERVER_COOLDOWN_MS = 5 * 60_000;
+/** The account itself is refused (bad key, terms not accepted): every next call fails the same way until a person acts. */
+export const REFUSED_COOLDOWN_MS = 12 * 60 * 60_000;
+export const accountRefused = (r: { ok: boolean; status?: number | null; error?: string }): boolean => !r.ok && (
+  r.status === 401 || r.status === 403 || /^model_(terms|permission)_/.test(r.error ?? ""));
 
 export type StepResult<T> = { ok: true; value: T } | { ok: false; status: number | null; retryAfterSec?: number; error?: string };
 export interface ChainStep<T> {
@@ -100,7 +104,8 @@ export async function runVoiceChain<T>(
       return { id: s.id, value: r.value };
     }
     const until = r.status === 429 ? now() + (r.retryAfterSec ? r.retryAfterSec * 1000 : QUOTA_COOLDOWN_MS)
-      : r.status !== null && r.status >= 500 ? now() + SERVER_COOLDOWN_MS : null;
+      : r.status !== null && r.status >= 500 ? now() + SERVER_COOLDOWN_MS
+      : accountRefused(r) ? now() + REFUSED_COOLDOWN_MS : null;
     await store?.record(s.id, false, until, r.error ?? (r.status === null ? "threw" : `http_${r.status}`));
   }
   return null;

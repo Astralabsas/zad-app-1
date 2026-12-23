@@ -37,7 +37,7 @@ Deno.test("the lookup reply is technical state only", () => {
     // Fields a careless change might add: they must never be printed.
     transactions: [{ amount: 500, merchant_name: "كارفور" }], balance: 1234,
   });
-  assert(text.includes("اتقفلت"));
+  assert(text.includes("مقفولة"));
   assert(text.includes("×2"));
   assert(!text.includes("كارفور") && !text.includes("500") && !text.includes("1234"));
   assertEquals(formatLookup({ found: false }), "مالقيتش حساب بالـID أو الإيميل ده.");

@@ -433,10 +433,10 @@ async function deliverVoiceAlert(
       costUsd: estimateTtsCostUsd(text.length),
     }
     : null;
-  const { pcm, via } = await synthesizeVoiceWithFallback(text, geminiKeysFromEnv(), azureSpeechConfig((n) => Deno.env.get(n)), fetch, { emotion, country, voice }, pgVoiceChainStore(sb), groqKeys((n) => Deno.env.get(n)), ttsBudget);
-  if (via === "azure" || via === "none") {
-    // Gemini وقع: صف واحد يقراه ?job=ops_alert (kind='voice_fallback')، وماينكسرش الفويس بسببه.
-    sb.from("zad_admin_alert_log").upsert({ kind: "voice_fallback", last_sent: new Date().toISOString(), state: JSON.stringify({ via }) })
+  const { pcm, via, why } = await synthesizeVoiceWithFallback(text, geminiKeysFromEnv(), azureSpeechConfig((n) => Deno.env.get(n)), fetch, { emotion, country, voice }, pgVoiceChainStore(sb), groqKeys((n) => Deno.env.get(n)), ttsBudget);
+  if (via === "azure" || via === "none" || via === "free_down") {
+    // عطل صوت: صف واحد يقراه ?job=ops_alert (kind='voice_fallback')، وماينكسرش الفويس بسببه.
+    sb.from("zad_admin_alert_log").upsert({ kind: "voice_fallback", last_sent: new Date().toISOString(), state: JSON.stringify({ via, why }) })
       .then(({ error }) => { if (error) console.error("[voiceAlert] fallback log failed:", error.message); });
   }
   if (!pcm) return; // السبب اتسجّل جوه synthesizeAlertPcm — النص وصل خلاص.
@@ -4277,9 +4277,9 @@ Deno.serve(async (req: Request) => {
       const budgetDue = !lastBudget || now.getTime() - Date.parse(lastBudget) > 24 * 3600_000;
       const crons = ((health.data as { jobs?: CronJobRow[] } | null)?.jobs ?? []);
       const vf = rowOf("voice_fallback");
-      let vfVia: "azure" | "none" = "none";
-      try { if (JSON.parse(vf?.state ?? "{}").via === "azure") vfVia = "azure"; } catch { /* state مش JSON ⇒ none */ }
-      const voiceFallback = vf?.last_sent ? { at: vf.last_sent, via: vfVia } : null;
+      let vfState: { via?: string; why?: string } = {};
+      try { vfState = JSON.parse(vf?.state ?? "{}"); } catch { /* state مش JSON ⇒ العطل العام */ }
+      const voiceFallback = vf?.last_sent ? { at: vf.last_sent, via: vfState.via, why: vfState.why } : null;
       const d = decideOpsAlert({
         crons, voiceFallback, alertLog, now,
         http: http.data as HttpCalls | null,

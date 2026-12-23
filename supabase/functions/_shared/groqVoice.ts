@@ -61,8 +61,12 @@ export async function groqSaudiPcm(
       signal,
     });
     if (!res.ok) {
-      await res.body?.cancel();
-      return { ok: false, status: res.status, retryAfterSec: Number(res.headers.get("Retry-After")) || undefined };
+      // The code says who has to act: "model_terms_required" is the owner's click, "http_400" says nothing.
+      const code = (await res.json().catch(() => null))?.error?.code;
+      return {
+        ok: false, status: res.status, retryAfterSec: Number(res.headers.get("Retry-After")) || undefined,
+        ...(typeof code === "string" ? { error: code.slice(0, 60) } : {}),
+      };
     }
     const pcm = wavToPcm24k(new Uint8Array(await res.arrayBuffer()));
     if (!pcm?.byteLength) return { ok: false, status: null, error: "bad_wav" };

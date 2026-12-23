@@ -24,7 +24,7 @@
 import { buildTtsPrompt, countryCode, emotionForMoment, GEMINI_TTS_CHAIN, inferEmotion, isVoiceEmotion, PERSONA_VOICES, voiceForPersona, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 import { type AzureSpeechConfig, requestAzureVoice } from "../_shared/azureVoice.ts";
 import { groqSaudiPcm } from "../_shared/groqVoice.ts";
-import { type ChainStep, runVoiceChain, type VoiceBudgetGuard, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
+import { accountRefused, type ChainStep, runVoiceChain, type VoiceBudgetGuard, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
 import { authorizeGoogleSpend } from "../_shared/budgetGuard.ts";
 import { pcmFromAudio, trimRunawaySpeech } from "../_shared/ttsTrim.ts";
 import { cutSpokenTail } from "../_shared/ttsTail.ts";
@@ -304,7 +304,7 @@ function spoken(body: ReadableStream<Uint8Array> | BodyInit | null, provider: "g
 async function groqVoice(input: ValidVoiceRequest, keys: readonly string[], fetcher: typeof fetch) {
   let r = await groqSaudiPcm(input.text, input.voice ?? "female", keys[0], fetcher);
   for (const key of keys.slice(1)) {
-    if (r.ok || ![401, 403, 429].includes(r.status ?? 0)) break;
+    if (r.ok || !(r.status === 429 || accountRefused(r))) break;
     r = await groqSaudiPcm(input.text, input.voice ?? "female", key, fetcher);
   }
   if (!r.ok) return r;
