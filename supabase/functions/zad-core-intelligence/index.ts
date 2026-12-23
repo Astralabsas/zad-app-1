@@ -2380,7 +2380,8 @@ async function handle(req: Request): Promise<Response> {
     const personTag = personPrefix ? (await payloadFingerprint(null, "person", personPrefix)).slice(-12) : "";
 
     let profile = null;
-    if (user_id) {
+    // zad-brain's jobs send a job name ("social_recipes_run") as user_id: not a uuid, and a 400 on every call.
+    if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(user_id))) {
       const { data } = await supabase.from("user_behavior_profile").select("*").eq("user_id", user_id).maybeSingle();
       profile = data;
     }
