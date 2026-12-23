@@ -22,6 +22,7 @@ import 'package:zad/shared/nearby/domain/nearby.dart';
 import 'package:zad/shared/pharmacy/data/medicine_scan_remote.dart';
 import 'package:zad/shared/pharmacy/data/pharmacy_radar_remote.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 
 const String _disclaimer =
     'ده تعريف بالمعلومات المكتوبة على العلبة أو الروشتة، مش توصية ولا بديل عن '
@@ -94,8 +95,10 @@ class _Remote implements MedicineScanRemote {
 
 class _Camera implements ReceiptCamera {
   @override
-  Future<Uint8List?> capture(ReceiptImageSource source) async =>
-      Uint8List.fromList(<int>[1, 2, 3]);
+  Future<Uint8List?> capture(
+    ReceiptImageSource source, {
+    PhotoPurpose? purpose,
+  }) async => Uint8List.fromList(<int>[1, 2, 3]);
 }
 
 class _NoRadar implements PharmacyRadarRemote {

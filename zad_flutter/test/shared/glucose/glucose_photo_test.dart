@@ -10,12 +10,16 @@ import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/glucose/data/meter_scanner.dart';
 import 'package:zad/shared/glucose/domain/glucose.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 
 import '../../support/quiet_household.dart';
 
 class _Camera implements ReceiptCamera {
   @override
-  Future<Uint8List?> capture(ReceiptImageSource source) async => Uint8List(1);
+  Future<Uint8List?> capture(
+    ReceiptImageSource source, {
+    PhotoPurpose? purpose,
+  }) async => Uint8List(1);
 }
 
 class _Controller extends GlucoseController {

@@ -50,6 +50,7 @@ import 'package:zad/shared/scan/application/barcode_shortcut.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 import 'package:zad/shared/scan/domain/barcode.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/scan/domain/receipt_check.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
@@ -59,10 +60,15 @@ import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the screen on [mode] — Kotlin's `camera/{mode}` route.
-Future<void> showCameraScreen(BuildContext context, CameraMode mode) =>
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => CameraScreen(initialMode: mode)),
-    );
+Future<void> showCameraScreen(
+  BuildContext context,
+  CameraMode mode, {
+  Uint8List? image,
+}) => Navigator.of(context).push<void>(
+  MaterialPageRoute<void>(
+    builder: (_) => CameraScreen(initialMode: mode, initialImage: image),
+  ),
+);
 
 /// Kotlin's `showCameraSheet = true`: the camera sheet's choice, then the
 /// screen on that mode.
@@ -152,7 +158,14 @@ String _categoryLabel(ZadL10n l, String category) => switch (category) {
 /// The screen.
 class CameraScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
-  const new({this.initialMode = CameraMode.inventory, super.key});
+  const new({
+    this.initialMode = CameraMode.inventory,
+    this.initialImage,
+    super.key,
+  });
+
+  /// A photo already taken, read on opening.
+  final Uint8List? initialImage;
 
   /// Preselected by the camera sheet's two buttons, or the pharmacy.
   final CameraMode initialMode;
@@ -187,6 +200,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     if (mounted) setState(() => _status = s);
   }
 
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialImage case final bytes?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_take(bytes));
+      });
+    }
+  }
+
   Future<void> _shoot(CameraMode mode) async {
     final l10n = context.l10n;
     setState(() => _mode = mode);
@@ -205,12 +228,24 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     try {
       bytes = await ref
           .read(receiptCameraProvider)
-          .capture(ReceiptImageSource.camera);
+          .capture(
+            ReceiptImageSource.camera,
+            purpose: switch (mode) {
+              CameraMode.receipt => PhotoPurpose.receipt,
+              CameraMode.inventory => PhotoPurpose.pantry,
+              CameraMode.pharmacy => PhotoPurpose.medicine,
+            },
+          );
     } on Object {
       _say(l10n.camOpenFailed);
       return;
     }
     if (bytes == null || !mounted) return;
+    await _take(bytes);
+  }
+
+  Future<void> _take(Uint8List bytes) async {
+    final l10n = context.l10n;
     setState(() {
       _image = bytes;
       _flash = true;
