@@ -197,6 +197,13 @@ void main() {
       for (var round = 0; round < 8; round++) {
         if (find.byType(ZadShell).evaluate().isNotEmpty) break;
         await shot('a_06_onboarding_$round');
+        // The permissions sheet: its green buttons open Android's settings,
+        // which pauses the app and hangs the test.
+        if (find.text(l.permLater).evaluate().isNotEmpty) {
+          await tapText(l.permLater);
+          await settle();
+          continue;
+        }
         for (final f in find.byType(TextField).evaluate().toList()) {
           final w = f.widget as TextField;
           if (w.controller != null && w.controller!.text.isEmpty) {

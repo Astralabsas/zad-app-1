@@ -24,6 +24,7 @@ import 'package:zad/features/budget/presentation/budget_world_scene.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -85,7 +86,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
         }
       },
     );
-    final currency = snapshot?.currency ?? '';
+    final currency = ref.watch(shownCurrencyProvider);
     final spent = budget.spent;
     final income = snapshot?.income ?? 0;
     final lines = categoryLines(

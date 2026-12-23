@@ -20,6 +20,7 @@ import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/data/pantry_learning.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart'
     show kStandardCategories;
 import 'package:zad/shared/settings/application/settings_controller.dart';
@@ -37,7 +38,7 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
   final now = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
   final today = DateTime.utc(now.year, now.month, now.day);
   final view = ref.read(budgetControllerProvider);
-  final currency = view.snapshot?.currency ?? '';
+  final currency = ref.read(shownCurrencyProvider);
   String money(double v) => '${formatMoney(v, currency)} $currency'.trim();
   final learning = ref.read(pantryLearningViewProvider);
   final report = buildBrainReport(

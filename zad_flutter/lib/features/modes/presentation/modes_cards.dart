@@ -20,6 +20,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/domain/safe_daily_spend.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/modes/domain/modes.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
@@ -103,7 +104,15 @@ class _BrokeBanner extends ConsumerWidget {
                       cap == null
                           ? context.l10n.modesBrokePrompt
                           : context.l10n.modesBrokeAllowance(
-                              _money(cap, mode.currency ?? ''),
+                              _money(
+                                cap,
+                                currencyLabel(
+                                  mode.currency ?? '',
+                                  arabic: context.l10n.localeName.startsWith(
+                                    'ar',
+                                  ),
+                                ),
+                              ),
                               days,
                             ),
                       style: ZadType.bodyMedium.copyWith(color: ink),
@@ -271,7 +280,10 @@ class _ChallengeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cap = challenge.dailyCap;
     final over = todaySpent > cap;
-    final currency = challenge.currency ?? '';
+    final currency = currencyLabel(
+      challenge.currency ?? '',
+      arabic: context.l10n.localeName.startsWith('ar'),
+    );
     return Container(
       padding: const EdgeInsets.all(ZadSpacing.lg),
       decoration: BoxDecoration(

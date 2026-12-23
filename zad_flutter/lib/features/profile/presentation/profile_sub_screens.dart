@@ -507,21 +507,22 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
     final amount = verdict.amount;
     final ok = amount != null && verdict.reason == null;
     final lifeEventLabel = context.l10n.bankTestLifeEvent;
+    final cur = currencyLabel(
+      verdict.currency ?? '',
+      arabic: context.l10n.localeName.startsWith('ar'),
+    );
     final result = ok
-        ? context.l10n.psParseOk(
-            '$amount ${verdict.currency ?? ''}',
-            switch (verdict.classification) {
-              BankNotificationClass.completedTransaction =>
-                context.l10n.psKindCompleted,
-              BankNotificationClass.failedOrPendingTransaction =>
-                context.l10n.psKindPending,
-              BankNotificationClass.informationalOnly =>
-                context.l10n.psKindInfo,
-              BankNotificationClass.ambiguous => context.l10n.psKindAmbiguous,
-              BankNotificationClass.lifeEvent => lifeEventLabel,
-              BankNotificationClass.offer => context.l10n.psKindOffer,
-            },
-          )
+        ? context.l10n.psParseOk('$amount $cur', switch (verdict
+              .classification) {
+            BankNotificationClass.completedTransaction =>
+              context.l10n.psKindCompleted,
+            BankNotificationClass.failedOrPendingTransaction =>
+              context.l10n.psKindPending,
+            BankNotificationClass.informationalOnly => context.l10n.psKindInfo,
+            BankNotificationClass.ambiguous => context.l10n.psKindAmbiguous,
+            BankNotificationClass.lifeEvent => lifeEventLabel,
+            BankNotificationClass.offer => context.l10n.psKindOffer,
+          })
         : context.l10n.psParseFail;
     unawaited(
       showDialog<void>(

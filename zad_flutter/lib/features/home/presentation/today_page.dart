@@ -71,6 +71,7 @@ import 'package:zad/shared/companion/application/go_bubble.dart';
 import 'package:zad/shared/home_mode/home_mode.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart'
     show isChildRoleProvider;
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -306,11 +307,8 @@ class TodayPage extends ConsumerWidget {
     );
   }
 
-  static Widget _rescuePlan(WidgetRef ref) => RescuePlanCard(
-    currency: ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency),
-    ),
-  );
+  static Widget _rescuePlan(WidgetRef ref) =>
+      RescuePlanCard(currency: ref.watch(shownCurrencyProvider));
 
   static const EdgeInsets _gutter = EdgeInsets.symmetric(
     horizontal: ZadSpacing.gutter,

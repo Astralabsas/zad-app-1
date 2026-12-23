@@ -47,6 +47,7 @@ import 'package:zad/shared/inventory/domain/quantity.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -300,7 +301,7 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
     final view = ref.watch(shoppingControllerProvider);
     final controller = ref.read(shoppingControllerProvider.notifier);
     final budget = ref.watch(budgetControllerProvider);
-    final currency = budget.snapshot?.currency ?? '';
+    final currency = ref.watch(shownCurrencyProvider);
     final household = ref.watch(householdShoppingFlagProvider).value ?? false;
     var open = view.outstanding;
     var canWait = const <String>{};

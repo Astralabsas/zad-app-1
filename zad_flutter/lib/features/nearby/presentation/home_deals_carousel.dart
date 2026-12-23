@@ -46,6 +46,7 @@ import 'package:zad/shared/affiliate/data/shein_app.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -308,6 +309,8 @@ class HomeDealCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    String shown(String code) =>
+        currencyLabel(code, arabic: context.l10n.localeName.startsWith('ar'));
     final l = context.l10n;
     final tile = Container(
       width: width,
@@ -430,7 +433,8 @@ class HomeDealCard extends ConsumerWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: <Widget>[
                               Text(
-                                '${dealMoney(deal.price)} ${deal.currency}'
+                                '${dealMoney(deal.price)} '
+                                        '${shown(deal.currency)}'
                                     .trim(),
                                 style: ZadType.titleMedium.copyWith(
                                   fontWeight: FontWeight.w700,

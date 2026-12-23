@@ -52,6 +52,7 @@ class _WeekCardState extends ConsumerState<WeekCard> {
     final week = summarizeWeek(
       ref.watch(transactionsControllerProvider.select((v) => v.rows)),
       ref.read(nowProvider)(),
+      // The ISO code: rows in another currency are filtered out by it.
       currency: ref.watch(
         budgetControllerProvider.select((v) => v.snapshot?.currency),
       ),
