@@ -16,6 +16,7 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/transactions/presentation/category_label.dart';
 import 'package:zad/shared/transactions/presentation/tx_source.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
@@ -223,10 +224,10 @@ class _TransactionRowState extends ConsumerState<TransactionRow> {
   }
 
   /// Category, wallet, the merchant when a bank message named one, and who in
-  /// the house it was for. The category stays in Arabic: it is written to the
-  /// column and matched against, not read from a translation table.
+  /// the house it was for. The category is stored in Arabic and
+  /// only its label follows the language.
   static String _subtitle(ZadTransaction txn, ZadL10n l10n) => <String>[
-    if (txn.category case final c? when c.isNotEmpty) c,
+    if (txn.category case final c? when c.isNotEmpty) categoryLabel(l10n, c),
     switch (txn.wallet) {
       Wallet.cash => l10n.walletCash,
       Wallet.card => l10n.walletCard,

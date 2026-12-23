@@ -127,28 +127,20 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
         context.l10n.placesAllowNotifications,
       ),
       StreetAlertsStatus.on => (
-        view.homeLearned
-            ? 'شغّالة — زاد عارف بيتك وهيفكّرك عند المحلات'
-            : 'شغّالة — زاد بيتعلّم مكان بيتك في ليلتين',
+        view.homeLearned ? context.l10n.salOnHome : context.l10n.salOnLearning,
         null,
       ),
       StreetAlertsStatus.needsAlways => (
-        'محتاجة «السماح طول الوقت» عشان تشتغل والتطبيق مقفول',
-        'افتح الإعدادات',
+        context.l10n.salNeedsAlways,
+        context.l10n.placesOpenSettings,
       ),
       StreetAlertsStatus.needsLocation => (
-        'الموقع مقفول أو مرفوض على الموبايل',
-        'افتح الإعدادات',
+        context.l10n.salNeedsLocation,
+        context.l10n.placesOpenSettings,
       ),
-      StreetAlertsStatus.noFix => (
-        'ماقدرناش نعرف مكانك دلوقتي — جرّب تاني برّه',
-        null,
-      ),
-      StreetAlertsStatus.failed => (
-        'أندرويد رفض تسجيل المحلات — جرّب تاني',
-        null,
-      ),
-      _ => ('زاد يفكّرك بنواقصك لما تعدّي جنب ماركت أو صيدلية', null),
+      StreetAlertsStatus.noFix => (context.l10n.salNoFix, null),
+      StreetAlertsStatus.failed => (context.l10n.salFailed, null),
+      _ => (context.l10n.salOff, null),
     };
 
     return Column(
@@ -160,7 +152,7 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
             bottom: ZadSpacing.sm,
           ),
           child: Text(
-            'وانت في الشارع',
+            context.l10n.salSection,
             style: ZadType.labelLarge.copyWith(color: ZadColors.inkMuted),
           ),
         ),
@@ -177,7 +169,7 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
                     ZadIcons.location,
                     color: on ? ZadColors.green600 : ZadColors.inkMuted,
                   ),
-                  title: const Text('تنبيهات قرب المحلات'),
+                  title: Text(context.l10n.salSwitch),
                   subtitle: Text(
                     status,
                     style: ZadType.bodySmall.copyWith(
@@ -309,38 +301,26 @@ class _WhySheet extends StatelessWidget {
           children: <Widget>[
             ZadSheetHero(
               art: ZadArt.icon(ZadIconArt.pin, size: 64),
-              title: 'زاد معاك في الشارع',
+              title: context.l10n.salWhyTitle,
             ),
             const SizedBox(height: ZadSpacing.lg),
-            point(
-              ZadIcons.shopping,
-              'تعدّي جنب ماركت أو صيدلية؟ زاد يقولك الناقص في البيت '
-              'والأدوية اللي قربت تخلص.',
-            ),
-            point(
-              ZadIcons.home,
-              'ترجع البيت بعد خروجة؟ يقولك صرفت كام وفين. مكان بيتك بيفضل '
-              'على موبايلك بس — السيرفر بيعرف وقت خروجك ورجوعك بس.',
-            ),
-            point(
-              ZadIcons.location,
-              'أندرويد هو اللي بيراقب المحلات، مش GPS شغال طول الوقت — '
-              'فالبطارية مش هتتأثر. وتقدر تقفلها من هنا في أي وقت.',
-            ),
+            point(ZadIcons.shopping, context.l10n.salWhyShops),
+            point(ZadIcons.home, context.l10n.salWhyHome),
+            point(ZadIcons.location, context.l10n.salWhyBattery),
             const SizedBox(height: ZadSpacing.sm),
             Text(
-              'في الخطوة الجاية اختار «السماح طول الوقت».',
+              context.l10n.salWhyNext,
               style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
             ),
             const SizedBox(height: ZadSpacing.lg),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('كمّل'),
+              child: Text(context.l10n.salContinue),
             ),
             const SizedBox(height: ZadSpacing.sm),
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('مش دلوقتي'),
+              child: Text(context.l10n.commonNotNow),
             ),
           ],
         ),

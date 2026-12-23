@@ -24,6 +24,7 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
@@ -251,6 +252,40 @@ class _FamilyAddBodyState extends State<_FamilyAddBody> {
     run(token ?? widget.family.inviteCode);
   }
 
+  /// Mints a new family code after asking: the old one stops working.
+  Future<void> _rotate() async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(widget.host);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.familyRotateCode),
+        content: Text(l.familyRotateCodeBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: Text(MaterialLocalizations.of(c).cancelButtonLabel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(l.familyRotateCode),
+          ),
+        ],
+      ),
+    );
+    if (!(sure ?? false) || !mounted) return;
+    final ok = await widget.ref
+        .read(familyControllerProvider.notifier)
+        .rotateInviteCode();
+    // The sheet holds the old code, so it closes with the change.
+    if (ok && mounted) Navigator.of(context).pop();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(ok ? l.familyRotateCodeDone : l.familyRotateCodeFailed),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -366,6 +401,17 @@ class _FamilyAddBodyState extends State<_FamilyAddBody> {
             l.familyJoinButton,
             (_) => unawaited(showJoinFamilyDialog(widget.host, widget.ref)),
           ),
+          if (widget.ref.read(familyControllerProvider).isAdmin)
+            ListTile(
+              key: const ValueKey<String>('family-rotate-code'),
+              minTileHeight: 56,
+              leading: const Icon(
+                Icons.autorenew_rounded,
+                color: ZadWorldColors.family,
+              ),
+              title: Text(l.familyRotateCode, style: ZadType.bodyLarge),
+              onTap: () => unawaited(_rotate()),
+            ),
         ],
       ),
     );

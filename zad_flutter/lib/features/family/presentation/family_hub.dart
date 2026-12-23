@@ -31,6 +31,7 @@ import 'package:zad/shared/family/data/custody_remote.dart';
 import 'package:zad/shared/family/data/family_links_remote.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/presence/application/presence_controller.dart';
 import 'package:zad/shared/staff/staff_card.dart';
@@ -476,8 +477,20 @@ class FamilyPlaces extends ConsumerWidget {
               value: real == null
                   ? familyMoney(budget, familyCurrency(ref))
                   : l.familyLoungeReservedValue(
-                      familyMoney(real.available, real.currency),
-                      familyMoney(real.reserved, real.currency),
+                      familyMoney(
+                        real.available,
+                        currencyLabel(
+                          real.currency,
+                          arabic: context.l10n.localeName.startsWith('ar'),
+                        ),
+                      ),
+                      familyMoney(
+                        real.reserved,
+                        currencyLabel(
+                          real.currency,
+                          arabic: context.l10n.localeName.startsWith('ar'),
+                        ),
+                      ),
                     ),
               onTap: openBudget,
             ),

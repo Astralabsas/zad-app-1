@@ -144,9 +144,9 @@ class ZadBalanceCard extends StatelessWidget {
       onPressed: amount == null ? onSetBudget : onTap,
       onLongPress: onQuickExpense,
       semanticLabel: amount == null
-          ? 'لسه محددتش ميزانيتك'
+          ? context.l10n.balNoBudget
           : balance == null
-          ? 'المتاح ${_money(amount)} $currency، باقي $daysLeft يوم'
+          ? context.l10n.balAvailableDays(_money(amount), currency, daysLeft)
           : context.l10n.balanceCardSemantics(
               _money(balance!),
               _money(amount),
@@ -274,14 +274,14 @@ class _NoBudgetYet extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
       Text(
-        'اتصرف الفترة دي',
+        context.l10n.balSpentPeriod,
         style: ZadType.labelLarge.copyWith(color: ZadColors.mint100),
       ),
       const SizedBox(height: ZadSpacing.md),
       _Figure(amount: spent, currency: currency),
       const SizedBox(height: ZadSpacing.xl),
       Text(
-        'قوللي ميزانيتك الشهرية، وأقدر أقولك المتاح ليك كل يوم.',
+        context.l10n.balAskBudget,
         style: ZadType.bodySmall.copyWith(
           color: Colors.white.withValues(alpha: 0.72),
         ),
@@ -329,8 +329,8 @@ class _Header extends StatelessWidget {
           ownBalance
               ? context.l10n.balanceCardOwnLabel
               : isCalendarMonth
-              ? 'المتاح هذا الشهر'
-              : 'المتاح في دورة الراتب',
+              ? context.l10n.balThisMonth
+              : context.l10n.balThisCycle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: ZadType.labelLarge.copyWith(
@@ -341,7 +341,7 @@ class _Header extends StatelessWidget {
       if (onEdit != null)
         Semantics(
           button: true,
-          label: 'تعديل الرصيد',
+          label: context.l10n.financesEditBalance,
           child: GestureDetector(
             onTap: onEdit,
             behavior: HitTestBehavior.opaque,
@@ -391,11 +391,11 @@ class _Chips extends StatelessWidget {
     children: <Widget>[
       _Chip(
         dot: ZadColors.spentDot,
-        text: 'المصروف ${_money(spent)} $currency',
+        text: context.l10n.balSpent(_money(spent), currency),
       ),
       _Chip(
         dot: ZadColors.committedDot,
-        text: 'محجوز ${_money(committed)} $currency',
+        text: context.l10n.balReserved(_money(committed), currency),
       ),
     ],
   );
@@ -453,7 +453,7 @@ class _Actions extends StatelessWidget {
       if (onQuickExpense != null)
         Expanded(
           child: _Action(
-            label: 'خصم سريع',
+            label: context.l10n.balQuick,
             icon: ZadIcons.add,
             emphasized: true,
             onTap: onQuickExpense!,
@@ -464,7 +464,7 @@ class _Actions extends StatelessWidget {
       if (onEditBalance != null)
         Expanded(
           child: _Action(
-            label: 'تعديل الميزانية',
+            label: context.l10n.balEditBudget,
             icon: ZadIcons.edit,
             emphasized: false,
             onTap: onEditBalance!,
@@ -641,8 +641,8 @@ class _CommitmentRing extends StatelessWidget {
     return Semantics(
       key: ValueKey<String>(onPace ? 'ring-on-pace' : 'ring-ahead'),
       label: onPace
-          ? 'ماشي صح مع الميزانية، عدّى ${(elapsed * 100).round()}٪ من الفترة'
-          : 'الصرف أسرع من الأيام',
+          ? context.l10n.balOnPace((elapsed * 100).round())
+          : context.l10n.balAhead,
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,

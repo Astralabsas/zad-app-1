@@ -327,7 +327,7 @@ class _RadarState extends ConsumerState<PharmacyRadarScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(p.name, style: ZadType.titleSmall),
-          Text(formatDistance(p.metres), style: muted),
+          Text(formatDistance(p.metres, context.l10n), style: muted),
           Text(
             status,
             style: ZadType.bodySmall.copyWith(

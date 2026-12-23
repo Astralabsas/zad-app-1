@@ -13,6 +13,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:zad/core/l10n/l10n.dart';
+
 /// What kind of shop.
 enum StoreKind {
   /// Supermarkets, groceries, corner shops.
@@ -123,9 +125,13 @@ List<StoreDistance> storesWithin(
   return out;
 }
 
-/// "٣٥٠ م" or "١٫٢ كم" — display only.
-String formatDistance(int metres) =>
-    metres < 1000 ? '$metres م' : '${(metres / 1000).toStringAsFixed(1)} كم';
+/// "350 m" or "1.2 km" — display only.
+String formatDistance(int metres, [ZadL10n? l10n]) {
+  final l = l10n ?? zadL10nArabic;
+  return metres < 1000
+      ? l.nbyMetres(metres)
+      : l.nbyKilometres((metres / 1000).toStringAsFixed(1));
+}
 
 double? _number(Object? raw) => switch (raw) {
   final num n => n.toDouble(),

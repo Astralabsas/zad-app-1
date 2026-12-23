@@ -17,6 +17,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
@@ -26,8 +29,10 @@ import 'package:zad/shared/inventory/data/restock_cycles.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/necessity.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/notifications/domain/app_notification.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 String _money(double v, String currency) =>
     '${formatMoney(v, currency)} $currency'.trim();
@@ -42,18 +47,26 @@ String _money(double v, String currency) =>
   required bool enabled,
   required String currency,
   required bool Function(String title) alreadyUnread,
+  ZadL10n? l10n,
 }) {
+  final l = l10n ?? zadL10nArabic;
   if (!enabled || limit == null || limit <= 0 || spent < limit * 0.85) {
     return null;
   }
   final pct = (spent / limit * 100).toInt();
-  if (alreadyUnread('تنبيه الميزانية — $pct%')) return null;
+  final title = l.smartBudgetTitle(pct);
+  if (alreadyUnread(title)) return null;
   return (
-    'تنبيه الميزانية — $pct%',
-    'لقد صرفت ${_money(spent, currency)} من ميزانيتك '
-        '${_money(limit, currency)}. راجع مصاريفك!',
+    title,
+    l.smartBudgetBody(_money(spent, currency), _money(limit, currency)),
   );
 }
+
+/// Whether [title] carries the heading [head] in any of the app's languages:
+/// an unread row may have been written before the customer switched.
+bool _headed(String title, String Function(ZadL10n l) head) => ZadL10n
+    .supportedLocales
+    .any((locale) => title.contains(head(lookupZadL10n(locale))));
 
 /// The up to three items the low-stock alert names: essential ones first,
 /// occasional ones never.
@@ -81,15 +94,16 @@ Future<int> generateSmartNotifications(
   final client = ref.read(supabaseClientProvider);
   final userId = client.auth.currentUser?.id;
   if (userId == null) return 0;
+  final l = ref.read(zadL10nProvider);
 
   final unread = existing.where((n) => !n.isRead).toList();
   bool unreadWith(bool Function(String title) test) =>
       unread.any((n) => test(n.title));
-  final currency = ref.read(budgetControllerProvider).snapshot?.currency ?? '';
+  final currency = ref.read(shownCurrencyProvider);
   final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
   final local = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
   final today = DateTime.utc(local.year, local.month, local.day);
-  final alerts = <(String, String)>[];
+  final alerts = <(String, String, ZadWorld)>[];
 
   // 1. The budget at 85%, on the server's own cycle and balance. Adding up
   // the calendar month here said «454%» to an account the server had at 0%.
@@ -105,11 +119,11 @@ Future<int> generateSmartNotifications(
           .read(alertPrefsProvider)
           .isEnabledUnlessOff(AlertPrefs.budgetOverrun),
       currency: currency,
-      alreadyUnread: (_) => unreadWith(
-        (t) => t.startsWith('تنبيه الميزانية'), // l10n: data
-      ),
+      alreadyUnread: (_) =>
+          unreadWith((t) => _headed(t, (l) => l.smartBudgetHead)),
+      l10n: l,
     );
-    if (alert != null) alerts.add(alert);
+    if (alert != null) alerts.add((alert.$1, alert.$2, ZadWorld.budget));
   }
 
   // 2. A renewal within three days.
@@ -126,9 +140,9 @@ Future<int> generateSmartNotifications(
     if (days < 0 || days > 3) continue;
     if (unreadWith((t) => t.contains(sub.title))) continue;
     alerts.add((
-      'تجديد ${sub.title} قريب!',
-      'سيتجدد اشتراكك في ${sub.title} بمبلغ ${_money(sub.amount, currency)} '
-          'خلال $days أيام.',
+      l.smartRenewTitle(sub.title),
+      l.smartRenewBody(sub.title, _money(sub.amount, currency), days),
+      ZadWorld.subs,
     ));
   }
 
@@ -143,11 +157,11 @@ Future<int> generateSmartNotifications(
       ref
           .read(alertPrefsProvider)
           .isEnabledUnlessOff(AlertPrefs.lowInventory) &&
-      !unreadWith((t) => t.contains('مخزون منخفض'))) {
+      !unreadWith((t) => _headed(t, (l) => l.smartLowTitle))) {
     alerts.add((
-      'مخزون منخفض',
-      'هذه الأصناف نزلت تلقائياً في قائمة التسوق: '
-          '${low.map((i) => i.itemName).join('، ')}',
+      l.smartLowTitle,
+      l.smartLowBody(low.map((i) => i.itemName).join(l.listSeparator)),
+      ZadWorld.inv,
     ));
   }
 
@@ -161,21 +175,19 @@ Future<int> generateSmartNotifications(
   for (final c in ref.read(checkInCandidatesProvider).take(2)) {
     final name = c.item.itemName;
     if (unreadWith((t) => t.contains(name))) continue;
-    alerts.add((
-      'هل خلص $name؟',
-      'حسب معدل استهلاكك، المفروض $name قرب يخلص. افتح المخزون وحدّث الكمية '
-          'عشان أتعلم أكتر',
-    ));
+    alerts.add((l.smartCheckTitle(name), l.smartCheckBody(name), ZadWorld.inv));
   }
 
   var written = 0;
-  for (final (title, message) in alerts) {
+  for (final (title, message, world) in alerts) {
     try {
       await client.from('app_notifications').insert(<String, dynamic>{
         'user_id': userId,
         'title': title,
         'message': message,
         'is_read': false,
+        // The bell's colour: the words no longer say it in every language.
+        'source': world.name,
       });
       written++;
     } on Object catch (e) {

@@ -35,6 +35,7 @@ void main() {
           supportAssistantProvider.overrideWithValue(_Assistant(reply)),
         ],
         child: const MaterialApp(
+          locale: Locale('ar'),
           supportedLocales: ZadL10n.supportedLocales,
           localizationsDelegates: ZadL10n.localizationsDelegates,
           home: Directionality(
@@ -127,8 +128,8 @@ void main() {
   });
 
   testWidgets('the failure text shows no ad', (tester) async {
-    await ask(tester, SupportAssistant.fallback);
-    expect(find.text(SupportAssistant.fallback), findsOneWidget);
+    await ask(tester, zadL10nArabic.supFallback);
+    expect(find.text(zadL10nArabic.supFallback), findsOneWidget);
     expect(find.byType(ZadInlineAd), findsNothing);
     await leave(tester);
   });

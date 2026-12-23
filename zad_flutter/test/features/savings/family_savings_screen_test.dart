@@ -80,7 +80,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byType(ZadWorldScaffold), findsOneWidget);
-    expect(find.text('صناديق التجميع'), findsWidgets);
+    expect(find.text('صناديق التجميع'), findsOneWidget);
     expect(find.byType(SinkingFundsCard), findsOneWidget);
     expect(find.byType(FinancialChallengesCard), findsOneWidget);
   });

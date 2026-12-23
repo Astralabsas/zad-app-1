@@ -34,9 +34,11 @@ import 'package:zad/shared/companion/application/pet_stage_provider.dart';
 import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/pharmacy/presentation/medicine_unit_label.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
@@ -52,6 +54,7 @@ import 'package:zad/shared/scan/domain/receipt_check.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
+import 'package:zad/shared/transactions/presentation/category_label.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -173,7 +176,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
 
   String _money(double v) {
     final country = ref.read(settingsRepositoryProvider).cached()?.country;
-    final symbol = marketFor(country)?.currencySymbol ?? '';
+    final symbol = context.currencyOf(marketFor(country));
     final n = NumberFormat('#,##0.##', 'en').format(v);
     return symbol.isEmpty ? n : '$n $symbol';
   }
@@ -949,9 +952,10 @@ class _PantryConfirmDialogState extends State<_PantryConfirmDialog> {
                     for (final item in _list) ...<Widget>[
                       _ItemTile(
                         title: item.name,
-                        subtitle:
-                            '${item.quantity} ${item.unit}  •  '
-                            '${item.category ?? ''}',
+                        subtitle: <String>[
+                          '${item.quantity} ${item.unit}',
+                          categoryLabel(context.l10n, item.category ?? ''),
+                        ].join('  •  '),
                         onDelete: () => setState(() => _list.remove(item)),
                       ),
                       const SizedBox(height: 8),
@@ -1065,7 +1069,8 @@ class _MedicineConfirmDialog extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           Text(
-            '${med.quantity} ${med.unit}  •  ${med.category}',
+            '${med.quantity} ${medicineUnitLabel(context.l10n, med.unit)}  •  '
+            '${med.category}',
             style: text.bodySmall,
           ),
           if (med.dosage?.trim().isNotEmpty ?? false) ...<Widget>[

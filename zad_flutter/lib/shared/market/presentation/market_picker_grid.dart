@@ -6,7 +6,9 @@ library;
 import 'package:flutter/material.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 
 /// The picker.
 class MarketPickerGrid extends StatefulWidget {
@@ -61,11 +63,12 @@ class _MarketPickerGridState extends State<MarketPickerGrid> {
             constraints: const BoxConstraints(maxHeight: 420),
             child: GridView.builder(
               shrinkWrap: true,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                mainAxisExtent: 96,
+                // The padding stays; the flag and the two lines grow with text.
+                mainAxisExtent: 28 + MediaQuery.textScalerOf(context).scale(68),
               ),
               itemCount: markets.length,
               itemBuilder: (_, i) {
@@ -101,6 +104,8 @@ class _MarketPickerGridState extends State<MarketPickerGrid> {
                               // past the tile's fixed 96.
                               Text(
                                 m.flag,
+                                maxLines: 1,
+                                softWrap: false,
                                 style: const TextStyle(fontSize: 28, height: 1),
                               ),
                               if (selected)
@@ -117,7 +122,7 @@ class _MarketPickerGridState extends State<MarketPickerGrid> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            m.nameAr,
+                            context.l10n.marketName(m.country),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: ZadType.labelMedium.copyWith(
@@ -128,7 +133,9 @@ class _MarketPickerGridState extends State<MarketPickerGrid> {
                             ),
                           ),
                           Text(
-                            m.currencySymbol,
+                            context.currencyOf(m),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: ZadType.labelSmall.copyWith(
                               color: scheme.onSurfaceVariant,
                             ),

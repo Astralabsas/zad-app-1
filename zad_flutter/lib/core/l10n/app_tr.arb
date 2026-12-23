@@ -1056,6 +1056,8 @@
   "tourWelcomeBody": "Yarım dakikada her şeyin yerini öğreneceksin.",
   "tourHomeTitle": "Ana sayfa",
   "tourHomeBody": "Kullanılabilir paran ve bugün en önemli olan.",
+  "tourSceneTitle": "Yaşayan evin",
+  "tourSceneBody": "Girmek için bir odaya dokun: mutfak, eczane, kiler. Zado burada yaşıyor, onu besle ve ilgilen.",
   "tourMoneyTitle": "Param",
   "tourMoneyBody": "Bütçen, harcamaların ve aylık yükümlülüklerin tek yerde.",
   "tourMicTitle": "Zad ile konuş",
@@ -4063,7 +4065,7 @@
   "prfCurrency": "Para birimi",
   "prfCurrencyAuto": "Para birimi yukarıda seçtiğin ülkeye göre otomatik belirlenir",
   "prfChangeCountryTitle": "Ülkeyi {country} olarak değiştir?",
-  "prfCurrencyWillBe": "Para birimi {symbol} ({code}) olacak.",
+  "prfCurrencyWillBe": "Para birimi {code} olacak.",
   "prfLimitConverted": "Aylık sınırın {from} değerinden {to} değerine dönüşecek, kategori bütçeleri de öyle.",
   "prfNoRate": "Dönüşüm oranını bilmiyorum, bu yüzden aylık sınırın aynı rakamda kalacak — değişiklikten sonra gözden geçir.",
   "prfChange": "Değiştir",
@@ -4124,8 +4126,8 @@
   "psCareDesc": "Acıktığında ya da susadığında bir bildirim, her beslediğinde ya da suladığında ertelenir — geceleri hiç",
   "psSleepTitle": "Zad uyku saatlerimi öğrenir",
   "psSleepDesc": "Geceleri ekranın kilitlenme ve açılma saatlerinden öğrenir, böylece sen uyurken uyarı göndermez. Yalnızca yatma ve uyanma saati saklanır — anların kendisi değil. Dozlar ve acil durumlar olduğu gibi kalır.",
-  "psSoundTitle": "Bildirim sesi",
-  "psSoundDesc": "Varsayılan ses yerine cihazına kurulu herhangi bir bildirim sesini seç",
+  "psSoundTitle": "Alarm sesi",
+  "psSoundDesc": "İlaç dozları ve sahur için, telefon sessizdeyken bile çalar. Diğer bildirimlerin sesi telefon ayarlarındadır.",
   "psSoundDefault": "Varsayılan ses",
   "ffLocationDisclosure": "Zad, {asker} tarafından belirlenen yerlere (okul gibi) girip çıktığını — uygulama kapalıyken bile — bilir ve belirlediği saatlerde çıkarsan ona haber verir. Konumun sürekli gönderilmez, yolun da gönderilmez. Paylaşım açık olduğu sürece görünür bir bildirim kalır; «Ailem» bölümünden istediğin zaman durdurabilirsin. Sonraki adımda «Her zaman izin ver» seçeneğini seç.",
   "ffServerFail": "Sunucuya ulaşamadım. Tekrar dene.",
@@ -4943,7 +4945,7 @@
   "acctPrivacy": "Gizlilik ve güvenlik",
   "acctPrivacySub": "Zad'ın bildikleri, verilerin ve hesabı silme",
   "acctKnow": "Zad'ı tanı",
-  "acctKnowSub": "Tanıtım videosu, tur ve yardım",
+  "acctKnowSub": "Tanıtım videosu ve tur",
   "acctSettingsSub": "Dil, bölge, ana sayfa görünümü ve daha fazlası",
   "acctGroupGoals": "Hedeflerim ve başarılarım",
   "acctGroupAlerts": "Uyarılar",
@@ -5025,6 +5027,7 @@
   "sectionGroupHome": "Ev",
   "sectionGroupCalm": "Huzur",
   "sectionGroupZad": "Zad ve hesabım",
+  "sectionBankLink": "Banka bağlantısı",
   "pantryStarterShelf": "Ya da rafının fotoğrafını çek",
   "errandAccept": "Ben yaparım",
   "@errandAccept": {
@@ -5199,6 +5202,19 @@
   "calendarDiscloseOff": "İstediğin zaman kapatabilirsin; kapatınca Zad'ın kopyaladıkları silinir.",
   "permCalendarTitle": "Takvim etkinlikleri",
   "permCalendarWhy": "Zad etkinliklerini hatırlatsın ve iki etkinlik çakışırsa uyarsın diye.",
+  "houseMapOnline": "{count} çevrimiçi",
+  "@houseMapOnline": {"placeholders": {"count": {"type": "int"}}},
+  "houseMapNoneOnline": "Çevrimiçi kimse yok",
+  "houseMapOpenFamily": "Aileyi aç",
+  "houseMapTasbih": "Tesbih",
+  "houseNeedDoses": "Vakti gelen doz: {count}",
+  "@houseNeedDoses": {"placeholders": {"count": {"type": "int"}}},
+  "houseNeedKitchen": "Mutfakta eksik: {count}",
+  "@houseNeedKitchen": {"placeholders": {"count": {"type": "int"}}},
+  "houseNeedShopping": "Alınacaklar: {count}",
+  "@houseNeedShopping": {"placeholders": {"count": {"type": "int"}}},
+  "houseNeedBudget": "Ev bütçesini belirle",
+  "houseNeedGo": "Bakalım",
   "houseMapNeedSomething": "Bir şey lazım mı?",
   "houseMapAllGood": "Her şey yolunda",
   "houseMapMissing": "{count} eksik",
@@ -5206,7 +5222,6 @@
   "houseMapDoses": "{count} doz",
   "houseMapNoDoseNow": "Şu an doz yok",
   "houseMapSetBudget": "Bütçe belirle",
-  "houseMapRenewals": "{count} yenileme yakında",
   "houseMapOpenGarage": "Garajı aç",
   "houseMapOffice": "Ofis",
   "houseMapLivingRoom": "Oturma odası",
@@ -5214,5 +5229,2086 @@
   "houseMapKitchen": "Mutfak",
   "houseMapShopping": "Alışveriş",
   "houseMapGarage": "Garaj",
-  "houseMapGarden": "Bahçe"
+  "houseMapGarden": "Bahçe",
+  "homeAllZadSections": "Zad'ın tüm bölümleri",
+  "homeMostUsed": "En çok kullandıkların",
+  "learnedConfirm": "Doğru, kaydet",
+  "learnedReject": "Hayır, yanlış",
+  "learnedAnswerFailed": "Cevabın kaydedilmedi. Tekrar dene.",
+  "familyAskSomeone": "Birinden iste",
+  "familyAskStarter": "Süt lazım, biri gelirken getirsin",
+  "familyRotateCode": "Aile kodunu değiştir",
+  "familyRotateCodeBody": "Eski kod ve bağlantısı çalışmaz. Mevcut üyeler etkilenmez.",
+  "familyRotateCodeDone": "Kod değişti. Yenisini davetten paylaş.",
+  "familyRotateCodeFailed": "Kod değişmedi. Tekrar dene.",
+  "trashTitle": "Silinenler",
+  "trashNote": "Silinenler 30 gün burada kalır.",
+  "trashEmpty": "Son 30 günde bir şey silinmedi.",
+  "trashRestore": "Geri yükle",
+  "trashRestored": "Geri yüklendi.",
+  "trashRestoreFailed": "Geri yüklenmedi. Tekrar dene.",
+  "trashKind": "{table, select, zad_transactions{İşlem} zad_inventory{Kiler ürünü} zad_pharmacy_items{İlaç} zad_shopping_list{Alışveriş ürünü} zad_subscriptions{Abonelik} zad_debts{Borç} zad_obligations{Fatura} zad_maintenance_items{Bakım} zad_documents{Belge} zad_appointments{Randevu} zad_category_budgets{Kategori bütçesi} other{Öğe}}",
+  "weekCardTitle": "Zad ile haftam",
+  "weekLess": "Geçen haftadan %{pct} daha az harcadın",
+  "weekMore": "Geçen haftadan %{pct} daha çok harcadın",
+  "weekSame": "Geçen haftayla aynı harcama",
+  "weekFirst": "Zad ile ilk hafta",
+  "weekTop": "En çok harcanan: {category}",
+  "weekShare": "Haftanı paylaş",
+  "houseMoneyTitle": "Ev parasından kim öder",
+  "houseMoneyNote": "Biri bir işi bitirince, tutarı ev parasına yalnızca buradakiler yazabilir.",
+  "houseMoneySaved": "Kaydedildi.",
+  "houseMoneyFailed": "Kaydedilmedi. Tekrar dene.",
+  "itemPrefTitle": "Evinin markaları",
+  "itemPrefEmpty": "Henüz yok. Zad’a örneğin şunu söyle: “Pınar süt alıyoruz.”",
+  "itemPrefLine": "{kind, select, preferred_brand{{item}: {brand} alıyorsunuz} rejected_brand{{item}: {brand} istemiyorsunuz} other{{item}: tek seferlik}}",
+  "itemPrefClear": "Sil",
+  "itemPrefCleared": "Silindi.",
+  "itemPrefClearFailed": "Silinmedi. Tekrar dene.",
+  "txCatGrocery": "Market",
+  "txCatRestaurants": "Restoran",
+  "txCatTransport": "Ulaşım",
+  "txCatFuel": "Yakıt",
+  "txCatBills": "Faturalar",
+  "txCatSubscriptions": "Abonelikler",
+  "txCatHealth": "Sağlık",
+  "txCatEducation": "Eğitim",
+  "txCatFun": "Eğlence",
+  "txCatClothes": "Giyim",
+  "txCatInstallments": "Taksitler",
+  "txCatOther": "Diğer",
+  "txCatIncome": "Gelir",
+  "phUnitTablet": "tablet",
+  "phUnitCapsule": "kapsül",
+  "phUnitMl": "ml",
+  "phUnitSpray": "sprey",
+  "phUnitDrop": "damla",
+  "phUnitCream": "krem",
+  "phUnitSachet": "saşe",
+  "phUnitAmpoule": "ampul",
+  "phUnitBox": "kutu",
+  "petStageSeed": "Tohum",
+  "petStageSprout": "Filiz",
+  "petStageLittle": "Ufaklık",
+  "petStageCompanion": "Yoldaş",
+  "petStageSage": "Bilge",
+  "petStageSeedLine": "Hâlâ kabuğunda, gözleri kocaman.",
+  "petStageSproutLine": "Kabuğundan çıktı, iki minik eli var.",
+  "petStageLittleLine": "Artık ayakları var, her şeyi giyebilir.",
+  "petStageCompanionLine": "Çevresinde yumuşak bir ışık var, sen sevinince dans eder.",
+  "petStageSageLine": "Altın bir hale ve çevresinde dönen yıldızlar.",
+  "petMoodIdle": "sakin",
+  "petMoodListening": "dinliyor",
+  "petMoodFocused": "düşünüyor",
+  "petMoodSpeaking": "konuşuyor",
+  "petMoodHappy": "mutlu",
+  "petMoodAlert": "uyarı",
+  "petMoodCelebrating": "kutluyor",
+  "petMoodSad": "üzgün",
+  "petMoodHungry": "aç",
+  "petMoodThirsty": "susuz",
+  "petMoodSleepy": "uykulu",
+  "petLoggedFull": "Kaydedildi ✓ ama ben doydum",
+  "petLoggedYum": "Kaydedildi ✓ Nefis!",
+  "petCareSemantics": "{name} — {mood}. Beslemek ve su vermek için dokun",
+  "petCareStreak": "{n, plural, other{{n} gün bakım}}",
+  "petMeterFood": "Tokluk",
+  "petMeterWater": "Su",
+  "petMeterJoy": "Mutluluk",
+  "petPatHint": "Sevmek için {name} üzerine dokun",
+  "petFeed": "Besle",
+  "petWater": "Su ver",
+  "petStudio": "Yoldaş stüdyosu",
+  "petMissedYou": "Seni özledim!",
+  "petWasAsleep": "{name} seni beklerken uyuyakaldı…",
+  "petWelcomeSeeds": "Döndüğün için sana {n} tohum getirdim. Hadi birlikte devam edelim!",
+  "petGoOn": "Hadi birlikte devam edelim!",
+  "petAwayDays": "{n} gündür yoktun, battaniyenin altında uyudu. Uyandırmak için dokun.",
+  "petTapWake": "Uyandırmak için dokun.",
+  "petLetsGo": "Hadi gidelim",
+  "petWakeUp": "Uyandır",
+  "petGrew": "{name} büyüdü! Şimdi: {stage}",
+  "petChanging": "{name} değişiyor…",
+  "petLevel": "Seviye {n}!",
+  "petWait": "Bekle… bir şey oluyor!",
+  "petLevelBody": "Kaydettiğin her şey {name} için büyüme oldu.",
+  "petWow": "Harika!",
+  "alarmSetCta": "Alarm kur",
+  "alarmLabelTitle": "Alarm ne için?",
+  "alarmLabelHint": "Örneğin: sabah namazı",
+  "alarmSetDone": "Saat uygulamasında {time} için alarm kuruldu.",
+  "@alarmSetDone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmSetFailed": "Alarm kurulamadı. Saat uygulamasından kurun.",
+  "scanOpenCamera": "Kamerayı aç",
+  "scanFromGallery": "Fotoğraflardan seç",
+  "scanAgain": "Tekrar çek",
+  "scanOtherPhoto": "Başka fotoğraf seç",
+  "docScanRxUnreadable": "Reçeteyi okuyamadım",
+  "docScanTableUnreadable": "Ders programını okuyamadım",
+  "docScanUnreadableHint": "Sayfanın tamamını yakından, parlama olmadan ve iyi ışıkta çek.",
+  "docScanFailed": "Tamamlayamadım",
+  "docScanFailedHint": "Bağlantı ya da sunucu — biraz sonra tekrar dene.",
+  "docScanRxTitle": "Reçetenin fotoğrafını çek",
+  "docScanTableTitle": "Ders programının fotoğrafını çek",
+  "docScanRxLine": "İlaçları ve dozları yazıldığı gibi aktarırım; saatleriyle ecza dolabına girmeden önce sen kontrol edersin.",
+  "docScanTableLine": "Günleri ve dersleri okurum, kaydetmeden önce kontrol edersin — akşamları yarının çantasını hatırlatırım.",
+  "docScanReading": "Sayfayı okuyorum…",
+  "docScanRxFound": "{n, plural, other{{n} ilaç buldum}}",
+  "docScanRxNote": "Zad yalnızca reçetede yazanı aktarır — dozları ve saatleri eczacına ya da doktoruna danış.",
+  "docScanRxWho": "Reçete kimin için?",
+  "docScanRxWhoPrinted": "Üzerinde yazan: {name} — boş = sen",
+  "docScanRxWhoEmpty": "Boş = sen",
+  "docScanRxSave": "Ecza dolabına ekle ({n})",
+  "docScanTableFound": "{n, plural, other{{n} günlük program}}",
+  "docScanTableWho": "Bu program kimin?",
+  "docScanTableClass": "{name} sınıfı",
+  "docScanChildName": "Çocuğun adı",
+  "docScanNameFirst": "Önce adını yaz",
+  "docScanTableSave": "{name} için programı kaydet",
+  "docScanRxSaved": "{n, plural, other{{n} ilaç saatleriyle ecza dolabına eklendi.}}",
+  "docScanRxNotSaved": "Hiçbir şey eklenmedi — ecza dolabına bakıp elle ekle.",
+  "docScanTableSaved": "Program kaydedildi ({n} ders) — akşamları yarının çantasını hatırlatırım.",
+  "docScanTableNotSaved": "Program kaydedilmedi — tekrar dene.",
+  "photoScanNoItems": "Fotoğrafta ürün bulamadım",
+  "photoScanBoxUnreadable": "Kutuyu okuyamadım",
+  "photoScanNoItemsHint": "Yaklaş; ürünler ve üzerlerindeki yazılar görünsün, ışık iyi olsun.",
+  "photoScanBoxHint": "İlacın adının yazdığı yüzü yakından ve parlama olmadan çek.",
+  "photoScanNoServer": "Sunucuya ulaşamadım",
+  "photoScanNoServerHint": "İnternet gelince tekrar dene.",
+  "photoScanPantryTitle": "Kilerin fotoğrafını çek",
+  "photoScanBoxTitle": "İlaç kutusunun fotoğrafını çek",
+  "photoScanPantryLine": "Raf, buzdolabı ya da alışveriş poşetleri — ürünleri ve miktarları okurum, kilere girmeden önce sen seçersin.",
+  "photoScanBoxLine": "Adı, adedi, dozu ve son kullanma tarihini okurum; formu dolu açarım, kaydetmeden önce kontrol edersin.",
+  "photoScanReading": "Fotoğrafı okuyorum…",
+  "photoScanFound": "{n, plural, other{{n} ürün buldum}}",
+  "photoScanFoundLine": "Yanlış olanın işaretini kaldır. Evde olanın miktarı artar, alışveriş listesindekiler listeden çıkar.",
+  "photoScanSave": "Kilere ekle ({n})",
+  "photoScanPartial": "Ürünlerin hepsi kilere girmedi — kilere bakıp eksikleri elle ekle.",
+  "photoScanAdded": "{n} yeni",
+  "photoScanTopped": "{n} ürünün miktarı arttı",
+  "photoScanTicked": "{n} ürün listeden çıktı",
+  "photoScanDone": "Kiler: {what}.",
+  "docStatusExpired": "{n, plural, other{{n} gün önce doldu}}",
+  "docStatusToday": "Bugün doluyor",
+  "docStatusIn": "{n, plural, other{{n} gün içinde}}",
+  "docStatusValid": "Geçerli",
+  "docExpiry": "Son geçerlilik tarihi",
+  "docAddTitle": "Belge ekle",
+  "docEditTitle": "Belgeyi düzenle",
+  "docName": "Belge adı",
+  "docNameHint": "Kulüp kartı",
+  "docWhose": "Kimin?",
+  "docWhoseHint": "Seninse boş bırak",
+  "docExpiresOn": "Bitiş: {date}",
+  "docMissingBoth": "Belgenin adını yaz ve bitiş tarihini seç.",
+  "docMissingDate": "Bitiş tarihini seç.",
+  "maintAddTitle": "Cihaz ekle",
+  "maintName": "Cihaz adı",
+  "maintBought": "Satın alma tarihi (YYYY-MM-DD)",
+  "maintWarrantyDate": "Garanti bitişi (YYYY-MM-DD)",
+  "maintEvery": "Bakım aralığı (gün)",
+  "maintCost": "Tutar ({currency})",
+  "maintCategory": "Kategori",
+  "maintCat": "{cat, select, ac{Klima} heater{Şofben} washer{Çamaşır makinesi} car{Araba} filter{Su filtresi} other{Genel}}",
+  "techCallNumber": "{phone} numarasını ara",
+  "techLoadFailed": "Listeyi getiremedim",
+  "techLoadFailedHint": "Bağlantını kontrol edip yeniden aç.",
+  "techEmpty": "Henüz usta yok",
+  "techEmptyHint": "Güvendiğin tesisatçıyı ve elektrikçiyi ekle — acil durumda sohbetten tek dokunuşla ulaşırsın.",
+  "techCall": "{name} kişisini ara",
+  "techAdd": "Usta ekle",
+  "techSaveFailed": "Kaydedilmedi — bu numara zaten kayıtlı olabilir. Tekrar dene.",
+  "techNew": "Yeni usta",
+  "techName": "Ad",
+  "techPhone": "Telefon",
+  "techNote": "Not (isteğe bağlı)",
+  "techNoteHint": "Akşamları gelir, şofbenden iyi anlar…",
+  "techTrade": "{trade, select, plumber{Tesisatçı} electrician{Elektrikçi} gas{Doğalgaz ustası} ac{Klima} carpenter{Marangoz} locksmith{Çilingir} appliances{Beyaz eşya} other{Diğer}}",
+  "gasSafetyLine": "Gaz kokusu mu var? Vanayı kapat, pencereleri aç, hiçbir elektriği açıp kapatma — sonra ara.",
+  "docKind": "{kind, select, passport{Pasaport} national_id{Kimlik kartı} residence{Oturma izni} driving_license{Sürücü belgesi} vehicle_license{Araç ruhsatı} other{Başka belge}}",
+  "bankCardAskTitle": "Zad banka mesajlarını okusun",
+  "bankCardAskBody": "Zad bildirimleri görebilince harcamalarını banka mesajlarından kendisi kaydeder. Zad yalnızca bildirimi okur — mesaj göndermez, yazmaz.",
+  "bankCardOpenSettings": "Ayarları aç",
+  "bankCardStalledTitle": "Zad artık banka mesajlarını görmüyor",
+  "bankCardStalledBody": "İki gün ya da daha uzun süredir bildirim gelmedi; Android hizmeti durdurmuş. Ayarlardan Zad iznini kapatıp yeniden aç, harcamalar yine kendiliğinden kaydedilir.",
+  "bankCardRecheck": "Tekrar kontrol et",
+  "bankKeepAlways": "Zad hep çalışsın",
+  "bankKeepTitle": "Zad çalışır kalsın",
+  "bankGuideTitle": "Banka bildirimlerini okumayı aç",
+  "bankGuideIntro": "Zad harcamanı kendiliğinden kaydetmek için banka bildirimini okur. Android hiçbir uygulamanın bu izni istemesine izin vermez; bir kez elle açman gerekir.",
+  "bankGuideStep1": "Bildirim erişimini aç ve \"Zad\"a dokun",
+  "bankGuideStep1Restricted": "\"Kısıtlanmış ayar\" yazısı çıkarsa ya da anahtar griyse \"Tamam\"a dokun ve 2. adıma geç.",
+  "bankGuideStep1Plain": "Listede Zad iznini aç ve buraya dön.",
+  "bankGuideOpenAccess": "İzni aç",
+  "bankGuideStep2": "Kısıtlanmış ayarlara izin ver",
+  "bankGuideStep2Body": "\"Uygulama bilgileri\"nde üstteki ⋮ simgesine dokun, \"Kısıtlanmış ayarlara izin ver\"i seç ve PIN ile onayla. Zad mağazadan değil dosyadan kurulduğu için bu adım gerekli.",
+  "bankGuideOpenInfo": "Uygulama bilgilerini aç",
+  "bankGuideStep3": "İzne dönüp aç",
+  "bankGuideStep3Body": "Anahtar artık çalışır. Listede Zad iznini aç ve buraya dön.",
+  "bankGuideOnlyReads": "Zad yalnızca harcamayı kaydetmek için bildirimi okur — mesaj göndermez, bir şey yazmaz.",
+  "bankGuideSketch": "Uygulama bilgileri ekranının çizimi; ⋮ menüsü açık, \"Kısıtlanmış ayarlara izin ver\" görünüyor",
+  "bankGuideAppInfo": "Uygulama bilgileri",
+  "bankGuideMenuUninstall": "Tüm kullanıcılar için kaldır",
+  "bankGuideMenuAllow": "Kısıtlanmış ayarlara izin ver",
+  "bankBatteryTitle": "Okuma kendiliğinden durmasın diye",
+  "bankBatteryBody": "Xiaomi, Oppo, Realme ve Samsung telefonlar pil için uygulamaları kapatıp izni geri alır. \"Uygulama bilgileri > Pil\"de \"Kısıtlanmamış\"ı seç, \"Otomatik başlatma\" varsa aç.",
+  "bankGuideDone": "Tamam, Zad artık banka bildirimlerini okuyor",
+  "bankGuideDoneBody": "Her harcama ya da yatan para kendiliğinden kaydedilir; emin olmazsa Zad sorar.",
+  "bankGuideBack": "Geri",
+  "stuckTitle": "Bir bildirim Zad'a ulaşmadı",
+  "stuckWithAmount": "{amount} tutarında bir bildirim ({title}) geldi ama iletilemedi. Kaydedeyim mi?",
+  "stuckNoAmount": "Bir bildirim ({title}) geldi ama tutarı okunamadı. Bak, işlemse elle ekle.",
+  "affAltTitle": "Öneri: Amazon'dan bir alternatif",
+  "affClicks": "{n, plural, other{Zad, Amazon önerilerinde {n} dokunuş saydı}}",
+  "affStop": "Önerileri kapat",
+  "affConsentTitle": "Amazon'dan alışveriş önerileri",
+  "affConsentBody": "Zad ihtiyaçlarına uyan Amazon ürünlerini önerir. Satın alımlardan komisyon kazanabiliriz.",
+  "affStart": "Önerileri aç",
+  "affAmazon": "Amazon",
+  "affBuy": "Amazon'dan al",
+  "affNone": "\"{term}\" için öneriler hazırlanıyor",
+  "affNoneHint": "Ürünü doğrudan Amazon'da ara",
+  "affSearch": "Amazon'da ara",
+  "attCount": "{n, plural, other{{n} hak}}",
+  "attBalance": "Kalan: {what}",
+  "attTitle": "Zad enerjisi",
+  "attYouHave": "{what} kaldı",
+  "attCostRecord": "Gider ya da gelir kaydı",
+  "attFree": "Ücretsiz",
+  "attCostChat": "Sohbet mesajı",
+  "attCostScan": "Fiş ya da fotoğraf tarama",
+  "attCostBrain": "Derin analiz ya da plan",
+  "attPlan": "Planın: {plan}",
+  "attPlanRenews": "Planın: {plan} — {day} tarihinde yenilenir",
+  "attFull": "Hakların dolu",
+  "attNow": "Hakların şimdi yenileniyor",
+  "attAm": "ÖÖ",
+  "attPm": "ÖS",
+  "attBackToday": "{many} hak saat {time} yenilenir",
+  "attBackTomorrow": "{many} hak yarın saat {time} yenilenir",
+  "irPercent": "%{value}",
+  "irGroupHouse": "Ev giderleri",
+  "irGroupKids": "Çocuk ihtiyaçları",
+  "irGroupPharmacy": "İlaç ve eczane",
+  "irGroupActivities": "Aile etkinlikleri",
+  "irTimes": "{count, plural, =1{{count} kez} other{{count} kez}}",
+  "irStepDuplicate": "“{title}” bir haftada {times} alındı ({amount}) — çıkmadan liste yazın ve haftada bir alışveriş yapın.",
+  "irStepTransport": "Ulaşım bu ayki harcamanın {share} kadarını aldı ({trips} yolculuk, ortanca {amount}) — işlerinizi aynı güne toplayın ve çağırmadan önce fiyat karşılaştırın.",
+  "irStepSmall": "{count} küçük alışveriş (her biri en fazla {threshold}) toplam {total} etti — küçük şeyler için haftalık sabit bir tutar belirleyin.",
+  "irStepCaps": "Tablodaki önerilen sınırlara uyarsanız gelecek ay yaklaşık {amount} tasarruf edersiniz.",
+  "irHealthExcellent": "Mükemmel",
+  "irHealthGood": "İyi",
+  "irHealthAttention": "Dikkat gerekiyor",
+  "irHealthDanger": "Riskli",
+  "irPowerUnknown": "Belirsiz",
+  "irPowerStrong": "Güçlü",
+  "irPowerBalanced": "Dengeli",
+  "irPowerWeak": "Zayıf",
+  "irWeekdayFull": "{day, select, d1{Pazartesi} d2{Salı} d3{Çarşamba} d4{Perşembe} d5{Cuma} d6{Cumartesi} d7{Pazar} other{}}",
+  "irWeekdayCasual": "{day, select, d1{Pazartesi} d2{Salı} d3{Çarşamba} d4{Perşembe} d5{Cuma} d6{Cumartesi} d7{Pazar} other{}}",
+  "irDayUnknown": "Bilinmiyor",
+  "irInsightTop": "Bu ay en çok harcadığınız: {category} ({amount})",
+  "irInsightOverBudget": "{category} bütçesini {amount} aştınız",
+  "irInsightSubs": "Etkin abonelikleriniz ayda {monthly} tutuyor (yılda {yearly})",
+  "irInsightSubsShare": "Abonelikler bütçenizin %{pct} kadarı — kullanmıyorsanız {title} ({amount}) aboneliğine bakın",
+  "irInsightStreams": "{count} yayın aboneliğiniz var — birini iptal etmek ayda {amount} kazandırır",
+  "irInsightRunsOut": "{days, plural, =0{{name} bitmek üzere} other{{name} tahminen {days} gün içinde bitecek}}",
+  "irInsightBalanceLasts": "Şu anki hızınızla ({amount}/gün) bakiye {days, plural, other{{days} gün}} yeter",
+  "irInsightDailyHigh": "Günlük harcamanız ({avg}) güvenli tutarın ({safe}) üzerinde — biraz kısın",
+  "irInsightSaved": "Geçen ayın aynı dönemine göre %{pct} daha az harcadınız — {amount} tasarruf ettiniz!",
+  "irInsightSpentMore": "Harcamanız geçen ayın aynı dönemine göre %{pct} arttı",
+  "irInsightImpulse": "Son 30 günde {count, plural, other{{count} plansız alışveriş}} (ortalamanızın iki katından fazla)",
+  "irExportTitle": "Zad finans raporu — {month}/{year}",
+  "irExportUnknown": "henüz belirlenmedi",
+  "irExportHealth": "Finansal sağlık: {score}/100 ({label})",
+  "irExportPower": "Harcama gücü: {status} — günlük güvenli: {safe}",
+  "irExportNumbers": "Rakamlar:",
+  "irExportBudget": "• Bütçe: {amount}",
+  "irExportSpent": "• Harcanan: {amount}",
+  "irExportIncome": "• Gelir: {amount}",
+  "irExportRemaining": "• Kalan: {amount}",
+  "irExportSubs": "• Abonelikler: {amount}/ay",
+  "irExportCompare": "Geçen ayla karşılaştırma (aynı dönem):",
+  "irExportThisLast": "• Bu ay: {now} | Geçen ay: {last} ({delta})",
+  "irExportByCategory": "Kategoriye göre:",
+  "irExportOf": " / {amount} ({pct})",
+  "irExportTop": "En çok ödenenler:",
+  "irExportBehavior": "Para alışkanlıklarınız:",
+  "irExportTopDay": "• En çok harcanan gün: {day}",
+  "irExportWeekend": "• Hafta sonu harcaması: toplamın {pct} kadarı",
+  "irExportAvg": "• Ortalama işlem: {amount}",
+  "irExportImpulse": "• Plansız alışveriş (30 gün): {count}",
+  "irExportNotes": "Zad’ın notları:",
+  "irExportSignature": "— Zad uygulamasından rapor",
+  "irReportTitle": "Zad aylık raporu",
+  "irShareSubject": "Zad finans raporu",
+  "irShareReportTitle": "Zad raporunu paylaş",
+  "irShareFamily": "Aileyle paylaş",
+  "irHealthTitle": "Finansal sağlık",
+  "irMonthlyReport": "Aylık rapor",
+  "irExportMonthly": "Aylık raporu dışa aktar",
+  "irStrategic": "Stratejik rapor",
+  "irPrepareFailed": "Rapor şu anda hazırlanamadı",
+  "irWhereWent": "Paranız nereye gitti (son ay)",
+  "irSummaryHeading": "Özet",
+  "irNotesHeading": "Zad’ın notları",
+  "irAdviceHeading": "Zad’ın önerileri",
+  "irOverviewHeading": "Aya genel bakış",
+  "irFamilyHeading": "Aile ve çocuk harcamaları",
+  "irHabitsHeading": "Masraflı alışkanlıklar ve tüketim uyarıları",
+  "irSavingsHeading": "Zad’ın tasarruf önerileri",
+  "irTableHeading": "Kategori karşılaştırması ve gelecek ay için önerilen sınırlar",
+  "irStampCaption": "Zad onaylı",
+  "irIssuedLine": "{date} tarihinde hazırlandı — Zad’ın para alışkanlığı analizi",
+  "irPageOf": "Sayfa {page} / {total}",
+  "irKpiSpent": "Toplam harcama",
+  "irKpiIncome": "Gelir",
+  "irLeft": "{amount} kaldı",
+  "irDeficit": "{amount} açık",
+  "irKpiUsage": "Bütçe kullanımı",
+  "irNoBudget": "Bütçe yok",
+  "irKpiCount": "İşlem sayısı",
+  "irShareOfSpend": "Harcamanın {share} kadarı · {count, plural, other{{count} işlem}}",
+  "irGroupEmpty": "Bu ay burada kayıtlı gider yok",
+  "irOtherSpend": "Bu grupların dışındaki harcama: {amount} ({share})",
+  "irTransportLine": "Ulaşım: {trips, plural, other{{trips} yolculukta}} {amount} (harcamanın {share} kadarı, ortanca yolculuk {median})",
+  "irSmallLine": "Her biri en fazla {threshold} olan {count} işlem, toplam {total} (harcamanın {share} kadarı)",
+  "irAllClear": "Tekrarlanan alışveriş, pahalı yolculuk ya da biriken küçük harcama yok — böyle devam edin.",
+  "irDuplicatesTitle": "Aynı hafta tekrarlanan alışverişler",
+  "irDuplicateLine": "“{title}” — {times}, toplam {amount}",
+  "irTransportTitle": "Pahalı yolculuklar",
+  "irTripLine": "Her zamankinden pahalı: “{title}” ({amount})",
+  "irSmallTitle": "Biriken küçük alışverişler",
+  "irNoAlerts": "Bu ay endişe verici bir alışkanlık yok",
+  "irTransportOk": "Ulaşım normal sınırlarda: {trips, plural, other{{trips} yolculukta}} {amount} (harcamanın {share} kadarı).",
+  "irProjected": "Gelecek ay beklenen tasarruf",
+  "irProjectedNote": "Tablodaki her sınıra uyarsanız; temel giderlere (ilaç, faturalar, kira, taksit, okul) dokunmadan.",
+  "irNoLines": "Bu ay karşılaştırmak için yeterli kalem yok.",
+  "irColItem": "Kalem",
+  "irColThis": "Bu ay",
+  "irColLast": "Geçen ay",
+  "irColChange": "Değişim",
+  "irColCap": "Önerilen sınır",
+  "irColSaving": "Tasarruf",
+  "irEssential": "Temel",
+  "irNew": "Yeni",
+  "irStable": "Sabit",
+  "irStepsHeading": "Gelecek ay için pratik adımlar",
+  "irChangeNew": "{name}: bu ay yeni ({amount})",
+  "irChangeUp": "{name}: %{pct} arttı ({before} → {now})",
+  "irChangeDown": "{name}: %{pct} azaldı ({before} → {now})",
+  "irBehaviorTitle": "Harcama alışkanlıklarınız",
+  "irPeakDay": "En çok {day} günü harcıyorsunuz — ortalama {amount} {currency}",
+  "irTopPlaces": "En çok harcadığınız yerler",
+  "irPlaceTotal": "{total} {currency} · {count, plural, other{{count} kez}}",
+  "irWhatChanged": "Geçen aya göre ne değişti",
+  "irDossierTitle": "Zad’ın kapsamlı stratejik raporu",
+  "irDossierIssued": "Hazırlanma tarihi: {date}",
+  "irDossierDailyUnknown": "• Güvenli günlük harcama: hesaplanabilmesi için bütçe ve bakiye gerekiyor.",
+  "irDossierDaily": "• Önerilen güvenli günlük harcama: {amount}/gün.",
+  "irDossierSpent": "• Bu dönemdeki toplam harcama: {amount}.",
+  "irDossierFamily": "• Ortak aile zekâsı: {count, plural, other{{count} üye}} bağlı ve anlık eşitleniyor.",
+  "irDossierLowStock": "• Kilerde azalan ürün: {count}.",
+  "irDossierAdherence": "• Bu haftaki ilaç uyumu: {percent}.",
+  "irDossierNoAdherence": "• İlaç uyumu: oran için henüz yeterli doz kaydı yok.",
+  "irDossierShareHead": "Zad raporu:",
+  "irDossierShareSpent": "• Toplam harcama: {amount}",
+  "irDossierShareAdherence": "• İlaç uyumu: {percent}",
+  "irDossierSection1": "1. Nakit akışı ve gelecek ay",
+  "irDossierSection2": "2. Ev ve aile yönetimi",
+  "irDossierShareTitle": "Zad raporunu paylaş",
+  "irDossierShare": "Raporu paylaş",
+  "irDossierClose": "Raporu kapat",
+  "brToolLogTransaction": "İşlem kaydedildi",
+  "brToolUpdateTransaction": "İşlem düzenlendi",
+  "brToolDeleteTransaction": "İşlem silindi",
+  "brToolSetTransactionCategory": "İşlem kategorilendi",
+  "brToolMergeDuplicateExpense": "Yinelenen işlem birleştirildi",
+  "brToolReconcileCashBalance": "Nakit mutabakatı yapıldı",
+  "brToolParseNotificationPayload": "Banka mesajı okundu",
+  "brToolSetMonthlyLimit": "Bütçe sınırı değiştirildi",
+  "brToolConfirmCycleStart": "Maaş dönemi onaylandı",
+  "brToolSetMarket": "Ülke ve para birimi değiştirildi",
+  "brToolAddObligation": "Yükümlülük eklendi",
+  "brToolConfirmObligation": "Yükümlülük onaylandı",
+  "brToolUpdateObligation": "Yükümlülük düzenlendi",
+  "brToolDeleteObligation": "Yükümlülük silindi",
+  "brToolAddSubscription": "Abonelik eklendi",
+  "brToolUpdateSubscription": "Abonelik düzenlendi",
+  "brToolDeleteSubscription": "Abonelik silindi",
+  "brToolAddDebt": "Borç eklendi",
+  "brToolUpdateDebt": "Borç düzenlendi",
+  "brToolDeleteDebt": "Borç silindi",
+  "brToolAddInventoryItem": "Kilere ürün eklendi",
+  "brToolUpdateInventoryQty": "Kiler miktarı değiştirildi",
+  "brToolDeleteInventoryItem": "Kilerden ürün silindi",
+  "brToolAddShoppingItem": "Alışveriş listesine eklendi",
+  "brToolCompleteShoppingItem": "Alışveriş listesinde işaretlendi",
+  "brToolDeleteShoppingItem": "Alışveriş listesinden silindi",
+  "brToolAddPharmacyItem": "İlaç eklendi",
+  "brToolUpdatePharmacyItem": "İlaç düzenlendi",
+  "brToolDeletePharmacyItem": "İlaç silindi",
+  "brToolLogPharmacyDose": "İlaç dozu kaydedildi",
+  "brToolAddMaintenanceItem": "Bakım için cihaz eklendi",
+  "brToolUpdateMaintenanceItem": "Cihaz düzenlendi",
+  "brToolDeleteMaintenanceItem": "Cihaz silindi",
+  "brToolSaveDocument": "Belge kaydedildi",
+  "brToolDeleteDocument": "Belge kaldırıldı",
+  "brToolAddGatheringToList": "Davet malzemeleri listeye eklendi",
+  "brToolAddAppointment": "Randevu eklendi",
+  "brToolUpdateAppointment": "Randevu düzenlendi",
+  "brToolAddPlaceReminder": "Konum hatırlatıcısı kuruldu",
+  "brToolCancelPlaceReminder": "Konum hatırlatıcısı iptal edildi",
+  "brToolScheduleTask": "Hatırlatıcı planlandı",
+  "brToolRemember": "Hakkınızda not kaydedildi",
+  "brToolLinkMemory": "Notlar bağlandı",
+  "brToolUpdateCustomerProfile": "Profiliniz güncellendi",
+  "brToolSetLifeGoal": "Yeni hedef",
+  "brToolSetBrokeMode": "Tasarruf modu",
+  "brToolStartSavingsChallenge": "Birikim mücadelesi başladı",
+  "brToolStopSavingsChallenge": "Birikim mücadelesi durduruldu",
+  "brToolUpdateEmergencyFundBalance": "Acil durum fonu güncellendi",
+  "brToolAllocateIncome": "Gelir dağıtıldı",
+  "brToolSetSleepWindow": "Uyku saatleriniz",
+  "brToolLearnSkill": "Yeni beceri öğrenildi",
+  "brToolSaveTrustedTechnician": "Usta kaydedildi",
+  "brToolOpenSupportTicket": "Destek talebi açıldı",
+  "brToolAnswerSameProduct": "Ürün eşleştirildi",
+  "brToolOther": "Zad’ın bir değişikliği",
+  "brSourceChat": "Uygulama sohbeti",
+  "brSourceTelegram": "Telegram",
+  "brSourceVoice": "Sesli mesaj",
+  "brSourceConfirm": "Sizin onayınızla",
+  "brSourceDaily": "Günlük kontrol",
+  "brSourceEvent": "Otomatik olay",
+  "brUndoNewer": "Aynı şeyde daha yeni bir değişiklik var — önce onu geri alın",
+  "brUndoAlready": "Bu zaten geri alınmış",
+  "brUndoNever": "Bu hiç uygulanmadı, geri alınacak bir şey yok",
+  "brUndoNot": "Bu geri alınamaz",
+  "brUndoMissing": "Bu öğe silinmiş ya da artık yok",
+  "brUndoNotAllowed": "Oturumda bir sorun var — çıkıp yeniden giriş yapın",
+  "brUndoOffline": "Bağlantı yok — internet gelince deneyin",
+  "brUndoUnknown": "Geri alınamadı, tekrar deneyin",
+  "brFieldAmount": "Tutar",
+  "brFieldQuantity": "Miktar",
+  "brFieldRemainingQty": "Kalan miktar",
+  "brFieldRemaining": "Kalan",
+  "brFieldPrice": "Fiyat",
+  "brFieldUnit": "Birim",
+  "brFieldCategory": "Kategori",
+  "brFieldKind": "Tür",
+  "brFieldStatus": "Durum",
+  "brFieldWhen": "Zaman",
+  "brFieldReminder": "Hatırlatıcı",
+  "brFieldRecurrence": "Tekrar",
+  "brFieldDosage": "Doz",
+  "brFieldDoseTimes": "Doz saatleri",
+  "brFieldDosesToday": "Günlük doz",
+  "brFieldExpiry": "Son kullanma",
+  "brFieldRenewal": "Yenileme",
+  "brFieldDueDay": "Vade günü",
+  "brFieldCycle": "Dönem",
+  "brFieldActive": "Etkin",
+  "brFieldForPerson": "Kimin için",
+  "brFieldPlace": "Yer",
+  "brFieldNote": "Not",
+  "brFieldNotes": "Notlar",
+  "brFieldExpectedCost": "Tahmini maliyet",
+  "brFieldCurrency": "Para birimi",
+  "brFieldCountry": "Ülke",
+  "brFieldPayDay": "Maaş günü",
+  "brFieldBed": "Yatış",
+  "brFieldWake": "Kalkış",
+  "brFieldDailyCap": "Günlük sınır",
+  "brFieldLengthDays": "Süre (gün)",
+  "brFieldTrade": "Meslek",
+  "brFieldMetric": "Ölçüt",
+  "brStatusUpcoming": "Yaklaşan",
+  "brStatusDone": "Tamamlandı",
+  "brStatusCancelled": "İptal edildi",
+  "brStatusActive": "Etkin",
+  "brStatusAbandoned": "Durduruldu",
+  "brChange": "{from} → {to}",
+  "brEdited": "Düzenlendi",
+  "brRemoved": "Kaldırıldı",
+  "brYes": "Evet",
+  "brNo": "Hayır",
+  "brMore": "{shown} • +{more} daha",
+  "brItems": "{count, plural, other{{count} öğe}}",
+  "brKindPeople": "Kişiler",
+  "brKindPerson": "Kişi",
+  "brKindPlaces": "Yerler",
+  "brKindPlace": "Yer",
+  "brKindItems": "Ürünler",
+  "brKindItem": "Ürün",
+  "brKindOrgs": "Kurumlar",
+  "brKindOrg": "Kurum",
+  "brNoName": "Adsız",
+  "brNoNotesYet": "{name} hakkında henüz not yok.",
+  "brVaultFrom": "Kaynak: [[{index}]].",
+  "brRelLeadsTo": "şuna yol açar:",
+  "brRelCoOccurs": "şununla birlikte olur:",
+  "brRelExplains": "şunu açıklar:",
+  "brRelContradicts": "şununla çelişir:",
+  "brRelOther": "şununla bağlantılı:",
+  "brVaultTitle": "Zad’ın bildikleri",
+  "brVaultExported": "{date} tarihinde Zad’dan dışa aktarılan kopya",
+  "brVaultOriginal": "Asıl kayıt uygulamada — buradaki değişiklikler Zad’a geri dönmez.",
+  "brVaultLoose": "Bir kişi ya da şeye bağlı olmayan notlar",
+  "brVaultLinks": "Notlar arası bağlantılar",
+  "brMapBudget": "Bütçe",
+  "brMapObligations": "Yükümlülükler",
+  "brMapSubscriptions": "Abonelik ve taksitler",
+  "brMapDebts": "Borçlar",
+  "brMapPantry": "Kiler",
+  "brMapShopping": "Alışveriş listesi",
+  "brMapPharmacy": "Aile eczanesi",
+  "brMapMaintenance": "Bakım",
+  "brPerMonth": "{amount}/ay",
+  "brAskMore": "{label} hakkında daha fazla anlat",
+  "brLegendSolid": "Rakamlara dayanan bağlantı",
+  "brLegendDashed": "Henüz hesaplanmıyor",
+  "brLegendLive": "Zad’ın burada güncel bir tespiti var",
+  "brReserved": "Ayrılan",
+  "brAvailable": "Kullanılabilir",
+  "brNoItemsHere": "Burada henüz bir şey yok",
+  "brOpenScreen": "Ekranı aç",
+  "brVaultSubject": "Zad ağı — Obsidian",
+  "brVaultShare": "Zad ağını dışa aktar",
+  "brGraphTitle": "Zad ağı",
+  "brExportObsidian": "Obsidian’a aktar",
+  "brExportFailed": "Dosyalar hazırlanamadı. Tekrar deneyin.",
+  "brGraphEmptyTitle": "Henüz ağ yok",
+  "brGraphEmptyBody": "Zad’a kişilerinizden, yerlerinizden ve eşyalarınızdan bahsettikçe burada görünüp birbirine bağlanırlar.",
+  "brGraphFailed": "Ağ yüklenemedi",
+  "brCheckNet": "Bağlantınızı kontrol edip tekrar deneyin.",
+  "brGraphSemantics": "{count} öğeli ağ — aşağıdaki listede aynıları var",
+  "brProfileTitle": "Zad sizi nasıl tanıyor",
+  "brProfileName": "Size nasıl hitap edeyim?",
+  "brProfileRole": "Evdeki rolünüz",
+  "brProfileAge": "Yaş",
+  "brProfileJob": "İşiniz",
+  "brProfilePayDay": "Ayın kaçında maaş alıyorsunuz?",
+  "brProfilePayEvery": "Ne sıklıkla maaş alıyorsunuz",
+  "brProfileHousehold": "Evdeki kişi sayısı",
+  "brProfileKids": "Çocuk sayısı",
+  "brProfileCity": "Şehir",
+  "brProfileDialect": "Lehçe",
+  "brProfileVoice": "Zad’ın sesi",
+  "brStaffPantry": "Kiler sorumlusu",
+  "brStaffNurse": "Hemşire",
+  "brStaffAccountant": "Muhasebeci",
+  "brStaffSecretary": "Aile sekreteri",
+  "brStaffHome": "Ev sorumlusu",
+  "brStaffResearcher": "Araştırmacı",
+  "brStaffCoach": "Kurulum koçu",
+  "brStaffIntro": "Ekip her sabah evinizi kontrol eder — kiler, eczane, para, aile ve ayarlar — ve dikkat isteyenleri Zad’a bildirir.",
+  "brStaffEmptyTitle": "Ekip bildirmeye değer bir şey bulmadı",
+  "brStaffEmptyBody": "Sıradaki tur sabah — bir şey bulurlarsa burada görünür.",
+  "brStaffFailed": "Ekibin notları yüklenemedi",
+  "brPullRetry": "Tekrar denemek için aşağı çekin.",
+  "brUndoAsk": "“{action}” geri alınsın mı?",
+  "brUndoBody": "Zad bunu değişiklikten önceki haline döndürecek. Bu geri alma sonradan iptal edilemez.",
+  "brUndoDone": "“{action}” geri alındı",
+  "brLogFailed": "Kayıt yüklenemedi",
+  "brLogEmpty": "Henüz değişiklik yok",
+  "brLogEmptyBody": "Zad’ın sizin için kaydettiği ya da değiştirdiği her şey burada görünür.",
+  "brApplied": "Uygulandı",
+  "brReverted": "Geri alındı",
+  "brRejected": "Reddedildi",
+  "brWhyTitle": "Son değişiklikler",
+  "brWhyLine": "Zad’ın verilerinizdeki otomatik değişiklikleri — ne, ne zaman",
+  "brWhyEmpty": "Henüz kayıtlı otomatik değişiklik yok",
+  "brAgoNow": "Şimdi",
+  "brAgoMin": "{count} dk önce",
+  "brAgoHour": "{count} sa önce",
+  "brAgoDay": "{count, plural, other{{count} gün önce}}",
+  "brPvFemale": "Kadın",
+  "brPvMale": "Erkek",
+  "brPvVoiceBoy": "Erkek sesi",
+  "brPvVoiceGirl": "Kız sesi",
+  "brPvFather": "Baba",
+  "brPvMother": "Anne",
+  "brPvHusband": "Koca",
+  "brPvWife": "Eş (kadın)",
+  "brPvSon": "Oğul",
+  "brPvDaughter": "Kız çocuk",
+  "brPvSingle": "Yalnız yaşıyorum",
+  "brPvStudent": "Öğrenci",
+  "brPvGrandparent": "Büyükanne/büyükbaba",
+  "brPvRoleOther": "Diğer",
+  "brPvAgeUnder18": "18 altı",
+  "brPvAge18": "18–24",
+  "brPvAge25": "25–34",
+  "brPvAge35": "35–44",
+  "brPvAge45": "45–54",
+  "brPvAge55": "55 ve üzeri",
+  "brPvWeekly": "Haftalık",
+  "brPvBiweekly": "İki haftada bir",
+  "brPvDaily": "Günlük",
+  "brPvIrregular": "Düzensiz",
+  "brPvMonthly": "Aylık",
+  "brPvChildren": "Çocuklarım",
+  "brPvParents": "Annem ya da babam",
+  "brPvSpouse": "Eşim",
+  "brPvSiblings": "Kardeşlerim",
+  "brPvGrandparents": "Büyükannem ya da büyükbabam",
+  "brPvDialectSA": "Suudi",
+  "brPvDialectGulf": "Körfez",
+  "brPvDialectLevant": "Levanten",
+  "brPvDialectIQ": "Irak",
+  "brPvDialectMA": "Fas",
+  "brPvDialectTN": "Tunus",
+  "brPvDialectDZ": "Cezayir",
+  "brPvDialectLY": "Libya",
+  "brPvDialectSD": "Sudan",
+  "brPvDialectYE": "Yemen",
+  "brPvDialectEG": "Mısır",
+  "kidsSaveFailed": "Şu an kaydedilemedi. Tekrar dene.",
+  "kidsLoadingFamily": "Aile bilgileri yükleniyor...",
+  "kidsGreeting": "Merhaba, {name}!",
+  "@kidsGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsNiceDay": "Güzel bir gün, daha güzel bir bütçe",
+  "kidsChoresTitle": "Görevlerim",
+  "kidsNoChoresToday": "Şu an görev yok. Günün tadını çıkar!",
+  "kidsFamilyMessagesTitle": "Son aile mesajları",
+  "kidsOpenChat": "Sohbeti aç",
+  "kidsNoMessagesYet": "Henüz mesaj yok",
+  "kidsFirstMessageHint": "Aile sohbetindeki ilk mesaj burada görünecek.",
+  "kidsAvailableAllowance": "Kullanılabilir harçlığın",
+  "kidsSavingsGoal": "Birikim hedefi: {amount}",
+  "@kidsSavingsGoal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsSpentOfLimit": "Bugün harcanan: {spent} / {limit}",
+  "@kidsSpentOfLimit": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskMoreAllowance": "Daha fazla harçlığa mı ihtiyacın var?",
+  "kidsBadgeThreeChores": "3 görev",
+  "kidsBadgeFullWeek": "Tam bir hafta",
+  "kidsBadgeHalfGoal": "Hedefin yarısı",
+  "kidsTasbihaGarden": "Tesbih bahçesi",
+  "kidsTreeScore": "Ağacın: {score} tesbih",
+  "@kidsTreeScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "kidsPlantTree": "Ağacını dik!",
+  "kidsEnterAmount": "Tutarı yaz",
+  "kidsEnterWhatYouWant": "Ne almak istediğini yaz",
+  "kidsRequestMoney": "Para iste",
+  "kidsAllowanceChoice": "Harçlık",
+  "kidsBuyThing": "Bir şey almak istiyorum",
+  "kidsAllowanceHint": "Onaylanırsa tutar bakiyene eklenir.",
+  "kidsPurchaseHint": "Onaylanırsa tutar bakiyenden düşülür.",
+  "kidsWhyLabel": "Neden? (isteğe bağlı)",
+  "kidsWhatToBuyLabel": "Ne almak istiyorsun?",
+  "kidsAmountLabel": "Tutar ({currency})",
+  "@kidsAmountLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsWriteYourName": "Adını yaz",
+  "kidsChangePhotoAndName": "Fotoğrafını ve adını değiştir",
+  "kidsYourName": "Adın",
+  "kidsPinMinDigits": "En az 4 rakam gir",
+  "kidsPinWrong": "PIN yanlış, tekrar dene",
+  "kidsPinMismatch": "İki PIN eşleşmiyor, baştan başla",
+  "kidsExitNeedsParent": "Çocuk modundan çıkmak için bir ebeveynin PIN'i gerekir. Annene ya da babana açmasını iste.",
+  "kidsPinVerifyTitle": "Çocuk modu PIN'i",
+  "kidsPinSetupTitle": "Çocuk modundan çıkmak için bir PIN belirle",
+  "kidsPinConfirmTitle": "PIN'i onayla",
+  "kidsPinNeededEachTime": "Bu cihazda çocuk modundan çıkmak istediğin her seferde buna ihtiyacın olacak",
+  "kidsWaitAndRetry": "Bir saniye bekleyip tekrar dene",
+  "settingsLimitUnset": "Henüz belirlenmedi",
+  "settingsMonthlyLimitTitle": "Aylık limit",
+  "settingsSalaryDayTitle": "Maaş günü",
+  "settingsUiSoundsTitle": "Arayüz sesleri",
+  "settingsUiSoundsSubtitle": "Bir harcama kaydettiğinde, fiş taradığında veya bir hedefe ulaştığında kısa bir ses",
+  "settingsPendingOne": "Telefonunda kaydedilmiş, henüz gönderilmemiş bir değişiklik var. Çevrimiçi olunca kendiliğinden gidecek.",
+  "settingsPendingMany": "Telefonunda kaydedilmiş, henüz gönderilmemiş {count} değişiklik var. Çevrimiçi olunca kendiliğinden gidecek.",
+  "@settingsPendingMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotificationsTitle": "Bildirimleri okumaya izin ver",
+  "settingsCheckAgain": "Tekrar kontrol et",
+  "settingsBankNotGranted": "İzin verilmedi — Zad banka mesajlarını göremiyor",
+  "settingsBankStalled": "Yeniden açılması gerekiyor — iki gündür bildirim gelmedi",
+  "settingsBankFlowing": "Çalışıyor, mesajlar geliyor",
+  "settingsBankReassure": "Zad bildirimi yalnızca harcamayı kaydetmek için okur — mesaj göndermez ve hiçbir şey yazmaz.",
+  "settingsOpenSystemSettings": "Sistem ayarlarını aç",
+  "settingsEnableStepByStep": "Adım adım etkinleştir",
+  "settingsSalaryDayPrompt": "Maaşın ne zaman yatıyor?",
+  "settingsCycleExplainer": "Zad, dönemi bu günden başlayıp bir sonraki ayın bir önceki gününe kadar sayar — takvim ayının ilk gününden değil.",
+  "settingsFromMonthStart": "Ayın 1'inden",
+  "settingsCalendarUnset": "Ayın 1'inden (henüz belirlenmedi)",
+  "settingsDayN": "{day}. gün",
+  "@settingsDayN": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDayOfMonth": "Her ayın {day}. günü",
+  "@settingsDayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShortMonthNote": "Kısa aylarda son gün baz alınır",
+  "limitEditBalanceLine": "Mevcut bakiyeni yaz, Zad ona göre çalışır: her gelir artırır, her gider azaltır.",
+  "limitFinalWord": "Bu sayı senin son sözün. Zad yanlış hesapladıysa buradan düzelt, ona göre devam etsin.",
+  "limitSavedLocally": "Hemen telefonuna kaydedilir ve çevrimiçi olunca gönderilir.",
+  "limitSavedNotSynced": "Telefonuna kaydedildi ama henüz sunucuya ulaşmadı. Tekrar deneyeceğiz.",
+  "limitStartLogging": "İlk harcamanı kaydederek başla: faturanın fotoğrafını çek ya da Zad'a sor",
+  "limitEditCategory": "Kategoriyi düzenle",
+  "limitRemainingCommitted": "Kalan {balance} {currency} · ayrılan {committed} {currency}",
+  "@limitRemainingCommitted": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      }
+    }
+  },
+  "limitAvailable": "Kullanılabilir: {amount} {currency}",
+  "@limitAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "balNoBudget": "Bütçeni henüz belirlemedin",
+  "balAvailableDays": "{n, plural, other{{amount} {currency} kullanılabilir, {n} gün kaldı}}",
+  "balSpentPeriod": "Bu dönem harcanan",
+  "balAskBudget": "Aylık bütçeni söyle, sana her gün ne kadarın olduğunu söyleyeyim.",
+  "balThisMonth": "Bu ay kullanılabilir",
+  "balThisCycle": "Bu maaş döneminde kullanılabilir",
+  "balSpent": "Harcanan {amount} {currency}",
+  "balReserved": "Ayrılan {amount} {currency}",
+  "balQuick": "Hızlı gider",
+  "balEditBudget": "Bütçeyi düzenle",
+  "balOnPace": "Bütçeye uygun gidiyor, dönemin %{n} kadarı geçti",
+  "balAhead": "Harcama günlerden hızlı",
+  "priceSent": "Fiyat kaydedildi. Katkın için teşekkürler!",
+  "priceTitle": "Fiyatı bildir",
+  "priceIntro": "Güncel piyasa fiyatlarına katkıda bulun. Ailelerin verisi tahminleri iyileştirir.",
+  "priceItem": "Ürün adı",
+  "priceItemHint": "Örneğin: ekmek, süt, yumurta",
+  "priceErrItem": "Ürün adını yaz",
+  "priceErrLong": "Ad çok uzun",
+  "priceCategory": "Kategori",
+  "priceCat": "{cat, select, bread{Ekmek ve unlu mamul} milk{Süt ve süt ürünleri} eggs{Yumurta} oil{Yağ} vegetables{Sebze} fruits{Meyve} other{Genel}}",
+  "pricePrice": "Fiyat",
+  "pricePriceHint": "Örneğin: 15.50",
+  "priceErrNone": "Fiyatı yaz",
+  "priceErrHigh": "Bu sayı çok yüksek",
+  "priceArea": "Bölge",
+  "priceStore": "Mağaza adı (isteğe bağlı)",
+  "priceSend": "Fiyatı gönder",
+  "compNone": "Yok",
+  "compAccBow": "Fiyonk",
+  "compAccGlasses": "Gözlük",
+  "compAccFlower": "Çiçek",
+  "compItemSunglasses": "Güneş gözlüğü",
+  "compItemWinterHat": "Kış şapkası",
+  "compItemChefHat": "Aşçı şapkası",
+  "compItemShemagh": "Şemağ",
+  "compItemGradCap": "Mezuniyet kepi",
+  "compItemMorning": "Sabah",
+  "compItemNight": "Gece",
+  "compItemGarden": "Bahçe",
+  "compItemKitchen": "Mutfak",
+  "compItemStars": "Yıldızlı gökyüzü",
+  "compItemShilla": "Arkadaşlar",
+  "compOpenLevel": "{n}. seviyede açılır",
+  "compOpenInvite": "{n, plural, other{{n} arkadaşın kaydolunca açılır}}",
+  "compOpenPlus": "Plus planıyla hediye",
+  "compOpenRamadan": "Yalnızca Ramazan'da",
+  "compOpenEid": "Yalnızca bayramda",
+  "compLineZado": "Merhaba! Ben Zado, evle ilgili her şeyde yanındayım.",
+  "compLineBasbous": "Bugün tasarruf ettik mi? O zaman bir dilim revaniyi hak ettik.",
+  "compLineFella": "Her şey yerli yerinde kayıtlıyken ev yasemin kokar.",
+  "compLineFelfool": "Hadi şampiyon! Haftanın görevi: 100 biriktir ve kazan.",
+  "compLineMishmish": "Buzdolabı dolu, ev sıcak mı? O zaman mutluyum.",
+  "compLineToota": "Gel, bu ayın planını birlikte çizelim.",
+  "compLineFanoos": "Hayırlı Ramazanlar! Sahur listeni hazırladım.",
+  "compLineMaamoul": "Bayramın mübarek olsun! Bayram harçlığı kaydedildi mi?",
+  "compInviteText": "Zad'ı dene — evinin parasını düzenler, seninle büyüyen bir yol arkadaşın olur.\n\nKaydolurken arkadaşının kodunu yaz: {code}\nİlk harcamanı kaydedince 100 tohum hediye alırsın.",
+  "petDreamTalked": "Rüyamda “{what}” bana dünü anlattı… ona ihtiyacın olduğunu anladım",
+  "petDreamMarket": "Rüyamda büyük bir çarşıdaydım, her dükkânın adı “{what}” idi. Dün onun günüydü",
+  "petDreamChase": "Rüyamda “{what}” beni kovalıyordu",
+  "petDreamPlay": "Rüyamda “{what}” ile oynuyordum. Dünün en büyüğü oydu",
+  "petWeekDoneGrown": "Bu hafta 7 günün {n} günü… bu ev yolunu biliyor",
+  "petWeekDoneYoung": "Bu hafta {n} gün! Sevinçten büyüdüm",
+  "petWeekSomeGrown": "{n, plural, other{Bu hafta {n} gün kaydettik. Adım adım varıyoruz}}",
+  "petWeekSomeYoung": "{n, plural, other{Birlikte {n} gün kaydettik! Devam mı?}}",
+  "petWeekNewGrown": "Yeni hafta, temiz sayfa. İstediğinde buradayım",
+  "petWeekNewYoung": "Yeni hafta! “Gider kaydet” oyununu oynayalım mı?",
+  "camSumAdded": "{n, plural, other{{n} yeni ürün}}",
+  "camSumTopped": "{n} miktar güncellendi",
+  "camSumTicked": "{n} ürün listeden çıktı",
+  "camSumNone": "değişiklik yok",
+  "camSumOffline": "ürünler internet gelince kilere girecek",
+  "camReceiptName": "Fiş",
+  "camPharmacyName": "Eczane",
+  "apptDoneOnce": "Bu seferki kaydedildi; randevu tekrarlanmaya devam ediyor.",
+  "apptForWho": "{name} için",
+  "@apptForWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apptCancelOne": "Randevuyu iptal et",
+  "apptNewTitle": "Yeni randevu",
+  "apptLoadFailedTitle": "Randevuların şu an yüklenemedi",
+  "apptLoadFailedBody": "Bağlantını kontrol edip tekrar dene.",
+  "apptEmptyTitle": "Yaklaşan randevu yok",
+  "apptEmptyBody": "Bir randevu ya da iş ekle veya Zad’a sesli söyle; öncesinde sana hatırlatır.",
+  "apptZadReminders": "Zad hatırlatmaları",
+  "apptSayTitle": "Zad’a söyle, kaydedip hatırlatsın",
+  "apptSayExample": "“Yarın 5’te bankaya gitmeyi hatırlat” de; öncesinde sesli hatırlatır.",
+  "apptMyPlaces": "Yerlerim: bir yere varınca hatırlatmalar ve gezilerin",
+  "apptMoneyDues": "Ödemelerin (kira, taksit, faturalar)",
+  "apptDoneTooltip": "Tamam",
+  "apptPastCount": "Geçmiş ({count})",
+  "@apptPastCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTitleField": "Randevu",
+  "apptPlaceField": "Yer (isteğe bağlı)",
+  "apptForField": "Kimin için? (senin içinse boş bırak)",
+  "apptForHint": "Anne, baba, Yusuf…",
+  "apptRemindBefore": "Öncesinde hatırlat",
+  "apptRemindOnTime": "Tam vaktinde",
+  "apptRemindMinutes": "{minutes} dk",
+  "@apptRemindMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTimePassed": "Bu saat geçti. İleri bir saat seç.",
+  "apptErrorInvalid": "Bir değer kabul edilmedi (başlık 2-160 karakter). Kontrol edip tekrar dene.",
+  "apptErrorSession": "Oturum sona erdi. Çıkıp tekrar giriş yap, sonra randevuyu ekle.",
+  "apptErrorGeneric": "Randevu kaydedilmedi. Tekrar dene.",
+  "apptErrorOffline": "Bağlantı yok, randevu kaydedilmedi. Kontrol edip tekrar dene.",
+  "apptGroupToday": "Bugün",
+  "apptGroupTomorrow": "Yarın",
+  "apptGroupWeek": "Bu hafta",
+  "apptGroupLater": "Daha sonra",
+  "apptGroupPast": "Geçmiş",
+  "apptKindWork": "İş",
+  "apptKindErrand": "Ayak işi",
+  "apptKindMedical": "Doktor ve sağlık",
+  "apptKindFamily": "Aile",
+  "apptKindPersonal": "Kişisel",
+  "apptKindOther": "Diğer",
+  "apptRepeatHourly": "Her saat",
+  "apptRepeatDaily": "Her gün",
+  "apptRepeatWeekly": "Her hafta",
+  "apptRepeatMonthly": "Her ay",
+  "apptRepeatOnce": "Bir kez",
+  "apptClashTwo": "{first} ve {second}",
+  "@apptClashTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "apptClashWarning": "Aynı saatlerde {names} var. Yine de kaydedebilir ya da saati değiştirebilirsin.",
+  "@apptClashWarning": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTitle": "İlaç saati",
+  "remDoseBody": "{medicine} dozunun zamanı",
+  "@remDoseBody": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTaken": "Aldım",
+  "remDoseSnooze": "Ertele",
+  "remChannelTasbih": "Zad: tesbih hatırlatması",
+  "remChannelPet": "Zad yoldaşı",
+  "remChannelSeason": "Zad: yaklaşan özel günler",
+  "remChannelDocument": "Zad: süresi dolacak belgeler",
+  "remPetThirsty": "{name} susadı",
+  "@remPetThirsty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetHungry": "{name} acıktı",
+  "@remPetHungry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetThirstyBody": "Bir bardak suyla yine oynar. Gel su ver.",
+  "remPetHungryBody": "Onu beslemeni bekliyor. Seni özledi.",
+  "remPetCall1": "{name} hâlâ seni bekliyor",
+  "@remPetCall1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall1Body": "Sabahtan beri karnı gurulduyor. Tek bir lokma?",
+  "remPetCall2": "{name} seni soruyor",
+  "@remPetCall2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall2Body": "Boş kabın yanında oturuyor. Gel besle.",
+  "remPetCall3": "{name} üzgün",
+  "@remPetCall3": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall3Body": "Bir gündür yemek yemedi. Bitkin, seni bekliyor.",
+  "remPetCall4": "{name} seni çok özledi",
+  "@remPetCall4": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall4Body": "Sensiz oynamıyor. Bir dakika onu mutlu eder.",
+  "remPetCall5": "{name} açlıktan halsiz",
+  "@remPetCall5": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall5Body": "İki gündür ne yemek ne su. Hâlâ bekliyor.",
+  "remPetCall6": "{name} yapayalnız",
+  "@remPetCall6": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall6Body": "Her gün kapıya bakıyor. Gel içini rahatlat.",
+  "remNap1": "{name} seni beklerken uyudu",
+  "@remNap1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap1Body": "İki gündür yoksun. Gel uyandır; dönüş hediyesi tohumların hazır.",
+  "remNap2": "{name} hâlâ uyuyor",
+  "@remNap2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap2Body": "Tek bir harcama kaydet, mutlu uyansın; serin yeniden başlasın.",
+  "remTasbihTitle": "Tesbih vakti",
+  "remTasbihBody": "Ağacın seni bekliyor. Biraz tesbih çek, büyüsün.",
+  "remSeasonRamadan": "Ramazan",
+  "remSeasonFitr": "Ramazan Bayramı",
+  "remSeasonAdha": "Kurban Bayramı",
+  "remSeasonSchool": "Okula dönüş",
+  "remSeasonTitle": "{name} yaklaşıyor",
+  "@remSeasonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remSeasonBody": "{name} masraflarına hazırlan. Şimdiden biriktir.",
+  "@remSeasonBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocOwned": "{holder}: {title}",
+  "@remDocOwned": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "holder": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocToday": "{document} bugün sona eriyor",
+  "@remDocToday": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocInDays": "{document} {days} gün sonra sona eriyor",
+  "@remDocInDays": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remDocPassportBody": "Birçok ülke pasaportta 6 ay geçerlilik ister. Seyahat varsa erken yenile.",
+  "remDocBody": "Son gün {date}. Yenilemeye erken başla.",
+  "@remDocBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "achFirstStepName": "İlk adım",
+  "achFirstStepDesc": "İlk fiyatını ekle",
+  "achRisingStarName": "Yükselen yıldız",
+  "achRisingStarDesc": "10 fiyat ekle",
+  "achMarketAnalystName": "Piyasa analisti",
+  "achMarketAnalystDesc": "50 fiyat ekle",
+  "achExpertReporterName": "Uzman muhabir",
+  "achExpertReporterDesc": "100 fiyat ekle",
+  "achOnFireName": "Aralıksız bir hafta",
+  "achOnFireDesc": "7 gün üst üste katkı yap",
+  "achConsistencyName": "Sabır ve azim",
+  "achConsistencyDesc": "Toplam 500 puana ulaş",
+  "achFirstTransactionName": "İlk işlem",
+  "achFirstTransactionDesc": "İlk işlemini kaydet",
+  "achFirstReceiptName": "İlk fiş",
+  "achFirstReceiptDesc": "İlk fişinin fotoğrafını çek",
+  "achStreak7Name": "7 günlük seri",
+  "achStreak7Desc": "Serini 7 gün koru",
+  "achTasbihTreeName": "Tesbih ağacı",
+  "achTasbihTreeDesc": "99 dokunuşluk ilk tesbih ağacını tamamla",
+  "achSaved1000Name": "Bin birikti",
+  "achSaved1000Desc": "Bir hedefte 1000 biriktir",
+  "achZadoRun300Name": "Zado Run",
+  "achZadoRun300Desc": "Zado Run'da 300 puan topla",
+  "achProgressContributions": "Katkılar: {done}/{total}",
+  "achProgressStreak": "Üst üste gün: {done}/{total}",
+  "achProgressPoints": "Puan: {done}/{total}",
+  "supWelcome": "Merhaba! Zad uygulamasının kullanımıyla ilgili soruları yanıtlıyorum: bir özelliği anlamana ya da teknik bir sorunu çözmene yardım edebilirim. Sorun kişisel verilerinle ilgiliyse (harcamaların, bakiyen, aboneliklerin) \"Zad'ın Aklı\" sohbetine sor; gerçek hesabını yalnızca o görür.",
+  "supFallback": "Şu anda yanıt veremiyorum. Biraz sonra tekrar dene. Sorun sürerse bu ekrandaki hata kaydını açıp bize gönder; düzeltmek için gereken bilgiler orada.",
+  "supContactTeam": "Destek ekibine yaz",
+  "supFormIntro": "Sorunu ya da şikâyetini yaz. Doğrudan destek ekibine ulaşır ve e-postana yanıt verirler.",
+  "supSubject": "Konu",
+  "supSubjectHint": "Örnek: eczane sayfası boş",
+  "supDetails": "Ayrıntılar",
+  "supAttachLog": "Hata kaydını ekle (daha hızlı çözmemize yardım eder)",
+  "supTicketSent": "Mesajın destek ekibine ulaştı. En kısa sürede e-postana yanıt verecekler.",
+  "supMailOpened": "E-postanı açtık: gönder'e bas, destek ekibine ulaşsın",
+  "supMailUs": "Bize {email} adresinden yaz",
+  "supCrashLog": "Hata kaydı",
+  "supShareLogSubject": "Kaydı paylaş",
+  "supClearLog": "Temizle",
+  "supScreenTitle": "Uygulama yardımı",
+  "supScreenEyebrow": "Genel sorular: hesabına erişimi yok",
+  "supInputHint": "Mesajını buraya yaz...",
+  "supPersonBarText": "Şikâyetin ya da sorunun mu var? Destek ekibine yaz",
+  "supTyping": "Yazıyor...",
+  "tgNoApp": "Bu cihazda Telegram uygulaması ya da tarayıcı yok",
+  "tgLinkTitle": "Telegram'ı bağla",
+  "tgLinkSubtitle": "Bakiyeni ve işlemlerini Zad botundan gör",
+  "tgAlreadyLinked": "Hesabın zaten Telegram'a bağlı",
+  "tgUnlink": "Bağlantıyı kaldır",
+  "tgCodeFailed": "Kod oluşturulamadı. Tekrar dene",
+  "tgNewCode": "Yeni kod",
+  "tgCodeCopied": "Kod kopyalandı",
+  "tgOpenBot": "Botu aç, otomatik bağla",
+  "tgManualStart": "Düğme çalışmadı mı? Bota şunu gönder: {command}",
+  "tgCodeValid": "Kod yalnızca 10 dakika geçerli. Kopyalamak için dokun",
+  "tgLinked": "Telegram'a bağlı",
+  "tgBenefitVoice": "Önemli şeyler için Zad'ın sesiyle sesli uyarı gönderir: kaçırılan ilaç, yaklaşan randevu, tehlikedeki bütçe",
+  "tgBenefitBank": "Her banka hareketini bakiyene işlenmeden önce seninle doğrular",
+  "tgBenefitShortages": "Eksikleri ve yaklaşan faturaları hatırlatır",
+  "tgBenefitSummary": "Ev özetini ve harcama tahminini gönderir",
+  "tgBenefitOneMessage": "Harcamanı tek mesajla kaydet",
+  "tgPromptTitle": "Zad seninle Telegram'da konuşsun",
+  "tgPromptBody": "Zad'ın bir Telegram botu var; uyarılar ve takip oradan gelir. Telegram yoksa indir ve bir kez bağla: uygulama kapalıyken bile Zad önemli olanı sana ulaştırır.",
+  "tgWithoutLink": "Bağlamazsan raporlar ve sesli uyarılar uygulama dışında sana ulaşmaz; Zad deneyimi eksik kalır.",
+  "tgBannerTitle": "Telegram botunu bağla (tam deneyim için gerekli)",
+  "tgBannerBody": "Zad uyarıları ve takibi bir Telegram botundan gönderir. Almak için Telegram'ı indirip hesabını bağla.",
+  "tgStartBot": "Botu şimdi başlat",
+  "tgCardBody": "Harcama kaydet, Zad'a sor, uyarıları al. Hesabını bağla",
+  "plcPharmacy": "Eczane",
+  "plcSupermarket": "Süpermarket",
+  "plcMall": "AVM",
+  "plcAnyShop": "Herhangi bir dükkân",
+  "plcSessionExpired": "Oturumun süresi doldu. Çıkış yapıp tekrar gir, sonra hatırlatmayı kaydet.",
+  "plcSaveOffline": "İnternet yok, hatırlatma kaydedilmedi. Bağlantını kontrol edip tekrar dene.",
+  "plcSaveFailed": "Hatırlatma kaydedilemedi. Tekrar dene.",
+  "plcStillLearning": "Hâlâ öğreniyorum. Birkaç çıkıştan sonra sık gittiğin dükkânları öğrenip gitmeden önce eksikleri hatırlatacağım.",
+  "plcAddReminder": "Yer hatırlatması",
+  "plcLearnedTitle": "Çıkışlarından öğrendiklerim",
+  "plcLearning": "Çıkışlarına bakıyoruz…",
+  "plcOutingsTitle": "Çıkışların",
+  "plcAwayHours": "{hours} sa {minutes} dk",
+  "plcAwayMinutes": "{minutes} dk",
+  "plcAway": "Dışarıda {time}",
+  "plcNoSpend": "Harcama yok",
+  "plcNoOutings": "Kayıtlı çıkış yok",
+  "plcForgetOuting": "Bu çıkışı sil",
+  "plcArriveTitle": "Bir yere vardığında",
+  "plcArriveEmpty": "Zad'a \"Eczaneye gidince Panadol almamı hatırlat\" de; vardığında sesli söyler.",
+  "plcCancelReminder": "Hatırlatmayı iptal et",
+  "plcWhat": "Neyi hatırlatayım?",
+  "nbyMetres": "{metres} m",
+  "nbyKilometres": "{km} km",
+  "nbyBlockedTitle": "Zad için konum kapalı",
+  "nbyBlockedBody": "Çevrendeki dükkânları görmek için ayarlardan aç.",
+  "nbyServiceOffTitle": "Telefonunda konum kapalı",
+  "nbyServiceOffBody": "Aç, sonra \"Konumumu bul\"a dokun.",
+  "nbyOpenLocationSettings": "Konum ayarlarını aç",
+  "nbyStartTitle": "Çevrende ne var, bakalım mı?",
+  "nbyStartBody": "\"Konumumu bul\"a dokun. Yalnızca dokunduğunda bir kez alırız, seni takip etmeyiz.",
+  "nbyNoFix": "Konumunu bulamadım. Dışarıda ya da pencere kenarında tekrar dene.",
+  "nbyStale": "Dükkânları alamadım. Elimdeki son liste bu.",
+  "nbySupermarkets": "Süpermarketler",
+  "nbyOnList": "Listende: {items}",
+  "nbyPharmacies": "Eczaneler",
+  "nbyRunningOut": "Bitmek üzere: {items}",
+  "nbyDisclaimer": "Mesafeler açık haritalardan. Fiyat ya da kampanya içermez.",
+  "nbyLocating": "Konumun bulunuyor…",
+  "nbyLocate": "Konumumu bul",
+  "nbyRelocate": "Konumumu güncelle",
+  "nbyNoneInRange": "{distance} içinde bir şey yok. Mesafeyi büyüt.",
+  "faqBank": "Zad'ın banka mesajlarını okuyabilmesi için: ana sayfada \"Banka bildirimlerini okumayı aç\"a dokun ve adımları izle. Anahtar griyse ya da \"Kısıtlanmış ayar\" çıkarsa: \"Uygulama bilgisi\" → üstteki ⋮ → \"Kısıtlanmış ayarlara izin ver\", sonra izni tekrar aç. Xiaomi ve Oppo'da durmaması için pili \"Kısıtlama yok\" yap.",
+  "faqAllowance": "\"Aile\" → \"Çocuk harçlıkları\" altında her çocuğu ve bakiyesini görürsün. \"Harçlık gönder\" bakiyeyi hemen artırır. Çocuk \"harçlık\" isteyebilir (onaylarsan eklenir) ya da \"bir şey al\" isteyebilir (onaylarsan ve bakiyesi yeterse düşülür).",
+  "faqReceipt": "Fişi kamera düğmesiyle çek. Zad tutarı, kalemleri ve fiş tarihini okur ve o güne kaydeder. Kaydetmeden önce tutarı ve kategoriyi kontrol et; kalemleri aynı adımda kilere ekleyebilirsin.",
+  "faqCountry": "Ülke ve para birimi kayıt sırasında belirlenir. Değiştirmek için: \"Hesabım\" → \"Ayarlar\" → pazar. Saat dilimi ve hatırlatma saatleri hesabın ülkesine göre işler.",
+  "faqVoice": "Sohbette mikrofona dokunup konuş; Zad sesli yanıt verir. Yanıt gecikirse ya da ses gelmezse bağlantını kontrol edip tekrar dene. Yazılı yanıt sohbette görünür kalır.",
+  "faqAppointments": "Randevular \"Randevularım\" → \"Yeni randevu\" altında; ya da sohbette Zad'a \"Perşembe saat 5'te doktoru hatırlat\" de. İlaçlar \"Aile eczanesi\"nde; her ilacın aileden kime ait olduğunu seçebilirsin.",
+  "faqFamily": "\"Aile\" altında yeni aile oluşturup kodu yakınlarına gönder ya da \"Katıl\"a dokunup sana gelen kodu yaz. Rolleri ve ödülleri yalnızca yönetici değiştirebilir.",
+  "faqPassword": "Giriş ekranında \"Şifreni mi unuttun?\"a dokunup e-postanı yaz; değiştirmen için bir bağlantı gelir.",
+  "faqDeleteAccount": "Hesabını \"Hesabım\" → \"Hesabı sil\" ile silebilirsin. Hesap ve verilerin 14 gün sonra kalıcı olarak silinir; daha önce giriş yaparsan geri alabilirsin.",
+  "kagBrandXiaomi": "Xiaomi / Redmi / POCO",
+  "kagStepsXiaomi": "Ayarlar → Uygulamalar → Zad → \"Otomatik başlatma\" açık, \"Pil tasarrufu\" → \"Kısıtlama yok\".",
+  "kagBrandOppo": "Oppo / Realme / OnePlus",
+  "kagStepsOppo": "Ayarlar → Pil → Zad → \"Arka plan etkinliğine izin ver\" ve \"Otomatik başlatma\" açık.",
+  "kagBrandVivo": "Vivo",
+  "kagStepsVivo": "Ayarlar → Pil → \"Arka planda yüksek güç tüketimi\" → Zad ve \"Otomatik başlatma\" açık.",
+  "kagBrandHuawei": "Huawei / Honor",
+  "kagStepsHuawei": "Ayarlar → Pil → Uygulama başlatma → Zad → \"Elle yönet\" ve üç seçeneği de aç.",
+  "kagBrandSamsung": "Samsung",
+  "kagStepsSamsung": "Ayarlar → Uygulamalar → Zad → Pil → \"Kısıtlanmamış\" seç ve \"Uyuyan uygulamalar\"dan çıkar.",
+  "kagBrandOther": "Diğer telefonlar",
+  "kagStepsOther": "Uygulama bilgisi → Pil → \"Kısıtlama yok\".",
+  "kagTitleOk": "Pil tasarrufu Zad'ı kapatmayacak",
+  "kagTitle": "Zad arka planda uyanık kalsın",
+  "kagBodyOk": "Telefonun Xiaomi, Oppo, Realme ya da Vivo ise \"Otomatik başlatma\"nın da açık olduğunu kontrol et.",
+  "kagBody": "Birçok telefon pil tasarrufu için uygulamaları kapatır; sokak uyarıları, hatırlatmalar ve banka okuma durur. Ayarlardan tek bir adım bunu çözer.",
+  "kagHideSteps": "Adımları gizle",
+  "kagShowSteps": "Telefonum için adımlar",
+  "kagOpenSettings": "Zad ayarlarını aç",
+  "salOnHome": "Açık. Zad evini biliyor ve dükkânlarda hatırlatacak.",
+  "salOnLearning": "Açık. Zad evinin yerini iki gecede öğrenir.",
+  "salNeedsAlways": "Uygulama kapalıyken çalışması için \"Her zaman izin ver\" gerekiyor",
+  "salNeedsLocation": "Telefonunda konum kapalı ya da reddedilmiş",
+  "salNoFix": "Şu anda konumunu bulamadık. Dışarıda tekrar dene.",
+  "salFailed": "Android dükkânları kaydetmeyi reddetti. Tekrar dene.",
+  "salOff": "Market ya da eczanenin yanından geçerken Zad eksiklerini hatırlatır",
+  "salSection": "Dışarıdayken",
+  "salSwitch": "Dükkân yakınında uyarılar",
+  "salWhyTitle": "Zad sokakta yanında",
+  "salWhyShops": "Market ya da eczanenin yanından mı geçiyorsun? Zad evde eksik olanları ve bitmek üzere olan ilaçları söyler.",
+  "salWhyHome": "Bir çıkıştan eve mi döndün? Ne kadarı nerede harcadığını söyler. Evinin konumu telefonunda kalır; sunucu yalnızca çıkış ve dönüş saatini bilir.",
+  "salWhyBattery": "Dükkânları sürekli açık bir GPS değil Android izler; pil etkilenmez. İstediğin zaman buradan kapatabilirsin.",
+  "salWhyNext": "Sonraki adımda \"Her zaman izin ver\"i seç.",
+  "salContinue": "Devam et",
+  "occNewYearTitle": "Mutlu yıllar!",
+  "occNewYearAsk": "Zad {year} para hedeflerini tek dokunuşla hazırlasın mı?",
+  "@occNewYearAsk": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAskGulf": "Zad {year} para hedeflerini tek dokunuşla hazırlasın mı?",
+  "@occNewYearAskGulf": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAction": "Hazırla",
+  "occNewYearPrompt": "{year} para hedeflerimi gerçek rakam ve harcamalarımdan hazırla; onaylayacağım hedefler öner.",
+  "@occNewYearPrompt": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occRamadanTitle": "Ramazan mübarek",
+  "occRamadanAsk": "Evde eksik olanlardan bir Ramazan alışveriş listesi hazırlayayım mı?",
+  "occRamadanAskGulf": "Evde eksik olanlardan bir Ramazan alışveriş listesi hazırlayayım mı?",
+  "occRamadanAction": "Listeyi hazırla",
+  "occRamadanPrompt": "Evde gerçekten eksik olanlardan Ramazan listesi hazırla ve bütçe içinde alışveriş listesine ekle.",
+  "occFitrTitle": "Ramazan Bayramın kutlu olsun!",
+  "occFitrAsk": "Eldeki paradan bayram bütçesi (harçlık, giysi, davet) yapayım mı?",
+  "occFitrAskGulf": "Eldeki paradan bayram bütçesi (harçlık, giysi, davet) yapayım mı?",
+  "occEidAction": "Yap",
+  "occFitrPrompt": "Ramazan Bayramı bütçesi yap: harçlık, giysi ve davetler, eldekinden, bütçeyi aşmadan.",
+  "occAdhaTitle": "Kurban Bayramın kutlu olsun!",
+  "occAdhaAsk": "Eldeki paradan bayram bütçesi yapayım mı?",
+  "occAdhaAskGulf": "Eldeki paradan bayram bütçesi yapayım mı?",
+  "occAdhaPrompt": "Eldekinden Kurban Bayramı bütçesi yap: harçlık, davetler ve kesersek kurban.",
+  "occHijriTitle": "Hicri yılın kutlu olsun",
+  "occHijriAsk": "Hedeflerini gözden geçirip gidişatına bakalım mı?",
+  "occHijriAskGulf": "Hedeflerini gözden geçirip gidişatına bakalım mı?",
+  "occHijriAction": "Gözden geçir",
+  "occHijriPrompt": "Hedeflerimi gözden geçir, her birinin durumunu söyle ve geride kalanlar için küçük bir adım öner.",
+  "occMotherTitle": "Anneler Günü kutlu olsun",
+  "occMotherAsk": "Bütçe içinde bir Anneler Günü hediyesi önereyim mi?",
+  "occMotherAskGulf": "Bütçe içinde bir Anneler Günü hediyesi önereyim mi?",
+  "occSuggestAction": "Öner",
+  "occMotherPrompt": "Bütçem içinde bir Anneler Günü hediyesi öner.",
+  "occOwnAnnivTitle": "Yıl dönümünüz kutlu olsun",
+  "occOwnAnnivAsk": "Bu akşam için bütçe içinde bir gezme önereyim mi?",
+  "occOwnAnnivAskGulf": "Bu akşam için bütçe içinde bir gezme önereyim mi?",
+  "occOwnAnnivPrompt": "Bugün evlilik yıl dönümümüz. Bütçem içinde bu akşam için bir gezme öner.",
+  "occOwnAnnivSoonTitle": "Yıl dönümünüze 3 gün kaldı",
+  "occOwnAnnivSoonAsk": "Bütçe içinde bir hediye ya da gezme önereyim mi?",
+  "occOwnAnnivSoonAskGulf": "Bütçe içinde bir hediye ya da gezme önereyim mi?",
+  "occOwnAnnivSoonPrompt": "Yıl dönümümüz {date}. Bütçem içinde bir hediye ya da gezme öner.",
+  "@occOwnAnnivSoonPrompt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "occBirthdayOf": "{name} doğum günü",
+  "@occBirthdayOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occAnniversaryOf": "{name} evlilik yıl dönümü",
+  "@occAnniversaryOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayTitle": "Bugün: {what}",
+  "@occTodayTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayAsk": "Gönderebileceğin bir tebrik mesajı yazayım mı?",
+  "occTodayAskGulf": "Gönderebileceğin bir tebrik mesajı yazayım mı?",
+  "occTodayAction": "Yaz",
+  "occTodayPrompt": "Bugün {what}. Göndereceğim kısa, sıcak bir tebrik yaz.",
+  "@occTodayPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonTitle": "{what}: 3 gün kaldı",
+  "@occSoonTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonAsk": "Bütçe içinde bir hediye önerip parasını ayırayım mı?",
+  "occSoonAskGulf": "Bütçe içinde bir hediye önerip parasını ayırayım mı?",
+  "occSoonAction": "Hediye öner",
+  "occSoonPrompt": "{what} {date} tarihinde. Bütçem içinde iki hediye fikri öner; onaylarsam parasını o güne kadar hedef olarak ayır.",
+  "@occSoonPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "briefToday": "bugün",
+  "briefTomorrow": "yarın",
+  "briefAfterTomorrow": "öbür gün",
+  "briefInDays": "{days} gün sonra",
+  "@briefInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "briefDoseTitle": "{name} dozu zamanı",
+  "@briefDoseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "briefDoseDetail": "Saati {time}. Alınca “Aldım”a dokun.",
+  "@briefDoseDetail": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefMissedTitle": "{count, plural, =1{Kaçan bir doz} other{Kaçan {count} doz}}",
+  "@briefMissedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefMissedDetail": "Eczaneyi açıp alınanları kaydet",
+  "briefOverspentTitle": "Eldekinden {amount} fazla harcadın",
+  "@briefOverspentTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "briefOverspentDetail": "Param’a bak. Zad nereden kısacağını önerebilir.",
+  "briefInstalment": "{name} taksidi {when}",
+  "@briefInstalment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRenewal": "{name} {when}",
+  "@briefRenewal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefListComma": ", ",
+  "briefMore": " ve {count} tane daha",
+  "@briefMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefShortTitle": "Eksiğin: {names}",
+  "@briefShortTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefShortDetail": "Evim’i açıp alışveriş listesine ekle",
+  "briefAbout": "yaklaşık {when}",
+  "@briefAbout": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningTitle": "Yakında bitecek: {names}",
+  "@briefRunningTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningEstimate": "Şimdiye kadarki tüketimine göre tahmin. Alışveriş listesine ekleyelim mi?",
+  "briefRunningRate": "Tüketim hızına göre. Alışveriş listesine ekleyelim mi?",
+  "briefFamilyTitle": "Aile sohbetinden: {names}",
+  "@briefFamilyTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefFamilyNobody": "Bunların eksik olduğu söylendi. Alışveriş listesine ekleyelim mi?",
+  "briefAndJoin": " ve ",
+  "briefFamilySaid": "{count, plural, =1{{who} bunların eksik olduğunu söyledi. Alışveriş listesine ekleyelim mi?} other{{who} bunların eksik olduğunu söylediler. Alışveriş listesine ekleyelim mi?}}",
+  "@briefFamilySaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayTitle": "Gününü kapat",
+  "closeDayIntro": "Her cevap gününü kapatır, yoldaşın da akşam yemeğini yer.",
+  "closeDayAllGood": "Hepsi tamam",
+  "closeDayCash": "Nakit harcadım",
+  "closeDayMissing": "Eksik bir şey var",
+  "closeDayLinkBank": "Kendim görebilmem için bankayı bağla",
+  "closeDayOffline": "Bağlantı yok. Geri gelince gününü kapat.",
+  "closeDayFailed": "Gününü şu an kapatamadım. Tekrar dene.",
+  "closeDayNothing": "Bugün hiç harcama görmedim. Nakit harcadın mı?",
+  "closeDayUnnamed": "Harcama",
+  "closeDayThings": "{count, plural, =1{bir harcama} other{{count} harcama}}",
+  "@closeDayThings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayAndMore": " ve {count} tane daha",
+  "@closeDayAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDaySeen": "Bugün {things} gördüm: {listed}{more}. Nakit bir şey var mı?",
+  "@closeDaySeen": {
+    "placeholders": {
+      "things": {
+        "type": "String"
+      },
+      "listed": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayAlready": "Günün zaten kapalı",
+  "closeDayPoints": " yoldaşına +{xp} puan",
+  "@closeDayPoints": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayDinner": ", akşam yemeğini de yedi",
+  "closeDayDone": "Günün kapandı{points}{dinner}",
+  "@closeDayDone": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "dinner": {
+        "type": "String"
+      }
+    }
+  },
+  "questionYes": "Evet",
+  "questionNo": "Hayır",
+  "questionOpenCamera": "Kamerayı aç",
+  "questionSend": "Gönder",
+  "insightsTitle": "Zad’ın akıllı bakışı",
+  "insightsRegion": "Ülke ve para birimi",
+  "insightsWarning": "Uyarı",
+  "insightsInfo": "Bilgi",
+  "insightsNotRelevant": "Önemli değil",
+  "insightsWrongNumber": "Sayı yanlış",
+  "insightsAlreadyKnew": "Zaten biliyordum",
+  "localBudgetTitle": "{category} bütçesi tükenmek üzere",
+  "@localBudgetTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localBudgetBody": "Bu ay {category} için {budget} tutarının {spent} kadarını harcadın.",
+  "@localBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleTitle": "Kullanılmayan abonelik: {name}",
+  "@localSubIdleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleBody": "{name} için son zamanlarda hareket yok. İptal edersen yılda {amount} tasarruf edebilirsin.",
+  "@localSubIdleBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyTitle": "Pahalı abonelik: {name}",
+  "@localSubCostlyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyBody": "Bu abonelik sana yılda {amount} tutuyor. Devam etmeye değer mi?",
+  "@localSubCostlyBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localWelcomeTitle": "Zad’a hoş geldin",
+  "localWelcomeBody": "Verilerini inceleyip akıllı öneriler verebilmemiz için işlem ya da kiler ürünü ekle.",
+  "smartBudgetHead": "Bütçe uyarısı",
+  "smartBudgetTitle": "Bütçe uyarısı — %{pct}",
+  "@smartBudgetTitle": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "smartBudgetBody": "{limit} bütçenin {spent} kadarını harcadın. Harcamalarını gözden geçir!",
+  "@smartBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewTitle": "{name} yakında yenileniyor!",
+  "@smartRenewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewBody": "{name} aboneliğin {amount} tutarında {days, plural, =0{bugün} other{{days} gün içinde}} yenilenecek.",
+  "@smartRenewBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLowTitle": "Stok azaldı",
+  "smartLowBody": "Bu ürünler alışveriş listene eklendi: {items}",
+  "@smartLowBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckTitle": "{name} bitti mi?",
+  "@smartCheckTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckBody": "Kullanım hızına göre {name} bitmek üzere olmalı. Kileri aç ve miktarı güncelle ki daha iyi öğreneyim.",
+  "@smartCheckBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pushChannelName": "Zad uyarıları",
+  "pushChannelDescription": "Zad asistanından zamanında uyarılar",
+  "pushListen": "Zad’ı dinle",
+  "pushYesMe": "Evet, bendim",
+  "pushNotMe": "Ben değildim",
+  "sharingTitle": "Giriş ve çıkışlarını paylaşıyorsun",
+  "sharingBody": "{who} şu yerlere giriş ve çıkışını görebilir: {places}. Konumun sürekli değil. “Ailem” bölümünden durdurabilirsin.",
+  "@sharingBody": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingSomeone": "Aileden biri",
+  "sharingAnd": " ve ",
+  "sharingChannelName": "Aileyle yer paylaşımı",
+  "sharingChannelDescription": "Giriş ve çıkış paylaşımı açık olduğu sürece görünür",
+  "flqOk": "Tamam",
+  "flqSoon": "Birazdan oradayım",
+  "flqMilk": "Listeye süt ekle",
+  "flqBread": "Listeye ekmek ekle",
+  "flqAllowance": "Harçlığa ihtiyacım var",
+  "flqOrderFood": "Yemek söyleyelim mi?",
+  "flqWellDone": "Aferin hepinize!",
+  "flqThanks": "Çok teşekkürler",
+  "flqBless": "Allah sizi mutlu etsin",
+  "flqTasbih": "Tesbihe devam!",
+  "flLoadFailed": "Aile verileri alınamadı. Tekrar denemek için aşağı çek.",
+  "flMessageFailed": "Mesaj gönderilemedi. İnternetini kontrol et.",
+  "flItemUnclear": "Lütfen ürünün adını açıkça yaz. Örnek: 'süt ekle'",
+  "flItemAdded": "'{name}' alışveriş listesine eklendi",
+  "flItemError": "Üzgünüm, '{name}' eklenirken bir hata oluştu",
+  "flTaskAdded": "{name} için görev eklendi: '{title}'",
+  "flAiBusy": "Yapay zekâ şu anda biraz meşgul. Birazdan tekrar dene.",
+  "flPauseAdminOnly": "Düşünme molasını yalnızca yönetici değiştirebilir.",
+  "flPauseFailed": "Düşünme molası değiştirilemedi. Tekrar dene.",
+  "flServerUnreachable": "Sunucuya ulaşılamadı. Tekrar dene.",
+  "flAllowanceAdminOnly": "Harçlığı yalnızca yönetici gönderebilir.",
+  "flAllowanceAmount": "Sıfırdan büyük bir tutar yaz.",
+  "flAllowanceFailed": "Harçlık gönderilemedi. Tekrar dene.",
+  "flAllowanceSent": "{name} için {amount} harçlık gönderdim",
+  "flSos": "Dikkat, acil durum!",
+  "flDecideAdminOnly": "Bu kararı yalnızca yönetici verebilir.",
+  "flDecideNoBalance": "Bakiyesi bu istek için yetmiyor. Önce harçlık gönder, sonra onayla.",
+  "flDecideFailed": "Karar kaydedilemedi. Tekrar dene.",
+  "flApproved": "İstek onaylandı: {request}",
+  "flRejected": "İstek reddedildi: {request}",
+  "flPollClosed": "Oylama kapandı.",
+  "flVoteFailed": "Oyun kaydedilemedi. Tekrar dene.",
+  "flPollCloseForbidden": "Oylamayı yalnızca açan kişi ya da yönetici kapatabilir.",
+  "flPollCloseFailed": "Oylama kapatılamadı. Tekrar dene.",
+  "flEditNotSaved": "Değişiklik kaydedilemedi.",
+  "flRewardAdminOnly": "Ödülü yalnızca yönetici belirleyebilir.",
+  "flChoreNotAdded": "Görev eklenemedi. Tekrar dene.",
+  "flUndoAdminOnly": "Tamamlanan görevi yalnızca yönetici geri alabilir.",
+  "flChoreNotYours": "Bu başkasının görevi.",
+  "flChoreUpdateFailed": "Görev güncellenemedi.",
+  "flChorePaid": "Harika! Bakiyeye {amount} eklendi.",
+  "flItemNotAdded": "Ürün eklenemedi. Tekrar dene.",
+  "flLimitsAdminOnly": "Harcama sınırlarını yalnızca yönetici belirleyebilir.",
+  "flLimitsNotSaved": "Sınırlar kaydedilemedi. Tekrar dene.",
+  "flGoalNoSuggestion": "Zad şu anda hedef öneremedi. Tekrar dene.",
+  "flGoalNotSaved": "Hedef kaydedilemedi. Tekrar dene.",
+  "proposalAlreadyPosted": "Zaten kaydedilmişti, tekrarlanmadı.",
+  "proposalPosted": "Tamam, kaydedildi.",
+  "proposalAlreadyRejected": "Zaten reddedilmişti.",
+  "proposalRejected": "Tamam, sayılmayacak.",
+  "proposalMerged": "Bunları tek işlem saydık, iki kez sayılmayacak.",
+  "proposalExpired": "Bu talebin üzerinden bir haftadan fazla zaman geçti ve süresi doldu.",
+  "proposalPostpone4h": "4 saat ertele",
+  "proposalPickDirection": "Yönü seç",
+  "proposalIncomeExpected": "Beklenen gelir",
+  "proposalTransferExpected": "Beklenen transfer",
+  "proposalExpenseExpected": "Beklenen gider",
+  "proposalSource": "Kaynak: {source}",
+  "@proposalSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalBalanceUnchanged": "Kararından önce bakiye değişmeyecek.",
+  "proposalDecideFailed": "Karar uygulanamadı. Tekrar dene.",
+  "proposalDeciding": "Karar uygulanıyor…",
+  "proposalDuplicateQuestion": "Aynı tutarda, neredeyse aynı anda başka bir işlem var. Bu aynı işlem mi?",
+  "proposalSameTransaction": "Aynı işlem",
+  "proposalSeparateTransaction": "Başka bir işlem",
+  "proposalDirectionWrong": "Yön yanlış mı?",
+  "proposalLoadFailed": "Talepler yüklenemedi",
+  "proposalNothingWaiting": "Senden bekleyen bir şey yok",
+  "proposalBankWaitingHint": "Onayını gerektiren bir banka mesajı geldiğinde burada göreceksin.",
+  "proposalKindTransfer": "Transfer",
+  "familyRoleAdmin": "Yönetici",
+  "familyRoleMember": "Üye",
+  "familyRoleChild": "Çocuk",
+  "familyFailInvalidCode": "Bu kod doğru değil. Aile yöneticisinden yeni bir tane al.",
+  "familyFailTooMany": "Çok fazla kod denendi. Bir saat bekleyip tekrar dene.",
+  "familyFailAlreadyInFamily": "Zaten bir ailedesin. Önce oradan çık.",
+  "familyFailLastAdmin": "Son yönetici sensin. Önce başka birini yönetici yap.",
+  "familyFailNotAllowed": "Bu yalnızca yöneticiler için.",
+  "familyFailOffline": "Bunun için internet bağlantısı gerekir.",
+  "familyFailUnknown": "Bir sorun oluştu. Tekrar dene.",
+  "famDoneTasks": "{count, plural, =1{{count} görev} other{{count} görev}}",
+  "@famDoneTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famTreeScore": "{count, plural, =1{{count} tesbih} other{{count} tesbih}}",
+  "@famTreeScore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famSavingsGoalTitle": "Birikim hedefi",
+  "famNoLimit": "Limit yok",
+  "famGroceriesTitle": "Ortak market listesi",
+  "famGroceriesSubtitle": "Aile üyelerinin eklediği ya da Zad'ın önerdiği alışveriş listesi.",
+  "famNoGroceryRequests": "Şu an market talebi yok.",
+  "famGroceryHint": "Sohbete \"süt ekle\" yaz ya da üstteki + simgesine dokun.",
+  "famExpensesTitle": "Çocukların harcamaları",
+  "famChildrenOverview": "Çocukların bakiyeleri ve taleplerine genel bakış",
+  "famNoChildrenYet": "Henüz kayıtlı çocuk yok",
+  "famSetChildHint": "Üyeler sayfasından bir üyeyi \"çocuk\" yap.",
+  "famThinkPause": "24 saat düşünme molası",
+  "famThinkPauseHint": "Satın alma talebi gönderildikten bir gün sonrasına kadar onaylanmaz. Reddetmek her zaman mümkün; harçlık talepleri etkilenmez.",
+  "famChildExpenseTitle": "{alias} için harçlık",
+  "@famChildExpenseTitle": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famAddedToBalance": "Bakiyesine hemen eklenir",
+  "famTransferAction": "Gönder",
+  "famBalanceLine": "Bakiye: {amount}",
+  "@famBalanceLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famGoalLine": "Hedef: {amount}",
+  "@famGoalLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famChoresProgress": "{done}/{total} {total, plural, =1{görev} other{görev}}",
+  "@famChoresProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "famSendAllowance": "Harçlık gönder",
+  "famMonthlySpending": "Aylık harcama",
+  "famPendingRequests": "Bekleyen talepler ({count})",
+  "@famPendingRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famApprove": "Onayla",
+  "famBudgetRewards": "Bütçe ve ödüller",
+  "famSavingsGoalFamily": "Aile birikim hedefi",
+  "famNoGoalThisMonth": "Bu ay için henüz birikim hedefi yok",
+  "famSuggestGoal": "Yapay zekayla hedef öner",
+  "famNoChildrenForStats": "İstatistiklerini göstermek için eklenmiş çocuk yok.",
+  "famChildBalanceStats": "Çocuk bakiyesi istatistikleri",
+  "famTotalRewardsPaid": "Ödenen toplam ödül",
+  "famGoalSummary": "Hedef: {amount}, {days, plural, =1{{days} gün} other{{days} gün}} içinde",
+  "@famGoalSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famApproveGoal": "Hedefi onayla",
+  "famChatStartHint": "Sohbete ailene ilk mesajı göndererek başla",
+  "famChatAddChores": "Görev ekle",
+  "famChatRequestGroceries": "Market iste",
+  "famChatAskZad": "@Zad'a danış",
+  "famUnpin": "Sabitlemeyi kaldır",
+  "famPin": "Sabitle",
+  "famReact": "Tepki ver",
+  "famEmergencyFrom": "{alias} adlı kişiden acil çağrı!",
+  "@famEmergencyFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPurchaseFrom": "{alias} adlı kişiden satın alma talebi",
+  "@famPurchaseFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famApproveAndDeduct": "Onayla ve düş",
+  "famApproved": "Onaylandı",
+  "famRejected": "Reddedildi",
+  "famVoteFrom": "{alias} oyu",
+  "@famVoteFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollCloses": "{time} · {closesIn} kapanır",
+  "@famPollCloses": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "closesIn": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosePoll": "Oylamayı kapat",
+  "famPollNoVotes": "Hiç oy almadan kapandı",
+  "famPollTie": "Berabere kapandı — karar sizin",
+  "famPollAdultsAgreed": "Yetişkinlerin hepsi «{option}» üzerinde anlaştı",
+  "@famPollAdultsAgreed": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollMajority": "Çoğunluk «{option}» seçti",
+  "@famPollMajority": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosesInHour": "bir saat içinde",
+  "famClosesInHours": "{hours, plural, =1{{hours} saat} other{{hours} saat}} içinde",
+  "@famClosesInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "famClosesTomorrow": "yarın",
+  "famClosesInDays": "{days, plural, =1{{days} gün} other{{days} gün}} içinde",
+  "@famClosesInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famComposerHint": "Mesaj yaz ya da @Zad...",
+  "alsOn": "Açık: Zad uygulama kapalıyken de seni uyarabilir",
+  "alsOff": "Kapalı: Zad'ın uyarıları sana ulaşmaz",
+  "alsChecking": "Kontrol ediliyor…",
+  "alsTitle": "Uyarılar",
+  "alsPhone": "Zad'ın bu telefondaki uyarıları",
+  "alsOpenSystem": "Sistem ayarlarını aç",
+  "alsTurnOn": "Uyarıları aç",
+  "adEarned": "Ödülün yolda…",
+  "adDismissed": "Reklam ödülden önce kapatıldı.",
+  "adNoneNow": "Şu an reklam yok. Biraz sonra tekrar dene.",
+  "adDoneToday": "Bugünkü reklamlar bitti",
+  "adNextInMinute": "Sonraki reklam bir dakika sonra",
+  "adWeekSeen": "{n, plural, other{Bu hafta {n} reklam izledin}}",
+  "adWeekBody": "{n, plural, other{Yaklaşık {n} dakikanı aldı. Abonelikte hiç reklam yok, daha çok hak var.}}",
+  "adWeekPlans": "Paketleri gör",
+  "adWeekLater": "Şimdi değil",
+  "camSheetTitle": "Akıllı Zad kamerası",
+  "camSheetPantry": "Kileri tara",
+  "camSheetReceipt": "Fiş tara",
+  "camSheetPrescription": "Reçete",
+  "camSheetTimetable": "Ders programı",
+  "camSheetCancel": "İptal",
+  "lbTitle": "Ailemizin bahçesi",
+  "lbSubtitle": "Ailede tesbih sıralaması",
+  "lbStreak": "{n, plural, other{Üst üste {n} gün}}",
+  "lbWho": "Bu hafta bizi kim geçecek?",
+  "lbTry": "Zad'ı indir, ailenle bir hafta dene",
+  "lbSubject": "Sıralamayı paylaş",
+  "affBuyAmazon": "Amazon'dan al",
+  "mktSaveFailed": "Seçimini kaydedemedik. Tekrar dene.",
+  "mktTitle": "Yurdun neresi?",
+  "mktState": "Zad senin dilinle konuşur, ülkenin para birimiyle hesaplar",
+  "mktContinue": "Devam",
+  "billPending": "Google Play ödemeyi hâlâ onaylıyor. Biter bitmez paket açılacak.",
+  "billCanceled": "Ödeme iptal edildi.",
+  "billRefused": "Google Play ödemeyi reddetti: {why}",
+  "billUnknown": "bilinmeyen hata",
+  "billNotGranted": "Google ödemeyi onayladı ama paket açılmadı. Desteğe yaz.",
+  "billPetAdded": "Yol arkadaşının dolabına eklendi",
+  "billGranted": "Paketin açıldı",
+  "billRetryLater": "Paketi şu an açamadık. Zad'ı açtığında tekrar deneyeceğiz.",
+  "briefTook": "Aldım",
+  "briefAddThem": "Ekle",
+  "authConfirmSent": "{email} adresine onay bağlantısı gönderdik. Aç ve geri dön.",
+  "authResetIfKnown": "Bu e-posta kayıtlıysa şifre değiştirme bağlantısı gönderildi.",
+  "whenNow": "Şimdi",
+  "whenMinutes": "{n, plural, other{{n} dakika önce}}",
+  "whenHours": "{n, plural, other{{n} saat önce}}",
+  "whenYesterday": "Dün",
+  "kidsHeroName": "Şampiyon",
+  "famLimitDaily": "Günlük",
+  "refusalNoAttempts": "Yeterli hakkın kalmadı",
+  "refusalWait": "Biraz bekle",
+  "famAskMoney": "Harçlığa ihtiyacım var: {amount}",
+  "famAskMoneyWhy": "Harçlığa ihtiyacım var: {amount} — {why}",
+  "famAskBuy": "{what} almak için {amount} lazım",
+  "famPauseUnknown": "Düşünme molası açık: istek henüz 24 saati doldurmadı. İkna olmadıysan şimdi reddet.",
+  "famPauseHours": "{n, plural, other{Düşünme molası: {n} saat içinde onaylayabilirsin. İkna olmadıysan şimdi reddet.}}",
+  "tsbStage": "{level, select, l5{meyveli} l4{ağaç} l3{fidan} l2{filizlenmiş tohum} other{tohum}}",
+  "tsbSaidStage": "Tesbih: {tree} artık {stage} aşamasında!",
+  "tsbSaidScore": "{tree} {n} tesbihe ulaştı!",
+  "tsbSaidFruit": "Tebrikler! {tree} ilk kez meyve verdi!",
+  "tsbSaidStreak": "{tree} {n} gündür aralıksız etkin! Devam!",
+  "tsbSeedName": "Tohum",
+  "memScope": "{scope, select, general{Senin hakkında} spending_pattern{Harcaman} cycle_pattern{Maaş dönemi} weekly_synthesis{Haftanın özeti} data_quality{Veri doğruluğu} dismissal{Kapattığın uyarı} proactive_dismissal{Kapattığın uyarı} other{Not}}",
+  "memFailOffline": "Şu an bağlantı yok. İnternet gelince tekrar dene",
+  "memFailNotSaved": "Bunu kaydedemedim, tekrar dene",
+  "quietExams": "Sınav dönemi: Zad uyarıları {date} tarihine kadar kısıyor",
+  "quietUntil": "Zad uyarıları {date} tarihine kadar kısıyor. İlaç ve randevular aynı kalıyor",
+  "orbState": "{state, select, idle{Zad: sakin} listening{Zad: dinliyor} focused{Zad: düşünüyor} speaking{Zad: konuşuyor} happy{Zad: mutlu} alert{Zad: uyarı} celebrating{Zad: kutluyor} sad{Zad: üzgün} hungry{Zad: aç} thirsty{Zad: susamış} sleepy{Zad: uykulu} other{Zad}}",
+  "orbAsleep": "{name} uyuyor",
+  "permExactAlarmsTitle": "Zamanında alarmlar",
+  "permExactAlarmsWhy": "İlaç ve sahur alarmları geç değil, tam dakikasında çalsın diye.",
+  "alarmTestCta": "Alarmı dene",
+  "alarmTestSoon": "5 saniye sonra çalacak. Ekranı kilitle ve dinle.",
+  "alarmTestBody": "Alarm çalışıyor. İlaç hatırlatmaları da bu sesle çalar.",
+  "alarmTestBlocked": "Zad bildirimleri kapalı, alarm çalamaz. Telefon ayarlarından aç.",
+  "phClockCta": "Telefon saatine ekle",
+  "phClockBody": "Saat uygulamasına her gün için alarm eklenir: {times}. Oradan silene kadar kalır, Zad'ın hatırlatması da çalışmaya devam eder.",
+  "phClockDone": "Saatler, Saat uygulamasına gönderildi."
 }

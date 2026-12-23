@@ -79,12 +79,15 @@ class SupportTickets {
         : crashLog;
     final log = shortLog == null || shortLog.trim().isEmpty
         ? ''
+        // The support inbox reads these two.
+        // l10n: data-begin
         : '\n\n── سجل الأعطال ──\n$shortLog';
     return Uri(
       scheme: 'mailto',
       path: inbox,
       query: _query(<String, String>{
         'subject': '[زاد – دعم] $subject',
+        // l10n: data-end
         'body': '$message$log',
       }),
     );

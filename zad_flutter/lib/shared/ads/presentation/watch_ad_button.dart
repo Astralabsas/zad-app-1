@@ -29,6 +29,7 @@ import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
+import 'package:zad/shared/quota/presentation/attempts_text.dart';
 
 /// When the balance is read again after an ad: SSV usually lands within a
 /// few seconds, sometimes later.
@@ -115,10 +116,10 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
     setState(() {
       _busy = false;
       _note = switch (outcome) {
-        RewardedOutcome.earned => 'المكافأة في الطريق لرصيدك…',
+        RewardedOutcome.earned => l.adEarned,
         RewardedOutcome.unverified => l.adSheetLate,
-        RewardedOutcome.dismissed => 'الإعلان اتقفل قبل المكافأة.',
-        RewardedOutcome.unavailable => 'مفيش إعلان دلوقتي. جرّب كمان شوية.',
+        RewardedOutcome.dismissed => l.adDismissed,
+        RewardedOutcome.unavailable => l.adNoneNow,
       };
     });
     if (outcome == RewardedOutcome.earned) {
@@ -169,9 +170,9 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
 
     final String title;
     if (preview.capped) {
-      title = 'خلصت إعلانات النهارده';
+      title = l.adDoneToday;
     } else if (waiting) {
-      title = 'الإعلان الجاي بعد دقيقة';
+      title = l.adNextInMinute;
     } else {
       title = widget.label ?? l.adCardTitle;
     }
@@ -416,9 +417,9 @@ String rewardLabel(ZadL10n l, AdRewardPreview p) {
     if (p.rewardVoice > 1) l.rewardVoiceMany(plainDigits(p.rewardVoice)),
     if (p.rewardImages == 1) l.rewardImageOne,
     if (p.rewardImages > 1) l.rewardImageMany(plainDigits(p.rewardImages)),
-    if (p.rewardText > 0) attemptsLabel(p.rewardText),
+    if (p.rewardText > 0) attemptsLabel(l, p.rewardText),
   ];
-  return parts.isEmpty ? attemptsLabel(p.total) : parts.join(' + ');
+  return parts.isEmpty ? attemptsLabel(l, p.total) : parts.join(' + ');
 }
 
 /// «رسالة»، «رسالتين»، «٥ رسايل»، «١١ رسالة».

@@ -10,13 +10,15 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
 /// The four household groups of section 1, in the order the PDF shows them.
 enum FamilyGroup {
+  // l10n: data-begin (keyword lists matched against what customers type)
   /// Groceries, bills, rent, cleaning, upkeep.
-  house('مصاريف البيت', <String>[
+  house(<String>[
     'بقالة', 'البقالة', 'بقاله', 'سوبرماركت', 'سوبر ماركت', 'هايبر', //
     'تموين', 'خضار', 'فاكهة', 'فواكه', 'لحوم', 'لحمة', 'فراخ', 'خبز',
     'عيش', 'منظفات', 'فواتير', 'الفواتير', 'كهرب', 'مياه', 'غاز', 'إيجار',
@@ -26,7 +28,7 @@ enum FamilyGroup {
   ]),
 
   /// School, nursery, diapers, formula, toys, pocket money.
-  kids('مستلزمات الأطفال', <String>[
+  kids(<String>[
     'أطفال', 'اطفال', 'الأطفال', 'طفل', 'الطفل', 'ولاد', 'العيال', //
     'مدرسة', 'مدرسه', 'مدارس', 'المدرسة', 'التعليم', 'تعليم', 'حضانة',
     'دروس', 'درس خصوصي', 'كتب', 'أدوات مدرسية', 'زي مدرسي', 'يونيفورم',
@@ -35,24 +37,33 @@ enum FamilyGroup {
   ]),
 
   /// Pharmacy, medicine, doctors.
-  pharmacy('الأدوية والصيدلية', <String>[
+  pharmacy(<String>[
     'صيدلية', 'صيدليه', 'الصيدلية', 'دواء', 'الدواء', 'أدوية', 'ادوية', //
     'علاج', 'الرعاية الصحية', 'صحة', 'مستشفى', 'عيادة', 'طبيب', 'دكتور',
     'تحاليل', 'أشعة', 'النهدي', 'nahdi', 'pharmacy', 'hospital', 'clinic',
   ]),
 
   /// Outings, restaurants, clubs, trips.
-  activities('الأنشطة والخروجات العائلية', <String>[
+  activities(<String>[
     'ترفيه', 'خروج', 'خروجة', 'فسحة', 'نزهة', 'رحلة', 'مصيف', 'سفر', //
     'نادي', 'النادي', 'سينما', 'ملاهي', 'حديقة', 'مطعم', 'مطاعم', 'المطاعم',
     'كافيه', 'أكل برا', 'الأكل برا', 'وجبات', 'توصيل طعام', 'طلبات',
     'هدايا', 'هدية', 'عيد ميلاد', 'restaurant', 'cafe', 'cinema',
   ]);
+  // l10n: data-end
 
-  new(this.label, this.keywords);
+  new(this.keywords);
 
-  /// The card's title.
-  final String label;
+  /// The card's title, Arabic when no [l] is given.
+  String label([ZadL10n? l]) {
+    final t = l ?? zadL10nArabic;
+    return switch (this) {
+      house => t.irGroupHouse,
+      kids => t.irGroupKids,
+      pharmacy => t.irGroupPharmacy,
+      activities => t.irGroupActivities,
+    };
+  }
 
   /// Matched, case-insensitively, inside the category, title and merchant.
   final List<String> keywords;
@@ -70,6 +81,7 @@ enum FamilyGroup {
 }
 
 /// Transport, for the costly-trips alert. Matching data — see the header.
+// l10n: data-begin
 const List<String> _transportKeywords = <String>[
   'مواصلات', 'المواصلات', 'أوبر', 'اوبر', 'كريم', 'تاكسي', 'تكسي', //
   'بنزين', 'وقود', 'بترول', 'محطة وقود', 'باص', 'اتوبيس', 'أتوبيس', 'قطار',
@@ -77,14 +89,17 @@ const List<String> _transportKeywords = <String>[
   'موقف', 'uber', 'careem', 'taxi', 'indrive', 'didi', 'bolt', 'fuel',
   'parking',
 ];
+// l10n: data-end
 
 /// Categories a cap must not cut: medicine, bills, rent, instalments,
 /// school fees. Zad never suggests trimming a fixed obligation.
+// l10n: data-begin
 const List<String> _essentialKeywords = <String>[
   'صيدلية', 'دواء', 'أدوية', 'علاج', 'الرعاية الصحية', 'مستشفى', 'طبيب', //
   'فواتير', 'الفواتير', 'كهرب', 'مياه', 'غاز', 'إيجار', 'ايجار', 'قسط',
   'أقساط', 'الأقساط', 'التعليم', 'مدرسة', 'مدارس', 'حضانة', 'تأمين',
 ];
+// l10n: data-end
 
 String _haystack(ZadTransaction t) => <String?>[
   t.category,
@@ -98,7 +113,7 @@ bool _matches(String text, List<String> keywords) =>
 /// The category a transaction is filed under, `أخرى` when it has none.
 String categoryOf(ZadTransaction t) {
   final c = t.category?.trim() ?? '';
-  return c.isEmpty ? 'أخرى' : c;
+  return c.isEmpty ? 'أخرى' : c; // l10n: data
 }
 
 /// One card of section 1.
@@ -533,51 +548,52 @@ double suggestedCap({
 }
 
 /// Practical steps built from the analysis — the non-AI half of section 3.
-List<String> savingSteps(MonthlyAnalysis a, String Function(double) money) {
+List<String> savingSteps(
+  MonthlyAnalysis a,
+  String Function(double) money, [
+  ZadL10n? l,
+]) {
+  final s10n = l ?? zadL10nArabic;
   final steps = <String>[];
   for (final d in a.duplicates.take(2)) {
     steps.add(
-      '«${d.title}» اتشرى ${timesLabel(d.count)} في أسبوع واحد '
-      'بـ ${money(d.total)} — '
-      'اكتب قائمة المشتريات قبل ما تنزل واشتري مرة واحدة في الأسبوع.',
+      s10n.irStepDuplicate(d.title, timesLabel(d.count, s10n), money(d.total)),
     );
   }
   final t = a.transport;
   if (t != null && t.isCostly) {
     steps.add(
-      'المواصلات أخدت ${_percent(t.share)} من مصروف الشهر '
-      '(${t.trips} مشوار، متوسط ${money(t.median)}) — جمّع المشاوير في '
-      'يوم واحد وقارن سعر الرحلة قبل ما تطلبها.',
+      s10n.irStepTransport(
+        s10n.irPercent('${(t.share * 100).round()}'),
+        t.trips,
+        money(t.median),
+      ),
     );
   }
   final s = a.small;
   if (s != null) {
     steps.add(
-      '${s.count} مشترى صغير (كل واحد ${money(s.threshold)} أو أقل) وصلوا '
-      '${money(s.total)} — حدد مبلغ أسبوعي ثابت للحاجات الصغيرة.',
+      s10n.irStepSmall(s.count, money(s.threshold), money(s.total)),
     );
   }
   if (a.savings > 0) {
-    steps.add(
-      'لو التزمت بالسقوف المقترحة في الجدول هتوفر حوالي ${money(a.savings)} '
-      'الشهر الجاي.',
-    );
+    steps.add(s10n.irStepCaps(money(a.savings)));
   }
   return steps;
 }
 
 /// `مرتين` for two, `3 مرات` from three on.
-String timesLabel(int n) => n == 2 ? 'مرتين' : '$n مرات';
-
-String _percent(double v) => '${(v * 100).round()}%';
+String timesLabel(int n, [ZadL10n? l]) => (l ?? zadL10nArabic).irTimes(n);
 
 String _normalize(String s) => s
     .trim()
     .toLowerCase()
+    // l10n: data-begin (spelling folded before titles are compared)
     .replaceAll(RegExp('[أإآ]'), 'ا')
     .replaceAll('ة', 'ه')
     .replaceAll('ى', 'ي')
     .replaceAll(RegExp(r'[\d٠-٩.,]+'), '')
+    // l10n: data-end
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim();
 

@@ -26,6 +26,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/domain/safe_daily_spend.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -72,38 +73,46 @@ class ExecutiveDossier {
   String _money(double v) => '${formatMoney(v, currency)} $currency'.trim();
 
   /// «تاريخ الإصدار: yyyy-MM-dd».
-  String get issuedLine {
+  String issuedLine([ZadL10n? l]) {
     final d = issuedOn;
     String two(int n) => n.toString().padLeft(2, '0');
-    return 'تاريخ الإصدار: ${d.year}-${two(d.month)}-${two(d.day)}';
+    return (l ?? zadL10nArabic).irDossierIssued(
+      '${d.year}-${two(d.month)}-${two(d.day)}',
+    );
   }
 
   /// Section 1's text.
-  String get moneyText {
+  String moneyText([ZadL10n? l]) {
+    final t = l ?? zadL10nArabic;
     final daily = safeDailySpend;
     final dailyLine = daily == null
-        ? '• معدل الصرف اليومي الآمن: '
-              'محتاج ميزانية ورصيد محدّدين عشان يتحسب.'
-        : '• معدل الصرف اليومي الآمن الموصى به: '
-              '${_money(daily < 0 ? 0 : daily)}/يوم.';
-    return '• إجمالي الصرف الفعلي للدورة الحالية: ${_money(totalSpent)}.\n'
-        '$dailyLine';
+        ? t.irDossierDailyUnknown
+        : t.irDossierDaily(_money(daily < 0 ? 0 : daily));
+    return '${t.irDossierSpent(_money(totalSpent))}\n$dailyLine';
   }
 
   /// Section 2's text.
-  String get householdText =>
-      '• عقل العائلة المشترك: $familyMembers أفراد متصلين ومزامنين لحظياً.\n'
-      '• أصناف قاربت على النفاد في المخزون: $lowStockItems صنف.\n'
-      '${switch (adherencePct) {
-        final int p => '• الالتزام الدوائي هذا الأسبوع: $p%.',
-        null => '• الالتزام الدوائي: لسه مفيش جرعات كفاية مسجّلة لحساب نسبة.',
-      }}';
+  String householdText([ZadL10n? l]) {
+    final t = l ?? zadL10nArabic;
+    final adherence = switch (adherencePct) {
+      final int p => t.irDossierAdherence(t.irPercent('$p')),
+      null => t.irDossierNoAdherence,
+    };
+    return '${t.irDossierFamily(familyMembers)}\n'
+        '${t.irDossierLowStock(lowStockItems)}\n'
+        '$adherence';
+  }
 
   /// What «مشاركة التقرير» sends.
-  String get shareText =>
-      'تقرير عقل زاد:\n'
-      '• إجمالي الصرف: ${_money(totalSpent)}\n'
-      '${adherencePct == null ? '' : '• الالتزام الدوائي: $adherencePct%\n'}';
+  String shareText([ZadL10n? l]) {
+    final t = l ?? zadL10nArabic;
+    final adherence = adherencePct == null
+        ? ''
+        : '${t.irDossierShareAdherence(t.irPercent('$adherencePct'))}\n';
+    return '${t.irDossierShareHead}\n'
+        '${t.irDossierShareSpent(_money(totalSpent))}\n'
+        '$adherence';
+  }
 }
 
 /// Gathers the dossier: the money comes from the budget block that opens it,
@@ -189,7 +198,7 @@ class ExecutiveDossierSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'التقرير الاستراتيجي الشامل لعقل زاد',
+                  context.l10n.irDossierTitle,
                   textAlign: TextAlign.center,
                   style: ZadType.titleMedium.copyWith(
                     fontWeight: FontWeight.w800,
@@ -207,7 +216,7 @@ class ExecutiveDossierSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  dossier.issuedLine,
+                  dossier.issuedLine(context.l10n),
                   style: ZadType.labelMedium.copyWith(
                     color: _mintText.withValues(alpha: 0.85),
                   ),
@@ -218,16 +227,16 @@ class ExecutiveDossierSheet extends StatelessWidget {
           const SizedBox(height: 16),
           _Section(
             art: ZadIconArt.chart,
-            title: '1. التنبؤات والتدفق المالي للشهر القادم',
+            title: context.l10n.irDossierSection1,
             tint: _amber,
-            text: dossier.moneyText,
+            text: dossier.moneyText(context.l10n),
           ),
           const SizedBox(height: 16),
           _Section(
             art: ZadIconArt.house,
-            title: '2. كفاءة إدارة المنزل والعائلة',
+            title: context.l10n.irDossierSection2,
             tint: _green,
-            text: dossier.householdText,
+            text: dossier.householdText(context.l10n),
           ),
           const SizedBox(height: 16),
           Row(
@@ -237,8 +246,8 @@ class ExecutiveDossierSheet extends StatelessWidget {
                   onPressed: () => unawaited(
                     SharePlus.instance.share(
                       ShareParams(
-                        text: dossier.shareText,
-                        title: 'مشاركة تقرير عقل زاد',
+                        text: dossier.shareText(context.l10n),
+                        title: context.l10n.irDossierShareTitle,
                       ),
                     ),
                   ),
@@ -255,11 +264,11 @@ class ExecutiveDossierSheet extends StatelessWidget {
                     children: <Widget>[
                       ZadArt.icon(ZadIconArt.chat, size: 24),
                       const SizedBox(width: ZadSpacing.xs),
-                      const Flexible(
+                      Flexible(
                         child: Text(
-                          'مشاركة التقرير',
+                          context.l10n.irDossierShare,
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -280,9 +289,9 @@ class ExecutiveDossierSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'إغلاق التقرير',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  child: Text(
+                    context.l10n.irDossierClose,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

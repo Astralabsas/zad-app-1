@@ -60,14 +60,14 @@ class _CameraSheet extends StatelessWidget {
         children: <Widget>[
           ZadSheetHero(
             art: ZadArt.icon(ZadIconArt.camera, size: 64),
-            title: 'زاد الذكي بالكاميرا',
+            title: context.l10n.camSheetTitle,
           ),
           const SizedBox(height: 14),
           Row(
             children: <Widget>[
               Expanded(
                 child: _SheetButton(
-                  text: 'مسح مخزون',
+                  text: context.l10n.camSheetPantry,
                   container: kShellPrimary,
                   content: Colors.white,
                   onTap: () =>
@@ -77,7 +77,7 @@ class _CameraSheet extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _SheetButton(
-                  text: 'مسح فاتورة',
+                  text: context.l10n.camSheetReceipt,
                   container: kShellPrimary.withValues(alpha: 0.06),
                   content: kShellTextPrimary,
                   onTap: () =>
@@ -91,7 +91,7 @@ class _CameraSheet extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _SheetButton(
-                  text: 'روشتة',
+                  text: context.l10n.camSheetPrescription,
                   container: kShellPrimary.withValues(alpha: 0.06),
                   content: kShellTextPrimary,
                   onTap: () =>
@@ -101,7 +101,7 @@ class _CameraSheet extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _SheetButton(
-                  text: 'جدول حصص',
+                  text: context.l10n.camSheetTimetable,
                   container: kShellPrimary.withValues(alpha: 0.06),
                   content: kShellTextPrimary,
                   onTap: () =>
@@ -115,8 +115,7 @@ class _CameraSheet extends StatelessWidget {
             text: context.l10n.msHomeTitle,
             container: kShellPrimary.withValues(alpha: 0.06),
             content: kShellTextPrimary,
-            onTap: () =>
-                Navigator.of(context).pop(ZadCameraChoice.medicineBox),
+            onTap: () => Navigator.of(context).pop(ZadCameraChoice.medicineBox),
           ),
           const SizedBox(height: 14),
           Center(
@@ -132,7 +131,7 @@ class _CameraSheet extends StatelessWidget {
                     vertical: 10,
                   ),
                   child: Text(
-                    'إلغاء',
+                    context.l10n.camSheetCancel,
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,

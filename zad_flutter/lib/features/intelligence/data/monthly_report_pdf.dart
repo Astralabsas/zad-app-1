@@ -32,7 +32,9 @@ import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
+import 'package:zad/features/intelligence/domain/category_shown.dart';
 import 'package:zad/features/intelligence/domain/monthly_analysis.dart';
 import 'package:zad/features/intelligence/domain/monthly_report.dart';
 import 'package:zad/shared/pdf/pdf_text.dart';
@@ -77,7 +79,7 @@ const Map<FamilyGroup, (PdfColor, PdfColor)> _groupColors =
 /// shown under the title when given. [analysis] adds the overview strip and
 /// sections 1–3 (family breakdown, habit alerts, the comparison table and
 /// caps); without it the PDF is the AI report alone. [currency] follows every
-/// amount.
+/// amount. [l] is the customer's language: its direction lays the page out.
 Future<Uint8List> buildMonthlyReportPdf(
   MonthlyReport report, {
   required ByteData font,
@@ -85,9 +87,14 @@ Future<Uint8List> buildMonthlyReportPdf(
   String cycle = '',
   MonthlyAnalysis? analysis,
   String currency = '',
+  ZadL10n? l,
 }) {
+  final s10n = l ?? zadL10nArabic;
   final base = pw.Font.ttf(font);
-  final doc = pw.Document(title: monthlyReportTitle, author: 'زاد');
+  final doc = pw.Document(
+    title: s10n.irReportTitle,
+    author: s10n.appTitle,
+  );
   String money(double v) => formatReportMoney(v, currency);
   final a = analysis;
   final recs = report.recommendations;
@@ -97,7 +104,7 @@ Future<Uint8List> buildMonthlyReportPdf(
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.fromLTRB(36, 36, 36, 30),
-      textDirection: pw.TextDirection.rtl,
+      textDirection: pdfPageDirection(s10n),
       maxPages: 40,
       theme: pw.ThemeData.withFont(base: base).copyWith(
         paragraphStyle: const pw.TextStyle(
@@ -108,7 +115,9 @@ Future<Uint8List> buildMonthlyReportPdf(
         defaultTextStyle: const pw.TextStyle(fontSize: 11.5, color: _body),
       ),
       header: (context) =>
-          context.pageNumber != 1 ? pw.SizedBox() : _header(issuedOn, cycle),
+          context.pageNumber != 1
+          ? pw.SizedBox()
+          : _header(issuedOn, cycle, s10n),
       footer: (context) => pw.Container(
         margin: const pw.EdgeInsets.only(top: 8),
         padding: const pw.EdgeInsets.only(top: 4),
@@ -118,9 +127,9 @@ Future<Uint8List> buildMonthlyReportPdf(
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: <pw.Widget>[
-            _text(monthlyReportTitle, size: 8.5, color: _muted),
+            _text(s10n.irReportTitle, size: 8.5, color: _muted),
             _text(
-              'صفحة ${context.pageNumber} من ${context.pagesCount}',
+              s10n.irPageOf(context.pageNumber, '${context.pagesCount}'),
               size: 8.5,
               color: _muted,
             ),
@@ -128,20 +137,26 @@ Future<Uint8List> buildMonthlyReportPdf(
         ),
       ),
       build: (context) => <pw.Widget>[
-        if (a != null) ..._overview(a, report.health, money),
-        if (a == null && report.health.isNotEmpty) _chip(report.health),
+        if (a != null) ..._overview(a, report.health, money, s10n),
+        if (a == null && report.health.isNotEmpty) _chip(report.health, s10n),
         if (report.summary.isNotEmpty) ...<pw.Widget>[
-          _subheading(monthlyReportSummaryHeading),
-          pw.Paragraph(text: pdfWords(pdfSafeText(report.summary))),
+          _subheading(s10n.irSummaryHeading),
+          pw.Directionality(
+            textDirection:
+                pdfDirectionOf(report.summary) ?? pw.TextDirection.ltr,
+            child: pw.Paragraph(
+              text: pdfWords(pdfSafeText(report.summary)),
+            ),
+          ),
         ],
-        if (a != null) ..._familySection(a, money),
-        if (a != null) ..._habitsSection(a, money),
+        if (a != null) ..._familySection(a, money, s10n),
+        if (a != null) ..._habitsSection(a, money, s10n),
         if (report.insights.isNotEmpty) ...<pw.Widget>[
-          _subheading(monthlyReportInsightsHeading),
+          _subheading(s10n.irNotesHeading),
           for (final i in report.insights) _bullet('•', i, _zadRed),
         ],
-        if (a != null) ..._savingsSection(a, money),
-        if (recs.isNotEmpty) _subheading(monthlyReportRecommendationsHeading),
+        if (a != null) ..._savingsSection(a, money, s10n),
+        if (recs.isNotEmpty) _subheading(s10n.irAdviceHeading),
         for (final r in recs.take(recs.length - lastRecs.length))
           _bullet('-', r, _good),
         // The last few pieces of advice share a row with the stamp, so the
@@ -161,7 +176,7 @@ Future<Uint8List> buildMonthlyReportPdf(
             pw.SizedBox(width: 12),
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 12),
-              child: zadPdfStamp(),
+              child: zadPdfStamp(s10n),
             ),
           ],
         ),
@@ -175,8 +190,21 @@ Future<Uint8List> buildMonthlyReportPdf(
 String formatReportMoney(double v, String currency) =>
     '${formatMoney(v, currency)} $currency'.trim();
 
-/// `37%`.
-String formatReportPercent(double v) => '${(v * 100).round()}%';
+/// `37%`, `%37` in Turkish.
+String formatReportPercent(double v, [ZadL10n? l]) =>
+    (l ?? zadL10nArabic).irPercent('${(v * 100).round()}');
+
+/// The way the page reads in [l].
+pw.TextDirection pdfPageDirection(ZadL10n l) => l.localeName.startsWith('ar')
+    ? pw.TextDirection.rtl
+    : pw.TextDirection.ltr;
+
+final RegExp _arabicLetter = RegExp('[\u0600-\u06FF]'); // l10n: data
+
+/// Right to left for a string with Arabic in it — a stored name or the model's
+/// words on a left-to-right page are only shaped that way — else the page's.
+pw.TextDirection? pdfDirectionOf(String s) =>
+    _arabicLetter.hasMatch(s) ? pw.TextDirection.rtl : null;
 
 // ── Building blocks ─────────────────────────────────────────────────────────
 
@@ -188,10 +216,11 @@ pw.Widget _text(
 }) => pw.Text(
   pdfWords(pdfSafeText(s)),
   textAlign: align,
+  textDirection: pdfDirectionOf(s),
   style: pw.TextStyle(fontSize: size, color: color),
 );
 
-pw.Widget _header(DateTime issuedOn, String cycle) => pw.Container(
+pw.Widget _header(DateTime issuedOn, String cycle, ZadL10n l) => pw.Container(
   margin: const pw.EdgeInsets.only(bottom: 14),
   padding: const pw.EdgeInsets.only(bottom: 8),
   decoration: const pw.BoxDecoration(
@@ -204,8 +233,12 @@ pw.Widget _header(DateTime issuedOn, String cycle) => pw.Container(
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: <pw.Widget>[
-            _text(monthlyReportTitle, size: 26, color: _zadRed),
-            _text(monthlyReportIssuedLine(issuedOn), size: 10, color: _muted),
+            _text(l.irReportTitle, size: 26, color: _zadRed),
+            _text(
+              monthlyReportIssuedLine(issuedOn, l),
+              size: 10,
+              color: _muted,
+            ),
           ],
         ),
       ),
@@ -252,8 +285,11 @@ pw.Widget _subheading(String text) => pw.Padding(
   child: _text(text, size: 13, color: _zadRed),
 );
 
-pw.Widget _chip(String text) => pw.Align(
-  alignment: pw.Alignment.centerRight,
+pw.Widget _chip(String text, ZadL10n l) => pw.Align(
+  // The side the line starts on.
+  alignment: pdfPageDirection(l) == pw.TextDirection.rtl
+      ? pw.Alignment.centerRight
+      : pw.Alignment.centerLeft,
   child: pw.Container(
     padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 3),
     decoration: pw.BoxDecoration(
@@ -366,6 +402,7 @@ List<pw.Widget> _overview(
   MonthlyAnalysis a,
   String health,
   String Function(double) money,
+  ZadL10n l,
 ) {
   pw.Widget kpi(String label, String value, {pw.Widget? extra, PdfColor? c}) =>
       pw.Expanded(
@@ -393,36 +430,36 @@ List<pw.Widget> _overview(
   return <pw.Widget>[
     pw.Row(
       children: <pw.Widget>[
-        pw.Expanded(child: _text(monthlyReportOverviewHeading, size: 13)),
-        if (health.isNotEmpty) _chip(health),
+        pw.Expanded(child: _text(l.irOverviewHeading, size: 13)),
+        if (health.isNotEmpty) _chip(health, l),
       ],
     ),
     pw.SizedBox(height: 8),
     pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: <pw.Widget>[
-        kpi('إجمالي المصروف', money(a.spent)),
+        kpi(l.irKpiSpent, money(a.spent)),
         pw.SizedBox(width: 8),
         kpi(
-          'الدخل',
+          l.irKpiIncome,
           money(a.income),
           extra: a.income <= 0
               ? null
               : _text(
-                  net >= 0 ? 'فاضل ${money(net)}' : 'عجز ${money(-net)}',
+                  net >= 0 ? l.irLeft(money(net)) : l.irDeficit(money(-net)),
                   size: 9,
                   color: net >= 0 ? _good : _zadRed,
                 ),
         ),
         pw.SizedBox(width: 8),
         kpi(
-          'استهلاك الميزانية',
-          usage == null ? 'بدون ميزانية' : formatReportPercent(usage),
+          l.irKpiUsage,
+          usage == null ? l.irNoBudget : formatReportPercent(usage, l),
           c: usageColor,
           extra: usage == null ? null : _bar(usage, usageColor, over: _zadRed),
         ),
         pw.SizedBox(width: 8),
-        kpi('عدد العمليات', '${a.count}'),
+        kpi(l.irKpiCount, '${a.count}'),
       ],
     ),
   ];
@@ -433,6 +470,7 @@ List<pw.Widget> _overview(
 List<pw.Widget> _familySection(
   MonthlyAnalysis a,
   String Function(double) money,
+  ZadL10n l,
 ) {
   pw.Widget card(GroupSpend g) {
     final (accent, tint) = _groupColors[g.group]!;
@@ -453,13 +491,15 @@ List<pw.Widget> _familySection(
                 ),
               ),
               pw.SizedBox(width: 6),
-              pw.Expanded(child: _text(g.group.label, size: 11, color: accent)),
+              pw.Expanded(
+                child: _text(g.group.label(l), size: 11, color: accent),
+              ),
             ],
           ),
           pw.SizedBox(height: 4),
           _text(money(g.total), size: 17),
           _text(
-            '${formatReportPercent(g.share)} من المصروف · ${g.count} عملية',
+            l.irShareOfSpend(formatReportPercent(g.share, l), g.count),
             size: 9,
             color: _muted,
           ),
@@ -467,7 +507,7 @@ List<pw.Widget> _familySection(
           _bar(g.share, accent),
           if (g.topItems.isEmpty) ...<pw.Widget>[
             pw.SizedBox(height: 6),
-            _text('مفيش مصاريف متسجلة هنا الشهر ده', size: 9, color: _muted),
+            _text(l.irGroupEmpty, size: 9, color: _muted),
           ] else ...<pw.Widget>[
             pw.SizedBox(height: 6),
             for (final (title, amount) in g.topItems)
@@ -484,12 +524,14 @@ List<pw.Widget> _familySection(
   }
 
   return <pw.Widget>[
-    _sectionTitle(1, monthlyReportFamilyHeading),
+    _sectionTitle(1, l.irFamilyHeading),
     ..._grid(<pw.Widget>[for (final g in a.family) card(g)]),
     if (a.otherSpend > 0)
       _text(
-        'باقي المصاريف خارج البنود دي: ${money(a.otherSpend)} '
-        '(${formatReportPercent(a.spent <= 0 ? 0 : a.otherSpend / a.spent)})',
+        l.irOtherSpend(
+          money(a.otherSpend),
+          formatReportPercent(a.spent <= 0 ? 0 : a.otherSpend / a.spent, l),
+        ),
         size: 9.5,
         color: _muted,
       ),
@@ -501,6 +543,7 @@ List<pw.Widget> _familySection(
 List<pw.Widget> _habitsSection(
   MonthlyAnalysis a,
   String Function(double) money,
+  ZadL10n l,
 ) {
   pw.Widget alert(String title, List<String> lines, {bool ok = false}) =>
       pw.Padding(
@@ -513,7 +556,7 @@ List<pw.Widget> _habitsSection(
             children: <pw.Widget>[
               _text(title, size: 12, color: ok ? _good : _warn),
               pw.SizedBox(height: 3),
-              for (final l in lines) _text(l, size: 10),
+              for (final line in lines) _text(line, size: 10),
             ],
           ),
         ),
@@ -523,37 +566,43 @@ List<pw.Widget> _habitsSection(
   final s = a.small;
   final transportLine = t == null
       ? ''
-      : 'المواصلات: ${money(t.total)} على ${t.trips} مشوار '
-            '(${formatReportPercent(t.share)} من المصروف، متوسط المشوار '
-            '${money(t.median)})';
+      : l.irTransportLine(
+          money(t.total),
+          t.trips,
+          formatReportPercent(t.share, l),
+          money(t.median),
+        );
   final smallLine = s == null
       ? ''
-      : '${s.count} عملية كل واحدة ${money(s.threshold)} أو أقل، '
-            'مجموعها ${money(s.total)} (${formatReportPercent(s.share)} '
-            'من المصروف)';
-  const allClear =
-      'مالقيناش مشتريات مكررة ولا تنقلات مكلفة ولا مشتريات صغيرة '
-      'متراكمة — كمّل كده.';
+      : l.irSmallLine(
+          s.count,
+          money(s.threshold),
+          money(s.total),
+          formatReportPercent(s.share, l),
+        );
   return <pw.Widget>[
-    _sectionTitle(2, monthlyReportHabitsHeading),
+    _sectionTitle(2, l.irHabitsHeading),
     if (a.duplicates.isNotEmpty)
-      alert('مشتريات مكررة في نفس الأسبوع', <String>[
+      alert(l.irDuplicatesTitle, <String>[
         for (final d in a.duplicates)
-          '«${d.title}» — ${timesLabel(d.count)} بإجمالي ${money(d.total)}',
+          l.irDuplicateLine(d.title, timesLabel(d.count, l), money(d.total)),
       ]),
     if (t != null && t.isCostly)
-      alert('تنقلات مكلفة', <String>[
+      alert(l.irTransportTitle, <String>[
         transportLine,
         for (final (title, amount) in t.costlyTrips)
-          'مشوار أغلى من المعتاد: «$title» بـ ${money(amount)}',
+          l.irTripLine(title, money(amount)),
       ]),
-    if (s != null) alert('مشتريات صغيرة بتتراكم', <String>[smallLine]),
+    if (s != null) alert(l.irSmallTitle, <String>[smallLine]),
     if (!a.hasHabitAlerts)
-      alert('مفيش عادات مقلقة الشهر ده', <String>[allClear], ok: true),
+      alert(l.irNoAlerts, <String>[l.irAllClear], ok: true),
     if (t != null && !t.isCostly)
       _text(
-        'المواصلات في الحدود: ${money(t.total)} على ${t.trips} مشوار '
-        '(${formatReportPercent(t.share)} من المصروف).',
+        l.irTransportOk(
+          money(t.total),
+          t.trips,
+          formatReportPercent(t.share, l),
+        ),
         size: 9.5,
         color: _muted,
       ),
@@ -565,6 +614,7 @@ List<pw.Widget> _habitsSection(
 List<pw.Widget> _savingsSection(
   MonthlyAnalysis a,
   String Function(double) money,
+  ZadL10n l,
 ) {
   const flex = <int>[30, 17, 17, 12, 17, 14];
   pw.Widget row(
@@ -588,9 +638,9 @@ List<pw.Widget> _savingsSection(
   );
   pw.Widget head(String s) => _text(s, size: 9, color: _white);
 
-  final steps = savingSteps(a, money);
+  final steps = savingSteps(a, money, l);
   return <pw.Widget>[
-    _sectionTitle(3, monthlyReportSavingsHeading),
+    _sectionTitle(3, l.irSavingsHeading),
     _fullWidth(
       background: _goodTint,
       accent: _good,
@@ -600,26 +650,21 @@ List<pw.Widget> _savingsSection(
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: <pw.Widget>[
-                _text('التوفير المتوقع الشهر الجاي', size: 10, color: _good),
+                _text(l.irProjected, size: 10, color: _good),
                 _text(money(a.savings), size: 20, color: _good),
               ],
             ),
           ),
           pw.SizedBox(
             width: 190,
-            child: _text(
-              'لو التزمت بسقف كل بند في الجدول، من غير ما نقرب من '
-              'الأساسيات (الدواء، الفواتير، الإيجار، الأقساط، المدارس).',
-              size: 9,
-              color: _muted,
-            ),
+            child: _text(l.irProjectedNote, size: 9, color: _muted),
           ),
         ],
       ),
     ),
-    _subheading(monthlyReportTableHeading),
+    _subheading(l.irTableHeading),
     if (a.lines.isEmpty)
-      _text('مفيش بنود كفاية للمقارنة الشهر ده.', size: 10, color: _muted)
+      _text(l.irNoLines, size: 10, color: _muted)
     else ...<pw.Widget>[
       pw.Container(
         decoration: const pw.BoxDecoration(
@@ -627,45 +672,46 @@ List<pw.Widget> _savingsSection(
           borderRadius: pw.BorderRadius.vertical(top: pw.Radius.circular(8)),
         ),
         child: row(<pw.Widget>[
-          head('البند'),
-          head('الشهر ده'),
-          head('الشهر اللي فات'),
-          head('التغيير'),
-          head('السقف المقترح'),
-          head('التوفير'),
+          head(l.irColItem),
+          head(l.irColThis),
+          head(l.irColLast),
+          head(l.irColChange),
+          head(l.irColCap),
+          head(l.irColSaving),
         ], divider: false),
       ),
       for (var i = 0; i < a.lines.length; i++)
         () {
-          final l = a.lines[i];
-          final change = l.change;
+          final line = a.lines[i];
+          final change = line.change;
           return row(<pw.Widget>[
             pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: <pw.Widget>[
-                _text(l.category, size: 10),
-                if (l.essential) _text('أساسي', size: 8, color: _good),
+                _text(categoryShown(line.category, l), size: 10),
+                if (line.essential)
+                  _text(l.irEssential, size: 8, color: _good),
                 pw.SizedBox(height: 3),
                 _bar(
-                  a.spent <= 0 ? 0 : l.current / a.spent,
+                  a.spent <= 0 ? 0 : line.current / a.spent,
                   _zadRed,
                   height: 3,
                 ),
               ],
             ),
-            _text(money(l.current), size: 10),
+            _text(money(line.current), size: 10),
             _text(
-              l.previous > 0 ? money(l.previous) : '—',
+              line.previous > 0 ? money(line.previous) : '—',
               size: 10,
               color: _muted,
             ),
             _text(
               change == null
-                  ? 'جديد'
+                  ? l.irNew
                   : change.abs() < 0.005
-                  ? 'ثابت'
+                  ? l.irStable
                   : '${change >= 0 ? '+' : '-'}'
-                        '${formatReportPercent(change.abs())}',
+                        '${formatReportPercent(change.abs(), l)}',
               size: 10,
               color: change == null
                   ? _muted
@@ -675,13 +721,13 @@ List<pw.Widget> _savingsSection(
                   ? _good
                   : _muted,
             ),
-            _text(money(l.cap), size: 10, color: _good),
-            _text(l.saving > 0 ? money(l.saving) : '—', size: 10),
+            _text(money(line.cap), size: 10, color: _good),
+            _text(line.saving > 0 ? money(line.saving) : '—', size: 10),
           ], background: i.isOdd ? _surface : null);
         }(),
     ],
     if (steps.isNotEmpty) ...<pw.Widget>[
-      _subheading('خطوات عملية للشهر الجاي'),
+      _subheading(l.irStepsHeading),
       for (final s in steps) _bullet('-', s, _good),
     ],
   ];
@@ -689,7 +735,8 @@ List<pw.Widget> _savingsSection(
 
 /// Kotlin's stamp: two red rings, «زاد» over «معتمد من عقل زاد», tilted.
 /// The round «معتمد من عقل زاد» stamp every Zad report carries.
-pw.Widget zadPdfStamp() {
+pw.Widget zadPdfStamp([ZadL10n? l]) {
+  final s10n = l ?? zadL10nArabic;
   const size = 104.0;
   const ring = PdfColor(0.776, 0.157, 0.157, 0.8);
   return pw.Transform.rotate(
@@ -716,11 +763,13 @@ pw.Widget zadPdfStamp() {
             mainAxisSize: pw.MainAxisSize.min,
             children: <pw.Widget>[
               pw.Text(
-                pdfWords(monthlyReportStampMark),
+                pdfWords(s10n.appTitle),
+                textDirection: pdfDirectionOf(s10n.appTitle),
                 style: const pw.TextStyle(fontSize: 20, color: ring),
               ),
               pw.Text(
-                pdfWords(monthlyReportStampCaption),
+                pdfWords(s10n.irStampCaption),
+                textDirection: pdfDirectionOf(s10n.irStampCaption),
                 style: const pw.TextStyle(fontSize: 8, color: ring),
               ),
             ],

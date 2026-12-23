@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/auth/data/auth_gateway.dart';
 import 'package:zad/shared/auth/domain/auth_failure.dart';
 import 'package:zad/shared/market/domain/market.dart';
@@ -127,7 +128,7 @@ class AuthController extends Notifier<AuthFormState> {
           if (outcome == SignUpOutcome.signedIn) return;
           state = state.copyWith(
             submitting: false,
-            notice: 'بعتنا لينك تأكيد على $address. افتحه وارجع لنا.',
+            notice: ref.read(zadL10nProvider).authConfirmSent(address),
           );
 
         case AuthMode.resetPassword:
@@ -136,7 +137,7 @@ class AuthController extends Notifier<AuthFormState> {
           state = state.copyWith(
             submitting: false,
             mode: AuthMode.signIn,
-            notice: 'لو الإيميل ده مسجّل عندنا، هيوصله لينك لتغيير كلمة السر.',
+            notice: ref.read(zadL10nProvider).authResetIfKnown,
           );
       }
     } on AuthFailure catch (failure) {

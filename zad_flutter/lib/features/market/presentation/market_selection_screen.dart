@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/market/presentation/market_scene.dart';
 import 'package:zad/shared/market/application/market_gate_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
@@ -48,9 +49,8 @@ class _MarketSelectionScreenState extends ConsumerState<MarketSelectionScreen> {
       // Only a failure to save *on the device* lands here — the network is
       // the outbox's business and never reaches this screen.
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ماقدرناش نحفظ اختيارك. جرّب تاني.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.mktSaveFailed)));
       }
     } finally {
       // The gate swaps this screen out on success, so there is usually
@@ -69,8 +69,8 @@ class _MarketSelectionScreenState extends ConsumerState<MarketSelectionScreen> {
       resizeToAvoidBottomInset: false,
       body: ZadWorldScaffold(
         world: ZadWorld.profile,
-        title: 'وين موطنك؟',
-        stateLine: 'زاد بيتكلم بلهجتك وبيحسب مصروفك بعملة بلدك',
+        title: context.l10n.mktTitle,
+        stateLine: context.l10n.mktState,
         showBack: false,
         showLinks: false,
         stage: Padding(
@@ -104,7 +104,7 @@ class _MarketSelectionScreenState extends ConsumerState<MarketSelectionScreen> {
             ZadSpacing.md,
           ),
           child: ZadPrimaryButton(
-            text: 'متابعة',
+            text: context.l10n.mktContinue,
             enabled: _selected != null,
             loading: _saving,
             onPressed: () => unawaited(_confirm()),

@@ -62,7 +62,7 @@ void main() {
 
     test('always all four groups, in order', () {
       expect(a.family.map((g) => g.group), FamilyGroup.values);
-      expect(FamilyGroup.values.map((g) => g.label), <String>[
+      expect(FamilyGroup.values.map((g) => g.label()), <String>[
         'مصاريف البيت',
         'مستلزمات الأطفال',
         'الأدوية والصيدلية',

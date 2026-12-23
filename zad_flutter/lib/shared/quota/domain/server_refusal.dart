@@ -10,16 +10,11 @@ import 'dart:convert';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// The server's refusal: a title for the screen and its own message.
+/// The server's refusal: its code and its own message.
 ///
 /// [outOfAttempts]: the balance ran out (402) — an ad can help there, the
 /// pace (429) it cannot.
-typedef ServerRefusal = ({
-  String title,
-  String message,
-  bool outOfAttempts,
-  String? code,
-});
+typedef ServerRefusal = ({String message, bool outOfAttempts, String? code});
 
 /// The free account's photos for today are used up.
 const String kFreePhotoCap = 'free_photo_cap';
@@ -50,7 +45,6 @@ ServerRefusal? serverRefusal(Object? error) {
   if (error.status == 503 && code != kVisionUnavailable) return null;
   return (
     code: code is String ? code : null,
-    title: error.status == 402 ? 'رصيد المحاولات مايكفيش' : 'استنى شوية',
     message: message,
     outOfAttempts: error.status == 402,
   );

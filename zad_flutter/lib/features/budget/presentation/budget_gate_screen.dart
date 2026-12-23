@@ -23,6 +23,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -130,7 +131,7 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
                                           context.l10n.marketName(
                                             market.country,
                                           ),
-                                          market.currency,
+                                          context.currencyOf(market),
                                         ].join(' — '),
                                   style: ZadType.titleSmall.copyWith(
                                     fontWeight: FontWeight.w700,
@@ -170,8 +171,9 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
                     ),
                     decoration: InputDecoration(
                       labelText: context.l10n.gateCeiling,
-                      suffixText:
-                          market?.currencySymbol ?? view.settings?.currency,
+                      suffixText: market == null
+                          ? view.settings?.currency
+                          : context.currencyOf(market),
                       filled: true,
                       fillColor: ZadColors.surface,
                       border: OutlineInputBorder(

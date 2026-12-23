@@ -232,13 +232,15 @@ class ShellHarness {
   late Box<String> subsBox;
   late Box<String> deviceBox;
 
-  final DateTime now = DateTime.parse('2026-09-20T12:00:00Z');
+  DateTime now = DateTime.parse('2026-09-20T12:00:00Z');
 
   /// The account's market.
   final String country = _saudi ? 'SA' : 'EG';
 
   /// Opens in-memory boxes, the introduction seen, a budget and a market.
-  Future<void> open() async {
+  /// [currency]: the budget's, when a test wants the ISO code the server
+  /// sends rather than the symbol most fixtures were written with.
+  Future<void> open({String? currency}) async {
     Hive.init('unused');
     documents = await Hive.openBox<String>('documents', bytes: Uint8List(0));
     transactions = await Hive.openBox<String>(
@@ -252,7 +254,12 @@ class ShellHarness {
     chatBox = await Hive.openBox<String>('chat', bytes: Uint8List(0));
     await documents.put(
       'budget_state',
-      jsonEncode(BudgetSnapshot.fromJson(_state()).toJson()),
+      jsonEncode(
+        BudgetSnapshot.fromJson(<String, dynamic>{
+          ..._state(),
+          'currency': ?currency,
+        }).toJson(),
+      ),
     );
     await documents.put(
       'account_settings',

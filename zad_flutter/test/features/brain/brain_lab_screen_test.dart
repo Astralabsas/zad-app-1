@@ -158,10 +158,10 @@ void main() {
     expect(lab.asked, <double>[30000]);
     expect(find.text('مش هتستحمله: الرصيد هينزل تحت الصفر'), findsOneWidget);
     expect(find.text('الرصيد يبدأ ينزل تحت الصفر في 2027-01'), findsOneWidget);
-    expect(find.text('أقل رصيد: -4,200 EGP في 2027-02'), findsOneWidget);
+    expect(find.text('أقل رصيد: -4,200 ج.م في 2027-02'), findsOneWidget);
     expect(find.text('الفايض الشهري يرجّعها في 7 شهر'), findsOneWidget);
     expect(
-      find.text('محتاج توفّر 17 EGP في اليوم عشان تتعادل'),
+      find.text('محتاج توفّر 17 ج.م في اليوم عشان تتعادل'),
       findsOneWidget,
     );
     expect(find.text('التاريخ أقل من شهرين، فالتوقع تقريبي'), findsOneWidget);
@@ -229,8 +229,8 @@ void main() {
     await tapText(tester, 'احسب من قايمتي');
     expect(find.text('كارفور'), findsOneWidget);
     expect(find.text('أولاد رجب'), findsOneWidget);
-    expect(find.text('رز × 2: 50 EGP'), findsOneWidget);
-    expect(find.text('الإجمالي: 110 EGP'), findsOneWidget);
+    expect(find.text('رز × 2: 50 ج.م'), findsOneWidget);
+    expect(find.text('الإجمالي: 110 ج.م'), findsOneWidget);
     expect(find.text('مالقيناش سعر موثوق لـزعفران'), findsOneWidget);
     expect(
       find.text('الأسعار المتاحة قليلة، فالمقارنة تقريبية'),

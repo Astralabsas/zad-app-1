@@ -23,7 +23,7 @@ String refusalMessage(ZadL10n l, ServerRefusal refusal) =>
 String refusalTitle(ZadL10n l, ServerRefusal refusal) => switch (refusal.code) {
   kFreePhotoCap => l.photoCapTitle,
   kVisionUnavailable => l.photoUnavailableTitle,
-  _ => refusal.title,
+  _ => refusal.outOfAttempts ? l.refusalNoAttempts : l.refusalWait,
 };
 
 /// The same, as a snack bar with the voice button.

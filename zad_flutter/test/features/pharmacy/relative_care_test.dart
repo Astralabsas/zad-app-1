@@ -105,7 +105,13 @@ void main() {
       'name': 'Concor',
       'for_person': person,
     });
-    expect(doseAlarmBody(medicine('تيتا')), 'تيتا: حان موعد جرعة Concor');
-    expect(doseAlarmBody(medicine(null)), 'حان موعد جرعة Concor');
+    expect(
+      doseAlarmBody(medicine('تيتا'), zadL10nArabic),
+      'تيتا: حان موعد جرعة Concor',
+    );
+    expect(
+      doseAlarmBody(medicine(null), zadL10nArabic),
+      'حان موعد جرعة Concor',
+    );
   });
 }

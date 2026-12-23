@@ -18,7 +18,9 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/household/domain/home_emergency.dart';
+import 'package:zad/shared/household/presentation/trade_label.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
 /// Opens the sheet; [trade] (a stored value) puts that trade first.
@@ -91,12 +93,13 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
   }
 
   Future<void> _call(TrustedTechnician t) async {
+    final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final phone = t.phone.replaceAll(RegExp('[ -]'), '');
     final opened = await launchUrl(Uri(scheme: 'tel', path: phone))
         .catchError((Object _) => false);
     if (!opened) {
-      messenger.showSnackBar(SnackBar(content: Text('اتصل على $phone')));
+      messenger.showSnackBar(SnackBar(content: Text(l.techCallNumber(phone))));
     }
   }
 
@@ -109,6 +112,11 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
           .eq('id', t.id);
     } on Object catch (e) {
       debugPrint('[technicians] not deleted: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.docsDeleteFailed)));
+      }
     }
     await _load();
   }
@@ -147,12 +155,12 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
           children: <Widget>[
             ZadSheetHero(
               art: ZadArt.icon(ZadIconArt.wrench, size: 64),
-              title: 'فنيين بثق فيهم',
+              title: context.l10n.maintTechnicians,
             ),
             if (gas) ...<Widget>[
               const SizedBox(height: ZadSpacing.sm),
               Text(
-                kGasSafetyLine,
+                context.l10n.gasSafetyLine,
                 style: ZadType.bodyMedium.copyWith(
                   color: ZadColors.terracottaRust,
                   fontWeight: FontWeight.w600,
@@ -169,8 +177,8 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
                 ZadEmptyState(
                   icon: ZadIcons.failed,
                   art: ZadArt.icon(ZadIconArt.wrench, size: 64),
-                  title: 'مقدرتش أجيب القايمة',
-                  message: 'اتأكد من النت وافتحها تاني.',
+                  title: context.l10n.techLoadFailed,
+                  message: context.l10n.techLoadFailedHint,
                   tone: ZadEmptyTone.problem,
                 ),
               )
@@ -179,10 +187,8 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
                 ZadEmptyState(
                   icon: Icons.handyman_outlined,
                   art: ZadArt.icon(ZadIconArt.wrench, size: 64),
-                  title: 'مفيش فنيين لسه',
-                  message:
-                      'ضيف السباك والكهربائي اللي بتثق فيهم — وقت الطوارئ '
-                      'هيبقوا قدامك بنقرة من الشات.',
+                  title: context.l10n.techEmpty,
+                  message: context.l10n.techEmptyHint,
                 ),
               )
             else
@@ -196,7 +202,7 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
                         title: Text(t.name, style: ZadType.titleMedium),
                         subtitle: Text(
                           <String>[
-                            t.trade.label,
+                            tradeLabel(context.l10n, t.trade),
                             t.phone,
                             if (t.notes.isNotEmpty) t.notes,
                           ].join(' · '),
@@ -206,7 +212,7 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
                         ),
                         onLongPress: () => unawaited(_delete(t)),
                         trailing: IconButton.filled(
-                          tooltip: 'اتصل بـ${t.name}',
+                          tooltip: context.l10n.techCall(t.name),
                           onPressed: () => unawaited(_call(t)),
                           icon: const Icon(Icons.call),
                         ),
@@ -219,7 +225,7 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
               onPressed: () => unawaited(_add()),
               icon: const Icon(Icons.add),
-              label: const Text('ضيف فني'),
+              label: Text(context.l10n.techAdd),
             ),
           ],
         ),
@@ -272,7 +278,7 @@ class _AddState extends ConsumerState<_AddTechnicianDialog> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = 'ماتسجلش — يمكن الرقم ده متسجل قبل كده. جرّب تاني.';
+          _error = context.l10n.techSaveFailed;
         });
       }
     }
@@ -283,7 +289,7 @@ class _AddState extends ConsumerState<_AddTechnicianDialog> {
     art: ZadArt.icon(ZadIconArt.wrench, size: 64),
     scrollable: true,
     title: Text(
-      'فني جديد',
+      context.l10n.techNew,
       style: ZadType.titleLarge.copyWith(fontWeight: FontWeight.w700),
     ),
     content: Column(
@@ -294,9 +300,9 @@ class _AddState extends ConsumerState<_AddTechnicianDialog> {
           controller: _name,
           maxLength: 60,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(
-            labelText: 'الاسم',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: context.l10n.techName,
+            border: const OutlineInputBorder(),
             counterText: '',
           ),
         ),
@@ -306,9 +312,9 @@ class _AddState extends ConsumerState<_AddTechnicianDialog> {
           keyboardType: TextInputType.phone,
           maxLength: 20,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(
-            labelText: 'الرقم',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: context.l10n.techPhone,
+            border: const OutlineInputBorder(),
             counterText: '',
           ),
         ),
@@ -321,7 +327,7 @@ class _AddState extends ConsumerState<_AddTechnicianDialog> {
               FilterChip(
                 selected: _trade == t,
                 onSelected: (_) => setState(() => _trade = t),
-                label: Text(t.label),
+                label: Text(tradeLabel(context.l10n, t)),
               ),
           ],
         ),
@@ -329,10 +335,10 @@ class _AddState extends ConsumerState<_AddTechnicianDialog> {
         TextField(
           controller: _notes,
           maxLength: 120,
-          decoration: const InputDecoration(
-            labelText: 'ملاحظة (اختياري)',
-            hintText: 'بييجي بالليل، شاطر في السخانات…',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: context.l10n.techNote,
+            hintText: context.l10n.techNoteHint,
+            border: const OutlineInputBorder(),
             counterText: '',
           ),
         ),
@@ -348,11 +354,11 @@ class _AddState extends ConsumerState<_AddTechnicianDialog> {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(false),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: _valid && !_saving ? () => unawaited(_save()) : null,
-        child: const Text('حفظ'),
+        child: Text(context.l10n.commonSave),
       ),
     ],
   );

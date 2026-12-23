@@ -1206,6 +1206,8 @@
   "tourWelcomeBody": "In half a minute you'll know where everything is.",
   "tourHomeTitle": "Home",
   "tourHomeBody": "Your available money, and what matters most today.",
+  "tourSceneTitle": "Your living home",
+  "tourSceneBody": "Tap any room to walk in: kitchen, pharmacy, pantry. Zado lives here, so feed and care for him.",
   "tourMoneyTitle": "My money",
   "tourMoneyBody": "Your budget, spending and monthly commitments, in one place.",
   "tourMicTitle": "Talk to Zad",
@@ -6004,7 +6006,7 @@
   "prfCurrency": "Currency",
   "prfCurrencyAuto": "The currency follows the country you picked above",
   "prfChangeCountryTitle": "Change the country to {country}?",
-  "prfCurrencyWillBe": "The currency will become {symbol} ({code}).",
+  "prfCurrencyWillBe": "The currency will become {code}.",
   "prfLimitConverted": "Your monthly limit will change from {from} to {to}, and so will the category budgets.",
   "prfNoRate": "I do not know the exchange rate, so your monthly limit stays at the same number — review it after the change.",
   "prfChange": "Change",
@@ -6065,8 +6067,8 @@
   "psCareDesc": "One notification when it is hungry or thirsty, pushed back each time you feed or water it — never at night",
   "psSleepTitle": "Zad learns my sleep times",
   "psSleepDesc": "From when the screen locks and unlocks at night, so it does not send alerts while you sleep. Only the bedtime and wake-up time are kept — not the moments themselves. Doses and emergencies stay as they are.",
-  "psSoundTitle": "Notification sound",
-  "psSoundDesc": "Pick any notification sound installed on your device instead of the default",
+  "psSoundTitle": "Alarm tone",
+  "psSoundDesc": "Rings for medicine doses and suhoor, even when the phone is on silent. Other notifications use your phone settings.",
   "psSoundDefault": "Default sound",
   "ffLocationDisclosure": "Zad will know when you enter or leave the places {asker} sets (like school) — even with the app closed — and tell them if you leave during the hours they set. Your location is not sent all the time, and neither is your route. A notice stays visible as long as sharing is on, and you can stop it from «My family» at any time. On the next step choose «Allow all the time».",
   "ffServerFail": "I could not reach the server. Try again.",
@@ -6948,7 +6950,7 @@
   "acctPrivacy": "Privacy and security",
   "acctPrivacySub": "What Zad knows, your data and deleting the account",
   "acctKnow": "Get to know Zad",
-  "acctKnowSub": "Explainer video, tour and help",
+  "acctKnowSub": "Explainer video and tour",
   "acctSettingsSub": "Language, region, home style and more",
   "acctGroupGoals": "Goals and achievements",
   "acctGroupAlerts": "Alerts",
@@ -7030,6 +7032,7 @@
   "sectionGroupHome": "Home",
   "sectionGroupCalm": "Calm",
   "sectionGroupZad": "Zad and my account",
+  "sectionBankLink": "Bank link",
   "pantryStarterShelf": "Or photograph your shelf",
   "errandAccept": "I'll do it",
   "@errandAccept": {
@@ -7219,6 +7222,19 @@
   "calendarDiscloseOff": "You can switch it off any time; turning it off deletes what Zad copied.",
   "permCalendarTitle": "Calendar events",
   "permCalendarWhy": "So Zad can remind you of your events and warn you when two overlap.",
+  "houseMapOnline": "{count} online",
+  "@houseMapOnline": {"placeholders": {"count": {"type": "int"}}},
+  "houseMapNoneOnline": "No one online",
+  "houseMapOpenFamily": "Open family",
+  "houseMapTasbih": "Tasbih",
+  "houseNeedDoses": "Doses due: {count}",
+  "@houseNeedDoses": {"placeholders": {"count": {"type": "int"}}},
+  "houseNeedKitchen": "Kitchen is short: {count}",
+  "@houseNeedKitchen": {"placeholders": {"count": {"type": "int"}}},
+  "houseNeedShopping": "Things to buy: {count}",
+  "@houseNeedShopping": {"placeholders": {"count": {"type": "int"}}},
+  "houseNeedBudget": "Set the home budget",
+  "houseNeedGo": "Take a look",
   "houseMapNeedSomething": "Need something?",
   "houseMapAllGood": "All good",
   "houseMapMissing": "{count} missing",
@@ -7226,7 +7242,6 @@
   "houseMapDoses": "{count} doses",
   "houseMapNoDoseNow": "No dose now",
   "houseMapSetBudget": "Set budget",
-  "houseMapRenewals": "{count} renewals soon",
   "houseMapOpenGarage": "Open garage",
   "houseMapOffice": "Office",
   "houseMapLivingRoom": "Living room",
@@ -7234,5 +7249,2086 @@
   "houseMapKitchen": "Kitchen",
   "houseMapShopping": "Shopping",
   "houseMapGarage": "Garage",
-  "houseMapGarden": "Garden"
+  "houseMapGarden": "Garden",
+  "homeAllZadSections": "All of Zad",
+  "homeMostUsed": "Used most",
+  "learnedConfirm": "Right, record it",
+  "learnedReject": "No, wrong",
+  "learnedAnswerFailed": "Your answer was not saved. Try again.",
+  "familyAskSomeone": "Ask someone",
+  "familyAskStarter": "We need milk, can someone bring it on the way home",
+  "familyRotateCode": "Change the family code",
+  "familyRotateCodeBody": "The old code and its link stop working. Current members are not affected.",
+  "familyRotateCodeDone": "The code changed. Share the new one from the invite.",
+  "familyRotateCodeFailed": "The code did not change. Try again.",
+  "trashTitle": "Deleted items",
+  "trashNote": "Anything deleted stays here for 30 days.",
+  "trashEmpty": "Nothing was deleted in the last 30 days.",
+  "trashRestore": "Restore",
+  "trashRestored": "Restored.",
+  "trashRestoreFailed": "It was not restored. Try again.",
+  "trashKind": "{table, select, zad_transactions{Transaction} zad_inventory{Pantry item} zad_pharmacy_items{Medicine} zad_shopping_list{Shopping item} zad_subscriptions{Subscription} zad_debts{Debt} zad_obligations{Bill} zad_maintenance_items{Maintenance} zad_documents{Document} zad_appointments{Appointment} zad_category_budgets{Category budget} other{Item}}",
+  "weekCardTitle": "My week with Zad",
+  "weekLess": "Spent {pct}% less than last week",
+  "weekMore": "Spent {pct}% more than last week",
+  "weekSame": "Same spending as last week",
+  "weekFirst": "First week with Zad",
+  "weekTop": "Most spent on: {category}",
+  "weekShare": "Share your week",
+  "houseMoneyTitle": "Who pays from house money",
+  "houseMoneyNote": "When someone finishes an errand, only these people can charge it to the house money.",
+  "houseMoneySaved": "Saved.",
+  "houseMoneyFailed": "Not saved. Try again.",
+  "itemPrefTitle": "Your home’s brands",
+  "itemPrefEmpty": "Nothing yet. Tell Zad, for example: “We buy Juhayna milk.”",
+  "itemPrefLine": "{kind, select, preferred_brand{{item}: you buy {brand}} rejected_brand{{item}: not {brand}} other{{item}: a one-time buy}}",
+  "itemPrefClear": "Remove",
+  "itemPrefCleared": "Removed.",
+  "itemPrefClearFailed": "Not removed. Try again.",
+  "txCatGrocery": "Groceries",
+  "txCatRestaurants": "Restaurants",
+  "txCatTransport": "Transport",
+  "txCatFuel": "Fuel",
+  "txCatBills": "Bills",
+  "txCatSubscriptions": "Subscriptions",
+  "txCatHealth": "Health",
+  "txCatEducation": "Education",
+  "txCatFun": "Entertainment",
+  "txCatClothes": "Clothes",
+  "txCatInstallments": "Installments",
+  "txCatOther": "Other",
+  "txCatIncome": "Income",
+  "phUnitTablet": "tablet",
+  "phUnitCapsule": "capsule",
+  "phUnitMl": "ml",
+  "phUnitSpray": "spray",
+  "phUnitDrop": "drop",
+  "phUnitCream": "cream",
+  "phUnitSachet": "sachet",
+  "phUnitAmpoule": "ampoule",
+  "phUnitBox": "box",
+  "petStageSeed": "Seed",
+  "petStageSprout": "Sprout",
+  "petStageLittle": "Little one",
+  "petStageCompanion": "Companion",
+  "petStageSage": "Sage",
+  "petStageSeedLine": "Still in its shell, with big eyes.",
+  "petStageSproutLine": "Out of the shell, with two little hands.",
+  "petStageLittleLine": "It has feet now and can wear everything.",
+  "petStageCompanionLine": "A soft light around it, and it dances when you are happy.",
+  "petStageSageLine": "A gold halo, with stars circling it.",
+  "petMoodIdle": "calm",
+  "petMoodListening": "listening",
+  "petMoodFocused": "thinking",
+  "petMoodSpeaking": "speaking",
+  "petMoodHappy": "happy",
+  "petMoodAlert": "alert",
+  "petMoodCelebrating": "celebrating",
+  "petMoodSad": "sad",
+  "petMoodHungry": "hungry",
+  "petMoodThirsty": "thirsty",
+  "petMoodSleepy": "sleepy",
+  "petLoggedFull": "Saved ✓ but I am already full",
+  "petLoggedYum": "Saved ✓ Yum!",
+  "petCareSemantics": "{name} — {mood}. Tap to feed it and give it water",
+  "petCareStreak": "{n, plural, =1{1 day of care} other{{n} days of care}}",
+  "petMeterFood": "Food",
+  "petMeterWater": "Water",
+  "petMeterJoy": "Happiness",
+  "petPatHint": "Tap {name} to pat it",
+  "petFeed": "Feed",
+  "petWater": "Give water",
+  "petStudio": "Companion studio",
+  "petMissedYou": "I missed you!",
+  "petWasAsleep": "{name} was asleep, waiting for you…",
+  "petWelcomeSeeds": "I brought you {n} seeds for coming back. Let’s go on together!",
+  "petGoOn": "Let’s go on together!",
+  "petAwayDays": "You were away {n} days, so it fell asleep under the blanket. Tap it to wake it.",
+  "petTapWake": "Tap it to wake it.",
+  "petLetsGo": "Let’s go",
+  "petWakeUp": "Wake it",
+  "petGrew": "{name} grew! Now: {stage}",
+  "petChanging": "{name} is changing…",
+  "petLevel": "Level {n}!",
+  "petWait": "Wait… something is happening!",
+  "petLevelBody": "Everything you logged helped {name} grow.",
+  "petWow": "Wonderful!",
+  "alarmSetCta": "Set an alarm",
+  "alarmLabelTitle": "What is the alarm for?",
+  "alarmLabelHint": "For example: Fajr prayer",
+  "alarmSetDone": "Alarm set for {time} in your clock app.",
+  "@alarmSetDone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmSetFailed": "Could not set the alarm. Set it from your clock app.",
+  "scanOpenCamera": "Open the camera",
+  "scanFromGallery": "Choose from photos",
+  "scanAgain": "Take another photo",
+  "scanOtherPhoto": "Choose another photo",
+  "docScanRxUnreadable": "I couldn't read the prescription",
+  "docScanTableUnreadable": "I couldn't read the timetable",
+  "docScanUnreadableHint": "Photograph the whole page up close, with no glare and in good light.",
+  "docScanFailed": "I couldn't finish",
+  "docScanFailedHint": "The connection or the server — try again in a little while.",
+  "docScanRxTitle": "Photograph the prescription",
+  "docScanTableTitle": "Photograph the timetable",
+  "docScanRxLine": "I'll copy the medicines and doses exactly as written, and you check them before they go into the pharmacy with their times.",
+  "docScanTableLine": "I'll read the days and lessons, and you check them before I save — then each evening I remind you about tomorrow's bag.",
+  "docScanReading": "Reading the page…",
+  "docScanRxFound": "{n, plural, =1{Found 1 medicine} other{Found {n} medicines}}",
+  "docScanRxNote": "Zad only copies what the prescription says — check the doses and times with your pharmacist or doctor.",
+  "docScanRxWho": "Who is the prescription for?",
+  "docScanRxWhoPrinted": "It says: {name} — empty = you",
+  "docScanRxWhoEmpty": "Empty = you",
+  "docScanRxSave": "Add to the pharmacy ({n})",
+  "docScanTableFound": "{n, plural, =1{A 1-day timetable} other{A {n}-day timetable}}",
+  "docScanTableWho": "Whose timetable is this?",
+  "docScanTableClass": "Class {name}",
+  "docScanChildName": "The child's name",
+  "docScanNameFirst": "Write the name first",
+  "docScanTableSave": "Save {name}'s timetable",
+  "docScanRxSaved": "{n, plural, =1{1 medicine went into the pharmacy with its times.} other{{n} medicines went into the pharmacy with their times.}}",
+  "docScanRxNotSaved": "Nothing was added — check the pharmacy and add it by hand.",
+  "docScanTableSaved": "Timetable saved ({n} lessons) — I'll remind you about tomorrow's bag in the evening.",
+  "docScanTableNotSaved": "The timetable was not saved — try again.",
+  "photoScanNoItems": "I found no items in the photo",
+  "photoScanBoxUnreadable": "I couldn't read the box",
+  "photoScanNoItemsHint": "Get closer, with the items and their labels in view and good light.",
+  "photoScanBoxHint": "Photograph the side with the medicine's name, up close and with no glare.",
+  "photoScanNoServer": "I couldn't reach the server",
+  "photoScanNoServerHint": "Try again when you're back online.",
+  "photoScanPantryTitle": "Photograph the pantry",
+  "photoScanBoxTitle": "Photograph the medicine box",
+  "photoScanPantryLine": "The shelf, the fridge or the shopping bags — I'll read the items and amounts, and you choose before they go into the pantry.",
+  "photoScanBoxLine": "I'll read the name, count, dose and expiry, and open the form filled in for you to check before saving.",
+  "photoScanReading": "Reading the photo…",
+  "photoScanFound": "{n, plural, =1{Found 1 item} other{Found {n} items}}",
+  "photoScanFoundLine": "Untick anything wrong. What you already have goes up, and what's on the shopping list comes off it.",
+  "photoScanSave": "Add to the pantry ({n})",
+  "photoScanPartial": "Not every item went into the pantry — check it and add what is missing by hand.",
+  "photoScanAdded": "{n} new",
+  "photoScanTopped": "{n} topped up",
+  "photoScanTicked": "{n} off the shopping list",
+  "photoScanDone": "Pantry: {what}.",
+  "docStatusExpired": "{n, plural, =1{Expired 1 day ago} other{Expired {n} days ago}}",
+  "docStatusToday": "Expires today",
+  "docStatusIn": "{n, plural, =1{In 1 day} other{In {n} days}}",
+  "docStatusValid": "Valid",
+  "docExpiry": "Expiry date",
+  "docAddTitle": "Add a document",
+  "docEditTitle": "Edit the document",
+  "docName": "Document name",
+  "docNameHint": "Club card",
+  "docWhose": "Whose is it?",
+  "docWhoseHint": "Empty if it is yours",
+  "docExpiresOn": "Expires {date}",
+  "docMissingBoth": "Write the document name and pick its expiry date.",
+  "docMissingDate": "Pick the expiry date.",
+  "maintAddTitle": "Add an appliance",
+  "maintName": "Appliance name",
+  "maintBought": "Bought on (YYYY-MM-DD)",
+  "maintWarrantyDate": "Warranty ends (YYYY-MM-DD)",
+  "maintEvery": "Service every (days)",
+  "maintCost": "Amount ({currency})",
+  "maintCategory": "Category",
+  "maintCat": "{cat, select, ac{Air conditioner} heater{Water heater} washer{Washing machine} car{Car} filter{Water filter} other{General}}",
+  "techCallNumber": "Call {phone}",
+  "techLoadFailed": "I couldn't load the list",
+  "techLoadFailedHint": "Check your connection and open it again.",
+  "techEmpty": "No technicians yet",
+  "techEmptyHint": "Add the plumber and electrician you trust — in an emergency they are one tap away from the chat.",
+  "techCall": "Call {name}",
+  "techAdd": "Add a technician",
+  "techSaveFailed": "Not saved — this number may already be on the list. Try again.",
+  "techNew": "New technician",
+  "techName": "Name",
+  "techPhone": "Phone number",
+  "techNote": "Note (optional)",
+  "techNoteHint": "Comes in the evening, good with water heaters…",
+  "techTrade": "{trade, select, plumber{Plumber} electrician{Electrician} gas{Gas technician} ac{Air conditioning} carpenter{Carpenter} locksmith{Locksmith} appliances{Appliances} other{Other}}",
+  "gasSafetyLine": "Smell gas? Close the valve, open the windows and do not switch any electricity on or off — then call.",
+  "docKind": "{kind, select, passport{Passport} national_id{National ID} residence{Residence permit} driving_license{Driving licence} vehicle_license{Car licence} other{Another document}}",
+  "bankCardAskTitle": "Let Zad read bank messages",
+  "bankCardAskBody": "Once you let Zad see notifications, it logs your spending from bank messages without you typing. Zad only reads the notification — it never sends or writes messages.",
+  "bankCardOpenSettings": "Open settings",
+  "bankCardStalledTitle": "Zad stopped seeing bank messages",
+  "bankCardStalledBody": "No notification has arrived for two days or more, so Android stopped the service. Switch Zad off and on again in settings, and spending will log itself again.",
+  "bankCardRecheck": "Check again",
+  "bankKeepAlways": "Keep Zad running",
+  "bankKeepTitle": "Keep Zad running",
+  "bankGuideTitle": "Turn on bank notification reading",
+  "bankGuideIntro": "Zad reads the bank notification to log your spending by itself. Android lets no app ask for this permission, so you turn it on by hand, once.",
+  "bankGuideStep1": "Open notification access and tap \"Zad\"",
+  "bankGuideStep1Restricted": "If you see \"Restricted setting\" or the switch is grey, tap \"OK\" and go on to step 2.",
+  "bankGuideStep1Plain": "Switch on Zad in the list, then come back here.",
+  "bankGuideOpenAccess": "Open the permission",
+  "bankGuideStep2": "Allow restricted settings",
+  "bankGuideStep2Body": "In \"App info\" tap ⋮ at the top, choose \"Allow restricted settings\" and confirm with your PIN. This step is needed because Zad was installed from a file, not the store.",
+  "bankGuideOpenInfo": "Open app info",
+  "bankGuideStep3": "Go back to the permission and switch it on",
+  "bankGuideStep3Body": "The switch works now. Switch on Zad in the list, then come back here.",
+  "bankGuideOnlyReads": "Zad only reads the notification to log the expense — it sends and writes nothing.",
+  "bankGuideSketch": "A drawing of the app info screen with the ⋮ menu open on \"Allow restricted settings\"",
+  "bankGuideAppInfo": "App info",
+  "bankGuideMenuUninstall": "Uninstall for all users",
+  "bankGuideMenuAllow": "Allow restricted settings",
+  "bankBatteryTitle": "So reading does not stop by itself",
+  "bankBatteryBody": "Xiaomi, Oppo, Realme and Samsung phones close apps and take the permission back to save battery. In \"App info > Battery\" choose \"Unrestricted\", and switch on \"Autostart\" if it is there.",
+  "bankGuideDone": "Done, Zad reads bank notifications now",
+  "bankGuideDoneBody": "Every charge or deposit is logged by itself, and Zad asks when it is not sure.",
+  "bankGuideBack": "Back",
+  "stuckTitle": "A notification did not reach Zad",
+  "stuckWithAmount": "A notification for {amount} ({title}) arrived but could not be delivered. Record it?",
+  "stuckNoAmount": "A notification ({title}) arrived with no amount we could read. Check it and add it by hand if it is a transaction.",
+  "affAltTitle": "Suggestion: an alternative from Amazon",
+  "affClicks": "{n, plural, =1{Zad counted 1 tap on Amazon suggestions} other{Zad counted {n} taps on Amazon suggestions}}",
+  "affStop": "Turn suggestions off",
+  "affConsentTitle": "Shopping suggestions from Amazon",
+  "affConsentBody": "Zad suggests Amazon products that fit your needs. We may earn a commission from purchases.",
+  "affStart": "Turn suggestions on",
+  "affAmazon": "Amazon",
+  "affBuy": "Buy on Amazon",
+  "affNone": "Still preparing suggestions for \"{term}\"",
+  "affNoneHint": "Look for the product directly on Amazon",
+  "affSearch": "Search on Amazon",
+  "attCount": "{n, plural, =0{no tries} =1{1 try} other{{n} tries}}",
+  "attBalance": "Your balance: {what}",
+  "attTitle": "Zad energy",
+  "attYouHave": "You have {what}",
+  "attCostRecord": "Recording an expense or income",
+  "attFree": "Free",
+  "attCostChat": "A chat message",
+  "attCostScan": "Scanning a receipt or photo",
+  "attCostBrain": "A deep analysis or a plan",
+  "attPlan": "Your plan: {plan}",
+  "attPlanRenews": "Your plan: {plan} — renews on {day}",
+  "attFull": "Your balance is full",
+  "attNow": "Your balance is coming back now",
+  "attAm": "AM",
+  "attPm": "PM",
+  "attBackToday": "{many} back at {time}",
+  "attBackTomorrow": "{many} back tomorrow at {time}",
+  "irPercent": "{value}%",
+  "irGroupHouse": "Household",
+  "irGroupKids": "Children",
+  "irGroupPharmacy": "Medicine & pharmacy",
+  "irGroupActivities": "Family outings",
+  "irTimes": "{count, plural, =1{once} =2{twice} other{{count} times}}",
+  "irStepDuplicate": "“{title}” was bought {times} in one week for {amount} — write a list before you go and shop once a week.",
+  "irStepTransport": "Transport took {share} of this month’s spending (trips: {trips}, typical {amount}) — group your errands into one day and compare fares before booking.",
+  "irStepSmall": "{count} small purchases ({threshold} or less each) added up to {total} — set a fixed weekly amount for small things.",
+  "irStepCaps": "Keeping to the suggested limits in the table would save about {amount} next month.",
+  "irHealthExcellent": "Excellent",
+  "irHealthGood": "Good",
+  "irHealthAttention": "Needs attention",
+  "irHealthDanger": "At risk",
+  "irPowerUnknown": "Not set",
+  "irPowerStrong": "Strong",
+  "irPowerBalanced": "Balanced",
+  "irPowerWeak": "Weak",
+  "irWeekdayFull": "{day, select, d1{Monday} d2{Tuesday} d3{Wednesday} d4{Thursday} d5{Friday} d6{Saturday} d7{Sunday} other{}}",
+  "irWeekdayCasual": "{day, select, d1{Monday} d2{Tuesday} d3{Wednesday} d4{Thursday} d5{Friday} d6{Saturday} d7{Sunday} other{}}",
+  "irDayUnknown": "Unknown",
+  "irInsightTop": "Your top spending this month: {category} ({amount})",
+  "irInsightOverBudget": "You went over the {category} budget by {amount}",
+  "irInsightSubs": "Your active subscriptions cost {monthly} a month ({yearly} a year)",
+  "irInsightSubsShare": "Subscriptions are {pct}% of your budget — check {title} ({amount}) if you don’t use it",
+  "irInsightStreams": "You have {count} streaming services — cancelling one saves you {amount} a month",
+  "irInsightRunsOut": "{days, plural, =0{{name} is about to run out} =1{{name} will likely run out in 1 day} other{{name} will likely run out in {days} days}}",
+  "irInsightBalanceLasts": "At your current pace ({amount}/day), the balance lasts {days, plural, =1{1 day} other{{days} days}}",
+  "irInsightDailyHigh": "Your daily spending ({avg}) is above the safe amount ({safe}) — ease off a little",
+  "irInsightSaved": "You spent {pct}% less than the same period last month — you saved {amount}!",
+  "irInsightSpentMore": "Your spending is up {pct}% on the same period last month",
+  "irInsightImpulse": "{count, plural, =1{1 impulse purchase} other{{count} impulse purchases}} in the last 30 days (over twice your average)",
+  "irExportTitle": "Zad financial report — {month}/{year}",
+  "irExportUnknown": "not set yet",
+  "irExportHealth": "Financial health: {score}/100 ({label})",
+  "irExportPower": "Spending power: {status} — safe per day: {safe}",
+  "irExportNumbers": "The numbers:",
+  "irExportBudget": "• Budget: {amount}",
+  "irExportSpent": "• Spent: {amount}",
+  "irExportIncome": "• Income: {amount}",
+  "irExportRemaining": "• Remaining: {amount}",
+  "irExportSubs": "• Subscriptions: {amount}/month",
+  "irExportCompare": "Compared with last month (same period):",
+  "irExportThisLast": "• This month: {now} | Last: {last} ({delta})",
+  "irExportByCategory": "By category:",
+  "irExportOf": " of {amount} ({pct})",
+  "irExportTop": "Top payees:",
+  "irExportBehavior": "Your money habits:",
+  "irExportTopDay": "• Biggest spending day: {day}",
+  "irExportWeekend": "• Weekend spending: {pct} of the total",
+  "irExportAvg": "• Average transaction: {amount}",
+  "irExportImpulse": "• Impulse purchases (30 days): {count}",
+  "irExportNotes": "Zad’s notes:",
+  "irExportSignature": "— Report from the Zad app",
+  "irReportTitle": "Zad monthly report",
+  "irShareSubject": "Zad financial report",
+  "irShareReportTitle": "Share Zad report",
+  "irShareFamily": "Share with family",
+  "irHealthTitle": "Financial health",
+  "irMonthlyReport": "Monthly report",
+  "irExportMonthly": "Export monthly report",
+  "irStrategic": "Strategic report",
+  "irPrepareFailed": "Couldn’t prepare the report right now",
+  "irWhereWent": "Where your money went (last month)",
+  "irSummaryHeading": "Summary",
+  "irNotesHeading": "Zad’s notes",
+  "irAdviceHeading": "Zad’s advice",
+  "irOverviewHeading": "The month at a glance",
+  "irFamilyHeading": "Family and children spending",
+  "irHabitsHeading": "Costly habits and spending alerts",
+  "irSavingsHeading": "Zad’s savings advice",
+  "irTableHeading": "Category comparison and suggested limits for next month",
+  "irStampCaption": "Approved by Zad",
+  "irIssuedLine": "Issued {date} — Zad’s analysis of your money habits",
+  "irPageOf": "Page {page} of {total}",
+  "irKpiSpent": "Total spent",
+  "irKpiIncome": "Income",
+  "irLeft": "{amount} left",
+  "irDeficit": "{amount} short",
+  "irKpiUsage": "Budget used",
+  "irNoBudget": "No budget",
+  "irKpiCount": "Transactions",
+  "irShareOfSpend": "{share} of spending · {count, plural, =1{1 transaction} other{{count} transactions}}",
+  "irGroupEmpty": "No expenses recorded here this month",
+  "irOtherSpend": "Spending outside these groups: {amount} ({share})",
+  "irTransportLine": "Transport: {amount} over {trips, plural, =1{1 trip} other{{trips} trips}} ({share} of spending, typical trip {median})",
+  "irSmallLine": "{count} transactions of {threshold} or less each, {total} in all ({share} of spending)",
+  "irAllClear": "No repeat purchases, costly trips or piling small buys — keep it up.",
+  "irDuplicatesTitle": "Repeat purchases in the same week",
+  "irDuplicateLine": "“{title}” — {times}, {amount} in all",
+  "irTransportTitle": "Costly trips",
+  "irTripLine": "Pricier than usual: “{title}” at {amount}",
+  "irSmallTitle": "Small purchases adding up",
+  "irNoAlerts": "No worrying habits this month",
+  "irTransportOk": "Transport is within range: {amount} over {trips, plural, =1{1 trip} other{{trips} trips}} ({share} of spending).",
+  "irProjected": "Expected savings next month",
+  "irProjectedNote": "If you keep to each limit in the table, without touching essentials (medicine, bills, rent, instalments, school).",
+  "irNoLines": "Not enough categories to compare this month.",
+  "irColItem": "Category",
+  "irColThis": "This month",
+  "irColLast": "Last month",
+  "irColChange": "Change",
+  "irColCap": "Suggested limit",
+  "irColSaving": "Saving",
+  "irEssential": "Essential",
+  "irNew": "New",
+  "irStable": "Same",
+  "irStepsHeading": "Practical steps for next month",
+  "irChangeNew": "{name}: new this month ({amount})",
+  "irChangeUp": "{name}: up {pct}% ({before} → {now})",
+  "irChangeDown": "{name}: down {pct}% ({before} → {now})",
+  "irBehaviorTitle": "Your spending habits",
+  "irPeakDay": "You spend most on {day} — {amount} {currency} on average",
+  "irTopPlaces": "Where you spend most",
+  "irPlaceTotal": "{total} {currency} · {count, plural, =1{1 time} other{{count} times}}",
+  "irWhatChanged": "What changed since last month",
+  "irDossierTitle": "Zad’s full strategic report",
+  "irDossierIssued": "Issued: {date}",
+  "irDossierDailyUnknown": "• Safe daily spending: needs a budget and a balance to be worked out.",
+  "irDossierDaily": "• Recommended safe daily spending: {amount}/day.",
+  "irDossierSpent": "• Total spent in the current cycle: {amount}.",
+  "irDossierFamily": "• Shared family brain: {count, plural, =1{1 member} other{{count} members}} connected and synced live.",
+  "irDossierLowStock": "• Pantry items running low: {count}.",
+  "irDossierAdherence": "• Medicine adherence this week: {percent}.",
+  "irDossierNoAdherence": "• Medicine adherence: not enough doses logged yet to work out a rate.",
+  "irDossierShareHead": "Zad report:",
+  "irDossierShareSpent": "• Total spent: {amount}",
+  "irDossierShareAdherence": "• Medicine adherence: {percent}",
+  "irDossierSection1": "1. Money flow and the month ahead",
+  "irDossierSection2": "2. Home and family management",
+  "irDossierShareTitle": "Share Zad report",
+  "irDossierShare": "Share report",
+  "irDossierClose": "Close report",
+  "brToolLogTransaction": "Recorded a transaction",
+  "brToolUpdateTransaction": "Edited a transaction",
+  "brToolDeleteTransaction": "Deleted a transaction",
+  "brToolSetTransactionCategory": "Categorised a transaction",
+  "brToolMergeDuplicateExpense": "Merged a duplicate transaction",
+  "brToolReconcileCashBalance": "Reconciled cash",
+  "brToolParseNotificationPayload": "Read a bank message",
+  "brToolSetMonthlyLimit": "Changed the budget limit",
+  "brToolConfirmCycleStart": "Confirmed the pay cycle",
+  "brToolSetMarket": "Changed country and currency",
+  "brToolAddObligation": "Added a commitment",
+  "brToolConfirmObligation": "Confirmed a commitment",
+  "brToolUpdateObligation": "Edited a commitment",
+  "brToolDeleteObligation": "Deleted a commitment",
+  "brToolAddSubscription": "Added a subscription",
+  "brToolUpdateSubscription": "Edited a subscription",
+  "brToolDeleteSubscription": "Deleted a subscription",
+  "brToolAddDebt": "Added a debt",
+  "brToolUpdateDebt": "Edited a debt",
+  "brToolDeleteDebt": "Deleted a debt",
+  "brToolAddInventoryItem": "Added a pantry item",
+  "brToolUpdateInventoryQty": "Changed a pantry quantity",
+  "brToolDeleteInventoryItem": "Removed a pantry item",
+  "brToolAddShoppingItem": "Added to the shopping list",
+  "brToolCompleteShoppingItem": "Ticked off the shopping list",
+  "brToolDeleteShoppingItem": "Removed from the shopping list",
+  "brToolAddPharmacyItem": "Added a medicine",
+  "brToolUpdatePharmacyItem": "Edited a medicine",
+  "brToolDeletePharmacyItem": "Deleted a medicine",
+  "brToolLogPharmacyDose": "Logged a medicine dose",
+  "brToolAddMaintenanceItem": "Added an appliance for upkeep",
+  "brToolUpdateMaintenanceItem": "Edited an appliance",
+  "brToolDeleteMaintenanceItem": "Deleted an appliance",
+  "brToolSaveDocument": "Saved a document",
+  "brToolDeleteDocument": "Removed a document",
+  "brToolAddGatheringToList": "Added gathering items to the list",
+  "brToolAddAppointment": "Added an appointment",
+  "brToolUpdateAppointment": "Edited an appointment",
+  "brToolAddPlaceReminder": "Set a place reminder",
+  "brToolCancelPlaceReminder": "Cancelled a place reminder",
+  "brToolScheduleTask": "Scheduled a reminder",
+  "brToolRemember": "Saved a note about you",
+  "brToolLinkMemory": "Linked notes",
+  "brToolUpdateCustomerProfile": "Updated your profile",
+  "brToolSetLifeGoal": "New goal",
+  "brToolSetBrokeMode": "Saver mode",
+  "brToolStartSavingsChallenge": "Started a savings challenge",
+  "brToolStopSavingsChallenge": "Stopped a savings challenge",
+  "brToolUpdateEmergencyFundBalance": "Updated the emergency fund",
+  "brToolAllocateIncome": "Split your income",
+  "brToolSetSleepWindow": "Your sleep times",
+  "brToolLearnSkill": "Learned a skill",
+  "brToolSaveTrustedTechnician": "Saved a tradesperson",
+  "brToolOpenSupportTicket": "Opened a support request",
+  "brToolAnswerSameProduct": "Matched a product",
+  "brToolOther": "A change by Zad",
+  "brSourceChat": "App chat",
+  "brSourceTelegram": "Telegram",
+  "brSourceVoice": "Voice message",
+  "brSourceConfirm": "Confirmed by you",
+  "brSourceDaily": "Daily review",
+  "brSourceEvent": "Automatic event",
+  "brUndoNewer": "A newer change touched the same thing — undo that one first",
+  "brUndoAlready": "This was already undone",
+  "brUndoNever": "This never happened, so there is nothing to undo",
+  "brUndoNot": "This can’t be undone",
+  "brUndoMissing": "That item was deleted or no longer exists",
+  "brUndoNotAllowed": "There’s a sign-in problem — sign out and back in",
+  "brUndoOffline": "No connection — try again when you’re back online",
+  "brUndoUnknown": "Couldn’t undo it, try again",
+  "brFieldAmount": "Amount",
+  "brFieldQuantity": "Quantity",
+  "brFieldRemainingQty": "Quantity left",
+  "brFieldRemaining": "Remaining",
+  "brFieldPrice": "Price",
+  "brFieldUnit": "Unit",
+  "brFieldCategory": "Category",
+  "brFieldKind": "Type",
+  "brFieldStatus": "Status",
+  "brFieldWhen": "Time",
+  "brFieldReminder": "Reminder",
+  "brFieldRecurrence": "Repeats",
+  "brFieldDosage": "Dosage",
+  "brFieldDoseTimes": "Dose times",
+  "brFieldDosesToday": "Doses a day",
+  "brFieldExpiry": "Expiry",
+  "brFieldRenewal": "Renewal",
+  "brFieldDueDay": "Due day",
+  "brFieldCycle": "Cycle",
+  "brFieldActive": "Active",
+  "brFieldForPerson": "For",
+  "brFieldPlace": "Place",
+  "brFieldNote": "Note",
+  "brFieldNotes": "Notes",
+  "brFieldExpectedCost": "Expected cost",
+  "brFieldCurrency": "Currency",
+  "brFieldCountry": "Country",
+  "brFieldPayDay": "Pay day",
+  "brFieldBed": "Bedtime",
+  "brFieldWake": "Wake-up",
+  "brFieldDailyCap": "Daily limit",
+  "brFieldLengthDays": "Length in days",
+  "brFieldTrade": "Trade",
+  "brFieldMetric": "Measure",
+  "brStatusUpcoming": "Upcoming",
+  "brStatusDone": "Done",
+  "brStatusCancelled": "Cancelled",
+  "brStatusActive": "Active",
+  "brStatusAbandoned": "Stopped",
+  "brChange": "{from} → {to}",
+  "brEdited": "Edited",
+  "brRemoved": "Removed",
+  "brYes": "Yes",
+  "brNo": "No",
+  "brMore": "{shown} • +{more} more",
+  "brItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "brKindPeople": "People",
+  "brKindPerson": "Person",
+  "brKindPlaces": "Places",
+  "brKindPlace": "Place",
+  "brKindItems": "Items",
+  "brKindItem": "Item",
+  "brKindOrgs": "Organisations",
+  "brKindOrg": "Organisation",
+  "brNoName": "Unnamed",
+  "brNoNotesYet": "No notes about {name} yet.",
+  "brVaultFrom": "From [[{index}]].",
+  "brRelLeadsTo": "leads to",
+  "brRelCoOccurs": "happens with",
+  "brRelExplains": "explains",
+  "brRelContradicts": "contradicts",
+  "brRelOther": "is linked to",
+  "brVaultTitle": "What Zad knows",
+  "brVaultExported": "A copy exported from Zad on {date}",
+  "brVaultOriginal": "The original is in the app — edits here don’t go back to Zad.",
+  "brVaultLoose": "Notes not tied to anyone or anything",
+  "brVaultLinks": "Links between notes",
+  "brMapBudget": "Budget",
+  "brMapObligations": "Commitments",
+  "brMapSubscriptions": "Subscriptions & instalments",
+  "brMapDebts": "Debts",
+  "brMapPantry": "Pantry",
+  "brMapShopping": "Shopping list",
+  "brMapPharmacy": "Family pharmacy",
+  "brMapMaintenance": "Maintenance",
+  "brPerMonth": "{amount}/month",
+  "brAskMore": "Tell me more about {label}",
+  "brLegendSolid": "A link the numbers show",
+  "brLegendDashed": "Not calculated yet",
+  "brLegendLive": "Zad has a live insight here",
+  "brReserved": "Reserved",
+  "brAvailable": "Available",
+  "brNoItemsHere": "Nothing here yet",
+  "brOpenScreen": "Open screen",
+  "brVaultSubject": "Zad network — Obsidian",
+  "brVaultShare": "Export Zad’s network",
+  "brGraphTitle": "Zad’s network",
+  "brExportObsidian": "Export to Obsidian",
+  "brExportFailed": "Couldn’t prepare the files. Try again.",
+  "brGraphEmptyTitle": "No network yet",
+  "brGraphEmptyBody": "As you tell Zad about your people, places and things, they appear here and link up.",
+  "brGraphFailed": "Couldn’t load the network",
+  "brCheckNet": "Check your connection and try again.",
+  "brGraphSemantics": "Network of {count} — the list below has the same things",
+  "brProfileTitle": "Who you are to Zad",
+  "brProfileName": "What should I call you?",
+  "brProfileRole": "Your role at home",
+  "brProfileAge": "Age",
+  "brProfileJob": "Your work",
+  "brProfilePayDay": "Which day of the month are you paid?",
+  "brProfilePayEvery": "How often are you paid",
+  "brProfileHousehold": "People at home",
+  "brProfileKids": "Number of children",
+  "brProfileCity": "City",
+  "brProfileDialect": "Dialect",
+  "brProfileVoice": "Zad’s voice",
+  "brStaffPantry": "Pantry keeper",
+  "brStaffNurse": "Nurse",
+  "brStaffAccountant": "Accountant",
+  "brStaffSecretary": "Family secretary",
+  "brStaffHome": "Home keeper",
+  "brStaffResearcher": "Researcher",
+  "brStaffCoach": "Setup coach",
+  "brStaffIntro": "Every morning the team checks your home — pantry, pharmacy, money, family and settings — and tells Zad what needs attention.",
+  "brStaffEmptyTitle": "The team found nothing worth raising",
+  "brStaffEmptyBody": "The next round is in the morning — anything they find shows up here.",
+  "brStaffFailed": "Couldn’t load the team’s notes",
+  "brPullRetry": "Pull down to try again.",
+  "brUndoAsk": "Undo “{action}”?",
+  "brUndoBody": "Zad will put it back as it was before the change. You can’t reverse this undo later.",
+  "brUndoDone": "Undid “{action}”",
+  "brLogFailed": "Couldn’t load the log",
+  "brLogEmpty": "No changes yet",
+  "brLogEmptyBody": "Anything Zad records or edits for you shows up here.",
+  "brApplied": "Done",
+  "brReverted": "Undone",
+  "brRejected": "Rejected",
+  "brWhyTitle": "Latest changes",
+  "brWhyLine": "Zad’s automatic edits to your data — what changed and when",
+  "brWhyEmpty": "No automatic edits recorded yet",
+  "brAgoNow": "Now",
+  "brAgoMin": "{count} min ago",
+  "brAgoHour": "{count} h ago",
+  "brAgoDay": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "brPvFemale": "Female",
+  "brPvMale": "Male",
+  "brPvVoiceBoy": "Boy’s voice",
+  "brPvVoiceGirl": "Girl’s voice",
+  "brPvFather": "Father",
+  "brPvMother": "Mother",
+  "brPvHusband": "Husband",
+  "brPvWife": "Wife",
+  "brPvSon": "Son",
+  "brPvDaughter": "Daughter",
+  "brPvSingle": "I live alone",
+  "brPvStudent": "Student",
+  "brPvGrandparent": "Grandparent",
+  "brPvRoleOther": "Something else",
+  "brPvAgeUnder18": "Under 18",
+  "brPvAge18": "18–24",
+  "brPvAge25": "25–34",
+  "brPvAge35": "35–44",
+  "brPvAge45": "45–54",
+  "brPvAge55": "55 and over",
+  "brPvWeekly": "Weekly",
+  "brPvBiweekly": "Every two weeks",
+  "brPvDaily": "Daily",
+  "brPvIrregular": "Irregular",
+  "brPvMonthly": "Monthly",
+  "brPvChildren": "My children",
+  "brPvParents": "My father or mother",
+  "brPvSpouse": "My husband or wife",
+  "brPvSiblings": "My brothers and sisters",
+  "brPvGrandparents": "My grandparents",
+  "brPvDialectSA": "Saudi",
+  "brPvDialectGulf": "Gulf",
+  "brPvDialectLevant": "Levantine",
+  "brPvDialectIQ": "Iraqi",
+  "brPvDialectMA": "Moroccan",
+  "brPvDialectTN": "Tunisian",
+  "brPvDialectDZ": "Algerian",
+  "brPvDialectLY": "Libyan",
+  "brPvDialectSD": "Sudanese",
+  "brPvDialectYE": "Yemeni",
+  "brPvDialectEG": "Egyptian",
+  "kidsSaveFailed": "Couldn't save right now. Try again.",
+  "kidsLoadingFamily": "Loading the family's data...",
+  "kidsGreeting": "Hi, {name}!",
+  "@kidsGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsNiceDay": "A good day and an even better budget",
+  "kidsChoresTitle": "My chores",
+  "kidsNoChoresToday": "No chores right now. Enjoy your day!",
+  "kidsFamilyMessagesTitle": "Latest family messages",
+  "kidsOpenChat": "Open chat",
+  "kidsNoMessagesYet": "No messages yet",
+  "kidsFirstMessageHint": "The first family chat message will appear here.",
+  "kidsAvailableAllowance": "Your available allowance",
+  "kidsSavingsGoal": "Savings goal: {amount}",
+  "@kidsSavingsGoal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsSpentOfLimit": "Spent today: {spent} of {limit}",
+  "@kidsSpentOfLimit": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskMoreAllowance": "Need more pocket money?",
+  "kidsBadgeThreeChores": "3 chores",
+  "kidsBadgeFullWeek": "A full week",
+  "kidsBadgeHalfGoal": "Half the goal",
+  "kidsTasbihaGarden": "Tasbih garden",
+  "kidsTreeScore": "Your tree: {score} tasbih",
+  "@kidsTreeScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "kidsPlantTree": "Plant your tree!",
+  "kidsEnterAmount": "Enter the amount",
+  "kidsEnterWhatYouWant": "Write what you want to buy",
+  "kidsRequestMoney": "Ask for money",
+  "kidsAllowanceChoice": "Allowance",
+  "kidsBuyThing": "I want to buy something",
+  "kidsAllowanceHint": "If approved, the amount is added to your balance.",
+  "kidsPurchaseHint": "If approved, the amount is taken from your balance.",
+  "kidsWhyLabel": "Why? (optional)",
+  "kidsWhatToBuyLabel": "What do you want to buy?",
+  "kidsAmountLabel": "Amount ({currency})",
+  "@kidsAmountLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsWriteYourName": "Enter your name",
+  "kidsChangePhotoAndName": "Change your photo and name",
+  "kidsYourName": "Your name",
+  "kidsPinMinDigits": "Enter at least 4 digits",
+  "kidsPinWrong": "Wrong PIN, try again",
+  "kidsPinMismatch": "The two PINs don't match, start again",
+  "kidsExitNeedsParent": "Leaving kids mode needs a PIN from a parent. Ask Dad or Mum to open it for you.",
+  "kidsPinVerifyTitle": "Kids mode PIN",
+  "kidsPinSetupTitle": "Set a PIN to leave kids mode",
+  "kidsPinConfirmTitle": "Confirm the PIN",
+  "kidsPinNeededEachTime": "You'll need it every time you want to leave kids mode on this device",
+  "kidsWaitAndRetry": "Wait a second and try again",
+  "settingsLimitUnset": "Not set yet",
+  "settingsMonthlyLimitTitle": "Monthly limit",
+  "settingsSalaryDayTitle": "Salary day",
+  "settingsUiSoundsTitle": "Interface sounds",
+  "settingsUiSoundsSubtitle": "A short tone when you log an expense, scan a receipt or reach a goal",
+  "settingsPendingOne": "One change is saved on your phone and not sent yet. It will go on its own once you're online.",
+  "settingsPendingMany": "{count} changes are saved on your phone and not sent yet. They will go on their own once you're online.",
+  "@settingsPendingMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNotificationsTitle": "Allow reading notifications",
+  "settingsCheckAgain": "Check again",
+  "settingsBankNotGranted": "Not allowed — Zad can't see bank messages",
+  "settingsBankStalled": "Needs turning on again — no notification has arrived for two days",
+  "settingsBankFlowing": "Working, messages are coming in",
+  "settingsBankReassure": "Zad only reads the notification to log the expense — it doesn't send messages or write anything.",
+  "settingsOpenSystemSettings": "Open system settings",
+  "settingsEnableStepByStep": "Enable it step by step",
+  "settingsSalaryDayPrompt": "When does your salary come in?",
+  "settingsCycleExplainer": "Zad counts the cycle from this day until the day before it in the next month, not from the calendar month's first day.",
+  "settingsFromMonthStart": "From the 1st of the month",
+  "settingsCalendarUnset": "From the 1st of the month (not set yet)",
+  "settingsDayN": "Day {day}",
+  "@settingsDayN": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDayOfMonth": "Day {day} of each month",
+  "@settingsDayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShortMonthNote": "Short months count from their last day",
+  "limitEditBalanceLine": "Enter your current balance and Zad works from it: every income adds to it and every expense takes from it.",
+  "limitFinalWord": "This number is your final word. If Zad got it wrong, fix it here and it will work from it.",
+  "limitSavedLocally": "It's saved on your phone straight away and will be sent once you're online.",
+  "limitSavedNotSynced": "Saved on your phone, but it hasn't reached the server yet. We'll try again.",
+  "limitStartLogging": "Start by logging your first expense: snap a bill or ask Zad",
+  "limitEditCategory": "Edit category",
+  "limitRemainingCommitted": "Left {balance} {currency} · reserved {committed} {currency}",
+  "@limitRemainingCommitted": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      }
+    }
+  },
+  "limitAvailable": "Available: {amount} {currency}",
+  "@limitAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "balNoBudget": "You have not set your budget yet",
+  "balAvailableDays": "{n, plural, =1{{amount} {currency} available, 1 day left} other{{amount} {currency} available, {n} days left}}",
+  "balSpentPeriod": "Spent this period",
+  "balAskBudget": "Tell me your monthly budget and I can tell you what you have each day.",
+  "balThisMonth": "Available this month",
+  "balThisCycle": "Available this pay cycle",
+  "balSpent": "Spent {amount} {currency}",
+  "balReserved": "Reserved {amount} {currency}",
+  "balQuick": "Quick expense",
+  "balEditBudget": "Edit budget",
+  "balOnPace": "On track with the budget, {n}% of the period has passed",
+  "balAhead": "Spending is faster than the days",
+  "priceSent": "Price recorded. Thanks for your report!",
+  "priceTitle": "Report the price",
+  "priceIntro": "Help keep live market prices up to date. What families report makes the estimates better.",
+  "priceItem": "Item name",
+  "priceItemHint": "For example: bread, milk, eggs",
+  "priceErrItem": "Write the item name",
+  "priceErrLong": "The name is too long",
+  "priceCategory": "Category",
+  "priceCat": "{cat, select, bread{Bread and bakery} milk{Milk and dairy} eggs{Eggs} oil{Oils} vegetables{Vegetables} fruits{Fruit} other{General}}",
+  "pricePrice": "Price",
+  "pricePriceHint": "For example: 15.50",
+  "priceErrNone": "Write the price",
+  "priceErrHigh": "That number is too high",
+  "priceArea": "Area",
+  "priceStore": "Store name (optional)",
+  "priceSend": "Send the price",
+  "compNone": "None",
+  "compAccBow": "Bow",
+  "compAccGlasses": "Glasses",
+  "compAccFlower": "Flower",
+  "compItemSunglasses": "Sunglasses",
+  "compItemWinterHat": "Winter hat",
+  "compItemChefHat": "Chef hat",
+  "compItemShemagh": "Shemagh",
+  "compItemGradCap": "Graduation cap",
+  "compItemMorning": "Morning",
+  "compItemNight": "Night",
+  "compItemGarden": "Garden",
+  "compItemKitchen": "Kitchen",
+  "compItemStars": "Starry sky",
+  "compItemShilla": "The gang",
+  "compOpenLevel": "Opens at level {n}",
+  "compOpenInvite": "{n, plural, =1{Opens when a friend signs up} other{Opens when {n} friends sign up}}",
+  "compOpenPlus": "A gift with the Plus plan",
+  "compOpenRamadan": "Only in Ramadan",
+  "compOpenEid": "Only at Eid",
+  "compLineZado": "Hi! I'm Zado, with you for anything about the home.",
+  "compLineBasbous": "Did we save today? Then we deserve a piece of basbousa.",
+  "compLineFella": "The home smells of jasmine when everything is logged in its place.",
+  "compLineFelfool": "Come on, champ! This week's challenge: save 100 and win.",
+  "compLineMishmish": "A full fridge and a warm home? Then I am happy.",
+  "compLineToota": "Come, let's draw this month's plan together.",
+  "compLineFanoos": "Ramadan Kareem! I got the suhoor list ready for you.",
+  "compLineMaamoul": "Eid Mubarak! Is the Eid money logged?",
+  "compInviteText": "Try Zad — it sorts out your home's money, with a companion that grows with you.\n\nWhen you sign up, enter your friend's code: {code}\nYou get 100 seeds as a gift once you log your first expense.",
+  "petDreamTalked": "I dreamt “{what}” sat telling me about yesterday… and I understood you needed it",
+  "petDreamMarket": "I dreamt I was walking in a big market where every shop was called “{what}”. Yesterday was its day",
+  "petDreamChase": "I dreamt “{what}” was chasing me",
+  "petDreamPlay": "I dreamt I was playing with “{what}”. It was the biggest thing yesterday",
+  "petWeekDoneGrown": "{n} days out of 7 this week… this home knows its way",
+  "petWeekDoneYoung": "{n} days this week! I grew from joy",
+  "petWeekSomeGrown": "{n, plural, =1{We logged 1 day this week. Step by step we get there} other{We logged {n} days this week. Step by step we get there}}",
+  "petWeekSomeYoung": "{n, plural, =1{1 day logged together! Shall we go on?} other{{n} days logged together! Shall we go on?}}",
+  "petWeekNewGrown": "A new week, a clean page. I'm here when you like",
+  "petWeekNewYoung": "A new week! Shall we play “log an expense”?",
+  "camSumAdded": "{n, plural, =1{1 new item} other{{n} new items}}",
+  "camSumTopped": "{n} topped up",
+  "camSumTicked": "{n} off the shopping list",
+  "camSumNone": "no changes",
+  "camSumOffline": "the items go into the pantry once you are back online",
+  "camReceiptName": "Receipt",
+  "camPharmacyName": "Pharmacy",
+  "apptDoneOnce": "Recorded this time; the appointment still repeats.",
+  "apptForWho": "for {name}",
+  "@apptForWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apptCancelOne": "Cancel appointment",
+  "apptNewTitle": "New appointment",
+  "apptLoadFailedTitle": "We could not load your appointments",
+  "apptLoadFailedBody": "Check your connection and try again.",
+  "apptEmptyTitle": "No upcoming appointments",
+  "apptEmptyBody": "Add an appointment or errand, or tell Zad by voice, and it will remind you before.",
+  "apptZadReminders": "Zad reminders",
+  "apptSayTitle": "Tell Zad and it will record it and remind you",
+  "apptSayExample": "“Remind me tomorrow at 5 to go to the bank”, and it reminds you aloud before.",
+  "apptMyPlaces": "My places: reminders when you arrive, and your outings",
+  "apptMoneyDues": "Your payments due (rent, instalments, bills)",
+  "apptDoneTooltip": "Done",
+  "apptPastCount": "Past ({count})",
+  "@apptPastCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTitleField": "Appointment",
+  "apptPlaceField": "Place (optional)",
+  "apptForField": "For whom? (leave empty if for you)",
+  "apptForHint": "Mum, Dad, Youssef…",
+  "apptRemindBefore": "Remind me before",
+  "apptRemindOnTime": "On time",
+  "apptRemindMinutes": "{minutes} min",
+  "@apptRemindMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "apptTimePassed": "That time has passed. Pick a later one.",
+  "apptErrorInvalid": "A value is not accepted (the title is 2 to 160 characters). Check it and try again.",
+  "apptErrorSession": "Your session ended. Sign out, sign in again, then add the appointment.",
+  "apptErrorGeneric": "The appointment was not saved. Try again.",
+  "apptErrorOffline": "No connection, so the appointment was not saved. Check it and try again.",
+  "apptGroupToday": "Today",
+  "apptGroupTomorrow": "Tomorrow",
+  "apptGroupWeek": "This week",
+  "apptGroupLater": "Later",
+  "apptGroupPast": "Past",
+  "apptKindWork": "Work",
+  "apptKindErrand": "Errand",
+  "apptKindMedical": "Doctor and health",
+  "apptKindFamily": "Family",
+  "apptKindPersonal": "Personal",
+  "apptKindOther": "Other",
+  "apptRepeatHourly": "Every hour",
+  "apptRepeatDaily": "Every day",
+  "apptRepeatWeekly": "Every week",
+  "apptRepeatMonthly": "Every month",
+  "apptRepeatOnce": "Once",
+  "apptClashTwo": "{first} and {second}",
+  "@apptClashTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "apptClashWarning": "Around the same time you have {names}. You can save anyway or change the time.",
+  "@apptClashWarning": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTitle": "Medicine time",
+  "remDoseBody": "Time for your {medicine} dose",
+  "@remDoseBody": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "remDoseTaken": "Taken",
+  "remDoseSnooze": "Snooze",
+  "remChannelTasbih": "Zad: tasbih reminder",
+  "remChannelPet": "Zad companion",
+  "remChannelSeason": "Zad: upcoming occasions",
+  "remChannelDocument": "Zad: documents before they expire",
+  "remPetThirsty": "{name} is thirsty",
+  "@remPetThirsty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetHungry": "{name} is hungry",
+  "@remPetHungry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetThirstyBody": "One glass of water and he plays again. Come give him a drink.",
+  "remPetHungryBody": "Waiting for you to feed him. He misses you.",
+  "remPetCall1": "{name} is still waiting",
+  "@remPetCall1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall1Body": "His tummy has rumbled since morning. Just one bite?",
+  "remPetCall2": "{name} is asking for you",
+  "@remPetCall2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall2Body": "He is sitting by an empty bowl. Come feed him.",
+  "remPetCall3": "{name} is sad",
+  "@remPetCall3": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall3Body": "A day without food. He looks worn out and is waiting.",
+  "remPetCall4": "{name} misses you a lot",
+  "@remPetCall4": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall4Body": "He will not play without you. One minute makes him happy.",
+  "remPetCall5": "{name} is weak with hunger",
+  "@remPetCall5": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall5Body": "Two days without food or water. He is still waiting.",
+  "remPetCall6": "{name} is all alone",
+  "@remPetCall6": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remPetCall6Body": "Every day he watches the door. Come reassure him.",
+  "remNap1": "{name} fell asleep waiting",
+  "@remNap1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap1Body": "You have been away two days. Come wake him; he has seeds waiting as a welcome.",
+  "remNap2": "{name} is still asleep",
+  "@remNap2": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remNap2Body": "Log one expense and he wakes up happy, and your streak starts again.",
+  "remTasbihTitle": "Time for tasbih",
+  "remTasbihBody": "Your tree is waiting. Say some tasbih and grow it.",
+  "remSeasonRamadan": "Ramadan",
+  "remSeasonFitr": "Eid al-Fitr",
+  "remSeasonAdha": "Eid al-Adha",
+  "remSeasonSchool": "Back to school",
+  "remSeasonTitle": "{name} is coming",
+  "@remSeasonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remSeasonBody": "Get ready for {name} costs. Start saving now.",
+  "@remSeasonBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocOwned": "{holder}: {title}",
+  "@remDocOwned": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "holder": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocToday": "{document} expires today",
+  "@remDocToday": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "remDocInDays": "{document} expires in {days} days",
+  "@remDocInDays": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remDocPassportBody": "Many countries require six months of passport validity. If you plan to travel, renew early.",
+  "remDocBody": "Last day {date}. Start renewing early.",
+  "@remDocBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "achFirstStepName": "First step",
+  "achFirstStepDesc": "Add your first price",
+  "achRisingStarName": "Rising star",
+  "achRisingStarDesc": "Add 10 prices",
+  "achMarketAnalystName": "Market analyst",
+  "achMarketAnalystDesc": "Add 50 prices",
+  "achExpertReporterName": "Expert reporter",
+  "achExpertReporterDesc": "Add 100 prices",
+  "achOnFireName": "A week in a row",
+  "achOnFireDesc": "Contribute 7 days in a row",
+  "achConsistencyName": "Patience and persistence",
+  "achConsistencyDesc": "Reach 500 points",
+  "achFirstTransactionName": "First transaction",
+  "achFirstTransactionDesc": "Record your first transaction",
+  "achFirstReceiptName": "First receipt",
+  "achFirstReceiptDesc": "Snap your first receipt",
+  "achStreak7Name": "7-day streak",
+  "achStreak7Desc": "Keep your streak for 7 days",
+  "achTasbihTreeName": "Tasbih tree",
+  "achTasbihTreeDesc": "Complete your first 99-tap tasbih tree",
+  "achSaved1000Name": "A thousand saved",
+  "achSaved1000Desc": "Save 1000 towards a goal",
+  "achZadoRun300Name": "Zado Run",
+  "achZadoRun300Desc": "Score 300 in Zado Run",
+  "achProgressContributions": "Contributions: {done}/{total}",
+  "achProgressStreak": "Days in a row: {done}/{total}",
+  "achProgressPoints": "Points: {done}/{total}",
+  "supWelcome": "Hi! I answer questions about using the Zad app: I can help you understand a feature or fix a technical problem. If your question is about your own data (spending, balance, subscriptions), ask the \"Zad's Mind\" chat, the only one that sees your actual account.",
+  "supFallback": "I can't answer right now. Try again in a little while. If the problem continues, open the crash log on this screen and send it to us: it has what we need to fix it.",
+  "supContactTeam": "Contact the support team",
+  "supFormIntro": "Describe the problem or complaint. It goes straight to the support team and they reply to your email.",
+  "supSubject": "Subject",
+  "supSubjectHint": "Example: the pharmacy page is empty",
+  "supDetails": "Details",
+  "supAttachLog": "Attach the crash log (helps us fix it faster)",
+  "supTicketSent": "Your message reached the support team. They will reply to your email soon.",
+  "supMailOpened": "We opened your email: press send and it will reach the support team",
+  "supMailUs": "Email us at {email}",
+  "supCrashLog": "Crash log",
+  "supShareLogSubject": "Share the log",
+  "supClearLog": "Clear",
+  "supScreenTitle": "App help",
+  "supScreenEyebrow": "General questions: no access to your account",
+  "supInputHint": "Write your message here...",
+  "supPersonBarText": "A complaint or a problem? Contact the support team",
+  "supTyping": "Typing...",
+  "tgNoApp": "There is no Telegram app or browser on this device",
+  "tgLinkTitle": "Link Telegram",
+  "tgLinkSubtitle": "See your balance and transactions from the Zad bot",
+  "tgAlreadyLinked": "Your account is already linked to Telegram",
+  "tgUnlink": "Unlink",
+  "tgCodeFailed": "We couldn't create a code. Try again",
+  "tgNewCode": "New code",
+  "tgCodeCopied": "Code copied",
+  "tgOpenBot": "Open the bot and link automatically",
+  "tgManualStart": "Button not working? Send the bot: {command}",
+  "tgCodeValid": "The code is valid for 10 minutes only. Tap it to copy",
+  "tgLinked": "Linked to Telegram",
+  "tgBenefitVoice": "Alerts you with a voice note in Zad's voice for what matters: a missed dose, an appointment coming up, a budget at risk",
+  "tgBenefitBank": "Confirms any bank movement with you before it counts against your balance",
+  "tgBenefitShortages": "Reminds you of shortages and upcoming bills",
+  "tgBenefitSummary": "Sends you the home summary and a spending forecast",
+  "tgBenefitOneMessage": "Record an expense with one message",
+  "tgPromptTitle": "Let Zad talk to you on Telegram",
+  "tgPromptBody": "Zad has a Telegram bot that brings you alerts and follow-ups. Install Telegram if you don't have it and link once: Zad will reach you with what matters even when the app is closed.",
+  "tgWithoutLink": "Without linking, reports and voice alerts won't reach you outside the app, so Zad is incomplete.",
+  "tgBannerTitle": "Link the Telegram bot (needed for the full experience)",
+  "tgBannerBody": "Zad sends alerts and follow-ups through a Telegram bot. Install Telegram and link your account to receive them.",
+  "tgStartBot": "Start the bot now",
+  "tgCardBody": "Record expenses, ask Zad and get alerts. Link your account",
+  "plcPharmacy": "Pharmacy",
+  "plcSupermarket": "Supermarket",
+  "plcMall": "Mall",
+  "plcAnyShop": "Any shop",
+  "plcSessionExpired": "Your session expired. Sign out, sign in again, then save the reminder.",
+  "plcSaveOffline": "You're offline, so the reminder wasn't saved. Check your connection and try again.",
+  "plcSaveFailed": "The reminder wasn't saved. Try again.",
+  "plcStillLearning": "Still learning. After a few outings I'll know your regular shops and remind you of shortages before you go.",
+  "plcAddReminder": "Place reminder",
+  "plcLearnedTitle": "Learned from your outings",
+  "plcLearning": "Looking at your outings…",
+  "plcOutingsTitle": "Your outings",
+  "plcAwayHours": "{hours} h {minutes} min",
+  "plcAwayMinutes": "{minutes} min",
+  "plcAway": "Out for {time}",
+  "plcNoSpend": "No spending",
+  "plcNoOutings": "No outings recorded",
+  "plcForgetOuting": "Delete this outing",
+  "plcArriveTitle": "When you arrive somewhere",
+  "plcArriveEmpty": "Tell Zad \"Remind me to get Panadol when I go to the pharmacy\" and she'll say it aloud when you arrive.",
+  "plcCancelReminder": "Cancel reminder",
+  "plcWhat": "What should I remind you of?",
+  "nbyMetres": "{metres} m",
+  "nbyKilometres": "{km} km",
+  "nbyBlockedTitle": "Location is off for Zad",
+  "nbyBlockedBody": "Turn it on in settings to see the shops around you.",
+  "nbyServiceOffTitle": "Location is off on your phone",
+  "nbyServiceOffBody": "Turn it on, then tap \"Find my location\".",
+  "nbyOpenLocationSettings": "Open location settings",
+  "nbyStartTitle": "Shall we see what's around you?",
+  "nbyStartBody": "Tap \"Find my location\". We read it once when you tap and never track you.",
+  "nbyNoFix": "I couldn't get your location. Try again outside or near a window.",
+  "nbyStale": "I couldn't fetch the shops. This is the last list I have.",
+  "nbySupermarkets": "Supermarkets",
+  "nbyOnList": "On your list: {items}",
+  "nbyPharmacies": "Pharmacies",
+  "nbyRunningOut": "Running out: {items}",
+  "nbyDisclaimer": "Distances come from open maps. No prices or offers.",
+  "nbyLocating": "Finding you…",
+  "nbyLocate": "Find my location",
+  "nbyRelocate": "Update my location",
+  "nbyNoneInRange": "Nothing within {distance}. Widen the distance.",
+  "faqBank": "So that Zad can read bank messages: on Home, tap \"Turn on bank notification reading\" and follow the steps. If the switch is greyed out or \"Restricted setting\" appears: open \"App info\" → ⋮ at the top → \"Allow restricted settings\", then turn the permission on again. On Xiaomi and Oppo set the battery to \"No restrictions\" so it does not stop.",
+  "faqAllowance": "Under \"Family\" → \"Children's allowance\" you find each child and their balance. \"Send allowance\" adds to the balance right away. A child can ask for an \"allowance\" (added if you approve) or \"buy something\" (deducted if you approve and the balance covers it).",
+  "faqReceipt": "Snap the receipt with the camera button. Zad reads the amount, the items and the receipt date, and records it on that day. Check the amount and category before saving, and you can add the items to the pantry in the same step.",
+  "faqCountry": "Country and currency are set at sign-up. To change them: \"My account\" → \"Settings\" → market. The time zone and reminder times follow the account's country.",
+  "faqVoice": "Tap the microphone in the chat and speak; Zad answers by voice. If the reply is slow or there is no sound, check your connection and try again. The written reply stays visible in the chat.",
+  "faqAppointments": "Appointments are under \"My appointments\" → \"New appointment\", or tell Zad in the chat \"Remind me of the doctor on Thursday at 5\". Medicines are under \"Family pharmacy\", where you can choose which family member each one is for.",
+  "faqFamily": "Under \"Family\" create a new family and send the code to your relatives, or tap \"Join\" and enter the code you received. Only the admin can change roles and rewards.",
+  "faqPassword": "On the sign-in screen tap \"Forgot your password?\" and enter your email; you will get a link to change it.",
+  "faqDeleteAccount": "Delete your account from \"My account\" → \"Delete account\". It and your data are removed permanently after 14 days; sign in before then to restore it.",
+  "kagBrandXiaomi": "Xiaomi / Redmi / POCO",
+  "kagStepsXiaomi": "Settings → Apps → Zad → turn on \"Autostart\", and set \"Battery saver\" → \"No restrictions\".",
+  "kagBrandOppo": "Oppo / Realme / OnePlus",
+  "kagStepsOppo": "Settings → Battery → Zad → \"Allow background activity\", and turn on \"Autostart\".",
+  "kagBrandVivo": "Vivo",
+  "kagStepsVivo": "Settings → Battery → \"High background power consumption\" → Zad, and turn on \"Autostart\".",
+  "kagBrandHuawei": "Huawei / Honor",
+  "kagStepsHuawei": "Settings → Battery → App launch → Zad → \"Manage manually\" and turn on all three options.",
+  "kagBrandSamsung": "Samsung",
+  "kagStepsSamsung": "Settings → Apps → Zad → Battery → \"Unrestricted\", and remove it from \"Sleeping apps\".",
+  "kagBrandOther": "Other phones",
+  "kagStepsOther": "App info → Battery → \"No restrictions\".",
+  "kagTitleOk": "Battery saving won't close Zad",
+  "kagTitle": "Keeping Zad awake in the background",
+  "kagBodyOk": "If your phone is a Xiaomi, Oppo, Realme or Vivo, also check that \"Autostart\" is on.",
+  "kagBody": "Many phones close apps to save battery, which stops street alerts, reminders and bank reading. One step in settings fixes it.",
+  "kagHideSteps": "Hide the steps",
+  "kagShowSteps": "Steps for my phone",
+  "kagOpenSettings": "Open Zad's settings",
+  "salOnHome": "On. Zad knows your home and will remind you at the shops.",
+  "salOnLearning": "On. Zad learns where home is over two nights.",
+  "salNeedsAlways": "Needs \"Allow all the time\" to work while the app is closed",
+  "salNeedsLocation": "Location is off or denied on your phone",
+  "salNoFix": "We couldn't find you right now. Try again outdoors.",
+  "salFailed": "Android refused to register the shops. Try again.",
+  "salOff": "Zad reminds you of what you need when you pass a market or pharmacy",
+  "salSection": "While you are out",
+  "salSwitch": "Alerts near shops",
+  "salWhyTitle": "Zad with you on the street",
+  "salWhyShops": "Passing a market or pharmacy? Zad tells you what is missing at home and which medicines are running out.",
+  "salWhyHome": "Back home after an outing? It tells you how much you spent and where. Your home location stays on your phone; the server only knows when you left and came back.",
+  "salWhyBattery": "Android watches for the shops, not an always-on GPS, so the battery isn't affected. You can turn it off here at any time.",
+  "salWhyNext": "In the next step choose \"Allow all the time\".",
+  "salContinue": "Continue",
+  "occNewYearTitle": "Happy New Year!",
+  "occNewYearAsk": "Want Zad to draft your {year} money goals in one tap?",
+  "@occNewYearAsk": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAskGulf": "Want Zad to draft your {year} money goals in one tap?",
+  "@occNewYearAskGulf": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occNewYearAction": "Prepare it",
+  "occNewYearPrompt": "Draft my {year} money goals from my real numbers and spending, and suggest goals for me to confirm.",
+  "@occNewYearPrompt": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "occRamadanTitle": "Ramadan Kareem",
+  "occRamadanAsk": "Shall I make a Ramadan shopping list from what the house is missing?",
+  "occRamadanAskGulf": "Shall I make a Ramadan shopping list from what the house is missing?",
+  "occRamadanAction": "Make the list",
+  "occRamadanPrompt": "Make a Ramadan shopping list from what the house is really missing, and add it to the shopping list within budget.",
+  "occFitrTitle": "Happy Eid al-Fitr!",
+  "occFitrAsk": "Shall I set an Eid budget (gifts, clothes, invitations) from what you have?",
+  "occFitrAskGulf": "Shall I set an Eid budget (gifts, clothes, invitations) from what you have?",
+  "occEidAction": "Do it",
+  "occFitrPrompt": "Make me an Eid al-Fitr budget: gifts, clothes and invitations, from what I have, without going over budget.",
+  "occAdhaTitle": "Happy Eid al-Adha!",
+  "occAdhaAsk": "Shall I set an Eid budget from what you have?",
+  "occAdhaAskGulf": "Shall I set an Eid budget from what you have?",
+  "occAdhaPrompt": "Make me an Eid al-Adha budget from what I have: gifts, invitations, and the sacrifice if we offer one.",
+  "occHijriTitle": "Happy Islamic New Year",
+  "occHijriAsk": "Shall we review your goals and see how they are going?",
+  "occHijriAskGulf": "Shall we review your goals and see how they are going?",
+  "occHijriAction": "Review them",
+  "occHijriPrompt": "Review my goals, tell me how each one is going, and suggest a small step for the ones behind.",
+  "occMotherTitle": "Happy Mother’s Day",
+  "occMotherAsk": "Shall I suggest a Mother’s Day gift within budget?",
+  "occMotherAskGulf": "Shall I suggest a Mother’s Day gift within budget?",
+  "occSuggestAction": "Suggest",
+  "occMotherPrompt": "Suggest a Mother’s Day gift within my budget.",
+  "occOwnAnnivTitle": "Happy anniversary",
+  "occOwnAnnivAsk": "Shall I suggest a night out within budget?",
+  "occOwnAnnivAskGulf": "Shall I suggest a night out within budget?",
+  "occOwnAnnivPrompt": "Today is our wedding anniversary. Suggest a night out within my budget.",
+  "occOwnAnnivSoonTitle": "Your anniversary is in 3 days",
+  "occOwnAnnivSoonAsk": "Shall I suggest a gift or an outing within budget?",
+  "occOwnAnnivSoonAskGulf": "Shall I suggest a gift or an outing within budget?",
+  "occOwnAnnivSoonPrompt": "Our anniversary is on {date}. Suggest a gift or an outing within my budget.",
+  "@occOwnAnnivSoonPrompt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "occBirthdayOf": "{name}’s birthday",
+  "@occBirthdayOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occAnniversaryOf": "{name}’s wedding anniversary",
+  "@occAnniversaryOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayTitle": "Today: {what}",
+  "@occTodayTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occTodayAsk": "Shall I write a greeting you can send?",
+  "occTodayAskGulf": "Shall I write a greeting you can send?",
+  "occTodayAction": "Write it",
+  "occTodayPrompt": "Today is {what}. Write me a short, warm greeting to send.",
+  "@occTodayPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonTitle": "{what} is in 3 days",
+  "@occSoonTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "occSoonAsk": "Shall I suggest a gift within budget and set the money aside?",
+  "occSoonAskGulf": "Shall I suggest a gift within budget and set the money aside?",
+  "occSoonAction": "Suggest a gift",
+  "occSoonPrompt": "{what} is on {date}. Suggest two gift ideas within my budget, and if I agree set the money aside as a goal until then.",
+  "@occSoonPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "briefToday": "today",
+  "briefTomorrow": "tomorrow",
+  "briefAfterTomorrow": "the day after tomorrow",
+  "briefInDays": "in {days} days",
+  "@briefInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "briefDoseTitle": "Time for your {name} dose",
+  "@briefDoseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "briefDoseDetail": "Due at {time}. Tap “Taken” once you have it.",
+  "@briefDoseDetail": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefMissedTitle": "{count, plural, =1{A missed dose} other{{count} missed doses}}",
+  "@briefMissedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefMissedDetail": "Open the pharmacy and record what was taken",
+  "briefOverspentTitle": "You spent {amount} more than you had",
+  "@briefOverspentTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "briefOverspentDetail": "See My money. Zad can suggest where to cut.",
+  "briefInstalment": "{name} instalment {when}",
+  "@briefInstalment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRenewal": "{name} {when}",
+  "@briefRenewal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefListComma": ", ",
+  "briefMore": " and {count} more",
+  "@briefMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefShortTitle": "You are short of {names}",
+  "@briefShortTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefShortDetail": "Open My home and add them to the shopping list",
+  "briefAbout": "about {when}",
+  "@briefAbout": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningTitle": "Running out soon: {names}",
+  "@briefRunningTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefRunningEstimate": "An estimate from your usage so far. Add them to the shopping list?",
+  "briefRunningRate": "From your usage rate. Add them to the shopping list?",
+  "briefFamilyTitle": "From the family chat: {names}",
+  "@briefFamilyTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "briefFamilyNobody": "Someone said these are missing. Add them to the shopping list?",
+  "briefAndJoin": " and ",
+  "briefFamilySaid": "{count, plural, =1{{who} said these are missing. Add them to the shopping list?} other{{who} said these are missing. Add them to the shopping list?}}",
+  "@briefFamilySaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayTitle": "Close your day",
+  "closeDayIntro": "Any answer closes your day, and your companion has dinner.",
+  "closeDayAllGood": "All good",
+  "closeDayCash": "I spent cash",
+  "closeDayMissing": "Something is missing",
+  "closeDayLinkBank": "Link the bank so I can see it myself",
+  "closeDayOffline": "No connection. Close your day when it is back.",
+  "closeDayFailed": "I could not close your day. Try again.",
+  "closeDayNothing": "I saw no spending today. Did you spend any cash?",
+  "closeDayUnnamed": "Expense",
+  "closeDayThings": "{count, plural, =1{one item} other{{count} items}}",
+  "@closeDayThings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayAndMore": " and {count} more",
+  "@closeDayAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDaySeen": "Today I saw {things}: {listed}{more}. Anything in cash?",
+  "@closeDaySeen": {
+    "placeholders": {
+      "things": {
+        "type": "String"
+      },
+      "listed": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayAlready": "Your day is already closed",
+  "closeDayPoints": " +{xp} points for your companion",
+  "@closeDayPoints": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "closeDayDinner": ", and it had dinner",
+  "closeDayDone": "Your day is closed{points}{dinner}",
+  "@closeDayDone": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "dinner": {
+        "type": "String"
+      }
+    }
+  },
+  "questionYes": "Yes",
+  "questionNo": "No",
+  "questionOpenCamera": "Open the camera",
+  "questionSend": "Send",
+  "insightsTitle": "Zad’s smart view",
+  "insightsRegion": "Country and currency",
+  "insightsWarning": "Warning",
+  "insightsInfo": "Info",
+  "insightsNotRelevant": "Not important",
+  "insightsWrongNumber": "The number is wrong",
+  "insightsAlreadyKnew": "Already knew",
+  "localBudgetTitle": "The {category} budget is almost used up",
+  "@localBudgetTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localBudgetBody": "You spent {spent} of {budget} on {category} this month.",
+  "@localBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleTitle": "Unused subscription: {name}",
+  "@localSubIdleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubIdleBody": "No recent activity for {name}. Cancelling could save {amount} a year.",
+  "@localSubIdleBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyTitle": "Expensive subscription: {name}",
+  "@localSubCostlyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localSubCostlyBody": "This subscription costs you {amount} a year. Is it worth keeping?",
+  "@localSubCostlyBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "localWelcomeTitle": "Welcome to Zad",
+  "localWelcomeBody": "Add transactions or pantry items so we can analyse your data and give smart suggestions.",
+  "smartBudgetHead": "Budget alert",
+  "smartBudgetTitle": "Budget alert — {pct}%",
+  "@smartBudgetTitle": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "smartBudgetBody": "You have spent {spent} of your {limit} budget. Check your spending!",
+  "@smartBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewTitle": "{name} renews soon!",
+  "@smartRenewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewBody": "Your {name} subscription renews for {amount} {days, plural, =0{today} =1{in 1 day} other{in {days} days}}.",
+  "@smartRenewBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLowTitle": "Low stock",
+  "smartLowBody": "These items were added to your shopping list: {items}",
+  "@smartLowBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckTitle": "Out of {name}?",
+  "@smartCheckTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckBody": "By your usual pace, {name} should be running out. Open your pantry and update the quantity so I learn better.",
+  "@smartCheckBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pushChannelName": "Zad alerts",
+  "pushChannelDescription": "Timely alerts from your Zad assistant",
+  "pushListen": "Listen to Zad",
+  "pushYesMe": "Yes, it was me",
+  "pushNotMe": "Not me",
+  "sharingTitle": "You are sharing your arrivals and departures",
+  "sharingBody": "{who} can see when you arrive at or leave: {places}. Not your location all the time. You can stop it from “My family”.",
+  "@sharingBody": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingSomeone": "Someone in the family",
+  "sharingAnd": " and ",
+  "sharingChannelName": "Sharing places with family",
+  "sharingChannelDescription": "Stays visible while arrivals and departures are shared",
+  "flqOk": "OK",
+  "flqSoon": "I'll be there soon",
+  "flqMilk": "Add milk to the list",
+  "flqBread": "Add bread to the list",
+  "flqAllowance": "I need pocket money",
+  "flqOrderFood": "Shall we order food?",
+  "flqWellDone": "Well done, everyone!",
+  "flqThanks": "Thank you so much",
+  "flqBless": "Bless you all",
+  "flqTasbih": "Keep up the tasbih!",
+  "flLoadFailed": "I couldn't load the family data. Pull down to try again.",
+  "flMessageFailed": "The message wasn't sent. Check your connection.",
+  "flItemUnclear": "Please name the item clearly. Example: 'add milk'",
+  "flItemAdded": "'{name}' was added to the shopping list",
+  "flItemError": "Sorry, something went wrong adding '{name}'",
+  "flTaskAdded": "Task added for {name}: '{title}'",
+  "flAiBusy": "The AI is a bit busy right now. Try again in a moment.",
+  "flPauseAdminOnly": "Only an admin can change the thinking pause.",
+  "flPauseFailed": "I couldn't change the thinking pause. Try again.",
+  "flServerUnreachable": "I couldn't reach the server. Try again.",
+  "flAllowanceAdminOnly": "Only an admin can send an allowance.",
+  "flAllowanceAmount": "Enter an amount greater than zero.",
+  "flAllowanceFailed": "I couldn't send the allowance. Try again.",
+  "flAllowanceSent": "I sent {name} an allowance of {amount}",
+  "flSos": "Attention please, emergency!",
+  "flDecideAdminOnly": "Only an admin can decide this.",
+  "flDecideNoBalance": "Their balance doesn't cover this request. Send an allowance first, then approve.",
+  "flDecideFailed": "I couldn't save the decision. Try again.",
+  "flApproved": "Request approved: {request}",
+  "flRejected": "Request declined: {request}",
+  "flPollClosed": "The poll is already closed.",
+  "flVoteFailed": "Your vote wasn't saved. Try again.",
+  "flPollCloseForbidden": "Only whoever opened the poll or an admin can close it.",
+  "flPollCloseFailed": "I couldn't close the poll. Try again.",
+  "flEditNotSaved": "The change wasn't saved.",
+  "flRewardAdminOnly": "Only an admin can set a reward.",
+  "flChoreNotAdded": "The task wasn't added. Try again.",
+  "flUndoAdminOnly": "Only an admin can undo a completed task.",
+  "flChoreNotYours": "That's someone else's task.",
+  "flChoreUpdateFailed": "I couldn't update the task.",
+  "flChorePaid": "Great job! {amount} was added to the balance.",
+  "flItemNotAdded": "The item wasn't added. Try again.",
+  "flLimitsAdminOnly": "Only an admin can set spending limits.",
+  "flLimitsNotSaved": "The limits weren't saved. Try again.",
+  "flGoalNoSuggestion": "Zad couldn't suggest a goal right now. Try again.",
+  "flGoalNotSaved": "The goal wasn't saved. Try again.",
+  "proposalAlreadyPosted": "It was already recorded, so nothing was repeated.",
+  "proposalPosted": "Done, it's recorded.",
+  "proposalAlreadyRejected": "It was already rejected.",
+  "proposalRejected": "Done, it won't be counted.",
+  "proposalMerged": "We treated them as one transaction, so it won't be counted twice.",
+  "proposalExpired": "This request is more than a week old and has expired.",
+  "proposalPostpone4h": "Postpone 4 hours",
+  "proposalPickDirection": "Pick the direction",
+  "proposalIncomeExpected": "Expected income",
+  "proposalTransferExpected": "Expected transfer",
+  "proposalExpenseExpected": "Expected expense",
+  "proposalSource": "Source: {source}",
+  "@proposalSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalBalanceUnchanged": "Your balance won't change before you decide.",
+  "proposalDecideFailed": "The decision could not be applied. Try again.",
+  "proposalDeciding": "Applying the decision…",
+  "proposalDuplicateQuestion": "Another transaction with the same amount came in at about the same time. Is it the same transaction?",
+  "proposalSameTransaction": "Same transaction",
+  "proposalSeparateTransaction": "A different one",
+  "proposalDirectionWrong": "Wrong direction?",
+  "proposalLoadFailed": "Couldn't load the requests",
+  "proposalNothingWaiting": "Nothing is waiting for you",
+  "proposalBankWaitingHint": "When a bank message needs your confirmation, you'll find it here.",
+  "proposalKindTransfer": "Transfer",
+  "familyRoleAdmin": "Admin",
+  "familyRoleMember": "Member",
+  "familyRoleChild": "Child",
+  "familyFailInvalidCode": "That code isn't right. Get a new one from the family admin.",
+  "familyFailTooMany": "Too many codes tried. Wait an hour and try again.",
+  "familyFailAlreadyInFamily": "You're already in a family. Leave it first.",
+  "familyFailLastAdmin": "You're the last admin. Make someone else an admin first.",
+  "familyFailNotAllowed": "This is for admins only.",
+  "familyFailOffline": "This needs an internet connection.",
+  "familyFailUnknown": "Something went wrong. Try again.",
+  "famDoneTasks": "{count, plural, =1{1 task} other{{count} tasks}}",
+  "@famDoneTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famTreeScore": "{count, plural, =1{1 tasbih} other{{count} tasbih}}",
+  "@famTreeScore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famSavingsGoalTitle": "Savings goal",
+  "famNoLimit": "No limit",
+  "famGroceriesTitle": "Shared groceries",
+  "famGroceriesSubtitle": "The list of things family members added or Zad suggested.",
+  "famNoGroceryRequests": "No grocery requests right now.",
+  "famGroceryHint": "Type \"add milk\" in the chat or tap + at the top.",
+  "famExpensesTitle": "Children's spending",
+  "famChildrenOverview": "An overview of the children's balances and requests",
+  "famNoChildrenYet": "No children added yet",
+  "famSetChildHint": "On the members page, set any member to \"child\".",
+  "famThinkPause": "24-hour pause to think",
+  "famThinkPauseHint": "A purchase request isn't approved until a day after it was sent. Declining works any time, and allowance requests aren't affected.",
+  "famChildExpenseTitle": "Allowance for {alias}",
+  "@famChildExpenseTitle": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famAddedToBalance": "Added to their balance straight away",
+  "famTransferAction": "Send",
+  "famBalanceLine": "Balance: {amount}",
+  "@famBalanceLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famGoalLine": "Goal: {amount}",
+  "@famGoalLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famChoresProgress": "{done}/{total} {total, plural, =1{task} other{tasks}}",
+  "@famChoresProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "famSendAllowance": "Send allowance",
+  "famMonthlySpending": "Monthly spending",
+  "famPendingRequests": "Pending requests ({count})",
+  "@famPendingRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famApprove": "Approve",
+  "famBudgetRewards": "Budget and rewards",
+  "famSavingsGoalFamily": "Family savings goal",
+  "famNoGoalThisMonth": "No savings goal for this month yet",
+  "famSuggestGoal": "Suggest a goal with AI",
+  "famNoChildrenForStats": "No children added to show their stats.",
+  "famChildBalanceStats": "Children's balance stats",
+  "famTotalRewardsPaid": "Total rewards paid",
+  "famGoalSummary": "Goal: {amount} over {days, plural, =1{1 day} other{{days} days}}",
+  "@famGoalSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famApproveGoal": "Approve goal",
+  "famChatStartHint": "Start the chat by sending the first message to your family",
+  "famChatAddChores": "Add chores",
+  "famChatRequestGroceries": "Request groceries",
+  "famChatAskZad": "Ask @Zad",
+  "famUnpin": "Unpin",
+  "famPin": "Pin",
+  "famReact": "React",
+  "famEmergencyFrom": "Emergency call from {alias}!",
+  "@famEmergencyFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPurchaseFrom": "Purchase request from {alias}",
+  "@famPurchaseFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famApproveAndDeduct": "Approve and deduct",
+  "famApproved": "Approved",
+  "famRejected": "Rejected",
+  "famVoteFrom": "Vote from {alias}",
+  "@famVoteFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollCloses": "{time} · Closes {closesIn}",
+  "@famPollCloses": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "closesIn": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosePoll": "Close poll",
+  "famPollNoVotes": "Closed with no votes",
+  "famPollTie": "Closed in a tie — the decision is yours",
+  "famPollAdultsAgreed": "The adults all agreed on «{option}»",
+  "@famPollAdultsAgreed": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollMajority": "The majority chose «{option}»",
+  "@famPollMajority": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosesInHour": "in an hour",
+  "famClosesInHours": "in {hours, plural, =1{1 hour} other{{hours} hours}}",
+  "@famClosesInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "famClosesTomorrow": "tomorrow",
+  "famClosesInDays": "in {days, plural, =1{1 day} other{{days} days}}",
+  "@famClosesInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famComposerHint": "Write a message or @Zad...",
+  "alsOn": "On: Zad can alert you even when the app is closed",
+  "alsOff": "Off: Zad's alerts will not reach you",
+  "alsChecking": "Checking…",
+  "alsTitle": "Alerts",
+  "alsPhone": "Zad's alerts on this phone",
+  "alsOpenSystem": "Open system settings",
+  "alsTurnOn": "Turn alerts on",
+  "adEarned": "Your reward is on its way…",
+  "adDismissed": "The ad was closed before the reward.",
+  "adNoneNow": "No ad right now. Try again in a while.",
+  "adDoneToday": "Today's ads are used up",
+  "adNextInMinute": "Next ad in a minute",
+  "adWeekSeen": "{n, plural, =1{You watched 1 ad this week} other{You watched {n} ads this week}}",
+  "adWeekBody": "{n, plural, =1{About 1 minute of your time.} other{About {n} minutes of your time.}} A subscription has no ads at all, and more tries.",
+  "adWeekPlans": "See the plans",
+  "adWeekLater": "Not now",
+  "camSheetTitle": "Smart Zad camera",
+  "camSheetPantry": "Scan pantry",
+  "camSheetReceipt": "Scan a receipt",
+  "camSheetPrescription": "Prescription",
+  "camSheetTimetable": "Class timetable",
+  "camSheetCancel": "Cancel",
+  "lbTitle": "Our family's garden",
+  "lbSubtitle": "Family tasbih ranking",
+  "lbStreak": "{n, plural, =1{1 day in a row} other{{n} days in a row}}",
+  "lbWho": "Who will beat us this week?",
+  "lbTry": "Get Zad and try a week with your family",
+  "lbSubject": "Share the ranking",
+  "affBuyAmazon": "Buy on Amazon",
+  "mktSaveFailed": "We could not save your choice. Try again.",
+  "mktTitle": "Where is home?",
+  "mktState": "Zad speaks your way and counts in your country's currency",
+  "mktContinue": "Continue",
+  "billPending": "Google Play is still confirming the payment. The plan starts as soon as it is done.",
+  "billCanceled": "Payment cancelled.",
+  "billRefused": "Google Play refused the payment: {why}",
+  "billUnknown": "unknown error",
+  "billNotGranted": "Google confirmed the payment but the plan did not start. Contact support.",
+  "billPetAdded": "Added to the companion's wardrobe",
+  "billGranted": "Your plan is active",
+  "billRetryLater": "We could not start the plan right now. We will try again when you open Zad.",
+  "briefTook": "Taken",
+  "briefAddThem": "Add them",
+  "authConfirmSent": "We sent a confirmation link to {email}. Open it and come back.",
+  "authResetIfKnown": "If this email has an account, a link to change the password is on its way.",
+  "whenNow": "Just now",
+  "whenMinutes": "{n, plural, =1{1 minute ago} other{{n} minutes ago}}",
+  "whenHours": "{n, plural, =1{1 hour ago} other{{n} hours ago}}",
+  "whenYesterday": "Yesterday",
+  "kidsHeroName": "Champ",
+  "famLimitDaily": "Daily",
+  "refusalNoAttempts": "Not enough tries left",
+  "refusalWait": "Wait a little",
+  "famAskMoney": "I need pocket money: {amount}",
+  "famAskMoneyWhy": "I need pocket money: {amount} — {why}",
+  "famAskBuy": "I need {amount} to buy {what}",
+  "famPauseUnknown": "Thinking pause is on: the request is not 24 hours old yet. Or refuse it now if you are not convinced.",
+  "famPauseHours": "{n, plural, =1{Thinking pause: you can approve within an hour.} other{Thinking pause: you can approve in {n} hours.}} Or refuse it now if you are not convinced.",
+  "tsbStage": "{level, select, l5{fruiting} l4{tree} l3{seedling} l2{sprouted seed} other{seed}}",
+  "tsbSaidStage": "Tasbih: {tree} reached the {stage} stage!",
+  "tsbSaidScore": "{tree} reached {n} tasbih!",
+  "tsbSaidFruit": "Congratulations! {tree} bore fruit for the first time!",
+  "tsbSaidStreak": "{tree} has been active {n} days in a row! Keep going!",
+  "tsbSeedName": "Seed",
+  "memScope": "{scope, select, general{About you} spending_pattern{Your spending} cycle_pattern{Pay cycle} weekly_synthesis{Week in short} data_quality{Data accuracy} dismissal{An alert you dismissed} proactive_dismissal{An alert you dismissed} other{Note}}",
+  "memFailOffline": "No connection right now. Try when you are back online",
+  "memFailNotSaved": "I could not save that, try again",
+  "quietExams": "Exam time: Zad keeps alerts quiet until {date}",
+  "quietUntil": "Zad keeps alerts quiet until {date}. Doses and appointments stay as they are",
+  "orbState": "{state, select, idle{Zad: calm} listening{Zad: listening} focused{Zad: thinking} speaking{Zad: speaking} happy{Zad: happy} alert{Zad: alert} celebrating{Zad: celebrating} sad{Zad: sad} hungry{Zad: hungry} thirsty{Zad: thirsty} sleepy{Zad: sleepy} other{Zad}}",
+  "orbAsleep": "{name} is asleep",
+  "permExactAlarmsTitle": "Alarms on time",
+  "permExactAlarmsWhy": "So medicine and suhoor alarms ring at the exact minute, not late.",
+  "alarmTestCta": "Test the alarm",
+  "alarmTestSoon": "It rings in 5 seconds. Lock the screen and listen.",
+  "alarmTestBody": "The alarm works. Medicine reminders ring with this same sound.",
+  "alarmTestBlocked": "Zad's notifications are off, so the alarm cannot ring. Turn them on in phone settings.",
+  "phClockCta": "Add to phone clock",
+  "phClockBody": "A daily alarm goes into the Clock app: {times}. It stays until you delete it there, and Zad's own reminder keeps working too.",
+  "phClockDone": "The times were sent to the Clock app."
 }

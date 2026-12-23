@@ -8,6 +8,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
+import 'package:zad/features/brain/data/item_preferences_remote.dart';
 import 'package:zad/features/brain/data/staples_remote.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
@@ -176,6 +178,14 @@ const _note = MemoryNote(
 // 2026-10-03 12:00 in Cairo.
 final _now = DateTime.utc(2026, 10, 3, 9);
 
+class _NoPreferences implements ItemPreferencesRemote {
+  @override
+  Future<List<ItemPreference>> load() async => const <ItemPreference>[];
+
+  @override
+  Future<void> clear(String id) async {}
+}
+
 void main() {
   late _Memory fake;
   late _Staples staples;
@@ -231,6 +241,7 @@ void main() {
       ProviderScope(
         overrides: [
           adsAllowedProvider.overrideWithValue(false),
+          itemPreferencesRemoteProvider.overrideWithValue(_NoPreferences()),
           memoryControllerProvider.overrideWith(_Unread.new),
           staplesRemoteProvider.overrideWithValue(staples),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
@@ -371,7 +382,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('انساها'));
     await tester.pumpAndSettle();
-    expect(find.text(MemoryWriteFailure.offline.message), findsOneWidget);
+    expect(
+      find.text(
+        MemoryWriteFailure.offline.message(lookupZadL10n(const Locale('ar'))),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('اتنسيت'), findsNothing);
   });
 
@@ -392,7 +408,7 @@ void main() {
       ),
     );
 
-    expect(find.text('700 EGP'), findsOneWidget);
+    expect(find.text('700 ج.م'), findsOneWidget);
     expect(find.text('1 خروجة'), findsOneWidget);
     expect(find.text('كارفور'), findsOneWidget);
 
@@ -537,6 +553,7 @@ void main() {
     await pumpStaples(tester);
 
     await tester.ensureVisible(find.text('غلط'));
+    await tester.pump();
     await tester.tap(find.text('غلط'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('استنى'));
@@ -654,7 +671,7 @@ void main() {
       'رز: بيخلص منه حوالي 1 في الأسبوع',
       'شرا البيت بيتكرر يوم الجمعة',
       'صرف البقالة بيزيد حوالي 40% في الصيف',
-      'دفعة شهرية متكررة: النت، حوالي 300 EGP',
+      'دفعة شهرية متكررة: النت، حوالي 300 ج.م',
       'بتدفع لتاكسي أو تطبيق عربيات (حوالي 5 في الشهر)',
     ]) {
       expect(find.text(line), findsOneWidget, reason: line);
@@ -723,12 +740,13 @@ void main() {
     await pumpTraits(tester);
     expect(
       find.text(
-        'دفعة شهرية متكررة: الجيم، حوالي 200 EGP: ممكن ترجع تظهر من 3 نوفمبر',
+        'دفعة شهرية متكررة: الجيم، حوالي 200 ج.م: ممكن ترجع تظهر من 3 نوفمبر',
       ),
       findsOneWidget,
     );
 
     await tester.ensureVisible(find.text('غلط'));
+    await tester.pump();
     await tester.tap(find.text('غلط'));
     await tester.pumpAndSettle();
     expect(

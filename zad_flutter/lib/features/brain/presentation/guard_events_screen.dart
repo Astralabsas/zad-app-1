@@ -139,7 +139,12 @@ class GuardEventsScreen extends ConsumerWidget {
                           i,
                           _EventCard(
                             event: event,
-                            when: whenLabel(event.createdAt, now, zone),
+                            when: whenLabel(
+                              context.l10n,
+                              event.createdAt,
+                              now,
+                              zone,
+                            ),
                           ),
                         );
                       },

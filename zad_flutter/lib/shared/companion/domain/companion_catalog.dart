@@ -60,8 +60,6 @@ enum CompanionPersona {
     Color(0xFF37C98E),
     Color(0xFF0B6B4E),
     PersonaCrest.sprout,
-    'هادي وبيحب البيت المترتب',
-    'أهلاً! أنا زادو، معاك في أي حاجة تخص البيت.',
   ),
 
   /// Round and kind.
@@ -72,8 +70,6 @@ enum CompanionPersona {
     Color(0xFFF2B23E),
     Color(0xFFB7791F),
     PersonaCrest.syrup,
-    'حنين وبيحب الحلو والتوفير',
-    'وفّرنا النهارده؟ يبقى نستاهل حتة بسبوسة.',
     width: 1.1,
     height: 0.92,
   ),
@@ -86,8 +82,6 @@ enum CompanionPersona {
     Color(0xFFFFC2D6),
     Color(0xFFD9467E),
     PersonaCrest.jasmine,
-    'رقيقة وبتهدّي البيت',
-    'البيت ريحته فل لما كل حاجة متسجلة في مكانها.',
   ),
 
   /// Lively, loves a challenge.
@@ -98,8 +92,6 @@ enum CompanionPersona {
     Color(0xFFEE4634),
     Color(0xFF9F1D12),
     PersonaCrest.pepper,
-    'نشيط وبيحب التحديات',
-    'يلا يا بطل! تحدي الأسبوع: نوفّر ١٠٠ ونكسب.',
     width: 0.92,
     height: 1.1,
   ),
@@ -112,8 +104,6 @@ enum CompanionPersona {
     Color(0xFFFF9B52),
     Color(0xFFC2541B),
     PersonaCrest.leaf,
-    'منفوش ودافي، بيحب القعدة في البيت',
-    'التلاجة مليانة والبيت دافي؟ يبقى أنا مبسوط.',
   ),
 
   /// Cheeky, draws the plans.
@@ -124,8 +114,6 @@ enum CompanionPersona {
     Color(0xFF9A6BFF),
     Color(0xFF4C2A9E),
     PersonaCrest.beret,
-    'شقية وفنانة، بترسم الخطط',
-    'تعالى نرسم خطة الشهر سوا.',
   ),
 
   /// Ramadan's.
@@ -136,8 +124,6 @@ enum CompanionPersona {
     Color(0xFF6E56E8),
     Color(0xFF2B1C7A),
     PersonaCrest.crescent,
-    'بيظهر في رمضان',
-    'رمضان كريم! جهزت لك قائمة السحور.',
     season: 'ramadan',
     glows: true,
   ),
@@ -150,8 +136,6 @@ enum CompanionPersona {
     Color(0xFFE9C28E),
     Color(0xFFA77B3F),
     PersonaCrest.sugar,
-    'بيظهر في العيد',
-    'عيدكم مبارك! العيدية اتسجلت؟',
     season: 'eid',
     width: 1.12,
     height: 0.88,
@@ -167,8 +151,6 @@ enum CompanionPersona {
     Color(0xFFC4813F),
     Color(0xFF6B3A17),
     PersonaCrest.palm,
-    '',
-    '',
     width: 0.94,
     height: 1.08,
   ),
@@ -181,8 +163,6 @@ enum CompanionPersona {
     Color(0xFFF0607A),
     Color(0xFF8E1738),
     PersonaCrest.calyx,
-    '',
-    '',
     width: 1.08,
     height: 0.98,
   ),
@@ -195,8 +175,6 @@ enum CompanionPersona {
     Color(0xFFC6E4FF),
     Color(0xFF4F86C6),
     PersonaCrest.cloud,
-    '',
-    '',
     width: 1.14,
     height: 0.9,
   );
@@ -207,9 +185,7 @@ enum CompanionPersona {
     this.latin,
     this.body,
     this.deep,
-    this.crest,
-    this.trait,
-    this.line, {
+    this.crest, {
     this.width = 1,
     this.height = 1,
     this.season,
@@ -233,12 +209,6 @@ enum CompanionPersona {
 
   /// What makes it itself.
   final PersonaCrest crest;
-
-  /// Its temperament, in a few words.
-  final String trait;
-
-  /// What it says when you meet it.
-  final String line;
 
   /// Its build: wider than round above 1.
   final double width;

@@ -113,9 +113,9 @@ class DocumentScanSheet extends ConsumerWidget {
           ScanStage.unreadable => _Retry(
             kind: kind,
             title: isPrescription
-                ? 'مقدرتش أقرا الروشتة'
-                : 'مقدرتش أقرا الجدول',
-            message: 'صوّر الورقة كلها قريب، من غير لمعة وفي إضاءة كويسة.',
+                ? context.l10n.docScanRxUnreadable
+                : context.l10n.docScanTableUnreadable,
+            message: context.l10n.docScanUnreadableHint,
             tone: ZadEmptyTone.waiting,
           ),
           ScanStage.failed => Column(
@@ -124,10 +124,10 @@ class DocumentScanSheet extends ConsumerWidget {
               _Retry(
                 kind: kind,
                 title: refusal == null
-                    ? 'مقدرتش أكمّل'
+                    ? context.l10n.docScanFailed
                     : refusalTitle(context.l10n, refusal),
                 message: refusal == null
-                    ? 'النت أو السيرفر — جرب تاني كمان شوية.'
+                    ? context.l10n.docScanFailedHint
                     : refusalMessage(context.l10n, refusal),
                 tone: refusal != null
                     ? ZadEmptyTone.waiting
@@ -186,19 +186,19 @@ class _Pick extends ConsumerWidget {
         Center(
           child: ZadSheetHero(
             art: ZadArt.icon(_artFor(kind), size: 64),
-            title: isPrescription ? 'صوّر الروشتة' : 'صوّر جدول الحصص',
+            title: isPrescription
+                ? context.l10n.docScanRxTitle
+                : context.l10n.docScanTableTitle,
             line: isPrescription
-                ? 'هنقل الأدوية والجرعات زي ما هي مكتوبة، وتراجعها قبل ما '
-                      'تدخل الصيدلية بمواعيدها.'
-                : 'هقرا الأيام والحصص، وتراجعها قبل ما أحفظها — وبالليل '
-                      'أفكّرك بشنطة بكرة.',
+                ? context.l10n.docScanRxLine
+                : context.l10n.docScanTableLine,
           ),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton.icon(
           onPressed: () => controller.scan(kind, ReceiptImageSource.camera),
           icon: const Icon(ZadIcons.scan),
-          label: const Text('افتح الكاميرا'),
+          label: Text(context.l10n.scanOpenCamera),
         ),
         const SizedBox(height: ZadSpacing.md),
         OutlinedButton.icon(
@@ -206,7 +206,7 @@ class _Pick extends ConsumerWidget {
           icon: Icon(
             isPrescription ? ZadIcons.prescription : ZadIcons.timetable,
           ),
-          label: const Text('اختار من الصور'),
+          label: Text(context.l10n.scanFromGallery),
         ),
       ],
     );
@@ -224,7 +224,7 @@ class _Working extends StatelessWidget {
     children: <Widget>[
       ZadArtLoading(art: ZadArt.icon(_artFor(kind), size: 64)),
       Text(
-        'بقرا الورقة…',
+        context.l10n.docScanReading,
         style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
       ),
       const SizedBox(height: ZadSpacing.lg),
@@ -269,12 +269,12 @@ class _Retry extends ConsumerWidget {
         const SizedBox(height: ZadSpacing.xl),
         FilledButton(
           onPressed: () => controller.scan(kind, ReceiptImageSource.camera),
-          child: const Text('صوّر تاني'),
+          child: Text(context.l10n.scanAgain),
         ),
         const SizedBox(height: ZadSpacing.sm),
         TextButton(
           onPressed: controller.reset,
-          child: const Text('اختار صورة تانية'),
+          child: Text(context.l10n.scanOtherPhoto),
         ),
       ],
     );
@@ -331,7 +331,7 @@ class _PrescriptionReview extends ConsumerWidget {
         Center(
           child: ZadSheetHero(
             art: ZadArt.icon(ZadIconArt.pill, size: 64),
-            title: 'لقيت ${p.medicines.length} دوا',
+            title: context.l10n.docScanRxFound(p.medicines.length),
           ),
         ),
         // One ad with the answer (owner 2026-12-06), above the fields.
@@ -344,17 +344,16 @@ class _PrescriptionReview extends ConsumerWidget {
             borderRadius: BorderRadius.circular(ZadRadii.chip),
           ),
           child: Text(
-            'زاد بينقل اللي مكتوب في الروشتة بس — راجع الجرعات والمواعيد '
-            'مع الصيدلي أو الدكتور.',
+            context.l10n.docScanRxNote,
             style: ZadType.bodySmall.copyWith(color: ZadColors.ink),
           ),
         ),
         const SizedBox(height: ZadSpacing.md),
         _PersonField(
-          label: 'الروشتة لمين؟',
+          label: context.l10n.docScanRxWho,
           hint: p.patientName != null
-              ? 'مكتوب عليها: ${p.patientName} — فاضي = ليك'
-              : 'فاضي = ليك',
+              ? context.l10n.docScanRxWhoPrinted(p.patientName!)
+              : context.l10n.docScanRxWhoEmpty,
           initial: view.person,
         ),
         for (final (i, m) in p.medicines.indexed)
@@ -387,27 +386,28 @@ class _PrescriptionReview extends ConsumerWidget {
           onPressed: busy || count == 0
               ? null
               : () => _save(context, controller.savePrescription),
-          child: busy ? const _Spinner() : Text('ضيف للصيدلية ($count)'),
+          child: busy
+              ? const _Spinner()
+              : Text(context.l10n.docScanRxSave(count)),
         ),
         const SizedBox(height: ZadSpacing.sm),
         TextButton(
           onPressed: busy ? null : controller.reset,
-          child: const Text('صوّر تاني'),
+          child: Text(context.l10n.scanAgain),
         ),
       ],
     );
   }
 
   Future<void> _save(BuildContext context, Future<int> Function() save) async {
+    final l = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final navigator = Navigator.of(context);
     final added = await save();
     messenger?.showSnackBar(
       SnackBar(
         content: Text(
-          added > 0
-              ? 'اتضاف $added دوا للصيدلية بمواعيدهم.'
-              : 'مااتضافش حاجة — راجع الصيدلية وضيف بإيدك.',
+          added > 0 ? l.docScanRxSaved(added) : l.docScanRxNotSaved,
         ),
       ),
     );
@@ -434,14 +434,16 @@ class _TimetableReview extends ConsumerWidget {
         Center(
           child: ZadSheetHero(
             art: ZadArt.icon(ZadIconArt.school, size: 64),
-            title: 'جدول ${t.days.length} أيام',
+            title: context.l10n.docScanTableFound(t.days.length),
           ),
         ),
         const ZadInlineAd(),
         const SizedBox(height: ZadSpacing.md),
         _PersonField(
-          label: 'الجدول ده لمين؟',
-          hint: t.className != null ? 'فصل ${t.className}' : 'اسم الطفل',
+          label: context.l10n.docScanTableWho,
+          hint: t.className != null
+              ? context.l10n.docScanTableClass(t.className!)
+              : context.l10n.docScanChildName,
           initial: view.person,
         ),
         for (final d in t.days)
@@ -453,13 +455,17 @@ class _TimetableReview extends ConsumerWidget {
                 SizedBox(
                   width: 72,
                   child: Text(
-                    kWeekdayNames[d.weekday],
+                    context.l10n.weekdayName(
+                      'd${d.weekday == 0 ? 7 : d.weekday}',
+                    ),
                     style: ZadType.labelLarge,
                   ),
                 ),
                 Expanded(
                   child: Text(
-                    d.periods.map((p) => p.subject).join('، '),
+                    d.periods
+                        .map((p) => p.subject)
+                        .join(context.l10n.listSeparator),
                     style: ZadType.bodySmall.copyWith(
                       color: ZadColors.inkMuted,
                     ),
@@ -475,27 +481,30 @@ class _TimetableReview extends ConsumerWidget {
               : () => _save(context, controller.saveTimetable),
           child: busy
               ? const _Spinner()
-              : Text(person.isEmpty ? 'اكتب اسمه الأول' : 'احفظ جدول $person'),
+              : Text(
+                  person.isEmpty
+                      ? context.l10n.docScanNameFirst
+                      : context.l10n.docScanTableSave(person),
+                ),
         ),
         const SizedBox(height: ZadSpacing.sm),
         TextButton(
           onPressed: busy ? null : controller.reset,
-          child: const Text('صوّر تاني'),
+          child: Text(context.l10n.scanAgain),
         ),
       ],
     );
   }
 
   Future<void> _save(BuildContext context, Future<int> Function() save) async {
+    final l = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final navigator = Navigator.of(context);
     final kept = await save();
     messenger?.showSnackBar(
       SnackBar(
         content: Text(
-          kept > 0
-              ? 'اتحفظ الجدول ($kept حصة) — هفكّرك بشنطة بكرة بالليل.'
-              : 'مااتحفظش الجدول — جرب تاني.',
+          kept > 0 ? l.docScanTableSaved(kept) : l.docScanTableNotSaved,
         ),
       ),
     );

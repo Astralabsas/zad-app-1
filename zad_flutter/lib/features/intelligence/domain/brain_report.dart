@@ -6,10 +6,13 @@
 /// `txn_kind`-based (an ATM withdrawal is not spending), the calendar month
 /// in the account's zone, the health score counts money only (inventory was
 /// taken out of it on 2026-09-07), and fixed obligations (rent, instalments,
-/// bills) never count as "discretionary". The Arabic strings are Kotlin's.
+/// bills) never count as "discretionary". The Arabic wording is Kotlin's, in
+/// the ARB files.
 library;
 
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/intelligence/domain/category_shown.dart';
 import 'package:zad/shared/budget/domain/safe_daily_spend.dart';
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 import 'package:zad/shared/transactions/domain/daily_spend.dart';
@@ -172,6 +175,7 @@ class BrainReport {
   final bool hasEnoughData;
 }
 
+// l10n: data-begin (matched against a subscription's category and title)
 const List<String> _fixedKeywords = <String>[
   'إيجار',
   'ايجار',
@@ -183,6 +187,7 @@ const List<String> _fixedKeywords = <String>[
   'mortgage',
   'loan',
 ];
+// l10n: data-end
 
 bool _isFixed(Subscription s) {
   if (s.type == 'bill' || s.type == 'installment' || s.type == 'rent') {
@@ -215,16 +220,6 @@ int financialHealthScore({
   return score.clamp(0, 100);
 }
 
-const Map<int, String> _arabicDays = <int, String>{
-  DateTime.saturday: 'السبت',
-  DateTime.sunday: 'الأحد',
-  DateTime.monday: 'الاثنين',
-  DateTime.tuesday: 'الثلاثاء',
-  DateTime.wednesday: 'الأربعاء',
-  DateTime.thursday: 'الخميس',
-  DateTime.friday: 'الجمعة',
-};
-
 /// Builds the report. [local] converts an instant to the account's wall
 /// clock; [today] is the account's civil date; [predictDaysLeft] is the
 /// consumption learner's forecast for a pantry item. [recentTransactions]
@@ -248,7 +243,9 @@ BrainReport buildBrainReport({
   required DateTime Function(DateTime) local,
   required int? Function(String) predictDaysLeft,
   required String Function(double) money,
+  ZadL10n? l,
 }) {
+  final s10n = l ?? zadL10nArabic;
   DateTime day(ZadTransaction t) {
     final l = local(t.createdAt);
     return DateTime.utc(l.year, l.month, l.day);
@@ -266,7 +263,7 @@ BrainReport buildBrainReport({
 
   final spentByCategory = <String, double>{};
   for (final t in monthTx.where((t) => t.kind == TxnKind.expense)) {
-    final c = t.category ?? 'أخرى';
+    final c = t.category ?? 'أخرى'; // l10n: data
     spentByCategory[c] = (spentByCategory[c] ?? 0) + t.amount;
   }
   final breakdown =
@@ -311,39 +308,49 @@ BrainReport buildBrainReport({
     discretionaryMonthlyCost: discretionaryCost,
   );
   final label = score >= 85
-      ? 'ممتاز'
+      ? s10n.irHealthExcellent
       : score >= 65
-      ? 'جيد'
+      ? s10n.irHealthGood
       : score >= 40
-      ? 'يحتاج انتباه'
-      : 'خطر';
+      ? s10n.irHealthAttention
+      : s10n.irHealthDanger;
 
   final insights = <String>[];
   if (breakdown.isNotEmpty) {
     final top = breakdown.first;
     insights.add(
-      'أعلى إنفاقك هذا الشهر: ${top.category} (${money(top.spent)})',
+      s10n.irInsightTop(categoryShown(top.category, s10n), money(top.spent)),
     );
   }
   for (final c in breakdown.where((c) => c.isOverBudget)) {
-    insights.add('تجاوزت ميزانية ${c.category} بـ${money(c.spent - c.budget)}');
+    insights.add(
+      s10n.irInsightOverBudget(
+        categoryShown(c.category, s10n),
+        money(c.spent - c.budget),
+      ),
+    );
   }
   if (discretionaryCost > 0) {
     insights.add(
-      'اشتراكاتك النشطة تكلفك ${money(discretionaryCost)} شهرياً '
-      '(${money(discretionaryCost * 12)} سنوياً)',
+      s10n.irInsightSubs(
+        money(discretionaryCost),
+        money(discretionaryCost * 12),
+      ),
     );
     if (budget > 0 && discretionaryCost > budget * 0.2) {
       final most = discretionary.reduce((a, b) => a.amount >= b.amount ? a : b);
       insights.add(
-        'اشتراكاتك ${(discretionaryCost / budget * 100).toInt()}% من '
-        'ميزانيتك — راجع ${most.title} (${money(most.amount)}) لو مش مستخدمه',
+        s10n.irInsightSubsShare(
+          (discretionaryCost / budget * 100).toInt(),
+          most.title,
+          money(most.amount),
+        ),
       );
     }
     const streaming = <String>[
       'netflix',
-      'نتفلكس',
-      'شاهد',
+      'نتفلكس', // l10n: data
+      'شاهد', // l10n: data
       'shahid',
       'osn',
       'prime',
@@ -359,22 +366,23 @@ BrainReport buildBrainReport({
     if (streams.length >= 2) {
       final cheapest = streams.reduce((a, b) => a.amount <= b.amount ? a : b);
       insights.add(
-        'عندك ${streams.length} خدمات بث — إلغاء واحدة يوفر لك '
-        '${money(cheapest.amount)} شهرياً',
+        s10n.irInsightStreams(streams.length, money(cheapest.amount)),
       );
     }
   }
   for (final (name, days) in forecasts) {
     if (days <= 2) {
-      insights.add('$name متوقع يخلص خلال ${days < 0 ? 0 : days} يوم');
+      insights.add(s10n.irInsightRunsOut(name, days < 0 ? 0 : days));
       break;
     }
   }
   final avgDaily = averageDailySpend(recentTransactions, now: now);
   if (avgDaily != null && remaining != null && remaining > 0) {
     insights.add(
-      'بمعدل إنفاقك الحالي (${money(avgDaily)}/يوم)، الرصيد يكفي '
-      '${(remaining / avgDaily).toInt()} يوم',
+      s10n.irInsightBalanceLasts(
+        money(avgDaily),
+        (remaining / avgDaily).toInt(),
+      ),
     );
   }
 
@@ -393,11 +401,11 @@ BrainReport buildBrainReport({
     daysLeftInMonth: daysLeft,
     powerPct: powerPct,
     status: switch (powerPct) {
-      null => 'غير محدد',
-      >= 60 => 'قوي',
-      >= 35 => 'متوازن',
-      >= 15 => 'ضعيف',
-      _ => 'خطر',
+      null => s10n.irPowerUnknown,
+      >= 60 => s10n.irPowerStrong,
+      >= 35 => s10n.irPowerBalanced,
+      >= 15 => s10n.irPowerWeak,
+      _ => s10n.irHealthDanger,
     },
   );
 
@@ -418,7 +426,10 @@ BrainReport buildBrainReport({
         : byDay.entries.reduce((a, b) => a.value >= b.value ? a : b);
     final since = today.subtract(const Duration(days: 30));
     profile = BehaviorProfile(
-      topSpendingDay: top == null ? 'غير معروف' : _arabicDays[top.key]!,
+      topSpendingDay: top == null
+          ? s10n.irDayUnknown
+          // DateTime.weekday: Monday 1 … Sunday 7, the select's d1 … d7.
+          : s10n.irWeekdayFull('d${top.key}'),
       weekendSharePct: (weekend / (total > 0 ? total : 1) * 100).toInt(),
       avgTransaction: avg,
       impulsePurchases: expenses
@@ -457,29 +468,24 @@ BrainReport buildBrainReport({
       avgDaily > dailySafe) {
     insights.insert(
       0,
-      'معدل صرفك اليومي (${money(avgDaily)}) أعلى من الآمن '
-      '(${money(dailySafe)}) — خفف شوية',
+      s10n.irInsightDailyHigh(money(avgDaily), money(dailySafe)),
     );
   }
   if (comparison != null) {
     if (comparison.deltaPct <= -10) {
       insights.insert(
         0,
-        'صرفت ${-comparison.deltaPct}% أقل من نفس الفترة الشهر الماضي — '
-        'وفرت ${money(comparison.lastMonthSpent - comparison.thisMonthSpent)}!',
+        s10n.irInsightSaved(
+          -comparison.deltaPct,
+          money(comparison.lastMonthSpent - comparison.thisMonthSpent),
+        ),
       );
     } else if (comparison.deltaPct >= 15) {
-      insights.insert(
-        0,
-        'صرفك زاد ${comparison.deltaPct}% عن نفس الفترة الشهر الماضي',
-      );
+      insights.insert(0, s10n.irInsightSpentMore(comparison.deltaPct));
     }
   }
   if (profile != null && profile.impulsePurchases >= 3) {
-    insights.add(
-      '${profile.impulsePurchases} مشتريات اندفاعية آخر 30 يوم (أكبر من '
-      'ضعف متوسطك)',
-    );
+    insights.add(s10n.irInsightImpulse(profile.impulsePurchases));
   }
 
   return BrainReport(
@@ -505,47 +511,59 @@ String buildExportText(
   BrainReport r, {
   required DateTime today,
   required String Function(double) money,
+  ZadL10n? l,
 }) {
+  final s10n = l ?? zadL10nArabic;
+  String percent(int v) => s10n.irPercent('$v');
   final number = NumberFormat('#,##0.##', 'en');
-  const unknown = 'لسه غير محدد';
+  final unknown = s10n.irExportUnknown;
   final safe = r.spendingPower.dailySafeSpend;
   final b = StringBuffer()
-    ..writeln('تقرير زاد المالي — ${today.month}/${today.year}')
+    ..writeln(s10n.irExportTitle(today.month, today.year))
     ..writeln('═══════════════════════════')
-    ..writeln('الصحة المالية: ${r.healthScore}/100 (${r.healthLabel})')
+    ..writeln(s10n.irExportHealth(r.healthScore, r.healthLabel))
     ..writeln(
-      'قوة الصرف: ${r.spendingPower.status} — الآمن يومياً: '
-      '${safe == null ? unknown : money(safe)}',
+      s10n.irExportPower(
+        r.spendingPower.status,
+        safe == null ? unknown : money(safe),
+      ),
     )
     ..writeln()
-    ..writeln('الأرقام:')
-    ..writeln('• الميزانية: ${money(r.budget)}')
-    ..writeln('• المصروف: ${money(r.totalSpent)}')
-    ..writeln('• الدخل: ${money(r.totalIncome)}')
+    ..writeln(s10n.irExportNumbers)
+    ..writeln(s10n.irExportBudget(money(r.budget)))
+    ..writeln(s10n.irExportSpent(money(r.totalSpent)))
+    ..writeln(s10n.irExportIncome(money(r.totalIncome)))
     ..writeln(
-      '• المتبقي: ${r.remaining == null ? unknown : money(r.remaining!)}',
+      s10n.irExportRemaining(
+        r.remaining == null ? unknown : money(r.remaining!),
+      ),
     );
   if (r.subscriptionsMonthlyCost > 0) {
-    b.writeln('• الاشتراكات: ${money(r.subscriptionsMonthlyCost)}/شهر');
+    b.writeln(s10n.irExportSubs(money(r.subscriptionsMonthlyCost)));
   }
   if (r.monthComparison case final mc?) {
+    final sign = mc.deltaPct >= 0 ? '+' : '-';
     b
       ..writeln()
-      ..writeln('مقارنة بالشهر الماضي (نفس الفترة):')
+      ..writeln(s10n.irExportCompare)
       ..writeln(
-        '• هذا الشهر: ${money(mc.thisMonthSpent)} | الماضي: '
-        '${money(mc.lastMonthSpent)} (${mc.deltaPct >= 0 ? '+' : ''}'
-        '${mc.deltaPct}%)',
+        s10n.irExportThisLast(
+          money(mc.thisMonthSpent),
+          money(mc.lastMonthSpent),
+          '$sign${percent(mc.deltaPct.abs())}',
+        ),
       );
   }
   if (r.categoryBreakdown.isNotEmpty) {
     b
       ..writeln()
-      ..writeln('حسب الفئة:');
+      ..writeln(s10n.irExportByCategory);
     for (final c in r.categoryBreakdown) {
-      b.write('• ${c.category}: ${money(c.spent)}');
+      b.write('• ${categoryShown(c.category, s10n)}: ${money(c.spent)}');
       if (c.budget > 0) {
-        b.write(' من ${number.format(c.budget)} (${c.pctUsed}%)');
+        b.write(
+          s10n.irExportOf(number.format(c.budget), percent(c.pctUsed)),
+        );
       }
       b.writeln();
     }
@@ -553,7 +571,7 @@ String buildExportText(
   if (r.topMerchants.isNotEmpty) {
     b
       ..writeln()
-      ..writeln('أعلى الجهات:');
+      ..writeln(s10n.irExportTop);
     for (final (name, amount) in r.topMerchants) {
       b.writeln('• $name: ${money(amount)}');
     }
@@ -561,24 +579,24 @@ String buildExportText(
   if (r.behaviorProfile case final bp?) {
     b
       ..writeln()
-      ..writeln('سلوكك المالي:')
-      ..writeln('• أكثر يوم صرف: ${bp.topSpendingDay}')
-      ..writeln('• صرف الويكند: ${bp.weekendSharePct}% من الإجمالي')
-      ..writeln('• متوسط المعاملة: ${money(bp.avgTransaction)}');
+      ..writeln(s10n.irExportBehavior)
+      ..writeln(s10n.irExportTopDay(bp.topSpendingDay))
+      ..writeln(s10n.irExportWeekend(percent(bp.weekendSharePct)))
+      ..writeln(s10n.irExportAvg(money(bp.avgTransaction)));
     if (bp.impulsePurchases > 0) {
-      b.writeln('• مشتريات اندفاعية (30 يوم): ${bp.impulsePurchases}');
+      b.writeln(s10n.irExportImpulse(bp.impulsePurchases));
     }
   }
   if (r.insights.isNotEmpty) {
     b
       ..writeln()
-      ..writeln('ملاحظات زاد:');
+      ..writeln(s10n.irExportNotes);
     for (final i in r.insights.take(6)) {
       b.writeln('• $i');
     }
   }
   b
     ..writeln()
-    ..writeln('— تقرير من تطبيق زاد');
+    ..writeln(s10n.irExportSignature);
   return b.toString();
 }

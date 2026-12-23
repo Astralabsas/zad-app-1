@@ -193,7 +193,7 @@ class _BrainWeekCardState extends ConsumerState<BrainWeekCard> {
       for (final item in shown)
         _Row(
           item: item,
-          when: whenLabel(item.createdAt, now, zone),
+          when: whenLabel(context.l10n, item.createdAt, now, zone),
           undoing: _undoing == item.id,
           busy: _undoing != null,
           onUndo: () => _undo(item),
@@ -301,7 +301,7 @@ class _Row extends StatelessWidget {
                 ],
                 const SizedBox(height: ZadSpacing.xs),
                 Text(
-                  '${agentSourceLabel(item.source)} · $when',
+                  '${agentSourceLabel(item.source, l)} · $when',
                   style: ZadType.labelSmall.copyWith(color: tone.inkMuted),
                 ),
               ],

@@ -24,6 +24,7 @@ import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/data/pharmacy_repository.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
+import 'package:zad/shared/pharmacy/presentation/medicine_unit_label.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
 /// One of a member's doses today.
@@ -109,8 +110,9 @@ class MemberDoseRow extends ConsumerWidget {
     }
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l = context.l10n;
-    final target =
-        slot.medicine.userId.isNotEmpty ? slot.medicine.userId : member.userId;
+    final target = slot.medicine.userId.isNotEmpty
+        ? slot.medicine.userId
+        : member.userId;
     final result = await ref
         .read(familyPharmacyRepositoryProvider)
         .logDose(
@@ -204,7 +206,8 @@ class MemberMedicineCard extends ConsumerWidget {
               ),
               MedicineBadge(
                 text:
-                    '${medicine.remainingQuantity ?? 0} ${medicine.unit ?? ''}'
+                    '${medicine.remainingQuantity ?? 0} '
+                            '${medicineUnitLabel(context.l10n, medicine.unit)}'
                         .trim(),
                 color: color,
               ),

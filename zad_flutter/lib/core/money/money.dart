@@ -12,7 +12,13 @@ import 'package:intl/intl.dart';
 int moneyDecimals(String? currency) {
   final c = (currency ?? '').trim().toUpperCase();
   if (c.isEmpty) return 3;
-  return const {'KWD', 'BHD', 'OMR', 'JOD', 'TND', 'IQD', 'LYD'}.contains(c)
+  return const {
+        'KWD', 'BHD', 'OMR', 'JOD', 'TND', 'IQD', 'LYD', //
+        // The same as the Arabic screens write them.
+        // l10n: data-begin
+        'د.ك', 'د.ب', 'ر.ع', 'د.أ', 'د.ت', 'د.ع', 'د.ل', //
+        // l10n: data-end
+      }.contains(c)
       ? 3
       : 2;
 }

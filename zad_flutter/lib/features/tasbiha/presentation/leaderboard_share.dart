@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_palette.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/tasbiha/domain/tasbiha.dart';
 
 const double _w = 1080;
@@ -50,7 +51,10 @@ double _text(
 }
 
 /// Renders the card as PNG bytes.
-Future<List<int>> renderLeaderboard(List<MemberGarden> gardens) async {
+Future<List<int>> renderLeaderboard(
+  ZadL10n l,
+  List<MemberGarden> gardens,
+) async {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder, const Rect.fromLTWH(0, 0, _w, _h))
     ..drawRect(
@@ -74,7 +78,7 @@ Future<List<int>> renderLeaderboard(List<MemberGarden> gardens) async {
   y +=
       _text(
         canvas,
-        'بستان عيلتنا',
+        l.lbTitle,
         size: 64,
         color: Colors.white,
         bold: true,
@@ -86,7 +90,7 @@ Future<List<int>> renderLeaderboard(List<MemberGarden> gardens) async {
   y +=
       _text(
         canvas,
-        'ترتيب التسبيح في العيلة',
+        l.lbSubtitle,
         size: 36,
         color: Colors.white,
         bold: false,
@@ -125,7 +129,7 @@ Future<List<int>> renderLeaderboard(List<MemberGarden> gardens) async {
     if (streak > 0) {
       _text(
         canvas,
-        '$streak يوم ورا بعض',
+        l.lbStreak(streak),
         size: 32,
         color: _mint,
         bold: false,
@@ -150,7 +154,7 @@ Future<List<int>> renderLeaderboard(List<MemberGarden> gardens) async {
 
   _text(
     canvas,
-    'مين هيسبقنا الأسبوع ده؟',
+    l.lbWho,
     size: 44,
     color: _mint,
     bold: true,
@@ -160,7 +164,7 @@ Future<List<int>> renderLeaderboard(List<MemberGarden> gardens) async {
   );
   _text(
     canvas,
-    'نزّل زاد وجرّب أسبوع معاها',
+    l.lbTry,
     size: 32,
     color: Colors.white,
     bold: false,
@@ -176,12 +180,12 @@ Future<List<int>> renderLeaderboard(List<MemberGarden> gardens) async {
 }
 
 /// Shares the card.
-Future<void> shareLeaderboard(List<MemberGarden> gardens) async {
-  final bytes = await renderLeaderboard(gardens);
+Future<void> shareLeaderboard(ZadL10n l, List<MemberGarden> gardens) async {
+  final bytes = await renderLeaderboard(l, gardens);
   await SharePlus.instance.share(
     ShareParams(
-      text: 'مين هيسبقنا الأسبوع ده؟',
-      subject: 'شارك الترتيب',
+      text: l.lbWho,
+      subject: l.lbSubject,
       files: <XFile>[
         XFile.fromData(
           Uint8List.fromList(bytes),

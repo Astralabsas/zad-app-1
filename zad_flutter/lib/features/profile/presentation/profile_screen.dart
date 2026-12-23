@@ -31,6 +31,7 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/market_gate_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -81,6 +82,11 @@ class ProfileScreen extends ConsumerWidget {
     };
     final paid = tier == 'starter' || tier == 'plus' || tier == 'pro';
     final color = ZadWorld.profile.color;
+    // market · plan — whichever is known; the name is on the card below.
+    final about = <String>[
+      ?market == null ? null : l.marketName(market.country),
+      ?plan,
+    ].join(' · ');
     Widget row(
       ZadIconArt art,
       String title,
@@ -101,15 +107,10 @@ class ProfileScreen extends ConsumerWidget {
         bottom: false,
         child: ZadWorldScaffold(
           world: ZadWorld.profile,
-          // The six doors are the whole map: no second strip of links.
+          // The doors are the whole map: no second strip of links.
           showLinks: false,
           title: l.worldLabelProfile,
-          // name · market · plan — whichever of them is known.
-          stateLine: <String>[
-            shownName,
-            ?market == null ? null : l.marketName(market.country),
-            ?plan,
-          ].join(' · '),
+          stateLine: about.isEmpty ? null : about,
           scene: (loop) => ProfileWorldScene(loop, plan: paid ? plan : null),
           zado: ZadWorldZado(
             left: 140,
@@ -127,7 +128,7 @@ class ProfileScreen extends ConsumerWidget {
                   const SizedBox(height: ZadSpacing.lg),
                   const _KidsModeCard(),
                   // The six doors, each one page (owner 2026-12-20: the app
-                  // was a maze). Every old row lives in exactly one of them.
+                  // was a maze), and support.
                   ZadWorldGroup(
                     children: <Widget>[
                       row(
@@ -167,6 +168,18 @@ class ProfileScreen extends ConsumerWidget {
                         l.settingsWorldTitle,
                         l.acctSettingsSub,
                         SettingsAccountPage.new,
+                      ),
+                      // One tap away, as in the old app: a person with a
+                      // problem does not look for it under «know Zad».
+                      ZadWorldMenuRow(
+                        key: const ValueKey<String>('profile-support'),
+                        art: ZadIconArt.heart,
+                        color: color,
+                        title: l.prfSupportTitle,
+                        subtitle: l.prfSupportSubtitle,
+                        onTap: () => unawaited(
+                          ZadScreens.showHelpSupportScreen(context),
+                        ),
                       ),
                     ],
                   ),
@@ -787,7 +800,10 @@ class _RegionalSheet extends ConsumerWidget {
           Text(
             current == null
                 ? '—'
-                : '${current.currencySymbol} (${current.currency})',
+                : <String>{
+                    context.currencyOf(current),
+                    current.currency,
+                  }.join(' · '),
             style: ZadType.headlineMedium.copyWith(color: ZadColors.green700),
           ),
           const SizedBox(height: ZadSpacing.xs),
@@ -822,11 +838,11 @@ class _RegionalSheet extends ConsumerWidget {
         ),
         content: Text(
           <String>[
-            context.l10n.prfCurrencyWillBe(to.currencySymbol, to.currency),
+            context.l10n.prfCurrencyWillBe(context.currencyOf(to), to.currency),
             if (limit > 0 && converted != null)
               context.l10n.prfLimitConverted(
-                '${limit.asMoney} ${from!.currencySymbol}',
-                '$converted ${to.currencySymbol}',
+                '${limit.asMoney} ${context.currencyOf(from)}',
+                '$converted ${context.currencyOf(to)}',
               )
             else if (limit > 0)
               context.l10n.prfNoRate,

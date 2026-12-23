@@ -114,140 +114,139 @@ class AgentAction {
 /// fell back to the identifier, and five tools that do run on the live project
 /// (`add_obligation`, `add_appointment`, …) showed up as English snake case.
 ///
-/// Tools added since ZAD_PLAN ١٠.٢(أ) read from [l] (the ARB files); Arabic
-/// when no [l] is given.
-String agentToolLabel(String tool, [ZadL10n? l]) =>
-    _newToolLabel(tool, l ?? zadL10nArabic) ?? _toolLabel(tool);
-
-String? _newToolLabel(String tool, ZadL10n l) => switch (tool) {
-  'family_chore_plan_apply' => l.agentToolFamilyChorePlanApply,
-  'stock_suggestion_add' => l.agentToolStockSuggestionAdd,
-  'set_app_setting' => l.agentToolSetAppSetting,
-  'delete_memory' => l.agentToolDeleteMemory,
-  'restore_deleted' => l.agentToolRestoreDeleted,
-  'mark_subscription_paid' => l.agentToolMarkSubscriptionPaid,
-  'add_shortages_to_shopping' => l.agentToolAddShortages,
-  'snooze_pharmacy_dose' => l.agentToolSnoozeDose,
-  'report_price' => l.agentToolReportPrice,
-  'clear_place_visits' => l.agentToolClearPlaceVisits,
-  'rate_recipe' => l.agentToolRateRecipe,
-  'dismiss_insight' => l.agentToolDismissInsight,
-  _ => null,
-};
-
-String _toolLabel(String tool) => switch (tool) {
-  'log_transaction' => 'تسجيل معاملة',
-  'update_transaction' => 'تعديل معاملة',
-  'delete_transaction' => 'حذف معاملة',
-  'set_transaction_category' => 'تصنيف معاملة',
-  'merge_duplicate_expense' => 'دمج معاملة مكررة',
-  'reconcile_cash_balance' => 'تسوية الكاش',
-  'parse_notification_payload' => 'قراءة رسالة بنك',
-  'set_monthly_limit' => 'تعديل سقف الميزانية',
-  'confirm_cycle_start' => 'تأكيد دورة الراتب',
-  'set_market' => 'تعديل البلد والعملة',
-  'add_obligation' => 'تسجيل التزام',
-  'confirm_obligation' => 'تأكيد التزام',
-  'update_obligation' => 'تعديل التزام',
-  'delete_obligation' => 'حذف التزام',
-  'add_subscription' => 'إضافة اشتراك',
-  'update_subscription' => 'تعديل اشتراك',
-  'delete_subscription' => 'حذف اشتراك',
-  'add_debt' => 'تسجيل دين',
-  'update_debt' => 'تعديل دين',
-  'delete_debt' => 'حذف دين',
-  'add_inventory_item' => 'إضافة صنف للمخزون',
-  'update_inventory_qty' => 'تعديل كمية مخزون',
-  'delete_inventory_item' => 'حذف صنف من المخزون',
-  'add_shopping_item' => 'إضافة لقايمة المشتريات',
-  'complete_shopping_item' => 'شطب من قايمة المشتريات',
-  'delete_shopping_item' => 'حذف من قايمة المشتريات',
-  'add_pharmacy_item' => 'إضافة دواء',
-  'update_pharmacy_item' => 'تعديل دواء',
-  'delete_pharmacy_item' => 'حذف دواء',
-  'log_pharmacy_dose' => 'تسجيل جرعة دواء',
-  'add_maintenance_item' => 'إضافة جهاز للصيانة',
-  'update_maintenance_item' => 'تعديل جهاز',
-  'delete_maintenance_item' => 'حذف جهاز',
-  'save_document' => 'تسجيل مستند',
-  'delete_document' => 'شيل مستند',
-  'add_gathering_to_list' => 'سطور عزومة للقايمة',
-  'add_appointment' => 'إضافة ميعاد',
-  'update_appointment' => 'تعديل ميعاد',
-  'add_place_reminder' => 'تذكير عند مكان',
-  'cancel_place_reminder' => 'إلغاء تذكير مكان',
-  'schedule_task' => 'جدولة تذكير',
-  'remember' => 'حفظ ملاحظة عنك',
-  'link_memory' => 'ربط ملاحظات',
-  'update_customer_profile' => 'تحديث ملفك',
-  'set_life_goal' => 'هدف جديد',
-  'set_broke_mode' => 'وضع التقشف',
-  'start_savings_challenge' => 'بدء تحدي توفير',
-  'stop_savings_challenge' => 'إيقاف تحدي توفير',
-  'update_emergency_fund_balance' => 'تحديث صندوق الطوارئ',
-  'allocate_income' => 'توزيع الدخل',
-  'set_sleep_window' => 'مواعيد نومك',
-  'learn_skill' => 'تعلّم مهارة',
-  'save_trusted_technician' => 'حفظ صنايعي',
-  'open_support_ticket' => 'فتح طلب دعم',
-  'answer_same_product' => 'مطابقة منتج',
-  _ => 'تعديل من زاد',
-};
+/// Arabic when no [l] is given.
+String agentToolLabel(String tool, [ZadL10n? l]) {
+  final t = l ?? zadL10nArabic;
+  return switch (tool) {
+    'family_chore_plan_apply' => t.agentToolFamilyChorePlanApply,
+    'stock_suggestion_add' => t.agentToolStockSuggestionAdd,
+    'set_app_setting' => t.agentToolSetAppSetting,
+    'delete_memory' => t.agentToolDeleteMemory,
+    'restore_deleted' => t.agentToolRestoreDeleted,
+    'mark_subscription_paid' => t.agentToolMarkSubscriptionPaid,
+    'add_shortages_to_shopping' => t.agentToolAddShortages,
+    'snooze_pharmacy_dose' => t.agentToolSnoozeDose,
+    'report_price' => t.agentToolReportPrice,
+    'clear_place_visits' => t.agentToolClearPlaceVisits,
+    'rate_recipe' => t.agentToolRateRecipe,
+    'dismiss_insight' => t.agentToolDismissInsight,
+    'log_transaction' => t.brToolLogTransaction,
+    'update_transaction' => t.brToolUpdateTransaction,
+    'delete_transaction' => t.brToolDeleteTransaction,
+    'set_transaction_category' => t.brToolSetTransactionCategory,
+    'merge_duplicate_expense' => t.brToolMergeDuplicateExpense,
+    'reconcile_cash_balance' => t.brToolReconcileCashBalance,
+    'parse_notification_payload' => t.brToolParseNotificationPayload,
+    'set_monthly_limit' => t.brToolSetMonthlyLimit,
+    'confirm_cycle_start' => t.brToolConfirmCycleStart,
+    'set_market' => t.brToolSetMarket,
+    'add_obligation' => t.brToolAddObligation,
+    'confirm_obligation' => t.brToolConfirmObligation,
+    'update_obligation' => t.brToolUpdateObligation,
+    'delete_obligation' => t.brToolDeleteObligation,
+    'add_subscription' => t.brToolAddSubscription,
+    'update_subscription' => t.brToolUpdateSubscription,
+    'delete_subscription' => t.brToolDeleteSubscription,
+    'add_debt' => t.brToolAddDebt,
+    'update_debt' => t.brToolUpdateDebt,
+    'delete_debt' => t.brToolDeleteDebt,
+    'add_inventory_item' => t.brToolAddInventoryItem,
+    'update_inventory_qty' => t.brToolUpdateInventoryQty,
+    'delete_inventory_item' => t.brToolDeleteInventoryItem,
+    'add_shopping_item' => t.brToolAddShoppingItem,
+    'complete_shopping_item' => t.brToolCompleteShoppingItem,
+    'delete_shopping_item' => t.brToolDeleteShoppingItem,
+    'add_pharmacy_item' => t.brToolAddPharmacyItem,
+    'update_pharmacy_item' => t.brToolUpdatePharmacyItem,
+    'delete_pharmacy_item' => t.brToolDeletePharmacyItem,
+    'log_pharmacy_dose' => t.brToolLogPharmacyDose,
+    'add_maintenance_item' => t.brToolAddMaintenanceItem,
+    'update_maintenance_item' => t.brToolUpdateMaintenanceItem,
+    'delete_maintenance_item' => t.brToolDeleteMaintenanceItem,
+    'save_document' => t.brToolSaveDocument,
+    'delete_document' => t.brToolDeleteDocument,
+    'add_gathering_to_list' => t.brToolAddGatheringToList,
+    'add_appointment' => t.brToolAddAppointment,
+    'update_appointment' => t.brToolUpdateAppointment,
+    'add_place_reminder' => t.brToolAddPlaceReminder,
+    'cancel_place_reminder' => t.brToolCancelPlaceReminder,
+    'schedule_task' => t.brToolScheduleTask,
+    'remember' => t.brToolRemember,
+    'link_memory' => t.brToolLinkMemory,
+    'update_customer_profile' => t.brToolUpdateCustomerProfile,
+    'set_life_goal' => t.brToolSetLifeGoal,
+    'set_broke_mode' => t.brToolSetBrokeMode,
+    'start_savings_challenge' => t.brToolStartSavingsChallenge,
+    'stop_savings_challenge' => t.brToolStopSavingsChallenge,
+    'update_emergency_fund_balance' => t.brToolUpdateEmergencyFundBalance,
+    'allocate_income' => t.brToolAllocateIncome,
+    'set_sleep_window' => t.brToolSetSleepWindow,
+    'learn_skill' => t.brToolLearnSkill,
+    'save_trusted_technician' => t.brToolSaveTrustedTechnician,
+    'open_support_ticket' => t.brToolOpenSupportTicket,
+    'answer_same_product' => t.brToolAnswerSameProduct,
+    _ => t.brToolOther,
+  };
+}
 
 /// Which door the turn came in by, in words.
-String agentSourceLabel(String source) => switch (source) {
-  'app_chat' => 'شات التطبيق',
-  'telegram' => 'تليجرام',
-  'voice' => 'رسالة صوتية',
-  'confirm' => 'بتأكيد منك',
-  'daily' => 'مراجعة يومية',
-  'event' => 'حدث تلقائي',
-  _ => 'زاد',
-};
+String agentSourceLabel(String source, [ZadL10n? l]) {
+  final t = l ?? zadL10nArabic;
+  return switch (source) {
+    'app_chat' => t.brSourceChat,
+    'telegram' => t.brSourceTelegram,
+    'voice' => t.brSourceVoice,
+    'confirm' => t.brSourceConfirm,
+    'daily' => t.brSourceDaily,
+    'event' => t.brSourceEvent,
+    _ => t.appTitle,
+  };
+}
 
 /// Why an undo did not happen, as `zad_agent_undo` answers it.
 enum UndoFailure {
   /// Something newer changed the same row; that has to go first.
-  newerActionExists('فيه تعديل أحدث على نفس الحاجة — ارجع فيه هو الأول'),
+  newerActionExists,
 
   /// Already taken back.
-  alreadyUndone('ده اترجع فيه قبل كده'),
+  alreadyUndone,
 
   /// It was refused when it ran, so nothing happened to take back.
-  neverApplied('ده ماتنفذش أصلاً، فمفيش حاجة ترجع فيها'),
+  neverApplied,
 
   /// The server has no way to restore it.
-  notUndoable('ده مينفعش يترجع فيه'),
+  notUndoable,
 
   /// A chore assignment the assignee already answered, or that is done.
-  choreAnswered(),
+  choreAnswered,
 
   /// Accepting or declining a chore is final.
-  choreResponseFinal(),
+  choreResponseFinal,
 
   /// The row it wrote is gone.
-  targetMissing('الحاجة دي اتمسحت أو مش موجودة دلوقتي'),
+  targetMissing,
 
   /// The session or the ownership check failed.
-  notAllowed('فيه مشكلة في الدخول — اطلع وادخل تاني'),
+  notAllowed,
 
   /// No answer at all.
-  offline('مفيش اتصال دلوقتي — جرب لما النت يرجع'),
+  offline,
 
   /// Anything else.
-  unknown('معرفتش أرجع فيه، جرب تاني');
-
-  new([this.message = '']);
-
-  /// What the customer reads. Empty for the chore failures, whose words live
-  /// in the ARB files: read them through [text].
-  final String message;
+  unknown;
 
   /// What the customer reads, in their language.
   String text(ZadL10n l) => switch (this) {
+    newerActionExists => l.brUndoNewer,
+    alreadyUndone => l.brUndoAlready,
+    neverApplied => l.brUndoNever,
+    notUndoable => l.brUndoNot,
     choreAnswered => l.undoChoreAnswered,
     choreResponseFinal => l.undoChoreFinal,
-    _ => message,
+    targetMissing => l.brUndoMissing,
+    notAllowed => l.brUndoNotAllowed,
+    offline => l.brUndoOffline,
+    unknown => l.brUndoUnknown,
   };
 
   /// Reads the function's `error` code.

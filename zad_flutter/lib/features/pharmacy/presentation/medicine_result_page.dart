@@ -201,7 +201,7 @@ class _ResultState extends ConsumerState<MedicineResultPage> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(p.name),
                 subtitle: Text(
-                  '${formatDistance(p.metres)} · '
+                  '${formatDistance(p.metres, context.l10n)} · '
                   '${switch (p.open) {
                     true => l.rxOpenNow,
                     false => l.rxClosedNow,

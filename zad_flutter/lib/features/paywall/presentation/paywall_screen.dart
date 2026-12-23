@@ -37,6 +37,7 @@ import 'package:zad/shared/billing/data/play_billing.dart';
 import 'package:zad/shared/companion/presentation/companion_paywall_aside.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/presentation/attempts_text.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -248,7 +249,7 @@ class _PaywallState extends ConsumerState<PaywallScreen>
   String? _currentPlan() {
     final b = ref.watch(attemptsBalanceProvider).value;
     if (b == null || b.isFree) return null;
-    return b.planName;
+    return planName(context.l10n, b.tier);
   }
 
   @override

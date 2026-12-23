@@ -36,6 +36,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: ZadTheme.light(),
+          locale: const Locale('ar'),
           supportedLocales: ZadL10n.supportedLocales,
           localizationsDelegates: ZadL10n.localizationsDelegates,
           builder: (context, child) => MediaQuery(

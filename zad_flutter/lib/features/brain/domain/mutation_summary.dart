@@ -4,10 +4,11 @@
 /// Many tools store whole rows on both sides (`update_pharmacy_item` keeps the
 /// row before and after), and the sheet printed them as JSON — ids, nulls and
 /// all, the owner's screenshot of 2026-10-13. A row is now its name plus the
-/// fields that actually changed, by their Arabic names.
+/// fields that actually changed, by their names.
 library;
 
 import 'dart:convert';
+import 'package:zad/core/l10n/l10n.dart';
 
 /// What changed: the thing's name, and the change itself.
 typedef MutationSummary = ({String? subject, String? change});
@@ -23,99 +24,105 @@ const List<String> _subjectKeys = <String>[
   'merchant',
 ];
 
-/// Fields shown, by their Arabic names. Anything else in a row is plumbing
-/// (ids, timestamps, flags) and is left out.
-const Map<String, String> _fieldLabels = <String, String>{
-  'amount': 'المبلغ',
-  'quantity': 'الكمية',
-  'qty': 'الكمية',
-  'remaining_quantity': 'الكمية المتبقية',
-  'remaining_balance': 'المتبقي',
-  'price': 'السعر',
-  'unit': 'الوحدة',
-  'category': 'الفئة',
-  'kind': 'النوع',
-  'status': 'الحالة',
-  'starts_at': 'الميعاد',
-  'run_at': 'الميعاد',
-  'task_description': 'التذكير',
-  'recurrence': 'التكرار',
-  'dosage': 'الجرعة',
-  'dose_times': 'مواعيد الجرعات',
-  'daily_dose_count': 'جرعات اليوم',
-  'expiry_date': 'الصلاحية',
-  'expires_on': 'الصلاحية',
-  'renewal_date': 'التجديد',
-  'due_day': 'يوم الاستحقاق',
-  'billing_cycle': 'الدورة',
-  'is_active': 'شغّال',
-  'for_person': 'لمين',
-  'place': 'المكان',
-  'place_label': 'المكان',
-  'note': 'ملاحظة',
-  'notes': 'ملاحظات',
-  'expected_cost': 'التكلفة المتوقعة',
-  'currency': 'العملة',
-  'country': 'البلد',
-  'pay_day': 'يوم القبض',
-  'bed': 'النوم',
-  'wake': 'الصحيان',
-  'daily_cap': 'سقف اليوم',
-  'length_days': 'المدة بالأيام',
-  'trade': 'الصنعة',
-  'metric': 'المقياس',
-};
+/// Fields shown, each with its name in the customer's words. Anything else in
+/// a row is plumbing (ids, timestamps, flags) and is left out.
+final Map<String, String Function(ZadL10n)> _fieldLabels =
+    <String, String Function(ZadL10n)>{
+      'amount': (l) => l.brFieldAmount,
+      'quantity': (l) => l.brFieldQuantity,
+      'qty': (l) => l.brFieldQuantity,
+      'remaining_quantity': (l) => l.brFieldRemainingQty,
+      'remaining_balance': (l) => l.brFieldRemaining,
+      'price': (l) => l.brFieldPrice,
+      'unit': (l) => l.brFieldUnit,
+      'category': (l) => l.brFieldCategory,
+      'kind': (l) => l.brFieldKind,
+      'status': (l) => l.brFieldStatus,
+      'starts_at': (l) => l.brFieldWhen,
+      'run_at': (l) => l.brFieldWhen,
+      'task_description': (l) => l.brFieldReminder,
+      'recurrence': (l) => l.brFieldRecurrence,
+      'dosage': (l) => l.brFieldDosage,
+      'dose_times': (l) => l.brFieldDoseTimes,
+      'daily_dose_count': (l) => l.brFieldDosesToday,
+      'expiry_date': (l) => l.brFieldExpiry,
+      'expires_on': (l) => l.brFieldExpiry,
+      'renewal_date': (l) => l.brFieldRenewal,
+      'due_day': (l) => l.brFieldDueDay,
+      'billing_cycle': (l) => l.brFieldCycle,
+      'is_active': (l) => l.brFieldActive,
+      'for_person': (l) => l.brFieldForPerson,
+      'place': (l) => l.brFieldPlace,
+      'place_label': (l) => l.brFieldPlace,
+      'note': (l) => l.brFieldNote,
+      'notes': (l) => l.brFieldNotes,
+      'expected_cost': (l) => l.brFieldExpectedCost,
+      'currency': (l) => l.brFieldCurrency,
+      'country': (l) => l.brFieldCountry,
+      'pay_day': (l) => l.brFieldPayDay,
+      'bed': (l) => l.brFieldBed,
+      'wake': (l) => l.brFieldWake,
+      'daily_cap': (l) => l.brFieldDailyCap,
+      'length_days': (l) => l.brFieldLengthDays,
+      'trade': (l) => l.brFieldTrade,
+      'metric': (l) => l.brFieldMetric,
+    };
 
-const Map<String, String> _statusLabels = <String, String>{
-  'upcoming': 'جاي',
-  'done': 'خلص',
-  'cancelled': 'اتلغى',
-  'active': 'شغّال',
-  'abandoned': 'اتوقف',
-};
+final Map<String, String Function(ZadL10n)> _statusLabels =
+    <String, String Function(ZadL10n)>{
+      'upcoming': (l) => l.brStatusUpcoming,
+      'done': (l) => l.brStatusDone,
+      'cancelled': (l) => l.brStatusCancelled,
+      'active': (l) => l.brStatusActive,
+      'abandoned': (l) => l.brStatusAbandoned,
+    };
 
 /// At most this many fields on one line.
 const int _maxFields = 3;
 
 /// The readable form of one mutation. [toLocal] turns a UTC instant into the
-/// account's civil time.
+/// account's civil time; Arabic when no [l] is given.
 MutationSummary summarizeMutation(
   Object? old,
   Object? next, {
   required DateTime Function(DateTime utc) toLocal,
+  ZadL10n? l,
 }) {
+  final t = l ?? zadL10nArabic;
   String value(Object? v, [String? key]) =>
-      _value(v, key: key, toLocal: toLocal);
+      _value(v, key: key, toLocal: toLocal, l: t);
 
   final subject = _subjectOf(next) ?? _subjectOf(old);
 
   // A row on each side: only what differs.
   if (old is Map && next is Map) {
     String diff(String key) =>
-        '${_fieldLabels[key]}: ${value(old[key], key)} ← '
-        '${value(next[key], key)}';
+        '${_fieldLabels[key]!(t)}: '
+        '${t.brChange(value(old[key], key), value(next[key], key))}';
     final changed = <String>[
       for (final key in _fieldLabels.keys)
         if ((old.containsKey(key) || next.containsKey(key)) &&
             jsonEncode(old[key]) != jsonEncode(next[key]))
           diff(key),
     ];
-    return (subject: subject, change: _join(changed) ?? 'اتعدّل');
+    return (subject: subject, change: _join(changed, t) ?? t.brEdited);
   }
 
   // Something new: what it was created with.
   if (old == null && next is Map) {
-    return (subject: subject, change: _join(_fields(next, value)));
+    return (subject: subject, change: _join(_fields(next, value, t), t));
   }
 
   // Something removed.
-  if (old is Map && next == null) return (subject: subject, change: 'اتشال');
+  if (old is Map && next == null) {
+    return (subject: subject, change: t.brRemoved);
+  }
 
   // A plain value on at least one side; a row on the other side is read as
   // its one field that is not its name (`{item, qty}` → the qty).
-  String side(Object? v) => v is Map ? _soleValue(v, value) : value(v);
+  String side(Object? v) => v is Map ? _soleValue(v, value, t) : value(v);
   if (old == null) return (subject: subject, change: side(next));
-  return (subject: subject, change: '${side(old)} ← ${side(next)}');
+  return (subject: subject, change: t.brChange(side(old), side(next)));
 }
 
 String? _subjectOf(Object? v) {
@@ -130,45 +137,51 @@ String? _subjectOf(Object? v) {
 List<String> _fields(
   Map<dynamic, dynamic> row,
   String Function(Object?, [String?]) value,
+  ZadL10n l,
 ) => <String>[
   for (final key in _fieldLabels.keys)
-    if (row[key] != null) '${_fieldLabels[key]}: ${value(row[key], key)}',
+    if (row[key] != null)
+      '${_fieldLabels[key]!(l)}: ${value(row[key], key)}',
 ];
 
 String _soleValue(
   Map<dynamic, dynamic> row,
   String Function(Object?, [String?]) value,
+  ZadL10n l,
 ) {
   final rest = <MapEntry<dynamic, dynamic>>[
     for (final e in row.entries)
       if (!_subjectKeys.contains(e.key) && e.value != null) e,
   ];
   if (rest.length == 1) return value(rest.single.value, '${rest.single.key}');
-  return _join(_fields(row, value)) ?? '—';
+  return _join(_fields(row, value, l), l) ?? '—';
 }
 
-String? _join(List<String> parts) {
+String? _join(List<String> parts, ZadL10n l) {
   if (parts.isEmpty) return null;
   final shown = parts.take(_maxFields).join(' • ');
   final more = parts.length - _maxFields;
-  return more > 0 ? '$shown • و$more كمان' : shown;
+  return more > 0 ? l.brMore(shown, more) : shown;
 }
 
 String _value(
   Object? v, {
   required DateTime Function(DateTime utc) toLocal,
+  required ZadL10n l,
   String? key,
 }) => switch (v) {
   null => '—',
-  true => 'أيوه',
-  false => 'لأ',
+  true => l.brYes,
+  false => l.brNo,
   final num n => n == n.roundToDouble() ? '${n.toInt()}' : '$n',
-  final String s when key == 'status' => _statusLabels[s] ?? s,
+  final String s when key == 'status' => _statusLabels[s]?.call(l) ?? s,
   final String s => _instant(s, toLocal) ?? _clip(s),
-  final List<dynamic> l when l.every((e) => e is String || e is num) => _clip(
-    l.join('، '),
+  final List<dynamic> list
+      when list.every((e) => e is String || e is num) =>
+    _clip(
+    list.join(l.memListSep),
   ),
-  final List<dynamic> l => '${l.length} عناصر',
+  final List<dynamic> list => l.brItems(list.length),
   final Map<dynamic, dynamic> m => _subjectOf(m) ?? '…',
   _ => '…',
 };

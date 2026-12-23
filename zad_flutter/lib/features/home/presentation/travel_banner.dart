@@ -15,6 +15,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/market/application/network_country.dart';
 import 'package:zad/shared/market/application/switch_market.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
 
 export 'package:zad/shared/market/application/network_country.dart'
@@ -149,8 +150,8 @@ class _TravelBannerSlotState extends ConsumerState<TravelBannerSlot> {
             Expanded(
               child: Text(
                 context.l10n.travelSwitch(
-                  suggested.nameAr,
-                  suggested.currencySymbol,
+                  context.l10n.marketName(suggested.country),
+                  context.currencyOf(suggested),
                 ),
                 style: ZadType.bodySmall.copyWith(
                   fontWeight: FontWeight.w600,

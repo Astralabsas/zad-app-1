@@ -4,6 +4,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -187,7 +188,12 @@ void main() {
         fedAt: wall.subtract(const Duration(days: 2)),
         wateredAt: wall.subtract(const Duration(days: 2)),
       );
-      final calls = companionCareCalls(c, wall, name: 'زادو');
+      final calls = companionCareCalls(
+        c,
+        wall,
+        name: 'زادو',
+        l10n: zadL10nArabic,
+      );
       // The first call, then six more over the next three days.
       expect(calls, hasLength(7));
       expect(calls.first.at, wall.add(const Duration(hours: 3)));

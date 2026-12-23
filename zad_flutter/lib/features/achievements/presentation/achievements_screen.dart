@@ -206,7 +206,7 @@ class _AchievementsState extends ConsumerState<AchievementsScreen> {
           ],
         ),
       ),
-      if (stats.nextName != null && stats.nextProgress != null) ...<Widget>[
+      if (stats.next case final next?) ...<Widget>[
         const SizedBox(height: ZadSpacing.md),
         ZadWorldCard(
           child: ZadWorldRow(
@@ -214,8 +214,8 @@ class _AchievementsState extends ConsumerState<AchievementsScreen> {
               color: gold,
               child: ZadArt.icon(ZadIconArt.star, size: 28),
             ),
-            title: stats.nextName!,
-            subtitle: '${l.achNext} · ${stats.nextProgress!}',
+            title: achievementName(next.def.id, l),
+            subtitle: '${l.achNext} · ${achievementProgress(next, l)}',
             stateColor: ZadColors.inkMuted,
           ),
         ),
@@ -239,7 +239,9 @@ class _AchievementsState extends ConsumerState<AchievementsScreen> {
               _AchievementRow(
                 item: a,
                 subtitle: a.unlocked
-                    ? (a.at == null ? a.def.description : dateOf(a.at!))
+                    ? (a.at == null
+                          ? achievementDescription(a.def.id, l)
+                          : dateOf(a.at!))
                     : l.achLocked,
               ),
             ],
@@ -283,14 +285,14 @@ class _AchievementRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final gold = ZadWorld.ach.color;
     return Tooltip(
-      message: item.def.description,
+      message: achievementDescription(item.def.id, context.l10n),
       child: ZadWorldRow(
         leading: ZadWorldTile(
           color: item.unlocked ? gold : ZadColors.inkMuted,
           size: 52,
           child: AchievementBadge(def: item.def, unlocked: item.unlocked),
         ),
-        title: item.def.name,
+        title: achievementName(item.def.id, context.l10n),
         subtitle: subtitle,
         stateColor: item.unlocked ? ZadColors.ink : ZadColors.inkMuted,
         trailing: item.unlocked

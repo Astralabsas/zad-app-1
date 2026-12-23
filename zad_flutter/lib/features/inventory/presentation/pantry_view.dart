@@ -396,7 +396,6 @@ class _PantryViewState extends ConsumerState<PantryView> {
 
     final body = ZadWorldScaffold(
       world: ZadWorld.inv,
-      sisters: true,
       // The household page owns the back button (its app bar).
       showBack: false,
       eyebrow: context.l10n.pantryWorldEyebrow(all.length),
@@ -405,12 +404,12 @@ class _PantryViewState extends ConsumerState<PantryView> {
       // the cards below show (owner, 2026-11-29: «11» in the badge and a
       // different count in the line under the title).
       stateLine: context.l10n.pantryWorldState(low.length),
-      scene: (loop) => PantryWorldScene(loop, running: low.isNotEmpty),
-      // Higher and a little smaller than the default, so he stands fully
-      // inside the scene with room under him (he was cut at the bottom).
+      scene: PantryWorldScene.new,
+      // Small, on the floor beside the cupboard (which starts at x = 96).
       zado: ZadWorldZado(
-        top: 24,
-        size: 140,
+        left: 4,
+        top: 122,
+        size: 88,
         state: low.isNotEmpty ? CompanionState.alert : CompanionState.happy,
       ),
       onRefresh: () {
@@ -481,7 +480,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
                         ),
                       ),
                       selectedColor: scheme.primaryContainer,
-                      backgroundColor: Colors.white,
+                      backgroundColor: ZadColors.surface,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(ZadRadii.chip),
                       ),

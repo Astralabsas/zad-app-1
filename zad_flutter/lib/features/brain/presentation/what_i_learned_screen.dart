@@ -1,6 +1,6 @@
 /// «اللي زاد اتعلّمه»: what Zad is waiting to have confirmed and what it has
-/// learned about the signed-in account, newest first. Read-only; a failed read
-/// says so and is never shown as an empty list.
+/// learned about the signed-in account, newest first. A waiting one
+/// is answered here; a failed read says so and is never shown as an empty list.
 library;
 
 import 'package:flutter/material.dart';
@@ -90,8 +90,7 @@ class WhatILearnedScreen extends ConsumerWidget {
       children: <Widget>[
         if (d.pending.isNotEmpty) ...<Widget>[
           _Heading(l.learnedPendingTitle),
-          for (final p in d.pending)
-            _Row(p.summary.isEmpty ? l.learnedUnnamed : p.summary, null),
+          for (final p in d.pending) _Pending(p, key: ValueKey<String>(p.id)),
           const SizedBox(height: ZadSpacing.md),
         ],
         if (d.log.isNotEmpty) ...<Widget>[
@@ -104,6 +103,64 @@ class WhatILearnedScreen extends ConsumerWidget {
                   : MaterialLocalizations.of(context).formatShortDate(e.at!),
             ),
         ],
+      ],
+    );
+  }
+}
+
+/// One waiting for a yes or no.
+class _Pending extends ConsumerStatefulWidget {
+  const new(this.item, {super.key});
+
+  final LearnedPending item;
+
+  @override
+  ConsumerState<_Pending> createState() => _PendingState();
+}
+
+class _PendingState extends ConsumerState<_Pending> {
+  bool _busy = false;
+
+  Future<void> _answer({required bool right}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.learnedAnswerFailed;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(learnedLogRemoteProvider)
+          .answer(widget.item.id, right: right);
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    // Either way: a refusal can mean it was already answered elsewhere.
+    ref.invalidate(_learned);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final summary = widget.item.summary;
+    final style = TextButton.styleFrom(minimumSize: const Size(0, 44));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _Row(summary.isEmpty ? l.learnedUnnamed : summary, null),
+        Wrap(
+          children: <Widget>[
+            TextButton(
+              onPressed: _busy ? null : () => _answer(right: true),
+              style: style,
+              child: Text(l.learnedConfirm),
+            ),
+            TextButton(
+              onPressed: _busy ? null : () => _answer(right: false),
+              style: style,
+              child: Text(l.learnedReject),
+            ),
+          ],
+        ),
       ],
     );
   }

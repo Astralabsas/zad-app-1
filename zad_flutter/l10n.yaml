@@ -6,3 +6,5 @@ output-localization-file: zad_l10n.dart
 output-class: ZadL10n
 nullable-getter: false
 untranslated-messages-file: build/untranslated_messages.json
+# The committed files are unformatted; pub get must not rewrite them all.
+format: false

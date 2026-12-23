@@ -112,14 +112,6 @@ class AttemptsBalance {
   /// Low enough to say so: less than one deep analysis.
   bool get isLow => left < AttemptCosts.brain;
 
-  /// The plan's name as the paywall says it.
-  String get planName => switch (tier) {
-    'starter' => 'الأساسية',
-    'plus' => 'بلس',
-    'pro' => 'العيلة',
-    _ => 'المجانية',
-  };
-
   @override
   bool operator ==(Object other) =>
       other is AttemptsBalance &&
@@ -147,17 +139,6 @@ class AttemptsBalance {
     imagesLeft,
     imagesPerCycle,
   );
-}
-
-/// «محاولة واحدة»، «محاولتين»، «3 محاولات»، «11 محاولة» — the noun agrees with
-/// the count, the same rule as the server's `attempts()`.
-String attemptsLabel(int n) {
-  final k = n < 0 ? 0 : n;
-  if (k == 0) return 'ولا محاولة';
-  if (k == 1) return 'محاولة واحدة';
-  if (k == 2) return 'محاولتين';
-  final digits = plainDigits(k);
-  return k <= 10 ? '$digits محاولات' : '$digits محاولة';
 }
 
 /// A counter's digits. Western everywhere: money and counters across the app

@@ -10,8 +10,10 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/domain/market.dart';
 
 const Color _amazonOrange = Color(0xFFFF9900);
 
@@ -38,6 +40,10 @@ class AffiliateProductCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final riyal = currencyLabel(
+      'SAR',
+      arabic: context.l10n.localeName.startsWith('ar'),
+    );
     final image = product.imageUrl;
     // The catalogue's price is Amazon.sa's, in riyals: shown to a Saudi
     // account only — an Egyptian one saw «45 ر.س» for a bottle of oil.
@@ -84,24 +90,24 @@ class AffiliateProductCard extends ConsumerWidget {
                             size: 28,
                             color: ZadColors.outline,
                           ),
-                        const PositionedDirectional(
+                        PositionedDirectional(
                           top: 0,
                           start: 0,
                           child: DecoratedBox(
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                               color: _amazonOrange,
                               borderRadius: BorderRadiusDirectional.only(
                                 bottomEnd: Radius.circular(10),
                               ),
                             ),
                             child: Padding(
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                 horizontal: 6,
                                 vertical: 2,
                               ),
                               child: Text(
-                                'أمازون',
-                                style: TextStyle(
+                                context.l10n.affAmazon,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,
@@ -131,7 +137,7 @@ class AffiliateProductCard extends ConsumerWidget {
                       if (showPrice) ...<Widget>[
                         const SizedBox(height: ZadSpacing.xs),
                         Text(
-                          '${_price(product.averagePriceSar)} ر.س',
+                          '${_price(product.averagePriceSar)} $riyal',
                           style: ZadType.bodyLarge.copyWith(
                             fontWeight: FontWeight.w700,
                             color: ZadColors.green700,
@@ -153,9 +159,9 @@ class AffiliateProductCard extends ConsumerWidget {
                           ),
                           onPressed: onBuy,
                           icon: const Icon(ZadIcons.shopping, size: 16),
-                          label: const Text(
-                            'اشترِ من أمازون',
-                            style: TextStyle(
+                          label: Text(
+                            context.l10n.affBuyAmazon,
+                            style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
                             ),

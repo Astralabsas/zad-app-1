@@ -19,6 +19,7 @@ import 'package:zad/features/appointments/data/appointments_repository.dart';
 import 'package:zad/features/appointments/data/booking_guard.dart';
 import 'package:zad/features/appointments/domain/appointments.dart';
 import 'package:zad/features/appointments/presentation/appointments_screen.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 
@@ -109,6 +110,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietHouseholdOverrides,
+          kidsModeActiveProvider.overrideWithValue(false),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           appointmentsRepositoryProvider.overrideWithValue(repo),
           outboxProvider.overrideWithValue(_Outbox()),

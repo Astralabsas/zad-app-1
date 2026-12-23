@@ -14,8 +14,10 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
+import 'package:zad/shared/pharmacy/presentation/medicine_unit_label.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
 /// Asks, then deletes [medicine].
@@ -61,7 +63,7 @@ Future<void> showConfirmQuantity(
   Medicine medicine,
 ) async {
   final l = context.l10n;
-  final unit = medicine.unit ?? 'قرص'; // l10n: data
+  final unit = medicineUnitLabel(l, medicine.unit ?? kMedicineUnits.first);
   final result = await showFieldDialog<(int, double?)>(
     context: context,
     initial: <String>[
@@ -147,7 +149,7 @@ Future<void> showRefill(
 ) async {
   DateTime? expiry;
   final l = context.l10n;
-  final unit = medicine.unit ?? 'قرص'; // l10n: data
+  final unit = medicineUnitLabel(l, medicine.unit ?? kMedicineUnits.first);
   final result = await showFieldDialog<(int, double?)>(
     context: context,
     initial: <String>[

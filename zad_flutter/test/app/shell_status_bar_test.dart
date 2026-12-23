@@ -62,7 +62,7 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 150));
       }
-      final header = tester.getRect(find.byType(ZadTopHeader));
+      final header = tester.getRect(find.byType(ZadSlimHeader));
       final top = tester.getRect(first.first).top;
       expect(top - header.bottom, inInclusiveRange(0, 24), reason: tab.name);
     }

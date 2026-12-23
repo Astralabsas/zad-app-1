@@ -42,7 +42,7 @@ Future<void> _openUrl(BuildContext context, Uri uri) async {
     opened = false;
   }
   if (!opened && context.mounted) {
-    _toast(context, 'مفيش تطبيق تليجرام أو متصفح على الجهاز');
+    _toast(context, context.l10n.tgNoApp);
   }
 }
 
@@ -132,14 +132,14 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'ربط تليجرام',
+                      context.l10n.tgLinkTitle,
                       style: ZadType.bodyLarge.copyWith(
                         fontWeight: FontWeight.bold,
                         color: scheme.onSurface,
                       ),
                     ),
                     Text(
-                      'شوف رصيدك ومعاملاتك من بوت زاد',
+                      context.l10n.tgLinkSubtitle,
                       style: ZadType.bodySmall.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -179,7 +179,7 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
     if (linked) {
       return <Widget>[
         Text(
-          'حسابك مربوط بتليجرام بالفعل',
+          context.l10n.tgAlreadyLinked,
           style: ZadType.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
@@ -196,8 +196,15 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
                 _busy = false;
               });
               await _load();
+              // The remote only logs its failure; a link still there says so.
+              if (context.mounted && _linked == true) {
+                _toast(context, context.l10n.learningFailed);
+              }
             },
-            child: Text('فصل الربط', style: TextStyle(color: scheme.error)),
+            child: Text(
+              context.l10n.tgUnlink,
+              style: TextStyle(color: scheme.error),
+            ),
           ),
         ),
       ];
@@ -207,7 +214,7 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
       return <Widget>[
         if (_codeFailed) ...<Widget>[
           Text(
-            'معرفناش نولّد كود — جرب تاني',
+            context.l10n.tgCodeFailed,
             style: ZadType.bodyMedium.copyWith(color: scheme.error),
           ),
           const SizedBox(height: 12),
@@ -221,7 +228,7 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
               setState(() => _codeFailed = false);
               unawaited(_load());
             },
-            child: const Text('كود جديد'),
+            child: Text(context.l10n.tgNewCode),
           ),
         ),
       ];
@@ -231,7 +238,7 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           Text(
-            'بوت زاد على تليجرام',
+            context.l10n.rewardsTelegram,
             style: ZadType.labelMedium.copyWith(color: scheme.onSurfaceVariant),
           ),
           // A handle is Latin, start to end: in the Arabic row it drew as
@@ -254,7 +261,7 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
         child: InkWell(
           onTap: () async {
             await Clipboard.setData(ClipboardData(text: code));
-            if (context.mounted) _toast(context, 'تم نسخ الكود');
+            if (context.mounted) _toast(context, context.l10n.tgCodeCopied);
           },
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -293,14 +300,14 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
             shape: const StadiumBorder(),
             minimumSize: const Size.fromHeight(48),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(Icons.send, size: 18),
-              SizedBox(width: 8),
+              const Icon(Icons.send, size: 18),
+              const SizedBox(width: 8),
               Text(
-                'افتح البوت واربط تلقائياً',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                context.l10n.tgOpenBot,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -310,12 +317,12 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
       Text(
         // The command in a left-to-right isolate (U+2066…U+2069): with only an
         // RLM it drew «CODE start/».
-        'مش اشتغل الزرار؟ ابعت للبوت: \u2066/start $code\u2069',
+        context.l10n.tgManualStart('\u2066/start $code\u2069'),
         style: ZadType.labelSmall.copyWith(color: scheme.onSurfaceVariant),
       ),
       const SizedBox(height: 12),
       Text(
-        'الكود صالح ١٠ دقايق بس — دوس عليه عشان تنسخه',
+        context.l10n.tgCodeValid,
         style: ZadType.labelSmall.copyWith(color: ext.textTertiary),
       ),
       const SizedBox(height: 12),
@@ -335,7 +342,7 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
               });
             }
           },
-          child: const Text('كود جديد'),
+          child: Text(context.l10n.tgNewCode),
         ),
       ),
     ];
@@ -368,7 +375,7 @@ class _StatusChip extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            linked ? 'مربوط بتليجرام' : 'مش مربوط',
+            linked ? context.l10n.tgLinked : context.l10n.diagNotLinked,
             style: ZadType.labelSmall.copyWith(
               fontWeight: FontWeight.bold,
               color: linked ? ext.success : scheme.onSurfaceVariant,
@@ -444,14 +451,12 @@ Future<void> showTelegramLinkPromptSheet(BuildContext context) =>
       ),
       builder: (sheetContext) {
         final scheme = Theme.of(sheetContext).colorScheme;
-        const voice =
-            'ينبهك بفويس بصوت زاد للحاجات المهمة: دوا اتفوّت، ميعاد قرّب، '
-            'ميزانية في خطر';
-        const benefits = <String>[
-          'يأكد معاك أي حركة بنكية قبل ما تتحسب من رصيدك',
-          'ينبهك بالنواقص والفواتير اللي قربت',
-          'يبعتلك ملخص البيت وتوقع الصرف',
-          'تسجل مصروفك برسالة واحدة',
+        final voice = sheetContext.l10n.tgBenefitVoice;
+        final benefits = <String>[
+          sheetContext.l10n.tgBenefitBank,
+          sheetContext.l10n.tgBenefitShortages,
+          sheetContext.l10n.tgBenefitSummary,
+          sheetContext.l10n.tgBenefitOneMessage,
           voice,
         ];
         return SafeArea(
@@ -468,7 +473,7 @@ Future<void> showTelegramLinkPromptSheet(BuildContext context) =>
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'خلّي زاد يكلمك على تيليجرام',
+                  sheetContext.l10n.tgPromptTitle,
                   style: ZadType.titleLarge.copyWith(
                     fontWeight: FontWeight.bold,
                     color: scheme.onSurface,
@@ -476,9 +481,7 @@ Future<void> showTelegramLinkPromptSheet(BuildContext context) =>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'زاد ليه بوت على تيليجرام، ومنه بتوصلك التنبيهات والمتابعة. '
-                  'حمّل تطبيق تيليجرام لو مش عندك، واضغط «ربط» مرة واحدة — '
-                  'وزاد يوصلك بالمهم حتى لو التطبيق مقفول.',
+                  sheetContext.l10n.tgPromptBody,
                   style: ZadType.bodyMedium.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -520,8 +523,7 @@ Future<void> showTelegramLinkPromptSheet(BuildContext context) =>
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    'من غير الربط مش هتوصلك التقارير ولا التنبيهات الصوتية '
-                    'برّه التطبيق — تجربة زاد بتبقى ناقصة.',
+                    sheetContext.l10n.tgWithoutLink,
                     style: ZadType.bodyMedium.copyWith(
                       fontWeight: FontWeight.w600,
                       color: scheme.error,
@@ -536,7 +538,7 @@ Future<void> showTelegramLinkPromptSheet(BuildContext context) =>
                   child: TextButton(
                     onPressed: () => Navigator.of(sheetContext).pop(),
                     child: Text(
-                      'مش دلوقتي',
+                      sheetContext.l10n.commonNotNow,
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                   ),
@@ -590,7 +592,7 @@ class TelegramLinkBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'ربط بوت تليجرام (مهم لاكتمال التجربة)',
+                      context.l10n.tgBannerTitle,
                       style: ZadType.titleSmall.copyWith(
                         fontWeight: FontWeight.bold,
                         color: scheme.onSurface,
@@ -598,8 +600,7 @@ class TelegramLinkBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'زاد بيبعتلك التنبيهات والمتابعة من بوت على تليجرام. '
-                      'حمّل تليجرام واربط حسابك علشان توصلك.',
+                      context.l10n.tgBannerBody,
                       style: ZadType.bodySmall.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -622,9 +623,9 @@ class TelegramLinkBanner extends StatelessWidget {
                       minimumSize: const Size(0, 44),
                       shape: const StadiumBorder(),
                     ),
-                    child: const Text(
-                      'تشغيل البوت الآن',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    child: Text(
+                      context.l10n.tgStartBot,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -634,7 +635,7 @@ class TelegramLinkBanner extends StatelessWidget {
                 style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
                 onPressed: onSnooze,
                 child: Text(
-                  'مش دلوقتي',
+                  context.l10n.commonNotNow,
                   style: TextStyle(color: scheme.onSurfaceVariant),
                 ),
               ),
@@ -734,14 +735,14 @@ class ZadTelegramCommunityCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'بوت زاد على تليجرام',
+                        context.l10n.rewardsTelegram,
                         style: ZadType.bodyLarge.copyWith(
                           fontWeight: FontWeight.bold,
                           color: scheme.onSurface,
                         ),
                       ),
                       Text(
-                        'تسجّل مصروف وتسأل زاد ويوصلك التنبيهات — اربط حسابك',
+                        context.l10n.tgCardBody,
                         style: ZadType.bodySmall.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),

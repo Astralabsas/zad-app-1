@@ -6,36 +6,33 @@ library;
 /// A technician's trade, as the table stores it.
 enum TechnicianTrade {
   /// سباك.
-  plumber('plumber', 'سباك'),
+  plumber('plumber'),
 
   /// كهربائي.
-  electrician('electrician', 'كهربائي'),
+  electrician('electrician'),
 
   /// غاز.
-  gas('gas', 'فني غاز'),
+  gas('gas'),
 
   /// تكييف.
-  ac('ac', 'تكييف'),
+  ac('ac'),
 
   /// نجار.
-  carpenter('carpenter', 'نجار'),
+  carpenter('carpenter'),
 
   /// مفاتيح وكوالين.
-  locksmith('locksmith', 'كوالين ومفاتيح'),
+  locksmith('locksmith'),
 
   /// أجهزة.
-  appliances('appliances', 'أجهزة'),
+  appliances('appliances'),
 
   /// تاني.
-  other('other', 'تاني');
+  other('other');
 
-  new(this.wire, this.label);
+  new(this.wire);
 
   /// The stored value.
   final String wire;
-
-  /// What the customer reads.
-  final String label;
 
   /// From the stored value; unknown → [other].
   static TechnicianTrade fromWire(String? w) => values.firstWhere(
@@ -117,9 +114,3 @@ TechnicianTrade? homeEmergencyTrade(String message) {
   }
   return null;
 }
-
-/// Said before any number for gas: the call can wait a minute, the valve
-/// and the windows cannot.
-const String kGasSafetyLine =
-    'ريحة غاز؟ اقفل المحبس وافتح الشبابيك وماتشغّلش ولا تطفّي أي كهربا — '
-    'وبعدين اتصل.';

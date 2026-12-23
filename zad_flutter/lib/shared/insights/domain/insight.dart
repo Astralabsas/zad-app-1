@@ -102,13 +102,6 @@ class ZadInsight {
   /// Critical.
   bool get isCritical => priority == 'critical';
 
-  /// The tag on its card.
-  String get kindLabel => switch (kind) {
-    'question' => 'سؤال',
-    'alert' => 'تنبيه',
-    _ => 'معلومة',
-  };
-
   /// Round-trips through the cache.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
@@ -172,21 +165,18 @@ List<ZadInsight> bellInsights(List<ZadInsight> pending, {DateTime? now}) {
 /// insight may come back later.
 enum DismissReason {
   /// Not interested in this kind of thing.
-  notRelevant('not_relevant', 'مش مهم ليا'),
+  notRelevant('not_relevant'),
 
   /// The figure in it is wrong.
-  wrongData('wrong_data', 'الرقم غلط'),
+  wrongData('wrong_data'),
 
   /// Already knew.
-  timing('timing', 'عرفت خلاص');
+  timing('timing');
 
-  new(this.wire, this.label);
+  new(this.wire);
 
   /// What `dismiss_reason` stores.
   final String wire;
-
-  /// What the customer taps.
-  final String label;
 }
 
 /// The memory note a dismissal leaves for the brain — copied word for word
@@ -197,6 +187,8 @@ enum DismissReason {
   ZadInsight insight,
 ) {
   final subject = insight.aboutItem ?? insight.title;
+  // The brain reads these notes back.
+  // l10n: data-begin
   return switch (reason) {
     DismissReason.notRelevant => (
       scope: 'dismissal',
@@ -214,13 +206,8 @@ enum DismissReason {
       confidence: 0.3,
     ),
   };
+  // l10n: data-end
 }
-
-/// The chat message an answer to a brain question becomes. It goes through
-/// the agent like anything the customer types, so the brain acts on it with
-/// its own tools and the reply is on screen.
-String answerMessage(ZadInsight question, String answer) =>
-    'ردًا على سؤالك «${question.title}»: ${answer.trim()}';
 
 /// The yes button's answer on a `yes_no` card (question_card.dart).
 const String kYesAnswer = 'أيوة'; // l10n: data

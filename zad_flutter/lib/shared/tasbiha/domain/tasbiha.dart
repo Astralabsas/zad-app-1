@@ -4,6 +4,7 @@
 library;
 
 import 'package:timezone/timezone.dart' as tz;
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/family/domain/family.dart';
 
 /// A flower for every 33 counts.
@@ -154,13 +155,12 @@ class GardenTree {
   }
 
   /// The stage's name.
-  String stageName() => switch (level) {
-    >= 5 => 'مثمرة',
-    4 => 'شجرة',
-    3 => 'شتلة',
-    2 => 'بذرة نبتت',
-    _ => 'بذرة',
-  };
+  String stageName(ZadL10n l) => l.tsbStage('l${level > 5 ? 5 : level}');
+
+  /// The name on screen: the stored default in the app's language, a name the
+  /// customer chose as they wrote it.
+  String shownName(ZadL10n l) =>
+      treeName == 'بذرة' ? l.tsbSeedName : treeName; // l10n: data
 
   /// The type's badge.
   String typeEmoji() => switch (treeType) {

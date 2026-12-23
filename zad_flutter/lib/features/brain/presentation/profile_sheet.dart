@@ -30,7 +30,7 @@ Future<CustomerProfile?> showProfileSheet(
 
 /// Reads a whole number typed with either digit set.
 int? parseWholeNumber(String text) {
-  const arabic = '٠١٢٣٤٥٦٧٨٩';
+  const arabic = '٠١٢٣٤٥٦٧٨٩'; // l10n: data
   final western = String.fromCharCodes(<int>[
     for (final c in text.trim().runes)
       if (arabic.contains(String.fromCharCode(c)))
@@ -138,54 +138,58 @@ class _ProfileSheetState extends State<ProfileSheet> {
             children: <Widget>[
               ZadSheetHero(
                 art: ZadArt.icon(ZadIconArt.person, size: 64),
-                title: 'إنت مين عند زاد',
+                title: context.l10n.brProfileTitle,
               ),
               const SizedBox(height: ZadSpacing.lg),
               TextField(
                 controller: _name,
                 maxLength: 40,
-                decoration: const InputDecoration(labelText: 'بتحب أناديك'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.brProfileName,
+                ),
               ),
               _Chips(
-                title: 'النوع',
+                title: context.l10n.memLineGender,
                 options: ProfileOptions.genders,
                 selected: _gender,
-                label: ProfileLabels.gender,
+                label: (v) => ProfileLabels.gender(v, context.l10n),
                 onChanged: (v) => setState(() => _gender = v),
               ),
               _Chips(
-                title: 'دورك في البيت',
+                title: context.l10n.brProfileRole,
                 options: ProfileOptions.roles,
                 selected: _role,
-                label: ProfileLabels.role,
+                label: (v) => ProfileLabels.role(v, context.l10n),
                 onChanged: (v) => setState(() => _role = v),
               ),
               _Chips(
-                title: 'العمر',
+                title: context.l10n.brProfileAge,
                 options: ProfileOptions.ageRanges,
                 selected: _age,
-                label: ProfileLabels.age,
+                label: (v) => ProfileLabels.age(v, context.l10n),
                 onChanged: (v) => setState(() => _age = v),
               ),
               const SizedBox(height: ZadSpacing.md),
               TextField(
                 controller: _occupation,
                 maxLength: 80,
-                decoration: const InputDecoration(labelText: 'شغلك'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.brProfileJob,
+                ),
               ),
               TextField(
                 controller: _payDay,
                 keyboardType: TextInputType.number,
                 maxLength: 2,
-                decoration: const InputDecoration(
-                  labelText: 'بتقبض يوم كام في الشهر؟',
+                decoration: InputDecoration(
+                  labelText: context.l10n.brProfilePayDay,
                 ),
               ),
               _Chips(
-                title: 'بتقبض كل قد إيه',
+                title: context.l10n.brProfilePayEvery,
                 options: ProfileOptions.payFrequencies,
                 selected: _frequency,
-                label: ProfileLabels.frequency,
+                label: (v) => ProfileLabels.frequency(v, context.l10n),
                 onChanged: (v) => setState(() => _frequency = v),
               ),
               const SizedBox(height: ZadSpacing.md),
@@ -196,8 +200,8 @@ class _ProfileSheetState extends State<ProfileSheet> {
                       controller: _household,
                       keyboardType: TextInputType.number,
                       maxLength: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'عدد اللي في البيت',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.brProfileHousehold,
                       ),
                     ),
                   ),
@@ -207,8 +211,8 @@ class _ProfileSheetState extends State<ProfileSheet> {
                       controller: _kids,
                       keyboardType: TextInputType.number,
                       maxLength: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'عدد العيال',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.brProfileKids,
                       ),
                     ),
                   ),
@@ -217,13 +221,15 @@ class _ProfileSheetState extends State<ProfileSheet> {
               TextField(
                 controller: _city,
                 maxLength: 60,
-                decoration: const InputDecoration(labelText: 'المدينة'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.brProfileCity,
+                ),
               ),
               _Chips(
-                title: 'اللهجة',
+                title: context.l10n.brProfileDialect,
                 options: ProfileOptions.dialects,
                 selected: _dialect,
-                label: ProfileLabels.dialect,
+                label: (v) => ProfileLabels.dialect(v, context.l10n),
                 onChanged: (v) => setState(() => _dialect = v),
               ),
               // ZAD_PLAN ١٠.١٦: the region narrows Saudi only — shown when the
@@ -256,10 +262,10 @@ class _ProfileSheetState extends State<ProfileSheet> {
               // Always one of the two: a voice that was never chosen is a
               // girl's, and tapping the chosen one keeps it.
               _Chips(
-                title: 'صوت زاد',
+                title: context.l10n.brProfileVoice,
                 options: ProfileOptions.zadVoices,
                 selected: _voice ?? 'female',
-                label: ProfileLabels.zadVoice,
+                label: (v) => ProfileLabels.zadVoice(v, context.l10n),
                 onChanged: (v) => setState(() => _voice = v ?? _voice),
               ),
               const SizedBox(height: ZadSpacing.xl),
@@ -268,7 +274,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                 ),
-                child: const Text('احفظ'),
+                child: Text(context.l10n.vaultSave),
               ),
             ],
           ),

@@ -13,7 +13,7 @@ brackets each word with it so the right-to-left layout, which mirrors a word by
 its ink box rather than its advance, sees zero side bearings at both ends.
 
 The instance is static (wght 400) with composites decomposed, subset to
-Latin-1 + Arabic — package:pdf reads only the default outlines anyway.
+Latin-1 + Latin Extended-A (Turkish ğ ş ı İ) + Arabic — package:pdf reads only the default outlines anyway.
 """
 import os
 import unicodedata
@@ -69,7 +69,7 @@ opts.layout_features = ['*']
 opts.name_IDs = ['*']
 opts.notdef_outline = True
 opts.glyph_names = False
-keep = (list(range(0x20, 0x7F)) + list(range(0xA0, 0x100))
+keep = (list(range(0x20, 0x7F)) + list(range(0xA0, 0x180))
         + list(range(0x600, 0x700)) + list(range(0xFB50, 0xFE00))
         + list(range(0xFE70, 0xFF00))
         + [0x200C, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022,

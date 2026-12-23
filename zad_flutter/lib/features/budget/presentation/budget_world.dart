@@ -24,12 +24,14 @@ import 'package:zad/features/budget/presentation/budget_world_scene.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
+import 'package:zad/shared/transactions/presentation/category_label.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -39,10 +41,13 @@ import 'package:zad/shared/worlds/zad_world.dart';
 /// screen, which has its own back button over the tabs, passes false.
 class BudgetWorld extends ConsumerStatefulWidget {
   /// Creates the world.
-  const new({this.showBack, super.key});
+  const new({this.showBack, this.showTitle = true, super.key});
 
   /// Whether to show the world's own back button.
   final bool? showBack;
+
+  /// False under the shell's header, which already names the tab.
+  final bool showTitle;
 
   @override
   ConsumerState<BudgetWorld> createState() => _BudgetWorldState();
@@ -81,7 +86,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
         }
       },
     );
-    final currency = snapshot?.currency ?? '';
+    final currency = ref.watch(shownCurrencyProvider);
     final spent = budget.spent;
     final income = snapshot?.income ?? 0;
     final lines = categoryLines(
@@ -92,7 +97,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
     final jars = <BudgetJar>[
       for (final line in lines.take(kBudgetJars))
         (
-          label: line.category,
+          label: categoryLabel(context.l10n, line.category),
           fill: line.budget > 0
               ? line.spent / line.budget
               : (spent > 0 ? line.spent / spent : 0),
@@ -126,6 +131,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
         body: ZadWorldScaffold(
           world: ZadWorld.budget,
           showBack: widget.showBack,
+          showTitle: widget.showTitle,
           eyebrow: switch (snapshot) {
             null => null,
             final s when s.cycleEnd != null => l.budgetWorldUntil(

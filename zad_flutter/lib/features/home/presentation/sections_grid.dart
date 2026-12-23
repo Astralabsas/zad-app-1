@@ -13,6 +13,11 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/presentation/close_day_card.dart'
+    show kCloseDayFromHour;
+import 'package:zad/features/home/presentation/look_switcher.dart';
+import 'package:zad/shared/day_close/application/day_close_controller.dart';
+import 'package:zad/shared/day_close/presentation/close_day_sheet.dart';
 import 'package:zad/shared/family_vault/application/family_vault_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
@@ -194,6 +199,19 @@ String _drawerNearby(ZadL10n l) => l.drawerNearby;
 String _glucoseTitle(ZadL10n l) => l.glTitle;
 String _smartHome(ZadL10n l) => l.smartHomeChip;
 String _vaultTitle(ZadL10n l) => l.vaultTitle;
+String _insights(ZadL10n l) => l.brainCardAnalysisTitle;
+String _familyChat(ZadL10n l) => l.familyChatCardTitle;
+String _emergency(ZadL10n l) => l.emergencyCardTitle;
+String _closeDay(ZadL10n l) => l.homeCloseDay;
+String _privateSpace(ZadL10n l) => l.psTitle;
+String _agentLog(ZadL10n l) => l.brainCardLogTitle;
+String _memory(ZadL10n l) => l.brainCardMemoryTitle;
+String _look(ZadL10n l) => l.zadLookTitle;
+String _proposals(ZadL10n l) => l.proposalsTitle;
+String _bankLink(ZadL10n l) => l.sectionBankLink;
+String _pattern(ZadL10n l) => l.patternTitle;
+String _healthContext(ZadL10n l) => l.hcTitle;
+String _knowZad(ZadL10n l) => l.acctKnow;
 
 /// The sections, in Kotlin's order (`zadAppSections`, ZadSectionsGrid.kt) —
 /// the same fifteen, with the same Material glyphs and accents. «نصايح زاد»
@@ -459,9 +477,207 @@ final List<ZadSection> zadSections = <ZadSection>[
     visibleWhen: _vaultOn,
     open: ZadScreens.showFamilyVaultScreen,
   ),
+  // The doors the design's rooms name that only lived inside other pages.
+  ZadSection(
+    id: 'insights',
+    icon: Icons.insights,
+    label: _insights,
+    accent: ZadSectionAccent.blue,
+    group: ZadSectionGroup.money,
+    art: ZadIconArt.chart,
+    onHome: false,
+    open: ZadScreens.showIntelligenceScreen,
+  ),
+  ZadSection(
+    id: 'family_chat',
+    icon: Icons.forum,
+    label: _familyChat,
+    accent: ZadSectionAccent.violet,
+    group: ZadSectionGroup.family,
+    art: ZadIconArt.chat,
+    onHome: false,
+    open: ZadScreens.showFamilyChat,
+  ),
+  ZadSection(
+    id: 'emergency',
+    icon: Icons.medical_services_outlined,
+    label: _emergency,
+    accent: ZadSectionAccent.rose,
+    group: ZadSectionGroup.family,
+    art: ZadIconArt.heart,
+    onHome: false,
+    open: ZadScreens.showEmergencyCard,
+  ),
+  const ZadSection(
+    id: 'close_day',
+    icon: Icons.nightlight_round,
+    label: _closeDay,
+    accent: ZadSectionAccent.indigo,
+    group: ZadSectionGroup.calm,
+    art: ZadIconArt.moon,
+    onHome: false,
+    visibleWhen: _closeDayDue,
+    open: _openCloseDay,
+  ),
+  // «حاجتي أنا»: hidden from a child, as its row on the account page.
+  ZadSection(
+    id: 'private_space',
+    icon: Icons.shield_outlined,
+    label: _privateSpace,
+    accent: ZadSectionAccent.slate,
+    group: ZadSectionGroup.zad,
+    art: ZadIconArt.shield,
+    onHome: false,
+    visibleWhen: _adultOnly,
+    open: ZadScreens.showPrivateSpaceScreen,
+  ),
+  ZadSection(
+    id: 'agent_log',
+    icon: Icons.history,
+    label: _agentLog,
+    accent: ZadSectionAccent.slate,
+    group: ZadSectionGroup.zad,
+    art: ZadIconArt.receipt,
+    onHome: false,
+    open: ZadScreens.showAgentActionLog,
+  ),
+  ZadSection(
+    id: 'memory',
+    icon: Icons.psychology_alt,
+    label: _memory,
+    accent: ZadSectionAccent.teal,
+    group: ZadSectionGroup.zad,
+    art: ZadIconArt.brain,
+    onHome: false,
+    open: ZadScreens.showMemoryScreen,
+  ),
+  const ZadSection(
+    id: 'look',
+    icon: Icons.palette_outlined,
+    label: _look,
+    accent: ZadSectionAccent.amber,
+    group: ZadSectionGroup.zad,
+    art: ZadIconArt.sun,
+    onHome: false,
+    open: _openLook,
+  ),
+  // Screens that were built with no door, or one too far away (audit).
+  ZadSection(
+    id: 'proposals',
+    icon: Icons.fact_check_outlined,
+    label: _proposals,
+    accent: ZadSectionAccent.amber,
+    group: ZadSectionGroup.money,
+    art: ZadIconArt.bell,
+    onHome: false,
+    visibleWhen: _notChild,
+    open: ZadScreens.showProposalsScreen,
+  ),
+  ZadSection(
+    id: 'bank_link',
+    icon: Icons.account_balance,
+    label: _bankLink,
+    accent: ZadSectionAccent.blue,
+    group: ZadSectionGroup.money,
+    art: ZadIconArt.coin,
+    onHome: false,
+    visibleWhen: _notChild,
+    open: ZadScreens.showBankAccessGuide,
+  ),
+  ZadSection(
+    id: 'pattern',
+    icon: Icons.donut_large,
+    label: _pattern,
+    accent: ZadSectionAccent.brown,
+    group: ZadSectionGroup.money,
+    art: ZadIconArt.pot,
+    onHome: false,
+    open: ZadScreens.showConsumptionPatternScreen,
+  ),
+  ZadSection(
+    id: 'health_context',
+    icon: Icons.favorite,
+    label: _healthContext,
+    accent: ZadSectionAccent.rose,
+    group: ZadSectionGroup.health,
+    art: ZadIconArt.heart,
+    onHome: false,
+    open: ZadScreens.showHealthContextScreen,
+  ),
+  ZadSection(
+    id: 'know_zad',
+    icon: Icons.play_circle_outline,
+    label: _knowZad,
+    accent: ZadSectionAccent.green,
+    group: ZadSectionGroup.zad,
+    art: ZadIconArt.sprout,
+    onHome: false,
+    open: ZadScreens.showKnowZad,
+  ),
 ];
 
+/// The evening rule of the «اقفل يومك» card: from [kCloseDayFromHour] until
+/// the day is closed.
+bool _closeDayDue(WidgetRef ref) {
+  try {
+    final closed = ref.watch(dayCloseProvider);
+    final day = ref.read(dayCloseProvider.notifier);
+    return closed != day.today() && day.hourNow() >= kCloseDayFromHour;
+  } on Object {
+    return false;
+  }
+}
+
+Future<void> _openLook(BuildContext context) => showModalBottomSheet<void>(
+  context: context,
+  showDragHandle: true,
+  builder: (_) => const SafeArea(
+    child: Padding(
+      padding: EdgeInsets.all(ZadSpacing.lg),
+      child: ZadLookSwitcher(),
+    ),
+  ),
+);
+
+// The close-day sheet needs a ref that outlives the page it was opened from,
+// so it is opened from a see-through route of its own.
+Future<void> _openCloseDay(BuildContext context) => Navigator.of(context)
+    .push<void>(
+      PageRouteBuilder<void>(
+        opaque: false,
+        pageBuilder: (_, _, _) => const _CloseDayDoor(),
+      ),
+    );
+
+class _CloseDayDoor extends ConsumerStatefulWidget {
+  const new();
+
+  @override
+  ConsumerState<_CloseDayDoor> createState() => _CloseDayDoorState();
+}
+
+class _CloseDayDoorState extends ConsumerState<_CloseDayDoor> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final navigator = Navigator.of(context);
+      final route = ModalRoute.of(context)!;
+      await showCloseDaySheet(context, ref);
+      if (route.isActive) navigator.removeRoute(route);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
 bool _adultOnly(WidgetRef ref) => ref.watch(privateSpaceAllowedProvider);
+
+/// Bank operations are never a child's, as Home's waiting block.
+bool _notChild(WidgetRef ref) =>
+    !ref.watch(isChildRoleProvider) && !ref.watch(kidsModeActiveProvider);
 
 bool _vaultOn(WidgetRef ref) =>
     ref.watch(familyVaultAvailableProvider).value ?? false;
@@ -543,7 +759,10 @@ const int kSectionColumns = 4;
 /// Home's grid: every section, none folded (owner, 2026-12-06).
 class SectionsGrid extends ConsumerWidget {
   /// Creates the grid.
-  const new({super.key});
+  const new({this.sections, super.key});
+
+  /// What to draw; [zadHomeSections] when null.
+  final List<ZadSection>? sections;
 
   int _badgeFor(WidgetRef ref, SectionBadge badge) => switch (badge) {
     SectionBadge.none => 0,
@@ -560,7 +779,7 @@ class SectionsGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => _Rows(
-    sections: zadHomeSections,
+    sections: sections ?? zadHomeSections,
     badgeFor: (badge) => _badgeFor(ref, badge),
   );
 }
@@ -635,8 +854,8 @@ class SectionTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final drawn = _sectionArt[section.id];
-    final tint = drawn?.$2?.color ?? section.accent;
+    final art = sectionArtOf(section);
+    final tint = _sectionArt[section.id]?.$2?.color ?? section.accent;
     return ZadPressable(
       onPressed: () {
         // Opened from here counts the same as from the drawer.
@@ -661,9 +880,9 @@ class SectionTile extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(ZadRadii.card),
                     border: Border.all(color: tint.withValues(alpha: 0.2)),
                   ),
-                  child: drawn == null
+                  child: art == null
                       ? Icon(section.icon, size: 24, color: section.accent)
-                      : ZadArt.icon(drawn.$1, size: 34),
+                      : ZadArt.icon(art, size: 34),
                 ),
                 if (badge > 0)
                   PositionedDirectional(

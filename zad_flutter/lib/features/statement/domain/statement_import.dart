@@ -38,7 +38,7 @@ typedef PreviewRow = ({
 });
 
 /// The title Kotlin gives a row with a blank description.
-const String kImportedTitle = 'معاملة مستوردة';
+const String kImportedTitle = 'معاملة مستوردة'; // l10n: data (stored, compared)
 
 /// Reads [text] as CSV; null when it has no lines.
 CsvTable? readCsv(String text) {
@@ -107,7 +107,7 @@ double? parseStatementAmount(String raw) {
       .trim()
       .replaceAll(',', '')
       .replaceAll(RegExp('SAR', caseSensitive: false), '')
-      .replaceAll('ر.س', '')
+      .replaceAll('ر.س', '') // l10n: data
       .trim();
   return double.tryParse(cleaned)?.asMoney;
 }
@@ -117,6 +117,7 @@ double? parseStatementAmount(String raw) {
 /// ⚠️ Matching data, not UI text: these are matched against the statement's
 /// own description and the category names are what `zad_transactions`
 /// stores. Never translate them.
+// l10n: data-begin
 const List<(String, List<String>)> _categoryRules = <(String, List<String>)>[
   ('الراتب', <String>['راتب', 'مرتب', 'salary']),
   (
@@ -223,6 +224,7 @@ const List<(String, List<String>)> _categoryRules = <(String, List<String>)>[
   ),
   ('تحويلات', <String>['حوالة', 'تحويل', 'transfer', 'stc pay']),
 ];
+// l10n: data-end
 
 /// The category for a description with no mapped category column.
 String classifyStatementTitle(String title) {
@@ -230,7 +232,7 @@ String classifyStatementTitle(String title) {
   for (final (category, keywords) in _categoryRules) {
     if (keywords.any(t.contains)) return category;
   }
-  return 'أخرى';
+  return 'أخرى'; // l10n: data (stored category)
 }
 
 /// Every row of [table] under [mapping]. A row with no mapped category takes

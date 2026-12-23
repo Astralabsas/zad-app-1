@@ -8,9 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// shortcut: unreachable today, wired in plan step 5 (توصيل المدفون).
 /// The test also fails when one of these becomes reachable, so delete it here.
-const _orphanScreens = <String>{
-  'proposals_screen.dart', // only ever opened from inside its own file
-};
+const _orphanScreens = <String>{};
 
 /// shortcut: unreachable today, wired in plan step 5 (توصيل المدفون).
 const _orphanFields = <String>{

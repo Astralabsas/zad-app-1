@@ -42,14 +42,8 @@ Future<void> showHelpSupportScreen(BuildContext context) =>
 
 typedef _Message = ({String text, bool isUser});
 
-const _Message _welcome = (
-  text:
-      'أهلاً! أنا مساعد أسئلة استخدام تطبيق زاد — أقدر أساعدك تفهم أي ميزة '
-      'أو تحل مشكلة تقنية. لو سؤالك عن بياناتك الشخصية (مصاريفك، رصيدك، '
-      'اشتراكاتك)، الأفضل تسأل شات "عقل زاد" لأنه هو بس اللي شايف حسابك '
-      'الفعلي.',
-  isUser: false,
-);
+// Holds the welcome's place; its words are drawn in the screen's language.
+const _Message _welcome = (text: '', isUser: false);
 
 /// The support chat.
 class HelpSupportScreen extends ConsumerStatefulWidget {
@@ -264,7 +258,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       if (out) _refused = text;
       // The fallback is the failure text, not an answer: no ad on it. Nor
       // beside the buttons of a refusal.
-      if (!out && answer != SupportAssistant.fallback) {
+      if (!out && answer != context.l10n.supFallback) {
         _adAt = _messages.length - 1;
         _answers++;
       }
@@ -287,24 +281,23 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       initial: const <String>['', ''],
       builder: (dialogContext, fields) => StatefulBuilder(
         builder: (dialogContext, setDialog) => AlertDialog(
-          title: const Text('كلّم فريق الدعم'),
+          title: Text(dialogContext.l10n.supContactTeam),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'اكتب المشكلة أو الشكوى، وهيوصل لفريق الدعم على طول '
-                  'ويردوا عليك على إيميلك.',
+                  dialogContext.l10n.supFormIntro,
                   style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
                 ),
                 const SizedBox(height: ZadSpacing.md),
                 TextField(
                   controller: fields[0],
                   maxLength: 120,
-                  decoration: const InputDecoration(
-                    labelText: 'الموضوع',
-                    hintText: 'مثال: صفحة الصيدلية فاضية',
+                  decoration: InputDecoration(
+                    labelText: dialogContext.l10n.supSubject,
+                    hintText: dialogContext.l10n.supSubjectHint,
                   ),
                 ),
                 const SizedBox(height: ZadSpacing.sm),
@@ -312,8 +305,8 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                   controller: fields[1],
                   minLines: 4,
                   maxLines: 8,
-                  decoration: const InputDecoration(
-                    labelText: 'التفاصيل',
+                  decoration: InputDecoration(
+                    labelText: dialogContext.l10n.supDetails,
                     alignLabelWithHint: true,
                   ),
                 ),
@@ -321,7 +314,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                   contentPadding: EdgeInsets.zero,
                   value: attachLog,
                   onChanged: (v) => setDialog(() => attachLog = v ?? false),
-                  title: const Text('أرفق سجل الأعطال (يساعدنا نصلحها أسرع)'),
+                  title: Text(dialogContext.l10n.supAttachLog),
                 ),
               ],
             ),
@@ -329,7 +322,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('إلغاء'),
+              child: Text(dialogContext.l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () {
@@ -337,11 +330,13 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                 final message = fields[1].text.trim();
                 if (message.isEmpty) return;
                 Navigator.of(dialogContext).pop((
-                  subject: subject.isEmpty ? 'طلب دعم' : subject,
+                  subject: subject.isEmpty
+                      ? 'طلب دعم' // l10n: data (mailed to the support team)
+                      : subject,
                   message: message,
                 ));
               },
-              child: const Text('إرسال'),
+              child: Text(dialogContext.l10n.commonSend),
             ),
           ],
         ),
@@ -371,12 +366,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     if (delivery == SupportDelivery.emailed) {
       setState(() {
         _ticketSent = true;
-        _messages.add((
-          text:
-              'وصلت رسالتك لفريق الدعم — هيردوا عليك على إيميلك في أقرب '
-              'وقت.',
-          isUser: false,
-        ));
+        _messages.add((text: context.l10n.supTicketSent, isUser: false));
       });
       _toBottom();
       return;
@@ -395,8 +385,8 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       SnackBar(
         content: Text(
           opened
-              ? 'فتحنالك الإيميل — دوس إرسال وهتوصل لفريق الدعم'
-              : 'ابعت لنا على ${SupportTickets.inbox}',
+              ? context.l10n.supMailOpened
+              : context.l10n.supMailUs(SupportTickets.inbox),
         ),
       ),
     );
@@ -409,7 +399,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialog) => AlertDialog(
-          title: const Text('سجل الأعطال'),
+          title: Text(dialogContext.l10n.supCrashLog),
           content: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Text(
@@ -421,21 +411,24 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
             TextButton(
               onPressed: () => unawaited(
                 SharePlus.instance.share(
-                  ShareParams(text: text, subject: 'مشاركة السجل'),
+                  ShareParams(
+                    text: text,
+                    subject: dialogContext.l10n.supShareLogSubject,
+                  ),
                 ),
               ),
-              child: const Text('مشاركة'),
+              child: Text(dialogContext.l10n.familyActionShare),
             ),
             TextButton(
               onPressed: () async {
                 await log.clear();
                 setDialog(() => text = '');
               },
-              child: const Text('مسح'),
+              child: Text(dialogContext.l10n.supClearLog),
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('إغلاق'),
+              child: Text(dialogContext.l10n.commonClose),
             ),
           ],
         ),
@@ -467,8 +460,8 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
         onNotification: _onMetrics,
         child: ZadWorldScaffold(
           world: ZadWorld.chat,
-          title: 'مساعدة استخدام التطبيق',
-          eyebrow: 'أسئلة عامة — مش وصل لحسابك الشخصي',
+          title: l.supScreenTitle,
+          eyebrow: l.supScreenEyebrow,
           stateLine: phase.line(l),
           scene: (loop) => SupportWorldScene(loop, phase: phase),
           zado: ZadWorldZado(state: phase.pose),
@@ -477,12 +470,12 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               IconButton(
-                tooltip: 'كلّم فريق الدعم',
+                tooltip: l.supContactTeam,
                 icon: Icon(Icons.mail_outline, color: ZadColors.inkMuted),
                 onPressed: () => unawaited(_contactSupport()),
               ),
               IconButton(
-                tooltip: 'سجل الأعطال',
+                tooltip: l.supCrashLog,
                 icon: Icon(Icons.bug_report, color: ZadColors.inkMuted),
                 onPressed: () => unawaited(_crashLog()),
               ),
@@ -519,7 +512,11 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                               ),
                             )
                           : ZadInlineAd(key: ValueKey<int>(_answers)))
-                    : _Bubble(_messages[i])
+                    : _Bubble(
+                            i == 0
+                                ? (text: l.supWelcome, isUser: false)
+                                : _messages[i],
+                          )
                           .animate()
                           .fadeIn(duration: ZadDuration.quick)
                           .moveY(begin: 8, curve: ZadCurves.standard),
@@ -540,7 +537,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => unawaited(_send()),
                       decoration: InputDecoration(
-                        hintText: 'اكتب رسالتك هنا...',
+                        hintText: l.supInputHint,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: ZadSpacing.lg,
                           vertical: ZadSpacing.md,
@@ -564,7 +561,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                   SizedBox.square(
                     dimension: 48,
                     child: IconButton.filled(
-                      tooltip: 'إرسال',
+                      tooltip: l.commonSend,
                       style: IconButton.styleFrom(
                         backgroundColor: ZadColors.green700,
                         foregroundColor: Colors.white,
@@ -620,7 +617,7 @@ class _PersonBar extends StatelessWidget {
                   child: Text(
                     live
                         ? context.l10n.supportLiveNow
-                        : 'عندك شكوى أو مشكلة؟ كلّم فريق الدعم',
+                        : context.l10n.supPersonBarText,
                     style: style,
                   ),
                 ),
@@ -730,7 +727,7 @@ class _Typing extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(ZadSpacing.md),
           child: Text(
-            'جاري الكتابة...',
+            context.l10n.supTyping,
             style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
           ),
         ),

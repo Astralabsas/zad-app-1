@@ -30,6 +30,8 @@ import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/core/design/zad_look.dart';
+import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/alerts/application/alerts_controller.dart';
 import 'package:zad/features/bank/presentation/app_choice_screen.dart';
@@ -134,6 +136,25 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     ZadNavDestination.family,
   ];
 
+  /// The first-open prompts are over, and the tour has not opened yet.
+  bool _tourReady = false;
+
+  /// The guided tour, once per phone. It points at the house and closes what
+  /// is above it, so it waits for the budget gate, and for any screen the
+  /// customer opened meanwhile (a share from another app).
+  void _tourWhenHouseShows() {
+    if (!_tourReady || !kTourEnabled || !ref.watch(tourDueProvider)) return;
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+    _tourReady = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      // Seen only once it has been finished or skipped: if the app dies
+      // mid-tour it is still due on the next launch.
+      await showZadTour(context);
+      if (mounted) ref.read(tourControllerProvider.notifier).markSeen();
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -177,13 +198,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       if (mounted) await maybeShowPermissionsIntro(context, ref);
       // بند ٦٠: once, to whoever already gave notification access.
       if (mounted) await maybeAskAppChoice(context, ref);
-      // The guided tour, once per phone, right after the first steps.
-      if (mounted && kTourEnabled && ref.read(tourDueProvider)) {
-        // Seen only once it has been finished or skipped: if the app dies
-        // mid-tour it is still due on the next launch.
-        await showZadTour(context);
-        if (mounted) ref.read(tourControllerProvider.notifier).markSeen();
-      }
+      // The prompts are done: the build shows the tour once the house does.
+      if (mounted) setState(() => _tourReady = true);
       // Kotlin's on-phone reminders: doses, tasbih at 17:00, seasons.
       if (mounted) await ref.read(localRemindersProvider).resyncAll();
       // بند ٥٠: تحليل السكر التراكمي ومواعيد الكشف.
@@ -517,10 +533,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
 
     // Kotlin's BudgetGateScreen: no money screen before the ceiling is
     // confirmed — decided only once the server has said so.
-    final unconfirmed = ref.watch(
-      budgetControllerProvider.select(
-        (v) => v.snapshot != null && !v.snapshot!.limitConfirmed,
-      ),
+    final limitConfirmed = ref.watch(
+      budgetControllerProvider.select((v) => v.snapshot?.limitConfirmed),
     );
     // A ceiling saved here but still queued (offline) counts as confirmed:
     // the gate must not trap the customer until the outbox drains.
@@ -529,7 +543,10 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         (v) => v.settings?.limitConfirmedAt != null,
       ),
     );
-    if (unconfirmed && !confirmedHere) return const BudgetGateScreen();
+    if (limitConfirmed == false && !confirmedHere) {
+      return const BudgetGateScreen();
+    }
+    if (limitConfirmed != null || confirmedHere) _tourWhenHouseShows();
 
     final unread = ref.watch(
       notificationsControllerProvider.select((v) => v.unread > 0),
@@ -552,8 +569,12 @@ class _ZadShellState extends ConsumerState<ZadShell> {
             if (!didPop) _back();
           },
           child: DecoratedBox(
-            // Kotlin paints the canvas once, behind the whole scaffold.
-            decoration: BoxDecoration(gradient: ZadColors.canvas),
+            // Kotlin paints the canvas once, behind the whole scaffold: the
+            // look's background when one is chosen.
+            decoration: BoxDecoration(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              gradient: ZadColors.look == null ? ZadColors.canvas : null,
+            ),
             child: Scaffold(
               key: _scaffold,
               backgroundColor: Colors.transparent,
@@ -574,55 +595,14 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                   unawaited(showProfileScreen(context));
                 },
               ),
-              body: Column(
-                children: <Widget>[
-                  ZadTopHeader(
-                    title: _title,
-                    showLargeTitle:
-                        !(_tab == ZadNavDestination.home &&
-                            ref.watch(newNavEnabledProvider)),
-                    hasUnreadNotifications: unread,
-                    avatarUrl: avatar,
-                    onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
-                    onNotifications: () =>
-                        unawaited(showNotificationCenter(context)),
-                    onAvatar: () => unawaited(showProfileScreen(context)),
-                    balance: const AttemptsChip(),
-                    season: const SeasonHeaderLayer(),
-                    fold: _fold,
-                    sky: skyPhaseAt(
-                      ref.watch(accountTimeZoneProvider),
-                      ref.read(nowProvider)(),
-                    ),
-                  ),
-                  const ZadPulseBar(),
-                  Expanded(
-                    // The header above already stands clear of the status bar:
-                    // left in, each tab's SafeArea added it a second time, an
-                    // empty band over فلوسي's and بيتي's tabs.
-                    child: MediaQuery.removePadding(
-                      context: context,
-                      removeTop: true,
-                      child: NotificationListener<ScrollNotification>(
-                        onNotification: _onScroll,
-                        child: ZadScrollAwayScope(
-                          resetWhenChanged: _tab,
-                          child: newNav
-                              ? ZadFourTabBody(
-                                  current: _tab,
-                                  opened: _opened,
-                                  home: HomeScreen(
-                                    onOpenVoice: () => unawaited(_openVoice()),
-                                    onOpenCamera: () =>
-                                        unawaited(_openCamera()),
-                                  ),
-                                )
-                              : _tabStack(),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              // The floating bar lies over the page; the body's padding
+              // tells each scroll how much to clear.
+              extendBody: newNav,
+              body: _body(
+                context,
+                newNav: newNav,
+                unread: unread,
+                avatar: avatar,
               ),
               bottomNavigationBar: newNav
                   ? ZadFourTabBar(
@@ -642,6 +622,127 @@ class _ZadShellState extends ConsumerState<ZadShell> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// The header over or above the pages. The tree keeps one shape, so a tab
+  /// or look change never remounts a page.
+  Widget _body(
+    BuildContext context, {
+    required bool newNav,
+    required bool unread,
+    required String? avatar,
+  }) {
+    // The living Today's drawing reaches the top: the header lies over it and
+    // the page learns its height from MediaQuery.padding.top.
+    final overPage =
+        newNav &&
+        _tab == ZadNavDestination.home &&
+        ref.watch(zadLookProvider) == ZadLook.living;
+    final headerHeight =
+        MediaQuery.paddingOf(context).top + ZadSlimHeader.height;
+    final pages = NotificationListener<ScrollNotification>(
+      onNotification: _onScroll,
+      child: ZadScrollAwayScope(
+        resetWhenChanged: _tab,
+        child: newNav
+            ? ZadFourTabBody(
+                current: _tab,
+                opened: _opened,
+                home: HomeScreen(
+                  onOpenVoice: () => unawaited(_openVoice()),
+                  onOpenCamera: () => unawaited(_openCamera()),
+                ),
+              )
+            : _tabStack(),
+      ),
+    );
+    if (!newNav) {
+      return Column(
+        children: <Widget>[
+          ZadTopHeader(
+            title: _title,
+            hasUnreadNotifications: unread,
+            avatarUrl: avatar,
+            onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
+            onNotifications: () => unawaited(showNotificationCenter(context)),
+            onAvatar: () => unawaited(showProfileScreen(context)),
+            balance: const AttemptsChip(),
+            season: const SeasonHeaderLayer(),
+            fold: _fold,
+            sky: skyPhaseAt(
+              ref.watch(accountTimeZoneProvider),
+              ref.read(nowProvider)(),
+            ),
+          ),
+          const ZadPulseBar(),
+          // The header above already stands clear of the status bar: left in,
+          // each tab's SafeArea added it a second time, an empty band over
+          // فلوسي's and بيتي's tabs.
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: pages,
+            ),
+          ),
+        ],
+      );
+    }
+    // The Scaffold's padding.bottom (the bar) is only visible from inside its
+    // body, hence the Builder.
+    return Builder(
+      builder: (context) => Stack(
+        children: <Widget>[
+          Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.only(top: overPage ? 0 : headerHeight),
+              child: Column(
+                children: <Widget>[
+                  if (overPage)
+                    const SizedBox.shrink()
+                  else
+                    const ZadPulseBar(),
+                  Expanded(
+                    child: MediaQuery(
+                      data: MediaQuery.of(context).copyWith(
+                        padding: MediaQuery.paddingOf(context)
+                            .copyWith(top: overPage ? headerHeight : 0),
+                      ),
+                      child: pages,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ZadSlimHeader(
+                  title: _title,
+                  titleWithScroll: _tab == ZadNavDestination.home,
+                  overPage: overPage,
+                  hasUnreadNotifications: unread,
+                  avatarUrl: avatar,
+                  onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
+                  onNotifications: () =>
+                      unawaited(showNotificationCenter(context)),
+                  onAvatar: () => unawaited(showProfileScreen(context)),
+                  balance: const AttemptsChip(),
+                  season: const SeasonHeaderLayer(),
+                  fold: _fold,
+                ),
+                if (overPage) const ZadPulseBar(),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

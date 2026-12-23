@@ -22,6 +22,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/staples_remote.dart';
+import 'package:zad/features/brain/presentation/item_preferences_card.dart';
 import 'package:zad/features/brain/presentation/profile_sheet.dart';
 import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
@@ -33,8 +34,12 @@ import 'package:zad/shared/family/data/member_traits_remote.dart';
 import 'package:zad/shared/family/presentation/member_tastes_card.dart';
 import 'package:zad/shared/family/presentation/member_traits_card.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
+import 'package:zad/shared/worlds/world_group.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the screen.
 Future<void> showMemoryScreen(BuildContext context) => Navigator.of(context)
@@ -119,7 +124,9 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .forget(note);
-    if (mounted) _say(failure?.message ?? context.l10n.memForgotten);
+    if (mounted) {
+      _say(failure?.message(context.l10n) ?? context.l10n.memForgotten);
+    }
   }
 
   Future<void> _correct(MemoryNote note) async {
@@ -133,7 +140,9 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .correct(note, typed);
-    if (mounted) _say(failure?.message ?? context.l10n.memCorrected);
+    if (mounted) {
+      _say(failure?.message(context.l10n) ?? context.l10n.memCorrected);
+    }
   }
 
   Future<void> _freeze(MemoryNote note) async {
@@ -142,7 +151,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         .setFrozen(note, frozen: !note.frozen);
     if (!mounted) return;
     _say(
-      failure?.message ??
+      failure?.message(context.l10n) ??
           (note.frozen
               ? context.l10n.memUnfrozenDone
               : context.l10n.memFrozenDone),
@@ -160,7 +169,9 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .clearOutings();
-    if (mounted) _say(failure?.message ?? context.l10n.memCleared);
+    if (mounted) {
+      _say(failure?.message(context.l10n) ?? context.l10n.memCleared);
+    }
   }
 
   /// "Right" or "wrong" on a staple or another trait; [wrongBody] is what
@@ -234,7 +245,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .saveProfile(edited);
-    if (mounted) _say(failure?.message ?? context.l10n.memSaved);
+    if (mounted) _say(failure?.message(context.l10n) ?? context.l10n.memSaved);
   }
 
   @override
@@ -276,6 +287,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 _Banner(context.l10n.memStale),
                 const SizedBox(height: ZadSpacing.md),
               ],
+              const _BrainDoors(),
               _ProfileCard(
                 profile: snapshot.profile,
                 saving: view.savingProfile,
@@ -285,7 +297,10 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               const HouseholdPeopleCard(),
               _HabitsCard(
                 habits: snapshot.habits,
-                currency: view.currency,
+                currency: currencyLabel(
+                  view.currency ?? '',
+                  arabic: context.l10n.localeName.startsWith('ar'),
+                ),
                 clearing: view.clearingOutings,
                 onClearOutings: _clearOutings,
               ),
@@ -305,7 +320,10 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               _TraitsCard(
                 traits: ref.watch(twinTraitsProvider),
                 muted: ref.watch(mutedTwinTraitsProvider),
-                currency: view.currency,
+                currency: currencyLabel(
+                  view.currency ?? '',
+                  arabic: context.l10n.localeName.startsWith('ar'),
+                ),
                 zone: zone,
                 onJudge: (t, {required right}) => _judge(
                   t.id,
@@ -314,6 +332,8 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 ),
                 onRestore: _restore,
               ),
+              const SizedBox(height: ZadSpacing.md),
+              const ItemPreferencesCard(),
               const SizedBox(height: ZadSpacing.xl),
               Padding(
                 padding: const EdgeInsets.only(
@@ -474,6 +494,39 @@ class _CardHeader extends StatelessWidget {
   );
 }
 
+/// What else زاد knows about this home, each on its own page.
+class _BrainDoors extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    Widget row(String title, String subtitle, OpenScreen open) =>
+        ZadWorldMenuRow(
+          art: ZadIconArt.brain,
+          color: ZadWorld.brain.color,
+          title: title,
+          subtitle: subtitle,
+          onTap: () => unawaited(open(context)),
+        );
+    return ZadWorldGroup(
+      children: <Widget>[
+        row(
+          l.brainCardMapTitle,
+          l.brainCardMapBody,
+          ZadScreens.showKnowledgeMap,
+        ),
+        row(l.learnedTitle, l.learnedSettingsBody, ZadScreens.showWhatILearned),
+        row(
+          l.bhTitle,
+          l.settingsBrainHealthSubtitle,
+          ZadScreens.showBrainHealth,
+        ),
+      ],
+    );
+  }
+}
+
 class _ProfileCard extends StatelessWidget {
   const new({
     required this.profile,
@@ -497,7 +550,7 @@ class _ProfileCard extends StatelessWidget {
     final pay = switch (p.payDay) {
       final int day => <String>[
         l.memPayDay(day),
-        if (p.payFrequency case final String f) ProfileLabels.frequency(f),
+        if (p.payFrequency case final String f) ProfileLabels.frequency(f, l),
       ].join(' · '),
       null => unknown,
     };
@@ -526,15 +579,16 @@ class _ProfileCard extends StatelessWidget {
           _Line(l.memLineName, p.preferredName ?? unknown),
           _Line(
             l.memLineGender,
-            p.gender.labelled(ProfileLabels.gender) ?? unknown,
+            p.gender.labelled((v) => ProfileLabels.gender(v, l)) ?? unknown,
           ),
           _Line(
             l.memLineRole,
-            p.householdRole.labelled(ProfileLabels.role) ?? unknown,
+            p.householdRole.labelled((v) => ProfileLabels.role(v, l)) ??
+                unknown,
           ),
           _Line(
             l.memLineAge,
-            p.ageRange.labelled(ProfileLabels.age) ?? unknown,
+            p.ageRange.labelled((v) => ProfileLabels.age(v, l)) ?? unknown,
           ),
           _Line(l.memLineJob, p.occupation ?? unknown),
           _Line(l.memLinePay, pay),
@@ -542,9 +596,13 @@ class _ProfileCard extends StatelessWidget {
           _Line(l.memLineCity, p.city ?? unknown),
           _Line(
             l.memLineDialect,
-            p.dialect.labelled(ProfileLabels.dialect) ?? l.memDialectDefault,
+            p.dialect.labelled((v) => ProfileLabels.dialect(v, l)) ??
+                l.memDialectDefault,
           ),
-          _Line(l.memLineVoice, ProfileLabels.zadVoice(p.zadVoice ?? 'female')),
+          _Line(
+            l.memLineVoice,
+            ProfileLabels.zadVoice(p.zadVoice ?? 'female', l),
+          ),
         ],
       ),
     );
@@ -1068,7 +1126,7 @@ class _NoteCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       child: Text(
-                        memoryScopeLabel(note.scope),
+                        memoryScopeLabel(context.l10n, note.scope),
                         style: ZadType.labelSmall.copyWith(
                           color: ZadColors.green700,
                         ),
