@@ -59,7 +59,7 @@ class ProposalsScreen extends ConsumerWidget {
     ref.listen(proposalsControllerProvider, (previous, next) {
       final outcome = next.lastOutcome;
       if (outcome == null || outcome == previous?.lastOutcome) return;
-      final message = _outcomeMessage(outcome);
+      final message = _outcomeMessage(context.l10n, outcome);
       if (message == null) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
@@ -114,16 +114,16 @@ class ProposalsScreen extends ConsumerWidget {
   /// have answered from Telegram, or on another phone, and being told "that
   /// was already done" is more honest than a confirmation that implies this
   /// tap did the work.
-  static String? _outcomeMessage(ProposalOutcome outcome) =>
+  static String? _outcomeMessage(ZadL10n l, ProposalOutcome outcome) =>
       switch (outcome.status) {
         'posted' =>
-          outcome.alreadyResolved
-              ? 'كانت متسجلة بالفعل، وماتكررتش.'
-              : 'تمام، اتسجلت.',
+          outcome.alreadyResolved ? l.proposalAlreadyPosted : l.proposalPosted,
         'rejected' =>
-          outcome.alreadyResolved ? 'كانت مرفوضة بالفعل.' : 'تمام، مش هتتحسب.',
-        'merged' => 'اعتبرناهم عملية واحدة، ومش هتتحسب مرتين.',
-        'expired' => 'الطلب ده عدت عليه أكتر من أسبوع وانتهت صلاحيته.',
+          outcome.alreadyResolved
+              ? l.proposalAlreadyRejected
+              : l.proposalRejected,
+        'merged' => l.proposalMerged,
+        'expired' => l.proposalExpired,
         _ => null,
       };
 }
@@ -157,7 +157,7 @@ class HomeProposalsSection extends ConsumerWidget {
     ref.listen(proposalsControllerProvider, (previous, next) {
       final outcome = next.lastOutcome;
       if (outcome == null || outcome == previous?.lastOutcome) return;
-      final message = ProposalsScreen._outcomeMessage(outcome);
+      final message = ProposalsScreen._outcomeMessage(context.l10n, outcome);
       if (message == null) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
@@ -238,7 +238,8 @@ class _FeedThePet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (busy || !SwipeableProposal.canConfirm(proposal)) return child;
-    final label = proposal.merchantName ?? proposal.bankName ?? 'مصروف';
+    final label =
+        proposal.merchantName ?? proposal.bankName ?? context.l10n.txExpense;
     return LongPressDraggable<PetMeal>(
       data: PetMeal(label: label, log: onConfirm),
       onDragStarted: () => unawaited(HapticFeedback.mediumImpact()),
@@ -343,13 +344,13 @@ class SwipeableProposal extends StatelessWidget {
         );
 
     final confirmHint = hint(
-      'تأكيد',
+      context.l10n.commonConfirm,
       ZadIcons.selected,
       ZadColors.green600,
       Alignment.centerLeft,
     );
     final postponeHint = hint(
-      'أجّل ٤ ساعات',
+      context.l10n.proposalPostpone4h,
       Icons.schedule,
       ZadColors.slate,
       Alignment.centerRight,
@@ -420,11 +421,11 @@ class ProposalCard extends ConsumerWidget {
     final source = proposal.merchantName ?? proposal.bankName;
     final needsKind = proposal.status == ProposalStatus.needsClassification;
     final direction = needsKind
-        ? 'حدد الاتجاه'
+        ? context.l10n.proposalPickDirection
         : switch (proposal.txnKind) {
-            'income' => 'دخل متوقع',
-            'transfer' => 'تحويل متوقع',
-            _ => 'مصروف متوقع',
+            'income' => context.l10n.proposalIncomeExpected,
+            'transfer' => context.l10n.proposalTransferExpected,
+            _ => context.l10n.proposalExpenseExpected,
           };
     // Compose `Surface(color = White, tonalElevation = 1.dp)`: tinted only
     // where White is the scheme's surface — the light theme.
@@ -504,7 +505,7 @@ class ProposalCard extends ConsumerWidget {
             if (source != null && source.trim().isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
               Text(
-                'المصدر: $source',
+                context.l10n.proposalSource(source),
                 style: ZadType.bodySmall.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -512,7 +513,7 @@ class ProposalCard extends ConsumerWidget {
             ],
             const SizedBox(height: 8),
             Text(
-              'لن يتغير الرصيد قبل قرارك.',
+              context.l10n.proposalBalanceUnchanged,
               style: ZadType.bodySmall.copyWith(color: scheme.onSurfaceVariant),
             ),
             if (failed) ...<Widget>[
@@ -522,7 +523,7 @@ class ProposalCard extends ConsumerWidget {
                   Icon(Icons.error_outline, size: 16, color: scheme.error),
                   const SizedBox(width: 6),
                   Text(
-                    'تعذر تنفيذ القرار. حاول مرة أخرى.',
+                    context.l10n.proposalDecideFailed,
                     style: ZadType.labelSmall.copyWith(color: scheme.error),
                   ),
                 ],
@@ -530,24 +531,26 @@ class ProposalCard extends ConsumerWidget {
             ],
             const SizedBox(height: 8),
             if (busy)
-              const SizedBox(
+              SizedBox(
                 height: 40,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    SizedBox.square(
+                    const SizedBox.square(
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                    SizedBox(width: 8),
-                    Text('جارٍ تنفيذ القرار…', style: ZadType.labelMedium),
+                    const SizedBox(width: 8),
+                    Text(
+                      context.l10n.proposalDeciding,
+                      style: ZadType.labelMedium,
+                    ),
                   ],
                 ),
               )
             else if (proposal.asksDuplicateQuestion) ...<Widget>[
               Text(
-                'توجد عملية أخرى بنفس المبلغ في نفس الوقت تقريبًا. هل هذه '
-                'نفس المعاملة؟',
+                context.l10n.proposalDuplicateQuestion,
                 style: ZadType.bodyMedium.copyWith(
                   fontWeight: FontWeight.w600,
                   color: scheme.onSurface,
@@ -559,14 +562,14 @@ class ProposalCard extends ConsumerWidget {
                   Expanded(
                     child: FilledButton(
                       onPressed: () => decide(ProposalDecision.duplicate),
-                      child: const Text('نفس المعاملة'),
+                      child: Text(context.l10n.proposalSameTransaction),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => decide(ProposalDecision.separate),
-                      child: const Text('عملية أخرى'),
+                      child: Text(context.l10n.proposalSeparateTransaction),
                     ),
                   ),
                 ],
@@ -576,7 +579,7 @@ class ProposalCard extends ConsumerWidget {
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => decide(ProposalDecision.reject),
-                child: const Text('رفض'),
+                child: Text(context.l10n.familyJoinReqReject),
               ),
             ] else ...<Widget>[
               Row(
@@ -584,21 +587,21 @@ class ProposalCard extends ConsumerWidget {
                   Expanded(
                     child: FilledButton(
                       onPressed: () => decide(ProposalDecision.confirm),
-                      child: const Text('تأكيد'),
+                      child: Text(context.l10n.commonConfirm),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => decide(ProposalDecision.reject),
-                      child: const Text('رفض'),
+                      child: Text(context.l10n.familyJoinReqReject),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
-                'الاتجاه غير صحيح؟',
+                context.l10n.proposalDirectionWrong,
                 style: ZadType.labelSmall.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -626,9 +629,13 @@ class _DirectionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final choices = <(String, String, ProposalDecision)>[
-      ('expense', 'مصروف', ProposalDecision.expense),
-      ('income', 'دخل', ProposalDecision.income),
-      ('transfer', 'تحويل', ProposalDecision.transfer),
+      ('expense', context.l10n.txExpense, ProposalDecision.expense),
+      ('income', context.l10n.txIncome, ProposalDecision.income),
+      (
+        'transfer',
+        context.l10n.proposalKindTransfer,
+        ProposalDecision.transfer,
+      ),
     ].where((c) => c.$1 != currentKind).toList();
     return Row(
       children: <Widget>[
@@ -678,10 +685,12 @@ class _Empty extends StatelessWidget {
         size: 64,
       ),
       icon: hasError ? ZadIcons.failed : ZadIcons.synced,
-      title: hasError ? 'مقدرتش أجيب الطلبات' : 'مفيش حاجة مستنية منك',
+      title: hasError
+          ? context.l10n.proposalLoadFailed
+          : context.l10n.proposalNothingWaiting,
       message: hasError
-          ? 'اسحب الشاشة لتحت عشان نحاول تاني.'
-          : 'أول ما توصل رسالة بنك محتاجة تأكيدك، هتلاقيها هنا.',
+          ? context.l10n.txPullToRetry
+          : context.l10n.proposalBankWaitingHint,
       tone: hasError ? ZadEmptyTone.problem : ZadEmptyTone.calm,
     );
   }

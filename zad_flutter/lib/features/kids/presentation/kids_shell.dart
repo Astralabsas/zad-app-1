@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/kids/presentation/kids_home.dart';
 import 'package:zad/features/kids/presentation/pin_prompt_dialog.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
@@ -48,19 +49,19 @@ class _KidsShellState extends ConsumerState<KidsShell> {
       titleSpacing: 20,
       title: Row(
         children: <Widget>[
-          const Text(
-            'زاد',
-            style: TextStyle(
+          Text(
+            context.l10n.appTitle,
+            style: const TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.w700,
               color: ZadColors.green700,
             ),
           ),
           const SizedBox(width: 8),
-          const _Pill(label: 'وضع الأطفال', fontSize: 11),
+          _Pill(label: context.l10n.drawerKidsMode, fontSize: 11),
           const Spacer(),
           _Pill(
-            label: 'الوضع الكامل',
+            label: context.l10n.drawerFullMode,
             fontSize: 11.5,
             onTap: () => unawaited(unlockKidsMode(context, ref)),
           ),
@@ -79,9 +80,15 @@ class _KidsShellState extends ConsumerState<KidsShell> {
       onDestinationSelected: (i) => setState(() => _index = i),
       backgroundColor: ZadColors.surface,
       indicatorColor: _kidsPrimary.withValues(alpha: 0.12),
-      destinations: const <NavigationDestination>[
-        NavigationDestination(icon: Icon(ZadIcons.home), label: 'الرئيسية'),
-        NavigationDestination(icon: Icon(ZadIcons.family), label: 'العائلة'),
+      destinations: <NavigationDestination>[
+        NavigationDestination(
+          icon: const Icon(ZadIcons.home),
+          label: context.l10n.navHome,
+        ),
+        NavigationDestination(
+          icon: const Icon(ZadIcons.family),
+          label: context.l10n.navFamily,
+        ),
       ],
     ),
   );
