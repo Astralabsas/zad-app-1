@@ -1,5 +1,5 @@
 import React from 'react';
-import {registerRoot,Composition,AbsoluteFill,Sequence,Html5Audio as Audio,staticFile,useCurrentFrame,useVideoConfig,interpolate} from 'remotion';
+import {registerRoot,Composition,AbsoluteFill,Img,Sequence,Html5Audio as Audio,staticFile,useCurrentFrame,useVideoConfig,interpolate} from 'remotion';
 import {Grain,Border,cl} from './kit';
 import * as S from './scenes';
 import * as N from './film';
@@ -26,10 +26,10 @@ const Video=()=>{const f0=by.father.from,r0=abs('reveal','زادو'),duck=(b)=>(
  return <AbsoluteFill style={{background:'#071c15'}}><style>{`@font-face{font-family:Alex;src:url(${staticFile('f/alex.ttf')});font-weight:100 900}@font-face{font-family:Rakkas;src:url(${staticFile('f/rakkas.ttf')})}`}</style>
  {TL.map(l=>{const X=l.id==='sting'?N.Sting2:K[l.id],a=F(l.from),z=F(l.from+l.d);return <Sequence key={l.id} name={l.id} from={a} durationInFrames={z-a}><X at={l.at} d={l.d}/>{l.words?<Audio src={staticFile(`v/${l.id}.wav`)}/>:null}</Sequence>})}
  {CUTS.map(([id,col])=><Sequence key={id} name={'tear '+id} from={F(by[id].from)-6} durationInFrames={12}><S.Tear c={col}/><Audio src={staticFile('s/paper.wav')} volume={.5}/></Sequence>)}
- <Sequence durationInFrames={F(by.sting.from)}><N.Bug/></Sequence><Border/><Captions/>
+ <Sequence durationInFrames={F(by.sting.from)}><N.Bug/></Sequence><Img src={staticFile('i/border.png')} style={{position:'absolute'}}/><Captions/>
  <Sequence durationInFrames={F(f0)}><Audio src={staticFile('s/m_case.wav')} volume={duck(.2)}/></Sequence>
  <Sequence from={F(r0-1.8)} durationInFrames={F(1.8)}><Audio src={staticFile('s/riser.wav')} volume={.45}/></Sequence>
  <Sequence from={F(r0)}><Audio src={staticFile('s/m_warm.wav')} volume={(f)=>duck(.2)(f+F(r0))*interpolate(f,[TOTAL-F(r0)-20,TOTAL-F(r0)],[1,0],cl)}/></Sequence>
  {SFX.map(([n,id,w,k,v,o=0],j)=><Sequence key={j} name={n} from={F(abs(id,w,k)+o)}><Audio src={staticFile(`s/${n}.wav`)} volume={v*.75}/></Sequence>)}
  </AbsoluteFill>};
-registerRoot(()=><Composition id="salary" component={Video} width={1080} height={1920} fps={FPS} durationInFrames={TOTAL}/>);
+registerRoot(()=><><Composition id="salary" component={Video} width={1080} height={1920} fps={FPS} durationInFrames={TOTAL}/><Composition id="border" component={Border} width={1080} height={1920} fps={FPS} durationInFrames={1}/></>);
