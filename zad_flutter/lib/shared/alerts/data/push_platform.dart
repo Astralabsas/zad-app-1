@@ -162,6 +162,7 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
     ),
     _familyChatChannel(l),
     _sosChannel(l),
+    _placeChannel(l),
   ]) {
     await android?.createNotificationChannel(channel);
   }
@@ -186,6 +187,19 @@ AndroidNotificationChannel _sosChannel(ZadL10n l) => AndroidNotificationChannel(
   ),
   audioAttributesUsage: AudioAttributesUsage.alarm,
 );
+
+// The short notification tone, once, on the alarm stream.
+AndroidNotificationChannel _placeChannel(ZadL10n l) =>
+    AndroidNotificationChannel(
+      kPlaceChannelId,
+      l.pushPlaceChannelName,
+      description: l.pushPlaceChannelDescription,
+      importance: Importance.high,
+      sound: const UriAndroidNotificationSound(
+        'content://settings/system/notification_sound',
+      ),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+    );
 
 /// A trial's two buttons for its stage.
 List<AndroidNotificationAction> _habitActions(HabitTrialStage stage) {
@@ -265,6 +279,7 @@ Future<void> _showLocal(PushAlert alert) async {
   final channel = switch (alert.channelId) {
     kFamilyChatChannelId => _familyChatChannel(_strings()),
     kSosChannelId => _sosChannel(_strings()),
+    kPlaceChannelId => _placeChannel(_strings()),
     _ => null,
   };
   final sos = alert.channelId == kSosChannelId;

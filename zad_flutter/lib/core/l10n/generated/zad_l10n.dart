@@ -36380,6 +36380,18 @@ abstract class ZadL10n {
   /// **'رسايل العيلة'**
   String get pushFamilyChatChannelDescription;
 
+  /// No description provided for @pushPlaceChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات الأماكن'**
+  String get pushPlaceChannelName;
+
+  /// No description provided for @pushPlaceChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه مسموع لما توصل مكان عليه تذكير'**
+  String get pushPlaceChannelDescription;
+
   /// No description provided for @pushSosChannelName.
   ///
   /// In ar, this message translates to:

@@ -7315,6 +7315,8 @@
   "pushQuietChannelDescription": "Uyku saatlerinde Zad uyarıları, sessiz",
   "pushFamilyChatChannelName": "Aile sohbeti",
   "pushFamilyChatChannelDescription": "Aileden gelen mesajlar",
+  "pushPlaceChannelName": "Konum hatırlatıcıları",
+  "pushPlaceChannelDescription": "Hatırlatıcısı olan bir yere vardığınızda sesli uyarı",
   "pushSosChannelName": "Acil durum çağrısı",
   "pushSosChannelDescription": "Aileden birinin yardım çağrısı",
   "alarmChannelName": "Zad alarmları"

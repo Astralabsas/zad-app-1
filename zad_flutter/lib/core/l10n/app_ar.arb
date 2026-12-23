@@ -18525,6 +18525,8 @@
   "pushQuietChannelDescription": "تنبيهات زاد وقت النوم، من غير صوت",
   "pushFamilyChatChannelName": "شات العيلة",
   "pushFamilyChatChannelDescription": "رسايل العيلة",
+  "pushPlaceChannelName": "تذكيرات الأماكن",
+  "pushPlaceChannelDescription": "تنبيه مسموع لما توصل مكان عليه تذكير",
   "pushSosChannelName": "نداء الطوارئ",
   "pushSosChannelDescription": "استغاثة من حد في العيلة",
   "alarmChannelName": "منبهات زاد"

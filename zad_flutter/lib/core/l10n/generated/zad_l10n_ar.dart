@@ -21097,6 +21097,12 @@ class ZadL10nAr extends ZadL10n {
   String get pushFamilyChatChannelDescription => 'رسايل العيلة';
 
   @override
+  String get pushPlaceChannelName => 'تذكيرات الأماكن';
+
+  @override
+  String get pushPlaceChannelDescription => 'تنبيه مسموع لما توصل مكان عليه تذكير';
+
+  @override
   String get pushSosChannelName => 'نداء الطوارئ';
 
   @override

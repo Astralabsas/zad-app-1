@@ -9335,6 +9335,8 @@
   "pushQuietChannelDescription": "Zad alerts during sleep hours, without sound",
   "pushFamilyChatChannelName": "Family chat",
   "pushFamilyChatChannelDescription": "Messages from your family",
+  "pushPlaceChannelName": "Place reminders",
+  "pushPlaceChannelDescription": "An audible alert when you reach a place with a reminder",
   "pushSosChannelName": "Emergency call",
   "pushSosChannelDescription": "A cry for help from someone in the family",
   "alarmChannelName": "Zad alarms"

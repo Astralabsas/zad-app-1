@@ -21242,6 +21242,12 @@ class ZadL10nTr extends ZadL10n {
   String get pushFamilyChatChannelDescription => 'Aileden gelen mesajlar';
 
   @override
+  String get pushPlaceChannelName => 'Konum hatırlatıcıları';
+
+  @override
+  String get pushPlaceChannelDescription => 'Hatırlatıcısı olan bir yere vardığınızda sesli uyarı';
+
+  @override
   String get pushSosChannelName => 'Acil durum çağrısı';
 
   @override

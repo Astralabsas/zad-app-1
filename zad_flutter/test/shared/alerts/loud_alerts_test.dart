@@ -65,6 +65,17 @@ void main() {
     );
   });
 
+  test('a place reminder rings once on the alarm stream', () async {
+    final android = await draw(<String, dynamic>{
+      'title': 't',
+      'body': 'b',
+      'moment': 'place_reminder',
+    });
+    expect(android['channelId'], kPlaceChannelId);
+    expect(android['audioAttributesUsage'], AudioAttributesUsage.alarm.value);
+    expect(android['additionalFlags'], isNull);
+  });
+
   test('a chat message stays an ordinary notification', () async {
     final android = await draw(<String, dynamic>{
       'title': 't',
