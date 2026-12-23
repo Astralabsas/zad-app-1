@@ -293,12 +293,13 @@ export function flyerDealsPrompt(
 
 // ── يوتيوب (ZAD_PLAN ٤.١١): فيديو «عروض» المحل بيتقري بجيميناي، والعرض بيدخل zad_deals برابط الفيديو ──
 
-const arabicKey = (text: string) =>
-  text.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
-    .replace(/\s+/g, " ").trim().toLowerCase();
+// «_» مسافة (الهاشتاج «#عروض_FILE_MARKET» فيه اسم المحل)، ونقطة «İ» التركي بتتشال بعد الـtoLowerCase.
+export const arabicKey = (text: string) =>
+  text.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[\s_]+/g, " ").trim().toLowerCase().replace(/\u0307/g, "");
 
 /** فيديو عروض: «عروض»، «خصومات»، «تخفيضات»، «offers» في العنوان. */
-const OFFER_TITLE = /(عروض|عرض|خصومات|خصم|تخفيضات|تخفيض|اوكازيون|كود|كوبون|offers?|deals?|sale|promo|code|coupon|voucher)/i;
+const OFFER_TITLE = /(عروض|عرض|خصومات|خصم|تخفيضات|تخفيض|اوكازيون|كود|كوبون|offers?|deals?|sale|promo|code|coupon|voucher|indirim|İndirim|kampanya|f[ıiI]rsat)/i;
 
 /**
  * الفيديوهات اللي تستاهل تتقري لمحل: عنوانها فيه اسم المحل (اسم البحث، من غير «شركة … ستورز») وكلمة عرض. الأحدث

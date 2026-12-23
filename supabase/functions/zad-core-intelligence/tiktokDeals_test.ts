@@ -1,5 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { tiktokDealHits, tiktokDealsPrompt, tiktokQuery, tiktokVideoUrl , tiktokOfferTerms, withPriceFromPercent } from "./tiktokDeals.ts";
+import { instagramDealPosts } from "./liveDeals.ts";
 
 Deno.test("tiktokQuery: inside tiktok.com, the city when known, else the country", () => {
   assertEquals(tiktokQuery("كارفور", "مصر", ""), "site:tiktok.com عروض كارفور مصر");
@@ -74,4 +75,12 @@ Deno.test("price is computed only from a stated old price and percent", () => {
   ] }) as { deals: Array<{ price: number }> };
   assertEquals(got.deals.map((d) => d.price), [30, 30, 0, 0]);
   assertEquals(withPriceFromPercent(null), null);
+});
+
+Deno.test("store name matches its hashtag form, and Turkish offer words count", () => {
+  const hit = (snippet: string) => ({ title: "v", url: "https://www.tiktok.com/@a/video/7440000000000000000", snippet });
+  assertEquals(tiktokDealHits([hit("#FILE_MARKET İndirim")], "FILE MARKET", "TR").length, 1);
+  assertEquals(tiktokDealHits([hit("BİM KAMPANYA")], "BIM", "TR").length, 1);
+  const post = { caption: "#عروض_FILE_MARKET السعر 40", image_url: null as string | null };
+  assertEquals(instagramDealPosts([post], "FILE MARKET").length, 1);
 });

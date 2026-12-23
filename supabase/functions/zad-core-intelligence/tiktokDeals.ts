@@ -11,17 +11,13 @@
 
 import { PICK_RULE } from "./socialPicks.ts";
 import { deliveryApp } from "../_shared/deliveryApps.ts";
-import { cleanCity, CODES_RULE, type DealHit, namesOtherCountry, searchStoreName } from "./liveDeals.ts";
+import { arabicKey, cleanCity, CODES_RULE, type DealHit, namesOtherCountry, searchStoreName } from "./liveDeals.ts";
 
 /** فيديو تيك توك: الرابط بالشكل ده بالظبط، من غير أي query (tracking). */
 const TIKTOK_VIDEO = /^https:\/\/(?:www\.|m\.)?tiktok\.com\/@([\w.]{2,40})\/video\/(\d{8,25})(?:[/?#].*)?$/;
 
 /** كلمة عرض في العنوان أو الوصف — نفس كلمات فيديوهات يوتيوب. */
-const OFFER_WORDS = /(عروض|عرض|خصومات|خصم|تخفيضات|تخفيض|اوكازيون|أوكازيون|بروموكود|برومو كود|برومو|كود|كوبون|وجبات|وجبة|وجبه|منيو|الجمعة البيضاء|بلاك فرايداي|offers?|deals?|sale|promo|code|coupon|voucher|black friday|white friday)/i;
-
-const arabicKey = (text: string) =>
-  text.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
-    .replace(/\s+/g, " ").trim().toLowerCase();
+const OFFER_WORDS = /(عروض|عرض|خصومات|خصم|تخفيضات|تخفيض|اوكازيون|أوكازيون|بروموكود|برومو كود|برومو|كود|كوبون|وجبات|وجبة|وجبه|منيو|الجمعة البيضاء|بلاك فرايداي|offers?|deals?|sale|promo|code|coupon|voucher|black friday|white friday|indirim|İndirim|kampanya|f[ıiI]rsat)/i;
 
 /** نوع المحل زي zad_deal_seed_stores. */
 export type TiktokStoreKind = "delivery" | "restaurant" | string | null | undefined;
