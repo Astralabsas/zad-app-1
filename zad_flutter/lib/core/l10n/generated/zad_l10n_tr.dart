@@ -19094,4 +19094,1748 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get camPharmacyName => 'Eczane';
+
+  @override
+  String get apptDoneOnce => 'Bu seferki kaydedildi; randevu tekrarlanmaya devam ediyor.';
+
+  @override
+  String apptForWho(String name) {
+    return '$name için';
+  }
+
+  @override
+  String get apptCancelOne => 'Randevuyu iptal et';
+
+  @override
+  String get apptNewTitle => 'Yeni randevu';
+
+  @override
+  String get apptLoadFailedTitle => 'Randevuların şu an yüklenemedi';
+
+  @override
+  String get apptLoadFailedBody => 'Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get apptEmptyTitle => 'Yaklaşan randevu yok';
+
+  @override
+  String get apptEmptyBody => 'Bir randevu ya da iş ekle veya Zad’a sesli söyle; öncesinde sana hatırlatır.';
+
+  @override
+  String get apptZadReminders => 'Zad hatırlatmaları';
+
+  @override
+  String get apptSayTitle => 'Zad’a söyle, kaydedip hatırlatsın';
+
+  @override
+  String get apptSayExample => '“Yarın 5’te bankaya gitmeyi hatırlat” de; öncesinde sesli hatırlatır.';
+
+  @override
+  String get apptMyPlaces => 'Yerlerim: bir yere varınca hatırlatmalar ve gezilerin';
+
+  @override
+  String get apptMoneyDues => 'Ödemelerin (kira, taksit, faturalar)';
+
+  @override
+  String get apptDoneTooltip => 'Tamam';
+
+  @override
+  String apptPastCount(int count) {
+    return 'Geçmiş ($count)';
+  }
+
+  @override
+  String get apptTitleField => 'Randevu';
+
+  @override
+  String get apptPlaceField => 'Yer (isteğe bağlı)';
+
+  @override
+  String get apptForField => 'Kimin için? (senin içinse boş bırak)';
+
+  @override
+  String get apptForHint => 'Anne, baba, Yusuf…';
+
+  @override
+  String get apptRemindBefore => 'Öncesinde hatırlat';
+
+  @override
+  String get apptRemindOnTime => 'Tam vaktinde';
+
+  @override
+  String apptRemindMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get apptTimePassed => 'Bu saat geçti. İleri bir saat seç.';
+
+  @override
+  String get apptErrorInvalid => 'Bir değer kabul edilmedi (başlık 2-160 karakter). Kontrol edip tekrar dene.';
+
+  @override
+  String get apptErrorSession => 'Oturum sona erdi. Çıkıp tekrar giriş yap, sonra randevuyu ekle.';
+
+  @override
+  String get apptErrorGeneric => 'Randevu kaydedilmedi. Tekrar dene.';
+
+  @override
+  String get apptErrorOffline => 'Bağlantı yok, randevu kaydedilmedi. Kontrol edip tekrar dene.';
+
+  @override
+  String get apptGroupToday => 'Bugün';
+
+  @override
+  String get apptGroupTomorrow => 'Yarın';
+
+  @override
+  String get apptGroupWeek => 'Bu hafta';
+
+  @override
+  String get apptGroupLater => 'Daha sonra';
+
+  @override
+  String get apptGroupPast => 'Geçmiş';
+
+  @override
+  String get apptKindWork => 'İş';
+
+  @override
+  String get apptKindErrand => 'Ayak işi';
+
+  @override
+  String get apptKindMedical => 'Doktor ve sağlık';
+
+  @override
+  String get apptKindFamily => 'Aile';
+
+  @override
+  String get apptKindPersonal => 'Kişisel';
+
+  @override
+  String get apptKindOther => 'Diğer';
+
+  @override
+  String get apptRepeatHourly => 'Her saat';
+
+  @override
+  String get apptRepeatDaily => 'Her gün';
+
+  @override
+  String get apptRepeatWeekly => 'Her hafta';
+
+  @override
+  String get apptRepeatMonthly => 'Her ay';
+
+  @override
+  String get apptRepeatOnce => 'Bir kez';
+
+  @override
+  String apptClashTwo(String first, String second) {
+    return '$first ve $second';
+  }
+
+  @override
+  String apptClashWarning(String names) {
+    return 'Aynı saatlerde $names var. Yine de kaydedebilir ya da saati değiştirebilirsin.';
+  }
+
+  @override
+  String get remDoseTitle => 'İlaç saati';
+
+  @override
+  String remDoseBody(String medicine) {
+    return '$medicine dozunun zamanı';
+  }
+
+  @override
+  String get remDoseTaken => 'Aldım';
+
+  @override
+  String get remDoseSnooze => 'Ertele';
+
+  @override
+  String get remChannelTasbih => 'Zad: tesbih hatırlatması';
+
+  @override
+  String get remChannelPet => 'Zad yoldaşı';
+
+  @override
+  String get remChannelSeason => 'Zad: yaklaşan özel günler';
+
+  @override
+  String get remChannelDocument => 'Zad: süresi dolacak belgeler';
+
+  @override
+  String remPetThirsty(String name) {
+    return '$name susadı';
+  }
+
+  @override
+  String remPetHungry(String name) {
+    return '$name acıktı';
+  }
+
+  @override
+  String get remPetThirstyBody => 'Bir bardak suyla yine oynar. Gel su ver.';
+
+  @override
+  String get remPetHungryBody => 'Onu beslemeni bekliyor. Seni özledi.';
+
+  @override
+  String remPetCall1(String name) {
+    return '$name hâlâ seni bekliyor';
+  }
+
+  @override
+  String get remPetCall1Body => 'Sabahtan beri karnı gurulduyor. Tek bir lokma?';
+
+  @override
+  String remPetCall2(String name) {
+    return '$name seni soruyor';
+  }
+
+  @override
+  String get remPetCall2Body => 'Boş kabın yanında oturuyor. Gel besle.';
+
+  @override
+  String remPetCall3(String name) {
+    return '$name üzgün';
+  }
+
+  @override
+  String get remPetCall3Body => 'Bir gündür yemek yemedi. Bitkin, seni bekliyor.';
+
+  @override
+  String remPetCall4(String name) {
+    return '$name seni çok özledi';
+  }
+
+  @override
+  String get remPetCall4Body => 'Sensiz oynamıyor. Bir dakika onu mutlu eder.';
+
+  @override
+  String remPetCall5(String name) {
+    return '$name açlıktan halsiz';
+  }
+
+  @override
+  String get remPetCall5Body => 'İki gündür ne yemek ne su. Hâlâ bekliyor.';
+
+  @override
+  String remPetCall6(String name) {
+    return '$name yapayalnız';
+  }
+
+  @override
+  String get remPetCall6Body => 'Her gün kapıya bakıyor. Gel içini rahatlat.';
+
+  @override
+  String remNap1(String name) {
+    return '$name seni beklerken uyudu';
+  }
+
+  @override
+  String get remNap1Body => 'İki gündür yoksun. Gel uyandır; dönüş hediyesi tohumların hazır.';
+
+  @override
+  String remNap2(String name) {
+    return '$name hâlâ uyuyor';
+  }
+
+  @override
+  String get remNap2Body => 'Tek bir harcama kaydet, mutlu uyansın; serin yeniden başlasın.';
+
+  @override
+  String get remTasbihTitle => 'Tesbih vakti';
+
+  @override
+  String get remTasbihBody => 'Ağacın seni bekliyor. Biraz tesbih çek, büyüsün.';
+
+  @override
+  String get remSeasonRamadan => 'Ramazan';
+
+  @override
+  String get remSeasonFitr => 'Ramazan Bayramı';
+
+  @override
+  String get remSeasonAdha => 'Kurban Bayramı';
+
+  @override
+  String get remSeasonSchool => 'Okula dönüş';
+
+  @override
+  String remSeasonTitle(String name) {
+    return '$name yaklaşıyor';
+  }
+
+  @override
+  String remSeasonBody(String name) {
+    return '$name masraflarına hazırlan. Şimdiden biriktir.';
+  }
+
+  @override
+  String remDocOwned(String title, String holder) {
+    return '$holder: $title';
+  }
+
+  @override
+  String remDocToday(String document) {
+    return '$document bugün sona eriyor';
+  }
+
+  @override
+  String remDocInDays(String document, int days) {
+    return '$document $days gün sonra sona eriyor';
+  }
+
+  @override
+  String get remDocPassportBody => 'Birçok ülke pasaportta 6 ay geçerlilik ister. Seyahat varsa erken yenile.';
+
+  @override
+  String remDocBody(String date) {
+    return 'Son gün $date. Yenilemeye erken başla.';
+  }
+
+  @override
+  String get achFirstStepName => 'İlk adım';
+
+  @override
+  String get achFirstStepDesc => 'İlk fiyatını ekle';
+
+  @override
+  String get achRisingStarName => 'Yükselen yıldız';
+
+  @override
+  String get achRisingStarDesc => '10 fiyat ekle';
+
+  @override
+  String get achMarketAnalystName => 'Piyasa analisti';
+
+  @override
+  String get achMarketAnalystDesc => '50 fiyat ekle';
+
+  @override
+  String get achExpertReporterName => 'Uzman muhabir';
+
+  @override
+  String get achExpertReporterDesc => '100 fiyat ekle';
+
+  @override
+  String get achOnFireName => 'Aralıksız bir hafta';
+
+  @override
+  String get achOnFireDesc => '7 gün üst üste katkı yap';
+
+  @override
+  String get achConsistencyName => 'Sabır ve azim';
+
+  @override
+  String get achConsistencyDesc => 'Toplam 500 puana ulaş';
+
+  @override
+  String get achFirstTransactionName => 'İlk işlem';
+
+  @override
+  String get achFirstTransactionDesc => 'İlk işlemini kaydet';
+
+  @override
+  String get achFirstReceiptName => 'İlk fiş';
+
+  @override
+  String get achFirstReceiptDesc => 'İlk fişinin fotoğrafını çek';
+
+  @override
+  String get achStreak7Name => '7 günlük seri';
+
+  @override
+  String get achStreak7Desc => 'Serini 7 gün koru';
+
+  @override
+  String get achTasbihTreeName => 'Tesbih ağacı';
+
+  @override
+  String get achTasbihTreeDesc => '99 dokunuşluk ilk tesbih ağacını tamamla';
+
+  @override
+  String get achSaved1000Name => 'Bin birikti';
+
+  @override
+  String get achSaved1000Desc => 'Bir hedefte 1000 biriktir';
+
+  @override
+  String get achZadoRun300Name => 'Zado Run';
+
+  @override
+  String get achZadoRun300Desc => 'Zado Run\'da 300 puan topla';
+
+  @override
+  String achProgressContributions(Object done, Object total) {
+    return 'Katkılar: $done/$total';
+  }
+
+  @override
+  String achProgressStreak(Object done, Object total) {
+    return 'Üst üste gün: $done/$total';
+  }
+
+  @override
+  String achProgressPoints(Object done, Object total) {
+    return 'Puan: $done/$total';
+  }
+
+  @override
+  String get supWelcome => 'Merhaba! Zad uygulamasının kullanımıyla ilgili soruları yanıtlıyorum: bir özelliği anlamana ya da teknik bir sorunu çözmene yardım edebilirim. Sorun kişisel verilerinle ilgiliyse (harcamaların, bakiyen, aboneliklerin) \"Zad\'ın Aklı\" sohbetine sor; gerçek hesabını yalnızca o görür.';
+
+  @override
+  String get supFallback => 'Şu anda yanıt veremiyorum. Biraz sonra tekrar dene. Sorun sürerse bu ekrandaki hata kaydını açıp bize gönder; düzeltmek için gereken bilgiler orada.';
+
+  @override
+  String get supContactTeam => 'Destek ekibine yaz';
+
+  @override
+  String get supFormIntro => 'Sorunu ya da şikâyetini yaz. Doğrudan destek ekibine ulaşır ve e-postana yanıt verirler.';
+
+  @override
+  String get supSubject => 'Konu';
+
+  @override
+  String get supSubjectHint => 'Örnek: eczane sayfası boş';
+
+  @override
+  String get supDetails => 'Ayrıntılar';
+
+  @override
+  String get supAttachLog => 'Hata kaydını ekle (daha hızlı çözmemize yardım eder)';
+
+  @override
+  String get supTicketSent => 'Mesajın destek ekibine ulaştı. En kısa sürede e-postana yanıt verecekler.';
+
+  @override
+  String get supMailOpened => 'E-postanı açtık: gönder\'e bas, destek ekibine ulaşsın';
+
+  @override
+  String supMailUs(Object email) {
+    return 'Bize $email adresinden yaz';
+  }
+
+  @override
+  String get supCrashLog => 'Hata kaydı';
+
+  @override
+  String get supShareLogSubject => 'Kaydı paylaş';
+
+  @override
+  String get supClearLog => 'Temizle';
+
+  @override
+  String get supScreenTitle => 'Uygulama yardımı';
+
+  @override
+  String get supScreenEyebrow => 'Genel sorular: hesabına erişimi yok';
+
+  @override
+  String get supInputHint => 'Mesajını buraya yaz...';
+
+  @override
+  String get supPersonBarText => 'Şikâyetin ya da sorunun mu var? Destek ekibine yaz';
+
+  @override
+  String get supTyping => 'Yazıyor...';
+
+  @override
+  String get tgNoApp => 'Bu cihazda Telegram uygulaması ya da tarayıcı yok';
+
+  @override
+  String get tgLinkTitle => 'Telegram\'ı bağla';
+
+  @override
+  String get tgLinkSubtitle => 'Bakiyeni ve işlemlerini Zad botundan gör';
+
+  @override
+  String get tgAlreadyLinked => 'Hesabın zaten Telegram\'a bağlı';
+
+  @override
+  String get tgUnlink => 'Bağlantıyı kaldır';
+
+  @override
+  String get tgCodeFailed => 'Kod oluşturulamadı. Tekrar dene';
+
+  @override
+  String get tgNewCode => 'Yeni kod';
+
+  @override
+  String get tgCodeCopied => 'Kod kopyalandı';
+
+  @override
+  String get tgOpenBot => 'Botu aç, otomatik bağla';
+
+  @override
+  String tgManualStart(Object command) {
+    return 'Düğme çalışmadı mı? Bota şunu gönder: $command';
+  }
+
+  @override
+  String get tgCodeValid => 'Kod yalnızca 10 dakika geçerli. Kopyalamak için dokun';
+
+  @override
+  String get tgLinked => 'Telegram\'a bağlı';
+
+  @override
+  String get tgBenefitVoice => 'Önemli şeyler için Zad\'ın sesiyle sesli uyarı gönderir: kaçırılan ilaç, yaklaşan randevu, tehlikedeki bütçe';
+
+  @override
+  String get tgBenefitBank => 'Her banka hareketini bakiyene işlenmeden önce seninle doğrular';
+
+  @override
+  String get tgBenefitShortages => 'Eksikleri ve yaklaşan faturaları hatırlatır';
+
+  @override
+  String get tgBenefitSummary => 'Ev özetini ve harcama tahminini gönderir';
+
+  @override
+  String get tgBenefitOneMessage => 'Harcamanı tek mesajla kaydet';
+
+  @override
+  String get tgPromptTitle => 'Zad seninle Telegram\'da konuşsun';
+
+  @override
+  String get tgPromptBody => 'Zad\'ın bir Telegram botu var; uyarılar ve takip oradan gelir. Telegram yoksa indir ve bir kez bağla: uygulama kapalıyken bile Zad önemli olanı sana ulaştırır.';
+
+  @override
+  String get tgWithoutLink => 'Bağlamazsan raporlar ve sesli uyarılar uygulama dışında sana ulaşmaz; Zad deneyimi eksik kalır.';
+
+  @override
+  String get tgBannerTitle => 'Telegram botunu bağla (tam deneyim için gerekli)';
+
+  @override
+  String get tgBannerBody => 'Zad uyarıları ve takibi bir Telegram botundan gönderir. Almak için Telegram\'ı indirip hesabını bağla.';
+
+  @override
+  String get tgStartBot => 'Botu şimdi başlat';
+
+  @override
+  String get tgCardBody => 'Harcama kaydet, Zad\'a sor, uyarıları al. Hesabını bağla';
+
+  @override
+  String get plcPharmacy => 'Eczane';
+
+  @override
+  String get plcSupermarket => 'Süpermarket';
+
+  @override
+  String get plcMall => 'AVM';
+
+  @override
+  String get plcAnyShop => 'Herhangi bir dükkân';
+
+  @override
+  String get plcSessionExpired => 'Oturumun süresi doldu. Çıkış yapıp tekrar gir, sonra hatırlatmayı kaydet.';
+
+  @override
+  String get plcSaveOffline => 'İnternet yok, hatırlatma kaydedilmedi. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get plcSaveFailed => 'Hatırlatma kaydedilemedi. Tekrar dene.';
+
+  @override
+  String get plcStillLearning => 'Hâlâ öğreniyorum. Birkaç çıkıştan sonra sık gittiğin dükkânları öğrenip gitmeden önce eksikleri hatırlatacağım.';
+
+  @override
+  String get plcAddReminder => 'Yer hatırlatması';
+
+  @override
+  String get plcLearnedTitle => 'Çıkışlarından öğrendiklerim';
+
+  @override
+  String get plcLearning => 'Çıkışlarına bakıyoruz…';
+
+  @override
+  String get plcOutingsTitle => 'Çıkışların';
+
+  @override
+  String plcAwayHours(Object hours, Object minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String plcAwayMinutes(Object minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String plcAway(Object time) {
+    return 'Dışarıda $time';
+  }
+
+  @override
+  String get plcNoSpend => 'Harcama yok';
+
+  @override
+  String get plcNoOutings => 'Kayıtlı çıkış yok';
+
+  @override
+  String get plcForgetOuting => 'Bu çıkışı sil';
+
+  @override
+  String get plcArriveTitle => 'Bir yere vardığında';
+
+  @override
+  String get plcArriveEmpty => 'Zad\'a \"Eczaneye gidince Panadol almamı hatırlat\" de; vardığında sesli söyler.';
+
+  @override
+  String get plcCancelReminder => 'Hatırlatmayı iptal et';
+
+  @override
+  String get plcWhat => 'Neyi hatırlatayım?';
+
+  @override
+  String nbyMetres(Object metres) {
+    return '$metres m';
+  }
+
+  @override
+  String nbyKilometres(Object km) {
+    return '$km km';
+  }
+
+  @override
+  String get nbyBlockedTitle => 'Zad için konum kapalı';
+
+  @override
+  String get nbyBlockedBody => 'Çevrendeki dükkânları görmek için ayarlardan aç.';
+
+  @override
+  String get nbyServiceOffTitle => 'Telefonunda konum kapalı';
+
+  @override
+  String get nbyServiceOffBody => 'Aç, sonra \"Konumumu bul\"a dokun.';
+
+  @override
+  String get nbyOpenLocationSettings => 'Konum ayarlarını aç';
+
+  @override
+  String get nbyStartTitle => 'Çevrende ne var, bakalım mı?';
+
+  @override
+  String get nbyStartBody => '\"Konumumu bul\"a dokun. Yalnızca dokunduğunda bir kez alırız, seni takip etmeyiz.';
+
+  @override
+  String get nbyNoFix => 'Konumunu bulamadım. Dışarıda ya da pencere kenarında tekrar dene.';
+
+  @override
+  String get nbyStale => 'Dükkânları alamadım. Elimdeki son liste bu.';
+
+  @override
+  String get nbySupermarkets => 'Süpermarketler';
+
+  @override
+  String nbyOnList(Object items) {
+    return 'Listende: $items';
+  }
+
+  @override
+  String get nbyPharmacies => 'Eczaneler';
+
+  @override
+  String nbyRunningOut(Object items) {
+    return 'Bitmek üzere: $items';
+  }
+
+  @override
+  String get nbyDisclaimer => 'Mesafeler açık haritalardan. Fiyat ya da kampanya içermez.';
+
+  @override
+  String get nbyLocating => 'Konumun bulunuyor…';
+
+  @override
+  String get nbyLocate => 'Konumumu bul';
+
+  @override
+  String get nbyRelocate => 'Konumumu güncelle';
+
+  @override
+  String nbyNoneInRange(Object distance) {
+    return '$distance içinde bir şey yok. Mesafeyi büyüt.';
+  }
+
+  @override
+  String get faqBank => 'Zad\'ın banka mesajlarını okuyabilmesi için: ana sayfada \"Banka bildirimlerini okumayı aç\"a dokun ve adımları izle. Anahtar griyse ya da \"Kısıtlanmış ayar\" çıkarsa: \"Uygulama bilgisi\" → üstteki ⋮ → \"Kısıtlanmış ayarlara izin ver\", sonra izni tekrar aç. Xiaomi ve Oppo\'da durmaması için pili \"Kısıtlama yok\" yap.';
+
+  @override
+  String get faqAllowance => '\"Aile\" → \"Çocuk harçlıkları\" altında her çocuğu ve bakiyesini görürsün. \"Harçlık gönder\" bakiyeyi hemen artırır. Çocuk \"harçlık\" isteyebilir (onaylarsan eklenir) ya da \"bir şey al\" isteyebilir (onaylarsan ve bakiyesi yeterse düşülür).';
+
+  @override
+  String get faqReceipt => 'Fişi kamera düğmesiyle çek. Zad tutarı, kalemleri ve fiş tarihini okur ve o güne kaydeder. Kaydetmeden önce tutarı ve kategoriyi kontrol et; kalemleri aynı adımda kilere ekleyebilirsin.';
+
+  @override
+  String get faqCountry => 'Ülke ve para birimi kayıt sırasında belirlenir. Değiştirmek için: \"Hesabım\" → \"Ayarlar\" → pazar. Saat dilimi ve hatırlatma saatleri hesabın ülkesine göre işler.';
+
+  @override
+  String get faqVoice => 'Sohbette mikrofona dokunup konuş; Zad sesli yanıt verir. Yanıt gecikirse ya da ses gelmezse bağlantını kontrol edip tekrar dene. Yazılı yanıt sohbette görünür kalır.';
+
+  @override
+  String get faqAppointments => 'Randevular \"Randevularım\" → \"Yeni randevu\" altında; ya da sohbette Zad\'a \"Perşembe saat 5\'te doktoru hatırlat\" de. İlaçlar \"Aile eczanesi\"nde; her ilacın aileden kime ait olduğunu seçebilirsin.';
+
+  @override
+  String get faqFamily => '\"Aile\" altında yeni aile oluşturup kodu yakınlarına gönder ya da \"Katıl\"a dokunup sana gelen kodu yaz. Rolleri ve ödülleri yalnızca yönetici değiştirebilir.';
+
+  @override
+  String get faqPassword => 'Giriş ekranında \"Şifreni mi unuttun?\"a dokunup e-postanı yaz; değiştirmen için bir bağlantı gelir.';
+
+  @override
+  String get faqDeleteAccount => 'Hesabını \"Hesabım\" → \"Hesabı sil\" ile silebilirsin. Hesap ve verilerin 14 gün sonra kalıcı olarak silinir; daha önce giriş yaparsan geri alabilirsin.';
+
+  @override
+  String get kagBrandXiaomi => 'Xiaomi / Redmi / POCO';
+
+  @override
+  String get kagStepsXiaomi => 'Ayarlar → Uygulamalar → Zad → \"Otomatik başlatma\" açık, \"Pil tasarrufu\" → \"Kısıtlama yok\".';
+
+  @override
+  String get kagBrandOppo => 'Oppo / Realme / OnePlus';
+
+  @override
+  String get kagStepsOppo => 'Ayarlar → Pil → Zad → \"Arka plan etkinliğine izin ver\" ve \"Otomatik başlatma\" açık.';
+
+  @override
+  String get kagBrandVivo => 'Vivo';
+
+  @override
+  String get kagStepsVivo => 'Ayarlar → Pil → \"Arka planda yüksek güç tüketimi\" → Zad ve \"Otomatik başlatma\" açık.';
+
+  @override
+  String get kagBrandHuawei => 'Huawei / Honor';
+
+  @override
+  String get kagStepsHuawei => 'Ayarlar → Pil → Uygulama başlatma → Zad → \"Elle yönet\" ve üç seçeneği de aç.';
+
+  @override
+  String get kagBrandSamsung => 'Samsung';
+
+  @override
+  String get kagStepsSamsung => 'Ayarlar → Uygulamalar → Zad → Pil → \"Kısıtlanmamış\" seç ve \"Uyuyan uygulamalar\"dan çıkar.';
+
+  @override
+  String get kagBrandOther => 'Diğer telefonlar';
+
+  @override
+  String get kagStepsOther => 'Uygulama bilgisi → Pil → \"Kısıtlama yok\".';
+
+  @override
+  String get kagTitleOk => 'Pil tasarrufu Zad\'ı kapatmayacak';
+
+  @override
+  String get kagTitle => 'Zad arka planda uyanık kalsın';
+
+  @override
+  String get kagBodyOk => 'Telefonun Xiaomi, Oppo, Realme ya da Vivo ise \"Otomatik başlatma\"nın da açık olduğunu kontrol et.';
+
+  @override
+  String get kagBody => 'Birçok telefon pil tasarrufu için uygulamaları kapatır; sokak uyarıları, hatırlatmalar ve banka okuma durur. Ayarlardan tek bir adım bunu çözer.';
+
+  @override
+  String get kagHideSteps => 'Adımları gizle';
+
+  @override
+  String get kagShowSteps => 'Telefonum için adımlar';
+
+  @override
+  String get kagOpenSettings => 'Zad ayarlarını aç';
+
+  @override
+  String get salOnHome => 'Açık. Zad evini biliyor ve dükkânlarda hatırlatacak.';
+
+  @override
+  String get salOnLearning => 'Açık. Zad evinin yerini iki gecede öğrenir.';
+
+  @override
+  String get salNeedsAlways => 'Uygulama kapalıyken çalışması için \"Her zaman izin ver\" gerekiyor';
+
+  @override
+  String get salNeedsLocation => 'Telefonunda konum kapalı ya da reddedilmiş';
+
+  @override
+  String get salNoFix => 'Şu anda konumunu bulamadık. Dışarıda tekrar dene.';
+
+  @override
+  String get salFailed => 'Android dükkânları kaydetmeyi reddetti. Tekrar dene.';
+
+  @override
+  String get salOff => 'Market ya da eczanenin yanından geçerken Zad eksiklerini hatırlatır';
+
+  @override
+  String get salSection => 'Dışarıdayken';
+
+  @override
+  String get salSwitch => 'Dükkân yakınında uyarılar';
+
+  @override
+  String get salWhyTitle => 'Zad sokakta yanında';
+
+  @override
+  String get salWhyShops => 'Market ya da eczanenin yanından mı geçiyorsun? Zad evde eksik olanları ve bitmek üzere olan ilaçları söyler.';
+
+  @override
+  String get salWhyHome => 'Bir çıkıştan eve mi döndün? Ne kadarı nerede harcadığını söyler. Evinin konumu telefonunda kalır; sunucu yalnızca çıkış ve dönüş saatini bilir.';
+
+  @override
+  String get salWhyBattery => 'Dükkânları sürekli açık bir GPS değil Android izler; pil etkilenmez. İstediğin zaman buradan kapatabilirsin.';
+
+  @override
+  String get salWhyNext => 'Sonraki adımda \"Her zaman izin ver\"i seç.';
+
+  @override
+  String get salContinue => 'Devam et';
+
+  @override
+  String get occNewYearTitle => 'Mutlu yıllar!';
+
+  @override
+  String occNewYearAsk(int year) {
+    return 'Zad $year para hedeflerini tek dokunuşla hazırlasın mı?';
+  }
+
+  @override
+  String occNewYearAskGulf(int year) {
+    return 'Zad $year para hedeflerini tek dokunuşla hazırlasın mı?';
+  }
+
+  @override
+  String get occNewYearAction => 'Hazırla';
+
+  @override
+  String occNewYearPrompt(int year) {
+    return '$year para hedeflerimi gerçek rakam ve harcamalarımdan hazırla; onaylayacağım hedefler öner.';
+  }
+
+  @override
+  String get occRamadanTitle => 'Ramazan mübarek';
+
+  @override
+  String get occRamadanAsk => 'Evde eksik olanlardan bir Ramazan alışveriş listesi hazırlayayım mı?';
+
+  @override
+  String get occRamadanAskGulf => 'Evde eksik olanlardan bir Ramazan alışveriş listesi hazırlayayım mı?';
+
+  @override
+  String get occRamadanAction => 'Listeyi hazırla';
+
+  @override
+  String get occRamadanPrompt => 'Evde gerçekten eksik olanlardan Ramazan listesi hazırla ve bütçe içinde alışveriş listesine ekle.';
+
+  @override
+  String get occFitrTitle => 'Ramazan Bayramın kutlu olsun!';
+
+  @override
+  String get occFitrAsk => 'Eldeki paradan bayram bütçesi (harçlık, giysi, davet) yapayım mı?';
+
+  @override
+  String get occFitrAskGulf => 'Eldeki paradan bayram bütçesi (harçlık, giysi, davet) yapayım mı?';
+
+  @override
+  String get occEidAction => 'Yap';
+
+  @override
+  String get occFitrPrompt => 'Ramazan Bayramı bütçesi yap: harçlık, giysi ve davetler, eldekinden, bütçeyi aşmadan.';
+
+  @override
+  String get occAdhaTitle => 'Kurban Bayramın kutlu olsun!';
+
+  @override
+  String get occAdhaAsk => 'Eldeki paradan bayram bütçesi yapayım mı?';
+
+  @override
+  String get occAdhaAskGulf => 'Eldeki paradan bayram bütçesi yapayım mı?';
+
+  @override
+  String get occAdhaPrompt => 'Eldekinden Kurban Bayramı bütçesi yap: harçlık, davetler ve kesersek kurban.';
+
+  @override
+  String get occHijriTitle => 'Hicri yılın kutlu olsun';
+
+  @override
+  String get occHijriAsk => 'Hedeflerini gözden geçirip gidişatına bakalım mı?';
+
+  @override
+  String get occHijriAskGulf => 'Hedeflerini gözden geçirip gidişatına bakalım mı?';
+
+  @override
+  String get occHijriAction => 'Gözden geçir';
+
+  @override
+  String get occHijriPrompt => 'Hedeflerimi gözden geçir, her birinin durumunu söyle ve geride kalanlar için küçük bir adım öner.';
+
+  @override
+  String get occMotherTitle => 'Anneler Günü kutlu olsun';
+
+  @override
+  String get occMotherAsk => 'Bütçe içinde bir Anneler Günü hediyesi önereyim mi?';
+
+  @override
+  String get occMotherAskGulf => 'Bütçe içinde bir Anneler Günü hediyesi önereyim mi?';
+
+  @override
+  String get occSuggestAction => 'Öner';
+
+  @override
+  String get occMotherPrompt => 'Bütçem içinde bir Anneler Günü hediyesi öner.';
+
+  @override
+  String get occOwnAnnivTitle => 'Yıl dönümünüz kutlu olsun';
+
+  @override
+  String get occOwnAnnivAsk => 'Bu akşam için bütçe içinde bir gezme önereyim mi?';
+
+  @override
+  String get occOwnAnnivAskGulf => 'Bu akşam için bütçe içinde bir gezme önereyim mi?';
+
+  @override
+  String get occOwnAnnivPrompt => 'Bugün evlilik yıl dönümümüz. Bütçem içinde bu akşam için bir gezme öner.';
+
+  @override
+  String get occOwnAnnivSoonTitle => 'Yıl dönümünüze 3 gün kaldı';
+
+  @override
+  String get occOwnAnnivSoonAsk => 'Bütçe içinde bir hediye ya da gezme önereyim mi?';
+
+  @override
+  String get occOwnAnnivSoonAskGulf => 'Bütçe içinde bir hediye ya da gezme önereyim mi?';
+
+  @override
+  String occOwnAnnivSoonPrompt(String date) {
+    return 'Yıl dönümümüz $date. Bütçem içinde bir hediye ya da gezme öner.';
+  }
+
+  @override
+  String occBirthdayOf(String name) {
+    return '$name doğum günü';
+  }
+
+  @override
+  String occAnniversaryOf(String name) {
+    return '$name evlilik yıl dönümü';
+  }
+
+  @override
+  String occTodayTitle(String what) {
+    return 'Bugün: $what';
+  }
+
+  @override
+  String get occTodayAsk => 'Gönderebileceğin bir tebrik mesajı yazayım mı?';
+
+  @override
+  String get occTodayAskGulf => 'Gönderebileceğin bir tebrik mesajı yazayım mı?';
+
+  @override
+  String get occTodayAction => 'Yaz';
+
+  @override
+  String occTodayPrompt(String what) {
+    return 'Bugün $what. Göndereceğim kısa, sıcak bir tebrik yaz.';
+  }
+
+  @override
+  String occSoonTitle(String what) {
+    return '$what: 3 gün kaldı';
+  }
+
+  @override
+  String get occSoonAsk => 'Bütçe içinde bir hediye önerip parasını ayırayım mı?';
+
+  @override
+  String get occSoonAskGulf => 'Bütçe içinde bir hediye önerip parasını ayırayım mı?';
+
+  @override
+  String get occSoonAction => 'Hediye öner';
+
+  @override
+  String occSoonPrompt(String what, String date) {
+    return '$what $date tarihinde. Bütçem içinde iki hediye fikri öner; onaylarsam parasını o güne kadar hedef olarak ayır.';
+  }
+
+  @override
+  String get briefToday => 'bugün';
+
+  @override
+  String get briefTomorrow => 'yarın';
+
+  @override
+  String get briefAfterTomorrow => 'öbür gün';
+
+  @override
+  String briefInDays(int days) {
+    return '$days gün sonra';
+  }
+
+  @override
+  String briefDoseTitle(String name) {
+    return '$name dozu zamanı';
+  }
+
+  @override
+  String briefDoseDetail(String time) {
+    return 'Saati $time. Alınca “Aldım”a dokun.';
+  }
+
+  @override
+  String briefMissedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kaçan $count doz',
+      one: 'Kaçan bir doz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get briefMissedDetail => 'Eczaneyi açıp alınanları kaydet';
+
+  @override
+  String briefOverspentTitle(String amount) {
+    return 'Eldekinden $amount fazla harcadın';
+  }
+
+  @override
+  String get briefOverspentDetail => 'Param’a bak. Zad nereden kısacağını önerebilir.';
+
+  @override
+  String briefInstalment(String name, String when) {
+    return '$name taksidi $when';
+  }
+
+  @override
+  String briefRenewal(String name, String when) {
+    return '$name $when';
+  }
+
+  @override
+  String get briefListComma => ', ';
+
+  @override
+  String briefMore(int count) {
+    return ' ve $count tane daha';
+  }
+
+  @override
+  String briefShortTitle(String names) {
+    return 'Eksiğin: $names';
+  }
+
+  @override
+  String get briefShortDetail => 'Evim’i açıp alışveriş listesine ekle';
+
+  @override
+  String briefAbout(String when) {
+    return 'yaklaşık $when';
+  }
+
+  @override
+  String briefRunningTitle(String names) {
+    return 'Yakında bitecek: $names';
+  }
+
+  @override
+  String get briefRunningEstimate => 'Şimdiye kadarki tüketimine göre tahmin. Alışveriş listesine ekleyelim mi?';
+
+  @override
+  String get briefRunningRate => 'Tüketim hızına göre. Alışveriş listesine ekleyelim mi?';
+
+  @override
+  String briefFamilyTitle(String names) {
+    return 'Aile sohbetinden: $names';
+  }
+
+  @override
+  String get briefFamilyNobody => 'Bunların eksik olduğu söylendi. Alışveriş listesine ekleyelim mi?';
+
+  @override
+  String get briefAndJoin => ' ve ';
+
+  @override
+  String briefFamilySaid(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who bunların eksik olduğunu söylediler. Alışveriş listesine ekleyelim mi?',
+      one: '$who bunların eksik olduğunu söyledi. Alışveriş listesine ekleyelim mi?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get closeDayTitle => 'Gününü kapat';
+
+  @override
+  String get closeDayIntro => 'Her cevap gününü kapatır, yoldaşın da akşam yemeğini yer.';
+
+  @override
+  String get closeDayAllGood => 'Hepsi tamam';
+
+  @override
+  String get closeDayCash => 'Nakit harcadım';
+
+  @override
+  String get closeDayMissing => 'Eksik bir şey var';
+
+  @override
+  String get closeDayLinkBank => 'Kendim görebilmem için bankayı bağla';
+
+  @override
+  String get closeDayOffline => 'Bağlantı yok. Geri gelince gününü kapat.';
+
+  @override
+  String get closeDayFailed => 'Gününü şu an kapatamadım. Tekrar dene.';
+
+  @override
+  String get closeDayNothing => 'Bugün hiç harcama görmedim. Nakit harcadın mı?';
+
+  @override
+  String get closeDayUnnamed => 'Harcama';
+
+  @override
+  String closeDayThings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count harcama',
+      one: 'bir harcama',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closeDayAndMore(int count) {
+    return ' ve $count tane daha';
+  }
+
+  @override
+  String closeDaySeen(String things, String listed, String more) {
+    return 'Bugün $things gördüm: $listed$more. Nakit bir şey var mı?';
+  }
+
+  @override
+  String get closeDayAlready => 'Günün zaten kapalı';
+
+  @override
+  String closeDayPoints(int xp) {
+    return ' yoldaşına +$xp puan';
+  }
+
+  @override
+  String get closeDayDinner => ', akşam yemeğini de yedi';
+
+  @override
+  String closeDayDone(String points, String dinner) {
+    return 'Günün kapandı$points$dinner';
+  }
+
+  @override
+  String get questionYes => 'Evet';
+
+  @override
+  String get questionNo => 'Hayır';
+
+  @override
+  String get questionOpenCamera => 'Kamerayı aç';
+
+  @override
+  String get questionSend => 'Gönder';
+
+  @override
+  String get insightsTitle => 'Zad’ın akıllı bakışı';
+
+  @override
+  String get insightsRegion => 'Ülke ve para birimi';
+
+  @override
+  String get insightsWarning => 'Uyarı';
+
+  @override
+  String get insightsInfo => 'Bilgi';
+
+  @override
+  String get insightsNotRelevant => 'Önemli değil';
+
+  @override
+  String get insightsWrongNumber => 'Sayı yanlış';
+
+  @override
+  String get insightsAlreadyKnew => 'Zaten biliyordum';
+
+  @override
+  String localBudgetTitle(String category) {
+    return '$category bütçesi tükenmek üzere';
+  }
+
+  @override
+  String localBudgetBody(String spent, String budget, String category) {
+    return 'Bu ay $category için $budget tutarının $spent kadarını harcadın.';
+  }
+
+  @override
+  String localSubIdleTitle(String name) {
+    return 'Kullanılmayan abonelik: $name';
+  }
+
+  @override
+  String localSubIdleBody(String name, String amount) {
+    return '$name için son zamanlarda hareket yok. İptal edersen yılda $amount tasarruf edebilirsin.';
+  }
+
+  @override
+  String localSubCostlyTitle(String name) {
+    return 'Pahalı abonelik: $name';
+  }
+
+  @override
+  String localSubCostlyBody(String amount) {
+    return 'Bu abonelik sana yılda $amount tutuyor. Devam etmeye değer mi?';
+  }
+
+  @override
+  String get localWelcomeTitle => 'Zad’a hoş geldin';
+
+  @override
+  String get localWelcomeBody => 'Verilerini inceleyip akıllı öneriler verebilmemiz için işlem ya da kiler ürünü ekle.';
+
+  @override
+  String get smartBudgetHead => 'Bütçe uyarısı';
+
+  @override
+  String smartBudgetTitle(int pct) {
+    return 'Bütçe uyarısı — %$pct';
+  }
+
+  @override
+  String smartBudgetBody(String spent, String limit) {
+    return '$limit bütçenin $spent kadarını harcadın. Harcamalarını gözden geçir!';
+  }
+
+  @override
+  String smartRenewTitle(String name) {
+    return '$name yakında yenileniyor!';
+  }
+
+  @override
+  String smartRenewBody(String name, String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün içinde',
+      zero: 'bugün',
+    );
+    return '$name aboneliğin $amount tutarında $_temp0 yenilenecek.';
+  }
+
+  @override
+  String get smartLowTitle => 'Stok azaldı';
+
+  @override
+  String smartLowBody(String items) {
+    return 'Bu ürünler alışveriş listene eklendi: $items';
+  }
+
+  @override
+  String smartCheckTitle(String name) {
+    return '$name bitti mi?';
+  }
+
+  @override
+  String smartCheckBody(String name) {
+    return 'Kullanım hızına göre $name bitmek üzere olmalı. Kileri aç ve miktarı güncelle ki daha iyi öğreneyim.';
+  }
+
+  @override
+  String get pushChannelName => 'Zad uyarıları';
+
+  @override
+  String get pushChannelDescription => 'Zad asistanından zamanında uyarılar';
+
+  @override
+  String get pushListen => 'Zad’ı dinle';
+
+  @override
+  String get pushYesMe => 'Evet, bendim';
+
+  @override
+  String get pushNotMe => 'Ben değildim';
+
+  @override
+  String get sharingTitle => 'Giriş ve çıkışlarını paylaşıyorsun';
+
+  @override
+  String sharingBody(String who, String places) {
+    return '$who şu yerlere giriş ve çıkışını görebilir: $places. Konumun sürekli değil. “Ailem” bölümünden durdurabilirsin.';
+  }
+
+  @override
+  String get sharingSomeone => 'Aileden biri';
+
+  @override
+  String get sharingAnd => ' ve ';
+
+  @override
+  String get sharingChannelName => 'Aileyle yer paylaşımı';
+
+  @override
+  String get sharingChannelDescription => 'Giriş ve çıkış paylaşımı açık olduğu sürece görünür';
+
+  @override
+  String get flqOk => 'Tamam';
+
+  @override
+  String get flqSoon => 'Birazdan oradayım';
+
+  @override
+  String get flqMilk => 'Listeye süt ekle';
+
+  @override
+  String get flqBread => 'Listeye ekmek ekle';
+
+  @override
+  String get flqAllowance => 'Harçlığa ihtiyacım var';
+
+  @override
+  String get flqOrderFood => 'Yemek söyleyelim mi?';
+
+  @override
+  String get flqWellDone => 'Aferin hepinize!';
+
+  @override
+  String get flqThanks => 'Çok teşekkürler';
+
+  @override
+  String get flqBless => 'Allah sizi mutlu etsin';
+
+  @override
+  String get flqTasbih => 'Tesbihe devam!';
+
+  @override
+  String get flLoadFailed => 'Aile verileri alınamadı. Tekrar denemek için aşağı çek.';
+
+  @override
+  String get flMessageFailed => 'Mesaj gönderilemedi. İnternetini kontrol et.';
+
+  @override
+  String get flItemUnclear => 'Lütfen ürünün adını açıkça yaz. Örnek: \'süt ekle\'';
+
+  @override
+  String flItemAdded(Object name) {
+    return '\'$name\' alışveriş listesine eklendi';
+  }
+
+  @override
+  String flItemError(Object name) {
+    return 'Üzgünüm, \'$name\' eklenirken bir hata oluştu';
+  }
+
+  @override
+  String flTaskAdded(Object name, Object title) {
+    return '$name için görev eklendi: \'$title\'';
+  }
+
+  @override
+  String get flAiBusy => 'Yapay zekâ şu anda biraz meşgul. Birazdan tekrar dene.';
+
+  @override
+  String get flPauseAdminOnly => 'Düşünme molasını yalnızca yönetici değiştirebilir.';
+
+  @override
+  String get flPauseFailed => 'Düşünme molası değiştirilemedi. Tekrar dene.';
+
+  @override
+  String get flServerUnreachable => 'Sunucuya ulaşılamadı. Tekrar dene.';
+
+  @override
+  String get flAllowanceAdminOnly => 'Harçlığı yalnızca yönetici gönderebilir.';
+
+  @override
+  String get flAllowanceAmount => 'Sıfırdan büyük bir tutar yaz.';
+
+  @override
+  String get flAllowanceFailed => 'Harçlık gönderilemedi. Tekrar dene.';
+
+  @override
+  String flAllowanceSent(Object amount, Object name) {
+    return '$name için $amount harçlık gönderdim';
+  }
+
+  @override
+  String get flSos => 'Dikkat, acil durum!';
+
+  @override
+  String get flDecideAdminOnly => 'Bu kararı yalnızca yönetici verebilir.';
+
+  @override
+  String get flDecideNoBalance => 'Bakiyesi bu istek için yetmiyor. Önce harçlık gönder, sonra onayla.';
+
+  @override
+  String get flDecideFailed => 'Karar kaydedilemedi. Tekrar dene.';
+
+  @override
+  String flApproved(Object request) {
+    return 'İstek onaylandı: $request';
+  }
+
+  @override
+  String flRejected(Object request) {
+    return 'İstek reddedildi: $request';
+  }
+
+  @override
+  String get flPollClosed => 'Oylama kapandı.';
+
+  @override
+  String get flVoteFailed => 'Oyun kaydedilemedi. Tekrar dene.';
+
+  @override
+  String get flPollCloseForbidden => 'Oylamayı yalnızca açan kişi ya da yönetici kapatabilir.';
+
+  @override
+  String get flPollCloseFailed => 'Oylama kapatılamadı. Tekrar dene.';
+
+  @override
+  String get flEditNotSaved => 'Değişiklik kaydedilemedi.';
+
+  @override
+  String get flRewardAdminOnly => 'Ödülü yalnızca yönetici belirleyebilir.';
+
+  @override
+  String get flChoreNotAdded => 'Görev eklenemedi. Tekrar dene.';
+
+  @override
+  String get flUndoAdminOnly => 'Tamamlanan görevi yalnızca yönetici geri alabilir.';
+
+  @override
+  String get flChoreNotYours => 'Bu başkasının görevi.';
+
+  @override
+  String get flChoreUpdateFailed => 'Görev güncellenemedi.';
+
+  @override
+  String flChorePaid(Object amount) {
+    return 'Harika! Bakiyeye $amount eklendi.';
+  }
+
+  @override
+  String get flItemNotAdded => 'Ürün eklenemedi. Tekrar dene.';
+
+  @override
+  String get flLimitsAdminOnly => 'Harcama sınırlarını yalnızca yönetici belirleyebilir.';
+
+  @override
+  String get flLimitsNotSaved => 'Sınırlar kaydedilemedi. Tekrar dene.';
+
+  @override
+  String get flGoalNoSuggestion => 'Zad şu anda hedef öneremedi. Tekrar dene.';
+
+  @override
+  String get flGoalNotSaved => 'Hedef kaydedilemedi. Tekrar dene.';
+
+  @override
+  String get proposalAlreadyPosted => 'Zaten kaydedilmişti, tekrarlanmadı.';
+
+  @override
+  String get proposalPosted => 'Tamam, kaydedildi.';
+
+  @override
+  String get proposalAlreadyRejected => 'Zaten reddedilmişti.';
+
+  @override
+  String get proposalRejected => 'Tamam, sayılmayacak.';
+
+  @override
+  String get proposalMerged => 'Bunları tek işlem saydık, iki kez sayılmayacak.';
+
+  @override
+  String get proposalExpired => 'Bu talebin üzerinden bir haftadan fazla zaman geçti ve süresi doldu.';
+
+  @override
+  String get proposalPostpone4h => '4 saat ertele';
+
+  @override
+  String get proposalPickDirection => 'Yönü seç';
+
+  @override
+  String get proposalIncomeExpected => 'Beklenen gelir';
+
+  @override
+  String get proposalTransferExpected => 'Beklenen transfer';
+
+  @override
+  String get proposalExpenseExpected => 'Beklenen gider';
+
+  @override
+  String proposalSource(String source) {
+    return 'Kaynak: $source';
+  }
+
+  @override
+  String get proposalBalanceUnchanged => 'Kararından önce bakiye değişmeyecek.';
+
+  @override
+  String get proposalDecideFailed => 'Karar uygulanamadı. Tekrar dene.';
+
+  @override
+  String get proposalDeciding => 'Karar uygulanıyor…';
+
+  @override
+  String get proposalDuplicateQuestion => 'Aynı tutarda, neredeyse aynı anda başka bir işlem var. Bu aynı işlem mi?';
+
+  @override
+  String get proposalSameTransaction => 'Aynı işlem';
+
+  @override
+  String get proposalSeparateTransaction => 'Başka bir işlem';
+
+  @override
+  String get proposalDirectionWrong => 'Yön yanlış mı?';
+
+  @override
+  String get proposalLoadFailed => 'Talepler yüklenemedi';
+
+  @override
+  String get proposalNothingWaiting => 'Senden bekleyen bir şey yok';
+
+  @override
+  String get proposalBankWaitingHint => 'Onayını gerektiren bir banka mesajı geldiğinde burada göreceksin.';
+
+  @override
+  String get proposalKindTransfer => 'Transfer';
+
+  @override
+  String get familyRoleAdmin => 'Yönetici';
+
+  @override
+  String get familyRoleMember => 'Üye';
+
+  @override
+  String get familyRoleChild => 'Çocuk';
+
+  @override
+  String get familyFailInvalidCode => 'Bu kod doğru değil. Aile yöneticisinden yeni bir tane al.';
+
+  @override
+  String get familyFailTooMany => 'Çok fazla kod denendi. Bir saat bekleyip tekrar dene.';
+
+  @override
+  String get familyFailAlreadyInFamily => 'Zaten bir ailedesin. Önce oradan çık.';
+
+  @override
+  String get familyFailLastAdmin => 'Son yönetici sensin. Önce başka birini yönetici yap.';
+
+  @override
+  String get familyFailNotAllowed => 'Bu yalnızca yöneticiler için.';
+
+  @override
+  String get familyFailOffline => 'Bunun için internet bağlantısı gerekir.';
+
+  @override
+  String get familyFailUnknown => 'Bir sorun oluştu. Tekrar dene.';
+
+  @override
+  String famDoneTasks(int count) {
+    return '$count görev';
+  }
+
+  @override
+  String famTreeScore(int count) {
+    return '$count tesbih';
+  }
+
+  @override
+  String get famSavingsGoalTitle => 'Birikim hedefi';
+
+  @override
+  String get famNoLimit => 'Limit yok';
+
+  @override
+  String get famGroceriesTitle => 'Ortak market listesi';
+
+  @override
+  String get famGroceriesSubtitle => 'Aile üyelerinin eklediği ya da Zad\'ın önerdiği alışveriş listesi.';
+
+  @override
+  String get famNoGroceryRequests => 'Şu an market talebi yok.';
+
+  @override
+  String get famGroceryHint => 'Sohbete \"süt ekle\" yaz ya da üstteki + simgesine dokun.';
+
+  @override
+  String get famExpensesTitle => 'Çocukların harcamaları';
+
+  @override
+  String get famChildrenOverview => 'Çocukların bakiyeleri ve taleplerine genel bakış';
+
+  @override
+  String get famNoChildrenYet => 'Henüz kayıtlı çocuk yok';
+
+  @override
+  String get famSetChildHint => 'Üyeler sayfasından bir üyeyi \"çocuk\" yap.';
+
+  @override
+  String get famThinkPause => '24 saat düşünme molası';
+
+  @override
+  String get famThinkPauseHint => 'Satın alma talebi gönderildikten bir gün sonrasına kadar onaylanmaz. Reddetmek her zaman mümkün; harçlık talepleri etkilenmez.';
+
+  @override
+  String famChildExpenseTitle(String alias) {
+    return '$alias için harçlık';
+  }
+
+  @override
+  String get famAddedToBalance => 'Bakiyesine hemen eklenir';
+
+  @override
+  String get famTransferAction => 'Gönder';
+
+  @override
+  String famBalanceLine(String amount) {
+    return 'Bakiye: $amount';
+  }
+
+  @override
+  String famGoalLine(String amount) {
+    return 'Hedef: $amount';
+  }
+
+  @override
+  String famChoresProgress(int done, int total) {
+    return '$done/$total görev';
+  }
+
+  @override
+  String get famSendAllowance => 'Harçlık gönder';
+
+  @override
+  String get famMonthlySpending => 'Aylık harcama';
+
+  @override
+  String famPendingRequests(int count) {
+    return 'Bekleyen talepler ($count)';
+  }
+
+  @override
+  String get famApprove => 'Onayla';
+
+  @override
+  String get famBudgetRewards => 'Bütçe ve ödüller';
+
+  @override
+  String get famSavingsGoalFamily => 'Aile birikim hedefi';
+
+  @override
+  String get famNoGoalThisMonth => 'Bu ay için henüz birikim hedefi yok';
+
+  @override
+  String get famSuggestGoal => 'Yapay zekayla hedef öner';
+
+  @override
+  String get famNoChildrenForStats => 'İstatistiklerini göstermek için eklenmiş çocuk yok.';
+
+  @override
+  String get famChildBalanceStats => 'Çocuk bakiyesi istatistikleri';
+
+  @override
+  String get famTotalRewardsPaid => 'Ödenen toplam ödül';
+
+  @override
+  String famGoalSummary(String amount, int days) {
+    return 'Hedef: $amount, $days gün içinde';
+  }
+
+  @override
+  String get famApproveGoal => 'Hedefi onayla';
+
+  @override
+  String get famChatStartHint => 'Sohbete ailene ilk mesajı göndererek başla';
+
+  @override
+  String get famChatAddChores => 'Görev ekle';
+
+  @override
+  String get famChatRequestGroceries => 'Market iste';
+
+  @override
+  String get famChatAskZad => '@Zad\'a danış';
+
+  @override
+  String get famUnpin => 'Sabitlemeyi kaldır';
+
+  @override
+  String get famPin => 'Sabitle';
+
+  @override
+  String get famReact => 'Tepki ver';
+
+  @override
+  String famEmergencyFrom(String alias) {
+    return '$alias adlı kişiden acil çağrı!';
+  }
+
+  @override
+  String famPurchaseFrom(String alias) {
+    return '$alias adlı kişiden satın alma talebi';
+  }
+
+  @override
+  String get famApproveAndDeduct => 'Onayla ve düş';
+
+  @override
+  String get famApproved => 'Onaylandı';
+
+  @override
+  String get famRejected => 'Reddedildi';
+
+  @override
+  String famVoteFrom(String alias) {
+    return '$alias oyu';
+  }
+
+  @override
+  String famPollCloses(String time, String closesIn) {
+    return '$time · $closesIn kapanır';
+  }
+
+  @override
+  String get famClosePoll => 'Oylamayı kapat';
+
+  @override
+  String get famPollNoVotes => 'Hiç oy almadan kapandı';
+
+  @override
+  String get famPollTie => 'Berabere kapandı — karar sizin';
+
+  @override
+  String famPollAdultsAgreed(String option) {
+    return 'Yetişkinlerin hepsi «$option» üzerinde anlaştı';
+  }
+
+  @override
+  String famPollMajority(String option) {
+    return 'Çoğunluk «$option» seçti';
+  }
+
+  @override
+  String get famClosesInHour => 'bir saat içinde';
+
+  @override
+  String famClosesInHours(int hours) {
+    return '$hours saat içinde';
+  }
+
+  @override
+  String get famClosesTomorrow => 'yarın';
+
+  @override
+  String famClosesInDays(int days) {
+    return '$days gün içinde';
+  }
+
+  @override
+  String get famComposerHint => 'Mesaj yaz ya da @Zad...';
 }

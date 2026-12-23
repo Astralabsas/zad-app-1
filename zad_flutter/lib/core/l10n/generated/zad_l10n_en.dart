@@ -19121,4 +19121,1785 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get camPharmacyName => 'Pharmacy';
+
+  @override
+  String get apptDoneOnce => 'Recorded this time; the appointment still repeats.';
+
+  @override
+  String apptForWho(String name) {
+    return 'for $name';
+  }
+
+  @override
+  String get apptCancelOne => 'Cancel appointment';
+
+  @override
+  String get apptNewTitle => 'New appointment';
+
+  @override
+  String get apptLoadFailedTitle => 'We could not load your appointments';
+
+  @override
+  String get apptLoadFailedBody => 'Check your connection and try again.';
+
+  @override
+  String get apptEmptyTitle => 'No upcoming appointments';
+
+  @override
+  String get apptEmptyBody => 'Add an appointment or errand, or tell Zad by voice, and it will remind you before.';
+
+  @override
+  String get apptZadReminders => 'Zad reminders';
+
+  @override
+  String get apptSayTitle => 'Tell Zad and it will record it and remind you';
+
+  @override
+  String get apptSayExample => '“Remind me tomorrow at 5 to go to the bank”, and it reminds you aloud before.';
+
+  @override
+  String get apptMyPlaces => 'My places: reminders when you arrive, and your outings';
+
+  @override
+  String get apptMoneyDues => 'Your payments due (rent, instalments, bills)';
+
+  @override
+  String get apptDoneTooltip => 'Done';
+
+  @override
+  String apptPastCount(int count) {
+    return 'Past ($count)';
+  }
+
+  @override
+  String get apptTitleField => 'Appointment';
+
+  @override
+  String get apptPlaceField => 'Place (optional)';
+
+  @override
+  String get apptForField => 'For whom? (leave empty if for you)';
+
+  @override
+  String get apptForHint => 'Mum, Dad, Youssef…';
+
+  @override
+  String get apptRemindBefore => 'Remind me before';
+
+  @override
+  String get apptRemindOnTime => 'On time';
+
+  @override
+  String apptRemindMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get apptTimePassed => 'That time has passed. Pick a later one.';
+
+  @override
+  String get apptErrorInvalid => 'A value is not accepted (the title is 2 to 160 characters). Check it and try again.';
+
+  @override
+  String get apptErrorSession => 'Your session ended. Sign out, sign in again, then add the appointment.';
+
+  @override
+  String get apptErrorGeneric => 'The appointment was not saved. Try again.';
+
+  @override
+  String get apptErrorOffline => 'No connection, so the appointment was not saved. Check it and try again.';
+
+  @override
+  String get apptGroupToday => 'Today';
+
+  @override
+  String get apptGroupTomorrow => 'Tomorrow';
+
+  @override
+  String get apptGroupWeek => 'This week';
+
+  @override
+  String get apptGroupLater => 'Later';
+
+  @override
+  String get apptGroupPast => 'Past';
+
+  @override
+  String get apptKindWork => 'Work';
+
+  @override
+  String get apptKindErrand => 'Errand';
+
+  @override
+  String get apptKindMedical => 'Doctor and health';
+
+  @override
+  String get apptKindFamily => 'Family';
+
+  @override
+  String get apptKindPersonal => 'Personal';
+
+  @override
+  String get apptKindOther => 'Other';
+
+  @override
+  String get apptRepeatHourly => 'Every hour';
+
+  @override
+  String get apptRepeatDaily => 'Every day';
+
+  @override
+  String get apptRepeatWeekly => 'Every week';
+
+  @override
+  String get apptRepeatMonthly => 'Every month';
+
+  @override
+  String get apptRepeatOnce => 'Once';
+
+  @override
+  String apptClashTwo(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String apptClashWarning(String names) {
+    return 'Around the same time you have $names. You can save anyway or change the time.';
+  }
+
+  @override
+  String get remDoseTitle => 'Medicine time';
+
+  @override
+  String remDoseBody(String medicine) {
+    return 'Time for your $medicine dose';
+  }
+
+  @override
+  String get remDoseTaken => 'Taken';
+
+  @override
+  String get remDoseSnooze => 'Snooze';
+
+  @override
+  String get remChannelTasbih => 'Zad: tasbih reminder';
+
+  @override
+  String get remChannelPet => 'Zad companion';
+
+  @override
+  String get remChannelSeason => 'Zad: upcoming occasions';
+
+  @override
+  String get remChannelDocument => 'Zad: documents before they expire';
+
+  @override
+  String remPetThirsty(String name) {
+    return '$name is thirsty';
+  }
+
+  @override
+  String remPetHungry(String name) {
+    return '$name is hungry';
+  }
+
+  @override
+  String get remPetThirstyBody => 'One glass of water and he plays again. Come give him a drink.';
+
+  @override
+  String get remPetHungryBody => 'Waiting for you to feed him. He misses you.';
+
+  @override
+  String remPetCall1(String name) {
+    return '$name is still waiting';
+  }
+
+  @override
+  String get remPetCall1Body => 'His tummy has rumbled since morning. Just one bite?';
+
+  @override
+  String remPetCall2(String name) {
+    return '$name is asking for you';
+  }
+
+  @override
+  String get remPetCall2Body => 'He is sitting by an empty bowl. Come feed him.';
+
+  @override
+  String remPetCall3(String name) {
+    return '$name is sad';
+  }
+
+  @override
+  String get remPetCall3Body => 'A day without food. He looks worn out and is waiting.';
+
+  @override
+  String remPetCall4(String name) {
+    return '$name misses you a lot';
+  }
+
+  @override
+  String get remPetCall4Body => 'He will not play without you. One minute makes him happy.';
+
+  @override
+  String remPetCall5(String name) {
+    return '$name is weak with hunger';
+  }
+
+  @override
+  String get remPetCall5Body => 'Two days without food or water. He is still waiting.';
+
+  @override
+  String remPetCall6(String name) {
+    return '$name is all alone';
+  }
+
+  @override
+  String get remPetCall6Body => 'Every day he watches the door. Come reassure him.';
+
+  @override
+  String remNap1(String name) {
+    return '$name fell asleep waiting';
+  }
+
+  @override
+  String get remNap1Body => 'You have been away two days. Come wake him; he has seeds waiting as a welcome.';
+
+  @override
+  String remNap2(String name) {
+    return '$name is still asleep';
+  }
+
+  @override
+  String get remNap2Body => 'Log one expense and he wakes up happy, and your streak starts again.';
+
+  @override
+  String get remTasbihTitle => 'Time for tasbih';
+
+  @override
+  String get remTasbihBody => 'Your tree is waiting. Say some tasbih and grow it.';
+
+  @override
+  String get remSeasonRamadan => 'Ramadan';
+
+  @override
+  String get remSeasonFitr => 'Eid al-Fitr';
+
+  @override
+  String get remSeasonAdha => 'Eid al-Adha';
+
+  @override
+  String get remSeasonSchool => 'Back to school';
+
+  @override
+  String remSeasonTitle(String name) {
+    return '$name is coming';
+  }
+
+  @override
+  String remSeasonBody(String name) {
+    return 'Get ready for $name costs. Start saving now.';
+  }
+
+  @override
+  String remDocOwned(String title, String holder) {
+    return '$holder: $title';
+  }
+
+  @override
+  String remDocToday(String document) {
+    return '$document expires today';
+  }
+
+  @override
+  String remDocInDays(String document, int days) {
+    return '$document expires in $days days';
+  }
+
+  @override
+  String get remDocPassportBody => 'Many countries require six months of passport validity. If you plan to travel, renew early.';
+
+  @override
+  String remDocBody(String date) {
+    return 'Last day $date. Start renewing early.';
+  }
+
+  @override
+  String get achFirstStepName => 'First step';
+
+  @override
+  String get achFirstStepDesc => 'Add your first price';
+
+  @override
+  String get achRisingStarName => 'Rising star';
+
+  @override
+  String get achRisingStarDesc => 'Add 10 prices';
+
+  @override
+  String get achMarketAnalystName => 'Market analyst';
+
+  @override
+  String get achMarketAnalystDesc => 'Add 50 prices';
+
+  @override
+  String get achExpertReporterName => 'Expert reporter';
+
+  @override
+  String get achExpertReporterDesc => 'Add 100 prices';
+
+  @override
+  String get achOnFireName => 'A week in a row';
+
+  @override
+  String get achOnFireDesc => 'Contribute 7 days in a row';
+
+  @override
+  String get achConsistencyName => 'Patience and persistence';
+
+  @override
+  String get achConsistencyDesc => 'Reach 500 points';
+
+  @override
+  String get achFirstTransactionName => 'First transaction';
+
+  @override
+  String get achFirstTransactionDesc => 'Record your first transaction';
+
+  @override
+  String get achFirstReceiptName => 'First receipt';
+
+  @override
+  String get achFirstReceiptDesc => 'Snap your first receipt';
+
+  @override
+  String get achStreak7Name => '7-day streak';
+
+  @override
+  String get achStreak7Desc => 'Keep your streak for 7 days';
+
+  @override
+  String get achTasbihTreeName => 'Tasbih tree';
+
+  @override
+  String get achTasbihTreeDesc => 'Complete your first 99-tap tasbih tree';
+
+  @override
+  String get achSaved1000Name => 'A thousand saved';
+
+  @override
+  String get achSaved1000Desc => 'Save 1000 towards a goal';
+
+  @override
+  String get achZadoRun300Name => 'Zado Run';
+
+  @override
+  String get achZadoRun300Desc => 'Score 300 in Zado Run';
+
+  @override
+  String achProgressContributions(Object done, Object total) {
+    return 'Contributions: $done/$total';
+  }
+
+  @override
+  String achProgressStreak(Object done, Object total) {
+    return 'Days in a row: $done/$total';
+  }
+
+  @override
+  String achProgressPoints(Object done, Object total) {
+    return 'Points: $done/$total';
+  }
+
+  @override
+  String get supWelcome => 'Hi! I answer questions about using the Zad app: I can help you understand a feature or fix a technical problem. If your question is about your own data (spending, balance, subscriptions), ask the \"Zad\'s Mind\" chat, the only one that sees your actual account.';
+
+  @override
+  String get supFallback => 'I can\'t answer right now. Try again in a little while. If the problem continues, open the crash log on this screen and send it to us: it has what we need to fix it.';
+
+  @override
+  String get supContactTeam => 'Contact the support team';
+
+  @override
+  String get supFormIntro => 'Describe the problem or complaint. It goes straight to the support team and they reply to your email.';
+
+  @override
+  String get supSubject => 'Subject';
+
+  @override
+  String get supSubjectHint => 'Example: the pharmacy page is empty';
+
+  @override
+  String get supDetails => 'Details';
+
+  @override
+  String get supAttachLog => 'Attach the crash log (helps us fix it faster)';
+
+  @override
+  String get supTicketSent => 'Your message reached the support team. They will reply to your email soon.';
+
+  @override
+  String get supMailOpened => 'We opened your email: press send and it will reach the support team';
+
+  @override
+  String supMailUs(Object email) {
+    return 'Email us at $email';
+  }
+
+  @override
+  String get supCrashLog => 'Crash log';
+
+  @override
+  String get supShareLogSubject => 'Share the log';
+
+  @override
+  String get supClearLog => 'Clear';
+
+  @override
+  String get supScreenTitle => 'App help';
+
+  @override
+  String get supScreenEyebrow => 'General questions: no access to your account';
+
+  @override
+  String get supInputHint => 'Write your message here...';
+
+  @override
+  String get supPersonBarText => 'A complaint or a problem? Contact the support team';
+
+  @override
+  String get supTyping => 'Typing...';
+
+  @override
+  String get tgNoApp => 'There is no Telegram app or browser on this device';
+
+  @override
+  String get tgLinkTitle => 'Link Telegram';
+
+  @override
+  String get tgLinkSubtitle => 'See your balance and transactions from the Zad bot';
+
+  @override
+  String get tgAlreadyLinked => 'Your account is already linked to Telegram';
+
+  @override
+  String get tgUnlink => 'Unlink';
+
+  @override
+  String get tgCodeFailed => 'We couldn\'t create a code. Try again';
+
+  @override
+  String get tgNewCode => 'New code';
+
+  @override
+  String get tgCodeCopied => 'Code copied';
+
+  @override
+  String get tgOpenBot => 'Open the bot and link automatically';
+
+  @override
+  String tgManualStart(Object command) {
+    return 'Button not working? Send the bot: $command';
+  }
+
+  @override
+  String get tgCodeValid => 'The code is valid for 10 minutes only. Tap it to copy';
+
+  @override
+  String get tgLinked => 'Linked to Telegram';
+
+  @override
+  String get tgBenefitVoice => 'Alerts you with a voice note in Zad\'s voice for what matters: a missed dose, an appointment coming up, a budget at risk';
+
+  @override
+  String get tgBenefitBank => 'Confirms any bank movement with you before it counts against your balance';
+
+  @override
+  String get tgBenefitShortages => 'Reminds you of shortages and upcoming bills';
+
+  @override
+  String get tgBenefitSummary => 'Sends you the home summary and a spending forecast';
+
+  @override
+  String get tgBenefitOneMessage => 'Record an expense with one message';
+
+  @override
+  String get tgPromptTitle => 'Let Zad talk to you on Telegram';
+
+  @override
+  String get tgPromptBody => 'Zad has a Telegram bot that brings you alerts and follow-ups. Install Telegram if you don\'t have it and link once: Zad will reach you with what matters even when the app is closed.';
+
+  @override
+  String get tgWithoutLink => 'Without linking, reports and voice alerts won\'t reach you outside the app, so Zad is incomplete.';
+
+  @override
+  String get tgBannerTitle => 'Link the Telegram bot (needed for the full experience)';
+
+  @override
+  String get tgBannerBody => 'Zad sends alerts and follow-ups through a Telegram bot. Install Telegram and link your account to receive them.';
+
+  @override
+  String get tgStartBot => 'Start the bot now';
+
+  @override
+  String get tgCardBody => 'Record expenses, ask Zad and get alerts. Link your account';
+
+  @override
+  String get plcPharmacy => 'Pharmacy';
+
+  @override
+  String get plcSupermarket => 'Supermarket';
+
+  @override
+  String get plcMall => 'Mall';
+
+  @override
+  String get plcAnyShop => 'Any shop';
+
+  @override
+  String get plcSessionExpired => 'Your session expired. Sign out, sign in again, then save the reminder.';
+
+  @override
+  String get plcSaveOffline => 'You\'re offline, so the reminder wasn\'t saved. Check your connection and try again.';
+
+  @override
+  String get plcSaveFailed => 'The reminder wasn\'t saved. Try again.';
+
+  @override
+  String get plcStillLearning => 'Still learning. After a few outings I\'ll know your regular shops and remind you of shortages before you go.';
+
+  @override
+  String get plcAddReminder => 'Place reminder';
+
+  @override
+  String get plcLearnedTitle => 'Learned from your outings';
+
+  @override
+  String get plcLearning => 'Looking at your outings…';
+
+  @override
+  String get plcOutingsTitle => 'Your outings';
+
+  @override
+  String plcAwayHours(Object hours, Object minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String plcAwayMinutes(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String plcAway(Object time) {
+    return 'Out for $time';
+  }
+
+  @override
+  String get plcNoSpend => 'No spending';
+
+  @override
+  String get plcNoOutings => 'No outings recorded';
+
+  @override
+  String get plcForgetOuting => 'Delete this outing';
+
+  @override
+  String get plcArriveTitle => 'When you arrive somewhere';
+
+  @override
+  String get plcArriveEmpty => 'Tell Zad \"Remind me to get Panadol when I go to the pharmacy\" and she\'ll say it aloud when you arrive.';
+
+  @override
+  String get plcCancelReminder => 'Cancel reminder';
+
+  @override
+  String get plcWhat => 'What should I remind you of?';
+
+  @override
+  String nbyMetres(Object metres) {
+    return '$metres m';
+  }
+
+  @override
+  String nbyKilometres(Object km) {
+    return '$km km';
+  }
+
+  @override
+  String get nbyBlockedTitle => 'Location is off for Zad';
+
+  @override
+  String get nbyBlockedBody => 'Turn it on in settings to see the shops around you.';
+
+  @override
+  String get nbyServiceOffTitle => 'Location is off on your phone';
+
+  @override
+  String get nbyServiceOffBody => 'Turn it on, then tap \"Find my location\".';
+
+  @override
+  String get nbyOpenLocationSettings => 'Open location settings';
+
+  @override
+  String get nbyStartTitle => 'Shall we see what\'s around you?';
+
+  @override
+  String get nbyStartBody => 'Tap \"Find my location\". We read it once when you tap and never track you.';
+
+  @override
+  String get nbyNoFix => 'I couldn\'t get your location. Try again outside or near a window.';
+
+  @override
+  String get nbyStale => 'I couldn\'t fetch the shops. This is the last list I have.';
+
+  @override
+  String get nbySupermarkets => 'Supermarkets';
+
+  @override
+  String nbyOnList(Object items) {
+    return 'On your list: $items';
+  }
+
+  @override
+  String get nbyPharmacies => 'Pharmacies';
+
+  @override
+  String nbyRunningOut(Object items) {
+    return 'Running out: $items';
+  }
+
+  @override
+  String get nbyDisclaimer => 'Distances come from open maps. No prices or offers.';
+
+  @override
+  String get nbyLocating => 'Finding you…';
+
+  @override
+  String get nbyLocate => 'Find my location';
+
+  @override
+  String get nbyRelocate => 'Update my location';
+
+  @override
+  String nbyNoneInRange(Object distance) {
+    return 'Nothing within $distance. Widen the distance.';
+  }
+
+  @override
+  String get faqBank => 'So that Zad can read bank messages: on Home, tap \"Turn on bank notification reading\" and follow the steps. If the switch is greyed out or \"Restricted setting\" appears: open \"App info\" → ⋮ at the top → \"Allow restricted settings\", then turn the permission on again. On Xiaomi and Oppo set the battery to \"No restrictions\" so it does not stop.';
+
+  @override
+  String get faqAllowance => 'Under \"Family\" → \"Children\'s allowance\" you find each child and their balance. \"Send allowance\" adds to the balance right away. A child can ask for an \"allowance\" (added if you approve) or \"buy something\" (deducted if you approve and the balance covers it).';
+
+  @override
+  String get faqReceipt => 'Snap the receipt with the camera button. Zad reads the amount, the items and the receipt date, and records it on that day. Check the amount and category before saving, and you can add the items to the pantry in the same step.';
+
+  @override
+  String get faqCountry => 'Country and currency are set at sign-up. To change them: \"My account\" → \"Settings\" → market. The time zone and reminder times follow the account\'s country.';
+
+  @override
+  String get faqVoice => 'Tap the microphone in the chat and speak; Zad answers by voice. If the reply is slow or there is no sound, check your connection and try again. The written reply stays visible in the chat.';
+
+  @override
+  String get faqAppointments => 'Appointments are under \"My appointments\" → \"New appointment\", or tell Zad in the chat \"Remind me of the doctor on Thursday at 5\". Medicines are under \"Family pharmacy\", where you can choose which family member each one is for.';
+
+  @override
+  String get faqFamily => 'Under \"Family\" create a new family and send the code to your relatives, or tap \"Join\" and enter the code you received. Only the admin can change roles and rewards.';
+
+  @override
+  String get faqPassword => 'On the sign-in screen tap \"Forgot your password?\" and enter your email; you will get a link to change it.';
+
+  @override
+  String get faqDeleteAccount => 'Delete your account from \"My account\" → \"Delete account\". It and your data are removed permanently after 14 days; sign in before then to restore it.';
+
+  @override
+  String get kagBrandXiaomi => 'Xiaomi / Redmi / POCO';
+
+  @override
+  String get kagStepsXiaomi => 'Settings → Apps → Zad → turn on \"Autostart\", and set \"Battery saver\" → \"No restrictions\".';
+
+  @override
+  String get kagBrandOppo => 'Oppo / Realme / OnePlus';
+
+  @override
+  String get kagStepsOppo => 'Settings → Battery → Zad → \"Allow background activity\", and turn on \"Autostart\".';
+
+  @override
+  String get kagBrandVivo => 'Vivo';
+
+  @override
+  String get kagStepsVivo => 'Settings → Battery → \"High background power consumption\" → Zad, and turn on \"Autostart\".';
+
+  @override
+  String get kagBrandHuawei => 'Huawei / Honor';
+
+  @override
+  String get kagStepsHuawei => 'Settings → Battery → App launch → Zad → \"Manage manually\" and turn on all three options.';
+
+  @override
+  String get kagBrandSamsung => 'Samsung';
+
+  @override
+  String get kagStepsSamsung => 'Settings → Apps → Zad → Battery → \"Unrestricted\", and remove it from \"Sleeping apps\".';
+
+  @override
+  String get kagBrandOther => 'Other phones';
+
+  @override
+  String get kagStepsOther => 'App info → Battery → \"No restrictions\".';
+
+  @override
+  String get kagTitleOk => 'Battery saving won\'t close Zad';
+
+  @override
+  String get kagTitle => 'Keeping Zad awake in the background';
+
+  @override
+  String get kagBodyOk => 'If your phone is a Xiaomi, Oppo, Realme or Vivo, also check that \"Autostart\" is on.';
+
+  @override
+  String get kagBody => 'Many phones close apps to save battery, which stops street alerts, reminders and bank reading. One step in settings fixes it.';
+
+  @override
+  String get kagHideSteps => 'Hide the steps';
+
+  @override
+  String get kagShowSteps => 'Steps for my phone';
+
+  @override
+  String get kagOpenSettings => 'Open Zad\'s settings';
+
+  @override
+  String get salOnHome => 'On. Zad knows your home and will remind you at the shops.';
+
+  @override
+  String get salOnLearning => 'On. Zad learns where home is over two nights.';
+
+  @override
+  String get salNeedsAlways => 'Needs \"Allow all the time\" to work while the app is closed';
+
+  @override
+  String get salNeedsLocation => 'Location is off or denied on your phone';
+
+  @override
+  String get salNoFix => 'We couldn\'t find you right now. Try again outdoors.';
+
+  @override
+  String get salFailed => 'Android refused to register the shops. Try again.';
+
+  @override
+  String get salOff => 'Zad reminds you of what you need when you pass a market or pharmacy';
+
+  @override
+  String get salSection => 'While you are out';
+
+  @override
+  String get salSwitch => 'Alerts near shops';
+
+  @override
+  String get salWhyTitle => 'Zad with you on the street';
+
+  @override
+  String get salWhyShops => 'Passing a market or pharmacy? Zad tells you what is missing at home and which medicines are running out.';
+
+  @override
+  String get salWhyHome => 'Back home after an outing? It tells you how much you spent and where. Your home location stays on your phone; the server only knows when you left and came back.';
+
+  @override
+  String get salWhyBattery => 'Android watches for the shops, not an always-on GPS, so the battery isn\'t affected. You can turn it off here at any time.';
+
+  @override
+  String get salWhyNext => 'In the next step choose \"Allow all the time\".';
+
+  @override
+  String get salContinue => 'Continue';
+
+  @override
+  String get occNewYearTitle => 'Happy New Year!';
+
+  @override
+  String occNewYearAsk(int year) {
+    return 'Want Zad to draft your $year money goals in one tap?';
+  }
+
+  @override
+  String occNewYearAskGulf(int year) {
+    return 'Want Zad to draft your $year money goals in one tap?';
+  }
+
+  @override
+  String get occNewYearAction => 'Prepare it';
+
+  @override
+  String occNewYearPrompt(int year) {
+    return 'Draft my $year money goals from my real numbers and spending, and suggest goals for me to confirm.';
+  }
+
+  @override
+  String get occRamadanTitle => 'Ramadan Kareem';
+
+  @override
+  String get occRamadanAsk => 'Shall I make a Ramadan shopping list from what the house is missing?';
+
+  @override
+  String get occRamadanAskGulf => 'Shall I make a Ramadan shopping list from what the house is missing?';
+
+  @override
+  String get occRamadanAction => 'Make the list';
+
+  @override
+  String get occRamadanPrompt => 'Make a Ramadan shopping list from what the house is really missing, and add it to the shopping list within budget.';
+
+  @override
+  String get occFitrTitle => 'Happy Eid al-Fitr!';
+
+  @override
+  String get occFitrAsk => 'Shall I set an Eid budget (gifts, clothes, invitations) from what you have?';
+
+  @override
+  String get occFitrAskGulf => 'Shall I set an Eid budget (gifts, clothes, invitations) from what you have?';
+
+  @override
+  String get occEidAction => 'Do it';
+
+  @override
+  String get occFitrPrompt => 'Make me an Eid al-Fitr budget: gifts, clothes and invitations, from what I have, without going over budget.';
+
+  @override
+  String get occAdhaTitle => 'Happy Eid al-Adha!';
+
+  @override
+  String get occAdhaAsk => 'Shall I set an Eid budget from what you have?';
+
+  @override
+  String get occAdhaAskGulf => 'Shall I set an Eid budget from what you have?';
+
+  @override
+  String get occAdhaPrompt => 'Make me an Eid al-Adha budget from what I have: gifts, invitations, and the sacrifice if we offer one.';
+
+  @override
+  String get occHijriTitle => 'Happy Islamic New Year';
+
+  @override
+  String get occHijriAsk => 'Shall we review your goals and see how they are going?';
+
+  @override
+  String get occHijriAskGulf => 'Shall we review your goals and see how they are going?';
+
+  @override
+  String get occHijriAction => 'Review them';
+
+  @override
+  String get occHijriPrompt => 'Review my goals, tell me how each one is going, and suggest a small step for the ones behind.';
+
+  @override
+  String get occMotherTitle => 'Happy Mother’s Day';
+
+  @override
+  String get occMotherAsk => 'Shall I suggest a Mother’s Day gift within budget?';
+
+  @override
+  String get occMotherAskGulf => 'Shall I suggest a Mother’s Day gift within budget?';
+
+  @override
+  String get occSuggestAction => 'Suggest';
+
+  @override
+  String get occMotherPrompt => 'Suggest a Mother’s Day gift within my budget.';
+
+  @override
+  String get occOwnAnnivTitle => 'Happy anniversary';
+
+  @override
+  String get occOwnAnnivAsk => 'Shall I suggest a night out within budget?';
+
+  @override
+  String get occOwnAnnivAskGulf => 'Shall I suggest a night out within budget?';
+
+  @override
+  String get occOwnAnnivPrompt => 'Today is our wedding anniversary. Suggest a night out within my budget.';
+
+  @override
+  String get occOwnAnnivSoonTitle => 'Your anniversary is in 3 days';
+
+  @override
+  String get occOwnAnnivSoonAsk => 'Shall I suggest a gift or an outing within budget?';
+
+  @override
+  String get occOwnAnnivSoonAskGulf => 'Shall I suggest a gift or an outing within budget?';
+
+  @override
+  String occOwnAnnivSoonPrompt(String date) {
+    return 'Our anniversary is on $date. Suggest a gift or an outing within my budget.';
+  }
+
+  @override
+  String occBirthdayOf(String name) {
+    return '$name’s birthday';
+  }
+
+  @override
+  String occAnniversaryOf(String name) {
+    return '$name’s wedding anniversary';
+  }
+
+  @override
+  String occTodayTitle(String what) {
+    return 'Today: $what';
+  }
+
+  @override
+  String get occTodayAsk => 'Shall I write a greeting you can send?';
+
+  @override
+  String get occTodayAskGulf => 'Shall I write a greeting you can send?';
+
+  @override
+  String get occTodayAction => 'Write it';
+
+  @override
+  String occTodayPrompt(String what) {
+    return 'Today is $what. Write me a short, warm greeting to send.';
+  }
+
+  @override
+  String occSoonTitle(String what) {
+    return '$what is in 3 days';
+  }
+
+  @override
+  String get occSoonAsk => 'Shall I suggest a gift within budget and set the money aside?';
+
+  @override
+  String get occSoonAskGulf => 'Shall I suggest a gift within budget and set the money aside?';
+
+  @override
+  String get occSoonAction => 'Suggest a gift';
+
+  @override
+  String occSoonPrompt(String what, String date) {
+    return '$what is on $date. Suggest two gift ideas within my budget, and if I agree set the money aside as a goal until then.';
+  }
+
+  @override
+  String get briefToday => 'today';
+
+  @override
+  String get briefTomorrow => 'tomorrow';
+
+  @override
+  String get briefAfterTomorrow => 'the day after tomorrow';
+
+  @override
+  String briefInDays(int days) {
+    return 'in $days days';
+  }
+
+  @override
+  String briefDoseTitle(String name) {
+    return 'Time for your $name dose';
+  }
+
+  @override
+  String briefDoseDetail(String time) {
+    return 'Due at $time. Tap “Taken” once you have it.';
+  }
+
+  @override
+  String briefMissedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missed doses',
+      one: 'A missed dose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get briefMissedDetail => 'Open the pharmacy and record what was taken';
+
+  @override
+  String briefOverspentTitle(String amount) {
+    return 'You spent $amount more than you had';
+  }
+
+  @override
+  String get briefOverspentDetail => 'See My money. Zad can suggest where to cut.';
+
+  @override
+  String briefInstalment(String name, String when) {
+    return '$name instalment $when';
+  }
+
+  @override
+  String briefRenewal(String name, String when) {
+    return '$name $when';
+  }
+
+  @override
+  String get briefListComma => ', ';
+
+  @override
+  String briefMore(int count) {
+    return ' and $count more';
+  }
+
+  @override
+  String briefShortTitle(String names) {
+    return 'You are short of $names';
+  }
+
+  @override
+  String get briefShortDetail => 'Open My home and add them to the shopping list';
+
+  @override
+  String briefAbout(String when) {
+    return 'about $when';
+  }
+
+  @override
+  String briefRunningTitle(String names) {
+    return 'Running out soon: $names';
+  }
+
+  @override
+  String get briefRunningEstimate => 'An estimate from your usage so far. Add them to the shopping list?';
+
+  @override
+  String get briefRunningRate => 'From your usage rate. Add them to the shopping list?';
+
+  @override
+  String briefFamilyTitle(String names) {
+    return 'From the family chat: $names';
+  }
+
+  @override
+  String get briefFamilyNobody => 'Someone said these are missing. Add them to the shopping list?';
+
+  @override
+  String get briefAndJoin => ' and ';
+
+  @override
+  String briefFamilySaid(int count, String who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who said these are missing. Add them to the shopping list?',
+      one: '$who said these are missing. Add them to the shopping list?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get closeDayTitle => 'Close your day';
+
+  @override
+  String get closeDayIntro => 'Any answer closes your day, and your companion has dinner.';
+
+  @override
+  String get closeDayAllGood => 'All good';
+
+  @override
+  String get closeDayCash => 'I spent cash';
+
+  @override
+  String get closeDayMissing => 'Something is missing';
+
+  @override
+  String get closeDayLinkBank => 'Link the bank so I can see it myself';
+
+  @override
+  String get closeDayOffline => 'No connection. Close your day when it is back.';
+
+  @override
+  String get closeDayFailed => 'I could not close your day. Try again.';
+
+  @override
+  String get closeDayNothing => 'I saw no spending today. Did you spend any cash?';
+
+  @override
+  String get closeDayUnnamed => 'Expense';
+
+  @override
+  String closeDayThings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: 'one item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closeDayAndMore(int count) {
+    return ' and $count more';
+  }
+
+  @override
+  String closeDaySeen(String things, String listed, String more) {
+    return 'Today I saw $things: $listed$more. Anything in cash?';
+  }
+
+  @override
+  String get closeDayAlready => 'Your day is already closed';
+
+  @override
+  String closeDayPoints(int xp) {
+    return ' +$xp points for your companion';
+  }
+
+  @override
+  String get closeDayDinner => ', and it had dinner';
+
+  @override
+  String closeDayDone(String points, String dinner) {
+    return 'Your day is closed$points$dinner';
+  }
+
+  @override
+  String get questionYes => 'Yes';
+
+  @override
+  String get questionNo => 'No';
+
+  @override
+  String get questionOpenCamera => 'Open the camera';
+
+  @override
+  String get questionSend => 'Send';
+
+  @override
+  String get insightsTitle => 'Zad’s smart view';
+
+  @override
+  String get insightsRegion => 'Country and currency';
+
+  @override
+  String get insightsWarning => 'Warning';
+
+  @override
+  String get insightsInfo => 'Info';
+
+  @override
+  String get insightsNotRelevant => 'Not important';
+
+  @override
+  String get insightsWrongNumber => 'The number is wrong';
+
+  @override
+  String get insightsAlreadyKnew => 'Already knew';
+
+  @override
+  String localBudgetTitle(String category) {
+    return 'The $category budget is almost used up';
+  }
+
+  @override
+  String localBudgetBody(String spent, String budget, String category) {
+    return 'You spent $spent of $budget on $category this month.';
+  }
+
+  @override
+  String localSubIdleTitle(String name) {
+    return 'Unused subscription: $name';
+  }
+
+  @override
+  String localSubIdleBody(String name, String amount) {
+    return 'No recent activity for $name. Cancelling could save $amount a year.';
+  }
+
+  @override
+  String localSubCostlyTitle(String name) {
+    return 'Expensive subscription: $name';
+  }
+
+  @override
+  String localSubCostlyBody(String amount) {
+    return 'This subscription costs you $amount a year. Is it worth keeping?';
+  }
+
+  @override
+  String get localWelcomeTitle => 'Welcome to Zad';
+
+  @override
+  String get localWelcomeBody => 'Add transactions or pantry items so we can analyse your data and give smart suggestions.';
+
+  @override
+  String get smartBudgetHead => 'Budget alert';
+
+  @override
+  String smartBudgetTitle(int pct) {
+    return 'Budget alert — $pct%';
+  }
+
+  @override
+  String smartBudgetBody(String spent, String limit) {
+    return 'You have spent $spent of your $limit budget. Check your spending!';
+  }
+
+  @override
+  String smartRenewTitle(String name) {
+    return '$name renews soon!';
+  }
+
+  @override
+  String smartRenewBody(String name, String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'in 1 day',
+      zero: 'today',
+    );
+    return 'Your $name subscription renews for $amount $_temp0.';
+  }
+
+  @override
+  String get smartLowTitle => 'Low stock';
+
+  @override
+  String smartLowBody(String items) {
+    return 'These items were added to your shopping list: $items';
+  }
+
+  @override
+  String smartCheckTitle(String name) {
+    return 'Out of $name?';
+  }
+
+  @override
+  String smartCheckBody(String name) {
+    return 'By your usual pace, $name should be running out. Open your pantry and update the quantity so I learn better.';
+  }
+
+  @override
+  String get pushChannelName => 'Zad alerts';
+
+  @override
+  String get pushChannelDescription => 'Timely alerts from your Zad assistant';
+
+  @override
+  String get pushListen => 'Listen to Zad';
+
+  @override
+  String get pushYesMe => 'Yes, it was me';
+
+  @override
+  String get pushNotMe => 'Not me';
+
+  @override
+  String get sharingTitle => 'You are sharing your arrivals and departures';
+
+  @override
+  String sharingBody(String who, String places) {
+    return '$who can see when you arrive at or leave: $places. Not your location all the time. You can stop it from “My family”.';
+  }
+
+  @override
+  String get sharingSomeone => 'Someone in the family';
+
+  @override
+  String get sharingAnd => ' and ';
+
+  @override
+  String get sharingChannelName => 'Sharing places with family';
+
+  @override
+  String get sharingChannelDescription => 'Stays visible while arrivals and departures are shared';
+
+  @override
+  String get flqOk => 'OK';
+
+  @override
+  String get flqSoon => 'I\'ll be there soon';
+
+  @override
+  String get flqMilk => 'Add milk to the list';
+
+  @override
+  String get flqBread => 'Add bread to the list';
+
+  @override
+  String get flqAllowance => 'I need pocket money';
+
+  @override
+  String get flqOrderFood => 'Shall we order food?';
+
+  @override
+  String get flqWellDone => 'Well done, everyone!';
+
+  @override
+  String get flqThanks => 'Thank you so much';
+
+  @override
+  String get flqBless => 'Bless you all';
+
+  @override
+  String get flqTasbih => 'Keep up the tasbih!';
+
+  @override
+  String get flLoadFailed => 'I couldn\'t load the family data. Pull down to try again.';
+
+  @override
+  String get flMessageFailed => 'The message wasn\'t sent. Check your connection.';
+
+  @override
+  String get flItemUnclear => 'Please name the item clearly. Example: \'add milk\'';
+
+  @override
+  String flItemAdded(Object name) {
+    return '\'$name\' was added to the shopping list';
+  }
+
+  @override
+  String flItemError(Object name) {
+    return 'Sorry, something went wrong adding \'$name\'';
+  }
+
+  @override
+  String flTaskAdded(Object name, Object title) {
+    return 'Task added for $name: \'$title\'';
+  }
+
+  @override
+  String get flAiBusy => 'The AI is a bit busy right now. Try again in a moment.';
+
+  @override
+  String get flPauseAdminOnly => 'Only an admin can change the thinking pause.';
+
+  @override
+  String get flPauseFailed => 'I couldn\'t change the thinking pause. Try again.';
+
+  @override
+  String get flServerUnreachable => 'I couldn\'t reach the server. Try again.';
+
+  @override
+  String get flAllowanceAdminOnly => 'Only an admin can send an allowance.';
+
+  @override
+  String get flAllowanceAmount => 'Enter an amount greater than zero.';
+
+  @override
+  String get flAllowanceFailed => 'I couldn\'t send the allowance. Try again.';
+
+  @override
+  String flAllowanceSent(Object amount, Object name) {
+    return 'I sent $name an allowance of $amount';
+  }
+
+  @override
+  String get flSos => 'Attention please, emergency!';
+
+  @override
+  String get flDecideAdminOnly => 'Only an admin can decide this.';
+
+  @override
+  String get flDecideNoBalance => 'Their balance doesn\'t cover this request. Send an allowance first, then approve.';
+
+  @override
+  String get flDecideFailed => 'I couldn\'t save the decision. Try again.';
+
+  @override
+  String flApproved(Object request) {
+    return 'Request approved: $request';
+  }
+
+  @override
+  String flRejected(Object request) {
+    return 'Request declined: $request';
+  }
+
+  @override
+  String get flPollClosed => 'The poll is already closed.';
+
+  @override
+  String get flVoteFailed => 'Your vote wasn\'t saved. Try again.';
+
+  @override
+  String get flPollCloseForbidden => 'Only whoever opened the poll or an admin can close it.';
+
+  @override
+  String get flPollCloseFailed => 'I couldn\'t close the poll. Try again.';
+
+  @override
+  String get flEditNotSaved => 'The change wasn\'t saved.';
+
+  @override
+  String get flRewardAdminOnly => 'Only an admin can set a reward.';
+
+  @override
+  String get flChoreNotAdded => 'The task wasn\'t added. Try again.';
+
+  @override
+  String get flUndoAdminOnly => 'Only an admin can undo a completed task.';
+
+  @override
+  String get flChoreNotYours => 'That\'s someone else\'s task.';
+
+  @override
+  String get flChoreUpdateFailed => 'I couldn\'t update the task.';
+
+  @override
+  String flChorePaid(Object amount) {
+    return 'Great job! $amount was added to the balance.';
+  }
+
+  @override
+  String get flItemNotAdded => 'The item wasn\'t added. Try again.';
+
+  @override
+  String get flLimitsAdminOnly => 'Only an admin can set spending limits.';
+
+  @override
+  String get flLimitsNotSaved => 'The limits weren\'t saved. Try again.';
+
+  @override
+  String get flGoalNoSuggestion => 'Zad couldn\'t suggest a goal right now. Try again.';
+
+  @override
+  String get flGoalNotSaved => 'The goal wasn\'t saved. Try again.';
+
+  @override
+  String get proposalAlreadyPosted => 'It was already recorded, so nothing was repeated.';
+
+  @override
+  String get proposalPosted => 'Done, it\'s recorded.';
+
+  @override
+  String get proposalAlreadyRejected => 'It was already rejected.';
+
+  @override
+  String get proposalRejected => 'Done, it won\'t be counted.';
+
+  @override
+  String get proposalMerged => 'We treated them as one transaction, so it won\'t be counted twice.';
+
+  @override
+  String get proposalExpired => 'This request is more than a week old and has expired.';
+
+  @override
+  String get proposalPostpone4h => 'Postpone 4 hours';
+
+  @override
+  String get proposalPickDirection => 'Pick the direction';
+
+  @override
+  String get proposalIncomeExpected => 'Expected income';
+
+  @override
+  String get proposalTransferExpected => 'Expected transfer';
+
+  @override
+  String get proposalExpenseExpected => 'Expected expense';
+
+  @override
+  String proposalSource(String source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String get proposalBalanceUnchanged => 'Your balance won\'t change before you decide.';
+
+  @override
+  String get proposalDecideFailed => 'The decision could not be applied. Try again.';
+
+  @override
+  String get proposalDeciding => 'Applying the decision…';
+
+  @override
+  String get proposalDuplicateQuestion => 'Another transaction with the same amount came in at about the same time. Is it the same transaction?';
+
+  @override
+  String get proposalSameTransaction => 'Same transaction';
+
+  @override
+  String get proposalSeparateTransaction => 'A different one';
+
+  @override
+  String get proposalDirectionWrong => 'Wrong direction?';
+
+  @override
+  String get proposalLoadFailed => 'Couldn\'t load the requests';
+
+  @override
+  String get proposalNothingWaiting => 'Nothing is waiting for you';
+
+  @override
+  String get proposalBankWaitingHint => 'When a bank message needs your confirmation, you\'ll find it here.';
+
+  @override
+  String get proposalKindTransfer => 'Transfer';
+
+  @override
+  String get familyRoleAdmin => 'Admin';
+
+  @override
+  String get familyRoleMember => 'Member';
+
+  @override
+  String get familyRoleChild => 'Child';
+
+  @override
+  String get familyFailInvalidCode => 'That code isn\'t right. Get a new one from the family admin.';
+
+  @override
+  String get familyFailTooMany => 'Too many codes tried. Wait an hour and try again.';
+
+  @override
+  String get familyFailAlreadyInFamily => 'You\'re already in a family. Leave it first.';
+
+  @override
+  String get familyFailLastAdmin => 'You\'re the last admin. Make someone else an admin first.';
+
+  @override
+  String get familyFailNotAllowed => 'This is for admins only.';
+
+  @override
+  String get familyFailOffline => 'This needs an internet connection.';
+
+  @override
+  String get familyFailUnknown => 'Something went wrong. Try again.';
+
+  @override
+  String famDoneTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String famTreeScore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasbih',
+      one: '1 tasbih',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get famSavingsGoalTitle => 'Savings goal';
+
+  @override
+  String get famNoLimit => 'No limit';
+
+  @override
+  String get famGroceriesTitle => 'Shared groceries';
+
+  @override
+  String get famGroceriesSubtitle => 'The list of things family members added or Zad suggested.';
+
+  @override
+  String get famNoGroceryRequests => 'No grocery requests right now.';
+
+  @override
+  String get famGroceryHint => 'Type \"add milk\" in the chat or tap + at the top.';
+
+  @override
+  String get famExpensesTitle => 'Children\'s spending';
+
+  @override
+  String get famChildrenOverview => 'An overview of the children\'s balances and requests';
+
+  @override
+  String get famNoChildrenYet => 'No children added yet';
+
+  @override
+  String get famSetChildHint => 'On the members page, set any member to \"child\".';
+
+  @override
+  String get famThinkPause => '24-hour pause to think';
+
+  @override
+  String get famThinkPauseHint => 'A purchase request isn\'t approved until a day after it was sent. Declining works any time, and allowance requests aren\'t affected.';
+
+  @override
+  String famChildExpenseTitle(String alias) {
+    return 'Allowance for $alias';
+  }
+
+  @override
+  String get famAddedToBalance => 'Added to their balance straight away';
+
+  @override
+  String get famTransferAction => 'Send';
+
+  @override
+  String famBalanceLine(String amount) {
+    return 'Balance: $amount';
+  }
+
+  @override
+  String famGoalLine(String amount) {
+    return 'Goal: $amount';
+  }
+
+  @override
+  String famChoresProgress(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'tasks',
+      one: 'task',
+    );
+    return '$done/$total $_temp0';
+  }
+
+  @override
+  String get famSendAllowance => 'Send allowance';
+
+  @override
+  String get famMonthlySpending => 'Monthly spending';
+
+  @override
+  String famPendingRequests(int count) {
+    return 'Pending requests ($count)';
+  }
+
+  @override
+  String get famApprove => 'Approve';
+
+  @override
+  String get famBudgetRewards => 'Budget and rewards';
+
+  @override
+  String get famSavingsGoalFamily => 'Family savings goal';
+
+  @override
+  String get famNoGoalThisMonth => 'No savings goal for this month yet';
+
+  @override
+  String get famSuggestGoal => 'Suggest a goal with AI';
+
+  @override
+  String get famNoChildrenForStats => 'No children added to show their stats.';
+
+  @override
+  String get famChildBalanceStats => 'Children\'s balance stats';
+
+  @override
+  String get famTotalRewardsPaid => 'Total rewards paid';
+
+  @override
+  String famGoalSummary(String amount, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Goal: $amount over $_temp0';
+  }
+
+  @override
+  String get famApproveGoal => 'Approve goal';
+
+  @override
+  String get famChatStartHint => 'Start the chat by sending the first message to your family';
+
+  @override
+  String get famChatAddChores => 'Add chores';
+
+  @override
+  String get famChatRequestGroceries => 'Request groceries';
+
+  @override
+  String get famChatAskZad => 'Ask @Zad';
+
+  @override
+  String get famUnpin => 'Unpin';
+
+  @override
+  String get famPin => 'Pin';
+
+  @override
+  String get famReact => 'React';
+
+  @override
+  String famEmergencyFrom(String alias) {
+    return 'Emergency call from $alias!';
+  }
+
+  @override
+  String famPurchaseFrom(String alias) {
+    return 'Purchase request from $alias';
+  }
+
+  @override
+  String get famApproveAndDeduct => 'Approve and deduct';
+
+  @override
+  String get famApproved => 'Approved';
+
+  @override
+  String get famRejected => 'Rejected';
+
+  @override
+  String famVoteFrom(String alias) {
+    return 'Vote from $alias';
+  }
+
+  @override
+  String famPollCloses(String time, String closesIn) {
+    return '$time · Closes $closesIn';
+  }
+
+  @override
+  String get famClosePoll => 'Close poll';
+
+  @override
+  String get famPollNoVotes => 'Closed with no votes';
+
+  @override
+  String get famPollTie => 'Closed in a tie — the decision is yours';
+
+  @override
+  String famPollAdultsAgreed(String option) {
+    return 'The adults all agreed on «$option»';
+  }
+
+  @override
+  String famPollMajority(String option) {
+    return 'The majority chose «$option»';
+  }
+
+  @override
+  String get famClosesInHour => 'in an hour';
+
+  @override
+  String famClosesInHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    return 'in $_temp0';
+  }
+
+  @override
+  String get famClosesTomorrow => 'tomorrow';
+
+  @override
+  String famClosesInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'in $_temp0';
+  }
+
+  @override
+  String get famComposerHint => 'Write a message or @Zad...';
 }
