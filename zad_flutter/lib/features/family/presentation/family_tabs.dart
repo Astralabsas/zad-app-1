@@ -590,10 +590,13 @@ class _MemberCard extends StatelessWidget {
                             art: ZadIconArt.coin,
                             text: familyMoney(member.balance, currency),
                           ),
-                        _StatPill(art: ZadIconArt.star, text: '$done مهام'),
+                        _StatPill(
+                          art: ZadIconArt.star,
+                          text: context.l10n.famDoneTasks(done),
+                        ),
                         _StatPill(
                           art: ZadIconArt.tree,
-                          text: '$treeScore تسبيحة',
+                          text: context.l10n.famTreeScore(treeScore),
                         ),
                       ],
                     ),
@@ -608,7 +611,7 @@ class _MemberCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 Text(
-                  'هدف التوفير',
+                  context.l10n.famSavingsGoalTitle,
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
                 const SizedBox(width: ZadSpacing.sm),
@@ -666,7 +669,7 @@ class _RoleBadge extends StatelessWidget {
           ZadArt.icon(admin ? ZadIconArt.crown : ZadIconArt.sprout, size: 16),
           const SizedBox(width: ZadSpacing.xs),
           Text(
-            admin ? 'مدير' : 'ابن/ابنة',
+            admin ? context.l10n.wsRoleAdmin : context.l10n.wsRoleChild,
             style: ZadType.labelSmall.copyWith(
               color: color,
               fontWeight: FontWeight.w700,
@@ -737,7 +740,7 @@ class SpendLimitBar extends StatelessWidget {
       return Row(
         children: <Widget>[
           Expanded(child: Text(label, style: muted)),
-          Text('بدون حد', style: muted),
+          Text(context.l10n.famNoLimit, style: muted),
         ],
       );
     }
@@ -792,17 +795,14 @@ class FamilyGroceriesTab extends ConsumerWidget {
         children: <Widget>[
           _heading(
             ZadIconArt.cart,
-            'البقالة المشتركة',
+            context.l10n.famGroceriesTitle,
             trailing: IconButton(
-              tooltip: 'نزّلها في التسوق',
+              tooltip: context.l10n.pantryToShopping,
               onPressed: () => unawaited(showQuickGroceryDialog(context, ref)),
               icon: const Icon(ZadIcons.add, color: ZadWorldColors.family),
             ),
           ),
-          _subtitle(
-            'قائمة المشتريات التي تمت إضافتها من قبل أفراد العائلة أو '
-            'اقترحها زاد.',
-          ),
+          _subtitle(context.l10n.famGroceriesSubtitle),
           if (view.isLoading && view.groceries.isEmpty)
             const FamilyLoading(art: ZadIconArt.cart)
           else if (view.groceries.isEmpty)
@@ -811,8 +811,8 @@ class FamilyGroceriesTab extends ConsumerWidget {
               child: ZadEmptyState(
                 art: ZadArt.icon(ZadIconArt.cart, size: 64),
                 icon: ZadIcons.shopping,
-                title: 'لا توجد طلبات بقالة حالياً.',
-                message: 'اكتب في الشات "أضف حليب" أو دوس + فوق.',
+                title: context.l10n.famNoGroceryRequests,
+                message: context.l10n.famGroceryHint,
               ),
             ),
           for (final (i, item) in view.groceries.indexed)
@@ -884,8 +884,8 @@ class FamilyKidsTab extends ConsumerWidget {
       padding: _listPadding,
       sliver: SliverList.list(
         children: <Widget>[
-          _heading(ZadIconArt.jar, 'مصاريف الأبناء'),
-          _subtitle('نظرة عامة على أرصدة وطلبات الأبناء'),
+          _heading(ZadIconArt.jar, context.l10n.famExpensesTitle),
+          _subtitle(context.l10n.famChildrenOverview),
           if (children.isNotEmpty && isParent)
             ParentReportSection(family: family),
           if (children.isNotEmpty) _PurchasePauseSwitch(familyId: family.id),
@@ -896,8 +896,8 @@ class FamilyKidsTab extends ConsumerWidget {
               child: ZadEmptyState(
                 art: ZadArt.icon(ZadIconArt.family, size: 64),
                 icon: ZadIcons.child,
-                title: 'لا يوجد أبناء مسجلين بعد',
-                message: 'من صفحة الأعضاء خلّي أي فرد "طفل".',
+                title: context.l10n.famNoChildrenYet,
+                message: context.l10n.famSetChildHint,
               ),
             ),
           for (final (i, child) in children.indexed)
@@ -977,11 +977,8 @@ class _PurchasePauseState extends ConsumerState<_PurchasePauseSwitch> {
     secondary: ZadArt.icon(ZadIconArt.brain, size: 32),
     value: _on ?? false,
     onChanged: _on == null ? null : (v) => unawaited(_toggle(v)),
-    title: const Text('وقفة تفكير ٢٤ ساعة'),
-    subtitle: const Text(
-      'طلب الشرا مايتوافقش عليه قبل يوم من ما اتبعت. الرفض في أي وقت، '
-      'وطلب المصروف مش متأثر.',
-    ),
+    title: Text(context.l10n.famThinkPause),
+    subtitle: Text(context.l10n.famThinkPauseHint),
   );
 }
 
@@ -1109,28 +1106,28 @@ class _KidCard extends ConsumerWidget {
         art: ZadArt.icon(ZadIconArt.coin, size: 64),
         tint: ZadColors.mustardOchre,
         scrollable: true,
-        title: Text('مصروف لـ${child.alias}'),
+        title: Text(context.l10n.famChildExpenseTitle(child.alias)),
         content: TextField(
           controller: fields[0],
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            labelText: 'المبلغ ($currency)',
-            helperText: 'بيتضاف لرصيده على طول',
+            labelText: context.l10n.kidsAmountLabel(currency),
+            helperText: context.l10n.famAddedToBalance,
             border: const OutlineInputBorder(),
           ),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () {
               final value = parseMoneyInput(fields[0].text);
               if (value != null) Navigator.of(dialogContext).pop(value);
             },
-            child: const Text('حوّل'),
+            child: Text(context.l10n.famTransferAction),
           ),
         ],
       ),
@@ -1168,9 +1165,13 @@ class _KidCard extends ConsumerWidget {
                     Text(child.alias, style: ZadType.titleSmall),
                     Text(
                       <String>[
-                        'الرصيد: ${familyMoney(child.balance, currency)}',
+                        context.l10n.famBalanceLine(
+                          familyMoney(child.balance, currency),
+                        ),
                         if (child.savingsGoal > 0)
-                          'الهدف: ${familyMoney(child.savingsGoal, currency)}',
+                          context.l10n.famGoalLine(
+                            familyMoney(child.savingsGoal, currency),
+                          ),
                       ].join(' | '),
                       style: ZadType.labelSmall.copyWith(
                         color: ZadColors.inkMuted,
@@ -1189,7 +1190,7 @@ class _KidCard extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  '$done/${chores.length} مهام',
+                  context.l10n.famChoresProgress(done, chores.length),
                   style: ZadType.labelSmall.copyWith(
                     color: ZadWorldColors.family,
                   ),
@@ -1203,7 +1204,7 @@ class _KidCard extends ConsumerWidget {
             child: OutlinedButton.icon(
               onPressed: () => unawaited(_sendAllowance(context, controller)),
               icon: const Icon(ZadIcons.wallet, size: 16),
-              label: const Text('حوّل مصروف'),
+              label: Text(context.l10n.famSendAllowance),
             ),
           ),
           if ((child.dailyLimit ?? 0) > 0) ...<Widget>[
@@ -1218,7 +1219,7 @@ class _KidCard extends ConsumerWidget {
           if (spending case final s?) ...<Widget>[
             const SizedBox(height: ZadSpacing.sm),
             SpendLimitBar(
-              label: 'المصروف الشهري',
+              label: context.l10n.famMonthlySpending,
               spent: s.monthlyTotal,
               limit: s.budgetCeiling,
               currency: currency,
@@ -1237,7 +1238,7 @@ class _KidCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'الطلبات المعلقة (${requests.length})',
+                    context.l10n.famPendingRequests(requests.length),
                     style: ZadType.labelSmall.copyWith(
                       fontWeight: FontWeight.w700,
                       color: ZadColors.inkMuted,
@@ -1264,7 +1265,7 @@ class _KidCard extends ConsumerWidget {
                           onPressed: () =>
                               unawaited(controller.decide(r, approve: true)),
                           icon: const Icon(ZadIcons.selected, size: 14),
-                          label: const Text('موافقة'),
+                          label: Text(context.l10n.famApprove),
                         ),
                         TextButton.icon(
                           style: TextButton.styleFrom(
@@ -1273,7 +1274,7 @@ class _KidCard extends ConsumerWidget {
                           onPressed: () =>
                               unawaited(controller.decide(r, approve: false)),
                           icon: const Icon(ZadIcons.rejected, size: 14),
-                          label: const Text('رفض'),
+                          label: Text(context.l10n.familyJoinReqReject),
                         ),
                       ],
                     ),
@@ -1328,7 +1329,7 @@ class FamilyGoalsTab extends ConsumerWidget {
       padding: _listPadding,
       sliver: SliverList.list(
         children: <Widget>[
-          _heading(ZadIconArt.coin, 'الميزانية والمكافآت'),
+          _heading(ZadIconArt.coin, context.l10n.famBudgetRewards),
           const SizedBox(height: ZadSpacing.lg),
           ZadCard(
             child: Column(
@@ -1338,9 +1339,9 @@ class FamilyGoalsTab extends ConsumerWidget {
                   children: <Widget>[
                     ZadArt.icon(ZadIconArt.jar, size: 28),
                     const SizedBox(width: 6),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'هدف الادخار العائلي',
+                        context.l10n.famSavingsGoalFamily,
                         style: ZadType.titleSmall,
                       ),
                     ),
@@ -1401,7 +1402,7 @@ class FamilyGoalsTab extends ConsumerWidget {
                   ),
                   const SizedBox(height: ZadSpacing.sm),
                   Text(
-                    'لسه مفيش هدف ادخار للشهر ده',
+                    context.l10n.famNoGoalThisMonth,
                     style: ZadType.bodySmall.copyWith(
                       color: ZadColors.inkMuted,
                     ),
@@ -1418,7 +1419,7 @@ class FamilyGoalsTab extends ConsumerWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(ZadIcons.assistant, size: 16),
-                    label: const Text('اقترح هدف بالذكاء الاصطناعي'),
+                    label: Text(context.l10n.famSuggestGoal),
                   ),
                   // The button is off while زاد thinks; the wait ad sits well
                   // clear of it and is never on the save or confirm buttons.
@@ -1435,16 +1436,16 @@ class FamilyGoalsTab extends ConsumerWidget {
             ZadEmptyState(
               art: ZadArt.icon(ZadIconArt.family, size: 64),
               icon: ZadIcons.child,
-              title: 'لا يوجد أبناء مضافين لعرض إحصائياتهم.',
-              message: 'من صفحة الأعضاء خلّي أي فرد "طفل".',
+              title: context.l10n.famNoChildrenForStats,
+              message: context.l10n.famSetChildHint,
             )
           else ...<Widget>[
             ZadCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const Text(
-                    'إحصائيات أرصدة الأبناء',
+                  Text(
+                    context.l10n.famChildBalanceStats,
                     style: ZadType.titleSmall,
                   ),
                   const SizedBox(height: ZadSpacing.lg),
@@ -1519,7 +1520,7 @@ class FamilyGoalsTab extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'إجمالي المكافآت المدفوعة',
+                          context.l10n.famTotalRewardsPaid,
                           style: ZadType.bodyMedium.copyWith(
                             color: ZadColors.inkMuted,
                           ),
@@ -1561,8 +1562,10 @@ class FamilyGoalsTab extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'الهدف: ${familyMoney(s.targetAmount, currency)} خلال '
-              '${s.durationDays} يوم',
+              context.l10n.famGoalSummary(
+                familyMoney(s.targetAmount, currency),
+                s.durationDays,
+              ),
             ),
             if (s.rewardSuggestion.isNotEmpty) ...<Widget>[
               const SizedBox(height: 6),
@@ -1586,11 +1589,11 @@ class FamilyGoalsTab extends ConsumerWidget {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(c).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('اعتماد الهدف'),
+            child: Text(context.l10n.famApproveGoal),
           ),
         ],
       ),

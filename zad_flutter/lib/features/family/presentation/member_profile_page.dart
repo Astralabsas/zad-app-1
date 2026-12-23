@@ -639,7 +639,7 @@ class _About extends ConsumerWidget {
                   children: <Widget>[
                     for (final role in FamilyRole.values)
                       ChoiceChip(
-                        label: Text(role.label),
+                        label: Text(familyRoleLabel(role, context.l10n)),
                         selected: member.role == role,
                         onSelected: member.role == role
                             ? null
@@ -684,14 +684,15 @@ class _About extends ConsumerWidget {
     bool on,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
-    final consentText = context.l10n.profileChildModeNeedsConsent;
+    final l = context.l10n;
+    final consentText = l.profileChildModeNeedsConsent;
     final controller = ref.read(familyControllerProvider.notifier);
     if (await controller.setChildMode(member, on: on)) return;
     final failure = ref.read(familyControllerProvider).failure;
     if (failure != null) {
       final text = failure == FamilyFailure.needsConsent
           ? consentText
-          : failure.message;
+          : familyFailureMessage(failure, l);
       messenger.showSnackBar(SnackBar(content: Text(text)));
     }
   }

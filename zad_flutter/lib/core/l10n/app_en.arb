@@ -9032,5 +9032,223 @@
   "flLimitsAdminOnly": "Only an admin can set spending limits.",
   "flLimitsNotSaved": "The limits weren't saved. Try again.",
   "flGoalNoSuggestion": "Zad couldn't suggest a goal right now. Try again.",
-  "flGoalNotSaved": "The goal wasn't saved. Try again."
+  "flGoalNotSaved": "The goal wasn't saved. Try again.",
+  "proposalAlreadyPosted": "It was already recorded, so nothing was repeated.",
+  "proposalPosted": "Done, it's recorded.",
+  "proposalAlreadyRejected": "It was already rejected.",
+  "proposalRejected": "Done, it won't be counted.",
+  "proposalMerged": "We treated them as one transaction, so it won't be counted twice.",
+  "proposalExpired": "This request is more than a week old and has expired.",
+  "proposalPostpone4h": "Postpone 4 hours",
+  "proposalPickDirection": "Pick the direction",
+  "proposalIncomeExpected": "Expected income",
+  "proposalTransferExpected": "Expected transfer",
+  "proposalExpenseExpected": "Expected expense",
+  "proposalSource": "Source: {source}",
+  "@proposalSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalBalanceUnchanged": "Your balance won't change before you decide.",
+  "proposalDecideFailed": "The decision could not be applied. Try again.",
+  "proposalDeciding": "Applying the decision…",
+  "proposalDuplicateQuestion": "Another transaction with the same amount came in at about the same time. Is it the same transaction?",
+  "proposalSameTransaction": "Same transaction",
+  "proposalSeparateTransaction": "A different one",
+  "proposalDirectionWrong": "Wrong direction?",
+  "proposalLoadFailed": "Couldn't load the requests",
+  "proposalNothingWaiting": "Nothing is waiting for you",
+  "proposalBankWaitingHint": "When a bank message needs your confirmation, you'll find it here.",
+  "proposalKindTransfer": "Transfer",
+  "familyRoleAdmin": "Admin",
+  "familyRoleMember": "Member",
+  "familyRoleChild": "Child",
+  "familyFailInvalidCode": "That code isn't right. Get a new one from the family admin.",
+  "familyFailTooMany": "Too many codes tried. Wait an hour and try again.",
+  "familyFailAlreadyInFamily": "You're already in a family. Leave it first.",
+  "familyFailLastAdmin": "You're the last admin. Make someone else an admin first.",
+  "familyFailNotAllowed": "This is for admins only.",
+  "familyFailOffline": "This needs an internet connection.",
+  "familyFailUnknown": "Something went wrong. Try again.",
+  "famDoneTasks": "{count, plural, =1{1 task} other{{count} tasks}}",
+  "@famDoneTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famTreeScore": "{count, plural, =1{1 tasbih} other{{count} tasbih}}",
+  "@famTreeScore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famSavingsGoalTitle": "Savings goal",
+  "famNoLimit": "No limit",
+  "famGroceriesTitle": "Shared groceries",
+  "famGroceriesSubtitle": "The list of things family members added or Zad suggested.",
+  "famNoGroceryRequests": "No grocery requests right now.",
+  "famGroceryHint": "Type \"add milk\" in the chat or tap + at the top.",
+  "famExpensesTitle": "Children's spending",
+  "famChildrenOverview": "An overview of the children's balances and requests",
+  "famNoChildrenYet": "No children added yet",
+  "famSetChildHint": "On the members page, set any member to \"child\".",
+  "famThinkPause": "24-hour pause to think",
+  "famThinkPauseHint": "A purchase request isn't approved until a day after it was sent. Declining works any time, and allowance requests aren't affected.",
+  "famChildExpenseTitle": "Allowance for {alias}",
+  "@famChildExpenseTitle": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famAddedToBalance": "Added to their balance straight away",
+  "famTransferAction": "Send",
+  "famBalanceLine": "Balance: {amount}",
+  "@famBalanceLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famGoalLine": "Goal: {amount}",
+  "@famGoalLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famChoresProgress": "{done}/{total} {total, plural, =1{task} other{tasks}}",
+  "@famChoresProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "famSendAllowance": "Send allowance",
+  "famMonthlySpending": "Monthly spending",
+  "famPendingRequests": "Pending requests ({count})",
+  "@famPendingRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famApprove": "Approve",
+  "famBudgetRewards": "Budget and rewards",
+  "famSavingsGoalFamily": "Family savings goal",
+  "famNoGoalThisMonth": "No savings goal for this month yet",
+  "famSuggestGoal": "Suggest a goal with AI",
+  "famNoChildrenForStats": "No children added to show their stats.",
+  "famChildBalanceStats": "Children's balance stats",
+  "famTotalRewardsPaid": "Total rewards paid",
+  "famGoalSummary": "Goal: {amount} over {days, plural, =1{1 day} other{{days} days}}",
+  "@famGoalSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famApproveGoal": "Approve goal",
+  "famChatStartHint": "Start the chat by sending the first message to your family",
+  "famChatAddChores": "Add chores",
+  "famChatRequestGroceries": "Request groceries",
+  "famChatAskZad": "Ask @Zad",
+  "famUnpin": "Unpin",
+  "famPin": "Pin",
+  "famReact": "React",
+  "famEmergencyFrom": "Emergency call from {alias}!",
+  "@famEmergencyFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPurchaseFrom": "Purchase request from {alias}",
+  "@famPurchaseFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famApproveAndDeduct": "Approve and deduct",
+  "famApproved": "Approved",
+  "famRejected": "Rejected",
+  "famVoteFrom": "Vote from {alias}",
+  "@famVoteFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollCloses": "{time} · Closes {closesIn}",
+  "@famPollCloses": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "closesIn": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosePoll": "Close poll",
+  "famPollNoVotes": "Closed with no votes",
+  "famPollTie": "Closed in a tie — the decision is yours",
+  "famPollAdultsAgreed": "The adults all agreed on «{option}»",
+  "@famPollAdultsAgreed": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollMajority": "The majority chose «{option}»",
+  "@famPollMajority": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosesInHour": "in an hour",
+  "famClosesInHours": "in {hours, plural, =1{1 hour} other{{hours} hours}}",
+  "@famClosesInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "famClosesTomorrow": "tomorrow",
+  "famClosesInDays": "in {days, plural, =1{1 day} other{{days} days}}",
+  "@famClosesInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famComposerHint": "Write a message or @Zad..."
 }

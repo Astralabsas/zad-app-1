@@ -129,15 +129,15 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
                     child: ZadEmptyState(
                       art: ZadArt.icon(ZadIconArt.chat, size: 64),
                       icon: ZadIcons.ask,
-                      title: 'لا توجد رسائل بعد',
-                      message: 'ابدأ المحادثة بإرسال أول رسالة لعائلتك',
+                      title: context.l10n.kidsNoMessagesYet,
+                      message: context.l10n.famChatStartHint,
                       action: Wrap(
                         spacing: ZadSpacing.sm,
                         alignment: WrapAlignment.center,
                         children: <Widget>[
                           ActionChip(
                             avatar: const Icon(ZadIcons.chore, size: 16),
-                            label: const Text('أضف مهام'),
+                            label: Text(context.l10n.famChatAddChores),
                             onPressed: () => unawaited(
                               showQuickTaskDialog(
                                 context,
@@ -149,13 +149,13 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
                           ),
                           ActionChip(
                             avatar: const Icon(ZadIcons.shopping, size: 16),
-                            label: const Text('اطلب بقالة'),
+                            label: Text(context.l10n.famChatRequestGroceries),
                             onPressed: () =>
                                 unawaited(showQuickGroceryDialog(context, ref)),
                           ),
                           ActionChip(
                             avatar: const Icon(ZadIcons.assistant, size: 16),
-                            label: const Text('استشر @Zad'),
+                            label: Text(context.l10n.famChatAskZad),
                             onPressed: () => setState(() {
                               _text.text = '@Zad ';
                               _text.selection = TextSelection.collapsed(
@@ -299,9 +299,9 @@ class _DateChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = DateTime(now.year, now.month, now.day);
     final label = day == today
-        ? 'اليوم'
+        ? context.l10n.dayToday
         : day == today.subtract(const Duration(days: 1))
-        ? 'أمس'
+        ? context.l10n.dayYesterday
         : '${day.year}/${day.month.toString().padLeft(2, '0')}/'
               '${day.day.toString().padLeft(2, '0')}';
     return Padding(
@@ -371,7 +371,7 @@ class _MessageRow extends ConsumerWidget {
       ),
       FamilyMessageType.poll => _PollBubble(
         message: message,
-        alias: isAi ? 'زاد' : alias,
+        alias: isAi ? context.l10n.appTitle : alias,
         myId: me.id,
         canClose: isMe || me.role == FamilyRole.admin,
       ),
@@ -666,7 +666,7 @@ class _TextBubble extends ConsumerWidget {
                       Icon(ZadIcons.play, size: 20, color: fg),
                       const SizedBox(width: ZadSpacing.sm),
                       Text(
-                        'رسالة صوتية',
+                        context.l10n.heldKindVoice,
                         style: ZadType.bodySmall.copyWith(color: fg),
                       ),
                     ],
@@ -705,7 +705,9 @@ class _TextBubble extends ConsumerWidget {
             children: <Widget>[
               if (!minor)
                 IconButton(
-                  tooltip: message.isPinned ? 'إلغاء التثبيت' : 'تثبيت',
+                  tooltip: message.isPinned
+                      ? context.l10n.famUnpin
+                      : context.l10n.famPin,
                   visualDensity: VisualDensity.compact,
                   onPressed: () => unawaited(controller.togglePin(message)),
                   icon: Icon(
@@ -717,7 +719,7 @@ class _TextBubble extends ConsumerWidget {
                   ),
                 ),
               IconButton(
-                tooltip: 'تفاعل',
+                tooltip: context.l10n.famReact,
                 visualDensity: VisualDensity.compact,
                 onPressed: onTogglePicker,
                 icon: Icon(
@@ -804,7 +806,7 @@ class _SosBubble extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'نداء طوارئ من $alias!',
+                    context.l10n.famEmergencyFrom(alias),
                     style: ZadType.titleSmall.copyWith(
                       color: ZadColors.terracottaRust,
                     ),
@@ -886,7 +888,7 @@ class _RequestBubble extends ConsumerWidget {
                 const SizedBox(width: ZadSpacing.sm),
                 Expanded(
                   child: Text(
-                    'طلب شراء من $alias',
+                    context.l10n.famPurchaseFrom(alias),
                     style: ZadType.titleSmall.copyWith(
                       color: ZadWorldColors.family,
                     ),
@@ -911,7 +913,7 @@ class _RequestBubble extends ConsumerWidget {
                       unawaited(HapticFeedback.heavyImpact());
                       unawaited(controller.decide(message, approve: true));
                     },
-                    child: const Text('موافقة وخصم'),
+                    child: Text(context.l10n.famApproveAndDeduct),
                   ),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
@@ -922,22 +924,22 @@ class _RequestBubble extends ConsumerWidget {
                       unawaited(HapticFeedback.selectionClick());
                       unawaited(controller.decide(message, approve: false));
                     },
-                    child: const Text('رفض'),
+                    child: Text(context.l10n.familyJoinReqReject),
                   ),
                 ],
               ),
             ] else if (status == RequestStatus.approved) ...<Widget>[
               const SizedBox(height: ZadSpacing.sm),
-              const _Status(
+              _Status(
                 icon: ZadIcons.selected,
-                text: 'تمت الموافقة',
+                text: context.l10n.famApproved,
                 color: ZadWorldColors.family,
               ),
             ] else if (status == RequestStatus.rejected) ...<Widget>[
               const SizedBox(height: ZadSpacing.sm),
               _Status(
                 icon: ZadIcons.rejected,
-                text: 'مرفوض',
+                text: context.l10n.famRejected,
                 color: ZadColors.terracottaRust,
               ),
             ],
@@ -1013,7 +1015,7 @@ class _PollBubble extends ConsumerWidget {
                 Icon(ZadIcons.poll, color: ZadColors.mustardOchre),
                 const SizedBox(width: ZadSpacing.sm),
                 Text(
-                  'تصويت من $alias',
+                  context.l10n.famVoteFrom(alias),
                   style: ZadType.titleSmall.copyWith(
                     color: ZadColors.mustardOchre,
                   ),
@@ -1094,7 +1096,7 @@ class _PollBubble extends ConsumerWidget {
             if (closed) ...<Widget>[
               const SizedBox(height: ZadSpacing.xs),
               Text(
-                _pollOutcome(message, winner, options),
+                _pollOutcome(context.l10n, message, winner, options),
                 style: ZadType.labelMedium.copyWith(
                   color: ZadColors.mustardOchre,
                 ),
@@ -1106,8 +1108,14 @@ class _PollBubble extends ConsumerWidget {
                   child: Text(
                     closed || closesAt == null
                         ? _time(message.createdAt)
-                        : '${_time(message.createdAt)} · بيقفل '
-                              '${_closesIn(closesAt, ref.read(nowProvider)())}',
+                        : context.l10n.famPollCloses(
+                            _time(message.createdAt),
+                            _closesIn(
+                              context.l10n,
+                              closesAt,
+                              ref.read(nowProvider)(),
+                            ),
+                          ),
                     style: ZadType.labelSmall.copyWith(
                       color: ZadColors.inkMuted,
                     ),
@@ -1123,7 +1131,7 @@ class _PollBubble extends ConsumerWidget {
                           .read(familyLifeControllerProvider.notifier)
                           .closePoll(message),
                     ),
-                    child: const Text('اقفل التصويت'),
+                    child: Text(context.l10n.famClosePoll),
                   ),
               ],
             ),
@@ -1136,23 +1144,28 @@ class _PollBubble extends ConsumerWidget {
 
 /// The closed poll's line: the winner and whether the adults agreed, a tie,
 /// or nobody voted.
-String _pollOutcome(FamilyMessage poll, int? winner, List<String> options) {
-  if (poll.pollVotes.isEmpty) return 'اتقفل من غير أصوات';
+String _pollOutcome(
+  ZadL10n l,
+  FamilyMessage poll,
+  int? winner,
+  List<String> options,
+) {
+  if (poll.pollVotes.isEmpty) return l.famPollNoVotes;
   if (winner == null || winner >= options.length) {
-    return 'اتقفل بتعادل — القرار لكم';
+    return l.famPollTie;
   }
   return poll.pollConsensus
-      ? 'الكبار كلهم اتفقوا على «${options[winner]}»'
-      : 'الأغلبية اختارت «${options[winner]}»';
+      ? l.famPollAdultsAgreed(options[winner])
+      : l.famPollMajority(options[winner]);
 }
 
 /// How long until the poll closes, roughly.
-String _closesIn(DateTime closesAt, DateTime now) {
+String _closesIn(ZadL10n l, DateTime closesAt, DateTime now) {
   final left = closesAt.difference(now);
-  if (left.inMinutes < 60) return 'خلال ساعة';
-  if (left.inHours < 24) return 'بعد ${left.inHours} ساعة';
+  if (left.inMinutes < 60) return l.famClosesInHour;
+  if (left.inHours < 24) return l.famClosesInHours(left.inHours);
   final days = (left.inHours / 24).round();
-  return days == 1 ? 'بكرة' : 'بعد $days أيام';
+  return days == 1 ? l.famClosesTomorrow : l.famClosesInDays(days);
 }
 
 class _Composer extends StatelessWidget {
@@ -1319,8 +1332,8 @@ class _Composer extends StatelessWidget {
                             maxLines: 4,
                             textInputAction: TextInputAction.send,
                             onSubmitted: (_) => onSend(),
-                            decoration: const InputDecoration(
-                              hintText: 'اكتب رسالة أو @Zad...',
+                            decoration: InputDecoration(
+                              hintText: context.l10n.famComposerHint,
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
@@ -1330,7 +1343,7 @@ class _Composer extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'إرسال',
+                          tooltip: context.l10n.commonSend,
                           onPressed: onSend,
                           icon: const CircleAvatar(
                             radius: 18,

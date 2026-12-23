@@ -18194,5 +18194,223 @@
   "flLimitsAdminOnly": "حدود الصرف يحطها المسؤول بس.",
   "flLimitsNotSaved": "الحدود ماتحفظتش. جرّب تاني.",
   "flGoalNoSuggestion": "زاد ماقدرش يقترح هدف دلوقتي. جرّب تاني.",
-  "flGoalNotSaved": "الهدف ماتحفظش. جرّب تاني."
+  "flGoalNotSaved": "الهدف ماتحفظش. جرّب تاني.",
+  "proposalAlreadyPosted": "كانت متسجلة بالفعل، وماتكررتش.",
+  "proposalPosted": "تمام، اتسجلت.",
+  "proposalAlreadyRejected": "كانت مرفوضة بالفعل.",
+  "proposalRejected": "تمام، مش هتتحسب.",
+  "proposalMerged": "اعتبرناهم عملية واحدة، ومش هتتحسب مرتين.",
+  "proposalExpired": "الطلب ده عدت عليه أكتر من أسبوع وانتهت صلاحيته.",
+  "proposalPostpone4h": "أجّل ٤ ساعات",
+  "proposalPickDirection": "حدد الاتجاه",
+  "proposalIncomeExpected": "دخل متوقع",
+  "proposalTransferExpected": "تحويل متوقع",
+  "proposalExpenseExpected": "مصروف متوقع",
+  "proposalSource": "المصدر: {source}",
+  "@proposalSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalBalanceUnchanged": "لن يتغير الرصيد قبل قرارك.",
+  "proposalDecideFailed": "تعذر تنفيذ القرار. حاول مرة أخرى.",
+  "proposalDeciding": "جارٍ تنفيذ القرار…",
+  "proposalDuplicateQuestion": "توجد عملية أخرى بنفس المبلغ في نفس الوقت تقريبًا. هل هذه نفس المعاملة؟",
+  "proposalSameTransaction": "نفس المعاملة",
+  "proposalSeparateTransaction": "عملية أخرى",
+  "proposalDirectionWrong": "الاتجاه غير صحيح؟",
+  "proposalLoadFailed": "مقدرتش أجيب الطلبات",
+  "proposalNothingWaiting": "مفيش حاجة مستنية منك",
+  "proposalBankWaitingHint": "أول ما توصل رسالة بنك محتاجة تأكيدك، هتلاقيها هنا.",
+  "proposalKindTransfer": "تحويل",
+  "familyRoleAdmin": "مسؤول",
+  "familyRoleMember": "فرد",
+  "familyRoleChild": "طفل",
+  "familyFailInvalidCode": "الكود ده مش صح. خده تاني من صاحب العيلة.",
+  "familyFailTooMany": "جربت أكواد كتير. استنى ساعة وجرّب تاني.",
+  "familyFailAlreadyInFamily": "إنت بالفعل في عيلة. اخرج منها الأول.",
+  "familyFailLastAdmin": "إنت آخر مسؤول. خلّي حد تاني مسؤول الأول.",
+  "familyFailNotAllowed": "ده للمسؤول بس.",
+  "familyFailOffline": "محتاج نت عشان ده.",
+  "familyFailUnknown": "حصلت مشكلة. جرّب تاني.",
+  "famDoneTasks": "{count} مهام",
+  "@famDoneTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famTreeScore": "{count} تسبيحة",
+  "@famTreeScore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famSavingsGoalTitle": "هدف التوفير",
+  "famNoLimit": "بدون حد",
+  "famGroceriesTitle": "البقالة المشتركة",
+  "famGroceriesSubtitle": "قائمة المشتريات التي تمت إضافتها من قبل أفراد العائلة أو اقترحها زاد.",
+  "famNoGroceryRequests": "لا توجد طلبات بقالة حالياً.",
+  "famGroceryHint": "اكتب في الشات \"أضف حليب\" أو دوس + فوق.",
+  "famExpensesTitle": "مصاريف الأبناء",
+  "famChildrenOverview": "نظرة عامة على أرصدة وطلبات الأبناء",
+  "famNoChildrenYet": "لا يوجد أبناء مسجلين بعد",
+  "famSetChildHint": "من صفحة الأعضاء خلّي أي فرد \"طفل\".",
+  "famThinkPause": "وقفة تفكير ٢٤ ساعة",
+  "famThinkPauseHint": "طلب الشرا مايتوافقش عليه قبل يوم من ما اتبعت. الرفض في أي وقت، وطلب المصروف مش متأثر.",
+  "famChildExpenseTitle": "مصروف لـ{alias}",
+  "@famChildExpenseTitle": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famAddedToBalance": "بيتضاف لرصيده على طول",
+  "famTransferAction": "حوّل",
+  "famBalanceLine": "الرصيد: {amount}",
+  "@famBalanceLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famGoalLine": "الهدف: {amount}",
+  "@famGoalLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famChoresProgress": "{done}/{total} مهام",
+  "@famChoresProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "famSendAllowance": "حوّل مصروف",
+  "famMonthlySpending": "المصروف الشهري",
+  "famPendingRequests": "الطلبات المعلقة ({count})",
+  "@famPendingRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famApprove": "موافقة",
+  "famBudgetRewards": "الميزانية والمكافآت",
+  "famSavingsGoalFamily": "هدف الادخار العائلي",
+  "famNoGoalThisMonth": "لسه مفيش هدف ادخار للشهر ده",
+  "famSuggestGoal": "اقترح هدف بالذكاء الاصطناعي",
+  "famNoChildrenForStats": "لا يوجد أبناء مضافين لعرض إحصائياتهم.",
+  "famChildBalanceStats": "إحصائيات أرصدة الأبناء",
+  "famTotalRewardsPaid": "إجمالي المكافآت المدفوعة",
+  "famGoalSummary": "الهدف: {amount} خلال {days} يوم",
+  "@famGoalSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famApproveGoal": "اعتماد الهدف",
+  "famChatStartHint": "ابدأ المحادثة بإرسال أول رسالة لعائلتك",
+  "famChatAddChores": "أضف مهام",
+  "famChatRequestGroceries": "اطلب بقالة",
+  "famChatAskZad": "استشر @Zad",
+  "famUnpin": "إلغاء التثبيت",
+  "famPin": "تثبيت",
+  "famReact": "تفاعل",
+  "famEmergencyFrom": "نداء طوارئ من {alias}!",
+  "@famEmergencyFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPurchaseFrom": "طلب شراء من {alias}",
+  "@famPurchaseFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famApproveAndDeduct": "موافقة وخصم",
+  "famApproved": "تمت الموافقة",
+  "famRejected": "مرفوض",
+  "famVoteFrom": "تصويت من {alias}",
+  "@famVoteFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollCloses": "{time} · بيقفل {closesIn}",
+  "@famPollCloses": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "closesIn": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosePoll": "اقفل التصويت",
+  "famPollNoVotes": "اتقفل من غير أصوات",
+  "famPollTie": "اتقفل بتعادل — القرار لكم",
+  "famPollAdultsAgreed": "الكبار كلهم اتفقوا على «{option}»",
+  "@famPollAdultsAgreed": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollMajority": "الأغلبية اختارت «{option}»",
+  "@famPollMajority": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosesInHour": "خلال ساعة",
+  "famClosesInHours": "بعد {hours} ساعة",
+  "@famClosesInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "famClosesTomorrow": "بكرة",
+  "famClosesInDays": "بعد {days} أيام",
+  "@famClosesInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famComposerHint": "اكتب رسالة أو @Zad..."
 }

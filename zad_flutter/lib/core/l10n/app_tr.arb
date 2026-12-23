@@ -7012,5 +7012,223 @@
   "flLimitsAdminOnly": "Harcama sınırlarını yalnızca yönetici belirleyebilir.",
   "flLimitsNotSaved": "Sınırlar kaydedilemedi. Tekrar dene.",
   "flGoalNoSuggestion": "Zad şu anda hedef öneremedi. Tekrar dene.",
-  "flGoalNotSaved": "Hedef kaydedilemedi. Tekrar dene."
+  "flGoalNotSaved": "Hedef kaydedilemedi. Tekrar dene.",
+  "proposalAlreadyPosted": "Zaten kaydedilmişti, tekrarlanmadı.",
+  "proposalPosted": "Tamam, kaydedildi.",
+  "proposalAlreadyRejected": "Zaten reddedilmişti.",
+  "proposalRejected": "Tamam, sayılmayacak.",
+  "proposalMerged": "Bunları tek işlem saydık, iki kez sayılmayacak.",
+  "proposalExpired": "Bu talebin üzerinden bir haftadan fazla zaman geçti ve süresi doldu.",
+  "proposalPostpone4h": "4 saat ertele",
+  "proposalPickDirection": "Yönü seç",
+  "proposalIncomeExpected": "Beklenen gelir",
+  "proposalTransferExpected": "Beklenen transfer",
+  "proposalExpenseExpected": "Beklenen gider",
+  "proposalSource": "Kaynak: {source}",
+  "@proposalSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalBalanceUnchanged": "Kararından önce bakiye değişmeyecek.",
+  "proposalDecideFailed": "Karar uygulanamadı. Tekrar dene.",
+  "proposalDeciding": "Karar uygulanıyor…",
+  "proposalDuplicateQuestion": "Aynı tutarda, neredeyse aynı anda başka bir işlem var. Bu aynı işlem mi?",
+  "proposalSameTransaction": "Aynı işlem",
+  "proposalSeparateTransaction": "Başka bir işlem",
+  "proposalDirectionWrong": "Yön yanlış mı?",
+  "proposalLoadFailed": "Talepler yüklenemedi",
+  "proposalNothingWaiting": "Senden bekleyen bir şey yok",
+  "proposalBankWaitingHint": "Onayını gerektiren bir banka mesajı geldiğinde burada göreceksin.",
+  "proposalKindTransfer": "Transfer",
+  "familyRoleAdmin": "Yönetici",
+  "familyRoleMember": "Üye",
+  "familyRoleChild": "Çocuk",
+  "familyFailInvalidCode": "Bu kod doğru değil. Aile yöneticisinden yeni bir tane al.",
+  "familyFailTooMany": "Çok fazla kod denendi. Bir saat bekleyip tekrar dene.",
+  "familyFailAlreadyInFamily": "Zaten bir ailedesin. Önce oradan çık.",
+  "familyFailLastAdmin": "Son yönetici sensin. Önce başka birini yönetici yap.",
+  "familyFailNotAllowed": "Bu yalnızca yöneticiler için.",
+  "familyFailOffline": "Bunun için internet bağlantısı gerekir.",
+  "familyFailUnknown": "Bir sorun oluştu. Tekrar dene.",
+  "famDoneTasks": "{count} görev",
+  "@famDoneTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famTreeScore": "{count} tesbih",
+  "@famTreeScore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famSavingsGoalTitle": "Birikim hedefi",
+  "famNoLimit": "Limit yok",
+  "famGroceriesTitle": "Ortak market listesi",
+  "famGroceriesSubtitle": "Aile üyelerinin eklediği ya da Zad'ın önerdiği alışveriş listesi.",
+  "famNoGroceryRequests": "Şu an market talebi yok.",
+  "famGroceryHint": "Sohbete \"süt ekle\" yaz ya da üstteki + simgesine dokun.",
+  "famExpensesTitle": "Çocukların harcamaları",
+  "famChildrenOverview": "Çocukların bakiyeleri ve taleplerine genel bakış",
+  "famNoChildrenYet": "Henüz kayıtlı çocuk yok",
+  "famSetChildHint": "Üyeler sayfasından bir üyeyi \"çocuk\" yap.",
+  "famThinkPause": "24 saat düşünme molası",
+  "famThinkPauseHint": "Satın alma talebi gönderildikten bir gün sonrasına kadar onaylanmaz. Reddetmek her zaman mümkün; harçlık talepleri etkilenmez.",
+  "famChildExpenseTitle": "{alias} için harçlık",
+  "@famChildExpenseTitle": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famAddedToBalance": "Bakiyesine hemen eklenir",
+  "famTransferAction": "Gönder",
+  "famBalanceLine": "Bakiye: {amount}",
+  "@famBalanceLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famGoalLine": "Hedef: {amount}",
+  "@famGoalLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famChoresProgress": "{done}/{total} görev",
+  "@famChoresProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "famSendAllowance": "Harçlık gönder",
+  "famMonthlySpending": "Aylık harcama",
+  "famPendingRequests": "Bekleyen talepler ({count})",
+  "@famPendingRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "famApprove": "Onayla",
+  "famBudgetRewards": "Bütçe ve ödüller",
+  "famSavingsGoalFamily": "Aile birikim hedefi",
+  "famNoGoalThisMonth": "Bu ay için henüz birikim hedefi yok",
+  "famSuggestGoal": "Yapay zekayla hedef öner",
+  "famNoChildrenForStats": "İstatistiklerini göstermek için eklenmiş çocuk yok.",
+  "famChildBalanceStats": "Çocuk bakiyesi istatistikleri",
+  "famTotalRewardsPaid": "Ödenen toplam ödül",
+  "famGoalSummary": "Hedef: {amount}, {days} gün içinde",
+  "@famGoalSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famApproveGoal": "Hedefi onayla",
+  "famChatStartHint": "Sohbete ailene ilk mesajı göndererek başla",
+  "famChatAddChores": "Görev ekle",
+  "famChatRequestGroceries": "Market iste",
+  "famChatAskZad": "@Zad'a danış",
+  "famUnpin": "Sabitlemeyi kaldır",
+  "famPin": "Sabitle",
+  "famReact": "Tepki ver",
+  "famEmergencyFrom": "{alias} adlı kişiden acil çağrı!",
+  "@famEmergencyFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPurchaseFrom": "{alias} adlı kişiden satın alma talebi",
+  "@famPurchaseFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famApproveAndDeduct": "Onayla ve düş",
+  "famApproved": "Onaylandı",
+  "famRejected": "Reddedildi",
+  "famVoteFrom": "{alias} oyu",
+  "@famVoteFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollCloses": "{time} · {closesIn} kapanır",
+  "@famPollCloses": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "closesIn": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosePoll": "Oylamayı kapat",
+  "famPollNoVotes": "Hiç oy almadan kapandı",
+  "famPollTie": "Berabere kapandı — karar sizin",
+  "famPollAdultsAgreed": "Yetişkinlerin hepsi «{option}» üzerinde anlaştı",
+  "@famPollAdultsAgreed": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famPollMajority": "Çoğunluk «{option}» seçti",
+  "@famPollMajority": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "famClosesInHour": "bir saat içinde",
+  "famClosesInHours": "{hours} saat içinde",
+  "@famClosesInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "famClosesTomorrow": "yarın",
+  "famClosesInDays": "{days} gün içinde",
+  "@famClosesInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "famComposerHint": "Mesaj yaz ya da @Zad..."
 }

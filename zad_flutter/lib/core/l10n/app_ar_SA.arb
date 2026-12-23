@@ -2907,5 +2907,11 @@
   "flLimitsAdminOnly": "حدود الصرف يحطها المسؤول فقط.",
   "flLimitsNotSaved": "ما تحفظت الحدود. جرّب مرة ثانية.",
   "flGoalNoSuggestion": "زاد ما قدر يقترح هدف الحين. جرّب مرة ثانية.",
-  "flGoalNotSaved": "ما تحفظ الهدف. جرّب مرة ثانية."
+  "flGoalNotSaved": "ما تحفظ الهدف. جرّب مرة ثانية.",
+  "proposalAlreadyPosted": "كانت مسجلة من قبل، وما تكررت.",
+  "proposalBalanceUnchanged": "الرصيد ما يتغير قبل قرارك.",
+  "proposalDuplicateQuestion": "فيه عملية ثانية بنفس المبلغ تقريباً بنفس الوقت. هل هذي نفس المعاملة؟",
+  "proposalDirectionWrong": "الاتجاه مو صحيح؟",
+  "proposalNothingWaiting": "ما فيه شي ينتظرك",
+  "proposalBankWaitingHint": "أول ما توصل رسالة بنك تحتاج تأكيدك، بتلقاها هنا."
 }
