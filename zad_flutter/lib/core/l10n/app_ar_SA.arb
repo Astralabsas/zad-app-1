@@ -2874,5 +2874,13 @@
   "questionYes": "إيوه",
   "questionNo": "لا",
   "insightsNotRelevant": "ما يهمني",
-  "insightsAlreadyKnew": "عرفت"
+  "insightsAlreadyKnew": "عرفت",
+  "smartRenewBody": "سيتجدد اشتراكك في {name} بمبلغ {amount} {days, plural, =0{اليوم} =1{خلال يوم} =2{خلال يومين} other{خلال {days} أيام}}.",
+  "smartCheckBody": "حسب معدل استهلاكك، {name} قرب يخلص. افتح المخزون وحدّث الكمية عشان أتعلم أكثر",
+  "pushYesMe": "إيه، أنا",
+  "pushNotMe": "مو أنا",
+  "sharingTitle": "تشارك دخولك وخروجك",
+  "sharingBody": "{who} يعرف إذا دخلت أو طلعت من: {places}. وليس مكانك طوال الوقت. تقدر توقفها من «عيلتي».",
+  "sharingSomeone": "أحد من العيلة",
+  "sharingChannelDescription": "يبقى ظاهر ما دامت مشاركة الدخول والخروج مفعّلة"
 }

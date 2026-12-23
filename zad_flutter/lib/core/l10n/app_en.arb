@@ -8898,5 +8898,93 @@
     }
   },
   "localWelcomeTitle": "Welcome to Zad",
-  "localWelcomeBody": "Add transactions or pantry items so we can analyse your data and give smart suggestions."
+  "localWelcomeBody": "Add transactions or pantry items so we can analyse your data and give smart suggestions.",
+  "smartBudgetHead": "Budget alert",
+  "smartBudgetTitle": "Budget alert — {pct}%",
+  "@smartBudgetTitle": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "smartBudgetBody": "You have spent {spent} of your {limit} budget. Check your spending!",
+  "@smartBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewTitle": "{name} renews soon!",
+  "@smartRenewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewBody": "Your {name} subscription renews for {amount} {days, plural, =0{today} =1{in 1 day} other{in {days} days}}.",
+  "@smartRenewBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLowTitle": "Low stock",
+  "smartLowBody": "These items were added to your shopping list: {items}",
+  "@smartLowBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckTitle": "Out of {name}?",
+  "@smartCheckTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckBody": "By your usual pace, {name} should be running out. Open your pantry and update the quantity so I learn better.",
+  "@smartCheckBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pushChannelName": "Zad alerts",
+  "pushChannelDescription": "Timely alerts from your Zad assistant",
+  "pushListen": "Listen to Zad",
+  "pushYesMe": "Yes, it was me",
+  "pushNotMe": "Not me",
+  "sharingTitle": "You are sharing your arrivals and departures",
+  "sharingBody": "{who} can see when you arrive at or leave: {places}. Not your location all the time. You can stop it from “My family”.",
+  "@sharingBody": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingSomeone": "Someone in the family",
+  "sharingAnd": " and ",
+  "sharingChannelName": "Sharing places with family",
+  "sharingChannelDescription": "Stays visible while arrivals and departures are shared"
 }

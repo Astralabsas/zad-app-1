@@ -6878,5 +6878,93 @@
     }
   },
   "localWelcomeTitle": "Zad’a hoş geldin",
-  "localWelcomeBody": "Verilerini inceleyip akıllı öneriler verebilmemiz için işlem ya da kiler ürünü ekle."
+  "localWelcomeBody": "Verilerini inceleyip akıllı öneriler verebilmemiz için işlem ya da kiler ürünü ekle.",
+  "smartBudgetHead": "Bütçe uyarısı",
+  "smartBudgetTitle": "Bütçe uyarısı — %{pct}",
+  "@smartBudgetTitle": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "smartBudgetBody": "{limit} bütçenin {spent} kadarını harcadın. Harcamalarını gözden geçir!",
+  "@smartBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewTitle": "{name} yakında yenileniyor!",
+  "@smartRenewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewBody": "{name} aboneliğin {amount} tutarında {days, plural, =0{bugün} other{{days} gün içinde}} yenilenecek.",
+  "@smartRenewBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLowTitle": "Stok azaldı",
+  "smartLowBody": "Bu ürünler alışveriş listene eklendi: {items}",
+  "@smartLowBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckTitle": "{name} bitti mi?",
+  "@smartCheckTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckBody": "Kullanım hızına göre {name} bitmek üzere olmalı. Kileri aç ve miktarı güncelle ki daha iyi öğreneyim.",
+  "@smartCheckBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pushChannelName": "Zad uyarıları",
+  "pushChannelDescription": "Zad asistanından zamanında uyarılar",
+  "pushListen": "Zad’ı dinle",
+  "pushYesMe": "Evet, bendim",
+  "pushNotMe": "Ben değildim",
+  "sharingTitle": "Giriş ve çıkışlarını paylaşıyorsun",
+  "sharingBody": "{who} şu yerlere giriş ve çıkışını görebilir: {places}. Konumun sürekli değil. “Ailem” bölümünden durdurabilirsin.",
+  "@sharingBody": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingSomeone": "Aileden biri",
+  "sharingAnd": " ve ",
+  "sharingChannelName": "Aileyle yer paylaşımı",
+  "sharingChannelDescription": "Giriş ve çıkış paylaşımı açık olduğu sürece görünür"
 }

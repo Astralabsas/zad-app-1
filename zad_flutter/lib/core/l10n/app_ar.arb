@@ -18060,5 +18060,93 @@
     }
   },
   "localWelcomeTitle": "أهلاً بك في زاد",
-  "localWelcomeBody": "أضف معاملات أو عناصر للمخزون لنتمكن من تحليل بياناتك وتقديم توصيات ذكية."
+  "localWelcomeBody": "أضف معاملات أو عناصر للمخزون لنتمكن من تحليل بياناتك وتقديم توصيات ذكية.",
+  "smartBudgetHead": "تنبيه الميزانية",
+  "smartBudgetTitle": "تنبيه الميزانية — {pct}%",
+  "@smartBudgetTitle": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "smartBudgetBody": "لقد صرفت {spent} من ميزانيتك {limit}. راجع مصاريفك!",
+  "@smartBudgetBody": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewTitle": "تجديد {name} قريب!",
+  "@smartRenewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRenewBody": "سيتجدد اشتراكك في {name} بمبلغ {amount} {days, plural, =0{النهارده} =1{خلال يوم} =2{خلال يومين} other{خلال {days} أيام}}.",
+  "@smartRenewBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLowTitle": "مخزون منخفض",
+  "smartLowBody": "هذه الأصناف نزلت تلقائياً في قائمة التسوق: {items}",
+  "@smartLowBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckTitle": "هل خلص {name}؟",
+  "@smartCheckTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartCheckBody": "حسب معدل استهلاكك، المفروض {name} قرب يخلص. افتح المخزون وحدّث الكمية عشان أتعلم أكتر",
+  "@smartCheckBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pushChannelName": "تنبيهات زاد",
+  "pushChannelDescription": "تنبيهات استباقية من مساعد زاد",
+  "pushListen": "اسمع زاد",
+  "pushYesMe": "أيوه، أنا",
+  "pushNotMe": "مش أنا",
+  "sharingTitle": "بتشارك دخولك وخروجك",
+  "sharingBody": "{who} بيعرف لما تدخل أو تخرج من: {places}. مش مكانك طول الوقت. تقدر توقفها من «عيلتي».",
+  "@sharingBody": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingSomeone": "حد من العيلة",
+  "sharingAnd": " و",
+  "sharingChannelName": "مشاركة الأماكن مع العيلة",
+  "sharingChannelDescription": "بيفضل ظاهر طول ما مشاركة الدخول والخروج شغالة"
 }
