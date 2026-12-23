@@ -164,6 +164,21 @@ export function searchedDeals(reply: unknown): SearchedDeal[] {
   );
 }
 
+/** أسباب core ([why]) زائد اللي searchedDeals شاله (not_an_item)، نسخة تتزاد عليها رفض الباب. */
+export function runWhy(reply: unknown, kept: number): Record<string, number> {
+  const r = (reply ?? {}) as { why?: Record<string, number>; deals?: unknown };
+  const why: Record<string, number> = { ...r.why };
+  const dropped = (Array.isArray(r.deals) ? r.deals.length : 0) - kept;
+  if (dropped > 0) why.not_an_item = dropped;
+  return why;
+}
+
+/** سبب رفض zad_deal_put: «db_already_over»، «db_invalid_input»، أو «db_rpc_error». */
+export function countRefusal(why: Record<string, number>, data: unknown, error: unknown) {
+  const key = `db_${error ? "rpc_error" : String((data as { reason?: unknown } | null)?.reason ?? "refused").slice(0, 40)}`;
+  why[key] = (why[key] ?? 0) + 1;
+}
+
 /** place_city's answer: ok with a city ('' = none there), other_country, or a failure (retried next run). */
 export type CityAnswer = { ok?: boolean; city?: unknown; other_country?: boolean } | null;
 

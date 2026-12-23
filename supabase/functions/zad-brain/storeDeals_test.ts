@@ -161,6 +161,7 @@ Deno.test("dealPutPayload: a flyer deal carries its region's city and 0.7", () =
 });
 
 import { accountDayTargets, INSTAGRAM_STORES_PER_RUN, isInstagramHashtagDay } from "./storeDeals.ts";
+import { countRefusal, runWhy } from "./storeDeals.ts";
 
 Deno.test("instagram: the store's own account every day, the hashtag on Monday and Thursday only", () => {
   // 2026-11-09 Monday, 11-12 Thursday; the rest of that week is account-only.
@@ -194,4 +195,11 @@ Deno.test("flyerReadOutcome: image with zero offers is not_a_flyer; PDF zero or 
   assertEquals(flyerReadOutcome(null), { ok: false, reason: "no_reply" });
   assertEquals(flyerReadOutcome({ ok: true, kind: "image", raw: 3, deals: [] }), { ok: false, reason: "empty_raw_3" });
   assertEquals(flyerReadOutcome({ ok: true, kind: "image", raw: 2, deals: [{}, {}] }), { ok: true, reason: null });
+});
+
+Deno.test("run log reasons: the core's, the dropped heading and the door's refusal", () => {
+  const why = runWhy({ why: { no_price: 2 }, deals: [{}, {}] }, 1);
+  countRefusal(why, { ok: false, reason: "already_over" }, null);
+  countRefusal(why, null, { message: "x" });
+  assertEquals(why, { no_price: 2, not_an_item: 1, db_already_over: 1, db_rpc_error: 1 });
 });

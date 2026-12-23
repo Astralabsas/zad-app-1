@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { CSE_DAILY_CAP_DEFAULT, cseCaps, purposeCap, takeCse } from "./cseBudget.ts";
+import { CSE_DAILY_CAP_DEFAULT, cseCaps, cseErrorReason, purposeCap, takeCse } from "./cseBudget.ts";
 
 const env = (vars: Record<string, string>) => (n: string) => vars[n];
 
@@ -34,4 +34,10 @@ Deno.test("an unreadable budget never stops the search", async () => {
   assertEquals((await takeCse(broken, "deals", { total: 100, deals: 70 })).ok, true);
   const threw = () => Promise.reject(new Error("network"));
   assertEquals((await takeCse(threw, "deals", { total: 100, deals: 70 })).ok, true);
+});
+
+Deno.test("cse 400: a short reason, never the key or the engine id", () => {
+  const body = { error: { message: "API key not valid: SECRETKEY for ENGINE1", errors: [{ reason: "badRequest" }] } };
+  assertEquals(cseErrorReason(body, ["SECRETKEY", "ENGINE1"]), "badRequest: API key not valid: … for …");
+  assertEquals(cseErrorReason(null, []), "no reason given");
 });

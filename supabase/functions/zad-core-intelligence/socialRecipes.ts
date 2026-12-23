@@ -6,7 +6,7 @@
  */
 
 import type { DealHit } from "./liveDeals.ts";
-import { namesOtherCountry } from "./liveDeals.ts";
+import { namesOtherCountry, tally, type Why } from "./liveDeals.ts";
 import { tiktokVideoUrl } from "./tiktokDeals.ts";
 
 /** الحسابات اللي المالك حددها. */
@@ -36,16 +36,19 @@ const handleOf = (url: string) => /tiktok\.com\/@([\w.]+)\/video\//.exec(url)?.[
 
 /** الفيديوهات اللي تستاهل تتقري: لو فيه حساب، بتاعه هو؛ ومش اتقريت قبل كده؛ ومش لبلد تاني. كل واحدة نداء جيميناي. */
 export function socialVideoHits(
-  hits: readonly DealHit[], handle: string | null, known: ReadonlySet<string>, country: string | null, max = 3,
+  hits: readonly DealHit[], handle: string | null, known: ReadonlySet<string>, country: string | null, max = 3, why?: Why,
 ): DealHit[] {
   const out: DealHit[] = [];
   const seen = new Set<string>();
   for (const h of hits) {
     const url = tiktokVideoUrl(h.url);
-    if (!url || seen.has(url) || known.has(url)) continue;
-    if (handle && handleOf(url) !== handle.toLowerCase()) continue;
+    if (!url) { tally(why, "not_video"); continue; }
+    if (seen.has(url)) continue;
+    if (known.has(url)) { tally(why, "already_read"); continue; }
+    if (handle && handleOf(url) !== handle.toLowerCase()) { tally(why, "other_account"); continue; }
     const text = `${h.title} ${h.snippet}`;
-    if (text.trim().length < 12 || (country && namesOtherCountry(text, country))) continue;
+    if (text.trim().length < 12) { tally(why, "no_text"); continue; }
+    if (country && namesOtherCountry(text, country)) { tally(why, "other_country"); continue; }
     seen.add(url);
     out.push({ title: h.title.slice(0, 200), url, snippet: h.snippet.slice(0, 1200) });
     if (out.length >= max) break;

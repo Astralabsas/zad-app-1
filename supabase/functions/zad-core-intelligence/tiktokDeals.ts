@@ -11,17 +11,13 @@
 
 import { PICK_RULE } from "./socialPicks.ts";
 import { deliveryApp } from "../_shared/deliveryApps.ts";
-import { cleanCity, CODES_RULE, type DealHit, namesOtherCountry, searchStoreName } from "./liveDeals.ts";
+import { arabicKey, cleanCity, CODES_RULE, type DealHit, namesOtherCountry, searchStoreName, tally, type Why } from "./liveDeals.ts";
 
 /** فيديو تيك توك: الرابط بالشكل ده بالظبط، من غير أي query (tracking). */
 const TIKTOK_VIDEO = /^https:\/\/(?:www\.|m\.)?tiktok\.com\/@([\w.]{2,40})\/video\/(\d{8,25})(?:[/?#].*)?$/;
 
 /** كلمة عرض في العنوان أو الوصف — نفس كلمات فيديوهات يوتيوب. */
-const OFFER_WORDS = /(عروض|عرض|خصومات|خصم|تخفيضات|تخفيض|اوكازيون|أوكازيون|بروموكود|برومو كود|برومو|كود|كوبون|وجبات|وجبة|وجبه|منيو|الجمعة البيضاء|بلاك فرايداي|offers?|deals?|sale|promo|code|coupon|voucher|black friday|white friday)/i;
-
-const arabicKey = (text: string) =>
-  text.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
-    .replace(/\s+/g, " ").trim().toLowerCase();
+const OFFER_WORDS = /(عروض|عرض|خصومات|خصم|تخفيضات|تخفيض|اوكازيون|أوكازيون|بروموكود|برومو كود|برومو|كود|كوبون|وجبات|وجبة|وجبه|منيو|الجمعة البيضاء|بلاك فرايداي|offers?|deals?|sale|promo|code|coupon|voucher|black friday|white friday|indirim|İndirim|kampanya|f[ıiI]rsat)/i;
 
 /** نوع المحل زي zad_deal_seed_stores. */
 export type TiktokStoreKind = "delivery" | "restaurant" | string | null | undefined;
@@ -64,18 +60,20 @@ export function tiktokVideoUrl(url: string): string | null {
  * النتايج اللي تستاهل تتقري: فيديو تيك توك، فيه اسم المحل وكلمة عرض في العنوان أو الوصف، ومش لبلد تاني. مرة لكل فيديو،
  * و[max] بالكتير — كل واحدة نداء جيميناي.
  */
-export function tiktokDealHits(hits: DealHit[], store: string, country: string, max = 3): DealHit[] {
+export function tiktokDealHits(hits: DealHit[], store: string, country: string, max = 3, why?: Why): DealHit[] {
   const name = arabicKey(searchStoreName(store));
   if (name.length < 2) return [];
   const out: DealHit[] = [];
   const seen = new Set<string>();
   for (const h of hits) {
     const url = tiktokVideoUrl(h.url);
-    if (!url || seen.has(url)) continue;
+    if (!url) { tally(why, "not_video"); continue; }
+    if (seen.has(url)) continue;
     const text = `${h.title} ${h.snippet}`;
     const key = arabicKey(text);
-    if (!key.includes(name) || !OFFER_WORDS.test(text)) continue;
-    if (namesOtherCountry(text, country)) continue;
+    if (!key.includes(name)) { tally(why, "no_store_name"); continue; }
+    if (!OFFER_WORDS.test(text)) { tally(why, "no_offer_word"); continue; }
+    if (namesOtherCountry(text, country)) { tally(why, "other_country"); continue; }
     seen.add(url);
     out.push({ title: h.title.slice(0, 200), url, snippet: h.snippet.slice(0, 1200) });
     if (out.length >= max) break;

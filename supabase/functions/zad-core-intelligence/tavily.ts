@@ -14,12 +14,28 @@ export interface TavilyResult {
   items: TavilyHit[];
 }
 
+/**
+ * Tavily بيرفض (400) سؤال كله `site:` («Query cannot consist only of site: operators»)، زي `site:tiktok.com/@حساب`.
+ * الدومين بيروح في include_domains (دومين بس، من غير مسار)، ولو مفضلش كلام فالمسار («@حساب») هو السؤال.
+ */
+export function tavilyQuery(query: string): { query: string; include_domains?: string[] } {
+  const sites: string[] = [];
+  const rest = query.replace(/(^|\s)site:(\S+)/gi, (_m, gap: string, site: string) => {
+    sites.push(site.replace(/^https?:\/\//i, ""));
+    return gap;
+  }).replace(/\s+/g, " ").trim();
+  if (sites.length === 0) return { query };
+  const domains = [...new Set(sites.map((s) => s.split("/")[0]))];
+  const paths = sites.map((s) => s.split("/").slice(1).join(" ").trim()).filter(Boolean);
+  return { query: rest || paths.join(" ") || domains.join(" "), include_domains: domains };
+}
+
 export async function tavilySearch(key: string, query: string, maxResults: number): Promise<TavilyResult> {
   try {
     const res = await fetch("https://api.tavily.com/search", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ query, max_results: maxResults, include_answer: false, search_depth: "basic" }),
+      body: JSON.stringify({ ...tavilyQuery(query), max_results: maxResults, include_answer: false, search_depth: "basic" }),
       signal: AbortSignal.timeout(12000),
     });
     const body = await res.json().catch(() => null) as { results?: unknown; detail?: { error?: unknown } | unknown } | null;
