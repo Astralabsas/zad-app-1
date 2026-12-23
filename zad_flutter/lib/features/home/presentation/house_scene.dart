@@ -5,6 +5,8 @@
 /// and LTR; only text is directional.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -95,6 +97,10 @@ const Map<String, Offset> _spots = <String, Offset>{
 
 /// Where Zado stands when no room needs him: on the path, beside the garden.
 const Rect _zadoHome = Rect.fromLTWH(120, 558, 84, 84);
+
+/// The top of the path, under the lower floor: nothing standing on the path
+/// rides higher than this.
+const double _pathTop = 482;
 
 /// Zado's box in the room [id]; 62 design units stays over 48px at 320 wide.
 Rect _zadoIn(String id) =>
@@ -273,6 +279,21 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
             ? 0.0
             : MediaQuery.paddingOf(context).top;
         final sofa = widget.sofa.take(4).toList();
+        // Today's house reaches under the floating bar (the body's bottom
+        // padding): what stands on the path rides up clear of it, never into
+        // a room.
+        final floor = widget.header == null
+            ? kHouseDesign.height
+            : (MediaQuery.sizeOf(context).height -
+                      MediaQuery.paddingOf(context).bottom -
+                      top) /
+                  s;
+        Rect onPath(Rect r) => Rect.fromLTWH(
+          r.left,
+          math.max(_pathTop, math.min(r.top, floor - r.height - 4)),
+          r.width,
+          r.height,
+        );
         Widget art(String name) => SvgPicture.asset('assets/house/$name.svg');
         final scene = Stack(
           children: <Widget>[
@@ -345,12 +366,12 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
             // With no need it is Zado's own words, and he carries the label.
             if (call != null)
               at(
-                const Rect.fromLTWH(208, 536, 184, 108),
+                onPath(const Rect.fromLTWH(208, 536, 184, 108)),
                 _needBubble(call, needy, needRect, s),
               )
             else if (_visit == null)
               at(
-                const Rect.fromLTWH(234, 562, 154, 62),
+                onPath(const Rect.fromLTWH(234, 562, 154, 62)),
                 widget.onZado == null
                     ? ExcludeSemantics(child: _askBubble(s))
                     : Semantics(
@@ -361,7 +382,7 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                         child: _askBubble(s),
                       ),
               ),
-            _zado(s, goal == null ? _zadoHome : _zadoIn(goal)),
+            _zado(s, goal == null ? onPath(_zadoHome) : _zadoIn(goal)),
           ],
         );
         return ClipRRect(
