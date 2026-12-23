@@ -179,6 +179,37 @@ void main() {
     );
   });
 
+  testWidgets('a Pexels stand-in photo is credited', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          modesControllerProvider.overrideWith(QuietModes.new),
+          sheinPicksCallProvider.overrideWithValue(
+            ({required refresh}) async => <String, Object?>{
+              'ok': true,
+              'items': <Object?>[
+                <String, Object?>{
+                  ..._item('1'),
+                  'image_url': 'https://images.pexels.com/photos/1/a.jpeg',
+                },
+              ],
+            },
+          ),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          home: const Scaffold(body: HomeSheinStrip()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('صور توضيحية من Pexels، مش صورة المنتج نفسه'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Unsplash'), findsNothing);
+  });
+
   testWidgets('the bar carries the one disclosure line', (tester) async {
     await tester.pumpWidget(
       ProviderScope(

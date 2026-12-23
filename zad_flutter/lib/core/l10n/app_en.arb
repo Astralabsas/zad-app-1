@@ -251,6 +251,7 @@
   "amazonOut": "Ran out",
   "shopPhotoCredit": "Photos provided by Pexels",
   "sheinUnsplashCredit": "Illustrative photos from Unsplash, not the item itself",
+  "sheinPexelsCredit": "Illustrative photos from Pexels, not the item itself",
   "amazonLow": "Running low",
   "amazonNoNeeds": "Add what you're missing, or see today's deals",
   "amazonOneNeed": "You're out of {name} — order it from Amazon",

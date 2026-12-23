@@ -14,4 +14,13 @@ void main() {
     expect(isUnsplashPhoto(''), isFalse);
     expect(isUnsplashPhoto('https://evil.com/unsplash.com.jpg'), isFalse);
   });
+
+  test('only images.pexels.com counts as a Pexels stand-in', () {
+    expect(
+      isPexelsPhoto('https://images.pexels.com/photos/1/a.jpeg?w=800'),
+      isTrue,
+    );
+    expect(isPexelsPhoto('https://evil.com/images.pexels.com.jpg'), isFalse);
+    expect(isPexelsPhoto('https://images.unsplash.com/photo-1'), isFalse);
+  });
 }

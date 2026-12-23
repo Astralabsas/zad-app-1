@@ -1604,6 +1604,12 @@ abstract class ZadL10n {
   /// **'صور توضيحية من Unsplash، مش صورة المنتج نفسه'**
   String get sheinUnsplashCredit;
 
+  /// No description provided for @sheinPexelsCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور توضيحية من Pexels، مش صورة المنتج نفسه'**
+  String get sheinPexelsCredit;
+
   /// No description provided for @amazonLow.
   ///
   /// In ar, this message translates to:

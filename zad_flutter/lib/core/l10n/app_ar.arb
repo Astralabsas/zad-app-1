@@ -593,6 +593,7 @@
   "amazonOut": "خلص",
   "shopPhotoCredit": "الصور من Pexels",
   "sheinUnsplashCredit": "صور توضيحية من Unsplash، مش صورة المنتج نفسه",
+  "sheinPexelsCredit": "صور توضيحية من Pexels، مش صورة المنتج نفسه",
   "amazonLow": "قرب يخلص",
   "amazonNoNeeds": "ضيف اللي ناقصك، أو شوف عروض النهارده",
   "amazonOneNeed": "ناقصك {name} — اطلبه من أمازون",

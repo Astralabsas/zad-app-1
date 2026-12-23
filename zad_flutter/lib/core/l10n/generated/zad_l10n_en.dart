@@ -862,6 +862,9 @@ class ZadL10nEn extends ZadL10n {
   String get sheinUnsplashCredit => 'Illustrative photos from Unsplash, not the item itself';
 
   @override
+  String get sheinPexelsCredit => 'Illustrative photos from Pexels, not the item itself';
+
+  @override
   String get amazonLow => 'Running low';
 
   @override
