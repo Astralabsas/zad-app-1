@@ -230,6 +230,13 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen> {
       );
     } on Object catch (e) {
       debugPrint('maintenance serviced failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.docsSaveFailedAdd)));
+      }
+      // The row was marked before the answer: read it back.
+      if (mounted) await _load();
     }
   }
 
