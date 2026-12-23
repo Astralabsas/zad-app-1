@@ -10,7 +10,7 @@ void main() {
     TextDirection.ltr,
   ]) {
     final language = direction == TextDirection.rtl ? 'ar' : 'en';
-    testWidgets('a row arrow points right in $language', (tester) async {
+    testWidgets('a row arrow points forward in $language', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Directionality(
@@ -28,18 +28,18 @@ void main() {
       );
       final arrow = find.byIcon(ZadIcons.rowChevron);
       expect(arrow, findsOneWidget);
-      // The right-pointing glyph, and nothing flips it.
-      expect(
-        ZadIcons.rowChevron.codePoint,
-        Icons.chevron_right_rounded.codePoint,
-      );
-      expect(ZadIcons.rowChevron.matchTextDirection, isFalse);
-      expect(ZadIcons.rowArrow.codePoint, Icons.arrow_forward.codePoint);
-      expect(ZadIcons.rowArrow.matchTextDirection, isFalse);
-      expect(
+      // Right-pointing glyphs that Flutter mirrors itself, once, in Arabic.
+      expect(ZadIcons.rowChevron, Icons.chevron_right_rounded);
+      expect(ZadIcons.rowChevron.matchTextDirection, isTrue);
+      expect(ZadIcons.rowArrow, Icons.arrow_forward);
+      expect(ZadIcons.rowArrow.matchTextDirection, isTrue);
+      final flips = tester.widgetList<Transform>(
         find.descendant(of: arrow, matching: find.byType(Transform)),
-        findsNothing,
       );
+      expect(flips, hasLength(direction == TextDirection.rtl ? 1 : 0));
+      if (direction == TextDirection.rtl) {
+        expect(flips.single.transform.storage.first, -1);
+      }
     });
   }
 }

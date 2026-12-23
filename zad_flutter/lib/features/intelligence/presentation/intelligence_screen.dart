@@ -51,6 +51,7 @@ import 'package:zad/shared/chat/data/zad_explain.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/application/companion_mood.dart';
@@ -121,6 +122,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
     final embedded = widget.embedded;
     final all = ref.watch(transactionsRepositoryProvider).allCached();
     final budget = ref.watch(budgetControllerProvider).snapshot;
+    final currency = ref.watch(shownCurrencyProvider);
     final expenses = all.where(_isExpense).toList();
     final start = budget?.cycleStart;
     final end = budget?.cycleEnd;
@@ -145,11 +147,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
               // The numbers are shown from the first expense; only the
               // written report waits for three (owner, 2026-11-09).
               if (expenses.isNotEmpty)
-                BrainPulseCard(
-                  rows: all,
-                  currency: budget?.currency ?? '',
-                  onAsk: _ask,
-                ),
+                BrainPulseCard(rows: all, currency: currency, onAsk: _ask),
               _Hero(onOrb: _ask, onPrompt: _ask),
               // Under what opens it: at the page's end a prompt looked dead.
               KeyedSubtree(
@@ -161,11 +159,11 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
                 ),
               ),
               if (expenses.isNotEmpty)
-                SpendingCharts(rows: all, currency: budget?.currency ?? ''),
+                SpendingCharts(rows: all, currency: currency),
               if (!enough)
                 _NotEnough(count: expenses.length, onTalk: _ask)
               else ...<Widget>[
-                BehaviorCard(rows: all, currency: budget?.currency ?? ''),
+                BehaviorCard(rows: all, currency: currency),
                 _ReportCard(
                   transactions: all,
                   budget: budget?.openingBalance ?? 0,
@@ -174,7 +172,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
                   categories: categoryList.take(5).toList(),
                   cycleStart: start,
                   cycleEnd: end,
-                  currency: budget?.currency ?? '',
+                  currency: currency,
                 ),
                 _StressTestCard(
                   expenses: expenses,
@@ -579,9 +577,7 @@ class _NarrativeState extends ConsumerState<_Narrative> {
 }
 
 String _money(WidgetRef ref, double v) {
-  final currency = ref.watch(
-    budgetControllerProvider.select((s) => s.snapshot?.currency ?? ''),
-  );
+  final currency = ref.watch(shownCurrencyProvider);
   return '${formatMoney(v, currency)} $currency'.trim();
 }
 

@@ -15,11 +15,11 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/day_close/application/day_close_controller.dart';
 import 'package:zad/shared/day_close/data/day_close_remote.dart';
 import 'package:zad/shared/day_close/domain/close_day_line.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -139,7 +139,7 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
   Widget build(BuildContext context) {
     final controller = ref.read(dayCloseProvider.notifier);
     final rows = ref.watch(transactionsControllerProvider).rows;
-    final currency = ref.watch(budgetControllerProvider).snapshot?.currency;
+    final currency = ref.watch(shownCurrencyProvider);
     final line = closeDayLine(
       seenToday(
         rows,

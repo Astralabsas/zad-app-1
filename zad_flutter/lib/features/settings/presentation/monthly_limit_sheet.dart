@@ -24,6 +24,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
@@ -94,7 +95,10 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
   Widget build(BuildContext context) {
     final view = ref.watch(settingsControllerProvider);
     final inset = MediaQuery.viewInsetsOf(context).bottom;
-    final currency = view.settings?.currency ?? '';
+    final currency = currencyLabel(
+      view.settings?.currency ?? '',
+      arabic: context.l10n.localeName.startsWith('ar'),
+    );
     final committed =
         ref.watch(budgetControllerProvider).snapshot?.committed ?? 0;
 

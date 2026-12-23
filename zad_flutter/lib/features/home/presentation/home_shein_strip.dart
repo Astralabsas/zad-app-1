@@ -22,6 +22,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/data/shein_app.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -36,6 +37,10 @@ const String kSheinBarSource = 'shein_home_bar';
 /// A stand-in photo from Unsplash (not SHEIN's own picture of the item).
 bool isUnsplashPhoto(String url) =>
     Uri.tryParse(url)?.host.endsWith('unsplash.com') ?? false;
+
+/// A stand-in photo from Pexels, credited the same way.
+bool isPexelsPhoto(String url) =>
+    Uri.tryParse(url)?.host == 'images.pexels.com';
 
 /// One pick, as `zad_shein_picks` returns it.
 class SheinPick {
@@ -300,32 +305,18 @@ class HomeSheinStrip extends ConsumerWidget {
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
               ),
-              // Unsplash stands in when SHEIN's page gives no photo; its terms
+              // A stock photo stands in when SHEIN's page gives none; its terms
               // ask for a visible credit, and it tells the customer the photo
               // shows the kind of item, not the exact one.
               if (picks.any((p) => isUnsplashPhoto(p.imageUrl)))
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    onPressed: () => unawaited(
-                      launchUrl(
-                        Uri.parse('https://unsplash.com'),
-                        mode: LaunchMode.externalApplication,
-                      ),
-                    ),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: ZadSpacing.lg,
-                      ),
-                    ),
-                    child: Text(
-                      context.l10n.sheinUnsplashCredit,
-                      style: ZadType.labelSmall.copyWith(
-                        color: ZadColors.inkMuted,
-                      ),
-                    ),
-                  ),
+                _StandInCredit(
+                  url: 'https://unsplash.com',
+                  text: context.l10n.sheinUnsplashCredit,
+                ),
+              if (picks.any((p) => isPexelsPhoto(p.imageUrl)))
+                _StandInCredit(
+                  url: 'https://www.pexels.com',
+                  text: context.l10n.sheinPexelsCredit,
                 ),
             ],
           ),
@@ -333,6 +324,31 @@ class HomeSheinStrip extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _StandInCredit extends StatelessWidget {
+  const new({required this.url, required this.text});
+
+  final String url;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: TextButton(
+      onPressed: () => unawaited(
+        launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+      ),
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
+      ),
+      child: Text(
+        text,
+        style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+      ),
+    ),
+  );
 }
 
 class _PickCard extends StatelessWidget {
@@ -349,7 +365,11 @@ class _PickCard extends StatelessWidget {
       'trending' => context.l10n.sheinBarTrending,
       _ => '',
     };
-    final price = '${pick.price} ${pick.currency}'.trim();
+    final cur = currencyLabel(
+      pick.currency,
+      arabic: context.l10n.localeName.startsWith('ar'),
+    );
+    final price = '${pick.price} $cur'.trim();
     // No photo (or none that loads): the art-kit drawing on its own ground.
     final fallback = ColoredBox(
       key: const ValueKey<String>('shein-pick-art'),

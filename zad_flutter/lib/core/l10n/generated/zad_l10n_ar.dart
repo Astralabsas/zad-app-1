@@ -847,6 +847,9 @@ class ZadL10nAr extends ZadL10n {
   String get sheinUnsplashCredit => 'صور توضيحية من Unsplash، مش صورة المنتج نفسه';
 
   @override
+  String get sheinPexelsCredit => 'صور توضيحية من Pexels، مش صورة المنتج نفسه';
+
+  @override
   String get amazonLow => 'قرب يخلص';
 
   @override
@@ -21376,6 +21379,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get sheinUnsplashCredit => 'صور توضيحية من Unsplash، مو صورة المنتج نفسه';
+
+  @override
+  String get sheinPexelsCredit => 'صور توضيحية من Pexels، مو صورة المنتج نفسه';
 
   @override
   String get amazonNoNeeds => 'أضف اللي ناقصك، أو شوف عروض اليوم';

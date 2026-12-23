@@ -78,7 +78,11 @@ class _TripCardSlotState extends ConsumerState<TripCardSlot> {
           controller: f[0],
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(hintText: l10n.tripBudgetHint(currency)),
+          decoration: InputDecoration(
+            hintText: l10n.tripBudgetHint(
+              currencyLabel(currency, arabic: l10n.localeName.startsWith('ar')),
+            ),
+          ),
         ),
         actions: <Widget>[
           TextButton(

@@ -408,7 +408,7 @@ void main() {
       ),
     );
 
-    expect(find.text('700 EGP'), findsOneWidget);
+    expect(find.text('700 ج.م'), findsOneWidget);
     expect(find.text('1 خروجة'), findsOneWidget);
     expect(find.text('كارفور'), findsOneWidget);
 
@@ -671,7 +671,7 @@ void main() {
       'رز: بيخلص منه حوالي 1 في الأسبوع',
       'شرا البيت بيتكرر يوم الجمعة',
       'صرف البقالة بيزيد حوالي 40% في الصيف',
-      'دفعة شهرية متكررة: النت، حوالي 300 EGP',
+      'دفعة شهرية متكررة: النت، حوالي 300 ج.م',
       'بتدفع لتاكسي أو تطبيق عربيات (حوالي 5 في الشهر)',
     ]) {
       expect(find.text(line), findsOneWidget, reason: line);
@@ -740,7 +740,7 @@ void main() {
     await pumpTraits(tester);
     expect(
       find.text(
-        'دفعة شهرية متكررة: الجيم، حوالي 200 EGP: ممكن ترجع تظهر من 3 نوفمبر',
+        'دفعة شهرية متكررة: الجيم، حوالي 200 ج.م: ممكن ترجع تظهر من 3 نوفمبر',
       ),
       findsOneWidget,
     );

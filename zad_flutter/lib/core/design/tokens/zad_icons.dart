@@ -254,19 +254,13 @@ abstract final class ZadIcons {
 
   /// The chevron at the end of a row that opens something.
   ///
-  /// Points right in every language: English and Turkish need that for
-  /// "forward", and Arabic keeps the look it already had. `Icons.chevron_left`
-  /// mirrors itself, so it pointed backwards in left-to-right.
-  static const IconData rowChevron = IconData(
-    0xf63b,
-    fontFamily: 'MaterialIcons',
-  );
+  /// Forward in reading order: left in Arabic, right in English and Turkish.
+  /// The glyph points right and mirrors under RTL; a left glyph would be
+  /// mirrored too and point backwards in both.
+  static const IconData rowChevron = Icons.chevron_right_rounded;
 
   /// The same, where a row or a link uses an arrow with a tail.
-  static const IconData rowArrow = IconData(
-    0xe09b,
-    fontFamily: 'MaterialIcons',
-  );
+  static const IconData rowArrow = Icons.arrow_forward;
 
   // ── Family ───────────────────────────────────────────────────────────────
 
