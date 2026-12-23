@@ -35,8 +35,8 @@ import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
-/// Opens the document photo for [kind]; with [image] it opens already reading
-/// it.
+/// Opens the camera at once for a document of [kind], over the sheet that
+/// reads it; with [image] it opens already reading that.
 Future<void> showDocumentScanSheet(
   BuildContext context,
   DocumentKind kind, {
@@ -46,7 +46,11 @@ Future<void> showDocumentScanSheet(
     context,
     listen: false,
   ).read(documentScanControllerProvider.notifier)..reset();
-  if (image != null) unawaited(controller.scanImage(kind, image));
+  unawaited(
+    image == null
+        ? controller.scan(kind, ReceiptImageSource.camera)
+        : controller.scanImage(kind, image),
+  );
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

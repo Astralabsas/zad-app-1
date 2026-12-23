@@ -5,6 +5,7 @@
 // fields keep their focus when the keyboard comes up.
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,6 +48,7 @@ import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/quota/data/attempts_remote.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
+import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -59,11 +61,18 @@ class _Photo extends PhotoScanController {
 
   final PhotoScanView initial;
 
+  /// What opening the sheet asked the camera for.
+  final List<Object> shots = <Object>[];
+
   @override
   PhotoScanView build() => initial;
 
   @override
   void reset() {}
+
+  @override
+  Future<void> scan(PhotoKind kind, ReceiptImageSource source) async =>
+      shots.add((kind, source));
 }
 
 class _Doc extends DocumentScanController {
@@ -71,11 +80,22 @@ class _Doc extends DocumentScanController {
 
   final DocumentScanView initial;
 
+  /// What opening the sheet asked the camera for.
+  final List<Object> shots = <Object>[];
+
   @override
   DocumentScanView build() => initial;
 
   @override
   void reset() {}
+
+  @override
+  Future<void> scan(DocumentKind kind, ReceiptImageSource source) async =>
+      shots.add((kind, source));
+
+  @override
+  Future<void> scanImage(DocumentKind kind, Uint8List image) async =>
+      shots.add((kind, image));
 
   @override
   void setPerson(String name) {}
@@ -275,6 +295,45 @@ void main() {
       );
     });
   }
+
+  testWidgets('a photo button opens the camera at once', (tester) async {
+    for (final (kind, open)
+        in <(PhotoKind, Future<void> Function(BuildContext))>[
+          (PhotoKind.pantry, showPantryPhotoSheet),
+          (PhotoKind.medicine, showMedicinePhotoSheet),
+        ]) {
+      final photo = _Photo(const PhotoScanView());
+      await openFrom(
+        tester,
+        (c, _) => open(c),
+        overrides: [photoScanControllerProvider.overrideWith(() => photo)],
+      );
+      expect(photo.shots, <Object>[(kind, ReceiptImageSource.camera)]);
+      // Backing out of the camera leaves the sheet, with the gallery on it.
+      expect(find.text('اختار من الصور'), findsOneWidget, reason: '$kind');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a document opens the camera, a recovered photo does not', (
+    tester,
+  ) async {
+    final image = Uint8List.fromList(<int>[1]);
+    for (final (photo, shot) in <(Uint8List?, Object)>[
+      (null, ReceiptImageSource.camera),
+      (image, image),
+    ]) {
+      final doc = _Doc(const DocumentScanView());
+      await openFrom(
+        tester,
+        (c, _) =>
+            showDocumentScanSheet(c, DocumentKind.prescription, image: photo),
+        overrides: [documentScanControllerProvider.overrideWith(() => doc)],
+      );
+      expect(doc.shots, <Object>[(DocumentKind.prescription, shot)]);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 
   const prescription = DocumentScanView(
     stage: ScanStage.ready,

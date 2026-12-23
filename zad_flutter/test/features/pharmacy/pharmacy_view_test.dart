@@ -312,7 +312,7 @@ void main() {
 
     expect(find.text('الكورس خلص'), findsOneWidget);
     final low = find.ancestor(
-      of: find.text('مخزون منخفض'),
+      of: find.text('قرب يخلص'),
       matching: find.byType(Row),
     );
     expect(
@@ -609,7 +609,7 @@ void main() {
     await tester.tap(find.text('مسح العبوة بالكاميرا'));
     await tester.pump();
     await tester.pump();
-    expect(find.textContaining('جاري قراءة علبة الدواء'), findsOneWidget);
+    expect(find.textContaining('بقرا علبة الدوا'), findsOneWidget);
     expect(find.byType(ZadAiWaitAd), findsOneWidget);
 
     box.gate.complete();

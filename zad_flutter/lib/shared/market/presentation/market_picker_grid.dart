@@ -38,7 +38,11 @@ class _MarketPickerGridState extends State<MarketPickerGrid> {
         : kMarkets
               .where(
                 (m) =>
-                    m.nameAr.toLowerCase().contains(q) ||
+                    m.nameAr.contains(q) ||
+                    context.l10n
+                        .marketName(m.country)
+                        .toLowerCase()
+                        .contains(q) ||
                     m.currency.toLowerCase().contains(q) ||
                     m.currencySymbol.toLowerCase().contains(q),
               )
@@ -50,7 +54,7 @@ class _MarketPickerGridState extends State<MarketPickerGrid> {
         TextField(
           onChanged: (v) => setState(() => _query = v),
           decoration: InputDecoration(
-            hintText: 'دوّر على بلدك أو عملتك',
+            hintText: context.l10n.marketSearchHint,
             prefixIcon: Icon(Icons.search, color: scheme.onSurfaceVariant),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),

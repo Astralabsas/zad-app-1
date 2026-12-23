@@ -248,7 +248,7 @@ void main() {
       size: const Size(360, 640),
     );
     expect(find.byType(ZadHeroArt), findsOneWidget);
-    expect(find.text('لا توجد رسائل بعد'), findsOneWidget);
+    expect(find.text('لسه مفيش رسايل'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

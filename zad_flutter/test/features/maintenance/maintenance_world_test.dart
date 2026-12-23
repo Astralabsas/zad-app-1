@@ -104,7 +104,7 @@ void main() {
     expect(find.text('فلتر المية متأخر 6 يوم'), findsOneWidget);
     expect(find.text('3 أجهزة'), findsOneWidget);
     expect(find.text('1 جهاز متأخر عن موعد الصيانة'), findsOneWidget);
-    await tester.tap(find.text('تمت الصيانة اليوم').first);
+    await tester.tap(find.text('الصيانة اتعملت النهارده').first);
     expect(serviced, 'a');
     await tester.tap(find.byTooltip('حذف').first);
     expect(deleted, 'a');
@@ -124,7 +124,7 @@ void main() {
       _app(const <Map<String, dynamic>>[], onAdd: () => added++),
     );
     expect(find.text('مفيش جهاز متسجل لسه'), findsOneWidget);
-    expect(find.text('لا توجد أجهزة مسجلة بعد'), findsOneWidget);
+    expect(find.text('لسه مفيش أجهزة متسجلة'), findsOneWidget);
     await tester.tap(find.byTooltip('إضافة جهاز'));
     expect(added, 1);
     await tester.pumpWidget(const SizedBox());

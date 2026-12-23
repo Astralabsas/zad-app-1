@@ -1,7 +1,6 @@
-/// The pharmacy's other tools, under the medicines: the pharmacy radar, and
-/// «حالتي الصحية» with what is declared on it once something is. Glucose and
-/// the rest are in the strip under the title, and every medicine photo starts
-/// from the docked «صوّر الدوا»: no door twice.
+/// The pharmacy's other tools, under the medicines: the pharmacy radar, the
+/// glucose log, and «حالتي الصحية» with what is declared on it once something
+/// is. Every medicine photo starts from the docked «صوّر الدوا»: no door twice.
 library;
 
 import 'dart:async';
@@ -44,6 +43,12 @@ class PharmacyQuickActions extends ConsumerWidget {
               icon: Icons.local_pharmacy_outlined,
               label: l.rxTitle,
               onTap: () => ZadScreens.showPharmacyRadar(context),
+            ),
+            const SizedBox(width: ZadSpacing.sm),
+            _Action(
+              icon: Icons.water_drop,
+              label: l.glTitle,
+              onTap: () => ZadScreens.showGlucoseScreen(context),
             ),
             if (names.isNotEmpty) ...<Widget>[
               const SizedBox(width: ZadSpacing.sm),

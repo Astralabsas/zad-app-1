@@ -146,23 +146,11 @@ abstract class ZadL10n {
   /// **'English'**
   String get languageEnglish;
 
-  /// Settings: shown under the language picker while the English translation is incomplete.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإنجليزي لسه بيتترجم — شاشات كتير هتفضل عربي لحد ما يخلص.'**
-  String get languageEnglishPreview;
-
   /// No description provided for @languageTurkish.
   ///
   /// In ar, this message translates to:
   /// **'Türkçe'**
   String get languageTurkish;
-
-  /// No description provided for @languageTurkishPreview.
-  ///
-  /// In ar, this message translates to:
-  /// **'التركي لسه جديد — شاشات كتير هتفضل عربي لحد ما يخلص.'**
-  String get languageTurkishPreview;
 
   /// Login: the line under the logo.
   ///
@@ -31226,12 +31214,6 @@ abstract class ZadL10n {
   /// **'صدّر شبكة زاد'**
   String get brVaultShare;
 
-  /// No description provided for @brGraphTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'شبكة زاد'**
-  String get brGraphTitle;
-
   /// No description provided for @brExportObsidian.
   ///
   /// In ar, this message translates to:
@@ -36313,6 +36295,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أدوية لازم تتجاب'**
   String get homeRefillTitle;
+
+  /// No description provided for @marketSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على بلدك أو عملتك'**
+  String get marketSearchHint;
+
+  /// No description provided for @stmtUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أقرا الملف. ابعت ملف CSV أو PDF أو صورة للكشف.'**
+  String get stmtUnreadable;
+
+  /// No description provided for @stmtTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف أكبر من 10 ميجا. ابعت الكشف شهر شهر أو صوّر الصفحات.'**
+  String get stmtTooBig;
+
+  /// No description provided for @stmtNothingFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقيتش حركات أقدر أقراها في الكشف ده. جرّب صورة أوضح أو ملف PDF من تطبيق البنك.'**
+  String get stmtNothingFound;
+
+  /// No description provided for @stmtOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أوصل للسيرفر. اتأكد من النت وجرّب تاني.'**
+  String get stmtOffline;
+
+  /// No description provided for @stmtImported.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضاف {added} معاملة، و{skipped} كانت متسجلة قبل كده'**
+  String stmtImported(int added, int skipped);
+
+  /// No description provided for @stmtImportCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد {count} معاملة'**
+  String stmtImportCount(int count);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

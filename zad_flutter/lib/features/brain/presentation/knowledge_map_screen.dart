@@ -30,7 +30,7 @@ import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart';
 import 'package:zad/features/brain/presentation/brain_map_style.dart';
-import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
+import 'package:zad/features/brain/presentation/memory_graph_view.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';

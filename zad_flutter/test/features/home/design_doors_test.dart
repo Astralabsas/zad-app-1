@@ -202,7 +202,7 @@ void main() {
       ZadScreens.showHouseholdSection = (_, s) async => opened.add(s.name);
       final l = await pump(tester, today(), look: look);
       expect(find.byType(SectionTile), findsNWidgets(8));
-      await tester.tap(find.text(l.drawerShopping));
+      await tester.tap(find.text(l.worldLabelShop));
       expect(opened, <String>['shopping']);
     });
   }

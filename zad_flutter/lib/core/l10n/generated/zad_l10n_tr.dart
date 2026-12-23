@@ -33,13 +33,7 @@ class ZadL10nTr extends ZadL10n {
   String get languageEnglish => 'English';
 
   @override
-  String get languageEnglishPreview => 'İngilizce çevirisi sürüyor — tamamlanana kadar birçok ekran Arapça kalacak.';
-
-  @override
   String get languageTurkish => 'Türkçe';
-
-  @override
-  String get languageTurkishPreview => 'Türkçe çevirisi henüz yeni — tamamlanana kadar birçok ekran Arapça kalacak.';
 
   @override
   String get authTagline => 'Huzurlu bir ev için akıllı yönetim';
@@ -11151,7 +11145,7 @@ class ZadL10nTr extends ZadL10n {
   String get prayerFromPhone => 'Telefonunda konumuna göre hesaplanır. Konum gönderilmez.';
 
   @override
-  String get prayerFromCapital => 'Bunlar başkentin vakitleri. Kendi vakitlerin için Yerlerim\'den konuma izin ver.';
+  String get prayerFromCapital => 'Bunlar başkentin vakitleri. Kendi vakitlerin için Mekanlarım\'dan konuma izin ver.';
 
   @override
   String get prayerCheck => 'Dakika hassasiyetinde hesap. Camininkiyle karşılaştırıp artı eksiyle düzelt.';
@@ -11980,7 +11974,7 @@ class ZadL10nTr extends ZadL10n {
   String get zadStatusYourCall => 'Neyin açık olacağına sen karar verirsin; istediğin zaman değiştirebilirsin.';
 
   @override
-  String get activationStreetsFailed => 'Şu an açılamadı. «Yerlerim» sayfasından tekrar dene.';
+  String get activationStreetsFailed => 'Şu an açılamadı. «Mekanlarım» sayfasından tekrar dene.';
 
   @override
   String activationReminderTitle(String what) {
@@ -12691,7 +12685,7 @@ class ZadL10nTr extends ZadL10n {
   String get glSceneOpenAlert => 'Uyarıyı aç';
 
   @override
-  String get learnedTitle => 'Zad\'in öğrendikleri';
+  String get learnedTitle => 'Zad\'ın öğrendikleri';
 
   @override
   String get learnedEyebrow => 'Gizliliğin';
@@ -14479,7 +14473,7 @@ class ZadL10nTr extends ZadL10n {
   String get bhCannotSee => 'Beynin durumunu şu an okuyamadım. Bu her şeyin yolunda olduğu anlamına gelmez — göremediğim anlamına gelir.';
 
   @override
-  String get bhTitle => 'Zad beyin sağlığı';
+  String get bhTitle => 'Zad\'ın beyin sağlığı';
 
   @override
   String get bhRefresh => 'Yenile';
@@ -15569,7 +15563,7 @@ class ZadL10nTr extends ZadL10n {
   String get acctSubscription => 'Abonelik ve haklar';
 
   @override
-  String get acctSubscriptionSub => 'Planın, avantajların ve haklarının';
+  String get acctSubscriptionSub => 'Planın, avantajların ve hakların';
 
   @override
   String get acctNotifications => 'Bildirimler ve izinler';
@@ -18163,9 +18157,6 @@ class ZadL10nTr extends ZadL10n {
   String get brVaultShare => 'Zad ağını dışa aktar';
 
   @override
-  String get brGraphTitle => 'Zad ağı';
-
-  @override
   String get brExportObsidian => 'Obsidian’a aktar';
 
   @override
@@ -19015,7 +19006,7 @@ class ZadL10nTr extends ZadL10n {
   String get apptSayExample => '“Yarın 5’te bankaya gitmeyi hatırlat” de; öncesinde sesli hatırlatır.';
 
   @override
-  String get apptMyPlaces => 'Yerlerim: bir yere varınca hatırlatmalar ve gezilerin';
+  String get apptMyPlaces => 'Mekanlarım: bir yere varınca hatırlatmalar ve gezilerin';
 
   @override
   String get apptMoneyDues => 'Ödemelerin (kira, taksit, faturalar)';
@@ -19377,7 +19368,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get supWelcome => 'Merhaba! Zad uygulamasının kullanımıyla ilgili soruları yanıtlıyorum: bir özelliği anlamana ya da teknik bir sorunu çözmene yardım edebilirim. Sorun kişisel verilerinle ilgiliyse (harcamaların, bakiyen, aboneliklerin) \"Zad\'ın Aklı\" sohbetine sor; gerçek hesabını yalnızca o görür.';
+  String get supWelcome => 'Merhaba! Zad uygulamasının kullanımıyla ilgili soruları yanıtlıyorum: bir özelliği anlamana ya da teknik bir sorunu çözmene yardım edebilirim. Sorun kişisel verilerinle ilgiliyse (harcamaların, bakiyen, aboneliklerin) \"Zad\'ın beyni\" sohbetine sor; gerçek hesabını yalnızca o görür.';
 
   @override
   String get supFallback => 'Şu anda yanıt veremiyorum. Biraz sonra tekrar dene. Sorun sürerse bu ekrandaki hata kaydını açıp bize gönder; düzeltmek için gereken bilgiler orada.';
@@ -21197,4 +21188,29 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homeRefillTitle => 'Yeniden alınacak ilaçlar';
+
+  @override
+  String get marketSearchHint => 'Ülkeni ya da para birimini ara';
+
+  @override
+  String get stmtUnreadable => 'Bu dosyayı okuyamadım. Ekstrenin CSV ya da PDF dosyasını veya fotoğrafını gönder.';
+
+  @override
+  String get stmtTooBig => 'Dosya 10 MB\'den büyük. Ekstreyi ay ay gönder ya da sayfaların fotoğrafını çek.';
+
+  @override
+  String get stmtNothingFound => 'Bu ekstrede okuyabildiğim bir işlem yok. Daha net bir fotoğraf ya da bankanın uygulamasından bir PDF dene.';
+
+  @override
+  String get stmtOffline => 'Sunucuya ulaşamadım. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String stmtImported(int added, int skipped) {
+    return '$added işlem eklendi, $skipped işlem zaten kayıtlıydı';
+  }
+
+  @override
+  String stmtImportCount(int count) {
+    return '$count işlemi içe aktar';
+  }
 }

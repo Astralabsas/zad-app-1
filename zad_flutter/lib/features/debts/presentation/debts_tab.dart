@@ -356,27 +356,37 @@ class _PlannerState extends ConsumerState<DebtPlannerCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              ZadHeroArt(
-                art: ZadArt.icon(ZadIconArt.coin, size: 40),
-                size: 44,
-                tint: ZadColors.mustardOchre,
-              ),
-              const SizedBox(width: ZadSpacing.sm),
-              Expanded(
-                child: Text(
-                  context.l10n.debtPlanner,
-                  style: ZadType.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+          SizedBox(
+            width: double.infinity,
+            // Side by side, or the button under a title it would squeeze.
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    ZadHeroArt(
+                      art: ZadArt.icon(ZadIconArt.coin, size: 40),
+                      size: 44,
+                      tint: ZadColors.mustardOchre,
+                    ),
+                    const SizedBox(width: ZadSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        context.l10n.debtPlanner,
+                        style: ZadType.titleMedium.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              TextButton(
-                onPressed: () => unawaited(_add()),
-                child: Text(context.l10n.debtAdd),
-              ),
-            ],
+                TextButton(
+                  onPressed: () => unawaited(_add()),
+                  child: Text(context.l10n.debtAdd),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: ZadSpacing.xs),
           Text(

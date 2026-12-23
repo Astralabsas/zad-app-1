@@ -32,12 +32,7 @@
   "@languageEnglish": {
     "description": "Language choice: English. Always written in English."
   },
-  "languageEnglishPreview": "الإنجليزي لسه بيتترجم — شاشات كتير هتفضل عربي لحد ما يخلص.",
-  "@languageEnglishPreview": {
-    "description": "Settings: shown under the language picker while the English translation is incomplete."
-  },
   "languageTurkish": "Türkçe",
-  "languageTurkishPreview": "التركي لسه جديد — شاشات كتير هتفضل عربي لحد ما يخلص.",
   "authTagline": "تدبير ذكي لبيت هادئ",
   "@authTagline": {
     "description": "Login: the line under the logo."
@@ -16827,7 +16822,6 @@
   "brOpenScreen": "فتح الشاشة",
   "brVaultSubject": "شبكة زاد — أوبسيديان",
   "brVaultShare": "صدّر شبكة زاد",
-  "brGraphTitle": "شبكة زاد",
   "brExportObsidian": "صدّر لأوبسيديان",
   "brExportFailed": "مقدرتش أجهّز الملفات. جرّب تاني.",
   "brGraphEmptyTitle": "لسه مفيش شبكة",
@@ -18480,5 +18474,14 @@
   "camLostBody": "الموبايل قفل زاد والكاميرا مفتوحة، بس الصورة ماضاعتش.",
   "camLostRead": "اقراها",
   "glPhotoSugar": "صوّر جهاز السكر",
-  "homeRefillTitle": "أدوية لازم تتجاب"
+  "homeRefillTitle": "أدوية لازم تتجاب",
+  "marketSearchHint": "دوّر على بلدك أو عملتك",
+  "stmtUnreadable": "مقدرتش أقرا الملف. ابعت ملف CSV أو PDF أو صورة للكشف.",
+  "stmtTooBig": "الملف أكبر من 10 ميجا. ابعت الكشف شهر شهر أو صوّر الصفحات.",
+  "stmtNothingFound": "ما لقيتش حركات أقدر أقراها في الكشف ده. جرّب صورة أوضح أو ملف PDF من تطبيق البنك.",
+  "stmtOffline": "مقدرتش أوصل للسيرفر. اتأكد من النت وجرّب تاني.",
+  "stmtImported": "اتضاف {added} معاملة، و{skipped} كانت متسجلة قبل كده",
+  "@stmtImported": {"placeholders": {"added": {"type": "int"}, "skipped": {"type": "int"}}},
+  "stmtImportCount": "استيراد {count} معاملة",
+  "@stmtImportCount": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -344,26 +344,30 @@ class _Header extends StatelessWidget {
           kind: member.role == FamilyRole.child ? 'child' : 'adult',
           role: member.role.wireName,
         );
+    // Whole figures and whole words: they shrink before they are cut.
     Widget figure(String key, String value, String label) => Expanded(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(
-            value,
-            key: ValueKey<String>(key),
-            style: ZadType.titleLarge,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                key: ValueKey<String>(key),
+                style: ZadType.titleLarge,
+              ),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+              ),
+            ),
+          ],
+        ),
       ),
     );
     final birth = member.birthYear;

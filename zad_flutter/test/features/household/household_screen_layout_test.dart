@@ -39,6 +39,7 @@ Future<void> _pump(
   WidgetTester tester,
   HouseholdSection section, {
   Size size = const Size(360, 640),
+  bool embedded = true,
 }) async {
   tester.view
     ..physicalSize = size
@@ -70,7 +71,7 @@ Future<void> _pump(
               .copyWith(textScaler: const TextScaler.linear(1.3)),
           child: child!,
         ),
-        home: HouseholdScreen(initialSection: section, embedded: true),
+        home: HouseholdScreen(initialSection: section, embedded: embedded),
       ),
     ),
   );
@@ -95,6 +96,20 @@ void main() {
     expect(body.height, greaterThanOrEqualTo(640 * 0.7));
     final strip = tester.getRect(find.byKey(const Key('house-view-strip')));
     expect(strip.height, lessThanOrEqualTo(64), reason: 'one line, not rows');
+  });
+
+  testWidgets('opened on the last chip, the way back is still on screen', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      HouseholdSection.pharmacy,
+      size: const Size(320, 640),
+      embedded: false,
+    );
+    final back = tester.getRect(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    expect(back.left, greaterThanOrEqualTo(0));
+    expect(back.right, lessThanOrEqualTo(320));
   });
 
   test('the pantry draws no sister strip: the rail has all its room', () {
@@ -133,7 +148,8 @@ void main() {
       }
       final r = tester.getRect(chip);
       expect(r.left, greaterThanOrEqualTo(0), reason: '$label cut on the left');
-      expect(r.right, lessThanOrEqualTo(360), reason: '$label cut on right');
+      // A hair over: where a scroll stops is not a round number.
+      expect(r.right, lessThan(360.01), reason: '$label cut on right');
       expect(r.height, greaterThanOrEqualTo(44));
     }
     expect(tester.takeException(), isNull);

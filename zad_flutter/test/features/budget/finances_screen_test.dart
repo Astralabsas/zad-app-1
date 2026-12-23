@@ -208,10 +208,24 @@ void main() {
     await pumpFinances(tester);
 
     // The world's title (and the summary column of the same name).
-    // The world title is «فلوسي» now (5.8); the summary row keeps «الميزانية».
+    // The world title is «الفلوس» now (5.8); the summary row keeps «الميزانية».
     expect(find.text('الميزانية'), findsOneWidget);
-    expect(find.text('فلوسي'), findsWidgets);
+    expect(find.text('الفلوس'), findsWidgets);
     expect(find.text('الحركات والميزانية'), findsOneWidget);
+    expect(find.text('5,000'), findsOneWidget, reason: 'the budget column');
+    // Nothing spent: the insight card is not shown at all.
+    expect(find.textContaining('صرفت 0% فقط'), findsNothing);
+    // The category card's title, and the purchase's row under it.
+    expect(find.textContaining('البقالة'), findsNWidgets(2));
+    expect(find.textContaining('بدون حد'), findsOneWidget);
+    // The obligations moved to the «الالتزامات» tab (its first tab).
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<int>),
+        matching: find.text('الالتزامات'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('إجمالي الالتزامات'), findsOneWidget);
     expect(find.byType(ObligationCard), findsOneWidget);
     expect(
@@ -219,12 +233,6 @@ void main() {
       findsOneWidget,
       reason: 'the 28th is 3 days off',
     );
-    expect(find.text('5,000'), findsOneWidget, reason: 'the budget column');
-    // No snapshot, nothing spent by the server's count: the calm tier.
-    expect(find.textContaining('صرفت 0% فقط'), findsOneWidget);
-    // The category card's title, and the purchase's row under it.
-    expect(find.textContaining('البقالة'), findsNWidgets(2));
-    expect(find.textContaining('بدون حد'), findsOneWidget);
   });
 
   testWidgets('the state line is the real available amount and per-day '
@@ -251,7 +259,12 @@ void main() {
 
   testWidgets('the obligations tab is still one tap away', (tester) async {
     await pumpFinances(tester, size: const Size(360, 900));
-    await tester.tap(find.text('التزاماتي'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<int>),
+        matching: find.text('الالتزامات'),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 600));
     expect(tester.takeException(), isNull);
     expect(find.byType(SubscriptionsScreen), findsOneWidget);

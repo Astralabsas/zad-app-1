@@ -110,13 +110,13 @@ void main() {
     tester,
   ) async {
     await pump(tester, tier: 'free', height: 4000);
-    expect(find.text('بريميوم'), findsWidgets);
+    expect(find.text('باقات زاد'), findsWidgets);
     expect(find.text('اختار الباقة اللي تناسب بيتك'), findsOneWidget);
     expect(find.text('EGP 99.99 في الشهر'), findsOneWidget);
     expect(find.text('EGP 249.99 في الشهر'), findsOneWidget);
     expect(find.text('EGP 449.99 في الشهر'), findsOneWidget);
     expect(find.text('اشتراك شهري تجديد تلقائي'), findsNWidgets(3));
-    expect(find.textContaining('مع إمكانية الإلغاء في أي وقت'), findsOneWidget);
+    expect(find.textContaining('تقدر تلغي في أي وقت'), findsOneWidget);
     expect(find.text('أو كمّل على المجاني'), findsOneWidget);
     expect(
       find.text('اشترك في المتقدمة (Plus) عبر Google Play'),

@@ -40,7 +40,7 @@ void main() {
       );
       await tester.pump();
       expect(find.text('التالي'), findsOneWidget);
-      expect(find.text('إدارة المخزون'), findsOneWidget);
+      expect(find.text('إدارة المخزن'), findsOneWidget);
 
       Future<void> pick(AppLanguage language) async {
         await tester.tap(find.byType(IntroLanguageToggle));

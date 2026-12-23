@@ -173,7 +173,7 @@ void main() {
     await open(tester);
     await tester.tap(reportButton);
     await settle(tester);
-    expect(find.text('إعادة المحاولة'), findsOneWidget);
+    expect(find.text('جرّب تاني'), findsOneWidget);
     expect(find.byType(ZadInlineAd), findsNothing);
   });
 

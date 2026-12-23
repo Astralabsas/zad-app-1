@@ -135,9 +135,7 @@ void main() {
     await tester.pump();
     // The household's chip rail is the way between sections; no second strip.
     expect(
-      tester
-          .widget<ZadWorldScaffold>(find.byType(ZadWorldScaffold))
-          .sisters,
+      tester.widget<ZadWorldScaffold>(find.byType(ZadWorldScaffold)).sisters,
       isFalse,
     );
     expect(find.text('مياه'), findsOneWidget);
@@ -274,7 +272,7 @@ void main() {
 
       await tester.enterText(find.byType(TextField), 'قهوة');
       await tester.pump();
-      expect(find.text('لا توجد نتائج'), findsOneWidget);
+      expect(find.text('مفيش نتايج'), findsOneWidget);
     });
 
     testWidgets('«ينتهي قريباً», and no second shortage list here: what to '

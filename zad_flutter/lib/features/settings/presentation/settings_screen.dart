@@ -569,23 +569,30 @@ class _SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SwitchListTile(
-          secondary: SettingsScreen._tile(art, color),
-          title: Text(title),
-          value: value,
-          onChanged: onChanged,
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
-          child: Text(
-            body,
-            style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+    // The words flip the switch too, not only the row above them.
+    child: InkWell(
+      onTap: switch (onChanged) {
+        final change? => () => change(!value),
+        null => null,
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SwitchListTile(
+            secondary: SettingsScreen._tile(art, color),
+            title: Text(title),
+            value: value,
+            onChanged: onChanged,
           ),
-        ),
-      ],
+          Padding(
+            padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
+            child: Text(
+              body,
+              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -598,11 +605,6 @@ class _LanguageRows extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final choice = ref.watch(appLanguageProvider);
-    final incomplete = switch (ref.watch(appLocaleProvider).languageCode) {
-      'en' => l10n.languageEnglishPreview,
-      'tr' => l10n.languageTurkishPreview,
-      _ => null,
-    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -628,14 +630,6 @@ class _LanguageRows extends ConsumerWidget {
               ),
           ],
         ),
-        if (incomplete != null && !kEnglishFollowsPhone)
-          Padding(
-            padding: const EdgeInsets.only(top: ZadSpacing.sm),
-            child: Text(
-              incomplete,
-              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
-            ),
-          ),
       ],
     );
   }

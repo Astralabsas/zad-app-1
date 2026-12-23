@@ -237,7 +237,7 @@ void main() {
     await tester.tap(find.byIcon(ZadIcons.delete));
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('هل أنت متأكد من حذف معاملة "قهوة"؟'), findsOneWidget);
+    expect(find.text('متأكد إنك عايز تمسح معاملة «قهوة»؟'), findsOneWidget);
     await tester.tap(find.text('إلغاء'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('قهوة'), findsOneWidget);

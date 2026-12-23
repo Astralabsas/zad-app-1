@@ -108,7 +108,7 @@ void main() {
     final steps = zadTourSteps(ZadL10nAr());
     final i = steps.indexWhere((s) => s.target == ZadTourKeys.family);
     expect(i, isNonNegative);
-    expect(steps[i].title, 'عيلتي');
+    expect(steps[i].title, 'العيلة');
     expect(steps[i + 1].target, ZadTourKeys.more);
   });
 }

@@ -916,7 +916,7 @@ void main() {
     expect(actionTexts, contains('أسعار النهارده'));
     expect(actionTexts, contains('عروضي'));
     expect(actionTexts, contains('ألعاب زادو'));
-    expect(actionTexts, contains('تسبيحة'));
+    expect(actionTexts, contains('بستان التسبيح'));
   });
 }
 

@@ -115,7 +115,7 @@ void main() {
       await pump(tester, const PantryGlanceCard());
 
       expect(find.text('المخزن لسه فاضي'), findsOneWidget);
-      expect(find.text('فتح المخزون ←'), findsOneWidget);
+      expect(find.text('فتح المخزن ←'), findsOneWidget);
     });
 
     testWidgets('counts what is short and scores the rest', (tester) async {
@@ -249,7 +249,7 @@ void main() {
       expect(find.text('إجمالي شهري: 400'), findsOneWidget);
       expect(find.text('75%'), findsOneWidget);
       expect(find.text('25%'), findsOneWidget);
-      expect(find.textContaining('التجديد القادم: نتفليكس'), findsOneWidget);
+      expect(find.textContaining('التجديد الجاي: نتفليكس'), findsOneWidget);
     });
   });
 

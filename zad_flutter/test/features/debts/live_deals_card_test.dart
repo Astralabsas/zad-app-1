@@ -85,7 +85,7 @@ void main() {
       _item('رز', 5),
     ]);
     expect(items, <String>['مياه']);
-    expect(find.text('لا توجد نتائج بحث محددة متوفرة حالياً'), findsOneWidget);
+    expect(find.text('مفيش نتايج دلوقتي'), findsOneWidget);
   });
 
   testWidgets('no shortage while the brands together are enough', (

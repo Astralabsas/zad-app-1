@@ -78,7 +78,7 @@ void main() {
       ),
     );
 
-    expect(find.bySemanticsLabel(RegExp('^المخزون، 1')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^المخزن، 1')), findsOneWidget);
   });
 
   test('a renewal within the week counts, one further out does not', () {

@@ -216,10 +216,7 @@ void main() {
 
     expect(find.text('أرسل السعر'), findsNothing);
     expect(find.text('لوحة الأسعار'), findsOneWidget);
-    expect(
-      find.text('تم تسجيل السعر بنجاح! شكراً على مساهمتك.'),
-      findsOneWidget,
-    );
+    expect(find.text('السعر اتسجّل! شكراً على مساهمتك.'), findsOneWidget);
   });
 
   testWidgets('the state line says which price moved and which way', (

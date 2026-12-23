@@ -618,14 +618,14 @@ void main() {
       );
     });
 
-    testWidgets('"أنشئ حساباً جديداً" opens the form in sign-up mode', (
+    testWidgets('«اعمل حساب جديد» opens the form in sign-up mode', (
       tester,
     ) async {
       final container = containerFor(null);
       addTearDown(container.dispose);
 
       await pumpGate(tester, container);
-      await tester.tap(find.text('ليس لديك حساب؟ أنشئ حساباً جديداً'));
+      await tester.tap(find.text('معندكش حساب؟ اعمل حساب جديد'));
       await tester.pump();
       // The form enters with ZadAppearOnEntry.
       await tester.pump(const Duration(milliseconds: 600));

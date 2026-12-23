@@ -39,12 +39,6 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
-/// Opens the graph.
-Future<void> showMemoryGraph(BuildContext context) => Navigator.of(context)
-    .push<void>(
-      MaterialPageRoute<void>(builder: (_) => const MemoryGraphScreen()),
-    );
-
 /// Writes the vault's files to a fresh folder and hands them to the share
 /// sheet, where the customer saves them into an Obsidian vault folder.
 Future<void> shareVaultFiles(Map<String, String> files, [ZadL10n? l]) async {
@@ -82,25 +76,6 @@ Color entityColor(EntityKind kind) => switch (kind) {
   EntityKind.item => ZadColors.mustardOchre,
   EntityKind.org => ZadColors.terracottaRust,
 };
-
-/// The screen.
-class MemoryGraphScreen extends StatelessWidget {
-  /// Creates the screen.
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(gradient: ZadColors.canvas),
-    child: Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(context.l10n.brGraphTitle),
-        actions: const <Widget>[MemoryGraphExportButton()],
-      ),
-      body: const MemoryGraphView(),
-    ),
-  );
-}
 
 /// «صدّر لأوبسيديان»: the whole graph as a vault of notes.
 class MemoryGraphExportButton extends ConsumerStatefulWidget {
