@@ -750,7 +750,7 @@ class _CheapestNearYou extends StatelessWidget {
                 child: zadItemArt(row.itemName, size: 30),
               ),
               title: row.itemName,
-              subtitle: l.pricesRowMeta(_where(row), row.reports),
+              subtitle: l.pricesRowMeta(_where(l, row), row.reports),
               stateColor: ZadColors.inkMuted,
               trailing: Text(
                 '${formatPrice(row.minPrice)} $symbol'.trim(),
@@ -806,8 +806,8 @@ class _CheapestNearYou extends StatelessWidget {
     );
   }
 
-  static String _where(CheapestPrice row) {
-    final where = <String>[?row.store, ?row.location].join(', ');
+  static String _where(ZadL10n l, CheapestPrice row) {
+    final where = <String>[?row.store, ?row.location].join(l.listSeparator);
     return where.isEmpty ? '—' : where;
   }
 }

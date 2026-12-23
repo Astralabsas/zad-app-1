@@ -100,6 +100,7 @@ class IntelligenceScreen extends ConsumerStatefulWidget {
 
 class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
   bool _chatExpanded = false;
+  final GlobalKey _chatKey = GlobalKey();
 
   /// Kotlin: the orb, a quick prompt or «اتكلم مع زاد» open the chat card on
   /// this screen; a prompt is also sent.
@@ -108,6 +109,11 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
       unawaited(ref.read(chatControllerProvider.notifier).send(prompt));
     }
     setState(() => _chatExpanded = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final card = _chatKey.currentContext;
+      if (card == null) return;
+      Scrollable.ensureVisible(card, duration: ZadDuration.enter);
+    });
   }
 
   @override
@@ -145,6 +151,15 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
                   onAsk: _ask,
                 ),
               _Hero(onOrb: _ask, onPrompt: _ask),
+              // Under what opens it: at the page's end a prompt looked dead.
+              KeyedSubtree(
+                key: _chatKey,
+                child: ZadSlots.chatSectionCard(
+                  expanded: _chatExpanded,
+                  onToggle: () =>
+                      setState(() => _chatExpanded = !_chatExpanded),
+                ),
+              ),
               if (expenses.isNotEmpty)
                 SpendingCharts(rows: all, currency: budget?.currency ?? ''),
               if (!enough)
@@ -183,10 +198,6 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
                   onTap: () => unawaited(showPeriodReport(context)),
                 ),
               ],
-              ZadSlots.chatSectionCard(
-                expanded: _chatExpanded,
-                onToggle: () => setState(() => _chatExpanded = !_chatExpanded),
-              ),
             ]
             .map(
               (w) => Padding(

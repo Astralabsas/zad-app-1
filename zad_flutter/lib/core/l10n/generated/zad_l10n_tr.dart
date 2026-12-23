@@ -17177,7 +17177,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String attPlanRenews(String day, String plan) {
+  String attPlanRenews(String plan, String day) {
     return 'Planın: $plan — $day tarihinde yenilenir';
   }
 

@@ -17158,7 +17158,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String attPlanRenews(String day, String plan) {
+  String attPlanRenews(String plan, String day) {
     return 'باقتك $plan — بتتجدد يوم $day';
   }
 
@@ -26933,7 +26933,7 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
-  String attPlanRenews(String day, String plan) {
+  String attPlanRenews(String plan, String day) {
     return 'باقتك $plan — تتجدد يوم $day';
   }
 

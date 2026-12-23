@@ -136,6 +136,25 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     ZadNavDestination.family,
   ];
 
+  /// The first-open prompts are over, and the tour has not opened yet.
+  bool _tourReady = false;
+
+  /// The guided tour, once per phone. It points at the house and closes what
+  /// is above it, so it waits for the budget gate, and for any screen the
+  /// customer opened meanwhile (a share from another app).
+  void _tourWhenHouseShows() {
+    if (!_tourReady || !kTourEnabled || !ref.watch(tourDueProvider)) return;
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+    _tourReady = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      // Seen only once it has been finished or skipped: if the app dies
+      // mid-tour it is still due on the next launch.
+      await showZadTour(context);
+      if (mounted) ref.read(tourControllerProvider.notifier).markSeen();
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -179,13 +198,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       if (mounted) await maybeShowPermissionsIntro(context, ref);
       // بند ٦٠: once, to whoever already gave notification access.
       if (mounted) await maybeAskAppChoice(context, ref);
-      // The guided tour, once per phone, right after the first steps.
-      if (mounted && kTourEnabled && ref.read(tourDueProvider)) {
-        // Seen only once it has been finished or skipped: if the app dies
-        // mid-tour it is still due on the next launch.
-        await showZadTour(context);
-        if (mounted) ref.read(tourControllerProvider.notifier).markSeen();
-      }
+      // The prompts are done: the build shows the tour once the house does.
+      if (mounted) setState(() => _tourReady = true);
       // Kotlin's on-phone reminders: doses, tasbih at 17:00, seasons.
       if (mounted) await ref.read(localRemindersProvider).resyncAll();
       // بند ٥٠: تحليل السكر التراكمي ومواعيد الكشف.
@@ -519,10 +533,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
 
     // Kotlin's BudgetGateScreen: no money screen before the ceiling is
     // confirmed — decided only once the server has said so.
-    final unconfirmed = ref.watch(
-      budgetControllerProvider.select(
-        (v) => v.snapshot != null && !v.snapshot!.limitConfirmed,
-      ),
+    final limitConfirmed = ref.watch(
+      budgetControllerProvider.select((v) => v.snapshot?.limitConfirmed),
     );
     // A ceiling saved here but still queued (offline) counts as confirmed:
     // the gate must not trap the customer until the outbox drains.
@@ -531,7 +543,10 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         (v) => v.settings?.limitConfirmedAt != null,
       ),
     );
-    if (unconfirmed && !confirmedHere) return const BudgetGateScreen();
+    if (limitConfirmed == false && !confirmedHere) {
+      return const BudgetGateScreen();
+    }
+    if (limitConfirmed != null || confirmedHere) _tourWhenHouseShows();
 
     final unread = ref.watch(
       notificationsControllerProvider.select((v) => v.unread > 0),

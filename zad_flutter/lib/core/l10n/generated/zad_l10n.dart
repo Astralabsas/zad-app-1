@@ -29658,7 +29658,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'باقتك {plan} — بتتجدد يوم {day}'**
-  String attPlanRenews(String day, String plan);
+  String attPlanRenews(String plan, String day);
 
   /// No description provided for @attFull.
   ///

@@ -16002,7 +16002,7 @@
   "attPlan": "باقتك {plan}",
   "@attPlan": {"placeholders": {"plan": {"type": "String"}}},
   "attPlanRenews": "باقتك {plan} — بتتجدد يوم {day}",
-  "@attPlanRenews": {"placeholders": {"day": {"type": "String"}, "plan": {"type": "String"}}},
+  "@attPlanRenews": {"placeholders": {"plan": {"type": "String"}, "day": {"type": "String"}}},
   "attFull": "رصيدك كامل",
   "attNow": "رصيدك بيرجع دلوقتي",
   "attAm": "ص",

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
@@ -63,6 +64,8 @@ Widget _host(_FakeRemote remote, {bool ads = false}) => ProviderScope(
 final ZadL10n _l = lookupZadL10n(const Locale('ar'));
 
 void main() {
+  setUpAll(() => initializeDateFormatting('ar'));
+
   setUpAll(tz_data.initializeTimeZones);
 
   group('AttemptsBalance.fromStatus', () {
@@ -79,7 +82,7 @@ void main() {
       expect(b.perCycle, 1000);
       expect(b.nextRefillAt, DateTime.utc(2026, 11, 12, 10));
       expect(b.isFree, isFalse);
-      expect(planName(_l, b.tier), _l.paywallPlusTitle);
+      expect(planName(_l, b.tier), _l.profilePlanPlus);
     });
 
     test('reads the share earned from ads; a server without it says 0', () {

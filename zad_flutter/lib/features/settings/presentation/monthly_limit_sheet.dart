@@ -315,8 +315,8 @@ class _Preview extends StatelessWidget {
         Text(
           context.l10n.limitRemainingCommitted(
             _shown(balance),
-            _shown(committed),
             currency,
+            _shown(committed),
           ),
           style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
         ),

@@ -11,6 +11,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/orb/domain/orb_occasion.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
@@ -60,7 +61,7 @@ class AuthHeroShell extends StatelessWidget {
         : (tall * 0.32).clamp(200.0, 300.0);
     final top = media.viewPadding.top;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: ZadTheme.overlayStyleFor(Brightness.dark),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(bottom: media.viewPadding.bottom),
         child: Column(

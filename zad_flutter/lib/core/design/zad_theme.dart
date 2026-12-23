@@ -117,9 +117,11 @@ abstract final class ZadTheme {
   /// the light theme, light ones on the dark. Screens without an AppBar get
   /// the same from the app root.
   static SystemUiOverlayStyle overlayStyleFor(Brightness brightness) =>
-      brightness == Brightness.dark
-      ? SystemUiOverlayStyle.light
-      : SystemUiOverlayStyle.dark;
+      (brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark)
+          // Below Android 15 an unset colour is a grey band over the header.
+          .copyWith(statusBarColor: Colors.transparent);
 
   /// The light theme. [accent] and [tint] (the seasonal accent) replace the
   /// primary colour and give the page a hint of colour; null is the base look.

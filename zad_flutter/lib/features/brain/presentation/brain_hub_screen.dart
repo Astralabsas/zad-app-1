@@ -15,6 +15,7 @@ import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
+import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/application/brain_member_nodes.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
@@ -122,7 +123,7 @@ class BrainHubScreen extends ConsumerWidget {
     // chips and cards splash on. AnnotatedRegion keeps the status bar clock
     // and battery readable on the dark emerald canvas.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: ZadTheme.overlayStyleFor(Brightness.dark),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: ZadWorldScaffold(

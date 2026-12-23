@@ -126,7 +126,7 @@ void main() {
 
   testWidgets('a paid plan: the state line names it', (tester) async {
     await pump(tester, tier: 'plus');
-    expect(find.text('خطتك دلوقتي: بلس'), findsOneWidget);
+    expect(find.text('خطتك دلوقتي: المتقدمة'), findsOneWidget);
     expect(find.text('اختار الباقة اللي تناسب بيتك'), findsNothing);
   });
 
