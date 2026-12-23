@@ -4,18 +4,24 @@
 /// clear of every room, and walks into the one being entered. Design x is
 /// absolute, so the house is the same in RTL and LTR; only text is
 /// directional.
+///
+/// The one decorative motion, the old pantry scene's: what stands in the fridge
+/// sways a hair and the clouds drift. It holds still with motion off, in a tab
+/// that is not showing and once the house is scrolled away.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/shared/navigation/tour_keys.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
+import 'package:zad/shared/worlds/world_scene.dart';
 
 /// The design canvas.
 const Size kHouseDesign = Size(400, 652);
@@ -192,6 +198,13 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 1100),
   );
+  // The world scenes' own loop length.
+  late final AnimationController _idle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 6400),
+  );
+  ScrollPosition? _scroll;
+  bool _still = true;
   Offset _focus = Offset.zero;
   bool _busy = false;
 
@@ -210,6 +223,33 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _syncPulse();
+    // A covered route mutes the ticker by itself; a hidden tab of an
+    // IndexedStack does not, so it is asked here.
+    _still =
+        MediaQuery.disableAnimationsOf(context) ||
+        !ZadIdleMotion.loops ||
+        !Visibility.of(context);
+    _scroll?.removeListener(_syncIdle);
+    _scroll = Scrollable.maybeOf(context)?.position?..addListener(_syncIdle);
+    _syncIdle();
+  }
+
+  // Scrolled above the screen but still built: no frames for it.
+  void _syncIdle() {
+    final box = context.findRenderObject();
+    final away =
+        (_scroll?.pixels ?? 0) > 0 &&
+        box is RenderBox &&
+        box.attached &&
+        box.hasSize &&
+        box.localToGlobal(Offset(0, box.size.height)).dy <= 0;
+    if (_still || away) {
+      _idle
+        ..stop()
+        ..value = 0;
+    } else if (!_idle.isAnimating) {
+      _idle.repeat();
+    }
   }
 
   @override
@@ -231,10 +271,17 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _scroll?.removeListener(_syncIdle);
+    _idle.dispose();
     _zoom.dispose();
     _pulse.dispose();
     super.dispose();
   }
+
+  // A difference, so a still house sits exactly as drawn.
+  double _sway(int i) =>
+      worldBob(_idle.value, amplitude: 1.2, phase: i * .13) -
+      worldBob(0, amplitude: 1.2, phase: i * .13);
 
   Future<void> _enter(HouseRoom room, Rect rect) async {
     if (_busy) return;
@@ -306,7 +353,11 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                 child: Stack(
                   fit: StackFit.expand,
                   children: <Widget>[
-                    CustomPaint(painter: _SkyPainter(widget.sky)),
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _SkyPainter(widget.sky, _idle),
+                      ),
+                    ),
                     art('hills'),
                     CustomPaint(painter: _DuskPainter(widget.sky)),
                     art('house'),
@@ -320,7 +371,16 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                 _rects['kitchen']!,
                 IgnorePointer(
                   key: ValueKey<String>('house-fridge-$i'),
-                  child: ExcludeSemantics(child: art('fridge_$i')),
+                  child: ExcludeSemantics(
+                    child: AnimatedBuilder(
+                      animation: _idle,
+                      child: art('fridge_$i'),
+                      builder: (context, child) => Transform.translate(
+                        offset: Offset(0, s * _sway(i)),
+                        child: child,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             for (final (i, member) in sofa.indexed)
@@ -630,9 +690,12 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
 
 /// Everything behind the house: the sky of the hour.
 class _SkyPainter extends CustomPainter {
-  new(this.sky);
+  new(this.sky, this.drift) : super(repaint: drift);
 
   final HouseSky sky;
+
+  /// The house's idle loop, 0..1.
+  final Animation<double> drift;
 
   @override
   bool shouldRepaint(_SkyPainter old) => old.sky != sky;
@@ -720,8 +783,8 @@ class _SkyPainter extends CustomPainter {
           : const Offset(44, 236);
       halo(sun, 52);
       circle(sun.dx, sun.dy, 19, 0xFFFFD765);
-      cloud(46, 92, .9);
-      cloud(296, 150, .62);
+      cloud(46 + worldBob(drift.value, amplitude: 9), 92, .9);
+      cloud(296 - worldBob(drift.value, amplitude: 6), 150, .62);
     }
   }
 }
