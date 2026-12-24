@@ -14,6 +14,7 @@
 // chat_id null); this function only trusts a chat_id once it's bound to that exact
 // code via /start <code>. Every subsequent request is authorized by chat_id → user_id
 // through that table, never by anything the client claims about itself.
+import { loadOpenQuestion, questionBlock } from "../_shared/openQuestion.ts";
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
 import { errandKeyboard } from "../_shared/errandTelegram.ts";
 import { answerErrandCallback, supabaseRequestAnswerPort } from "../zad-brain/execMemberHandoff.ts";
@@ -1710,9 +1711,6 @@ async function retryFailedTurns(sb: SupabaseClient): Promise<{ answered: number;
   return { answered, dropped, waiting };
 }
 
-/** كام رسالة يتلزق فيهم السؤال المعلّق بالكتير. */
-const PENDING_QUESTION_MAX_TURNS = 3;
-
 async function agentTurnReply(
   sb: SupabaseClient,
   userId: string,
@@ -1734,39 +1732,8 @@ async function agentTurnReply(
   // ANSWER_PREFIX زي ما التطبيق بيعمل، بنبقى بنجزم إنها إجابة — والعميل ساعات بيبعت
   // طلب جديد تماماً والسؤال لسه معلّق ("سجل ٥٠ قهوة"). السياق بيدّي النموذج القدرة
   // يربط، والتعليمات بتقوله يتجاهل لو مفيش علاقة. الجزم بيغلط، الاختيار لأ.
-  let outgoing = text;
-  const { data: openQ } = await sb.from("zad_insights")
-    .select("id,title,body,about_item,created_at")
-    .eq("user_id", userId)
-    .eq("kind", "question")
-    .eq("status", "pending")
-    .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  let q = openQ as { id: string; title: string; body: string; about_item: string | null; created_at: string } | null;
-  // سؤال اتبعت مع ٣ رسايل ومااتردش عليه بيبطّل يتلزق (حساب المالك ١/١١–٢/١١: «مصاريف من غير تصنيف 124.54» اتلزق
-  // في ٧ رسايل والعقل سأل «أحطها في البقالة؟» تاني بعد ما صنّفها). الكارت بيفضل في التطبيق.
-  if (q) {
-    const { count } = await sb.from("zad_chat_turns").select("id", { count: "exact", head: true })
-      .eq("user_id", userId).eq("role", "user").gte("created_at", q.created_at);
-    if ((count ?? 0) >= PENDING_QUESTION_MAX_TURNS) {
-      await sb.from("zad_insights").update({ status: "seen" }).eq("id", q.id).eq("status", "pending");
-      q = null;
-    }
-  }
-  if (q) {
-    const about = q.about_item ? ` (بخصوص: ${q.about_item})` : "";
-    outgoing =
-      "=== سؤال معلّق من زاد، اتبعت للعميل خلال آخر ٢٤ ساعة ===\n" +
-      `${q.title} — ${q.body}${about}\n` +
-      "=== نهاية السؤال ===\n" +
-      "لو الرسالة اللي تحت رد على السؤال ده، فسّرها في سياقه — خصوصاً الأرقام: رقم في " +
-      "رد على سؤال عن يوم هو **يوم**، مش مبلغ. لو الرسالة طلب جديد مالوش علاقة، تجاهل " +
-      "السؤال ده تماماً.\n\n" +
-      text;
-  }
+  const q = await loadOpenQuestion(sb, userId);
+  let outgoing = q ? questionBlock(q, text) : text;
 
   // تأكيدات مستنية زرار (ZAD_PLAN ١٠.٧): بعد بلوك السؤال (عدّاد PENDING_QUESTION_MAX_TURNS بيدوّر على أوله)، وقبل
   // الرسالة. آخر ساعتين بس — الأقدم العميل سابه، وانتهاء صلاحيته بيقفله.
