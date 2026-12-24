@@ -115,6 +115,8 @@ import {
   isolate, sanitizeName,
 } from "./context.ts";
 import { listBoundChats, resolveChatId } from "./boundChats.ts";
+import type { RunPart } from "../zad-brain/dailyBrain.ts";
+import { claimSend, markPartsReady } from "../_shared/jobSends.ts";
 import { isCustomerChatId } from "../_shared/telegramChat.ts";
 import {
   closeByAdmin, deliverSupportReply, END_KEYBOARD, endByCustomer, LIVE_TEXT, liveCustomerMessage, openFromTelegram,
@@ -758,14 +760,14 @@ async function recordCheckinTurn(sb: SupabaseClient, userId: string, items: stri
   }]);
 }
 
-async function runDailyCheckins(sb: SupabaseClient): Promise<{ usersChecked: number; promptsSent: number }> {
+async function runDailyCheckins(sb: SupabaseClient, run: RunPart = {}): Promise<{ usersChecked: number; promptsSent: number }> {
   // Pending prompts nobody ever answered would otherwise block that item forever.
   await sb.from("telegram_checkin_prompts")
     .update({ status: "expired" })
     .eq("status", "pending")
     .lt("expires_at", new Date().toISOString());
 
-  const rows = await listBoundChats(sb);
+  const rows = await listBoundChats(sb, run);
   let promptsSent = 0;
 
   for (const b of rows) {
@@ -817,8 +819,8 @@ async function runDailyCheckins(sb: SupabaseClient): Promise<{ usersChecked: num
  * zad_obligation_next_due() (SQL, SECURITY INVOKER, pure function) instead of a third
  * reimplementation of the same recurrence rules already in BudgetMath.kt and zad-brain.
  */
-async function runDailySubscriptionAlerts(sb: SupabaseClient): Promise<{ usersChecked: number; alertsSent: number }> {
-  const rows = await listBoundChats(sb);
+async function runDailySubscriptionAlerts(sb: SupabaseClient, run: RunPart = {}): Promise<{ usersChecked: number; alertsSent: number }> {
+  const rows = await listBoundChats(sb, run);
   let alertsSent = 0;
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
@@ -831,18 +833,18 @@ async function runDailySubscriptionAlerts(sb: SupabaseClient): Promise<{ usersCh
       // renewal reminders below have never fired once. The user's currency is already
       // fetched from zad_users in this same Promise.all.
       sb.from("zad_subscriptions")
-        .select("title,amount,renewal_date,due_day,billing_cycle")
+        .select("id,title,amount,renewal_date,due_day,billing_cycle")
         .eq("user_id", b.user_id)
         .eq("is_active", true),
       sb.from("zad_obligations")
-        .select("title,amount,kind,recurrence,due_day,due_date")
+        .select("id,title,amount,kind,recurrence,due_day,due_date")
         .eq("user_id", b.user_id)
         .eq("active", true),
       sb.from("zad_users").select("currency").eq("id", b.user_id).maybeSingle(),
     ]);
     const currency = (userRow as { currency: string | null } | null)?.currency ?? null;
 
-    for (const sub of (subs ?? []) as Array<{ title: string; amount: number; renewal_date: string | null; due_day: number | null; billing_cycle: string | null }>) {
+    for (const sub of (subs ?? []) as Array<{ id: string; title: string; amount: number; renewal_date: string | null; due_day: number | null; billing_cycle: string | null }>) {
       // التجديد الجاي، مش التاريخ المتخزن (المراجعة الشاملة ٢٠٢٦-١٠-٠٥): التاريخ اللي فات كان بيتخطى للأبد، فالتنبيه بيرن أول
       // شهر بس. نفس zad_subscription_next_renewal اللي الميزانية بتستخدمها.
       const next = nextRenewal(sub.renewal_date, sub.due_day, sub.billing_cycle, todayStr);
@@ -852,13 +854,14 @@ async function runDailySubscriptionAlerts(sb: SupabaseClient): Promise<{ usersCh
       if (daysLeft < 0 || daysLeft > 3) continue;
       const amountText = `${sub.amount}${currency ? " " + currency : ""}`;
       const when = daysLeft === 0 ? "اليوم" : `خلال ${daysLeft} يوم`;
+      if (!await claimSend(sb, "subscription_alerts", b.user_id, `sub:${sub.id}`, todayStr)) continue;
       const alertText = `${isolate(sanitizeName(sub.title))} يتجدد ${when} (${isolate(amountText)})`;
       await sendTelegramMessage(b.chat_id, alertText);
       await recordConversation(sb, b.user_id, [{ role: "assistant", text: proactiveTurn("", alertText) }]);
       alertsSent++;
     }
 
-    for (const ob of (obligations ?? []) as Array<{ title: string; amount: number; kind: string; recurrence: string; due_day: number | null; due_date: string | null }>) {
+    for (const ob of (obligations ?? []) as Array<{ id: string; title: string; amount: number; kind: string; recurrence: string; due_day: number | null; due_date: string | null }>) {
       const { data: nextDue } = await sb.rpc("zad_obligation_next_due", {
         p_recurrence: ob.recurrence, p_due_day: ob.due_day, p_due_date: ob.due_date, p_asof: todayStr,
       });
@@ -869,6 +872,7 @@ async function runDailySubscriptionAlerts(sb: SupabaseClient): Promise<{ usersCh
       if (daysLeft < 0 || daysLeft > 3) continue;
       const amountText = `${ob.amount}${currency ? " " + currency : ""}`;
       const when = daysLeft === 0 ? "اليوم" : `خلال ${daysLeft} يوم`;
+      if (!await claimSend(sb, "subscription_alerts", b.user_id, `ob:${ob.id}`, todayStr)) continue;
       const alertText = `${isolate(sanitizeName(ob.title))} مستحق ${when} (${isolate(amountText)})`;
       await sendTelegramMessage(b.chat_id, alertText);
       await recordConversation(sb, b.user_id, [{ role: "assistant", text: proactiveTurn("", alertText) }]);
@@ -3861,7 +3865,7 @@ Deno.serve(async (req: Request) => {
     }
     try {
       const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const result = await runDailyCheckins(sb);
+      const result = await runDailyCheckins(sb, await req.json().catch(() => ({})));
       return new Response(JSON.stringify({ ok: true, ...result }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {
       console.error("runDailyCheckins failed:", e);
@@ -3891,7 +3895,9 @@ Deno.serve(async (req: Request) => {
     }
     try {
       const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const result = await runDailySubscriptionAlerts(sb);
+      const run = await req.json().catch(() => ({})) as RunPart;
+      if (typeof run.part === "number") await markPartsReady(sb, "subscription_alerts");
+      const result = await runDailySubscriptionAlerts(sb, run);
       return new Response(JSON.stringify({ ok: true, ...result }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {
       console.error("runDailySubscriptionAlerts failed:", e);

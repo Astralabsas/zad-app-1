@@ -225,8 +225,8 @@ function fakeSb(
 ): any {
   const q = (rows: readonly unknown[]) => {
     const api: Record<string, unknown> = {};
-    for (const m of ["select", "not", "in", "eq", "is"]) api[m] = () => api;
-    api.then = (res: (v: unknown) => void) => res({ data: rows, error: null });
+    for (const m of ["select", "not", "in", "eq", "is", "order"]) api[m] = () => api;
+    api.range = (from: number, to: number) => Promise.resolve({ data: rows.slice(from, to + 1), error: null });
     return api;
   };
   return {

@@ -87,6 +87,7 @@ import { runTravelKit, travelKitEnabled } from "./travelKitWiring.ts";
 import { runStockAsk, stockAskEnabled } from "./stockAskWiring.ts";
 import { attentionCapEnabled } from "../_shared/attentionCap.ts";
 import { runAttentionDigest } from "./attentionDigestRun.ts";
+import { markPartsReady } from "../_shared/jobSends.ts";
 import { runWakeSuggestions, wakeSuggestEnabled } from "./wakeAlarm.ts";
 import { ACCEPTANCE_CASES, ACCEPTANCE_PROBE, ACCEPTANCE_USER_ID, internalLeak, machineCloser, TEST_CAP_REPLY, testDailyCap } from "./acceptance.ts";
 import { EVAL_CASES } from "./evals/cases.ts";
@@ -5436,33 +5437,36 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
+      // With `part`, this run handles the families and accounts of that part only. No `part` = everyone.
+      const run = { part: body.part, parts: body.parts };
+      if (typeof body.part === "number") await markPartsReady(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), "family_digest");
       // 4.10: اجتماع العيلة (جمعة فقط، خلف ZAD_FAMILY_MEETING) على نفس الكرون، مستقل عن فلاج الموجز.
       if (shouldRunMeeting((k) => Deno.env.get(k), new Date())) {
         const sbMeet = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         // A meeting failure must not stop the daily digest below.
         try {
-          console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, (userId, title, text) => pushToDevice(sbMeet, userId, title, text, { route: "family", moment: "family_meeting" })))}`);
+          console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, (userId, title, text) => pushToDevice(sbMeet, userId, title, text, { route: "family", moment: "family_meeting" }), new Date(), run))}`);
         } catch (e) { console.error("[family_meeting] failed:", (e as Error).message); }
       }
       // 4.14: سؤال تصحيح المخزون (خلف ZAD_STOCK_ASK) على نفس الكرون؛ فشله ماينفعش يوقف الموجز.
       if (stockAskEnabled((k) => Deno.env.get(k))) {
         const sbStock = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[stock_ask] ${JSON.stringify(await runStockAsk(sbStock, (userId, title, text) => pushToDevice(sbStock, userId, title, text, { route: "pantry", moment: "stock_ask" })))}`);
+          console.log(`[stock_ask] ${JSON.stringify(await runStockAsk(sbStock, (userId, title, text) => pushToDevice(sbStock, userId, title, text, { route: "pantry", moment: "stock_ask" }), new Date(), run))}`);
         } catch (e) { console.error("[stock_ask] failed:", (e as Error).message); }
       }
       // 4.11/4.13: تجهيز الرحلة (خلف ZAD_TRAVEL_KIT) على نفس الكرون؛ فشله ماينفعش يوقف الباقي.
       if (travelKitEnabled((k) => Deno.env.get(k))) {
         const sbTrip = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[travel_kit] ${JSON.stringify(await runTravelKit(sbTrip, (userId, title, text) => pushToDevice(sbTrip, userId, title, text, { route: "pharmacy", moment: "travel_kit" })))}`);
+          console.log(`[travel_kit] ${JSON.stringify(await runTravelKit(sbTrip, (userId, title, text) => pushToDevice(sbTrip, userId, title, text, { route: "pharmacy", moment: "travel_kit" }), new Date(), run))}`);
         } catch (e) { console.error("[travel_kit] failed:", (e as Error).message); }
       }
       if (!familyDigestEnabled((k) => Deno.env.get(k))) {
         return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       }
       const sbDigest = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const summary = await runFamilyDigest(sbDigest, (userId, title, text) => pushToDevice(sbDigest, userId, title, text, { route: "family" }));
+      const summary = await runFamilyDigest(sbDigest, (userId, title, text) => pushToDevice(sbDigest, userId, title, text, { route: "family" }), new Date(), run);
       console.log(`[family_digest] ${JSON.stringify(summary)}`);
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
@@ -5509,7 +5513,7 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       if (!attentionCapEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       const sbAtt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const summary = await runAttentionDigest(sbAtt, (userId, title, text) => pushToDevice(sbAtt, userId, title, text, undefined, false, false));
+      const summary = await runAttentionDigest(sbAtt, (userId, title, text) => pushToDevice(sbAtt, userId, title, text, undefined, false, false), Date.now(), { part: body.part, parts: body.parts });
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
 
