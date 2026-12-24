@@ -912,8 +912,11 @@ export const RENAME_NOT_DONE_REPLY =
 
 // العميل مايعرفش أرقام العمليات ولا أسماء الحقول.
 const ASKS_ID = /(اديني|ادني|ابعت|هات|قولي|قول لي|ارسل|زودني|محتاج|احتاج|ممكن|عايز|ابغي|تعطيني|تديني|ايه|وش|شنو)\S*\s+(.{0,25}?)((?<!\S)(ال)?(id|ايدي|معرف)(?=$|[\s،.!؟?])|رقم (ال)?(عمليه|معامله|حركه)|[a-z]+_id)|(^|\s)[a-z]+_id(?![a-z])/;
+/** «ابعت لهم رقم العملية» نصيحة يقولها للبنك، مش طلب من العميل. */
+const FOR_SOMEONE_ELSE = /(^|\s|ابعت|قول|ادي)(لهم|له|لها|للبنك|للدعم|للشركه|للمحل|للتاجر|لخدمه)(\s|$)/;
 export function asksForId(reply: string): boolean {
-  return ASKS_ID.test(normalize(reply).toLowerCase().replace(/[*_`]{2,}/g, " "));
+  return normalize(reply).toLowerCase().replace(/[*_`]{2,}/g, " ").split(/[.!؟?\n]+/)
+    .some((line) => ASKS_ID.test(line) && !FOR_SOMEONE_ELSE.test(line));
 }
 export const NAME_AND_AMOUNT_REPLY = "قولّي اسمها والمبلغ، وأنا ألاقيها.";
 

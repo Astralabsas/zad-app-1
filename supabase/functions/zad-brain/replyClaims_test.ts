@@ -20,5 +20,6 @@ Deno.test("questions, offers and negations are not claims", () => {
 
 Deno.test("asking the customer for an id is caught", () => {
   for (const r of ["ممكن تديني الـ ID بتاع العملية؟", "محتاج رقم المعاملة.", "ابعتلي معرف العملية.", "محتاج transaction_id عشان ألغيها."]) assert(asksForId(r), r);
-  for (const r of ["رقم العملية في رسالة البنك 123.", "قولّي اسمها والمبلغ.", "ممكن تقولي معرفش ليه؟"]) assertEquals(asksForId(r), false, r);
+  for (const r of ["رقم العملية في رسالة البنك 123.", "قولّي اسمها والمبلغ.", "ممكن تقولي معرفش ليه؟", "كلّم البنك وابعت لهم رقم العملية.", "ابعتلهم رقم العملية من الإيصال."]) assertEquals(asksForId(r), false, r);
+  assert(asksForId("ابعت لهم الشكوى. وقولي رقم العملية."));
 });
