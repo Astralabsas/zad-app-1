@@ -68,8 +68,15 @@ class PaywallWorldScene extends CustomPainter {
     const centre = Offset(215, 120);
     final turn = loop.value * 2 * math.pi / 4;
     const n = 14;
+    // They fade out inside the scene: at full length they ran over the first
+    // plan's words under it.
     final paint = Paint()
-      ..color = ZadWorldColors.premium.withValues(alpha: 0.13);
+      ..shader = RadialGradient(
+        colors: <Color>[
+          ZadWorldColors.premium.withValues(alpha: 0.2),
+          ZadWorldColors.premium.withValues(alpha: 0),
+        ],
+      ).createShader(Rect.fromCircle(center: centre, radius: 130));
     for (var i = 0; i < n; i++) {
       final a = turn + i * 2 * math.pi / n;
       const w = 0.09;

@@ -18,8 +18,8 @@ import 'package:zad/shared/trip/domain/trip_summary.dart';
 
 /// The server's trip start (`zad_users.travel_since`), or null at home.
 final tripSinceProvider = FutureProvider<DateTime?>((ref) async {
-  await ref.watch(travelReportProvider.future);
   final client = ref.watch(supabaseClientProvider);
+  await ref.watch(travelReportProvider.future);
   final id = client.auth.currentUser?.id;
   if (id == null) return null;
   try {
@@ -38,8 +38,8 @@ final tripSinceProvider = FutureProvider<DateTime?>((ref) async {
 /// The trip budget the server holds (`zad_user_budget.travel_budget`, in the
 /// trip country's currency), or null.
 final tripBudgetProvider = FutureProvider<double?>((ref) async {
-  await ref.watch(travelReportProvider.future);
   final client = ref.watch(supabaseClientProvider);
+  await ref.watch(travelReportProvider.future);
   final id = client.auth.currentUser?.id;
   if (id == null) return null;
   try {

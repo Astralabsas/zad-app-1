@@ -95,7 +95,7 @@ void main() {
               body: SingleChildScrollView(
                 child: Column(
                   children: <Widget>[
-                    InteractiveHouseMap(onAsk: onAsk, showBudget: false),
+                    InteractiveHouseMap(onAsk: onAsk),
                     const HomeNowCard(),
                   ],
                 ),
@@ -245,7 +245,7 @@ void main() {
   Finder need() => find.byKey(const ValueKey<String>('house-need'));
 
   for (final direction in TextDirection.values) {
-    testWidgets('a need brings Zado to the room (${direction.name})', (
+    testWidgets('a need leaves Zado on the path (${direction.name})', (
       tester,
     ) async {
       final opened = <String>[];
@@ -258,12 +258,21 @@ void main() {
         direction: direction,
         onAsk: () => asked++,
       );
-      final kitchen = tester.getRect(room('kitchen'));
       final zado = tester.getRect(ask());
-      expect(kitchen.contains(zado.center), isTrue);
       expect(zado.shortestSide, greaterThanOrEqualTo(48));
-      final plate = find.byKey(const ValueKey<String>('house-plate-kitchen'));
-      expect(tester.getRect(plate).overlaps(zado), isFalse);
+      // Neither a room's tap nor its name is under him, or under the card.
+      for (final id in <String>[
+        'office',
+        'salon',
+        'health',
+        'kitchen',
+        'shopping',
+        'garage',
+        'garden',
+      ]) {
+        expect(tester.getRect(room(id)).overlaps(zado), isFalse, reason: id);
+      }
+      expect(tester.getRect(need()).overlaps(zado), isFalse);
       expect(
         tester.getRect(need()).overlaps(tester.getRect(room('garden'))),
         isFalse,
@@ -303,7 +312,9 @@ void main() {
     expect(asked, 1);
   });
 
-  testWidgets('with animations off Zado is placed at once', (tester) async {
+  testWidgets('with animations off Zado does not move for a need', (
+    tester,
+  ) async {
     Widget house(String? doses) => MaterialApp(
       home: MediaQuery(
         data: const MediaQueryData(disableAnimations: true),
@@ -337,12 +348,10 @@ void main() {
       ),
     );
     await tester.pumpWidget(house(null));
+    final rest = tester.getRect(ask());
     await tester.pumpWidget(house('dose'));
     await tester.pump();
-    expect(
-      tester.getRect(room('health')).contains(tester.getCenter(ask())),
-      isTrue,
-    );
+    expect(tester.getRect(ask()), rest);
     expect(find.byKey(const ValueKey<String>('house-seat-3')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('house-seat-4')), findsNothing);
   });
@@ -379,8 +388,8 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
     expect(
-      tester.getRect(room('office')).contains(tester.getCenter(ask())),
-      isTrue,
+      tester.widget<HouseScene>(find.byType(HouseScene)).call?.room,
+      'office',
     );
     expect(find.text('الميزانية قربت تخلص'), findsOneWidget);
     // «دلوقتي» does not put the shopping list above what the server chose.

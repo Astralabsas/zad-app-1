@@ -52,7 +52,7 @@ class _AlarmCheckState extends ConsumerState<AlarmCheck>
             leading: const Icon(Icons.alarm_on_outlined),
             title: Text(l.permExactAlarmsTitle),
             subtitle: Text(l.permExactAlarmsWhy),
-            trailing: FilledButton.tonal(
+            trailing: FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
               onPressed: () =>
                   unawaited(ref.read(localRemindersProvider).requestExact()),

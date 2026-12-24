@@ -36,6 +36,9 @@ const String kFamilyChatChannelId = 'zad_family_chat';
 /// «نداء الطوارئ» — its own channel, so muting the chat does not mute it.
 const String kSosChannelId = 'zad_sos';
 
+/// «فكّرني لما أوصل»: heard once, also on a silent phone.
+const String kPlaceChannelId = 'zad_place_reminders';
+
 /// An alert.
 @immutable
 class PushAlert {
@@ -85,7 +88,9 @@ class PushAlert {
           ? learning
           : null,
       sourceUrl: sourceUrlFromData(data),
-      channelId: _nonEmpty(data['channel'] as String?),
+      channelId:
+          _nonEmpty(data['channel'] as String?) ??
+          (data['moment'] == 'place_reminder' ? kPlaceChannelId : null),
       appointmentId:
           data['kind'] == kAppointmentCheckKind && appointment.isNotEmpty
           ? appointment

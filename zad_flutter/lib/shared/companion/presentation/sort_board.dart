@@ -127,6 +127,7 @@ class SortArrows extends StatelessWidget {
       excludeSemantics: true,
       child: IconButton.filledTonal(
         key: ValueKey<String>('sort-${m.name}'),
+        tooltip: label,
         constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
         onPressed: () => onMove(m),
         icon: Icon(icon, textDirection: TextDirection.ltr),

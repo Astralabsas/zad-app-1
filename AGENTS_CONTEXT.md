@@ -145,3 +145,10 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 
 ## مقاطعة زاد بالصوت (8.6)
 - `shared/voice/application/barge_in.dart`: لما زاد بيتكلم في شيت الصوت والمايك بيسمع العميل فوق صوته، زاد يسكت ويكمّل تسجيل العميل. خلف `--dart-define=ZAD_BARGE_IN=true` (مقفول افتراضياً لحد ضبط العتبات على موبايل حقيقي)، ومابيسمعش حساب طفل ولا وضع الأطفال. مفيش كلمة تنبيه «يا زاد»: مفيش موديل عربي مفتوح المفردات.
+
+## نطق معاد الدوا والتطبيق مقفول
+
+- الرنة بتاعة `flutter_local_notifications` زي ما هي. بعدها بـ٥ ثواني `ZadSpeakReceiver.kt` (`goAsync`، وقطع عند ٨ ثواني) بيقول الجملة بصوت الموبايل (`ZadSpeaker.kt`)، طول ما الإشعار لسه ظاهر. أندرويد بس.
+- لو `res/raw/zad_voice_<id>_<eg|sa|en|tr>` موجود بيتشغّل بدل TTS (نفس جملة l10n، وأقل من ٧ ثواني)، ومعاه `res/raw/keep.xml`. مع اسم الدوا: TTS بس. الملفات من المالك، ومفيش ولا واحد لسه.
+- كل القرار في Dart (`LocalReminders.syncDoseSpeech`): مفتاح `voiceSpokenAlerts`، وساعات النوم (`zad_users` المتكاشة، وإلا ٢٣–٧)، واسم الدوا مقفول افتراضياً (`sayMedicineName`). النيتف مافيهوش نص ولا منطق.
+- نوع تنبيه تاني = `group` تانية في `spokenAlertsProvider` ومعاها أرقام إشعاراتها. المخزن يومي بس (ساعة ودقيقة)؛ الميعاد الواحد محتاج حقل `at` في `ZadSpeechAlarms.arm`. «قول دلوقتي» = `ZadSpeaker.speak`.

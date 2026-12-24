@@ -12,19 +12,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/components/zad_scroll_away.dart';
-import 'package:zad/core/design/tokens/zad_icons.dart';
+import 'package:zad/core/design/components/zad_trailing_gap.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/domain/category_budgets.dart';
 import 'package:zad/features/budget/presentation/budget_available_card.dart';
 import 'package:zad/features/budget/presentation/budget_categories.dart';
+import 'package:zad/features/budget/presentation/budget_daily.dart';
 import 'package:zad/features/budget/presentation/budget_suggestion.dart';
 import 'package:zad/features/budget/presentation/budget_transactions_section.dart';
 import 'package:zad/features/budget/presentation/budget_world_scene.dart';
+import 'package:zad/features/budget/presentation/saved_card_slot.dart';
+import 'package:zad/features/budget/presentation/week_card.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
+import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -33,6 +37,7 @@ import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/presentation/category_label.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -161,25 +166,20 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
             size: 140,
             state: tight ? CompanionState.alert : CompanionState.happy,
           ),
-          headerAction: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // The shell's bar has the camera under this tab; only the pushed
-              // page, which has no bar, needs its own.
-              if (ModalRoute.of(context)?.canPop ?? false) ...<Widget>[
-                ZadHeaderAction(
-                  tooltip: l.txScanReceipt,
-                  onPressed: () => unawaited(ZadScreens.openZadCamera(context)),
-                  icon: const Icon(ZadIcons.scan),
-                  secondary: true,
-                ),
-                const SizedBox(width: ZadSpacing.sm),
-              ],
-              ZadHeaderAction(
-                tooltip: l.financesAddTx,
-                onPressed: () => ZadScreens.showAddTransactionSheet(context),
+          bottomBar: ZadPageActions(
+            photo: (
+              label: l.txScanReceipt,
+              hint: null,
+              onTap: () => unawaited(
+                ZadScreens.showCameraScreen(context, CameraMode.receipt),
               ),
-            ],
+            ),
+            add: (
+              label: l.financesAddTx,
+              hint: l.txLog,
+              onTap: () =>
+                  unawaited(ZadScreens.showAddTransactionSheet(context)),
+            ),
           ),
           slivers: <Widget>[
             SliverPadding(
@@ -193,7 +193,12 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                 children: <Widget>[
                   MoneyStatusCard(currency: currency),
                   BudgetAvailableCard(view: budget, currency: currency),
+                  BudgetDaily(view: budget, currency: currency),
                   const SizedBox(height: ZadSpacing.md),
+                  // The latest movements, before anything that is only read:
+                  // they are what the page is opened for.
+                  BudgetTransactionsSection(income: income, spent: spent),
+                  const SizedBox(height: ZadSpacing.lg),
                   // The one ad of the money tab, between two sections that
                   // are only read: neither has a button on the edge it
                   // shares with the ad.
@@ -215,11 +220,17 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                     ),
                     const SizedBox(height: ZadSpacing.md),
                   ],
-                  BudgetInsightCard(spent: spent, budget: limit),
+                  // «وفّرلك» and the week, from the home page: the money has
+                  // one place.
+                  const ZadTrailingGap(
+                    gap: ZadSpacing.md,
+                    child: SavedCardSlot(),
+                  ),
+                  const ZadTrailingGap(gap: ZadSpacing.md, child: WeekCard()),
+                  // Nothing recorded yet is not «you are doing well».
+                  if (spent > 0) BudgetInsightCard(spent: spent, budget: limit),
                   BudgetSuggestionCard(currency: currency),
                   const SizedBox(height: ZadSpacing.md),
-                  ZadSlots.obligationsSection(),
-                  const SizedBox(height: ZadSpacing.lg),
                   BudgetCategories(
                     lines: lines,
                     currency: currency,
@@ -234,8 +245,6 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                     offerEntry: true,
                     offerStop: true,
                   ),
-                  const SizedBox(height: ZadSpacing.lg),
-                  BudgetTransactionsSection(income: income, spent: spent),
                 ],
               ),
             ),

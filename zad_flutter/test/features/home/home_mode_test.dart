@@ -8,7 +8,6 @@ import 'package:zad/features/onboarding/presentation/introduce_yourself_screen.d
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/data/memory_repository.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
-import 'package:zad/shared/brain/domain/home_signals.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
@@ -96,92 +95,6 @@ void main() {
       addTearDown(c.dispose);
       expect(c.read(homeModeSuggestProvider), isFalse, reason: '$year');
     }
-  });
-
-  group('rankSmartHomeGroups', () {
-    test('uses deterministic fallback when no signals or opens exist', () {
-      expect(rankSmartHomeGroups(), const <HomeBlockGroup>[
-        HomeBlockGroup.urgent,
-        HomeBlockGroup.today,
-        HomeBlockGroup.money,
-        HomeBlockGroup.worlds,
-      ]);
-    });
-
-    test('puts urgent first when money threat is DANGER or OVER', () {
-      final order = rankSmartHomeGroups(
-        signals: const HomeSignals(threat: 'DANGER'),
-        screenOpens: const <String, int>{'prices': 20},
-      );
-      expect(order.first, HomeBlockGroup.urgent);
-      expect(order[1], HomeBlockGroup.worlds);
-      expect(order[2], HomeBlockGroup.money);
-    });
-
-    test(
-      'puts urgent first when medicines are low or critical items exist',
-      () {
-        expect(
-          rankSmartHomeGroups(
-            signals: const HomeSignals(
-              threat: 'SAFE',
-              medicinesLow: <LowMedicine>[(name: 'Panadol', days: 2)],
-            ),
-            screenOpens: const <String, int>{'budget': 9},
-          ),
-          const <HomeBlockGroup>[
-            HomeBlockGroup.urgent,
-            HomeBlockGroup.money,
-            HomeBlockGroup.today,
-            HomeBlockGroup.worlds,
-          ],
-        );
-        expect(
-          rankSmartHomeGroups(
-            hasCriticalItems: true,
-            screenOpens: const <String, int>{'budget': 1},
-          ).first,
-          HomeBlockGroup.urgent,
-        );
-      },
-    );
-
-    test('prioritizes by screenOpens and WATCH signal when not urgent', () {
-      expect(
-        rankSmartHomeGroups(
-          signals: const HomeSignals(threat: 'SAFE'),
-          screenOpens: const <String, int>{'budget': 6, 'subscriptions': 3},
-        ),
-        const <HomeBlockGroup>[
-          HomeBlockGroup.money,
-          HomeBlockGroup.today,
-          HomeBlockGroup.worlds,
-          HomeBlockGroup.urgent,
-        ],
-      );
-
-      expect(
-        rankSmartHomeGroups(signals: const HomeSignals(threat: 'WATCH')),
-        const <HomeBlockGroup>[
-          HomeBlockGroup.money,
-          HomeBlockGroup.today,
-          HomeBlockGroup.worlds,
-          HomeBlockGroup.urgent,
-        ],
-      );
-
-      expect(
-        rankSmartHomeGroups(
-          screenOpens: const <String, int>{'prices': 7, 'offers': 4},
-        ),
-        const <HomeBlockGroup>[
-          HomeBlockGroup.worlds,
-          HomeBlockGroup.today,
-          HomeBlockGroup.money,
-          HomeBlockGroup.urgent,
-        ],
-      );
-    });
   });
 
   group('topSectionsByOpens', () {

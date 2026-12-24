@@ -4,7 +4,7 @@
 /// text colours.
 library;
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 
@@ -44,6 +44,34 @@ enum ZadWorldTone {
       : ZadColors.isDark
       ? Color.lerp(world, const Color(0xFFFFFFFF), 0.4)!
       : world;
+}
+
+/// The app's theme with the controls that carry their own colour (text and
+/// outlined buttons, tabs) lit for a dark page: the light theme's green on it
+/// could not be read.
+ThemeData zadDarkControls(ThemeData light) {
+  const glow = ZadWorldColors.darkGlow;
+  final onDark = ButtonStyle(
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (s) =>
+          s.contains(WidgetState.disabled) ? ZadWorldColors.darkInkMuted : glow,
+    ),
+  );
+  return light.copyWith(
+    textButtonTheme: TextButtonThemeData(
+      style: onDark.merge(light.textButtonTheme.style),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: onDark
+          .copyWith(
+            side: const WidgetStatePropertyAll<BorderSide>(
+              BorderSide(color: ZadWorldColors.darkOutline),
+            ),
+          )
+          .merge(light.outlinedButtonTheme.style),
+    ),
+    tabBarTheme: light.tabBarTheme.copyWith(indicatorColor: glow),
+  );
 }
 
 /// Puts a tone in scope.

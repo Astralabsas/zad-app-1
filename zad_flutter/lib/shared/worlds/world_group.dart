@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -45,13 +46,19 @@ class ZadWorldGroup extends StatelessWidget {
         ZadWorldCard(
           child: Material(
             type: MaterialType.transparency,
-            child: Column(
-              children: <Widget>[
-                for (final (i, c) in children.indexed) ...<Widget>[
-                  if (i > 0) const ZadWorldDivider(),
-                  c,
+            // The card has its own padding; a tile's on top of it left the
+            // words a third of a small phone.
+            child: ListTileTheme.merge(
+              contentPadding: EdgeInsets.zero,
+              horizontalTitleGap: ZadSpacing.md,
+              child: Column(
+                children: <Widget>[
+                  for (final (i, c) in children.indexed) ...<Widget>[
+                    if (i > 0) const ZadWorldDivider(),
+                    c,
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -110,11 +117,7 @@ class ZadWorldMenuRow extends StatelessWidget {
           trailing ??
           (onTap == null
               ? null
-              : Icon(
-                  Icons.chevron_left_rounded,
-                  size: 22,
-                  color: ZadColors.inkMuted,
-                )),
+              : Icon(ZadIcons.rowChevron, size: 22, color: ZadColors.inkMuted)),
       onTap: onTap,
     );
   }

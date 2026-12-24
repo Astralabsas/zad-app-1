@@ -121,7 +121,7 @@ void main() {
     status = 500;
     await open(tester);
     await settle(tester);
-    expect(find.textContaining('عذراً'), findsOneWidget);
+    expect(find.text('ماقدرتش أحمّل الوصفة'), findsOneWidget);
     expect(find.byType(ZadInlineAd), findsNothing);
   });
 

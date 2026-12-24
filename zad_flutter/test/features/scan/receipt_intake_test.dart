@@ -25,6 +25,7 @@ import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/purchases/data/purchases_repository.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/transactions/data/transactions_remote.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
@@ -46,8 +47,10 @@ IntakeLine _line(String name, [int qty = 1]) =>
 
 class _Camera implements ReceiptCamera {
   @override
-  Future<Uint8List?> capture(ReceiptImageSource source) async =>
-      Uint8List.fromList(<int>[1]);
+  Future<Uint8List?> capture(
+    ReceiptImageSource source, {
+    PhotoPurpose? purpose,
+  }) async => Uint8List.fromList(<int>[1]);
 }
 
 class _Scanner implements ReceiptScanner {

@@ -203,7 +203,7 @@ class RemoteMemberCard extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              ZadArt.icon(ZadIconArt.passport, size: 32),
+              ZadArt.icon(ZadIconArt.travel, size: 32),
               const SizedBox(width: ZadSpacing.sm),
               Expanded(
                 child: Text(l.remoteMemberTitle, style: ZadType.titleMedium),

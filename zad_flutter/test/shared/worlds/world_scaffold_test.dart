@@ -259,7 +259,7 @@ void main() {
     ) async {
       await pumpInv(tester);
       expect(tester.takeException(), isNull);
-      expect(find.text('المخزون'), findsWidgets);
+      expect(find.text('المخزن'), findsWidgets);
       expect(find.textContaining('أصناف'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
@@ -280,14 +280,16 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('the add button is at the top and covers nothing', (
+    testWidgets('the add button is docked at the bottom and covers nothing', (
       tester,
     ) async {
       await pumpInv(tester);
       expect(find.byType(FloatingActionButton), findsNothing);
-      final add = tester.getRect(find.byType(ZadHeaderAction));
-      final scene = tester.getRect(find.byType(CustomScrollView));
-      expect(add.top, lessThan(scene.height / 3));
+      final add = tester.getRect(
+        find.byKey(const ValueKey<String>('page-add')),
+      );
+      final list = tester.getRect(find.byType(CustomScrollView));
+      expect(add.top, greaterThanOrEqualTo(list.bottom - 0.5));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
@@ -383,11 +385,7 @@ void main() {
             alignment: WrapAlignment.center,
             children: <Widget>[
               for (final p in ZadProductArt.values)
-                cell(
-                  p == ZadProductArt.box
-                      ? ZadArt.box(tint: const Color(0xFF1976D2), size: 52)
-                      : ZadArt.product(p, size: 52),
-                ),
+                cell(ZadArt.product(p, size: 52)),
               for (final i in ZadIconArt.values) cell(ZadArt.icon(i, size: 52)),
             ],
           ),

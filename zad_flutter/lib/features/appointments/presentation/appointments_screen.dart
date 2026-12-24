@@ -43,6 +43,7 @@ import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -344,9 +345,12 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
             state: next == null ? CompanionState.idle : CompanionState.happy,
           ),
           onRefresh: _load,
-          headerAction: ZadHeaderAction(
-            tooltip: l.apptNewTitle,
-            onPressed: () => unawaited(_add()),
+          bottomBar: ZadPageActions(
+            add: (
+              label: l.commonAdd,
+              hint: l.apptNewTitle,
+              onTap: () => unawaited(_add()),
+            ),
           ),
           slivers: <Widget>[
             SliverPadding(
@@ -538,7 +542,10 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                         child: ZadArt.icon(ZadIconArt.pin, size: 28),
                       ),
                       title: l.apptMyPlaces,
-                      trailing: Icon(ZadIcons.back, color: ZadColors.inkMuted),
+                      trailing: Icon(
+                        ZadIcons.rowArrow,
+                        color: ZadColors.inkMuted,
+                      ),
                     ),
                   ),
                   const SizedBox(height: ZadSpacing.md),
@@ -552,7 +559,10 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                         child: ZadArt.icon(ZadIconArt.coin, size: 28),
                       ),
                       title: l.apptMoneyDues,
-                      trailing: Icon(ZadIcons.back, color: ZadColors.inkMuted),
+                      trailing: Icon(
+                        ZadIcons.rowArrow,
+                        color: ZadColors.inkMuted,
+                      ),
                     ),
                   ),
                 ],

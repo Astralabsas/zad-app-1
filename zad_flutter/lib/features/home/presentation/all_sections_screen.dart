@@ -1,5 +1,5 @@
-/// «كل الأقسام»: every section of [zadSections], one card per room with a
-/// four-column grid of soft tiles.
+/// «كل الأقسام»: every section of [zadSections], one card per room with its
+/// sections as rows: the picture, then the whole name.
 library;
 
 import 'dart:async';
@@ -12,8 +12,8 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
-import 'package:zad/shared/navigation/touched_sections.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/world_row.dart';
 
 /// Opens the page over the shell.
 Future<void> showAllSectionsScreen(BuildContext context) =>
@@ -31,15 +31,19 @@ class AllSectionsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final all = sections ?? zadSections;
+    final all = <ZadSection>[
+      for (final s in sections ?? zadSections)
+        if (s.visibleWhen?.call(ref) ?? true) s,
+    ];
+    final columns = _columns(context, all);
     final cards = <Widget>[
       for (final g in ZadSectionGroup.values)
         if (<ZadSection>[
               for (final s in all)
-                if (s.group == g && (s.visibleWhen?.call(ref) ?? true)) s,
+                if (s.group == g) s,
             ]
             case final inGroup when inGroup.isNotEmpty)
-          _GroupCard(group: g, sections: inGroup),
+          _GroupCard(group: g, sections: inGroup, columns: columns),
     ];
     return Scaffold(
       backgroundColor: ZadColors.canvasTop,
@@ -54,11 +58,42 @@ class AllSectionsScreen extends ConsumerWidget {
   }
 }
 
+/// `ZadWorldTile`'s own side.
+const double _kPicture = 44;
+
+final TextStyle _nameStyle = ZadType.labelMedium.copyWith(
+  fontSize: 14,
+  fontWeight: FontWeight.w600,
+  color: ZadColors.ink,
+);
+
+/// Two names a row, or one when a word of any name would be cut in half.
+int _columns(BuildContext context, List<ZadSection> all) {
+  final card = MediaQuery.sizeOf(context).width - 4 * ZadSpacing.lg;
+  final room = (card - ZadSpacing.sm) / 2 - _kPicture - ZadSpacing.sm;
+  for (final s in all) {
+    final painter = TextPainter(
+      text: TextSpan(text: s.label(context.l10n), style: _nameStyle),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final word = painter.minIntrinsicWidth;
+    painter.dispose();
+    if (word > room) return 1;
+  }
+  return 2;
+}
+
 class _GroupCard extends StatelessWidget {
-  const new({required this.group, required this.sections});
+  const new({
+    required this.group,
+    required this.sections,
+    required this.columns,
+  });
 
   final ZadSectionGroup group;
   final List<ZadSection> sections;
+  final int columns;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -78,71 +113,55 @@ class _GroupCard extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        const SizedBox(height: ZadSpacing.md),
-        for (var i = 0; i < sections.length; i += kSectionColumns)
-          Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : ZadSpacing.md),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                for (var c = 0; c < kSectionColumns; c++)
-                  Expanded(
-                    child: i + c < sections.length
-                        ? _Tile(sections[i + c])
-                        : const SizedBox.shrink(),
-                  ),
-              ],
-            ),
+        const SizedBox(height: ZadSpacing.xs),
+        for (var i = 0; i < sections.length; i += columns)
+          Row(
+            spacing: ZadSpacing.sm,
+            children: <Widget>[
+              for (var c = 0; c < columns; c++)
+                Expanded(
+                  child: i + c < sections.length
+                      ? _SectionRow(sections[i + c])
+                      : const SizedBox.shrink(),
+                ),
+            ],
           ),
       ],
     ),
   );
 }
 
-class _Tile extends ConsumerWidget {
+class _SectionRow extends StatelessWidget {
   const new(this.section);
 
   final ZadSection section;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final art = sectionArtOf(section);
     final label = section.label(context.l10n);
     return ZadPressable(
       semanticLabel: label,
       onPressed: () {
-        ref.read(touchedSectionsProvider.notifier).touch(section.id);
         // The page leaves first: a tab section switches the tab under it.
         final host = Navigator.of(context).context;
         Navigator.of(context).maybePop();
         unawaited(section.open(host));
       },
-      child: Column(
-        children: <Widget>[
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              color: section.accent.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(21),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          spacing: ZadSpacing.sm,
+          children: <Widget>[
+            ZadWorldTile(
+              color: sectionColorOf(section),
+              child: art == null
+                  ? Icon(section.icon, size: 22, color: section.accent)
+                  : ZadArt.icon(art, size: 30),
             ),
-            child: art == null
-                ? Icon(section.icon, size: 26, color: section.accent)
-                : ZadArt.icon(art, size: 36),
-          ),
-          const SizedBox(height: ZadSpacing.xs),
-          Text(
-            label,
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: ZadType.labelMedium.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: ZadColors.ink,
-            ),
-          ),
-        ],
+            Expanded(child: Text(label, style: _nameStyle)),
+          ],
+        ),
       ),
     );
   }

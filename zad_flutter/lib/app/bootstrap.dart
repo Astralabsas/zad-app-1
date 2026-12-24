@@ -30,6 +30,7 @@ import 'package:zad/shared/places/application/place_engine.dart';
 import 'package:zad/shared/places/data/background_location.dart';
 import 'package:zad/shared/presence/application/presence_controller.dart';
 import 'package:zad/shared/scan/data/barcode_reader.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad_bank_listener/zad_bank_listener.dart';
 import 'package:zad_geofence/zad_geofence.dart';
 
@@ -57,6 +58,7 @@ Future<void> bootstrap(Widget app) async {
   // Before anything reads a provider: the outbox and the screens reach the
   // features through the contracts this binds.
   wireZad();
+  ZadArt.warmUp();
 
   ZadEnv.requireConfigured();
 

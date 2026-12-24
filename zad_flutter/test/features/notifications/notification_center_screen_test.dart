@@ -18,6 +18,8 @@ import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/insights/application/local_insights.dart';
 import 'package:zad/shared/insights/domain/insight.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/notifications/application/notifications_controller.dart';
 import 'package:zad/shared/notifications/domain/app_notification.dart';
 import 'package:zad/shared/proposals/application/proposals_controller.dart';
@@ -125,7 +127,7 @@ void main() {
 
   testWidgets("an empty list says so, in Kotlin's words", (tester) async {
     await pump(tester, <AppNotification>[]);
-    expect(find.text('لا توجد إشعارات حالياً.'), findsOneWidget);
+    expect(find.text('مفيش إشعارات دلوقتي.'), findsOneWidget);
     expect(find.text('هنعلمك أول ما يحصل حاجة تستاهل انتباهك'), findsOneWidget);
   });
 
@@ -196,6 +198,25 @@ void main() {
     await tester.tap(find.text('عنوان a'));
     await tester.pump();
     expect(fake.calls, <String>['read:a']);
+  });
+
+  testWidgets('a notification opens the page it is about, read or not', (
+    tester,
+  ) async {
+    final opened = <HouseholdSection>[];
+    ZadScreens.showHouseholdSection = (_, s) async => opened.add(s);
+    await pump(tester, <AppNotification>[
+      AppNotification(
+        id: 'm',
+        title: 'دواءك قرب يخلص',
+        message: 'كونكور هيخلص بعد يوم',
+        createdAt: DateTime.utc(2026, 9, 21, 11),
+        isRead: true,
+      ),
+    ]);
+    await tester.tap(find.text('دواءك قرب يخلص'));
+    await tester.pump();
+    expect(opened, <HouseholdSection>[HouseholdSection.pharmacy]);
   });
 
   testWidgets('local insights show under «تنبيهات ذكاء زاد»', (tester) async {

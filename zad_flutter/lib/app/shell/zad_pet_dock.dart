@@ -30,13 +30,12 @@ class ZadPetDock extends ConsumerStatefulWidget {
   /// The Navigator.
   final Widget child;
 
-  /// The status bar, then the header and the add buttons under it: the pet
-  /// never goes above this.
+  /// The status bar, then the header: the pet never goes above this.
   static const double headerClear = 112;
 
-  /// The bottom bar (74dp and its 22dp margin) and room over it, so Zado
-  /// does not stand on «عيلتي» (owner, 2026-12-05).
-  static const double barClear = 128;
+  /// The bottom bar (80dp) and the page's buttons docked over it (68dp), so
+  /// Zado stands on neither (owner, 2026-12-05).
+  static const double barClear = 152;
 
   @override
   ConsumerState<ZadPetDock> createState() => _ZadPetDockState();

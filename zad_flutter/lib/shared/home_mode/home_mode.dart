@@ -1,6 +1,5 @@
-/// «شكل زاد» (plan 5.13): how Home looks, chosen by the customer. The
-/// current home stays the default; nothing changes until a mode is picked.
-/// Kept in the `device` box like the other on-phone preferences.
+/// «البسيط» (plan 5.13): a home of big icons and voice first, for whoever
+/// picks it. Kept in the `device` box like the other on-phone preferences.
 library;
 
 import 'dart:async';
@@ -8,146 +7,16 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/shared/brain/domain/home_signals.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 
-/// The three looks.
+/// The two homes. An older version also kept «الذكي»; a phone that saved it
+/// reads as [current].
 enum HomeMode {
-  /// Today's home, unchanged.
+  /// «النهارده», the whole home.
   current,
-
-  /// The same cards, reordered by what matters now.
-  smart,
 
   /// Big icons, the top four actions, voice first.
   simple,
-}
-
-/// The four reorderable block groups on `HomeScreen`.
-enum HomeBlockGroup {
-  /// Alerts, proposals, critical shortages/meds, offline/quiet banners, rescue.
-  urgent,
-
-  /// Balance card, daily safe spend, coverage note.
-  money,
-
-  /// Daily brief, today's items, family strip, stock, recent transactions,
-  /// close day.
-  today,
-
-  /// «عوالمك» sections grid.
-  worlds,
-}
-
-const Set<String> _moneyScreens = <String>{
-  'budget',
-  'statement',
-  'subscriptions',
-  'debts',
-  'obligations',
-  'savings',
-  'camera_receipt',
-};
-
-const Set<String> _todayScreens = <String>{
-  'inventory',
-  'shopping',
-  'pharmacy',
-  'appointments',
-  'recipes',
-  'tasks',
-  'family',
-  'family_chat',
-  'places',
-  'tasbiha',
-  'glucose',
-  'prayer',
-};
-
-const Set<String> _worldsScreens = <String>{
-  'prices',
-  'offers',
-  'games',
-  'achievements',
-  'companion',
-  'maintenance',
-  'documents',
-  'insights',
-  'nearby',
-};
-
-const List<HomeBlockGroup> _smartFallbackOrder = <HomeBlockGroup>[
-  HomeBlockGroup.urgent,
-  HomeBlockGroup.today,
-  HomeBlockGroup.money,
-  HomeBlockGroup.worlds,
-];
-
-int _opensScore(Set<String> keys, Map<String, int> opens) {
-  var total = 0;
-  for (final k in keys) {
-    total += math.max(0, opens[k] ?? 0);
-  }
-  return total;
-}
-
-/// Ranks the four home block groups for [HomeMode.smart] using [signals],
-/// [screenOpens], [budgetThreat], and [hasCriticalItems].
-///
-/// Urgent blocks are placed first whenever an urgent condition is active;
-/// otherwise groups are ordered by recent usage and signals with a
-/// deterministic fallback.
-List<HomeBlockGroup> rankSmartHomeGroups({
-  HomeSignals? signals,
-  Map<String, int> screenOpens = const <String, int>{},
-  String? budgetThreat,
-  bool hasCriticalItems = false,
-}) {
-  final threat = signals?.threat ?? budgetThreat;
-  final moneyThreat = threat == 'DANGER' || threat == 'OVER';
-  final medsLow = signals != null && signals.medicinesLow.isNotEmpty;
-  final urgentActive = moneyThreat || medsLow || hasCriticalItems;
-
-  final moneyScore =
-      _opensScore(_moneyScreens, screenOpens) +
-      (moneyThreat ? 10 : (threat == 'WATCH' ? 4 : 0)) +
-      (signals?.dailyLeft != null && signals!.dailyLeft! <= 0 ? 4 : 0);
-
-  final todayScore =
-      _opensScore(_todayScreens, screenOpens) +
-      (medsLow ? 6 : 0) +
-      (hasCriticalItems ? 6 : 0) +
-      (signals?.seasonAhead != null || signals?.seasonNow != null ? 3 : 0);
-
-  final worldsScore = _opensScore(_worldsScreens, screenOpens);
-
-  if (!urgentActive && moneyScore == 0 && todayScore == 0 && worldsScore == 0) {
-    return _smartFallbackOrder;
-  }
-
-  final scores = <HomeBlockGroup, int>{
-    HomeBlockGroup.money: moneyScore,
-    HomeBlockGroup.today: todayScore,
-    HomeBlockGroup.worlds: worldsScore,
-  };
-
-  const nonUrgentTieOrder = <HomeBlockGroup>[
-    HomeBlockGroup.today,
-    HomeBlockGroup.money,
-    HomeBlockGroup.worlds,
-  ];
-  final rankedNonUrgent = List<HomeBlockGroup>.of(nonUrgentTieOrder)
-    ..sort((a, b) {
-      final byScore = (scores[b] ?? 0).compareTo(scores[a] ?? 0);
-      if (byScore != 0) return byScore;
-      return nonUrgentTieOrder.indexOf(a).compareTo(
-        nonUrgentTieOrder.indexOf(b),
-      );
-    });
-
-  return urgentActive
-      ? <HomeBlockGroup>[HomeBlockGroup.urgent, ...rankedNonUrgent]
-      : <HomeBlockGroup>[...rankedNonUrgent, HomeBlockGroup.urgent];
 }
 
 /// Picks up to [limit] sections ordered by descending [screenOpens] count,

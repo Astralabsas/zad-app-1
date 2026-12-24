@@ -15,6 +15,7 @@ import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/l10n/device_strings.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/auth/presentation/password_recovery_listener.dart';
 import 'package:zad/features/places/application/street_alerts_controller.dart';
@@ -23,6 +24,7 @@ import 'package:zad/shared/ads/application/app_open.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/companion/application/pet_stage_provider.dart';
+import 'package:zad/shared/navigation/root_navigator.dart';
 import 'package:zad/shared/seasons/season_accent_controller.dart';
 import 'package:zad/shared/seasons/season_wash.dart';
 
@@ -59,7 +61,9 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
     () => ref.read(interstitialsProvider),
   );
   // What the floating pet opens goes through the app's own navigator.
-  final GlobalKey<NavigatorState> _navigator = GlobalKey<NavigatorState>();
+  late final GlobalKey<NavigatorState> _navigator = ref.read(
+    rootNavigatorProvider,
+  );
 
   @override
   void initState() {
@@ -70,6 +74,16 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
       _applyLook(look);
       _repaint();
     });
+    // Notifications built while the app is closed read the language here.
+    ref.listenManual<Locale>(appLocaleProvider, (_, locale) {
+      try {
+        unawaited(
+          saveDeviceLocale(ref.read(localStoreProvider).device, locale),
+        );
+      } on Object {
+        // No store (a test).
+      }
+    }, fireImmediately: true);
     // A return after half an hour away may carry an App Open ad.
     ref.read(appOpenProvider);
     // Consent once a run, as soon as ads may show (Google's advice: at

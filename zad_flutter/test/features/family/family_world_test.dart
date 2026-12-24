@@ -165,7 +165,7 @@ void main() {
   ) async {
     await pump(tester, const FamilyScreen(), const NoFamily());
 
-    expect(find.text('أهلاً بك في عائلة زاد'), findsOneWidget);
+    expect(find.text('أهلاً بيك في عيلة زاد'), findsOneWidget);
     expect(find.text('ابدأ عيلتك وادعي حد'), findsOneWidget);
     expect(find.text('عندي كود دعوة'), findsOneWidget);
   });
@@ -193,7 +193,7 @@ void main() {
     await tester.ensureVisible(find.text('إضافة'));
     await tester.tap(find.text('إضافة'));
     await tester.pumpAndSettle();
-    for (final t in <String>['دعوة', 'مشاركة', 'الانضمام للعائلة']) {
+    for (final t in <String>['دعوة', 'مشاركة', 'الانضمام للعيلة']) {
       expect(find.text(t), findsOneWidget);
     }
   });
@@ -381,7 +381,7 @@ void main() {
 
   testWidgets('screenshot: the household switcher', (tester) async {
     ZadSlots.pantryView = ({shortagesFirst = false}) =>
-        const Center(child: Text('المخزون'));
+        const Center(child: Text('المخزن'));
     ZadSlots.shoppingListView = () => const SizedBox();
     ZadSlots.pharmacyView = () => const SizedBox();
     ZadSlots.recipesView = () => const SizedBox();

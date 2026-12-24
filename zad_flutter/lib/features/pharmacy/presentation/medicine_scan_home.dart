@@ -29,6 +29,7 @@ import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 
 /// Opens the screen.
 Future<void> showMedicineScanHome(BuildContext context) => Navigator.of(
@@ -38,7 +39,10 @@ Future<void> showMedicineScanHome(BuildContext context) => Navigator.of(
 /// The screen.
 class MedicineScanHome extends ConsumerStatefulWidget {
   /// Creates it.
-  const new({super.key});
+  const new({this.photo, super.key});
+
+  /// A photo already taken, read on opening: of a box, or of a prescription.
+  final ({Uint8List image, bool box})? photo;
 
   @override
   ConsumerState<MedicineScanHome> createState() => _HomeState();
@@ -67,6 +71,13 @@ class _HomeState extends ConsumerState<MedicineScanHome> {
   void initState() {
     super.initState();
     unawaited(_load());
+    if (widget.photo case final photo?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_read(photo.image, box: photo.box, afterAd: false));
+        }
+      });
+    }
   }
 
   Future<void> _load() async {
@@ -123,7 +134,12 @@ class _HomeState extends ConsumerState<MedicineScanHome> {
     try {
       image = await ref
           .read(receiptCameraProvider)
-          .capture(ReceiptImageSource.camera);
+          .capture(
+            ReceiptImageSource.camera,
+            purpose: box
+                ? PhotoPurpose.medicineLookup
+                : PhotoPurpose.prescriptionPrices,
+          );
     } on Object catch (e) {
       debugPrint('[medicine] camera capture failed: $e');
       if (mounted) messenger?.showSnackBar(SnackBar(content: Text(failed)));

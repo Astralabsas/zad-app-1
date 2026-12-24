@@ -117,7 +117,20 @@ class _Tour extends ConsumerWidget {
       children: <Widget>[
         _title(l.discTourTitle),
         const SizedBox(height: ZadSpacing.md),
-        card(ZadIconArt.sun, l.tourVideo, l.tourVideoBody, showExplainerVideo),
+        if (explainerSpeaks(Localizations.localeOf(context)))
+          card(
+            ZadIconArt.clapper,
+            l.tourVideo,
+            l.tourVideoBody,
+            showExplainerVideo,
+          )
+        else
+          card(
+            ZadIconArt.compass,
+            l.tourOpen,
+            l.profileTourSubtitle,
+            ZadScreens.showGuidedTour,
+          ),
         // «جرّب» on the chat card just closes: the box is right there.
         card(ZadIconArt.brain, l.discTourChat, l.discTourChatBody, null),
         card(
@@ -127,7 +140,7 @@ class _Tour extends ConsumerWidget {
           ZadScreens.worldScreen(ZadWorld.inv),
         ),
         card(
-          ZadIconArt.heart,
+          ZadIconArt.pill,
           l.discTourHealth,
           l.discTourHealthBody,
           ZadScreens.worldScreen(ZadWorld.ph),

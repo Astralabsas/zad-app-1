@@ -95,13 +95,13 @@ class MyDetailsPage extends ConsumerWidget {
           title: l.acctGroupGoals,
           children: <Widget>[
             _row(
-              ZadIconArt.star,
+              ZadIconArt.target,
               l.prfNewGoalTitle,
               l.prfNewGoalSubtitle,
               () => unawaited(startNewGoal(context, ref)),
             ),
             _row(
-              ZadIconArt.star,
+              ZadIconArt.trophy,
               l.familyToolAchievements,
               l.prfAchievementsSubtitle,
               () => unawaited(ZadScreens.showAchievementsScreen(context)),
@@ -171,31 +171,31 @@ class PrivacyAccountPage extends ConsumerWidget {
             // Adults only, and only while the server switch is on.
             if (ref.watch(familyVaultAvailableProvider).value ?? false)
               _row(
-                ZadIconArt.shield,
+                ZadIconArt.lock,
                 l.vaultTitle,
                 l.vaultMenuSubtitle,
                 () => unawaited(ZadScreens.showFamilyVaultScreen(context)),
               ),
             _row(
-              ZadIconArt.shield,
+              ZadIconArt.stethoscope,
               l.hcTitle,
               l.hcMenuSubtitle,
               () => unawaited(ZadScreens.showHealthContextScreen(context)),
             ),
             _row(
-              ZadIconArt.brain,
+              ZadIconArt.idcard,
               l.brainCardMemoryTitle,
               l.prfMemorySubtitle,
               () => unawaited(ZadScreens.showMemoryScreen(context)),
             ),
             _row(
-              ZadIconArt.folder,
+              ZadIconArt.ledger,
               l.brainCardLogTitle,
               l.prfLogSubtitle,
               () => unawaited(ZadScreens.showAgentActionLog(context)),
             ),
             _row(
-              ZadIconArt.pot,
+              ZadIconArt.trend,
               l.patternTitle,
               l.patternMenuSubtitle,
               () => unawaited(showConsumptionPatternScreen(context)),
@@ -249,14 +249,15 @@ class KnowZadPage extends ConsumerWidget {
         ZadWorldGroup(
           title: l.acctGroupLearn,
           children: <Widget>[
+            if (explainerSpeaks(Localizations.localeOf(context)))
+              _row(
+                ZadIconArt.clapper,
+                l.tourVideo,
+                l.tourVideoBody,
+                () => unawaited(showExplainerVideo(context)),
+              ),
             _row(
-              ZadIconArt.sun,
-              l.tourVideo,
-              l.tourVideoBody,
-              () => unawaited(showExplainerVideo(context)),
-            ),
-            _row(
-              ZadIconArt.sprout,
+              ZadIconArt.compass,
               l.tourOpen,
               l.profileTourSubtitle,
               () => unawaited(ZadScreens.showGuidedTour(context)),
@@ -268,7 +269,7 @@ class KnowZadPage extends ConsumerWidget {
             title: l.acctGroupHelp,
             children: <Widget>[
               _row(
-                ZadIconArt.bolt,
+                ZadIconArt.gear,
                 l.diagTitle,
                 l.diagMenuSubtitle,
                 () => unawaited(showAutomationDiagnosticsScreen(context)),
@@ -302,14 +303,14 @@ class SettingsAccountPage extends StatelessWidget {
               () => unawaited(showRegionalSheet(context)),
             ),
             _row(
-              ZadIconArt.chart,
+              ZadIconArt.coin,
               l.prfBudgetTitle,
               l.prfBudgetSubtitle,
               () => unawaited(showPaymentAndBudgetScreen(context)),
             ),
             _row(
-              ZadIconArt.receipt,
-              l.sectionStatement,
+              ZadIconArt.download,
+              l.worldLabelStmt,
               l.prfStatementSubtitle,
               () => unawaited(ZadScreens.showStatementImportScreen(context)),
             ),
@@ -325,7 +326,7 @@ class SettingsAccountPage extends StatelessWidget {
               () => unawaited(ZadScreens.showCompanionStudio(context)),
             ),
             _row(
-              ZadIconArt.wrench,
+              ZadIconArt.gear,
               l.acctAllSettings,
               l.profileSettingsSubtitle,
               () => unawaited(ZadScreens.showSettingsScreen(context)),

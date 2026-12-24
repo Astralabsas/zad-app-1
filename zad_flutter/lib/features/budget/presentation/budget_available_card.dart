@@ -117,6 +117,17 @@ class BudgetAvailableCard extends StatelessWidget {
               style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
             ),
           ],
+          if (available != null)
+            TextButton.icon(
+              key: const ValueKey<String>('why-changed'),
+              onPressed: () => ZadScreens.openWhyChanged(context),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 44),
+                padding: EdgeInsets.zero,
+              ),
+              icon: const Icon(Icons.help_outline_rounded, size: 18),
+              label: Text(l.brWhyTitle),
+            ),
         ],
       ),
     );
@@ -154,7 +165,11 @@ class BudgetSummaryCard extends StatelessWidget {
             children: <Widget>[
               _Item(l.txFilterIncome, income, ZadIconArt.coin),
               _Item(l.txFilterExpenses, spent, ZadIconArt.cart),
-              _Item(l.sectionBudget, budget, ZadIconArt.jar),
+              _Item(
+                l.sectionBudget,
+                budget > 0 ? budget : null,
+                ZadIconArt.jar,
+              ),
             ],
           ),
           if (budget > 0) ...<Widget>[
@@ -181,7 +196,9 @@ class _Item extends StatelessWidget {
   const new(this.label, this.amount, this.art);
 
   final String label;
-  final double amount;
+
+  /// Null when nobody set it: a dash, not a zero.
+  final double? amount;
   final ZadIconArt art;
 
   @override
@@ -192,7 +209,7 @@ class _Item extends StatelessWidget {
         const SizedBox(height: ZadSpacing.xs),
         FittedBox(
           child: Text(
-            NumberFormat('#,##0', 'en').format(amount),
+            amount == null ? '—' : NumberFormat('#,##0', 'en').format(amount),
             style: ZadType.titleMedium.copyWith(fontWeight: FontWeight.w800),
           ),
         ),

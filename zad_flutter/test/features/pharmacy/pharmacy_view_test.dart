@@ -25,6 +25,7 @@ import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart' as pc;
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
@@ -65,8 +66,10 @@ class _NoFamily extends FamilyController {
 
 class _Camera implements ReceiptCamera {
   @override
-  Future<Uint8List?> capture(ReceiptImageSource source) async =>
-      Uint8List.fromList(<int>[1]);
+  Future<Uint8List?> capture(
+    ReceiptImageSource source, {
+    PhotoPurpose? purpose,
+  }) async => Uint8List.fromList(<int>[1]);
 }
 
 class _Box implements VisionScanner {
@@ -309,7 +312,7 @@ void main() {
 
     expect(find.text('الكورس خلص'), findsOneWidget);
     final low = find.ancestor(
-      of: find.text('مخزون منخفض'),
+      of: find.text('قرب يخلص'),
       matching: find.byType(Row),
     );
     expect(
@@ -606,7 +609,7 @@ void main() {
     await tester.tap(find.text('مسح العبوة بالكاميرا'));
     await tester.pump();
     await tester.pump();
-    expect(find.textContaining('جاري قراءة علبة الدواء'), findsOneWidget);
+    expect(find.textContaining('بقرا علبة الدوا'), findsOneWidget);
     expect(find.byType(ZadAiWaitAd), findsOneWidget);
 
     box.gate.complete();

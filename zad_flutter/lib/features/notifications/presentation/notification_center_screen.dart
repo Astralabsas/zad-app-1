@@ -116,28 +116,39 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
   }
 
   /// Kotlin's routing for a local insight.
+  /// The page a notification is about; null when no page is about it.
+  static OpenScreen? _pageOf(ZadWorld source) {
+    OpenScreen house(HouseholdSection section) =>
+        (context) => ZadScreens.showHouseholdSection(context, section);
+    return switch (source) {
+      ZadWorld.budget || ZadWorld.tx => ZadScreens.showFinancesScreen,
+      ZadWorld.subs => ZadScreens.showSubscriptionsScreen,
+      ZadWorld.ph => house(HouseholdSection.pharmacy),
+      ZadWorld.inv => house(HouseholdSection.pantry),
+      ZadWorld.shop => house(HouseholdSection.shopping),
+      ZadWorld.chef => house(HouseholdSection.recipes),
+      ZadWorld.appt => ZadScreens.showAppointmentsScreen,
+      ZadWorld.maint => ZadScreens.showMaintenanceScreen,
+      ZadWorld.docs => ZadScreens.showDocumentsScreen,
+      ZadWorld.places => ZadScreens.showMyPlaces,
+      ZadWorld.prices => ZadScreens.showPricesScreen,
+      ZadWorld.offers => ZadScreens.showOffersScreen,
+      ZadWorld.family => ZadScreens.showFamilyScreen,
+      ZadWorld.ach => ZadScreens.showAchievementsScreen,
+      ZadWorld.brain => ZadScreens.showBrainHub,
+      _ => null,
+    };
+  }
+
   void _openFor(LocalInsight a) {
-    final t = a.title;
-    // l10n: data-begin
-    // The insight's title is matched against these words to route it.
-    final medicine = t.contains('دواء') || t.contains('جرعة');
-    final food = t.contains('مخزون') || t.contains('طعام');
-    // l10n: data-end
-    if (a.actionType == 'cancel_subscription') {
-      unawaited(ZadScreens.showSubscriptionsScreen(context));
-    } else if (a.actionType == 'increase_budget') {
-      unawaited(ZadScreens.showFinancesScreen(context));
-    } else if (medicine) {
-      unawaited(
-        ZadScreens.showHouseholdSection(context, HouseholdSection.pharmacy),
-      );
-    } else if (food) {
-      unawaited(
-        ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
-      );
-    } else {
-      unawaited(ZadScreens.showIntelligenceScreen(context));
-    }
+    final open = switch (a.actionType) {
+      'cancel_subscription' => ZadScreens.showSubscriptionsScreen,
+      'increase_budget' => ZadScreens.showFinancesScreen,
+      _ =>
+        _pageOf(notificationSource(a.title, a.description)) ??
+            ZadScreens.showIntelligenceScreen,
+    };
+    unawaited(open(context));
   }
 
   @override
@@ -223,13 +234,18 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
         lastDay = key;
       }
       if (rows.isNotEmpty) rows.add(const ZadWorldDivider());
+      final source = notificationSource(n.title, n.message, source: n.source);
       rows.add(
         NotificationCard(
           title: n.title,
           message: n.message,
-          source: notificationSource(n.title, n.message, source: n.source),
+          source: source,
           isRead: n.isRead,
-          onTap: () => unawaited(controller.markRead(n)),
+          onTap: () {
+            unawaited(controller.markRead(n));
+            final open = _pageOf(source);
+            if (open != null) unawaited(open(context));
+          },
         ),
       );
       if (nativeAdAfter(index)) {
@@ -461,7 +477,6 @@ class NotificationCard extends StatelessWidget {
     // «حاجة خلصت»: a button per item rather than its encoded Amazon link.
     final body = splitAmazonLinks(message);
     final color = source.color;
-    final art = source == ZadWorld.inv ? ZadIconArt.jar : source.art;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(ZadRadii.chip),
@@ -470,7 +485,10 @@ class NotificationCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            ZadWorldTile(color: color, child: ZadArt.icon(art, size: 28)),
+            ZadWorldTile(
+              color: color,
+              child: ZadArt.icon(source.art, size: 28),
+            ),
             const SizedBox(width: ZadSpacing.md),
             Expanded(
               child: Column(

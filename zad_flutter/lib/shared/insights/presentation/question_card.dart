@@ -91,6 +91,7 @@ class _ZadQuestionCardState extends State<ZadQuestionCard> {
                 dimension: 28,
                 child: IconButton(
                   padding: EdgeInsets.zero,
+                  tooltip: context.l10n.commonDismiss,
                   onPressed: widget.onDismiss,
                   icon: Icon(
                     Icons.close,

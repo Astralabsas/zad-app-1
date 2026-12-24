@@ -64,7 +64,6 @@ import 'package:zad/features/pharmacy/presentation/pharmacy_view.dart';
 import 'package:zad/features/places/presentation/keep_alive_guide.dart';
 import 'package:zad/features/places/presentation/street_alerts_section.dart';
 import 'package:zad/features/prayer/presentation/prayer_screen.dart';
-import 'package:zad/features/prices/presentation/live_market_ticker.dart';
 import 'package:zad/features/prices/presentation/prices_screen.dart';
 import 'package:zad/features/private_space/presentation/private_space_screen.dart';
 import 'package:zad/features/profile/presentation/account_pages.dart';
@@ -72,7 +71,6 @@ import 'package:zad/features/profile/presentation/consumption_pattern_screen.dar
 import 'package:zad/features/profile/presentation/profile_screen.dart';
 import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
 import 'package:zad/features/proposals/presentation/proposals_screen.dart';
-import 'package:zad/features/recipes/presentation/home_chef_section.dart';
 import 'package:zad/features/recipes/presentation/recipes_view.dart';
 import 'package:zad/features/savings/presentation/family_savings_screen.dart';
 import 'package:zad/features/scan/presentation/camera_screen.dart';
@@ -303,7 +301,6 @@ void wireSlots() {
   ZadSlots.smartHomeView = () => const SmartHomeView();
   ZadSlots.streetAlertsSection = () => const StreetAlertsSection();
   ZadSlots.keepAliveGuide = () => const KeepAliveGuide();
-  ZadSlots.liveMarketTickerSlot = () => const LiveMarketTickerSlot();
   ZadSlots.homeDealsCarousel = ({occasion}) =>
       HomeDealsCarousel(occasion: occasion);
   ZadSlots.homeNearbyStores = () => const HomeNearbyStores();
@@ -320,7 +317,6 @@ void wireSlots() {
         failed: failed,
         onDecide: onDecide,
       );
-  ZadSlots.homeChefSection = () => const HomeChefSection();
   ZadSlots.recipesView = () => const RecipesView();
   ZadSlots.subscriptionsScreen = ({embedded = false, initialTab = 0}) =>
       SubscriptionsScreen(embedded: embedded, initialTab: initialTab);

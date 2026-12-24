@@ -1,6 +1,6 @@
-// «النهارده في بيتك» carries what the dropped care bar offered (each
-// medicine's next dose, every subscription with its amount, each leading to
-// its world), and the tasbih card shows a real count or a start state.
+// «النهارده في بيتك»: medicines to buy again, each medicine's next dose, the
+// next appointment and the renewals of the coming week with their amounts,
+// each leading to its world.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +10,6 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
-import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
@@ -19,7 +18,6 @@ import 'package:zad/shared/pharmacy/domain/dose_time.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
-import 'package:zad/shared/tasbiha/domain/tasbiha.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -163,69 +161,5 @@ void main() {
     await tester.tap(find.text('بنادول'));
     await tester.pump();
     expect(household.single.toString(), contains('pharmacy'));
-  });
-
-  Future<void> pumpTasbih(
-    WidgetTester tester,
-    GardenTree? tree, {
-    bool startedToday = true,
-    bool mayNudge = true,
-  }) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: quietOrbOverrides,
-        child: MaterialApp(
-          theme: ZadTheme.light(),
-          locale: const Locale('ar'),
-          localizationsDelegates: ZadL10n.localizationsDelegates,
-          supportedLocales: ZadL10n.supportedLocales,
-          home: Scaffold(
-            body: TasbihaHomeWidget(
-              tree: tree,
-              startedToday: startedToday,
-              mayNudge: mayNudge,
-              onTasbih: () {},
-              onOpen: () {},
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-  }
-
-  testWidgets('no tree: a start line, never 0 / 0, no tasbih button', (
-    tester,
-  ) async {
-    await pumpTasbih(tester, null);
-    expect(find.text('ابدأ بستانك بأول تسبيحة'), findsOneWidget);
-    expect(find.textContaining('0 / 0'), findsNothing);
-    expect(find.text('سبحان الله'), findsNothing);
-  });
-
-  testWidgets('a tree: the real count towards its next stage', (tester) async {
-    await pumpTasbih(
-      tester,
-      const GardenTree(id: 't', familyId: 'f', userId: 'u', score: 40),
-    );
-    expect(find.text('40 / 99'), findsOneWidget);
-    expect(find.text('سبحان الله'), findsOneWidget);
-  });
-
-  testWidgets('Zado nudges before the first tasbih of the day, not after', (
-    tester,
-  ) async {
-    const tree = GardenTree(id: 't', familyId: 'f', userId: 'u', score: 40);
-    const nudge = ValueKey<String>('tasbiha-home-nudge');
-    await pumpTasbih(tester, tree, startedToday: false);
-    expect(find.byKey(nudge), findsOneWidget);
-    expect(find.text('لسه ماسبّحتش النهارده، تعالى نسبّح سوا'), findsOneWidget);
-    await pumpTasbih(tester, tree);
-    expect(find.byKey(nudge), findsNothing);
-    await pumpTasbih(tester, tree, startedToday: false, mayNudge: false);
-    expect(find.byKey(nudge), findsNothing);
   });
 }

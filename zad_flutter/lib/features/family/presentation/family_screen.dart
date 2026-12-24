@@ -39,6 +39,7 @@ import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/staff/my_trips_card.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the screen on [initialTab] — 1 المهام, 2 الأعضاء, 3 البقالة (and,
@@ -93,40 +94,54 @@ class FamilyScreen extends ConsumerWidget {
   }
 }
 
-/// The page's frame: the family's tint, a back arrow only when pushed.
+/// The page's frame: the family's tint, a back arrow only when pushed, and the
+/// camera and the voice docked under it ([docked]: not in the kids' shell).
 class _Frame extends StatelessWidget {
-  const new({required this.onRefresh, required this.children});
+  const new({
+    required this.onRefresh,
+    required this.children,
+    this.docked = false,
+  });
 
   final Future<void> Function() onRefresh;
   final List<Widget> children;
+  final bool docked;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: <Color>[
-          ZadWorldColors.tint(ZadWorld.family.color),
-          ZadColors.canvasMid,
-        ],
+  Widget build(BuildContext context) {
+    final page = RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        key: const PageStorageKey<String>('family'),
+        padding: EdgeInsets.only(
+          top: ZadSpacing.lg,
+          bottom: docked ? ZadSpacing.lg : 128,
+        ),
+        children: children,
       ),
-    ),
-    child: Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
-          onRefresh: onRefresh,
-          child: ListView(
-            key: const PageStorageKey<String>('family'),
-            padding: const EdgeInsets.only(top: ZadSpacing.lg, bottom: 128),
-            children: children,
-          ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            ZadWorldColors.tint(ZadWorld.family.color),
+            ZadColors.canvasMid,
+          ],
         ),
       ),
-    ),
-  );
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          bottom: false,
+          child: docked
+              ? ZadDocked(actions: const ZadPageActions(), child: page)
+              : page,
+        ),
+      ),
+    );
+  }
 }
 
 Widget _block(Widget child) => ZadTrailingGap(
@@ -344,6 +359,7 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
     );
 
     return _Frame(
+      docked: widget.showFinancials,
       onRefresh: _refresh,
       children: <Widget>[
         _block(

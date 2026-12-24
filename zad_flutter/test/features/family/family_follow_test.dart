@@ -332,7 +332,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.widgetWithText(CheckboxListTile, 'المصروف'), findsNothing);
-    expect(find.widgetWithText(CheckboxListTile, 'المخزون'), findsOneWidget);
+    expect(find.widgetWithText(CheckboxListTile, 'المخزن'), findsOneWidget);
     await tester.tap(find.text('ابعت الطلب'));
     await tester.pumpAndSettle();
     expect(remote.calls, <String>['request son tasks,pantry']);

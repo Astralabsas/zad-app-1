@@ -264,7 +264,7 @@ class FamilyNeeds extends ConsumerWidget {
               if (chores > 0)
                 _Row(
                   key: const ValueKey<String>('needs-chores'),
-                  art: ZadIconArt.star,
+                  art: ZadIconArt.tasks,
                   label: l.familyWorldChores(chores),
                   maxLines: 2,
                   onTap: () => unawaited(
@@ -504,7 +504,7 @@ class FamilyPlaces extends ConsumerWidget {
             ),
             _Row(
               key: const ValueKey<String>('place-achievements'),
-              art: ZadIconArt.crown,
+              art: ZadIconArt.trophy,
               label: l.familyToolAchievements,
               onTap: () =>
                   unawaited(ZadScreens.showAchievementsScreen(context)),
@@ -519,7 +519,7 @@ class FamilyPlaces extends ConsumerWidget {
           if (isParent)
             _Row(
               key: const ValueKey<String>('place-report'),
-              art: ZadIconArt.star,
+              art: ZadIconArt.chart,
               label: l.familyReportTile,
               onTap: () => unawaited(shareFamilyReport(ref, family)),
             ),
@@ -538,7 +538,7 @@ class FamilyPlaces extends ConsumerWidget {
           if (showFinancials && isParent)
             _Row(
               key: const ValueKey<String>('place-staff'),
-              art: ZadIconArt.house,
+              art: ZadIconArt.car,
               label: l.staffAdminTitle,
               onTap: () =>
                   page(l.staffAdminTitle, StaffCard(familyId: family.id)),

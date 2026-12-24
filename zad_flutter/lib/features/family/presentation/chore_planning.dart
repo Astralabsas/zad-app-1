@@ -93,7 +93,7 @@ class _ChorePlanSheetState extends ConsumerState<_ChorePlanSheet> {
               const SizedBox(height: ZadSpacing.md),
               if (plan.lines.isEmpty)
                 ZadEmptyState(
-                  art: ZadArt.icon(ZadIconArt.star, size: 64),
+                  art: ZadArt.icon(ZadIconArt.tasks, size: 64),
                   icon: ZadIcons.chore,
                   title: l.chorePlanEmptyTitle,
                   message: l.chorePlanEmptyMessage,
@@ -105,7 +105,7 @@ class _ChorePlanSheetState extends ConsumerState<_ChorePlanSheet> {
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       minTileHeight: 48,
-                      leading: ZadArt.icon(ZadIconArt.star, size: 32),
+                      leading: ZadArt.icon(ZadIconArt.tasks, size: 32),
                       title: Text(line.title),
                       subtitle: Text(l.choreMinutesValue(line.minutes)),
                       trailing: Text(

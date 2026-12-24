@@ -11,8 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _orphanScreens = <String>{};
 
 /// shortcut: unreachable today, wired in plan step 5 (توصيل المدفون).
-const _orphanFields = <String>{
-};
+const _orphanFields = <String>{};
 
 String _code(File f) => f
     .readAsStringSync()
@@ -40,9 +39,21 @@ void main() {
   for (final m in RegExp(r'ZadScreens\.(\w+)\s*=([^;]*);').allMatches(wiring)) {
     bound[m[1]!] = RegExp(r'\w+').allMatches(m[2]!).map((x) => x[0]!).toSet();
   }
-  bool fieldCalled(String field) => codes.entries.any(
-    (e) => !isReg(e.key) && _uses(e.value, 'ZadScreens\\.$field'),
+  final contract = codes.entries
+      .firstWhere((e) => e.key.endsWith('zad_screens.dart'))
+      .value;
+  bool calledOutside(String name) => codes.entries.any(
+    (e) => !isReg(e.key) && _uses(e.value, 'ZadScreens\\.$name'),
   );
+  // Called by a page, or by a step of the contract itself that a page calls.
+  bool fieldCalled(String field) =>
+      calledOutside(field) ||
+      RegExp(
+            r'static Future<\w+> (\w+)\(BuildContext context\) async \{(.*?)\n  \}',
+            dotAll: true,
+          )
+          .allMatches(contract)
+          .any((m) => _uses(m[2]!, field) && calledOutside(m[1]!));
 
   test('every screen under lib/features is reachable', () {
     final orphans = <String>{};
@@ -87,13 +98,10 @@ void main() {
   });
 
   test('every ZadScreens field is called outside its binding', () {
-    final decl = codes.entries
-        .firstWhere((e) => e.key.endsWith('zad_screens.dart'))
-        .value;
     final fields = RegExp(
       r'static late [^;]*?\b(\w+);',
       dotAll: true,
-    ).allMatches(decl).map((m) => m[1]!).toSet();
+    ).allMatches(contract).map((m) => m[1]!).toSet();
     expect(fields, isNotEmpty);
     expect(
       fields.where((f) => !fieldCalled(f)).toSet(),

@@ -11,6 +11,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
@@ -30,12 +31,13 @@ import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart';
 import 'package:zad/features/brain/presentation/brain_map_style.dart';
-import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
+import 'package:zad/features/brain/presentation/memory_graph_view.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/worlds/world_tone.dart';
 
 const Color _bg = ZadPalette.sciFiBg;
 const Color _text = ZadPalette.sciFiTextPrimary;
@@ -93,49 +95,54 @@ class KnowledgeMapScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        backgroundColor: ZadWorldColors.darkBottom,
-        appBar: AppBar(
-          backgroundColor: ZadWorldColors.darkTop,
-          foregroundColor: _text,
-          title: Text(
-            l.brainCardMapTitle,
-            style: ZadType.titleMedium.copyWith(
-              fontWeight: FontWeight.bold,
-              color: _text,
+    final light = Theme.of(context);
+    return Theme(
+      data: zadDarkControls(light),
+      child: DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          backgroundColor: ZadWorldColors.darkBottom,
+          appBar: AppBar(
+            backgroundColor: ZadWorldColors.darkTop,
+            foregroundColor: _text,
+            systemOverlayStyle: SystemUiOverlayStyle.light,
+            title: Text(
+              l.brainCardMapTitle,
+              style: ZadType.titleMedium.copyWith(
+                fontWeight: FontWeight.bold,
+                color: _text,
+              ),
+            ),
+            actions: const <Widget>[MemoryGraphExportButton()],
+            bottom: TabBar(
+              labelColor: _text,
+              unselectedLabelColor: _textDim,
+              tabs: <Widget>[
+                Tab(text: l.brainMapTabSections),
+                Tab(text: l.brainMapTabNetwork),
+              ],
             ),
           ),
-          actions: const <Widget>[MemoryGraphExportButton()],
-          bottom: TabBar(
-            labelColor: _text,
-            unselectedLabelColor: _textDim,
-            tabs: <Widget>[
-              Tab(text: l.brainMapTabSections),
-              Tab(text: l.brainMapTabNetwork),
-            ],
-          ),
-        ),
-        body: SafeArea(
-          child: TabBarView(
-            // The map and the graph are dragged sideways themselves.
-            physics: const NeverScrollableScrollPhysics(),
-            children: <Widget>[
-              const Column(
-                children: <Widget>[
-                  Expanded(child: KnowledgeMapBody()),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: BrainMapLegend(),
-                  ),
-                ],
-              ),
-              ColoredBox(
-                color: ZadColors.surface,
-                child: const MemoryGraphView(),
-              ),
-            ],
+          body: SafeArea(
+            child: TabBarView(
+              // The map and the graph are dragged sideways themselves.
+              physics: const NeverScrollableScrollPhysics(),
+              children: <Widget>[
+                const Column(
+                  children: <Widget>[
+                    Expanded(child: KnowledgeMapBody()),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: BrainMapLegend(),
+                    ),
+                  ],
+                ),
+                ColoredBox(
+                  color: ZadColors.surface,
+                  child: Theme(data: light, child: const MemoryGraphView()),
+                ),
+              ],
+            ),
           ),
         ),
       ),

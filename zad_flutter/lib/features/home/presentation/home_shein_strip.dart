@@ -38,6 +38,10 @@ const String kSheinBarSource = 'shein_home_bar';
 bool isUnsplashPhoto(String url) =>
     Uri.tryParse(url)?.host.endsWith('unsplash.com') ?? false;
 
+/// A stand-in photo from Pexels, credited the same way.
+bool isPexelsPhoto(String url) =>
+    Uri.tryParse(url)?.host == 'images.pexels.com';
+
 /// One pick, as `zad_shein_picks` returns it.
 class SheinPick {
   /// Creates a pick.
@@ -155,6 +159,7 @@ final FutureProvider<List<SheinPick>> sheinPicksProvider =
     FutureProvider.autoDispose<List<SheinPick>>((ref) async {
       final call = ref.watch(sheinPicksCallProvider);
       final answer = await call(refresh: false);
+      if (!ref.mounted) return const <SheinPick>[];
       if (answer is Map && answer['ok'] == true) {
         final once = ref.read(_refreshedThisRun);
         if (answer['due'] == true && !once.done) {
@@ -301,32 +306,18 @@ class HomeSheinStrip extends ConsumerWidget {
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
               ),
-              // Unsplash stands in when SHEIN's page gives no photo; its terms
+              // A stock photo stands in when SHEIN's page gives none; its terms
               // ask for a visible credit, and it tells the customer the photo
               // shows the kind of item, not the exact one.
               if (picks.any((p) => isUnsplashPhoto(p.imageUrl)))
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    onPressed: () => unawaited(
-                      launchUrl(
-                        Uri.parse('https://unsplash.com'),
-                        mode: LaunchMode.externalApplication,
-                      ),
-                    ),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: ZadSpacing.lg,
-                      ),
-                    ),
-                    child: Text(
-                      context.l10n.sheinUnsplashCredit,
-                      style: ZadType.labelSmall.copyWith(
-                        color: ZadColors.inkMuted,
-                      ),
-                    ),
-                  ),
+                _StandInCredit(
+                  url: 'https://unsplash.com',
+                  text: context.l10n.sheinUnsplashCredit,
+                ),
+              if (picks.any((p) => isPexelsPhoto(p.imageUrl)))
+                _StandInCredit(
+                  url: 'https://www.pexels.com',
+                  text: context.l10n.sheinPexelsCredit,
                 ),
             ],
           ),
@@ -334,6 +325,31 @@ class HomeSheinStrip extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _StandInCredit extends StatelessWidget {
+  const new({required this.url, required this.text});
+
+  final String url;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: TextButton(
+      onPressed: () => unawaited(
+        launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+      ),
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
+      ),
+      child: Text(
+        text,
+        style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+      ),
+    ),
+  );
 }
 
 class _PickCard extends StatelessWidget {
@@ -348,6 +364,7 @@ class _PickCard extends StatelessWidget {
     final reason = switch (pick.reason) {
       'needed' => context.l10n.sheinBarNeeded,
       'trending' => context.l10n.sheinBarTrending,
+      'liked' => context.l10n.sheinBarLiked,
       _ => '',
     };
     final cur = currencyLabel(

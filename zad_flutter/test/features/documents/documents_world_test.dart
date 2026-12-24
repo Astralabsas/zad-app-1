@@ -97,7 +97,7 @@ void main() {
         onDelete: (d) => deleted = d,
       ),
     );
-    expect(find.text('المستندات'), findsOneWidget);
+    expect(find.text('المستندات'), findsWidgets);
     expect(find.text('الأقرب: رخصة القيادة — خلال 11 يوم'), findsOneWidget);
     expect(find.text('4 مستندات'), findsOneWidget);
     final first = tester.getTopLeft(find.text('رخصة القيادة'));

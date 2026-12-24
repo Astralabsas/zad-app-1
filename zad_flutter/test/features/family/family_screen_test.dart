@@ -165,7 +165,7 @@ void main() {
 
     await tester.tap(find.text('بابا'));
     await tester.pumpAndSettle();
-    expect(find.text('مدير العائلة'), findsOneWidget, reason: 'the sheet');
+    expect(find.text('مدير العيلة'), findsOneWidget, reason: 'the sheet');
     expect(find.text('شيله من العيلة'), findsNothing);
     await unmount(tester);
   });

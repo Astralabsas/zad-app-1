@@ -14,6 +14,7 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/generated/zad_views.g.dart'
     show ViewAction, ZadMoneyView, ZadViewAction;
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/budget/domain/budget_snapshot.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
@@ -207,8 +208,16 @@ List<WorldStatusRow> _moneyRows(
   ZadMoneyView v,
   String Function(double) money,
 ) => <WorldStatusRow>[
-  if (v.threat?.value case final t? when t.isNotEmpty)
-    WorldStatusRow(title: t, tone: WorldStatusTone.alert),
+  // The server's own word («OVER») is a code, and a calm month needs no line.
+  ...switch (BudgetThreat.fromWire(v.threat?.value)) {
+    BudgetThreat.over => <WorldStatusRow>[
+      WorldStatusRow(title: l.budgetOver, tone: WorldStatusTone.alert),
+    ],
+    BudgetThreat.danger || BudgetThreat.watch => <WorldStatusRow>[
+      WorldStatusRow(title: l.balAhead, tone: WorldStatusTone.warn),
+    ],
+    BudgetThreat.safe || BudgetThreat.unknown => const <WorldStatusRow>[],
+  },
   if (v.debtsCount?.value case final c? when c > 0)
     WorldStatusRow(
       title: l.wsDebtsRow(c.toInt()),

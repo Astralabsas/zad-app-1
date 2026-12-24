@@ -14,7 +14,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/shared/scan/data/lost_photo.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
+import 'package:zad/shared/scan/presentation/camera_door.dart';
 
 /// Where the photograph comes from.
 enum ReceiptImageSource {
@@ -28,19 +31,29 @@ enum ReceiptImageSource {
 
 /// Produces one still image.
 abstract interface class ReceiptCamera {
-  /// Returns the JPEG bytes, or null when the customer backed out.
-  Future<Uint8List?> capture(ReceiptImageSource source);
+  /// Returns the JPEG bytes, or null when the customer backed out. [purpose]
+  /// is what a camera photo is for, kept in case Android closes the app.
+  Future<Uint8List?> capture(
+    ReceiptImageSource source, {
+    PhotoPurpose? purpose,
+  });
 }
 
 /// The real camera, over `image_picker`.
 class ImagePickerCamera implements ReceiptCamera {
   /// Creates a camera.
-  new([ImagePicker? picker, this.edge = maxEdge, this.jpegQuality = quality])
-    : _picker = picker ?? ImagePicker();
+  new({
+    ImagePicker? picker,
+    this.edge = maxEdge,
+    this.jpegQuality = quality,
+    this.allowed,
+    this.note,
+  }) : _picker = picker ?? ImagePicker();
 
   /// The camera for a meter's small LCD digits: 1024px / q70 smears them.
   /// Not larger: image tokens grow with the area and the free tier caps them.
-  new sharp() : this(null, 1536, 85);
+  new sharp({Future<bool> Function()? allowed, LostPhotoNote? note})
+    : this(edge: 1536, jpegQuality: 85, allowed: allowed, note: note);
 
   final ImagePicker _picker;
 
@@ -49,6 +62,12 @@ class ImagePickerCamera implements ReceiptCamera {
 
   /// This camera's JPEG quality.
   final int jpegQuality;
+
+  /// Asked before the camera opens; false means do not open it.
+  final Future<bool> Function()? allowed;
+
+  /// Where the open camera's purpose is kept.
+  final LostPhotoNote? note;
 
   /// The longest edge, in pixels, and the JPEG quality.
   ///
@@ -64,17 +83,30 @@ class ImagePickerCamera implements ReceiptCamera {
   static const int quality = 70;
 
   @override
-  Future<Uint8List?> capture(ReceiptImageSource source) async {
-    final file = await _picker.pickImage(
-      source: source == ReceiptImageSource.camera
-          ? ImageSource.camera
-          : ImageSource.gallery,
-      maxWidth: edge,
-      maxHeight: edge,
-      imageQuality: jpegQuality,
-    );
-    if (file == null) return null;
-    return await file.readAsBytes();
+  Future<Uint8List?> capture(
+    ReceiptImageSource source, {
+    PhotoPurpose? purpose,
+  }) async {
+    final ask = allowed;
+    if (source == ReceiptImageSource.camera && ask != null && !await ask()) {
+      return null;
+    }
+    final noted = source == ReceiptImageSource.camera ? purpose : null;
+    if (noted != null) await note?.remember(noted);
+    try {
+      final file = await _picker.pickImage(
+        source: source == ReceiptImageSource.camera
+            ? ImageSource.camera
+            : ImageSource.gallery,
+        maxWidth: edge,
+        maxHeight: edge,
+        imageQuality: jpegQuality,
+      );
+      if (file == null) return null;
+      return await file.readAsBytes();
+    } finally {
+      if (noted != null) await note?.clear();
+    }
   }
 }
 
@@ -139,12 +171,18 @@ class SupabaseReceiptScanner implements ReceiptScanner {
 
 /// The camera.
 final receiptCameraProvider = Provider<ReceiptCamera>(
-  (ref) => ImagePickerCamera(),
+  (ref) => ImagePickerCamera(
+    allowed: () => askForCamera(ref),
+    note: ref.watch(lostPhotoNoteProvider),
+  ),
 );
 
 /// The camera for a glucose meter's screen.
 final meterCameraProvider = Provider<ReceiptCamera>(
-  (ref) => ImagePickerCamera.sharp(),
+  (ref) => ImagePickerCamera.sharp(
+    allowed: () => askForCamera(ref),
+    note: ref.watch(lostPhotoNoteProvider),
+  ),
 );
 
 /// The vision call.

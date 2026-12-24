@@ -23,10 +23,12 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/photo_scan_controller.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
+import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
 import 'package:zad/shared/inventory/presentation/quantity_text.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
@@ -35,6 +37,7 @@ import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
 /// Opens the pantry photo.
@@ -47,11 +50,14 @@ Future<ScannedMedicine?> showMedicinePhotoSheet(BuildContext context) =>
     _open<ScannedMedicine>(context, PhotoKind.medicine);
 
 Future<T?> _open<T>(BuildContext context, PhotoKind kind) {
-  // A sheet left from a previous photo would show that reading again.
-  ProviderScope.containerOf(
+  // A sheet left from a previous photo would show that reading again. The
+  // customer tapped a photo button, so the camera opens at once; backing out
+  // of it leaves the sheet's other ways in.
+  final controller = ProviderScope.containerOf(
     context,
     listen: false,
-  ).read(photoScanControllerProvider.notifier).reset();
+  ).read(photoScanControllerProvider.notifier)..reset();
+  unawaited(controller.scan(kind, ReceiptImageSource.camera));
 
   return showModalBottomSheet<T>(
     context: context,
@@ -203,9 +209,44 @@ class _Pick extends ConsumerWidget {
           icon: const Icon(ZadIcons.inventory),
           label: Text(context.l10n.scanFromGallery),
         ),
+        // Every medicine photo starts here: a whole prescription, or a box
+        // to be told about and not added.
+        if (!isPantry) ...<Widget>[
+          const SizedBox(height: ZadSpacing.md),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: TextButton(
+                  key: const ValueKey<String>('medicine-photo-prescription'),
+                  onPressed: () => _instead(
+                    context,
+                    (c) => showDocumentScanSheet(c, DocumentKind.prescription),
+                  ),
+                  child: Text(context.l10n.camSheetPrescription),
+                ),
+              ),
+              Expanded(
+                child: TextButton(
+                  key: const ValueKey<String>('medicine-photo-identify'),
+                  onPressed: () =>
+                      _instead(context, ZadScreens.showMedicineScanHome),
+                  child: Text(context.l10n.msHomeTitle),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
+}
+
+/// Closes this sheet and opens [other] over the page it stood on.
+void _instead(BuildContext context, OpenScreen other) {
+  final navigator = Navigator.of(context);
+  final page = navigator.context;
+  navigator.pop();
+  unawaited(other(page));
 }
 
 class _Working extends StatelessWidget {

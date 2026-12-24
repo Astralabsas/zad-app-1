@@ -288,6 +288,15 @@ class ButtonWalk {
       e.visitAncestorElements((a) {
         final t = a.widget.runtimeType;
         if (noPressAncestors.contains(t)) skipAncestor = true;
+        // The ink inside a Material button is that same button: counted alone
+        // it has no tooltip, and read as «an icon without a label».
+        // A row or a chip may hold a second button, so there only the ink goes.
+        final outer = a.widget;
+        if (outer is ButtonStyleButton ||
+            outer is IconButton ||
+            (w is InkWell && (outer is ListTile || outer is RawChip))) {
+          skipAncestor = true;
+        }
         if (homeOnlyAncestors.contains(t)) homeChrome = true;
         return !skipAncestor;
       });

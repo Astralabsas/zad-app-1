@@ -121,7 +121,7 @@ void main() {
         ),
       );
       expect(find.text('مفيش طريقة أوصلك بيها'), findsNothing);
-      expect(find.text('تشغيل البوت الآن'), findsOneWidget);
+      expect(find.text('شغّل البوت دلوقتي'), findsOneWidget);
       expect(events, isNot(contains('channel.card_shown')));
     });
 

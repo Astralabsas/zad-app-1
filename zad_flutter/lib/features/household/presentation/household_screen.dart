@@ -11,21 +11,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
-import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
-import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/presentation/house_home_strips.dart';
+import 'package:zad/shared/worlds/world_tabs.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the household on [section], as its own page — how Home's glance
 /// cards and the knowledge map reach one section directly.
 ///
 /// The chef is not a section: it opens as a page of its own ([showChefPage]),
-/// so every way in (the chip, Home, the agent, the world links) lands on the
+/// so every way in (its button, Home, the agent, the world links) lands on the
 /// same independent page.
 Future<void> showHouseholdSection(
   BuildContext context,
@@ -80,32 +79,6 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
       ? HouseholdSection.pantry
       : widget.initialSection;
 
-  // One key per chip, so the chosen one can be scrolled into view: on a
-  // narrow phone the row is wider than the screen and the last chip (the
-  // chef) sat past the edge, out of sight.
-  final Map<HouseholdSection, GlobalKey> _chipKeys =
-      <HouseholdSection, GlobalKey>{
-        for (final s in HouseholdSection.values) s: GlobalKey(),
-      };
-
-  @override
-  void initState() {
-    super.initState();
-    _revealChip();
-  }
-
-  void _revealChip() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    final ctx = _chipKeys[_section]?.currentContext;
-    if (!mounted || ctx == null) return;
-    Scrollable.ensureVisible(
-      ctx,
-      alignment: 0.5,
-      duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
-          ? Duration.zero
-          : const Duration(milliseconds: 250),
-    );
-  });
-
   /// Sections opened so far. Each one fetches when it first builds, so a
   /// section is built on first visit rather than all at once — opening
   /// the pantry should not also query every medicine's dose history.
@@ -116,52 +89,26 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
       _section = section;
       _opened.add(section);
     });
-    _revealChip();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    Widget sectionChip(
-      HouseholdSection section,
-      ZadWorld world,
-      String label,
-    ) => Padding(
-      key: _chipKeys[section],
-      padding: const EdgeInsetsDirectional.only(end: ZadSpacing.sm),
-      child: ChoiceChip(
-        avatar: ZadArt.icon(world.art, size: 20),
-        label: Text(label, maxLines: 1, softWrap: false),
-        selected: _section == section,
-        showCheckmark: false,
-        selectedColor: world.color.withValues(alpha: 0.18),
-        side: BorderSide(
-          color: _section == section ? world.color : ZadColors.hairline,
-          width: 1.5,
-        ),
-        labelStyle: ZadType.labelLarge.copyWith(
-          color: _section == section ? world.color : ZadColors.slate,
-          fontWeight: FontWeight.w800,
-        ),
-        shape: const StadiumBorder(),
-        onSelected: (_) => _open(section),
-      ),
-    );
-    Widget actionChip(ZadWorld world, String label, OpenScreen open) => Padding(
-      padding: const EdgeInsetsDirectional.only(end: ZadSpacing.sm),
-      child: ActionChip(
-        avatar: ZadArt.icon(world.art, size: 20),
-        label: Text(label, maxLines: 1, softWrap: false),
-        labelStyle: ZadType.labelLarge.copyWith(
+    ZadWorldTab section(HouseholdSection s, ZadWorld world, String label) =>
+        ZadWorldTab(
+          art: world.art,
           color: world.color,
-          fontWeight: FontWeight.w800,
-        ),
-        side: BorderSide(color: world.color, width: 1.5),
-        backgroundColor: ZadColors.surface,
-        shape: const StadiumBorder(),
-        onPressed: () => unawaited(open(context)),
-      ),
-    );
+          label: label,
+          selected: _section == s,
+          onTap: () => _open(s),
+        );
+    ZadWorldTab page(ZadWorld world, String label, OpenScreen open) =>
+        ZadWorldTab(
+          art: world.art,
+          color: world.color,
+          label: label,
+          onTap: () => unawaited(open(context)),
+        );
     return DecoratedBox(
       decoration: BoxDecoration(gradient: ZadColors.canvas),
       child: Scaffold(
@@ -175,67 +122,63 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
               // away, and a second fixed one on top of it pushed the content
               // off a small phone (owner, 2026-12-02).
               const HouseViewStrip(),
-              // The four sections are worlds of their own (each paints its
-              // own scene and title), so this is only the way between them:
-              // a chip in each world's colour, then the two worlds the
-              // household feeds that used to sit in the app bar.
-              SizedBox(
-                height: 56,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ZadSpacing.sm,
-                    vertical: ZadSpacing.xs,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      if (!widget.embedded)
-                        IconButton(
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          tooltip: l.worldBack,
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                          style: IconButton.styleFrom(
-                            minimumSize: const Size(44, 44),
-                            foregroundColor: ZadColors.ink,
+              // The way between the sections, every one on screen: as a row
+              // that scrolled sideways the pharmacy sat past the edge and was
+              // found by chance (owner, 2026-12-24). The family is a tab of
+              // the app's own bar, so it is not repeated here.
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ZadSpacing.xs,
+                  vertical: ZadSpacing.xs,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    if (!widget.embedded)
+                      IconButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        tooltip: l.worldBack,
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                        padding: EdgeInsets.zero,
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(44, 44),
+                          foregroundColor: ZadColors.ink,
+                        ),
+                      ),
+                    Expanded(
+                      child: ZadWorldTabs(
+                        tabs: <ZadWorldTab>[
+                          section(
+                            HouseholdSection.pantry,
+                            ZadWorld.inv,
+                            l.worldLabelInv,
                           ),
-                        ),
-                      // The chef sits right after the pantry: past the third
-                      // chip on a 360dp phone it was off the edge, unfindable.
-                      sectionChip(
-                        HouseholdSection.pantry,
-                        ZadWorld.inv,
-                        l.householdPantry,
+                          page(ZadWorld.chef, l.worldLabelChef, showChefPage),
+                          section(
+                            HouseholdSection.shopping,
+                            ZadWorld.shop,
+                            l.worldLabelShop,
+                          ),
+                          section(
+                            HouseholdSection.pharmacy,
+                            ZadWorld.ph,
+                            l.worldLabelPh,
+                          ),
+                          // Not for a child account or kids mode.
+                          if (ref.watch(privateSpaceAllowedProvider))
+                            section(
+                              HouseholdSection.devices,
+                              ZadWorld.home,
+                              l.smartHomeChip,
+                            ),
+                          page(
+                            ZadWorld.prices,
+                            l.householdPrices,
+                            ZadScreens.showPricesScreen,
+                          ),
+                        ],
                       ),
-                      actionChip(ZadWorld.chef, l.worldLabelChef, showChefPage),
-                      sectionChip(
-                        HouseholdSection.shopping,
-                        ZadWorld.shop,
-                        l.householdShopping,
-                      ),
-                      sectionChip(
-                        HouseholdSection.pharmacy,
-                        ZadWorld.ph,
-                        l.householdPharmacy,
-                      ),
-                      // Not for a child account or kids mode.
-                      if (ref.watch(privateSpaceAllowedProvider))
-                        sectionChip(
-                          HouseholdSection.devices,
-                          ZadWorld.home,
-                          l.smartHomeChip,
-                        ),
-                      actionChip(
-                        ZadWorld.prices,
-                        l.householdPrices,
-                        ZadScreens.showPricesScreen,
-                      ),
-                      actionChip(
-                        ZadWorld.family,
-                        l.householdFamily,
-                        (c) => ZadScreens.showFamilyScreen(c),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
