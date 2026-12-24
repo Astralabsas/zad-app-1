@@ -114,9 +114,8 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
         previous: { quantity: before.quantity }, next: { id: before.id, quantity: set.after },
       });
       // خلص («خلص» في تليجرام) = على قايمة الشرا دلوقتي (ranOut.ts).
-      if (Number(set.after) <= 0 && set.after !== null && set.after !== undefined) {
-        await listWhatRanOut(sb, userId, scope, name, input, String(input.item_name), deps.addLinesThroughDoor);
-      }
+      const gone = Number(set.after) <= 0 && set.after !== null && set.after !== undefined;
+      const listed = gone ? await listWhatRanOut(sb, userId, scope, name, input, String(input.item_name), deps.addLinesThroughDoor) : null;
 
       // Task 18 Fault B: the quantity write alone left the item in stock_unknown forever, so
       // the brain re-asked about it daily and the answer taught the system nothing. Recording
@@ -137,11 +136,9 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
       const perDay = Number((obs as any)?.avg_daily_qty);
       ctx.observations.push({ item: input.item_name, qty: input.new_qty, samples, rateKnown });
       // النص ده بيطلع للعميل كإيصال (✅ في تليجرام) — كلام ليه، مش تعليمات للموديل.
-      if (rateKnown) return `اتعدلت الكمية، وبقى عندي معدل استهلاك مؤكد للصنف ده (${samples} قياسات)`;
-      if (Number.isFinite(perDay) && perDay > 0) {
-        return `اتعدلت الكمية، وبقى عندي تقدير تقريبي: حوالي ${Math.round(perDay * 10) / 10} في اليوم (بيتظبط مع كل مرة)`;
-      }
-      return `اتعدلت الكمية واتسجلت ملاحظة للتعلم (${samples} قياسات لحد الآن)`;
+      const rate = Math.round(perDay * 10) / 10;
+      return (gone ? `«${input.item_name}» خلص${listed ? "، واتحط في قايمة الشرا" : ""}` : `«${input.item_name}» بقى ${set.after ?? input.new_qty}`) +
+        (rate > 0 ? `. بتستهلكوا حوالي ${rate} في اليوم${rateKnown ? "" : " (تقدير)"}.` : ".");
     }
     case "set_transaction_category": {
       const { data: before } = await sb.from("zad_transactions").select("category,title,merchant_name").eq("id", input.transaction_id).eq("user_id", userId).maybeSingle();

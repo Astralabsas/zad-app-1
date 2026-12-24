@@ -72,7 +72,7 @@ const covered: Record<string, () => Promise<void>> = {
     await press("use_expiring", "inventory.consumed", { item_id: row.id, amount: 1 });
     check(Number((await stockOf("جبنة زرار"))[0].quantity) === 3, "use_expiring: 4 -> 3");
     const out = await bot("update_inventory_qty", { item_name: "جبنة زرار", new_qty: 2, reason: "العميل قال فاضل ٢" }, { stock: [{ name: "جبنة زرار", qty: 3 }] });
-    check(out.includes("اتعدلت الكمية") && Number((await stockOf("جبنة زرار"))[0].quantity) === 2, "use_expiring: bot reads 3 and sets 2", out);
+    check(out.includes("«جبنة زرار» بقى 2") && Number((await stockOf("جبنة زرار"))[0].quantity) === 2, "use_expiring: bot reads 3 and sets 2", out);
   },
   "add_item": async () => {
     await press("add_item", "inventory.added", { item_name: "عدس زرار", quantity: 3, unit: "كيس", category: "البقالة" });
@@ -91,7 +91,7 @@ const covered: Record<string, () => Promise<void>> = {
     await press("consume_pantry_item", "inventory.consumed", { item_id: row.id, amount: 2 });
     check(Number((await stockOf("ملح زرار"))[0].quantity) === 4, "consume_pantry_item: 6 -> 4");
     const out = await bot("update_inventory_qty", { item_name: "ملح زرار", new_qty: 3, reason: "العميل قال فاضل ٣" }, { stock: [{ name: "ملح زرار", qty: 4 }] });
-    check(out.includes("اتعدلت الكمية"), "consume_pantry_item: bot reads 4 and sets 3", out);
+    check(out.includes("«ملح زرار» بقى 3"), "consume_pantry_item: bot reads 4 and sets 3", out);
   },
   "add_goal": async () => {
     await press("add_goal", "goal.set", { title: "هدف زرار", target_value: 3000, unit: "money", deadline_date: "2027-06-01" });

@@ -316,9 +316,10 @@ Deno.test("طلب جروك بيتقص لحد ما يدخل تحت حد الـ ٨
     maxTokens: 1200,
   };
   const fit = fitForGroq(big);
-  const estTokens = Math.ceil((fit.system.length + JSON.stringify(fit.tools).length + JSON.stringify(fit.history).length) / 2.5) +
+  const estTokens = Math.ceil((fit.system.length + JSON.stringify(fit.tools).length + JSON.stringify(fit.history).length) / 3) +
     (fit.maxTokens ?? 0);
-  assert(estTokens <= 7000, `المقدّر ${estTokens} لازم يبقى تحت الحد`);
+  // ÷٣ مقاس بـo200k_base (callModel.ts)، وسقف الطلب + الإجابة ٧٦٠٠.
+  assert(estTokens <= 7600, `المقدّر ${estTokens} لازم يبقى تحت الحد`);
   // الأدوات بترتيبها: أول أداة (الأهم) موجودة دايماً، والتقطيع من الآخر.
   assertEquals(fit.tools[0].name, "tool_0");
   assert(fit.tools.length < 41 && fit.tools.length > 0);
