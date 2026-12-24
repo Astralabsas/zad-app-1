@@ -2267,16 +2267,27 @@ async function answerFastPath(
   if (intent.kind === "shopping_add") {
     // نفس add_shopping_item اللي الموديل بينادي عليها: نفس التحقق، وكتابتها من zad_commit_intent
     // («shopping.added»). مفتاح التكرار بالدقيقة: الكلاينت لو أعاد الطلب مايزودش الكمية.
-    const result = await runTool(sb, userId, "add_shopping_item", { item_name: intent.item, quantity: 1 }, {},
-      freshContext(userId), { source, runId: null, eventKey: `fast:${intent.item}:${Math.floor(Date.now() / 60_000)}` });
-    if (result.startsWith("مرفوض")) {
-      console.warn("fast path shopping refused, the model takes it:", result.slice(0, 160));
-      return null;
+    const executed: Array<{ tool: string; ok: boolean; summary: string }> = [];
+    const added: string[] = [];
+    const refused: string[] = [];
+    for (const item of intent.items) {
+      const result = await runTool(sb, userId, "add_shopping_item", { item_name: item, quantity: 1 }, {},
+        freshContext(userId), { source, runId: null, eventKey: `fast:${item}:${Math.floor(Date.now() / 60_000)}` });
+      if (result.startsWith("مرفوض")) {
+        console.warn("fast path shopping refused:", result.slice(0, 160));
+        refused.push(item);
+        continue;
+      }
+      added.push(item);
+      executed.push({ tool: "add_shopping_item", ok: true, summary: result });
     }
+    // ولا صنف اتكتب = الموديل ياخد الرسالة زي ما هي.
+    if (!added.length) return null;
+    const names = (list: string[]) => list.map((i) => `«${i}»`).join("، ");
     return {
-      reply: `تمام، «${intent.item}»: ${result}.`,
+      reply: `تمام، ضفت ${names(added)} للقايمة.` + (refused.length ? ` وماقدرتش أضيف ${names(refused)}.` : ""),
       proposals: [],
-      executed: [{ tool: "add_shopping_item", ok: true, summary: result }],
+      executed,
     };
   }
   if (intent.kind === "balance") {

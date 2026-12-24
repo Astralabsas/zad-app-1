@@ -31,7 +31,7 @@ export type FastIntent =
   | { kind: "balance" }
   | { kind: "log_expense" | "log_income"; amount: number; title: string; wallet: "cash" | "card" | null }
   | { kind: "relative_reminder"; minutes: number; title: string }
-  | { kind: "shopping_add"; item: string };
+  | { kind: "shopping_add"; items: string[] };
 
 const ARABIC_INDIC = "٠١٢٣٤٥٦٧٨٩";
 const EASTERN_ARABIC_INDIC = "۰۱۲۳۴۵۶۷۸۹";
@@ -123,6 +123,8 @@ const NOT_ONE_PRICE = words(
   "الف|الفين|الاف|مليون|ميه|ميت|ميتين|تلتميه|ربعميه|خمسميه|نص|نصف|ربع|تلت|عشره|عشرين|تلاتين|اربعين|خمسين|ستين|سبعين|تمانين|تسعين|" +
     "كيلو|كجم|جرام|لتر|علبه|علب|قطعه|قطع|حبه|حبات|كرتونه|كيس|اكياس|ساعه|دقيقه|سنه|سنين|مره|مرات",
 );
+/** Money arriving or moving: never read as «item + amount» spent. */
+const MONEY_IN = words("استلمت|جالي|نزلي|وصلني|بعت|سحبت|شحنت");
 /** Words only an income carries: «المرتب 18000» must never be recorded as spent. */
 const INCOME_WORD = words("مرتب|مرتبي|راتب|راتبي|دخل|عيديه|مكافاه|ارباح|ايراد");
 
@@ -158,7 +160,7 @@ function parseMoney(message: string): FastIntent | null {
   const income = INCOME_VERB.test(plain);
   const spent = SPENT_VERB.test(plain);
   // «حلاقة 80»: item and amount, nothing else.
-  if (!commanded && !income && !spent && !(bareMoneyLog(text) && !INCOME_WORD.test(plain))) return null;
+  if (!commanded && !income && !spent && !(bareMoneyLog(text) && !INCOME_WORD.test(plain) && !MONEY_IN.test(plain))) return null;
   // «ضيف لبن 2» is two bottles of milk, not a 2-pound expense, and «ضيف موعد الدكتور 5» is
   // not money at all: the proposal card turned household requests into expenses (owner,
   // 2026-11-09, «اللي بطلبه من البوت مش بلاقيه»). «ضيف» counts as a log only with a currency.
@@ -264,8 +266,8 @@ export function parseFastPath(raw: string): FastIntent | null {
   const reminder = parseRelativeReminder(message);
   if (reminder) return reminder;
 
-  // Money carries its own multi-clause guard: "سجل ٥٠ قهوة و٣٠ شاي" must never be read as one
-  // transaction.
+  // Before the money guards: in a list «و» separates items. Money carries its own multi-clause
+  // guard: "سجل ٥٠ قهوة و٣٠ شاي" must never be read as one transaction.
   const shopping = parseShoppingAdd(message);
   if (shopping) return shopping;
 
@@ -350,27 +352,49 @@ export function parseRelativeReminder(message: string): FastIntent | null {
 
 
 // ── «ضيف لبن للقايمة» (م٤.١، ٢٣/١١) ───────────────────────────────────────────────────────────
-// صنف واحد، من غير كمية ولا وحدة، على قايمة التسوق — والكتابة بتعدي من نفس الباب (add_shopping_item ←
-// zad_commit_intent «shopping.added»). أي لبس (رقم، وحدة، حرف عطف، كلمة مخزن/دوا/ميعاد) = الموديل.
+// من صنف لستة، من غير كمية ولا وحدة — وكل صنف بيتكتب من نفس الباب (add_shopping_item ← zad_commit_intent
+// «shopping.added»). أي لبس (رقم، وحدة، كلمة مخزن/دوا/ميعاد) = الموديل.
 
+const LIST_WORD = "(?:قايم[ةه]|قائم[ةه]|لست[ةه]|ليست[ةه]|مقاضي|تسوق)";
 const SHOPPING_ADD_RE = new RegExp(
-  "^(?:ضيف|أضف|زود|حط)\\s+(.{2,40}?)\\s+" +
-  "(?:لل?(?:قايمة|قائمة|لستة|ليستة)|في (?:ال)?(?:قايمة|قائمة|لستة|ليستة)|للتسوق)" +
-  "(?:\\s+(?:التسوق|المشتريات|الشراء))?$",
+  "^(?:ضيف|أضف|ضف|زود|حط)\\s+(.{2,100}?)\\s+" +
+  `(?:لل?(?:ال)?${LIST_WORD}|(?:في|فى|على|علي|ع) ?(?:ال)?${LIST_WORD})` +
+  "(?:\\s+(?:التسوق|المشتريات|الشراء|الشرا))?$",
 );
 /** وحدة أو كمية أو مخزن/صيدلية/ميعاد: شغل أدوات تانية أو كمية محتاجة فهم، فللموديل. */
 const SHOPPING_ITEM_REFUSE = new RegExp(
-  "\\d|" + AR_START + "(?:كيلو|لتر|علبة|علب|كرتونة|دستة|حبة|حبات|شوية|كام|كمان|مخزن|مخزون|صيدلية|دوا|دواء|موعد|ميعاد|قايمة|قائمة)" +
+  "\\d|" + AR_START + "(?:و?(?:كيلو|لتر|علبة|علب|كرتونة|دستة|حبة|حبات|شوية|كام|كمان|نص|نصف|ربع|بس|لكن|ولا|بعدين)|مخزن|مخزون|صيدلية|دوا|دواء|ادوية|موعد|ميعاد|قايمة|قائمة)" +
     AR_END + "|pantry|inventory",
   "i",
 );
+/** أصناف أول حرف فيها «و» أصلي: من غير «و» تانية قبلها مانعرفش هي صنف لوحده ولا تكملة. */
+const WAW_ITEM = /^(?:ورق|ورقة|ويفر|وايتكس|ورد|وافل|ولاعة|وسادة|وصلة)(?: |$)/;
+
+function splitItems(list: string): string[] | null {
+  const items: string[] = [];
+  for (const part of list.split(/\s*[،,]\s*/)) {
+    let current = "";
+    for (const word of part.split(" ")) {
+      const joined = word.startsWith("و") && word.length > 2;
+      const rest = joined ? word.slice(1) : word;
+      if (current && WAW_ITEM.test(word)) return null;
+      if (word === "و" || (joined && !WAW_ITEM.test(word))) {
+        if (current) items.push(current);
+        current = word === "و" ? "" : rest;
+      } else current = current ? `${current} ${word}` : word;
+    }
+    if (current) items.push(current);
+  }
+  return items;
+}
 
 export function parseShoppingAdd(message: string): FastIntent | null {
   const m = SHOPPING_ADD_RE.exec(stripTashkeel(message));
   if (!m) return null;
-  if (MULTI_CLAUSE.test(message)) return null;
-  const item = m[1].replace(/\s+/g, " ").trim();
-  if (item.length < 2 || item.split(" ").length > 4) return null;
-  if (SHOPPING_ITEM_REFUSE.test(item) || MONEY_WORD.test(item)) return null;
-  return { kind: "shopping_add", item };
+  const list = m[1].replace(/\s+/g, " ").trim();
+  if (/[+؛;?؟]/.test(message) || SHOPPING_ITEM_REFUSE.test(list) || MONEY_WORD.test(list)) return null;
+  const items = splitItems(list);
+  if (!items || items.length < 1 || items.length > 6) return null;
+  if (items.some((i) => i.length < 2 || i.split(" ").length > 4)) return null;
+  return { kind: "shopping_add", items };
 }
