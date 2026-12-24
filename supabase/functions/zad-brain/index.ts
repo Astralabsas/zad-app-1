@@ -180,7 +180,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { careCheckIntent, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
+import { careCheckIntent, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedReminderReply, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -3556,7 +3556,7 @@ async function handleAgentTurnInLane(
   }
   let reply = modelText.trim();
   if (executed.length === 0 && proposals.length === 0 && unbackedReminderClaim(message, reply, priorAssistantText(history))) {
-    reply = "لسه **ماسجلتش** التذكير ده. قولّي الوقت بالظبط (مثلاً «فكّرني الساعة ٧:٣٠» أو «كمان ١٠ دقايق»، ولو عايزه يتكرر «وبعدين كل ساعة») وأنا أسجله وأفكّرك في وقته.";
+    reply = unbackedReminderReply(message);
   }
   if (!proposals.some((p) => p.tool === "set_monthly_limit") && !executed.some((e) => e.tool === "set_monthly_limit") &&
     unbackedLimitClaim(message, reply, priorAssistantText(history))) {
