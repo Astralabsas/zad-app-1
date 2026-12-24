@@ -66,11 +66,37 @@ export async function waitsOnMe(sb: SupabaseClient, userId: string, nowMs = Date
     .some((r) => r.handoff_kind === "errand" || nowMs - Date.parse(r.created_at) <= 24 * 3_600_000);
 }
 
+/** One line per day plan this user sent whose day has not passed: who accepted, who refused, who has not answered. */
+async function planAnswerLines(sb: SupabaseClient, userId: string, names: Map<string, string>, nowMs: number): Promise<string[]> {
+  const { data } = await sb.from("zad_agent_handoffs").select("to_user_id,status,payload")
+    .eq("from_user_id", userId).eq("handoff_kind", "errand").order("created_at", { ascending: false }).limit(40);
+  const parts = ((data ?? []) as Array<{ to_user_id: string; status: string; payload?: { plan_key?: string; day?: string } }>)
+    .filter((r) => r.payload?.plan_key && r.payload.day);
+  if (!parts.length) return [];
+  const { data: user } = await sb.from("zad_users").select("timezone").eq("id", userId).maybeSingle();
+  const zone = (user as { timezone?: string | null } | null)?.timezone || "Africa/Cairo";
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(nowMs);
+  const days = new Map<string, Map<string, string>>(); // day -> person -> newest status
+  for (const r of parts) {
+    const day = r.payload!.day!;
+    if (day < today) continue;
+    const people = days.get(day) ?? new Map<string, string>();
+    if (!people.has(r.to_user_id)) people.set(r.to_user_id, r.status);
+    days.set(day, people);
+  }
+  return [...days].sort(([a], [b]) => a < b ? -1 : 1).map(([day, people]) => {
+    const who = (...statuses: string[]) =>
+      [...people].filter(([, s]) => statuses.includes(s)).map(([id]) => names.get(id) ?? "فرد من العيلة").join("، ");
+    const groups = [["وافق", who("done", "accepted")], ["رفض", who("declined")], ["لسه ماردّش", who("pending", "delivered", "expired")]];
+    return `خطة يوم ${day}: ${groups.filter(([, n]) => n).map(([label, n]) => `${label}: ${n}`).join(" | ")}`;
+  });
+}
+
 /** Snapshot lines for the family block: asks the user sent and still waits on, plus at most one share offer. */
 export async function familyHintLines(
   sb: SupabaseClient, userId: string, names: Map<string, string>, canShare: boolean, nowMs = Date.now(),
-): Promise<{ asks_waiting?: string[]; asks_answered?: string[]; share_offer?: string; approvals_waiting?: string }> {
-  const out: { asks_waiting?: string[]; asks_answered?: string[]; share_offer?: string; approvals_waiting?: string } = {};
+): Promise<{ asks_waiting?: string[]; asks_answered?: string[]; plan_answers?: string[]; share_offer?: string; approvals_waiting?: string }> {
+  const out: { asks_waiting?: string[]; asks_answered?: string[]; plan_answers?: string[]; share_offer?: string; approvals_waiting?: string } = {};
   const { data: sent } = await sb.from("zad_agent_handoffs").select("to_user_id,created_at,status,payload")
     .eq("from_user_id", userId).eq("handoff_kind", "agent_ask").in("status", ["pending", "delivered"]).order("created_at").limit(10);
   const asks = ((sent ?? []) as Array<{ to_user_id: string; created_at: string; status: string; payload: { question?: string } }>)
@@ -87,6 +113,8 @@ export async function familyHintLines(
     nowMs,
   );
   if (answered.length) out.asks_answered = answered;
+  const plans = await planAnswerLines(sb, userId, names, nowMs);
+  if (plans.length) out.plan_answers = plans;
   try { // errands awaiting the house-money holder's OK; any error means no line
     const { data: resp } = await sb.from("zad_family_responsibilities").select("family_id,ends_at")
       .eq("user_id", userId).eq("domain", "house_money").is("revoked_at", null).limit(5);
