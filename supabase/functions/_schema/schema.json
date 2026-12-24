@@ -184,6 +184,9 @@
     "reward_amount",
     "reward_paid",
     "reward_paid_to",
+    "source_kind",
+    "source_meta",
+    "source_ref",
     "title"
   ],
   "family_financial_challenges": [
