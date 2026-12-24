@@ -171,6 +171,7 @@ import { rangeAgrees, runoutById } from "../_shared/pantryRunout.ts";
 import { type LevelReading, pantryForecast } from "../_shared/or/pantryForecast.ts";
 import { purchasePromise } from "../_shared/or/purchaseIntervals.ts";
 import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
+import { brokenReplyFallback, isBrokenReply } from "./brokenReply.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
 import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
@@ -180,7 +181,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { careCheckIntent, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
+import { asksForId, asksRename, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -3509,7 +3510,7 @@ async function handleAgentTurnInLane(
   // «ملحوظه الشاي خلص» ⇒ ادعاء من غير أداة حتى بعد الإعادة، والعميل كان بياخد «ابعتلي طلبك تاني» (إنتاج ديسمبر).
   // محاولة أخيرة والنداء إجباري: أدوات الكتابة من غير المسح والفلوس (دول ليهم كارت وطريقهم فوق).
   if (executed.length === 0 && proposals.length === 0 && !jokeTurn && !adviceQuestion(message) && !transferRequest(message) && !scamMessage(message) &&
-    said.message.trim().split(/\s+/).length >= 3 && unbackedWriteClaim(said.message, modelText)) {
+    said.message.trim().split(/\s+/).length >= 3 && !asksRename(said.message) && unbackedWriteClaim(said.message, modelText)) {
     const writeTools = CHAT_TOOLS.filter((t) =>
       MUTATING_TOOLS.includes(t.name) && !CONFIRM_REQUIRED_TOOLS.includes(t.name) && !LAST_CHANCE_EXCLUDED.test(t.name));
     try {
@@ -3571,7 +3572,7 @@ async function handleAgentTurnInLane(
   if (moneyWait && !/موافق/.test(reply)) reply = `${reply.trim()} ${moneyWait}`;
   // «افتكر إن…» وremember قالت «متعارضة»: ماتخزنش حاجة، فالرد «اتعملت» كدب (فحص الإنتاج ٢١/١٢). اسأل أنهي الصح.
   if (executed.length === 0 && proposals.length === 0 && lastRemember !== null && rememberOutcome(lastRemember) === "conflict") reply = CONFLICT_REPLY;
-  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = WRITE_NOT_DONE_REPLY;
+  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = claimsRename(reply) ? RENAME_NOT_DONE_REPLY : WRITE_NOT_DONE_REPLY;
   // F4: «عدلت» من غير كتابة = كذب. فيه كارت مستني ⇒ الرد من الكارت؛ طلب تعديل/مسح من غير أي كتابة ⇒ «لسه».
   if (proposals.length > 0 && claimsMoneyDone(reply)) {
     reply = proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool));
@@ -3634,6 +3635,13 @@ async function handleAgentTurnInLane(
   // عام بعد بحث فاضي). جملة صريحة أحسن من صمت، ومن غير ما نخترع إجابة.
   if (!reply.trim() && executed.length === 0 && proposals.length === 0) {
     reply = "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي. جرّب تسألني بطريقة تانية أو كمان شوية.";
+  }
+  if (proposals.length === 0 && asksForId(reply)) reply = NAME_AND_AMOUNT_REPLY;
+  // آخر بوابة لأي مزوّد: الرد المكسور مابيطلعش، واللي اتكتب بيتقال من الإيصالات.
+  if (isBrokenReply(reply)) {
+    reply = proposals.length > 0
+      ? proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool))
+      : brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary));
   }
 
   // كان هنا «مراجع» بموديل تاني بعد كل لفة فيها كتابة، وحكمه بيتلزق قبل الرد اللي العميل بيقراه.
