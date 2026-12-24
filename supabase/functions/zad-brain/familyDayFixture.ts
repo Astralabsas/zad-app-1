@@ -102,6 +102,7 @@ export function family(h: House) {
 
   const members: MeshMember[] = who.map(([userId, role, alias, memberKind]) => ({
     userId, memberId: `m-${userId[0]}`, alias, role, chatId: null, familyId: "fam", memberKind, birthYear: null, childMode: memberKind === "child",
+    relation: userId === MOM ? "wife" : null,
   }));
   const sent: Row[] = [];
   const port: DayHandoffPort = {

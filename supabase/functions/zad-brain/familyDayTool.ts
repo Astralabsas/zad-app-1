@@ -305,7 +305,7 @@ async function buildDay(
   // A said name is written as the member it means; the customer's own things have no name.
   const named = (name: string | null) => {
     const m = name && saidMember(name, userId, home);
-    return m ? m.userId === userId ? null : m.alias : name;
+    return m ? m.userId === userId ? null : m.alias ?? name : name;
   };
   const words = saidRows({ ...said, appointments: said.appointments.map((a) => ({ ...a, forPerson: named(a.forPerson) })) }, day);
   const costs = new Map([...input.appts, ...words].map((a) => [`appt:${a.id}`, a.expected_cost]));
@@ -346,7 +346,7 @@ async function buildDay(
     const m = saidMember(b.who, userId, home);
     if (!m) { unknown.push(b.who); continue; }
     times.set(m.userId, [...(times.get(m.userId) ?? []), ...sleepBlocks(b.from, b.to).map((x) => ({ ...x, reason: "quiet" as const }))]);
-    fromWords.others.push(`وقت${m.userId === userId ? "ك" : ` ${m.alias}`} مشغول من ${clock(minutes(b.from)!)} لـ${clock(minutes(b.to)!)}`);
+    fromWords.others.push(`وقت${m.userId === userId ? "ك" : ` ${m.alias ?? b.who}`} مشغول من ${clock(minutes(b.from)!)} لـ${clock(minutes(b.to)!)}`);
   }
   const today = civilDateIn(timeZone, Date.now());
   const nowMin = day === today
@@ -390,7 +390,7 @@ async function buildDay(
   const collisions = [
     ...solved.collisions.filter((c) => c.kind !== "budget_collision"),
     ...problem.tasks.filter((t) => t.id.startsWith("appt:") && t.priorityTier !== "work_commitment" && saidBusy(times, t.ownerUserId, t)).map((t) => ({
-      detailAr: `«${t.title}» الساعة ${clock(t.startMin)} في وقت ${t.ownerUserId === userId ? "إنت" : home?.members.find((m) => m.userId === t.ownerUserId)?.alias} مشغول فيه.`,
+      detailAr: `«${t.title}» الساعة ${clock(t.startMin)} في وقت ${t.ownerUserId === userId ? "إنت" : home?.members.find((m) => m.userId === t.ownerUserId)?.alias ?? "فرد من البيت"} مشغول فيه.`,
     })),
   ];
   return { ...rest, assignments: solved.optimalPlan.assignments, collisions };

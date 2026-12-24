@@ -1,7 +1,7 @@
 // The said-facts exam: nine days where the customer says it all in one sentence and nothing is recorded (unless the test says
 // so). Same made-up home and same real tool as familyCompound_test.ts. [said] is what the model moved out of the sentence.
 import { assert, assertEquals, assertMatch, assertStringIncludes } from "jsr:@std/assert@1";
-import { doctor, DOCTOR, errands, family, type House, MED, MOM } from "./familyDayFixture.ts";
+import { appt, doctor, DOCTOR, errands, family, type House, MED, med, milk, MOM } from "./familyDayFixture.ts";
 
 const DENTIST = "دكتور الأسنان";
 const visit = { title: DENTIST, at: "17:00", for_person: "يوسف" };
@@ -113,4 +113,64 @@ Deno.test("9. the home has a house driver: who has the car changes nothing in th
   const t = await family(h).plan({ car_with: "ماما" }, "دكتور ابني الساعة 5 والعربية مع مراتي");
   assertMatch(t, /توصيل التمرين[^\n]*يتنقل/);
   assertEquals(t, await family(h).plan());
+});
+
+// Beside the nine: rules the said facts must keep.
+Deno.test("also: a number in Arabic digits or glued to its currency is still said", async () => {
+  for (const words of ["معايا ٨٠٠ جنيه", "معايا 800ج", "معايا ٨٠٠ج"]) assertMatch(await bare().plan(goal, words), /الفلوس: المتاح 800/);
+  // The zeros of an hour are not «I have nothing».
+  assertMatch(await bare().plan({ ...goal, available: 0 }, "ابني عنده دكتور الساعة 5:00 وماما خلص دواها"), /^مرفوض[^\n]*المتاح/);
+});
+
+Deno.test("also: a bad hour, a sixth row, a long title or an unknown kind is refused before the plan", async () => {
+  for (const said of [
+    { appointments: [{ ...visit, at: "5" }] }, { appointments: [{ ...visit, at: "25:00" }] }, { appointments: Array(6).fill(visit) },
+    { appointments: [{ ...visit, title: "د".repeat(121) }] }, { needs: [{ ...pills, kind: "car" }] }, { busy: [{ who: "me", from: "09:00", to: "09:00" }] },
+  ]) assertMatch(await bare().plan(said, GOAL), /^مرفوض: said/);
+});
+
+Deno.test("also: «مراتي» is the wife of this home, and «أم مراتي» is nobody in it", async () => {
+  assertMatch(await bare().plan({ ...goal, car_with: "مراتي" }, GOAL), new RegExp(`يوسف[^\\n]*${DENTIST}[^\\n]*على ماما بالعربية`));
+  const t = await bare().plan({ appointments: [{ ...visit, for_person: "أم مراتي" }], car_with: "me" }, GOAL);
+  assert(!/أجزاء الأفراد|توصيل|ماما/.test(t), t);
+});
+
+Deno.test("also: the caller is at work at the doctor's hour: a clash, and the free adult is named", async () => {
+  const at = (from: string, to: string) => bare().plan({ appointments: [visit], busy: [{ who: "me", from, to }] }, GOAL);
+  const t = await at("09:00", "18:00");
+  assertMatch(t, new RegExp(`تعارض[^]*${DENTIST}[^\\n]*إنت مشغول`));
+  assertMatch(t, new RegExp(`${DENTIST}[^\\n]*ممكن يروحه ماما`));
+  assertMatch(await at("16:00", "02:00"), /إنت مشغول/); // a night shift
+  assert(!/إنت مشغول/.test(await at("22:00", "06:00")));
+});
+
+Deno.test("also: a doctor is not taken for the practice recorded half an hour earlier, and does not move", async () => {
+  const t = await bare({ appts: [appt("تمرين", "16:30", { for_person: "يوسف" })] }).plan({ appointments: [visit] }, GOAL);
+  assertMatch(t, new RegExp(`تعارض وقت[^\\n]*تمرين[^\\n]*${DENTIST}`));
+  assert(!new RegExp(`${DENTIST}»[^\\n]*(يتأجل|يتنقل)`).test(t), t);
+});
+
+Deno.test("also: a need the record has too is one need, at the price the customer said", async () => {
+  const said = { needs: [{ name: "دوا الضغط", kind: "medicine", price: 200 }, { name: "لبن", kind: "grocery" }], available: 800 };
+  const t = await bare({ meds: [med()], stock: [milk], bought: [[MED, 180], ["لبن", 40]] }).plan(said, `${GOAL} والدوا بقى ب200`);
+  assertEquals(errands(t).length, 1, t);
+  assertMatch(line(t, "الفلوس"), /800[^\n]*240[^\n]*560/);
+  assert(!/«دوا الضغط»|«لبن»/.test(line(t, "محسوب من كلامك")), t);
+});
+
+Deno.test("also: a medicine its owner closed stays nameless in the wife's part, whatever its count says", async () => {
+  const closed = med({ for_person: null, is_private: true, remaining_quantity: 60 });
+  const t = await bare({ meds: [closed] }).plan({ ...goal, needs: [{ name: "دوا الضغط", kind: "medicine" }] }, GOAL);
+  assertMatch(parts(t), /ماما: [^|]*حاجة للبيت/);
+  assert(!/الضغط/.test(parts(t)), t);
+});
+
+Deno.test("also: the grandmother is taken the same way, and a wife who refused her part is not counted on", async () => {
+  const f = bare({ ride: 90 }), said = { ...goal, appointments: [{ ...visit, for_person: "تيتا" }] }, t = await f.plan(said, GOAL);
+  assertMatch(t, new RegExp(`تيتا[^\\n]*${DENTIST}[^\\n]*على ماما بالعربية`));
+  await f.yes(t, said);
+  f.answer(MOM, "declined");
+  const again = await f.plan(said, GOAL);
+  assertMatch(again, /تيتا[^\n]*توصيلة خارجية[^\n]*90/);
+  assert(!/ماما: /.test(parts(again)), again);
 });

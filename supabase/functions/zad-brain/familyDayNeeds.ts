@@ -213,7 +213,9 @@ export function planRides(i: {
   /** The member who has the car; null when it is with somebody else. */
   holder: string | null;
 }): Ride[] {
-  const all = people(i.home, i.home.sender.userId), holder = all.find((p) => p.userId === i.holder && !p.minor && !i.refused.has(p.userId));
+  const me = i.home.sender.userId, all = people(i.home, me);
+  // Nobody can be asked without a name.
+  const holder = all.find((p) => p.userId === i.holder && !p.minor && !i.refused.has(p.userId) && (p.alias || p.userId === me));
   const tasks = [...i.tasks], rides: Ride[] = [];
   for (const [n, t] of tasks.entries()) {
     const who = t.id.startsWith("appt:") && all.find((p) => p.userId === t.participantUserIds?.[0]);
@@ -401,6 +403,6 @@ export function saidLines(i: {
   ];
   return [
     ...(i.met.length ? [`متسجّل أصلاً ومحسوب مرة واحدة: ${i.met.map(at).join("، ")}.`] : []),
-    ...(items.length ? [`محسوب من كلامك ومش متسجّل عندي: ${items.join("، ")}. الخطة مابتسجّلش حاجة، فاعرض على العميل تسجّلهم.`] : []),
+    ...(items.length ? [`محسوب من كلامك ومش متسجّل عندي: ${items.join("، ")}. الخطة مابتسجّلش حاجة، فاعرض على العميل تسجّل اللي يحبه منهم.`] : []),
   ];
 }

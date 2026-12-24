@@ -27,7 +27,7 @@ const oneLine = (v: unknown) => String(v ?? "").replace(/[\s\p{C}«»]+/gu, " ")
 
 /** The tool's `said`, or why it is refused. Nothing said is an empty one. */
 export function readSaid(raw: unknown): Said | string {
-  const r = (raw ?? {}) as Record<string, unknown>, bad: string[] = [];
+  const r = (raw || {}) as Record<string, unknown>, bad: string[] = [];
   if (typeof r !== "object" || Array.isArray(r)) return "said لازم object";
   const rows = (key: string) => {
     const v = r[key] ?? [];
@@ -81,8 +81,8 @@ export async function unsaidNumbers(sb: SupabaseClient, userId: string, said: Sa
     ...said.needs.map((n): [string, number | null] => [`سعر «${n.name}»`, n.price]),
   ];
   const unsaid = (words: string) => {
-    // People write «800ج», and extractNumbers reads a number glued to a letter as a name.
-    const heard = extractNumbers(words.replace(/[0-9٠-٩](?=\p{L})/gu, "$& "));
+    // «5:00» is an hour, not an amount. People write «800ج», and extractNumbers reads a number glued to a letter as a name.
+    const heard = extractNumbers(words.replace(/[0-9٠-٩]{1,2}:[0-9٠-٩]{2}/g, " ").replace(/[0-9٠-٩](?=\p{L})/gu, "$& "));
     return given.filter(([, n]) => n !== null && !heard.includes(n));
   };
   if (!unsaid(message).length) return [];
