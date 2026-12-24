@@ -182,6 +182,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     required String wrongBody,
   }) async {
     final l = context.l10n;
+    final remote = ref.read(staplesRemoteProvider);
     if (!right) {
       final yes = await _confirm(
         title: l.staplesWrongTitle,
@@ -193,7 +194,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     }
     var saved = true;
     try {
-      await ref.read(staplesRemoteProvider).judge(id, right: right);
+      await remote.judge(id, right: right);
     } on Object catch (error) {
       debugPrint('staple verdict not saved: $error');
       saved = false;
@@ -209,9 +210,10 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         l.staplesWrongSaid,
         action: SnackBarAction(
           label: l.staplesUndo,
-          onPressed: () {
-            if (mounted) unawaited(_restore(id));
-          },
+          // Undo still counts after the page is left.
+          onPressed: () => unawaited(
+            mounted ? _restore(id) : remote.restore(id).catchError((_) {}),
+          ),
         ),
       );
     }

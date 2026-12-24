@@ -376,6 +376,8 @@ class _BodyState extends ConsumerState<_Body> {
     }
     setState(() => _onList.add(s.name));
     ref.invalidate(shoppingControllerProvider);
+    final repo = ref.read(agentActionsRepositoryProvider);
+    final actions = ref.read(agentActionsControllerProvider.notifier);
     final id = added.actionId;
     messenger
       ..hideCurrentSnackBar()
@@ -391,35 +393,39 @@ class _BodyState extends ConsumerState<_Body> {
               ? null
               : SnackBarAction(
                   label: l.stockSignalsUndo,
-                  onPressed: () => unawaited(_undo(id, s.name)),
+                  onPressed: () =>
+                      unawaited(_undo(id, s.name, l, messenger, repo, actions)),
                 ),
         ),
       );
   }
 
-  Future<void> _undo(String id, String name) async {
-    final l = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final outcome = await ref
-        .read(agentActionsRepositoryProvider)
-        .undo(
-          AgentAction(
-            id: id,
-            toolName: 'stock_suggestion_add',
-            source: 'app_chat',
-            status: 'applied',
-            createdAt: DateTime.now().toUtc(),
-            targetTable: 'zad_shopping_list',
-          ),
-        );
-    if (!mounted) return;
+  /// The page may be closed when this is tapped, so it asks nothing of `ref`
+  /// or `context`.
+  Future<void> _undo(
+    String id,
+    String name,
+    ZadL10n l,
+    ScaffoldMessengerState messenger,
+    AgentActionsRepository repo,
+    AgentActionsController actions,
+  ) async {
+    final outcome = await repo.undo(
+      AgentAction(
+        id: id,
+        toolName: 'stock_suggestion_add',
+        source: 'app_chat',
+        status: 'applied',
+        createdAt: DateTime.now().toUtc(),
+        targetTable: 'zad_shopping_list',
+      ),
+    );
+    if (!messenger.mounted) return;
     final String message;
     switch (outcome) {
       case Undone():
-        setState(() => _onList.remove(name));
-        ref
-            .read(agentActionsControllerProvider.notifier)
-            .afterUndoElsewhere(outcome.table ?? 'zad_shopping_list');
+        if (mounted) setState(() => _onList.remove(name));
+        actions.afterUndoElsewhere(outcome.table ?? 'zad_shopping_list');
         message = l.stockSignalsUndone(name);
       case UndoRefused(:final failure):
         message = failure.text(l);

@@ -28,8 +28,12 @@ import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/transactions/presentation/add_transaction_sheet.dart';
+import 'package:zad/features/transactions/presentation/quick_expense_sheet.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
+import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/data/transactions_remote.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 
@@ -142,6 +146,7 @@ void main() {
       overrides: [
         nowProvider.overrideWithValue(() => now),
         signedInUserIdProvider.overrideWithValue(() => 'user-1'),
+        adsAllowedProvider.overrideWithValue(false),
         transactionsRepositoryProvider.overrideWithValue(txns),
         budgetRepositoryProvider.overrideWithValue(
           BudgetRepository(
@@ -168,7 +173,10 @@ void main() {
   /// form pops itself when it saves. Mounted as a body there is nothing to
   /// pop, the spinner never clears, and pumpAndSettle times out — which reads
   /// as "saving is broken" when it is the harness that is wrong.
-  Future<void> pumpSheet(WidgetTester tester) async {
+  Future<void> pumpSheet(
+    WidgetTester tester, [
+    Future<void> Function(BuildContext) open = showAddTransactionSheet,
+  ]) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -180,7 +188,7 @@ void main() {
               body: Builder(
                 builder: (context) => Center(
                   child: ElevatedButton(
-                    onPressed: () => showAddTransactionSheet(context),
+                    onPressed: () => open(context),
                     child: const Text('open'),
                   ),
                 ),
@@ -274,6 +282,29 @@ void main() {
     expect(queued.payload['category'], 'المطاعم', reason: 'قهوة is a café');
     expect(queued.payload['wallet'], 'card');
     expect(remote.upserts, 0, reason: 'the save pushed to the server inline');
+  });
+
+  testWidgets('undo works after the quick sheet is gone', (tester) async {
+    container
+      ..listen(transactionsControllerProvider, (_, _) {})
+      ..listen(budgetControllerProvider, (_, _) {});
+    await pumpSheet(tester, showQuickExpenseSheet);
+    await tester.enterText(find.byType(TextField).at(0), 'قهوة');
+    await tester.enterText(find.byType(TextField).at(1), '50');
+    await tester.pump();
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(QuickExpenseSheet), findsNothing);
+    expect(container.read(transactionsControllerProvider).rows, hasLength(1));
+    expect(container.read(budgetControllerProvider).pendingSpend, 50);
+
+    await tester.tap(find.text('تراجع'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    expect(container.read(transactionsControllerProvider).rows, isEmpty);
+    expect(container.read(budgetControllerProvider).pendingSpend, 0);
   });
 
   testWidgets('an Arabic-typed amount saves the same as a Latin one', (

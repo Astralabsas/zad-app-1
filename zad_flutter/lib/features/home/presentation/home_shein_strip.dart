@@ -159,6 +159,7 @@ final FutureProvider<List<SheinPick>> sheinPicksProvider =
     FutureProvider.autoDispose<List<SheinPick>>((ref) async {
       final call = ref.watch(sheinPicksCallProvider);
       final answer = await call(refresh: false);
+      if (!ref.mounted) return const <SheinPick>[];
       if (answer is Map && answer['ok'] == true) {
         final once = ref.read(_refreshedThisRun);
         if (answer['due'] == true && !once.done) {
