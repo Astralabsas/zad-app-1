@@ -13,7 +13,7 @@ export const Hook=({at})=>{const t=useT(),b=st('hook','b2'),h=st('hook','b3'),q=
  return <Black><Cuts id="hook"/>
  {t<b?<><Lines y={170} s={at('كيسين')-.05} size={120} lines={[[{t:'كيسين',c:C.red},' رز']]}/><Stamp text="ما انفتحوا!" x={540} y={1240} s={at('ما')} size={84} rot={-5}/></>:null}
  {t>=h&&t<q?<Stamp text="الثالث!" x={540} y={330} s={at('الثالث')} size={150} rot={-7}/>:null}
- {t>=m-.05?<><Big s={m-.05} y={1150} size={165}>مين <span style={{color:RED}}>الغلطان؟</span></Big><Mark k="line" p={[170,1375,640,1361]} s={m+.3} w={13} c={RED}/></>:null}
+ {t>=m-.05?<><Big s={m-.05} y={1165} size={120}>مين <span style={{color:RED}}>الغلطان؟</span></Big><Mark k="line" p={[205,1338,575,1328]} s={m+.3} w={13} c={RED}/></>:null}
  {t<q?<Src3/>:null}</Black>};
 
 export const Sting=()=>{const t=useT();return <Black><Shot id="st2"/> <div style={{position:'absolute',left:540-560,top:900-560,opacity:lerp(t,.1,.5,0,1),rotate:`${t*22}deg`}}><Rosette r={560} n={16} c="#cfe8c455" turn={t}/></div>
@@ -29,7 +29,7 @@ export const Who=({at})=>{const t=useT(),on=useIn('who'),W=[['c2','الأول: �
  <Stamp text="فاضية!" x={540} y={1230} s={f} size={110} rot={-6}/></Black>};
 
 export const Twist=({at})=>{const t=useT(),b=st('twist','d2'),z=at('بس');
- return <Black><Cuts id="twist"/>{t<b?<Stamp text="كلهم صح!" x={540} y={1230} s={at('صح')} size={130} rot={-6} c={C.em}/>:<><Say y={210} s={z+.1} who="أبو فهد" text="شريت رز"/><div style={{position:'absolute',top:425,right:110,...txt(44,800,RED),background:'#000a',borderRadius:14,padding:'4px 24px 10px',opacity:lerp(t,z+.55,z+.7,0,1)}}>ما انرسلت!</div><Big s={at('محد')} y={1030} size={145}>محد <span style={{color:RED}}>قال</span></Big></>}</Black>};
+ return <Black><Cuts id="twist"/>{t<b?<Stamp text="كلهم صح!" x={540} y={1230} s={at('صح')} size={130} rot={-6} c={C.em}/>:<><Say y={210} s={z+.1} who="أبو فهد" text="شريت رز"/><div style={{position:'absolute',top:425,left:110,...txt(44,800,RED),background:'#000a',borderRadius:14,padding:'4px 24px 10px',opacity:lerp(t,z+.55,z+.7,0,1)}}>ما انرسلت!</div><Big s={at('محد')} y={1030} size={145}>محد <span style={{color:RED}}>قال</span></Big></>}</Black>};
 
 export const More=({at})=>{const t=useT(),on=useIn('more'),k=st('more','e3'),v=at('كل');
  return <Black><Cuts id="more"/>
@@ -41,29 +41,29 @@ export const Waste=({at})=>{const t=useT(),n=at('خمسمية'),k=at('كل');
  return <Black><Cuts id="waste"/>{t<st('waste','q2')?<Lines y={170} s={0} size={98} lines={[['السالفة ',{t:'أكبر',c:C.red}],['من بيت أبو فهد']]}/>:null}
  {t>=n?<><Num x={540} y={430} size={340} c={C.red} s={n} style={{textShadow:'8px 8px 0 #fff,-8px 8px 0 #fff,8px -8px 0 #fff,-8px -8px 0 #fff,0 20px 50px #000a',direction:'ltr'}}>{Math.round(lerp(t,n,n+.9,90,557))}</Num><Lines y={640} s={at('ألف')} size={104} lines={[['ألف طن رز']]}/><Stamp text="تنهدر كل سنة!" x={540} y={1220} s={k} size={96} rot={-5}/><Src2>المصدر: دراسة المؤسسة العامة للحبوب، 2019</Src2></>:null}</Black>};
 
-export const Father=({at})=>{const z=at('عندنا'),t=useT();return <Black><Cuts id="father"/>{t<st('father','t2')?<Tag text="مو ناقصه رز" y={1240} s={at('ناقصه')} size={84}/>:null}<Big s={z} y={1060} size={230}>«عندنا!»</Big></Black>};
+export const Father=({at})=>{const z=at('عندنا'),t=useT();return <Black><Cuts id="father"/>{t<st('father','t2')?<Tag text="مو ناقصه رز" y={1240} s={at('ناقصه')} size={84}/>:null}<Big s={z} y={1080} size={185}>«عندنا!»</Big></Black>};
 export const Reveal=({at})=>{const z=at('زادو');return <Black><Cuts id="reveal"/><Flash s={z}/><Strip y={230} s={z+.12} size={190} rot={-4} lines={[['زادو']]}/></Black>};
 
 // شاشة قايمة المشتريات الحقيقية، والكاميرا بتقرب على سطر الرز. BOX: مكان السطر في الصورة 1080×2400
 import APP from './app.json';
-const Screen=({s,z,z2})=>{const t=useT(),[x0,y0,x1,y1]=APP.rice,p=lerp(t,s,z,0,1,Easing.bezier(.5,0,.15,1)),k=.62+(.94-.62)*p,cy=1200+((y0+y1)/2-1200)*p,X=540-540*k,Y=(700+60*p)-cy*k,on=([a,b])=>[X+a*k,Y+b*k],[a,b]=on([(APP.note[0]+APP.note[2])/2,(APP.note[1]+APP.note[3])/2]);
+const Screen=({app,s,z,z2})=>{const t=useT(),A=APP[app],M=A.mark,[x0,y0,x1,y1]=A.row,p=lerp(t,s,z,0,1,Easing.bezier(.5,0,.15,1)),k=.62+(A.k-.62)*p,fx=540+(A.fx-540)*p,cy=1200+((y0+y1)/2-1200)*p,X=540-fx*k,Y=(700+60*p)-cy*k,on=([a,b])=>[X+a*k,Y+b*k],[a,b]=on([(M[0]+M[2])/2,(M[1]+M[3])/2]);
  return <AbsoluteFill style={{background:'radial-gradient(circle at 50% 38%,#1d7a50,#071c15 75%)'}}><div style={{position:'absolute',left:540-620,top:760-620,rotate:`${t*8}deg`}}><Rosette r={620} n={14} c="#dbe78b30" turn={t*.5}/></div>
-  <div style={{position:'absolute',left:X-16,top:Y-16,width:1080*k+32,height:2400*k+32,background:'#101513',borderRadius:104*k+16,boxShadow:'0 40px 90px #000b'}}/><Img src={staticFile('app/shop_rice.png')} style={{position:'absolute',left:X,top:Y,width:1080*k,height:2400*k,borderRadius:104*k}}/>
-  <Mark p={[a,b,(APP.note[2]-APP.note[0])*k+90,(APP.note[3]-APP.note[1])*k+58]} s={z2} w={11}/></AbsoluteFill>};
-export const Features=({at})=>{const t=useT(),on=useIn('features'),n=EDIT.cuts.features.find(c=>!c.id),a=Math.round(n.s*30)/30,e=Math.round((n.s+n.d)*30)/30,q=at('وتسأل');
+  <div style={{position:'absolute',left:X-16,top:Y-16,width:1080*k+32,height:2400*k+32,background:'#101513',borderRadius:104*k+16,boxShadow:'0 40px 90px #000b'}}/><Img src={staticFile(`app/${A.img}.png`)} style={{position:'absolute',left:X,top:Y,width:1080*k,height:2400*k,borderRadius:104*k}}/>
+  <Mark p={[a,b,(M[2]-M[0])*k+90,(M[3]-M[1])*k+34]} s={z2} w={11}/><AbsoluteFill style={{background:'linear-gradient(#0009,#0000 9%,#0000 64%,#071c15e6 76%,#071c15 100%)'}}/></AbsoluteFill>};
+export const Features=({at})=>{const t=useT(),on=useIn('features'),n=EDIT.cuts.features.find(c=>!c.id),a=Math.round(n.s*30)/30,e=Math.round((n.s+n.d)*30)/30,k=Math.round((at('شطب')-.05)*30)/30;
  return <Black><Cuts id="features"/>
  {on('v1')?<Lines y={190} s={at('وحدة')-.1} size={104} lines={[['قايمة ',{t:'وحدة',c:C.red}],['للبيت كله']]}/>:null}
  {on('v2')?<Say y={260} s={at('رز')-.05} me who="فهد كتب" text="رز" size={110}/>:null}
- {t>=a&&t<e?<><Screen s={a+.1} z={at('في')} z2={at('اثنين')}/><Stamp text="مو ناقص!" x={540} y={1250} s={at('مو')} size={104} rot={-5} c={C.em}/></>:null}
+ {t>=a&&t<e?<><Screen app="list" s={a+.1} z={at('في')} z2={at('اثنين')}/><Stamp text="مو ناقص!" x={540} y={1250} s={at('مو')} size={104} rot={-5} c={C.em}/></>:null}
  {on('v3')?<Tag text="أبو فهد من السوق" y={1240} s={at('وأبو')} size={70}/>:null}
- {on('v4')?<Tag text="✓ الخبز انشرى" y={1240} s={at('الخبز')} size={74}/>:null}
- {on('v5')?<Tag text="ودخل المخزن لحاله" y={1330} s={at('المخزن')-.1} size={70}/>:null}
- {t>=st('features','v6')?<><Say y={180} s={at('عندنا')-.05} me text="عندنا حليب؟" size={84}/><Say y={375} s={at('ويرد')} who="زادو" text="إيه، علبتين في البيت" size={70}/><Src2>مثال للتوضيح</Src2></>:null}</Black>};
+ {t>=k&&t<st('features','v5')?<><Screen app="bought" s={k-.35} z={k+.35} z2={at('الخبز')-.25}/><Tag text="شطب الخبز" y={1250} s={k+.05} size={80}/></>:null}
+ {on('v5')?<Tag text="ودخل المخزن لحاله" y={1240} s={at('المخزن')-.1} size={70}/>:null}
+ {t>=st('features','v6')?<><Say y={180} s={at('عندنا')-.05} me text="عندنا حليب؟" size={84}/><Say y={375} s={at('ويرد')} who="زادو" text="إيه، في البيت 4" size={70}/></>:null}{(t>=a&&t<e||t>=st('features','v6'))?<Src2>أرقام للتوضيح</Src2>:null}</Black>};
 
 export const Family=({at})=>{const t=useT(),g=at('الجدة'),fl=g+.15,p=t<fl?0:lerp(t,fl,fl+.2,0,1),L=(x,y)=>x+(y-x)*p,m=cutOf('family','m21').d+.07;
  return <AbsoluteFill style={{background:'#d4c5a0'}}><div style={{position:'absolute',left:L(0,100),top:L(0,230),width:L(1080,880),height:L(1920,1290),background:'#fffdf6',boxShadow:p?'0 26px 44px #0006':'none',rotate:`${3*p}deg`}}>
   <div style={{position:'absolute',left:L(0,30),top:L(0,30),width:L(1080,820),height:L(1920,1080),overflow:'hidden'}}><div style={{position:'absolute',left:0,top:0,width:1080,height:1920,transformOrigin:'0 0',transform:`translate(0px,${L(0,-250)}px) scale(${L(1,820/1080)})`}}>{p>0?<Img src={staticFile('ph/family_z.jpg')} style={{width:1080,height:1920}}/>:<Cuts id="family"/>}</div></div>
-  {p>0?<div style={{position:'absolute',bottom:40,width:'100%',opacity:p,...txt(80,900)}}>قايمة وحدة، بيت واحد</div>:null}</div>
+  {p>0?<div style={{position:'absolute',bottom:40,width:'100%',opacity:p,whiteSpace:'nowrap',...txt(74,900)}}>قايمة وحدة للبيت كله</div>:null}</div>
   {t<st('family','m22')?<Links s={at('البيت')} a={[at('الأب'),at('والأم'),at('والعيال')]} m1={m}/>:null}<Flash s={fl} d={.25}/></AbsoluteFill>};
 
 export const Cta=({at})=>{const t=useT(),e=st('cta','z23'),z=at('زاد'),h=at('حمله'),q=at('واكتب');
