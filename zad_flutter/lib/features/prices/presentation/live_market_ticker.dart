@@ -133,28 +133,40 @@ class LiveMarketTicker extends StatelessWidget {
                     horizontal: 14,
                     vertical: 12,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Flexible(
-                        child: Text(
-                          fetchState == LiveFetchState.error
-                              ? context.l10n.tickerError
-                              : context.l10n.tickerEmpty,
-                          style: ZadType.labelSmall.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
+                  // «ساهم بسعر» on the same line while there are no prices,
+                  // under the text when there is no room beside it.
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: OverflowBar(
+                      alignment: MainAxisAlignment.spaceBetween,
+                      overflowAlignment: OverflowBarAlignment.end,
+                      overflowSpacing: 8,
+                      children: <Widget>[
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Flexible(
+                              child: Text(
+                                fetchState == LiveFetchState.error
+                                    ? context.l10n.tickerError
+                                    : context.l10n.tickerEmpty,
+                                style: ZadType.labelSmall.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              Icons.refresh,
+                              size: 16,
+                              color: scheme.primary,
+                            ),
+                          ],
                         ),
-                      ),
-                      Icon(Icons.refresh, size: 16, color: scheme.primary),
-                      // «ساهم بسعر» on the same line while there are no
-                      // prices: two rows above the money said little
-                      // (emulator, 2026-11-10).
-                      if (onContributePrice != null) ...<Widget>[
-                        const SizedBox(width: 12),
-                        _Contribute(onTap: onContributePrice!),
+                        if (onContributePrice != null)
+                          _Contribute(onTap: onContributePrice!),
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

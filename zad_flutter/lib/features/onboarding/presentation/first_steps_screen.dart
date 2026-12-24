@@ -382,9 +382,9 @@ class _Step extends StatelessWidget {
                     ),
                   ),
                 )
-              : FilledButton.tonal(
+              : FilledButton(
                   onPressed: busy ? null : onAction,
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                   child: busy
                       ? const SizedBox.square(
                           dimension: 18,

@@ -35,7 +35,7 @@ abstract final class ZadTheme {
     secondary: ZadPalette.mustardOchre,
     onSecondary: ZadPalette.onAccent,
     secondaryContainer: ZadPalette.mustardContainer,
-    onSecondaryContainer: ZadPalette.mustardDark,
+    onSecondaryContainer: ZadPalette.mustardInk,
     tertiary: ZadPalette.terracottaRust,
     onTertiary: ZadPalette.onAccent,
     tertiaryContainer: ZadPalette.terracottaContainer,
