@@ -3,7 +3,7 @@ import base64, json, os, subprocess, time, urllib.error, urllib.request, uuid
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "out", "salary-voice")
-LINES = json.load(open(os.path.join(ROOT, "salary", "lines.json"), encoding="utf-8"))
+LINES = json.load(open(os.path.join(ROOT, "salary", os.environ.get("LINES", "lines.json")), encoding="utf-8"))
 keys = [v for v in (os.environ.get(k) for k in ("K1", "K2", "K3")) if v]
 GROQ = next((k for k in keys if k.startswith("gsk_")), None)
 GEMINI = [k for k in keys if not k.startswith("gsk_")]
