@@ -48,6 +48,7 @@ x=t(.32);save('paper',bp(nz(x),1500,9000)*np.sin(np.pi*x/.32)**2*(1+.8*np.sign(n
 x=t(.3);save('bite',sum(np.where(x>=s,bp(nz(x),500,4200)*np.exp(-(x-s).clip(0)*70),0) for s in(0,.05,.09,.16)),.8)
 x=t(.9);save('coin',sum(np.sin(2*np.pi*f*x)*np.exp(-d*x) for f,d in((2100,7),(3150,9),(4720,12))),.5)
 x=t(.7);save('switch',np.where(x<.02,bp(nz(x),1500,6000),0)*2+np.sin(2*np.pi*100*x)*np.exp(-4*x)*.25,.7)
+save('m_warm_l',loop(64,1))
 T=np.zeros(int(1.8*R))
 for i,s in enumerate((0,4,7,12)):add(T,oud(hz(s)*2,1.4,.3),i*.09,.6)
 save('chime',T,.75)

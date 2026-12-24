@@ -5,17 +5,18 @@ import numpy as np
 from scipy.io import wavfile
 H=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');src,speed,ff=sys.argv[1],float(sys.argv[2]),sys.argv[3:]
 # كلام بيكتبه Whisper بشكل تاني
-ALIAS={'زاده':'زادو','زادوا':'زادو','وزاده':'وزادو','18':'ثمنطعش','16':'ستطعش','100':'ميه','11':'حدعش','40':'اربعين','2':'اثنين','وسال':'واسال','شيله':'شايله','ياكل':'ياكل','يكون':'ياكل','راتبنا':'راتبنا'}
+ALIAS={'زاده':'زادو','زادوا':'زادو','وزاده':'وزادو','18':'ثمنطعش','16':'ستطعش','100':'ميه','11':'حدعش','40':'اربعين','2':'اثنين','وسال':'واسال','شيله':'شايله','ياكل':'ياكل','يكون':'ياكل','راتبنا':'راتبنا','ثلاثه':'الثلاثه','عندنه':'عندنا','قائمه':'قايمه','القائمه':'القايمه','مايخلي':'يخلي','557':'خمسميه','29':'تسعه','3':'ثلاث'}
 def norm(w):
     w=re.sub(r'[^\u0621-\u064A0-9]','',w)
     for a,b in(('أ','ا'),('إ','ا'),('آ','ا'),('ى','ي'),('ة','ه')):w=w.replace(a,b)
     return ALIAS.get(w,w)
 res=[]
-LN=os.environ.get('LINES','lines.json')  # LINES=outro.json بيضيف على vo.json الموجود
+EP=os.environ.get('EP','');SR=H+'/src/'+(EP+'/' if EP else '');VD='v_'+EP if EP else 'v';os.makedirs(SR,exist_ok=True);os.makedirs(H+'/public/'+VD,exist_ok=True)
+LN=EP+'.json' if EP else os.environ.get('LINES','lines.json')  # LINES=outro.json بيضيف على vo.json الموجود
 for L in json.load(open(H+'/'+LN,encoding='utf-8')):
     r,a=wavfile.read(f"{src}/{L['id']}.wav");a=a.astype(float);a/=np.abs(a).max()
     n=int(r*.01);e=np.sqrt(np.convolve(a**2,np.ones(n)/n,'same'));on=np.where(e>.02)[0]
-    t0=max(0,on[0]/r-.03);t1=min(len(a)/r,on[-1]/r+.10);out=f"{H}/public/v/{L['id']}.wav"
+    t0=max(0,on[0]/r-.03);t1=min(len(a)/r,on[-1]/r+.10);out=f"{H}/public/{VD}/{L['id']}.wav"
     subprocess.run([*ff,'-y','-v','error','-ss',f'{t0:.3f}','-t',f'{t1-t0:.3f}','-i',os.path.abspath(f"{src}/{L['id']}.wav"),'-af',f'atempo={speed}','-ar','48000',os.path.abspath(out)],check=True)
     r2,b=wavfile.read(out);b=b.astype(float);loud=np.sqrt(np.mean(b[np.abs(b)>300]**2));b=np.tanh(b/loud*.17*1.15)/1.15
     wavfile.write(out,r2,(b*32767*.98).clip(-32767,32767).astype('int16'));dur=len(b)/r2
@@ -34,5 +35,5 @@ for L in json.load(open(H+'/'+LN,encoding='utf-8')):
         if len(cur)==1 and G:G[-1]+=cur
         else:G.append(cur)
     res.append(dict(id=L['id'],dur=round(dur,3),words=words,groups=[dict(s=g[0]['s'],words=g) for g in G]));print(L['id'],round(dur,2),f'{hit}/{len(T)} كلمة متطابقة')
-if LN!='lines.json':res=[x for x in json.load(open(H+'/src/vo.json')) if x['id'] not in {y['id'] for y in res}]+res
-json.dump(res,open(H+'/src/vo.json','w',encoding='utf-8'),ensure_ascii=False);print('المجموع',round(sum(x['dur'] for x in res),1))
+if LN=='outro.json':res=[x for x in json.load(open(SR+'vo.json')) if x['id'] not in {y['id'] for y in res}]+res
+json.dump(res,open(SR+'vo.json','w',encoding='utf-8'),ensure_ascii=False);print('المجموع',round(sum(x['dur'] for x in res),1))

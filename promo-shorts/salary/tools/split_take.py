@@ -5,12 +5,12 @@ import numpy as np
 from scipy.io import wavfile
 H=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');wav,js,out=sys.argv[1:4]
 # كلام بيكتبه Whisper بشكل تاني
-ALIAS={'زاده':'زادو','زادوا':'زادو','وزاده':'وزادو','18':'ثمنطعش','16':'ستطعش','100':'ميه','11':'حدعش','40':'اربعين','2':'اثنين','وسال':'واسال','شيله':'شايله','ياكل':'ياكل','يكون':'ياكل','راتبنا':'راتبنا'}
+ALIAS={'زاده':'زادو','زادوا':'زادو','وزاده':'وزادو','18':'ثمنطعش','16':'ستطعش','100':'ميه','11':'حدعش','40':'اربعين','2':'اثنين','وسال':'واسال','شيله':'شايله','ياكل':'ياكل','يكون':'ياكل','راتبنا':'راتبنا','ثلاثه':'الثلاثه','عندنه':'عندنا','قائمه':'قايمه','القائمه':'القايمه','مايخلي':'يخلي','557':'خمسميه','29':'تسعه','3':'ثلاث'}
 def norm(w):
     w=re.sub(r'[^\u0621-\u064A0-9]','',w)
     for a,b in(('أ','ا'),('إ','ا'),('آ','ا'),('ى','ي'),('ة','ه')):w=w.replace(a,b)
     return ALIAS.get(w,w)
-L=json.load(open(H+'/lines.json',encoding='utf-8'));W=json.load(open(js));r,a=wavfile.read(wav);a=a.astype(float)/32768
+L=json.load(open(H+'/'+os.environ.get('LINES','lines.json'),encoding='utf-8'));W=json.load(open(js));r,a=wavfile.read(wav);a=a.astype(float)/32768
 S=[(norm(w),k) for k,l in enumerate(L) for w in l['text'].split()];hit={}
 for i,j,m in difflib.SequenceMatcher(None,[s[0] for s in S],[norm(w['word']) for w in W],autojunk=False).get_matching_blocks():
     for q in range(m):hit[i+q]=j+q

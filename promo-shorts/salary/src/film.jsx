@@ -6,7 +6,7 @@ import EDIT from './edit.json';
 export const Shot=({id,s=0,filter,style})=>{const fps=30;return <Sequence from={Math.round(s*fps)} layout="none"><OffthreadVideo muted src={staticFile(`c/${id}.mp4`)} style={{position:'absolute',left:0,top:0,width:1080,height:1920,filter,...style}}/></Sequence>};
 // لقطات المشهد من edit.json: كل لقطة في فريماتها بس، ودخلة زووم خفيفة
 const F=(s)=>Math.round(s*30);
-const Punch=({id})=>{const f=useCurrentFrame();return <OffthreadVideo muted src={staticFile(`c/${id}.mp4`)} style={{position:'absolute',left:0,top:0,width:1080,height:1920,scale:interpolate(f,[0,5],[1.05,1],cl)}}/>};
+export const Punch=({id})=>{const f=useCurrentFrame();return <OffthreadVideo muted src={staticFile(`c/${id}.mp4`)} style={{position:'absolute',left:0,top:0,width:1080,height:1920,scale:interpolate(f,[0,5],[1.05,1],cl)}}/>};
 export const Cuts=({id})=>{const L=EDIT.cuts[id];return L.map((c,n)=>c.id?<Sequence key={c.id} from={F(c.s)} durationInFrames={n<L.length-1?F(L[n+1].s)-F(c.s):Infinity} layout="none"><Punch id={c.id}/></Sequence>:null)};
 // صندوق الاقتباس الأخضر ببرواز مزدوج
 export const Tag=({text,x=540,y,s=0,size=64,c='#0f5a38',bg='#d5eecb',rot=0})=>{const t=useT();if(t<s)return null;const p=lerp(t,s,s+.2,0,1);return <div style={{position:'absolute',left:x,top:y,transform:`translate(-50%,-50%) rotate(${rot}deg) scale(${lerp(t,s,s+.22,1.25,1)})`,opacity:p,background:bg,color:c,border:`4px solid ${c}`,outline:`5px solid ${bg}`,boxShadow:`0 0 0 9px ${c},0 14px 30px #0008`,fontFamily:'Alex',fontWeight:800,fontSize:size,lineHeight:1.55,padding:'0 34px 6px',whiteSpace:'nowrap',direction:'rtl'}}>{text}</div>};
@@ -24,16 +24,16 @@ export const Sting2=()=>{const t=useT();return <AbsoluteFill style={{background:
  <div style={{position:'absolute',left:540,top:900,transform:`translate(-50%,-50%) rotate(-3deg) scale(${lerp(t,.12,.27,2.8,1,Easing.in(Easing.quad))})`,opacity:lerp(t,.12,.2,0,1),background:'#cfe8c4',padding:'26px 74px 58px',border:'9px double #0f5a38',outline:'16px solid #cfe8c4',boxShadow:'0 0 0 24px #0f5a38,0 40px 90px #000c',textAlign:'center'}}><div style={{fontFamily:'Rakkas',fontSize:230,lineHeight:1.05,color:'#0f5a38',whiteSpace:'nowrap',direction:'rtl'}}>حكاية بيت</div></div>
  <div style={{position:'absolute',top:1200,width:1080,textAlign:'center',direction:'rtl',fontFamily:'Alex',fontWeight:700,fontSize:50,color:'#fff',opacity:lerp(t,.6,.8,0,1),textShadow:'0 4px 14px #000'}}>مين ياكل الراتب؟</div></AbsoluteFill>};
 
-const txt=(size,w=800,c=C.ink)=>({fontFamily:'Alex',fontWeight:w,fontSize:size,color:c,direction:'rtl',textAlign:'center',lineHeight:1.25});
+export const txt=(size,w=800,c=C.ink)=>({fontFamily:'Alex',fontWeight:w,fontSize:size,color:c,direction:'rtl',textAlign:'center',lineHeight:1.25});
 // عنوان أبيض كبير زي «مين أكله؟»
-const Big=({s,y,size=170,children})=>{const t=useT();if(t<s)return null;return <div style={{position:'absolute',top:y,width:1080,...txt(size,900,'#fff'),textShadow:'0 10px 40px #000,0 0 30px #000a',transform:`scale(${lerp(t,s,s+.15,1.6,1)})`}}>{children}</div>};
-const Flash=({s,d=.35})=>{const t=useT();return t<s||t>s+d?null:<AbsoluteFill style={{background:'#fff',opacity:lerp(t,s,s+d,1,0)}}/>};
+export const Big=({s,y,size=170,children})=>{const t=useT();if(t<s)return null;return <div style={{position:'absolute',top:y,width:1080,...txt(size,900,'#fff'),textShadow:'0 10px 40px #000,0 0 30px #000a',transform:`scale(${lerp(t,s,s+.15,1.6,1)})`}}>{children}</div>};
+export const Flash=({s,d=.35})=>{const t=useT();return t<s||t>s+d?null:<AbsoluteFill style={{background:'#fff',opacity:lerp(t,s,s+d,1,0)}}/>};
 const cutOf=(sc,id)=>EDIT.cuts[sc].find(c=>c.id===id);
 // الوقت جوه لقطة معينة
 const useIn=(sc)=>{const t=useT();return (id)=>{const c=cutOf(sc,id);return t>=F(c.s)/30&&t<F(c.s+c.d)/30}};
 
 // Strip بتلزّق السطور فوق بعض وبتغطّي النقط اللي تحت، فكل سطر هنا لوحده
-const Lines=({lines,y,s,size})=>lines.map((l,n)=><Strip key={n} y={y+n*(size*1.38+8)} s={s+n*.16} size={size} lines={[l]}/>);
+export const Lines=({lines,y,s,size})=>lines.map((l,n)=><Strip key={n} y={y+n*(size*1.38+8)} s={s+n*.16} size={size} lines={[l]}/>);
 
 // ملف الإحصاء: ورقة بتطلع من فولدر أخضر
 const Census=({at,s})=>{const t=useT(),v=at('وتصرف'),a=at('متوسط')+.3;
@@ -58,7 +58,7 @@ export const Income2=({at,d})=>{const t=useT(),m=at('مو'),ins=EDIT.cuts.income
   <Tag text="ريال بس" y={1240} s={k} size={90} c="#a81712" bg="#ffe3d6"/></>:null}</AbsoluteFill>};
 
 // صور الأدلة اللي بتتجمع فوق، من اليمين للشمال
-const Proof=({src,x,s,rot})=>{const t=useT();if(t<s)return null;const p=lerp(t,s,s+.3,0,1);
+export const Proof=({src,x,s,rot})=>{const t=useT();if(t<s)return null;const p=lerp(t,s,s+.3,0,1);
  return <div style={{position:'absolute',left:lerp(t,s,s+.3,540,x),top:lerp(t,s,s+.3,800,250),width:196,height:232,background:'#fffdf6',boxShadow:'0 14px 24px #0008',transform:`translate(-50%,-50%) rotate(${rot}deg) scale(${2.4-1.66*p})`}}>
   <Img src={staticFile(`ph/${src}.jpg`)} style={{position:'absolute',left:12,top:12,width:172,height:172,objectFit:'cover'}}/>
   <div style={{position:'absolute',left:81,top:-14,width:34,height:34,borderRadius:99,background:`radial-gradient(circle at 35% 30%,#ff8a80,${C.red} 60%)`,boxShadow:'0 8px 7px #0006'}}/></div>};
@@ -117,8 +117,8 @@ export const Family2=({at,d})=>{const t=useT(),a=[at('الأب'),at('والأم'
   {t<cutOf('family','m2').s?<Links s={at('البيت')} a={a}/>:null}
   <Flash s={fl} d={.25}/></AbsoluteFill>};
 // نقطة في الصورة ← مكانها على الشاشة مع حركة كاميرا m1
-const M1=cutOf('family','m1').d+.07,onM1=(t,x,y)=>{const q0=Math.min(1,Math.max(0,t/M1)),q=q0*q0*(3-2*q0),z=1.2-.18*q,b=.5/z,cy=Math.min(.56-.06*q,1-b);return [(x-.5)*z*1080+540,((y-cy)*z+.5)*1920]};
-const Links=({s,a})=>{const t=useT(),[zx,zy]=onM1(t,.64,.72),N=[[.39,.42,a[0]],[.60,.44,a[1]],[.17,.37,a[1]+.2],[.23,.66,a[1]+.3],[.85,.44,a[1]+.4]],H=[[.07,.93],[.07,.20],[.5,.075],[.93,.20],[.93,.93]].map(([x,y])=>onM1(t,x,y).join(' ')).join('L'),g={fill:'none',strokeLinecap:'round',strokeLinejoin:'round'},q=lerp(t,s,s+.9,0,1);
+const M1=cutOf('family','m1').d+.07,camOn=(M)=>(t,x,y)=>{const q0=Math.min(1,Math.max(0,t/M)),q=q0*q0*(3-2*q0),z=1.2-.18*q,b=.5/z,cy=Math.min(.56-.06*q,1-b);return [(x-.5)*z*1080+540,((y-cy)*z+.5)*1920]};
+export const Links=({s,a,m1=M1})=>{const onM1=camOn(m1),t=useT(),[zx,zy]=onM1(t,.64,.72),N=[[.39,.42,a[0]],[.60,.44,a[1]],[.17,.37,a[1]+.2],[.23,.66,a[1]+.3],[.85,.44,a[1]+.4]],H=[[.07,.93],[.07,.20],[.5,.075],[.93,.20],[.93,.93]].map(([x,y])=>onM1(t,x,y).join(' ')).join('L'),g={fill:'none',strokeLinecap:'round',strokeLinejoin:'round'},q=lerp(t,s,s+.9,0,1);
  return <svg width="1080" height="1920" style={{position:'absolute'}}>{[[26,'#7ae3b633'],[12,'#7ae3b688'],[4,'#eafff5']].map(([w,c])=><g key={w} stroke={c} strokeWidth={w} {...g}>{t>=s?<path d={'M'+H} pathLength="1" strokeDasharray="1 1" strokeDashoffset={1-q}/>:null}
   {N.map(([x,y,b],n)=>{if(t<b)return null;const [px,py]=onM1(t,x,y),p=lerp(t,b,b+.3,0,1);return <g key={n}><path d={`M${zx} ${zy}Q${n===2?px-20:(zx+px)/2+(n%2?40:-40)} ${Math.min(zy,py)+Math.abs(zy-py)*.35} ${px} ${py}`} pathLength="1" strokeDasharray="1 1" strokeDashoffset={1-p}/>{p>=1?<circle cx={px} cy={py} r={20+4*Math.sin(t*9+n)}/>:null}</g>})}</g>)}</svg>};
 

@@ -1,6 +1,7 @@
 """المونتاج: كل لقطة وبتبدأ مع أنهي كلمة. بيقرا src/vo.json ويكتب src/cuts.json (للكاميرا) وsrc/edit.json (للفيلم)."""
 import json,os,re
-R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src');V={l['id']:l for l in json.load(open(R+'/vo.json'))}
+EP=os.environ.get('EP','')
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src',EP);V={l['id']:l for l in json.load(open(R+'/vo.json'))}
 TAIL={'cta':.25,'outro':1.0,'father':.15,'family':1.15};GAP=.14
 n_=lambda w:re.sub('[^\u0621-\u064A]','',w)
 def T(sc,a):
@@ -22,12 +23,14 @@ E={
 'family':[(0,'m1',S('family_z',(.5,.56,1.2),(.5,.5,1.02),ease='io',k=.06,open=1)),(('وحتى',0,-.05),'m2',S('gran_phone',(.5,.45,1.05),(.5,.4,1.3)))],
 'cta':[(0,'z1',S('dad_happy2',(.5,.45,1.05),(.5,.4,1.25))),(('زاد',0,-.08),'z2',S('n_end',(.5,.5,1.0),(.5,.5,1.05),ease='lin',k=.1,open=1))],
 'outro':[(0,'o1',S('n_happy',(.5,.55,1.3),(.5,.5,1.05),ease='out',open=1,k=.03)),(('والحلقة',0,-.05),'n1',S('rice_home',(.5,.7,1.7),(.5,.62,1.35),ease='io')),(('وأم',0,-.05),'n2',S('mom_load',(.6,.45,1.25),(.6,.38,1.7),pan=[.02,0]))]}
+if EP:E,TAIL,X=__import__('edit_'+EP).table(S,A)
 C,D={},{}
 for sc,L in E.items():
     end=V[sc]['dur']+TAIL.get(sc,GAP);t=[T(sc,a) for a,_,_ in L]+[end];assert t==sorted(t),(sc,t)
     D[sc]=[dict(id=k,s=round(t[n],3),d=round(t[n+1]-t[n],3)) for n,(_,k,_) in enumerate(L)]
     for n,(_,k,sp) in enumerate(L):
         if sp:C[k]=dict(sp,dur=round(t[n+1]-t[n]+.07,3))
-C['h5']=S('dad_wallet',(.5,.17,3.0),(.5,.17,3.35),pan=[.01,0],ease='lin',bw=.55,dur=2.0)
+if EP:C.update(X)
+else:C['h5']=S('dad_wallet',(.5,.17,3.0),(.5,.17,3.35),pan=[.01,0],ease='lin',bw=.55,dur=2.0)
 json.dump(C,open(R+'/cuts.json','w'),indent=1);json.dump(dict(gap=GAP,tail=TAIL,cuts=D),open(R+'/edit.json','w'),indent=1)
 for k,v in D.items():print(k,' '.join(f"{x['id'] or '—'}:{x['d']}" for x in v))

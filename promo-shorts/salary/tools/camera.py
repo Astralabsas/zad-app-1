@@ -43,6 +43,6 @@ def job(a):
     try:(still if 'src' in c else clip)(c,o);open(S,'w').write(sig);return k,'ok'
     except Exception as e:return k,'x '+repr(e)[:200]
 if __name__=='__main__':
-    C=json.load(open(os.path.join(R,'src','cuts.json')));w=sys.argv[2:];os.makedirs(P('c'),exist_ok=True)
+    C=json.load(open(os.path.join(R,'src',os.environ.get('EP',''),'cuts.json')));w=sys.argv[2:];os.makedirs(P('c'),exist_ok=True)
     with mp.get_context('fork').Pool(3) as pool:
         for r in pool.imap_unordered(job,[(k,c) for k,c in C.items() if not w or k in w]):print(*r,flush=True)
