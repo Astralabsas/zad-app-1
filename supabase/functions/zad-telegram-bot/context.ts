@@ -113,7 +113,7 @@ export function receiptWallet(paymentMethod: unknown): "cash" | "card" | "bank" 
 
 const WALLET_LABEL: Record<string, string> = { cash: "كاش", card: "بطاقة", bank: "محفظة/تحويل بنكي" };
 
-export function confirmSpendMessage(intent: SpendIntent, currency: string, wallet?: string | null): string {
+export function confirmSpendMessage(intent: SpendIntent, currency: string, wallet?: string | null, more: readonly string[] = []): string {
   const verb = intent.kind === "income" ? "دخل" : "مصروف";
   const paid = wallet ? WALLET_LABEL[wallet] : undefined;
   return [
@@ -123,6 +123,7 @@ export function confirmSpendMessage(intent: SpendIntent, currency: string, walle
     `الوصف: ${isolate(sanitizeName(intent.title))}`,
     `الفئة: ${isolate(sanitizeName(intent.category))}`,
     ...(paid ? [`اتدفعت: ${paid} (من البون)`] : []),
+    ...more,
     "",
     "اضغط تأكيد عشان أكتبها.",
   ].join("\n");

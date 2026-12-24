@@ -82,7 +82,7 @@ import {
   parseProactiveReplyCallback, PROACTIVE_MORE_PROMPT, PROACTIVE_OK_TURN,
   reasonForCode, parseDismissCallback, appLinkRedirect, appCommandButtons, type AppCommandInput, bankFixRow, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, sheinLinkButtons, amazonOpenUrl, amazonAppRedirect, sheinOpenUrl, sheinAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
   formatBalanceMessage, type BudgetStateRow, formatTransactionsMessage, formatInsightTitle,
-  confirmSpendKeyboard, parseSpendCallback, pendingQuestionAnswered, refusedSpendReply,
+  confirmSpendKeyboard, parseSpendCallback, pendingQuestionAnswered, pendingSpendInput, refusedSpendReply, spendCardExtras,
   transactionProposalKeyboard, parseTransactionProposalCallback,
   duplicateProposalKeyboard, duplicateProposalMessage,
   notificationReviewMessage,
@@ -1117,7 +1117,10 @@ async function agentTurn(
  */
 /** دمج مع صف البنك (zad-brain bankTwin.ts): سطر يقول إن مفيش صف تاني. */
 function bankTwinNote(summary: string | undefined): string {
-  return String(summary ?? "").includes("نفس حركة البنك") ? "\nدي نفس حركة البنك اللي وصلت قبلها — سمّيتها بدل ما تتحسب مرتين." : "";
+  const [first, ...more] = String(summary ?? "").split("\n");
+  return (first.includes("نفس حركة البنك") ? "\nدي نفس حركة البنك اللي وصلت قبلها — سمّيتها بدل ما تتحسب مرتين." : "") +
+    // اللي حصل غير الفلوس («كونكور» عند ماما بقى ٣٤ قرص)، زي ما العقل قاله.
+    more.map((line) => `\n${line}`).join("");
 }
 
 async function agentConfirm(userId: string, tool: string, input: Record<string, unknown>): Promise<{ ok: boolean; summary?: string }> {
@@ -1838,6 +1841,7 @@ async function agentTurnReply(
         category,
         confidence: null,
         purchase_lines: boughtLines,
+        input: proposal.input,
       }).select("id").single();
       if (error || !pending) {
         console.error("pending write insert failed:", error);
@@ -1846,7 +1850,8 @@ async function agentTurnReply(
       }
       const spendId = (pending as { id: string }).id;
       confirm = {
-        text: confirmSpendMessage({ is_spend: true, kind, amount, title, category, confidence: 1 }, cur),
+        text: confirmSpendMessage({ is_spend: true, kind, amount, title, category, confidence: 1 }, cur, null,
+          spendCardExtras(proposal.input).map((line) => isolate(sanitizeName(line)))),
         keyboard: confirmSpendKeyboard(spendId),
         spendId,
       };
@@ -1921,7 +1926,7 @@ async function handleSpendCallbackText(
   isAffirm: boolean
 ): Promise<boolean> {
   const { data: rows } = await sb.from("telegram_pending_writes")
-    .select("id,txn_kind,amount,title,category,status,expires_at,wallet,merchant_name,source_type,purchase_lines")
+    .select("id,txn_kind,amount,title,category,status,expires_at,wallet,merchant_name,source_type,purchase_lines,input")
     .eq("user_id", userId)
     .eq("status", "pending")
     .order("created_at", { ascending: false })
@@ -1930,7 +1935,7 @@ async function handleSpendCallbackText(
     id: string; txn_kind: string; amount: number; title: string;
     category: string | null; status: string; expires_at: string;
     wallet: string | null; merchant_name: string | null; source_type: string | null;
-    purchase_lines: unknown;
+    purchase_lines: unknown; input: Record<string, unknown> | null;
   }[] | null)?.[0];
   if (!row) return false;
 
@@ -1961,18 +1966,8 @@ async function handleSpendCallbackText(
     return true;
   }
 
-  const confirmed = await agentConfirm(userId, "log_transaction", {
-    amount: row.amount,
-    title: row.title,
-    category: row.category ?? undefined,
-    txn_kind: row.txn_kind,
-    // «أيوه» بالكتابة زي زرار التأكيد: اللي البون قاله. كانت card ثابتة هنا، فبون اتدفع كاش
-    // واتأكد بالكتابة كان بيتسجل فيزا.
-    wallet: row.wallet ?? "card",
-    merchant_name: row.merchant_name ?? undefined,
-    source_type: row.source_type ?? undefined,
-    lines: Array.isArray(row.purchase_lines) ? row.purchase_lines : undefined,
-  });
+  // «أيوه» بالكتابة زي زرار التأكيد بالظبط.
+  const confirmed = await agentConfirm(userId, "log_transaction", pendingSpendInput(row));
   if (!confirmed.ok) {
     console.error("telegram text confirmation via zad-brain refused:", String(confirmed.summary ?? "").slice(0, 200));
     await sb.from("telegram_pending_writes").update({ status: "pending" }).eq("id", row.id);
@@ -3270,7 +3265,7 @@ bot.on("callback_query:data", async (ctx) => {
   const spend = parseSpendCallback(data);
   if (spend) {
     const { data: pendingRow } = await sb.from("telegram_pending_writes")
-      .select("id,user_id,txn_kind,amount,title,category,status,expires_at,wallet,merchant_name,source_type,purchase_lines")
+      .select("id,user_id,txn_kind,amount,title,category,status,expires_at,wallet,merchant_name,source_type,purchase_lines,input")
       .eq("id", spend.pendingId)
       // إعادة التحقق: الـ chat اللي بيأكد لازم يكون لسه مربوط بنفس اليوزر صاحب الطلب.
       .eq("user_id", userId)
@@ -3280,6 +3275,7 @@ bot.on("callback_query:data", async (ctx) => {
       id: string; txn_kind: string; amount: number; title: string;
       category: string | null; status: string; expires_at: string; wallet: string | null;
       merchant_name: string | null; source_type: string | null; purchase_lines: unknown;
+      input: Record<string, unknown> | null;
     } | null;
 
     if (!row) {
@@ -3314,16 +3310,7 @@ bot.on("callback_query:data", async (ctx) => {
     }
 
     const confirmed = await agentConfirm(userId, "log_transaction", {
-      amount: row.amount,
-      title: row.title,
-      category: row.category ?? undefined,
-      txn_kind: row.txn_kind,
-      // اللي البون قاله (receiptWallet)؛ نص أو صوت أو بون ماقالش = card زي الأول.
-      wallet: row.wallet ?? "card",
-      merchant_name: row.merchant_name ?? undefined,
-      source_type: row.source_type ?? undefined,
-      // أصناف «اشتريت لبن وعيش بـ٤٠» (٣.٦ د): log_transaction بيبعتهم مع الفلوس لباب الشرا.
-      lines: Array.isArray(row.purchase_lines) ? row.purchase_lines : undefined,
+      ...pendingSpendInput(row),
       // «➕ دي عملية تانية» تحت سؤال التكرار: الجواب من العميل نفسه.
       ...(spend.action === "again" ? { allow_duplicate: true } : {}),
     });
