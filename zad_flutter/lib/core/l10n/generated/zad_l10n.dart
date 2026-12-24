@@ -467,7 +467,7 @@ abstract class ZadL10n {
   /// No description provided for @paywallBasicPerkAttempts.
   ///
   /// In ar, this message translates to:
-  /// **'300 محاولة في الشهر (حوالي 10 في اليوم)'**
+  /// **'3000 محاولة في الشهر (حوالي 100 في اليوم)'**
   String get paywallBasicPerkAttempts;
 
   /// No description provided for @paywallBasicPerkPriority.
@@ -503,7 +503,7 @@ abstract class ZadL10n {
   /// No description provided for @paywallPlusPerkAttempts.
   ///
   /// In ar, this message translates to:
-  /// **'1000 محاولة في الشهر (حوالي 33 في اليوم)'**
+  /// **'6000 محاولة في الشهر (حوالي 200 في اليوم)'**
   String get paywallPlusPerkAttempts;
 
   /// No description provided for @paywallPlusPerkDaily.
@@ -527,7 +527,7 @@ abstract class ZadL10n {
   /// No description provided for @paywallFamilyPerkAttempts.
   ///
   /// In ar, this message translates to:
-  /// **'2500 محاولة في الشهر (حوالي 83 في اليوم)'**
+  /// **'9000 محاولة في الشهر (حوالي 300 في اليوم)'**
   String get paywallFamilyPerkAttempts;
 
   /// No description provided for @paywallFamilyPerkHeavy.
@@ -617,7 +617,7 @@ abstract class ZadL10n {
   /// No description provided for @paywallFreeTerms.
   ///
   /// In ar, this message translates to:
-  /// **'كل ساعتين: ٢٠ رسالة و٣ أسئلة صوتية وصورتين، وتسجيل المصاريف مجاني دايماً. التحليل العميق بـ٣ رسايل.'**
+  /// **'كل يوم: ٣٠ رسالة، وكل ساعتين: ٣ أسئلة صوتية وصورتين، وتسجيل المصاريف مجاني دايماً. التحليل العميق بـ٣ رسايل.'**
   String get paywallFreeTerms;
 
   /// No description provided for @paywallFromPlay.

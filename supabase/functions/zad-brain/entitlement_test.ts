@@ -106,13 +106,13 @@ Deno.test("رسالة القفل بتفرق بين مش-مشمول وخلص-رص
   const exhausted = lockedReply({ allowed: false, reason: "quota_exhausted", tier: "plus", cycle_reset_at: "2026-09-16T00:00:00Z" });
   assertEquals(exhausted.includes("خلصت محاولات باقتك"), true);
 
-  // A free row that reaches quota_exhausted (an older server) still reads as the two-hour refill.
+  // A free row that reaches quota_exhausted (an older server) still reads as the daily refill.
   const freeExhausted = lockedReply(
     { allowed: false, reason: "quota_exhausted", tier: "free", cycle_reset_at: "2026-10-12T15:30:00Z" },
     "Africa/Cairo",
   );
   assertEquals(freeExhausted.includes("الشهر"), false);
-  assertEquals(freeExhausted.includes("كل ساعتين"), true);
+  assertEquals(freeExhausted.includes("كل يوم"), true);
 
   const needsAds = lockedReply({
     allowed: false,
@@ -125,8 +125,8 @@ Deno.test("رسالة القفل بتفرق بين مش-مشمول وخلص-رص
   // What it costs, what is left, and when the free balance comes back — on the customer's clock.
   assertEquals(needsAds.includes("محتاج ٣ محاولات وفاضل معاك محاولة واحدة"), true);
   assertEquals(needsAds.includes("بيتجدد لوحده الساعة ٦:٣٠"), true);
-  assertEquals(needsAds.includes("(كل ساعتين)"), true);
-  // The free plan refills every two hours (20261110210000): never «٥ محاولات», never «الشهر ده».
+  assertEquals(needsAds.includes("(كل يوم)"), true);
+  // The free plan refills every day (20261234010000): never «٥ محاولات», never «الشهر ده».
   assertEquals(needsAds.includes("٥ محاولات"), false);
   assertEquals(needsAds.includes("الشهر"), false);
   assertEquals(needsAds.includes("إعلان قصير"), true);
@@ -162,6 +162,15 @@ Deno.test("both quota gates skip the test accounts — the eval was measuring th
   const w4 = src.indexOf("openDailyCapCharge(sb, userId");
   const guard = src.lastIndexOf("if (!isPaidSubscriber && !quotaExempt(", w4);
   assertEquals(guard > 0 && w4 - guard < 1200, true, "the W4 cap's own if carries the exemption");
+});
+
+Deno.test("no cap refuses what the system answers without the model: logging an expense stays free", async () => {
+  const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  const cap = src.indexOf("openDailyCapCharge(sb, userId");
+  for (const free of ["handleFactAnswer(sb, userId, message)", "answerFastPath(sb, userId, fast", "answerAsk(ask, facts)"]) {
+    const at = src.indexOf(free);
+    assertEquals(at > 0 && at < cap, true, `${free} runs before the daily cap`);
+  }
 });
 
 Deno.test("6.2 ZAD_SSV_ONLY_ADS مقفول: مفيش تغيير في النص ولا في القرار", () => {

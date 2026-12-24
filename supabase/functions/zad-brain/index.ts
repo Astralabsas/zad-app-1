@@ -2711,55 +2711,9 @@ async function handleAgentTurnInLane(
   const declaredSource = body.source === "telegram" ? "telegram" as const : "app_chat" as const;
   const lockedLanguage = normalizeLockedLanguage(body.language);
 
-  // المشتركون في باقات مدفوعة (starter, plus, pro) معفيين من السقف اليومي المجاني —
-  // الباقة اتقرت مرة واحدة في handleAgentTurn.
-  // W4 — بوابة السقف اليومي لمستخدمي الباقة المجانية فقط.
-  //
-  // brain_session_expires_at اتشال من هنا. كان إعلان واحد بيفتح **١٢ ساعة استخدام
-  // غير محدود** — تكلفة نداءات مفتوحة مقابل انطباع واحد. وchat_left، اللي المفروض
-  // هو العدّاد، ماكانش بيتقرا في أي مكان في السيرفر: بيتكتب في المنحة وبيتعرض في
-  // أندرويد وبس. فالرصيد كان اسمه موجود ومعناه مش شغال.
-  //
-  // دلوقتي: بعد ما الكوتة المجانية تخلص، كل نداء بيستهلك رصيد إعلان واحد. الاستهلاك
-  // عبر RPC ذرّية لأن قراءة-ثم-كتابة من هنا بتسمح لنداءين متوازيين ياخدوا نفس
-  // الرصيد الأخير.
-  //
-  // حساب الفحص وحساب الطفل بتاع التقييم برّه السقف ده زي ما هم برّه zad_entitlement_consume (#٣٣٥):
-  // التقييم بينادي اللفة كمجاني، فمن ٢٩/١٠ كان بيقف بعد ٦ لفات (٢٠٠ ألف توكن) على chat_left = صفر،
-  // و~٧٠ حالة في الليلة رجعت الرد ده بدل ما تتقاس. سقفهم zad_test_turn_take وحارة eval.
-  // «جرّب تاني» لنفس الرسالة بيبعت نفس request_id، فمابيتخصمش تاني (zad_charge_once).
-  const chargeKey = await chatRequestKey(body.request_id, message || "receipt_bundle");
-  if (!isPaidSubscriber && !quotaExempt(userId, [ACCEPTANCE_USER_ID, Deno.env.get("ZAD_EVAL_CHILD_USER_ID")])) {
-    const today = new Date().toISOString().slice(0, 10);
-    const { data: usageRow } = await sb.from("agent_usage")
-      .select("request_count,input_tokens,output_tokens")
-      .eq("user_id", userId).eq("usage_date", today).maybeSingle();
-    const overFreeQuota = usageRow && (usageRow.request_count >= DAILY_REQUEST_CAP ||
-      (usageRow.input_tokens + usageRow.output_tokens) >= DAILY_TOKEN_CAP);
-    if (overFreeQuota) {
-      // خصم واحد للرسالة (gate.ts): الروتينية من هنا، وغيرها من البوابة التجارية تحت.
-      if (!await openDailyCapCharge(sb, userId, message, String(body.tz ?? "UTC"), charge, chargeKey)) {
-        const ad = await adInvitationFor(sb, userId, message, body.language);
-        const adReply = "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.";
-        return new Response(JSON.stringify({
-          ok: true,
-          // 6.2 (ZAD_SSV_ONLY_ADS): ad = بادج «إعلان» أول النص؛ طفل/رعاية = حد من غير دعوة إعلان ومن غير needs_ad_credit.
-          reply: !ad
-            ? `خلص رصيدي المجاني لليوم. ${adReply}`
-            : ad.show
-            ? `${ad.badge} — خلص رصيدي المجاني لليوم. ${adReply}`
-            : "خلص رصيدي المجاني لليوم. هيتجدد لوحده بكرة، والاشتراك بيفتح زاد من غير الحد ده.",
-          executed: [], proposals: [], tool_attempted: false, rate_limited: true,
-          // الكلاينت بيقرا ده عشان يفتح شاشة الإعلانات بدل ما يعرض نص وبس.
-          ...(ad && !ad.show ? {} : { needs_ad_credit: true }),
-        }), { headers: CORS_HEADERS });
-      }
-    }
-  }
-
   // ── The deterministic layer (gaps item 4) ────────────────────────────────────
-  // Placed after the daily cap and before buildSnapshot/callModel on purpose: a message
-  // this can answer should cost neither a snapshot nor a model request. On 2026-08-15,
+  // Placed before the daily cap, buildSnapshot and callModel on purpose: a message this can
+  // answer costs no model request, so no cap may refuse it (logging an expense is always free). On 2026-08-15,
   // 14 of 14 brain failures were quota; the cheapest request is the one never sent.
   //
   // parseFastPath under-matches by design — see fastPath.ts. Anything it returns null for
@@ -2855,6 +2809,52 @@ async function handleAgentTurnInLane(
       }
     } catch (e) {
       console.error("system answer failed:", (e as Error)?.message ?? "failed");
+    }
+  }
+
+  // المشتركون في باقات مدفوعة (starter, plus, pro) معفيين من السقف اليومي المجاني —
+  // الباقة اتقرت مرة واحدة في handleAgentTurn.
+  // W4 — بوابة السقف اليومي لمستخدمي الباقة المجانية فقط.
+  //
+  // brain_session_expires_at اتشال من هنا. كان إعلان واحد بيفتح **١٢ ساعة استخدام
+  // غير محدود** — تكلفة نداءات مفتوحة مقابل انطباع واحد. وchat_left، اللي المفروض
+  // هو العدّاد، ماكانش بيتقرا في أي مكان في السيرفر: بيتكتب في المنحة وبيتعرض في
+  // أندرويد وبس. فالرصيد كان اسمه موجود ومعناه مش شغال.
+  //
+  // دلوقتي: بعد ما الكوتة المجانية تخلص، كل نداء بيستهلك رصيد إعلان واحد. الاستهلاك
+  // عبر RPC ذرّية لأن قراءة-ثم-كتابة من هنا بتسمح لنداءين متوازيين ياخدوا نفس
+  // الرصيد الأخير.
+  //
+  // حساب الفحص وحساب الطفل بتاع التقييم برّه السقف ده زي ما هم برّه zad_entitlement_consume (#٣٣٥):
+  // التقييم بينادي اللفة كمجاني، فمن ٢٩/١٠ كان بيقف بعد ٦ لفات (٢٠٠ ألف توكن) على chat_left = صفر،
+  // و~٧٠ حالة في الليلة رجعت الرد ده بدل ما تتقاس. سقفهم zad_test_turn_take وحارة eval.
+  // «جرّب تاني» لنفس الرسالة بيبعت نفس request_id، فمابيتخصمش تاني (zad_charge_once).
+  const chargeKey = await chatRequestKey(body.request_id, message || "receipt_bundle");
+  if (!isPaidSubscriber && !quotaExempt(userId, [ACCEPTANCE_USER_ID, Deno.env.get("ZAD_EVAL_CHILD_USER_ID")])) {
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: usageRow } = await sb.from("agent_usage")
+      .select("request_count,input_tokens,output_tokens")
+      .eq("user_id", userId).eq("usage_date", today).maybeSingle();
+    const overFreeQuota = usageRow && (usageRow.request_count >= DAILY_REQUEST_CAP ||
+      (usageRow.input_tokens + usageRow.output_tokens) >= DAILY_TOKEN_CAP);
+    if (overFreeQuota) {
+      // خصم واحد للرسالة (gate.ts): الروتينية من هنا، وغيرها من البوابة التجارية تحت.
+      if (!await openDailyCapCharge(sb, userId, message, String(body.tz ?? "UTC"), charge, chargeKey)) {
+        const ad = await adInvitationFor(sb, userId, message, body.language);
+        const adReply = "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.";
+        return new Response(JSON.stringify({
+          ok: true,
+          // 6.2 (ZAD_SSV_ONLY_ADS): ad = بادج «إعلان» أول النص؛ طفل/رعاية = حد من غير دعوة إعلان ومن غير needs_ad_credit.
+          reply: !ad
+            ? `خلص رصيدي المجاني لليوم. ${adReply}`
+            : ad.show
+            ? `${ad.badge} — خلص رصيدي المجاني لليوم. ${adReply}`
+            : "خلص رصيدي المجاني لليوم. هيتجدد لوحده بكرة، والاشتراك بيفتح زاد من غير الحد ده.",
+          executed: [], proposals: [], tool_attempted: false, rate_limited: true,
+          // الكلاينت بيقرا ده عشان يفتح شاشة الإعلانات بدل ما يعرض نص وبس.
+          ...(ad && !ad.show ? {} : { needs_ad_credit: true }),
+        }), { headers: CORS_HEADERS });
+      }
     }
   }
 
