@@ -16,6 +16,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/maintenance/presentation/maintenance_screen.dart';
 import 'package:zad/features/maintenance/presentation/trusted_technicians_sheet.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 
 import '../support/quiet_household.dart';
@@ -128,6 +129,7 @@ void main() {
           ...quietOrbOverrides,
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           supabaseClientProvider.overrideWithValue(client),
+          adsAllowedProvider.overrideWithValue(false),
         ],
         child: MaterialApp(
           theme: ZadTheme.light(),
