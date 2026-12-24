@@ -14,12 +14,15 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/obligations/application/obligations_controller.dart';
 import 'package:zad/features/obligations/domain/obligation.dart';
 import 'package:zad/features/subscriptions/presentation/subscriptions_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/subscriptions/data/subscriptions_repository.dart';
 import 'package:zad/shared/subscriptions/domain/renewal.dart';
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 
+import '../../support/ad_slot.dart';
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
 
@@ -115,6 +118,7 @@ void main() {
     WidgetTester tester,
     List<Subscription> items, {
     List<Obligation> obligations = const <Obligation>[],
+    bool ads = false,
   }) async {
     subs = _Subs(items);
     // The world is a screenful of scene before its first row: a phone-sized
@@ -130,6 +134,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(ads),
           subscriptionsControllerProvider.overrideWith(() => subs),
           obligationsControllerProvider.overrideWith(
             () => obligationsFake = _Obligations(obligations),
@@ -186,6 +191,28 @@ void main() {
       find.text('اضغط «إضافة» وزاد يحسب لك التجديد الجاي.'),
       findsOneWidget,
     );
+  });
+
+  for (final allowed in <bool>[true, false]) {
+    testWidgets('one ad slot under the rows (ads: $allowed)', (tester) async {
+      tester.view
+        ..physicalSize = const Size(430, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pump(tester, <Subscription>[_sub('a', 'Netflix')], ads: allowed);
+      await tester.pumpAndSettle();
+      expectOneAdSlot(allowed: allowed);
+    });
+  }
+
+  testWidgets('no ad under the empty state', (tester) async {
+    tester.view
+      ..physicalSize = const Size(430, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester, <Subscription>[], ads: true);
+    await tester.pumpAndSettle();
+    expect(find.byType(ZadInlineAd), findsNothing);
   });
 
   testWidgets('a bill and a plan saved as obligations sit in their tabs', (

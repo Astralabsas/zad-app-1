@@ -12,9 +12,12 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/appointments/data/appointments_repository.dart';
 import 'package:zad/features/appointments/domain/appointments.dart';
 import 'package:zad/features/appointments/presentation/appointments_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 
+import '../../support/ad_slot.dart';
 import '../../support/quiet_household.dart';
 
 class _Repo implements AppointmentsRepository {
@@ -34,7 +37,11 @@ void main() {
     await initializeDateFormatting('ar');
   });
 
-  Future<void> open(WidgetTester tester, List<Appointment> items) async {
+  Future<void> open(
+    WidgetTester tester,
+    List<Appointment> items, {
+    bool ads = false,
+  }) async {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.implicitView!
           ..physicalSize = const Size(800, 2800)
@@ -58,6 +65,7 @@ void main() {
         overrides: [
           ...quietHouseholdOverrides,
           kidsModeActiveProvider.overrideWithValue(false),
+          adsAllowedProvider.overrideWithValue(ads),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           appointmentsRepositoryProvider.overrideWithValue(_Repo(items)),
           nowProvider.overrideWithValue(() => now),
@@ -101,5 +109,30 @@ void main() {
     await open(tester, const <Appointment>[]);
     expect(find.text('مفيش مواعيد جاية'), findsWidgets);
     expect(find.byKey(const ValueKey<String>('page-add')), findsOneWidget);
+  });
+
+  for (final allowed in <bool>[true, false]) {
+    testWidgets('one ad slot under the list (ads: $allowed)', (tester) async {
+      await open(tester, <Appointment>[
+        (
+          id: 'a1',
+          title: 'دكتور الأسنان',
+          kind: 'medical',
+          startsAt: DateTime.utc(2026, 11, 20, 10),
+          startsAtRaw: '2026-11-20T10:00:00Z',
+          placeLabel: null,
+          recurrence: 'once',
+          status: 'upcoming',
+          forPerson: null,
+          familyMemberId: null,
+        ),
+      ], ads: allowed);
+      expectOneAdSlot(allowed: allowed);
+    });
+  }
+
+  testWidgets('no ad under the empty state', (tester) async {
+    await open(tester, const <Appointment>[], ads: true);
+    expect(find.byType(ZadInlineAd), findsNothing);
   });
 }

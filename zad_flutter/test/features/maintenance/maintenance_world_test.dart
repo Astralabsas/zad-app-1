@@ -10,7 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/maintenance/presentation/maintenance_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 
+import '../../support/ad_slot.dart';
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
 
@@ -47,8 +50,9 @@ Widget _app(
   VoidCallback? onTechnicians,
   void Function(String)? onServiced,
   void Function(String)? onDelete,
+  bool ads = false,
 }) => ProviderScope(
-  overrides: quietOrbOverrides,
+  overrides: [...quietOrbOverrides, adsAllowedProvider.overrideWithValue(ads)],
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: ZadTheme.light(),
@@ -128,6 +132,20 @@ void main() {
     expect(find.text('لسه مفيش أجهزة متسجلة'), findsOneWidget);
     await tester.tap(find.byTooltip('إضافة جهاز'));
     expect(added, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final allowed in <bool>[true, false]) {
+    testWidgets('one ad slot under the list (ads: $allowed)', (tester) async {
+      await _open(tester, _app(_rows, ads: allowed));
+      expectOneAdSlot(allowed: allowed);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('no ad under the empty state', (tester) async {
+    await _open(tester, _app(const <Map<String, dynamic>>[], ads: true));
+    expect(find.byType(ZadInlineAd), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

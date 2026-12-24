@@ -28,6 +28,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/maintenance/presentation/cars_card.dart';
 import 'package:zad/features/maintenance/presentation/maintenance_scene.dart';
 import 'package:zad/features/maintenance/presentation/trusted_technicians_sheet.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/brain/domain/guard_reason_label.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
@@ -515,6 +516,8 @@ class MaintenanceWorld extends StatelessWidget {
                     onTap: onTechnicians,
                   ),
                 ),
+                if (!loading && (sorted.isNotEmpty || carCount > 0))
+                  const ZadPageEndAd(),
               ],
             ),
           ),

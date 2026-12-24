@@ -28,6 +28,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/subscriptions/presentation/subscriptions_world_scene.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/destinations.dart';
@@ -426,6 +427,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
         ZadSlots.obligationsSection(),
       ] else if (filtered.isNotEmpty && obligationKinds != null)
         ZadSlots.obligationRows(kinds: obligationKinds, title: l.subsFixed),
+      if (filtered.isNotEmpty) const ZadPageEndAd(),
     ];
 
     final screen = widget.embedded
