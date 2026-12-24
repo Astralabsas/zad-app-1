@@ -72,6 +72,7 @@ import { runoutById } from "../_shared/pantryRunout.ts";
 import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
 import { factCycleMap, type FactCycleRow } from "../zad-brain/factCycles.ts";
 import { cashLeftNote } from "../zad-brain/cashLeft.ts";
+import { answerAsk, moneySnap } from "../zad-brain/systemAnswers.ts";
 import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
 import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, adminRoute, type AdminUpdate, replyPrompt, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
 import { loadAffinity, AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
@@ -81,7 +82,7 @@ import {
   proactiveDismissKeyboard, parseProactiveDismissCallback, proactiveDismissReply,
   parseProactiveReplyCallback, PROACTIVE_MORE_PROMPT, PROACTIVE_OK_TURN,
   reasonForCode, parseDismissCallback, appLinkRedirect, appCommandButtons, type AppCommandInput, bankFixRow, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, sheinLinkButtons, amazonOpenUrl, amazonAppRedirect, sheinOpenUrl, sheinAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
-  formatBalanceMessage, type BudgetStateRow, formatTransactionsMessage, formatInsightTitle,
+  formatTransactionsMessage, formatInsightTitle,
   confirmSpendKeyboard, parseSpendCallback, pendingQuestionAnswered, pendingSpendInput, refusedSpendReply, spendCardExtras,
   transactionProposalKeyboard, parseTransactionProposalCallback,
   duplicateProposalKeyboard, duplicateProposalMessage,
@@ -3141,13 +3142,10 @@ bot.on("callback_query:data", async (ctx) => {
     // monthly_limit (AGENT_GAP_ANALYSIS.md §6) — so it told those customers their budget
     // was 0. Both behaviours are gone: one query, one formula, salary-cycle aware.
     const { data: state, error } = await sb.rpc("zad_budget_state", { p_user: userId });
-    if (error || !state) {
-      console.error(`[zad-telegram-bot] /balance zad_budget_state FAILED: ${String(error?.message ?? error)}`);
-      await ctx.reply("مقدرتش أحسب الرصيد دلوقتي — جرب تاني بعد شوية.");
-      return;
-    }
-    const { data: user } = await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle();
-    await ctx.reply(formatBalanceMessage(state as BudgetStateRow, (user as any)?.currency ?? ""));
+    // The same words the chat answers «فاضل كام» with.
+    const reply = state ? answerAsk({ kind: "money_left" }, { snap: moneySnap(state as Record<string, unknown>) }) : null;
+    if (!reply) console.error(`[zad-telegram-bot] /balance zad_budget_state FAILED: ${String(error?.message ?? error)}`);
+    await ctx.reply(reply ?? "مقدرتش أحسب الرصيد دلوقتي — جرب تاني بعد شوية.");
     return;
   }
 

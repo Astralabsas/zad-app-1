@@ -138,11 +138,11 @@ import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
-import { chooseCategory, clockReminderAt, type FastIntent, formatBalanceReply, onePantryRow, parseFastPath } from "./fastPath.ts";
+import { chooseCategory, clockReminderAt, type FastIntent, oneListLine, onePantryRow, parseFastPath, saysBought } from "./fastPath.ts";
 import { recordUsage } from "../_shared/usageLedger.ts";
 import {
-  addDays, answerAsk, type Ask, type AskFacts, COMPARED_ASKS, cycleWindow, foldSpend, LEDGER_ASKS, MONEY_ASKS, parseAsk, periodRange,
-  type AskSpendRow, sameDaysBefore, TALK_ASKS,
+  addDays, answerAsk, type Ask, type AskFacts, type AskSpendRow, BUDGET_ASKS, COMPARED_ASKS, cycleWindow, foldSpend, leftAfter, LEDGER_ASKS,
+  MONEY_ASKS, moneySnap, parseAsk, periodRange, sameDaysBefore, TALK_ASKS,
 } from "./systemAnswers.ts";
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
@@ -2308,11 +2308,7 @@ async function answerFastPath(
       console.warn("fast path ran out refused, the model takes it:", result.slice(0, 160));
       return null;
     }
-    return {
-      reply: `تمام، سجلت إن «${row.item_name}» خلص من البيت.`,
-      proposals: [],
-      executed: [{ tool: "update_inventory_qty", ok: true, summary: result }],
-    };
+    return { reply: "تمام", proposals: [], executed: [{ tool: "update_inventory_qty", ok: true, summary: result }] };
   }
   if (intent.kind === "shopping_add") {
     // نفس add_shopping_item اللي الموديل بينادي عليها: نفس التحقق، وكتابتها من zad_commit_intent
@@ -2340,18 +2336,6 @@ async function answerFastPath(
       executed,
     };
   }
-  if (intent.kind === "balance") {
-    // Same call buildSnapshot makes — p_tz defaults inside the function, which derives the
-    // zone from the account's country. Passing one from here would be a second source of
-    // truth for the cycle edge, which is the defect 20260809120000 closed.
-    const { data: state, error } = await sb.rpc("zad_budget_state", { p_user: userId });
-    if (error || !state) {
-      console.error("fast path balance read failed:", error?.message);
-      return null;
-    }
-    return { reply: formatBalanceReply(state as Record<string, unknown>), proposals: [] };
-  }
-
   const input: Record<string, unknown> = {
     amount: intent.amount,
     txn_kind: intent.kind === "log_income" ? "income" : "expense",
@@ -2385,11 +2369,17 @@ async function answerFastPath(
       console.warn("fast path expense refused, the model takes it:", result.slice(0, 160));
       return null;
     }
-    return {
-      reply: "تمام",
-      proposals: [],
-      executed: [{ tool: "log_transaction", ok: true, summary: result, ...(recorded.length === 1 ? { undo_id: recorded[0] } : {}) }],
-    };
+    const executed = [{ tool: "log_transaction", ok: true, summary: result, ...(recorded.length === 1 ? { undo_id: recorded[0] } : {}) }];
+    const role = (snap.family as { mine?: { role?: string } } | null)?.mine?.role;
+    const line = saysBought(said.message) ? oneListLine(intent.title, snap.shopping_list_pending) : null;
+    const [state, minor, ticked] = await Promise.all([
+      sb.rpc("zad_budget_state", { p_user: userId }),
+      isMinorAccount(sb, userId, role),
+      line ? runTool(sb, userId, "complete_shopping_item", { item_name: line }, snap, freshContext(userId), { source, runId: null }) : null,
+    ]);
+    if (ticked && !isToolFailure(ticked)) executed.push({ tool: "complete_shopping_item", ok: true, summary: ticked });
+    const left = minor || state.error || !state.data ? null : leftAfter(moneySnap(state.data as Record<string, unknown>));
+    return { reply: left ? `تمام. ${left}` : "تمام", proposals: [], executed };
   }
 
   const { data: userRow } = await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle();
@@ -2657,13 +2647,28 @@ async function loadAskFacts(
     return { facts: { rate: rate && { ...rate, to } }, snapshot: null };
   }
 
-  const snapshot = await buildSnapshot(sb, userId);
-  const role = (snapshot.family as { mine?: { role?: string } } | null)?.mine?.role;
-  const facts: AskFacts = { snap: snapshot, minor: await isMinorAccount(sb, userId, role) };
-  if (facts.minor && MONEY_ASKS.has(ask.kind)) return { facts, snapshot };
+  let snapshot: Awaited<ReturnType<typeof buildSnapshot>> | null = null;
+  let snap: ReturnType<typeof moneySnap>;
+  let minor: boolean;
+  if (BUDGET_ASKS.has(ask.kind)) {
+    const [state, who, member, minorRow] = await Promise.all([
+      sb.rpc("zad_budget_state", { p_user: userId }),
+      sb.from("zad_users").select("cycle_start_day").eq("id", userId).maybeSingle(),
+      sb.from("family_members").select("role").eq("user_id", userId).eq("is_home", true).maybeSingle(),
+      isMinorAccount(sb, userId),
+    ]);
+    if (state.error || !state.data || who.error || member.error) return { facts: {}, snapshot };
+    snap = moneySnap(state.data as Record<string, unknown>, (who.data as { cycle_start_day: number | null } | null)?.cycle_start_day ?? null);
+    minor = minorRow || (member.data as { role: string | null } | null)?.role === "child";
+  } else {
+    snap = snapshot = await buildSnapshot(sb, userId);
+    minor = await isMinorAccount(sb, userId, (snapshot.family as { mine?: { role?: string } } | null)?.mine?.role);
+  }
+  const facts: AskFacts = { snap, minor };
+  if (minor && MONEY_ASKS.has(ask.kind)) return { facts, snapshot };
 
-  const { cycle_start: start, timezone: tz, days_left: daysLeft } = snapshot.cycle;
-  const today = snapshot.now_local.date;
+  const { cycle_start: start, timezone: tz, days_left: daysLeft } = snap.cycle;
+  const today = snap.now_local.date;
   const period = ask.kind === "spent_period" ? periodRange(ask.period, today, start) : null;
   const from = period?.from ?? (COMPARED_ASKS.has(ask.kind) ? sameDaysBefore(start, today).from : null);
   // Both tools only read: they use neither the run context nor the audit scope.
