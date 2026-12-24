@@ -381,7 +381,10 @@ class _PlannerState extends ConsumerState<DebtPlannerCard> {
                     ),
                   ],
                 ),
-                TextButton(
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(64, 48),
+                  ),
                   onPressed: () => unawaited(_add()),
                   child: Text(context.l10n.debtAdd),
                 ),

@@ -486,14 +486,11 @@ void main() {
 
     final rewards = find.byKey(const ValueKey<String>('rewards-card'));
     expect(rewards, findsOneWidget);
-    // The shopping section stands between them, so a finger never slips.
-    final shop = tester.getRect(
-      find.byKey(const ValueKey<String>('home-shop')),
-    );
-    expect(shop.top, greaterThan(tester.getBottomLeft(rewards).dy));
+    // The cards between them can be empty, so a finger never slips.
     expect(
-      tester.getTopLeft(find.byType(ZadNativeAd)).dy,
-      greaterThan(shop.bottom),
+      tester.getTopLeft(find.byType(ZadNativeAd)).dy -
+          tester.getBottomLeft(rewards).dy,
+      greaterThanOrEqualTo(56),
     );
   });
 

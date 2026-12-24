@@ -28,6 +28,8 @@ abstract final class ZadPalette {
 
   static const Color mustardOchre = Color(0xFFC68216);
   static const Color mustardDark = Color(0xFFA5680E);
+  // Small text on the pale container: mustardDark is under 4.5:1 there.
+  static const Color mustardInk = Color(0xFF7A4E06);
   static const Color mustardLight = Color(0xFFE9A844);
   static const Color mustardContainer = Color(0xFFFBF4E7);
 

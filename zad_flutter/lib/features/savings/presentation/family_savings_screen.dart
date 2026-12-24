@@ -140,20 +140,31 @@ class _Card extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           if (title != null || action != null) ...<Widget>[
-            Row(
-              children: <Widget>[
-                ?icon,
-                if (icon != null) const SizedBox(width: ZadSpacing.sm),
-                Expanded(
-                  child: Text(
-                    title ?? '',
-                    style: ZadType.titleMedium.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+            SizedBox(
+              width: double.infinity,
+              // Side by side, or the button under a title it would squeeze.
+              child: OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                overflowSpacing: ZadSpacing.xs,
+                children: <Widget>[
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      ?icon,
+                      if (icon != null) const SizedBox(width: ZadSpacing.sm),
+                      Flexible(
+                        child: Text(
+                          title ?? '',
+                          style: ZadType.titleMedium.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                ?action,
-              ],
+                  ?action,
+                ],
+              ),
             ),
             const SizedBox(height: ZadSpacing.md),
           ],
@@ -368,7 +379,8 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
     return _Card(
       action: family == null
           ? null
-          : TextButton(
+          : FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
               onPressed: () => unawaited(_create()),
               child: Text(context.l10n.famSavNewFund),
             ),
@@ -698,7 +710,8 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
       title: context.l10n.famSavChallengesTitle,
       action: family == null
           ? null
-          : TextButton(
+          : FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
               onPressed: () => unawaited(_create()),
               child: Text(context.l10n.famSavNewChallenge),
             ),

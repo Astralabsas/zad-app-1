@@ -3,12 +3,12 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_row.dart';
+import 'package:zad/shared/worlds/world_tone.dart';
 
 /// The row: equal shares of the width and never a sideways scroll, because a
 /// button past the edge is a button nobody finds (owner, 2026-12-24).
@@ -37,11 +37,15 @@ class ZadWorldTab extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.selected = false,
+    this.icon,
     super.key,
   });
 
   /// The picture.
-  final ZadIconArt art;
+  final ZadIconArt? art;
+
+  /// Drawn when there is no picture.
+  final IconData? icon;
 
   /// The place's colour.
   final Color color;
@@ -52,8 +56,8 @@ class ZadWorldTab extends StatelessWidget {
   /// Whether its page is the one showing.
   final bool selected;
 
-  /// Opens it.
-  final VoidCallback onTap;
+  /// Opens it; null on a page that is already there.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +82,9 @@ class ZadWorldTab extends StatelessWidget {
                 ZadWorldTile(
                   color: color,
                   size: 40,
-                  child: ZadArt.icon(art, size: 28),
+                  child: art == null
+                      ? Icon(icon, size: 24, color: color)
+                      : ZadArt.icon(art!, size: 28),
                 ),
                 const SizedBox(height: 2),
                 // A long name gets smaller, never cut.
@@ -89,7 +95,8 @@ class ZadWorldTab extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: ZadType.labelSmall.copyWith(
-                      color: selected ? color : ZadColors.ink,
+                      // The place's colour is too pale for small text.
+                      color: ZadWorldTone.of(context).ink,
                       fontWeight: FontWeight.w800,
                     ),
                   ),

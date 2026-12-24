@@ -273,7 +273,7 @@ class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
                           Text(_why(l, p)),
                           Align(
                             alignment: AlignmentDirectional.centerStart,
-                            child: FilledButton.tonal(
+                            child: FilledButton(
                               style: FilledButton.styleFrom(
                                 minimumSize: const Size(64, 48),
                               ),
