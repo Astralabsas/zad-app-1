@@ -129,7 +129,7 @@ Deno.test("refresh: a customer with signals gets saved picks", async () => {
   const calls: string[] = [];
   const { sb, writes } = fakeDb({});
   const r = await refreshSheinPicks(sb, "u1", deps(calls));
-  assertEquals(r, { ok: true, refreshed: true, count: 1 });
+  assertEquals(r, { ok: true, refreshed: true, count: 5 }); // one product, then four ideas from the profile
   assertEquals(calls.length, 3); // the list's own word, then two from the profile
   assert(calls[0].startsWith("ستاير") && calls[0].includes("site:shein.com"));
   const up = writes.find((w) => w.op === "upsert")!;
@@ -216,4 +216,27 @@ Deno.test("a grocery-only home still gets its own searches: from the profile, di
   assert(today.every((q) => !tomorrow.some((t) => t.term === q.term)), JSON.stringify([today, tomorrow]));
   const dislikes = parseAffinity([{ note: "مش بيحب: ستاير", evidence_count: 3 }]);
   assertEquals(sheinQueries({ ...none, trending: ["ستاير"], affinities: dislikes }), []);
+});
+
+Deno.test("refresh: search finds no product page, the customer still gets a list of their own", async () => {
+  const run = async (shopping: string[]) => {
+    const { sb, writes } = fakeDb({ shopping });
+    const r = await refreshSheinPicks(sb, "u1", {
+      now: () => now,
+      search: () => Promise.resolve([{ title: "Bedding | SHEIN", url: "https://ar.shein.com/pdsearch/bedding/" }]),
+      preview: () => Promise.reject(new Error("an idea has no product page to read")),
+      fallbackImage: () => Promise.resolve("https://images.unsplash.com/photo-1"),
+    });
+    assertEquals(r.refreshed, true);
+    return writes.find((w) => w.op === "upsert")!.rows as Array<Record<string, unknown>>;
+  };
+  const one = await run(["مفارش سرير", "لبن"]);
+  const two = await run(["ستاير غرفة"]);
+  assertEquals([one[0].title, one[0].signal, two[0].title], ["مفارش سرير", "shopping", "ستاير غرفة"]);
+  for (const r of [...one, ...two]) {
+    assertEquals([r.price, r.image_url], [null, "https://images.unsplash.com/photo-1"]);
+    assert(/^https:\/\/([a-z0-9-]+\.)*shein\.com\//.test(String(r.page_url)) && String(r.page_url).length <= 500); // the table's own check
+  }
+  assertEquals(new Set(one.map((r) => r.page_url)).size, one.length);
+  assert(one.length <= 8 && !one.some((r) => r.title === "لبن"));
 });
