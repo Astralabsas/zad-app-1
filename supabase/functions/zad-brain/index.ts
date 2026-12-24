@@ -365,7 +365,7 @@ import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
 import { execMessageCoparent, supabaseCoParentPort } from "./execCoParent.ts";
 import { deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, execRemindMember, expireStaleErrands, supabaseAlarmAnswerPort, supabaseRequestAnswerPort, supabaseDeliveryPort, supabaseErrandExpiryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
-import { applyMemoryFix, fillAskId } from "./memoryFixWire.ts";
+import { applyMemoryFix, fillAskId, openAskTools, waitsOnMe } from "./memoryFixWire.ts";
 import { execAnswerMemberAgent, execAskMemberAgent, supabaseAgentAskPort } from "./execAgentAsk.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
@@ -2632,10 +2632,11 @@ async function spendsSince(sb: SupabaseClient, userId: string, from: string): Pr
 }
 
 /** What one question needs and nothing more. A fact that could not be read stays empty, so the model takes the turn. */
-async function loadAskFacts(
-  sb: SupabaseClient, userId: string, ask: Ask, clientHistory: SharedTurn[],
+export async function loadAskFacts(
+  sb: SupabaseClient, userId: string, ask: Ask, clientHistory: SharedTurn[], nowMs = Date.now(),
 ): Promise<{ facts: AskFacts; snapshot: Awaited<ReturnType<typeof buildSnapshot>> | null }> {
   if (ask.kind === "ack") {
+    if (await waitsOnMe(sb, userId, nowMs)) return { facts: { openQuestion: true }, snapshot: null };
     const last = pickHistory(await loadSharedHistory(sb, userId), clientHistory).findLast((t) => t.role === "assistant");
     return { facts: { openQuestion: last ? /[؟?]/.test(String(last.text)) : null }, snapshot: null };
   }
@@ -3088,6 +3089,8 @@ async function handleAgentTurnInLane(
       ...(snap?.asked_this_morning?.kind === "family_share" ? ["share_memory_with_family"] : []),
       // سؤال أول ٧٢ ساعة عن مواعيد دوا: «٨ الصبح» لوحدها مافيهاش اسم الدوا يجيب الأداة.
       ...(snap?.asked_this_morning?.tool ? [snap.asked_this_morning.tool] : []),
+      // Something from the family waits for this person: «أيوه» alone must reach the tool.
+      ...openAskTools(snap),
       // سؤال البداية اللي السيرفر لزقه في الرد اللي فات: «٢٥» لوحدها مافيهاش نية تجيب أداة الملف.
       ...(askedColdStartIn(priorAssistantText(history)) ? ["update_customer_profile"] : []),
       // «صلحت الحنفية» — الأداة جاهزة لو قال الاسم والرقم في نفس الرسالة.

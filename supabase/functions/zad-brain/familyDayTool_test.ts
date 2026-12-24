@@ -111,7 +111,7 @@ const mem = (userId: string, alias: string, over: Partial<MeshMember> = {}): Mes
 const homePort = (members: MeshMember[] | "fail"): DayHandoffPort => ({
   household: () => members === "fail" ? Promise.reject(new Error("x")) : Promise.resolve({ sender: mem(ME, "بابا", { role: "admin" }), members }),
   insert: () => Promise.resolve(null),
-  sent: () => Promise.resolve(false),
+  dayParts: () => Promise.resolve([]),
 });
 const forPerson = (a: Row, who: string): Row => ({ ...a, for_person: who });
 const outing = forPerson(appt("a2", "كافيه", "personal", "2026-12-20T15:30:00Z"), "جدو");
