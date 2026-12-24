@@ -667,7 +667,7 @@ void main() {
     });
 
     await step('budget_from_card', () async {
-      await scrollTo(key('budget-edit'));
+      await reveal(key('budget-edit'));
       if (!await press(key('budget-edit'))) return 'no edit button on the card';
       final field = find.descendant(
         of: find.byType(MonthlyLimitSheet),
