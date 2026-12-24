@@ -43,7 +43,7 @@ import { aiDataTier, groqKeys } from "../_shared/keyPool.ts";
 import { estimateTtsCostUsd, loadUserAdGate, pgBudgetStore } from "../_shared/budgetGuard.ts";
 import { azureSpeechConfig } from "../_shared/azureVoice.ts";
 import { detectDialectFromText } from "../_shared/dialect.ts";
-import { type BotDialect, chatBotDialect, localizeBotText } from "./botDialect.ts";
+import { lastWordsOf, type BotDialect, chatBotDialect, localizeBotText } from "./botDialect.ts";
 import { countryKeyboard, COUNTRY_QUESTION, countrySavedReply, parseCountryCallback, shouldAskCountry } from "./countryAsk.ts";
 import { COMMUNITY_MARKETS, type CheapestRow, formatCommunityPricesPost } from "./communityPrices.ts";
 import { CHAT_VOICE_REPLIES_PER_DAY, CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, type VoiceEmotion } from "../_shared/zadVoice.ts";
@@ -1267,7 +1267,10 @@ async function chatDialect(chatId: number): Promise<BotDialect> {
         sb.from("zad_customer_profile").select("dialect").eq("user_id", userId).maybeSingle().then((r) => r.data as { dialect?: string | null } | null),
       ])
       : [null, null];
-    const hint = chatTextHint.get(chatId) ?? null;
+    // The hint lives in this worker's memory only, and a photo, a voice note or a button carries no words: without the
+    // last saved ones an Arabic writer in Turkey, or with an English phone and no country, was answered in that language.
+    const hint = chatTextHint.get(chatId) ?? (userId ? lastWordsOf((await sb.from("zad_chat_turns").select("text")
+      .eq("user_id", userId).eq("role", "user").order("created_at", { ascending: false }).limit(10)).data) : null);
     const hintLang = hint ? detectTextLanguage(hint) : null;
     const hasPreferred = String(profileRow?.dialect ?? "").trim() !== "";
     if (!hasPreferred && (hintLang === "en" || hintLang === "tr")) {
