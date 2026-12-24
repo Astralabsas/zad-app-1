@@ -248,8 +248,7 @@ class TodayPage extends ConsumerWidget {
                 ],
               ),
             ),
-            // What stands between the attempts card and the ad can be empty: the
-            // gap is what keeps a finger off the ad.
+            // The cards above can be empty: this gap keeps a finger off the ad.
             const SizedBox(height: 56),
             _block(const ZadNativeAd(templateType: TemplateType.medium)),
           ],
