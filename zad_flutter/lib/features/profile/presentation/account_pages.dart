@@ -249,12 +249,13 @@ class KnowZadPage extends ConsumerWidget {
         ZadWorldGroup(
           title: l.acctGroupLearn,
           children: <Widget>[
-            _row(
-              ZadIconArt.sun,
-              l.tourVideo,
-              l.tourVideoBody,
-              () => unawaited(showExplainerVideo(context)),
-            ),
+            if (explainerSpeaks(Localizations.localeOf(context)))
+              _row(
+                ZadIconArt.sun,
+                l.tourVideo,
+                l.tourVideoBody,
+                () => unawaited(showExplainerVideo(context)),
+              ),
             _row(
               ZadIconArt.sprout,
               l.tourOpen,

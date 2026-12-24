@@ -251,6 +251,7 @@
   "amazonOut": "Ran out",
   "shopPhotoCredit": "Photos provided by Pexels",
   "sheinUnsplashCredit": "Illustrative photos from Unsplash, not the item itself",
+  "sheinPexelsCredit": "Illustrative photos from Pexels, not the item itself",
   "amazonLow": "Running low",
   "amazonNoNeeds": "Add what you're missing, or see today's deals",
   "amazonOneNeed": "You're out of {name} — order it from Amazon",
@@ -6054,7 +6055,9 @@
   "psStatusOn": "{label}: working ✓",
   "psStatusOff": "{label}: not working",
   "psVoiceTitle": "Spoken notifications and doses",
-  "psVoiceDesc": "Zad says the medicine and appointment reminders aloud while the app is open; when it is closed the notification carries «Listen to Zad».",
+  "psVoiceDesc": "Zad says medicine and appointment reminders aloud while the app is open. On Android the phone's own voice also says a dose is due with the app closed, outside your sleep hours.",
+  "psSayMedicineTitle": "Say the medicine's name",
+  "psSayMedicineDesc": "At dose time the phone says the name aloud. Off, it only says that it is medicine time.",
   "psLowStockTitle": "Low stock alerts",
   "psLowStockDesc": "Sends a notification when a staple product is about to run out",
   "psOverBudgetTitle": "Over-budget alerts",
@@ -6844,8 +6847,8 @@
   "settingsPrayerModeTitle": "Prayer mode",
   "settingsPrayerModeBody": "Prayer times, azkar and tasbih. Turn it off any time.",
   "prayerSalahPreBody": "In 10 minutes",
-  "prayerLevelFullTitle": "Full alert level",
-  "prayerLevelFullHint": "A sound at prayer time plus a quiet notice 10 minutes before (Fajr stays quiet)",
+  "prayerLevelFullTitle": "Sound at prayer time",
+  "prayerLevelFullHint": "Without it the prayer alert appears silently. Turn it on for a sound at prayer time, plus a quiet notice 10 minutes before (Fajr stays quiet)",
   "councilTitle": "Family council",
   "councilNote": "Everyone says what they think and the decision comes from all of us. Nobody sees who voted what.",
   "councilOpen": "Open a council",
@@ -8202,6 +8205,8 @@
     }
   },
   "remDoseTitle": "Medicine time",
+  "remDoseSpeech": "It's time for your medicine. Take it now, and take care.",
+  "remDoseSpeechNamed": "Time for {medicine}",
   "remDoseBody": "Time for your {medicine} dose",
   "@remDoseBody": {
     "placeholders": {
@@ -9330,5 +9335,14 @@
   "alarmTestBlocked": "Zad's notifications are off, so the alarm cannot ring. Turn them on in phone settings.",
   "phClockCta": "Add to phone clock",
   "phClockBody": "A daily alarm goes into the Clock app: {times}. It stays until you delete it there, and Zad's own reminder keeps working too.",
-  "phClockDone": "The times were sent to the Clock app."
+  "phClockDone": "The times were sent to the Clock app.",
+  "pushQuietChannelName": "Quiet night alerts",
+  "pushQuietChannelDescription": "Zad alerts during sleep hours, without sound",
+  "pushFamilyChatChannelName": "Family chat",
+  "pushFamilyChatChannelDescription": "Messages from your family",
+  "pushPlaceChannelName": "Place reminders",
+  "pushPlaceChannelDescription": "An audible alert when you reach a place with a reminder",
+  "pushSosChannelName": "Emergency call",
+  "pushSosChannelDescription": "A cry for help from someone in the family",
+  "alarmChannelName": "Zad alarms"
 }

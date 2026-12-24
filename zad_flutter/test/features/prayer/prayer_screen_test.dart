@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/design/zad_theme.dart';
-import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/prayer/presentation/prayer_screen.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -78,6 +78,14 @@ void main() {
 
     expect(find.text('الفجر (والإمساك)'), findsWidgets);
     expect(find.text('الشروق'), findsOneWidget);
+    // The sound switch stands above the prayers, off until chosen.
+    final l = lookupZadL10n(const Locale('ar'));
+    final sound = find.widgetWithText(SwitchListTile, l.prayerLevelFullTitle);
+    expect(tester.widget<SwitchListTile>(sound).value, isFalse);
+    expect(
+      tester.getTopLeft(sound).dy,
+      lessThan(tester.getTopLeft(find.byType(SwitchListTile).at(1)).dy),
+    );
     expect(find.text('الصلاة الجاية'), findsOneWidget);
     expect(find.text('باقي على رمضان'), findsOneWidget);
     expect(find.text('نبّهني على كل صلاة'), findsOneWidget);

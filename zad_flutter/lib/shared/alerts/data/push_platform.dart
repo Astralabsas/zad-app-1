@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zad/core/l10n/device_strings.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
@@ -29,6 +30,14 @@ const String kAlertChannelId = 'zad_agent_channel';
 /// Quiet hours: the server routes a non-urgent push here (no sound), plan 4.9.
 /// The id is quietPush.ts's QUIET_CHANNEL_ID.
 const String kQuietChannelId = 'zad_quiet_channel';
+
+/// The emergency call's own channel: the alarm tone at the alarm volume. A
+/// channel's sound cannot change once created, so it has a new id; the server
+/// still names it [kSosChannelId].
+const String kSosAlarmChannelId = 'zad_sos_alarm';
+
+/// Android's Notification.FLAG_INSISTENT: the sound repeats until answered.
+const int _insistent = 4;
 
 /// What the app needs from the platform.
 abstract interface class PushPlatform {
@@ -106,9 +115,10 @@ FlutterLocalNotificationsPlugin get zadLocalNotifications => _local;
 typedef PushStrings = ZadL10n Function();
 
 /// The app's engine binds its own language (`app/bootstrap.dart`); a
-/// background isolate has no `ref` and stays with Arabic.
+/// background isolate has no `ref` and reads the one the app saved.
 ZadL10n _arabic() => zadL10nArabic;
 PushStrings _strings = _arabic;
+bool _boundByApp = false;
 
 /// Whether this engine initialized the plugin. The app's engine does it in
 /// [FirebasePushPlatform.start] with the tap router; a later initialize
@@ -118,6 +128,10 @@ bool _localReady = false;
 
 Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
   _localReady = true;
+  if (!_boundByApp) {
+    final saved = await loadDeviceStrings();
+    _strings = () => saved;
+  }
   await _local.initialize(
     settings: const InitializationSettings(
       android: AndroidInitializationSettings('ic_stat_zad'),
@@ -130,41 +144,68 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
       >();
   // Made at start, so a push that arrives with the app closed finds its
   // channel and rings.
+  final l = _strings();
   for (final channel in <AndroidNotificationChannel>[
     AndroidNotificationChannel(
       kAlertChannelId,
-      _strings().pushChannelName,
-      description: _strings().pushChannelDescription,
+      l.pushChannelName,
+      description: l.pushChannelDescription,
       importance: Importance.high,
     ),
-    const AndroidNotificationChannel(
+    AndroidNotificationChannel(
       kQuietChannelId,
-      'تنبيهات هادية بالليل', // l10n: data (channel label, no context here)
-      description: 'تنبيهات زاد وقت النوم، من غير صوت', // l10n: data
+      l.pushQuietChannelName,
+      description: l.pushQuietChannelDescription,
       importance: Importance.low,
     ),
-    _familyChatChannel,
-    _sosChannel,
+    _familyChatChannel(l),
+    _sosChannel(l),
+    // The one the server names: Android itself shows an emergency call on it
+    // while the app is closed, so it must stay.
+    AndroidNotificationChannel(
+      kSosChannelId,
+      l.pushSosChannelName,
+      description: l.pushSosChannelDescription,
+      importance: Importance.max,
+    ),
+    _placeChannel(l),
   ]) {
     await android?.createNotificationChannel(channel);
   }
 }
 
 // Sound and vibration are the plugin's defaults (both on).
-const AndroidNotificationChannel _familyChatChannel =
+AndroidNotificationChannel _familyChatChannel(ZadL10n l) =>
     AndroidNotificationChannel(
       kFamilyChatChannelId,
-      'شات العيلة', // l10n: data
-      description: 'رسايل العيلة', // l10n: data
+      l.pushFamilyChatChannelName,
+      description: l.pushFamilyChatChannelDescription,
       importance: Importance.max,
     );
 
-const AndroidNotificationChannel _sosChannel = AndroidNotificationChannel(
-  kSosChannelId,
-  'نداء الطوارئ', // l10n: data
-  description: 'استغاثة من حد في العيلة', // l10n: data
+AndroidNotificationChannel _sosChannel(ZadL10n l) => AndroidNotificationChannel(
+  kSosAlarmChannelId,
+  l.pushSosChannelName,
+  description: l.pushSosChannelDescription,
   importance: Importance.max,
+  sound: const UriAndroidNotificationSound(
+    'content://settings/system/alarm_alert',
+  ),
+  audioAttributesUsage: AudioAttributesUsage.alarm,
 );
+
+// The short notification tone, once, on the alarm stream.
+AndroidNotificationChannel _placeChannel(ZadL10n l) =>
+    AndroidNotificationChannel(
+      kPlaceChannelId,
+      l.pushPlaceChannelName,
+      description: l.pushPlaceChannelDescription,
+      importance: Importance.high,
+      sound: const UriAndroidNotificationSound(
+        'content://settings/system/notification_sound',
+      ),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+    );
 
 /// A trial's two buttons for its stage.
 List<AndroidNotificationAction> _habitActions(HabitTrialStage stage) {
@@ -242,10 +283,12 @@ Future<void> _showTimerNotice(NativeTimerRequest request) async {
 Future<void> _showLocal(PushAlert alert) async {
   if (!alert.isShowable) return;
   final channel = switch (alert.channelId) {
-    kFamilyChatChannelId => _familyChatChannel,
-    kSosChannelId => _sosChannel,
+    kFamilyChatChannelId => _familyChatChannel(_strings()),
+    kSosChannelId => _sosChannel(_strings()),
+    kPlaceChannelId => _placeChannel(_strings()),
     _ => null,
   };
+  final sos = alert.channelId == kSosChannelId;
   await _local.show(
     // Unique per alert, so a second one does not replace the first.
     id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
@@ -258,8 +301,15 @@ Future<void> _showLocal(PushAlert alert) async {
         channelDescription:
             channel?.description ?? _strings().pushChannelDescription,
         importance: channel?.importance ?? Importance.high,
-        priority: Priority.high,
+        priority: sos ? Priority.max : Priority.high,
         icon: 'ic_stat_zad',
+        sound: channel?.sound,
+        audioAttributesUsage:
+            channel?.audioAttributesUsage ?? AudioAttributesUsage.notification,
+        // The emergency call rings on until it is answered, not all day.
+        category: sos ? AndroidNotificationCategory.alarm : null,
+        additionalFlags: sos ? Int32List.fromList(<int>[_insistent]) : null,
+        timeoutAfter: sos ? const Duration(minutes: 2).inMilliseconds : null,
         // The whole text, not one truncated line: an alert is usually a
         // sentence or two about money.
         styleInformation: BigTextStyleInformation(alert.body),
@@ -428,7 +478,7 @@ const String kSharingChannelId = 'zad_family_sharing';
 /// The real one, on the local notifications plugin; works in the app's
 /// engine and in the headless one.
 class LocalSharingNotice implements SharingNotice {
-  /// Creates it, writing in [strings] (Arabic without).
+  /// Creates it, writing in [strings] (the saved language without).
   const new({this.strings});
 
   /// The language of the notice.
@@ -637,10 +687,13 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
 /// Firebase is started on the first call rather than in `bootstrap()`: it is
 /// not needed to draw the first frame, and everything here waits for it.
 class FirebasePushPlatform implements PushPlatform {
-  /// Creates the platform, writing its notifications in [strings] (Arabic
-  /// without). Touches nothing until used.
+  /// Creates the platform, writing its notifications in [strings] (the saved
+  /// language without). Touches nothing until used.
   new({PushStrings? strings}) {
-    if (strings != null) _strings = strings;
+    if (strings != null) {
+      _strings = strings;
+      _boundByApp = true;
+    }
   }
 
   final List<StreamSubscription<Object?>> _subscriptions =

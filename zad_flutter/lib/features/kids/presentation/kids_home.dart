@@ -322,7 +322,7 @@ class KidsHome extends ConsumerWidget {
               TextButton.icon(
                 onPressed: onOpenFamily,
                 iconAlignment: IconAlignment.end,
-                icon: const Icon(ZadIcons.back, size: 16),
+                icon: const Icon(ZadIcons.rowArrow, size: 16),
                 label: Text(
                   context.l10n.kidsOpenChat,
                   style: const TextStyle(fontSize: 12),
@@ -994,7 +994,7 @@ class _TasbihaCardState extends ConsumerState<_TasbihaCard> {
                   ],
                 ),
               ),
-              const Icon(ZadIcons.back, color: Color(0xFF2E7D32)),
+              const Icon(ZadIcons.rowArrow, color: Color(0xFF2E7D32)),
             ],
           ),
         ),

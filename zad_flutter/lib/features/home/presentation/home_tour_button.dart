@@ -1,6 +1,6 @@
 /// A small «جولة» button at the foot of Home that replays the guided tour
-/// (plan 5.6), and the explainer video next to it (5.7). Nothing in kids mode
-/// or when the tour is switched off.
+/// (plan 5.6), and, in Arabic, the explainer video next to it (5.7). Nothing
+/// in kids mode or when the tour is switched off.
 library;
 
 import 'dart:async';
@@ -33,12 +33,13 @@ class HomeTourButton extends ConsumerWidget {
             icon: const Icon(Icons.explore_outlined),
             label: Text(context.l10n.homeTourButton),
           ),
-          TextButton.icon(
-            key: const ValueKey<String>('home-video'),
-            onPressed: () => unawaited(showExplainerVideo(context)),
-            icon: const Icon(Icons.play_circle_outline),
-            label: Text(context.l10n.tourVideo),
-          ),
+          if (explainerSpeaks(Localizations.localeOf(context)))
+            TextButton.icon(
+              key: const ValueKey<String>('home-video'),
+              onPressed: () => unawaited(showExplainerVideo(context)),
+              icon: const Icon(Icons.play_circle_outline),
+              label: Text(context.l10n.tourVideo),
+            ),
         ],
       ),
     );
