@@ -18,13 +18,15 @@ const USAGE = `Usage: deno run --allow-net --allow-env supabase/scripts/live_smo
 Required env (all four, explicit):
   SMOKE_SUPABASE_URL   https://<ref>.supabase.co
   SMOKE_ANON_KEY       anon/publishable key
-  SMOKE_SERVICE_KEY    service role key (create/delete the throwaway user)
+  SMOKE_SERVICE_KEY    server key (create/delete the throwaway user)
+  SMOKE_RETIRED_KEY    optional: an old-style server key, which the data API must refuse
   SMOKE_CONFIRM=yes    acknowledges this writes to the project and deletes its own test user`;
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const URL_ = env("SMOKE_SUPABASE_URL").replace(/\/+$/, "");
 const ANON = env("SMOKE_ANON_KEY");
 const SERVICE = env("SMOKE_SERVICE_KEY");
+const RETIRED = env("SMOKE_RETIRED_KEY");
 if (!URL_ || !ANON || !SERVICE || env("SMOKE_CONFIRM") !== "yes") {
   console.error(USAGE);
   Deno.exit(2);
@@ -94,6 +96,17 @@ async function main(): Promise<{ uid: string | null }> {
   let uid: string | null = null;
   const email = `smoke+${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}@example.invalid`;
   const password = `Sm0ke-${crypto.randomUUID()}`;
+
+  // 0. an old-style server key opens nothing
+  {
+    const step = "0 an old-style server key is refused";
+    if (!RETIRED) skip(step, "SMOKE_RETIRED_KEY not given");
+    else {
+      const r = await call("/rest/v1/zad_users?select=id&limit=1", RETIRED, RETIRED);
+      if (r.status === 401) pass(step);
+      else fail(step, `status ${r.status}`);
+    }
+  }
 
   // 1. create the throwaway user through the admin API
   {
