@@ -7457,10 +7457,11 @@
     "description": "Home bar of social picks."
   },
   "sheinBarTitle": "تسوق من SHEIN",
-  "sheinBarSub": "الرايج دلوقتي واللي بيتك محتاجه",
+  "sheinBarSub": "اللي بيتك محتاجه واللي على ذوقك",
   "sheinBarTrending": "رائج",
   "sheinBarNeeded": "تحتاجه",
-  "sheinBarOpen": "عرض المنتج",
+  "sheinBarLiked": "على ذوقك",
+  "sheinBarOpen": "شوف في شي إن",
   "homeFamilyStripTitle": "العيلة دلوقتي",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."

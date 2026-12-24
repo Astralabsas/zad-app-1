@@ -7976,7 +7976,7 @@ class ZadL10nAr extends ZadL10n {
   String get sheinBarTitle => 'تسوق من SHEIN';
 
   @override
-  String get sheinBarSub => 'الرايج دلوقتي واللي بيتك محتاجه';
+  String get sheinBarSub => 'اللي بيتك محتاجه واللي على ذوقك';
 
   @override
   String get sheinBarTrending => 'رائج';
@@ -7985,7 +7985,10 @@ class ZadL10nAr extends ZadL10n {
   String get sheinBarNeeded => 'تحتاجه';
 
   @override
-  String get sheinBarOpen => 'عرض المنتج';
+  String get sheinBarLiked => 'على ذوقك';
+
+  @override
+  String get sheinBarOpen => 'شوف في شي إن';
 
   @override
   String get homeFamilyStripTitle => 'العيلة دلوقتي';
@@ -24610,7 +24613,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get sheinBarTitle => 'تسوق من SHEIN';
 
   @override
-  String get sheinBarSub => 'الرائج الآن وما يحتاجه بيتك';
+  String get sheinBarSub => 'ما يحتاجه بيتك وما يناسب ذوقك';
 
   @override
   String get sheinBarTrending => 'رائج';
@@ -24619,7 +24622,10 @@ class ZadL10nArSa extends ZadL10nAr {
   String get sheinBarNeeded => 'تحتاجه';
 
   @override
-  String get sheinBarOpen => 'عرض المنتج';
+  String get sheinBarLiked => 'على ذوقك';
+
+  @override
+  String get sheinBarOpen => 'شوف في شي إن';
 
   @override
   String get homeFamilyStripTitle => 'العائلة الحين';

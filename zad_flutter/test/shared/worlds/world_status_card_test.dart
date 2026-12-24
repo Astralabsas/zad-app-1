@@ -171,38 +171,64 @@ void main() {
     expect(find.textContaining('50'), findsWidgets);
   });
 
+  testWidgets('money card says the budget state in words, not its code', (
+    t,
+  ) async {
+    for (final (code, words) in <(String, String?)>[
+      ('OVER', 'عدّيت الميزانية! حاول تقلل المصاريف'),
+      ('DANGER', 'الصرف أسرع من الأيام'),
+      ('SAFE', null),
+    ]) {
+      await _pump(
+        t,
+        MoneyStatusCard(key: ValueKey<String>(code), currency: 'ج.م'),
+        rpc: (fn, p) async => <String, dynamic>{
+          'ok': true,
+          'numbers': <String, dynamic>{
+            'available': <String, dynamic>{'value': 10, 'source': 's'},
+          },
+          'threat': <String, dynamic>{'value': code, 'source': 's'},
+        },
+      );
+      expect(find.byType(WorldStatusCard), findsOneWidget);
+      expect(find.text(code), findsNothing);
+      if (words != null) expect(find.text(words), findsOneWidget);
+    }
+  });
+
   testWidgets(
     'pharmacy card matches active local medicines over server total',
     (t) async {
-    await _pump(
-      t,
-      const PharmacyStatusCard(),
-      pharmacy: pc.PharmacyView(
-        medicines: <Medicine>[
-          for (var i = 0; i < 6; i++)
-            Medicine(
-              id: 'a$i',
+      await _pump(
+        t,
+        const PharmacyStatusCard(),
+        pharmacy: pc.PharmacyView(
+          medicines: <Medicine>[
+            for (var i = 0; i < 6; i++)
+              Medicine(
+                id: 'a$i',
+                userId: 'u',
+                name: 'دوا $i',
+                remainingQuantity: 5,
+              ),
+            const Medicine(
+              id: 'done1',
               userId: 'u',
-              name: 'دوا $i',
-              remainingQuantity: 5,
+              name: 'كورس خلص',
+              remainingQuantity: 0,
+              isRecurring: false,
             ),
-          const Medicine(
-            id: 'done1',
-            userId: 'u',
-            name: 'كورس خلص',
-            remainingQuantity: 0,
-            isRecurring: false,
-          ),
-        ],
-      ),
-      rpc: (fn, p) async => <String, dynamic>{
-        'ok': true,
-        'numbers': <String, dynamic>{
-          'medicines_active': <String, dynamic>{'value': 8, 'source': 's'},
+          ],
+        ),
+        rpc: (fn, p) async => <String, dynamic>{
+          'ok': true,
+          'numbers': <String, dynamic>{
+            'medicines_active': <String, dynamic>{'value': 8, 'source': 's'},
+          },
         },
-      },
-    );
-    expect(find.text('6'), findsOneWidget);
-    expect(find.text('8'), findsNothing);
-  });
+      );
+      expect(find.text('6'), findsOneWidget);
+      expect(find.text('8'), findsNothing);
+    },
+  );
 }

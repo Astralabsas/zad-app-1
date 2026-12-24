@@ -13673,7 +13673,7 @@ abstract class ZadL10n {
   /// No description provided for @sheinBarSub.
   ///
   /// In ar, this message translates to:
-  /// **'الرايج دلوقتي واللي بيتك محتاجه'**
+  /// **'اللي بيتك محتاجه واللي على ذوقك'**
   String get sheinBarSub;
 
   /// No description provided for @sheinBarTrending.
@@ -13688,10 +13688,16 @@ abstract class ZadL10n {
   /// **'تحتاجه'**
   String get sheinBarNeeded;
 
+  /// No description provided for @sheinBarLiked.
+  ///
+  /// In ar, this message translates to:
+  /// **'على ذوقك'**
+  String get sheinBarLiked;
+
   /// No description provided for @sheinBarOpen.
   ///
   /// In ar, this message translates to:
-  /// **'عرض المنتج'**
+  /// **'شوف في شي إن'**
   String get sheinBarOpen;
 
   /// Home: the family strip title.

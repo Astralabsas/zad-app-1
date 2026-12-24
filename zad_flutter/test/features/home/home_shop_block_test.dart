@@ -254,7 +254,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, picks: <Object?>[_pick('7', 'needed')]);
-    await tester.tap(find.text('عرض المنتج'));
+    await tester.tap(find.text('شوف في شي إن'));
     await tester.pump();
     expect(shein, <String>['https://onelink.shein.com/1/7']);
     expect(amazon, isEmpty);
@@ -292,7 +292,7 @@ void main() {
         _pick('2', 'trending'),
       ],
     );
-    expect(find.text('عرض المنتج'), findsNWidgets(2));
+    expect(find.text('شوف في شي إن'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 
