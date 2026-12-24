@@ -51,7 +51,10 @@ const num = (n: number) => String(Math.round(n * 100) / 100);
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 const daysText = (n: number) => n === 1 ? "يوم واحد" : n === 2 ? "يومين" : `${n} ${n <= 10 ? "أيام" : "يوم"}`;
 
-type MedRow = RunOutRow & { id: string; user_id: string; name: string; for_person: string | null; dose_times: string | null; is_private: boolean | null };
+type MedRow = RunOutRow & {
+  id: string; user_id: string; name: string; for_person: string | null; dose_times: string | null; is_private: boolean | null;
+  category: string | null; is_recurring: boolean | null;
+};
 type Chore = { source_ref: string; assigned_to: string | null; is_completed: boolean; completed_at: string | null; response_status: string | null };
 type Paid = { title: string | null; merchant_name: string | null; amount: number; currency: string | null };
 
@@ -64,7 +67,7 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
   const others = (home?.members ?? []).filter((m) => m.userId !== userId);
   const [scope, meds, stock, paid, rides] = await Promise.all([
     loadFamilyScope(sb, userId, familyId),
-    sb.from("zad_pharmacy_items").select("id,user_id,name,for_person,dose_times,remaining_quantity,daily_dose_count,units_per_dose,is_private")
+    sb.from("zad_pharmacy_items").select("id,user_id,name,for_person,dose_times,remaining_quantity,daily_dose_count,units_per_dose,is_private,category,is_recurring")
       .in("user_id", [userId, ...others.map((m) => m.userId)]).limit(200),
     sb.rpc("zad_pantry_runout_for", { p_user: userId }),
     loadPaidRows(sb, userId),
@@ -82,6 +85,8 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
     const hidden = m.is_private === true;
     // No schedule: nothing says when it ends. Another member's medicine passes the family gate first.
     if (!(Number(m.daily_dose_count) > 0) || !scope.can(m.user_id, "medicines", { medicinePrivate: hidden })) continue;
+    // An antibiotic that ends is a course that is done, not something to buy again (the same rule as awareBrain.ts).
+    if (m.category === "مضاد حيوي" && m.is_recurring !== true) continue;
     if (m.remaining_quantity === null) { noCount.push(`رصيد ${q(m.name)}`); continue; }
     const out = medicineRunOut(m, today);
     if (!out || out.runOutDate > day) continue;
@@ -183,8 +188,9 @@ export function planErrand(i: {
     const a = i.assignments.find((x) => x.taskId === t.id);
     return !a || a.action === "defer" ? [] : [{ ...t, startMin: a.assignedStartMin, endMin: a.assignedEndMin }];
   });
-  // Work is not an outing to add to, and a surprise must not show in anybody's part.
-  const out = kept.filter((t) => t.id.startsWith("appt:") && t.priorityTier !== "work_commitment" && !isSurprise(t.title) && t.endMin > i.nowMin)
+  // Work is not an outing to add to, a surprise must not show in anybody's part, and the shops must be open on the way back.
+  const open = (m: number) => m > i.nowMin && m >= OPEN - 60 && m <= CLOSE;
+  const out = kept.filter((t) => t.id.startsWith("appt:") && t.priorityTier !== "work_commitment" && !isSurprise(t.title) && open(t.endMin))
     .sort((a, b) => a.startMin - b.startMin).flatMap((t) => {
       const kid = kids.has(t.participantUserIds?.[0] ?? "");
       const id = kid ? i.me : t.participantUserIds ? t.participantUserIds[0] : t.subjectName ? "" : i.me;

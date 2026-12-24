@@ -3,17 +3,18 @@
 -- 1. Voice moments: rain queued one row per account per hour and the processor runs every five minutes. Rain now queues
 --    only at local hours 0, 3, ... 21 (the look-ahead is 4 hours, so no hour is missed, night included) and only for an
 --    account that can be reached (a push token or a bound Telegram chat). Old skipped rain rows are deleted after 2 days.
---    While rain rows wait, the processor also runs every minute (reminders are read first, zad-brain voiceMoments.ts).
+--    While any row has waited a minute, the processor also runs every minute: 20 rows every five minutes would take four
+--    hours to say good morning to 1,000 homes (reminders are read before rain, zad-brain voiceMoments.ts).
 -- 2. Home state: 10 homes every five minutes is 2,880 a day, under what 1,500 active homes need. Every two minutes.
 --
--- Rollback: select cron.unschedule('voice-moments-rain-backlog');
+-- Rollback: select cron.unschedule('voice-moments-backlog');
 --           select cron.schedule('home-state-refresh', '*/5 * * * *', command) from cron.job where jobname = 'home-state-refresh';
 --           then re-run 20261202180000_rain_every_hour.sql (rain every hour, every active account).
 
 select cron.schedule('home-state-refresh', '*/2 * * * *', command) from cron.job where jobname = 'home-state-refresh';
 
-select cron.unschedule('voice-moments-rain-backlog') where exists (select 1 from cron.job where jobname = 'voice-moments-rain-backlog');
-select cron.schedule('voice-moments-rain-backlog', '* * * * *', $cron$
+select cron.unschedule('voice-moments-backlog') where exists (select 1 from cron.job where jobname = 'voice-moments-backlog');
+select cron.schedule('voice-moments-backlog', '* * * * *', $cron$
   select net.http_post(
     url := 'https://auuftqncrjsnyylolhbu.supabase.co/functions/v1/zad-brain',
     headers := jsonb_build_object(
@@ -24,7 +25,7 @@ select cron.schedule('voice-moments-rain-backlog', '* * * * *', $cron$
     timeout_milliseconds := 55000
   ) as request_id
   where exists (select 1 from public.zad_voice_moments
-                 where status = 'pending' and moment = 'rain_soon' and created_at > now() - interval '6 hours');
+                 where status = 'pending' and created_at between now() - interval '6 hours' and now() - interval '1 minute');
 $cron$);
 
 create or replace function public.zad_enqueue_rain_soon(p_now timestamptz default now())

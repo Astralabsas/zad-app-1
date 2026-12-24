@@ -293,6 +293,15 @@ Deno.test("also: a dose the balance does not reach before the errand is said", a
   assertMatch(errands(t)[0], /بدري عن كده/);
 });
 
+Deno.test("also: a finished antibiotic course is not bought again", async () => {
+  assertEquals(await family({ meds: [med({ category: "مضاد حيوي", is_recurring: false })] }).plan(), "مفيش مواعيد ولا مشاوير مسجّلة في اليوم ده.");
+});
+
+Deno.test("also: an outing that ends after the shops close does not carry the errand", async () => {
+  const late = appt("زيارة قرايب", "22:00", { for_person: "ماما" });
+  assertMatch(errands(await family({ appts: [late], meds: [med()] }).plan())[0], /الساعة 10:00 ص/);
+});
+
 Deno.test("also: a general habit is not this home's need", async () => {
   assertEquals(await family({ stock: [{ ...milk, confidence: "prior" }] }).plan(), "مفيش مواعيد ولا مشاوير مسجّلة في اليوم ده.");
 });

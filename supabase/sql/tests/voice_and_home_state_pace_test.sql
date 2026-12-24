@@ -5,10 +5,12 @@ do $$
 declare
   c text;
 begin
-  select command into c from cron.job where jobname = 'voice-moments-rain-backlog' and schedule = '* * * * *';
+  select command into c from cron.job where jobname = 'voice-moments-backlog' and schedule = '* * * * *';
   execute c;
-  assert (select count(*) from net.sent) = 0, 'quiet with no rain waiting';
-  insert into zad_voice_moments (status, moment) values ('pending', 'rain_soon');
+  insert into zad_voice_moments (status, moment) values ('pending', 'morning_greeting');
   execute c;
-  assert (select count(*) from net.sent where body->>'action' = 'process_voice_moments') = 1, 'runs while rain waits';
+  assert (select count(*) from net.sent) = 0, 'quiet while nothing has waited a minute';
+  insert into zad_voice_moments (status, moment, created_at) values ('pending', 'morning_greeting', now() - interval '2 minutes');
+  execute c;
+  assert (select count(*) from net.sent where body->>'action' = 'process_voice_moments') = 1, 'runs while a row waits';
 end $$;
