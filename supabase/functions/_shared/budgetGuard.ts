@@ -2,12 +2,14 @@
 // Rewarded Ad gating, Family Care exemptions, and fail-closed Postgres RPC spend reservation.
 //
 // Policy:
-//   * Total Google credit = $10.00; hard safety cap = $9.00 ($1.00 hard safety reserve).
-//   * 4 buckets (sum = $9.00):
-//       - google_pharmacy_paid: $2.00
-//       - google_maps_paid:     $2.50
-//       - google_tts_paid:      $3.50
-//       - google_llm_emergency: $1.00
+//   * Hard safety cap = $9.00 per calendar month (UTC); the database starts a new month by itself.
+//   * 4 monthly buckets (sum = $9.00):
+//       - google_llm_emergency (paid chat): $3.50
+//       - google_maps_paid:                 $3.00
+//       - google_pharmacy_paid:             $1.00
+//       - google_tts_paid:                  $1.50
+//   * Paid chat is also capped per household per month ($0.75, secret ZAD_HOUSEHOLD_LLM_CAP_USD);
+//     test accounts (zad_is_test_account) never spend any bucket.
 //   * Free-first path ALWAYS: 10 Gemini free keys + 10 Groq keys tried before any
 //     google_llm_emergency spend.
 //   * Paid Google features / paid LLM emergency require a Rewarded Ad gate for free-tier
@@ -40,10 +42,10 @@ export const GOOGLE_BUDGET_BUCKETS: readonly GoogleBudgetBucket[] = Object.freez
 ]);
 
 export const GOOGLE_BUCKET_CAPS_USD: Readonly<Record<GoogleBudgetBucket, number>> = Object.freeze({
-  google_pharmacy_paid: 2.0,
-  google_maps_paid: 2.5,
-  google_tts_paid: 3.5,
-  google_llm_emergency: 1.0,
+  google_pharmacy_paid: 1.0,
+  google_maps_paid: 3.0,
+  google_tts_paid: 1.5,
+  google_llm_emergency: 3.5,
 });
 
 /** Conservative estimated USD cost per single paid call when caller does not specify a finer cost. */
@@ -414,6 +416,8 @@ export type BudgetGuardReason =
   | "rewarded_ad_required"
   | "bucket_cap_exhausted"
   | "global_cap_exhausted"
+  | "household_cap_exhausted"
+  | "test_account"
   | "budget_store_unavailable"
   | "invalid_request"
   | "unknown_bucket";
@@ -458,6 +462,8 @@ const VALID_REASONS = new Set<BudgetGuardReason>([
   "rewarded_ad_required",
   "bucket_cap_exhausted",
   "global_cap_exhausted",
+  "household_cap_exhausted",
+  "test_account",
   "budget_store_unavailable",
   "invalid_request",
   "unknown_bucket",
@@ -470,11 +476,31 @@ function normalizeReason(raw: unknown): BudgetGuardReason {
 }
 
 /**
+ * A test account (address that cannot belong to a person; the rule lives in SQL, zad_is_test_account).
+ * One indexed read. Any failure means "customer".
+ */
+export async function isTestAccount(sb: BudgetRpcClient, userId: string): Promise<boolean> {
+  try {
+    const { data, error } = await sb.rpc("zad_is_test_account", { p_user: userId });
+    return !error && data === true;
+  } catch {
+    return false;
+  }
+}
+
+/** ZAD_HOUSEHOLD_LLM_CAP_USD, or null for the database default ($0.75). */
+export function householdLlmCapUsd(env: Env): number | null {
+  const raw = env("ZAD_HOUSEHOLD_LLM_CAP_USD")?.trim();
+  const usd = Number(raw);
+  return raw && Number.isFinite(usd) && usd >= 0 ? usd : null;
+}
+
+/**
  * Postgres RPC-backed atomic budget store (`public.zad_google_budget_take`).
  * Strictly FAIL-CLOSED on any error, null client, exception, or malformed payload.
  * Never logs secrets, tokens, or PII.
  */
-export function pgBudgetStore(sb: BudgetRpcClient | null | undefined): BudgetStore {
+export function pgBudgetStore(sb: BudgetRpcClient | null | undefined, userId?: string | null): BudgetStore {
   return {
     async take(bucket, costUsd, bucketCapUsd, globalCapUsd): Promise<BudgetTakeOutcome> {
       if (!sb || typeof sb.rpc !== "function") {
@@ -486,6 +512,8 @@ export function pgBudgetStore(sb: BudgetRpcClient | null | undefined): BudgetSto
           p_cost_usd: costUsd,
           p_bucket_cap_usd: bucketCapUsd,
           p_global_cap_usd: globalCapUsd,
+          // Who is spending: the database refuses test accounts and holds the household cap.
+          ...(userId ? { p_user: userId, p_household_cap_usd: householdLlmCapUsd((n) => Deno.env.get(n)) } : {}),
         });
         if (error || !data || typeof data !== "object") {
           console.warn(`[budgetGuard] zad_google_budget_take failed closed for ${bucket}`);
@@ -521,7 +549,7 @@ export interface MemoryBudgetSnapshot {
 
 /**
  * In-memory atomic budget store using exact micro-USD integer arithmetic.
- * Enforces both per-bucket caps ($2.00/$2.50/$3.50/$1.00) and the $9.00 global cap.
+ * Enforces both per-bucket caps and the $9.00 global cap.
  */
 export function memoryBudgetStore(
   initialSpent: Partial<Record<GoogleBudgetBucket, number>> = {},

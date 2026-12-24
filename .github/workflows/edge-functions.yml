@@ -98,6 +98,10 @@ jobs:
         working-directory: supabase/functions/zad-brain
         run: deno test --allow-all
 
+      - name: Test scripts helpers
+        working-directory: supabase/scripts
+        run: deno test --allow-all
+
       - name: Test zad-scout
         working-directory: supabase/functions/zad-scout
         run: deno test --allow-all
@@ -212,6 +216,7 @@ jobs:
             done
             echo "::endgroup::"
           done <<'LIST'
+          supabase/sql/tests/ai_monthly_budget_scaffold.sql supabase/migrations/20261233030000_google_budget_guard.sql supabase/sql/tests/ai_monthly_budget_seed.sql supabase/migrations/20261234000000_monthly_ai_budget.sql supabase/sql/tests/ai_monthly_budget_test.sql
           supabase/sql/tests/purchase_door_scaffold.sql supabase/migrations/20261019180000_purchase_door.sql supabase/migrations/20261019200000_purchase_door_bank_wallet.sql supabase/sql/tests/purchase_door_test.sql
           supabase/sql/tests/purchase_door_scaffold.sql supabase/migrations/20261019180000_purchase_door.sql supabase/migrations/20261019200000_purchase_door_bank_wallet.sql supabase/sql/tests/purchase_door_wallet_test.sql
           supabase/sql/tests/purchase_door_scaffold.sql supabase/sql/tests/purchase_lines_only_scaffold.sql supabase/migrations/20261019180000_purchase_door.sql supabase/migrations/20261019200000_purchase_door_bank_wallet.sql supabase/migrations/20261019220000_purchase_lines_only.sql supabase/sql/tests/purchase_lines_only_test.sql

@@ -7,12 +7,17 @@
 //   SMOKE_ANON_KEY=... SMOKE_SERVICE_KEY=... SMOKE_CONFIRM=yes \
 //   deno run --allow-net --allow-env supabase/scripts/live_smoke.ts
 //
+// The chat steps send what the app sends (zad_flutter/lib/shared/chat/data/agent_remote.dart). The account is
+// on example.invalid, so the server treats it as a test account: free model keys, never the paid budget.
+//
 // Steps print PASS / FAIL / SKIPPED. Exit 0 when there is no FAIL, 1 otherwise, 2 for bad usage.
 //
 // Cleanup: the user's rows are deleted from the tables zad_purge_due_accounts clears (that function is NOT
 // used: it purges every due account in the project, not just ours), then auth.admin.deleteUser, then the
 // zad_trash copies the delete triggers made. zad_deletion_audit keeps only ids/timestamps by design
 // (no amounts or text) and is left alone.
+
+import { mentionsAmount } from "./live_smoke_match.ts";
 
 const USAGE = `Usage: deno run --allow-net --allow-env supabase/scripts/live_smoke.ts
 Required env (all four, explicit):
@@ -87,11 +92,52 @@ const OWNED: Array<[string, string]> = [
   ["zad_family_join_attempts", "user_id"],
   ["zad_health_daily", "user_id"],
   ["chat_messages", "sender_id"],
+  // written by a chat turn or the door, and also cleared by hand in zad_purge_account_data
+  ["zad_user_budget", "user_id"],
+  ["zad_energy_ledger", "user_id"],
+  ["zad_bandit_state", "user_id"],
+  ["zad_bandit_shown", "user_id"],
   ["zad_users", "id"],
 ];
 
-async function main(): Promise<{ uid: string | null }> {
-  let uid: string | null = null;
+// One chat message, exactly as the app sends it (streamed; the final `done` frame is the reply).
+async function chat(jwt: string, message: string): Promise<{ reply: string; error: string | null }> {
+  try {
+    const res = await fetch(`${URL_}/functions/v1/zad-brain`, {
+      method: "POST",
+      headers: {
+        apikey: ANON,
+        Authorization: `Bearer ${jwt}`,
+        "Content-Type": "application/json",
+        Accept: "text/event-stream, application/json",
+      },
+      body: JSON.stringify({
+        action: "agent_turn_stream",
+        message,
+        voice_mode: false,
+        language: "ar",
+        request_id: crypto.randomUUID(),
+        history: [],
+      }),
+      signal: AbortSignal.timeout(90_000),
+    });
+    const text = await res.text();
+    if (!res.ok) return { reply: "", error: `status ${res.status} ${text.slice(0, 200)}` };
+    const json: Json = (res.headers.get("content-type") ?? "").includes("text/event-stream")
+      ? text.split("\n").filter((l) => l.startsWith("data: ")).map((l) => JSON.parse(l.slice(6))).find((f) => f.done)
+      : JSON.parse(text);
+    if (!json || json.ok !== true) return { reply: "", error: `no usable reply: ${text.slice(-200)}` };
+    return { reply: `${json.reply ?? ""}`, error: null };
+  } catch (e) {
+    return { reply: "", error: (e as Error).message };
+  }
+}
+
+// Set the moment the user exists, so cleanup runs even if a later step throws.
+let uid: string | null = null;
+let chatted = false;
+
+async function main(): Promise<void> {
   const email = `smoke+${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}@example.invalid`;
   const password = `Sm0ke-${crypto.randomUUID()}`;
 
@@ -104,7 +150,7 @@ async function main(): Promise<{ uid: string | null }> {
     uid = r.json?.id ?? null;
     if (r.status >= 300 || !uid) {
       fail(step, `status ${r.status} ${r.text.slice(0, 200)}`);
-      return { uid };
+      return;
     }
     pass(step, email);
   }
@@ -117,7 +163,7 @@ async function main(): Promise<{ uid: string | null }> {
     jwt = r.json?.access_token ?? "";
     if (!jwt) {
       fail(step, `status ${r.status} ${r.text.slice(0, 200)}`);
-      return { uid };
+      return;
     }
     pass(step);
   }
@@ -198,6 +244,39 @@ async function main(): Promise<{ uid: string | null }> {
     else pass(step);
   }));
 
+  const spentNow = async () => Number((await rpc("zad_view_money")).json?.numbers?.spent?.value);
+
+  // 3c. a write through the chat. Never retried: a second send could write twice.
+  {
+    const step = "3c chat write -> zad_transactions";
+    const amount = 737;
+    const before = await spentNow();
+    chatted = true;
+    const { reply, error } = await chat(jwt, `سجل مصروف ${amount} جنيه قهوة`);
+    const rows = await admin(`/rest/v1/zad_transactions?user_id=eq.${uid}&amount=eq.${amount}&select=id`);
+    const after = await spentNow();
+    if (error) fail(step, error);
+    else if (!Array.isArray(rows.json) || rows.json.length === 0) {
+      fail(step, `no row of ${amount}; the reply was: ${reply.slice(0, 200)}`);
+    } else if (!(after >= before + amount - 0.01)) {
+      fail(step, `row exists but view spent did not grow by ${amount} (${before} -> ${after})`);
+    } else pass(step, `spent ${before} -> ${after}`);
+  }
+
+  // 3d. a read through the chat: the reply must carry the true total.
+  {
+    const step = "3d chat read -> true total";
+    const total = await spentNow();
+    let why = "";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const { reply, error } = await chat(jwt, "صرفت كام الشهر ده؟");
+      why = error ?? (Number.isFinite(total) && mentionsAmount(reply, total) ? "" : `expected ${total}, got: ${reply.slice(0, 200)}`);
+      if (!why) break;
+    }
+    if (why) fail(step, why);
+    else pass(step, `the reply says ${total}`);
+  }
+
   // 4. forecasts: read-only call on the service role; the digest is not safely callable
   {
     const step = "4a forecasts (zad_forecast_band_weekly, service role, read-only)";
@@ -215,8 +294,6 @@ async function main(): Promise<{ uid: string | null }> {
     "5 ad-credit grant by receipt",
     "SSV signed by Google: admob-ssv verifies the callback signature against Google's keys and only then calls zad_ad_reward_grant (service role); the receipt cannot be forged or simulated here",
   );
-
-  return { uid };
 }
 
 async function cleanup(uid: string | null) {
@@ -255,13 +332,14 @@ async function cleanup(uid: string | null) {
   }
 }
 
-let uid: string | null = null;
 try {
-  ({ uid } = await main());
+  await main();
 } catch (e) {
   fail("unexpected error", (e as Error).message);
 } finally {
   try {
+    // A chat turn keeps writing after it answers (shared history, learned facts): let it finish first.
+    if (chatted) await new Promise((r) => setTimeout(r, 15_000));
     await cleanup(uid);
   } catch (e) {
     fail("6 cleanup", `threw: ${(e as Error).message}`);

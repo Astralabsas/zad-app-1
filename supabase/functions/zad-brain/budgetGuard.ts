@@ -18,6 +18,8 @@ export interface BrainBudgetContext {
   adGate?: RewardedAdGateInput | null;
   /** Optional hook notified whenever `google_llm_emergency` is evaluated (telemetry / tests). */
   onDecision?: (result: BudgetGuardResult) => void;
+  /** Set by callModel when a backup model (Groq) answered a call of this turn. */
+  backupModel?: boolean;
 }
 
 type BudgetStoreAls = {
@@ -87,7 +89,7 @@ export function familyCareFromHistory(
  * Guards any paid `google_llm_emergency` call in zad-brain:
  *   - Auto-detects Family Care exemption from turn history / invoked tools / explicit context.
  *   - Enforces Rewarded Ad gate for non-exempt free-tier users.
- *   - Atomically enforces $1.00 bucket cap AND $9.00 global cap.
+ *   - Atomically enforces the monthly bucket, household and $9.00 global caps.
  *   - Fails closed when context or store is missing or throws.
  */
 export async function guardEmergencyLlmCall(opts: {
@@ -97,6 +99,8 @@ export async function guardEmergencyLlmCall(opts: {
   maxTokens?: number;
   costUsd?: number;
   ctx?: BrainBudgetContext | null;
+  /** Count and cap the spend without the Rewarded Ad gate (the streamed first call never had it). */
+  skipAdGate?: boolean;
 }): Promise<BudgetGuardResult> {
   const ctx = opts.ctx ?? currentBudgetGuard();
   const familyCare = familyCareFromHistory(opts.history, opts.forceTool, ctx?.adGate?.familyCare);
@@ -116,7 +120,7 @@ export async function guardEmergencyLlmCall(opts: {
   const decision = await authorizeGoogleSpend(ctx?.store ?? null, {
     bucket: "google_llm_emergency",
     costUsd,
-    adGate,
+    ...(opts.skipAdGate ? {} : { adGate }),
   });
   ctx?.onDecision?.(decision);
   return decision;

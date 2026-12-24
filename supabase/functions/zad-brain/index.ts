@@ -148,7 +148,7 @@ import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { adInvitation, classifyMessage, lockedReply, quotaExempt } from "./entitlement.ts";
-import { adGateFromEntitlementRow, pgBudgetStore, withBudgetGuard } from "./budgetGuard.ts";
+import { adGateFromEntitlementRow, currentBudgetGuard, isTestAccount, pgBudgetStore, withBudgetGuard } from "./budgetGuard.ts";
 import { type ChatCharge, openChatCharge, openDailyCapCharge, withChargeSettlement } from "./gate.ts";
 import { chatRequestKey } from "../_shared/requestKey.ts";
 import { hasServiceRoleAuthorization, resolveAuthedUserId } from "./auth.ts";
@@ -2471,13 +2471,16 @@ async function handleAgentTurn(
     return new Response(JSON.stringify({ ok: true, reply: relayed, executed: [], proposals: [], tool_attempted: false }), { headers: CORS_HEADERS });
   }
   // الباقة من zad_entitlements، مش من الطلب: هي اللي بتحدد الحارة والحارس (freeLane.ts) وحارس ميزانية جوجل (budgetGuard.ts).
-  const { data: entRow } = await sb.from("zad_entitlements")
-    .select("tier,tier_expires_at,ad_attempts_left,ad_voice_left,brain_session_expires_at,media_pass_expires_at")
-    .eq("user_id", userId).maybeSingle();
+  const [{ data: entRow }, testAccount] = await Promise.all([
+    sb.from("zad_entitlements")
+      .select("tier,tier_expires_at,ad_attempts_left,ad_voice_left,brain_session_expires_at,media_pass_expires_at")
+      .eq("user_id", userId).maybeSingle(),
+    isTestAccount(sb, userId),
+  ]);
   const paid = !!(entRow && entRow.tier && entRow.tier !== "free" &&
     (!entRow.tier_expires_at || new Date(entRow.tier_expires_at).getTime() > Date.now()));
   const turnBudgetCtx = {
-    store: pgBudgetStore(sb),
+    store: pgBudgetStore(sb, userId),
     adGate: adGateFromEntitlementRow(entRow, { text: String(body.message ?? "") }, "google_llm_emergency"),
   };
 
@@ -2512,8 +2515,9 @@ async function handleAgentTurn(
       // قرار المالك ٢/١١: لما المدفوع متحط، الحساب ده على المجاني (حارة internal)؛ من غيره زي الخلفية.
       return await withChargeSettlement(sb, userId, charge, () => inLane("internal", () => withBudgetGuard(turnBudgetCtx, () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge)))));
     }
-    let lane: Lane = "paid";
-    if (!paid) {
+    // Test accounts (zad_is_test_account): free keys, and not counted in the customers' free daily load.
+    let lane: Lane = testAccount ? "internal" : "paid";
+    if (!paid && !testAccount) {
       const { data: turnsToday, error: loadErr } = await sb.rpc("zad_free_load_take");
       if (loadErr) console.error("zad_free_load_take failed:", loadErr.message);
       lane = chatLane(false, loadErr ? null : Number(turnsToday), freeDailyBudget(Deno.env.get("ZAD_FREE_DAILY_BUDGET")));
@@ -3053,6 +3057,7 @@ async function handleAgentTurnInLane(
       // اللي ليها تراجع بس، فـlog_transaction نفسه كان «صفر نداء في ٣٠ يوم» هناك — قص الأدوات لازم يتبني على ده.
       prompt_sizes: {
         ...turnSizes, calls, tools_called: { ...ctx.counts }, prompt_version: CHAT_PROMPT_VERSION,
+        ...(currentBudgetGuard()?.backupModel ? { backup_model: true } : {}),
         timings: turnClock.done(),
       },
     }).eq("id", runId);
@@ -3124,6 +3129,7 @@ async function handleAgentTurnInLane(
           proposals,
           tool_attempted: true,
           partial: true,
+          ...(currentBudgetGuard()?.backupModel ? { backup_model: true } : {}),
           rejections: ctx.rejections,
           observations: ctx.observations,
         }), { headers: CORS_HEADERS });
@@ -3711,6 +3717,8 @@ async function handleAgentTurnInLane(
     specialist,
     // الموديلات اللي ردّت فعلاً: التقييم الليلي بيكتبها في detail.model، وكانت null في كل الحالات.
     model: calls.models.join(",") || null,
+    // A weaker backup model answered (part of) this turn; the app may show it.
+    ...(currentBudgetGuard()?.backupModel ? { backup_model: true } : {}),
     // شفافية الذاكرة: أعلى ٣ ملاحظات كانت **متاحة** للعقل وقت الرد ده (relevantMemory
     // مرتبة بالصلة). "متاحة" مش "استُخدمت فعلاً" — مفيش طريقة نتأكد إن الموديل استند
     // عليها بالظبط من غير تحليل النص نفسه، فده أصدق ادعاء نقدر نقوله.
