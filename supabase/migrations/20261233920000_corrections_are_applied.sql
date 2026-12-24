@@ -34,6 +34,10 @@ begin
     new.category := public.zad_canonical_category(v_right);
   end if;
   return new;
+exception when others then
+  -- الحركة هي الأصل: درس مكسور مايمنعش تسجيل فلوس.
+  raise warning 'learned category skipped: %', sqlerrm;
+  return new;
 end;
 $$;
 

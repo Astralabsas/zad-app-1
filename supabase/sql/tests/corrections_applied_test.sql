@@ -64,3 +64,8 @@ select pg_temp.who(:a);
 select pg_temp.check(pg_temp.logged(:a, 'كارفور المعادي', null, 'أخرى', null) = 'أخرى', 'a row typed by hand keeps the category chosen');
 select pg_temp.check(pg_temp.logged(:a, 'دفع بطاقة', 'كارفور المعادي', 'أخرى', 'notification_listener') = 'البقالة', 'a bank message confirmed in the app is filed the way the customer said');
 reset role;
+
+-- A lesson that cannot be read never stops money from being recorded.
+create or replace function public.zad_redact_lesson(p text) returns text language plpgsql as $$ begin raise exception 'broken lesson'; end $$;
+:server
+select pg_temp.check(pg_temp.logged(:a, 'دفع بطاقة', 'كارفور المعادي', 'أخرى', 'notification_listener') = 'أخرى', 'a broken lesson: the money is still recorded');
