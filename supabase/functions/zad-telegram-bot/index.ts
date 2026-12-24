@@ -90,7 +90,7 @@ import {
   parseNotificationReviewCallback,
   confirmMedicationKeyboard, parseMedicationCallback,
   checkInKeyboard, parseCheckInCallback, parseCheckinTextReply, checkInPromptMessage, checkInBundleMessage, checkInBundleKeyboard, type CheckinWhy, FOOD_PROFILE_QUESTION, foodProfileQuestionDue, deferForRecentOutbound, ignoredCheckinStreak, checkinPlan, CHECKIN_OFF_CALLBACK,
-  confirmToolKeyboard, parseToolCallback, pendingConfirmsBlock, planConfirmations,
+  confirmToolKeyboard, parseToolCallback, pendingConfirmsBlock, planConfirmations, repliedToBlock,
   isAdminUpdate, isHumanUpdate, isPrivateUpdate, type UpdateEnvelope,
   appointmentCheckKeyboard, parseAppointmentCheckCallback, sosAckKeyboard, parseSosAckCallback, sosAckReply, doseKeyboard, parseDoseCallback, DOSE_MOMENTS, type DoseAction,
   closeDayKeyboard, closeDayReply, parseCloseDayCallback, salaryKeyboard, parseSalaryCallback, salaryReply, nightMessage,
@@ -1678,7 +1678,7 @@ async function retryFailedTurns(sb: SupabaseClient): Promise<{ answered: number;
     .limit(5);
   let answered = 0, dropped = 0, waiting = 0;
   for (const row of (rows ?? []) as Array<{ id: string; user_id: string; user_message: string; attempts: number; created_at: string }>) {
-    let msg: { chat_id?: number; text?: string } = {};
+    let msg: { chat_id?: number; text?: string; replied_to?: string } = {};
     try { msg = JSON.parse(row.user_message ?? "{}"); } catch { /* صف بايظ: بيتشال تحت */ }
     // صف قديم من جروب أو شات الأدمن = من غير شات: بيتشال من غير لفة ولا رد.
     const chatId = isCustomerChatId(msg.chat_id) ? Number(msg.chat_id) : 0;
@@ -1699,7 +1699,7 @@ async function retryFailedTurns(sb: SupabaseClient): Promise<{ answered: number;
       .update({ attempts: row.attempts + 1 }).eq("id", row.id).eq("attempts", row.attempts).select("id");
     if (!claimed?.length) continue;
     // إعادة محاولة: العميل مش مستني الرد، واللفة الأولى يمكن كتبت ⇒ الفلوس بكارت تأكيد.
-    const turn = await agentTurnReply(sb, row.user_id, chatId, text, false, true, false, true, `telegram:retry:${row.id}`);
+    const turn = await agentTurnReply(sb, row.user_id, chatId, text, false, true, false, true, `telegram:retry:${row.id}`, msg.replied_to);
     if (turn.lines.length === 0) {
       waiting++;
       continue;
@@ -1724,6 +1724,7 @@ async function agentTurnReply(
   voiceMode = false,
   detectFromText = true,
   requestId?: string,
+  repliedTo?: string | null,
 ): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[]; undo?: InlineKeyboardButton[][]; appCommands?: InlineKeyboardButton[][] }> {
   // ── ربط الإجابة بالسؤال ──────────────────────────────────────────────────
   // زاد بيبعت أسئلة على تليجرام ("راتبك بيجي يوم ١٦ من كل شهر — أظبط الشهر عندك على
@@ -1755,6 +1756,7 @@ async function agentTurnReply(
   // قبل الرسالة نفسها مش قبل بلوك السؤال (عدّاد السؤال المعلّق بيدوّر على أول الرسالة).
   const intentHint = replyIntentHint(text, (waiting?.length ?? 0) > 0);
   if (intentHint) outgoing = outgoing.slice(0, outgoing.length - text.length) + intentHint + text;
+  outgoing = outgoing.slice(0, outgoing.length - text.length) + repliedToBlock(repliedTo) + text;
 
   // السياق بيتقرا **قبل** ما رسالة اللفة دي تتسجل، عشان الرسالة الحالية تتبعت
   // مرة واحدة (في `message`) مش مرتين.
@@ -2128,6 +2130,7 @@ bot.on("message:text", async (ctx) => {
     false,
     true,
     `telegram:${ctx.chat.id}:${ctx.message.message_id}`,
+    ctx.message.reply_to_message?.text ?? ctx.message.reply_to_message?.caption,
   );
   const errorReason = turnReply.errorReason;
   // لو الوكيل ماردش (مفيش سطور) الإلغاء بيتقال مع رسالة الـholding تحت، مش لوحده.
@@ -2163,7 +2166,7 @@ bot.on("message:text", async (ctx) => {
   }
   const { error: queueErr } = await sb.from("zad_brain_queue").insert({
     user_id: userId, trigger: TELEGRAM_RETRY_TRIGGER,
-    user_message: JSON.stringify({ chat_id: ctx.chat.id, text: ctx.message.text }),
+    user_message: JSON.stringify({ chat_id: ctx.chat.id, text: ctx.message.text, replied_to: ctx.message.reply_to_message?.text }),
     last_error: (errorReason ?? "").slice(0, 300),
   });
   const holding0 = queueErr
@@ -2231,6 +2234,7 @@ bot.on("message:voice", async (ctx) => {
     true,
     true,
     `telegram:${ctx.chat.id}:${ctx.message.message_id}`,
+    ctx.message.reply_to_message?.text ?? ctx.message.reply_to_message?.caption,
   );
 
   if (turnReply.lines.length > 0) {

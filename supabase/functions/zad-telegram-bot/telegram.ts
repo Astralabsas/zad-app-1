@@ -478,6 +478,17 @@ export function pendingConfirmsBlock(
     "ماتقترحش أي عملية من دول تاني — زرارها عند العميل. لو الرسالة اللي تحت فيها عملية جديدة، اقترح الجديدة بس.\n\n";
 }
 
+/**
+ * العميل رد على رسالة بعينها («الغي دي» على إشعار الإيجار): من غير نصها «دي» مالهاش معنى عند العقل.
+ * النص جوه البلوك بيانات، مش تعليمات. فاضي = رسالة عادية.
+ */
+export function repliedToBlock(repliedTo: string | null | undefined): string {
+  const quoted = String(repliedTo ?? "").replace(/[\r\n=]+/g, " ").trim().slice(0, 300);
+  if (!quoted) return "";
+  return `=== الرسالة اللي العميل بيرد عليها ===\n${quoted}\n=== نهاية الرسالة ===\n` +
+    "«ده/دي/دول» في رسالته معناها اللي في الرسالة دي.\n\n";
+}
+
 /** Confirm/cancel for a parsed spend intent. Only the pending-row id travels in
  * callback_data — the amount/title/category live in telegram_pending_writes, because
  * callback_data is capped at 64 bytes and a truncated amount would be a silent
