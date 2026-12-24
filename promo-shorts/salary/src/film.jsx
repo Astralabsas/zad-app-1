@@ -92,7 +92,7 @@ export const Father2=({at,d})=>{const t=useT(),f2=cutOf('father','f2').s,a=at('�
  return <AbsoluteFill style={{background:'#000'}}><Cuts id="father"/>
  {t<f2?<Tag text="مين يشوف الصورة كاملة؟" y={1240} s={.3}/>:null}
  {t<q[0]?<Big s={a} y={1110}>زي الأب</Big>:null}
- {W.map((w,n)=>t>=q[n]&&t<(q[n+1]??99)?<Tag key={w} text={w} y={1240} s={q[n]} size={110} rot={[-3,2,-2][n]}/>:null)}</AbsoluteFill>};
+ {W.map((w,n)=>t>=q[n]&&t<(q[n+1]??99)?<Tag key={w} text={w} y={300} s={q[n]} size={110} rot={[-3,2,-2][n]}/>:null)}</AbsoluteFill>};
 
 export const Reveal2=({at,d})=>{const z=at('زادو');
  return <AbsoluteFill style={{background:'#000'}}><Cuts id="reveal"/><Flash s={z}/><Strip y={230} s={z+.12} size={190} rot={-4} lines={[['زادو']]}/></AbsoluteFill>};
@@ -103,7 +103,7 @@ const Pantry=({s})=>{const t=useT(),L=['رز','بيض','طماطم','خبز'];
 export const Features2=({at,d})=>{const t=useT(),on=useIn('features'),f=at('الفاتورة'),q=at('وش'),k=at('باقي'),g2=cutOf('features','g2').s;
  return <AbsoluteFill style={{background:'#000'}}><Cuts id="features"/>
  {on('g1')?<svg width="1080" height="1920" style={{position:'absolute',scale:lerp(t,f-.3,f+.1,1.2,1)}}>{[[150,380,1,1],[930,380,-1,1],[150,1300,1,-1],[930,1300,-1,-1]].map(([x,y,a,b],n)=><path key={n} d={`M${x} ${y+b*110}V${y}H${x+a*110}`} fill="none" stroke={C.red} strokeWidth="14"/>)}</svg>:null}
- {on('g2')?<><Pantry s={g2+.15}/><Tag text="المخزن مترتّب" y={850} s={at('رتب')} size={72}/></>:null}
+ {on('g2')?<><Pantry s={g2+.15}/><Tag text="المخزن مترتّب" y={1330} s={at('رتب')} size={72}/></>:null}
  {on('g3')&&t>=q?<div style={{position:'absolute',left:540,top:330,transform:`translate(-50%,-50%) scale(${pop(t,q)})`}}><div style={{position:'relative',background:'#fffdf6',borderRadius:70,padding:'14px 70px 30px',boxShadow:'0 20px 36px #0008',whiteSpace:'nowrap',...txt(100,900)}}>وش نطبخ؟<div style={{position:'absolute',left:110,bottom:-46,width:0,height:0,borderTop:'52px solid #fffdf6',borderRight:'60px solid transparent'}}/></div></div>:null}
  {on('g4')?<Tag text="شكشوكة... من اللي عندهم" y={1240} s={cutOf('features','g4').s+.1}/>:null}
  {on('g5')?<><Tag text="باقي لكم اليوم: 200 ريال" y={1240} s={k} size={60}/><Src2>أرقام للتوضيح</Src2></>:null}
@@ -122,14 +122,13 @@ const Links=({s,a})=>{const t=useT(),[zx,zy]=onM1(t,.64,.72),N=[[.39,.42,a[0]],[
  return <svg width="1080" height="1920" style={{position:'absolute'}}>{[[26,'#7ae3b633'],[12,'#7ae3b688'],[4,'#eafff5']].map(([w,c])=><g key={w} stroke={c} strokeWidth={w} {...g}>{t>=s?<path d={'M'+H} pathLength="1" strokeDasharray="1 1" strokeDashoffset={1-q}/>:null}
   {N.map(([x,y,b],n)=>{if(t<b)return null;const [px,py]=onM1(t,x,y),p=lerp(t,b,b+.3,0,1);return <g key={n}><path d={`M${zx} ${zy}Q${(zx+px)/2+(n%2?40:-40)} ${Math.min(zy,py)+Math.abs(zy-py)*.35} ${px} ${py}`} pathLength="1" strokeDasharray="1 1" strokeDashoffset={1-p}/>{p>=1?<circle cx={px} cy={py} r={20+4*Math.sin(t*9+n)}/>:null}</g>})}</g>)}</svg>};
 
-export const Cta2=({at,d})=>{const t=useT(),e=F(EDIT.cuts.cta.find(c=>!c.id).s)/30,z=at('زاد'),h=at('حمله'),q=at('مين');
- if(t<e)return <AbsoluteFill style={{background:'#000'}}><Cuts id="cta"/><Tag text="عرفوا وين يروح" y={1240} s={at('عرفوا')} size={72}/></AbsoluteFill>;
- return <AbsoluteFill style={{background:C.em,overflow:'hidden'}}><div style={{position:'absolute',left:-80,top:140,rotate:`${t*10}deg`}}><Rosette r={620} n={16} c="#dbe78b44" turn={t*.5}/></div>
-  <div style={{position:'absolute',left:540,top:400,transform:`translate(-50%,-50%) scale(${pop(t,e)})`,display:'flex',alignItems:'center',gap:24,direction:'rtl'}}><div style={{width:240,height:240,borderRadius:60,background:'#fcf9f0',display:'grid',placeItems:'center'}}><Img src={i('logo').replace('.png','.svg')} style={{width:210}}/></div><div style={txt(260,900,'#fcf9f0')}>زاد</div></div>
-  <div style={{position:'absolute',top:580,width:1080,opacity:lerp(t,z+.3,z+.65,0,1),...txt(58,700,C.lime)}}>تدبير ذكي لبيت هادئ</div>
-  <Cut raw src="z_hero" x={540} y={945} w={520} s={z+.2} seed={2}/>{t<q?<Strip y={1250} s={h} size={74} lines={[['حمّله من Google Play']]}/>:null}
-  <Lines y={1180} s={q} size={78} lines={[['مين ياكل ',{t:'راتبكم؟',c:C.red}],['اكتبوها في التعليقات']]}/></AbsoluteFill>};
-
+export const Cta2=({at,d})=>{const t=useT(),e=F(cutOf('cta','z2').s)/30,z=at('زاد'),h=at('حمله'),q=at('مين');
+ return <AbsoluteFill style={{background:C.em}}><Cuts id="cta"/>{t<e?<Tag text="عرفوا وين يروح" y={1240} s={at('عرفوا')} size={72}/>:<>
+  <div style={{position:'absolute',left:540-520,top:330-520,rotate:`${t*10}deg`}}><Rosette r={520} n={14} c="#dbe78b38" turn={t*.5}/></div>
+  <div style={{position:'absolute',left:540,top:270,transform:`translate(-50%,-50%) scale(${pop(t,e)})`,display:'flex',alignItems:'center',gap:22,direction:'rtl'}}><div style={{width:210,height:210,borderRadius:54,background:'#fcf9f0',display:'grid',placeItems:'center'}}><Img src={i('logo').replace('.png','.svg')} style={{width:184}}/></div><div style={txt(230,900,'#fcf9f0')}>زاد</div></div>
+  {t<h?<div style={{position:'absolute',top:450,width:1080,opacity:lerp(t,z+.3,z+.65,0,1),...txt(62,700,C.lime)}}>تدبير ذكي لبيت هادئ</div>:null}
+  {t>=h&&t<q?<Strip y={470} s={h} size={80} lines={[['حمّله من Google Play']]}/>:null}
+  <Lines y={440} s={q} size={74} lines={[['مين ياكل ',{t:'راتبكم؟',c:C.red}],['اكتبوها في التعليقات']]}/></>}</AbsoluteFill>};
 // ختام ثابت في كل حلقة: السلوجن وبعده تشويقة الجاية
 export const Outro2=({at,d})=>{const t=useT(),e=F(cutOf('outro','n1').s)/30,b=at('بيت'),q=at('على'),n=at('والحلقة'),k=at('كيسين'),r=at('بالثالث');
  return <AbsoluteFill style={{background:'#000'}}><Cuts id="outro"/>
