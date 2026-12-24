@@ -118,9 +118,9 @@ export const Family2=({at,d})=>{const t=useT(),a=[at('الأب'),at('والأم'
   <Flash s={fl} d={.25}/></AbsoluteFill>};
 // نقطة في الصورة ← مكانها على الشاشة مع حركة كاميرا m1
 const M1=cutOf('family','m1').d+.07,onM1=(t,x,y)=>{const q0=Math.min(1,Math.max(0,t/M1)),q=q0*q0*(3-2*q0),z=1.2-.18*q,b=.5/z,cy=Math.min(.56-.06*q,1-b);return [(x-.5)*z*1080+540,((y-cy)*z+.5)*1920]};
-const Links=({s,a})=>{const t=useT(),[zx,zy]=onM1(t,.64,.72),N=[[.39,.42,a[0]],[.60,.44,a[1]],[.27,.30,a[1]+.2],[.23,.66,a[1]+.3],[.85,.44,a[1]+.4]],H=[[.07,.93],[.07,.20],[.5,.075],[.93,.20],[.93,.93]].map(([x,y])=>onM1(t,x,y).join(' ')).join('L'),g={fill:'none',strokeLinecap:'round',strokeLinejoin:'round'},q=lerp(t,s,s+.9,0,1);
+const Links=({s,a})=>{const t=useT(),[zx,zy]=onM1(t,.64,.72),N=[[.39,.42,a[0]],[.60,.44,a[1]],[.17,.37,a[1]+.2],[.23,.66,a[1]+.3],[.85,.44,a[1]+.4]],H=[[.07,.93],[.07,.20],[.5,.075],[.93,.20],[.93,.93]].map(([x,y])=>onM1(t,x,y).join(' ')).join('L'),g={fill:'none',strokeLinecap:'round',strokeLinejoin:'round'},q=lerp(t,s,s+.9,0,1);
  return <svg width="1080" height="1920" style={{position:'absolute'}}>{[[26,'#7ae3b633'],[12,'#7ae3b688'],[4,'#eafff5']].map(([w,c])=><g key={w} stroke={c} strokeWidth={w} {...g}>{t>=s?<path d={'M'+H} pathLength="1" strokeDasharray="1 1" strokeDashoffset={1-q}/>:null}
-  {N.map(([x,y,b],n)=>{if(t<b)return null;const [px,py]=onM1(t,x,y),p=lerp(t,b,b+.3,0,1);return <g key={n}><path d={`M${zx} ${zy}Q${(zx+px)/2+(n%2?40:-40)} ${Math.min(zy,py)+Math.abs(zy-py)*.35} ${px} ${py}`} pathLength="1" strokeDasharray="1 1" strokeDashoffset={1-p}/>{p>=1?<circle cx={px} cy={py} r={20+4*Math.sin(t*9+n)}/>:null}</g>})}</g>)}</svg>};
+  {N.map(([x,y,b],n)=>{if(t<b)return null;const [px,py]=onM1(t,x,y),p=lerp(t,b,b+.3,0,1);return <g key={n}><path d={`M${zx} ${zy}Q${n===2?px-20:(zx+px)/2+(n%2?40:-40)} ${Math.min(zy,py)+Math.abs(zy-py)*.35} ${px} ${py}`} pathLength="1" strokeDasharray="1 1" strokeDashoffset={1-p}/>{p>=1?<circle cx={px} cy={py} r={20+4*Math.sin(t*9+n)}/>:null}</g>})}</g>)}</svg>};
 
 export const Cta2=({at,d})=>{const t=useT(),e=F(cutOf('cta','z2').s)/30,z=at('زاد'),h=at('حمله'),q=at('مين');
  return <AbsoluteFill style={{background:C.em}}><Cuts id="cta"/>{t<e?<Tag text="عرفوا وين يروح" y={1240} s={at('عرفوا')} size={72}/>:<>

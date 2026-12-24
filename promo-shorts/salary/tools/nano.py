@@ -28,5 +28,12 @@ def end():
     K=cv2.getPerspectiveTransform(np.float32([[0,0],[w,0],[w,h+30],[0,h+30]]),q)
     a=cv2.warpPerspective(a,M,b.shape[1::-1],flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE).astype(np.float32);m=cv2.GaussianBlur(cv2.warpPerspective(m,K,b.shape[1::-1]),(0,0),1.2).astype(np.float32)[...,None]/255
     return b*(1-m)+(a*.86+b*.12)*m
-R={'n_open':lambda:cv2.imread(A+'6.jpg'),'n_happy':lambda:cv2.imread(A+'5.jpg'),'n_shadow':lambda:cv2.imread(A+'4.jpg'),'n_pantry':lambda:cv2.imread(A+'3.jpg'),'n_mom':mom,'n_end':end}
+def zado():
+    # زادو لوحده من صورة ٦ عشان يتركّب في مشهد العيلة بنفس خامته
+    k=1.0435;b=cv2.imread(A+'6.jpg');q=cv2.resize(b,None,fx=.5,fy=.5);g=np.full(q.shape[:2],cv2.GC_BGD,np.uint8);S=lambda *v:tuple(int(x*k/2) for x in v)
+    cv2.rectangle(g,S(165,810),S(1285,1830),cv2.GC_PR_BGD,-1);cv2.ellipse(g,S(724,1385),S(330,365),0,0,360,cv2.GC_FGD,-1)
+    for a,c,w in(((400,1370),(285,1310),70),((285,1310),(230,1270),60),((1050,1370),(1165,1310),70),((1165,1310),(1215,1270),60),((570,1680),(570,1780),90),((880,1680),(880,1780),90),((724,990),(724,930),24),((610,885),(690,920),28),((750,900),(840,850),28)):cv2.line(g,S(*a),S(*c),cv2.GC_FGD,max(1,int(w*k/2)))
+    cv2.grabCut(q,g,None,np.zeros((1,65)),np.zeros((1,65)),4,cv2.GC_INIT_WITH_MASK);m=((g==1)|(g==3)).astype(np.uint8);m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((7,7))),cv2.MORPH_CLOSE,np.ones((9,9)))
+    c,_=cv2.findContours(m,0,1);m=cv2.drawContours(m*0,[max(c,key=cv2.contourArea)],-1,1,-1);a=cv2.resize(cv2.GaussianBlur(cv2.erode(m,np.ones((3,3))).astype(np.float32),(0,0),1.3),b.shape[1::-1]);a=np.clip((a-.25)/.6,0,1)*255;return np.dstack([b,a.astype(np.uint8)])
+R={'n_open':lambda:cv2.imread(A+'6.jpg'),'n_happy':lambda:cv2.imread(A+'5.jpg'),'n_shadow':lambda:cv2.imread(A+'4.jpg'),'n_pantry':lambda:cv2.imread(A+'3.jpg'),'n_mom':mom,'n_end':end,'z_nano':zado}
 for k,f in R.items():cv2.imwrite(O+k+'.png',np.clip(f(),0,255).astype(np.uint8));print(k)
