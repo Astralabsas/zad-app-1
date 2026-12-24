@@ -138,7 +138,7 @@ import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
-import { type FastIntent, formatBalanceReply, parseFastPath } from "./fastPath.ts";
+import { chooseCategory, type FastIntent, formatBalanceReply, parseFastPath } from "./fastPath.ts";
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
@@ -2293,10 +2293,24 @@ async function answerFastPath(
 
   const input: Record<string, unknown> = {
     amount: intent.amount,
-    txn_kind: "expense",
+    txn_kind: intent.kind === "log_income" ? "income" : "expense",
     title: intent.title,
   };
   if (intent.wallet) input.wallet = intent.wallet;
+  if (intent.kind === "log_expense") {
+    // التعلّم: الاسم اللي العميل أو الموديل صنّفه مرة مابيرجعش للموديل. من غير فئة معروفة = الموديل.
+    const [past, lessons] = await Promise.all([
+      sb.from("zad_transactions").select("title,merchant_name,category").eq("user_id", userId)
+        .eq("txn_kind", "expense").order("created_at", { ascending: false }).limit(300),
+      sb.from("zad_corrections").select("subject,right_answer").eq("user_id", userId)
+        .eq("kind", "category").order("created_at", { ascending: false }).limit(100),
+    ]);
+    const category = chooseCategory(intent.title, past.data ?? [], lessons.data ?? []);
+    if (!category) return null;
+    input.category = category;
+  } else if (/مرتب|راتب/.test(intent.title)) {
+    input.category = "الراتب";
+  }
 
   // F4: «صرفت 50 قهوة» طلب صريح — بيتسجل على طول ومعاه «ارجع فيه». اللقطة الكاملة عشان حارس حساب الطفل.
   if (runsImmediately({ tool: "log_transaction", input, ...said }, newImmediateState())) {
