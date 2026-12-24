@@ -50,3 +50,10 @@ Deno.test("413: one smaller request, not the same size again", async () => {
   await assertRejects(() => run([tooLarge], again));
   assertEquals(again.length, 2);
 });
+
+Deno.test("the big model's daily share is spent on every key: the small one answers", async () => {
+  const sent: any[] = [];
+  const spent = () => new Response(JSON.stringify({ error: { message: "requests per day" } }), { status: 429, headers: { "retry-after": "600" } });
+  assertEquals((await run([spent, () => ok("تمام")], sent)).text, "تمام");
+  assertEquals(sent.map((s) => s.model), ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
+});

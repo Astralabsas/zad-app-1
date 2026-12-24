@@ -266,6 +266,8 @@ function modelChain(primary: string): string[] {
 // مع "Error: gemini 503 … high demand" كأكتر خطأ متكرر.
 const GROQ_KEY_POOL: string[] = groqKeys((n) => Deno.env.get(n));
 const GROQ_MODEL = Deno.env.get("ZAD_GROQ_TEXT_MODEL") ?? "openai/gpt-oss-120b";
+/** حصة جروك اليومية لكل موديل لوحده: لما الكبير يخلص على كل المفاتيح، الأصغر يرد بدل ما الرسالة تقع. */
+const GROQ_SPARE_MODEL = "openai/gpt-oss-20b";
 
 const cfg = () => {
   const provider = (Deno.env.get("ZAD_PROVIDER") ?? "anthropic") as Provider;
@@ -486,17 +488,20 @@ async function callModelRaw(opts: {
 
   let groqErrMsg: string | null = null;
   if (groqAllowed) {
-    const groqModel = opts.groqModel ?? GROQ_MODEL;
-    console.warn(`[zad-brain] whole Gemini chain unavailable [${trail.join(" | ")}]; falling back to Groq ${groqModel}`);
-    const t0 = Date.now();
-    try {
-      const reply = await withRetry(() => sendGroq({ ...opts, model: groqModel }));
-      recordRound({ engine: `groq:${groqModel}`, ok: true, startedAtMs: t0 });
-      return { ...reply, model: groqModel };
-    } catch (e) {
-      groqErrMsg = e instanceof Error ? e.message : String(e);
-      recordRound({ engine: `groq:${groqModel}`, ok: false, startedAtMs: t0, error: groqErrMsg.slice(0, 100) });
-      trail.push(`groq:${groqModel}: failed`);
+    for (const groqModel of new Set([opts.groqModel ?? GROQ_MODEL, GROQ_SPARE_MODEL])) {
+      console.warn(`[zad-brain] whole Gemini chain unavailable [${trail.join(" | ")}]; falling back to Groq ${groqModel}`);
+      const t0 = Date.now();
+      try {
+        const reply = await withRetry(() => sendGroq({ ...opts, model: groqModel }));
+        recordRound({ engine: `groq:${groqModel}`, ok: true, startedAtMs: t0 });
+        return { ...reply, model: groqModel };
+      } catch (e) {
+        groqErrMsg = e instanceof Error ? e.message : String(e);
+        recordRound({ engine: `groq:${groqModel}`, ok: false, startedAtMs: t0, error: groqErrMsg.slice(0, 100) });
+        trail.push(`groq:${groqModel}: failed`);
+        // أي فشل غير الحصة (مفتاح مرفوض، رد مكسور) مش بيتصلح بموديل أصغر.
+        if (!groqErrMsg.includes("429 on every key")) break;
+      }
     }
   }
 
@@ -1081,9 +1086,11 @@ async function sendGroqOnPool(o: Parameters<typeof sendOpenAICompatible>[0]): Pr
   // و429 كان بيترمي لـwithRetry: بيستنى retry-after (ممكن دقايق لحد اليوم) وبيجرّب ٣ مرات
   // بس، فمفتاح رابع في المسبح عمره ما كان بيتوصله. دلوقتي اللي بعده فوراً، واللي خلصت حصته
   // بيرتاح على قد retry-after.
+  const resting = groqResting.get(o.model) ?? new DeadKeys();
+  groqResting.set(o.model, resting);
   let lastError: unknown = null;
   let shortestWaitMs = Infinity;
-  for (const key of groqDeadKeys.order(GROQ_KEY_POOL, start)) {
+  for (const key of resting.order(groqDeadKeys.order(GROQ_KEY_POOL, start), 0)) {
     try {
       return await sendOpenAICompatible(o, { key, baseUrl: "https://api.groq.com/openai/v1", who: "groq" });
     } catch (e) {
@@ -1094,7 +1101,7 @@ async function sendGroqOnPool(o: Parameters<typeof sendOpenAICompatible>[0]): Pr
         continue;
       }
       const retryAfterMs = e instanceof RetryableError ? e.retryAfterMs : undefined;
-      if (groqDeadKeys.markIfRateLimited(key, status, retryAfterMs)) {
+      if (resting.markIfRateLimited(key, status, retryAfterMs)) {
         shortestWaitMs = Math.min(shortestWaitMs, retryAfterMs ?? RATE_LIMIT_DEFAULT_MS);
         console.warn(`[zad-brain] groq key 429 (retry-after ${retryAfterMs ?? "?"}ms) — resting it, next key`);
         lastError = e;
@@ -1114,6 +1121,8 @@ async function sendGroqOnPool(o: Parameters<typeof sendOpenAICompatible>[0]): Pr
 const GROQ_MAX_WAIT_MS = 5_000;
 let groqKeyCursor = 0;
 const groqDeadKeys = new DeadKeys();
+/** راحة الـ429 لكل موديل لوحده، زي الحصة نفسها. */
+const groqResting = new Map<string, DeadKeys>();
 
 async function sendOpenAICompatible(o: {
   model: string; system: string; tools: ToolDef[]; history: Turn[]; maxTokens?: number;
