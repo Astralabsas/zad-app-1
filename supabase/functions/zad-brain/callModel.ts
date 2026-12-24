@@ -26,6 +26,7 @@ export const ANY_TOOL = "*";
 // كل محوّل بيترجم الشكل ده لصيغته في كل نداء، فتبديل المزوّد
 // وسط محادثة يبقى ممكن.
 // ------------------------------------------------------------
+import { isBrokenReply } from "./brokenReply.ts";
 import { mentionsGlucose } from "../_shared/or/glucoseGuard.ts";
 import { evalKeyOrder, internalKeyOrder, keyOrder, type Lane, paidReservedCount, reservedCount } from "./keyLanes.ts";
 import { DeadKeys, RATE_LIMIT_DEFAULT_MS } from "../_shared/deadKeys.ts";
@@ -999,7 +1000,7 @@ export function fitForGroq<T extends { system: string; tools: ToolDef[]; history
   o: T,
   budgetTokens = GROQ_REQUEST_BUDGET_TOKENS,
 ): T {
-  const est = (chars: number) => Math.ceil(chars / 2.5);
+  const est = (chars: number) => Math.ceil(chars / GROQ_CHARS_PER_TOKEN);
   const maxTokens = Math.min(o.maxTokens ?? 1500, 700);
   const history = o.history.slice(-6);
   const historyTokens = est(JSON.stringify(history).length);
@@ -1020,7 +1021,7 @@ export function fitForGroq<T extends { system: string; tools: ToolDef[]; history
   left -= used;
 
   let system = o.system;
-  const maxSystemChars = Math.max(0, Math.floor(left * 2.5));
+  const maxSystemChars = Math.max(0, Math.floor(left * GROQ_CHARS_PER_TOKEN));
   if (system.length > maxSystemChars) {
     const head = Math.floor(maxSystemChars * 0.6);
     const tail = maxSystemChars - head;
@@ -1029,8 +1030,11 @@ export function fitForGroq<T extends { system: string; tools: ToolDef[]; history
   return { ...o, system, tools, history, maxTokens };
 }
 
-/** حد جروك المجاني ٨٠٠٠/دقيقة للموديل؛ هامش للفرق بين تقديرنا وعدّاده. */
-const GROQ_REQUEST_BUDGET_TOKENS = 6800;
+/** مقاس بـo200k_base على برومبت جروك وتعريفات الأدوات الحقيقية: ٣٫٠٦ حرف/توكن للسيستم و٣٫٢
+ *  وسيط للأداة (p10 = ٢٫٨٧). ÷٢٫٥ القديمة كانت بتسيب حوالي ٢٥٠٠ توكن فاضية. */
+const GROQ_CHARS_PER_TOKEN = 3;
+/** حد جروك المجاني ٨٠٠٠/دقيقة للموديل (الطلب + الإجابة لازم تحت ٧٦٠٠)؛ هامش للأدوات الأكثف. */
+const GROQ_REQUEST_BUDGET_TOKENS = 7500;
 
 async function sendGroq(o: {
   model: string; system: string; tools: ToolDef[]; history: Turn[]; maxTokens?: number; groqSystem?: string; groqTools?: ToolDef[];
@@ -1038,9 +1042,38 @@ async function sendGroq(o: {
   forceTool?: string;
   temperature?: number;
 }): Promise<ModelReply> {
-  o = fitForGroq({ ...o, system: o.groqSystem ?? o.system, tools: o.groqTools ?? o.tools });
+  const raw = { ...o, system: o.groqSystem ?? o.system, tools: o.groqTools ?? o.tools };
+  try {
+    return await sendGroqSized(fitForGroq(raw));
+  } catch (e) {
+    if (!isTooLarge(e)) throw e;
+    // 413: نفس الحجم هيترفض تاني — ربع أقل ومرة واحدة.
+    try {
+      return await sendGroqSized(fitForGroq(raw, GROQ_REQUEST_BUDGET_TOKENS * 0.75));
+    } catch (e2) {
+      if (!isTooLarge(e2)) throw e2;
+      throw new ProviderUnavailableError("groq: 413 after shrinking", "groq 413");
+    }
+  }
+}
+
+const isTooLarge = (e: unknown): boolean => e instanceof Error && /groq 413/.test(e.message);
+
+async function sendGroqSized(o: Parameters<typeof sendOpenAICompatible>[0]): Promise<ModelReply> {
   // تفكير gpt-oss «low» + إجابة JSON صغيرة: أقل من ٥٠٠ كان بيرجع فاضي (نفس قياس core-intelligence).
   if (o.responseSchema) o = { ...o, maxTokens: Math.max(o.maxTokens ?? 0, 500) };
+  const reply = await sendGroqOnPool(o);
+  // رد مكسور من غير أداة (نقط وتفكير متسرّب): محاولة واحدة على حرارة صفر، وبعدها مسار الفشل العادي.
+  if (o.responseSchema || reply.toolCalls.length > 0 || !isBrokenReply(reply.text)) return reply;
+  console.warn("[zad-brain] groq sent a broken reply, asking once more at temperature 0");
+  const again = await sendGroqOnPool({ ...o, temperature: 0 });
+  if (again.toolCalls.length === 0 && isBrokenReply(again.text)) {
+    throw new ProviderUnavailableError("groq: broken reply twice", "groq broken reply");
+  }
+  return { ...again, usage: { inTok: reply.usage.inTok + again.usage.inTok, outTok: reply.usage.outTok + again.usage.outTok } };
+}
+
+async function sendGroqOnPool(o: Parameters<typeof sendOpenAICompatible>[0]): Promise<ModelReply> {
   const start = groqKeyCursor % GROQ_KEY_POOL.length;
   groqKeyCursor = (groqKeyCursor + 1) % GROQ_KEY_POOL.length;
   // كان مفتاح واحد لكل محاولة، و401 = ConfigError مابيتعادش — فالمفتاح المرفوض كان بيوقّع رجل
