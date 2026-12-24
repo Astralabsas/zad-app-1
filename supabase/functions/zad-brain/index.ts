@@ -191,6 +191,7 @@ import { HOUSE_STORY_SCOPE, buildHouseStory, replyStyle, replyStyleLine, soulEna
 import { loadSkills, skillsBlock } from "./skills.ts";
 import { canSeeFamilySpending, visibleSpenders } from "./familyAccess.ts";
 import { runResearch, runStaffRound, type SearchHit, staffBlock } from "./staff.ts";
+import { runDailyCards } from "./dailyCards.ts";
 import { handoverCard, HANDOVER_DEFAULT_DAYS } from "./handover.ts";
 import { nextRenewal } from "../_shared/nextRenewal.ts";
 import { type GatheringMeal, gatheringListRows, gatheringPlan } from "./gathering.ts";
@@ -6197,6 +6198,23 @@ async function handleRequest(req: Request): Promise<Response> {
       now: Date.now(), budget: Math.min(DAILY_NOTES_MAX, dayBudget.dailyNotes), cardTitles: snap?.attention?.recent_card_titles,
       engagement: snap?.engagement, senders: dayBudget.senders,
     }).deliver;
+    // كروت الصبح من القواعد (dailyCards.ts): نفس الحراس والتدقيق، وصفر توكنز. event/geofence لسه بالموديل تحت.
+    if (trigger === "daily") {
+      const isMinor = isChildSnapshot(snap) || await isMinorAccount(sb, userId);
+      for (const card of await runDailyCards(sb, userId, snap, rankedStaff, isMinor)) {
+        const result = await runTool(sb, userId, card.tool, card.input, snap, ctx, scope);
+        if (!result.startsWith("مرفوض:")) executedSummaries.push(result);
+      }
+      await sb.from("zad_brain_runs").update({
+        status: "success", finished_at: new Date().toISOString(), input_tokens: 0, output_tokens: 0,
+        mutations: ctx.mutations, rejections: ctx.rejections, prompt_sizes: { calls: { models: [] } },
+      }).eq("id", runId);
+      return new Response(JSON.stringify({
+        message: executedSummaries.join(" "), insights_emitted: ctx.insightCount, mutations: ctx.mutations,
+        rejections: ctx.rejections, observations: ctx.observations, tokens: { input: 0, output: 0 },
+      }), { headers: CORS_HEADERS });
+    }
+
     const history: Turn[] = [{ role: "user", text: (userMessage ?? `trigger: ${trigger}`) + staffBlock(rankedStaff) }];
 
     // نداء أدوات حقيقي دلوقتي (مش JSON مكتوب في نص)، عن طريق turn حقيقي role:"tool" مش
@@ -6327,7 +6345,7 @@ async function handleRequest(req: Request): Promise<Response> {
         ? `معرفتش أنفذ الطلب: ${allTurnRejections.join(" | ")}`
         : anyActionAttempted ? "" : modelOwnMessage;
 
-    await recordPromiseDrift(sb, userId, runId, trigger === "daily" ? "daily" : "event", finalMessage, executedSummaries.length > 0 ? ["executed"] : []);
+    await recordPromiseDrift(sb, userId, runId, "event", finalMessage, executedSummaries.length > 0 ? ["executed"] : []);
 
     await sb.from("zad_brain_runs").update({
       status: "success", finished_at: new Date().toISOString(),
