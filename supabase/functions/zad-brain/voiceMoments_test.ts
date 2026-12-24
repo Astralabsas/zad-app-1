@@ -1007,5 +1007,5 @@ Deno.test("a queue full of rain does not hold a reminder back", async () => {
   // deno-lint-ignore no-explicit-any
   await processVoiceMoments(sb as any, {} as any, 20);
   assertEquals(claimed[0], "dose");
-  assertEquals(claimed.length, 41);
+  assertEquals(claimed.length, 21);
 });

@@ -10,3 +10,11 @@ create table public.zad_voice_moments (
 );
 create or replace function public.zad_market_timezone(p_country text) returns text language sql immutable as $$
   select case upper(coalesce(p_country, '')) when 'SA' then 'Asia/Riyadh' else 'Africa/Cairo' end $$;
+-- What 20261234040000_voice_and_home_state_pace.sql touches on top of that (rain_every_hour_test.sql).
+create table public.telegram_bindings (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null, chat_id bigint, bound_at timestamptz);
+create schema cron;
+create table cron.job (jobid bigserial primary key, jobname text unique, schedule text, command text);
+create function cron.unschedule(p text) returns boolean language sql as $$ delete from cron.job where jobname = p returning true $$;
+create function cron.schedule(n text, s text, c text) returns bigint language sql as
+  $$ insert into cron.job (jobname, schedule, command) values (n, s, c) returning jobid $$;

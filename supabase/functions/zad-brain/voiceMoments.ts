@@ -1475,10 +1475,10 @@ export async function processVoiceMoments(
   };
   let rows = await oldest(limit);
   // Rain queues a row per account every hour. A full batch with rain in it may hide reminders behind it, so those
-  // come first, and twice as many rain rows go with them to drain the hour.
+  // come first, with one batch of rain behind them.
   if (rows.length === limit && rows.some((r) => r.moment === RAIN_SOON_MOMENT)) {
     const others = await oldest(limit, (q) => q.neq("moment", RAIN_SOON_MOMENT));
-    rows = [...others, ...await oldest(limit * 2, (q) => q.eq("moment", RAIN_SOON_MOMENT))];
+    rows = [...others, ...await oldest(limit, (q) => q.eq("moment", RAIN_SOON_MOMENT))];
   }
 
   const result = { sent: 0, skipped: 0, failed: 0 };
