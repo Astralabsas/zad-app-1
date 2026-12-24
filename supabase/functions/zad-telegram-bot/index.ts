@@ -14,6 +14,7 @@
 // chat_id null); this function only trusts a chat_id once it's bound to that exact
 // code via /start <code>. Every subsequent request is authorized by chat_id → user_id
 // through that table, never by anything the client claims about itself.
+import { loadOpenQuestion, questionBlock } from "../_shared/openQuestion.ts";
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
 import { errandKeyboard } from "../_shared/errandTelegram.ts";
 import { answerErrandCallback, supabaseRequestAnswerPort } from "../zad-brain/execMemberHandoff.ts";
@@ -44,7 +45,7 @@ import { aiDataTier, groqKeys } from "../_shared/keyPool.ts";
 import { estimateTtsCostUsd, loadUserAdGate, pgBudgetStore } from "../_shared/budgetGuard.ts";
 import { azureSpeechConfig } from "../_shared/azureVoice.ts";
 import { detectDialectFromText } from "../_shared/dialect.ts";
-import { type BotDialect, chatBotDialect, localizeBotText } from "./botDialect.ts";
+import { lastWordsOf, type BotDialect, chatBotDialect, localizeBotText } from "./botDialect.ts";
 import { countryKeyboard, COUNTRY_QUESTION, countrySavedReply, parseCountryCallback, shouldAskCountry } from "./countryAsk.ts";
 import { COMMUNITY_MARKETS, type CheapestRow, formatCommunityPricesPost } from "./communityPrices.ts";
 import { CHAT_VOICE_REPLIES_PER_DAY, CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, type VoiceEmotion } from "../_shared/zadVoice.ts";
@@ -81,7 +82,7 @@ import {
   parseProactiveReplyCallback, PROACTIVE_MORE_PROMPT, PROACTIVE_OK_TURN,
   reasonForCode, parseDismissCallback, appLinkRedirect, appCommandButtons, type AppCommandInput, bankFixRow, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, sheinLinkButtons, amazonOpenUrl, amazonAppRedirect, sheinOpenUrl, sheinAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
   formatBalanceMessage, type BudgetStateRow, formatTransactionsMessage, formatInsightTitle,
-  confirmSpendKeyboard, parseSpendCallback, pendingQuestionAnswered, refusedSpendReply,
+  confirmSpendKeyboard, parseSpendCallback, pendingQuestionAnswered, pendingSpendInput, refusedSpendReply, spendCardExtras,
   transactionProposalKeyboard, parseTransactionProposalCallback,
   duplicateProposalKeyboard, duplicateProposalMessage,
   notificationReviewMessage,
@@ -1116,7 +1117,10 @@ async function agentTurn(
  */
 /** دمج مع صف البنك (zad-brain bankTwin.ts): سطر يقول إن مفيش صف تاني. */
 function bankTwinNote(summary: string | undefined): string {
-  return String(summary ?? "").includes("نفس حركة البنك") ? "\nدي نفس حركة البنك اللي وصلت قبلها — سمّيتها بدل ما تتحسب مرتين." : "";
+  const [first, ...more] = String(summary ?? "").split("\n");
+  return (first.includes("نفس حركة البنك") ? "\nدي نفس حركة البنك اللي وصلت قبلها — سمّيتها بدل ما تتحسب مرتين." : "") +
+    // اللي حصل غير الفلوس («كونكور» عند ماما بقى ٣٤ قرص)، زي ما العقل قاله.
+    more.map((line) => `\n${line}`).join("");
 }
 
 async function agentConfirm(userId: string, tool: string, input: Record<string, unknown>): Promise<{ ok: boolean; summary?: string }> {
@@ -1270,7 +1274,10 @@ async function chatDialect(chatId: number): Promise<BotDialect> {
         sb.from("zad_customer_profile").select("dialect").eq("user_id", userId).maybeSingle().then((r) => r.data as { dialect?: string | null } | null),
       ])
       : [null, null];
-    const hint = chatTextHint.get(chatId) ?? null;
+    // The hint lives in this worker's memory only, and a photo, a voice note or a button carries no words: without the
+    // last saved ones an Arabic writer in Turkey, or with an English phone and no country, was answered in that language.
+    const hint = chatTextHint.get(chatId) ?? (userId ? lastWordsOf((await sb.from("zad_chat_turns").select("text")
+      .eq("user_id", userId).eq("role", "user").order("created_at", { ascending: false }).limit(10)).data) : null);
     const hintLang = hint ? detectTextLanguage(hint) : null;
     const hasPreferred = String(profileRow?.dialect ?? "").trim() !== "";
     if (!hasPreferred && (hintLang === "en" || hintLang === "tr")) {
@@ -1707,9 +1714,6 @@ async function retryFailedTurns(sb: SupabaseClient): Promise<{ answered: number;
   return { answered, dropped, waiting };
 }
 
-/** كام رسالة يتلزق فيهم السؤال المعلّق بالكتير. */
-const PENDING_QUESTION_MAX_TURNS = 3;
-
 async function agentTurnReply(
   sb: SupabaseClient,
   userId: string,
@@ -1731,39 +1735,8 @@ async function agentTurnReply(
   // ANSWER_PREFIX زي ما التطبيق بيعمل، بنبقى بنجزم إنها إجابة — والعميل ساعات بيبعت
   // طلب جديد تماماً والسؤال لسه معلّق ("سجل ٥٠ قهوة"). السياق بيدّي النموذج القدرة
   // يربط، والتعليمات بتقوله يتجاهل لو مفيش علاقة. الجزم بيغلط، الاختيار لأ.
-  let outgoing = text;
-  const { data: openQ } = await sb.from("zad_insights")
-    .select("id,title,body,about_item,created_at")
-    .eq("user_id", userId)
-    .eq("kind", "question")
-    .eq("status", "pending")
-    .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  let q = openQ as { id: string; title: string; body: string; about_item: string | null; created_at: string } | null;
-  // سؤال اتبعت مع ٣ رسايل ومااتردش عليه بيبطّل يتلزق (حساب المالك ١/١١–٢/١١: «مصاريف من غير تصنيف 124.54» اتلزق
-  // في ٧ رسايل والعقل سأل «أحطها في البقالة؟» تاني بعد ما صنّفها). الكارت بيفضل في التطبيق.
-  if (q) {
-    const { count } = await sb.from("zad_chat_turns").select("id", { count: "exact", head: true })
-      .eq("user_id", userId).eq("role", "user").gte("created_at", q.created_at);
-    if ((count ?? 0) >= PENDING_QUESTION_MAX_TURNS) {
-      await sb.from("zad_insights").update({ status: "seen" }).eq("id", q.id).eq("status", "pending");
-      q = null;
-    }
-  }
-  if (q) {
-    const about = q.about_item ? ` (بخصوص: ${q.about_item})` : "";
-    outgoing =
-      "=== سؤال معلّق من زاد، اتبعت للعميل خلال آخر ٢٤ ساعة ===\n" +
-      `${q.title} — ${q.body}${about}\n` +
-      "=== نهاية السؤال ===\n" +
-      "لو الرسالة اللي تحت رد على السؤال ده، فسّرها في سياقه — خصوصاً الأرقام: رقم في " +
-      "رد على سؤال عن يوم هو **يوم**، مش مبلغ. لو الرسالة طلب جديد مالوش علاقة، تجاهل " +
-      "السؤال ده تماماً.\n\n" +
-      text;
-  }
+  const q = await loadOpenQuestion(sb, userId);
+  let outgoing = q ? questionBlock(q, text) : text;
 
   // تأكيدات مستنية زرار (ZAD_PLAN ١٠.٧): بعد بلوك السؤال (عدّاد PENDING_QUESTION_MAX_TURNS بيدوّر على أوله)، وقبل
   // الرسالة. آخر ساعتين بس — الأقدم العميل سابه، وانتهاء صلاحيته بيقفله.
@@ -1868,6 +1841,7 @@ async function agentTurnReply(
         category,
         confidence: null,
         purchase_lines: boughtLines,
+        input: proposal.input,
       }).select("id").single();
       if (error || !pending) {
         console.error("pending write insert failed:", error);
@@ -1876,7 +1850,8 @@ async function agentTurnReply(
       }
       const spendId = (pending as { id: string }).id;
       confirm = {
-        text: confirmSpendMessage({ is_spend: true, kind, amount, title, category, confidence: 1 }, cur),
+        text: confirmSpendMessage({ is_spend: true, kind, amount, title, category, confidence: 1 }, cur, null,
+          spendCardExtras(proposal.input).map((line) => isolate(sanitizeName(line)))),
         keyboard: confirmSpendKeyboard(spendId),
         spendId,
       };
@@ -1951,7 +1926,7 @@ async function handleSpendCallbackText(
   isAffirm: boolean
 ): Promise<boolean> {
   const { data: rows } = await sb.from("telegram_pending_writes")
-    .select("id,txn_kind,amount,title,category,status,expires_at,wallet,merchant_name,source_type,purchase_lines")
+    .select("id,txn_kind,amount,title,category,status,expires_at,wallet,merchant_name,source_type,purchase_lines,input")
     .eq("user_id", userId)
     .eq("status", "pending")
     .order("created_at", { ascending: false })
@@ -1960,7 +1935,7 @@ async function handleSpendCallbackText(
     id: string; txn_kind: string; amount: number; title: string;
     category: string | null; status: string; expires_at: string;
     wallet: string | null; merchant_name: string | null; source_type: string | null;
-    purchase_lines: unknown;
+    purchase_lines: unknown; input: Record<string, unknown> | null;
   }[] | null)?.[0];
   if (!row) return false;
 
@@ -1991,18 +1966,8 @@ async function handleSpendCallbackText(
     return true;
   }
 
-  const confirmed = await agentConfirm(userId, "log_transaction", {
-    amount: row.amount,
-    title: row.title,
-    category: row.category ?? undefined,
-    txn_kind: row.txn_kind,
-    // «أيوه» بالكتابة زي زرار التأكيد: اللي البون قاله. كانت card ثابتة هنا، فبون اتدفع كاش
-    // واتأكد بالكتابة كان بيتسجل فيزا.
-    wallet: row.wallet ?? "card",
-    merchant_name: row.merchant_name ?? undefined,
-    source_type: row.source_type ?? undefined,
-    lines: Array.isArray(row.purchase_lines) ? row.purchase_lines : undefined,
-  });
+  // «أيوه» بالكتابة زي زرار التأكيد بالظبط.
+  const confirmed = await agentConfirm(userId, "log_transaction", pendingSpendInput(row));
   if (!confirmed.ok) {
     console.error("telegram text confirmation via zad-brain refused:", String(confirmed.summary ?? "").slice(0, 200));
     await sb.from("telegram_pending_writes").update({ status: "pending" }).eq("id", row.id);
@@ -3300,7 +3265,7 @@ bot.on("callback_query:data", async (ctx) => {
   const spend = parseSpendCallback(data);
   if (spend) {
     const { data: pendingRow } = await sb.from("telegram_pending_writes")
-      .select("id,user_id,txn_kind,amount,title,category,status,expires_at,wallet,merchant_name,source_type,purchase_lines")
+      .select("id,user_id,txn_kind,amount,title,category,status,expires_at,wallet,merchant_name,source_type,purchase_lines,input")
       .eq("id", spend.pendingId)
       // إعادة التحقق: الـ chat اللي بيأكد لازم يكون لسه مربوط بنفس اليوزر صاحب الطلب.
       .eq("user_id", userId)
@@ -3310,6 +3275,7 @@ bot.on("callback_query:data", async (ctx) => {
       id: string; txn_kind: string; amount: number; title: string;
       category: string | null; status: string; expires_at: string; wallet: string | null;
       merchant_name: string | null; source_type: string | null; purchase_lines: unknown;
+      input: Record<string, unknown> | null;
     } | null;
 
     if (!row) {
@@ -3344,16 +3310,7 @@ bot.on("callback_query:data", async (ctx) => {
     }
 
     const confirmed = await agentConfirm(userId, "log_transaction", {
-      amount: row.amount,
-      title: row.title,
-      category: row.category ?? undefined,
-      txn_kind: row.txn_kind,
-      // اللي البون قاله (receiptWallet)؛ نص أو صوت أو بون ماقالش = card زي الأول.
-      wallet: row.wallet ?? "card",
-      merchant_name: row.merchant_name ?? undefined,
-      source_type: row.source_type ?? undefined,
-      // أصناف «اشتريت لبن وعيش بـ٤٠» (٣.٦ د): log_transaction بيبعتهم مع الفلوس لباب الشرا.
-      lines: Array.isArray(row.purchase_lines) ? row.purchase_lines : undefined,
+      ...pendingSpendInput(row),
       // «➕ دي عملية تانية» تحت سؤال التكرار: الجواب من العميل نفسه.
       ...(spend.action === "again" ? { allow_duplicate: true } : {}),
     });

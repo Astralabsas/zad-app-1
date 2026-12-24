@@ -53,6 +53,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       const res = await callCoreIntel("nearby_pois", {
         lat: p.last_lat, lon: p.last_lon,
         tag: input.tag, radius_meters: input.radius_meters ?? 3000,
+        waiting: true,
       }, userId);
       const stores = (res?.stores ?? []) as unknown[];
       if (stores.length === 0) return "مفيش محلات قريبة اتلاقت — متخترعش اسم محل.";

@@ -1,4 +1,4 @@
-import { googleNearbyAny, googlePlacesKeys } from "./googlePlaces.ts";
+import { googlePlacesKeys } from "./googlePlaces.ts";
 
 // فحص مفاتيح المزوّدين (موقع، صور، موديلات، تليجرام) — أسماء وحالات HTTP بس، ولا حرف من أي
 // مفتاح. بيتنادى من CI بعد كل نشر (مفتاح service role) عشان «المفتاح اتحط؟ وشغال؟» تبقى
@@ -92,16 +92,24 @@ export async function providerHealth(env: Env, envNames: string[], fetchImpl: ty
   // ListModels زي المدفوع: بيثبت إن المفتاح مقروء ومقبول من غير ما يصرف من كوتة الـ٢٠ طلب في اليوم.
   const freeKeys = aiDataTier(env) === "paid" ? freeGeminiKeys(env) : [];
 
-  // Google Places: the same call nearby_pois makes, so "configured but the Places API is not
-  // enabled on the key's project" shows here as ok:false instead of as an empty shop list.
+  // Google Places (New), so "configured but not enabled on the key's project" shows as ok:false.
+  // Text Search "IDs only" (field mask places.id) is free without limit: a deploy check must cost nothing.
   const googleKeys = googlePlacesKeys(env);
   const googlePlaces = (async (): Promise<ProbeResult> => {
     if (googleKeys.length === 0) return { configured: false };
-    const found = await googleNearbyAny(fetchImpl, googleKeys, { lat: 30.0444, lon: 31.2357, tag: "supermarket", radius: 2000 });
+    for (const k of googleKeys) {
+      const r = await probe(fetchImpl, k.key, (key) => ({
+        url: "https://places.googleapis.com/v1/places:searchText",
+        init: {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.id" },
+          body: JSON.stringify({ textQuery: "supermarket in Cairo", pageSize: 1 }),
+        },
+      }));
+      if (r.ok) return { configured: true, ok: true, note: `via ${k.name}` };
+    }
     const tried = googleKeys.map((k) => k.name).join(",");
-    return found === null
-      ? { configured: true, ok: false, note: `refused by every key (${tried}) — Places API (New) enabled for them?` }
-      : { configured: true, ok: true, note: `places=${found.places.length} via ${found.name}` };
+    return { configured: true, ok: false, note: `refused by every key (${tried}) — Places API (New) enabled for them?` };
   })();
 
   // Resend (zad-support's complaint email). A sending-only key answers /domains with 401

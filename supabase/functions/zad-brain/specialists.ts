@@ -11,6 +11,7 @@
 import { RESTORE_INTENT } from "./restoreDeleted.ts";
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { bareMoneyLog } from "./forcedLog.ts";
+import { MONEY_NOUN } from "./immediateWrite.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { memberGoalsOn } from "./memberGoalApply.ts";
 import { affiliateBasketEnabled } from "./affiliateBasket.ts";
@@ -771,6 +772,14 @@ export const GENERAL_CORE_TOOLS: readonly string[] = [
  * بتتحسب بـoffers(). الباقي زي ما هو. من غير الرسالة (message غايب) النطاق كامل.
  */
 export const ONDEMAND_EDIT_VERBS = /(شيل|شيلي|شلها|امسح|امسحي|احذف|احذفي|الغي|الغيها|الغاء|عدل|عدّل|عدلي|غير|غيّر|غيري|صحح|صلح|بدل|بدّل|تعديل|مسح|حذف)/;
+/** A money edit or delete can be routed to any specialist, so it brings its two tools with it. */
+export function moneyEditTools(message: string, priorReply = ""): string[] {
+  const said = normalize(message);
+  if (!ONDEMAND_EDIT_VERBS.test(said)) return [];
+  const unit = new RegExp(MONEY_UNIT);
+  const aboutMoney = [said, normalize(priorReply)].some((t) => MONEY_NOUN.test(t) || unit.test(t));
+  return aboutMoney ? ["update_transaction", "delete_transaction"] : [];
+}
 export const ONDEMAND_DEFERRED_TOOLS: Record<Exclude<SpecialistId, "general">, readonly string[]> = {
   finance: [
     "update_debt", "delete_debt", "update_obligation", "delete_obligation", "update_subscription", "delete_subscription",
@@ -827,7 +836,7 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
 // «أنا مش بعرف أشيل الأدوية بنفسي، ادخل على صفحة الصيدلية» و«فتحت لك تيكت» من غير ما أداة تتنادى:
 // ده موديل الأداة ماكانتش معروضة عليه في اللفة دي (٢٠٢٦-١٠-٠٢). الرد ده مايوصلش للعميل — اللفة
 // بتتعاد مرة بكل الأدوات (callAgentModel). الكلمات متطبّعة (normalize).
-const DEFLECTS = /(مش بعرف|مبعرفش|مقدرش|ماقدرش|مش هقدر|مش قادر|ماعنديش صلاحي|ما عندي صلاحي|ما عندي صلوحي|مش من صلاحياتي|مش متاح ليا|ما اقدر|مااقدر).{0,40}(اشيل|امسح|احذف|اعدل|اغير|اضيف|افتح|اسجل|الغي|انفذ)|ادخل (علي|على) (صفحه|شاشه)|(من|في) (صفحه|شاشه) .{0,30}(في|جوه) التطبيق|افتح (قسم|صفحه|شاشه)/;
+const DEFLECTS = /(مش بعرف|مبعرفش|مقدرش|ماقدرش|مش هقدر|مش قادر|ماعنديش صلاحي|ما عندي صلاحي|ما عندي صلوحي|مش من صلاحياتي|مش متاح ليا|ما اقدر|مااقدر).{0,40}(اشيل|امسح|احذف|اعدل|اغير|اضيف|افتح|اسجل|الغي|انفذ)|ادخل (علي|على) (صفحه|شاشه)|(من|في) (صفحه|شاشه) .{0,30}(في|جوه) التطبيق|افتح (قسم|صفحه|شاشه)|(ماعنديش|معنديش|ما عنديش|ما عندي|ليس لدي|مفيش|لا توجد) .{0,12}اداه|(اديني|ادني|ابعت|هات|قولي|قول لي|ارسل|زودني|محتاج|احتاج|ممكن|عايز|ابغي|تعطيني|تديني).{0,20}((رقم|معرف|id) (ال)?(عمليه|معامله|حركه)|(id|معرف) (بتاع |حق )?(ال)?(عمليه|معامله|حركه))/;
 // «مو من تخصصي بالمخزون والمطبخ.. تحب أحولك؟» و«الصيدلية مش تبعي؛ أنا وكيل المخزون» (التقييم الليلي
 // ٢٠٢٦-١٠-٢٦): الوكيل المتخصص بيحكي للعميل عن تقسيم داخلي وبيوعد بتحويل مالوش وجود.
 const AGENT_TALK = /(مش|مو|مب|ماهو|مهوش)\s*(من)?\s*(تخصصي|تبعي|شغلي)|احولك|حولك (علي|على|ل)|وكيل (ال)?(مخزون|مطبخ|صيدليه|مال|فلوس|مصاريف|عيله|بيت)|الجزء الخاص ب/;

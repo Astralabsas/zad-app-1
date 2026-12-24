@@ -72,6 +72,7 @@ class AgentExecuted {
   bool get touchedMoney =>
       // «دفعت النت» بيسجّل مصروف (ZAD_PLAN ١٠.٢أ) — الاسم مافيهوش كلمة فلوس.
       tool == 'mark_subscription_paid' ||
+      tool == 'reconcile_cash_balance' ||
       tool == 'bundle' ||
       tool.contains('transaction') ||
       tool.contains('expense') ||

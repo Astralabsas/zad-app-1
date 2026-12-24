@@ -141,10 +141,12 @@ export async function guardedGoogleNearby(
     budgetStore: BudgetStore | null;
     adGate: RewardedAdGateInput;
     takeDailyQuota: () => Promise<boolean>;
+    waiting: boolean;
   },
   q: { lat: number; lon: number; tag: string; radius: number },
 ): Promise<{ places: NearbyPlace[]; name: string } | null> {
-  if (deps.keys.length === 0) return null;
+  // فلوس الخرايط للي مستني الرد بس؛ الخلفية بتاخد المصدر المجاني.
+  if (!deps.waiting || deps.keys.length === 0) return null;
   if (!checkRewardedAdGate(deps.adGate).allowed) return null;
   const quotaOk = await deps.takeDailyQuota().catch(() => false);
   if (!quotaOk) return null;

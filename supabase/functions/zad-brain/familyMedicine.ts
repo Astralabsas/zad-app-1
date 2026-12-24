@@ -116,6 +116,11 @@ export function memberNoticeText(senderName: string, names: readonly string[], u
   return { title: "أدوية جديدة في صيدليتك", body: `${senderName} سجّل ${what}.\n${ask}` };
 }
 
+/** رسالة الفرد اللي حد جابله دواه (medicinePurchase.ts): خبر، من غير سؤال. */
+export function memberRestockText(senderName: string, names: readonly string[]): { title: string; body: string } {
+  return { title: "دواك وصل", body: `${senderName} اشترى ${names.map((n) => `«${n}»`).join("، ")} وضافه لصيدليتك.` };
+}
+
 /**
  * الفرد بيعرف إن حد سجّله دوا: إشعار في التطبيق، تليجرام، وسطر في محادثته — عشان لما يرد «٨ الصبح»
  * العقل يبقى عارف بيتكلم عن إيه (من غير السطر ده الرد كان هيوصل عقل مش فاهم السؤال).
@@ -133,6 +138,7 @@ export async function tellMemberMedicineAdded(
     pushToTelegram: (userId: string, title: string, body: string) => Promise<unknown>;
     pushToDevice: (sb: SupabaseClient, userId: string, title: string, body: string) => Promise<unknown>;
   },
+  text: typeof memberNoticeText = memberNoticeText,
 ): Promise<void> {
   if (names.length === 0) return;
   try {
@@ -149,7 +155,7 @@ export async function tellMemberMedicineAdded(
     ]);
     const senderName = ((profile as { preferred_name?: string | null } | null)?.preferred_name ?? "").trim() ||
       ((member as { alias?: string | null } | null)?.alias ?? "").trim() || "حد من العيلة";
-    const msg = memberNoticeText(senderName, names, untimed);
+    const msg = text(senderName, names, untimed);
     await deps.recordConversation(sb, memberId, [{ role: "assistant", text: deps.proactiveTurn(msg.title, msg.body) }]);
     const { error } = await sb.from("app_notifications").insert({ user_id: memberId, title: msg.title, message: msg.body });
     if (error) console.warn("[family_medicine] app notification failed:", error.message);

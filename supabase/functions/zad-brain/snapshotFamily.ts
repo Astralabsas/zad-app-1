@@ -309,7 +309,8 @@ export async function buildFamilySnapshot(
           const hh = householdMembers.find((h) => h.linked_user_id === ownerId || (member?.id && h.family_member_id === member.id));
           const ownerName = (rel?.name && rel.name.trim()) || (hh?.name && hh.name.trim()) || (member?.alias && member.alias.trim()) || "فرد من العيلة";
           const ownerMemberId = member?.id ?? hh?.id ?? null;
-          for (const m of rows) {
+          // The service key bypasses RLS: a medicine its owner keeps private must never reach a relative's prompt.
+          for (const m of rows.filter((r) => r.is_private !== true)) {
             sharedMedicines.push({
               user_id: ownerId,
               owner_name: ownerName,

@@ -78,7 +78,7 @@ import { categoryForCharge, dismissalNote, type DismissReason, doseSlotToSnooze,
 import { mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
 import { deliverRestockLink } from "./restockLink.ts";
 import { TRACK_DAYS, CONSOLIDATION_MIN_USER_TURNS, consolidateDay, type DayTurn, type FamilyLine, type KnownNote, SHOPPING_ADD_ACTION, TRAIT_CONFIDENCE, TRAIT_SCOPE } from "./consolidation.ts";
-import { loadSharedHistory, markUnanswered, pickHistory, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
+import { loadSharedHistory, markUnanswered, pickHistory, recordAppConfirm, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
 import { accountsOfPart, runDailyForUsers, trackedRun } from "./dailyBrain.ts";
 import { familyDigestEnabled, runFamilyDigest } from "./familyDigestWiring.ts";
 import { runFamilyMeeting, shouldRunMeeting } from "./familyMeetingWiring.ts";
@@ -180,7 +180,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { careCheckIntent, intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
+import { careCheckIntent, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -226,6 +226,7 @@ import {
 import { itemSaidInMessage, shouldForceConsume } from "./forcedConsume.ts";
 import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } from "./forcedKindFix.ts";
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
+import { medicineAskResult, medicinePurchase } from "./medicinePurchase.ts";
 import { manasikStep } from "./manasikGuide.ts";
 import { forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
 import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/rememberOutcome.ts";
@@ -296,6 +297,10 @@ import { RECURRING_HINT } from "./toolHints.ts";
 import { EXPECTED_COST_HINT } from "./toolHints.ts";
 import { TOOLS } from "./toolDefs.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
+import {
+  answersQuestion, latestOpenQuestion, loadOpenQuestion, markQuestionActed, QUESTION_HEADER, questionBlock,
+  questionTool,
+} from "../_shared/openQuestion.ts";
 import { toolsForChannel } from "./capabilities.ts";
 if (!CHAT_TOOLS.some((t) => t.name === LOG_GLUCOSE_TOOL.name)) CHAT_TOOLS.push(LOG_GLUCOSE_TOOL);
 import { processDueAgentTasks as runDueAgentTasks } from "./agentTasksRunner.ts";
@@ -1951,7 +1956,9 @@ export async function runTool(sb: SupabaseClient, userId: string, name: string, 
     return `مرفوض: ${v.reason} — عدّل وحاول تاني.`;
   }
   ctx.counts[name] = (ctx.counts[name] ?? 0) + 1;
+  const before = ctx.mutationCount;
   const result = await executeTool(sb, userId, name, input, snap, ctx, scope);
+  if (ctx.mutationCount > before) await markQuestionActed(sb, userId, input?.insight_id);
   if (result.startsWith("مرفوض:") && !isDoorRefusal(result)) await logGuard(sb, userId, scope, "tool", name, result, guardInput);
   return result;
 }
@@ -2139,7 +2146,10 @@ function describeProposal(
       return `${input.txn_kind === "income" ? "دخل" : "مصروف"}: ${money(input.amount)} — ${input.title}` +
         (input.occurred_on ? ` — بتاريخ ${input.occurred_on}` : "") +
         (input.category ? ` (${input.category})` : "") +
-        (lines.length && !input.occurred_on ? ` + ${lines.map((l) => l.name).join("، ")}` : "");
+        (input.for_person && !String(input.title).includes(String(input.for_person)) ? ` — لـ${input.for_person}` : "") +
+        (lines.length && !input.occurred_on
+          ? ` + ${lines.map((l) => l.item_id ? `${l.name} (${l.quantity} ${l.unit})` : l.name).join("، ")}`
+          : "");
     }
     case "update_transaction": {
       const parts: string[] = [];
@@ -2155,6 +2165,10 @@ function describeProposal(
       return `مصروف كاش: ${money(input.amount)} — ${input.title}`;
     case "set_monthly_limit":
       return `سقف الصرف الشهري يبقى ${money(input.monthly_limit)}`;
+    case "reconcile_cash_balance":
+      return `تسوية الكاش: اللي معاك ${money(input.reported_amount)}`;
+    case "confirm_obligation":
+      return `التزام ثابت: ${input.title ?? ""} — ${money(input.amount)} كل شهر`;
     case "add_household_person":
       return householdPersonSummary(input);
     case "add_shopping_item":
@@ -2850,6 +2864,13 @@ async function handleAgentTurnInLane(
   // كلام العميل نفسه في المحادثة (كل القنوات) — الأدوات اللي بتاخد قيمة منه بالحرف (رقم فني) بتتحقق عليه.
   ctx.heard = history.filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")).join("\n").slice(-3000);
   ctx.said = String(message ?? "");
+  // البوت بيلزق السؤال بنفسه؛ التطبيق بيتلزق له هنا، في اللي الموديل بيقراه بس (المحفوظ كلام العميل).
+  const fromBot = declaredSource === "telegram";
+  const openQ = fromBot
+    ? (message.includes(QUESTION_HEADER) ? await latestOpenQuestion(sb, userId) : null)
+    : (looksLikeAnsweredQuestion("event", message) ? null : await loadOpenQuestion(sb, userId));
+  const answerTool = openQ ? questionTool(openQ, snap) : null;
+  if (openQ && !fromBot) history[history.length - 1] = { ...history[history.length - 1], text: questionBlock(openQ, message) } as Turn;
   // 3.4: «مش صح» على حاجة زاد قالها من الذاكرة ⇒ الحقيقة تتسحب من الباب وماتدخلش البرومبت (memoryDispute.ts).
   let disputeNote = "";
   if (isMemoryDispute(said.message)) {
@@ -2867,6 +2888,7 @@ async function handleAgentTurnInLane(
   const scopedTools = toolsForChannel(scopeToolsForSpecialist(
     CHAT_TOOLS, specialist, specialistConsult, [
       ...intentToolHints(said.message, priorAssistantText(history)),
+      ...moneyEditTools(said.message, priorAssistantText(history)),
       // صفحة الدعم: الشكوى هي سبب الصفحة.
       ...(body.surface === "support" ? ["open_support_ticket"] : []),
       // 2.10: «آخر تراكمي كان…» (أو رد على سؤالنا عنه).
@@ -2896,9 +2918,12 @@ async function handleAgentTurnInLane(
       ...(askedColdStartIn(priorAssistantText(history)) ? ["update_customer_profile"] : []),
       // «صلحت الحنفية» — الأداة جاهزة لو قال الاسم والرقم في نفس الرسالة.
       ...(technicianFollowUp(message, snap?.trusted_technicians, []) ? ["save_trusted_technician"] : []),
+      ...(answerTool ? [answerTool] : []),
     ],
     message,
   ), "app"); // channel-free on purpose: one brain (oneBrainChannels_test)
+  // تسوية الكاش والدورة والالتزام متعرّفين للعقل الخلفي بس، فبيتزوّدوا هنا لما سؤالهم مفتوح.
+  scopedTools.push(...TOOLS.filter((t) => t.name === answerTool && !CHAT_TOOLS.some((c) => c.name === t.name)));
   // SOUL + المهارات المتعلمة — هوية مدير الحياة الكامل قبل برومبت الوكيل المتخصص.
   const learnedSkills = await learnedSkillsEarly;
   // تقارير الأيدجنتس غير المقروءة — العقل بيبقى واعي بشغل أيدجنتته بين رسالتين (Phase 3).
@@ -3169,7 +3194,21 @@ async function handleAgentTurnInLane(
     // 4.6: 2+ writes in one turn = one card (ZAD_ONE_CARD). The lines run on «تمام» through the same runTool door.
     const bundleRound = shouldBundle(oneCardEnabled((k) => Deno.env.get(k)), reply.toolCalls.map((c) => c.name));
     const bundleLines: BundleLine[] = [];
-    for (const call of reply.toolCalls) {
+    for (let call of reply.toolCalls) {
+      // شرا دوا: أنهي دوا، في صيدلية مين، والعلبة فيها كام، قبل أي كارت (medicinePurchase.ts).
+      if (call.name === "log_transaction" && !jokeTurn) {
+        const rx = await medicinePurchase(sb, userId, call.input);
+        if (rx.ask) {
+          toolResults.push({ id: call.id, name: call.name, content: medicineAskResult(rx.ask) });
+          continue;
+        }
+        call = { ...call, input: rx.input };
+      }
+      if (openQ && answersQuestion(openQ, call.name, call.input, answerTool)) {
+        // الرقم والاسم من المكتشف نفسه: الكارت يعرضهم، والتأكيد يترفض لو المكتشف اتغير.
+        const det = call.name === "confirm_obligation" ? snap.obligation_detection : null;
+        call.input = { ...call.input, insight_id: openQ.id, ...(det ? { title: det.title, amount: det.amount } : {}) };
+      }
       if (bundleRound && BUNDLEABLE_TOOLS.has(call.name)) {
         const v = await validateTool(call.name, call.input, snap, ctx);
         if (!v.ok) { toolResults.push({ id: call.id, name: call.name, content: `مرفوض: ${v.reason} — عدّل وحاول تاني.` }); continue; }
@@ -3358,10 +3397,14 @@ async function handleAgentTurnInLane(
         calls.model++;
         calls.retries++;
         if (forced.model && !calls.models.includes(forced.model)) calls.models.push(forced.model);
-        const call = forced.toolCalls.find((c) => c.name === "log_transaction");
-        if (call) {
+        const logCall = forced.toolCalls.find((c) => c.name === "log_transaction");
+        if (logCall) {
+          const rx = await medicinePurchase(sb, userId, logCall.input);
+          const call = { ...logCall, input: rx.input };
           const v = await validateTool(call.name, call.input, snap, ctx);
-          if (v.ok && explicit(call.name, call.input)) {
+          if (rx.ask) {
+            modelText = rx.ask;
+          } else if (v.ok && explicit(call.name, call.input)) {
             const done = await writeNow(call.name, call.input);
             // نص الموديل القديم («تبي أسجلها؟») مابقاش صح: الرد = اللي حصل، أو مفيش كتابة.
             modelText = done.wrote ? done.result : WRITE_NOT_DONE_REPLY;
@@ -3735,6 +3778,7 @@ async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any)
       const scopeB: AuditScope = { source: "confirm", runId: null, eventKey: await confirmEventKey(null, { tool: t, input: i }) };
       return await runTool(sb, userId, t, i, snapB, freshContext(userId), scopeB);
     });
+    await recordAppConfirm(sb, userId, body.source, out.summary);
     return new Response(JSON.stringify({ ok: out.ok, summary: out.summary, results: out.results }), { headers: CORS_HEADERS });
   }
   if (!CONFIRM_REQUIRED_TOOLS.includes(tool)) {
@@ -3757,6 +3801,7 @@ async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any)
   };
   const result = await runTool(sb, userId, tool, input, snap, ctx, scope);
   const rejected = result.startsWith("مرفوض:");
+  await recordAppConfirm(sb, userId, body.source, result);
 
   return new Response(JSON.stringify({
     ok: !rejected,

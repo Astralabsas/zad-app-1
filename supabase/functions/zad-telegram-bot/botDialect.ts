@@ -6,6 +6,7 @@
 // فيه اسم صنف بيعدّي زي ما هو، فمفيش خطر إن كلمة من كلام العميل تتغير.
 
 import { type DialectCode, resolveDialect } from "../_shared/dialect.ts";
+import { detectTextLanguage } from "./turnPayload.ts";
 
 export type BotDialect = "EG" | "GULF" | "LEVANT" | "MAGHREB" | "EN" | "TR";
 
@@ -38,6 +39,11 @@ export function chatBotDialect(input: {
     .some((v) => String(v ?? "").trim() !== "");
   if (!knowsOtherwise && input.uiEnglish) return "EN";
   return botDialectFor(resolveDialect(input));
+}
+
+/** The customer's newest saved words that say a language; «[…]» rows are buttons and photos, not words. Pure. */
+export function lastWordsOf(rows: ReadonlyArray<{ text?: string | null }> | null | undefined): string | null {
+  return rows?.map((r) => String(r.text ?? "").trim()).find((t) => !t.startsWith("[") && detectTextLanguage(t) !== null) ?? null;
 }
 
 /** [مصري (الأصل في index.ts), خليجي, شامي, مغاربي, إنجليزي, تركي] */

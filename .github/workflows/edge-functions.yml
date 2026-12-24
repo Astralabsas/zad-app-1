@@ -278,6 +278,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/guards_speak_scaffold.sql supabase/migrations/20261025003500_guards_speak.sql supabase/sql/tests/guards_speak_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/home_state_scaffold.sql supabase/migrations/20261025012500_home_state.sql supabase/sql/tests/home_state_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/corrections_lessons_scaffold.sql supabase/migrations/20261019210000_eval_results.sql supabase/migrations/20261025021500_eval_nightly.sql supabase/migrations/20261025061500_corrections_lessons.sql supabase/sql/tests/corrections_lessons_test.sql
+          supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/corrections_lessons_scaffold.sql supabase/sql/tests/corrections_applied_scaffold.sql supabase/migrations/20261019210000_eval_results.sql supabase/migrations/20261025021500_eval_nightly.sql supabase/migrations/20261025061500_corrections_lessons.sql supabase/migrations/20261233920000_corrections_are_applied.sql supabase/sql/tests/corrections_applied_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/deals_scaffold.sql supabase/migrations/20261025234500_deals.sql supabase/sql/tests/deals_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/bank_off_tells_scaffold.sql supabase/migrations/20261107181900_bank_off_tells_the_customer.sql supabase/sql/tests/bank_off_tells_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/deals_scaffold.sql supabase/sql/tests/store_deals_search_scaffold.sql supabase/migrations/20261025234500_deals.sql supabase/migrations/20261026013500_store_deals_search.sql supabase/sql/tests/store_deals_search_test.sql
@@ -543,6 +544,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20260921130000_family_membership_through_the_server.sql supabase/migrations/20260921150000_family_money_through_the_server.sql supabase/migrations/20260928180000_allowance_is_a_credit.sql supabase/migrations/20261005231147_purchase_pause.sql supabase/sql/tests/house_rules_scaffold.sql supabase/migrations/20261233120000_house_rules_two_ok.sql supabase/sql/tests/family_money_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/family_responsibility_scaffold.sql supabase/sql/tests/away_cover_scaffold.sql supabase/migrations/20260921130000_family_membership_through_the_server.sql supabase/migrations/20261122160000_chore_minutes_and_preferences.sql supabase/migrations/20261202010000_family_responsibility.sql supabase/migrations/20261233140000_away_cover.sql supabase/sql/tests/away_cover_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261123060000_notification_events.sql supabase/migrations/20261233500000_switch_off_deletes_reads.sql supabase/sql/tests/switch_off_deletes_reads_test.sql
+          supabase/sql/tests/purchase_door_scaffold.sql supabase/sql/tests/purchase_lines_only_scaffold.sql supabase/migrations/20261019180000_purchase_door.sql supabase/migrations/20261019200000_purchase_door_bank_wallet.sql supabase/migrations/20261019220000_purchase_lines_only.sql supabase/sql/tests/quantity_triggers_scaffold.sql supabase/migrations/20261020110000_quantity_fractions.sql supabase/migrations/20261102060000_bank_twin_merge.sql supabase/sql/tests/inventory_keys_scaffold.sql supabase/migrations/20261104170000_purchase_stock_by_product.sql supabase/migrations/20261205300000_purchase_unit_key.sql supabase/migrations/20261208000200_tick_stock_once.sql supabase/sql/tests/pharmacy_radar_scaffold.sql supabase/migrations/20261223000000_pharmacy_radar.sql supabase/sql/tests/one_purchase_story_scaffold.sql supabase/migrations/20261121160000_events_ledger.sql supabase/migrations/20261121180000_commit_intent.sql supabase/migrations/20261121200000_commit_intent_merge.sql supabase/migrations/20261121220000_commit_intent_domains.sql supabase/migrations/20261121230000_commit_intent_shopping.sql supabase/migrations/20261122000000_commit_intent_pharmacy.sql supabase/migrations/20261122010000_commit_intent_money.sql supabase/sql/tests/commit_intent_budgets_scaffold.sql supabase/migrations/20261122020000_commit_intent_money_budgets.sql supabase/migrations/20261122030000_commit_intent_every_domain.sql supabase/migrations/20261233930000_one_purchase_every_place.sql supabase/sql/tests/one_purchase_story_test.sql
           LIST
 
   # P1.6a: ساندوتش الزرار (button_manifest.json): الباب ⇐ zad_events ⇐ البوت على Postgres + PostgREST حقيقيين (نفس السكريبت المحلي).
@@ -572,6 +574,14 @@ jobs:
           set -o pipefail
           E2E_DB=t_e2e_family_digest E2E_PORT=3902 E2E_REST=zad-e2e-rest-digest bash supabase/sql/e2e/run_family_digest_e2e.sh | tee /tmp/e2e-digest.log
           tail -n 1 /tmp/e2e-digest.log | grep -qx 'e2e: all checks passed'
+
+      # One family journey, app path and Telegram path, through the real brain and bot. Only the model
+      # provider, Telegram's API and the sign-in check are stand-ins (stated at the top of the test).
+      - name: Family journey e2e (app and Telegram)
+        run: |
+          set -o pipefail
+          E2E_DB=t_e2e_family_journey E2E_PORT=3903 E2E_REST=zad-e2e-rest-journey bash supabase/sql/e2e/run_family_journey_e2e.sh | tee /tmp/e2e-journey.log
+          tail -n 1 /tmp/e2e-journey.log | grep -qx 'e2e: all checks passed'
 
   # النشر من الريبو، بعد ما الفحص يعدي — مش من على جهاز حد.
   #
