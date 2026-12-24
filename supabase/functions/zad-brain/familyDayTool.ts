@@ -88,7 +88,9 @@ type DayBuilt = {
 export function freeAdultLines(
   tasks: readonly FamilyOrTask[], me: string, home: Home, times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>,
 ): string[] {
-  const mine = tasks.filter((t) => t.id.startsWith("appt:") && t.participantUserIds?.length === 1 && t.participantUserIds[0] === me)
+  const minors = new Set(home.members.filter((m) => isMinorMeshMember(m)).map((m) => m.userId));
+  const isKids = (t: FamilyOrTask) => minors.has(t.participantUserIds?.[0] ?? "");
+  const mine = tasks.filter((t) => t.id.startsWith("appt:") && t.participantUserIds?.length === 1 && (t.participantUserIds[0] === me || isKids(t)))
     .sort((a, b) => a.startMin - b.startMin || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const adults = home.members.map((m) => ({ userId: m.userId, alias: m.alias ?? m.label ?? null, minor: isMinorMeshMember(m) }));
   const busy: Record<string, Slot[]> = {};
@@ -101,7 +103,8 @@ export function freeAdultLines(
   const out: string[] = [], seen = new Set<string>();
   for (let i = 0; i < mine.length; i++) {
     for (let j = i + 1; j < mine.length; j++) {
-      const a = mine[i], b = mine[j];
+      // The child's event is the one another adult can take, never the caller's own beside it.
+      const [a, b] = isKids(mine[i]) && !isKids(mine[j]) ? [mine[j], mine[i]] : [mine[i], mine[j]];
       if (seen.has(b.id) || !(a.startMin < b.endMin && b.startMin < a.endMin)) continue;
       seen.add(b.id);
       const who = freeAdult({ startMin: b.startMin, endMin: b.endMin }, me, adults, busy);
@@ -198,7 +201,9 @@ async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: n
       if (!t.id.startsWith("appt:")) return t;
       const m = uniqueMember(t.subjectName, home);
       // من غير اسم = ميعاد المنادي نفسه. اسم مش معروف = ولا حد، فأوقات المنادي ماتتحسبش على ميعاد غيره.
-      return { ...t, participantUserIds: m ? [m.userId] : t.subjectName ? [] : [userId] };
+      // An adult's event is their own time, so two adults busy at once is not a clash. A child still needs the caller.
+      const ownerUserId = !t.subjectName || (m && isMinorMeshMember(m)) ? userId : m?.userId ?? `person:${plain(t.subjectName)}`;
+      return { ...t, ownerUserId, participantUserIds: m ? [m.userId] : t.subjectName ? [] : [userId] };
     });
     times = await protectedTimes(sb, userId, day, home).catch(() => new Map<string, ProtectedLifeBlock[]>());
     problem.members = problem.members.map((m) => {

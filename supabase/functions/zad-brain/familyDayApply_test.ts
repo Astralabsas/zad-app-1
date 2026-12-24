@@ -149,3 +149,20 @@ Deno.test("wired: apply is a mutating tool that needs a plan_key", async () => {
   assertEquals((await validateTool("plan_family_day", { day }, null, freshContext(ME))).ok, true);
   assertEquals((await validateTool("plan_family_day", { day, action: "x" }, null, freshContext(ME))).ok, false);
 });
+
+Deno.test("one hour, four people: two busy adults are no clash, the child's lesson goes to the free adult, work is never put off", () =>
+  mesh(async () => {
+    const uncle = mem(DAD2, "عمو");
+    const { port, rows } = fakePort({ members: [mem(ME, "بابا"), mem(MOM, "ماما"), mem(KID, "يوسف", { memberKind: "child", childMode: true }), uncle] });
+    const at = "2026-12-20T15:00:00Z";
+    const sb = fakeSb({ zad_appointments: [
+      appt("a1", "اجتماع", "work", at, null), appt("a2", "دكتور", "medical", at, "ماما"), appt("a3", "درس", "personal", at, "يوسف"),
+    ] });
+    const out = await execFamilyDay(sb, ME, { day }, freshContext(ME), port);
+    assertEquals(out.includes("«اجتماع» و«دكتور»"), false);
+    assertEquals(out.includes("«اجتماع» يتأجل"), false);
+    assertStringIncludes(out, "«اجتماع» و«درس»");
+    assertStringIncludes(out, "«درس» ممكن يروحه عمو");
+    await execFamilyDay(sb, ME, { day, action: "apply", plan_key: keyOf(out) }, ctxSaying("اه"), port);
+    assertEquals(rows.map((r) => r.to_user_id), [MOM]);
+  }));
