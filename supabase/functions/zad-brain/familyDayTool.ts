@@ -39,12 +39,14 @@ export function uniqueMember(name: string | null | undefined, home: { sender: Me
   return hit.length === 1 ? hit[0] : null;
 }
 
-export function memberParts(day: string, assignments: readonly TaskAssignment[], home: { sender: MeshMember; members: MeshMember[] }) {
+export function memberParts(day: string, assignments: readonly TaskAssignment[], home: { sender: MeshMember; members: MeshMember[] },
+  refused: ReadonlySet<string> = new Set(),
+) {
   const adults = new Map<string, MemberPart>(), minors: string[] = [];
   for (const a of assignments) {
     if (!a.taskId.startsWith("appt:")) continue;
     const m = uniqueMember(a.subjectName, home);
-    if (!m) continue;
+    if (!m || refused.has(m.userId)) continue;
     const name = m.alias ?? a.subjectName;
     if (isMinorMeshMember(m)) { if (!minors.includes(name)) minors.push(name); continue; }
     if (isSurprise(a.taskTitle)) continue;
@@ -59,20 +61,59 @@ export function memberParts(day: string, assignments: readonly TaskAssignment[],
   return { parts, minors, key: h.toString(36) };
 }
 
-/** تأكيد إن الجزء ده ماتبعتش قبل كده: null لو ماقدرناش نتأكد. */
+/** A part already sent for a day: the newest first. */
+export interface SentPart { to: string; status: string; message: string }
+
 export interface DayHandoffPort extends HandoffPort {
-  sent(fromUser: string, toUser: string, planKey: string): Promise<boolean | null>;
+  /** null when the read failed, so nothing is sent blind. */
+  dayParts(fromUser: string, day: string): Promise<SentPart[] | null>;
 }
 
 export function supabaseDayPort(sb: SupabaseClient): DayHandoffPort {
   return {
     ...supabaseHandoffPort(sb),
-    async sent(fromUser, toUser, planKey) {
-      const { data, error } = await sb.from("zad_agent_handoffs").select("id").eq("from_user_id", fromUser).eq("to_user_id", toUser)
-        .eq("payload->>plan_key", planKey).neq("status", "expired").limit(1);
-      return error ? null : (data ?? []).length > 0;
+    async dayParts(fromUser, day) {
+      const { data, error } = await sb.from("zad_agent_handoffs").select("to_user_id,status,payload").eq("from_user_id", fromUser)
+        .eq("handoff_kind", "errand").eq("payload->>day", day).order("created_at", { ascending: false }).limit(50);
+      if (error) return null;
+      return ((data ?? []) as Array<{ to_user_id: string; status: string; payload: { message?: string } }>)
+        .map((r) => ({ to: r.to_user_id, status: r.status, message: String(r.payload?.message ?? "") }));
     },
   };
+}
+
+const partMessage = (day: string, p: MemberPart) => `خطة يوم ${day}:\n- ${p.lines.join("\n- ")}`.slice(0, RELAY_TEXT_MAX);
+
+/** The newest part this person got for the day is this same text and still stands: don't ask again. */
+const unchanged = (day: string, p: MemberPart, asked: readonly SentPart[]) => {
+  const last = asked.find((r) => r.to === p.userId);
+  return !!last && last.status !== "expired" && last.message.trim() === partMessage(day, p).trim();
+};
+
+/**
+ * Whoever refused their part is away that whole day: busy for every free-adult suggestion. Their own appointment
+ * cannot move, so the solver's change to it is dropped and the returned note says so.
+ */
+function withoutRefusers(day: string, built: DayBuilt, home: Home, refused: ReadonlySet<string>) {
+  const times = new Map(built.times), notes: string[] = [];
+  const whose = (name: string | null | undefined) => {
+    const m = uniqueMember(name, home);
+    return m && refused.has(m.userId) ? m : null;
+  };
+  const assignments = built.assignments.map((a) => {
+    const t = whose(a.subjectName) && built.problem.tasks.find((x) => x.id === a.taskId);
+    return t ? { ...a, action: "keep" as const, assignedStartMin: t.startMin, assignedEndMin: t.endMin } : a;
+  });
+  for (const m of home.members.filter((x) => refused.has(x.userId))) {
+    times.set(m.userId, [...(times.get(m.userId) ?? []), { startMin: 0, endMin: 1440, reason: "rest" }]);
+    const own = assignments.filter((a) => a.taskId.startsWith("appt:") && whose(a.subjectName)?.userId === m.userId)
+      .map((a) => `«${a.taskTitle}» الساعة ${clock(a.assignedStartMin)}`);
+    notes.push(
+      `${m.alias ?? m.label} رفض جزءه ليوم ${day}: مش متاح اليوم كله ومش هيتبعتله تاني.` +
+        (own.length ? ` ميعاده هو (${own.join("، ")}) مابيتنقلش.` : ""),
+    );
+  }
+  return { assignments, times, notes };
 }
 
 type Home = { sender: MeshMember; members: MeshMember[] };
@@ -233,20 +274,28 @@ export async function execFamilyDay(
   const home = await port.household(userId).catch(() => null);
   const built = await buildDay(sb, userId, day, noon, home);
   if (typeof built === "string") return action === "apply" && !built.startsWith("مرفوض") ? "مرفوض: مفيش خطة ليوم ده تتبعت." : built;
-  const { assignments, problem } = built;
+  const { problem } = built;
+  const asked = home ? await port.dayParts(userId, day).catch(() => null) : [];
+  const refused = new Set((asked ?? []).filter((r) => r.status === "declined").map((r) => r.to));
+  const { assignments, times, notes } = home
+    ? withoutRefusers(day, built, home, refused)
+    : { assignments: built.assignments, times: built.times, notes: [] as string[] };
 
   // 9.2: بند تكلفته من حد البيت وطالع محتاج مسؤولين اتنين، فالخطة ماتتقدمش على إنها متقررة.
   const line = await twoOkAbove(sb, built.family);
   const over = assignments.filter((a) => needsTwoOk(line, a.totalCost));
   const rule = over.length ? `\n${over.map((a) => `«${a.taskTitle}» (${a.totalCost})`).join("، ")}: ${twoOkNote(line!)}` : "";
 
-  const { parts, minors, key } = home ? memberParts(day, assignments, home) : { parts: [], minors: [], key: "" };
+  const { parts, minors, key } = home ? memberParts(day, assignments, home, refused) : { parts: [], minors: [], key: "" };
 
   if (action === "plan") {
-    const free = home ? freeAdultLines(problem.tasks, userId, home, built.times) : [];
-    const text = familyDayText(built.collisions, assignments, problem.tasks.length) + rule + (free.length ? "\n" + free.join("\n") : "");
+    const free = home ? freeAdultLines(problem.tasks, userId, home, times) : [];
+    const text = [familyDayText(built.collisions, assignments, problem.tasks.length) + rule, ...free, ...notes].join("\n");
     if (parts.length === 0) return text;
-    return `${text}\nأجزاء الأفراد: ${parts.map((p) => `${p.alias}: ${p.lines.join("، ")}`).join(" | ")}.` +
+    const same = parts.filter((p) => unchanged(day, p, asked ?? [])), toAsk = parts.filter((p) => !same.includes(p));
+    const kept = same.length ? `\nجزء ${same.map((p) => p.alias).join("، ")} زي ما هو ومتبعت قبل كده: مش هيتسأل تاني.` : "";
+    if (toAsk.length === 0) return text + kept;
+    return `${text}${kept}\nأجزاء الأفراد: ${toAsk.map((p) => `${p.alias}: ${p.lines.join("، ")}`).join(" | ")}.` +
       ` لو العميل وافق يتبعت لكل فرد جزؤه: نادي plan_family_day بـaction=apply وplan_key=${key} وday=${day}. ماتقولش إنها اتبعتت قبل النداء.`;
   }
   if (parts.length === 0) return "مرفوض: مفيش جزء لفرد بالغ تاني من العيلة يتبعت له في الخطة دي.";
@@ -256,14 +305,13 @@ export async function execFamilyDay(
   const nowIso = new Date().toISOString();
   for (const p of parts) {
     try {
-      const dup = await port.sent(userId, p.userId, key);
-      if (dup === null) { failed.push(`${p.alias} (مقدرتش أتأكد إنها ماتبعتتش قبل كده)`); continue; }
-      if (dup) { already.push(p.alias); continue; }
+      if (asked === null) { failed.push(`${p.alias} (مقدرتش أتأكد إنها ماتبعتتش قبل كده)`); continue; }
+      if (unchanged(day, p, asked)) { already.push(p.alias); continue; }
       const built2 = buildMemberAgentHandoff({
         sender: home!.sender, members: home!.members, targetHint: p.alias,
-        message: `خطة يوم ${day}:\n- ${p.lines.join("\n- ")}`.slice(0, RELAY_TEXT_MAX),
-        handoffKind: "reminder", domain: "reminder", enableCalmMediation: false,
-        extraPayload: { deliver_at: nowIso, plan_key: key },
+        message: partMessage(day, p),
+        handoffKind: "errand", domain: "reminder", enableCalmMediation: false,
+        extraPayload: { deliver_at: nowIso, plan_key: key, day },
       });
       if (!built2.ok) { failed.push(`${p.alias} (${built2.messageAr})`); continue; }
       const err = await port.insert(built2.handoff);
@@ -274,7 +322,7 @@ export async function execFamilyDay(
   }
   if (sent.length && ctx) ctx.mutationCount++;
   const out = [`اتسجّل للتوصيل (لسه ماوصلش، بيوصل لوحده على وكيل كل فرد خلال دقايق): ${sent.join("، ") || "ولا حد"}.`];
-  if (already.length) out.push(`كان متسجّل قبل كده من نفس الخطة ومااتبعتش تاني: ${already.join("، ")}.`);
+  if (already.length) out.push(`كان متسجّل قبل كده بنفس الكلام ومااتبعتش تاني: ${already.join("، ")}.`);
   if (failed.length) out.push(`فشل التسجيل لـ: ${failed.join("، ")}. ماتقولش إنه اتبعت لهم.`);
   if (minors.length) out.push(`مااتبعتش لقاصر: ${minors.join("، ")}.`);
   return out.join("\n") + rule;
