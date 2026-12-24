@@ -4,6 +4,7 @@
 // Same bar as fastPath.ts: a wrong match is worse than a miss. Every pattern is anchored to the whole
 // message, and a missing fact gives null (the model takes it), never a guess and never a zero.
 
+import { CURRENCY_WORD, dayName, daysText, type Money, moneyIn } from "../_shared/arabicText.ts";
 import { countryCode } from "../_shared/dialect.ts";
 import { identifyProduct, productFamilyOf } from "../_shared/productKind.ts";
 import { normalizeDigits } from "./fastPath.ts";
@@ -391,25 +392,12 @@ function monthBefore(iso: string): string {
   const last = new Date(Date.UTC(y, m - 1, 0)).getUTCDate();
   return new Date(Date.UTC(y, m - 2, Math.min(d, last))).toISOString().slice(0, 10);
 }
-const dayName = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("ar-EG-u-nu-latn", { timeZone: "UTC", day: "numeric", month: "long" });
-const daysText = (n: number) => n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يوم`;
 
-const CURRENCY_WORD: Record<string, string> = {
-  EGP: "جنيه", SAR: "ريال", AED: "درهم", KWD: "دينار", QAR: "ريال", BHD: "دينار", OMR: "ريال", JOD: "دينار", TRY: "ليرة",
-  USD: "دولار", EUR: "يورو", GBP: "استرليني",
-};
 const CURRENCY_NAME: Record<string, string> = {
   EGP: "الجنيه المصري", SAR: "الريال السعودي", AED: "الدرهم الإماراتي", KWD: "الدينار الكويتي", QAR: "الريال القطري",
   BHD: "الدينار البحريني", OMR: "الريال العماني", JOD: "الدينار الأردني", TRY: "الليرة التركية", USD: "الدولار",
   EUR: "اليورو", GBP: "الجنيه الاسترليني",
 };
-type Money = (n: number) => string;
-function moneyIn(currency: unknown): Money {
-  const code = typeof currency === "string" && currency !== "غير معروف" ? currency : "";
-  return (n) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}${code ? ` ${CURRENCY_WORD[code] ?? code}` : ""}`;
-}
-
 /** What a spend just written leaves: «المتاح معاك بقى 3,150 جنيه، حوالي 105 جنيه في اليوم.» null = no balance set. */
 export function leftAfter(snap: ReturnType<typeof moneySnap>): string | null {
   const available = num(snap.available), daily = num(snap.dailyAllowanceLeft), money = moneyIn(snap.currency);
@@ -544,7 +532,7 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
         const spent = num(snap.spent);
         return spent === null ? null : `رصيدك لسه مش محدد، فمقدرش أقولك فاضل كام. صرفت ${money(spent)} من أول الدورة دي.\nظبّطه من التطبيق وأنا أحسبهولك.`;
       }
-      const first = bills[0] ? `، أولها ${bills[0].title} يوم ${dayName(bills[0].next_due.slice(0, 10))}` : "";
+      const first = bills[0] ? `، أولها ${bills[0].title} يوم ${dayName(bills[0].next_due)}` : "";
       if (available < 0 && committed) {
         return `الباقي معاك ${money(remaining)}، والالتزامات الجاية ${money(committed)}${first}.\nيعني ناقص ${money(-available)} عشان تتغطى كلها.`;
       }
@@ -601,7 +589,7 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
     }
     case "due": {
       if (!bills.length) return num(snap.committed) === 0 ? "مفيش حاجة مستحقة متسجلة لحد آخر الدورة." : null;
-      const lines = bills.slice(0, 5).map((o) => `- ${o.title}: ${money(Number(o.amount))} يوم ${dayName(o.next_due.slice(0, 10))}`);
+      const lines = bills.slice(0, 5).map((o) => `- ${o.title}: ${money(Number(o.amount))} يوم ${dayName(o.next_due)}`);
       if (bills.length > 5) lines.push(`وغيرهم ${bills.length - 5}.`);
       const total = bills.reduce((s, o) => s + Number(o.amount), 0), remaining = num(snap.remaining);
       if (remaining !== null) {
@@ -612,7 +600,7 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
     case "subscriptions": {
       const subs = ((snap.upcoming ?? []) as Array<{ type: string; name: string; when: string }>).filter((u) => u.type === "subscription");
       if (!subs.length) return null;
-      return "اشتراكاتك وميعاد تجديدها:\n" + subs.map((s) => `- ${s.name}: ${dayName(s.when.slice(0, 10))}`).join("\n");
+      return "اشتراكاتك وميعاد تجديدها:\n" + subs.map((s) => `- ${s.name}: ${dayName(s.when)}`).join("\n");
     }
     case "debts": {
       const debts = snap.debts as Array<{ name: string; remaining: unknown }> | undefined;
@@ -737,7 +725,7 @@ function greetingFact(
   const bill = ((snap.obligations ?? []) as Array<{ title?: string; amount?: unknown; next_due?: string }>).find((o) =>
     o.title && num(o.amount) !== null && o.next_due && o.next_due.slice(0, 10) >= todayIso && o.next_due.slice(0, 10) <= limit
   );
-  return bill ? `فكرة: ${bill.title} (${money(Number(bill.amount))}) مستحق يوم ${dayName(bill.next_due!.slice(0, 10))}.` : null;
+  return bill ? `فكرة: ${bill.title} (${money(Number(bill.amount))}) مستحق يوم ${dayName(bill.next_due!)}.` : null;
 }
 
 function goldAnswer(karat: string | null, facts: AskFacts, today: string): string | null {
@@ -760,7 +748,7 @@ function fxAnswer(ask: { from: string; amount: number }, facts: AskFacts): strin
   const value = r.rate * ask.amount;
   const said = value.toLocaleString("en-US", { maximumFractionDigits: value >= 10 ? 2 : 4 });
   const what = ask.amount === 1 ? CURRENCY_NAME[ask.from] ?? ask.from : `${ask.amount.toLocaleString("en-US")} ${CURRENCY_WORD[ask.from] ?? ask.from}`;
-  return `${what} بـ ${said} ${CURRENCY_WORD[r.to] ?? r.to} تقريباً` + (r.updatedAt ? `، حسب آخر تحديث يوم ${dayName(r.updatedAt.slice(0, 10))}.` : ".") +
+  return `${what} بـ ${said} ${CURRENCY_WORD[r.to] ?? r.to} تقريباً` + (r.updatedAt ? `، حسب آخر تحديث يوم ${dayName(r.updatedAt)}.` : ".") +
     "\nسعر البنك أو الصرافة ممكن يفرق شوية.";
 }
 

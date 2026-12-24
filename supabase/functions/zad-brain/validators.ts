@@ -37,6 +37,8 @@ export interface RunContext {
   searches?: Array<{ query: string; query_en: string | null; source: string; titles: string[] }>;
   /** بداية اللفة (ms). ملاحظة حساسة اتركنت بعدها لسه محدش اتسأل عليها (sensitiveMemory.ts). */
   startedAt?: number;
+  /** The card's text is ours (dailyCards.ts), so the rule that makes a model say its number does not apply. */
+  fromRules?: boolean;
 }
 
 export type Validator = (input: any, snap: any, ctx: RunContext) => Promise<Validation> | Validation;
@@ -52,7 +54,7 @@ const ACCUSATORY_RE = /(لم يأخذ|نسي|أهمل|didn't take|forgot)/i;
 export const validateEmitInsight: Validator = (input, snap, ctx) => {
   if (ctx.insightCount >= 3) return { ok: false, reason: "وصلت ٣ رؤى — اختار الأهم وسيب الباقي" };
   if (!input.title || input.title.length > 40) return { ok: false, reason: "العنوان أطول من ٤٠ حرف" };
-  if (!input.body || !DIGIT_RE.test(input.body)) return { ok: false, reason: "التنبيه من غير رقم محدد — قول الرقم" };
+  if (!input.body || !(ctx.fromRules || DIGIT_RE.test(input.body))) return { ok: false, reason: "التنبيه من غير رقم محدد — قول الرقم" };
   if (!DEDUPE_KEY_RE.test(input.dedupe_key ?? "")) return { ok: false, reason: "dedupe_key لازم حروف صغيرة وأرقام و_ فقط" };
   if (ACCUSATORY_RE.test(input.body)) return { ok: false, reason: 'صيغة اتهام — قول "معندناش تسجيل إن..."' };
   if (snap.dismissed_keys?.includes(input.dedupe_key)) return { ok: false, reason: "العميل رفض ده قبل كده" };

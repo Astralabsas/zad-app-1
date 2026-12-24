@@ -4,7 +4,9 @@
 // عارفاها أصلاً، وبمفتاح مخترع كل مرة (نفس الدوا تحت تسع مفاتيح). هنا: نفس الحقيقة = نفس المفتاح.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { daysText, medicineCards, type MedicineRow, type StaffCard, staffCard, type StaffNote } from "./staff.ts";
+import { dayName, daysText, moneyIn } from "../_shared/arabicText.ts";
+import { medicineCards, type MedicineRow, type StaffCard, staffCard, type StaffNote } from "./staff.ts";
+import { addDays } from "./systemAnswers.ts";
 
 export interface DailyCard {
   tool: "emit_insight" | "ask_user";
@@ -15,7 +17,7 @@ export interface DailyCard {
 export interface DueBill {
   title: string;
   amount: number | null;
-  days_left: number;
+  due_date: string;
 }
 
 export interface CardFacts {
@@ -27,14 +29,16 @@ export interface PastCard {
   dedupe_key: string | null;
   body: string | null;
   updated_at: string | null;
+  status?: string | null;
+  expires_at?: string | null;
 }
 
 export const DAILY_CARDS_MAX = 3;
 export const REPEAT_QUIET_DAYS = 7;
+/** expires_at لكارت سببه راح — مميز عن كارت خلص يومه، عشان لو السبب رجع يتقال على طول. */
+const SOLVED = new Date(0).toISOString();
 /** ملاحظات من المرسل ده فلوس — مش لحساب طفل. */
 const MONEY_SENDERS = new Set(["finance"]);
-
-const amountOf = (n: number) => String(Math.round(n * 100) / 100);
 
 const emit = (card: StaffCard, extra: Record<string, unknown>): DailyCard => ({
   tool: "emit_insight",
@@ -50,8 +54,10 @@ const ask = (card: StaffCard, answer_type: "number" | "yes_no"): DailyCard => ({
 function moneyCard(snap: any, extra: Record<string, unknown>): DailyCard | null {
   const available = Number(snap?.available);
   if (snap?.available === null || snap?.available === undefined || !Number.isFinite(available)) return null;
-  const cur = snap?.currency && snap.currency !== "غير معروف" ? ` ${snap.currency}` : "";
+  const money = moneyIn(snap?.currency);
   const rescue = snap?.rescue;
+  // الدورة جوه المفتاح: رفض كارت الشهر ده مايسكّتش الشهر الجاي.
+  const cycle = String(snap?.cycle?.cycle_start ?? "");
   const critical = available <= 0 ? { priority: "critical" } : {};
   if (rescue?.uncovered?.length) {
     const names = rescue.uncovered.map((o: { name: string }) => o.name);
@@ -64,10 +70,10 @@ function moneyCard(snap: any, extra: Record<string, unknown>): DailyCard | null 
     return emit(
       staffCard(
         "money_short",
-        [...names].sort().join("|"),
+        `${[...names].sort().join("|")}|${cycle}`,
         "الفلوس مش مكفية الالتزامات",
-        `ناقص ${amountOf(rescue.shortfall)}${cur} عشان تغطي ${names.slice(0, 2).join("، ")}` +
-          `${names.length > 2 ? " وغيرهم" : ""}${due ? ` قبل ${due}` : ""}. ${first}`,
+        `ناقص ${money(rescue.shortfall)} عشان تغطي ${names.slice(0, 2).join("، ")}` +
+          `${names.length > 2 ? " وغيرهم" : ""}${due ? ` قبل ${dayName(due)}` : ""}. ${first}`,
       ),
       { kind: "alert", ...critical, ...extra },
     );
@@ -77,9 +83,9 @@ function moneyCard(snap: any, extra: Record<string, unknown>): DailyCard | null 
   return emit(
     staffCard(
       "money_negative",
-      "",
+      cycle,
       "المتاح بقى تحت الصفر",
-      `المتاح ناقص ${amountOf(-available)}${cur}${left > 0 ? ` وفاضل ${daysText(left)} على آخر الدورة` : ""}. ` +
+      `المتاح ناقص ${money(-available)}${left > 0 ? ` وفاضل ${daysText(left)} على آخر الدورة` : ""}. ` +
         "نراجع أكبر المصاريف مع بعض؟",
     ),
     { kind: "alert", ...critical, ...extra },
@@ -89,13 +95,13 @@ function moneyCard(snap: any, extra: Record<string, unknown>): DailyCard | null 
 /** سؤال واحد جاهز من اللقطة: التزام، وبعدين يوم المرتب، وبعدين الكاش. */
 // deno-lint-ignore no-explicit-any
 function readyQuestion(snap: any, dismissed: ReadonlySet<string>): DailyCard | null {
-  const cur = snap?.currency && snap.currency !== "غير معروف" ? ` ${snap.currency}` : "";
+  const money = moneyIn(snap?.currency);
   const ob = snap?.obligation_detection;
   if (ob?.needs_ask && ob.title && ob.amount && ob.dedupe_key && !dismissed.has(ob.dedupe_key)) {
     return ask({
       key: ob.dedupe_key,
       title: "ده التزام ثابت؟",
-      body: `بشوف «${ob.title}» بيتكرر بحوالي ${amountOf(ob.amount)}${cur}` +
+      body: `بشوف «${ob.title}» بيتكرر بحوالي ${money(ob.amount)}` +
         `${ob.due_day ? ` يوم ${ob.due_day} في الشهر` : ""}. ده التزام ثابت أحسبه كل شهر؟`,
     }, "yes_no");
   }
@@ -115,7 +121,7 @@ function readyQuestion(snap: any, dismissed: ReadonlySet<string>): DailyCard | n
     return ask({
       key: cash.key,
       title: "الكاش اللي معاك كام؟",
-      body: `حسب السحب والمصاريف المسجلة معاك كاش حوالي ${amountOf(cash.cash_on_hand)}${cur}. الفعلي كام؟`,
+      body: `حسب السحب والمصاريف المسجلة معاك كاش حوالي ${money(cash.cash_on_hand)}. الفعلي كام؟`,
     }, "number");
   }
   return null;
@@ -130,10 +136,9 @@ export function cardCandidates(
   facts: CardFacts = {},
 ): DailyCard[] {
   const today = String(snap?.now_local?.date ?? "");
+  const liveFor = (days: number) => /^\d{4}-\d{2}-\d{2}$/.test(today) ? { valid_until: addDays(today, days) } : {};
   // الكارت بيعيش لحد ما ييجي دور تكراره، وبعدين يختفي لوحده لو الحقيقة اتغيرت.
-  const until = /^\d{4}-\d{2}-\d{2}$/.test(today)
-    ? { valid_until: new Date(Date.parse(today) + (REPEAT_QUIET_DAYS - 1) * 86_400_000).toISOString().slice(0, 10) }
-    : {};
+  const until = liveFor(REPEAT_QUIET_DAYS - 1);
   const dismissed = new Set<string>(snap?.dismissed_keys ?? []);
   const cards: DailyCard[] = [];
 
@@ -144,22 +149,22 @@ export function cardCandidates(
 
   // critical بيتقبل بس لو اللقطة نفسها شايفة دوا قليل (validators.ts).
   const lowSeen = (snap?.upcoming ?? []).some((u: { type?: string }) => u.type === "medication_low");
-  for (const m of medicineCards(facts.medicines ?? [])) {
-    cards.push(emit(m.card, { kind: "alert", ...(m.out && lowSeen ? { priority: "critical" } : {}), ...until }));
+  for (const m of medicineCards(facts.medicines ?? [], today.slice(0, 7))) {
+    // «فاضل يومين» مايعيشش أكتر من يومين.
+    cards.push(emit(m.card, { kind: "alert", ...(m.out && lowSeen ? { priority: "critical" } : {}), ...(m.out ? until : liveFor(m.daysLeft)) }));
   }
 
   if (!isMinor) {
-    const cur = snap?.currency && snap.currency !== "غير معروف" ? ` ${snap.currency}` : "";
+    const money = moneyIn(snap?.currency);
     for (const b of facts.bills ?? []) {
-      const when = b.days_left <= 0 ? "النهارده" : `بعد ${daysText(b.days_left)}`;
       cards.push(emit(
         staffCard(
           "bill_due",
-          b.title,
+          `${b.title}|${b.due_date}`,
           "ميعاد دفع قرب",
-          `«${b.title}» ميعاده ${when}${b.amount ? `: ${amountOf(b.amount)}${cur}` : " (خلال 2 يوم)"}. اتدفع ولا لسه؟`,
+          `«${b.title}» ميعاده يوم ${dayName(b.due_date)}${b.amount ? `: ${money(b.amount)}` : ""}. اتدفع ولا لسه؟`,
         ),
-        { kind: "alert", ...until },
+        { kind: "alert", valid_until: b.due_date },
       ));
     }
     const question = readyQuestion(snap, dismissed);
@@ -175,12 +180,12 @@ export function cardCandidates(
 }
 
 /** الرقم اللي بعد «ناقص» — مقياس سوء كارت الفلوس. */
-const shortBy = (body: string) => Number(/ناقص ([0-9]+(?:\.[0-9]+)?)/.exec(body)?.[1] ?? NaN);
+const shortBy = (body: string) => Number(/ناقص ([0-9,]+(?:\.[0-9]+)?)/.exec(body)?.[1].replaceAll(",", "") ?? NaN);
 
 /** نفس المفتاح، بس الخبر بقى أسوأ: الفلوس نقصت أكتر، أو الدوا اللي كان قرب يخلص خلص. */
 export function gotWorse(key: string, body: string, before: string): boolean {
   if (key.startsWith("money_")) return shortBy(body) > shortBy(before);
-  if (key.startsWith("medicine_")) return body.includes("والمتسجل منه 0") && !before.includes("والمتسجل منه 0");
+  if (key.startsWith("medication_low_")) return body.includes("خلص حسب المتسجل") && !before.includes("خلص حسب المتسجل");
   return false;
 }
 
@@ -193,7 +198,8 @@ export function pickCards(candidates: readonly DailyCard[], past: readonly PastC
     // ask_user و emit_insight بيتشاركوا سقف الـ٣ في validators.ts.
     if (picked.length >= DAILY_CARDS_MAX) break;
     const old = seen.get(c.input.dedupe_key);
-    const recent = old?.updated_at && now - Date.parse(old.updated_at) < REPEAT_QUIET_DAYS * 86_400_000;
+    const cameBack = Date.parse(old?.expires_at ?? "") === Date.parse(SOLVED);
+    const recent = !cameBack && old?.updated_at && now - Date.parse(old.updated_at) < REPEAT_QUIET_DAYS * 86_400_000;
     if (recent && !gotWorse(c.input.dedupe_key, c.input.body, old!.body ?? "")) continue;
     if (c.tool === "ask_user") {
       if (asked) continue;
@@ -217,7 +223,27 @@ export function dailyCards(
   return pickCards(cardCandidates(snap, rankedNotes, isMinor, facts), past, now);
 }
 
-/** يقرا الأدوية والالتزامات ذات الموعد الواحد، وصفوف الكروت اللي بنفس المفاتيح مرة واحدة، ويرجّع كروت النهارده. */
+/**
+ * كروت مفتوحة سببها راح (الدوا اتجاب، الفلوس كفّت، القسط اتدفع). القواعد دي بتتحسب كل يوم فغيابها معناه اتحلت؛
+ * ملاحظات الفريق بتطلع مرة في الأسبوع فغيابها مش دليل. [read] = اللي اتقرا فعلاً النهارده: قراية فشلت ماتقفلش كارت.
+ */
+export function solvedKeys(
+  past: readonly PastCard[],
+  candidates: readonly DailyCard[],
+  read: { money: boolean; medicines: boolean; bills: boolean },
+  now = Date.now(),
+): string[] {
+  const still = new Set(candidates.map((c) => c.input.dedupe_key));
+  return past.flatMap((p) => {
+    const key = p.dedupe_key ?? "";
+    const rule = /^(money_short|money_negative|medication_low|bill_due)_[0-9a-f]{12}$/.exec(key)?.[1];
+    if (!rule || p.status !== "pending" || still.has(key) || (p.expires_at && Date.parse(p.expires_at) <= now)) return [];
+    const known = rule === "medication_low" ? read.medicines : rule === "bill_due" ? read.bills : read.money;
+    return known ? [key] : [];
+  });
+}
+
+/** يقرا الأدوية والالتزامات ذات الموعد الواحد وكروت آخر أسبوع، يقفل اللي اتحل، ويرجّع كروت النهارده. */
 export async function runDailyCards(
   sb: SupabaseClient,
   userId: string,
@@ -228,35 +254,38 @@ export async function runDailyCards(
   now = Date.now(),
 ): Promise<DailyCard[]> {
   const today = String(snap?.now_local?.date ?? new Date(now).toISOString().slice(0, 10));
-  const horizon = new Date(Date.parse(today) + 2 * 86_400_000).toISOString().slice(0, 10);
-  const [meds, dated, chats] = await Promise.all([
+  const [meds, dated, chats, said] = await Promise.all([
     sb.from("zad_pharmacy_items")
       .select("name,for_person,remaining_quantity,is_recurring,daily_dose_count,units_per_dose")
       .eq("user_id", userId),
     // اللي ليه due_day فحص الأيجنت اليومي (bill_reminder) بيعلنه، فمانكرروش.
     sb.from("zad_obligations").select("title,amount,due_date").eq("user_id", userId).eq("active", true)
-      .is("due_day", null).gte("due_date", today).lte("due_date", horizon),
+      .is("due_day", null).gte("due_date", today).lte("due_date", addDays(today, 2)),
     // والمربوط بتليجرام البوت بيبعتله كل التزام خلال ٣ أيام (runDailySubscriptionAlerts).
     sb.from("telegram_bindings").select("chat_id").eq("user_id", userId).limit(1),
+    sb.from("zad_insights").select("dedupe_key,body,updated_at,status,expires_at").eq("user_id", userId)
+      .gte("updated_at", new Date(now - (REPEAT_QUIET_DAYS + 1) * 86_400_000).toISOString()),
   ]);
-  const onTelegram = ((chats.data ?? []) as Array<{ chat_id: unknown }>).some((b) => b.chat_id != null);
-  const bills = onTelegram ? [] : ((dated.data ?? []) as Array<{ title: string; amount: number | null; due_date: string }>)
-    .map((o) => ({
-      title: o.title,
-      amount: o.amount,
-      days_left: Math.round((Date.parse(o.due_date) - Date.parse(today)) / 86_400_000),
-    }));
-  const candidates = cardCandidates(snap, rankedNotes, isMinor, {
-    medicines: (meds.data ?? []) as CardFacts["medicines"],
-    bills,
-  });
-  if (candidates.length === 0) return [];
-  const { data: past, error } = await sb.from("zad_insights").select("dedupe_key,body,updated_at")
-    .eq("user_id", userId).in("dedupe_key", candidates.map((c) => c.input.dedupe_key));
   // من غير معرفة اللي اتقال، السكوت أحسن من التكرار.
-  if (error) {
-    console.error("[daily-cards] insights read failed:", error.message);
+  if (said.error) {
+    console.error("[daily-cards] insights read failed:", said.error.message);
     return [];
   }
-  return pickCards(candidates, (past ?? []) as PastCard[], now);
+  const onTelegram = ((chats.data ?? []) as Array<{ chat_id: unknown }>).some((b) => b.chat_id != null);
+  const candidates = cardCandidates(snap, rankedNotes, isMinor, {
+    medicines: (meds.data ?? []) as CardFacts["medicines"],
+    bills: onTelegram ? [] : (dated.data ?? []) as DueBill[],
+  });
+  const past = (said.data ?? []) as PastCard[];
+  const solved = solvedKeys(past, candidates, {
+    money: Number.isFinite(snap?.available ?? NaN),
+    medicines: !meds.error,
+    bills: !dated.error,
+  }, now);
+  if (solved.length > 0) {
+    const { error } = await sb.from("zad_insights").update({ expires_at: SOLVED })
+      .eq("user_id", userId).in("dedupe_key", solved);
+    if (error) console.error("[daily-cards] closing solved cards failed:", error.message);
+  }
+  return pickCards(candidates, past, now);
 }

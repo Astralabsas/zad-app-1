@@ -6367,6 +6367,7 @@ async function handleRequest(req: Request): Promise<Response> {
     // كروت الصبح من القواعد (dailyCards.ts): نفس الحراس والتدقيق، وصفر توكنز. event/geofence لسه بالموديل تحت.
     if (trigger === "daily") {
       const isMinor = isChildSnapshot(snap) || await isMinorAccount(sb, userId);
+      ctx.fromRules = true;
       for (const card of await runDailyCards(sb, userId, snap, rankedStaff, isMinor)) {
         const result = await runTool(sb, userId, card.tool, card.input, snap, ctx, scope);
         if (!result.startsWith("مرفوض:")) executedSummaries.push(result);
