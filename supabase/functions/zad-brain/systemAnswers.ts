@@ -5,16 +5,21 @@
 // message, and a missing fact gives null (the model takes it), never a guess and never a zero.
 
 import { countryCode } from "../_shared/dialect.ts";
+import { identifyProduct, productFamilyOf } from "../_shared/productKind.ts";
 import { normalizeDigits } from "./fastPath.ts";
 import { dailyBalances, type ForwardLedger, simulatePurchase } from "./whatIf.ts";
 import type { GoldQuote } from "../zad-core-intelligence/searchQuality.ts";
 
 export type Ask =
   | { kind: "money_left" | "spent" | "top_category" | "daily" | "due" | "subscriptions" | "debts" | "salary" | "enough" }
-  | { kind: "shopping_list" | "low_stock" | "medicines" }
-  | { kind: "greet_morning" | "greet_evening" | "thanks" | "bye" | "ack" | "howru" }
+  | { kind: "analyze" | "compare" | "forecast" | "save_more" }
+  | { kind: "shopping_list" | "low_stock" | "medicines" | "recipes" }
+  | { kind: "salam" | "hello" | "greet_morning" | "greet_evening" | "thanks" | "bye" | "good_night" | "ack" | "howru" }
   | { kind: "spent_category"; group: string }
-  | { kind: "have_item"; item: string }
+  | { kind: "spent_period"; period: Period }
+  | { kind: "fx"; from: string; to: string | null; amount: number }
+  /** [asked] = a question mark or «هل». Without it «عندنا رز» may be news that corrects the pantry. */
+  | { kind: "have_item"; item: string; asked: boolean }
   | { kind: "appointments"; day: "today" | "tomorrow" | "next" }
   | { kind: "gold"; karat: string | null }
   | { kind: "weather"; day: "today" | "tomorrow"; rain: boolean }
@@ -22,6 +27,18 @@ export type Ask =
   | { kind: "restock"; budget: number };
 
 export type AskKind = Ask["kind"];
+export type Period = "today" | "yesterday" | "this_week" | "last_week" | "last_month";
+
+/** Spends between two local dates, by the budget's own rule. */
+export interface Spend { total: number; byCategory: Record<string, number> }
+export interface AskSpendRow { amount: number | string | null; category: string | null; created_at: string }
+
+/** Small talk: no snapshot needed. */
+export const TALK_ASKS: ReadonlySet<AskKind> = new Set<AskKind>(["thanks", "bye", "good_night", "howru", "ack"]);
+/** Answers that say how this cycle compares with the same days of the last one. */
+export const COMPARED_ASKS: ReadonlySet<AskKind> = new Set<AskKind>(["spent", "spent_category", "analyze", "compare", "save_more"]);
+/** Answers that walk the forecast. */
+export const LEDGER_ASKS: ReadonlySet<AskKind> = new Set<AskKind>(["enough", "afford", "analyze", "forecast"]);
 
 export interface AskFacts {
   // deno-lint-ignore no-explicit-any
@@ -29,6 +46,11 @@ export interface AskFacts {
   ledger?: ForwardLedger | null;
   quotes?: GoldQuote[] | null;
   restock?: string | null;
+  recipes?: string | null;
+  rate?: { rate: number; updatedAt: string | null; to: string } | null;
+  /** This cycle so far, and the same days of the last one. null = unreadable. */
+  window?: { now: Spend; before: Spend } | null;
+  period?: (Spend & { from: string; to: string }) | null;
   minor?: boolean;
   /** «تمام» بعد سؤال من زاد هي رد عليه، مش كلام صغير: null = مانعرفش. */
   openQuestion?: boolean | null;
@@ -36,8 +58,8 @@ export interface AskFacts {
 
 /** Money is never read out to a child account. */
 export const MONEY_ASKS: ReadonlySet<AskKind> = new Set<AskKind>([
-  "money_left", "spent", "spent_category", "top_category", "daily", "due", "subscriptions", "debts", "salary",
-  "enough", "afford", "restock",
+  "money_left", "spent", "spent_category", "spent_period", "top_category", "daily", "due", "subscriptions", "debts", "salary",
+  "enough", "afford", "restock", "analyze", "compare", "forecast", "save_more",
 ]);
 
 // ── parse ────────────────────────────────────────────────────────────────────────────────────
@@ -59,7 +81,8 @@ const DAY = "(?: (النهارده|النهارده ده|اليوم|بكره|ب�
 const CUR = "(?: ?(?:جنيه|ريال|درهم|دينار|egp|sar|aed|kwd))?";
 const rx = (...parts: string[]) => parts.map((p) => new RegExp(`^(?:${p})$`));
 
-const SIMPLE: Array<[Exclude<AskKind, "spent_category" | "have_item" | "appointments" | "gold" | "weather" | "afford" | "restock">, RegExp[]]> = [
+type SimpleKind = Exclude<AskKind, "spent_category" | "spent_period" | "fx" | "have_item" | "appointments" | "gold" | "weather" | "afford" | "restock">;
+const SIMPLE: Array<[SimpleKind, RegExp[]]> = [
   ["money_left", rx(
     `(?:فاضل|فاضلي|باقي|متبقي)(?: (?:معايا|معي|لي|ليا|عندي))? (?:كام|كم|قد ايه)(?: (?:في|من) (?:الميزانيه|المصروف|الفلوس))?${PERIOD}`,
     `(?:كام|كم|قد ايه) (?:فاضل|فاضلي|باقي|متبقي)(?: (?:معايا|معي|لي|ليا|عندي))?(?: (?:في|من) (?:الميزانيه|المصروف|الفلوس|الراتب|المرتب))?${PERIOD}`,
@@ -96,6 +119,7 @@ const SIMPLE: Array<[Exclude<AskKind, "spent_category" | "have_item" | "appointm
     `(?:عندي )?(?:اشتراكات ايه|ايه (?:هي )?(?:الاشتراكات|اشتراكاتي))`,
     `(?:وش|ايش) (?:هي )?(?:اشتراكاتي|الاشتراكات)(?: اللي عندي)?`,
     `(?:ايه|وش|ايش) الاشتراكات (?:اللي )?عندي`,
+    `(?:اكتشف|وريني|اعرض) (?:اشتراكاتي|الاشتراكات)`,
   )],
   ["debts", rx(
     `(?:عليا|علي) (?:ديون|دين) (?:قد ايه|كام|كم)`,
@@ -112,11 +136,31 @@ const SIMPLE: Array<[Exclude<AskKind, "spent_category" | "have_item" | "appointm
   ["enough", rx(
     `(?:هل )?(?:الفلوس |المرتب |الراتب |المصروف )?(?:هتكفي|هتكفيني|هيكفي|هيكفيني|حتكفي|بتكفي|تكفي|تكفيني|بتكفيني|يكفي|يكفيني|بيكفي)(?: الفلوس| الراتب| المرتب| اللي معايا| اللي معي)? (?:لاخر الشهر|لحد اخر الشهر|لين اخر الشهر|الي اخر الشهر|لنهايه الشهر|لحد المرتب|لحد القبض|لين الراتب|للراتب)`,
     `(?:هل )?الفلوس (?:هتكفي|هتكفيني|بتكفي|تكفي|تكفيني|حتكفي)`,
+    `(?:هل )?(?:وضعي المالي|الميزانيه|ميزانيتي) (?:امن|في امان|كويس|تمام|سليم)`,
+  )],
+  // The app's own buttons say «حلل مصاريفي», «توقّع مصاريف الشهر الجاي», «أوفّر أكتر إزاي الشهر ده؟».
+  ["analyze", rx(
+    `(?:حلل|حللي|حلل لي) (?:مصاريفي|مصروفي|صرفي|المصاريف)${PERIOD}`,
+    `(?:تحليل|ملخص) (?:مصاريفي|المصاريف|مصاريف الشهر)${PERIOD}`,
+    `(?:وضحلي|وضح لي|اشرحلي|اشرح لي) (?:اكتر )?(?:عن )?(?:الميزانيه|ميزانيتي)`,
+  )],
+  ["compare", rx(
+    `(?:هل )?(?:الشهر ده |هالشهر |هذا الشهر )?(?:انا )?(?:صرفت|صرفنا) (?:اكتر|اكثر|اقل) من (?:الشهر )?(?:اللي فات|الماضي)`,
+    `(?:قارن|قارن لي|قارنلي) (?:الشهر ده |هالشهر |مصاريفي |صرفي )?(?:ب|مع )(?:الشهر )?(?:اللي فات|الماضي)`,
+  )],
+  ["forecast", rx(
+    `(?:توقع|توقعلي|توقع لي) (?:مصاريف|مصاريفي|مصروف|مصروفي|صرفي) (?:الشهر )?(?:الجاي|القادم|اللي جاي)`,
+    `(?:متوقع|المتوقع) (?:اصرف|نصرف) (?:كام|كم|قد ايه)(?: (?:الشهر ده|الشهر الجاي|الشهر القادم|هالشهر|لاخر الشهر))?`,
+    `(?:هصرف|حصرف) (?:كام|كم|قد ايه) (?:الشهر الجاي|لاخر الشهر|الشهر ده)`,
+  )],
+  ["save_more", rx(
+    `(?:ازاي|كيف) (?:اوفر|نوفر)(?: (?:فلوس|اكتر|اكثر))?${PERIOD}`,
+    `(?:اوفر|نوفر)(?: (?:فلوس|اكتر|اكثر))? (?:ازاي|كيف|منين)${PERIOD}`,
   )],
   ["shopping_list", rx(
     `(?:ايه|وش|ايش) (?:اللي )?(?:في|علي|ب) ?(?:قايمه|قائمه|لسته|ليسته)(?: (?:الشرا|الشراء|التسوق|المشتريات))?`,
     `(?:وريني |اعرض )?(?:قايمه|قائمه|لسته|ليسته) (?:الشرا|الشراء|التسوق|المشتريات|المقاضي)`,
-    `(?:ايه|وش|ايش) (?:اللي )?(?:ناقص اشتريه|محتاج اشتريه|في المقاضي)|(?:وش|ايش) المقاضي`,
+    `(?:ايه|وش|ايش) (?:اللي )?(?:ناقص اشتريه|ناقصني اشتريه|ناقصنا نشتريه|محتاج اشتريه|في المقاضي)|(?:وش|ايش) المقاضي`,
   )],
   ["low_stock", rx(
     `(?:ايه|وش|ايش) (?:اللي )?(?:قرب يخلص|هيخلص|بيخلص|خلص|بيخلص قريب|قرب يخلص قريب|ناقص)(?: قريب)?(?: (?:في|من|ب) ?(?:البيت|المخزن))?`,
@@ -127,11 +171,22 @@ const SIMPLE: Array<[Exclude<AskKind, "spent_category" | "have_item" | "appointm
     `(?:مواعيد )(?:ادويتي|دوايا)(?: (?:امتي|متي|ايه))?`,
     `(?:دوايا|ادويتي) (?:امتي|متي)`,
   )],
+  ["recipes", rx(
+    "اقترح(?:لي| لي| عليا| علي)? (?:وصفه|اكله|وجبه)(?: سريعه)?(?: (?:للغدا|للغداء|للعشا|للعشاء|للفطار))?(?: من (?:التلاجه|الثلاجه|البيت|المخزن|اللي عندي|اللي في البيت))?",
+    "(?:اطبخ|نطبخ|اعمل اكل) (?:ايه|وش|ايش)(?: (?:النهارده|اليوم|بكره))?(?: من (?:اللي (?:عندي|عندنا|في البيت)|التلاجه|الثلاجه))?",
+    "(?:ايه|وش|ايش) (?:اطبخ|نطبخ)(?: (?:النهارده|اليوم|بكره))?(?: من (?:اللي (?:عندي|عندنا|في البيت)|التلاجه|الثلاجه))?",
+    // The pantry page's button, with what expires soon after the colon.
+    "اقترح لي وصفه سريعه تستخدم هذه المكونات التي تنتهي قريبا: .{2,200}",
+  )],
+  ["salam", rx("(?:ال)?سلام عليكم(?: ورحمه الله)?(?: (?:تعالي )?وبركاته)?")],
+  ["hello", rx("(?:يا )?(?:اهلا|هلا|مرحبا|اهلين|هاي)(?: (?:وسهلا|والله|بيك|فيك|هلا|اهلا))*")],
   ["greet_morning", rx("صباح (?:الخير|النور|الفل|الورد|الخيرات)")],
   ["greet_evening", rx("مساء (?:الخير|النور|الفل|الورد|الخيرات)")],
   ["thanks", rx("(?:شكرا|متشكر|متشكره|تسلم|تسلمي|مشكور|يعطيك العافيه|الف شكر|شكرا جزيلا|تسلم ايدك)(?: (?:جدا|ليك|لك|اوي))?")],
-  ["bye", rx("تصبح علي خير|تصبحي علي خير|تصبحون علي خير|مع السلامه|باي|سلام")],
-  ["ack", rx("تمام|ماشي|اوك|اوكي|ok|okay|زين|👍|👍🏻|👍🏼|👍🏽")],
+  ["good_night", rx("(?:تصبح|تصبحي|تصبحوا|تصبحون) علي خير")],
+  // «سلام» alone is hello in the Gulf and goodbye in Egypt: the model reads it.
+  ["bye", rx("مع السلامه|باي(?: باي)?")],
+  ["ack", rx("تمام|ماشي|اوك|اوكي|ok|okay|زين|الحمد لله|الحمدلله|👍|👍🏻|👍🏼|👍🏽")],
   ["howru", rx("(?:انت )?(?:عامل ايه|اخبارك ايه|ازيك|ازيك عامل ايه)|(?:ايه )?اخبارك|شلونك|كيف حالك|كيفك|وش اخبارك|ايش اخبارك")],
 ];
 
@@ -142,7 +197,9 @@ const CATEGORY_GROUPS: Array<{ group: string; words: string; keys: RegExp }> = [
   { group: "المواصلات", words: "المواصلات|مواصلات", keys: /مواصلات/ },
   { group: "البنزين", words: "البنزين|بنزين|الوقود", keys: /وقود|بنزين/ },
   { group: "الفواتير", words: "الفواتير|فواتير", keys: /فاتور|فواتير/ },
-  { group: "الصحة", words: "الصحه|العلاج", keys: /صح|علاج/ },
+  { group: "الاشتراكات", words: "الاشتراكات", keys: /اشتراك/ },
+  { group: "الأقساط", words: "الاقساط", keys: /قسط|قساط/ },
+  { group: "الصحة", words: "الصحه|العلاج|الرعايه الصحيه", keys: /صح|علاج/ },
   { group: "التعليم", words: "التعليم|المدارس|الدروس", keys: /تعليم|مدارس|دروس/ },
   { group: "الترفيه", words: "الترفيه|الخروجات", keys: /ترفيه|خروج/ },
   { group: "الملابس", words: "الملابس|اللبس|الهدوم", keys: /ملابس|لبس/ },
@@ -152,9 +209,40 @@ const SPENT_CATEGORY = rx(
   `(?:انا )?(?:صرفت|صرفنا) (?:كام|كم|قد ايه) (?:علي|ع|في) (${CATEGORY_WORDS})${PERIOD}`,
   `(?:كام|كم|قد ايه|وش|ايش) (?:صرفت|صرفنا) (?:علي|ع|في) (${CATEGORY_WORDS})${PERIOD}`,
   `مصروف (${CATEGORY_WORDS}) (?:كام|كم)${PERIOD}`,
+  `(?:حلل|حللي) (?:صرفي|مصروفي|مصاريفي) (?:علي|ع|في) (${CATEGORY_WORDS})${PERIOD}`,
+);
+
+const PERIOD_WORDS: Array<[Period, string]> = [
+  ["today", "النهارده|اليوم"], ["yesterday", "امبارح|امس"], ["this_week", "الاسبوع ده|هالاسبوع|هذا الاسبوع"],
+  ["last_week", "الاسبوع اللي فات|الاسبوع الماضي"], ["last_month", "الشهر اللي فات|الشهر الماضي"],
+];
+const ANY_PERIOD = PERIOD_WORDS.map(([, w]) => w).join("|");
+const SPENT_PERIOD = rx(
+  `(?:انا )?(?:صرفت|صرفنا) (?:كام|كم|قد ايه) (?:في )?(${ANY_PERIOD})`,
+  `(?:كام|كم|قد ايه|وش|ايش) (?:صرفت|صرفنا) (?:في )?(${ANY_PERIOD})`,
+  `(?:مصروفي|مصاريفي|مصاريف) (?:كام |كم )?(${ANY_PERIOD})(?: كام| كم)?`,
+);
+
+/** Longest name first: «ريال قطري» before «ريال». */
+const CURRENCIES: Array<[string, string]> = [
+  ["ريال سعودي", "SAR"], ["ريال قطري", "QAR"], ["ريال عماني", "OMR"], ["درهم اماراتي", "AED"], ["دينار كويتي", "KWD"],
+  ["دينار بحريني", "BHD"], ["دينار اردني", "JOD"], ["جنيه استرليني", "GBP"], ["جنيه مصري", "EGP"], ["دولار امريكي", "USD"],
+  ["ليره تركيه", "TRY"], ["ليره تركي", "TRY"], ["استرليني", "GBP"], ["باوند", "GBP"], ["دولار", "USD"], ["يورو", "EUR"],
+  ["ريال", "SAR"], ["درهم", "AED"], ["ليره", "TRY"], ["جنيه", "EGP"], ["مصري", "EGP"], ["سعودي", "SAR"],
+];
+/** «الريال السعودي»، «بالجنيه المصري» → a code. */
+function currencyOf(said: string): string | null {
+  const plain = said.replace(/^بال|^ب(?=جنيه|ريال|درهم|دينار|دولار|يورو)/, "").split(" ").map((w) => w.replace(/^ال/, "")).join(" ");
+  return CURRENCIES.find(([name]) => name === plain)?.[1] ?? null;
+}
+const FX_NOW = "(?: (?:دلوقتي|النهارده|اليوم|الحين|الان))?";
+const FX = rx(
+  `(?:كم |كام )?(?:سعر )?(?:(\\d{1,7}(?:\\.\\d{1,2})?) )?([^\\d]{4,18}?)${FX_NOW} (?:بكام|بكم|كام|كم)(?: ([^\\d]{3,18}?))?${FX_NOW}`,
+  `(?:بكام|بكم|كام سعر|كم سعر|سعر) ()([^\\d]{4,18}?)${FX_NOW}`,
 );
 
 const HAVE_ITEM = rx(
+  "(?:عندنا|عندي|فاضل|باقي) (.{2,30}?) (?:قد ايه|كام|كم)(?: (?:في البيت|بالبيت|في المخزن))?",
   "(?:هل )?(?:عندنا|في عندنا|عندي|فيه|في) (.{2,30}?) (?:في البيت|بالبيت|في المخزن|في التلاجه)",
   "(?:هل )?(?:عندنا|في عندنا) (.{2,30})",
 );
@@ -222,8 +310,8 @@ function asTyped(raw: string, item: string): string {
 
 export function parseAsk(raw: string): Ask | null {
   const m = normalize(raw);
-  // A second question mark inside = two questions.
-  if (!m || m.length > 70 || /[؟?]/.test(m)) return null;
+  // A second question mark inside = two questions. Only the pantry button's own sentence is long.
+  if (!m || (m.length > 70 && !m.startsWith("اقترح لي وصفه سريعه تستخدم")) || /[؟?]/.test(m)) return null;
 
   for (const [kind, patterns] of SIMPLE) {
     if (first(patterns, m)) return { kind } as Ask;
@@ -233,6 +321,8 @@ export function parseAsk(raw: string): Ask | null {
     const word = hit[1];
     return { kind: "spent_category", group: CATEGORY_GROUPS.find((g) => g.words.split("|").includes(word))!.group };
   }
+  hit = first(SPENT_PERIOD, m);
+  if (hit) return { kind: "spent_period", period: PERIOD_WORDS.find(([, w]) => w.split("|").includes(hit![1]))![0] };
   for (const [re, type] of APPOINTMENTS) {
     const a = re.exec(m);
     if (!a) continue;
@@ -241,6 +331,11 @@ export function parseAsk(raw: string): Ask | null {
   }
   hit = first(GOLD, m);
   if (hit) return { kind: "gold", karat: hit[1] ?? null };
+  hit = first(FX, m);
+  if (hit) {
+    const from = currencyOf(hit[2]), to = hit[3] ? currencyOf(hit[3]) : null;
+    if (from && (!hit[3] || to)) return { kind: "fx", from, to, amount: Number(hit[1] || 1) };
+  }
   hit = first(WEATHER, m);
   if (hit) return { kind: "weather", day: tomorrowWord(hit[1]) ? "tomorrow" : "today", rain: /مطر/.test(m) };
   hit = first(AFFORD, m);
@@ -256,7 +351,7 @@ export function parseAsk(raw: string): Ask | null {
     const item = hit[1].trim();
     // «عندنا مواعيد ايه» وأخواتها مش صنف.
     if (/\d|(^|\s)(ايه|وش|ايش|كام|كم|مواعيد|ميعاد|موعد|ديون|فلوس|اشتراكات|دوا|ادويه|و|ولا|مش|ما)(\s|$)/.test(item)) return null;
-    return { kind: "have_item", item };
+    return { kind: "have_item", item: asTyped(raw, item), asked: /[؟?]|^\s*هل\s/.test(raw) || /(قد ايه|كام|كم)( |$)/.test(m) };
   }
   return null;
 }
@@ -270,30 +365,134 @@ const num = (v: unknown): number | null => {
 };
 
 const DAY_MS = 86_400_000;
-const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+export const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
+/** The same day a month before; the 31st becomes the month's last day. */
+function monthBefore(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m - 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 2, Math.min(d, last))).toISOString().slice(0, 10);
+}
 const dayName = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("ar-EG-u-nu-latn", { timeZone: "UTC", day: "numeric", month: "long" });
+const daysText = (n: number) => n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يوم`;
+
+const CURRENCY_WORD: Record<string, string> = {
+  EGP: "جنيه", SAR: "ريال", AED: "درهم", KWD: "دينار", QAR: "ريال", BHD: "دينار", OMR: "ريال", JOD: "دينار", TRY: "ليرة",
+  USD: "دولار", EUR: "يورو", GBP: "استرليني",
+};
+const CURRENCY_NAME: Record<string, string> = {
+  EGP: "الجنيه المصري", SAR: "الريال السعودي", AED: "الدرهم الإماراتي", KWD: "الدينار الكويتي", QAR: "الريال القطري",
+  BHD: "الدينار البحريني", OMR: "الريال العماني", JOD: "الدينار الأردني", TRY: "الليرة التركية", USD: "الدولار",
+  EUR: "اليورو", GBP: "الجنيه الاسترليني",
+};
+type Money = (n: number) => string;
 
 const itemKey = (s: string) => normalize(s).split(" ").map((w) => w.replace(/^ال(?=..)/, "")).join(" ");
+
+/** The window [from, to) of a period, in the account's own days. Weeks start on Saturday, like zad_week_start. */
+export function periodRange(period: Period, today: string, cycleStart: string): { from: string; to: string } {
+  const saturday = addDays(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 1) % 7));
+  switch (period) {
+    case "today": return { from: today, to: addDays(today, 1) };
+    case "yesterday": return { from: addDays(today, -1), to: today };
+    case "this_week": return { from: saturday, to: addDays(today, 1) };
+    case "last_week": return { from: addDays(saturday, -7), to: saturday };
+    case "last_month": return { from: monthBefore(cycleStart), to: cycleStart };
+  }
+}
+
+/** Today's place in the cycle, and the same days of the one before. */
+export function sameDaysBefore(cycleStart: string, today: string): { from: string; to: string } {
+  const from = monthBefore(cycleStart);
+  const to = addDays(from, daysBetween(cycleStart, today) + 1);
+  return { from, to: to < cycleStart ? to : cycleStart };
+}
+
+export function foldSpend(rows: readonly AskSpendRow[], timeZone: string, from: string, to: string): Spend {
+  const byCategory: Record<string, number> = {};
+  let total = 0;
+  for (const r of rows) {
+    const amount = Number(r.amount);
+    const day = new Date(r.created_at).toLocaleDateString("en-CA", { timeZone });
+    if (!(amount > 0) || day < from || day >= to) continue;
+    const category = r.category?.trim() || "أخرى";
+    total += amount;
+    byCategory[category] = (byCategory[category] ?? 0) + amount;
+  }
+  return { total: Math.round(total * 100) / 100, byCategory };
+}
+
+/** This cycle so far against the same days of the last one. A cycle joined half way is no yardstick: it counts as empty. */
+export function cycleWindow(rows: readonly AskSpendRow[], timeZone: string, cycleStart: string, today: string): { now: Spend; before: Spend } {
+  const { from, to } = sameDaysBefore(cycleStart, today);
+  const whole = rows.some((r) => r.created_at.slice(0, 10) < addDays(from, 7));
+  return {
+    now: foldSpend(rows, timeZone, cycleStart, addDays(today, 1)),
+    before: whole ? foldSpend(rows, timeZone, from, to) : { total: 0, byCategory: {} },
+  };
+}
+
+const topOf = (byCategory: Record<string, unknown> | null | undefined, n: number): Array<[string, number]> =>
+  Object.entries(byCategory ?? {}).map(([k, v]) => [k, Number(v)] as [string, number])
+    .filter(([k, v]) => k !== "تحويلات" && v > 0).sort((a, b) => b[1] - a[1]).slice(0, n);
+
+/** «أعلى بـ 800 من نفس الأيام في الدورة اللي فاتت.» */
+function versusLastCycle(now: number, before: number, money: Money): string | null {
+  if (before <= 0) return null;
+  const diff = Math.round(now - before);
+  if (Math.abs(diff) < Math.max(1, before * 0.03)) return "ده زي نفس الأيام من الدورة اللي فاتت تقريباً.";
+  return `ده ${diff > 0 ? "أعلى" : "أقل"} بـ ${money(Math.abs(diff))} من نفس الأيام في الدورة اللي فاتت.`;
+}
+
+/** Bills, health and school are not where a home saves. */
+const NOT_FLEXIBLE = /فاتور|فواتير|قسط|قساط|اشتراك|صح|علاج|تعليم|مدارس|دروس|تحويل|[إا]يجار/;
+/** Flexible categories that grew against the same days of the last cycle, biggest first. */
+const risesOf = (now: Spend, before: Spend) =>
+  topOf(now.byCategory, 20).filter(([k]) => !NOT_FLEXIBLE.test(k))
+    .map(([name, spent]) => ({ name, spent, rise: Math.round(spent - (before.byCategory[name] ?? 0)) }))
+    .filter((r) => (before.byCategory[r.name] ?? 0) > 0 && r.rise >= Math.max(1, r.spent * 0.1))
+    .sort((a, b) => b.rise - a.rise);
+
+interface Stock { name: string; qty: unknown; unit?: string | null; daysLeft: number | null }
+// deno-lint-ignore no-explicit-any
+const lowStock = (snap: any) =>
+  ((snap.stock ?? []) as Stock[]).filter((s) => s.name && (num(s.qty) === 0 || (s.daysLeft !== null && s.daysLeft !== undefined && s.daysLeft <= 2)));
+const onList = (list: readonly string[], name: string) => {
+  const key = ` ${itemKey(name)} `, family = productFamilyOf(name);
+  return list.some((i) => key.includes(` ${itemKey(i)} `) || ` ${itemKey(i)} `.includes(key) || (family !== null && productFamilyOf(i) === family));
+};
+/** «مية» is «ماء إيلان» and «صافي مياه» too: the word itself, or the same product under another name. */
+function sameThing(said: string): (name: string) => boolean {
+  const key = ` ${itemKey(said)} `, id = identifyProduct(said);
+  return (name) =>
+    ` ${itemKey(name)} `.includes(key) ||
+    (id.label !== null && (id.variant ? productFamilyOf(name) === id.label : identifyProduct(name).type === id.type));
+}
+const MEASURED = /كيلو|كجم|جرام|جم|لتر|مل|kg|ml|^[gl]$/i;
 
 export function answerAsk(ask: Ask, facts: AskFacts): string | null {
   const snap = facts.snap ?? {};
   const eg = countryCode(snap.country) === "EG";
   const today = eg ? "النهارده" : "اليوم";
 
-  if (ask.kind === "thanks") return "العفو، أنا معاك.";
-  if (ask.kind === "bye") return "وأنت من أهل الخير.";
-  if (ask.kind === "howru") return `الحمد لله تمام. قولّي أقدر أساعدك في إيه ${today}؟`;
-  if (ask.kind === "ack") return facts.openQuestion === false ? "👍 وأنا موجود لو احتجت حاجة." : null;
+  switch (ask.kind) {
+    case "thanks": return "العفو، أنا معاك.";
+    case "good_night": return "وأنت من أهل الخير.";
+    case "bye": return "مع السلامة، وأنا موجود في أي وقت.";
+    case "howru": return "الحمد لله تمام. قولّي أقدر أساعدك في إيه؟";
+    case "ack": return facts.openQuestion === false ? "👍 وأنا موجود لو احتجت حاجة." : null;
+    case "gold": return goldAnswer(ask.karat, facts, today);
+    case "recipes": return recipesAnswer(facts.recipes);
+    case "fx": return fxAnswer(ask, facts);
+  }
 
-  if (ask.kind === "gold") return goldAnswer(ask.karat, facts, today);
-
-  const currency = typeof snap.currency === "string" && snap.currency !== "غير معروف" ? ` ${snap.currency}` : "";
-  const money = (n: number) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}${currency}`;
+  const code = typeof snap.currency === "string" && snap.currency !== "غير معروف" ? snap.currency : "";
+  const money: Money = (n) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}${code ? ` ${CURRENCY_WORD[code] ?? code}` : ""}`;
   const todayIso: string | null = snap.now_local?.date ?? null;
 
-  if (ask.kind === "greet_morning" || ask.kind === "greet_evening") {
-    const hello = ask.kind === "greet_morning" ? "صباح النور" : "مساء النور";
+  if (ask.kind === "greet_morning" || ask.kind === "greet_evening" || ask.kind === "salam" || ask.kind === "hello") {
+    const hello = { greet_morning: "صباح النور", greet_evening: "مساء النور", salam: "وعليكم السلام ورحمة الله", hello: "أهلاً بيك" }[ask.kind];
     const fact = greetingFact(snap, facts, todayIso, today, money);
     return fact ? `${hello}. ${fact}` : `${hello}، أنا معاك.`;
   }
@@ -304,48 +503,79 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
 
   const cycle = snap.cycle ?? {};
   const daysLeft = num(cycle.days_left);
+  type Bill = { title: string; amount: unknown; next_due: string };
+  const bills = ((snap.obligations ?? []) as Bill[])
+    .filter((o) => o.title && num(o.amount) !== null && o.next_due)
+    .sort((a, b) => a.next_due.localeCompare(b.next_due));
 
   switch (ask.kind) {
     case "money_left": {
       const available = num(snap.available), remaining = num(snap.remaining), committed = num(snap.committed);
       if (available === null || remaining === null) return null;
+      const first = bills[0] ? `، أولها ${bills[0].title} يوم ${dayName(bills[0].next_due.slice(0, 10))}` : "";
+      if (available < 0 && committed) {
+        return `الباقي معاك ${money(remaining)}، والالتزامات الجاية ${money(committed)}${first}.\nيعني ناقص ${money(-available)} عشان تتغطى كلها.`;
+      }
       const lines = [`المتاح معاك ${money(available)}.`];
-      if (committed) lines.push(`الباقي ${money(remaining)}، منه ${money(committed)} محجوز لالتزامات جاية.`);
-      if (daysLeft) lines.push(`فاضل ${daysLeft} يوم على آخر الدورة.`);
+      if (committed) lines.push(`الباقي ${money(remaining)}، منه ${money(committed)} محجوز لالتزامات جاية${first}.`);
+      const daily = num(snap.dailyAllowanceLeft);
+      if (daysLeft) lines.push(`فاضل ${daysText(daysLeft)} على آخر الدورة${daily && daily > 0 ? `، يعني حوالي ${money(Math.floor(daily))} في اليوم` : ""}.`);
       return lines.join("\n");
     }
     case "spent": {
       const spent = num(snap.spent);
-      return spent === null ? null : `صرفت ${money(spent)} من أول الدورة دي.`;
+      if (spent === null) return null;
+      const lines = [`صرفت ${money(spent)} من أول الدورة دي.`];
+      const [top, next] = topOf(snap.byCategory, 2);
+      if (top) lines.push(`أكتر حاجة: ${top[0]} ${money(top[1])}${next ? `، وبعدها ${next[0]} ${money(next[1])}` : ""}.`);
+      // «spent» counts from the day the customer set the balance; the comparison counts the cycle. Said only when they agree.
+      const w = facts.window;
+      const versus = w && Math.abs(w.now.total - spent) < 1 ? versusLastCycle(spent, w.before.total, money) : null;
+      if (versus) lines.push(versus);
+      return lines.join("\n");
+    }
+    case "spent_period": {
+      const p = facts.period;
+      if (!p) return null;
+      const label = { today, yesterday: eg ? "امبارح" : "أمس", this_week: "الأسبوع ده", last_week: "الأسبوع اللي فات", last_month: "الدورة اللي فاتت" }[ask.period];
+      const range = daysBetween(p.from, p.to) > 1 ? ` (من ${dayName(p.from)} لـ ${dayName(addDays(p.to, -1))})` : "";
+      if (p.total === 0) return `مفيش مصاريف متسجلة ${label}${range}.`;
+      const top = topOf(p.byCategory, 3).map(([k, v]) => `${k} ${money(v)}`).join("، ");
+      return `صرفت ${money(p.total)} ${label}${range}.` + (top ? `\nأكتر حاجة: ${top}.` : "");
     }
     case "spent_category": {
       const keys = CATEGORY_GROUPS.find((g) => g.group === ask.group)!.keys;
-      const rows = Object.entries(snap.byCategory ?? {}).filter(([k, v]) => keys.test(k) && num(v) !== null) as Array<[string, number]>;
+      const pick = (by: Record<string, unknown> | undefined) => Object.entries(by ?? {}).filter(([k, v]) => keys.test(k) && num(v) !== null) as Array<[string, number]>;
+      const sum = (rows: Array<[string, number]>) => rows.reduce((s, [, v]) => s + Number(v), 0);
+      const rows = pick(snap.byCategory);
       if (!rows.length) return null;
-      const total = rows.reduce((s, [, v]) => s + Number(v), 0);
+      const total = sum(rows);
       const parts = rows.length > 1 ? ` (${rows.map(([k, v]) => `${k} ${money(Number(v))}`).join("، ")})` : "";
-      return `صرفت على ${ask.group} ${money(total)} من أول الدورة دي${parts}.`;
+      const w = facts.window;
+      const versus = w && Math.abs(sum(pick(w.now.byCategory)) - total) < 1 ? versusLastCycle(total, sum(pick(w.before.byCategory)), money) : null;
+      return `صرفت على ${ask.group} ${money(total)} من أول الدورة دي${parts}.` + (versus ? `\n${versus}` : "");
     }
     case "top_category": {
-      const rows = (Object.entries(snap.byCategory ?? {}) as Array<[string, number]>)
-        .filter(([k, v]) => k !== "تحويلات" && Number(v) > 0).sort((a, b) => Number(b[1]) - Number(a[1]));
-      if (!rows.length) return null;
-      const next = rows.slice(1, 3).map(([k, v]) => `${k} ${money(Number(v))}`).join("، ");
-      return `أكتر حاجة الدورة دي: ${rows[0][0]} بـ ${money(Number(rows[0][1]))}.` + (next ? `\nوبعدها: ${next}.` : "");
+      const [top, ...rest] = topOf(snap.byCategory, 3);
+      if (!top) return null;
+      const next = rest.map(([k, v]) => `${k} ${money(v)}`).join("، ");
+      return `أكتر حاجة الدورة دي: ${top[0]} بـ ${money(top[1])}.` + (next ? `\nوبعدها: ${next}.` : "");
     }
     case "daily": {
       const daily = num(snap.dailyAllowanceLeft);
       if (daily === null) return null;
       if (daily <= 0) return "مفيش متاح للصرف اليومي دلوقتي من غير ما تقرب من الفلوس المحجوزة.";
-      return `تقدر تصرف حوالي ${money(daily)} في اليوم` + (daysLeft ? `، لمدة ${daysLeft} يوم لحد آخر الدورة.` : ".");
+      return `تقدر تصرف حوالي ${money(Math.floor(daily))} في اليوم` + (daysLeft ? `، لمدة ${daysText(daysLeft)} لحد آخر الدورة.` : ".");
     }
     case "due": {
-      const items = ((snap.obligations ?? []) as Array<{ title?: string; amount?: unknown; next_due?: string }>)
-        .filter((o) => o.title && num(o.amount) !== null && o.next_due)
-        .sort((a, b) => a.next_due!.localeCompare(b.next_due!));
-      if (!items.length) return num(snap.committed) === 0 ? "مفيش حاجة مستحقة متسجلة لحد آخر الدورة." : null;
-      const lines = items.slice(0, 5).map((o) => `- ${o.title}: ${money(Number(o.amount))} يوم ${dayName(o.next_due!.slice(0, 10))}`);
-      return `المستحق قبل آخر الدورة:\n${lines.join("\n")}` + (items.length > 5 ? `\nوغيرهم ${items.length - 5}.` : "");
+      if (!bills.length) return num(snap.committed) === 0 ? "مفيش حاجة مستحقة متسجلة لحد آخر الدورة." : null;
+      const lines = bills.slice(0, 5).map((o) => `- ${o.title}: ${money(Number(o.amount))} يوم ${dayName(o.next_due.slice(0, 10))}`);
+      if (bills.length > 5) lines.push(`وغيرهم ${bills.length - 5}.`);
+      const total = bills.reduce((s, o) => s + Number(o.amount), 0), remaining = num(snap.remaining);
+      if (remaining !== null) {
+        lines.push(`المجموع ${money(total)}، والباقي معاك ${money(remaining)}` + (remaining >= total ? " يغطيهم." : `: ناقص ${money(total - remaining)}.`));
+      }
+      return `المستحق قبل آخر الدورة:\n${lines.join("\n")}`;
     }
     case "subscriptions": {
       const subs = ((snap.upcoming ?? []) as Array<{ type: string; name: string; when: string }>).filter((u) => u.type === "subscription");
@@ -363,30 +593,41 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
     case "salary": {
       // start_day null = the cycle is a calendar month, not a salary day. cycle_end is exclusive: it is payday.
       if (!cycle.start_day || !cycle.cycle_end || !daysLeft) return null;
-      return `المرتب المفروض ينزل يوم ${dayName(cycle.cycle_end)}، يعني بعد ${daysLeft} يوم.`;
+      const available = num(snap.available);
+      return `المرتب المفروض ينزل يوم ${dayName(cycle.cycle_end)}، يعني بعد ${daysText(daysLeft)}.` +
+        (available !== null && available > 0 ? `\nالمتاح معاك لحد وقتها ${money(available)}، حوالي ${money(Math.floor(available / daysLeft))} في اليوم.` : "");
     }
     case "shopping_list": {
       const list = snap.shopping_list_pending as string[] | undefined;
       if (!list) return null;
-      return list.length ? "في قايمة الشرا:\n" + list.map((i) => `- ${i}`).join("\n") : "قايمة الشرا فاضية.";
+      const missing = lowStock(snap).filter((s) => !onList(list, s.name)).slice(0, 5).map((s) => s.name);
+      return (list.length ? "في قايمة الشرا:\n" + list.map((i) => `- ${i}`).join("\n") : "قايمة الشرا فاضية.") +
+        (missing.length ? `\nوقرب يخلص ومش في القايمة: ${missing.join("، ")}.` : "");
     }
     case "low_stock": {
-      const low = ((snap.stock ?? []) as Array<{ name: string; qty: unknown; daysLeft: number | null }>)
-        .filter((s) => num(s.qty) === 0 || (s.daysLeft !== null && s.daysLeft <= 2));
+      const low = lowStock(snap);
       if (!low.length) return null;
+      const list = (snap.shopping_list_pending ?? []) as string[];
       const lines = low.slice(0, 8).map((s) =>
-        num(s.qty) === 0 || s.daysLeft === 0 ? `- ${s.name}: خلص أو على وشك` : `- ${s.name}: فاضله حوالي ${s.daysLeft} يوم`
+        (num(s.qty) === 0 || s.daysLeft === 0 ? `- ${s.name}: خلص أو على وشك` : `- ${s.name}: فاضله حوالي ${daysText(s.daysLeft!)}`) +
+        (onList(list, s.name) ? " (في القايمة)" : "")
       );
       return `اللي قرب يخلص:\n${lines.join("\n")}`;
     }
     case "have_item": {
-      const wanted = ` ${itemKey(ask.item)} `;
-      const found = ((snap.stock ?? []) as Array<{ name: string; qty: unknown; unit?: string | null }>)
-        .filter((s) => s.name && num(s.qty) !== null && ` ${itemKey(s.name)} `.includes(wanted));
-      if (!found.length) return null;
-      return found.slice(0, 3).map((s) =>
-        num(s.qty)! > 0 ? `أيوه، ${s.name}: ${num(s.qty)}${s.unit ? ` ${s.unit}` : ""}.` : `${s.name} خلص.`
-      ).join("\n");
+      const same = sameThing(ask.item);
+      const found = ((snap.stock ?? []) as Stock[]).filter((s) => s.name && num(s.qty) !== null && same(s.name));
+      if (!found.length || (!ask.asked && found.some((s) => num(s.qty) === 0))) return null;
+      const have = found.filter((s) => num(s.qty)! > 0);
+      if (!have.length) return `لأ، ${found[0].name} خلص.`;
+      const each = have.slice(0, 5).map((s) => `${s.name}: ${num(s.qty)}${s.unit ? ` ${s.unit}` : ""}`);
+      if (have.length === 1) return `أيوه، ${each[0]}.`;
+      // Bottles and boxes add up; kilos and boxes do not.
+      const units = new Set(have.map((s) => s.unit ?? ""));
+      const unit = units.size === 1 ? [...units][0] : [...units].some((u) => MEASURED.test(u)) ? null : "عبوات";
+      const total = Math.round(have.reduce((sum, s) => sum + num(s.qty)!, 0) * 100) / 100;
+      return `أيوه، عندك ${unit === null ? "" : `${total}${unit ? ` ${unit}` : ""} `}${ask.item}:\n${each.map((e) => `- ${e}`).join("\n")}` +
+        (have.length > 5 ? `\nوغيرهم ${have.length - 5}.` : "");
     }
     case "appointments": {
       const rows = snap.appointments as Array<{ title?: string; starts_at?: string; for_person?: string | null }> | undefined;
@@ -404,8 +645,10 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
       }
       const date = ask.day === "today" ? todayIso : addDays(todayIso, 1);
       const label = ask.day === "today" ? today : "بكرة";
-      const due = all.filter((a) => localDay(a.starts_at!) === date);
-      return due.length ? `مواعيد ${label}:\n${due.map((a) => `- ${line(a)}`).join("\n")}` : `مفيش مواعيد متسجلة ${label}.`;
+      const on = all.filter((a) => localDay(a.starts_at!) === date);
+      const due = facts.minor ? [] : bills.filter((b) => b.next_due.slice(0, 10) === date);
+      return (on.length ? `مواعيد ${label}:\n${on.map((a) => `- ${line(a)}`).join("\n")}` : `مفيش مواعيد متسجلة ${label}.`) +
+        (due.length ? `\nومستحق ${label}: ${due.map((b) => `${b.title} ${money(Number(b.amount))}`).join("، ")}.` : "");
     }
     case "medicines": {
       // Only the customer's own: names and times, no advice.
@@ -426,18 +669,19 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
       const wet = rain === null ? "" : rain > 0 ? `متوقع مطر (${rain} مم). ` : ask.rain ? "مفيش مطر متوقع. " : "";
       return `${label} في ${snap.weather.place}: ${wet}${temps}.`;
     }
-    case "enough":
-      return enoughAnswer(facts, cycle, money);
-    case "afford":
-      return affordAnswer(ask, facts, cycle, money);
-    case "restock":
-      return restockAnswer(facts.restock);
+    case "enough": return enoughAnswer(facts, cycle, money);
+    case "afford": return affordAnswer(ask, facts, cycle, money);
+    case "restock": return restockAnswer(facts.restock);
+    case "compare": return compareAnswer(facts, money);
+    case "analyze": return analyzeAnswer(facts, cycle, money);
+    case "forecast": return forecastAnswer(facts, cycle, money);
+    case "save_more": return saveAnswer(facts, cycle, money);
   }
 }
 
 function greetingFact(
   // deno-lint-ignore no-explicit-any
-  snap: any, facts: AskFacts, todayIso: string | null, today: string, money: (n: number) => string,
+  snap: any, facts: AskFacts, todayIso: string | null, today: string, money: Money,
 ): string | null {
   if (!todayIso || (snap.data_errors ?? []).length) return null;
   const tz = snap.cycle?.timezone ?? "UTC";
@@ -462,55 +706,81 @@ function goldAnswer(karat: string | null, facts: AskFacts, today: string): strin
   const when = main.published && !Number.isNaN(Date.parse(main.published))
     ? new Date(main.published).toLocaleString("ar-EG-u-nu-latn", { timeZone: tz, day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })
     : `من أخبار ${today}`;
-  const line = `جرام الدهب عيار ${main.karat} بـ ${main.price.toLocaleString("en-US")} ${main.currency} حسب ${main.source}، ${when}.`;
-  const others = karat ? [] : quotes.filter((q) => q.karat !== main.karat).map((q) => `عيار ${q.karat}: ${q.price.toLocaleString("en-US")} ${q.currency}`);
+  const word = CURRENCY_WORD[main.currency] ?? main.currency;
+  const line = `جرام الدهب عيار ${main.karat} بـ ${main.price.toLocaleString("en-US")} ${word} حسب ${main.source}، ${when}.`;
+  const others = karat ? [] : quotes.filter((q) => q.karat !== main.karat).map((q) => `عيار ${q.karat}: ${q.price.toLocaleString("en-US")} ${word}`);
   return [line, ...others, "ده سعر تقريبي من الأخبار، مش سعر محل بعينه."].join("\n");
 }
 
+function fxAnswer(ask: { from: string; amount: number }, facts: AskFacts): string | null {
+  const r = facts.rate;
+  if (!r || r.to === ask.from || !(r.rate > 0)) return null;
+  const value = r.rate * ask.amount;
+  const said = value.toLocaleString("en-US", { maximumFractionDigits: value >= 10 ? 2 : 4 });
+  const what = ask.amount === 1 ? CURRENCY_NAME[ask.from] ?? ask.from : `${ask.amount.toLocaleString("en-US")} ${CURRENCY_WORD[ask.from] ?? ask.from}`;
+  return `${what} بـ ${said} ${CURRENCY_WORD[r.to] ?? r.to} تقريباً` + (r.updatedAt ? `، حسب آخر تحديث يوم ${dayName(r.updatedAt.slice(0, 10))}.` : ".") +
+    "\nسعر البنك أو الصرافة ممكن يفرق شوية.";
+}
+
+/** The chef's numbered dishes only; the rest of the text is written for the model. */
+function recipesAnswer(text: string | null | undefined): string | null {
+  const dishes = (text ?? "").split("\n").filter((l) => /^\d+\. /.test(l));
+  return dishes.length ? ["من اللي عندك في البيت:", ...dishes, "قولّي رقم الوصفة وأقولك خطواتها، أو أضيف الناقص للقايمة."].join("\n") : null;
+}
+
+type Cycle = { cycle_start?: string; cycle_end?: string; start_day?: number | null; days_left?: unknown };
+
 /** The ledger days before payday (cycle_end is exclusive), or null when the forecast cannot be trusted. */
-function beforePayday(facts: AskFacts, cycle: { cycle_end?: string }) {
+function beforePayday(facts: AskFacts, cycle: Cycle) {
   const ledger = facts.ledger;
-  // No balance = the ledger opens at 0; no burn rate = an optimistic forecast. Both go to the model.
-  if (!ledger || !cycle.cycle_end || num(facts.snap?.available) === null || !(Number(ledger.daily_burn) > 0)) return null;
+  // No balance = the ledger opens at 0; no pace = an optimistic forecast; no pace_days = the old function, whose pace was a
+  // ratio (20261233940000). All go to the model.
+  if (!ledger || !cycle.cycle_end || num(facts.snap?.available) === null || !(Number(ledger.daily_burn) > 0) || num(ledger.pace_days) === null) return null;
   const days = dailyBalances(ledger).filter((d) => d.date < cycle.cycle_end!);
   return days.length && days.at(-1)!.date === addDays(cycle.cycle_end, -1) ? { ledger, days } : null;
 }
 
-function enoughAnswer(facts: AskFacts, cycle: { cycle_end?: string; start_day?: number | null }, money: (n: number) => string): string | null {
+/** The tightest day before payday, what makes it tight, and the most that can be spent every day without going short. */
+function monthEnd(facts: AskFacts, cycle: Cycle, money: Money) {
   const f = beforePayday(facts, cycle);
   if (!f) return null;
   const { ledger, days } = f;
+  const burn = Number(ledger.daily_burn);
   const lowest = days.reduce((a, b) => (b.balance < a.balance ? b : a));
-  const events = (ledger.event_days ?? []).flatMap((d) => (d.events ?? []).map((e) => ({ date: d.date, title: e.title, amount: Number(e.amount) })));
-  const bill = events.filter((e) => e.date <= lowest.date && e.amount < 0 && e.title).sort((a, b) => a.amount - b.amount)[0];
-  const cause = bill ? `بعد ${bill.title} (${money(-bill.amount)}) والمصروف اليومي` : "من المصروف اليومي";
-  const until = cycle.start_day ? "لحد المرتب" : "لآخر الشهر";
-  // The most that can be spent every day without any day going below zero.
-  const safe = Math.floor(Math.min(...days.map((d, i) => (d.balance + Number(ledger.daily_burn) * (i + 1)) / (i + 1))));
-  if (lowest.balance >= 0) {
-    return `أيوه، هتكفي ${until}.\nأضيق يوم ${dayName(lowest.date)}: يفضل ${money(lowest.balance)} ${cause}.` +
-      (safe > 0 ? `\nطول ما صرفك في حدود ${money(safe)} في اليوم.` : "");
+  const bill = (ledger.event_days ?? []).flatMap((d) => (d.events ?? []).map((e) => ({ date: d.date, title: e.title, amount: Number(e.amount) })))
+    .filter((e) => e.date <= lowest.date && e.amount < 0 && e.title).sort((a, b) => a.amount - b.amount)[0];
+  return {
+    lowest, burn,
+    cause: bill ? `بعد ${bill.title} (${money(-bill.amount)}) والمصروف اليومي` : "من المصروف اليومي",
+    until: cycle.start_day ? "لحد المرتب" : "لآخر الشهر",
+    safe: Math.floor(Math.min(...days.map((d, i) => (d.balance + burn * (i + 1)) / (i + 1)))),
+    note: firstGuess(ledger),
+  };
+}
+const firstGuess = (ledger: ForwardLedger) => Number(ledger.pace_days) < 7 ? `\nده تقدير أول من صرف ${daysText(Number(ledger.pace_days))} بس.` : "";
+
+function enoughAnswer(facts: AskFacts, cycle: Cycle, money: Money): string | null {
+  const m = monthEnd(facts, cycle, money);
+  if (!m) return null;
+  if (m.lowest.balance >= 0) {
+    return `أيوه، هتكفي ${m.until}.\nأضيق يوم ${dayName(m.lowest.date)}: يفضل ${money(m.lowest.balance)} ${m.cause}.` +
+      `\nالحساب على متوسط صرفك: ${money(m.burn)} في اليوم.` + m.note;
   }
-  return `لا، على الوتيرة دي مش هتكفي ${until}.\nأضيق يوم ${dayName(lowest.date)}: هتقصر ${money(-lowest.balance)} ${cause}.` +
-    (safe > 0 ? `\nعشان تكفي، خلي صرفك ${money(safe)} في اليوم.` : "\nالالتزامات لوحدها أكبر من اللي معاك، حتى من غير مصروف يومي.");
+  return `لا، على الوتيرة دي (${money(m.burn)} في اليوم) مش هتكفي ${m.until}.\nأضيق يوم ${dayName(m.lowest.date)}: هتقصر ${money(-m.lowest.balance)} ${m.cause}.` +
+    (m.safe > 0 ? `\nعشان تكفي، خلي صرفك ${money(m.safe)} في اليوم.` : "\nالالتزامات لوحدها أكبر من اللي معاك، حتى من غير مصروف يومي.") + m.note;
 }
 
-function affordAnswer(
-  ask: { amount: number; item: string },
-  facts: AskFacts,
-  cycle: { cycle_end?: string; start_day?: number | null },
-  money: (n: number) => string,
-): string | null {
+function affordAnswer(ask: { amount: number; item: string }, facts: AskFacts, cycle: Cycle, money: Money): string | null {
   const f = beforePayday(facts, cycle);
   if (!f) return null;
   // Payday's own salary is not in the ledger, so the verdict stops the day before it.
   const r = simulatePurchase({ ...f.ledger, cycle_end: f.days.at(-1)!.date }, ask.amount);
   if (!r) return null;
   const low = r.after.lowest!;
-  const later = cycle.start_day ? `\nالأأمن تأجلها لبعد القبض يوم ${dayName(cycle.cycle_end!)}.` : "";
+  const later = (cycle.start_day ? `\nالأحسن تستنى لبعد القبض يوم ${dayName(cycle.cycle_end!)}.` : "") + firstGuess(f.ledger);
   if (r.verdict === "ok") {
     return `أيوه تقدر: ${ask.item} بـ ${money(r.purchase)} وكل اللي مستحق قبل القبض متغطي.\n` +
-      `أقل رصيد متوقع ${money(low.balance)} يوم ${dayName(low.date)}.`;
+      `أقل رصيد متوقع ${money(low.balance)} يوم ${dayName(low.date)}.` + firstGuess(f.ledger);
   }
   if (r.verdict === "already_short") {
     const short = r.before.first_negative!;
@@ -522,6 +792,75 @@ function affordAnswer(
     ? `${bill.title} (${money(bill.amount)}) يوم ${dayName(bill.date)} مش هيتغطى`
     : `الفلوس هتقصر يوم ${dayName(short.date)}`;
   return `الأحسن لأ: لو اشتريت ${ask.item} بـ ${money(r.purchase)}، ${why}، وأقل رصيد هيبقى ${money(low.balance)}.${later}`;
+}
+
+function compareAnswer(facts: AskFacts, money: Money): string | null {
+  const w = facts.window;
+  if (!w) return null;
+  if (w.before.total <= 0) return `لحد دلوقتي صرفت ${money(w.now.total)}. الدورة اللي فاتت مش متسجلة عندي كاملة، فالمقارنة هتبقى جاهزة الدورة الجاية.`;
+  const lines = [`لحد دلوقتي صرفت ${money(w.now.total)}، ونفس الأيام من الدورة اللي فاتت ${money(w.before.total)}.`, versusLastCycle(w.now.total, w.before.total, money)!];
+  const [rise] = risesOf(w.now, w.before);
+  if (rise) lines.push(`أكتر زيادة: ${rise.name}، أعلى بـ ${money(rise.rise)}.`);
+  return lines.join("\n");
+}
+
+/** What was spent, on what, against last time, whether it lasts, and one next step. A line without its facts is left out. */
+function analyzeAnswer(facts: AskFacts, cycle: Cycle, money: Money): string | null {
+  const w = facts.window, today = facts.snap?.now_local?.date;
+  if (!w || !(w.now.total > 0) || !cycle.cycle_start || !today) return null;
+  const lines = [`صرفت ${money(w.now.total)} في ${daysText(daysBetween(cycle.cycle_start, today) + 1)}.`];
+  const top = topOf(w.now.byCategory, 3).map(([k, v]) => `${k} ${money(v)}`).join("، ");
+  if (top) lines.push(`- أكتر حاجة: ${top}.`);
+  const versus = versusLastCycle(w.now.total, w.before.total, money);
+  const [rise] = risesOf(w.now, w.before);
+  if (versus) lines.push(`- ${versus}${rise ? ` أكتر زيادة ${rise.name}: ${money(rise.rise)}.` : ""}`);
+  const m = monthEnd(facts, cycle, money);
+  if (m) {
+    lines.push(m.lowest.balance >= 0
+      ? `- الفلوس هتكفي ${m.until}، وأضيق يوم ${dayName(m.lowest.date)} يفضل ${money(m.lowest.balance)}.`
+      : `- الفلوس مش هتكفي ${m.until}: هتقصر ${money(-m.lowest.balance)} يوم ${dayName(m.lowest.date)}.`);
+    if (m.lowest.balance < 0 && m.safe > 0) lines.push(`الخطوة الجاية: خلي صرفك ${money(m.safe)} في اليوم بدل ${money(m.burn)}.`);
+    else if (rise) lines.push(`الخطوة الجاية: لو ${rise.name} رجعت لمستواها اللي فات، توفّر حوالي ${money(rise.rise)}.`);
+    if (m.note) lines.push(m.note.trim());
+  }
+  return lines.join("\n");
+}
+
+function forecastAnswer(facts: AskFacts, cycle: Cycle, money: Money): string | null {
+  const f = beforePayday(facts, cycle);
+  const left = num(cycle.days_left), spent = num(facts.snap?.spent);
+  if (!f || !left || spent === null) return null;
+  const burn = Number(f.ledger.daily_burn), start = cycle.cycle_end!;
+  const nextDays = 30, end = addDays(start, nextDays);
+  // The bills of the month after must be inside the horizon, or they would be missing without a word.
+  if (addDays(f.ledger.as_of, Number(f.ledger.horizon_days)) < addDays(end, -1)) return null;
+  const events = (f.ledger.event_days ?? []).flatMap((d) => (d.events ?? []).map((e) => ({ date: d.date, title: e.title ?? "", amount: -Number(e.amount) })))
+    .filter((e) => e.amount > 0);
+  const total = (list: typeof events) => list.reduce((s, e) => s + e.amount, 0);
+  const now = events.filter((e) => e.date < start), next = events.filter((e) => e.date >= start && e.date < end);
+  const daily = Math.round(burn * nextDays);
+  const names = [...next].sort((a, b) => b.amount - a.amount).slice(0, 3).map((e) => `${e.title} ${money(e.amount)}`).join("، ");
+  return `الشهر الجاي متوقع حوالي ${money(daily + Math.round(total(next)))}: ${money(daily)} مصروف يومي (${money(burn)} في اليوم)` +
+    (next.length ? `، و${money(total(next))} التزامات (${names}).` : ".") +
+    `\nوالدورة دي هتقفل على حوالي ${money(Math.round(spent + burn * left + total(now)))}، صرفت منها ${money(spent)}.` +
+    (firstGuess(f.ledger) || "\nالحساب من صرفك الفعلي في آخر 28 يوم.");
+}
+
+function saveAnswer(facts: AskFacts, cycle: Cycle, money: Money): string | null {
+  const w = facts.window, today = facts.snap?.now_local?.date, left = num(cycle.days_left);
+  if (!w || !cycle.cycle_start || !today || !left) return null;
+  const rises = risesOf(w.now, w.before).slice(0, 2);
+  const lines = rises.map((r) => `- ${r.name}: ${money(r.spent)}، أعلى بـ ${money(r.rise)} من نفس الأيام في الدورة اللي فاتت.`);
+  if (!lines.length) {
+    // No rise to undo: 15% off the two biggest flexible ones, for the days that are left (the rule of weekly_savings_plan).
+    const elapsed = daysBetween(cycle.cycle_start, today) + 1;
+    if (elapsed < 5) return null;
+    for (const [name, spent] of topOf(w.now.byCategory, 20).filter(([k]) => !NOT_FLEXIBLE.test(k)).slice(0, 2)) {
+      const saved = Math.round(spent / elapsed * left * 0.15);
+      if (saved >= 1) lines.push(`- ${name}: لو قلّلت 15% في الأيام الباقية توفّر حوالي ${money(saved)}.`);
+    }
+  }
+  return lines.length ? `أسهل مكان توفّر منه:\n${lines.join("\n")}` : null;
 }
 
 /** restock_on_budget writes for the model: drop its asides, and give up if any instruction is left. */

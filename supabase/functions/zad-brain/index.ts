@@ -140,7 +140,10 @@ import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseG
 import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
 import { chooseCategory, clockReminderAt, type FastIntent, formatBalanceReply, onePantryRow, parseFastPath } from "./fastPath.ts";
 import { recordUsage } from "../_shared/usageLedger.ts";
-import { answerAsk, type AskFacts, MONEY_ASKS, parseAsk } from "./systemAnswers.ts";
+import {
+  addDays, answerAsk, type Ask, type AskFacts, COMPARED_ASKS, cycleWindow, foldSpend, LEDGER_ASKS, MONEY_ASKS, parseAsk, periodRange,
+  type AskSpendRow, sameDaysBefore, TALK_ASKS,
+} from "./systemAnswers.ts";
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
@@ -2624,6 +2627,61 @@ function countSystemAnswer(sb: SupabaseClient, userId: string, path: string): vo
   recordUsage(sb, { userId, source: "zad-brain", kind: "system", provider: "system", model: path, inputTokens: 0, outputTokens: 0 });
 }
 
+/** Every spend since a local date, by the budget's own rule; null when they could not all be read. */
+async function spendsSince(sb: SupabaseClient, userId: string, from: string): Promise<AskSpendRow[] | null> {
+  const { data, error } = await sb.from("zad_transactions").select("amount,category,created_at")
+    .eq("user_id", userId).eq("txn_kind", "expense").gte("created_at", addDays(from, -1)).limit(1000);
+  return error || !data || data.length >= 1000 ? null : data as AskSpendRow[];
+}
+
+/** What one question needs and nothing more. A fact that could not be read stays empty, so the model takes the turn. */
+async function loadAskFacts(
+  sb: SupabaseClient, userId: string, ask: Ask, clientHistory: SharedTurn[],
+): Promise<{ facts: AskFacts; snapshot: Awaited<ReturnType<typeof buildSnapshot>> | null }> {
+  if (ask.kind === "ack") {
+    const last = pickHistory(await loadSharedHistory(sb, userId), clientHistory).findLast((t) => t.role === "assistant");
+    return { facts: { openQuestion: last ? /[؟?]/.test(String(last.text)) : null }, snapshot: null };
+  }
+  if (TALK_ASKS.has(ask.kind)) return { facts: {}, snapshot: null };
+  if (ask.kind === "gold" || ask.kind === "fx") {
+    const { data } = await sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle();
+    const who = data as { country: string | null; currency: string | null } | null;
+    if (ask.kind === "gold") {
+      const [price, tz] = await Promise.all([callCoreIntel("gold_price", { country: who?.country ?? null }, userId), accountTimeZone(sb, userId)]);
+      return { facts: { snap: { country: who?.country, now_local: localNowContext(tz) }, quotes: price?.quotes ?? null }, snapshot: null };
+    }
+    const to = ask.to ?? who?.currency;
+    if (!to) return { facts: {}, snapshot: null };
+    const { data: fx } = await sb.from("zad_fx_rates").select("code, usd_rate, updated_at").in("code", [ask.from, to]);
+    const rate = crossRate(fx, ask.from, to);
+    return { facts: { rate: rate && { ...rate, to } }, snapshot: null };
+  }
+
+  const snapshot = await buildSnapshot(sb, userId);
+  const role = (snapshot.family as { mine?: { role?: string } } | null)?.mine?.role;
+  const facts: AskFacts = { snap: snapshot, minor: await isMinorAccount(sb, userId, role) };
+  if (facts.minor && MONEY_ASKS.has(ask.kind)) return { facts, snapshot };
+
+  const { cycle_start: start, timezone: tz, days_left: daysLeft } = snapshot.cycle;
+  const today = snapshot.now_local.date;
+  const period = ask.kind === "spent_period" ? periodRange(ask.period, today, start) : null;
+  const from = period?.from ?? (COMPARED_ASKS.has(ask.kind) ? sameDaysBefore(start, today).from : null);
+  // Both tools only read: they use neither the run context nor the audit scope.
+  const tool = (name: string, input: Record<string, unknown>) => executeTool(sb, userId, name, input, snapshot, {} as RunContext, {} as AuditScope);
+  const [rows, ledger, restock, recipes] = await Promise.all([
+    from ? spendsSince(sb, userId, from) : null,
+    LEDGER_ASKS.has(ask.kind)
+      ? sb.rpc("zad_forward_ledger", { p_user: userId, p_days: Math.min(120, Math.max(2, daysLeft + (ask.kind === "forecast" ? 31 : 1))), p_tz: tz })
+      : null,
+    ask.kind === "restock" ? tool("restock_on_budget", { budget: ask.budget }) : null,
+    ask.kind === "recipes" ? tool("suggest_recipes", {}) : null,
+  ]);
+  if (rows && period) facts.period = { ...foldSpend(rows, tz, period.from, period.to), ...period };
+  else if (rows) facts.window = cycleWindow(rows, tz, start, today);
+  if (ledger && !ledger.error) facts.ledger = ledger.data;
+  return { facts: { ...facts, restock, recipes }, snapshot };
+}
+
 async function handleAgentTurnInLane(
   sb: SupabaseClient, userId: string, body: any, isPaidSubscriber: boolean, onText?: StreamSink,
   charge: ChatCharge = {},
@@ -2770,31 +2828,8 @@ async function handleAgentTurnInLane(
   const ask = jokeTurn || lockedLanguage === "en" || lockedLanguage === "tr" ? null : parseAsk(said.message);
   if (ask) {
     try {
-      if (!["thanks", "bye", "howru", "ack"].includes(ask.kind)) prebuilt = await buildSnapshot(sb, userId);
-      const facts: AskFacts = { snap: prebuilt };
-      if (prebuilt && (MONEY_ASKS.has(ask.kind) || ask.kind.startsWith("greet"))) {
-        facts.minor = await isMinorAccount(sb, userId, (prebuilt.family as { mine?: { role?: string } } | null)?.mine?.role);
-      }
-      if (ask.kind === "ack") {
-        const client = (Array.isArray(body.history) ? body.history : []) as SharedTurn[];
-        const last = pickHistory(await loadSharedHistory(sb, userId), client).findLast((t) => t.role === "assistant");
-        facts.openQuestion = last ? /[؟?]/.test(String(last.text)) : null;
-      }
-      if (ask.kind === "gold") {
-        facts.quotes = (await callCoreIntel("gold_price", { country: prebuilt?.country ?? null }, userId))?.quotes ?? null;
-      }
-      if ((ask.kind === "enough" || ask.kind === "afford") && !facts.minor) {
-        const { data, error } = await sb.rpc("zad_forward_ledger", {
-          p_user: userId,
-          p_days: Math.min(120, Math.max(2, Number(prebuilt?.cycle?.days_left ?? 0) + 1)),
-          p_tz: prebuilt?.cycle?.timezone ?? "UTC",
-        });
-        facts.ledger = error ? null : data;
-      }
-      if (ask.kind === "restock" && !facts.minor) {
-        // A read-only tool: it uses neither the run context nor the audit scope.
-        facts.restock = await executeTool(sb, userId, "restock_on_budget", { budget: ask.budget }, prebuilt, {} as RunContext, {} as AuditScope);
-      }
+      const { facts, snapshot } = await loadAskFacts(sb, userId, ask, (Array.isArray(body.history) ? body.history : []) as SharedTurn[]);
+      prebuilt = snapshot;
       const reply = answerAsk(ask, facts);
       if (reply) {
         try {
