@@ -1,6 +1,6 @@
 # AGENTS_CONTEXT — ابدأ من هنا
 
-**أول حاجة: اقرا `docs/agent/HANDOFF.md` (١٥ سطر) وماتستكشفش المشروع.**
+**أول حاجة: اقرا «كمّل من هنا» في `docs/agent/ZAD_ONE_PRODUCT_PLAN.md` وماتستكشفش المشروع.**
 
 ملخص مضغوط لأي جلسة أو عامل جديد. **حدّثه في نفس الكومِت** لما حاجة هنا تتغير.
 التفاصيل والتاريخ في `docs/agent/CLAUDE_HISTORY.md` (بالـgrep) و`docs/agent/ZAD_OR_PLAN.md` و`docs/agent/SESSION_LOG.md`. افتحهم لما تحتاج تفصيلة، مش في أول الجلسة.
@@ -16,7 +16,7 @@
 
 - زاد: مساعد مالي ومنزلي للعيلة، عربي (لهجة البيت)، على Google Play. Flutter بس (`zad_flutter/lib/`)، والسيرفر Supabase.
 - **الدمج في `main` بينشر** المايجريشنز والـedge functions على الإنتاج (`.github/workflows/edge-functions.yml`). الـCI بيشغّل `deno check` و`deno test` وتستات SQL قبل النشر.
-- الريبو اللي بيتشحن: `amirhesham957-bit/zad-app-1` (فرع من `main`، وPR، ودمج لما الـCI يخضر وبطلب المالك).
+- الريبو اللي بيتشحن: `Astralabsas/zad-app-1` (فرع من `main`، وPR، ودمج لما الـCI يخضر وبطلب المالك).
 
 ## المعمارية (٤ طبقات)
 
@@ -24,7 +24,7 @@
 2. **نواة البيانات:** Postgres. `zad_events` دفتر مابيتمسحش. `zad_commit_intent(p_intent jsonb)` هو **الباب الوحيد للكتابة**.
 3. **المحرك الحسابي** (م٣ وم٥، شغال جزئياً): دوال صافية في `supabase/functions/_shared/or/` (TSB، سؤال الأسبوع، ميزانية الانتباه، Hungarian، knapsack…). اتربط: تنبؤ المخزن في اللقطة (م٣.١)، والسؤال الأسبوعي في البوت (م٣.٣)، وميزانية الرسايل في المُرسِل (م٥.١).
    - التفاصيل التشغيلية لكل ميزة (P1.3 وP2.5 وP2.8 وP3.x وP4.x وم٣–م٨ وv2 والفلاجات المقفولة): **`docs/agent/ENGINE_REFERENCE.md`، بالطلب فقط** (grep على الاسم). أي ميزة جديدة تتوثق هناك مش هنا.
-4. **العقل المتكلم:** `supabase/functions/zad-brain/index.ts` (حوالي ١٠٬٠٠٠ سطر، والأدوات بقت في `toolDefs.ts` و`chatTools.ts`)، بيحكي النتيجة. أي رقم في الرد لازم يكون ليه مصدر.
+4. **العقل المتكلم:** `supabase/functions/zad-brain/index.ts` (أكبر ملف، والأدوات في `toolDefs.ts` و`chatTools.ts`)، بيحكي النتيجة. أي رقم في الرد لازم يكون ليه مصدر.
 
    - U3 (شات العيلة، ميجريشن `20261129140000`): `zad_family_chat_state(family)` قراية واحدة للشاشة (حضور من `zad_member_card` = نفس قواعد «آخر ظهور»: بموافقة أو لولي الأمر، الطفل لولي أمره بس، القاصر مايشوفش حد؛ مين بيكتب؛ إيصالات رسايلي، والأطفال في المستلمين لولي الأمر بس)، `zad_family_chat_mark(family, read)` وصلت/اتقرت، `zad_family_typing_set` هي الكتابة الوحيدة في `family_typing_status` (الجدول اتقفل على insert/update المباشر وفهرس فريد). كلهم بيتحققوا من `get_my_family_ids()`. المرفقات: دلو خاص `family-chat` (`20261129140100`، المسار `<family>/<user>/<ملف>`) ورسالة IMAGE/FILE بـ`metadata.path` والتريجر `zad_chat_attachment_guard` بيقفل المسار ومايتعدلش. Flutter: `family_chat_extras.dart` + حقل `chat` في `FamilyLifeView`، polling كل ٤ ثواني والتاب ظاهر بس.
 
@@ -114,9 +114,8 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 
 | الحاجة | المكان |
 |---|---|
-| تسليم سريع للجلسة | `docs/agent/HANDOFF.md` |
 | تفاصيل المحرك P1–P4 والفلاجات (بالطلب) | `docs/agent/ENGINE_REFERENCE.md` |
-| **فين وصلنا** (٢٢/١٢: ذكاء الحياة اتقفلت، والجاي ١.٣.٠ ثم «قفل الحلقة»). «بعد الحلم» لسه المرجع | `docs/agent/ZAD_LIFE_PLAN.md` «كمّل من هنا»، و`docs/agent/ZAD_BEYOND_PLAN.md` (خطة الحلم القديمة للتاريخ: `docs/agent/ZAD_ECOSYSTEM_PLAN.md`) |
+| **فين وصلنا** (الخطة الوحيدة الشغالة) | `docs/agent/ZAD_ONE_PRODUCT_PLAN.md`، وتفاصيل العيلة والتعلم في `docs/agent/ZAD_LOOP_PLAN.md`. اللي قبلهم (`ZAD_LIFE_PLAN` و`ZAD_BEYOND_PLAN` و`ZAD_ECOSYSTEM_PLAN`) للتاريخ |
 | **الخطة القديمة** (شرايح P0…P4، القرارات، المرفوض، الحقائق المقاسة، فريق التنفيذ) | `docs/agent/ZAD_FAMILY_PLAN.md`: للتاريخ |
 | الخطة القديمة (م١…م٩، اتقفلت ٢٧/١١) | `docs/agent/ZAD_OR_PLAN.md` (مرجع) |
 | آخر جلسة وفخاخها | آخر قيد في `docs/agent/SESSION_LOG.md` |
@@ -124,7 +123,7 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 | شغل الواجهة | `docs/agent/UI_OVERHAUL_STATUS.md` (حدّثه في نفس الكومِت) |
 | Flutter: الاتفاقات والفجوات | `docs/agent/FLUTTER_MIGRATION.md` |
 | قناة البنك (ماتشددش الفلترة من غير قياس) | `docs/agent/BANK_NOTIFICATION_CHANNEL.md` |
-| توزيع الشغل على عمّال | `.claude/skills/orchestrate-workers/SKILL.md` (المراجعة والدمج) و`.claude/skills/external-workers/SKILL.md` (NVIDIA وGemini وGroq عبر opencode) |
+| توزيع الشغل على عمّال | `.claude/skills/zad-orchestrator/SKILL.md` (المراجعة والدمج) و`.claude/skills/external-workers/SKILL.md` (NVIDIA وGemini وGroq عبر opencode) |
 | مواصفات شرايح م٣ الجاهزة للعمّال | `.claude/tasks/<slice>/TASK_WORKER.md` (مش متتبعة في git) |
 | الترندز / تيك توك / العروض مابتوصلش | `docs/agent/SEARCH_HEALTH_RUNBOOK.md` |
 | دورة الصنف (خلص ⇒ قايمة ⇒ اتشرى) | خلص: صفه بيفضل بتاريخه ويختفي من «بيتي» وينزل القايمة (التطبيق `addShortages`، والشات `zad-brain/ranOut.ts`). قرب يخلص: شارة على الصنف وسطر واحد. شطب السطر من التطبيق (`ShoppingController.buy`) بيزوّد صف المخزن من الباب (`inventory.added` + قراية `purchase`)، وإلغاء الشطب بيرجّعه. مكان واحد لـ«هشتري إيه»: قايمة التسوق |
