@@ -133,6 +133,9 @@ class Interstitials with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // A process kept alive for hours holds a stale ad, or none after a
+    // failed load, and a sheet save would be the first to find out.
+    if (state == AppLifecycleState.resumed) warmUp();
     if (state != AppLifecycleState.paused || _showing) return;
     final closed = _closedAt;
     if (closed == null) return;
@@ -165,7 +168,8 @@ final interstitialsProvider = Provider<Interstitials>((ref) {
   return i;
 });
 
-/// Warms the interstitial when a full screen opens. Closing a screen is not
+/// Warms the interstitial when a screen or a sheet opens, so one is ready
+/// when the sheet's save reports its break. Closing a screen is not
 /// an ad break any more (owner 15/11): an ad after back felt like a
 /// punishment for moving around the app, and AdMob forbids an interstitial
 /// after every action. The breaks are the [InterstitialBreak] values.
@@ -177,6 +181,6 @@ class InterstitialRouteObserver extends NavigatorObserver {
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PageRoute<dynamic>) _interstitials().warmUp();
+    _interstitials().warmUp();
   }
 }
