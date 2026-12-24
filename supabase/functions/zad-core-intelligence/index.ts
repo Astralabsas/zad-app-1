@@ -3333,12 +3333,11 @@ async function handle(req: Request): Promise<Response> {
         const latGrid = Math.round(lat * 1000) / 1000;
         const lonGrid = Math.round(lon * 1000) / 1000;
         const cacheKey = `nearby_pois:${tag}:${latGrid}:${lonGrid}:${radius_meters || 3000}`;
-        const cached = await getCachedAiResponse(cacheKey, POI_CACHE_TTL_MS);
-        if (cached) return jsonResponse(cached);
+        const waiting = payload.waiting === true;
 
         // جوجل الأول (تغطية المحلات في مصر والخليج أحسن)، وبعده LocationIQ. رد جوجل مابيتخزنش (شروط Places)،
         // فله سقف يومي للتطبيق وحارس ميزانية جوجل (google_maps_paid) مع بوابة الإعلانات واستثناء رعاية العيلة للصيدليات.
-        if (GOOGLE_PLACES_KEYS.length > 0) {
+        if (waiting && GOOGLE_PLACES_KEYS.length > 0) {
           const tagText = String(tag);
           const isPharmacyTag = tagText.toLowerCase() === "pharmacy";
           const nearbyToken = bearerToken(req);
@@ -3358,6 +3357,7 @@ async function handle(req: Request): Promise<Response> {
               budgetStore: pgBudgetStore(supabase),
               adGate: mapsAdGate,
               takeDailyQuota: async () => (await supabase.rpc("zad_places_quota_take", { p_bucket: "nearby", p_limit: 150 })).data === true,
+              waiting,
             },
             { lat: latGrid, lon: lonGrid, tag: tagText, radius: radius_meters || 3000 },
           );
@@ -3365,6 +3365,10 @@ async function handle(req: Request): Promise<Response> {
             return jsonResponse({ stores: fromGoogle.places, source: "google" });
           }
         }
+
+        // الكاش (LocationIQ بس) بعد جوجل: رد اتخزّن لطلب خلفية ماياخدش مكان جوجل من حد مستني.
+        const cached = await getCachedAiResponse(cacheKey, POI_CACHE_TTL_MS);
+        if (cached) return jsonResponse(cached);
 
         if (!LOCATIONIQ_API_KEY) {
           // مفتاح مش متظبط — الكلاينت بيرجع لـ Overpass تلقائي لو stores فاضية، فمفيش داعي
