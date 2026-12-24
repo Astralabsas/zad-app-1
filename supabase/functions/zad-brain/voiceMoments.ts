@@ -1043,15 +1043,16 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         sky?.today && sky.place ? `الجو في ${sky.place} ${sky.today.sky}، والعظمى ${sky.today.max}°.` : "",
         saving ? `تحدي التوفير: اليوم ${saving.day} من ${saving.length_days}، والسقف ${money(Number(saving.daily_cap))}.` : "",
       ].filter(Boolean);
+      const asked = ask && `سؤال صغير: ${ask}${/[.!?؟]$/.test(ask) ? "" : "."}`;
       const said = [occasion.line, alert, today && `${today}.`, carry];
       return {
         title: occasion.own ? g("كل سنة وإنت طيب", "كل سنة وإنتي طيبة") : alert ? `${hello} — تنبيه جو` : hello,
         text: [
           ...said, ...extras,
           useful.length && !extras.length && !alert && !ask ? pickBy(useful, facts.local_date) : "",
-          ask && `سؤال صغير: ${ask}`,
+          asked,
         ].filter(Boolean).join(" ") || `${wish} وأنا معاك لو احتجت حاجة.`,
-        speech: [`${hello}!`, ...said, clothes, prep, wish, ask && `سؤال صغير: ${ask}`].filter(Boolean).join(" "),
+        speech: [`${hello}!`, ...said, clothes, prep, wish, asked].filter(Boolean).join(" "),
       };
     }
     case "fact_checkin": {
@@ -1081,7 +1082,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       // One thing for tomorrow: the weather when it is a warning, then what has an hour, then what is easy to forget.
       const reminder = str((facts.weather_alert as { line?: string } | undefined)?.line, 200) ||
         (appts.length ? `بكرة عندك ${fewDues(appts, zone)}.` : "") || bag ||
-        (med ? (medFor ? `أول ما ${g("تصحى فكّر", "تصحي فكّري")} ${medFor} بـ${med}.` : `أول ما ${g("تصحى خد", "تصحي خدي")} ${med}.`) : "") ||
+        (med ? (medFor ? `أول ما ${g("تصحى، فكّر", "تصحي، فكّري")} ${medFor} بميعاد ${med}.` : `أول ما ${g("تصحى خد", "تصحي خدي")} ${med}.`) : "") ||
         (low.length ? `قرّب يخلص من البيت: ${low.join("، ")}.` : "");
       return { title: bye, text: [reminder, calm].filter(Boolean).join(" "), speech: [`${bye}…`, calm, reminder, "نتكلم الصبح."].filter(Boolean).join(" ") };
     }
