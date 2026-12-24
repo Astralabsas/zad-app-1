@@ -20,6 +20,22 @@ import { solveFamilyScheduleConflictsMilp } from "../_shared/or/familyMilp.ts";
 export const FAMILY_DAY_INTENT =
   /(رتب|نظم|ظبط)\S*.{0,20}(يوم|بكره|النهارده|مشاوير|مواعيد)|(تعارض|متعارض|يتعارض|بيخبط|تخبط).{0,30}(مواعيد|مشاوير|مشوار|ميعاد|سواق)|(مواعيد|مشاوير|مشوار|ميعاد).{0,30}(تعارض|متعارض|يتعارض|بيخبط|تخبط)/;
 
+// One day that mixes areas (when, the car, the medicine, the money) with somebody of the family is this plan, not one
+// area's tool. Same normalised text as above; \b never matches Arabic, so a word ends at a space or a mark.
+const word = (w: string) => new RegExp(`(?:^|[\\s،,.])(?:و|ف)?(?:ال|لل|ل|ب)?(?:${w})(?=$|[\\s،,.؟?!])`);
+const SOMEONE = word("ابني|بنتي|ولدي|عيال|عيالي|ولاد|ولادي|مراتي|زوجتي|جوزي|زوجي|ماما|امي|والدتي|بابا|ابويا|ابوي|والدي|تيتا|جدتي|جدو|جدي|اختي|اخويا|اخوي");
+const AREAS: readonly RegExp[] = [
+  word("دكتور|دكتوره|ميعاد|معاد|موعد|مواعيد|كشف|عياده|مستشفي|اجتماع|تمرين|مشغول|مشغوله|(?:في|عندي|عنده|عندها) (?:ال)?(?:شغل|دوام)|ساعه (?:[0-9٠-٩]+|واحده|اتنين|تلاته|ثلاث|اربعه?|خمسه?|سته?|سبعه?|تمانيه|ثمان|تسعه?|عشره?|حداشر|اتناشر)"),
+  word("عربيه|عربيتي|سياره|سيارتي|سواق|سايق|توصيله"),
+  word("دوا|دواء|دواها|دواه|ادويه|علاج|علاجها|علاجه|انسولين"),
+  /(?:معايا|معاي|معي|فاضلي?|(?:عندي|معايا|معي) (?:الا|غير))\s+(?:بس\s+)?[0-9٠-٩]{2,}|(?:لحد|قبل|لين|لغايه|علي|و)\s?(?:ال)?(?:قبض|راتب|مرتب|معاش)|فلوس\S*\s+(?:\S+\s+)?(?:خلصت|تخلص|قليله|مش هتكفي)/,
+];
+/** An order for one thing («فكرني…», «سجل…», «ابعت ل…») keeps its own tool, whatever it mentions. */
+const ONE_ORDER = /^\s*(?:يا\s+)?(?:زادو?\s+)?(?:لو سمحت\s+|ممكن\s+)?(?:فكرني|فكريني|ذكرني|ذكريني|نبهني|نبهيني|صحيني|سجل|سجلي|ضيف|ضيفي|اضف|زود|حط|قول|قولي|ابعت|ابعتي|ارسل|كلم|وصل|اطلب|شيل|امسح|احذف|الغي|صرفت|دفعت|اشتريت)\s/;
+
+export const mixesFamilyDay = (norm: string): boolean =>
+  !ONE_ORDER.test(norm) && SOMEONE.test(norm) && AREAS.filter((a) => a.test(norm)).length >= 2;
+
 /** كل فرد بالغ تاني ليه ميعاد في الخطة: سطر لكل ميعاد بتاعه هو بس (for_person)، ومفيش حاجة عن فرد تاني. */
 export interface MemberPart { userId: string; alias: string; lines: string[] }
 

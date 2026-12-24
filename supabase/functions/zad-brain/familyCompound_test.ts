@@ -38,6 +38,8 @@ interface House {
   bought?: Array<[string, number]>;
   ride?: number;
   available?: number | null;
+  /** Tasks the refill chain opened: [medicine id, member id]. */
+  refills?: Array<[string, string]>;
   /** Sleep hours each member agreed to share. */
   sleep?: Record<string, [string, string]>;
 }
@@ -61,6 +63,9 @@ function family(h: House) {
     })),
     zad_appointments: h.appts ?? [],
     zad_pharmacy_items: h.meds ?? [],
+    family_chores: (h.refills ?? []).map(([source_ref, assigned_to]) => ({
+      family_id: "fam", source_kind: "medicine_refill", source_ref, assigned_to, is_completed: false, completed_at: null, response_status: "pending",
+    })),
     zad_purchases: paid.map(([name, price], i) => ({
       user_id: DAD, transaction_id: `p${i}`, created_at: "2026-12-01T10:00:00Z", lines: [{ name, price, quantity: 1, unit: "عبوة" }],
     })),
@@ -265,4 +270,37 @@ Deno.test("12. a message that mixes areas reaches the plan, an ordinary one does
     "فكرني الساعة ٥ أجيب دوا ماما",
   ]) assertEquals(intentToolHints(q).includes("plan_family_day"), false, q);
   assert(intentToolHints("أعمل إيه على الغدا؟").includes("suggest_recipes"));
+});
+
+// Beside the twelve: rules the joined plan must keep.
+const momOut = appt("زيارة قرايب", "11:00", { for_person: "ماما" });
+
+Deno.test("also: a medicine whose refill task is already open is not sent a second time", async () => {
+  const t = await family({ appts: [momOut], meds: [med()], refills: [["m1", "m-2"]] }).plan();
+  assertMatch(t, new RegExp(`${MED}[^\\n]*مفتوحة أصلاً عند ماما`));
+  assert(!new RegExp(`أجزاء الأفراد: [^\\n]*${MED}`).test(t), t);
+});
+
+Deno.test("also: a medicine its owner closed reaches the one who goes as a home errand, without its name", async () => {
+  const f = family({ appts: [momOut], meds: [med({ name: "دواء مقفول", for_person: null, is_private: true })] });
+  await f.yes(await f.plan());
+  assertStringIncludes(f.toldTo(MOM), "حاجة للبيت");
+  assert(!f.toldTo().includes("دواء مقفول"), f.toldTo());
+});
+
+Deno.test("also: a dose the balance does not reach before the errand is said", async () => {
+  const t = await family({ appts: [momOut], meds: [med({ dose_times: "08:00,20:00" })] }).plan();
+  assertMatch(errands(t)[0], /بدري عن كده/);
+});
+
+Deno.test("also: a general habit is not this home's need", async () => {
+  assertEquals(await family({ stock: [{ ...milk, confidence: "prior" }] }).plan(), "مفيش مواعيد ولا مشاوير مسجّلة في اليوم ده.");
+});
+
+Deno.test("also: two doctors, one driver: an outside ride inside the money, and no doctor is postponed", async () => {
+  const heart = appt("دكتور القلب", "17:00", { kind: "medical", for_person: "تيتا", expected_cost: 200 });
+  const t = await family({ appts: [doctor(), heart], trips: [], ride: 90 }).plan();
+  assertMatch(t, /دكتور[^\n]*بتوصيلة خارجية/);
+  assertMatch(t, /ويفضل 210/); // 800 - 300 - 200 - 90
+  assert(!/دكتور[^\n]*يتأجل/.test(t), t);
 });

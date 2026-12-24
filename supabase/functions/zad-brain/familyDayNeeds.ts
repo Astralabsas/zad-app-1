@@ -98,10 +98,13 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
   found.missing.push(...noCount.slice(0, 3));
 
   // The refill chain (medicineTask.ts) may already have asked somebody, or the medicine came in the last three days.
-  const chores = due.length
-    ? (await sb.from("family_chores").select("source_ref,assigned_to,is_completed,completed_at,response_status").eq("family_id", familyId)
-      .eq("source_kind", "medicine_refill").in("source_ref", due.map((n) => n.id))).data as Chore[] | null ?? []
-    : [];
+  const tasks = due.length
+    ? await sb.from("family_chores").select("source_ref,assigned_to,is_completed,completed_at,response_status").eq("family_id", familyId)
+      .eq("source_kind", "medicine_refill").in("source_ref", due.map((n) => n.id))
+    : { data: [], error: null };
+  // Not knowing is said, so a second task is never sent in silence.
+  if (tasks.error) found.missing.push("مهام الدوا المفتوحة عند حد تاني");
+  const chores = (tasks.data ?? []) as Chore[];
   for (const { id, ...need } of due) {
     const mine = chores.filter((c) => c.source_ref === id);
     if (mine.some((c) => c.is_completed && Date.parse(c.completed_at ?? "") > Date.now() - 3 * DAY_MS)) continue;
