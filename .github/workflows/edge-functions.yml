@@ -333,6 +333,7 @@ jobs:
           supabase/sql/tests/silent_accounts_scaffold.sql supabase/migrations/20261113140000_silent_accounts_quiet.sql supabase/sql/tests/silent_accounts_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261113100000_cse_daily_share.sql supabase/sql/tests/cse_daily_share_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/two_hour_quota_ad_ladder_test.sql
+          supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/two_hour_quota_ad_ladder_test.sql supabase/migrations/20261114010000_set_tier_free_refills_the_free_plan.sql supabase/migrations/20261234010000_free_messages_a_day.sql supabase/sql/tests/free_messages_a_day_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_reward_by_kind_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_grant_premium_refused_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/text_ai_allowance_test.sql

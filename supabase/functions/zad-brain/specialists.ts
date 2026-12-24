@@ -8,6 +8,7 @@
 //   اللي بيخلي "مين عالج الرسالة دي" مثبت في الداتابيز مش ادعاء.
 // - الأدوات نفسها بتتحقق في validators.ts زي ما هي — التوجيه ما بيغيرش صلاحيات.
 
+import { onDemandPrompt } from "./promptVariant.ts";
 import { saidTime } from "./saidTime.ts";
 import { RESTORE_INTENT } from "./restoreDeleted.ts";
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -804,8 +805,6 @@ export const ONDEMAND_DEFERRED_TOOLS: Record<Exclude<SpecialistId, "general">, r
   family: [],
   home: ["update_maintenance_item", "delete_maintenance_item", "delete_document", "update_obligation", "delete_obligation"],
 };
-const onDemandScope = (): boolean => Deno.env.get("ZAD_ONDEMAND_PROMPT") === "1";
-
 export function scopeToolsForSpecialist<T extends { name: string }>(
   tools: T[],
   specialist: SpecialistId,
@@ -835,7 +834,7 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
     ...CROSS_DOMAIN_TOOLS,
     ...extra,
   ]);
-  if (message !== undefined && onDemandScope() && !ONDEMAND_EDIT_VERBS.test(normalize(message))) {
+  if (message !== undefined && onDemandPrompt() && !ONDEMAND_EDIT_VERBS.test(normalize(message))) {
     const keep = new Set([...extra, ...CROSS_DOMAIN_TOOLS]);
     const defer = new Set<string>();
     for (const sp of [specialist, secondary]) {

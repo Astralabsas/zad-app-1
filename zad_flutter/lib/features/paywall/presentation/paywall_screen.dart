@@ -53,9 +53,9 @@ enum _Plan {
   // Every perk here is one the server actually gives (zad_tiers, zad-brain's
   // paid lane, 2026-10-12): the plans differ only in attempts; every feature
   // is open on the free plan too, at its cost in attempts.
-  basic(300),
-  plus(1000),
-  ultra(2500);
+  basic(3000),
+  plus(6000),
+  ultra(9000);
 
   new(this.quota);
 
