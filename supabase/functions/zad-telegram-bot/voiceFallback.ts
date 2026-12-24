@@ -80,8 +80,11 @@ export async function synthesizeVoiceWithFallback(
   // عميل مجاني من غير رصيد إعلان: منع مقصود مش عطل، فمايوصلش للمالك كتحذير. سقف الميزانية لسه بيتحسب عطل.
   let needsAd = false;
   const guard = budgetGuard && { ...budgetGuard, onDenied: (id: string, r: BudgetGuardResult) => { needsAd = r.reason === "rewarded_ad_required"; budgetGuard.onDenied?.(id, r); } };
-  const hit = await runVoiceChain(steps, store, Date.now, guard);
+  const missed = azure ? [] : ["azure:not_configured"];
+  const hit = await runVoiceChain(steps, store, Date.now, guard, missed);
   // نايم أو مش موجود = freeWhy فاضي: مفيش عطل جديد يتقال.
   if (!hit && needsAd) return freeWhy ? { pcm: null, via: "free_down", why: freeWhy } : { pcm: null, via: "not_entitled" };
-  return hit ? { pcm: hit.value, via: hit.id === "azure" ? "azure" : hit.id === "groq_saudi" ? "groq" : "gemini" } : { pcm: null, via: "none" };
+  if (!hit) return { pcm: null, via: "none", why: missed.join(" ") };
+  if (hit.id !== "azure") return { pcm: hit.value, via: hit.id === "groq_saudi" ? "groq" : "gemini" };
+  return { pcm: hit.value, via: "azure", why: missed.join(" ") };
 }

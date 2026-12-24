@@ -27,13 +27,14 @@ Deno.test("Gemini down, Azure configured: Azure PCM is returned", async () => {
 Deno.test("Gemini and Azure both fail: nothing, so the text reply stands", async () => {
   const { f } = fakeFetch(500);
   const r = await synthesizeVoiceWithFallback("إزيك", ["g1"], azure, f);
-  assertEquals(r, { pcm: null, via: "none" });
+  assertEquals(r, { pcm: null, via: "none", why: "gemini_paid:http_503 azure:http_500" });
 });
 
 Deno.test("Gemini down and Azure not configured: no Azure call", async () => {
   const { f, calls } = fakeFetch(200);
   const r = await synthesizeVoiceWithFallback("إزيك", ["g1"], null, f);
   assertEquals(r.via, "none");
+  assertEquals(r.why, "azure:not_configured gemini_paid:http_503");
   assert(!calls.some((u) => u.includes("microsoft")));
 });
 
