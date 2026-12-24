@@ -286,6 +286,10 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
     final voiceStage = ref.watch(
       voiceOutputControllerProvider.select((v) => v.stage),
     );
+    // The chat's snackbar sits behind this sheet, or nowhere at all.
+    final voiceFailed = ref.watch(
+      voiceOutputControllerProvider.select((v) => v.failed),
+    );
     return Builder(
       builder: (context) {
         final isSpeaking = voiceStage == VoiceOutputStage.speaking;
@@ -459,6 +463,16 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
                       error == null &&
                       !thinking &&
                       !isActive) ...<Widget>[
+                    if (voiceFailed) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Text(
+                        context.l10n.chatVoiceUnavailable,
+                        textAlign: TextAlign.center,
+                        style: ZadType.bodyMedium.copyWith(
+                          color: ZadPalette.voiceAlertAmber,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     Container(
                       width: double.infinity,
