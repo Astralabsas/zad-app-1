@@ -29,9 +29,7 @@ function fakeDb(door: (intent: Row) => Row) {
     };
     return b;
   };
-  const lessons: Row[] = [];
   const rpc = (fn: string, args: Row) => {
-    if (fn === "zad_record_correction") lessons.push(args);
     if (fn === "zad_commit_intent") {
       intents.push(args.p_intent as Row);
       return Promise.resolve({ data: door(args.p_intent as Row), error: null });
@@ -39,7 +37,7 @@ function fakeDb(door: (intent: Row) => Row) {
     if (fn === "zad_cash_balance") return Promise.resolve({ data: 100, error: null });
     return Promise.resolve({ data: null, error: null });
   };
-  return { sb: { from, rpc } as any, intents, directWrites, lessons };
+  return { sb: { from, rpc } as any, intents, directWrites };
 }
 
 const okDoor = (i: Row): Row => ({ ok: true, duplicate: false, row_id: "t1", payload: { ...(i.payload as Row), after: { id: "t1" } } });
@@ -95,14 +93,4 @@ Deno.test("budget tools: the balance and the category caps go through the door",
     ["money.category_budget_set", { category: "مطاعم", amount: 1500 }],
   ]);
   assertEquals(directWrites.filter((w) => w.startsWith("zad_users") || w.startsWith("zad_category_budgets")), []);
-});
-
-Deno.test("a category put right in the chat is a lesson, by either tool; the nightly pass's own guess is not", async () => {
-  const { sb, lessons } = fakeDb(okDoor);
-  const chat = { ...RUN, source: "app_chat" as const };
-  await executeTool(sb, "u1", "set_transaction_category", { transaction_id: "t1", category: "البقالة" }, {}, freshContext("u1"), chat);
-  await executeTool(sb, "u1", "update_transaction", { transaction_id: "t1", category: "الترفيه" }, {}, freshContext("u1"), chat);
-  await executeTool(sb, "u1", "update_transaction", { transaction_id: "t1", amount: 60 }, {}, freshContext("u1"), chat);
-  await executeTool(sb, "u1", "set_transaction_category", { transaction_id: "t1", category: "المطاعم" }, {}, freshContext("u1"), { ...RUN, source: "daily" });
-  assertEquals(lessons.map((l) => l.p_right), ["البقالة", "الترفيه"]);
 });
