@@ -133,6 +133,7 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
       messenger?.showSnackBar(
         SnackBar(
           content: Text(said ?? l10n.quickExpenseSavedToast),
+          persist: false,
           action: SnackBarAction(
             label: l10n.quickExpenseUndo,
             onPressed: () async {

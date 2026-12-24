@@ -386,6 +386,7 @@ class _BodyState extends ConsumerState<_Body> {
                 ? l.stockSignalsAlready(s.name)
                 : l.stockSignalsAdded(s.name),
           ),
+          persist: false,
           action: id == null
               ? null
               : SnackBarAction(

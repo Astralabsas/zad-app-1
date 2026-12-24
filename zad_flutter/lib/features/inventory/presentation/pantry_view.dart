@@ -283,6 +283,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
       ..showSnackBar(
         SnackBar(
           content: Text(l.pantryFinishedSnack(item.itemName)),
+          persist: false,
           action: SnackBarAction(
             label: l.pantryUndo,
             onPressed: () => unawaited(
