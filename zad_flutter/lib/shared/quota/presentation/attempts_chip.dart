@@ -1,8 +1,8 @@
 /// «طاقة زاد»: the balance on the chat's bar, and the sheet behind it.
 ///
 /// The chip is the one number the customer needs: how many attempts are left.
-/// Tapping it says what each request costs, when the free tier's messages,
-/// voice and images come back (every 2 hours, each on its own), and
+/// Tapping it says what each request costs, when the free tier's messages
+/// come back (every day; voice and images every 2 hours), and
 /// offers both ways on: «شاهد وخد» (one rewarded ad, when ads may show and
 /// the server would grant it) and a plan with no ads.
 library;

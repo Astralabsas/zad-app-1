@@ -183,7 +183,7 @@ void main() {
     await _pump(tester, still: true);
     expect(find.byKey(const ValueKey<String>('watch-ad')), findsNothing);
     expect(find.textContaining('شاهد'), findsNothing);
-    expect(find.textContaining('كل ساعتين: ٢٠ رسالة'), findsOneWidget);
+    expect(find.textContaining('كل يوم: ٣٠ رسالة'), findsOneWidget);
   });
 
   testWidgets('the free plan offers «شاهد وخد» when ads may show', (

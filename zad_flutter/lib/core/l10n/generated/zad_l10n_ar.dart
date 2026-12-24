@@ -200,7 +200,7 @@ class ZadL10nAr extends ZadL10n {
   String get paywallBasicPerkNoAds => 'من غير إعلانات خالص';
 
   @override
-  String get paywallBasicPerkAttempts => '300 محاولة في الشهر (حوالي 10 في اليوم)';
+  String get paywallBasicPerkAttempts => '3000 محاولة في الشهر (حوالي 100 في اليوم)';
 
   @override
   String get paywallBasicPerkPriority => 'مكانك محجوز وقت الزحمة، وزاد بيفتكر كلامكم أطول';
@@ -218,7 +218,7 @@ class ZadL10nAr extends ZadL10n {
   String get paywallAllBasicPerks => 'كل مزايا الأساسية';
 
   @override
-  String get paywallPlusPerkAttempts => '1000 محاولة في الشهر (حوالي 33 في اليوم)';
+  String get paywallPlusPerkAttempts => '6000 محاولة في الشهر (حوالي 200 في اليوم)';
 
   @override
   String get paywallPlusPerkDaily => 'تكفي مسح فواتير وتحليل عميق كل يوم';
@@ -230,7 +230,7 @@ class ZadL10nAr extends ZadL10n {
   String get paywallFamilyBadge => 'أكبر رصيد';
 
   @override
-  String get paywallFamilyPerkAttempts => '2500 محاولة في الشهر (حوالي 83 في اليوم)';
+  String get paywallFamilyPerkAttempts => '9000 محاولة في الشهر (حوالي 300 في اليوم)';
 
   @override
   String get paywallFamilyPerkHeavy => 'لأكتر حد بيعتمد على زاد في البيت';
@@ -275,7 +275,7 @@ class ZadL10nAr extends ZadL10n {
   String get paywallStayFree => 'أو كمّل على المجاني';
 
   @override
-  String get paywallFreeTerms => 'كل ساعتين: ٢٠ رسالة و٣ أسئلة صوتية وصورتين، وتسجيل المصاريف مجاني دايماً. التحليل العميق بـ٣ رسايل.';
+  String get paywallFreeTerms => 'كل يوم: ٣٠ رسالة، وكل ساعتين: ٣ أسئلة صوتية وصورتين، وتسجيل المصاريف مجاني دايماً. التحليل العميق بـ٣ رسايل.';
 
   @override
   String get paywallFromPlay => 'من Google Play';
