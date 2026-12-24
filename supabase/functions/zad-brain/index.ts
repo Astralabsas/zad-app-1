@@ -296,6 +296,10 @@ import { RECURRING_HINT } from "./toolHints.ts";
 import { EXPECTED_COST_HINT } from "./toolHints.ts";
 import { TOOLS } from "./toolDefs.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
+import {
+  answersQuestion, latestOpenQuestion, loadOpenQuestion, markQuestionActed, QUESTION_HEADER, questionBlock,
+  questionTool,
+} from "../_shared/openQuestion.ts";
 import { toolsForChannel } from "./capabilities.ts";
 if (!CHAT_TOOLS.some((t) => t.name === LOG_GLUCOSE_TOOL.name)) CHAT_TOOLS.push(LOG_GLUCOSE_TOOL);
 import { processDueAgentTasks as runDueAgentTasks } from "./agentTasksRunner.ts";
@@ -1951,7 +1955,9 @@ export async function runTool(sb: SupabaseClient, userId: string, name: string, 
     return `مرفوض: ${v.reason} — عدّل وحاول تاني.`;
   }
   ctx.counts[name] = (ctx.counts[name] ?? 0) + 1;
+  const before = ctx.mutationCount;
   const result = await executeTool(sb, userId, name, input, snap, ctx, scope);
+  if (ctx.mutationCount > before) await markQuestionActed(sb, userId, input?.insight_id);
   if (result.startsWith("مرفوض:") && !isDoorRefusal(result)) await logGuard(sb, userId, scope, "tool", name, result, guardInput);
   return result;
 }
@@ -2155,6 +2161,10 @@ function describeProposal(
       return `مصروف كاش: ${money(input.amount)} — ${input.title}`;
     case "set_monthly_limit":
       return `سقف الصرف الشهري يبقى ${money(input.monthly_limit)}`;
+    case "reconcile_cash_balance":
+      return `تسوية الكاش: اللي معاك ${money(input.reported_amount)}`;
+    case "confirm_obligation":
+      return `التزام ثابت: ${input.title ?? ""} — ${money(input.amount)} كل شهر`;
     case "add_household_person":
       return householdPersonSummary(input);
     case "add_shopping_item":
@@ -2850,6 +2860,13 @@ async function handleAgentTurnInLane(
   // كلام العميل نفسه في المحادثة (كل القنوات) — الأدوات اللي بتاخد قيمة منه بالحرف (رقم فني) بتتحقق عليه.
   ctx.heard = history.filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")).join("\n").slice(-3000);
   ctx.said = String(message ?? "");
+  // البوت بيلزق السؤال بنفسه؛ التطبيق بيتلزق له هنا، في اللي الموديل بيقراه بس (المحفوظ كلام العميل).
+  const fromBot = declaredSource === "telegram";
+  const openQ = fromBot
+    ? (message.includes(QUESTION_HEADER) ? await latestOpenQuestion(sb, userId) : null)
+    : (looksLikeAnsweredQuestion("event", message) ? null : await loadOpenQuestion(sb, userId));
+  const answerTool = openQ ? questionTool(openQ, snap) : null;
+  if (openQ && !fromBot) history[history.length - 1] = { ...history[history.length - 1], text: questionBlock(openQ, message) } as Turn;
   // 3.4: «مش صح» على حاجة زاد قالها من الذاكرة ⇒ الحقيقة تتسحب من الباب وماتدخلش البرومبت (memoryDispute.ts).
   let disputeNote = "";
   if (isMemoryDispute(said.message)) {
@@ -2897,9 +2914,12 @@ async function handleAgentTurnInLane(
       ...(askedColdStartIn(priorAssistantText(history)) ? ["update_customer_profile"] : []),
       // «صلحت الحنفية» — الأداة جاهزة لو قال الاسم والرقم في نفس الرسالة.
       ...(technicianFollowUp(message, snap?.trusted_technicians, []) ? ["save_trusted_technician"] : []),
+      ...(answerTool ? [answerTool] : []),
     ],
     message,
   ), "app"); // channel-free on purpose: one brain (oneBrainChannels_test)
+  // تسوية الكاش والدورة والالتزام متعرّفين للعقل الخلفي بس، فبيتزوّدوا هنا لما سؤالهم مفتوح.
+  scopedTools.push(...TOOLS.filter((t) => t.name === answerTool && !CHAT_TOOLS.some((c) => c.name === t.name)));
   // SOUL + المهارات المتعلمة — هوية مدير الحياة الكامل قبل برومبت الوكيل المتخصص.
   const learnedSkills = await learnedSkillsEarly;
   // تقارير الأيدجنتس غير المقروءة — العقل بيبقى واعي بشغل أيدجنتته بين رسالتين (Phase 3).
@@ -3171,6 +3191,11 @@ async function handleAgentTurnInLane(
     const bundleRound = shouldBundle(oneCardEnabled((k) => Deno.env.get(k)), reply.toolCalls.map((c) => c.name));
     const bundleLines: BundleLine[] = [];
     for (const call of reply.toolCalls) {
+      if (openQ && answersQuestion(openQ, call.name, call.input, answerTool)) {
+        // الرقم والاسم من المكتشف نفسه: الكارت يعرضهم، والتأكيد يترفض لو المكتشف اتغير.
+        const det = call.name === "confirm_obligation" ? snap.obligation_detection : null;
+        call.input = { ...call.input, insight_id: openQ.id, ...(det ? { title: det.title, amount: det.amount } : {}) };
+      }
       if (bundleRound && BUNDLEABLE_TOOLS.has(call.name)) {
         const v = await validateTool(call.name, call.input, snap, ctx);
         if (!v.ok) { toolResults.push({ id: call.id, name: call.name, content: `مرفوض: ${v.reason} — عدّل وحاول تاني.` }); continue; }

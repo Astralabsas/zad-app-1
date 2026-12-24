@@ -7,8 +7,8 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
   "execCalendarGoals.ts": { count: 5, why: "labels the row's source (telegram/voice/chat); same write, same rules" },
   "execStoresPlans.ts": { count: 1, why: "names the channel in the admin message" },
   "index.ts": {
-    count: 6,
-    why: "who-is-this-medicine buttons on Telegram vs a spoken question in the app; Telegram stores its own turns " +
+    count: 7,
+    why: "the bot attaches the open question itself; who-is-this-medicine buttons on Telegram vs a spoken question in the app; Telegram stores its own turns " +
       "(the app's join the shared conversation); audit source labels",
   },
   "memberTraits.ts": { count: 1, why: "personal traits are never said in a Telegram group chat (owner 4/12)" },
