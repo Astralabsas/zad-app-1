@@ -232,6 +232,7 @@ Deno.test("guardedGoogleNearby: enforces google_maps_paid $2.50 cap, Rewarded Ad
       budgetStore: store,
       adGate: { tier: "free", hasRewardedAdCredit: false, familyCare: { feature: "nearby_pois", text: "supermarket" } },
       takeDailyQuota: () => (quotaCalls++, Promise.resolve(true)),
+      waiting: true,
     },
     { lat: 30, lon: 31, tag: "supermarket", radius: 2000 },
   );
@@ -247,6 +248,7 @@ Deno.test("guardedGoogleNearby: enforces google_maps_paid $2.50 cap, Rewarded Ad
       budgetStore: store,
       adGate: { tier: "free", hasRewardedAdCredit: false, familyCare: { feature: "pharmacy", text: "pharmacy" } },
       takeDailyQuota: () => (quotaCalls++, Promise.resolve(true)),
+      waiting: true,
     },
     { lat: 30, lon: 31, tag: "pharmacy", radius: 2000 },
   );
@@ -263,9 +265,29 @@ Deno.test("guardedGoogleNearby: enforces google_maps_paid $2.50 cap, Rewarded Ad
       budgetStore: full,
       adGate: { tier: "pro", isPaidSubscriber: true },
       takeDailyQuota: () => Promise.resolve(true),
+      waiting: true,
     },
     { lat: 30, lon: 31, tag: "supermarket", radius: 2000 },
   );
   assertEquals(capped, null);
   assertEquals(fetched, 1, "exhausted google_maps_paid must never call Google Places");
+});
+
+Deno.test("guardedGoogleNearby: nobody waiting never reaches Google, quota or budget", async () => {
+  let touched = 0;
+  const store = memoryBudgetStore();
+  const found = await guardedGoogleNearby(
+    {
+      fetch: () => (touched++, Promise.resolve(Response.json({ places: [] }))),
+      keys: [{ name: "GOOGLE_PLACES_API_KEY", key: "k" }],
+      budgetStore: store,
+      adGate: { tier: "pro", isPaidSubscriber: true },
+      takeDailyQuota: () => (touched++, Promise.resolve(true)),
+      waiting: false,
+    },
+    { lat: 30, lon: 31, tag: "supermarket", radius: 2000 },
+  );
+  assertEquals(found, null);
+  assertEquals(touched, 0);
+  assertEquals(store.snapshot().buckets.google_maps_paid?.spentUsd ?? 0, 0);
 });

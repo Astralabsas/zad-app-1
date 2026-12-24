@@ -231,7 +231,9 @@ class NearbyController extends Notifier<NearbyView> {
   Future<void> _lookUp(GeoPoint at) async {
     state = state.copyWith(here: at, isLocating: true, clearError: true);
     try {
-      final snapshot = await ref.read(nearbyRepositoryProvider).around(at);
+      final snapshot = await ref
+          .read(nearbyRepositoryProvider)
+          .around(at, waiting: true);
       if (!ref.mounted) return;
       state = state.copyWith(snapshot: snapshot, isLocating: false);
     } on Object catch (error) {
