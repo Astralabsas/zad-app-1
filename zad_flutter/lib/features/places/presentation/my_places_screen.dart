@@ -51,6 +51,7 @@ import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/domain/places.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -294,9 +295,12 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
         zado: const ZadWorldZado(left: 60, top: 50, size: 140),
         showBack: false,
         onRefresh: _load,
-        headerAction: ZadHeaderAction(
-          tooltip: l.plcAddReminder,
-          onPressed: () => unawaited(_add()),
+        bottomBar: ZadPageActions(
+          add: (
+            label: l.commonAdd,
+            hint: l.plcAddReminder,
+            onTap: () => unawaited(_add()),
+          ),
         ),
         slivers: <Widget>[
           SliverPadding(

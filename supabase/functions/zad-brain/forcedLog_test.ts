@@ -49,11 +49,17 @@ Deno.test("never a question, a transfer, a scam, a loan, an obligation, a delete
     "هدفع 500 فاتورة الكهرباء بكرة",
     "ناوي اجيب لابتوب ب 30000",
     "بفكر احجز رحلة ب 8000 جنيه",
+    "نفسي في موبايل ب 9000",
+    "المفروض ادفع 300",
+    "لازم ادفع 300 النهارده",
+    "محتاج 200 جنيه",
   ]) {
     assertEquals(wantsForcedLog(m, offer), false, m);
   }
   // الماضي لسه تسجيل.
   assertEquals(wantsForcedLog("اشتريت موبايل ب 20000", offer), true);
+  assertEquals(wantsForcedLog("اشترينا لحمة بـ850، محتاجين لبن", offer), true);
+  assertEquals(wantsForcedLog("عايزه اسجل 50 قهوة", offer), true);
   // من غير مبلغ، أو الرد مابيعرضش تسجيل والرسالة مالهاش فعل فلوس.
   assertEquals(wantsForcedLog("عشيت برا", offer), false);
   assertEquals(wantsForcedLog("الساعة 9 عندي ميعاد", "تمام هفكرك"), false);
@@ -124,6 +130,14 @@ Deno.test("a time of day is not a price", () => {
   // Still money: the guard is about the clock, not about every short line.
   assertEquals(bareMoneyLog("حلاقة 80"), true);
   assertEquals(bareMoneyLog("انبوبة البوتاجاز ب 200"), true);
+});
+
+Deno.test("a reading, an age, a code or a price report is not a spend", () => {
+  for (const m of ["السكر 180", "سكر صايم 110", "سكري ٢٥٠", "ضغطي 140", "الحرارة 38", "حرارتي 39", "وزني 80", "عمري 35", "الكود 4821", "قراءة العداد 5200", "اللحمة بقت ب 400"]) {
+    assertEquals(bareMoneyLog(m), false, m);
+    assertEquals(wantsForcedLog(m, "تمام"), false, m);
+  }
+  for (const m of ["سكر ب 35", "لحمة ب 400", "قهوة 50"]) assertEquals(bareMoneyLog(m), true, m);
 });
 
 Deno.test("an amount in words is still money (nightly eval 10/11, log_two_thousand_word)", () => {

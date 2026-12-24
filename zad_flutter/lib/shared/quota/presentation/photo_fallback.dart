@@ -35,6 +35,7 @@ SnackBar photoFallbackSnack(BuildContext context, ServerRefusal refusal) {
   return SnackBar(
     content: Text(refusalMessage(l, refusal)),
     duration: const Duration(seconds: 8),
+    persist: false,
     action: SnackBarAction(
       label: l.photoSayIt,
       onPressed: () => unawaited(ZadScreens.showVoiceSheet(root)),

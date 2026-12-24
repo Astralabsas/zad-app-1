@@ -23,7 +23,9 @@ ZadWorld notificationSource(String title, String message, {String? source}) {
       text.contains('صيدلية')) {
     return ZadWorld.ph;
   }
-  if (text.contains('مخزون') || text.contains('خلص')) return ZadWorld.inv;
+  if (text.contains('مخزون') || text.contains('خلص') || text.contains('طعام')) {
+    return ZadWorld.inv;
+  }
   if (text.contains('موعد')) return ZadWorld.appt;
   if (text.contains('صيانة')) return ZadWorld.maint;
   if (text.contains('مستند') || text.contains('وثيقة')) return ZadWorld.docs;

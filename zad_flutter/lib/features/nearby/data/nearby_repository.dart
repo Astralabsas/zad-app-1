@@ -120,7 +120,7 @@ class NearbyRepository {
 
   /// The shops around [at]: the kept snapshot when it covers [at], otherwise
   /// both lists fetched for the coarse point and kept.
-  Future<NearbySnapshot> around(GeoPoint at) async {
+  Future<NearbySnapshot> around(GeoPoint at, {bool waiting = false}) async {
     if (covers(at)) return cached()!;
 
     final coarse = at.coarse;
@@ -129,8 +129,14 @@ class NearbyRepository {
         at: coarse,
         kind: StoreKind.supermarket,
         radius: fetchRadius,
+        waiting: waiting,
       ),
-      _remote.stores(at: coarse, kind: StoreKind.pharmacy, radius: fetchRadius),
+      _remote.stores(
+        at: coarse,
+        kind: StoreKind.pharmacy,
+        radius: fetchRadius,
+        waiting: waiting,
+      ),
     ]);
     final snapshot = NearbySnapshot(
       center: coarse,

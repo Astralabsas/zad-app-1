@@ -182,6 +182,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     required String wrongBody,
   }) async {
     final l = context.l10n;
+    final remote = ref.read(staplesRemoteProvider);
     if (!right) {
       final yes = await _confirm(
         title: l.staplesWrongTitle,
@@ -193,7 +194,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     }
     var saved = true;
     try {
-      await ref.read(staplesRemoteProvider).judge(id, right: right);
+      await remote.judge(id, right: right);
     } on Object catch (error) {
       debugPrint('staple verdict not saved: $error');
       saved = false;
@@ -209,9 +210,10 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         l.staplesWrongSaid,
         action: SnackBarAction(
           label: l.staplesUndo,
-          onPressed: () {
-            if (mounted) unawaited(_restore(id));
-          },
+          // Undo still counts after the page is left.
+          onPressed: () => unawaited(
+            mounted ? _restore(id) : remote.restore(id).catchError((_) {}),
+          ),
         ),
       );
     }
@@ -445,15 +447,15 @@ class _Line extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        SizedBox(
-          width: 128,
+        Expanded(
+          flex: 2,
           child: Text(
             label,
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
         ),
         const SizedBox(width: ZadSpacing.md),
-        Expanded(child: Text(value, style: ZadType.bodyMedium)),
+        Expanded(flex: 3, child: Text(value, style: ZadType.bodyMedium)),
       ],
     ),
   );
@@ -473,23 +475,31 @@ class _CardHeader extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
-      ZadArt.icon(art, size: 32),
-      const SizedBox(width: ZadSpacing.sm),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      SizedBox(
+        width: double.infinity,
+        child: OverflowBar(
+          alignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(title, style: ZadType.titleSmall),
-            Text(
-              subtitle,
-              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ZadArt.icon(art, size: 32),
+                const SizedBox(width: ZadSpacing.sm),
+                Flexible(child: Text(title, style: ZadType.titleSmall)),
+              ],
             ),
+            ?action,
           ],
         ),
       ),
-      ?action,
+      const SizedBox(height: ZadSpacing.xs),
+      Text(
+        subtitle,
+        style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+      ),
     ],
   );
 }

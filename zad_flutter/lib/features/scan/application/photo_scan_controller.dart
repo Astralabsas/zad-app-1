@@ -18,6 +18,7 @@ import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/scan/application/barcode_shortcut.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 
 /// What was photographed.
 enum PhotoKind {
@@ -88,8 +89,17 @@ class PhotoScanController extends Notifier<PhotoScanView> {
   String? _pantryCode;
 
   /// Takes a photograph and has it read as [kind].
-  Future<void> scan(PhotoKind kind, ReceiptImageSource source) =>
-      _scan(kind, () => ref.read(receiptCameraProvider).capture(source));
+  Future<void> scan(PhotoKind kind, ReceiptImageSource source) => _scan(
+    kind,
+    () => ref
+        .read(receiptCameraProvider)
+        .capture(
+          source,
+          purpose: kind == PhotoKind.pantry
+              ? PhotoPurpose.pantry
+              : PhotoPurpose.medicine,
+        ),
+  );
 
   /// Reads the picture that failed again; nothing without one.
   Future<void> retryRefused() async {

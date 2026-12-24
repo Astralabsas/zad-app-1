@@ -296,7 +296,11 @@ class _SosBanner extends ConsumerWidget {
                   ),
                 ),
               ),
-              Icon(ZadIcons.back, size: 18, color: ZadColors.terracottaRust),
+              Icon(
+                ZadIcons.rowArrow,
+                size: 18,
+                color: ZadColors.terracottaRust,
+              ),
             ],
           ),
         ),

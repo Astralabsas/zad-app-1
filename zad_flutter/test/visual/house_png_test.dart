@@ -14,9 +14,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:zad/app/shell/four_tab_map.dart';
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
 import 'package:zad/features/home/presentation/today_page.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
@@ -26,6 +29,7 @@ import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 
 import '../support/fonts.dart';
+import '../support/icons.dart';
 import '../support/shell_harness.dart';
 
 const String _out = String.fromEnvironment(
@@ -73,6 +77,7 @@ void main() {
     ('calm', ZadLook.calm, 12, Size(412, 900)),
     ('luxe', ZadLook.luxe, 12, Size(412, 900)),
     ('home_living', ZadLook.living, 12, Size(412, 1800)),
+    ('home_320', ZadLook.living, 12, Size(320, 1600)),
     ('home_luxe', ZadLook.luxe, 12, Size(412, 1600)),
     ('home_calm', ZadLook.calm, 12, Size(412, 1600)),
     ('all_sections', ZadLook.living, 22, Size(412, 1900)),
@@ -92,6 +97,9 @@ void main() {
       container.read(zadLookProvider.notifier).set(look);
       await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
+      await loadZadIcons(tester);
+      // The test host draws a shadow as a solid outline; here the look counts.
+      debugDisableShadows = false;
       final shot = GlobalKey();
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -102,9 +110,20 @@ void main() {
               debugShowCheckedModeBanner: false,
               theme: ZadTheme.light(),
               locale: const Locale('ar'),
+              localizationsDelegates: ZadL10n.localizationsDelegates,
+              supportedLocales: ZadL10n.supportedLocales,
               home: Directionality(
                 textDirection: TextDirection.rtl,
                 child: Scaffold(
+                  // As the shell has it: the bar floats over the page.
+                  extendBody: true,
+                  bottomNavigationBar: name == 'all_sections'
+                      ? null
+                      : ZadFourTabBar(
+                          current: ZadNavDestination.home,
+                          onNavigate: (_) {},
+                          onOpenChat: () {},
+                        ),
                   body: name == 'all_sections'
                       ? const AllSectionsScreen()
                       : TodayPage(
@@ -142,6 +161,7 @@ void main() {
             ..writeAsBytesSync(png!.buffer.asUint8List());
         });
       }
+      debugDisableShadows = true;
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 10));
     });

@@ -8,11 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:zad/app/shell/four_tab_map.dart';
 import 'package:zad/app/shell/four_tab_shell.dart';
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/shared/worlds/world_tabs.dart';
 
 import '../support/shell_harness.dart';
 
@@ -56,7 +57,7 @@ void main() {
 
     for (final (tab, first) in <(ZadNavDestination, Finder)>[
       (ZadNavDestination.money, find.byType(SegmentedButton<int>)),
-      (ZadNavDestination.inventory, find.byType(ChoiceChip)),
+      (ZadNavDestination.inventory, find.byType(ZadWorldTab)),
     ]) {
       bar().onNavigate(tab);
       for (var i = 0; i < 6; i++) {

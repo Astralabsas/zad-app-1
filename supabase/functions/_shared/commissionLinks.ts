@@ -155,6 +155,11 @@ export function sheinProductPage(raw: unknown): string | null {
   return `https://${host}${url.pathname}`;
 }
 
+/** مفتاح فكرة من كلمة العميل في zad_shein_member_picks (العمود لازم رابط SHEIN ومايتكررش). مش لينك للعميل. */
+export function sheinIdeaKey(term: string): string {
+  return `https://ar.shein.com/pdsearch/${encodeURIComponent(term).slice(0, 400)}/`;
+}
+
 /** تجربة لينك المنتج شغالة؟ `ZAD_SHEIN_PRODUCT_PARAMS` = 1 أو true. الافتراضي مقفول. */
 export function sheinProductParamsOn(env: Env = denoEnv): boolean {
   return ["1", "true"].includes((env("ZAD_SHEIN_PRODUCT_PARAMS") ?? "").trim().toLowerCase());

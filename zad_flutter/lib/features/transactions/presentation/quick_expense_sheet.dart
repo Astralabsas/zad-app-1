@@ -124,8 +124,10 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
           category: category,
         ),
       );
-      ref.read(transactionsControllerProvider.notifier).reloadFromCache();
-      ref.read(budgetControllerProvider.notifier).recomputePending();
+      final list = ref.read(transactionsControllerProvider.notifier)
+        ..reloadFromCache();
+      final budget = ref.read(budgetControllerProvider.notifier)
+        ..recomputePending();
       ref.read(uiSoundsProvider.notifier).play(UiSound.saved);
       unawaited(HapticFeedback.mediumImpact());
       // The save is a natural break: the pacer decides if an ad may follow.
@@ -133,14 +135,14 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
       messenger?.showSnackBar(
         SnackBar(
           content: Text(said ?? l10n.quickExpenseSavedToast),
+          persist: false,
           action: SnackBarAction(
             label: l10n.quickExpenseUndo,
+            // The sheet is closed by now, and its ref went with it.
             onPressed: () async {
               await repo.delete(saved.id);
-              ref
-                  .read(transactionsControllerProvider.notifier)
-                  .reloadFromCache();
-              ref.read(budgetControllerProvider.notifier).recomputePending();
+              list.reloadFromCache();
+              budget.recomputePending();
             },
           ),
         ),

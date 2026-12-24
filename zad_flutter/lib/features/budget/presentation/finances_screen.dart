@@ -29,7 +29,7 @@ class FinancesScreen extends StatefulWidget {
   /// shell's header and no back arrow.
   const new({this.initialTab = 0, this.embedded = false, super.key});
 
-  /// 0 الحركات والميزانية, 1 التزاماتي, 2 التزاماتي › قروض (was الديون).
+  /// 0 الحركات والميزانية, 1 الالتزامات, 2 الالتزامات › قروض (was الديون).
   final int initialTab;
 
   /// Whether the shell hosts it.
@@ -48,13 +48,16 @@ class _FinancesState extends State<FinancesScreen> {
     // The page under the tabs is the world's own tint, so the strip above it
     // reads as part of it.
     final world = _tab == 0 ? ZadWorld.budget : ZadWorld.subs;
+    // One line each: the words shrink before they wrap.
+    Widget name(String text) =>
+        FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
     final tabs = SegmentedButton<int>(
       showSelectedIcon: false,
       segments: <ButtonSegment<int>>[
-        ButtonSegment<int>(value: 0, label: Text(l.financesTabMoves)),
-        // «التزاماتي»: subscriptions, bills, instalments (BNPL too) and
+        ButtonSegment<int>(value: 0, label: name(l.financesTabMoves)),
+        // «الالتزامات»: subscriptions, bills, instalments (BNPL too) and
         // loans in one place (owner, 2026-09-30).
-        ButtonSegment<int>(value: 1, label: Text(l.drawerObligations)),
+        ButtonSegment<int>(value: 1, label: name(l.worldLabelSubs)),
       ],
       selected: <int>{_tab},
       onSelectionChanged: (s) => setState(() => _tab = s.first),

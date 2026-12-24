@@ -24,11 +24,11 @@ import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
-import 'package:zad/shared/navigation/touched_sections.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
+import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Kotlin's `ZadSectionAccent`, light values: a tile's icon colour, with its
@@ -170,24 +170,24 @@ enum ZadSectionGroup {
 }
 
 // The sections' names, resolved in the app's language when drawn.
-String _sectionPantry(ZadL10n l) => l.sectionPantry;
-String _drawerShopping(ZadL10n l) => l.drawerShopping;
-String _drawerAppointments(ZadL10n l) => l.drawerAppointments;
-String _drawerPlaces(ZadL10n l) => l.drawerPlaces;
+String _sectionPantry(ZadL10n l) => ZadWorld.inv.label(l);
+String _drawerShopping(ZadL10n l) => ZadWorld.shop.label(l);
+String _drawerAppointments(ZadL10n l) => ZadWorld.appt.label(l);
+String _drawerPlaces(ZadL10n l) => ZadWorld.places.label(l);
 String _drawerPrayer(ZadL10n l) => l.prayerTitle;
-String _navFamily(ZadL10n l) => l.navFamily;
-String _sectionBudget(ZadL10n l) => l.sectionBudget;
-String _sectionSubscriptions(ZadL10n l) => l.sectionSubscriptions;
-String _drawerPharmacy(ZadL10n l) => l.drawerPharmacy;
-String _drawerTasbiha(ZadL10n l) => l.drawerTasbiha;
-String _drawerMaintenance(ZadL10n l) => l.drawerMaintenance;
-String _drawerDocuments(ZadL10n l) => l.drawerDocuments;
-String _drawerCompanion(ZadL10n l) => l.drawerCompanion;
-String _drawerBrain(ZadL10n l) => l.drawerBrain;
-String _drawerNotifications(ZadL10n l) => l.drawerNotifications;
-String _sectionStatement(ZadL10n l) => l.sectionStatement;
-String _sectionPlans(ZadL10n l) => l.sectionPlans;
-String _drawerAccount(ZadL10n l) => l.drawerAccount;
+String _navFamily(ZadL10n l) => ZadWorld.family.label(l);
+String _sectionBudget(ZadL10n l) => ZadWorld.budget.label(l);
+String _sectionSubscriptions(ZadL10n l) => ZadWorld.subs.label(l);
+String _drawerPharmacy(ZadL10n l) => ZadWorld.ph.label(l);
+String _drawerTasbiha(ZadL10n l) => ZadWorld.tas.label(l);
+String _drawerMaintenance(ZadL10n l) => ZadWorld.maint.label(l);
+String _drawerDocuments(ZadL10n l) => ZadWorld.docs.label(l);
+String _drawerCompanion(ZadL10n l) => ZadWorld.comp.label(l);
+String _drawerBrain(ZadL10n l) => ZadWorld.brain.label(l);
+String _drawerNotifications(ZadL10n l) => ZadWorld.notif.label(l);
+String _sectionStatement(ZadL10n l) => ZadWorld.stmt.label(l);
+String _sectionPlans(ZadL10n l) => ZadWorld.prem.label(l);
+String _drawerAccount(ZadL10n l) => ZadWorld.profile.label(l);
 String _worldGames(ZadL10n l) => ZadWorld.games.label(l);
 String _worldPrices(ZadL10n l) => ZadWorld.prices.label(l);
 String _worldOffers(ZadL10n l) => ZadWorld.offers.label(l);
@@ -450,7 +450,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _glucoseTitle,
     accent: ZadSectionAccent.rose,
     group: ZadSectionGroup.health,
-    art: ZadIconArt.drop,
+    art: ZadIconArt.blood,
     onHome: false,
     open: ZadScreens.showGlucoseScreen,
   ),
@@ -460,7 +460,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _smartHome,
     accent: ZadSectionAccent.indigo,
     group: ZadSectionGroup.home,
-    art: ZadIconArt.house,
+    art: ZadIconArt.plug,
     onHome: false,
     // Adults only, as the household screen's own chip.
     visibleWhen: _adultOnly,
@@ -472,7 +472,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _vaultTitle,
     accent: ZadSectionAccent.slate,
     group: ZadSectionGroup.home,
-    art: ZadIconArt.shield,
+    art: ZadIconArt.lock,
     onHome: false,
     visibleWhen: _vaultOn,
     open: ZadScreens.showFamilyVaultScreen,
@@ -504,7 +504,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _emergency,
     accent: ZadSectionAccent.rose,
     group: ZadSectionGroup.family,
-    art: ZadIconArt.heart,
+    art: ZadIconArt.sos,
     onHome: false,
     open: ZadScreens.showEmergencyCard,
   ),
@@ -537,7 +537,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _agentLog,
     accent: ZadSectionAccent.slate,
     group: ZadSectionGroup.zad,
-    art: ZadIconArt.receipt,
+    art: ZadIconArt.ledger,
     onHome: false,
     open: ZadScreens.showAgentActionLog,
   ),
@@ -547,7 +547,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _memory,
     accent: ZadSectionAccent.teal,
     group: ZadSectionGroup.zad,
-    art: ZadIconArt.brain,
+    art: ZadIconArt.idcard,
     onHome: false,
     open: ZadScreens.showMemoryScreen,
   ),
@@ -557,7 +557,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _look,
     accent: ZadSectionAccent.amber,
     group: ZadSectionGroup.zad,
-    art: ZadIconArt.sun,
+    art: ZadIconArt.palette,
     onHome: false,
     open: _openLook,
   ),
@@ -568,7 +568,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _proposals,
     accent: ZadSectionAccent.amber,
     group: ZadSectionGroup.money,
-    art: ZadIconArt.bell,
+    art: ZadIconArt.check,
     onHome: false,
     visibleWhen: _notChild,
     open: ZadScreens.showProposalsScreen,
@@ -579,7 +579,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _bankLink,
     accent: ZadSectionAccent.blue,
     group: ZadSectionGroup.money,
-    art: ZadIconArt.coin,
+    art: ZadIconArt.bank,
     onHome: false,
     visibleWhen: _notChild,
     open: ZadScreens.showBankAccessGuide,
@@ -590,7 +590,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _pattern,
     accent: ZadSectionAccent.brown,
     group: ZadSectionGroup.money,
-    art: ZadIconArt.pot,
+    art: ZadIconArt.trend,
     onHome: false,
     open: ZadScreens.showConsumptionPatternScreen,
   ),
@@ -600,7 +600,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _healthContext,
     accent: ZadSectionAccent.rose,
     group: ZadSectionGroup.health,
-    art: ZadIconArt.heart,
+    art: ZadIconArt.stethoscope,
     onHome: false,
     open: ZadScreens.showHealthContextScreen,
   ),
@@ -610,7 +610,7 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _knowZad,
     accent: ZadSectionAccent.green,
     group: ZadSectionGroup.zad,
-    art: ZadIconArt.sprout,
+    art: ZadIconArt.clapper,
     onHome: false,
     open: ZadScreens.showKnowZad,
   ),
@@ -699,6 +699,9 @@ ZadSection? sectionOfWorld(ZadWorld w) {
 /// A section's coloured picture: its own, else the one Home's tile draws.
 ZadIconArt? sectionArtOf(ZadSection s) => s.art ?? _sectionArt[s.id]?.$1;
 
+/// The colour of a section's tile: its world's, else its own.
+Color sectionColorOf(ZadSection s) => _sectionArt[s.id]?.$2?.color ?? s.accent;
+
 // بيتي is a tab of the bar, so its tile switches the tab instead of pushing a
 // second copy over it; عقل زاد opens over the shell.
 Future<void> _openInventoryTab(BuildContext context) async =>
@@ -733,6 +736,7 @@ const Map<String, (ZadIconArt, ZadWorld?)> _sectionArt =
       'inventory': (ZadIconArt.pantry, ZadWorld.inv),
       'shopping': (ZadIconArt.cart, ZadWorld.shop),
       'appointments': (ZadIconArt.calendar, ZadWorld.appt),
+      'prayer': (ZadIconArt.mosque, null),
       'places': (ZadIconArt.pin, ZadWorld.places),
       'family': (ZadIconArt.family, ZadWorld.family),
       'budget': (ZadIconArt.coin, ZadWorld.budget),
@@ -744,13 +748,13 @@ const Map<String, (ZadIconArt, ZadWorld?)> _sectionArt =
       'companion': (ZadIconArt.sprout, ZadWorld.comp),
       'assistant': (ZadIconArt.brain, ZadWorld.brain),
       'notifications': (ZadIconArt.bell, ZadWorld.notif),
-      'statement': (ZadIconArt.chart, ZadWorld.stmt),
+      'statement': (ZadIconArt.download, ZadWorld.stmt),
       'premium': (ZadIconArt.crown, ZadWorld.prem),
       'profile': (ZadIconArt.person, ZadWorld.profile),
       'prices': (ZadIconArt.tag, ZadWorld.prices),
       'offers': (ZadIconArt.gift, ZadWorld.offers),
-      'achievements': (ZadIconArt.star, ZadWorld.ach),
-      'games': (ZadIconArt.play, ZadWorld.games),
+      'achievements': (ZadIconArt.trophy, ZadWorld.ach),
+      'games': (ZadIconArt.gamepad, ZadWorld.games),
     };
 
 /// How many columns the grid has.
@@ -840,9 +844,9 @@ class _Rows extends StatelessWidget {
   }
 }
 
-/// One tile: a tinted rounded square with the icon, a badge on its corner,
-/// the name under it.
-class SectionTile extends ConsumerWidget {
+/// One tile: the picture on its colour, a badge on its corner, the name
+/// under it.
+class SectionTile extends StatelessWidget {
   /// Creates a tile.
   const new({required this.section, this.badge = 0, super.key});
 
@@ -853,13 +857,10 @@ class SectionTile extends ConsumerWidget {
   final int badge;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final art = sectionArtOf(section);
-    final tint = _sectionArt[section.id]?.$2?.color ?? section.accent;
     return ZadPressable(
       onPressed: () {
-        // Opened from here counts the same as from the drawer.
-        ref.read(touchedSectionsProvider.notifier).touch(section.id);
         unawaited(section.open(context));
       },
       semanticLabel: badge > 0
@@ -872,17 +873,12 @@ class SectionTile extends ConsumerWidget {
             Stack(
               clipBehavior: Clip.none,
               children: <Widget>[
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: tint.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(ZadRadii.card),
-                    border: Border.all(color: tint.withValues(alpha: 0.2)),
-                  ),
+                ZadWorldTile(
+                  color: sectionColorOf(section),
+                  size: 60,
                   child: art == null
-                      ? Icon(section.icon, size: 24, color: section.accent)
-                      : ZadArt.icon(art, size: 34),
+                      ? Icon(section.icon, size: 26, color: section.accent)
+                      : ZadArt.icon(art, size: 42),
                 ),
                 if (badge > 0)
                   PositionedDirectional(

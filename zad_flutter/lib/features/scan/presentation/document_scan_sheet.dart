@@ -35,12 +35,22 @@ import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
-/// Opens the document photo for [kind].
-Future<void> showDocumentScanSheet(BuildContext context, DocumentKind kind) {
-  ProviderScope.containerOf(
+/// Opens the camera at once for a document of [kind], over the sheet that
+/// reads it; with [image] it opens already reading that.
+Future<void> showDocumentScanSheet(
+  BuildContext context,
+  DocumentKind kind, {
+  Uint8List? image,
+}) {
+  final controller = ProviderScope.containerOf(
     context,
     listen: false,
-  ).read(documentScanControllerProvider.notifier).reset();
+  ).read(documentScanControllerProvider.notifier)..reset();
+  unawaited(
+    image == null
+        ? controller.scan(kind, ReceiptImageSource.camera)
+        : controller.scanImage(kind, image),
+  );
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -72,7 +82,7 @@ String scheduleText(
 }
 
 ZadIconArt _artFor(DocumentKind kind) => switch (kind) {
-  DocumentKind.prescription => ZadIconArt.pill,
+  DocumentKind.prescription => ZadIconArt.prescription,
   DocumentKind.timetable => ZadIconArt.school,
 };
 
@@ -330,7 +340,7 @@ class _PrescriptionReview extends ConsumerWidget {
       children: <Widget>[
         Center(
           child: ZadSheetHero(
-            art: ZadArt.icon(ZadIconArt.pill, size: 64),
+            art: ZadArt.icon(ZadIconArt.prescription, size: 64),
             title: context.l10n.docScanRxFound(p.medicines.length),
           ),
         ),

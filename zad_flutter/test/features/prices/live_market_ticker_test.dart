@@ -52,7 +52,7 @@ void main() {
       state: LiveFetchState.error,
     );
 
-    expect(find.text('تعذر جلب الأسعار الحية الآن — جرب تاني'), findsOneWidget);
+    expect(find.text('ماقدرتش أجيب الأسعار دلوقتي. جرّب تاني'), findsOneWidget);
     expect(find.textContaining('حليب'), findsNothing);
   });
 

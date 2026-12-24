@@ -17,7 +17,6 @@ import 'package:zad/shared/inventory/application/pantry_controller.dart'
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
-import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -130,11 +129,13 @@ void main() {
     lowStockThreshold: 0.5,
   );
 
-  testWidgets('one add button, at the top, nothing floating, no camera', (
+  testWidgets('camera, voice and add docked at the bottom, nothing floating', (
     tester,
   ) async {
     await pump(tester, <InventoryItem>[rice]);
-    expect(find.byType(ZadHeaderAction), findsOneWidget);
+    for (final id in <String>['page-camera', 'page-voice', 'page-add']) {
+      expect(find.byKey(ValueKey<String>(id)), findsOneWidget);
+    }
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.byIcon(Icons.document_scanner), findsNothing);
   });

@@ -21,13 +21,13 @@ void main() {
     // 1125 at three quarters of it.
     final c = _at(spent: 600, daysLeft: 16)!;
     expect((c.low, c.high), (40, 50));
-    expect(c.label, '40–50٪');
+    expect(c.label, '40–50%');
   });
 
   test('both ends rounding alike print one figure', () {
     final c = _at(spent: 100, daysLeft: 16)!;
     expect((c.low, c.high), (10, 10));
-    expect(c.label, '10٪');
+    expect(c.label, '10%');
   });
 
   test('nothing recorded is blind, not hidden', () {

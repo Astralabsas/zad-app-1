@@ -14,7 +14,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/budget_world.dart';
@@ -34,7 +33,6 @@ import 'package:zad/shared/subscriptions/application/subscriptions_controller.da
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
-import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -256,14 +254,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 900));
     // Add and camera are both part of the page; nothing floats.
     expect(find.byType(FloatingActionButton), findsNothing);
-    expect(find.byType(ZadHeaderAction), findsNWidgets(2));
-    await tester.tap(find.byIcon(ZadIcons.scan));
+    expect(find.byKey(const ValueKey<String>('page-add')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('page-camera')));
     expect(opened, CameraMode.receipt);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('360dp: فلوسي has no camera of its own; pushed, it keeps one', (
+  testWidgets('360dp: فلوسي has its camera at the thumb, as a tab or pushed', (
     tester,
   ) async {
     await _phone(tester);
@@ -283,18 +281,22 @@ void main() {
     const world = Scaffold(body: BudgetWorld(showBack: false));
     await tester.pumpWidget(_app(world, overrides));
     await tester.pump(const Duration(milliseconds: 900));
-    // As a tab the shell's bar holds the camera.
-    expect(find.byType(ZadHeaderAction), findsOneWidget);
-    expect(find.byIcon(ZadIcons.scan), findsNothing);
-    // The list runs to the bottom: no reserved strip over the bar.
-    expect(tester.getRect(find.byType(CustomScrollView)).bottom, 800);
+    Rect camera() => tester.getRect(
+      find.byKey(const ValueKey<String>('page-camera')),
+    );
+    expect(camera().bottom, inInclusiveRange(700, 800));
+    // The list ends where the buttons start.
+    expect(
+      tester.getRect(find.byType(CustomScrollView)).bottom,
+      lessThanOrEqualTo(camera().top),
+    );
 
     tester
         .state<NavigatorState>(find.byType(Navigator).first)
         .push<void>(MaterialPageRoute<void>(builder: (_) => world));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 900));
-    expect(find.byIcon(ZadIcons.scan), findsOneWidget);
+    expect(camera().bottom, inInclusiveRange(700, 800));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

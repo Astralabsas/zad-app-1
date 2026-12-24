@@ -28,6 +28,7 @@ import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/session/account_scope.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/world_tabs.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -428,7 +429,7 @@ void main() {
         addTearDown(c.dispose);
         await pump(tester, c, home: const HouseholdScreen(embedded: true));
         await tester.pump(const Duration(milliseconds: 600));
-        final chip = find.widgetWithText(ChoiceChip, 'الأجهزة');
+        final chip = find.widgetWithText(ZadWorldTab, 'الأجهزة');
         if (role == FamilyRole.child) {
           expect(chip, findsNothing);
           return;

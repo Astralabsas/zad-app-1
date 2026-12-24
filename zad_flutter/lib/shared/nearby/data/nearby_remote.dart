@@ -19,11 +19,13 @@ import 'package:zad/shared/nearby/domain/nearby.dart';
 /// Finds shops around a point.
 abstract interface class NearbyRemote {
   /// Shops of [kind] within [radius] metres of [at], which is already coarse.
-  /// Throws when neither source could be reached.
+  /// Throws when neither source could be reached. [waiting] says a person is
+  /// waiting for the answer, so the server may use its paid source.
   Future<List<NearbyStore>> stores({
     required GeoPoint at,
     required StoreKind kind,
     required int radius,
+    bool waiting = false,
   });
 }
 
@@ -57,10 +59,11 @@ class ServerThenOverpassRemote implements NearbyRemote {
     required GeoPoint at,
     required StoreKind kind,
     required int radius,
+    bool waiting = false,
   }) async {
     var serverFailed = false;
     try {
-      final fromServer = await _fromServer(at, kind, radius);
+      final fromServer = await _fromServer(at, kind, radius, waiting);
       if (fromServer.isNotEmpty) return fromServer;
     } on Object {
       serverFailed = true;
@@ -82,6 +85,7 @@ class ServerThenOverpassRemote implements NearbyRemote {
     GeoPoint at,
     StoreKind kind,
     int radius,
+    bool waiting,
   ) async {
     final data = await _server(<String, dynamic>{
       'action': 'nearby_pois',
@@ -90,6 +94,7 @@ class ServerThenOverpassRemote implements NearbyRemote {
         'lon': at.lon,
         'tag': kind.tag,
         'radius_meters': radius,
+        'waiting': waiting,
       },
     });
     if (data is! Map || data['stores'] is! List) return const <NearbyStore>[];

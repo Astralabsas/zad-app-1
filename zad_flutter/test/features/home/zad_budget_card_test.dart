@@ -22,6 +22,7 @@ void main() {
     VoidCallback? onPrimary,
     String secondaryLabel = 'تفاصيل',
     VoidCallback? onSecondary,
+    VoidCallback? onEdit,
     VoidCallback? onTap,
   }) {
     return MaterialApp(
@@ -47,6 +48,8 @@ void main() {
             onPrimary: onPrimary ?? () {},
             secondaryLabel: secondaryLabel,
             onSecondary: onSecondary ?? () {},
+            editLabel: 'عدّل',
+            onEdit: onEdit ?? () {},
             onTap: onTap,
           ),
         ),
@@ -94,6 +97,21 @@ void main() {
       expect(secondaryCount, equals(1));
     },
   );
+
+  testWidgets('the pencil edits, and does not open the details', (
+    tester,
+  ) async {
+    var edits = 0;
+    var opens = 0;
+    await tester.pumpWidget(
+      buildSubject(onEdit: () => edits++, onTap: () => opens++),
+    );
+    final pencil = find.byKey(const ValueKey<String>('budget-edit'));
+    expect(find.byTooltip('عدّل'), findsOneWidget);
+    expect(tester.getSize(pencil).shortestSide, greaterThanOrEqualTo(44));
+    await tester.tap(pencil);
+    expect((edits, opens), (1, 0));
+  });
 
   testWidgets('spentShare 1.7 is clamped to 1.0; -0.2 gives 0.0', (
     tester,

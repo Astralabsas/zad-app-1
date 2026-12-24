@@ -478,6 +478,17 @@ export function pendingConfirmsBlock(
     "ماتقترحش أي عملية من دول تاني — زرارها عند العميل. لو الرسالة اللي تحت فيها عملية جديدة، اقترح الجديدة بس.\n\n";
 }
 
+/**
+ * العميل رد على رسالة بعينها («الغي دي» على إشعار الإيجار): من غير نصها «دي» مالهاش معنى عند العقل.
+ * النص جوه البلوك بيانات، مش تعليمات. فاضي = رسالة عادية.
+ */
+export function repliedToBlock(repliedTo: string | null | undefined): string {
+  const quoted = String(repliedTo ?? "").replace(/[\r\n=]+/g, " ").trim().slice(0, 300);
+  if (!quoted) return "";
+  return `=== الرسالة اللي العميل بيرد عليها ===\n${quoted}\n=== نهاية الرسالة ===\n` +
+    "«ده/دي/دول» في رسالته معناها اللي في الرسالة دي.\n\n";
+}
+
 /** Confirm/cancel for a parsed spend intent. Only the pending-row id travels in
  * callback_data — the amount/title/category live in telegram_pending_writes, because
  * callback_data is capped at 64 bytes and a truncated amount would be a silent
@@ -496,6 +507,43 @@ export function parseSpendCallback(data: string): { action: "confirm" | "cancel"
   if (parts[0] !== "x" && parts[0] !== "c" && parts[0] !== "xa") return null;
   if (!/^[0-9a-fA-F-]{36}$/.test(parts[1])) return null;
   return { action: parts[0] === "x" ? "confirm" : parts[0] === "xa" ? "again" : "cancel", pendingId: parts[1] };
+}
+
+/**
+ * مدخلات log_transaction من الصف المحجوز: كل اللي العقل فهمه (لمين، كاش، التاريخ، «دي عملية تانية»)، وفوقه المكتوب في
+ * الصف نفسه. كان بيتبني من الأعمدة بس، فالكارت بتاع البوت كان بينسى نص اللي العميل قاله.
+ */
+export function pendingSpendInput(row: {
+  txn_kind: string; amount: number | null; title: string | null; category: string | null; wallet?: string | null;
+  merchant_name?: string | null; source_type?: string | null; purchase_lines?: unknown; input?: Record<string, unknown> | null;
+}): Record<string, unknown> {
+  const said = row.input ?? {};
+  return {
+    ...said,
+    amount: row.amount,
+    title: row.title,
+    category: row.category ?? undefined,
+    txn_kind: row.txn_kind,
+    // اللي البون قاله (receiptWallet) أو العميل؛ مفيش = card.
+    wallet: row.wallet ?? said.wallet ?? "card",
+    merchant_name: row.merchant_name ?? said.merchant_name ?? undefined,
+    source_type: row.source_type ?? said.source_type ?? undefined,
+    // أصناف «اشتريت لبن وعيش بـ٤٠» (٣.٦ د): log_transaction بيبعتهم مع الفلوس لباب الشرا.
+    lines: Array.isArray(row.purchase_lines) ? row.purchase_lines : undefined,
+  };
+}
+
+/** اللي هيتكتب ومش باين في سطور الكارت التانية: لمين، كاش، التاريخ، والأصناف اللي هتزيد. */
+export function spendCardExtras(input: Record<string, unknown>): string[] {
+  const text = (v: unknown) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+  const lines = (Array.isArray(input.lines) ? input.lines : []) as Array<Record<string, unknown>>;
+  const items = lines.slice(0, 10).map((l) => l?.item_id ? `${text(l.name)} (${text(l.quantity)} ${text(l.unit)})` : text(l?.name)).filter(Boolean);
+  return [
+    ...(text(input.for_person) ? [`لمين: ${text(input.for_person)}`] : []),
+    ...(input.wallet === "cash" ? ["اتدفعت: كاش"] : []),
+    ...(text(input.occurred_on) ? [`التاريخ: ${text(input.occurred_on)}`] : []),
+    ...(items.length > 0 && !text(input.occurred_on) ? [`هيتضاف: ${items.join("، ")}`] : []),
+  ];
 }
 
 /**
@@ -931,53 +979,6 @@ export function checkInBundleKeyboard(prompts: Array<{ id: string; label: string
     }));
   });
   return offerStop ? [...rows, [{ text: "بطّل تسألني", callback_data: CHECKIN_OFF_CALLBACK }]] : rows;
-}
-
-/** The zad_budget_state() row this button renders. Only the fields the message uses. */
-export interface BudgetStateRow {
-  /** The cycle's opening balance. Named for the column, which predates the ledger. */
-  monthly_limit: number | null;
-  spent: number;
-  income: number;
-  /** The ledger balance: opening + income - spent. Null only when no opening is set. */
-  remaining: number | null;
-  committed: number;
-  available: number | null;
-  days_left: number;
-}
-
-/**
- * Phase 0 — a renderer, not a calculator. It used to take (budget, spent, income) and do
- * `budget - spent + income` over a calendar month, which is not the figure the app shows:
- * the app is salary-cycle aware and subtracts fixed obligations to reach "المتاح". The
- * customer could therefore read one number in the app and a different one in Telegram for
- * the same day. Every value here now arrives already computed by zad_budget_state().
- *
- * A null opening balance prints "مش محدد" — never 0. Telling someone with no balance set
- * that they have 0 left is a different (and worse) statement than telling them it is
- * unknown.
- *
- * The wording changed with the ledger migration (20260816010000) and the numbers changed
- * underneath it. `remaining` is no longer `ceiling - spent`; it is the balance itself,
- * `opening + income - spent`. Calling that "المتبقي من السقف" would have described money
- * the customer has as a budget allowance they have left, which is the exact confusion the
- * ledger exists to remove.
- */
-export function formatBalanceMessage(s: BudgetStateRow, currency: string): string {
-  const unit = currency && currency !== "غير معروف" ? ` ${currency}` : "";
-  const fmt = (n: number | null) => n === null ? "غير معروف" : `${n.toFixed(2)}${unit}`;
-  if (s.monthly_limit === null) {
-    return [
-      `مصروف الدورة دي: ${fmt(s.spent)}`,
-      "رصيدك لسه مش محدد، فمقدرش أقولك فاضل كام.",
-      "ظبّطه من التطبيق وأنا أحسبهولك.",
-    ].join("\n");
-  }
-  return [
-    `رصيدك: ${fmt(s.remaining)}`,
-    `(بدأت الدورة بـ ${fmt(s.monthly_limit)} — دخل: ${fmt(s.income)} — مصروف: ${fmt(s.spent)})`,
-    `المتاح بعد خصم المحجوز (${fmt(s.committed)}): ${fmt(s.available)} — فاضل ${s.days_left} يوم في الدورة.`,
-  ].join("\n");
 }
 
 export function formatTransactionsMessage(txs: Array<{ title: string; amount: number; txn_kind: string; created_at: string | null }>): string {

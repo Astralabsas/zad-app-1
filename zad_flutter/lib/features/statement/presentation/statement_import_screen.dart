@@ -119,7 +119,7 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
     try {
       file = await FilePicker.pickFile();
     } on Object {
-      if (mounted) setState(() => _error = _unreadableFile);
+      if (mounted) setState(() => _error = context.l10n.stmtUnreadable);
       return;
     }
     if (file == null || !mounted) return;
@@ -127,14 +127,11 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
     try {
       bytes = await file.xFile.readAsBytes();
     } on Object {
-      if (mounted) setState(() => _error = _unreadableFile);
+      if (mounted) setState(() => _error = context.l10n.stmtUnreadable);
       return;
     }
     if (mounted) await _open(file.name, bytes);
   }
-
-  static const String _unreadableFile =
-      'تعذّرت قراءة الملف — ابعت ملف CSV أو PDF أو صورة للكشف';
 
   Future<void> _open(String name, Uint8List bytes) async {
     switch (statementFileKind(name)) {
@@ -143,7 +140,7 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
       case StatementFileKind.pdf || StatementFileKind.image:
         await _scan(name, bytes);
       case null:
-        setState(() => _error = _unreadableFile);
+        setState(() => _error = context.l10n.stmtUnreadable);
     }
   }
 
@@ -162,7 +159,7 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
         _step = 1;
       });
     } else {
-      setState(() => _error = _unreadableFile);
+      setState(() => _error = context.l10n.stmtUnreadable);
     }
   }
 
@@ -184,13 +181,11 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
     List<Duration>? delays,
   }) async {
     if (bytes.length > _maxScanBytes) {
-      setState(
-        () => _error =
-            'الملف أكبر من ١٠ ميجا — ابعت الكشف شهر شهر أو صوّر الصفحات',
-      );
+      setState(() => _error = context.l10n.stmtTooBig);
       return;
     }
     final userId = ref.read(signedInUserIdProvider)() ?? '';
+    final l10n = context.l10n;
     setState(() {
       _error = null;
       _reading = true;
@@ -217,16 +212,14 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
               customCategory: ref.read(merchantCategoriesProvider).categoryFor,
             );
       if (scanned == null) {
-        error =
-            'ما لقيتش حركات أقدر أقراها في الكشف ده — جرّب صورة أوضح أو '
-            'ملف PDF من تطبيق البنك';
+        error = l10n.stmtNothingFound;
       }
     } on Object catch (e) {
       final refusal = serverRefusal(e);
       outOfAttempts = refusal?.outOfAttempts ?? false;
-      error = refusal == null || !mounted
-          ? 'مقدرتش أوصل للسيرفر — اتأكد من النت وجرّب تاني'
-          : refusalMessage(context.l10n, refusal);
+      error = refusal == null
+          ? l10n.stmtOffline
+          : refusalMessage(l10n, refusal);
     }
     if (!mounted) return;
     setState(() {
@@ -322,9 +315,7 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
     if (!mounted) return;
     unawaited(HapticFeedback.mediumImpact());
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('تم استيراد $imported معاملة، تجاهل $skipped مكررة'),
-      ),
+      SnackBar(content: Text(context.l10n.stmtImported(imported, skipped))),
     );
     setState(() {
       _importing = false;
@@ -396,7 +387,7 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
                   onPressed: _checked.isNotEmpty && !_importing
                       ? () => unawaited(_import())
                       : null,
-                  child: Text('استيراد ${_checked.length} معاملة'),
+                  child: Text(context.l10n.stmtImportCount(_checked.length)),
                 ),
               )
             : null,

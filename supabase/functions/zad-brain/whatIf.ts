@@ -15,6 +15,8 @@ export interface ForwardLedger {
   horizon_days: number;
   opening_balance: number | string;
   daily_burn: number | string;
+  /** How many days the pace was measured on. Missing = the function before 20261233940000. */
+  pace_days?: number | string | null;
   cycle_end?: string | null;
   currency?: string | null;
   event_days?: Array<{ date: string; balance?: number | string; events?: LedgerEvent[] }>;

@@ -51,10 +51,11 @@ final travelReporterProvider = Provider<Future<void> Function(String country)>((
 /// Once a session: the network's country to the server. Nothing without a
 /// mobile network (the last trip stands), and a failure is only logged.
 final travelReportProvider = FutureProvider<void>((ref) async {
+  final report = ref.read(travelReporterProvider);
   final country = await ref.watch(networkCountryProvider.future);
   if (country == null) return;
   try {
-    await ref.read(travelReporterProvider)(country);
+    await report(country);
   } on Object catch (e) {
     debugPrint('[travel] not reported: $e');
   }
@@ -65,8 +66,8 @@ final travelReportProvider = FutureProvider<void>((ref) async {
 /// the coarse point street alerts save still does. Read after this session's
 /// network report, so it is never staler than that.
 final serverTravelCountryProvider = FutureProvider<String?>((ref) async {
-  await ref.watch(travelReportProvider.future);
   final client = ref.watch(supabaseClientProvider);
+  await ref.watch(travelReportProvider.future);
   final id = client.auth.currentUser?.id;
   if (id == null) return null;
   try {
@@ -89,8 +90,9 @@ final serverTravelCountryProvider = FutureProvider<String?>((ref) async {
 final bannerCountryProvider = FutureProvider<String?>((ref) async {
   final network = await ref.watch(networkCountryProvider.future);
   if (network != null) return network.toUpperCase();
+  if (!ref.mounted) return null;
   final trip = await ref.watch(serverTravelCountryProvider.future);
-  if (trip != null) return trip;
+  if (trip != null || !ref.mounted) return trip;
   return (await ref.watch(detectedCountryProvider.future))?.toUpperCase();
 });
 

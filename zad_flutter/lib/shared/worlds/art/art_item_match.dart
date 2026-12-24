@@ -53,7 +53,7 @@ const Map<ZadProductArt, List<String>> _words = <ZadProductArt, List<String>>{
   ZadProductArt.ball: <String>['كورة', 'كرة', 'ball'],
 };
 
-/// Category key (what `zad_inventory.category` stores) to a carton tint.
+/// Category key (what `zad_inventory.category` stores) to its colour.
 const Map<String, Color> _tints = <String, Color>{
   'البقالة': Color(0xFFF57C00),
   'الخضار': Color(0xFF43A047),
@@ -101,24 +101,18 @@ ZadProductArt? productArtFor(String itemName, {String? category}) {
   return null;
 }
 
-/// The carton tint for [category]; a neutral grey-green when unknown.
+/// The colour of [category]; a neutral grey-green when unknown.
 Color zadCategoryTint(String? category) =>
     _tints[category?.trim()] ?? const Color(0xFF9AA0A6);
 
-/// The drawing for an item: its product when a word matches, else the
-/// generic carton tinted by [category].
+/// The picture of an item: its product when a word matches, else a carton.
 Widget zadItemArt(
   String itemName, {
   required double size,
   String? category,
   String? semanticLabel,
-}) {
-  final art = productArtFor(itemName, category: category);
-  return art != null
-      ? ZadArt.product(art, size: size, semanticLabel: semanticLabel)
-      : ZadArt.box(
-          tint: zadCategoryTint(category),
-          size: size,
-          semanticLabel: semanticLabel,
-        );
-}
+}) => ZadArt.product(
+  productArtFor(itemName, category: category) ?? ZadProductArt.box,
+  size: size,
+  semanticLabel: semanticLabel,
+);

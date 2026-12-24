@@ -6,6 +6,7 @@ import type { ToolDeps } from "./execDeps.ts";
 import { qtyFromFraction } from "./readingFraction.ts";
 import { CONFIRM_REQUIRED_TOOLS } from "./validators.ts";
 import { recordAction } from "./audit.ts";
+import { recordCategoryLesson } from "./execTransactions.ts";
 import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { listWhatRanOut } from "./ranOut.ts";
@@ -113,9 +114,8 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
         previous: { quantity: before.quantity }, next: { id: before.id, quantity: set.after },
       });
       // خلص («خلص» في تليجرام) = على قايمة الشرا دلوقتي (ranOut.ts).
-      if (Number(set.after) <= 0 && set.after !== null && set.after !== undefined) {
-        await listWhatRanOut(sb, userId, scope, name, input, String(input.item_name), deps.addLinesThroughDoor);
-      }
+      const gone = Number(set.after) <= 0 && set.after !== null && set.after !== undefined;
+      const listed = gone ? await listWhatRanOut(sb, userId, scope, name, input, String(input.item_name), deps.addLinesThroughDoor) : null;
 
       // Task 18 Fault B: the quantity write alone left the item in stock_unknown forever, so
       // the brain re-asked about it daily and the answer taught the system nothing. Recording
@@ -136,11 +136,9 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
       const perDay = Number((obs as any)?.avg_daily_qty);
       ctx.observations.push({ item: input.item_name, qty: input.new_qty, samples, rateKnown });
       // النص ده بيطلع للعميل كإيصال (✅ في تليجرام) — كلام ليه، مش تعليمات للموديل.
-      if (rateKnown) return `اتعدلت الكمية، وبقى عندي معدل استهلاك مؤكد للصنف ده (${samples} قياسات)`;
-      if (Number.isFinite(perDay) && perDay > 0) {
-        return `اتعدلت الكمية، وبقى عندي تقدير تقريبي: حوالي ${Math.round(perDay * 10) / 10} في اليوم (بيتظبط مع كل مرة)`;
-      }
-      return `اتعدلت الكمية واتسجلت ملاحظة للتعلم (${samples} قياسات لحد الآن)`;
+      const rate = Math.round(perDay * 10) / 10;
+      return (gone ? `«${input.item_name}» خلص${listed ? "، واتحط في قايمة الشرا" : ""}` : `«${input.item_name}» بقى ${set.after ?? input.new_qty}`) +
+        (rate > 0 ? `. بتستهلكوا حوالي ${rate} في اليوم${rateKnown ? "" : " (تقدير)"}.` : ".");
     }
     case "set_transaction_category": {
       const { data: before } = await sb.from("zad_transactions").select("category,title,merchant_name").eq("id", input.transaction_id).eq("user_id", userId).maybeSingle();
@@ -156,12 +154,7 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
         tool: name, input, table: "zad_transactions", targetId: input.transaction_id,
         previous: { category: before.category }, next: { category: input.category },
       });
-      // ٣.١١: تصحيح الفئة من الشات بيبقى درس (zad_corrections). فشل التسجيل مايلغيش التصحيح.
-      const { error: lessonErr } = await sb.rpc("zad_record_correction", {
-        p_user: userId, p_kind: "category", p_subject: before.merchant_name || before.title,
-        p_wrong: before.category, p_right: input.category, p_source: "chat",
-      });
-      if (lessonErr) console.error("[corrections] record failed:", lessonErr.message);
+      await recordCategoryLesson(sb, userId, scope, before, input.category);
       return "اتصنفت المعاملة";
     }
     case "suggest_budget_change": {

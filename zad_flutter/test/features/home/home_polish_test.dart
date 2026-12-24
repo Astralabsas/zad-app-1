@@ -7,12 +7,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/budget/presentation/metrics_duo.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
-import 'package:zad/features/home/presentation/metrics_duo.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
@@ -137,19 +136,19 @@ void main() {
       await pump(
         tester,
         Locale(code),
-        HomeMetricsDuo(
+        BudgetMetricsDuo(
           spendable: 3000,
           daysLeft: 14,
           currency: 'EGP',
           payday: DateTime.utc(2026, 10, 16),
         ),
       );
-      final l10n = tester.element(find.byType(HomeMetricsDuo)).l10n;
+      final l10n = tester.element(find.byType(BudgetMetricsDuo)).l10n;
       expect(tester.takeException(), isNull);
       expectWhole(tester, l10n.metricsSafeDaily);
       expectWhole(tester, l10n.metricsToPayday);
       final cards = find.descendant(
-        of: find.byType(HomeMetricsDuo),
+        of: find.byType(BudgetMetricsDuo),
         matching: find.byType(AnimatedContainer),
       );
       expect(cards, findsNWidgets(2));
@@ -159,15 +158,15 @@ void main() {
       );
     });
 
-    testWidgets('$code: a quiet day is drawn, with the same words', (
+    testWidgets('$code: a quiet day is one line, with the same words', (
       tester,
     ) async {
       await pump(tester, Locale(code), const HomeTodayCard());
       final l10n = tester.element(find.byType(HomeTodayCard)).l10n;
       expect(tester.takeException(), isNull);
-      expect(find.byType(ZadHeroArt), findsOneWidget);
       expect(find.text(l10n.homeTodayEmpty), findsOneWidget);
       expect(find.text(l10n.homeTodayEmptyHint), findsOneWidget);
+      expect(tester.getSize(find.byType(HomeTodayCard)).height, lessThan(180));
     });
   }
 }

@@ -63,8 +63,7 @@ import 'zad_l10n_tr.dart';
 /// be consistent with the languages listed in the ZadL10n.supportedLocales
 /// property.
 abstract class ZadL10n {
-  ZadL10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  ZadL10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -84,20 +83,19 @@ abstract class ZadL10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('ar', 'SA'),
     Locale('en'),
-    Locale('tr'),
+    Locale('tr')
   ];
 
   /// Said once when Google Play holds a purchase made by another Zad account on this phone
@@ -148,23 +146,11 @@ abstract class ZadL10n {
   /// **'English'**
   String get languageEnglish;
 
-  /// Settings: shown under the language picker while the English translation is incomplete.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإنجليزي لسه بيتترجم — شاشات كتير هتفضل عربي لحد ما يخلص.'**
-  String get languageEnglishPreview;
-
   /// No description provided for @languageTurkish.
   ///
   /// In ar, this message translates to:
   /// **'Türkçe'**
   String get languageTurkish;
-
-  /// No description provided for @languageTurkishPreview.
-  ///
-  /// In ar, this message translates to:
-  /// **'التركي لسه جديد — شاشات كتير هتفضل عربي لحد ما يخلص.'**
-  String get languageTurkishPreview;
 
   /// Login: the line under the logo.
   ///
@@ -181,7 +167,7 @@ abstract class ZadL10n {
   /// No description provided for @authSignInSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل بريدك الإلكتروني وكلمة المرور'**
+  /// **'اكتب بريدك الإلكتروني وكلمة المرور'**
   String get authSignInSubtitle;
 
   /// Login: the email field's label.
@@ -217,13 +203,13 @@ abstract class ZadL10n {
   /// Followed by the sign-up link; keep the trailing space.
   ///
   /// In ar, this message translates to:
-  /// **'ليس لديك حساب؟ '**
+  /// **'معندكش حساب؟ '**
   String get authNoAccount;
 
   /// No description provided for @authSignUpNow.
   ///
   /// In ar, this message translates to:
-  /// **'سجل الآن'**
+  /// **'سجّل دلوقتي'**
   String get authSignUpNow;
 
   /// No description provided for @authResetTitle.
@@ -235,13 +221,13 @@ abstract class ZadL10n {
   /// No description provided for @authResetBody.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل بريدك الإلكتروني. سنرسل لك رابطاً لاستعادة كلمة المرور.'**
+  /// **'اكتب بريدك الإلكتروني، وهنبعتلك رابط ترجّع بيه كلمة المرور.'**
   String get authResetBody;
 
   /// No description provided for @authResetSent.
   ///
   /// In ar, this message translates to:
-  /// **'تم إرسال الرابط بنجاح!'**
+  /// **'الرابط اتبعت!'**
   String get authResetSent;
 
   /// No description provided for @authNewPasswordTitle.
@@ -313,7 +299,7 @@ abstract class ZadL10n {
   /// No description provided for @authSignUpSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل بياناتك للمتابعة'**
+  /// **'اكتب بياناتك عشان نكمّل'**
   String get authSignUpSubtitle;
 
   /// No description provided for @authName.
@@ -343,13 +329,13 @@ abstract class ZadL10n {
   /// No description provided for @authSignUpDone.
   ///
   /// In ar, this message translates to:
-  /// **'تم التسجيل بنجاح! جاري التوجيه...'**
+  /// **'حسابك اتعمل! ثانية وندخل...'**
   String get authSignUpDone;
 
   /// Followed by the sign-in link; keep the trailing space.
   ///
   /// In ar, this message translates to:
-  /// **'لديك حساب بالفعل؟ '**
+  /// **'عندك حساب؟ '**
   String get authHaveAccount;
 
   /// No description provided for @authSignOut.
@@ -601,13 +587,13 @@ abstract class ZadL10n {
   /// No description provided for @paywallHeadline.
   ///
   /// In ar, this message translates to:
-  /// **'اختر خطة زاد المناسبة لعائلتك'**
+  /// **'اختار باقة زاد اللي تناسب عيلتك'**
   String get paywallHeadline;
 
   /// No description provided for @paywallSubhead.
   ///
   /// In ar, this message translates to:
-  /// **'من غير إعلانات، برصيد محاولات أكبر، ومكان محجوز وقت الزحمة — والدفع عبر متجر Google Play الرسمي.'**
+  /// **'من غير إعلانات، ورصيد محاولات أكبر، ومكانك محجوز وقت الزحمة. والدفع من Google Play.'**
   String get paywallSubhead;
 
   /// No description provided for @paywallSafePayment.
@@ -619,7 +605,7 @@ abstract class ZadL10n {
   /// No description provided for @paywallBillingNote.
   ///
   /// In ar, this message translates to:
-  /// **'يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.'**
+  /// **'الدفع والتجديد من حسابك في Google Play، وتقدر تلغي في أي وقت من المتجر.'**
   String get paywallBillingNote;
 
   /// No description provided for @paywallStayFree.
@@ -706,12 +692,6 @@ abstract class ZadL10n {
   /// **'الرئيسية'**
   String get navHome;
 
-  /// No description provided for @navMoney.
-  ///
-  /// In ar, this message translates to:
-  /// **'فلوسي'**
-  String get navMoney;
-
   /// No description provided for @navHomeStock.
   ///
   /// In ar, this message translates to:
@@ -727,14 +707,8 @@ abstract class ZadL10n {
   /// No description provided for @navFamily.
   ///
   /// In ar, this message translates to:
-  /// **'العائلة'**
+  /// **'العيلة'**
   String get navFamily;
-
-  /// No description provided for @navMyFamily.
-  ///
-  /// In ar, this message translates to:
-  /// **'عيلتي'**
-  String get navMyFamily;
 
   /// No description provided for @navVoiceAssistant.
   ///
@@ -877,13 +851,13 @@ abstract class ZadL10n {
   /// No description provided for @drawerShopping.
   ///
   /// In ar, this message translates to:
-  /// **'قائمة التسوق'**
+  /// **'قايمة التسوق'**
   String get drawerShopping;
 
   /// No description provided for @drawerPharmacy.
   ///
   /// In ar, this message translates to:
-  /// **'صيدلية العائلة'**
+  /// **'صيدلية العيلة'**
   String get drawerPharmacy;
 
   /// No description provided for @drawerMaintenance.
@@ -901,7 +875,7 @@ abstract class ZadL10n {
   /// No description provided for @drawerNearby.
   ///
   /// In ar, this message translates to:
-  /// **'العروض والمحلات القريبة'**
+  /// **'المحلات القريبة'**
   String get drawerNearby;
 
   /// No description provided for @drawerTips.
@@ -939,12 +913,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الفلوس'**
   String get drawerGroupMoney;
-
-  /// No description provided for @drawerGroupHome.
-  ///
-  /// In ar, this message translates to:
-  /// **'البيت والعيلة'**
-  String get drawerGroupHome;
 
   /// No description provided for @drawerRoomHome.
   ///
@@ -988,12 +956,6 @@ abstract class ZadL10n {
   /// **'ضيف أول اشتراك'**
   String get subsAddFirst;
 
-  /// No description provided for @drawerAllFeatures.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل المزايا'**
-  String get drawerAllFeatures;
-
   /// No description provided for @placesOrbitHome.
   ///
   /// In ar, this message translates to:
@@ -1029,12 +991,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'رجّع الشبكة مكانها'**
   String get memoryGraphResetView;
-
-  /// No description provided for @drawerGroupMore.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكتر'**
-  String get drawerGroupMore;
 
   /// No description provided for @drawerKidsMode.
   ///
@@ -1225,7 +1181,7 @@ abstract class ZadL10n {
   /// No description provided for @glanceStockTitle.
   ///
   /// In ar, this message translates to:
-  /// **'صحة المخزون والنواقص'**
+  /// **'صحة المخزن والنواقص'**
   String get glanceStockTitle;
 
   /// No description provided for @glanceStockSubtitle.
@@ -1237,7 +1193,7 @@ abstract class ZadL10n {
   /// No description provided for @glanceOpenStock.
   ///
   /// In ar, this message translates to:
-  /// **'فتح المخزون ←'**
+  /// **'فتح المخزن ←'**
   String get glanceOpenStock;
 
   /// No description provided for @glanceStockHealth.
@@ -1333,7 +1289,7 @@ abstract class ZadL10n {
   /// No description provided for @glancePharmacyTitle.
   ///
   /// In ar, this message translates to:
-  /// **'صيدلية العائلة والجرعات'**
+  /// **'صيدلية العيلة والجرعات'**
   String get glancePharmacyTitle;
 
   /// No description provided for @glanceOpenPharmacy.
@@ -1411,7 +1367,7 @@ abstract class ZadL10n {
   /// No description provided for @glanceNextRenewal.
   ///
   /// In ar, this message translates to:
-  /// **'التجديد القادم: {title}'**
+  /// **'التجديد الجاي: {title}'**
   String glanceNextRenewal(String title);
 
   /// No description provided for @glanceInstalment.
@@ -1423,7 +1379,7 @@ abstract class ZadL10n {
   /// No description provided for @groceryWhatToAdd.
   ///
   /// In ar, this message translates to:
-  /// **'اشتريت من {shop} بـ {amount} — ضيف إيه للمخزون؟'**
+  /// **'اشتريت من {shop} بـ {amount} — ضيف إيه للمخزن؟'**
   String groceryWhatToAdd(String shop, String amount);
 
   /// No description provided for @groceryOtherItem.
@@ -1477,7 +1433,7 @@ abstract class ZadL10n {
   /// No description provided for @activationBalanceHint.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب المبلغ الموجود الآن ليحسب زاد السحب والإيداع بدقة'**
+  /// **'اكتب اللي معاك دلوقتي عشان زاد يحسب الداخل والخارج صح'**
   String get activationBalanceHint;
 
   /// No description provided for @activationBank.
@@ -1606,6 +1562,12 @@ abstract class ZadL10n {
   /// **'صور توضيحية من Unsplash، مش صورة المنتج نفسه'**
   String get sheinUnsplashCredit;
 
+  /// No description provided for @sheinPexelsCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور توضيحية من Pexels، مش صورة المنتج نفسه'**
+  String get sheinPexelsCredit;
+
   /// No description provided for @amazonLow.
   ///
   /// In ar, this message translates to:
@@ -1702,29 +1664,11 @@ abstract class ZadL10n {
   /// **'مسح مخزون'**
   String get homeScanPantry;
 
-  /// No description provided for @homeRecent.
-  ///
-  /// In ar, this message translates to:
-  /// **'أحدث المعاملات'**
-  String get homeRecent;
-
   /// No description provided for @commonSeeAll.
   ///
   /// In ar, this message translates to:
   /// **'عرض الكل'**
   String get commonSeeAll;
-
-  /// No description provided for @homeRecentEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'سيتم عرض المعاملات البنكية هنا'**
-  String get homeRecentEmpty;
-
-  /// No description provided for @homeAllTransactions.
-  ///
-  /// In ar, this message translates to:
-  /// **'السجل الكامل للمعاملات'**
-  String get homeAllTransactions;
 
   /// No description provided for @dayToday.
   ///
@@ -1743,30 +1687,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قبل {days} أيام'**
   String dayAgo(int days);
-
-  /// No description provided for @homeServerDown.
-  ///
-  /// In ar, this message translates to:
-  /// **'مقدرتش أوصل للسيرفر'**
-  String get homeServerDown;
-
-  /// No description provided for @homePreparing.
-  ///
-  /// In ar, this message translates to:
-  /// **'بنجهّز ميزانيتك'**
-  String get homePreparing;
-
-  /// No description provided for @homeServerDownHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'هنحاول تاني لوحدنا. تقدر تسحب الشاشة لتحت دلوقتي.'**
-  String get homeServerDownHint;
-
-  /// No description provided for @homePreparingHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ثانية واحدة وهتلاقي كل حاجة هنا.'**
-  String get homePreparingHint;
 
   /// No description provided for @checkInFinished.
   ///
@@ -1843,7 +1763,7 @@ abstract class ZadL10n {
   /// No description provided for @sectionPantry.
   ///
   /// In ar, this message translates to:
-  /// **'المخزون'**
+  /// **'المخزن'**
   String get sectionPantry;
 
   /// No description provided for @sectionBudget.
@@ -2023,7 +1943,7 @@ abstract class ZadL10n {
   /// No description provided for @chatWelcome.
   ///
   /// In ar, this message translates to:
-  /// **'أهلاً بيك! أنا زاد، مساعدك العائلي الذكي. أقدر أساعدك إزاي النهاردة؟\nاسألني عن الوصفات، أو راجع ثلاجتك، أو ضيف النواقص لقائمة التسوق!'**
+  /// **'أهلاً بيك! أنا زاد، مساعدك العائلي الذكي. أقدر أساعدك إزاي النهاردة؟\nاسألني عن الوصفات، أو راجع ثلاجتك، أو ضيف النواقص لقايمة التسوق!'**
   String get chatWelcome;
 
   /// No description provided for @chatBusy.
@@ -2167,7 +2087,7 @@ abstract class ZadL10n {
   /// No description provided for @chatChecking.
   ///
   /// In ar, this message translates to:
-  /// **'جاري التحقق…'**
+  /// **'بتأكد…'**
   String get chatChecking;
 
   /// No description provided for @refillBack.
@@ -2383,19 +2303,19 @@ abstract class ZadL10n {
   /// No description provided for @intPromptSpending.
   ///
   /// In ar, this message translates to:
-  /// **'حلل مصاريفي هذا الشهر'**
+  /// **'حلّل مصاريفي الشهر ده'**
   String get intPromptSpending;
 
   /// No description provided for @intPromptShopping.
   ///
   /// In ar, this message translates to:
-  /// **'ما الذي ينقصني للتسوق؟'**
+  /// **'إيه اللي ناقصني أشتريه؟'**
   String get intPromptShopping;
 
   /// No description provided for @intPromptSave.
   ///
   /// In ar, this message translates to:
-  /// **'كيف أوفر أكثر هذا الشهر؟'**
+  /// **'أوفّر أكتر إزاي الشهر ده؟'**
   String get intPromptSave;
 
   /// No description provided for @intPromptSubs.
@@ -2419,7 +2339,7 @@ abstract class ZadL10n {
   /// No description provided for @intChatClearBody.
   ///
   /// In ar, this message translates to:
-  /// **'هنمسح كل رسائل المحادثة مع عقل زاد. البيانات المالية والمخزون مش هتتأثر.'**
+  /// **'هنمسح كل رسائل المحادثة مع عقل زاد. البيانات المالية والمخزن مش هتتأثر.'**
   String get intChatClearBody;
 
   /// No description provided for @intChatEmpty.
@@ -2461,7 +2381,7 @@ abstract class ZadL10n {
   /// No description provided for @meshPantry.
   ///
   /// In ar, this message translates to:
-  /// **'وكيل المطبخ والمخزون متصل'**
+  /// **'وكيل المطبخ والمخزن متصل'**
   String get meshPantry;
 
   /// No description provided for @meshPharmacy.
@@ -2473,7 +2393,7 @@ abstract class ZadL10n {
   /// No description provided for @meshFamily.
   ///
   /// In ar, this message translates to:
-  /// **'وكيل العائلة متصل'**
+  /// **'وكيل العيلة متصل'**
   String get meshFamily;
 
   /// No description provided for @meshDefault.
@@ -2539,7 +2459,7 @@ abstract class ZadL10n {
   /// No description provided for @voiceSheetTooShort.
   ///
   /// In ar, this message translates to:
-  /// **'لم أسمع كلامًا واضحًا، حاول مرة أخرى'**
+  /// **'ماسمعتش كلام واضح، قول تاني'**
   String get voiceSheetTooShort;
 
   /// No description provided for @voiceSheetBrainDown.
@@ -2665,13 +2585,13 @@ abstract class ZadL10n {
   /// No description provided for @budgetThisMonth.
   ///
   /// In ar, this message translates to:
-  /// **'هذا الشهر'**
+  /// **'الشهر ده'**
   String get budgetThisMonth;
 
   /// No description provided for @budgetNoTransactions.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد معاملات بعد.'**
+  /// **'لسه مفيش معاملات.'**
   String get budgetNoTransactions;
 
   /// No description provided for @budgetNoTransactionsHint.
@@ -2719,13 +2639,13 @@ abstract class ZadL10n {
   /// No description provided for @financesSetCategory.
   ///
   /// In ar, this message translates to:
-  /// **'تحديد فئة'**
+  /// **'حدّد فئة'**
   String get financesSetCategory;
 
   /// No description provided for @financesNoCategories.
   ///
   /// In ar, this message translates to:
-  /// **'لسه ما حددتش ميزانية لأي فئة. اضغط \"تحديد فئة\" عشان زاد يتابعلك كل فئة لوحدها.'**
+  /// **'لسه ما حددتش ميزانية لأي فئة. اضغط «حدّد فئة» عشان زاد يتابعلك كل فئة لوحدها.'**
   String get financesNoCategories;
 
   /// No description provided for @financesAvailable.
@@ -2767,7 +2687,7 @@ abstract class ZadL10n {
   /// No description provided for @financesSetCategoryBudget.
   ///
   /// In ar, this message translates to:
-  /// **'تحديد ميزانية فئة'**
+  /// **'حدّد ميزانية فئة'**
   String get financesSetCategoryBudget;
 
   /// No description provided for @financesEditCategoryBudget.
@@ -2803,19 +2723,19 @@ abstract class ZadL10n {
   /// No description provided for @financesAnalysing.
   ///
   /// In ar, this message translates to:
-  /// **'جاري التحليل...'**
+  /// **'بحلّل...'**
   String get financesAnalysing;
 
   /// No description provided for @financesInsightEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'مفيش بيانات كافية لتحليل الفئة دي حالياً.'**
+  /// **'مفيش بيانات كفاية لتحليل الفئة دي دلوقتي.'**
   String get financesInsightEmpty;
 
   /// No description provided for @financesPredictedNext.
   ///
   /// In ar, this message translates to:
-  /// **'المتوقع الشهر القادم: {amount}'**
+  /// **'المتوقع الشهر الجاي: {amount}'**
   String financesPredictedNext(String amount);
 
   /// No description provided for @gateTitle.
@@ -2857,7 +2777,7 @@ abstract class ZadL10n {
   /// No description provided for @budgetOver.
   ///
   /// In ar, this message translates to:
-  /// **'تجاوزت الميزانية! حاول تقليل المصاريف'**
+  /// **'عدّيت الميزانية! حاول تقلل المصاريف'**
   String get budgetOver;
 
   /// No description provided for @budgetNear.
@@ -2875,7 +2795,7 @@ abstract class ZadL10n {
   /// No description provided for @budgetGreat.
   ///
   /// In ar, this message translates to:
-  /// **'رائع! أنت في المسار الصحيح. صرفت {pct}% فقط'**
+  /// **'ماشي كويس. صرفت {pct}% بس'**
   String budgetGreat(int pct);
 
   /// No description provided for @trendUp.
@@ -2995,7 +2915,7 @@ abstract class ZadL10n {
   /// No description provided for @txDeleteConfirm.
   ///
   /// In ar, this message translates to:
-  /// **'هل أنت متأكد من حذف معاملة \"{title}\"؟'**
+  /// **'متأكد إنك عايز تمسح معاملة «{title}»؟'**
   String txDeleteConfirm(String title);
 
   /// No description provided for @txDescription.
@@ -3349,13 +3269,13 @@ abstract class ZadL10n {
   /// No description provided for @subsNone.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد اشتراكات'**
+  /// **'مفيش اشتراكات'**
   String get subsNone;
 
   /// No description provided for @subsNoneInTab.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد عناصر في هذا التصنيف'**
+  /// **'مفيش حاجة هنا'**
   String get subsNoneInTab;
 
   /// No description provided for @subsActive.
@@ -3403,7 +3323,7 @@ abstract class ZadL10n {
   /// No description provided for @subsPaid.
   ///
   /// In ar, this message translates to:
-  /// **'تم تسجيل سداد {title} وترحيل الموعد للشهر القادم بنجاح'**
+  /// **'اتسجّل سداد {title}، والميعاد اتنقل للشهر الجاي'**
   String subsPaid(String title);
 
   /// No description provided for @subsFixed.
@@ -3415,7 +3335,7 @@ abstract class ZadL10n {
   /// No description provided for @subsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'الاشتراكات والفواتير'**
+  /// **'اشتراكات وفواتير وأقساط'**
   String get subsTitle;
 
   /// No description provided for @subsWorldNone.
@@ -3457,7 +3377,7 @@ abstract class ZadL10n {
   /// No description provided for @subsRenewsToday.
   ///
   /// In ar, this message translates to:
-  /// **'يُجدد اليوم'**
+  /// **'بيتجدد النهارده'**
   String get subsRenewsToday;
 
   /// No description provided for @subsExpiredAgo.
@@ -3481,7 +3401,7 @@ abstract class ZadL10n {
   /// No description provided for @subsPaidMark.
   ///
   /// In ar, this message translates to:
-  /// **'تم الدفع'**
+  /// **'اتدفع'**
   String get subsPaidMark;
 
   /// No description provided for @subsToggleAuto.
@@ -3595,7 +3515,7 @@ abstract class ZadL10n {
   /// No description provided for @commonPickDate.
   ///
   /// In ar, this message translates to:
-  /// **'اختر التاريخ'**
+  /// **'اختار التاريخ'**
   String get commonPickDate;
 
   /// No description provided for @subsCycle.
@@ -3709,7 +3629,7 @@ abstract class ZadL10n {
   /// No description provided for @oblNone.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد التزامات'**
+  /// **'مفيش التزامات'**
   String get oblNone;
 
   /// No description provided for @oblNoneHint.
@@ -3817,13 +3737,13 @@ abstract class ZadL10n {
   /// No description provided for @debtPickStrategy.
   ///
   /// In ar, this message translates to:
-  /// **'اختر استراتيجية السداد المناسبة لك'**
+  /// **'اختار طريقة السداد اللي تناسبك'**
   String get debtPickStrategy;
 
   /// No description provided for @debtNone.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد ديون مسجلة'**
+  /// **'مفيش ديون متسجلة'**
   String get debtNone;
 
   /// No description provided for @debtNoneHint.
@@ -3955,7 +3875,7 @@ abstract class ZadL10n {
   /// No description provided for @dealFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر البحث الآن — جرّب تحدّث تاني بعد شوية'**
+  /// **'البحث مانفعش دلوقتي. جرّب تاني بعد شوية'**
   String get dealFailed;
 
   /// No description provided for @dealFailedHint.
@@ -3967,7 +3887,7 @@ abstract class ZadL10n {
   /// No description provided for @dealNone.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد نتائج بحث محددة متوفرة حالياً'**
+  /// **'مفيش نتايج دلوقتي'**
   String get dealNone;
 
   /// No description provided for @dealRefresh.
@@ -4747,7 +4667,7 @@ abstract class ZadL10n {
   /// Intro card 1 title.
   ///
   /// In ar, this message translates to:
-  /// **'إدارة المخزون'**
+  /// **'إدارة المخزن'**
   String get introPantryTitle;
 
   /// Intro card 1 body.
@@ -4759,13 +4679,13 @@ abstract class ZadL10n {
   /// Intro card 2 title.
   ///
   /// In ar, this message translates to:
-  /// **'العائلة كلها'**
+  /// **'العيلة كلها'**
   String get introFamilyTitle;
 
   /// Intro card 2 body.
   ///
   /// In ar, this message translates to:
-  /// **'شارك الميزانية والمهام مع عائلتك'**
+  /// **'شارك الميزانية والمهام مع عيلتك'**
   String get introFamilyBody;
 
   /// Intro card 3 title.
@@ -4813,7 +4733,7 @@ abstract class ZadL10n {
   /// Intro: go to sign-up.
   ///
   /// In ar, this message translates to:
-  /// **'ليس لديك حساب؟ أنشئ حساباً جديداً'**
+  /// **'معندكش حساب؟ اعمل حساب جديد'**
   String get introSignUp;
 
   /// Intro: the logo, for TalkBack.
@@ -5341,7 +5261,7 @@ abstract class ZadL10n {
   /// No description provided for @chefDetailRetry.
   ///
   /// In ar, this message translates to:
-  /// **'إعادة المحاولة'**
+  /// **'جرّب تاني'**
   String get chefDetailRetry;
 
   /// No description provided for @chefDetailLoading.
@@ -5365,56 +5285,8 @@ abstract class ZadL10n {
   /// No description provided for @chefDetailFailed.
   ///
   /// In ar, this message translates to:
-  /// **'عذراً، حدث خطأ أثناء تحميل الوصفة'**
+  /// **'ماقدرتش أحمّل الوصفة'**
   String get chefDetailFailed;
-
-  /// No description provided for @chefHomeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'شيف زاد (اقتراحات ذكية)'**
-  String get chefHomeTitle;
-
-  /// No description provided for @chefHomeAllDepleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'مخزونك كله خلص — نزّل النواقص في التسوق وأنا أقترحلك أكل.'**
-  String get chefHomeAllDepleted;
-
-  /// No description provided for @chefHomePantryEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'ضيف أصناف لمخزونك عشان شيف زاد يقترح لك طبق اليوم.'**
-  String get chefHomePantryEmpty;
-
-  /// No description provided for @chefHomeComplete.
-  ///
-  /// In ar, this message translates to:
-  /// **'مكتملة من مخزونك'**
-  String get chefHomeComplete;
-
-  /// No description provided for @chefHomeMinutes.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} د'**
-  String chefHomeMinutes(int count);
-
-  /// No description provided for @chefHomeMissingList.
-  ///
-  /// In ar, this message translates to:
-  /// **'ناقصك: {items}'**
-  String chefHomeMissingList(String items);
-
-  /// No description provided for @chefHomeAddMissing.
-  ///
-  /// In ar, this message translates to:
-  /// **'ضيفهم لقائمة التسوق'**
-  String get chefHomeAddMissing;
-
-  /// No description provided for @chefHomeTapSteps.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط للخطوات'**
-  String get chefHomeTapSteps;
 
   /// No description provided for @homeDealsSeeAll.
   ///
@@ -5917,7 +5789,7 @@ abstract class ZadL10n {
   /// No description provided for @accountRestoreFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر استرجاع الحساب دلوقتي. افتح التطبيق تاني وجرّب.'**
+  /// **'ماقدرناش نرجّع الحساب دلوقتي. افتح التطبيق تاني وجرّب.'**
   String get accountRestoreFailed;
 
   /// No description provided for @settingsCompanionSection.
@@ -6031,7 +5903,7 @@ abstract class ZadL10n {
   /// No description provided for @homeWidgetPantry.
   ///
   /// In ar, this message translates to:
-  /// **'المخزون'**
+  /// **'المخزن'**
   String get homeWidgetPantry;
 
   /// No description provided for @homeWidgetPantryShort.
@@ -6129,18 +6001,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'عيلتي'**
   String get familyHeaderTitle;
-
-  /// No description provided for @shellLanguageShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'ع'**
-  String get shellLanguageShort;
-
-  /// No description provided for @chefHomeTapHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط وأنا أقترحلك طبق من اللي عندك في المخزون.'**
-  String get chefHomeTapHint;
 
   /// No description provided for @chefFullRecipe.
   ///
@@ -6340,12 +6200,6 @@ abstract class ZadL10n {
   /// **'جولة في زاد'**
   String get tourOpen;
 
-  /// No description provided for @homeTourButton.
-  ///
-  /// In ar, this message translates to:
-  /// **'جولة'**
-  String get homeTourButton;
-
   /// No description provided for @tourVideo.
   ///
   /// In ar, this message translates to:
@@ -6409,7 +6263,7 @@ abstract class ZadL10n {
   /// No description provided for @tourHomeTitle.
   ///
   /// In ar, this message translates to:
-  /// **'الرئيسية'**
+  /// **'النهارده'**
   String get tourHomeTitle;
 
   /// No description provided for @tourHomeBody.
@@ -6433,7 +6287,7 @@ abstract class ZadL10n {
   /// No description provided for @tourMoneyTitle.
   ///
   /// In ar, this message translates to:
-  /// **'فلوسي'**
+  /// **'الفلوس'**
   String get tourMoneyTitle;
 
   /// No description provided for @tourMoneyBody.
@@ -6469,7 +6323,7 @@ abstract class ZadL10n {
   /// No description provided for @tourHouseTitle.
   ///
   /// In ar, this message translates to:
-  /// **'بيتي'**
+  /// **'البيت'**
   String get tourHouseTitle;
 
   /// No description provided for @tourHouseBody.
@@ -6493,7 +6347,7 @@ abstract class ZadL10n {
   /// No description provided for @tourFamilyTitle.
   ///
   /// In ar, this message translates to:
-  /// **'عيلتي'**
+  /// **'العيلة'**
   String get tourFamilyTitle;
 
   /// No description provided for @tourFamilyBody.
@@ -6501,18 +6355,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أفراد العيلة والمصروف المشترك والمهام في مكان واحد.'**
   String get tourFamilyBody;
-
-  /// No description provided for @homeQuickRecipes.
-  ///
-  /// In ar, this message translates to:
-  /// **'نطبخ إيه؟'**
-  String get homeQuickRecipes;
-
-  /// No description provided for @homeQuickOffers.
-  ///
-  /// In ar, this message translates to:
-  /// **'عروض اليوم'**
-  String get homeQuickOffers;
 
   /// No description provided for @tourBellTitle.
   ///
@@ -6613,13 +6455,13 @@ abstract class ZadL10n {
   /// Live price strip: loading.
   ///
   /// In ar, this message translates to:
-  /// **'جاري جلب الأسعار...'**
+  /// **'بجيب الأسعار...'**
   String get tickerLoading;
 
   /// Live price strip: fetch failed, tap to retry.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر جلب الأسعار الحية الآن — جرب تاني'**
+  /// **'ماقدرتش أجيب الأسعار دلوقتي. جرّب تاني'**
   String get tickerError;
 
   /// Live price strip: nothing yet, tap to refresh.
@@ -6703,7 +6545,7 @@ abstract class ZadL10n {
   /// Notification center: empty title.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد إشعارات حالياً.'**
+  /// **'مفيش إشعارات دلوقتي.'**
   String get notifEmptyTitle;
 
   /// Notification center: empty guidance.
@@ -6841,7 +6683,7 @@ abstract class ZadL10n {
   /// Shopping: filter has no rows.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد عناصر بهذا التصنيف'**
+  /// **'مفيش حاجة في النوع ده'**
   String get shopFilterEmptyTitle;
 
   /// Shopping: filter empty guidance.
@@ -6889,7 +6731,7 @@ abstract class ZadL10n {
   /// Shopping budget header: over budget.
   ///
   /// In ar, this message translates to:
-  /// **'هذه القائمة تتجاوز الميزانية المتبقية!'**
+  /// **'القايمة دي أكبر من اللي فاضل في الميزانية!'**
   String get shopOverBudget;
 
   /// Household shopping list, over budget: this line can wait.
@@ -6949,7 +6791,7 @@ abstract class ZadL10n {
   /// Shopping: snackbar after ticking a line.
   ///
   /// In ar, this message translates to:
-  /// **'تم شراء {name}'**
+  /// **'اتشترى {name}'**
   String shopBoughtItem(String name);
 
   /// Shopping: confirm removing a family of lines.
@@ -7015,13 +6857,13 @@ abstract class ZadL10n {
   /// Pantry: empty title.
   ///
   /// In ar, this message translates to:
-  /// **'المخزون فارغ'**
+  /// **'المخزن فاضي'**
   String get pantryEmptyTitle;
 
   /// Pantry: empty guidance.
   ///
   /// In ar, this message translates to:
-  /// **'ابدأ بإضافة منتجات لتنظم مخزون منزلك'**
+  /// **'ضيف منتجات عشان زاد يتابع مخزن بيتك'**
   String get pantryEmptyBody;
 
   /// Pantry: scan button on the empty state.
@@ -7033,7 +6875,7 @@ abstract class ZadL10n {
   /// Pantry: search found nothing.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد نتائج'**
+  /// **'مفيش نتايج'**
   String get pantrySearchEmptyTitle;
 
   /// Pantry: search empty guidance.
@@ -7057,7 +6899,7 @@ abstract class ZadL10n {
   /// Pantry: scan FAB.
   ///
   /// In ar, this message translates to:
-  /// **'تصوير المخزون'**
+  /// **'تصوير المخزن'**
   String get pantryScanTooltip;
 
   /// Pantry: manual add FAB.
@@ -7069,7 +6911,7 @@ abstract class ZadL10n {
   /// Pantry: low-stock banner.
   ///
   /// In ar, this message translates to:
-  /// **'نواقص المخزون ({count})'**
+  /// **'نواقص المخزن ({count})'**
   String pantryLowBanner(int count);
 
   /// Pantry: low-stock banner suffix.
@@ -8311,7 +8153,7 @@ abstract class ZadL10n {
   /// A world's name, in the links strip and its own title.
   ///
   /// In ar, this message translates to:
-  /// **'المخزون'**
+  /// **'المخزن'**
   String get worldLabelInv;
 
   /// A world's name, in the links strip and its own title.
@@ -8329,7 +8171,7 @@ abstract class ZadL10n {
   /// A world's name, in the links strip and its own title.
   ///
   /// In ar, this message translates to:
-  /// **'فلوسي'**
+  /// **'الفلوس'**
   String get worldLabelBudget;
 
   /// A world's name, in the links strip and its own title.
@@ -8341,7 +8183,7 @@ abstract class ZadL10n {
   /// A world's name, in the links strip and its own title.
   ///
   /// In ar, this message translates to:
-  /// **'الاشتراكات'**
+  /// **'الالتزامات'**
   String get worldLabelSubs;
 
   /// A world's name, in the links strip and its own title.
@@ -8401,7 +8243,7 @@ abstract class ZadL10n {
   /// A world's name, in the links strip and its own title.
   ///
   /// In ar, this message translates to:
-  /// **'بريميوم'**
+  /// **'باقات زاد'**
   String get worldLabelPrem;
 
   /// A world's name, in the links strip and its own title.
@@ -8575,7 +8417,7 @@ abstract class ZadL10n {
   /// No description provided for @brainCardLogTitle.
   ///
   /// In ar, this message translates to:
-  /// **'سجل تعديلات زاد'**
+  /// **'اللي زاد عمله ليك'**
   String get brainCardLogTitle;
 
   /// No description provided for @brainCardLogBody.
@@ -9589,7 +9431,7 @@ abstract class ZadL10n {
   /// Empty state.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد أدوية مسجلة بعد'**
+  /// **'لسه مفيش أدوية متسجلة'**
   String get phEmptyTitle;
 
   /// Error guidance.
@@ -9655,7 +9497,7 @@ abstract class ZadL10n {
   /// Count label.
   ///
   /// In ar, this message translates to:
-  /// **'مخزون منخفض'**
+  /// **'قرب يخلص'**
   String get phCountLow;
 
   /// Banner.
@@ -9769,19 +9611,19 @@ abstract class ZadL10n {
   /// Snack bar.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح'**
+  /// **'العلبة مش واضحة. صوّرها من زاوية أوضح'**
   String get phScanUnclear;
 
   /// Snack bar.
   ///
   /// In ar, this message translates to:
-  /// **'تم استخراج بيانات الدواء بنجاح'**
+  /// **'بيانات الدوا اتقرت'**
   String get phScanOk;
 
   /// Progress.
   ///
   /// In ar, this message translates to:
-  /// **'جاري قراءة علبة الدواء بالذكاء الاصطناعي...'**
+  /// **'بقرا علبة الدوا...'**
   String get phScanReading;
 
   /// Button.
@@ -9961,7 +9803,7 @@ abstract class ZadL10n {
   /// Time picker help.
   ///
   /// In ar, this message translates to:
-  /// **'اختر ميعاد الجرعة'**
+  /// **'اختار ميعاد الجرعة'**
   String get phPickTime;
 
   /// Chip.
@@ -10045,7 +9887,7 @@ abstract class ZadL10n {
   /// Field.
   ///
   /// In ar, this message translates to:
-  /// **'لمين في العائلة'**
+  /// **'لمين في العيلة'**
   String get phForFamilyMember;
 
   /// Dropdown item.
@@ -10069,7 +9911,7 @@ abstract class ZadL10n {
   /// Dialog helper.
   ///
   /// In ar, this message translates to:
-  /// **'من غير الرقم ده مقدرش أحسب المخزون هيكفي كام يوم'**
+  /// **'من غير الرقم ده مقدرش أحسب المخزن هيكفي كام يوم'**
   String get phPerDoseHelp;
 
   /// Dialog.
@@ -10369,7 +10211,7 @@ abstract class ZadL10n {
   /// No description provided for @tasNoTreesTitle.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد أشجار بعد'**
+  /// **'لسه مفيش أشجار'**
   String get tasNoTreesTitle;
 
   /// No description provided for @tasNoTreesMsg.
@@ -10399,7 +10241,7 @@ abstract class ZadL10n {
   /// No description provided for @tasChallengesTagline.
   ///
   /// In ar, this message translates to:
-  /// **'تحدَ أفراد عائلتك في التسبيحة!'**
+  /// **'تحدَ أفراد عيلتك في التسبيحة!'**
   String get tasChallengesTagline;
 
   /// No description provided for @tasNewChallenge.
@@ -10411,7 +10253,7 @@ abstract class ZadL10n {
   /// No description provided for @tasNoChallengesTitle.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد تحديات حالياً'**
+  /// **'مفيش تحديات دلوقتي'**
   String get tasNoChallengesTitle;
 
   /// No description provided for @tasNoChallengesAdmin.
@@ -10681,7 +10523,7 @@ abstract class ZadL10n {
   /// Statement import: row error.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّرت قراءة التاريخ أو المبلغ في هذا الصف'**
+  /// **'ماقدرتش أقرا التاريخ أو المبلغ في الصف ده'**
   String get statementRowUnreadable;
 
   /// Statement import: row balance mismatch.
@@ -10897,7 +10739,7 @@ abstract class ZadL10n {
   /// Maintenance empty state title.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد أجهزة مسجلة بعد'**
+  /// **'لسه مفيش أجهزة متسجلة'**
   String get maintEmptyTitle;
 
   /// Maintenance empty state guidance.
@@ -10915,7 +10757,7 @@ abstract class ZadL10n {
   /// Maintenance: mark a task done.
   ///
   /// In ar, this message translates to:
-  /// **'تمت الصيانة اليوم'**
+  /// **'الصيانة اتعملت النهارده'**
   String get maintServicedToday;
 
   /// Tooltip of a delete button.
@@ -10975,7 +10817,7 @@ abstract class ZadL10n {
   /// Notifications / achievements world.
   ///
   /// In ar, this message translates to:
-  /// **'أنت على الطريق الصحيح!'**
+  /// **'إنت ماشي صح!'**
   String get achOnTrack;
 
   /// Notifications / achievements world.
@@ -11311,25 +11153,25 @@ abstract class ZadL10n {
   /// No description provided for @settingsGroupCompanion.
   ///
   /// In ar, this message translates to:
-  /// **'رفيق زاد'**
+  /// **'الرفيق والأصوات والصلاة'**
   String get settingsGroupCompanion;
 
   /// No description provided for @settingsGroupSounds.
   ///
   /// In ar, this message translates to:
-  /// **'الأصوات واللغة'**
+  /// **'اللي زاد بيقراه ويعرفه'**
   String get settingsGroupSounds;
 
   /// No description provided for @settingsGroupPrivacy.
   ///
   /// In ar, this message translates to:
-  /// **'الإعلانات والخصوصية'**
+  /// **'الخصوصية والإعلانات'**
   String get settingsGroupPrivacy;
 
   /// No description provided for @settingsGroupAccount.
   ///
   /// In ar, this message translates to:
-  /// **'الحساب'**
+  /// **'الشكل واللغة'**
   String get settingsGroupAccount;
 
   /// No description provided for @settingsVersion.
@@ -11395,7 +11237,7 @@ abstract class ZadL10n {
   /// No description provided for @worldLabelHome.
   ///
   /// In ar, this message translates to:
-  /// **'الرئيسية'**
+  /// **'النهارده'**
   String get worldLabelHome;
 
   /// No description provided for @homeGreetDawn.
@@ -11427,30 +11269,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ليلة هادية يا {name}'**
   String homeGreetNight(String name);
-
-  /// No description provided for @homeStateMoney.
-  ///
-  /// In ar, this message translates to:
-  /// **'متاح {amount} {currency} · {days}'**
-  String homeStateMoney(String amount, String currency, String days);
-
-  /// No description provided for @homeStateIdle.
-  ///
-  /// In ar, this message translates to:
-  /// **'بيتك كله قدامك'**
-  String get homeStateIdle;
-
-  /// No description provided for @homeWorldsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'عوالمك'**
-  String get homeWorldsTitle;
-
-  /// No description provided for @homeWorldsHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل جزء من بيتك في مكانه'**
-  String get homeWorldsHint;
 
   /// No description provided for @homeNowTitle.
   ///
@@ -11653,7 +11471,7 @@ abstract class ZadL10n {
   /// World text.
   ///
   /// In ar, this message translates to:
-  /// **'حدّث المخزن أو قائمة التسوق'**
+  /// **'حدّث المخزن أو قايمة التسوق'**
   String get compMissionHome;
 
   /// World text.
@@ -12187,13 +12005,13 @@ abstract class ZadL10n {
   /// No description provided for @familyWelcomeTitle.
   ///
   /// In ar, this message translates to:
-  /// **'أهلاً بك في عائلة زاد'**
+  /// **'أهلاً بيك في عيلة زاد'**
   String get familyWelcomeTitle;
 
   /// No description provided for @familyWelcomeBody.
   ///
   /// In ar, this message translates to:
-  /// **'يمكنك إنشاء عائلة جديدة لتكون أنت المدير، أو الانضمام لعائلة موجودة عبر كود الدعوة.'**
+  /// **'اعمل عيلة جديدة وتبقى إنت المدير، أو ادخل عيلة موجودة بكود الدعوة.'**
   String get familyWelcomeBody;
 
   /// No description provided for @familyCreateButton.
@@ -12205,7 +12023,7 @@ abstract class ZadL10n {
   /// No description provided for @familyJoinButton.
   ///
   /// In ar, this message translates to:
-  /// **'الانضمام للعائلة'**
+  /// **'الانضمام للعيلة'**
   String get familyJoinButton;
 
   /// No description provided for @familyAliasCardTitle.
@@ -12343,7 +12161,7 @@ abstract class ZadL10n {
   /// No description provided for @familyTabMembers.
   ///
   /// In ar, this message translates to:
-  /// **'الأعضاء'**
+  /// **'الأفراد'**
   String get familyTabMembers;
 
   /// No description provided for @familyTabGroceries.
@@ -12571,7 +12389,7 @@ abstract class ZadL10n {
   /// No description provided for @guardEventsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'صحة العقل'**
+  /// **'حاجات زاد رفض يكتبها'**
   String get guardEventsTitle;
 
   /// No description provided for @guardEventsEmptyTitle.
@@ -12619,7 +12437,7 @@ abstract class ZadL10n {
   /// No description provided for @settingsGuardEventsSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'اللي زاد رفض يكتبه، وأسباب الرفض'**
+  /// **'وليه رفضها'**
   String get settingsGuardEventsSubtitle;
 
   /// Settings row that opens the brain health screen: one line under its title.
@@ -13519,7 +13337,7 @@ abstract class ZadL10n {
   /// No description provided for @wsFamilyMembers.
   ///
   /// In ar, this message translates to:
-  /// **'أفراد العائلة'**
+  /// **'أفراد العيلة'**
   String get wsFamilyMembers;
 
   /// World status card.
@@ -13609,7 +13427,7 @@ abstract class ZadL10n {
   /// No description provided for @wsNumInventory.
   ///
   /// In ar, this message translates to:
-  /// **'أصناف في المخزون'**
+  /// **'أصناف في المخزن'**
   String get wsNumInventory;
 
   /// No description provided for @wsMemberDetails.
@@ -13855,7 +13673,7 @@ abstract class ZadL10n {
   /// No description provided for @sheinBarSub.
   ///
   /// In ar, this message translates to:
-  /// **'الرائج الآن وما يحتاجه بيتك'**
+  /// **'اللي بيتك محتاجه واللي على ذوقك'**
   String get sheinBarSub;
 
   /// No description provided for @sheinBarTrending.
@@ -13870,10 +13688,16 @@ abstract class ZadL10n {
   /// **'تحتاجه'**
   String get sheinBarNeeded;
 
+  /// No description provided for @sheinBarLiked.
+  ///
+  /// In ar, this message translates to:
+  /// **'على ذوقك'**
+  String get sheinBarLiked;
+
   /// No description provided for @sheinBarOpen.
   ///
   /// In ar, this message translates to:
-  /// **'عرض المنتج'**
+  /// **'شوف في شي إن'**
   String get sheinBarOpen;
 
   /// Home: the family strip title.
@@ -13881,18 +13705,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'العيلة دلوقتي'**
   String get homeFamilyStripTitle;
-
-  /// Home: critical shortages card title.
-  ///
-  /// In ar, this message translates to:
-  /// **'نواقص ضرورية'**
-  String get homeCriticalTitle;
-
-  /// Home: how many pantry items are out or expired.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =1{حاجة خلصت أو باظت في المخزن} =2{حاجتين خلصوا أو باظوا في المخزن} few{{count} حاجات خلصت أو باظت في المخزن} other{{count} حاجة خلصت أو باظت في المخزن}}'**
-  String homeCriticalPantry(int count);
 
   /// Home: how many medicines are out, running out or expired.
   ///
@@ -14977,7 +14789,7 @@ abstract class ZadL10n {
   /// Profile: role line.
   ///
   /// In ar, this message translates to:
-  /// **'مدير العائلة'**
+  /// **'مدير العيلة'**
   String get memberRoleAdmin;
 
   /// Profile: role line.
@@ -14995,7 +14807,7 @@ abstract class ZadL10n {
   /// Section tile: builds the administrator's PDF.
   ///
   /// In ar, this message translates to:
-  /// **'تقرير العائلة'**
+  /// **'تقرير العيلة'**
   String get familyReportTile;
 
   /// Add sheet: heading over the kind picker.
@@ -15343,7 +15155,7 @@ abstract class ZadL10n {
   /// No description provided for @profileUpcomingTitle.
   ///
   /// In ar, this message translates to:
-  /// **'المهام القادمة ({count})'**
+  /// **'المهام الجاية ({count})'**
   String profileUpcomingTitle(String count);
 
   /// No description provided for @profileDoneEmpty.
@@ -15457,7 +15269,7 @@ abstract class ZadL10n {
   /// No description provided for @profileReportAction.
   ///
   /// In ar, this message translates to:
-  /// **'تقرير العائلة PDF'**
+  /// **'تقرير العيلة PDF'**
   String get profileReportAction;
 
   /// No description provided for @profileRetry.
@@ -15938,12 +15750,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم'**
-  String balanceCardSemantics(
-    String balance,
-    String free,
-    String currency,
-    int days,
-  );
+  String balanceCardSemantics(String balance, String free, String currency, int days);
 
   /// No description provided for @stockSignalsCardTitle.
   ///
@@ -15954,7 +15761,7 @@ abstract class ZadL10n {
   /// No description provided for @trackRecordCardTitle.
   ///
   /// In ar, this message translates to:
-  /// **'سجل زاد'**
+  /// **'زاد صح كام مرة'**
   String get trackRecordCardTitle;
 
   /// No description provided for @trackRecordCardBody.
@@ -15972,7 +15779,7 @@ abstract class ZadL10n {
   /// No description provided for @trackRecordTitle.
   ///
   /// In ar, this message translates to:
-  /// **'سجل زاد'**
+  /// **'زاد صح كام مرة'**
   String get trackRecordTitle;
 
   /// No description provided for @trackRecordState.
@@ -16339,12 +16146,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'{item}: +{pct}% ({before} ← {recent})'**
-  String stockSignalsPriceLine(
-    String item,
-    int pct,
-    String before,
-    String recent,
-  );
+  String stockSignalsPriceLine(String item, int pct, String before, String recent);
 
   /// No description provided for @stockSignalsPriceSource.
   ///
@@ -17795,13 +17597,13 @@ abstract class ZadL10n {
   /// No description provided for @familyReportPantry.
   ///
   /// In ar, this message translates to:
-  /// **'نواقص المخزون: بتوصلك في الإشعارات'**
+  /// **'نواقص المخزن: بتوصلك في الإشعارات'**
   String get familyReportPantry;
 
   /// No description provided for @familySharePantry.
   ///
   /// In ar, this message translates to:
-  /// **'المخزون'**
+  /// **'المخزن'**
   String get familySharePantry;
 
   /// No description provided for @familyShareAskPantry.
@@ -18001,12 +17803,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{source} · {date}'**
   String traitCardFrom(String source, String date);
-
-  /// No description provided for @navMenu.
-  ///
-  /// In ar, this message translates to:
-  /// **'القائمة'**
-  String get navMenu;
 
   /// No description provided for @supportAgentLine.
   ///
@@ -18679,12 +18475,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ولي أمرك هو اللي يشغّل المتابعة ويظبطها.'**
   String get glGuardianOnly;
-
-  /// E50: First choose your meter's unit (mg/dL or mmol/L) in settings.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختار وحدة جهازك (mg/dL أو mmol/L) من الإعدادات الأول.'**
-  String get glChooseUnit;
 
   /// E50: The danger alert is not working. Enter the low and high limits your doctor gave
   ///
@@ -22169,7 +21959,7 @@ abstract class ZadL10n {
   /// No description provided for @popularStoresEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد متاجر مسجّلة لبلدك حتى الآن.'**
+  /// **'لسه مفيش متاجر متسجلة لبلدك.'**
   String get popularStoresEmpty;
 
   /// No description provided for @popularStoresOpen.
@@ -22346,18 +22136,6 @@ abstract class ZadL10n {
   /// **'اسأل زاد'**
   String get navFourAskZad;
 
-  /// No description provided for @settingsNewNavTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشكل الجديد'**
-  String get settingsNewNavTitle;
-
-  /// No description provided for @settingsNewNavBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم في أي وقت.'**
-  String get settingsNewNavBody;
-
   /// No description provided for @fdlSosTitle.
   ///
   /// In ar, this message translates to:
@@ -22367,7 +22145,7 @@ abstract class ZadL10n {
   /// No description provided for @fdlSosBody.
   ///
   /// In ar, this message translates to:
-  /// **'هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟'**
+  /// **'هيتبعت تنبيه فوري لكل أفراد العيلة إنك محتاج مساعدة. متأكد؟'**
   String get fdlSosBody;
 
   /// No description provided for @fdlSosSend.
@@ -22673,7 +22451,7 @@ abstract class ZadL10n {
   /// No description provided for @prfFamilyTitle.
   ///
   /// In ar, this message translates to:
-  /// **'إدارة العائلة'**
+  /// **'إدارة العيلة'**
   String get prfFamilyTitle;
 
   /// No description provided for @prfFamilySubtitle.
@@ -22769,19 +22547,19 @@ abstract class ZadL10n {
   /// No description provided for @prfDeleteFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.'**
+  /// **'ماقدرناش نمسح الحساب. اتأكد من النت وجرّب تاني.'**
   String get prfDeleteFailed;
 
   /// No description provided for @prfSaved.
   ///
   /// In ar, this message translates to:
-  /// **'تم حفظ التغييرات'**
+  /// **'التغييرات اتحفظت'**
   String get prfSaved;
 
   /// No description provided for @prfSaveFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى'**
+  /// **'التغييرات مااتحفظتش. اتأكد من النت وجرّب تاني'**
   String get prfSaveFailed;
 
   /// No description provided for @prfEditNameTitle.
@@ -22913,25 +22691,25 @@ abstract class ZadL10n {
   /// No description provided for @psNoFamily.
   ///
   /// In ar, this message translates to:
-  /// **'أنت لست منضماً لأي عائلة حالياً.'**
+  /// **'إنت لسه مش في عيلة.'**
   String get psNoFamily;
 
   /// No description provided for @psFamilyInviteCode.
   ///
   /// In ar, this message translates to:
-  /// **'كود دعوة العائلة'**
+  /// **'كود دعوة العيلة'**
   String get psFamilyInviteCode;
 
   /// No description provided for @psKickFailed.
   ///
   /// In ar, this message translates to:
-  /// **'فشل طرد العضو، يرجى المحاولة لاحقاً.'**
+  /// **'ماقدرناش نشيل الفرد ده. جرّب بعد شوية.'**
   String get psKickFailed;
 
   /// No description provided for @psRoleFailed.
   ///
   /// In ar, this message translates to:
-  /// **'فشل تغيير الصلاحية، يرجى المحاولة لاحقاً.'**
+  /// **'الصلاحية مااتغيرتش. جرّب بعد شوية.'**
   String get psRoleFailed;
 
   /// No description provided for @psPromoteAdmin.
@@ -23087,7 +22865,7 @@ abstract class ZadL10n {
   /// No description provided for @psNotConnectedYet.
   ///
   /// In ar, this message translates to:
-  /// **'الخدمة لم تتصل بعد، حتى لو كانت الصلاحية مفعلة'**
+  /// **'الخدمة لسه مااتصلتش، حتى لو الصلاحية متفعلة'**
   String get psNotConnectedYet;
 
   /// No description provided for @psLastSeen.
@@ -23099,7 +22877,7 @@ abstract class ZadL10n {
   /// No description provided for @psNoneSeen.
   ///
   /// In ar, this message translates to:
-  /// **'لم يصل أي إشعار للخدمة بعد'**
+  /// **'لسه مفيش أي إشعار وصل للخدمة'**
   String get psNoneSeen;
 
   /// No description provided for @psLastParsed.
@@ -23153,13 +22931,25 @@ abstract class ZadL10n {
   /// No description provided for @psVoiceDesc.
   ///
   /// In ar, this message translates to:
-  /// **'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح، ولما يكون مقفول الإشعار بيبقى عليه «اسمع زاد».'**
+  /// **'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح. وعلى أندرويد، صوت الموبايل بيقول معاد الدوا حتى لو التطبيق مقفول، برّه ساعات نومك.'**
   String get psVoiceDesc;
+
+  /// No description provided for @psSayMedicineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انطق اسم الدوا'**
+  String get psSayMedicineTitle;
+
+  /// No description provided for @psSayMedicineDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الجرعة الموبايل يقول اسم الدوا بصوت عالي. وهو مقفول بيقول «معاد الدوا» بس.'**
+  String get psSayMedicineDesc;
 
   /// No description provided for @psLowStockTitle.
   ///
   /// In ar, this message translates to:
-  /// **'تنبيهات نقص المخزون'**
+  /// **'تنبيهات نقص المخزن'**
   String get psLowStockTitle;
 
   /// No description provided for @psLowStockDesc.
@@ -23873,7 +23663,7 @@ abstract class ZadL10n {
   /// No description provided for @camScanInventory.
   ///
   /// In ar, this message translates to:
-  /// **'مسح المخزون'**
+  /// **'مسح المخزن'**
   String get camScanInventory;
 
   /// No description provided for @camScanReceipt.
@@ -23903,7 +23693,7 @@ abstract class ZadL10n {
   /// No description provided for @camAnalyzingImage.
   ///
   /// In ar, this message translates to:
-  /// **'جاري تحليل الصورة بالذكاء الاصطناعي...'**
+  /// **'بقرا الصورة...'**
   String get camAnalyzingImage;
 
   /// No description provided for @camPermBlocked.
@@ -23915,13 +23705,13 @@ abstract class ZadL10n {
   /// No description provided for @camPermNeeded.
   ///
   /// In ar, this message translates to:
-  /// **'نحتاج صلاحية الكاميرا للمسح. يمكنك الإضافة يدوياً'**
+  /// **'محتاجين إذن الكاميرا عشان نصوّر. وتقدر تضيف بإيدك'**
   String get camPermNeeded;
 
   /// No description provided for @camOpenFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر فتح الكاميرا. ثبّت تطبيق كاميرا أو استخدم الإدخال اليدوي'**
+  /// **'الكاميرا مافتحتش. نزّل تطبيق كاميرا أو ضيف بإيدك'**
   String get camOpenFailed;
 
   /// No description provided for @camAnalyzeError.
@@ -23933,55 +23723,55 @@ abstract class ZadL10n {
   /// No description provided for @camRecognized.
   ///
   /// In ar, this message translates to:
-  /// **'تم التعرف على: {name}'**
+  /// **'عرفت: {name}'**
   String camRecognized(String name);
 
   /// No description provided for @camMedUnclear.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح'**
+  /// **'العلبة مش واضحة. صوّرها من زاوية أوضح'**
   String get camMedUnclear;
 
   /// No description provided for @camItemsExtracted.
   ///
   /// In ar, this message translates to:
-  /// **'تم استخراج {n} منتج! راجعها وأكّد'**
+  /// **'لقيت {n} منتج! راجعهم وأكّد'**
   String camItemsExtracted(int n);
 
   /// No description provided for @camNoItems.
   ///
   /// In ar, this message translates to:
-  /// **'لم يتعرف AI على منتجات واضحة. جرب تصوير أقرب أو بإضاءة أفضل، أو أضفها يدوياً'**
+  /// **'ماعرفتش المنتجات. صوّر من قريب أو في نور أحسن، أو ضيفها بإيدك'**
   String get camNoItems;
 
   /// No description provided for @camReceiptExtracted.
   ///
   /// In ar, this message translates to:
-  /// **'تم استخراج فاتورة {store}! راجعها وأكّد'**
+  /// **'فاتورة {store} اتقرت! راجعها وأكّد'**
   String camReceiptExtracted(String store);
 
   /// No description provided for @camReceiptUnreadable.
   ///
   /// In ar, this message translates to:
-  /// **'لم نتمكن من قراءة الفاتورة، يرجى المحاولة بصورة أوضح'**
+  /// **'ماقدرتش أقرا الفاتورة. جرّب صورة أوضح'**
   String get camReceiptUnreadable;
 
   /// No description provided for @camAddCancelled.
   ///
   /// In ar, this message translates to:
-  /// **'تم إلغاء الإضافة'**
+  /// **'الإضافة اتلغت'**
   String get camAddCancelled;
 
   /// No description provided for @camInjecting.
   ///
   /// In ar, this message translates to:
-  /// **'جاري حقن {n} منتجات في المخزون...'**
+  /// **'بضيف {n} منتجات للمخزن...'**
   String camInjecting(int n);
 
   /// No description provided for @camInjected.
   ///
   /// In ar, this message translates to:
-  /// **'تم الحقن: {summary}'**
+  /// **'اتضاف: {summary}'**
   String camInjected(String summary);
 
   /// No description provided for @camReceiptErrTitle.
@@ -23993,19 +23783,19 @@ abstract class ZadL10n {
   /// No description provided for @camReceiptCancelled.
   ///
   /// In ar, this message translates to:
-  /// **'تم إلغاء الفاتورة'**
+  /// **'الفاتورة اتلغت'**
   String get camReceiptCancelled;
 
   /// No description provided for @camSavedPharmacy.
   ///
   /// In ar, this message translates to:
-  /// **'تم تسجيل فاتورة {store} ({total}) في الصيدلية!'**
+  /// **'فاتورة {store} ({total}) اتسجلت في الصيدلية!'**
   String camSavedPharmacy(String store, String total);
 
   /// No description provided for @camSavedHousehold.
   ///
   /// In ar, this message translates to:
-  /// **'تم تسجيل فاتورة {store} ({total}) وتحديث المخزون!'**
+  /// **'فاتورة {store} ({total}) اتسجلت والمخزن اتحدّث!'**
   String camSavedHousehold(String store, String total);
 
   /// No description provided for @camReceiptSummary.
@@ -24017,7 +23807,7 @@ abstract class ZadL10n {
   /// No description provided for @camSavedWithTotal.
   ///
   /// In ar, this message translates to:
-  /// **'تم تسجيل فاتورة {store} بقيمة {total} والمنتجات في المخزون!'**
+  /// **'فاتورة {store} اتسجلت بـ{total} والمنتجات في المخزن!'**
   String camSavedWithTotal(String store, String total);
 
   /// No description provided for @camReceiptSummaryTotal.
@@ -24041,7 +23831,7 @@ abstract class ZadL10n {
   /// No description provided for @camPromptCapture.
   ///
   /// In ar, this message translates to:
-  /// **'التقط صورة للمخزون أو الفاتورة'**
+  /// **'صوّر المخزن أو الفاتورة'**
   String get camPromptCapture;
 
   /// No description provided for @camPromptAi.
@@ -24059,19 +23849,19 @@ abstract class ZadL10n {
   /// No description provided for @camConfirmInventory.
   ///
   /// In ar, this message translates to:
-  /// **'تأكيد المخزون المستخرج'**
+  /// **'راجع وأكّد'**
   String get camConfirmInventory;
 
   /// No description provided for @camExtractedList.
   ///
   /// In ar, this message translates to:
-  /// **'تم استخراج المنتجات التالية. يمكنك مراجعتها قبل الحفظ:'**
+  /// **'دي المنتجات اللي لقيتها. راجعها قبل الحفظ:'**
   String get camExtractedList;
 
   /// No description provided for @camInject.
   ///
   /// In ar, this message translates to:
-  /// **'حقن في المخزون'**
+  /// **'ضيف للمخزن'**
   String get camInject;
 
   /// No description provided for @camSaveToPharmacy.
@@ -24095,7 +23885,7 @@ abstract class ZadL10n {
   /// No description provided for @camReviewItems.
   ///
   /// In ar, this message translates to:
-  /// **'راجع المنتجات قبل التسجيل في المصروفات والمخزون:'**
+  /// **'راجع المنتجات قبل التسجيل في المصروفات والمخزن:'**
   String get camReviewItems;
 
   /// No description provided for @camReceiptTypeHint.
@@ -24239,7 +24029,7 @@ abstract class ZadL10n {
   /// Hint under the zone picker: the phone's own zone name
   ///
   /// In ar, this message translates to:
-  /// **'توقيت جهازك الآن: {device}'**
+  /// **'توقيت جهازك دلوقتي: {device}'**
   String settingsTimeZoneDeviceNow(String device);
 
   /// No description provided for @emergencyCardTitle.
@@ -24425,13 +24215,13 @@ abstract class ZadL10n {
   /// No description provided for @ftbNoChores.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد مهام'**
+  /// **'مفيش مهام'**
   String get ftbNoChores;
 
   /// No description provided for @ftbNoChoresBody.
   ///
   /// In ar, this message translates to:
-  /// **'ضيف مهمة عشان أفراد العائلة يشاركوا فيها'**
+  /// **'ضيف مهمة عشان أفراد العيلة يشاركوا فيها'**
   String get ftbNoChoresBody;
 
   /// No description provided for @ftbMembersHint.
@@ -24443,19 +24233,19 @@ abstract class ZadL10n {
   /// No description provided for @ftbDeleteFamilyButton.
   ///
   /// In ar, this message translates to:
-  /// **'حذف العائلة وإعادة الإنشاء'**
+  /// **'حذف العيلة وإعادة الإنشاء'**
   String get ftbDeleteFamilyButton;
 
   /// No description provided for @ftbLeaveFamilyButton.
   ///
   /// In ar, this message translates to:
-  /// **'مغادرة العائلة'**
+  /// **'مغادرة العيلة'**
   String get ftbLeaveFamilyButton;
 
   /// No description provided for @ftbDeleteFamilyTitle.
   ///
   /// In ar, this message translates to:
-  /// **'حذف العائلة نهائياً'**
+  /// **'حذف العيلة نهائياً'**
   String get ftbDeleteFamilyTitle;
 
   /// No description provided for @ftbLeaveFamilyTitle.
@@ -24467,13 +24257,13 @@ abstract class ZadL10n {
   /// No description provided for @ftbDeleteFamilyBody.
   ///
   /// In ar, this message translates to:
-  /// **'إنت آخر فرد في العائلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تنشئ عائلة جديدة بعد كده.'**
+  /// **'إنت آخر فرد في العيلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تعمل عيلة جديدة بعد كده.'**
   String get ftbDeleteFamilyBody;
 
   /// No description provided for @ftbLeaveFamilyBody.
   ///
   /// In ar, this message translates to:
-  /// **'هتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العائلة؟'**
+  /// **'هتفقد الوصول لشات العيلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العيلة؟'**
   String get ftbLeaveFamilyBody;
 
   /// No description provided for @ftbDeleteConfirm.
@@ -24899,7 +24689,7 @@ abstract class ZadL10n {
   /// No description provided for @intPromptForecast.
   ///
   /// In ar, this message translates to:
-  /// **'توقع مصاريف الشهر القادم'**
+  /// **'توقّع مصاريف الشهر الجاي'**
   String get intPromptForecast;
 
   /// No description provided for @intPromptMeal.
@@ -24929,7 +24719,7 @@ abstract class ZadL10n {
   /// No description provided for @intHeroTyping.
   ///
   /// In ar, this message translates to:
-  /// **'زاد يحلل بياناتك الآن'**
+  /// **'زاد بيحلل بياناتك دلوقتي'**
   String get intHeroTyping;
 
   /// No description provided for @intHeroReady.
@@ -24965,13 +24755,13 @@ abstract class ZadL10n {
   /// No description provided for @intExpensesLogged.
   ///
   /// In ar, this message translates to:
-  /// **'تم تسجيل {count} من 3 مصاريف'**
+  /// **'سجّلت {count} من 3 مصاريف'**
   String intExpensesLogged(int count);
 
   /// No description provided for @intTalkNow.
   ///
   /// In ar, this message translates to:
-  /// **'تحدث مع زاد الآن'**
+  /// **'كلّم زاد دلوقتي'**
   String get intTalkNow;
 
   /// No description provided for @intReportTitle.
@@ -24995,13 +24785,13 @@ abstract class ZadL10n {
   /// No description provided for @intSaveFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى'**
+  /// **'التغييرات مااتحفظتش. اتأكد من النت وجرّب تاني'**
   String get intSaveFailed;
 
   /// No description provided for @intRetry.
   ///
   /// In ar, this message translates to:
-  /// **'إعادة المحاولة'**
+  /// **'جرّب تاني'**
   String get intRetry;
 
   /// No description provided for @intRefreshReport.
@@ -25085,7 +24875,7 @@ abstract class ZadL10n {
   /// No description provided for @intUsingAvailable.
   ///
   /// In ar, this message translates to:
-  /// **'رصيدك المتاح حالياً (لسه محددتش صندوق طوارئ)'**
+  /// **'رصيدك المتاح دلوقتي (لسه محددتش صندوق طوارئ)'**
   String get intUsingAvailable;
 
   /// No description provided for @intFundBalance.
@@ -25901,7 +25691,7 @@ abstract class ZadL10n {
   /// No description provided for @modesCapSpecify.
   ///
   /// In ar, this message translates to:
-  /// **'حدد أقصى مبلغ هتصرفه في اليوم.'**
+  /// **'حدّد أقصى مبلغ هتصرفه في اليوم.'**
   String get modesCapSpecify;
 
   /// No description provided for @modesDailyCap.
@@ -26033,7 +25823,7 @@ abstract class ZadL10n {
   /// No description provided for @famSavChallengesTitle.
   ///
   /// In ar, this message translates to:
-  /// **'تحديات العائلة المالية'**
+  /// **'تحديات العيلة المالية'**
   String get famSavChallengesTitle;
 
   /// No description provided for @famSavNewChallenge.
@@ -26045,7 +25835,7 @@ abstract class ZadL10n {
   /// No description provided for @famSavNoActiveChallenges.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد تحديات نشطة حالياً'**
+  /// **'مفيش تحديات شغالة دلوقتي'**
   String get famSavNoActiveChallenges;
 
   /// No description provided for @famSavBadgeSemantics.
@@ -26063,7 +25853,7 @@ abstract class ZadL10n {
   /// No description provided for @famSavFundDone.
   ///
   /// In ar, this message translates to:
-  /// **'تم إنجاز التحدي!'**
+  /// **'التحدي خلص!'**
   String get famSavFundDone;
 
   /// No description provided for @famSavCompleteChallenge.
@@ -26129,7 +25919,7 @@ abstract class ZadL10n {
   /// No description provided for @famSavJoinFamily.
   ///
   /// In ar, this message translates to:
-  /// **'انضم إلى عائلة لتتمكن من المشاركة في التحديات'**
+  /// **'ادخل عيلة عشان تشارك في التحديات'**
   String get famSavJoinFamily;
 
   /// No description provided for @famSavSeasonOffer.
@@ -26162,29 +25952,17 @@ abstract class ZadL10n {
   /// **'المدة بالأيام'**
   String get famSavDurationDays;
 
-  /// No description provided for @homeModeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'شكل زاد'**
-  String get homeModeTitle;
-
   /// No description provided for @homeModeBody.
   ///
   /// In ar, this message translates to:
-  /// **'اختر الشكل الذي يريحك. الحالي كما هو، والذكي يقدّم الأهم الآن، والبسيط أيقونات كبيرة وصوت أولاً.'**
+  /// **'أيقونات كبيرة وخطوات أقل، والصوت الأول.'**
   String get homeModeBody;
 
   /// No description provided for @homeModeCurrent.
   ///
   /// In ar, this message translates to:
-  /// **'الحالي'**
+  /// **'العادي'**
   String get homeModeCurrent;
-
-  /// No description provided for @homeModeSmart.
-  ///
-  /// In ar, this message translates to:
-  /// **'الذكي'**
-  String get homeModeSmart;
 
   /// No description provided for @homeModeSimple.
   ///
@@ -26309,7 +26087,7 @@ abstract class ZadL10n {
   /// No description provided for @goBubbleInventory.
   ///
   /// In ar, this message translates to:
-  /// **'تعالى نروح المخزون'**
+  /// **'تعالى نروح المخزن'**
   String get goBubbleInventory;
 
   /// No description provided for @goBubbleRecipes.
@@ -26567,13 +26345,13 @@ abstract class ZadL10n {
   /// No description provided for @prayerLevelFullTitle.
   ///
   /// In ar, this message translates to:
-  /// **'مستوى التنبيه الكامل'**
+  /// **'صوت وقت الصلاة'**
   String get prayerLevelFullTitle;
 
   /// No description provided for @prayerLevelFullHint.
   ///
   /// In ar, this message translates to:
-  /// **'صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)'**
+  /// **'من غيره تنبيه الصلاة بيظهر صامت. شغّله عشان تسمع صوت عند الوقت، وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)'**
   String get prayerLevelFullHint;
 
   /// No description provided for @councilTitle.
@@ -28178,11 +27956,11 @@ abstract class ZadL10n {
   /// **'الجنينة'**
   String get houseMapGarden;
 
-  /// No description provided for @homeAllZadSections.
+  /// No description provided for @homeSectionsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'كل أقسام زاد'**
-  String get homeAllZadSections;
+  /// **'أقسام زاد'**
+  String get homeSectionsTitle;
 
   /// No description provided for @homeMostUsed.
   ///
@@ -30437,13 +30215,13 @@ abstract class ZadL10n {
   /// No description provided for @irDossierFamily.
   ///
   /// In ar, this message translates to:
-  /// **'• عقل العائلة المشترك: {count} أفراد متصلين ومزامنين لحظياً.'**
+  /// **'• عقل العيلة المشترك: {count} أفراد متصلين ومزامنين لحظياً.'**
   String irDossierFamily(int count);
 
   /// No description provided for @irDossierLowStock.
   ///
   /// In ar, this message translates to:
-  /// **'• أصناف قاربت على النفاد في المخزون: {count} صنف.'**
+  /// **'• أصناف قاربت على النفاد في المخزن: {count} صنف.'**
   String irDossierLowStock(int count);
 
   /// No description provided for @irDossierAdherence.
@@ -30485,7 +30263,7 @@ abstract class ZadL10n {
   /// No description provided for @irDossierSection2.
   ///
   /// In ar, this message translates to:
-  /// **'2. كفاءة إدارة المنزل والعائلة'**
+  /// **'2. كفاءة إدارة المنزل والعيلة'**
   String get irDossierSection2;
 
   /// No description provided for @irDossierShareTitle.
@@ -30629,7 +30407,7 @@ abstract class ZadL10n {
   /// No description provided for @brToolAddInventoryItem.
   ///
   /// In ar, this message translates to:
-  /// **'إضافة صنف للمخزون'**
+  /// **'إضافة صنف للمخزن'**
   String get brToolAddInventoryItem;
 
   /// No description provided for @brToolUpdateInventoryQty.
@@ -30641,7 +30419,7 @@ abstract class ZadL10n {
   /// No description provided for @brToolDeleteInventoryItem.
   ///
   /// In ar, this message translates to:
-  /// **'حذف صنف من المخزون'**
+  /// **'حذف صنف من المخزن'**
   String get brToolDeleteInventoryItem;
 
   /// No description provided for @brToolAddShoppingItem.
@@ -31355,19 +31133,19 @@ abstract class ZadL10n {
   /// No description provided for @brMapPantry.
   ///
   /// In ar, this message translates to:
-  /// **'المخزون'**
+  /// **'المخزن'**
   String get brMapPantry;
 
   /// No description provided for @brMapShopping.
   ///
   /// In ar, this message translates to:
-  /// **'قائمة التسوق'**
+  /// **'التسوق'**
   String get brMapShopping;
 
   /// No description provided for @brMapPharmacy.
   ///
   /// In ar, this message translates to:
-  /// **'صيدلية العيلة'**
+  /// **'الصيدلية'**
   String get brMapPharmacy;
 
   /// No description provided for @brMapMaintenance.
@@ -31403,7 +31181,7 @@ abstract class ZadL10n {
   /// No description provided for @brLegendLive.
   ///
   /// In ar, this message translates to:
-  /// **'فيه رؤية حية من زاد الآن'**
+  /// **'فيه رؤية حية من زاد دلوقتي'**
   String get brLegendLive;
 
   /// No description provided for @brReserved.
@@ -31421,7 +31199,7 @@ abstract class ZadL10n {
   /// No description provided for @brNoItemsHere.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد عناصر هنا حالياً'**
+  /// **'مفيش حاجة هنا دلوقتي'**
   String get brNoItemsHere;
 
   /// No description provided for @brOpenScreen.
@@ -31441,12 +31219,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'صدّر شبكة زاد'**
   String get brVaultShare;
-
-  /// No description provided for @brGraphTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'شبكة زاد'**
-  String get brGraphTitle;
 
   /// No description provided for @brExportObsidian.
   ///
@@ -31709,7 +31481,7 @@ abstract class ZadL10n {
   /// No description provided for @brAgoNow.
   ///
   /// In ar, this message translates to:
-  /// **'الآن'**
+  /// **'دلوقتي'**
   String get brAgoNow;
 
   /// No description provided for @brAgoMin.
@@ -31985,7 +31757,7 @@ abstract class ZadL10n {
   /// No description provided for @kidsLoadingFamily.
   ///
   /// In ar, this message translates to:
-  /// **'جار تحميل بيانات العائلة...'**
+  /// **'جار تحميل بيانات العيلة...'**
   String get kidsLoadingFamily;
 
   /// No description provided for @kidsGreeting.
@@ -32015,7 +31787,7 @@ abstract class ZadL10n {
   /// No description provided for @kidsFamilyMessagesTitle.
   ///
   /// In ar, this message translates to:
-  /// **'آخر رسائل العائلة'**
+  /// **'آخر رسائل العيلة'**
   String get kidsFamilyMessagesTitle;
 
   /// No description provided for @kidsOpenChat.
@@ -32027,7 +31799,7 @@ abstract class ZadL10n {
   /// No description provided for @kidsNoMessagesYet.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد رسائل بعد'**
+  /// **'لسه مفيش رسايل'**
   String get kidsNoMessagesYet;
 
   /// No description provided for @kidsFirstMessageHint.
@@ -32177,7 +31949,7 @@ abstract class ZadL10n {
   /// No description provided for @kidsPinMinDigits.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل 4 أرقام على الأقل'**
+  /// **'اكتب 4 أرقام على الأقل'**
   String get kidsPinMinDigits;
 
   /// No description provided for @kidsPinWrong.
@@ -32400,11 +32172,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'متبقي {balance} {currency} · محجوز {committed} {currency}'**
-  String limitRemainingCommitted(
-    String balance,
-    String currency,
-    String committed,
-  );
+  String limitRemainingCommitted(String balance, String currency, String committed);
 
   /// No description provided for @limitAvailable.
   ///
@@ -32439,7 +32207,7 @@ abstract class ZadL10n {
   /// No description provided for @balThisMonth.
   ///
   /// In ar, this message translates to:
-  /// **'المتاح هذا الشهر'**
+  /// **'المتاح الشهر ده'**
   String get balThisMonth;
 
   /// No description provided for @balThisCycle.
@@ -32487,7 +32255,7 @@ abstract class ZadL10n {
   /// No description provided for @priceSent.
   ///
   /// In ar, this message translates to:
-  /// **'تم تسجيل السعر بنجاح! شكراً على مساهمتك.'**
+  /// **'السعر اتسجّل! شكراً على مساهمتك.'**
   String get priceSent;
 
   /// No description provided for @priceTitle.
@@ -32499,7 +32267,7 @@ abstract class ZadL10n {
   /// No description provided for @priceIntro.
   ///
   /// In ar, this message translates to:
-  /// **'ساهم في تحديث أسعار السوق الحية. بيانات العائلة تساعد تنبؤات أفضل.'**
+  /// **'ساهم في تحديث أسعار السوق الحية. بيانات العيلة تساعد تنبؤات أفضل.'**
   String get priceIntro;
 
   /// No description provided for @priceItem.
@@ -33132,6 +32900,18 @@ abstract class ZadL10n {
   /// **'موعد الدواء'**
   String get remDoseTitle;
 
+  /// No description provided for @remDoseSpeech.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد الدوا جه. خده دلوقتي وطمّني عليك.'**
+  String get remDoseSpeech;
+
+  /// No description provided for @remDoseSpeechNamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد دوا {medicine}'**
+  String remDoseSpeechNamed(String medicine);
+
   /// No description provided for @remDoseBody.
   ///
   /// In ar, this message translates to:
@@ -33339,7 +33119,7 @@ abstract class ZadL10n {
   /// No description provided for @remSeasonBody.
   ///
   /// In ar, this message translates to:
-  /// **'استعد لمصاريف {name} — ابدأ التوفير الآن'**
+  /// **'استعد لمصاريف {name}. ابدأ وفّر من دلوقتي'**
   String remSeasonBody(String name);
 
   /// No description provided for @remDocOwned.
@@ -33645,7 +33425,7 @@ abstract class ZadL10n {
   /// No description provided for @supTyping.
   ///
   /// In ar, this message translates to:
-  /// **'جاري الكتابة...'**
+  /// **'بيكتب...'**
   String get supTyping;
 
   /// No description provided for @tgNoApp.
@@ -33693,7 +33473,7 @@ abstract class ZadL10n {
   /// No description provided for @tgCodeCopied.
   ///
   /// In ar, this message translates to:
-  /// **'تم نسخ الكود'**
+  /// **'الكود اتنسخ'**
   String get tgCodeCopied;
 
   /// No description provided for @tgOpenBot.
@@ -33783,7 +33563,7 @@ abstract class ZadL10n {
   /// No description provided for @tgStartBot.
   ///
   /// In ar, this message translates to:
-  /// **'تشغيل البوت الآن'**
+  /// **'شغّل البوت دلوقتي'**
   String get tgStartBot;
 
   /// No description provided for @tgCardBody.
@@ -34053,7 +33833,7 @@ abstract class ZadL10n {
   /// No description provided for @faqAllowance.
   ///
   /// In ar, this message translates to:
-  /// **'من «العائلة» ← «مصاريف الأبناء» تلاقي كل طفل ورصيده. «حوّل مصروف» بيزوّد رصيده على طول. والطفل يقدر يطلب «مصروف» (بيتضاف لو وافقت) أو «أشتري حاجة» (بيتخصم لو وافقت ورصيده يكفي).'**
+  /// **'من «العيلة» ← «مصاريف الأبناء» تلاقي كل طفل ورصيده. «حوّل مصروف» بيزوّد رصيده على طول. والطفل يقدر يطلب «مصروف» (بيتضاف لو وافقت) أو «أشتري حاجة» (بيتخصم لو وافقت ورصيده يكفي).'**
   String get faqAllowance;
 
   /// No description provided for @faqReceipt.
@@ -34077,13 +33857,13 @@ abstract class ZadL10n {
   /// No description provided for @faqAppointments.
   ///
   /// In ar, this message translates to:
-  /// **'المواعيد من «مواعيدي» ← «ميعاد جديد»، أو قول لزاد في الشات «فكرني بميعاد الدكتور يوم الخميس الساعة ٥». الأدوية من «صيدلية العائلة»، وتقدر تحدد الدوا لمين في العيلة.'**
+  /// **'المواعيد من «مواعيدي» ← «ميعاد جديد»، أو قول لزاد في الشات «فكرني بميعاد الدكتور يوم الخميس الساعة ٥». الأدوية من «صيدلية العيلة»، وتقدر تحدد الدوا لمين في العيلة.'**
   String get faqAppointments;
 
   /// No description provided for @faqFamily.
   ///
   /// In ar, this message translates to:
-  /// **'من «العائلة» اعمل عيلة جديدة وابعت الكود لأهلك، أو دوس «انضم» واكتب الكود اللي وصلك. المسؤول بس هو اللي يقدر يغيّر الأدوار والمكافآت.'**
+  /// **'من «العيلة» اعمل عيلة جديدة وابعت الكود لأهلك، أو دوس «انضم» واكتب الكود اللي وصلك. المسؤول بس هو اللي يقدر يغيّر الأدوار والمكافآت.'**
   String get faqFamily;
 
   /// No description provided for @faqPassword.
@@ -34917,7 +34697,7 @@ abstract class ZadL10n {
   /// No description provided for @localBudgetBody.
   ///
   /// In ar, this message translates to:
-  /// **'صرفت {spent} من أصل {budget} في {category} هذا الشهر.'**
+  /// **'صرفت {spent} من {budget} في {category} الشهر ده.'**
   String localBudgetBody(String spent, String budget, String category);
 
   /// No description provided for @localSubIdleTitle.
@@ -34929,7 +34709,7 @@ abstract class ZadL10n {
   /// No description provided for @localSubIdleBody.
   ///
   /// In ar, this message translates to:
-  /// **'لم نلاحظ أي نشاط لاشتراك {name} مؤخراً. التوفير المحتمل: {amount} سنوياً عند الإلغاء.'**
+  /// **'ماشفناش أي استخدام لاشتراك {name} من فترة. لو لغيته توفّر {amount} في السنة.'**
   String localSubIdleBody(String name, String amount);
 
   /// No description provided for @localSubCostlyTitle.
@@ -34941,7 +34721,7 @@ abstract class ZadL10n {
   /// No description provided for @localSubCostlyBody.
   ///
   /// In ar, this message translates to:
-  /// **'هذا الاشتراك يكلفك {amount} سنوياً. هل يستحق الاستمرار؟'**
+  /// **'الاشتراك ده بيكلفك {amount} في السنة. يستاهل تكمّل فيه؟'**
   String localSubCostlyBody(String amount);
 
   /// No description provided for @localWelcomeTitle.
@@ -34953,7 +34733,7 @@ abstract class ZadL10n {
   /// No description provided for @localWelcomeBody.
   ///
   /// In ar, this message translates to:
-  /// **'أضف معاملات أو عناصر للمخزون لنتمكن من تحليل بياناتك وتقديم توصيات ذكية.'**
+  /// **'ضيف معاملات أو حاجات للمخزن عشان زاد يعرف يساعدك.'**
   String get localWelcomeBody;
 
   /// No description provided for @smartBudgetHead.
@@ -34989,13 +34769,13 @@ abstract class ZadL10n {
   /// No description provided for @smartLowTitle.
   ///
   /// In ar, this message translates to:
-  /// **'مخزون منخفض'**
+  /// **'قرب يخلص'**
   String get smartLowTitle;
 
   /// No description provided for @smartLowBody.
   ///
   /// In ar, this message translates to:
-  /// **'هذه الأصناف نزلت تلقائياً في قائمة التسوق: {items}'**
+  /// **'الأصناف دي نزلت لوحدها في قايمة التسوق: {items}'**
   String smartLowBody(String items);
 
   /// No description provided for @smartCheckTitle.
@@ -35007,7 +34787,7 @@ abstract class ZadL10n {
   /// No description provided for @smartCheckBody.
   ///
   /// In ar, this message translates to:
-  /// **'حسب معدل استهلاكك، المفروض {name} قرب يخلص. افتح المخزون وحدّث الكمية عشان أتعلم أكتر'**
+  /// **'حسب معدل استهلاكك، المفروض {name} قرب يخلص. افتح المخزن وحدّث الكمية عشان أتعلم أكتر'**
   String smartCheckBody(String name);
 
   /// No description provided for @pushChannelName.
@@ -35151,25 +34931,25 @@ abstract class ZadL10n {
   /// No description provided for @flItemUnclear.
   ///
   /// In ar, this message translates to:
-  /// **'الرجاء تحديد اسم العنصر بوضوح. مثال: \'أضف حليب\''**
+  /// **'اكتب اسم الصنف بوضوح. مثال: «ضيف لبن»'**
   String get flItemUnclear;
 
   /// No description provided for @flItemAdded.
   ///
   /// In ar, this message translates to:
-  /// **'تم إضافة \'{name}\' إلى قائمة التسوق بنجاح'**
+  /// **'«{name}» اتضاف لقايمة التسوق'**
   String flItemAdded(Object name);
 
   /// No description provided for @flItemError.
   ///
   /// In ar, this message translates to:
-  /// **'عذراً، حدث خطأ أثناء إضافة \'{name}\''**
+  /// **'ماقدرتش أضيف «{name}»'**
   String flItemError(Object name);
 
   /// No description provided for @flTaskAdded.
   ///
   /// In ar, this message translates to:
-  /// **'تم إضافة مهمة لـ {name}: \'{title}\''**
+  /// **'اتضافت مهمة لـ{name}: «{title}»'**
   String flTaskAdded(Object name, Object title);
 
   /// No description provided for @flAiBusy.
@@ -35253,7 +35033,7 @@ abstract class ZadL10n {
   /// No description provided for @flRejected.
   ///
   /// In ar, this message translates to:
-  /// **'تم رفض طلب: {request}'**
+  /// **'الطلب اترفض: {request}'**
   String flRejected(Object request);
 
   /// No description provided for @flPollClosed.
@@ -35319,7 +35099,7 @@ abstract class ZadL10n {
   /// No description provided for @flChorePaid.
   ///
   /// In ar, this message translates to:
-  /// **'عمل رائع! اتضاف {amount} للرصيد.'**
+  /// **'عمل هايل! اتضاف {amount} للرصيد.'**
   String flChorePaid(Object amount);
 
   /// No description provided for @flItemNotAdded.
@@ -35427,13 +35207,13 @@ abstract class ZadL10n {
   /// No description provided for @proposalBalanceUnchanged.
   ///
   /// In ar, this message translates to:
-  /// **'لن يتغير الرصيد قبل قرارك.'**
+  /// **'الرصيد مش هيتغير قبل قرارك.'**
   String get proposalBalanceUnchanged;
 
   /// No description provided for @proposalDecideFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر تنفيذ القرار. حاول مرة أخرى.'**
+  /// **'القرار مااتنفذش. جرّب تاني.'**
   String get proposalDecideFailed;
 
   /// No description provided for @proposalDeciding.
@@ -35445,7 +35225,7 @@ abstract class ZadL10n {
   /// No description provided for @proposalDuplicateQuestion.
   ///
   /// In ar, this message translates to:
-  /// **'توجد عملية أخرى بنفس المبلغ في نفس الوقت تقريبًا. هل هذه نفس المعاملة؟'**
+  /// **'فيه عملية تانية بنفس المبلغ في نفس الوقت تقريباً. هي نفس المعاملة؟'**
   String get proposalDuplicateQuestion;
 
   /// No description provided for @proposalSameTransaction.
@@ -35583,13 +35363,13 @@ abstract class ZadL10n {
   /// No description provided for @famGroceriesSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'قائمة المشتريات التي تمت إضافتها من قبل أفراد العائلة أو اقترحها زاد.'**
+  /// **'الحاجات اللي أفراد العيلة طلبوها أو زاد اقترحها.'**
   String get famGroceriesSubtitle;
 
   /// No description provided for @famNoGroceryRequests.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد طلبات بقالة حالياً.'**
+  /// **'مفيش طلبات بقالة دلوقتي.'**
   String get famNoGroceryRequests;
 
   /// No description provided for @famGroceryHint.
@@ -35613,7 +35393,7 @@ abstract class ZadL10n {
   /// No description provided for @famNoChildrenYet.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد أبناء مسجلين بعد'**
+  /// **'لسه مفيش أولاد متسجلين'**
   String get famNoChildrenYet;
 
   /// No description provided for @famSetChildHint.
@@ -35721,7 +35501,7 @@ abstract class ZadL10n {
   /// No description provided for @famNoChildrenForStats.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد أبناء مضافين لعرض إحصائياتهم.'**
+  /// **'مفيش أولاد متضافين عشان نعرض أرقامهم.'**
   String get famNoChildrenForStats;
 
   /// No description provided for @famChildBalanceStats.
@@ -35751,7 +35531,7 @@ abstract class ZadL10n {
   /// No description provided for @famChatStartHint.
   ///
   /// In ar, this message translates to:
-  /// **'ابدأ المحادثة بإرسال أول رسالة لعائلتك'**
+  /// **'ابدأ المحادثة بإرسال أول رسالة لعيلتك'**
   String get famChatStartHint;
 
   /// No description provided for @famChatAddChores.
@@ -35993,18 +35773,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'زاد الذكي بالكاميرا'**
   String get camSheetTitle;
-
-  /// No description provided for @camSheetPantry.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح مخزون'**
-  String get camSheetPantry;
-
-  /// No description provided for @camSheetReceipt.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح فاتورة'**
-  String get camSheetReceipt;
 
   /// No description provided for @camSheetPrescription.
   ///
@@ -36371,6 +36139,210 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'المواعيد اتبعتت لتطبيق الساعة.'**
   String get phClockDone;
+
+  /// No description provided for @pushQuietChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات هادية بالليل'**
+  String get pushQuietChannelName;
+
+  /// No description provided for @pushQuietChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات زاد وقت النوم، من غير صوت'**
+  String get pushQuietChannelDescription;
+
+  /// No description provided for @pushFamilyChatChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'شات العيلة'**
+  String get pushFamilyChatChannelName;
+
+  /// No description provided for @pushFamilyChatChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسايل العيلة'**
+  String get pushFamilyChatChannelDescription;
+
+  /// No description provided for @pushPlaceChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات الأماكن'**
+  String get pushPlaceChannelName;
+
+  /// No description provided for @pushPlaceChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه مسموع لما توصل مكان عليه تذكير'**
+  String get pushPlaceChannelDescription;
+
+  /// No description provided for @pushSosChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'نداء الطوارئ'**
+  String get pushSosChannelName;
+
+  /// No description provided for @pushSosChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'استغاثة من حد في العيلة'**
+  String get pushSosChannelDescription;
+
+  /// No description provided for @alarmChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبهات زاد'**
+  String get alarmChannelName;
+
+  /// No description provided for @actionPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر'**
+  String get actionPhoto;
+
+  /// No description provided for @actionTalk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتكلم'**
+  String get actionTalk;
+
+  /// No description provided for @pantryPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر المخزن'**
+  String get pantryPhoto;
+
+  /// No description provided for @homeShopTabShein.
+  ///
+  /// In ar, this message translates to:
+  /// **'شي إن'**
+  String get homeShopTabShein;
+
+  /// No description provided for @homeShopTabDeals.
+  ///
+  /// In ar, this message translates to:
+  /// **'عروض جنبك'**
+  String get homeShopTabDeals;
+
+  /// No description provided for @homeShopTabPicks.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترند'**
+  String get homeShopTabPicks;
+
+  /// No description provided for @glPickUnitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك بيكتب أنهي وحدة؟'**
+  String get glPickUnitTitle;
+
+  /// No description provided for @glPickUnitBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتلاقيها مكتوبة على شاشة الجهاز جنب الرقم.'**
+  String get glPickUnitBody;
+
+  /// No description provided for @glUnitDiffers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز في الصورة بيقرا {unit}، وإنت مختار وحدة تانية. نغيّرها ونكمّل بالرقم؟ لو كاتب حدود للواطي والعالي هتتمسح، وتكتبها تاني بالوحدة الجديدة.'**
+  String glUnitDiffers(String unit);
+
+  /// No description provided for @glUnitSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّرها وكمّل'**
+  String get glUnitSwitch;
+
+  /// No description provided for @glUnitKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ، هكتب الرقم'**
+  String get glUnitKeep;
+
+  /// No description provided for @camBlockedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا مقفولة على زاد'**
+  String get camBlockedTitle;
+
+  /// No description provided for @camBlockedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إذن الكاميرا من إعدادات الموبايل، وارجع صوّر.'**
+  String get camBlockedBody;
+
+  /// No description provided for @camLostTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة اللي صورتها رجعت'**
+  String get camLostTitle;
+
+  /// No description provided for @camLostBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموبايل قفل زاد والكاميرا مفتوحة، بس الصورة ماضاعتش.'**
+  String get camLostBody;
+
+  /// No description provided for @camLostRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقراها'**
+  String get camLostRead;
+
+  /// No description provided for @glPhotoSugar.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر جهاز السكر'**
+  String get glPhotoSugar;
+
+  /// No description provided for @homeRefillTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية لازم تتجاب'**
+  String get homeRefillTitle;
+
+  /// No description provided for @marketSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على بلدك أو عملتك'**
+  String get marketSearchHint;
+
+  /// No description provided for @stmtUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أقرا الملف. ابعت ملف CSV أو PDF أو صورة للكشف.'**
+  String get stmtUnreadable;
+
+  /// No description provided for @stmtTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف أكبر من 10 ميجا. ابعت الكشف شهر شهر أو صوّر الصفحات.'**
+  String get stmtTooBig;
+
+  /// No description provided for @stmtNothingFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقيتش حركات أقدر أقراها في الكشف ده. جرّب صورة أوضح أو ملف PDF من تطبيق البنك.'**
+  String get stmtNothingFound;
+
+  /// No description provided for @stmtOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أوصل للسيرفر. اتأكد من النت وجرّب تاني.'**
+  String get stmtOffline;
+
+  /// No description provided for @stmtImported.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضاف {added} معاملة، و{skipped} كانت متسجلة قبل كده'**
+  String stmtImported(int added, int skipped);
+
+  /// No description provided for @stmtImportCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد {count} معاملة'**
+  String stmtImportCount(int count);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
@@ -36382,40 +36354,35 @@ class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ZadL10nDelegate old) => false;
 }
 
 ZadL10n lookupZadL10n(Locale locale) {
+
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'ar':
-      {
-        switch (locale.countryCode) {
-          case 'SA':
-            return ZadL10nArSa();
-        }
-        break;
-      }
+    case 'ar': {
+  switch (locale.countryCode) {
+    case 'SA': return ZadL10nArSa();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return ZadL10nAr();
-    case 'en':
-      return ZadL10nEn();
-    case 'tr':
-      return ZadL10nTr();
+    case 'ar': return ZadL10nAr();
+    case 'en': return ZadL10nEn();
+    case 'tr': return ZadL10nTr();
   }
 
   throw FlutterError(
     'ZadL10n.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

@@ -1,5 +1,6 @@
-/// The three things kept right under the pharmacy's tabs: «حالتي الصحية» with
-/// what is declared on it, glucose and insulin, and the pharmacy radar.
+/// The pharmacy's other tools, under the medicines: the pharmacy radar, the
+/// glucose log, and «حالتي الصحية» with what is declared on it once something
+/// is. Every medicine photo starts from the docked «صوّر الدوا»: no door twice.
 library;
 
 import 'dart:async';
@@ -10,7 +11,6 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/pharmacy/presentation/medicine_scan_home.dart';
 import 'package:zad/shared/glucose/data/health_context_repository.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 
@@ -40,36 +40,32 @@ class PharmacyQuickActions extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             _Action(
-              icon: Icons.favorite,
-              label: l.hcTitle,
-              badge: switch (names) {
-                [] => null,
-                [final one] => one,
-                [final first, ...final rest] => '$first +${rest.length}',
-              },
-              onTap: () async {
-                await ZadScreens.showHealthContextScreen(context);
-                if (context.mounted) ref.invalidate(healthConditionsProvider);
-              },
-            ),
-            const SizedBox(width: ZadSpacing.sm),
-            _Action(
-              icon: Icons.monitor_heart_outlined,
-              label: l.glTitle,
-              onTap: () => ZadScreens.showGlucoseScreen(context),
-            ),
-            const SizedBox(width: ZadSpacing.sm),
-            _Action(
               icon: Icons.local_pharmacy_outlined,
               label: l.rxTitle,
               onTap: () => ZadScreens.showPharmacyRadar(context),
             ),
             const SizedBox(width: ZadSpacing.sm),
             _Action(
-              icon: Icons.document_scanner_outlined,
-              label: l.msHomeTitle,
-              onTap: () => showMedicineScanHome(context),
+              icon: Icons.water_drop,
+              label: l.glTitle,
+              onTap: () => ZadScreens.showGlucoseScreen(context),
             ),
+            if (names.isNotEmpty) ...<Widget>[
+              const SizedBox(width: ZadSpacing.sm),
+              _Action(
+                icon: Icons.favorite,
+                label: l.hcTitle,
+                badge: switch (names) {
+                  [final first, ...final rest] when rest.isNotEmpty =>
+                    '$first +${rest.length}',
+                  _ => names.first,
+                },
+                onTap: () async {
+                  await ZadScreens.showHealthContextScreen(context);
+                  if (context.mounted) ref.invalidate(healthConditionsProvider);
+                },
+              ),
+            ],
           ],
         ),
       ),

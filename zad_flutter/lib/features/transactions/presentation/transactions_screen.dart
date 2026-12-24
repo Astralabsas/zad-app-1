@@ -8,6 +8,8 @@
 /// doing.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -33,6 +35,7 @@ import 'package:zad/shared/transactions/application/transactions_controller.dart
 import 'package:zad/shared/transactions/domain/transaction.dart';
 import 'package:zad/shared/transactions/presentation/transaction_row.dart';
 import 'package:zad/shared/transactions/presentation/tx_source.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -143,24 +146,19 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
           // force: the cooldown stops *automatic* refetching on re-entry.
           // Someone who pulled the list down asked for it.
           onRefresh: () => controller.refresh(force: true),
-          // Both sit beside the title: floating, they covered the rows under
-          // them (emulator, 2026-12-04).
-          headerAction: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              ZadHeaderAction(
-                tooltip: l.txScanReceipt,
-                onPressed: () =>
-                    ZadScreens.showCameraScreen(context, CameraMode.receipt),
-                icon: const Icon(ZadIcons.scan),
-                secondary: true,
+          bottomBar: ZadPageActions(
+            photo: (
+              label: l.txScanReceipt,
+              hint: null,
+              onTap: () => unawaited(
+                ZadScreens.showCameraScreen(context, CameraMode.receipt),
               ),
-              const SizedBox(width: ZadSpacing.sm),
-              ZadHeaderAction(
-                tooltip: l.txLog,
-                onPressed: () => showAddTransactionSheet(context),
-              ),
-            ],
+            ),
+            add: (
+              label: l.financesAddTx,
+              hint: l.txLog,
+              onTap: () => unawaited(showAddTransactionSheet(context)),
+            ),
           ),
           slivers: <Widget>[
             if (view.pendingCount > 0)

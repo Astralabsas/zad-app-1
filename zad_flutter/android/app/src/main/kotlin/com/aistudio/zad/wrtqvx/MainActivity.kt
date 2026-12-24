@@ -234,6 +234,28 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Sentences to say when an alarm rings with the app closed
+        // (lib/shared/alerts/data/spoken_alerts.dart, ZadSpeakReceiver.kt).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zad/speak")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "replace" -> {
+                        val group = call.argument<String>("group")
+                        val alerts = call.argument<List<Map<String, Any?>>>("alerts")
+                        if (group == null || alerts == null) {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        ZadSpeechAlarms.replace(applicationContext, group, alerts)
+                        result.success(true)
+                    }
+                    "clear" -> {
+                        ZadSpeechAlarms.clear(applicationContext)
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         // L3: the next [days] days of the device calendar, or null when the
         // permission is missing or anything fails. Declined and deleted events are left out.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zad/calendar")
@@ -319,6 +341,13 @@ class MainActivity : FlutterFragmentActivity() {
         } catch (e: Exception) {
             false
         }
+    }
+
+    // The app is in front: the dose was opened, answered or snoozed (both
+    // buttons bring it up), so the voice stops.
+    override fun onResume() {
+        super.onResume()
+        ZadSpeaker.stop()
     }
 
     override fun onNewIntent(intent: Intent) {

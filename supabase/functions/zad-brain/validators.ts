@@ -37,6 +37,8 @@ export interface RunContext {
   searches?: Array<{ query: string; query_en: string | null; source: string; titles: string[] }>;
   /** بداية اللفة (ms). ملاحظة حساسة اتركنت بعدها لسه محدش اتسأل عليها (sensitiveMemory.ts). */
   startedAt?: number;
+  /** The card's text is ours (dailyCards.ts), so the rule that makes a model say its number does not apply. */
+  fromRules?: boolean;
 }
 
 export type Validator = (input: any, snap: any, ctx: RunContext) => Promise<Validation> | Validation;
@@ -52,7 +54,7 @@ const ACCUSATORY_RE = /(لم يأخذ|نسي|أهمل|didn't take|forgot)/i;
 export const validateEmitInsight: Validator = (input, snap, ctx) => {
   if (ctx.insightCount >= 3) return { ok: false, reason: "وصلت ٣ رؤى — اختار الأهم وسيب الباقي" };
   if (!input.title || input.title.length > 40) return { ok: false, reason: "العنوان أطول من ٤٠ حرف" };
-  if (!input.body || !DIGIT_RE.test(input.body)) return { ok: false, reason: "التنبيه من غير رقم محدد — قول الرقم" };
+  if (!input.body || !(ctx.fromRules || DIGIT_RE.test(input.body))) return { ok: false, reason: "التنبيه من غير رقم محدد — قول الرقم" };
   if (!DEDUPE_KEY_RE.test(input.dedupe_key ?? "")) return { ok: false, reason: "dedupe_key لازم حروف صغيرة وأرقام و_ فقط" };
   if (ACCUSATORY_RE.test(input.body)) return { ok: false, reason: 'صيغة اتهام — قول "معندناش تسجيل إن..."' };
   if (snap.dismissed_keys?.includes(input.dedupe_key)) return { ok: false, reason: "العميل رفض ده قبل كده" };
@@ -185,6 +187,10 @@ export const validateConfirmObligation: Validator = (input, snap, ctx) => {
   }
   if (!snap.obligation_detection?.title || snap.obligation_detection?.needs_ask === false) {
     return { ok: false, reason: "مفيش التزام مكتشف محتاج تأكيد دلوقتي في الـ snapshot" };
+  }
+  // كارت التأكيد شايل الاسم والمبلغ اللي العميل شافهم.
+  if (input.title !== undefined && (input.title !== snap.obligation_detection.title || input.amount !== snap.obligation_detection.amount)) {
+    return { ok: false, reason: "الالتزام المكتشف اتغير من ساعة السؤال" };
   }
   // بند 32.1 — لو اتبعت، لازم عدد أقساط واقعي. أي رقم برّه المدى ده أقرب لهلوسة موديل
   // منه لخطة تقسيط حقيقية (والأداة أصلاً بترفض total_installments لو obligation_detection
@@ -1700,6 +1706,8 @@ export const CONFIRM_REQUIRED_TOOLS = [
   // log_cash_withdrawal و log_cash_spend مش هنا (قرار المالك ٢٠٢٦-١١-٢٨): كارت تأكيد قبل سؤال «دفعتها كاش ولا كارت؟» تقيل، والباب نفسه بيرفض المشكوك فيه ويسأل مرة واحدة.
   // «دفعت النت» = مصروف بيتسجل (ZAD_PLAN ١٠.٢أ) — نفس حارس الفلوس.
   "mark_subscription_paid",
+  // إجابة سؤال زاد اللي بتكتب فلوس (حركة تسوية / التزام) — بكارت تأكيد زي باقي الفلوس.
+  "reconcile_cash_balance", "confirm_obligation",
   // مش فلوس: بيانات شخص تاني (اسم وعمر وصلة) — مابتتكتبش غير بـ«أيوه» العميل (v2 ١.٢).
   "add_household_person",
 ];
@@ -1718,11 +1726,11 @@ export const CHILD_BLOCKED_TOOLS = [
   "set_category_budget",
   "ask_member_agent", "answer_member_agent",
   ...CONFIRM_REQUIRED_TOOLS,
-  "set_transaction_category", "merge_duplicate_expense", "reconcile_cash_balance",
+  "set_transaction_category", "merge_duplicate_expense",
   // الكاش وتوزيع الدخل دفتر وميزانية زي log_transaction (خطة ١.٦، R15). مش في
   // CONFIRM_REQUIRED_TOOLS بقرار المالك، فلازم يتكتبوا هنا صراحة.
   "log_cash_spend", "log_cash_withdrawal", "allocate_income",
-  "confirm_cycle_start", "start_new_budget_cycle", "confirm_obligation", "set_market", "save_trusted_technician",
+  "confirm_cycle_start", "start_new_budget_cycle", "set_market", "save_trusted_technician",
   // دمج أصناف البيت — قرار ولي الأمر.
   "answer_same_product",
   "add_subscription", "update_subscription", "delete_subscription",

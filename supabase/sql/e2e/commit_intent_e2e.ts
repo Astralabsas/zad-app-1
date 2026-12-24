@@ -57,7 +57,7 @@ check(await count("zad_events", { user_id: AMIR, kind: "inventory.consumed" }) =
 const snap = { stock: [{ name: "لبن", qty: 3 }] };
 const why = "العميل قال فاضل علبة واحدة";
 const r5 = await runTool(sb, AMIR, "update_inventory_qty", { item_name: "لبن", new_qty: 1, reason: why }, snap, freshContext(AMIR), run2);
-check(r5.includes("اتعدلت الكمية"), "set: reply", r5);
+check(r5.includes("«لبن» بقى 1"), "set: reply", r5);
 check(JSON.stringify(await qty("لبن")) === "[1]", "set: 1", await qty("لبن"));
 check(await count("zad_events", { user_id: AMIR, kind: "inventory.quantity_set" }) === 1, "set: event");
 

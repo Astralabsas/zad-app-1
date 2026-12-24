@@ -20,6 +20,8 @@ class ZadBudgetCard extends StatelessWidget {
     required this.onPrimary,
     required this.secondaryLabel,
     required this.onSecondary,
+    required this.editLabel,
+    required this.onEdit,
     this.onTap,
     super.key,
   });
@@ -60,6 +62,12 @@ class ZadBudgetCard extends StatelessWidget {
   /// Callback triggered when the secondary button is tapped.
   final VoidCallback onSecondary;
 
+  /// What the pencil does, for a screen reader.
+  final String editLabel;
+
+  /// The pencil beside the title: change the budget from the card itself.
+  final VoidCallback onEdit;
+
   /// Optional callback triggered when tapping the card.
   final VoidCallback? onTap;
 
@@ -84,14 +92,29 @@ class ZadBudgetCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: tokens.budgetInk.withValues(alpha: 0.88),
-                ),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: tokens.budgetInk.withValues(alpha: 0.88),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('budget-edit'),
+                    onPressed: onEdit,
+                    tooltip: editLabel,
+                    style: IconButton.styleFrom(
+                      foregroundColor: tokens.budgetInk,
+                      backgroundColor: tokens.budgetInk.withValues(alpha: 0.10),
+                    ),
+                    icon: const Icon(Icons.edit_rounded, size: 20),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
               Text.rich(
                 TextSpan(
                   children: [

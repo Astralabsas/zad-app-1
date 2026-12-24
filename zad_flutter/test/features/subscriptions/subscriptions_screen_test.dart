@@ -158,7 +158,7 @@ void main() {
   ) async {
     await pump(tester, <Subscription>[]);
     expect(find.text('إجمالي الاشتراكات الشهرية'), findsOneWidget);
-    expect(find.text('لا توجد اشتراكات'), findsOneWidget);
+    expect(find.text('مفيش اشتراكات'), findsOneWidget);
     expect(find.byTooltip('إضافة'), findsOneWidget);
   });
 
@@ -170,7 +170,7 @@ void main() {
       _sub('b', 'Spotify', renewalDate: '2026-09-30', amount: 50),
     ]);
     await tester.pumpAndSettle();
-    expect(find.text('الاشتراكات'), findsWidgets);
+    expect(find.text('الالتزامات'), findsWidgets);
     expect(find.text('200 · Netflix بعد 3 يوم'), findsNothing);
     expect(find.text('200 في الشهر · Netflix بعد 3 يوم'), findsOneWidget);
   });
@@ -181,7 +181,7 @@ void main() {
     await pump(tester, <Subscription>[]);
     await tester.pumpAndSettle();
     expect(find.text('مفيش اشتراكات لسه'), findsOneWidget);
-    expect(find.text('لا توجد اشتراكات'), findsOneWidget);
+    expect(find.text('مفيش اشتراكات'), findsOneWidget);
     expect(
       find.text('اضغط «إضافة» وزاد يحسب لك التجديد الجاي.'),
       findsOneWidget,
@@ -219,8 +219,8 @@ void main() {
       ],
     );
     await tester.pumpAndSettle();
-    // «الكل»: the subscription, then both obligations under their header.
-    expect(find.text('التزامات ثابتة'), findsOneWidget);
+    // «الكل»: the subscription, then each obligation once, under their total.
+    expect(find.text('إجمالي الالتزامات'), findsOneWidget);
     expect(find.text('فاتورة المية'), findsOneWidget);
     expect(find.text('قسط فاليو'), findsOneWidget);
 
@@ -228,7 +228,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('فاتورة المية'), findsOneWidget);
     expect(find.text('قسط فاليو'), findsNothing);
-    expect(find.text('لا توجد عناصر في هذا التصنيف'), findsNothing);
+    expect(find.text('مفيش حاجة هنا'), findsNothing);
 
     await tester.tap(find.text('أقساط'));
     await tester.pumpAndSettle();
@@ -262,7 +262,7 @@ void main() {
       _sub('a', 'Netflix', renewalDate: '2026-09-25'),
     ]);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('تم الدفع'));
+    await tester.tap(find.text('اتدفع'));
     await tester.pump();
     expect(subs.calls, <String>['paid:a']);
   });
@@ -279,7 +279,7 @@ void main() {
     ]);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('تم الدفع'),
+      find.text('اتدفع'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
@@ -297,7 +297,7 @@ void main() {
     }
     final paid = tester.getSize(
       find
-          .ancestor(of: find.text('تم الدفع'), matching: find.byType(InkWell))
+          .ancestor(of: find.text('اتدفع'), matching: find.byType(InkWell))
           .first,
     );
     expect(paid.height, greaterThanOrEqualTo(44));
@@ -310,7 +310,7 @@ void main() {
     ]);
     await tester.tap(find.widgetWithText(FilterChip, 'الكل'));
     await tester.pumpAndSettle();
-    expect(find.text('تم الدفع'), findsNothing);
+    expect(find.text('اتدفع'), findsNothing);
     await tester.tap(find.byTooltip('تفعيل'));
     await tester.pump();
     expect(subs.calls, <String>['active:b:true']);

@@ -252,6 +252,16 @@ abstract final class ZadIcons {
   /// Back, in reading order. Mirrors under RTL for the same reason.
   static const IconData back = Icons.arrow_back;
 
+  /// The chevron at the end of a row that opens something.
+  ///
+  /// Forward in reading order: left in Arabic, right in English and Turkish.
+  /// The glyph points right and mirrors under RTL; a left glyph would be
+  /// mirrored too and point backwards in both.
+  static const IconData rowChevron = Icons.chevron_right_rounded;
+
+  /// The same, where a row or a link uses an arrow with a tail.
+  static const IconData rowArrow = Icons.arrow_forward;
+
   // ── Family ───────────────────────────────────────────────────────────────
 
   /// An emergency call to the family.

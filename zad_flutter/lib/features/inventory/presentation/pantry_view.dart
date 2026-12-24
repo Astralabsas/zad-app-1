@@ -51,12 +51,15 @@ import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/inventory/presentation/quantity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/row_highlight.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -157,15 +160,15 @@ const List<_CategoryDef> _categoryDefs = <_CategoryDef>[
 // l10n: data-begin
 /// The drawn picture of a category chip (no Material icons in a world).
 Widget _categoryArt(String key, double size) => switch (key) {
-  'الكل' => ZadArt.icon(ZadIconArt.house, size: size),
-  'البقالة' => ZadArt.icon(ZadIconArt.jar, size: size),
-  'الخضار' => ZadArt.icon(ZadIconArt.sprout, size: size),
-  'الفواكه' => ZadArt.product(ZadProductArt.tomato, size: size),
-  'اللحوم' => ZadArt.product(ZadProductArt.chicken, size: size),
+  'الكل' => ZadArt.product(ZadProductArt.basket, size: size),
+  'البقالة' => ZadArt.product(ZadProductArt.canned, size: size),
+  'الخضار' => ZadArt.product(ZadProductArt.vegetables, size: size),
+  'الفواكه' => ZadArt.product(ZadProductArt.fruit, size: size),
+  'اللحوم' => ZadArt.product(ZadProductArt.meat, size: size),
   'الألبان' => ZadArt.product(ZadProductArt.milk, size: size),
-  'المشروبات' => ZadArt.product(ZadProductArt.coffee, size: size),
+  'المشروبات' => ZadArt.product(ZadProductArt.drinks, size: size),
   'العناية' => ZadArt.product(ZadProductArt.shampoo, size: size),
-  _ => ZadArt.box(tint: zadCategoryTint(key), size: size),
+  _ => ZadArt.product(ZadProductArt.box, size: size),
 };
 // l10n: data-end
 
@@ -280,6 +283,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
       ..showSnackBar(
         SnackBar(
           content: Text(l.pantryFinishedSnack(item.itemName)),
+          persist: false,
           action: SnackBarAction(
             label: l.pantryUndo,
             onPressed: () => unawaited(
@@ -416,9 +420,19 @@ class _PantryViewState extends ConsumerState<PantryView> {
         refreshWorldViews(ref);
         return controller.refresh(force: true);
       },
-      headerAction: ZadHeaderAction(
-        tooltip: context.l10n.pantryAddManual,
-        onPressed: () => unawaited(showAddPantrySheet(context)),
+      bottomBar: ZadPageActions(
+        photo: (
+          label: context.l10n.pantryPhoto,
+          hint: null,
+          onTap: () => unawaited(
+            ZadScreens.showCameraScreen(context, CameraMode.inventory),
+          ),
+        ),
+        add: (
+          label: context.l10n.commonAdd,
+          hint: context.l10n.pantryAddManual,
+          onTap: () => unawaited(showAddPantrySheet(context)),
+        ),
       ),
       slivers: <Widget>[
         SliverPadding(

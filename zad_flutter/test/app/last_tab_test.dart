@@ -2,8 +2,8 @@
 // (owner, 2026-10-01: «عند الخروج بيرجع يحمل من أول»).
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/app/shell/four_tab_map.dart';
 import 'package:zad/app/shell/last_tab.dart';
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 
 void main() {
   final now = DateTime.utc(2026, 10, 1, 12);

@@ -95,7 +95,7 @@ class _State extends ConsumerState<_LifeGoalPickerSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               ZadSheetHero(
-                art: ZadArt.icon(ZadIconArt.sprout, size: 64),
+                art: ZadArt.icon(ZadIconArt.target, size: 64),
                 title: context.l10n.goalTitle,
                 line: context.l10n.goalBody,
               ),

@@ -7,14 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/core/design/tokens/zad_spacing.dart';
-import 'package:zad/core/design/zad_look.dart';
-import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/application/home_lead.dart';
 import 'package:zad/features/home/presentation/home_needs.dart';
 import 'package:zad/features/home/presentation/house_scene.dart';
-import 'package:zad/features/home/presentation/zad_budget_card.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
 import 'package:zad/shared/companion/presentation/companion_pet.dart';
@@ -31,23 +27,18 @@ import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
-/// The drawn house with its live lines, and the budget card under it where
-/// the page has no money card of its own.
+/// The drawn house with its live lines.
 class InteractiveHouseMap extends ConsumerWidget {
   /// Creates the map.
   const new({
     super.key,
     this.onAsk,
-    this.showBudget = true,
     this.pose = CompanionState.happy,
     this.header,
   });
 
   /// "محتاج حاجة؟" action.
   final VoidCallback? onAsk;
-
-  /// False where the page already has its own money card (Today).
-  final bool showBudget;
 
   /// Zado's mood.
   final CompanionState pose;
@@ -79,7 +70,7 @@ class InteractiveHouseMap extends ConsumerWidget {
     final mood = care == null
         ? null
         : petMood(ref, care, ref.watch(petClockProvider)());
-    final house = HouseScene(
+    return HouseScene(
       key: const ValueKey<String>('live-house-map'),
       rooms: rooms,
       call: _call(context, ref, rooms, needs),
@@ -97,15 +88,6 @@ class InteractiveHouseMap extends ConsumerWidget {
       onZado: care == null ? null : () => showCompanionCareSheet(context),
       zadoLabel: care == null ? null : context.l10n.settingsCompanionSection,
       header: header,
-    );
-    if (!showBudget) return house;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        house,
-        const SizedBox(height: ZadSpacing.md),
-        const _LiveBudgetCard(),
-      ],
     );
   }
 
@@ -292,48 +274,5 @@ class InteractiveHouseMap extends ConsumerWidget {
           ),
         ),
     ];
-  }
-}
-
-class _LiveBudgetCard extends ConsumerWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final tokens = zadLookTokens(ref.watch(zadLookProvider));
-    final money = ref.watch(budgetControllerProvider);
-    final snap = money.snapshot;
-    final spendable = money.spendable;
-    final currency = ref.watch(shownCurrencyProvider);
-    final fmt = NumberFormat('#,##0', 'en');
-    String n(num? v) => v == null ? '—' : fmt.format(v);
-    final left = snap?.daysLeft ?? 0;
-    final cycle = snap?.cycleLengthDays ?? 0;
-    final room = money.spent + (spendable ?? 0);
-
-    return ZadBudgetCard(
-      tokens: tokens,
-      title: l.homeFigureMoney,
-      amount: n(spendable),
-      currency: currency,
-      spentShare: room > 0 ? money.spent / room : 0,
-      todayShare: cycle > 0 ? (cycle - left) / cycle : 0,
-      todayLabel: l.budgetCardToday,
-      figures: <(String, String)>[
-        (l.budgetCardSpent, n(money.spent)),
-        (l.budgetCardReserved, n(snap?.committed)),
-        (l.budgetCardDaysLeft, '$left'),
-      ],
-      primaryLabel: l.budgetCardLog,
-      onPrimary: () => ZadScreens.showQuickExpenseSheet(context),
-      secondaryLabel: l.budgetCardDetails,
-      onSecondary: () => spendable == null
-          ? ZadScreens.showMonthlyLimitSheet(context)
-          : ref.read(shellNavigationProvider.notifier).open(ShellTab.money),
-      onTap: () => spendable == null
-          ? ZadScreens.showMonthlyLimitSheet(context)
-          : ref.read(shellNavigationProvider.notifier).open(ShellTab.money),
-    );
   }
 }

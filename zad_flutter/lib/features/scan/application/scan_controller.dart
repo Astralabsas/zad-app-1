@@ -28,6 +28,7 @@ import 'package:zad/shared/purchases/domain/purchase.dart';
 import 'package:zad/shared/scan/data/receipt_bank_door.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/data/cash_left.dart';
@@ -247,8 +248,11 @@ class ScanController extends Notifier<ScanView> {
   ScanView build() => const ScanView();
 
   /// Takes a photograph and has it read.
-  Future<void> scan(ReceiptImageSource source) =>
-      _read(() => ref.read(receiptCameraProvider).capture(source));
+  Future<void> scan(ReceiptImageSource source) => _read(
+    () => ref
+        .read(receiptCameraProvider)
+        .capture(source, purpose: PhotoPurpose.receipt),
+  );
 
   /// The picture whose reading failed, kept so an ad can pay for it without
   /// a second shot.

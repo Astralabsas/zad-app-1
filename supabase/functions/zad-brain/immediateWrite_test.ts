@@ -50,6 +50,8 @@ Deno.test("model initiative keeps the card: no request, a question, another amou
   assert(!run("log_transaction", "اخد قرض 50 ألف؟", { amount: 50000 }));
   assert(!run("log_transaction", "لو صرفت 500 يفضل كام", { amount: 500 }));
   assert(!run("log_transaction", "هشتري موبايل ب 20000", { amount: 20000 }));
+  assert(!run("log_transaction", "نفسي في موبايل ب 9000", { amount: 9000 }));
+  assert(!run("log_transaction", "المفروض ادفع 300", { amount: 300 }));
   assert(!run("set_monthly_limit", "ميزانيتي كام لو 9000؟", { monthly_limit: 9000 }));
   assert(!run("update_transaction", "صرفت 50 قهوة", { transaction_id: "t2", amount: 50 }));
   assert(!run("delete_transaction", "امسح اللبن من القايمة", { transaction_id: "t1" }), "not about money");

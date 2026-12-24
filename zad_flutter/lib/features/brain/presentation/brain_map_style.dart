@@ -29,7 +29,7 @@ Color mapDomainColor(MapDomain d) => switch (d.key) {
 
 /// The drawing inside an area's node.
 ZadIconArt mapDomainArt(MapDomainKey key) => switch (key) {
-  MapDomainKey.budget => ZadIconArt.chart,
+  MapDomainKey.budget => ZadIconArt.coin,
   MapDomainKey.obligations => ZadIconArt.calendar,
   MapDomainKey.subscriptions => ZadIconArt.repeat,
   MapDomainKey.debts => ZadIconArt.receipt,

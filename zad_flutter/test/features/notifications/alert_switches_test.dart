@@ -93,7 +93,7 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      expect(switchOf(tester, 'تنبيهات نقص المخزون'), isTrue);
+      expect(switchOf(tester, 'تنبيهات نقص المخزن'), isTrue);
       expect(switchOf(tester, 'تنبيهات تخطي الميزانية'), isTrue);
       expect(switchOf(tester, 'تذكير التسبيح'), isFalse);
     });

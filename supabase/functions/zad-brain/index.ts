@@ -78,7 +78,7 @@ import { categoryForCharge, dismissalNote, type DismissReason, doseSlotToSnooze,
 import { mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
 import { deliverRestockLink } from "./restockLink.ts";
 import { TRACK_DAYS, CONSOLIDATION_MIN_USER_TURNS, consolidateDay, type DayTurn, type FamilyLine, type KnownNote, SHOPPING_ADD_ACTION, TRAIT_CONFIDENCE, TRAIT_SCOPE } from "./consolidation.ts";
-import { loadSharedHistory, markUnanswered, pickHistory, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
+import { loadSharedHistory, markUnanswered, pickHistory, recordAppConfirm, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
 import { accountsOfPart, runDailyForUsers, trackedRun } from "./dailyBrain.ts";
 import { familyDigestEnabled, runFamilyDigest } from "./familyDigestWiring.ts";
 import { runFamilyMeeting, shouldRunMeeting } from "./familyMeetingWiring.ts";
@@ -138,7 +138,13 @@ import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
-import { type FastIntent, formatBalanceReply, parseFastPath } from "./fastPath.ts";
+import { chooseCategory, clockReminderAt, type FastIntent, oneListLine, onePantryRow, parseFastPath, saidCurrency, saysBought } from "./fastPath.ts";
+import { CURRENCY_WORD } from "../_shared/arabicText.ts";
+import { recordUsage } from "../_shared/usageLedger.ts";
+import {
+  addDays, answerAsk, type Ask, type AskFacts, type AskSpendRow, BUDGET_ASKS, COMPARED_ASKS, cycleWindow, foldSpend, leftAfter, LEDGER_ASKS,
+  MONEY_ASKS, moneySnap, parseAsk, periodRange, sameDaysBefore, TALK_ASKS,
+} from "./systemAnswers.ts";
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
@@ -171,6 +177,7 @@ import { rangeAgrees, runoutById } from "../_shared/pantryRunout.ts";
 import { type LevelReading, pantryForecast } from "../_shared/or/pantryForecast.ts";
 import { purchasePromise } from "../_shared/or/purchaseIntervals.ts";
 import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
+import { brokenReplyFallback, isBrokenReply } from "./brokenReply.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
 import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
@@ -180,7 +187,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { careCheckIntent, intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
+import { asksForId, asksRename, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -190,6 +197,7 @@ import { HOUSE_STORY_SCOPE, buildHouseStory, replyStyle, replyStyleLine, soulEna
 import { loadSkills, skillsBlock } from "./skills.ts";
 import { canSeeFamilySpending, visibleSpenders } from "./familyAccess.ts";
 import { runResearch, runStaffRound, type SearchHit, staffBlock } from "./staff.ts";
+import { runDailyCards } from "./dailyCards.ts";
 import { handoverCard, HANDOVER_DEFAULT_DAYS } from "./handover.ts";
 import { nextRenewal } from "../_shared/nextRenewal.ts";
 import { type GatheringMeal, gatheringListRows, gatheringPlan } from "./gathering.ts";
@@ -226,6 +234,7 @@ import {
 import { itemSaidInMessage, shouldForceConsume } from "./forcedConsume.ts";
 import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } from "./forcedKindFix.ts";
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
+import { medicineAskResult, medicinePurchase } from "./medicinePurchase.ts";
 import { manasikStep } from "./manasikGuide.ts";
 import { forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
 import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/rememberOutcome.ts";
@@ -296,6 +305,10 @@ import { RECURRING_HINT } from "./toolHints.ts";
 import { EXPECTED_COST_HINT } from "./toolHints.ts";
 import { TOOLS } from "./toolDefs.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
+import {
+  answersQuestion, latestOpenQuestion, loadOpenQuestion, markQuestionActed, QUESTION_HEADER, questionBlock,
+  questionTool,
+} from "../_shared/openQuestion.ts";
 import { toolsForChannel } from "./capabilities.ts";
 if (!CHAT_TOOLS.some((t) => t.name === LOG_GLUCOSE_TOOL.name)) CHAT_TOOLS.push(LOG_GLUCOSE_TOOL);
 import { processDueAgentTasks as runDueAgentTasks } from "./agentTasksRunner.ts";
@@ -1951,7 +1964,9 @@ export async function runTool(sb: SupabaseClient, userId: string, name: string, 
     return `مرفوض: ${v.reason} — عدّل وحاول تاني.`;
   }
   ctx.counts[name] = (ctx.counts[name] ?? 0) + 1;
+  const before = ctx.mutationCount;
   const result = await executeTool(sb, userId, name, input, snap, ctx, scope);
+  if (ctx.mutationCount > before) await markQuestionActed(sb, userId, input?.insight_id);
   if (result.startsWith("مرفوض:") && !isDoorRefusal(result)) await logGuard(sb, userId, scope, "tool", name, result, guardInput);
   return result;
 }
@@ -2139,7 +2154,10 @@ function describeProposal(
       return `${input.txn_kind === "income" ? "دخل" : "مصروف"}: ${money(input.amount)} — ${input.title}` +
         (input.occurred_on ? ` — بتاريخ ${input.occurred_on}` : "") +
         (input.category ? ` (${input.category})` : "") +
-        (lines.length && !input.occurred_on ? ` + ${lines.map((l) => l.name).join("، ")}` : "");
+        (input.for_person && !String(input.title).includes(String(input.for_person)) ? ` — لـ${input.for_person}` : "") +
+        (lines.length && !input.occurred_on
+          ? ` + ${lines.map((l) => l.item_id ? `${l.name} (${l.quantity} ${l.unit})` : l.name).join("، ")}`
+          : "");
     }
     case "update_transaction": {
       const parts: string[] = [];
@@ -2155,6 +2173,10 @@ function describeProposal(
       return `مصروف كاش: ${money(input.amount)} — ${input.title}`;
     case "set_monthly_limit":
       return `سقف الصرف الشهري يبقى ${money(input.monthly_limit)}`;
+    case "reconcile_cash_balance":
+      return `تسوية الكاش: اللي معاك ${money(input.reported_amount)}`;
+    case "confirm_obligation":
+      return `التزام ثابت: ${input.title ?? ""} — ${money(input.amount)} كل شهر`;
     case "add_household_person":
       return householdPersonSummary(input);
     case "add_shopping_item":
@@ -2249,39 +2271,98 @@ async function answerFastPath(
       executed: [{ tool: "add_appointment", ok: true, summary: result }],
     };
   }
+  if (intent.kind === "clock_reminder") {
+    if (said.confirmWrites) return null;
+    const tz = await accountTimeZone(sb, userId);
+    const now = localNowContext(tz);
+    const at = clockReminderAt(intent, now);
+    if (!at) return null;
+    // من غير confirm_conflict: ميعاد متعارض أو مكرر بيرفض، والموديل يسأل العميل.
+    const result = await runTool(sb, userId, "add_appointment", {
+      title: intent.title, starts_at: at, kind: "personal", remind_minutes_before: 0,
+    }, { now_local: now }, freshContext(userId), { source, runId: null });
+    if (result.startsWith("مرفوض")) {
+      console.warn("fast path reminder refused, the model takes it:", result.slice(0, 160));
+      return null;
+    }
+    const when = new Date(at);
+    const onDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: tz });
+    const day = onDay(when) === onDay(new Date()) ? "النهارده" : "بكرة";
+    const time = when.toLocaleTimeString("ar-EG", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+    return {
+      reply: `تمام، هفكّرك «${intent.title}» ${day} الساعة ${time}.`,
+      proposals: [],
+      executed: [{ tool: "add_appointment", ok: true, summary: result }],
+    };
+  }
+  if (intent.kind === "ran_out") {
+    // صف واحد بس يطابق، وبعدها نفس update_inventory_qty (زرار «خلص» في تليجرام).
+    const { data: home } = await sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true)
+      .maybeSingle();
+    const { data: rows } = await sb.from("zad_inventory").select("item_name")
+      .or(inventoryOwnerFilter(userId, (home as { family_id: string } | null)?.family_id ?? null)).limit(500);
+    const row = onePantryRow(intent.item, (rows ?? []) as Array<{ item_name: string | null }>);
+    if (!row) return null;
+    // اللقطة الكاملة: فاحص الأداة بيدوّر على الصنف فيها.
+    const result = await runTool(sb, userId, "update_inventory_qty", { item_name: row.item_name, new_qty: 0 },
+      await buildSnapshot(sb, userId), freshContext(userId), { source, runId: null });
+    if (result.startsWith("مرفوض")) {
+      console.warn("fast path ran out refused, the model takes it:", result.slice(0, 160));
+      return null;
+    }
+    return { reply: "تمام", proposals: [], executed: [{ tool: "update_inventory_qty", ok: true, summary: result }] };
+  }
   if (intent.kind === "shopping_add") {
     // نفس add_shopping_item اللي الموديل بينادي عليها: نفس التحقق، وكتابتها من zad_commit_intent
     // («shopping.added»). مفتاح التكرار بالدقيقة: الكلاينت لو أعاد الطلب مايزودش الكمية.
-    const result = await runTool(sb, userId, "add_shopping_item", { item_name: intent.item, quantity: 1 }, {},
-      freshContext(userId), { source, runId: null, eventKey: `fast:${intent.item}:${Math.floor(Date.now() / 60_000)}` });
-    if (result.startsWith("مرفوض")) {
-      console.warn("fast path shopping refused, the model takes it:", result.slice(0, 160));
-      return null;
+    const executed: Array<{ tool: string; ok: boolean; summary: string }> = [];
+    const added: string[] = [];
+    const refused: string[] = [];
+    for (const item of intent.items) {
+      const result = await runTool(sb, userId, "add_shopping_item", { item_name: item, quantity: 1 }, {},
+        freshContext(userId), { source, runId: null, eventKey: `fast:${item}:${Math.floor(Date.now() / 60_000)}` });
+      if (result.startsWith("مرفوض")) {
+        console.warn("fast path shopping refused:", result.slice(0, 160));
+        refused.push(item);
+        continue;
+      }
+      added.push(item);
+      executed.push({ tool: "add_shopping_item", ok: true, summary: result });
     }
+    // ولا صنف اتكتب = الموديل ياخد الرسالة زي ما هي.
+    if (!added.length) return null;
+    const names = (list: string[]) => list.map((i) => `«${i}»`).join("، ");
     return {
-      reply: `تمام، «${intent.item}»: ${result}.`,
+      reply: `تمام، ضفت ${names(added)} للقايمة.` + (refused.length ? ` وماقدرتش أضيف ${names(refused)}.` : ""),
       proposals: [],
-      executed: [{ tool: "add_shopping_item", ok: true, summary: result }],
+      executed,
     };
   }
-  if (intent.kind === "balance") {
-    // Same call buildSnapshot makes — p_tz defaults inside the function, which derives the
-    // zone from the account's country. Passing one from here would be a second source of
-    // truth for the cycle edge, which is the defect 20260809120000 closed.
-    const { data: state, error } = await sb.rpc("zad_budget_state", { p_user: userId });
-    if (error || !state) {
-      console.error("fast path balance read failed:", error?.message);
-      return null;
-    }
-    return { reply: formatBalanceReply(state as Record<string, unknown>), proposals: [] };
-  }
-
   const input: Record<string, unknown> = {
     amount: intent.amount,
-    txn_kind: "expense",
+    txn_kind: intent.kind === "log_income" ? "income" : "expense",
     title: intent.title,
   };
   if (intent.wallet) input.wallet = intent.wallet;
+  // التعلّم: الاسم اللي العميل أو الموديل صنّفه مرة مابيرجعش للموديل. من غير فئة معروفة = الموديل.
+  const [who, past, lessons] = await Promise.all([
+    sb.from("zad_users").select("currency").eq("id", userId).maybeSingle(),
+    sb.from("zad_transactions").select("title,merchant_name,category").eq("user_id", userId)
+      .eq("txn_kind", "expense").order("created_at", { ascending: false }).limit(300),
+    sb.from("zad_corrections").select("subject,right_answer").eq("user_id", userId)
+      .eq("kind", "category").order("created_at", { ascending: false }).limit(100),
+  ]);
+  const currency = (who.data as { currency: string | null } | null)?.currency ?? "غير معروف";
+  const unit = saidCurrency(said.message);
+  // «صرفت 100 ريال» وحسابه بالجنيه: تحويل مش تسجيل.
+  if (unit && unit !== CURRENCY_WORD[currency]) return null;
+  if (intent.kind === "log_expense") {
+    const category = chooseCategory(intent.title, past.data ?? [], lessons.data ?? []);
+    if (!category) return null;
+    input.category = category;
+  } else if (/مرتب|راتب/.test(intent.title)) {
+    input.category = "الراتب";
+  }
 
   // F4: «صرفت 50 قهوة» طلب صريح — بيتسجل على طول ومعاه «ارجع فيه». اللقطة الكاملة عشان حارس حساب الطفل.
   if (runsImmediately({ tool: "log_transaction", input, ...said }, newImmediateState())) {
@@ -2295,15 +2376,19 @@ async function answerFastPath(
       console.warn("fast path expense refused, the model takes it:", result.slice(0, 160));
       return null;
     }
-    return {
-      reply: "تمام",
-      proposals: [],
-      executed: [{ tool: "log_transaction", ok: true, summary: result, ...(recorded.length === 1 ? { undo_id: recorded[0] } : {}) }],
-    };
+    const executed = [{ tool: "log_transaction", ok: true, summary: result, ...(recorded.length === 1 ? { undo_id: recorded[0] } : {}) }];
+    const role = (snap.family as { mine?: { role?: string } } | null)?.mine?.role;
+    const line = saysBought(said.message) ? oneListLine(intent.title, snap.shopping_list_pending) : null;
+    const [state, minor, ticked] = await Promise.all([
+      sb.rpc("zad_budget_state", { p_user: userId }),
+      isMinorAccount(sb, userId, role),
+      line ? runTool(sb, userId, "complete_shopping_item", { item_name: line }, snap, freshContext(userId), { source, runId: null }) : null,
+    ]);
+    if (ticked && !isToolFailure(ticked)) executed.push({ tool: "complete_shopping_item", ok: true, summary: ticked });
+    const left = minor || state.error || !state.data ? null : leftAfter(moneySnap(state.data as Record<string, unknown>));
+    return { reply: left ? `تمام. ${left}` : "تمام", proposals: [], executed };
   }
 
-  const { data: userRow } = await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle();
-  const currency = (userRow as { currency: string | null } | null)?.currency ?? "غير معروف";
   return {
     reply: "محتاج تأكيدك على ده قبل ما أسجله",
     proposals: [{ tool: "log_transaction", input, summary: describeProposal("log_transaction", input, currency) }],
@@ -2532,6 +2617,81 @@ async function handleAgentTurn(
   }
 }
 
+/** One ledger row per message the system handled alone, so the owner can count them. */
+function countSystemAnswer(sb: SupabaseClient, userId: string, path: string): void {
+  recordUsage(sb, { userId, source: "zad-brain", kind: "system", provider: "system", model: path, inputTokens: 0, outputTokens: 0 });
+}
+
+/** Every spend since a local date, by the budget's own rule; null when they could not all be read. */
+async function spendsSince(sb: SupabaseClient, userId: string, from: string): Promise<AskSpendRow[] | null> {
+  const { data, error } = await sb.from("zad_transactions").select("amount,category,created_at")
+    .eq("user_id", userId).eq("txn_kind", "expense").gte("created_at", addDays(from, -1)).limit(1000);
+  return error || !data || data.length >= 1000 ? null : data as AskSpendRow[];
+}
+
+/** What one question needs and nothing more. A fact that could not be read stays empty, so the model takes the turn. */
+async function loadAskFacts(
+  sb: SupabaseClient, userId: string, ask: Ask, clientHistory: SharedTurn[],
+): Promise<{ facts: AskFacts; snapshot: Awaited<ReturnType<typeof buildSnapshot>> | null }> {
+  if (ask.kind === "ack") {
+    const last = pickHistory(await loadSharedHistory(sb, userId), clientHistory).findLast((t) => t.role === "assistant");
+    return { facts: { openQuestion: last ? /[؟?]/.test(String(last.text)) : null }, snapshot: null };
+  }
+  if (TALK_ASKS.has(ask.kind)) return { facts: {}, snapshot: null };
+  if (ask.kind === "gold" || ask.kind === "fx") {
+    const { data } = await sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle();
+    const who = data as { country: string | null; currency: string | null } | null;
+    if (ask.kind === "gold") {
+      const [price, tz] = await Promise.all([callCoreIntel("gold_price", { country: who?.country ?? null }, userId), accountTimeZone(sb, userId)]);
+      return { facts: { snap: { country: who?.country, now_local: localNowContext(tz) }, quotes: price?.quotes ?? null }, snapshot: null };
+    }
+    const to = ask.to ?? who?.currency;
+    if (!to) return { facts: {}, snapshot: null };
+    const { data: fx } = await sb.from("zad_fx_rates").select("code, usd_rate, updated_at").in("code", [ask.from, to]);
+    const rate = crossRate(fx, ask.from, to);
+    return { facts: { rate: rate && { ...rate, to } }, snapshot: null };
+  }
+
+  let snapshot: Awaited<ReturnType<typeof buildSnapshot>> | null = null;
+  let snap: ReturnType<typeof moneySnap>;
+  let minor: boolean;
+  if (BUDGET_ASKS.has(ask.kind)) {
+    const [state, who, member, minorRow] = await Promise.all([
+      sb.rpc("zad_budget_state", { p_user: userId }),
+      sb.from("zad_users").select("cycle_start_day").eq("id", userId).maybeSingle(),
+      sb.from("family_members").select("role").eq("user_id", userId).eq("is_home", true).maybeSingle(),
+      isMinorAccount(sb, userId),
+    ]);
+    if (state.error || !state.data || who.error || member.error) return { facts: {}, snapshot };
+    snap = moneySnap(state.data as Record<string, unknown>, (who.data as { cycle_start_day: number | null } | null)?.cycle_start_day ?? null);
+    minor = minorRow || (member.data as { role: string | null } | null)?.role === "child";
+  } else {
+    snap = snapshot = await buildSnapshot(sb, userId);
+    minor = await isMinorAccount(sb, userId, (snapshot.family as { mine?: { role?: string } } | null)?.mine?.role);
+  }
+  const facts: AskFacts = { snap, minor };
+  if (minor && MONEY_ASKS.has(ask.kind)) return { facts, snapshot };
+
+  const { cycle_start: start, timezone: tz, days_left: daysLeft } = snap.cycle;
+  const today = snap.now_local.date;
+  const period = ask.kind === "spent_period" ? periodRange(ask.period, today, start) : null;
+  const from = period?.from ?? (COMPARED_ASKS.has(ask.kind) ? sameDaysBefore(start, today).from : null);
+  // Both tools only read: they use neither the run context nor the audit scope.
+  const tool = (name: string, input: Record<string, unknown>) => executeTool(sb, userId, name, input, snapshot, {} as RunContext, {} as AuditScope);
+  const [rows, ledger, restock, recipes] = await Promise.all([
+    from ? spendsSince(sb, userId, from) : null,
+    LEDGER_ASKS.has(ask.kind)
+      ? sb.rpc("zad_forward_ledger", { p_user: userId, p_days: Math.min(120, Math.max(2, daysLeft + (ask.kind === "forecast" ? 31 : 1))), p_tz: tz })
+      : null,
+    ask.kind === "restock" ? tool("restock_on_budget", { budget: ask.budget }) : null,
+    ask.kind === "recipes" ? tool("suggest_recipes", {}) : null,
+  ]);
+  if (rows && period) facts.period = { ...foldSpend(rows, tz, period.from, period.to), ...period };
+  else if (rows) facts.window = cycleWindow(rows, tz, start, today);
+  if (ledger && !ledger.error) facts.ledger = ledger.data;
+  return { facts: { ...facts, restock, recipes }, snapshot };
+}
+
 async function handleAgentTurnInLane(
   sb: SupabaseClient, userId: string, body: any, isPaidSubscriber: boolean, onText?: StreamSink,
   charge: ChatCharge = {},
@@ -2659,6 +2819,7 @@ async function handleAgentTurnInLane(
       } catch (e) {
         console.error("zad_agent_usage_record (fast path) failed:", e);
       }
+      countSystemAnswer(sb, userId, fast.kind);
       return new Response(JSON.stringify({
         ok: true,
         reply: fastReply.reply,
@@ -2669,6 +2830,31 @@ async function handleAgentTurnInLane(
         observations: [],
         fast_path: fast.kind,
       }), { headers: CORS_HEADERS });
+    }
+  }
+  // The system answers from facts it already has (systemAnswers.ts): no model call. A missing fact falls
+  // through, and the snapshot built here is the one the model path then uses.
+  let prebuilt: Awaited<ReturnType<typeof buildSnapshot>> | null = null;
+  const ask = jokeTurn || lockedLanguage === "en" || lockedLanguage === "tr" ? null : parseAsk(said.message);
+  if (ask) {
+    try {
+      const { facts, snapshot } = await loadAskFacts(sb, userId, ask, (Array.isArray(body.history) ? body.history : []) as SharedTurn[]);
+      prebuilt = snapshot;
+      const reply = answerAsk(ask, facts);
+      if (reply) {
+        try {
+          await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+        } catch (e) {
+          console.error("zad_agent_usage_record (system answer) failed:", e);
+        }
+        countSystemAnswer(sb, userId, `ask:${ask.kind}`);
+        return new Response(JSON.stringify({
+          ok: true, reply, executed: [], proposals: [], tool_attempted: false, rejections: [], observations: [],
+          fast_path: `ask:${ask.kind}`,
+        }), { headers: CORS_HEADERS });
+      }
+    } catch (e) {
+      console.error("system answer failed:", (e as Error)?.message ?? "failed");
     }
   }
 
@@ -2726,7 +2912,7 @@ async function handleAgentTurnInLane(
   // Telegram too: its history is the same table, read here with timestamps so a stale
   // message nobody answered is dropped (dropStaleUnanswered) on every channel alike.
   const sharedHistoryEarly = loadSharedHistory(sb, userId);
-  const snap = await buildSnapshot(sb, userId);
+  const snap = prebuilt ?? await buildSnapshot(sb, userId);
   turnClock.lap("snapshot");
   const memberTraitsEarly = loadMemberTraitsBlock(sb, userId, snap?.family, body.source);
   const regionalPriorsEarly = loadRegionalPriorsBlock(sb, [userId], snap?.country);
@@ -2850,6 +3036,13 @@ async function handleAgentTurnInLane(
   // كلام العميل نفسه في المحادثة (كل القنوات) — الأدوات اللي بتاخد قيمة منه بالحرف (رقم فني) بتتحقق عليه.
   ctx.heard = history.filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")).join("\n").slice(-3000);
   ctx.said = String(message ?? "");
+  // البوت بيلزق السؤال بنفسه؛ التطبيق بيتلزق له هنا، في اللي الموديل بيقراه بس (المحفوظ كلام العميل).
+  const fromBot = declaredSource === "telegram";
+  const openQ = fromBot
+    ? (message.includes(QUESTION_HEADER) ? await latestOpenQuestion(sb, userId) : null)
+    : (looksLikeAnsweredQuestion("event", message) ? null : await loadOpenQuestion(sb, userId));
+  const answerTool = openQ ? questionTool(openQ, snap) : null;
+  if (openQ && !fromBot) history[history.length - 1] = { ...history[history.length - 1], text: questionBlock(openQ, message) } as Turn;
   // 3.4: «مش صح» على حاجة زاد قالها من الذاكرة ⇒ الحقيقة تتسحب من الباب وماتدخلش البرومبت (memoryDispute.ts).
   let disputeNote = "";
   if (isMemoryDispute(said.message)) {
@@ -2867,6 +3060,7 @@ async function handleAgentTurnInLane(
   const scopedTools = toolsForChannel(scopeToolsForSpecialist(
     CHAT_TOOLS, specialist, specialistConsult, [
       ...intentToolHints(said.message, priorAssistantText(history)),
+      ...moneyEditTools(said.message, priorAssistantText(history)),
       // صفحة الدعم: الشكوى هي سبب الصفحة.
       ...(body.surface === "support" ? ["open_support_ticket"] : []),
       // 2.10: «آخر تراكمي كان…» (أو رد على سؤالنا عنه).
@@ -2896,9 +3090,12 @@ async function handleAgentTurnInLane(
       ...(askedColdStartIn(priorAssistantText(history)) ? ["update_customer_profile"] : []),
       // «صلحت الحنفية» — الأداة جاهزة لو قال الاسم والرقم في نفس الرسالة.
       ...(technicianFollowUp(message, snap?.trusted_technicians, []) ? ["save_trusted_technician"] : []),
+      ...(answerTool ? [answerTool] : []),
     ],
     message,
   ), "app"); // channel-free on purpose: one brain (oneBrainChannels_test)
+  // تسوية الكاش والدورة والالتزام متعرّفين للعقل الخلفي بس، فبيتزوّدوا هنا لما سؤالهم مفتوح.
+  scopedTools.push(...TOOLS.filter((t) => t.name === answerTool && !CHAT_TOOLS.some((c) => c.name === t.name)));
   // SOUL + المهارات المتعلمة — هوية مدير الحياة الكامل قبل برومبت الوكيل المتخصص.
   const learnedSkills = await learnedSkillsEarly;
   // تقارير الأيدجنتس غير المقروءة — العقل بيبقى واعي بشغل أيدجنتته بين رسالتين (Phase 3).
@@ -3169,7 +3366,21 @@ async function handleAgentTurnInLane(
     // 4.6: 2+ writes in one turn = one card (ZAD_ONE_CARD). The lines run on «تمام» through the same runTool door.
     const bundleRound = shouldBundle(oneCardEnabled((k) => Deno.env.get(k)), reply.toolCalls.map((c) => c.name));
     const bundleLines: BundleLine[] = [];
-    for (const call of reply.toolCalls) {
+    for (let call of reply.toolCalls) {
+      // شرا دوا: أنهي دوا، في صيدلية مين، والعلبة فيها كام، قبل أي كارت (medicinePurchase.ts).
+      if (call.name === "log_transaction" && !jokeTurn) {
+        const rx = await medicinePurchase(sb, userId, call.input);
+        if (rx.ask) {
+          toolResults.push({ id: call.id, name: call.name, content: medicineAskResult(rx.ask) });
+          continue;
+        }
+        call = { ...call, input: rx.input };
+      }
+      if (openQ && answersQuestion(openQ, call.name, call.input, answerTool)) {
+        // الرقم والاسم من المكتشف نفسه: الكارت يعرضهم، والتأكيد يترفض لو المكتشف اتغير.
+        const det = call.name === "confirm_obligation" ? snap.obligation_detection : null;
+        call.input = { ...call.input, insight_id: openQ.id, ...(det ? { title: det.title, amount: det.amount } : {}) };
+      }
       if (bundleRound && BUNDLEABLE_TOOLS.has(call.name)) {
         const v = await validateTool(call.name, call.input, snap, ctx);
         if (!v.ok) { toolResults.push({ id: call.id, name: call.name, content: `مرفوض: ${v.reason} — عدّل وحاول تاني.` }); continue; }
@@ -3358,10 +3569,14 @@ async function handleAgentTurnInLane(
         calls.model++;
         calls.retries++;
         if (forced.model && !calls.models.includes(forced.model)) calls.models.push(forced.model);
-        const call = forced.toolCalls.find((c) => c.name === "log_transaction");
-        if (call) {
+        const logCall = forced.toolCalls.find((c) => c.name === "log_transaction");
+        if (logCall) {
+          const rx = await medicinePurchase(sb, userId, logCall.input);
+          const call = { ...logCall, input: rx.input };
           const v = await validateTool(call.name, call.input, snap, ctx);
-          if (v.ok && explicit(call.name, call.input)) {
+          if (rx.ask) {
+            modelText = rx.ask;
+          } else if (v.ok && explicit(call.name, call.input)) {
             const done = await writeNow(call.name, call.input);
             // نص الموديل القديم («تبي أسجلها؟») مابقاش صح: الرد = اللي حصل، أو مفيش كتابة.
             modelText = done.wrote ? done.result : WRITE_NOT_DONE_REPLY;
@@ -3466,7 +3681,7 @@ async function handleAgentTurnInLane(
   // «ملحوظه الشاي خلص» ⇒ ادعاء من غير أداة حتى بعد الإعادة، والعميل كان بياخد «ابعتلي طلبك تاني» (إنتاج ديسمبر).
   // محاولة أخيرة والنداء إجباري: أدوات الكتابة من غير المسح والفلوس (دول ليهم كارت وطريقهم فوق).
   if (executed.length === 0 && proposals.length === 0 && !jokeTurn && !adviceQuestion(message) && !transferRequest(message) && !scamMessage(message) &&
-    said.message.trim().split(/\s+/).length >= 3 && unbackedWriteClaim(said.message, modelText)) {
+    said.message.trim().split(/\s+/).length >= 3 && !asksRename(said.message) && unbackedWriteClaim(said.message, modelText)) {
     const writeTools = CHAT_TOOLS.filter((t) =>
       MUTATING_TOOLS.includes(t.name) && !CONFIRM_REQUIRED_TOOLS.includes(t.name) && !LAST_CHANCE_EXCLUDED.test(t.name));
     try {
@@ -3513,7 +3728,7 @@ async function handleAgentTurnInLane(
   }
   let reply = modelText.trim();
   if (executed.length === 0 && proposals.length === 0 && unbackedReminderClaim(message, reply, priorAssistantText(history))) {
-    reply = "لسه **ماسجلتش** التذكير ده. قولّي الوقت بالظبط (مثلاً «فكّرني الساعة ٧:٣٠» أو «كمان ١٠ دقايق»، ولو عايزه يتكرر «وبعدين كل ساعة») وأنا أسجله وأفكّرك في وقته.";
+    reply = unbackedReminderReply(message);
   }
   if (!proposals.some((p) => p.tool === "set_monthly_limit") && !executed.some((e) => e.tool === "set_monthly_limit") &&
     unbackedLimitClaim(message, reply, priorAssistantText(history))) {
@@ -3528,7 +3743,7 @@ async function handleAgentTurnInLane(
   if (moneyWait && !/موافق/.test(reply)) reply = `${reply.trim()} ${moneyWait}`;
   // «افتكر إن…» وremember قالت «متعارضة»: ماتخزنش حاجة، فالرد «اتعملت» كدب (فحص الإنتاج ٢١/١٢). اسأل أنهي الصح.
   if (executed.length === 0 && proposals.length === 0 && lastRemember !== null && rememberOutcome(lastRemember) === "conflict") reply = CONFLICT_REPLY;
-  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = WRITE_NOT_DONE_REPLY;
+  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = claimsRename(reply) ? RENAME_NOT_DONE_REPLY : WRITE_NOT_DONE_REPLY;
   // F4: «عدلت» من غير كتابة = كذب. فيه كارت مستني ⇒ الرد من الكارت؛ طلب تعديل/مسح من غير أي كتابة ⇒ «لسه».
   if (proposals.length > 0 && claimsMoneyDone(reply)) {
     reply = proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool));
@@ -3591,6 +3806,13 @@ async function handleAgentTurnInLane(
   // عام بعد بحث فاضي). جملة صريحة أحسن من صمت، ومن غير ما نخترع إجابة.
   if (!reply.trim() && executed.length === 0 && proposals.length === 0) {
     reply = "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي. جرّب تسألني بطريقة تانية أو كمان شوية.";
+  }
+  if (proposals.length === 0 && asksForId(reply)) reply = NAME_AND_AMOUNT_REPLY;
+  // آخر بوابة لأي مزوّد: الرد المكسور مابيطلعش، واللي اتكتب بيتقال من الإيصالات.
+  if (isBrokenReply(reply)) {
+    reply = proposals.length > 0
+      ? proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool))
+      : brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary));
   }
 
   // كان هنا «مراجع» بموديل تاني بعد كل لفة فيها كتابة، وحكمه بيتلزق قبل الرد اللي العميل بيقراه.
@@ -3735,6 +3957,7 @@ async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any)
       const scopeB: AuditScope = { source: "confirm", runId: null, eventKey: await confirmEventKey(null, { tool: t, input: i }) };
       return await runTool(sb, userId, t, i, snapB, freshContext(userId), scopeB);
     });
+    await recordAppConfirm(sb, userId, body.source, out.summary);
     return new Response(JSON.stringify({ ok: out.ok, summary: out.summary, results: out.results }), { headers: CORS_HEADERS });
   }
   if (!CONFIRM_REQUIRED_TOOLS.includes(tool)) {
@@ -3757,6 +3980,7 @@ async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any)
   };
   const result = await runTool(sb, userId, tool, input, snap, ctx, scope);
   const rejected = result.startsWith("مرفوض:");
+  await recordAppConfirm(sb, userId, body.source, result);
 
   return new Response(JSON.stringify({
     ok: !rejected,
@@ -6144,6 +6368,24 @@ async function handleRequest(req: Request): Promise<Response> {
       now: Date.now(), budget: Math.min(DAILY_NOTES_MAX, dayBudget.dailyNotes), cardTitles: snap?.attention?.recent_card_titles,
       engagement: snap?.engagement, senders: dayBudget.senders,
     }).deliver;
+    // كروت الصبح من القواعد (dailyCards.ts): نفس الحراس والتدقيق، وصفر توكنز. event/geofence لسه بالموديل تحت.
+    if (trigger === "daily") {
+      const isMinor = isChildSnapshot(snap) || await isMinorAccount(sb, userId);
+      ctx.fromRules = true;
+      for (const card of await runDailyCards(sb, userId, snap, rankedStaff, isMinor)) {
+        const result = await runTool(sb, userId, card.tool, card.input, snap, ctx, scope);
+        if (!result.startsWith("مرفوض:")) executedSummaries.push(result);
+      }
+      await sb.from("zad_brain_runs").update({
+        status: "success", finished_at: new Date().toISOString(), input_tokens: 0, output_tokens: 0,
+        mutations: ctx.mutations, rejections: ctx.rejections, prompt_sizes: { calls: { models: [] } },
+      }).eq("id", runId);
+      return new Response(JSON.stringify({
+        message: executedSummaries.join(" "), insights_emitted: ctx.insightCount, mutations: ctx.mutations,
+        rejections: ctx.rejections, observations: ctx.observations, tokens: { input: 0, output: 0 },
+      }), { headers: CORS_HEADERS });
+    }
+
     const history: Turn[] = [{ role: "user", text: (userMessage ?? `trigger: ${trigger}`) + staffBlock(rankedStaff) }];
 
     // نداء أدوات حقيقي دلوقتي (مش JSON مكتوب في نص)، عن طريق turn حقيقي role:"tool" مش
@@ -6274,7 +6516,7 @@ async function handleRequest(req: Request): Promise<Response> {
         ? `معرفتش أنفذ الطلب: ${allTurnRejections.join(" | ")}`
         : anyActionAttempted ? "" : modelOwnMessage;
 
-    await recordPromiseDrift(sb, userId, runId, trigger === "daily" ? "daily" : "event", finalMessage, executedSummaries.length > 0 ? ["executed"] : []);
+    await recordPromiseDrift(sb, userId, runId, "event", finalMessage, executedSummaries.length > 0 ? ["executed"] : []);
 
     await sb.from("zad_brain_runs").update({
       status: "success", finished_at: new Date().toISOString(),

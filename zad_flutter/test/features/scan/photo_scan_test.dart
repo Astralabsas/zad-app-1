@@ -26,12 +26,16 @@ import 'package:zad/shared/inventory/data/shopping_list_repository.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 
 class _Camera implements ReceiptCamera {
   Uint8List? image = Uint8List.fromList(<int>[1]);
 
   @override
-  Future<Uint8List?> capture(ReceiptImageSource source) async => image;
+  Future<Uint8List?> capture(
+    ReceiptImageSource source, {
+    PhotoPurpose? purpose,
+  }) async => image;
 }
 
 class _Vision implements VisionScanner {
