@@ -120,6 +120,15 @@ const MONEY_IN = words("استلمت|جالي|نزلي|وصلني|بعت|سحب�
 /** Words only an income carries: «المرتب 18000» must never be recorded as spent. */
 const INCOME_WORD = words("مرتب|مرتبي|راتب|راتبي|دخل|عيديه|مكافاه|ارباح|ايراد");
 
+/** Another currency than the account's is a conversion, not a log. */
+const FOREIGN_MONEY = words("دولار|دولارات|يورو|استرليني|باوند|ليره|usd|eur|gbp|try");
+const UNITS: Array<[string, RegExp]> = [
+  ["جنيه", words("جنيه|جنيها|جنيهات|egp")], ["ريال", words("ريال|ريالات|sar|qar|omr")],
+  ["درهم", words("درهم|دراهم|aed")], ["دينار", words("دينار|دنانير|kwd|bhd|jod")],
+];
+/** The currency word the customer used, as CURRENCY_WORD writes it. */
+export const saidCurrency = (message: string): string | null => UNITS.find(([, re]) => re.test(fold(message)))?.[0] ?? null;
+
 const CASH_HINT = new RegExp(AR_START + "(?:كاش|نقدي|cash)" + AR_END);
 const CARD_HINT = new RegExp(AR_START + "(?:بالكارت|كارت|فيزا|card|visa)" + AR_END);
 
@@ -158,8 +167,10 @@ function parseMoney(message: string): FastIntent | null {
   // 2026-11-09, «اللي بطلبه من البوت مش بلاقيه»). «ضيف» counts as a log only with a currency.
   if (ADD_VERB.test(plain) && !MONEY_WORD.test(plain)) return null;
   if (HOUSEHOLD_WORD.test(plain)) return null;
-  if ([QUESTION, REFUSAL_SHAPE, FUTURE_INTENT, HOME_TIED, RELATIVE_WORD, NOT_SIMPLE, NOT_ONE_PRICE]
+  if ([QUESTION, REFUSAL_SHAPE, FUTURE_INTENT, HOME_TIED, RELATIVE_WORD, NOT_SIMPLE, NOT_ONE_PRICE, FOREIGN_MONEY]
     .some((r) => r.test(plain))) return null;
+  // «اللحمة ب 400» may be what meat costs now; «لحمة ب 400» is what was bought.
+  if (!commanded && !income && !spent && /^ال.* ب ?\d/.test(plain)) return null;
   // «فري لانس» is where an income came from, not who a spend was for.
   if (!income && FOR_SOMEONE.test(plain)) return null;
   if (scamMessage(text) || adviceQuestion(text) || transferRequest(text)) return null;
@@ -181,15 +192,19 @@ function parseMoney(message: string): FastIntent | null {
     : CARD_HINT.test(plain) ? "card" as const
     : null;
 
-  const title = body
-    .replace(numbers[0], " ")
-    .replace(CASH_HINT, " ")
-    .replace(CARD_HINT, " ")
-    .replace(TITLE_NOISE, " ")
-    .replace(MONEY_NOISE, " ")
-    .replace(/(^|\s)[عف](?=ال)/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
+  const named = body.split(numbers[0]).map((side) =>
+    side
+      .replace(CASH_HINT, " ")
+      .replace(CARD_HINT, " ")
+      .replace(TITLE_NOISE, " ")
+      .replace(MONEY_NOISE, " ")
+      .replace(/(^|\s)[عف](?=ال)/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim()
+  ).filter(Boolean);
+  // «اشتريت لحمة ب 300 طلعت وحشة»: words on both sides of the price say more than an item.
+  if (named.length !== 1) return null;
+  const title = named[0];
 
   // No title means we would be proposing "spend 50 on ???". The model can ask.
   if (title.length < 2 || title.split(" ").length > 5) return null;

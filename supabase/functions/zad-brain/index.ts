@@ -138,7 +138,8 @@ import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
-import { chooseCategory, clockReminderAt, type FastIntent, oneListLine, onePantryRow, parseFastPath, saysBought } from "./fastPath.ts";
+import { chooseCategory, clockReminderAt, type FastIntent, oneListLine, onePantryRow, parseFastPath, saidCurrency, saysBought } from "./fastPath.ts";
+import { CURRENCY_WORD } from "../_shared/arabicText.ts";
 import { recordUsage } from "../_shared/usageLedger.ts";
 import {
   addDays, answerAsk, type Ask, type AskFacts, type AskSpendRow, BUDGET_ASKS, COMPARED_ASKS, cycleWindow, foldSpend, leftAfter, LEDGER_ASKS,
@@ -2343,14 +2344,19 @@ async function answerFastPath(
     title: intent.title,
   };
   if (intent.wallet) input.wallet = intent.wallet;
+  // التعلّم: الاسم اللي العميل أو الموديل صنّفه مرة مابيرجعش للموديل. من غير فئة معروفة = الموديل.
+  const [who, past, lessons] = await Promise.all([
+    sb.from("zad_users").select("currency").eq("id", userId).maybeSingle(),
+    sb.from("zad_transactions").select("title,merchant_name,category").eq("user_id", userId)
+      .eq("txn_kind", "expense").order("created_at", { ascending: false }).limit(300),
+    sb.from("zad_corrections").select("subject,right_answer").eq("user_id", userId)
+      .eq("kind", "category").order("created_at", { ascending: false }).limit(100),
+  ]);
+  const currency = (who.data as { currency: string | null } | null)?.currency ?? "غير معروف";
+  const unit = saidCurrency(said.message);
+  // «صرفت 100 ريال» وحسابه بالجنيه: تحويل مش تسجيل.
+  if (unit && unit !== CURRENCY_WORD[currency]) return null;
   if (intent.kind === "log_expense") {
-    // التعلّم: الاسم اللي العميل أو الموديل صنّفه مرة مابيرجعش للموديل. من غير فئة معروفة = الموديل.
-    const [past, lessons] = await Promise.all([
-      sb.from("zad_transactions").select("title,merchant_name,category").eq("user_id", userId)
-        .eq("txn_kind", "expense").order("created_at", { ascending: false }).limit(300),
-      sb.from("zad_corrections").select("subject,right_answer").eq("user_id", userId)
-        .eq("kind", "category").order("created_at", { ascending: false }).limit(100),
-    ]);
     const category = chooseCategory(intent.title, past.data ?? [], lessons.data ?? []);
     if (!category) return null;
     input.category = category;
@@ -2383,8 +2389,6 @@ async function answerFastPath(
     return { reply: left ? `تمام. ${left}` : "تمام", proposals: [], executed };
   }
 
-  const { data: userRow } = await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle();
-  const currency = (userRow as { currency: string | null } | null)?.currency ?? "غير معروف";
   return {
     reply: "محتاج تأكيدك على ده قبل ما أسجله",
     proposals: [{ tool: "log_transaction", input, summary: describeProposal("log_transaction", input, currency) }],

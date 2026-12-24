@@ -126,6 +126,14 @@ Deno.test("a time of day is not a price", () => {
   assertEquals(bareMoneyLog("انبوبة البوتاجاز ب 200"), true);
 });
 
+Deno.test("a reading, an age, a code or a price report is not a spend", () => {
+  for (const m of ["السكر 180", "سكر صايم 110", "سكري ٢٥٠", "ضغطي 140", "الحرارة 38", "حرارتي 39", "وزني 80", "عمري 35", "الكود 4821", "قراءة العداد 5200", "اللحمة بقت ب 400"]) {
+    assertEquals(bareMoneyLog(m), false, m);
+    assertEquals(wantsForcedLog(m, "تمام"), false, m);
+  }
+  for (const m of ["سكر ب 35", "لحمة ب 400", "قهوة 50"]) assertEquals(bareMoneyLog(m), true, m);
+});
+
 Deno.test("an amount in words is still money (nightly eval 10/11, log_two_thousand_word)", () => {
   assertEquals(bareMoneyLog("ألفين جنيه درس خصوصي"), true);
   assertEquals(wantsForcedLog("ألفين جنيه درس خصوصي", "أبشر، بجهز لك تسجيلها بـ 2000 ريال تحت فئة التعليم.\n\nتبي أعتمدها الحين؟"), true);

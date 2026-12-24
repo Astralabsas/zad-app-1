@@ -4,7 +4,7 @@
 // about what must NOT match.
 
 import { assertEquals } from "jsr:@std/assert@1";
-import { chooseCategory, clockReminderAt, normalizeDigits, oneListLine, onePantryRow, parseFastPath, saysBought } from "./fastPath.ts";
+import { chooseCategory, clockReminderAt, normalizeDigits, oneListLine, onePantryRow, parseFastPath, saidCurrency, saysBought } from "./fastPath.ts";
 import { EVAL_CASES } from "./evals/cases.ts";
 import { freshContext, validateTool } from "./validators.ts";
 
@@ -122,6 +122,16 @@ Deno.test("over the whole eval set, exactly these money messages match", () => {
     if (r?.kind === "log_expense" || r?.kind === "log_income") got[c.id] = [r.kind, r.amount];
   }
   assertEquals(got, MONEY_CASES);
+});
+
+Deno.test("a price report, a complaint after the price, or another currency goes to the model", () => {
+  for (const m of ["اللحمة ب 400", "اللحمة بقت ب 400", "اشتريت لحمة ب 300 طلعت وحشة", "صرفت 100 دولار سجاير", "السكر 180", "ضغطي 140"]) {
+    assertEquals(parseFastPath(m), null, m);
+  }
+  assertEquals(parseFastPath("لحمة ب 400")?.kind, "log_expense");
+  assertEquals(saidCurrency("صرفت 100 ريال أكل"), "ريال");
+  assertEquals(saidCurrency("صرفت 100 جنيها أكل"), "جنيه");
+  assertEquals(saidCurrency("صرفت 100 أكل"), null);
 });
 
 Deno.test("money near-misses stay with the model", () => {
