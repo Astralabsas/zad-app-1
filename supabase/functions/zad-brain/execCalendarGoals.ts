@@ -6,6 +6,8 @@ import type { ToolDeps } from "./execDeps.ts";
 import { formatChefResult, pantryForChef } from "./chef.ts";
 import { APPOINTMENT_KINDS, APPOINTMENT_RECURRENCES, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
 import { resolveLocalIso, normalizeForPerson } from "./shared.ts";
+import { asksToRing, correctedStart } from "./saidTime.ts";
+import { setNativeAlarm } from "./nativeAlarm.ts";
 import { brokeModePlan } from "../_shared/brokeMode.ts";
 import { suggestChallengeCap } from "../_shared/savingsChallenge.ts";
 import { recordAction, writeRows } from "./audit.ts";
@@ -25,6 +27,16 @@ import { appointmentAgenda, type AppointmentRow, matchesAppointmentQuery, search
 import { bookingConflicts, bookingQuestion } from "./scheduleGuard.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
+/** «صحيني» خلال ٢٤ ساعة: المنبه يروح للموبايل كمان (خلف ZAD_NATIVE_ALARM). مااتبعتش ⇒ ولا كلمة. */
+async function ringPhone(sb: SupabaseClient, userId: string, ctx: RunContext, tz: string, startsAt: string, label: string): Promise<string> {
+  const ahead = Date.parse(startsAt) - Date.now();
+  if (!(ahead > 0 && ahead <= 86_400_000) || !asksToRing(ctx.said, ctx.heard)) return "";
+  const [hour, minute] = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .format(new Date(startsAt)).split(":").map(Number);
+  const result = await setNativeAlarm(sb, userId, { hour, minute, label });
+  return result.includes('"status":"sent"') ? " وبعتّ المنبه لموبايلك." : "";
+}
+
 export async function execCalendarGoals(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
   const { callCoreIntel, clashCandidates, appointmentMemory } = deps;
   switch (name) {
@@ -91,8 +103,9 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       // بتوقيت العميل، مش بتوقيت السيرفر — resolveLocalIso بيشرح ليه ده كان بيزحلق
       // كل ميعاد ساعتين/تلاتة. الرفض هنا أحسن من ميعاد في وقت غلط: تذكير دوا في وقت
       // غلط أسوأ من إنه مايتسجلش.
-      const startsAt = resolveLocalIso(input.starts_at, snap?.now_local?.utc_offset ?? "+00:00");
-      if (!startsAt) return "مرفوض: الوقت مش مفهوم — اكتبه ISO بالمنطقة الزمنية (مثال 2026-09-19T17:00:00+03:00) أو اسأل العميل الساعة بالظبط.";
+      const modelStart = resolveLocalIso(input.starts_at, snap?.now_local?.utc_offset ?? "+00:00");
+      if (!modelStart) return "مرفوض: الوقت مش مفهوم — اكتبه ISO بالمنطقة الزمنية (مثال 2026-09-19T17:00:00+03:00) أو اسأل العميل الساعة بالظبط.";
+      const startsAt = correctedStart(modelStart, ctx.said, snap?.now_local);
       const tz = snap?.now_local?.time_zone ?? "UTC";
       // ٨ج.٥: المراجعة قبل الحجز — تعارض، شغل، نوم، جرعة متكررة ⇒ سؤال واحد بدل ميعاد غلط. فشل القراية = يتحجز.
       if (input.confirm_conflict !== true) {
@@ -135,7 +148,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       const reserved = row.expected_cost ? ` وحجزت ${row.expected_cost} من المتاح لحد الميعاد.` : "";
       const recalled = await appointmentMemory(sb, userId, [title, input.place_label, input.for_person]);
       const bind = await appointmentBindOffer(userId, normalizeForPerson(input.for_person), { title, kind: String(input.kind), timeLabel: when }, supabaseHandoffPort(sb)).catch(() => "");
-      return `تم تسجيل الميعاد «${title}» ${when}${repeat} — هفكّره بصوتي ${Number(input.remind_minutes_before) > 0 ? "قبلها" : "في وقته"}.${reserved}${recalled}${bind}`;
+      return `تم تسجيل الميعاد «${title}» ${when}${repeat} — هفكّره بصوتي ${Number(input.remind_minutes_before) > 0 ? "قبلها" : "في وقته"}.${reserved}${recalled}${bind}${await ringPhone(sb, userId, ctx, tz, row.starts_at, row.title)}`;
     }
     case "update_appointment": {
       const id = String(input.appointment_id).trim();
@@ -146,7 +159,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       if (input.starts_at !== undefined) {
         const moved = resolveLocalIso(input.starts_at, snap?.now_local?.utc_offset ?? "+00:00");
         if (!moved) return "مرفوض: الوقت الجديد مش مفهوم — اكتبه ISO بالمنطقة الزمنية أو اسأل العميل الساعة بالظبط.";
-        patch.starts_at = moved;
+        patch.starts_at = correctedStart(moved, ctx.said, snap?.now_local, (before as { starts_at?: string }).starts_at);
       }
       if (input.title !== undefined) patch.title = String(input.title).trim().slice(0, 160);
       // ٨ج.٣: المكان والتكرار ووقت التذكير — من غير كده «خليه كل أسبوع» كانت مسح وإضافة.
@@ -196,7 +209,10 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
         const others = Object.keys(doorPatch).length > 1 ? " وباقي التعديلات اتطبقت." : "";
         return `سجلت إن المرة دي من ميعاد «${String(a.title ?? b.title)}» تمت. الميعاد متكرر ولسه مستمر.${others}${reserved}`;
       }
-      return `تم تعديل الميعاد «${b.title}».${reserved}`;
+      const rang = patch.starts_at !== undefined && status === "upcoming"
+        ? await ringPhone(sb, userId, ctx, snap?.now_local?.time_zone ?? "UTC", String(a.starts_at ?? patch.starts_at), String(a.title ?? b.title))
+        : "";
+      return `تم تعديل الميعاد «${b.title}».${reserved}${rang}`;
     }
     case "delete_appointment": {
       // حذف حقيقي (٨ج.٣) — «الغيه» لسه update_appointment بـcancelled؛ ده لـ«امسحه خالص» أو ميعاد اتسجل غلط.
