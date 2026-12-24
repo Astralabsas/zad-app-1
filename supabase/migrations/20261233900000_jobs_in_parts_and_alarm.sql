@@ -7,8 +7,8 @@
 --    minutes now keeps one day of successful runs; failures and the other jobs keep 14 days (about 13,400 rows).
 -- 3. A cron counts as succeeded once its call is queued, so zad_diag_http_calls says what the call answered.
 --
--- Rollback: schedule both jobs at '17 3 * * *' and '53 4 * * *' without 'part', and restore zad_prune_cron_history
--- from 20261019110000.
+-- Rollback: docs/agent/RELEASE_1455.md. The schedules first (supabase/sql/rollback/20261233900000_jobs_whole_again.sql);
+-- the new pruning can stay.
 
 select cron.unschedule('nightly-dream-reflection') where exists (select 1 from cron.job where jobname = 'nightly-dream-reflection');
 select cron.schedule('nightly-dream-reflection', '17-26 3 * * *', $cron$
