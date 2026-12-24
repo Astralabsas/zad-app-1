@@ -1463,15 +1463,26 @@ export async function processVoiceMoments(
   const since = new Date(now() - MOMENT_MAX_AGE_MS).toISOString();
   // pending، أو محجوز من معالج مات قبل ما يخلّص. الحجز الذرّي تحت هو اللي بيمنع التكرار.
   const claimable = () => `status.eq.pending,and(status.eq.sending,claimed_at.lt.${new Date(now() - CLAIM_STALE_MS).toISOString()})`;
-  let query = sb.from("zad_voice_moments")
-    .select("id,user_id,moment,facts,attempts,created_at,dedupe_key")
-    .or(claimable()).gte("created_at", since);
-  if (onlyUserId) query = query.eq("user_id", onlyUserId);
-  const { data, error } = await query.order("created_at", { ascending: true }).limit(limit);
-  if (error) throw new Error(`voice moments read failed: ${error.message}`);
+  const oldest = async (n: number, only?: (q: any) => any): Promise<VoiceMomentRow[]> => {
+    let query = sb.from("zad_voice_moments")
+      .select("id,user_id,moment,facts,attempts,created_at,dedupe_key")
+      .or(claimable()).gte("created_at", since);
+    if (onlyUserId) query = query.eq("user_id", onlyUserId);
+    if (only) query = only(query);
+    const { data, error } = await query.order("created_at", { ascending: true }).limit(n);
+    if (error) throw new Error(`voice moments read failed: ${error.message}`);
+    return (data ?? []) as VoiceMomentRow[];
+  };
+  let rows = await oldest(limit);
+  // Rain queues a row per account every hour. A full batch with rain in it may hide reminders behind it, so those
+  // come first, and twice as many rain rows go with them to drain the hour.
+  if (rows.length === limit && rows.some((r) => r.moment === RAIN_SOON_MOMENT)) {
+    const others = await oldest(limit, (q) => q.neq("moment", RAIN_SOON_MOMENT));
+    rows = [...others, ...await oldest(limit * 2, (q) => q.eq("moment", RAIN_SOON_MOMENT))];
+  }
 
   const result = { sent: 0, skipped: 0, failed: 0 };
-  for (const row of (data ?? []) as VoiceMomentRow[]) {
+  for (const row of rows) {
     // كرون كل دقيقة وكرون كل ٥ دقايق والتطبيق ممكن يقروا نفس الصف في نفس اللحظة (20260915002000).
     // اللي بيكسب التحديث المشروط هو بس اللي بيبعت.
     const { data: claimed, error: claimError } = await sb.from("zad_voice_moments")
