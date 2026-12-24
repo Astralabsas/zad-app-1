@@ -129,11 +129,11 @@ export async function consume(
  *
  * Since 20261012020000 every request is priced in one balance, «محاولات», so the
  * message says what this one costs, what is left, and when the free balance comes back —
- * a paywall with no time on it reads as "never". Since 20261110210000 the free plan
- * refills every two hours (20 messages), so no free message may say «الشهر ده» or a
+ * a paywall with no time on it reads as "never". Since 20261234010000 the free plan
+ * refills every day (30 messages), so no free message may say «الشهر ده» or a
  * fixed count: the server owns the numbers, the message gives the time.
  * `quota_exhausted` is the paid monthly wall; a free row only reaches it through an
- * older server, and then it reads as the two-hour refill too.
+ * older server, and then it reads as the daily refill too.
  * `tz` is the account's market zone, so the time is the one on the customer's wall.
  */
 export function lockedReply(d: EntitlementDecision, tz = "UTC", ad?: AdInvitation): string {
@@ -151,8 +151,8 @@ export function lockedReply(d: EntitlementDecision, tz = "UTC", ad?: AdInvitatio
     ? `الطلب ده محتاج ${attempts(d.cost)} وفاضل معاك ${attempts(d.left)}.`
     : "خلص رصيد محاولاتك دلوقتي.";
   const refill = d.cycle_reset_at
-    ? ` رصيدك المجاني بيتجدد لوحده الساعة ${arabicTime(d.cycle_reset_at, tz)} (كل ساعتين).`
-    : " رصيدك المجاني بيتجدد لوحده كل ساعتين.";
+    ? ` رصيدك المجاني بيتجدد لوحده الساعة ${arabicTime(d.cycle_reset_at, tz)} (كل يوم).`
+    : " رصيدك المجاني بيتجدد لوحده كل يوم.";
   const weekly = d.next_weekly_free_at
     ? `واستشارتك الأسبوعية المجانية الجاية ${arabicDate(d.next_weekly_free_at, tz)}.`
     : "";

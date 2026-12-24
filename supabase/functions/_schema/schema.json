@@ -824,6 +824,7 @@
     "cycle_reset_at",
     "last_free_brain_at",
     "media_pass_expires_at",
+    "media_reset_at",
     "purchase_token",
     "scan_left",
     "tier",

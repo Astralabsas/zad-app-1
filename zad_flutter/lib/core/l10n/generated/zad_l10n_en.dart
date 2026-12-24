@@ -200,7 +200,7 @@ class ZadL10nEn extends ZadL10n {
   String get paywallBasicPerkNoAds => 'No ads at all';
 
   @override
-  String get paywallBasicPerkAttempts => '300 attempts a month (about 10 a day)';
+  String get paywallBasicPerkAttempts => '3,000 attempts a month (about 100 a day)';
 
   @override
   String get paywallBasicPerkPriority => 'Your place is kept at busy times, and Zad remembers your conversations longer';
@@ -218,7 +218,7 @@ class ZadL10nEn extends ZadL10n {
   String get paywallAllBasicPerks => 'Everything in Basic';
 
   @override
-  String get paywallPlusPerkAttempts => '1,000 attempts a month (about 33 a day)';
+  String get paywallPlusPerkAttempts => '6,000 attempts a month (about 200 a day)';
 
   @override
   String get paywallPlusPerkDaily => 'Enough for receipt scans and a deep analysis every day';
@@ -230,7 +230,7 @@ class ZadL10nEn extends ZadL10n {
   String get paywallFamilyBadge => 'Biggest allowance';
 
   @override
-  String get paywallFamilyPerkAttempts => '2,500 attempts a month (about 83 a day)';
+  String get paywallFamilyPerkAttempts => '9,000 attempts a month (about 300 a day)';
 
   @override
   String get paywallFamilyPerkHeavy => 'For whoever leans on Zad most at home';
@@ -275,7 +275,7 @@ class ZadL10nEn extends ZadL10n {
   String get paywallStayFree => 'Or stay on the free plan';
 
   @override
-  String get paywallFreeTerms => 'Every 2 hours: 20 messages, 3 voice questions and 2 images, and logging expenses is always free. A deep analysis costs 3 messages.';
+  String get paywallFreeTerms => 'Every day: 30 messages. Every 2 hours: 3 voice questions and 2 images. Logging expenses is always free. A deep analysis costs 3 messages.';
 
   @override
   String get paywallFromPlay => 'From Google Play';
