@@ -79,7 +79,8 @@ import { mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
 import { deliverRestockLink } from "./restockLink.ts";
 import { TRACK_DAYS, CONSOLIDATION_MIN_USER_TURNS, consolidateDay, type DayTurn, type FamilyLine, type KnownNote, SHOPPING_ADD_ACTION, TRAIT_CONFIDENCE, TRAIT_SCOPE } from "./consolidation.ts";
 import { loadSharedHistory, markUnanswered, pickHistory, recordAppConfirm, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
-import { accountsOfPart, runDailyForUsers, trackedRun } from "./dailyBrain.ts";
+import { accountsOfPart, callPacer, RESEARCH_CALLS, researchTurns, runDailyForUsers, trackedRun } from "./dailyBrain.ts";
+import { allPages } from "../_shared/allPages.ts";
 import { familyDigestEnabled, runFamilyDigest } from "./familyDigestWiring.ts";
 import { runFamilyMeeting, shouldRunMeeting } from "./familyMeetingWiring.ts";
 import { runTravelKit, travelKitEnabled } from "./travelKitWiring.ts";
@@ -5497,7 +5498,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const sbDaily = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       // الحسابات النشطة بس (zad_active_user_ids، ZAD_DREAM_PLAN.md ع٦): ٣ من ٦ عمرهم ما كلّموا زاد وكانوا
       // بياخدوا تحليل كل يوم. لو الدالة وقعت، الكل زي الأول — العقل مايسكتش بسببها.
-      const { data: active, error: activeErr } = await sbDaily.rpc("zad_active_user_ids", { p_days: 7 });
+      const { data: active, error: activeErr } = await allPages((from, to) => sbDaily.rpc("zad_active_user_ids", { p_days: 7 }).range(from, to));
       let ids: string[];
       if (!activeErr && Array.isArray(active)) {
         ids = (active as Array<string | { zad_active_user_ids?: string }>)
@@ -5505,19 +5506,23 @@ async function handleRequest(req: Request): Promise<Response> {
           .filter(Boolean);
       } else {
         console.error("zad_active_user_ids failed, analysing every account:", activeErr?.message);
-        const { data: accounts, error } = await sbDaily.from("zad_users").select("id").limit(500);
+        const { data: accounts, error } = await allPages<{ id: string }>((from, to) => sbDaily.from("zad_users").select("id").order("id").range(from, to));
         if (error) {
           return new Response(JSON.stringify({ ok: false, error: error.message }), { status: 500, headers: CORS_HEADERS });
         }
-        ids = (accounts ?? []).map((a: { id: string }) => a.id);
+        ids = (accounts ?? []).map((a) => a.id);
       }
-      ids = accountsOfPart(ids, body.part);
+      ids = accountsOfPart(ids, body.part, body.parts);
+      const pace = callPacer();
+      const researching = researchTurns(ids, Math.floor(Date.now() / 86_400_000));
       const work = trackedRun(() => sbDaily.from("zad_admin_alert_log"), `daily:${body.part ?? "all"}`, ids.length, () => runDailyForUsers(ids, async (userId) => {
         try {
+          const research = researching.has(userId);
+          await pace(research ? 1 + RESEARCH_CALLS : 1);
           const res = await fetch(`${SUPABASE_URL}/functions/v1/zad-brain`, {
             method: "POST",
             headers: { "content-type": "application/json", "authorization": `Bearer ${SERVICE_ROLE_KEY}` },
-            body: JSON.stringify({ trigger: "daily", user_id: userId }),
+            body: JSON.stringify({ trigger: "daily", user_id: userId, research }),
             signal: AbortSignal.timeout(140_000),
           });
           if (!res.ok) console.error(`[daily_brain] ${userId} → ${res.status}`);
@@ -5526,7 +5531,7 @@ async function handleRequest(req: Request): Promise<Response> {
           console.error(`[daily_brain] ${userId} failed:`, (e as Error).message);
           return false;
         }
-      }));
+      }, 5));
       const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
       if (runtime?.waitUntil) runtime.waitUntil(work);
       else await work;
@@ -5574,13 +5579,15 @@ async function handleRequest(req: Request): Promise<Response> {
       // never got their night (60 accounts on 12/12/2026). Now every account gets its own call with
       // user_id, three at a time, like run_daily_brain; each call does one account's work below.
       if (!targetUserId) {
-        const { data: accounts, error: accountsErr } = await sbDream.from("zad_users").select("id").order("id");
+        const { data: accounts, error: accountsErr } = await allPages<{ id: string }>((from, to) => sbDream.from("zad_users").select("id").order("id").range(from, to));
         if (accountsErr) {
           return new Response(JSON.stringify({ ok: false, error: accountsErr.message }), { status: 500, headers: CORS_HEADERS });
         }
-        const ids = accountsOfPart((accounts ?? []).map((a: { id: string }) => a.id), body.part);
+        const ids = accountsOfPart((accounts ?? []).map((a) => a.id), body.part, body.parts);
+        const pace = callPacer();
         const fanOut = trackedRun(() => sbDream.from("zad_admin_alert_log"), `nightly:${body.part ?? "all"}`, ids.length, () => runDailyForUsers(ids, async (userId) => {
           try {
+            await pace();
             const res = await fetch(`${SUPABASE_URL}/functions/v1/zad-brain`, {
               method: "POST",
               headers: { "content-type": "application/json", "authorization": `Bearer ${SERVICE_ROLE_KEY}` },
@@ -6357,7 +6364,8 @@ async function handleRequest(req: Request): Promise<Response> {
     // «فريق زاد»: الموظفين بيلفّوا على البيت قبل التحليل اليومي (staff.ts) — من غير نداء موديل —
     // وملاحظاتهم بتدخل الصندوق اللي الشات بيقراه، وبتدخل برومبت التحليل ده.
     const staff = trigger === "daily" ? await runStaffRound(sb, userId) : [];
-    if (trigger === "daily") {
+    // A morning run of many accounts lets only some research (dailyBrain.ts researchTurns).
+    if (trigger === "daily" && body.research !== false) {
       const research = await runResearch(sb, userId, async (q) =>
         ((await callCoreIntel("web_search", { query: q }, userId))?.results ?? []) as SearchHit[]);
       if (research) staff.push(research);
