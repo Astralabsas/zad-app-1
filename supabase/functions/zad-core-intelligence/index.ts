@@ -2342,10 +2342,15 @@ async function handle(req: Request): Promise<Response> {
         phase: "inner", ok: upstream.ok, provider: upstream.headers.get("X-Zad-Voice-Provider") ?? "none",
       }));
       if (!upstream.ok || !upstream.body) {
-        // جرّبنا المسبح كله + Azure — نرجّع تفاصيل المحاولات (بدون أي مادة مفتاح) عشان اللوج يقول الحقيقة
+        // نرجّع تفاصيل المحاولات (بدون أي مادة مفتاح) عشان اللوج يقول الحقيقة، وmissed بيقول كل مزود سكت ليه
         let attempts: unknown = null;
-        try { attempts = (await upstream.json())?.attempts ?? null; } catch { /* non-json */ }
-        console.error(`[CoreIntel] voice providers exhausted (Gemini pool + Azure)`, JSON.stringify(attempts));
+        let missed: unknown = null;
+        try {
+          const body = await upstream.json();
+          attempts = body?.attempts ?? null;
+          missed = body?.missed ?? null;
+        } catch { /* non-json */ }
+        console.error(`[CoreIntel] voice providers exhausted`, JSON.stringify({ attempts, missed }));
         return jsonResponse({ error: "voice provider unavailable", attempts }, 502);
       }
       return new Response(upstream.body, {

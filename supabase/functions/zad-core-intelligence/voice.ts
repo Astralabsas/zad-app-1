@@ -440,13 +440,15 @@ export async function requestVoiceWithFallback(
   // Saudi accounts hear Groq's Saudi voice first; everyone else gets it after Gemini, before Azure.
   if (groqStep) countryCode(input.country ?? legacyDialectCountry(dialectInstruction)) === "SA" ? steps.unshift(groqStep) : steps.push(groqStep);
   if (azureStep) preferAzure ? steps.unshift(azureStep) : steps.push(azureStep);
-  const hit = await runVoiceChain(steps, chainStore, Date.now, budgetGuard);
+  // `missed` says why each step stayed silent: resting, refused, timed out, or never set up.
+  const missed = azure ? [] : ["azure:not_configured"];
+  const hit = await runVoiceChain(steps, chainStore, Date.now, budgetGuard, missed);
   if (hit) {
-    if (hit.id !== "gemini_paid") console.warn(`[CoreIntel] voice served by ${hit.id}; attempts=${JSON.stringify(attempts)}`);
+    if (hit.id !== "gemini_paid") console.warn(`[CoreIntel] voice served by ${hit.id}; attempts=${JSON.stringify(attempts)} missed=${missed.join(" ")}`);
     return hit.value;
   }
   return new Response(
-    JSON.stringify({ error: "voice_provider_unavailable", attempts }),
+    JSON.stringify({ error: "voice_provider_unavailable", attempts, missed }),
     { status: 502, headers: { "Content-Type": "application/json" } },
   );
 }

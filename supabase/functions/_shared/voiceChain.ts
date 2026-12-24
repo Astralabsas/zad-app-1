@@ -75,16 +75,23 @@ export function worstStatus(statuses: Array<number | null | undefined>): number 
   return statuses.find((s) => typeof s === "number" && s >= 500) ?? null;
 }
 
-/** First provider (in order, not cooling) that speaks; null = none, caller falls back to text. */
+/**
+ * First provider (in order, not cooling) that speaks; null = none, caller falls back to text.
+ * [missed] collects `id:reason` for every step that did not speak, including the ones never called.
+ */
 export async function runVoiceChain<T>(
   steps: ChainStep<T>[],
   store: VoiceChainStore | null,
   now: () => number = Date.now,
   budget?: VoiceBudgetGuard | null,
+  missed: string[] = [],
 ): Promise<{ id: string; value: T } | null> {
   const cooled = store ? await store.cooledUntil() : new Map<string, number>();
   for (const s of steps) {
-    if ((cooled.get(s.id) ?? 0) > now()) continue;
+    if ((cooled.get(s.id) ?? 0) > now()) {
+      missed.push(`${s.id}:resting`);
+      continue;
+    }
     const bucket = s.budgetBucket ?? (s.id === "gemini_paid" ? "google_tts_paid" : undefined);
     if (bucket && budget !== undefined && budget !== null) {
       const decision = await authorizeGoogleSpend(budget.store, {
@@ -94,6 +101,7 @@ export async function runVoiceChain<T>(
       });
       if (!decision.allowed) {
         budget.onDenied?.(s.id, decision);
+        missed.push(`${s.id}:${decision.reason}`);
         continue;
       }
     }
@@ -106,7 +114,9 @@ export async function runVoiceChain<T>(
     const until = r.status === 429 ? now() + (r.retryAfterSec ? r.retryAfterSec * 1000 : QUOTA_COOLDOWN_MS)
       : r.status !== null && r.status >= 500 ? now() + SERVER_COOLDOWN_MS
       : accountRefused(r) ? now() + REFUSED_COOLDOWN_MS : null;
-    await store?.record(s.id, false, until, r.error ?? (r.status === null ? "threw" : `http_${r.status}`));
+    const why = r.error ?? (r.status === null ? "threw" : `http_${r.status}`);
+    missed.push(`${s.id}:${why}`);
+    await store?.record(s.id, false, until, why);
   }
   return null;
 }

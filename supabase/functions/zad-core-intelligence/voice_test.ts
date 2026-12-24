@@ -1,5 +1,5 @@
 import { assertEquals, assertExists } from "jsr:@std/assert@1";
-import { bearerToken, chatReplyEmotion, requestGeminiVoice, validateVoicePayload, VOICE_IDS } from "./voice.ts";
+import { bearerToken, chatReplyEmotion, requestGeminiVoice, requestVoiceWithFallback, validateVoicePayload, VOICE_IDS } from "./voice.ts";
 
 Deno.test("voice synthesis requires bounded, non-empty text", () => {
   assertEquals(validateVoicePayload({ text: "", persona: "sarah_warm" }), null);
@@ -104,4 +104,11 @@ Deno.test("a chat reply takes one feeling from its first sentence", () => {
   // An older app sends nothing: the steady delivery of #51.
   assertEquals(chatReplyEmotion(undefined), "warm");
   assertEquals(chatReplyEmotion("  "), "warm");
+});
+
+Deno.test("an exhausted chain names the provider that was never set up", async () => {
+  const down = (() => Promise.resolve(new Response("{}", { status: 503 }))) as unknown as typeof fetch;
+  const res = await requestVoiceWithFallback({ text: "أهلاً", voiceId: VOICE_IDS.sarah_warm }, ["g1"], null, down);
+  assertEquals(res.status, 502);
+  assertEquals((await res.json()).missed, ["azure:not_configured", "gemini_paid:http_503"]);
 });
