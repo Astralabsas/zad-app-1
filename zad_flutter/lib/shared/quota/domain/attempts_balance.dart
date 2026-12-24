@@ -2,10 +2,10 @@
 /// reports since 20261012020000.
 ///
 /// Logging is free and never counts. A chat message costs 1, a deep analysis
-/// 3. The free tier gets 20 messages, 3 voice questions and 2 images back
-/// every 2 hours, each kind on its own (20261110210000) — what ads earned
-/// comes on top and survives the refill; the paid plans get 300, 1000 or 2500
-/// a month, where a scan still costs 2.
+/// 3. The free tier gets 30 messages back every day (20261234010000), and 3
+/// voice questions and 2 images every 2 hours — what ads earned comes on top
+/// and survives the refill; the paid plans get 3000, 6000 or 9000 a month,
+/// where a scan still costs 2.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -55,7 +55,7 @@ class AttemptsBalance {
     return AttemptsBalance(
       tier: (json['tier'] as String?) ?? 'free',
       left: left.toInt(),
-      perCycle: perCycle is num ? perCycle.toInt() : 20,
+      perCycle: perCycle is num ? perCycle.toInt() : 30,
       nextRefillAt: next is String ? DateTime.tryParse(next) : null,
       adsEnabled: json['ads_enabled'] == true,
       adLeft: adLeft is num ? adLeft.toInt() : 0,
@@ -72,7 +72,7 @@ class AttemptsBalance {
   /// Attempts left now.
   final int left;
 
-  /// What a cycle gives: 20 for the free tier, the plan's monthly figure
+  /// What a cycle gives: 30 a day for the free tier, the plan's monthly figure
   /// otherwise.
   final int perCycle;
 

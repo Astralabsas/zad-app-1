@@ -161,6 +161,7 @@ import { hasServiceRoleAuthorization, resolveAuthedUserId } from "./auth.ts";
 import { bankPulseName, bankWatchEnabled, shouldRecordBankPulse } from "./bankPulse.ts";
 import { DEVICE_KEY_PLACE_HOURLY_LIMIT, type DeviceKeyCall, resolveDeviceKeyCall } from "./deviceKey.ts";
 import { secretMatches } from "../_shared/cronSecret.ts";
+import { inShortPrompt, onDemandPrompt, shortNightDay } from "./promptVariant.ts";
 import { HABIT_TRIAL_KINDS, habitTrialForTask, habitTrialPush } from "./habitTrialPush.ts";
 import { HOUSE_LEARNING_KIND, houseLearningForTask, houseLearningPush } from "./houseLearningPush.ts";
 import { loadMemberTraitsBlock } from "./memberTraits.ts";
@@ -2431,7 +2432,7 @@ export const INTENT_RULE_TOOLS: ReadonlySet<string> = new Set([
   "set_life_circumstance", "end_life_circumstance", "open_support_ticket",
 ]);
 const APPOINTMENT_RULE_TOOLS = ["add_appointment", "update_appointment", "delete_appointment", "find_appointments", "add_place_reminder"];
-export const onDemandPrompt = (): boolean => Deno.env.get("ZAD_ONDEMAND_PROMPT") === "1";
+export { onDemandPrompt };
 /** الأدوات اللي قواعدها تتكتب في اللفة: كل المعروضة، ومعاها قواعد النوايا بس لو النية اتلقطت (أو الوضع شغال في snap). */
 export function ruleToolsFor(scoped: readonly { name: string }[], hinted: readonly string[], onDemand = onDemandPrompt(), message?: string): Set<string> {
   const h = new Set([...hinted, ...(onDemand && message ? ruleIntentKeys(message) : [])]);
@@ -2711,55 +2712,9 @@ async function handleAgentTurnInLane(
   const declaredSource = body.source === "telegram" ? "telegram" as const : "app_chat" as const;
   const lockedLanguage = normalizeLockedLanguage(body.language);
 
-  // المشتركون في باقات مدفوعة (starter, plus, pro) معفيين من السقف اليومي المجاني —
-  // الباقة اتقرت مرة واحدة في handleAgentTurn.
-  // W4 — بوابة السقف اليومي لمستخدمي الباقة المجانية فقط.
-  //
-  // brain_session_expires_at اتشال من هنا. كان إعلان واحد بيفتح **١٢ ساعة استخدام
-  // غير محدود** — تكلفة نداءات مفتوحة مقابل انطباع واحد. وchat_left، اللي المفروض
-  // هو العدّاد، ماكانش بيتقرا في أي مكان في السيرفر: بيتكتب في المنحة وبيتعرض في
-  // أندرويد وبس. فالرصيد كان اسمه موجود ومعناه مش شغال.
-  //
-  // دلوقتي: بعد ما الكوتة المجانية تخلص، كل نداء بيستهلك رصيد إعلان واحد. الاستهلاك
-  // عبر RPC ذرّية لأن قراءة-ثم-كتابة من هنا بتسمح لنداءين متوازيين ياخدوا نفس
-  // الرصيد الأخير.
-  //
-  // حساب الفحص وحساب الطفل بتاع التقييم برّه السقف ده زي ما هم برّه zad_entitlement_consume (#٣٣٥):
-  // التقييم بينادي اللفة كمجاني، فمن ٢٩/١٠ كان بيقف بعد ٦ لفات (٢٠٠ ألف توكن) على chat_left = صفر،
-  // و~٧٠ حالة في الليلة رجعت الرد ده بدل ما تتقاس. سقفهم zad_test_turn_take وحارة eval.
-  // «جرّب تاني» لنفس الرسالة بيبعت نفس request_id، فمابيتخصمش تاني (zad_charge_once).
-  const chargeKey = await chatRequestKey(body.request_id, message || "receipt_bundle");
-  if (!isPaidSubscriber && !quotaExempt(userId, [ACCEPTANCE_USER_ID, Deno.env.get("ZAD_EVAL_CHILD_USER_ID")])) {
-    const today = new Date().toISOString().slice(0, 10);
-    const { data: usageRow } = await sb.from("agent_usage")
-      .select("request_count,input_tokens,output_tokens")
-      .eq("user_id", userId).eq("usage_date", today).maybeSingle();
-    const overFreeQuota = usageRow && (usageRow.request_count >= DAILY_REQUEST_CAP ||
-      (usageRow.input_tokens + usageRow.output_tokens) >= DAILY_TOKEN_CAP);
-    if (overFreeQuota) {
-      // خصم واحد للرسالة (gate.ts): الروتينية من هنا، وغيرها من البوابة التجارية تحت.
-      if (!await openDailyCapCharge(sb, userId, message, String(body.tz ?? "UTC"), charge, chargeKey)) {
-        const ad = await adInvitationFor(sb, userId, message, body.language);
-        const adReply = "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.";
-        return new Response(JSON.stringify({
-          ok: true,
-          // 6.2 (ZAD_SSV_ONLY_ADS): ad = بادج «إعلان» أول النص؛ طفل/رعاية = حد من غير دعوة إعلان ومن غير needs_ad_credit.
-          reply: !ad
-            ? `خلص رصيدي المجاني لليوم. ${adReply}`
-            : ad.show
-            ? `${ad.badge} — خلص رصيدي المجاني لليوم. ${adReply}`
-            : "خلص رصيدي المجاني لليوم. هيتجدد لوحده بكرة، والاشتراك بيفتح زاد من غير الحد ده.",
-          executed: [], proposals: [], tool_attempted: false, rate_limited: true,
-          // الكلاينت بيقرا ده عشان يفتح شاشة الإعلانات بدل ما يعرض نص وبس.
-          ...(ad && !ad.show ? {} : { needs_ad_credit: true }),
-        }), { headers: CORS_HEADERS });
-      }
-    }
-  }
-
   // ── The deterministic layer (gaps item 4) ────────────────────────────────────
-  // Placed after the daily cap and before buildSnapshot/callModel on purpose: a message
-  // this can answer should cost neither a snapshot nor a model request. On 2026-08-15,
+  // Placed before the daily cap, buildSnapshot and callModel on purpose: a message this can
+  // answer costs no model request, so no cap may refuse it (logging an expense is always free). On 2026-08-15,
   // 14 of 14 brain failures were quota; the cheapest request is the one never sent.
   //
   // parseFastPath under-matches by design — see fastPath.ts. Anything it returns null for
@@ -2855,6 +2810,52 @@ async function handleAgentTurnInLane(
       }
     } catch (e) {
       console.error("system answer failed:", (e as Error)?.message ?? "failed");
+    }
+  }
+
+  // المشتركون في باقات مدفوعة (starter, plus, pro) معفيين من السقف اليومي المجاني —
+  // الباقة اتقرت مرة واحدة في handleAgentTurn.
+  // W4 — بوابة السقف اليومي لمستخدمي الباقة المجانية فقط.
+  //
+  // brain_session_expires_at اتشال من هنا. كان إعلان واحد بيفتح **١٢ ساعة استخدام
+  // غير محدود** — تكلفة نداءات مفتوحة مقابل انطباع واحد. وchat_left، اللي المفروض
+  // هو العدّاد، ماكانش بيتقرا في أي مكان في السيرفر: بيتكتب في المنحة وبيتعرض في
+  // أندرويد وبس. فالرصيد كان اسمه موجود ومعناه مش شغال.
+  //
+  // دلوقتي: بعد ما الكوتة المجانية تخلص، كل نداء بيستهلك رصيد إعلان واحد. الاستهلاك
+  // عبر RPC ذرّية لأن قراءة-ثم-كتابة من هنا بتسمح لنداءين متوازيين ياخدوا نفس
+  // الرصيد الأخير.
+  //
+  // حساب الفحص وحساب الطفل بتاع التقييم برّه السقف ده زي ما هم برّه zad_entitlement_consume (#٣٣٥):
+  // التقييم بينادي اللفة كمجاني، فمن ٢٩/١٠ كان بيقف بعد ٦ لفات (٢٠٠ ألف توكن) على chat_left = صفر،
+  // و~٧٠ حالة في الليلة رجعت الرد ده بدل ما تتقاس. سقفهم zad_test_turn_take وحارة eval.
+  // «جرّب تاني» لنفس الرسالة بيبعت نفس request_id، فمابيتخصمش تاني (zad_charge_once).
+  const chargeKey = await chatRequestKey(body.request_id, message || "receipt_bundle");
+  if (!isPaidSubscriber && !quotaExempt(userId, [ACCEPTANCE_USER_ID, Deno.env.get("ZAD_EVAL_CHILD_USER_ID")])) {
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: usageRow } = await sb.from("agent_usage")
+      .select("request_count,input_tokens,output_tokens")
+      .eq("user_id", userId).eq("usage_date", today).maybeSingle();
+    const overFreeQuota = usageRow && (usageRow.request_count >= DAILY_REQUEST_CAP ||
+      (usageRow.input_tokens + usageRow.output_tokens) >= DAILY_TOKEN_CAP);
+    if (overFreeQuota) {
+      // خصم واحد للرسالة (gate.ts): الروتينية من هنا، وغيرها من البوابة التجارية تحت.
+      if (!await openDailyCapCharge(sb, userId, message, String(body.tz ?? "UTC"), charge, chargeKey)) {
+        const ad = await adInvitationFor(sb, userId, message, body.language);
+        const adReply = "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.";
+        return new Response(JSON.stringify({
+          ok: true,
+          // 6.2 (ZAD_SSV_ONLY_ADS): ad = بادج «إعلان» أول النص؛ طفل/رعاية = حد من غير دعوة إعلان ومن غير needs_ad_credit.
+          reply: !ad
+            ? `خلص رصيدي المجاني لليوم. ${adReply}`
+            : ad.show
+            ? `${ad.badge} — خلص رصيدي المجاني لليوم. ${adReply}`
+            : "خلص رصيدي المجاني لليوم. هيتجدد لوحده بكرة، والاشتراك بيفتح زاد من غير الحد ده.",
+          executed: [], proposals: [], tool_attempted: false, rate_limited: true,
+          // الكلاينت بيقرا ده عشان يفتح شاشة الإعلانات بدل ما يعرض نص وبس.
+          ...(ad && !ad.show ? {} : { needs_ad_credit: true }),
+        }), { headers: CORS_HEADERS });
+      }
     }
   }
 
@@ -4524,7 +4525,10 @@ async function handleRequest(req: Request): Promise<Response> {
       // الليلي (ZAD_PLAN ٣.٣، كرون eval-nightly): الليلة ليها صف في zad_eval_nights بيقول الدفعة الجاية،
       // فكل نداء بيكمّل من مكان اللي قبله. من غير مفتاح التقييم الليلة بتتقفل بسببها والكرون بيبطّل.
       const nightly = body.nightly === true;
-      const today = new Date().toISOString().slice(0, 10);
+      // variant=short (ليلة قياس البرومبت القصير): بيتقري هنا بس، بعد سر الكرون. أي قيمة تانية = زي العادي.
+      const short = body.variant === "short";
+      const date = new Date().toISOString().slice(0, 10);
+      const today = short ? shortNightDay(date) : date; // مفتاح صف الليلة
       let night: { run_id: string; next_offset: number | null; started_at: string } | null = null;
       if (nightly) {
         const { data: row } = await sbEval.from("zad_eval_nights").select("run_id,next_offset,finished_at,started_at").eq("day", today).maybeSingle();
@@ -4534,7 +4538,7 @@ async function handleRequest(req: Request): Promise<Response> {
         night = row
           ? { run_id: (row as { run_id: string }).run_id, next_offset: (row as { next_offset: number | null }).next_offset, started_at: (row as { started_at: string }).started_at }
           : { run_id: crypto.randomUUID(), next_offset: 0, started_at: new Date().toISOString() };
-        if (!row) await sbEval.from("zad_eval_nights").insert({ day: today, run_id: night.run_id, next_offset: 0, total: EVAL_CASES.length, started_at: night.started_at });
+        if (!row) await sbEval.from("zad_eval_nights").insert({ day: today, run_id: night.run_id, next_offset: 0, total: EVAL_CASES.length, started_at: night.started_at, ...(short ? { note: "short" } : {}) });
       }
       if (!hasEvalKey()) {
         if (nightly) {
@@ -4582,7 +4586,8 @@ async function handleRequest(req: Request): Promise<Response> {
         const t0 = Date.now();
         let row: Record<string, unknown>;
         try {
-          const res = await inLane("eval", () => handleAgentTurnInLane(sbEval, uid, { message: c.message, history: [], confirm_writes: true }, false));
+          const turn = () => inLane("eval", () => handleAgentTurnInLane(sbEval, uid, { message: c.message, history: [], confirm_writes: true }, false));
+          const res = await (short ? inShortPrompt(turn) : turn());
           const payload = await res.json().catch(() => null);
           const outcome = {
             reply: String(payload?.reply ?? ""),

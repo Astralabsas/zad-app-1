@@ -200,7 +200,7 @@ class ZadL10nTr extends ZadL10n {
   String get paywallBasicPerkNoAds => 'Hiç reklam yok';
 
   @override
-  String get paywallBasicPerkAttempts => 'Ayda 300 hak (günde yaklaşık 10)';
+  String get paywallBasicPerkAttempts => 'Ayda 3.000 hak (günde yaklaşık 100)';
 
   @override
   String get paywallBasicPerkPriority => 'Yoğun zamanlarda yerin korunur ve Zad sohbetlerini daha uzun hatırlar';
@@ -218,7 +218,7 @@ class ZadL10nTr extends ZadL10n {
   String get paywallAllBasicPerks => 'Temel\'deki her şey';
 
   @override
-  String get paywallPlusPerkAttempts => 'Ayda 1.000 hak (günde yaklaşık 33)';
+  String get paywallPlusPerkAttempts => 'Ayda 6.000 hak (günde yaklaşık 200)';
 
   @override
   String get paywallPlusPerkDaily => 'Her gün fiş taraması ve derin bir analiz için yeterli';
@@ -230,7 +230,7 @@ class ZadL10nTr extends ZadL10n {
   String get paywallFamilyBadge => 'En geniş kota';
 
   @override
-  String get paywallFamilyPerkAttempts => 'Ayda 2.500 hak (günde yaklaşık 83)';
+  String get paywallFamilyPerkAttempts => 'Ayda 9.000 hak (günde yaklaşık 300)';
 
   @override
   String get paywallFamilyPerkHeavy => 'Evde Zad\'a en çok başvuran kişi için';
@@ -275,7 +275,7 @@ class ZadL10nTr extends ZadL10n {
   String get paywallStayFree => 'Ya da ücretsiz planda kal';
 
   @override
-  String get paywallFreeTerms => 'Her 2 saatte: 20 mesaj, 3 sesli soru ve 2 görsel; harcama kaydetmek her zaman ücretsiz. Derin analiz 3 mesaj sayılır.';
+  String get paywallFreeTerms => 'Her gün 30 mesaj; her 2 saatte 3 sesli soru ve 2 görsel. Harcama kaydetmek her zaman ücretsiz. Derin analiz 3 mesaj sayılır.';
 
   @override
   String get paywallFromPlay => 'Google Play\'den';
