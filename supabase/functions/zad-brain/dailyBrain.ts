@@ -7,6 +7,9 @@
 // حساب كطلب منفصل لنفس الفانكشن بمفتاح الخدمة — كل حساب في تشغيلة لوحده، فحساب بطيء أو
 // واقع مابيوقفش الباقيين، ومفيش تشغيلة واحدة بتقرب من حد وقت الفانكشن.
 
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { allPages } from "../_shared/allPages.ts";
+
 /** بيشغّل [invoke] لكل حساب، [batchSize] في نفس الوقت، ويرجّع العدّ. مابيرميش أبداً. */
 export async function runDailyForUsers(
   userIds: string[],
@@ -58,6 +61,19 @@ export function accountsOfPart(ids: string[], part: unknown, parts?: unknown): s
   return typeof parts === "number"
     ? sorted.filter((id) => hashOf(id) % parts === part)
     : sorted.filter((_, i) => i % DAILY_PARTS === part);
+}
+
+/** Which run of a cron a call is. Without `part` the call handles everyone. */
+export interface RunPart { part?: unknown; parts?: unknown }
+
+/** The accounts active in the last 7 days (every page of them) that fall in this run. */
+export async function activeAccountsOfPart(sb: SupabaseClient, run: RunPart = {}): Promise<string[]> {
+  const { data, error } = await allPages<string | { zad_active_user_ids?: string }>((from, to) =>
+    sb.rpc("zad_active_user_ids", { p_days: 7 }).range(from, to)
+  );
+  if (error) console.error("zad_active_user_ids failed:", error.message);
+  const ids = (data ?? []).map((r) => typeof r === "string" ? r : String(r?.zad_active_user_ids ?? "")).filter(Boolean);
+  return accountsOfPart(ids, run.part, run.parts);
 }
 
 /**

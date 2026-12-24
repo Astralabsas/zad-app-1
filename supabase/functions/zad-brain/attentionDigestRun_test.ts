@@ -9,8 +9,11 @@ function fakeSb(opts: { claim: { title: string; topic: string | null }[][]; tz?:
   const calls: string[] = [];
   const q = (rows: unknown[]) => {
     const b: Record<string, unknown> = {};
-    for (const k of ["select", "eq", "gte", "limit", "in"]) b[k] = () => b;
-    b.then = (r: (v: unknown) => void) => r({ data: rows });
+    let page = rows;
+    for (const k of ["select", "eq", "gte", "order"]) b[k] = () => b;
+    b.in = (_c: string, ids: string[]) => (page = rows.filter((r) => ids.includes((r as { id: string }).id)), b);
+    b.range = (from: number, to: number) => (page = rows.slice(from, Math.min(to + 1, from + 1000)), b);
+    b.then = (r: (v: unknown) => void) => r({ data: page });
     return b;
   };
   const sb = {
@@ -74,4 +77,24 @@ Deno.test("attentionMeta: bills/dues/appointments high, offers/tips low, unknown
   assertEquals(attentionMeta("daily_tip").priority, "low");
   assertEquals(attentionMeta("something_else").priority, "normal");
   assertEquals(attentionMeta(undefined).priority, "normal");
+});
+
+Deno.test("held rows past the first 1,000 are read, and every account is checked", async () => {
+  Deno.env.set("ZAD_ATTENTION_CAP", "1");
+  try {
+    const users = Array.from({ length: 2500 }, (_, i) => ({ id: `u${i}`, timezone: "UTC" }));
+    const held = users.map((u) => ({ user_id: u.id }));
+    const q = (rows: unknown[]) => {
+      const b: Record<string, unknown> = {};
+      let page = rows;
+      for (const k of ["select", "eq", "gte", "order"]) b[k] = () => b;
+      b.in = (_c: string, ids: string[]) => (page = rows.filter((r) => ids.includes((r as { id: string }).id)), b);
+      b.range = (from: number, to: number) => (page = rows.slice(from, Math.min(to + 1, from + 1000)), b);
+      b.then = (r: (v: unknown) => void) => r({ data: page });
+      return b;
+    };
+    const sb = { from: (t: string) => q(t === "zad_attention_sends" ? held : users), rpc: () => Promise.resolve({ data: [], error: null }) };
+    const r = await runAttentionDigest(sb as never, () => Promise.resolve(), NOON_UTC);
+    assertEquals(r.checked, 2500);
+  } finally { Deno.env.delete("ZAD_ATTENTION_CAP"); }
 });

@@ -34,10 +34,12 @@ function fakeSb(opts: { tz?: string; revokeFails?: boolean; commitFails?: boolea
       b.maybeSingle = () => (single = true, b);
       b.insert = (row: Row) => { const r = { id: `rule-${(tables[table] ??= []).length + 1}`, enabled: true, revoked_at: null, created_at: opts.created ?? "2026-12-01T00:00:00Z", ...row }; pending = [r]; tables[table].push(r); return b; };
       b.update = (p: Row) => (upd = p, b);
+      let from = 0, to = Infinity;
+      b.range = (a: number, z: number) => (from = a, to = z, b);
       b.then = (ok: (v: unknown) => unknown) => {
         const m = pending ?? (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
         if (upd) m.forEach((r) => Object.assign(r, upd));
-        return Promise.resolve({ data: single ? m[0] ?? null : m, error: null }).then(ok);
+        return Promise.resolve({ data: single ? m[0] ?? null : m.slice(from, to + 1), error: null }).then(ok);
       };
       return b;
     },
