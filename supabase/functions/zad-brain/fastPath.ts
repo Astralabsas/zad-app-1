@@ -19,16 +19,22 @@
 //
 // ## Money still gets confirmed
 //
-// A matched expense does NOT write. It produces the same proposal the model's
-// log_transaction tool would, and the customer confirms it the same way. The fast path
-// changes who parsed the sentence, not who approves the spend.
+// A match goes through the same log_transaction tool: written at once with undo when the
+// request is explicit, else the same confirmation card. The fast path changes who parsed
+// the sentence, not who approves the spend.
+
+import { bareMoneyLog, FUTURE_INTENT, QUESTION, REFUSAL_SHAPE } from "./forcedLog.ts";
+import { adviceQuestion, scamMessage, transferRequest } from "./moneySafety.ts";
+import { type LocalNow, saidTime } from "./saidTime.ts";
 
 /** What the message turned out to be, or null when the model should handle it. */
 export type FastIntent =
   | { kind: "balance" }
-  | { kind: "log_expense"; amount: number; title: string; wallet: "cash" | "card" | null }
+  | { kind: "log_expense" | "log_income"; amount: number; title: string; wallet: "cash" | "card" | null }
   | { kind: "relative_reminder"; minutes: number; title: string }
-  | { kind: "shopping_add"; item: string };
+  | { kind: "clock_reminder"; at: string; tomorrow: boolean; title: string }
+  | { kind: "shopping_add"; items: string[] }
+  | { kind: "ran_out"; item: string };
 
 const ARABIC_INDIC = "٠١٢٣٤٥٦٧٨٩";
 const EASTERN_ARABIC_INDIC = "۰۱۲۳۴۵۶۷۸۹";
@@ -80,12 +86,50 @@ const BALANCE_PATTERNS: RegExp[] = [
  * Verbs that mean "record this as spent". Deliberately not including bare "دفعت"/"اشتريت"
  * without an amount, and not including anything that could be a question.
  */
-const LOG_VERB = /^(سجل|سجّل|اكتب|احسب|ضيف|أضف|log|add)\s+/;
+const LOG_VERB = /^(سجل|سجّل|سجلي|سجللي|اكتب|احسب|ضيف|أضف|log|add)\s+/;
+/** «صرفت/دفعت…»: it already happened, so no «سجل» is needed (owner, 24/12). */
+const SPENT_VERB = /^(?:صرفت|دفعت|سددت|اشتريت|شريت|جبت|طلبت|عبيت|تسوقت|اتعشينا|اتغدينا)\s+/;
+/** Stripped from the title; «اتعشينا» stays, it is what was bought. */
+const SPENT_PREFIX = /^(?:صرفت|دفعت|سددت|اشتريت|شريت|جبت|طلبت|عبيت|تسوقت)\s+/;
+const INCOME_VERB = /^(?:قبضت|دخلي|(?:استلمت|جالي|نزلي)(?=.*(?:مرتب|راتب|مكاف|حافز|عمول)))\s+/;
 
 const ADD_VERB = /^(ضيف|أضف|add)\s+/;
 const MONEY_WORD = new RegExp(AR_START + "(?:جنيه|جنية|ريال|درهم|دينار|مصروف|egp|sar|aed|kwd)" + AR_END);
 /** A list, shelf or appointment the customer named: a job for the tools, so for the model. */
-const HOUSEHOLD_WORD = /(مخزن|مخزون|قايم|قائم|تسوق|صيدلي|دوا|موعد|ميعاد|pantry|inventory|shopping|list)/;
+const HOUSEHOLD_WORD = /(مخزن|مخزون|قايم|قائم|موعد|ميعاد|pantry|inventory|shopping|list)/;
+
+/** Matching text only: one spelling per letter. */
+function fold(s: string): string {
+  return stripTashkeel(s).replace(/ـ/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
+}
+/** Whole words, with the article and the one-letter prepositions glued to them. */
+const words = (list: string) => new RegExp(`(?:^|\\s)(?:[وبفل]?ال|لل|عال|[وبفل])?(?:${list})(?=\\s|$)`);
+
+/** Tied to another part of the home: the model's tools make those links (bill, debt, medicine, school). */
+const HOME_TIED = words(
+  "فاتوره|فواتير|ايجار|قسط|اقساط|تقسيط|اشتراك|نت|انترنت|كهربا|كهرباء|كهربه|مياه|ميه|غاز|انبوبه|بوتاجاز|مدرسه|مدارس|حضانه|مصاريف|درس|دوا|دواء|ادويه|علاج|صيدليه|" +
+    "دكتور|دكتوره|طبيب|عياده|مستشفي|كشف|تحليل|اشعه|جمعيه|قرض|سلفه|دين|ديون|تامين|رصيد|شحن",
+);
+/** Another person: whose money it was is the model's to work out. */
+const RELATIVE_WORD = words(
+  "ماما|بابا|امي|ابويا|ابني|بنتي|مراتي|جوزي|اخويا|اختي|عيالي|ولادي|عيال|ولاد|صاحبي|صاحبتي|صحابي|جدي|جدتي|خالي|خالتي|عمي|عمتي",
+);
+/** «لأحمد», «لبنتي»: a ل word is somebody, unless it is one of these. */
+const FOR_SOMEONE = /(?:^|\s)ل(?!حم|حوم|بن|يمون|انشون|عبه|لشغل|لبيت|لعربيه|لمطار|لمكتب|لسوق)/;
+/** Not a finished, simple fact: negation, another day, a wish, a refund, somebody's loan or gift. */
+const NOT_SIMPLE = new RegExp(
+  "(?:^|\\s)(?:مش|ما|لا|لاء|لو|اذا|امبارح|امس|اول|بكره|بكرا|غدا|يوم|الاسبوع|الشهر|(?:ال)?شهري|كل|ادتني|اداني|اديت|اديته|خدت|اخدت|هات|عايز|عاوز|محتاج|لازم|نفسي|ممكن|" +
+    "سعر|قصدي|غلط|امسح|احذف|الغي|رجع|رجعت|رجعلي|رجعتلي|استرد|خصم|باقي|فاضل|معايا|عندي|ليا|عليا|سلف|سلفت|استلفت|كسبت|وفرت|حوشت|ميزانيه|هدف|خلصت|خلص)(?=\\s|$)",
+);
+/** Money in words, or a number that counts things: no arithmetic on language here. */
+const NOT_ONE_PRICE = words(
+  "الف|الفين|الاف|مليون|ميه|ميت|ميتين|تلتميه|ربعميه|خمسميه|نص|نصف|ربع|تلت|عشره|عشرين|تلاتين|اربعين|خمسين|ستين|سبعين|تمانين|تسعين|" +
+    "كيلو|كجم|جرام|لتر|علبه|علب|قطعه|قطع|حبه|حبات|كرتونه|كيس|اكياس|ساعه|دقيقه|سنه|سنين|مره|مرات",
+);
+/** Money arriving or moving: never read as «item + amount» spent. */
+const MONEY_IN = words("استلمت|جالي|نزلي|وصلني|بعت|سحبت|شحنت");
+/** Words only an income carries: «المرتب 18000» must never be recorded as spent. */
+const INCOME_WORD = words("مرتب|مرتبي|راتب|راتبي|دخل|عيديه|مكافاه|ارباح|ايراد");
 
 const CASH_HINT = new RegExp(AR_START + "(?:كاش|نقدي|cash)" + AR_END);
 const CARD_HINT = new RegExp(AR_START + "(?:بالكارت|كارت|فيزا|card|visa)" + AR_END);
@@ -95,6 +139,113 @@ const TITLE_NOISE = new RegExp(
   AR_START + "(?:جنيه|جنية|ريال|درهم|دينار|egp|sar|aed|kwd|على|علي|بتاع|من|في)" + AR_END,
   "g",
 );
+const MONEY_NOISE = new RegExp(
+  AR_START + "(?:جنيها|جنيهات|ريالات|دراهم|دنانير|geneh|pounds?|for|ع|ب|بـ|فى|حق|النهارده|النهرده|دلوقتي)" + AR_END,
+  "g",
+);
+
+/**
+ * Money in plain words. Exactly one amount, one purchase, about the customer alone; anything
+ * else is null and the model takes it.
+ */
+function parseMoney(message: string): FastIntent | null {
+  const text = stripTashkeel(message)
+    .replace(/ـ/g, "")
+    .replace(/(\d)[,٬](?=\d{3}(?!\d))/g, "$1")
+    .replace(/(\d)٫(?=\d)/g, "$1.")
+    .replace(/^(?:(?:اه|أه|ايوه|أيوه|طب|تمام) )+/, "")
+    .replace(/(?:^| )يا زاد(?= |$)/, "")
+    .trim();
+  if (MULTI_CLAUSE.test(text)) return null;
+  const plain = fold(text);
+
+  const commanded = LOG_VERB.test(plain);
+  const income = INCOME_VERB.test(plain);
+  const spent = SPENT_VERB.test(plain);
+  // «حلاقة 80»: item and amount, nothing else.
+  if (!commanded && !income && !spent && !(bareMoneyLog(text) && !INCOME_WORD.test(plain) && !MONEY_IN.test(plain))) return null;
+  // «ضيف لبن 2» is two bottles of milk, not a 2-pound expense, and «ضيف موعد الدكتور 5» is
+  // not money at all: the proposal card turned household requests into expenses (owner,
+  // 2026-11-09, «اللي بطلبه من البوت مش بلاقيه»). «ضيف» counts as a log only with a currency.
+  if (ADD_VERB.test(plain) && !MONEY_WORD.test(plain)) return null;
+  if (HOUSEHOLD_WORD.test(plain)) return null;
+  if ([QUESTION, REFUSAL_SHAPE, FUTURE_INTENT, HOME_TIED, RELATIVE_WORD, NOT_SIMPLE, NOT_ONE_PRICE]
+    .some((r) => r.test(plain))) return null;
+  // «فري لانس» is where an income came from, not who a spend was for.
+  if (!income && FOR_SOMEONE.test(plain)) return null;
+  if (scamMessage(text) || adviceQuestion(text) || transferRequest(text)) return null;
+
+  const body = text.replace(commanded ? LOG_VERB : spent ? SPENT_PREFIX : income ? /^\S+\s+/ : /^/, "").trim();
+
+  // Exactly one number. Two numbers means we do not know which is the amount.
+  // The sign is captured deliberately: "سجل -50 قهوة" is not a spend, and matching only
+  // the digits would have turned it into one.
+  const numbers = body.match(/-?\d+(?:\.\d+)?/g);
+  if (!numbers || numbers.length !== 1) return null;
+  const amount = Number(numbers[0]);
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1_000_000) return null;
+  // «جبت لبن 2» is a count, not a price.
+  if (amount < 5 && !MONEY_WORD.test(plain) && !/(^|\s)ب ?\d/.test(plain)) return null;
+
+  const wallet = CASH_HINT.test(plain) ? "cash" as const
+    : CARD_HINT.test(plain) ? "card" as const
+    : null;
+
+  const title = body
+    .replace(numbers[0], " ")
+    .replace(CASH_HINT, " ")
+    .replace(CARD_HINT, " ")
+    .replace(TITLE_NOISE, " ")
+    .replace(MONEY_NOISE, " ")
+    .replace(/(^|\s)[عف](?=ال)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // No title means we would be proposing "spend 50 on ???". The model can ask.
+  if (title.length < 2 || title.split(" ").length > 5) return null;
+
+  return { kind: income ? "log_income" : "log_expense", amount, title, wallet };
+}
+
+// ── الفئة: تاريخ العميل الأول، بعده كلمات كشف الحساب، وإلا الموديل ─────────────────────────────
+
+/** Ported from statement_import.dart, without the home-tied ones; whole words («زين» sat inside «بنزين»). */
+const CATEGORY_WORDS: Array<[string, RegExp]> = ([
+  ["البقالة", "بقاله|تموين|تموينات|سوبرماركت|سوبر ماركت|خضار|خضره|فواكه|لحوم|لحمه|فراخ|سمك|عيش|رغيف|خبز|جبنه|هايبر|ماركت|بنده|العثيم|الدانوب|لولو|كارفور|تميمي|grocery|groceries|supermarket|hypermarket|panda|danube|carrefour|lulu"],
+  ["المطاعم", "مطعم|كافيه|قهوه|عصير|وجبات|اكل|فطار|غدا|عشا|اتعشينا|اتغدينا|hungerstation|mrsool|jahez|توصيل طعام|طلبات|ماكولات|ستاربكس|ماكدونالدز|البيك|كودو|هرفي|دومينوز|starbucks|mcdonald|albaik|kudu|herfy|restaurant|cafe|coffee"],
+  ["المواصلات", "مواصلات|اوبر|uber|careem|taxi|تاكسي|ميكروباص|مترو|نقل|طيران|باص|قطار|flight|المطار"],
+  ["الوقود", "محطه|بنزين|وقود|ديزل|ساسكو|الدريس|نفط|petrol|fuel|sasco|aldrees|naft"],
+  ["التعليم", "تعليم|جامعه|دوره|تدريب|university|course|udemy"],
+] as Array<[string, string]>).map(([category, list]) => [category, words(list)]);
+
+/** Categories that carry links of their own, so a lesson pointing at them still goes to the model. */
+const MODEL_CATEGORIES = new Set(["الفواتير", "الأقساط", "الاشتراكات", "الرعاية الصحية", "تحويلات"]);
+
+export interface PastExpense { title: string | null; merchant_name: string | null; category: string | null }
+export interface CategoryLesson { subject: string | null; right_answer: string | null }
+
+const sameTitle = (s: string | null) => fold(s ?? "").replace(/(^|\s)ال/g, "$1").replace(/\s+/g, " ").trim();
+
+/**
+ * What the customer's own history calls this purchase: their newest correction, else the category
+ * they used most for the same title or merchant, else the keyword list. null = the model decides.
+ */
+export function chooseCategory(title: string, past: PastExpense[], lessons: CategoryLesson[]): string | null {
+  const key = sameTitle(title);
+  // [lessons] comes newest first.
+  let category = lessons.find((l) => sameTitle(l.subject) === key)?.right_answer ?? null;
+  if (!category) {
+    const used = new Map<string, number>();
+    for (const row of past) {
+      if (!row.category || row.category === "أخرى") continue;
+      if (sameTitle(row.title) !== key && sameTitle(row.merchant_name) !== key) continue;
+      used.set(row.category, (used.get(row.category) ?? 0) + 1);
+    }
+    category = [...used].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  }
+  category ??= CATEGORY_WORDS.find(([, re]) => re.test(fold(title)))?.[0] ?? null;
+  return category && !MODEL_CATEGORIES.has(category) ? category : null;
+}
 
 /**
  * Reads a message and says what it unambiguously is, or null.
@@ -118,46 +269,40 @@ export function parseFastPath(raw: string): FastIntent | null {
   const reminder = parseRelativeReminder(message);
   if (reminder) return reminder;
 
-  // Everything below writes money, so the multi-clause guard applies from here down only.
-  // A balance question with a question mark is still just a balance question, but
-  // "سجل ٥٠ قهوة و٣٠ شاي" must never be read as one transaction.
-  if (MULTI_CLAUSE.test(message)) return null;
+  const clock = parseClockReminder(message);
+  if (clock) return clock;
 
+  // Before the money guards: in a list «و» separates items. Money carries its own multi-clause
+  // guard: "سجل ٥٠ قهوة و٣٠ شاي" must never be read as one transaction.
   const shopping = parseShoppingAdd(message);
   if (shopping) return shopping;
 
-  if (!LOG_VERB.test(lowered)) return null;
-  // «ضيف لبن 2» is two bottles of milk, not a 2-pound expense, and «ضيف موعد الدكتور 5» is
-  // not money at all: the proposal card turned household requests into expenses (owner,
-  // 2026-11-09, «اللي بطلبه من البوت مش بلاقيه»). «ضيف» counts as a log only with a currency.
-  if (ADD_VERB.test(lowered) && !MONEY_WORD.test(lowered)) return null;
-  if (HOUSEHOLD_WORD.test(lowered)) return null;
-  const body = message.replace(LOG_VERB, "").trim();
+  const gone = parseRanOut(message);
+  if (gone) return gone;
 
-  // Exactly one number. Two numbers means we do not know which is the amount.
-  // The sign is captured deliberately: "سجل -50 قهوة" is not a spend, and matching only
-  // the digits would have turned it into one.
-  const numbers = body.match(/-?\d+(?:\.\d{1,2})?/g);
-  if (!numbers || numbers.length !== 1) return null;
-  const amount = Number(numbers[0]);
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 1_000_000) return null;
+  return parseMoney(message);
+}
 
-  const wallet = CASH_HINT.test(lowered) ? "cash" as const
-    : CARD_HINT.test(lowered) ? "card" as const
-    : null;
+// ── «الزيت خلص» / «خلصنا اللبن» ───────────────────────────────────────────────────────────────
+// الصنف كله خلص، وصنف واحد. «علبة»، «نص»، رقم = جزء منه، فللموديل. والمخزون هو اللي بيأكد إنه صنف أصلاً.
 
-  const title = body
-    .replace(numbers[0], " ")
-    .replace(CASH_HINT, " ")
-    .replace(CARD_HINT, " ")
-    .replace(TITLE_NOISE, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+const RAN_OUT_RE = /^(?:خلصنا (.+?)(?: خلاص)?|(.+?) (?:خلص|خلصت|خلصوا)(?: خلاص)?(?: من (?:البيت|المطبخ|عندنا))?)$/;
 
-  // No title means we would be proposing "spend 50 on ???". The model can ask.
-  if (title.length < 2) return null;
+export function parseRanOut(message: string): FastIntent | null {
+  const m = RAN_OUT_RE.exec(stripTashkeel(message));
+  if (!m) return null;
+  const item = (m[1] ?? m[2]).trim();
+  const plain = fold(item);
+  if (item.length < 2 || item.split(" ").length > 3 || MULTI_CLAUSE.test(message) || SHOPPING_ITEM_REFUSE.test(item)) return null;
+  if ([QUESTION, HOME_TIED, NOT_SIMPLE, NOT_ONE_PRICE].some((r) => r.test(plain))) return null;
+  return { kind: "ran_out", item };
+}
 
-  return { kind: "log_expense", amount, title, wallet };
+/** The one pantry row meant by [said], or null when none or more than one could be it. */
+export function onePantryRow<T extends { item_name: string | null }>(said: string, rows: T[]): T | null {
+  const key = ` ${sameTitle(said)} `;
+  const hits = rows.filter((r) => ` ${sameTitle(r.item_name)} `.includes(key));
+  return hits.length === 1 ? hits[0] : null;
 }
 
 /**
@@ -237,28 +382,103 @@ export function parseRelativeReminder(message: string): FastIntent | null {
 }
 
 
-// ── «ضيف لبن للقايمة» (م٤.١، ٢٣/١١) ───────────────────────────────────────────────────────────
-// صنف واحد، من غير كمية ولا وحدة، على قايمة التسوق — والكتابة بتعدي من نفس الباب (add_shopping_item ←
-// zad_commit_intent «shopping.added»). أي لبس (رقم، وحدة، حرف عطف، كلمة مخزن/دوا/ميعاد) = الموديل.
+// ── «فكرني بكره الساعة ١٠ الصبح …» ───────────────────────────────────────────────────────────
+// ساعة واحدة، النهارده أو بكرة، وبعدها أو قبلها اللي يتفتكر. الحساب من saidTime (نفس قارئ الوقت اللي بيصحح الموديل).
 
+const CLOCK_VERB_RE = /^(?:فكرني|فكريني|ذكرني|ذكريني|نبهني|نبهيني)\s+/;
+const CLOCK_PHRASE = "(?:الساعة|الساعه) (\\d{1,2})(?::\\d{2})?(?: (?:ونص|وربع|وتلت|الا ربع|إلا ربع|الا تلت|إلا تلت))?" +
+  "( (?:الفجر|الصبح|صباحا|صباحاً|الضهر|الظهر|ظهرا|العصر|المغرب|العشا|العشاء|مساءا|مساء|المسا|بالليل|بليل|ليلا))?";
+const CLOCK_RE = new RegExp(`${AR_START}${CLOCK_PHRASE}${AR_END}`, "g");
+const DAY_RE = new RegExp(`${AR_START}(?:(النهارده|النهاردة|اليوم)|(بكره|بكرة|بكرا|باچر|باكر|غدا))${AR_END}`, "g");
+/** A second day, a repetition or «before it»: not one plain time. */
+const CLOCK_TITLE_REFUSE = new RegExp(
+  AR_START + "(?:يوم|السبت|الحد|الأحد|الاحد|الاتنين|الإثنين|التلات|الثلاثاء|الأربع|الاربع|الخميس|الجمعة|الأسبوع|الاسبوع|الشهر|قبل|قبلها|بعد|الصبح|بالليل)" + AR_END,
+);
+
+/** The time phrase of a reminder; `at` is that phrase, turned into an instant by [clockReminderAt]. */
+export function parseClockReminder(message: string): FastIntent | null {
+  const text = stripTashkeel(message);
+  if (!CLOCK_VERB_RE.test(text)) return null;
+  let rest = text.replace(CLOCK_VERB_RE, "");
+  const times = [...rest.matchAll(CLOCK_RE)];
+  if (times.length !== 1) return null;
+  rest = rest.replace(times[0][0], " ");
+  const days = [...rest.matchAll(DAY_RE)];
+  if (days.length > 1) return null;
+  if (days.length) rest = rest.replace(days[0][0], " ");
+  const tomorrow = !!days[0]?.[2];
+  const hour = Number(times[0][1]);
+  // «بكره الساعة ١٠»: morning or night? Only the customer knows.
+  if (tomorrow && !times[0][2] && hour >= 1 && hour <= 12) return null;
+  const title = rest.replace(/\s+/g, " ").trim().replace(/^(?:إني|اني|أني|ب)\s+/, "").trim();
+  if (title.length < 2 || title.length > 60 || REMINDER_TAIL_REFUSE.test(title) || CLOCK_TITLE_REFUSE.test(title)) return null;
+  // A day word stays in front, so saidTime keeps its own answer for a bare clock.
+  return { kind: "clock_reminder", at: `${days[0]?.[1] ? "النهارده " : ""}${times[0][0]}`, tomorrow, title };
+}
+
+/** The instant meant, or null when it isn't clearly today or tomorrow. */
+export function clockReminderAt(intent: { at: string; tomorrow: boolean }, now: LocalNow): string | null {
+  const saidToday = intent.at.startsWith("النهارده ");
+  const phrase = intent.at.replace(/^النهارده /, "");
+  const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const next = day(Date.parse(`${now.date}T00:00:00Z`) + 86_400_000);
+  const from = intent.tomorrow ? { ...now, date: next, time: "00:00" } : now;
+  const said = saidTime(phrase, from);
+  if (!said) return null;
+  const [h, m] = now.utc_offset.slice(1).split(":").map(Number);
+  const offset = (now.utc_offset.startsWith("-") ? -1 : 1) * ((h || 0) * 60 + (m || 0)) * 60_000;
+  const local = day(Date.parse(said.iso) + offset);
+  if (local === from.date) return said.iso;
+  // Rolled past midnight: fine only when the hour itself is unambiguous and no day was named.
+  const hour = Number(/\d{1,2}/.exec(phrase)?.[0]);
+  const exact = hour === 0 || hour > 12 || !/(?:الساعة|الساعه) \S+(?: (?:ونص|وربع|وتلت|الا \S+|إلا \S+))?$/.test(phrase);
+  return !saidToday && !intent.tomorrow && local === next && exact ? said.iso : null;
+}
+
+// ── «ضيف لبن للقايمة» (م٤.١، ٢٣/١١) ───────────────────────────────────────────────────────────
+// من صنف لستة، من غير كمية ولا وحدة — وكل صنف بيتكتب من نفس الباب (add_shopping_item ← zad_commit_intent
+// «shopping.added»). أي لبس (رقم، وحدة، كلمة مخزن/دوا/ميعاد) = الموديل.
+
+const LIST_WORD = "(?:قايم[ةه]|قائم[ةه]|لست[ةه]|ليست[ةه]|مقاضي|تسوق)";
 const SHOPPING_ADD_RE = new RegExp(
-  "^(?:ضيف|أضف|زود|حط)\\s+(.{2,40}?)\\s+" +
-  "(?:لل?(?:قايمة|قائمة|لستة|ليستة)|في (?:ال)?(?:قايمة|قائمة|لستة|ليستة)|للتسوق)" +
-  "(?:\\s+(?:التسوق|المشتريات|الشراء))?$",
+  "^(?:ضيف|أضف|ضف|زود|حط)\\s+(.{2,100}?)\\s+" +
+  `(?:لل?(?:ال)?${LIST_WORD}|(?:في|فى|على|علي|ع) ?(?:ال)?${LIST_WORD})` +
+  "(?:\\s+(?:التسوق|المشتريات|الشراء|الشرا))?$",
 );
 /** وحدة أو كمية أو مخزن/صيدلية/ميعاد: شغل أدوات تانية أو كمية محتاجة فهم، فللموديل. */
 const SHOPPING_ITEM_REFUSE = new RegExp(
-  "\\d|" + AR_START + "(?:كيلو|لتر|علبة|علب|كرتونة|دستة|حبة|حبات|شوية|كام|كمان|مخزن|مخزون|صيدلية|دوا|دواء|موعد|ميعاد|قايمة|قائمة)" +
+  "\\d|" + AR_START + "(?:و?(?:كيلو|لتر|علبة|علب|كرتونة|دستة|حبة|حبات|شوية|كام|كمان|نص|نصف|ربع|بس|لكن|ولا|بعدين)|مخزن|مخزون|صيدلية|دوا|دواء|ادوية|موعد|ميعاد|قايمة|قائمة)" +
     AR_END + "|pantry|inventory",
   "i",
 );
+/** أصناف أول حرف فيها «و» أصلي: من غير «و» تانية قبلها مانعرفش هي صنف لوحده ولا تكملة. */
+const WAW_ITEM = /^(?:ورق|ورقة|ويفر|وايتكس|ورد|وافل|ولاعة|وسادة|وصلة)(?: |$)/;
+
+function splitItems(list: string): string[] | null {
+  const items: string[] = [];
+  for (const part of list.split(/\s*[،,]\s*/)) {
+    let current = "";
+    for (const word of part.split(" ")) {
+      const joined = word.startsWith("و") && word.length > 2;
+      const rest = joined ? word.slice(1) : word;
+      if (current && WAW_ITEM.test(word)) return null;
+      if (word === "و" || (joined && !WAW_ITEM.test(word))) {
+        if (current) items.push(current);
+        current = word === "و" ? "" : rest;
+      } else current = current ? `${current} ${word}` : word;
+    }
+    if (current) items.push(current);
+  }
+  return items;
+}
 
 export function parseShoppingAdd(message: string): FastIntent | null {
   const m = SHOPPING_ADD_RE.exec(stripTashkeel(message));
   if (!m) return null;
-  if (MULTI_CLAUSE.test(message)) return null;
-  const item = m[1].replace(/\s+/g, " ").trim();
-  if (item.length < 2 || item.split(" ").length > 4) return null;
-  if (SHOPPING_ITEM_REFUSE.test(item) || MONEY_WORD.test(item)) return null;
-  return { kind: "shopping_add", item };
+  const list = m[1].replace(/\s+/g, " ").trim();
+  if (/[+؛;?؟]/.test(message) || SHOPPING_ITEM_REFUSE.test(list) || MONEY_WORD.test(list)) return null;
+  const items = splitItems(list);
+  if (!items || items.length < 1 || items.length > 6) return null;
+  if (items.some((i) => i.length < 2 || i.split(" ").length > 4)) return null;
+  return { kind: "shopping_add", items };
 }

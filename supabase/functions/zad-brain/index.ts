@@ -138,7 +138,7 @@ import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
-import { type FastIntent, formatBalanceReply, parseFastPath } from "./fastPath.ts";
+import { chooseCategory, clockReminderAt, type FastIntent, formatBalanceReply, onePantryRow, parseFastPath } from "./fastPath.ts";
 import { recordUsage } from "../_shared/usageLedger.ts";
 import { answerAsk, type AskFacts, MONEY_ASKS, parseAsk } from "./systemAnswers.ts";
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
@@ -2266,19 +2266,75 @@ async function answerFastPath(
       executed: [{ tool: "add_appointment", ok: true, summary: result }],
     };
   }
-  if (intent.kind === "shopping_add") {
-    // نفس add_shopping_item اللي الموديل بينادي عليها: نفس التحقق، وكتابتها من zad_commit_intent
-    // («shopping.added»). مفتاح التكرار بالدقيقة: الكلاينت لو أعاد الطلب مايزودش الكمية.
-    const result = await runTool(sb, userId, "add_shopping_item", { item_name: intent.item, quantity: 1 }, {},
-      freshContext(userId), { source, runId: null, eventKey: `fast:${intent.item}:${Math.floor(Date.now() / 60_000)}` });
+  if (intent.kind === "clock_reminder") {
+    if (said.confirmWrites) return null;
+    const tz = await accountTimeZone(sb, userId);
+    const now = localNowContext(tz);
+    const at = clockReminderAt(intent, now);
+    if (!at) return null;
+    // من غير confirm_conflict: ميعاد متعارض أو مكرر بيرفض، والموديل يسأل العميل.
+    const result = await runTool(sb, userId, "add_appointment", {
+      title: intent.title, starts_at: at, kind: "personal", remind_minutes_before: 0,
+    }, { now_local: now }, freshContext(userId), { source, runId: null });
     if (result.startsWith("مرفوض")) {
-      console.warn("fast path shopping refused, the model takes it:", result.slice(0, 160));
+      console.warn("fast path reminder refused, the model takes it:", result.slice(0, 160));
+      return null;
+    }
+    const when = new Date(at);
+    const onDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: tz });
+    const day = onDay(when) === onDay(new Date()) ? "النهارده" : "بكرة";
+    const time = when.toLocaleTimeString("ar-EG", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+    return {
+      reply: `تمام، هفكّرك «${intent.title}» ${day} الساعة ${time}.`,
+      proposals: [],
+      executed: [{ tool: "add_appointment", ok: true, summary: result }],
+    };
+  }
+  if (intent.kind === "ran_out") {
+    // صف واحد بس يطابق، وبعدها نفس update_inventory_qty (زرار «خلص» في تليجرام).
+    const { data: home } = await sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true)
+      .maybeSingle();
+    const { data: rows } = await sb.from("zad_inventory").select("item_name")
+      .or(inventoryOwnerFilter(userId, (home as { family_id: string } | null)?.family_id ?? null)).limit(500);
+    const row = onePantryRow(intent.item, (rows ?? []) as Array<{ item_name: string | null }>);
+    if (!row) return null;
+    // اللقطة الكاملة: فاحص الأداة بيدوّر على الصنف فيها.
+    const result = await runTool(sb, userId, "update_inventory_qty", { item_name: row.item_name, new_qty: 0 },
+      await buildSnapshot(sb, userId), freshContext(userId), { source, runId: null });
+    if (result.startsWith("مرفوض")) {
+      console.warn("fast path ran out refused, the model takes it:", result.slice(0, 160));
       return null;
     }
     return {
-      reply: `تمام، «${intent.item}»: ${result}.`,
+      reply: `تمام، سجلت إن «${row.item_name}» خلص من البيت.`,
       proposals: [],
-      executed: [{ tool: "add_shopping_item", ok: true, summary: result }],
+      executed: [{ tool: "update_inventory_qty", ok: true, summary: result }],
+    };
+  }
+  if (intent.kind === "shopping_add") {
+    // نفس add_shopping_item اللي الموديل بينادي عليها: نفس التحقق، وكتابتها من zad_commit_intent
+    // («shopping.added»). مفتاح التكرار بالدقيقة: الكلاينت لو أعاد الطلب مايزودش الكمية.
+    const executed: Array<{ tool: string; ok: boolean; summary: string }> = [];
+    const added: string[] = [];
+    const refused: string[] = [];
+    for (const item of intent.items) {
+      const result = await runTool(sb, userId, "add_shopping_item", { item_name: item, quantity: 1 }, {},
+        freshContext(userId), { source, runId: null, eventKey: `fast:${item}:${Math.floor(Date.now() / 60_000)}` });
+      if (result.startsWith("مرفوض")) {
+        console.warn("fast path shopping refused:", result.slice(0, 160));
+        refused.push(item);
+        continue;
+      }
+      added.push(item);
+      executed.push({ tool: "add_shopping_item", ok: true, summary: result });
+    }
+    // ولا صنف اتكتب = الموديل ياخد الرسالة زي ما هي.
+    if (!added.length) return null;
+    const names = (list: string[]) => list.map((i) => `«${i}»`).join("، ");
+    return {
+      reply: `تمام، ضفت ${names(added)} للقايمة.` + (refused.length ? ` وماقدرتش أضيف ${names(refused)}.` : ""),
+      proposals: [],
+      executed,
     };
   }
   if (intent.kind === "balance") {
@@ -2295,10 +2351,24 @@ async function answerFastPath(
 
   const input: Record<string, unknown> = {
     amount: intent.amount,
-    txn_kind: "expense",
+    txn_kind: intent.kind === "log_income" ? "income" : "expense",
     title: intent.title,
   };
   if (intent.wallet) input.wallet = intent.wallet;
+  if (intent.kind === "log_expense") {
+    // التعلّم: الاسم اللي العميل أو الموديل صنّفه مرة مابيرجعش للموديل. من غير فئة معروفة = الموديل.
+    const [past, lessons] = await Promise.all([
+      sb.from("zad_transactions").select("title,merchant_name,category").eq("user_id", userId)
+        .eq("txn_kind", "expense").order("created_at", { ascending: false }).limit(300),
+      sb.from("zad_corrections").select("subject,right_answer").eq("user_id", userId)
+        .eq("kind", "category").order("created_at", { ascending: false }).limit(100),
+    ]);
+    const category = chooseCategory(intent.title, past.data ?? [], lessons.data ?? []);
+    if (!category) return null;
+    input.category = category;
+  } else if (/مرتب|راتب/.test(intent.title)) {
+    input.category = "الراتب";
+  }
 
   // F4: «صرفت 50 قهوة» طلب صريح — بيتسجل على طول ومعاه «ارجع فيه». اللقطة الكاملة عشان حارس حساب الطفل.
   if (runsImmediately({ tool: "log_transaction", input, ...said }, newImmediateState())) {
