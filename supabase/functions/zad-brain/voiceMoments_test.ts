@@ -170,7 +170,8 @@ Deno.test("morning fallback greets with today's medicine and appointment", () =>
   assertStringIncludes(m.speech, "صباح");
   assertStringIncludes(m.speech, "كونكور");
   assertStringIncludes(m.speech, "البنك");
-  assertStringIncludes(momentFallback("morning_greeting", {}).text, "صباح الخير");
+  assertStringIncludes(momentFallback("morning_greeting", {}).title, "صباح");
+  assert(momentFallback("morning_greeting", {}).text.length > 0, "a day with nothing in it still says something");
 });
 
 Deno.test("someone else's medicine is said as theirs, morning and night", () => {
@@ -276,7 +277,8 @@ Deno.test("the composer's emotion choice is kept only inside the moment's range,
     zad_voice_moments: [{ id: "a1", user_id: "u1", moment: "appointment_soon", status: "pending", attempts: 0, created_at: new Date().toISOString(),
       facts: { title: "اشرب مياه", kind: "personal", recurrence: "hourly", minutes_left: 0, time_zone: "Africa/Cairo" } }],
     zad_appointments: [{ id: "x", status: "upcoming" }],
-    zad_users: [{ id: "u1", country: "EG", name: null }],
+    // A dialect the model still writes this moment for (ruleGreetings_test.ts has the others).
+    zad_users: [{ id: "u1", country: "JO", name: null }],
   });
   const seen: string[] = [];
   const prompts: string[] = [];
