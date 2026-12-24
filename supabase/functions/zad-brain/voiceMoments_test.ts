@@ -181,7 +181,7 @@ Deno.test("someone else's medicine is said as theirs, morning and night", () => 
   assertStringIncludes(m.text, "دوا الضغط بتاع ماما");
   assert(!m.speech.includes("وخد"), "not «take it» when it is mom's");
   const n = momentFallback("good_night", { meds_tomorrow_morning: "كونكور", meds_tomorrow_for: "بابا" });
-  assertStringIncludes(n.text, "فكّر بابا بـكونكور");
+  assertStringIncludes(n.text, "فكّر بابا بميعاد كونكور");
   const own = momentFallback("good_night", { meds_tomorrow_morning: "كونكور" });
   assertStringIncludes(own.text, "خد كونكور");
   const p = buildMomentPrompt({ moment: "morning_greeting", facts: {} }, "EG", null, {});
