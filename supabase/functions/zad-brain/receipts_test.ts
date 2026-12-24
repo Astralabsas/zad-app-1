@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { historyForAnswer, isToolFailure, isWrite, silentWriteFallback, visibleReceipts } from "./receipts.ts";
+import { customerLine, historyForAnswer, isToolFailure, isWrite, silentWriteFallback, visibleReceipts } from "./receipts.ts";
 import { identityOverwrites } from "../_shared/customerProfile.ts";
 
 Deno.test("receipts: a read tool never becomes a receipt (web_search JSON used to reach Telegram)", () => {
@@ -91,4 +91,22 @@ Deno.test("recordCall: a write is a receipt, a read is consulted, a refusal is n
   assertEquals(recordCall(executed, consulted, "add_inventory_item", "مرفوض: الصنف مش موجود", false), false);
   assertEquals(executed.map((e) => e.tool), ["add_shopping_item"]);
   assertEquals(consulted, ["web_search"]);
+});
+
+Deno.test("receipts: the customer never reads the status code or the notes written for the model", () => {
+  const seen = visibleReceipts([{
+    tool: "remind_member", ok: true,
+    summary: "scheduled: طلب «لبن» اتبعت لـسارة، وهيرد بنعم أو لأ — ماتقولش إنه وافق. اختارته زاد بالعدل: طلباتها هي الأقل. قول للعميل السبب.",
+  }])[0].summary;
+  assertEquals(seen, "طلب «لبن» اتبعت لـسارة، وهيرد بنعم أو لأ. اختارته زاد بالعدل: طلباتها هي الأقل.");
+  assertEquals(
+    customerLine("scheduled: اتجدول لـبابا (خلال دقايق) — **لسه ماوصلش**، هيوصله لوحده. ماتقولش إنه وصل."),
+    "اتجدول لـبابا (خلال دقايق) — لسه ماوصلش، هيوصله لوحده.",
+  );
+});
+
+Deno.test("receipts: the customer's own words and a plain result stay as they are", () => {
+  assertEquals(customerLine("طلب «قول للعميل يستنى. ماتقولش لحد» اتبعت"), "طلب «قول للعميل يستنى. ماتقولش لحد» اتبعت");
+  assertEquals(customerLine("اتضاف للمخزون: رز 2.5 كيلو"), "اتضاف للمخزون: رز 2.5 كيلو");
+  assertEquals(customerLine("اتسجل 50 ج.م. في البقالة"), "اتسجل 50 ج.م. في البقالة");
 });

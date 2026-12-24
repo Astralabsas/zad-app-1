@@ -47,6 +47,31 @@ Deno.test("free account without ad credit: no voice, and not an outage; a spent 
   assertEquals((await synthesizeVoiceWithFallback("تصبح على خير", ["g1"], null, f, {}, null, "", paid)).via, "none");
 });
 
+Deno.test("a free account whose free voice refuses is not «Gemini fell», and the owner is told who must act", async () => {
+  const free = {
+    store: { take: () => Promise.resolve({ allowed: true, reason: "ok" }) } as never,
+    adGate: { tier: "free", isPaidSubscriber: false, hasRewardedAdCredit: false } as never, costUsd: 0.001,
+  };
+  const groq = (status: number, body: unknown) =>
+    ((_u: string) => Promise.resolve(new Response(JSON.stringify(body), { status }))) as unknown as typeof fetch;
+  const cooled = new Map<string, number>();
+  const chain = {
+    cooledUntil: () => Promise.resolve(cooled),
+    record: (id: string, _ok: boolean, until: number | null) => { if (until) cooled.set(id, until); return Promise.resolve(); },
+  };
+  const f = groq(400, { error: { code: "model_terms_required" } });
+  const say = () => synthesizeVoiceWithFallback("ميعادك بعد ساعة", ["g1"], null, f, {}, chain, ["k1", "k2"], free);
+  assertEquals(await say(), { pcm: null, via: "free_down", why: "model_terms_required" });
+  // Refused accounts rest, so the next voice notes are quiet instead of the same alarm again.
+  assertEquals((await say()).via, "not_entitled");
+
+  const now = new Date("2026-12-23T19:10:00Z");
+  const at = "2026-12-23T19:00:00Z";
+  const said = decideOpsAlert({ voiceFallback: { at, via: "free_down", why: "model_terms_required" }, now }).message;
+  assert(said.includes("console.groq.com") && !said.includes("Gemini"));
+  assert(!decideOpsAlert({ voiceFallback: { at, via: "free_down", why: "http_500" }, now }).message.includes("console.groq.com"));
+});
+
 Deno.test("ops alert: recent voice fallback alerts the owner, old one does not", () => {
   const now = new Date("2026-12-13T12:00:00Z");
   const recent = decideOpsAlert({ voiceFallback: { at: "2026-12-13T11:00:00Z", via: "azure" }, now });

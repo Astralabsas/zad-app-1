@@ -52,7 +52,7 @@ async function call(
   key: string,
   bearer: string,
   init: { method?: string; body?: unknown; headers?: Record<string, string> } = {},
-): Promise<{ status: number; json: Json; text: string }> {
+): Promise<{ status: number; json: Json; text: string; type: string }> {
   const res = await fetch(`${URL_}${path}`, {
     method: init.method ?? (init.body !== undefined ? "POST" : "GET"),
     headers: {
@@ -68,7 +68,7 @@ async function call(
   try {
     json = text ? JSON.parse(text) : null;
   } catch { /* not json */ }
-  return { status: res.status, json, text };
+  return { status: res.status, json, text, type: res.headers.get("content-type") ?? "" };
 }
 
 const admin = (path: string, init?: Parameters<typeof call>[3]) => call(path, SERVICE, SERVICE, init);
@@ -179,6 +179,24 @@ async function main(): Promise<{ uid: string | null }> {
     if (r.status === 200 && r.json?.ok === true) pass(step);
     else fail(step, `status ${r.status} ok=${r.json?.ok} reason=${r.json?.reason ?? ""} ${r.json ? "" : r.text.slice(0, 200)}`);
   }
+
+  // 3b. what the screens ask the brain for. The app's library reads a reply only when it is labelled JSON, so the
+  // label is part of the check: for weeks these answered 200 and every screen was empty.
+  const reads: Array<[string, string]> = [
+    ["home_deals", "cards"],
+    ["shein_picks", "ok"],
+    ["shopping_allergy_flags", "flags"],
+    ["emergency_card_data", "card"],
+    ["rescue_plan", "rescue_plan"],
+  ];
+  await Promise.all(reads.map(async ([action, key]) => {
+    const step = `3b screen reads ${action}`;
+    const r = await call("/functions/v1/zad-brain", ANON, jwt, { body: { action } });
+    if (r.status !== 200) fail(step, `status ${r.status}`);
+    else if (!r.type.startsWith("application/json")) fail(step, `labelled "${r.type}", the app cannot read it`);
+    else if (!r.json || !(key in r.json)) fail(step, `no "${key}" in the reply`);
+    else pass(step);
+  }));
 
   // 4. forecasts: read-only call on the service role; the digest is not safely callable
   {

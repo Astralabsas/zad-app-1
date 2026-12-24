@@ -1,0 +1,43 @@
+name: Live check
+
+# Uses the live server the way the app does: a throwaway account signs in, logs an expense, reads the screens' data,
+# and is deleted (supabase/scripts/live_smoke.ts). After every deploy, every morning, and by hand.
+on:
+  workflow_run:
+    workflows: ["Edge Functions"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "40 5 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    # Only our own runs on main: a pull request also completes the other workflow.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: supabase/setup-cli@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          version: 2.114.0
+      - name: Use the live server like the app
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          REF=$(grep -oP '(?<=^id = ")[^"]+' supabase/config.toml)
+          KEYS=$(supabase projects api-keys --project-ref "$REF" -o json)
+          key() { jq -r --arg n "$1" '[.[] | select(.name == $n)][0].api_key // empty' <<<"$KEYS"; }
+          SMOKE_ANON_KEY=$(key anon); SMOKE_SERVICE_KEY=$(key service_role)
+          echo "::add-mask::$SMOKE_SERVICE_KEY"
+          export SMOKE_ANON_KEY SMOKE_SERVICE_KEY SMOKE_CONFIRM=yes SMOKE_SUPABASE_URL="https://$REF.supabase.co"
+          deno run --allow-net --allow-env supabase/scripts/live_smoke.ts

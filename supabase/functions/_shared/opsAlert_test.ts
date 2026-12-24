@@ -78,3 +78,34 @@ Deno.test("kill switch rows: reason is clipped and newlines flattened", () => {
   assertEquals(d.message.includes("a b"), true);
   assertEquals(d.message.length < 400, true);
 });
+
+Deno.test("a range of minutes in one hour is a daily job", () => {
+  assertEquals(expectedIntervalMs("17-26 3 * * *"), 86_400_000);
+});
+
+Deno.test("runs that lost accounts alert, added up per job; a run still working does not", () => {
+  const row = (kind: string, m: number, state: unknown) => ({ kind, last_sent: ago(m), state: JSON.stringify(state) });
+  const d = decideOpsAlert({
+    alertLog: [row("job_lost:nightly:1", 30, { started: 8, ok: 3, failed: 5 }), row("job_lost:nightly:2", 30, { started: 9 }), row("ops_alert", 30, {})],
+    now,
+  });
+  assertEquals(d.reason, "job_lost");
+  assertEquals(d.issues, ["تعلّم الليل ماكملش: لحد 14 حساب من 17 في الدفعات اللي وقعت"]);
+  assertEquals(decideOpsAlert({ alertLog: [row("job_lost:daily:1", 1, { started: 4 })], now }).alert, false);
+});
+
+Deno.test("failed scheduled calls, a spent budget and a dead check all alert", () => {
+  assertEquals(decideOpsAlert({ http: { total: 98, failed: 0 }, now }).alert, false);
+  assertEquals(decideOpsAlert({ http: { total: 98, failed: 6, sample: "500 read_failed" }, now }).reason, "http_failed");
+  assertEquals(decideOpsAlert({ healthError: "statement timeout", now }).reason, "check_failed");
+  const d = decideOpsAlert({
+    budget: { buckets: {
+      google_llm_emergency: { cap_usd: 1, spent_usd: 0.999572 },
+      google_maps_paid: { cap_usd: 2.5, spent_usd: 2.27 },
+      google_tts_paid: { cap_usd: 3.5, spent_usd: 0.08 },
+    } },
+    now,
+  });
+  assertEquals(d.reason, "budget");
+  assertEquals(d.issues, ["رصيد جوجل خلص: الشات الذكي (1.00 من 1.00 دولار)", "رصيد جوجل قرب يخلص: الخرايط (2.27 من 2.50 دولار)"]);
+});

@@ -41,8 +41,8 @@ Deno.test("م٤.٣ج lazy tools: every expected tool is full or requestable via 
     }
     const en = (tools.find((t) => t.name === LOAD_TOOLS_NAME)?.input_schema.properties.names.items.enum ?? []) as string[];
     for (const n of en) assert(scoped.some((t) => t.name === n) && !tools.some((t) => t.name === n), `${c.id}: ${n} in enum but offered or out of scope`);
-    const e = c.expect as { proposes?: string; executes?: string };
-    const want = e.proposes ?? e.executes;
+    const e = c.expect;
+    const want = [e.proposes ?? e.executes ?? []].flat()[0]; // the main tool of those the exam accepts
     if (!want) continue;
     expected++;
     const sent = tools.find((t) => t.name === want);
@@ -75,7 +75,7 @@ Deno.test("م٤.٣ج appointment rule: by intent or request, absent on a plain e
     assert(!buildChatSystemPrompt(SNAP, false, ruleToolsFor(scoped, [], true, "x")).includes(M_APPT));
   });
   for (const c of EVAL_CASES) {
-    const e = c.expect as { proposes?: string; executes?: string };
-    if ((e.proposes ?? e.executes) === "add_appointment") assert(promptFor(c.message, true).includes(M_APPT), c.id);
+    const e = c.expect;
+    if ([e.proposes ?? e.executes].flat().includes("add_appointment")) assert(promptFor(c.message, true).includes(M_APPT), c.id);
   }
 });

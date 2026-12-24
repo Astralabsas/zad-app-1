@@ -15,6 +15,21 @@ export function killSwitchesFromRows(rows: KillSwitchRow[] | null | undefined): 
   return (rows ?? []).map((r) => ({ name: r.key, tripped: r.enabled === false, reason: r.reason ?? null, since: r.updated_at ?? null }));
 }
 
+/** A row of zad_admin_alert_log. kind 'job_lost:<job>:<part>' is a run that lost accounts (zad-brain dailyBrain.ts trackedRun). */
+export type AlertLogRow = { kind: string; last_sent: string; state?: string | null };
+/** zad_diag_http_calls: what our own functions answered the database in the last 6 hours. */
+export type HttpCalls = { total?: number; failed?: number; sample?: string | null };
+/** zad_google_budget_status. */
+export type BudgetStatus = { buckets?: Record<string, { cap_usd: number; spent_usd: number }> };
+
+/** A run still working is not a lost one: a worker lives 150 seconds. */
+const RUN_LIFE_MS = 5 * 60_000;
+const BUDGET_WARN = 0.8;
+const JOB_NAMES: Record<string, string> = { nightly: "تعلّم الليل", daily: "تحليل الصبح" };
+const BUDGET_NAMES: Record<string, string> = {
+  google_llm_emergency: "الشات الذكي", google_maps_paid: "الخرايط", google_tts_paid: "الصوت", google_pharmacy_paid: "الصيدلية",
+};
+
 export type OpsAlertDecision = { alert: boolean; message: string; reason: string; issues: string[] };
 
 const MIN = 60_000;
@@ -31,7 +46,7 @@ export function expectedIntervalMs(schedule: string | null | undefined): number 
   const step = /^\*\/(\d{1,2})$/.exec(min);
   if (step && hour === "*" && dom === "*" && mon === "*" && dow === "*") return Number(step[1]) * MIN || null;
   if (/^\d{1,2}$/.test(min) && hour === "*" && dom === "*" && mon === "*" && dow === "*") return 60 * MIN;
-  if (/^\d{1,2}$/.test(min) && /^\d{1,2}$/.test(hour) && dom === "*" && mon === "*") {
+  if (/^\d{1,2}(-\d{1,2})?$/.test(min) && /^\d{1,2}$/.test(hour) && dom === "*" && mon === "*") {
     return dow === "*" ? 24 * 60 * MIN : 7 * 24 * 60 * MIN;
   }
   return null;
@@ -50,14 +65,52 @@ function stoppedFor(since: string | null | undefined, nowMs: number): string {
 
 export function decideOpsAlert(input: {
   crons?: CronJobRow[]; queueFailures?: FailedQueueJob[]; killSwitches?: KillSwitch[];
-  /** آخر مرة صوت تليجرام وقع من Gemini (zad_admin_alert_log kind='voice_fallback'): via=azure اتنقذ، none اتفقد. */
-  voiceFallback?: { at: string; via: "azure" | "none" } | null;
+  /** آخر عطل صوت في تليجرام (zad_admin_alert_log kind='voice_fallback'): via=azure اتنقذ، free_down الصوت المجاني رافض
+   *  (why = سببه)، وأي حاجة تانية Gemini وقع والفويس اتفقد. */
+  voiceFallback?: { at: string; via?: string; why?: string } | null;
+  alertLog?: AlertLogRow[];
+  http?: HttpCalls | null;
+  /** null when the budget was already reported in the last day. */
+  budget?: BudgetStatus | null;
+  /** The cron check itself did not answer. */
+  healthError?: string | null;
   now: Date; lastAlertAt?: Date | null;
 }): OpsAlertDecision {
   const nowMs = input.now.getTime();
   const issues: string[] = [];
   const kinds = new Set<string>();
 
+  if (input.healthError) {
+    kinds.add("check_failed");
+    issues.push(`فحص الكرونات نفسه وقع: ${clip(input.healthError, 80)}`);
+  }
+  const lost = new Map<string, { lost: number; started: number }>();
+  for (const row of input.alertLog ?? []) {
+    const age = nowMs - Date.parse(row.last_sent);
+    if (!row.kind.startsWith("job_lost:") || !(age >= RUN_LIFE_MS && age <= ALERT_GAP_MS + RUN_LIFE_MS)) continue;
+    let run: { started?: number; failed?: number } = {};
+    try { run = JSON.parse(row.state ?? "{}"); } catch { /* counted as lost with no number */ }
+    const job = row.kind.split(":")[1];
+    const sum = lost.get(job) ?? { lost: 0, started: 0 };
+    sum.started += run.started ?? 0;
+    sum.lost += run.failed ?? run.started ?? 0; // no result: the worker was stopped half way
+    lost.set(job, sum);
+  }
+  for (const [job, n] of lost) {
+    kinds.add("job_lost");
+    issues.push(`${JOB_NAMES[job] ?? clip(job, 40)} ماكملش: لحد ${n.lost} حساب من ${n.started} في الدفعات اللي وقعت`);
+  }
+  if ((input.http?.failed ?? 0) > 0) {
+    kinds.add("http_failed");
+    issues.push(`نداءات مجدولة وقعت: ${input.http!.failed} من ${input.http!.total ?? "?"} في آخر ٦ ساعات (${clip(input.http!.sample, 80)})`);
+  }
+  for (const [bucket, b] of Object.entries(input.budget?.buckets ?? {})) {
+    if (!(b.cap_usd > 0) || b.spent_usd < b.cap_usd * BUDGET_WARN) continue;
+    kinds.add("budget");
+    // A call is refused when it would pass the cap, so the last cent is never spent.
+    const word = b.spent_usd >= b.cap_usd * 0.99 ? "خلص" : "قرب يخلص";
+    issues.push(`رصيد جوجل ${word}: ${BUDGET_NAMES[bucket] ?? clip(bucket, 40)} (${b.spent_usd.toFixed(2)} من ${b.cap_usd.toFixed(2)} دولار)`);
+  }
   for (const q of input.queueFailures ?? []) {
     kinds.add("queue_failed");
     issues.push(`مهمة فشلت في الطابور ${clip(q.queue, 40)}${q.id != null ? ` (#${clip(q.id, 20)})` : ""}${q.attempts ? ` بعد ${q.attempts} محاولة` : ""}${q.error ? `: ${clip(q.error, 80)}` : ""}`);
@@ -76,6 +129,9 @@ export function decideOpsAlert(input: {
     kinds.add("voice_fallback");
     issues.push(vf.via === "azure"
       ? "صوت Gemini وقع في تليجرام، والفويس اتبعت من Azure"
+      : vf.via === "free_down"
+      ? `الصوت المجاني (Groq) مش شغال (${clip(vf.why, 60)})، فالحسابات المجانية بيوصلها نص من غير صوت.` +
+        (vf.why === "model_terms_required" ? " الحل: افتح console.groq.com ووافق على شروط موديل الصوت orpheus-arabic-saudi" : "")
       : "صوت Gemini وقع في تليجرام ومفيش احتياطي اشتغل، الفويس اتبعت نص بس");
   }
   for (const c of input.crons ?? []) {

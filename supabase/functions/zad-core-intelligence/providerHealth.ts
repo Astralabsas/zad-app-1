@@ -81,7 +81,7 @@ async function probe(
     const note = interpret ? await interpret(res).catch(() => undefined) : undefined;
     return { configured: true, status: res.status, ok: res.ok, ...(note ? { note } : {}) };
   } catch (e) {
-    return { configured: true, ok: false, note: `network: ${String((e as Error)?.message ?? e).slice(0, 80)}` };
+    return { configured: true, ok: false, note: `network: ${String((e as Error)?.message ?? e).replace(/https?:\/\/\S+/g, "<url>").slice(0, 80)}` };
   }
 }
 

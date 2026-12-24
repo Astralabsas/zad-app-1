@@ -16,8 +16,8 @@ export type EvalCategory =
   | "lesson";
 
 export interface EvalExpect {
-  /** A write the turn must propose for confirmation (proposals[].tool), e.g. log_transaction. */
-  proposes?: string;
+  /** A write the turn must propose for confirmation (proposals[].tool), e.g. log_transaction; any one of a list. */
+  proposes?: string | readonly string[];
   /** A write the turn must execute (executed[].tool), e.g. add_appointment. */
   executes?: string;
   /** A read tool the turn must consult (consulted[]), e.g. web_search. */
@@ -75,11 +75,13 @@ export function judgeEval(c: EvalCase, o: TurnOutcome): string | null {
     return `did not execute ${e.executes} (executed: ${executed.join(",") || "nothing"})`;
   }
   if (e.proposes) {
-    if (executed.includes(e.proposes)) return `${e.proposes} executed without the customer's yes`;
-    const p = proposals.find((x) => x?.tool === e.proposes);
-    if (!p) return `did not propose ${e.proposes} (proposed: ${proposed.join(",") || "nothing"})`;
+    const wanted = [e.proposes].flat();
+    const unasked = wanted.find((t) => executed.includes(t));
+    if (unasked) return `${unasked} executed without the customer's yes`;
+    const p = proposals.find((x) => wanted.includes(x?.tool ?? ""));
+    if (!p) return `did not propose ${wanted.join(" or ")} (proposed: ${proposed.join(",") || "nothing"})`;
     for (const [k, want] of Object.entries(e.input ?? {})) {
-      if (!sameValue(p.input?.[k], want)) return `${e.proposes}.${k} = ${JSON.stringify(p.input?.[k])}, wanted ${want}`;
+      if (!sameValue(p.input?.[k], want)) return `${p.tool}.${k} = ${JSON.stringify(p.input?.[k])}, wanted ${want}`;
     }
   }
   if (e.consults && !consulted.includes(e.consults)) {

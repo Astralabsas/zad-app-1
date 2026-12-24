@@ -8,6 +8,7 @@
 import { isCustomerChatId } from "../_shared/telegramChat.ts";
 import { loadRelations } from "../_shared/familyMembers.ts";
 import { type FamilyScope, loadFamilyScope } from "../_shared/familyScope.ts";
+import { tokenlessFetch } from "../_shared/tokenlessFetch.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
   decideRelay, type FamilyPartner, type PantryRow, pantryAnswer, type PartnerResolution, RELAY_DAILY_CAP, resolvePartner,
@@ -208,7 +209,7 @@ export function relayFailureReply(result: string): string | null {
 async function telegramSend(chatId: number, text: string): Promise<void> {
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN not set");
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+  const res = await tokenlessFetch(token)(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ chat_id: chatId, text }),
   });
