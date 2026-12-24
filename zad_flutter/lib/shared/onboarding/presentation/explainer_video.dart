@@ -18,6 +18,9 @@ const kExplainerAssetSa = 'assets/video/zado_explainer_ar_sa.mp4';
 String explainerAssetFor(Locale locale) =>
     locale.countryCode == 'SA' ? kExplainerAssetSa : kExplainerAsset;
 
+/// The video only speaks Arabic; other languages get the app tour instead.
+bool explainerSpeaks(Locale locale) => locale.languageCode == 'ar';
+
 /// Plays it full screen.
 Future<void> showExplainerVideo(BuildContext context) {
   final asset = explainerAssetFor(Localizations.localeOf(context));

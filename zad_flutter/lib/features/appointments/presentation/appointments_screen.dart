@@ -538,7 +538,10 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                         child: ZadArt.icon(ZadIconArt.pin, size: 28),
                       ),
                       title: l.apptMyPlaces,
-                      trailing: Icon(ZadIcons.back, color: ZadColors.inkMuted),
+                      trailing: Icon(
+                        ZadIcons.rowArrow,
+                        color: ZadColors.inkMuted,
+                      ),
                     ),
                   ),
                   const SizedBox(height: ZadSpacing.md),
@@ -552,7 +555,10 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                         child: ZadArt.icon(ZadIconArt.coin, size: 28),
                       ),
                       title: l.apptMoneyDues,
-                      trailing: Icon(ZadIcons.back, color: ZadColors.inkMuted),
+                      trailing: Icon(
+                        ZadIcons.rowArrow,
+                        color: ZadColors.inkMuted,
+                      ),
                     ),
                   ),
                 ],

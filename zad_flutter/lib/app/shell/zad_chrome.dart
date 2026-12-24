@@ -16,6 +16,7 @@ import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/components/zad_pulses.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_shell_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -1478,7 +1479,7 @@ class _ZadDrawerState extends State<ZadDrawer>
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_left, size: 20, color: _textTertiary),
+                    Icon(ZadIcons.rowChevron, size: 20, color: _textTertiary),
                   ],
                 ),
               ),
@@ -1603,7 +1604,7 @@ class _CompanionHeader extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_left, color: Colors.white70),
+                  const Icon(ZadIcons.rowChevron, color: Colors.white70),
                 ],
               ),
             ),

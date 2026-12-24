@@ -1,18 +1,27 @@
 /// The drawn house of «بيت حي». The artwork is `assets/house/*.svg` in a fixed
 /// 400x652 design space, scaled to the width; the sky is painted behind it and
-/// the night, the need outline and Zado go over it. Zado walks to the room
-/// that needs someone. Design x is absolute, so the house is the same in RTL
-/// and LTR; only text is directional.
+/// the night, the need outline and Zado go over it. Zado rests on the path,
+/// clear of every room, and walks into the one being entered. Design x is
+/// absolute, so the house is the same in RTL and LTR; only text is
+/// directional.
+///
+/// The one decorative motion, the old pantry scene's: what stands in the fridge
+/// sways a hair and the clouds drift. It holds still with motion off, in a tab
+/// that is not showing and once the house is scrolled away.
 library;
+
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/shared/navigation/tour_keys.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
+import 'package:zad/shared/worlds/world_scene.dart';
 
 /// The design canvas.
 const Size kHouseDesign = Size(400, 652);
@@ -93,8 +102,12 @@ const Map<String, Offset> _spots = <String, Offset>{
   'attic': Offset(200, 204),
 };
 
-/// Where Zado stands when no room needs him: on the path, beside the garden.
+/// Where Zado rests: on the path, beside the garden.
 const Rect _zadoHome = Rect.fromLTWH(120, 558, 84, 84);
+
+/// The top of the path, under the lower floor: nothing standing on the path
+/// rides higher than this.
+const double _pathTop = 482;
 
 /// Zado's box in the room [id]; 62 design units stays over 48px at 320 wide.
 Rect _zadoIn(String id) =>
@@ -185,6 +198,13 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 1100),
   );
+  // The world scenes' own loop length.
+  late final AnimationController _idle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 6400),
+  );
+  ScrollPosition? _scroll;
+  bool _still = true;
   Offset _focus = Offset.zero;
   bool _busy = false;
 
@@ -203,6 +223,33 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _syncPulse();
+    // A covered route mutes the ticker by itself; a hidden tab of an
+    // IndexedStack does not, so it is asked here.
+    _still =
+        MediaQuery.disableAnimationsOf(context) ||
+        !ZadIdleMotion.loops ||
+        !Visibility.of(context);
+    _scroll?.removeListener(_syncIdle);
+    _scroll = Scrollable.maybeOf(context)?.position?..addListener(_syncIdle);
+    _syncIdle();
+  }
+
+  // Scrolled above the screen but still built: no frames for it.
+  void _syncIdle() {
+    final box = context.findRenderObject();
+    final away =
+        (_scroll?.pixels ?? 0) > 0 &&
+        box is RenderBox &&
+        box.attached &&
+        box.hasSize &&
+        box.localToGlobal(Offset(0, box.size.height)).dy <= 0;
+    if (_still || away) {
+      _idle
+        ..stop()
+        ..value = 0;
+    } else if (!_idle.isAnimating) {
+      _idle.repeat();
+    }
   }
 
   @override
@@ -224,10 +271,17 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _scroll?.removeListener(_syncIdle);
+    _idle.dispose();
     _zoom.dispose();
     _pulse.dispose();
     super.dispose();
   }
+
+  // A difference, so a still house sits exactly as drawn.
+  double _sway(int i) =>
+      worldBob(_idle.value, amplitude: 1.2, phase: i * .13) -
+      worldBob(0, amplitude: 1.2, phase: i * .13);
 
   Future<void> _enter(HouseRoom room, Rect rect) async {
     if (_busy) return;
@@ -266,13 +320,31 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
         final needy = _needy;
         final needRect = needy == null ? null : _rects[needy.id]!;
         final call = widget.call;
-        final goal = _visit ?? needy?.id;
+        // He goes into a room only as it is being entered. A room that calls
+        // shows it by its outline and his card: standing in it, he covered
+        // what is drawn there and part of its tap.
+        final goal = _visit;
         // The shell's header floats over the page: ours starts below it, and
         // the sky grows by as much so the greeting stays off the roof.
         final top = widget.header == null
             ? 0.0
             : MediaQuery.paddingOf(context).top;
         final sofa = widget.sofa.take(4).toList();
+        // Today's house reaches under the floating bar (the body's bottom
+        // padding): what stands on the path rides up clear of it, never into
+        // a room.
+        final floor = widget.header == null
+            ? kHouseDesign.height
+            : (MediaQuery.sizeOf(context).height -
+                      MediaQuery.paddingOf(context).bottom -
+                      top) /
+                  s;
+        Rect onPath(Rect r) => Rect.fromLTWH(
+          r.left,
+          math.max(_pathTop, math.min(r.top, floor - r.height - 4)),
+          r.width,
+          r.height,
+        );
         Widget art(String name) => SvgPicture.asset('assets/house/$name.svg');
         final scene = Stack(
           children: <Widget>[
@@ -281,7 +353,11 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                 child: Stack(
                   fit: StackFit.expand,
                   children: <Widget>[
-                    CustomPaint(painter: _SkyPainter(widget.sky)),
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _SkyPainter(widget.sky, _idle),
+                      ),
+                    ),
                     art('hills'),
                     CustomPaint(painter: _DuskPainter(widget.sky)),
                     art('house'),
@@ -295,7 +371,16 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                 _rects['kitchen']!,
                 IgnorePointer(
                   key: ValueKey<String>('house-fridge-$i'),
-                  child: ExcludeSemantics(child: art('fridge_$i')),
+                  child: ExcludeSemantics(
+                    child: AnimatedBuilder(
+                      animation: _idle,
+                      child: art('fridge_$i'),
+                      builder: (context, child) => Transform.translate(
+                        offset: Offset(0, s * _sway(i)),
+                        child: child,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             for (final (i, member) in sofa.indexed)
@@ -345,12 +430,12 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
             // With no need it is Zado's own words, and he carries the label.
             if (call != null)
               at(
-                const Rect.fromLTWH(208, 536, 184, 108),
+                onPath(const Rect.fromLTWH(208, 536, 184, 108)),
                 _needBubble(call, needy, needRect, s),
               )
             else if (_visit == null)
               at(
-                const Rect.fromLTWH(234, 562, 154, 62),
+                onPath(const Rect.fromLTWH(234, 562, 154, 62)),
                 widget.onZado == null
                     ? ExcludeSemantics(child: _askBubble(s))
                     : Semantics(
@@ -361,7 +446,7 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                         child: _askBubble(s),
                       ),
               ),
-            _zado(s, goal == null ? _zadoHome : _zadoIn(goal)),
+            _zado(s, goal == null ? onPath(_zadoHome) : _zadoIn(goal)),
           ],
         );
         return ClipRRect(
@@ -605,9 +690,12 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
 
 /// Everything behind the house: the sky of the hour.
 class _SkyPainter extends CustomPainter {
-  new(this.sky);
+  new(this.sky, this.drift) : super(repaint: drift);
 
   final HouseSky sky;
+
+  /// The house's idle loop, 0..1.
+  final Animation<double> drift;
 
   @override
   bool shouldRepaint(_SkyPainter old) => old.sky != sky;
@@ -695,8 +783,8 @@ class _SkyPainter extends CustomPainter {
           : const Offset(44, 236);
       halo(sun, 52);
       circle(sun.dx, sun.dy, 19, 0xFFFFD765);
-      cloud(46, 92, .9);
-      cloud(296, 150, .62);
+      cloud(46 + worldBob(drift.value, amplitude: 9), 92, .9);
+      cloud(296 - worldBob(drift.value, amplitude: 6), 150, .62);
     }
   }
 }

@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -77,7 +78,7 @@ class _ExactAlarmHintState extends ConsumerState<ExactAlarmHint>
                     ),
                   ),
                 ),
-                Icon(Icons.chevron_left, size: 16, color: warning),
+                Icon(ZadIcons.rowChevron, size: 16, color: warning),
               ],
             ),
           ),

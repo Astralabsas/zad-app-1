@@ -40,6 +40,11 @@ const int kMinNativeTimerSeconds = 1;
 const int kMaxNativeTimerSeconds = 86400;
 
 const int _kMaxLabelLength = 80;
+
+/// Arabic-Indic digits for Arabic only.
+String _inDigitsOf(ZadL10n l10n, String time) =>
+    l10n.localeName.startsWith('ar') ? _toArabicDigits(time) : time;
+
 const String _arabicDigits = '٠١٢٣٤٥٦٧٨٩'; // l10n: data
 
 String _toArabicDigits(String s) => s.split('').map((c) {
@@ -75,10 +80,8 @@ class AlarmRequest {
 
   /// The notification body for a closed app («Tap to set the alarm for 6:00»).
   String noticeText(ZadL10n l10n) {
-    final time =
-        '${_toArabicDigits('$hour')}:'
-        '${_toArabicDigits(minute.toString().padLeft(2, '0'))}';
-    return l10n.alarmNoticeBody(time);
+    final time = '$hour:${minute.toString().padLeft(2, '0')}';
+    return l10n.alarmNoticeBody(_inDigitsOf(l10n, time));
   }
 
   /// A payload for a notification tap.
@@ -260,7 +263,7 @@ class NativeTimerRequest {
         ? '$hours:${mins.toString().padLeft(2, '0')}:'
               '${secs.toString().padLeft(2, '0')}'
         : '$mins:${secs.toString().padLeft(2, '0')}';
-    return l10n.alarmNoticeBody(_toArabicDigits(raw));
+    return l10n.alarmNoticeBody(_inDigitsOf(l10n, raw));
   }
 
   /// A payload for a notification tap.

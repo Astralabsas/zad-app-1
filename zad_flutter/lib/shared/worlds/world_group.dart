@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -110,11 +111,7 @@ class ZadWorldMenuRow extends StatelessWidget {
           trailing ??
           (onTap == null
               ? null
-              : Icon(
-                  Icons.chevron_left_rounded,
-                  size: 22,
-                  color: ZadColors.inkMuted,
-                )),
+              : Icon(ZadIcons.rowChevron, size: 22, color: ZadColors.inkMuted)),
       onTap: onTap,
     );
   }
