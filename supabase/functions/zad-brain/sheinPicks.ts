@@ -47,9 +47,9 @@ const ORDER: SheinSignal[] = ["shopping", "needed", "liked", "season", "trending
 
 /**
  * الكلمات اللي هندوّر بيها، بالأولوية: قايمة الشراء، المخزن، الذوق، الموسم، الرائج. SHEIN بتبيع لبس وبيت وأطفال مش بقالة
- * (SHEIN_TOPIC نفس تعريف الشات)، وأي حاجة قال إنه مش بيحبها بتتشال. بحد أقصى لكل إشارة اتنين.
+ * (SHEIN_TOPIC نفس تعريف الشات)، وأي حاجة قال إنه مش بيحبها بتتشال. بحد أقصى لكل إشارة [perSignal].
  */
-export function sheinQueries(s: SheinSignals, max = SHEIN_MAX_QUERIES): SheinQuery[] {
+export function sheinQueries(s: SheinSignals, max = SHEIN_MAX_QUERIES, perSignal = 2): SheinQuery[] {
   const out: SheinQuery[] = [];
   const seen = new Set<string>();
   for (const signal of ORDER) {
@@ -61,7 +61,7 @@ export function sheinQueries(s: SheinSignals, max = SHEIN_MAX_QUERIES): SheinQue
       if (dealRelevance({ item: term }, s.affinities).blocked) continue;
       seen.add(key);
       out.push({ term, signal });
-      if (++taken >= 2 || out.length >= max) break;
+      if (++taken >= perSignal || out.length >= max) break;
     }
     if (out.length >= max) break;
   }
@@ -190,8 +190,12 @@ export interface DiscoverDeps {
   now: () => number;
 }
 
-/** الكلمات ⇒ صفوف جاهزة للحفظ. بحث وصور بالتوازي، وأي فشل مفرد بيتخطّاه. */
-export async function discoverSheinRows(userId: string, country: string, queries: readonly SheinQuery[], deps: DiscoverDeps): Promise<SheinRow[]> {
+/**
+ * الكلمات ⇒ صفوف جاهزة للحفظ. بحث وصور بالتوازي، وأي فشل مفرد بيتخطّاه.
+ * البحث نادراً ما بيرجّع صفحة منتج من SHEIN، فالأماكن الفاضية بتتملي من [ideas]: كلمة العميل نفسها («مفارش سرير») بصورة
+ * توضيحية ومن غير سعر، ولينكها لينك اللوحة زي أي صف.
+ */
+export async function discoverSheinRows(userId: string, country: string, queries: readonly SheinQuery[], deps: DiscoverDeps, ideas: readonly SheinQuery[] = []): Promise<SheinRow[]> {
   const found = await Promise.all(queries.map(async (q) => {
     const hits = await deps.search(`${q.term} SHEIN site:shein.com`, country).catch(() => []);
     const items = parseSheinHits(hits);
@@ -209,9 +213,16 @@ export async function discoverSheinRows(userId: string, country: string, queries
       chosen.push({ q: f.q, c });
     }
   }
+  const answered = new Set(chosen.map(({ q }) => q.term));
+  for (const q of ideas) {
+    if (chosen.length >= SHEIN_MAX_PICKS) break;
+    if (answered.has(q.term)) continue;
+    const pageUrl = `https://ar.shein.com/pdsearch/${encodeURIComponent(q.term).slice(0, 400)}/`;
+    chosen.push({ q, c: { pageUrl, title: q.term, price: null, currency: null } });
+  }
   const now = deps.now();
   const images = await Promise.all(chosen.map(async ({ q, c }) => {
-    const direct = productImage(await deps.preview(c.pageUrl).catch(() => null));
+    const direct = sheinProductPage(c.pageUrl) ? productImage(await deps.preview(c.pageUrl).catch(() => null)) : null;
     if (direct) return direct;
     if (!deps.fallbackImage) return null;
     return productImage(await deps.fallbackImage(q.term, c.title).catch(() => null));
@@ -308,9 +319,10 @@ export async function refreshSheinPicks(sb: SupabaseClient, userId: string, deps
     const { data: rate } = await sb.rpc("zad_rate_take", { p_user: userId, p_bucket: "shein_refresh", p_per_minute: 2, p_per_day: 3 });
     if ((rate as { ok?: boolean } | null)?.ok === false) return skip("rate");
 
-    const queries = sheinQueries(await loadSheinSignals(sb, userId, country, deps.now()));
+    const signals = await loadSheinSignals(sb, userId, country, deps.now());
+    const queries = sheinQueries(signals);
     if (!queries.length) return skip("no_signals");
-    const rows = await discoverSheinRows(userId, country, queries, deps);
+    const rows = await discoverSheinRows(userId, country, queries, deps, sheinQueries(signals, SHEIN_MAX_PICKS, 4));
     if (!rows.length) return skip("nothing_found");
     const { error } = await sb.from("zad_shein_member_picks").upsert(rows, { onConflict: "user_id,page_url" });
     if (error) {
