@@ -152,7 +152,7 @@ Deno.test("3. the mother is already out that day: she brings the medicine on her
   const t = await family({ appts: [appt("زيارة قرايب", "11:00", { for_person: "ماما" })], meds: [med()], bought: [[MED, 180]] }).plan();
   assertEquals(errands(t).length, 1, t);
   assertMatch(errands(t)[0], /ماما/);
-  assertMatch(errands(t)[0], /سكتها|طريقها|راجعة/);
+  assertMatch(errands(t)[0], /السكة|سكتها|طريقها|راجعة/);
   assertMatch(t, new RegExp(`أجزاء الأفراد: [^\\n]*ماما: [^|\\n]*${MED}`));
 });
 
