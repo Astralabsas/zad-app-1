@@ -339,6 +339,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261231800000_or_measurements.sql supabase/sql/tests/or_measurements_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261231850000_or_measure_weekly_cron.sql supabase/sql/tests/or_measure_cron_test.sql
           supabase/sql/tests/jobs_in_parts_scaffold.sql supabase/migrations/20261233900000_jobs_in_parts_and_alarm.sql supabase/sql/tests/jobs_in_parts_test.sql
+          supabase/sql/tests/jobs_in_parts_scaffold.sql supabase/migrations/20261233900000_jobs_in_parts_and_alarm.sql supabase/sql/rollback/20261233900000_jobs_whole_again.sql supabase/sql/tests/jobs_rollback_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/past_appointments_scaffold.sql supabase/migrations/20261028030000_past_appointments.sql supabase/sql/tests/past_appointments_test.sql
           supabase/sql/tests/founder_channel_test.sql
           supabase/sql/tests/support_desk_test.sql
