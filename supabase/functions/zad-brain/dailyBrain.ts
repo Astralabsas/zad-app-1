@@ -7,9 +7,10 @@
 // حساب كطلب منفصل لنفس الفانكشن بمفتاح الخدمة — كل حساب في تشغيلة لوحده، فحساب بطيء أو
 // واقع مابيوقفش الباقيين، ومفيش تشغيلة واحدة بتقرب من حد وقت الفانكشن.
 
-/** بيشغّل [invoke] لكل حساب، [batchSize] في نفس الوقت، ويرجّع العدّ. مابيرميش أبداً. */
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { allPages } from "../_shared/allPages.ts";
+
+/** بيشغّل [invoke] لكل حساب، [batchSize] في نفس الوقت، ويرجّع العدّ. مابيرميش أبداً. */
 export async function runDailyForUsers(
   userIds: string[],
   invoke: (userId: string) => Promise<boolean>,
