@@ -33,7 +33,8 @@ export type FastIntent =
   | { kind: "log_expense" | "log_income"; amount: number; title: string; wallet: "cash" | "card" | null }
   | { kind: "relative_reminder"; minutes: number; title: string }
   | { kind: "clock_reminder"; at: string; tomorrow: boolean; title: string }
-  | { kind: "shopping_add"; items: string[] };
+  | { kind: "shopping_add"; items: string[] }
+  | { kind: "ran_out"; item: string };
 
 const ARABIC_INDIC = "٠١٢٣٤٥٦٧٨٩";
 const EASTERN_ARABIC_INDIC = "۰۱۲۳۴۵۶۷۸۹";
@@ -276,7 +277,32 @@ export function parseFastPath(raw: string): FastIntent | null {
   const shopping = parseShoppingAdd(message);
   if (shopping) return shopping;
 
+  const gone = parseRanOut(message);
+  if (gone) return gone;
+
   return parseMoney(message);
+}
+
+// ── «الزيت خلص» / «خلصنا اللبن» ───────────────────────────────────────────────────────────────
+// الصنف كله خلص، وصنف واحد. «علبة»، «نص»، رقم = جزء منه، فللموديل. والمخزون هو اللي بيأكد إنه صنف أصلاً.
+
+const RAN_OUT_RE = /^(?:خلصنا (.+?)(?: خلاص)?|(.+?) (?:خلص|خلصت|خلصوا)(?: خلاص)?(?: من (?:البيت|المطبخ|عندنا))?)$/;
+
+export function parseRanOut(message: string): FastIntent | null {
+  const m = RAN_OUT_RE.exec(stripTashkeel(message));
+  if (!m) return null;
+  const item = (m[1] ?? m[2]).trim();
+  const plain = fold(item);
+  if (item.length < 2 || item.split(" ").length > 3 || MULTI_CLAUSE.test(message) || SHOPPING_ITEM_REFUSE.test(item)) return null;
+  if ([QUESTION, HOME_TIED, NOT_SIMPLE, NOT_ONE_PRICE].some((r) => r.test(plain))) return null;
+  return { kind: "ran_out", item };
+}
+
+/** The one pantry row meant by [said], or null when none or more than one could be it. */
+export function onePantryRow<T extends { item_name: string | null }>(said: string, rows: T[]): T | null {
+  const key = ` ${sameTitle(said)} `;
+  const hits = rows.filter((r) => ` ${sameTitle(r.item_name)} `.includes(key));
+  return hits.length === 1 ? hits[0] : null;
 }
 
 /**

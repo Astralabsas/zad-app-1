@@ -138,7 +138,7 @@ import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
-import { chooseCategory, clockReminderAt, type FastIntent, formatBalanceReply, parseFastPath } from "./fastPath.ts";
+import { chooseCategory, clockReminderAt, type FastIntent, formatBalanceReply, onePantryRow, parseFastPath } from "./fastPath.ts";
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
@@ -2286,6 +2286,27 @@ async function answerFastPath(
       reply: `تمام، هفكّرك «${intent.title}» ${day} الساعة ${time}.`,
       proposals: [],
       executed: [{ tool: "add_appointment", ok: true, summary: result }],
+    };
+  }
+  if (intent.kind === "ran_out") {
+    // صف واحد بس يطابق، وبعدها نفس update_inventory_qty (زرار «خلص» في تليجرام).
+    const { data: home } = await sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true)
+      .maybeSingle();
+    const { data: rows } = await sb.from("zad_inventory").select("item_name")
+      .or(inventoryOwnerFilter(userId, (home as { family_id: string } | null)?.family_id ?? null)).limit(500);
+    const row = onePantryRow(intent.item, (rows ?? []) as Array<{ item_name: string | null }>);
+    if (!row) return null;
+    // اللقطة الكاملة: فاحص الأداة بيدوّر على الصنف فيها.
+    const result = await runTool(sb, userId, "update_inventory_qty", { item_name: row.item_name, new_qty: 0 },
+      await buildSnapshot(sb, userId), freshContext(userId), { source, runId: null });
+    if (result.startsWith("مرفوض")) {
+      console.warn("fast path ran out refused, the model takes it:", result.slice(0, 160));
+      return null;
+    }
+    return {
+      reply: `تمام، سجلت إن «${row.item_name}» خلص من البيت.`,
+      proposals: [],
+      executed: [{ tool: "update_inventory_qty", ok: true, summary: result }],
     };
   }
   if (intent.kind === "shopping_add") {

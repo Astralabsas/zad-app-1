@@ -4,8 +4,9 @@
 // about what must NOT match.
 
 import { assertEquals } from "jsr:@std/assert@1";
-import { chooseCategory, clockReminderAt, formatBalanceReply, normalizeDigits, parseFastPath } from "./fastPath.ts";
+import { chooseCategory, clockReminderAt, formatBalanceReply, onePantryRow, normalizeDigits, parseFastPath } from "./fastPath.ts";
 import { EVAL_CASES } from "./evals/cases.ts";
+import { freshContext, validateTool } from "./validators.ts";
 
 Deno.test("Arabic-indic and Persian digits normalize to ASCII", () => {
   assertEquals(normalizeDigits("٥٠"), "50");
@@ -206,4 +207,31 @@ Deno.test("an unclear time goes to the model", () => {
   const late = { ...NOW, time: "18:00" };
   assertEquals(clockAt("فكرني الساعة 5 اكلم الدكتور", late), ["اكلم الدكتور", null]);
   assertEquals(clockAt("فكرني النهارده الساعة 9 الصبح اكلم الدكتور", late), ["اكلم الدكتور", null]);
+});
+
+// ── «خلص» ──────────────────────────────────────────────────────────────────────
+
+Deno.test("a pantry item said to be finished matches one row only", () => {
+  assertEquals(parseFastPath("الزيت خلص من البيت"), { kind: "ran_out", item: "الزيت" });
+  assertEquals(parseFastPath("خلصنا اللبن"), { kind: "ran_out", item: "اللبن" });
+  const got = EVAL_CASES.filter((c) => parseFastPath(c.message)?.kind === "ran_out").map((c) => c.id);
+  assertEquals(got, ["log_pantry_out"]);
+  for (const m of [
+    "خلصنا علبة جبنة", "الزيت والسكر خلص", "الزيت قرب يخلص", "الزيت ما خلصش", "هل الزيت خلص", "الدوا خلص",
+    "خلصت 150 درهم فالحانوت", "نص اللبن خلص",
+  ]) assertEquals(parseFastPath(m), null, m);
+
+  const rows = [{ item_name: "زيت" }, { item_name: "لبن" }, { item_name: "لبن رايب" }];
+  assertEquals(onePantryRow("الزيت", rows), { item_name: "زيت" });
+  assertEquals(onePantryRow("اللبن", rows), null); // two could be meant
+  assertEquals(onePantryRow("الشغل", rows), null);
+});
+
+Deno.test("a child account's spend still meets log_transaction's own guard", async () => {
+  // answerFastPath writes through runTool with the full snapshot, which is where this guard sits.
+  const intent = parseFastPath("سجل 100 جنيه شيبسي");
+  assertEquals(intent?.kind, "log_expense");
+  const v = await validateTool("log_transaction", { amount: 100, txn_kind: "expense", title: "شيبسي" },
+    { family: { mine: { role: "child" } } }, freshContext("u"));
+  assertEquals(v.ok, false);
 });
