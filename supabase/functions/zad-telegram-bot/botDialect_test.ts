@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { botDialectFor, chatBotDialect, localizeBotText } from "./botDialect.ts";
+import { botDialectFor, chatBotDialect, lastWordsOf, localizeBotText } from "./botDialect.ts";
 
 Deno.test("fixed bot messages speak the customer's dialect", () => {
   assertEquals(localizeBotText("تمام، ملغيته", "GULF"), "تمام، ألغيته");
@@ -75,4 +75,15 @@ Deno.test("every fixed ctx.reply message in index.ts has a Turkish dialect varia
   const merged = [...src.matchAll(/ctx\.reply\(resolved\.already_resolved \? "([^"]+)" : "([^"]+)"\)/g)].flatMap((m) => [m[1], m[2]]);
   const missing = [...new Set([...literals, ...merged])].filter((t) => localizeBotText(t, "TR") === t);
   assertEquals(missing, []);
+});
+
+Deno.test("a photo, a voice note or a button keeps the language the customer writes in", () => {
+  // The owner, 2026-12-24: writes Arabic, got English.
+  const saved = [{ text: "[داس على زرار «أكد»]" }, { text: "50" }, { text: "ايجار البيت احذفها" }, { text: "hello there my friend" }];
+  const text = lastWordsOf(saved);
+  assertEquals(text, "ايجار البيت احذفها");
+  assertEquals(chatBotDialect({ text, uiEnglish: true }), "EG");
+  assertEquals(chatBotDialect({ text, country: "TR", currency: "TRY" }), "EG");
+  assertEquals(chatBotDialect({ text: lastWordsOf([{ text: "how much is left this month" }]), country: "SA" }), "EN");
+  assertEquals(lastWordsOf(null), null);
 });
