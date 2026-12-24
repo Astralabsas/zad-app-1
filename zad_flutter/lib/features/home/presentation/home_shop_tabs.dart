@@ -7,7 +7,6 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zad/core/design/components/zad_kotlin_surfaces.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/home_amazon_strip.dart';
@@ -18,6 +17,9 @@ import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
+import 'package:zad/shared/worlds/world_tabs.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// The section.
 class HomeShopTabs extends ConsumerStatefulWidget {
@@ -41,14 +43,28 @@ class _HomeShopTabsState extends ConsumerState<HomeShopTabs> {
       modesControllerProvider.select((v) => v.broke == null),
     );
     final amazon = selling && ref.watch(amazonStoreAvailableProvider);
-    final shein = selling &&
-        (ref.watch(sheinPicksProvider).value?.isNotEmpty ?? false);
-    final trend = selling &&
-        (ref.watch(homePicksProvider).value?.isNotEmpty ?? false);
-    final tabs = <({String label, Widget page})>[
-      if (amazon) (label: l.affAmazon, page: const HomeShopBlock()),
-      if (shein) (label: l.homeShopTabShein, page: const HomeSheinStrip()),
+    final shein =
+        selling && (ref.watch(sheinPicksProvider).value?.isNotEmpty ?? false);
+    final trend =
+        selling && (ref.watch(homePicksProvider).value?.isNotEmpty ?? false);
+    final tabs = <({ZadIconArt art, Color color, String label, Widget page})>[
+      if (amazon)
+        (
+          art: ZadIconArt.cart,
+          color: ZadWorld.shop.color,
+          label: l.affAmazon,
+          page: const HomeShopBlock(),
+        ),
+      if (shein)
+        (
+          art: ZadIconArt.gift,
+          color: ZadWorld.family.color,
+          label: l.homeShopTabShein,
+          page: const HomeSheinStrip(),
+        ),
       (
+        art: ZadIconArt.pin,
+        color: ZadWorld.inv.color,
         label: l.homeShopTabDeals,
         page: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,7 +75,13 @@ class _HomeShopTabsState extends ConsumerState<HomeShopTabs> {
           ],
         ),
       ),
-      if (trend) (label: l.homeShopTabPicks, page: const HomePicksStrip()),
+      if (trend)
+        (
+          art: ZadIconArt.flame,
+          color: ZadWorld.chef.color,
+          label: l.homeShopTabPicks,
+          page: const HomePicksStrip(),
+        ),
     ];
     var at = tabs.indexWhere((t) => t.label == _picked);
     // Open on Amazon only when the home is short of something: with nothing
@@ -69,12 +91,19 @@ class _HomeShopTabsState extends ConsumerState<HomeShopTabs> {
       key: const ValueKey<String>('home-shop'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        ZadSegmentedTabs(
-          tabs: <String>[for (final t in tabs) t.label],
-          selectedIndex: at,
-          onSelect: (i) => setState(() => _picked = tabs[i].label),
-          margin: const EdgeInsets.only(bottom: ZadSpacing.md),
+        ZadWorldTabs(
+          tabs: <ZadWorldTab>[
+            for (final (i, t) in tabs.indexed)
+              ZadWorldTab(
+                art: t.art,
+                color: t.color,
+                label: t.label,
+                selected: i == at,
+                onTap: () => setState(() => _picked = t.label),
+              ),
+          ],
         ),
+        const SizedBox(height: ZadSpacing.md),
         tabs[at].page,
       ],
     );

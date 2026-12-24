@@ -19,6 +19,7 @@ import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/world_tabs.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -124,83 +125,33 @@ void main() {
     );
   });
 
-  testWidgets('every chip can be fully on screen and the chef is there', (
+  testWidgets('every button is on screen without a scroll, 44 wide', (
     tester,
   ) async {
-    await _pump(tester, HouseholdSection.pantry);
-    final l = tester.element(find.byType(HouseholdScreen)).l10n;
-    final labels = <(Type, String)>[
-      (ChoiceChip, l.worldLabelInv),
-      (ChoiceChip, l.worldLabelShop),
-      (ChoiceChip, l.worldLabelPh),
-      (ActionChip, l.worldLabelChef),
-    ];
-    for (final (type, label) in labels) {
-      final chip = find.ancestor(
-        of: find.text(label),
-        matching: find.byType(type),
+    for (final embedded in <bool>[true, false]) {
+      await _pump(
+        tester,
+        HouseholdSection.pantry,
+        size: const Size(320, 640),
+        embedded: embedded,
       );
-      expect(chip, findsOneWidget, reason: '$label is in the row');
-      // Bring it in the way a thumb would: a sideways drag on the row.
-      await tester.ensureVisible(chip);
-      for (var i = 0; i < 4; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
+      final l = tester.element(find.byType(HouseholdScreen)).l10n;
+      for (final label in <String>[
+        l.worldLabelInv,
+        l.worldLabelChef,
+        l.worldLabelShop,
+        l.worldLabelPh,
+        l.smartHomeChip,
+        l.householdPrices,
+      ]) {
+        final r = tester.getRect(find.widgetWithText(ZadWorldTab, label));
+        expect(r.left, greaterThanOrEqualTo(0), reason: label);
+        expect(r.right, lessThanOrEqualTo(320), reason: label);
+        expect(r.width, greaterThanOrEqualTo(44), reason: label);
+        expect(r.height, greaterThanOrEqualTo(44), reason: label);
       }
-      final r = tester.getRect(chip);
-      expect(r.left, greaterThanOrEqualTo(0), reason: '$label cut on the left');
-      // A hair over: where a scroll stops is not a round number.
-      expect(r.right, lessThan(360.01), reason: '$label cut on right');
-      expect(r.height, greaterThanOrEqualTo(44));
+      expect(tester.takeException(), isNull);
     }
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the chef chip is on screen at 360x800 without a scroll', (
-    tester,
-  ) async {
-    await _pump(tester, HouseholdSection.pantry, size: const Size(360, 800));
-    final l = tester.element(find.byType(HouseholdScreen)).l10n;
-    final chef = find.ancestor(
-      of: find.text(l.worldLabelChef),
-      matching: find.byType(ActionChip),
-    );
-    expect(chef, findsOneWidget);
-    // No ensureVisible and no drag: it must already sit inside the screen.
-    final r = tester.getRect(chef);
-    expect(r.left, greaterThanOrEqualTo(0), reason: 'chef cut on the left');
-    expect(r.right, lessThanOrEqualTo(360), reason: 'chef cut on the right');
-    expect(r.top, greaterThanOrEqualTo(0));
-    expect(r.bottom, lessThanOrEqualTo(800));
-    // Right after the pantry chip, before shopping: the row's tree order.
-    final order = tester
-        .widgetList<Widget>(
-          find.byWidgetPredicate((w) => w is ChoiceChip || w is ActionChip),
-        )
-        .map((w) {
-          final label = w is ChoiceChip ? w.label : (w as ActionChip).label;
-          return (label as Text).data;
-        })
-        .toList();
-    expect(order.take(3).toList(), <String?>[
-      l.worldLabelInv,
-      l.worldLabelChef,
-      l.worldLabelShop,
-    ]);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('selecting a section scrolls its chip into view', (tester) async {
-    await _pump(tester, HouseholdSection.pantry);
-    final l = tester.element(find.byType(HouseholdScreen)).l10n;
-    final chip = find.widgetWithText(ChoiceChip, l.worldLabelPh);
-    tester.widget<ChoiceChip>(chip).onSelected!(true);
-    for (var i = 0; i < 4; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    final r = tester.getRect(chip);
-    expect(r.left, greaterThanOrEqualTo(0));
-    expect(r.right, lessThanOrEqualTo(360));
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the chef opens as a page of its own with a way back', (
@@ -208,13 +159,7 @@ void main() {
   ) async {
     await _pump(tester, HouseholdSection.pantry);
     final l = tester.element(find.byType(HouseholdScreen)).l10n;
-    final chip = find.ancestor(
-      of: find.text(l.worldLabelChef),
-      matching: find.byType(ActionChip),
-    );
-    await tester.ensureVisible(chip);
-    await tester.pump(const Duration(milliseconds: 400));
-    tester.widget<ActionChip>(chip).onPressed!();
+    await tester.tap(find.widgetWithText(ZadWorldTab, l.worldLabelChef));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const Key('chef-page-body')), findsOneWidget);

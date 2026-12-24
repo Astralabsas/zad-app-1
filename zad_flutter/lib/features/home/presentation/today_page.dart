@@ -206,6 +206,9 @@ class TodayPage extends ConsumerWidget {
             _block(const TripCardSlot()),
             _block(const MyTripsCard()),
             _block(const HomeFamilyStrip()),
+            // Shopping, in one place, with the day's things: at the foot of the
+            // page nobody reached it. The server's ranking may lift it higher.
+            if (!leads('affiliate')) _block(const HomeShopTabs()),
             _block(ZadSlots.homeInsightsSection(onOpenCamera: onCamera)),
             // 4. One question about the customer at a time; the next one comes
             // when this one is answered. The set-up steps come last: they stay
@@ -234,10 +237,7 @@ class TodayPage extends ConsumerWidget {
             ),
             // One line: what works on this phone, and what needs a fix.
             _block(const ZadStatusCard()),
-            // 5. Shopping, in one place; the server's ranking may have put it
-            // higher.
-            if (!leads('affiliate')) _block(const HomeShopTabs()),
-            // 6. One occasion, and the page's one ad, last.
+            // 5. One occasion, and the page's one ad, last.
             _block(
               const ZadFirstShown(
                 children: <Widget>[

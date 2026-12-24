@@ -363,6 +363,7 @@ class _PickCard extends StatelessWidget {
     final reason = switch (pick.reason) {
       'needed' => context.l10n.sheinBarNeeded,
       'trending' => context.l10n.sheinBarTrending,
+      'liked' => context.l10n.sheinBarLiked,
       _ => '',
     };
     final cur = currencyLabel(

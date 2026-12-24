@@ -43,6 +43,7 @@ import 'package:zad/shared/pharmacy/data/pharmacy_remote.dart';
 import 'package:zad/shared/pharmacy/data/pharmacy_repository.dart';
 import 'package:zad/shared/sync/live_sync.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/worlds/world_tabs.dart';
 
 import 'quiet_household.dart';
 import 'screen_tour.dart';
@@ -346,7 +347,7 @@ Future<void> _medicine(_Journey j, ProviderContainer container) async {
   });
   await j.step('open the pharmacy', () async {
     await j.tap(
-      find.widgetWithText(ChoiceChip, l.worldLabelPh),
+      find.widgetWithText(ZadWorldTab, l.worldLabelPh),
       'the pharmacy chip',
     );
     await j.dismissOverlays();
@@ -415,7 +416,7 @@ Future<void> _pantryAndList(_Journey j, ProviderContainer container) async {
   });
   await j.step('open the shopping list', () async {
     await j.tap(
-      find.widgetWithText(ChoiceChip, l.worldLabelShop),
+      find.widgetWithText(ZadWorldTab, l.worldLabelShop),
       'the shopping chip',
     );
     await j.dismissOverlays();
@@ -441,7 +442,7 @@ Future<void> _chef(_Journey j, ProviderContainer container) async {
   });
   await j.step('open the chef', () async {
     await j.tap(
-      find.widgetWithText(ActionChip, l.worldLabelChef),
+      find.widgetWithText(ZadWorldTab, l.worldLabelChef),
       'the chef chip',
     );
     await j.dismissOverlays();

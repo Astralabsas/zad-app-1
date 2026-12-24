@@ -939,10 +939,11 @@
   "familyChatReceiptNobody": "للحين ما استلمها أحد",
   "picksBarTitle": "ترشيحات زاد",
   "sheinBarTitle": "تسوق من SHEIN",
-  "sheinBarSub": "الرائج الآن وما يحتاجه بيتك",
+  "sheinBarSub": "ما يحتاجه بيتك وما يناسب ذوقك",
   "sheinBarTrending": "رائج",
   "sheinBarNeeded": "تحتاجه",
-  "sheinBarOpen": "عرض المنتج",
+  "sheinBarLiked": "على ذوقك",
+  "sheinBarOpen": "شوف في شي إن",
   "schoolTimetableEmpty": "للحين ما فيه حصص",
   "homeFamilyStripTitle": "العائلة الحين",
   "@homeFamilyStripTitle": {

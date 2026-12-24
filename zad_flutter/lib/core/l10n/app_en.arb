@@ -3361,7 +3361,8 @@
   "sheinBarSub": "Trending now and what your home needs",
   "sheinBarTrending": "Trending",
   "sheinBarNeeded": "You need it",
-  "sheinBarOpen": "View item",
+  "sheinBarLiked": "Your taste",
+  "sheinBarOpen": "See on SHEIN",
   "homeFamilyStripTitle": "Family right now",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."
