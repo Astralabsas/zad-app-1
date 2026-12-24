@@ -2,7 +2,7 @@
 // وقايمة الأدوية اللي تتجهّز. خلف ZAD_TRAVEL_KIT (مقفول افتراضياً)، على كرون family-morning-digest، من غير ميجريشن. بتعدّي من pushToDevice (سقف الانتباه).
 // ماينفعش نقول إن دوا متاح في بلد تانية: الرسالة عن اللي عند المستخدم بس.
 // shortcut: الإشعار فيه تاريخ الرحلة بس، فالمدة ٧ أيام ثابتة؛ مفيش جدول امتحانات (الامتحانات خارج التعارض)؛ كل موعد في zad_appointments بيتعامل «طبيب»؛
-// مفيش حقل «يتبرد» فـcold=false؛ التكرار متحكم فيه بإن الإشعار اتقرا في آخر ٢٤ ساعة (كرون يومي).
+// مفيش حقل «يتبرد» فـcold=false؛ التكرار متحكم فيه بإن الإشعار اتقرا في آخر ٢٤ ساعة (كرون يومي)، وclaimSend بيمنعه في نفس اليوم.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type Med, travelKit } from "../_shared/travelKit.ts";
 import { type LifeEvent, tripClash } from "../_shared/tripClash.ts";

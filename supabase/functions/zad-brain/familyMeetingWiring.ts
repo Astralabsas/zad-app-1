@@ -1,7 +1,7 @@
 // 4.10: اجتماع العيلة الأسبوعي. كل جمعة رسالة واحدة هادية بملخص الأسبوع (المنجَز، المتأخر، القادم) من family_chores.
 // خلف ZAD_FAMILY_MEETING (مقفول افتراضياً). بيركب على كرون family-morning-digest (05:10 UTC = صباح الجمعة في مصر والخليج) فمفيش ميجريشن.
 // الرسالة بتعدّي من pushToDevice فسقف الانتباه (4.2) بيتطبق عليها (اللحظة family_meeting = normal).
-// shortcut: الجمعة بتوقيت UTC وقت الكرون، ومفيش سجل إرسال (الكرون مرة في اليوم)؛ لو اتكرر الكرون هتتبعت تاني.
+// shortcut: الجمعة بتوقيت UTC وقت الكرون. التكرار في نفس اليوم بيمنعه claimSend.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type Chore, familyMeeting } from "../_shared/familyMeeting.ts";
 import { allPages } from "../_shared/allPages.ts";

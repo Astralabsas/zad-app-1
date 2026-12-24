@@ -1,7 +1,7 @@
 // 4.14: تصحيح المخزون بالسؤال. صنف اتضاف للمخزون ومفيش أي استخدام اتسجّل له → سؤال واحد هادي «استُخدم؟».
 // خلف ZAD_STOCK_ASK (مقفول افتراضياً). بيركب على كرون family-morning-digest فمفيش ميجريشن. بيعدّي من pushToDevice (سقف الانتباه).
 // المشتريات = zad_inventory.created_at، والاستخدام = أي زد في zad_inventory_observations للصنف بعد الإضافة.
-// shortcut: مفيش مصدر «اتطبخ» ولا تاريخ صلاحية للصنف (perishDays ثابت ٣)؛ ومفيش سجل أسئلة، فبنسأل بس الأصناف اللي عمرها بين ٣ و٤ أيام (نافذة يوم = مرة واحدة مع كرون يومي). لو اتكرر الكرون هيتسأل تاني.
+// shortcut: مفيش مصدر «اتطبخ» ولا تاريخ صلاحية للصنف (perishDays ثابت ٣)، فبنسأل بس الأصناف اللي عمرها بين ٣ و٤ أيام (نافذة يوم مع كرون يومي). التكرار في نفس اليوم بيمنعه claimSend.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type Bought, stockAsk, type Used } from "../_shared/stockAsk.ts";
 import { allPages } from "../_shared/allPages.ts";
@@ -24,6 +24,7 @@ export async function runStockAsk(sb: SupabaseClient, push: StockPush, now: Date
     sb.from("zad_inventory").select("user_id,item_name,created_at,quantity,expiry_date")
       .gte("created_at", from).gt("quantity", 0).order("id").range(start, end)
   );
+  // Perishables only (expiry within 7 days of adding): rice or salt after 3 days is noise.
   const rows = ((inv ?? []) as { user_id: string; item_name: string; created_at: string; expiry_date: string | null }[])
     .filter((r) => r.expiry_date && Date.parse(r.expiry_date) - Date.parse(r.created_at) <= 7 * DAY);
   const byUser = new Map<string, Bought[]>();
