@@ -185,7 +185,9 @@ const shortBy = (body: string) => Number(/ناقص ([0-9,]+(?:\.[0-9]+)?)/.exec(
 /** نفس المفتاح، بس الخبر بقى أسوأ: الفلوس نقصت أكتر، أو الدوا اللي كان قرب يخلص خلص. */
 export function gotWorse(key: string, body: string, before: string): boolean {
   if (key.startsWith("money_")) return shortBy(body) > shortBy(before);
-  if (key.startsWith("medication_low_")) return body.includes("خلص حسب المتسجل") && !before.includes("خلص حسب المتسجل");
+  // The saved card may carry the Gulf wording (gulfWording.ts).
+  const out = /خلص حسب المت?سجل/;
+  if (key.startsWith("medication_low_")) return out.test(body) && !out.test(before);
   return false;
 }
 

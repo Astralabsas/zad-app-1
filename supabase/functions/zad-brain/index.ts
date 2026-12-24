@@ -170,6 +170,7 @@ import { loadRegionalPriorsBlock } from "./regionalPriors.ts";
 import { relaySupportTurn } from "./supportHandoff.ts";
 import { INITIATIVE_RULE, childToneBlock, conversationProfile, dropServiceCloser, nameAskedIn, purchaseCheckBlock, voiceModeInstruction } from "./persona.ts";
 import { type DialectCode, detectDialectFromText, dialectPromptBlock, dialectReminder, normalizeLockedLanguage } from "../_shared/dialect.ts";
+import { inDialect } from "../_shared/gulfWording.ts";
 import { memoryPhraseStore, proactiveTitle } from "./proactiveTemplates.ts";
 import { banditEnabled, chooseTone, supabaseBanditStore } from "./banditWiring.ts";
 import { hybridMemoryEnabled, hybridRank } from "./hybridMemoryWiring.ts";
@@ -2767,7 +2768,9 @@ async function handleAgentTurnInLane(
   };
   const fast = jokeTurn ? null : parseFastPath(said.message);
   if (fast && lockedLanguage !== "en" && lockedLanguage !== "tr") {
-    const fastReply = await answerFastPath(sb, userId, fast, declaredSource, said);
+    const [fastReply, dialect] = await Promise.all([
+      answerFastPath(sb, userId, fast, declaredSource, said), customerDialect(sb, userId, said.message),
+    ]);
     if (fastReply) {
       // Usage is still recorded: this was a real request against the daily cap, it just
       // did not spend any tokens. Not recording it would make the cap undercount.
@@ -2779,7 +2782,7 @@ async function handleAgentTurnInLane(
       countSystemAnswer(sb, userId, fast.kind);
       return new Response(JSON.stringify({
         ok: true,
-        reply: fastReply.reply,
+        reply: inDialect(fastReply.reply, dialect),
         executed: visibleReceipts(fastReply.executed ?? []),
         proposals: fastReply.proposals,
         tool_attempted: fastReply.proposals.length > 0 || (fastReply.executed ?? []).length > 0,
@@ -2795,7 +2798,10 @@ async function handleAgentTurnInLane(
   const ask = jokeTurn || lockedLanguage === "en" || lockedLanguage === "tr" ? null : parseAsk(said.message);
   if (ask) {
     try {
-      const { facts, snapshot } = await loadAskFacts(sb, userId, ask, (Array.isArray(body.history) ? body.history : []) as SharedTurn[]);
+      const [{ facts, snapshot }, dialect] = await Promise.all([
+        loadAskFacts(sb, userId, ask, (Array.isArray(body.history) ? body.history : []) as SharedTurn[]),
+        customerDialect(sb, userId, said.message),
+      ]);
       prebuilt = snapshot;
       const reply = answerAsk(ask, facts);
       if (reply) {
@@ -2806,7 +2812,7 @@ async function handleAgentTurnInLane(
         }
         countSystemAnswer(sb, userId, `ask:${ask.kind}`);
         return new Response(JSON.stringify({
-          ok: true, reply, executed: [], proposals: [], tool_attempted: false, rejections: [], observations: [],
+          ok: true, reply: inDialect(reply, dialect), executed: [], proposals: [], tool_attempted: false, rejections: [], observations: [],
           fast_path: `ask:${ask.kind}`,
         }), { headers: CORS_HEADERS });
       }
@@ -4030,6 +4036,20 @@ function getAssistantName(_snap: any): { nameAr: string; nameEn: string } {
 
 /** البرومبت المختصر لـ Groq بنفس لهجة البرومبت الكامل (groqPrompt.ts، الفجوة ١٣). */
 const proactivePhrases = memoryPhraseStore();
+/** The dialect this customer is spoken to in, [said] being the message they just sent. A failed read means Egyptian. */
+async function customerDialect(sb: any, userId: string, said = ""): Promise<DialectCode> {
+  try {
+    const [{ data: u }, { data: p }, words] = await Promise.all([
+      sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle(),
+      sb.from("zad_customer_profile").select("dialect,dialect_region,city").eq("user_id", userId).maybeSingle(),
+      customerWords(sb, userId),
+    ]);
+    return conversationProfile(u?.country, { preferred: p?.dialect, text: `${words} ${said}`, currency: u?.currency, city: p?.city, region: p?.dialect_region }).dialect;
+  } catch {
+    return "EG";
+  }
+}
+
 /** عنوان مبادرة زاد بلهجة العميل؛ أي فشل في قراية اللهجة = القالب الأساسي. */
 async function proactiveTitleFor(
   sb: any,
@@ -4038,15 +4058,7 @@ async function proactiveTitleFor(
   /** م٨.٢: لو القالب المعروض اتختار من الـbandit لفرد معروف، بيتحط هنا عشان المنادي يسجله مع الإشعار (مكافأة الفتح). */
   shown?: { choice?: ShownChoice },
 ): Promise<string> {
-  let dialect: DialectCode = "EG";
-  try {
-    const [{ data: u }, { data: p }, words] = await Promise.all([
-      sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle(),
-      sb.from("zad_customer_profile").select("dialect,dialect_region,city").eq("user_id", userId).maybeSingle(),
-      customerWords(sb, userId),
-    ]);
-    dialect = conversationProfile(u?.country, { preferred: p?.dialect, text: words, currency: u?.currency, city: p?.city, region: p?.dialect_region }).dialect;
-  } catch { /* القالب الأساسي */ }
+  const dialect = await customerDialect(sb, userId);
   // م٨.٢: نبرة bandit للفرد (صاحب الحساب)، خلف ZAD_BANDIT_TONE (مقفول افتراضياً). أي فشل = القالب الأساسي.
   const tone = banditEnabled((k) => Deno.env.get(k)) ? async (base: string): Promise<string | null> => {
     const [{ data: mems }, { data: fm }] = await Promise.all([
@@ -6388,8 +6400,10 @@ async function handleRequest(req: Request): Promise<Response> {
     if (trigger === "daily") {
       const isMinor = isChildSnapshot(snap) || await isMinorAccount(sb, userId);
       ctx.fromRules = true;
-      for (const card of await runDailyCards(sb, userId, snap, rankedStaff, isMinor)) {
-        const result = await runTool(sb, userId, card.tool, card.input, snap, ctx, scope);
+      const { dialect } = conversationProfile(snapshot?.country, { preferred: snapshot?.customer?.dialect, text: words, currency: snapshot?.currency });
+      for (const { tool, input } of await runDailyCards(sb, userId, snap, rankedStaff, isMinor)) {
+        const said = { ...input, title: inDialect(input.title, dialect), body: inDialect(input.body, dialect) };
+        const result = await runTool(sb, userId, tool, said, snap, ctx, scope);
         if (!result.startsWith("مرفوض:")) executedSummaries.push(result);
       }
       await sb.from("zad_brain_runs").update({
