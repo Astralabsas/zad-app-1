@@ -12,6 +12,7 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
       "(the app's join the shared conversation); audit source labels",
   },
   "memberTraits.ts": { count: 1, why: "personal traits are never said in a Telegram group chat (owner 4/12)" },
+  "sharedConversation.ts": { count: 1, why: "the bot records its own button presses; only the app's confirm is written here" },
   "supportHandoff.ts": { count: 1, why: "support reply goes back on the channel it came from" },
 };
 

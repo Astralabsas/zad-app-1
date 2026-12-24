@@ -180,7 +180,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { careCheckIntent, intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
+import { careCheckIntent, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -2867,6 +2867,7 @@ async function handleAgentTurnInLane(
   const scopedTools = toolsForChannel(scopeToolsForSpecialist(
     CHAT_TOOLS, specialist, specialistConsult, [
       ...intentToolHints(said.message, priorAssistantText(history)),
+      ...moneyEditTools(said.message, priorAssistantText(history)),
       // صفحة الدعم: الشكوى هي سبب الصفحة.
       ...(body.surface === "support" ? ["open_support_ticket"] : []),
       // 2.10: «آخر تراكمي كان…» (أو رد على سؤالنا عنه).
