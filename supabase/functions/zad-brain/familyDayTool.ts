@@ -6,13 +6,18 @@ import { needsTwoOk, twoOkAbove, twoOkNote } from "../_shared/houseRules.ts";
 import type { FamilyOrProblem, FamilyOrTask, TaskAssignment } from "../_shared/familyOrOptimizer.ts";
 import { freeAdult } from "../_shared/freeAdult.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
+import { resolveKin } from "../_shared/kinship.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { buildFamilyDay, type DayAppt, type DayDriver, type DayTrip } from "../_shared/or/familyDay.ts";
 import { clock, familyDayText } from "../_shared/or/familyDayText.ts";
 import { civilDateIn } from "../_shared/or/medicineTask.ts";
 import { isSurprise, RELAY_TEXT_MAX } from "./execFamilyRelay.ts";
 import { type HandoffPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
-import { busySlots, dayLines, type DayNeeds, errandPart, headroom, type Home, loadDayNeeds, type Money, planErrand } from "./familyDayNeeds.ts";
+import {
+  busySlots, dayLines, type DayNeeds, errandPart, headroom, type Home, loadDayNeeds, type Money, planErrand, planRides, type Ride, ridePart, saidBusy,
+  saidLines,
+} from "./familyDayNeeds.ts";
+import { isMedical, minutes, readSaid, type Said, saidRows, unsaidNumbers } from "./familyDaySaid.ts";
 import { isExplicitApproval } from "./memberGoalWiring.ts";
 import type { RunContext } from "./validators.ts";
 import { solveFamilyScheduleConflictsMilp } from "../_shared/or/familyMilp.ts";
@@ -57,8 +62,17 @@ export function uniqueMember(name: string | null | undefined, home: { sender: Me
   return hit.length === 1 ? hit[0] : null;
 }
 
+/** The member a said name means: by name, or by the word for them («مراتي»). Not exactly one = null, so nobody is asked. */
+function saidMember(name: string, userId: string, home: Home | null): { userId: string; alias: string | null } | null {
+  if (/^(me|[أا]نا)$/i.test(name) || (home && plain(name) === plain(home.sender.alias ?? ""))) return { userId, alias: null };
+  if (!home) return null;
+  const others = home.members.filter((m) => m.userId !== userId).map((m) => ({ ...m, name: m.alias ?? "", householdRole: m.householdRole ?? m.role }));
+  const kin = resolveKin(name, others, home.sender.householdRole ?? home.sender.role);
+  return uniqueMember(name, home) ?? (kin.kind === "ok" ? kin.candidate : null);
+}
+
 export function memberParts(day: string, assignments: readonly TaskAssignment[], home: { sender: MeshMember; members: MeshMember[] },
-  refused: ReadonlySet<string> = new Set(), errand?: { userId: string; line: string },
+  refused: ReadonlySet<string> = new Set(), errands: ReadonlyArray<{ userId: string; line: string }> = [],
 ) {
   const adults = new Map<string, MemberPart>(), minors: string[] = [];
   for (const a of assignments) {
@@ -72,9 +86,10 @@ export function memberParts(day: string, assignments: readonly TaskAssignment[],
     part.lines.push((LINE_BY_ACTION[a.action] ?? LINE_BY_ACTION.keep)(a.taskTitle, clock(a.assignedStartMin)));
     adults.set(m.userId, part);
   }
-  // The errand is a line of that adult's own part, so the same accept and refuse carry it.
-  const goes = errand && home.members.find((m) => m.userId === errand.userId && m.userId !== home.sender.userId);
-  if (goes) {
+  // An errand or a ride is a line of that adult's own part, so the same accept and refuse carry it.
+  for (const errand of errands) {
+    const goes = home.members.find((m) => m.userId === errand.userId && m.userId !== home.sender.userId);
+    if (!goes) continue;
     const part = adults.get(goes.userId) ?? { userId: goes.userId, alias: goes.alias ?? "", lines: [] };
     adults.set(goes.userId, { ...part, lines: [...part.lines, errand.line] });
   }
@@ -144,19 +159,22 @@ type DayBuilt = {
   family: string; problem: FamilyOrProblem; assignments: TaskAssignment[]; collisions: Parameters<typeof familyDayText>[0];
   times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>;
   needs: DayNeeds; money: Money;
+  rides: Ride[]; car: string;
+  /** What only the customer's words have: new appointments, a cost, taken time; and what a record had already. */
+  said: { added: FamilyOrTask[]; costs: FamilyOrTask[]; met: FamilyOrTask[]; others: string[] };
   /** Minutes already gone when the plan is for today, else 0. */
   nowMin: number;
 };
 
 const adultsOf = (home: Home) => home.members.map((m) => ({ userId: m.userId, alias: m.alias ?? m.label ?? null, minor: isMinorMeshMember(m) }));
 
-/** The second of two things that need the caller at the same hour: the one another adult could take. */
-function needsAnother(tasks: readonly FamilyOrTask[], me: string, home: Home): FamilyOrTask[] {
+/** The second of two things that need the caller at the same hour, or a child's event in time they said is taken: the one another adult could take. */
+function needsAnother(tasks: readonly FamilyOrTask[], me: string, home: Home, times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>): FamilyOrTask[] {
   const minors = new Set(home.members.filter((m) => isMinorMeshMember(m)).map((m) => m.userId));
   const isKids = (t: FamilyOrTask) => minors.has(t.participantUserIds?.[0] ?? "");
-  const mine = tasks.filter((t) => t.id.startsWith("appt:") && t.participantUserIds?.length === 1 && (t.participantUserIds[0] === me || isKids(t)))
+  const mine = tasks.filter((t) => t.id.startsWith("appt:") && t.participantUserIds?.length === 1 && (t.participantUserIds[0] === me || (isKids(t) && t.ownerUserId === me)))
     .sort((a, b) => a.startMin - b.startMin || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const out: FamilyOrTask[] = [], seen = new Set<string>();
+  const out = mine.filter((t) => isKids(t) && saidBusy(times, me, t)), seen = new Set(out.map((t) => t.id));
   for (let i = 0; i < mine.length; i++) {
     for (let j = i + 1; j < mine.length; j++) {
       // The child's event is the one another adult can take, never the caller's own beside it.
@@ -177,7 +195,7 @@ export function freeAdultLines(
   tasks: readonly FamilyOrTask[], me: string, home: Home, times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>,
 ): string[] {
   const adults = adultsOf(home), busy = busySlots(adults.map((a) => a.userId), tasks, times);
-  return needsAnother(tasks, me, home).flatMap((b) => {
+  return needsAnother(tasks, me, home, times).flatMap((b) => {
     const who = freeAdult({ startMin: b.startMin, endMin: b.endMin }, me, adults, busy);
     return who?.alias ? [`«${b.title}» ممكن يروحه ${who.alias} (فاضي وقتها) — اقتراح بس، محتاج موافقتهم.`] : [];
   });
@@ -188,7 +206,7 @@ export function nobodyFreeLines(
   tasks: readonly FamilyOrTask[], me: string, home: Home, times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>,
 ): string[] {
   const adults = adultsOf(home);
-  return needsAnother(tasks, me, home).flatMap((b) => {
+  return needsAnother(tasks, me, home, times).flatMap((b) => {
     const busy = busySlots(adults.map((a) => a.userId), tasks.filter((t) => t !== b), times), long = b.endMin - b.startMin;
     const at = (m: number, skip: string) => freeAdult({ startMin: m, endMin: m + long }, skip, adults, busy);
     if (at(b.startMin, me)) return [];
@@ -200,11 +218,6 @@ export function nobodyFreeLines(
     return [`${head}، ولا بعدها في اليوم ده: لازم حد يعتذر عن ميعاده.`];
   });
 }
-
-const minutes = (t: unknown): number | null => {
-  const m = /^([01]\d|2[0-3]):([0-5]\d)/.exec(String(t ?? "").trim());
-  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-};
 
 /** النوم بيعدّي نص الليل: جزء في آخر اليوم وجزء في أوله. */
 export function sleepBlocks(bed: unknown, wake: unknown): ProtectedLifeBlock[] {
@@ -252,7 +265,9 @@ async function protectedTimes(sb: SupabaseClient, userId: string, day: string, h
 }
 
 /** الحساب نفسه للعرض وللتنفيذ: التنفيذ بيعيده بدل ما يصدّق اللي الموديل بيقوله. */
-async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: number, home: Home | null): Promise<string | DayBuilt> {
+async function buildDay(
+  sb: SupabaseClient, userId: string, day: string, noon: number, home: Home | null, said: Said, refused: ReadonlySet<string>,
+): Promise<string | DayBuilt> {
 
   const { data: me, error: meErr } = await sb.from("family_members").select("family_id,role")
     .eq("user_id", userId).eq("is_home", true).maybeSingle();
@@ -275,15 +290,40 @@ async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: n
   if (appts.error || trips.error || drivers.error) return "مرفوض: مقدرتش أقرا مواعيد اليوم ده، جرّب تاني.";
 
   const budget = state.error ? null : state.data as { available?: number | null; currency?: string | null; days_left?: number | null; committed?: number | null } | null;
+  // What the customer says they have wins; a different record is shown beside it.
+  const recorded = budget?.available ?? null, own = said.available !== null && said.available !== recorded;
   const money: Money = {
-    available: budget?.available ?? null, daysLeft: budget?.days_left ?? null, committed: Number(budget?.committed) || 0, currency: budget?.currency ?? "",
+    available: own ? said.available : recorded, ...(own && { recorded }), daysLeft: budget?.days_left ?? null, committed: Number(budget?.committed) || 0, currency: budget?.currency ?? "",
   };
-  const problem = buildFamilyDay({
+  const input = {
     familyId: me.family_id, me: userId, day, timeZone,
     appts: (appts.data ?? []) as DayAppt[], trips: (trips.data ?? []) as DayTrip[], drivers: (drivers.data ?? []) as DayDriver[],
-    available: budget?.available ?? null, currency: budget?.currency ?? "",
+    available: money.available, currency: money.currency,
     members: home ? [{ ...home.sender, label: home.sender.label ?? "العميل" }, ...home.members.filter((m) => m.userId !== userId)] : [],
-  });
+  };
+  const problem = buildFamilyDay(input);
+  // A said name is written as the member it means; the customer's own things have no name.
+  const named = (name: string | null) => {
+    const m = name && saidMember(name, userId, home);
+    return m ? m.userId === userId ? null : m.alias : name;
+  };
+  const words = saidRows({ ...said, appointments: said.appointments.map((a) => ({ ...a, forPerson: named(a.forPerson) })) }, day);
+  const costs = new Map([...input.appts, ...words].map((a) => [`appt:${a.id}`, a.expected_cost]));
+  const fromWords: DayBuilt["said"] = { added: [], costs: [], met: [], others: [] };
+  const open = problem.tasks.filter((t) => t.id.startsWith("appt:")), medical = (t: FamilyOrTask) => t.priorityTier === "fixed_critical" || isMedical(t.title);
+  for (const s of buildFamilyDay({ ...input, timeZone: "UTC", appts: words, trips: [], drivers: [] }).tasks) {
+    // The same person within an hour is the recorded one, once. A doctor is never taken for something else.
+    const i = open.findIndex((t) => plain(t.subjectName) === plain(s.subjectName) && Math.abs(t.startMin - s.startMin) <= 60 && medical(t) === medical(s));
+    const [t] = i < 0 ? [] : open.splice(i, 1);
+    if (!t) { fromWords.added.push(s); continue; }
+    fromWords.met.push(t);
+    if (costs.get(t.id) == null && costs.get(s.id) != null) {
+      t.estimatedCost = s.estimatedCost;
+      costs.set(t.id, costs.get(s.id)!);
+      fromWords.costs.push(t);
+    }
+  }
+  problem.tasks = [...problem.tasks, ...fromWords.added].sort((a, b) => a.startMin - b.startMin || (a.id < b.id ? -1 : 1));
   let times = new Map<string, ProtectedLifeBlock[]>();
   // الميعاد اللي for_person بتاعه يطابق فرد واحد بالظبط بيتربط بيه، فأوقات راحته ما بتتخبطش. غير كده زي ما هو.
   if (home) {
@@ -301,20 +341,37 @@ async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: n
       return protectedBlocks.length ? { ...m, lifeProfile: { ...resolveMemberLifeProfile(m), energyWindow: { protectedBlocks } } } : m;
     });
   }
+  const unknown: string[] = [];
+  for (const b of said.busy) {
+    const m = saidMember(b.who, userId, home);
+    if (!m) { unknown.push(b.who); continue; }
+    times.set(m.userId, [...(times.get(m.userId) ?? []), ...sleepBlocks(b.from, b.to).map((x) => ({ ...x, reason: "quiet" as const }))]);
+    fromWords.others.push(`وقت${m.userId === userId ? "ك" : ` ${m.alias}`} مشغول من ${clock(minutes(b.from)!)} لـ${clock(minutes(b.to)!)}`);
+  }
   const today = civilDateIn(timeZone, Date.now());
   const nowMin = day === today
     ? minutes(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.now())) ?? 0
     : 0;
   const needs = await loadDayNeeds(sb, {
-    userId, familyId: me.family_id, day, today, home, currency: money.currency, hasDriver: problem.resources.length > 0,
+    userId, familyId: me.family_id, day, today, home, currency: money.currency, rides: problem.resources.length > 0 || said.carWith !== null,
+    said: said.needs.map((n) => ({ ...n, forPerson: named(n.forPerson) })),
   }).catch((): DayNeeds => ({ needs: [], more: 0, missing: ["أدوية البيت ومخزنه"], ride: null }));
-  const unpriced = new Set(((appts.data ?? []) as DayAppt[]).filter((a) => a.expected_cost == null).map((a) => `appt:${a.id}`));
-  needs.missing.push(...problem.tasks.filter((t) => t.priorityTier === "fixed_critical" && unpriced.has(t.id)).map((t) => `تكلفة «${t.title}»`));
+  needs.missing.push(...problem.tasks.filter((t) => t.priorityTier === "fixed_critical" && costs.get(t.id) == null).map((t) => `تكلفة «${t.title}»`));
+  // The house driver's rules stay as they are; without one, who has the car decides who takes a child or an elder.
+  const holder = said.carWith === null ? null : saidMember(said.carWith, userId, home);
+  const rides = said.carWith !== null && home && !problem.resources.length ? planRides({ tasks: problem.tasks, home, times, refused, holder: holder?.userId ?? null }) : [];
+  const car = holder?.userId === userId ? "معاك" : `مع ${holder?.alias ?? said.carWith}`;
+  if (rides.length) fromWords.others.push(`العربية ${car}`);
+  if (rides.length && !holder) unknown.push(said.carWith!);
+  problem.tasks = problem.tasks.map((t) => rides.find((r) => r.task.id === t.id)?.task ?? t);
+  if (home) needs.missing.push(...unknown.map((name) => `مين «${name}» في أفراد البيت`));
+  const rest = { family: me.family_id, problem, times, needs, money, nowMin, rides, car, said: fromWords };
   if (problem.tasks.length === 0) {
     if (!needs.needs.length && !needs.missing.length) return familyDayText([], [], 0);
-    return { family: me.family_id, problem, assignments: [], collisions: [], times, needs, money, nowMin };
+    return { ...rest, assignments: [], collisions: [] };
   }
-  if (money.available !== null) problem.budgetHeadroom = headroom(money.available, needs.needs, problem.tasks);
+  const fares = rides.filter((r) => !r.who).length * (needs.ride ?? 0);
+  if (money.available !== null) problem.budgetHeadroom = headroom(money.available - fares, needs.needs, problem.tasks);
   // A child or an elder goes to the doctor with the house driver, so a trip at that hour is a clash.
   if (problem.resources.length) {
     problem.tasks = problem.tasks.map((t) => {
@@ -330,8 +387,13 @@ async function buildDay(sb: SupabaseClient, userId: string, day: string, noon: n
   }
   if (!solved.ok) return `مرفوض: ${solved.messageAr}`;
   // The money clash is written in dayLines, where the needs count too.
-  const collisions = solved.collisions.filter((c) => c.kind !== "budget_collision");
-  return { family: me.family_id, problem, assignments: solved.optimalPlan.assignments, collisions, times, needs, money, nowMin };
+  const collisions = [
+    ...solved.collisions.filter((c) => c.kind !== "budget_collision"),
+    ...problem.tasks.filter((t) => t.id.startsWith("appt:") && t.priorityTier !== "work_commitment" && saidBusy(times, t.ownerUserId, t)).map((t) => ({
+      detailAr: `«${t.title}» الساعة ${clock(t.startMin)} في وقت ${t.ownerUserId === userId ? "إنت" : home?.members.find((m) => m.userId === t.ownerUserId)?.alias} مشغول فيه.`,
+    })),
+  ];
+  return { ...rest, assignments: solved.optimalPlan.assignments, collisions };
 }
 
 export async function execFamilyDay(
@@ -346,13 +408,17 @@ export async function execFamilyDay(
   if (action === "apply" && !isExplicitApproval(ctx?.said)) {
     return "مرفوض: لازم موافقة العميل الصريحة في رسالته الحالية. اعرض الخطة (action=plan) واسأله الأول.";
   }
+  const said = readSaid(input?.said);
+  if (typeof said === "string") return `مرفوض: ${said}.`;
+  const unsaid = await unsaidNumbers(sb, userId, said, ctx?.said ?? "");
+  if (unsaid.length) return `مرفوض: العميل ماقالش الرقم ده: ${unsaid.join("، ")}. ماتحطّش رقم من عندك: سيبه فاضي، أو اسأل العميل عنه بالأرقام.`;
   // قراءة الأعضاء فشلت أو فاضية: الخطة زي الأول (home=null).
   const home = await port.household(userId).catch(() => null);
-  const built = await buildDay(sb, userId, day, noon, home);
-  if (typeof built === "string") return action === "apply" && !built.startsWith("مرفوض") ? "مرفوض: مفيش خطة ليوم ده تتبعت." : built;
-  const { problem } = built;
   const asked = home ? await port.dayParts(userId, day).catch(() => null) : [];
   const refused = new Set((asked ?? []).filter((r) => r.status === "declined").map((r) => r.to));
+  const built = await buildDay(sb, userId, day, noon, home, said, refused);
+  if (typeof built === "string") return action === "apply" && !built.startsWith("مرفوض") ? "مرفوض: مفيش خطة ليوم ده تتبعت." : built;
+  const { problem } = built;
   const { assignments, times, notes } = home
     ? withoutRefusers(day, built, home, refused)
     : { assignments: built.assignments, times: built.times, notes: [] as string[] };
@@ -366,22 +432,27 @@ export async function execFamilyDay(
   const errand = planErrand({
     needs: built.needs.needs, tasks: problem.tasks, assignments, me: userId, home, times, refused, nowMin: built.nowMin,
   });
-  const goes = errand?.who && errand.who.userId !== userId
-    ? { userId: errand.who.userId, line: await errandPart(sb, built.family, { ...errand, who: errand.who }) }
-    : undefined;
+  // At the hour the plan gave it; a postponed one needs no ride.
+  const rides = built.rides.flatMap((r) => {
+    const a = assignments.find((x) => x.taskId === r.task.id);
+    return !a || a.action === "defer" ? [] : [{ ...r, task: { ...r.task, startMin: a.assignedStartMin, endMin: a.assignedEndMin } }];
+  });
+  const goes = rides.flatMap((r) => r.who ? [{ userId: r.who.userId, line: ridePart(r) }] : []);
+  if (errand?.who) goes.push({ userId: errand.who.userId, line: await errandPart(sb, built.family, { ...errand, who: errand.who }) });
   const { parts, minors, key } = home ? memberParts(day, assignments, home, refused, goes) : { parts: [], minors: [], key: "" };
 
   if (action === "plan") {
     const free = home ? [...freeAdultLines(problem.tasks, userId, home, times), ...nobodyFreeLines(problem.tasks, userId, home, times)] : [];
-    const more = dayLines({ day, me: userId, money: built.money, found: built.needs, errand, tasks: problem.tasks, assignments });
+    const more = dayLines({ day, me: userId, money: built.money, found: built.needs, errand, tasks: problem.tasks, assignments, rides, car: built.car });
     const collisions = [...built.collisions, ...more.clash.map((detailAr) => ({ detailAr }))];
-    const text = [familyDayText(collisions, assignments, problem.tasks.length, more.plan) + rule, ...free, ...notes, ...more.after].join("\n");
+    const words = saidLines({ ...built.said, needs: built.needs.needs, money: built.money });
+    const text = [familyDayText(collisions, assignments, problem.tasks.length, more.plan) + rule, ...free, ...notes, ...more.after, ...words].join("\n");
     if (parts.length === 0) return text;
     const same = parts.filter((p) => unchanged(day, p, asked ?? [])), toAsk = parts.filter((p) => !same.includes(p));
     const kept = same.length ? `\nجزء ${same.map((p) => p.alias).join("، ")} زي ما هو ومتبعت قبل كده: مش هيتسأل تاني.` : "";
     if (toAsk.length === 0) return text + kept;
     return `${text}${kept}\nأجزاء الأفراد: ${toAsk.map((p) => `${p.alias}: ${p.lines.join("، ")}`).join(" | ")}.` +
-      ` لو العميل وافق يتبعت لكل فرد جزؤه: نادي plan_family_day بـaction=apply وplan_key=${key} وday=${day}. ماتقولش إنها اتبعتت قبل النداء.`;
+      ` لو العميل وافق يتبعت لكل فرد جزؤه: نادي plan_family_day بـaction=apply وplan_key=${key} وday=${day}${words.length ? " ونفس said بالحرف" : ""}. ماتقولش إنها اتبعتت قبل النداء.`;
   }
   if (parts.length === 0) return "مرفوض: مفيش جزء لفرد بالغ تاني من العيلة يتبعت له في الخطة دي.";
   if (String(input?.plan_key ?? "") !== key) return "مرفوض: الخطة اتغيّرت من وقت ما اتعرضت. اعرضها من جديد (action=plan) وخد موافقته عليها.";

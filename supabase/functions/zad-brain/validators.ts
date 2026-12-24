@@ -10,6 +10,7 @@ import { cardBudgetRejection } from "./attention.ts";
 import { resolveValidUntil } from "./shared.ts";
 import { DOCUMENT_KINDS } from "./documents.ts";
 import { daysBetween, isLocalDate, MAX_AGENDA_DAYS } from "./appointmentsQuery.ts";
+import { readSaid } from "./familyDaySaid.ts";
 import { householdPersonProblem } from "./householdPerson.ts";
 
 export type Validation = { ok: true } | { ok: false; reason: string };
@@ -1021,6 +1022,8 @@ export const validatePlanFamilyDay: Validator = (input) => {
   const action = str(input?.action) || "plan";
   if (action !== "plan" && action !== "apply") return { ok: false, reason: "action لازم plan أو apply" };
   if (action === "apply" && !str(input?.plan_key)) return { ok: false, reason: "apply محتاج plan_key من plan" };
+  const said = readSaid(input?.said);
+  if (typeof said === "string") return { ok: false, reason: said };
   return { ok: true };
 };
 
