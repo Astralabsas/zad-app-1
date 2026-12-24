@@ -161,6 +161,7 @@ import { hasServiceRoleAuthorization, resolveAuthedUserId } from "./auth.ts";
 import { bankPulseName, bankWatchEnabled, shouldRecordBankPulse } from "./bankPulse.ts";
 import { DEVICE_KEY_PLACE_HOURLY_LIMIT, type DeviceKeyCall, resolveDeviceKeyCall } from "./deviceKey.ts";
 import { secretMatches } from "../_shared/cronSecret.ts";
+import { inShortPrompt, onDemandPrompt, shortNightDay } from "./promptVariant.ts";
 import { HABIT_TRIAL_KINDS, habitTrialForTask, habitTrialPush } from "./habitTrialPush.ts";
 import { HOUSE_LEARNING_KIND, houseLearningForTask, houseLearningPush } from "./houseLearningPush.ts";
 import { loadMemberTraitsBlock } from "./memberTraits.ts";
@@ -2431,7 +2432,7 @@ export const INTENT_RULE_TOOLS: ReadonlySet<string> = new Set([
   "set_life_circumstance", "end_life_circumstance", "open_support_ticket",
 ]);
 const APPOINTMENT_RULE_TOOLS = ["add_appointment", "update_appointment", "delete_appointment", "find_appointments", "add_place_reminder"];
-export const onDemandPrompt = (): boolean => Deno.env.get("ZAD_ONDEMAND_PROMPT") === "1";
+export { onDemandPrompt };
 /** الأدوات اللي قواعدها تتكتب في اللفة: كل المعروضة، ومعاها قواعد النوايا بس لو النية اتلقطت (أو الوضع شغال في snap). */
 export function ruleToolsFor(scoped: readonly { name: string }[], hinted: readonly string[], onDemand = onDemandPrompt(), message?: string): Set<string> {
   const h = new Set([...hinted, ...(onDemand && message ? ruleIntentKeys(message) : [])]);
@@ -4524,7 +4525,10 @@ async function handleRequest(req: Request): Promise<Response> {
       // الليلي (ZAD_PLAN ٣.٣، كرون eval-nightly): الليلة ليها صف في zad_eval_nights بيقول الدفعة الجاية،
       // فكل نداء بيكمّل من مكان اللي قبله. من غير مفتاح التقييم الليلة بتتقفل بسببها والكرون بيبطّل.
       const nightly = body.nightly === true;
-      const today = new Date().toISOString().slice(0, 10);
+      // variant=short (ليلة قياس البرومبت القصير): بيتقري هنا بس، بعد سر الكرون. أي قيمة تانية = زي العادي.
+      const short = body.variant === "short";
+      const date = new Date().toISOString().slice(0, 10);
+      const today = short ? shortNightDay(date) : date; // مفتاح صف الليلة
       let night: { run_id: string; next_offset: number | null; started_at: string } | null = null;
       if (nightly) {
         const { data: row } = await sbEval.from("zad_eval_nights").select("run_id,next_offset,finished_at,started_at").eq("day", today).maybeSingle();
@@ -4534,7 +4538,7 @@ async function handleRequest(req: Request): Promise<Response> {
         night = row
           ? { run_id: (row as { run_id: string }).run_id, next_offset: (row as { next_offset: number | null }).next_offset, started_at: (row as { started_at: string }).started_at }
           : { run_id: crypto.randomUUID(), next_offset: 0, started_at: new Date().toISOString() };
-        if (!row) await sbEval.from("zad_eval_nights").insert({ day: today, run_id: night.run_id, next_offset: 0, total: EVAL_CASES.length, started_at: night.started_at });
+        if (!row) await sbEval.from("zad_eval_nights").insert({ day: today, run_id: night.run_id, next_offset: 0, total: EVAL_CASES.length, started_at: night.started_at, ...(short ? { note: "short" } : {}) });
       }
       if (!hasEvalKey()) {
         if (nightly) {
@@ -4582,7 +4586,8 @@ async function handleRequest(req: Request): Promise<Response> {
         const t0 = Date.now();
         let row: Record<string, unknown>;
         try {
-          const res = await inLane("eval", () => handleAgentTurnInLane(sbEval, uid, { message: c.message, history: [], confirm_writes: true }, false));
+          const turn = () => inLane("eval", () => handleAgentTurnInLane(sbEval, uid, { message: c.message, history: [], confirm_writes: true }, false));
+          const res = await (short ? inShortPrompt(turn) : turn());
           const payload = await res.json().catch(() => null);
           const outcome = {
             reply: String(payload?.reply ?? ""),
