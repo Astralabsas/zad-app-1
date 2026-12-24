@@ -5,7 +5,7 @@ export type RpcClient = { rpc: (fn: string, args?: any) => any };
 export type UsageRow = {
   userId: string;
   source: string;
-  kind: "model" | "tts" | "search" | "image";
+  kind: "model" | "tts" | "search" | "image" | "system";
   provider?: string;
   model?: string;
   inputTokens?: number;

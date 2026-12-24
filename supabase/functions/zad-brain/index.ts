@@ -139,6 +139,8 @@ import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuToo
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
 import { type FastIntent, formatBalanceReply, parseFastPath } from "./fastPath.ts";
+import { recordUsage } from "../_shared/usageLedger.ts";
+import { answerAsk, type AskFacts, MONEY_ASKS, parseAsk } from "./systemAnswers.ts";
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
@@ -2547,6 +2549,11 @@ async function handleAgentTurn(
   }
 }
 
+/** One ledger row per message the system handled alone, so the owner can count them. */
+function countSystemAnswer(sb: SupabaseClient, userId: string, path: string): void {
+  recordUsage(sb, { userId, source: "zad-brain", kind: "system", provider: "system", model: path, inputTokens: 0, outputTokens: 0 });
+}
+
 async function handleAgentTurnInLane(
   sb: SupabaseClient, userId: string, body: any, isPaidSubscriber: boolean, onText?: StreamSink,
   charge: ChatCharge = {},
@@ -2674,6 +2681,7 @@ async function handleAgentTurnInLane(
       } catch (e) {
         console.error("zad_agent_usage_record (fast path) failed:", e);
       }
+      countSystemAnswer(sb, userId, fast.kind);
       return new Response(JSON.stringify({
         ok: true,
         reply: fastReply.reply,
@@ -2684,6 +2692,54 @@ async function handleAgentTurnInLane(
         observations: [],
         fast_path: fast.kind,
       }), { headers: CORS_HEADERS });
+    }
+  }
+  // The system answers from facts it already has (systemAnswers.ts): no model call. A missing fact falls
+  // through, and the snapshot built here is the one the model path then uses.
+  let prebuilt: Awaited<ReturnType<typeof buildSnapshot>> | null = null;
+  const ask = jokeTurn || lockedLanguage === "en" || lockedLanguage === "tr" ? null : parseAsk(said.message);
+  if (ask) {
+    try {
+      if (!["thanks", "bye", "howru", "ack"].includes(ask.kind)) prebuilt = await buildSnapshot(sb, userId);
+      const facts: AskFacts = { snap: prebuilt };
+      if (prebuilt && (MONEY_ASKS.has(ask.kind) || ask.kind.startsWith("greet"))) {
+        facts.minor = await isMinorAccount(sb, userId, (prebuilt.family as { mine?: { role?: string } } | null)?.mine?.role);
+      }
+      if (ask.kind === "ack") {
+        const client = (Array.isArray(body.history) ? body.history : []) as SharedTurn[];
+        const last = pickHistory(await loadSharedHistory(sb, userId), client).findLast((t) => t.role === "assistant");
+        facts.openQuestion = last ? /[؟?]/.test(String(last.text)) : null;
+      }
+      if (ask.kind === "gold") {
+        facts.quotes = (await callCoreIntel("gold_price", { country: prebuilt?.country ?? null }, userId))?.quotes ?? null;
+      }
+      if ((ask.kind === "enough" || ask.kind === "afford") && !facts.minor) {
+        const { data, error } = await sb.rpc("zad_forward_ledger", {
+          p_user: userId,
+          p_days: Math.min(120, Math.max(2, Number(prebuilt?.cycle?.days_left ?? 0) + 1)),
+          p_tz: prebuilt?.cycle?.timezone ?? "UTC",
+        });
+        facts.ledger = error ? null : data;
+      }
+      if (ask.kind === "restock" && !facts.minor) {
+        // A read-only tool: it uses neither the run context nor the audit scope.
+        facts.restock = await executeTool(sb, userId, "restock_on_budget", { budget: ask.budget }, prebuilt, {} as RunContext, {} as AuditScope);
+      }
+      const reply = answerAsk(ask, facts);
+      if (reply) {
+        try {
+          await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+        } catch (e) {
+          console.error("zad_agent_usage_record (system answer) failed:", e);
+        }
+        countSystemAnswer(sb, userId, `ask:${ask.kind}`);
+        return new Response(JSON.stringify({
+          ok: true, reply, executed: [], proposals: [], tool_attempted: false, rejections: [], observations: [],
+          fast_path: `ask:${ask.kind}`,
+        }), { headers: CORS_HEADERS });
+      }
+    } catch (e) {
+      console.error("system answer failed:", (e as Error)?.message ?? "failed");
     }
   }
 
@@ -2741,7 +2797,7 @@ async function handleAgentTurnInLane(
   // Telegram too: its history is the same table, read here with timestamps so a stale
   // message nobody answered is dropped (dropStaleUnanswered) on every channel alike.
   const sharedHistoryEarly = loadSharedHistory(sb, userId);
-  const snap = await buildSnapshot(sb, userId);
+  const snap = prebuilt ?? await buildSnapshot(sb, userId);
   turnClock.lap("snapshot");
   const memberTraitsEarly = loadMemberTraitsBlock(sb, userId, snap?.family, body.source);
   const regionalPriorsEarly = loadRegionalPriorsBlock(sb, [userId], snap?.country);
