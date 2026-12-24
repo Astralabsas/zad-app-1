@@ -147,6 +147,14 @@ Deno.test("money near-misses stay with the model", () => {
   }
 });
 
+Deno.test("money that came in, was lost or is only owed is never recorded as spent", () => {
+  for (const m of [
+    "سجل المرتب 18000", "سجل بونص 1000", "بونص 1000", "كاش باك 50", "عيدية 500", "هدية 500", "استرجعت 200", "سجل 200 استرجاع",
+    "اتسرق مني 500", "ضاع مني 200", "المفروض ادفع 300", "نفسي في موبايل ب 9000", "احمد خد 200 جنيه",
+  ]) assertEquals(parseFastPath(m), null, m);
+  assertEquals(parseFastPath("صرفنا 200 بقالة"), { kind: "log_expense", amount: 200, title: "بقالة", wallet: null });
+});
+
 Deno.test("past verbs and income parse with a clean title", () => {
   assertEquals(parseFastPath("صرفت ١٢٠ على العيش"), { kind: "log_expense", amount: 120, title: "العيش", wallet: null });
   assertEquals(parseFastPath("قبضت المرتب 18000"), { kind: "log_income", amount: 18000, title: "المرتب", wallet: null });

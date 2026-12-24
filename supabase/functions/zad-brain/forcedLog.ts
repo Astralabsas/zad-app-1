@@ -16,7 +16,7 @@ const normalize = (text: string) =>
 /** مبلغ: رقم بأي أرقام، أو «ألف/ألفين/مليون». */
 const AMOUNT = /[0-9٠-٩]|(^|\s)(الف|الفين|مليون)(\s|$)/;
 /** فعل صرف أو قبض صريح، أو أمر تسجيل («اه سجلي يا زاد ٣٠٠ جنيه خضار» — التقييم ٣/١١، جروك رد «صرفت … صح؟»). */
-export const MONEY_VERB = /(^|\s)(صرفت|دفعت|سددت|اشتريت|جبت|طلبت|عبيت|تسوقت|اتعشينا|اتغدينا|قبضت|دخلي|جالي|نزلي|استلمت|سجل|سجلي|سجللي|سجلهالي|sagel|sajel|sarraft|dafa3t)(\s|$)/;
+export const MONEY_VERB = /(^|\s)(صرفت|دفعت|سددت|اشتريت|جبت|طلبت|عبيت|تسوقت|صرفنا|دفعنا|سددنا|اشترينا|جبنا|طلبنا|عبينا|تسوقنا|اتعشينا|اتغدينا|قبضت|دخلي|جالي|نزلي|استلمت|سجل|سجلي|سجللي|سجلهالي|sagel|sajel|sarraft|dafa3t)(\s|$)/;
 /** الرد بيعرض التسجيل أو اتبدّل بـ«لسه ماعملتش». */
 const REPLY_OFFERS_LOG = /(تسجيل|اعتمدها|اسجل|اسجلها|اسجله|سجلها|سجله|نسجل|اضيف|اضيفه|اضيفها|كمصروف|للمصاريف|في المصاريف|ماعملتش|ماسجلتش)/;
 /** سؤال أو طلب نصيحة، مش حاجة اتصرفت. */
@@ -44,6 +44,8 @@ const NOT_A_PRICE = /(كيلو|كيلوجرام|كجم|جرام|جم|لتر|عل
  * سعر («اللحمة بقت ب 400»). من غيرها قياس السكر كان بيتقري مصروف (٢٤/١٢).
  */
 const NOT_MONEY = /(^|\s)(ال)?(سكر\s+[0-9٠-٩]|(سكري|سكره|سكرها|ضغط|ضغطي|ضغطه|ضغطها|نبض|نبضي|حراره|حرارتي|حرارته|حرارتها|قياس|قياسي|صايم|فاطر|وزن|وزني|طولي|عمري|عمره|عمرها|مقاس|مقاسي|درجه|درجتي|كود|كودي|رقم|رقمي|عداد|اسمي|سوره|صفحه|بقت|بقي|بقوا|غلي|غليت|رخص|رخصت|زادت|وصلت)(\s|$))/;
+/** أمنية أو واجب لسه ماحصلش: «نفسي في موبايل ب 9000»، «المفروض ادفع 300»، «محتاج 200 جنيه». «عايز اسجل 50 قهوة» تسجيل عادي. */
+const NOT_YET = /(^|\s)(المفروض|لازم|محتاج\S*|عايز\S*|عاوز\S*|نفسي|ابي|ابغي|ابغا|بدي|ادفع|ندفع|اسدد|نسدد)(?!\s+(اسجل|تسجل|نسجل|اضيف|تضيف)(\s|$))(\s|$)/;
 /** ساعة مش سعر: «مش هنام دلوقتي هنام علي 12» (٨/١١) اتقرت مصروف، والموديل جاب ٥٠ جنيه بقالة من تاريخ المحادثة. */
 const CLOCK_NOT_PRICE = /(^|\s)(نام|انام|هنام|بنام|نايم|اصحي|هصحي|بصحي|صاحي)(\s|$)|(^|\s)علي\s+[0-9٠-٩]{1,2}(\s|$)/;
 /** رقم لوحده كتوكن: «80»، «ب 135»، «ب٢٧٫٥»، «14,500». */
@@ -60,7 +62,7 @@ const WORD_PRICE = /(?<![0-9٠-٩][\s.,٫٬]*)(^|\s)(الف|الفين|مليو�
  */
 export function bareMoneyLog(message: string): boolean {
   const m = normalize(message ?? "").trim();
-  if (!m || m.length > 80 || !(PRICE_TOKEN.test(m) || WORD_PRICE.test(m)) || QUESTION.test(m) || NOT_A_LOG.test(m) || NOT_A_PRICE.test(m) || NOT_MONEY.test(m) || CLOCK_NOT_PRICE.test(m) || REFUSAL_SHAPE.test(m)) return false;
+  if (!m || m.length > 80 || !(PRICE_TOKEN.test(m) || WORD_PRICE.test(m)) || QUESTION.test(m) || NOT_A_LOG.test(m) || NOT_A_PRICE.test(m) || NOT_MONEY.test(m) || NOT_YET.test(m) || CLOCK_NOT_PRICE.test(m) || REFUSAL_SHAPE.test(m)) return false;
   const words = m.split(/\s+/).filter((w) => !/^ب?[0-9٠-٩.,٫٬]+$/.test(w) && w !== "ب");
   return words.length >= 1 && words.length <= 6;
 }
@@ -69,7 +71,7 @@ export function bareMoneyLog(message: string): boolean {
 export function wantsForcedLog(message: string, reply: string): boolean {
   const m = normalize(message ?? "");
   if (!m || m.length > 160 || !AMOUNT.test(m) || QUESTION.test(m) || NOT_A_LOG.test(m) || REFUSAL_SHAPE.test(m) || FUTURE_INTENT.test(m)) return false;
-  return MONEY_VERB.test(m) || bareMoneyLog(message) || REPLY_OFFERS_LOG.test(normalize(reply ?? ""));
+  return MONEY_VERB.test(m) || bareMoneyLog(message) || (!NOT_YET.test(m) && REPLY_OFFERS_LOG.test(normalize(reply ?? "")));
 }
 
 /**

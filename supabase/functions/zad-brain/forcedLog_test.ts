@@ -49,11 +49,17 @@ Deno.test("never a question, a transfer, a scam, a loan, an obligation, a delete
     "هدفع 500 فاتورة الكهرباء بكرة",
     "ناوي اجيب لابتوب ب 30000",
     "بفكر احجز رحلة ب 8000 جنيه",
+    "نفسي في موبايل ب 9000",
+    "المفروض ادفع 300",
+    "لازم ادفع 300 النهارده",
+    "محتاج 200 جنيه",
   ]) {
     assertEquals(wantsForcedLog(m, offer), false, m);
   }
   // الماضي لسه تسجيل.
   assertEquals(wantsForcedLog("اشتريت موبايل ب 20000", offer), true);
+  assertEquals(wantsForcedLog("اشترينا لحمة بـ850، محتاجين لبن", offer), true);
+  assertEquals(wantsForcedLog("عايزه اسجل 50 قهوة", offer), true);
   // من غير مبلغ، أو الرد مابيعرضش تسجيل والرسالة مالهاش فعل فلوس.
   assertEquals(wantsForcedLog("عشيت برا", offer), false);
   assertEquals(wantsForcedLog("الساعة 9 عندي ميعاد", "تمام هفكرك"), false);

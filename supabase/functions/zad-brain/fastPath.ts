@@ -77,9 +77,9 @@ const MULTI_CLAUSE = new RegExp(
  */
 const LOG_VERB = /^(سجل|سجّل|سجلي|سجللي|اكتب|احسب|ضيف|أضف|log|add)\s+/;
 /** «صرفت/دفعت…»: it already happened, so no «سجل» is needed (owner, 24/12). */
-const SPENT_VERB = /^(?:صرفت|دفعت|سددت|اشتريت|شريت|جبت|طلبت|عبيت|تسوقت|اتعشينا|اتغدينا)\s+/;
+const SPENT_VERB = /^(?:صرفت|دفعت|سددت|اشتريت|شريت|جبت|طلبت|عبيت|تسوقت|صرفنا|دفعنا|سددنا|اشترينا|جبنا|طلبنا|عبينا|تسوقنا|اتعشينا|اتغدينا)\s+/;
 /** Stripped from the title; «اتعشينا» stays, it is what was bought. */
-const SPENT_PREFIX = /^(?:صرفت|دفعت|سددت|اشتريت|شريت|جبت|طلبت|عبيت|تسوقت)\s+/;
+const SPENT_PREFIX = /^(?:صرفت|دفعت|سددت|اشتريت|شريت|جبت|طلبت|عبيت|تسوقت|صرفنا|دفعنا|سددنا|اشترينا|جبنا|طلبنا|عبينا|تسوقنا)\s+/;
 const INCOME_VERB = /^(?:قبضت|دخلي|(?:استلمت|جالي|نزلي)(?=.*(?:مرتب|راتب|مكاف|حافز|عمول)))\s+/;
 
 const ADD_VERB = /^(ضيف|أضف|add)\s+/;
@@ -105,10 +105,11 @@ const RELATIVE_WORD = words(
 );
 /** «لأحمد», «لبنتي»: a ل word is somebody, unless it is one of these. */
 const FOR_SOMEONE = /(?:^|\s)ل(?!حم|حوم|بن|يمون|انشون|عبه|لشغل|لبيت|لعربيه|لمطار|لمكتب|لسوق)/;
-/** Not a finished, simple fact: negation, another day, a wish, a refund, somebody's loan or gift. */
+/** Not a finished, simple fact: negation, another day, a wish, a refund, a loss, somebody's loan or gift. */
 const NOT_SIMPLE = new RegExp(
   "(?:^|\\s)(?:مش|ما|لا|لاء|لو|اذا|امبارح|امس|اول|بكره|بكرا|غدا|يوم|الاسبوع|الشهر|(?:ال)?شهري|كل|ادتني|اداني|اديت|اديته|خدت|اخدت|هات|عايز|عاوز|محتاج|لازم|نفسي|ممكن|" +
-    "سعر|قصدي|غلط|امسح|احذف|الغي|رجع|رجعت|رجعلي|رجعتلي|استرد|خصم|باقي|فاضل|معايا|عندي|ليا|عليا|سلف|سلفت|استلفت|كسبت|وفرت|حوشت|ميزانيه|هدف|خلصت|خلص)(?=\\s|$)",
+    "خد|اخد|ادي|ادالي|ادوني|المفروض|ضاع|ضاعت|اتسرق|اتسرقت|سرقوا|سرقوني|خسرت|اتنصب|" +
+    "سعر|قصدي|غلط|امسح|احذف|الغي|رجع|رجعت|رجعلي|رجعولي|رجعتلي|استرد|استرديت|استرجعت|استرجاع|خصم|باقي|فاضل|معايا|عندي|ليا|عليا|سلف|سلفت|استلفت|كسبت|وفرت|حوشت|ميزانيه|هدف|خلصت|خلص)(?=\\s|$)",
 );
 /** Money in words, or a number that counts things: no arithmetic on language here. */
 const NOT_ONE_PRICE = words(
@@ -117,8 +118,8 @@ const NOT_ONE_PRICE = words(
 );
 /** Money arriving or moving: never read as «item + amount» spent. */
 const MONEY_IN = words("استلمت|جالي|نزلي|وصلني|بعت|سحبت|شحنت");
-/** Words only an income carries: «المرتب 18000» must never be recorded as spent. */
-const INCOME_WORD = words("مرتب|مرتبي|راتب|راتبي|دخل|عيديه|مكافاه|ارباح|ايراد");
+/** Words an income carries: «المرتب 18000» and «سجل بونص 1000» must never be recorded as spent. */
+const INCOME_WORD = words("مرتب|مرتبي|راتب|راتبي|دخل|عيديه|مكافاه|بونص|بونس|حافز|حوافز|عموله|ارباح|ايراد|تعويض|منحه|هديه|كاش باك|كاشباك");
 
 /** Another currency than the account's is a conversion, not a log. */
 const FOREIGN_MONEY = words("دولار|دولارات|يورو|استرليني|باوند|ليره|usd|eur|gbp|try");
@@ -161,7 +162,8 @@ function parseMoney(message: string): FastIntent | null {
   const income = INCOME_VERB.test(plain);
   const spent = SPENT_VERB.test(plain);
   // «حلاقة 80»: item and amount, nothing else.
-  if (!commanded && !income && !spent && !(bareMoneyLog(text) && !INCOME_WORD.test(plain) && !MONEY_IN.test(plain))) return null;
+  if (!commanded && !income && !spent && !(bareMoneyLog(text) && !MONEY_IN.test(plain))) return null;
+  if (!income && INCOME_WORD.test(plain)) return null;
   // «ضيف لبن 2» is two bottles of milk, not a 2-pound expense, and «ضيف موعد الدكتور 5» is
   // not money at all: the proposal card turned household requests into expenses (owner,
   // 2026-11-09, «اللي بطلبه من البوت مش بلاقيه»). «ضيف» counts as a log only with a currency.
@@ -213,7 +215,7 @@ function parseMoney(message: string): FastIntent | null {
 }
 
 /** «اشتريت لبن ب 30»: it is home now, so its line on the list is done. «صرفت 50 قهوة» may be a café. */
-export const saysBought = (message: string): boolean => /(?:^|\s)(?:اشتريت|شريت|جبت)\s/.test(fold(message));
+export const saysBought = (message: string): boolean => /(?:^|\s)(?:اشتريت|اشترينا|شريت|جبت|جبنا)\s/.test(fold(message));
 
 /** The one open shopping line a purchase settles: the same name first, else the same product («لبن جهينة» for «لبن»). */
 export function oneListLine(bought: string, list: readonly string[]): string | null {
