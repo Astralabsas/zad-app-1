@@ -11,7 +11,7 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { fetchPreviewImage } from "../_shared/pagePreview.ts";
-import { type Env, sheinProductPage } from "../_shared/commissionLinks.ts";
+import { type Env, sheinIdeaKey, sheinProductPage } from "../_shared/commissionLinks.ts";
 import { isGroceryTerm } from "../_shared/groceryLexicon.ts";
 import { type Affinity, dealRelevance, likedTerms, loadAffinity, normalizeTerm } from "../_shared/dealRelevance.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
@@ -217,8 +217,7 @@ export async function discoverSheinRows(userId: string, country: string, queries
   for (const q of ideas) {
     if (chosen.length >= SHEIN_MAX_PICKS) break;
     if (answered.has(q.term)) continue;
-    const pageUrl = `https://ar.shein.com/pdsearch/${encodeURIComponent(q.term).slice(0, 400)}/`;
-    chosen.push({ q, c: { pageUrl, title: q.term, price: null, currency: null } });
+    chosen.push({ q, c: { pageUrl: sheinIdeaKey(q.term), title: q.term, price: null, currency: null } });
   }
   const now = deps.now();
   const images = await Promise.all(chosen.map(async ({ q, c }) => {
