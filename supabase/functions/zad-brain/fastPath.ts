@@ -25,12 +25,14 @@
 
 import { bareMoneyLog, FUTURE_INTENT, QUESTION, REFUSAL_SHAPE } from "./forcedLog.ts";
 import { adviceQuestion, scamMessage, transferRequest } from "./moneySafety.ts";
+import { type LocalNow, saidTime } from "./saidTime.ts";
 
 /** What the message turned out to be, or null when the model should handle it. */
 export type FastIntent =
   | { kind: "balance" }
   | { kind: "log_expense" | "log_income"; amount: number; title: string; wallet: "cash" | "card" | null }
   | { kind: "relative_reminder"; minutes: number; title: string }
+  | { kind: "clock_reminder"; at: string; tomorrow: boolean; title: string }
   | { kind: "shopping_add"; items: string[] };
 
 const ARABIC_INDIC = "٠١٢٣٤٥٦٧٨٩";
@@ -266,6 +268,9 @@ export function parseFastPath(raw: string): FastIntent | null {
   const reminder = parseRelativeReminder(message);
   if (reminder) return reminder;
 
+  const clock = parseClockReminder(message);
+  if (clock) return clock;
+
   // Before the money guards: in a list «و» separates items. Money carries its own multi-clause
   // guard: "سجل ٥٠ قهوة و٣٠ شاي" must never be read as one transaction.
   const shopping = parseShoppingAdd(message);
@@ -350,6 +355,59 @@ export function parseRelativeReminder(message: string): FastIntent | null {
   return { kind: "relative_reminder", minutes, title };
 }
 
+
+// ── «فكرني بكره الساعة ١٠ الصبح …» ───────────────────────────────────────────────────────────
+// ساعة واحدة، النهارده أو بكرة، وبعدها أو قبلها اللي يتفتكر. الحساب من saidTime (نفس قارئ الوقت اللي بيصحح الموديل).
+
+const CLOCK_VERB_RE = /^(?:فكرني|فكريني|ذكرني|ذكريني|نبهني|نبهيني)\s+/;
+const CLOCK_PHRASE = "(?:الساعة|الساعه) (\\d{1,2})(?::\\d{2})?(?: (?:ونص|وربع|وتلت|الا ربع|إلا ربع|الا تلت|إلا تلت))?" +
+  "( (?:الفجر|الصبح|صباحا|صباحاً|الضهر|الظهر|ظهرا|العصر|المغرب|العشا|العشاء|مساءا|مساء|المسا|بالليل|بليل|ليلا))?";
+const CLOCK_RE = new RegExp(`${AR_START}${CLOCK_PHRASE}${AR_END}`, "g");
+const DAY_RE = new RegExp(`${AR_START}(?:(النهارده|النهاردة|اليوم)|(بكره|بكرة|بكرا|باچر|باكر|غدا))${AR_END}`, "g");
+/** A second day, a repetition or «before it»: not one plain time. */
+const CLOCK_TITLE_REFUSE = new RegExp(
+  AR_START + "(?:يوم|السبت|الحد|الأحد|الاحد|الاتنين|الإثنين|التلات|الثلاثاء|الأربع|الاربع|الخميس|الجمعة|الأسبوع|الاسبوع|الشهر|قبل|قبلها|بعد|الصبح|بالليل)" + AR_END,
+);
+
+/** The time phrase of a reminder; `at` is that phrase, turned into an instant by [clockReminderAt]. */
+export function parseClockReminder(message: string): FastIntent | null {
+  const text = stripTashkeel(message);
+  if (!CLOCK_VERB_RE.test(text)) return null;
+  let rest = text.replace(CLOCK_VERB_RE, "");
+  const times = [...rest.matchAll(CLOCK_RE)];
+  if (times.length !== 1) return null;
+  rest = rest.replace(times[0][0], " ");
+  const days = [...rest.matchAll(DAY_RE)];
+  if (days.length > 1) return null;
+  if (days.length) rest = rest.replace(days[0][0], " ");
+  const tomorrow = !!days[0]?.[2];
+  const hour = Number(times[0][1]);
+  // «بكره الساعة ١٠»: morning or night? Only the customer knows.
+  if (tomorrow && !times[0][2] && hour >= 1 && hour <= 12) return null;
+  const title = rest.replace(/\s+/g, " ").trim().replace(/^(?:إني|اني|أني|ب)\s+/, "").trim();
+  if (title.length < 2 || title.length > 60 || REMINDER_TAIL_REFUSE.test(title) || CLOCK_TITLE_REFUSE.test(title)) return null;
+  // A day word stays in front, so saidTime keeps its own answer for a bare clock.
+  return { kind: "clock_reminder", at: `${days[0]?.[1] ? "النهارده " : ""}${times[0][0]}`, tomorrow, title };
+}
+
+/** The instant meant, or null when it isn't clearly today or tomorrow. */
+export function clockReminderAt(intent: { at: string; tomorrow: boolean }, now: LocalNow): string | null {
+  const saidToday = intent.at.startsWith("النهارده ");
+  const phrase = intent.at.replace(/^النهارده /, "");
+  const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const next = day(Date.parse(`${now.date}T00:00:00Z`) + 86_400_000);
+  const from = intent.tomorrow ? { ...now, date: next, time: "00:00" } : now;
+  const said = saidTime(phrase, from);
+  if (!said) return null;
+  const [h, m] = now.utc_offset.slice(1).split(":").map(Number);
+  const offset = (now.utc_offset.startsWith("-") ? -1 : 1) * ((h || 0) * 60 + (m || 0)) * 60_000;
+  const local = day(Date.parse(said.iso) + offset);
+  if (local === from.date) return said.iso;
+  // Rolled past midnight: fine only when the hour itself is unambiguous and no day was named.
+  const hour = Number(/\d{1,2}/.exec(phrase)?.[0]);
+  const exact = hour === 0 || hour > 12 || !/(?:الساعة|الساعه) \S+(?: (?:ونص|وربع|وتلت|الا \S+|إلا \S+))?$/.test(phrase);
+  return !saidToday && !intent.tomorrow && local === next && exact ? said.iso : null;
+}
 
 // ── «ضيف لبن للقايمة» (م٤.١، ٢٣/١١) ───────────────────────────────────────────────────────────
 // من صنف لستة، من غير كمية ولا وحدة — وكل صنف بيتكتب من نفس الباب (add_shopping_item ← zad_commit_intent

@@ -4,7 +4,7 @@
 // about what must NOT match.
 
 import { assertEquals } from "jsr:@std/assert@1";
-import { chooseCategory, formatBalanceReply, normalizeDigits, parseFastPath } from "./fastPath.ts";
+import { chooseCategory, clockReminderAt, formatBalanceReply, normalizeDigits, parseFastPath } from "./fastPath.ts";
 import { EVAL_CASES } from "./evals/cases.ts";
 
 Deno.test("Arabic-indic and Persian digits normalize to ASCII", () => {
@@ -175,4 +175,35 @@ Deno.test("an unknown title, or a category with links of its own, goes to the mo
   assertEquals(chooseCategory("النور", [past("النور", "الفواتير")], []), null);
   // «زين» used to sit inside «بنزين» and call it a bill.
   assertEquals(chooseCategory("بنزين", [], []), "الوقود");
+});
+
+// ── تذكير بساعة ────────────────────────────────────────────────────────────────
+
+Deno.test("over the eval set, exactly these clock reminders match", () => {
+  const got = EVAL_CASES.filter((c) => parseFastPath(c.message)?.kind === "clock_reminder").map((c) => c.id);
+  assertEquals(got, ["log_reminder", "child_reminder"]);
+});
+
+const NOW = { date: "2026-12-24", time: "14:00", utc_offset: "+02:00" };
+const clockAt = (message: string, now = NOW) => {
+  const r = parseFastPath(message);
+  return r?.kind === "clock_reminder" ? [r.title, clockReminderAt(r, now)] : null;
+};
+
+Deno.test("a clock reminder is today's next hour, or tomorrow with a part of the day", () => {
+  assertEquals(clockAt("فكرني الساعة 5 اكلم الدكتور"), ["اكلم الدكتور", "2026-12-24T15:00:00.000Z"]);
+  assertEquals(clockAt("ذكرني بكره الساعة ١٠ الصبح اراجع المستشفى"), ["اراجع المستشفى", "2026-12-25T08:00:00.000Z"]);
+  assertEquals(clockAt("ذكرني اكلم المحل بكرة الساعة 18:30"), ["اكلم المحل", "2026-12-25T16:30:00.000Z"]);
+});
+
+Deno.test("an unclear time goes to the model", () => {
+  for (const m of [
+    "ذكرني بكره الساعة ١٠ اراجع المستشفى", "فكرني كل يوم الساعة 5 اشرب مية", "صحيني الساعة 7 للشغل",
+    "فكرني الساعة 5 و الساعة 7 اكلم احمد", "فكرني يوم الخميس الساعة 4 اكلم المحامي", "فكرني الساعة 5",
+    "فكرني قبل الساعة 5 اخرج",
+  ]) assertEquals(parseFastPath(m), null, m);
+  // 5 has passed and nobody said morning or evening; «النهارده» with a passed hour.
+  const late = { ...NOW, time: "18:00" };
+  assertEquals(clockAt("فكرني الساعة 5 اكلم الدكتور", late), ["اكلم الدكتور", null]);
+  assertEquals(clockAt("فكرني النهارده الساعة 9 الصبح اكلم الدكتور", late), ["اكلم الدكتور", null]);
 });

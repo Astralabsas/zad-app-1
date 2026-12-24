@@ -138,7 +138,7 @@ import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
-import { chooseCategory, type FastIntent, formatBalanceReply, parseFastPath } from "./fastPath.ts";
+import { chooseCategory, clockReminderAt, type FastIntent, formatBalanceReply, parseFastPath } from "./fastPath.ts";
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
@@ -2260,6 +2260,30 @@ async function answerFastPath(
       .toLocaleTimeString("ar-EG", { timeZone: tz, hour: "numeric", minute: "2-digit" });
     return {
       reply: `تمام، هفكّرك «${intent.title}» الساعة ${at}.`,
+      proposals: [],
+      executed: [{ tool: "add_appointment", ok: true, summary: result }],
+    };
+  }
+  if (intent.kind === "clock_reminder") {
+    if (said.confirmWrites) return null;
+    const tz = await accountTimeZone(sb, userId);
+    const now = localNowContext(tz);
+    const at = clockReminderAt(intent, now);
+    if (!at) return null;
+    // من غير confirm_conflict: ميعاد متعارض أو مكرر بيرفض، والموديل يسأل العميل.
+    const result = await runTool(sb, userId, "add_appointment", {
+      title: intent.title, starts_at: at, kind: "personal", remind_minutes_before: 0,
+    }, { now_local: now }, freshContext(userId), { source, runId: null });
+    if (result.startsWith("مرفوض")) {
+      console.warn("fast path reminder refused, the model takes it:", result.slice(0, 160));
+      return null;
+    }
+    const when = new Date(at);
+    const onDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: tz });
+    const day = onDay(when) === onDay(new Date()) ? "النهارده" : "بكرة";
+    const time = when.toLocaleTimeString("ar-EG", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+    return {
+      reply: `تمام، هفكّرك «${intent.title}» ${day} الساعة ${time}.`,
       proposals: [],
       executed: [{ tool: "add_appointment", ok: true, summary: result }],
     };
