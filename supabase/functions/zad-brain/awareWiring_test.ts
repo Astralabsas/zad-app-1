@@ -197,14 +197,16 @@ Deno.test("runAware wires consenting family meds, cross-member clashes, and recu
         (tables[table] ??= []).push(row);
         return Promise.resolve({ data: [row], error: null });
       };
+      let from = 0, to = Infinity;
+      b.range = (a: number, z: number) => (from = a, to = z, b);
       b.then = (ok: (v: unknown) => unknown) => {
         const hit = (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
-        return ok({ data: single ? hit[0] ?? null : hit, error: null });
+        return ok({ data: single ? hit[0] ?? null : hit.slice(from, to + 1), error: null });
       };
       return b;
     },
     rpc: (name: string) => {
-      if (name === "zad_active_user_ids") return Promise.resolve({ data: ["u1"], error: null });
+      if (name === "zad_active_user_ids") return { range: (a: number, z: number) => Promise.resolve({ data: ["u1"].slice(a, z + 1), error: null }) };
       if (name === "zad_is_minor_user") return Promise.resolve({ data: false, error: null });
       if (name === "zad_budget_state") return Promise.resolve({ data: {}, error: null });
       return Promise.resolve({ data: null, error: null });
@@ -332,14 +334,16 @@ Deno.test("wave4 wiring hooks: ZAD_DECISION_CARD, ZAD_OPTION_IMPACT, and ZAD_CIT
           (tables[table] ??= []).push(row);
           return Promise.resolve({ data: [row], error: null });
         };
+        let from = 0, to = Infinity;
+        b.range = (a: number, z: number) => (from = a, to = z, b);
         b.then = (ok: (v: unknown) => unknown) => {
           const hit = (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
-          return ok({ data: single ? hit[0] ?? null : hit, error: null });
+          return ok({ data: single ? hit[0] ?? null : hit.slice(from, to + 1), error: null });
         };
         return b;
       },
       rpc: (name: string) => {
-        if (name === "zad_active_user_ids") return Promise.resolve({ data: ["u1"], error: null });
+        if (name === "zad_active_user_ids") return { range: (a: number, z: number) => Promise.resolve({ data: ["u1"].slice(a, z + 1), error: null }) };
         if (name === "zad_is_minor_user") return Promise.resolve({ data: false, error: null });
         if (name === "zad_budget_state") return Promise.resolve({ data: {}, error: null });
         return Promise.resolve({ data: null, error: null });
@@ -380,14 +384,16 @@ Deno.test("4.18 wiring hook: ZAD_UNEXPLAINED_REPLAN stays OFF by default and emi
         (tables[table] ??= []).push(row);
         return Promise.resolve({ data: [row], error: null });
       };
+      let from = 0, to = Infinity;
+      b.range = (a: number, z: number) => (from = a, to = z, b);
       b.then = (ok: (v: unknown) => unknown) => {
         const hit = (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
-        return ok({ data: single ? hit[0] ?? null : hit, error: null });
+        return ok({ data: single ? hit[0] ?? null : hit.slice(from, to + 1), error: null });
       };
       return b;
     },
     rpc: (name: string) => {
-      if (name === "zad_active_user_ids") return Promise.resolve({ data: ["u1"], error: null });
+      if (name === "zad_active_user_ids") return { range: (a: number, z: number) => Promise.resolve({ data: ["u1"].slice(a, z + 1), error: null }) };
       if (name === "zad_is_minor_user") return Promise.resolve({ data: false, error: null });
       if (name === "zad_budget_state") return Promise.resolve({ data: budgetState, error: null });
       return Promise.resolve({ data: null, error: null });

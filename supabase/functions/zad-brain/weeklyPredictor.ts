@@ -19,6 +19,7 @@ import {
 } from "./askWhenUnsure.ts";
 import { isQuietHourIn, localHourIn, quietWindowOf } from "./shared.ts";
 import { isoWeekKey } from "./weekKey.ts";
+import { activeAccountsOfPart } from "./dailyBrain.ts";
 
 export const WEEKLY_PREDICT_FLAG = "ZAD_WEEKLY_PREDICT";
 export const WEEKLY_HIGH_CONFIDENCE_MIN = 0.65;
@@ -505,16 +506,13 @@ export async function runWeeklyPredictor(
   sb: SupabaseClient,
   push: WeeklyPush,
   now: Date = new Date(),
-  opts: { get?: (k: string) => string | undefined } = {},
+  opts: { get?: (k: string) => string | undefined; part?: unknown; parts?: unknown } = {},
 ): Promise<{ users: number; sent: number; skipped: number; delegated: number; flagOff?: boolean }> {
   if (!weeklyPredictEnabled(opts.get)) {
     return { users: 0, sent: 0, skipped: 0, delegated: 0, flagOff: true };
   }
 
-  const { data: act } = await sb.rpc("zad_active_user_ids", { p_days: 7 });
-  const ids = ((act ?? []) as Array<string | { zad_active_user_ids?: string }>)
-    .map((r) => (typeof r === "string" ? r : String(r?.zad_active_user_ids ?? "")))
-    .filter(Boolean);
+  const ids = await activeAccountsOfPart(sb, opts);
 
   let sent = 0;
   let skipped = 0;

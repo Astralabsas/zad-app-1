@@ -5457,31 +5457,33 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
+      // The cron calls every minute with `part`, so one run handles a thirtieth of the homes. No `part` = everyone.
+      const run = { part: body.part, parts: body.parts };
       // 4.22: سطر الوعي (خلف ZAD_AWARE) على نفس كرون الساعة؛ فشله ماينفعش يوقف اقتراح الصحيان.
       if (awareEnabled()) {
         const sbAw = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[aware] ${JSON.stringify(await runAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" })))}`);
+          console.log(`[aware] ${JSON.stringify(await runAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
         } catch (e) { console.error("[aware] failed:", (e as Error).message); }
         try {
-          console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" })))}`);
+          console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
         } catch (e) { console.error("[aware:fam] failed:", (e as Error).message); }
       }
       // 7.6: روتين التسوق المتكرر (خلف ZAD_ROUTINE_DELEGATION) على نفس كرون الساعة؛ فشله ماينفعش يوقف الباقي.
       if (routineDelegationEnabled()) {
         const sbRt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[routine] ${JSON.stringify(await runRoutineDelegations(sbRt, (userId, title, text) => pushToDevice(sbRt, userId, title, text, { route: "pantry", moment: "routine_delegation" })))}`);
+          console.log(`[routine] ${JSON.stringify(await runRoutineDelegations(sbRt, (userId, title, text) => pushToDevice(sbRt, userId, title, text, { route: "pantry", moment: "routine_delegation" }), new Date(), undefined, run))}`);
         } catch (e) { console.error("[routine] failed:", (e as Error).message); }
       }
       if (weeklyPredictEnabled()) {
         const sbWp = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[weekly_predict] ${JSON.stringify(await runWeeklyPredictor(sbWp, (userId, title, text) => pushToDevice(sbWp, userId, title, text, { route: "home", moment: "weekly_predict" })))}`);
+          console.log(`[weekly_predict] ${JSON.stringify(await runWeeklyPredictor(sbWp, (userId, title, text) => pushToDevice(sbWp, userId, title, text, { route: "home", moment: "weekly_predict" }), new Date(), run))}`);
         } catch (e) { console.error("[weekly_predict] failed:", (e as Error).message); }
       }
       if (!wakeSuggestEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
-      const summary = await runWakeSuggestions(createClient(SUPABASE_URL, SERVICE_ROLE_KEY));
+      const summary = await runWakeSuggestions(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), Date.now(), undefined, run);
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
 
