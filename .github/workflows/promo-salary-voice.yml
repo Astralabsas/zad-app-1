@@ -4,7 +4,7 @@ name: Promo salary voice
 on:
   push:
     branches: [promo/who-eats-salary]
-    paths: ['promo-shorts/salary/outro.json', 'promo-shorts/scripts/salary_voices.py']
+    paths: ['promo-shorts/salary/ep2.json', 'promo-shorts/scripts/salary_voices.py']
 
 permissions:
   contents: read
@@ -12,12 +12,12 @@ permissions:
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
       - env:
-          LINES: outro.json
+          LINES: ep2.json
           K1: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
           K2: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
           K3: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
