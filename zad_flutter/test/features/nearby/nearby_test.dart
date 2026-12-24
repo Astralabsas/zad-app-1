@@ -30,6 +30,7 @@ const GeoPoint _home = GeoPoint(30.044420, 31.235712);
 
 class _Shops implements NearbyRemote {
   final List<(GeoPoint, StoreKind, int)> asked = <(GeoPoint, StoreKind, int)>[];
+  final List<bool> waited = <bool>[];
   Exception? failWith;
 
   @override
@@ -37,8 +38,10 @@ class _Shops implements NearbyRemote {
     required GeoPoint at,
     required StoreKind kind,
     required int radius,
+    bool waiting = false,
   }) async {
     asked.add((at, kind, radius));
+    waited.add(waiting);
     if (failWith case final e?) throw e;
     return <NearbyStore>[
       NearbyStore(
@@ -224,6 +227,28 @@ void main() {
       expect(Uri.decodeQueryComponent(sent!), contains('30.044,31.236'));
     });
 
+    test('the server hears "waiting" only when a person is', () async {
+      final sent = <Object?>[];
+      final remote = ServerThenOverpassRemote((body) async {
+        sent.add((body['payload'] as Map)['waiting']);
+        return <String, dynamic>{
+          'stores': <Object?>[
+            <String, dynamic>{'name': 'كارفور', 'lat': 30.047, 'lon': 31.235},
+          ],
+        };
+      }, MockClient((_) async => http.Response('{}', 200)));
+
+      Future<void> ask({bool waiting = false}) => remote.stores(
+        at: _home.coarse,
+        kind: StoreKind.supermarket,
+        radius: 3000,
+        waiting: waiting,
+      );
+      await ask();
+      await ask(waiting: true);
+      expect(sent, <Object?>[false, true]);
+    });
+
     test('both failing is a failure, not "no shops near you"', () async {
       final remote = ServerThenOverpassRemote(
         (_) async => throw const SocketException('offline'),
@@ -361,6 +386,7 @@ void main() {
 
         expect(phone.calls, <String>['access', 'lastKnown']);
         expect(shops.asked, hasLength(2));
+        expect(shops.waited, <bool>[true, true]);
         final near = c
             .read(nearbyControllerProvider)
             .storesOf(StoreKind.supermarket);
