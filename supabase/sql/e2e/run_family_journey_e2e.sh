@@ -46,5 +46,27 @@ for f in 20261122020000_commit_intent_money_budgets 20261122030000_commit_intent
 for f in view_rpcs_scaffold visibility_matrix_scaffold pantry_view_scaffold; do overlap $T/$f.sql; done
 for f in 20261001130000_family_shares_by_consent 20261127140000_view_rpcs 20261127150000_view_family_meds \
          20261128190000_visibility_matrix 20261129120000_pantry_pharmacy_views 20261202070000_family_stock_and_remote_member \
-         20261233800000_remote_member_round_numeric; do strict $M/$f.sql; done
+         20261233800000_remote_member_round_numeric 20261128120000_household_traits; do strict $M/$f.sql; done
 strict supabase/sql/e2e/family_journey_e2e_scaffold.sql
+if [ -n "${POSTGREST_BIN:-}" ]; then
+  PGRST_DB_URI="postgres://authenticator:pg@127.0.0.1:${PGPORT:-5432}/$DB" PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon \
+    PGRST_JWT_SECRET="$SECRET" PGRST_SERVER_PORT=$PORT "$POSTGREST_BIN" > "$LOG" 2>&1 &
+  SERVER=$!; trap 'kill $SERVER' EXIT
+else
+  docker rm -f $REST > /dev/null 2>&1 || true
+  docker run -d --name $REST -p $PORT:3000 \
+    -e PGRST_DB_URI="postgres://authenticator:pg@$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$PG"):5432/$DB" \
+    -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET="$SECRET" postgrest/postgrest:v12.2.3 > /dev/null
+  trap 'docker rm -f $REST > /dev/null' EXIT
+fi
+ready=0; for _ in $(seq 40); do curl -sf localhost:$PORT/ > /dev/null && { ready=1; break; }; sleep 0.5; done
+[ "$ready" = 1 ] || { echo "PostgREST never came up"; if [ -n "${POSTGREST_BIN:-}" ]; then tail -5 "$LOG"; else docker logs $REST | tail -5; fi; exit 1; }
+KEY=$(deno eval --quiet "
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode('$SECRET'), {name:'HMAC',hash:'SHA-256'}, false, ['sign']);
+  const b = (u) => btoa(String.fromCharCode(...u)).replace(/=+\$/,'').replace(/\+/g,'-').replace(/\//g,'_');
+  const j = (o) => b(new TextEncoder().encode(JSON.stringify(o)));
+  const body = j({alg:'HS256',typ:'JWT'}) + '.' + j({role:'service_role'});
+  console.log(body + '.' + b(new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(body)))));")
+# Last line must be: e2e: all checks passed
+E2E_URL=http://localhost:$PORT E2E_KEY=$KEY E2E_SECRET=$SECRET deno run --allow-all --no-check \
+  --no-config supabase/sql/e2e/family_journey_e2e.ts

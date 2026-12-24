@@ -575,6 +575,14 @@ jobs:
           E2E_DB=t_e2e_family_digest E2E_PORT=3902 E2E_REST=zad-e2e-rest-digest bash supabase/sql/e2e/run_family_digest_e2e.sh | tee /tmp/e2e-digest.log
           tail -n 1 /tmp/e2e-digest.log | grep -qx 'e2e: all checks passed'
 
+      # One family journey, app path and Telegram path, through the real brain and bot. Only the model
+      # provider, Telegram's API and the sign-in check are stand-ins (stated at the top of the test).
+      - name: Family journey e2e (app and Telegram)
+        run: |
+          set -o pipefail
+          E2E_DB=t_e2e_family_journey E2E_PORT=3903 E2E_REST=zad-e2e-rest-journey bash supabase/sql/e2e/run_family_journey_e2e.sh | tee /tmp/e2e-journey.log
+          tail -n 1 /tmp/e2e-journey.log | grep -qx 'e2e: all checks passed'
+
   # النشر من الريبو، بعد ما الفحص يعدي — مش من على جهاز حد.
   #
   # الانحراف بين الريبو والمنشور مش احتمال نظري هنا، هو حصل فعلاً: في 2026-08-01 النسخة
