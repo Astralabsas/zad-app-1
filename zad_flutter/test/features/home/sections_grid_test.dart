@@ -14,6 +14,7 @@ import 'package:zad/shared/subscriptions/application/subscriptions_controller.da
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 
 import '../../support/fonts.dart';
+import '../../support/icons.dart';
 import '../../support/quiet_household.dart';
 
 class _Subs extends SubscriptionsController {
@@ -78,7 +79,7 @@ void main() {
       ),
     );
 
-    expect(find.bySemanticsLabel(RegExp('^المخزون، 1')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^المخزن، 1')), findsOneWidget);
   });
 
   test('a renewal within the week counts, one further out does not', () {
@@ -94,6 +95,7 @@ void main() {
 
   testWidgets('the grid, whole', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 700));
+    await loadZadIcons(tester);
     await pump(tester);
     await tester.pumpAndSettle();
 

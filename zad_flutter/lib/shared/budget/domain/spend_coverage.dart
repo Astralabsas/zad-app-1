@@ -38,8 +38,8 @@ class SpendCoverage {
   /// Whether Zad sees about all of it.
   bool get isFull => low >= 90;
 
-  /// «٣٠–٤٠٪», or «٤٠٪» when both ends round alike.
-  String get label => low == high ? '$low٪' : '$low–$high٪'; // l10n: data
+  /// «30–40%», or «40%» when both ends round alike.
+  String get label => low == high ? '$low%' : '$low–$high%';
 }
 
 /// The reading, or null when there is nothing honest to say: no confirmed

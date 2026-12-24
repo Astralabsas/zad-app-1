@@ -33,7 +33,7 @@ import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart' as pc;
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
-import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -67,13 +67,6 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
   }
 
   int _taken(pc.PharmacyView v) => v.today.where((s) => s.isTaken).length;
-
-  Future<void> _photo() async {
-    final read = await ZadScreens.showMedicinePhotoSheet(context);
-    if (read != null && mounted) {
-      await showAddMedicineSheet(context, scanned: read);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +102,6 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
       resetWhenChanged: openId,
       child: ZadWorldScaffold(
         world: ZadWorld.ph,
-        sisters: true,
         showBack: false,
         eyebrow: member != null
             ? l.phFamilyEyebrow
@@ -140,23 +132,22 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
             await controller.refresh();
           }
         },
-        headerAction: member != null
+        // A member's tab only reads: the camera and the add are the
+        // customer's own medicines.
+        bottomBar: member != null
             ? null
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  ZadHeaderAction(
-                    tooltip: l.phPhoto,
-                    onPressed: () => unawaited(_photo()),
-                    icon: ZadArt.icon(ZadIconArt.camera, size: 24),
-                    secondary: true,
-                  ),
-                  const SizedBox(width: ZadSpacing.sm),
-                  ZadHeaderAction(
-                    tooltip: l.phAdd,
-                    onPressed: () => unawaited(showAddMedicineSheet(context)),
-                  ),
-                ],
+            : ZadPageActions(
+                photo: (
+                  label: l.phPhoto,
+                  hint: null,
+                  onTap: () =>
+                      unawaited(ZadScreens.photographMedicine(context)),
+                ),
+                add: (
+                  label: l.phAdd,
+                  hint: null,
+                  onTap: () => unawaited(showAddMedicineSheet(context)),
+                ),
               ),
         slivers: <Widget>[
           SliverPadding(
@@ -168,14 +159,17 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                   const FamilyTabs(),
                   const SizedBox(height: ZadSpacing.lg),
                 ],
-                if (member == null) const PharmacyQuickActions(),
                 if (member != null)
                   FamilyMemberSection(member: member)
                 else ...<Widget>[
+                  // What to take and what is in the box come first; the
+                  // numbers and the other tools are under them.
+                  const PharmacyOwnSection(),
+                  const SizedBox(height: ZadSpacing.md),
                   const RelativeCareStrip(),
                   const MedicineTasksStrip(),
                   const PharmacyStatusCard(),
-                  const PharmacyOwnSection(),
+                  const PharmacyQuickActions(),
                 ],
                 // Play's health policy: not a medical device, ask a doctor.
                 const SizedBox(height: ZadSpacing.md),

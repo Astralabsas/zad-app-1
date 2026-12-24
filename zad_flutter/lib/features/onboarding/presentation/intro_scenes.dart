@@ -19,8 +19,7 @@ const Duration kIntroGrowDuration = Duration(milliseconds: 1560);
 /// holds whole cycles of the 4s float, the 5.6s float and the 14s spin.
 const Duration kIntroLoopDuration = Duration(seconds: 28);
 
-const String _coinText = '٤٢'; // l10n: data
-const String _riyalGlyph = 'ر'; // l10n: data
+const String _coinText = '42';
 const Color _ink = Color(0xFFDCE6E0);
 const Color _forest = Color(0xFF1B4332);
 const Color _mint = Color(0xFF6EE7B7);
@@ -227,9 +226,17 @@ class IntroScenePainter extends CustomPainter {
               ).createShader(
                 Rect.fromCircle(center: const Offset(190, 140), radius: 26),
               ),
-      );
-    _text(c, _riyalGlyph, const Offset(190, 140), 20, const Color(0xFF7A4E06));
-    c.restore();
+      )
+      // No letter: a currency's sign is only right in its own country.
+      ..drawCircle(
+        const Offset(190, 140),
+        17,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..color = const Color(0xFF7A4E06),
+      )
+      ..restore();
   }
 
   @override

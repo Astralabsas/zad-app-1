@@ -33,7 +33,7 @@ enum ZadWorld {
   budget(ZadWorldColors.budget, ZadIconArt.coin),
 
   /// كشف الحساب.
-  stmt(ZadWorldColors.statement, ZadIconArt.chart),
+  stmt(ZadWorldColors.statement, ZadIconArt.download),
 
   /// الاشتراكات.
   subs(ZadWorldColors.subscriptions, ZadIconArt.repeat),
@@ -72,7 +72,7 @@ enum ZadWorld {
   tas(ZadWorldColors.tasbih, ZadIconArt.beads),
 
   /// ألعاب زادو.
-  games(ZadWorldColors.games, ZadIconArt.play),
+  games(ZadWorldColors.games, ZadIconArt.gamepad),
 
   /// أسعار النهارده.
   prices(ZadWorldColors.prices, ZadIconArt.tag),
@@ -81,7 +81,7 @@ enum ZadWorld {
   offers(ZadWorldColors.offers, ZadIconArt.gift),
 
   /// إنجازاتي.
-  ach(ZadWorldColors.achievements, ZadIconArt.star),
+  ach(ZadWorldColors.achievements, ZadIconArt.trophy),
 
   /// العيلة.
   family(ZadWorldColors.family, ZadIconArt.family);

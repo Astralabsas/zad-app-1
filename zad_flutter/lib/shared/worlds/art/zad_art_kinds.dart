@@ -1,224 +1,303 @@
-/// What the art kit can draw. Names follow the approved kit.
+/// Every picture the app has. A value's name is its file in assets/icons;
+/// add one in tool/make_icons.py first.
 library;
 
-/// A product drawing (pantry, shopping, offers).
+/// The picture of a product (pantry, shopping, recipes).
 enum ZadProductArt {
-  /// The milk drawing.
+  /// The milk picture.
   milk,
 
-  /// The rice drawing.
+  /// The rice picture.
   rice,
 
-  /// The eggs drawing.
+  /// The eggs picture.
   eggs,
 
-  /// The tomato drawing.
+  /// The tomato picture.
   tomato,
 
-  /// The bread drawing.
+  /// The bread picture.
   bread,
 
-  /// The coffee drawing.
+  /// The coffee picture.
   coffee,
 
-  /// The oil drawing.
+  /// The oil picture.
   oil,
 
-  /// The detergent drawing.
+  /// The detergent picture.
   detergent,
 
-  /// The tissue drawing.
+  /// The tissue picture.
   tissue,
 
-  /// The shampoo drawing.
+  /// The shampoo picture.
   shampoo,
 
-  /// The chickpeas drawing.
+  /// The chickpeas picture.
   chickpeas,
 
-  /// The vinegar drawing.
+  /// The vinegar picture.
   vinegar,
 
-  /// The medicine drawing.
+  /// The medicine picture.
   medicine,
 
-  /// The blender drawing.
+  /// The blender picture.
   blender,
 
-  /// The airfryer drawing.
+  /// The airfryer picture.
   airfryer,
 
-  /// The koshari drawing.
+  /// The koshari picture.
   koshari,
 
-  /// The chicken drawing.
+  /// The chicken picture.
   chicken,
 
-  /// The fish drawing.
+  /// The fish picture.
   fish,
 
   /// The meat (steak) drawing.
   meat,
 
-  /// The salad drawing.
+  /// The salad picture.
   salad,
 
-  /// The pasta drawing.
+  /// The pasta picture.
   pasta,
 
-  /// The ball drawing.
+  /// The ball picture.
   ball,
 
-  /// A plain carton, tinted per category (the fallback).
+  /// A plain carton (the fallback).
   box,
+
+  /// A full basket (everything in the pantry).
+  basket,
+
+  /// A can (groceries).
+  canned,
+
+  /// A juice box (drinks).
+  drinks,
+
+  /// An apple (fruit).
+  fruit,
+
+  /// A carrot (vegetables).
+  vegetables,
 }
 
-/// An icon drawing (worlds, sections, notifications).
+/// The picture of a place or a kind of thing (worlds, sections, notifications).
 enum ZadIconArt {
-  /// The pantry drawing.
+  /// The pantry picture.
   pantry,
 
-  /// The cart drawing.
+  /// The cart picture.
   cart,
 
-  /// The receipt drawing.
+  /// The receipt picture.
   receipt,
 
-  /// The jar drawing.
+  /// The jar picture.
   jar,
 
-  /// The chart drawing.
+  /// The chart picture.
   chart,
 
-  /// The calendar drawing.
+  /// The calendar picture.
   calendar,
 
-  /// The wrench drawing.
+  /// The wrench picture.
   wrench,
 
-  /// The folder drawing.
+  /// The folder picture.
   folder,
 
-  /// The sprout drawing.
+  /// The sprout picture.
   sprout,
 
-  /// The chat drawing.
+  /// The chat picture.
   chat,
 
-  /// The bell drawing.
+  /// The bell picture.
   bell,
 
-  /// The person drawing.
+  /// The person picture.
   person,
 
-  /// The crown drawing.
+  /// The crown picture.
   crown,
 
-  /// The pill drawing.
+  /// The pill picture.
   pill,
 
-  /// The brain drawing.
+  /// The brain picture.
   brain,
 
-  /// The pot drawing.
+  /// The pot picture.
   pot,
 
-  /// The pin drawing.
+  /// The pin picture.
   pin,
 
-  /// The repeat drawing.
+  /// The repeat picture.
   repeat,
 
-  /// The family drawing.
+  /// The family picture.
   family,
 
-  /// The tree drawing.
+  /// The tree picture.
   tree,
 
-  /// The fuel drawing.
+  /// The fuel picture.
   fuel,
 
-  /// The store drawing.
+  /// The store picture.
   store,
 
-  /// The gift drawing.
+  /// The gift picture.
   gift,
 
-  /// The play drawing.
-  play,
-
-  /// The star drawing.
+  /// The star picture.
   star,
 
-  /// The seed drawing.
+  /// The seed picture.
   seed,
 
-  /// The flame drawing.
+  /// The flame picture.
   flame,
 
-  /// The sleep drawing.
+  /// The sleep picture.
   sleep,
 
-  /// The passport drawing.
-  passport,
-
-  /// The idcard drawing.
+  /// The idcard picture.
   idcard,
 
-  /// The house drawing.
+  /// The house picture.
   house,
 
-  /// The snow drawing.
+  /// The snow picture.
   snow,
 
-  /// The drop drawing.
+  /// The drop picture.
   drop,
 
-  /// The car drawing.
+  /// The car picture.
   car,
 
-  /// The tooth drawing.
+  /// The tooth picture.
   tooth,
 
-  /// The school drawing.
+  /// The school picture.
   school,
 
-  /// The download drawing.
+  /// The download picture.
   download,
 
-  /// The trash drawing.
+  /// The trash picture.
   trash,
 
-  /// The mic drawing.
+  /// The mic picture.
   mic,
 
-  /// The camera drawing.
+  /// The camera picture.
   camera,
 
-  /// The noads drawing.
+  /// The noads picture.
   noads,
 
-  /// The tag drawing.
+  /// The tag picture.
   tag,
 
-  /// The bolt drawing.
+  /// The bolt picture.
   bolt,
 
-  /// The shield drawing.
+  /// The shield picture.
   shield,
 
-  /// The sun drawing.
+  /// The sun picture.
   sun,
 
-  /// The moon drawing.
+  /// The moon picture.
   moon,
 
-  /// The coin drawing.
+  /// The coin picture.
   coin,
 
-  /// The heart drawing.
+  /// The heart picture.
   heart,
 
-  /// The beads drawing.
+  /// The beads picture.
   beads,
+
+  /// An alarm clock (times and time zones).
+  alarm,
+
+  /// A bank (linking one).
+  bank,
+
+  /// A drop of blood (the sugar reading).
+  blood,
+
+  /// A green tick (what waits for a yes, what was done).
+  check,
+
+  /// A film clapper (the video about زاد).
+  clapper,
+
+  /// A compass (the tour).
+  compass,
+
+  /// A game pad (the games).
+  gamepad,
+
+  /// A gear (settings).
+  gear,
+
+  /// A ledger (what زاد did).
+  ledger,
+
+  /// A padlock (the vault).
+  lock,
+
+  /// A mosque (prayer).
+  mosque,
+
+  /// A palette (the look of the app).
+  palette,
+
+  /// A plug (the devices of the house).
+  plug,
+
+  /// A written page (a prescription).
+  prescription,
+
+  /// A puzzle piece (all the sections).
+  puzzle,
+
+  /// An SOS sign (the emergency card).
+  sos,
+
+  /// A stethoscope (my health).
+  stethoscope,
+
+  /// A lifebuoy (support).
+  support,
+
+  /// A target (goals).
+  target,
+
+  /// A ticked box (chores).
+  tasks,
+
+  /// A plane (trips and passports).
+  travel,
+
+  /// A rising line (the pattern of use).
+  trend,
+
+  /// A trophy (achievements).
+  trophy,
 }

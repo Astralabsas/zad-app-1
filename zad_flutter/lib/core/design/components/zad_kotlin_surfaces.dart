@@ -457,7 +457,12 @@ class ZadSegmentedTabs extends StatelessWidget {
     final children = <Widget>[
       for (var i = 0; i < tabs.length; i++) ...<Widget>[
         if (i > 0) const SizedBox(width: 6),
-        if (scrollable) segment(i) else Expanded(child: segment(i)),
+        if (!scrollable)
+          Expanded(child: segment(i))
+        else if (i == selectedIndex)
+          _InView(child: segment(i))
+        else
+          segment(i),
       ],
     ];
     return Padding(
@@ -480,4 +485,32 @@ class ZadSegmentedTabs extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Brings the chosen segment on screen: past the third one it sat off the
+/// edge, and the strip looked as if nothing was chosen.
+class _InView extends StatefulWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_InView> createState() => _InViewState();
+}
+
+class _InViewState extends State<_InView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // The strip's own position, not `Scrollable.ensureVisible`: that one
+      // scrolls the page under it too.
+      Scrollable.of(context).position
+          .ensureVisible(context.findRenderObject()!, alignment: 0.5);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

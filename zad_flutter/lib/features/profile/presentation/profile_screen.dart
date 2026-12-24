@@ -31,6 +31,7 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/market_gate_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/presentation/market_picker_grid.dart';
 import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -158,13 +159,13 @@ class ProfileScreen extends ConsumerWidget {
                         PrivacyAccountPage.new,
                       ),
                       row(
-                        ZadIconArt.sun,
+                        ZadIconArt.clapper,
                         l.acctKnow,
                         l.acctKnowSub,
                         KnowZadPage.new,
                       ),
                       row(
-                        ZadIconArt.wrench,
+                        ZadIconArt.gear,
                         l.settingsWorldTitle,
                         l.acctSettingsSub,
                         SettingsAccountPage.new,
@@ -173,7 +174,7 @@ class ProfileScreen extends ConsumerWidget {
                       // problem does not look for it under «know Zad».
                       ZadWorldMenuRow(
                         key: const ValueKey<String>('profile-support'),
-                        art: ZadIconArt.heart,
+                        art: ZadIconArt.support,
                         color: color,
                         title: l.prfSupportTitle,
                         subtitle: l.prfSupportSubtitle,
@@ -776,23 +777,12 @@ class _RegionalSheet extends ConsumerWidget {
           const SizedBox(height: 20),
           Text(context.l10n.authCountry, style: ZadType.titleSmall),
           const SizedBox(height: ZadSpacing.sm),
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: ZadSpacing.sm,
-            crossAxisSpacing: ZadSpacing.sm,
-            childAspectRatio: 1.3,
-            children: <Widget>[
-              for (final m in kMarkets)
-                _MarketTile(
-                  market: m,
-                  selected: m.country == current?.country,
-                  onTap: m.country == current?.country
-                      ? null
-                      : () => unawaited(_change(context, ref, current, m)),
-                ),
-            ],
+          MarketPickerGrid(
+            selected: current,
+            onSelect: (m) {
+              if (m.country == current?.country) return;
+              unawaited(_change(context, ref, current, m));
+            },
           ),
           const SizedBox(height: ZadSpacing.xl),
           Text(context.l10n.prfCurrency, style: ZadType.titleSmall),
@@ -876,47 +866,6 @@ class _RegionalSheet extends ConsumerWidget {
     }
     if (context.mounted) _say(context, context.l10n.prfSaved);
   }
-}
-
-class _MarketTile extends StatelessWidget {
-  const new({required this.market, required this.selected, this.onTap});
-
-  final Market market;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? ZadColors.mint100 : ZadColors.surfaceLow,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(ZadRadii.chip),
-      side: BorderSide(
-        color: selected ? ZadColors.green700 : ZadColors.outline,
-        width: selected ? 1.5 : 1,
-      ),
-    ),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(ZadRadii.chip),
-      onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          Text(market.flag, style: const TextStyle(fontSize: 22)),
-          const SizedBox(height: 2),
-          Text(
-            context.l10n.marketName(market.country),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: ZadType.labelMedium,
-          ),
-          Text(
-            market.currency,
-            style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 /// Kotlin's kids-mode card under the header: an admin hands the phone to a

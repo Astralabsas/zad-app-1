@@ -31,6 +31,7 @@ import 'package:zad/shared/purchases/data/purchases_repository.dart';
 import 'package:zad/shared/scan/data/receipt_bank_door.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
 import 'package:zad/shared/transactions/data/cash_left.dart';
@@ -46,7 +47,10 @@ class _FakeCamera implements ReceiptCamera {
   ReceiptImageSource? asked;
 
   @override
-  Future<Uint8List?> capture(ReceiptImageSource source) async {
+  Future<Uint8List?> capture(
+    ReceiptImageSource source, {
+    PhotoPurpose? purpose,
+  }) async {
     asked = source;
     return image;
   }

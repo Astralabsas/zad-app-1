@@ -123,7 +123,7 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
       sliver: SliverList.list(
         children: <Widget>[
           _heading(
-            ZadIconArt.star,
+            ZadIconArt.tasks,
             context.l10n.ftbChoresTitle,
             trailing: widget.isAdmin && widget.showFinancials
                 ? FilledButton.tonalIcon(
@@ -147,50 +147,6 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
             ),
           ),
           const MorningDigestCard(),
-          // 9.3: who carried the house. A child loads only their own chores,
-          // so for them the others would wrongly read zero.
-          if (widget.showFinancials)
-            ChoreLoadCard(
-              rows: choreLoad(
-                widget.family.members,
-                chores,
-                ref.read(nowProvider)(),
-              ),
-            ),
-          // M5.2: each member's time and taste (an admin: anyone's), and the
-          // admin's distribution.
-          Wrap(
-            spacing: ZadSpacing.sm,
-            runSpacing: ZadSpacing.sm,
-            children: <Widget>[
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                onPressed: () => unawaited(
-                  showChorePreferenceDialog(
-                    context,
-                    ref,
-                    widget.isAdmin
-                        ? widget.family.members
-                        : <FamilyMember>[
-                            for (final m in widget.family.members)
-                              if (m.userId == _myUserId) m,
-                          ],
-                  ),
-                ),
-                icon: const Icon(ZadIcons.duration, size: 18),
-                label: Text(context.l10n.chorePrefsButton),
-              ),
-              if (widget.isAdmin)
-                FilledButton.tonalIcon(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                  onPressed: chores.any((c) => !c.isCompleted)
-                      ? () => unawaited(showChorePlanSheet(context, ref))
-                      : null,
-                  icon: const Icon(ZadIcons.chore, size: 18),
-                  label: Text(context.l10n.choreDistributeButton),
-                ),
-            ],
-          ),
           const SizedBox(height: ZadSpacing.sm),
           Wrap(
             spacing: ZadSpacing.sm,
@@ -209,12 +165,12 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
           ),
           const SizedBox(height: ZadSpacing.lg),
           if (view.isLoading && chores.isEmpty)
-            const FamilyLoading(art: ZadIconArt.star)
+            const FamilyLoading(art: ZadIconArt.tasks)
           else if (!anyVisible)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xxl),
               child: ZadEmptyState(
-                art: ZadArt.icon(ZadIconArt.star, size: 64),
+                art: ZadArt.icon(ZadIconArt.tasks, size: 64),
                 icon: ZadIcons.chore,
                 title: context.l10n.ftbNoChores,
                 message: context.l10n.ftbNoChoresBody,
@@ -341,6 +297,51 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
                 ),
               const SizedBox(height: ZadSpacing.sm),
             ],
+          const SizedBox(height: ZadSpacing.lg),
+          // 9.3: who carried the house. A child loads only their own chores,
+          // so for them the others would wrongly read zero.
+          if (widget.showFinancials)
+            ChoreLoadCard(
+              rows: choreLoad(
+                widget.family.members,
+                chores,
+                ref.read(nowProvider)(),
+              ),
+            ),
+          // M5.2: each member's time and taste (an admin: anyone's), and the
+          // admin's distribution.
+          Wrap(
+            spacing: ZadSpacing.sm,
+            runSpacing: ZadSpacing.sm,
+            children: <Widget>[
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                onPressed: () => unawaited(
+                  showChorePreferenceDialog(
+                    context,
+                    ref,
+                    widget.isAdmin
+                        ? widget.family.members
+                        : <FamilyMember>[
+                            for (final m in widget.family.members)
+                              if (m.userId == _myUserId) m,
+                          ],
+                  ),
+                ),
+                icon: const Icon(ZadIcons.duration, size: 18),
+                label: Text(context.l10n.chorePrefsButton),
+              ),
+              if (widget.isAdmin)
+                FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                  onPressed: chores.any((c) => !c.isCompleted)
+                      ? () => unawaited(showChorePlanSheet(context, ref))
+                      : null,
+                  icon: const Icon(ZadIcons.chore, size: 18),
+                  label: Text(context.l10n.choreDistributeButton),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -591,7 +592,7 @@ class _MemberCard extends StatelessWidget {
                             text: familyMoney(member.balance, currency),
                           ),
                         _StatPill(
-                          art: ZadIconArt.star,
+                          art: ZadIconArt.check,
                           text: context.l10n.famDoneTasks(done),
                         ),
                         _StatPill(

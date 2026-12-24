@@ -41,6 +41,14 @@ void main() {
     expect(_needs(const [], [_out('رز')]), ['رز']);
   });
 
+  test('running low is a need too, as the kitchen of the house says', () {
+    const lentils = Shortage(
+      item: InventoryItem(id: 'l', userId: 'u', itemName: 'عدس', quantity: 1),
+      reason: ShortageReason.runningLow,
+    );
+    expect(_needs(const [], [lentils]), ['عدس']);
+  });
+
   test('same item on the list and in the pantry counts once', () {
     final list = [const ShoppingItem(id: '1', userId: 'u', itemName: 'رز')];
     expect(_needs(list, [_out('رز')]), ['رز']);

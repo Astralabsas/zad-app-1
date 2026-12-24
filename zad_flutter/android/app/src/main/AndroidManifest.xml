@@ -159,6 +159,19 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <!-- Says «medicine time» in the phone's own voice a few seconds after
+             the ring (ZadSpeakReceiver.kt). Not exported: the system still
+             delivers its own boot broadcasts. -->
+        <receiver
+            android:name=".ZadSpeakReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
         <!-- The home-screen widget: «متاح» and the last three transactions,
              written by the app (home_widget_sync.dart). -->
         <receiver
@@ -178,6 +191,10 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Android 11+: without this TextToSpeech finds no engine. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
         <!-- Plan 1.14 & 8.4: without these, on Android 11+ resolveActivity
              never sees the clock app for alarms or countdown timers. -->
         <intent>

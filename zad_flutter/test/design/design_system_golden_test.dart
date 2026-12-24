@@ -24,8 +24,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timezone/data/latest_all.dart' as tz_data;
-import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/foundation/glass_surface.dart';
@@ -34,8 +32,6 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/zad_theme.dart';
-import 'package:zad/core/period/budget_period.dart';
-import 'package:zad/core/period/payday.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, String asset) async {
@@ -51,10 +47,7 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
-  setUpAll(() async {
-    tz_data.initializeTimeZones();
-    await _loadFonts();
-  });
+  setUpAll(_loadFonts);
 
   /// Wraps [child] the way the app does: RTL, Arabic, the real theme, on the
   /// canvas gradient.
@@ -85,67 +78,6 @@ void main() {
       ),
     ),
   );
-
-  final now = DateTime.parse('2026-09-19T12:00:00Z');
-
-  BudgetPeriod periodFor({int? cycleStartDay}) => BudgetPeriod.at(
-    at: now,
-    country: 'EG',
-    cycleStartDay: cycleStartDay,
-    anchor: CycleAnchor.dayOfMonth,
-  );
-
-  testWidgets('the green card, comfortably within budget', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 400));
-    await tester.pumpWidget(
-      harness(
-        ZadBalanceCard(
-          spendable: 4820.5,
-          spent: 3179.5,
-          openingBalance: 8000,
-          committed: 1200,
-          currency: 'ج.م',
-          period: periodFor(cycleStartDay: 25),
-          now: now,
-          onTap: () {},
-          onQuickExpense: () {},
-          onEditBalance: () {},
-        ),
-      ),
-    );
-    // Past the count-up, so the figure is settled rather than mid-tween.
-    await tester.pumpAndSettle(const Duration(seconds: 2));
-
-    await expectLater(
-      find.byType(ZadBalanceCard),
-      matchesGoldenFile('goldens/balance_card_on_pace.png'),
-    );
-  });
-
-  testWidgets('the green card, spending ahead of the period', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 320));
-    await tester.pumpWidget(
-      harness(
-        ZadBalanceCard(
-          // Day 19 of a cycle that started on the 25th, with 89% gone.
-          spendable: 880,
-          spent: 7120,
-          openingBalance: 8000,
-          currency: 'ج.م',
-          period: periodFor(cycleStartDay: 25),
-          now: now,
-          isStale: true,
-          onTap: () {},
-        ),
-      ),
-    );
-    await tester.pumpAndSettle(const Duration(seconds: 2));
-
-    await expectLater(
-      find.byType(ZadBalanceCard),
-      matchesGoldenFile('goldens/balance_card_ahead_of_pace.png'),
-    );
-  });
 
   testWidgets('cards, glass and icons on the canvas', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 560));

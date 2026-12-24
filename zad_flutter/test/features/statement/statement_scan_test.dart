@@ -285,7 +285,7 @@ void main() {
       bytes: Uint8List.fromList(<int>[1]),
     ));
     expect(reader.mime, isNull);
-    expect(find.textContaining('تعذّرت قراءة الملف'), findsOneWidget);
+    expect(find.textContaining('مقدرتش أقرا الملف'), findsOneWidget);
   });
 
   testWidgets('screenshot: the statement world', (tester) async {

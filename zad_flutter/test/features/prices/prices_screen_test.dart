@@ -160,17 +160,19 @@ void main() {
   testWidgets("nothing yet: Kotlin's two empty states", (tester) async {
     await pump(tester, _view());
     expect(find.text('لسه مفيش بلاغات هنا'), findsOneWidget);
-    expect(find.text('لسه مفيش ترند في سوقك'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('لسه مفيش مساهمات'),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    // The sections under it are built as the page scrolls.
+    for (final empty in ['لسه مفيش ترند في سوقك', 'لسه مفيش مساهمات']) {
+      await tester.scrollUntilVisible(
+        find.text(empty),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+    }
     expect(find.text('لسه مفيش مساهمات'), findsOneWidget);
     expect(find.text('سجّل أول سعر'), findsNWidgets(2));
   });
@@ -216,10 +218,7 @@ void main() {
 
     expect(find.text('أرسل السعر'), findsNothing);
     expect(find.text('لوحة الأسعار'), findsOneWidget);
-    expect(
-      find.text('تم تسجيل السعر بنجاح! شكراً على مساهمتك.'),
-      findsOneWidget,
-    );
+    expect(find.text('السعر اتسجّل! شكراً على مساهمتك.'), findsOneWidget);
   });
 
   testWidgets('the state line says which price moved and which way', (

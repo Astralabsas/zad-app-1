@@ -12,6 +12,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/l10n.dart';
 
 /// The switches.
 class AlertPrefs {
@@ -37,6 +38,10 @@ class AlertPrefs {
 
   /// «النطق الصوتي للإشعارات والجرعات».
   static const String voiceSpokenAlerts = 'alert_voice_spoken_alerts';
+
+  /// The spoken dose says the medicine's name too — off until turned on:
+  /// whoever is near the phone hears it.
+  static const String sayMedicineName = 'alert_say_medicine_name';
 
   /// «زاد يتعلّم مواعيد نومي من قفل الشاشة» (slice 37) — off until the
   /// customer turns it on after the disclosure (owner, 2026-12-03).
@@ -87,10 +92,10 @@ class AlertPrefs {
 /// The channel of what must be heard at its time (doses, suhoor): the alarm
 /// tone at the alarm volume, so a phone on silent still rings. A channel's
 /// sound is fixed once created, so each picked sound gets a new id.
-AndroidNotificationChannel alarmChannel(AlertPrefs prefs) =>
+AndroidNotificationChannel alarmChannel(AlertPrefs prefs, ZadL10n l10n) =>
     AndroidNotificationChannel(
       'zad_alarm_v${prefs.notificationSoundVersion}',
-      'منبهات زاد', // l10n: data (channel label, no context here)
+      l10n.alarmChannelName,
       importance: Importance.max,
       sound: UriAndroidNotificationSound(
         prefs.notificationSoundUri ?? 'content://settings/system/alarm_alert',

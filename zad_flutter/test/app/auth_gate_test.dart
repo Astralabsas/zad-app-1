@@ -17,8 +17,8 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/app/auth_gate.dart';
+import 'package:zad/app/shell/four_tab_map.dart';
 import 'package:zad/app/shell/four_tab_shell.dart';
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/data/local/boxes.dart';
@@ -618,14 +618,14 @@ void main() {
       );
     });
 
-    testWidgets('"أنشئ حساباً جديداً" opens the form in sign-up mode', (
+    testWidgets('«اعمل حساب جديد» opens the form in sign-up mode', (
       tester,
     ) async {
       final container = containerFor(null);
       addTearDown(container.dispose);
 
       await pumpGate(tester, container);
-      await tester.tap(find.text('ليس لديك حساب؟ أنشئ حساباً جديداً'));
+      await tester.tap(find.text('معندكش حساب؟ اعمل حساب جديد'));
       await tester.pump();
       // The form enters with ZadAppearOnEntry.
       await tester.pump(const Duration(milliseconds: 600));

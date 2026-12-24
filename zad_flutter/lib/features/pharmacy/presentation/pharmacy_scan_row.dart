@@ -20,6 +20,7 @@ import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/scan/domain/photo_purpose.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
 /// The scan row.
@@ -47,9 +48,18 @@ class _PharmacyScanRowState extends ConsumerState<PharmacyScanRow> {
   Future<void> _scanBox() async {
     final userId = ref.read(signedInUserIdProvider)();
     if (userId == null || _scanning) return;
-    final image = await ref
-        .read(receiptCameraProvider)
-        .capture(ReceiptImageSource.camera);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.l10n.camOpenFailed;
+    final Uint8List? image;
+    try {
+      image = await ref
+          .read(receiptCameraProvider)
+          .capture(ReceiptImageSource.camera, purpose: PhotoPurpose.medicine);
+    } on Object catch (e) {
+      debugPrint('[pharmacy] camera capture failed: $e');
+      if (mounted) messenger?.showSnackBar(SnackBar(content: Text(failed)));
+      return;
+    }
     if (image == null || !mounted) return;
     await _read(userId, image, afterAd: false);
   }

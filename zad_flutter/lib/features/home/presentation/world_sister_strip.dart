@@ -8,14 +8,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
-import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
-import 'package:zad/shared/navigation/touched_sections.dart';
-import 'package:zad/shared/worlds/art/zad_art.dart';
-import 'package:zad/shared/worlds/world_tone.dart';
+import 'package:zad/shared/worlds/world_tabs.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// The strip for [world]; nothing when its section has no visible sister.
@@ -35,63 +31,48 @@ class WorldSisterStrip extends ConsumerWidget {
         if (s.group == current.group && _visible(s, ref)) s,
     ];
     if (room.length < 2) return const SizedBox.shrink();
-    final tone = ZadWorldTone.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: ZadSpacing.sm),
-      child: SizedBox(
-        height: 72,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
-          itemCount: room.length,
-          separatorBuilder: (_, _) => const SizedBox(width: ZadSpacing.xs),
-          itemBuilder: (context, i) {
-            final s = room[i];
-            final on = s.id == current.id;
-            final art = sectionArtOf(s);
-            final label = s.label(context.l10n);
-            return ZadPressable(
-              semanticLabel: label,
-              onPressed: on
-                  ? null
-                  : () {
-                      ref.read(touchedSectionsProvider.notifier).touch(s.id);
-                      // The page leaves first, as on «كل الأقسام».
-                      final host = Navigator.of(context).context;
-                      Navigator.of(context).maybePop();
-                      unawaited(s.open(host));
-                    },
-              child: Container(
-                width: 76,
-                padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
-                decoration: BoxDecoration(
-                  color: on ? tone.surface : null,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    if (art == null)
-                      Icon(s.icon, size: 26, color: s.accent)
-                    else
-                      ZadArt.icon(art, size: 30),
-                    const SizedBox(height: 2),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ZadType.labelMedium.copyWith(
-                        fontSize: 13,
-                        fontWeight: on ? FontWeight.w800 : FontWeight.w600,
-                        color: on ? tone.ink : tone.inkMuted,
+      padding: const EdgeInsets.only(
+        top: ZadSpacing.sm,
+        left: ZadSpacing.gutter,
+        right: ZadSpacing.gutter,
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // The house page's buttons; they share the width until a name would
+          // be too small, then the strip scrolls with the next one peeking.
+          final share = box.maxWidth / room.length;
+          final width = share < 76 ? 76.0 : share;
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  for (final s in room)
+                    SizedBox(
+                      width: width,
+                      child: ZadWorldTab(
+                        art: sectionArtOf(s),
+                        icon: s.icon,
+                        color: sectionColorOf(s),
+                        label: s.label(context.l10n),
+                        selected: s.id == current.id,
+                        onTap: s.id == current.id
+                            ? null
+                            : () {
+                                // The page leaves first, as on «كل الأقسام».
+                                final host = Navigator.of(context).context;
+                                Navigator.of(context).maybePop();
+                                unawaited(s.open(host));
+                              },
                       ),
                     ),
-                  ],
-                ),
+                ],
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }

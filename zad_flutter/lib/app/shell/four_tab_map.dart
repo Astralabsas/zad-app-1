@@ -2,8 +2,22 @@
 /// 2026-12-13).
 library;
 
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/core/l10n/l10n.dart';
+
+/// The shell's four places.
+enum ZadNavDestination {
+  /// النهارده.
+  home,
+
+  /// الفلوس — the budget, the transactions and the obligations.
+  money,
+
+  /// البيت — the pantry, the shopping list and the pharmacy.
+  inventory,
+
+  /// العيلة.
+  family,
+}
 
 /// The tabs, left to right in the bar (first on the reading side).
 const List<ZadNavDestination> fourTabOrder = <ZadNavDestination>[

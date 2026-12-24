@@ -308,7 +308,7 @@ void main() {
       remote.calls,
       containsAll(<String>['equip:felfool', 'equip:shemagh']),
     );
-    expect(find.text('تم حفظ التغييرات'), findsOneWidget);
+    expect(find.text('التغييرات اتحفظت'), findsOneWidget);
   });
 
   testWidgets('screenshot: the companion world', (tester) async {

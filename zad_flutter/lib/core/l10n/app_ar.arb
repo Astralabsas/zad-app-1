@@ -32,12 +32,7 @@
   "@languageEnglish": {
     "description": "Language choice: English. Always written in English."
   },
-  "languageEnglishPreview": "الإنجليزي لسه بيتترجم — شاشات كتير هتفضل عربي لحد ما يخلص.",
-  "@languageEnglishPreview": {
-    "description": "Settings: shown under the language picker while the English translation is incomplete."
-  },
   "languageTurkish": "Türkçe",
-  "languageTurkishPreview": "التركي لسه جديد — شاشات كتير هتفضل عربي لحد ما يخلص.",
   "authTagline": "تدبير ذكي لبيت هادئ",
   "@authTagline": {
     "description": "Login: the line under the logo."
@@ -46,7 +41,7 @@
   "@authSignInTitle": {
     "description": "Login: the sign-in title, and the link back to it."
   },
-  "authSignInSubtitle": "أدخل بريدك الإلكتروني وكلمة المرور",
+  "authSignInSubtitle": "اكتب بريدك الإلكتروني وكلمة المرور",
   "authEmail": "البريد الإلكتروني",
   "@authEmail": {
     "description": "Login: the email field's label."
@@ -61,14 +56,14 @@
   "@authSignInButton": {
     "description": "Login: the main button."
   },
-  "authNoAccount": "ليس لديك حساب؟ ",
+  "authNoAccount": "معندكش حساب؟ ",
   "@authNoAccount": {
     "description": "Followed by the sign-up link; keep the trailing space."
   },
-  "authSignUpNow": "سجل الآن",
+  "authSignUpNow": "سجّل دلوقتي",
   "authResetTitle": "استعادة كلمة المرور",
-  "authResetBody": "أدخل بريدك الإلكتروني. سنرسل لك رابطاً لاستعادة كلمة المرور.",
-  "authResetSent": "تم إرسال الرابط بنجاح!",
+  "authResetBody": "اكتب بريدك الإلكتروني، وهنبعتلك رابط ترجّع بيه كلمة المرور.",
+  "authResetSent": "الرابط اتبعت!",
   "authNewPasswordTitle": "كلمة سر جديدة",
   "authNewPasswordBody": "اكتب كلمة السر الجديدة لحسابك.",
   "authNewPasswordSave": "احفظ",
@@ -89,7 +84,7 @@
   "@authSignUpTitle": {
     "description": "Sign-up: the title and the main button."
   },
-  "authSignUpSubtitle": "أدخل بياناتك للمتابعة",
+  "authSignUpSubtitle": "اكتب بياناتك عشان نكمّل",
   "authName": "اسم المستخدم",
   "authNameHint": "محمد أحمد",
   "@authNameHint": {
@@ -100,8 +95,8 @@
     "description": "Followed by the terms link; keep the trailing space."
   },
   "authTermsLink": "الشروط وسياسة الخصوصية",
-  "authSignUpDone": "تم التسجيل بنجاح! جاري التوجيه...",
-  "authHaveAccount": "لديك حساب بالفعل؟ ",
+  "authSignUpDone": "حسابك اتعمل! ثانية وندخل...",
+  "authHaveAccount": "عندك حساب؟ ",
   "@authHaveAccount": {
     "description": "Followed by the sign-in link; keep the trailing space."
   },
@@ -157,10 +152,10 @@
   "paywallFailedBody": "حصلت مشكلة وإحنا بنفتح الدفع. اتأكد من النت وجرّب تاني.",
   "commonOk": "تمام",
   "paywallTitle": "اشتراكات زاد بريميوم (Zad VIP)",
-  "paywallHeadline": "اختر خطة زاد المناسبة لعائلتك",
-  "paywallSubhead": "من غير إعلانات، برصيد محاولات أكبر، ومكان محجوز وقت الزحمة — والدفع عبر متجر Google Play الرسمي.",
+  "paywallHeadline": "اختار باقة زاد اللي تناسب عيلتك",
+  "paywallSubhead": "من غير إعلانات، ورصيد محاولات أكبر، ومكانك محجوز وقت الزحمة. والدفع من Google Play.",
   "paywallSafePayment": "دفع آمن ومحمي",
-  "paywallBillingNote": "يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.",
+  "paywallBillingNote": "الدفع والتجديد من حسابك في Google Play، وتقدر تلغي في أي وقت من المتجر.",
   "paywallStayFree": "أو كمّل على المجاني",
   "paywallFreeTerms": "كل ساعتين: ٢٠ رسالة و٣ أسئلة صوتية وصورتين، وتسجيل المصاريف مجاني دايماً. التحليل العميق بـ٣ رسايل.",
   "paywallFromPlay": "من Google Play",
@@ -218,11 +213,9 @@
     "description": "Premium world state line on the free plan or when the plan is unknown."
   },
   "navHome": "الرئيسية",
-  "navMoney": "فلوسي",
   "navHomeStock": "بيتي",
   "navMore": "المزيد",
-  "navFamily": "العائلة",
-  "navMyFamily": "عيلتي",
+  "navFamily": "العيلة",
   "navVoiceAssistant": "زاد — المساعد الصوتي",
   "navCamera": "تصوير الفواتير والمنتجات",
   "pulseOneSaved": "حاجة واحدة محفوظة",
@@ -267,18 +260,17 @@
   "drawerPlaces": "أماكني",
   "drawerObligations": "التزاماتي",
   "drawerPlans": "باقات زاد الشهرية",
-  "drawerShopping": "قائمة التسوق",
-  "drawerPharmacy": "صيدلية العائلة",
+  "drawerShopping": "قايمة التسوق",
+  "drawerPharmacy": "صيدلية العيلة",
   "drawerMaintenance": "صيانة المنزل",
   "drawerDocuments": "مستنداتي",
-  "drawerNearby": "العروض والمحلات القريبة",
+  "drawerNearby": "المحلات القريبة",
   "drawerTips": "نصايح زاد",
   "drawerTasbiha": "تسبيحة",
   "drawerNotifications": "الإشعارات",
   "drawerAccount": "حسابي",
   "drawerGroupZad": "زاد",
   "drawerGroupMoney": "الفلوس",
-  "drawerGroupHome": "البيت والعيلة",
   "drawerRoomHome": "البيت",
   "drawerFamilyMembers": "الأفراد",
   "drawerReceipt": "الإيصال",
@@ -286,7 +278,6 @@
   "apptAddCta": "سجّل ميعاد",
   "apptAskZad": "قول لزاد",
   "subsAddFirst": "ضيف أول اشتراك",
-  "drawerAllFeatures": "كل المزايا",
   "placesOrbitHome": "البيت",
   "placesOrbitCaption": "الأقرب للبيت هو اللي بتروحه أكتر، مش المسافة الحقيقية.",
   "placesHabitVisits": "{count} مرات",
@@ -320,7 +311,6 @@
     }
   },
   "memoryGraphResetView": "رجّع الشبكة مكانها",
-  "drawerGroupMore": "أكتر",
   "drawerKidsMode": "وضع الأطفال",
   "drawerFullMode": "الوضع الكامل",
   "shellOpenProfile": "اضغط لعرض الملف الشخصي",
@@ -422,9 +412,9 @@
   "briefTitle": "موجز زاد النهارده",
   "briefAllGood": "كله تمام — مفيش حاجة مستعجلة النهارده.",
   "briefAskZad": "اسأل زاد عن أي حاجة",
-  "glanceStockTitle": "صحة المخزون والنواقص",
+  "glanceStockTitle": "صحة المخزن والنواقص",
   "glanceStockSubtitle": "مراقبة التلف والاحتياج الفعلي",
-  "glanceOpenStock": "فتح المخزون ←",
+  "glanceOpenStock": "فتح المخزن ←",
   "glanceStockHealth": "مؤشر سلامة المؤونة",
   "glanceStockPercent": "{percent}% مكتمل",
   "@glanceStockPercent": {
@@ -485,7 +475,7 @@
       }
     }
   },
-  "glancePharmacyTitle": "صيدلية العائلة والجرعات",
+  "glancePharmacyTitle": "صيدلية العيلة والجرعات",
   "glanceOpenPharmacy": "فتح الصيدلية ←",
   "glancePharmacyEmpty": "الصيدلية فاضية",
   "glancePharmacyEmptyHint": "صوّر شريط الدواء أو ضيفه يدوي، وزاد هيفكّرك بمواعيد الجرعات وينبّهك قبل ما يخلص",
@@ -512,7 +502,7 @@
   "glanceSeeAll": "عرض الكل ←",
   "glanceSubsEmpty": "مفيش اشتراكات لسه",
   "glanceSubsEmptyHint": "ضيف اشتراكاتك الشهرية عشان زاد يحسبها في المتاح ويفكّرك بمواعيد التجديد",
-  "glanceNextRenewal": "التجديد القادم: {title}",
+  "glanceNextRenewal": "التجديد الجاي: {title}",
   "@glanceNextRenewal": {
     "placeholders": {
       "title": {
@@ -528,7 +518,7 @@
       }
     }
   },
-  "groceryWhatToAdd": "اشتريت من {shop} بـ {amount} — ضيف إيه للمخزون؟",
+  "groceryWhatToAdd": "اشتريت من {shop} بـ {amount} — ضيف إيه للمخزن؟",
   "@groceryWhatToAdd": {
     "placeholders": {
       "shop": {
@@ -564,7 +554,7 @@
     }
   },
   "activationBalance": "ثبّت رصيد البداية",
-  "activationBalanceHint": "اكتب المبلغ الموجود الآن ليحسب زاد السحب والإيداع بدقة",
+  "activationBalanceHint": "اكتب اللي معاك دلوقتي عشان زاد يحسب الداخل والخارج صح",
   "activationBank": "فعّل قراءة إشعارات البنك",
   "activationBankHint": "اسمح لزاد بالتقاط العمليات وعرضها للتأكيد",
   "activationFirstItem": "أضف أول صنف للبيت",
@@ -593,6 +583,7 @@
   "amazonOut": "خلص",
   "shopPhotoCredit": "الصور من Pexels",
   "sheinUnsplashCredit": "صور توضيحية من Unsplash، مش صورة المنتج نفسه",
+  "sheinPexelsCredit": "صور توضيحية من Pexels، مش صورة المنتج نفسه",
   "amazonLow": "قرب يخلص",
   "amazonNoNeeds": "ضيف اللي ناقصك، أو شوف عروض النهارده",
   "amazonOneNeed": "ناقصك {name} — اطلبه من أمازون",
@@ -637,10 +628,7 @@
   },
   "homeBrainActive": "عقل زاد نشط",
   "homeScanPantry": "مسح مخزون",
-  "homeRecent": "أحدث المعاملات",
   "commonSeeAll": "عرض الكل",
-  "homeRecentEmpty": "سيتم عرض المعاملات البنكية هنا",
-  "homeAllTransactions": "السجل الكامل للمعاملات",
   "dayToday": "اليوم",
   "dayYesterday": "أمس",
   "dayAgo": "قبل {days} أيام",
@@ -651,10 +639,6 @@
       }
     }
   },
-  "homeServerDown": "مقدرتش أوصل للسيرفر",
-  "homePreparing": "بنجهّز ميزانيتك",
-  "homeServerDownHint": "هنحاول تاني لوحدنا. تقدر تسحب الشاشة لتحت دلوقتي.",
-  "homePreparingHint": "ثانية واحدة وهتلاقي كل حاجة هنا.",
   "checkInFinished": "هل خلص {item}؟",
   "@checkInFinished": {
     "placeholders": {
@@ -691,7 +675,7 @@
       }
     }
   },
-  "sectionPantry": "المخزون",
+  "sectionPantry": "المخزن",
   "sectionBudget": "الميزانية",
   "sectionSubscriptions": "الاشتراكات",
   "sectionStatement": "استيراد كشف حساب",
@@ -790,7 +774,7 @@
   "chatNewTitle": "تبدأ محادثة جديدة؟",
   "chatNewBody": "الكلام اللي فات هيتمسح من التليفون ده. اللي زاد اتعلمه عنك هيفضل زي ما هو.",
   "chatClear": "امسح",
-  "chatWelcome": "أهلاً بيك! أنا زاد، مساعدك العائلي الذكي. أقدر أساعدك إزاي النهاردة؟\nاسألني عن الوصفات، أو راجع ثلاجتك، أو ضيف النواقص لقائمة التسوق!",
+  "chatWelcome": "أهلاً بيك! أنا زاد، مساعدك العائلي الذكي. أقدر أساعدك إزاي النهاردة؟\nاسألني عن الوصفات، أو راجع ثلاجتك، أو ضيف النواقص لقايمة التسوق!",
   "chatBusy": "الذكاء الاصطناعي مشغول شوية دلوقتي جرب تاني بعد لحظات.",
   "chatUnexpected": "حصل خطأ غير متوقع.",
   "chatResend": "ماوصلتش — ابعتها تاني",
@@ -831,7 +815,7 @@
     }
   },
   "chatThinking": "بفكر…",
-  "chatChecking": "جاري التحقق…",
+  "chatChecking": "بتأكد…",
   "refillBack": "رصيدك رجع — ابعت رسالتك تاني",
   "refillDays": "رصيدك بيتجدد بعد {days} أيام",
   "@refillDays": {
@@ -909,13 +893,13 @@
   "intChatHide": "إخفاء المحادثة",
   "intChatOpen": "افتح المحادثة",
   "intPromptRecipe": "اقترح وصفة من الثلاجة",
-  "intPromptSpending": "حلل مصاريفي هذا الشهر",
-  "intPromptShopping": "ما الذي ينقصني للتسوق؟",
-  "intPromptSave": "كيف أوفر أكثر هذا الشهر؟",
+  "intPromptSpending": "حلّل مصاريفي الشهر ده",
+  "intPromptShopping": "إيه اللي ناقصني أشتريه؟",
+  "intPromptSave": "أوفّر أكتر إزاي الشهر ده؟",
   "intPromptSubs": "اكتشف اشتراكاتي",
   "intPromptHealthy": "وجبة صحية سريعة",
   "intChatClear": "مسح المحادثة",
-  "intChatClearBody": "هنمسح كل رسائل المحادثة مع عقل زاد. البيانات المالية والمخزون مش هتتأثر.",
+  "intChatClearBody": "هنمسح كل رسائل المحادثة مع عقل زاد. البيانات المالية والمخزن مش هتتأثر.",
   "intChatEmpty": "اسأل زاد عن أي شيء",
   "intChatInputHint": "اسأل زاد عن ثلاجتك أو ميزانيتك...",
   "intChatListen": "استمع",
@@ -929,9 +913,9 @@
   },
   "meshThinking": "الشبكة العصبية بتشتغل...",
   "meshFinance": "وكيل المال متصل",
-  "meshPantry": "وكيل المطبخ والمخزون متصل",
+  "meshPantry": "وكيل المطبخ والمخزن متصل",
   "meshPharmacy": "وكيل الصيدلية متصل",
-  "meshFamily": "وكيل العائلة متصل",
+  "meshFamily": "وكيل العيلة متصل",
   "meshDefault": "شبكة وكلاء زاد",
   "voiceChipSpending": "حلل مصاريفي",
   "voiceChipMeal": "اقترح وجبة",
@@ -948,7 +932,7 @@
   "@voiceSheetOutOfAttempts": {
     "description": "Voice sheet: balance empty; an ad retries the clip."
   },
-  "voiceSheetTooShort": "لم أسمع كلامًا واضحًا، حاول مرة أخرى",
+  "voiceSheetTooShort": "ماسمعتش كلام واضح، قول تاني",
   "voiceSheetBrainDown": "ماقدرتش أوصل لعقل زاد دلوقتي",
   "voiceSpeaking": "زاد بيتكلم…",
   "voiceWriting": "بكتب كلامك…",
@@ -983,8 +967,8 @@
   "txFilterExpenses": "المصروفات",
   "txFilterIncome": "الدخل",
   "txFilterBank": "البنك",
-  "budgetThisMonth": "هذا الشهر",
-  "budgetNoTransactions": "لا توجد معاملات بعد.",
+  "budgetThisMonth": "الشهر ده",
+  "budgetNoTransactions": "لسه مفيش معاملات.",
   "budgetNoTransactionsHint": "أضف معاملة أو اربط البنك لتتبع مصاريفك تلقائياً",
   "txEdit": "تعديل المعاملة",
   "txDelete": "مسح المعاملة",
@@ -992,8 +976,8 @@
   "financesTabMoves": "الحركات والميزانية",
   "financesAddTx": "معاملة",
   "financesCategoryBudgets": "ميزانيات الفئات",
-  "financesSetCategory": "تحديد فئة",
-  "financesNoCategories": "لسه ما حددتش ميزانية لأي فئة. اضغط \"تحديد فئة\" عشان زاد يتابعلك كل فئة لوحدها.",
+  "financesSetCategory": "حدّد فئة",
+  "financesNoCategories": "لسه ما حددتش ميزانية لأي فئة. اضغط «حدّد فئة» عشان زاد يتابعلك كل فئة لوحدها.",
   "financesAvailable": "متاح",
   "financesEditBalance": "تعديل الرصيد",
   "financesNoBudget": "لسه محددتش ميزانيتك",
@@ -1017,7 +1001,7 @@
     }
   },
   "financesSmartAnalysis": "تحليل ذكي",
-  "financesSetCategoryBudget": "تحديد ميزانية فئة",
+  "financesSetCategoryBudget": "حدّد ميزانية فئة",
   "financesEditCategoryBudget": "تعديل ميزانية {category}",
   "@financesEditCategoryBudget": {
     "placeholders": {
@@ -1037,9 +1021,9 @@
       }
     }
   },
-  "financesAnalysing": "جاري التحليل...",
-  "financesInsightEmpty": "مفيش بيانات كافية لتحليل الفئة دي حالياً.",
-  "financesPredictedNext": "المتوقع الشهر القادم: {amount}",
+  "financesAnalysing": "بحلّل...",
+  "financesInsightEmpty": "مفيش بيانات كفاية لتحليل الفئة دي دلوقتي.",
+  "financesPredictedNext": "المتوقع الشهر الجاي: {amount}",
   "@financesPredictedNext": {
     "placeholders": {
       "amount": {
@@ -1053,7 +1037,7 @@
   "commonChange": "تغيير",
   "gateCeiling": "رصيدك للشهر ده",
   "gateStart": "يلا نبدأ",
-  "budgetOver": "تجاوزت الميزانية! حاول تقليل المصاريف",
+  "budgetOver": "عدّيت الميزانية! حاول تقلل المصاريف",
   "budgetNear": "وصلت لـ {pct}% من ميزانيتك. كن حذراً",
   "@budgetNear": {
     "placeholders": {
@@ -1070,7 +1054,7 @@
       }
     }
   },
-  "budgetGreat": "رائع! أنت في المسار الصحيح. صرفت {pct}% فقط",
+  "budgetGreat": "ماشي كويس. صرفت {pct}% بس",
   "@budgetGreat": {
     "placeholders": {
       "pct": {
@@ -1129,7 +1113,7 @@
   "txDebit": "خصم المبلغ",
   "txCredit": "إضافة المبلغ",
   "commonDelete": "حذف",
-  "txDeleteConfirm": "هل أنت متأكد من حذف معاملة \"{title}\"؟",
+  "txDeleteConfirm": "متأكد إنك عايز تمسح معاملة «{title}»؟",
   "@txDeleteConfirm": {
     "placeholders": {
       "title": {
@@ -1215,8 +1199,8 @@
   "subsTabBills": "فواتير",
   "subsTabInstalments": "أقساط",
   "subsTabLoans": "قروض",
-  "subsNone": "لا توجد اشتراكات",
-  "subsNoneInTab": "لا توجد عناصر في هذا التصنيف",
+  "subsNone": "مفيش اشتراكات",
+  "subsNoneInTab": "مفيش حاجة هنا",
   "subsActive": "النشطة",
   "subsMonthlyTotal": "إجمالي الاشتراكات الشهرية",
   "subsActiveCount": "اشتراكات نشطة",
@@ -1231,7 +1215,7 @@
   "subsClearAll": "مسح الكل",
   "subsBnpl": "اشتري دلوقتي وادفع بعدين",
   "subsLoans": "أقساط وقروض وإيجار",
-  "subsPaid": "تم تسجيل سداد {title} وترحيل الموعد للشهر القادم بنجاح",
+  "subsPaid": "اتسجّل سداد {title}، والميعاد اتنقل للشهر الجاي",
   "@subsPaid": {
     "placeholders": {
       "title": {
@@ -1240,7 +1224,7 @@
     }
   },
   "subsFixed": "التزامات ثابتة",
-  "subsTitle": "الاشتراكات والفواتير",
+  "subsTitle": "اشتراكات وفواتير وأقساط",
   "subsWorldNone": "مفيش اشتراكات لسه",
   "subsWorldTotal": "{amount} في الشهر",
   "@subsWorldTotal": {
@@ -1284,7 +1268,7 @@
       }
     }
   },
-  "subsRenewsToday": "يُجدد اليوم",
+  "subsRenewsToday": "بيتجدد النهارده",
   "subsExpiredAgo": "منتهي منذ {days} يوم",
   "@subsExpiredAgo": {
     "placeholders": {
@@ -1309,7 +1293,7 @@
       }
     }
   },
-  "subsPaidMark": "تم الدفع",
+  "subsPaidMark": "اتدفع",
   "subsToggleAuto": "تفعيل/إيقاف الخصم التلقائي",
   "subsDisable": "تعطيل",
   "subsEnable": "تفعيل",
@@ -1335,7 +1319,7 @@
   },
   "subsProvider": "مزود الخدمة",
   "subsRenewalDate": "تاريخ التجديد (YYYY-MM-DD)",
-  "commonPickDate": "اختر التاريخ",
+  "commonPickDate": "اختار التاريخ",
   "subsCycle": "دورة الفوترة",
   "subsSuggestedCategory": "الفئة المقترحة: {category}",
   "@subsSuggestedCategory": {
@@ -1368,7 +1352,7 @@
   },
   "oblTotal": "إجمالي الالتزامات",
   "oblAdd": "إضافة التزام",
-  "oblNone": "لا توجد التزامات",
+  "oblNone": "مفيش التزامات",
   "oblNoneHint": "الأقساط والفواتير الثابتة هتظهر هنا أول ما تتسجل",
   "oblDeleteConfirm": "حذف «{title}» من قائمة الالتزامات؟",
   "@oblDeleteConfirm": {
@@ -1421,8 +1405,8 @@
   },
   "debtPlanner": "مخطط سداد الديون",
   "debtAdd": "إضافة دين",
-  "debtPickStrategy": "اختر استراتيجية السداد المناسبة لك",
-  "debtNone": "لا توجد ديون مسجلة",
+  "debtPickStrategy": "اختار طريقة السداد اللي تناسبك",
+  "debtNone": "مفيش ديون متسجلة",
   "debtNoneHint": "أضف ديونك لنساعدك في التخطيط للسداد",
   "debtSnowball": "كرة الثلج (الأصغر أولاً)",
   "debtAvalanche": "الانهيار الجليدي (الأعلى فائدة أولاً)",
@@ -1489,9 +1473,9 @@
   "dealSubtitle": "عروض حقيقية على الأصناف الناقصة عندك",
   "dealTapRefresh": "اضغط لتحديث النتائج من الإنترنت",
   "dealSearching": "يبحث في الإنترنت...",
-  "dealFailed": "تعذّر البحث الآن — جرّب تحدّث تاني بعد شوية",
+  "dealFailed": "البحث مانفعش دلوقتي. جرّب تاني بعد شوية",
   "dealFailedHint": "خدمة البحث مشغولة دلوقتي. دوس تحديث تاني بعد شوية — ولو اتكررت شوف النت.",
-  "dealNone": "لا توجد نتائج بحث محددة متوفرة حالياً",
+  "dealNone": "مفيش نتايج دلوقتي",
   "dealRefresh": "تحديث من النت",
   "goalTitle": "إيه أهم هدف لبيتك دلوقتي؟",
   "goalBody": "اختار واحد — زاد هيتابعه معاك كل أسبوع لمدة ٣ شهور، وتقدر تلغيه في أي وقت.",
@@ -1969,7 +1953,7 @@
   "@introTagline": {
     "description": "Intro: the line under the brand."
   },
-  "introPantryTitle": "إدارة المخزون",
+  "introPantryTitle": "إدارة المخزن",
   "@introPantryTitle": {
     "description": "Intro card 1 title."
   },
@@ -1977,11 +1961,11 @@
   "@introPantryBody": {
     "description": "Intro card 1 body."
   },
-  "introFamilyTitle": "العائلة كلها",
+  "introFamilyTitle": "العيلة كلها",
   "@introFamilyTitle": {
     "description": "Intro card 2 title."
   },
-  "introFamilyBody": "شارك الميزانية والمهام مع عائلتك",
+  "introFamilyBody": "شارك الميزانية والمهام مع عيلتك",
   "@introFamilyBody": {
     "description": "Intro card 2 body."
   },
@@ -2013,7 +1997,7 @@
   "@introSkip": {
     "description": "Intro: skip the cards."
   },
-  "introSignUp": "ليس لديك حساب؟ أنشئ حساباً جديداً",
+  "introSignUp": "معندكش حساب؟ اعمل حساب جديد",
   "@introSignUp": {
     "description": "Intro: go to sign-up."
   },
@@ -2242,33 +2226,11 @@
   "chefDetailSteps": "طريقة التحضير",
   "chefDetailAddToShopping": "إضافة الناقص للتسوق",
   "chefDetailClose": "إغلاق",
-  "chefDetailRetry": "إعادة المحاولة",
+  "chefDetailRetry": "جرّب تاني",
   "chefDetailLoading": "شيف زاد يجهز لك الوصفة…",
   "chefDetailEmpty": "شيف زاد مارجّعش الوصفة دي — جرب تاني",
   "chefDetailSlow": "شيف زاد اتأخر في الرد — جرب تاني",
-  "chefDetailFailed": "عذراً، حدث خطأ أثناء تحميل الوصفة",
-  "chefHomeTitle": "شيف زاد (اقتراحات ذكية)",
-  "chefHomeAllDepleted": "مخزونك كله خلص — نزّل النواقص في التسوق وأنا أقترحلك أكل.",
-  "chefHomePantryEmpty": "ضيف أصناف لمخزونك عشان شيف زاد يقترح لك طبق اليوم.",
-  "chefHomeComplete": "مكتملة من مخزونك",
-  "chefHomeMinutes": "{count} د",
-  "@chefHomeMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "chefHomeMissingList": "ناقصك: {items}",
-  "@chefHomeMissingList": {
-    "placeholders": {
-      "items": {
-        "type": "String"
-      }
-    }
-  },
-  "chefHomeAddMissing": "ضيفهم لقائمة التسوق",
-  "chefHomeTapSteps": "اضغط للخطوات",
+  "chefDetailFailed": "ماقدرتش أحمّل الوصفة",
   "homeDealsSeeAll": "كل العروض",
   "homeDealsSearching": "بندوّرلك على عروض في محلاتك — اضغط تشوف اللي لقيناه",
   "sheinShop": "تسوّق على SHEIN",
@@ -2541,7 +2503,7 @@
   },
   "accountRestoreLeave": "خروج",
   "accountRestoreYes": "رجّع حسابي",
-  "accountRestoreFailed": "تعذر استرجاع الحساب دلوقتي. افتح التطبيق تاني وجرّب.",
+  "accountRestoreFailed": "ماقدرناش نرجّع الحساب دلوقتي. افتح التطبيق تاني وجرّب.",
   "settingsCompanionSection": "رفيقك",
   "settingsFoodPatternTitle": "صورة أكل البيت",
   "settingsFoodPatternBody": "مرة في الشهر بالكتير، زاد يوصف أكل البيت من المشتريات المتسجلة ويقترح إضافات. وصف مشتريات مش نصيحة طبية.",
@@ -2560,7 +2522,7 @@
   "homeWidgetSubsToday": "النهارده",
   "homeWidgetSubsTomorrow": "بكرة",
   "homeWidgetSubsInDays": "بعد {days} يوم",
-  "homeWidgetPantry": "المخزون",
+  "homeWidgetPantry": "المخزن",
   "homeWidgetPantryShort": "{count} ناقص",
   "homeWidgetPantryFine": "كله تمام",
   "homeWidgetPantryCount": "{count} صنف",
@@ -2587,8 +2549,6 @@
   "placesOutingsTurnOn": "فعّل تسجيل خروجاتي",
   "placesOutingsWaiting": "شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا. الخروجة بتتسجل لما تغيب عن البيت من {minMinutes} دقيقة لحد {maxHours} ساعة.",
   "familyHeaderTitle": "عيلتي",
-  "shellLanguageShort": "ع",
-  "chefHomeTapHint": "اضغط وأنا أقترحلك طبق من اللي عندك في المخزون.",
   "chefFullRecipe": "الشرح الكامل وأسرار الشيف",
   "chefSecrets": "أسرار الشيف",
   "chefSourceLink": "شوف الوصفة في مصدرها",
@@ -2622,7 +2582,6 @@
   "profilePremiumTitle": "زاد بريميوم",
   "profilePremiumSubtitle": "اشتراكك ومميزاتك ورصيدك",
   "tourOpen": "جولة في زاد",
-  "homeTourButton": "جولة",
   "tourVideo": "فيديو عن زاد",
   "tourVideoBody": "دقيقة بالصورة والصوت: زاد بيعمل إيه في بيتك",
   "tourVideoFailed": "الفيديو مااشتغلش على الموبايل ده",
@@ -2633,24 +2592,22 @@
   "tourStepOf": "{step} من {total}",
   "tourWelcomeTitle": "أهلاً بيك في زاد",
   "tourWelcomeBody": "في نص دقيقة هنوريك كل حاجة فين.",
-  "tourHomeTitle": "الرئيسية",
+  "tourHomeTitle": "النهارده",
   "tourHomeBody": "فلوسك المتاحة، وأهم اللي محتاج يتعمل النهارده.",
   "tourSceneTitle": "بيتك الحي",
   "tourSceneBody": "دوس على أي أوضة تدخلها: المطبخ والصيدلية والمخزن. وزادو عايش فيه، أكّله وارعاه.",
-  "tourMoneyTitle": "فلوسي",
+  "tourMoneyTitle": "الفلوس",
   "tourMoneyBody": "ميزانيتك ومصاريفك والتزاماتك الشهرية في مكان واحد.",
   "tourMicTitle": "كلّم زاد",
   "tourMicBody": "قول «سجل ٥٠ جنيه قهوة» أو اسأل أي سؤال، وزاد يرد عليك.",
   "tourCameraTitle": "صوّر الفاتورة",
   "tourCameraBody": "صوّر إيصال، وزاد يسجله في مصاريفك ويضيف الحاجات للمخزن.",
-  "tourHouseTitle": "بيتي",
+  "tourHouseTitle": "البيت",
   "tourHouseBody": "المخزن والنواقص والصيدلية ووصفات الشيف.",
   "tourMoreTitle": "المزيد",
   "tourMoreBody": "عقل زاد وحسابك وكل المزايا.",
-  "tourFamilyTitle": "عيلتي",
+  "tourFamilyTitle": "العيلة",
   "tourFamilyBody": "أفراد العيلة والمصروف المشترك والمهام في مكان واحد.",
-  "homeQuickRecipes": "نطبخ إيه؟",
-  "homeQuickOffers": "عروض اليوم",
   "tourBellTitle": "الإشعارات",
   "tourBellBody": "كل تنبيهات زاد وتذكيراته في مكان واحد.",
   "shoppingBasketEmpty": "السلة فاضية — ضيف اللي ناقصك",
@@ -2734,11 +2691,11 @@
   "@quotaScanFromImages": {
     "description": "Quota sheet: a scan costs one image."
   },
-  "tickerLoading": "جاري جلب الأسعار...",
+  "tickerLoading": "بجيب الأسعار...",
   "@tickerLoading": {
     "description": "Live price strip: loading."
   },
-  "tickerError": "تعذر جلب الأسعار الحية الآن — جرب تاني",
+  "tickerError": "ماقدرتش أجيب الأسعار دلوقتي. جرّب تاني",
   "@tickerError": {
     "description": "Live price strip: fetch failed, tap to retry."
   },
@@ -2799,7 +2756,7 @@
   "@notifReadAloud": {
     "description": "Notification center: speak button."
   },
-  "notifEmptyTitle": "لا توجد إشعارات حالياً.",
+  "notifEmptyTitle": "مفيش إشعارات دلوقتي.",
   "@notifEmptyTitle": {
     "description": "Notification center: empty title."
   },
@@ -2901,7 +2858,7 @@
   "@shopEmptyBody": {
     "description": "Shopping: empty guidance."
   },
-  "shopFilterEmptyTitle": "لا توجد عناصر بهذا التصنيف",
+  "shopFilterEmptyTitle": "مفيش حاجة في النوع ده",
   "@shopFilterEmptyTitle": {
     "description": "Shopping: filter has no rows."
   },
@@ -2951,7 +2908,7 @@
       }
     }
   },
-  "shopOverBudget": "هذه القائمة تتجاوز الميزانية المتبقية!",
+  "shopOverBudget": "القايمة دي أكبر من اللي فاضل في الميزانية!",
   "@shopOverBudget": {
     "description": "Shopping budget header: over budget."
   },
@@ -3024,7 +2981,7 @@
       }
     }
   },
-  "shopBoughtItem": "تم شراء {name}",
+  "shopBoughtItem": "اتشترى {name}",
   "@shopBoughtItem": {
     "description": "Shopping: snackbar after ticking a line.",
     "placeholders": {
@@ -3091,11 +3048,11 @@
   "@shopFieldStore": {
     "description": "Shopping add sheet: store field."
   },
-  "pantryEmptyTitle": "المخزون فارغ",
+  "pantryEmptyTitle": "المخزن فاضي",
   "@pantryEmptyTitle": {
     "description": "Pantry: empty title."
   },
-  "pantryEmptyBody": "ابدأ بإضافة منتجات لتنظم مخزون منزلك",
+  "pantryEmptyBody": "ضيف منتجات عشان زاد يتابع مخزن بيتك",
   "@pantryEmptyBody": {
     "description": "Pantry: empty guidance."
   },
@@ -3103,7 +3060,7 @@
   "@pantryScan": {
     "description": "Pantry: scan button on the empty state."
   },
-  "pantrySearchEmptyTitle": "لا توجد نتائج",
+  "pantrySearchEmptyTitle": "مفيش نتايج",
   "@pantrySearchEmptyTitle": {
     "description": "Pantry: search found nothing."
   },
@@ -3119,7 +3076,7 @@
   "@pantryAllOutBody": {
     "description": "Pantry: everything ran out, guidance."
   },
-  "pantryScanTooltip": "تصوير المخزون",
+  "pantryScanTooltip": "تصوير المخزن",
   "@pantryScanTooltip": {
     "description": "Pantry: scan FAB."
   },
@@ -3127,7 +3084,7 @@
   "@pantryAddManual": {
     "description": "Pantry: manual add FAB."
   },
-  "pantryLowBanner": "نواقص المخزون ({count})",
+  "pantryLowBanner": "نواقص المخزن ({count})",
   "@pantryLowBanner": {
     "description": "Pantry: low-stock banner.",
     "placeholders": {
@@ -4007,7 +3964,7 @@
   "@worldLabelChef": {
     "description": "A world's name, in the links strip and its own title."
   },
-  "worldLabelInv": "المخزون",
+  "worldLabelInv": "المخزن",
   "@worldLabelInv": {
     "description": "A world's name, in the links strip and its own title."
   },
@@ -4019,7 +3976,7 @@
   "@worldLabelTx": {
     "description": "A world's name, in the links strip and its own title."
   },
-  "worldLabelBudget": "فلوسي",
+  "worldLabelBudget": "الفلوس",
   "@worldLabelBudget": {
     "description": "A world's name, in the links strip and its own title."
   },
@@ -4027,7 +3984,7 @@
   "@worldLabelStmt": {
     "description": "A world's name, in the links strip and its own title."
   },
-  "worldLabelSubs": "الاشتراكات",
+  "worldLabelSubs": "الالتزامات",
   "@worldLabelSubs": {
     "description": "A world's name, in the links strip and its own title."
   },
@@ -4067,7 +4024,7 @@
   "@worldLabelProfile": {
     "description": "A world's name, in the links strip and its own title."
   },
-  "worldLabelPrem": "بريميوم",
+  "worldLabelPrem": "باقات زاد",
   "@worldLabelPrem": {
     "description": "A world's name, in the links strip and its own title."
   },
@@ -4170,7 +4127,7 @@
   "brainCardGraphBody": "الناس والأماكن والحاجات اللي زاد عارفها ومترابطة إزاي — وصدّرها لأوبسيديان",
   "brainCardMapTitle": "خريطة زاد",
   "brainCardMapBody": "إزاي ميزانيتك واشتراكاتك وبيتك متصلين ببعض — بملء الشاشة",
-  "brainCardLogTitle": "سجل تعديلات زاد",
+  "brainCardLogTitle": "اللي زاد عمله ليك",
   "brainCardLogBody": "كل حاجة زاد سجّلها أو عدّلها لك، وترجع فيها لو غلط",
   "brainCardHealthTitle": "صحة عقل زاد",
   "brainCardHealthBody": "زاد شغال في الخلفية ولا واقف — ولو واقف، ليه",
@@ -4933,7 +4890,7 @@
   "@phLoadFailed": {
     "description": "Error state."
   },
-  "phEmptyTitle": "لا توجد أدوية مسجلة بعد",
+  "phEmptyTitle": "لسه مفيش أدوية متسجلة",
   "@phEmptyTitle": {
     "description": "Empty state."
   },
@@ -4982,7 +4939,7 @@
   "@phCountExpiring": {
     "description": "Count label."
   },
-  "phCountLow": "مخزون منخفض",
+  "phCountLow": "قرب يخلص",
   "@phCountLow": {
     "description": "Count label."
   },
@@ -5093,15 +5050,15 @@
   "@phAdd": {
     "description": "Dock button tooltip."
   },
-  "phScanUnclear": "تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح",
+  "phScanUnclear": "العلبة مش واضحة. صوّرها من زاوية أوضح",
   "@phScanUnclear": {
     "description": "Snack bar."
   },
-  "phScanOk": "تم استخراج بيانات الدواء بنجاح",
+  "phScanOk": "بيانات الدوا اتقرت",
   "@phScanOk": {
     "description": "Snack bar."
   },
-  "phScanReading": "جاري قراءة علبة الدواء بالذكاء الاصطناعي...",
+  "phScanReading": "بقرا علبة الدوا...",
   "@phScanReading": {
     "description": "Progress."
   },
@@ -5244,7 +5201,7 @@
   "@phConfirm": {
     "description": "Button."
   },
-  "phPickTime": "اختر ميعاد الجرعة",
+  "phPickTime": "اختار ميعاد الجرعة",
   "@phPickTime": {
     "description": "Time picker help."
   },
@@ -5305,7 +5262,7 @@
   "@phChronic": {
     "description": "Checkbox."
   },
-  "phForFamilyMember": "لمين في العائلة",
+  "phForFamilyMember": "لمين في العيلة",
   "@phForFamilyMember": {
     "description": "Field."
   },
@@ -5337,7 +5294,7 @@
       }
     }
   },
-  "phPerDoseHelp": "من غير الرقم ده مقدرش أحسب المخزون هيكفي كام يوم",
+  "phPerDoseHelp": "من غير الرقم ده مقدرش أحسب المخزن هيكفي كام يوم",
   "@phPerDoseHelp": {
     "description": "Dialog helper."
   },
@@ -5478,7 +5435,7 @@
   "tasAdd": "إضافة",
   "tasLeaderboard": "لوحة المتصدرين",
   "tasShare": "شارك الترتيب",
-  "tasNoTreesTitle": "لا توجد أشجار بعد",
+  "tasNoTreesTitle": "لسه مفيش أشجار",
   "tasNoTreesMsg": "أول ما حد من العيلة يسبّح، شجرته هتظهر هنا.",
   "tasMemberTrees": "{trees} أشجار | {mature} مثمرة",
   "@tasMemberTrees": {
@@ -5493,9 +5450,9 @@
   },
   "tasUnit": "تسبيحة",
   "tasChallengesTitle": "التحديات العائلية",
-  "tasChallengesTagline": "تحدَ أفراد عائلتك في التسبيحة!",
+  "tasChallengesTagline": "تحدَ أفراد عيلتك في التسبيحة!",
   "tasNewChallenge": "تحدي جديد",
-  "tasNoChallengesTitle": "لا توجد تحديات حالياً",
+  "tasNoChallengesTitle": "مفيش تحديات دلوقتي",
   "tasNoChallengesAdmin": "اضغط + وابدأ أول تحدي للعيلة.",
   "tasNoChallengesMember": "اطلب من المدير إنشاء تحدي جديد!",
   "tasOngoing": "مستمر",
@@ -5709,7 +5666,7 @@
   "@statementPreviewEmptyBody": {
     "description": "Statement import: empty review guidance."
   },
-  "statementRowUnreadable": "تعذّرت قراءة التاريخ أو المبلغ في هذا الصف",
+  "statementRowUnreadable": "ماقدرتش أقرا التاريخ أو المبلغ في الصف ده",
   "@statementRowUnreadable": {
     "description": "Statement import: row error."
   },
@@ -5938,7 +5895,7 @@
       }
     }
   },
-  "maintEmptyTitle": "لا توجد أجهزة مسجلة بعد",
+  "maintEmptyTitle": "لسه مفيش أجهزة متسجلة",
   "@maintEmptyTitle": {
     "description": "Maintenance empty state title."
   },
@@ -5950,7 +5907,7 @@
   "@maintAdd": {
     "description": "Maintenance: the docked add button."
   },
-  "maintServicedToday": "تمت الصيانة اليوم",
+  "maintServicedToday": "الصيانة اتعملت النهارده",
   "@maintServicedToday": {
     "description": "Maintenance: mark a task done."
   },
@@ -6011,7 +5968,7 @@
       }
     }
   },
-  "achOnTrack": "أنت على الطريق الصحيح!",
+  "achOnTrack": "إنت ماشي صح!",
   "@achOnTrack": {
     "description": "Notifications / achievements world."
   },
@@ -6241,10 +6198,10 @@
   "profileSettingsSubtitle": "السقف، الأصوات، الإعلانات والخصوصية",
   "settingsWorldTitle": "الإعدادات",
   "settingsGroupMoney": "الفلوس",
-  "settingsGroupCompanion": "رفيق زاد",
-  "settingsGroupSounds": "الأصوات واللغة",
-  "settingsGroupPrivacy": "الإعلانات والخصوصية",
-  "settingsGroupAccount": "الحساب",
+  "settingsGroupCompanion": "الرفيق والأصوات والصلاة",
+  "settingsGroupSounds": "اللي زاد بيقراه ويعرفه",
+  "settingsGroupPrivacy": "الخصوصية والإعلانات",
+  "settingsGroupAccount": "الشكل واللغة",
   "settingsVersion": "الإصدار {version}",
   "@settingsVersion": {
     "placeholders": {
@@ -6271,7 +6228,7 @@
   },
   "settingsTermsTitle": "الشروط والأحكام",
   "settingsTermsBody": "سياسة الاستخدام والخصوصية",
-  "worldLabelHome": "الرئيسية",
+  "worldLabelHome": "النهارده",
   "homeGreetDawn": "صباح الخير يا {name}",
   "@homeGreetDawn": {
     "placeholders": {
@@ -6312,23 +6269,6 @@
       }
     }
   },
-  "homeStateMoney": "متاح {amount} {currency} · {days}",
-  "@homeStateMoney": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      },
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "homeStateIdle": "بيتك كله قدامك",
-  "homeWorldsTitle": "عوالمك",
-  "homeWorldsHint": "كل جزء من بيتك في مكانه",
   "homeNowTitle": "الأهم دلوقتي",
   "homeFigureMoney": "متاح للصرف",
   "homeFigureDoses": "جرعات باقية",
@@ -6465,7 +6405,7 @@
   "@compMissionLog": {
     "description": "World text."
   },
-  "compMissionHome": "حدّث المخزن أو قائمة التسوق",
+  "compMissionHome": "حدّث المخزن أو قايمة التسوق",
   "@compMissionHome": {
     "description": "World text."
   },
@@ -6942,10 +6882,10 @@
   "familyLoadingTitle": "بنشوف عيلتك",
   "familyLoadingMessage": "أول مرة محتاجة نت. اسحب لتحت لو طوّلت.",
   "familyRetry": "جرّب تاني",
-  "familyWelcomeTitle": "أهلاً بك في عائلة زاد",
-  "familyWelcomeBody": "يمكنك إنشاء عائلة جديدة لتكون أنت المدير، أو الانضمام لعائلة موجودة عبر كود الدعوة.",
+  "familyWelcomeTitle": "أهلاً بيك في عيلة زاد",
+  "familyWelcomeBody": "اعمل عيلة جديدة وتبقى إنت المدير، أو ادخل عيلة موجودة بكود الدعوة.",
   "familyCreateButton": "إنشاء عيلة جديدة",
-  "familyJoinButton": "الانضمام للعائلة",
+  "familyJoinButton": "الانضمام للعيلة",
   "familyAliasCardTitle": "اسمك في العيلة",
   "familyAliasLabel": "اسمك في العيلة (اختياري)",
   "familyAliasHint": "مثال: الابن أحمد",
@@ -7005,7 +6945,7 @@
     "description": "Heading above the section tiles."
   },
   "familyTabTasks": "المهام",
-  "familyTabMembers": "الأعضاء",
+  "familyTabMembers": "الأفراد",
   "familyTabGroceries": "البقالة",
   "familyTabKids": "الأبناء",
   "familyTabGoals": "الأهداف",
@@ -7077,7 +7017,7 @@
   "chorePrefsDislikesHint": "غسيل المواعين",
   "choreCancel": "إلغاء",
   "choreSave": "حفظ",
-  "guardEventsTitle": "صحة العقل",
+  "guardEventsTitle": "حاجات زاد رفض يكتبها",
   "guardEventsEmptyTitle": "زاد مارفضش حاجة لحد دلوقتي",
   "guardEventsEmptyBody": "لما زاد يرفض يكتب حاجة (مبلغ غلط، صنف مش موجود…) السبب هيظهر هنا.",
   "guardEventsLast7Days": "آخر ٧ أيام",
@@ -7085,7 +7025,7 @@
   "guardEventsRecent": "آخر الرفوض",
   "guardEventsErrorTitle": "مقدرتش أجيب الرفوض",
   "guardEventsErrorBody": "اسحب لتحت نجرب تاني.",
-  "settingsGuardEventsSubtitle": "اللي زاد رفض يكتبه، وأسباب الرفض",
+  "settingsGuardEventsSubtitle": "وليه رفضها",
   "settingsBrainHealthSubtitle": "هل زاد شغال زي ما لازم، وإيه اللي واقف",
   "@settingsBrainHealthSubtitle": {
     "description": "Settings row that opens the brain health screen: one line under its title."
@@ -7387,7 +7327,7 @@
   "@wsMissedAction": {
     "description": "Button on the family card under a member with a missed dose: opens the pharmacy."
   },
-  "wsFamilyMembers": "أفراد العائلة",
+  "wsFamilyMembers": "أفراد العيلة",
   "wsMemberMissed": "{count, plural, =1{جرعة فاتت} =2{جرعتين فاتوا} few{{count} جرعات فاتت} other{{count} جرعة فاتت}}",
   "@wsMemberMissed": {
     "description": "World status card.",
@@ -7450,7 +7390,7 @@
   "wsNumSpent30d": "مصروفه آخر ٣٠ يوم",
   "wsNumAppts7d": "مواعيد الأسبوع",
   "wsNumGoals": "أهداف شغالة",
-  "wsNumInventory": "أصناف في المخزون",
+  "wsNumInventory": "أصناف في المخزن",
   "wsMemberDetails": "تفاصيل من زاد",
   "storeTitle": "متجري",
   "storeSubtitle": "اختار قسم واتفرج على منتجاته في متجرك على أمازون",
@@ -7517,26 +7457,14 @@
     "description": "Home bar of social picks."
   },
   "sheinBarTitle": "تسوق من SHEIN",
-  "sheinBarSub": "الرائج الآن وما يحتاجه بيتك",
+  "sheinBarSub": "اللي بيتك محتاجه واللي على ذوقك",
   "sheinBarTrending": "رائج",
   "sheinBarNeeded": "تحتاجه",
-  "sheinBarOpen": "عرض المنتج",
+  "sheinBarLiked": "على ذوقك",
+  "sheinBarOpen": "شوف في شي إن",
   "homeFamilyStripTitle": "العيلة دلوقتي",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."
-  },
-  "homeCriticalTitle": "نواقص ضرورية",
-  "@homeCriticalTitle": {
-    "description": "Home: critical shortages card title."
-  },
-  "homeCriticalPantry": "{count, plural, =1{حاجة خلصت أو باظت في المخزن} =2{حاجتين خلصوا أو باظوا في المخزن} few{{count} حاجات خلصت أو باظت في المخزن} other{{count} حاجة خلصت أو باظت في المخزن}}",
-  "@homeCriticalPantry": {
-    "description": "Home: how many pantry items are out or expired.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "homeCriticalMeds": "{count, plural, =1{دوا خلص أو على وشك الخلاص أو منتهي} =2{دوائين خلصوا أو على وشك الخلاص أو منتهيين} few{{count} أدوية خلصت أو على وشك الخلاص أو منتهية} other{{count} دوا خلص أو على وشك الخلاص أو منتهي}}",
   "@homeCriticalMeds": {
@@ -8322,7 +8250,7 @@
   "@memberTreesLabel": {
     "description": "Profile: the member's tasbiha trees."
   },
-  "memberRoleAdmin": "مدير العائلة",
+  "memberRoleAdmin": "مدير العيلة",
   "@memberRoleAdmin": {
     "description": "Profile: role line."
   },
@@ -8334,7 +8262,7 @@
   "@memberRoleMember": {
     "description": "Profile: role line."
   },
-  "familyReportTile": "تقرير العائلة",
+  "familyReportTile": "تقرير العيلة",
   "@familyReportTile": {
     "description": "Section tile: builds the administrator's PDF."
   },
@@ -8461,7 +8389,7 @@
       }
     }
   },
-  "profileUpcomingTitle": "المهام القادمة ({count})",
+  "profileUpcomingTitle": "المهام الجاية ({count})",
   "@profileUpcomingTitle": {
     "placeholders": {
       "count": {
@@ -8515,7 +8443,7 @@
     }
   },
   "profileRemoveYes": "شيله",
-  "profileReportAction": "تقرير العائلة PDF",
+  "profileReportAction": "تقرير العيلة PDF",
   "profileRetry": "حاول تاني",
   "familyAddBirthYear": "سنة الميلاد (اختياري)",
   "familyAddResponsible": "لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه، ونوعه وسنه بيتسجلوا معاه تلقائي.",
@@ -8716,10 +8644,10 @@
     }
   },
   "stockSignalsCardTitle": "أرقام بيتك",
-  "trackRecordCardTitle": "سجل زاد",
+  "trackRecordCardTitle": "زاد صح كام مرة",
   "trackRecordCardBody": "دقة اللي فاكره، وإيه اللي حصل بعد تنبيهاته، والمنتشر في بلدك.",
   "trackRecordEyebrow": "بالأرقام",
-  "trackRecordTitle": "سجل زاد",
+  "trackRecordTitle": "زاد صح كام مرة",
   "trackRecordState": "أرقام محسوبة من اللي حصل فعلاً",
   "trackAccuracyTitle": "دقة اللي زاد فاكره (آخر ٩٠ يوم)",
   "trackAccuracyNone": "زاد لسه ماسألكش عن حاجة من اللي فاكرها.",
@@ -9778,8 +9706,8 @@
   "notifShareSomeone": "حد من العيلة",
   "familyPantryAlertHint": "لما زاد ينبّهه إن حاجة ناقصة، هيوصلك سطر بالأصناف في الإشعارات.",
   "familyPantryOpenNotifications": "افتح الإشعارات",
-  "familyReportPantry": "نواقص المخزون: بتوصلك في الإشعارات",
-  "familySharePantry": "المخزون",
+  "familyReportPantry": "نواقص المخزن: بتوصلك في الإشعارات",
+  "familySharePantry": "المخزن",
   "familyShareAskPantry": "{name} عايز يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه لما حاجة تنقص",
   "@familyShareAskPantry": {
     "placeholders": {
@@ -9901,7 +9829,6 @@
       }
     }
   },
-  "navMenu": "القائمة",
   "supportAgentLine": "موظف الدعم: {body}",
   "@supportAgentLine": {
     "placeholders": {
@@ -10365,10 +10292,6 @@
   "glGuardianOnly": "ولي أمرك هو اللي يشغّل المتابعة ويظبطها.",
   "@glGuardianOnly": {
     "description": "E50: Your guardian turns this on and sets it up."
-  },
-  "glChooseUnit": "اختار وحدة جهازك (mg/dL أو mmol/L) من الإعدادات الأول.",
-  "@glChooseUnit": {
-    "description": "E50: First choose your meter's unit (mg/dL or mmol/L) in settings."
   },
   "glAlertOff": "تنبيه الخطر مش شغال. دخّل حد الواطي وحد العالي زي ما دكتورك قال.",
   "@glAlertOff": {
@@ -12999,7 +12922,7 @@
     }
   },
   "popularStoresHeader": "متاجر مشهورة في بلدك",
-  "popularStoresEmpty": "لا توجد متاجر مسجّلة لبلدك حتى الآن.",
+  "popularStoresEmpty": "لسه مفيش متاجر متسجلة لبلدك.",
   "popularStoresOpen": "افتح {store}",
   "@popularStoresOpen": {
     "placeholders": {
@@ -13116,10 +13039,8 @@
   "navFourHome": "البيت",
   "navFourMoney": "الفلوس",
   "navFourAskZad": "اسأل زاد",
-  "settingsNewNavTitle": "الشكل الجديد",
-  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تقدر ترجع للشكل القديم في أي وقت.",
   "fdlSosTitle": "تأكيد نداء الطوارئ",
-  "fdlSosBody": "هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟",
+  "fdlSosBody": "هيتبعت تنبيه فوري لكل أفراد العيلة إنك محتاج مساعدة. متأكد؟",
   "fdlSosSend": "أرسل النداء",
   "fdlShareInviteText": "انضم إلى عائلتي في تطبيق زاد!\nكود الدعوة: {code}\nأو افتح الرابط: {link}",
   "@fdlShareInviteText": {
@@ -13243,7 +13164,7 @@
   "prfNewGoalSubtitle": "خلّي زاد يتابع معاك هدف توفير أو عادة",
   "prfEditProfileTitle": "تعديل الملف الشخصي",
   "prfEditProfileSubtitle": "الاسم أو اللقب",
-  "prfFamilyTitle": "إدارة العائلة",
+  "prfFamilyTitle": "إدارة العيلة",
   "prfFamilySubtitle": "الأعضاء والصلاحيات",
   "prfRegionalTitle": "الإعدادات الإقليمية",
   "prfRegionalSubtitle": "البلد والعملة",
@@ -13259,9 +13180,9 @@
   "prfSignOut": "تسجيل الخروج",
   "prfDeleteBody": "هنقفل حسابك دلوقتي، وبعد ١٤ يوم هيتمسح هو وكل بياناته نهائياً. لو غيّرت رأيك، ادخل بنفس الحساب قبلها وهتقدر ترجّعه.",
   "prfDeleteConfirm": "نعم، احذف الحساب",
-  "prfDeleteFailed": "تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.",
-  "prfSaved": "تم حفظ التغييرات",
-  "prfSaveFailed": "تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى",
+  "prfDeleteFailed": "ماقدرناش نمسح الحساب. اتأكد من النت وجرّب تاني.",
+  "prfSaved": "التغييرات اتحفظت",
+  "prfSaveFailed": "التغييرات مااتحفظتش. اتأكد من النت وجرّب تاني",
   "prfEditNameTitle": "تعديل الاسم",
   "prfGoalName": "اسم الهدف",
   "prfGoalMetricEg": "إزاي بنقيسه؟ (مثال: 500 جنيه شهرياً)",
@@ -13310,10 +13231,10 @@
   "prfKidsRelockSubtitle": "يرجع الجهاز لوضع الأطفال",
   "prfKidsEnterTitle": "تبديل لوضع الأطفال",
   "prfKidsEnterSubtitle": "لما تدي الجهاز لطفلك مؤقتاً — الخروج محتاج PIN",
-  "psNoFamily": "أنت لست منضماً لأي عائلة حالياً.",
-  "psFamilyInviteCode": "كود دعوة العائلة",
-  "psKickFailed": "فشل طرد العضو، يرجى المحاولة لاحقاً.",
-  "psRoleFailed": "فشل تغيير الصلاحية، يرجى المحاولة لاحقاً.",
+  "psNoFamily": "إنت لسه مش في عيلة.",
+  "psFamilyInviteCode": "كود دعوة العيلة",
+  "psKickFailed": "ماقدرناش نشيل الفرد ده. جرّب بعد شوية.",
+  "psRoleFailed": "الصلاحية مااتغيرتش. جرّب بعد شوية.",
   "psPromoteAdmin": "ترقية لمدير",
   "psDemoteMember": "إرجاع لعضو (Member)",
   "psSetChild": "تعيين كابن/ابنة",
@@ -13356,7 +13277,7 @@
       }
     }
   },
-  "psNotConnectedYet": "الخدمة لم تتصل بعد، حتى لو كانت الصلاحية مفعلة",
+  "psNotConnectedYet": "الخدمة لسه مااتصلتش، حتى لو الصلاحية متفعلة",
   "psLastSeen": "آخر إشعار وصل للخدمة: {time}",
   "@psLastSeen": {
     "placeholders": {
@@ -13365,7 +13286,7 @@
       }
     }
   },
-  "psNoneSeen": "لم يصل أي إشعار للخدمة بعد",
+  "psNoneSeen": "لسه مفيش أي إشعار وصل للخدمة",
   "psLastParsed": "آخر عملية اتقرأت: قبل {minutes} دقيقة",
   "@psLastParsed": {
     "placeholders": {
@@ -13395,8 +13316,10 @@
     }
   },
   "psVoiceTitle": "النطق الصوتي للإشعارات والجرعات",
-  "psVoiceDesc": "زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح، ولما يكون مقفول الإشعار بيبقى عليه «اسمع زاد».",
-  "psLowStockTitle": "تنبيهات نقص المخزون",
+  "psVoiceDesc": "زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح. وعلى أندرويد، صوت الموبايل بيقول معاد الدوا حتى لو التطبيق مقفول، برّه ساعات نومك.",
+  "psSayMedicineTitle": "انطق اسم الدوا",
+  "psSayMedicineDesc": "وقت الجرعة الموبايل يقول اسم الدوا بصوت عالي. وهو مقفول بيقول «معاد الدوا» بس.",
+  "psLowStockTitle": "تنبيهات نقص المخزن",
   "psLowStockDesc": "يرسل إشعاراً عند اقتراب نفاذ منتج أساسي",
   "psOverBudgetTitle": "تنبيهات تخطي الميزانية",
   "psOverBudgetDesc": "تحذير مبكر عند صرف جزء كبير من الميزانية",
@@ -13667,17 +13590,17 @@
   "ffSep": "، ",
   "camTitle": "الماسح الذكي",
   "camScanMedicine": "مسح علبة دواء",
-  "camScanInventory": "مسح المخزون",
+  "camScanInventory": "مسح المخزن",
   "camScanReceipt": "مسح الفاتورة",
   "camManualAdd": "إضافة منتجات يدوياً",
   "camOk": "حسناً",
   "camStatusInitial": "التقط صورة للثلاجة أو أكياس البقالة أو الفاتورة وسيستخرجها الذكاء الاصطناعي!",
-  "camAnalyzingImage": "جاري تحليل الصورة بالذكاء الاصطناعي...",
+  "camAnalyzingImage": "بقرا الصورة...",
   "camPermBlocked": "صلاحية الكاميرا ممنوعة نهائياً — افتح الإعدادات وفعّلها عشان تقدر تصوّر",
-  "camPermNeeded": "نحتاج صلاحية الكاميرا للمسح. يمكنك الإضافة يدوياً",
-  "camOpenFailed": "تعذر فتح الكاميرا. ثبّت تطبيق كاميرا أو استخدم الإدخال اليدوي",
+  "camPermNeeded": "محتاجين إذن الكاميرا عشان نصوّر. وتقدر تضيف بإيدك",
+  "camOpenFailed": "الكاميرا مافتحتش. نزّل تطبيق كاميرا أو ضيف بإيدك",
   "camAnalyzeError": "حدث خطأ أثناء التحليل. جرب مرة أخرى",
-  "camRecognized": "تم التعرف على: {name}",
+  "camRecognized": "عرفت: {name}",
   "@camRecognized": {
     "placeholders": {
       "name": {
@@ -13685,8 +13608,8 @@
       }
     }
   },
-  "camMedUnclear": "تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح",
-  "camItemsExtracted": "تم استخراج {n} منتج! راجعها وأكّد",
+  "camMedUnclear": "العلبة مش واضحة. صوّرها من زاوية أوضح",
+  "camItemsExtracted": "لقيت {n} منتج! راجعهم وأكّد",
   "@camItemsExtracted": {
     "placeholders": {
       "n": {
@@ -13694,8 +13617,8 @@
       }
     }
   },
-  "camNoItems": "لم يتعرف AI على منتجات واضحة. جرب تصوير أقرب أو بإضاءة أفضل، أو أضفها يدوياً",
-  "camReceiptExtracted": "تم استخراج فاتورة {store}! راجعها وأكّد",
+  "camNoItems": "ماعرفتش المنتجات. صوّر من قريب أو في نور أحسن، أو ضيفها بإيدك",
+  "camReceiptExtracted": "فاتورة {store} اتقرت! راجعها وأكّد",
   "@camReceiptExtracted": {
     "placeholders": {
       "store": {
@@ -13703,9 +13626,9 @@
       }
     }
   },
-  "camReceiptUnreadable": "لم نتمكن من قراءة الفاتورة، يرجى المحاولة بصورة أوضح",
-  "camAddCancelled": "تم إلغاء الإضافة",
-  "camInjecting": "جاري حقن {n} منتجات في المخزون...",
+  "camReceiptUnreadable": "ماقدرتش أقرا الفاتورة. جرّب صورة أوضح",
+  "camAddCancelled": "الإضافة اتلغت",
+  "camInjecting": "بضيف {n} منتجات للمخزن...",
   "@camInjecting": {
     "placeholders": {
       "n": {
@@ -13713,7 +13636,7 @@
       }
     }
   },
-  "camInjected": "تم الحقن: {summary}",
+  "camInjected": "اتضاف: {summary}",
   "@camInjected": {
     "placeholders": {
       "summary": {
@@ -13722,8 +13645,8 @@
     }
   },
   "camReceiptErrTitle": "تعذّرت قراءة الفاتورة",
-  "camReceiptCancelled": "تم إلغاء الفاتورة",
-  "camSavedPharmacy": "تم تسجيل فاتورة {store} ({total}) في الصيدلية!",
+  "camReceiptCancelled": "الفاتورة اتلغت",
+  "camSavedPharmacy": "فاتورة {store} ({total}) اتسجلت في الصيدلية!",
   "@camSavedPharmacy": {
     "placeholders": {
       "store": {
@@ -13734,7 +13657,7 @@
       }
     }
   },
-  "camSavedHousehold": "تم تسجيل فاتورة {store} ({total}) وتحديث المخزون!",
+  "camSavedHousehold": "فاتورة {store} ({total}) اتسجلت والمخزن اتحدّث!",
   "@camSavedHousehold": {
     "placeholders": {
       "store": {
@@ -13756,7 +13679,7 @@
       }
     }
   },
-  "camSavedWithTotal": "تم تسجيل فاتورة {store} بقيمة {total} والمنتجات في المخزون!",
+  "camSavedWithTotal": "فاتورة {store} اتسجلت بـ{total} والمنتجات في المخزن!",
   "@camSavedWithTotal": {
     "placeholders": {
       "store": {
@@ -13790,12 +13713,12 @@
     }
   },
   "camCapturedImage": "الصورة الملتقطة",
-  "camPromptCapture": "التقط صورة للمخزون أو الفاتورة",
+  "camPromptCapture": "صوّر المخزن أو الفاتورة",
   "camPromptAi": "سيقوم AI باستخراج المنتجات تلقائياً",
   "camOpenSettings": "افتح إعدادات التطبيق",
-  "camConfirmInventory": "تأكيد المخزون المستخرج",
-  "camExtractedList": "تم استخراج المنتجات التالية. يمكنك مراجعتها قبل الحفظ:",
-  "camInject": "حقن في المخزون",
+  "camConfirmInventory": "راجع وأكّد",
+  "camExtractedList": "دي المنتجات اللي لقيتها. راجعها قبل الحفظ:",
+  "camInject": "ضيف للمخزن",
   "camSaveToPharmacy": "حفظ في الصيدلية",
   "camExpiry": "تاريخ الانتهاء: {date}",
   "@camExpiry": {
@@ -13806,7 +13729,7 @@
     }
   },
   "camConfirmReceipt": "تأكيد الفاتورة المستخرجة",
-  "camReviewItems": "راجع المنتجات قبل التسجيل في المصروفات والمخزون:",
+  "camReviewItems": "راجع المنتجات قبل التسجيل في المصروفات والمخزن:",
   "camReceiptTypeHint": "نوع الفاتورة (زاد صنّفها تلقائياً، وتقدر تغيّرها):",
   "camTypeGrocery": "سوبرماركت",
   "camTypeGeneral": "مصاريف عامة",
@@ -13837,7 +13760,7 @@
   "settingsTimeZoneTitle": "المنطقة الزمنية",
   "settingsTimeZoneDefault": "حسب بلد الحساب",
   "settingsTimeZoneDefaultOption": "حسب بلد الحساب (الافتراضي)",
-  "settingsTimeZoneDeviceNow": "توقيت جهازك الآن: {device}",
+  "settingsTimeZoneDeviceNow": "توقيت جهازك دلوقتي: {device}",
   "@settingsTimeZoneDeviceNow": {
     "description": "Hint under the zone picker: the phone's own zone name",
     "placeholders": {
@@ -13935,15 +13858,15 @@
   },
   "ftbFilterPending": "قادمة",
   "ftbFilterDone": "منجزة",
-  "ftbNoChores": "لا توجد مهام",
-  "ftbNoChoresBody": "ضيف مهمة عشان أفراد العائلة يشاركوا فيها",
+  "ftbNoChores": "مفيش مهام",
+  "ftbNoChoresBody": "ضيف مهمة عشان أفراد العيلة يشاركوا فيها",
   "ftbMembersHint": "اضغط على أي عضو لتفاصيل إنجازاته",
-  "ftbDeleteFamilyButton": "حذف العائلة وإعادة الإنشاء",
-  "ftbLeaveFamilyButton": "مغادرة العائلة",
-  "ftbDeleteFamilyTitle": "حذف العائلة نهائياً",
+  "ftbDeleteFamilyButton": "حذف العيلة وإعادة الإنشاء",
+  "ftbLeaveFamilyButton": "مغادرة العيلة",
+  "ftbDeleteFamilyTitle": "حذف العيلة نهائياً",
   "ftbLeaveFamilyTitle": "تأكيد المغادرة",
-  "ftbDeleteFamilyBody": "إنت آخر فرد في العائلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تنشئ عائلة جديدة بعد كده.",
-  "ftbLeaveFamilyBody": "هتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العائلة؟",
+  "ftbDeleteFamilyBody": "إنت آخر فرد في العيلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تعمل عيلة جديدة بعد كده.",
+  "ftbLeaveFamilyBody": "هتفقد الوصول لشات العيلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العيلة؟",
   "ftbDeleteConfirm": "حذف نهائي",
   "ftbLeaveConfirm": "مغادرة",
   "termsAppBar": "الشروط والأحكام",
@@ -14112,7 +14035,7 @@
   "rscWalletCard": "فيزا / بطاقة",
   "rscWalletCash": "كاش",
   "intPromptAnalyze": "حلل مصاريفي",
-  "intPromptForecast": "توقع مصاريف الشهر القادم",
+  "intPromptForecast": "توقّع مصاريف الشهر الجاي",
   "intPromptMeal": "اقترح وجبة للغداء",
   "intPromptSafe": "هل وضعي المالي آمن؟",
   "intSosFrom": "نداء طوارئ من {alias}!",
@@ -14124,13 +14047,13 @@
     }
   },
   "intHeroTitle": "عقل زاد الذكي",
-  "intHeroTyping": "زاد يحلل بياناتك الآن",
+  "intHeroTyping": "زاد بيحلل بياناتك دلوقتي",
   "intHeroReady": "متصل ومستعد لمساعدتك في إدارتك المالية والمنزلية",
   "intNoReply": "زاد مقدرش يرد دلوقتي — جرّب تاني.",
   "intAnalysing": "زاد يقوم بالتحليل...",
   "intExplainAi": "اشرح بالذكاء الاصطناعي",
   "intNeedThree": "يحتاج عقل زاد إلى 3 مصاريف على الأقل لتحليل سلوكك المالي بدقة وتوليد تقارير الصمود المالي.",
-  "intExpensesLogged": "تم تسجيل {count} من 3 مصاريف",
+  "intExpensesLogged": "سجّلت {count} من 3 مصاريف",
   "@intExpensesLogged": {
     "placeholders": {
       "count": {
@@ -14138,12 +14061,12 @@
       }
     }
   },
-  "intTalkNow": "تحدث مع زاد الآن",
+  "intTalkNow": "كلّم زاد دلوقتي",
   "intReportTitle": "توليد تقرير الذكاء الاصطناعي الشامل",
   "intReportSubtitle": "تحليل فوري دقيق لجميع حركاتك ومصروفاتك عبر نماذج الذكاء الاصطناعي",
   "intShareReport": "مشاركة التقرير PDF",
-  "intSaveFailed": "تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى",
-  "intRetry": "إعادة المحاولة",
+  "intSaveFailed": "التغييرات مااتحفظتش. اتأكد من النت وجرّب تاني",
+  "intRetry": "جرّب تاني",
   "intRefreshReport": "تحديث التقرير",
   "intUpdateBalance": "تحديث الرصيد",
   "intFundLabel": "رصيد صندوق الطوارئ",
@@ -14171,7 +14094,7 @@
       }
     }
   },
-  "intUsingAvailable": "رصيدك المتاح حالياً (لسه محددتش صندوق طوارئ)",
+  "intUsingAvailable": "رصيدك المتاح دلوقتي (لسه محددتش صندوق طوارئ)",
   "intFundBalance": "رصيد صندوق الطوارئ",
   "intDailyAvg": "متوسط الصرف اليومي",
   "intSaveMonthly": "وفّر {amount} شهرياً للوصول للهدف",
@@ -14513,7 +14436,7 @@
     }
   },
   "modesCapSuggestion": "اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.",
-  "modesCapSpecify": "حدد أقصى مبلغ هتصرفه في اليوم.",
+  "modesCapSpecify": "حدّد أقصى مبلغ هتصرفه في اليوم.",
   "modesDailyCap": "السقف اليومي",
   "modesDaysChoice": "{d} يوم",
   "@modesDaysChoice": {
@@ -14566,9 +14489,9 @@
     }
   },
   "famSavAdminRewardOnly": "المكافأة يحددها مسؤول العيلة بس.",
-  "famSavChallengesTitle": "تحديات العائلة المالية",
+  "famSavChallengesTitle": "تحديات العيلة المالية",
   "famSavNewChallenge": "تحدٍ جديد",
-  "famSavNoActiveChallenges": "لا توجد تحديات نشطة حالياً",
+  "famSavNoActiveChallenges": "مفيش تحديات شغالة دلوقتي",
   "famSavBadgeSemantics": "{title}، وسامه {badge}",
   "@famSavBadgeSemantics": {
     "placeholders": {
@@ -14588,7 +14511,7 @@
       }
     }
   },
-  "famSavFundDone": "تم إنجاز التحدي!",
+  "famSavFundDone": "التحدي خلص!",
   "famSavCompleteChallenge": "إتمام التحدي",
   "famSavProgress": "{current} من {target}",
   "@famSavProgress": {
@@ -14616,7 +14539,7 @@
   "famSavAddAmount": "إضافة مبلغ",
   "famSavAmount": "المبلغ",
   "famSavFundsTitle": "صناديق التجميع",
-  "famSavJoinFamily": "انضم إلى عائلة لتتمكن من المشاركة في التحديات",
+  "famSavJoinFamily": "ادخل عيلة عشان تشارك في التحديات",
   "famSavSeasonOffer": "تحدي {name}: وفّروا سوا، واللي يخلّصه ياخد الوسام",
   "@famSavSeasonOffer": {
     "placeholders": {
@@ -14629,10 +14552,8 @@
   "famSavChallengeTitleLabel": "عنوان التحدي",
   "famSavRewardLabel": "قيمة المكافأة",
   "famSavDurationDays": "المدة بالأيام",
-  "homeModeTitle": "شكل زاد",
-  "homeModeBody": "اختر الشكل الذي يريحك. الحالي كما هو، والذكي يقدّم الأهم الآن، والبسيط أيقونات كبيرة وصوت أولاً.",
-  "homeModeCurrent": "الحالي",
-  "homeModeSmart": "الذكي",
+  "homeModeBody": "أيقونات كبيرة وخطوات أقل، والصوت الأول.",
+  "homeModeCurrent": "العادي",
   "homeModeSimple": "البسيط",
   "homeModeSuggestBody": "هل تفضّل شكلاً أبسط؟ أيقونات أكبر وخطوات أقل، والصوت أولاً.",
   "homeModeSuggestTry": "جرّب البسيط",
@@ -14717,7 +14638,7 @@
   "goBubblePharmacy": "تعالى نروح الصيدلية",
   "goBubbleBudget": "تعالى نروح الميزانية",
   "goBubbleShopping": "تعالى نروح قائمة الشراء",
-  "goBubbleInventory": "تعالى نروح المخزون",
+  "goBubbleInventory": "تعالى نروح المخزن",
   "goBubbleRecipes": "تعالى نروح شيف زاد",
   "goBubbleSubscriptions": "تعالى نروح الاشتراكات",
   "goBubbleDocuments": "تعالى نروح مستنداتي",
@@ -14774,8 +14695,8 @@
   "settingsPrayerModeTitle": "وضع الصلاة",
   "settingsPrayerModeBody": "مواعيد الصلاة والأذكار والتسبيح. اقفله في أي وقت.",
   "prayerSalahPreBody": "بعد ١٠ دقايق",
-  "prayerLevelFullTitle": "مستوى التنبيه الكامل",
-  "prayerLevelFullHint": "صوت عند الوقت وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)",
+  "prayerLevelFullTitle": "صوت وقت الصلاة",
+  "prayerLevelFullHint": "من غيره تنبيه الصلاة بيظهر صامت. شغّله عشان تسمع صوت عند الوقت، وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)",
   "councilTitle": "مجلس العيلة",
   "councilNote": "كل واحد يقول رأيه والقرار يطلع من الكل. محدش بيشوف صوت التاني.",
   "councilOpen": "افتح مجلس",
@@ -15450,7 +15371,7 @@
   "houseMapShopping": "التسوق",
   "houseMapGarage": "الجراج",
   "houseMapGarden": "الجنينة",
-  "homeAllZadSections": "كل أقسام زاد",
+  "homeSectionsTitle": "أقسام زاد",
   "homeMostUsed": "بتستخدمهم كتير",
   "learnedConfirm": "صح، سجّلها",
   "learnedReject": "لأ، غلط",
@@ -16637,7 +16558,7 @@
       }
     }
   },
-  "irDossierFamily": "• عقل العائلة المشترك: {count} أفراد متصلين ومزامنين لحظياً.",
+  "irDossierFamily": "• عقل العيلة المشترك: {count} أفراد متصلين ومزامنين لحظياً.",
   "@irDossierFamily": {
     "placeholders": {
       "count": {
@@ -16645,7 +16566,7 @@
       }
     }
   },
-  "irDossierLowStock": "• أصناف قاربت على النفاد في المخزون: {count} صنف.",
+  "irDossierLowStock": "• أصناف قاربت على النفاد في المخزن: {count} صنف.",
   "@irDossierLowStock": {
     "placeholders": {
       "count": {
@@ -16680,7 +16601,7 @@
     }
   },
   "irDossierSection1": "1. التنبؤات والتدفق المالي للشهر القادم",
-  "irDossierSection2": "2. كفاءة إدارة المنزل والعائلة",
+  "irDossierSection2": "2. كفاءة إدارة المنزل والعيلة",
   "irDossierShareTitle": "مشاركة تقرير عقل زاد",
   "irDossierShare": "مشاركة التقرير",
   "irDossierClose": "إغلاق التقرير",
@@ -16704,9 +16625,9 @@
   "brToolAddDebt": "تسجيل دين",
   "brToolUpdateDebt": "تعديل دين",
   "brToolDeleteDebt": "حذف دين",
-  "brToolAddInventoryItem": "إضافة صنف للمخزون",
+  "brToolAddInventoryItem": "إضافة صنف للمخزن",
   "brToolUpdateInventoryQty": "تعديل كمية مخزون",
-  "brToolDeleteInventoryItem": "حذف صنف من المخزون",
+  "brToolDeleteInventoryItem": "حذف صنف من المخزن",
   "brToolAddShoppingItem": "إضافة لقايمة المشتريات",
   "brToolCompleteShoppingItem": "شطب من قايمة المشتريات",
   "brToolDeleteShoppingItem": "حذف من قايمة المشتريات",
@@ -16873,9 +16794,9 @@
   "brMapObligations": "الالتزامات",
   "brMapSubscriptions": "الاشتراكات والأقساط",
   "brMapDebts": "الديون",
-  "brMapPantry": "المخزون",
-  "brMapShopping": "قائمة التسوق",
-  "brMapPharmacy": "صيدلية العيلة",
+  "brMapPantry": "المخزن",
+  "brMapShopping": "التسوق",
+  "brMapPharmacy": "الصيدلية",
   "brMapMaintenance": "الصيانة",
   "brPerMonth": "{amount}/شهر",
   "@brPerMonth": {
@@ -16895,14 +16816,13 @@
   },
   "brLegendSolid": "علاقة محسوبة فعليًا",
   "brLegendDashed": "لسه برا الحساب",
-  "brLegendLive": "فيه رؤية حية من زاد الآن",
+  "brLegendLive": "فيه رؤية حية من زاد دلوقتي",
   "brReserved": "محجوز",
   "brAvailable": "متاح",
-  "brNoItemsHere": "لا يوجد عناصر هنا حالياً",
+  "brNoItemsHere": "مفيش حاجة هنا دلوقتي",
   "brOpenScreen": "فتح الشاشة",
   "brVaultSubject": "شبكة زاد — أوبسيديان",
   "brVaultShare": "صدّر شبكة زاد",
-  "brGraphTitle": "شبكة زاد",
   "brExportObsidian": "صدّر لأوبسيديان",
   "brExportFailed": "مقدرتش أجهّز الملفات. جرّب تاني.",
   "brGraphEmptyTitle": "لسه مفيش شبكة",
@@ -16967,7 +16887,7 @@
   "brWhyTitle": "آخر التغييرات",
   "brWhyLine": "تعديلات زاد الآلية على بياناتك — إيه اتغيّر، وإمتى",
   "brWhyEmpty": "مفيش تعديلات آلية مسجلة لسه",
-  "brAgoNow": "الآن",
+  "brAgoNow": "دلوقتي",
   "brAgoMin": "منذ {count} د",
   "@brAgoMin": {
     "placeholders": {
@@ -17034,7 +16954,7 @@
   "brPvDialectYE": "يمني",
   "brPvDialectEG": "مصري",
   "kidsSaveFailed": "ماقدرناش نحفظ دلوقتي — جرّب تاني",
-  "kidsLoadingFamily": "جار تحميل بيانات العائلة...",
+  "kidsLoadingFamily": "جار تحميل بيانات العيلة...",
   "kidsGreeting": "أهلاً يا {name}!",
   "@kidsGreeting": {
     "placeholders": {
@@ -17046,9 +16966,9 @@
   "kidsNiceDay": "يوم حلو وميزانية أحلى",
   "kidsChoresTitle": "مهامي",
   "kidsNoChoresToday": "مفيش مهام دلوقتي — استمتع بيومك!",
-  "kidsFamilyMessagesTitle": "آخر رسائل العائلة",
+  "kidsFamilyMessagesTitle": "آخر رسائل العيلة",
   "kidsOpenChat": "فتح الشات",
-  "kidsNoMessagesYet": "لا توجد رسائل بعد",
+  "kidsNoMessagesYet": "لسه مفيش رسايل",
   "kidsFirstMessageHint": "أول رسالة في شات العيلة هتظهر هنا.",
   "kidsAvailableAllowance": "مصروفك المتاح",
   "kidsSavingsGoal": "هدف التوفير: {amount}",
@@ -17104,7 +17024,7 @@
   "kidsWriteYourName": "اكتب اسمك",
   "kidsChangePhotoAndName": "غيّر صورتك واسمك",
   "kidsYourName": "اسمك",
-  "kidsPinMinDigits": "أدخل 4 أرقام على الأقل",
+  "kidsPinMinDigits": "اكتب 4 أرقام على الأقل",
   "kidsPinWrong": "PIN غلط، حاول تاني",
   "kidsPinMismatch": "الرقمين مش متطابقين، من الأول",
   "kidsExitNeedsParent": "الخروج من وضع الأطفال محتاج PIN من ولي الأمر. اطلب من بابا أو ماما يفتحوه لك.",
@@ -17192,7 +17112,7 @@
   "@balAvailableDays": {"placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}, "n": {"type": "int"}}},
   "balSpentPeriod": "اتصرف الفترة دي",
   "balAskBudget": "قوللي ميزانيتك الشهرية، وأقدر أقولك المتاح ليك كل يوم.",
-  "balThisMonth": "المتاح هذا الشهر",
+  "balThisMonth": "المتاح الشهر ده",
   "balThisCycle": "المتاح في دورة الراتب",
   "balSpent": "المصروف {amount} {currency}",
   "@balSpent": {"placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}}},
@@ -17203,9 +17123,9 @@
   "balOnPace": "ماشي صح مع الميزانية، عدّى {n}٪ من الفترة",
   "@balOnPace": {"placeholders": {"n": {"type": "int"}}},
   "balAhead": "الصرف أسرع من الأيام",
-  "priceSent": "تم تسجيل السعر بنجاح! شكراً على مساهمتك.",
+  "priceSent": "السعر اتسجّل! شكراً على مساهمتك.",
   "priceTitle": "سجّل السعر",
-  "priceIntro": "ساهم في تحديث أسعار السوق الحية. بيانات العائلة تساعد تنبؤات أفضل.",
+  "priceIntro": "ساهم في تحديث أسعار السوق الحية. بيانات العيلة تساعد تنبؤات أفضل.",
   "priceItem": "اسم السلعة",
   "priceItemHint": "مثل: خبز، لبن، بيض",
   "priceErrItem": "اكتب اسم الصنف",
@@ -17364,6 +17284,15 @@
     }
   },
   "remDoseTitle": "موعد الدواء",
+  "remDoseSpeech": "معاد الدوا جه. خده دلوقتي وطمّني عليك.",
+  "remDoseSpeechNamed": "معاد دوا {medicine}",
+  "@remDoseSpeechNamed": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
   "remDoseBody": "حان موعد جرعة {medicine}",
   "@remDoseBody": {
     "placeholders": {
@@ -17482,7 +17411,7 @@
       }
     }
   },
-  "remSeasonBody": "استعد لمصاريف {name} — ابدأ التوفير الآن",
+  "remSeasonBody": "استعد لمصاريف {name}. ابدأ وفّر من دلوقتي",
   "@remSeasonBody": {
     "placeholders": {
       "name": {
@@ -17574,7 +17503,7 @@
   "supScreenEyebrow": "أسئلة عامة — مش وصل لحسابك الشخصي",
   "supInputHint": "اكتب رسالتك هنا...",
   "supPersonBarText": "عندك شكوى أو مشكلة؟ كلّم فريق الدعم",
-  "supTyping": "جاري الكتابة...",
+  "supTyping": "بيكتب...",
   "tgNoApp": "مفيش تطبيق تليجرام أو متصفح على الجهاز",
   "tgLinkTitle": "ربط تليجرام",
   "tgLinkSubtitle": "شوف رصيدك ومعاملاتك من بوت زاد",
@@ -17582,7 +17511,7 @@
   "tgUnlink": "فصل الربط",
   "tgCodeFailed": "معرفناش نولّد كود — جرب تاني",
   "tgNewCode": "كود جديد",
-  "tgCodeCopied": "تم نسخ الكود",
+  "tgCodeCopied": "الكود اتنسخ",
   "tgOpenBot": "افتح البوت واربط تلقائياً",
   "tgManualStart": "مش اشتغل الزرار؟ ابعت للبوت: {command}",
   "tgCodeValid": "الكود صالح ١٠ دقايق بس — دوس عليه عشان تنسخه",
@@ -17597,7 +17526,7 @@
   "tgWithoutLink": "من غير الربط مش هتوصلك التقارير ولا التنبيهات الصوتية برّه التطبيق — تجربة زاد بتبقى ناقصة.",
   "tgBannerTitle": "ربط بوت تليجرام (مهم لاكتمال التجربة)",
   "tgBannerBody": "زاد بيبعتلك التنبيهات والمتابعة من بوت على تليجرام. حمّل تليجرام واربط حسابك علشان توصلك.",
-  "tgStartBot": "تشغيل البوت الآن",
+  "tgStartBot": "شغّل البوت دلوقتي",
   "tgCardBody": "تسجّل مصروف وتسأل زاد ويوصلك التنبيهات — اربط حسابك",
   "plcPharmacy": "صيدلية",
   "plcSupermarket": "سوبرماركت",
@@ -17642,12 +17571,12 @@
   "nbyRelocate": "حدّث مكاني",
   "nbyNoneInRange": "مفيش في نطاق {distance} — كبّر المسافة.",
   "faqBank": "عشان زاد يقرا رسايل البنك: من الرئيسية دوس «فعّل قراءة إشعارات البنك» وامشي على الخطوات. لو المفتاح رمادي أو ظهرت «إعداد مقيَّد»: افتح «معلومات التطبيق» ← ⋮ فوق ← «السماح بالإعدادات المقيدة»، وارجع فعّل الإذن. وعلى شاومي وأوبو خلي البطارية «بدون قيود» عشان مايقفش.",
-  "faqAllowance": "من «العائلة» ← «مصاريف الأبناء» تلاقي كل طفل ورصيده. «حوّل مصروف» بيزوّد رصيده على طول. والطفل يقدر يطلب «مصروف» (بيتضاف لو وافقت) أو «أشتري حاجة» (بيتخصم لو وافقت ورصيده يكفي).",
+  "faqAllowance": "من «العيلة» ← «مصاريف الأبناء» تلاقي كل طفل ورصيده. «حوّل مصروف» بيزوّد رصيده على طول. والطفل يقدر يطلب «مصروف» (بيتضاف لو وافقت) أو «أشتري حاجة» (بيتخصم لو وافقت ورصيده يكفي).",
   "faqReceipt": "صوّر الفاتورة من زرار الكاميرا. زاد بيقرا المبلغ والأصناف وتاريخ الفاتورة، وبيسجلها على يومها. راجع المبلغ والفئة قبل الحفظ، وتقدر تضيف الأصناف للمخزن في نفس الخطوة.",
   "faqCountry": "البلد والعملة بيتحددوا وقت التسجيل. لو محتاج تغيّرهم: «حسابي» ← «الإعدادات» ← السوق. التوقيت ومواعيد التذكير بيمشوا على بلد الحساب.",
   "faqVoice": "دوس على المايك في الشات واتكلم، وزاد بيرد بصوت. لو الرد اتأخر أو ماجاش صوت، اتأكد من النت وجرّب تاني — والرد المكتوب بيفضل ظاهر في الشات.",
-  "faqAppointments": "المواعيد من «مواعيدي» ← «ميعاد جديد»، أو قول لزاد في الشات «فكرني بميعاد الدكتور يوم الخميس الساعة ٥». الأدوية من «صيدلية العائلة»، وتقدر تحدد الدوا لمين في العيلة.",
-  "faqFamily": "من «العائلة» اعمل عيلة جديدة وابعت الكود لأهلك، أو دوس «انضم» واكتب الكود اللي وصلك. المسؤول بس هو اللي يقدر يغيّر الأدوار والمكافآت.",
+  "faqAppointments": "المواعيد من «مواعيدي» ← «ميعاد جديد»، أو قول لزاد في الشات «فكرني بميعاد الدكتور يوم الخميس الساعة ٥». الأدوية من «صيدلية العيلة»، وتقدر تحدد الدوا لمين في العيلة.",
+  "faqFamily": "من «العيلة» اعمل عيلة جديدة وابعت الكود لأهلك، أو دوس «انضم» واكتب الكود اللي وصلك. المسؤول بس هو اللي يقدر يغيّر الأدوار والمكافآت.",
   "faqPassword": "من شاشة الدخول دوس «نسيت كلمة المرور» واكتب إيميلك، هيوصلك لينك تغيّرها منه.",
   "faqDeleteAccount": "حذف الحساب من «حسابي» ← «حذف الحساب». بيتمسح هو وبياناتك نهائياً بعد ١٤ يوم، ولو دخلت قبلها تقدر ترجّعه.",
   "kagBrandXiaomi": "شاومي / ريدمي / بوكو",
@@ -18010,7 +17939,7 @@
       }
     }
   },
-  "localBudgetBody": "صرفت {spent} من أصل {budget} في {category} هذا الشهر.",
+  "localBudgetBody": "صرفت {spent} من {budget} في {category} الشهر ده.",
   "@localBudgetBody": {
     "placeholders": {
       "spent": {
@@ -18032,7 +17961,7 @@
       }
     }
   },
-  "localSubIdleBody": "لم نلاحظ أي نشاط لاشتراك {name} مؤخراً. التوفير المحتمل: {amount} سنوياً عند الإلغاء.",
+  "localSubIdleBody": "ماشفناش أي استخدام لاشتراك {name} من فترة. لو لغيته توفّر {amount} في السنة.",
   "@localSubIdleBody": {
     "placeholders": {
       "name": {
@@ -18051,7 +17980,7 @@
       }
     }
   },
-  "localSubCostlyBody": "هذا الاشتراك يكلفك {amount} سنوياً. هل يستحق الاستمرار؟",
+  "localSubCostlyBody": "الاشتراك ده بيكلفك {amount} في السنة. يستاهل تكمّل فيه؟",
   "@localSubCostlyBody": {
     "placeholders": {
       "amount": {
@@ -18060,7 +17989,7 @@
     }
   },
   "localWelcomeTitle": "أهلاً بك في زاد",
-  "localWelcomeBody": "أضف معاملات أو عناصر للمخزون لنتمكن من تحليل بياناتك وتقديم توصيات ذكية.",
+  "localWelcomeBody": "ضيف معاملات أو حاجات للمخزن عشان زاد يعرف يساعدك.",
   "smartBudgetHead": "تنبيه الميزانية",
   "smartBudgetTitle": "تنبيه الميزانية — {pct}%",
   "@smartBudgetTitle": {
@@ -18103,8 +18032,8 @@
       }
     }
   },
-  "smartLowTitle": "مخزون منخفض",
-  "smartLowBody": "هذه الأصناف نزلت تلقائياً في قائمة التسوق: {items}",
+  "smartLowTitle": "قرب يخلص",
+  "smartLowBody": "الأصناف دي نزلت لوحدها في قايمة التسوق: {items}",
   "@smartLowBody": {
     "placeholders": {
       "items": {
@@ -18120,7 +18049,7 @@
       }
     }
   },
-  "smartCheckBody": "حسب معدل استهلاكك، المفروض {name} قرب يخلص. افتح المخزون وحدّث الكمية عشان أتعلم أكتر",
+  "smartCheckBody": "حسب معدل استهلاكك، المفروض {name} قرب يخلص. افتح المخزن وحدّث الكمية عشان أتعلم أكتر",
   "@smartCheckBody": {
     "placeholders": {
       "name": {
@@ -18161,10 +18090,10 @@
   "flqTasbih": "استمرار في التسبيحة!",
   "flLoadFailed": "مقدرتش أجيب بيانات العيلة. اسحب لتحت نجرب تاني.",
   "flMessageFailed": "الرسالة ماتبعتتش — اتأكد من النت.",
-  "flItemUnclear": "الرجاء تحديد اسم العنصر بوضوح. مثال: 'أضف حليب'",
-  "flItemAdded": "تم إضافة '{name}' إلى قائمة التسوق بنجاح",
-  "flItemError": "عذراً، حدث خطأ أثناء إضافة '{name}'",
-  "flTaskAdded": "تم إضافة مهمة لـ {name}: '{title}'",
+  "flItemUnclear": "اكتب اسم الصنف بوضوح. مثال: «ضيف لبن»",
+  "flItemAdded": "«{name}» اتضاف لقايمة التسوق",
+  "flItemError": "ماقدرتش أضيف «{name}»",
+  "flTaskAdded": "اتضافت مهمة لـ{name}: «{title}»",
   "flAiBusy": "الذكاء الاصطناعي مشغول شوي دلوقتي. جرب تاني بعد لحظات.",
   "flPauseAdminOnly": "وقفة التفكير للمسؤول بس.",
   "flPauseFailed": "مقدرتش أغيّر وقفة التفكير. جرّب تاني.",
@@ -18178,7 +18107,7 @@
   "flDecideNoBalance": "رصيده مايكفيش الطلب ده — حوّله مصروف الأول من «حوّل مصروف»، وبعدين وافق.",
   "flDecideFailed": "مقدرتش أسجّل القرار. جرّب تاني.",
   "flApproved": "تمت الموافقة على طلب: {request}",
-  "flRejected": "تم رفض طلب: {request}",
+  "flRejected": "الطلب اترفض: {request}",
   "flPollClosed": "التصويت اتقفل خلاص.",
   "flVoteFailed": "صوتك ماتسجلش. جرّب تاني.",
   "flPollCloseForbidden": "اللي فتح التصويت أو المسؤول بس يقدر يقفله.",
@@ -18189,7 +18118,7 @@
   "flUndoAdminOnly": "إلغاء إنجاز المهمة للمسؤول بس.",
   "flChoreNotYours": "دي مهمة حد تاني.",
   "flChoreUpdateFailed": "مقدرتش أحدّث المهمة.",
-  "flChorePaid": "عمل رائع! اتضاف {amount} للرصيد.",
+  "flChorePaid": "عمل هايل! اتضاف {amount} للرصيد.",
   "flItemNotAdded": "الصنف ماتضافش. جرّب تاني.",
   "flLimitsAdminOnly": "حدود الصرف يحطها المسؤول بس.",
   "flLimitsNotSaved": "الحدود ماتحفظتش. جرّب تاني.",
@@ -18214,10 +18143,10 @@
       }
     }
   },
-  "proposalBalanceUnchanged": "لن يتغير الرصيد قبل قرارك.",
-  "proposalDecideFailed": "تعذر تنفيذ القرار. حاول مرة أخرى.",
+  "proposalBalanceUnchanged": "الرصيد مش هيتغير قبل قرارك.",
+  "proposalDecideFailed": "القرار مااتنفذش. جرّب تاني.",
   "proposalDeciding": "جارٍ تنفيذ القرار…",
-  "proposalDuplicateQuestion": "توجد عملية أخرى بنفس المبلغ في نفس الوقت تقريبًا. هل هذه نفس المعاملة؟",
+  "proposalDuplicateQuestion": "فيه عملية تانية بنفس المبلغ في نفس الوقت تقريباً. هي نفس المعاملة؟",
   "proposalSameTransaction": "نفس المعاملة",
   "proposalSeparateTransaction": "عملية أخرى",
   "proposalDirectionWrong": "الاتجاه غير صحيح؟",
@@ -18254,12 +18183,12 @@
   "famSavingsGoalTitle": "هدف التوفير",
   "famNoLimit": "بدون حد",
   "famGroceriesTitle": "البقالة المشتركة",
-  "famGroceriesSubtitle": "قائمة المشتريات التي تمت إضافتها من قبل أفراد العائلة أو اقترحها زاد.",
-  "famNoGroceryRequests": "لا توجد طلبات بقالة حالياً.",
+  "famGroceriesSubtitle": "الحاجات اللي أفراد العيلة طلبوها أو زاد اقترحها.",
+  "famNoGroceryRequests": "مفيش طلبات بقالة دلوقتي.",
   "famGroceryHint": "اكتب في الشات \"أضف حليب\" أو دوس + فوق.",
   "famExpensesTitle": "مصاريف الأبناء",
   "famChildrenOverview": "نظرة عامة على أرصدة وطلبات الأبناء",
-  "famNoChildrenYet": "لا يوجد أبناء مسجلين بعد",
+  "famNoChildrenYet": "لسه مفيش أولاد متسجلين",
   "famSetChildHint": "من صفحة الأعضاء خلّي أي فرد \"طفل\".",
   "famThinkPause": "وقفة تفكير ٢٤ ساعة",
   "famThinkPauseHint": "طلب الشرا مايتوافقش عليه قبل يوم من ما اتبعت. الرفض في أي وقت، وطلب المصروف مش متأثر.",
@@ -18315,7 +18244,7 @@
   "famSavingsGoalFamily": "هدف الادخار العائلي",
   "famNoGoalThisMonth": "لسه مفيش هدف ادخار للشهر ده",
   "famSuggestGoal": "اقترح هدف بالذكاء الاصطناعي",
-  "famNoChildrenForStats": "لا يوجد أبناء مضافين لعرض إحصائياتهم.",
+  "famNoChildrenForStats": "مفيش أولاد متضافين عشان نعرض أرقامهم.",
   "famChildBalanceStats": "إحصائيات أرصدة الأبناء",
   "famTotalRewardsPaid": "إجمالي المكافآت المدفوعة",
   "famGoalSummary": "الهدف: {amount} خلال {days} يوم",
@@ -18330,7 +18259,7 @@
     }
   },
   "famApproveGoal": "اعتماد الهدف",
-  "famChatStartHint": "ابدأ المحادثة بإرسال أول رسالة لعائلتك",
+  "famChatStartHint": "ابدأ المحادثة بإرسال أول رسالة لعيلتك",
   "famChatAddChores": "أضف مهام",
   "famChatRequestGroceries": "اطلب بقالة",
   "famChatAskZad": "استشر @Zad",
@@ -18432,8 +18361,6 @@
   "adWeekPlans": "شوف الباقات",
   "adWeekLater": "مش دلوقتي",
   "camSheetTitle": "زاد الذكي بالكاميرا",
-  "camSheetPantry": "مسح مخزون",
-  "camSheetReceipt": "مسح فاتورة",
   "camSheetPrescription": "روشتة",
   "camSheetTimetable": "جدول حصص",
   "camSheetCancel": "إلغاء",
@@ -18520,5 +18447,42 @@
       }
     }
   },
-  "phClockDone": "المواعيد اتبعتت لتطبيق الساعة."
+  "phClockDone": "المواعيد اتبعتت لتطبيق الساعة.",
+  "pushQuietChannelName": "تنبيهات هادية بالليل",
+  "pushQuietChannelDescription": "تنبيهات زاد وقت النوم، من غير صوت",
+  "pushFamilyChatChannelName": "شات العيلة",
+  "pushFamilyChatChannelDescription": "رسايل العيلة",
+  "pushPlaceChannelName": "تذكيرات الأماكن",
+  "pushPlaceChannelDescription": "تنبيه مسموع لما توصل مكان عليه تذكير",
+  "pushSosChannelName": "نداء الطوارئ",
+  "pushSosChannelDescription": "استغاثة من حد في العيلة",
+  "alarmChannelName": "منبهات زاد",
+  "actionPhoto": "صوّر",
+  "actionTalk": "اتكلم",
+  "pantryPhoto": "صوّر المخزن",
+  "homeShopTabShein": "شي إن",
+  "homeShopTabDeals": "عروض جنبك",
+  "homeShopTabPicks": "ترند",
+  "glPickUnitTitle": "جهازك بيكتب أنهي وحدة؟",
+  "glPickUnitBody": "هتلاقيها مكتوبة على شاشة الجهاز جنب الرقم.",
+  "glUnitDiffers": "الجهاز في الصورة بيقرا {unit}، وإنت مختار وحدة تانية. نغيّرها ونكمّل بالرقم؟ لو كاتب حدود للواطي والعالي هتتمسح، وتكتبها تاني بالوحدة الجديدة.",
+  "@glUnitDiffers": {"placeholders": {"unit": {"type": "String"}}},
+  "glUnitSwitch": "غيّرها وكمّل",
+  "glUnitKeep": "لأ، هكتب الرقم",
+  "camBlockedTitle": "الكاميرا مقفولة على زاد",
+  "camBlockedBody": "افتح إذن الكاميرا من إعدادات الموبايل، وارجع صوّر.",
+  "camLostTitle": "الصورة اللي صورتها رجعت",
+  "camLostBody": "الموبايل قفل زاد والكاميرا مفتوحة، بس الصورة ماضاعتش.",
+  "camLostRead": "اقراها",
+  "glPhotoSugar": "صوّر جهاز السكر",
+  "homeRefillTitle": "أدوية لازم تتجاب",
+  "marketSearchHint": "دوّر على بلدك أو عملتك",
+  "stmtUnreadable": "مقدرتش أقرا الملف. ابعت ملف CSV أو PDF أو صورة للكشف.",
+  "stmtTooBig": "الملف أكبر من 10 ميجا. ابعت الكشف شهر شهر أو صوّر الصفحات.",
+  "stmtNothingFound": "ما لقيتش حركات أقدر أقراها في الكشف ده. جرّب صورة أوضح أو ملف PDF من تطبيق البنك.",
+  "stmtOffline": "مقدرتش أوصل للسيرفر. اتأكد من النت وجرّب تاني.",
+  "stmtImported": "اتضاف {added} معاملة، و{skipped} كانت متسجلة قبل كده",
+  "@stmtImported": {"placeholders": {"added": {"type": "int"}, "skipped": {"type": "int"}}},
+  "stmtImportCount": "استيراد {count} معاملة",
+  "@stmtImportCount": {"placeholders": {"count": {"type": "int"}}}
 }

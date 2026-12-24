@@ -1,6 +1,6 @@
-/// Server-read strips for the home and the household: one line each, from
-/// `zad_view_home` / `zad_view_house`. Like the world cards they render
-/// nothing while loading, on failure or when there is nothing to say.
+/// The household's server-read strip: one line from `zad_view_house`. Like the
+/// world cards it renders nothing while loading, on failure or when there is
+/// nothing to say.
 library;
 
 import 'package:flutter/material.dart';
@@ -43,28 +43,6 @@ class _Strip extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// The home's server line: the threat text and the next appointment.
-class HomeViewStrip extends ConsumerWidget {
-  /// Creates the strip.
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final v = ref.watch(homeViewProvider).value;
-    if (v == null) return const SizedBox.shrink();
-    final l = context.l10n;
-    return _Strip(
-      keyName: 'home-view-strip',
-      lines: <({String text, bool alert})>[
-        if (v.threat?.value case final t? when t.isNotEmpty)
-          (text: t, alert: true),
-        if (v.nextAppointment?.title case final t? when t.isNotEmpty)
-          (text: l.wsNextAppointment(t), alert: false),
-      ],
     );
   }
 }

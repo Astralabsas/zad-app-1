@@ -73,46 +73,6 @@ class ZadWorldZado {
   final CompanionState state;
 }
 
-/// A page's add (or scan) button, for [ZadWorldScaffold.headerAction]: at the
-/// top, covering nothing. Only the companion floats (owner, 2026-12-04).
-class ZadHeaderAction extends StatelessWidget {
-  /// [secondary] is the quieter look, for a second button beside the add.
-  const new({
-    required this.tooltip,
-    required this.onPressed,
-    this.icon = const Icon(Icons.add),
-    this.secondary = false,
-    super.key,
-  });
-
-  /// What it does, for a long press and a screen reader.
-  final String tooltip;
-
-  /// The tap.
-  final VoidCallback? onPressed;
-
-  /// Defaults to a plus.
-  final Widget icon;
-
-  /// Light instead of filled.
-  final bool secondary;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return IconButton.filled(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      icon: icon,
-      style: IconButton.styleFrom(
-        minimumSize: const Size(48, 48),
-        backgroundColor: secondary ? scheme.surface : scheme.primary,
-        foregroundColor: secondary ? scheme.primary : scheme.onPrimary,
-      ),
-    );
-  }
-}
-
 /// One world's page.
 class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// Creates a world page. [slivers] are the body, under the scene; the
@@ -202,8 +162,9 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// button that floats over it. The title wraps before it.
   final double headerEndInset;
 
-  /// A button at the end of the title block. It is part of the page, so it
-  /// scrolls with it and covers nothing.
+  /// A small extra at the end of the title block (the attempts chip, support's
+  /// contact buttons). It scrolls away with the title: what the page is for
+  /// goes in [bottomBar] as a `ZadPageActions`.
   final Widget? headerAction;
 
   /// Pull-to-refresh.
@@ -365,31 +326,41 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
       ),
       child: ZadWorldToneScope(
         tone: widget.tone,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: docked ? under : 0),
-          child: Stack(
-            children: <Widget>[
-              // A pushed page has no app bar above it: without this its back
-              // arrow and title drew under the clock and battery (emulator,
-              // 2026-12-03). A tab sits under the shell header already.
-              Positioned.fill(
-                bottom: widget.dockHeight,
-                child: bar == null
-                    ? body
-                    : Column(
-                        children: <Widget>[
-                          Expanded(child: body),
-                          Padding(
-                            padding: EdgeInsets.only(
-                              bottom: MediaQuery.viewInsetsOf(context).bottom,
+        child: Theme(
+          data: widget.tone.isDark
+              ? zadDarkControls(Theme.of(context))
+              : Theme.of(context),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: docked ? under : 0),
+            child: Stack(
+              children: <Widget>[
+                // A pushed page has no app bar above it: without this its back
+                // arrow and title drew under the clock and battery (emulator,
+                // 2026-12-03). A tab sits under the shell header already.
+                Positioned.fill(
+                  bottom: widget.dockHeight,
+                  child: bar == null
+                      ? body
+                      : Column(
+                          children: <Widget>[
+                            Expanded(child: body),
+                            Padding(
+                              padding: EdgeInsets.only(
+                                bottom: MediaQuery.viewInsetsOf(context).bottom,
+                              ),
+                              // The bottom is cleared once, above ([under]).
+                              child: SafeArea(
+                                top: false,
+                                bottom: false,
+                                child: bar,
+                              ),
                             ),
-                            child: SafeArea(top: false, child: bar),
-                          ),
-                        ],
-                      ),
-              ),
-              ?widget.overlay,
-            ],
+                          ],
+                        ),
+                ),
+                ?widget.overlay,
+              ],
+            ),
           ),
         ),
       ),

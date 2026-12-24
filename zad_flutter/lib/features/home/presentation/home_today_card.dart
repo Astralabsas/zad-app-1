@@ -1,7 +1,7 @@
-/// «النهارده في بيتك»: what asks for the customer today, as one card:
-/// what the home is short of, each medicine's next dose, every subscription
-/// by its next renewal (with its amount). Each row opens its own world; with
-/// nothing due the card says so.
+/// «النهارده في بيتك»: everything that asks for the customer, as one card:
+/// what the home is short of, the medicines to buy again, each medicine's next
+/// dose, the next appointment, and the renewals of the coming week (with their
+/// amounts). Each row opens its own world; with nothing due the card says so.
 /// It reads the controllers those worlds read and fetches nothing itself.
 library;
 
@@ -11,7 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -28,6 +27,7 @@ import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -45,6 +45,7 @@ class HomeTodayItem {
     required this.onTap,
     this.photoOf,
     this.urgent = false,
+    this.isDose = false,
     this.amount,
   });
 
@@ -69,17 +70,41 @@ class HomeTodayItem {
   /// Whether it is due now.
   final bool urgent;
 
+  /// Whether it is a dose to take.
+  final bool isDose;
+
   /// The money it takes.
   final String? amount;
 }
 
-/// Today's items: what to buy, each medicine's next dose, the renewals.
+/// How far ahead a renewal is worth a row; the rest are in «التزاماتي».
+const int kRenewalDaysAhead = 7;
+
+/// Today's items: what to buy, medicines to refill, each medicine's next dose,
+/// the next appointment, the renewals.
 List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
   final l10n = context.l10n;
   final now = ref.read(nowProvider)();
   final toBuy = ref.watch(homeNeedsProvider);
   final doseSlots = ref.watch(
     pharmacyControllerProvider.select((v) => v.today),
+  );
+  // Out, running out or past its date, by the pharmacy's own rules.
+  final refills = ref.watch(
+    pharmacyControllerProvider.select(
+      (v) => v.medicines
+          .where(
+            (m) =>
+                !m.isFinishedCourse &&
+                (m.isOutOfStock ||
+                    m.isRunningOut ||
+                    (m.expiryDate?.isBefore(now) ?? false)),
+          )
+          .length,
+    ),
+  );
+  final visit = ref.watch(
+    homeViewProvider.select((v) => v.value?.nextAppointment),
   );
   final subs = ref.watch(subscriptionsControllerProvider);
 
@@ -98,18 +123,12 @@ List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
   }
   doses.sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
 
-  // Every active subscription by its next renewal; rows with no readable
-  // date go last.
-  final renewals =
-      <(Subscription, int?)>[
-        for (final s in subs.active)
-          (s, s.nextRenewalFrom(subs.today)?.difference(subs.today).inDays),
-      ]..sort((a, b) {
-        if (a.$2 == null || b.$2 == null) {
-          return a.$2 == null ? (b.$2 == null ? 0 : 1) : -1;
-        }
-        return a.$2!.compareTo(b.$2!);
-      });
+  final renewals = <(Subscription, int)>[
+    for (final s in subs.active)
+      if (s.nextRenewalFrom(subs.today)?.difference(subs.today).inDays
+          case final days? when days <= kRenewalDaysAhead)
+        (s, days),
+  ]..sort((a, b) => a.$2.compareTo(b.$2));
   final currency = ref.watch(shownCurrencyProvider);
 
   return <HomeTodayItem>[
@@ -123,6 +142,15 @@ List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
         onTap: () =>
             ZadScreens.showHouseholdSection(context, HouseholdSection.shopping),
       ),
+    if (refills > 0)
+      HomeTodayItem(
+        world: ZadWorld.ph,
+        art: ZadIconArt.pill,
+        title: l10n.homeRefillTitle,
+        line: l10n.homeCriticalMeds(refills),
+        onTap: () =>
+            ZadScreens.showHouseholdSection(context, HouseholdSection.pharmacy),
+      ),
     for (final d in doses)
       HomeTodayItem(
         world: ZadWorld.ph,
@@ -135,8 +163,21 @@ List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
                     .format(DateTime(2000, 1, 1, d.time.hour, d.time.minute)),
               ),
         urgent: d.stateAt(now) == DoseState.due,
+        isDose: true,
         onTap: () =>
             ZadScreens.showHouseholdSection(context, HouseholdSection.pharmacy),
+      ),
+    if (visit?.title case final name? when name.isNotEmpty)
+      HomeTodayItem(
+        world: ZadWorld.appt,
+        art: ZadIconArt.calendar,
+        title: name,
+        line: switch (visit?.startsAt) {
+          null => l10n.drawerAppointments,
+          final at =>
+            DateFormat.MMMEd(context.dateLocale).add_jm().format(at.toLocal()),
+        },
+        onTap: () => ZadScreens.showAppointmentsScreen(context),
       ),
     for (final (sub, days) in renewals)
       HomeTodayItem(
@@ -144,12 +185,11 @@ List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
         art: ZadIconArt.repeat,
         title: sub.title,
         line: switch (days) {
-          null => '',
           <= 0 => l10n.homeCareRenewsToday,
           1 => l10n.homeCareRenewsTomorrow,
           final d => l10n.homeCareRenewsInDays(d),
         },
-        urgent: days != null && days <= 1,
+        urgent: days <= 1,
         amount: '${NumberFormat('#,##0.##', 'en').format(sub.amount)} $currency'
             .trim(),
         onTap: () => ZadScreens.showSubscriptionsScreen(context),
@@ -160,13 +200,16 @@ List<HomeTodayItem> homeTodayItems(BuildContext context, WidgetRef ref) {
 /// The one item to lead with, or null on a calm day. With a server card
 /// ([leadKind]) it is that kind's item or none, never another kind's.
 HomeTodayItem? homeNowItem(List<HomeTodayItem> items, {String? leadKind}) {
-  final world = switch (leadKind) {
-    'dose' => ZadWorld.ph,
-    'shortage' => ZadWorld.shop,
-    _ => null,
-  };
   for (final item in items) {
-    if (leadKind == null ? item.urgent : item.world == world) return item;
+    final leads = switch (leadKind) {
+      null => item.urgent,
+      // The dose, not the row about medicines to buy again.
+      'dose' => item.world == ZadWorld.ph && item.isDose,
+      'shortage' => item.world == ZadWorld.shop,
+      'appointment' => item.world == ZadWorld.appt,
+      _ => false,
+    };
+    if (leads) return item;
   }
   return null;
 }
@@ -203,12 +246,31 @@ class HomeTodayCard extends ConsumerWidget {
           ),
           const SizedBox(height: ZadSpacing.sm),
           if (rows.isEmpty)
-            ZadEmptyState(
-              icon: Icons.check_circle_outline_rounded,
-              // Drawn in the shared halo (ZadHeroArt) by the empty state.
-              art: ZadArt.icon(ZadIconArt.sun, size: 64),
-              title: l10n.homeTodayEmpty,
-              message: l10n.homeTodayEmptyHint,
+            // A calm day is one line, not a third of the screen.
+            Row(
+              children: <Widget>[
+                ZadArt.icon(ZadIconArt.sun, size: 40),
+                const SizedBox(width: ZadSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        l10n.homeTodayEmpty,
+                        style: ZadType.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        l10n.homeTodayEmptyHint,
+                        style: ZadType.bodySmall.copyWith(
+                          color: ZadColors.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             )
           else
             for (var i = 0; i < rows.length; i++) ...<Widget>[

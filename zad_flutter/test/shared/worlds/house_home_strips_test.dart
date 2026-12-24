@@ -1,5 +1,5 @@
-// The home and household strips render what zad_view_home / zad_view_house
-// say, and nothing when the RPC fails.
+// The household strip renders what zad_view_house says, and nothing when the
+// RPC fails.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,26 +43,6 @@ Future<void> _pump(
 Map<String, Object?> _n(num v) => <String, Object?>{'value': v, 'source': 's'};
 
 void main() {
-  testWidgets('home strip shows the server threat and next appointment', (
-    t,
-  ) async {
-    await _pump(t, const HomeViewStrip(), (fn, _) async {
-      expect(fn, 'zad_view_home');
-      return <String, Object?>{
-        'ok': true,
-        'numbers': <String, Object?>{'available': _n(10)},
-        'threat': <String, Object?>{'value': 'الفلوس مش هتكفي', 'source': 's'},
-        'next_appointment': <String, Object?>{
-          'title': 'دكتور',
-          'starts_at': '2026-12-01T10:00:00Z',
-        },
-        'available_actions': <Object?>[],
-      };
-    });
-    expect(find.text('الفلوس مش هتكفي'), findsOneWidget);
-    expect(find.textContaining('دكتور'), findsOneWidget);
-  });
-
   testWidgets('house strip shows pantry low stock and numbered expiry', (
     t,
   ) async {
@@ -118,10 +98,10 @@ void main() {
     expect(find.text('2 حاجتين قربت صلاحيتهم الأسبوع ده'), findsOneWidget);
   });
 
-  testWidgets('both strips render nothing when the RPC fails', (t) async {
+  testWidgets('the strip renders nothing when the RPC fails', (t) async {
     await _pump(
       t,
-      const Column(children: <Widget>[HomeViewStrip(), HouseViewStrip()]),
+      const HouseViewStrip(),
       (fn, _) async => throw StateError('down'),
     );
     expect(find.byType(Chip), findsNothing);

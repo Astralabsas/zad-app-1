@@ -144,13 +144,13 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
+                    if (linked != null) ...<Widget>[
+                      const SizedBox(height: 8),
+                      _StatusChip(linked: linked),
+                    ],
                   ],
                 ),
               ),
-              if (linked != null) ...<Widget>[
-                const SizedBox(width: 12),
-                _StatusChip(linked: linked),
-              ],
             ],
           ),
           const SizedBox(height: 12),

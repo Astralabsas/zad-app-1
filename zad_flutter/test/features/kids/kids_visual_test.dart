@@ -380,7 +380,7 @@ void main() {
   ) async {
     await pump(tester, kidsHome(), extra: <Override>[family(_kid)]);
     await tester.scrollUntilVisible(
-      find.text('لا توجد رسائل بعد'),
+      find.text('لسه مفيش رسايل'),
       200,
       scrollable: find.byType(Scrollable).first,
     );

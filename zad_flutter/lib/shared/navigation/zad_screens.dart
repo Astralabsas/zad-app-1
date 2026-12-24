@@ -240,8 +240,18 @@ abstract final class ZadScreens {
   static late Future<ScannedMedicine?> Function(BuildContext context)
   showMedicinePhotoSheet;
 
-  /// «السكر والأنسولين».
-  static late Future<void> Function(BuildContext context) showGlucoseScreen;
+  /// «صوّر الدوا», the one way in from every page: the photo, then the add
+  /// form filled from what it read.
+  static Future<void> photographMedicine(BuildContext context) async {
+    final read = await showMedicinePhotoSheet(context);
+    if (read != null && context.mounted) {
+      await showAddMedicineSheet(context, scanned: read);
+    }
+  }
+
+  /// «السكر والأنسولين»; `photo` opens on the meter's camera.
+  static late Future<void> Function(BuildContext context, {bool photo})
+  showGlucoseScreen;
 
   /// «رادار الصيدليات».
   static late Future<void> Function(BuildContext context) showPharmacyRadar;

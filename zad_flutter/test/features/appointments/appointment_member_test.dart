@@ -25,7 +25,6 @@ import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
-import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -241,7 +240,7 @@ void main() {
     }
 
     Future<void> openDialog(WidgetTester tester) async {
-      await tester.tap(find.byType(ZadHeaderAction));
+      await tester.tap(find.byKey(const ValueKey<String>('page-add')));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
     }

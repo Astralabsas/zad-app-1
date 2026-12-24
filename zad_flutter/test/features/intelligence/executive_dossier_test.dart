@@ -38,8 +38,8 @@ void main() {
   test('the house section, with and without doses', () {
     expect(
       _dossier().householdText(),
-      '• عقل العائلة المشترك: 4 أفراد متصلين ومزامنين لحظياً.\n'
-      '• أصناف قاربت على النفاد في المخزون: 2 صنف.\n'
+      '• عقل العيلة المشترك: 4 أفراد متصلين ومزامنين لحظياً.\n'
+      '• أصناف قاربت على النفاد في المخزن: 2 صنف.\n'
       '• الالتزام الدوائي هذا الأسبوع: 91%.',
     );
     expect(
@@ -77,7 +77,7 @@ void main() {
       find.text('1. التنبؤات والتدفق المالي للشهر القادم'),
       findsOneWidget,
     );
-    expect(find.text('2. كفاءة إدارة المنزل والعائلة'), findsOneWidget);
+    expect(find.text('2. كفاءة إدارة المنزل والعيلة'), findsOneWidget);
     expect(find.text('مشاركة التقرير'), findsOneWidget);
 
     await tester.ensureVisible(find.text('إغلاق التقرير'));

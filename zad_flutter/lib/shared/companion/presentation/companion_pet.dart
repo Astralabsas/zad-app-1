@@ -1629,7 +1629,7 @@ class _Meter extends StatelessWidget {
     final low = value < PetCare.needBelow;
     final bar = low ? ZadColors.terracottaRust : color;
     return Semantics(
-      label: '$label ${(value * 100).round()}٪',
+      label: '$label ${(value * 100).round()}%',
       excludeSemantics: true,
       child: Row(
         children: <Widget>[
@@ -1665,7 +1665,7 @@ class _Meter extends StatelessWidget {
           SizedBox(
             width: 40,
             child: Text(
-              '${(value * 100).round()}٪',
+              '${(value * 100).round()}%',
               textAlign: TextAlign.end,
               style: ZadType.labelMedium.copyWith(
                 color: low ? ZadColors.terracottaRust : ZadColors.slate,

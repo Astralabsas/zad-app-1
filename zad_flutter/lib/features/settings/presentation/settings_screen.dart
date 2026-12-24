@@ -34,7 +34,6 @@ import 'package:zad/shared/home_mode/home_mode.dart';
 import 'package:zad/shared/market/application/account_locale_writer.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
-import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -126,7 +125,7 @@ class SettingsScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.coin,
                         color: color,
-                        title: context.l10n.settingsMonthlyLimitTitle,
+                        title: context.l10n.financesEditBalance,
                         subtitle: limit,
                         onTap: () => showMonthlyLimitSheet(context),
                       ),
@@ -140,9 +139,17 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                         onTap: () => _pickCycleDay(context, ref),
                       ),
+                      const _BankChannelRows(),
+                    ],
+                  ),
+
+                  ZadWorldGroup(
+                    title: l.settingsGroupAccount,
+                    children: <Widget>[
+                      const _LanguageRows(),
                       ZadWorldMenuRow(
                         key: const ValueKey<String>('time-zone-row'),
-                        art: ZadIconArt.calendar,
+                        art: ZadIconArt.alarm,
                         color: color,
                         title: l.settingsTimeZoneTitle,
                         subtitle:
@@ -154,54 +161,56 @@ class SettingsScreen extends ConsumerWidget {
                             l.settingsTimeZoneDefault,
                         onTap: () => _pickTimeZone(context, ref),
                       ),
-                      const _BankChannelRows(),
-                    ],
-                  ),
-
-                  ZadWorldGroup(
-                    title: l.settingsGroupCompanion,
-                    children: <Widget>[
-                      SwitchListTile(
-                        key: const ValueKey<String>('pet-calls'),
-                        secondary: _tile(ZadIconArt.sprout, color),
-                        title: Text(l.settingsPetCallsTitle),
-                        subtitle: Text(l.settingsPetCallsBody),
-                        value: ref.watch(
-                          settingsControllerProvider.select(
-                            (v) => v.settings?.petCallsEnabled ?? true,
-                          ),
-                        ),
-                        onChanged: (on) => unawaited(
+                      _SwitchRow(
+                        key: const ValueKey<String>('home-mode-simple'),
+                        art: ZadIconArt.house,
+                        color: color,
+                        title: l.homeModeSimple,
+                        body: l.homeModeBody,
+                        value: ref.watch(homeModeProvider) == HomeMode.simple,
+                        onChanged: (on) {
                           ref
-                              .read(settingsControllerProvider.notifier)
-                              .setPetCallsEnabled(on: on),
+                              .read(homeModeProvider.notifier)
+                              .set(on ? HomeMode.simple : HomeMode.current);
+                          ref.read(homeModeSuggestedProvider.notifier).done();
+                        },
+                      ),
+                      ListTile(
+                        key: const ValueKey<String>('zad-look'),
+                        leading: _tile(ZadIconArt.palette, color),
+                        title: Text(l.zadLookTitle),
+                      ),
+                      for (final (look, name) in <(ZadLook, String)>[
+                        (ZadLook.calm, l.zadLookCalm),
+                        (ZadLook.luxe, l.zadLookLuxe),
+                        (ZadLook.living, l.zadLookLiving),
+                      ])
+                        ListTile(
+                          key: ValueKey<String>('zad-look-${look.name}'),
+                          title: Text(name),
+                          trailing: ref.watch(zadLookProvider) == look
+                              ? const Icon(Icons.check)
+                              : null,
+                          onTap: () =>
+                              ref.read(zadLookProvider.notifier).set(look),
                         ),
-                      ),
-                      SwitchListTile(
-                        key: const ValueKey<String>('fourth-wall'),
-                        secondary: _tile(ZadIconArt.sprout, color),
-                        title: Text(l.settingsFourthWallTitle),
-                        subtitle: Text(l.settingsFourthWallBody),
-                        value: ref.watch(fourthWallEnabledProvider),
-                        onChanged: (on) => ref
-                            .read(fourthWallEnabledProvider.notifier)
-                            .set(enabled: on),
-                      ),
-                      SwitchListTile(
+                      _SwitchRow(
                         key: const ValueKey<String>('auto-accent'),
-                        secondary: _tile(ZadIconArt.sprout, color),
-                        title: Text(l.settingsAutoAccentTitle),
-                        subtitle: Text(l.settingsAutoAccentBody),
+                        art: ZadIconArt.palette,
+                        color: color,
+                        title: l.settingsAutoAccentTitle,
+                        body: l.settingsAutoAccentBody,
                         value: ref.watch(autoAccentProvider),
                         onChanged: (on) => ref
                             .read(autoAccentProvider.notifier)
                             .set(enabled: on),
                       ),
-                      SwitchListTile(
+                      _SwitchRow(
                         key: const ValueKey<String>('season-look'),
-                        secondary: _tile(ZadIconArt.sprout, color),
-                        title: Text(l.settingsSeasonTitle),
-                        subtitle: Text(l.settingsSeasonBody),
+                        art: ZadIconArt.sun,
+                        color: color,
+                        title: l.settingsSeasonTitle,
+                        body: l.settingsSeasonBody,
                         value: ref.watch(
                           seasonPrefsProvider.select((p) => p.enabled),
                         ),
@@ -244,11 +253,57 @@ class SettingsScreen extends ConsumerWidget {
                               .read(seasonPrefsProvider.notifier)
                               .setCountryOccasions(on: on ?? false),
                         ),
-                      SwitchListTile(
+                    ],
+                  ),
+
+                  ZadWorldGroup(
+                    title: l.settingsGroupCompanion,
+                    children: <Widget>[
+                      _SwitchRow(
+                        key: const ValueKey<String>('pet-calls'),
+                        art: ZadIconArt.sprout,
+                        color: color,
+                        title: l.settingsPetCallsTitle,
+                        body: l.settingsPetCallsBody,
+                        value: ref.watch(
+                          settingsControllerProvider.select(
+                            (v) => v.settings?.petCallsEnabled ?? true,
+                          ),
+                        ),
+                        onChanged: (on) => unawaited(
+                          ref
+                              .read(settingsControllerProvider.notifier)
+                              .setPetCallsEnabled(on: on),
+                        ),
+                      ),
+                      _SwitchRow(
+                        key: const ValueKey<String>('fourth-wall'),
+                        art: ZadIconArt.sprout,
+                        color: color,
+                        title: l.settingsFourthWallTitle,
+                        body: l.settingsFourthWallBody,
+                        value: ref.watch(fourthWallEnabledProvider),
+                        onChanged: (on) => ref
+                            .read(fourthWallEnabledProvider.notifier)
+                            .set(enabled: on),
+                      ),
+                      _SwitchRow(
+                        key: const ValueKey<String>('ui-sounds'),
+                        art: ZadIconArt.mic,
+                        color: color,
+                        title: context.l10n.settingsUiSoundsTitle,
+                        body: context.l10n.settingsUiSoundsSubtitle,
+                        value: ref.watch(uiSoundsProvider),
+                        onChanged: (on) => ref
+                            .read(uiSoundsProvider.notifier)
+                            .setEnabled(on: on),
+                      ),
+                      _SwitchRow(
                         key: const ValueKey<String>('prayer-mode'),
-                        secondary: _tile(ZadIconArt.sprout, color),
-                        title: Text(l.settingsPrayerModeTitle),
-                        subtitle: Text(l.settingsPrayerModeBody),
+                        art: ZadIconArt.mosque,
+                        color: color,
+                        title: l.settingsPrayerModeTitle,
+                        body: l.settingsPrayerModeBody,
                         value: ref.watch(
                           settingsControllerProvider.select(
                             (v) => v.settings?.prayerMode ?? false,
@@ -258,57 +313,6 @@ class SettingsScreen extends ConsumerWidget {
                           ref
                               .read(settingsControllerProvider.notifier)
                               .setPrayerMode(on: on),
-                        ),
-                      ),
-                      SwitchListTile(
-                        key: const ValueKey<String>('food-pattern'),
-                        secondary: _tile(ZadIconArt.pot, color),
-                        title: Text(l.settingsFoodPatternTitle),
-                        subtitle: Text(l.settingsFoodPatternBody),
-                        value: ref.watch(
-                          settingsControllerProvider.select(
-                            (v) => v.settings?.foodPatternEnabled ?? false,
-                          ),
-                        ),
-                        onChanged: (on) => unawaited(
-                          ref
-                              .read(settingsControllerProvider.notifier)
-                              .setFoodPatternEnabled(on: on),
-                        ),
-                      ),
-                      ZadWorldMenuRow(
-                        key: const ValueKey<String>('brain-health'),
-                        art: ZadIconArt.brain,
-                        color: color,
-                        title: l.bhTitle,
-                        subtitle: l.settingsBrainHealthSubtitle,
-                        onTap: () =>
-                            unawaited(ZadScreens.showBrainHealth(context)),
-                      ),
-                      ZadWorldMenuRow(
-                        art: ZadIconArt.brain,
-                        color: color,
-                        title: l.guardEventsTitle,
-                        subtitle: l.settingsGuardEventsSubtitle,
-                        onTap: () =>
-                            unawaited(ZadScreens.showGuardEvents(context)),
-                      ),
-                      ZadWorldMenuRow(
-                        art: ZadIconArt.brain,
-                        color: color,
-                        title: l.notifReadsSwitchesTitle,
-                        subtitle: l.notifReadsPrivacy,
-                        onTap: () => unawaited(
-                          ZadScreens.showNotificationReadsSwitches(context),
-                        ),
-                      ),
-                      ZadWorldMenuRow(
-                        art: ZadIconArt.brain,
-                        color: color,
-                        title: l.notifReadsTodayTitle,
-                        subtitle: l.notifReadsExplain,
-                        onTap: () => unawaited(
-                          ZadScreens.showNotificationReadsToday(context),
                         ),
                       ),
                     ],
@@ -325,28 +329,78 @@ class SettingsScreen extends ConsumerWidget {
                   ZadWorldGroup(
                     title: l.settingsGroupSounds,
                     children: <Widget>[
-                      SwitchListTile(
-                        key: const ValueKey<String>('ui-sounds'),
-                        secondary: _tile(ZadIconArt.mic, color),
-                        title: Text(context.l10n.settingsUiSoundsTitle),
-                        subtitle: Text(context.l10n.settingsUiSoundsSubtitle),
-                        value: ref.watch(uiSoundsProvider),
-                        onChanged: (on) => ref
-                            .read(uiSoundsProvider.notifier)
-                            .setEnabled(on: on),
+                      ZadWorldMenuRow(
+                        art: ZadIconArt.bell,
+                        color: color,
+                        title: l.notifReadsSwitchesTitle,
+                        subtitle: l.notifReadsPrivacy,
+                        onTap: () => unawaited(
+                          ZadScreens.showNotificationReadsSwitches(context),
+                        ),
                       ),
-                      const _LanguageRows(),
+                      ZadWorldMenuRow(
+                        art: ZadIconArt.bell,
+                        color: color,
+                        title: l.notifReadsTodayTitle,
+                        subtitle: l.notifReadsExplain,
+                        onTap: () => unawaited(
+                          ZadScreens.showNotificationReadsToday(context),
+                        ),
+                      ),
+                      _SwitchRow(
+                        key: const ValueKey<String>('food-pattern'),
+                        art: ZadIconArt.pot,
+                        color: color,
+                        title: l.settingsFoodPatternTitle,
+                        body: l.settingsFoodPatternBody,
+                        value: ref.watch(
+                          settingsControllerProvider.select(
+                            (v) => v.settings?.foodPatternEnabled ?? false,
+                          ),
+                        ),
+                        onChanged: (on) => unawaited(
+                          ref
+                              .read(settingsControllerProvider.notifier)
+                              .setFoodPatternEnabled(on: on),
+                        ),
+                      ),
+                      ZadWorldMenuRow(
+                        art: ZadIconArt.brain,
+                        color: color,
+                        title: l.learnedTitle,
+                        subtitle: l.learnedSettingsBody,
+                        onTap: () =>
+                            unawaited(ZadScreens.showWhatILearned(context)),
+                      ),
+                      ZadWorldMenuRow(
+                        key: const ValueKey<String>('brain-health'),
+                        art: ZadIconArt.brain,
+                        color: color,
+                        title: l.bhTitle,
+                        subtitle: l.settingsBrainHealthSubtitle,
+                        onTap: () =>
+                            unawaited(ZadScreens.showBrainHealth(context)),
+                      ),
+                      ZadWorldMenuRow(
+                        art: ZadIconArt.shield,
+                        color: color,
+                        title: l.guardEventsTitle,
+                        subtitle: l.settingsGuardEventsSubtitle,
+                        onTap: () =>
+                            unawaited(ZadScreens.showGuardEvents(context)),
+                      ),
                     ],
                   ),
 
                   ZadWorldGroup(
                     title: l.settingsGroupPrivacy,
                     children: <Widget>[
-                      SwitchListTile(
+                      _SwitchRow(
                         key: const ValueKey<String>('crowd-sharing'),
-                        secondary: _tile(ZadIconArt.shield, color),
-                        title: Text(l.crowdSharingTitle),
-                        subtitle: Text(l.crowdSharingBody),
+                        art: ZadIconArt.shield,
+                        color: color,
+                        title: l.crowdSharingTitle,
+                        body: l.crowdSharingBody,
                         // The server's value, and nothing until it has
                         // answered: a switch that shows "off" before the
                         // truth is known would be a lie in the other direction.
@@ -373,77 +427,12 @@ class SettingsScreen extends ConsumerWidget {
                         onTap: () => unawaited(_adsChoices(context)),
                       ),
                       ZadWorldMenuRow(
-                        art: ZadIconArt.brain,
-                        color: color,
-                        title: l.learnedTitle,
-                        subtitle: l.learnedSettingsBody,
-                        onTap: () =>
-                            unawaited(ZadScreens.showWhatILearned(context)),
-                      ),
-                      ZadWorldMenuRow(
                         art: ZadIconArt.shield,
                         color: color,
                         title: l.settingsTermsTitle,
                         subtitle: l.settingsTermsBody,
                         onTap: () =>
                             unawaited(ZadScreens.showTermsScreen(context)),
-                      ),
-                    ],
-                  ),
-
-                  ZadWorldGroup(
-                    title: l.settingsGroupAccount,
-                    children: <Widget>[
-                      ListTile(
-                        key: const ValueKey<String>('home-mode'),
-                        leading: _tile(ZadIconArt.house, color),
-                        title: Text(l.homeModeTitle),
-                        subtitle: Text(l.homeModeBody),
-                      ),
-                      for (final (mode, name) in <(HomeMode, String)>[
-                        (HomeMode.current, l.homeModeCurrent),
-                        (HomeMode.smart, l.homeModeSmart),
-                        (HomeMode.simple, l.homeModeSimple),
-                      ])
-                        ListTile(
-                          key: ValueKey<String>('home-mode-${mode.name}'),
-                          title: Text(name),
-                          trailing: ref.watch(homeModeProvider) == mode
-                              ? const Icon(Icons.check)
-                              : null,
-                          onTap: () {
-                            ref.read(homeModeProvider.notifier).set(mode);
-                            ref.read(homeModeSuggestedProvider.notifier).done();
-                          },
-                        ),
-                      ListTile(
-                        key: const ValueKey<String>('zad-look'),
-                        leading: _tile(ZadIconArt.house, color),
-                        title: Text(l.zadLookTitle),
-                      ),
-                      for (final (look, name) in <(ZadLook, String)>[
-                        (ZadLook.calm, l.zadLookCalm),
-                        (ZadLook.luxe, l.zadLookLuxe),
-                        (ZadLook.living, l.zadLookLiving),
-                      ])
-                        ListTile(
-                          key: ValueKey<String>('zad-look-${look.name}'),
-                          title: Text(name),
-                          trailing: ref.watch(zadLookProvider) == look
-                              ? const Icon(Icons.check)
-                              : null,
-                          onTap: () =>
-                              ref.read(zadLookProvider.notifier).set(look),
-                        ),
-                      SwitchListTile(
-                        key: const ValueKey<String>('new-nav'),
-                        secondary: _tile(ZadIconArt.house, color),
-                        title: Text(l.settingsNewNavTitle),
-                        subtitle: Text(l.settingsNewNavBody),
-                        value: ref.watch(newNavEnabledProvider),
-                        onChanged: (on) => ref
-                            .read(newNavEnabledProvider.notifier)
-                            .set(enabled: on),
                       ),
                     ],
                   ),
@@ -558,6 +547,56 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+/// A switch with its explanation under it over the full width of the card:
+/// beside the switch the words had a third of a small phone.
+class _SwitchRow extends StatelessWidget {
+  const new({
+    required this.art,
+    required this.color,
+    required this.title,
+    required this.body,
+    required this.value,
+    required this.onChanged,
+    super.key,
+  });
+
+  final ZadIconArt art;
+  final Color color;
+  final String title;
+  final String body;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    // The words flip the switch too, not only the row above them.
+    child: InkWell(
+      onTap: switch (onChanged) {
+        final change? => () => change(!value),
+        null => null,
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SwitchListTile(
+            secondary: SettingsScreen._tile(art, color),
+            title: Text(title),
+            value: value,
+            onChanged: onChanged,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
+            child: Text(
+              body,
+              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 /// اللغة (ZAD_PLAN ٦.١): the phone's, or one picked by name.
 class _LanguageRows extends ConsumerWidget {
   const new();
@@ -566,11 +605,6 @@ class _LanguageRows extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final choice = ref.watch(appLanguageProvider);
-    final incomplete = switch (ref.watch(appLocaleProvider).languageCode) {
-      'en' => l10n.languageEnglishPreview,
-      'tr' => l10n.languageTurkishPreview,
-      _ => null,
-    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -596,14 +630,6 @@ class _LanguageRows extends ConsumerWidget {
               ),
           ],
         ),
-        if (incomplete != null && !kEnglishFollowsPhone)
-          Padding(
-            padding: const EdgeInsets.only(top: ZadSpacing.sm),
-            child: Text(
-              incomplete,
-              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
-            ),
-          ),
       ],
     );
   }

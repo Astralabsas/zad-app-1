@@ -29,6 +29,7 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/prices/application/live_market_controller.dart';
 import 'package:zad/features/prices/application/prices_controller.dart';
+import 'package:zad/features/prices/presentation/live_market_ticker.dart';
 import 'package:zad/features/prices/presentation/prices_world_scene.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market_examples.dart';
@@ -36,6 +37,7 @@ import 'package:zad/shared/market/presentation/market_text.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/prices/domain/prices.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -449,9 +451,12 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
                   : CompanionState.idle,
             ),
             onRefresh: controller.refresh,
-            headerAction: ZadHeaderAction(
-              tooltip: l.pricesReportNew,
-              onPressed: widget.onReportPrice,
+            bottomBar: ZadPageActions(
+              add: (
+                label: l.commonAdd,
+                hint: l.pricesReportNew,
+                onTap: widget.onReportPrice,
+              ),
             ),
             slivers: <Widget>[
               SliverPadding(
@@ -460,6 +465,8 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
                 ),
                 sliver: SliverList.list(
                   children: <Widget>[
+                    // Today's moving prices, from the home page.
+                    const LiveMarketTickerSlot(),
                     _MineCard(value: contributions),
                     const SizedBox(height: ZadSpacing.lg),
                     for (final q in view.queued.where(

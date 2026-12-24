@@ -1,47 +1,43 @@
-/// The art kit as widgets: `ZadArt.product(ZadProductArt.milk, size: 40)`,
-/// `ZadArt.icon(ZadIconArt.pantry, size: 24)`. Every picture the app shows
-/// of a thing is drawn here, in one light (top-left), never an emoji.
+/// The app's pictures as widgets: `ZadArt.product(ZadProductArt.milk,
+/// size: 40)`, `ZadArt.icon(ZadIconArt.pantry, size: 24)`. One set in one
+/// style (assets/icons, built by tool/make_icons.py), so a thing looks the
+/// same on every phone; an emoji would not.
 library;
 
 import 'package:flutter/widgets.dart';
-import 'package:zad/shared/worlds/art/art_data_icons_1.dart';
-import 'package:zad/shared/worlds/art/art_data_icons_2.dart';
-import 'package:zad/shared/worlds/art/art_data_icons_3.dart';
-import 'package:zad/shared/worlds/art/art_data_products.dart';
-import 'package:zad/shared/worlds/art/art_painter.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
-/// The SVG body of an icon.
-String zadIconSvg(ZadIconArt art) =>
-    zadIconSvg1[art] ?? zadIconSvg2[art] ?? zadIconSvg3[art]!;
+ImageProvider _picture(String name) =>
+    ExactAssetImage('assets/icons/$name.webp');
 
-/// A drawing, [size] square. Silent for screen readers unless the caller
+/// A picture, [size] square. Silent for screen readers unless the caller
 /// passes a [semanticLabel].
 class ZadArt extends StatelessWidget {
-  /// A product drawing.
+  /// The picture of a product.
   new product(
     ZadProductArt art, {
     required this.size,
     this.semanticLabel,
-    this.tint,
     super.key,
-  }) : _svg = zadProductSvg[art]!,
-       _id = 'p:${art.name}';
+  }) : _name = 'product_${art.name}';
 
-  /// An icon drawing.
+  /// The picture of a place or a kind of thing.
   new icon(ZadIconArt art, {required this.size, this.semanticLabel, super.key})
-    : _svg = zadIconSvg(art),
-      tint = null,
-      _id = 'i:${art.name}';
+    : _name = art.name;
 
-  /// The generic carton, tinted (the fallback for a product with no drawing).
-  new box({
-    required Color this.tint,
-    required this.size,
-    this.semanticLabel,
-    super.key,
-  }) : _svg = zadProductSvg[ZadProductArt.box]!,
-       _id = 'p:box';
+  /// Decodes every icon now, so none appears late on the first page. Called
+  /// while the app starts; nothing waits for it.
+  static void warmUp() {
+    for (final art in ZadIconArt.values) {
+      final stream = _picture(art.name).resolve(ImageConfiguration.empty);
+      late final ImageStreamListener once;
+      once = ImageStreamListener((image, _) {
+        image.dispose();
+        stream.removeListener(once);
+      }, onError: (_, _) {});
+      stream.addListener(once);
+    }
+  }
 
   /// The side of the square it is drawn in.
   final double size;
@@ -49,24 +45,15 @@ class ZadArt extends StatelessWidget {
   /// What a screen reader says; null keeps the picture out of semantics.
   final String? semanticLabel;
 
-  /// Colour for the `{tint}` token of drawings that have one.
-  final Color? tint;
-
-  final String _svg;
-  final String _id;
+  final String _name;
 
   @override
-  Widget build(BuildContext context) {
-    final paint = CustomPaint(
-      size: Size.square(size),
-      painter: ArtPainter(id: _id, svg: _svg, tint: tint),
-    );
-    final label = semanticLabel;
-    return SizedBox.square(
-      dimension: size,
-      child: label == null
-          ? ExcludeSemantics(child: paint)
-          : Semantics(label: label, image: true, child: paint),
-    );
-  }
+  Widget build(BuildContext context) => Image(
+    image: _picture(_name),
+    width: size,
+    height: size,
+    semanticLabel: semanticLabel,
+    excludeFromSemantics: semanticLabel == null,
+    gaplessPlayback: true,
+  );
 }

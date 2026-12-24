@@ -23,7 +23,7 @@ import 'package:zad/shared/worlds/zad_world.dart';
 /// keeps its meaning).
 enum FamilySection {
   /// المهام.
-  tasks(ZadIconArt.star),
+  tasks(ZadIconArt.tasks),
 
   /// الأعضاء.
   members(ZadIconArt.family),
@@ -35,7 +35,7 @@ enum FamilySection {
   kids(ZadIconArt.school),
 
   /// الأهداف (a parent only).
-  goals(ZadIconArt.seed);
+  goals(ZadIconArt.target);
 
   new(this.art);
 

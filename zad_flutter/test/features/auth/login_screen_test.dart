@@ -118,8 +118,8 @@ void main() {
   Future<void> openSignUp(WidgetTester tester) async {
     await pumpLogin(tester);
     await settle(tester);
-    await tester.ensureVisible(find.text('سجل الآن'));
-    await tester.tap(find.text('سجل الآن'));
+    await tester.ensureVisible(find.text('سجّل دلوقتي'));
+    await tester.tap(find.text('سجّل دلوقتي'));
     await settle(tester);
   }
 
@@ -307,7 +307,7 @@ void main() {
     await tester.tap(find.text('إرسال'));
     await settle(tester);
     expect(gateway.calls, <String>['reset:amir@example.com']);
-    expect(find.text('تم إرسال الرابط بنجاح!'), findsOneWidget);
+    expect(find.text('الرابط اتبعت!'), findsOneWidget);
   });
 
   // ZAD_PLAN ٠.١٠: the dialog used to swallow any failure, so a reset that
@@ -328,7 +328,7 @@ void main() {
     );
     await tester.tap(find.text('إرسال'));
     await settle(tester);
-    expect(find.text('تم إرسال الرابط بنجاح!'), findsNothing);
+    expect(find.text('الرابط اتبعت!'), findsNothing);
     expect(
       find.text('جرّبت مرات كتير في وقت قصير. استنى شوية وحاول تاني.'),
       findsOneWidget,

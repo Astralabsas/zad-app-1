@@ -33,6 +33,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/page_actions.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -421,7 +422,9 @@ class MaintenanceWorld extends StatelessWidget {
           state: overdue > 0 ? CompanionState.idle : CompanionState.happy,
         ),
         onRefresh: onRefresh,
-        headerAction: ZadHeaderAction(tooltip: l.maintAdd, onPressed: onAdd),
+        bottomBar: ZadPageActions(
+          add: (label: l.commonAdd, hint: l.maintAdd, onTap: onAdd),
+        ),
         slivers: <Widget>[
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
@@ -552,10 +555,12 @@ class MaintenanceWorld extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (interval != null)
-                TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-                  onPressed: () => onServiced(item.id),
-                  child: Text(l.maintServicedToday),
+                Flexible(
+                  child: TextButton(
+                    style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
+                    onPressed: () => onServiced(item.id),
+                    child: Text(l.maintServicedToday),
+                  ),
                 ),
               IconButton(
                 tooltip: l.maintDelete,

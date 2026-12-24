@@ -148,10 +148,6 @@ abstract final class ZadSlots {
   /// The battery / auto-start guide (places feature).
   static late SlotBuilder keepAliveGuide;
 
-  // ── prices
-  /// Home's live market ticker.
-  static late SlotBuilder liveMarketTickerSlot;
-
   // ── proposals
   /// Home's waiting bank transactions.
   static late SlotBuilder homeProposalsSection;
@@ -166,9 +162,6 @@ abstract final class ZadSlots {
   proposalCard;
 
   // ── recipes
-  /// Home's شيف زاد section.
-  static late SlotBuilder homeChefSection;
-
   /// البيت's recipes tab.
   static late SlotBuilder recipesView;
 

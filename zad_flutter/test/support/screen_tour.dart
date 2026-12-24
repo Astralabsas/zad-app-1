@@ -15,8 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';
+import 'package:zad/app/shell/four_tab_map.dart';
 import 'package:zad/app/shell/four_tab_shell.dart';
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/components/zad_card.dart';
@@ -24,6 +24,8 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
+import 'package:zad/features/home/presentation/all_sections_screen.dart';
+import 'package:zad/features/home/presentation/home_needs.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
@@ -493,6 +495,8 @@ class ScreenTour {
       overrides: [
         ...tourFamilyOverrides,
         pantryControllerProvider.overrideWith(() => _Kitchen(_pantry)),
+        // A provider on the root cannot see this child's pantry.
+        homeNeedsProvider.overrideWithValue(const <String>['رز']),
         tourChefOverride(harness),
         chefPicksProvider.overrideWithValue(const []),
         adsAllowedProvider.overrideWithValue(false),
@@ -615,6 +619,7 @@ class ScreenTour {
   }) => _visit(name, () => open()!(_shell), pages: pages);
 
   Future<void> _pages() async {
+    await _visit('all_sections', () => showAllSectionsScreen(_shell), pages: 3);
     await screen('notifications', () => ZadScreens.showNotificationCenter);
     await screen('profile', () => ZadScreens.showProfileScreen, pages: 5);
     await screen('settings', () => ZadScreens.showSettingsScreen, pages: 4);
