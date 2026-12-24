@@ -1,7 +1,7 @@
 """المونتاج: كل لقطة وبتبدأ مع أنهي كلمة. بيقرا src/vo.json ويكتب src/cuts.json (للكاميرا) وsrc/edit.json (للفيلم)."""
 import json,os,re
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src');V={l['id']:l for l in json.load(open(R+'/vo.json'))}
-TAIL={'cta':1.3,'father':.15,'family':1.15};GAP=.14
+TAIL={'cta':.25,'outro':1.0,'father':.15,'family':1.15};GAP=.14
 n_=lambda w:re.sub('[^\u0621-\u064A]','',w)
 def T(sc,a):
     if isinstance(a,(int,float)):return a
@@ -19,8 +19,9 @@ E={
 'father':[(0,'f1',S('room',(.5,.5,1.05),(.5,.45,1.2),gain=.3)),(('أحد',1,-.1),'f2',S('room_s',(.5,.45,1.05),(.48,.36,1.3),ease='io',pan=[.03,0]))],
 'reveal':[(0,'r0',S('room_s',(.48,.36,1.3),(.48,.34,1.6),gain=.8)),(('زادو',0,0),'r1',S('room_z',(.5,.52,1.7),(.5,.52,1.35),ease='punch'))],
 'features':[(0,'g1',S('receipt',(.5,.5,1.1),(.5,.48,1.3))),(('وزادو',0,-.05),'g2',S('pantry_z',(.5,.5,1.35),(.5,.5,1.05),pan=[.03,0])),(('أم',0,-.05),'g3',S('mom_z',(.45,.45,1.15),(.55,.47,1.3),pan=[.03,0])),(('نطبخ',0,.42),'g4',S('shakshuka',(.5,.5,1.4),(.5,.5,1.1))),(('وقبل',0,-.05),'g5',S('phone_z',(.46,.46,1.2),(.46,.36,1.9),k=.12,shake=.4))],
-'family':[(0,'m1',S('family_z',(.5,.6,1.3),(.5,.55,1.06),ease='io')),(('وحتى',0,-.05),'m2',S('gran_phone',(.5,.45,1.05),(.5,.4,1.3)))],
-'cta':[(0,'z1',S('dad_happy2',(.5,.45,1.05),(.5,.4,1.25))),(('زاد',0,-.08),None,None)]}
+'family':[(0,'m1',S('family_z',(.5,.56,1.2),(.5,.5,1.02),ease='io',k=.06,open=1)),(('وحتى',0,-.05),'m2',S('gran_phone',(.5,.45,1.05),(.5,.4,1.3)))],
+'cta':[(0,'z1',S('dad_happy2',(.5,.45,1.05),(.5,.4,1.25))),(('زاد',0,-.08),None,None)],
+'outro':[(0,'o1',S('room_z',(.5,.47,1.3),(.5,.42,1.05),ease='out')),(('والحلقة',0,-.05),'n1',S('rice_home',(.5,.7,1.7),(.5,.62,1.35),ease='io')),(('وأم',0,-.05),'n2',S('mom_load',(.6,.45,1.25),(.6,.38,1.7),pan=[.02,0]))]}
 C,D={},{}
 for sc,L in E.items():
     end=V[sc]['dur']+TAIL.get(sc,GAP);t=[T(sc,a) for a,_,_ in L]+[end];assert t==sorted(t),(sc,t)

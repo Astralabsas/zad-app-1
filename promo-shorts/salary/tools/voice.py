@@ -11,7 +11,8 @@ def norm(w):
     for a,b in(('أ','ا'),('إ','ا'),('آ','ا'),('ى','ي'),('ة','ه')):w=w.replace(a,b)
     return ALIAS.get(w,w)
 res=[]
-for L in json.load(open(H+'/salary/lines.json' if os.path.exists(H+'/salary/lines.json') else H+'/lines.json',encoding='utf-8')):
+LN=os.environ.get('LINES','lines.json')  # LINES=outro.json بيضيف على vo.json الموجود
+for L in json.load(open(H+'/'+LN,encoding='utf-8')):
     r,a=wavfile.read(f"{src}/{L['id']}.wav");a=a.astype(float);a/=np.abs(a).max()
     n=int(r*.01);e=np.sqrt(np.convolve(a**2,np.ones(n)/n,'same'));on=np.where(e>.02)[0]
     t0=max(0,on[0]/r-.03);t1=min(len(a)/r,on[-1]/r+.10);out=f"{H}/public/v/{L['id']}.wav"
@@ -33,4 +34,5 @@ for L in json.load(open(H+'/salary/lines.json' if os.path.exists(H+'/salary/line
         if len(cur)==1 and G:G[-1]+=cur
         else:G.append(cur)
     res.append(dict(id=L['id'],dur=round(dur,3),words=words,groups=[dict(s=g[0]['s'],words=g) for g in G]));print(L['id'],round(dur,2),f'{hit}/{len(T)} كلمة متطابقة')
+if LN!='lines.json':res=[x for x in json.load(open(H+'/src/vo.json')) if x['id'] not in {y['id'] for y in res}]+res
 json.dump(res,open(H+'/src/vo.json','w',encoding='utf-8'),ensure_ascii=False);print('المجموع',round(sum(x['dur'] for x in res),1))

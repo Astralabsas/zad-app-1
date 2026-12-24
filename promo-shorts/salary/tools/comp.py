@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image,ImageFilter,ImageDraw,ImageChops
 D=sys.argv[1]+'/';I=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public','i','')
 # الصورة: (الأصل، زادو، مركز س، القدم ص، العرض، لون الإضاءة، ناحية النور)
-P={'pantry_z':('pantry','z_help',.5,.705,.40,(1.0,.93,.82),1),'room_z':('room','z_front',.5,.70,.46,(1.0,.90,.74),-1),'mom_z':('mom_phone','z_chef',.74,.74,.36,(1.0,.95,.86),-1),'family_z':('family','z_front',.63,.935,.36,(1.0,.90,.76),1)}
+P={'pantry_z':('pantry','z_help',.5,.705,.40,(1.0,.93,.82),1),'room_z':('room','z_front',.5,.70,.46,(1.0,.90,.74),-1),'mom_z':('mom_phone','z_chef',.74,.74,.36,(1.0,.95,.86),-1),'family_z':('family','z_front',.64,.92,.40,(1.0,.90,.76),1)}
 def comp(k):
     src,z,cx,fy,w,tint,side=P[k];b=Image.open(D+src+'.png').convert('RGB');b=b.resize((1440,round(1440*b.height/b.width)),3);W,H=b.size
     c=Image.open(I+z+'.png').convert('RGBA');c=c.crop(c.getbbox());n=round(W*w);c=c.resize((n,round(n*c.height/c.width)),3)

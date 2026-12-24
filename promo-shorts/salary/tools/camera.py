@@ -5,13 +5,13 @@ import numpy as np,cv2
 cv2.setNumThreads(1)
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');P=lambda *a:os.path.join(R,'public',*a);FF=sys.argv[1];W,H,FPS=1080,1920,30
 E={'out':lambda q:1-(1-q)**2,'lin':lambda q:q,'io':lambda q:q*q*(3-2*q),'punch':lambda q:1-(1-min(1,q*1.0))**6}
-yy,xx=np.mgrid[0:H,0:W].astype(np.float32);_v=np.sqrt(((xx/W-.5)/.62)**2+((yy/H-.46)/.62)**2);VIG=1-.5*np.clip((_v-.55)/.75,0,1)**1.5;VIG*=1-.72*np.clip((yy/H-.66)/.34,0,1)**1.3;VIG*=np.where(xx%5<1,1.035,1).astype(np.float32);VIG=np.dstack([VIG]*3).astype(np.float32)
+yy,xx=np.mgrid[0:H,0:W].astype(np.float32);_v=np.sqrt(((xx/W-.5)/.62)**2+((yy/H-.46)/.62)**2);VIG=1-.5*np.clip((_v-.55)/.75,0,1)**1.5;VIGO=np.dstack([VIG]*3).astype(np.float32);VIG*=1-.72*np.clip((yy/H-.66)/.34,0,1)**1.3;VIG*=np.where(xx%5<1,1.035,1).astype(np.float32);VIG=np.dstack([VIG]*3).astype(np.float32)
 _g=np.random.default_rng(5);NOI=[np.dstack([cv2.GaussianBlur(_g.normal(0,1,(H,W)).astype(np.float32),(0,0),.8)*11]*3) for _ in range(5)]
 def look(f,c,i):
     if c.get('bw'):
         g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY).astype(np.float32);g=(g-118)*1.22+118;f=np.dstack([g*1.0,g*.99,g*.96])*c['bw']
     else:f=f.astype(np.float32)*c.get('gain',1)
-    f=cv2.add(cv2.multiply(f.astype(np.float32),VIG),NOI[(i//2)%5]);return np.clip(f,0,255).astype(np.uint8).tobytes()
+    f=cv2.add(cv2.multiply(f.astype(np.float32),VIGO if c.get('open') else VIG),NOI[(i//2)%5]);return np.clip(f,0,255).astype(np.uint8).tobytes()
 def enc(o):return subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','-g','15',o],stdin=subprocess.PIPE)
 def still(c,o):
     im=cv2.imread(P('ph',c['src']+'.jpg'));dp=cv2.imread(P('ph',c['src']+'_d.jpg'),0).astype(np.float32)/255;h,w=im.shape[:2]

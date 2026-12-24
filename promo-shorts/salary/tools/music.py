@@ -51,3 +51,8 @@ x=t(.7);save('switch',np.where(x<.02,bp(nz(x),1500,6000),0)*2+np.sin(2*np.pi*100
 T=np.zeros(int(1.8*R))
 for i,s in enumerate((0,4,7,12)):add(T,oud(hz(s)*2,1.4,.3),i*.09,.6)
 save('chime',T,.75)
+# البصمة الصوتية: ٤ نغمات ثابتة في بداية كل حلقة وظهور زادو والختام («زا-دو... بي-ت»)
+T=np.zeros(int(2.4*R))
+for a,s,g in((0,7,.6),(.16,12,.7),(.42,9,.55),(.58,16,.8)):
+    add(T,oud(hz(s)*2,1.5,.3),a,g);x=t(1.6);f=hz(s)*4;add(T,np.sin(2*np.pi*f*x)*np.exp(-4*x)+.3*np.sin(2*np.pi*f*2.76*x)*np.exp(-9*x),a,g*.35)
+add(T,dum(),.58,.7);save('logo',T,.8)
