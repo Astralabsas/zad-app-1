@@ -502,6 +502,14 @@ void main() {
       await settle(2);
     }
 
+    // The Telegram invitation opens by itself, once, while home is scrolled.
+    Future<void> closeInvite() async {
+      if (find.text(l.tgPromptTitle).evaluate().isEmpty) return;
+      final later = find.text(l.commonNotNow);
+      await scrollTo(later);
+      await press(later);
+    }
+
     // Home builds only what is near the screen: walk its list from the top.
     Future<bool> reveal(Finder f) async {
       final list = find.descendant(
@@ -516,6 +524,7 @@ void main() {
           ..jumpTo(0);
         for (var i = 0; i < 40; i++) {
           await settle(2);
+          await closeInvite();
           if (f.evaluate().isNotEmpty || at.pixels >= at.maxScrollExtent) break;
           at.jumpTo(
             min(at.pixels + at.viewportDimension * 0.7, at.maxScrollExtent),
@@ -524,6 +533,7 @@ void main() {
         if (f.evaluate().isEmpty) return false;
       }
       await scrollTo(f);
+      await closeInvite();
       return true;
     }
 
