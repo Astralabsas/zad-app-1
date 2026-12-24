@@ -9,7 +9,7 @@
 // table, sees the app's turns too.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { trimProactive } from "../_shared/conversationLog.ts";
+import { recordConversation, trimProactive } from "../_shared/conversationLog.ts";
 
 export type SharedTurn = { role: "user" | "assistant"; text: string; at?: string };
 
@@ -75,6 +75,16 @@ export async function loadSharedHistory(sb: SupabaseClient, userId: string): Pro
     console.error("loadSharedHistory threw:", e);
     return null;
   }
+}
+
+/** A card confirmed in the app, in the same shape the bot writes a button press. */
+export async function recordAppConfirm(sb: SupabaseClient, userId: string, source: unknown, summary: string): Promise<void> {
+  // The bot records its own presses; writing here too would double them.
+  if (source === "telegram") return;
+  await recordConversation(sb, userId, [
+    { role: "user", text: "[داس على زرار «تأكيد»]" },
+    { role: "assistant", text: summary },
+  ]);
 }
 
 /**

@@ -78,7 +78,7 @@ import { categoryForCharge, dismissalNote, type DismissReason, doseSlotToSnooze,
 import { mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
 import { deliverRestockLink } from "./restockLink.ts";
 import { TRACK_DAYS, CONSOLIDATION_MIN_USER_TURNS, consolidateDay, type DayTurn, type FamilyLine, type KnownNote, SHOPPING_ADD_ACTION, TRAIT_CONFIDENCE, TRAIT_SCOPE } from "./consolidation.ts";
-import { loadSharedHistory, markUnanswered, pickHistory, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
+import { loadSharedHistory, markUnanswered, pickHistory, recordAppConfirm, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
 import { accountsOfPart, runDailyForUsers, trackedRun } from "./dailyBrain.ts";
 import { familyDigestEnabled, runFamilyDigest } from "./familyDigestWiring.ts";
 import { runFamilyMeeting, shouldRunMeeting } from "./familyMeetingWiring.ts";
@@ -3735,6 +3735,7 @@ async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any)
       const scopeB: AuditScope = { source: "confirm", runId: null, eventKey: await confirmEventKey(null, { tool: t, input: i }) };
       return await runTool(sb, userId, t, i, snapB, freshContext(userId), scopeB);
     });
+    await recordAppConfirm(sb, userId, body.source, out.summary);
     return new Response(JSON.stringify({ ok: out.ok, summary: out.summary, results: out.results }), { headers: CORS_HEADERS });
   }
   if (!CONFIRM_REQUIRED_TOOLS.includes(tool)) {
@@ -3757,6 +3758,7 @@ async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any)
   };
   const result = await runTool(sb, userId, tool, input, snap, ctx, scope);
   const rejected = result.startsWith("مرفوض:");
+  await recordAppConfirm(sb, userId, body.source, result);
 
   return new Response(JSON.stringify({
     ok: !rejected,
