@@ -1,6 +1,10 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import { supabaseAgentAskPort } from "./execAgentAsk.ts";
-import { familyHintLines } from "./memoryFixWire.ts";
+import { familyHintLines, openAskTools } from "./memoryFixWire.ts";
+import { CHAT_TOOLS, loadAskFacts } from "./index.ts";
+import { scopeToolsForSpecialist } from "./specialists.ts";
+import { answerAsk, parseAsk } from "./systemAnswers.ts";
+import { parseFastPath } from "./fastPath.ts";
 
 const NOW = Date.parse("2026-12-24T12:00:00Z");
 const ago = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
@@ -73,4 +77,39 @@ Deno.test("settle writes done_at", async () => {
   const q: any = { update: (p: Record<string, unknown>) => (patch = p, q), eq: () => q, select: () => Promise.resolve({ data: [{ id: "x" }] }) };
   await supabaseAgentAskPort({ from: () => q } as never).settle("x", "delivered", "done", {});
   assertEquals(typeof patch.done_at, "string");
+});
+
+const openAsk = { family: { agent_asks: [{ id: "a1" }] } };
+const offered = (snap: { family?: { agent_asks?: unknown[]; requests?: unknown[] } }) =>
+  scopeToolsForSpecialist(CHAT_TOOLS, "general", null, openAskTools(snap), "أيوه").map((t) => t.name);
+
+Deno.test("a bare «أيوه» is offered the answer tool only while something waits for this person", () => {
+  assertEquals(offered(openAsk).includes("answer_member_agent"), true);
+  assertEquals(offered(openAsk).includes("answer_member_request"), false);
+  assertEquals(offered({ family: { requests: [{ id: "r1" }] } }).includes("answer_member_request"), true);
+  for (const name of ["answer_member_agent", "answer_member_request"]) assertEquals(offered({ family: {} }).includes(name), false);
+});
+
+const waiting = (kind: string, to: string, createdH: number) => ({ to_user_id: to, handoff_kind: kind, status: "delivered", created_at: ago(createdH) });
+/** The system layer's reply to [word] after an assistant line that asked nothing (the ask came by push or Telegram). */
+const systemReply = async (word: string, rows: unknown[]) => {
+  const parsed = parseAsk(word);
+  if (!parsed) return null;
+  const sb = fakeSb({ zad_agent_handoffs: rows as never[] });
+  const { facts } = await loadAskFacts(sb, "mum", parsed, [{ role: "assistant", text: "سجلتها." }], NOW);
+  return answerAsk(parsed, facts);
+};
+
+Deno.test("a short yes is not swallowed while an ask or a request waits", async () => {
+  for (const word of ["أيوه", "تمام", "ماشي", "ok", "👍"]) {
+    assertEquals(await systemReply(word, [waiting("agent_ask", "mum", 1)]), null, word);
+    assertEquals(await systemReply(word, [waiting("errand", "mum", 30)]), null, word);
+    assertEquals(parseFastPath(word), null, word);
+  }
+});
+
+Deno.test("with nothing waiting for this person, «تمام» is still answered without the model", async () => {
+  for (const rows of [[], [waiting("agent_ask", "dad", 1)], [waiting("agent_ask", "mum", 25)]]) {
+    assertEquals(await systemReply("تمام", rows), "👍 وأنا موجود لو احتجت حاجة.");
+  }
 });

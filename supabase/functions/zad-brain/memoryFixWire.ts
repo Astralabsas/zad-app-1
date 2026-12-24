@@ -49,6 +49,23 @@ export async function fillAskId(
   return id ? { input: { ...input, handoff_id: id } } : { ask: "مرفوض: مش عارف تقصد سؤال مين — اسأل العميل يقصد سؤال أنهي فرد." };
 }
 
+/** A bare «أيوه» names no tool: while something waits for this person, its answer tool is offered on any message. */
+export function openAskTools(snap: unknown): string[] {
+  const family = (snap as { family?: { agent_asks?: unknown[]; requests?: unknown[] } | null } | null)?.family;
+  return [
+    ...(family?.agent_asks?.length ? ["answer_member_agent"] : []),
+    ...(family?.requests?.length ? ["answer_member_request"] : []),
+  ];
+}
+
+/** An ask (24 h) or a family request is waiting for this person, so «تمام» is an answer, not a sign-off. */
+export async function waitsOnMe(sb: SupabaseClient, userId: string, nowMs = Date.now()): Promise<boolean> {
+  const { data } = await sb.from("zad_agent_handoffs").select("handoff_kind,created_at")
+    .eq("to_user_id", userId).eq("status", "delivered").in("handoff_kind", ["agent_ask", "errand"]).order("created_at", { ascending: false }).limit(10);
+  return ((data ?? []) as Array<{ handoff_kind: string; created_at: string }>)
+    .some((r) => r.handoff_kind === "errand" || nowMs - Date.parse(r.created_at) <= 24 * 3_600_000);
+}
+
 /** Snapshot lines for the family block: asks the user sent and still waits on, plus at most one share offer. */
 export async function familyHintLines(
   sb: SupabaseClient, userId: string, names: Map<string, string>, canShare: boolean, nowMs = Date.now(),
