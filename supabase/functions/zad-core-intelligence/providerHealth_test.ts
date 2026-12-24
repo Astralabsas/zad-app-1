@@ -105,3 +105,17 @@ Deno.test("a Groq/Gemini key under a name no pool reads is reported, the read on
     ["GEMINI_API_KEY_2", "GROK_API_KEY_1", "GROQ_API_KEY_31", "GROQ_KEY_3", "XAI_API_KEY"],
   );
 });
+
+Deno.test("the Google Places probe asks for the free IDs-only field and nothing billed", async () => {
+  const calls: Array<{ url: string; mask?: string }> = [];
+  const fakeFetch = ((url: string, init?: RequestInit) => {
+    if (String(url).includes("places.googleapis")) {
+      calls.push({ url: String(url), mask: (init?.headers as Record<string, string>)["X-Goog-FieldMask"] });
+    }
+    return Promise.resolve(new Response("{}", { status: 200 }));
+  }) as typeof fetch;
+  const env: Record<string, string> = { GOOGLE_PLACES_API_KEY: "maps-secret" };
+  const report = await providerHealth((n) => env[n], Object.keys(env), fakeFetch);
+  assertEquals(calls, [{ url: "https://places.googleapis.com/v1/places:searchText", mask: "places.id" }]);
+  assertEquals((report.google_places as { ok: boolean }).ok, true);
+});
