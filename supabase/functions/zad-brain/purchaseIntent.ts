@@ -115,9 +115,10 @@ export async function notePurchaseIntent(sb: SupabaseClient, userId: string, mes
     const { error } = await sb.rpc("zad_purchase_intent_note", {
       p_user: userId, p_item: item, p_key: itemKey(item), p_days: said ? INTENT_DAYS : SEARCH_INTENT_DAYS,
     });
-    if (error) console.warn("[purchase_intent] note failed:", error.message);
+    if (error) throw new Error(error.message);
   } catch (e) {
     console.warn("[purchase_intent] note failed:", (e as Error)?.message);
+    return null;
   }
   return item;
 }
