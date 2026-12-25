@@ -54,6 +54,7 @@ class PushAlert {
     this.sourceUrl,
     this.appointmentId,
     this.channelId,
+    this.moment,
   });
 
   /// Reads a message: the notification block when there is one, the data
@@ -91,6 +92,7 @@ class PushAlert {
       channelId:
           _nonEmpty(data['channel'] as String?) ??
           (data['moment'] == 'place_reminder' ? kPlaceChannelId : null),
+      moment: _nonEmpty(data['moment'] as String?),
       appointmentId:
           data['kind'] == kAppointmentCheckKind && appointment.isNotEmpty
           ? appointment
@@ -139,6 +141,16 @@ class PushAlert {
 
   /// The Android channel the server named (`data.channel`), or null.
   final String? channelId;
+
+  /// The server's name for why it speaks (`data.moment`), or null.
+  final String? moment;
+
+  /// Which of Zad's recorded channels may say it with the app closed.
+  String? get voiceMoment => switch (moment) {
+    'appointment_soon' => 'appointment',
+    'shortage' => 'shortage',
+    _ => null,
+  };
 
   /// Worth showing at all.
   bool get isShowable => title.isNotEmpty || body.isNotEmpty;

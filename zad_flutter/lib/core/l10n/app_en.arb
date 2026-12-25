@@ -5985,7 +5985,7 @@
   "psStatusOn": "{label}: working ✓",
   "psStatusOff": "{label}: not working",
   "psVoiceTitle": "Spoken notifications and doses",
-  "psVoiceDesc": "Zad says medicine and appointment reminders aloud while the app is open. On Android the phone's own voice also says a dose is due with the app closed, outside your sleep hours.",
+  "psVoiceDesc": "Zad says medicine, prayer, shortages and appointments aloud, even with the app closed. Medicine and prayer stay quiet in your sleep hours.",
   "psSayMedicineTitle": "Say the medicine's name",
   "psSayMedicineDesc": "At dose time the phone says the name aloud. Off, it only says that it is medicine time.",
   "psLowStockTitle": "Low stock alerts",
@@ -6776,7 +6776,7 @@
   "settingsPrayerModeBody": "Prayer times, azkar and tasbih. Turn it off any time.",
   "prayerSalahPreBody": "In 10 minutes",
   "prayerLevelFullTitle": "Sound at prayer time",
-  "prayerLevelFullHint": "Without it the prayer alert appears silently. Turn it on for a sound at prayer time, plus a quiet notice 10 minutes before (Fajr stays quiet)",
+  "prayerLevelFullHint": "Without it the prayer alert appears silently, unless spoken alerts are on: then Zad says it at prayer time. Turn it on for a sound at prayer time, plus a quiet notice 10 minutes before (Fajr stays quiet)",
   "councilTitle": "Family council",
   "councilNote": "Everyone says what they think and the decision comes from all of us. Nobody sees who voted what.",
   "councilOpen": "Open a council",
@@ -8132,7 +8132,7 @@
     }
   },
   "remDoseTitle": "Medicine time",
-  "remDoseSpeech": "It's time for your medicine. Take it now, and take care.",
+  "remDoseSpeech": "It's time for your medicine. Take care.",
   "remDoseSpeechNamed": "Time for {medicine}",
   "remDoseBody": "Time for your {medicine} dose",
   "@remDoseBody": {
@@ -9294,5 +9294,19 @@
   "stmtNothingFound": "I found no transactions I can read in this statement. Try a clearer photo, or a PDF from your bank's app.",
   "stmtOffline": "I could not reach the server. Check your connection and try again.",
   "stmtImported": "Added {added} transactions, {skipped} were already recorded",
-  "stmtImportCount": "Import {count} transactions"
+  "stmtImportCount": "Import {count} transactions",
+  "voiceChannelPrayer": "Zad's voice: prayer",
+  "voiceChannelShortage": "Zad's voice: running out",
+  "voiceChannelAppointment": "Zad's voice: appointments",
+  "alarmNoticeZadRings": "Zad will ring at {time}. Tap to put it in the phone clock too.",
+  "@alarmNoticeZadRings": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "psSoundZad": "Zad tone",
+  "psSoundUseZad": "Use Zad tone",
+  "alarmTestMuted": "Your phone's alarm volume is at zero, so you will hear nothing. Turn it up with the volume buttons or in settings."
 }

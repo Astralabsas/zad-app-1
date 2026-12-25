@@ -13309,7 +13309,7 @@ class ZadL10nAr extends ZadL10n {
   String get psVoiceTitle => 'النطق الصوتي للإشعارات والجرعات';
 
   @override
-  String get psVoiceDesc => 'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح. وعلى أندرويد، صوت الموبايل بيقول معاد الدوا حتى لو التطبيق مقفول، برّه ساعات نومك.';
+  String get psVoiceDesc => 'زاد بيقول بصوته معاد الدوا والصلاة والنواقص والمواعيد حتى والتطبيق مقفول، ومابيتكلمش على الدوا والصلاة في ساعات نومك.';
 
   @override
   String get psSayMedicineTitle => 'انطق اسم الدوا';
@@ -15262,7 +15262,7 @@ class ZadL10nAr extends ZadL10n {
   String get prayerLevelFullTitle => 'صوت وقت الصلاة';
 
   @override
-  String get prayerLevelFullHint => 'من غيره تنبيه الصلاة بيظهر صامت. شغّله عشان تسمع صوت عند الوقت، وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)';
+  String get prayerLevelFullHint => 'من غيره تنبيه الصلاة بيظهر ساكت، إلا لو النطق الصوتي شغال فزاد بيقولها في وقتها. شغّله عشان صوت وقت الصلاة وتنبيه هادي قبلها بـ١٠ دقايق (الفجر بيفضل هادي)';
 
   @override
   String get councilTitle => 'مجلس العيلة';
@@ -19043,7 +19043,7 @@ class ZadL10nAr extends ZadL10n {
   String get remDoseTitle => 'موعد الدواء';
 
   @override
-  String get remDoseSpeech => 'معاد الدوا جه. خده دلوقتي وطمّني عليك.';
+  String get remDoseSpeech => 'معاد الدوا جه دلوقتي. بالشفا إن شاء الله.';
 
   @override
   String remDoseSpeechNamed(String medicine) {
@@ -21081,6 +21081,29 @@ class ZadL10nAr extends ZadL10n {
   String stmtImportCount(int count) {
     return 'استيراد $count معاملة';
   }
+
+  @override
+  String get voiceChannelPrayer => 'صوت زاد للصلاة';
+
+  @override
+  String get voiceChannelShortage => 'صوت زاد للنواقص';
+
+  @override
+  String get voiceChannelAppointment => 'صوت زاد للمواعيد';
+
+  @override
+  String alarmNoticeZadRings(String time) {
+    return 'زاد هيرنّ الساعة $time. دوس عشان يتظبط في ساعة التليفون كمان.';
+  }
+
+  @override
+  String get psSoundZad => 'نغمة زاد';
+
+  @override
+  String get psSoundUseZad => 'رجّع نغمة زاد';
+
+  @override
+  String get alarmTestMuted => 'صوت المنبّه في تليفونك على صفر، فمش هتسمع حاجة. علّيه من أزرار الصوت أو الإعدادات.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -27730,6 +27753,9 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get psVoiceDesc => 'زاد يقول بصوته وقت الدواء والصلاة والنواقص والمواعيد حتى والتطبيق مقفل، وما يتكلم عن الدواء والصلاة في ساعات نومك.';
+
+  @override
   String get psLowStockTitle => 'تنبيهات نقص المخزون';
 
   @override
@@ -28417,7 +28443,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get prayerLevelFullTitle => 'صوت وقت الصلاة';
 
   @override
-  String get prayerLevelFullHint => 'بدونه تنبيه الصلاة يظهر صامت. شغّله عشان تسمع صوت عند الوقت، وتنبيه هادي قبله بـ١٠ دقايق (الفجر يبقى هادي)';
+  String get prayerLevelFullHint => 'بدونه تنبيه الصلاة يطلع ساكت، إلا لو النطق الصوتي شغال فزاد يقولها في وقتها. شغّله عشان صوت وقت الصلاة وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يبقى هادي)';
 
   @override
   String get councilTitle => 'مجلس الأسرة';
@@ -29918,7 +29944,7 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
-  String get remDoseSpeech => 'حان وقت الدواء. خذه الحين وطمّني عليك.';
+  String get remDoseSpeech => 'حان وقت الدواء. بالشفاء إن شاء الله.';
 
   @override
   String remDoseSpeechNamed(String medicine) {
@@ -30899,4 +30925,27 @@ class ZadL10nArSa extends ZadL10nAr {
   String stmtImported(int added, int skipped) {
     return 'انضافت $added معاملة، و$skipped كانت مسجلة من قبل';
   }
+
+  @override
+  String get voiceChannelPrayer => 'صوت زاد للصلاة';
+
+  @override
+  String get voiceChannelShortage => 'صوت زاد للنواقص';
+
+  @override
+  String get voiceChannelAppointment => 'صوت زاد للمواعيد';
+
+  @override
+  String alarmNoticeZadRings(String time) {
+    return 'زاد بيرنّ الساعة $time. اضغط عشان ينضبط في ساعة الجوال بعد.';
+  }
+
+  @override
+  String get psSoundZad => 'نغمة زاد';
+
+  @override
+  String get psSoundUseZad => 'رجّع نغمة زاد';
+
+  @override
+  String get alarmTestMuted => 'صوت المنبّه في جوالك على صفر، فما راح تسمع شي. ارفعه من أزرار الصوت أو الإعدادات.';
 }

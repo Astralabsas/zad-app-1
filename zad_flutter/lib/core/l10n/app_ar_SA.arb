@@ -1,6 +1,6 @@
 {
   "errandHeadroomOver": "المبلغ هذا أكثر من المتاح بـ{over} {currency}",
-  "remDoseSpeech": "حان وقت الدواء. خذه الحين وطمّني عليك.",
+  "remDoseSpeech": "حان وقت الدواء. بالشفاء إن شاء الله.",
   "remDoseSpeechNamed": "وقت دوا {medicine}",
   "@@locale": "ar_SA",
   "purchaseOtherAccount": "فيه عملية شراء من Google Play تمت من حساب زاد ثاني. ادخل بالحساب اللي دفعت منه عشان تتفعّل.",
@@ -2295,7 +2295,7 @@
   "settingsPrayerModeBody": "مواقيت الصلاة والأذكار والتسبيح. تقدر تقفله في أي وقت.",
   "prayerSalahPreBody": "بعد ١٠ دقايق",
   "prayerLevelFullTitle": "صوت وقت الصلاة",
-  "prayerLevelFullHint": "بدونه تنبيه الصلاة يظهر صامت. شغّله عشان تسمع صوت عند الوقت، وتنبيه هادي قبله بـ١٠ دقايق (الفجر يبقى هادي)",
+  "prayerLevelFullHint": "بدونه تنبيه الصلاة يطلع ساكت، إلا لو النطق الصوتي شغال فزاد يقولها في وقتها. شغّله عشان صوت وقت الصلاة وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يبقى هادي)",
   "councilTitle": "مجلس الأسرة",
   "councilNote": "كل واحد يقول رأيه والقرار يخرج من الجميع. لا أحد يرى صوت الآخر.",
   "councilOpen": "افتح مجلساً",
@@ -3139,5 +3139,20 @@
   "settingsGroupSounds": "اللي يقراه زاد ويعرفه",
   "brainCardLogTitle": "اللي سواه زاد لك",
   "stmtNothingFound": "ما لقيت حركات أقدر أقراها في هذا الكشف. جرّب صورة أوضح أو ملف PDF من تطبيق البنك.",
-  "stmtImported": "انضافت {added} معاملة، و{skipped} كانت مسجلة من قبل"
+  "stmtImported": "انضافت {added} معاملة، و{skipped} كانت مسجلة من قبل",
+  "voiceChannelPrayer": "صوت زاد للصلاة",
+  "voiceChannelShortage": "صوت زاد للنواقص",
+  "voiceChannelAppointment": "صوت زاد للمواعيد",
+  "alarmNoticeZadRings": "زاد بيرنّ الساعة {time}. اضغط عشان ينضبط في ساعة الجوال بعد.",
+  "@alarmNoticeZadRings": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "psSoundZad": "نغمة زاد",
+  "psSoundUseZad": "رجّع نغمة زاد",
+  "alarmTestMuted": "صوت المنبّه في جوالك على صفر، فما راح تسمع شي. ارفعه من أزرار الصوت أو الإعدادات.",
+  "psVoiceDesc": "زاد يقول بصوته وقت الدواء والصلاة والنواقص والمواعيد حتى والتطبيق مقفل، وما يتكلم عن الدواء والصلاة في ساعات نومك."
 }
