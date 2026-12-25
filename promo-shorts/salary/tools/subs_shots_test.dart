@@ -1,0 +1,171 @@
+// Promo camera: the real subscriptions screen in Saudi Arabic, 360x800 at 3x.
+// flutter test test/visual/subs_shots_test.dart --run-skipped --dart-define=ZAD_SA=true
+@Tags(['screens-png'])
+library;
+
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:zad/app/wiring/screens_wiring.dart';
+import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
+import 'package:zad/features/subscriptions/presentation/subscriptions_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family/data/family_repository.dart';
+import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
+import 'package:zad/shared/subscriptions/domain/subscription.dart';
+
+import '../support/fonts.dart';
+import '../support/quiet_household.dart';
+import '../support/shell_harness.dart';
+
+const Family _family = Family(
+  id: 'f1',
+  inviteCode: 'ZAD-1A2B3C4D5E',
+  members: <FamilyMember>[
+    FamilyMember(id: 'm1', userId: 'user-1', role: FamilyRole.admin, alias: 'أبو فهد'),
+    FamilyMember(id: 'm2', userId: 'um', role: FamilyRole.admin, alias: 'أم فهد'),
+    FamilyMember(id: 'm3', userId: 'fahd', role: FamilyRole.child, alias: 'فهد'),
+  ],
+);
+
+class _Family extends FamilyController {
+  @override
+  FamilyView build() =>
+      const FamilyView(status: InFamily(_family), userId: 'user-1');
+  @override
+  Future<void> refresh() async {}
+}
+
+Subscription _sub(String id, String title, double amount, int day, [bool on = true]) => Subscription(
+  id: id, userId: 'user-1', title: title, amount: amount, renewalDate: '2027-01-${day.toString().padLeft(2, '0')}',
+  billingCycle: 'MONTHLY', category: 'اشتراك', isActive: on);
+
+class _Subs extends SubscriptionsController {
+  @override
+  SubscriptionsView build() => SubscriptionsView(today: DateTime.utc(2027, 1, 5), items: <Subscription>[
+    _sub('s1', 'بث المباريات', 29, 7),
+    _sub('s2', 'تخزين الصور', 12, 14),
+    _sub('s3', 'نادي أبو فهد', 150, 20),
+    _sub('s4', 'لعبة فهد', 20, 26),
+  ]);
+  @override
+  Future<void> refresh({bool force = false}) async {}
+  void stop() => state = SubscriptionsView(today: state.today, items: <Subscription>[
+    ...state.items.skip(1),
+  ]);
+}
+
+void main() {
+  final harness = ShellHarness();
+  final out = Platform.environment['SHOTS_OUT'] ?? 'test/visual/out';
+
+  setUpAll(() async {
+    tz_data.initializeTimeZones();
+    await initializeDateFormatting('ar');
+    await harness.open();
+  });
+
+  testWidgets('promo shots', (tester) async {
+    await loadZadFonts();
+    debugDisableShadows = false;
+    wireScreens();
+    wireSlots();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('com.llfbandit.record/messages'),
+          (call) async => null,
+        );
+    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = const Size(1080, 2400);
+    addTearDown(tester.view.reset);
+
+    final q = quietHouseholdOverrides;
+    final container = harness.container(
+      'user-1',
+      household: [
+        q[1], q[3], ...q.sublist(5),
+        subscriptionsControllerProvider.overrideWith(_Subs.new),
+        familyControllerProvider.overrideWith(_Family.new),
+        adsAllowedProvider.overrideWithValue(false),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    Widget app() => UncontrolledProviderScope(
+      container: container,
+      child: RepaintBoundary(
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ZadTheme.light(),
+          locale: const Locale('ar', 'SA'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          // A still phone: scene loops at rest.
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: const SubscriptionsScreen(),
+        ),
+      ),
+    );
+
+    Future<void> settle() async {
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+    }
+
+    void boxes(String shot) {
+      for (final e in find.byType(Text).evaluate()) {
+        final t = (e.widget as Text).data ?? '';
+        if (!RegExp('بث|29|182|211|الشهر|يوم|إجمالي').hasMatch(t)) continue;
+        final b = e.renderObject! as RenderBox;
+        final r = b.localToGlobal(Offset.zero) & b.size;
+        debugPrint('BOX $shot "$t" ${(r.left * 3).round()},${(r.top * 3).round()},${(r.right * 3).round()},${(r.bottom * 3).round()}');
+      }
+    }
+
+    Future<void> shot(String name) async {
+      await settle();
+      expect(tester.takeException(), isNull);
+      boxes(name);
+      await tester.runAsync(() async {
+        final boundary = tester.renderObject<RenderRepaintBoundary>(
+          find.byType(RepaintBoundary).first,
+        );
+        final image = await boundary.toImage(pixelRatio: 3);
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        debugPrint('SIZE $name ${image.width}x${image.height}');
+        File('$out/$name.png')
+          ..createSync(recursive: true)
+          ..writeAsBytesSync(data!.buffer.asUint8List());
+      });
+    }
+
+    await tester.pumpWidget(app());
+    await shot('subs_top');
+    await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -330));
+    await shot('subs_list');
+    await tester.drag(find.byType(CustomScrollView).first, const Offset(0, 900));
+    await shot('subs_top');
+    await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -330));
+    await settle();
+    (container.read(subscriptionsControllerProvider.notifier) as _Subs).stop();
+    await shot('subs_after');
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+    debugDisableShadows = true;
+  });
+}

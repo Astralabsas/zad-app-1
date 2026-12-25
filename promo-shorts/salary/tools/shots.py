@@ -72,6 +72,7 @@ S.update({
 'e3_mirror':f"{DAD} stands in a dark hallway in front of a large ornate gold-framed mirror and points a finger at his own reflection; the reflection points back at him with the same shocked face. Seen over his shoulder, the reflected face is sharp."+N,
 'e3_coffee':f"Medium shot in an elegant Arabic majlis in the evening: {GRAN} sits on the right holding a small white coffee finjan and laughing happily; {DAD} sits beside her on the left, smiling and pouring from a shiny golden dallah coffee pot. Warm golden lantern light, rich and cosy.",
 'e3_next':f"{DAD} sits at a dark wooden desk with exactly two identical blank red envelopes in front of him, one in each hand, looking from one to the other with a worried face, a single brass lamp above."+N,
+'e3_family':f"Wide shot at night in an elegant dark living room lit by one golden lamp: {DAD}, {MOM}, {GRAN}, {FAHD} and {LULU} sit close together on one sofa, all smiling and looking at the same tablet that glows warmly on the father's lap."+N,
 'e3_phone':"Close-up at night: a hand of a man in a white thobe sleeve holds a modern smartphone upright facing the camera, the entire phone screen is a flat solid pure bright green rectangle with nothing on it. Dark elegant living room with golden bokeh behind."+N,
 })
 json.dump({k:{'p':v+F} for k,v in S.items()},open(sys.argv[1],'w'),ensure_ascii=False,indent=1);print(len(S))

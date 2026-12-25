@@ -37,10 +37,19 @@ def clip(c,o):
     for i in range(n):
         q=i/max(1,n-1);x=int((x0+(x1-x0)*q)*w-W/2);x=max(0,min(w-W,x));p.stdin.write(look(fr[min(i,m-1),y:y+H,x:x+W],c,i))
     p.stdin.close();p.wait()
+def live(c,o):
+    """لقطة شخصيات بتتحرك (public/mv/<mv>.mp4): بتتمدد على مدة المشهد، ٣٠ صورة في الثانية، مع زووم خفيف"""
+    f=P('mv',c['mv']+'.mp4');n=max(2,round(c['dur']*FPS));cap=cv2.VideoCapture(f);L=(cap.get(7)-1)/cap.get(5)-c.get('at',0);sp=min(c.get('speed',1),L/c['dur'])
+    raw=subprocess.run([FF,'-v','error','-ss',str(c.get('at',0)),'-i',f,'-vf',f"setpts=PTS/{sp},minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir,scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},unsharp=5:5:.7",'-f','rawvideo','-pix_fmt','bgr24','-'],capture_output=True).stdout
+    fr=np.frombuffer(raw,np.uint8);m=len(fr)//(W*H*3);fr=fr[:m*W*H*3].reshape(m,H,W,3);a,b=c.get('from',[.5,.5,1.02]),c.get('to',[.5,.5,1.1]);ez=E[c.get('ease','io')];p=enc(o)
+    for i in range(n):
+        q=ez(i/(n-1));z=a[2]+(b[2]-a[2])*q;x=(a[0]+(b[0]-a[0])*q)*W;y=(a[1]+(b[1]-a[1])*q)*H;x=min(max(x,W/2/z),W-W/2/z);y=min(max(y,H/2/z),H-H/2/z)
+        p.stdin.write(look(cv2.warpAffine(fr[min(i,m-1)],np.float32([[z,0,W/2-x*z],[0,z,H/2-y*z]]),(W,H),flags=cv2.INTER_LINEAR),c,i))
+    p.stdin.close();p.wait()
 def job(a):
-    k,c=a;o=P('c',k+'.mp4');sig=hashlib.md5(('v2'+json.dumps(c,sort_keys=True)+(str(os.path.getmtime(P('ph',c['src']+'.jpg'))) if 'src' in c else '')).encode()).hexdigest();S=o+'.sig'
+    k,c=a;o=P('c',k+'.mp4');sig=hashlib.md5(('v2'+json.dumps(c,sort_keys=True)+(str(os.path.getmtime(P('ph',c['src']+'.jpg'))) if 'src' in c else str(os.path.getmtime(P('mv',c['mv']+'.mp4'))) if 'mv' in c else '')).encode()).hexdigest();S=o+'.sig'
     if os.path.exists(o) and os.path.exists(S) and open(S).read()==sig:return k,'='
-    try:(still if 'src' in c else clip)(c,o);open(S,'w').write(sig);return k,'ok'
+    try:(still if 'src' in c else live if 'mv' in c else clip)(c,o);open(S,'w').write(sig);return k,'ok'
     except Exception as e:return k,'x '+repr(e)[:200]
 if __name__=='__main__':
     C=json.load(open(os.path.join(R,'src',os.environ.get('EP',''),'cuts.json')));w=sys.argv[2:];os.makedirs(P('c'),exist_ok=True)

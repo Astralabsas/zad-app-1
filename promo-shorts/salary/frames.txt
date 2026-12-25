@@ -1,13 +1,1 @@
-e3_night
-e3_face
-e3_board
-e3_mom
-e3_fahd
-e3_gran
-e3_hotel
-e3_sleep
-e3_coin
-e3_mirror
-e3_coffee
-e3_next
-e3_phone
+e3_family

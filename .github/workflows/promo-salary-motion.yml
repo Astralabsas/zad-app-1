@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: promo-salary-motion
+  group: promo-salary-motion-${{ github.sha }}
 
 jobs:
   plan:
