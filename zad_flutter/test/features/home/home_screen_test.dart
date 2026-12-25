@@ -567,7 +567,8 @@ void main() {
       );
     }
     expect(find.text('ماما'), findsOneWidget);
-    expect(find.text('متصل دلوقتي'), findsOneWidget);
+    // Both of them: the one holding the phone is online too.
+    expect(find.text('متصل دلوقتي'), findsNWidgets(2));
     // The same faces as the family tab, and the status is never cut off.
     final strip = find.byKey(const ValueKey<String>('home-family-strip'));
     // Counted in the strip: the house's sofa shows the same faces.
@@ -583,6 +584,46 @@ void main() {
     // What works on this phone keeps its line, whatever else asks.
     expect(find.byType(ZadStatusCard), findsOneWidget);
   });
+
+  for (final (label, seen, said) in <(String, Duration?, String)>[
+    ('nobody else seen', null, '1 متصل دلوقتي'),
+    ('both online', const Duration(seconds: 30), '2 متصل دلوقتي'),
+  ]) {
+    testWidgets('the sofa counts the one holding the phone: $label', (
+      tester,
+    ) async {
+      final other = RosterMember(
+        id: 'f2',
+        userId: 'user-2',
+        name: 'ماما',
+        isMe: false,
+        kind: 'adult',
+        role: 'member',
+        lastSeenAt: seen == null ? null : now.subtract(seen),
+      );
+      final container = containerWith(
+        extra: [
+          familyRosterProvider.overrideWith(
+            (ref) async => FamilyRoster(<RosterMember>[me, other]),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await pumpHome(tester, container);
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final map = find.byType(InteractiveHouseMap);
+      expect(
+        find.descendant(of: map, matching: find.textContaining(said)),
+        findsWidgets,
+      );
+      expect(
+        find.descendant(of: map, matching: find.text('مفيش حد متصل')),
+        findsNothing,
+      );
+    });
+  }
 
   testWidgets('no family: the strip draws nothing', (tester) async {
     final container = containerWith(

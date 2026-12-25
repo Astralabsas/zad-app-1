@@ -7956,6 +7956,15 @@ class ZadL10nTr extends ZadL10n {
   String get sheinBarOpen => 'SHEIN\'de gör';
 
   @override
+  String get sheinBarSection => 'Kategori';
+
+  @override
+  String get sheinBarOpenStore => 'SHEIN\'i aç';
+
+  @override
+  String get sheinBarOpenStoreLabel => 'SHEIN mağazasını açar';
+
+  @override
   String get homeFamilyStripTitle => 'Ailen şu anda';
 
   @override
@@ -10823,7 +10832,10 @@ class ZadL10nTr extends ZadL10n {
   String get glDoses => 'Dozlar';
 
   @override
-  String get glNoReadings => 'Henüz ölçüm yok.';
+  String get glNoReadings => 'Henüz ölçüm yok. Yazdığın ya da fotoğrafını çekip onayladığın ilk ölçüm burada kalır.';
+
+  @override
+  String get glShowOlder => 'Eskileri göster';
 
   @override
   String get glNoDoses => 'Henüz doz yok.';
@@ -11115,7 +11127,7 @@ class ZadL10nTr extends ZadL10n {
   String get glPhoto => 'Cihaz fotoğrafı';
 
   @override
-  String get glPhotoPrivacy => 'Cihaz fotoğrafı yalnızca ücretli hizmetle okunur ve saklanmaz; sen onaylamadan hiçbir şey kaydedilmez.';
+  String get glPhotoPrivacy => 'Onayladıktan sonra ölçüm burada «Ölçümler» altında kaydedilir; istediğin zaman geri dönüp bakabilirsin. Cihaz fotoğrafının kendisi saklanmaz.';
 
   @override
   String get glUnclear => 'Fotoğraf net değil. Sayıyı kendin yaz.';

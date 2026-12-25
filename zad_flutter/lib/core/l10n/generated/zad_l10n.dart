@@ -13700,6 +13700,24 @@ abstract class ZadL10n {
   /// **'شوف في شي إن'**
   String get sheinBarOpen;
 
+  /// No description provided for @sheinBarSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسم'**
+  String get sheinBarSection;
+
+  /// No description provided for @sheinBarOpenStore.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح شي إن'**
+  String get sheinBarOpenStore;
+
+  /// No description provided for @sheinBarOpenStoreLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح متجر شي إن'**
+  String get sheinBarOpenStoreLabel;
+
   /// Home: the family strip title.
   ///
   /// In ar, this message translates to:
@@ -18533,8 +18551,14 @@ abstract class ZadL10n {
   /// E50: No readings yet.
   ///
   /// In ar, this message translates to:
-  /// **'لسه مفيش قياسات.'**
+  /// **'لسه مفيش قياسات. أول قياس تكتبه أو تصوّره وتأكده هيفضل هنا.'**
   String get glNoReadings;
+
+  /// No description provided for @glShowOlder.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الأقدم'**
+  String get glShowOlder;
 
   /// E50: No doses yet.
   ///
@@ -19085,7 +19109,7 @@ abstract class ZadL10n {
   /// E50: The meter photo is read by a paid service only and is not stored; nothing is rec
   ///
   /// In ar, this message translates to:
-  /// **'صورة الجهاز بتتقري بخدمة مدفوعة بس ومابتتحفظش، ومفيش حاجة بتتسجل غير لما تأكد.'**
+  /// **'القراية بتتحفظ هنا في «القياسات» بعد ما تأكدها، وترجع لها في أي وقت. صورة الجهاز نفسها مابتتحفظش.'**
   String get glPhotoPrivacy;
 
   /// E50: The photo is not clear. Type the number yourself.

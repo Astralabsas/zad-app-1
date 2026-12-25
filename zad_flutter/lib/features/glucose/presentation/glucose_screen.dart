@@ -442,7 +442,15 @@ class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
         if (settings.unit == null && !data.minor)
           _UnitCard(onPick: (u) => unawaited(_setUnit(context, ref, u)))
         else if (!settings.alertsReady)
-          _Notice(text: l.glAlertOff),
+          _Notice(
+            text: l.glAlertOff,
+            onTap: data.minor
+                ? null
+                : () => _push(
+                    context,
+                    GlucoseSettingsScreen(settings: settings),
+                  ),
+          ),
         if (mealQuestionDue(data, DateTime.now()))
           _Notice(text: '${l.glAteQuestion} ${l.glAteQuestionBody}'),
         for (final r in data.regimens)
@@ -465,8 +473,9 @@ class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
         Text(l.glPhotoPrivacy, style: muted),
         _Heading(l.glReadings),
         if (data.readings.isEmpty) Text(l.glNoReadings),
-        for (final r in data.readings.take(20))
-          ListTile(
+        _Capped(20, <Widget>[
+          for (final r in data.readings)
+            ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(r.shown, textDirection: TextDirection.ltr),
             subtitle: Text(
@@ -483,10 +492,12 @@ class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
               },
             ),
           ),
+        ]),
         _Heading(l.glDoses),
         if (data.doses.isEmpty) Text(l.glNoDoses),
-        for (final d in data.doses.take(10))
-          ListTile(
+        _Capped(10, <Widget>[
+          for (final d in data.doses)
+            ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(
               '${l.glUnitsCount(formatHealthNumber(d.units))} · '
@@ -506,6 +517,7 @@ class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
               },
             ),
           ),
+        ]),
         _Heading(l.glRegimen),
         for (final r in data.regimens)
           ListTile(
@@ -600,17 +612,50 @@ class _UnitCard extends StatelessWidget {
   );
 }
 
+/// The first [cap] rows, and «شوف الأقدم» for the rest.
+class _Capped extends StatefulWidget {
+  const new(this.cap, this.rows);
+
+  final int cap;
+  final List<Widget> rows;
+
+  @override
+  State<_Capped> createState() => _CappedState();
+}
+
+class _CappedState extends State<_Capped> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      ..._all ? widget.rows : widget.rows.take(widget.cap),
+      if (!_all && widget.rows.length > widget.cap)
+        TextButton(
+          onPressed: () => setState(() => _all = true),
+          child: Text(context.l10n.glShowOlder),
+        ),
+    ],
+  );
+}
+
 class _Notice extends StatelessWidget {
-  const new({required this.text});
+  const new({required this.text, this.onTap});
 
   final String text;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Card(
     margin: const EdgeInsets.only(bottom: ZadSpacing.md),
-    child: Padding(
-      padding: const EdgeInsets.all(ZadSpacing.md),
-      child: Text(text),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(ZadSpacing.md),
+        child: Text(text),
+      ),
     ),
   );
 }

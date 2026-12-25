@@ -3363,6 +3363,9 @@
   "sheinBarNeeded": "You need it",
   "sheinBarLiked": "Your taste",
   "sheinBarOpen": "See on SHEIN",
+  "sheinBarSection": "Section",
+  "sheinBarOpenStore": "Open SHEIN",
+  "sheinBarOpenStoreLabel": "Opens the SHEIN store",
   "homeFamilyStripTitle": "Family right now",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."
@@ -4912,7 +4915,8 @@
   "choreLoadRow": "{done} done · {open} left",
   "glReadings": "Readings",
   "glDoses": "Doses",
-  "glNoReadings": "No readings yet.",
+  "glNoReadings": "No readings yet. The first one you type, or photograph and confirm, will stay here.",
+  "glShowOlder": "Show older",
   "glNoDoses": "No doses yet.",
   "glRegimen": "Insulin from your prescription",
   "glAddRegimen": "Add insulin from the prescription",
@@ -5004,7 +5008,7 @@
   "glAteQuestionBody": "You recorded a meal-time dose and no meal after it. Without food, sugar can drop. If you ate, tap “I ate”.",
   "glChannelChecks": "Glucose tracking reminders",
   "glPhoto": "Meter photo",
-  "glPhotoPrivacy": "The meter photo is read by a paid service only and is not stored; nothing is recorded until you confirm.",
+  "glPhotoPrivacy": "The reading is saved here under «Readings» after you confirm it, and you can come back to it any time. The meter photo itself is not stored.",
   "glUnclear": "The photo is not clear. Type the number yourself.",
   "glOtherUnit": "The photo shows a different unit from yours. Check the meter and type the number.",
   "prayerTitle": "Prayer and Ramadan",

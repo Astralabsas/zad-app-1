@@ -7956,6 +7956,15 @@ class ZadL10nEn extends ZadL10n {
   String get sheinBarOpen => 'See on SHEIN';
 
   @override
+  String get sheinBarSection => 'Section';
+
+  @override
+  String get sheinBarOpenStore => 'Open SHEIN';
+
+  @override
+  String get sheinBarOpenStoreLabel => 'Opens the SHEIN store';
+
+  @override
   String get homeFamilyStripTitle => 'Family right now';
 
   @override
@@ -10823,7 +10832,10 @@ class ZadL10nEn extends ZadL10n {
   String get glDoses => 'Doses';
 
   @override
-  String get glNoReadings => 'No readings yet.';
+  String get glNoReadings => 'No readings yet. The first one you type, or photograph and confirm, will stay here.';
+
+  @override
+  String get glShowOlder => 'Show older';
 
   @override
   String get glNoDoses => 'No doses yet.';
@@ -11115,7 +11127,7 @@ class ZadL10nEn extends ZadL10n {
   String get glPhoto => 'Meter photo';
 
   @override
-  String get glPhotoPrivacy => 'The meter photo is read by a paid service only and is not stored; nothing is recorded until you confirm.';
+  String get glPhotoPrivacy => 'The reading is saved here under «Readings» after you confirm it, and you can come back to it any time. The meter photo itself is not stored.';
 
   @override
   String get glUnclear => 'The photo is not clear. Type the number yourself.';

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/glucose/presentation/glucose_screen.dart';
+import 'package:zad/features/glucose/presentation/glucose_settings_screens.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/glucose/data/meter_scanner.dart';
 import 'package:zad/shared/glucose/domain/glucose.dart';
@@ -24,7 +25,10 @@ class _Camera implements ReceiptCamera {
 }
 
 class _Controller extends GlucoseController {
-  new(this.unit);
+  new(this.unit, {this.data});
+
+  /// The page's data, when a test wants more than the settings.
+  final GlucoseData? data;
 
   /// The unit in the settings; null when it was never chosen.
   GlucoseUnit? unit;
@@ -43,7 +47,7 @@ class _Controller extends GlucoseController {
 
   @override
   GlucoseView build() => GlucoseView(
-    data: GlucoseData(
+    data: data ?? GlucoseData(
       settings: GlucoseSettings(enabled: true, unit: unit, low: 70, high: 250),
     ),
   );
@@ -79,8 +83,9 @@ Future<_Controller> _pump(
   WidgetTester tester,
   MeterRead? read, {
   GlucoseUnit? unit = GlucoseUnit.mgDl,
+  GlucoseData? data,
 }) async {
-  final controller = _Controller(unit);
+  final controller = _Controller(unit, data: data);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -104,7 +109,7 @@ Future<_Controller> _pump(
       ),
     ),
   );
-  await tester.tap(find.text(zadL10nArabic.glPhoto));
+  if (data == null) await tester.tap(find.text(zadL10nArabic.glPhoto));
   await tester.pumpAndSettle();
   return controller;
 }
@@ -199,6 +204,41 @@ void main() {
     await tester.pump();
     expect(find.text(zadL10nArabic.glSaveFailed), findsOneWidget);
     expect(c.meals, 1);
+  });
+
+  testWidgets('older readings open, and the alert notice opens the settings', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 6000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(
+      tester,
+      null,
+      data: GlucoseData(
+        settings: const GlucoseSettings(enabled: true, unit: GlucoseUnit.mgDl),
+        readings: <GlucoseReading>[
+          for (var i = 0; i < 25; i++)
+            GlucoseReading(
+              id: 'r$i',
+              value: 100.0 + i,
+              unit: GlucoseUnit.mgDl,
+              at: DateTime(2026, 12, 20).subtract(Duration(hours: i)),
+            ),
+        ],
+      ),
+    );
+    final trash = find.byIcon(Icons.delete_outline);
+    expect(trash, findsNWidgets(20));
+    await tester.tap(find.text(zadL10nArabic.glShowOlder));
+    await tester.pumpAndSettle();
+    expect(trash, findsNWidgets(25));
+    expect(find.text(zadL10nArabic.glShowOlder), findsNothing);
+
+    await tester.tap(find.text(zadL10nArabic.glAlertOff));
+    await tester.pumpAndSettle();
+    expect(find.byType(GlucoseSettingsScreen), findsOneWidget);
   });
 
   test('the meter camera is sharper than the receipt one', () {

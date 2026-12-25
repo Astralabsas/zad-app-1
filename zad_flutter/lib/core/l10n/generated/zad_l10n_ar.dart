@@ -7991,6 +7991,15 @@ class ZadL10nAr extends ZadL10n {
   String get sheinBarOpen => 'شوف في شي إن';
 
   @override
+  String get sheinBarSection => 'قسم';
+
+  @override
+  String get sheinBarOpenStore => 'افتح شي إن';
+
+  @override
+  String get sheinBarOpenStoreLabel => 'افتح متجر شي إن';
+
+  @override
   String get homeFamilyStripTitle => 'العيلة دلوقتي';
 
   @override
@@ -10858,7 +10867,10 @@ class ZadL10nAr extends ZadL10n {
   String get glDoses => 'الجرعات';
 
   @override
-  String get glNoReadings => 'لسه مفيش قياسات.';
+  String get glNoReadings => 'لسه مفيش قياسات. أول قياس تكتبه أو تصوّره وتأكده هيفضل هنا.';
+
+  @override
+  String get glShowOlder => 'شوف الأقدم';
 
   @override
   String get glNoDoses => 'لسه مفيش جرعات.';
@@ -11150,7 +11162,7 @@ class ZadL10nAr extends ZadL10n {
   String get glPhoto => 'صوّر الجهاز';
 
   @override
-  String get glPhotoPrivacy => 'صورة الجهاز بتتقري بخدمة مدفوعة بس ومابتتحفظش، ومفيش حاجة بتتسجل غير لما تأكد.';
+  String get glPhotoPrivacy => 'القراية بتتحفظ هنا في «القياسات» بعد ما تأكدها، وترجع لها في أي وقت. صورة الجهاز نفسها مابتتحفظش.';
 
   @override
   String get glUnclear => 'الصورة مش واضحة. اكتب الرقم بإيدك.';
@@ -24628,6 +24640,15 @@ class ZadL10nArSa extends ZadL10nAr {
   String get sheinBarOpen => 'شوف في شي إن';
 
   @override
+  String get sheinBarSection => 'قسم';
+
+  @override
+  String get sheinBarOpenStore => 'افتح شي إن';
+
+  @override
+  String get sheinBarOpenStoreLabel => 'افتح متجر شي إن';
+
+  @override
   String get homeFamilyStripTitle => 'العائلة الحين';
 
   @override
@@ -26552,7 +26573,10 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
-  String get glNoReadings => 'ما فيه قياسات للحين.';
+  String get glNoReadings => 'ما فيه قياسات للحين. أول قياس تكتبه أو تصوره وتأكده بيبقى هنا.';
+
+  @override
+  String get glShowOlder => 'شوف الأقدم';
 
   @override
   String get glNoDoses => 'ما فيه جرعات للحين.';
@@ -26604,7 +26628,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get glAteQuestionBody => 'سجّلت جرعة قبل الأكل وما فيه أكل مسجل بعدها. بدون أكل ممكن ينزل السكر. إذا أكلت اضغط «أكلت».';
 
   @override
-  String get glPhotoPrivacy => 'صورة الجهاز تنقرا بخدمة مدفوعة بس وما تنحفظ، وما يتسجل شي لين تأكد.';
+  String get glPhotoPrivacy => 'القراية تنحفظ هنا في «القياسات» بعد ما تأكدها، وترجع لها أي وقت. صورة الجهاز نفسها ما تنحفظ.';
 
   @override
   String get glUnclear => 'الصورة مو واضحة. اكتب الرقم بيدك.';

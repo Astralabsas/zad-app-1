@@ -10,12 +10,14 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/presentation/family_characters.dart';
 
-/// Whether [m] was seen inside the online window of [now].
+/// Whether [m] is the viewer, or was seen inside the online window of [now].
 bool rosterIsOnline(RosterMember m, DateTime now) =>
+    m.isMe ||
     m.lastSeenAt != null && now.difference(m.lastSeenAt!) < kOnlineWindow;
 
 /// «متصل دلوقتي» or «آخر ظهور …»; null-safe for a member never seen.
 String rosterLastSeenText(ZadL10n l, RosterMember m, DateTime now) {
+  if (m.isMe) return l.wsOnlineNow;
   final seen = m.lastSeenAt;
   if (seen == null) return l.wsLastSeenNever;
   final d = now.difference(seen);

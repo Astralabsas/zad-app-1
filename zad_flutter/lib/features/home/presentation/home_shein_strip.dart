@@ -54,6 +54,7 @@ class SheinPick {
     required this.reason,
     required this.webUrl,
     required this.appUrl,
+    this.section = false,
   });
 
   /// The server's id for it.
@@ -80,6 +81,9 @@ class SheinPick {
   /// SHEIN app deep link.
   final String appUrl;
 
+  /// Its link is the store, not this product: no price, no reason.
+  final bool section;
+
   /// A pick, or null when the row has nothing to show, or no link that earns
   /// ([sheinPickLink]).
   static SheinPick? fromJson(Object? raw) {
@@ -98,6 +102,7 @@ class SheinPick {
       reason: s('reason'),
       webUrl: web,
       appUrl: app,
+      section: raw['section'] == true,
     );
   }
 }
@@ -413,8 +418,23 @@ class _PickCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: ZadType.bodyMedium.copyWith(fontWeight: FontWeight.w600),
               ),
-              if (price.isNotEmpty) Text(price, style: ZadType.labelSmall),
-              if (reason.isNotEmpty)
+              if (pick.section)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ZadSpacing.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: ZadColors.mint50,
+                    borderRadius: BorderRadius.circular(ZadRadii.chip),
+                  ),
+                  child: Text(
+                    context.l10n.sheinBarSection,
+                    style: ZadType.labelSmall,
+                  ),
+                ),
+              if (!pick.section && price.isNotEmpty)
+                Text(price, style: ZadType.labelSmall),
+              if (!pick.section && reason.isNotEmpty)
                 Text(
                   reason,
                   style: ZadType.labelSmall.copyWith(
@@ -436,7 +456,12 @@ class _PickCard extends StatelessWidget {
                       horizontal: ZadSpacing.sm,
                     ),
                   ),
-                  child: Text(context.l10n.sheinBarOpen),
+                  child: pick.section
+                      ? Text(
+                          context.l10n.sheinBarOpenStore,
+                          semanticsLabel: context.l10n.sheinBarOpenStoreLabel,
+                        )
+                      : Text(context.l10n.sheinBarOpen),
                 ),
               ),
             ],

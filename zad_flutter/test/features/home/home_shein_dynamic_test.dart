@@ -238,4 +238,35 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a section names the store and shows no price; a product card '
+      'is as before', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          modesControllerProvider.overrideWith(QuietModes.new),
+          sheinPicksCallProvider.overrideWithValue(
+            ({required refresh}) async => <String, Object?>{
+              'ok': true,
+              'items': <Object?>[
+                <String, Object?>{..._item('1'), 'section': true},
+                _item('2'),
+              ],
+            },
+          ),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          home: const Scaffold(body: HomeSheinStrip()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // One of each: the chip and its button, then the price, reason and button.
+    for (final t in <String>['قسم', 'افتح شي إن', 'تحتاجه', 'شوف في شي إن']) {
+      expect(find.text(t), findsOneWidget, reason: t);
+    }
+    expect(find.textContaining('99'), findsOneWidget);
+    expect(find.bySemanticsLabel('افتح متجر شي إن'), findsOneWidget);
+  });
 }
