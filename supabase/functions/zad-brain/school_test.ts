@@ -26,7 +26,7 @@ Deno.test("school day: the weekday of a local date, and of the next day", () => 
 
 Deno.test("good night: no appointment tomorrow, so the reminder is the school bag", () => {
   const m = momentFallback("good_night", { school_tomorrow: [{ person: "عمر", subjects: ["رياضيات", "علوم"] }] });
-  assert(m.text.includes("وجهّز شنطة عمر لبكرة: رياضيات، علوم"), m.text);
+  assert(m.text.includes("جهّز شنطة عمر لبكرة: رياضيات، علوم"), m.text);
   const appt = momentFallback("good_night", {
     tomorrow_appointments: [{ title: "دكتور الأسنان" }],
     school_tomorrow: [{ person: "عمر", subjects: ["رياضيات"] }],

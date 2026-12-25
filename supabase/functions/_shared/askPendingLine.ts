@@ -5,6 +5,28 @@ export interface SentAsk {
   status: string;
 }
 
+const cut = (question: string) => {
+  const q = question.trim();
+  return q.length > 40 ? q.slice(0, 40) + "…" : q;
+};
+
+/** Asks the user sent that came back in the last 24 h, newest first. A decline carries no reason. */
+export function askAnsweredLines(
+  asks: readonly (SentAsk & { done_at?: string | null; answer?: string })[],
+  nowMs: number,
+  max = 3,
+): string[] {
+  return asks
+    .filter((a) => a.status === "declined" || (a.status === "done" && !!a.answer))
+    .map((a) => ({ a, t: Date.parse(a.done_at ?? a.created_at) }))
+    .filter((x) => nowMs - x.t <= 24 * 3_600_000) // NaN fails the comparison
+    .sort((x, y) => y.t - x.t)
+    .slice(0, max)
+    .map(({ a }) =>
+      `سألت عقل ${a.toAlias} «${cut(a.question)}» ` + (a.status === "done" ? `ورد: ${a.answer}` : "واختار مايردش")
+    );
+}
+
 export function askPendingLines(
   asks: readonly SentAsk[],
   nowMs: number,
@@ -31,11 +53,7 @@ export function askPendingLines(
     } else {
       age = `من ${Math.floor(h / 24)} يوم`;
     }
-    let q = a.question.trim();
-    if (q.length > 40) {
-      q = q.slice(0, 40) + "…";
-    }
-    lines.push(`سألت عقل ${a.toAlias} «${q}» ${age} ولسه مردش`);
+    lines.push(`سألت عقل ${a.toAlias} «${cut(a.question)}» ${age} ولسه مردش`);
   }
   return lines;
 }

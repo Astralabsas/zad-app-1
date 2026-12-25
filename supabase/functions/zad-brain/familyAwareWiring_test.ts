@@ -193,14 +193,16 @@ Deno.test("7.3 runFamilyAware respects ZAD_CROWD_RESTOCK flag, opt-outs, minor g
         (tables[table] ??= []).push(row);
         return Promise.resolve({ data: [row], error: null });
       };
+      let from = 0, to = Infinity;
+      b.range = (a: number, z: number) => (from = a, to = z, b);
       b.then = (ok: (v: unknown) => unknown) => {
         const hit = (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
-        return Promise.resolve({ data: single ? hit[0] ?? null : hit, error: null }).then(ok);
+        return Promise.resolve({ data: single ? hit[0] ?? null : hit.slice(from, to + 1), error: null }).then(ok);
       };
       return b;
     },
     rpc: (name: string, args: Record<string, unknown> = {}) => {
-      if (name === "zad_active_user_ids") return Promise.resolve({ data: [ADULT_A, OPTED_OUT, MINOR_U], error: null });
+      if (name === "zad_active_user_ids") return { range: (a: number, z: number) => Promise.resolve({ data: [ADULT_A, OPTED_OUT, MINOR_U].slice(a, z + 1), error: null }) };
       if (name === "zad_is_minor_user") return Promise.resolve({ data: args.p_who === MINOR_U, error: null });
       return Promise.resolve({ data: null, error: null });
     },

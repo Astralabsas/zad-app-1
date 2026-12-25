@@ -170,7 +170,8 @@ Deno.test("morning fallback greets with today's medicine and appointment", () =>
   assertStringIncludes(m.speech, "صباح");
   assertStringIncludes(m.speech, "كونكور");
   assertStringIncludes(m.speech, "البنك");
-  assertStringIncludes(momentFallback("morning_greeting", {}).text, "صباح الخير");
+  assertStringIncludes(momentFallback("morning_greeting", {}).title, "صباح");
+  assert(momentFallback("morning_greeting", {}).text.length > 0, "a day with nothing in it still says something");
 });
 
 Deno.test("someone else's medicine is said as theirs, morning and night", () => {
@@ -180,7 +181,7 @@ Deno.test("someone else's medicine is said as theirs, morning and night", () => 
   assertStringIncludes(m.text, "دوا الضغط بتاع ماما");
   assert(!m.speech.includes("وخد"), "not «take it» when it is mom's");
   const n = momentFallback("good_night", { meds_tomorrow_morning: "كونكور", meds_tomorrow_for: "بابا" });
-  assertStringIncludes(n.text, "فكّر بابا بـكونكور");
+  assertStringIncludes(n.text, "فكّر بابا بميعاد كونكور");
   const own = momentFallback("good_night", { meds_tomorrow_morning: "كونكور" });
   assertStringIncludes(own.text, "خد كونكور");
   const p = buildMomentPrompt({ moment: "morning_greeting", facts: {} }, "EG", null, {});
@@ -276,7 +277,8 @@ Deno.test("the composer's emotion choice is kept only inside the moment's range,
     zad_voice_moments: [{ id: "a1", user_id: "u1", moment: "appointment_soon", status: "pending", attempts: 0, created_at: new Date().toISOString(),
       facts: { title: "اشرب مياه", kind: "personal", recurrence: "hourly", minutes_left: 0, time_zone: "Africa/Cairo" } }],
     zad_appointments: [{ id: "x", status: "upcoming" }],
-    zad_users: [{ id: "u1", country: "EG", name: null }],
+    // A dialect the model still writes this moment for (ruleGreetings_test.ts has the others).
+    zad_users: [{ id: "u1", country: "JO", name: null }],
   });
   const seen: string[] = [];
   const prompts: string[] = [];
@@ -978,4 +980,34 @@ Deno.test("a moment is written in the language the customer writes, not the lang
   const arabicWriter = buildMomentPrompt(row, "TR", null, { words: "سجل خمسين قهوة" }).system;
   assert(turkish !== arabicWriter);
   assertEquals(arabicWriter, buildMomentPrompt(row, "EG", null).system);
+});
+
+Deno.test("a queue full of rain does not hold a reminder back", async () => {
+  const table = [
+    ...Array.from({ length: 50 }, (_, i) => ({ id: `r${i}`, moment: "rain_soon" })),
+    { id: "dose", moment: "dose_due" },
+  ];
+  const claimed: string[] = [];
+  const sb = {
+    from: () => {
+      const keep: Array<(r: { moment: string }) => boolean> = [];
+      const q = {
+        select: () => q,
+        or: () => q,
+        gte: () => q,
+        order: () => q,
+        eq: (c: string, v: unknown) => (c === "moment" && keep.push((r) => r.moment === v), q),
+        neq: (_c: string, v: unknown) => (keep.push((r) => r.moment !== v), q),
+        limit: (n: number) => Promise.resolve({ data: table.filter((r) => keep.every((k) => k(r))).slice(0, n), error: null }),
+        update: () => ({
+          eq: (_: string, id: string) => (claimed.push(id), { or: () => ({ select: () => Promise.resolve({ data: [], error: null }) }) }),
+        }),
+      };
+      return q;
+    },
+  };
+  // deno-lint-ignore no-explicit-any
+  await processVoiceMoments(sb as any, {} as any, 20);
+  assertEquals(claimed[0], "dose");
+  assertEquals(claimed.length, 21);
 });

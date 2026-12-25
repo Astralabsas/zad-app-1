@@ -2,10 +2,13 @@
 // وقايمة الأدوية اللي تتجهّز. خلف ZAD_TRAVEL_KIT (مقفول افتراضياً)، على كرون family-morning-digest، من غير ميجريشن. بتعدّي من pushToDevice (سقف الانتباه).
 // ماينفعش نقول إن دوا متاح في بلد تانية: الرسالة عن اللي عند المستخدم بس.
 // shortcut: الإشعار فيه تاريخ الرحلة بس، فالمدة ٧ أيام ثابتة؛ مفيش جدول امتحانات (الامتحانات خارج التعارض)؛ كل موعد في zad_appointments بيتعامل «طبيب»؛
-// مفيش حقل «يتبرد» فـcold=false؛ التكرار متحكم فيه بإن الإشعار اتقرا في آخر ٢٤ ساعة (كرون يومي).
+// مفيش حقل «يتبرد» فـcold=false؛ التكرار متحكم فيه بإن الإشعار اتقرا في آخر ٢٤ ساعة (كرون يومي)، وclaimSend بيمنعه في نفس اليوم.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type Med, travelKit } from "../_shared/travelKit.ts";
 import { type LifeEvent, tripClash } from "../_shared/tripClash.ts";
+import { allPages } from "../_shared/allPages.ts";
+import { claimSend } from "../_shared/jobSends.ts";
+import { accountsOfPart, type RunPart } from "./dailyBrain.ts";
 
 export function travelKitEnabled(get: (k: string) => string | undefined): boolean {
   const v = (get("ZAD_TRAVEL_KIT") ?? "").trim().toLowerCase();
@@ -45,12 +48,16 @@ export function travelMessage(city: string, from: string, meds: Med[], events: L
 
 export type TravelPush = (userId: string, title: string, body: string) => Promise<string>;
 
-export async function runTravelKit(sb: SupabaseClient, push: TravelPush, now: Date = new Date()) {
+export async function runTravelKit(sb: SupabaseClient, push: TravelPush, now: Date = new Date(), run: RunPart = {}) {
   const nowMs = now.getTime();
-  const { data: reads } = await sb.from("zad_notification_reads").select("user_id,extracted")
-    .eq("kind", "trip").gte("read_at", new Date(nowMs - DAY).toISOString());
+  const { data: all } = await allPages<{ user_id: string; extracted: { date?: string | null; place?: string | null } }>((start, end) =>
+    sb.from("zad_notification_reads").select("user_id,extracted")
+      .eq("kind", "trip").gte("read_at", new Date(nowMs - DAY).toISOString()).order("id").range(start, end)
+  );
+  const mine = new Set(accountsOfPart([...new Set((all ?? []).map((r) => r.user_id))], run.part, run.parts));
+  const reads = (all ?? []).filter((r) => mine.has(r.user_id));
   let sent = 0, skipped = 0;
-  for (const r of (reads ?? []) as { user_id: string; extracted: { date?: string | null; place?: string | null } }[]) {
+  for (const r of reads) {
     const from = r.extracted?.date?.slice(0, 10);
     const ms = from ? Date.parse(from) : NaN;
     // رحلة قادمة خلال ٦٠ يوم بس.
@@ -62,9 +69,10 @@ export async function runTravelKit(sb: SupabaseClient, push: TravelPush, now: Da
     ]);
     const { meds, refills } = mapPharmacy((ph ?? []) as PharmRow[], nowMs);
     const appts: LifeEvent[] = ((ap ?? []) as ApptRow[]).map((a) => ({ date: a.starts_at, title: a.title, person: a.for_person, kind: "doctor" }));
+    if (!await claimSend(sb, "travel_kit", r.user_id, `${from}:${r.extracted.place}`, now.toISOString().slice(0, 10))) continue;
     try {
       (await push(r.user_id, "رحلتك القادمة", travelMessage(r.extracted.place, from, meds, [...appts, ...refills]))) === "sent" ? sent++ : skipped++;
     } catch (e) { console.error("[travel_kit] push failed:", (e as Error).message); skipped++; }
   }
-  return { trips: (reads ?? []).length, sent, skipped };
+  return { trips: reads.length, sent, skipped };
 }

@@ -7,6 +7,9 @@
 // حساب كطلب منفصل لنفس الفانكشن بمفتاح الخدمة — كل حساب في تشغيلة لوحده، فحساب بطيء أو
 // واقع مابيوقفش الباقيين، ومفيش تشغيلة واحدة بتقرب من حد وقت الفانكشن.
 
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { allPages } from "../_shared/allPages.ts";
+
 /** بيشغّل [invoke] لكل حساب، [batchSize] في نفس الوقت، ويرجّع العدّ. مابيرميش أبداً. */
 export async function runDailyForUsers(
   userIds: string[],
@@ -28,17 +31,76 @@ export async function runDailyForUsers(
 }
 
 /**
- * The jobs above run once a minute for ten minutes, each run taking a tenth of the accounts (migration
- * 20261233900000). One run for everybody lost people: Supabase refuses the 31st function-to-function call of a chain
- * inside a minute (the night did 30 accounts of 82), and stops a worker after 150 seconds (the morning did 24 of 35).
- * shortcut: good for about 150 active accounts and 300 in total, more runs when the alarm says a run lost accounts.
+ * The daily jobs run once a minute for an hour, each run taking its own accounts (migration 20261234030000). One run for
+ * everybody lost people: Supabase refuses the 31st function-to-function call of a chain inside a minute, and stops a
+ * worker after 150 seconds. Each cron run is its own chain, paced by [callPacer].
+ * shortcut: good for 2,500 accounts at night and 1,500 active in the morning. Past that, or when the alarm says a run
+ * lost accounts, more runs.
  */
-export const DAILY_PARTS = 10;
+export const DAILY_PARTS = 10; // runs of a body that names no `parts` (the schedule before 20261234030000)
 
-/** The accounts of run number [part]; every account when the call names no part (a run by hand). */
-export function accountsOfPart(ids: string[], part: unknown): string[] {
+/** Calls one run may make in [WINDOW_MS]: under the platform's 30. */
+export const CALLS_PER_WINDOW = 28;
+export const WINDOW_MS = 61_000;
+/** Calls a morning run plans for: two windows, so it ends inside 150 s. */
+export const RUN_CALLS = 56;
+/** Web searches one account's research can make (staff.ts researchStaples). */
+export const RESEARCH_CALLS = 3;
+
+/** FNV-1a: an account keeps its run even when the list grows between two runs of the same hour. */
+function hashOf(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** The accounts of run number [part] of [parts]; every account when the call names no part (a run by hand). */
+export function accountsOfPart(ids: string[], part: unknown, parts?: unknown): string[] {
   const sorted = [...ids].sort();
-  return typeof part === "number" ? sorted.filter((_, i) => i % DAILY_PARTS === part) : sorted;
+  if (typeof part !== "number") return sorted;
+  return typeof parts === "number"
+    ? sorted.filter((id) => hashOf(id) % parts === part)
+    : sorted.filter((_, i) => i % DAILY_PARTS === part);
+}
+
+/** Which run of a cron a call is. Without `part` the call handles everyone. */
+export interface RunPart { part?: unknown; parts?: unknown }
+
+/** The accounts active in the last 7 days (every page of them) that fall in this run. */
+export async function activeAccountsOfPart(sb: SupabaseClient, run: RunPart = {}): Promise<string[]> {
+  const { data, error } = await allPages<string | { zad_active_user_ids?: string }>((from, to) =>
+    sb.rpc("zad_active_user_ids", { p_days: 7 }).range(from, to)
+  );
+  if (error) console.error("zad_active_user_ids failed:", error.message);
+  const ids = (data ?? []).map((r) => typeof r === "string" ? r : String(r?.zad_active_user_ids ?? "")).filter(Boolean);
+  return accountsOfPart(ids, run.part, run.parts);
+}
+
+/**
+ * The accounts of one morning run that may research today. Research costs [RESEARCH_CALLS] calls, so only as many as the
+ * run can afford, and the turn moves every day. Everybody still gets their cards.
+ */
+export function researchTurns(ids: string[], day: number): Set<string> {
+  const turns = Math.max(0, Math.min(ids.length, Math.floor((RUN_CALLS - ids.length) / RESEARCH_CALLS)));
+  return new Set(Array.from({ length: turns }, (_, i) => ids[(day * turns + i) % ids.length]));
+}
+
+/** `await pace(n)` returns when n more calls fit: no more than [CALLS_PER_WINDOW] in any [WINDOW_MS]. */
+export function callPacer(
+  now: () => number = Date.now,
+  sleep: (ms: number) => Promise<unknown> = (ms) => new Promise((r) => setTimeout(r, ms)),
+): (calls?: number) => Promise<void> {
+  const spent: number[] = [];
+  let queue = Promise.resolve();
+  return (calls = 1) =>
+    queue = queue.then(async () => {
+      while (true) {
+        while (spent.length && now() - spent[0] >= WINDOW_MS) spent.shift();
+        if (spent.length + calls <= CALLS_PER_WINDOW) break;
+        await sleep(spent[0] + WINDOW_MS - now());
+      }
+      for (let i = 0; i < calls; i++) spent.push(now());
+    });
 }
 
 type AlertRows = {

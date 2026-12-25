@@ -1,9 +1,12 @@
 // 4.7: منبّه حي. بنحسب وقت صحيان بكرة من أول ميعاد والطريق والجرعة الصبحية، وقبل النوم بساعة نقترحه (مرة) على
-// طريق ١.١٤ (SET_NATIVE_ALARM). خلف ZAD_WAKE_SUGGEST (مقفول). مابيكتبش في أي جدول.
+// طريق ١.١٤ (SET_NATIVE_ALARM). خلف ZAD_WAKE_SUGGEST (مقفول). بيكتب صف واحد بس في zad_job_sends: اقتراح واحد في اليوم.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { attentionTake } from "../_shared/attentionCap.ts";
+import { claimSend } from "../_shared/jobSends.ts";
 import { type AlarmSender, fcmAlarmSender, setNativeAlarm } from "./nativeAlarm.ts";
 import { isQuietHourIn, localNowContext, quietWindowOf, resolveLocalIso } from "./shared.ts";
+import { accountsOfPart, type RunPart } from "./dailyBrain.ts";
+import { allPages } from "../_shared/allPages.ts";
 
 export const WAKE_SUGGEST_FLAG = "ZAD_WAKE_SUGGEST";
 export const wakeSuggestEnabled = (): boolean => Deno.env.get(WAKE_SUGGEST_FLAG) === "1";
@@ -49,12 +52,16 @@ export interface WakeUserRow { id: string; country?: string | null; timezone?: s
 export interface WakeSummary { checked: number; sent: number; skipped: number }
 
 export async function runWakeSuggestions(
-  sb: SupabaseClient, nowMs = Date.now(), sender: AlarmSender = fcmAlarmSender,
+  sb: SupabaseClient, nowMs = Date.now(), sender: AlarmSender = fcmAlarmSender, run: RunPart = {},
 ): Promise<WakeSummary> {
   const out: WakeSummary = { checked: 0, sent: 0, skipped: 0 };
-  const { data: users } = await sb.from("zad_users").select("id,country,timezone,sleep_bed,sleep_wake")
-    .not("sleep_bed", "is", null).not("sleep_wake", "is", null).limit(2000);
-  for (const u of (users ?? []) as WakeUserRow[]) {
+  const { data } = await allPages<WakeUserRow>((from, to) =>
+    sb.from("zad_users").select("id,country,timezone,sleep_bed,sleep_wake")
+      .not("sleep_bed", "is", null).not("sleep_wake", "is", null).order("id").range(from, to)
+  );
+  const users = data ?? [];
+  const mine = new Set(accountsOfPart(users.map((u) => u.id), run.part, run.parts));
+  for (const u of users.filter((u) => mine.has(u.id))) {
     out.checked++;
     try {
       const bed = hm(u.sleep_bed), usual = hm(u.sleep_wake);
@@ -67,6 +74,8 @@ export async function runWakeSuggestions(
       if (nowHour !== (Math.floor(bed / 60) + 23) % 24 || isQuietHourIn(nowHour, quietWindowOf(u.sleep_bed, u.sleep_wake))) { out.skipped++; continue; }
       const wake = await tomorrowWake(sb, u.id, tz, now, usual);
       if (wake.result.reason === "usual" || usual - wake.result.minutes < MIN_GAIN_MIN) { out.skipped++; continue; }
+      // The hourly job sees each account twice an hour.
+      if (!await claimSend(sb, "wake_suggest", u.id, "", now.date)) { out.skipped++; continue; }
       if (!await attentionTake(sb, u.id, "push", false)) { out.skipped++; continue; }
       const m = wake.result.minutes;
       const label = wake.result.reason === "appointment" ? `عشان ${wake.title}` : "عشان دواك الصبح";

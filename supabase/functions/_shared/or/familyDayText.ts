@@ -18,12 +18,15 @@ export function familyDayText(
     "taskTitle" | "action" | "assignedStartMin" | "driverName"
   >[],
   count: number,
+  /** Lines of the plan that are not an appointment: who brings what the home needs. */
+  errands: readonly string[] = [],
 ): string {
-  if (count === 0) {
-    return "مفيش مواعيد ولا مشاوير مسجّلة في اليوم ده.";
-  }
+  const ask = "ده اقتراح بس: اسأل العميل الأول، ومتغيّرش أي ميعاد من غير موافقته.";
   if (collisions.length === 0) {
-    return `مفيش تعارض في اليوم ده (${count} مواعيد ومشاوير).`;
+    const head = count === 0
+      ? "مفيش مواعيد ولا مشاوير مسجّلة في اليوم ده."
+      : `مفيش تعارض في اليوم ده (${count} مواعيد ومشاوير).`;
+    return errands.length ? [head, "اقتراح زاد:", ...errands.map((e) => "- " + e), ask].join("\n") : head;
   }
 
   const lines: string[] = [];
@@ -41,7 +44,7 @@ export function familyDayText(
       return a.taskTitle < b.taskTitle ? -1 : a.taskTitle > b.taskTitle ? 1 : 0;
     });
 
-  if (changed.length > 0) {
+  if (changed.length > 0 || errands.length > 0) {
     lines.push("اقتراح زاد:");
     for (const p of changed) {
       if (p.action === "shift") {
@@ -56,9 +59,7 @@ export function familyDayText(
         lines.push(`- «${p.taskTitle}» يتأجل ليوم تاني`);
       }
     }
-    lines.push(
-      "ده اقتراح بس: اسأل العميل الأول، ومتغيّرش أي ميعاد من غير موافقته.",
-    );
+    lines.push(...errands.map((e) => "- " + e), ask);
   } else {
     lines.push("مالقيتش ترتيب أحسن. اسأل العميل يحب يغيّر أنهي واحد.");
   }

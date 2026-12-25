@@ -8,6 +8,9 @@
 //
 // الخصوصية بالتصميم: مجمعات فقط، مفيش وصف معاملات فردية.
 
+import { allPages } from "../_shared/allPages.ts";
+import { claimSend, markPartsReady } from "../_shared/jobSends.ts";
+import { accountsOfPart, type RunPart } from "../zad-brain/dailyBrain.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { secretMatches } from "../_shared/cronSecret.ts";
 
@@ -84,12 +87,16 @@ Deno.serve(async (req) => {
   const ws = weekStart.toISOString().slice(0, 10);
 
   try {
-    // كل الأسر
-    const { data: families } = await sb.from("family_members")
-      .select("family_id").not("family_id", "is", null);
+    // كل الأسر، كل أسرة مرة واحدة: صف لكل فرد كان بيبعت نفس التقرير بعدد أفراد البيت.
+    const run = await req.json().catch(() => ({})) as RunPart;
+    if (typeof run.part === "number") await markPartsReady(sb, "parent_digest");
+    const { data: rows } = await allPages<{ family_id: string }>((from, to) =>
+      sb.from("family_members").select("family_id").not("family_id", "is", null).order("id").range(from, to)
+    );
+    const families = accountsOfPart([...new Set((rows ?? []).map((r) => r.family_id))], run.part, run.parts);
 
     let digests = 0;
-    for (const { family_id } of families ?? []) {
+    for (const family_id of families) {
       const { data: members } = await sb.from("family_members")
         .select("user_id, role, alias, daily_limit").eq("family_id", family_id);
       if (!members) continue;
@@ -180,6 +187,7 @@ Deno.serve(async (req) => {
             console.error("[parent-digest] insight upsert failed:", insightError.message);
           }
 
+          if (!await claimSend(sb, "parent_digest", parent.user_id, child.user_id, ws)) continue;
           await pushToTelegram(parent.user_id, `📊 تقرير ${child.alias} الأسبوعي`, summary);
         }
       }

@@ -165,7 +165,9 @@ const on = (k: string) => ({ ZAD_SHEIN_PRODUCT_PARAMS: "1", SHEIN_AFFILIATE_ID: 
 
 Deno.test("links, mode off: the dashboard link, and the product page never leaves the server", () => {
   const [out] = withProductLinks([item], () => undefined);
-  assertEquals(out, { id: "1", title: "t", reason: "needed", web_url: ONE, app_url: ONE });
+  assertEquals(out, { id: "1", title: "t", reason: "needed", web_url: ONE, app_url: ONE, section: true });
+  // the catalog's own item has its own link: not a section
+  assertEquals("section" in withProductLinks([{ ...item, page_url: null }], () => undefined)[0], false);
   assert(!JSON.stringify(out).includes("page_url") && !JSON.stringify(out).includes("-p-12345"));
 });
 
@@ -194,7 +196,7 @@ Deno.test("the app's answer: items without the page, due when the list is old, r
     ? Promise.resolve({ data: { ok: true, items: [item] }, error: null })
     : inner(fn, args);
   const read = await sheinPicksResponse(sb, "u1", { refresh: false }, deps(calls), () => undefined);
-  assertEquals(read, { ok: true, items: [{ id: "1", title: "t", reason: "needed", web_url: ONE, app_url: ONE }], due: true, refreshed: false });
+  assertEquals(read, { ok: true, items: [{ id: "1", title: "t", reason: "needed", web_url: ONE, app_url: ONE, section: true }], due: true, refreshed: false });
   assertEquals(calls, []);
   const refreshed = await sheinPicksResponse(sb, "u1", { refresh: true }, deps(calls), () => undefined);
   assertEquals([refreshed.refreshed, refreshed.due], [true, false]);

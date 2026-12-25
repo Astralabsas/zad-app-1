@@ -44,6 +44,8 @@ function bindings(rows: Array<{ user_id: string; chat_id: number }>) {
   const q = {
     select: () => q,
     not: () => q,
+    order: () => q,
+    range: (a: number, z: number) => (found = rows.slice(a, z + 1), q),
     eq: (_c: string, v: string) => (found = rows.filter((r) => r.user_id === v), q),
     maybeSingle: () => Promise.resolve({ data: found[0] ?? null, error: null }),
     then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: found, error: null }).then(ok),

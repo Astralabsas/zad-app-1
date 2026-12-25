@@ -1,4 +1,5 @@
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert";
+import { inDialect } from "../_shared/gulfWording.ts";
 import { cardCandidates, type CardFacts, dailyCards, gotWorse, runDailyCards, solvedKeys } from "./dailyCards.ts";
 import { type StaffInput, staffNotes } from "./staff.ts";
 import { freshContext, validateTool } from "./validators.ts";
@@ -128,6 +129,9 @@ Deno.test("a card said in the last week stays quiet unless the news got worse", 
   assertEquals(low.dedupe_key, out.dedupe_key);
   assert(gotWorse(out.dedupe_key, out.body, low.body));
   assert(!gotWorse(out.dedupe_key, out.body, out.body));
+  // The card saved for a Gulf customer is worded differently, and is still the same news.
+  assert(!gotWorse(out.dedupe_key, out.body, inDialect(out.body, "SA")));
+  assert(gotWorse(out.dedupe_key, out.body, inDialect(low.body, "SA")));
 });
 
 Deno.test("a dismissed card does not take a slot", () => {

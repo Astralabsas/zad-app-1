@@ -1,6 +1,8 @@
 // deno-lint-ignore-file
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.6";
 import { secretMatches } from "../_shared/cronSecret.ts";
+import { allPages } from "../_shared/allPages.ts";
+import { accountsOfPart } from "../zad-brain/dailyBrain.ts";
 import { observedWeeks } from "./profileMath.ts";
 import { favoriteStores, householdRhythm, itemCycles, loadFactCycles, shoppingRhythm } from "./habits.ts";
 import { PURCHASE_SOURCES, purchaseDaysByItem } from "../_shared/restockCycle.ts";
@@ -60,25 +62,19 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
   }
   try {
-    // Get all active users: money (transactions) or the home alone (inventory observations, E33)
-    const { data: users, error: userError } = await supabase
-      .from("zad_transactions")
-      .select("user_id")
-      .gte("created_at", new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString())
-      .limit(1000);
-
+    // Get all active users: money (transactions) or the home alone (inventory observations, E33).
+    // E33: حساب من غير معاملات لسه له سمات مش فلوس. القرايتين على صفحات: السقف ألف صف مش ألف حساب.
+    const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: users, error: userError } = await allPages<{ user_id: string | null }>((from, to) =>
+      supabase.from("zad_transactions").select("user_id").gte("created_at", since).order("id").range(from, to));
     if (userError) throw userError;
-    // E33: حساب من غير معاملات لسه له سمات مش فلوس. على صفحات: كل حساب له قرايات كتير.
-    const observers: Array<{ user_id: string | null }> = [];
-    for (let from = 0; from < 20_000; from += 1000) {
-      const { data, error } = await supabase.from("zad_inventory_observations").select("user_id")
-        .gte("observed_at", new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString())
-        .order("observed_at", { ascending: false }).range(from, from + 999);
-      if (error) throw error;
-      observers.push(...(data ?? []));
-      if ((data ?? []).length < 1000) break;
-    }
-    const userIds = [...new Set([...(users || []), ...observers].map(u => u.user_id).filter(Boolean))] as string[];
+    const { data: observers, error: observerError } = await allPages<{ user_id: string | null }>((from, to) =>
+      supabase.from("zad_inventory_observations").select("user_id").gte("observed_at", since).order("id").range(from, to));
+    if (observerError) throw observerError;
+    const allIds = [...new Set([...users!, ...observers!].map(u => u.user_id).filter(Boolean))] as string[];
+    // Each run of the cron takes its share of the accounts; a body without `part` (by hand) takes them all.
+    const body = await req.json().catch(() => null);
+    const userIds = accountsOfPart(allIds, body?.part, body?.parts);
 
     console.log(`[BehaviorProfile] Processing ${userIds.length} users`);
 

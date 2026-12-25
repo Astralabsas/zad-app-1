@@ -134,7 +134,8 @@ Deno.test("the greeting carries the line, its link rides on the push and Telegra
   const f = { item: "حليب", url: "https://www.amazon.eg/s?k=x&tag=zad04-21", key: "حليب" };
   const row = { id: "m1", user_id: "u1", moment: "morning_greeting", status: "pending", attempts: 0, created_at: new Date().toISOString(), dedupe_key: "morning:2026-10-28",
     facts: { local_date: "2026-10-28", meds_today: [], time_zone: "Africa/Cairo", restock_link: f } };
-  const tables: Record<string, Array<Record<string, unknown>>> = { zad_voice_moments: [row], zad_users: [{ id: "u1", country: "EG", name: "سارة" }] };
+  // Jordan: a dialect the model still writes the greeting for.
+  const tables: Record<string, Array<Record<string, unknown>>> = { zad_voice_moments: [row], zad_users: [{ id: "u1", country: "JO", name: "سارة" }] };
   const sb = {
     from: (t: string) => {
       const q: Record<string, unknown> = {

@@ -79,13 +79,15 @@ import { mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
 import { deliverRestockLink } from "./restockLink.ts";
 import { TRACK_DAYS, CONSOLIDATION_MIN_USER_TURNS, consolidateDay, type DayTurn, type FamilyLine, type KnownNote, SHOPPING_ADD_ACTION, TRAIT_CONFIDENCE, TRAIT_SCOPE } from "./consolidation.ts";
 import { loadSharedHistory, markUnanswered, pickHistory, recordAppConfirm, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
-import { accountsOfPart, runDailyForUsers, trackedRun } from "./dailyBrain.ts";
+import { accountsOfPart, callPacer, RESEARCH_CALLS, researchTurns, runDailyForUsers, trackedRun } from "./dailyBrain.ts";
+import { allPages } from "../_shared/allPages.ts";
 import { familyDigestEnabled, runFamilyDigest } from "./familyDigestWiring.ts";
 import { runFamilyMeeting, shouldRunMeeting } from "./familyMeetingWiring.ts";
 import { runTravelKit, travelKitEnabled } from "./travelKitWiring.ts";
 import { runStockAsk, stockAskEnabled } from "./stockAskWiring.ts";
 import { attentionCapEnabled } from "../_shared/attentionCap.ts";
 import { runAttentionDigest } from "./attentionDigestRun.ts";
+import { markPartsReady } from "../_shared/jobSends.ts";
 import { runWakeSuggestions, wakeSuggestEnabled } from "./wakeAlarm.ts";
 import { ACCEPTANCE_CASES, ACCEPTANCE_PROBE, ACCEPTANCE_USER_ID, internalLeak, machineCloser, TEST_CAP_REPLY, testDailyCap } from "./acceptance.ts";
 import { EVAL_CASES } from "./evals/cases.ts";
@@ -169,6 +171,7 @@ import { loadRegionalPriorsBlock } from "./regionalPriors.ts";
 import { relaySupportTurn } from "./supportHandoff.ts";
 import { INITIATIVE_RULE, childToneBlock, conversationProfile, dropServiceCloser, nameAskedIn, purchaseCheckBlock, voiceModeInstruction } from "./persona.ts";
 import { type DialectCode, detectDialectFromText, dialectPromptBlock, dialectReminder, normalizeLockedLanguage } from "../_shared/dialect.ts";
+import { inDialect } from "../_shared/gulfWording.ts";
 import { memoryPhraseStore, proactiveTitle } from "./proactiveTemplates.ts";
 import { banditEnabled, chooseTone, supabaseBanditStore } from "./banditWiring.ts";
 import { hybridMemoryEnabled, hybridRank } from "./hybridMemoryWiring.ts";
@@ -180,7 +183,7 @@ import { purchasePromise } from "../_shared/or/purchaseIntervals.ts";
 import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
 import { brokenReplyFallback, isBrokenReply } from "./brokenReply.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
-import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
+import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, type GateVerdict, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, proposalTitle, ruleGate, txnKindFor } from "./notificationGate.ts";
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
@@ -188,7 +191,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { asksForId, asksRename, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
+import { asksForId, asksRename, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -364,7 +367,7 @@ import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
 import { execMessageCoparent, supabaseCoParentPort } from "./execCoParent.ts";
 import { deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, execRemindMember, expireStaleErrands, supabaseAlarmAnswerPort, supabaseRequestAnswerPort, supabaseDeliveryPort, supabaseErrandExpiryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
-import { applyMemoryFix, fillAskId } from "./memoryFixWire.ts";
+import { applyMemoryFix, fillAskId, openAskTools, waitsOnMe, yesToSomethingElse } from "./memoryFixWire.ts";
 import { execAnswerMemberAgent, execAskMemberAgent, supabaseAgentAskPort } from "./execAgentAsk.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
@@ -1952,6 +1955,9 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
 
 /** مُصدَّرة للاختبار (bookingGuard_test.ts). */
 export async function runTool(sb: SupabaseClient, userId: string, name: string, input: any, snap: any, ctx: RunContext, scope: AuditScope): Promise<string> {
+  if ((name === "answer_member_agent" || name === "answer_member_request") && yesToSomethingElse(ctx.said, ctx.asked, snap)) {
+    return "مرفوض: رد العميل القصير ده على سؤالك إنت اللي قبله، مش على طلب فرد من عيلته. كمّل سؤالك، ولو عايز تفتح طلب العيلة اسأله عنه بالاسم.";
+  }
   if (name === "answer_member_agent") {
     const f = await fillAskId(sb, userId, input ?? {}, ctx.said ?? "");
     if ("ask" in f) return f.ask;
@@ -2054,7 +2060,7 @@ async function appointmentMemory(sb: SupabaseClient, userId: string, parts: unkn
     return "";
   }
   const notes = ((data ?? []) as Array<{ note: string }>).map((n) => `«${n.note}»`);
-  return notes.length ? `\nفاكر عن الميعاد ده: ${notes.join("، ")} — لو فيها حاجة تنفعه (يجهّزها، ياخدها معاه) قولها في جملة.` : "";
+  return notes.length ? `${MODEL_ONLY}فاكر عن الميعاد ده: ${notes.join("، ")} — لو فيها حاجة تنفعه (يجهّزها، ياخدها معاه) قولها في جملة.` : "";
 }
 
 
@@ -2483,7 +2489,8 @@ async function callAgentModel(
   temperature?: number,
 ) {
   const hinted = intentToolHints(message, priorAssistantText(history));
-  const narrowed = CHAT_TOOLS.filter((t) => hinted.includes(t.name));
+  const forced = forcedHints(message, hinted);
+  const narrowed = CHAT_TOOLS.filter((t) => forced.includes(t.name));
   const called = history.flatMap((t) => "toolCalls" in t && Array.isArray(t.toolCalls) ? t.toolCalls.map((c) => c.name) : []);
   // Groq من التعريفات الأصلية: بيقرر الخفيف بنفسه، وread_house وlog_transaction يفضلوا كاملين.
   const groqTools = groqToolsFor(tools, hinted, message);
@@ -2631,10 +2638,11 @@ async function spendsSince(sb: SupabaseClient, userId: string, from: string): Pr
 }
 
 /** What one question needs and nothing more. A fact that could not be read stays empty, so the model takes the turn. */
-async function loadAskFacts(
-  sb: SupabaseClient, userId: string, ask: Ask, clientHistory: SharedTurn[],
+export async function loadAskFacts(
+  sb: SupabaseClient, userId: string, ask: Ask, clientHistory: SharedTurn[], nowMs = Date.now(),
 ): Promise<{ facts: AskFacts; snapshot: Awaited<ReturnType<typeof buildSnapshot>> | null }> {
   if (ask.kind === "ack") {
+    if (await waitsOnMe(sb, userId, nowMs)) return { facts: { openQuestion: true }, snapshot: null };
     const last = pickHistory(await loadSharedHistory(sb, userId), clientHistory).findLast((t) => t.role === "assistant");
     return { facts: { openQuestion: last ? /[؟?]/.test(String(last.text)) : null }, snapshot: null };
   }
@@ -2765,7 +2773,9 @@ async function handleAgentTurnInLane(
   };
   const fast = jokeTurn ? null : parseFastPath(said.message);
   if (fast && lockedLanguage !== "en" && lockedLanguage !== "tr") {
-    const fastReply = await answerFastPath(sb, userId, fast, declaredSource, said);
+    const [fastReply, dialect] = await Promise.all([
+      answerFastPath(sb, userId, fast, declaredSource, said), customerDialect(sb, userId, said.message),
+    ]);
     if (fastReply) {
       // Usage is still recorded: this was a real request against the daily cap, it just
       // did not spend any tokens. Not recording it would make the cap undercount.
@@ -2777,7 +2787,7 @@ async function handleAgentTurnInLane(
       countSystemAnswer(sb, userId, fast.kind);
       return new Response(JSON.stringify({
         ok: true,
-        reply: fastReply.reply,
+        reply: inDialect(fastReply.reply, dialect),
         executed: visibleReceipts(fastReply.executed ?? []),
         proposals: fastReply.proposals,
         tool_attempted: fastReply.proposals.length > 0 || (fastReply.executed ?? []).length > 0,
@@ -2793,7 +2803,10 @@ async function handleAgentTurnInLane(
   const ask = jokeTurn || lockedLanguage === "en" || lockedLanguage === "tr" ? null : parseAsk(said.message);
   if (ask) {
     try {
-      const { facts, snapshot } = await loadAskFacts(sb, userId, ask, (Array.isArray(body.history) ? body.history : []) as SharedTurn[]);
+      const [{ facts, snapshot }, dialect] = await Promise.all([
+        loadAskFacts(sb, userId, ask, (Array.isArray(body.history) ? body.history : []) as SharedTurn[]),
+        customerDialect(sb, userId, said.message),
+      ]);
       prebuilt = snapshot;
       const reply = answerAsk(ask, facts);
       if (reply) {
@@ -2804,7 +2817,7 @@ async function handleAgentTurnInLane(
         }
         countSystemAnswer(sb, userId, `ask:${ask.kind}`);
         return new Response(JSON.stringify({
-          ok: true, reply, executed: [], proposals: [], tool_attempted: false, rejections: [], observations: [],
+          ok: true, reply: inDialect(reply, dialect), executed: [], proposals: [], tool_attempted: false, rejections: [], observations: [],
           fast_path: `ask:${ask.kind}`,
         }), { headers: CORS_HEADERS });
       }
@@ -3037,6 +3050,7 @@ async function handleAgentTurnInLane(
   // كلام العميل نفسه في المحادثة (كل القنوات) — الأدوات اللي بتاخد قيمة منه بالحرف (رقم فني) بتتحقق عليه.
   ctx.heard = history.filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")).join("\n").slice(-3000);
   ctx.said = String(message ?? "");
+  ctx.asked = priorAssistantText(history);
   // البوت بيلزق السؤال بنفسه؛ التطبيق بيتلزق له هنا، في اللي الموديل بيقراه بس (المحفوظ كلام العميل).
   const fromBot = declaredSource === "telegram";
   const openQ = fromBot
@@ -3087,6 +3101,8 @@ async function handleAgentTurnInLane(
       ...(snap?.asked_this_morning?.kind === "family_share" ? ["share_memory_with_family"] : []),
       // سؤال أول ٧٢ ساعة عن مواعيد دوا: «٨ الصبح» لوحدها مافيهاش اسم الدوا يجيب الأداة.
       ...(snap?.asked_this_morning?.tool ? [snap.asked_this_morning.tool] : []),
+      // Something from the family waits for this person: «أيوه» alone must reach the tool.
+      ...openAskTools(snap),
       // سؤال البداية اللي السيرفر لزقه في الرد اللي فات: «٢٥» لوحدها مافيهاش نية تجيب أداة الملف.
       ...(askedColdStartIn(priorAssistantText(history)) ? ["update_customer_profile"] : []),
       // «صلحت الحنفية» — الأداة جاهزة لو قال الاسم والرقم في نفس الرسالة.
@@ -4026,6 +4042,20 @@ function getAssistantName(_snap: any): { nameAr: string; nameEn: string } {
 
 /** البرومبت المختصر لـ Groq بنفس لهجة البرومبت الكامل (groqPrompt.ts، الفجوة ١٣). */
 const proactivePhrases = memoryPhraseStore();
+/** The dialect this customer is spoken to in, [said] being the message they just sent. A failed read means Egyptian. */
+async function customerDialect(sb: any, userId: string, said = ""): Promise<DialectCode> {
+  try {
+    const [{ data: u }, { data: p }, words] = await Promise.all([
+      sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle(),
+      sb.from("zad_customer_profile").select("dialect,dialect_region,city").eq("user_id", userId).maybeSingle(),
+      customerWords(sb, userId),
+    ]);
+    return conversationProfile(u?.country, { preferred: p?.dialect, text: `${words} ${said}`, currency: u?.currency, city: p?.city, region: p?.dialect_region }).dialect;
+  } catch {
+    return "EG";
+  }
+}
+
 /** عنوان مبادرة زاد بلهجة العميل؛ أي فشل في قراية اللهجة = القالب الأساسي. */
 async function proactiveTitleFor(
   sb: any,
@@ -4034,15 +4064,7 @@ async function proactiveTitleFor(
   /** م٨.٢: لو القالب المعروض اتختار من الـbandit لفرد معروف، بيتحط هنا عشان المنادي يسجله مع الإشعار (مكافأة الفتح). */
   shown?: { choice?: ShownChoice },
 ): Promise<string> {
-  let dialect: DialectCode = "EG";
-  try {
-    const [{ data: u }, { data: p }, words] = await Promise.all([
-      sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle(),
-      sb.from("zad_customer_profile").select("dialect,dialect_region,city").eq("user_id", userId).maybeSingle(),
-      customerWords(sb, userId),
-    ]);
-    dialect = conversationProfile(u?.country, { preferred: p?.dialect, text: words, currency: u?.currency, city: p?.city, region: p?.dialect_region }).dialect;
-  } catch { /* القالب الأساسي */ }
+  const dialect = await customerDialect(sb, userId);
   // م٨.٢: نبرة bandit للفرد (صاحب الحساب)، خلف ZAD_BANDIT_TONE (مقفول افتراضياً). أي فشل = القالب الأساسي.
   const tone = banditEnabled((k) => Deno.env.get(k)) ? async (base: string): Promise<string | null> => {
     const [{ data: mems }, { data: fm }] = await Promise.all([
@@ -5420,33 +5442,36 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
+      // With `part`, this run handles the families and accounts of that part only. No `part` = everyone.
+      const run = { part: body.part, parts: body.parts };
+      if (typeof body.part === "number") await markPartsReady(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), "family_digest");
       // 4.10: اجتماع العيلة (جمعة فقط، خلف ZAD_FAMILY_MEETING) على نفس الكرون، مستقل عن فلاج الموجز.
       if (shouldRunMeeting((k) => Deno.env.get(k), new Date())) {
         const sbMeet = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         // A meeting failure must not stop the daily digest below.
         try {
-          console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, (userId, title, text) => pushToDevice(sbMeet, userId, title, text, { route: "family", moment: "family_meeting" })))}`);
+          console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, (userId, title, text) => pushToDevice(sbMeet, userId, title, text, { route: "family", moment: "family_meeting" }), new Date(), run))}`);
         } catch (e) { console.error("[family_meeting] failed:", (e as Error).message); }
       }
       // 4.14: سؤال تصحيح المخزون (خلف ZAD_STOCK_ASK) على نفس الكرون؛ فشله ماينفعش يوقف الموجز.
       if (stockAskEnabled((k) => Deno.env.get(k))) {
         const sbStock = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[stock_ask] ${JSON.stringify(await runStockAsk(sbStock, (userId, title, text) => pushToDevice(sbStock, userId, title, text, { route: "pantry", moment: "stock_ask" })))}`);
+          console.log(`[stock_ask] ${JSON.stringify(await runStockAsk(sbStock, (userId, title, text) => pushToDevice(sbStock, userId, title, text, { route: "pantry", moment: "stock_ask" }), new Date(), run))}`);
         } catch (e) { console.error("[stock_ask] failed:", (e as Error).message); }
       }
       // 4.11/4.13: تجهيز الرحلة (خلف ZAD_TRAVEL_KIT) على نفس الكرون؛ فشله ماينفعش يوقف الباقي.
       if (travelKitEnabled((k) => Deno.env.get(k))) {
         const sbTrip = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[travel_kit] ${JSON.stringify(await runTravelKit(sbTrip, (userId, title, text) => pushToDevice(sbTrip, userId, title, text, { route: "pharmacy", moment: "travel_kit" })))}`);
+          console.log(`[travel_kit] ${JSON.stringify(await runTravelKit(sbTrip, (userId, title, text) => pushToDevice(sbTrip, userId, title, text, { route: "pharmacy", moment: "travel_kit" }), new Date(), run))}`);
         } catch (e) { console.error("[travel_kit] failed:", (e as Error).message); }
       }
       if (!familyDigestEnabled((k) => Deno.env.get(k))) {
         return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       }
       const sbDigest = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const summary = await runFamilyDigest(sbDigest, (userId, title, text) => pushToDevice(sbDigest, userId, title, text, { route: "family" }));
+      const summary = await runFamilyDigest(sbDigest, (userId, title, text) => pushToDevice(sbDigest, userId, title, text, { route: "family" }), new Date(), run);
       console.log(`[family_digest] ${JSON.stringify(summary)}`);
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
@@ -5456,31 +5481,33 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
+      // The cron calls every minute with `part`, so one run handles a thirtieth of the homes. No `part` = everyone.
+      const run = { part: body.part, parts: body.parts };
       // 4.22: سطر الوعي (خلف ZAD_AWARE) على نفس كرون الساعة؛ فشله ماينفعش يوقف اقتراح الصحيان.
       if (awareEnabled()) {
         const sbAw = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[aware] ${JSON.stringify(await runAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" })))}`);
+          console.log(`[aware] ${JSON.stringify(await runAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
         } catch (e) { console.error("[aware] failed:", (e as Error).message); }
         try {
-          console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" })))}`);
+          console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
         } catch (e) { console.error("[aware:fam] failed:", (e as Error).message); }
       }
       // 7.6: روتين التسوق المتكرر (خلف ZAD_ROUTINE_DELEGATION) على نفس كرون الساعة؛ فشله ماينفعش يوقف الباقي.
       if (routineDelegationEnabled()) {
         const sbRt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[routine] ${JSON.stringify(await runRoutineDelegations(sbRt, (userId, title, text) => pushToDevice(sbRt, userId, title, text, { route: "pantry", moment: "routine_delegation" })))}`);
+          console.log(`[routine] ${JSON.stringify(await runRoutineDelegations(sbRt, (userId, title, text) => pushToDevice(sbRt, userId, title, text, { route: "pantry", moment: "routine_delegation" }), new Date(), undefined, run))}`);
         } catch (e) { console.error("[routine] failed:", (e as Error).message); }
       }
       if (weeklyPredictEnabled()) {
         const sbWp = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[weekly_predict] ${JSON.stringify(await runWeeklyPredictor(sbWp, (userId, title, text) => pushToDevice(sbWp, userId, title, text, { route: "home", moment: "weekly_predict" })))}`);
+          console.log(`[weekly_predict] ${JSON.stringify(await runWeeklyPredictor(sbWp, (userId, title, text) => pushToDevice(sbWp, userId, title, text, { route: "home", moment: "weekly_predict" }), new Date(), run))}`);
         } catch (e) { console.error("[weekly_predict] failed:", (e as Error).message); }
       }
       if (!wakeSuggestEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
-      const summary = await runWakeSuggestions(createClient(SUPABASE_URL, SERVICE_ROLE_KEY));
+      const summary = await runWakeSuggestions(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), Date.now(), undefined, run);
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
 
@@ -5491,7 +5518,7 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       if (!attentionCapEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       const sbAtt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const summary = await runAttentionDigest(sbAtt, (userId, title, text) => pushToDevice(sbAtt, userId, title, text, undefined, false, false));
+      const summary = await runAttentionDigest(sbAtt, (userId, title, text) => pushToDevice(sbAtt, userId, title, text, undefined, false, false), Date.now(), { part: body.part, parts: body.parts });
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
 
@@ -5502,7 +5529,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const sbDaily = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       // الحسابات النشطة بس (zad_active_user_ids، ZAD_DREAM_PLAN.md ع٦): ٣ من ٦ عمرهم ما كلّموا زاد وكانوا
       // بياخدوا تحليل كل يوم. لو الدالة وقعت، الكل زي الأول — العقل مايسكتش بسببها.
-      const { data: active, error: activeErr } = await sbDaily.rpc("zad_active_user_ids", { p_days: 7 });
+      const { data: active, error: activeErr } = await allPages((from, to) => sbDaily.rpc("zad_active_user_ids", { p_days: 7 }).range(from, to));
       let ids: string[];
       if (!activeErr && Array.isArray(active)) {
         ids = (active as Array<string | { zad_active_user_ids?: string }>)
@@ -5510,19 +5537,23 @@ async function handleRequest(req: Request): Promise<Response> {
           .filter(Boolean);
       } else {
         console.error("zad_active_user_ids failed, analysing every account:", activeErr?.message);
-        const { data: accounts, error } = await sbDaily.from("zad_users").select("id").limit(500);
+        const { data: accounts, error } = await allPages<{ id: string }>((from, to) => sbDaily.from("zad_users").select("id").order("id").range(from, to));
         if (error) {
           return new Response(JSON.stringify({ ok: false, error: error.message }), { status: 500, headers: CORS_HEADERS });
         }
-        ids = (accounts ?? []).map((a: { id: string }) => a.id);
+        ids = (accounts ?? []).map((a) => a.id);
       }
-      ids = accountsOfPart(ids, body.part);
+      ids = accountsOfPart(ids, body.part, body.parts);
+      const pace = callPacer();
+      const researching = researchTurns(ids, Math.floor(Date.now() / 86_400_000));
       const work = trackedRun(() => sbDaily.from("zad_admin_alert_log"), `daily:${body.part ?? "all"}`, ids.length, () => runDailyForUsers(ids, async (userId) => {
         try {
+          const research = researching.has(userId);
+          await pace(research ? 1 + RESEARCH_CALLS : 1);
           const res = await fetch(`${SUPABASE_URL}/functions/v1/zad-brain`, {
             method: "POST",
             headers: { "content-type": "application/json", "authorization": `Bearer ${SERVICE_ROLE_KEY}` },
-            body: JSON.stringify({ trigger: "daily", user_id: userId }),
+            body: JSON.stringify({ trigger: "daily", user_id: userId, research }),
             signal: AbortSignal.timeout(140_000),
           });
           if (!res.ok) console.error(`[daily_brain] ${userId} → ${res.status}`);
@@ -5531,7 +5562,7 @@ async function handleRequest(req: Request): Promise<Response> {
           console.error(`[daily_brain] ${userId} failed:`, (e as Error).message);
           return false;
         }
-      }));
+      }, 5));
       const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
       if (runtime?.waitUntil) runtime.waitUntil(work);
       else await work;
@@ -5579,13 +5610,15 @@ async function handleRequest(req: Request): Promise<Response> {
       // never got their night (60 accounts on 12/12/2026). Now every account gets its own call with
       // user_id, three at a time, like run_daily_brain; each call does one account's work below.
       if (!targetUserId) {
-        const { data: accounts, error: accountsErr } = await sbDream.from("zad_users").select("id").order("id");
+        const { data: accounts, error: accountsErr } = await allPages<{ id: string }>((from, to) => sbDream.from("zad_users").select("id").order("id").range(from, to));
         if (accountsErr) {
           return new Response(JSON.stringify({ ok: false, error: accountsErr.message }), { status: 500, headers: CORS_HEADERS });
         }
-        const ids = accountsOfPart((accounts ?? []).map((a: { id: string }) => a.id), body.part);
+        const ids = accountsOfPart((accounts ?? []).map((a) => a.id), body.part, body.parts);
+        const pace = callPacer();
         const fanOut = trackedRun(() => sbDream.from("zad_admin_alert_log"), `nightly:${body.part ?? "all"}`, ids.length, () => runDailyForUsers(ids, async (userId) => {
           try {
+            await pace();
             const res = await fetch(`${SUPABASE_URL}/functions/v1/zad-brain`, {
               method: "POST",
               headers: { "content-type": "application/json", "authorization": `Bearer ${SERVICE_ROLE_KEY}` },
@@ -6362,7 +6395,8 @@ async function handleRequest(req: Request): Promise<Response> {
     // «فريق زاد»: الموظفين بيلفّوا على البيت قبل التحليل اليومي (staff.ts) — من غير نداء موديل —
     // وملاحظاتهم بتدخل الصندوق اللي الشات بيقراه، وبتدخل برومبت التحليل ده.
     const staff = trigger === "daily" ? await runStaffRound(sb, userId) : [];
-    if (trigger === "daily") {
+    // A morning run of many accounts lets only some research (dailyBrain.ts researchTurns).
+    if (trigger === "daily" && body.research !== false) {
       const research = await runResearch(sb, userId, async (q) =>
         ((await callCoreIntel("web_search", { query: q }, userId))?.results ?? []) as SearchHit[]);
       if (research) staff.push(research);
@@ -6377,8 +6411,10 @@ async function handleRequest(req: Request): Promise<Response> {
     if (trigger === "daily") {
       const isMinor = isChildSnapshot(snap) || await isMinorAccount(sb, userId);
       ctx.fromRules = true;
-      for (const card of await runDailyCards(sb, userId, snap, rankedStaff, isMinor)) {
-        const result = await runTool(sb, userId, card.tool, card.input, snap, ctx, scope);
+      const { dialect } = conversationProfile(snapshot?.country, { preferred: snapshot?.customer?.dialect, text: words, currency: snapshot?.currency });
+      for (const { tool, input } of await runDailyCards(sb, userId, snap, rankedStaff, isMinor)) {
+        const said = { ...input, title: inDialect(input.title, dialect), body: inDialect(input.body, dialect) };
+        const result = await runTool(sb, userId, tool, said, snap, ctx, scope);
         if (!result.startsWith("مرفوض:")) executedSummaries.push(result);
       }
       await sb.from("zad_brain_runs").update({
