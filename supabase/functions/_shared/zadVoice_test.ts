@@ -4,6 +4,8 @@ import {
   buildTtsPrompt,
   countryCode,
   EMOTION_DIRECTIONS,
+  GEMINI_TTS_CHAIN,
+  ttsPart,
   emotionForMoment,
   inferEmotion,
   isVoiceEmotion,
@@ -94,5 +96,17 @@ Deno.test("the accent belongs to the language of the text, and the recording is 
       const rest = buildTtsPrompt({ text: "تمام", emotion, voice, country: "EG" }).replace(/Clean studio recording:.*/, "");
       assert(!/gasp|breath|sigh|huff|sniffle|crack|snort/i.test(rest), `${voice}/${emotion}`);
     }
+  }
+});
+
+Deno.test("the 3.8 voices get only the words to say; the directions travel beside them", () => {
+  const input = { text: "افطر وخد دواك", emotion: "caring", country: "EG" } as const;
+  for (const model of GEMINI_TTS_CHAIN) {
+    const part = ttsPart(model, input);
+    if (model.startsWith("gemini-3.8")) {
+      assertEquals(part.text, input.text, model);
+      assertStringIncludes(part.speechMetadata!.style, "Egyptian");
+      assertStringIncludes(part.speechMetadata!.style, EMOTION_DIRECTIONS.caring);
+    } else assertEquals(part, { text: buildTtsPrompt(input) }, model);
   }
 });
