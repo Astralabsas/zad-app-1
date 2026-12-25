@@ -43,22 +43,34 @@ export interface House {
   refills?: Array<[string, string]>;
   /** Sleep hours each member agreed to share. */
   sleep?: Record<string, [string, string]>;
+  /** The caller has no home on Zad. */
+  solo?: boolean;
+  /** Members who have no account in this home. */
+  gone?: string[];
+  /** The caller's own zad_household_members rows. */
+  people?: Row[];
+  /** The caller's account is a minor's. */
+  minor?: boolean;
 }
 
 export function family(h: House) {
   const who: Array<[string, string, string, MeshMember["memberKind"]]> = [
     [DAD, "admin", "بابا", "parent"], [MOM, "member", "ماما", "parent"], [GRAN, "member", "تيتا", "elder"], [KID, "child", "يوسف", "child"],
   ];
+  const here = h.solo ? [] : who.filter(([id]) => !h.gone?.includes(id));
   const paid = h.bought ?? [], hand = h.available === undefined ? 800 : h.available;
   const fees = (h.appts ?? []).filter((a) => Number(a.expected_cost) > 0).map((a) => ({ kind: "appointment", title: a.title, amount: a.expected_cost, appointment_id: a.id }));
   const reserved = fees.reduce((n, f) => n + Number(f.amount), 0);
   const tables: Record<string, Row[]> = {
-    family_members: who.map(([user_id, role, alias]) => ({ user_id, role, alias, family_id: "fam", is_home: true })),
+    family_members: here.map(([user_id, role, alias]) => ({ user_id, role, alias, family_id: "fam", is_home: true })),
     zad_users: who.map(([id]) => ({
       id, timezone: "Africa/Cairo", country: "EG", share_rest_times: !!h.sleep?.[id],
       sleep_bed: h.sleep?.[id]?.[0] ?? null, sleep_wake: h.sleep?.[id]?.[1] ?? null,
     })),
-    zad_household_members: [{ linked_user_id: KID, kind: "child", archived_at: null }],
+    zad_household_members: [
+      ...(h.solo ? [] : [{ linked_user_id: KID, kind: "child", archived_at: null }]),
+      ...(h.people ?? []).map((p) => ({ user_id: DAD, linked_user_id: null, archived_at: null, relation: null, birth_year: null, family_member_id: null, ...p })),
+    ],
     family_groups: [{ id: "fam", two_ok_above: null }],
     zad_household_staff: h.trips ? [{ id: "d1", family_id: "fam", kind: "driver", label: "السواق", user_id: "driver" }] : [],
     zad_trips: (h.trips ?? []).map(([title, at]) => ({
@@ -81,6 +93,7 @@ export function family(h: House) {
   const rpcs: Record<string, unknown> = {
     zad_budget_state: { available: hand === null ? null : hand - reserved, days_left: 6, currency: "EGP", committed: reserved, committed_items: fees },
     zad_pantry_runout_for: h.stock ?? [],
+    zad_is_minor_user: !!h.minor,
   };
   const wrote: string[] = [];
   const sb = {
@@ -105,13 +118,13 @@ export function family(h: House) {
     // deno-lint-ignore no-explicit-any
   } as any;
 
-  const members: MeshMember[] = who.map(([userId, role, alias, memberKind]) => ({
+  const members: MeshMember[] = here.map(([userId, role, alias, memberKind]) => ({
     userId, memberId: `m-${userId[0]}`, alias, role, chatId: null, familyId: "fam", memberKind, birthYear: null, childMode: memberKind === "child",
     relation: userId === MOM ? "wife" : null,
   }));
   const sent: Row[] = [];
   const port: DayHandoffPort = {
-    household: () => Promise.resolve({ sender: members[0], members }),
+    household: () => Promise.resolve(h.solo ? null : { sender: members[0], members }),
     insert: (r) => (sent.push({ ...r, status: "pending" } as unknown as Row), Promise.resolve(null)),
     dayParts: (from, d) =>
       Promise.resolve(
