@@ -38,7 +38,7 @@ const MON=['ديسمبر','نوفمبر','أكتوبر','سبتمبر','أغسط
 const Rewind=({a,b})=>{const t=useT(),n=lerp(t,a,b,0,24,Easing.bezier(.5,0,.35,1)),k=Math.min(24,Math.floor(n)),f=n-k;
  return <><div style={{position:'absolute',left:540-330,top:560,width:660,height:560,background:'linear-gradient(#111c3aee,#070c1cf5)',border:`2px solid ${K.gold}`,borderRadius:30,boxShadow:'0 40px 90px #000c',overflow:'hidden'}}><div style={{height:96,background:GOLD,...txt(58,900,'#1a1305'),lineHeight:'88px'}}>{2026-Math.floor(k/12)}</div>
   <div style={{transform:`translateY(${f*90}px)`,opacity:1-f*.8,filter:`blur(${k<24?f*7:0}px)`}}><div style={{...txt(150,900,'#fff'),marginTop:46}}>{MON[k%12]}</div><div style={txt(56,700,K.gold)}><bdi dir="ltr">−29</bdi> ريال</div></div></div>
-  <div style={{position:'absolute',top:1150,width:1080,...txt(66,800,'#fff'),textShadow:'0 4px 16px #000'}}>قبل {k<=2?['...','شهر','شهرين'][k]:k<=10?`${k} شهور`:`${k} شهر`}</div></>};
+  <div style={{position:'absolute',top:1150,width:1080,...txt(66,800,'#fff'),textShadow:'0 4px 16px #000'}}>{k<=2?['هذا الشهر','قبل شهر','قبل شهرين'][k]:k<=10?`قبل ${k} شهور`:`قبل ${k} شهر`}</div></>};
 const Trial=({at})=>{const t=useT(),s=at('جرّب'),m=at('مجانًا'),c=t>=m+.35?lerp(t,m+.35,m+.55,0,1):0,z=lerp(t,s+.6,m+.5,1,1.16,Easing.inOut(Easing.quad)),press=t>m&&t<m+.16?.95:1;
  return <Night><Dust seed={3}/><div style={{position:'absolute',inset:0,transform:`scale(${z})`,transformOrigin:'540px 1000px'}}>
   <div style={{position:'absolute',left:130,top:430,width:820,background:'#f7f4ee',borderRadius:54,boxShadow:'0 50px 120px #000c',padding:'60px 50px 54px',direction:'rtl',textAlign:'center'}}>
