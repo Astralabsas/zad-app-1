@@ -27,7 +27,6 @@ jobs:
         env:
           GEMINI_API_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
           GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
-          GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
         run: deno run -A supabase/scripts/alarm_voices.ts alarm_voices
       - uses: actions/upload-artifact@v4
         if: always()
