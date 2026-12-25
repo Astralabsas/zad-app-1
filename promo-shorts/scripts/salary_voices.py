@@ -7,8 +7,9 @@ LINES = json.load(open(os.path.join(ROOT, "salary", os.environ.get("LINES", "lin
 keys = [v for v in (os.environ.get(k) for k in ("K1", "K2", "K3")) if v]
 GROQ = next((k for k in keys if k.startswith("gsk_")), None)
 GEMINI = [k for k in keys if not k.startswith("gsk_")]
-STYLE = ("A young Saudi man narrating a fast, witty YouTube business documentary in natural Saudi dialect. "
-         "Sounds like a real person telling a friend a surprising story: varied pace, real pauses, no announcer voice.")
+STYLE = ("A Saudi man with a deep, warm, velvety voice narrating a premium cinematic mystery documentary in natural Saudi dialect. "
+         "Slow and unhurried: he lets every sentence land, leaves real silences at the dots, lowers his voice for secrets, and smiles at the jokes. "
+         "Intimate, close to the microphone, confident. A real storyteller, never an announcer, never rushed.")
 
 
 def call(url, body, headers, tries=5):
@@ -62,24 +63,16 @@ def save(raw, path, mime="wav"):
 os.makedirs(OUT, exist_ok=True)
 print("groq", bool(GROQ), "gemini keys", len(GEMINI))
 full = "\n\n".join(l["text"] for l in LINES)
-for voice in ("Charon", "Iapetus", "Sadachbia"):
+# نفس الراوي مرتين (بنختار الأحسن)، وصوت أعمق للمقارنة
+for name, voice in (("Charon-1", "Charon"), ("Charon-2", "Charon"), ("Algenib", "Algenib")):
     for key in GEMINI:
         got = gemini(full, voice, key)
         if got:
-            p = os.path.join(OUT, f"gemini-{voice}.wav")
+            p = os.path.join(OUT, f"gemini-{name}.wav")
             save(got[0], p, got[1])
             if GROQ:
                 json.dump(words(p), open(p[:-3] + "json", "w"), ensure_ascii=False)
-            print("ok gemini", voice, flush=True)
+            print("ok gemini", name, flush=True)
             break
-if GROQ:
-    for voice in ("fahad", "abdullah", "sultan"):
-        d = os.path.join(OUT, "groq-" + voice)
-        os.makedirs(d, exist_ok=True)
-        for line in LINES:
-            raw = groq(line["text"], voice)
-            if raw:
-                p = os.path.join(d, line["id"] + ".wav")
-                save(raw, p)
-                json.dump(words(p), open(p[:-3] + "json", "w"), ensure_ascii=False)
-        print("done", voice, len(os.listdir(d)), flush=True)
+if not any(f.endswith(".wav") for f in os.listdir(OUT)):
+    raise SystemExit("no voice came back")
