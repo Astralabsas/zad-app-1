@@ -1,6 +1,6 @@
 -- The last five jobs that went through every home in one request now run in parts (1,000 homes, 150 s per run).
 -- Same part = same home/family: functions read `part`/`parts`; a call without them still handles everyone.
---   telegram-checkin-daily              '20,50 15-21 * * *' -> every minute, 30 parts (twice an hour as before)
+--   telegram-checkin-daily              '20,50 15-21 * * *' -> every minute, 20 parts: each account three times an hour, so also in the last 20 minutes before midnight
 --   telegram-subscription-alerts-daily  '0 9 * * *'         -> 09:00-09:19, 20 parts
 --   attention-evening-digest            '5 * * * *'         -> :05-:24 of every hour, 20 parts
 --   family-morning-digest               '10 5 * * *'        -> 05:10-05:29, 20 parts
@@ -43,7 +43,7 @@ begin
             'Content-Type', 'application/json',
             'X-Checkin-Cron-Secret', public.zad_cron_secret('zad_checkin_cron_secret')
           ),
-          body := jsonb_build_object('part', extract(minute from now())::int % 30, 'parts', 30),
+          body := jsonb_build_object('part', extract(minute from now())::int % 20, 'parts', 20),
           timeout_milliseconds := 55000
         ) as request_id;
       $cron$

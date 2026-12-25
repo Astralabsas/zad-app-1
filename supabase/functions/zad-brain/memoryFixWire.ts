@@ -58,6 +58,20 @@ export function openAskTools(snap: unknown): string[] {
   ];
 }
 
+const ANSWERS_THEM = /(?:^|\s)[وف]?(?:رد|قول|بلغ|عرف|هقدر|اقدر|مقدرش)|ارد عل|بيسال|بتسال|سال عن|سالت|طلب منك/;
+
+/**
+ * A short «أيوه» answers what Zad asked last. When that was something else (another loaf?), it is no yes to what a relative asked,
+ * and a relative is never told anything on it.
+ */
+export function yesToSomethingElse(said: string | undefined, asked: string | undefined, snap: unknown): boolean {
+  const reply = norm(said ?? "").trim(), last = norm(asked ?? "");
+  if (reply.split(/\s+/).length > 4 || !/[؟?]/.test(last) || ANSWERS_THEM.test(reply) || ANSWERS_THEM.test(last)) return false;
+  const family = (snap as { family?: Record<"agent_asks" | "requests", Array<{ from?: string; question?: string; text?: string }> | undefined> } | null)?.family;
+  return ![...(family?.agent_asks ?? []), ...(family?.requests ?? [])]
+    .some((w) => [w.from, w.question, w.text].some((t) => t && last.includes(norm(t).slice(0, 60))));
+}
+
 /** An ask (24 h) or a family request is waiting for this person, so «تمام» is an answer, not a sign-off. */
 export async function waitsOnMe(sb: SupabaseClient, userId: string, nowMs = Date.now()): Promise<boolean> {
   const { data } = await sb.from("zad_agent_handoffs").select("handoff_kind,created_at")

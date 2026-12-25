@@ -21,7 +21,7 @@ import { travelCompareEnabled } from "../_shared/travelCompare.ts";
 import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { ERRAND_ASK, ERRAND_SOMEONE } from "../_shared/errandWhy.ts";
-import { FAMILY_DAY_INTENT, mixesFamilyDay } from "./familyDayTool.ts";
+import { asksFamilyDay, FAMILY_DAY_INTENT, mixesFamilyDay } from "./familyDayTool.ts";
 import { AWAY_COVER_ASKED, AWAY_COVER_INTENT, awayCoverEnabled } from "./awayCoverTool.ts";
 import { MANASIK_INTENT } from "./manasikGuide.ts";
 
@@ -525,6 +525,10 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (normalize(priorReply).includes("احفظه في الفنيين") || TECHNICIAN_SAVE_INTENT.test(norm)) tools.push("save_trusted_technician");
   return [...new Set(tools)];
 }
+
+/** The hinted tools a first answer in words is thrown away for. A message that only might be a day to plan keeps its answer. */
+export const forcedHints = (message: string, hinted: readonly string[]): string[] =>
+  hinted.filter((t) => t !== "plan_family_day" || asksFamilyDay(normalize(message)));
 
 // «جاهز، سُجلت! 👌» على «فكرني كمان ٥ د وبعدين كل ساعة» — ولا أداة اتنادت، ولا رفض (zad_brain_runs
 // ٢٠٢٦-٠٩-١٥ ٠٤:٢٢). مراجعة الادعاءات في العقل بتشتغل بس لو فيه تنفيذ؛ اللفة اللي مفيهاش أي أداة كانت بتعدّي.

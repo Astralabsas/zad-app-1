@@ -93,6 +93,8 @@ export interface SheinPickRow {
   reason: string;
   web_url: string;
   app_url: string | null;
+  /** The link opens the store, not this item. */
+  section?: boolean;
 }
 
 /**
@@ -136,11 +138,15 @@ export function matchSheinPicks(rows: readonly SheinPickRow[], store: string, it
  * منتجات العميل (member picks) ليها صفحة منتج: لو تجربة لينك المنتج شغالة (ZAD_SHEIN_PRODUCT_PARAMS) لينكها هو الصفحة +
  * باراميترات المالك، وغير كده لينك اللوحة زي ما جه من الداتابيز. صفحة المنتج نفسها (page_url) عمرها ما بتخرج للعميل.
  */
-export function withProductLinks<T extends Record<string, unknown>>(items: readonly T[], env?: Env): Array<Omit<T, "page_url">> {
+export function withProductLinks<T extends Record<string, unknown>>(
+  items: readonly T[],
+  env?: Env,
+): Array<Omit<T, "page_url"> & { section?: boolean }> {
   return items.map((item) => {
     const { page_url, ...rest } = item;
     const product = sheinProductCommissionUrl(page_url, env);
-    return (product ? { ...rest, web_url: product, app_url: product } : rest) as Omit<T, "page_url">;
+    // The dashboard link opens the store, not this item: the card says it is a section.
+    return (product ? { ...rest, web_url: product, app_url: product } : page_url ? { ...rest, section: true } : rest) as Omit<T, "page_url"> & { section?: boolean };
   });
 }
 
@@ -377,7 +383,9 @@ export function describeChatDeals(
     ...(sheinLines.length || sheinPicks.length
       ? [
         "اختيارات من SHEIN (لبس وبيت؛ من غير أسعار مكتوبة — السعر على الصفحة؛ اللينك بيفتح تطبيق SHEIN لو متثبت):",
-        ...sheinPicks.map((p) => `- ${p.title} — SHEIN${p.reason === "needed" ? " (محتاجه)" : ""} — ${sheinPickLink(p)}`),
+        ...sheinPicks.map((p) =>
+          `- ${p.section ? `قسم «${p.title}» (اللينك بيفتح المحل، مش منتج بعينه)` : p.title} — SHEIN${p.reason === "needed" ? " (محتاجه)" : ""} — ${sheinPickLink(p)}`
+        ),
         ...sheinLines,
         "لينكات SHEIN دي لينكات أفلييت: انسخها بالحرف زي ما هي، ماتختصرهاش ولا تضيف عليها ولا تشيل منها حاجة. " +
         "زاد بياخد عمولة صغيرة من الشراء منها من غير ما السعر يزيد على العميل — قول كده في سطر لو عرضتها.",
