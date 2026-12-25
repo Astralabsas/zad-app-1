@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { customerLine, historyForAnswer, isToolFailure, isWrite, silentWriteFallback, visibleReceipts } from "./receipts.ts";
+import { customerLine, historyForAnswer, isToolFailure, isWrite, MODEL_ONLY, silentWriteFallback, visibleReceipts } from "./receipts.ts";
 import { identityOverwrites } from "../_shared/customerProfile.ts";
 
 Deno.test("receipts: a read tool never becomes a receipt (web_search JSON used to reach Telegram)", () => {
@@ -109,4 +109,13 @@ Deno.test("receipts: the customer's own words and a plain result stay as they ar
   assertEquals(customerLine("طلب «قول للعميل يستنى. ماتقولش لحد» اتبعت"), "طلب «قول للعميل يستنى. ماتقولش لحد» اتبعت");
   assertEquals(customerLine("اتضاف للمخزون: رز 2.5 كيلو"), "اتضاف للمخزون: رز 2.5 كيلو");
   assertEquals(customerLine("اتسجل 50 ج.م. في البقالة"), "اتسجل 50 ج.م. في البقالة");
+});
+
+Deno.test("receipts: what memory recalled and what the model should ask never reach the customer", () => {
+  const booked = "تم تسجيل الميعاد «جلسة علاج» الخميس، ٥:٠٠ م — هفكّره بصوتي في وقته.";
+  const recalled = `${MODEL_ONLY}فاكر عن الميعاد ده: «والدتي عندها ٧٥ سنة.\nالإيجار ٣٥٠٠»، «الغاز والنت أول الشهر» — قولها في جملة.`;
+  const ask = `${MODEL_ONLY}اسأل العميل السؤال ده بس: «أفكّر ماما؟». لو وافق: «أفكّره» ⇒ remind_member.`;
+  for (const extra of [recalled, ask, recalled + ask]) {
+    assertEquals(visibleReceipts([{ tool: "add_appointment", summary: booked + extra }])[0].summary, booked);
+  }
 });

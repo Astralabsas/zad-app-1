@@ -10,6 +10,8 @@ import {
   routineDelegationEnabled,
 } from "../_shared/routineDelegation.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
+import { accountsOfPart, type RunPart } from "./dailyBrain.ts";
+import { allPages } from "../_shared/allPages.ts";
 
 export const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 export type Weekday = typeof WEEKDAYS[number];
@@ -129,13 +131,17 @@ export function localParts(now: Date, tz: string): { date: string; hour: number;
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 
-export async function runRoutineDelegations(sb: SupabaseClient, push: RoutinePush, now: Date = new Date(), env?: (n: string) => string | undefined) {
+export async function runRoutineDelegations(sb: SupabaseClient, push: RoutinePush, now: Date = new Date(), env?: (n: string) => string | undefined, run: RunPart = {}) {
   const out = { rules: 0, ran: 0, added: 0, failed: 0, notified: 0 };
   if (!routineDelegationEnabled(env)) return out;
-  const { data } = await sb.from("zad_routine_delegations")
-    .select("id,user_id,family_id,rule_kind,scope,title,schedule_cron,config,requires_confirm,enabled,revoked_at,created_at")
-    .eq("enabled", true).is("revoked_at", null).eq("rule_kind", "recurring_staple").eq("scope", "shopping").limit(1000);
-  const rules = (data ?? []) as RuleRow[];
+  const { data } = await allPages<RuleRow>((from, to) =>
+    sb.from("zad_routine_delegations")
+      .select("id,user_id,family_id,rule_kind,scope,title,schedule_cron,config,requires_confirm,enabled,revoked_at,created_at")
+      .eq("enabled", true).is("revoked_at", null).eq("rule_kind", "recurring_staple").eq("scope", "shopping").order("id").range(from, to)
+  );
+  const all = data ?? [];
+  const mine = new Set(accountsOfPart([...new Set(all.map((r) => r.user_id))], run.part, run.parts));
+  const rules = all.filter((r) => mine.has(r.user_id));
   out.rules = rules.length;
   const tzCache = new Map<string, string>();
   const minorCache = new Map<string, boolean>();

@@ -976,7 +976,8 @@ export const CHAT_TOOLS: ToolDef[] = [
     // 8.2 (ZAD_FAMILY_MESH): «رتّبلي مشاوير بكرة».
     name: "plan_family_day",
     description:
-      "يوم فيه كذا ميعاد ومشوار: بيقول إيه اللي بيتعارض (وقت العميل، أو السواق، أو الفلوس) ويقترح ترتيب. " +
+      "يوم فيه كذا ميعاد ومشوار، أو كلام بيجمع ناس ووقت وعربية ودوا وفلوس: بيقول إيه اللي بيتعارض (وقت العميل، أو السواق، أو الفلوس)، والدوا وحاجات البيت اللي بتخلص لحد اليوم ده ومين يجيبها، والمتاح قبل وبعد لحد القبض، والسبب واختيار تاني. " +
+      "بيقرا المتسجّل، واللي العميل قاله دلوقتي ومش متسجّل حطه في said زي ما قاله: السيرفر هو اللي بيحسب، وبيرفض أي رقم العميل ماقالوش. " +
       "action=plan (الافتراضي) قراءة بس ومابيغيّرش أي ميعاد. بيشوف مواعيد العميل نفسه ومشاوير سواق البيت، مش مواعيد باقي الأفراد. " +
       "action=apply بعد موافقة العميل الصريحة: بيسجّل لكل فرد بالغ جزؤه من الخطة (لسه ماوصلش، بيوصل لوحده)؛ محتاج plan_key من رد plan. للبالغين بس.",
     input_schema: {
@@ -985,6 +986,48 @@ export const CHAT_TOOLS: ToolDef[] = [
         day: { type: "string", description: "اليوم YYYY-MM-DD" },
         action: { type: "string", enum: ["plan", "apply"] },
         plan_key: { type: "string", description: "apply: المفتاح اللي رجع من plan بالحرف" },
+        said: {
+          type: "object",
+          description: "كلام العميل عن اليوم ده بس. اللي ماقالوش سيبه فاضي. الأسماء زي أفراد البيت. apply محتاج نفس said بتاع plan.",
+          properties: {
+            appointments: {
+              type: "array", description: "لحد ٥",
+              items: {
+                type: "object",
+                properties: {
+                  title: { type: "string" },
+                  at: { type: "string", description: "HH:MM بنظام ٢٤ ساعة" },
+                  for_person: { type: "string", description: "فاضي = العميل نفسه" },
+                  cost: { type: "number" },
+                },
+                required: ["title", "at"],
+              },
+            },
+            needs: {
+              type: "array", description: "دوا أو حاجة للبيت خلصت أو هتخلص لحد اليوم ده، لحد ٥",
+              items: {
+                type: "object",
+                properties: {
+                  name: { type: "string" },
+                  kind: { type: "string", enum: ["medicine", "grocery"] },
+                  for_person: { type: "string" },
+                  price: { type: "number" },
+                },
+                required: ["name", "kind"],
+              },
+            },
+            available: { type: "number", description: "الفلوس اللي قال إنها معاه" },
+            busy: {
+              type: "array", description: "شغل أو سفر أو نوم، مش ميعاد مكتوب في appointments. لحد ٥",
+              items: {
+                type: "object",
+                properties: { who: { type: "string", description: "me أو اسم الفرد" }, from: { type: "string" }, to: { type: "string" } },
+                required: ["who", "from", "to"],
+              },
+            },
+            car_with: { type: "string", description: "عربية البيت مع مين: me أو اسم الفرد" },
+          },
+        },
       },
       required: ["day"],
     },

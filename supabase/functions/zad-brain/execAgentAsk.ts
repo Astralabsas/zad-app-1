@@ -146,7 +146,7 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       return (data as AskRow | null) ?? null;
     },
     async settle(id, from, to, payload) {
-      const { data } = await sb.from("zad_agent_handoffs").update({ status: to, payload }).eq("id", id).eq("status", from).select("id");
+      const { data } = await sb.from("zad_agent_handoffs").update({ status: to, payload, done_at: new Date().toISOString() }).eq("id", id).eq("status", from).select("id");
       return (data ?? []).length === 1;
     },
     async quiet(userId, nowMs) { return (await supabaseDeliveryPort(sb).recipientClock(userId)).quiet(nowMs); },

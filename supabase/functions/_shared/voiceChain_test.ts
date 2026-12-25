@@ -49,3 +49,12 @@ Deno.test("order: first healthy provider wins; a 400 does not cool", async () =>
   assertEquals(calls, ["a", "b"]);
   assertEquals(cool.size, 0);
 });
+
+Deno.test("missed says why each step stayed silent, resting and thrown ones too", async () => {
+  const { store } = memStore();
+  await runVoiceChain([step("a", 429)], store, () => 0);
+  const boom = { id: "b", run: () => Promise.reject(new DOMException("slow", "AbortError")) };
+  const missed: string[] = [];
+  assertEquals(await runVoiceChain([step("a", 200), boom], store, () => 1, null, missed), null);
+  assertEquals(missed, ["a:resting", "b:AbortError"]);
+});

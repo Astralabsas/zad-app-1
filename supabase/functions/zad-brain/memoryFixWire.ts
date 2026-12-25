@@ -4,7 +4,7 @@ import { approvalNudge } from "../_shared/approvalNudge.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { parseMemoryCorrection } from "../_shared/memoryCorrection.ts";
 import { type OpenAsk, pickAgentAsk } from "../_shared/agentAskPick.ts";
-import { askPendingLines } from "../_shared/askPendingLine.ts";
+import { askAnsweredLines, askPendingLines } from "../_shared/askPendingLine.ts";
 import { type PersonalFact, shareOfferLine, shareSuggestions } from "../_shared/shareSuggest.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 
@@ -49,17 +49,86 @@ export async function fillAskId(
   return id ? { input: { ...input, handoff_id: id } } : { ask: "مرفوض: مش عارف تقصد سؤال مين — اسأل العميل يقصد سؤال أنهي فرد." };
 }
 
+/** A bare «أيوه» names no tool: while something waits for this person, its answer tool is offered on any message. */
+export function openAskTools(snap: unknown): string[] {
+  const family = (snap as { family?: { agent_asks?: unknown[]; requests?: unknown[] } | null } | null)?.family;
+  return [
+    ...(family?.agent_asks?.length ? ["answer_member_agent"] : []),
+    ...(family?.requests?.length ? ["answer_member_request"] : []),
+  ];
+}
+
+const ANSWERS_THEM = /(?:^|\s)[وف]?(?:رد|قول|بلغ|عرف|هقدر|اقدر|مقدرش)|ارد عل|بيسال|بتسال|سال عن|سالت|طلب منك/;
+
+/**
+ * A short «أيوه» answers what Zad asked last. When that was something else (another loaf?), it is no yes to what a relative asked,
+ * and a relative is never told anything on it.
+ */
+export function yesToSomethingElse(said: string | undefined, asked: string | undefined, snap: unknown): boolean {
+  const reply = norm(said ?? "").trim(), last = norm(asked ?? "");
+  if (reply.split(/\s+/).length > 4 || !/[؟?]/.test(last) || ANSWERS_THEM.test(reply) || ANSWERS_THEM.test(last)) return false;
+  const family = (snap as { family?: Record<"agent_asks" | "requests", Array<{ from?: string; question?: string; text?: string }> | undefined> } | null)?.family;
+  return ![...(family?.agent_asks ?? []), ...(family?.requests ?? [])]
+    .some((w) => [w.from, w.question, w.text].some((t) => t && last.includes(norm(t).slice(0, 60))));
+}
+
+/** An ask (24 h) or a family request is waiting for this person, so «تمام» is an answer, not a sign-off. */
+export async function waitsOnMe(sb: SupabaseClient, userId: string, nowMs = Date.now()): Promise<boolean> {
+  const { data } = await sb.from("zad_agent_handoffs").select("handoff_kind,created_at")
+    .eq("to_user_id", userId).eq("status", "delivered").in("handoff_kind", ["agent_ask", "errand"]).order("created_at", { ascending: false }).limit(10);
+  return ((data ?? []) as Array<{ handoff_kind: string; created_at: string }>)
+    .some((r) => r.handoff_kind === "errand" || nowMs - Date.parse(r.created_at) <= 24 * 3_600_000);
+}
+
+/** One line per day plan this user sent whose day has not passed: who accepted, who refused, who has not answered. */
+async function planAnswerLines(sb: SupabaseClient, userId: string, names: Map<string, string>, nowMs: number): Promise<string[]> {
+  const { data } = await sb.from("zad_agent_handoffs").select("to_user_id,status,payload")
+    .eq("from_user_id", userId).eq("handoff_kind", "errand").order("created_at", { ascending: false }).limit(40);
+  const parts = ((data ?? []) as Array<{ to_user_id: string; status: string; payload?: { plan_key?: string; day?: string } }>)
+    .filter((r) => r.payload?.plan_key && r.payload.day);
+  if (!parts.length) return [];
+  const { data: user } = await sb.from("zad_users").select("timezone").eq("id", userId).maybeSingle();
+  const zone = (user as { timezone?: string | null } | null)?.timezone || "Africa/Cairo";
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(nowMs);
+  const days = new Map<string, Map<string, string>>(); // day -> person -> newest status
+  for (const r of parts) {
+    const day = r.payload!.day!;
+    if (day < today) continue;
+    const people = days.get(day) ?? new Map<string, string>();
+    if (!people.has(r.to_user_id)) people.set(r.to_user_id, r.status);
+    days.set(day, people);
+  }
+  return [...days].sort(([a], [b]) => a < b ? -1 : 1).map(([day, people]) => {
+    const who = (...statuses: string[]) =>
+      [...people].filter(([, s]) => statuses.includes(s)).map(([id]) => names.get(id) ?? "فرد من العيلة").join("، ");
+    const groups = [["وافق", who("done", "accepted")], ["رفض", who("declined")], ["لسه ماردّش", who("pending", "delivered", "expired")]];
+    return `خطة يوم ${day}: ${groups.filter(([, n]) => n).map(([label, n]) => `${label}: ${n}`).join(" | ")}`;
+  });
+}
+
 /** Snapshot lines for the family block: asks the user sent and still waits on, plus at most one share offer. */
 export async function familyHintLines(
   sb: SupabaseClient, userId: string, names: Map<string, string>, canShare: boolean, nowMs = Date.now(),
-): Promise<{ asks_waiting?: string[]; share_offer?: string; approvals_waiting?: string }> {
-  const out: { asks_waiting?: string[]; share_offer?: string; approvals_waiting?: string } = {};
+): Promise<{ asks_waiting?: string[]; asks_answered?: string[]; plan_answers?: string[]; share_offer?: string; approvals_waiting?: string }> {
+  const out: { asks_waiting?: string[]; asks_answered?: string[]; plan_answers?: string[]; share_offer?: string; approvals_waiting?: string } = {};
   const { data: sent } = await sb.from("zad_agent_handoffs").select("to_user_id,created_at,status,payload")
     .eq("from_user_id", userId).eq("handoff_kind", "agent_ask").in("status", ["pending", "delivered"]).order("created_at").limit(10);
   const asks = ((sent ?? []) as Array<{ to_user_id: string; created_at: string; status: string; payload: { question?: string } }>)
     .map((r) => ({ toAlias: names.get(r.to_user_id) ?? "فرد من العيلة", question: r.payload?.question ?? "", created_at: r.created_at, status: r.status }));
   const lines = askPendingLines(asks, nowMs);
   if (lines.length) out.asks_waiting = lines;
+  // shortcut: the newest 10 by created_at hold every answer of the last 24 h unless one person sends 10+ asks a day.
+  const { data: back } = await sb.from("zad_agent_handoffs").select("to_user_id,created_at,done_at,status,payload")
+    .eq("from_user_id", userId).eq("handoff_kind", "agent_ask").in("status", ["done", "declined"])
+    .order("created_at", { ascending: false }).limit(10);
+  const answered = askAnsweredLines(
+    ((back ?? []) as Array<{ to_user_id: string; created_at: string; done_at: string | null; status: string; payload: { question?: string; answer?: string } }>)
+      .map((r) => ({ toAlias: names.get(r.to_user_id) ?? "فرد من العيلة", question: r.payload?.question ?? "", answer: r.payload?.answer, created_at: r.created_at, done_at: r.done_at, status: r.status })),
+    nowMs,
+  );
+  if (answered.length) out.asks_answered = answered;
+  const plans = await planAnswerLines(sb, userId, names, nowMs);
+  if (plans.length) out.plan_answers = plans;
   try { // errands awaiting the house-money holder's OK; any error means no line
     const { data: resp } = await sb.from("zad_family_responsibilities").select("family_id,ends_at")
       .eq("user_id", userId).eq("domain", "house_money").is("revoked_at", null).limit(5);

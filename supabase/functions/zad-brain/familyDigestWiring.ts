@@ -15,6 +15,9 @@ import type {
   Subject,
 } from "../_shared/or/visibilityMatrix.ts";
 import { makeFamilyScope } from "../_shared/familyScope.ts";
+import { allPages } from "../_shared/allPages.ts";
+import { inChunks } from "../_shared/inChunks.ts";
+import { accountsOfPart, type RunPart } from "./dailyBrain.ts";
 
 export const FAMILY_DIGEST_FLAG = "ZAD_FAMILY_DIGEST";
 export const DEFAULT_DIGEST_BUDGET = 3;
@@ -197,13 +200,16 @@ export async function runFamilyDigest(
   sb: SupabaseClient,
   push: DigestPush,
   now: Date = new Date(),
+  run: RunPart = {},
 ): Promise<FamilyDigestSummary> {
   const today = now.toISOString().slice(0, 10);
-  const { data: mrows } = await sb.from("family_members").select(
-    "id,family_id,user_id,role,alias",
-  ).not("user_id", "is", null).not("family_id", "is", null);
-  const members = (mrows ?? []) as MemberRow[];
-  // عيلة فيها حساب واحد مالهاش موجز (مفيش حد تشارك معاه).
+  const { data: mrows } = await allPages<MemberRow>((from, to) =>
+    sb.from("family_members").select("id,family_id,user_id,role,alias")
+      .not("user_id", "is", null).not("family_id", "is", null).order("id").range(from, to)
+  );
+  // By family, so a family is never split between runs.
+  const families = new Set(accountsOfPart([...new Set((mrows ?? []).map((m) => m.family_id!))], run.part, run.parts));
+  const members = (mrows ?? []).filter((m) => families.has(m.family_id!));
   const perFamily = new Map<string, number>();
   for (const m of members) {
     perFamily.set(m.family_id!, (perFamily.get(m.family_id!) ?? 0) + 1);
@@ -215,30 +221,25 @@ export async function runFamilyDigest(
   const userIds = [...new Set(shared.map((m) => m.user_id!))];
   const memberIds = shared.map((m) => m.id);
   const [chores, meds, shares, hh] = await Promise.all([
-    sb.from("family_chores").select(
-      "id,assigned_to,title,due_date,is_completed",
-    ).in("assigned_to", memberIds).eq("is_completed", false),
-    sb.from("zad_pharmacy_items").select(
-      "id,user_id,name,remaining_quantity,daily_dose_count,is_private",
-    ).in("user_id", userIds),
-    sb.from("zad_family_shares").select("owner_id,viewer_id,scope,status").eq(
-      "status",
-      "granted",
-    ).in("viewer_id", userIds),
-    sb.from("zad_household_members").select("linked_user_id").eq(
-      "kind",
-      "child",
-    ).is("archived_at", null).in("linked_user_id", userIds),
+    inChunks<ChoreRow>(memberIds, (ids, from, to) =>
+      sb.from("family_chores").select("id,assigned_to,title,due_date,is_completed")
+        .in("assigned_to", ids).eq("is_completed", false).order("id").range(from, to)),
+    inChunks<MedicineRow>(userIds, (ids, from, to) =>
+      sb.from("zad_pharmacy_items").select("id,user_id,name,remaining_quantity,daily_dose_count,is_private")
+        .in("user_id", ids).order("id").range(from, to)),
+    inChunks<ShareRow>(userIds, (ids, from, to) =>
+      sb.from("zad_family_shares").select("owner_id,viewer_id,scope,status")
+        .eq("status", "granted").in("viewer_id", ids).order("id").range(from, to)),
+    inChunks<{ linked_user_id: string | null }>(userIds, (ids, from, to) =>
+      sb.from("zad_household_members").select("linked_user_id")
+        .eq("kind", "child").is("archived_at", null).in("linked_user_id", ids).order("id").range(from, to)),
   ]);
   const digests = assembleFamilyDigests({
     members: shared,
-    householdMinors:
-      ((hh.data ?? []) as Array<{ linked_user_id: string | null }>).map((r) =>
-        r.linked_user_id ?? ""
-      ).filter(Boolean),
-    chores: (chores.data ?? []) as ChoreRow[],
-    medicines: (meds.data ?? []) as MedicineRow[],
-    shares: (shares.data ?? []) as ShareRow[],
+    householdMinors: hh.map((r) => r.linked_user_id ?? "").filter(Boolean),
+    chores,
+    medicines: meds,
+    shares,
     today,
   });
   let sent = 0;

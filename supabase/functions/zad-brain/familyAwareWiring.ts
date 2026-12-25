@@ -13,6 +13,8 @@ import { homeMap, medianOf, withoutOutliers } from "./crowdFloor.ts";
 import { hourIn, isPrivateAppointmentKind, pickBackupMember } from "./awareWiring.ts";
 export { pickBackupMember };
 import { quietWindowOf } from "./shared.ts";
+import { accountsOfPart, activeAccountsOfPart, type RunPart } from "./dailyBrain.ts";
+import { allPages } from "../_shared/allPages.ts";
 
 export const crowdRestockEnabled = (
   get: (k: string) => string | undefined = (k) => Deno.env.get(k),
@@ -236,7 +238,7 @@ async function allowedNow(sb: SupabaseClient, uid: string, now: Date): Promise<b
   return w.start > w.end ? !(h >= w.start || h < w.end) : !(h >= w.start && h < w.end);
 }
 
-export async function runFamilyAware(sb: SupabaseClient, push: FamPush, now: Date = new Date()) {
+export async function runFamilyAware(sb: SupabaseClient, push: FamPush, now: Date = new Date(), run: RunPart = {}) {
   const today = now.toISOString().slice(0, 10), week = `${today.slice(0, 4)}w${Math.floor(now.getTime() / (7 * DAY))}`;
   let sent = 0, skipped = 0;
   const said = async (uid: string, prefix: string, hours: number) => {
@@ -246,10 +248,14 @@ export async function runFamilyAware(sb: SupabaseClient, push: FamPush, now: Dat
   const mark = (uid: string, key: string) => sb.from("zad_attention_sends").insert({ user_id: uid, channel: `aware:${key}`, critical: true });
 
   // ── 4.25 ──
-  const { data: mrows } = await sb.from("family_members").select("id,family_id,user_id,role,alias,member_kind,birth_year,balance,daily_limit").not("family_id", "is", null);
+  const { data: mrows } = await allPages<FamRow>((from, to) =>
+    sb.from("family_members").select("id,family_id,user_id,role,alias,member_kind,birth_year,balance,daily_limit").not("family_id", "is", null).order("id").range(from, to)
+  );
   const fams = new Map<string, FamRow[]>();
   for (const m of (mrows ?? []) as FamRow[]) fams.set(m.family_id, [...(fams.get(m.family_id) ?? []), m]);
-  for (const ms of fams.values()) {
+  // The run is sliced by family, so a family is never split. `fams` keeps every family for the minor guard below.
+  for (const famId of accountsOfPart([...fams.keys()], run.part, run.parts)) {
+    const ms = fams.get(famId)!;
     if (ms.length < 2) continue;
     try {
       const uids = ms.map((m) => m.user_id).filter((x): x is string => !!x);
@@ -275,8 +281,7 @@ export async function runFamilyAware(sb: SupabaseClient, push: FamPush, now: Dat
 
   // ── 4.27 ──
   try {
-    const { data: act } = await sb.rpc("zad_active_user_ids", { p_days: 7 });
-    const ids = ((act ?? []) as Array<string | { zad_active_user_ids?: string }>).map((r) => typeof r === "string" ? r : String(r?.zad_active_user_ids ?? "")).filter(Boolean);
+    const ids = await activeAccountsOfPart(sb, run);
     const { data: oo } = await sb.from("zad_crowd_optouts").select("user_id").in("user_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
     const out = new Set(((oo ?? []) as { user_id: string }[]).map((r) => r.user_id));
     for (const uid of ids) {

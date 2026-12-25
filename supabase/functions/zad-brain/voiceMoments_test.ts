@@ -979,3 +979,33 @@ Deno.test("a moment is written in the language the customer writes, not the lang
   assert(turkish !== arabicWriter);
   assertEquals(arabicWriter, buildMomentPrompt(row, "EG", null).system);
 });
+
+Deno.test("a queue full of rain does not hold a reminder back", async () => {
+  const table = [
+    ...Array.from({ length: 50 }, (_, i) => ({ id: `r${i}`, moment: "rain_soon" })),
+    { id: "dose", moment: "dose_due" },
+  ];
+  const claimed: string[] = [];
+  const sb = {
+    from: () => {
+      const keep: Array<(r: { moment: string }) => boolean> = [];
+      const q = {
+        select: () => q,
+        or: () => q,
+        gte: () => q,
+        order: () => q,
+        eq: (c: string, v: unknown) => (c === "moment" && keep.push((r) => r.moment === v), q),
+        neq: (_c: string, v: unknown) => (keep.push((r) => r.moment !== v), q),
+        limit: (n: number) => Promise.resolve({ data: table.filter((r) => keep.every((k) => k(r))).slice(0, n), error: null }),
+        update: () => ({
+          eq: (_: string, id: string) => (claimed.push(id), { or: () => ({ select: () => Promise.resolve({ data: [], error: null }) }) }),
+        }),
+      };
+      return q;
+    },
+  };
+  // deno-lint-ignore no-explicit-any
+  await processVoiceMoments(sb as any, {} as any, 20);
+  assertEquals(claimed[0], "dose");
+  assertEquals(claimed.length, 21);
+});

@@ -123,6 +123,8 @@ class _Out extends VoiceOutputController {
   void speak_({double level = 0.2}) =>
       state = VoiceOutputView(stage: VoiceOutputStage.speaking, level: level);
 
+  void fail_() => state = const VoiceOutputView(failed: true);
+
   @override
   Future<void> stop() async {
     stops++;
@@ -283,6 +285,22 @@ void main() {
 
     expect(find.textContaining('ماقدرتش أوصل لعقل زاد'), findsOneWidget);
     expect(synth.requested, isEmpty, reason: 'nothing spoken, old reply least');
+  });
+
+  testWidgets('a reply whose voice failed says so under the sheet', (
+    tester,
+  ) async {
+    final out = _Out();
+    await pump(tester, out: out);
+    await tester.tap(find.text('حلل مصاريفي'));
+    await tester.pump();
+    chat.answer('new');
+    await tester.pump();
+    out.fail_();
+    await tester.pump();
+
+    expect(find.text('رد new'), findsOneWidget);
+    expect(find.textContaining('الصوت مش متاح دلوقتي'), findsOneWidget);
   });
 
   testWidgets('waiting for the answer reads as thinking, not as talking', (

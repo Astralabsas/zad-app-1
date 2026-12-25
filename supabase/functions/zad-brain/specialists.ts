@@ -21,7 +21,7 @@ import { travelCompareEnabled } from "../_shared/travelCompare.ts";
 import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { ERRAND_ASK, ERRAND_SOMEONE } from "../_shared/errandWhy.ts";
-import { FAMILY_DAY_INTENT } from "./familyDayTool.ts";
+import { asksFamilyDay, FAMILY_DAY_INTENT, mixesFamilyDay } from "./familyDayTool.ts";
 import { AWAY_COVER_ASKED, AWAY_COVER_INTENT, awayCoverEnabled } from "./awayCoverTool.ts";
 import { MANASIK_INTENT } from "./manasikGuide.ts";
 
@@ -423,6 +423,8 @@ function asksToRelay(norm: string, priorNorm: string): boolean {
 export function intentToolHints(message: string, priorReply = ""): string[] {
   const norm = normalize(message);
   const tools: string[] = [];
+  // «ابني عنده دكتور والعربية مع مراتي ومعايا ٨٠٠، اعمل ايه؟»: a family day, not a new person and not a recipe.
+  const mixedDay = familyMeshEnabled() && mixesFamilyDay(norm);
   if (reminderIntent(norm, normalize(priorReply))) {
     tools.push("add_appointment", "update_appointment", "delete_appointment", "find_appointments", "add_place_reminder");
   } else if (AGENDA_INTENT.test(norm)) tools.push("find_appointments", "update_appointment", "delete_appointment");
@@ -436,7 +438,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (DECISION_EXPERIENCE_INTENT.test(norm)) tools.push("decision_experience", "set_decision_result");
   if (OCCASION_INTENT.test(norm)) tools.push("remember_occasion");
   if (OCCASION_PLAN_INTENT.test(norm)) tools.push("plan_occasion");
-  if (HOUSEHOLD_PERSON_INTENT.test(norm)) tools.push("add_household_person");
+  if (!mixedDay && HOUSEHOLD_PERSON_INTENT.test(norm)) tools.push("add_household_person");
   if (GOLD_INTENT.test(norm) && !OWN_MONEY.test(norm)) tools.push("gold_price");
   else if (FX_INTENT.test(norm) && !OWN_MONEY.test(norm)) tools.push("fetch_current_exchange_rate");
   else if (WHERE_TO_BUY_INTENT.test(norm)) tools.push("where_to_buy", "find_nearby_stores");
@@ -456,7 +458,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (CONFLICT_INTENT.test(norm)) tools.push("check_constraint_conflicts");
   if (RUNOUT_INTENT.test(norm)) tools.push("decide_restock");
   if (SAVINGS_CHALLENGE_INTENT.test(norm)) tools.push("start_savings_challenge", "stop_savings_challenge");
-  if (RECIPE_INTENT.test(norm)) tools.push("suggest_recipes");
+  if (RECIPE_INTENT.test(mixedDay ? norm.replace(/(اعمل|نعمل)\s*ايه/g, "") : norm)) tools.push("suggest_recipes");
   if (OUTING_INTENT.test(norm) || (SHORT_YES.test(norm) && OUTING_OFFERED.test(normalize(priorReply)))) {
     tools.push("find_deals", "find_nearby_stores");
   } else if (NEARBY_INTENT.test(norm)) tools.push("find_nearby_stores");
@@ -504,7 +506,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   for (const [tool, intent] of OFFER_INTENTS) if (intent.test(norm)) tools.push(tool);
   for (const [tool, intent] of EVERYDAY_OFFER_INTENTS) if (intent.test(norm) && !tools.includes(tool)) tools.push(tool);
   if (awayCoverEnabled() && COVER_OFFER_INTENT.test(norm)) tools.push("cover_for_away");
-  if (familyMeshEnabled() && FAMILY_DAY_INTENT.test(norm)) tools.push("plan_family_day");
+  if (mixedDay || (familyMeshEnabled() && FAMILY_DAY_INTENT.test(norm))) tools.push("plan_family_day");
   if (familyMeshEnabled() && (REMIND_MEMBER_INTENT.test(norm) || ERRAND_ASK.test(norm))) tools.push("remind_member");
   if (familyMeshEnabled() && ASK_AGENT_INTENT.test(norm)) tools.push("ask_member_agent");
   if (familyMeshEnabled() && COPARENT_INTENT.test(norm)) tools.push("message_coparent");
@@ -523,6 +525,10 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (normalize(priorReply).includes("احفظه في الفنيين") || TECHNICIAN_SAVE_INTENT.test(norm)) tools.push("save_trusted_technician");
   return [...new Set(tools)];
 }
+
+/** The hinted tools a first answer in words is thrown away for. A message that only might be a day to plan keeps its answer. */
+export const forcedHints = (message: string, hinted: readonly string[]): string[] =>
+  hinted.filter((t) => t !== "plan_family_day" || asksFamilyDay(normalize(message)));
 
 // «جاهز، سُجلت! 👌» على «فكرني كمان ٥ د وبعدين كل ساعة» — ولا أداة اتنادت، ولا رفض (zad_brain_runs
 // ٢٠٢٦-٠٩-١٥ ٠٤:٢٢). مراجعة الادعاءات في العقل بتشتغل بس لو فيه تنفيذ؛ اللفة اللي مفيهاش أي أداة كانت بتعدّي.

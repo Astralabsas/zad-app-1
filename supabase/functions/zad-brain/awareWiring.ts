@@ -34,6 +34,7 @@ import {
   unexplainedReplanCandidate,
   unexplainedReplanEnabled,
 } from "./unexplainedReplan.ts";
+import { activeAccountsOfPart, type RunPart } from "./dailyBrain.ts";
 
 export const awareEnabled = (get: (k: string) => string | undefined = (k) => Deno.env.get(k)): boolean => get("ZAD_AWARE") === "1";
 
@@ -701,9 +702,8 @@ async function loadFamilySignals(
   return { familyMeds, memberAppts, aliases, backupMembers, choreCounts, careResponsibleIds, activeDrivers };
 }
 
-export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = new Date()) {
-  const { data: act } = await sb.rpc("zad_active_user_ids", { p_days: 7 });
-  const ids = ((act ?? []) as Array<string | { zad_active_user_ids?: string }>).map((r) => typeof r === "string" ? r : String(r?.zad_active_user_ids ?? "")).filter(Boolean);
+export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = new Date(), run: RunPart = {}) {
+  const ids = await activeAccountsOfPart(sb, run);
   const from = now.toISOString(), to = new Date(now.getTime() + 2 * DAY).toISOString();
   let sent = 0, skipped = 0;
   for (const uid of ids) {

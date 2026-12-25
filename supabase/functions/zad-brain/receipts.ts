@@ -35,6 +35,12 @@ export function visibleReceipts<T extends { tool: string; summary?: string }>(ex
     .map((e) => e.summary ? { ...e, summary: customerLine(e.summary) } : e);
 }
 
+/**
+ * What follows this in a tool's result is for the model only: the customer's receipt stops before it. Without it, whole memory notes
+ * were printed under a new appointment.
+ */
+export const MODEL_ONLY = "\n(للموديل بس) ";
+
 /** تعليمات للموديل جوه نتيجة الأداة. اللي بين «» كلام العميل نفسه، فمابيتلمسش. */
 const MODEL_NOTE = /«[^»]*»|\s*[—،.]?\s*(?:و?ما?تقول(?:ش|وش|هوش)|ماتختارش|و?قول للعميل|و?اسأل العميل|نادي الأداة)(?=\s)[^.؟!\n]*[.؟!]?/g;
 
@@ -43,7 +49,7 @@ const MODEL_NOTE = /«[^»]*»|\s*[—،.]?\s*(?:و?ما?تقول(?:ش|وش|هو
  * محاكي ٢٣/١٢: «scheduled: طلب «لبن» اتبعت لـ… — ماتقولش إنه وافق … قول للعميل السبب.» ظهرت في الشات.
  */
 export function customerLine(result: string): string {
-  const line = result.replace(/^\s*[a-z_]+:\s*/, "").replaceAll("**", "")
+  const line = result.split(MODEL_ONLY)[0].replace(/^\s*[a-z_]+:\s*/, "").replaceAll("**", "")
     .replace(MODEL_NOTE, (m) => m.startsWith("«") ? m : ".")
     .replace(/\.(?:\s*\.)+/g, ".").replace(/^[.\s]+/, "").trim();
   return line || "تمام";
