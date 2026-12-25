@@ -179,8 +179,9 @@ function matched(line: string, heard: string, lang: Lang): number {
 async function transcribe(path: string, lang: Lang): Promise<string> {
   const bytes = await Deno.readFile(path);
   let status = 0;
-  for (const model of ["gemini-flash-latest", "gemini-flash-lite-latest"]) {
+  for (const model of ["gemini-flash-lite-latest", "gemini-flash-latest"]) {
     for (const key of keys) {
+      // A slow or dead model: the next one, the recording is already paid for.
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -192,11 +193,11 @@ async function transcribe(path: string, lang: Lang): Promise<string> {
             ],
           }],
         }),
-        signal: AbortSignal.timeout(30_000),
-      });
-      status = res.status;
-      if (!res.ok) {
-        await res.body?.cancel();
+        signal: AbortSignal.timeout(60_000),
+      }).catch(() => null);
+      status = res?.status ?? 0;
+      if (!res?.ok) {
+        await res?.body?.cancel();
         continue;
       }
       const data = await res.json();
