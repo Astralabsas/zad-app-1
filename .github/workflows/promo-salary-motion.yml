@@ -1,0 +1,75 @@
+name: Promo salary motion
+
+# تحريك لقطات «حكاية بيت» بموديل مفتوح (Wan2.2-TI2V-5B-Turbo، Apache-2.0) على المعالج. مابيلمسش التطبيق ولا الإنتاج.
+on:
+  push:
+    branches: [promo/who-eats-salary]
+    paths: ['promo-shorts/salary/motion.txt']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promo-salary-motion
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      shots: ${{ steps.s.outputs.shots }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: echo "shots=$(jq -Rsc 'split("\n")|map(select(length>0)|split(" ")|{id:.[0],img:.[1],w:.[2],h:.[3],n:.[4],vae:.[5]})' promo-shorts/salary/motion.txt)" >> "$GITHUB_OUTPUT"
+
+  clip:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shot: ${{ fromJSON(needs.plan.outputs.shots) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            promo-shorts/salary/tools
+            promo-shorts/salary/public/ph
+      - name: Models
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir m out && cd m && H=https://huggingface.co G='curl -sSfL --retry 4 --retry-delay 5'
+          $G -o sd.zip https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1307-0a45f1e/sd-master-0a45f1e-bin-Linux-Ubuntu-24.04-x86_64.zip &
+          $G -o dit.gguf $H/hum-ma/Wan2.2-TI2V-5B-Turbo-GGUF/resolve/main/Wan2_2-TI2V-5B-Turbo-Q5_K_S.gguf &
+          $G -o t5.gguf $H/city96/umt5-xxl-encoder-gguf/resolve/main/umt5-xxl-encoder-Q4_K_M.gguf &
+          $G -o vae.safetensors $H/QuantStack/Wan2.2-TI2V-5B-GGUF/resolve/main/VAE/Wan2.2_VAE.safetensors &
+          $G -o tae.safetensors https://github.com/madebyollin/taehv/raw/refs/heads/main/safetensors/taew2_2.safetensors &
+          wait
+          unzip -qo sd.zip && find . -name 'sd-cli' -exec chmod +x {} + && ls -la
+      - name: Clip
+        env:
+          ID: ${{ matrix.shot.id }}
+          IMG: ${{ matrix.shot.img }}
+          W: ${{ matrix.shot.w }}
+          H: ${{ matrix.shot.h }}
+          N: ${{ matrix.shot.n }}
+          V: ${{ matrix.shot.vae }}
+        run: |
+          python3 promo-shorts/salary/tools/motion.py motion.json
+          ffmpeg -v error -i "promo-shorts/salary/public/ph/$IMG.jpg" -vf "scale=$W:$H:force_original_aspect_ratio=increase:flags=lanczos,crop=$W:$H" in.png
+          if [ "$V" = tae ]; then A="--tae m/tae.safetensors"; else A="--vae m/vae.safetensors --vae-tiling --vae-tile-size 256x256"; fi
+          B=$(find m -name sd-cli | head -1)
+          LD_LIBRARY_PATH=$(dirname "$B") "$B" -M vid_gen --diffusion-model m/dit.gguf --t5xxl m/t5.gguf $A -i in.png \
+            -p "$(jq -r --arg s "$ID" '.[$s]' motion.json)" --sampling-method euler --steps 4 --cfg-scale 1.0 --flow-shift 5.0 \
+            -W "$W" -H "$H" --video-frames "$N" --fps 24 --diffusion-fa -t 4 -s 11 -o "out/$ID.avi" 2>&1 | tr '\r' '\n' | tail -70
+          test -s "out/$ID.avi"
+          ffmpeg -v error -i "out/$ID.avi" -c:v libx264 -crf 12 -preset slow -pix_fmt yuv420p "out/$ID.mp4"
+          ffmpeg -v error -i "out/$ID.mp4" -vf "fps=4,scale=270:-1,tile=6x2" -frames:v 1 "out/$ID-sheet.jpg"; rm "out/$ID.avi"; ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clip-${{ matrix.shot.id }}
+          path: out/
+          retention-days: 14
