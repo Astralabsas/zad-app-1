@@ -37,11 +37,17 @@ def clip(c,o):
     for i in range(n):
         q=i/max(1,n-1);x=int((x0+(x1-x0)*q)*w-W/2);x=max(0,min(w-W,x));p.stdin.write(look(fr[min(i,m-1),y:y+H,x:x+W],c,i))
     p.stdin.close();p.wait()
+def tone(fr):
+    """الموديل بيغيّر الإضاءة في نص اللقطة: رجّع كل صورة لألوان أول صورة"""
+    st=lambda x:(lambda s:(s.reshape(-1,3).mean(0),s.reshape(-1,3).std(0)+1e-3))(x[::12,::12].astype(np.float32));S=[st(x) for x in fr];m0,d0=S[0];out=[]
+    for x,(m,d) in zip(fr,S):
+        g=np.clip(d0/d,.75,1.33);out.append(np.stack([cv2.LUT(x[...,k],np.clip((np.arange(256)-m[k])*g[k]+m0[k],0,255).astype(np.uint8)) for k in range(3)],-1))
+    return out
 def live(c,o):
     """لقطة شخصيات بتتحرك (public/mv/<mv>.mp4): بتتمدد على مدة المشهد، ٣٠ صورة في الثانية، مع زووم خفيف"""
     f=P('mv',c['mv']+'.mp4');n=max(2,round(c['dur']*FPS));cap=cv2.VideoCapture(f);L=(cap.get(7)-1)/cap.get(5)-c.get('at',0);sp=min(c.get('speed',1),L/c['dur'])
     raw=subprocess.run([FF,'-v','error','-ss',str(c.get('at',0)),'-i',f,'-vf',f"setpts=PTS/{sp},minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir,scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},unsharp=5:5:.7",'-f','rawvideo','-pix_fmt','bgr24','-'],capture_output=True).stdout
-    fr=np.frombuffer(raw,np.uint8);m=len(fr)//(W*H*3);fr=fr[:m*W*H*3].reshape(m,H,W,3);a,b=c.get('from',[.5,.5,1.02]),c.get('to',[.5,.5,1.1]);ez=E[c.get('ease','io')];p=enc(o)
+    fr=np.frombuffer(raw,np.uint8);m=len(fr)//(W*H*3);fr=fr[:m*W*H*3].reshape(m,H,W,3);fr=tone(fr);a,b=c.get('from',[.5,.5,1.02]),c.get('to',[.5,.5,1.1]);ez=E[c.get('ease','io')];p=enc(o)
     for i in range(n):
         q=ez(i/(n-1));z=a[2]+(b[2]-a[2])*q;x=(a[0]+(b[0]-a[0])*q)*W;y=(a[1]+(b[1]-a[1])*q)*H;x=min(max(x,W/2/z),W-W/2/z);y=min(max(y,H/2/z),H-H/2/z)
         p.stdin.write(look(cv2.warpAffine(fr[min(i,m-1)],np.float32([[z,0,W/2-x*z],[0,z,H/2-y*z]]),(W,H),flags=cv2.INTER_LINEAR),c,i))

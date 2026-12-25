@@ -1,0 +1,6 @@
+// صور ثابتة سريعة، من فولدر rtb: node stq.mjs <ep> <out> t1 t2 ...   (الوقت بالثواني). الـpublic في ../pub
+import {bundle} from '@remotion/bundler';import {selectComposition,renderStill,openBrowser} from '@remotion/renderer';import path from 'path';import fs from 'fs';
+const [ep,out,...ts]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});const here=path.resolve('.');
+const serveUrl=await bundle({entryPoint:path.join(here,`src/${ep}/index.jsx`),publicDir:path.join(here,'../pub'),webpackOverride:(c)=>({...c,resolve:{...c.resolve,symlinks:false,modules:[path.join(here,'node_modules'),'node_modules']}})});
+const b=await openBrowser('chrome');const composition=await selectComposition({serveUrl,id:ep,puppeteerInstance:b});console.log('frames',composition.durationInFrames,(composition.durationInFrames/30).toFixed(1)+'s');
+const q=[...ts];await Promise.all([0,1,2].map(async()=>{while(q.length){const t=q.shift();try{await renderStill({composition,serveUrl,output:path.join(out,`${String(Math.round(t*100)).padStart(5,'0')}.jpg`),frame:Math.min(composition.durationInFrames-1,Math.round(t*30)),imageFormat:'jpeg',scale:.5,puppeteerInstance:b})}catch(e){console.log('x',t,String(e).slice(0,300))}}}));await b.close({silent:true});
