@@ -12,7 +12,7 @@ const left = (text: string) => [...inDialect(text, "SA").matchAll(EGYPTIAN)].map
 /** Every Arabic sentence written in a piece of source, without the comments. */
 const sentences = (source: string) =>
   [...source.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n").matchAll(/"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)]
-    .map((m) => (m[1] ?? m[2]).replaceAll("\\n", "\n")).filter((s) => /[ء-ي]/.test(s));
+    .map((m) => (m[1] ?? m[2]).replaceAll("\\n", "\n").replaceAll('"', " ")).filter((s) => /[ء-ي]/.test(s));
 
 const read = (file: string) => Deno.readTextFile(new URL(`../zad-brain/${file}`, import.meta.url));
 const piece = (source: string, from: string, to = "\n}\n") => {
