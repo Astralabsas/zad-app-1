@@ -1046,7 +1046,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const asked = ask && `سؤال صغير: ${ask}${/[.!?؟]$/.test(ask) ? "" : "."}`;
       const said = [occasion.line, alert, today && `${today}.`, carry];
       return {
-        title: occasion.own ? g("كل سنة وإنت طيب", "كل سنة وإنتي طيبة") : alert ? `${hello} — تنبيه جو` : hello,
+        title: occasion.own ? g("كل سنة وإنت طيب", "كل سنة وإنتي طيبة") : alert ? `${hello} — خلي بالك من الجو` : hello,
         text: [
           ...said, ...extras,
           useful.length && !extras.length && !alert && !ask ? pickBy(useful, facts.local_date) : "",
