@@ -38,8 +38,19 @@ const AREAS: readonly RegExp[] = [
 /** An order for one thing («فكرني…», «سجل…», «ابعت ل…») keeps its own tool, whatever it mentions. */
 const ONE_ORDER = /^\s*(?:يا\s+)?(?:زادو?\s+)?(?:لو سمحت\s+|ممكن\s+)?(?:فكرني|فكريني|ذكرني|ذكريني|نبهني|نبهيني|صحيني|سجل|سجلي|ضيف|ضيفي|اضف|زود|حط|قول|قولي|ابعت|ابعتي|ارسل|كلم|وصل|اطلب|شيل|امسح|احذف|الغي|صرفت|دفعت|اشتريت)\s/;
 
+/** Somebody is hurt or ill now: the answer is words and an ambulance, never a plan. */
+const URGENT = word("بلع|بلعت|اسعاف|طوار[ئي]|حادثه?|وقع|وقعت|مغمي|اغمي|نزيف|بينزف|بتنزف|تسمم|اختناق|بيختنق|بتختنق|تشنجات?|سخنه?|سخونيه|سخونه|حرارته|حرارتها|الحقني|الحقوني|اتحجزت? في المستشفي");
+const areas = (norm: string) => AREAS.filter((a) => a.test(norm)).length;
+
 export const mixesFamilyDay = (norm: string): boolean =>
-  !ONE_ORDER.test(norm) && SOMEONE.test(norm) && AREAS.filter((a) => a.test(norm)).length >= 2;
+  !ONE_ORDER.test(norm) && !URGENT.test(norm) && SOMEONE.test(norm) && areas(norm) >= 2;
+
+/** The customer asks what to do or who goes, or two things meet. */
+const ASKS_PLAN = /(?:ا|ن|ه|هن)عمل\s+(?:اي|ايه)(?=$|[\s،,.؟?!])|(?:ا|ن|هن)تصرف|(?:وش|ايش|شو)\s+(?:ا|ن)سوي|(?:مين|من)\s+(?:ه?ي|راح ي)(?:جيب|روح|اخد|وصل|ودي)|نلحق|هلحق|(?:ا|ن)وفق بين|نفس (?:ال)?(?:معاد|ميعاد|موعد|وقت|ساعه)/;
+
+/** A day to plan for sure. Two areas alone may as well be a dose taken or a letter to school: the tool is offered then, not forced. */
+export const asksFamilyDay = (norm: string): boolean =>
+  FAMILY_DAY_INTENT.test(norm) || (mixesFamilyDay(norm) && (areas(norm) >= 3 || ASKS_PLAN.test(norm)));
 
 /** كل فرد بالغ تاني ليه ميعاد في الخطة: سطر لكل ميعاد بتاعه هو بس (for_person)، ومفيش حاجة عن فرد تاني. */
 export interface MemberPart { userId: string; alias: string; lines: string[] }
@@ -289,11 +300,18 @@ async function buildDay(
   ]);
   if (appts.error || trips.error || drivers.error) return "مرفوض: مقدرتش أقرا مواعيد اليوم ده، جرّب تاني.";
 
-  const budget = state.error ? null : state.data as { available?: number | null; currency?: string | null; days_left?: number | null; committed?: number | null } | null;
+  const budget = state.error ? null : state.data as {
+    available?: number | null; currency?: string | null; days_left?: number | null; committed?: number | null;
+    committed_items?: Array<{ appointment_id?: string; amount?: number }>;
+  } | null;
   // What the customer says they have wins; a different record is shown beside it.
-  const recorded = budget?.available ?? null, own = said.available !== null && said.available !== recorded;
+  // The state already set aside the fee of every coming appointment; this day's own fees are counted in the plan, so they come back.
+  const ofDay = new Set((appts.data ?? []).filter((a) => civilDateIn(timeZone, Date.parse(String(a.starts_at))) === day).map((a) => a.id));
+  const reserved = (budget?.committed_items ?? []).reduce((n, i) => n + (i.appointment_id && ofDay.has(i.appointment_id) ? Number(i.amount) || 0 : 0), 0);
+  const recorded = budget?.available == null ? null : budget.available + reserved;
+  const own = said.available !== null && said.available !== recorded;
   const money: Money = {
-    available: own ? said.available : recorded, ...(own && { recorded }), daysLeft: budget?.days_left ?? null, committed: Number(budget?.committed) || 0, currency: budget?.currency ?? "",
+    available: own ? said.available : recorded, ...(own && { recorded }), daysLeft: budget?.days_left ?? null, committed: Math.max(0, (Number(budget?.committed) || 0) - reserved), currency: budget?.currency ?? "",
   };
   const input = {
     familyId: me.family_id, me: userId, day, timeZone,
