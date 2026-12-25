@@ -151,12 +151,21 @@ function normalise(text: string, lang: Lang): string[] {
     .replace(/['’]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
 }
 
+// One letter apart is the same word: the transcriber writes «الدواء» for «الدوا», «ميعاد» for «معاد».
+function near(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 3 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (a[i] === b[i]) i++;
+  return [[1, 1], [1, 0], [0, 1]].some(([x, y]) => a.slice(i + x) === b.slice(i + y));
+}
+
 function matched(line: string, heard: string, lang: Lang): number {
   const pool = normalise(heard, lang);
   const want = normalise(line, lang);
   let hit = 0;
   for (const w of want) {
-    const i = pool.indexOf(w);
+    const i = pool.findIndex((h) => near(h, w));
     if (i >= 0) {
       hit++;
       pool.splice(i, 1);
