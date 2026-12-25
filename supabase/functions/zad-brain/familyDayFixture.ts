@@ -142,7 +142,7 @@ export function family(h: House) {
   return {
     /** [said] is what the model moved from [words] into the tool's fields. */
     plan: (said?: Row, words?: string) => call({ day, action: "plan", ...(said && { said }) }, words),
-    yes: (shown: string, said?: Row) => call({ day, action: "apply", plan_key: shown.match(/plan_key=(\S+)/)?.[1], ...(said && { said }) }, "اه"),
+    yes: (shown: string, said?: Row) => call({ day, action: "apply", plan_key: shown.match(/plan_key=(\S+)/)?.[1] ?? "none", ...(said && { said }) }, "اه"),
     answer: (to: string, status: string) => sent.filter((r) => r.to_user_id === to).forEach((r) => r.status = status),
     /** What each person was sent, word for word. */
     toldTo: (id?: string) => sent.filter((r) => !id || r.to_user_id === id).map((r) => String((r.payload as Row).message)).join("\n"),
@@ -154,5 +154,5 @@ export function family(h: House) {
 
 /** The lines that say who brings [item]: not the clash, money, reason, option, missing-fact or parts lines. */
 export const errands = (text: string, item = MED) =>
-  text.split("\n").filter((l) => l.includes(item) && !/^(- )?(إجمالي|الفلوس|السبب|اختيار تاني|ناقصني|محسوب من كلامك|متسجّل أصلاً|أجزاء الأفراد)/.test(l));
+  text.split("\n").filter((l) => l.includes(item) && !/^(- )?(إجمالي|الفلوس|السبب|اختيار تاني|ناقصني|محسوب من كلامك|متسجّل أصلاً|أجزاء الأفراد|بلّغ)/.test(l));
 export const NOT_FINE = /مفيش تعارض|كله تمام/;

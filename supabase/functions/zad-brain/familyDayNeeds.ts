@@ -16,6 +16,7 @@ import type { SaidNeed } from "./familyDaySaid.ts";
 import { loadPaidRows, paidBefore } from "./ownPurchasePrice.ts";
 import { samePantryItem } from "./pantryMatch.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
+import { isVirtual } from "./familyDayPeople.ts";
 
 export type Home = { sender: MeshMember; members: MeshMember[] };
 export type Times = ReadonlyMap<string, readonly ProtectedLifeBlock[]>;
@@ -79,7 +80,7 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
   const { userId, familyId, day, today, home, currency } = i;
   const found: DayNeeds = { needs: [], more: 0, missing: [], ride: null };
   if (day < today) return found;
-  const others = (home?.members ?? []).filter((m) => m.userId !== userId);
+  const others = (home?.members ?? []).filter((m) => m.userId !== userId && !isVirtual(m.userId));
   const [scope, meds, stock, paid, rides] = await Promise.all([
     loadFamilyScope(sb, userId, familyId),
     sb.from("zad_pharmacy_items").select("id,user_id,name,for_person,dose_times,remaining_quantity,daily_dose_count,units_per_dose,is_private,category,is_recurring")
@@ -137,7 +138,7 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
 
   // The refill chain (medicineTask.ts) may already have asked somebody, or the medicine came in the last three days.
   const ids = due.flatMap((n) => n.id ? [n.id] : []);
-  const tasks = ids.length
+  const tasks = ids.length && familyId
     ? await sb.from("family_chores").select("source_ref,assigned_to,is_completed,completed_at,response_status").eq("family_id", familyId)
       .eq("source_kind", "medicine_refill").in("source_ref", ids)
     : { data: [], error: null };

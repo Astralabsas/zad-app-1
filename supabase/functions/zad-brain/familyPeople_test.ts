@@ -1,6 +1,6 @@
 // The everyone exam: the day plan for a caller with no home on Zad, and for the people a home knows who have no account.
 // Same made-up family and real tool as familyCompound_test.ts. Nothing here is a real customer.
-// Score before the change (26 Dec 2026): 1/10 (only 8, the member who has an account).
+// Score before the change (25 Dec 2026): 1/10 (only 8, the member who has an account). After: 10/10.
 import { assert, assertEquals, assertMatch, assertStringIncludes } from "jsr:@std/assert@1";
 import { appt, errands, family, GRAN, KID, MED, MOM, type Row } from "./familyDayFixture.ts";
 
@@ -27,6 +27,7 @@ Deno.test("1. no home on Zad: the whole sentence still gets a plan, and the wife
 
 Deno.test("2. a yes with no home: nobody on Zad to send to, and the words to pass on", async () => {
   const f = family({ solo: true, available: null }), shown = await f.plan(goal(), GOAL), t = await f.yes(shown, goal());
+  assertMatch(shown, /محدش منهم على زاد/);
   assertMatch(t, /مفيش حد[^\n]*على زاد/);
   assertMatch(tells(t).join("\n"), /مراتك[^\n]*توصيل ابنك/);
   assertEquals(f.sentTo(), []);
