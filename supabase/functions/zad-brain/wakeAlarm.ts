@@ -1,7 +1,8 @@
 // 4.7: منبّه حي. بنحسب وقت صحيان بكرة من أول ميعاد والطريق والجرعة الصبحية، وقبل النوم بساعة نقترحه (مرة) على
-// طريق ١.١٤ (SET_NATIVE_ALARM). خلف ZAD_WAKE_SUGGEST (مقفول). مابيكتبش في أي جدول.
+// طريق ١.١٤ (SET_NATIVE_ALARM). خلف ZAD_WAKE_SUGGEST (مقفول). بيكتب صف واحد بس في zad_job_sends: اقتراح واحد في اليوم.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { attentionTake } from "../_shared/attentionCap.ts";
+import { claimSend } from "../_shared/jobSends.ts";
 import { type AlarmSender, fcmAlarmSender, setNativeAlarm } from "./nativeAlarm.ts";
 import { isQuietHourIn, localNowContext, quietWindowOf, resolveLocalIso } from "./shared.ts";
 import { accountsOfPart, type RunPart } from "./dailyBrain.ts";
@@ -73,6 +74,8 @@ export async function runWakeSuggestions(
       if (nowHour !== (Math.floor(bed / 60) + 23) % 24 || isQuietHourIn(nowHour, quietWindowOf(u.sleep_bed, u.sleep_wake))) { out.skipped++; continue; }
       const wake = await tomorrowWake(sb, u.id, tz, now, usual);
       if (wake.result.reason === "usual" || usual - wake.result.minutes < MIN_GAIN_MIN) { out.skipped++; continue; }
+      // The hourly job sees each account twice an hour.
+      if (!await claimSend(sb, "wake_suggest", u.id, "", now.date)) { out.skipped++; continue; }
       if (!await attentionTake(sb, u.id, "push", false)) { out.skipped++; continue; }
       const m = wake.result.minutes;
       const label = wake.result.reason === "appointment" ? `عشان ${wake.title}` : "عشان دواك الصبح";

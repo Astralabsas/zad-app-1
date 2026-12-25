@@ -35,7 +35,10 @@ export interface House {
   /** What the family paid last time. */
   bought?: Array<[string, number]>;
   ride?: number;
+  /** In hand until payday. The state itself answers with this less the fees of the coming appointments, as production does. */
   available?: number | null;
+  /** Older messages of the caller: [when, words]. */
+  heard?: Array<[string, string]>;
   /** Tasks the refill chain opened: [medicine id, member id]. */
   refills?: Array<[string, string]>;
   /** Sleep hours each member agreed to share. */
@@ -46,7 +49,9 @@ export function family(h: House) {
   const who: Array<[string, string, string, MeshMember["memberKind"]]> = [
     [DAD, "admin", "بابا", "parent"], [MOM, "member", "ماما", "parent"], [GRAN, "member", "تيتا", "elder"], [KID, "child", "يوسف", "child"],
   ];
-  const paid = h.bought ?? [];
+  const paid = h.bought ?? [], hand = h.available === undefined ? 800 : h.available;
+  const fees = (h.appts ?? []).filter((a) => Number(a.expected_cost) > 0).map((a) => ({ kind: "appointment", title: a.title, amount: a.expected_cost, appointment_id: a.id }));
+  const reserved = fees.reduce((n, f) => n + Number(f.amount), 0);
   const tables: Record<string, Row[]> = {
     family_members: who.map(([user_id, role, alias]) => ({ user_id, role, alias, family_id: "fam", is_home: true })),
     zad_users: who.map(([id]) => ({
@@ -61,7 +66,7 @@ export function family(h: House) {
     })),
     zad_appointments: h.appts ?? [],
     zad_pharmacy_items: h.meds ?? [],
-    zad_chat_turns: [],
+    zad_chat_turns: (h.heard ?? []).map(([created_at, text]) => ({ user_id: DAD, role: "user", text, created_at })),
     family_chores: (h.refills ?? []).map(([source_ref, assigned_to]) => ({
       family_id: "fam", source_kind: "medicine_refill", source_ref, assigned_to, is_completed: false, completed_at: null, response_status: "pending",
     })),
@@ -74,7 +79,7 @@ export function family(h: House) {
     ],
   };
   const rpcs: Record<string, unknown> = {
-    zad_budget_state: { available: h.available === undefined ? 800 : h.available, days_left: 6, currency: "EGP", committed: 0, committed_items: [] },
+    zad_budget_state: { available: hand === null ? null : hand - reserved, days_left: 6, currency: "EGP", committed: reserved, committed_items: fees },
     zad_pantry_runout_for: h.stock ?? [],
   };
   const wrote: string[] = [];
@@ -118,7 +123,7 @@ export function family(h: House) {
   const call = async (input: Row, words?: string) => {
     const ctx = { ...freshContext(DAD), said: words }, v = await validatePlanFamilyDay(input, {}, ctx);
     const text = v.ok ? await execFamilyDay(sb, DAD, input, ctx, port) : `مرفوض: ${v.reason}`;
-    if (words) tables.zad_chat_turns.unshift({ user_id: DAD, role: "user", text: words });
+    if (words) tables.zad_chat_turns.unshift({ user_id: DAD, role: "user", text: words, created_at: new Date(Date.now()).toISOString() });
     return text;
   };
   return {

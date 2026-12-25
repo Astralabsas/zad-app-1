@@ -8,7 +8,7 @@ begin
   assert (select count(*) from cron.job where jobname in ('telegram-checkin-daily', 'telegram-subscription-alerts-daily',
     'attention-evening-digest', 'family-morning-digest', 'parent-digest-weekly')) = 5, 'the five jobs, once each';
   for j in select * from (values
-    ('telegram-checkin-daily', '* 15-21 * * *', '30'), ('telegram-subscription-alerts-daily', '0-19 9 * * *', '20'),
+    ('telegram-checkin-daily', '* 15-21 * * *', '20'), ('telegram-subscription-alerts-daily', '0-19 9 * * *', '20'),
     ('attention-evening-digest', '5-24 * * * *', '20'), ('family-morning-digest', '10-29 5 * * *', '20'),
     ('parent-digest-weekly', '0-19 9 * * 5', '20')) v(name, sched, parts)
   loop

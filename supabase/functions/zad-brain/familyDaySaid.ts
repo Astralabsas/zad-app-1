@@ -81,12 +81,13 @@ export async function unsaidNumbers(sb: SupabaseClient, userId: string, said: Sa
     ...said.needs.map((n): [string, number | null] => [`سعر «${n.name}»`, n.price]),
   ];
   const unsaid = (words: string) => {
-    // «5:00» is an hour, not an amount. People write «800ج», and extractNumbers reads a number glued to a letter as a name.
-    const heard = extractNumbers(words.replace(/[0-9٠-٩]{1,2}:[0-9٠-٩]{2}/g, " ").replace(/[0-9٠-٩](?=\p{L})/gu, "$& "));
+    // «5:00» and «الساعة 5» are hours, not amounts. People write «800ج», and extractNumbers reads a number glued to a letter as a name.
+    const heard = extractNumbers(words.replace(/(?:ساع[ةه]\s+)?[0-9٠-٩]{1,2}:[0-9٠-٩]{2}|ساع[ةه]\s+[0-9٠-٩]{1,2}(?![0-9٠-٩])/g, " ").replace(/[0-9٠-٩](?=\p{L})/gu, "$& "));
     return given.filter(([, n]) => n !== null && !heard.includes(n));
   };
   if (!unsaid(message).length) return [];
-  return unsaid(`${message} ${await customerWords(sb, userId)}`).map(([field]) => field);
+  // Money said days ago has been spent since: only this talk counts.
+  return unsaid(`${message} ${await customerWords(sb, userId, new Date(Date.now() - 6 * 3_600_000).toISOString())}`).map(([field]) => field);
 }
 
 /** A doctor by its title, so it is never moved or postponed. */

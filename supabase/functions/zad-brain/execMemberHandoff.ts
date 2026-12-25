@@ -22,6 +22,7 @@ import { OPEN_ERRAND_STATUSES, openErrandsFrom } from "./homeState.ts";
 import { onShoppingList } from "../_shared/onShoppingList.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
+import { MODEL_ONLY } from "./receipts.ts";
 import { isQuietHourIn, localHourIn, quietWindowOf } from "./shared.ts";
 
 /** نبعت التذكير قبل الميعاد بساعة: وقت يكفي المستلم يتحرك. */
@@ -309,7 +310,7 @@ export async function appointmentBindOffer(
     [home.sender],
   );
   if (!q) return "";
-  return `\nاسأل العميل السؤال ده بس، مرة واحدة ومن غير ما تكرره: «${q.questionAr}». لو وافق: «أفكّره» ⇒ remind_member، «منبه» ⇒ remind_member والنص فيه كلمة «منبه» مع at، «السواق» ⇒ assign_driver_trip.`;
+  return `${MODEL_ONLY}اسأل العميل السؤال ده بس، مرة واحدة ومن غير ما تكرره: «${q.questionAr}». لو وافق: «أفكّره» ⇒ remind_member، «منبه» ⇒ remind_member والنص فيه كلمة «منبه» مع at، «السواق» ⇒ assign_driver_trip.`;
 }
 
 // ── التوصيل (كرون agent-handoffs-5min) ─────────────────────────────────────────────────────────────────

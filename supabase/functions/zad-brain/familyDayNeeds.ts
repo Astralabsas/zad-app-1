@@ -15,6 +15,7 @@ import { isSurprise } from "./execFamilyRelay.ts";
 import type { SaidNeed } from "./familyDaySaid.ts";
 import { loadPaidRows, paidBefore } from "./ownPurchasePrice.ts";
 import { samePantryItem } from "./pantryMatch.ts";
+import { sensitiveTopic } from "./sensitiveMemory.ts";
 
 export type Home = { sender: MeshMember; members: MeshMember[] };
 export type Times = ReadonlyMap<string, readonly ProtectedLifeBlock[]>;
@@ -285,7 +286,10 @@ export function planErrand(i: {
 /** The errand as the one who goes may read it: a medicine closed to them is only «حاجة للبيت». */
 export async function errandPart(sb: SupabaseClient, familyId: string, e: Errand & { who: Person }): Promise<string> {
   const scope = await loadFamilyScope(sb, e.who.userId, familyId).catch(() => null);
-  const names = e.needs.map((n) => n.ownerId === null || scope?.can(n.ownerId, "medicines", { medicinePrivate: n.hidden }) ? q(n.name) : "حاجة للبيت");
+  // A medicine only the caller's words have may be the one they closed, under another name: it goes without its name too.
+  const closed = (n: DayNeed) =>
+    isSurprise(n.name) || sensitiveTopic(n.name) !== null || (n.ownerId === null ? n.kind === "medicine" && !n.forPerson : !scope?.can(n.ownerId, "medicines", { medicinePrivate: n.hidden }));
+  const names = e.needs.map((n) => closed(n) ? "حاجة للبيت" : q(n.name));
   return `مشوار ${e.after ? "في السكة" : `الساعة ${clock(e.startMin)}`}: ${[...new Set(names)].join("، ")}`;
 }
 
