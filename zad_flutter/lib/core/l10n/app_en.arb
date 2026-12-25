@@ -3363,6 +3363,9 @@
   "sheinBarNeeded": "You need it",
   "sheinBarLiked": "Your taste",
   "sheinBarOpen": "See on SHEIN",
+  "sheinBarSection": "Section",
+  "sheinBarOpenStore": "Open SHEIN",
+  "sheinBarOpenStoreLabel": "Opens the SHEIN store",
   "homeFamilyStripTitle": "Family right now",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."

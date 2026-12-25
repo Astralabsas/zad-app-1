@@ -7991,6 +7991,15 @@ class ZadL10nAr extends ZadL10n {
   String get sheinBarOpen => 'شوف في شي إن';
 
   @override
+  String get sheinBarSection => 'قسم';
+
+  @override
+  String get sheinBarOpenStore => 'افتح شي إن';
+
+  @override
+  String get sheinBarOpenStoreLabel => 'افتح متجر شي إن';
+
+  @override
   String get homeFamilyStripTitle => 'العيلة دلوقتي';
 
   @override
@@ -24629,6 +24638,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get sheinBarOpen => 'شوف في شي إن';
+
+  @override
+  String get sheinBarSection => 'قسم';
+
+  @override
+  String get sheinBarOpenStore => 'افتح شي إن';
+
+  @override
+  String get sheinBarOpenStoreLabel => 'افتح متجر شي إن';
 
   @override
   String get homeFamilyStripTitle => 'العائلة الحين';

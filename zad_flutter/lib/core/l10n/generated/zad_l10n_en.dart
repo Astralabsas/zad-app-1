@@ -7956,6 +7956,15 @@ class ZadL10nEn extends ZadL10n {
   String get sheinBarOpen => 'See on SHEIN';
 
   @override
+  String get sheinBarSection => 'Section';
+
+  @override
+  String get sheinBarOpenStore => 'Open SHEIN';
+
+  @override
+  String get sheinBarOpenStoreLabel => 'Opens the SHEIN store';
+
+  @override
   String get homeFamilyStripTitle => 'Family right now';
 
   @override

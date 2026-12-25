@@ -7956,6 +7956,15 @@ class ZadL10nTr extends ZadL10n {
   String get sheinBarOpen => 'SHEIN\'de gör';
 
   @override
+  String get sheinBarSection => 'Kategori';
+
+  @override
+  String get sheinBarOpenStore => 'SHEIN\'i aç';
+
+  @override
+  String get sheinBarOpenStoreLabel => 'SHEIN mağazasını açar';
+
+  @override
   String get homeFamilyStripTitle => 'Ailen şu anda';
 
   @override

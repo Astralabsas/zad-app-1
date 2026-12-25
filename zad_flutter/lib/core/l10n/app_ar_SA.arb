@@ -944,6 +944,9 @@
   "sheinBarNeeded": "تحتاجه",
   "sheinBarLiked": "على ذوقك",
   "sheinBarOpen": "شوف في شي إن",
+  "sheinBarSection": "قسم",
+  "sheinBarOpenStore": "افتح شي إن",
+  "sheinBarOpenStoreLabel": "افتح متجر شي إن",
   "schoolTimetableEmpty": "للحين ما فيه حصص",
   "homeFamilyStripTitle": "العائلة الحين",
   "@homeFamilyStripTitle": {

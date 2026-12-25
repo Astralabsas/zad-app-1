@@ -13700,6 +13700,24 @@ abstract class ZadL10n {
   /// **'شوف في شي إن'**
   String get sheinBarOpen;
 
+  /// No description provided for @sheinBarSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسم'**
+  String get sheinBarSection;
+
+  /// No description provided for @sheinBarOpenStore.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح شي إن'**
+  String get sheinBarOpenStore;
+
+  /// No description provided for @sheinBarOpenStoreLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح متجر شي إن'**
+  String get sheinBarOpenStoreLabel;
+
   /// Home: the family strip title.
   ///
   /// In ar, this message translates to:
