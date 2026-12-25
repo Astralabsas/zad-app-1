@@ -77,7 +77,7 @@ Deno.test("TTS prompt uses the account accent and the chosen emotion", async () 
     return Promise.resolve(Response.json({ candidates: [{ content: { parts: [{ inlineData: { data: btoa("x") } }] } }] }));
   }) as typeof fetch;
   await requestGeminiVoice({ text: "صباح الخير", voiceId: "Aoede", emotion: "cheerful", country: "SA" }, "k", fetcher);
-  const prompt = JSON.parse(body).contents[0].parts[0].text as string;
+  const prompt = JSON.parse(body).contents[0].parts[0].speechMetadata.style as string;
   assertEquals(prompt.includes("Saudi"), true);
   assertEquals(prompt.includes("bubbly"), true);
 });

@@ -92,7 +92,7 @@ Deno.test("alert emotion: explicit emotion, then the moment, then the text", asy
 Deno.test("voice note prompt carries the account accent and the emotion", async () => {
   let prompt = "";
   const fetcher = ((_u: string, init: RequestInit) => {
-    prompt = JSON.parse(String(init.body)).contents[0].parts[0].text;
+    prompt = JSON.parse(String(init.body)).contents[0].parts[0].speechMetadata.style;
     return Promise.resolve(Response.json({ candidates: [{ content: { parts: [{ inlineData: { data: btoa("x") } }] } }] }));
   }) as typeof fetch;
   await synthesizeAlertPcm("كده برضه؟", ["k"], fetcher, { emotion: "reproachful", country: "EG" });

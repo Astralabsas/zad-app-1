@@ -19,5 +19,6 @@ Deno.test("voice choice: Gemini is asked for the boy's voice and a boy's deliver
   }) as unknown as typeof fetch;
   await requestGeminiVoice({ text: "أهلاً", voiceId: ZAD_MALE_VOICE, voice: "male", country: "EG", emotion: "warm" }, "k", fetcher);
   assertEquals(sent.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, ZAD_MALE_VOICE);
-  assertStringIncludes(sent.contents[0].parts[0].text, "natural-sounding man");
+  assertEquals(sent.contents[0].parts[0].text, "أهلاً");
+  assertStringIncludes(sent.contents[0].parts[0].speechMetadata.style, "like a young man");
 });

@@ -17,7 +17,7 @@ import { Mp3Encoder } from "npm:@breezystack/lamejs@1.2.7";
 import { freeAfterPaidKeys, geminiKeys } from "../_shared/keyPool.ts";
 import { pcmFromAudio, trimRunawaySpeech } from "../_shared/ttsTrim.ts";
 import { cutSpokenTail, TELEGRAM_TAIL_CHECK } from "../_shared/ttsTail.ts";
-import { buildTtsPrompt, DEFAULT_VOICE, emotionForMoment, GEMINI_TTS_CHAIN, isVoiceEmotion, type VoiceEmotion, voiceNameFor, type ZadVoiceGender } from "../_shared/zadVoice.ts";
+import { DEFAULT_VOICE, emotionForMoment, GEMINI_TTS_CHAIN, isVoiceEmotion, ttsPart, type VoiceEmotion, voiceNameFor, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 
 export const ALERT_TTS_MODELS: readonly string[] = GEMINI_TTS_CHAIN;
 /** نفس صوت زاد في كل القنوات (`_shared/zadVoice.ts`). */
@@ -121,7 +121,6 @@ export async function synthesizeAlertPcm(
 ): Promise<Uint8Array | null> {
   if (!text || apiKeys.length === 0) return null;
   const attempts: string[] = [];
-  const prompt = buildTtsPrompt({ text, emotion: style.emotion, country: style.country, voice: style.voice });
   // صوت زاد اللي العميل اختاره في «ملفي» (20261004090000)؛ من غيره البنت.
   const voiceName = style.voice ? voiceNameFor(style.voice) : ALERT_VOICE_NAME;
   for (let ki = 0; ki < apiKeys.length; ki++) {
@@ -135,7 +134,7 @@ export async function synthesizeAlertPcm(
             signal: AbortSignal.timeout(TTS_ATTEMPT_TIMEOUT_MS),
             headers: { "Content-Type": "application/json", "x-goog-api-key": apiKeys[ki] },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
+              contents: [{ parts: [ttsPart(model, { text, emotion: style.emotion, country: style.country, voice: style.voice })] }],
               generationConfig: {
                 responseModalities: ["AUDIO"],
                 speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
