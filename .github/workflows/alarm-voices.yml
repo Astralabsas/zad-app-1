@@ -1,0 +1,36 @@
+name: Alarm voices
+
+# Records Zad's alarm tones and spoken clips; download the artifact into android res/raw.
+on:
+  push:
+    branches: [feat/alarm-voice]
+    paths:
+      - 'supabase/scripts/alarm_voices.ts'
+      - '.github/workflows/alarm-voices.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Record and check
+        env:
+          GEMINI_API_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
+        run: deno run -A supabase/scripts/alarm_voices.ts alarm_voices
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alarm-voices
+          path: alarm_voices/
