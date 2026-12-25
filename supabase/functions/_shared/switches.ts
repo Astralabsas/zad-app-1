@@ -4,6 +4,7 @@
 export const SWITCHES: Readonly<Record<string, "0" | "1">> = {
   ZAD_FAMILY_MESH: "1",
   ZAD_FAMILY_THANKS: "1",
+  ZAD_RULE_GREETINGS: "1",
 };
 
 export const switchOn = (name: string): boolean => (Deno.env.get(name) ?? SWITCHES[name]) === "1";
