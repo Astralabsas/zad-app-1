@@ -1,11 +1,11 @@
 ---
 name: external-workers
-description: Run Zad slices on external models (NVIDIA NIM, Gemini, Groq) through opencode, up to 3 in parallel, each in its own git worktree with a TASK_WORKER.md spec. Claude only plans, reviews the diff, runs the checks and merges. Use for the ZAD_OR_PLAN slices (M3 onwards) that are pure code with clear tests. The review and merge loop is orchestrate-workers'.
+description: Run Zad slices on external models (NVIDIA NIM, Gemini, Groq) through opencode, up to 3 in parallel, each in its own git worktree with a TASK_WORKER.md spec. Claude only plans, reviews the diff, runs the checks and merges. Use for the ZAD_OR_PLAN slices (M3 onwards) that are pure code with clear tests. The review and merge loop is zad-orchestrator's.
 ---
 
 # external-workers
 
-The setup half of [`orchestrate-workers`](../orchestrate-workers/SKILL.md): which provider takes what, and how to launch.
+The setup half of [`zad-orchestrator`](../zad-orchestrator/SKILL.md): which provider takes what, and how to launch.
 The plan → review → mutation check → merge loop is in that skill and is not repeated here.
 
 ## Keys (check, never print)
@@ -52,7 +52,7 @@ If the probe shows a Qwen coder answering 200, set `ZAD_WORKER_GROQ_MODEL` and a
 ## Launch (at most 3 at once, one per provider)
 
 ```bash
-# spec: .claude/tasks/<slice>/TASK_WORKER.md (gitignored, ≤60 lines, format in orchestrate-workers step 2)
+# spec: .claude/tasks/<slice>/TASK_WORKER.md (gitignored, ≤60 lines: goal, files, checks, limits)
 bash .claude/skills/external-workers/run-worker.sh <slice> nvidia/moonshotai/kimi-k3.1-pro google/gemini-3.5-flash
 ```
 
