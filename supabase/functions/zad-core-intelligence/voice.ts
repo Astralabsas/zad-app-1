@@ -21,7 +21,7 @@
 // أندرويد الآلي. `voice-selftest` كان افتراضيه صح طول الوقت، فالفحص الذاتي كان أخضر
 // والإنتاج ميت — نفس المتغير، افتراضيين مختلفين. متحقَّق حي 2026-09-12: الموديل ده
 // رجّع 77504 بايت صوت بصوت Aoede.
-import { buildTtsPrompt, countryCode, emotionForMoment, GEMINI_TTS_CHAIN, inferEmotion, isVoiceEmotion, PERSONA_VOICES, voiceForPersona, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
+import { countryCode, emotionForMoment, GEMINI_TTS_CHAIN, inferEmotion, isVoiceEmotion, PERSONA_VOICES, ttsPart, voiceForPersona, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 import { type AzureSpeechConfig, requestAzureVoice } from "../_shared/azureVoice.ts";
 import { groqSaudiPcm } from "../_shared/groqVoice.ts";
 import { accountRefused, type ChainStep, runVoiceChain, type VoiceBudgetGuard, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
@@ -466,7 +466,6 @@ export async function requestGeminiVoice(
   // اللي لسه مابتبعتش emotion — وبرومبت الأداء نفسه في `_shared/zadVoice.ts` (نفس صوت
   // ومشاعر تليجرام والمكالمة).
   const country = input.country ?? legacyDialectCountry(dialectInstruction);
-  const prompt = buildTtsPrompt({ text: input.text, emotion: input.emotion, country, voice: input.voice });
   const res = await fetcher(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
@@ -477,7 +476,7 @@ export async function requestGeminiVoice(
       },
       body: JSON.stringify({
         contents: [{
-          parts: [{ text: prompt }],
+          parts: [ttsPart(model, { text: input.text, emotion: input.emotion, country, voice: input.voice })],
         }],
         generationConfig: {
           responseModalities: ["AUDIO"],

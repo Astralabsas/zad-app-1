@@ -247,6 +247,20 @@ export function buildTtsPrompt(input: { text: string; emotion?: VoiceEmotion; co
 }
 
 /**
+ * The request part for one TTS model. The 3.8 models read the whole text as the transcript, so directions inside it are
+ * spoken: on 25/12 11 of 16 recordings said «Read the following text aloud…» instead of the sentence. Their directions
+ * go in speechMetadata (Google's 3.8 migration guide); the older models only know the prompt.
+ */
+export function ttsPart(model: string, input: Parameters<typeof buildTtsPrompt>[0]): { text: string; speechMetadata?: { style: string } } {
+  if (!model.startsWith("gemini-3.8")) return { text: buildTtsPrompt(input) };
+  const directions = input.voice === "male" ? MALE_EMOTION_DIRECTIONS : EMOTION_DIRECTIONS;
+  return {
+    text: input.text,
+    speechMetadata: { style: `${directions[input.emotion ?? inferEmotion(input.text)]} ${accentDirection(input.country, input.text)}` },
+  };
+}
+
+/**
  * اللحظات اللي زاد بتتكلم فيها بصوتها، والمشاعر المناسبة لكل واحدة. اللي بيبعت (تريجر،
  * zad-brain، الموبايل) بيبعت اسم اللحظة، والملف ده بس اللي بيقرر المشاعر — عشان نفس
  * الموقف يتقال بنفس الإحساس في كل القنوات.
