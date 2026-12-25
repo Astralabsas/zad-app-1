@@ -10337,7 +10337,8 @@
   "@glDoses": {
     "description": "E50: Doses"
   },
-  "glNoReadings": "لسه مفيش قياسات.",
+  "glNoReadings": "لسه مفيش قياسات. أول قياس تكتبه أو تصوّره وتأكده هيفضل هنا.",
+  "glShowOlder": "شوف الأقدم",
   "@glNoReadings": {
     "description": "E50: No readings yet."
   },
@@ -10748,7 +10749,7 @@
   "@glPhoto": {
     "description": "E50: Photograph the meter"
   },
-  "glPhotoPrivacy": "صورة الجهاز بتتقري بخدمة مدفوعة بس ومابتتحفظش، ومفيش حاجة بتتسجل غير لما تأكد.",
+  "glPhotoPrivacy": "القراية بتتحفظ هنا في «القياسات» بعد ما تأكدها، وترجع لها في أي وقت. صورة الجهاز نفسها مابتتحفظش.",
   "@glPhotoPrivacy": {
     "description": "E50: The meter photo is read by a paid service only and is not stored; nothing is rec"
   },
