@@ -4082,7 +4082,7 @@
   "psStatusOn": "{label}: çalışıyor ✓",
   "psStatusOff": "{label}: çalışmıyor",
   "psVoiceTitle": "Bildirimlerin ve dozların sesli okunması",
-  "psVoiceDesc": "Uygulama açıkken Zad ilaç ve randevu hatırlatmalarını sesli söyler. Android’de uygulama kapalıyken de uyku saatlerin dışında telefonun kendi sesi ilaç saatini söyler.",
+  "psVoiceDesc": "Zad, uygulama kapalıyken de ilaç, namaz, azalan ürünler ve randevuları sesli söyler. İlaç ve namaz uyku saatlerinde sessiz kalır.",
   "psSayMedicineTitle": "İlacın adını söyle",
   "psSayMedicineDesc": "Doz saatinde telefon ilacın adını yüksek sesle söyler. Kapalıyken yalnızca ilaç vakti olduğunu söyler.",
   "psLowStockTitle": "Düşük stok uyarıları",
@@ -4809,7 +4809,7 @@
   "settingsPrayerModeBody": "Namaz vakitleri, zikirler ve tesbih. İstediğin zaman kapatabilirsin.",
   "prayerSalahPreBody": "10 dakika sonra",
   "prayerLevelFullTitle": "Namaz vaktinde ses",
-  "prayerLevelFullHint": "Bu kapalıyken namaz bildirimi sessiz görünür. Vakitte ses için aç; 10 dakika önce de sessiz bir bildirim gelir (sabah sessiz kalır)",
+  "prayerLevelFullHint": "Bu kapalıyken namaz bildirimi sessiz görünür; sesli uyarılar açıksa Zad vaktinde söyler. Vaktinde ses ve 10 dakika önce sessiz bir hatırlatma için aç (sabah namazı sessiz kalır)",
   "councilTitle": "Aile meclisi",
   "councilNote": "Herkes düşüncesini söyler, karar hepimizden çıkar. Kimin ne oy verdiğini kimse görmez.",
   "councilOpen": "Meclis aç",
@@ -6150,7 +6150,7 @@
     }
   },
   "remDoseTitle": "İlaç saati",
-  "remDoseSpeech": "İlaç vaktin geldi. Şimdi al, kendine iyi bak.",
+  "remDoseSpeech": "İlaç vaktin geldi. Geçmiş olsun.",
   "remDoseSpeechNamed": "{medicine} saati",
   "remDoseBody": "{medicine} dozunun zamanı",
   "@remDoseBody": {
@@ -7312,5 +7312,19 @@
   "stmtNothingFound": "Bu ekstrede okuyabildiğim bir işlem yok. Daha net bir fotoğraf ya da bankanın uygulamasından bir PDF dene.",
   "stmtOffline": "Sunucuya ulaşamadım. İnternetini kontrol edip tekrar dene.",
   "stmtImported": "{added} işlem eklendi, {skipped} işlem zaten kayıtlıydı",
-  "stmtImportCount": "{count} işlemi içe aktar"
+  "stmtImportCount": "{count} işlemi içe aktar",
+  "voiceChannelPrayer": "Zad'ın sesi: namaz",
+  "voiceChannelShortage": "Zad'ın sesi: azalanlar",
+  "voiceChannelAppointment": "Zad'ın sesi: randevular",
+  "alarmNoticeZadRings": "Zad saat {time} çalacak. Telefonun saatine de kurmak için dokun.",
+  "@alarmNoticeZadRings": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "psSoundZad": "Zad zil sesi",
+  "psSoundUseZad": "Zad zil sesini kullan",
+  "alarmTestMuted": "Telefonunun alarm sesi sıfırda, hiçbir şey duymazsın. Ses tuşlarından veya ayarlardan aç."
 }

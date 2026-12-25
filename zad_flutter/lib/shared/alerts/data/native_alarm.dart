@@ -12,6 +12,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/l10n/l10n.dart';
 
 /// On in every build: the server asks only while its own `ZAD_NATIVE_ALARM`
@@ -26,6 +27,9 @@ const String kSetNativeAlarmAction = 'SET_NATIVE_ALARM';
 
 /// The push's `action` value for countdown timers (ZAD_PLAN 8.4).
 const String kSetNativeTimerAction = 'SET_NATIVE_TIMER';
+
+/// The «إلغاء» button on Zad's own ring.
+const String kAlarmCancelActionId = 'zad_alarm_cancel';
 
 /// Prefix of a notification payload that carries an alarm request.
 const String kNativeAlarmPayloadPrefix = 'nativeAlarm:';
@@ -64,6 +68,7 @@ class AlarmRequest {
     required this.minute,
     required this.label,
     this.days = const <int>[],
+    this.zone,
   });
 
   /// 0-23.
@@ -78,6 +83,14 @@ class AlarmRequest {
   /// Calendar day ints, empty for a one-off alarm.
   final List<int> days;
 
+  /// The account's time zone (`data.tz`), or null from an older server.
+  final String? zone;
+
+  /// «زاد هيرن الساعة …»: Zad rings by itself, a tap also sets the clock.
+  String ringText(ZadL10n l10n) => l10n.alarmNoticeZadRings(
+    _inDigitsOf(l10n, '$hour:${minute.toString().padLeft(2, '0')}'),
+  );
+
   /// The notification body for a closed app («Tap to set the alarm for 6:00»).
   String noticeText(ZadL10n l10n) {
     final time = '$hour:${minute.toString().padLeft(2, '0')}';
@@ -91,6 +104,7 @@ class AlarmRequest {
       'minute': minute,
       'label': label,
       'days': days,
+      'tz': ?zone,
     });
     return '$kNativeAlarmPayloadPrefix$json';
   }
@@ -101,10 +115,12 @@ class AlarmRequest {
       other.hour == hour &&
       other.minute == minute &&
       other.label == label &&
-      listEquals(other.days, days);
+      listEquals(other.days, days) &&
+      other.zone == zone;
 
   @override
-  int get hashCode => Object.hash(hour, minute, label, Object.hashAll(days));
+  int get hashCode =>
+      Object.hash(hour, minute, label, Object.hashAll(days), zone);
 }
 
 // The server's days: 1 = Monday … 7 = Sunday. Calendar: Sunday 1 … Saturday 7.
@@ -132,6 +148,112 @@ int? _intOf(Object? v) => switch (v) {
   final String s => int.tryParse(s.trim()),
   _ => null,
 };
+
+String? _zoneOf(Object? v) {
+  final zone = v?.toString().trim() ?? '';
+  return zone.isEmpty ? null : zone;
+}
+
+/// One ring of Zad's own: `weekly` repeats on `at`'s weekday.
+typedef AlarmRing = ({int id, tz.TZDateTime at, bool weekly});
+
+const int _ringBase = 0x7B000000;
+
+const int _timerRingBase = 0x7C000000;
+
+// The same alarm asked again replaces its ring. Day 0 is the one-off.
+int _ringId(AlarmRequest r, int day) =>
+    _ringBase + ((r.hour * 60 + r.minute) << 3) + day;
+
+/// Every id [request]'s ring may have been scheduled under.
+List<int> ringIdsOf(AlarmRequest request) => <int>[
+  _ringId(request, 0),
+  for (final day in request.days) _ringId(request, day),
+];
+
+/// When Zad itself rings for [request]. In the account's zone when the push
+/// named it; without one, once, by the phone's clock. Repeating days need the
+/// zone. The time zone data must be loaded for a named zone.
+List<AlarmRing> alarmRings(AlarmRequest request, {required DateTime now}) {
+  tz.Location? location;
+  if (request.zone case final zone?) {
+    try {
+      location = tz.getLocation(zone);
+    } on Object {
+      location = null;
+    }
+  }
+  if (location == null) {
+    var at = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      request.hour,
+      request.minute,
+    );
+    if (!at.isAfter(now)) {
+      at = DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+        request.hour,
+        request.minute,
+      );
+    }
+    return <AlarmRing>[
+      (
+        id: _ringId(request, 0),
+        at: tz.TZDateTime.from(at, tz.UTC),
+        weekly: false,
+      ),
+    ];
+  }
+  final here = tz.TZDateTime.from(now, location);
+  tz.TZDateTime on(int ahead) => tz.TZDateTime(
+    location!,
+    here.year,
+    here.month,
+    here.day + ahead,
+    request.hour,
+    request.minute,
+  );
+  tz.TZDateTime next(bool Function(tz.TZDateTime at) fits) {
+    for (var i = 0; i < 8; i++) {
+      final at = on(i);
+      if (at.isAfter(here) && fits(at)) return at;
+    }
+    return on(1);
+  }
+
+  if (request.days.isEmpty) {
+    return <AlarmRing>[
+      (id: _ringId(request, 0), at: next((_) => true), weekly: false),
+    ];
+  }
+  return <AlarmRing>[
+    // Calendar days: Sunday 1 … Saturday 7.
+    for (final day in request.days)
+      (
+        id: _ringId(request, day),
+        at: next((at) => at.weekday % 7 + 1 == day),
+        weekly: true,
+      ),
+  ];
+}
+
+/// A countdown's ring id.
+int timerRingId(NativeTimerRequest request) =>
+    _timerRingBase + request.durationSeconds;
+
+/// When Zad itself rings for a countdown asked for at [now].
+AlarmRing timerRing(NativeTimerRequest request, {required DateTime now}) => (
+  id: timerRingId(request),
+  at: tz.TZDateTime.from(
+    now.add(Duration(seconds: request.durationSeconds)),
+    tz.UTC,
+  ),
+  weekly: false,
+);
 
 /// Reads the push's data into a request; null when it is not a valid alarm
 /// ask (wrong action, hour outside 0-23, minute outside 0-59, a day it does
@@ -168,7 +290,13 @@ AlarmRequest? parseNativeAlarm(Map<String, dynamic> data) {
       if (!days.contains(cal)) days.add(cal);
     }
   }
-  return AlarmRequest(hour: hour, minute: minute, label: label, days: days);
+  return AlarmRequest(
+    hour: hour,
+    minute: minute,
+    label: label,
+    days: days,
+    zone: _zoneOf(data['tz']),
+  );
 }
 
 /// The request inside a notification payload, or null when it is not one.
@@ -192,6 +320,7 @@ AlarmRequest? alarmFromPayload(String? payload) {
       minute: minute,
       label: m['label']?.toString() ?? '',
       days: days,
+      zone: _zoneOf(m['tz']),
     );
   } on Object {
     return null;
@@ -253,6 +382,17 @@ class NativeTimerRequest {
 
   /// Optional label shown on the timer.
   final String label;
+
+  /// «زاد هيرن بعد …».
+  String ringText(ZadL10n l10n) => l10n.alarmNoticeZadRings(
+    _inDigitsOf(
+      l10n,
+      _clock(DateTime.now().add(Duration(seconds: durationSeconds))),
+    ),
+  );
+
+  static String _clock(DateTime t) =>
+      '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
 
   /// Notification body for a closed app with a formatted countdown duration.
   String noticeText(ZadL10n l10n) {

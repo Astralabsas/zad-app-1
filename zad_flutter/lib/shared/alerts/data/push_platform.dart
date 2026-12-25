@@ -14,11 +14,13 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/l10n/device_strings.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/alerts/data/native_alarm.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
 
@@ -239,13 +241,90 @@ List<AndroidNotificationAction> _learningActions() {
   ];
 }
 
+/// Zad's own ring for an alarm or timer asked for with the app closed: the
+/// phone's clock needs a tap, this does not. A picked tone's channel says so by
+/// being there; otherwise Zad's plain ring.
+Future<bool> _scheduleRings(
+  List<AlarmRing> rings, {
+  required String title,
+  required String payload,
+}) async {
+  try {
+    final android = _local
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (!(await android?.areNotificationsEnabled() ?? false)) return false;
+    final picked = (await _channelIds())
+        .where((id) => id.startsWith('zad_alarm_v'))
+        .firstOrNull;
+    final exact = await android?.canScheduleExactNotifications() ?? false;
+    final l = _strings();
+    for (final ring in rings) {
+      await _local.zonedSchedule(
+        id: ring.id,
+        title: title.isEmpty ? l.alarmNoticeTitle : title,
+        body: l.alarmChannelName,
+        scheduledDate: ring.at,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            picked ?? kZadToneChannelId,
+            l.alarmChannelName,
+            importance: Importance.max,
+            priority: Priority.max,
+            category: AndroidNotificationCategory.alarm,
+            sound: const RawResourceAndroidNotificationSound('zad_alarm'),
+            audioAttributesUsage: AudioAttributesUsage.alarm,
+            icon: 'ic_stat_zad',
+            additionalFlags: Int32List.fromList(<int>[_insistent]),
+            timeoutAfter: const Duration(minutes: 5).inMilliseconds,
+            actions: <AndroidNotificationAction>[
+              AndroidNotificationAction(
+                kAlarmCancelActionId,
+                l.commonCancel,
+                showsUserInterface: true,
+              ),
+            ],
+          ),
+        ),
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: ring.weekly
+            ? DateTimeComponents.dayOfWeekAndTime
+            : null,
+        payload: payload,
+      );
+    }
+    return true;
+  } on Object catch (e) {
+    debugPrint('alarm ring failed: ${e.runtimeType}');
+    return false;
+  }
+}
+
+Future<void> _cancelRings(List<int> ids) async {
+  for (final id in ids) {
+    await _local.cancel(id: id);
+  }
+}
+
 /// «اضغط عشان أظبط المنبه»: a tap on it sets the alarm (the app is then in
 /// front, which Android requires to start the clock).
-Future<void> _showAlarmNotice(AlarmRequest request) async {
+Future<void> _showAlarmNotice(AlarmRequest request, {bool ring = false}) async {
+  var rings = false;
+  if (ring) {
+    tz_data.initializeTimeZones();
+    rings = await _scheduleRings(
+      alarmRings(request, now: DateTime.now()),
+      title: request.label,
+      payload: request.toPayload(),
+    );
+  }
   await _local.show(
     id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
     title: request.label.isEmpty ? _strings().alarmNoticeTitle : request.label,
-    body: request.noticeText(_strings()),
+    body: rings ? request.ringText(_strings()) : request.noticeText(_strings()),
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         kAlertChannelId,
@@ -261,11 +340,22 @@ Future<void> _showAlarmNotice(AlarmRequest request) async {
 }
 
 /// Shows a tap-to-start notice for a countdown timer when the app is closed.
-Future<void> _showTimerNotice(NativeTimerRequest request) async {
+Future<void> _showTimerNotice(
+  NativeTimerRequest request, {
+  bool ring = false,
+}) async {
+  var rings = false;
+  if (ring) {
+    rings = await _scheduleRings(
+      <AlarmRing>[timerRing(request, now: DateTime.now())],
+      title: request.label,
+      payload: request.toPayload(),
+    );
+  }
   await _local.show(
     id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
     title: request.label.isEmpty ? _strings().alarmNoticeTitle : request.label,
-    body: request.noticeText(_strings()),
+    body: rings ? request.ringText(_strings()) : request.noticeText(_strings()),
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         kAlertChannelId,
@@ -280,13 +370,45 @@ Future<void> _showTimerNotice(NativeTimerRequest request) async {
   );
 }
 
-Future<void> _showLocal(PushAlert alert) async {
+/// The recorded channel that says [alert] by itself, when the app made one
+/// (the spoken switch is on). Only for the app closed: open, Zad says the real
+/// words.
+String? voiceChannelFor(PushAlert alert, Iterable<String> channelIds) {
+  final moment = alert.voiceMoment;
+  if (moment == null) return null;
+  final prefix = voiceChannelId(moment, '');
+  return channelIds.where((id) => id.startsWith(prefix)).firstOrNull;
+}
+
+Future<List<String>> _channelIds() async {
+  try {
+    final channels = await _local
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.getNotificationChannels();
+    return <String>[
+      for (final c in channels ?? const <AndroidNotificationChannel>[]) c.id,
+    ];
+  } on Object {
+    return const <String>[];
+  }
+}
+
+Future<void> _showLocal(PushAlert alert, {String? voiceChannelName}) async {
   if (!alert.isShowable) return;
+  final spoken = voiceChannelName == null
+      ? null
+      : voiceChannel(
+          alert.voiceMoment!,
+          voiceChannelName.split('_').last,
+          _strings(),
+        );
   final channel = switch (alert.channelId) {
     kFamilyChatChannelId => _familyChatChannel(_strings()),
     kSosChannelId => _sosChannel(_strings()),
     kPlaceChannelId => _placeChannel(_strings()),
-    _ => null,
+    _ => spoken,
   };
   final sos = alert.channelId == kSosChannelId;
   await _local.show(
@@ -562,14 +684,23 @@ void routeNotificationResponse({
   void Function(String url)? onLink,
   void Function(AlarmRequest request)? onAlarm,
   void Function(NativeTimerRequest request)? onTimer,
+  void Function(List<int> ids)? onCancelRing,
 }) {
   final alarm = alarmFromPayload(payload);
   if (alarm != null) {
+    if (actionId == kAlarmCancelActionId) {
+      onCancelRing?.call(ringIdsOf(alarm));
+      return;
+    }
     onAlarm?.call(alarm);
     return;
   }
   final timer = timerFromPayload(payload);
   if (timer != null) {
+    if (actionId == kAlarmCancelActionId) {
+      onCancelRing?.call(<int>[timerRingId(timer)]);
+      return;
+    }
     onTimer?.call(timer);
     return;
   }
@@ -657,7 +788,8 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
     await handleNativeAlarmPush(
       message.data,
       inForeground: false,
-      showNotice: _showAlarmNotice,
+      showNotice: (request) =>
+          _showAlarmNotice(request, ring: message.data['suggest'] != '1'),
     );
     return;
   }
@@ -667,7 +799,8 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
     await handleNativeTimerPush(
       message.data,
       inForeground: false,
-      showNotice: _showTimerNotice,
+      showNotice: (request) =>
+          _showTimerNotice(request, ring: message.data['suggest'] != '1'),
     );
     return;
   }
@@ -679,7 +812,11 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
   }
   await Firebase.initializeApp();
   await _initLocal();
-  await _showLocal(PushAlert.fromMessage(data: message.data));
+  final alert = PushAlert.fromMessage(data: message.data);
+  await _showLocal(
+    alert,
+    voiceChannelName: voiceChannelFor(alert, await _channelIds()),
+  );
 }
 
 /// The real thing.
@@ -737,8 +874,18 @@ class FirebasePushPlatform implements PushPlatform {
         onLearning: onLearning,
         onWent: onWent,
         onLink: (url) => unawaited(openSourceLink(url)),
-        onAlarm: (request) => unawaited(setNativeAlarm(request)),
-        onTimer: (request) => unawaited(setNativeTimer(request)),
+        // The clock took it: Zad's own ring would be a second one.
+        onAlarm: (request) => unawaited(
+          setNativeAlarm(request).then((set) async {
+            if (set) await _cancelRings(ringIdsOf(request));
+          }),
+        ),
+        onTimer: (request) => unawaited(
+          setNativeTimer(request).then((set) async {
+            if (set) await _cancelRings(<int>[timerRingId(request)]);
+          }),
+        ),
+        onCancelRing: (ids) => unawaited(_cancelRings(ids)),
       ),
     );
 
