@@ -1,4 +1,3 @@
-e3_night e3_night 704 1280 57 tae
-e3_coffee e3_coffee 704 1280 73 tae
-n_open n_open 704 1280 41 tae
-n_happy n_happy 704 1280 45 tae
+e3_face e3_face 704 1280 45 tae
+e3_fahd e3_fahd 704 1280 49 tae
+e3_coin e3_coin 704 1280 73 tae

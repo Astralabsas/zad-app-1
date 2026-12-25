@@ -10,7 +10,7 @@ S={
 'n_happy':"The cute round mint-green mascot with closed happy smiling eyes sways gently from side to side and slowly waves its hands, its leaves wobble softly. Very subtle calm motion. The mouth keeps the same small smile and the eyes keep their shape. High quality 3D render, stable, the camera is still, no text.",
 'n_shadow':"The small round mint-green mascot with a leaf sprout on its head turns towards the camera and waves one hand; the big shadow on the wall behind stays still, the warm lamp glows softly. Smooth high quality 3D character animation, stable shape, clean background, the camera is nearly still, no text.",
 'e3_night':"The man in the white thobe sits still on the sofa and scrolls on his phone, then slowly raises his head and frowns; phone light flickers on his face, city lights twinkle behind the window."+END,
-'e3_coin':"The silver coin slowly turns on its edge while golden smoke rises and curls away from it, the coin gradually dissolves into the smoke. Black background, slow motion, elegant, no text.",
+'e3_coin':"The silver coin stands perfectly still. Golden smoke rises from behind it, curls, twists and drifts slowly upward. Black background, slow motion, the camera is still.",
 'e3_face':"The man stares down at the phone, blinks, his eyebrows rise and his eyes widen in disbelief, he slowly shakes his head."+END,
 'e3_board':"The man in the white thobe stands before the board, strokes his beard thinking, then slowly raises his hand to point at one card; the red strings sway slightly, dust floats in the lamp light."+END,
 'e3_mom':"The woman in the plum hijab looks up thinking, blinks, tilts her head and lifts the paper cup slightly; steam rises, string lights twinkle."+END,
