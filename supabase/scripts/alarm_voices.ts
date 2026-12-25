@@ -1,5 +1,5 @@
 // Records Zad's alarm sounds and spoken clips once, for android res/raw.
-// Runs in .github/workflows/alarm-voices.yml (the TTS and Whisper keys live only there).
+// Runs in .github/workflows/alarm-voices.yml (the TTS keys live only there).
 // Every line is asked of Gemini once: a miss fails the job, it is never retried in a loop.
 import { synthesizeAlertPcm } from "../functions/zad-telegram-bot/voiceAlert.ts";
 
@@ -165,19 +165,36 @@ function matched(line: string, heard: string, lang: Lang): number {
   return hit / want.length;
 }
 
+// The TTS tail check needs a Groq key the repo does not have, so the transcript is Gemini's own,
+// asked without the expected line.
 async function transcribe(path: string, lang: Lang): Promise<string> {
-  const form = new FormData();
-  form.set("model", "whisper-large-v3");
-  form.set("language", WHISPER[lang]);
-  form.set("file", new Blob([await Deno.readFile(path)], { type: "audio/ogg" }), "clip.ogg");
-  const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${Deno.env.get("GROQ_API_KEY")}` },
-    body: form,
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!res.ok) throw new Error(`whisper ${res.status}`);
-  return (await res.json()).text ?? "";
+  const bytes = await Deno.readFile(path);
+  let status = 0;
+  for (const model of ["gemini-flash-lite-latest", "gemini-flash-latest"]) {
+    for (const key of keys) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: `Transcribe this ${WHISPER[lang]} audio verbatim, every word you hear. Output only the words.` },
+              { inlineData: { mimeType: "audio/ogg", data: btoa(String.fromCharCode(...bytes)) } },
+            ],
+          }],
+        }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      status = res.status;
+      if (!res.ok) {
+        await res.body?.cancel();
+        continue;
+      }
+      const data = await res.json();
+      return (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join(" ");
+    }
+  }
+  throw new Error(`transcript ${status}`);
 }
 
 const failures: string[] = [];
@@ -214,9 +231,12 @@ async function save(name: string, samples: Float32Array, maxSeconds: number, say
   let words = "";
   if (say) {
     try {
-      const share = matched(say.line, await transcribe(path, say.lang), say.lang);
-      words = ` words=${Math.round(share * 100)}%`;
-      if (share < 0.7) problems.push("words");
+      const heard = await transcribe(path, say.lang);
+      const share = matched(say.line, heard, say.lang);
+      const extra = normalise(heard, say.lang).length - normalise(say.line, say.lang).length;
+      words = ` words=${Math.round(share * 100)}% extra=${Math.max(0, extra)}`;
+      if (share < 0.7) problems.push(`words, heard: ${heard.trim()}`);
+      if (extra > 2) problems.push(`spoke on: ${heard.trim()}`);
     } catch (e) {
       problems.push((e as Error).message);
     }
@@ -230,7 +250,7 @@ async function save(name: string, samples: Float32Array, maxSeconds: number, say
 
 await Deno.mkdir(OUT, { recursive: true });
 const keys = [Deno.env.get("GEMINI_API_KEY_2"), Deno.env.get("GEMINI_API_KEY")].filter((k): k is string => !!k);
-if (!keys.length || !Deno.env.get("GROQ_API_KEY")) throw new Error("missing TTS or Whisper key");
+if (!keys.length) throw new Error("missing TTS key");
 
 await save("zad_alarm", bars(0.45, 0.45, 0.72, 1, 1, 1, 1, 1), 11);
 
