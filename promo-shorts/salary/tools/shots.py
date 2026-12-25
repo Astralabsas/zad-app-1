@@ -57,4 +57,21 @@ S={
 'e2_buy':f"{DAD}. In a bakery section of a bright supermarket he holds a plain bag of fresh flat bread in one hand and a smartphone in the other, looking at the phone with a satisfied smile. Golden bread shelves behind him.",
 'e2_feast':f"Evening street feast in a Riyadh neighbourhood lane with string lights: {GRAN} stands proudly in the middle behind a long low table with several huge round trays of golden kabsa rice, laughing with open arms; happy Saudi neighbours, men in white thobes and children, gather around. Joyful warm light.",
 }
+# الحلقة ٣ «الاشتراك الشبح»: ليل، كحلي ودهبي
+N=" Night scene, moody low-key lighting, deep midnight-blue shadows and one warm golden light source, premium anamorphic thriller cinematography, rich contrast."
+S.update({
+'e3_night':f"Wide shot of {DAD}. He sits alone on an elegant dark sofa in a dark modern apartment living room at night, his face lit only by the smartphone in his hand, the phone seen from behind; a floor-to-ceiling window behind him shows blurred golden city lights."+N,
+'e3_face':f"Tight close-up portrait of {DAD}. He stares down at a glowing smartphone just below the frame, cold blue light on his face, one golden lamp behind him, eyes wide with disbelief, eyebrows raised."+N,
+'e3_board':f"Over-the-shoulder shot from behind of {DAD}. He stands in a dark study in front of a wall board with six blank photo cards connected with red string, a single brass desk lamp lights the board, one hand on his chin, like a detective."+N,
+'e3_mom':f"Medium shot of {MOM}. She sits at a small round table on a home balcony at night, holding a plain white paper coffee cup near her chin and looking up, trying to remember something. Soft golden string lights behind her."+N,
+'e3_fahd':f"Medium shot of {FAHD}. He sits in a gaming chair in his dark bedroom with big headphones around his neck, one open palm raised as if swearing he is innocent, wide honest eyes looking at the camera; blue and amber glow."+N,
+'e3_gran':f"Medium close-up of {GRAN}. She sits in a carved wooden armchair in a dark elegant Arabic majlis beside a glowing brass lantern, a wise knowing half smile, one finger raised, looking straight at the camera."+N,
+'e3_hotel':f"Medium shot of {DAD}. He sits on the edge of a bed in a luxury hotel room at night holding a TV remote towards the camera, excited smile, his face lit by the bright light of a television that is out of frame; a dark sea and distant lights in the window behind him."+N,
+'e3_sleep':f"Medium wide shot of {DAD}. He has fallen asleep half sitting on a luxury hotel bed with his head tilted on the white pillows, mouth slightly open, the TV remote still in his hand on his chest, flickering blue television light on him."+N,
+'e3_coin':"Macro shot: one shiny plain blank silver coin without any markings stands on its edge on black velvet and dissolves on one side into elegant curling golden smoke, black background, luxurious product photography."+N,
+'e3_mirror':f"{DAD} stands in a dark hallway in front of a large ornate gold-framed mirror and points a finger at his own reflection; the reflection points back at him with the same shocked face. Seen over his shoulder, the reflected face is sharp."+N,
+'e3_coffee':f"Medium shot in an elegant Arabic majlis in the evening: {GRAN} sits on the right holding a small white coffee finjan and laughing happily; {DAD} sits beside her on the left, smiling and pouring from a shiny golden dallah coffee pot. Warm golden lantern light, rich and cosy.",
+'e3_next':f"{DAD} sits at a dark wooden desk with exactly two identical blank red envelopes in front of him, one in each hand, looking from one to the other with a worried face, a single brass lamp above."+N,
+'e3_phone':"Close-up at night: a hand of a man in a white thobe sleeve holds a modern smartphone upright facing the camera, the entire phone screen is a flat solid pure bright green rectangle with nothing on it. Dark elegant living room with golden bokeh behind."+N,
+})
 json.dump({k:{'p':v+F} for k,v in S.items()},open(sys.argv[1],'w'),ensure_ascii=False,indent=1);print(len(S))
