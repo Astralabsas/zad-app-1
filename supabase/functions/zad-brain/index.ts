@@ -183,7 +183,7 @@ import { purchasePromise } from "../_shared/or/purchaseIntervals.ts";
 import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
 import { brokenReplyFallback, isBrokenReply } from "./brokenReply.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
-import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
+import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, type GateVerdict, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, proposalTitle, ruleGate, txnKindFor } from "./notificationGate.ts";
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
@@ -2057,7 +2057,7 @@ async function appointmentMemory(sb: SupabaseClient, userId: string, parts: unkn
     return "";
   }
   const notes = ((data ?? []) as Array<{ note: string }>).map((n) => `«${n.note}»`);
-  return notes.length ? `\nفاكر عن الميعاد ده: ${notes.join("، ")} — لو فيها حاجة تنفعه (يجهّزها، ياخدها معاه) قولها في جملة.` : "";
+  return notes.length ? `${MODEL_ONLY}فاكر عن الميعاد ده: ${notes.join("، ")} — لو فيها حاجة تنفعه (يجهّزها، ياخدها معاه) قولها في جملة.` : "";
 }
 
 

@@ -146,9 +146,10 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       const when = new Date(row.starts_at).toLocaleString("ar-EG", { timeZone: tz, weekday: "long", hour: "numeric", minute: "2-digit" });
       const repeat = String(input.recurrence) === "hourly" ? " وبعدها كل ساعة" : "";
       const reserved = row.expected_cost ? ` وحجزت ${row.expected_cost} من المتاح لحد الميعاد.` : "";
-      const recalled = await appointmentMemory(sb, userId, [title, input.place_label, input.for_person]);
+      // Not by the person: every note about «ماما» is not about her appointment.
+      const recalled = await appointmentMemory(sb, userId, [title, input.place_label]);
       const bind = await appointmentBindOffer(userId, normalizeForPerson(input.for_person), { title, kind: String(input.kind), timeLabel: when }, supabaseHandoffPort(sb)).catch(() => "");
-      return `تم تسجيل الميعاد «${title}» ${when}${repeat} — هفكّره بصوتي ${Number(input.remind_minutes_before) > 0 ? "قبلها" : "في وقته"}.${reserved}${recalled}${bind}${await ringPhone(sb, userId, ctx, tz, row.starts_at, row.title)}`;
+      return `تم تسجيل الميعاد «${title}» ${when}${repeat} — هفكّره بصوتي ${Number(input.remind_minutes_before) > 0 ? "قبلها" : "في وقته"}.${reserved}${await ringPhone(sb, userId, ctx, tz, row.starts_at, row.title)}${recalled}${bind}`;
     }
     case "update_appointment": {
       const id = String(input.appointment_id).trim();
