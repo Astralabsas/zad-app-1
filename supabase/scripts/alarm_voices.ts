@@ -170,7 +170,7 @@ function matched(line: string, heard: string, lang: Lang): number {
 async function transcribe(path: string, lang: Lang): Promise<string> {
   const bytes = await Deno.readFile(path);
   let status = 0;
-  for (const model of ["gemini-flash-lite-latest", "gemini-flash-latest"]) {
+  for (const model of ["gemini-flash-latest", "gemini-flash-lite-latest"]) {
     for (const key of keys) {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
@@ -252,16 +252,39 @@ await Deno.mkdir(OUT, { recursive: true });
 const keys = [Deno.env.get("GEMINI_API_KEY_2"), Deno.env.get("GEMINI_API_KEY")].filter((k): k is string => !!k);
 if (!keys.length) throw new Error("missing TTS key");
 
-await save("zad_alarm", bars(0.45, 0.45, 0.72, 1, 1, 1, 1, 1), 11);
+// A clip that already passed and sits in the app is not asked for again (small daily quota).
+const have = async (name: string) =>
+  await Deno.stat(`zad_flutter/android/app/src/main/res/raw/${name}.ogg`).then(() => true, () => false);
+
+// Which TTS model answered, and Google's words when it refuses.
+let answered = "";
+const logged: typeof fetch = async (input, init) => {
+  const res = await fetch(input, init);
+  const model = /models\/([^:]+):/.exec(String(input))?.[1] ?? "?";
+  if (res.ok) answered = model;
+  else {
+    const body = (await res.clone().text()).replace(/\s+/g, " ").slice(0, 400);
+    console.log(`TTS ${model} ${res.status} ${body}`);
+    if (res.status === 400 && /speech_?metadata/i.test(body)) {
+      console.log("STOP: speechMetadata refused");
+      Deno.exit(2);
+    }
+  }
+  return res;
+};
+let proven = false;
+
+if (!await have("zad_alarm")) await save("zad_alarm", bars(0.45, 0.45, 0.72, 1, 1, 1, 1, 1), 11);
 
 for (const moment of Object.keys(LINES) as Moment[]) {
   for (const lang of LANGS) {
+    if (await have(`zad_voice_${moment}_${lang}`)) continue;
     const line = LINES[moment][lang];
     const statuses: number[] = [];
     const pcm = await synthesizeAlertPcm(
       line,
       keys,
-      fetch,
+      logged,
       { emotion: LINES[moment].emotion, country: COUNTRY[lang], voice: "female" },
       statuses,
     );
@@ -270,6 +293,7 @@ for (const moment of Object.keys(LINES) as Moment[]) {
       failures.push(`${moment}_${lang}`);
       continue;
     }
+    console.log(`${moment}_${lang} voiced by ${answered}`);
     const voice = await polish(pcm);
     const say = { line, lang };
     if (moment === "medicine") {
@@ -282,6 +306,12 @@ for (const moment of Object.keys(LINES) as Moment[]) {
     } else {
       await save(`zad_voice_${moment}_${lang}`, join(chime(), voice), 8, say);
     }
+    // One good clip first: a bad request must not spend the quota on all of them.
+    if (!proven && failures.length) {
+      console.log("STOP: the first clip failed its check");
+      Deno.exit(1);
+    }
+    proven = true;
     // The free TTS tier counts requests per minute.
     await new Promise((r) => setTimeout(r, 8_000));
   }
