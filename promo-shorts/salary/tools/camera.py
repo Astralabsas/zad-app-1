@@ -42,7 +42,10 @@ def tone(fr):
     st=lambda x:(lambda s:(s.reshape(-1,3).mean(0),s.reshape(-1,3).std(0)+1e-3))(x[::12,::12].astype(np.float32));S=[st(x) for x in fr];m0,d0=S[0];out=[]
     for x,(m,d) in zip(fr,S):
         g=np.clip(d0/d,.75,1.33);out.append(np.stack([cv2.LUT(x[...,k],np.clip((np.arange(256)-m[k])*g[k]+m0[k],0,255).astype(np.uint8)) for k in range(3)],-1))
-    return out
+    # رعشة اللون الموضعية: الألوان العريضة (مش التفاصيل) بتتنعّم على الزمن
+    lo=np.stack([cv2.GaussianBlur(cv2.resize(x,(45,80),interpolation=cv2.INTER_AREA).astype(np.float32),(0,0),3) for x in out]);w=np.exp(-.5*(np.arange(-24,25)/9.)**2)
+    pad=np.pad(lo,((24,24),(0,0),(0,0),(0,0)),'edge');sm=sum(pad[i:i+len(lo)]*w[i] for i in range(49))/w.sum()
+    return [np.clip(x+cv2.resize(sm[i]-lo[i],(x.shape[1],x.shape[0])),0,255).astype(np.uint8) for i,x in enumerate(out)]
 def live(c,o):
     """لقطة شخصيات بتتحرك (public/mv/<mv>.mp4): بتتمدد على مدة المشهد، ٣٠ صورة في الثانية، مع زووم خفيف"""
     f=P('mv',c['mv']+'.mp4');n=max(2,round(c['dur']*FPS));cap=cv2.VideoCapture(f);L=(cap.get(7)-1)/cap.get(5)-c.get('at',0);sp=min(c.get('speed',1),L/c['dur'])
@@ -53,7 +56,7 @@ def live(c,o):
         p.stdin.write(look(cv2.warpAffine(fr[min(i,m-1)],np.float32([[z,0,W/2-x*z],[0,z,H/2-y*z]]),(W,H),flags=cv2.INTER_LINEAR),c,i))
     p.stdin.close();p.wait()
 def job(a):
-    k,c=a;o=P('c',k+'.mp4');sig=hashlib.md5(('v2'+json.dumps(c,sort_keys=True)+(str(os.path.getmtime(P('ph',c['src']+'.jpg'))) if 'src' in c else str(os.path.getmtime(P('mv',c['mv']+'.mp4'))) if 'mv' in c else '')).encode()).hexdigest();S=o+'.sig'
+    k,c=a;o=P('c',k+'.mp4');sig=hashlib.md5(('v3'+json.dumps(c,sort_keys=True)+(str(os.path.getmtime(P('ph',c['src']+'.jpg'))) if 'src' in c else str(os.path.getmtime(P('mv',c['mv']+'.mp4'))) if 'mv' in c else '')).encode()).hexdigest();S=o+'.sig'
     if os.path.exists(o) and os.path.exists(S) and open(S).read()==sig:return k,'='
     try:(still if 'src' in c else live if 'mv' in c else clip)(c,o);open(S,'w').write(sig);return k,'ok'
     except Exception as e:return k,'x '+repr(e)[:200]
