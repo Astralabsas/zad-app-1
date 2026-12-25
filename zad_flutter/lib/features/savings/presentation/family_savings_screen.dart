@@ -23,6 +23,7 @@ import 'package:zad/features/savings/data/family_savings_door.dart';
 import 'package:zad/features/savings/presentation/savings_jar_scene.dart';
 import 'package:zad/features/savings/presentation/savings_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/campaigns/application/market_season.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -111,6 +112,7 @@ class _ScreenState extends State<FamilySavingsScreen> {
               SinkingFundsCard(saved: _saved),
               const SizedBox(height: ZadSpacing.md),
               const FinancialChallengesCard(),
+              const ZadPageEndAd(),
             ]),
           ),
         ),

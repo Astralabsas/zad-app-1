@@ -3,6 +3,7 @@
 
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -15,12 +16,13 @@ import 'package:zad/shared/ads/data/interstitial_ads.dart';
 
 class _FakeAds implements InterstitialAds {
   int shown = 0;
+  int preloads = 0;
 
   @override
   bool get configured => true;
 
   @override
-  Future<void> preload() async {}
+  Future<void> preload() async => preloads++;
 
   @override
   Future<bool> showReady() async {
@@ -88,6 +90,19 @@ void main() {
     now = now.add(const Duration(minutes: 10));
     expect(await i.atBreak(InterstitialBreak.aiReport), isTrue);
     expect(ads.shown, 2);
+  });
+
+  test('an ad is loaded ahead for a sheet and on return to the app', () {
+    final i = container.read(interstitialsProvider);
+    InterstitialRouteObserver(() => i).didPush(
+      RawDialogRoute<void>(pageBuilder: (_, _, _) => const SizedBox()),
+      null,
+    );
+    expect(ads.preloads, 1);
+
+    i.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    expect(ads.preloads, 2);
+    expect(ads.shown, 0); // loading is not showing
   });
 
   test('no full-screen ad while a game is on screen', () async {
