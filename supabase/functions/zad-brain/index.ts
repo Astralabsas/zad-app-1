@@ -140,7 +140,7 @@ import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
-import { chooseCategory, clockReminderAt, type FastIntent, oneListLine, onePantryRow, parseFastPath, saidCurrency, saysBought } from "./fastPath.ts";
+import { appointmentMove, chooseCategory, clockReminderAt, type FastIntent, oneExpense, oneListLine, onePantryRow, parseFastPath, saidCurrency, saysBought } from "./fastPath.ts";
 import { CURRENCY_WORD } from "../_shared/arabicText.ts";
 import { recordUsage } from "../_shared/usageLedger.ts";
 import {
@@ -183,6 +183,7 @@ import { purchasePromise } from "../_shared/or/purchaseIntervals.ts";
 import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
 import { brokenReplyFallback, isBrokenReply } from "./brokenReply.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
+import { dayName } from "../_shared/arabicText.ts";
 import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, type GateVerdict, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, proposalTitle, ruleGate, txnKindFor } from "./notificationGate.ts";
@@ -2345,6 +2346,74 @@ async function answerFastPath(
       executed,
     };
   }
+  if (intent.kind === "relay") {
+    // رسالة لحد تاني من نص مش كلام العميل دلوقتي (إشعار، محوّلة، إعادة محاولة) = الموديل.
+    if (said.confirmWrites) return null;
+    const result = await runTool(sb, userId, "relay_to_partner", { to: intent.to, text: intent.text }, {}, freshContext(userId), { source, runId: null });
+    if (!result.startsWith("sent")) {
+      const reply = relayFailureReply(result);
+      return reply ? { reply, proposals: [] } : null;
+    }
+    const missed = /\*\*مااتبعتتش\*\* لـ(.+?) — /.exec(result)?.[1].replace(/ \([^)]*\)/g, "");
+    return {
+      reply: `وصّلت الرسالة لـ${intent.to}: «${intent.text}»` + (missed ? `. بس مااتبعتتش لـ${missed}.` : ""),
+      proposals: [],
+      executed: [{ tool: "relay_to_partner", ok: true, summary: `اتبعتت الرسالة لـ${intent.to}` }],
+    };
+  }
+  if (intent.kind === "move_appointment") {
+    if (said.confirmWrites) return null;
+    const snap = await buildSnapshot(sb, userId);
+    const move = appointmentMove(intent, snap.appointments as Array<Record<string, string | null>> as never, snap.now_local);
+    if (!move) return null;
+    // من غير confirm_conflict: تعارض بيرفض، والموديل يسأل العميل.
+    const result = await runTool(sb, userId, "update_appointment", { appointment_id: move.row.id, starts_at: move.starts_at }, snap,
+      freshContext(userId), { source, runId: null });
+    if (isToolFailure(result)) {
+      console.warn("fast path move refused, the model takes it:", result.slice(0, 160));
+      return null;
+    }
+    const tz = snap.now_local.time_zone;
+    const when = new Date(move.starts_at);
+    return {
+      reply: `تمام، نقلت «${move.row.title}» ليوم ${dayName(when.toLocaleDateString("en-CA", { timeZone: tz }))} الساعة ${
+        when.toLocaleTimeString("ar-EG", { timeZone: tz, hour: "numeric", minute: "2-digit" })
+      }.`,
+      proposals: [],
+      executed: [{ tool: "update_appointment", ok: true, summary: result }],
+    };
+  }
+  if (intent.kind === "edit_expense") {
+    const snap = await buildSnapshot(sb, userId);
+    const recent = snap.recent_transactions as Array<{ id: string; title: string | null; amount: number; kind: string }>;
+    const row = oneExpense(intent, recent);
+    if (!row || Math.abs(Number(row.amount) - intent.amount) < 0.005) return null;
+    const unit = saidCurrency(said.message), currency = String(snap.currency);
+    if (unit && unit !== CURRENCY_WORD[currency]) return null;
+    const input = { transaction_id: row.id, amount: intent.amount };
+    // نفس حكم الموديل: طلب تعديل صريح يتنفذ ومعاه «ارجع فيه»، وغيره كارت تأكيد.
+    if (!runsImmediately({ tool: "update_transaction", input, recent: recent as never, ...said }, newImmediateState())) {
+      return {
+        reply: `أعدّل «${row.title ?? "المصروف"}» من ${row.amount} لـ ${intent.amount}؟`,
+        proposals: [{ tool: "update_transaction", input, summary: describeProposal("update_transaction", input, currency) }],
+      };
+    }
+    const recorded: string[] = [];
+    const ctx = freshContext(userId);
+    const result = await runTool(sb, userId, "update_transaction", input, snap, ctx, { source, runId: null, recorded });
+    if (ctx.mutationCount === 0) {
+      console.warn("fast path edit refused, the model takes it:", result.slice(0, 160));
+      return null;
+    }
+    return {
+      reply: `تمام، «${row.title ?? "المصروف"}» بقى ${intent.amount} بدل ${row.amount}.`,
+      proposals: [],
+      executed: [{
+        tool: "update_transaction", ok: true, summary: receiptSummary("update_transaction", result, input, recent, currency),
+        ...(recorded.length === 1 ? { undo_id: recorded[0] } : {}),
+      }],
+    };
+  }
   const input: Record<string, unknown> = {
     amount: intent.amount,
     txn_kind: intent.kind === "log_income" ? "income" : "expense",
@@ -2808,6 +2877,8 @@ async function handleAgentTurnInLane(
         customerDialect(sb, userId, said.message),
       ]);
       prebuilt = snapshot;
+      // «هدوّرلك على عرض» وعد: مابيتقالش غير لما النية تتحفظ فعلاً.
+      if (ask.kind === "intend") facts.intentSaved = await notePurchaseIntent(sb, userId, said.message) !== null;
       const reply = answerAsk(ask, facts);
       if (reply) {
         try {

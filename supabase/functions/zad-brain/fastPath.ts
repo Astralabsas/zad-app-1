@@ -35,7 +35,12 @@ export type FastIntent =
   | { kind: "relative_reminder"; minutes: number; title: string }
   | { kind: "clock_reminder"; at: string; tomorrow: boolean; title: string }
   | { kind: "shopping_add"; items: string[] }
-  | { kind: "ran_out"; item: string };
+  | { kind: "ran_out"; item: string }
+  | { kind: "relay"; to: string; text: string }
+  /** [title] = the expense named, [was] = its wrong amount as the customer said it; neither = the last one. */
+  | { kind: "edit_expense"; amount: number; title: string | null; was: number | null }
+  /** [day] null = the day it is already on. [title] null = the only appointment there is. */
+  | { kind: "move_appointment"; title: string | null; at: string; day: "today" | "tomorrow" | null };
 
 const ARABIC_INDIC = "٠١٢٣٤٥٦٧٨٩";
 const EASTERN_ARABIC_INDIC = "۰۱۲۳۴۵۶۷۸۹";
@@ -292,6 +297,9 @@ export function parseFastPath(raw: string): FastIntent | null {
   const gone = parseRanOut(message);
   if (gone) return gone;
 
+  const own = parseRelay(message) ?? parseMoveAppointment(message) ?? parseEditExpense(message);
+  if (own) return own;
+
   return parseMoney(message);
 }
 
@@ -461,4 +469,123 @@ export function parseShoppingAdd(message: string): FastIntent | null {
   if (!items || items.length < 1 || items.length > 6) return null;
   if (items.some((i) => i.length < 2 || i.split(" ").length > 4)) return null;
   return { kind: "shopping_add", items };
+}
+
+// ── «قول لمراتي إني هتأخر» (المالك ٢٥/١٢: «ارسال وتعديل») ──────────────────────────────────────
+// الرسالة كلام العميل بالحرف، والشخص اسم أو صلة واحدة. relay_to_partner هي اللي بتعرف مين ده، وبتقول لو مالوش حساب.
+// من غير «إن/إني» الكلام ممكن يبقى طلب («ابعت لأحمد يجيب عيش») أو سؤال، فللموديل.
+
+const RELAY_RE = new RegExp(
+  "^(?:قول|قولي|قل|بلغ|بلغي|خبر|خبري|ابعت|ابعتي|ابعث|أرسل|ارسل|أرسلي|ارسلي) (?:رسالة |رساله )?" +
+    "(لل?)?((?:أم|ام|أبو|ابو|عبد) \\S+|\\S+) (?:وقوله |وقولها |وقولهم )?(إن|ان|إني|اني|أني|إنه|انه|إنها|انها|إننا|اننا) (.{2,300})$",
+);
+/** زاد نفسه («قولي إن…»)، أو حد برّه البيت: مشوار السواق وحجز الدكتور ليهم أدوات تانية. */
+const NOT_FAMILY = /^(?:ي|يا|ينا|نا|ه|ها|هم|حد|زاد)$|دكتور|طبيب|سواق|بواب|مدرس|شركه|دعم|خدمه|محل|صيدلي|بنك/;
+/** طلب تاني لزاد جوه نفس الرسالة. */
+const SECOND_ORDER = /(?:^|\s)و(?:سجل|ضيف|ضف|زود|فكرني|ذكرني|نبهني|صحيني|امسح|احجز|شوف|قولي|قول|ابعت|بلغ|احسب|عدل)(?=\s|ل)/;
+
+export function parseRelay(message: string): FastIntent | null {
+  const m = RELAY_RE.exec(stripTashkeel(message));
+  if (!m) return null;
+  const [, lam, name, link, words] = m;
+  const verb = fold(message.split(" ")[0]);
+  // «قول ماما إن» من غير لام كلام ناقص؛ «بلغ ماما إن» و«خبر أحمد إن» تمام.
+  if (!lam && !/^(?:بلغ|بلغي|خبر|خبري)$/.test(verb)) return null;
+  const to = lam === "لل" ? `ال${name}` : name;
+  const plain = fold(message);
+  if (NOT_FAMILY.test(fold(to)) || /[؟?]/.test(message) || SECOND_ORDER.test(plain)) return null;
+  // «ابعت لأحمد إن ٥٠٠ جنيه»: money goes through its own approval.
+  if (/\d+\s*(?:جنيه|ريال|درهم|دينار|ليره|دولار)|(?:^|\s)(?:حول|تحويل)/.test(plain)) return null;
+  if (scamMessage(message) || transferRequest(message)) return null;
+  const text = /^(?:ان|اني)$/.test(fold(link)) ? words : `${link} ${words}`;
+  return { kind: "relay", to, text: text.trim() };
+}
+
+// ── «خلي آخر مصروف ٦٠»، «قصدي ٦٠ مش ٥٠»، «عدّل مصروف القهوة لـ٦٠» ─────────────────────────────
+
+const EDIT_VERB = "(?:عدل|عدلي|غير|غيري|صحح|صلح|خلي)";
+const TO_WORD = "(?:(?:ل|لـ|الي|ب|خليه|خليها|يبقي|تبقي) ?)*";
+const MONEY_TAIL = "(?: ?(?:جنيه|جنيها|ريال|درهم|دينار|egp|sar|aed|kwd))?";
+const EXPENSE_WORD = "(?:مصروف|عمليه|معامله|حركه)";
+const EDIT_LAST_RE = new RegExp(`^${EDIT_VERB} (?:مبلغ )?(?:اخر ${EXPENSE_WORD}|ال${EXPENSE_WORD} (?:الاخير|الاخيره)) ${TO_WORD}(\\d+(?:\\.\\d+)?)${MONEY_TAIL}$`);
+const EDIT_NAMED_RE = new RegExp(`^${EDIT_VERB} (?:مبلغ )?${EXPENSE_WORD} (\\D{2,40}?) ${TO_WORD}(\\d+(?:\\.\\d+)?)${MONEY_TAIL}$`);
+const MEANT_RE = new RegExp(`^(?:لا |لاء )?(?:(?:قصدي|اقصد|كانت|كان|هي|هو) )?(\\d+(?:\\.\\d+)?)${MONEY_TAIL} مش (\\d+(?:\\.\\d+)?)${MONEY_TAIL}$`);
+
+export function parseEditExpense(message: string): FastIntent | null {
+  const plain = fold(message);
+  const edit = (amount: string, title: string | null, was: string | null): FastIntent | null =>
+    Number(amount) > 0 && Number(amount) <= 1_000_000
+      ? { kind: "edit_expense", amount: Number(amount), title, was: was === null ? null : Number(was) }
+      : null;
+  let m = EDIT_LAST_RE.exec(plain);
+  if (m) return edit(m[1], null, null);
+  m = MEANT_RE.exec(plain);
+  if (m) return m[1] === m[2] ? null : edit(m[1], null, m[2]);
+  m = EDIT_NAMED_RE.exec(plain);
+  return m && !/(?:^|\s)(?:كل|يوم|شهر|امبارح|من|و)(?=\s|$)/.test(m[1]) ? edit(m[2], m[1], null) : null;
+}
+
+/** The one recent expense meant, or null when none or more than one could be it. [rows] come newest first. */
+export function oneExpense<T extends { title?: string | null; amount: number | string; kind?: string | null }>(
+  said: { title: string | null; was: number | null }, rows: readonly T[],
+): T | null {
+  const spent = rows.filter((r) => r.kind === "expense");
+  if (said.title === null && said.was === null) return spent[0] ?? null;
+  const key = ` ${sameTitle(said.title)} `;
+  const hits = spent.filter((r) =>
+    said.was !== null ? Math.abs(Number(r.amount) - said.was) < 0.005 : ` ${sameTitle(r.title ?? null)} `.includes(key)
+  );
+  return hits.length === 1 ? hits[0] : null;
+}
+
+// ── «أجّل ميعاد الدكتور لبكرة الساعة ٧» ────────────────────────────────────────────────────────
+
+const MOVE_RE = /^(?:اجل|اجلي|اجللي|غير|غيري|عدل|عدلي|انقل|انقلي|قدم|قدمي|خلي) (?:(?:ال)?(?:ميعاد|معاد|موعد)(?=\s|$)) ?(.*)$/;
+
+export function parseMoveAppointment(message: string): FastIntent | null {
+  const m = MOVE_RE.exec(fold(message));
+  if (!m) return null;
+  let rest = ` ${m[1]} `
+    .replace(/ لل(?=ساعه )/g, " ال").replace(/ ل(?=(?:بكره|بكرا|باجر|باكر|غدا|النهارده|اليوم) )/g, " ")
+    .replace(/ (?:الي|علي|خليه|يبقي|ل)(?= )/g, " ").replace(/\s+/g, " ").trim();
+  const times = [...rest.matchAll(CLOCK_RE)];
+  if (times.length !== 1) return null;
+  rest = rest.replace(times[0][0], " ");
+  const days = [...rest.matchAll(DAY_RE)];
+  if (days.length > 1) return null;
+  if (days.length) rest = rest.replace(days[0][0], " ");
+  const title = rest.replace(/\s+/g, " ").trim();
+  if (/\d|(?:^|\s)و|(?:^|\s)(?:لل|يوم )(?:سبت|حد|احد|اتنين|اثنين|تلات|ثلاثاء|اربع|اربعاء|خميس|جمعه)/.test(title) || title.split(" ").length > 4 || CLOCK_TITLE_REFUSE.test(title) || QUESTION.test(title)) return null;
+  return { kind: "move_appointment", title: title || null, at: times[0][0], day: !days.length ? null : days[0][2] ? "tomorrow" : "today" };
+}
+
+export interface MovableAppointment { id?: string; title?: string; starts_at?: string; recurrence?: string | null; for_person?: string | null }
+
+/** Which appointment moves, and to when. null = not one clear appointment, or not a clear hour ahead. */
+export function appointmentMove(
+  said: { title: string | null; at: string; day: "today" | "tomorrow" | null }, rows: readonly MovableAppointment[], now: LocalNow,
+): { row: Required<Pick<MovableAppointment, "id" | "title" | "starts_at">>; starts_at: string } | null {
+  const [h, m] = now.utc_offset.slice(1).split(":").map(Number);
+  const offset = (now.utc_offset.startsWith("-") ? -1 : 1) * ((h || 0) * 60 + (m || 0)) * 60_000;
+  const local = (iso: string) => new Date(Date.parse(iso) + offset).toISOString();
+  const nowMs = Date.parse(`${now.date}T${now.time}:00Z`) - offset;
+  const key = ` ${sameTitle(said.title)} `;
+  const hits = rows.filter((r) =>
+    r.id && r.title && r.starts_at && Date.parse(r.starts_at) > nowMs &&
+    (said.title === null || ` ${sameTitle(r.title)} `.includes(key))
+  );
+  if (hits.length !== 1 || !["once", null, undefined, ""].includes(hits[0].recurrence)) return null;
+  const row = hits[0] as Required<MovableAppointment>;
+  const was = local(row.starts_at);
+  const next = new Date(Date.parse(`${now.date}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  const date = said.day === "today" ? now.date : said.day === "tomorrow" ? next : was.slice(0, 10);
+  // «الساعة ٧» alone: the half of the day this appointment was already in.
+  const part = /(?:الفجر|الصبح|صباحا|الضهر|الظهر|ظهرا|العصر|المغرب|العشا|العشاء|مساءا|مساء|المسا|بالليل|بليل|ليلا)$/.test(said.at);
+  const minutes = (iso: string) => Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16));
+  const exact = part || Number(/\d{1,2}/.exec(said.at)?.[0]) > 12;
+  const options = (exact ? [said.at] : [`${said.at} صباحا`, `${said.at} مساء`])
+    .map((phrase) => saidTime(phrase, { ...now, date, time: "00:00" })?.iso)
+    .filter((iso): iso is string => !!iso && local(iso).slice(0, 10) === date && Date.parse(iso) > nowMs)
+    .sort((a, b) => Math.abs(minutes(local(a)) - minutes(was)) - Math.abs(minutes(local(b)) - minutes(was)));
+  return options.length && options[0] !== new Date(row.starts_at).toISOString() ? { row, starts_at: options[0] } : null;
 }

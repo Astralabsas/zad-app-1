@@ -84,6 +84,8 @@ const OWNED: Array<[string, string]> = [
   ["affiliate_catalog_requests", "user_id"],
   ["family_members", "user_id"],
   ["zad_deal_reports", "user_id"],
+  ["zad_appointments", "user_id"],
+  ["zad_purchase_intents", "user_id"],
   ["zad_family_join_attempts", "user_id"],
   ["zad_health_daily", "user_id"],
   ["chat_messages", "sender_id"],
@@ -197,6 +199,41 @@ async function main(): Promise<{ uid: string | null }> {
     else if (!r.json || !(key in r.json)) fail(step, `no "${key}" in the reply`);
     else pass(step);
   }));
+
+  // 3c. the same sentences a customer types on Telegram, answered without a model, then read back from the tables.
+  // In order: the second changes the expense from step 2, and the third moves the reminder the first one made.
+  const rows = async (table: string, select: string) =>
+    ((await admin(`/rest/v1/${table}?user_id=eq.${uid}&select=${select}`)).json ?? []) as Json[];
+  let firstHour = "";
+  const said: Array<[string, string, () => Promise<string | null>]> = [
+    ["فكرني بكره الساعة 10 الصبح أكلم البنك", "clock_reminder", async () => {
+      const [a] = await rows("zad_appointments", "starts_at");
+      firstHour = a?.starts_at ?? "";
+      return a ? null : "no appointment row";
+    }],
+    ["خلي آخر مصروف 60", "edit_expense", async () => {
+      const [t] = await rows("zad_transactions", "amount");
+      return Number(t?.amount) === 60 ? null : `amount is ${t?.amount}`;
+    }],
+    ["غير ميعاد البنك الساعة 7 بالليل", "move_appointment", async () => {
+      const [a] = await rows("zad_appointments", "starts_at");
+      const moved = (Date.parse(a?.starts_at) - Date.parse(firstHour)) / 3_600_000;
+      return moved === 9 ? null : `moved by ${moved} hours, not 9`;
+    }],
+    ["ناوي أشتري غسالة", "ask:intend", async () => (await rows("zad_purchase_intents", "item")).length === 1 ? null : "no intention row"],
+    ["قول لمراتي إني هتأخر", "relay", () => Promise.resolve(null)],
+  ];
+  for (const [message, path, check] of said) {
+    const step = `3c Telegram: ${path}`;
+    const r = await call("/functions/v1/zad-brain", ANON, jwt, { body: { action: "agent_turn", message, source: "telegram" } });
+    if (r.status !== 200 || r.json?.fast_path !== path) {
+      fail(step, `status ${r.status} answered by ${r.json?.fast_path ?? "the model"}: ${String(r.json?.reply ?? r.text).slice(0, 160)}`);
+      continue;
+    }
+    const wrong = await check();
+    if (wrong) fail(step, wrong);
+    else pass(step, String(r.json.reply).split("\n")[0].slice(0, 100));
+  }
 
   // 4. forecasts: read-only call on the service role; the digest is not safely callable
   {

@@ -8,6 +8,7 @@ import { CURRENCY_WORD, dayName, daysText, type Money, moneyIn } from "../_share
 import { countryCode } from "../_shared/dialect.ts";
 import { identifyProduct, productFamilyOf } from "../_shared/productKind.ts";
 import { normalizeDigits } from "./fastPath.ts";
+import { purchaseIntentFrom } from "./purchaseIntent.ts";
 import { localNowContext } from "./shared.ts";
 import { dailyBalances, type ForwardLedger, simulatePurchase } from "./whatIf.ts";
 import type { GoldQuote } from "../zad-core-intelligence/searchQuality.ts";
@@ -27,6 +28,8 @@ export type Ask =
   | { kind: "gold"; karat: string | null }
   | { kind: "weather"; day: "today" | "tomorrow"; rain: boolean }
   | { kind: "afford"; amount: number; item: string }
+  /** «ناوي أشتري غسالة بـ٩٠٠٠»: kept as an intention, and weighed when a price was said. */
+  | { kind: "intend"; item: string; amount: number | null }
   | { kind: "restock"; budget: number };
 
 export type AskKind = Ask["kind"];
@@ -41,7 +44,7 @@ export const TALK_ASKS: ReadonlySet<AskKind> = new Set<AskKind>(["thanks", "bye"
 /** Answers that say how this cycle compares with the same days of the last one. */
 export const COMPARED_ASKS: ReadonlySet<AskKind> = new Set<AskKind>(["spent", "spent_category", "analyze", "compare", "save_more"]);
 /** Answers that walk the forecast. */
-export const LEDGER_ASKS: ReadonlySet<AskKind> = new Set<AskKind>(["enough", "afford", "analyze", "forecast"]);
+export const LEDGER_ASKS: ReadonlySet<AskKind> = new Set<AskKind>(["enough", "afford", "intend", "analyze", "forecast"]);
 
 export interface AskFacts {
   // deno-lint-ignore no-explicit-any
@@ -55,6 +58,8 @@ export interface AskFacts {
   window?: { now: Spend; before: Spend } | null;
   period?: (Spend & { from: string; to: string }) | null;
   minor?: boolean;
+  /** The intention reached the table (purchaseIntent.ts). */
+  intentSaved?: boolean;
   /** «تمام» بعد سؤال من زاد هي رد عليه، مش كلام صغير: null = مانعرفش. */
   openQuestion?: boolean | null;
 }
@@ -62,7 +67,7 @@ export interface AskFacts {
 /** Answered from zad_budget_state and the spends alone, so without the whole snapshot (moneySnap). */
 export const BUDGET_ASKS: ReadonlySet<AskKind> = new Set<AskKind>([
   "money_left", "spent", "spent_category", "spent_period", "top_category", "daily", "due", "salary",
-  "enough", "afford", "analyze", "compare", "forecast", "save_more",
+  "enough", "afford", "intend", "analyze", "compare", "forecast", "save_more",
 ]);
 /** Money is never read out to a child account. */
 export const MONEY_ASKS: ReadonlySet<AskKind> = new Set<AskKind>([...BUDGET_ASKS, "subscriptions", "debts", "restock"]);
@@ -97,7 +102,7 @@ const DAY = "(?: (النهارده|النهارده ده|اليوم|بكره|ب�
 const CUR = "(?: ?(?:جنيه|ريال|درهم|دينار|egp|sar|aed|kwd))?";
 const rx = (...parts: string[]) => parts.map((p) => new RegExp(`^(?:${p})$`));
 
-type SimpleKind = Exclude<AskKind, "forecast" | "spent_category" | "spent_period" | "fx" | "have_item" | "appointments" | "gold" | "weather" | "afford" | "restock">;
+type SimpleKind = Exclude<AskKind, "forecast" | "spent_category" | "spent_period" | "fx" | "have_item" | "appointments" | "gold" | "weather" | "afford" | "intend" | "restock">;
 const SIMPLE: Array<[SimpleKind, RegExp[]]> = [
   ["money_left", rx(
     `(?:فاضل|فاضلي|باقي|متبقي)(?: (?:معايا|معي|لي|ليا|عندي))? (?:كام|كم|قد ايه)(?: (?:في|من) (?:الميزانيه|المصروف|الفلوس|الراتب|المرتب))?${PERIOD}`,
@@ -154,6 +159,8 @@ const SIMPLE: Array<[SimpleKind, RegExp[]]> = [
   ["enough", rx(
     `(?:هل )?(?:الفلوس |المرتب |الراتب |المصروف )?(?:هتكفي|هتكفيني|هيكفي|هيكفيني|حتكفي|بتكفي|تكفي|تكفيني|بتكفيني|يكفي|يكفيني|بيكفي)(?: الفلوس| الراتب| المرتب| اللي معايا| اللي معي)? (?:لاخر الشهر|لحد اخر الشهر|لين اخر الشهر|الي اخر الشهر|لنهايه الشهر|لحد المرتب|لحد القبض|لين الراتب|للراتب)`,
     `(?:هل )?(?:الفلوس |المصروف )?(?:هتكفي|هتكفيني|هيكفي|هيكفيني|بتكفي|تكفي|تكفيني|حتكفي)(?: الفلوس| المصروف)?(?: ولا (?:لا|لاء))?`,
+    `(?:هل )?(?:هكمل|هنكمل|هعدي|هنعدي|هوصل)(?: (?:ل|لاخر))? ?الشهر(?: (?:ده|بالفلوس دي|من غير ما اتزنق))?`,
+    `(?:هيبقي|هيفضل|هيتبقي)(?: (?:معايا|معي|لي|ليا|فاضل))? (?:كام|كم|قد ايه)(?: معايا| معي)? (?:علي |في |ل)?اخر الشهر`,
     `(?:هل )?(?:وضعي المالي|الميزانيه|ميزانيتي) (?:امن|في امان|كويس|تمام|سليم)`,
   )],
   // The app's own buttons say «حلل مصاريفي», «توقّع مصاريف الشهر الجاي», «أوفّر أكتر إزاي الشهر ده؟».
@@ -311,6 +318,11 @@ const AFFORD = rx(
   `(?:هل )?(?:اقدر|ينفع|يمديني|امكنني) (?:اشتري|اجيب|اخذ|اخد) ${ITEM} ${PRICE}(?: (?:دلوقتي|النهارده|اليوم|الحين))?`,
   `(?:طب )?لو (?:اشتريت|جبت|اخذت|اخدت) ${ITEM} ${PRICE}(?: (?:دلوقتي|النهارده|اليوم|الحين))?`,
 );
+/** «عايز أشتري لبن» may be a line for the list, so «عايز» counts only with a price. */
+const INTEND = rx(
+  `(?:انا )?(?:ناوي|ناويه|بفكر|حابب|حابه|عايز|عايزه|عاوز|عاوزه|ابغي|ابي) (?:اشتري|اجيب) ${ITEM} ${PRICE}(?: ${"(?:قريب|قريبا|الشهر ده|الشهر الجاي)"})?`,
+  `(?:انا )?(?:ناوي|ناويه|بفكر|حابب|حابه) (?:اشتري|اجيب) ${ITEM}(?: (?:قريب|قريبا|الشهر ده|الشهر الجاي))?`,
+);
 const RESTOCK = rx(
   `(?:معايا|معي|عندي) (\\d{1,7}(?:\\.\\d{1,2})?)${CUR},? (?:اجيب|اشتري) (?:ايه|وش|ايش) (?:للبيت|البيت)`,
   `(?:معايا|معي|عندي) (\\d{1,7}(?:\\.\\d{1,2})?)${CUR},? (?:ايه|وش|ايش) (?:اجيب|اشتري) (?:للبيت|البيت)`,
@@ -373,6 +385,12 @@ export function parseAsk(raw: string): Ask | null {
     const item = hit[1].trim(), amount = Number(hit[2]);
     if (amount > 0 && !/(^|\s)(و|ولا|او|كل)(\s|$)|،|,/.test(item)) return { kind: "afford", amount, item: asTyped(raw, item) };
     return null;
+  }
+  hit = first(INTEND, m);
+  // The same item is what gets saved; a group, a gift or a car sale is the model's to discuss.
+  if (hit) {
+    const item = purchaseIntentFrom(raw);
+    return item && normalize(item) === hit[1].trim() && !/\sو/.test(item) ? { kind: "intend", item, amount: hit[2] ? Number(hit[2]) : null } : null;
   }
   hit = first(RESTOCK, m);
   if (hit) return Number(hit[1]) > 0 ? { kind: "restock", budget: Number(hit[1]) } : null;
@@ -712,6 +730,13 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
     }
     case "enough": return enoughAnswer(facts, cycle, money);
     case "afford": return affordAnswer(ask, facts, cycle, money);
+    case "intend": {
+      if (!facts.intentSaved) return null;
+      const kept = `حفظت إنك ناوي على ${ask.item}، وهدوّرلك على عرض عليها.`;
+      if (ask.amount === null) return `${kept}\nقولّي سعرها وأنا أحسبلك تقدر عليها قبل القبض ولا لأ.`;
+      const weighed = affordAnswer({ item: ask.item, amount: ask.amount }, facts, cycle, money);
+      return weighed ? `${weighed}\n${kept}` : kept;
+    }
     case "restock": return restockAnswer(facts.restock);
     case "compare": return compareAnswer(facts, money);
     case "analyze": return analyzeAnswer(facts, cycle, money);
