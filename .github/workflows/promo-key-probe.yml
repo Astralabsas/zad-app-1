@@ -1,0 +1,22 @@
+name: Promo key probe
+
+# بيتأكد إن مفتاح صور البرومو شغال ومجاني ولا لأ. مابيولّدش صور ولا فيديو، ومابيلمسش التطبيق.
+on:
+  push:
+    branches: [promo/who-eats-salary]
+    paths: ['promo-shorts/scripts/key_probe.py']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: promo-shorts/scripts
+      - env:
+          K: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+        run: python3 promo-shorts/scripts/key_probe.py
