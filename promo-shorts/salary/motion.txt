@@ -1,7 +1,1 @@
-e3_mirror e3_mirror 704 1280 57 tae
-e3_board e3_board 704 1280 45 tae
-e3_family e3_family 704 1280 57 tae
-e3_next e3_next 576 1024 81 tae
-e3_face e3_face 704 1280 37 tae
-e3_sleep e3_sleep 704 1280 33 tae
-n_happy n_happy 704 1280 37 tae
+e3_board e3_board 704 1280 41 tae
