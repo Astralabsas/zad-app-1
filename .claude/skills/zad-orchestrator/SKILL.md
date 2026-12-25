@@ -5,7 +5,7 @@ description: Daily runbook for the session model (Sonnet) that runs the Zad drea
 
 # Running the dream plan (Sonnet as manager)
 
-The owner decided on 14/12/2026 that Sonnet runs the plan day to day to save quota, and calls Opus only for the cases listed at the end. The plan is `docs/agent/ZAD_BEYOND_PLAN.md` (since 20/12/2026; the old dream plan is history). Start from its «كمّل من هنا» section. Reply to the owner in short Egyptian Arabic.
+The owner decided on 14/12/2026 that Sonnet runs the plan day to day to save quota, and calls Opus only for the cases listed at the end. The plan is `docs/agent/ZAD_ONE_PRODUCT_PLAN.md` (since 24/12/2026; every other plan is history). Start from its «كمّل من هنا» section. Reply to the owner in short Egyptian Arabic.
 
 ## The loop
 

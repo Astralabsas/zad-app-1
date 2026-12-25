@@ -1,1 +1,1 @@
-{ "name": "zad-plan", "version": "1.3.0", "description": "Live pane for Zad's plan (ZAD_LIFE_PLAN.md): where we stopped, the approved order, and what is left.", "types": "./types/index.d.ts" }
+{ "name": "zad-plan", "version": "2.0.0", "description": "خطة زاد (ZAD_ONE_PRODUCT_PLAN.md) لايف جنب الشات", "types": "./types/index.d.ts" }
