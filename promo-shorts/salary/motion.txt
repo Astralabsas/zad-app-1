@@ -1,3 +1,2 @@
-e3_face e3_face 704 1280 45 tae
-e3_fahd e3_fahd 704 1280 49 tae
-e3_coin e3_coin 704 1280 73 tae
+e3_gran e3_gran 576 1024 97 tae
+e3_mom e3_mom 704 1280 41 tae
