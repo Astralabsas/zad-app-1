@@ -2,6 +2,7 @@
 import json,os,re,urllib.error,urllib.request
 key=os.environ.get("K","").strip();B="https://generativelanguage.googleapis.com/v1beta/"
 print("موجود:",bool(key),"| شكل المفتاح:", "Groq" if key.startswith("gsk_") else "Google" if key[:3] in("AIz","AQ.") else "غير معروف")
+if not key.startswith(("AIz","AQ.")):raise SystemExit("مش مفتاح جوجل، اتساب")
 def call(path,body=None):
     r=urllib.request.Request(B+path,json.dumps(body).encode() if body else None,{"x-goog-api-key":key,"Content-Type":"application/json"})
     try:return 200,json.load(urllib.request.urlopen(r,timeout=40))
