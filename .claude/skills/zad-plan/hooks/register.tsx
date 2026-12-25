@@ -2,12 +2,14 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Live, Plan, PlanRow, States } from '../types'
-import { ago, EMULATOR, parsePlan, pullLine, runLine, stateKey } from './plan'
+import { ago, EMULATOR, parseJobs, parsePlan, pullLine, runLine, stateKey } from './plan'
 import type { Pull, Run } from './plan'
 
 const PANE = 'zad-plan'
 const TITLE = 'خطة زاد'
 const PLAN = 'docs/agent/ZAD_ONE_PRODUCT_PLAN.md'
+// Ticked during the work itself: a step should not need a commit to show.
+const STEPS = '/home/codespace/zad-reports/NOW.md'
 const HERE = '/workspaces/zad-app-1'
 const REPO = 'Astralabsas/zad-app-1'
 const NOW = 'بنعمل إيه دلوقتي'
@@ -25,9 +27,9 @@ const plan = atom({ plugin: 'zad-plan', key: 'plan' } as const, EMPTY, {
 const tab = atom({ plugin: 'zad-plan', key: 'tab' } as const, '', {
   shape: 'tab-2',
 })
-const QUIET: Live = { helpers: [], move: '', written: '' }
+const QUIET: Live = { helpers: [], jobs: [], move: '', written: '' }
 const live = atom({ plugin: 'zad-plan', key: 'live' } as const, QUIET, {
-  shape: 'live-4',
+  shape: 'live-5',
 })
 const NONE: States = {}
 const states = atom({ plugin: 'zad-plan', key: 'states' } as const, NONE, {
@@ -61,10 +63,12 @@ async function readLive($: EngineInterface, writtenAt: number): Promise<Live> {
   const last = await git(
     $, 'for-each-ref', 'refs/heads', '--sort=-committerdate', '--count=1', '--format=%(committerdate:unix)',
   ).catch(() => '')
+  const steps = await $.process.run(['cat', STEPS]).then(ran => ran.stdout, () => '')
   const agents = await $.agent.list().catch(() => [])
 
   return {
     helpers: agents.filter(agent => agent.status === 'running').map(agent => agent.description),
+    jobs: parseJobs(steps),
     move: Number(last) > 0 ? ago(Number(last) * 1000, now) : '',
     written: writtenAt > 0 ? ago(writtenAt, now) : '',
   }
@@ -129,7 +133,7 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Markdown, Progress } = $.ui.resolve(e)
     const { parts, error } = await read($, plan)
-    const { helpers, move, written } = await read($, live)
+    const { helpers, jobs, move, written } = await read($, live)
     const said = await read($, states)
     const stateOf = (row: PlanRow) => said[stateKey(row.title)] ?? ''
     const isDone = (row: PlanRow) => row.mark === '✅'
@@ -165,6 +169,18 @@ export const register: Register = on => {
             valueText={`خلص ${steps.filter(isReady).length} من ${steps.length}، وعند العملاء ${steps.filter(isDone).length}`}
           />
         )}
+        {jobs.map(job => (
+          <Box flexDirection="column">
+            <Text bold>{job.title}</Text>
+            <Progress
+              label="خطوات"
+              value={job.done}
+              max={job.total}
+              valueText={`${job.done} من ${job.total}`}
+            />
+            <Text dimColor>دلوقتي: {job.next}</Text>
+          </Box>
+        ))}
         {helpers.length > 0 && (
           <Box flexDirection="column">
             <Text bold>مساعدين شغالين دلوقتي: {helpers.length.toLocaleString('ar-EG')}</Text>

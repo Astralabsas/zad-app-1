@@ -1,4 +1,4 @@
-import type { Plan } from '../types'
+import type { Job, Plan } from '../types'
 
 const MARKS = ['✅', '🟢', '🟡', '⬜', '⛔']
 
@@ -21,6 +21,24 @@ export function parsePlan(text: string): Plan {
     })
 
   return { parts, error: '' }
+}
+
+/** The jobs under way, from a list of `## job` and `- [x] step`. A job with every step done leaves the pane. */
+export function parseJobs(text: string): Job[] {
+  return text
+    .split(/^## /m)
+    .slice(1)
+    .map(part => {
+      const [title = '', ...lines] = part.split('\n')
+      const steps = lines.map(line => /^- \[( |x)\] (.+)$/.exec(line.trim())).filter(step => step !== null)
+      return {
+        title: title.trim(),
+        done: steps.filter(step => step[1] === 'x').length,
+        total: steps.length,
+        next: steps.find(step => step[1] === ' ')?.[2] ?? '',
+      }
+    })
+    .filter(job => job.next !== '')
 }
 
 const digits = (value: number) =>

@@ -52,6 +52,15 @@ const FILE = `# خطة
 حاجة واحدة في مكان واحد
 `
 
+const STEPS = `## تليجرام
+- [x] السبب
+- [ ] الإرسال
+- [ ] التعديل
+
+## شغل خلص كله
+- [x] خطوة
+`
+
 const MINUTE = 60_000
 const NOW = 1_800_000_000_000
 
@@ -94,7 +103,9 @@ test('the pane says what is done now, what is next, and what waits', async ($, o
   on('process.run', (_, e) => ({
     value: {
       exitCode: 0,
-      stdout: e.argv.includes('pr')
+      stdout: e.argv[0] === 'cat'
+        ? STEPS
+        : e.argv.includes('pr')
         ? JSON.stringify([{ number: 7, state: 'MERGED', statusCheckRollup: [] }])
         : e.argv.includes('run')
           ? JSON.stringify([{ status: 'in_progress', conclusion: '', createdAt: new Date(NOW - 5 * MINUTE).toISOString() }])
@@ -126,6 +137,10 @@ test('the pane says what is done now, what is next, and what waits', async ($, o
   expect(await ui.find({ type: 'Markdown', text: /موافقة/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /مهام الليل على أجزاء/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /شغل خلص/ })).toBeFalsy()
+  // A job shows its own bar and the step it is on, and leaves when every step is done.
+  expect(await ui.find({ type: 'Text', text: /1 من 3/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /دلوقتي: الإرسال/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /شغل خلص كله/ })).toBeFalsy()
   // One bar for the whole plan, and it moves when a row is finished.
   expect(await ui.find({ type: 'Text', text: /خلص 2 من 4، وعند العملاء 1/ })).toBeTruthy()
   // Ready on a branch counts as finished work; what customers have is said apart.
