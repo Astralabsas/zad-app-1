@@ -22,7 +22,9 @@ const piece = (source: string, from: string, to = "\n}\n") => {
 };
 
 Deno.test("no Egyptian word is left in what the rules say to a Gulf customer", async () => {
-  const [answers, cards, staff, index, kin, family, familyTurn] = await Promise.all(["systemAnswers.ts", "dailyCards.ts", "staff.ts", "index.ts", "kinAsk.ts", "familyQuestion.ts", "familyQuestionTurn.ts"].map(read));
+  const [answers, cards, staff, index, kin, family, familyTurn, matter] = await Promise.all(
+    ["systemAnswers.ts", "dailyCards.ts", "staff.ts", "index.ts", "kinAsk.ts", "familyQuestion.ts", "familyQuestionTurn.ts", "homeMatter.ts"].map(read),
+  );
   const said = {
     answers: sentences(piece(answers, "export function leftAfter") + piece(answers, "export function answerAsk", "function restockAnswer")),
     cards: sentences(cards),
@@ -32,10 +34,15 @@ Deno.test("no Egyptian word is left in what the rules say to a Gulf customer", a
     ],
     kin: sentences(piece(kin, "function question") + piece(kin, "async function carryOut")),
     family: sentences(piece(familyTurn, "const SAY = {", "\n};\n") + piece(family, "export function repliesText") + piece(family, "export const offerToAsk", "\n")),
+    // The lines for the model stay Egyptian.
+    matter: sentences(
+      (piece(matter, "const WORDS", "const localDay") + matter.slice(matter.indexOf("export const openNote")))
+        .split("\n").filter((l) => !/plain|test\(|_ASKED|^ *(?:block|\?|: ") |لو رسالته|السيستم|الموضوع اتقفل|===|YES|NO =|COST|طالب|\(\?:/.test(l)).join("\n"),
+    ),
     quick: sentences(piece(index, "async function answerFastPath").split("\n").filter((l) => /reply|day =/.test(l)).join("\n")),
   };
   // A move of the code must not leave this test reading nothing.
-  assert(said.answers.length > 90 && said.cards.length > 15 && said.staff.length > 45 && said.quick.length > 8,
+  assert(said.answers.length > 90 && said.cards.length > 15 && said.staff.length > 45 && said.quick.length > 8 && said.matter.length > 25,
     JSON.stringify(Object.entries(said).map(([k, v]) => [k, v.length])));
   const missing = Object.values(said).flat().flatMap((s) => left(s).map((word) => `${word}  ←  ${s}`));
   assertEquals(missing, [], "add the word to WORDS in gulfWording.ts");
