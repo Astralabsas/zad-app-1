@@ -6,6 +6,9 @@ import { type AgentAskPort, type AskRow, execAnswerMemberAgent, freeAskTracker }
 import { execFamilyRelay, type RelayPort } from "./execFamilyRelay.ts";
 import { type FamilyTurnPort, askAfterClaim, familyQuestionTurn } from "./familyQuestionTurn.ts";
 import { matchAnswer, shareable } from "./familyQuestion.ts";
+import { inDialect } from "../_shared/gulfWording.ts";
+import { wordNotice } from "../_shared/notifyWording.ts";
+import { answerNews } from "./familyQuestion.ts";
 import { unbackedRelayClaim } from "./specialists.ts";
 
 Deno.env.set("ZAD_FAMILY_MESH", "1");
@@ -441,6 +444,26 @@ Deno.test("a claim that they were asked, with no message sent, is caught and car
   assertEquals(h.chat.map((m) => m.text), ["الفني جاي يوم الاتنين من ١٢ لـ٣، مين فيكم تقدر تستناه؟"]);
   assertEquals(h.rows.length, 2);
   assertEquals(await askAfterClaim(KARIM, "عايز حد يستنى الفني", home().port(KARIM)), null);
+});
+
+Deno.test("a Gulf customer agrees to the reworded offer, and no one's words are reworded", async () => {
+  const h = home();
+  const offer = await h.say(KARIM, "هالة فاضية يوم الأربعاء الساعة ١ الضهر؟");
+  h.last.set(KARIM, { text: inDialect(offer!, "SA", Object.values(NAMES)) });
+  await h.say(KARIM, "إي");
+  assertEquals(h.chat.map((m) => m.text), ["فاضية يوم الأربعاء الساعة ١ الضهر؟"]);
+  await h.say(HALA, "مش فاضية دلوقتي");
+  const news = answerNews(h.rows[0], h.rows);
+  assertStringIncludes(wordNotice(news.body, "SA", news.typed), "«مش فاضية دلوقتي»");
+  assertStringIncludes(wordNotice(news.body, "EN", news.typed), "To your question: «فاضية يوم الأربعاء الساعة ١ الضهر؟»");
+});
+
+Deno.test("the turn runs before the caps and the model, and the open questions are read beside the entitlements", async () => {
+  const index = await Deno.readTextFile(new URL("index.ts", import.meta.url));
+  const at = (piece: string) => (assert(index.includes(piece), piece), index.indexOf(piece));
+  assert(at("await familyQuestionTurn(") < at("const fast = jokeTurn ? null : parseFastPath("));
+  assert(at("await familyQuestionTurn(") < at("const overFreeQuota ="));
+  assert(/Promise\.all\(\[\s*sb\.from\("zad_entitlements"\)[\s\S]{0,260}freeRows\("to_user_id"/.test(index));
 });
 
 // ── What it costs ────────────────────────────────────────────────────────────────────────────────────────────────────
