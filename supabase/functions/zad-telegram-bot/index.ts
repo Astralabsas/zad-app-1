@@ -3550,8 +3550,8 @@ bot.on("callback_query:data", async (ctx) => {
     // اللي بتشتغل تلقائي عند أي تغيير في قائمة الأدوية).
     // من صورة: مفيش مواعيد لسه — السؤال هنا، وتحية الصبح بتسأل تاني مرة لو ماتردش (الموجة ٣، ٧أ).
     await ctx.reply(row.dose_times
-      ? `اتسجل: ${isolate(sanitizeName(row.name))} — المواعيد: ${isolate(row.dose_times)}\nهتلاقي التذكير شغال في التطبيق بعد أول فتح.`
-      : `اتسجل: ${isolate(sanitizeName(row.name))}. بتاخده الساعة كام؟ قولي («٨ الصبح و٨ بالليل») وأفعّل التذكير.`);
+      ? `اتسجل: ${isolate(sanitizeName(row.name))} — المواعيد: ${isolate(row.dose_times)}\nهتلاقي التذكير شغال في التطبيق بعد أول فتح. بتاخد كام في المرة؟`
+      : `اتسجل: ${isolate(sanitizeName(row.name))}. بتاخده الساعة كام، وكام في المرة؟ قولي («قرص ٨ الصبح و٨ بالليل») وأفعّل التذكير.`);
     return;
   }
 

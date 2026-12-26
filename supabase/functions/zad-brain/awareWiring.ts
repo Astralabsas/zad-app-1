@@ -2,6 +2,7 @@
 // خلف ZAD_AWARE (مقفول). بيركب على كرون الساعة (run_wake_suggestions)؛ بيعدّي من pushToDevice فسقف الانتباه بيتطبق. مابينفّذش حاجة، بيقترح.
 // shortcut: مفيش LLM؛ المال (شهر-نهاية) مش على main لسه، والمخزون عنده رسالته (ZAD_STOCK_ASK) فمش بنكررها. mutedKinds فاضية لحد ما يبقى فيه إعداد.
 // «قيل» = صف في zad_attention_sends بقناة `aware:<key>` و critical=true (مابيتحسبش في السقف). المفتاح من أرقام ومعرّفات بس، من غير نص.
+import { doseSize } from "../_shared/or/pharmacyStock.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type Candidate, type Context, awarePick } from "../_shared/awarePick.ts";
 import { priorityPlan } from "../_shared/priorityPlan.ts";
@@ -476,7 +477,8 @@ export function buildCandidates(
   }
   for (const m of meds) {
     if (m.is_recurring === false) continue;
-    const perDay = (m.daily_dose_count ?? 0) * (m.units_per_dose ?? 1);
+    const dose = doseSize(m.units_per_dose);
+    const perDay = (m.daily_dose_count ?? 0) * dose.units;
     if (!m.name || m.remaining_quantity == null || perDay <= 0) continue;
     const days = Math.floor(m.remaining_quantity / perDay);
     if (days > 3) continue;
@@ -484,6 +486,8 @@ export function buildCandidates(
     const label = alias ? `${m.name} (${alias})` : m.name;
     const text = days <= 0
       ? `${label} خلص أو على وشك.`
+      : !dose.known
+      ? `${label} قرب يخلص، ومش معروف بيكفي كام يوم.`
       : days === 1
       ? `${label} باقي منه يوم.`
       : `${label} باقي منه حوالي ${nf(days)} ${days <= 2 ? "يوم" : "أيام"}.`;

@@ -14,7 +14,7 @@ const base: HandoverInput = {
   currency: "EGP",
   medicines: [
     { name: "فيتامين د", dosage: "قرص", dose_times: "09:00", remaining_quantity: 2, daily_dose_count: 1, for_person: "عمر", is_recurring: true },
-    { name: "ضغط", dosage: null, dose_times: "08:00,20:00", remaining_quantity: 40, daily_dose_count: 2, for_person: null, is_recurring: true },
+    { name: "ضغط", dosage: null, dose_times: "08:00,20:00", remaining_quantity: 40, daily_dose_count: 2, units_per_dose: 1, for_person: null, is_recurring: true },
     { name: "مسكن", dosage: null, dose_times: null, remaining_quantity: 10, daily_dose_count: null, for_person: null, is_recurring: false },
   ],
   appointments: [
@@ -44,7 +44,7 @@ Deno.test("the card covers the coming days only, in the market's zone", () => {
 
 Deno.test("scheduled doses are listed with whose they are, and what runs out before the trip ends is flagged", () => {
   const c = handoverCard(base);
-  assertEquals(c.doses.map((d) => `${d.name}/${d.who}/${d.days_left}`), ["فيتامين د/عمر/2", "ضغط/العميل نفسه/20"]);
+  assertEquals(c.doses.map((d) => `${d.name}/${d.who}/${d.days_left}`), ["فيتامين د/عمر/null", "ضغط/العميل نفسه/20"]);
   assertEquals(c.running_low, ["فيتامين د (عمر)"]);
 });
 

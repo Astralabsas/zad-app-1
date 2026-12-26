@@ -45,7 +45,7 @@ export type BudgetPlan = {
 /** دوا فاضله كده أو أقل بيدخل أي خطة صرف قبل أي حاجة تانية. */
 export const MEDICINE_DUE_DAYS = 7;
 
-export type DueMedicine = { name: string; daysLeft: number; price: number | null; priceSource: "list" | "paid" | null };
+export type DueMedicine = { name: string; daysLeft: number; daysKnown?: boolean; price: number | null; priceSource: "list" | "paid" | null };
 
 /** الأدوية المستحقة من الصيدلية، الأقرب للخلاص الأول. السعر من القايمة أو آخر دفع، من غير تخمين. */
 export function medicinesDue(
@@ -66,7 +66,7 @@ export function medicinesDue(
     const run = medicineRunOut(row, today);
     if (!key || out.has(key) || !run || run.daysLeft > MEDICINE_DUE_DAYS) continue;
     const price = listed.get(key) ?? paid.get(key) ?? null;
-    out.set(key, { name, daysLeft: run.daysLeft, price, priceSource: listed.has(key) ? "list" : price !== null ? "paid" : null });
+    out.set(key, { name, daysLeft: run.daysLeft, daysKnown: run.daysKnown, price, priceSource: listed.has(key) ? "list" : price !== null ? "paid" : null });
   }
   return [...out.values()].sort((a, b) => a.daysLeft - b.daysLeft);
 }
@@ -229,9 +229,9 @@ export function describeBudgetPlan(p: BudgetPlan, currency: string, avoid: reado
     return "مفيش حاجة مستحقة في المخزن ولا في القايمة دلوقتي — قول للعميل كده.";
   }
   const lines = [`الميزانية: ${m(p.budget)}.`];
-  const meds = new Map((p.medicines ?? []).map((x) => [x.name, x.daysLeft]));
+  const meds = new Map((p.medicines ?? []).map((x) => [x.name, x]));
   if (meds.size) {
-    lines.push(`الدوا الأول (ابدأ ردك بيه): ${[...meds].map(([n, d]) => d <= 0 ? `${n} مايكفيش النهارده` : `${n} فاضله ${d} يوم`).join("، ")}.`);
+    lines.push(`الدوا الأول (ابدأ ردك بيه): ${[...meds].map(([n, d]) => d.daysKnown === false ? `${n} قرب يخلص ومش معروف بيكفي كام يوم` : d.daysLeft <= 0 ? `${n} مايكفيش النهارده` : `${n} فاضله ${d.daysLeft} يوم`).join("، ")}.`);
     const uncovered = [...p.essentialsShort, ...p.needPrice].filter((x) => meds.has(x.name)).map((x) => x.name);
     if (uncovered.length) lines.push(`${uncovered.join("، ")} لسه ماتغطاش في الفلوس دي، فالكمالي والمهم مستنيين لحد ما يتدبر.`);
   }

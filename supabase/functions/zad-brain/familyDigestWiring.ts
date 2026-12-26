@@ -4,6 +4,7 @@
 // مرة واحدة في اليوم لكل فرد (zad_family_digest_log، unique user+date): الصف بيتحجز قبل الإرسال، فتكرار الكرون مابيبعتش تاني.
 // القراية كلها بمفتاح الخدمة، فالمصفوفة هي الحماية الوحيدة (مش RLS) — assembleFamilyDigests هي الدالة اللي بتفلتر.
 
+import { doseSize } from "../_shared/or/pharmacyStock.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
   buildMemberDigest,
@@ -52,6 +53,7 @@ export interface MedicineRow {
   name: string;
   remaining_quantity: number | null;
   daily_dose_count: number | null;
+  units_per_dose?: number | null;
   is_private: boolean | null;
 }
 export interface ShareRow {
@@ -87,7 +89,7 @@ const SCOPE_TO_DOMAIN: Readonly<Record<string, Domain>> = {
 
 function daysLeft(m: MedicineRow): number | null {
   const q = Number(m.remaining_quantity);
-  const d = Math.max(1, Number(m.daily_dose_count) || 1);
+  const d = Math.max(1, Number(m.daily_dose_count) || 1) * doseSize(m.units_per_dose).units;
   return Number.isFinite(q) ? Math.floor(q / d) : null;
 }
 
@@ -139,7 +141,7 @@ export function assembleFamilyDigests(
       value: 8,
       cost: 1,
       critical: left <= 1,
-      text: left <= 0 ? `${m.name} خلص` : `${m.name} باقي منه ${left} يوم`,
+      text: left <= 0 ? `${m.name} خلص` : !doseSize(m.units_per_dose).known ? `${m.name} قرب يخلص، ومش معروف بيكفي كام يوم` : `${m.name} باقي منه ${left} يوم`,
     });
   }
 
@@ -226,7 +228,7 @@ export async function runFamilyDigest(
       sb.from("family_chores").select("id,assigned_to,title,due_date,is_completed")
         .in("assigned_to", ids).eq("is_completed", false).order("id").range(from, to)),
     inChunks<MedicineRow>(userIds, (ids, from, to) =>
-      sb.from("zad_pharmacy_items").select("id,user_id,name,remaining_quantity,daily_dose_count,is_private")
+      sb.from("zad_pharmacy_items").select("id,user_id,name,remaining_quantity,daily_dose_count,units_per_dose,is_private")
         .in("user_id", ids).order("id").range(from, to)),
     inChunks<ShareRow>(userIds, (ids, from, to) =>
       sb.from("zad_family_shares").select("owner_id,viewer_id,scope,status")

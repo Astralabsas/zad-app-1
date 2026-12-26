@@ -132,7 +132,7 @@ export function findConflicts(input: ConflictInput, s: ConflictSources): Conflic
     const who = m.for_person ? ` (${m.for_person})` : "";
     out.push({
       kind: "medicine_runs_out",
-      text: `الدوا «${m.name}»${who} هيخلص حوالي ${runOut} (الرصيد ${rem} بيكفي ${days} يوم).`,
+      text: `الدوا «${m.name}»${who} ${ro.daysKnown ? `هيخلص حوالي ${runOut} (الرصيد ${rem} بيكفي ${days} يوم)` : `قرب يخلص (الرصيد ${rem}، ومش معروف بيكفي كام يوم)`}.`,
       source: `zad_pharmacy_items:${m.id ?? m.name}`,
     });
   }

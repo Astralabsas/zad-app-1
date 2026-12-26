@@ -11,6 +11,16 @@ export interface PharmacyStockInput {
   safetyDays?: number;
 }
 
+/**
+ * How many units one dose takes. Not said (null), or a tube (0), is unknown: it still counts as one for "time to reorder",
+ * so no reminder waits for the answer, but nobody is told "enough for N days".
+ */
+export function doseSize(unitsPerDose: unknown): { units: number; known: boolean } {
+  const n = Number(unitsPerDose ?? NaN);
+  const known = Number.isFinite(n) && n > 0;
+  return { units: known ? n : 1, known };
+}
+
 function validateInput(i: PharmacyStockInput) {
   const fields = [
     "restockQty",

@@ -24,6 +24,7 @@
 //   research الباحث: مرة في الأسبوع، أسعار أهم ٣ سلع في البيت في بلد العميل من النت (بحث نصي،
 //            من غير موديل)، بمصادرها — العقل بيرد منها لما العميل يسأل عن سعر.
 
+import { doseSize } from "../_shared/or/pharmacyStock.ts";
 import { dayName, daysText, moneyIn } from "../_shared/arabicText.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AgentSender } from "./agentMail.ts";
@@ -100,7 +101,7 @@ export function medicineCards(
     const name = `«${m.name}»${who}`;
     const body = out
       ? `${name} خلص حسب المتسجل. اشتريته ونحدّث الكمية، ولا لسه محتاج تجيبه؟`
-      : `${name} فاضل منه ${left}، يعني ${days === 0 ? "أقل من يوم" : `حوالي ${daysText(days)}`}. تجيبه قبل ما يخلص؟`;
+      : `${name} فاضل منه ${left}، ${!doseSize(m.units_per_dose).known ? "ومش معروف بيكفي كام يوم" : days === 0 ? "يعني أقل من يوم" : `يعني حوالي ${daysText(days)}`}. تجيبه قبل ما يخلص؟`;
     return [{ card: staffCard("medication_low", `${m.name}|${m.for_person ?? ""}|${month}`, out ? `${m.name} خلص` : `${m.name} قرب يخلص`, body), daysLeft: days, out }];
   }).sort((a, b) => Number(b.out) - Number(a.out) || a.daysLeft - b.daysLeft);
 }
@@ -252,7 +253,7 @@ export function staffNotes(input: StaffInput, now: Date): StaffNote[] {
   if (runningOut.length > 0) {
     notes.push({
       sender: "pharmacy",
-      subject: `دوا متجدد فاضله ٣ أيام أو أقل: ${list(runningOut)}`,
+      subject: `دوا متجدد قرب يخلص: ${list(runningOut)}`,
       detail: "ده دوا مستمر وهيخلص قريب. فكّره يجدد الروشتة أو يشتريه.",
     });
   }

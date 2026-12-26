@@ -7,7 +7,7 @@
 // remaining_quantity بيتخصم منه أصلاً عند كل جرعة (doseDoor)، فهو الرصيد نفسه: dosesTakenSince = 0.
 // اتقاس على الحي ٢١/١١: ٤ أدوية، كلهم units_per_dose = 1، وكلهم «قليل» بالقاعدة القديمة والجديدة.
 
-import { dailyUse, daysOfSupply, shouldReorder, type PharmacyStockInput } from "../_shared/or/pharmacyStock.ts";
+import { dailyUse, daysOfSupply, doseSize, shouldReorder, type PharmacyStockInput } from "../_shared/or/pharmacyStock.ts";
 
 export interface MedicineRow {
   remaining_quantity: number | null;
@@ -19,19 +19,18 @@ function input(m: MedicineRow): PharmacyStockInput | null {
   const remaining = Number(m.remaining_quantity);
   if (m.remaining_quantity === null || m.remaining_quantity === undefined || !Number.isFinite(remaining)) return null;
   const times = Number(m.daily_dose_count ?? 0);
-  const units = Number(m.units_per_dose ?? 1);
   return {
     restockQty: Math.max(0, remaining),
     dosesTakenSince: 0,
-    unitsPerDose: Number.isFinite(units) && units > 0 ? units : 1,
+    unitsPerDose: doseSize(m.units_per_dose).units,
     timesPerDay: Number.isFinite(times) && times > 0 ? times : 0,
   };
 }
 
-/** أيام الرصيد الكاملة. null = مفيش رصيد متسجل أو مفيش جدول جرعات. */
+/** أيام الرصيد الكاملة. null = مفيش رصيد متسجل، أو مفيش جدول جرعات، أو مش معروف الجرعة كام وحدة. */
 export function medicineDaysLeft(m: MedicineRow): number | null {
   const i = input(m);
-  if (!i) return null;
+  if (!i || (i.restockQty > 0 && !doseSize(m.units_per_dose).known)) return null;
   const d = daysOfSupply(i);
   return d === null ? null : Math.floor(d);
 }
@@ -48,7 +47,7 @@ export function medicineLow(m: MedicineRow): boolean {
 export function medicineArrivalLine(m: MedicineRow & { name: string }, forPerson: string | null): string {
   const days = medicineDaysLeft(m);
   const left = Number(m.remaining_quantity) <= 0 ? "خلص"
-    : days === null ? null
+    : days === null ? "قرب يخلص"
     : days === 0 ? "فاضله أقل من يوم"
     : days === 1 ? "فاضله يوم"
     : days === 2 ? "فاضله يومين"
