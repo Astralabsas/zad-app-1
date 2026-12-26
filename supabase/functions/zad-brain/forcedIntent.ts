@@ -62,7 +62,18 @@ function relayHasText(message: string): boolean {
 
 /** «افتكر إن اسم قطتي…»: الموديل كان بيرد «عدلتها وسجلت» من غير remember (فحص الإنتاج ٢١/١٢، والأم جوه عيلة). */
 const OCCASION_PLAN_ASK = /(جهز|نجهز|خطه|خطط|نخطط|رتب|نرتب|وزع|استعد|نستعد)/;
-const REMEMBER_REQUEST = /^(لو سمحت\s+)?(افتكر|احفظ|خلي في بالك|خليك فاكر)(ي)?\s+(ان|اني|انه|انها)\s/;
+const THAT = "(ان|اني|انه|انها|اننا|انك|انكم|انهم|انو)\\s";
+const REMEMBER_REQUEST = new RegExp(`^(لو سمحت\\s+)?(افتكر|احفظ|خلي في بالك|خليك فاكر)(ي)?\\s+${THAT}`);
+/** «خد بالك إن…»، «متنساش إن…»، «تذكر إننا…»، «افتكر: …» — دول كمان تذكير لو فيهم ميعاد («متنساش تفكرني بكره»). */
+const REMEMBER_OR_REMIND = new RegExp(
+  `^(لو سمحت\\s+)?(((خد|خدي) بالك|حط(ي)? في بالك|متنساش|ماتنساش|متنسيش|ماتنسيش|لا تنسي?|تذكري?)(\\s+كده)?\\s+${THAT}|(افتكر|احفظ|تذكر)(ي)?(\\s+كده(\\s*:|\\s)|\\s*:)\\s*\\S)`,
+);
+
+/** طلب «افتكر الحقيقة دي»، مش تذكير بوقت. */
+function asksToRemember(r: string): boolean {
+  if (REMEMBER_REQUEST.test(r)) return true;
+  return REMEMBER_OR_REMIND.test(r) && !WHEN.test(r) && !NEW_REMINDER.test(r);
+}
 
 /**
  * الأداة اللي تتجبر لو اللفة خلصت من غير ولا كتابة، أو null. [hints] = intentToolHints للرسالة: الصيدلية والقايمة
@@ -71,7 +82,7 @@ const REMEMBER_REQUEST = /^(لو سمحت\s+)?(افتكر|احفظ|خلي في �
 export function forcedIntentTool(message: string, hints: readonly string[]): ForcedTool | null {
   if (wantsForcedReminder(message)) return "add_appointment";
   const r = normalize(message ?? "").trim();
-  if (r.length <= 300 && !/[؟?]/.test(r) && REMEMBER_REQUEST.test(r)) return "remember";
+  if (r.length <= 300 && !/[؟?]/.test(r) && asksToRemember(r)) return "remember";
   // «جهّزلنا خطة العيد ووزّع المهام»: الموديل رد «بعت لكل واحد» من غير plan_occasion (فحص الإنتاج ٢١/١٢).
   if (r.length <= 300 && OCCASION_PLAN_ASK.test(r) && occasionKindFrom(r)) return "plan_occasion";
   if (hints.includes("relay_to_partner") && relayHasText(message)) return "relay_to_partner";

@@ -1,4 +1,5 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
+import { walletNamed } from "./saidToKeep.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "./audit.ts";
 import type { RunContext } from "./validators.ts";
@@ -245,7 +246,8 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
           ...(input.category ? { category: String(input.category).trim().slice(0, 40) } : {}),
           ...(input.merchant_name ? { merchant_name: String(input.merchant_name).trim().slice(0, 80) } : {}),
           ...(normalizeForPerson(input.for_person) ? { for_person: normalizeForPerson(input.for_person) } : {}),
-          ...(input.confirm_cash === true ? { confirm_cash: true } : {}),
+          // «دفعت ١٢٠٠ كاش» قالها خلاص: مفيش «كاش ولا كارت؟».
+          ...(input.confirm_cash === true || walletNamed(ctx.said ?? "") === "cash" ? { confirm_cash: true } : {}),
         };
       const w = await commitIntent(sb, userId, scope, name, input, withdraw ? "money.cash_withdrawn" : "money.cash_spent", payload);
       if (!w.ok) {
@@ -254,6 +256,8 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
           ctx.counts[`cash_asked:${name}`] = 1;
           return withdraw
             ? "مرفوض: فيه سحب بنفس المبلغ مسجّل من ساعات — ولا حاجة اتكتبت. اسأل العميل سؤال واحد بس: «ده نفس السحب اللي إشعار البنك جاب؟». لو قال سحبتين فعلاً نادِ الأداة تاني بـ allow_duplicate=true بعد رده."
+            : walletNamed(ctx.said ?? "") === "other"
+            ? "مرفوض: العميل قال إنه دفع بالكارت أو تحويل، وفيه إشعار بنك بنفس المبلغ هو المصروف — ولا حاجة اتكتبت ومتسألوش."
             : "مرفوض: فيه إشعار بنك بنفس المبلغ لسه مش مفسَّر — ولا حاجة اتكتبت. اسأل العميل سؤال واحد بس: «دفعتها كاش ولا كارت؟». لو قال كاش نادِ الأداة تاني بـ confirm_cash=true بعد رده، ولو قال كارت متسجلهاش.";
         }
         return refusalText(w.reason);
