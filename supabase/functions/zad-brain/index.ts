@@ -228,7 +228,7 @@ import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
-import { homeMatterTurn, isRepairVisit, matterAnswer, matterQuestion, refreshMatters } from "./homeMatter.ts";
+import { homeMatterTurn, isRepairVisit, matterAnswer, matterAside, matterQuestion, refreshMatters, waiterKnown } from "./homeMatter.ts";
 import { statedCashCard } from "./statedCash.ts";
 import { endsOnProposals, proposalsReply } from "./proposalStop.ts";
 import {
@@ -2895,7 +2895,14 @@ async function handleAgentTurnInLane(
   const familyPort = supabaseFamilyTurnPort(sb, userId, (to, text) =>
     runTool(sb, userId, "relay_to_partner", { to, text }, {}, freshContext(userId), { source: declaredSource, runId: null }));
   const familyOn = familyMeshEnabled() && !jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr";
-  const family = !familyOn ? null : await familyQuestionTurn(userId, {
+  // «آه اتصلحت» لفرد سأل، و«قول لهالة إن التلاجة عطلت»، ورسالة بعد ما الرصيد خلص: موضوع البيت بيتسجل في الردود اللي قبل الموديل كمان (homeMatter.ts).
+  const withMatter = async (reply: string, answered: readonly string[] = []): Promise<string> => {
+    if (jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr") return reply;
+    const line = await matterAside(sb, userId, said.message, answered, () => accountTimeZone(sb, userId))
+      .catch((e) => (console.error("home matter failed:", (e as Error)?.message), null));
+    return line ? `${reply}\n\n${inDialect(line, await customerDialect(sb, userId, said.message))}` : reply;
+  };
+  const family = !familyOn || await waiterKnown(sb, userId, said.message).catch(() => false) ? null : await familyQuestionTurn(userId, {
     said: said.message,
     last: String(((Array.isArray(body.history) ? body.history : []) as SharedTurn[]).findLast((t) => t?.role === "assistant")?.text ?? ""),
     quoted: /=== الرسالة اللي العميل بيرد عليها ===\n(.+)\n/.exec(message)?.[1] ?? null,
@@ -2910,7 +2917,8 @@ async function handleAgentTurnInLane(
     }
     countSystemAnswer(sb, userId, `family:${family.kind}`);
     return new Response(JSON.stringify({
-      ok: true, reply: inDialect(family.reply, dialect, family.names), executed: visibleReceipts(family.executed), proposals: [],
+      ok: true, executed: visibleReceipts(family.executed), proposals: [],
+      reply: await withMatter(inDialect(family.reply, dialect, family.names), family.kind === "answer" ? openQuestions.map((q) => q.payload.question ?? "") : []),
       tool_attempted: family.executed.length > 0, rejections: [], observations: [], fast_path: `family:${family.kind}`,
     }), { headers: CORS_HEADERS });
   }
@@ -2930,7 +2938,7 @@ async function handleAgentTurnInLane(
       countSystemAnswer(sb, userId, fast.kind);
       return new Response(JSON.stringify({
         ok: true,
-        reply: inDialect(fastReply.reply, dialect),
+        reply: await withMatter(inDialect(fastReply.reply, dialect)),
         executed: visibleReceipts(fastReply.executed ?? []),
         proposals: fastReply.proposals,
         tool_attempted: fastReply.proposals.length > 0 || (fastReply.executed ?? []).length > 0,
@@ -3004,11 +3012,11 @@ async function handleAgentTurnInLane(
         return new Response(JSON.stringify({
           ok: true,
           // 6.2 (ZAD_SSV_ONLY_ADS): ad = بادج «إعلان» أول النص؛ طفل/رعاية = حد من غير دعوة إعلان ومن غير needs_ad_credit.
-          reply: !ad
+          reply: await withMatter(!ad
             ? `خلص رصيدي المجاني لليوم. ${adReply}`
             : ad.show
             ? `${ad.badge} — خلص رصيدي المجاني لليوم. ${adReply}`
-            : "خلص رصيدي المجاني لليوم. هيتجدد لوحده بكرة، والاشتراك بيفتح زاد من غير الحد ده.",
+            : "خلص رصيدي المجاني لليوم. هيتجدد لوحده بكرة، والاشتراك بيفتح زاد من غير الحد ده."),
           executed: [], proposals: [], tool_attempted: false, rate_limited: true,
           // الكلاينت بيقرا ده عشان يفتح شاشة الإعلانات بدل ما يعرض نص وبس.
           ...(ad && !ad.show ? {} : { needs_ad_credit: true }),
@@ -3038,7 +3046,7 @@ async function handleAgentTurnInLane(
     const ad = adSells ? await adInvitationFor(sb, userId, message, body.language) : null;
     return new Response(JSON.stringify({
       ok: true,
-      reply: lockedReply(entitlement, String(body.tz ?? "UTC"), ad ?? undefined),
+      reply: await withMatter(lockedReply(entitlement, String(body.tz ?? "UTC"), ad ?? undefined)),
       executed: [], proposals: [], tool_attempted: false,
       // حد الإعادات مش «خلص رصيدك»: من غيرها التطبيق مايعرضش إعلان. (6.2: طفل/رعاية = من غير بلوك الإعلان برضو.)
       ...(entitlement.reason === "retry_limit" || (ad && !ad.show) ? {} : { entitlement }),
@@ -3549,9 +3557,10 @@ async function handleAgentTurnInLane(
       // تاني، فالمخزون يتزود مرتين على رسالة واحدة. الكتابات دي حصلت وخلاص ومفيش تراجع
       // عنها من هنا، فالتصرف الوحيد الصح إننا نبلّغ بيها بدل ما نرميها.
       if (executed.length > 0 || proposals.length > 0) {
+        const partial = snapshotLeak(modelText) ? SNAPSHOT_REFUSAL_REPLY : guardGlucose(modelText.trim(), message).text;
         return new Response(JSON.stringify({
           ok: true,
-          reply: snapshotLeak(modelText) ? SNAPSHOT_REFUSAL_REPLY : guardGlucose(modelText.trim(), message).text,
+          reply: await matter?.finish(partial, ctx.mutations.map((x) => x.tool)) ?? partial,
           executed: visibleReceipts(executed),
           proposals,
           tool_attempted: true,
@@ -3563,7 +3572,7 @@ async function handleAgentTurnInLane(
       const kept = await keepAppointment();
       if (kept) {
         return new Response(JSON.stringify({
-          ok: true, reply: kept, executed: visibleReceipts(executed), proposals: [], tool_attempted: true,
+          ok: true, reply: await matter?.finish(kept, ctx.mutations.map((x) => x.tool)) ?? kept, executed: visibleReceipts(executed), proposals: [], tool_attempted: true,
           rejections: ctx.rejections, observations: ctx.observations,
         }), { headers: CORS_HEADERS });
       }
@@ -3578,9 +3587,10 @@ async function handleAgentTurnInLane(
         );
       }
       // The facts of the open matter still answer; `error` gives the attempt back (gate.ts).
-      if (matter?.fallback) {
+      const facts = await matter?.finish("", []);
+      if (facts) {
         return new Response(
-          JSON.stringify({ ok: true, error: "model_unavailable", reply: matter.fallback, executed: [], proposals: [], tool_attempted: false }),
+          JSON.stringify({ ok: true, error: "model_unavailable", reply: facts, executed: [], proposals: [], tool_attempted: false }),
           { headers: CORS_HEADERS },
         );
       }

@@ -8,6 +8,7 @@ import type { DialectCode } from "../_shared/dialect.ts";
 import { type FamilyScope, loadFamilyScope } from "../_shared/familyScope.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { mentionsGlucose } from "../_shared/or/glucoseGuard.ts";
+import { NO_PRICE_REPLY } from "./engineGuard.ts";
 import { normalizeDigits } from "./fastPath.ts";
 import { guaranteeUntil, statedPayDay } from "./saidToKeep.ts";
 import { statedCash } from "./statedCash.ts";
@@ -46,6 +47,13 @@ const OURS = THINGS.map((t) => {
   });
   return { t, re: new RegExp(`(?<=^| |^و| و)(?<!(?:^| )[وف]?(?:في|من|جوه|علي|ع|جنب|فوق|تحت|قدام) )(?:${forms.join("|")})(?= |$)`, "g") };
 });
+/** A thing in any form, whoever owns it: «عربية أخويا»، «غسالتهم». */
+const NAMED = new RegExp(
+  `(?:^|[ وفبل])(?:ال|لل)?(?:${
+    THINGS.filter((t) => !t.service).flatMap((t) => t.words.split("|"))
+      .map((w) => w.endsWith("ه") ? `${w}|${w.slice(0, -1)}ت(?:ها?|هم|كم?|ي|نا)` : `${w}(?:ها?|هم|كم?|ي|نا)?`).join("|")
+  })(?= |$)`,
+);
 const ANY = THINGS.map((t) => ({ t, re: new RegExp(`(?:^|[ وفبل«])(?:ال|لل)?(?:${t.words})(?=[ »]|$)`) }));
 /** The thing a title or a note names, in any form. */
 export const thingIn = (text: string): Thing | null => ANY.find(({ re }) => re.test(plain(text)))?.t ?? null;
@@ -117,6 +125,7 @@ function daysAgo(clause: string): number {
 /** What the message says about the home's own things, the last word on each. Under-matches on purpose. */
 export function matterSaid(message: string): MatterSaid[] {
   const text = plain(message), out = new Map<string, MatterSaid>();
+  const others = OTHER_THINGS.test(text) || (NAMED.test(text) && !OURS.some(({ re }) => text.search(re) >= 0));
   for (const [, whole, end] of text.matchAll(/([^،,؛;.!؟?\n]+)([؟?]?)/g)) {
     const cut = whole.search(ADVICE), clause = (cut < 0 ? whole : whole.slice(0, cut)).trim();
     if (!clause || (end && cut < 0) || QUESTION.test(clause) || NOT_OURS.test(clause)) continue;
@@ -149,7 +158,7 @@ export function matterSaid(message: string): MatterSaid[] {
       const hit = before ?? fits.sort((a, b) => a.at - b.at)[0];
       const state = hit?.t.service && f.state === "broken" ? "cut" : f.state;
       if (hit) out.set(hit.t.key, { thing: hit.t, fem: hit.t.fem, state, daysAgo: daysAgo(clause) });
-      else if (f.pronoun && !things.length && !OTHER_THINGS.test(text)) out.set("", { thing: null, fem: f.fem!, state: "fixed", daysAgo: 0 });
+      else if (f.pronoun && !things.length && !others) out.set("", { thing: null, fem: f.fem!, state: "fixed", daysAgo: 0 });
     }
   }
   if (out.size > 1) out.delete("");
@@ -169,7 +178,7 @@ const DONE_ASKED = /(?:^| )(?:ات|ت|ان)صلحت?(?= |$)|(?:^| )(?:رجعت?|
 const TECH_ASKED = new RegExp(
   `(?:امتي|متي) (?:هييجي |هيجي |ييجي |يجي |جاي |ميعاد |موعد )?${TECH}|${TECH}(?: ال\\S+)? (?:جاي|هييجي|هيجي|ييجي|يجي|جه|جا|وصل|ميعاده|موعده)|(?:ميعاد|موعد) ${TECH}`,
 );
-const WHO_ASKED = new RegExp(`مين (?:ال?لي )?(?:ه|ب|ح)?(?:يستني|يقعد يستني|يقابل|ينتظر) ${TECH}|من (?:ب|راح )?ينتظر ${TECH}`);
+const WHO_ASKED = new RegExp(`مين (?:\\S+ ){0,6}?[هبح]?(?:يستني|يقابل|ينتظر) ${TECH}|من (?:ب|راح )?ينتظر ${TECH}`);
 const GUARANTEE_ASKED = /ضمان.*(?:امتي|متي|لسه|فاضل|باقي|ساري|خلص|كام|كم)|(?:امتي|متي|كام|كم|لسه|فاضل|باقي) .*ضمان/;
 
 const asked = (raw: string) => {
@@ -276,14 +285,15 @@ async function keep(
 ): Promise<string | null> {
   const today = localDay(nowMs, home.tz), open = home.matters.filter((m) => m.open);
   if (said.state === "fixed") {
-    const hits = said.thing ? open.filter((m) => m.thing.key === said.thing!.key) : open.filter((m) => m.thing.fem === said.fem);
+    const hits = open.filter((m) => (said.thing ? m.thing.key === said.thing.key : m.thing.fem === said.fem) && (!alone || m.row.user_id === userId));
     if (!hits.length || new Set(hits.map((m) => m.thing.key)).size > 1) return null;
     const t = hits[0].thing, note = closedNote(t, today, guarantee);
     for (const m of hits) {
-      if (!await write(sb, m.row, { note, valid_until: new Date(nowMs + 365 * DAY).toISOString(), confidence: 0.6 })) return null;
+      const closed = { note, valid_until: new Date(nowMs + 365 * DAY).toISOString(), confidence: 0.6, ...(alone ? { family_id: null } : {}) };
+      if (!await write(sb, m.row, closed)) return null;
       m.row.note = note, m.open = false;
     }
-    return `قفلت موضوع ${t.name}: ${fixedWord(t)}${guarantee ? `، والضمان لحد ${untilText(guarantee)}` : ""}.`;
+    return `قفلت موضوع ${t.name}: ${fixedWord(t)}${guarantee ? `، والضمان لحد ${untilText(guarantee)}` : ""}${alone ? "، والموضوع بيني وبينك" : ""}.`;
   }
   const t = said.thing!, word = wordOf(t, said.state);
   const known = home.matters.filter((m) => m.thing.key === t.key && (!alone || m.row.user_id === userId));
@@ -315,8 +325,32 @@ async function keep(
     (alone ? "، والموضوع بيني وبينك." : family_id ? ` وعرّفت البيت. لو تفضّلها خاصة قولّي «خليها ليا».` : ".");
 }
 
+async function keepAll(sb: SupabaseClient, userId: string, home: Home, said: readonly MatterSaid[], message: string, nowMs: number): Promise<string[]> {
+  const alone = keepPrivate(message), guarantee = guaranteeUntil(message, localDay(nowMs, home.tz)), lines: string[] = [];
+  for (const s of said) {
+    const line = await keep(sb, userId, home, s, alone, guarantee, nowMs);
+    if (line) lines.push(line);
+  }
+  if (lines.length) await readVisits(sb, userId, home);
+  return lines;
+}
+
+/**
+ * For the answers sent before homeMatterTurn (a relative's question, the fast path, the free quota): the sentence to add, or null.
+ * [answered] = the questions waiting for this person: they say which thing «اتصلحت» is.
+ */
+export async function matterAside(
+  sb: SupabaseClient, userId: string, message: string, answered: readonly string[], tz: () => Promise<string>, nowMs = Date.now(),
+): Promise<string | null> {
+  const [it, ...others] = new Set(answered.map(thingIn));
+  const said = matterSaid(message).flatMap((s) => s.thing || !it ? [s] : others.length || it.fem !== s.fem ? [] : [{ ...s, thing: it }]);
+  const home = said.length ? await loadHome(sb, userId, await tz(), nowMs) : null;
+  return home && ((await keepAll(sb, userId, home, said, message, nowMs)).join(" ") || null);
+}
+
 // ── what relatives answered ──────────────────────────────────────────────────────────────────────────────────────────
-interface Answer { name: string; words: string; yes: boolean; toMe: boolean; to: string }
+/** [known] = a yes this reader may be told of. */
+interface Answer { name: string; words: string; yes: boolean; known: boolean; toMe: boolean; to: string }
 const YES = /(?:^| )(?:اه|ايوه|ايوا|نعم|اقدر|هقدر|بقدر|ماشي|تمام|حاضر|موجوده?|هستني|هستناه|اوكي|اكيد)(?= |$)/;
 const NO = /(?:^| )(?:مش|مو|ما|لا|مقدرش|ماقدرش|معلش|للاسف|مشغوله?)(?= |$)/;
 async function answersAbout(sb: SupabaseClient, userId: string, home: Home, m: Matter): Promise<Answer[]> {
@@ -330,9 +364,18 @@ async function answersAbout(sb: SupabaseClient, userId: string, home: Home, m: M
     const q = plain(r.payload?.question ?? ""), words = String(r.payload?.answer ?? "").trim(), a = plain(words);
     if (!words || seen.has(r.to_user_id) || !(new RegExp(TECH).test(q) || thingIn(q)?.key === m.thing.key)) return [];
     seen.add(r.to_user_id);
-    const toMe = r.from_user_id === userId;
-    return [{ name: names.get(r.to_user_id) ?? "فرد من البيت", words: words.slice(0, 160), yes: /ستن|نتظر/.test(q) && YES.test(a.replace(/[.،,!]/g, " ")) && !NO.test(a), toMe, to: r.to_user_id }];
+    const toMe = r.from_user_id === userId, yes = /ستن|نتظر/.test(q) && YES.test(a.replace(/[.،,!]/g, " ")) && !NO.test(a);
+    // «أيوه» is all that is stored of a yes said in private (shareable in familyQuestion.ts): it is for the asker only.
+    const known = yes && (toMe || r.to_user_id === userId || !/^أيوه(?:،|$)/.test(words));
+    return [{ name: names.get(r.to_user_id) ?? "فرد من البيت", words: words.slice(0, 160), yes, known, toMe, to: r.to_user_id }];
   });
+}
+
+/** Somebody already said yes, so «مين هيستنى الفني؟» is answered here and nobody is asked again (familyQuestionTurn.ts). */
+export async function waiterKnown(sb: SupabaseClient, userId: string, message: string, nowMs = Date.now()): Promise<boolean> {
+  const ask = matterQuestion(message), home = ask?.about === "who" ? await loadHome(sb, userId, null, nowMs) : null;
+  const open = home?.matters.filter((m) => m.open && (!ask!.thing || m.thing.key === ask!.thing)) ?? [];
+  return (await Promise.all(open.map((m) => answersAbout(sb, userId, home!, m)))).flat().some((a) => a.known);
 }
 
 // ── D. the answer ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -369,12 +412,12 @@ export async function matterAnswer(
         ? `ميعاد الفني ${visitText(m.visit, tz)}.`
         : `ميعاد الفني كان ${visitText(m.visit, tz)}، ولسه ماعرفتش النتيجة.`);
     } else if (!m.thing.service) lines.push("ومفيش ميعاد للفني متسجل عندي.");
-    const answers = await answersAbout(sb, userId, home!, m), yes = answers.filter((a) => a.yes);
+    const answers = await answersAbout(sb, userId, home!, m), known = answers.filter((a) => a.known);
     // Whoever asked them reads their words; the others read only who said yes.
     const mine = answers.filter((a) => a.toMe);
     if (mine.length) lines.push(...mine.map((a) => `رد ${a.name}: «${a.words}».`));
-    else if (yes.length) lines.push(`اللي هيستناه: ${yes.map((a) => a.to === userId ? "إنت" : a.name).join(" و")}.`);
-    else if (ask.about === "who") lines.push("ولسه محدش أكّد إنه هيستناه.");
+    else if (known.length) lines.push(`اللي هيستناه: ${known.map((a) => a.to === userId ? "إنت" : a.name).join(" و")}.`);
+    else if (ask.about === "who" && !answers.some((a) => a.yes)) lines.push("ولسه محدش أكّد إنه هيستناه.");
     return lines.join(" ");
   }))).join("\n");
 }
@@ -406,11 +449,10 @@ export interface MatterTurn {
   block: string;
   /** The whole reply: no model needed. */
   reply: string | null;
-  /** When no model answers: the facts themselves. */
-  fallback: string | null;
   kept: boolean;
   /** Drops what the system says itself: the model's «سجلت إن التلاجة عطلانة», and its guess about the guarantee. */
   clean(reply: string): string;
+  /** Adds what the system kept. "" (no model answered) or a heading with nothing under it becomes the facts, when the message is about them. */
   finish(reply: string, tools: readonly string[]): Promise<string>;
 }
 
@@ -430,8 +472,8 @@ export async function homeMatterTurn(sb: SupabaseClient, userId: string, turn: {
   nowMs?: number;
 }): Promise<MatterTurn | null> {
   const { message, tz, nowMs = Date.now() } = turn;
-  const morning = turn.morning?.question?.startsWith(REPAIR_ASK) ? turn.morning.question : "";
-  if (!ABOUT.test(plain(`${message} ${turn.asked} ${morning}`))) return null;
+  const morning = turn.morning?.question?.startsWith(REPAIR_ASK) ? turn.morning.question : "", said = matterSaid(message);
+  if (!said.length && !ABOUT.test(plain(`${message} ${turn.asked} ${morning}`))) return null;
   const home = await loadHome(sb, userId, tz, nowMs), today = localDay(nowMs, tz);
   const wantsGuarantee = GUARANTEE_ASKED.test(plain(message));
   const guarantee = wantsGuarantee
@@ -439,7 +481,7 @@ export async function homeMatterTurn(sb: SupabaseClient, userId: string, turn: {
     : null;
   if (!home && !guarantee) return null;
   const own = (home?.matters ?? []).filter((m) => m.row.user_id === userId && m.row.family_id);
-  const alone = keepPrivate(message), said = matterSaid(message), dialect = await turn.dialect();
+  const alone = keepPrivate(message), dialect = await turn.dialect();
   const speak = (s: string) => inDialect(s, dialect, home?.scope.members.map((m) => m.alias) ?? []);
 
   // «خليها ليا» right after «وعرّفت البيت»: a note the system shared by itself is taken back without a model.
@@ -448,7 +490,7 @@ export async function homeMatterTurn(sb: SupabaseClient, userId: string, turn: {
     const { data } = await sb.rpc("zad_memory_share_with_family", { p_user: userId, p_memory: told.row.id, p_share: false });
     if ((data as { ok?: boolean } | null)?.ok) {
       return {
-        block: "", fallback: null, kept: true, clean: (s) => s, finish: (s) => Promise.resolve(s),
+        block: "", kept: true, clean: (s) => s, finish: (s) => Promise.resolve(s),
         reply: speak(`تمام، موضوع ${told.thing.name} بقى بيني وبينك.`),
       };
     }
@@ -460,38 +502,32 @@ export async function homeMatterTurn(sb: SupabaseClient, userId: string, turn: {
     if (t) said.push({ thing: t, fem: t.fem, state: "fixed", daysAgo: 0 });
   }
   const closing = said.some((s) => s.state === "fixed");
-  if (home && turn.mayWrite) {
-    for (const s of said) {
-      const line = await keep(sb, userId, home, s, alone, guaranteeUntil(message, today), nowMs);
-      if (line) notes.push(line);
-    }
-    if (notes.length) await readVisits(sb, userId, home);
-  }
+  if (home && turn.mayWrite) notes.push(...await keepAll(sb, userId, home, said, message, nowMs));
   if (guarantee) notes.push(guarantee);
   const kept = !!home && turn.mayWrite && said.some((s) => home.matters.some((m) => !s.thing || m.thing.key === s.thing.key));
 
-  const facts: string[] = [];
-  const open = (home?.matters ?? []).filter((m) => m.open).slice(0, 3);
-  if (home && open.length) {
-    const named = thingIn(message), m = open.find((x) => x.thing.key === named?.key) ?? open[0];
-    const words = [message, await customerWords(sb, userId, new Date(nowMs - DAY).toISOString())];
-    const { cost, have, short } = repairMoney(words);
-    facts.push(...open.map((x) => x.row.note));
-    facts.push(...(await answersAbout(sb, userId, home, m)).filter((a) => a.toMe && !mentionsGlucose(a.words)).map((a) => `رد ${a.name}: «${a.words}».`));
-    if (cost !== null) facts.push(`التصليح ${cost}${have === null ? "" : ` ومعاك ${have}`}${short === null ? "" : `، يعني ناقص ${short}`}.`);
-    const payDay = statedPayDay(message) ?? turn.payDay;
-    if (payDay && (cost !== null || have !== null)) facts.push(payText(payDay, today, m.visit, tz));
-  } else if (closing && notes.length) facts.push(notes[0]);
-  if (!facts.length && !notes.length) return null;
+  const open = (home?.matters ?? []).filter((m) => m.open).slice(0, 3), named = thingIn(message);
+  const main = open.find((m) => m.thing.key === named?.key) ?? open[0], known: string[] = [];
+  let payDay: number | null = null;
+  if (home && main) {
+    const { cost, have, short } = repairMoney([message, await customerWords(sb, userId, new Date(nowMs - DAY).toISOString())]);
+    known.push(...(await answersAbout(sb, userId, home, main)).filter((a) => a.toMe && !mentionsGlucose(a.words)).map((a) => `رد ${a.name}: «${a.words}».`));
+    if (cost !== null) known.push(`التصليح ${cost}${have === null ? "" : ` ومعاك ${have}`}${short === null ? "" : `، يعني ناقص ${short}`}.`);
+    if (cost !== null || have !== null) payDay = statedPayDay(message) ?? turn.payDay;
+  }
+  /** Read again at the end: this very turn may write or move the visit. */
+  const facts = (): string[] =>
+    main ? [...open.map((m) => m.row.note), ...known, ...(payDay ? [payText(payDay, today, main.visit, tz)] : [])] : closing ? notes.slice(0, 1) : [];
+  const before = facts();
+  if (!before.length && !notes.length) return null;
 
   return {
     kept, reply: null,
-    block: !facts.length ? "" : "\n=== موضوع البيت (حقايق محفوظة، والأرقام محسوبة) ===\n" + facts.map((f) => `- ${f}\n`).join("") +
+    block: !before.length ? "" : "\n=== موضوع البيت (حقايق محفوظة، والأرقام محسوبة) ===\n" + before.map((f) => `- ${f}\n`).join("") +
       (open.length
         ? "لو رسالته عن الموضوع ده: ردّ من الحقايق دي وبس. لو حاجة فيها اتغيّرت قول الخطة اتغيّر فيها إيه، بالناقص والميعاد والقبض واللي رد. ماتقولش نصايح عامة. "
         : "الموضوع اتقفل: ماتقترحش حل ولا ميعاد. ") +
       "السيستم بيبلّغه إن الموضوع اتسجّل: ماتقولهاش إنت، وماتناديش remember عليه.\n=== نهاية الموضوع ===\n",
-    fallback: speak([...facts, ...notes.filter((n) => !facts.includes(n)), "الباقي مقدرتش أجاوبه دلوقتي، ابعتلي تاني كمان شوية."].join(" ")),
     clean: (reply) => {
       const out = reply.split(/(?<=[.!؟?\n])/).filter((line) => {
         const l = plain(line);
@@ -502,7 +538,12 @@ export async function homeMatterTurn(sb: SupabaseClient, userId: string, turn: {
     },
     finish: async (reply, tools) => {
       if (home && tools.some((t) => /_appointment$/.test(t))) await readVisits(sb, userId, home);
-      return notes.length ? `${reply.trim()}\n\n${speak(notes.join(" "))}`.trim() : reply;
+      const body = reply.trim(), noPrice = body.startsWith(speak(NO_PRICE_REPLY.ar).split(".")[0]), now = facts(), asks = plain(message);
+      if ((noPrice || /^(?:[^\n]*:)?$/.test(body)) && (said.length || ABOUT.test(asks) || ADVICE.test(asks))) {
+        const rest = noPrice ? body : speak("الباقي مقدرتش أجاوبه دلوقتي، ابعتلي تاني كمان شوية.");
+        return `${speak([...now, ...notes.filter((n) => !now.includes(n))].join(" "))}\n\n${rest}`;
+      }
+      return notes.length ? `${body}\n\n${speak(notes.join(" "))}`.trim() : reply;
     },
   };
 }
