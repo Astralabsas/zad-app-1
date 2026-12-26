@@ -124,7 +124,7 @@ import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive, recordMeasurement } from "./twinForecast.ts";
 import { declinedNow, dropRepeatSearchOffer, loadOffered, offeredIn, rememberDeclined, rememberShown, shownInFinalReply } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
-import { priceContext } from "./noGuess.ts";
+import { fixWeekdays, priceContext } from "./noGuess.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { challengeDayIndex, suggestChallengeCap } from "../_shared/savingsChallenge.ts";
 import { type SavingsAgreement, savingsAgreementFrom } from "../_shared/savingsAgreement.ts";
@@ -3977,6 +3977,7 @@ async function handleAgentTurnInLane(
     console.warn("[agent_turn] number guard replaced the reply; unknown numbers:", numberVerdict.unknown.join(","));
     reply = numberVerdict.reply;
   }
+  reply = fixWeekdays(reply, snap?.now_local?.date ?? new Date().toISOString().slice(0, 10));
   // «تحب أساعدك في حاجة تانية؟» في الآخر = كلام آلة (persona.ts). الفضول والعرض المحدد بيفضلوا.
   reply = dropServiceCloser(reply);
   if (soulEnabled()) reply = stripClicheOpener(reply);

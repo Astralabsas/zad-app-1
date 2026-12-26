@@ -1,4 +1,4 @@
-// plan 3.4: a price or a weekday the customer reads must come from somewhere. Read before the model, so a weak model needs no tool.
+// plan 3.4: a price or a weekday the customer reads must come from somewhere, and a weak model must not need a tool for it.
 
 import { CURRENCY, normalizeDigits } from "../_shared/or/numberGuard.ts";
 import { plain } from "./saidTime.ts";
@@ -105,4 +105,59 @@ export async function priceContext(input: {
       ? `سعر «${question.item}» من بحث النت (قول السعر بمصدره وتاريخه): ${found}\n`
       : `مفيش سعر موثوق لـ«${question.item}» دلوقتي: قول كده بصراحة واعرض تدوّر تاني أو يسأل محل، ومتقولش أي رقم لسعره.\n`) +
     "أي مبلغ مش مكتوب هنا ولا في بياناته ولا في نتيجة أداة ماتقولوش.\n=== نهاية القسم ===\n";
+}
+
+// A weekday written next to a date must be that date's weekday: the date is the data, the day name is what a model adds.
+const AR_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const AR_DAY = "ال(?:أحد|احد|حد|إثنين|اثنين|إتنين|اتنين|ثلاثاء|تلاتاء|تلات|أربعاء|اربعاء|أربع|اربع|خميس|جمعة|جمعه|سبت)(?![ء-ي])";
+const AR_MONTHS = ["يناير", "فبراير", "مارس", "[أإا]بريل", "مايو", "يوني[وة]", "يولي[وة]", "[أا]غسطس", "سبتمبر", "[أا]كتوبر", "نوفمبر", "ديسمبر"];
+const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const D = "(?:[0-9]|[٠-٩]){1,2}";
+const Y = "(?:20|٢٠)(?:[0-9]|[٠-٩]){2}";
+const DATE = `(?:${D}\\s*(?:من\\s+)?(?:شهر\\s+)?(?:${AR_MONTHS.join("|")})(?:\\s+${Y})?|${D}/${D}(?:/${Y})?|` +
+  `${D}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${EN_MONTHS.join("|")})(?:,?\\s+${Y})?|(?:${EN_MONTHS.join("|")})\\s+${D}(?:st|nd|rd|th)?(?![0-9])(?:,?\\s+${Y})?)`;
+const DAY = `(?:${AR_DAY}|${EN_DAYS.join("|")})`;
+const GAP = "[\\s,،(*_\\-–]*(?:(?:الموافق|يوم|بتاريخ|the)\\s+)?[(*_]*";
+const DAY_DATE = new RegExp(`(${DAY})(${GAP})(${DATE})`, "gi");
+// After the date only with a bracket or a comma: «٢٨ ديسمبر الأحد الجاي» may name two things.
+const DATE_DAY = new RegExp(`(${DATE})(\\s*[(،,]\\s*(?:يوم\\s+)?)(${DAY})`, "gi");
+
+/** The calendar weekday (0 = Sunday) of a written date, the year nearest to [today] when none is written. */
+function weekdayOf(date: string, today: string): number | null {
+  const text = normalizeDigits(date);
+  const slash = text.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
+  const month = slash ? Number(slash[2]) - 1 : [AR_MONTHS, EN_MONTHS].map((names) =>
+    names.findIndex((name) => new RegExp(name, "i").test(text))
+  ).find((i) => i >= 0) ?? -1;
+  const day = Number(slash ? slash[1] : text.match(/(?<!\d)\d{1,2}(?!\d)/)?.[0]);
+  const written = Number(slash ? slash[3] : text.match(/20\d\d/)?.[0]);
+  const now = Date.parse(`${today}T00:00:00Z`);
+  if (Number.isNaN(now)) return null;
+  const thisYear = new Date(now).getUTCFullYear();
+  const dates = (written ? [written] : [thisYear - 1, thisYear, thisYear + 1])
+    .map((year) => new Date(Date.UTC(year, month, day)))
+    .filter((d) => d.getUTCMonth() === month && d.getUTCDate() === day)
+    .sort((a, b) => Math.abs(a.getTime() - now) - Math.abs(b.getTime() - now));
+  return dates[0]?.getUTCDay() ?? null;
+}
+
+const dayIndex = (name: string): number => {
+  const english = EN_DAYS.findIndex((d) => d.toLowerCase() === name.toLowerCase());
+  if (english >= 0) return english;
+  const n = plain(name).slice(2);
+  return ["احد|حد", "اثنين|اتنين", "ثلاثاء|تلاتاء|تلات", "اربعاء|اربع", "خميس", "جمعه", "سبت"]
+    .findIndex((names) => new RegExp(`^(?:${names})$`).test(n));
+};
+
+/** Replace a weekday that does not match the date beside it. [today] is the customer's date, YYYY-MM-DD. */
+export function fixWeekdays(reply: string, today: string): string {
+  const right = (name: string, date: string): string => {
+    const actual = weekdayOf(date, today);
+    if (actual === null || actual === dayIndex(name)) return name;
+    return /^[a-z]/i.test(name) ? EN_DAYS[actual] : AR_DAYS[actual];
+  };
+  return reply
+    .replace(DAY_DATE, (_, day: string, gap: string, date: string) => right(day, date) + gap + date)
+    .replace(DATE_DAY, (_, date: string, gap: string, day: string) => date + gap + right(day, date));
 }

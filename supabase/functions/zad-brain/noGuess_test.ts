@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert";
-import { priceContext, priceQuestion, saidAmounts, withinTime } from "./noGuess.ts";
+import { fixWeekdays, priceContext, priceQuestion, saidAmounts, withinTime } from "./noGuess.ts";
 
 const BROKE = "التلاجة عطلت من ساعتين، ومعايا ٢٤٠٠ جنيه لحد ما أقبض يوم ١. نعمل إيه؟";
 const QUOTE = "الفني قال التصليح ٣٨٠٠ جنيه، وأنا معايا ٢٤٠٠";
@@ -75,4 +75,30 @@ Deno.test("a slow or failing search does not hold or break the turn", async () =
   const failed = await priceContext({ message: ASK, earlier: [], lookup: () => { throw new Error("down"); } });
   assertStringIncludes(failed, "مفيش سعر موثوق");
   assertEquals(await withinTime(Promise.reject(new Error("x")), 30), null);
+});
+
+Deno.test("a weekday that does not match its date is corrected", () => {
+  const today = "2026-12-26";
+  const cases: Array<[string, string]> = [
+    ["عندك ميعاد فني يوم الأربعاء ٢٨ ديسمبر الساعة ١ الضهر.", "عندك ميعاد فني يوم الإثنين ٢٨ ديسمبر الساعة ١ الضهر."],
+    ["يوم الأربعاء الموافق 28/12", "يوم الإثنين الموافق 28/12"],
+    ["٢٨ ديسمبر (الأربعاء)", "٢٨ ديسمبر (الإثنين)"],
+    ["الأحد ٣١ ديسمبر", "الخميس ٣١ ديسمبر"],
+    ["الأحد ١ يناير", "الجمعة ١ يناير"],
+    ["السبت ٢٨ فبراير ٢٠٢٧", "الأحد ٢٨ فبراير ٢٠٢٧"],
+    ["See you Wednesday, December 28.", "See you Monday, December 28."],
+    ["on Friday 31st of December", "on Thursday 31st of December"],
+    ["December 28 (Wednesday)", "December 28 (Monday)"],
+  ];
+  for (const [said, right] of cases) assertEquals(fixWeekdays(said, today), right);
+});
+
+Deno.test("a matching weekday, an impossible date and a day without a date stay as written", () => {
+  const today = "2026-12-26";
+  for (
+    const text of [
+      "يوم الاتنين ٢٨ ديسمبر", "الخميس ٣١ ديسمبر", "Monday, December 28", "الأربعاء ٣١ فبراير", "يوم الأربعاء الساعة ١",
+      "الأحد ٢ العصر", "٢٨ ديسمبر الأحد الجاي", "الأحد ٣ أيام قبل العيد",
+    ]
+  ) assertEquals(fixWeekdays(text, today), text);
 });
