@@ -13320,7 +13320,7 @@
     }
   },
   "psVoiceTitle": "النطق الصوتي للإشعارات والجرعات",
-  "psVoiceDesc": "زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح. وعلى أندرويد، صوت الموبايل بيقول معاد الدوا حتى لو التطبيق مقفول، برّه ساعات نومك.",
+  "psVoiceDesc": "زاد بيقول بصوته معاد الدوا والصلاة والنواقص والمواعيد حتى والتطبيق مقفول، ومابيتكلمش على الدوا والصلاة في ساعات نومك.",
   "psSayMedicineTitle": "انطق اسم الدوا",
   "psSayMedicineDesc": "وقت الجرعة الموبايل يقول اسم الدوا بصوت عالي. وهو مقفول بيقول «معاد الدوا» بس.",
   "psLowStockTitle": "تنبيهات نقص المخزن",
@@ -14700,7 +14700,7 @@
   "settingsPrayerModeBody": "مواعيد الصلاة والأذكار والتسبيح. اقفله في أي وقت.",
   "prayerSalahPreBody": "بعد ١٠ دقايق",
   "prayerLevelFullTitle": "صوت وقت الصلاة",
-  "prayerLevelFullHint": "من غيره تنبيه الصلاة بيظهر صامت. شغّله عشان تسمع صوت عند الوقت، وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)",
+  "prayerLevelFullHint": "من غيره تنبيه الصلاة بيظهر ساكت، إلا لو النطق الصوتي شغال فزاد بيقولها في وقتها. شغّله عشان صوت وقت الصلاة وتنبيه هادي قبلها بـ١٠ دقايق (الفجر بيفضل هادي)",
   "councilTitle": "مجلس العيلة",
   "councilNote": "كل واحد يقول رأيه والقرار يطلع من الكل. محدش بيشوف صوت التاني.",
   "councilOpen": "افتح مجلس",
@@ -17288,7 +17288,7 @@
     }
   },
   "remDoseTitle": "موعد الدواء",
-  "remDoseSpeech": "معاد الدوا جه. خده دلوقتي وطمّني عليك.",
+  "remDoseSpeech": "معاد الدوا جه دلوقتي. بالشفا إن شاء الله.",
   "remDoseSpeechNamed": "معاد دوا {medicine}",
   "@remDoseSpeechNamed": {
     "placeholders": {
@@ -18488,5 +18488,19 @@
   "stmtImported": "اتضاف {added} معاملة، و{skipped} كانت متسجلة قبل كده",
   "@stmtImported": {"placeholders": {"added": {"type": "int"}, "skipped": {"type": "int"}}},
   "stmtImportCount": "استيراد {count} معاملة",
-  "@stmtImportCount": {"placeholders": {"count": {"type": "int"}}}
+  "@stmtImportCount": {"placeholders": {"count": {"type": "int"}}},
+  "voiceChannelPrayer": "صوت زاد للصلاة",
+  "voiceChannelShortage": "صوت زاد للنواقص",
+  "voiceChannelAppointment": "صوت زاد للمواعيد",
+  "alarmNoticeZadRings": "زاد هيرنّ الساعة {time}. دوس عشان يتظبط في ساعة التليفون كمان.",
+  "@alarmNoticeZadRings": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "psSoundZad": "نغمة زاد",
+  "psSoundUseZad": "رجّع نغمة زاد",
+  "alarmTestMuted": "صوت المنبّه في تليفونك على صفر، فمش هتسمع حاجة. علّيه من أزرار الصوت أو الإعدادات."
 }

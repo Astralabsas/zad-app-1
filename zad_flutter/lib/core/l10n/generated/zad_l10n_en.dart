@@ -13285,7 +13285,7 @@ class ZadL10nEn extends ZadL10n {
   String get psVoiceTitle => 'Spoken notifications and doses';
 
   @override
-  String get psVoiceDesc => 'Zad says medicine and appointment reminders aloud while the app is open. On Android the phone\'s own voice also says a dose is due with the app closed, outside your sleep hours.';
+  String get psVoiceDesc => 'Zad says medicine, prayer, shortages and appointments aloud, even with the app closed. Medicine and prayer stay quiet in your sleep hours.';
 
   @override
   String get psSayMedicineTitle => 'Say the medicine\'s name';
@@ -15258,7 +15258,7 @@ class ZadL10nEn extends ZadL10n {
   String get prayerLevelFullTitle => 'Sound at prayer time';
 
   @override
-  String get prayerLevelFullHint => 'Without it the prayer alert appears silently. Turn it on for a sound at prayer time, plus a quiet notice 10 minutes before (Fajr stays quiet)';
+  String get prayerLevelFullHint => 'Without it the prayer alert appears silently, unless spoken alerts are on: then Zad says it at prayer time. Turn it on for a sound at prayer time, plus a quiet notice 10 minutes before (Fajr stays quiet)';
 
   @override
   String get councilTitle => 'Family council';
@@ -19161,7 +19161,7 @@ class ZadL10nEn extends ZadL10n {
   String get remDoseTitle => 'Medicine time';
 
   @override
-  String get remDoseSpeech => 'It\'s time for your medicine. Take it now, and take care.';
+  String get remDoseSpeech => 'It\'s time for your medicine. Take care.';
 
   @override
   String remDoseSpeechNamed(String medicine) {
@@ -21262,4 +21262,27 @@ class ZadL10nEn extends ZadL10n {
   String stmtImportCount(int count) {
     return 'Import $count transactions';
   }
+
+  @override
+  String get voiceChannelPrayer => 'Zad\'s voice: prayer';
+
+  @override
+  String get voiceChannelShortage => 'Zad\'s voice: running out';
+
+  @override
+  String get voiceChannelAppointment => 'Zad\'s voice: appointments';
+
+  @override
+  String alarmNoticeZadRings(String time) {
+    return 'Zad will ring at $time. Tap to put it in the phone clock too.';
+  }
+
+  @override
+  String get psSoundZad => 'Zad tone';
+
+  @override
+  String get psSoundUseZad => 'Use Zad tone';
+
+  @override
+  String get alarmTestMuted => 'Your phone\'s alarm volume is at zero, so you will hear nothing. Turn it up with the volume buttons or in settings.';
 }

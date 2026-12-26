@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
+import 'package:zad/shared/alerts/data/alert_prefs.dart';
 
 /// The exact-alarm permission while it is missing, and the test button.
 class AlarmCheck extends ConsumerStatefulWidget {
@@ -77,8 +78,18 @@ class _AlarmCheckState extends ConsumerState<AlarmCheck>
     } on Object catch (e) {
       debugPrint('alarm test failed: $e');
     }
+    // At zero the ring is real and nobody hears it.
+    final muted = rings && await alarmVolume() == 0;
     messenger.showSnackBar(
-      SnackBar(content: Text(rings ? l.alarmTestSoon : l.alarmTestBlocked)),
+      SnackBar(
+        content: Text(
+          muted
+              ? l.alarmTestMuted
+              : rings
+              ? l.alarmTestSoon
+              : l.alarmTestBlocked,
+        ),
+      ),
     );
   }
 }

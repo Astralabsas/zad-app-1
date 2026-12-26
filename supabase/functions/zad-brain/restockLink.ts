@@ -162,7 +162,8 @@ export async function deliverRestockLink(sb: SupabaseClient, task: RestockTask, 
   if (note.error) console.error(`[restock_link] app_notifications failed for task ${task.id}:`, note.error.message);
   if (turn.error) console.error(`[restock_link] zad_chat_turns failed for task ${task.id}:`, turn.error.message);
   const [device, telegram] = await Promise.all([
-    deps.pushDevice(task.user_id, msg.title, msg.push, { route: "home" }),
+    // لحظة صوت: التطبيق المقفول بيقولها من قناته المسجّلة، و`speech` من غير لينك.
+    deps.pushDevice(task.user_id, msg.title, msg.push, { route: "home", moment: "shortage", voice: "1", speech: msg.plain }),
     deps.pushTelegram(task.user_id, msg.title, msg.plain, task.id, msg.links),
   ]);
   console.log(`[restock_link] task ${task.id}: ${items.length} item(s) on ${market.domain} → device: ${device}, telegram: ${telegram}`);

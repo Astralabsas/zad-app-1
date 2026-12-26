@@ -22955,7 +22955,7 @@ abstract class ZadL10n {
   /// No description provided for @psVoiceDesc.
   ///
   /// In ar, this message translates to:
-  /// **'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح. وعلى أندرويد، صوت الموبايل بيقول معاد الدوا حتى لو التطبيق مقفول، برّه ساعات نومك.'**
+  /// **'زاد بيقول بصوته معاد الدوا والصلاة والنواقص والمواعيد حتى والتطبيق مقفول، ومابيتكلمش على الدوا والصلاة في ساعات نومك.'**
   String get psVoiceDesc;
 
   /// No description provided for @psSayMedicineTitle.
@@ -26375,7 +26375,7 @@ abstract class ZadL10n {
   /// No description provided for @prayerLevelFullHint.
   ///
   /// In ar, this message translates to:
-  /// **'من غيره تنبيه الصلاة بيظهر صامت. شغّله عشان تسمع صوت عند الوقت، وتنبيه هادي قبلها بـ١٠ دقايق (الفجر يفضل هادي)'**
+  /// **'من غيره تنبيه الصلاة بيظهر ساكت، إلا لو النطق الصوتي شغال فزاد بيقولها في وقتها. شغّله عشان صوت وقت الصلاة وتنبيه هادي قبلها بـ١٠ دقايق (الفجر بيفضل هادي)'**
   String get prayerLevelFullHint;
 
   /// No description provided for @councilTitle.
@@ -32927,7 +32927,7 @@ abstract class ZadL10n {
   /// No description provided for @remDoseSpeech.
   ///
   /// In ar, this message translates to:
-  /// **'معاد الدوا جه. خده دلوقتي وطمّني عليك.'**
+  /// **'معاد الدوا جه دلوقتي. بالشفا إن شاء الله.'**
   String get remDoseSpeech;
 
   /// No description provided for @remDoseSpeechNamed.
@@ -36367,6 +36367,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'استيراد {count} معاملة'**
   String stmtImportCount(int count);
+
+  /// No description provided for @voiceChannelPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت زاد للصلاة'**
+  String get voiceChannelPrayer;
+
+  /// No description provided for @voiceChannelShortage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت زاد للنواقص'**
+  String get voiceChannelShortage;
+
+  /// No description provided for @voiceChannelAppointment.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت زاد للمواعيد'**
+  String get voiceChannelAppointment;
+
+  /// No description provided for @alarmNoticeZadRings.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد هيرنّ الساعة {time}. دوس عشان يتظبط في ساعة التليفون كمان.'**
+  String alarmNoticeZadRings(String time);
+
+  /// No description provided for @psSoundZad.
+  ///
+  /// In ar, this message translates to:
+  /// **'نغمة زاد'**
+  String get psSoundZad;
+
+  /// No description provided for @psSoundUseZad.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّع نغمة زاد'**
+  String get psSoundUseZad;
+
+  /// No description provided for @alarmTestMuted.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت المنبّه في تليفونك على صفر، فمش هتسمع حاجة. علّيه من أزرار الصوت أو الإعدادات.'**
+  String get alarmTestMuted;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

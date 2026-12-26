@@ -102,7 +102,10 @@ Deno.test("an Egyptian customer gets amazon.eg links with the Egyptian tag, ever
   assertEquals(String(done?.row.result).includes("طماطم"), false);
   assertEquals(writes.some((w) => w.table === "app_notifications" && w.op === "insert"), true);
   assertEquals(writes.some((w) => w.table === "zad_chat_turns" && w.row.role === "assistant"), true);
-  assertEquals(device[0][3], { route: "home" });
+  const data = device[0][3] as Record<string, string>;
+  assertEquals([data.route, data.moment, data.voice], ["home", "shortage", "1"]);
+  assertEquals(data.speech.startsWith("حليب خلص عندك."), true);
+  assertEquals(data.speech.includes("http"), false);
   assertEquals(telegram[0][3], "t1");
   assertEquals(String(telegram[0][2]).includes("http"), false);
   assertEquals(telegram[0][4], [{ name: "حليب", url: "https://www.amazon.eg/s?k=%D8%AD%D9%84%D9%8A%D8%A8&tag=zad04-21" }]);

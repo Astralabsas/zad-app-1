@@ -92,13 +92,15 @@ void main() {
   });
 
   Future<List<SpokenAlert>> sync([String times = '14:00']) async {
+    // Zad's own tone carries the words itself; a picked one needs them said.
+    AlertPrefs(box).setNotificationSoundUri('content://tone');
     await reminders.syncDoseSpeech(<Medicine>[_medicine(times)]);
     return speaker.said.last;
   }
 
   test('the name is not said unless chosen', () async {
     final alert = (await sync()).single;
-    expect(alert.text, 'معاد الدوا جه. خده دلوقتي وطمّني عليك.');
+    expect(alert.text, 'معاد الدوا جه دلوقتي. بالشفا إن شاء الله.');
     expect(alert.clip, 'zad_voice_medicine_eg');
     expect((alert.hour, alert.minute), (14, 0));
     expect(alert.zone, 'Africa/Cairo');
@@ -125,7 +127,7 @@ void main() {
       country: 'KW',
     ).single;
     expect(said.clip, 'zad_voice_medicine_sa');
-    expect(said.text, 'حان وقت الدواء. خذه الحين وطمّني عليك.');
+    expect(said.text, 'حان وقت الدواء. بالشفاء إن شاء الله.');
     expect(said.language, 'ar_SA');
   });
 
@@ -173,7 +175,7 @@ void main() {
       wake: 7 * 60,
       sayName: false,
     );
-    expect(said.single.text, 'معاد الدوا جه. خده دلوقتي وطمّني عليك.');
+    expect(said.single.text, 'معاد الدوا جه دلوقتي. بالشفا إن شاء الله.');
     expect(said.single.watch, hasLength(2));
   });
 

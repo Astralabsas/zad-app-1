@@ -285,7 +285,8 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
       let capped = false; // 4.2: الموبايل رفضه السقف ⇒ تليجرام كمان
       try {
         if (await deliverRestockLink(sb, task, {
-          pushDevice: async (uid, title, text, data) => { const r = await pushToDevice(sb, uid, title, text, data); capped = r === "capped"; return r; },
+          // فيه speech ⇒ data-only زي لحظات الصوت: التطبيق هو اللي يعرضه ويتكلم.
+          pushDevice: async (uid, title, text, data) => { const r = await pushToDevice(sb, uid, title, text, data, !!data?.speech); capped = r === "capped"; return r; },
           pushTelegram: async (uid, title, text, taskId, links) =>
             capped ? "failed" : pushToTelegram(uid, title, text, fetch, taskId, false, undefined, undefined, undefined, undefined, undefined, links, undefined, undefined, true),
           env: (n) => Deno.env.get(n),
