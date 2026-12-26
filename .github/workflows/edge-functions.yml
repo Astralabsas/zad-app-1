@@ -590,6 +590,39 @@ jobs:
           E2E_DB=t_e2e_family_journey E2E_PORT=3903 E2E_REST=zad-e2e-rest-journey bash supabase/sql/e2e/run_family_journey_e2e.sh | tee /tmp/e2e-journey.log
           tail -n 1 /tmp/e2e-journey.log | grep -qx 'e2e: all checks passed'
 
+  # The family problem (31 checks): five people, app and Telegram, the real brain on the whole production schema built from
+  # the migrations. The model's answers are recorded, so this proves the wiring; scripts/qa/family_problem_live.py measures the
+  # real model after a deploy.
+  family-problem-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: pg
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: pg
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Family problem e2e
+        run: |
+          set -o pipefail
+          curl -fsSL --retry 3 https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz | tar -xJ -C "$RUNNER_TEMP"
+          export POSTGREST_BIN="$RUNNER_TEMP/postgrest"
+          bash supabase/sql/e2e/run_family_problem_e2e.sh | tee /tmp/e2e-problem.log
+          tail -n 1 /tmp/e2e-problem.log | grep -qx 'e2e: all checks passed'
+
   # النشر من الريبو، بعد ما الفحص يعدي — مش من على جهاز حد.
   #
   # الانحراف بين الريبو والمنشور مش احتمال نظري هنا، هو حصل فعلاً: في 2026-08-01 النسخة
@@ -602,7 +635,7 @@ jobs:
   # للإنتاج. الـ migrations بتتدفع في نفس الخطوة عشان السكيما والكود اللي بيعتمد عليها
   # ما يتفرقوش (زي zad_subscription_next_renewal اللي الفانكشن محتاجاها موجودة).
   deploy:
-    needs: [check, sql-tests]
+    needs: [check, sql-tests, family-problem-e2e]
     # `workflow_dispatch` مسموح كمان، مش `push` بس. من غيره التشغيل اليدوي من تبويب
     # Actions بيعمل الفحص ويتخطى النشر بصمت — وهو بالظبط الزرار اللي حد هيدوس عليه لما
     # يعوز ينشر من غير ما يستنى تعديل جديد.
