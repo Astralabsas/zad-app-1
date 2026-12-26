@@ -64,6 +64,7 @@ export type FamilyMemberRow = {
   family_id?: string | null;
   member_kind?: string | null;
   birth_year?: number | null;
+  child_mode?: boolean | null;
 };
 
 export type FamilyShareRow = {
@@ -601,7 +602,7 @@ async function loadFamilySignals(
   }
 
   const [membersRes, sharesRes, myHouseholdRes, careRes, choresRes] = await Promise.all([
-    sb.from("family_members").select("id,user_id,role,alias,member_kind,birth_year").eq("family_id", familyId).limit(30),
+    sb.from("family_members").select("id,user_id,role,alias,member_kind,birth_year,child_mode").eq("family_id", familyId).limit(30),
     sb.from("zad_family_shares").select("owner_id,scope,status").eq("viewer_id", uid).eq("family_id", familyId).eq("status", "granted").limit(50),
     sb.from("zad_household_members").select("linked_user_id,display_name,kind").eq("user_id", uid).is("archived_at", null).limit(30),
     sb.from("zad_relative_care").select("responsible_id").eq("owner_id", uid).eq("status", "accepted").limit(50),
@@ -651,7 +652,7 @@ async function loadFamilySignals(
     if (id === uid) return false;
     if (grantedAny.has(id)) return true;
     const m = members.find((x) => x.user_id === id);
-    return meIsGuardian && (m?.role === "child" || childUserIds.has(id));
+    return meIsGuardian && (m?.child_mode === true || m?.role === "child" || childUserIds.has(id));
   });
 
   const [famMedsRes, famApptsRes] = await Promise.all([

@@ -37,6 +37,7 @@ export interface MemberRow {
   user_id: string | null;
   role: string | null;
   alias: string | null;
+  child_mode?: boolean | null;
 }
 export interface ChoreRow {
   id: string;
@@ -100,7 +101,7 @@ export function assembleFamilyDigests(
   for (const m of withUser) {
     persons.set(m.user_id!, {
       id: m.user_id!,
-      minor: m.role === "child" || minorIds.has(m.user_id!),
+      minor: m.child_mode === true || m.role === "child" || minorIds.has(m.user_id!),
       guardian: m.role === "admin",
       familyId: m.family_id,
       alias: (m.alias ?? "").trim() || "حد من البيت",
@@ -204,7 +205,7 @@ export async function runFamilyDigest(
 ): Promise<FamilyDigestSummary> {
   const today = now.toISOString().slice(0, 10);
   const { data: mrows } = await allPages<MemberRow>((from, to) =>
-    sb.from("family_members").select("id,family_id,user_id,role,alias")
+    sb.from("family_members").select("id,family_id,user_id,role,alias,child_mode")
       .not("user_id", "is", null).not("family_id", "is", null).order("id").range(from, to)
   );
   // By family, so a family is never split between runs.

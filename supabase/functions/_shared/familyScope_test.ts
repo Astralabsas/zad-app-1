@@ -66,3 +66,24 @@ Deno.test("scope: grants needs an explicit share, can() alone (open adult pharma
   const open = await loadFamilyScope(fake(base), "mum");
   assertEquals([open.can("dad", "medicines"), open.grants("dad", "medicines")], [true, false]);
 });
+
+const flagged = {
+  ...base,
+  family_members: [...base.family_members.map((r) => ({ ...r, child_mode: r.role === "child" })), { ...m("son", "member", "ابن"), child_mode: true }],
+  zad_memory: [...base.zad_memory, { id: "4", user_id: "son", family_id: "f", note: "سر الابن" }],
+};
+
+Deno.test("scope: child mode makes a minor even when the role still says member", async () => {
+  const son = await loadFamilyScope(fake(flagged), "son");
+  assertEquals(await sharedFacts(fake(flagged), son), []);
+  assertEquals(son.can("dad", "memory"), false);
+  const mum = await loadFamilyScope(fake(flagged), "mum");
+  assertEquals([mum.can("son", "schedule"), mum.can("son", "memory")], [true, false]);
+  assertEquals((await loadFamilyScope(fake(flagged), "dad")).can("son", "schedule"), false);
+});
+
+Deno.test("scope: an unreadable member list (child mode unknown) shares nothing", async () => {
+  const sc = await loadFamilyScope(fake(flagged, ["family_members"]), "son", "f");
+  assertEquals([sc.degraded, sc.can("mum", "memory"), sc.can("dad", "spending")], [true, false, false]);
+  assertEquals(await sharedFacts(fake(flagged), sc), []);
+});
