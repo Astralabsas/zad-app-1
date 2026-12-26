@@ -22,7 +22,7 @@ const piece = (source: string, from: string, to = "\n}\n") => {
 };
 
 Deno.test("no Egyptian word is left in what the rules say to a Gulf customer", async () => {
-  const [answers, cards, staff, index, kin] = await Promise.all(["systemAnswers.ts", "dailyCards.ts", "staff.ts", "index.ts", "kinAsk.ts"].map(read));
+  const [answers, cards, staff, index, kin, matter] = await Promise.all(["systemAnswers.ts", "dailyCards.ts", "staff.ts", "index.ts", "kinAsk.ts", "homeMatter.ts"].map(read));
   const said = {
     answers: sentences(piece(answers, "export function leftAfter") + piece(answers, "export function answerAsk", "function restockAnswer")),
     cards: sentences(cards),
@@ -31,10 +31,15 @@ Deno.test("no Egyptian word is left in what the rules say to a Gulf customer", a
       ...sentences(piece(staff, "export function medicineCards") + piece(staff, "export function documentCard")),
     ],
     kin: sentences(piece(kin, "function question") + piece(kin, "async function carryOut")),
+    // The lines for the model stay Egyptian.
+    matter: sentences(
+      (piece(matter, "const WORDS", "const localDay") + matter.slice(matter.indexOf("export const openNote")))
+        .split("\n").filter((l) => !/plain|test\(|_ASKED|^ *(?:block|\?|: ") |لو رسالته|السيستم|الموضوع اتقفل|===|YES|NO =|COST|طالب|\(\?:/.test(l)).join("\n"),
+    ),
     quick: sentences(piece(index, "async function answerFastPath").split("\n").filter((l) => /reply|day =/.test(l)).join("\n")),
   };
   // A move of the code must not leave this test reading nothing.
-  assert(said.answers.length > 90 && said.cards.length > 15 && said.staff.length > 45 && said.quick.length > 8,
+  assert(said.answers.length > 90 && said.cards.length > 15 && said.staff.length > 45 && said.quick.length > 8 && said.matter.length > 25,
     JSON.stringify(Object.entries(said).map(([k, v]) => [k, v.length])));
   const missing = Object.values(said).flat().flatMap((s) => left(s).map((word) => `${word}  ←  ${s}`));
   assertEquals(missing, [], "add the word to WORDS in gulfWording.ts");

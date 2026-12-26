@@ -1,0 +1,228 @@
+// Made-up family: Karim and Hala, and their child.
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { inDialect } from "../_shared/gulfWording.ts";
+import { homeMatterTurn, isRepairVisit, keepPrivate, matterAnswer, matterQuestion, matterSaid, refreshMatters, repairMoney } from "./homeMatter.ts";
+
+const said = (m: string) => matterSaid(m).map((s) => `${s.thing?.key ?? "?"}:${s.state}${s.daysAgo ? `:${s.daysAgo}` : ""}`).join(" ");
+const FRIDGE = "التلاجة عطلت من ساعتين، وفيها دوا أمي ولحمة، والفني بيقول مش هييجي غير يوم الاتنين بين ١٢ و٣ العصر. ومعايا ٢٤٠٠ جنيه لحد ما أقبض يوم ١. نعمل إيه؟";
+
+Deno.test("what broke, leaked or was cut, and what came back", () => {
+  const cases: Array<[string, string]> = [
+    [FRIDGE, "fridge:broken"], ["التلاجة عطلت نعمل ايه؟", "fridge:broken"], ["تلاجتنا باظت امبارح", "fridge:broken:1"],
+    ["الثلاجة خربت", "fridge:broken"], ["عطلت التلاجة", "fridge:broken"], ["التلاجة مش بتبرد بقالها ٣ أيام", "fridge:broken:3"],
+    ["الغسالة مابتشتغلش", "washer:broken"], ["الغسالة بتسرب مية", "washer:leaking"], ["الفريزر وقف", "freezer:broken"],
+    ["البوتاجاز مش بيولع", "cooker:broken"], ["السخان بينقط", "heater:leaking"], ["المكيف خربان من يومين", "ac:broken:2"],
+    ["المكيف تعطل", "ac:broken"], ["تكييف الصالة عطلان", "ac:broken"], ["العربية عطلت مني في الطريق", "car:broken"],
+    ["العربية عطلت وهي عند الميكانيكي", "car:broken"], ["سيارتي ما تشتغل", "car:broken"], ["قفل الباب اتكسر", "door:broken"],
+    ["باب الشقة مش بيقفل", "door:broken"], ["الأسانسير عطلان", "lift:broken"], ["النور قطع", "power:cut"], ["قطع النور", "power:cut"],
+    ["الكهرباء مقطوعة", "power:cut"], ["المية مقطوعة من الصبح", "water:cut"], ["المويه مقطوعه", "water:cut"], ["النت فاصل", "net:cut"],
+    ["مفيش نت في البيت", "net:cut"], ["النت مش شغال", "net:cut"], ["ريحة غاز في المطبخ", "gas:leaking"], ["الغاز بيسرب", "gas:leaking"],
+    ["التلاجة اتصلحت", "fridge:fixed"], ["صلحنا التلاجة ودفعت ٥٠٠", "fridge:fixed"], ["الفني صلح التلاجة", "fridge:fixed"],
+    ["التكييف الفني صلحه", "ac:fixed"], ["تصلحت الثلاجة", "fridge:fixed"], ["النور رجع", "power:fixed"], ["المية جت", "water:fixed"],
+    ["رجع النت", "net:fixed"], ["الفني صلحها ودفعت ١٢٠٠ كاش والضمان ٣ شهور", "?:fixed"], ["اتصلحت الحمد لله", "?:fixed"],
+    ["التلاجة اتصلحت بس رجعت عطلت", "fridge:broken"], ["التلاجة كانت عطلانة واتصلحت", "fridge:fixed"],
+    ["التلاجة عطلت تاني بعد ما الفني صلحها", "fridge:broken"],
+  ];
+  for (const [m, want] of cases) assertEquals(said(m), want, m);
+});
+
+Deno.test("traps: negated, past, asked, conditional, somebody else's, or not the thing itself", () => {
+  for (
+    const m of [
+      "التلاجة ماعطلتش", "التلاجة مش عطلانة", "التلاجة عطلت؟", "هي التلاجة عطلانة؟", "التلاجة اتصلحت؟", "التلاجة اتصلحت بكام؟",
+      "لو التلاجة عطلت أعمل إيه؟", "التلاجة عطلت الشهر اللي فات", "التلاجة كانت عطلانة", "تلاجة أمي عطلت", "التلاجة عند أمي عطلت",
+      "النور قاطع عند الجيران", "أخويا عربيته عطلت", "المصعد عطلان في الشغل", "الأكل اللي في التلاجة خرب", "إيه اللي في التلاجة؟",
+      "قطعت النت عشان غالي", "وقف التكييف", "العربية وقفت قدام البيت", "النور اللي في الأوضة مش شغال", "نور تعبانة شوية",
+      "الفني هيصلحها بكرة", "الفني ماصلحهاش", "لسه ماتصلحتش", "الموبايل وقع والراجل صلحه", "اشتغلت النهارده كتير", "رجعت من الشغل",
+      "عايز أشتري تلاجة", "التلاجة فاضية", "هات مية", "خايف التلاجة تعطل",
+    ]
+  ) assertEquals(said(m), "", m);
+});
+
+Deno.test("asked for it to stay between us", () => {
+  for (const m of ["ماتقولش لحد", "التلاجة عطلت بس ده بيني وبينك", "خليها ليا", "ده سر", "لا تقول لأحد"]) assert(keepPrivate(m), m);
+  for (const m of ["التلاجة عطلت", "السرير اتكسر", "قول لهالة التلاجة عطلت"]) assert(!keepPrivate(m), m);
+});
+
+Deno.test("questions about a matter, and the ones that are not", () => {
+  const q = (m: string) => {
+    const a = matterQuestion(m);
+    return a && `${a.about}:${a.thing ?? "-"}`;
+  };
+  const cases: Array<[string, string | null]> = [
+    ["إيه أخبار موضوع التلاجة؟", "news:fridge"], ["أخبار التلاجة؟", "news:fridge"], ["التلاجة اتصلحت؟", "news:fridge"], ["اتصلحت؟", "news:-"],
+    ["الفني جاي امتى؟", "news:-"], ["الفني جه؟", "news:-"], ["فني التلاجة جاي امتى؟", "news:fridge"], ["متى يجي الفني؟", "news:-"],
+    ["وش صار على الثلاجة؟", null], ["النت رجع؟", "news:net"], ["النور رجع ولا لسه", "news:power"], ["مين هيستنى الفني؟", "who:-"],
+    ["ضمان التلاجة لحد إمتى؟", "guarantee:fridge"], ["الضمان لحد إمتى؟", "guarantee:-"],
+    ["إيه اللي في التلاجة؟", null], ["التلاجة فيها إيه؟", null], ["إيه أخبار الأكل اللي في التلاجة؟", null], ["عندي إيه في التلاجة؟", null],
+    ["صرفت كام على التلاجة؟", null], ["التلاجة اتصلحت", null], ["إيه الأخبار؟", null], ["أخبار ماما إيه؟", null],
+    ["هالة ومريم ردوا عليك؟ مين هيستنى الفني؟", null],
+  ];
+  for (const [m, want] of cases) assertEquals(q(m), want, m);
+});
+
+Deno.test("money: what the repair costs, what is there, and what is missing", () => {
+  assertEquals(repairMoney(["طب قارنلي", "الفني كلمني وقال الكباس محروق والتصليح ٣٨٠٠ جنيه، وأنا معايا ٢٤٠٠ بس لحد يوم ١. أعمل إيه؟"]), { cost: 3800, have: 2400, short: 1400 });
+  assertEquals(repairMoney(["التصليح هيكلف ٣ آلاف"]), { cost: 3000, have: null, short: null });
+  assertEquals(repairMoney(["التلاجة عطلت من ٣ أيام"]), { cost: null, have: null, short: null });
+});
+
+Deno.test("a repair visit by its title", () => {
+  for (const t of ["فني التلاجة", "الفني", "تصليح التكييف", "ميعاد السباك"]) assert(isRepairVisit(t), t);
+  for (const t of ["مقابلة شغل", "دكتور أسنان", "فنيلة"]) assert(!isRepairVisit(t), t);
+});
+
+// ── a small database ──
+type Row = Record<string, unknown>;
+const KARIM = "karim", HALA = "hala", KID = "kid", TZ = "Africa/Cairo", NOW = Date.parse("2026-12-26T15:00:00Z"), VISIT = "2026-12-28T10:00:00Z";
+function db(extra: Record<string, Row[]> = {}, family = true) {
+  const tables: Record<string, Row[]> = {
+    family_members: family
+      ? [[KARIM, "كريم", "admin"], [HALA, "هالة", "member"], [KID, "يوسف", "child"]].map(([user_id, alias, role]) => ({ user_id, alias, role, family_id: "f", is_home: true }))
+      : [],
+    zad_memory: [], zad_appointments: [], zad_agent_handoffs: [], zad_maintenance_items: [], zad_chat_turns: [], ...extra,
+  };
+  const from = (name: string) => {
+    let rows = tables[name] ?? [], patch: Row | null = null;
+    const q: Record<string, unknown> = {};
+    const where = (f: (r: Row) => boolean) => (rows = rows.filter(f), q);
+    Object.assign(q, {
+      select: () => q, order: () => q, limit: () => q,
+      eq: (k: string, v: unknown) => where((r) => r[k] === v), neq: (k: string, v: unknown) => where((r) => r[k] !== v),
+      is: (k: string, v: unknown) => where((r) => (r[k] ?? null) === v), not: (k: string) => where((r) => r[k] != null),
+      in: (k: string, v: unknown[]) => where((r) => v.includes(r[k])),
+      gt: (k: string, v: string) => where((r) => String(r[k]) > v), gte: (k: string, v: string) => where((r) => String(r[k]) >= v),
+      like: (k: string, v: string) => where((r) => String(r[k]).startsWith(v.replace("%", ""))),
+      or: (s: string) => where((r) => s.split(",").some((c) => String(r[c.split(".eq.")[0]]) === c.split(".eq.")[1])),
+      update: (p: Row) => (patch = p, q),
+      insert: (r: Row) => (r = { id: `n${(tables[name] ??= []).length + 1}`, superseded_by: null, ...r }, tables[name].push(r), rows = [r], q),
+      then: (ok: (v: unknown) => unknown) => (patch && rows.forEach((r) => Object.assign(r, patch)), ok({ data: rows, error: null })),
+    });
+    return q;
+  };
+  const rpc = (_: string, a: { p_memory: string; p_share: boolean }) => {
+    const row = tables.zad_memory.find((r) => r.id === a.p_memory)!;
+    row.family_id = a.p_share ? "f" : null;
+    return Promise.resolve({ data: { ok: true } });
+  };
+  // deno-lint-ignore no-explicit-any
+  return { tables, sb: { from, rpc } as any };
+}
+type Db = ReturnType<typeof db>;
+const say = async (d: Db, who: string, message: string, o: { asked?: string; morning?: string; reply?: string; tools?: string[]; at?: number; dialect?: "EG" | "SA" } = {}) => {
+  const t = await homeMatterTurn(d.sb, who, {
+    message, asked: o.asked ?? "", mayWrite: true, payDay: 1, tz: TZ, morning: o.morning ? { question: o.morning } : null,
+    dialect: () => Promise.resolve(o.dialect ?? "EG"), nowMs: o.at ?? NOW,
+  });
+  return t && { ...t, sent: t.reply ?? await t.finish(t.clean(o.reply ?? "تمام."), o.tools ?? []) };
+};
+const ask = (d: Db, who: string, m: string, at = NOW) => matterAnswer(d.sb, who, matterQuestion(m)!, m, TZ, at);
+
+Deno.test("from «عطلت» to «صلحها»: one note, and what the other adult is told on the way", async () => {
+  const d = db();
+  assertEquals(await ask(d, HALA, "إيه أخبار موضوع التلاجة؟"), null);
+  const first = await say(d, KARIM, FRIDGE, { reply: "سجلت إن التلاجة عطلانة. حط اللحمة عند حد قريب." });
+  assert(first!.sent.startsWith("حط اللحمة") && first!.sent.includes("وعرّفت البيت"), first!.sent);
+  assert(first!.fallback!.includes("التلاجة عطلانة"), "a turn without a model still answers");
+  assertEquals(d.tables.zad_memory.map((r) => [r.scope, r.note, r.family_id]), [["home_matter:fridge", "التلاجة عطلانة من 26 ديسمبر.", "f"]]);
+
+  d.tables.zad_appointments.push({ user_id: KARIM, title: "فني التلاجة", starts_at: VISIT, status: "upcoming" }, { user_id: HALA, title: "مقابلة شغل", starts_at: VISIT, status: "upcoming" });
+  await refreshMatters(d.sb, KARIM, TZ);
+  assertEquals((await say(d, KARIM, "التلاجة عطلانة"))!.sent, "تمام.", "said twice is one note and no second sentence");
+  assertEquals(d.tables.zad_memory.length, 1);
+  d.tables.zad_agent_handoffs.push(
+    { family_id: "f", handoff_kind: "agent_ask", status: "done", from_user_id: KARIM, to_user_id: HALA, created_at: "2026-12-26T16:00:00Z",
+      payload: { question: "تقدري تستني الفني يوم الاتنين؟", answer: "أقدر أستنى الفني بس من ١٢ ونص بعد الامتحان" } },
+  );
+
+  const news = await ask(d, HALA, "إيه أخبار موضوع التلاجة؟");
+  assert(news!.includes("لسه عطلانة") && news!.includes("28 ديسمبر الساعة 12:00") && news!.includes("اللي هيستناه: إنت"), news!);
+  assert(!/2400|٢٤٠٠|دوا|امتحان|مقابلة/.test(news!), news!);
+  assertEquals(await ask(d, KID, "أخبار التلاجة؟"), null);
+
+  const change = await say(d, KARIM, "الفني كلمني وقال الكباس محروق والتصليح ٣٨٠٠ جنيه، وأنا معايا ٢٤٠٠ بس لحد يوم ١. أعمل إيه؟");
+  for (const part of ["التصليح 3800 ومعاك 2400، يعني ناقص 1400", "القبض يوم 1، بعد 6 أيام، وميعاد الفني قبله بـ4 أيام", "رد هالة: «أقدر", "28 ديسمبر"]) {
+    assert(change!.block.includes(part), `${part}\n${change!.block}`);
+  }
+  // A free customer's history is four turns: at «قارنلي» the amounts come from the saved turns.
+  d.tables.zad_chat_turns.push({ user_id: KARIM, role: "user", created_at: "2026-12-26T14:59:00Z", text: "التصليح ٣٨٠٠ جنيه، وأنا معايا ٢٤٠٠ بس لحد يوم ١." });
+  assert((await say(d, KARIM, "طب أجيب تلاجة جديدة ولا أصلحها؟ قارنلي", {}))?.block.includes("ناقص 1400") ?? false);
+  const hers = await say(d, HALA, "نعمل إيه في موضوع التلاجة؟");
+  assert(!/3800|2400|1400|القبض يوم|«/.test(hers!.block), hers!.block);
+
+  const done = await say(d, KARIM, "الفني صلحها ودفعت ١٢٠٠ كاش والضمان ٣ شهور", { at: Date.parse("2026-12-28T12:00:00Z") });
+  assert(done!.sent.includes("قفلت موضوع التلاجة: اتصلحت، والضمان لحد 28 مارس 2027"), done!.sent);
+  const [note] = d.tables.zad_memory;
+  assertEquals([d.tables.zad_memory.length, note.note, note.family_id], [1, "التلاجة اتصلحت يوم 28 ديسمبر. الضمان لحد 28 مارس 2027.", "f"]);
+  assertEquals(String(note.valid_until).slice(0, 10), "2027-12-28");
+  assertEquals(await ask(d, HALA, "التلاجة اتصلحت؟", Date.parse("2026-12-29T12:00:00Z")), note.note);
+  assertEquals(await ask(d, HALA, "ضمان التلاجة لحد إمتى؟", Date.parse("2026-12-29T12:00:00Z")), note.note);
+});
+
+Deno.test("private when asked, taken back later, and for someone alone", async () => {
+  const d = db();
+  const secret = await say(d, KARIM, "العربية عطلت، ماتقولش لحد");
+  assert(secret!.sent.includes("بيني وبينك"), secret!.sent);
+  assertEquals([d.tables.zad_memory[0].family_id, await ask(d, HALA, "أخبار العربية؟")], [null, null]);
+  assert((await ask(d, KARIM, "أخبار العربية؟"))!.includes("عطلانة"));
+
+  const open = await say(d, KARIM, "التلاجة عطلت");
+  const back = await say(d, KARIM, "خليها ليا", { asked: open!.sent });
+  assert(back!.reply!.includes("التلاجة") && back!.reply!.includes("بيني وبينك"));
+  assertEquals(await ask(d, HALA, "أخبار التلاجة؟"), null);
+
+  const single = db({}, false);
+  const kept = await say(single, KARIM, "التلاجة عطلت");
+  assert(kept!.sent.endsWith("سجّلت إن التلاجة عطلانة."), kept!.sent);
+  assertEquals(single.tables.zad_memory[0].family_id, null);
+});
+
+Deno.test("each thing has its own note, and «صلحها» with two open closes neither", async () => {
+  const d = db();
+  await say(d, KARIM, "التلاجة عطلت");
+  await say(d, HALA, "الغسالة عطلت");
+  assertEquals(d.tables.zad_memory.length, 2);
+  await say(d, KARIM, "الفني صلحها");
+  assert(d.tables.zad_memory.every((r) => String(r.note).includes("عطلانة")));
+  await say(d, KARIM, "الغسالة اتصلحت"); // opened by Hala, closed by Karim
+  assert((await ask(d, HALA, "أخبار الغسالة؟"))!.includes("اتصلحت"));
+});
+
+Deno.test("another adult's «الفني» without a thing is not taken for the fridge's", async () => {
+  const d = db({ zad_appointments: [{ user_id: HALA, title: "الفني", starts_at: VISIT, status: "upcoming" }] });
+  await say(d, KARIM, "التلاجة عطلت");
+  assert((await ask(d, KARIM, "الفني جاي امتى؟"))!.includes("مفيش ميعاد"));
+});
+
+Deno.test("the morning question: yes closes, no keeps it open", async () => {
+  for (const [answer, word] of [["أيوه", "اتصلحت"], ["لا لسه مجاش", "عطلانة"], ["آه بس لسه مش شغالة", "عطلانة"]]) {
+    const d = db();
+    await say(d, KARIM, "التلاجة عطلت");
+    await say(d, KARIM, answer, { morning: "الفني جه؟ التلاجة اشتغلت؟" });
+    assert(String(d.tables.zad_memory[0].note).includes(word), answer);
+  }
+});
+
+Deno.test("the guarantee is answered from the maintenance item, also beside another question", async () => {
+  const d = db({ zad_maintenance_items: [{ user_id: KARIM, name: "تلاجة", warranty_expiry_date: "2027-03-26" }] });
+  assertEquals(await ask(d, KARIM, "الضمان لحد إمتى؟"), "ضمان التلاجة لحد 26 مارس 2027.");
+  assertEquals(await ask(d, KARIM, "ضمان الموبايل لحد إمتى؟"), null);
+  const both = await say(d, KARIM, "صرفت كام على التلاجة؟ والضمان لحد إمتى؟", {
+    reply: "صرفّت على صيانة التلاجة ١٢٠٠ جنيه. بالنسبة للضمان مفيش عندي معلومات عنه.",
+  });
+  assertEquals(both!.sent, "صرفّت على صيانة التلاجة ١٢٠٠ جنيه.\n\nضمان التلاجة لحد 26 مارس 2027.");
+});
+
+Deno.test("nothing is read or said when the talk is about something else", async () => {
+  // deno-lint-ignore no-explicit-any
+  const none = { from: () => { throw new Error("read"); } } as any;
+  assertEquals(await homeMatterTurn(none, KARIM, { message: "ضيف لبن للقايمة", asked: "", mayWrite: true, payDay: null, tz: TZ, dialect: () => Promise.resolve("EG") }), null);
+});
+
+Deno.test("Gulf customers read Gulf words", async () => {
+  const d = db();
+  const sent = (await say(d, KARIM, "الثلاجة خربت", { dialect: "SA" }))!.sent;
+  const news = inDialect((await ask(d, HALA, "أخبار الثلاجة؟"))!, "SA");
+  const closed = (await say(d, KARIM, "الثلاجة تصلحت", { dialect: "SA" }))!.sent;
+  assert(!/التلاجة|عطلانة|لسه|مفيش|ميعاد|اتصلحت|قولّي/.test(`${sent} ${news} ${closed}`), `${sent}\n${news}\n${closed}`);
+});
