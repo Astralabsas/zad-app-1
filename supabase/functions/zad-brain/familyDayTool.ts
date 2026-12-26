@@ -17,6 +17,7 @@ import {
   busySlots, dayLines, type DayNeeds, errandPart, headroom, type Home, loadDayNeeds, type Money, planErrand, planRides, type Ride, ridePart, saidBusy,
   saidLines,
 } from "./familyDayNeeds.ts";
+import { type Act, ownSteps, runOwnSteps } from "./familyDayMine.ts";
 import { isVirtual, withPeople } from "./familyDayPeople.ts";
 import { isMedical, minutes, readSaid, type Said, saidRows, unsaidNumbers } from "./familyDaySaid.ts";
 import { isExplicitApproval } from "./memberGoalWiring.ts";
@@ -84,7 +85,7 @@ function saidMember(name: string, userId: string, home: Home | null): { userId: 
 }
 
 export function memberParts(day: string, assignments: readonly TaskAssignment[], home: { sender: MeshMember; members: MeshMember[] },
-  refused: ReadonlySet<string> = new Set(), errands: ReadonlyArray<{ userId: string; line: string }> = [],
+  refused: ReadonlySet<string> = new Set(), errands: ReadonlyArray<{ userId: string; line: string }> = [], mine: readonly string[] = [],
 ) {
   const adults = new Map<string, MemberPart>(), minors: string[] = [];
   for (const a of assignments) {
@@ -108,7 +109,7 @@ export function memberParts(day: string, assignments: readonly TaskAssignment[],
   const parts = [...adults.values()].sort((x, y) => x.userId < y.userId ? -1 : 1);
   // مفتاح الخطة: يتغيّر لو أي جزء اتغيّر، فالموافقة بتاعة خطة معيّنة مش أي خطة.
   let h = 2166136261;
-  for (const c of `${day}|${parts.map((p) => `${p.userId}:${p.lines.join("/")}`).join("|")}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  for (const c of `${day}|${parts.map((p) => `${p.userId}:${p.lines.join("/")}`).join("|")}${mine.map((m) => `|me:${m}`).join("")}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   return { parts, minors, key: h.toString(36) };
 }
 
@@ -171,6 +172,7 @@ type DayBuilt = {
   family: string; home: Home | null; problem: FamilyOrProblem; assignments: TaskAssignment[]; collisions: Parameters<typeof familyDayText>[0];
   times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>;
   needs: DayNeeds; money: Money;
+  today: string; timeZone: string; costs: ReadonlyMap<string, number | null | undefined>;
   rides: Ride[]; car: string;
   /** What only the customer's words have: new appointments, a cost, taken time; and what a record had already. */
   said: { added: FamilyOrTask[]; costs: FamilyOrTask[]; met: FamilyOrTask[]; others: string[] };
@@ -400,7 +402,7 @@ async function buildDay(
   if (rides.length && !holder) unknown.push(said.carWith!);
   problem.tasks = problem.tasks.map((t) => rides.find((r) => r.task.id === t.id)?.task ?? t);
   if (home) needs.missing.push(...unknown.map((name) => `مين «${name}» في أفراد البيت`));
-  const rest = { family, home, problem, times, needs, money, nowMin, rides, car, said: fromWords };
+  const rest = { family, home, problem, times, needs, money, nowMin, today, timeZone, costs, rides, car, said: fromWords };
   if (problem.tasks.length === 0) {
     if (!needs.needs.length && !needs.missing.length) return familyDayText([], [], 0);
     return { ...rest, assignments: [], collisions: [] };
@@ -432,7 +434,7 @@ async function buildDay(
 }
 
 export async function execFamilyDay(
-  sb: SupabaseClient, userId: string, input: Record<string, unknown>, ctx?: RunContext, port: DayHandoffPort = supabaseDayPort(sb),
+  sb: SupabaseClient, userId: string, input: Record<string, unknown>, ctx?: RunContext, port: DayHandoffPort = supabaseDayPort(sb), act?: Act,
 ): Promise<string> {
   if (!familyMeshEnabled()) return "مرفوض: ترتيب يوم العيلة مش متاح دلوقتي.";
   const action = String(input?.action ?? "plan");
@@ -474,7 +476,16 @@ export async function execFamilyDay(
   });
   const goes = rides.flatMap((r) => r.who ? [{ userId: r.who.userId, line: ridePart(r) }] : []);
   if (errand?.who) goes.push({ userId: errand.who.userId, line: await errandPart(sb, built.family, { ...errand, who: errand.who }) });
-  const all = home ? memberParts(day, assignments, home, refused, goes) : { parts: [], minors: [], key: "" };
+  // No tools to act with, or a home that could not be read: the caller's part is only said, as before.
+  const mine = !act || !home ? [] : await ownSteps(sb, {
+    userId, familyId: built.family, day, today: built.today, nowMin: built.nowMin, timeZone: built.timeZone, costs: built.costs, assignments,
+    needs: built.needs.needs, waits: (name) => over.some((c) => c.name === name),
+    isOthers: (subject) => {
+      const m = uniqueMember(subject, home);
+      return !!m && !isVirtual(m.userId) && !isMinorMeshMember(m);
+    },
+  });
+  const all = home ? memberParts(day, assignments, home, refused, goes, mine.map((s) => s.line)) : { parts: [], minors: [], key: "" };
   const { minors, key } = all, parts = all.parts.filter((p) => !isVirtual(p.userId));
   // Who has no account is never sent anything: the caller is told what to tell them.
   const tell = all.parts.filter((p) => isVirtual(p.userId)).map((p) => `بلّغ ${p.alias} بنفسك (مش على زاد): ${p.lines.join("، ")}.`);
@@ -486,17 +497,22 @@ export async function execFamilyDay(
     const words = saidLines({ ...built.said, needs: built.needs.needs, money: built.money });
     const text = [familyDayText(collisions, assignments, problem.tasks.length, more.plan) + rule, ...free, ...notes, ...more.after, ...words, ...tell]
       .join("\n");
+    const own = mine.length ? `\nنصيب العميل لو وافق: ${mine.map((s) => s.line).join("، ")}.` : "";
+    const how = ` نادي plan_family_day بـaction=apply وplan_key=${key} وday=${day}${words.length ? " ونفس said بالحرف" : ""}.`;
+    if (parts.length === 0 && own) return `${text}${own}\n${tell.length ? "محدش منهم على زاد فمفيش حاجة تتبعت: العميل يبلّغهم بنفسه." : "مفيش حاجة تتبعت لحد."} لو العميل وافق يتنفّذ نصيبه:${how} ماتقولش إنه اتنفّذ قبل النداء.`;
     if (parts.length === 0) return tell.length ? `${text}\nمحدش منهم على زاد فمفيش حاجة تتبعت: ماتعرضش تبعت، العميل يبلّغهم بنفسه.` : text;
     const same = parts.filter((p) => unchanged(day, p, asked ?? [])), toAsk = parts.filter((p) => !same.includes(p));
     const kept = same.length ? `\nجزء ${same.map((p) => p.alias).join("، ")} زي ما هو ومتبعت قبل كده: مش هيتسأل تاني.` : "";
-    if (toAsk.length === 0) return text + kept;
-    return `${text}${kept}\nأجزاء الأفراد: ${toAsk.map((p) => `${p.alias}: ${p.lines.join("، ")}`).join(" | ")}.` +
-      ` لو العميل وافق يتبعت لكل فرد جزؤه: نادي plan_family_day بـaction=apply وplan_key=${key} وday=${day}${words.length ? " ونفس said بالحرف" : ""}. ماتقولش إنها اتبعتت قبل النداء.`;
+    if (toAsk.length === 0) return text + kept + (own && `${own} لو وافق:${how} ماتقولش إنه اتنفّذ قبل النداء.`);
+    return `${text}${kept}${own}\nأجزاء الأفراد: ${toAsk.map((p) => `${p.alias}: ${p.lines.join("، ")}`).join(" | ")}.` +
+      ` لو العميل وافق يتبعت لكل فرد جزؤه${own && " ويتنفّذ نصيبه هو"}:${how} ماتقولش إنها اتبعتت قبل النداء.`;
   }
-  if (parts.length === 0 && tell.length) return ["مفيش جزء يتبعت: مفيش حد من دول على زاد، فمااتبعتش حاجة. دي الرسالة اللي العميل يبلّغها بنفسه:", ...tell].join("\n");
-  if (parts.length === 0) return "مرفوض: مفيش جزء لفرد بالغ تاني من العيلة يتبعت له في الخطة دي.";
+  if (parts.length === 0 && tell.length && !mine.length) return ["مفيش جزء يتبعت: مفيش حد من دول على زاد، فمااتبعتش حاجة. دي الرسالة اللي العميل يبلّغها بنفسه:", ...tell].join("\n");
+  if (parts.length === 0 && !mine.length) return "مرفوض: مفيش جزء لفرد بالغ تاني من العيلة يتبعت له في الخطة دي.";
   if (String(input?.plan_key ?? "") !== key) return "مرفوض: الخطة اتغيّرت من وقت ما اتعرضت. اعرضها من جديد (action=plan) وخد موافقته عليها.";
 
+  const ownDone = act ? await runOwnSteps(mine, act) : [];
+  if (parts.length === 0) return [...ownDone, tell.length ? "مفيش حد من الباقيين على زاد، فمااتبعتش حاجة. دي الرسالة اللي العميل يبلّغها بنفسه:" : "مااتبعتش حاجة لحد.", ...tell].join("\n") + rule;
   const sent: string[] = [], already: string[] = [], failed: string[] = [];
   const nowIso = new Date().toISOString();
   for (const p of parts) {
@@ -517,7 +533,7 @@ export async function execFamilyDay(
     }
   }
   if (sent.length && ctx) ctx.mutationCount++;
-  const out = [`اتسجّل للتوصيل (لسه ماوصلش، بيوصل لوحده على وكيل كل فرد خلال دقايق): ${sent.join("، ") || "ولا حد"}.`];
+  const out = [...ownDone, `اتسجّل للتوصيل (لسه ماوصلش، بيوصل لوحده على وكيل كل فرد خلال دقايق): ${sent.join("، ") || "ولا حد"}.`];
   if (already.length) out.push(`كان متسجّل قبل كده بنفس الكلام ومااتبعتش تاني: ${already.join("، ")}.`);
   if (failed.length) out.push(`فشل التسجيل لـ: ${failed.join("، ")}. ماتقولش إنه اتبعت لهم.`);
   if (minors.length) out.push(`مااتبعتش لقاصر: ${minors.join("، ")}.`);

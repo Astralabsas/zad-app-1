@@ -1905,7 +1905,14 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "assign_driver_trip") return await assignDriverTrip(sb, userId, input, ctx, scope);
   if (name === "compare_travel") return execCompareTravel(input);
   if (name === "delegate_routine") return await execDelegateRoutine(sb, userId, input);
-  if (name === "plan_family_day") return await execFamilyDay(sb, userId, input, ctx);
+  if (name === "plan_family_day") {
+    return await execFamilyDay(sb, userId, input, ctx, undefined, async (tool, step) => {
+      // The hour comes from the plan the customer approved, so an hour inside «آه، والساعة ٥ …» must not replace it.
+      const own: RunContext = { ...ctx, said: undefined }, reply = await runTool(sb, userId, tool, step, snap, own, scope);
+      ctx.mutationCount = own.mutationCount;
+      return reply;
+    });
+  }
   if (name === "remind_member") {
     // «هات لبن ب 120 جنيه» والموديل كتب text «يجيب لبن» من غير المبلغ ⇒ ملحوظة الموافقة كانت بتضيع (فحص الإنتاج ٢١/١٢).
     const said = parseAmountEgp(ctx.said ?? "");
