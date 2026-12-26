@@ -243,6 +243,7 @@ class AgentTurn {
     this.specialist,
     this.appCommands = const <AgentAppCommand>[],
     this.lock,
+    this.backup = false,
   });
 
   /// Reads the `agent_turn` response.
@@ -252,6 +253,7 @@ class AgentTurn {
     proposals: _list(json['proposals'], AgentProposal.fromJson),
     memoryAvailable: _list(json['memory_available'], AgentMemory.fromJson),
     appCommands: _list(json['app_commands'], AgentAppCommand.fromJson),
+    backup: json['backup'] == true,
     lock:
         AgentLock.fromJson(json['entitlement']) ??
         (json['needs_ad_credit'] == true
@@ -267,6 +269,10 @@ class AgentTurn {
 
   /// What the agent said.
   final String reply;
+
+  /// The backup model wrote the reply, so it is shorter than usual. Absent
+  /// from an older server.
+  final bool backup;
 
   /// Why it could not answer, when its attempts ran out.
   final AgentLock? lock;

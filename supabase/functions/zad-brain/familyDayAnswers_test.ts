@@ -88,15 +88,18 @@ Deno.test("family day: parts are answered, the asker learns who, and a refusal r
   assertEquals(second.includes("يروحه ماما"), false);
   assertStringIncludes(second, "ماما رفض جزءه");
   assertStringIncludes(second, "مابيتنقلش");
-  assertStringIncludes(second, "جزء تيتا زي ما هو");
-  assertEquals(second.includes("plan_key="), false);
-  assertEquals(sent.length, 2);
+  // The practice is new to the gran: she is asked about it, and the one who refused is not.
+  await apply(second);
+  assertEquals(sent.slice(2).map((r) => r.to_user_id), [GRAN]);
+  assertStringIncludes(String((sent[2].payload as Row).message), "«تمرين الولد» مع يوسف");
+  assertStringIncludes(await plan(), "جزء تيتا زي ما هو");
+  assertEquals((await plan()).includes("plan_key="), false);
 
-  // The gran's own appointment moves: only she is asked again, the one who refused is not.
+  // The gran's own appointment moves: only she is asked again.
   tables.zad_appointments[3] = appt("a4", "زيارة الجيران", "17:00", "تيتا");
   const third = await plan();
   await apply(third);
-  assertEquals(sent.slice(2).map((r) => r.to_user_id), [GRAN]);
+  assertEquals(sent.slice(3).map((r) => r.to_user_id), [GRAN]);
 
   // The day has passed: no line.
   assertEquals((await familyHintLines(sb, DAD, new Map(), false, Date.parse("2026-12-31T06:00:00Z"))).plan_answers, undefined);

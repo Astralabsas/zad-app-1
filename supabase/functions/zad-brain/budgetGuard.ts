@@ -7,7 +7,7 @@ import {
   authorizeGoogleSpend,
   type BudgetGuardResult,
   type BudgetStore,
-  classifyFamilyCare,
+  checkRewardedAdGate,
   estimateLlmCostUsd,
   type FamilyCareContext,
   GOOGLE_BUCKET_CAPS_USD,
@@ -85,10 +85,17 @@ export function familyCareFromHistory(
 }
 
 /**
+ * How much of the month's chat money each kind of message may reach. The paid key is the main brain, so a free account gets it
+ * for the messages the app promises, with no ad first (an ad adds messages, not a better brain). What free accounts cannot
+ * reach stays for subscribers, a watched ad and family care, and the last tenth for sugar and insulin text, which may go to
+ * no other model. Past its share a message is answered by the backup model.
+ */
+const CHAT_SHARE = { free: 0.75, first: 0.9, noOtherModel: 1 } as const;
+
+/**
  * Guards any paid `google_llm_emergency` call in zad-brain:
- *   - Auto-detects Family Care exemption from turn history / invoked tools / explicit context.
- *   - Enforces Rewarded Ad gate for non-exempt free-tier users.
- *   - Atomically enforces $4.00 bucket cap AND $9.00 global cap.
+ *   - Auto-detects family care from turn history / invoked tools / explicit context.
+ *   - Atomically enforces the message's share of the $4.00 bucket cap (CHAT_SHARE) AND the $9.00 global cap.
  *   - Fails closed when context or store is missing or throws.
  */
 export async function guardEmergencyLlmCall(opts: {
@@ -110,17 +117,15 @@ export async function guardEmergencyLlmCall(opts: {
     familyCare,
   };
 
-  // Sanity check classification (pure, zero side effects)
-  classifyFamilyCare(familyCare);
-
+  const first = checkRewardedAdGate(adGate).allowed;
   const historyChars = opts.history.reduce((n, t) => n + (t.text?.length ?? 0), 0);
   const costUsd = opts.costUsd ?? estimateLlmCostUsd((opts.systemChars ?? 0) + historyChars, opts.maxTokens);
 
   const decision = await authorizeGoogleSpend(ctx?.store ?? null, {
     bucket: "google_llm_emergency",
     costUsd,
-    adGate,
-    bucketCapUsd: GOOGLE_BUCKET_CAPS_USD.google_llm_emergency * (opts.noOtherModel ? 1 : 0.9),
+    ...(first && { adGate }),
+    bucketCapUsd: GOOGLE_BUCKET_CAPS_USD.google_llm_emergency * CHAT_SHARE[opts.noOtherModel ? "noOtherModel" : first ? "first" : "free"],
   });
   ctx?.onDecision?.(decision);
   return decision;

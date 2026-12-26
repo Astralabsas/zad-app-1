@@ -1233,6 +1233,9 @@ class ZadL10nEn extends ZadL10n {
   String get chatSend => 'Send';
 
   @override
+  String get chatBackupReply => 'Short reply: Zad will be back at full focus soon';
+
+  @override
   String get voiceTooShort => 'That was a quick tap — press, start talking, then stop.';
 
   @override

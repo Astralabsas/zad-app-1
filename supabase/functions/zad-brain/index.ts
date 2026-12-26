@@ -101,6 +101,7 @@ import { asksToChange, claimsMoneyDone, customerText, newImmediateState, receipt
 import { CONFIRM_REQUIRED_TOOLS, MUTATING_TOOLS, unattendedRefusal, freshContext, latinDigits, occurredAtIso, looksLikeAnsweredQuestion, RunContext, validateTool , APPOINTMENT_KINDS , APPOINTMENT_RECURRENCES, APP_COMMAND_SCREENS, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
 import { householdPersonSummary } from "./householdPerson.ts";
 import { householdFact, householdFactRule } from "./householdFact.ts";
+import { isBackupModel, isBackupReply } from "./backupReply.ts";
 import { ANY_TOOL, callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
 import { relayFailureReply, relayMissed } from "./execFamilyRelay.ts";
 import { askAfterClaim, familyQuestionTurn, supabaseFamilyTurnPort } from "./familyQuestionTurn.ts";
@@ -3425,6 +3426,8 @@ async function handleAgentTurnInLane(
   // القبول بيقرا منها «دوّر قبل ما يرد؟» بدل ما يخمّن من الرد (٢٠٢٦-١٠-١١).
   const consulted: string[] = heldBackRead ? ["what_i_held_back"] : [];
   let modelText = "";
+  // Plan 3.2: the words of the backup model, if it is the one that wrote the latest reply text.
+  let backupWords = "";
   let anyToolAttempted = false;
 
   // أثر دائم لكل لفة محادثة، مش console.error بس. لوجز الفانكشن بتروح بعد فترة، والصف ده
@@ -3566,6 +3569,7 @@ async function handleAgentTurnInLane(
           proposals,
           tool_attempted: true,
           partial: true,
+          ...(isBackupReply(modelText, backupWords) ? { backup: true } : {}),
           rejections: ctx.rejections,
           observations: ctx.observations,
         }), { headers: CORS_HEADERS });
@@ -3625,7 +3629,10 @@ async function handleAgentTurnInLane(
         console.warn("[agent_turn] late widen failed:", (e as Error)?.message ?? e);
       }
     }
-    if (reply.text) modelText = reply.text;
+    if (reply.text) {
+      modelText = reply.text;
+      backupWords = isBackupModel(reply.model) ? reply.text : "";
+    }
     if (reply.toolCalls.length === 0) break;
     anyToolAttempted = true;
     history.push({ role: "assistant", text: reply.text || undefined, toolCalls: reply.toolCalls });
@@ -4010,7 +4017,10 @@ async function handleAgentTurnInLane(
       outputTokens += answer.usage.outTok;
       calls.model++;
       calls.answer++;
-      if (answer.text?.trim()) modelText = answer.text;
+      if (answer.text?.trim()) {
+        modelText = answer.text;
+        backupWords = isBackupModel(answer.model) ? answer.text : "";
+      }
     } catch (e) {
       console.warn("[agent_turn] answer after tools failed:", (e as Error)?.message ?? e);
     }
@@ -4259,6 +4269,7 @@ async function handleAgentTurnInLane(
   return new Response(JSON.stringify({
     ok: true,
     reply: sentReply,
+    ...(isBackupReply(sentReply, backupWords) ? { backup: true } : {}),
     // Stage times of the turn in ms (snapshot_ms, model_N_ms, tools_N_ms, total_ms): numbers only, no text of the
     // customer's. The streaming frame adds first_text_ms; the voice client adds its own stages to measure the wait.
     timings: turnClock.done(),

@@ -488,6 +488,14 @@ class _Bubble extends ConsumerWidget {
               ],
             ),
 
+          if (message.backup) ...<Widget>[
+            const SizedBox(height: ZadSpacing.xs),
+            Text(
+              context.l10n.chatBackupReply,
+              style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+            ),
+          ],
+
           if (message.specialist case final specialist?) ...<Widget>[
             const SizedBox(height: ZadSpacing.xs),
             Text(

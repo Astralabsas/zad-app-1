@@ -3,6 +3,7 @@
 // so module-level key pools reflect the exact free-first production topology.
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1";
 import {
+  type BudgetStore,
   familyCareFromHistory,
   GOOGLE_BUCKET_CAPS_USD,
   GOOGLE_HARD_SAFETY_CAP_USD,
@@ -143,23 +144,34 @@ Deno.test("free-first order: ALL 10 Gemini free keys THEN ALL 10 Groq keys are t
   }
 });
 
-Deno.test("Rewarded Ad gate blocks free user without ad on non-family-care turn; emergency paid key is NEVER called", async () => {
-  const store = memoryBudgetStore();
-  const s = stubPoolFetch();
+Deno.test("a free account with no ad gets the main brain up to its share of the month, and never a secret in an error", async () => {
+  const s = stubPoolFetch({ emergencyOkText: "رد العقل الأساسي" });
+  const free = { tier: "free", hasRewardedAdCredit: false };
+  const ask = (store: BudgetStore) =>
+    withBudgetGuard({ store, adGate: free }, () => callModel({ ...BASE, history: [{ role: "user", text: "احسب مصاريف القهوة" }] }));
   try {
-    const err = await assertRejects(() =>
-      withBudgetGuard(
-        { store, adGate: { tier: "free", hasRewardedAdCredit: false } },
-        () => callModel({ ...BASE, history: [{ role: "user", text: "احسب مصاريف القهوة" }] }),
-      )
-    );
-    assert(String(err).includes("rewarded_ad_required"), String(err));
+    assertEquals((await ask(memoryBudgetStore())).text, "رد العقل الأساسي");
+    const paidCalls = () => s.events.filter((e) => e.provider === "gemini_emergency").length;
+    assertEquals(paidCalls(), 1);
+
+    const cap = GOOGLE_BUCKET_CAPS_USD.google_llm_emergency, used = memoryBudgetStore({ google_llm_emergency: cap * 0.75 });
+    const err = await assertRejects(() => ask(used));
+    assert(String(err).includes("bucket_cap_exhausted"), String(err));
     assert(!String(err).includes("gpaid_emergency_secret_1"), "must never leak secret key in error");
-    assertEquals(s.events.filter((e) => e.provider === "gemini_emergency").length, 0);
-    assertEquals(store.snapshot().totalSpentUsd, 0);
+    assertEquals(paidCalls(), 1);
   } finally {
     s.restore();
   }
+});
+
+Deno.test("what free accounts cannot reach is still there for a subscriber, a watched ad and family care", async () => {
+  const cap = GOOGLE_BUCKET_CAPS_USD.google_llm_emergency;
+  const ask = (text: string, adGate: { tier: string; hasRewardedAdCredit?: boolean }) =>
+    guardEmergencyLlmCall({ history: [{ role: "user", text }], costUsd: 0.001, ctx: { store: memoryBudgetStore({ google_llm_emergency: cap * 0.8 }), adGate } });
+  assertEquals((await ask("احسب مصاريف القهوة", { tier: "free" })).reason, "bucket_cap_exhausted");
+  assertEquals((await ask("احسب مصاريف القهوة", { tier: "free", hasRewardedAdCredit: true })).allowed, true);
+  assertEquals((await ask("احسب مصاريف القهوة", { tier: "plus" })).allowed, true);
+  assertEquals((await ask("ميعاد جرعة دواء الضغط لبابا", { tier: "free" })).allowed, true);
 });
 
 Deno.test("Family Care exemption bypasses Rewarded Ad gate for medicines/doses/health/emergency turns", async () => {

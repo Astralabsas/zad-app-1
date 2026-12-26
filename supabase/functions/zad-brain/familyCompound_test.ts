@@ -1,8 +1,10 @@
-// The family exam: twelve days where people, time, the car, money, medicine and the home meet. One made-up family, one
+// The family exam: fourteen days where people, time, the car, money, medicine and the home meet. One made-up family, one
 // fake database, the real tool. Each test checks the answer a sensible relative would give, not how it is computed.
 import { assert, assertEquals, assertMatch, assertStringIncludes } from "jsr:@std/assert@1";
-import { appt, DOCTOR, doctor, errands, family, GRAN, type House, KID, MED, med, milk, MOM, NOT_FINE, outing } from "./familyDayFixture.ts";
+import { appt, day, DOCTOR, doctor, errands, family, GRAN, type House, KID, MED, med, milk, MOM, NOT_FINE, outing } from "./familyDayFixture.ts";
 import { intentToolHints } from "./specialists.ts";
+
+const SCHOOL = "اجتماع أولياء الأمور";
 
 Deno.test("1. doctor, medicine and an outing on 800 with six days to payday", async () => {
   const t = await family({ appts: [doctor(), outing], meds: [med()], bought: [[MED, 180]] }).plan();
@@ -123,6 +125,57 @@ Deno.test("11. a missing fact is named, and no number is made up for it", async 
   for (const t of [noPrice, noBudget, noCount]) {
     assert(!/\d/.test(t.split("\n").filter((l) => l.startsWith("ناقصني")).join("")), t);
   }
+});
+
+/** The father's trip in the only car, the son's school meeting inside it, the gran's doctor, the mother's medicine, and an outing. */
+const crowded: House = {
+  appts: [
+    appt("مشوار شغل", "09:30", { kind: "work" }), appt(SCHOOL, "10:00", { for_person: "يوسف" }),
+    doctor({ title: "دكتور القلب", starts_at: `${day}T13:00:00+02:00`, for_person: "تيتا", expected_cost: 500 }), outing,
+  ],
+  meds: [med({ for_person: "ماما" })], bought: [[MED, 320]], ride: 120, available: 1000,
+};
+const mine = { car_with: "أنا" };
+
+Deno.test("13. who goes, the hour, the car and the money are one decision, and it changes with what changed", async () => {
+  const f = family(crowded), t = await f.plan(mine);
+  // The mother has nothing at ten: the school's hour stays, and the medicine is on her way back.
+  assertMatch(t, new RegExp(`${SCHOOL}»[^\\n]*ماما[^\\n]*10:00 ص`));
+  assert(!new RegExp(`- «${SCHOOL}» يتنقل`).test(t), t);
+  assertMatch(errands(t)[0], /ماما/);
+  assertMatch(t, /1000[^\n]*940[^\n]*60/);
+  // The other way is said with what it changes: later, and without the ride.
+  assertMatch(t, new RegExp(`لو ماينفعش: «${SCHOOL}» ينتقل لـ11:00 ص، وأوفر بـ120`));
+
+  // Less money: the hour the car is back, and no ride is paid.
+  const poor = await family({ ...crowded, available: 700 }).plan(mine);
+  assertMatch(poor, new RegExp(`- «${SCHOOL}» يتنقل لـ11:00 ص`));
+  assertMatch(poor, new RegExp(`${SCHOOL}[^\\n]*11:00 ص عليك إنت بالعربية`));
+  assert(!/توصيلة/.test(poor), poor);
+  assertMatch(poor, /ناقص 120/);
+
+  // She says no: nobody counts on her, and an ill gran is not sent in her place.
+  await f.yes(t, mine);
+  assertMatch(f.toldTo(MOM), new RegExp(`«${SCHOOL}» مع يوسف الساعة 10:00 ص`));
+  assert(!/1000|940/.test(f.toldTo()), f.toldTo());
+  f.answer(MOM, "declined");
+  const again = await f.plan(mine);
+  assertMatch(again, new RegExp(`- «${SCHOOL}» يتنقل لـ11:00 ص`));
+  assert(!/ماما: /.test(again.split("\n").find((l) => l.startsWith("أجزاء الأفراد")) ?? ""), again);
+});
+
+Deno.test("14. the child's doctor at the hour of the caller's work: nobody's work is put off while another adult can go", async () => {
+  const at = { appts: [appt("اجتماع", "17:00", { kind: "work" }), doctor()] };
+  const t = await family(at).plan();
+  assertMatch(t, new RegExp(`«${DOCTOR}» ممكن يروحه ماما`));
+  assert(!/- «اجتماع» يتأجل/.test(t), t);
+  // The same when the caller only said they are busy then.
+  const said = { busy: [{ who: "أنا", from: "16:00", to: "20:00" }] }, busy = family({ appts: [doctor()] });
+  await busy.yes(await busy.plan(said, "أنا مشغول من 4 لـ 8"), said);
+  assertMatch(busy.toldTo(MOM), new RegExp(`«${DOCTOR}» مع يوسف الساعة 5:00 م`));
+  // A surprise for the child is told to nobody, so it is not given to anybody.
+  const party = await family({ appts: [appt("اجتماع", "17:00", { kind: "work" }), appt("مفاجأة عيد ميلاد", "17:00", { for_person: "يوسف" })] }).plan();
+  assert(!/أجزاء الأفراد: [^\n]*مفاجأة/.test(party), party);
 });
 
 Deno.test("12. a message that mixes areas reaches the plan, an ordinary one does not", () => {
