@@ -124,6 +124,7 @@ import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive, recordMeasurement } from "./twinForecast.ts";
 import { declinedNow, dropRepeatSearchOffer, loadOffered, offeredIn, rememberDeclined, rememberShown, shownInFinalReply } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
+import { priceContext } from "./noGuess.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { challengeDayIndex, suggestChallengeCap } from "../_shared/savingsChallenge.ts";
 import { type SavingsAgreement, savingsAgreementFrom } from "../_shared/savingsAgreement.ts";
@@ -3162,6 +3163,21 @@ async function handleAgentTurnInLane(
   ctx.heard = history.filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")).join("\n").slice(-3000);
   ctx.said = String(message ?? "");
   ctx.asked = priorAssistantText(history);
+  // plan 3.4: a compare / repair-or-buy question gets its price looked up now, not left to the model.
+  const pricesEarly = priceContext({
+    message: said.message,
+    earlier: history.slice(0, -1).filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")),
+    keep: (work) => afterResponse("price lookup", work),
+    lookup: async (item) => {
+      const { data } = await sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle();
+      const me = data as { country?: string | null; currency?: string | null } | null;
+      const found = await webPrice(sb, {
+        item, country: me?.country ?? snap?.country ?? null, currency: me?.currency ?? null,
+        search: (payload) => callCoreIntel("estimate_price", payload, userId),
+      });
+      return found ? webPriceReply(found, item) : null;
+    },
+  });
   // البوت بيلزق السؤال بنفسه؛ التطبيق بيتلزق له هنا، في اللي الموديل بيقراه بس (المحفوظ كلام العميل).
   const openQ = await openQEarly;
   const answerTool = openQ ? questionTool(openQ, snap) : null;
@@ -3297,6 +3313,7 @@ async function handleAgentTurnInLane(
       : "",
     // «هشتري موبايل بـ٢٠ ألف»: الحساب بالكود (persona.ts) — الاعتراض برقم مايتسابش لحساب الموديل.
     purchase: purchaseCheckBlock(message, snap?.available, snap?.currency),
+    prices: await pricesEarly,
     chat: buildChatSystemPrompt(chatSnap, body.voice_mode === true, ruleToolsFor(scopedTools, intentToolHints(said.message, priorAssistantText(history)), onDemandPrompt(), said.message), snapScope),
   };
   // بند ٥٠: القاعدة في البرومبت لما الكلام عن السكر أو الأنسولين (والفلتر تحت بيطبّقها في الكود).
@@ -3321,7 +3338,7 @@ async function handleAgentTurnInLane(
     scopedTools, intentToolHints(said.message, priorAssistantText(history)), [], 0, mentionsLifeFact(said.message),
   )).length;
   // لو جيميناي كله وقع ووصلنا لـ Groq: برومبت مختصر بنفس اللهجة (الفجوة ١٣).
-  const groqSystem = groqSystemFor(chatSnap, chatSnap.dialect_hint_text) + promptParts.purchase;
+  const groqSystem = groqSystemFor(chatSnap, chatSnap.dialect_hint_text) + promptParts.purchase + promptParts.prices;
 
   const executed: Array<{ tool: string; ok: boolean; summary: string; undo_id?: string }> = [];
   let lastRemember: string | null = null;

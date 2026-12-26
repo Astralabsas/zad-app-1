@@ -4,7 +4,7 @@
 export interface LocalNow { date: string; time: string; utc_offset: string }
 export interface SaidTime { iso: string; relative: boolean }
 
-const plain = (text: string): string =>
+export const plain = (text: string): string =>
   String(text ?? "")
     .replace(/[\u064B-\u065F\u0670]/g, "")
     .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))

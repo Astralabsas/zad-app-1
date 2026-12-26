@@ -1,7 +1,11 @@
 const NUMBER_RE = /[0-9٠-٩۰-۹]+(?:[٬,][0-9٠-٩۰-۹]+)*(?:[٫.][0-9٠-٩۰-۹]+)?/gu;
 const DEFAULT_FREE = [0, 1, 2, 3, 7, 14, 24, 30, 100];
 
-function normalizeDigits(value: string): string {
+/** Currency words and signs, as they appear after digits are normalised. */
+export const CURRENCY =
+  "(?:جنيهات|جنيها|جنيه|ج\\.م|ريالات|ريال|ر\\.س|ر\\.ق|دراهم|درهم|دنانير|دينار|دولارات|دولار|يورو|ليرة|ليره|EGP|SAR|AED|USD|KWD|QAR|OMR|BHD|JOD|TRY|EUR|GBP|SR|LE|TL|pounds?|riyals?|dirhams?|dinars?|dollars?|[$£€₺])";
+
+export function normalizeDigits(value: string): string {
   return value
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0));
