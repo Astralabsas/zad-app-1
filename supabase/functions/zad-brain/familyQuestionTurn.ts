@@ -48,7 +48,7 @@ const SAY = {
   everyone: "أهل البيت",
   whole: "العيلة كلها",
   kids: "ولادك",
-  askYourself: "الأحسن تسأل بنفسك.",
+  askYourself: "الأحسن السؤال يكون منك.",
   nameOne: "قولّي أسأل مين.",
   recorded: (who: string, facts: string) => `المتسجل عند ${who} في اليومين الجايين: ${facts}.`,
 };
@@ -167,7 +167,7 @@ export function supabaseFamilyTurnPort(sb: SupabaseClient, userId: string, relay
     relay, who: supabaseRelayPort(sb), asks: supabaseAgentAskPort(sb),
     async withoutAccount() {
       const { data } = await sb.from("zad_household_members").select("display_name,relation").eq("user_id", userId)
-        .is("archived_at", null).is("linked_user_id", null).neq("kind", "self").limit(60);
+        .is("archived_at", null).is("linked_user_id", null).is("family_member_id", null).neq("kind", "self").limit(60);
       return ((data ?? []) as Array<{ display_name: string | null; relation: string | null }>)
         .flatMap((r) => r.display_name ? [{ name: r.display_name, relation: r.relation }] : []);
     },

@@ -884,7 +884,7 @@ const ASKED_THEM = new RegExp(`(?:^|\\s)و?(?:(?:هسال|سالت)${TO_THEM}|ه
 const ASKS_NAME = "(?:^|\\s)و?(?:هسال|سالت|هكلم|كلمت|هبلغ|بلغت|ه?بعتت? ل|هقول ل)\\s?";
 const IF_THEY_WANT = /(?:^|\s)(?:لو|تحب|تحبي|ممكن|اقدر|قولي|قوللي)(?=\s|$)/;
 /** [names] = أسماء أفراد البيت. الضمير لوحده بيتحسب، والجملة المشروطة لأ. */
-function claimsAsking(reply: string, names: readonly string[]): boolean {
+export function claimsAsking(reply: string, names: readonly string[]): boolean {
   const people = names.map((n) => normalize(n).trim()).filter((n) => n.length > 1).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const named = people.length ? new RegExp(`${ASKS_NAME}(?:${people.join("|")})(?=$|[\\s،.!])`) : null;
   return (affirmed(reply).match(/[^.!؟?\n]+[.!؟?\n]?/g) ?? [])

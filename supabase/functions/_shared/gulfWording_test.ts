@@ -22,7 +22,7 @@ const piece = (source: string, from: string, to = "\n}\n") => {
 };
 
 Deno.test("no Egyptian word is left in what the rules say to a Gulf customer", async () => {
-  const [answers, cards, staff, index, kin] = await Promise.all(["systemAnswers.ts", "dailyCards.ts", "staff.ts", "index.ts", "kinAsk.ts"].map(read));
+  const [answers, cards, staff, index, kin, family, familyTurn] = await Promise.all(["systemAnswers.ts", "dailyCards.ts", "staff.ts", "index.ts", "kinAsk.ts", "familyQuestion.ts", "familyQuestionTurn.ts"].map(read));
   const said = {
     answers: sentences(piece(answers, "export function leftAfter") + piece(answers, "export function answerAsk", "function restockAnswer")),
     cards: sentences(cards),
@@ -31,6 +31,7 @@ Deno.test("no Egyptian word is left in what the rules say to a Gulf customer", a
       ...sentences(piece(staff, "export function medicineCards") + piece(staff, "export function documentCard")),
     ],
     kin: sentences(piece(kin, "function question") + piece(kin, "async function carryOut")),
+    family: sentences(piece(familyTurn, "const SAY = {", "\n};\n") + piece(family, "export function repliesText") + piece(family, "export const offerToAsk", "\n")),
     quick: sentences(piece(index, "async function answerFastPath").split("\n").filter((l) => /reply|day =/.test(l)).join("\n")),
   };
   // A move of the code must not leave this test reading nothing.

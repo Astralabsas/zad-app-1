@@ -102,7 +102,8 @@ import { CONFIRM_REQUIRED_TOOLS, MUTATING_TOOLS, unattendedRefusal, freshContext
 import { householdPersonSummary } from "./householdPerson.ts";
 import { householdFact, householdFactRule } from "./householdFact.ts";
 import { ANY_TOOL, callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
-import { relayFailureReply } from "./execFamilyRelay.ts";
+import { relayFailureReply, relayMissed } from "./execFamilyRelay.ts";
+import { askAfterClaim, familyQuestionTurn, supabaseFamilyTurnPort } from "./familyQuestionTurn.ts";
 import { answerKin, supabaseKinPort } from "./kinAsk.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
@@ -194,7 +195,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { asksForId, asksRename, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
+import { asksForId, asksRename, claimsAsking, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -373,7 +374,7 @@ import { execFamilyDay } from "./familyDayTool.ts";
 import { execMessageCoparent, supabaseCoParentPort } from "./execCoParent.ts";
 import { deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, execRemindMember, expireStaleErrands, supabaseAlarmAnswerPort, supabaseRequestAnswerPort, supabaseDeliveryPort, supabaseErrandExpiryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { applyMemoryFix, fillAskId, openAskTools, waitsOnMe, yesToSomethingElse } from "./memoryFixWire.ts";
-import { execAnswerMemberAgent, execAskMemberAgent, supabaseAgentAskPort } from "./execAgentAsk.ts";
+import { type AskRow, execAnswerMemberAgent, execAskMemberAgent, supabaseAgentAskPort } from "./execAgentAsk.ts";
 import { buildAffiliateBasket } from "./affiliateBasket.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
 import { handleStoreArrival } from "./storeArrival.ts";
@@ -1933,7 +1934,7 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
     return reply;
   }
   if (name === "answer_member_agent") {
-    const reply = await execAnswerMemberAgent(userId, input, supabaseAgentAskPort(sb));
+    const reply = await execAnswerMemberAgent(userId, input, supabaseAgentAskPort(sb), Date.now(), ctx.said);
     if (/^(done|declined):/.test(reply)) ctx.mutationCount++;
     return reply;
   }
@@ -2367,7 +2368,7 @@ async function answerFastPath(
       const reply = relayFailureReply(result);
       return reply ? { reply, proposals: [] } : null;
     }
-    const missed = /\*\*مااتبعتتش\*\* لـ(.+?) — /.exec(result)?.[1].replace(/ \([^)]*\)/g, "");
+    const missed = relayMissed(result);
     return {
       reply: `وصّلت الرسالة لـ${intent.to}: «${intent.text}»` + (missed ? `. بس مااتبعتتش لـ${missed}.` : ""),
       proposals: [],
@@ -2646,9 +2647,14 @@ async function handleAgentTurn(
     return new Response(JSON.stringify({ ok: true, reply: relayed, executed: [], proposals: [], tool_attempted: false }), { headers: CORS_HEADERS });
   }
   // الباقة من zad_entitlements، مش من الطلب: هي اللي بتحدد الحارة والحارس (freeLane.ts) وحارس ميزانية جوجل (budgetGuard.ts).
-  const { data: entRow } = await sb.from("zad_entitlements")
-    .select("tier,tier_expires_at,ad_attempts_left,ad_voice_left,brain_session_expires_at,media_pass_expires_at")
-    .eq("user_id", userId).maybeSingle();
+  // جنبها: أسئلة العيلة اللي مستنية رد من الشخص ده (familyQuestionTurn.ts)، قراية واحدة.
+  const [{ data: entRow }, familyRows] = await Promise.all([
+    sb.from("zad_entitlements")
+      .select("tier,tier_expires_at,ad_attempts_left,ad_voice_left,brain_session_expires_at,media_pass_expires_at")
+      .eq("user_id", userId).maybeSingle(),
+    supabaseAgentAskPort(sb).freeRows("to_user_id", userId, Date.now()).catch(() => [] as AskRow[]),
+  ]);
+  const openQuestions = familyRows.filter((r) => r.status === "delivered");
   const paid = !!(entRow && entRow.tier && entRow.tier !== "free" &&
     (!entRow.tier_expires_at || new Date(entRow.tier_expires_at).getTime() > Date.now()));
   const turnBudgetCtx = {
@@ -2685,7 +2691,7 @@ async function handleAgentTurn(
         }
       }
       // قرار المالك ٢/١١: لما المدفوع متحط، الحساب ده على المجاني (حارة internal)؛ من غيره زي الخلفية.
-      return await withChargeSettlement(sb, userId, charge, () => inLane("internal", () => withBudgetGuard(turnBudgetCtx, () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge)))));
+      return await withChargeSettlement(sb, userId, charge, () => inLane("internal", () => withBudgetGuard(turnBudgetCtx, () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge, openQuestions)))));
     }
     let lane: Lane = "paid";
     if (!paid) {
@@ -2698,7 +2704,7 @@ async function handleAgentTurn(
         }), { headers: CORS_HEADERS });
       }
     }
-    return await withChargeSettlement(sb, userId, charge, () => inLane(lane, () => withBudgetGuard(turnBudgetCtx, () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge)))));
+    return await withChargeSettlement(sb, userId, charge, () => inLane(lane, () => withBudgetGuard(turnBudgetCtx, () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge, openQuestions)))));
   } finally {
     if (!gateErr) {
       const { error } = await sb.rpc("zad_turn_end", { p_user: userId });
@@ -2789,9 +2795,15 @@ export async function loadAskFacts(
   return { facts: { ...facts, restock, recipes }, snapshot };
 }
 
+/** أدوات بتوصّل حاجة لحد تاني فعلاً، فـ«هبلغ هالة» بعدها مش ادعاء. */
+const REACHES_FAMILY = new Set([
+  "relay_to_partner", "assign_driver_trip", "ask_member_agent", "answer_member_agent", "answer_member_request", "answer_member_alarm",
+  "remind_member", "message_coparent", "plan_family_day", "family_council", "cover_for_away", "delegate_routine",
+]);
+
 async function handleAgentTurnInLane(
   sb: SupabaseClient, userId: string, body: any, isPaidSubscriber: boolean, onText?: StreamSink,
-  charge: ChatCharge = {},
+  charge: ChatCharge = {}, openQuestions: readonly AskRow[] = [],
 ): Promise<Response> {
   const message: string = String(body.message ?? "").trim();
   const hasReceiptBundleInput = oneCardEnabled((k) => Deno.env.get(k)) &&
@@ -2873,6 +2885,29 @@ async function handleAgentTurnInLane(
     return new Response(JSON.stringify({
       ok: true, reply: kin.reply, executed: visibleReceipts(kin.executed), proposals: [], tool_attempted: kin.executed.length > 0,
       rejections: [], observations: [], fast_path: "kin_ask",
+    }), { headers: CORS_HEADERS });
+  }
+  // سؤال لفرد من البيت، أو رد عليه، أو «ردوا عليك؟»، أو «هالة فاضية؟» (familyQuestionTurn.ts): قبل المسار السريع والسقف والموديل.
+  const familyPort = supabaseFamilyTurnPort(sb, userId, (to, text) =>
+    runTool(sb, userId, "relay_to_partner", { to, text }, {}, freshContext(userId), { source: declaredSource, runId: null }));
+  const familyOn = familyMeshEnabled() && !jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr";
+  const family = !familyOn ? null : await familyQuestionTurn(userId, {
+    said: said.message,
+    last: String(((Array.isArray(body.history) ? body.history : []) as SharedTurn[]).findLast((t) => t?.role === "assistant")?.text ?? ""),
+    quoted: /=== الرسالة اللي العميل بيرد عليها ===\n(.+)\n/.exec(message)?.[1] ?? null,
+    open: openQuestions,
+  }, familyPort).catch((e) => (console.error("family question failed:", (e as Error)?.message), null));
+  if (family) {
+    const dialect = await customerDialect(sb, userId, said.message);
+    try {
+      await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+    } catch (e) {
+      console.error("zad_agent_usage_record (family question) failed:", (e as Error)?.message ?? "failed");
+    }
+    countSystemAnswer(sb, userId, `family:${family.kind}`);
+    return new Response(JSON.stringify({
+      ok: true, reply: inDialect(family.reply, dialect, family.names), executed: visibleReceipts(family.executed), proposals: [],
+      tool_attempted: family.executed.length > 0, rejections: [], observations: [], fast_path: `family:${family.kind}`,
     }), { headers: CORS_HEADERS });
   }
   const fast = jokeTurn ? null : parseFastPath(said.message);
@@ -3967,10 +4002,23 @@ async function handleAgentTurnInLane(
     unbackedLimitClaim(message, reply, priorAssistantText(history))) {
     reply = LIMIT_NOT_CHANGED_REPLY;
   }
-  // «بعت لموني» ومفيش رسالة اتبعتت (إنتاج ١٥/١٢ ٢٣:٠٤).
-  if (!executed.some((e) => e.tool === "relay_to_partner" || e.tool === "assign_driver_trip") &&
-    executed.length === 0 && proposals.length === 0 && unbackedRelayClaim(said.message, reply, priorAssistantText(history))) {
-    reply = relayProblem ?? RELAY_NOT_SENT_REPLY;
+  // «بعت لموني» ومفيش رسالة اتبعتت (إنتاج ١٥/١٢ ٢٣:٠٤)، و«هسأل هالة ومريم» ومحدش اتسأل (٢٦/١٢): السؤال بيتبعت دلوقتي لو كلام
+  // العميل فيه الأسماء، غير كده بنقول إنه مااتبعتش. كتابة تانية في نفس اللفة (ميعاد مثلاً) مابتثبتش إن حد اتسأل.
+  const homeNames = [
+    ...(snap?.family?.members ?? []).filter((m) => m.user_id !== userId).map((m) => m.alias),
+    ...((snap?.household_members ?? []) as Array<{ kind?: string; name?: string }>).filter((h) => h.kind !== "self").map((h) => h.name ?? ""),
+  ].filter(Boolean);
+  // «سألت هالة ولسه ماردتش» صح لو فيه سؤال فعلاً في اللقطة.
+  const sentBefore = snap?.family as { asks_waiting?: string[]; asks_answered?: string[] } | null | undefined;
+  const claimed = sentBefore?.asks_waiting || sentBefore?.asks_answered ? reply.replace(/(?<!\p{L})و?سألت\p{L}*/gu, "") : reply;
+  if (!executed.some((e) => REACHES_FAMILY.has(e.tool)) && proposals.length === 0 &&
+    (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames))) {
+    const asked = familyOn && !relayProblem
+      ? await askAfterClaim(userId, said.message, familyPort).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
+      : null;
+    const done = executed.length > 0 ? `${brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary))}\n` : "";
+    reply = done + (asked ? inDialect(asked.reply, await customerDialect(sb, userId, said.message), asked.names) : relayProblem ?? RELAY_NOT_SENT_REPLY);
+    if (asked) executed.push(...asked.executed);
   }
   // المشوار بمبلغ والموديل قال «بعتله» من غير ما يقول إن الصرف مستني موافقة (فحص الإنتاج ٢١/١٢).
   if (moneyWait && !/موافق/.test(reply)) reply = `${reply.trim()} ${moneyWait}`;
