@@ -457,6 +457,7 @@ class ChatController extends Notifier<ChatView> {
       proposals: turn.proposals,
       memoryAvailable: turn.memoryAvailable,
       specialist: turn.specialist,
+      backup: turn.backup,
       // The daily-cap lock offers an ad, so it is not offered where ads are
       // not allowed (kids, a plan without ads): the written reply stands alone.
       lock: (turn.lock?.isDailyCap ?? false) && !ref.read(adsAllowedProvider)

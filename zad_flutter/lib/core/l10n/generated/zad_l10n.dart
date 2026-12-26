@@ -2198,6 +2198,12 @@ abstract class ZadL10n {
   /// **'ابعت'**
   String get chatSend;
 
+  /// No description provided for @chatBackupReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد مختصر: بكرة الصبح زاد يرجع بكامل تركيزه'**
+  String get chatBackupReply;
+
   /// No description provided for @voiceTooShort.
   ///
   /// In ar, this message translates to:

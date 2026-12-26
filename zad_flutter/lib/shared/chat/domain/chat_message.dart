@@ -34,6 +34,7 @@ class ChatMessage {
     this.memoryAvailable = const <AgentMemory>[],
     this.specialist,
     this.lock,
+    this.backup = false,
   });
 
   /// Reads a message back out of the cache.
@@ -55,6 +56,7 @@ class ChatMessage {
     memoryAvailable: _list(json['memory_available'], AgentMemory.fromJson),
     specialist: json['specialist'] as String?,
     lock: AgentLock.fromJson(json['lock']),
+    backup: json['backup'] == true,
   );
 
   /// The message's own id, decided on the device.
@@ -87,6 +89,10 @@ class ChatMessage {
   /// The way out when this reply says the attempts ran out.
   final AgentLock? lock;
 
+  /// Whether the backup model wrote [text]; shown under the bubble, never part
+  /// of it.
+  final bool backup;
+
   /// Whether this is an assistant message still filling in.
   bool get isStreaming => !isUser && status == ChatStatus.sending;
 
@@ -99,6 +105,7 @@ class ChatMessage {
     List<AgentMemory>? memoryAvailable,
     String? specialist,
     AgentLock? lock,
+    bool? backup,
     bool clearProposals = false,
   }) => ChatMessage(
     id: id,
@@ -113,6 +120,7 @@ class ChatMessage {
     memoryAvailable: memoryAvailable ?? this.memoryAvailable,
     specialist: specialist ?? this.specialist,
     lock: lock ?? this.lock,
+    backup: backup ?? this.backup,
   );
 
   /// Writes the message into the cache.
@@ -131,6 +139,7 @@ class ChatMessage {
     'memory_available': memoryAvailable.map((m) => m.toJson()).toList(),
     'specialist': specialist,
     if (lock != null) 'lock': lock!.toJson(),
+    if (backup) 'backup': true,
   };
 
   static List<T> _list<T>(Object? raw, T? Function(Object?) read) =>

@@ -1222,6 +1222,9 @@ class ZadL10nAr extends ZadL10n {
   String get chatSend => 'ابعت';
 
   @override
+  String get chatBackupReply => 'رد مختصر: بكرة الصبح زاد يرجع بكامل تركيزه';
+
+  @override
   String get voiceTooShort => 'مسكت الزرار بسرعة — دوس وابدأ اتكلم، وبعدين قف.';
 
   @override
@@ -21557,6 +21560,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chatSend => 'أرسل';
+
+  @override
+  String get chatBackupReply => 'رد مختصر: بكرة الصبح يرجع زاد بكامل تركيزه';
 
   @override
   String get voiceTooShort => 'ضغطت الزر بسرعة — اضغط وابدأ تكلّم، وبعدين وقّف.';
