@@ -535,9 +535,14 @@ export const forcedHints = (message: string, hinted: readonly string[]): string[
 // «بكرة الساعة ٨ الصباح أذكرك تروح المدرسة 👌» من غير أداة (التشغيل الحي ٢٠٢٦-١٠-٢٦ ١٢:٢٠). «تحب أفكرك الساعة كام؟» سؤال، مش وعد.
 const REMINDER_DONE_CLAIM = /(?<!(تحب|تبي|تبغي|ودك|عايز|عاوز|حابب|اقدر|ممكن)\s)(اذكرك|افكرك|بذكرك|بفكرك|فكرتك|ذكرتك)|سجلت|سجلته|سجلتها|اتسجل|ظبطت|ظبطته|ضبطت|ضبطته|باسجل|بسجل التذكير|خليته يفكرك|خليته هيفكرك|هفكرك|هصحيك|هنبهك|حطيته|ضفته|ضفتلك|هيرن|المنبه (اتظبط|متظبط|مظبوط)/;
 
+const APPOINTMENT_SAVED_CLAIM = /(^|\s)و?(حطيت|حجزت|سجلت|ضفت) ?(لك|لكي)? (ال)?(ميعاد|موعد)/;
+
 /** طلب تذكير واضح + رد بيقول إنه اتعمل، من غير أي أداة ⇒ الرد كذب ولازم يتصحح. */
 export function unbackedReminderClaim(message: string, reply: string, priorReply = ""): boolean {
-  return intentToolHints(message, priorReply).includes("add_appointment") && REMINDER_DONE_CLAIM.test(normalize(reply));
+  // An appointment named as saved is a claim whatever the message was.
+  if (APPOINTMENT_SAVED_CLAIM.test(affirmed(reply))) return true;
+  return intentToolHints(message, priorReply).includes("add_appointment") &&
+    (REMINDER_DONE_CLAIM.test(normalize(reply)) || /حجزت ?لك/.test(affirmed(reply)));
 }
 
 // «مرنش»: الحقيقة بدل وعد جديد بجرس.
