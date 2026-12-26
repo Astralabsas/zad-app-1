@@ -166,7 +166,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
                 BehaviorCard(rows: all, currency: currency),
                 _ReportCard(
                   transactions: all,
-                  budget: budget?.openingBalance ?? 0,
+                  budget: budget?.cycleMoney ?? 0,
                   income: budget?.income ?? 0,
                   expense: budget?.spent ?? 0,
                   categories: categoryList.take(5).toList(),

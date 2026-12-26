@@ -207,10 +207,10 @@ class _CycleExpenses extends ConsumerWidget {
         .rows
         .where((t) => t.kind == TxnKind.expense)
         .toList();
-    // One «spent» number for the whole app: the server's, the one the balance
-    // is computed from (since the balance anchor when one is set). Summing the
-    // listed rows here gave a second, different figure (E25_WIRING_AUDIT).
-    final spent = ref.watch(budgetControllerProvider).snapshot?.spent ?? 0;
+    // «Counted in the balance»: the server's own sum since the balance was set.
+    // Summing the listed rows gave another figure (E25_WIRING_AUDIT).
+    final snapshot = ref.watch(budgetControllerProvider).snapshot;
+    final spent = snapshot?.spentFromBalance ?? snapshot?.spent ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[

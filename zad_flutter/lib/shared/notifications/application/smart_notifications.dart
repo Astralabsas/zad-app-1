@@ -108,13 +108,11 @@ Future<int> generateSmartNotifications(
   // 1. The budget at 85%, on the server's own cycle and balance. Adding up
   // the calendar month here said «454%» to an account the server had at 0%.
   final budget = ref.read(budgetControllerProvider).snapshot;
-  final remaining = budget?.remaining;
   if (budget != null &&
-      remaining != null &&
       budget.coversNow(ref.read(nowProvider)())) {
     final alert = budgetAlert(
       spent: budget.spent,
-      limit: budget.spent + remaining,
+      limit: budget.cycleMoney,
       enabled: ref
           .read(alertPrefsProvider)
           .isEnabledUnlessOff(AlertPrefs.budgetOverrun),

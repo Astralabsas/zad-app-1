@@ -303,3 +303,21 @@ Deno.test("rates, recipes, brands of one product and what a spend leaves", () =>
   assertEquals(leftAfter(moneySnap({ ...state, available: null })), null);
   assertStringIncludes(answerAsk({ kind: "money_left" }, { snap: moneySnap(state) })!, "المتاح معاك 3,150 جنيه.");
 });
+
+Deno.test("spent this cycle is one figure in every answer, whatever day the balance was set on", () => {
+  // 5,000 set 38 days ago, pay day eight days ago, 1,000 spent since.
+  const state = {
+    currency: "EGP", country: "EG", available: -1000, remaining: -1000, committed: 0, spent: 6000, by_category: { البقالة: 6000 }, committed_items: [],
+    cycle_spent: 1000, cycle_income: 0, cycle_by_category: { البقالة: 1000 }, cycle_start: "2030-01-05", cycle_end: "2030-02-05", days_left: 23, timezone: "UTC",
+  };
+  const spend = (day: string, amount: number): AskSpendRow => ({ amount, category: "البقالة", created_at: `${day}T12:00:00Z` });
+  const snap = { ...moneySnap(state), now_local: { date: "2030-01-13", hour: 12 } } as AskFacts["snap"];
+  const facts: AskFacts = { snap, window: cycleWindow([spend("2029-12-20", 5000), spend("2030-01-10", 1000)], "UTC", "2030-01-05", "2030-01-13") };
+  for (const kind of ["spent", "top_category", "analyze"] as const) {
+    const said = answerAsk({ kind }, facts)!;
+    assertStringIncludes(said, "1,000 جنيه", kind);
+    assert(!said.includes("6,000"), said);
+  }
+  // A server without the new fields still answers.
+  assertEquals(moneySnap({ ...state, cycle_spent: undefined }).spent, 6000);
+});

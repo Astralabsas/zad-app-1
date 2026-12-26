@@ -55,6 +55,7 @@ class BudgetSnapshot {
     required this.threat,
     required this.unverifiedCount,
     required this.computedAt,
+    this.spentFromBalance,
     this.available,
     this.remaining,
     this.openingBalance,
@@ -68,8 +69,10 @@ class BudgetSnapshot {
     userId: json['user_id'] as String? ?? '',
     currency: json['currency'] as String? ?? '',
     timeZone: json['timezone'] as String? ?? 'UTC',
-    spent: _num(json['spent']) ?? 0,
-    income: _num(json['income']) ?? 0,
+    // `spent` and `income` on the wire count from the day the balance was set.
+    spent: _num(json['cycle_spent']) ?? _num(json['spent']) ?? 0,
+    income: _num(json['cycle_income']) ?? _num(json['income']) ?? 0,
+    spentFromBalance: _num(json['spent']),
     committed: _num(json['committed']) ?? 0,
     daysLeft: (json['days_left'] as num?)?.toInt() ?? 0,
     cycleLengthDays: (json['cycle_length_days'] as num?)?.toInt() ?? 0,
@@ -96,8 +99,11 @@ class BudgetSnapshot {
   /// The IANA zone the server counted the cycle in.
   final String timeZone;
 
-  /// Spent this cycle, or since the balance anchor when one is set.
+  /// Spent since pay day. Every «spent this cycle» on screen is this one.
   final double spent;
+
+  /// Spent since the balance was set: what [remaining] was worked out from.
+  final double? spentFromBalance;
 
   /// Received this cycle.
   final double income;
@@ -154,6 +160,12 @@ class BudgetSnapshot {
   /// [remaining] only if the server gave one without an `available`.
   double? get spendable => available ?? remaining;
 
+  /// The money this cycle had: what is left plus what the cycle spent.
+  ///
+  /// [openingBalance] can be older or newer than the cycle, so [spent] must not
+  /// be weighed against it.
+  double? get cycleMoney => remaining == null ? null : remaining! + spent;
+
   /// Whether this reading still describes the cycle that [at] falls in.
   ///
   /// A cached snapshot outlives its cycle. Payday arrives, the figures reset on
@@ -195,7 +207,8 @@ class BudgetSnapshot {
     'user_id': userId,
     'currency': currency,
     'timezone': timeZone,
-    'spent': spent,
+    'spent': spentFromBalance ?? spent,
+    'cycle_spent': spent,
     'income': income,
     'committed': committed,
     'days_left': daysLeft,
