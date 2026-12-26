@@ -3938,7 +3938,7 @@ async function handleAgentTurnInLane(
     calls.model++;
     calls.retries++;
     return again.text;
-  }, writesArabic(message) ? NO_PRICE_REPLY.ar : NO_PRICE_REPLY.en);
+  }, writesArabic(message) ? NO_PRICE_REPLY.ar : msgDialect === "TR" ? NO_PRICE_REPLY.tr : NO_PRICE_REPLY.en);
   if (money.reply === NO_PRICE_REPLY.ar) money.reply = inDialect(money.reply, await customerDialect(sb, userId, message));
   if (money.unknown.length) console.warn("[agent_turn] amounts from nowhere:", money.unknown.length);
   let reply = money.reply;
