@@ -589,38 +589,36 @@ void main() {
   });
 
   group('removing a row', () {
-    test(
-      'through the door: update and delete are intents, not table writes',
-      () async {
-        final viaDoor = InventoryRepository(
-          cache: pantryBox,
-          remote: pantryRemote,
-          outbox: () => outbox,
-          newId: () => 'door${ids++}',
-          signedInUserId: () => 'user-1',
-          clock: () => now,
-          viaDoor: true,
-        );
-        pantryRemote.rows = <Map<String, dynamic>>[serverRow('remote-1')];
-        await viaDoor.refresh();
-        final item = viaDoor.cached().single;
+    test('through the door: update and delete are intents, not table writes',
+        () async {
+      final viaDoor = InventoryRepository(
+        cache: pantryBox,
+        remote: pantryRemote,
+        outbox: () => outbox,
+        newId: () => 'door${ids++}',
+        signedInUserId: () => 'user-1',
+        clock: () => now,
+        viaDoor: true,
+      );
+      pantryRemote.rows = <Map<String, dynamic>>[serverRow('remote-1')];
+      await viaDoor.refresh();
+      final item = viaDoor.cached().single;
 
-        await viaDoor.update(item.copyWith(itemName: 'اسم جديد'));
-        await viaDoor.remove('remote-1');
-        await outbox.flush();
+      await viaDoor.update(item.copyWith(itemName: 'اسم جديد'));
+      await viaDoor.remove('remote-1');
+      await outbox.flush();
 
-        expect(
-          pantryRemote.intents.map((i) => i['kind']),
-          contains('inventory.deleted'),
-        );
-        expect(pantryRemote.removed, isEmpty);
-        final del = pantryRemote.intents.firstWhere(
-          (i) => i['kind'] == 'inventory.deleted',
-        );
-        expect(del['payload'], <String, dynamic>{'item_id': 'remote-1'});
-        expect(del['client_event_id'], startsWith('door'));
-      },
-    );
+      expect(
+        pantryRemote.intents.map((i) => i['kind']),
+        contains('inventory.deleted'),
+      );
+      expect(pantryRemote.removed, isEmpty);
+      final del = pantryRemote.intents.firstWhere(
+        (i) => i['kind'] == 'inventory.deleted',
+      );
+      expect(del['payload'], <String, dynamic>{'item_id': 'remote-1'});
+      expect(del['client_event_id'], startsWith('door'));
+    });
 
     test('queues the delete so it cannot come back', () async {
       pantryRemote.rows = <Map<String, dynamic>>[serverRow('remote-1')];
@@ -1108,12 +1106,11 @@ void main() {
 
     test('only what the server days call missing goes on the list', () async {
       pantryRemote.rows = <Map<String, dynamic>>[
-        for (final (id, name, quantity, threshold)
-            in <(String, String, int, int)>[
-              ('sugar', 'سكر', 6, 7),
-              ('milk', 'لبن', 6, 2),
-              ('salt', 'ملح', 1, 2),
-            ])
+        for (final (id, name, quantity, threshold) in <(String, String, int, int)>[
+          ('sugar', 'سكر', 6, 7),
+          ('milk', 'لبن', 6, 2),
+          ('salt', 'ملح', 1, 2),
+        ])
           <String, dynamic>{
             ...serverRow(id, name: name, quantity: quantity),
             'low_stock_threshold': threshold,
@@ -1140,10 +1137,10 @@ void main() {
 
       await container.read(pantryControllerProvider.notifier).refresh();
 
-      expect(shopping.cached().map((l) => l.itemName).toSet(), <String>{
-        'لبن',
-        'ملح',
-      });
+      expect(
+        shopping.cached().map((l) => l.itemName).toSet(),
+        <String>{'لبن', 'ملح'},
+      );
     });
   });
 }
