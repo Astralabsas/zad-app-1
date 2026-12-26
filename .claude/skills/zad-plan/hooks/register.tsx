@@ -15,6 +15,7 @@ const REPO = 'Astralabsas/zad-app-1'
 const NOW = 'بنعمل إيه دلوقتي'
 // Shown open under it, in this order; the rest waits for a press.
 const TOLD = ['وبعده على طول', 'زاد بقى نظام واحد؟', 'مستني منك']
+const MERGE = 'خطة الدمج النهائية'
 const LINKS = [
   '[صور الشكل الجديد](https://claude.ai/artifact/ABxpgvDMmZkW6ysMJahjeh)',
   '[خريطة الربط](https://claude.ai/artifact/CaTS58HrPCT6oAmPCbEYVJ)',
@@ -152,7 +153,8 @@ export const register: Register = on => {
     const rest = parts.filter(
       part => part.rows.length === 0 && !told.includes(part),
     )
-    const open = await read($, tab)
+    // The merge plan is open until another part is pressed.
+    const open = (await read($, tab)) || MERGE
     const toggle = (title: string) => () =>
       update($, tab, () => (open === title ? '-' : title))
     const steps = phases.flatMap(part => part.rows)
