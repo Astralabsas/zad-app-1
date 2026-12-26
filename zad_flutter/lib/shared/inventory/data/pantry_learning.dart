@@ -24,6 +24,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/core/data/sync/sync_failure.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/inventory/data/inventory_repository.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 
@@ -37,6 +38,7 @@ class PantryLearningRow {
     required this.daysLeft,
     required this.stagnant,
     required this.ask,
+    this.confidence,
   });
 
   /// Reads a row of `zad_pantry_learning`.
@@ -46,6 +48,7 @@ class PantryLearningRow {
     daysLeft: (json['days_left'] as num?)?.toDouble(),
     stagnant: json['stagnant'] == true,
     ask: json['ask'] == true,
+    confidence: json['confidence'] as String?,
   );
 
   /// The `zad_inventory` id.
@@ -63,6 +66,9 @@ class PantryLearningRow {
   /// Ask «هل خلص؟» about it now.
   final bool ask;
 
+  /// `known`, `approximate`, `opened`, or `prior` (a general guess).
+  final String? confidence;
+
   /// The row as cached.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'item_id': itemId,
@@ -70,6 +76,7 @@ class PantryLearningRow {
     'days_left': daysLeft,
     'stagnant': stagnant,
     'ask': ask,
+    'confidence': confidence,
   };
 }
 
@@ -134,9 +141,11 @@ class PantryLearning extends AsyncNotifier<List<PantryLearningRow>> {
 
   Box<String> get _box => ref.read(localStoreProvider).device;
 
-  List<PantryLearningRow> _cached() {
+  List<PantryLearningRow> _cached() => _read(_box);
+
+  static List<PantryLearningRow> _read(Box<String> box) {
     try {
-      final raw = _box.get(_cacheKey);
+      final raw = box.get(_cacheKey);
       if (raw == null) return const <PantryLearningRow>[];
       return <PantryLearningRow>[
         for (final r in jsonDecode(raw) as List<dynamic>)
@@ -150,7 +159,7 @@ class PantryLearning extends AsyncNotifier<List<PantryLearningRow>> {
   @override
   Future<List<PantryLearningRow>> build() async {
     // Read again when the pantry moves: a − or a purchase changes the rate.
-    ref.watch(pantryControllerProvider.select((v) => v.items));
+    final items = ref.watch(pantryControllerProvider.select((v) => v.items));
     final cached = _cached();
     try {
       final rows = await ref.read(pantryLearningRemoteProvider).fetch();
@@ -161,6 +170,8 @@ class PantryLearning extends AsyncNotifier<List<PantryLearningRow>> {
         ),
       );
       _loggedConstraintFallback = false;
+      // Shortages are worked out again with these days.
+      if (ref.mounted) ref.read(pantryDaysProvider.notifier).take(rows, items);
       return _withoutAnswered(rows);
     } on PostgrestException catch (e) {
       // Server RPC `zad_pantry_learning` can raise 23502 when a due forecast
@@ -194,6 +205,7 @@ class PantryLearning extends AsyncNotifier<List<PantryLearningRow>> {
             daysLeft: r.daysLeft,
             stagnant: r.stagnant,
             ask: false,
+            confidence: r.confidence,
           )
         else
           r,
@@ -245,6 +257,72 @@ final pantryLearningProvider =
     AsyncNotifierProvider<PantryLearning, List<PantryLearningRow>>(
       PantryLearning.new,
     );
+
+/// The server's runout days per item id, each with the count it was worked out
+/// for: after a − or a purchase it no longer speaks for that row.
+typedef ServerDays = Map<String, ({double days, double quantity})>;
+
+/// [ServerDays] for the shortage rules; null until a reading was ever had.
+/// Apart from [pantryLearningProvider] because that one watches the pantry, and
+/// the pantry cannot read it back.
+class PantryDays extends Notifier<ServerDays?> {
+  @override
+  ServerDays? build() {
+    try {
+      final box = ref.read(localStoreProvider).device;
+      if (!box.containsKey(PantryLearning._cacheKey)) return null;
+      return _days(
+        PantryLearning._read(box),
+        ref.read(inventoryRepositoryProvider).cached(),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Keeps [rows], read for [items].
+  void take(List<PantryLearningRow> rows, List<InventoryItem> items) {
+    final next = _days(rows, items);
+    if (!mapEquals(state, next)) state = next;
+  }
+
+  /// Reads once, for a phone that has no reading yet; offline leaves null.
+  Future<void> load(List<InventoryItem> items) async {
+    try {
+      final rows = await ref
+          .read(pantryLearningRemoteProvider)
+          .fetch()
+          .timeout(const Duration(seconds: 5));
+      if (ref.mounted) take(rows, items);
+    } on Object catch (e) {
+      debugPrint('pantry days not read: $e');
+    }
+  }
+
+  static ServerDays _days(
+    List<PantryLearningRow> rows,
+    List<InventoryItem> items,
+  ) {
+    final quantities = <String, double>{
+      for (final i in items) i.id: i.quantity,
+    };
+    return <String, ({double days, double quantity})>{
+      for (final r in rows)
+        // A general guess is not this home's rate.
+        if (r.confidence != 'prior')
+          if ((r.daysLeft, quantities[r.itemId]) case (
+            final days?,
+            final quantity?,
+          ))
+            r.itemId: (days: days, quantity: quantity),
+    };
+  }
+}
+
+/// The days the shortage rules read.
+final pantryDaysProvider = NotifierProvider<PantryDays, ServerDays?>(
+  PantryDays.new,
+);
 
 /// The reading as it stands, empty until the first one arrives.
 class PantryLearningView {
