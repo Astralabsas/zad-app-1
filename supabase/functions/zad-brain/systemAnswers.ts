@@ -81,12 +81,20 @@ export const BUDGET_ASKS: ReadonlySet<AskKind> = new Set<AskKind>([
 /** Money is never read out to a child account. */
 export const MONEY_ASKS: ReadonlySet<AskKind> = new Set<AskKind>([...BUDGET_ASKS, "subscriptions", "debts", "restock"]);
 
+/** Spent and received since pay day. `state.spent` counts from the day the balance was set, which only the balance is built on. */
+export function cycleSpend(state: Record<string, unknown>) {
+  return {
+    spent: state.cycle_spent ?? state.spent, income: state.cycle_income ?? state.income,
+    byCategory: (state.cycle_by_category ?? state.by_category) as Record<string, number> | undefined,
+  };
+}
+
 /** The money fields of the snapshot, straight from their one authority. */
 export function moneySnap(state: Record<string, unknown>, startDay: number | null = null) {
   const timezone = String(state.timezone ?? "UTC");
   return {
     currency: state.currency, country: state.country, available: state.available, remaining: state.remaining, committed: state.committed,
-    spent: state.spent, dailyAllowanceLeft: state.daily_allowance_left, byCategory: state.by_category, obligations: state.committed_items,
+    ...cycleSpend(state), dailyAllowanceLeft: state.daily_allowance_left, obligations: state.committed_items,
     cycle: { start_day: startDay, cycle_start: String(state.cycle_start), cycle_end: String(state.cycle_end), days_left: Number(state.days_left ?? 0), timezone },
     now_local: localNowContext(timezone), data_errors: [] as Array<{ source: string }>,
   };
@@ -601,7 +609,7 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
       const lines = [`صرفت ${money(spent)} من أول الدورة دي.`];
       const [top, next] = topOf(snap.byCategory, 2);
       if (top) lines.push(`أكتر حاجة: ${top[0]} ${money(top[1])}${next ? `، وبعدها ${next[0]} ${money(next[1])}` : ""}.`);
-      // «spent» counts from the day the customer set the balance; the comparison counts the cycle. Said only when they agree.
+      // The comparison adds up the listed spends; said only when they reach the same figure.
       const w = facts.window;
       const versus = w && Math.abs(w.now.total - spent) < 1 ? versusLastCycle(spent, w.before.total, money) : null;
       if (versus) lines.push(versus);

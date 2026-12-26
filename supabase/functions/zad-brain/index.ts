@@ -148,7 +148,7 @@ import { appointmentMove, chooseCategory, clockReminderAt, type FastIntent, oneE
 import { CURRENCY_WORD } from "../_shared/arabicText.ts";
 import { recordUsage } from "../_shared/usageLedger.ts";
 import {
-  addDays, answerAsk, type Ask, type AskFacts, type AskSpendRow, BUDGET_ASKS, COMPARED_ASKS, cycleWindow, foldSpend, leftAfter, LEDGER_ASKS,
+  addDays, answerAsk, type Ask, type AskFacts, type AskSpendRow, BUDGET_ASKS, COMPARED_ASKS, cycleSpend, cycleWindow, foldSpend, leftAfter, LEDGER_ASKS,
   MONEY_ASKS, moneySnap, parseAsk, periodRange, sameDaysBefore, TALK_ASKS,
 } from "./systemAnswers.ts";
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
@@ -1131,8 +1131,8 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
   // `0 - spent` that told a budget-less user they were over budget.
   const budgetState = (budgetRes.data ?? {}) as Record<string, any>;
   const budget: number | null = budgetState.monthly_limit ?? null;
-  const spent: number = budgetState.spent ?? 0;
-  const income: number = budgetState.income ?? 0;
+  const cycleSums = cycleSpend(budgetState);
+  const spent = Number(cycleSums.spent ?? 0), income = Number(cycleSums.income ?? 0);
   const remaining: number | null = budgetState.remaining ?? null;
   const dailyAllowanceLeft: number | null = budgetState.daily_allowance_left ?? null;
   const velocity: number | null = budgetState.velocity ?? null;
@@ -1143,7 +1143,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
   // Dates, not Date objects: the boundaries are calendar days in the customer's timezone,
   // and turning them back into UTC instants here would reintroduce the off-by-a-day the
   // RPC exists to remove. `cycleTx` is only used for anomaly history and category-free
-  // slices below; the authoritative per-category split is budgetState.by_category.
+  // slices below; the authoritative per-category split is cycleSpend().
   const cycleStart: string = budgetState.cycle_start ?? new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
   const cycleEnd: string = budgetState.cycle_end ?? new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString().slice(0, 10);
   const cycleLengthDays: number = budgetState.cycle_length_days ?? 30;
@@ -1153,7 +1153,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
     const d = String(t.created_at).slice(0, 10);
     return d >= cycleStart && d < cycleEnd;
   });
-  const byCategory: Record<string, number> = budgetState.by_category ?? {};
+  const byCategory = cycleSums.byCategory ?? {};
 
   // لسه محتاج يتكتشف؟ بس لو مفيش cycle_start_day متسجل أصلاً — لو موجود بالفعل مفيش داعي
   // نقترح تاني (حتى لو معاملات الدخل الحديثة بتقترح يوم مختلف شوية، ده حساسية عادية

@@ -160,6 +160,28 @@ void main() {
     jsonEncode(BudgetSnapshot.fromJson(state).toJson()),
   );
 
+  test('spent is the figure of the cycle, and the balance keeps its '
+      'own sum', () {
+    // 5,000 set 38 days ago; 1,000 of the 6,000 went out since pay day.
+    final wire = BudgetSnapshot.fromJson(<String, dynamic>{
+      ..._state(spent: 6000, remaining: 4000, available: 4000),
+      'income': 5000,
+      'cycle_spent': 1000,
+      'cycle_income': 700,
+    });
+    for (final s in <BudgetSnapshot>[
+      wire,
+      BudgetSnapshot.fromJson(wire.toJson()),
+    ]) {
+      expect(s.spent, 1000);
+      expect(s.income, 700);
+      expect(s.spentFromBalance, 6000);
+      expect(s.cycleMoney, 5000, reason: 'what is left plus what went out');
+      expect(s.spendable, 4000, reason: 'available does not move');
+    }
+    expect(BudgetSnapshot.fromJson(_state()).spent, 3179.5);
+  });
+
   group('instant open', () {
     test('the first read is already the cached figures, with no await', () {
       // This is the whole claim of the screen: the first frame has a number in
