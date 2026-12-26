@@ -4,6 +4,7 @@
 // Same bar as fastPath.ts: a wrong match is worse than a miss. Every pattern is anchored to the whole
 // message, and a missing fact gives null (the model takes it), never a guess and never a zero.
 
+import type { MatterAsk } from "./homeMatter.ts";
 import { CURRENCY_WORD, dayName, daysText, type Money, moneyIn } from "../_shared/arabicText.ts";
 import { countryCode } from "../_shared/dialect.ts";
 import { COUNTRY_NAMES_SAID, countryName, countryOf, STORE_NAMES, storeKeyOf } from "../_shared/storeCountry.ts";
@@ -33,7 +34,9 @@ export type Ask =
   | { kind: "intend"; item: string; amount: number | null }
   | { kind: "restock"; budget: number }
   /** «هاتلي لينك كارفور»: the shop's own site. [country] only when the customer named one. */
-  | { kind: "store_link"; store: string; said: string; country: string | null };
+  | { kind: "store_link"; store: string; said: string; country: string | null }
+  /** «أخبار التلاجة؟»: parsed and answered in homeMatter.ts. */
+  | MatterAsk;
 
 export type AskKind = Ask["kind"];
 export type Period = "today" | "yesterday" | "this_week" | "last_week" | "last_month";
@@ -67,6 +70,7 @@ export interface AskFacts {
   openQuestion?: boolean | null;
   /** The shop's page in [country], from zad_popular_stores. */
   storeLink?: { url: string; country: string } | null;
+  matter?: string | null;
 }
 
 /** Answered from zad_budget_state and the spends alone, so without the whole snapshot (moneySnap). */
@@ -544,6 +548,7 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
     case "bye": return "مع السلامة، وأنا موجود في أي وقت.";
     case "howru": return "الحمد لله تمام. قولّي أقدر أساعدك في إيه؟";
     case "ack": return facts.openQuestion === false ? "👍 وأنا موجود لو احتجت حاجة." : null;
+    case "home_matter": return facts.matter ?? null;
     case "gold": return goldAnswer(ask.karat, facts, today);
     case "recipes": return recipesAnswer(facts.recipes);
     case "fx": return fxAnswer(ask, facts);

@@ -162,7 +162,7 @@ const PRIVATE =
 export const keepPrivate = (message: string): boolean => PRIVATE.test(plain(message).replace(/[.،,!؟?]/g, " ").replace(/ +/g, " "));
 
 // ── D. what is asked ─────────────────────────────────────────────────────────────────────────────────────────────────
-export interface MatterAsk { kind: "home_matter"; thing: string | null; about: "news" | "who" | "guarantee" }
+export interface MatterAsk { kind: "home_matter"; thing: string | null; about: "news" | "who" | "guarantee"; said: string }
 const NEWS =
   /(?:^| )(?:اخبار|اخر|وضع|حاله|حكايه|موضوع|وصلت?|وصلنا|حصل|صار|عملتوا|عامله?|الجديد)(?= |$)/;
 const DONE_ASKED = /(?:^| )(?:ات|ت|ان)صلحت?(?= |$)|(?:^| )(?:رجعت?|اشتغلت?|شغاله?|جت|جه|لسه (?:عطلانه?|خربانه?|مقطوعه?))(?= |$)/;
@@ -183,14 +183,14 @@ export function matterQuestion(raw: string): MatterAsk | null {
   if (!m || m.length > 70 || /[؟?\n]/.test(m)) return null;
   const named = OURS.find(({ re }) => new RegExp(re.source).test(m))?.t ?? null;
   const key = (named ?? (REPAIR.test(m) ? thingIn(m) : null))?.key ?? null;
-  if (GUARANTEE_ASKED.test(m)) return { kind: "home_matter", thing: thingIn(m)?.key ?? null, about: "guarantee" };
-  if (WHO_ASKED.test(m)) return { kind: "home_matter", thing: key, about: "who" };
-  if (TECH_ASKED.test(m) && (marked || /امتي|متي|ولا لسه/.test(m))) return { kind: "home_matter", thing: key, about: "news" };
+  if (GUARANTEE_ASKED.test(m)) return { kind: "home_matter", thing: thingIn(m)?.key ?? null, about: "guarantee", said: raw };
+  if (WHO_ASKED.test(m)) return { kind: "home_matter", thing: key, about: "who", said: raw };
+  if (TECH_ASKED.test(m) && (marked || /امتي|متي|ولا لسه/.test(m))) return { kind: "home_matter", thing: key, about: "news", said: raw };
   if (/(?:^| )(?:فيها|فيه|جواها|بكام|بكم|كام|كم)(?= |$)|صرف|دفع|اكل|اطبخ/.test(m)) return null;
   const done = DONE_ASKED.test(m) && (marked || /ولا لسه/.test(m));
-  if (named) return NEWS.test(m) || done ? { kind: "home_matter", thing: key, about: "news" } : null;
+  if (named) return NEWS.test(m) || done ? { kind: "home_matter", thing: key, about: "news", said: raw } : null;
   const bare = /^(?:ها |طب |هي |هو )?(?:ات|ت|ان)صلحت?(?: ولا لسه| خلاص)?$/.test(m) && (marked || /ولا لسه/.test(m));
-  return bare ? { kind: "home_matter", thing: null, about: "news" } : null;
+  return bare ? { kind: "home_matter", thing: null, about: "news", said: raw } : null;
 }
 
 // ── B. the note ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -304,7 +304,7 @@ async function keep(
     if (already && !alone) return null;
   } else {
     const { data, error } = await sb.from("zad_memory")
-      .insert({ user_id: userId, family_id, scope: SCOPE + t.key, source: "model", ...row }).select("id,user_id,family_id,scope,note,valid_from");
+      .insert({ user_id: userId, family_id, scope: SCOPE + t.key, ...row }).select("id,user_id,family_id,scope,note,valid_from");
     if (error || !data?.[0]) {
       console.warn("[home-matter] note not kept:", error?.message);
       return null;
@@ -355,10 +355,10 @@ const noteGuarantee = (home: Home | null, key: string | null): string | null =>
 
 /** Any adult at home, on any channel, without the model. null = nothing kept about it. */
 export async function matterAnswer(
-  sb: SupabaseClient, userId: string, ask: MatterAsk, message: string, tz: string, nowMs = Date.now(),
+  sb: SupabaseClient, userId: string, ask: MatterAsk, tz: string, nowMs = Date.now(),
 ): Promise<string | null> {
   const home = await loadHome(sb, userId, tz, nowMs), today = localDay(nowMs, tz);
-  if (ask.about === "guarantee") return await guaranteeAnswer(sb, userId, ask.thing, message, today) ?? noteGuarantee(home, ask.thing);
+  if (ask.about === "guarantee") return await guaranteeAnswer(sb, userId, ask.thing, ask.said, today) ?? noteGuarantee(home, ask.thing);
   const seen = (home?.matters ?? []).filter((m) => !ask.thing || m.thing.key === ask.thing);
   const open = seen.filter((m) => m.open);
   if (!open.length) return ask.about === "who" ? null : seen.find((m) => ask.thing || m.row.note.includes(dayName(today)))?.row.note ?? null;

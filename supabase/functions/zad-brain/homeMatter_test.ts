@@ -116,7 +116,7 @@ const say = async (d: Db, who: string, message: string, o: { asked?: string; mor
   });
   return t && { ...t, sent: t.reply ?? await t.finish(t.clean(o.reply ?? "تمام."), o.tools ?? []) };
 };
-const ask = (d: Db, who: string, m: string, at = NOW) => matterAnswer(d.sb, who, matterQuestion(m)!, m, TZ, at);
+const ask = (d: Db, who: string, m: string, at = NOW) => matterAnswer(d.sb, who, matterQuestion(m)!, TZ, at);
 
 Deno.test("from «عطلت» to «صلحها»: one note, and what the other adult is told on the way", async () => {
   const d = db();
