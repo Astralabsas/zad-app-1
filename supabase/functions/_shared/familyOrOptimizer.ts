@@ -488,6 +488,9 @@ export interface CandidateOption {
   resourceIds: string[];
 }
 
+/** What an outside ride weighs against moving or dropping something. */
+export const outsideRidePenalty = (price: number): number => 15 + Math.min(20, price * 0.05);
+
 function generateCandidatesForTask(
   task: FamilyOrTask,
   resources: readonly FamilyOrResource[],
@@ -589,7 +592,7 @@ function generateCandidatesForTask(
           totalCost,
           requiresOneDoorApproval: true,
         },
-        scoreDelta: baseWeight - 15 - Math.min(20, task.delegateTransportCost * 0.05) + harmonyBonus,
+        scoreDelta: baseWeight - outsideRidePenalty(task.delegateTransportCost) + harmonyBonus,
         resourceIds: usedIds,
       });
     }

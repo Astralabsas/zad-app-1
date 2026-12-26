@@ -165,5 +165,7 @@ Deno.test("one hour, four people: two busy adults are no clash, the child's less
     assertStringIncludes(out, "«اجتماع» و«درس»");
     assertStringIncludes(out, "«درس» ممكن يروحه عمو");
     await execFamilyDay(sb, ME, { day, action: "apply", plan_key: keyOf(out) }, ctxSaying("اه"), port);
-    assertEquals(rows.map((r) => r.to_user_id), [MOM]);
+    assertEquals(rows.map((r) => r.to_user_id), [MOM, DAD2]);
+    assertEquals(/درس/.test(String(rows[0].payload.message)), false);
+    assertStringIncludes(String(rows[1].payload.message), "«درس» مع يوسف");
   }));
