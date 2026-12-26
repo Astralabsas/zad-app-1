@@ -75,4 +75,14 @@ S.update({
 'e3_family':f"Wide shot at night in an elegant dark living room lit by one golden lamp: {DAD}, {MOM}, {GRAN}, {FAHD} and {LULU} sit close together on one sofa, all smiling and looking at the same tablet that glows warmly on the father's lap."+N,
 'e3_phone':"Close-up at night: a hand of a man in a white thobe sleeve holds a modern smartphone upright facing the camera, the entire phone screen is a flat solid pure bright green rectangle with nothing on it. Dark elegant living room with golden bokeh behind."+N,
 })
+# الحلقة ٤ «أقساط أبو فهد»: قسطين في نفس اليوم — نفس أسلوب الليل والدهبي + دفء البيت
+S.update({
+'e4_car':f"Medium shot of {DAD} standing beside a gleaming modern silver family SUV parked in a Riyadh villa driveway at golden dusk, smiling proudly and holding a modern car key fob up slightly; warm sunset light reflecting on the car hood, palm trees softly blurred behind.",
+'e4_ac':f"Medium shot inside a modern Riyadh living room in warm evening light: {DAD} and {MOM} stand side by side smiling up happily at a brand-new sleek white split air conditioner mounted high on the wall blowing cool air, soft golden curtains behind.",
+'e4_alerts':f"Tight dramatic close-up of {DAD} sitting in the driver's seat of a parked car at dusk, looking down in stunned shock at his glowing smartphone held below the frame; harsh red and blue light reflecting on his wide-open eyes and raised eyebrows, one hand gripping the steering wheel, blurred Riyadh traffic lights outside the window."+N,
+'e4_argue':f"Medium wide shot in a warm evening Riyadh living room: {MOM} stands on the right with raised eyebrows and palms up in comic disbelief, {FAHD} sits on the beige sofa wearing his jacket looking disappointed, and {DAD} stands awkwardly between them scratching the back of his neck with a guilty smile. Warm lamp light.",
+'e4_feast':f"Medium shot at a lively upscale Riyadh restaurant table at night: {DAD} leans forward smiling generously and gesturing happily toward sizzling grilled platters and Arabic tea with {MOM}, {FAHD} and {LULU} around the table, warm golden bokeh string lights in the background.",
+'e4_calm':f"Peaceful medium shot in a cosy modern Saudi bedroom at night: {DAD} lies comfortably on crisp white pillows sleeping deeply with a calm relaxed smile, soft warm golden bedside lamp light illuminating the room, tranquil night atmosphere."+N,
+'e4_next':f"Moody close-up at a traditional Saudi cafe table at night: two men's hands — one in a crisp white thobe sleeve, the other in a beige thobe sleeve — pause awkwardly hovering over a small folded stack of plain banknotes on the dark wooden table between them, two blurred men leaning back in confusion, warm brass lantern light."+N,
+})
 json.dump({k:{'p':v+F} for k,v in S.items()},open(sys.argv[1],'w'),ensure_ascii=False,indent=1);print(len(S))

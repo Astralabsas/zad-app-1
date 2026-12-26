@@ -22,5 +22,12 @@ S={
 'e3_coffee':"The man pours a thin stream of golden coffee from the pot, the grandmother laughs and lifts the small cup; steam rises, the lantern flickers."+END,
 'e3_next':"The man looks from one envelope to the other, blinks, worries and sighs, his shoulders drop; the lamp light flickers softly."+END,
 'e3_family':"The family sits together smiling and looking at the glowing tablet, the father points at it, the children lean in and laugh, the grandmother nods."+END,
+'e4_car':"The man in the white thobe smiles proudly, gently tosses and catches the car key in his hand, blinks and glances at the gleaming SUV; warm dusk breeze moves his shemagh gently."+END,
+'e4_ac':"The man and woman in the plum hijab smile warmly looking up at the white air conditioner, subtle cool breeze gently sways the curtains; they nod happily."+END,
+'e4_alerts':"The man in the parked car stares down at his glowing phone, blinks twice, his eyes widen and eyebrows jump up in sudden shock as red alert light flashes twice on his face, his grip tightens on the steering wheel."+END,
+'e4_argue':"The woman in the plum hijab gestures in disbelief, the boy on the sofa slumps his shoulders disappointed, and the father scratches his neck sheepishly and blinks."+END,
+'e4_feast':"The father smiles generously and gestures over the warm restaurant table while the family laughs and reaches for tea; golden bokeh lights twinkle softly behind them."+END,
+'e4_calm':"The man sleeps peacefully on white pillows, his chest rises and falls slowly, a serene smile rests on his face, warm golden lamp light glows softly."+END,
+'e4_next':"The two men's hands hover hesitantly over the folded banknotes on the wooden cafe table, pulling back slightly in awkward hesitation; warm lantern flame flickers."+END,
 }
 json.dump(S,open(sys.argv[1],'w'),ensure_ascii=False)
