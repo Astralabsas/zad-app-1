@@ -41,8 +41,23 @@ function ok(out: string, d: DialectCode, original: string): boolean {
 
 for (const d of ["EG", "SA", "EN", "TR"] as const) {
   Deno.test(`notifications for a ${d} account`, () => {
-    const bad = Object.entries(CASES).filter(([, make]) => !ok(wordNotice(make(d), d), d, make(d))).map(([k]) => k);
+    const bad = Object.entries(CASES).filter(([, make]) => !ok(wordNotice(make(d), d, NAMES), d, make(d))).map(([k]) => k);
     console.log(`${d}: ${Object.keys(CASES).length - bad.length}/${Object.keys(CASES).length}`, bad.join(" "));
     assertEquals(bad, []);
   });
 }
+
+Deno.test("a second pass changes nothing", () => {
+  for (const d of ["EG", "SA", "EN", "TR"] as const) {
+    for (const [name, make] of Object.entries(CASES)) {
+      const once = wordNotice(make(d), d, NAMES);
+      assertEquals(wordNotice(once, d, NAMES), once, `${d} ${name}`);
+    }
+  }
+});
+
+Deno.test("typed text that looks like Zad's own sentence stays", () => {
+  for (const typed of ["سارة وافق", "دواءك قرب يخلص", "أنا عايز حاجة دلوقتي"]) {
+    for (const d of ["EG", "SA", "EN", "TR"] as const) assertEquals(wordNotice(typed, d, [typed]), typed);
+  }
+});

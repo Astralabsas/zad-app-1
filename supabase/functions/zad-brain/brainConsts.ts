@@ -2,7 +2,6 @@
 import { callModel } from "./callModel.ts";
 import { GATE_RESPONSE_SCHEMA } from "./notificationGate.ts";
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { wordFor } from "../_shared/notifyWording.ts";
 
 export const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 
@@ -63,9 +62,8 @@ export async function momentChannels(sb: SupabaseClient, userId: string, o: { de
  * المحاولة بيتجاهل. bot_push بيفضل false فالتريجر مابيبعتش تليجرام تاني.
  */
 export async function momentInApp(sb: SupabaseClient, userId: string, title: string, text: string, dedupeKey: string): Promise<void> {
-  const said = await wordFor(sb, userId, title, text);
   const { error } = await sb.from("app_notifications")
-    .upsert({ user_id: userId, title: said.title.slice(0, 200), message: said.message.slice(0, 1000), dedupe_key: dedupeKey.slice(0, 200) },
+    .upsert({ user_id: userId, title: title.slice(0, 200), message: text.slice(0, 1000), dedupe_key: dedupeKey.slice(0, 200) },
       { onConflict: "user_id,dedupe_key", ignoreDuplicates: true });
   if (error) throw new Error(error.message);
 }

@@ -1664,7 +1664,7 @@ async function drainHeldNotifications(sb: SupabaseClient, nowMs = Date.now()): P
       const { data: mine } = await sb.from("zad_bot_notification_push").update({ reason: "sending" })
         .eq("notification_id", h.notification_id).in("reason", [...HELD_PUSH_REASONS]).select("notification_id");
       if (!mine?.length) continue;
-      await sendTelegramMessage(chatId, notificationText(...await accountDialect(sb, h.user_id).then((d) => [wordNotice(note.title!, d), wordNotice(note.message ?? "", d)] as const)));
+      await sendTelegramMessage(chatId, notificationText(note.title, note.message ?? ""));
       await sb.from("zad_bot_notification_push").update({ status: "sent", reason: null, sent_at: new Date().toISOString() }).eq("notification_id", h.notification_id);
       usersDone.add(h.user_id);
       out.sent++;
@@ -4357,10 +4357,12 @@ Deno.serve(async (req: Request) => {
       if (!pl.attention_counted && !await attentionTake(sb, user_id, "telegram_push", pl.voice === true || URGENT_PUSH_MOMENTS.has(pl.moment ?? ""), { ...attentionMeta(pl.moment), title: String(title) })) {
         return new Response(JSON.stringify({ ok: true, delivered: false, reason: "attention_cap" }), { headers: { "Content-Type": "application/json" } });
       }
-      // The account's language and dialect, for the text and the voice alike.
-      const dialect = await accountDialect(sb, user_id);
-      const saidTitle = wordNotice(title, dialect);
-      const saidBody = wordNotice(body, dialect);
+      // Worded for the account only when the sender said what a person typed (SQL payloads do not: sent as written).
+      const { typed } = payload as { typed?: unknown };
+      const dialect = Array.isArray(typed) ? await accountDialect(sb, user_id) : null;
+      const say = (text: string) => dialect ? wordNotice(text, dialect, (typed as unknown[]).map(String)) : text;
+      const saidTitle = say(title);
+      const saidBody = say(body);
       // اختياري: لو الرسالة مبادرة من مهمة استباقية، بتاخد أزرار رفض (pd:<task>). تريجرات
       // الداتابيز مابتبعتش الحقل ده، فرسايلهم بتفضل زي ما هي من غير أزرار.
       // تنبيه جرعة بيكسب على زرار الرفض: الأهم إن العميل يقدر يسجّل إنه خدها بضغطة
@@ -4451,7 +4453,7 @@ Deno.serve(async (req: Request) => {
       // تنبيه حرج (اللي بعته قال voice:true): فويس بصوت زاد بعد النص، في الخلفية.
       const voice = wantsVoice(payload);
       if (voice) {
-        runInBackground(deliverVoiceAlert(sb, user_id, chatId, saidTitle, saidBody, alertEmotion(payload, `${title} ${body}`), typeof speech === "string" ? wordNotice(speech, dialect) : undefined, (payload as { moment?: unknown }).moment));
+        runInBackground(deliverVoiceAlert(sb, user_id, chatId, saidTitle, saidBody, alertEmotion(payload, `${title} ${body}`), typeof speech === "string" ? say(speech) : undefined, (payload as { moment?: unknown }).moment));
       }
       return new Response(JSON.stringify({ ok: true, delivered: true, voice: voice ? "queued" : "none" }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {

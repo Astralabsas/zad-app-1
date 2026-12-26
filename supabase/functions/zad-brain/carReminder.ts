@@ -4,7 +4,6 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { proactiveTurn } from "../_shared/conversationLog.ts";
-import { wordFor } from "../_shared/notifyWording.ts";
 
 export interface CarTaskState {
   id: string;
@@ -83,7 +82,7 @@ export async function deliverCarReminder(
 
   await finish("done", body);
   const [note, turn] = await Promise.all([
-    wordFor(sb, task.user_id, title, body).then((w) => sb.from("app_notifications").insert({ user_id: task.user_id, ...w })),
+    sb.from("app_notifications").insert({ user_id: task.user_id, title, message: body }),
     sb.from("zad_chat_turns").insert({ user_id: task.user_id, role: "assistant", text: proactiveTurn(title, body) }),
   ]);
   if (note.error) console.error(`[car_reminder] app_notifications failed for task ${task.id}:`, note.error.message);

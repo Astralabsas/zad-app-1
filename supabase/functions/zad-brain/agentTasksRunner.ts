@@ -386,7 +386,7 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
         role: "assistant",
         text: notice.proactive ? proactiveTurn(notice.title, finalText) : `${notice.title}\n${finalText}`,
       }]);
-      const said = await wordFor(sb, task.user_id, notice.title, finalText);
+      const said = await wordFor(sb, task.user_id, notice.title, finalText, [finalText]);
       if (shown.choice) {
         // م٨.٢: القالب اللي اتعرض لازم نعرف الإشعار بتاعه (مكافأة الفتح). ده مابيحصل غير والفلاج مفتوح.
         const ins = await sb.from("app_notifications").insert({
@@ -407,11 +407,11 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
       const answerPush = trial ? habitTrialPush(trial, finalText) : learning ? houseLearningPush(learning, finalText) : null;
       const pushed = answerPush
         ? await pushToDevice(sb, task.user_id, notice.title, answerPush.body, answerPush.data, true, { critical: false })
-        : await pushToDevice(sb, task.user_id, notice.title, finalText.slice(0, 180), agentTaskPushData(task.kind), false, { critical: false });
+        : await pushToDevice(sb, task.user_id, notice.title, finalText.slice(0, 180), agentTaskPushData(task.kind), false, { critical: false }, undefined, [finalText]);
       // المبادرات بتروح تليجرام كمان: من غيرها كانت بتقف في قايمة جوه التطبيق (FCM صفر
       // توكن). الطلبات مابتروحش — العميل غالبًا طلبها من نفس القناة اللي هيشوف ردها فيها.
       if (notice.proactive && pushed !== "capped") {
-        const tg = await pushToTelegram(task.user_id, notice.title, finalText, fetch, task.id, notice.voice, task.kind ?? undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, true);
+        const tg = await pushToTelegram(task.user_id, notice.title, finalText, fetch, task.id, notice.voice, task.kind ?? undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, true, undefined, [finalText]);
         console.log(`[agent_tasks] proactive ${task.kind} for task ${task.id} → telegram: ${tg}`);
       }
       (await deliveredFor(task.user_id)).push({ kind: task.kind, at: new Date().toISOString() });

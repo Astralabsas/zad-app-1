@@ -10,7 +10,6 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { proactiveTurn } from "../_shared/conversationLog.ts";
-import { wordFor } from "../_shared/notifyWording.ts";
 
 /** نفس عتبات zad_enqueue_pet_calls: أقل من ربع الشبع أو الري. */
 export const HUNGRY_AFTER_MS = 15 * 3_600_000;
@@ -79,7 +78,7 @@ export async function deliverPetCall(sb: SupabaseClient, task: PetCallTask, deps
 
   await finish("done", msg.body);
   const [note, turn] = await Promise.all([
-    wordFor(sb, task.user_id, msg.title, msg.body).then((w) => sb.from("app_notifications").insert({ user_id: task.user_id, ...w })),
+    sb.from("app_notifications").insert({ user_id: task.user_id, title: msg.title, message: msg.body }),
     sb.from("zad_chat_turns").insert({ user_id: task.user_id, role: "assistant", text: proactiveTurn(msg.title, msg.body) }),
   ]);
   if (note.error) console.error(`[pet_call] app_notifications failed for task ${task.id}:`, note.error.message);

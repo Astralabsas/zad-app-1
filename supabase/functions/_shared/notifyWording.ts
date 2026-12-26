@@ -1,6 +1,7 @@
 // The one exit for text the server writes itself (push, in-app row, Telegram): the account's language and dialect.
 // Arabic is written once in Egyptian and reworded for the Gulf (gulfWording.ts). English and Turkish cannot be reworded,
-// so the fixed sentences are listed below; what a template captures is what a person typed and is never changed.
+// so the fixed sentences are listed below. What a person typed is never changed: the caller says what that is, and a
+// caller that cannot say leaves the text as written (no `typed` = no rewording).
 // shortcut: an Arabic sentence with no template here still reaches en/tr accounts. Add a row, or give its builder the
 // language, when one is seen.
 
@@ -74,14 +75,22 @@ const TEMPLATES: readonly Template[] = [
   ],
 ];
 
-export function wordNotice(text: string, dialect: DialectCode): string {
+/** `typed`: what a person wrote inside `text`. It is set aside first, so neither a template nor a Gulf rule sees it. */
+export function wordNotice(text: string, dialect: DialectCode, typed: readonly string[] = []): string {
+  const kept = [...new Set(typed)].filter((t) => t.trim()).sort((x, y) => y.length - x.length);
+  if (kept.some((t) => t.includes(text))) return text; // all of it is theirs (or a cut of it)
+  const held = kept.reduce((s, t, i) => s.replaceAll(t, `\uE000${i}\uE001`), text);
+  return word(held, dialect).replace(/\uE000(\d+)\uE001/g, (_, i) => kept[Number(i)]);
+}
+
+function word(text: string, dialect: DialectCode): string {
   for (const [pattern, en, tr] of TEMPLATES) {
     const m = pattern.exec(text);
     if (!m) continue;
-    const typed = m.slice(1);
-    if (dialect === "EN") return en(...typed);
-    if (dialect === "TR") return tr(...typed);
-    return inDialect(text, dialect, typed);
+    const slots = m.slice(1);
+    if (dialect === "EN") return en(...slots);
+    if (dialect === "TR") return tr(...slots);
+    return inDialect(text, dialect, slots);
   }
   return inDialect(text, dialect);
 }
@@ -109,7 +118,8 @@ export async function wordFor(
   userId: string,
   title: string,
   message: string,
+  typed: readonly string[],
 ): Promise<{ title: string; message: string }> {
   const d = await accountDialect(sb, userId);
-  return { title: wordNotice(title, d), message: wordNotice(message, d) };
+  return { title: wordNotice(title, d, typed), message: wordNotice(message, d, typed) };
 }

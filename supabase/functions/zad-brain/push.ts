@@ -172,11 +172,13 @@ export async function pushToDevice(
   // قناة أندرويد (شات العيلة / الطوارئ): بصوت واهتزاز والتطبيق مقفول. تطبيق قديم من غير
   // القناة بيعرضه على القناة الافتراضية اللي في المانيفست.
   channel?: string,
+  // What a person typed inside title/body. Given (even empty) = word it for the account; absent = as written.
+  typed?: readonly string[],
 ): Promise<PushDelivery> {
   // م٧.١٢: ولا إشعار استباقي بيستنتج مرض أو حمل العميل ماقالوش.
   title = guardGlucose(guardHealthInference(title).text, body).text;
   body = guardGlucose(guardHealthInference(body).text, title).text;
-  ({ title, message: body } = await wordFor(sb, userId, title, body));
+  if (typed) ({ title, message: body } = await wordFor(sb, userId, title, body, typed));
   // The held title is stored after the guards: nothing inferred reaches the evening digest either.
   if (attention !== false) {
     const meta = attentionMeta(extraData?.moment);
@@ -312,6 +314,8 @@ export async function pushToTelegram(
   attentionCounted = false,
   // طلب من العيلة (errand): البوت بيحط تحته [هعملها] [مش هقدر] (errandKeyboard) والرد بيمشي على execAnswerMemberRequest.
   errandId?: string,
+  // As in pushToDevice; the bot words the message only when this is sent.
+  typed?: readonly string[],
 ): Promise<TelegramDelivery> {
   // م٧.١٢: نفس حارس الاستنتاج الصحي على قناة تليجرام.
   title = guardGlucose(guardHealthInference(title).text, body).text;
@@ -332,6 +336,7 @@ export async function pushToTelegram(
         user_id: userId, title, body: body.slice(0, 3500),
         ...(attentionCounted ? { attention_counted: true } : {}),
         ...(errandId ? { errand_id: errandId } : {}),
+        ...(typed ? { typed } : {}),
         ...(dismissTaskId ? { dismiss_task_id: dismissTaskId } : {}),
         ...(voice ? { voice: true } : {}),
         ...(voice && moment ? { moment } : {}),

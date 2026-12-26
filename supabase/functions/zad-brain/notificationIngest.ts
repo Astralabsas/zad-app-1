@@ -108,13 +108,13 @@ async function deliverNotificationPrompt(
       delivery = "not_linked";
       // تليجرام مش مربوط → FCM يغطي الفراغ (الوعي اللحظي). fire-and-forget.
       if (prompt.job !== "confirm_transaction") {
-        pushToDevice(sb, userId, "زاد محتاج رأيك", "في معاملة بنكية مستنية تأكيدك — افتح زاد للتأكيد.", { route: "transaction_proposals" }).catch(() => {});
+        pushToDevice(sb, userId, "زاد محتاج رأيك", "في معاملة بنكية مستنية تأكيدك — افتح زاد للتأكيد.", { route: "transaction_proposals" }, false, undefined, undefined, []).catch(() => {});
       }
     }
   } catch (e) {
     console.error("notification prompt to telegram failed:", (e as Error).message);
     if (prompt.job !== "confirm_transaction") {
-      pushToDevice(sb, userId, "زاد محتاج رأيك", "في معاملة بنكية مستنية تأكيدك — افتح زاد للتأكيد.", { route: "transaction_proposals" }).catch(() => {});
+      pushToDevice(sb, userId, "زاد محتاج رأيك", "في معاملة بنكية مستنية تأكيدك — افتح زاد للتأكيد.", { route: "transaction_proposals" }, false, undefined, undefined, []).catch(() => {});
     }
   }
 
@@ -133,7 +133,7 @@ async function deliverNotificationPrompt(
         route: "transaction_proposals",
         kind: "confirm_transaction",
         proposal_id: prompt.proposalId,
-      }, true);
+      }, true, undefined, undefined, [String((p as { merchant_name?: string | null } | null)?.merchant_name ?? "").trim(), String((p as { title?: string | null } | null)?.title ?? "").trim()]);
       // وصل الموبايل = السؤال وصل العميل، حتى لو تليجرام مش مربوط أو وقع.
       if (pushed === "sent" && delivery !== "delivered") delivery = "delivered";
     } catch (e) {

@@ -22,7 +22,6 @@ import { normalizeItemName, productFamilyOf } from "./lowStock.ts";
 import { offerMatchesNeed } from "./productIdentity.ts";
 import { householdUserIds } from "./restockJudge.ts";
 import { customerCity, dealCountry, dealsForCity, type StoredDealRow, withoutPausedSources } from "./tasteDeals.ts";
-import { wordFor } from "../_shared/notifyWording.ts";
 
 /** كلمات الأساسيات اللي بتتطلب أونلاين — كلمة كاملة من اسم الصنف (بعد «ال»). بيانات مطابقة، مش نص واجهة. */
 const ESSENTIAL_WORDS = new Set([
@@ -157,7 +156,7 @@ export async function deliverRestockLink(sb: SupabaseClient, task: RestockTask, 
 
   await finish("done", msg.body);
   const [note, turn] = await Promise.all([
-    wordFor(sb, task.user_id, msg.title, msg.body).then((w) => sb.from("app_notifications").insert({ user_id: task.user_id, ...w })),
+    sb.from("app_notifications").insert({ user_id: task.user_id, title: msg.title, message: msg.body }),
     sb.from("zad_chat_turns").insert({ user_id: task.user_id, role: "assistant", text: proactiveTurn(msg.title, msg.body) }),
   ]);
   if (note.error) console.error(`[restock_link] app_notifications failed for task ${task.id}:`, note.error.message);
