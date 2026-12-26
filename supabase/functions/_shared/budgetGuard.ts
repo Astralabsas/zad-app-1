@@ -437,6 +437,8 @@ export interface BudgetStore {
 export interface BudgetTakeRequest {
   bucket: GoogleBudgetBucket;
   costUsd?: number;
+  /** Stop below the bucket's own cap, so what is left serves the calls that have nowhere else to go. */
+  bucketCapUsd?: number;
   adGate?: RewardedAdGateInput | null;
 }
 
@@ -636,7 +638,7 @@ export async function authorizeGoogleSpend(
     };
   }
   const bucket = req.bucket;
-  const bucketCapUsd = GOOGLE_BUCKET_CAPS_USD[bucket];
+  const bucketCapUsd = Math.min(req.bucketCapUsd ?? Infinity, GOOGLE_BUCKET_CAPS_USD[bucket]);
   const costUsd = req.costUsd ?? GOOGLE_UNIT_COST_USD[bucket];
   if (!Number.isFinite(costUsd) || costUsd <= 0) {
     return {

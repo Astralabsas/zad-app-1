@@ -321,3 +321,11 @@ Deno.test("PAID_TIER: free_busy, internal free-key lane, and cooling models spen
     paidMod.setModelCooldownMsForTests(0);
   }
 });
+
+Deno.test("the last tenth of the chat bucket is kept for text that may go to no other model", async () => {
+  const cap = GOOGLE_BUCKET_CAPS_USD.google_llm_emergency;
+  const ctx = { store: memoryBudgetStore({ google_llm_emergency: cap * 0.95 }), adGate: { tier: "plus" } };
+  const ask = { history: [{ role: "user", text: "hi" }], costUsd: 0.001, ctx };
+  assertEquals((await guardEmergencyLlmCall(ask)).reason, "bucket_cap_exhausted");
+  assertEquals((await guardEmergencyLlmCall({ ...ask, noOtherModel: true })).allowed, true);
+});

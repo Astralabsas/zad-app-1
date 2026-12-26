@@ -7,6 +7,19 @@ import { normalizeArabic } from "./healthInferenceGuard.ts";
 export const GLUCOSE_SAFE_NOTE =
   "جرعات الأنسولين والأرقام يحددها دكتورك، أنا مش بقترحها ولا بشخّص. لو قياسك مقلقك كلّم دكتورك أو الطوارئ.";
 
+/** كلام السكر والأنسولين مابيروحش غير للمفتاح المدفوع (بند ٥٠). لو مقفول: رد صريح ومعاه يعمل إيه، مش «مشغول». */
+export const HEALTH_CLOSED_REPLY = {
+  ar: "الجزء الخاص بالسكر والأنسولين مش هقدر أرد عليه دلوقتي: الكلام الصحي مابيروحش غير لخدمة واحدة مؤمّنة، وهي واقفة حالياً. " +
+    "للجرعة أو حفظ الأنسولين اسأل الصيدلي أو دكتورك على طول، ولو حد تعبان اتصل بالطوارئ. " +
+    "باقي الموضوع (مواعيد، فلوس، رسالة لحد في البيت) اكتبه لي من غير ذكر الدوا وأنا أعمله.",
+  en: "I can't answer the blood sugar or insulin part right now: health messages go to one secured service only, and it is " +
+    "unavailable at the moment. For a dose, or for storing insulin, ask your pharmacist or doctor now, and call emergency services if " +
+    "someone is unwell. Send me the rest (appointments, money, a message to someone at home) without the medicine and I will do it.",
+  tr: "Kan şekeri ve insülin kısmına şu an cevap veremiyorum: sağlık mesajları yalnızca tek bir güvenli servise gider ve o servis şu " +
+    "an kapalı. Doz veya insülinin saklanması için hemen eczacına ya da doktoruna sor, biri kötüyse acil servisi ara. Geri kalanını " +
+    "(randevu, para, evdekilere mesaj) ilaçtan bahsetmeden yaz, hallederim.",
+} as const;
+
 export const GLUCOSE_PROMPT_RULE =
   "## السكر والأنسولين (قاعدة صلبة)\n" +
   "ماتشخّصش. ماتقترحش ولا تغيّر أي جرعة أو وحدات أنسولين (ولا تصحيحية). ماتقولش أرقام مستهدفة من عندك. ماتمنعش أكل. " +

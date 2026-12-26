@@ -579,3 +579,41 @@ Deno.test("من غير إجبار، جروك مابيتبعتلوش السطر �
     s.restore();
   }
 });
+
+/** Groq's refusal as production saw it on 26 Dec: the call the model wrote comes back as text. */
+const refused = (failed_generation: string) =>
+  new Response(JSON.stringify({ error: { message: "tool call validation failed", code: "tool_use_failed", failed_generation } }), { status: 400 });
+
+async function groqAnswers(...answers: Array<() => Response>) {
+  let i = 0;
+  const s = stubFetch((url) => url.includes("api.groq.com") ? answers[Math.min(i++, answers.length - 1)]() : quota429());
+  try {
+    const reply = await callModel({ ...BASE });
+    return { reply, bodies: s.calls.filter((c) => c.url.includes("api.groq.com")).map((c) => c.body) };
+  } finally {
+    s.restore();
+  }
+}
+
+Deno.test("Groq refuses a call over a null: the call is read from the refusal, without the null and without asking again", async () => {
+  const { reply, bodies } = await groqAnswers(() => refused('{"name":"t","arguments":{"title":"الفني","expected_cost":null,"lines":[{"name":"لحمة","price":null}]}}'));
+  assertEquals(reply.toolCalls.map((c) => [c.name, c.input]), [["t", { title: "الفني", lines: [{ name: "لحمة" }] }]]);
+  assertEquals(bodies.length, 1);
+});
+
+Deno.test("a call nobody can read is asked again at temperature 0, then answered in words without tools", async () => {
+  const { reply, bodies } = await groqAnswers(
+    () => refused('{"name":"t","arguments":{"title":'),
+    () => refused('{"name":"no_such_tool","arguments":{}}'),
+    () => new Response(JSON.stringify({ choices: [{ message: { content: "محتاج أعرف مين في البيت." } }], usage: {} }), { status: 200 }),
+  );
+  assertEquals(reply.text, "محتاج أعرف مين في البيت.");
+  assertEquals(bodies.map((b) => [b.temperature, "tools" in b]), [[0.4, true], [0, true], [0, false]]);
+  assert(String(bodies[2].messages.at(-1).content).includes("بالكلام بس"));
+});
+
+Deno.test("a reply cut at the length limit ends at a whole sentence", async () => {
+  const cut = { choices: [{ finish_reason: "length", message: { content: "اتصل بالفني الأول. وبعدها انقل اللحمة للجيران. ولو اتأخر الفن" } }], usage: {} };
+  const { reply } = await groqAnswers(() => new Response(JSON.stringify(cut), { status: 200 }));
+  assertEquals(reply.text, "اتصل بالفني الأول. وبعدها انقل اللحمة للجيران.");
+});
