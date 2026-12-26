@@ -247,6 +247,7 @@ import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts
 import { medicineAskResult, medicinePurchase } from "./medicinePurchase.ts";
 import { manasikStep } from "./manasikGuide.ts";
 import { forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
+import { fixSaidWeekday, keepStated } from "./clearAppointment.ts";
 import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/rememberOutcome.ts";
 import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
 import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
@@ -3512,6 +3513,14 @@ async function handleAgentTurnInLane(
       }), { headers: CORS_HEADERS });
     }
   }
+  // A clear appointment is kept without the model (clearAppointment.ts).
+  const keepAppointment = async (): Promise<string | null> => {
+    const kept = jokeTurn || said.confirmWrites ? null : await keepStated({
+      words: said.message, now: snap?.now_local, done: [...executed, ...proposals].map((x) => x.tool), write: writeNow,
+      conflicts: (a) => bookingCheck(sb, userId, a),
+    }).catch((e) => (console.warn("[agent_turn] keeping a stated appointment failed:", e), null));
+    return kept && inDialect(kept, await customerDialect(sb, userId, said.message));
+  };
   for (let turn = 0; turn < MAX_AGENT_TURNS; turn++) {
     let reply;
     try {
@@ -3540,6 +3549,13 @@ async function handleAgentTurnInLane(
           partial: true,
           rejections: ctx.rejections,
           observations: ctx.observations,
+        }), { headers: CORS_HEADERS });
+      }
+      const kept = await keepAppointment();
+      if (kept) {
+        return new Response(JSON.stringify({
+          ok: true, reply: kept, executed: visibleReceipts(executed), proposals: [], tool_attempted: true,
+          rejections: ctx.rejections, observations: ctx.observations,
         }), { headers: CORS_HEADERS });
       }
       // كلام السكر والأنسولين مالوش موديل تاني يروحله: رد صريح، و`error` عشان المحاولة ترجعله (gate.ts).
@@ -3882,7 +3898,9 @@ async function handleAgentTurnInLane(
   // «فكرني بكرة الساعة 9 الصبح اكلم الدكتور»، «ضيف شراب كحة لبنتي في الصيدلية»، «زود عيش ع اللسته» والموديل رد
   // «سويت/ضفت» من غير أداة، حتى بعد إعادة النية (forcedIntent.ts، التقييم ٢٥/١٠–٢/١١). محاولة واحدة بالأداة دي بس
   // والنداء إجباري؛ runTool بيتحقق زي أي نداء، والإيصال بيقول اللي اتسجل فعلاً.
-  const forcedPick = executed.length === 0 && proposals.length === 0
+  const kept = await keepAppointment();
+  if (kept) modelText = kept;
+  const forcedPick = !kept && executed.length === 0 && proposals.length === 0
     ? forcedIntentTool(said.message, intentToolHints(said.message, priorAssistantText(history)))
     : null;
   // remember اتنادت في اللفة (اتعارضت أو اترفضت) ⇒ ماتتجبرش تاني (ماتتكررش ولا تعدّي الرفض).
@@ -3923,7 +3941,7 @@ async function handleAgentTurnInLane(
 
   // «ملحوظه الشاي خلص» ⇒ ادعاء من غير أداة حتى بعد الإعادة، والعميل كان بياخد «ابعتلي طلبك تاني» (إنتاج ديسمبر).
   // محاولة أخيرة والنداء إجباري: أدوات الكتابة من غير المسح والفلوس (دول ليهم كارت وطريقهم فوق).
-  if (executed.length === 0 && proposals.length === 0 && !jokeTurn && !adviceQuestion(message) && !transferRequest(message) && !scamMessage(message) &&
+  if (!kept && executed.length === 0 && proposals.length === 0 && !jokeTurn && !adviceQuestion(message) && !transferRequest(message) && !scamMessage(message) &&
     said.message.trim().split(/\s+/).length >= 3 && !asksRename(said.message) && unbackedWriteClaim(said.message, modelText)) {
     const writeTools = CHAT_TOOLS.filter((t) =>
       MUTATING_TOOLS.includes(t.name) && !CONFIRM_REQUIRED_TOOLS.includes(t.name) && !LAST_CHANCE_EXCLUDED.test(t.name));
@@ -4070,6 +4088,7 @@ async function handleAgentTurnInLane(
     reply = numberVerdict.reply;
   }
   reply = fixWeekdays(reply, snap?.now_local?.date ?? new Date().toISOString().slice(0, 10));
+  reply = fixSaidWeekday(reply, said.message, ctx.mutations, snap?.now_local?.time_zone ?? "UTC");
   // «تحب أساعدك في حاجة تانية؟» في الآخر = كلام آلة (persona.ts). الفضول والعرض المحدد بيفضلوا.
   reply = dropServiceCloser(reply);
   if (soulEnabled()) reply = stripClicheOpener(reply);

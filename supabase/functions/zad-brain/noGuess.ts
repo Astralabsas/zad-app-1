@@ -118,7 +118,7 @@ export async function priceContext(input: {
 }
 
 // A weekday written next to a date must be that date's weekday: the date is the data, the day name is what a model adds.
-const AR_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+export const AR_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const AR_DAY = "ال(?:أحد|احد|حد|إثنين|اثنين|إتنين|اتنين|ثلاثاء|تلاتاء|تلات|أربعاء|اربعاء|أربع|اربع|خميس|جمعة|جمعه|سبت)(?![ء-ي])";
 const AR_MONTHS = ["يناير", "فبراير", "مارس", "[أإا]بريل", "مايو", "يوني[وة]", "يولي[وة]", "[أا]غسطس", "سبتمبر", "[أا]كتوبر", "نوفمبر", "ديسمبر"];
@@ -152,7 +152,7 @@ function weekdayOf(date: string, today: string): number | null {
   return dates[0]?.getUTCDay() ?? null;
 }
 
-const dayIndex = (name: string): number => {
+export const dayIndex = (name: string): number => {
   const english = EN_DAYS.findIndex((d) => d.toLowerCase() === name.toLowerCase());
   if (english >= 0) return english;
   const n = plain(name).slice(2);

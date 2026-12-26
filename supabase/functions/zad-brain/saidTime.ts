@@ -74,7 +74,7 @@ const WEEKDAYS = [
 ].map(word);
 const AFTER_TOMORROW = /(?<=^| )(?:[وف]?بعد (?:بكره|بكرا|غدا)|(?:the )?day after tomorrow)(?= |$)/g;
 /** «على غدا» أكلة مش يوم. */
-const TOMORROW = word("(?<!(?:علي|ع|عزومه) )[وفل]?(?:بكره|بكرا|غدا)|tomorrow|yar[ıi]n");
+const TOMORROW = word("(?<!(?<![^ ])(?:علي|ع|عزومه) )[وفل]?(?:بكره|بكرا|غدا)|tomorrow|yar[ıi]n");
 const TODAY = word("[وف]?(?:النهارده|اليوم|الليله|امبارح)|today|tonight|yesterday|bugün");
 /** أسبوع تاني، تكرار، تاريخ بالرقم، أو «قبل/بعد يوم»: اليوم لوحده مايحددش التاريخ. */
 const UNSURE = new RegExp(
@@ -93,20 +93,70 @@ const offsetMs = (utc: string): number => {
   return (utc.startsWith("-") ? -1 : 1) * ((h || 0) * 60 + (m || 0)) * 60_000;
 };
 
+function namedDay(text: string): { days: number[]; tomorrow: boolean; later: number; rest: string } | null {
+  if (UNSURE.test(text) || [...text.matchAll(RELATIVE)].length) return null;
+  const later = text.match(AFTER_TOMORROW)?.length ?? 0;
+  const rest = text.replace(AFTER_TOMORROW, " ").replace(/ +/g, " ").trim();
+  const days = WEEKDAYS.flatMap((re, day) => re.test(rest) ? [day] : []);
+  const tomorrow = TOMORROW.test(rest);
+  if (days.length + Number(tomorrow) + later !== 1 || TODAY.test(rest)) return null;
+  return { days, tomorrow, later, rest };
+}
+
+/** The weekdays (0 = Sunday) the customer named. */
+export function saidWeekdays(words: string): number[] {
+  const text = plain(words);
+  return WEEKDAYS.flatMap((re, day) => re.test(text) ? [day] : []);
+}
+
+const RANGE = new RegExp(
+  "(?<=^| )من (?:الساعه )?(\\d{1,2})(?::(\\d{2}))?( ونص| وربع| وتلت)?(?: ?" + PART + ")? (?:ل ?|لحد |حتي |الي )(?:الساعه )?" +
+    "(\\d{1,2})(?::\\d{2})?(?: ونص| وربع| وتلت| الا ربع| الا تلت)?(?: ?" + PART + ")?(?= |$)",
+);
+/** Work and study happen in the daytime; a night shift does not, so «شيفت» is not here. */
+const DAYTIME = /(^| )(ال)?(امتحان|اختبار|مقابله|انترفيو|اجتماع|ميتنج|محاضره|سكشن|درس|كورس|تدريب|شغل|ورشه|ندوه)( |$)/;
+
+/**
+ * The start of an appointment stated from nothing: one named day ahead and one clock or «من X لـ Y».
+ * null = not certain enough to write without the model.
+ */
+export function statedStart(words: string, now: LocalNow): string | null {
+  const day = namedDay(plain(words).replace(/ـ/g, "").replace(/بعد (الضهر|الظهر)/g, "العصر"));
+  if (!day) return null;
+  const range = day.rest.match(RANGE);
+  const rest = range ? day.rest.replace(RANGE, " ") : day.rest;
+  if (/(^| )(قبل|بعد|لحد|حتي) (الساعه )?\d/.test(rest) || (range && /\d/.test(rest))) return null;
+  const clock = range
+    ? { hour: Number(range[1]), minute: Number(range[2] ?? 0), extra: EXTRA[range[3]] ?? 0, part: range[4] ?? "" }
+    : oneClock(rest);
+  if (!clock || clock.hour > 23 || clock.minute > 59) return null;
+  let { hour } = clock;
+  const endPart = range?.[6];
+  if (clock.part) hour = hour24(hour, clock.part);
+  else if (hour >= 1 && hour <= 12) {
+    if (endPart) {
+      const end = hour24(Number(range![5]), endPart);
+      hour = hour % 12 + 12 < end ? hour % 12 + 12 : hour % 12;
+    } else if (!DAYTIME.test(day.rest)) return null;
+    else if (hour <= 6) hour += 12;
+  }
+  const local = Date.parse(`${now.date}T${now.time}:00Z`);
+  const today = Date.parse(`${now.date}T00:00:00Z`);
+  const ahead = day.days.length ? (day.days[0] - new Date(today).getUTCDay() + 7) % 7 : day.tomorrow ? 1 : 2;
+  let wall = today + ahead * 86_400_000 + (hour * 60 + clock.minute + clock.extra) * 60_000;
+  if (wall <= local) wall += 7 * 86_400_000;
+  return new Date(wall - offsetMs(now.utc_offset || "+00:00")).toISOString();
+}
+
 /**
  * يوم واحد متسمّي (يوم أسبوع، بكره، بعد بكره) والموديل حط تاريخ تاني ⇒ التاريخ الصح بساعة العميل
  * (أو ساعة الموديل). null = وقت الموديل يفضل. [existing] في التعديل: لو اليوم المتسمّي هو يوم الميعاد الحالي
  * فالعميل بيشاور عليه، مش بينقل ليه.
  */
 function saidDay(model: string, words: string, now: LocalNow, existing?: string): string | null {
-  const text = plain(words);
-  if (UNSURE.test(text) || [...text.matchAll(RELATIVE)].length) return null;
-  const later = text.match(AFTER_TOMORROW)?.length ?? 0;
-  const rest = text.replace(AFTER_TOMORROW, " ").replace(/ +/g, " ").trim();
-  const days = WEEKDAYS.flatMap((re, day) => re.test(rest) ? [day] : []);
-  const tomorrow = TOMORROW.test(rest);
-  if (days.length + Number(tomorrow) + later + Number(TODAY.test(rest)) !== 1 || TODAY.test(rest)) return null;
-
+  const said = namedDay(plain(words));
+  if (!said) return null;
+  const { days, tomorrow, rest } = said;
   const offset = offsetMs(now.utc_offset || "+00:00");
   const local = Date.parse(`${now.date}T${now.time}:00Z`);
   const wall = Date.parse(model) + offset;
