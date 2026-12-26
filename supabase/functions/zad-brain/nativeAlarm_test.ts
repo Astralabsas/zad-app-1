@@ -125,3 +125,23 @@ Deno.test("8.4 timer: sends the payload the app parses, and never claims it star
   assert((await setNativeTimer(db, "u", { duration_seconds: 600 }, sender(true, sent), false)).startsWith("مرفوض:"));
   assertEquals(sent.length, 1);
 });
+
+Deno.test("the alarm push carries the account's zone, and none when it is unknown", async () => {
+  // deno-lint-ignore no-explicit-any
+  const sb = (timezone: string): any => ({
+    from: (t: string) => {
+      const q = {
+        select: () => q, eq: () => q,
+        gt: () => Promise.resolve({ data: [{ token: "t" }], error: null }),
+        maybeSingle: () => Promise.resolve({ data: t === "zad_users" ? { country: "SA", timezone } : null, error: null }),
+      };
+      return q;
+    },
+    rpc: () => Promise.resolve({ data: null, error: null }),
+  });
+  for (const [zone, expected] of [["Asia/Riyadh", "Asia/Riyadh"], ["", undefined]]) {
+    const sent: { token: string; data: Record<string, string> }[] = [];
+    await setNativeAlarm(sb(zone as string), "u", base, sender(true, sent), true);
+    assertEquals(sent[0].data.tz, expected);
+  }
+});
