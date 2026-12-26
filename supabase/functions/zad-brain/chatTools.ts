@@ -1173,7 +1173,7 @@ export const CHAT_TOOLS: ToolDef[] = [
     name: "answer_member_agent",
     description:
       "العميل بيرد على سؤال جاي لعقله من فرد من عيلته (family.agent_asks في الـsnapshot): بيسمح يتردّ ولا لأ. " +
-      "reply = كلامه بالظبط (نعم/لأ/بعدين). ماتناديش غير بعد جواب صريح منه.",
+      "reply = كلامه بالظبط (نعم/لأ/بعدين). سؤال وصله هو (الـask بيقول كده): reply = الجزء اللي بيرد عليه من كلامه بالحرف. ماتناديش غير بعد جواب صريح منه.",
     input_schema: {
       type: "object",
       properties: {

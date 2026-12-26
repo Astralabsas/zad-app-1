@@ -11,11 +11,14 @@ import { type FamilyScope, loadFamilyScope } from "../_shared/familyScope.ts";
 import { tokenlessFetch } from "../_shared/tokenlessFetch.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
-  decideRelay, type FamilyPartner, type PantryRow, pantryAnswer, type PartnerResolution, RELAY_DAILY_CAP, resolvePartner,
+  decideRelay, type FamilyPartner, isQuestion, type PantryRow, pantryAnswer, type PartnerResolution, RELAY_DAILY_CAP, resolvePartner, toSeveral,
 } from "../_shared/familyRelay.ts";
 import { familyMeshEnabled, suggestCalmMediation } from "../_shared/familyAgentMesh.ts";
+import { MODEL_ONLY } from "./receipts.ts";
 
 export const RELAY_TEXT_MAX = 500;
+/** What a sent question ends with when it stays open until they answer. */
+export const ASK_OPEN = `${MODEL_ONLY}السؤال مستني رده، وأول ما يرد كلامه هيوصل للعميل. ماتقولش إنه رد.`;
 
 export interface RelaySender { memberId: string; familyId: string; alias: string | null }
 
@@ -34,6 +37,8 @@ export interface RelayPort {
   insertPrivate(row: { to_user: string; sender_id: string; title: string; message: string }): Promise<string | null>;
   insertMessage(row: { family_id: string; sender_id: string; message: string; metadata: string }): Promise<string | null>;
   sendTelegram(chatId: number, text: string): Promise<void>;
+  /** A question stays open until they answer it (freeAskTracker in execAgentAsk.ts). false = it went as a plain message. */
+  track?(q: { fromUserId: string; fromAlias: string | null; familyId: string; to: FamilyPartner; text: string }): Promise<boolean>;
 }
 
 const NOT_IN_FAMILY = "العميل مش في عيلة على زاد — الأداة دي للعيلات بس.";
@@ -65,7 +70,7 @@ export function spoilsSurprise(text: string, names: readonly (string | null | un
 }
 
 /** «العيلة»، «أفراد الأسرة»، «كلهم»: البيت كله، مش فرد اسمه كده. «أولادي» = الولاد بس. */
-function groupOf(to: string): "all" | "kids" | null {
+export function groupOf(to: string): "all" | "kids" | null {
   const t = plain(to).replace(/^ل(?=ل|كل|ا)/, "").replace(/^ل(?=[\u0621-\u064A]{4})/, "ال");
   if (/^((كل|جميع) )?((افراد|اعضاء|ناس|اهل) )?(ال)?((عيل|عايل|عائل|اسر)(ه|تي|تنا)|بيت(ي|نا)?)( كلها| كله| كلهم)?$/.test(t)) return "all";
   if (/^(ال)?(كل|جميع)(هم|نا)?$|^اهلي( كلهم)?$|^(everyone|everybody|all|family|the family|whole family)$/.test(t)) return "all";
@@ -106,6 +111,8 @@ export async function execFamilyRelay(
   if (targets.length < 2 && !targets[0]?.partner) return await relayOne(name, userId, { ...input, to: targets[0]?.to ?? input?.to }, port, now);
   const sent: string[] = [];
   const failed: Array<[string, string]> = [];
+  let open = false;
+  const text = typeof input?.text === "string" && targets.length > 1 && isQuestion(input.text) ? toSeveral(input.text) : input?.text;
   // شات العيلة واحد للكل: الرسالة بتنزل فيه مرة واحدة (كل إدخال بيبعت إشعار لكل العيلة).
   let posted = false;
   const once: RelayPort = {
@@ -118,13 +125,20 @@ export async function execFamilyRelay(
     },
   };
   for (const { to, partner } of targets) {
-    const r = await relayOne(name, userId, { ...input, to }, once, now, partner) ?? "";
-    if (r.startsWith("sent")) sent.push(to);
-    else failed.push([to, r]);
+    const r = await relayOne(name, userId, { ...input, to, text }, once, now, partner) ?? "";
+    if (r.startsWith("sent")) {
+      sent.push(to);
+      open ||= r.endsWith(ASK_OPEN);
+    } else failed.push([to, r]);
   }
   if (sent.length === 0) return failed[0][1];
-  return `sent لـ${sent.join("، ")}` + (failed.length ? `. **مااتبعتتش** لـ${failed.map(([n, r]) => `${n} (${r})`).join("، ")} — قول للعميل كده.` : "");
+  return `sent لـ${sent.join("، ")}` + (failed.length ? `. **مااتبعتتش** لـ${failed.map(([n, r]) => `${n} (${r})`).join("، ")} — قول للعميل كده.` : "") +
+    (open ? ASK_OPEN : "");
 }
+
+/** The people a sent message did not reach, by name. */
+export const relayMissed = (result: string): string | undefined =>
+  /\*\*مااتبعتتش\*\* لـ(.+?) — /.exec(result)?.[1].replace(/ \([^)]*\)/g, "");
 
 async function relayOne(
   name: string, userId: string, input: any, port: RelayPort, now: number, known?: FamilyPartner,
@@ -185,7 +199,10 @@ async function relayOne(
       telegram = "failed";
     }
   }
-  return `sent (${surprise ? "إشعار له لوحده، مش في شات العيلة" : "شات العيلة"}، تليجرام: ${telegram})`;
+  // Both doors («اسأل هالة…» without a model, and the model's own relay) keep the question open here, once.
+  const open = !!port.track && familyMeshEnabled() && isQuestion(text) &&
+    await port.track({ fromUserId: userId, fromAlias: me.alias, familyId: me.familyId, to: partner, text }).catch(() => false);
+  return `sent (${surprise ? "إشعار له لوحده، مش في شات العيلة" : "شات العيلة"}، تليجرام: ${telegram})${open ? ASK_OPEN : ""}`;
 }
 
 /** كلام للعميل لما الرسالة ماتبعتتش (نتيجة الأداة مكتوبة للموديل). null = سبب مش معروف. */

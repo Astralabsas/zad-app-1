@@ -6,6 +6,7 @@ import { parseMemoryCorrection } from "../_shared/memoryCorrection.ts";
 import { type OpenAsk, pickAgentAsk } from "../_shared/agentAskPick.ts";
 import { askAnsweredLines, askPendingLines } from "../_shared/askPendingLine.ts";
 import { type PersonalFact, shareOfferLine, shareSuggestions } from "../_shared/shareSuggest.ts";
+import { askTtlMs } from "./execAgentAsk.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 
 const norm = (s: string) => s.replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
@@ -39,7 +40,7 @@ export async function fillAskId(
 ): Promise<{ input: Record<string, unknown> } | { ask: string }> {
   if (typeof input?.handoff_id === "string" && input.handoff_id.trim()) return { input };
   const { data } = await sb.from("zad_agent_handoffs").select("id,from_user_id,created_at,payload")
-    .eq("to_user_id", userId).eq("handoff_kind", "agent_ask").eq("status", "delivered").order("created_at").limit(10);
+    .eq("to_user_id", userId).eq("handoff_kind", "agent_ask").eq("status", "delivered").order("created_at", { ascending: false }).limit(10);
   const rows = (data ?? []) as Array<{ id: string; from_user_id: string; created_at: string; payload: { question?: string; from_alias?: string } }>;
   const ids = [...new Set(rows.map((r) => r.from_user_id))];
   const { data: mem } = ids.length ? await sb.from("family_members").select("user_id,alias").in("user_id", ids) : { data: [] };
@@ -72,12 +73,12 @@ export function yesToSomethingElse(said: string | undefined, asked: string | und
     .some((w) => [w.from, w.question, w.text].some((t) => t && last.includes(norm(t).slice(0, 60))));
 }
 
-/** An ask (24 h) or a family request is waiting for this person, so «تمام» is an answer, not a sign-off. */
+/** An ask still open (askTtlMs) or a family request is waiting for this person, so «تمام» is an answer, not a sign-off. */
 export async function waitsOnMe(sb: SupabaseClient, userId: string, nowMs = Date.now()): Promise<boolean> {
-  const { data } = await sb.from("zad_agent_handoffs").select("handoff_kind,created_at")
+  const { data } = await sb.from("zad_agent_handoffs").select("handoff_kind,created_at,payload")
     .eq("to_user_id", userId).eq("status", "delivered").in("handoff_kind", ["agent_ask", "errand"]).order("created_at", { ascending: false }).limit(10);
-  return ((data ?? []) as Array<{ handoff_kind: string; created_at: string }>)
-    .some((r) => r.handoff_kind === "errand" || nowMs - Date.parse(r.created_at) <= 24 * 3_600_000);
+  return ((data ?? []) as Array<{ handoff_kind: string; created_at: string; payload?: { free?: boolean } }>)
+    .some((r) => r.handoff_kind === "errand" || nowMs - Date.parse(r.created_at) <= askTtlMs(r.payload));
 }
 
 /** One line per day plan this user sent whose day has not passed: who accepted, who refused, who has not answered. */
@@ -112,9 +113,9 @@ export async function familyHintLines(
 ): Promise<{ asks_waiting?: string[]; asks_answered?: string[]; plan_answers?: string[]; share_offer?: string; approvals_waiting?: string }> {
   const out: { asks_waiting?: string[]; asks_answered?: string[]; plan_answers?: string[]; share_offer?: string; approvals_waiting?: string } = {};
   const { data: sent } = await sb.from("zad_agent_handoffs").select("to_user_id,created_at,status,payload")
-    .eq("from_user_id", userId).eq("handoff_kind", "agent_ask").in("status", ["pending", "delivered"]).order("created_at").limit(10);
-  const asks = ((sent ?? []) as Array<{ to_user_id: string; created_at: string; status: string; payload: { question?: string } }>)
-    .map((r) => ({ toAlias: names.get(r.to_user_id) ?? "فرد من العيلة", question: r.payload?.question ?? "", created_at: r.created_at, status: r.status }));
+    .eq("from_user_id", userId).eq("handoff_kind", "agent_ask").in("status", ["pending", "delivered"]).order("created_at", { ascending: false }).limit(10);
+  const asks = ((sent ?? []) as Array<{ to_user_id: string; created_at: string; status: string; payload: { question?: string; free?: boolean } }>)
+    .map((r) => ({ free: r.payload?.free, toAlias: names.get(r.to_user_id) ?? "فرد من العيلة", question: r.payload?.question ?? "", created_at: r.created_at, status: r.status }));
   const lines = askPendingLines(asks, nowMs);
   if (lines.length) out.asks_waiting = lines;
   // shortcut: the newest 10 by created_at hold every answer of the last 24 h unless one person sends 10+ asks a day.
@@ -122,8 +123,8 @@ export async function familyHintLines(
     .eq("from_user_id", userId).eq("handoff_kind", "agent_ask").in("status", ["done", "declined"])
     .order("created_at", { ascending: false }).limit(10);
   const answered = askAnsweredLines(
-    ((back ?? []) as Array<{ to_user_id: string; created_at: string; done_at: string | null; status: string; payload: { question?: string; answer?: string } }>)
-      .map((r) => ({ toAlias: names.get(r.to_user_id) ?? "فرد من العيلة", question: r.payload?.question ?? "", answer: r.payload?.answer, created_at: r.created_at, done_at: r.done_at, status: r.status })),
+    ((back ?? []) as Array<{ to_user_id: string; created_at: string; done_at: string | null; status: string; payload: { question?: string; answer?: string; free?: boolean } }>)
+      .map((r) => ({ free: r.payload?.free, toAlias: names.get(r.to_user_id) ?? "فرد من العيلة", question: r.payload?.question ?? "", answer: r.payload?.answer, created_at: r.created_at, done_at: r.done_at, status: r.status })),
     nowMs,
   );
   if (answered.length) out.asks_answered = answered;

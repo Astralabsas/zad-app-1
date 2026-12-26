@@ -93,7 +93,7 @@ const MONEY_WORD = new RegExp(AR_START + "(?:جنيه|جنية|ريال|درهم
 const HOUSEHOLD_WORD = /(مخزن|مخزون|قايم|قائم|موعد|ميعاد|pantry|inventory|shopping|list)/;
 
 /** Matching text only: one spelling per letter. */
-function fold(s: string): string {
+export function fold(s: string): string {
   return stripTashkeel(s).replace(/ـ/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
 }
 /** Whole words, with the article and the one-letter prepositions glued to them. */
@@ -482,7 +482,7 @@ const RELAY_RE = new RegExp(
 /** زاد نفسه («قولي إن…»)، أو حد برّه البيت: مشوار السواق وحجز الدكتور ليهم أدوات تانية. */
 const NOT_FAMILY = /^(?:ي|يا|ينا|نا|ه|ها|هم|حد|زاد)$|دكتور|طبيب|سواق|بواب|مدرس|شركه|دعم|خدمه|محل|صيدلي|بنك/;
 /** طلب تاني لزاد جوه نفس الرسالة. */
-const SECOND_ORDER = /(?:^|\s)و(?:سجل|ضيف|ضف|زود|فكرني|ذكرني|نبهني|صحيني|امسح|احجز|شوف|قولي|قول|ابعت|بلغ|احسب|عدل)(?=\s|ل)/;
+export const SECOND_ORDER = /(?:^|\s)و(?:سجل|ضيف|ضف|زود|فكرني|ذكرني|نبهني|صحيني|امسح|احجز|شوف|قولي|قول|ابعت|بلغ|احسب|عدل)(?=\s|ل)/;
 
 export function parseRelay(message: string): FastIntent | null {
   const m = RELAY_RE.exec(stripTashkeel(message));
