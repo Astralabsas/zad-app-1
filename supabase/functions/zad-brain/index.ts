@@ -225,6 +225,7 @@ import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay } from "./saidToKeep.ts";
+import { statedCashCard } from "./statedCash.ts";
 import { endsOnProposals, proposalsReply } from "./proposalStop.ts";
 import {
   BUNDLE_TOOL,
@@ -4061,6 +4062,15 @@ async function handleAgentTurnInLane(
   afterResponse("promise drift", recordPromiseDrift(sb, userId, runId, declaredSource, reply, executed.map((x) => x.tool)));
   // The reply does not depend on the usage record or the run row (a failed turn is still recorded before it answers).
   afterResponse("run record", finishRun("success"));
+
+  // «معايا ٢٤٠٠ لحد ما أقبض» في نص الكلام ⇒ كارت واحد. بعد الحراس عشان مايتمسحش، وقبل سؤال البداية.
+  if (!jokeTurn && !said.confirmWrites && !isChildSnapshot(snap) && !transferRequest(message) && !scamMessage(message)) {
+    const card = await statedCashCard(sb, userId, said.message, {
+      previousReply: priorAssistantText(history), cards: proposals.length, tools: [...consulted, ...executed.map((x) => x.tool)],
+      language: lockedLanguage, dialect: () => customerDialect(sb, userId, said.message),
+    });
+    if (card) proposals.push(card);
+  }
 
   // سؤال البداية (coldStartAsk.ts): آخر خطوة، بعد كل الحراس. المهام المجدولة مابتعديش من هنا.
   const sentReply = await withColdStartQuestion(
