@@ -82,7 +82,7 @@ export async function passAnswerOn(
     await port.settle(r.id, "delivered", "done", { ...r.payload, answer: text });
   }
   const news = answerNews({ ...row, payload: { ...row.payload, answer: text } }, await port.freeRows("from_user_id", row.from_user_id, nowMs));
-  await port.notify(row.from_user_id, news.title, news.body);
+  await port.notify(row.from_user_id, news.title, news.body, news.typed);
   return { passed: text, kept };
 }
 

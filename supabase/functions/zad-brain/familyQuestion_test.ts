@@ -241,6 +241,48 @@ Deno.test("a question nobody answered in two days is closed for both sides", asy
   assertEquals(h.news, []);
 });
 
+Deno.test("Zad's own question of a moment ago keeps its answer, also when it is about the same day or thing", async () => {
+  for (
+    const [zad, said] of [
+      ["أحجزلك الدكتور يوم الاتنين؟", "لا مش هقدر يوم الاتنين"], ["تحبي أنقل ميعاد الفني؟", "لا سيب ميعاد الفني"], ["أفكرك الساعة كام؟", "الساعة ٨"],
+    ]
+  ) {
+    const h = home();
+    await h.say(KARIM, ASK);
+    h.last.set(HALA, { text: zad, at: new Date(h.now()).toISOString() });
+    assertEquals(await h.say(HALA, said), null, said);
+    assertEquals(h.news, [], said);
+  }
+  // It asked about milk; the answer names the technician.
+  const h = home();
+  await h.say(KARIM, ASK);
+  h.last.set(HALA, { text: "تحبي أضيف لبن للقايمة؟", at: new Date(h.now()).toISOString() });
+  assertStringIncludes((await h.say(HALA, "اه هستنى الفني"))!, "وصّلت ردك لكريم");
+});
+
+Deno.test("a time alone answers «امتى»", async () => {
+  const h = home();
+  await h.say(KARIM, "اسأل ماما هترجع امتى وقولي ردها");
+  assertEquals(h.chat.map((m) => m.text), ["هترجع امتى؟"]);
+  assertStringIncludes((await h.say(NADIA, "على ٨ كده"))!, "وصّلت ردك لكريم");
+  assertEquals(await h.say(KARIM, "الدكتور قال إيه؟"), null, "not about what she was asked");
+});
+
+Deno.test("a second order in the same message is never swallowed", async () => {
+  const h = home();
+  for (
+    const said of ["اسأل هالة تقدر تستنى الفني وقولي لمريم تجيب عيش", "اسأل هالة تقدر تستنى الفني وقول لمريم تجيب عيش", "اسأل هالة وسمير مين فيهم فاضي بكرة"]
+  ) assertEquals(await h.say(KARIM, said), null, said);
+  assertEquals(h.chat, []);
+});
+
+Deno.test("what she can eat, and who is home now, are not questions about her time", async () => {
+  const h = home();
+  for (const said of ["هالة تقدر تاكل بيض؟", "هالة في البيت؟", "هالة موجودة؟", "مين يقدر يشوف مصاريفي في البيت؟", "حد يقدر يوصل للتطبيق من بره؟"]) {
+    assertEquals(await h.say(KARIM, said), null, said);
+  }
+});
+
 // ── What may be passed on ────────────────────────────────────────────────────────────────────────────────────────────
 
 Deno.test("a private reason stays: only the yes or no and the hours go, and the person is told", async () => {
@@ -394,11 +436,11 @@ Deno.test("a claim that they were asked, with no message sent, is caught and car
 
   // Its names are clear in the customer's own words: the question goes now, with what was said around it.
   const h = home();
-  const turn = await askAfterClaim("الفني جاي يوم الاتنين من ١٢ لـ٣ فاسأل هالة ومريم مين فيهم تقدر تستناه", h.port(KARIM));
+  const turn = await askAfterClaim(KARIM, "الفني جاي يوم الاتنين من ١٢ لـ٣ فاسأل هالة ومريم مين فيهم تقدر تستناه", h.port(KARIM));
   assertStringIncludes(turn!.reply, "سألت هالة ومريم");
   assertEquals(h.chat.map((m) => m.text), ["الفني جاي يوم الاتنين من ١٢ لـ٣، مين فيكم تقدر تستناه؟"]);
   assertEquals(h.rows.length, 2);
-  assertEquals(await askAfterClaim("عايز حد يستنى الفني", home().port(KARIM)), null);
+  assertEquals(await askAfterClaim(KARIM, "عايز حد يستنى الفني", home().port(KARIM)), null);
 });
 
 // ── What it costs ────────────────────────────────────────────────────────────────────────────────────────────────────
