@@ -224,6 +224,7 @@ import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescuePla
 import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
+import { guaranteedItem, guaranteeUntil, statedPayDay } from "./saidToKeep.ts";
 import { endsOnProposals, proposalsReply } from "./proposalStop.ts";
 import {
   BUNDLE_TOOL,
@@ -3326,6 +3327,14 @@ async function handleAgentTurnInLane(
   // trace: مين عالج الرسالة دي — مثبت في الداتابيز مش ادعاء في اللوج.
   await recordSpecialistTrace(sb, runId, specialist, specialistConsult);
 
+  // «معايا ٢٤٠٠ لحد ما أقبض يوم ١»: يوم القبض يتحفظ هنا، قبل الموديل (بيضيع لو وقع)، ومايتسألش عنه.
+  const payDay = jokeTurn || said.confirmWrites ? null : statedPayDay(said.message);
+  if (payDay) {
+    const kept = await runTool(sb, userId, "update_customer_profile", { pay_day: payDay }, snap, ctx, scope);
+    if (kept.startsWith("مرفوض")) console.warn("[agent_turn] said pay day refused:", kept.slice(0, 160));
+    else if (snap.cold_start) snap.cold_start.ask = snap.cold_start.ask.filter((k: string) => k !== "pay_day");
+  }
+
   const finishRun = async (status: "success" | "failed", error?: string) => {
     // W4 — تسجيل الاستخدام مستقل عن runId (سقف الاستخدام مبني عليه، مش على
     // zad_brain_runs)، وبيتسجل حتى لو صفر توكنز (لسه بيعدّ كطلب واحد ضد request_count).
@@ -3691,6 +3700,21 @@ async function handleAgentTurnInLane(
       } catch (e) {
         console.warn("[agent_turn] forced log retry failed:", (e as Error)?.message ?? e);
       }
+    }
+  }
+
+  // «…ودفعت ١٢٠٠ كاش والضمان ٣ شهور»: الضمان يتحفظ على الحاجة اللي الصرف عليها (متابعة الصيانة، وعليها التنبيه).
+  const until = jokeTurn || said.confirmWrites
+    ? null
+    : guaranteeUntil(said.message, new Date().toLocaleDateString("en-CA", { timeZone: snap?.now_local?.time_zone ?? "UTC" }));
+  const paidFor = [...proposals, ...ctx.mutations.map((x) => ({ tool: x.tool, input: x.new }))]
+    .find((p) => p.tool === "log_transaction" || p.tool === "log_cash_spend")?.input as { title?: string } | undefined;
+  const item = until ? guaranteedItem(paidFor?.title ?? "") : "";
+  if (item && !consulted.concat(executed.map((e) => e.tool)).some((t) => /_maintenance_item$/.test(t))) {
+    for (const tool of ["update_maintenance_item", "add_maintenance_item"]) {
+      const before = ctx.mutationCount;
+      const result = await runTool(sb, userId, tool, { name: item, warranty_expiry_date: until }, snap, ctx, scope);
+      if (recordCall(executed, consulted, tool, result, ctx.mutationCount > before)) break;
     }
   }
 
