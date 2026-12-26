@@ -3,6 +3,8 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { appointmentMove, oneExpense, parseFastPath } from "./fastPath.ts";
 import { answerAsk, moneySnap, parseAsk } from "./systemAnswers.ts";
+import { dropForeignShops } from "../_shared/storeCountry.ts";
+import { findChatDeals, storePage } from "./chatDeals.ts";
 import { compactSnapshotForGroq } from "./groqPrompt.ts";
 
 const NOW = { date: "2026-12-25", time: "10:00", utc_offset: "+02:00" };
@@ -109,4 +111,64 @@ Deno.test("the backup model sees the home, what it remembers and the goals, and 
   const text = JSON.stringify(seen);
   assert(text.includes("هات عيش") && text.includes("عمرة"));
   for (const hidden of ["m1", "u1", "h1", "n1", "900"]) assert(!text.includes(hidden), hidden);
+});
+
+// 26/12: «هاتلي لينك كارفور» from Egypt was answered by the backup model with Carrefour Turkey.
+// deno-lint-ignore no-explicit-any
+const shops = (rows: Array<Record<string, any>>): any => ({
+  from(table: string) {
+    let left = table === "zad_popular_stores" ? rows : [];
+    const q = {
+      select: () => q, gt: () => q, gte: () => q, order: () => q, limit: () => q, contains: () => q,
+      eq: (c: string, v: unknown) => { if (table === "zad_popular_stores") left = left.filter((r) => r[c] === v); return q; },
+      maybeSingle: () => Promise.resolve({ data: table === "zad_users" ? { country: "EG" } : left[0] ?? null }),
+      then: (ok: (r: unknown) => unknown) => Promise.resolve({ data: left }).then(ok),
+    };
+    return q;
+  },
+  rpc: () => Promise.resolve({ data: null }),
+});
+const PAGES = shops([
+  { country: "EG", store_key: "carrefour", name: "Carrefour", is_active: true, url: "https://www.carrefouregypt.com/" },
+  { country: "AE", store_key: "carrefour", name: "Carrefour", is_active: true, url: "https://www.carrefouruae.com/" },
+  { country: "EG", store_key: "noon", name: "Noon", is_active: true, url: "https://www.noon.com/egypt-en/" },
+  { country: "EG", store_key: "amazon", name: "Amazon", is_active: true, url: "https://www.amazon.eg/" },
+]);
+
+Deno.test("a shop's link is the one of the customer's country, from the system", async () => {
+  const say = async (said: string) => {
+    const ask = parseAsk(said);
+    assert(ask?.kind === "store_link", said);
+    const country = ask.country ?? "EG";
+    const url = await storePage(PAGES, country, ask.store, () => undefined);
+    return answerAsk(ask, { storeLink: url ? { url, country } : null });
+  };
+  assertEquals(await say("هاتلي لينك كارفور"), "موقع كارفور في مصر:\nhttps://www.carrefouregypt.com/");
+  assertEquals(await say("لا كارفور مصر مش تركيا"), "موقع كارفور في مصر:\nhttps://www.carrefouregypt.com/");
+  assertEquals(await say("لينك كارفور الامارات"), "موقع كارفور في الإمارات:\nhttps://www.carrefouruae.com/");
+  assert((await say("لينك امازون"))?.includes("tag="), "amazon keeps the owner's tag");
+  assertEquals(await say("لينك كارفور تركيا"), null, "not stored: the model looks for it");
+  for (const no of ["لينك زيت من كارفور", "كارفور", "عروض كارفور", "لينك شي ان", "اشتريت من كارفور مصر بـ 200"]) {
+    assert(parseAsk(no)?.kind !== "store_link", no);
+  }
+});
+
+Deno.test("a shopping search never brings another country's shop", () => {
+  const hit = (title: string, url: string) => ({ title, url });
+  const eg = hit("Carrefour Egypt", "https://www.carrefouregypt.com/offers");
+  const tr = hit("CarrefourSA Online Market", "https://www.carrefoursa.com/");
+  const uae = hit("Noon", "https://www.noon.com/uae-en/oil");
+  const plain = hit("Oil prices", "https://example.com/oil");
+  const all = [tr, eg, uae, plain, hit("عروض كارفور المغرب", "https://example.com/x")];
+  assertEquals(dropForeignShops(all, "EG", "هاتلي لينك زيت من كارفور"), [eg, plain]);
+  assertEquals(dropForeignShops(all, "EG", "عايز لينك كارفور مش تركيا"), [eg, plain]);
+  assertEquals(dropForeignShops([tr, eg], "EG", "هاتلي لينك كارفور تركيا"), [tr, eg]);
+  assertEquals(dropForeignShops(all, "EG", "مين رئيس تركيا"), all, "not shopping");
+  assertEquals(dropForeignShops(all, null, "لينك كارفور"), all, "country unknown");
+});
+
+Deno.test("offers of one shop come without other shops and trends", async () => {
+  const text = await findChatDeals(PAGES, "u1", "كارفور", "", Date.now(), new Set(), () => undefined);
+  assert(text.includes("https://www.carrefouregypt.com/"), text);
+  assert(!/noon|amazon|رائجة/i.test(text), text);
 });
