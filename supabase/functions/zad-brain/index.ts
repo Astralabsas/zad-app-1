@@ -3005,16 +3005,16 @@ async function handleAgentTurnInLane(
   const agentMailEarly = fetchUnreadAgentMail(sb, userId);
   // Reads that need only the account and the message: they overlap the snapshot instead of following it.
   const fromBot = declaredSource === "telegram";
-  const openQEarly = fromBot
+  const openQEarly = prefetch(fromBot
     ? (message.includes(QUESTION_HEADER) ? latestOpenQuestion(sb, userId) : Promise.resolve(null))
-    : (looksLikeAnsweredQuestion("event", message) ? Promise.resolve(null) : loadOpenQuestion(sb, userId));
-  const soulFieldsEarly = soulEnabled() ? soulSnapFields(sb, userId, message) : Promise.resolve({});
-  const careEarly = careEnabled()
+    : (looksLikeAnsweredQuestion("event", message) ? Promise.resolve(null) : loadOpenQuestion(sb, userId)));
+  const soulFieldsEarly = prefetch(soulEnabled() ? soulSnapFields(sb, userId, message) : Promise.resolve({}));
+  const careEarly = prefetch(careEnabled()
     ? accountTimeZone(sb, userId).catch(() => "Africa/Cairo").then((tz) => carePromptFor(sb, userId, localNowContext(tz).date))
-    : Promise.resolve("");
+    : Promise.resolve(""));
   // «آخر مرة» = آخر رسالة من العميل نفسه، مش آخر سطر في المحادثة: رسايل زاد من نفسه بقت بتتكتب
   // هناك (_shared/conversationLog.ts)، وكانت هتخلّي اللي غايب أسبوع يبان إنه كان هنا امبارح.
-  const lastCustomerTurnEarly = Promise.resolve(
+  const lastCustomerTurnEarly = prefetch(
     sb.from("zad_chat_turns").select("created_at")
       .eq("user_id", userId).eq("role", "user").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   );
@@ -3043,7 +3043,7 @@ async function handleAgentTurnInLane(
   // طبقة دلالية فوقها: لو الرسائل اتولد لها embedding والملاحظات عندها embeddings،
   // التشابه بالمعنى بيرتّب من جديد (يلتقط "قهوتنا الصبح" لرسالة "مش بشرب قهوة").
   let relevantMemory = rankMemoryForMessage(snap.memory ?? [], message);
-  const routedEarly = routedTools(said.message);
+  const routedEarly = prefetch(routedTools(said.message));
   // ZAD_HYBRID_MEMORY (P3.2): البحث الهجين بدل المسارين اللي تحت. null = نكمّل بالكود القديم زي ما هو.
   let hybridRelevant: typeof relevantMemory | null = null;
   if (hybridMemoryEnabled((k) => Deno.env.get(k))) {
@@ -3143,7 +3143,7 @@ async function handleAgentTurnInLane(
   const refused = declinedNow(message, priorAssistantText(history));
   if (refused.length) await rememberDeclined(sb, userId, refused);
   // Read now (after the refusal is saved), used after the model: the reply does not wait for it.
-  const offeredEarly = loadOffered(sb, userId);
+  const offeredEarly = prefetch(loadOffered(sb, userId));
   // كلام العميل نفسه في المحادثة (كل القنوات) — الأدوات اللي بتاخد قيمة منه بالحرف (رقم فني) بتتحقق عليه.
   ctx.heard = history.filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")).join("\n").slice(-3000);
   ctx.said = String(message ?? "");
@@ -3331,15 +3331,16 @@ async function handleAgentTurnInLane(
   // Sent now, awaited only where the id is first needed (writeNow, the model's answer, finishRun).
   let runId: string | undefined;
   const scope: AuditScope = { source: declaredSource, runId };
-  const runReady = Promise.resolve(
+  const runReady = prefetch(
     sb.from("zad_brain_runs")
-      .insert({ user_id: userId, trigger: "chat", status: "running", prompt_sizes: turnSizes }).select("id").single(),
-  ).then(({ data }) => {
-    runId = scope.runId = (data as { id: string } | null)?.id;
-  });
+      .insert({ user_id: userId, trigger: "chat", status: "running", prompt_sizes: turnSizes }).select("id").single()
+      .then(({ data }) => {
+        runId = scope.runId = (data as { id: string } | null)?.id;
+      }),
+  );
   turnClock.lap("run_started");
   // trace: مين عالج الرسالة دي — مثبت في الداتابيز مش ادعاء في اللوج.
-  const traced = runReady.then(() => recordSpecialistTrace(sb, runId, specialist, specialistConsult));
+  const traced = prefetch(runReady.then(() => recordSpecialistTrace(sb, runId, specialist, specialistConsult)));
 
   const finishRun = async (status: "success" | "failed", error?: string) => {
     // Taken at the call: on the success path the two writes finish after the response is sent.
