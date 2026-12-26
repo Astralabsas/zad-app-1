@@ -103,6 +103,7 @@ import { householdPersonSummary } from "./householdPerson.ts";
 import { householdFact, householdFactRule } from "./householdFact.ts";
 import { ANY_TOOL, callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
 import { relayFailureReply } from "./execFamilyRelay.ts";
+import { answerKin, supabaseKinPort } from "./kinAsk.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
@@ -2857,6 +2858,22 @@ async function handleAgentTurnInLane(
     message: customerText(message, body.user_text),
     confirmWrites: body.confirm_writes === true || body.surface === "support",
   };
+  // «بابا» مش معروف ⇒ زاد بتسأل مرة، وبتكمل الطلب بعد الجواب (kinAsk.ts).
+  const kin = jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr" ? null : await answerKin(
+    said.message,
+    supabaseKinPort(sb, userId, {
+      dialect: () => customerDialect(sb, userId, said.message),
+      history: async () => pickHistory(await loadSharedHistory(sb, userId), (Array.isArray(body.history) ? body.history : []) as SharedTurn[]),
+      relay: (to, text) => runTool(sb, userId, "relay_to_partner", { to, text }, {}, freshContext(userId), { source: declaredSource, runId: null }),
+    }),
+  ).catch((e) => (console.error("kin ask failed:", (e as Error)?.message), null));
+  if (kin) {
+    countSystemAnswer(sb, userId, "kin_ask");
+    return new Response(JSON.stringify({
+      ok: true, reply: kin.reply, executed: visibleReceipts(kin.executed), proposals: [], tool_attempted: kin.executed.length > 0,
+      rejections: [], observations: [], fast_path: "kin_ask",
+    }), { headers: CORS_HEADERS });
+  }
   const fast = jokeTurn ? null : parseFastPath(said.message);
   if (fast && lockedLanguage !== "en" && lockedLanguage !== "tr") {
     const [fastReply, dialect] = await Promise.all([
