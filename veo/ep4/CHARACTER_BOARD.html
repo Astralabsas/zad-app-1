@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<style>
+@font-face {
+  font-family: 'Alex';
+  src: url('file:///workspaces/zad-app-1/veo/ep4/project/public/f/alex.ttf');
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: 'Rakkas';
+  src: url('file:///workspaces/zad-app-1/veo/ep4/project/public/f/rakkas.ttf');
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 2160px;
+  background: radial-gradient(ellipse at 50% 0%, #124631 0%, #071c15 55%, #04100c 100%);
+  color: #fcf9f0;
+  font-family: 'Alex', sans-serif;
+  padding: 56px 64px 64px;
+}
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 3px solid #7ae3b644;
+  padding-bottom: 32px; margin-bottom: 42px;
+}
+.brand { display: flex; align-items: center; gap: 24px; }
+.logo-box {
+  width: 96px; height: 96px; border-radius: 26px; background: #fcf9f0;
+  display: grid; place-items: center; box-shadow: 0 12px 30px #0006;
+}
+.title-main { font-family: 'Rakkas'; font-size: 76px; color: #dbe78b; line-height: 1.05; }
+.title-sub { font-size: 32px; font-weight: 700; color: #cfe8c4; margin-top: 4px; }
+.palette { display: flex; gap: 16px; align-items: center; }
+.swatch {
+  display: flex; align-items: center; gap: 10px;
+  background: #ffffff10; border: 1.5px solid #ffffff22; border-radius: 999px;
+  padding: 10px 22px; font-size: 22px; font-weight: 700;
+}
+.dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff5; }
+
+.section-h {
+  font-size: 36px; font-weight: 900; color: #dbe78b;
+  margin-bottom: 22px; display: flex; align-items: center; gap: 14px;
+}
+.section-h span {
+  font-size: 22px; font-weight: 600; color: #cfe8c4;
+  background: #12633f88; padding: 6px 18px; border-radius: 999px;
+}
+
+.cast-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px;
+  margin-bottom: 48px;
+}
+.card {
+  background: #0c2b20;
+  border: 2px solid #7ae3b644;
+  border-radius: 24px; overflow: hidden;
+  box-shadow: 0 18px 40px #0007;
+}
+.card.highlight { border-color: #dbe78b; box-shadow: 0 18px 44px #0009, 0 0 24px #dbe78b33; }
+.thumb {
+  width: 100%; aspect-ratio: 9 / 14; object-fit: cover; display: block;
+  object-position: center 20%;
+}
+.meta { padding: 16px 18px 18px; }
+.name { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+.role { font-size: 19px; font-weight: 600; color: #cfe8c4; line-height: 1.35; }
+.badge {
+  display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px;
+  font-size: 16px; font-weight: 800; background: #dbe78b; color: #0c3b2a;
+}
+
+.nb-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px;
+  margin-bottom: 48px;
+}
+.nb-thumb { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; }
+
+.story-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px;
+}
+.st-card {
+  background: #092118; border: 2px solid #7ae3b633; border-radius: 18px; overflow: hidden;
+}
+.st-thumb { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; }
+.st-cap { padding: 10px 12px; font-size: 18px; font-weight: 800; color: #dbe78b; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="logo-box"><img src="file:///workspaces/zad-app-1/veo/ep4/project/public/i/logo.svg" width="76"/></div>
+      <div>
+        <div class="title-main">حكاية بيت — لوحة الشخصيات والحلقة ٤</div>
+        <div class="title-sub">«أقساط أبو فهد» · قسطين في نفس اليوم وراتب واحد! · هوية وموسيقى الحلقة الأولى</div>
+      </div>
+    </div>
+    <div class="palette">
+      <div class="swatch"><div class="dot" style="background:#12633f"></div>زمردي زاد</div>
+      <div class="swatch"><div class="dot" style="background:#dbe78b"></div>ليموني</div>
+      <div class="swatch"><div class="dot" style="background:#cfe8c4"></div>منت ناعم</div>
+      <div class="swatch"><div class="dot" style="background:#c9241f"></div>تنبيه قرمزي</div>
+    </div>
+  </div>
+
+  <div class="section-h">١. لوحة الشخصيات الثابتة (Cast Character Board) <span>ثبات ١٠٠٪ عبر الحلقات ١–٤</span></div>
+  <div class="cast-grid">
+    <div class="card">
+      <img class="thumb" src="file:///workspaces/zad-app-1/veo/ep4/ref/e3_night.jpg"/>
+      <div class="meta">
+        <div class="name">أبو فهد (٣٨ سنة)</div>
+        <div class="role">ثوب أبيض، شماغ أحمر وأبيض، عقال أسود، لحية قصيرة</div>
+      </div>
+    </div>
+    <div class="card">
+      <img class="thumb" src="file:///workspaces/zad-app-1/veo/ep4/ref/e3_mom.jpg"/>
+      <div class="meta">
+        <div class="name">أم فهد (٣٤ سنة)</div>
+        <div class="role">حجاب عنابي/برقوقي كامل، فستان بيت تيراكوتا مطرّز</div>
+      </div>
+    </div>
+    <div class="card">
+      <img class="thumb" src="file:///workspaces/zad-app-1/veo/ep4/ref/e3_gran.jpg"/>
+      <div class="meta">
+        <div class="name">الجدة (٦٥ سنة)</div>
+        <div class="role">نظارة دائرية، طرحة بيضاء، جلابية زيتوني مطرّزة وفانوس</div>
+      </div>
+    </div>
+    <div class="card">
+      <img class="thumb" src="file:///workspaces/zad-app-1/veo/ep4/ref/e3_fahd.jpg"/>
+      <div class="meta">
+        <div class="name">فهد (١٠ سنوات)</div>
+        <div class="role">شعر كيرلي أسود قصير، هودي أصفر خردلي</div>
+      </div>
+    </div>
+    <div class="card">
+      <img class="thumb" src="file:///workspaces/zad-app-1/veo/ep4/ref/e3_family.jpg"/>
+      <div class="meta">
+        <div class="name">سارة + العيلة كاملة</div>
+        <div class="role">سارة (٦ سنوات) بفستان أزرق مطرّز مع كل البيت</div>
+      </div>
+    </div>
+    <div class="card highlight">
+      <img class="thumb" src="file:///workspaces/zad-app-1/veo/ep4/ref/n_open.jpg"/>
+      <div class="meta">
+        <div class="name">زادو (Mascot 3D)</div>
+        <div class="role">جسم موتشي أخضر نعناعي، ورقتين فوق راسه، خدود وردية</div>
+        <div class="badge">متحرك 3D جاهز</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-h">٢. لقطات Nano Banana الجديدة للحلقة ٤ + شاشات التطبيق الحقيقية <span>جاهزة لـ Google Flow</span></div>
+  <div class="nb-grid">
+    <div class="card highlight">
+      <img class="nb-thumb" src="file:///workspaces/zad-app-1/veo/ep4/plates/e4_payday.jpg"/>
+      <div class="meta"><div class="name">e4_payday.jpg</div><div class="role">لحظة نزول الراتب في السيارة</div><div class="badge">Nano Banana</div></div>
+    </div>
+    <div class="card highlight">
+      <img class="nb-thumb" src="file:///workspaces/zad-app-1/veo/ep4/plates/e4_shock.jpg"/>
+      <div class="meta"><div class="name">e4_shock.jpg</div><div class="role">صدمة القسطين تحت اللمبة النحاسية</div><div class="badge">Nano Banana</div></div>
+    </div>
+    <div class="card highlight">
+      <img class="nb-thumb" src="file:///workspaces/zad-app-1/veo/ep4/plates/e4_next_ep5.jpg"/>
+      <div class="meta"><div class="name">e4_next_ep5.jpg</div><div class="role">تشويقة الحلقة ٥: السلفة المنسية</div><div class="badge">Nano Banana</div></div>
+    </div>
+    <div class="card">
+      <img class="nb-thumb" src="file:///workspaces/zad-app-1/veo/ep4/app/obl_list.png"/>
+      <div class="meta"><div class="name">obl_list.png</div><div class="role">شاشة الالتزامات الحقيقية (7,150 ر.س)</div><div class="badge">شاشة التطبيق</div></div>
+    </div>
+    <div class="card">
+      <img class="nb-thumb" src="file:///workspaces/zad-app-1/veo/ep4/app/obl_budget.png"/>
+      <div class="meta"><div class="name">obl_budget.png</div><div class="role">شاشة المتاح والمحجوز (10,850 ر.س)</div><div class="badge">شاشة التطبيق</div></div>
+    </div>
+  </div>
+
+  <div class="section-h">٣. ستوري بورد الحلقة ٤ بعد التركيب النهائي (12 لقطة مفتاحية) <span>هوية الحلقة ١ الكاملة</span></div>
+  <div class="story-grid">
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/01_hook_payday.jpg"/><div class="st-cap">1. إيداع الراتب</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/02_hook_shock.jpg"/><div class="st-cap">2. تصادم القسطين</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/03_sting.jpg"/><div class="st-cap">3. ختم حكاية بيت</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/04_who_bills.jpg"/><div class="st-cap">4. جدول الأقساط</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/05_twist_gran.jpg"/><div class="st-cap">5. حكمة الجدة</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/06_more_drain.jpg"/><div class="st-cap">6. انكماش الراتب</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/07_waste_sama.jpg"/><div class="st-cap">7. ساما 476 مليار</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/08_waste_gauge.jpg"/><div class="st-cap">8. حد ثلث الراتب</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/09_reveal_zado.jpg"/><div class="st-cap">9. دخول زادو</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/10_feat_obl.jpg"/><div class="st-cap">10. شاشة الالتزامات</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/11_feat_avail.jpg"/><div class="st-cap">11. المتاح والمحجوز</div></div>
+    <div class="st-card"><img class="st-thumb" src="file:///workspaces/zad-app-1/veo/ep4/preview_stills/12_outro_ep5.jpg"/><div class="st-cap">12. تشويقة ح5</div></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,227 @@
+{
+ "gap": 0.16,
+ "tail": {
+  "hook": 0.28,
+  "who": 0.2,
+  "twist": 0.45,
+  "more": 0.25,
+  "waste": 0.3,
+  "reveal": 0.9,
+  "features": 0.25,
+  "family": 0.45,
+  "cta": 0.35,
+  "outro": 1.1
+ },
+ "cuts": {
+  "hook": [
+   {
+    "id": "4a1",
+    "s": 0.0,
+    "d": 4.777,
+    "media": {
+     "file": "e4_payday.jpg",
+     "isVideo": false,
+     "z0": 1.03,
+     "z1": 1.13,
+     "y0": -0.01,
+     "y1": 0.01,
+     "dim": 0.18
+    }
+   },
+   {
+    "id": "4a2",
+    "s": 4.777,
+    "d": 1.832,
+    "media": {
+     "file": "e4_shock.jpg",
+     "isVideo": false,
+     "z0": 1.02,
+     "z1": 1.14,
+     "shake": 10,
+     "dim": 0.18
+    }
+   },
+   {
+    "id": "4a3",
+    "s": 6.609,
+    "d": 4.981,
+    "media": {
+     "file": "e3_next.mp4",
+     "isVideo": true,
+     "z0": 1.04,
+     "z1": 1.16,
+     "dim": 0.22
+    }
+   }
+  ],
+  "who": [
+   {
+    "id": "4b1",
+    "s": 0.0,
+    "d": 5.95,
+    "media": {
+     "file": "e3_board.mp4",
+     "isVideo": true,
+     "z0": 1.05,
+     "z1": 1.14,
+     "dim": 0.22
+    }
+   },
+   {
+    "id": "4b2",
+    "s": 5.95,
+    "d": 4.121,
+    "media": {
+     "file": "e3_mom.mp4",
+     "isVideo": true,
+     "startFrom": 0.25,
+     "z0": 1.03,
+     "z1": 1.13,
+     "dim": 0.2
+    }
+   },
+   {
+    "id": "4b3",
+    "s": 10.071,
+    "d": 4.229,
+    "media": {
+     "file": "e3_fahd.mp4",
+     "isVideo": true,
+     "z0": 1.03,
+     "z1": 1.14,
+     "dim": 0.2
+    }
+   }
+  ],
+  "twist": [
+   {
+    "id": "4c1",
+    "s": 0.0,
+    "d": 5.18,
+    "media": {
+     "file": "e3_gran.mp4",
+     "isVideo": true,
+     "z0": 1.03,
+     "z1": 1.15,
+     "dim": 0.18
+    }
+   }
+  ],
+  "more": [],
+  "waste": [],
+  "reveal": [
+   {
+    "id": "4g1",
+    "s": 0.0,
+    "d": 0.751,
+    "media": {
+     "file": "n_shadow.jpg",
+     "isVideo": false,
+     "z0": 1.04,
+     "z1": 1.22,
+     "dim": 0.12
+    }
+   },
+   {
+    "id": "4g2",
+    "s": 0.751,
+    "d": 1.549,
+    "media": {
+     "file": "n_open.mp4",
+     "isVideo": true,
+     "z0": 1.05,
+     "z1": 1.14,
+     "dim": 0.1
+    }
+   }
+  ],
+  "features": [
+   {
+    "id": "4h1",
+    "s": 0.0,
+    "d": 13.521,
+    "media": null
+   },
+   {
+    "id": "4h2",
+    "s": 13.521,
+    "d": 1.629,
+    "media": {
+     "file": "n_happy.mp4",
+     "isVideo": true,
+     "z0": 1.04,
+     "z1": 1.12,
+     "dim": 0.1
+    }
+   }
+  ],
+  "family": [
+   {
+    "id": "4i1",
+    "s": 0.0,
+    "d": 5.14,
+    "media": {
+     "file": "r_ktower.jpg",
+     "isVideo": false,
+     "z0": 1.18,
+     "z1": 1.04,
+     "x0": -0.02,
+     "x1": 0.02,
+     "dim": 0.28
+    }
+   }
+  ],
+  "cta": [
+   {
+    "id": "4j1",
+    "s": 0.0,
+    "d": 3.481,
+    "media": {
+     "file": "e3_coffee.mp4",
+     "isVideo": true,
+     "z0": 1.03,
+     "z1": 1.12,
+     "dim": 0.18
+    }
+   },
+   {
+    "id": "4j2",
+    "s": 3.481,
+    "d": 7.259,
+    "media": {
+     "file": "n_end.jpg",
+     "isVideo": false,
+     "z0": 1.01,
+     "z1": 1.06,
+     "dim": 0.15
+    }
+   }
+  ],
+  "outro": [
+   {
+    "id": "4k1",
+    "s": 0.0,
+    "d": 2.6,
+    "media": {
+     "file": "e3_family.mp4",
+     "isVideo": true,
+     "z0": 1.04,
+     "z1": 1.1,
+     "dim": 0.18
+    }
+   },
+   {
+    "id": "4k2",
+    "s": 2.6,
+    "d": 5.96,
+    "media": {
+     "file": "e4_next_ep5.jpg",
+     "isVideo": false,
+     "z0": 1.03,
+     "z1": 1.14,
+     "dim": 0.18
+    }
+   }
+  ]
+ }
+}
