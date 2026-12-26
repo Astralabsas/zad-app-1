@@ -100,3 +100,21 @@ Deno.test("an answer that is not a name, and a name after another reply, are lef
 Deno.test("a message to a known name is not ours", async () => {
   assertEquals(await answerKin("قول لندى إني هتأخر", world().port), null);
 });
+
+Deno.test("a name, or a known role, that says mother is not offered as «بابا», and the admin comes first", async () => {
+  const partners = [
+    person("n", "ماما نادية", "member"),
+    person("h", "هالة", "member", { householdRole: "wife" }),
+    person("s", "شادي", "member"),
+    person("a", "سامر", "admin"),
+    KID,
+  ];
+  const r = await answerKin(CHILD, world({ partners }).port);
+  assertEquals(r?.reply, "بابا يبقى مين: سامر ولا شادي؟");
+});
+
+Deno.test("«ماما» keeps the one called so and drops a known father", async () => {
+  const partners = [person("a", "سامر", "admin", { householdRole: "father" }), person("n", "ماما نادية", "member"), KID];
+  const r = await answerKin("عايز أشتري لعبة بـ٥٠٠ جنيه ابعت لماما توافق", world({ partners }).port);
+  assert(!r?.reply.includes("سامر"), r?.reply);
+});
