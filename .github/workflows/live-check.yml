@@ -9,7 +9,12 @@ on:
     branches: [main]
   schedule:
     - cron: "40 5 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      remove_qa_accounts:
+        description: Queue the lost family-exam accounts for the daily purge (off = count them only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +38,7 @@ jobs:
       - name: Use the live server like the app
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          QA_APPLY: ${{ inputs.remove_qa_accounts && 'yes' || 'no' }}
         run: |
           REF=$(grep -oP '(?<=^id = ")[^"]+' supabase/config.toml)
           KEYS=$(supabase projects api-keys --project-ref "$REF" -o json)
@@ -41,3 +47,4 @@ jobs:
           echo "::add-mask::$SMOKE_SERVICE_KEY"
           export SMOKE_ANON_KEY SMOKE_SERVICE_KEY SMOKE_CONFIRM=yes SMOKE_SUPABASE_URL="https://$REF.supabase.co"
           deno run --allow-net --allow-env supabase/scripts/live_smoke.ts
+          deno run --allow-net --allow-env supabase/scripts/remove_qa_accounts.ts
