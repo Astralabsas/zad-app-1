@@ -1107,7 +1107,6 @@ void main() {
     test('only what the server days call missing goes on the list', () async {
       pantryRemote.rows = <Map<String, dynamic>>[
         for (final (id, name, quantity, threshold) in <(String, String, int, int)>[
-
           ('sugar', 'سكر', 6, 7),
           ('milk', 'لبن', 6, 2),
           ('salt', 'ملح', 1, 2),
