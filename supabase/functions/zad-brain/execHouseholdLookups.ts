@@ -38,7 +38,7 @@ import { commitIntent, DUPLICATE_REPLY, intentSource, refusalText } from "./comm
 import { handoverCard, HANDOVER_DEFAULT_DAYS } from "./handover.ts";
 import { daysLeft } from "./documents.ts";
 import { householdUserIds, loadRestockVerdicts } from "./restockJudge.ts";
-import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, latestRatings, type PricePaid, type RatingRow, medicinesDue, planMedicineFirst } from "./restockBudget.ts";
+import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, latestRatings, type PricePaid, purchasePrices, type RatingRow, medicinesDue, planMedicineFirst } from "./restockBudget.ts";
 import { householdMedicines } from "./householdMedicines.ts";
 import { choosePlan } from "./layeredWiring.ts";
 import { describeWhereToBuy, type WhereDeal, type WhereReport, WHERE_WINDOW_DAYS, whereToBuy } from "./whereToBuy.ts";
@@ -47,7 +47,8 @@ import { describeConflicts, parseConflictInput } from "./constraintConflicts.ts"
 import { type SpendRow } from "./paydayOdds.ts";
 import { describeReorder, parseReorderInput } from "./pharmacyReorderTool.ts";
 import { budgetAtStart, circumstanceBudget, circumstanceBudgetLine, circumstanceCost } from "./circumstanceBudget.ts";
-import { loadWeather, weatherForSnapshot } from "./weather.ts";
+import { loadHomePoint, loadWeather, weatherForSnapshot } from "./weather.ts";
+import { loadPaidRows } from "./ownPurchasePrice.ts";
 import { dealCountry } from "./tasteDeals.ts";
 import { monthlyAverages, monthRunway, projectDecision } from "./decisionImpact.ts";
 import { DECISION_OPEN_MAX } from "./decisionReview.ts";
@@ -511,6 +512,8 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const w = await loadWeather(sb, {
         country: (u as { country?: string | null } | null)?.country ?? snap?.country,
         city: city || snap?.customer?.city || null,
+        // A named city is the question; otherwise the same place the greeting uses.
+        point: city ? null : await loadHomePoint(sb, userId),
         timeZone: snap?.now_local?.time_zone ?? "UTC",
       });
       if (!w) return "مش قادر أجيب الجو دلوقتي — قوله كده بصراحة، وماتخمّنش درجات حرارة.";
@@ -712,7 +715,10 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const inventory = ((invRes.data ?? []) as Array<Parameters<typeof verdictOf>[0] & { item_name: string | null }>)
         .map((row) => ({ item_name: row.item_name, verdict: verdictOf(row) }));
       // فشل قراية الأسعار = كل حاجة «محتاج سعره»، مش رقم مخترع.
-      const paid = latestPaid(paidRes.error ? [] : (paidRes.data ?? []) as PricePaid[]);
+      const paid = latestPaid([
+        ...(paidRes.error ? [] : (paidRes.data ?? []) as PricePaid[]),
+        ...purchasePrices(await loadPaidRows(sb, userId), currency),
+      ]);
       // فشل قراية التصنيفات = الخطة من غير تصنيف.
       const ratings = latestRatings(ratingRes.error ? [] : (ratingRes.data ?? []) as RatingRow[]);
       // ZAD_LAYERED_SOLVE مقفول افتراضياً = planOnBudget القديمة بالظبط.

@@ -4,11 +4,12 @@
 // ضروري = isEssential (restockCycle.ts)، مهم = صنف بيتعاد شراه بدورة، كمالي = الباقي. الضروري بيتأمن الأول
 // والباقي knapsack بوزن الطبقة × الاستعجال (`_shared/or/pantryPriorities.ts`).
 //
-// **مفيش سعر مخترع.** السعر يا إما من سطر القايمة (estimated_price) يا إما آخر سعر دفعه البيت نفسه في price_index
-// بنفس العملة. الصنف اللي مالوش سعر معروف مابيدخلش الحساب، وبيطلع في «محتاج سعره» عشان العميل يقوله.
+// **مفيش سعر مخترع.** السعر آخر سعر دفعه البيت (فواتيره وprice_index) بنفس العملة، وإلا سطر القايمة (estimated_price).
+// الصنف اللي مالوش سعر معروف مابيدخلش الحساب، وبيطلع في «محتاج سعره» عشان العميل يقوله.
 
 import { planRestock, type PurchaseRating, type RestockItem, type Tier } from "../_shared/or/pantryPriorities.ts";
 import { healthFlag } from "./decideRestock.ts";
+import type { PaidRow } from "./ownPurchasePrice.ts";
 import { medicineRunOut, type RunOutRow } from "../_shared/or/medicineRunOut.ts";
 import { priorCycleDays, restockKey, type RestockVerdict } from "../_shared/restockCycle.ts";
 
@@ -65,8 +66,8 @@ export function medicinesDue(
     const key = restockKey(name);
     const run = medicineRunOut(row, today);
     if (!key || out.has(key) || !run || run.daysLeft > MEDICINE_DUE_DAYS) continue;
-    const price = listed.get(key) ?? paid.get(key) ?? null;
-    out.set(key, { name, daysLeft: run.daysLeft, price, priceSource: listed.has(key) ? "list" : price !== null ? "paid" : null });
+    const price = paid.get(key) ?? listed.get(key) ?? null;
+    out.set(key, { name, daysLeft: run.daysLeft, price, priceSource: paid.has(key) ? "paid" : price !== null ? "list" : null });
   }
   return [...out.values()].sort((a, b) => a.daysLeft - b.daysLeft);
 }
@@ -128,6 +129,18 @@ function daysLeftOf(v: RestockVerdict | null): number {
   return 3;
 }
 
+/** Receipt lines in [currency] as unit prices paid. */
+export function purchasePrices(rows: readonly PaidRow[], currency: string): PricePaid[] {
+  const cur = currency.trim().toUpperCase();
+  return rows.filter((r) => cur && String(r.currency ?? "").trim().toUpperCase() === cur).flatMap((r) =>
+    ((Array.isArray(r.lines) ? r.lines : []) as Array<Record<string, unknown> | null>).flatMap((line) => {
+      const quantity = Number(line?.quantity) > 0 ? Number(line?.quantity) : 1;
+      return [...new Set([line?.name, line?.product])].filter((n): n is string => typeof n === "string")
+        .map((item_name) => ({ item_name, price: asMoney(Number(line?.price) / quantity), timestamp: r.created_at ?? null }));
+    })
+  );
+}
+
 /** آخر سعر دفعه البيت لكل صنف (بالمفتاح المطبّع). */
 export function latestPaid(rows: ReadonlyArray<PricePaid>): Map<string, number> {
   const best = new Map<string, { price: number; at: number }>();
@@ -177,12 +190,12 @@ export function budgetCandidates(
     if (!key || out.has(key)) continue;
     const v = verdicts.get(key) ?? null;
     const listPrice = Number(r.estimated_price);
-    const price = Number.isFinite(listPrice) && listPrice > 0 ? listPrice : paid.get(key) ?? null;
+    const price = paid.get(key) ?? (Number.isFinite(listPrice) && listPrice > 0 ? listPrice : null);
     const rating = ratings.get(key);
     out.set(key, {
       ...(rating && rating !== "disliked" ? { rating } : {}),
       name, tier: tierOf(v, name), daysLeft: daysLeftOf(v), price,
-      priceSource: Number.isFinite(listPrice) && listPrice > 0 ? "list" : price !== null ? "paid" : null,
+      priceSource: paid.has(key) ? "paid" : price !== null ? "list" : null,
     });
   }
   for (const r of inventory) {
