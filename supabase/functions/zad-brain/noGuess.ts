@@ -82,6 +82,16 @@ export function withinTime<T>(work: Promise<T | null>, ms: number): Promise<T | 
   });
 }
 
+/** The customer's words of the last day from the stored turns; [fallback] when none were read. */
+export function saidLastDay(
+  turns: readonly { role: string; text: string; at?: string }[] | null,
+  fallback: readonly string[],
+  now = Date.now(),
+): string[] {
+  const day = (turns ?? []).filter((t) => t.role === "user" && (!t.at || now - Date.parse(t.at) <= 24 * 3600_000)).map((t) => t.text);
+  return day.length ? day : [...fallback];
+}
+
 /**
  * The prompt block for a price question, "" for any other message. [lookup] answers with the text of webPriceReply, or null
  * when nothing trustworthy was found. [keep] lets a late search finish and fill the 7-day cache.

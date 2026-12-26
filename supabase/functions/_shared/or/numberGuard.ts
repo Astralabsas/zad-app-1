@@ -91,6 +91,46 @@ export function statedNumbers(text: string): number[] {
   return [...scaled, ...(/ألفين|الفين/.test(t) ? [2000] : /(?<![ء-ي])(?:ب|و)?[أا]لف(?![ء-ي])/.test(t) ? [1000] : [])];
 }
 
+// A key or a value that names a record or a moment: its digits are not money.
+const NOT_MONEY_KEY = /(?:^|_)(?:id|ids|uuid|date|time|at)$|(?:Id|At|Date|Time)$|^(?:date|time)_/;
+const MONTH = "(?:يناير|فبراير|مارس|[أإا]بريل|مايو|يوني[وة]|يولي[وة]|[أا]غسطس|سبتمبر|[أا]كتوبر|نوفمبر|ديسمبر|" +
+  "Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?![a-zء-ي])";
+const IDS_AND_DATES = new RegExp(
+  [
+    "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+    "\\d{4}-\\d{2}-\\d{2}(?:[T ]\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:Z|[+-]\\d{2}(?::?\\d{2})?)?)?",
+    "\\d{1,2}:\\d{2}(?::\\d{2})?",
+    "\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?",
+    `\\d{1,2}\\s+(?:من\\s+)?(?:شهر\\s+)?${MONTH}(?:\\s+20\\d{2})?`,
+    `${MONTH}\\s+(?:\\d{1,2}(?!\\d)(?:,?\\s+20\\d{2})?|20\\d{2})`,
+  ].join("|"),
+  "gi",
+);
+const undated = (text: string): string => normalizeDigits(text).replace(IDS_AND_DATES, " ");
+
+/** The texts and numbers of a source that may hold money; a JSON source is read by its fields. */
+function moneyTexts(source: string): string[] {
+  const walk = (value: unknown): string[] => {
+    if (typeof value === "number") return [String(value)];
+    if (typeof value === "string") return /^\s*[[{]/.test(value) ? moneyTexts(value) : [undated(value)];
+    if (Array.isArray(value)) return value.flatMap(walk);
+    if (!value || typeof value !== "object") return [];
+    return Object.entries(value).flatMap(([key, v]) => NOT_MONEY_KEY.test(key) ? [] : walk(v));
+  };
+  try {
+    return walk(JSON.parse(source));
+  } catch {
+    return [undated(source)];
+  }
+}
+
+/** [known]: every number a reply may repeat. [amounts]: those that may also be added or divided. */
+export function sourceNumbers(source: string): { known: number[]; amounts: number[] } {
+  const texts = moneyTexts(source);
+  const known = texts.flatMap(statedNumbers);
+  return { known, amounts: [...texts.flatMap(moneyAmounts), ...known.filter((n) => n >= 100)] };
+}
+
 // «على ٨» is not a way people split money; every extra divisor lets one more invented number through.
 const MONTHS = [2, 3, 4, 6, 12];
 const near = (n: number, a: number): boolean => Math.abs(n - a) <= Math.max(0.01 * Math.abs(a), 1);

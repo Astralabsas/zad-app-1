@@ -1,7 +1,7 @@
 // م٤.٢ (ZAD_OR_PLAN): حارس الأرقام على أدوات المحرك. أي رقم في الرد مش جاي من نتيجة الأداة ولا من كلام العميل
 // = الرد يتبدّل بنص الأداة نفسه (قالب ثابت)، مش بكلام الموديل. بيشتغل على أدوات المحرك بس، مش على كل رد.
 
-import { checkNumbers, extractNumbers, statedNumbers, unknownMoney } from "../_shared/or/numberGuard.ts";
+import { checkNumbers, extractNumbers, sourceNumbers, unknownMoney } from "../_shared/or/numberGuard.ts";
 
 /** الأدوات اللي نتيجتها حساب مضمون، ورد الموديل عليها ما يضيفش أرقام. */
 export const ENGINE_TOOLS: ReadonlySet<string> = new Set(["restock_on_budget", "plan_menu", "plan_gathering_time", "safe_daily_spend", "check_medicine_reorder", "check_constraint_conflicts", "decide_restock"]);
@@ -61,8 +61,9 @@ export async function guardMoney(
   rewrite: (note: string) => Promise<string | null | undefined>,
   fallback: string = NO_PRICE_REPLY.ar,
 ): Promise<{ reply: string; unknown: number[] }> {
-  const own = sources.own.flatMap(statedNumbers);
-  const known = [...own, ...sources.data.flatMap(statedNumbers)];
+  const mine = sources.own.map(sourceNumbers);
+  const own = mine.flatMap((s) => s.amounts);
+  const known = [...mine, ...sources.data.map(sourceNumbers)].flatMap((s) => s.known);
   const check = (text: string) => unknownMoney(text, known, own);
   const unknown = check(reply);
   if (unknown.length === 0) return { reply, unknown };

@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { asksWallet, guaranteedItem, guaranteeUntil, statedPayDay, walletNamed } from "./saidToKeep.ts";
+import { asksWallet, guaranteedItem, guaranteeUntil, statedPayDay, walletNamed, withoutAskedWallet } from "./saidToKeep.ts";
 import { forcedIntentTool } from "./forcedIntent.ts";
 import { wantsForcedLog } from "./forcedLog.ts";
 
@@ -69,4 +69,18 @@ Deno.test("guarantee: months and years, from today", () => {
     assertEquals(guaranteeUntil(m, "2026-12-26"), null, m);
   }
   assertEquals(guaranteedItem("صيانة تلاجة"), "تلاجة");
+});
+
+Deno.test("a wallet the customer named is not asked again", () => {
+  const paid = "الفني صلحها ودفعت ١٢٠٠ كاش";
+  assertEquals(withoutAskedWallet("دفعتها كاش ولا كارت؟", paid, true), "راجع الكارت وأكّده.");
+  assertEquals(withoutAskedWallet("تمام، سجلتها.\nدفعتها كاش ولا كارت؟", paid, false), "تمام، سجلتها.");
+  assertEquals(withoutAskedWallet("حمد لله إنها اتصلحت. دفعت بالكارت أو كاش؟", paid, true), "حمد لله إنها اتصلحت.");
+});
+
+Deno.test("the wallet question stays when the customer did not name one", () => {
+  const q = "دفعتها كاش ولا كارت؟";
+  for (const said of ["دفعت ١٢٠٠", "دفعت جزء كاش وجزء فيزا", "دفعت ١٢٠٠ مش كاش"]) assertEquals(withoutAskedWallet(q, said, true), q);
+  assertEquals(withoutAskedWallet(q, "دفعت ١٢٠٠ كاش", false), q);
+  assertEquals(withoutAskedWallet("الكاش اللي معاك ٥٠٠.", "دفعت ١٢٠٠ كاش", true), "الكاش اللي معاك ٥٠٠.");
 });

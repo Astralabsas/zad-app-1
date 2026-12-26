@@ -125,7 +125,7 @@ import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive, recordMeasurement } from "./twinForecast.ts";
 import { declinedNow, dropRepeatSearchOffer, loadOffered, offeredIn, rememberDeclined, rememberShown, shownInFinalReply } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
-import { fixWeekdays, priceContext } from "./noGuess.ts";
+import { fixWeekdays, priceContext, saidLastDay } from "./noGuess.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { challengeDayIndex, suggestChallengeCap } from "../_shared/savingsChallenge.ts";
 import { type SavingsAgreement, savingsAgreementFrom } from "../_shared/savingsAgreement.ts";
@@ -226,7 +226,7 @@ import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescuePla
 import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
-import { guaranteedItem, guaranteeUntil, statedPayDay } from "./saidToKeep.ts";
+import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
 import { statedCashCard } from "./statedCash.ts";
 import { endsOnProposals, proposalsReply } from "./proposalStop.ts";
 import {
@@ -3184,7 +3184,7 @@ async function handleAgentTurnInLane(
   // plan 3.4: a compare / repair-or-buy question gets its price looked up now, not left to the model.
   const pricesEarly = priceContext({
     message: said.message,
-    earlier: history.slice(0, -1).filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")),
+    earlier: saidLastDay(await sharedHistoryEarly, history.slice(0, -1).filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? ""))),
     keep: (work) => afterResponse("price lookup", work),
     lookup: async (item) => {
       const { data } = await sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle();
@@ -3959,7 +3959,8 @@ async function handleAgentTurnInLane(
   }, writesArabic(message) ? NO_PRICE_REPLY.ar : msgDialect === "TR" ? NO_PRICE_REPLY.tr : NO_PRICE_REPLY.en);
   if (money.reply === NO_PRICE_REPLY.ar) money.reply = inDialect(money.reply, await customerDialect(sb, userId, message));
   if (money.unknown.length) console.warn("[agent_turn] amounts from nowhere:", money.unknown.length);
-  let reply = money.reply;
+  let reply = withoutAskedWallet(money.reply, said.message, proposals.length > 0);
+  if (reply !== money.reply) reply = inDialect(reply, await customerDialect(sb, userId, message));
   if (executed.length === 0 && proposals.length === 0 && unbackedReminderClaim(message, reply, priorAssistantText(history))) {
     reply = unbackedReminderReply(message);
   }
