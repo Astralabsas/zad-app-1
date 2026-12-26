@@ -81,6 +81,7 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 - Flutter: `flutter analyze` (لازم «No issues found!») و`flutter test`. **ممنوع `flutter build` والمحاكي والـSDK داخل الكودسبيس** (المساحة): البناء والسكرين شوتس في `emulator-visual-check.yml` بالسحابة. اقرا `EXIT=` الحقيقي، مش آخر سطر في `| tail`.
 - رحلات العميل (ضغط وكتابة وتأكيد النتيجة): `zad_flutter/test/support/journeys.dart`. محلياً `flutter test test/app/journeys_test.dart`، ونفسها بتتصوّر على المحاكي في `emulator-visual-check.yml` (سطور `ZADJOURNEY` في artifact الـdiagnostics).
 - فحص السيرفر الحقيقي (يدوي، مش في الـCI): `scripts/qa/live_e2e.py` بأربع حسابات `qa-test-*@zad-qa.invalid` بس (المتغيرات وإزاي في رأس الملف). بيكتب صفوف على الإنتاج تحت الحسابات دي: امسحها بعد الفحص.
+- تجربة العيلة (معيار قبول الخطة، يدوي): `scripts/qa/family_problem_live.py`، خمس أفراد وهميين بيكلموا زاد جملة جملة زي التطبيق. هات مشكلة ماحدش كتب لها تست، ماتقولوش الحل، غيّر ظرف في النص، واكتب النتيجة في `docs/agent/evidence/`. آخرها `bye` دايماً.
 
 ## قواعد مابتتكسرش
 
