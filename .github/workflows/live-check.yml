@@ -47,4 +47,7 @@ jobs:
           echo "::add-mask::$SMOKE_SERVICE_KEY"
           export SMOKE_ANON_KEY SMOKE_SERVICE_KEY SMOKE_CONFIRM=yes SMOKE_SUPABASE_URL="https://$REF.supabase.co"
           deno run --allow-net --allow-env supabase/scripts/live_smoke.ts
-          deno run --allow-net --allow-env supabase/scripts/remove_qa_accounts.ts
+          # By hand only: the daily check must not list accounts, nor turn red for a reason customers never feel.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            deno run --allow-net --allow-env supabase/scripts/remove_qa_accounts.ts
+          fi
