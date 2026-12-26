@@ -125,6 +125,7 @@ import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive, recordMeasurement } from "./twinForecast.ts";
 import { declinedNow, dropRepeatSearchOffer, loadOffered, offeredIn, rememberDeclined, rememberShown, shownInFinalReply } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
+import { fixWeekdays, priceContext } from "./noGuess.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { challengeDayIndex, suggestChallengeCap } from "../_shared/savingsChallenge.ts";
 import { type SavingsAgreement, savingsAgreementFrom } from "../_shared/savingsAgreement.ts";
@@ -140,7 +141,7 @@ import { seasonFor, seasonInstruction, upcomingSeason, upcomingSeasonInstruction
 import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from "../_shared/seasonCalendar.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
-import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
+import { guardEngineReply, guardMoney, NO_PRICE_REPLY, type EngineOutput } from "./engineGuard.ts";
 import { appointmentMove, chooseCategory, clockReminderAt, type FastIntent, oneExpense, oneListLine, onePantryRow, parseFastPath, saidCurrency, saysBought } from "./fastPath.ts";
 import { CURRENCY_WORD } from "../_shared/arabicText.ts";
 import { recordUsage } from "../_shared/usageLedger.ts";
@@ -3180,6 +3181,21 @@ async function handleAgentTurnInLane(
   ctx.heard = history.filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")).join("\n").slice(-3000);
   ctx.said = String(message ?? "");
   ctx.asked = priorAssistantText(history);
+  // plan 3.4: a compare / repair-or-buy question gets its price looked up now, not left to the model.
+  const pricesEarly = priceContext({
+    message: said.message,
+    earlier: history.slice(0, -1).filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")),
+    keep: (work) => afterResponse("price lookup", work),
+    lookup: async (item) => {
+      const { data } = await sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle();
+      const me = data as { country?: string | null; currency?: string | null } | null;
+      const found = await webPrice(sb, {
+        item, country: me?.country ?? snap?.country ?? null, currency: me?.currency ?? null,
+        search: (payload) => callCoreIntel("estimate_price", payload, userId),
+      });
+      return found ? webPriceReply(found, item) : null;
+    },
+  });
   // البوت بيلزق السؤال بنفسه؛ التطبيق بيتلزق له هنا، في اللي الموديل بيقراه بس (المحفوظ كلام العميل).
   const openQ = await openQEarly;
   const answerTool = openQ ? questionTool(openQ, snap) : null;
@@ -3315,6 +3331,7 @@ async function handleAgentTurnInLane(
       : "",
     // «هشتري موبايل بـ٢٠ ألف»: الحساب بالكود (persona.ts) — الاعتراض برقم مايتسابش لحساب الموديل.
     purchase: purchaseCheckBlock(message, snap?.available, snap?.currency),
+    prices: await pricesEarly,
     chat: buildChatSystemPrompt(chatSnap, body.voice_mode === true, ruleToolsFor(scopedTools, intentToolHints(said.message, priorAssistantText(history)), onDemandPrompt(), said.message), snapScope),
   };
   // بند ٥٠: القاعدة في البرومبت لما الكلام عن السكر أو الأنسولين (والفلتر تحت بيطبّقها في الكود).
@@ -3339,7 +3356,7 @@ async function handleAgentTurnInLane(
     scopedTools, intentToolHints(said.message, priorAssistantText(history)), [], 0, mentionsLifeFact(said.message),
   )).length;
   // لو جيميناي كله وقع ووصلنا لـ Groq: برومبت مختصر بنفس اللهجة (الفجوة ١٣).
-  const groqSystem = groqSystemFor(chatSnap, chatSnap.dialect_hint_text) + promptParts.purchase;
+  const groqSystem = groqSystemFor(chatSnap, chatSnap.dialect_hint_text) + promptParts.purchase + promptParts.prices;
 
   const executed: Array<{ tool: string; ok: boolean; summary: string; undo_id?: string }> = [];
   let lastRemember: string | null = null;
@@ -3917,7 +3934,32 @@ async function handleAgentTurnInLane(
       console.warn("[agent_turn] answer after tools failed:", (e as Error)?.message ?? e);
     }
   }
-  let reply = modelText.trim();
+  // plan 3.4: only the model's words are checked; receipts and fixed replies below are the system's.
+  const money = await guardMoney(modelText.trim(), {
+    own: [
+      ...history.flatMap((t) => t.role === "tool" ? t.results.map((r) => r.content) : [t.text ?? ""]),
+      ...[...executed, ...proposals].map((e) => e.summary),
+      promptParts.prices,
+      promptParts.purchase,
+      // The snapshot's own totals (available, limit…), not its rows.
+      Object.values(chatSnap).filter((v) => typeof v === "number").join(" "),
+    ],
+    data: [promptSnap, promptParts.care, promptParts.held_back, promptParts.agent_mail, promptParts.while_away]
+      .map((part) => JSON.stringify(part ?? "")),
+  }, async (note) => {
+    const again = await callModel({
+      model: MODEL_ROUTINE, system: systemPrompt + note, tools: [], history: historyForAnswer(history), maxTokens: 1200,
+      temperature: turnTemperature(body.voice_mode === true), groqSystem: groqSystem + note,
+    });
+    inputTokens += again.usage.inTok;
+    outputTokens += again.usage.outTok;
+    calls.model++;
+    calls.retries++;
+    return again.text;
+  }, writesArabic(message) ? NO_PRICE_REPLY.ar : msgDialect === "TR" ? NO_PRICE_REPLY.tr : NO_PRICE_REPLY.en);
+  if (money.reply === NO_PRICE_REPLY.ar) money.reply = inDialect(money.reply, await customerDialect(sb, userId, message));
+  if (money.unknown.length) console.warn("[agent_turn] amounts from nowhere:", money.unknown.length);
+  let reply = money.reply;
   if (executed.length === 0 && proposals.length === 0 && unbackedReminderClaim(message, reply, priorAssistantText(history))) {
     reply = unbackedReminderReply(message);
   }
@@ -3978,6 +4020,7 @@ async function handleAgentTurnInLane(
     console.warn("[agent_turn] number guard replaced the reply; unknown numbers:", numberVerdict.unknown.join(","));
     reply = numberVerdict.reply;
   }
+  reply = fixWeekdays(reply, snap?.now_local?.date ?? new Date().toISOString().slice(0, 10));
   // «تحب أساعدك في حاجة تانية؟» في الآخر = كلام آلة (persona.ts). الفضول والعرض المحدد بيفضلوا.
   reply = dropServiceCloser(reply);
   if (soulEnabled()) reply = stripClicheOpener(reply);
