@@ -95,6 +95,15 @@ export function resolvePartner(
   return { kind: "none" };
 }
 
+// A message that waits for an answer: «؟», a question word, «تقدري…», or «ممكن/عندك…» at its start.
+const ASKS = new RegExp(
+  "(?:^|\\s)(?:مين|امتي|متي|فين|وين|ليه|ليش|ازاي|كيف|كام|كم|هل|[هحب]?ت(?:قدر|عرف)(?:ي|وا|و)?)(?=\\s|$|[،,.!])|^(?:ممكن|ينفع|عندك|عندكم|معاك|معاكم)(?=\\s)",
+);
+export const isQuestion = (text: string): boolean => /[؟?]/.test(text) || ASKS.test(normalizeAr(text));
+
+/** «مين فيهم» in a question to several people is «مين فيكم» to them. */
+export const toSeveral = (text: string): string => text.replace(/(?<!\p{L})([وف]?(?:في|من|عند|معا))هم(?!\p{L})/gu, "$1كم");
+
 /** سقف التوجيه المباشر اليومي لكل مرسل — مستقل عن DAILY_NOTIFICATION_PUSH_CAP (نفس القيمة). */
 export const RELAY_DAILY_CAP = 12;
 

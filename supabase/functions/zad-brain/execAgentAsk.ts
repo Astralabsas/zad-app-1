@@ -2,6 +2,7 @@
 // لو B سمح بالمجال (familyScope.can) وفيه معلومات: الإجابة فوراً لـA من اللي سمح بيه، من غير ما نزعج B.
 // غير كده: B بيتسأل مرة واحدة، وردّه (نعم/لأ/بعدين) هو اللي بيحدد. fail closed في كل خطوة.
 // الصف في zad_agent_handoffs نوع agent_ask؛ السؤال والرد جوه payload (مفيش أعمدة جديدة).
+// payload.free = سؤال وصل للفرد نفسه («اسأل هالة…»، familyQuestionTurn.ts): بيرد بكلامه هو خلال ٤٨ ساعة، وكلامه بيرجع للي سأل بس.
 
 import { appointmentFacts } from "../_shared/appointmentFacts.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -13,14 +14,23 @@ import { askOwnerText, declinedText, relayAnswerText } from "../_shared/agentAsk
 import { parsePermissionReply } from "../_shared/permissionReply.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
+import type { RelayPort } from "./execFamilyRelay.ts";
+import { answerNews, plain, sameMatter, shareable } from "./familyQuestion.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
 
 const DOMAINS: readonly Domain[] = ["tasks", "goals", "spending", "budget_total", "medicines", "inventory", "memory", "schedule"];
 const QUESTION_MAX = 300;
 /** سؤال محدش رد عليه بعد ٢٤ ساعة بيتقفل. */
 export const AGENT_ASK_TTL_MS = 24 * 3_600_000;
+/** والسؤال الحر بيستنى يومين. */
+export const FREE_ASK_TTL_MS = 48 * 3_600_000;
+export const askTtlMs = (payload?: { free?: boolean } | null) => payload?.free ? FREE_ASK_TTL_MS : AGENT_ASK_TTL_MS;
 
-export interface AskRow { id: string; status: string; from_user_id: string; family_id: string; created_at: string; payload: { question?: string; domain?: string; answer?: string } }
+export interface AskRow {
+  id: string; status: string; from_user_id: string; to_user_id?: string; family_id: string; created_at: string; done_at?: string | null;
+  /** RLS: الاتنين يقدروا يقروا الصف، فـanswer هو الكلام اللي ينفع يوصل بس. */
+  payload: { question?: string; domain?: string; answer?: string; free?: boolean; from_alias?: string; to_alias?: string };
+}
 
 export interface AgentAskPort {
   household: ReturnType<typeof supabaseHandoffPort>["household"];
@@ -34,6 +44,46 @@ export interface AgentAskPort {
   notify(userId: string, title: string, body: string): Promise<void>;
   /** B في ساعات هدوءه دلوقتي؟ */
   quiet(userId: string, nowMs: number): Promise<boolean>;
+  /** The free questions of the last two days this person sent or got, waiting and answered, newest first. One read. */
+  freeRows(side: "from_user_id" | "to_user_id", userId: string, nowMs: number): Promise<AskRow[]>;
+}
+
+/**
+ * A question that was just relayed stays open until they answer. A child's question to an adult is a message and no more: the rule
+ * of execAskMemberAgent below.
+ */
+export function freeAskTracker(port: Pick<AgentAskPort, "scope" | "insert">, now: () => number = Date.now): NonNullable<RelayPort["track"]> {
+  let scope: Promise<FamilyScope> | null = null; // one load for all the people of one question
+  return async ({ fromUserId, fromAlias, familyId, to, text }) => {
+    const members = (await (scope ??= port.scope(fromUserId, familyId))).members;
+    const from = members.find((m) => m.id === fromUserId), target = members.find((m) => m.id === to.userId);
+    if (!from || !target || (from.minor && !target.minor)) return false;
+    const payload = { free: true, question: text, message: text, domain: "general", from_alias: fromAlias, to_alias: to.alias ?? to.label ?? null };
+    return await port.insert({
+      family_id: familyId, from_user_id: fromUserId, to_user_id: to.userId, handoff_kind: "agent_ask", payload,
+      status: "delivered", delivered_at: new Date(now()).toISOString(),
+    }) === null;
+  };
+}
+
+/**
+ * The relative's own words go to the one who asked, and to nobody else. One answer settles the same matter asked twice.
+ * «closed» = someone settled it first; «unclear» = a private answer with no yes or no in it, so nothing can be passed on.
+ */
+export async function passAnswerOn(
+  row: AskRow, userId: string, words: string, port: Pick<AgentAskPort, "settle" | "notify" | "freeRows">, nowMs = Date.now(),
+): Promise<{ passed: string; kept: boolean } | "closed" | "unclear"> {
+  const { text, kept } = shareable(words);
+  if (!text) return "unclear";
+  if (!await port.settle(row.id, "delivered", "done", { ...row.payload, answer: text })) return "closed";
+  const question = row.payload.question ?? "";
+  for (const r of await port.freeRows("to_user_id", userId, nowMs)) {
+    if (r.id === row.id || r.status !== "delivered" || r.from_user_id !== row.from_user_id || !sameMatter(r.payload.question ?? "", question)) continue;
+    await port.settle(r.id, "delivered", "done", { ...r.payload, answer: text });
+  }
+  const news = answerNews({ ...row, payload: { ...row.payload, answer: text } }, await port.freeRows("from_user_id", row.from_user_id, nowMs));
+  await port.notify(row.from_user_id, news.title, news.body);
+  return { passed: text, kept };
 }
 
 /** حقائق حساسة (صحة، نفسية، دين…) عمرها ما بتتبعت لحد تاني، حتى بموافقة B على الإجابة. */
@@ -88,7 +138,8 @@ export async function execAskMemberAgent(userId: string, input: any, port: Agent
   return `asked: ${alias} مسموحش لعقلك يرد لوحده (${ans.reason}). سألته أنا، وردّه هيوصلك لما يرد. ماتقولش إنه رد.`;
 }
 
-export async function execAnswerMemberAgent(userId: string, input: any, port: AgentAskPort, nowMs = Date.now()): Promise<string> {
+/** [said] = رسالة العميل نفسها: السؤال الحر بيوصله كلامه بالحرف، مش صياغة الموديل. */
+export async function execAnswerMemberAgent(userId: string, input: any, port: AgentAskPort, nowMs = Date.now(), said?: string): Promise<string> {
   if (!familyMeshEnabled()) return "مرفوض: الرد على أسئلة العيلة مش متاح دلوقتي.";
   const id = typeof input?.handoff_id === "string" ? input.handoff_id.trim() : "";
   const reply = typeof input?.reply === "string" ? input.reply : "";
@@ -96,9 +147,18 @@ export async function execAnswerMemberAgent(userId: string, input: any, port: Ag
   const row = await port.get(id, userId);
   if (!row) return "مرفوض: مفيش سؤال ليك بالرقم ده.";
   if (row.status !== "delivered") return "السؤال ده اتقفل قبل كده.";
-  if (nowMs - Date.parse(row.created_at) > AGENT_ASK_TTL_MS) {
+  if (nowMs - Date.parse(row.created_at) > askTtlMs(row.payload)) {
     await port.settle(id, "delivered", "expired", row.payload);
-    return "السؤال ده انتهى (عدّى عليه أكتر من يوم).";
+    return `السؤال ده انتهى (عدّى عليه أكتر من ${row.payload.free ? "يومين" : "يوم"}).`;
+  }
+  if (row.payload.free) {
+    if (said !== undefined && !` ${plain(said)} `.includes(` ${plain(reply)} `)) {
+      return "unclear: حط في reply كلام العميل نفسه بالحرف، الجزء اللي بيرد على السؤال بس.";
+    }
+    const r = await passAnswerOn(row, userId, reply, port, nowMs);
+    if (r === "closed") return "السؤال ده اتقفل قبل كده.";
+    if (r === "unclear") return "unclear: الكلام فيه حاجة خاصة ومفيهوش آه ولا لأ. اسأل العميل: أقول آه ولا لأ؟ والسبب مش هيتقال.";
+    return `done: وصّلت رد العميل لـ${row.payload.from_alias ?? "اللي سأل"}: «${r.passed}».${r.kept ? " السبب الخاص ماتقالش، وقول للعميل كده." : ""}`;
   }
   const who = (await port.household(userId))?.sender.alias ?? "حد من العيلة";
   const p = parsePermissionReply(reply);
@@ -150,6 +210,15 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       return (data ?? []).length === 1;
     },
     async quiet(userId, nowMs) { return (await supabaseDeliveryPort(sb).recipientClock(userId)).quiet(nowMs); },
+    async freeRows(side, userId, nowMs) {
+      if (!familyMeshEnabled()) return [];
+      const { data } = await sb.from("zad_agent_handoffs").select("id,status,from_user_id,to_user_id,family_id,created_at,done_at,payload")
+        .eq(side, userId).eq("handoff_kind", "agent_ask").in("status", ["delivered", "done"])
+        .gte("created_at", new Date(nowMs - 2 * FREE_ASK_TTL_MS).toISOString()).order("created_at", { ascending: false }).limit(40);
+      return ((data ?? []) as AskRow[]).filter((r) =>
+        r.payload?.free === true && nowMs - Date.parse(r.status === "done" ? r.done_at ?? r.created_at : r.created_at) <= FREE_ASK_TTL_MS
+      );
+    },
     async notify(userId, title, body) {
       await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }).catch(() => {});
       await pushToTelegram(userId, title, body).catch(() => {});
@@ -160,12 +229,15 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
 /** أسئلة اتبعتت للعميل وهو لسه ماردش، للـsnapshot. */
 export async function pendingAgentAsks(sb: SupabaseClient, userId: string, names: Map<string, string>, nowMs = Date.now()) {
   if (!familyMeshEnabled()) return [];
+  // Newest first: a question nobody answered is never closed, and three old ones hid every new one.
   const { data } = await sb.from("zad_agent_handoffs").select("id,from_user_id,created_at,payload")
-    .eq("to_user_id", userId).eq("handoff_kind", "agent_ask").eq("status", "delivered").order("created_at").limit(3);
-  return ((data ?? []) as Array<{ id: string; from_user_id: string; created_at: string; payload: { question?: string; domain?: string } }>)
-    .filter((r) => nowMs - Date.parse(r.created_at) <= AGENT_ASK_TTL_MS)
+    .eq("to_user_id", userId).eq("handoff_kind", "agent_ask").eq("status", "delivered").order("created_at", { ascending: false }).limit(3);
+  return ((data ?? []) as Array<{ id: string; from_user_id: string; created_at: string; payload: { question?: string; domain?: string; free?: boolean } }>)
+    .filter((r) => nowMs - Date.parse(r.created_at) <= askTtlMs(r.payload)).reverse()
     .map((r) => ({
       id: r.id, from: names.get(r.from_user_id) ?? "فرد من العيلة", domain: r.payload.domain, question: r.payload.question ?? "",
-      ask: "فرد من العيلة بيسأل عن حاجة تخص العميل: اسأله يسمح ترد ولا لأ، وبعد جوابه الصريح نادي answer_member_agent بالـhandoff_id وكلامه في reply.",
+      ask: r.payload.free
+        ? "السؤال وصل للعميل ومستني رده هو. لو رسالته بترد عليه نادي answer_member_agent بالـhandoff_id وكلامه بالحرف في reply. رسالة عن حاجة تانية مش رد."
+        : "فرد من العيلة بيسأل عن حاجة تخص العميل: اسأله يسمح ترد ولا لأ، وبعد جوابه الصريح نادي answer_member_agent بالـhandoff_id وكلامه في reply.",
     }));
 }
