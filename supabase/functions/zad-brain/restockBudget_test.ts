@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { budgetCandidates, describeBudgetPlan, latestPaid, latestRatings, medicinesDue, planMedicineFirst, planOnBudget } from "./restockBudget.ts";
+import { budgetCandidates, describeBudgetPlan, latestPaid, latestRatings, medicinesDue, planMedicineFirst, planOnBudget, purchasePrices } from "./restockBudget.ts";
 import type { RestockVerdict } from "../_shared/restockCycle.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 
@@ -165,4 +165,13 @@ Deno.test("budget plan warns about a recorded allergy without removing the item"
   if (!warning.includes("بسكويت بالسمسم (فيه سمسم)") || warning.includes("رز")) throw new Error(text);
   if (!plan.buy.some((b) => b.name === "بسكويت بالسمسم")) throw new Error("the item was removed");
   if (describeBudgetPlan(plan, "EGP").includes("تنبيه حساسية")) throw new Error("warned with no allergy");
+});
+
+Deno.test("the price the home paid comes before the saved web average", () => {
+  const paid = latestPaid(purchasePrices([{ lines: [{ name: "رز", price: 320, quantity: 2 }], created_at: "2026-12-01", currency: "EGP" }], "EGP"));
+  const [rice] = budgetCandidates([], [{ item_name: "رز", estimated_price: 240 }], paid);
+  assertEquals([rice.price, rice.priceSource], [160, "paid"]);
+  const [oil] = budgetCandidates([], [{ item_name: "زيت", estimated_price: 90 }], paid);
+  assertEquals([oil.price, oil.priceSource], [90, "list"]);
+  assertEquals(purchasePrices([{ lines: [{ name: "رز", price: 30 }], currency: "SAR" }], "EGP"), []);
 });

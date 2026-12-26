@@ -88,6 +88,7 @@ import { readWeekTrends, TREND_HITS_MAX, weekTrendHits, weekTrendsPrompt, weekTr
 import { brochureEntries, imageEntries, MAX_FLYERS_PER_SITE, OFFICIAL_FLYER_SITES, OFFICIAL_FLYER_UA, officialFlyerDeals, officialFlyerPrompt, robotsAllows, siteForPdf } from "./officialFlyers.ts";
 import { apifyTokens, flyerLinkSample, renderPageWithApify } from "./apifyPool.ts";
 import { fillMarketCurrency, dealQuery, dealsFromHitsPrompt, dealSearchItems, readDeals, readReverseCity, readStoreDeals, tally, type Why, reverseCityUrl, sameCurrency, cleanCity, searchStoreName, storeDealsPrompt, storeDealsQuery, videoDealsPrompt, youtubeDealVideos, instagramDealPosts, postDealsPrompt, flyerDealsPrompt, readDealCodes, type DealCode } from "./liveDeals.ts";
+import { ownEstimate } from "./ownPrice.ts";
 import { fuelPricePrompt, fuelPriceQuery, readFuelPrice } from "./fuelPrice.ts";
 import {
   exchangeLongLivedToken, instagramAccountPosts, instagramHandles, instagramHashtagPosts, metaAppKeys, MIN_STORE_FOLLOWERS, instagramProbe, instagramTokenInfo, storeHashtag, tokenDaysLeft, tokenNeedsRefresh,
@@ -3216,6 +3217,11 @@ async function handle(req: Request): Promise<Response> {
         // their market, and prices in another currency are dropped.
         const priceLocation = typeof payload?.location === "string" ? payload.location.trim().slice(0, 40) : "";
         const priceCurrency = typeof payload?.currency === "string" ? payload.currency.trim().slice(0, 8) : "";
+        // Only the signed-in customer (the gateway verified the token); zad-brain reads receipts itself.
+        if (user_id && tokenSubject(bearerToken(req)) === user_id) {
+          const own = await ownEstimate(supabase as never, user_id, String(item_name ?? ""), priceCurrency);
+          if (own) return jsonResponse(own);
+        }
         const cacheKey = "estimate_price:" + (item_name || "") + ":" + (store || "") + ":" + priceLocation + ":" + priceCurrency;
         const cached = await getCachedAiResponse(cacheKey);
         if (cached) return jsonResponse(cached);

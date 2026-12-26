@@ -6,7 +6,8 @@
 // language, when one is seen.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { type DialectCode, resolveDialect } from "./dialect.ts";
+import { customerWords } from "./conversationLog.ts";
+import { type DialectCode, normalizeLockedLanguage, resolveDialect, writesArabic } from "./dialect.ts";
 import { inDialect } from "./gulfWording.ts";
 
 type Say = (...typed: string[]) => string;
@@ -104,18 +105,26 @@ function word(text: string, dialect: DialectCode): string {
   return inDialect(text, dialect);
 }
 
-/** The account's dialect (its language first). Never throws: a notification is still sent, as written. */
-export async function accountDialect(sb: SupabaseClient, userId: string): Promise<DialectCode> {
+/**
+ * The one rule for chat and notices: app language, stored dialect, own words, country. [said] is the message being
+ * answered. Never throws: a notification is still sent, as written.
+ */
+export async function accountDialect(sb: SupabaseClient, userId: string, said = ""): Promise<DialectCode> {
   try {
-    const [u, p] = await Promise.all([
-      sb.from("zad_users").select("ui_language,country").eq("id", userId).maybeSingle(),
+    const [u, p, words] = await Promise.all([
+      sb.from("zad_users").select("ui_language,country,currency").eq("id", userId).maybeSingle(),
       sb.from("zad_customer_profile").select("dialect").eq("user_id", userId).maybeSingle(),
+      customerWords(sb, userId),
     ]);
-    const user = u.data as { ui_language?: string | null; country?: string | null } | null;
+    const user = u.data as { ui_language?: string | null; country?: string | null; currency?: string | null } | null;
+    const app = normalizeLockedLanguage(user?.ui_language);
     return resolveDialect({
-      lockedLanguage: user?.ui_language,
+      // An Arabic message is answered in an Arabic dialect even when the app is in English or Turkish.
+      lockedLanguage: app && app !== "ar" && writesArabic(said) ? "ar" : app,
       preferred: (p.data as { dialect?: string | null } | null)?.dialect,
+      text: `${words} ${said}`,
       country: user?.country,
+      currency: user?.currency,
     });
   } catch {
     return "EG";

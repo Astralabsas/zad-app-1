@@ -312,6 +312,7 @@ import { leanTools, promptSizes } from "./promptBudget.ts";
 import { LOAD_TOOLS_NAME, lazyFullSet, lazyTools, requestedTools } from "./lazyTools.ts";
 import { recentOutbound } from "../_shared/outbound.ts";
 import { customerWords, proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
+import { accountDialect } from "../_shared/notifyWording.ts";
 
 import { REMEMBER_ABOUT_AND_UNTIL } from "./toolSchemas.ts";
 import { RECURRING_HINT } from "./toolHints.ts";
@@ -4381,16 +4382,7 @@ function getAssistantName(_snap: any): { nameAr: string; nameEn: string } {
 const proactivePhrases = memoryPhraseStore();
 /** The dialect this customer is spoken to in, [said] being the message they just sent. A failed read means Egyptian. */
 async function customerDialect(sb: any, userId: string, said = ""): Promise<DialectCode> {
-  try {
-    const [{ data: u }, { data: p }, words] = await Promise.all([
-      sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle(),
-      sb.from("zad_customer_profile").select("dialect,dialect_region,city").eq("user_id", userId).maybeSingle(),
-      customerWords(sb, userId),
-    ]);
-    return conversationProfile(u?.country, { preferred: p?.dialect, text: `${words} ${said}`, currency: u?.currency, city: p?.city, region: p?.dialect_region }).dialect;
-  } catch {
-    return "EG";
-  }
+  return await accountDialect(sb, userId, said);
 }
 
 /** عنوان مبادرة زاد بلهجة العميل؛ أي فشل في قراية اللهجة = القالب الأساسي. */
