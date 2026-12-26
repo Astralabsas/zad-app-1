@@ -118,7 +118,7 @@ import { txnSourceType } from "./provenance.ts";
 import { productNameKey } from "./productIdentity.ts";
 import { dealCodeRows } from "./dealCodes.ts";
 import { loadHomeDeals, loadSeasonDigest, ownOffersOpenedBy } from "./seasonDigest.ts";
-import { findChatDeals } from "./chatDeals.ts";
+import { findChatDeals, storePage } from "./chatDeals.ts";
 import { liveRefreshDeps, sheinPicksResponse } from "./sheinPicks.ts";
 import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive, recordMeasurement } from "./twinForecast.ts";
@@ -2723,6 +2723,12 @@ export async function loadAskFacts(
     return { facts: { openQuestion: last ? /[؟?]/.test(String(last.text)) : null }, snapshot: null };
   }
   if (TALK_ASKS.has(ask.kind)) return { facts: {}, snapshot: null };
+  if (ask.kind === "store_link") {
+    const { data } = await sb.from("zad_users").select("country,travel_country,travel_since").eq("id", userId).maybeSingle();
+    const country = ask.country ?? dealCountry(data, nowMs);
+    const url = country ? await storePage(sb, country, ask.store) : null;
+    return { facts: { storeLink: url ? { url, country } : null }, snapshot: null };
+  }
   if (ask.kind === "gold" || ask.kind === "fx") {
     const { data } = await sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle();
     const who = data as { country: string | null; currency: string | null } | null;
