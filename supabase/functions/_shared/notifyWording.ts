@@ -48,6 +48,15 @@ const TEMPLATES: readonly Template[] = [
   ],
   [/^عقل (.+) رد: ([\s\S]+)$/, (who, a) => `${who}'s Zad answered: ${a}`, (who, a) => `${who} adlı kişinin Zad'ı cevapladı: ${a}`],
   [/^(.+) مش عايز يشارك ده دلوقتي\.$/, (who) => `${who} does not want to share this right now.`, (who) => `${who} bunu şu an paylaşmak istemiyor.`],
+  // answerNews (familyQuestion.ts): the answer to a question between relatives.
+  [/^رد من (.+)$/, (who) => `${who} answered`, (who) => `${who} cevap verdi`],
+  [/^كل اللي سألتهم ردوا$/, () => "Everyone you asked has answered", () => "Sorduğun herkes cevap verdi"],
+  [/^(«[^\n]+»)\nعلى سؤالك: («[^\n]+»)$/, (a, q) => `${a}\nTo your question: ${q}`, (a, q) => `${a}\nSoruna cevap: ${q}`],
+  [
+    /^(«[^\n]+»)\nعلى سؤالك: («[^\n]+»)\nباقي رد (.+)\.$/,
+    (a, q, who) => `${a}\nTo your question: ${q}\nStill waiting for ${who}.`,
+    (a, q, who) => `${a}\nSoruna cevap: ${q}\nCevabı beklenen: ${who}.`,
+  ],
   [/^(.+) ردّ$/, (who) => `${who} replied`, (who) => `${who} cevap verdi`],
   [/^(.+) وافق$/, (who) => `${who} agreed`, (who) => `${who} kabul etti`],
   [/^(.+) مش هيقدر$/, (who) => `${who} can't do it`, (who) => `${who} yapamayacak`],

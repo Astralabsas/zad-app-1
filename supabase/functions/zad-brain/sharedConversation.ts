@@ -70,7 +70,8 @@ export async function loadSharedHistory(sb: SupabaseClient, userId: string): Pro
       console.error("loadSharedHistory failed:", error.message);
       return null;
     }
-    return trimProactive(toSharedHistory(data ?? [])).slice(-SHARED_HISTORY_TURNS);
+    // pickHistory cuts to the turns the model reads; the price check reads the customer's words of the day.
+    return trimProactive(toSharedHistory(data ?? []));
   } catch (e) {
     console.error("loadSharedHistory threw:", e);
     return null;

@@ -139,7 +139,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
         expected_cost: after.expected_cost ?? null,
       };
       ctx.mutationCount++;
-      ctx.mutations.push({ tool: name, old: null, new: { title, starts_at: startsAt } });
+      ctx.mutations.push({ tool: name, old: null, new: { title, starts_at: startsAt, model_starts_at: modelStart } });
       await recordAction(sb, userId, scope, {
         tool: name, input, table: "zad_appointments", targetId: row.id, previous: null, next: row,
       });
@@ -157,10 +157,12 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       if (!before) return "مرفوض: الميعاد ده مش موجود في مواعيد العميل";
       const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
       if (input.status !== undefined) patch.status = input.status;
+      let modelStart: string | undefined;
       if (input.starts_at !== undefined) {
         const moved = resolveLocalIso(input.starts_at, snap?.now_local?.utc_offset ?? "+00:00");
         if (!moved) return "مرفوض: الوقت الجديد مش مفهوم — اكتبه ISO بالمنطقة الزمنية أو اسأل العميل الساعة بالظبط.";
         patch.starts_at = correctedStart(moved, ctx.said, snap?.now_local, (before as { starts_at?: string }).starts_at);
+        modelStart = moved;
       }
       if (input.title !== undefined) patch.title = String(input.title).trim().slice(0, 160);
       // ٨ج.٣: المكان والتكرار ووقت التذكير — من غير كده «خليه كل أسبوع» كانت مسح وإضافة.
@@ -199,7 +201,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       const a = (w.payload.after ?? {}) as Record<string, unknown>;
       const changed = { id: a.id, title: a.title, starts_at: a.starts_at, status: a.status, expected_cost: a.expected_cost };
       ctx.mutationCount++;
-      ctx.mutations.push({ tool: name, old: before, new: patch });
+      ctx.mutations.push({ tool: name, old: before, new: { ...patch, model_starts_at: modelStart } });
       await recordAction(sb, userId, scope, {
         tool: name, input, table: "zad_appointments", targetId: id, previous: before, next: changed,
       });

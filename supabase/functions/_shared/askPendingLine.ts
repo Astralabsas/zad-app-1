@@ -3,14 +3,18 @@ export interface SentAsk {
   question: string;
   created_at: string;
   status: string;
+  /** A question that went to the person, not to their Zad: open for two days, and answered in their own words. */
+  free?: boolean;
 }
 
+const HOUR = 3_600_000;
+const asked = (a: SentAsk) => `سألت ${a.free ? "" : "عقل "}${a.toAlias} «${cut(a.question)}»`;
 const cut = (question: string) => {
   const q = question.trim();
   return q.length > 40 ? q.slice(0, 40) + "…" : q;
 };
 
-/** Asks the user sent that came back in the last 24 h, newest first. A decline carries no reason. */
+/** Asks the user sent that came back in the last 24 h (a free question: 48 h), newest first. A decline carries no reason. */
 export function askAnsweredLines(
   asks: readonly (SentAsk & { done_at?: string | null; answer?: string })[],
   nowMs: number,
@@ -19,11 +23,11 @@ export function askAnsweredLines(
   return asks
     .filter((a) => a.status === "declined" || (a.status === "done" && !!a.answer))
     .map((a) => ({ a, t: Date.parse(a.done_at ?? a.created_at) }))
-    .filter((x) => nowMs - x.t <= 24 * 3_600_000) // NaN fails the comparison
+    .filter((x) => nowMs - x.t <= (x.a.free ? 48 : 24) * HOUR) // NaN fails the comparison
     .sort((x, y) => y.t - x.t)
     .slice(0, max)
     .map(({ a }) =>
-      `سألت عقل ${a.toAlias} «${cut(a.question)}» ` + (a.status === "done" ? `ورد: ${a.answer}` : "واختار مايردش")
+      `${asked(a)} ` + (a.status === "done" ? `ورد: ${a.answer}` : "واختار مايردش")
     );
 }
 
@@ -38,7 +42,7 @@ export function askPendingLines(
       const t = Date.parse(a.created_at);
       return { a, t };
     })
-    .filter((x) => !Number.isNaN(x.t))
+    .filter((x) => !Number.isNaN(x.t) && !(x.a.free && nowMs - x.t > 48 * HOUR))
     .sort((x, y) => x.t - y.t);
 
   const lines: string[] = [];
@@ -53,7 +57,7 @@ export function askPendingLines(
     } else {
       age = `من ${Math.floor(h / 24)} يوم`;
     }
-    lines.push(`سألت عقل ${a.toAlias} «${cut(a.question)}» ${age} ولسه مردش`);
+    lines.push(`${asked(a)} ${age} ولسه مردش`);
   }
   return lines;
 }

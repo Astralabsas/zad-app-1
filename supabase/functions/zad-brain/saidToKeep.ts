@@ -37,6 +37,17 @@ export function asksWallet(reply: string): boolean {
   return /كاش\s+(ولا|او|والا)\s+(ب)?(ال)?(كارت|فيزا|بطاقه)|(كارت|فيزا|بطاقه)\s+(ولا|او|والا)\s+(ب)?(ال)?كاش/.test(normalize(reply));
 }
 
+/** الكلام سمّى دفع منين والرد بيسأل عنه: السؤال بيتشال، ولو الرد كله هو السؤال فالكارت اللي يتراجع. */
+export function withoutAskedWallet(reply: string, message: string, card: boolean): string {
+  if (walletNamed(message) === null || !asksWallet(reply)) return reply;
+  const kept = reply.split("\n").flatMap((line) => {
+    if (!asksWallet(line)) return [line];
+    const rest = line.split(/(?<=[.!?؟])\s+/).filter((s) => !asksWallet(s)).join(" ");
+    return rest ? [rest] : [];
+  }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return kept || (card ? "راجع الكارت وأكّده." : reply);
+}
+
 const COUNT: Record<string, number> = { تلات: 3, تلاته: 3, ثلاث: 3, ثلاثه: 3, اربع: 4, خمس: 5, ست: 6, سته: 6 };
 const GUARANTEE =
   /(^|\s)و?(ال)?ضمان(ه|ها)?\s+(لمده\s+|مده\s+)?(?:([0-9]{1,2}|تلاته?|ثلاثه?|اربع|خمس|سته?)\s*)?(شهرين|سنتين|شهور|اشهر|شهر|سنين|سنوات|سنه)(?=[\s.،,!]|$)/;

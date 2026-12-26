@@ -535,9 +535,14 @@ export const forcedHints = (message: string, hinted: readonly string[]): string[
 // «بكرة الساعة ٨ الصباح أذكرك تروح المدرسة 👌» من غير أداة (التشغيل الحي ٢٠٢٦-١٠-٢٦ ١٢:٢٠). «تحب أفكرك الساعة كام؟» سؤال، مش وعد.
 const REMINDER_DONE_CLAIM = /(?<!(تحب|تبي|تبغي|ودك|عايز|عاوز|حابب|اقدر|ممكن)\s)(اذكرك|افكرك|بذكرك|بفكرك|فكرتك|ذكرتك)|سجلت|سجلته|سجلتها|اتسجل|ظبطت|ظبطته|ضبطت|ضبطته|باسجل|بسجل التذكير|خليته يفكرك|خليته هيفكرك|هفكرك|هصحيك|هنبهك|حطيته|ضفته|ضفتلك|هيرن|المنبه (اتظبط|متظبط|مظبوط)/;
 
+const APPOINTMENT_SAVED_CLAIM = /(^|\s)و?(حطيت|حجزت|سجلت|ضفت) ?(لك|لكي)? (ال)?(ميعاد|موعد)/;
+
 /** طلب تذكير واضح + رد بيقول إنه اتعمل، من غير أي أداة ⇒ الرد كذب ولازم يتصحح. */
 export function unbackedReminderClaim(message: string, reply: string, priorReply = ""): boolean {
-  return intentToolHints(message, priorReply).includes("add_appointment") && REMINDER_DONE_CLAIM.test(normalize(reply));
+  // An appointment named as saved is a claim whatever the message was.
+  if (APPOINTMENT_SAVED_CLAIM.test(affirmed(reply))) return true;
+  return intentToolHints(message, priorReply).includes("add_appointment") &&
+    (REMINDER_DONE_CLAIM.test(normalize(reply)) || /حجزت ?لك/.test(affirmed(reply)));
 }
 
 // «مرنش»: الحقيقة بدل وعد جديد بجرس.
@@ -878,8 +883,25 @@ const SENT_TO_SOMEONE = /(^|\s)(و)?(بعتلها|بعتلهم|بلغتها|بل
 /** جمل الرد من غير الأسئلة: «هقول لموني إيه بالظبط؟» سؤال، مش ادعاء. */
 const statements = (reply: string): string => (affirmed(reply).match(/[^.!؟?\n]+[.!؟?\n]?/g) ?? []).filter((s) => !/[؟?]\s*$/.test(s)).join(" ");
 
-/** طلب «ابعت/قول لحد» والرد بيقول إنه وصل، من غير ما relay_to_partner تنجح ⇒ كذب. */
-export function unbackedRelayClaim(message: string, reply: string, priorReply = ""): boolean {
+// «هسأل هالة ومريم»، «هبعت لهم»، «سألتهم»: سؤال لفرد من البيت (إنتاج ٢٦/١٢، ومحدش اتسأل). «هسأل عن السعر» مش لحد. الاسم أو الضمير شرط.
+const TO_THEM = "(?:هم|ها)";
+const ASKED_THEM = new RegExp(`(?:^|\\s)و?(?:(?:هسال|سالت)${TO_THEM}|ه?بعتت?\\s?ل${TO_THEM}|هقول\\s?ل${TO_THEM}|(?:هكلم|كلمت|هبلغ|بلغت)${TO_THEM})(?=$|[\\s،.!])`);
+const ASKS_NAME = "(?:^|\\s)و?(?:هسال|سالت|هكلم|كلمت|هبلغ|بلغت|ه?بعتت? ل|هقول ل)\\s?";
+const IF_THEY_WANT = /(?:^|\s)(?:لو|تحب|تحبي|ممكن|اقدر|قولي|قوللي)(?=\s|$)/;
+/** [names] = أسماء أفراد البيت. الضمير لوحده بيتحسب، والجملة المشروطة لأ. */
+export function claimsAsking(reply: string, names: readonly string[]): boolean {
+  const people = names.map((n) => normalize(n).trim()).filter((n) => n.length > 1).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const named = people.length ? new RegExp(`${ASKS_NAME}(?:${people.join("|")})(?=$|[\\s،.!])`) : null;
+  return (affirmed(reply).match(/[^.!؟?\n]+[.!؟?\n]?/g) ?? [])
+    .some((s) => !/[؟?]\s*$/.test(s) && !IF_THEY_WANT.test(s) && (ASKED_THEM.test(s) || !!named?.test(s)));
+}
+
+/**
+ * طلب «ابعت/قول لحد» والرد بيقول إنه وصل، من غير ما relay_to_partner تنجح ⇒ كذب. وكمان «هسأل هالة» لأي رسالة،
+ * لما [names] تتبعت.
+ */
+export function unbackedRelayClaim(message: string, reply: string, priorReply = "", names: readonly string[] = []): boolean {
+  if (names.length && claimsAsking(reply, names)) return true;
   const said = statements(reply);
   if (SENT_TO_SOMEONE.test(said) && !/[؟?]/.test(message)) return true;
   return intentToolHints(message, priorReply).includes("relay_to_partner") && SENT_CLAIM.test(said);

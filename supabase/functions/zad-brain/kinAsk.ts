@@ -66,10 +66,21 @@ export function parseOrder(message: string): Order | null {
 const nameOf = (p: FamilyPartner) => [p.alias, ...(p.aliases ?? [])].map((n) => (n ?? "").trim()).find((n) => n && n !== "فرد من العيلة") ?? "";
 const namesOf = (p: FamilyPartner) => [p.alias, ...(p.aliases ?? [])].map((n) => normalizeAr(n ?? "")).filter(Boolean);
 
-/** المرشحين: كبار البيت اللي المتكلم ماقالش إنهم صلة تانية. */
+const FEMALE = new Set(["mother", "sister", "daughter", "wife", "grandmother", "granddaughter", "aunt"]);
+const MALE = new Set(["father", "brother", "son", "husband", "grandfather", "grandson", "uncle"]);
+const otherGender = (a: string, b: string) => (FEMALE.has(a) && MALE.has(b)) || (MALE.has(a) && FEMALE.has(b));
+
+/** «ماما نادية» اسمها بيقول إنها مش «بابا». */
+const namedOtherwise = (p: FamilyPartner, relation: string) =>
+  namesOf(p).some((n) => (kinRelation(n.split(" ")[0]) ?? relation) !== relation);
+
+/** المرشحين: كبار البيت اللي مفيش حاجة معروفة بتقول إنهم مش الصلة دي، وأدمن العيلة الأول. */
 function candidates(home: KinHome, word: string): FamilyPartner[] {
   const relation = kinRelation(word);
-  return home.partners.filter((p) => home.adults.has(p.userId) && nameOf(p) && (!p.relation || p.relation === relation));
+  return home.partners.filter((p) =>
+    home.adults.has(p.userId) && nameOf(p) && (!p.relation || p.relation === relation) &&
+    !(relation && (namedOtherwise(p, relation) || otherGender(p.householdRole ?? "", relation)))
+  ).sort((a, b) => Number(home.admins.has(b.userId)) - Number(home.admins.has(a.userId)));
 }
 
 function question(word: string, people: FamilyPartner[]): string {

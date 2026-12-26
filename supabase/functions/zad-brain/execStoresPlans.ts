@@ -26,6 +26,7 @@ import { medicinePrice, medicinePriceReply, pricePayload } from "./medicinePrice
 import { emergencyCard, emergencyCountry } from "./emergency.ts";
 import { newPollMetadata } from "./familyPolls.ts";
 import { execFamilyRelay, supabaseRelayPort } from "./execFamilyRelay.ts";
+import { freeAskTracker, supabaseAgentAskPort } from "./execAgentAsk.ts";
 import { execSetFamilyRelation } from "./execKinship.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 
@@ -327,7 +328,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
     case "relay_to_partner":
     case "ask_partner_pantry": {
       // E24.1b: توجيه لشريك العيلة وسؤال مخزونه (execFamilyRelay.ts) — القرار على السيرفر، والقناتين بنفس الأداة.
-      const reply = await execFamilyRelay(name, userId, input, supabaseRelayPort(sb));
+      const reply = await execFamilyRelay(name, userId, input, { ...supabaseRelayPort(sb), track: freeAskTracker(supabaseAgentAskPort(sb)) });
       if (reply?.startsWith("sent")) ctx.mutationCount++;
       return reply;
     }
