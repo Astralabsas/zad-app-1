@@ -182,10 +182,13 @@ export async function buildFamilySnapshot(
       id?: string | null; user_id?: string | null; role?: string | null; alias?: string | null; last_seen_at?: string | null;
     }>;
     const memberNames = new Map(memberRows.map((m) => [String(m.user_id), m.alias ?? ""]));
-    const alarmAsks = await pendingAlarmAsks(sb, userId, memberNames).catch(() => []);
-    const requests = await pendingRequests(sb, userId, memberNames).catch(() => []);
-    const agentAsks = await pendingAgentAsks(sb, userId, memberNames).catch(() => []);
-    const hints = await familyHintLines(sb, userId, memberNames, !minor && memberRows.length > 1).catch(() => ({}));
+    // أربع قرايات مستقلة: سوا، مش ورا بعض.
+    const [alarmAsks, requests, agentAsks, hints] = await Promise.all([
+      pendingAlarmAsks(sb, userId, memberNames).catch(() => []),
+      pendingRequests(sb, userId, memberNames).catch(() => []),
+      pendingAgentAsks(sb, userId, memberNames).catch(() => []),
+      familyHintLines(sb, userId, memberNames, !minor && memberRows.length > 1).catch(() => ({})),
+    ]);
     const load = choreLoad(memberRows, (loadRes.error ? [] : loadRes.data ?? []) as LoadChore[], userId);
     family = {
       mine: {

@@ -777,6 +777,8 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
   // (prompt_sizes.timings.snapshot_ms). كل الاستعلامات دي بتعتمد على userId وhouseholdFamily والساعة بس، فبتبدأ كلها
   // هنا مع المجموعة الكبيرة تحت، وكل موضع تحت بيستنى نتيجته الجاهزة. نفس الاستعلامات بالحرف، الترتيب بس اللي اتغير.
   const early = {
+    // كانت بتتستنى لوحدها بعد العيلة: رحلة داتابيز زيادة على كل لفة.
+    learnedLines: loadLearnedLines(sb, userId),
     lifeGoals: prefetch(sb.from("agent_goals")
       .select("id,title,metric,target_value,current_value,deadline_date,status,last_reviewed_at,created_at,progress_kind")
       .eq("user_id", userId).in("status", ["active", "stalled"]).order("created_at", { ascending: false }).limit(10)),
@@ -1058,7 +1060,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
 
   const { family, familyFactLines, familyPollList, householdMembers, relations, sharedMedicines } = await buildFamilySnapshot(sb, userId, famRes, dataErrors, SOURCE_LABELS);
 
-  const learnedLines = await loadLearnedLines(sb, userId);
+  const learnedLines = await early.learnedLines;
 
   // ─── أهداف حياة العميل (حلقة الأهداف) — العقل لازم يعرفها دايماً عشان يتابع تقدمها ───
   const lifeGoalsRes = await early.lifeGoals;
