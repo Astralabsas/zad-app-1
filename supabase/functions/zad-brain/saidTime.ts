@@ -4,7 +4,7 @@
 export interface LocalNow { date: string; time: string; utc_offset: string }
 export interface SaidTime { iso: string; relative: boolean }
 
-const plain = (text: string): string =>
+export const plain = (text: string): string =>
   String(text ?? "")
     .replace(/[\u064B-\u065F\u0670]/g, "")
     .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
@@ -46,12 +46,102 @@ function relativeMinutes(m: RegExpMatchArray): number {
   return unit + (m[4] ? EXTRA[m[4]] : 0);
 }
 
+/** الساعة الواحدة الواضحة في الكلام. null = مفيش، أو أكتر من رقم. */
+function oneClock(rest: string): { hour: number; minute: number; extra: number; part: string } | null {
+  const clocks = [...rest.matchAll(CLOCK)].filter((m) =>
+    m[1] || m[3] || m[5] || (FILLER.test(rest.slice(0, m.index)) && m.index! + m[0].length === rest.length)
+  );
+  if (clocks.length !== 1) return null;
+  const m = clocks[0];
+  if (/\d/.test(rest.slice(0, m.index) + rest.slice(m.index! + m[0].length))) return null;
+  const hour = Number(m[2]), minute = Number(m[3] ?? 0);
+  if (hour > 23 || minute > 59) return null;
+  return { hour, minute, extra: EXTRA[m[4]] ?? 0, part: m[5] ?? "" };
+}
+
+// أيام الأسبوع (0 = الأحد). «الاتنين» = الاتنين الاتنين و«الحد» = الليمت: يوم بس بعد «يوم» أو قبل «الساعة/الجاي».
+const AR = (names: string) => `[وف]?(?:[بل]?ال|لل)(?:${names})`;
+const TRAP = (names: string) => `(?:[وف]?[بل]?يوم ${AR(names)}|${AR(names)}(?= (?:الساعه|ساعه|الجاي|الجايه)(?: |$)))`;
+const word = (pattern: string) => new RegExp(`(?<=^| )(?:${pattern})(?= |$)`);
+const WEEKDAYS = [
+  `${AR("احد")}|${TRAP("حد")}|sunday|pazar`,
+  `${TRAP("اتنين|اثنين")}|monday|pazartesi`,
+  `${AR("تلات|تلاتا|ثلاثاء|ثلاثا")}|tuesday|sal[ıi]`,
+  `${AR("اربع|اربعاء|اربعا")}|wednesday|çarşamba`,
+  `${AR("خميس")}|thursday|perşembe`,
+  `${AR("جمعه")}|friday|cuma`,
+  `${AR("سبت")}|saturday|cumartesi`,
+].map(word);
+const AFTER_TOMORROW = /(?<=^| )(?:[وف]?بعد (?:بكره|بكرا|غدا)|(?:the )?day after tomorrow)(?= |$)/g;
+/** «على غدا» أكلة مش يوم. */
+const TOMORROW = word("(?<!(?:علي|ع|عزومه) )[وفل]?(?:بكره|بكرا|غدا)|tomorrow|yar[ıi]n");
+const TODAY = word("[وف]?(?:النهارده|اليوم|الليله|امبارح)|today|tonight|yesterday|bugün");
+/** أسبوع تاني، تكرار، تاريخ بالرقم، أو «قبل/بعد يوم»: اليوم لوحده مايحددش التاريخ. */
+const UNSURE = new RegExp(
+  "اسبوع|شهر|week|month|hafta|اللي (?:بعد|فات)|بعد (?:الجاي|القادم)|(?:^| )[وف]?كل(?: |$)|(?:^| )(?:every|weekly|daily)(?: |$)|" +
+    "(?:^| )her (?:g[uü]n|pazar|sal|çarşamba|perşembe|cuma)|يومين|\\d (?:ايام|يوم|days)|(?:قبل|قبلها) ب?يوم|" +
+    "(?:^| )(?:قبل|بعد|before|after) (?:يوم )?(?:ال(?:سبت|حد|احد|اتنين|اثنين|تلات|ثلاثاء|اربع|خميس|جمعه)|\\w+day(?: |$))|" +
+    "\\d/\\d|(?:يوم|تاريخ|يناير|فبراير|مارس|ابريل|مايو|يونيو|يوليو|اغسطس|سبتمبر|اكتوبر|نوفمبر|ديسمبر) \\d|" +
+    "\\d (?:يناير|فبراير|مارس|ابريل|مايو|يونيو|يوليو|اغسطس|سبتمبر|اكتوبر|نوفمبر|ديسمبر|january|february|march|april|may|june|july|august|" +
+    "september|october|november|december|ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)|" +
+    "(?:january|february|march|april|june|july|august|september|october|november|december) \\d|\\d(?:st|nd|rd|th)(?: |$)|" +
+    "(?:الاتنين|الاثنين|الحد|الاحد|التلات|الثلاثاء|الاربع|الاربعاء|الخميس|الجمعه|السبت|day) \\d",
+);
+
+const offsetMs = (utc: string): number => {
+  const [h, m] = utc.slice(1).split(":").map(Number);
+  return (utc.startsWith("-") ? -1 : 1) * ((h || 0) * 60 + (m || 0)) * 60_000;
+};
+
+/**
+ * يوم واحد متسمّي (يوم أسبوع، بكره، بعد بكره) والموديل حط تاريخ تاني ⇒ التاريخ الصح بساعة العميل
+ * (أو ساعة الموديل). null = وقت الموديل يفضل. [existing] في التعديل: لو اليوم المتسمّي هو يوم الميعاد الحالي
+ * فالعميل بيشاور عليه، مش بينقل ليه.
+ */
+function saidDay(model: string, words: string, now: LocalNow, existing?: string): string | null {
+  const text = plain(words);
+  if (UNSURE.test(text) || [...text.matchAll(RELATIVE)].length) return null;
+  const later = text.match(AFTER_TOMORROW)?.length ?? 0;
+  const rest = text.replace(AFTER_TOMORROW, " ").replace(/ +/g, " ").trim();
+  const days = WEEKDAYS.flatMap((re, day) => re.test(rest) ? [day] : []);
+  const tomorrow = TOMORROW.test(rest);
+  if (days.length + Number(tomorrow) + later + Number(TODAY.test(rest)) !== 1 || TODAY.test(rest)) return null;
+
+  const offset = offsetMs(now.utc_offset || "+00:00");
+  const local = Date.parse(`${now.date}T${now.time}:00Z`);
+  const wall = Date.parse(model) + offset;
+  if (Number.isNaN(wall)) return null;
+  const date = (t: number) => Math.floor(t / 86_400_000);
+  const weekday = (t: number) => new Date(t).getUTCDay();
+  const today = date(local);
+  let target: number;
+  if (days.length) {
+    if (weekday(wall) === days[0]) return null;
+    if (existing && weekday(Date.parse(existing) + offset) === days[0]) return null;
+    target = today + (days[0] - weekday(local) + 7) % 7;
+  } else {
+    target = today + (tomorrow ? 1 : 2);
+    if (date(wall) === target) return null;
+  }
+
+  let time = wall - date(wall) * 86_400_000;
+  const clock = oneClock(rest);
+  if (clock) {
+    const { hour, minute, extra, part } = clock;
+    // من غير صبح ولا ليل: النص اللي أقرب لساعة الموديل.
+    const hours = part ? [hour24(hour, part)] : hour > 12 || hour === 0 ? [hour] : [hour % 12, hour % 12 + 12];
+    const at = (h: number) => (h * 60 + minute + extra) * 60_000;
+    time = hours.map(at).sort((a, b) => Math.abs(a - time) - Math.abs(b - time))[0];
+  }
+  let moved = target * 86_400_000 + time;
+  if (days.length && moved <= local) moved += 7 * 86_400_000;
+  return new Date(moved - offset).toISOString();
+}
+
 export function saidTime(words: string, now: LocalNow): SaidTime | null {
   const text = plain(words);
-  if (DAY_OR_OFFSET.test(text)) return null;
-  const sign = now.utc_offset.startsWith("-") ? -1 : 1;
-  const [oh, om] = now.utc_offset.slice(1).split(":").map(Number);
-  const offset = sign * ((oh || 0) * 60 + (om || 0)) * 60_000;
+  if (DAY_OR_OFFSET.test(text) || TOMORROW.test(text) || WEEKDAYS.some((day) => day.test(text))) return null;
+  const offset = offsetMs(now.utc_offset);
   // «ساعة الحيطة»: حقول UTC فيها توقيت العميل.
   const local = Date.parse(`${now.date}T${now.time}:00Z`);
   const iso = (wall: number) => new Date(wall - offset).toISOString();
@@ -63,14 +153,9 @@ export function saidTime(words: string, now: LocalNow): SaidTime | null {
     return { iso: iso(local + relativeMinutes(relative[0]) * 60_000), relative: true };
   }
 
-  const clocks = [...rest.matchAll(CLOCK)].filter((m) =>
-    m[1] || m[3] || m[5] || (FILLER.test(rest.slice(0, m.index)) && m.index! + m[0].length === rest.length)
-  );
-  if (clocks.length !== 1) return null;
-  const m = clocks[0];
-  if (/\d/.test(rest.slice(0, m.index) + rest.slice(m.index! + m[0].length))) return null;
-  const hour = Number(m[2]), minute = Number(m[3] ?? 0), part = m[5] ?? "";
-  if (hour > 23 || minute > 59) return null;
+  const clock = oneClock(rest);
+  if (!clock) return null;
+  const { hour, minute, extra, part } = clock;
   // «كل يوم ٧» من غير صبح ولا ليل: التكرار مش مكانه التخمين.
   if (!part && /(^| )كل /.test(text)) return null;
 
@@ -78,7 +163,7 @@ export function saidTime(words: string, now: LocalNow): SaidTime | null {
   const hours = part ? [hour24(hour, part)] : exact ? [hour] : [hour % 12, hour % 12 + 12];
   const day = Date.parse(`${now.date}T00:00:00Z`);
   const next = [0, 1, 2]
-    .flatMap((d) => hours.map((h) => day + d * 86_400_000 + (h * 60 + minute + (EXTRA[m[4]] ?? 0)) * 60_000))
+    .flatMap((d) => hours.map((h) => day + d * 86_400_000 + (h * 60 + minute + extra) * 60_000))
     .filter((t) => t > local)
     .sort((a, b) => a - b)[0];
   return { iso: iso(next), relative: false };
@@ -91,7 +176,7 @@ export function saidTime(words: string, now: LocalNow): SaidTime | null {
 export function correctedStart(model: string, words: string | undefined, now: LocalNow | undefined, existing?: string): string {
   if (!words || !now?.date || !now.time) return model;
   const said = saidTime(words, now);
-  if (!said) return model;
+  if (!said) return saidDay(model, words, now, existing) ?? model;
   if (said.relative) return said.iso;
   const offset = now.utc_offset || "+00:00";
   const nowMs = Date.parse(`${now.date}T${now.time}:00${offset}`);

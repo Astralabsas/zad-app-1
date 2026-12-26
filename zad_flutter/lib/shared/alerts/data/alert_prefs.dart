@@ -72,7 +72,7 @@ class AlertPrefs {
 
   set voiceToneMode(String mode) => unawaited(_box.put(_k(_toneMode), mode));
 
-  /// The picked alarm sound, or null for the phone's own alarm tone.
+  /// The picked alarm sound, or null for Zad's own tone.
   String? get notificationSoundUri => _box.get(_k(_soundUri));
 
   /// Picks a sound. The version moves every time, because an Android channel's
@@ -89,19 +89,70 @@ class AlertPrefs {
       int.tryParse(_box.get(_k(_soundVersion)) ?? '') ?? 0;
 }
 
-/// The channel of what must be heard at its time (doses, suhoor): the alarm
-/// tone at the alarm volume, so a phone on silent still rings. A channel's
-/// sound is fixed once created, so each picked sound gets a new id.
-AndroidNotificationChannel alarmChannel(AlertPrefs prefs, ZadL10n l10n) =>
-    AndroidNotificationChannel(
-      'zad_alarm_v${prefs.notificationSoundVersion}',
-      l10n.alarmChannelName,
-      importance: Importance.max,
-      sound: UriAndroidNotificationSound(
-        prefs.notificationSoundUri ?? 'content://settings/system/alarm_alert',
-      ),
-      audioAttributesUsage: AudioAttributesUsage.alarm,
-    );
+/// The languages Zad's recorded clips exist in (`res/raw`).
+const List<String> kClipLanguages = <String>['eg', 'sa', 'en', 'tr'];
+
+/// Zad's own alarm tone's channel.
+const String kZadToneChannelId = 'zad_alarm_tone';
+
+/// The channel of a dose that rings with Zad's recorded [voice].
+String medicineAlarmChannelId(String voice) => 'zad_alarm_medicine_$voice';
+
+/// The channel of what must be heard at its time (doses, suhoor), on the alarm
+/// stream, so a phone on silent still rings. A picked tone, or else Zad's own:
+/// the plain ring, or with [voice] the ring that says the medicine is due. A
+/// channel's sound is fixed once created, so each sound has its own id.
+AndroidNotificationChannel alarmChannel(
+  AlertPrefs prefs,
+  ZadL10n l10n, {
+  String? voice,
+}) {
+  final picked = prefs.notificationSoundUri;
+  final id = picked != null
+      ? 'zad_alarm_v${prefs.notificationSoundVersion}'
+      : voice != null
+      ? medicineAlarmChannelId(voice)
+      : kZadToneChannelId;
+  return AndroidNotificationChannel(
+    id,
+    l10n.alarmChannelName,
+    importance: Importance.max,
+    sound: picked != null
+        ? UriAndroidNotificationSound(picked)
+        : RawResourceAndroidNotificationSound(voice != null ? id : 'zad_alarm'),
+    audioAttributesUsage: AudioAttributesUsage.alarm,
+  );
+}
+
+/// What Zad says by itself with the app closed, besides the doses.
+const List<String> kVoiceMoments = <String>[
+  'prayer',
+  'shortage',
+  'appointment',
+];
+
+/// A spoken moment's channel, and its `res/raw` clip.
+String voiceChannelId(String moment, String voice) =>
+    'zad_voice_${moment}_$voice';
+
+/// [moment]'s channel: the chime and Zad's words, on the notification stream.
+AndroidNotificationChannel voiceChannel(
+  String moment,
+  String voice,
+  ZadL10n l10n,
+) {
+  final id = voiceChannelId(moment, voice);
+  return AndroidNotificationChannel(
+    id,
+    switch (moment) {
+      'prayer' => l10n.voiceChannelPrayer,
+      'shortage' => l10n.voiceChannelShortage,
+      _ => l10n.voiceChannelAppointment,
+    },
+    importance: Importance.high,
+    sound: RawResourceAndroidNotificationSound(id),
+  );
+}
 
 /// The switches.
 final alertPrefsProvider = Provider<AlertPrefs>(
@@ -123,6 +174,15 @@ Future<({bool cancelled, String? uri})> pickNotificationSound({
     return (cancelled: r?['cancelled'] == true, uri: r?['uri'] as String?);
   } on Object {
     return (cancelled: true, uri: null);
+  }
+}
+
+/// The alarm stream's volume, or null when the phone does not say.
+Future<int?> alarmVolume() async {
+  try {
+    return await _ringtone.invokeMethod<int>('alarmVolume');
+  } on Object {
+    return null;
   }
 }
 

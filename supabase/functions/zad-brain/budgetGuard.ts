@@ -10,6 +10,7 @@ import {
   classifyFamilyCare,
   estimateLlmCostUsd,
   type FamilyCareContext,
+  GOOGLE_BUCKET_CAPS_USD,
   type RewardedAdGateInput,
 } from "../_shared/budgetGuard.ts";
 
@@ -87,7 +88,7 @@ export function familyCareFromHistory(
  * Guards any paid `google_llm_emergency` call in zad-brain:
  *   - Auto-detects Family Care exemption from turn history / invoked tools / explicit context.
  *   - Enforces Rewarded Ad gate for non-exempt free-tier users.
- *   - Atomically enforces $1.00 bucket cap AND $9.00 global cap.
+ *   - Atomically enforces $4.00 bucket cap AND $9.00 global cap.
  *   - Fails closed when context or store is missing or throws.
  */
 export async function guardEmergencyLlmCall(opts: {
@@ -96,6 +97,8 @@ export async function guardEmergencyLlmCall(opts: {
   systemChars?: number;
   maxTokens?: number;
   costUsd?: number;
+  /** Sugar and insulin text may go to no other model, so the last tenth of the bucket is kept for it. */
+  noOtherModel?: boolean;
   ctx?: BrainBudgetContext | null;
 }): Promise<BudgetGuardResult> {
   const ctx = opts.ctx ?? currentBudgetGuard();
@@ -117,6 +120,7 @@ export async function guardEmergencyLlmCall(opts: {
     bucket: "google_llm_emergency",
     costUsd,
     adGate,
+    bucketCapUsd: GOOGLE_BUCKET_CAPS_USD.google_llm_emergency * (opts.noOtherModel ? 1 : 0.9),
   });
   ctx?.onDecision?.(decision);
   return decision;

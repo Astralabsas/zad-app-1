@@ -3,11 +3,11 @@
 //
 // Policy:
 //   * Total Google credit = $10.00; hard safety cap = $9.00 ($1.00 hard safety reserve).
-//   * 4 buckets (sum = $9.00):
-//       - google_pharmacy_paid: $2.00
+//   * 4 buckets (sum = $9.00 per UTC month; the database counter starts over each month):
+//       - google_pharmacy_paid: $1.50
 //       - google_maps_paid:     $2.50
-//       - google_tts_paid:      $3.50
-//       - google_llm_emergency: $1.00
+//       - google_tts_paid:      $1.00
+//       - google_llm_emergency: $4.00
 //   * Free-first path ALWAYS: 10 Gemini free keys + 10 Groq keys tried before any
 //     google_llm_emergency spend.
 //   * Paid Google features / paid LLM emergency require a Rewarded Ad gate for free-tier
@@ -40,10 +40,10 @@ export const GOOGLE_BUDGET_BUCKETS: readonly GoogleBudgetBucket[] = Object.freez
 ]);
 
 export const GOOGLE_BUCKET_CAPS_USD: Readonly<Record<GoogleBudgetBucket, number>> = Object.freeze({
-  google_pharmacy_paid: 2.0,
+  google_pharmacy_paid: 1.5,
   google_maps_paid: 2.5,
-  google_tts_paid: 3.5,
-  google_llm_emergency: 1.0,
+  google_tts_paid: 1.0,
+  google_llm_emergency: 4.0,
 });
 
 /** Conservative estimated USD cost per single paid call when caller does not specify a finer cost. */
@@ -437,6 +437,8 @@ export interface BudgetStore {
 export interface BudgetTakeRequest {
   bucket: GoogleBudgetBucket;
   costUsd?: number;
+  /** Stop below the bucket's own cap, so what is left serves the calls that have nowhere else to go. */
+  bucketCapUsd?: number;
   adGate?: RewardedAdGateInput | null;
 }
 
@@ -521,7 +523,7 @@ export interface MemoryBudgetSnapshot {
 
 /**
  * In-memory atomic budget store using exact micro-USD integer arithmetic.
- * Enforces both per-bucket caps ($2.00/$2.50/$3.50/$1.00) and the $9.00 global cap.
+ * Enforces both per-bucket caps ($1.50/$2.50/$1.00/$4.00) and the $9.00 global cap.
  */
 export function memoryBudgetStore(
   initialSpent: Partial<Record<GoogleBudgetBucket, number>> = {},
@@ -636,7 +638,7 @@ export async function authorizeGoogleSpend(
     };
   }
   const bucket = req.bucket;
-  const bucketCapUsd = GOOGLE_BUCKET_CAPS_USD[bucket];
+  const bucketCapUsd = Math.min(req.bucketCapUsd ?? Infinity, GOOGLE_BUCKET_CAPS_USD[bucket]);
   const costUsd = req.costUsd ?? GOOGLE_UNIT_COST_USD[bucket];
   if (!Number.isFinite(costUsd) || costUsd <= 0) {
     return {

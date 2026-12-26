@@ -66,3 +66,47 @@ Deno.test("ringing is asked for in this message or the one a short follow-up ans
   assertEquals(asksToRing("الساعة 2", "صحيني 2\nالساعة 2"), true);
   assertEquals(asksToRing("فكرني بالبنك الساعة 2", ""), false);
 });
+
+// السبت ٢٦ ديسمبر ٢٠٢٦، ٧:٢٤ بالليل في القاهرة.
+const saturday = { date: "2026-12-26", time: "19:24", utc_offset: "+02:00" };
+const wednesday = "2026-12-30T13:00:00+02:00";
+const moved = (words: string, model = wednesday, existing?: string) => correctedStart(model, words, saturday, existing);
+
+Deno.test("a named day beats the model's date", () => {
+  const real = "عندي مقابلة شغل يوم الاتنين الساعة ١ الضهر، ومش عايزة حد في البيت يعرف بيها";
+  assertEquals(moved(real), "2026-12-28T11:00:00.000Z");
+  const right = "2027-01-04T13:00:00+02:00";
+  assertEquals(moved(real, right), right);
+  assertEquals(moved("الاتنين الساعة ١"), "2026-12-28T11:00:00.000Z");
+  // النهارده السبت: ٩ بالليل لسه جاية، و٩ الصبح فاتت.
+  assertEquals(moved("السبت الساعة ٩ بالليل"), "2026-12-26T19:00:00.000Z");
+  assertEquals(moved("السبت الساعة ٩ الصبح"), "2027-01-02T07:00:00.000Z");
+  assertEquals(moved("بكرة عندي دكتور"), "2026-12-27T11:00:00.000Z");
+  assertEquals(moved("بعد بكرة"), "2026-12-28T11:00:00.000Z");
+  assertEquals(moved("Cumartesi günü saat 21:00"), "2026-12-26T19:00:00.000Z");
+  assertEquals(moved("Pazartesi"), "2026-12-28T11:00:00.000Z");
+});
+
+Deno.test("an unclear day leaves the model's date", () => {
+  for (
+    const words of [
+      "فكرني اخد الدوا الاتنين",
+      "عديت الحد",
+      "الخميس او الجمعة",
+      "الخميس الأسبوع الجاي",
+      "الخميس اللي بعده",
+      "كل خميس",
+      "الاثنين ٢٨/١٢",
+      "الاتنين يوم ٢٨",
+      "فكرني قبل الخميس",
+      "على غدا مع صحابي",
+    ]
+  ) assertEquals(moved(words), wednesday, words);
+});
+
+Deno.test("an update moves to the day said, not away from the day that names it", () => {
+  const monday = "2026-12-28T13:00:00+02:00";
+  assertEquals(moved("خليه الخميس الساعة ٥", "2026-12-30T17:00:00+02:00", monday), "2026-12-31T15:00:00.000Z");
+  // «ميعاد الاتنين» هو الميعاد نفسه، والموديل نقله ليوم تاني.
+  assertEquals(moved("ميعاد يوم الاتنين خليه متأخر", wednesday, monday), wednesday);
+});

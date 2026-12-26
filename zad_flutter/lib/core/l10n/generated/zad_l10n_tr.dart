@@ -13284,7 +13284,7 @@ class ZadL10nTr extends ZadL10n {
   String get psVoiceTitle => 'Bildirimlerin ve dozların sesli okunması';
 
   @override
-  String get psVoiceDesc => 'Uygulama açıkken Zad ilaç ve randevu hatırlatmalarını sesli söyler. Android’de uygulama kapalıyken de uyku saatlerin dışında telefonun kendi sesi ilaç saatini söyler.';
+  String get psVoiceDesc => 'Zad, uygulama kapalıyken de ilaç, namaz, azalan ürünler ve randevuları sesli söyler. İlaç ve namaz uyku saatlerinde sessiz kalır.';
 
   @override
   String get psSayMedicineTitle => 'İlacın adını söyle';
@@ -15257,7 +15257,7 @@ class ZadL10nTr extends ZadL10n {
   String get prayerLevelFullTitle => 'Namaz vaktinde ses';
 
   @override
-  String get prayerLevelFullHint => 'Bu kapalıyken namaz bildirimi sessiz görünür. Vakitte ses için aç; 10 dakika önce de sessiz bir bildirim gelir (sabah sessiz kalır)';
+  String get prayerLevelFullHint => 'Bu kapalıyken namaz bildirimi sessiz görünür; sesli uyarılar açıksa Zad vaktinde söyler. Vaktinde ses ve 10 dakika önce sessiz bir hatırlatma için aç (sabah namazı sessiz kalır)';
 
   @override
   String get councilTitle => 'Aile meclisi';
@@ -19134,7 +19134,7 @@ class ZadL10nTr extends ZadL10n {
   String get remDoseTitle => 'İlaç saati';
 
   @override
-  String get remDoseSpeech => 'İlaç vaktin geldi. Şimdi al, kendine iyi bak.';
+  String get remDoseSpeech => 'İlaç vaktin geldi. Geçmiş olsun.';
 
   @override
   String remDoseSpeechNamed(String medicine) {
@@ -21228,4 +21228,27 @@ class ZadL10nTr extends ZadL10n {
   String stmtImportCount(int count) {
     return '$count işlemi içe aktar';
   }
+
+  @override
+  String get voiceChannelPrayer => 'Zad\'ın sesi: namaz';
+
+  @override
+  String get voiceChannelShortage => 'Zad\'ın sesi: azalanlar';
+
+  @override
+  String get voiceChannelAppointment => 'Zad\'ın sesi: randevular';
+
+  @override
+  String alarmNoticeZadRings(String time) {
+    return 'Zad saat $time çalacak. Telefonun saatine de kurmak için dokun.';
+  }
+
+  @override
+  String get psSoundZad => 'Zad zil sesi';
+
+  @override
+  String get psSoundUseZad => 'Zad zil sesini kullan';
+
+  @override
+  String get alarmTestMuted => 'Telefonunun alarm sesi sıfırda, hiçbir şey duymazsın. Ses tuşlarından veya ayarlardan aç.';
 }

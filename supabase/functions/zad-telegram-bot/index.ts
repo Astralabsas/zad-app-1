@@ -124,6 +124,7 @@ import {
 } from "./supportReply.ts";
 import { pushToDevice } from "../zad-brain/push.ts";
 import { URGENT_PUSH_MOMENTS } from "../zad-brain/quietPush.ts";
+import { accountDialect, wordNotice } from "../_shared/notifyWording.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -4356,6 +4357,12 @@ Deno.serve(async (req: Request) => {
       if (!pl.attention_counted && !await attentionTake(sb, user_id, "telegram_push", pl.voice === true || URGENT_PUSH_MOMENTS.has(pl.moment ?? ""), { ...attentionMeta(pl.moment), title: String(title) })) {
         return new Response(JSON.stringify({ ok: true, delivered: false, reason: "attention_cap" }), { headers: { "Content-Type": "application/json" } });
       }
+      // Worded for the account only when the sender said what a person typed (SQL payloads do not: sent as written).
+      const { typed } = payload as { typed?: unknown };
+      const dialect = Array.isArray(typed) ? await accountDialect(sb, user_id) : null;
+      const say = (text: string) => dialect ? wordNotice(text, dialect, (typed as unknown[]).map(String)) : text;
+      const saidTitle = say(title);
+      const saidBody = say(body);
       // اختياري: لو الرسالة مبادرة من مهمة استباقية، بتاخد أزرار رفض (pd:<task>). تريجرات
       // الداتابيز مابتبعتش الحقل ده، فرسايلهم بتفضل زي ما هي من غير أزرار.
       // تنبيه جرعة بيكسب على زرار الرفض: الأهم إن العميل يقدر يسجّل إنه خدها بضغطة
@@ -4436,17 +4443,17 @@ Deno.serve(async (req: Request) => {
         : mapRow || amazonRows.length || dismissRows.length || bankRow
         ? [...(bankRow ? [bankRow] : []), ...(mapRow ? [mapRow] : []), ...amazonRows, ...learningRows, ...(memoryBlock?.rows ?? []), ...(habitBlock?.rows ?? []), ...dismissRows]
         : undefined;
-      const shown = [body, memoryBlock?.text, habitBlock?.text].filter(Boolean).join("\n\n");
+      const shown = [saidBody, memoryBlock?.text, habitBlock?.text].filter(Boolean).join("\n\n");
       if (dealSource.photo) {
         await sendTelegramPhoto(chatId, dealSource.photo, dealSource.caption)
           .catch((e) => console.error("realtime_push: deal photo failed:", e));
       }
-      await sendTelegramMessage(chatId, nightMessage(`${title}\n\n${shown}`, nightQuestions?.text ?? null), keyboard);
+      await sendTelegramMessage(chatId, nightMessage(`${saidTitle}\n\n${shown}`, nightQuestions?.text ?? null), keyboard);
       if (nightQuestions) await recordCheckinTurn(sb, user_id, nightQuestions.items);
       // تنبيه حرج (اللي بعته قال voice:true): فويس بصوت زاد بعد النص، في الخلفية.
       const voice = wantsVoice(payload);
       if (voice) {
-        runInBackground(deliverVoiceAlert(sb, user_id, chatId, title, body, alertEmotion(payload, `${title} ${body}`), typeof speech === "string" ? speech : undefined, (payload as { moment?: unknown }).moment));
+        runInBackground(deliverVoiceAlert(sb, user_id, chatId, saidTitle, saidBody, alertEmotion(payload, `${title} ${body}`), typeof speech === "string" ? say(speech) : undefined, (payload as { moment?: unknown }).moment));
       }
       return new Response(JSON.stringify({ ok: true, delivered: true, voice: voice ? "queued" : "none" }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {

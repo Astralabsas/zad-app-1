@@ -17,6 +17,7 @@ import {
 import { isQuietHourIn, localHourIn, quietWindowOf } from "../zad-brain/shared.ts";
 import { runMedicineTasks, type TaskRow } from "./medicineTasks.ts";
 import { type BasePharmacy, overpassQuery, parseOverpass } from "../zad-core-intelligence/pharmacyRadar.ts";
+import { wordFor } from "../_shared/notifyWording.ts";
 
 interface Candidate {
   user_id: string;
@@ -93,8 +94,7 @@ async function remindTravellers(sb: Sb, now: number): Promise<number> {
     if (isQuietHourIn(localHourIn(t.tz, now), quietWindowOf(t.sleep_bed, t.sleep_wake))) continue;
     const note = await sb.from("app_notifications").insert({
       user_id: t.user_id,
-      title: TRAVEL_MEDICINE_TITLE,
-      message: TRAVEL_MEDICINE_MESSAGE,
+      ...await wordFor(sb, t.user_id, TRAVEL_MEDICINE_TITLE, TRAVEL_MEDICINE_MESSAGE, []),
       bot_push: true,
       dedupe_key: `travel_medicine:${t.trip}`,
     });
@@ -135,8 +135,7 @@ Deno.serve(async (req) => {
       }
       const note = await sb.from("app_notifications").insert({
         user_id: c.user_id,
-        title: SHORTAGE_TITLE,
-        message: shortageMessage(plan.meds, nearest),
+        ...await wordFor(sb, c.user_id, SHORTAGE_TITLE, shortageMessage(plan.meds, nearest), [...plan.meds.map((m) => m.name), nearest?.name ?? ""]),
         bot_push: true,
         dedupe_key: shortageDedupeKey(plan.meds[0].id, now),
       });

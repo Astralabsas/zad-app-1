@@ -108,7 +108,7 @@ export function decideOpsAlert(input: {
     if (!(b.cap_usd > 0) || b.spent_usd < b.cap_usd * BUDGET_WARN) continue;
     kinds.add("budget");
     // A call is refused when it would pass the cap, so the last cent is never spent.
-    const word = b.spent_usd >= b.cap_usd * 0.99 ? "خلص" : "قرب يخلص";
+    const word = b.spent_usd >= b.cap_usd * 0.99 ? "خلص لحد الشهر الجاي" : "قرب يخلص";
     issues.push(`رصيد جوجل ${word}: ${BUDGET_NAMES[bucket] ?? clip(bucket, 40)} (${b.spent_usd.toFixed(2)} من ${b.cap_usd.toFixed(2)} دولار)`);
   }
   for (const q of input.queueFailures ?? []) {

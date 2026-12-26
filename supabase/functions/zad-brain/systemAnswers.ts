@@ -6,6 +6,7 @@
 
 import { CURRENCY_WORD, dayName, daysText, type Money, moneyIn } from "../_shared/arabicText.ts";
 import { countryCode } from "../_shared/dialect.ts";
+import { COUNTRY_NAMES_SAID, countryName, countryOf, STORE_NAMES, storeKeyOf } from "../_shared/storeCountry.ts";
 import { identifyProduct, productFamilyOf } from "../_shared/productKind.ts";
 import { normalizeDigits } from "./fastPath.ts";
 import { purchaseIntentFrom } from "./purchaseIntent.ts";
@@ -30,7 +31,9 @@ export type Ask =
   | { kind: "afford"; amount: number; item: string }
   /** «ناوي أشتري غسالة بـ٩٠٠٠»: kept as an intention, and weighed when a price was said. */
   | { kind: "intend"; item: string; amount: number | null }
-  | { kind: "restock"; budget: number };
+  | { kind: "restock"; budget: number }
+  /** «هاتلي لينك كارفور»: the shop's own site. [country] only when the customer named one. */
+  | { kind: "store_link"; store: string; said: string; country: string | null };
 
 export type AskKind = Ask["kind"];
 export type Period = "today" | "yesterday" | "this_week" | "last_week" | "last_month";
@@ -62,6 +65,8 @@ export interface AskFacts {
   intentSaved?: boolean;
   /** «تمام» بعد سؤال من زاد هي رد عليه، مش كلام صغير: null = مانعرفش. */
   openQuestion?: boolean | null;
+  /** The shop's page in [country], from zad_popular_stores. */
+  storeLink?: { url: string; country: string } | null;
 }
 
 /** Answered from zad_budget_state and the spends alone, so without the whole snapshot (moneySnap). */
@@ -102,7 +107,7 @@ const DAY = "(?: (النهارده|النهارده ده|اليوم|بكره|ب�
 const CUR = "(?: ?(?:جنيه|ريال|درهم|دينار|egp|sar|aed|kwd))?";
 const rx = (...parts: string[]) => parts.map((p) => new RegExp(`^(?:${p})$`));
 
-type SimpleKind = Exclude<AskKind, "forecast" | "spent_category" | "spent_period" | "fx" | "have_item" | "appointments" | "gold" | "weather" | "afford" | "intend" | "restock">;
+type SimpleKind = Exclude<AskKind, "forecast" | "spent_category" | "spent_period" | "fx" | "have_item" | "appointments" | "gold" | "weather" | "afford" | "intend" | "restock" | "store_link">;
 const SIMPLE: Array<[SimpleKind, RegExp[]]> = [
   ["money_left", rx(
     `(?:فاضل|فاضلي|باقي|متبقي)(?: (?:معايا|معي|لي|ليا|عندي))? (?:كام|كم|قد ايه)(?: (?:في|من) (?:الميزانيه|المصروف|الفلوس|الراتب|المرتب))?${PERIOD}`,
@@ -329,6 +334,14 @@ const RESTOCK = rx(
   `(?:اجيب|اشتري) (?:ايه|وش|ايش) للبيت ب ?(\\d{1,7}(?:\\.\\d{1,2})?)${CUR}`,
 );
 
+const SHOP = `(${STORE_NAMES})(?: (?:في |بتاع )?(${COUNTRY_NAMES_SAID}))?`;
+const NOT_THERE = `(?:,? (?:مش|مو) (?:في )?(?:${COUNTRY_NAMES_SAID}))?`;
+const STORE_LINK = rx(
+  `(?:لا )?(?:انا )?(?:(?:ممكن|عايز|عايزه|عاوز|عاوزه|محتاج|ابي|ابغي|ابغا|هات|هاتلي|هات لي|هاتي|جيب|جيبلي|جيب لي|ابعت|ابعتلي|ابعت لي|ارسل|ارسل لي|ارسلي|عطني|اعطني|وريني) )*(?:لينك|رابط|موقع|link)(?: (?:موقع|متجر|محل|تطبيق))? ${SHOP}${NOT_THERE}`,
+  // Correcting the country: «لا كارفور مصر مش تركيا».
+  `(?:لا )?(?:انا )?(?:(?:عايز|عايزه|عاوز|عاوزه|قصدي|ابي|ابغي) )*(${STORE_NAMES}) (?:في |بتاع )?(${COUNTRY_NAMES_SAID})${NOT_THERE}`,
+);
+
 const tomorrowWord = (w: string | undefined) => !!w && /بكره|بكرا|باجر|غدا/.test(w);
 const first = (patterns: RegExp[], m: string) => {
   for (const p of patterns) {
@@ -371,6 +384,8 @@ export function parseAsk(raw: string): Ask | null {
     if (type === "next") return { kind: "appointments", day: "next" };
     return { kind: "appointments", day: !a[1] ? "next" : tomorrowWord(a[1]) ? "tomorrow" : "today" };
   }
+  hit = first(STORE_LINK, m);
+  if (hit) return { kind: "store_link", store: storeKeyOf(hit[1])!, said: asTyped(raw, hit[1]), country: hit[2] ? countryOf(hit[2]) : null };
   hit = first(GOLD, m);
   if (hit) return { kind: "gold", karat: hit[1] ?? null };
   hit = first(FX, m);
@@ -532,6 +547,10 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
     case "gold": return goldAnswer(ask.karat, facts, today);
     case "recipes": return recipesAnswer(facts.recipes);
     case "fx": return fxAnswer(ask, facts);
+    case "store_link": {
+      const where = facts.storeLink && countryName(facts.storeLink.country);
+      return where ? `موقع ${ask.said} في ${where}:\n${facts.storeLink!.url}` : null;
+    }
   }
 
   const money = moneyIn(snap.currency);

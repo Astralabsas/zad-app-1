@@ -2,6 +2,7 @@
 // familySaid_test.ts). Nothing here is a real customer.
 import type { MeshMember } from "../_shared/familyAgentMesh.ts";
 import { type DayHandoffPort, execFamilyDay } from "./familyDayTool.ts";
+import type { Act } from "./familyDayMine.ts";
 import { freshContext, validatePlanFamilyDay } from "./validators.ts";
 
 export type Row = Record<string, unknown>;
@@ -49,6 +50,10 @@ export interface House {
   gone?: string[];
   /** The caller's own zad_household_members rows. */
   people?: Row[];
+  /** Already on the shopping list. */
+  list?: string[];
+  /** The chat tool that refuses. */
+  refuses?: string;
   /** The caller's account is a minor's. */
   minor?: boolean;
 }
@@ -67,6 +72,7 @@ export function family(h: House) {
       id, timezone: "Africa/Cairo", country: "EG", share_rest_times: !!h.sleep?.[id],
       sleep_bed: h.sleep?.[id]?.[0] ?? null, sleep_wake: h.sleep?.[id]?.[1] ?? null,
     })),
+    zad_shopping_list: (h.list ?? []).map((item_name) => ({ item_name, is_purchased: false })),
     zad_household_members: [
       ...(h.solo ? [] : [{ linked_user_id: KID, kind: "child", archived_at: null }]),
       ...(h.people ?? []).map((p) => ({ user_id: DAD, linked_user_id: null, archived_at: null, relation: null, birth_year: null, family_member_id: null, ...p })),
@@ -95,7 +101,8 @@ export function family(h: House) {
     zad_pantry_runout_for: h.stock ?? [],
     zad_is_minor_user: !!h.minor,
   };
-  const wrote: string[] = [];
+  const wrote: string[] = [], did: Array<{ tool: string; input: Row }> = [];
+  const act: Act = (tool, input) => (did.push({ tool, input }), Promise.resolve(tool === h.refuses ? "مرفوض: الباب رفض" : "تم"));
   const sb = {
     from: (table: string) => {
       let rows = tables[table] ?? [], single = false;
@@ -135,7 +142,7 @@ export function family(h: House) {
   /** As the chat runs it: the validator, then the tool. [words] is the customer's message of this turn. */
   const call = async (input: Row, words?: string) => {
     const ctx = { ...freshContext(DAD), said: words }, v = await validatePlanFamilyDay(input, {}, ctx);
-    const text = v.ok ? await execFamilyDay(sb, DAD, input, ctx, port) : `مرفوض: ${v.reason}`;
+    const text = v.ok ? await execFamilyDay(sb, DAD, input, ctx, port, act) : `مرفوض: ${v.reason}`;
     if (words) tables.zad_chat_turns.unshift({ user_id: DAD, role: "user", text: words, created_at: new Date(Date.now()).toISOString() });
     return text;
   };
@@ -149,10 +156,12 @@ export function family(h: House) {
     sentTo: () => sent.map((r) => r.to_user_id),
     /** Tables the tool itself wrote to. */
     wrote,
+    /** Chat tools it ran for the caller. */
+    did,
   };
 }
 
 /** The lines that say who brings [item]: not the clash, money, reason, option, missing-fact or parts lines. */
 export const errands = (text: string, item = MED) =>
-  text.split("\n").filter((l) => l.includes(item) && !/^(- )?(إجمالي|الفلوس|السبب|اختيار تاني|ناقصني|محسوب من كلامك|متسجّل أصلاً|أجزاء الأفراد|بلّغ)/.test(l));
+  text.split("\n").filter((l) => l.includes(item) && !/^(- )?(إجمالي|الفلوس|السبب|اختيار تاني|ناقصني|محسوب من كلامك|متسجّل أصلاً|أجزاء الأفراد|بلّغ|نصيب العميل)/.test(l));
 export const NOT_FINE = /مفيش تعارض|كله تمام/;

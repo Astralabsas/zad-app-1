@@ -11,5 +11,7 @@ export async function cashLeftNote(sb: SupabaseClient, userId: string, known?: u
     value = error ? null : data;
   }
   if (value === null || value === undefined || !Number.isFinite(Number(value))) return "";
-  return ` — فاضل معاك ${Math.round(Number(value) * 100) / 100} كاش`;
+  const left = Math.round(Number(value) * 100) / 100;
+  // A negative pocket means money came in unrecorded: ask, never say «فاضل معاك -1200».
+  return left < 0 ? " — كام فاضل معاك كاش فعلاً؟" : ` — فاضل معاك ${left} كاش`;
 }

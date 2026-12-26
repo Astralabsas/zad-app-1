@@ -103,6 +103,7 @@ import { householdPersonSummary } from "./householdPerson.ts";
 import { householdFact, householdFactRule } from "./householdFact.ts";
 import { ANY_TOOL, callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
 import { relayFailureReply } from "./execFamilyRelay.ts";
+import { answerKin, supabaseKinPort } from "./kinAsk.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
@@ -118,12 +119,13 @@ import { txnSourceType } from "./provenance.ts";
 import { productNameKey } from "./productIdentity.ts";
 import { dealCodeRows } from "./dealCodes.ts";
 import { loadHomeDeals, loadSeasonDigest, ownOffersOpenedBy } from "./seasonDigest.ts";
-import { findChatDeals } from "./chatDeals.ts";
+import { findChatDeals, storePage } from "./chatDeals.ts";
 import { liveRefreshDeps, sheinPicksResponse } from "./sheinPicks.ts";
 import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive, recordMeasurement } from "./twinForecast.ts";
 import { declinedNow, dropRepeatSearchOffer, loadOffered, offeredIn, rememberDeclined, rememberShown, shownInFinalReply } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
+import { fixWeekdays, priceContext } from "./noGuess.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { challengeDayIndex, suggestChallengeCap } from "../_shared/savingsChallenge.ts";
 import { type SavingsAgreement, savingsAgreementFrom } from "../_shared/savingsAgreement.ts";
@@ -139,7 +141,7 @@ import { seasonFor, seasonInstruction, upcomingSeason, upcomingSeasonInstruction
 import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from "../_shared/seasonCalendar.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
-import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
+import { guardEngineReply, guardMoney, NO_PRICE_REPLY, type EngineOutput } from "./engineGuard.ts";
 import { appointmentMove, chooseCategory, clockReminderAt, type FastIntent, oneExpense, oneListLine, onePantryRow, parseFastPath, saidCurrency, saysBought } from "./fastPath.ts";
 import { CURRENCY_WORD } from "../_shared/arabicText.ts";
 import { recordUsage } from "../_shared/usageLedger.ts";
@@ -170,7 +172,7 @@ import { loadMemberTraitsBlock } from "./memberTraits.ts";
 import { loadRegionalPriorsBlock } from "./regionalPriors.ts";
 import { relaySupportTurn } from "./supportHandoff.ts";
 import { INITIATIVE_RULE, childToneBlock, conversationProfile, dropServiceCloser, nameAskedIn, purchaseCheckBlock, voiceModeInstruction } from "./persona.ts";
-import { type DialectCode, detectDialectFromText, dialectPromptBlock, dialectReminder, normalizeLockedLanguage } from "../_shared/dialect.ts";
+import { type DialectCode, detectDialectFromText, dialectPromptBlock, dialectReminder, normalizeLockedLanguage, writesArabic } from "../_shared/dialect.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { memoryPhraseStore, proactiveTitle } from "./proactiveTemplates.ts";
 import { banditEnabled, chooseTone, supabaseBanditStore } from "./banditWiring.ts";
@@ -224,6 +226,8 @@ import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescuePla
 import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
+import { guaranteedItem, guaranteeUntil, statedPayDay } from "./saidToKeep.ts";
+import { statedCashCard } from "./statedCash.ts";
 import { endsOnProposals, proposalsReply } from "./proposalStop.ts";
 import {
   BUNDLE_TOOL,
@@ -291,7 +295,7 @@ import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
 import { proposalPushText, pushToDevice, pushToTelegram } from "./push.ts";
 import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
 import {
-  createGlucoseStreamGate, GLUCOSE_PROMPT_RULE, glucoseUserText, guardGlucose, mentionsGlucose,
+  createGlucoseStreamGate, GLUCOSE_PROMPT_RULE, glucoseUserText, guardGlucose, HEALTH_CLOSED_REPLY, mentionsGlucose,
 } from "../_shared/or/glucoseGuard.ts";
 import { familyAttention, familyChannel, familyPushText } from "./familyPush.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
@@ -776,6 +780,8 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
   // (prompt_sizes.timings.snapshot_ms). كل الاستعلامات دي بتعتمد على userId وhouseholdFamily والساعة بس، فبتبدأ كلها
   // هنا مع المجموعة الكبيرة تحت، وكل موضع تحت بيستنى نتيجته الجاهزة. نفس الاستعلامات بالحرف، الترتيب بس اللي اتغير.
   const early = {
+    // كانت بتتستنى لوحدها بعد العيلة: رحلة داتابيز زيادة على كل لفة.
+    learnedLines: loadLearnedLines(sb, userId),
     lifeGoals: prefetch(sb.from("agent_goals")
       .select("id,title,metric,target_value,current_value,deadline_date,status,last_reviewed_at,created_at,progress_kind")
       .eq("user_id", userId).in("status", ["active", "stalled"]).order("created_at", { ascending: false }).limit(10)),
@@ -1057,7 +1063,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
 
   const { family, familyFactLines, familyPollList, householdMembers, relations, sharedMedicines } = await buildFamilySnapshot(sb, userId, famRes, dataErrors, SOURCE_LABELS);
 
-  const learnedLines = await loadLearnedLines(sb, userId);
+  const learnedLines = await early.learnedLines;
 
   // ─── أهداف حياة العميل (حلقة الأهداف) — العقل لازم يعرفها دايماً عشان يتابع تقدمها ───
   const lifeGoalsRes = await early.lifeGoals;
@@ -1905,7 +1911,14 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "assign_driver_trip") return await assignDriverTrip(sb, userId, input, ctx, scope);
   if (name === "compare_travel") return execCompareTravel(input);
   if (name === "delegate_routine") return await execDelegateRoutine(sb, userId, input);
-  if (name === "plan_family_day") return await execFamilyDay(sb, userId, input, ctx);
+  if (name === "plan_family_day") {
+    return await execFamilyDay(sb, userId, input, ctx, undefined, async (tool, step) => {
+      // The hour comes from the plan the customer approved, so an hour inside «آه، والساعة ٥ …» must not replace it.
+      const own: RunContext = { ...ctx, said: undefined }, reply = await runTool(sb, userId, tool, step, snap, own, scope);
+      ctx.mutationCount = own.mutationCount;
+      return reply;
+    });
+  }
   if (name === "remind_member") {
     // «هات لبن ب 120 جنيه» والموديل كتب text «يجيب لبن» من غير المبلغ ⇒ ملحوظة الموافقة كانت بتضيع (فحص الإنتاج ٢١/١٢).
     const said = parseAmountEgp(ctx.said ?? "");
@@ -2716,6 +2729,12 @@ export async function loadAskFacts(
     return { facts: { openQuestion: last ? /[؟?]/.test(String(last.text)) : null }, snapshot: null };
   }
   if (TALK_ASKS.has(ask.kind)) return { facts: {}, snapshot: null };
+  if (ask.kind === "store_link") {
+    const { data } = await sb.from("zad_users").select("country,travel_country,travel_since").eq("id", userId).maybeSingle();
+    const country = ask.country ?? dealCountry(data, nowMs);
+    const url = country ? await storePage(sb, country, ask.store) : null;
+    return { facts: { storeLink: url ? { url, country } : null }, snapshot: null };
+  }
   if (ask.kind === "gold" || ask.kind === "fx") {
     const { data } = await sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle();
     const who = data as { country: string | null; currency: string | null } | null;
@@ -2840,6 +2859,22 @@ async function handleAgentTurnInLane(
     message: customerText(message, body.user_text),
     confirmWrites: body.confirm_writes === true || body.surface === "support",
   };
+  // «بابا» مش معروف ⇒ زاد بتسأل مرة، وبتكمل الطلب بعد الجواب (kinAsk.ts).
+  const kin = jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr" ? null : await answerKin(
+    said.message,
+    supabaseKinPort(sb, userId, {
+      dialect: () => customerDialect(sb, userId, said.message),
+      history: async () => pickHistory(await loadSharedHistory(sb, userId), (Array.isArray(body.history) ? body.history : []) as SharedTurn[]),
+      relay: (to, text) => runTool(sb, userId, "relay_to_partner", { to, text }, {}, freshContext(userId), { source: declaredSource, runId: null }),
+    }),
+  ).catch((e) => (console.error("kin ask failed:", (e as Error)?.message), null));
+  if (kin) {
+    countSystemAnswer(sb, userId, "kin_ask");
+    return new Response(JSON.stringify({
+      ok: true, reply: kin.reply, executed: visibleReceipts(kin.executed), proposals: [], tool_attempted: kin.executed.length > 0,
+      rejections: [], observations: [], fast_path: "kin_ask",
+    }), { headers: CORS_HEADERS });
+  }
   const fast = jokeTurn ? null : parseFastPath(said.message);
   if (fast && lockedLanguage !== "en" && lockedLanguage !== "tr") {
     const [fastReply, dialect] = await Promise.all([
@@ -2981,6 +3016,13 @@ async function handleAgentTurnInLane(
     return null;
   });
   const driftLessonsEarly = buildDriftLessons(sb, userId);
+  const semanticSearch = (vec: unknown) =>
+    Promise.resolve(sb.rpc("zad_memory_semantic_search", { p_user: userId, p_query_embedding: vec, p_limit: 8 }));
+  // Without hybrid memory the search needs only the embedding, not the snapshot.
+  const semanticEarly = hybridMemoryEnabled((k) => Deno.env.get(k))
+    ? null
+    : embeddingEarly.then(async (vec) => vec ? await semanticSearch(vec) : null);
+  semanticEarly?.catch(() => {}); // awaited below, where the failure is logged
   // «ماما عاملة إيه؟» — ملاحظات أي كيان اسمه في الرسالة (ZAD_LIVING_BRAIN.md الشريحة ١).
   // مطابقة نصية في الداتابيز، من غير موديل ومن غير أداة زيادة.
   const entityRecallEarly = Promise.resolve(
@@ -2994,6 +3036,21 @@ async function handleAgentTurnInLane(
   });
   const learnedSkillsEarly = loadSkills(sb, userId);
   const agentMailEarly = fetchUnreadAgentMail(sb, userId);
+  // Reads that need only the account and the message: they overlap the snapshot instead of following it.
+  const fromBot = declaredSource === "telegram";
+  const openQEarly = prefetch(fromBot
+    ? (message.includes(QUESTION_HEADER) ? latestOpenQuestion(sb, userId) : Promise.resolve(null))
+    : (looksLikeAnsweredQuestion("event", message) ? Promise.resolve(null) : loadOpenQuestion(sb, userId)));
+  const soulFieldsEarly = prefetch(soulEnabled() ? soulSnapFields(sb, userId, message) : Promise.resolve({}));
+  const careEarly = prefetch(careEnabled()
+    ? accountTimeZone(sb, userId).catch(() => "Africa/Cairo").then((tz) => carePromptFor(sb, userId, localNowContext(tz).date))
+    : Promise.resolve(""));
+  // «آخر مرة» = آخر رسالة من العميل نفسه، مش آخر سطر في المحادثة: رسايل زاد من نفسه بقت بتتكتب
+  // هناك (_shared/conversationLog.ts)، وكانت هتخلّي اللي غايب أسبوع يبان إنه كان هنا امبارح.
+  const lastCustomerTurnEarly = prefetch(
+    sb.from("zad_chat_turns").select("created_at")
+      .eq("user_id", userId).eq("role", "user").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  );
   // Telegram too: its history is the same table, read here with timestamps so a stale
   // message nobody answered is dropped (dropStaleUnanswered) on every channel alike.
   const sharedHistoryEarly = loadSharedHistory(sb, userId);
@@ -3019,6 +3076,7 @@ async function handleAgentTurnInLane(
   // طبقة دلالية فوقها: لو الرسائل اتولد لها embedding والملاحظات عندها embeddings،
   // التشابه بالمعنى بيرتّب من جديد (يلتقط "قهوتنا الصبح" لرسالة "مش بشرب قهوة").
   let relevantMemory = rankMemoryForMessage(snap.memory ?? [], message);
+  const routedEarly = prefetch(routedTools(said.message));
   // ZAD_HYBRID_MEMORY (P3.2): البحث الهجين بدل المسارين اللي تحت. null = نكمّل بالكود القديم زي ما هو.
   let hybridRelevant: typeof relevantMemory | null = null;
   if (hybridMemoryEnabled((k) => Deno.env.get(k))) {
@@ -3035,9 +3093,8 @@ async function handleAgentTurnInLane(
   } else try {
     const queryVec = await embeddingEarly;
     if (queryVec) {
-      const { data: sem } = await sb.rpc("zad_memory_semantic_search", {
-        p_user: userId, p_query_embedding: queryVec, p_limit: 8,
-      });
+      const found = await (semanticEarly ?? semanticSearch(queryVec));
+      const sem = found?.data;
       const semanticRows = (sem ?? []) as Array<{ id: string; similarity: number }>;
       if (semanticRows.length > 0) {
         const semOrder = new Map(semanticRows.map((r, i) => [r.id, i]));
@@ -3118,15 +3175,29 @@ async function handleAgentTurnInLane(
   // «لأ» على عرض زاد في الرد اللي فات بتتحفظ (بند ٢١). بتتستنى عشان رد اللفة دي مايعرضش تاني.
   const refused = declinedNow(message, priorAssistantText(history));
   if (refused.length) await rememberDeclined(sb, userId, refused);
+  // Read now (after the refusal is saved), used after the model: the reply does not wait for it.
+  const offeredEarly = prefetch(loadOffered(sb, userId));
   // كلام العميل نفسه في المحادثة (كل القنوات) — الأدوات اللي بتاخد قيمة منه بالحرف (رقم فني) بتتحقق عليه.
   ctx.heard = history.filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")).join("\n").slice(-3000);
   ctx.said = String(message ?? "");
   ctx.asked = priorAssistantText(history);
+  // plan 3.4: a compare / repair-or-buy question gets its price looked up now, not left to the model.
+  const pricesEarly = priceContext({
+    message: said.message,
+    earlier: history.slice(0, -1).filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")),
+    keep: (work) => afterResponse("price lookup", work),
+    lookup: async (item) => {
+      const { data } = await sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle();
+      const me = data as { country?: string | null; currency?: string | null } | null;
+      const found = await webPrice(sb, {
+        item, country: me?.country ?? snap?.country ?? null, currency: me?.currency ?? null,
+        search: (payload) => callCoreIntel("estimate_price", payload, userId),
+      });
+      return found ? webPriceReply(found, item) : null;
+    },
+  });
   // البوت بيلزق السؤال بنفسه؛ التطبيق بيتلزق له هنا، في اللي الموديل بيقراه بس (المحفوظ كلام العميل).
-  const fromBot = declaredSource === "telegram";
-  const openQ = fromBot
-    ? (message.includes(QUESTION_HEADER) ? await latestOpenQuestion(sb, userId) : null)
-    : (looksLikeAnsweredQuestion("event", message) ? null : await loadOpenQuestion(sb, userId));
+  const openQ = await openQEarly;
   const answerTool = openQ ? questionTool(openQ, snap) : null;
   if (openQ && !fromBot) history[history.length - 1] = { ...history[history.length - 1], text: questionBlock(openQ, message) } as Turn;
   // 3.4: «مش صح» على حاجة زاد قالها من الذاكرة ⇒ الحقيقة تتسحب من الباب وماتدخلش البرومبت (memoryDispute.ts).
@@ -3159,7 +3230,7 @@ async function handleAgentTurnInLane(
       // 4.16: «عندي تعارض…» (خلف ZAD_PRIORITY_PLAN).
       ...(priorityPlanEnabled() && PRIORITY_PLAN_INTENT.test(said.message) ? ["priority_plan"] : []),
       // 4.21: راوتر النية (خلف ZAD_INTENT_ROUTER) فوق الريجكس؛ أي فشل ⇒ [].
-      ...(await routedTools(said.message)),
+      ...(await routedEarly),
       // عرض هدية الصبح (occasions.ts): الموافقة بتتسجّل هدف بمبلغ وميعاد.
       ...(snap?.asked_this_morning?.kind === "gift" || snap?.asked_this_morning?.kind === "event_reserve" ? ["set_life_goal"] : []),
       // تحدي شغال: «خلاص كفاية» لازم تلاقي أداة القفل حتى من غير كلمة «تحدي».
@@ -3189,16 +3260,16 @@ async function handleAgentTurnInLane(
   // تقارير الأيدجنتس غير المقروءة — العقل بيبقى واعي بشغل أيدجنتته بين رسالتين (Phase 3).
   // منسّق الانتباه (attention.ts): ملاحظتين بالكتير، من غير اللي اتقال في كارت أو عن موضوع ساكت.
   const budget = attentionBudget(snap?.circumstance?.mode);
-  const agentMail = await deliverAgentMail(sb, userId, await agentMailEarly, {
-    cardTitles: snap?.attention?.recent_card_titles, engagement: snap?.engagement,
-    budget: budget.chatNotes, senders: budget.senders,
-  });
-  // «فاتك إيه» (whileAway.ts): آخر لفة قبل الرسالة دي — البوت والتطبيق بيسجّلوا اللفة بعد الرد.
-  // «آخر مرة» = آخر رسالة من العميل نفسه، مش آخر سطر في المحادثة: رسايل زاد من نفسه بقت بتتكتب
-  // هناك (_shared/conversationLog.ts)، وكانت هتخلّي اللي غايب أسبوع يبان إنه كان هنا امبارح.
-  const { data: lastCustomerTurn } = await sb.from("zad_chat_turns").select("created_at")
-    .eq("user_id", userId).eq("role", "user").order("created_at", { ascending: false }).limit(1).maybeSingle();
-  const awayLine = await loadWhileAway(sb, userId, (lastCustomerTurn as { created_at?: string } | null)?.created_at, snap?.currency ?? null);
+  const [agentMail, awayLine] = await Promise.all([
+    agentMailEarly.then((rows) => deliverAgentMail(sb, userId, rows, {
+      cardTitles: snap?.attention?.recent_card_titles, engagement: snap?.engagement,
+      budget: budget.chatNotes, senders: budget.senders,
+    })),
+    // «فاتك إيه» (whileAway.ts): آخر لفة قبل الرسالة دي — البوت والتطبيق بيسجّلوا اللفة بعد الرد.
+    lastCustomerTurnEarly.then(({ data }) =>
+      loadWhileAway(sb, userId, (data as { created_at?: string } | null)?.created_at, snap?.currency ?? null)
+    ),
+  ]);
   const msgDialect = detectDialectFromText(message);
   // كل بلوك باسمه عشان ميزان اللفة (promptBudget.ts) يقيسه — الترتيب هو ترتيب البرومبت.
   const chatSnap = {
@@ -3208,7 +3279,7 @@ async function handleAgentTurnInLane(
     // في ردّين ورا بعض، بعد سؤال الدهب وبعد سؤال الدولار — كلام آلة).
     name_asked_in_conversation: nameAskedIn(history),
     // 3.8 (ZAD_SOUL): أسلوب الرد من رسالته ووقته + قصة البيت من التأمل الليلي.
-    ...(soulEnabled() ? await soulSnapFields(sb, userId, message) : {}),
+    ...(await soulFieldsEarly),
     // الملاحظات اللي بتوصف العميل نفسه (العيلة، الراتب، السكن...) بتدخل دايماً — كانت بتقع
     // برّه أقرب ١٢ ملاحظة للرسالة فالعقل «ينسى» العميل أول ما الموضوع يتغير.
     memory: [
@@ -3238,7 +3309,7 @@ async function handleAgentTurnInLane(
   const promptParts: Record<string, string> = {
     soul: soulBlock(snap?.customer?.zad_voice),
     // 2.10: حالاته المعلنة والمتابعات اللي عدّى ميعادها (خلف ZAD_CARE_PLANS). ليه هو بس.
-    care: careEnabled() ? await carePromptFor(sb, userId, localNowContext(await accountTimeZone(sb, userId).catch(() => "Africa/Cairo")).date) : "",
+    care: await careEarly,
     held_back: heldBackRead
       ? "\n=== اللي سكتّ عنه (نتيجة what_i_held_back، اتقرت قبل ردك) ===\n" + heldBackRead.slice(0, 2500) +
         "\n=== نهاية القسم ===\nالعميل بيسأل عن اللي ماقولتلوش. جاوبه من القسم ده بالأسباب، ولو فاضي قول إنك ماسكتّش عن حاجة الأسبوع ده.\n"
@@ -3260,6 +3331,7 @@ async function handleAgentTurnInLane(
       : "",
     // «هشتري موبايل بـ٢٠ ألف»: الحساب بالكود (persona.ts) — الاعتراض برقم مايتسابش لحساب الموديل.
     purchase: purchaseCheckBlock(message, snap?.available, snap?.currency),
+    prices: await pricesEarly,
     chat: buildChatSystemPrompt(chatSnap, body.voice_mode === true, ruleToolsFor(scopedTools, intentToolHints(said.message, priorAssistantText(history)), onDemandPrompt(), said.message), snapScope),
   };
   // بند ٥٠: القاعدة في البرومبت لما الكلام عن السكر أو الأنسولين (والفلتر تحت بيطبّقها في الكود).
@@ -3284,7 +3356,7 @@ async function handleAgentTurnInLane(
     scopedTools, intentToolHints(said.message, priorAssistantText(history)), [], 0, mentionsLifeFact(said.message),
   )).length;
   // لو جيميناي كله وقع ووصلنا لـ Groq: برومبت مختصر بنفس اللهجة (الفجوة ١٣).
-  const groqSystem = groqSystemFor(chatSnap, chatSnap.dialect_hint_text) + promptParts.purchase;
+  const groqSystem = groqSystemFor(chatSnap, chatSnap.dialect_hint_text) + promptParts.purchase + promptParts.prices;
 
   const executed: Array<{ tool: string; ok: boolean; summary: string; undo_id?: string }> = [];
   let lastRemember: string | null = null;
@@ -3305,28 +3377,48 @@ async function handleAgentTurnInLane(
   // هو اللي بيخلي فشل النشر الأول مرئي وقت حصوله بدل ما نستنى حد يشتكي.
   // trigger='chat' لأن الـ CHECK constraint على العمود بيسمح بـ daily/event/chat بس —
   // قيمة جديدة كانت هتحتاج migration، والقيمة دي بتوصف اللفة دي بالظبط أصلاً.
-  const { data: runRow } = await sb.from("zad_brain_runs")
-    .insert({ user_id: userId, trigger: "chat", status: "running", prompt_sizes: turnSizes }).select("id").single();
-  const runId = (runRow as { id: string } | null)?.id;
-  turnClock.lap("run_started");
+  // Sent now, awaited only where the id is first needed (writeNow, the model's answer, finishRun).
+  let runId: string | undefined;
   const scope: AuditScope = { source: declaredSource, runId };
+  const runReady = prefetch(
+    sb.from("zad_brain_runs")
+      .insert({ user_id: userId, trigger: "chat", status: "running", prompt_sizes: turnSizes }).select("id").single()
+      .then(({ data }) => {
+        runId = scope.runId = (data as { id: string } | null)?.id;
+      }),
+  );
+  turnClock.lap("run_started");
   // trace: مين عالج الرسالة دي — مثبت في الداتابيز مش ادعاء في اللوج.
-  await recordSpecialistTrace(sb, runId, specialist, specialistConsult);
+  const traced = prefetch(runReady.then(() => recordSpecialistTrace(sb, runId, specialist, specialistConsult)));
+
+  // «معايا ٢٤٠٠ لحد ما أقبض يوم ١»: يوم القبض يتحفظ هنا، قبل الموديل (بيضيع لو وقع)، ومايتسألش عنه.
+  const payDay = jokeTurn || said.confirmWrites ? null : statedPayDay(said.message);
+  if (payDay) {
+    const kept = await runTool(sb, userId, "update_customer_profile", { pay_day: payDay }, snap, ctx, scope);
+    if (kept.startsWith("مرفوض")) console.warn("[agent_turn] said pay day refused:", kept.slice(0, 160));
+    else if (snap.cold_start) snap.cold_start.ask = snap.cold_start.ask.filter((k: string) => k !== "pay_day");
+  }
 
   const finishRun = async (status: "success" | "failed", error?: string) => {
+    // Taken at the call: on the success path the two writes finish after the response is sent.
+    const finishedAt = new Date().toISOString();
+    const timings = turnClock.done();
     // W4 — تسجيل الاستخدام مستقل عن runId (سقف الاستخدام مبني عليه، مش على
     // zad_brain_runs)، وبيتسجل حتى لو صفر توكنز (لسه بيعدّ كطلب واحد ضد request_count).
     // مايرميش لو فشل: فشل تسجيل الاستخدام ميصحش يكسر رد فعلي وصل للعميل بالفعل.
-    try {
-      await sb.rpc("zad_agent_usage_record", {
-        p_user: userId, p_input_tokens: inputTokens, p_output_tokens: outputTokens,
-      });
-    } catch (e) {
-      console.error("zad_agent_usage_record failed:", e);
-    }
-    if (!runId) return;
+    const usageRecorded = (async () => {
+      try {
+        await sb.rpc("zad_agent_usage_record", {
+          p_user: userId, p_input_tokens: inputTokens, p_output_tokens: outputTokens,
+        });
+      } catch (e) {
+        console.error("zad_agent_usage_record failed:", e);
+      }
+    })();
+    await traced;
+    if (!runId) return await usageRecorded;
     await sb.from("zad_brain_runs").update({
-      status, finished_at: new Date().toISOString(),
+      status, finished_at: finishedAt,
       mutations: ctx.mutations, rejections: ctx.rejections, error: error ?? null,
       // كانت مسجلة صفر دايماً هنا — العداد بتاع التوكنز موجود بس في حلقة التحليل
       // الخلفي، مش في حلقة الشات، رغم إن الشات هو القناة الأساسية اللي المستخدم
@@ -3338,9 +3430,10 @@ async function handleAgentTurnInLane(
       // اللي ليها تراجع بس، فـlog_transaction نفسه كان «صفر نداء في ٣٠ يوم» هناك — قص الأدوات لازم يتبني على ده.
       prompt_sizes: {
         ...turnSizes, calls, tools_called: { ...ctx.counts }, prompt_version: CHAT_PROMPT_VERSION,
-        timings: turnClock.done(),
+        timings,
       },
     }).eq("id", runId);
+    await usageRecorded;
   };
 
   let inputTokens = 0, outputTokens = 0;
@@ -3362,6 +3455,7 @@ async function handleAgentTurnInLane(
   const writeNow = async (tool: string, input: any): Promise<{ wrote: boolean; result: string }> => {
     const recorded: string[] = [];
     const before = ctx.mutationCount;
+    await runReady;
     const result = await runTool(sb, userId, tool, input, snap, ctx, { ...scope, recorded });
     const summary = receiptSummary(tool, result, input ?? {}, snap?.recent_transactions ?? [], snap?.currency ?? "");
     const wrote = recordCall(executed, consulted, tool, summary, ctx.mutationCount > before);
@@ -3413,6 +3507,16 @@ async function handleAgentTurnInLane(
           observations: ctx.observations,
         }), { headers: CORS_HEADERS });
       }
+      // كلام السكر والأنسولين مالوش موديل تاني يروحله: رد صريح، و`error` عشان المحاولة ترجعله (gate.ts).
+      if (mentionsGlucose(message)) {
+        const reply = writesArabic(message)
+          ? inDialect(HEALTH_CLOSED_REPLY.ar, await customerDialect(sb, userId, said.message))
+          : HEALTH_CLOSED_REPLY[lockedLanguage === "tr" ? "tr" : "en"];
+        return new Response(
+          JSON.stringify({ ok: true, error: "health_model_closed", reply, executed: [], proposals: [], tool_attempted: false }),
+          { headers: CORS_HEADERS },
+        );
+      }
       // مفيش أي كتابة حصلت — آمن إن الكلاينت يقع على المسار القديم.
       return new Response(
         JSON.stringify({ ok: false, error: "model_unavailable", reply: "" }),
@@ -3420,6 +3524,7 @@ async function handleAgentTurnInLane(
       );
     }
 
+    await runReady;
     inputTokens += reply.usage.inTok;
     outputTokens += reply.usage.outTok;
     // «سجلتها لك 👌» بعد ما read_house رجع (التقييم ٢٠٢٦-١٠-٢٦، loops:2): الإعادة بكل الأدوات في
@@ -3681,6 +3786,21 @@ async function handleAgentTurnInLane(
     }
   }
 
+  // «…ودفعت ١٢٠٠ كاش والضمان ٣ شهور»: الضمان يتحفظ على الحاجة اللي الصرف عليها (متابعة الصيانة، وعليها التنبيه).
+  const until = jokeTurn || said.confirmWrites
+    ? null
+    : guaranteeUntil(said.message, new Date().toLocaleDateString("en-CA", { timeZone: snap?.now_local?.time_zone ?? "UTC" }));
+  const paidFor = [...proposals, ...ctx.mutations.map((x) => ({ tool: x.tool, input: x.new }))]
+    .find((p) => p.tool === "log_transaction" || p.tool === "log_cash_spend")?.input as { title?: string } | undefined;
+  const item = until ? guaranteedItem(paidFor?.title ?? "") : "";
+  if (item && !consulted.concat(executed.map((e) => e.tool)).some((t) => /_maintenance_item$/.test(t))) {
+    for (const tool of ["update_maintenance_item", "add_maintenance_item"]) {
+      const before = ctx.mutationCount;
+      const result = await runTool(sb, userId, tool, { name: item, warranty_expiry_date: until }, snap, ctx, scope);
+      if (recordCall(executed, consulted, tool, result, ctx.mutationCount > before)) break;
+    }
+  }
+
   // «فتحنا علبة لبن» والموديل رد «خصمت علبة» من غير الأداة (forcedConsume.ts، فحص ١٤/١١: ١ من ٤). محاولة واحدة
   // بـ consume_item بس؛ الرد بيتبدل بس لو المخزن اتكتب فعلاً.
   if (shouldForceConsume(message, executed.map((e) => e.tool), proposals.length)) {
@@ -3814,7 +3934,32 @@ async function handleAgentTurnInLane(
       console.warn("[agent_turn] answer after tools failed:", (e as Error)?.message ?? e);
     }
   }
-  let reply = modelText.trim();
+  // plan 3.4: only the model's words are checked; receipts and fixed replies below are the system's.
+  const money = await guardMoney(modelText.trim(), {
+    own: [
+      ...history.flatMap((t) => t.role === "tool" ? t.results.map((r) => r.content) : [t.text ?? ""]),
+      ...[...executed, ...proposals].map((e) => e.summary),
+      promptParts.prices,
+      promptParts.purchase,
+      // The snapshot's own totals (available, limit…), not its rows.
+      Object.values(chatSnap).filter((v) => typeof v === "number").join(" "),
+    ],
+    data: [promptSnap, promptParts.care, promptParts.held_back, promptParts.agent_mail, promptParts.while_away]
+      .map((part) => JSON.stringify(part ?? "")),
+  }, async (note) => {
+    const again = await callModel({
+      model: MODEL_ROUTINE, system: systemPrompt + note, tools: [], history: historyForAnswer(history), maxTokens: 1200,
+      temperature: turnTemperature(body.voice_mode === true), groqSystem: groqSystem + note,
+    });
+    inputTokens += again.usage.inTok;
+    outputTokens += again.usage.outTok;
+    calls.model++;
+    calls.retries++;
+    return again.text;
+  }, writesArabic(message) ? NO_PRICE_REPLY.ar : msgDialect === "TR" ? NO_PRICE_REPLY.tr : NO_PRICE_REPLY.en);
+  if (money.reply === NO_PRICE_REPLY.ar) money.reply = inDialect(money.reply, await customerDialect(sb, userId, message));
+  if (money.unknown.length) console.warn("[agent_turn] amounts from nowhere:", money.unknown.length);
+  let reply = money.reply;
   if (executed.length === 0 && proposals.length === 0 && unbackedReminderClaim(message, reply, priorAssistantText(history))) {
     reply = unbackedReminderReply(message);
   }
@@ -3875,13 +4020,14 @@ async function handleAgentTurnInLane(
     console.warn("[agent_turn] number guard replaced the reply; unknown numbers:", numberVerdict.unknown.join(","));
     reply = numberVerdict.reply;
   }
+  reply = fixWeekdays(reply, snap?.now_local?.date ?? new Date().toISOString().slice(0, 10));
   // «تحب أساعدك في حاجة تانية؟» في الآخر = كلام آلة (persona.ts). الفضول والعرض المحدد بيفضلوا.
   reply = dropServiceCloser(reply);
   if (soulEnabled()) reply = stripClicheOpener(reply);
   // «تحب أدوّرلك؟» مرة في المحادثة (بند ٥٢).
   const earlierReplies = history.filter((t) => t.role === "assistant").map((t) => String((t as { text?: string }).text ?? "")).join("\n");
   // بند ٢١: اللي اتعرض قبل كده (أي محادثة) أو اترفض بـ«لأ» ماينعرضش تاني. اللي فضل في الرد بيتسجل «اتعرض».
-  const offeredBefore = offeredIn(reply).length ? await loadOffered(sb, userId) : new Set<string>();
+  const offeredBefore = offeredIn(reply).length ? await offeredEarly : new Set<string>();
   reply = dropRepeatSearchOffer(reply, earlierReplies, offeredBefore);
   // روابط نضيفة يفتحها الموبايل، وأمازون بالتاج ومفحوص بـ200 (dealLink.ts، بلاغ المالك ١٠/١١).
   reply = await linksForChat(reply, {
@@ -3974,7 +4120,17 @@ async function handleAgentTurnInLane(
   // P3.1: حقائق من الكلام العادي بعد فلتر الهزار (ZAD_FACT_INFERENCE مقفول = صفر).
   if (!jokeTurn) afterResponse("chat facts", learnFactsFromChat(sb, userId, message, scope));
   afterResponse("promise drift", recordPromiseDrift(sb, userId, runId, declaredSource, reply, executed.map((x) => x.tool)));
-  await finishRun("success");
+  // The reply does not depend on the usage record or the run row (a failed turn is still recorded before it answers).
+  afterResponse("run record", finishRun("success"));
+
+  // «معايا ٢٤٠٠ لحد ما أقبض» في نص الكلام ⇒ كارت واحد. بعد الحراس عشان مايتمسحش، وقبل سؤال البداية.
+  if (!jokeTurn && !said.confirmWrites && !isChildSnapshot(snap) && !transferRequest(message) && !scamMessage(message)) {
+    const card = await statedCashCard(sb, userId, said.message, {
+      previousReply: priorAssistantText(history), cards: proposals.length, tools: [...consulted, ...executed.map((x) => x.tool)],
+      language: lockedLanguage, dialect: () => customerDialect(sb, userId, said.message),
+    });
+    if (card) proposals.push(card);
+  }
 
   // سؤال البداية (coldStartAsk.ts): آخر خطوة، بعد كل الحراس. المهام المجدولة مابتعديش من هنا.
   const sentReply = await withColdStartQuestion(
@@ -3999,7 +4155,7 @@ async function handleAgentTurnInLane(
   );
   // بند ٢١: «اتعرض» بيتسجل بس للعرض اللي وصل للعميل فعلاً في الرد النهائي (linksForChat فوق ممكن يغيّر النص).
   const shownNow = shownInFinalReply(sentReply, offeredBefore);
-  if (shownNow.length) await rememberShown(sb, userId, shownNow);
+  if (shownNow.length) afterResponse("shown offers", rememberShown(sb, userId, shownNow));
 
   return new Response(JSON.stringify({
     ok: true,
@@ -5498,7 +5654,7 @@ async function handleRequest(req: Request): Promise<Response> {
       )];
       const deliveries = await Promise.all(
         recipients.map((userId) =>
-          pushToDevice(sbFamily, userId, text.title, text.body, { route: "family" }, false, familyAttention(msg.message_type), familyChannel(msg.message_type))
+          pushToDevice(sbFamily, userId, text.title, text.body, { route: "family" }, false, familyAttention(msg.message_type), familyChannel(msg.message_type), [text.body, sender?.alias ?? ""])
         ),
       );
       return new Response(JSON.stringify({

@@ -1,8 +1,9 @@
 // v2-2: منبّه أندرويد حقيقي خلف ZAD_NATIVE_ALARM (مقفول افتراضياً لحد ما مستقبِل SET_ALARM Intent في Flutter يتشحن).
 // السيرفر بيبعت FCM data-only (من غير notification) لأجهزة العميل، والتطبيق هو اللي يفتح Intent المنبّه.
 // «اتبعت» مش «اتظبط»: السيرفر مابيعرفش لو الجهاز نفّذ. أي فشل ⇒ fallback لتذكير جوه التطبيق.
-// مابيكتبش في أي جدول: بيقرا zad_fcm_tokens بس.
+// مابيكتبش في أي جدول: بيقرا zad_fcm_tokens وتوقيت الحساب بس.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { accountTimeZone } from "./brainConsts.ts";
 import type { ToolDef } from "./callModel.ts";
 import { FCM_V1_ENDPOINT, getAccessToken, parseServiceAccount } from "./push.ts";
 
@@ -106,8 +107,21 @@ export const fcmAlarmSender: AlarmSender = {
   },
 };
 
-export function alarmData(a: NativeAlarmArgs): Record<string, string> {
-  return { action: "SET_NATIVE_ALARM", hour: String(a.hour), minute: String(a.minute), label: a.label, days: JSON.stringify(a.days) };
+export function alarmData(a: NativeAlarmArgs, tz?: string): Record<string, string> {
+  return {
+    action: "SET_NATIVE_ALARM", hour: String(a.hour), minute: String(a.minute), label: a.label, days: JSON.stringify(a.days),
+    ...(tz ? { tz } : {}),
+  };
+}
+
+/** توقيت الحساب، عشان رنّة زاد والتطبيق مقفول. مانعرفوش ⇒ من غيره، والموبايل بياخد ساعته. */
+async function alarmZone(sb: SupabaseClient, userId: string): Promise<string | undefined> {
+  try {
+    const tz = await accountTimeZone(sb, userId);
+    return tz === "UTC" ? undefined : tz;
+  } catch {
+    return undefined;
+  }
 }
 
 const fallback = (reason: string, a: NativeAlarmArgs): string =>
@@ -149,7 +163,7 @@ export async function setNativeAlarm(
   const parsed = parseNativeAlarmInput(input);
   if ("error" in parsed) return parsed.error;
   const a = parsed.value;
-  const sent = await sendToPhones(sb, userId, alarmData(a), sender);
+  const sent = await sendToPhones(sb, userId, alarmData(a, await alarmZone(sb, userId)), sender);
   if (typeof sent === "string") return fallback(sent, a);
   return JSON.stringify({ status: "sent", devices: sent, hour: a.hour, minute: a.minute, label: a.label, days: a.days, note: NATIVE_ALARM_SENT_NOTE });
 }

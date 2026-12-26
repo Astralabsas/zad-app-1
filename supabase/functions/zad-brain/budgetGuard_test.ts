@@ -91,10 +91,10 @@ Deno.test("zad-brain budgetGuard re-exports exact $9.00/$10.00 caps and detects 
   assertEquals(GOOGLE_TOTAL_CREDIT_USD, 10.0);
   assertEquals(GOOGLE_HARD_SAFETY_CAP_USD, 9.0);
   assertEquals(GOOGLE_BUCKET_CAPS_USD, {
-    google_pharmacy_paid: 2.0,
+    google_pharmacy_paid: 1.5,
     google_maps_paid: 2.5,
-    google_tts_paid: 3.5,
-    google_llm_emergency: 1.0,
+    google_tts_paid: 1.0,
+    google_llm_emergency: 4.0,
   });
   assertEquals(totalBucketCapsUsd(), 9.0);
 
@@ -184,11 +184,11 @@ Deno.test("Family Care exemption bypasses Rewarded Ad gate for medicines/doses/h
   }
 });
 
-Deno.test("fail-closed on google_llm_emergency $1.00 bucket exhaustion, $9.00 global exhaustion, and missing store", async () => {
+Deno.test("fail-closed on google_llm_emergency $4.00 bucket exhaustion, $9.00 global exhaustion, and missing store", async () => {
   const s = stubPoolFetch();
   try {
-    // 1) Bucket cap ($1.00) exhausted -> fails closed even for Family Care / paid subscriber
-    const exhaustedBucket = memoryBudgetStore({ google_llm_emergency: 1.0 });
+    // 1) Bucket cap ($4.00) exhausted -> fails closed even for Family Care / paid subscriber
+    const exhaustedBucket = memoryBudgetStore({ google_llm_emergency: 4.0 });
     const err1 = await assertRejects(() =>
       withBudgetGuard(
         { store: exhaustedBucket, adGate: { tier: "pro", isPaidSubscriber: true } },
@@ -200,10 +200,10 @@ Deno.test("fail-closed on google_llm_emergency $1.00 bucket exhaustion, $9.00 gl
 
     // 2) Global cap ($9.00) exhausted -> fails closed
     const exhaustedGlobal = memoryBudgetStore({
-      google_pharmacy_paid: 2.0,
+      google_pharmacy_paid: 1.5,
       google_maps_paid: 2.5,
-      google_tts_paid: 3.5,
-      google_llm_emergency: 1.0,
+      google_tts_paid: 1.0,
+      google_llm_emergency: 4.0,
     });
     const dGlobal = await guardEmergencyLlmCall({
       history: [{ role: "user", text: "طوارئ" }],
@@ -320,4 +320,12 @@ Deno.test("PAID_TIER: free_busy, internal free-key lane, and cooling models spen
     globalThis.fetch = original;
     paidMod.setModelCooldownMsForTests(0);
   }
+});
+
+Deno.test("the last tenth of the chat bucket is kept for text that may go to no other model", async () => {
+  const cap = GOOGLE_BUCKET_CAPS_USD.google_llm_emergency;
+  const ctx = { store: memoryBudgetStore({ google_llm_emergency: cap * 0.95 }), adGate: { tier: "plus" } };
+  const ask = { history: [{ role: "user", text: "hi" }], costUsd: 0.001, ctx };
+  assertEquals((await guardEmergencyLlmCall(ask)).reason, "bucket_cap_exhausted");
+  assertEquals((await guardEmergencyLlmCall({ ...ask, noOtherModel: true })).allowed, true);
 });
