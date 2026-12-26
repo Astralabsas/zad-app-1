@@ -15,6 +15,7 @@ import {
 import { type FamilyScope, loadFamilyScope } from "../familyScope.ts";
 import { pickLanguage } from "../../zad-brain/userLanguage.ts";
 import { type AlertHold, inFastingWindow, isQuietHourIn, localHourIn, quietWindowOf } from "../../zad-brain/shared.ts";
+import { wordFor } from "../notifyWording.ts";
 
 export interface PartnerPrefs {
   tz: string;
@@ -131,7 +132,7 @@ export function supabasePartnerAlertPort(sb: SupabaseClient): PartnerAlertPort {
       return count ?? 0;
     },
     async insert(row) {
-      const { error } = await sb.from("app_notifications").insert(row);
+      const { error } = await sb.from("app_notifications").insert({ ...row, ...await wordFor(sb, row.user_id, row.title, row.message) });
       return error ? error.message : null;
     },
   };

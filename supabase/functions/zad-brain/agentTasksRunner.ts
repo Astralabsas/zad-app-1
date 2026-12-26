@@ -28,6 +28,7 @@ import { noteShown, type ShownChoice, settleIgnoredNotifications, settleOpenedNo
 import { banditEnabled } from "./banditWiring.ts";
 import { recentOutbound } from "../_shared/outbound.ts";
 import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
+import { wordFor } from "../_shared/notifyWording.ts";
 
 export type AgentTaskDeps = {
   modelRoutine: string;
@@ -385,16 +386,17 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
         role: "assistant",
         text: notice.proactive ? proactiveTurn(notice.title, finalText) : `${notice.title}\n${finalText}`,
       }]);
+      const said = await wordFor(sb, task.user_id, notice.title, finalText);
       if (shown.choice) {
         // م٨.٢: القالب اللي اتعرض لازم نعرف الإشعار بتاعه (مكافأة الفتح). ده مابيحصل غير والفلاج مفتوح.
         const ins = await sb.from("app_notifications").insert({
-          user_id: task.user_id, title: notice.title, message: finalText,
+          user_id: task.user_id, ...said,
         }).select("id").single();
         const nid = (ins as any)?.data?.id;
         if (typeof nid === "string") await noteShown(sb, task.user_id, nid, shown.choice);
       } else {
         await sb.from("app_notifications").insert({
-          user_id: task.user_id, title: notice.title, message: finalText,
+          user_id: task.user_id, ...said,
         });
       }
       // FCM — الإشعار يوصل الجهاز فوراً حتى والتطبيق مقفول (fire-and-forget). تجربة الأسبوعين (٥.٤) بتروح

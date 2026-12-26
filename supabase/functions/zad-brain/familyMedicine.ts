@@ -12,6 +12,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { normalizeForPerson } from "./shared.ts";
 import { type FamilyCandidate, familyMedicineCandidates, medicineWhoOptions, pickKinMember } from "../_shared/familyMembers.ts";
+import { wordFor } from "../_shared/notifyWording.ts";
 
 export interface MedicineHolder {
   /** الحساب اللي الدوا هيتكتب في صيدليته. */
@@ -155,7 +156,9 @@ export async function tellMemberMedicineAdded(
     ]);
     const senderName = ((profile as { preferred_name?: string | null } | null)?.preferred_name ?? "").trim() ||
       ((member as { alias?: string | null } | null)?.alias ?? "").trim() || "حد من العيلة";
-    const msg = text(senderName, names, untimed);
+    const written = text(senderName, names, untimed);
+    const said = await wordFor(sb, memberId, written.title, written.body);
+    const msg = { title: said.title, body: said.message };
     await deps.recordConversation(sb, memberId, [{ role: "assistant", text: deps.proactiveTurn(msg.title, msg.body) }]);
     const { error } = await sb.from("app_notifications").insert({ user_id: memberId, title: msg.title, message: msg.body });
     if (error) console.warn("[family_medicine] app notification failed:", error.message);

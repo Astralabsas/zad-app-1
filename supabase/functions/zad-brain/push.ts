@@ -17,6 +17,7 @@ import { attentionMeta, attentionTake } from "../_shared/attentionCap.ts";
 import { sanitizeCommerceText } from "../_shared/commissionLinks.ts";
 import { QUIET_CHANNEL_ID, isUrgentPush, shouldSendQuiet } from "./quietPush.ts";
 import { quietWindowOf } from "./shared.ts";
+import { wordFor } from "../_shared/notifyWording.ts";
 
 export const FCM_V1_ENDPOINT = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send";
 const TOKEN_CACHE_TTL_MS = 50 * 60 * 1000; // توكن OAuth2 صالح ساعة — نجدده قبلها بـ10 دقايق
@@ -175,6 +176,7 @@ export async function pushToDevice(
   // م٧.١٢: ولا إشعار استباقي بيستنتج مرض أو حمل العميل ماقالوش.
   title = guardGlucose(guardHealthInference(title).text, body).text;
   body = guardGlucose(guardHealthInference(body).text, title).text;
+  ({ title, message: body } = await wordFor(sb, userId, title, body));
   // The held title is stored after the guards: nothing inferred reaches the evening digest either.
   if (attention !== false) {
     const meta = attentionMeta(extraData?.moment);
