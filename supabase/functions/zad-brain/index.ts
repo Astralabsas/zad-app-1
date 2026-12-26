@@ -170,7 +170,7 @@ import { loadMemberTraitsBlock } from "./memberTraits.ts";
 import { loadRegionalPriorsBlock } from "./regionalPriors.ts";
 import { relaySupportTurn } from "./supportHandoff.ts";
 import { INITIATIVE_RULE, childToneBlock, conversationProfile, dropServiceCloser, nameAskedIn, purchaseCheckBlock, voiceModeInstruction } from "./persona.ts";
-import { type DialectCode, detectDialectFromText, dialectPromptBlock, dialectReminder, normalizeLockedLanguage } from "../_shared/dialect.ts";
+import { type DialectCode, detectDialectFromText, dialectPromptBlock, dialectReminder, normalizeLockedLanguage, writesArabic } from "../_shared/dialect.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { memoryPhraseStore, proactiveTitle } from "./proactiveTemplates.ts";
 import { banditEnabled, chooseTone, supabaseBanditStore } from "./banditWiring.ts";
@@ -292,7 +292,7 @@ import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
 import { proposalPushText, pushToDevice, pushToTelegram } from "./push.ts";
 import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
 import {
-  createGlucoseStreamGate, GLUCOSE_PROMPT_RULE, glucoseUserText, guardGlucose, mentionsGlucose,
+  createGlucoseStreamGate, GLUCOSE_PROMPT_RULE, glucoseUserText, guardGlucose, HEALTH_CLOSED_REPLY, mentionsGlucose,
 } from "../_shared/or/glucoseGuard.ts";
 import { familyAttention, familyChannel, familyPushText } from "./familyPush.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
@@ -3436,6 +3436,16 @@ async function handleAgentTurnInLane(
           rejections: ctx.rejections,
           observations: ctx.observations,
         }), { headers: CORS_HEADERS });
+      }
+      // كلام السكر والأنسولين مالوش موديل تاني يروحله: رد صريح، و`error` عشان المحاولة ترجعله (gate.ts).
+      if (mentionsGlucose(message)) {
+        const reply = writesArabic(message)
+          ? inDialect(HEALTH_CLOSED_REPLY.ar, await customerDialect(sb, userId, said.message))
+          : HEALTH_CLOSED_REPLY[lockedLanguage === "tr" ? "tr" : "en"];
+        return new Response(
+          JSON.stringify({ ok: true, error: "health_model_closed", reply, executed: [], proposals: [], tool_attempted: false }),
+          { headers: CORS_HEADERS },
+        );
       }
       // مفيش أي كتابة حصلت — آمن إن الكلاينت يقع على المسار القديم.
       return new Response(
