@@ -350,7 +350,7 @@
   "chatTranscribing": "Turning speech into text…",
   "chatHint": "Write to Zad…",
   "chatSend": "Send",
-  "chatBackupReply": "Short reply: Zad is back at full focus tomorrow morning",
+  "chatBackupReply": "Short reply: Zad will be back at full focus soon",
   "voiceTooShort": "That was a quick tap — press, start talking, then stop.",
   "voiceDenied": "I need microphone permission. Open the app's settings and allow recording.",
   "voiceFailed": "I couldn't turn the speech into text. Try again.",

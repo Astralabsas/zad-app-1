@@ -2201,7 +2201,7 @@ abstract class ZadL10n {
   /// No description provided for @chatBackupReply.
   ///
   /// In ar, this message translates to:
-  /// **'رد مختصر: بكرة الصبح زاد يرجع بكامل تركيزه'**
+  /// **'رد مختصر: زاد يرجع بكامل تركيزه قريب'**
   String get chatBackupReply;
 
   /// No description provided for @voiceTooShort.

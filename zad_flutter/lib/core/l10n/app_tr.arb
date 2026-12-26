@@ -353,7 +353,7 @@
   "chatTranscribing": "Konuşma yazıya çevriliyor…",
   "chatHint": "Zad'a yaz…",
   "chatSend": "Gönder",
-  "chatBackupReply": "Kısa yanıt: Zad yarın sabah tam gücüyle geri döner",
+  "chatBackupReply": "Kısa yanıt: Zad yakında tam gücüyle geri döner",
   "voiceTooShort": "Çok kısa dokundun — bas, konuşmaya başla, sonra durdur.",
   "voiceDenied": "Mikrofon iznine ihtiyacım var. Uygulama ayarlarını açıp kayda izin ver.",
   "voiceFailed": "Konuşmayı yazıya çeviremedim. Tekrar dene.",

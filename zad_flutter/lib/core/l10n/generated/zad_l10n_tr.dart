@@ -1233,7 +1233,7 @@ class ZadL10nTr extends ZadL10n {
   String get chatSend => 'Gönder';
 
   @override
-  String get chatBackupReply => 'Kısa yanıt: Zad yarın sabah tam gücüyle geri döner';
+  String get chatBackupReply => 'Kısa yanıt: Zad yakında tam gücüyle geri döner';
 
   @override
   String get voiceTooShort => 'Çok kısa dokundun — bas, konuşmaya başla, sonra durdur.';

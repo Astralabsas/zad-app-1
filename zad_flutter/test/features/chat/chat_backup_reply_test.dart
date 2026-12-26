@@ -15,7 +15,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 
 import '../../support/quiet_household.dart';
 
-const String _line = 'رد مختصر: بكرة الصبح زاد يرجع بكامل تركيزه';
+const String _line = 'رد مختصر: زاد يرجع بكامل تركيزه قريب';
 
 class _Chat extends ChatController {
   new(this.reply);
