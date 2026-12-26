@@ -311,7 +311,8 @@ Future<void> _cancelRings(List<int> ids) async {
 
 /// «اضغط عشان أظبط المنبه»: a tap on it sets the alarm (the app is then in
 /// front, which Android requires to start the clock).
-Future<void> _showAlarmNotice(AlarmRequest request, {bool ring = false}) async {
+@visibleForTesting
+Future<void> showAlarmNotice(AlarmRequest request, {bool ring = false}) async {
   var rings = false;
   if (ring) {
     tz_data.initializeTimeZones();
@@ -789,7 +790,7 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
       message.data,
       inForeground: false,
       showNotice: (request) =>
-          _showAlarmNotice(request, ring: message.data['suggest'] != '1'),
+          showAlarmNotice(request, ring: message.data['suggest'] != '1'),
     );
     return;
   }
@@ -896,7 +897,7 @@ class FirebasePushPlatform implements PushPlatform {
           if (await handleNativeAlarmPush(
             m.data,
             inForeground: true,
-            showNotice: _showAlarmNotice,
+            showNotice: showAlarmNotice,
           )) {
             return;
           }
