@@ -1,4 +1,7 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert";
+import { inDialect } from "../_shared/gulfWording.ts";
+import { moneyAmounts } from "../_shared/or/numberGuard.ts";
+import { guardMoney, NO_PRICE_REPLY } from "./engineGuard.ts";
 import { fixWeekdays, priceContext, priceQuestion, saidAmounts, withinTime } from "./noGuess.ts";
 
 const BROKE = "التلاجة عطلت من ساعتين، ومعايا ٢٤٠٠ جنيه لحد ما أقبض يوم ١. نعمل إيه؟";
@@ -101,4 +104,44 @@ Deno.test("a matching weekday, an impossible date and a day without a date stay 
       "الأحد ٢ العصر", "٢٨ ديسمبر الأحد الجاي", "الأحد ٣ أيام قبل العيد",
     ]
   ) assertEquals(fixWeekdays(text, today), text);
+});
+
+const INVENTED = [
+  "**تصليحها**",
+  "- **مصاريف**: لو العطل بسيط ممكن تصرف من ٥٠ لـ ٣٠٠ جنيه.",
+  "- **وقت**: الفني معاه ميعاد يوم ٢٨ ديسمبر.",
+  "**شراء تلاجة جديدة**",
+  "- **مصاريف**: سعر تلاجة جديدة بيتراوح من ٣٠٠٠ لـ ١٠٠٠٠ جنيه حسب السعة.",
+  "قولي إيه رأيك.",
+].join("\n");
+const SOURCES = { own: [QUOTE, ASK], data: ['{"available":2400}'] };
+
+Deno.test("amounts of money are read with their currency, ranges and thousands", () => {
+  assertEquals(moneyAmounts(INVENTED), [50, 300, 3000, 10000]);
+  assertEquals(moneyAmounts("من ٣ لـ ١٠ آلاف جنيه، أو EGP 3,800، أو $20"), [3800, 20, 3000, 10000]);
+  assertEquals(moneyAmounts("الساعة ١٢ يوم ٢٨، بعد ٣ شهور، ١٠ جبنة"), []);
+});
+
+Deno.test("said amounts, sums, differences and monthly shares pass", async () => {
+  const fine = "التصليح ٣٨٠٠ جنيه ومعاك ٢٤٠٠ جنيه، ناقصك ١٤٠٠ جنيه، يعني حوالي ٤٦٧ جنيه على ٣ شهور، والإجمالي ٦٢٠٠ جنيه.";
+  const out = await guardMoney(fine, SOURCES, () => Promise.reject(new Error("no rewrite for a clean reply")));
+  assertEquals(out, { reply: fine, unknown: [] });
+});
+
+Deno.test("invented amounts are rewritten once, and dropped if they stay", async () => {
+  let asked = 0;
+  const fixed = "التصليح ٣٨٠٠ جنيه، ومعنديش سعر موثوق للجديدة.";
+  const rewritten = await guardMoney(INVENTED, SOURCES, (note) => {
+    asked++;
+    assertStringIncludes(note, "50، 300، 3000، 10000");
+    return Promise.resolve(fixed);
+  });
+  assertEquals([rewritten.reply, asked], [fixed, 1]);
+  const stubborn = await guardMoney(INVENTED, SOURCES, () => Promise.resolve(INVENTED));
+  assertEquals(moneyAmounts(stubborn.reply), []);
+  assertStringIncludes(stubborn.reply, "يوم ٢٨ ديسمبر");
+  assertStringIncludes(stubborn.reply, "قولي إيه رأيك");
+  const onlyInvented = await guardMoney("سعرها ٩٠٠٠ جنيه.", SOURCES, () => Promise.reject(new Error("down")));
+  assertEquals(onlyInvented.reply, NO_PRICE_REPLY.ar);
+  assert(!/مش|دلوقتي|حاجة|أدوّرلك/.test(inDialect(NO_PRICE_REPLY.ar, "SA")), inDialect(NO_PRICE_REPLY.ar, "SA"));
 });

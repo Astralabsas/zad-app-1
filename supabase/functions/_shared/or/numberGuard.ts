@@ -54,3 +54,56 @@ export function checkNumbers(
   }
   return { ok: unknown.length === 0, unknown };
 }
+
+const AMOUNT = "\\d+(?:[,٬]\\d{3})*(?:[.٫]\\d+)?";
+const TIMES = "(?:\\s*(?:ألفين|ألف|الف|آلاف|الاف|مليون|thousand|k(?![a-z])))?";
+const RANGE = "(?:\\s*(?:-|‑|–|—|~|إلى|الى|ل|و|to|and)\\s*(?:حوالي\\s*)?";
+const SIGN = "(?:[$£€₺]|(?<![a-z])(?:EGP|SAR|AED|USD|KWD|QAR|OMR|BHD|JOD|TRY|EUR|GBP))";
+const AFTER = `(${AMOUNT})(${TIMES})${RANGE}(${AMOUNT})(${TIMES}))?\\s*${CURRENCY}(?![a-z])`;
+const BEFORE = `${SIGN}\\s*(${AMOUNT})(${TIMES})${RANGE}(${AMOUNT})(${TIMES}))?`;
+
+const times = (word: string | undefined): number =>
+  !word?.trim() ? 1 : /مليون/.test(word) ? 1_000_000 : 1000;
+const numberOf = (digits: string): number => Number(digits.replace(/[,٬]/g, "").replace("٫", "."));
+// Markdown, tatweel and direction marks sit between a number and its currency.
+const bare = (text: string): string => normalizeDigits(text).replace(/[*_ـ\u200e\u200f]/g, "");
+
+/** Amounts of money written in [text]: a number next to a currency word or sign, both ends of a range. */
+export function moneyAmounts(text: string): number[] {
+  const found: number[] = [];
+  const rest = bare(text).replace(new RegExp(BEFORE, "gi"), (_, a, am, b, bm) => {
+    found.push(numberOf(a) * times(am), ...(b ? [numberOf(b) * times(bm)] : []));
+    return " ";
+  });
+  for (const [, a, am, b, bm] of rest.matchAll(new RegExp(AFTER, "gi"))) {
+    // «من ٣ لـ ١٠ آلاف»: the thousands belong to both ends.
+    found.push(numberOf(a) * times(am || (b && numberOf(a) < numberOf(b) ? bm : "")), ...(b ? [numberOf(b) * times(bm)] : []));
+  }
+  return [...new Set(found)];
+}
+
+/** Every number in [text], also with its «ألف» or «مليون» applied: what a reply may repeat. */
+export function statedNumbers(text: string): number[] {
+  const t = bare(text);
+  const scaled = [...t.matchAll(new RegExp(`(${AMOUNT})(${TIMES})`, "gi"))].flatMap(([, n, m]) =>
+    m ? [numberOf(n), numberOf(n) * times(m)] : [numberOf(n)]
+  );
+  return [...scaled, ...(/ألفين|الفين/.test(t) ? [2000] : /(?<![ء-ي])(?:ب|و)?[أا]لف(?![ء-ي])/.test(t) ? [1000] : [])];
+}
+
+// «على ٨» is not a way people split money; every extra divisor lets one more invented number through.
+const MONTHS = [2, 3, 4, 6, 12];
+const near = (n: number, a: number): boolean => Math.abs(n - a) <= Math.max(0.01 * Math.abs(a), 1);
+
+/**
+ * Money in [reply] that is in none of [known] and is not a sum, a difference or a monthly share of two of [own]
+ * (the customer's amounts and this turn's results; a whole snapshot would explain any number).
+ */
+export function unknownMoney(reply: string, known: readonly number[], own: readonly number[]): number[] {
+  const base = [...new Set(own)].filter((n) => n > 0).slice(-60);
+  const pairs = base.flatMap((a, i) => base.slice(i + 1).flatMap((b) => [a + b, Math.abs(a - b)]));
+  const sums = [...base, ...pairs];
+  const derived = (n: number): boolean =>
+    sums.some((s) => near(n, s) || MONTHS.some((months) => near(n, s / months)));
+  return moneyAmounts(reply).filter((n) => n > 0 && !known.some((a) => near(n, a)) && !derived(n));
+}

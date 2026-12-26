@@ -140,7 +140,7 @@ import { seasonFor, seasonInstruction, upcomingSeason, upcomingSeasonInstruction
 import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from "../_shared/seasonCalendar.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
-import { guardEngineReply, type EngineOutput } from "./engineGuard.ts";
+import { guardEngineReply, guardMoney, NO_PRICE_REPLY, type EngineOutput } from "./engineGuard.ts";
 import { appointmentMove, chooseCategory, clockReminderAt, type FastIntent, oneExpense, oneListLine, onePantryRow, parseFastPath, saidCurrency, saysBought } from "./fastPath.ts";
 import { CURRENCY_WORD } from "../_shared/arabicText.ts";
 import { recordUsage } from "../_shared/usageLedger.ts";
@@ -3916,7 +3916,32 @@ async function handleAgentTurnInLane(
       console.warn("[agent_turn] answer after tools failed:", (e as Error)?.message ?? e);
     }
   }
-  let reply = modelText.trim();
+  // plan 3.4: only the model's words are checked; receipts and fixed replies below are the system's.
+  const money = await guardMoney(modelText.trim(), {
+    own: [
+      ...history.flatMap((t) => t.role === "tool" ? t.results.map((r) => r.content) : [t.text ?? ""]),
+      ...[...executed, ...proposals].map((e) => e.summary),
+      promptParts.prices,
+      promptParts.purchase,
+      // The snapshot's own totals (available, limit…), not its rows.
+      Object.values(chatSnap).filter((v) => typeof v === "number").join(" "),
+    ],
+    data: [promptSnap, promptParts.care, promptParts.held_back, promptParts.agent_mail, promptParts.while_away]
+      .map((part) => JSON.stringify(part ?? "")),
+  }, async (note) => {
+    const again = await callModel({
+      model: MODEL_ROUTINE, system: systemPrompt + note, tools: [], history: historyForAnswer(history), maxTokens: 1200,
+      temperature: turnTemperature(body.voice_mode === true), groqSystem: groqSystem + note,
+    });
+    inputTokens += again.usage.inTok;
+    outputTokens += again.usage.outTok;
+    calls.model++;
+    calls.retries++;
+    return again.text;
+  }, writesArabic(message) ? NO_PRICE_REPLY.ar : NO_PRICE_REPLY.en);
+  if (money.reply === NO_PRICE_REPLY.ar) money.reply = inDialect(money.reply, await customerDialect(sb, userId, message));
+  if (money.unknown.length) console.warn("[agent_turn] amounts from nowhere:", money.unknown.length);
+  let reply = money.reply;
   if (executed.length === 0 && proposals.length === 0 && unbackedReminderClaim(message, reply, priorAssistantText(history))) {
     reply = unbackedReminderReply(message);
   }
