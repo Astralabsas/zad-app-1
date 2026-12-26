@@ -31,7 +31,7 @@ export interface AgentAskPort {
   get(id: string, userId: string): Promise<AskRow | null>;
   /** تحويل مشروط من delivered: true لو الصف ده بتاعنا (الرد مرة واحدة). */
   settle(id: string, from: string, to: "done" | "declined" | "expired", payload: Record<string, unknown>): Promise<boolean>;
-  notify(userId: string, title: string, body: string): Promise<void>;
+  notify(userId: string, title: string, body: string, typed?: readonly string[]): Promise<void>;
   /** B في ساعات هدوءه دلوقتي؟ */
   quiet(userId: string, nowMs: number): Promise<boolean>;
 }
@@ -84,7 +84,7 @@ export async function execAskMemberAgent(userId: string, input: any, port: Agent
     ? { ...built.handoff, status: "pending", payload: { ...built.handoff.payload, deliver_at: new Date(nowMs).toISOString() } }
     : { ...built.handoff, status: "delivered", delivered_at: new Date(nowMs).toISOString() });
   if (err) return `مقدرتش أسجّل السؤال: ${err}`;
-  if (!quiet) await port.notify(b.userId, `${fromAlias} بيسأل`, askOwnerText(fromAlias, domain, question));
+  if (!quiet) await port.notify(b.userId, `${fromAlias} بيسأل`, askOwnerText(fromAlias, domain, question), [question, fromAlias]);
   return `asked: ${alias} مسموحش لعقلك يرد لوحده (${ans.reason}). سألته أنا، وردّه هيوصلك لما يرد. ماتقولش إنه رد.`;
 }
 
@@ -106,7 +106,7 @@ export async function execAnswerMemberAgent(userId: string, input: any, port: Ag
   if (p === "later") return "later: تمام، السؤال هيفضل مستني.";
   if (p === "deny") {
     if (!await port.settle(id, "delivered", "declined", row.payload)) return "السؤال ده اتقفل قبل كده.";
-    await port.notify(row.from_user_id, `${who} ردّ`, declinedText(who));
+    await port.notify(row.from_user_id, `${who} ردّ`, declinedText(who), [who]);
     return "declined: قولتله إنك مش عايز تردّ.";
   }
   // allow: B سمح بإجابة واحدة بنفسه، فالمعلومات من عنده هو من غير فحص الإذن العام.
@@ -114,7 +114,7 @@ export async function execAnswerMemberAgent(userId: string, input: any, port: Ag
   const ans = answerFromScope({ fromAlias: who, domain, text: row.payload.question ?? "" }, true, safeFacts(await port.facts(userId, row.family_id, domain, nowMs)));
   const text = ans.kind === "answer" ? ans.text : "معنديش معلومة عن ده";
   if (!await port.settle(id, "delivered", "done", { ...row.payload, answer: text })) return "السؤال ده اتقفل قبل كده.";
-  await port.notify(row.from_user_id, `${who} ردّ`, relayAnswerText(who, text));
+  await port.notify(row.from_user_id, `${who} ردّ`, relayAnswerText(who, text), [text, who]);
   return `done: بعتّ له: ${text}`;
 }
 
@@ -150,9 +150,9 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       return (data ?? []).length === 1;
     },
     async quiet(userId, nowMs) { return (await supabaseDeliveryPort(sb).recipientClock(userId)).quiet(nowMs); },
-    async notify(userId, title, body) {
-      await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }).catch(() => {});
-      await pushToTelegram(userId, title, body).catch(() => {});
+    async notify(userId, title, body, typed) {
+      await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }, undefined, typed).catch(() => {});
+      await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, undefined, typed).catch(() => {});
     },
   };
 }

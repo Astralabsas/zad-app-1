@@ -5505,7 +5505,7 @@ async function handleRequest(req: Request): Promise<Response> {
       )];
       const deliveries = await Promise.all(
         recipients.map((userId) =>
-          pushToDevice(sbFamily, userId, text.title, text.body, { route: "family" }, false, familyAttention(msg.message_type), familyChannel(msg.message_type))
+          pushToDevice(sbFamily, userId, text.title, text.body, { route: "family" }, false, familyAttention(msg.message_type), familyChannel(msg.message_type), [text.body, sender?.alias ?? ""])
         ),
       );
       return new Response(JSON.stringify({

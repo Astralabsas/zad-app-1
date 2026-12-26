@@ -28,6 +28,7 @@ import { noteShown, type ShownChoice, settleIgnoredNotifications, settleOpenedNo
 import { banditEnabled } from "./banditWiring.ts";
 import { recentOutbound } from "../_shared/outbound.ts";
 import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
+import { wordFor } from "../_shared/notifyWording.ts";
 
 export type AgentTaskDeps = {
   modelRoutine: string;
@@ -385,16 +386,17 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
         role: "assistant",
         text: notice.proactive ? proactiveTurn(notice.title, finalText) : `${notice.title}\n${finalText}`,
       }]);
+      const said = await wordFor(sb, task.user_id, notice.title, finalText, [finalText]);
       if (shown.choice) {
         // م٨.٢: القالب اللي اتعرض لازم نعرف الإشعار بتاعه (مكافأة الفتح). ده مابيحصل غير والفلاج مفتوح.
         const ins = await sb.from("app_notifications").insert({
-          user_id: task.user_id, title: notice.title, message: finalText,
+          user_id: task.user_id, ...said,
         }).select("id").single();
         const nid = (ins as any)?.data?.id;
         if (typeof nid === "string") await noteShown(sb, task.user_id, nid, shown.choice);
       } else {
         await sb.from("app_notifications").insert({
-          user_id: task.user_id, title: notice.title, message: finalText,
+          user_id: task.user_id, ...said,
         });
       }
       // FCM — الإشعار يوصل الجهاز فوراً حتى والتطبيق مقفول (fire-and-forget). تجربة الأسبوعين (٥.٤) بتروح
@@ -405,11 +407,11 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
       const answerPush = trial ? habitTrialPush(trial, finalText) : learning ? houseLearningPush(learning, finalText) : null;
       const pushed = answerPush
         ? await pushToDevice(sb, task.user_id, notice.title, answerPush.body, answerPush.data, true, { critical: false })
-        : await pushToDevice(sb, task.user_id, notice.title, finalText.slice(0, 180), agentTaskPushData(task.kind), false, { critical: false });
+        : await pushToDevice(sb, task.user_id, notice.title, finalText.slice(0, 180), agentTaskPushData(task.kind), false, { critical: false }, undefined, [finalText]);
       // المبادرات بتروح تليجرام كمان: من غيرها كانت بتقف في قايمة جوه التطبيق (FCM صفر
       // توكن). الطلبات مابتروحش — العميل غالبًا طلبها من نفس القناة اللي هيشوف ردها فيها.
       if (notice.proactive && pushed !== "capped") {
-        const tg = await pushToTelegram(task.user_id, notice.title, finalText, fetch, task.id, notice.voice, task.kind ?? undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, true);
+        const tg = await pushToTelegram(task.user_id, notice.title, finalText, fetch, task.id, notice.voice, task.kind ?? undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, true, undefined, [finalText]);
         console.log(`[agent_tasks] proactive ${task.kind} for task ${task.id} → telegram: ${tg}`);
       }
       (await deliveredFor(task.user_id)).push({ kind: task.kind, at: new Date().toISOString() });
