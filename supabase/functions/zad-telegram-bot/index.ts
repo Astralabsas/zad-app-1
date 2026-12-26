@@ -106,6 +106,7 @@ import {
   undoRows,
   commerceSummary,
   commerceTurn,
+  backupNoteText,
 } from "./telegram.ts";
 import { cancelThenPlanCorrection, PENDING_CANCELLED_NOTE, withCancelNote } from "./negatedPayday.ts";
 import { parseUndoCallback } from "../_shared/or/undoPolicy.ts";
@@ -899,6 +900,8 @@ interface AgentTurnResult {
   shein_links?: string[];
   /** أوامر فتح شاشات التطبيق (بتتحوّل لأزرار في تليجرام للشاشات المدعومة في AppLinkTarget). */
   app_commands?: AppCommandInput[];
+  /** The backup model wrote the reply (zad-brain backupReply.ts). */
+  backup?: boolean;
 }
 
 /**
@@ -1730,7 +1733,7 @@ async function agentTurnReply(
   detectFromText = true,
   requestId?: string,
   repliedTo?: string | null,
-): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[]; undo?: InlineKeyboardButton[][]; appCommands?: InlineKeyboardButton[][] }> {
+): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[]; undo?: InlineKeyboardButton[][]; appCommands?: InlineKeyboardButton[][]; note?: string }> {
   // ── ربط الإجابة بالسؤال ──────────────────────────────────────────────────
   // زاد بيبعت أسئلة على تليجرام ("راتبك بيجي يوم ١٦ من كل شهر — أظبط الشهر عندك على
   // كده؟") والرد بييجي كرسالة عادية مالهاش أي علاقة بالسؤال. حصل فعلاً: السؤال كان عن
@@ -1889,11 +1892,16 @@ async function agentTurnReply(
   for (const extra of overflow) {
     lines.push(`${extra.summary} — ابعتها في رسالة لوحدها عشان أقدر أحط ليها زر تأكيد.`);
   }
+  // Plan 3.2: once a day per chat, under the reply only. Kept out of `lines`, which are stored and spoken.
+  const note = turn.backup && await claimSend(sb, "backup_note", userId, String(chatId), new Date().toISOString().slice(0, 10))
+    ? `\n\n${backupNoteText(language)}`
+    : "";
   if (followUps.length > 0) lines.push(`وتحت ${followUps.length === 1 ? "تأكيد تاني" : `${followUps.length} تأكيدات كمان`} — كل عملية بزرارها.`);
   followUps.push(...whoAsks);
   if (lines.length === 0) lines.push("محتاج أعرف الأول لمين.");
   return {
     lines,
+    note,
     pendingId,
     toolPendingId,
     followUps,
@@ -2142,7 +2150,7 @@ bot.on("message:text", async (ctx) => {
   if (negPayday?.cancelled && turnReply.lines.length > 0) turnReply.lines = withCancelNote(turnReply.lines, true);
 
   if (turnReply.lines.length > 0) {
-    const body = clampForTelegram(turnReply.lines.join("\n\n"));
+    const body = clampForTelegram(turnReply.lines.join("\n\n") + (turnReply.note ?? ""));
     if (turnReply.needsAdCredit) {
       await ctx.reply(body, { reply_markup: toGrammyKeyboard(adCreditKeyboard(SUPABASE_URL)) });
     } else if (turnReply.pendingId || turnReply.toolPendingId) {
@@ -2243,7 +2251,7 @@ bot.on("message:voice", async (ctx) => {
   );
 
   if (turnReply.lines.length > 0) {
-    const body = clampForTelegram(heard + turnReply.lines.join("\n\n"));
+    const body = clampForTelegram(heard + turnReply.lines.join("\n\n") + (turnReply.note ?? ""));
     if (turnReply.needsAdCredit) {
       await ctx.reply(body, { reply_markup: toGrammyKeyboard(adCreditKeyboard(SUPABASE_URL)) });
     } else if (turnReply.pendingId || turnReply.toolPendingId) {
