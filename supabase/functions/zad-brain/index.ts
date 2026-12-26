@@ -2902,7 +2902,8 @@ async function handleAgentTurnInLane(
       .catch((e) => (console.error("home matter failed:", (e as Error)?.message), null));
     return line ? `${reply}\n\n${inDialect(line, await customerDialect(sb, userId, said.message))}` : reply;
   };
-  const family = !familyOn || await waiterKnown(sb, userId, said.message).catch(() => false) ? null : await familyQuestionTurn(userId, {
+  const waits = familyOn && await waiterKnown(sb, userId, said.message).catch((e) => (console.error("home matter failed:", (e as Error)?.message), false));
+  const family = !familyOn || waits ? null : await familyQuestionTurn(userId, {
     said: said.message,
     last: String(((Array.isArray(body.history) ? body.history : []) as SharedTurn[]).findLast((t) => t?.role === "assistant")?.text ?? ""),
     quoted: /=== الرسالة اللي العميل بيرد عليها ===\n(.+)\n/.exec(message)?.[1] ?? null,

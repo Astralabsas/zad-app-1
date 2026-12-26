@@ -373,9 +373,12 @@ async function answersAbout(sb: SupabaseClient, userId: string, home: Home, m: M
 
 /** Somebody already said yes, so «مين هيستنى الفني؟» is answered here and nobody is asked again (familyQuestionTurn.ts). */
 export async function waiterKnown(sb: SupabaseClient, userId: string, message: string, nowMs = Date.now()): Promise<boolean> {
-  const ask = matterQuestion(message), home = ask?.about === "who" ? await loadHome(sb, userId, null, nowMs) : null;
-  const open = home?.matters.filter((m) => m.open && (!ask!.thing || m.thing.key === ask!.thing)) ?? [];
-  return (await Promise.all(open.map((m) => answersAbout(sb, userId, home!, m)))).flat().some((a) => a.known);
+  const ask = matterQuestion(message);
+  if (ask?.about !== "who") return false;
+  const home = await loadHome(sb, userId, null, nowMs);
+  if (!home) return false;
+  const open = home.matters.filter((m) => m.open && (!ask.thing || m.thing.key === ask.thing));
+  return (await Promise.all(open.map((m) => answersAbout(sb, userId, home, m)))).flat().some((a) => a.known);
 }
 
 // ── D. the answer ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -521,6 +524,16 @@ export async function homeMatterTurn(sb: SupabaseClient, userId: string, turn: {
   const before = facts();
   if (!before.length && !notes.length) return null;
 
+  const finish = async (reply: string, tools: readonly string[]): Promise<string> => {
+    if (home && tools.some((t) => /_appointment$/.test(t))) await readVisits(sb, userId, home);
+    const body = reply.trim(), noPrice = body.startsWith(speak(NO_PRICE_REPLY.ar).split(".")[0]), now = facts(), asks = plain(message);
+    if ((noPrice || /^(?:[^\n]*:)?$/.test(body)) && (said.length || ABOUT.test(asks) || ADVICE.test(asks))) {
+      const rest = noPrice ? body : speak("الباقي مقدرتش أجاوبه دلوقتي، ابعتلي تاني كمان شوية.");
+      return `${speak([...now, ...notes.filter((n) => !now.includes(n))].join(" "))}\n\n${rest}`;
+    }
+    return notes.length ? `${body}\n\n${speak(notes.join(" "))}`.trim() : reply;
+  };
+
   return {
     kept, reply: null,
     block: !before.length ? "" : "\n=== موضوع البيت (حقايق محفوظة، والأرقام محسوبة) ===\n" + before.map((f) => `- ${f}\n`).join("") +
@@ -536,15 +549,8 @@ export async function homeMatterTurn(sb: SupabaseClient, userId: string, turn: {
       }).join("").trim();
       return out || (reply.trim() ? "تمام." : reply);
     },
-    finish: async (reply, tools) => {
-      if (home && tools.some((t) => /_appointment$/.test(t))) await readVisits(sb, userId, home);
-      const body = reply.trim(), noPrice = body.startsWith(speak(NO_PRICE_REPLY.ar).split(".")[0]), now = facts(), asks = plain(message);
-      if ((noPrice || /^(?:[^\n]*:)?$/.test(body)) && (said.length || ABOUT.test(asks) || ADVICE.test(asks))) {
-        const rest = noPrice ? body : speak("الباقي مقدرتش أجاوبه دلوقتي، ابعتلي تاني كمان شوية.");
-        return `${speak([...now, ...notes.filter((n) => !now.includes(n))].join(" "))}\n\n${rest}`;
-      }
-      return notes.length ? `${body}\n\n${speak(notes.join(" "))}`.trim() : reply;
-    },
+    // The model's answer is never lost to a failed read here.
+    finish: (reply, tools) => finish(reply, tools).catch((e) => (console.error("home matter failed:", (e as Error)?.message), reply)),
   };
 }
 
