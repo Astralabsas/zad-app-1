@@ -124,7 +124,7 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
     }).sort((a, b) => a - b);
     due.push({
       id: m.id, kind: "medicine", name: m.name, forPerson: m.for_person ?? others.find((o) => o.userId === m.user_id)?.alias ?? null,
-      price: price(m.name), ownerId: m.user_id, hidden, endsOn: out.runOutDate, firstMissing: doses[covered] ?? null, inCharge: null,
+      price: price(m.name), ownerId: m.user_id, hidden, endsOn: out.runOutDate, firstMissing: out.daysKnown ? doses[covered] ?? null : null, inCharge: null,
     });
   }
   for (const s of i.said) {

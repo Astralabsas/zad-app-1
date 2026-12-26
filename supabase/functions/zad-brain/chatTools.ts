@@ -6,6 +6,8 @@ import { DOCUMENT_KINDS } from "./documents.ts";
 import { NATIVE_ALARM_TOOL, NATIVE_TIMER_TOOL, nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { APPLY_GOAL_ADJUSTMENT_TOOL, memberGoalsOn } from "./memberGoalApply.ts";
 
+const DOSE_SIZE_HINT = "كام وحدة في المرة الواحدة (قرصين = 2) زي ما العميل قالها بس. ماقالش = سيبها، وماتحطش 1 من عندك";
+
 export const CHAT_TOOLS: ToolDef[] = [
   {
     name: "log_transaction",
@@ -263,6 +265,7 @@ export const CHAT_TOOLS: ToolDef[] = [
         name: { type: "string" },
         dosage: { type: "string", description: "التركيز والتعليمات بس (500mg، بعد الأكل). ممنوع التكرار هنا — مكانه daily_dose_count و dose_times" },
         daily_dose_count: { type: "number", description: "لازم يساوي عدد المواعيد في dose_times" },
+        units_per_dose: { type: "number", description: DOSE_SIZE_HINT },
         dose_times: { type: "string", description: "الساعات اللي العميل نطقها بنفسه بس، HH:MM مفصولة بفاصلة، ٢٤ ساعة. ممنوع 24:00 — استخدم 00:00. سيبها فاضية لو هو قال عدد مرات بس." },
         times_explicit: { type: "boolean", description: "true بس لو العميل نطق الساعات دي حرفياً في كلامه" },
         // نص حر (١٣/١١): «شريط» من الفاتورة كان بيترفض من الـenum قبل ما يوصل للمعالجة — ٥ من ٧ أدوية عند المالك.
@@ -296,6 +299,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       properties: {
         name: { type: "string" }, dosage: { type: "string" }, remaining_quantity: { type: "number" },
         daily_dose_count: { type: "number" },
+        units_per_dose: { type: "number", description: DOSE_SIZE_HINT },
         dose_times: { type: "string", description: "HH:MM مفصولة بفاصلة — الساعات اللي العميل نطقها بس" },
         times_explicit: { type: "boolean", description: "true بس لو العميل نطق الساعات دي حرفياً" },
         is_recurring: { type: "boolean", description: RECURRING_HINT },

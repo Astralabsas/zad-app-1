@@ -30,14 +30,15 @@ export async function loadFamilyScope(sb: SupabaseClient, viewerId: string, fami
     const mine = rows(await sb.from("family_members").select("family_id,is_home").eq("user_id", viewerId));
     fam = String((mine.find((m) => m.is_home === true) ?? mine[0])?.family_id ?? "") || null;
   }
-  const memberRows = fam ? rows(await sb.from("family_members").select("user_id,role,alias,family_id").eq("family_id", fam).limit(30)) : [];
+  const memberRes = fam ? await sb.from("family_members").select("user_id,role,alias,family_id,child_mode").eq("family_id", fam).limit(30) : null;
+  const memberRows = rows(memberRes);
   const ids = [...new Set([viewerId, ...memberRows.map((m) => String(m.user_id ?? "")).filter(Boolean)])];
   const [childRes, shareRes, restRes] = await Promise.all([
     sb.from("zad_household_members").select("linked_user_id").eq("kind", "child").is("archived_at", null).in("linked_user_id", ids),
     sb.from("zad_family_shares").select("owner_id,scope").eq("viewer_id", viewerId).eq("status", "granted"),
     sb.from("zad_users").select("id").eq("share_rest_times", true).in("id", ids),
   ]);
-  const degraded = !!(childRes as { error?: unknown }).error;
+  const degraded = !!memberRes?.error || !!(childRes as { error?: unknown }).error;
   const minors = new Set(rows(childRes).map((r) => String(r.linked_user_id ?? "")));
   return makeFamilyScope({ viewerId, familyId: fam, memberRows, minorIds: minors, shareRows: rows(shareRes), restIds: rows(restRes).map((r) => String(r.id)), degraded });
 }
@@ -65,7 +66,8 @@ export function makeFamilyScope(i: ScopeInput): FamilyScope {
     const id = String(m.user_id);
     return {
       id, alias: String(m.alias ?? "").trim() || "فرد في العيلة", familyId: String(m.family_id ?? fam),
-      minor: m.role === "child" || i.minorIds.has(id), guardian: m.role === "admin", consent: consent.get(id) ?? {},
+      // Same rule as SQL zad_is_minor_user: Child Mode, or a child of the home.
+      minor: m.child_mode === true || m.role === "child" || i.minorIds.has(id), guardian: m.role === "admin", consent: consent.get(id) ?? {},
     };
   });
   const byId = new Map(members.map((m) => [m.id, m]));

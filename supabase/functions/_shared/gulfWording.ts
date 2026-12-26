@@ -9,6 +9,7 @@ import type { DialectCode } from "./dialect.ts";
 /** Phrases before the words they contain: the first match wins. */
 const WORDS: ReadonlyArray<readonly [string, string]> = [
   // Messages (voiceMoments.ts): whole phrases.
+  ["مش معروف بيكفي كام يوم", "مو معروف كم يوم يكفي"],
   ["كل سنة وإنت طيب", "كل عام وأنت بخير"],
   ["كل سنة وإنتي طيبة", "كل عام وأنتي بخير"],
   ["كل سنة وإنتو طيبين", "كل عام وأنتم بخير"],
