@@ -1,0 +1,63 @@
+name: promo-zado-alive
+# «كلها مرتّبة»: voice -> parallel Blender frames -> mp4. Preview = a few small stills; full = every frame.
+on:
+  push:
+    branches: [promo/zado-alive]
+    paths: ["promo-shorts/zado-3d/alive/**", "promo-shorts/src/3d/alive.lines.json", ".github/workflows/promo-zado-alive.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: promo-zado-alive
+  cancel-in-progress: true
+env:
+  BLENDER: blender-4.2.9-linux-x64
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}", mode: "${{ steps.m.outputs.mode }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: promo-shorts/zado-3d/alive }
+      - id: m
+        run: cat promo-shorts/zado-3d/alive/run.json; python3 promo-shorts/zado-3d/alive/plan.py >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: bl
+        with: { path: "~/${{ env.BLENDER }}", key: "${{ env.BLENDER }}" }
+      - if: steps.bl.outputs.cache-hit != 'true' && steps.m.outputs.mode != 'voice'
+        run: curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "https://download.blender.org/release/Blender4.2/$BLENDER.tar.xz" | tar -xJ -C ~
+  voice:
+    needs: plan
+    if: needs.plan.outputs.mode == 'voice'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pipx install edge-tts
+      - working-directory: promo-shorts
+        env:
+          GEMINI_API_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
+        run: python3 scripts/voices3d.py alive sa
+      - uses: actions/upload-artifact@v4
+        with: { name: voice, path: "promo-shorts/public/voice/sa/alive-3d\npromo-shorts/src/3d/voice.alive.json" }
+  render:
+    needs: plan
+    if: needs.plan.outputs.mode != 'voice'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: promo-shorts/zado-3d/alive }
+      - uses: actions/cache/restore@v4
+        with: { path: "~/${{ env.BLENDER }}", key: "${{ env.BLENDER }}", fail-on-cache-miss: true }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libegl1 >/dev/null
+      - name: Render ${{ matrix.frames }}
+        run: |
+          ~/$BLENDER/blender -b --python-exit-code 1 -P promo-shorts/zado-3d/alive/scene.py -- "$RUNNER_TEMP/f" --info --frames ${{ matrix.frames }} --pct ${{ matrix.pct }} --samples ${{ matrix.samples }} > log.txt 2>&1 || { tail -40 log.txt; exit 1; }
+          grep -E "TIMELINE|ALIVE_DONE| Time:" log.txt | tail -30
+      - uses: actions/upload-artifact@v4
+        with: { name: "f-${{ matrix.id }}", path: "${{ runner.temp }}/f/*.png", retention-days: 14 }
