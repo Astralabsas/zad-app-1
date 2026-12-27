@@ -10,7 +10,7 @@ import {
   mayChangeAnswer, mayAskFreeTime, nameBook, namedIn, offerToAsk, plain, readAsk, readFreeTime, readNeed, readYesToOffer, repliesAnswer, repliesOn, repliesText,
   verdictOf, whoGoes, whoText,
 } from "./familyQuestion.ts";
-import { mayOrder, readOrders } from "./familyOrders.ts";
+import { type FamilyOrders, mayOrder, readOrders } from "./familyOrders.ts";
 import { loadSharedHistory } from "./sharedConversation.ts";
 
 export interface FamilyTurnPort {
@@ -111,8 +111,14 @@ export interface FamilyTurnInput {
   open: readonly AskRow[];
   /** The ones they answered in the last two days. */
   answered?: readonly AskRow[];
-  /** The customer writes Gulf Arabic: «تقدرين تجيبين», not «تقدري تجيبي». */
-  gulf?: boolean;
+  /** The customer writes Gulf Arabic: «تقدرين تجيبين», not «تقدري تجيبي». Asked only when there is an order to send. */
+  gulf?: () => Promise<boolean>;
+}
+
+async function ordersIn(said: string, atHome: () => Promise<Home>, gulf?: () => Promise<boolean>): Promise<FamilyOrders | null> {
+  if (!mayOrder(said)) return null;
+  const { book } = await atHome(), orders = readOrders(said, book, groupOf);
+  return orders && await gulf?.() ? readOrders(said, book, groupOf, true) : orders;
 }
 
 /** null = not about a question between relatives: the turn goes on as before. */
@@ -159,7 +165,7 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
   }
 
   // «اسأل فهد يجيب التمر وشوف أبو فهد يكلم الفني»: each order goes to its own person. With more in the message the model reads it all.
-  const orders = mayOrder(said) ? readOrders(said, (await atHome()).book, groupOf, turn.gulf) : null;
+  const orders = await ordersIn(said, atHome, turn.gulf);
   const ask = (orders?.orders.length ?? 0) < 2 && mayAsk(said) ? readAsk(said, (await atHome()).book, groupOf, askedFirst(said)) : null;
   if (ask) return await send([ask], await atHome(), port);
   if (orders?.whole) return await send(orders.orders, await atHome(), port);
@@ -249,9 +255,9 @@ async function freeTime(userId: string, said: string, { book, names }: Home, por
 }
 
 /** The model said «هسأل هالة ومريم» and ran nothing: the question goes now when the customer's own words name them. null = they do not. */
-export async function askAfterClaim(userId: string, said: string, port: FamilyTurnPort, gulf = false): Promise<FamilyTurn | null> {
+export async function askAfterClaim(userId: string, said: string, port: FamilyTurnPort, gulf?: () => Promise<boolean>): Promise<FamilyTurn | null> {
   const home = await homeOf(userId, port);
-  const orders = mayOrder(said) ? readOrders(said, home.book, groupOf, gulf)?.orders ?? [] : [];
+  const orders = (await ordersIn(said, () => Promise.resolve(home), gulf))?.orders ?? [];
   const ask = orders.length < 2 ? readAsk(said, home.book, groupOf, true) : null;
   return ask ? await send([ask], home, port) : orders.length ? await send(orders, home, port) : null;
 }

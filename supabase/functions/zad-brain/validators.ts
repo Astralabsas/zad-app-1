@@ -405,6 +405,11 @@ export function occurredAtIso(
   return new Date(`${d}T12:00:00${offset}`).toISOString();
 }
 
+/** Money that went out already. */
+const PAID = /صرفت|صرفنا|دفعت|دفعنا|دفع |دفعلي|جبت|جبنا|اشتريت|اشترينا|شريت|شرينا|خدت|كلفن|حولت|سدد|حاسبت|اتصرف|اتدفع|مدفوع|اندفع|سجل/;
+/** «الرصيد المخصص ١٦٠ دينار» was written as an expense of 160 (live family, 27/12). «رصيد موبايل» is one. */
+const A_BALANCE = /(الرصيد|الميزاني[هة]|المبلغ) (?:ال)?(?:مخصص|متاح|موجود)|تخصيص (?:ال)?(?:رصيد|ميزاني[هة]|مبلغ)/;
+
 export const validateLogTransaction: Validator = (input, snap, ctx) => {
   if ((ctx.counts["log_transaction"] ?? 0) >= 5) return { ok: false, reason: "وصلت لحد أقصى ٥ معاملات في المرة" };
   const amount = input.amount;
@@ -418,9 +423,14 @@ export const validateLogTransaction: Validator = (input, snap, ctx) => {
   if (!input.title || String(input.title).trim().length === 0) {
     return { ok: false, reason: "اكتب وصف قصير للمعاملة" };
   }
-  // «معايا ٤٦٠ جنيه كاش» says what he has: an old expense is not written again for it (trial of 27/12).
-  if (ctx.said && statedCash(ctx.said) && !/صرف|دفع|جبت|اشتر|حول|سجل/.test(ctx.said) && !normalizeDigits(ctx.said).includes(String(amount))) {
+  // «معايا ٤٦٠ جنيه كاش» says what he has: an old expense is not written again for it (trial of 27/12), and neither is that same money
+  // («معنا ١٨٠٠ ريال، نبي نشتري التمر»: nothing is bought yet).
+  const have = ctx.said ? statedCash(ctx.said) : null;
+  if (have && !/صرف|دفع|جبت|اشتر|حول|سجل/.test(ctx.said!) && !normalizeDigits(ctx.said!).includes(String(amount))) {
     return { ok: false, reason: "العميل قال معاه كام بس، ومذكرش مصروف. ماتسجلش مصروف قديم تاني" };
+  }
+  if (input.txn_kind === "expense" && !PAID.test(ctx.said ?? "") && (have?.amount === amount || A_BALANCE.test(`${input.title} ${ctx.said ?? ""}`))) {
+    return { ok: false, reason: "ده المبلغ اللي معاه للي جاي، مش مصروف اتدفع. ماتسجلش حاجة لحد ما يقول دفع كام" };
   }
   if (isGuessedTitle(String(input.title))) {
     return { ok: false, reason: "الوصف ده تخمين — اسأل العميل الفلوس دي راحت على إيه (ask_user) قبل ما تسجلها" };

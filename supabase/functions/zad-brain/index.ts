@@ -252,6 +252,7 @@ import { manasikStep } from "./manasikGuide.ts";
 import { forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
 import { fixSaidWeekday, keepStated } from "./clearAppointment.ts";
 import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/rememberOutcome.ts";
+import { guardReply } from "./guardReplies.ts";
 import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
 import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
 import { judgeHybrid, judgeLayered } from "./orMeasure.ts";
@@ -2904,12 +2905,13 @@ async function handleAgentTurnInLane(
       .catch((e) => (console.error("home matter failed:", (e as Error)?.message), null));
     return line ? `${reply}\n\n${inDialect(line, await customerDialect(sb, userId, said.message))}` : reply;
   };
+  const gulf = async () => ["SA", "GULF"].includes(await customerDialect(sb, userId, said.message));
   const waits = familyOn && await waiterKnown(sb, userId, said.message).catch((e) => (console.error("home matter failed:", (e as Error)?.message), false));
   const family = !familyOn || waits ? null : await familyQuestionTurn(userId, {
     said: said.message,
     last: String(((Array.isArray(body.history) ? body.history : []) as SharedTurn[]).findLast((t) => t?.role === "assistant")?.text ?? ""),
     quoted: /=== الرسالة اللي العميل بيرد عليها ===\n(.+)\n/.exec(message)?.[1] ?? null,
-    open: openQuestions, answered: askedMe.filter((r) => r.status === "done"),
+    open: openQuestions, answered: askedMe.filter((r) => r.status === "done"), gulf,
   }, familyPort).catch((e) => (console.error("family question failed:", (e as Error)?.message), null));
   if (family) {
     const dialect = await customerDialect(sb, userId, said.message);
@@ -2919,8 +2921,13 @@ async function handleAgentTurnInLane(
       console.error("zad_agent_usage_record (family question) failed:", (e as Error)?.message ?? "failed");
     }
     countSystemAnswer(sb, userId, `family:${family.kind}`);
+    // «معنا ١٨٠٠ ريال، اسأل فهد …»: the money in the same message gets its card, as after a reply of the model.
+    const cash = family.kind === "ask" && !await isMinorAccount(sb, userId)
+      ? await statedCashCard(sb, userId, said.message, { previousReply: "", cards: 0, tools: [], language: lockedLanguage, dialect: () => Promise.resolve(dialect) })
+        .catch((e) => (console.error("cash card failed:", (e as Error)?.message), null))
+      : null;
     return new Response(JSON.stringify({
-      ok: true, executed: visibleReceipts(family.executed), proposals: [],
+      ok: true, executed: visibleReceipts(family.executed), proposals: cash ? [cash] : [],
       reply: await withMatter(inDialect(family.reply, dialect, family.names), family.kind === "answer" ? openQuestions.map((q) => q.payload.question ?? "") : []),
       tool_attempted: family.executed.length > 0, rejections: [], observations: [], fast_path: `family:${family.kind}`,
     }), { headers: CORS_HEADERS });
@@ -4095,18 +4102,19 @@ async function handleAgentTurnInLane(
   const sentBefore = snap?.family as { asks_waiting?: string[]; asks_answered?: string[] } | null | undefined;
   const askedBefore = !!(sentBefore?.asks_waiting || sentBefore?.asks_answered);
   const claimed = askedBefore ? withoutAsked(reply) : reply;
-  const reached = executed.some((e) => REACHES_FAMILY.has(e.tool)) || proposals.length > 0;
+  // A cash card in the same turn does not mean that anybody was asked (live exam, 27/12).
+  const reached = [...executed, ...proposals].some((e) => REACHES_FAMILY.has(e.tool));
   // العميل ماطلبش إرسال: الادعاء بيتشال والإجابة بتفضل، من غير «الرسالة لسه مااتبعتتش». ولو الإرسال اترفض، «وصّلت» كدب.
   const answerOnly = !reached && (ctx.rejections.some((r) => r.tool === "relay_to_partner") || claimsAsking(claimed, homeNames))
     ? withoutRelayClaims(said.message, reply, priorAssistantText(history), homeNames, askedBefore)
     : null;
   if (answerOnly !== null) reply = answerOnly;
   else if (!reached && !relayProblem && ctx.rejections.some((r) => r.tool === "relay_to_partner") && !mayRelay(said.message, priorAssistantText(history), homeNames.join("،")) &&
-    unbackedRelayClaim("", claimed, "", homeNames)) reply = inDialect(NOTHING_SENT_REPLY, await customerDialect(sb, userId, said.message));
+    unbackedRelayClaim("", claimed, "", homeNames)) reply = NOTHING_SENT_REPLY;
   else if (!reached &&
     (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames))) {
     const asked = familyOn && !relayProblem
-      ? await askAfterClaim(userId, said.message, familyPort).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
+      ? await askAfterClaim(userId, said.message, familyPort, gulf).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
       : null;
     const done = executed.length > 0 ? `${brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary))}\n` : "";
     reply = done + (asked ? inDialect(asked.reply, await customerDialect(sb, userId, said.message), asked.names) : relayProblem ?? RELAY_NOT_SENT_REPLY);
@@ -4184,6 +4192,7 @@ async function handleAgentTurnInLane(
     reply = "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي. جرّب تسألني بطريقة تانية أو كمان شوية.";
   }
   if (proposals.length === 0 && asksForId(reply)) reply = NAME_AND_AMOUNT_REPLY;
+  reply = await guardReply(reply, gulf);
   // آخر بوابة لأي مزوّد: الرد المكسور مابيطلعش، واللي اتكتب بيتقال من الإيصالات.
   if (isBrokenReply(reply)) {
     reply = proposals.length > 0

@@ -5,7 +5,7 @@
 // A wrong reading sends a relative something nobody said, so in doubt it is null, and the model takes the message as before.
 
 import {
-  about, ASK_VERB, asked, type Book, type FamilyAsk, FILLER, has, is, NO_LAM, peopleAt, type Person, personAt, plain, PRIVATE, rawOf, SMALL, SPENT, TELL_VERB,
+  about, ASK_VERB, asked, type Book, type FamilyAsk, FILLER, is, NO_LAM, peopleAt, type Person, personAt, plain, PRIVATE, rawOf, SMALL, SPENT, TELL_VERB,
   THEN_TELL_ME, type Token, tokens, WHEN,
 } from "./familyQuestion.ts";
 import { parseFastPath } from "./fastPath.ts";
@@ -170,7 +170,9 @@ function tidy(text: string): string {
   return rawOf(out).replace(/^[\s،,.]*و(?=\p{L}{3,})/u, "").replace(/[\s،,.:]+$/, "").trim();
 }
 
-/** Worth reading who is at home for. */
-export const mayOrder = (said: string): boolean =>
-  has("و?ف?ت?(?:اسال|اسالي|سال|سالي|شوف|شوفي|شوفلي|كلم|كلمي|خلي|خل|فكر|فكري|ذكر|ذكري|نبه|نبهي|قول|قولي|ابعت|ابعتي|بلغ|بلغي|خبر|خبري|دز|دزي|طرش|طرشي|رسل|رسلي|عايزين|عاوزين|نبي|نبغي|نبغا|نبا|بدنا|محتاجين|عايزه?|عاوزه?|ابي|ابغي|ابغا|ابا|بدي)")
-    .test(plain(said));
+const ORDER = is("و?ف?ت?(?:اسال|اسالي|سال|سالي|شوف|شوفي|شوفلي|كلم|كلمي|خلي|خل|فكر|فكري|ذكر|ذكري|نبه|نبهي|قول|قولي|ابعت|ابعتي|بلغ|بلغي|خبر|خبري|دز|دزي|طرش|طرشي|رسل|رسلي)");
+/** Worth reading who is at home for. A wish is one only with a verb of somebody else close after it, so «عايز أسجل…» reads nothing. */
+export function mayOrder(said: string): boolean {
+  const w = plain(said).split(" ");
+  return w.some((x, i) => ORDER.test(x) || (WISH.test(x) && w.slice(i + 2, i + 5).some((v) => VERB.test(v))));
+}
