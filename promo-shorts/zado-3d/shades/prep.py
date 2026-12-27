@@ -1,14 +1,13 @@
-"""Run once on a laptop: Arabic outlines -> glyphs.json, code grid and HUD wall -> png. Needs uharfbuzz, fonttools, skia-pathops, pillow."""
+"""Run once on a laptop: Arabic outlines (Lalezar, SIL OFL) -> glyphs.json, code grid -> png. Needs uharfbuzz, fonttools, skia-pathops, pillow. art.py draws the other textures."""
 import json, os, random, math
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
-from fontTools.varLib.instancer import instantiateVariableFont, OverlapMode
+from fontTools.ttLib.removeOverlaps import removeOverlaps
 from PIL import Image, ImageDraw, ImageFont
-H = os.path.dirname(os.path.abspath(__file__)); FONT = H + "/../fonts/cairo.ttf"
-TEXTS = ["بدلة وحدة", "أربع عوالم", "تِك", "تاك", "كل", "شي", "محسوب", "من أنا؟", "مدبّر", "البيت", "النظارة ما تنشال", "زاد", "فاتورة", "مدفوعة"] + ["".join("٠١٢٣٤٥٦٧٨٩"[int(c)] for c in str(n)) for n in range(1, 31)]
-W = 900
-tt = instantiateVariableFont(TTFont(FONT), {"wght": W, "slnt": 0}, overlap=OverlapMode.REMOVE); gs = tt.getGlyphSet(); order = tt.getGlyphOrder(); U = tt["head"].unitsPerEm
+H = os.path.dirname(os.path.abspath(__file__)); FONT = H + "/../fonts/lalezar.ttf"
+TEXTS = ["بدلة وحدة", "أربع عوالم", "تِك", "تاك", "كل", "شي", "محسوب", "من أنا؟", "مدبّر", "البيت", "النظارة ما تنشال", "زاد", "البيت الذكي", "أول وكيل ذكي لبيتك", "حمّل تطبيق زاد"] + ["".join("٠١٢٣٤٥٦٧٨٩"[int(c)] for c in str(n)) for n in range(1, 31)]
+tt = TTFont(FONT); removeOverlaps(tt); gs = tt.getGlyphSet(); order = tt.getGlyphOrder(); U = tt["head"].unitsPerEm
 face = hb.Face(open(FONT, "rb").read())
 
 
@@ -31,7 +30,7 @@ def contours(g, dx, dy):
 
 res = {}
 for t in TEXTS:
-    f = hb.Font(face); f.set_variations({"wght": W}); b = hb.Buffer(); b.add_str(t); b.guess_segment_properties(); hb.shape(f, b)
+    f = hb.Font(face); b = hb.Buffer(); b.add_str(t); b.guess_segment_properties(); b.direction = "ltr" if t[0] in "٠١٢٣٤٥٦٧٨٩" else "rtl"; hb.shape(f, b)   # digits read left to right
     x, gl = 0, []
     for i, p in zip(b.glyph_infos, b.glyph_positions):
         c = contours(order[i.codepoint], x + p.x_offset, p.y_offset)
@@ -46,22 +45,4 @@ im = Image.new("L", (2048, 1024), 0); d = ImageDraw.Draw(im); n = 64
 for j in range(1024 // 40):
     for i in range(n): d.text((i * 32 + 5, j * 40 + 1), random.choice("0123456789ABCDEFKMQTVXYZ{}[]<>/$#%&*+="), font=mono(32), fill=random.choice((130, 190, 255)))
 im.save(H + "/code.png")
-im = Image.new("RGB", (2048, 2048), (2, 8, 11)); d = ImageDraw.Draw(im); C = (70, 200, 225); D = (24, 84, 100)
-for j in range(8):
-    for i in range(6):
-        x, y, w, h = i * 341 + 10, j * 256 + 10, 321, 236
-        d.rectangle((x, y, x + w, y + h), fill=(4, 18, 24), outline=D, width=3); k = random.choice("rbgmct")
-        if k == "r":
-            for r in (95, 70, 45, 16): d.ellipse((x + 160 - r, y + 118 - r, x + 160 + r, y + 118 + r), outline=C if r in (95, 16) else D, width=3)
-            a = random.uniform(0, 6.28); d.line((x + 160, y + 118, x + 160 + 95 * math.cos(a), y + 118 + 95 * math.sin(a)), fill=C, width=4)
-        elif k == "b":
-            for q in range(14): v = random.randint(15, 170); d.rectangle((x + 20 + q * 21, y + 215 - v, x + 34 + q * 21, y + 215), fill=C if q % 4 else (255, 160, 60))
-        elif k == "g":
-            pts = [(x + 15 + q * 12, y + 118 + 60 * math.sin(q * .5) * random.uniform(.3, 1)) for q in range(25)]; d.line(pts, fill=C, width=4)
-        elif k == "m":
-            for q in range(1, 8): d.line((x + q * 40, y, x + q * 40 - 30, y + h), fill=D, width=2); d.line((x, y + q * 29, x + w, y + q * 29 + 12), fill=D, width=2)
-            d.ellipse((x + 190, y + 90, x + 214, y + 114), fill=(255, 160, 60))
-        else:
-            for q in range(8): d.text((x + 16, y + 14 + q * 26), "".join(random.choice("0123456789ABCDEF ./") for _ in range(17)), font=mono(24), fill=C if q % 3 else (90, 230, 170))
-im.save(H + "/hud.png")
 print({k: (round(v["w"], 2), len(v["g"])) for k, v in list(res.items())[:14]})

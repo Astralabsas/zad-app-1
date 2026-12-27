@@ -50,4 +50,4 @@ jobs:
           ~/$BLENDER/blender -b --python-exit-code 1 -P promo-shorts/zado-3d/shades/worlds.py -- "$RUNNER_TEMP/f" --shot ${{ matrix.shot }} --world ${{ matrix.world }} --frames ${{ matrix.frames }} --pct ${{ matrix.pct }} --samples ${{ matrix.samples }} > log.txt 2>&1 || { grep -vE "^Fra:" log.txt | tail -40; exit 1; }
           grep -E "SHADES_DONE| Time:|Error|Warn" log.txt | tail -30
       - uses: actions/upload-artifact@v4
-        with: { name: "p-${{ matrix.id }}", path: "${{ runner.temp }}/f/*.png", retention-days: 14 }
+        with: { name: "p-${{ matrix.id }}", path: "${{ runner.temp }}/f/*", retention-days: 14 }

@@ -1,12 +1,12 @@
 """«النظارة ما تنشال»: one actor, one pose, five material worlds. blender -b -P worlds.py -- OUT --shot split --world noir --frames 60,100 [--pct 50] [--samples 16]
-Files: OUT/<shot>_<world>_<frame>_<rgb|paint|lit|nrm>.png. post.py inks, glows, slices and joins them."""
+Files: OUT/<shot>_<world>_<frame>_<rgb|aux|paint|lit|nrm>.png and .json (where things are on screen). aux = actor, shades, depth. post.py inks and glows, edit.py cuts."""
 import bpy, math, os, sys, json, random
 bpy.ops.wm.read_factory_settings(use_empty=True)
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + "/../alive"]
 from mathutils import Vector, Matrix, Euler, noise
 import rig
 from rig import lin, mat, mesh, grid, solid, ell, tube, pivot, attach, smooth, P
-from shots import SHOTS, BEAT
+from shots import SHOTS, BEAT, END, slice_of
 
 A = sys.argv[sys.argv.index("--") + 1:]
 opt = lambda k, d: A[A.index(k) + 1] if k in A else d
@@ -16,7 +16,7 @@ random.seed(7); V = Vector
 F0, F1 = SHOTS[SHOT]["range"]
 frames = list(range(int(spec.split("-")[0]), int(spec.split("-")[1]) + 1)) if "-" in spec else [int(v) for v in spec.split(",")]
 near = sorted({min(max(g, F0), F1) for f in frames for g in (f - 1, f, f + 1)})
-INK, CYB = WORLD == "ink", WORLD == "cyber"
+INK, CYB, HOME = WORLD == "ink", WORLD == "cyber", WORLD == "home"; PHOTO = not (INK or CYB)
 MINT, PAPER, BLACK = (0, 1, 0), (1, 1, 1), (0, 0, 0)      # paint pass: green = accent, white = paper, black = ink
 GL = json.load(open(HERE + "/glyphs.json"))
 
@@ -61,12 +61,25 @@ class N:   # tiny node helper
     def code(s, sx=3.2, sz=1.1):
         a, h = s.polar(); c = s.new("CombineXYZ"); s.link(s.math("MULTIPLY", a, sx / math.tau), c.inputs[0]); s.link(s.math("MULTIPLY", h, sz), c.inputs[1])
         t = s.new("TexImage", image=bpy.data.images.load(HERE + "/code.png", check_existing=True)); s.link(c.outputs[0], t.inputs[0]); return t.outputs[0]
-    def paint(s, v):
+    def aov(s, name, v, i=0):
         n = s.new("OutputAOV")
-        try: n.aov_name = "paint"
-        except AttributeError: n.name = "paint"
-        if isinstance(v, tuple): n.inputs[0].default_value = (*v, 1)
-        else: s.link(v, n.inputs[0])
+        try: n.aov_name = name
+        except AttributeError: n.name = name
+        if isinstance(v, tuple): n.inputs[i].default_value = (*v, 1)
+        elif isinstance(v, (int, float)): n.inputs[i].default_value = v
+        else: s.link(v, n.inputs[i])
+    def paint(s, v): s.aov("paint", v)
+    def tone(s, v): s.aov("tone", v, 1)       # how lit a flat surface pretends to be, in the comic
+    def xyz(s, kind="Object"): x = s.new("SeparateXYZ"); s.link(s.new("TexCoord").outputs[kind], x.inputs[0]); return x.outputs
+    def vec(s, x, y, z=0):
+        c = s.new("CombineXYZ")
+        for i, v in enumerate((x, y, z)):
+            if isinstance(v, (int, float)): c.inputs[i].default_value = v
+            else: s.link(v, c.inputs[i])
+        return c.outputs[0]
+    def tex(s, file, v, clip=False):
+        t = s.new("TexImage", image=bpy.data.images.load(f"{HERE}/{file}", check_existing=True)); t.extension = "CLIP" if clip else "REPEAT"; s.link(v, t.inputs[0]); return t.outputs[0]
+    def bump(s, h, k, d=.01): b = s.new("Bump"); b.inputs["Strength"].default_value, b.inputs["Distance"].default_value = k, d; s.link(h, b.inputs["Height"]); s.link(b.outputs[0], s.b.inputs["Normal"])
 
 
 def blank(name):
@@ -79,7 +92,7 @@ def ink(name, paint, stripe=None, light=1):   # white clay for the light pass; t
     return m
 
 
-def emi(name, c, k, paint=None, code=0, stripe=None, fres=0, base=.0):
+def emi(name, c, k, paint=None, code=0, stripe=None, fres=0, base=.0, ramp=None):
     m = blank(name); n = N(m); o, e = n.new("OutputMaterial"), n.new("Emission"); n.link(e.outputs[0], o.inputs[0])
     f = base
     if code: f = n.math("ADD", f, n.math("MULTIPLY", n.code(), code))
@@ -87,6 +100,8 @@ def emi(name, c, k, paint=None, code=0, stripe=None, fres=0, base=.0):
     if fres:
         w = n.new("LayerWeight"); w.inputs[0].default_value = .35; f = n.math("ADD", f, n.math("MULTIPLY", n.math("POWER", w.outputs["Facing"], 3), fres))
     e.inputs[0].default_value = (*lin(c), 1)
+    if ramp:   # (low colour, high colour, z low, z high)
+        mr = n.new("MapRange"); mr.inputs[1].default_value, mr.inputs[2].default_value = ramp[2:]; n.link(n.xyz()[2], mr.inputs[0]); n.link(n.mixc(mr.outputs[0], lin(ramp[0]), lin(ramp[1])), e.inputs[0])
     if isinstance(f, (int, float)): e.inputs[1].default_value = k * (f or 1)
     else: n.link(n.math("MULTIPLY", f, k), e.inputs[1])
     if INK or CYB: n.paint(paint or PAPER)
@@ -111,21 +126,30 @@ def restyle(z):
     if INK:
         for m in bpy.data.materials:
             n = m.name.split(".")[0]
-            swap[m] = ink("i_" + m.name, {"mint": MINT, "skin": MINT, "leaf": MINT, "shirt": PAPER, "spark": PAPER, "teeth": PAPER, "tongue": MINT, "gold": PAPER}.get(n, BLACK), (40, .055) if n == "suit" else None)
+            swap[m] = ink("i_" + m.name, {"mint": MINT, "skin": MINT, "leaf": MINT, "shirt": PAPER, "spark": PAPER, "teeth": PAPER, "tongue": MINT, "gold": PAPER, "silver": PAPER}.get(n, BLACK), (40, .055) if n == "suit" else None)
     elif CYB:
         for m in bpy.data.materials:
             n = m.name.split(".")[0]
-            swap[m] = {"mint": lambda: emi("c_skin", "#19E08F", 1.0, MINT, code=1.0, fres=1.6, base=.16), "leaf": lambda: emi("c_leaf", "#8DFF4A", 1.0, MINT, code=.6, fres=1.5, base=.25),
-                       "suit": lambda: emi("c_suit", "#36D6FF", .55, BLACK, code=.22, stripe=.5, fres=.5, base=.03), "shirt": lambda: emi("c_shirt", "#BFF6FF", .7, PAPER, code=.7, base=.12)}.get("mint" if n == "skin" else n, lambda: emi("c_" + n, "#2AA7C8", .35, BLACK, fres=1.2, base=.03))()
+            swap[m] = {"mint": lambda: emi("c_skin", "#19E08F", 1.35, MINT, code=1.1, fres=1.2, base=.22, ramp=("#067A5C", "#A8FF6E", 1.35, 2.9)), "leaf": lambda: emi("c_leaf", "#B9FF5A", 1.2, MINT, code=.5, fres=1.2, base=.45),
+                       "suit": lambda: emi("c_suit", "#2F9FC4", .5, BLACK, code=.12, stripe=.55, fres=.35, base=.05), "shirt": lambda: emi("c_shirt", "#BFF6FF", .7, PAPER, code=.7, base=.12), "silver": lambda: emi("c_silver", "#DFFBFF", .9, PAPER, base=.5), "gold": lambda: emi("c_gold", "#DFFBFF", .9, PAPER, base=.5)}.get("mint" if n == "skin" else n, lambda: emi("c_" + n, "#2AA7C8", .35, BLACK, fres=1.2, base=.03))()
     else:
         n = N(z.M["suit"]); st = n.stripes(44, .07)
-        lineC, base = {"noir": ("#B9B4AE", "#0B0B0E"), "vault": ("#8C97A8", "#1A1E27"), "gold": ("#D9A23A", "#0C0B0A")}[WORLD]
+        lineC, base = {"noir": ("#A39D96", "#050507"), "vault": ("#8C97A8", "#12151D"), "gold": ("#D9A23A", "#070605"), "home": ("#CFC5A4", "#050706")}[WORLD]
+        for m in skins + [z.M["leaf"]]:   # deeper, richer mint: the light is hard here and AgX pales it
+            q = N(m); i = q.b.inputs["Base Color"]; g = q.new("Gamma"); g.inputs[1].default_value = 1.55 if m is not z.M["leaf"] else 1.25
+            if i.is_linked: q.link(i.links[0].from_socket, g.inputs[0])
+            else: g.inputs[0].default_value = i.default_value
+            q.link(g.outputs[0], i); q.b.inputs["Subsurface Weight"].default_value = .18
         n.link(n.mixc(st, lin(base), lin(lineC)), n.b.inputs["Base Color"])
         if WORLD == "vault":
             n.b.inputs["Metallic"].default_value, n.b.inputs["Roughness"].default_value = .85, .34
             z.M["satin"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = .9
             for m in skins: b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Coat Weight"].default_value, b.inputs["Roughness"].default_value, b.inputs["Subsurface Weight"].default_value = .7, .36, 0
         if WORLD == "gold": n.link(st, n.b.inputs["Metallic"])
+        lens = next(m for m in bpy.data.materials if m.name == "lens"); q = N(lens); x = q.xyz(); u = q.math("ADD", x[0], q.math("MULTIPLY", x[2], -.45))   # the two diagonal glints every world shares
+        fr = q.math("FRACT", q.math("ADD", q.math("MULTIPLY", u, 1.25), 10.28)); g = q.math("ADD", q.math("LESS_THAN", fr, .10), q.math("MULTIPLY", q.math("GREATER_THAN", fr, .14), q.math("LESS_THAN", fr, .165)))
+        fade = q.new("MapRange"); fade.inputs[1].default_value, fade.inputs[2].default_value = 2.0, 2.42; q.link(x[2], fade.inputs[0]); e = q.new("Emission"); e.inputs[0].default_value = (1, .97, .93, 1); q.link(q.math("MULTIPLY", q.math("MULTIPLY", g, fade.outputs[0]), .30), e.inputs[1])
+        out = next(a for a in lens.node_tree.nodes if a.type == "OUTPUT_MATERIAL"); ad = q.new("AddShader"); q.link(out.inputs[0].links[0].from_socket, ad.inputs[0]); q.link(e.outputs[0], ad.inputs[1]); q.link(ad.outputs[0], out.inputs[0])
     for o in bpy.data.objects:
         for s in o.material_slots:
             if s.material in swap and not s.material.name.startswith("led"): s.material = swap[s.material]
@@ -133,7 +157,9 @@ def restyle(z):
         m = blank("lens2"); n = N(m); o, e = n.new("OutputMaterial"), n.new("Emission" if CYB else "BsdfDiffuse"); n.link(e.outputs[0], o.inputs[0])
         x = n.new("SeparateXYZ"); n.link(n.new("TexCoord").outputs["Object"], x.inputs[0]); u = n.math("ADD", x.outputs[0], n.math("MULTIPLY", x.outputs[2], -.45))
         fr = n.math("FRACT", n.math("ADD", n.math("MULTIPLY", u, 1.25), 10.28)); g = n.math("ADD", n.math("LESS_THAN", fr, .10), n.math("MULTIPLY", n.math("GREATER_THAN", fr, .14), n.math("LESS_THAN", fr, .165)))
-        if CYB: n.link(n.mixc(g, lin("#03161C"), lin("#1C6B80")), e.inputs[0]); n.paint(BLACK)
+        if CYB:
+            x2 = n.xyz(); gr = n.math("MAXIMUM", n.math("LESS_THAN", n.math("FRACT", n.math("MULTIPLY", x2[0], 13)), .07), n.math("LESS_THAN", n.math("FRACT", n.math("MULTIPLY", x2[2], 13)), .07))   # a small display grid
+            n.link(n.mixc(g, n.mixc(gr, lin("#010C10"), lin("#0C3F4C")), lin("#2B93AB")), e.inputs[0]); n.paint(BLACK)
         else: e.inputs[0].default_value = (.8,) * 3 + (1,); n.paint(n.mixc(g, BLACK, PAPER))
         for o in bpy.data.objects:
             if o.name.startswith("glass"): o.material_slots[0].material = m
@@ -213,28 +239,40 @@ def cone(top, r1, h, k, c):   # a beam that costs nothing: light added over what
 
 # ---------------------------------------------------------------- the actor
 z = rig.Zado()
-LEDC = {"noir": None, "vault": "#FFA62E", "gold": None, "cyber": "#7DF3FF", "ink": "#FFFFFF"}[WORLD]
+LEDC = {"vault": "#FFA62E", "cyber": "#7DF3FF", "ink": "#FFFFFF"}.get(WORLD)
 leds = []
-if LEDC and not SHOTS[SHOT].get("noled"):
-    lm = light("led", LEDC, 9 if CYB else 14)
+if LEDC:   # flat square pupils. In the vault they are lamps burning behind the dark glass
+    lm = light("led", LEDC, 9 if CYB else 300)
     for s in (-1, 1):
-        x0 = s * .40
-        y0 = -(math.sqrt(1.30 ** 2 - x0 * x0) - .355) - .055
-        q = pivot(f"led{s}", (x0, y0, 2.16), z.shades); b = box((x0, y0, 2.16), (.17, .012, .17), lm, .02); attach(b, q); q.rotation_euler = (0, 0, s * .31); leds.append(q)
+        x0 = s * .40; y0 = -(math.sqrt(1.30 ** 2 - x0 * x0) - .355) + (.03 if PHOTO else -.055)
+        q = pivot(f"led{s}", (x0, y0, 2.16), z.shades); b = box((x0, y0, 2.16), (.19, .003, .19), lm); attach(b, q); q.rotation_euler = (0, 0, s * .31); leds.append(q)
+
+
+def bling(z):   # what makes a suit expensive: a chain, a pin, metal buttons
+    m = z.M["gold"] if WORLD in ("gold", "home", "vault") else mat("silver", "#D8DCE2", .2, metal=1)
+    for a, b, sag, n in (((.40, 1.37), (.80, 1.20), .13, 20), ((.40, 1.37), (.66, 1.02), .16, 18)):
+        for i in range(n):
+            t = i / (n - 1); p = P(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), .125 - .02 * t); o = disc(.021, .009, m, p, .012, seg=12, bevel=0); o.rotation_euler = (0, 0, 1.45) if i % 2 else (.25, .5, .3); attach(o, z.torso)
+    for s in (-1, 1): attach(ell("pinleaf", P(-.44 + s * .035, 1.40, .118), (.046, .012, .022), z.M["gold"], (0, -s * .6, 0), 16), z.torso)
+    if WORLD != "vault":
+        for s in (-1, 1):
+            for zz in (1.02, .84): attach(ell("btn", P(s * .33, zz, .07), (.048, .02, .048), m, (0, 0, s * .33), 20), z.torso); attach(disc(.05, .02, m, P(s * .33, zz, .078), .036, seg=24, bevel=0), z.torso)
+
+
+bling(z)
 dial = None
 if WORLD == "vault":   # the suit is a safe
-    st, gd, bk = mat("steel", "#C9CED6", .25, metal=1), mat("brass", "#E0A93E", .2, metal=1), mat("bk", "#0A0A0C", .25, coat=1)
+    st, gd, bk = mat("steel", "#C9CED6", .25, metal=1), mat("brass", "#F0BE5A", .2, metal=1), mat("bk", "#0A0A0C", .25, coat=1)
+    fc = mat("dialface", "#FFFFFF", .30, metal=.9); n = N(fc); x = n.xyz(); uv = n.vec(n.math("ADD", n.math("MULTIPLY", x[0], .5 / .345 * .98), .5), n.math("ADD", n.math("MULTIPLY", x[2], .5 / .345 * .98), .5)); n.link(n.tex("art/dial.jpg", uv), n.b.inputs["Base Color"]); n.bump(n.tex("art/dial_bump.jpg", uv), .5)
     dial = pivot("dial", (0, -1.03, 1.02), z.torso); dial.rotation_euler = (-.10, 0, 0)
     pd = lambda o: attach(o, dial)
-    dparts = [disc(.40, .07, gd, (0, -1.02, 1.02), .345, bevel=.012), disc(.345, .10, st, (0, -1.04, 1.02), .17), disc(.17, .16, bk, (0, -1.05, 1.02))]
+    dparts = [disc(.41, .09, gd, (0, -1.02, 1.02), .345, bevel=.014), disc(.345, .10, fc, (0, -1.04, 1.02), .17), disc(.17, .16, bk, (0, -1.05, 1.02), bevel=.02)]
     for o in dparts: pd(o)
-    for i in range(50):
-        a = math.tau * i / 50; L = .06 if i % 5 == 0 else .03
-        b = box((0, 0, .335 - L / 2), (.008, .006, L), bk); b.rotation_euler = (0, a, 0); b.location = (0, -1.092, 1.02); pd(b); b["dial"] = 1
-    for s in (-1, 1): e = ell("emb", (s * .05, -1.14, 1.05), (.065, .012, .034), gd, (0, -s * .7, 0), 20); pd(e)
-    pd(tube("emb", [(0, -1.14, .95), (0, -1.14, 1.03)], (1, 1), gd, .012))
+    for i in range(12): a = math.tau * i / 12; e = ell("emb", (.378 * math.sin(a), -1.068, 1.02 + .378 * math.cos(a)), (.011, .008, .011), bk, seg=12); pd(e)
+    for s in (-1, 1): e = ell("emb", (s * .052, -1.135, 1.055), (.072, .014, .038), gd, (0, -s * .7, 0), 24); pd(e)
+    pd(tube("emb", [(0, -1.137, .94), (0, -1.137, 1.03)], (1, 1), gd, .013))
     for s in (-1, 1):
-        for zz, th in ((1.25, .62), (.95, .60), (.72, .52)): attach(ell("bolt", P(s * th, zz, .06), (.045,) * 3, st, seg=20), z.torso)
+        for zz, th in ((1.25, .62), (.95, .60), (.72, .52)): attach(disc(.062, .03, st, P(s * th, zz, .052), .034, seg=24, bevel=.006), z.torso); attach(ell("bolt", P(s * th, zz, .058), (.036,) * 3, st, seg=20), z.torso)
         for zz, th in ((2.62, .55), (1.80, 1.05)): attach(ell("rivet", P(s * th, zz, .004), (.028,) * 3, st, seg=16), z.head)
 restyle(z)
 only = bpy.data.collections.new("zado")
@@ -242,32 +280,42 @@ for o in z.root.children_recursive:
     if o.type != "EMPTY": only.objects.link(o)
 
 
-# ---------------------------------------------------------------- the five sets
+# ---------------------------------------------------------------- the sets
+def motes(n, lo, hi, c, k, r=(.003, .010)):   # dust in the light: the lens turns it into soft discs
+    m = light("mote", c, k)
+    for i in range(n): ell("mote", tuple(random.uniform(a, b) for a, b in zip(lo, hi)), (random.uniform(*r),) * 3, m, seg=6)
+
+
+FLOOR = [(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0)], [(0, 1, 2, 3)]
 def set_noir():
-    red = mat("red", "#C20A12", .55); fl = mat("rfl", "#8E060C", .16, coat=.5)
-    mesh("floor", [(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0)], [(0, 1, 2, 3)], fl)
+    red, fl = mat("red", "#A60A13", .8, bump=(2.2, .6)), mat("rfl", "#3E0408", .13, coat=.5, bump=(9, .04)); mesh("floor", *FLOOR, fl)
     grid("wall", lambda u, v: V((-14 + 28 * u, 3.6 + .15 * math.cos(6 * u), 14 * v)), 40, 2, red)
-    area((-3.4, -5, 5.4), (0, 0, 1.9), 520, "#FFF1E2", 1.6, only=only); area((-3.6, 2.4, 3.4), (0, 0, 2), 900, "#FF2A1E", 1.4, only=only); area((3.4, 2.2, 3.6), (0, 0, 2), 1100, "#FF3A22", 1.4, only=only)
-    spot((-2.5, -4.5, 7), (.6, 3.6, 3.0), 2600, "#FF5A48", 62, .6, .9)
-    area((4, -4, 1.4), (0, 0, 1.4), 40, "#FF8A70", 3)
-    return dict(world=("#1A0002", .5))
+    area((-3.1, -3.9, 5.0), (0, -.2, 2.0), 430, "#FFF0E0", .9, only=only); area((3.6, -4, 1.2), (0, 0, 1.6), 30, "#FF4A30", 3, only=only)      # one hard key, almost no fill
+    area((-3.4, 2.3, 3.0), (0, 0, 2), 620, "#FF3A22", .9, only=only); area((3.2, 2.1, 3.4), (0, 0, 2), 1500, "#FF2A18", 1.0, only=only)        # red knives on both edges
+    spot((-.5, -2.6, 6.8), (.25, 3.6, 2.7), 3400, "#FF4436", 42, .5, 1); spot((0, -.6, 7), (0, -.4, 0), 520, "#FFB49A", 34, .4, 1)
+    motes(46, (-2, -5.5, .3), (2, 2, 5), "#FFB59A", 5)
+    return dict(world=("#140002", .12))
+
+
+def crate(name, k, rough):
+    m = mat(name, "#FFFFFF", rough, metal=.85); n = N(m); x = n.xyz("Generated"); c = n.tex("art/crate.jpg", n.vec(x[0], x[2])); g = n.new("MixRGB", blend_type="MULTIPLY"); g.inputs[0].default_value, g.inputs[2].default_value = 1, (k, k, k * 1.12, 1)
+    n.link(c, g.inputs[1]); n.link(g.outputs[0], n.b.inputs["Base Color"]); n.bump(c, .35); return m
 
 
 def set_vault():
-    a, b, h = mat("boxa", "#27344A", .36, metal=.85), mat("boxb", "#1A2536", .3, metal=.9), mat("hnd", "#8FA0B8", .25, metal=1)
+    ms = [crate("boxa", 1.0, .36), crate("boxb", .62, .30), crate("boxc", .8, .42)]
     for i in range(-9, 10):
-        for j in range(0, 15):
-            m = a if random.random() < .6 else b; x, zz = i * .84, .36 + j * .66
-            box((x, 4.4 + random.uniform(0, .06), zz), (.78, .3, .60), m, .025); box((x + .22, 4.2, zz), (.10, .05, .16), h, .01); box((x - .18, 4.23, zz + .08), (.2, .02, .09), h)
-    mesh("floor", [(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0)], [(0, 1, 2, 3)], mat("vfl", "#0B0F16", .13, metal=.3, coat=.6))
-    gd = mat("line", "#D9A23A", .3, metal=1)
+        for j in range(0, 15): box((i * .84, 4.4 + random.uniform(0, .10), .36 + j * .66), (.79, .3, .61), random.choice(ms), .025)
+    mesh("floor", *FLOOR, mat("vfl", "#0A0E15", .12, metal=.3, coat=.6, bump=(7, .03)))
+    gd = mat("line", "#E8B95A", .3, metal=1)
     for r, w in ((1.75, .012), (1.9, .03), (2.7, .012), (3.5, .02)): tube("ring", [(r * math.cos(math.tau * i / 24), r * math.sin(math.tau * i / 24), .005) for i in range(24)], [1] * 24, gd, w, True, 2)
     for i in range(48):
         q = box((0, 0, 0), (.012, .14 if i % 4 else .3, .006), gd); an = math.tau * i / 48; q.location, q.rotation_euler = (2.3 * math.sin(an), -2.3 * math.cos(an), .004), (0, 0, an)
-    cone((.3, .6, 8.5), 2.2, 8.4, .15, "#BBD4FF"); spot((-.6, -2.4, 8.5), (0, 0, 1.6), 3000, "#F4F1FF", 38, .3, .6)
-    area((-3.6, 2.2, 3.4), (0, 0, 2), 700, "#5B8CFF", 1.4, only=only); area((3.4, 2.0, 3.4), (0, 0, 2), 800, "#FFB057", 1.4, only=only); area((-2.6, -5.5, 2.6), (0, 0, 1.7), 170, "#FFE9CF", 2.2, only=only)
-    area((-6, 0, 5), (-4, 4.4, 3), 500, "#4E7DFF", 3); area((6, 0, 3), (5, 4.4, 2), 300, "#FF9B45", 2)
-    return dict(world=("#05070D", .4))
+    cone((.3, .6, 8.5), 2.2, 8.4, .20, "#BBD4FF"); spot((-.6, -2.0, 8.5), (0, 0, 1.6), 2500, "#F4F1FF", 34, .2, .5)
+    area((-3.4, 2.2, 3.2), (0, 0, 2), 760, "#4E84FF", 1.1, only=only); area((3.2, 2.0, 3.4), (0, 0, 2), 1100, "#FFA648", 1.1, only=only); area((-2.8, -4.6, 2.6), (0, 0, 1.6), 120, "#FFE9CF", 1.6, only=only)
+    area((-5, 0, 6), (-3, 4.4, 3.4), 420, "#4E7DFF", 2.4); area((5, 0, 2.4), (4, 4.4, 1.6), 300, "#FF9B45", 1.6)
+    motes(60, (-2, -5, .3), (2, 2, 6), "#CFE0FF", 4)
+    return dict(world=("#05070D", .25))
 
 
 wheel = None
@@ -275,68 +323,106 @@ def coin_stack(x, y, n, m1, m2, r=.20):
     for i in range(n): c = disc(r, .05, m1 if i % 4 else m2, (x + random.uniform(-.015, .015), y + random.uniform(-.015, .015), .027 + i * .054), seg=40, bevel=.01); c.rotation_euler = (math.pi / 2, 0, random.random())
 def set_gold():
     global wheel
-    gd, gr, bk = mat("gold2", "#E8AF45", .22, metal=1), mat("felt2", "#0E4A33", .5), mat("bk2", "#0A0E0B", .3, coat=.6)
-    mesh("floor", [(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0)], [(0, 1, 2, 3)], mat("felt", "#052B1A", .7, sheen=.15))
-    tube("ring", [(2.2 * math.cos(math.tau * i / 24), 2.2 * math.sin(math.tau * i / 24), .005) for i in range(24)], [1] * 24, gd, .014, True, 2)
-    wheel = pivot("wheel", (0, 1.9, 2.35)); pw = lambda o: attach(o, wheel)   # a month, day by day
-    pw(disc(2.62, .12, bk, (0, 1.95, 2.35), 2.08)); pw(disc(2.08, .10, gr, (0, 1.98, 2.35))); pw(disc(2.68, .16, gd, (0, 1.95, 2.35), 2.60)); pw(disc(2.10, .16, gd, (0, 1.93, 2.35), 2.05)); pw(disc(1.42, .14, gd, (0, 1.93, 2.35), 1.38))
+    gd, gr, bk = mat("gold2", "#F3C368", .22, metal=1), mat("felt2", "#0C3F2C", .55), mat("bk2", "#080B09", .3, coat=.6); q, cz, wy = 1.24, 2.95, 2.1
+    mesh("floor", *FLOOR, mat("felt", "#06331F", .85, sheen=.2, bump=(160, .3)))
+    for r, w in ((2.2, .016), (2.32, .008)): tube("ring", [(r * math.cos(math.tau * i / 24), r * math.sin(math.tau * i / 24), .005) for i in range(24)], [1] * 24, gd, w, True, 2)
+    wheel = pivot("wheel", (0, wy - .05, cz)); pw = lambda o: attach(o, wheel)   # a month, day by day
+    pw(disc(2.62 * q, .12, bk, (0, wy, cz), 2.08 * q)); pw(disc(2.08 * q, .10, gr, (0, wy + .03, cz))); pw(disc(2.68 * q, .16, gd, (0, wy, cz), 2.60 * q)); pw(disc(2.10 * q, .16, gd, (0, wy - .02, cz), 2.05 * q)); pw(disc(1.42 * q, .14, gd, (0, wy - .02, cz), 1.38 * q))
     cream = mat("cream", "#F7E7BE", .4)
     for i in range(30):
-        a = math.tau * i / 30; txt = "".join("٠١٢٣٤٥٦٧٨٩"[int(c)] for c in str(i + 1))
-        e = pivot(f"n{i}", (0, 1.86, 2.35), wheel); 
-        for o in words(txt, .30, (0, 1.86, 2.35 + 1.62), cream, .012, 1.0, bevel=0): attach(o, e)
-        sp_ = box((0, 1.90, 2.35 + 1.74), (.018, .03, .62), gd); 
-        q = pivot(f"s{i}", (0, 1.9, 2.35), wheel); attach(sp_, q); e.rotation_euler, q.rotation_euler = (0, a, 0), (0, a + math.tau / 60, 0)
-    for i in range(44):
-        a = math.tau * i / 44; bl = ell("blb", (2.35 * math.sin(a), 1.86, 2.35 + 2.35 * math.cos(a)), (.052,) * 3, light("blb", "#FFC76A", 9 if i % 2 else 3.5), seg=12); pw(bl)
-    for x, y, n in ((-1.75, .2, 16), (-2.1, -.35, 9), (-1.55, -.55, 5), (1.75, .1, 13), (2.1, -.4, 18), (1.6, -.6, 6), (-2.5, .5, 20), (2.55, .4, 11)): coin_stack(x, y, n, gd, bk)
-    for i in range(70): ell("bk", (random.uniform(-7, 7), 9 + random.random() * 3, random.uniform(.5, 10)), (.06,) * 3, light("bok", random.choice(("#FFB44A", "#FFD98C", "#3BD68F")), 16), seg=8)
-    area((-2.8, -5, 5), (0, 0, 1.8), 620, "#FFE3B0", 1.6); area((-3.4, 1.2, 3.4), (0, 0, 2), 700, "#35FF9E", 1.2, only=only); area((3.2, 1.2, 3.6), (0, 0, 2), 900, "#FFAA3C", 1.2, only=only)
-    spot((0, -3, 8), (0, 1.9, 2.6), 1500, "#FFD48A", 50, .4, .8)
-    return dict(world=("#06140D", .5))
+        a = math.tau * i / 30; txt = "".join("٠١٢٣٤٥٦٧٨٩"[int(c)] for c in str(i + 1)); e = pivot(f"n{i}", (0, wy - .09, cz), wheel)
+        for o in words(txt, .40, (0, wy - .09, cz + 1.60 * q), cream, .012, 1.0, bevel=0): attach(o, e)
+        sp_ = box((0, wy - .05, cz + 1.74 * q), (.018, .03, .62 * q), gd); s_ = pivot(f"s{i}", (0, wy - .05, cz), wheel); attach(sp_, s_); e.rotation_euler, s_.rotation_euler = (0, a, 0), (0, a + math.tau / 60, 0)
+    bl = [light("blb", "#FFC76A", 10), light("blb", "#FFB347", 3)]
+    for i in range(52): a = math.tau * i / 52; pw(ell("blb", (2.35 * q * math.sin(a), wy - .09, cz + 2.35 * q * math.cos(a)), (.062,) * 3, bl[i % 2], seg=12))
+    near = SHOT in ("ghero", "allin", "still", "split")
+    for x, y, n in ((-1.45, .35, 15), (-1.80, -.10, 23), (-1.42, -.62, 6), (1.48, .30, 19), (1.86, -.12, 12), (1.45, -.66, 8), (-2.3, .6, 27), (2.4, .5, 17)) + (((-1.42, -3.3, 9), (1.50, -3.1, 12)) if near else ()): coin_stack(x, y, n, gd, bk)
+    for i in range(26): c = disc(.2, .05, gd if i % 3 else bk, (random.uniform(-2.2, 2.2), random.uniform(-2.2, -.7), .03), seg=32, bevel=.01); c.rotation_euler = (math.pi / 2 + random.uniform(-.04, .04), 0, 0)
+    bm = [light("bok", c, 11) for c in ("#FFB44A", "#FFD98C", "#3BD68F")]
+    for i in range(110): ell("bk", (random.uniform(-6, 6), 8 + random.random() * 4, random.uniform(1.5, 12)), (random.uniform(.035, .07),) * 3, random.choice(bm), seg=8)
+    area((-2.7, -4.4, 4.9), (0, 0, 1.8), 480, "#FFE3B0", 1.1, only=only); area((-2.7, -4.6, 5.4), (0, 0, 1.0), 260, "#FFE0A6", 2); area((-3.2, 1.2, 3.2), (0, 0, 2), 760, "#27FF96", .9, only=only); area((3.0, 1.2, 3.6), (0, 0, 2), 1200, "#FFA02E", .9, only=only)
+    spot((0, -3, 9), (0, wy, 3.2), 1500, "#FFD48A", 54, .4, .9); motes(50, (-2, -5, .3), (2, 1.5, 6), "#FFD98C", 4)
+    return dict(world=("#04100A", .3))
 
 
 def set_cyber():
-    im = bpy.data.images.load(HERE + "/hud.png", check_existing=True)
-    m = blank("hud"); n = N(m); o, e, t = n.new("OutputMaterial"), n.new("Emission"), n.new("TexImage", image=im); n.link(t.outputs[0], e.inputs[0]); e.inputs[1].default_value = .55; n.link(e.outputs[0], o.inputs[0]); n.paint(BLACK)
-    for i in range(-2, 3): plane("hud", 4.6, 4.6, m, (4.4 * math.sin(i * .42) * 1.9, 9.2 - 5.2 * math.cos(i * .42) * .75 - 1.0, 2.5), -i * .42); plane("hud", 4.6, 4.6, m, (4.4 * math.sin(i * .42 + .1) * 1.9, 9.2 - 5.2 * math.cos(i * .42) * .75 - 1.0, 7.1), -i * .42)
-    fl = blank("cfl"); n = N(fl); o, g = n.new("OutputMaterial"), n.new("BsdfGlossy"); g.inputs[0].default_value = (.10, .16, .19, 1); g.inputs["Roughness"].default_value = .12; n.link(g.outputs[0], o.inputs[0]); n.paint(BLACK)
-    mesh("floor", [(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0)], [(0, 1, 2, 3)], fl)
-    ln = light("cln", "#1FC8E8", 1.2, BLACK)
-    for i in range(-10, 11): box((i * .7, 0, .003), (.008, 16, .004), ln); box((0, i * .7, .003), (16, .008, .004), ln)
-    for r, w in ((1.7, .02), (1.95, .008)): tube("ring", [(r * math.cos(math.tau * i / 24), r * math.sin(math.tau * i / 24), .01) for i in range(24)], [1] * 24, light("crg", "#57E9FF", 6, BLACK), w, True, 2)
-    return dict(world=("#00060A", .2))
+    m = blank("hud"); n = N(m); o, e = n.new("OutputMaterial"), n.new("Emission"); n.link(n.tex("art/hud.jpg", n.new("TexCoord").outputs["UV"]), e.inputs[0]); e.inputs[1].default_value = .8; n.link(e.outputs[0], o.inputs[0]); n.paint(BLACK)
+    for i in range(-2, 3):
+        for q, zz in ((0, 2.5), (.1, 7.1)): plane("hud", 4.55, 4.55, m, (4.4 * math.sin(i * .42 + q) * 1.9, 8.2 - 5.2 * math.cos(i * .42) * .75, zz), -i * .42)
+    fl = blank("cfl"); n = N(fl); o, g = n.new("OutputMaterial"), n.new("BsdfGlossy"); g.inputs[0].default_value = (.16, .24, .28, 1); g.inputs["Roughness"].default_value = .09; n.link(g.outputs[0], o.inputs[0]); n.paint(BLACK); mesh("floor", *FLOOR, fl)
+    for r, w, k in ((1.62, .014, 2.4), (1.80, .006, 1.4), (2.9, .005, .8)): tube("ring", [(r * math.cos(math.tau * i / 24), r * math.sin(math.tau * i / 24), .01) for i in range(24)], [1] * 24, light("crg", "#57E9FF", k, BLACK), w, True, 2)
+    ln = light("cln", "#1FA8C8", .7, BLACK)
+    for i in range(48): a = math.tau * i / 48; b = box((0, 0, 0), (.006, .10 if i % 4 else .22, .004), ln); b.location, b.rotation_euler = (2.2 * math.sin(a), -2.2 * math.cos(a), .003), (0, 0, a)
+    return dict(world=("#00060A", .1))
+
+
+def bricks(name, k=.40, w=.46, h=.20):   # a wall drawn with a few loose lines
+    m = blank(name); n = N(m); o, d = n.new("OutputMaterial"), n.new("BsdfDiffuse"); d.inputs[0].default_value = (.8, .8, .8, 1); n.link(d.outputs[0], o.inputs[0]); x = n.xyz()
+    b = n.new("TexBrick"); n.link(n.vec(x[0], x[2]), b.inputs["Vector"]); b.inputs["Scale"].default_value, b.inputs["Mortar Size"].default_value, b.inputs["Mortar Smooth"].default_value, b.inputs["Brick Width"].default_value, b.inputs["Row Height"].default_value = 1, .010, 0, w, h
+    q = n.new("TexNoise"); q.inputs["Scale"].default_value = 1.15; n.link(n.vec(x[0], x[2], 3.1), q.inputs["Vector"]); n.paint(n.mixc(n.math("MULTIPLY", b.outputs["Fac"], n.math("GREATER_THAN", q.outputs[0], .5 + (.5 - k) * .5)), BLACK, SHINE)); return m
+
+
+def drawn(name, tone):   # paper that shines by drawing: tone(n, x, z) -> 0 black .. 1 white, dots in between
+    m = blank(name); n = N(m); o, d = n.new("OutputMaterial"), n.new("BsdfDiffuse"); d.inputs[0].default_value = (.8, .8, .8, 1); n.link(d.outputs[0], o.inputs[0]); x = n.xyz(); n.paint(PAPER); n.tone(n.math("MAXIMUM", .02, tone(n, *x))); return m
 
 
 def set_ink():
-    w, bl, win = ink("wall", BLACK), ink("bld", BLACK), ink("win", SHINE); m = ink("paperwall", PAPER)
-    mesh("floor", [(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0)], [(0, 1, 2, 3)], ink("wet", BLACK))
-    grid("wall", lambda u, v: V((-14 + 28 * u, 4.4, 16 * v)), 2, 2, m)
-    for x, wd, h in ((3.3, 2.4, 9.5), (5.6, 2.6, 12), (-5.2, 2.2, 11)):
-        box((x, 3.6, h / 2), (wd, .8, h), bl)
-        for i in range(int(wd / .5)):
-            for j in range(int(h / .75)):
-                if random.random() < .42: box((x - wd / 2 + .3 + i * .5, 3.18, .7 + j * .75), (.2, .03, .34), win)
-        for j in range(3): box((x - .3, 2.95, 2.4 + j * 2.2), (wd * .8, .5, .05), win); box((x - .3 - wd * .4, 2.7, 2.75 + j * 2.2), (.03, .03, .7), win); box((x + .3, 2.7, 3.0 + j * 2.2), (wd * .7, .03, .03), win)
-    tube("post", [(-1.9, 2.2, 0), (-1.9, 2.2, 4.8), (-1.5, 2.1, 5.3), (-1.0, 2.0, 5.2)], (1, 1, 1, 1), bl, .05); ell("lamp", (-.95, 2.0, 5.12), (.30, .30, .12), win, seg=24)
-    spot((-1.0, 1.4, 5.2), (-1.3, 4.4, 1.6), 3800, "#FFFFFF", 74, .02, .35)
-    area((-4.2, -5, 4.6), (0, 0, 1.9), 900, "#FFFFFF", .5, only=only)
+    bl, wall, win = ink("bld", BLACK), bricks("brick"), ink("win", SHINE); mesh("floor", *FLOOR, ink("wet", BLACK)); LX, LY = -1.35, 2.2
+    grid("sky", lambda u, v: V((-16 + 32 * u, 8.5, 20 * v)), 2, 2, bl)
+    for x, y, wd, h in ((2.7, 3.6, 2.5, 9.5), (5.4, 3.2, 2.6, 13), (-4.3, 4.2, 2.6, 11.5), (.1, 6.8, 2.2, 7.6)):
+        yf = y - .4; box((x, y, h / 2), (wd, .8, h), wall)
+        for i in range(int(wd / .56)):
+            for j in range(int(h / .80)):
+                X, Z = x - wd / 2 + .36 + i * .56, .8 + j * .80
+                if random.random() < .30: box((X, yf - .02, Z), (.24, .03, .40), win); box((X, yf - .04, Z), (.03, .03, .40), bl); box((X, yf - .04, Z), (.24, .03, .03), bl)
+                elif random.random() < .5: box((X, yf - .02, Z), (.24, .03, .40), bl); box((X, yf - .03, Z - .22), (.32, .06, .03), win)
+        if y < 4:
+            for j in range(4):   # fire escape
+                zz = 2.2 + j * 1.9; box((x - .2, yf - .3, zz), (wd * .84, .6, .05), win)
+                for i in range(9): box((x - .2 - wd * .42 + wd * .84 * i / 8, yf - .58, zz + .25), (.018, .018, .5), win)
+                box((x - .2, yf - .58, zz + .5), (wd * .84, .03, .03), win); r = box((0, 0, 0), (.05, .05, 2.1), win); r.location, r.rotation_euler = (x - .2, yf - .35, zz + .95), (0, .75 * (-1) ** j, 0)
+    if SHOT == "ispot": return dict(world=("#000000", 0))
+    half = lambda n, z: n.math("ADD", .15, n.math("MULTIPLY", n.math("SUBTRACT", 5.0, z), .30))
+    cn = drawn("cone", lambda n, x, y, z: n.math("MULTIPLY", n.math("SUBTRACT", 1, n.math("DIVIDE", n.math("ABSOLUTE", n.math("SUBTRACT", x, LX)), half(n, z))), 3.4))
+    mesh("cone", [(LX - .15, LY + .3, 5), (LX + .15, LY + .3, 5), (LX + 1.65, LY + .3, 0), (LX - 1.65, LY + .3, 0)], [(3, 2, 1, 0)], cn, False)
+    pl = drawn("pool", lambda n, x, y, z: n.math("MULTIPLY", n.math("SUBTRACT", 1, n.math("POWER", n.math("ADD", n.math("POWER", n.math("DIVIDE", n.math("SUBTRACT", x, LX + .5), 2.5), 2), n.math("POWER", n.math("DIVIDE", n.math("SUBTRACT", y, .9), 1.9), 2)), .5)), 2.4))
+    mesh("pool", [(LX + .5 + 2.5 * math.cos(math.tau * i / 48), .9 + 1.9 * math.sin(math.tau * i / 48), .004) for i in range(48)], [tuple(range(48))], pl, False)
+    tube("post", [(LX - .75, LY, 0), (LX - .75, LY, 4.7), (LX - .45, LY, 5.25), (LX, LY, 5.2)], (1, 1, 1, 1), bl, .055); ell("lamp", (LX, LY, 5.08), (.36, .36, .15), bl, seg=24); ell("bulb", (LX, LY, 4.98), (.24, .24, .08), win, seg=24)
+    area((-5.2, -1.9, 4.4), (0, 0, 1.9), 900, "#FFFFFF", .35, only=only)
     return dict(world=("#000000", 0))
 
 
+def neonline(name, pts, r, m, cyclic=False):   # drawn on by bevel_factor_end
+    cu = bpy.data.curves.new(name, "CURVE"); cu.dimensions, cu.bevel_depth, cu.bevel_resolution, cu.use_fill_caps = "3D", r, 4, True
+    sp = cu.splines.new("POLY"); sp.points.add(len(pts) - 1); sp.use_cyclic_u = cyclic
+    for q, c in zip(sp.points, pts): q.co = (*c, 1)
+    o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); cu.materials.append(m); return o
+
+
+def set_home():
+    mesh("floor", *FLOOR, mat("hfl", "#03130D", .10, coat=.6, bump=(8, .03))); grid("wall", lambda u, v: V((-14 + 28 * u, 4.4, 16 * v)), 2, 2, mat("hwall", "#0B4A35", .8, bump=(2.2, .6)))
+    area((-3.1, -4.2, 5.0), (0, -.2, 2.0), 430, "#FFF1DC", .9, only=only); area((3.4, -4, 1.4), (0, 0, 1.6), 36, "#59FFC0", 3, only=only)
+    area((-3.3, 2.2, 3.0), (0, 0, 2), 700, "#2BFFA5", .9, only=only); area((3.2, 2.0, 3.4), (0, 0, 2), 1200, "#FFA33C", 1.0, only=only)
+    spot((-.2, -2.6, 7.5), (0, 4.4, 3.2), 3000, "#3DFFB4", 50, .5, 1); spot((0, -1, 7), (0, -1, 0), 420, "#FFE0B0", 40, .4, 1); motes(56, (-2.4, -6, .3), (2.4, 3, 7), "#B8FFE0", 4)
+    return dict(world=("#02100B", .2))
+
+
 S = SHOTS[SHOT]
-cfg = {"noir": set_noir, "vault": set_vault, "gold": set_gold, "cyber": set_cyber, "ink": set_ink}[WORLD]() if S.get("set", 1) else dict(world=("#000000", 0))
+cfg = {"noir": set_noir, "vault": set_vault, "gold": set_gold, "cyber": set_cyber, "ink": set_ink, "home": set_home}[WORLD]() if S.get("set", 1) else dict(world=("#000000", 0))
 sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True
 bg = sc.world.node_tree.nodes["Background"]; bg.inputs[0].default_value, bg.inputs[1].default_value = (*lin(cfg["world"][0]), 1), cfg["world"][1]
 
 
-if WORLD in ("noir", "vault", "gold"): area((-1.5, -9, 5.5), (0, 0, 2), 900, {"noir": "#FFF4EA", "vault": "#E9F1FF", "gold": "#FFE9BE"}[WORLD], 4.5, only=TX)
+if PHOTO: area((-1.5, -9, 5.5), (0, 0, 2), 800, {"noir": "#FFF4EA", "vault": "#E9F1FF"}.get(WORLD, "#FFE9BE"), 4.5, only=TX)
 
 
 def text_mat(kind=None):   # letters wear the world's cloth too
     k = kind or WORLD
-    return {"noir": lambda: mat("tx", "#F3E9E2", .28, metal=.25, coat=.6), "vault": lambda: mat("tx", "#C6CCD6", .24, metal=1), "gold": lambda: mat("tx", "#F0B243", .2, metal=1),
-            "cyber": lambda: emi("tx", "#5CE8FF", 1.5, PAPER, base=.35, fres=1.2), "ink": lambda: ink("tx", SHINE)}[k]()
+    if k == "ink":   # white face, mint sides
+        m = ink("tx", SHINE); n = N(m); x = n.new("SeparateXYZ"); n.link(n.new("NewGeometry").outputs["Normal"], x.inputs[0]); old = next(a for a in m.node_tree.nodes if a.type == "OUTPUT_AOV"); m.node_tree.nodes.remove(old)
+        n.paint(n.mixc(n.math("GREATER_THAN", n.math("ABSOLUTE", x.outputs[1]), .75), MINT, SHINE)); return m
+    return {"noir": lambda: mat("tx", "#F3E9E2", .28, metal=.25, coat=.6), "vault": lambda: mat("tx", "#C6CCD6", .24, metal=1), "gold": lambda: mat("tx", "#F6CB70", .2, metal=1), "home": lambda: mat("tx", "#F6CB70", .2, metal=1),
+            "cyber": lambda: emi("tx", "#5CE8FF", 1.1, PAPER, base=.30, fres=1.0)}[k]()
 
 
 # ---------------------------------------------------------------- acting
@@ -349,46 +435,66 @@ import stage   # per-shot staging: camera(f), pose(f, p), props, tick(f)
 ctx = stage.build(SHOT, sys.modules[__name__])
 for f in near:
     p = rest(f); ctx["pose"](f, p); z.pose(f, p)
-    for q in leds: key(q, f, scale=(1, 1, max(.001, ctx["led"](f))))
+    for q in leds: v = ctx["led"](f); key(q, f, scale=(1, 1, v) if v > .02 else (0, 0, 0))
     if wheel: key(wheel, f, rotation_euler=(0, f * .012, 0))
     ctx["tick"](f)
 for ac in bpy.data.actions:
     for fc in ac.fcurves:
         for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
 
+
+def masks():   # who is who, for the edit: red = actor (letters .5), green = his shades, blue = depth
+    cp = {}
+    for o in z.shades.children_recursive:   # the shades get their own copies
+        for s in o.material_slots:
+            if s.material: cp.setdefault(s.material, s.material.copy()); s.material = cp[s.material]
+    body = {s.material for o in z.root.children_recursive for s in o.material_slots if s.material}; txt = {s.material for o in TX.objects for s in o.material_slots if s.material}
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.name.startswith("beam"): continue
+        named = next((v for k, v in (("chrome", .2), ("holo", .5), ("bd", .5), ("cream", 0), ("km", .3), ("kh", .4), ("pn", .3), ("film", .3)) if m.name.startswith(k)), None)
+        a = 1 if m in body else named if named is not None else .5 if m in txt else 0; n = N(m); n.aov("aux", n.vec(a, 1 if m in set(cp.values()) else 0, n.math("DIVIDE", n.new("CameraData").outputs["View Z Depth"], 24)))
+masks()
+
 # ---------------------------------------------------------------- lens and render
 cd = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cd); sc.collection.objects.link(cam); sc.camera = cam
-cd.sensor_fit, cd.sensor_width, cd.dof.use_dof, cd.clip_start = "HORIZONTAL", 20.25, not (INK or CYB), .02; cam.rotation_mode = "QUATERNION"
+cd.sensor_fit, cd.sensor_width, cd.dof.use_dof, cd.clip_start = "HORIZONTAL", 20.25, PHOTO, .02; cam.rotation_mode = "QUATERNION"
 r = sc.render; r.engine = "CYCLES"; cy = sc.cycles
 cy.device, cy.samples, cy.use_adaptive_sampling, cy.seed = "CPU", int(opt("--samples", "20")), False, 11
-cy.use_denoising, cy.denoiser, cy.denoising_input_passes, cy.denoising_prefilter = not (INK or CYB), "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", "ACCURATE"
-cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transparent_max_bounces = (2, 0, 2, 6) if INK or CYB else (6, 2, 3, 8)
+cy.use_denoising, cy.denoiser, cy.denoising_input_passes, cy.denoising_prefilter = PHOTO, "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", "ACCURATE"
+cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transparent_max_bounces = (6, 2, 3, 8) if PHOTO else (2, 0, 2, 6)
 cy.sample_clamp_indirect, cy.caustics_reflective, cy.caustics_refractive, cy.blur_glossy = 4, False, False, 1.0
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, int(opt("--pct", "100"))
 r.use_motion_blur, r.motion_blur_shutter, r.use_persistent_data = not INK, .36, True
-vs = sc.view_settings; vs.view_transform, vs.look, vs.exposure = "AgX", "AgX - Medium High Contrast", {"noir": .35, "vault": .55, "gold": .35}.get(WORLD, 0)
+vs = sc.view_settings; vs.view_transform, vs.look, vs.exposure = "AgX", "AgX - High Contrast", {"noir": .25, "vault": .55, "gold": .35, "home": .35}.get(WORLD, 0)
 if CYB: vs.view_transform, vs.look = "Standard", "None"
 r.image_settings.file_format = "PNG"; sc.use_nodes = True; ct = sc.node_tree; ct.nodes.clear()
-vl = sc.view_layers[0]; L = ct.links.new
-if INK or CYB: a = vl.aovs.add(); a.name, a.type = "paint", "COLOR"; vl.use_pass_normal = True; vl.use_pass_diffuse_direct = True
+vl = sc.view_layers[0]; L = ct.links.new; a = vl.aovs.add(); a.name, a.type = "aux", "COLOR"
+if not PHOTO:
+    a = vl.aovs.add(); a.name, a.type = "paint", "COLOR"; a = vl.aovs.add(); a.name, a.type = "tone", "VALUE"; vl.use_pass_normal = True; vl.use_pass_diffuse_direct = True
 rl, co = ct.nodes.new("CompositorNodeRLayers"), ct.nodes.new("CompositorNodeComposite")
-if INK or CYB:
-    L(rl.outputs["Image"], co.inputs[0]); fo = ct.nodes.new("CompositorNodeOutputFile"); fo.base_path = OUT; fo.format.file_format = "PNG"
-    fo.format.color_management = "OVERRIDE"; fo.format.view_settings.view_transform = "Raw"; fo.format.display_settings.display_device = "sRGB"
-    fo.file_slots.clear()
+fo = ct.nodes.new("CompositorNodeOutputFile"); fo.base_path = OUT; fo.format.file_format = "PNG"; fo.format.color_management = "OVERRIDE"; fo.format.view_settings.view_transform = "Raw"; fo.format.display_settings.display_device = "sRGB"; fo.file_slots.clear(); outs = [("aux", rl.outputs["aux"])]
+if not PHOTO:
+    L(rl.outputs["Image"], co.inputs[0])
     nm = ct.nodes.new("CompositorNodeMixRGB"); nm.blend_type = "MULTIPLY"; nm.inputs[2].default_value = (.5, .5, .5, 1); na = ct.nodes.new("CompositorNodeMixRGB"); na.blend_type = "ADD"; na.inputs[2].default_value = (.5, .5, .5, 1)
-    L(rl.outputs["Normal"], nm.inputs[1]); L(nm.outputs[0], na.inputs[1])
-    for nme, src in (("paint", rl.outputs["paint"]), ("lit", rl.outputs["DiffDir"]), ("nrm", na.outputs[0])): fo.file_slots.new(f"{SHOT}_{WORLD}_####_{nme}"); L(src, fo.inputs[-1])
+    L(rl.outputs["Normal"], nm.inputs[1]); L(nm.outputs[0], na.inputs[1]); sp, cc = ct.nodes.new("CompositorNodeSeparateColor"), ct.nodes.new("CompositorNodeCombineColor"); L(rl.outputs["DiffDir"], sp.inputs[0]); L(sp.outputs[0], cc.inputs[0]); L(rl.outputs["tone"], cc.inputs[1])
+    outs += [("paint", rl.outputs["paint"]), ("lit", cc.outputs[0]), ("nrm", na.outputs[0])]
 else:
-    fog, hs = ct.nodes.new("CompositorNodeGlare"), ct.nodes.new("CompositorNodeHueSat"); hs.inputs["Saturation"].default_value = 1.12
-    fog.glare_type, fog.quality, fog.threshold, fog.size, fog.mix = "FOG_GLOW", "HIGH", 1.1, 8 if r.resolution_percentage > 70 else 7, -.78
+    fog, hs = ct.nodes.new("CompositorNodeGlare"), ct.nodes.new("CompositorNodeHueSat"); hs.inputs["Saturation"].default_value = 1.15
+    fog.glare_type, fog.quality, fog.threshold, fog.size, fog.mix = "FOG_GLOW", "HIGH", 1.1, 8 if r.resolution_percentage > 70 else 7, -.72
     L(rl.outputs["Image"], fog.inputs[0]); L(fog.outputs[0], hs.inputs["Image"]); L(hs.outputs[0], co.inputs[0])
-os.makedirs(OUT, exist_ok=True); sc.frame_start, sc.frame_end = 1, 900
+for nme, src in outs: fo.file_slots.new(f"{SHOT}_{WORLD}_####_{nme}"); L(src, fo.inputs[-1])
+os.makedirs(OUT, exist_ok=True); sc.frame_start, sc.frame_end = 1, END
+from bpy_extras.object_utils import world_to_camera_view as w2c
 for f in frames:
     cam.animation_data_clear()
     for g in (f - 1, f, f + 1):
         loc, aim, lens, stop, foc, roll = ctx["cam"](min(max(g, F0), F1))
         key(cam, g, location=V(loc), rotation_quaternion=(V(aim) - V(loc)).to_track_quat("-Z", "Y") @ Euler((0, 0, roll)).to_quaternion())
-    cd.lens, cd.dof.aperture_fstop, cd.dof.focus_distance = lens, stop, (V(foc) - V(loc)).length
-    sc.frame_set(f); r.filepath = f"{OUT}/{SHOT}_{WORLD}_{f:04d}_rgb.png"; bpy.ops.render.render(write_still=True)
+        if g == f: hold = lens, stop, (V(foc) - V(loc)).length
+    cd.lens, cd.dof.aperture_fstop, cd.dof.focus_distance = hold
+    if SHOT == "split": lo, hi = slice_of(WORLD, f); r.use_border, r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = True, lo, hi, 0, 1
+    sc.frame_set(f); bpy.context.view_layer.update(); name = f"{OUT}/{SHOT}_{WORLD}_{f:04d}"
+    pts = {"l": z.shades.matrix_world @ V((-.40, -.98, 0)), "r": z.shades.matrix_world @ V((.40, -.98, 0)), "feet": z.root.matrix_world @ V((0, -.35, 0)), "top": z.head.matrix_world @ V((0, 0, 1.5)), **{k: V(v) for k, v in ctx.get("mark", lambda f: {})(f).items()}}
+    json.dump({k: [round(v.x, 5), round(1 - v.y, 5)] for k, v in ((k, w2c(sc, cam, p)) for k, p in pts.items())}, open(name + ".json", "w"))
+    r.filepath = name + "_rgb.png"; bpy.ops.render.render(write_still=True)
 print("SHADES_DONE", SHOT, WORLD, len(frames))
