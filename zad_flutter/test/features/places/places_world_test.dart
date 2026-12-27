@@ -82,6 +82,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('أماكني'), findsWidgets);
     expect(find.text('مفيش أماكن · تنبيهات الشارع مقفولة'), findsOneWidget);
+    expect(find.text('اتعلّمت من خروجاتك'), findsNothing);
     expect(find.text('مفيش خروجات متسجّلة'), findsOneWidget);
     expect(find.textContaining('فكّريني لما أروح'), findsOneWidget);
     expect(find.byTooltip('تذكير بمكان'), findsOneWidget);

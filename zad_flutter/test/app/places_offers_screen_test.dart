@@ -32,6 +32,7 @@ import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
+import 'package:zad/shared/worlds/world_scene.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 import '../support/fonts.dart';
@@ -278,6 +279,12 @@ void main() {
     await _settle(tester);
     expect(find.text('حدّد مكاني'), findsOneWidget);
     expect(find.text('نشوف إيه حواليك؟'), findsOneWidget);
+    expect(find.textContaining('مفيش حاجة قريبة'), findsNothing);
+    expect(find.byType(WorldSceneCanvas), findsNothing);
+    final bar = tester.widget<TabBar>(find.byType(TabBar));
+    final indicator = bar.indicator! as UnderlineTabIndicator;
+    expect(indicator.borderSide.width, 3);
+    expect(bar.dividerHeight, 0);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
