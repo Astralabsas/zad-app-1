@@ -458,6 +458,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/view_rpcs_scaffold.sql supabase/sql/tests/visibility_matrix_scaffold.sql supabase/sql/tests/user_budget_split_scaffold.sql supabase/sql/tests/budget_reads_scaffold.sql supabase/migrations/20261001130000_family_shares_by_consent.sql supabase/migrations/20261127140000_view_rpcs.sql supabase/migrations/20261127150000_view_family_meds.sql supabase/migrations/20261128190000_visibility_matrix.sql supabase/migrations/20261128260000_user_budget_split.sql supabase/migrations/20260919180000_budget_period_salary_cycle.sql supabase/migrations/20260919232941_one_cycle_definition.sql supabase/migrations/20261101170000_budget_early_cycle_threat.sql supabase/migrations/20261129070000_budget_reads_from_user_budget.sql supabase/sql/tests/early_payday_scaffold.sql supabase/migrations/20261233090000_early_payday_and_patience.sql supabase/sql/tests/early_payday_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/view_rpcs_scaffold.sql supabase/sql/tests/visibility_matrix_scaffold.sql supabase/sql/tests/user_budget_split_scaffold.sql supabase/sql/tests/budget_reads_scaffold.sql supabase/migrations/20261001130000_family_shares_by_consent.sql supabase/migrations/20261127140000_view_rpcs.sql supabase/migrations/20261127150000_view_family_meds.sql supabase/migrations/20261128190000_visibility_matrix.sql supabase/migrations/20261128260000_user_budget_split.sql supabase/migrations/20260919180000_budget_period_salary_cycle.sql supabase/migrations/20260919232941_one_cycle_definition.sql supabase/migrations/20261101170000_budget_early_cycle_threat.sql supabase/migrations/20261129070000_budget_reads_from_user_budget.sql supabase/sql/tests/early_payday_scaffold.sql supabase/migrations/20261233090000_early_payday_and_patience.sql supabase/migrations/20261233180000_share_rest_times.sql supabase/sql/tests/share_rest_times_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/plan_welcome_scaffold.sql supabase/migrations/20261233100000_plan_welcome.sql supabase/sql/tests/plan_welcome_test.sql
+          supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261234110000_data_api_current_server_key.sql supabase/sql/tests/data_api_key_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/memory_scaffold.sql supabase/migrations/20260824171000_fix_stale_memory_embeddings.sql supabase/migrations/20261003100000_memory_entities_and_time.sql supabase/migrations/20261113150000_vector_to_extensions.sql supabase/sql/tests/vector_schema_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/memory_scaffold.sql supabase/migrations/20261003100000_memory_entities_and_time.sql supabase/migrations/20261113050000_memory_heals.sql supabase/sql/tests/memory_heals_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/memory_scaffold.sql supabase/migrations/20261003100000_memory_entities_and_time.sql supabase/sql/tests/memory_time_entities_test.sql
@@ -752,9 +753,10 @@ jobs:
           supabase secrets list --project-ref "$PROJECT_REF" \
             | awk -F'|' 'NR>2 { gsub(/^[ \t]+|[ \t]+$/, "", $1); if ($1 != "") print "- " $1 }' \
             | tee -a "$GITHUB_STEP_SUMMARY"
-          SERVICE_KEY=$(supabase projects api-keys --project-ref "$PROJECT_REF" -o json \
-            | jq -r '[.[] | select(.name == "service_role")][0].api_key // empty')
-          if [ -z "$SERVICE_KEY" ]; then echo "no service_role key from CLI"; exit 0; fi
+          SERVICE_KEY=$(curl -fsS --max-time 30 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$PROJECT_REF/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.type == "secret" and .name == "default")][0].api_key // empty')
+          if [ -z "$SERVICE_KEY" ]; then echo "no server key from the API"; exit 0; fi
           echo "::add-mask::$SERVICE_KEY"
           sleep 20
           curl -sS --max-time 240 -X POST "https://$PROJECT_REF.supabase.co/functions/v1/zad-core-intelligence" \
@@ -772,9 +774,10 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          SERVICE_KEY=$(supabase projects api-keys --project-ref "$PROJECT_REF" -o json \
-            | jq -r '[.[] | select(.name == "service_role")][0].api_key // empty')
-          if [ -z "$SERVICE_KEY" ]; then echo "no service_role key from CLI"; exit 0; fi
+          SERVICE_KEY=$(curl -fsS --max-time 30 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$PROJECT_REF/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.type == "secret" and .name == "default")][0].api_key // empty')
+          if [ -z "$SERVICE_KEY" ]; then echo "no server key from the API"; exit 0; fi
           echo "::add-mask::$SERVICE_KEY"
           curl -sS --max-time 240 -X POST "https://$PROJECT_REF.supabase.co/functions/v1/zad-core-intelligence" \
             -H "Authorization: Bearer $SERVICE_KEY" -H "Content-Type: application/json" \
