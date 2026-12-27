@@ -59,7 +59,7 @@ for n, (start, stop, words, starts) in enumerate(lines):
         pop = r"{\fad(60,0)\fscx72\fscy72\t(0,110,\fscx107\fscy107)\t(110,190,\fscx100\fscy100)}" if k == 0 else ""
         out.append(f"Dialogue: 0,{ts(a)},{ts(b)},Cap,,0,0,0,,{{\\blur3}}{pop}{text}")
 # last beat: the name lands with the shades
-pop = r"{\blur3\fs250\fad(50,0)\fscx60\fscy60\t(0,130,\fscx110\fscy110)\t(130,230,\fscx100\fscy100)}"
+pop = r"{\blur3\an2\pos(540,1700)\fs400\bord7\fad(50,0)\fscx60\fscy60\t(0,130,\fscx110\fscy110)\t(130,230,\fscx100\fscy100)}"
 out.append(f"Dialogue: 0,{ts(sound.T(sound.DROP) + 0.35)},{ts(sound.END / sound.FPS)},Cap,,0,0,0,,{pop}{GOLD}زاد")
 open(sys.argv[2], "w", encoding="utf-8").write(head + "\n".join(out) + "\n")
 print(sound.END)
