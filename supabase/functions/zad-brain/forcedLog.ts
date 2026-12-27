@@ -9,6 +9,7 @@
 // صرف/قبض أو الرد نفسه بيعرض التسجيل. لو آه ⇒ محاولة واحدة بأداة log_transaction بس وإجبار النداء.
 
 import { SILENT_WRITE_TOOLS } from "./receipts.ts";
+import { asksWallet, walletNamed } from "./saidToKeep.ts";
 
 const normalize = (text: string) =>
   text.replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
@@ -71,7 +72,9 @@ export function bareMoneyLog(message: string): boolean {
 export function wantsForcedLog(message: string, reply: string): boolean {
   const m = normalize(message ?? "");
   if (!m || m.length > 160 || !AMOUNT.test(m) || QUESTION.test(m) || NOT_A_LOG.test(m) || REFUSAL_SHAPE.test(m) || FUTURE_INTENT.test(m)) return false;
-  return MONEY_VERB.test(m) || bareMoneyLog(message) || (!NOT_YET.test(m) && REPLY_OFFERS_LOG.test(normalize(reply ?? "")));
+  // «…صلحها ودفعت ١٢٠٠ كاش»: الفعل بالواو. ولو العميل سمّى المحفظة، «كاش ولا كارت؟» سؤال اتجاوب.
+  return MONEY_VERB.test(m.replace(/(^|\s)و(?=(صرفت|دفعت|سددت|اشتريت|جبت|قبضت)(\s|$))/g, "$1")) ||
+    (walletNamed(message) !== null && asksWallet(reply ?? "")) || bareMoneyLog(message) || (!NOT_YET.test(m) && REPLY_OFFERS_LOG.test(normalize(reply ?? "")));
 }
 
 /**

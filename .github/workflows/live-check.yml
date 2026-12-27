@@ -9,7 +9,12 @@ on:
     branches: [main]
   schedule:
     - cron: "40 5 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      remove_qa_accounts:
+        description: Queue the lost family-exam accounts for the daily purge (off = count them only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,6 +33,7 @@ jobs:
       - name: Use the live server like the app
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          QA_APPLY: ${{ inputs.remove_qa_accounts && 'yes' || 'no' }}
         run: |
           REF=$(grep -oP '(?<=^id = ")[^"]+' supabase/config.toml)
           # The same keys the app and the servers use; `reveal` because the CLI hides the server key.
@@ -38,3 +44,7 @@ jobs:
           for k in "$SMOKE_SERVICE_KEY" "$SMOKE_RETIRED_KEY"; do [ -n "$k" ] && echo "::add-mask::$k"; done
           export SMOKE_ANON_KEY SMOKE_SERVICE_KEY SMOKE_RETIRED_KEY SMOKE_CONFIRM=yes SMOKE_SUPABASE_URL="https://$REF.supabase.co"
           deno run --allow-net --allow-env supabase/scripts/live_smoke.ts
+          # By hand only: the daily check must not list accounts, nor turn red for a reason customers never feel.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            deno run --allow-net --allow-env supabase/scripts/remove_qa_accounts.ts
+          fi

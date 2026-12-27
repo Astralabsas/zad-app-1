@@ -826,7 +826,7 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                 checked: prefs.isEnabledUnlessOff(AlertPrefs.voiceSpokenAlerts),
                 onChanged: (v) {
                   set(AlertPrefs.voiceSpokenAlerts, v: v);
-                  unawaited(ref.read(localRemindersProvider).syncDoseSpeech());
+                  unawaited(ref.read(localRemindersProvider).resyncAll());
                 },
               ),
               AlertSwitchItem(
@@ -835,7 +835,7 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                 checked: on(AlertPrefs.sayMedicineName),
                 onChanged: (v) {
                   set(AlertPrefs.sayMedicineName, v: v);
-                  unawaited(ref.read(localRemindersProvider).syncDoseSpeech());
+                  unawaited(ref.read(localRemindersProvider).resyncAll());
                 },
               ),
               AlertSwitchItem(
@@ -917,7 +917,9 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      _soundTitle ?? context.l10n.psSoundDefault,
+                      prefs.notificationSoundUri == null
+                          ? context.l10n.psSoundZad
+                          : _soundTitle ?? context.l10n.psSoundDefault,
                       style: TextStyle(
                         fontSize: 13,
                         color: scheme.onSurfaceVariant,
@@ -938,6 +940,15 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                     },
                     child: Text(context.l10n.commonChange),
                   ),
+                  if (prefs.notificationSoundUri != null)
+                    TextButton(
+                      onPressed: () async {
+                        prefs.setNotificationSoundUri(null);
+                        unawaited(ref.read(localRemindersProvider).resyncAll());
+                        await _readSoundTitle();
+                      },
+                      child: Text(context.l10n.psSoundUseZad),
+                    ),
                 ],
               ),
               const SizedBox(height: 12),

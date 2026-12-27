@@ -1754,3 +1754,12 @@ export function digestCodesMessage(codes: DigestCode[]): { text: string; rows: I
   if (!lines.length) return null;
   return { text: `أكواد خصم من صفحات تطبيقاتك (اكتبها زي ما هي — ممكن تكون خلصت):\n${lines.join("\n")}`, rows, count: lines.length };
 }
+
+/** Plan 3.2: the quiet line under a reply the backup model wrote; same words as the app's chatBackupReply. */
+export function backupNoteText(language: "ar" | "en" | "tr"): string {
+  return {
+    ar: "رد مختصر: زاد يرجع بكامل تركيزه قريب",
+    en: "Short reply: Zad will be back at full focus soon",
+    tr: "Kısa yanıt: Zad yakında tam gücüyle geri döner",
+  }[language];
+}

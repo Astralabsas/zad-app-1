@@ -1,5 +1,6 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
 import { isMinorAccount } from "../_shared/minor.ts";
+import { dropForeignShops } from "../_shared/storeCountry.ts";
 import { webPick } from "../_shared/webPick.ts";
 import { openLiveSupport } from "./supportHandoff.ts";
 import { ownPriceAnswer } from "./ownPurchasePrice.ts";
@@ -25,6 +26,7 @@ import { medicinePrice, medicinePriceReply, pricePayload } from "./medicinePrice
 import { emergencyCard, emergencyCountry } from "./emergency.ts";
 import { newPollMetadata } from "./familyPolls.ts";
 import { execFamilyRelay, supabaseRelayPort } from "./execFamilyRelay.ts";
+import { freeAskTracker, supabaseAgentAskPort } from "./execAgentAsk.ts";
 import { execSetFamilyRelation } from "./execKinship.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 
@@ -110,7 +112,11 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
         query: searched.query, query_en: searched.query_en, country: snap?.country ?? null,
       }, userId);
       if (!res || res.ok === false) return "مقدرتش أبحث دلوقتي — قول للعميل إن البحث مش متاح مؤقتاً، متختلقش إجابة.";
-      const hits = (res as { results?: Array<{ title: string; url: string; snippet: string }> }).results ?? [];
+      const found = (res as { results?: Array<{ title: string; url: string; snippet: string }> }).results ?? [];
+      const hits = dropForeignShops(found, snap?.country ?? null, `${ctx.said ?? ""} ${searched.query}`);
+      if (found.length > 0 && hits.length === 0) {
+        return "النتايج كلها لمحلات في بلد تاني. قول للعميل إنك مالقيتش لينك في بلده، وماتبعتش لينك بلد تاني.";
+      }
       // اللي اتسأل واللي رجع، لتقرير فحص القبول (مش للموديل): من غير ده «دوّر وغلط» و«ماعرفش يدوّر» شكلهم واحد.
       (ctx.searches ??= []).push({
         query: searched.query.slice(0, 120), query_en: searched.query_en?.slice(0, 120) ?? null,
@@ -322,7 +328,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
     case "relay_to_partner":
     case "ask_partner_pantry": {
       // E24.1b: توجيه لشريك العيلة وسؤال مخزونه (execFamilyRelay.ts) — القرار على السيرفر، والقناتين بنفس الأداة.
-      const reply = await execFamilyRelay(name, userId, input, supabaseRelayPort(sb));
+      const reply = await execFamilyRelay(name, userId, input, { ...supabaseRelayPort(sb), track: freeAskTracker(supabaseAgentAskPort(sb)) });
       if (reply?.startsWith("sent")) ctx.mutationCount++;
       return reply;
     }

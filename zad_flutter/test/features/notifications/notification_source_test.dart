@@ -15,6 +15,21 @@ void main() {
     expect(notificationSource('ميزانية', 'x', source: 'subs'), ZadWorld.subs);
   });
 
+  // Titles from agentTaskNotice (zad-brain/shared.ts) and pharmacyShortage.ts.
+  // The rules above did not know these titles, so a tap could open nothing.
+  for (final (title, world) in <(String, ZadWorld)>[
+    ('زاد بيفكّرك بفاتورة قربت', ZadWorld.subs),
+    ('زاد بيفكّرك بضمان قرب ينتهي', ZadWorld.maint),
+    ('زاد بيفكّرك بالعربية', ZadWorld.maint),
+    ('زاد بيتابع معاك الدوا', ZadWorld.ph),
+    ('دواك في السفر', ZadWorld.ph),
+    ('زاد بيتوقّع مصروف الأسبوع', ZadWorld.budget),
+  ]) {
+    test('«$title» opens its own page', () {
+      expect(notificationSource(title, 'خد بالك من ميزانية الشهر'), world);
+    });
+  }
+
   test('the row carries source through json', () {
     final n = AppNotification.fromJson(const <String, dynamic>{
       'id': '1',

@@ -26,7 +26,7 @@ export const ANY_TOOL = "*";
 // كل محوّل بيترجم الشكل ده لصيغته في كل نداء، فتبديل المزوّد
 // وسط محادثة يبقى ممكن.
 // ------------------------------------------------------------
-import { isBrokenReply } from "./brokenReply.ts";
+import { isBrokenReply, wholeSentences } from "./brokenReply.ts";
 import { mentionsGlucose } from "../_shared/or/glucoseGuard.ts";
 import { evalKeyOrder, internalKeyOrder, keyOrder, type Lane, paidReservedCount, reservedCount } from "./keyLanes.ts";
 import { DeadKeys, RATE_LIMIT_DEFAULT_MS } from "../_shared/deadKeys.ts";
@@ -102,8 +102,8 @@ export function keySlotLabel(keyIndex: number, poolSize: number, evalIndex: numb
 }
 const PAID_TIER = paidGeminiKeys((n) => Deno.env.get(n)).length > 0;
 // Emergency paid Gemini keys: tried STRICTLY LAST (after free Gemini keys + Groq keys),
-// gated by budgetGuard (`google_llm_emergency`, $1.00 cap / $9.00 global cap + Rewarded Ad gate
-// with Family Care exemption, fail-closed).
+// gated by budgetGuard (`google_llm_emergency`, $4.00 a month / $38.50 global cap, shared out by
+// CHAT_SHARE in budgetGuard.ts, fail-closed).
 const EMERGENCY_PAID_KEYS: string[] = emergencyPaidGeminiKeys((n) => Deno.env.get(n));
 
 /** Whether the nightly eval has its own key; without one it does not run. */
@@ -296,6 +296,20 @@ function healthTurn(history: Turn[]): boolean {
   return history.some((t) => (t.role === "user" || t.role === "assistant") && mentionsGlucose(t.text ?? ""));
 }
 
+/**
+ * الكلام من غير سطور السكر والأنسولين: ده اللي Groq مسموحله يشوفه (بند ٥٠). null = الرسالة نفسها صحية. من غيره رسالة
+ * واحدة عن الأنسولين كانت بترجّع خطأ على كل اللي بعدها («مين يستنى الفني؟») طول ما هي في الهيستوري (٢٦/١٢).
+ */
+function withoutHealthText(history: Turn[]): Turn[] | null {
+  const said = history.findLast((t) => t.role === "user");
+  if (!said || mentionsGlucose(said.text)) return null;
+  return history.flatMap((t): Turn[] => {
+    if (t.role === "tool" || !mentionsGlucose(t.text ?? "")) return [t];
+    // نتيجة الأداة اللي بعده محتاجة النداء يفضل.
+    return t.role === "assistant" && t.toolCalls?.length ? [{ ...t, text: undefined }] : [];
+  });
+}
+
 type LedgerCtx = { sb: RpcClient; userId: string };
 let ledgerStore: { run<T>(c: LedgerCtx, fn: () => T): T; getStore(): LedgerCtx | undefined } | null = null;
 try {
@@ -370,7 +384,9 @@ async function callModelRaw(opts: {
   // that has a request deadline, so it is not retried, it is stepped past immediately.
   // بند ٥٠: كلام عن السكر أو الأنسولين = بيانات صحية: مفتاح جيميناي المدفوع بس، لا مجاني ولا Groq.
   const health = healthTurn(opts.history);
-  if (health && !PAID_TIER && EMERGENCY_PAID_KEYS.length === 0) {
+  const groqHistory = GROQ_KEY_POOL.length === 0 ? null : health ? withoutHealthText(opts.history) : opts.history;
+  const groqAllowed = groqHistory !== null;
+  if (health && !groqAllowed && !PAID_TIER && EMERGENCY_PAID_KEYS.length === 0) {
     throw new RetryableError("health text: no paid key");
   }
   const chain = modelChain(opts.model);
@@ -384,8 +400,7 @@ async function callModelRaw(opts: {
   // The free lane after the day's budget (freeLane.ts) does not touch Gemini at all: its
   // keys and models stay for the customers who pay, and Groq's separate quota takes it.
   const lane = currentLane();
-  const groqAllowed = !health && GROQ_KEY_POOL.length > 0;
-  const freeBusy = lane === "free_busy" && groqAllowed;
+  const freeBusy = lane === "free_busy" && groqAllowed && !health;
   const skipPrimaryGemini = health && !PAID_TIER;
   const candidates = skipPrimaryGemini || freeBusy ? [] : fresh.length > 0 ? fresh : groqAllowed ? [] : chain;
   let paidRefused = false;
@@ -412,6 +427,7 @@ async function callModelRaw(opts: {
       forceTool: opts.forceTool,
       systemChars: opts.system.length,
       maxTokens: opts.maxTokens,
+      noOtherModel: !groqAllowed,
     });
     if (!paidDecision.allowed) {
       paidPoolBlockedReason = paidDecision.reason;
@@ -487,27 +503,27 @@ async function callModelRaw(opts: {
   }
 
   let groqErrMsg: string | null = null;
-  if (groqAllowed) {
+  if (groqHistory) {
     for (const groqModel of new Set([opts.groqModel ?? GROQ_MODEL, GROQ_SPARE_MODEL])) {
       console.warn(`[zad-brain] whole Gemini chain unavailable [${trail.join(" | ")}]; falling back to Groq ${groqModel}`);
       const t0 = Date.now();
       try {
-        const reply = await withRetry(() => sendGroq({ ...opts, model: groqModel }));
+        const reply = await withRetry(() => sendGroq({ ...opts, history: groqHistory, model: groqModel }));
         recordRound({ engine: `groq:${groqModel}`, ok: true, startedAtMs: t0 });
         return { ...reply, model: groqModel };
       } catch (e) {
         groqErrMsg = e instanceof Error ? e.message : String(e);
         recordRound({ engine: `groq:${groqModel}`, ok: false, startedAtMs: t0, error: groqErrMsg.slice(0, 100) });
         trail.push(`groq:${groqModel}: failed`);
-        // أي فشل غير الحصة (مفتاح مرفوض، رد مكسور) مش بيتصلح بموديل أصغر.
-        if (!groqErrMsg.includes("429 on every key")) break;
+        // أي فشل غير الحصة أو نداء أداة مكسور (مفتاح مرفوض، رد مكسور) مش بيتصلح بموديل أصغر.
+        if (!/429 on every key|tool_use_failed/.test(groqErrMsg)) break;
       }
     }
   }
 
   // Emergency paid Google LLM lane: STRICTLY after free Gemini pool + Groq pool are exhausted
-  // (or health strict-paid-only). Always gated by budgetGuard (Rewarded Ad gate with Family Care
-  // exemption + $1.00 bucket cap + $9.00 global cap, strictly fail-closed).
+  // (or health strict-paid-only). Always gated by budgetGuard (the message's share of the monthly
+  // chat cap + $38.50 global cap, strictly fail-closed).
   if (EMERGENCY_PAID_KEYS.length > 0 && paidPoolBlockedReason === null) {
     if (!emergencyBudgetReserved) {
       const emergencyDecision = await guardEmergencyLlmCall({
@@ -515,6 +531,7 @@ async function callModelRaw(opts: {
         forceTool: opts.forceTool,
         systemChars: opts.system.length,
         maxTokens: opts.maxTokens,
+        noOtherModel: !groqAllowed,
       });
       if (!emergencyDecision.allowed) {
         trail.push(`google_llm_emergency blocked: ${emergencyDecision.reason}`);
@@ -964,7 +981,7 @@ async function sendGemini(o: {
   });
 
   return {
-    text,
+    text: d.candidates?.[0]?.finishReason === "MAX_TOKENS" ? wholeSentences(text) : text,
     toolCalls: calls,
     usage: {
       inTok: d.usageMetadata?.promptTokenCount ?? 0,
@@ -1124,6 +1141,23 @@ const groqDeadKeys = new DeadKeys();
 /** راحة الـ429 لكل موديل لوحده، زي الحصة نفسها. */
 const groqResting = new Map<string, DeadKeys>();
 
+const WORDS_ONLY = "رد على العميل بالكلام بس من غير أي أداة، وماتقولش إنك سجلت أو بعت أو عملت حاجة.";
+
+/**
+ * Groq بيرفض نداء الأداة كله عشان `null` في خانة اختيارية، واللي الموديل كتبه بيرجع نص في `error.failed_generation`.
+ * `null` هنا معناها «ماتقالش»، فبتتشال. القيم نفسها بتعدّي على validateTool زي أي نداء.
+ */
+function refusedCall(body: string, tools: ToolDef[]): ToolCall | null {
+  const read = (json: string) => JSON.parse(json, (_key, value) => value ?? undefined);
+  try {
+    const { name, arguments: input } = read(read(body).error.failed_generation);
+    const known = tools.some((t) => t.name === name) && input && typeof input === "object";
+    return known ? { id: `groq_${name}`, name, input } : null;
+  } catch {
+    return null;
+  }
+}
+
 async function sendOpenAICompatible(o: {
   model: string; system: string; tools: ToolDef[]; history: Turn[]; maxTokens?: number;
   responseSchema?: Record<string, unknown>;
@@ -1161,7 +1195,7 @@ async function sendOpenAICompatible(o: {
   if (forced) {
     messages.push({ role: "system", content: `نادِ ${anyTool ? "الأداة المناسبة" : `أداة ${o.forceTool}`} دلوقتي بالقيم اللي في رسالة العميل. ممنوع أي نص أو سؤال.` });
   }
-  const send = () => fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
+  const send = (temperature: number, words = false) => fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -1171,9 +1205,9 @@ async function sendOpenAICompatible(o: {
     body: JSON.stringify({
       model: o.model,
       max_tokens: o.maxTokens ?? 1500,
-      temperature: o.responseSchema || forced ? 0 : (o.temperature ?? TEXT_TEMPERATURE),
+      temperature,
       // قايمة أدوات فاضية مالهاش لازمة، وفيه مزوّدين بيرفضوها ("[] is too short").
-      ...(o.tools.length > 0 ? {
+      ...(o.tools.length > 0 && !words ? {
         tools: o.tools.map((t) => ({
           type: "function",
           function: {
@@ -1188,13 +1222,19 @@ async function sendOpenAICompatible(o: {
       // مكان للإجابة (zad-core-intelligence اتقاس عليه: ٥٠ توكن = رد فاضي).
       ...(o.responseSchema ? { response_format: { type: "json_object" } } : {}),
       ...((o.responseSchema || forced) && /gpt-oss/.test(o.model) ? { reasoning_effort: "low" } : {}),
-      messages,
+      messages: words ? [...messages, { role: "system", content: WORDS_ONLY }] : messages,
     }),
   });
-  let res = await send();
-  if (forced && res.status === 400) {
+  let res = await send(o.responseSchema || forced ? 0 : (o.temperature ?? TEXT_TEMPERATURE));
+  // الموديل كتب نداء أداة بشكل مرفوض: نقرا النداء من الخطأ نفسه، ولو مابيتقراش محاولة على حرارة صفر، وبعدها رد
+  // بالكلام. اللفة كلها كانت بتقع على «خطأ» (٢٦/١٢: ١٥ من ٣٦٢). الإجباري مالوش رد بالكلام: الأداة هي المطلوب.
+  for (const words of forced ? [false] : [false, true]) {
+    if (res.status !== 400) break;
     const body = await res.clone().text();
-    if (body.includes("tool_use_failed")) res = await send();
+    if (!body.includes("tool_use_failed")) break;
+    const call = refusedCall(body, o.tools);
+    if (call) return { text: "", toolCalls: [call], usage: { inTok: 0, outTok: 0 } };
+    res = await send(0, words);
   }
   await checkResponse(res, who);
   const d = await res.json();
@@ -1214,7 +1254,7 @@ async function sendOpenAICompatible(o: {
   }
 
   return {
-    text: msg.content ?? "",
+    text: d.choices?.[0]?.finish_reason === "length" ? wholeSentences(msg.content ?? "") : msg.content ?? "",
     toolCalls: calls,
     usage: {
       inTok: d.usage?.prompt_tokens ?? 0,

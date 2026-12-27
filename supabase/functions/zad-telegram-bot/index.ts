@@ -106,6 +106,7 @@ import {
   undoRows,
   commerceSummary,
   commerceTurn,
+  backupNoteText,
 } from "./telegram.ts";
 import { cancelThenPlanCorrection, PENDING_CANCELLED_NOTE, withCancelNote } from "./negatedPayday.ts";
 import { parseUndoCallback } from "../_shared/or/undoPolicy.ts";
@@ -124,6 +125,7 @@ import {
 } from "./supportReply.ts";
 import { pushToDevice } from "../zad-brain/push.ts";
 import { URGENT_PUSH_MOMENTS } from "../zad-brain/quietPush.ts";
+import { accountDialect, wordNotice } from "../_shared/notifyWording.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -899,6 +901,8 @@ interface AgentTurnResult {
   shein_links?: string[];
   /** أوامر فتح شاشات التطبيق (بتتحوّل لأزرار في تليجرام للشاشات المدعومة في AppLinkTarget). */
   app_commands?: AppCommandInput[];
+  /** The backup model wrote the reply (zad-brain backupReply.ts). */
+  backup?: boolean;
 }
 
 /**
@@ -1730,7 +1734,7 @@ async function agentTurnReply(
   detectFromText = true,
   requestId?: string,
   repliedTo?: string | null,
-): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[]; undo?: InlineKeyboardButton[][]; appCommands?: InlineKeyboardButton[][] }> {
+): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[]; undo?: InlineKeyboardButton[][]; appCommands?: InlineKeyboardButton[][]; note?: string }> {
   // ── ربط الإجابة بالسؤال ──────────────────────────────────────────────────
   // زاد بيبعت أسئلة على تليجرام ("راتبك بيجي يوم ١٦ من كل شهر — أظبط الشهر عندك على
   // كده؟") والرد بييجي كرسالة عادية مالهاش أي علاقة بالسؤال. حصل فعلاً: السؤال كان عن
@@ -1889,11 +1893,16 @@ async function agentTurnReply(
   for (const extra of overflow) {
     lines.push(`${extra.summary} — ابعتها في رسالة لوحدها عشان أقدر أحط ليها زر تأكيد.`);
   }
+  // Plan 3.2: once a day per chat, under the reply only. Kept out of `lines`, which are stored and spoken.
+  const note = turn.backup && await claimSend(sb, "backup_note", userId, String(chatId), new Date().toISOString().slice(0, 10))
+    ? `\n\n${backupNoteText(language)}`
+    : "";
   if (followUps.length > 0) lines.push(`وتحت ${followUps.length === 1 ? "تأكيد تاني" : `${followUps.length} تأكيدات كمان`} — كل عملية بزرارها.`);
   followUps.push(...whoAsks);
   if (lines.length === 0) lines.push("محتاج أعرف الأول لمين.");
   return {
     lines,
+    note,
     pendingId,
     toolPendingId,
     followUps,
@@ -2142,7 +2151,7 @@ bot.on("message:text", async (ctx) => {
   if (negPayday?.cancelled && turnReply.lines.length > 0) turnReply.lines = withCancelNote(turnReply.lines, true);
 
   if (turnReply.lines.length > 0) {
-    const body = clampForTelegram(turnReply.lines.join("\n\n"));
+    const body = clampForTelegram(turnReply.lines.join("\n\n") + (turnReply.note ?? ""));
     if (turnReply.needsAdCredit) {
       await ctx.reply(body, { reply_markup: toGrammyKeyboard(adCreditKeyboard(SUPABASE_URL)) });
     } else if (turnReply.pendingId || turnReply.toolPendingId) {
@@ -2243,7 +2252,7 @@ bot.on("message:voice", async (ctx) => {
   );
 
   if (turnReply.lines.length > 0) {
-    const body = clampForTelegram(heard + turnReply.lines.join("\n\n"));
+    const body = clampForTelegram(heard + turnReply.lines.join("\n\n") + (turnReply.note ?? ""));
     if (turnReply.needsAdCredit) {
       await ctx.reply(body, { reply_markup: toGrammyKeyboard(adCreditKeyboard(SUPABASE_URL)) });
     } else if (turnReply.pendingId || turnReply.toolPendingId) {
@@ -3541,8 +3550,8 @@ bot.on("callback_query:data", async (ctx) => {
     // اللي بتشتغل تلقائي عند أي تغيير في قائمة الأدوية).
     // من صورة: مفيش مواعيد لسه — السؤال هنا، وتحية الصبح بتسأل تاني مرة لو ماتردش (الموجة ٣، ٧أ).
     await ctx.reply(row.dose_times
-      ? `اتسجل: ${isolate(sanitizeName(row.name))} — المواعيد: ${isolate(row.dose_times)}\nهتلاقي التذكير شغال في التطبيق بعد أول فتح.`
-      : `اتسجل: ${isolate(sanitizeName(row.name))}. بتاخده الساعة كام؟ قولي («٨ الصبح و٨ بالليل») وأفعّل التذكير.`);
+      ? `اتسجل: ${isolate(sanitizeName(row.name))} — المواعيد: ${isolate(row.dose_times)}\nهتلاقي التذكير شغال في التطبيق بعد أول فتح. بتاخد كام في المرة؟`
+      : `اتسجل: ${isolate(sanitizeName(row.name))}. بتاخده الساعة كام، وكام في المرة؟ قولي («قرص ٨ الصبح و٨ بالليل») وأفعّل التذكير.`);
     return;
   }
 
@@ -4356,6 +4365,12 @@ Deno.serve(async (req: Request) => {
       if (!pl.attention_counted && !await attentionTake(sb, user_id, "telegram_push", pl.voice === true || URGENT_PUSH_MOMENTS.has(pl.moment ?? ""), { ...attentionMeta(pl.moment), title: String(title) })) {
         return new Response(JSON.stringify({ ok: true, delivered: false, reason: "attention_cap" }), { headers: { "Content-Type": "application/json" } });
       }
+      // Worded for the account only when the sender said what a person typed (SQL payloads do not: sent as written).
+      const { typed } = payload as { typed?: unknown };
+      const dialect = Array.isArray(typed) ? await accountDialect(sb, user_id) : null;
+      const say = (text: string) => dialect ? wordNotice(text, dialect, (typed as unknown[]).map(String)) : text;
+      const saidTitle = say(title);
+      const saidBody = say(body);
       // اختياري: لو الرسالة مبادرة من مهمة استباقية، بتاخد أزرار رفض (pd:<task>). تريجرات
       // الداتابيز مابتبعتش الحقل ده، فرسايلهم بتفضل زي ما هي من غير أزرار.
       // تنبيه جرعة بيكسب على زرار الرفض: الأهم إن العميل يقدر يسجّل إنه خدها بضغطة
@@ -4436,17 +4451,17 @@ Deno.serve(async (req: Request) => {
         : mapRow || amazonRows.length || dismissRows.length || bankRow
         ? [...(bankRow ? [bankRow] : []), ...(mapRow ? [mapRow] : []), ...amazonRows, ...learningRows, ...(memoryBlock?.rows ?? []), ...(habitBlock?.rows ?? []), ...dismissRows]
         : undefined;
-      const shown = [body, memoryBlock?.text, habitBlock?.text].filter(Boolean).join("\n\n");
+      const shown = [saidBody, memoryBlock?.text, habitBlock?.text].filter(Boolean).join("\n\n");
       if (dealSource.photo) {
         await sendTelegramPhoto(chatId, dealSource.photo, dealSource.caption)
           .catch((e) => console.error("realtime_push: deal photo failed:", e));
       }
-      await sendTelegramMessage(chatId, nightMessage(`${title}\n\n${shown}`, nightQuestions?.text ?? null), keyboard);
+      await sendTelegramMessage(chatId, nightMessage(`${saidTitle}\n\n${shown}`, nightQuestions?.text ?? null), keyboard);
       if (nightQuestions) await recordCheckinTurn(sb, user_id, nightQuestions.items);
       // تنبيه حرج (اللي بعته قال voice:true): فويس بصوت زاد بعد النص، في الخلفية.
       const voice = wantsVoice(payload);
       if (voice) {
-        runInBackground(deliverVoiceAlert(sb, user_id, chatId, title, body, alertEmotion(payload, `${title} ${body}`), typeof speech === "string" ? speech : undefined, (payload as { moment?: unknown }).moment));
+        runInBackground(deliverVoiceAlert(sb, user_id, chatId, saidTitle, saidBody, alertEmotion(payload, `${title} ${body}`), typeof speech === "string" ? say(speech) : undefined, (payload as { moment?: unknown }).moment));
       }
       return new Response(JSON.stringify({ ok: true, delivered: true, voice: voice ? "queued" : "none" }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {

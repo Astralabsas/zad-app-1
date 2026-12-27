@@ -107,11 +107,15 @@ Deno.serve(async (req) => {
 
       for (const child of children) {
         // صرف الأسبوعين
-        const { data: tx } = await sb.from("zad_transactions")
-          .select("amount, category, created_at")
-          .eq("user_id", child.user_id)
-          .eq("is_expense", true)
-          .gte("created_at", prevStart.toISOString());
+        // مصاريف حقيقية بس، بنفس تعريف رقم الطفل (zad_real_expenses). من غير قراية مانكتبش «صفر».
+        const { data: tx, error: txError } = await sb.rpc("zad_real_expenses", {
+          p_user: child.user_id,
+          p_since: prevStart.toISOString(),
+        });
+        if (txError) {
+          console.error("[parent-digest] expenses read failed:", txError.message);
+          continue;
+        }
 
         const inWeek = (tx ?? []).filter((t: any) => t.created_at >= weekStart.toISOString());
         const total = inWeek.reduce((s: number, t: any) => s + Number(t.amount), 0);

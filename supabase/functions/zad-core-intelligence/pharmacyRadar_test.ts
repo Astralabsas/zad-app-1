@@ -212,7 +212,7 @@ Deno.test("a signal asks for consent before anything, and never keeps a map name
   assertEquals(readSignalInput({ kind: "sold", pharmacy: "x", lat: 30, lon: 31 }), null, "sold comes from receipts only");
 });
 
-Deno.test("guardedGoogleNearby: enforces google_maps_paid $2.50 cap, Rewarded Ad gate, and pharmacy Family Care exemption", async () => {
+Deno.test("guardedGoogleNearby: any account gets Google with no Rewarded Ad; quota and the google_maps_paid cap still fail closed", async () => {
   let fetched = 0;
   const okFetch: typeof fetch = () => {
     fetched++;
@@ -222,52 +222,33 @@ Deno.test("guardedGoogleNearby: enforces google_maps_paid $2.50 cap, Rewarded Ad
   };
   const keys = [{ name: "GOOGLE_PLACES_API_KEY", key: "k-secret" }];
   const store = memoryBudgetStore();
+  const q = { lat: 30, lon: 31, tag: "supermarket", radius: 2000 };
 
-  // 1) Free user without Rewarded Ad on supermarket -> denied before touching quota or Google Places
+  // 1) No ad, no subscription: allowed, takes one quota slot and deducts from google_maps_paid
   let quotaCalls = 0;
-  const blockedAd = await guardedGoogleNearby(
-    {
-      fetch: okFetch,
-      keys,
-      budgetStore: store,
-      adGate: { tier: "free", hasRewardedAdCredit: false, familyCare: { feature: "nearby_pois", text: "supermarket" } },
-      takeDailyQuota: () => (quotaCalls++, Promise.resolve(true)),
-      waiting: true,
-    },
-    { lat: 30, lon: 31, tag: "supermarket", radius: 2000 },
+  const found = await guardedGoogleNearby(
+    { fetch: okFetch, keys, budgetStore: store, takeDailyQuota: () => (quotaCalls++, Promise.resolve(true)), waiting: true },
+    q,
   );
-  assertEquals(blockedAd, null);
-  assertEquals(quotaCalls, 0);
-  assertEquals(fetched, 0);
-
-  // 2) Free user without Rewarded Ad on pharmacy -> Family Care exempt, allowed and deducts from google_maps_paid
-  const pharmacyOk = await guardedGoogleNearby(
-    {
-      fetch: okFetch,
-      keys,
-      budgetStore: store,
-      adGate: { tier: "free", hasRewardedAdCredit: false, familyCare: { feature: "pharmacy", text: "pharmacy" } },
-      takeDailyQuota: () => (quotaCalls++, Promise.resolve(true)),
-      waiting: true,
-    },
-    { lat: 30, lon: 31, tag: "pharmacy", radius: 2000 },
-  );
-  assert(pharmacyOk && pharmacyOk.places.length === 1);
+  assert(found && found.places.length === 1);
+  assertEquals(quotaCalls, 1);
   assertEquals(fetched, 1);
   assertEquals(store.snapshot().buckets.google_maps_paid.spentUsd, 0.032);
 
-  // 3) Exhausted google_maps_paid ($2.50) -> fails closed, returns null so caller falls back to LocationIQ / OSM
-  const full = memoryBudgetStore({ google_maps_paid: 2.5 });
+  // 2) Daily quota used up (app or account) -> null before Google and before the budget
+  const noQuota = await guardedGoogleNearby(
+    { fetch: okFetch, keys, budgetStore: store, takeDailyQuota: () => Promise.resolve(false), waiting: true },
+    q,
+  );
+  assertEquals(noQuota, null);
+  assertEquals(fetched, 1);
+  assertEquals(store.snapshot().buckets.google_maps_paid.spentUsd, 0.032);
+
+  // 3) Exhausted google_maps_paid ($32.00) -> fails closed, returns null so caller falls back to LocationIQ / OSM
+  const full = memoryBudgetStore({ google_maps_paid: 32.0 });
   const capped = await guardedGoogleNearby(
-    {
-      fetch: okFetch,
-      keys,
-      budgetStore: full,
-      adGate: { tier: "pro", isPaidSubscriber: true },
-      takeDailyQuota: () => Promise.resolve(true),
-      waiting: true,
-    },
-    { lat: 30, lon: 31, tag: "supermarket", radius: 2000 },
+    { fetch: okFetch, keys, budgetStore: full, takeDailyQuota: () => Promise.resolve(true), waiting: true },
+    q,
   );
   assertEquals(capped, null);
   assertEquals(fetched, 1, "exhausted google_maps_paid must never call Google Places");
@@ -281,7 +262,6 @@ Deno.test("guardedGoogleNearby: nobody waiting never reaches Google, quota or bu
       fetch: () => (touched++, Promise.resolve(Response.json({ places: [] }))),
       keys: [{ name: "GOOGLE_PLACES_API_KEY", key: "k" }],
       budgetStore: store,
-      adGate: { tier: "pro", isPaidSubscriber: true },
       takeDailyQuota: () => (touched++, Promise.resolve(true)),
       waiting: false,
     },

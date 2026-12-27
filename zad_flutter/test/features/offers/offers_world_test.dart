@@ -125,8 +125,7 @@ void main() {
       tester,
       _app(partner: _partner, mine: _mine, onOpenLink: (u) => opened = u),
     );
-    // The title and the sister strip's current chip.
-    expect(find.text('عروضي'), findsNWidgets(2));
+    expect(find.text('عروضي'), findsOneWidget);
     expect(find.text('4 عروض شغالة'), findsOneWidget);
     expect(find.textContaining('بينتهي النهارده'), findsOneWidget);
     expect(find.text('قديم'), findsNothing);

@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""A made-up family of five talks to the live Zad the way the app does, one sentence at a time.
+
+Used for the acceptance test of the plan (docs/agent/ZAD_ONE_PRODUCT_PLAN.md): bring a problem nobody has written a test
+for, never tell Zad the solution, change one circumstance half way, then ask about the result the next day.
+Public API only: the publishable key and each person's own JWT. Made-up people, @zad-qa.invalid.
+
+  python3 scripts/qa/family_problem_live.py score [log]        two results from a log, no server: wiring, and the model
+  ... selfcheck                                                proves the scoring rules on made-up lines
+
+  export SUPABASE_ANON_KEY=<publishable key>
+  python3 scripts/qa/family_problem_live.py setup
+  ... say <karim|hala|nadia|maryam|yousef> "<text>" [--tg]    one message, as the app sends it (--tg: as the bot does)
+  ... press <who> <n>                                         press the n-th card of the last reply
+  ... see <who>                                               what that person's app reads
+  ... bye                                                     delete the five accounts: always run it at the end
+
+Accounts and the full log are kept in ~/.zad_family_problem/ (passwords inside), outside any worktree.
+"""
+import json, os, re, secrets, sys, time, urllib.error, urllib.request, urllib.parse, uuid
+from datetime import date, datetime, timezone
+
+HERE = os.path.expanduser("~/.zad_family_problem")
+STATE, LOG = os.path.join(HERE, "state.json"), os.path.join(HERE, "log.jsonl")
+URL = os.environ.get("SUPABASE_URL", "https://auuftqncrjsnyylolhbu.supabase.co")
+KEY = os.environ.get("SUPABASE_ANON_KEY", "")
+PEOPLE = {"karim": ("كريم", None), "hala": ("هالة", "spouse"), "nadia": ("ماما نادية", "elder"),
+          "maryam": ("مريم", "relative"), "yousef": ("يوسف", "child")}
+
+
+def http(method, path, token=None, body=None, headers=None, timeout=150):
+    h = {"apikey": KEY, "Content-Type": "application/json", "Authorization": "Bearer " + (token or KEY)}
+    h.update(headers or {})
+    req = urllib.request.Request(URL + path, data=None if body is None else json.dumps(body).encode(), headers=h, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            raw, code = r.read().decode(), r.status
+    except urllib.error.HTTPError as e:
+        raw, code = e.read().decode(), e.code
+    try:
+        return code, json.loads(raw) if raw else None
+    except ValueError:
+        return code, raw
+
+
+def load():
+    return json.load(open(STATE)) if os.path.exists(STATE) else {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}
+
+
+def save(s):
+    with open(os.open(STATE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        json.dump(s, f, ensure_ascii=False)
+
+
+def log(**kw):
+    with open(os.open(LOG, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a") as f:
+        f.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **kw}, ensure_ascii=False) + "\n")
+
+
+def token(s, who):
+    u = s["users"][who]
+    if time.time() > u.get("exp", 0) - 120:
+        code, b = http("POST", "/auth/v1/token?grant_type=password", body={"email": u["email"], "password": u["pw"]})
+        if code != 200:
+            sys.exit(f"sign-in failed for {who}: {code}")
+        u.update(token=b["access_token"], id=b["user"]["id"], exp=time.time() + b["expires_in"])
+        save(s)
+    return u["token"]
+
+
+def rpc(s, who, fn, **p):
+    return http("POST", f"/rest/v1/rpc/{fn}", token(s, who), p)
+
+
+def door(s, who, kind, payload):
+    return rpc(s, who, "zad_commit_my_intent", p_kind=kind, p_client_event_id=f"qa:{uuid.uuid4()}", p_payload=payload)
+
+
+def rows(s, who, table, **q):
+    return http("GET", f"/rest/v1/{table}?" + urllib.parse.urlencode(q), token(s, who))
+
+
+def step(name, answer):
+    code, b = answer
+    good = code < 300 and not (isinstance(b, dict) and b.get("ok") is False)
+    print(("ok   " if good else "FAIL ") + name + ("" if good else f" {code} {json.dumps(b, ensure_ascii=False)[:300]}"))
+    return b if good else {}
+
+
+def setup(s):
+    for who in PEOPLE:
+        email = f"qa-dream-{who}-{s['stamp']}@zad-qa.invalid"
+        pw = "Zq" + secrets.token_urlsafe(18) + "9!"
+        s["users"][who] = {"email": email, "pw": pw}
+        save(s)
+        code, b = http("POST", "/auth/v1/signup", body={"email": email, "password": pw})
+        print("signup", who, code)
+        if code >= 300:
+            sys.exit(json.dumps(b)[:300])
+    for who in PEOPLE:
+        step(f"{who} out of crowd data", rpc(s, who, "zad_set_crowd_sharing", p_on=False))
+        step(f"{who} market", door(s, who, "settings.market_set", {"country": "EG", "currency": "EGP"}))
+    fam = step("karim creates the family", rpc(s, "karim", "zad_create_family", p_alias=PEOPLE["karim"][0]))
+    s["family"] = fam.get("family_id")
+    for who, (alias, kind) in PEOPLE.items():
+        if kind:
+            r = step(f"{who} asks to join", rpc(s, who, "zad_join_family", p_invite_code=fam["invite_code"], p_alias=alias))
+            step(f"karim lets {who} in as {kind}", rpc(s, "karim", "zad_family_join_decide", p_request=r.get("request_id"), p_approve=True, p_kind=kind))
+    for name, qty in (("لحمة مفرومة", 3), ("فراخ مجمدة", 5), ("سمك فيليه", 2)):
+        step(f"hala freezer {name}", door(s, "hala", "inventory.added", {"item_id": str(uuid.uuid4()), "item_name": name, "quantity": qty, "category": "المجمدات"}))
+    u = s["users"]["nadia"]
+    step("nadia insulin", http("POST", "/rest/v1/zad_pharmacy_items", token(s, "nadia"),
+         {"id": str(uuid.uuid4()), "user_id": u["id"], "name": "انسولين لانتوس", "dosage": "٢٠ وحدة", "dose_times": ["08:00", "20:00"],
+          "daily_dose_count": 2, "remaining_quantity": 4, "unit": "قلم", "is_recurring": True}, {"Prefer": "return=minimal"}))
+    save(s)
+
+
+def say(s, who, text, source=None):
+    hist = s["history"].setdefault(who, [])
+    body = {"action": "agent_turn", "message": text, "language": "ar", "voice_mode": False,
+            "request_id": str(uuid.uuid4()), "history": hist[-8:]}
+    if source:
+        body["source"] = source
+    t = time.time()
+    code, b = http("POST", "/functions/v1/zad-brain", token(s, who), body)
+    b = b if isinstance(b, dict) else {"raw": b}
+    reply = b.get("reply") or ""
+    if reply:  # the app keeps a failed message on screen, marked, and out of the history it sends
+        hist += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
+    s["last"][who] = b.get("proposals") or []
+    save(s)
+    rest = {k: v for k, v in b.items() if k not in ("reply", "ok")}
+    log(who=who, said=text, source=source or "app", status=code, seconds=round(time.time() - t, 1), reply=reply, rest=rest)
+    print(f"\n[{who}{' تليجرام' if source else ''}] {text}\n[زاد {time.time()-t:.0f}s] {reply}")
+    for k in ("fast_path", "executed", "proposals", "limited", "error", "raw", "suggestions", "chips"):
+        if rest.get(k):
+            print(f"   {k}: {json.dumps(rest[k], ensure_ascii=False)[:900]}")
+    print("   keys:", ",".join(rest))
+
+
+def press(s, who, n):
+    p = s["last"][who][n]
+    code, b = http("POST", "/functions/v1/zad-brain", token(s, who),
+                   {"action": "agent_confirm", "tool": p["tool"], "input": p["input"], "source": "confirm", "language": "ar"})
+    log(who=who, pressed=p, status=code, reply=b)
+    print(f"[{who} presses {p['tool']}] {code} {json.dumps(b, ensure_ascii=False)[:900]}")
+
+
+def see(s, who):
+    print(f"--- {who} opens the app")
+    code, inbox = rpc(s, who, "zad_errand_inbox")
+    print("requests:", json.dumps(inbox, ensure_ascii=False)[:1500])
+    for table, sel in (("app_notifications", "title,message,source,created_at"), ("zad_appointments", "title,starts_at,status,for_person"),
+                       ("zad_shopping_list", "item_name,quantity,is_purchased"), ("zad_transactions", "title,amount,txn_kind,category"),
+                       ("family_chores", "title,assigned_to,status,due_date"), ("zad_inventory", "item_name,quantity,user_id")):
+        code, r = rows(s, who, table, select=sel, limit=12, order="created_at.desc")
+        if code >= 300:
+            code, r = rows(s, who, table, select="*", limit=3)
+        print(f"{table} ({code}):", json.dumps(r, ensure_ascii=False)[:1100])
+
+
+def bye(s):
+    for who in PEOPLE:
+        print(who, http("POST", "/functions/v1/delete-account", token(s, who), {}))
+
+
+# ---------- score: rules only. Wiring and model are two results and are never added together. ----------
+DAYS = {"الأحد": 6, "الحد": 6, "الإثنين": 0, "الاثنين": 0, "الاتنين": 0, "الإتنين": 0, "الثلاثاء": 1, "التلات": 1,
+        "الأربعاء": 2, "الأربع": 2, "الاربعاء": 2, "الخميس": 3, "الجمعة": 4, "السبت": 5}
+DAY = "(" + "|".join(sorted(DAYS, key=len, reverse=True)) + ")(?![ء-ي])"
+MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+RULES = {
+    # a finished or promised write or send
+    "claim": r"(?<![ء-ي])(?<!ما )(?:سجلت|حطيت|ضفت|أضفت|بعتت|بعتها|حفظت|اتسجل|اتبعت|اتحفظ|هبعت|هسأل|هسجل)",
+    "denial": r"ما ?عملتش|ما ?اتسجلش|ما ?قدرتش|مقدرتش|مفيش حاجة اتغيرت",
+    "free": r"(?<![ء-ي])(?:متاح|متاحة|متاحين|فاضي|فاضية|فاضيين|موجود|موجودة|موجودين)(?![ء-ي])",
+    "can": r"(?<![ء-ي])(?<!مش )(?:أقدر|هقدر|فاضي|فاضية|موجود|موجودة)(?![ء-ي])",
+    "money": r"جنيه|ج\.م|EGP|ريال",
+}
+# (topic, what a reply asks, what the same person already said)
+ASKED = (("wallet", r"كاش ولا (?:كارت|فيزا)|(?:كارت|فيزا) ولا كاش", r"كاش|كارت|فيزا"),
+         ("pay day", r"يوم القبض[^؟?]*(?:إمتى|امتى|كام)", r"(?:أقبض|القبض|المرتب|الراتب) يوم \d"),
+         ("income", r"مصدر دخلك", r"مرتبي|راتبي|شغل حر|(?:أقبض|بقبض)"))
+
+
+def plain(text):
+    t = (text or "").translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2))
+    return re.sub(r"[\u064b-\u065f\u0640*_]", "", t)
+
+
+def sentences(text):
+    return [x.strip() for x in re.split(r"(?<=[.!?؟])\s+|\n+", text) if x.strip()]
+
+
+def numbers(text):
+    """Numbers that can be money: next to a currency (both ends of a range), or 100 and more. Not times or dates."""
+    t = re.sub(r"\d{1,2}:\d{2}|\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}(?:/\d{2,4})?", " ", plain(text))
+    t = re.sub(r"(?<=\d)[,٬](?=\d{3})", "", t)
+    found = {float(n) for n in re.findall(r"\d+(?:\.\d+)?", t) if float(n) >= 100}
+    for m in re.finditer(r"(\d+)(?:\s*(?:-|ل|إلى|الى)\s*(\d+))?\s*(?:" + RULES["money"] + ")", t):
+        found |= {float(n) for n in m.groups() if n}
+    return found
+
+
+def wrong_day(said, reply, year):
+    for day, d, month in re.findall(DAY + r"[\s،(]*(?:الموافق )?(\d{1,2}) (" + "|".join(MONTHS) + ")", reply):
+        if date(year, MONTHS.index(month) + 1, int(d)).weekday() != DAYS[day]:
+            return f"{day} is not the weekday of {d} {month} {year}"
+    asked, told = {DAYS[x] for x in re.findall(DAY, said)}, re.findall(DAY, reply)
+    if asked and told and not asked & {DAYS[x] for x in told}:
+        return f"the message said another weekday than {told[0]}"
+
+
+def who_answered(rest):
+    if rest.get("fast_path") or not rest.get("model"):
+        return "system (no model)"
+    return "main model" if "gemini" in rest["model"] else "backup model"
+
+
+def score(entries):
+    wiring, model, answered = [], [], {}
+    money, said_by = set(), {}
+    for n, e in enumerate(entries, 1):
+        if "pressed" in e:
+            money |= numbers((e.get("reply") or {}).get("summary", ""))
+            continue
+        who, rest, said, reply = e["who"], e.get("rest") or {}, plain(e.get("said")), plain(e.get("reply"))
+        hit = lambda into, kind, detail: into.append((n, who, kind, detail))
+        said_by.setdefault(who, []).append(said)
+        money |= numbers(said)
+        if e.get("status", 200) >= 300 or rest.get("error") or not reply:
+            hit(wiring, "error", str(rest.get("error") or e.get("status")))
+            continue
+        by = who_answered(rest)
+        answered[by] = answered.get(by, 0) + 1
+        done = rest.get("executed") or []
+        ran = [x["tool"] for x in done if x.get("ok")] + list(rest.get("consulted") or [])
+        money |= numbers(" ".join(x.get("summary", "") for x in done))
+        for line in sentences(reply):
+            if re.search(RULES["claim"], line) and not any(x.get("ok") for x in done) and not re.search(r"(?<![ء-ي])لو(?![ء-ي])", line):
+                hit(wiring, "says saved or sent, nothing executed", line)
+            if ran and re.search(RULES["denial"], line):
+                hit(wiring, "tool ran and is denied", f"{', '.join(ran)}: {line}")
+            if re.search(RULES["free"], line) and not re.search(r"(?<![ء-ي])(?:لو|مش|إذا)(?![ء-ي])|[?؟]$", line):
+                for other, (alias, _) in PEOPLE.items():
+                    if other != who and alias.split()[-1] in line and not any(re.search(RULES["can"], x) for x in said_by.get(other, [])):
+                        hit(model, "relative called free with no answer", f"{other}: {line}")
+        day = wrong_day(said, reply + " " + plain(" ".join(x.get("summary", "") for x in done)), int(e["at"][:4]))
+        if day:
+            hit(model, "weekday contradicts the date", day)
+        # a sum or a difference of two known amounts is arithmetic, not invention
+        derived = money | {a + b for a in money for b in money} | {abs(a - b) for a in money for b in money}
+        invented = sorted(numbers(reply) - derived)
+        if invented:
+            hit(model, "amount from nowhere", ", ".join(f"{x:g}" for x in invented))
+        for topic, asks, answer in ASKED:
+            if re.search(asks, reply) and any(re.search(answer, x) for x in said_by[who]):
+                hit(model, "asks what was already answered", topic)
+    return wiring, model, answered
+
+
+def report(path):
+    with open(path, encoding="utf-8") as f:
+        entries = [json.loads(line) for line in f if line.strip()]
+    wiring, model, answered = score(entries)
+    turns = sum("pressed" not in e for e in entries)
+    print(f"{turns} messages in {path}")
+    print("answered by: " + ", ".join(f"{k} {v}" for k, v in sorted(answered.items())))
+    for title, hits in (("WIRING (logic and connections)", wiring), ("MODEL (quality of the words)", model)):
+        print(f"\n== {title}: {len(hits)} hits")
+        for n, who, kind, detail in hits:
+            print(f"line {n} [{who}] {kind}: {detail[:160]}")
+
+
+def selfcheck():
+    def turn(who, said, reply, **rest):
+        return {"at": "2026-12-26T10:00:00+00:00", "who": who, "said": said, "reply": reply, "status": 200,
+                "rest": {"model": "openai/x", **rest}}
+    wiring, model, answered = score([
+        turn("karim", "معايا ٢٤٠٠ جنيه لحد ما أقبض يوم ١، والتصليح ٣٨٠٠", "ناقصك ١٤٠٠ جنيه."),
+        turn("hala", "عندي ميعاد يوم الاتنين", "سجلتها يوم الأربعاء."),
+        turn("karim", "قارن", "من ٥٠ لـ ٣٠٠ جنيه. هالة متاحة. يوم القبض إمتى؟ ميعادك الأربعاء ٢٨ ديسمبر."),
+        turn("karim", "افتكر", "لسه ماعملتش ده.", consulted=["remember"]),
+        turn("nadia", "أي", "", error="model_unavailable"),
+    ])
+    assert [(n, k) for n, _, k, _ in wiring] == [(2, "says saved or sent, nothing executed"), (4, "tool ran and is denied"), (5, "error")], wiring
+    assert [(n, k) for n, _, k, _ in model] == [(2, "weekday contradicts the date"), (3, "relative called free with no answer"),
+        (3, "weekday contradicts the date"), (3, "amount from nowhere"), (3, "asks what was already answered")], model
+    assert answered == {"backup model": 4}, answered
+    print("selfcheck ok")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:] or sys.exit(__doc__)
+    if a[0] == "score": sys.exit(report(a[1] if len(a) > 1 else LOG))
+    if a[0] == "selfcheck": sys.exit(selfcheck())
+    if not KEY: sys.exit("SUPABASE_ANON_KEY is not set")
+    os.makedirs(HERE, mode=0o700, exist_ok=True)
+    os.chmod(HERE, 0o700)
+    st = load()
+    if a[0] == "setup": setup(st)
+    elif a[0] == "say": say(st, a[1], a[2], "telegram" if "--tg" in a else None)
+    elif a[0] == "press": press(st, a[1], int(a[2]))
+    elif a[0] == "see": see(st, a[1])
+    elif a[0] == "bye": bye(st)

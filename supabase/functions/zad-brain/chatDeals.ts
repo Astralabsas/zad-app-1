@@ -5,6 +5,8 @@
 // في بلد العميل (أو بلد السفر)، من غير المصادر الموقوفة بالبلاغات، وبيرجّع العروض بأسعارها ولينكاتها. الميزانية مش شرط:
 // العميل ممكن يخطط للشهر الجاي أو عنده فلوس تانية.
 
+import { storeKeyOf } from "../_shared/storeCountry.ts";
+import { commissionUrl } from "../_shared/commissionLinks.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { codeStoreKey } from "./dealCodes.ts";
 import { isGroceryTerm } from "../_shared/groceryLexicon.ts";
@@ -243,7 +245,8 @@ export interface ChatCodeRow {
 const sameStore = (a: string, b: string) => {
   const ka = codeStoreKey(a);
   const kb = codeStoreKey(b);
-  return ka.length >= 2 && kb.length >= 2 && (ka === kb || ka.includes(kb) || kb.includes(ka));
+  const known = storeKeyOf(a);
+  return (known !== null && known === storeKeyOf(b)) || (ka.length >= 2 && kb.length >= 2 && (ka === kb || ka.includes(kb) || kb.includes(ka)));
 };
 
 const saving = (r: ChatDealRow): number | null => {
@@ -417,6 +420,14 @@ export function describeChatDeals(
  * متاجر وصفحات رائجة لبلده، مرتبة على ذوقه هو بس: سماته الشخصية من التوأم (دليل ≥ ٣، مش أعضاء البيت) ونواقص بيته.
  * من غير سمات ⇒ ترتيب البلد العام. أي فشل قراية ⇒ undefined (الرد بيكمّل زي ما كان).
  */
+/** One shop's page in one country, or null when it is not stored. Amazon carries the owner's tag. */
+export async function storePage(sb: SupabaseClient, country: string, storeKey: string, env: Env = (n) => Deno.env.get(n)): Promise<string | null> {
+  const { data } = await sb.from("zad_popular_stores").select("url")
+    .eq("country", country).eq("store_key", storeKey).eq("is_active", true).maybeSingle();
+  const url = (data as { url: string } | null)?.url;
+  return url ? commissionUrl(url, { country, env }) : null;
+}
+
 export async function loadPopular(
   sb: SupabaseClient, userId: string, country: string, needed: readonly string[], offers: readonly SheinOfferRow[],
   env: Env, approved: Set<string>,
@@ -522,7 +533,10 @@ export async function findChatDeals(
       .then((r) => r, () => ({ data: null }))
     : { data: null };
   const shop = shopOptions(country, store, wanted, (catalog ?? []) as CatalogRow[], env);
-  const popular = !shop.length && !found.deals.length && !found.codes.length && /^[A-Z]{2}$/.test(country)
+  // One shop was asked about: its own page, never other shops and trending pages beside it.
+  const asked = store.trim() ? storeKeyOf(store) : null;
+  const page = asked ? await storePage(sb, country, asked, env).catch(() => null) : null;
+  const popular = store.trim() ? page ? { stores: [{ store: store.trim(), url: page, affiliate: false }], pages: [] } : undefined : !shop.length && !found.deals.length && !found.codes.length && /^[A-Z]{2}$/.test(country)
     ? await loadPopular(sb, userId, country, needed, (shein ?? []) as SheinOfferRow[], env, approved)
     : undefined;
   const paid = found.deals.length ? await loadPaidRows(sb, userId, now) : [];

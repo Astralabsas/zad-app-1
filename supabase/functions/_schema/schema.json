@@ -247,6 +247,7 @@
     "alias",
     "balance",
     "birth_year",
+    "child_mode",
     "created_at",
     "daily_limit",
     "family_id",

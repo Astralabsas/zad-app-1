@@ -232,6 +232,27 @@ String speechClipLanguage(String localeName, String? country) {
   return localeName == 'ar_SA' || _gulfMarkets.contains(country) ? 'sa' : 'eg';
 }
 
+/// The recorded voice a dose at [minute] rings with, or null for a ring with
+/// no words: the spoken switch off, a tone the customer picked, the
+/// medicine's name asked for (the phone's voice says it), or a sleep hour.
+String? doseRingVoice(
+  AlertPrefs prefs, {
+  required String localeName,
+  required int minute,
+  required int bed,
+  required int wake,
+  String? country,
+}) {
+  if (!prefs.isEnabledUnlessOff(AlertPrefs.voiceSpokenAlerts) ||
+      prefs.notificationSoundUri != null ||
+      prefs.isEnabled(AlertPrefs.sayMedicineName) ||
+      inQuietHours(minute, bed: bed, wake: wake)) {
+    return null;
+  }
+  final voice = speechClipLanguage(localeName, country);
+  return kClipLanguages.contains(voice) ? voice : null;
+}
+
 /// What is said when the doses ring: one sentence a time of day, none for a
 /// time inside the sleep hours (the ring is untouched either way). Without
 /// [sayName] it names neither the medicine nor whose it is, and a recorded
@@ -254,10 +275,7 @@ List<SpokenAlert> doseSpeech(
     for (final t in m.doseTimes) {
       final minute = t.hour * 60 + t.minute;
       if (inQuietHours(minute, bed: bed, wake: wake)) continue;
-      (slots[minute] ??= <(int, Medicine)>[]).add((
-        _stableId('${m.id}|$t'),
-        m,
-      ));
+      (slots[minute] ??= <(int, Medicine)>[]).add((_stableId('${m.id}|$t'), m));
     }
   }
   String named(Medicine m) {
@@ -346,7 +364,8 @@ class LocalReminders {
       title: _l.alarmNoticeTitle,
       body: _l.alarmTestBody,
       scheduledDate: tz.TZDateTime.now(_zone).add(const Duration(seconds: 5)),
-      notificationDetails: _alarmDetails(),
+      // What a dose at noon would ring.
+      notificationDetails: _alarmDetails(voice: _doseVoice(12 * 60)),
       androidScheduleMode: await _mode(),
     );
     return true;
@@ -362,6 +381,38 @@ class LocalReminders {
   /// The strings in the app's language: these show outside any screen.
   ZadL10n get _l => _ref.read(zadL10nProvider);
 
+  /// The sleep window last read from the server, else the fixed quiet hours.
+  ({int bed, int wake}) _sleepHours() {
+    final parts = _ref
+        .read(localStoreProvider)
+        .device
+        .get(_sleepKey)
+        ?.split(',');
+    return (
+      bed: int.tryParse(parts?.first ?? '') ?? quietFromHour * 60,
+      wake: int.tryParse(parts?.last ?? '') ?? quietUntilHour * 60,
+    );
+  }
+
+  bool get _spokenOn => _ref
+      .read(alertPrefsProvider)
+      .isEnabledUnlessOff(AlertPrefs.voiceSpokenAlerts);
+
+  String get _clipLanguage =>
+      speechClipLanguage(_l.localeName, _ref.read(accountCountryProvider));
+
+  String? _doseVoice(int minute) {
+    final hours = _sleepHours();
+    return doseRingVoice(
+      _ref.read(alertPrefsProvider),
+      localeName: _l.localeName,
+      country: _ref.read(accountCountryProvider),
+      minute: minute,
+      bed: hours.bed,
+      wake: hours.wake,
+    );
+  }
+
   Future<void> _channels() async {
     final android = _android;
     if (android == null) return;
@@ -375,12 +426,39 @@ class LocalReminders {
       await android.createNotificationChannel(alarmChannel(prefs, _l));
     }
     await android.deleteNotificationChannel(channelId: _oldDoseChannel);
-    if (prefs.notificationSoundVersion > 0) {
-      await android.deleteNotificationChannel(
-        channelId: 'zad_alarm_v${prefs.notificationSoundVersion - 1}',
-      );
-    }
+    final version = prefs.notificationSoundVersion;
     final l = _l;
+    final language = _clipLanguage;
+    final plain = prefs.notificationSoundUri == null;
+    for (final id in <String>[
+      if (version > 0) 'zad_alarm_v${version - 1}',
+      // The old default rang the phone's alarm tone, silent on some phones.
+      // A background isolate also reads this channel as «a tone was picked».
+      if (plain) 'zad_alarm_v$version',
+      for (final other in kClipLanguages)
+        if (other != language) medicineAlarmChannelId(other),
+    ]) {
+      await android.deleteNotificationChannel(channelId: id);
+    }
+    // A background isolate knows by their presence that Zad may speak.
+    for (final moment in kVoiceMoments) {
+      for (final other in kClipLanguages) {
+        if (_spokenOn && other == language) {
+          // A clip missing from the build must not stop the reminders.
+          try {
+            await android.createNotificationChannel(
+              voiceChannel(moment, other, l),
+            );
+          } on Object catch (e) {
+            debugPrint('voice channel $moment refused: $e');
+          }
+        } else {
+          await android.deleteNotificationChannel(
+            channelId: voiceChannelId(moment, other),
+          );
+        }
+      }
+    }
     for (final (id, name) in <(String, String)>[
       (_tasbihChannel, l.remChannelTasbih),
       (_companionChannel, l.remChannelPet),
@@ -409,10 +487,29 @@ class LocalReminders {
     ),
   );
 
+  NotificationDetails _voiceDetails(String moment) {
+    final channel = voiceChannel(moment, _clipLanguage, _l);
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        channel.id,
+        channel.name,
+        importance: channel.importance,
+        priority: Priority.high,
+        sound: channel.sound,
+        icon: 'ic_stat_zad',
+      ),
+    );
+  }
+
   NotificationDetails _alarmDetails({
     List<AndroidNotificationAction>? actions,
+    String? voice,
   }) {
-    final channel = alarmChannel(_ref.read(alertPrefsProvider), _l);
+    final channel = alarmChannel(
+      _ref.read(alertPrefsProvider),
+      _l,
+      voice: voice,
+    );
     return NotificationDetails(
       android: AndroidNotificationDetails(
         channel.id,
@@ -494,7 +591,10 @@ class LocalReminders {
             title: _l.remDoseTitle,
             body: doseAlarmBody(m, _l),
             scheduledDate: at,
-            notificationDetails: _alarmDetails(actions: _doseActions),
+            notificationDetails: _alarmDetails(
+              actions: _doseActions,
+              voice: _doseVoice(t.hour * 60 + t.minute),
+            ),
             androidScheduleMode: mode,
             matchDateTimeComponents: DateTimeComponents.time,
             // Names the slot, so «أخدتها» / «أجّل» answer this exact dose.
@@ -515,8 +615,9 @@ class LocalReminders {
 
   /// The sentences said over the dose alarms (`ZadSpeakReceiver`), replaced
   /// whole: a dose cancelled or edited, or the switch off, leaves nothing.
-  /// Armed from the sleep window on the phone, then again if the server's
-  /// differs. Without [medicines], the ones on the phone.
+  /// Armed from the sleep window on the phone; if the server's differs, the
+  /// doses and prayers are scheduled again. Without [medicines], the ones on
+  /// the phone.
   Future<void> syncDoseSpeech([List<Medicine>? medicines]) async {
     final epoch = _speechEpoch;
     try {
@@ -528,25 +629,30 @@ class LocalReminders {
       }
       final list = medicines ?? _ref.read(pharmacyRepositoryProvider).cached();
       final device = _ref.read(localStoreProvider).device;
-      Future<void> arm(String? window) async {
-        final parts = window?.split(',');
+      final sayName = prefs.isEnabled(AlertPrefs.sayMedicineName);
+      // With Zad's tone the clip is in the ring itself: never two voices.
+      final spoken = sayName || prefs.notificationSoundUri != null;
+      Future<void> arm() async {
         if (epoch != _speechEpoch) return;
+        final hours = _sleepHours();
         await speaker.replace(
           kDoseSpeechGroup,
-          doseSpeech(
-            list,
-            l10n: _l,
-            zone: _ref.read(accountTimeZoneProvider),
-            bed: int.tryParse(parts?.first ?? '') ?? quietFromHour * 60,
-            wake: int.tryParse(parts?.last ?? '') ?? quietUntilHour * 60,
-            sayName: prefs.isEnabled(AlertPrefs.sayMedicineName),
-            country: _ref.read(accountCountryProvider),
-          ),
+          spoken
+              ? doseSpeech(
+                  list,
+                  l10n: _l,
+                  zone: _ref.read(accountTimeZoneProvider),
+                  bed: hours.bed,
+                  wake: hours.wake,
+                  sayName: sayName,
+                  country: _ref.read(accountCountryProvider),
+                )
+              : const <SpokenAlert>[],
         );
       }
 
       final cached = device.get(_sleepKey);
-      await arm(cached);
+      await arm();
       final String? fresh;
       try {
         final read = await _ref
@@ -561,7 +667,10 @@ class LocalReminders {
       await (fresh == null
           ? device.delete(_sleepKey)
           : device.put(_sleepKey, fresh));
-      await arm(fresh);
+      await arm();
+      // Which rings speak follows the window: schedule them again.
+      await syncDoses(list);
+      await syncPrayer();
     } on Object catch (e) {
       debugPrint('dose speech skipped: ${e.runtimeType}');
     }
@@ -810,6 +919,17 @@ class LocalReminders {
         final at = tz.TZDateTime.from(instant, zone);
         if (!at.isAfter(now)) continue;
         try {
+          // At its own time, outside the sleep hours, a salah says itself.
+          final hours = _sleepHours();
+          final says =
+              salah.containsKey(key) &&
+              _spokenOn &&
+              kClipLanguages.contains(_clipLanguage) &&
+              !inQuietHours(
+                at.hour * 60 + at.minute,
+                bed: hours.bed,
+                wake: hours.wake,
+              );
           await _plugin.zonedSchedule(
             id: _stableId(key),
             title: title,
@@ -817,6 +937,8 @@ class LocalReminders {
             scheduledDate: at,
             notificationDetails: key.startsWith('prayer|suhoor|')
                 ? _alarmDetails()
+                : says
+                ? _voiceDetails('prayer')
                 : _details(
                     _prayerChannel,
                     l.prayerChannel,

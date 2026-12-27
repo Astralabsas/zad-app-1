@@ -6,6 +6,8 @@ import { DOCUMENT_KINDS } from "./documents.ts";
 import { NATIVE_ALARM_TOOL, NATIVE_TIMER_TOOL, nativeAlarmEnabled } from "./nativeAlarm.ts";
 import { APPLY_GOAL_ADJUSTMENT_TOOL, memberGoalsOn } from "./memberGoalApply.ts";
 
+const DOSE_SIZE_HINT = "كام وحدة في المرة الواحدة (قرصين = 2) زي ما العميل قالها بس. ماقالش = سيبها، وماتحطش 1 من عندك";
+
 export const CHAT_TOOLS: ToolDef[] = [
   {
     name: "log_transaction",
@@ -263,6 +265,7 @@ export const CHAT_TOOLS: ToolDef[] = [
         name: { type: "string" },
         dosage: { type: "string", description: "التركيز والتعليمات بس (500mg، بعد الأكل). ممنوع التكرار هنا — مكانه daily_dose_count و dose_times" },
         daily_dose_count: { type: "number", description: "لازم يساوي عدد المواعيد في dose_times" },
+        units_per_dose: { type: "number", description: DOSE_SIZE_HINT },
         dose_times: { type: "string", description: "الساعات اللي العميل نطقها بنفسه بس، HH:MM مفصولة بفاصلة، ٢٤ ساعة. ممنوع 24:00 — استخدم 00:00. سيبها فاضية لو هو قال عدد مرات بس." },
         times_explicit: { type: "boolean", description: "true بس لو العميل نطق الساعات دي حرفياً في كلامه" },
         // نص حر (١٣/١١): «شريط» من الفاتورة كان بيترفض من الـenum قبل ما يوصل للمعالجة — ٥ من ٧ أدوية عند المالك.
@@ -296,6 +299,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       properties: {
         name: { type: "string" }, dosage: { type: "string" }, remaining_quantity: { type: "number" },
         daily_dose_count: { type: "number" },
+        units_per_dose: { type: "number", description: DOSE_SIZE_HINT },
         dose_times: { type: "string", description: "HH:MM مفصولة بفاصلة — الساعات اللي العميل نطقها بس" },
         times_explicit: { type: "boolean", description: "true بس لو العميل نطق الساعات دي حرفياً" },
         is_recurring: { type: "boolean", description: RECURRING_HINT },
@@ -979,7 +983,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       "يوم فيه كذا ميعاد ومشوار، أو كلام بيجمع ناس ووقت وعربية ودوا وفلوس: بيقول إيه اللي بيتعارض (وقت العميل، أو السواق، أو الفلوس)، والدوا وحاجات البيت اللي بتخلص لحد اليوم ده ومين يجيبها، والمتاح قبل وبعد لحد القبض، والسبب واختيار تاني. " +
       "بيقرا المتسجّل، واللي العميل قاله دلوقتي ومش متسجّل حطه في said زي ما قاله: السيرفر هو اللي بيحسب، وبيرفض أي رقم العميل ماقالوش. " +
       "action=plan (الافتراضي) قراءة بس ومابيغيّرش أي ميعاد. بيشوف مواعيد العميل نفسه ومشاوير سواق البيت، مش مواعيد باقي الأفراد. " +
-      "action=apply بعد موافقة العميل الصريحة: بيسجّل لكل فرد بالغ جزؤه من الخطة (لسه ماوصلش، بيوصل لوحده)؛ محتاج plan_key من رد plan. للبالغين بس.",
+      "action=apply بعد موافقة العميل الصريحة: بيسجّل لكل فرد بالغ جزؤه من الخطة (لسه ماوصلش، بيوصل لوحده)، وبينفّذ نصيب العميل نفسه (ميعاده يتنقل أو يتسجّل، وحاجات البيت على القايمة)؛ محتاج plan_key من رد plan. للبالغين بس.",
     input_schema: {
       type: "object",
       properties: {
@@ -1173,7 +1177,7 @@ export const CHAT_TOOLS: ToolDef[] = [
     name: "answer_member_agent",
     description:
       "العميل بيرد على سؤال جاي لعقله من فرد من عيلته (family.agent_asks في الـsnapshot): بيسمح يتردّ ولا لأ. " +
-      "reply = كلامه بالظبط (نعم/لأ/بعدين). ماتناديش غير بعد جواب صريح منه.",
+      "reply = كلامه بالظبط (نعم/لأ/بعدين). سؤال وصله هو (الـask بيقول كده): reply = الجزء اللي بيرد عليه من كلامه بالحرف. ماتناديش غير بعد جواب صريح منه.",
     input_schema: {
       type: "object",
       properties: {

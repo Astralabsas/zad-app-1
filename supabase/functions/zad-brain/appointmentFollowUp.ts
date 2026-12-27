@@ -10,6 +10,8 @@
 // - مرة واحدة لكل ميعاد: facts.appointment_follow_up.id في تحيات الصبح آخر ٣٠ يوم — مفيش جدول جديد.
 // - الجواب مابيتكتبش هنا: العقل بيسجّله بـremember في اللفة، ولو مارحش بيعرض يحجز تاني.
 
+import { isRepairVisit, openThings, repairQuestion, type Thing, thingIn } from "./homeMatter.ts";
+
 const DAY_MS = 86_400_000;
 
 /** نفس الميعاد مابيتسألش عنه تاني (التحيات اللي بنبص فيها). */
@@ -47,6 +49,13 @@ export function isVisit(a: Pick<FollowUpAppointment, "title" | "kind">): boolean
   return a.kind === "medical" || VISIT_WORDS.test(title);
 }
 
+/** The broken thing a technician's visit was for, while it is still open: «فني التلاجة», or «الفني» when one thing is open. */
+function repairOf(title: string, open: readonly Thing[]): Thing | null {
+  if (!isRepairVisit(title)) return null;
+  const named = thingIn(title);
+  return named ? open.find((t) => t.key === named.key) ?? null : open.length === 1 ? open[0] : null;
+}
+
 /** السؤال: الطبي «قالك إيه؟»، والباقي «عدّى إزاي؟». العقل بيصيغه بلهجة العميل. */
 export function followUpQuestion(a: Pick<FollowUpAppointment, "title" | "kind">): string {
   const title = a.title.trim();
@@ -75,22 +84,24 @@ export function followUpCandidate(
   rows: readonly FollowUpAppointment[],
   todayStartMs: number,
   asked: ReadonlySet<string>,
+  open: readonly Thing[] = [],
 ): AppointmentFollowUp | null {
   const from = todayStartMs - DAY_MS;
   const fits = rows.filter((a) => {
     const t = Date.parse(a.starts_at);
     return Number.isFinite(t) && t >= from && t < todayStartMs &&
       (a.recurrence ?? "once") === "once" && a.status !== "cancelled" &&
-      !asked.has(a.id) && isVisit(a);
+      !asked.has(a.id) && (isVisit(a) || !!repairOf(a.title, open));
   }).sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
   const a = fits[0];
   if (!a) return null;
+  const repair = repairOf(a.title, open);
   return {
     id: a.id,
     title: a.title.trim(),
     kind: a.kind ?? "other",
     on: new Date(from + DAY_MS / 2).toISOString().slice(0, 10),
-    question: followUpQuestion(a),
+    question: repair ? repairQuestion(repair) : followUpQuestion(a),
   };
 }
 
@@ -117,10 +128,12 @@ export async function loadAppointmentFollowUp(
         .gte("created_at", new Date(todayStartMs - ASKED_LOOKBACK_DAYS * DAY_MS).toISOString()),
     ]);
     if (apptRes.error || askedRes.error) return null;
+    const rows = (apptRes.data ?? []) as FollowUpAppointment[];
     return followUpCandidate(
-      (apptRes.data ?? []) as FollowUpAppointment[],
+      rows,
       todayStartMs,
       askedFollowUpIds(askedRes.data as Array<{ facts?: unknown }>),
+      rows.some((r) => isRepairVisit(r.title)) ? await openThings(sb, userId, Date.now()) : [],
     );
   } catch (e) {
     console.warn("[appointment-follow-up] read failed:", (e as Error)?.message);

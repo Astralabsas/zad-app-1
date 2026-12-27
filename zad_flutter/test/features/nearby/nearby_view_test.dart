@@ -83,11 +83,24 @@ void main() {
 
     expect(find.text('نشوف إيه حواليك؟'), findsOneWidget);
     expect(find.textContaining('مرة واحدة'), findsOneWidget);
+    expect(find.textContaining('مفيش حاجة قريبة'), findsNothing);
     expect(nearby.calls, isEmpty);
 
     await tester.tap(find.text('حدّد مكاني'));
     await tester.pump();
     expect(nearby.calls, <String>['locate']);
+  });
+
+  testWidgets('a first search that found no fix says so, start card stays', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const NearbyView(access: LocationAccess.granted, noFix: true),
+    );
+
+    expect(find.text('نشوف إيه حواليك؟'), findsOneWidget);
+    expect(find.textContaining('مقدرتش أحدد مكانك'), findsOneWidget);
   });
 
   testWidgets('closed for good: where to open it', (tester) async {

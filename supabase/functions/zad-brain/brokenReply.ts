@@ -21,3 +21,9 @@ export const BROKEN_REPLY_FALLBACK = "معلش، مقدرتش أوصل لإجا�
 export function brokenReplyFallback(done: readonly string[]): string {
   return done.length > 0 ? `اللي اتعمل: ${done.join("، ")}.` : BROKEN_REPLY_FALLBACK;
 }
+
+/** الموديل وقف عند حد الطول في نص كلمة: الرد بينتهي عند آخر جملة كاملة، من غير ترقيم قايمة سايب في الآخر. */
+export function wholeSentences(text: string): string {
+  const whole = /^[\s\S]*(?:[.!?؟…](?=\s)|\n)/u.exec(text)?.[0].replace(/\n\s*(?:[0-9٠-٩]+[.)-]|[-*•])\s*$/u, "").trimEnd();
+  return whole && whole.length > text.length / 3 ? whole : text.trimEnd() + "…";
+}

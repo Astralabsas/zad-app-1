@@ -22,6 +22,7 @@ function port(opts: { from: MeshMember; members: MeshMember[]; can?: (id: string
     get: async (id) => opts.rows?.find((r) => r.id === id) ?? null,
     settle: async (_i, _f, to, payload) => (log.settled.push([to, payload]), true),
     quiet: async () => opts.quiet === true,
+    freeRows: async () => [],
     notify: async (u, _t, b) => { log.notes.push([u, b]); },
   };
   return { p, log };

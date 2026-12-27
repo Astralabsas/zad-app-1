@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { BROKEN_REPLY_FALLBACK, brokenReplyFallback, isBrokenReply } from "./brokenReply.ts";
+import { BROKEN_REPLY_FALLBACK, brokenReplyFallback, isBrokenReply, wholeSentences } from "./brokenReply.ts";
 
 Deno.test("broken replies are caught", () => {
   for (const t of [
@@ -25,4 +25,10 @@ Deno.test("normal replies are left alone", () => {
 Deno.test("fallback says what was done", () => {
   assertEquals(brokenReplyFallback([]), BROKEN_REPLY_FALLBACK);
   assert(brokenReplyFallback(["ضفت لبن"]).includes("ضفت لبن"));
+});
+
+Deno.test("a cut reply ends at a whole sentence", () => {
+  assertEquals(wholeSentences("التصليح بـ 2.5 ألف.\n2. جهاز جديد أغلى.\n3. ولو الفن"), "التصليح بـ 2.5 ألف.\n2. جهاز جديد أغلى.");
+  assertEquals(wholeSentences("تمام؟ أولاً هنكلم الفني ونشوف هو جاي امتى وبعدها"), "تمام؟ أولاً هنكلم الفني ونشوف هو جاي امتى وبعدها…");
+  assertEquals(wholeSentences("هكلم الف"), "هكلم الف…");
 });

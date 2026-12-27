@@ -331,7 +331,7 @@ export interface HandoffDeliveryPort {
   senderName(userId: string): Promise<string | null>;
   /** للمستلم لوحده: "sent" أو "held" (السقف مسكه لملخص المساء) أو "none" (ولا قناة وصلت). */
   /** errandId: بيتحط تحت الرسالة زرارين هعملها/مش هقدر على تليجرام (طلبات errand بس). */
-  send(userId: string, title: string, body: string, errandId?: string): Promise<"sent" | "held" | "none">;
+  send(userId: string, title: string, body: string, errandId?: string, typed?: readonly string[]): Promise<"sent" | "held" | "none">;
 }
 
 export interface HandoffRunSummary { delivered: number; deferred: number; expired: number; failed: number }
@@ -365,15 +365,16 @@ export async function deliverDueHandoffs(port: HandoffDeliveryPort, nowMs = Date
       const body = withTime(text, h.payload?.scheduled_at, clock.tz);
       // 8.5: الوالد التاني: اسم المرسل واسم الطفل بس.
       const child = h.handoff_kind === "coparent_sync" ? String(h.payload?.child_name ?? "").trim() : "";
+      const said = [text, from ?? "", child];
       const r = h.handoff_kind === "coparent_sync"
-        ? await port.send(h.to_user_id, `${from ?? "الوالد التاني"}${child ? ` — عن ${child}` : ""}`, body)
+        ? await port.send(h.to_user_id, `${from ?? "الوالد التاني"}${child ? ` — عن ${child}` : ""}`, body, undefined, said)
         : isAlarm
-        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} عايز يظبط لك منبه`, `${body}. رد على زاد بنعم أو لأ: مش هيتظبط من غير موافقتك.`)
+        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} عايز يظبط لك منبه`, `${body}. رد على زاد بنعم أو لأ: مش هيتظبط من غير موافقتك.`, undefined, said)
         : h.handoff_kind === "agent_ask"
-        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} بيسأل`, askOwnerText(from ?? "", String(h.payload?.domain ?? ""), text))
+        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} بيسأل`, askOwnerText(from ?? "", String(h.payload?.domain ?? ""), text), undefined, said)
         : isErrand
-        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} محتاج منك حاجة`, `${body}. رد على زاد: هتقدر؟`, h.id)
-        : await port.send(h.to_user_id, from ? `تذكير من ${from}` : "تذكير من العيلة", body);
+        ? await port.send(h.to_user_id, `${from ?? "حد من العيلة"} محتاج منك حاجة`, `${body}. رد على زاد: هتقدر؟`, h.id, said)
+        : await port.send(h.to_user_id, from ? `تذكير من ${from}` : "تذكير من العيلة", body, undefined, said);
       if (r === "none") { await port.release(h.id); out.failed++; } else out.delivered++;
     } catch (e) {
       console.error("[handoff] send failed:", e instanceof Error ? e.message : e);
@@ -419,10 +420,10 @@ export function supabaseDeliveryPort(sb: SupabaseClient): HandoffDeliveryPort {
       const { data } = await sb.from("family_members").select("alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
       return (data as { alias?: string | null } | null)?.alias ?? null;
     },
-    async send(userId, title, body, errandId) {
-      const pushed = await pushToDevice(sb, userId, title, body, undefined, false, { critical: false });
+    async send(userId, title, body, errandId, typed) {
+      const pushed = await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }, undefined, typed);
       if (pushed === "capped") return "held";
-      const tg = await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, errandId);
+      const tg = await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, errandId, typed);
       return pushed === "sent" || tg === "delivered" ? "sent" : "none";
     },
   };
@@ -513,7 +514,7 @@ export interface RequestAnswerPort {
   /** الرد من قاعدة البيانات (zad_errand_answer_service): نفس قواعد التطبيق بالظبط، والتحويل لحد تاني جوّاها. */
   answer(id: string, userId: string, accept: boolean): Promise<ErrandAnswer | null>;
   name(userId: string): Promise<string | null>;
-  notify(userId: string, title: string, body: string): Promise<void>;
+  notify(userId: string, title: string, body: string, typed?: readonly string[]): Promise<void>;
   /** لهجة اللي طلب حسب سوقه: "sa" للسعودية، غير كده "eg". */
   dialect?(userId: string): Promise<"eg" | "sa">;
 }
@@ -534,15 +535,15 @@ export async function execAnswerMemberRequest(userId: string, input: any, port: 
   const message = row.payload?.message ?? "";
   const d = await port.dialect?.(row.from_user_id) ?? "eg";
   if (input.accept) {
-    await port.notify(row.from_user_id, `${who} وافق`, errandNotice({ status: "accepted", runner: who, item: message }, d) ?? "");
+    await port.notify(row.from_user_id, `${who} وافق`, errandNotice({ status: "accepted", runner: who, item: message }, d) ?? "", [message, who]);
     return "accepted: قولتله إنك هتعملها.";
   }
   if (r.rerouted_to !== undefined) {
     const next = r.rerouted_to || "فرد تاني";
-    await port.notify(row.from_user_id, `${who} مش هيقدر`, errandNotice({ status: "declined", runner: who, item: message, reroutedTo: next }, d) ?? "");
+    await port.notify(row.from_user_id, `${who} مش هيقدر`, errandNotice({ status: "declined", runner: who, item: message, reroutedTo: next }, d) ?? "", [message, who, next]);
     return `declined: قولتله إنك مش هتقدر، وبعتّ الطلب لـ${next}.`;
   }
-  await port.notify(row.from_user_id, `${who} مش هيقدر`, errandNotice({ status: "declined", runner: who, item: message }, d) ?? "");
+  await port.notify(row.from_user_id, `${who} مش هيقدر`, errandNotice({ status: "declined", runner: who, item: message }, d) ?? "", [message, who]);
   return "declined: قولتله إنك مش هتقدر، ومفيش حد تاني متاح يتبعتله الطلب.";
 }
 
@@ -569,9 +570,9 @@ export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort
       const { data } = await sb.from("family_members").select("alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
       return (data as { alias?: string | null } | null)?.alias ?? null;
     },
-    async notify(userId, title, body) {
-      await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }).catch(() => {});
-      await pushToTelegram(userId, title, body).catch(() => {});
+    async notify(userId, title, body, typed) {
+      await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }, undefined, typed).catch(() => {});
+      await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, undefined, typed).catch(() => {});
     },
     async dialect(userId) {
       const { data } = await sb.from("zad_users").select("country").eq("id", userId).maybeSingle();
@@ -607,7 +608,7 @@ export async function expireStaleErrands(port: ErrandExpiryPort, nowMs = Date.no
     const text = r.rerouted_to !== undefined && r.rerouted_to
       ? errandNotice({ status: "expired", runner: alias, item: e.payload?.message ?? null, reroutedTo: r.rerouted_to }, d) ?? step.senderText
       : step.senderText;
-    await port.notify(e.from_user_id, `${alias ?? "حد من العيلة"} مارّدش`, text);
+    await port.notify(e.from_user_id, `${alias ?? "حد من العيلة"} مارّدش`, text, [e.payload?.message ?? "", alias ?? "", r.rerouted_to || ""]);
   }
   return { expired };
 }

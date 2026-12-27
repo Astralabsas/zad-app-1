@@ -101,6 +101,10 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zad/ringtone")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "alarmVolume" -> result.success(
+                        (getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager)
+                            .getStreamVolume(android.media.AudioManager.STREAM_ALARM),
+                    )
                     "pick" -> {
                         val existing = call.argument<String>("existing")?.let(Uri::parse)
                             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)

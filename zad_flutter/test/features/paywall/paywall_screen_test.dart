@@ -147,6 +147,21 @@ void main() {
     await _leave(tester);
   });
 
+  testWidgets('the button names the plan whose card is checked', (
+    tester,
+  ) async {
+    await _pump(tester, still: true);
+    for (final (name, title) in <(String, String)>[
+      ('basic', 'الأساسية (Basic)'),
+      ('plus', 'المتقدمة (Plus)'),
+    ]) {
+      await tester.tap(find.text(title).first);
+      await tester.pump();
+      expect(find.byKey(ValueKey<String>('plan-check-$name')), findsOneWidget);
+      expect(find.text('اشترك في $title عبر Google Play'), findsOneWidget);
+    }
+  });
+
   testWidgets('tapping the plan already picked throws nothing', (tester) async {
     await _pump(tester);
     await tester.tap(find.text('المتقدمة (Plus)'));

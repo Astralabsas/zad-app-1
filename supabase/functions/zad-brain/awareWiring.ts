@@ -2,6 +2,7 @@
 // خلف ZAD_AWARE (مقفول). بيركب على كرون الساعة (run_wake_suggestions)؛ بيعدّي من pushToDevice فسقف الانتباه بيتطبق. مابينفّذش حاجة، بيقترح.
 // shortcut: مفيش LLM؛ المال (شهر-نهاية) مش على main لسه، والمخزون عنده رسالته (ZAD_STOCK_ASK) فمش بنكررها. mutedKinds فاضية لحد ما يبقى فيه إعداد.
 // «قيل» = صف في zad_attention_sends بقناة `aware:<key>` و critical=true (مابيتحسبش في السقف). المفتاح من أرقام ومعرّفات بس، من غير نص.
+import { doseSize } from "../_shared/or/pharmacyStock.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type Candidate, type Context, awarePick } from "../_shared/awarePick.ts";
 import { priorityPlan } from "../_shared/priorityPlan.ts";
@@ -64,6 +65,7 @@ export type FamilyMemberRow = {
   family_id?: string | null;
   member_kind?: string | null;
   birth_year?: number | null;
+  child_mode?: boolean | null;
 };
 
 export type FamilyShareRow = {
@@ -475,7 +477,8 @@ export function buildCandidates(
   }
   for (const m of meds) {
     if (m.is_recurring === false) continue;
-    const perDay = (m.daily_dose_count ?? 0) * (m.units_per_dose ?? 1);
+    const dose = doseSize(m.units_per_dose);
+    const perDay = (m.daily_dose_count ?? 0) * dose.units;
     if (!m.name || m.remaining_quantity == null || perDay <= 0) continue;
     const days = Math.floor(m.remaining_quantity / perDay);
     if (days > 3) continue;
@@ -483,6 +486,8 @@ export function buildCandidates(
     const label = alias ? `${m.name} (${alias})` : m.name;
     const text = days <= 0
       ? `${label} خلص أو على وشك.`
+      : !dose.known
+      ? `${label} قرب يخلص، ومش معروف بيكفي كام يوم.`
       : days === 1
       ? `${label} باقي منه يوم.`
       : `${label} باقي منه حوالي ${nf(days)} ${days <= 2 ? "يوم" : "أيام"}.`;
@@ -601,7 +606,7 @@ async function loadFamilySignals(
   }
 
   const [membersRes, sharesRes, myHouseholdRes, careRes, choresRes] = await Promise.all([
-    sb.from("family_members").select("id,user_id,role,alias,member_kind,birth_year").eq("family_id", familyId).limit(30),
+    sb.from("family_members").select("id,user_id,role,alias,member_kind,birth_year,child_mode").eq("family_id", familyId).limit(30),
     sb.from("zad_family_shares").select("owner_id,scope,status").eq("viewer_id", uid).eq("family_id", familyId).eq("status", "granted").limit(50),
     sb.from("zad_household_members").select("linked_user_id,display_name,kind").eq("user_id", uid).is("archived_at", null).limit(30),
     sb.from("zad_relative_care").select("responsible_id").eq("owner_id", uid).eq("status", "accepted").limit(50),
@@ -651,7 +656,7 @@ async function loadFamilySignals(
     if (id === uid) return false;
     if (grantedAny.has(id)) return true;
     const m = members.find((x) => x.user_id === id);
-    return meIsGuardian && (m?.role === "child" || childUserIds.has(id));
+    return meIsGuardian && (m?.child_mode === true || m?.role === "child" || childUserIds.has(id));
   });
 
   const [famMedsRes, famApptsRes] = await Promise.all([

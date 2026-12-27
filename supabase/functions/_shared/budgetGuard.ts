@@ -2,26 +2,30 @@
 // Rewarded Ad gating, Family Care exemptions, and fail-closed Postgres RPC spend reservation.
 //
 // Policy:
-//   * Total Google credit = $10.00; hard safety cap = $9.00 ($1.00 hard safety reserve).
-//   * 4 buckets (sum = $9.00):
-//       - google_pharmacy_paid: $2.00
-//       - google_maps_paid:     $2.50
-//       - google_tts_paid:      $3.50
-//       - google_llm_emergency: $1.00
+//   * Monthly Google budget = $40.00 (owner decision 27/12/2026; Google's own credit is $10 a month, the
+//     rest is billed); hard safety cap = $38.50 ($1.50 hard safety reserve).
+//   * 4 buckets (sum = $38.50 per UTC month; the database counter starts over each month):
+//       - google_pharmacy_paid: $1.50
+//       - google_maps_paid:     $32.00 (1,000 Nearby Search Pro calls at list price; Google bills the
+//                                       first 5,000 a month at $0)
+//       - google_tts_paid:      $1.00
+//       - google_llm_emergency: $4.00
 //   * Free-first path ALWAYS: 10 Gemini free keys + 10 Groq keys tried before any
 //     google_llm_emergency spend.
 //   * Paid Google features / paid LLM emergency require a Rewarded Ad gate for free-tier
 //     users, WITH an explicit Family Care exemption (medicines, doses, health/care plans,
 //     emergencies are NEVER blocked by the Rewarded Ad gate — though still bounded by the
-//     hard $9.00 / per-bucket safety caps).
+//     hard $38.50 / per-bucket safety caps).
+//   * Exception: nearby shops (`guardedGoogleNearby`) have no Rewarded Ad gate (owner decision
+//     27/12/2026); a daily quota per app and per account bounds them.
 //   * Fail-closed on budget exhaustion, invalid inputs, or unavailable budget store
 //     (graceful fallback to free/text/OSM; never crashes or leaks secrets/PII).
 
 import { MAX_KEYS } from "./keyPool.ts";
 
-export const GOOGLE_TOTAL_CREDIT_USD = 10.0;
-export const GOOGLE_HARD_SAFETY_CAP_USD = 9.0;
-export const GOOGLE_SAFETY_RESERVE_USD = 1.0;
+export const GOOGLE_TOTAL_CREDIT_USD = 40.0;
+export const GOOGLE_HARD_SAFETY_CAP_USD = 38.5;
+export const GOOGLE_SAFETY_RESERVE_USD = 1.5;
 
 export const FREE_GEMINI_KEY_TARGET = 10;
 export const FREE_GROQ_KEY_TARGET = 10;
@@ -40,10 +44,10 @@ export const GOOGLE_BUDGET_BUCKETS: readonly GoogleBudgetBucket[] = Object.freez
 ]);
 
 export const GOOGLE_BUCKET_CAPS_USD: Readonly<Record<GoogleBudgetBucket, number>> = Object.freeze({
-  google_pharmacy_paid: 2.0,
-  google_maps_paid: 2.5,
-  google_tts_paid: 3.5,
-  google_llm_emergency: 1.0,
+  google_pharmacy_paid: 1.5,
+  google_maps_paid: 32.0,
+  google_tts_paid: 1.0,
+  google_llm_emergency: 4.0,
 });
 
 /** Conservative estimated USD cost per single paid call when caller does not specify a finer cost. */
@@ -62,7 +66,7 @@ const MICRO = 1_000_000;
 const toMicro = (usd: number): number => Math.round(usd * MICRO);
 const fromMicro = (micro: number): number => Math.round(micro) / MICRO;
 
-/** Sum of all per-bucket caps in USD (must equal GOOGLE_HARD_SAFETY_CAP_USD = $9.00). */
+/** Sum of all per-bucket caps in USD (must equal GOOGLE_HARD_SAFETY_CAP_USD = $38.50). */
 export function totalBucketCapsUsd(): number {
   let sumMicro = 0;
   for (const b of GOOGLE_BUDGET_BUCKETS) sumMicro += toMicro(GOOGLE_BUCKET_CAPS_USD[b]);
@@ -437,6 +441,8 @@ export interface BudgetStore {
 export interface BudgetTakeRequest {
   bucket: GoogleBudgetBucket;
   costUsd?: number;
+  /** Stop below the bucket's own cap, so what is left serves the calls that have nowhere else to go. */
+  bucketCapUsd?: number;
   adGate?: RewardedAdGateInput | null;
 }
 
@@ -521,7 +527,7 @@ export interface MemoryBudgetSnapshot {
 
 /**
  * In-memory atomic budget store using exact micro-USD integer arithmetic.
- * Enforces both per-bucket caps ($2.00/$2.50/$3.50/$1.00) and the $9.00 global cap.
+ * Enforces both per-bucket caps ($1.50/$32.00/$1.00/$4.00) and the $38.50 global cap.
  */
 export function memoryBudgetStore(
   initialSpent: Partial<Record<GoogleBudgetBucket, number>> = {},
@@ -618,7 +624,7 @@ export function memoryBudgetStore(
  *   1. Validates bucket and positive finite cost (fail-closed).
  *   2. Enforces Rewarded Ad gate when `req.adGate` is provided (with Family Care exemption)
  *      BEFORE touching the budget store.
- *   3. Reserves spend atomically against BOTH the per-bucket cap AND the $9.00 global cap.
+ *   3. Reserves spend atomically against BOTH the per-bucket cap AND the $38.50 global cap.
  *   4. Fails closed if the budget store is missing, errors, throws, or denies.
  */
 export async function authorizeGoogleSpend(
@@ -636,7 +642,7 @@ export async function authorizeGoogleSpend(
     };
   }
   const bucket = req.bucket;
-  const bucketCapUsd = GOOGLE_BUCKET_CAPS_USD[bucket];
+  const bucketCapUsd = Math.min(req.bucketCapUsd ?? Infinity, GOOGLE_BUCKET_CAPS_USD[bucket]);
   const costUsd = req.costUsd ?? GOOGLE_UNIT_COST_USD[bucket];
   if (!Number.isFinite(costUsd) || costUsd <= 0) {
     return {

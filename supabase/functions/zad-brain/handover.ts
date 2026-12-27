@@ -7,6 +7,7 @@
 // **من حساب العميل نفسه بس** — هو اللي بيسلّم بياناته. مفيش موقع ولا متابعة لحد (ZAD_LIVING_BRAIN.md §٣: تتبع البالغ ممنوع حتى
 // بموافقته)، ومفيش قراية من حساب الطرف التاني. حساب حتمي، صفر توكنز.
 
+import { doseSize } from "../_shared/or/pharmacyStock.ts";
 import { AMBULANCE_NUMBERS } from "./emergency.ts";
 
 export const HANDOVER_DEFAULT_DAYS = 3;
@@ -75,6 +76,11 @@ function daysOfMedicine(m: HandoverInput["medicines"][number]): number | null {
   return Math.floor(Number(m.remaining_quantity) / perDay);
 }
 
+/** اللي يتقال للي هيمسك البيت: من غير ما نعرف الجرعة كام وحدة مفيش عدد أيام. */
+function daysToSay(m: HandoverInput["medicines"][number]): number | null {
+  return doseSize(m.units_per_dose).known || Number(m.remaining_quantity) <= 0 ? daysOfMedicine(m) : null;
+}
+
 export function handoverCard(input: HandoverInput): HandoverCard {
   const days = Math.min(HANDOVER_MAX_DAYS, Math.max(1, Math.round(input.days) || HANDOVER_DEFAULT_DAYS));
   const from = input.today;
@@ -87,10 +93,10 @@ export function handoverCard(input: HandoverInput): HandoverCard {
     name: m.name,
     dosage: m.dosage,
     times: String(m.dose_times),
-    days_left: daysOfMedicine(m),
+    days_left: daysToSay(m),
   }));
   // هيخلص قبل ما الشفت يخلص (أو معاه) ⇒ لازم يتجاب.
-  const running_low = doses.filter((d) => d.days_left !== null && d.days_left <= days).map((d) => `${d.name} (${d.who})`);
+  const running_low = scheduled.flatMap((m, i) => (daysOfMedicine(m) ?? Infinity) <= days ? [`${doses[i].name} (${doses[i].who})`] : []);
 
   const appointments = input.appointments
     .filter((a) => {

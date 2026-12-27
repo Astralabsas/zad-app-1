@@ -3,6 +3,7 @@
 // so module-level key pools reflect the exact free-first production topology.
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1";
 import {
+  type BudgetStore,
   familyCareFromHistory,
   GOOGLE_BUCKET_CAPS_USD,
   GOOGLE_HARD_SAFETY_CAP_USD,
@@ -87,16 +88,16 @@ const BASE = {
   tools: [],
 };
 
-Deno.test("zad-brain budgetGuard re-exports exact $9.00/$10.00 caps and detects Family Care from turn history/tools", () => {
-  assertEquals(GOOGLE_TOTAL_CREDIT_USD, 10.0);
-  assertEquals(GOOGLE_HARD_SAFETY_CAP_USD, 9.0);
+Deno.test("zad-brain budgetGuard re-exports exact $38.50/$40.00 monthly caps and detects Family Care from turn history/tools", () => {
+  assertEquals(GOOGLE_TOTAL_CREDIT_USD, 40.0);
+  assertEquals(GOOGLE_HARD_SAFETY_CAP_USD, 38.5);
   assertEquals(GOOGLE_BUCKET_CAPS_USD, {
-    google_pharmacy_paid: 2.0,
-    google_maps_paid: 2.5,
-    google_tts_paid: 3.5,
-    google_llm_emergency: 1.0,
+    google_pharmacy_paid: 1.5,
+    google_maps_paid: 32.0,
+    google_tts_paid: 1.0,
+    google_llm_emergency: 4.0,
   });
-  assertEquals(totalBucketCapsUsd(), 9.0);
+  assertEquals(totalBucketCapsUsd(), 38.5);
 
   const fromTool = familyCareFromHistory([
     { role: "user", text: "تمام" },
@@ -143,23 +144,34 @@ Deno.test("free-first order: ALL 10 Gemini free keys THEN ALL 10 Groq keys are t
   }
 });
 
-Deno.test("Rewarded Ad gate blocks free user without ad on non-family-care turn; emergency paid key is NEVER called", async () => {
-  const store = memoryBudgetStore();
-  const s = stubPoolFetch();
+Deno.test("a free account with no ad gets the main brain up to its share of the month, and never a secret in an error", async () => {
+  const s = stubPoolFetch({ emergencyOkText: "رد العقل الأساسي" });
+  const free = { tier: "free", hasRewardedAdCredit: false };
+  const ask = (store: BudgetStore) =>
+    withBudgetGuard({ store, adGate: free }, () => callModel({ ...BASE, history: [{ role: "user", text: "احسب مصاريف القهوة" }] }));
   try {
-    const err = await assertRejects(() =>
-      withBudgetGuard(
-        { store, adGate: { tier: "free", hasRewardedAdCredit: false } },
-        () => callModel({ ...BASE, history: [{ role: "user", text: "احسب مصاريف القهوة" }] }),
-      )
-    );
-    assert(String(err).includes("rewarded_ad_required"), String(err));
+    assertEquals((await ask(memoryBudgetStore())).text, "رد العقل الأساسي");
+    const paidCalls = () => s.events.filter((e) => e.provider === "gemini_emergency").length;
+    assertEquals(paidCalls(), 1);
+
+    const cap = GOOGLE_BUCKET_CAPS_USD.google_llm_emergency, used = memoryBudgetStore({ google_llm_emergency: cap * 0.75 });
+    const err = await assertRejects(() => ask(used));
+    assert(String(err).includes("bucket_cap_exhausted"), String(err));
     assert(!String(err).includes("gpaid_emergency_secret_1"), "must never leak secret key in error");
-    assertEquals(s.events.filter((e) => e.provider === "gemini_emergency").length, 0);
-    assertEquals(store.snapshot().totalSpentUsd, 0);
+    assertEquals(paidCalls(), 1);
   } finally {
     s.restore();
   }
+});
+
+Deno.test("what free accounts cannot reach is still there for a subscriber, a watched ad and family care", async () => {
+  const cap = GOOGLE_BUCKET_CAPS_USD.google_llm_emergency;
+  const ask = (text: string, adGate: { tier: string; hasRewardedAdCredit?: boolean }) =>
+    guardEmergencyLlmCall({ history: [{ role: "user", text }], costUsd: 0.001, ctx: { store: memoryBudgetStore({ google_llm_emergency: cap * 0.8 }), adGate } });
+  assertEquals((await ask("احسب مصاريف القهوة", { tier: "free" })).reason, "bucket_cap_exhausted");
+  assertEquals((await ask("احسب مصاريف القهوة", { tier: "free", hasRewardedAdCredit: true })).allowed, true);
+  assertEquals((await ask("احسب مصاريف القهوة", { tier: "plus" })).allowed, true);
+  assertEquals((await ask("ميعاد جرعة دواء الضغط لبابا", { tier: "free" })).allowed, true);
 });
 
 Deno.test("Family Care exemption bypasses Rewarded Ad gate for medicines/doses/health/emergency turns", async () => {
@@ -184,11 +196,11 @@ Deno.test("Family Care exemption bypasses Rewarded Ad gate for medicines/doses/h
   }
 });
 
-Deno.test("fail-closed on google_llm_emergency $1.00 bucket exhaustion, $9.00 global exhaustion, and missing store", async () => {
+Deno.test("fail-closed on google_llm_emergency $4.00 bucket exhaustion, $38.50 global exhaustion, and missing store", async () => {
   const s = stubPoolFetch();
   try {
-    // 1) Bucket cap ($1.00) exhausted -> fails closed even for Family Care / paid subscriber
-    const exhaustedBucket = memoryBudgetStore({ google_llm_emergency: 1.0 });
+    // 1) Bucket cap ($4.00) exhausted -> fails closed even for Family Care / paid subscriber
+    const exhaustedBucket = memoryBudgetStore({ google_llm_emergency: 4.0 });
     const err1 = await assertRejects(() =>
       withBudgetGuard(
         { store: exhaustedBucket, adGate: { tier: "pro", isPaidSubscriber: true } },
@@ -198,12 +210,12 @@ Deno.test("fail-closed on google_llm_emergency $1.00 bucket exhaustion, $9.00 gl
     assert(String(err1).includes("bucket_cap_exhausted"), String(err1));
     assertEquals(s.events.filter((e) => e.provider === "gemini_emergency").length, 0);
 
-    // 2) Global cap ($9.00) exhausted -> fails closed
+    // 2) Global cap ($38.50) exhausted -> fails closed
     const exhaustedGlobal = memoryBudgetStore({
-      google_pharmacy_paid: 2.0,
-      google_maps_paid: 2.5,
-      google_tts_paid: 3.5,
-      google_llm_emergency: 1.0,
+      google_pharmacy_paid: 1.5,
+      google_maps_paid: 32.0,
+      google_tts_paid: 1.0,
+      google_llm_emergency: 4.0,
     });
     const dGlobal = await guardEmergencyLlmCall({
       history: [{ role: "user", text: "طوارئ" }],
@@ -320,4 +332,12 @@ Deno.test("PAID_TIER: free_busy, internal free-key lane, and cooling models spen
     globalThis.fetch = original;
     paidMod.setModelCooldownMsForTests(0);
   }
+});
+
+Deno.test("the last tenth of the chat bucket is kept for text that may go to no other model", async () => {
+  const cap = GOOGLE_BUCKET_CAPS_USD.google_llm_emergency;
+  const ctx = { store: memoryBudgetStore({ google_llm_emergency: cap * 0.95 }), adGate: { tier: "plus" } };
+  const ask = { history: [{ role: "user", text: "hi" }], costUsd: 0.001, ctx };
+  assertEquals((await guardEmergencyLlmCall(ask)).reason, "bucket_cap_exhausted");
+  assertEquals((await guardEmergencyLlmCall({ ...ask, noOtherModel: true })).allowed, true);
 });

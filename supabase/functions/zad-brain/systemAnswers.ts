@@ -4,8 +4,10 @@
 // Same bar as fastPath.ts: a wrong match is worse than a miss. Every pattern is anchored to the whole
 // message, and a missing fact gives null (the model takes it), never a guess and never a zero.
 
+import type { MatterAsk } from "./homeMatter.ts";
 import { CURRENCY_WORD, dayName, daysText, type Money, moneyIn } from "../_shared/arabicText.ts";
 import { countryCode } from "../_shared/dialect.ts";
+import { COUNTRY_NAMES_SAID, countryName, countryOf, STORE_NAMES, storeKeyOf } from "../_shared/storeCountry.ts";
 import { identifyProduct, productFamilyOf } from "../_shared/productKind.ts";
 import { normalizeDigits } from "./fastPath.ts";
 import { purchaseIntentFrom } from "./purchaseIntent.ts";
@@ -30,7 +32,11 @@ export type Ask =
   | { kind: "afford"; amount: number; item: string }
   /** «ناوي أشتري غسالة بـ٩٠٠٠»: kept as an intention, and weighed when a price was said. */
   | { kind: "intend"; item: string; amount: number | null }
-  | { kind: "restock"; budget: number };
+  | { kind: "restock"; budget: number }
+  /** «هاتلي لينك كارفور»: the shop's own site. [country] only when the customer named one. */
+  | { kind: "store_link"; store: string; said: string; country: string | null }
+  /** «أخبار التلاجة؟»: parsed and answered in homeMatter.ts. */
+  | MatterAsk;
 
 export type AskKind = Ask["kind"];
 export type Period = "today" | "yesterday" | "this_week" | "last_week" | "last_month";
@@ -62,6 +68,9 @@ export interface AskFacts {
   intentSaved?: boolean;
   /** «تمام» بعد سؤال من زاد هي رد عليه، مش كلام صغير: null = مانعرفش. */
   openQuestion?: boolean | null;
+  /** The shop's page in [country], from zad_popular_stores. */
+  storeLink?: { url: string; country: string } | null;
+  matter?: string | null;
 }
 
 /** Answered from zad_budget_state and the spends alone, so without the whole snapshot (moneySnap). */
@@ -72,12 +81,20 @@ export const BUDGET_ASKS: ReadonlySet<AskKind> = new Set<AskKind>([
 /** Money is never read out to a child account. */
 export const MONEY_ASKS: ReadonlySet<AskKind> = new Set<AskKind>([...BUDGET_ASKS, "subscriptions", "debts", "restock"]);
 
+/** Spent and received since pay day. `state.spent` counts from the day the balance was set, which only the balance is built on. */
+export function cycleSpend(state: Record<string, unknown>) {
+  return {
+    spent: state.cycle_spent ?? state.spent, income: state.cycle_income ?? state.income,
+    byCategory: (state.cycle_by_category ?? state.by_category) as Record<string, number> | undefined,
+  };
+}
+
 /** The money fields of the snapshot, straight from their one authority. */
 export function moneySnap(state: Record<string, unknown>, startDay: number | null = null) {
   const timezone = String(state.timezone ?? "UTC");
   return {
     currency: state.currency, country: state.country, available: state.available, remaining: state.remaining, committed: state.committed,
-    spent: state.spent, dailyAllowanceLeft: state.daily_allowance_left, byCategory: state.by_category, obligations: state.committed_items,
+    ...cycleSpend(state), dailyAllowanceLeft: state.daily_allowance_left, obligations: state.committed_items,
     cycle: { start_day: startDay, cycle_start: String(state.cycle_start), cycle_end: String(state.cycle_end), days_left: Number(state.days_left ?? 0), timezone },
     now_local: localNowContext(timezone), data_errors: [] as Array<{ source: string }>,
   };
@@ -102,7 +119,7 @@ const DAY = "(?: (النهارده|النهارده ده|اليوم|بكره|ب�
 const CUR = "(?: ?(?:جنيه|ريال|درهم|دينار|egp|sar|aed|kwd))?";
 const rx = (...parts: string[]) => parts.map((p) => new RegExp(`^(?:${p})$`));
 
-type SimpleKind = Exclude<AskKind, "forecast" | "spent_category" | "spent_period" | "fx" | "have_item" | "appointments" | "gold" | "weather" | "afford" | "intend" | "restock">;
+type SimpleKind = Exclude<AskKind, "forecast" | "spent_category" | "spent_period" | "fx" | "have_item" | "appointments" | "gold" | "weather" | "afford" | "intend" | "restock" | "store_link">;
 const SIMPLE: Array<[SimpleKind, RegExp[]]> = [
   ["money_left", rx(
     `(?:فاضل|فاضلي|باقي|متبقي)(?: (?:معايا|معي|لي|ليا|عندي))? (?:كام|كم|قد ايه)(?: (?:في|من) (?:الميزانيه|المصروف|الفلوس|الراتب|المرتب))?${PERIOD}`,
@@ -329,6 +346,14 @@ const RESTOCK = rx(
   `(?:اجيب|اشتري) (?:ايه|وش|ايش) للبيت ب ?(\\d{1,7}(?:\\.\\d{1,2})?)${CUR}`,
 );
 
+const SHOP = `(${STORE_NAMES})(?: (?:في |بتاع )?(${COUNTRY_NAMES_SAID}))?`;
+const NOT_THERE = `(?:,? (?:مش|مو) (?:في )?(?:${COUNTRY_NAMES_SAID}))?`;
+const STORE_LINK = rx(
+  `(?:لا )?(?:انا )?(?:(?:ممكن|عايز|عايزه|عاوز|عاوزه|محتاج|ابي|ابغي|ابغا|هات|هاتلي|هات لي|هاتي|جيب|جيبلي|جيب لي|ابعت|ابعتلي|ابعت لي|ارسل|ارسل لي|ارسلي|عطني|اعطني|وريني) )*(?:لينك|رابط|موقع|link)(?: (?:موقع|متجر|محل|تطبيق))? ${SHOP}${NOT_THERE}`,
+  // Correcting the country: «لا كارفور مصر مش تركيا».
+  `(?:لا )?(?:انا )?(?:(?:عايز|عايزه|عاوز|عاوزه|قصدي|ابي|ابغي) )*(${STORE_NAMES}) (?:في |بتاع )?(${COUNTRY_NAMES_SAID})${NOT_THERE}`,
+);
+
 const tomorrowWord = (w: string | undefined) => !!w && /بكره|بكرا|باجر|غدا/.test(w);
 const first = (patterns: RegExp[], m: string) => {
   for (const p of patterns) {
@@ -371,6 +396,8 @@ export function parseAsk(raw: string): Ask | null {
     if (type === "next") return { kind: "appointments", day: "next" };
     return { kind: "appointments", day: !a[1] ? "next" : tomorrowWord(a[1]) ? "tomorrow" : "today" };
   }
+  hit = first(STORE_LINK, m);
+  if (hit) return { kind: "store_link", store: storeKeyOf(hit[1])!, said: asTyped(raw, hit[1]), country: hit[2] ? countryOf(hit[2]) : null };
   hit = first(GOLD, m);
   if (hit) return { kind: "gold", karat: hit[1] ?? null };
   hit = first(FX, m);
@@ -501,10 +528,18 @@ const risesOf = (now: Spend, before: Spend) =>
     .filter((r) => (before.byCategory[r.name] ?? 0) > 0 && r.rise >= Math.max(1, r.spent * 0.1))
     .sort((a, b) => b.rise - a.rise);
 
-interface Stock { name: string; qty: unknown; unit?: string | null; daysLeft: number | null }
+interface Stock { name: string; qty: unknown; unit?: string | null; daysLeft: number | null; confidence?: string; threshold?: unknown; restockMode?: string | null }
+/** Days that count: the home's own runout. A general guess ('prior') or the purchase cycle is not one. */
+const runoutDays = (s: Stock) => s.confidence === "prior" || s.confidence === "cycle" ? null : s.daysLeft ?? null;
+/** The one rule for «ناقص», as zad_view_pantry and the app: none left, or <= 2 days; the threshold only with no days. */
+const isMissing = (s: Stock) => {
+  if (!s.name || s.restockMode === "occasional") return false;
+  const qty = num(s.qty), days = runoutDays(s), min = num(s.threshold);
+  return qty === 0 || (days !== null ? days <= 2 : qty !== null && min !== null && qty <= min);
+};
 // deno-lint-ignore no-explicit-any
 const lowStock = (snap: any) =>
-  ((snap.stock ?? []) as Stock[]).filter((s) => s.name && (num(s.qty) === 0 || (s.daysLeft !== null && s.daysLeft !== undefined && s.daysLeft <= 2)));
+  ((snap.stock ?? []) as Stock[]).filter(isMissing);
 const onList = (list: readonly string[], name: string) => {
   const key = ` ${itemKey(name)} `, family = productFamilyOf(name);
   return list.some((i) => key.includes(` ${itemKey(i)} `) || ` ${itemKey(i)} `.includes(key) || (family !== null && productFamilyOf(i) === family));
@@ -529,9 +564,14 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
     case "bye": return "مع السلامة، وأنا موجود في أي وقت.";
     case "howru": return "الحمد لله تمام. قولّي أقدر أساعدك في إيه؟";
     case "ack": return facts.openQuestion === false ? "👍 وأنا موجود لو احتجت حاجة." : null;
+    case "home_matter": return facts.matter ?? null;
     case "gold": return goldAnswer(ask.karat, facts, today);
     case "recipes": return recipesAnswer(facts.recipes);
     case "fx": return fxAnswer(ask, facts);
+    case "store_link": {
+      const where = facts.storeLink && countryName(facts.storeLink.country);
+      return where ? `موقع ${ask.said} في ${where}:\n${facts.storeLink!.url}` : null;
+    }
   }
 
   const money = moneyIn(snap.currency);
@@ -577,7 +617,7 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
       const lines = [`صرفت ${money(spent)} من أول الدورة دي.`];
       const [top, next] = topOf(snap.byCategory, 2);
       if (top) lines.push(`أكتر حاجة: ${top[0]} ${money(top[1])}${next ? `، وبعدها ${next[0]} ${money(next[1])}` : ""}.`);
-      // «spent» counts from the day the customer set the balance; the comparison counts the cycle. Said only when they agree.
+      // The comparison adds up the listed spends; said only when they reach the same figure.
       const w = facts.window;
       const versus = w && Math.abs(w.now.total - spent) < 1 ? versusLastCycle(spent, w.before.total, money) : null;
       if (versus) lines.push(versus);
@@ -663,7 +703,11 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
       }
       const list = (snap.shopping_list_pending ?? []) as string[];
       const lines = low.slice(0, 8).map((s) =>
-        (num(s.qty) === 0 || s.daysLeft === 0 ? `- ${s.name}: خلص أو على وشك` : `- ${s.name}: فاضله حوالي ${daysText(s.daysLeft!)}`) +
+        (num(s.qty) === 0 || runoutDays(s) === 0
+          ? `- ${s.name}: خلص أو على وشك`
+          : runoutDays(s) === null
+          ? `- ${s.name}: الكمية قليلة`
+          : `- ${s.name}: فاضله حوالي ${daysText(runoutDays(s)!)}`) +
         (onList(list, s.name) ? " (في القايمة)" : "")
       );
       return `اللي قرب يخلص:\n${lines.join("\n")}`;

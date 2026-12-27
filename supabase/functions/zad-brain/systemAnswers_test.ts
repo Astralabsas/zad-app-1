@@ -28,7 +28,7 @@ Deno.test("of the eval set only the listed ids are answered by the system", () =
   }
 });
 
-const PHRASES: Record<Ask["kind"], string[]> = {
+const PHRASES: Record<Exclude<Ask["kind"], "home_matter">, string[]> = {
   money_left: ["فاضل كام", "كام فاضل", "باقي معايا كام الشهر ده؟", "كم باقي عندي؟", "معايا كام دلوقتي", "كام معايا", "وش المتبقي من الراتب", "المتاح", "رصيدي", "رصيدي كام", "يا زاد فاضل كام في الميزانية", "فاضل كام من المرتب", "الميزانية فاضل فيها كام"],
   spent: ["صرفت كام الشهر ده", "صرفنا قد ايه", "كم صرفت هالشهر", "وش صرفت", "مصروفي كام", "كام اللي صرفته", "مصاريفي كام"],
   spent_category: ["صرفت كام على الأكل", "كم صرفت على المطاعم هالشهر", "صرفت قد ايه في المواصلات", "وش صرفت على البنزين", "مصروف الفواتير كام", "صرفنا كام ع البقالة"],
@@ -64,6 +64,7 @@ const PHRASES: Record<Ask["kind"], string[]> = {
   howru: ["عامل ايه؟", "ازيك", "شلونك يا زاد", "كيف حالك", "كيفك", "وش أخبارك", "عاملة ايه"],
   afford: ["أقدر أشتري غسالة ب 9000؟", "لو اشتريت موبايل بـ 12,000 جنيه", "ينفع اجيب جاكيت ب ٨٠٠", "يمديني أشتري جوال بـ 3000 ريال", "لو جبت تلاجة بسعر 15000", "هل اقدر اخد شنطة ب 500 دلوقتي"],
   restock: ["معايا 500 أجيب ايه للبيت؟", "معي ٢٠٠ ريال وش اشتري للبيت", "عندي 1000 جنيه اجيب ايه للبيت", "معايا 300 ايه اجيب للبيت", "اجيب ايه للبيت ب 400", "معي 150 ايش اشتري للبيت"],
+  store_link: ["هاتلي لينك كارفور", "ابعتلي لينك كارفور مصر", "عايز رابط نون", "لينك موقع امازون؟", "أبي رابط جرير", "لا كارفور مصر مش تركيا"],
   intend: ["ناوي أشتري غسالة", "عايز أشتري لابتوب ب 20000 جنيه"],
 };
 
@@ -301,4 +302,37 @@ Deno.test("rates, recipes, brands of one product and what a spend leaves", () =>
   assertStringIncludes(leftAfter(moneySnap({ ...state, available: -200 }))!, "أكبر من اللي معاك بـ 200 جنيه");
   assertEquals(leftAfter(moneySnap({ ...state, available: null })), null);
   assertStringIncludes(answerAsk({ kind: "money_left" }, { snap: moneySnap(state) })!, "المتاح معاك 3,150 جنيه.");
+});
+
+Deno.test("spent this cycle is one figure in every answer, whatever day the balance was set on", () => {
+  // 5,000 set 38 days ago, pay day eight days ago, 1,000 spent since.
+  const state = {
+    currency: "EGP", country: "EG", available: -1000, remaining: -1000, committed: 0, spent: 6000, by_category: { البقالة: 6000 }, committed_items: [],
+    cycle_spent: 1000, cycle_income: 0, cycle_by_category: { البقالة: 1000 }, cycle_start: "2030-01-05", cycle_end: "2030-02-05", days_left: 23, timezone: "UTC",
+  };
+  const spend = (day: string, amount: number): AskSpendRow => ({ amount, category: "البقالة", created_at: `${day}T12:00:00Z` });
+  const snap = { ...moneySnap(state), now_local: { date: "2030-01-13", hour: 12 } } as AskFacts["snap"];
+  const facts: AskFacts = { snap, window: cycleWindow([spend("2029-12-20", 5000), spend("2030-01-10", 1000)], "UTC", "2030-01-05", "2030-01-13") };
+  for (const kind of ["spent", "top_category", "analyze"] as const) {
+    const said = answerAsk({ kind }, facts)!;
+    assertStringIncludes(said, "1,000 جنيه", kind);
+    assert(!said.includes("6,000"), said);
+  }
+  // A server without the new fields still answers.
+  assertEquals(moneySnap({ ...state, cycle_spent: undefined }).spent, 6000);
+});
+
+Deno.test("«ايه الناقص» names what the pantry card names: none left or two days, else the threshold", () => {
+  const stock = [
+    { name: "سكر", qty: 6, daysLeft: 14, confidence: "known", threshold: 7 },
+    { name: "لبن", qty: 6, daysLeft: 0, confidence: "known", threshold: null },
+    // A general guess and a purchase cycle are not the home's rate: the threshold decides.
+    { name: "ملح", qty: 1, daysLeft: 20, confidence: "prior", threshold: 2 },
+    { name: "شاي", qty: 1, daysLeft: 1, confidence: "cycle", threshold: null },
+    { name: "رنجة", qty: 0, daysLeft: null, restockMode: "occasional" },
+  ];
+  const said = ask("ايه ناقص في البيت", { snap: snap({ stock }) })!;
+  assertStringIncludes(said, "- لبن");
+  assertStringIncludes(said, "- ملح: الكمية قليلة");
+  for (const not of ["سكر", "شاي", "رنجة"]) assert(!said.includes(not), said);
 });

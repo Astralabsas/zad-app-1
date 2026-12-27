@@ -215,7 +215,7 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       const forPerson = holder.forPerson;
       const forMember = holder.memberName ? ` في صيدلية ${holder.memberName}` : "";
       const { data: existingMeds } = await sb.from("zad_pharmacy_items")
-        .select("id,name,dosage,dose_times,remaining_quantity,for_person")
+        .select("id,name,dosage,dose_times,remaining_quantity,units_per_dose,for_person")
         .eq("user_id", medOwner);
       const medKey = itemKey(medName);
       const dupe = (existingMeds ?? []).find(
@@ -223,7 +223,7 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
           (row.name.trim().toLowerCase() === medName.toLowerCase() || itemKey(row.name) === medKey) &&
           // Rows saved before names were unified («أمي») still match «ماما».
           (normalizeForPerson(row.for_person) ?? "").toLowerCase() === (forPerson ?? "").toLowerCase(),
-      ) as { id: string; dosage: string | null; dose_times: string | null } | undefined;
+      ) as { id: string; dosage: string | null; dose_times: string | null; units_per_dose: number | null } | undefined;
 
       if (dupe) {
         const patch: Record<string, unknown> = {};
@@ -231,6 +231,7 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         const nextDosage = input.dosage != null ? String(input.dosage).trim() : "";
         if (nextDosage && nextDosage !== (dupe.dosage ?? "").trim()) patch.dosage = nextDosage;
         if (input.quantity != null) patch.remaining_quantity = input.quantity;
+        if (input.units_per_dose !== undefined && input.units_per_dose !== dupe.units_per_dose) patch.units_per_dose = input.units_per_dose;
         if (typeof input.is_recurring === "boolean") patch.is_recurring = input.is_recurring;
         if (Object.keys(patch).length > 0) {
           // من الباب (م٢.٥): الصف ممكن يكون في صيدلية فرد موافق، والباب بيتأكد من الموافقة بنفسه.
@@ -259,6 +260,7 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         name: medName,
         dosage: input.dosage ? String(input.dosage).trim() : null,
         daily_dose_count: input.daily_dose_count ?? 1,
+        ...(input.units_per_dose === undefined ? {} : { units_per_dose: input.units_per_dose }),
         dose_times: doseTimes,
         unit: normalizedUnit,
         remaining_quantity: input.quantity ?? 1,
@@ -280,6 +282,10 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       const prnHint = recurring == null && !doseTimes
         ? " اسأله بهدوء لو الدوا ده يومي بانتظام ولا عند اللزوم بس قبل ما تفترض تكراره."
         : "";
+      // السؤال مرة واحدة، ساعة التسجيل. الكريم بيتسجل صفر من الداتابيز، فمابيتسألش عليه.
+      const sizeHint = (made.payload.after as { units_per_dose?: number | null } | undefined)?.units_per_dose == null
+        ? " اسأله مرة واحدة بياخد كام في المرة (قرص؟ قرصين؟)، ولما يرد نادِ update_pharmacy_item بـunits_per_dose. لحد ما يرد ماتقولش بيكفي كام يوم."
+        : "";
       if (holder.memberName) {
         const notice = memberNoticeNames(input.member_notice, medName);
         if (notice) {
@@ -292,11 +298,11 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         }
         return `اتسجل "${medName}"${forMember} — التذكير هيروح لـ${holder.memberName}، ولو جرعة فاتت هبلغك.` +
           (doseTimes ? ` المواعيد: ${doseTimes}.` : notice ? ` مواعيده لسه — سألت ${holder.memberName} عليها.` : " من غير مواعيد لسه، فمفيش تذكير لحد ما تتحدد — ماتخترعش ميعاد.") +
-          prnHint;
+          prnHint + sizeHint;
       }
       return doseTimes
-        ? `اتسجل "${medName}" — المواعيد: ${doseTimes}. التذكير هيشتغل بعد أول فتح للتطبيق.`
-        : `اتسجل "${medName}" في الصيدلية — من غير مواعيد ومفيش تذكير. لو بياخده بانتظام اسأله الساعة كام، وماتخترعش ميعاد.${prnHint}`;
+        ? `اتسجل "${medName}" — المواعيد: ${doseTimes}. التذكير هيشتغل بعد أول فتح للتطبيق.${sizeHint}`
+        : `اتسجل "${medName}" في الصيدلية — من غير مواعيد ومفيش تذكير. لو بياخده بانتظام اسأله الساعة كام، وماتخترعش ميعاد.${prnHint}${sizeHint}`;
     }
     case "update_pharmacy_item": {
       const spokenRaw = String(input.name ?? "").trim();
@@ -394,6 +400,7 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       const patch: Record<string, unknown> = {};
       if (input.dosage !== undefined) patch.dosage = String(input.dosage).trim();
       if (input.remaining_quantity !== undefined) patch.remaining_quantity = input.remaining_quantity;
+      if (input.units_per_dose !== undefined) patch.units_per_dose = input.units_per_dose;
       if (typeof input.is_recurring === "boolean") patch.is_recurring = input.is_recurring;
       if (input.dose_times !== undefined) {
         const normalized = normalizeDoseTimes(input.dose_times, input.times_explicit);

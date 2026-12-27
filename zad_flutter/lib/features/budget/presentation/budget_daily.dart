@@ -51,7 +51,7 @@ class BudgetDaily extends ConsumerWidget {
     final days = math.max(1, period.daysToLiveOn(now));
     final coverage = spendCoverage(
       spent: snapshot.spent,
-      cap: snapshot.openingBalance,
+      cap: snapshot.cycleMoney,
       capConfirmed: snapshot.limitConfirmed,
       cycleLengthDays: snapshot.cycleLengthDays,
       daysLeft: snapshot.daysLeft,

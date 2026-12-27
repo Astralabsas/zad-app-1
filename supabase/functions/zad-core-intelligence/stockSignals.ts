@@ -122,6 +122,11 @@ export function medicineRows(items: readonly PharmacyRow[], today: string): Medi
     const per = `${arDigits(r.remaining)} وحدة ÷ ${arDigits(r.dailyUnits)} في اليوم (جرعات اليوم × وحدات الجرعة)`;
     const status: MedicineStatus = r.remaining <= 0 ? "out" : r.daysLeft <= SOON_MEDICINE_DAYS ? "soon" : r.daysLeft <= REORDER_MEDICINE_DAYS ? "reorder" : "ok";
     if (status === "ok") continue;
+    // ١.٤.٠ بيكتب عدد الأيام الناقص صفر، فالمش معروف بياخد الحالة اللي بيعرضها «من غير توقع».
+    if (!r.daysKnown) {
+      out.push({ name, status: "as_needed", days_left: null, source: "قرب يخلص، ومش معروف الجرعة كام وحدة" });
+      continue;
+    }
     out.push({ name, status, days_left: r.remaining <= 0 ? 0 : r.daysLeft, source: per });
   }
   const rank: Record<MedicineStatus, number> = { out: 0, soon: 1, reorder: 2, as_needed: 3, ok: 4 };

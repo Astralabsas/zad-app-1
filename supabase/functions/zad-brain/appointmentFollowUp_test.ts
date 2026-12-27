@@ -1,3 +1,4 @@
+import { THINGS } from "./homeMatter.ts";
 import { assertEquals } from "jsr:@std/assert@1";
 import {
   askedFollowUpIds,
@@ -145,4 +146,16 @@ Deno.test("load reads yesterday's one-offs and skips what was asked", async () =
 Deno.test("a failed read asks nothing", async () => {
   const sb = fakeSb({ zad_appointments: { data: [appt({})] }, zad_voice_moments: { error: { message: "boom" } } });
   assertEquals(await loadAppointmentFollowUp(sb, "u1", "2026-11-01T22:00:00.000Z"), null);
+});
+
+Deno.test("yesterday's technician is asked about only while the thing is still broken", () => {
+  const fridge = THINGS.find((t) => t.key === "fridge")!, washer = THINGS.find((t) => t.key === "washer")!;
+  const start = Date.parse("2026-11-01T22:00:00Z"), none = new Set<string>();
+  const ask = (title: string, open: typeof THINGS) =>
+    followUpCandidate([appt({ title, kind: "personal" })], start, none, open)?.question ?? null;
+  assertEquals(ask("فني التلاجة", [fridge, washer]), "الفني جه؟ التلاجة اشتغلت؟");
+  assertEquals(ask("الفني", [fridge]), "الفني جه؟ التلاجة اشتغلت؟");
+  assertEquals(ask("الفني", [fridge, washer]), null);
+  assertEquals(ask("فني التلاجة", []), null);
+  assertEquals(ask("فني التلاجة", [washer]), null);
 });

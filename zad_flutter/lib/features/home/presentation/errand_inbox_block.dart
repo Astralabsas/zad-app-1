@@ -111,28 +111,18 @@ class ErrandInboxBlock extends ConsumerWidget {
       'declined' => l.errandStDeclined,
       _ => l.errandStWaiting,
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        ZadRequestCard(
-          tokens: tokens,
-          from: e.role == 'sent' ? e.toAlias : e.fromAlias,
-          message: e.text,
-          status: status,
-        ),
-        if (buy)
-          TextButton(
-            key: const ValueKey<String>('errand-bought'),
-            onPressed: () => _bought(context, e, acts, run),
-            child: Text(l.errandBought),
-          ),
-        if (runner && e.status == 'accepted')
-          TextButton(
-            key: const ValueKey<String>('errand-unavailable'),
-            onPressed: () => _unavailable(context, e, acts, run),
-            child: Text(l.errandUnavailable),
-          ),
-      ],
+    final unavailable = runner && e.status == 'accepted';
+    return ZadRequestCard(
+      tokens: tokens,
+      from: e.role == 'sent' ? e.toAlias : e.fromAlias,
+      message: e.text,
+      status: status,
+      acceptKey: const ValueKey<String>('errand-bought'),
+      acceptLabel: buy ? l.errandBought : null,
+      onAccept: buy ? () => _bought(context, e, acts, run) : null,
+      declineKey: const ValueKey<String>('errand-unavailable'),
+      declineLabel: unavailable ? l.errandUnavailable : null,
+      onDecline: unavailable ? () => _unavailable(context, e, acts, run) : null,
     );
   }
 

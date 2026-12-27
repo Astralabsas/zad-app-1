@@ -107,5 +107,5 @@ Deno.test("failed scheduled calls, a spent budget and a dead check all alert", (
     now,
   });
   assertEquals(d.reason, "budget");
-  assertEquals(d.issues, ["رصيد جوجل خلص: الشات الذكي (1.00 من 1.00 دولار)", "رصيد جوجل قرب يخلص: الخرايط (2.27 من 2.50 دولار)"]);
+  assertEquals(d.issues, ["رصيد جوجل خلص لحد الشهر الجاي: الشات الذكي (1.00 من 1.00 دولار)", "رصيد جوجل قرب يخلص: الخرايط (2.27 من 2.50 دولار)"]);
 });

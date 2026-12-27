@@ -2,7 +2,7 @@
 // مدخلات الحساب بنفس منطق describeReorder في zad-brain/pharmacyReorderTool.ts (restockQty = remaining_quantity، dosesTakenSince = 0)
 // عشان الرقمين مايختلفوش. الإشعار لصاحب الصف بس (user_id)، مفيش مشاركة عيلة، والنص مابيقولش لمين الدوا.
 import { isQuietHourIn, type QuietWindow } from "../../zad-brain/shared.ts";
-import { daysOfSupply, type PharmacyStockInput, shouldReorder } from "./pharmacyStock.ts";
+import { daysOfSupply, doseSize, type PharmacyStockInput, shouldReorder } from "./pharmacyStock.ts";
 
 export const MAX_MEDS_IN_NOTE = 3;
 export const DAILY_PHARMACY_CAP = 1;
@@ -21,6 +21,8 @@ export interface ShortMed {
   id: string;
   name: string;
   days: number;
+  /** false = مش معروف الجرعة كام وحدة: days للترتيب بس ومابتتقالش. */
+  daysKnown: boolean;
 }
 
 export type ShortagePlan =
@@ -31,11 +33,10 @@ export type ShortagePlan =
 export function toStockInput(r: PharmacyItemRow): PharmacyStockInput | null {
   if (r.remaining_quantity === null || r.remaining_quantity === undefined || !Number.isFinite(Number(r.remaining_quantity))) return null;
   const times = Number(r.daily_dose_count ?? 0);
-  const units = Number(r.units_per_dose ?? 1);
   return {
     restockQty: Math.max(0, Number(r.remaining_quantity)),
     dosesTakenSince: 0,
-    unitsPerDose: Number.isFinite(units) && units > 0 ? units : 1,
+    unitsPerDose: doseSize(r.units_per_dose).units,
     timesPerDay: Number.isFinite(times) && times > 0 ? times : 0,
   };
 }
@@ -54,7 +55,7 @@ export function planPharmacyShortage(a: {
     if (!input || !shouldReorder(input)) continue;
     const days = daysOfSupply(input);
     if (days === null) continue;
-    short.push({ id: r.id, name: r.name.trim(), days });
+    short.push({ id: r.id, name: r.name.trim(), days, daysKnown: days <= 0 || doseSize(r.units_per_dose).known });
   }
   short.sort((x, y) => x.days - y.days || x.name.localeCompare(y.name));
   const meds = short.slice(0, MAX_MEDS_IN_NOTE);
@@ -102,7 +103,7 @@ export const SHORTAGE_TITLE = "دواءك قرب يخلص";
 
 /** الصيدلية مش مضمونة تظهر: nearest = null لو مفيش مكان أو الموقع مش فريش. */
 export function shortageMessage(meds: readonly ShortMed[], nearest: NearPharmacy | null): string {
-  const first = meds.slice(0, MAX_MEDS_IN_NOTE).map((m) => `${m.name} ${daysText(m.days)}.`).join(" ");
+  const first = meds.slice(0, MAX_MEDS_IN_NOTE).map((m) => `${m.name} ${m.daysKnown ? daysText(m.days) : "قرب يخلص، ومش معروف بيكفي كام يوم"}.`).join(" ");
   // الرصيد صفر من عدّ الجرعات: يمكن جاب علبة ومابلّغش، فالسؤال أصدق من «هيخلص النهارده» كل كام يوم.
   const ask = meds.some((m) => m.days <= 0) ? " لو جبت جديد قولّي العدد وأنا أظبطه." : "";
   if (!nearest) return first + ask;

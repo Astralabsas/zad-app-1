@@ -16,6 +16,8 @@ class ZadRequestCard extends StatelessWidget {
     this.onAccept,
     this.declineLabel,
     this.onDecline,
+    this.acceptKey = const ValueKey('request-accept'),
+    this.declineKey = const ValueKey('request-decline'),
     super.key,
   });
 
@@ -42,6 +44,12 @@ class ZadRequestCard extends StatelessWidget {
 
   /// Callback when the decline button is pressed.
   final VoidCallback? onDecline;
+
+  /// Keys of the two buttons (tests and journeys find them by key).
+  final Key acceptKey;
+
+  /// See [acceptKey].
+  final Key declineKey;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +118,7 @@ class ZadRequestCard extends StatelessWidget {
                   child: SizedBox(
                     height: 44,
                     child: FilledButton(
-                      key: const ValueKey('request-accept'),
+                      key: acceptKey,
                       onPressed: onAccept,
                       style: FilledButton.styleFrom(
                         backgroundColor: tokens.accent,
@@ -121,22 +129,24 @@ class ZadRequestCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: SizedBox(
-                    height: 44,
-                    child: OutlinedButton(
-                      key: const ValueKey('request-decline'),
-                      onPressed: onDecline,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: tokens.ink,
-                        side: BorderSide(color: tokens.line),
-                        minimumSize: const Size.fromHeight(44),
+                if (onDecline != null) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SizedBox(
+                      height: 44,
+                      child: OutlinedButton(
+                        key: declineKey,
+                        onPressed: onDecline,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: tokens.ink,
+                          side: BorderSide(color: tokens.line),
+                          minimumSize: const Size.fromHeight(44),
+                        ),
+                        child: Text(declineLabel ?? ''),
                       ),
-                      child: Text(declineLabel ?? ''),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ],
