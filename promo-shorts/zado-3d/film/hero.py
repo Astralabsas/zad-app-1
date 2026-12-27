@@ -39,11 +39,11 @@ def cat(p, n):
 SP = cat(PROF, 140); DEP = .95
 def skin(x, z, off=0): r = np.interp(z, SP[14:, 1], SP[14:, 0]); return np.array([x, -math.sqrt(max(r * r - x * x, 1e-6)) * DEP - off, z])
 EYE, MOUTH = [(-.345, 1.03), (.345, 1.03)], (0, .74)
-G0, G1, G2, PINK = (np.array(lin(c)[:3]) for c in ("#159A66", "#3BD39A", "#A6F0CC", "#FF8FA0"))
+G0, G1, G2, PINK = (np.array(lin(c)[:3]) for c in ("#2CC48A", "#62E8B4", "#D6FCE8", "#FF9AA8"))
 def tint(P, r):   # colour of the coat: deep on the crown, mint on the belly, warm cheeks
     x, y, z = P.T; t = np.clip((z - .1) / 1.9, 0, 1)[:, None]; c = G1 * (1 - t * .55) + G0 * t * .55
     b = np.exp(-((x / .62) ** 2 + ((z - .42) / .38) ** 2))[:, None] * (y < 0)[:, None] * .55; c = c * (1 - b) + G2 * b
-    for s in (-1, 1): k = np.exp(-(((x - s * .60) / .17) ** 2 + ((z - .77) / .11) ** 2) ** 1.3)[:, None] * (y < 0)[:, None] * .85; c = c * (1 - k) + PINK * k
+    for s in (-1, 1): k = np.exp(-(((x - s * .60) / .17) ** 2 + ((z - .77) / .11) ** 2) ** 1.3)[:, None] * (y < 0)[:, None] * .7; c = c * (1 - k) + PINK * k
     return c * r[:, None]
 root = bpy.data.objects.new("zado", None); C.objects.link(root); ME = []
 def part(o): o.parent = root; ME.append(o); return o
@@ -60,7 +60,7 @@ part(mesh("body", V, gridF(128, len(SP), True), under, tint(V, np.full(len(V), .
 n = 330000; seg = np.diff(SP, axis=0); ln = np.linalg.norm(seg, axis=1); wt = ln * (SP[1:, 0] + SP[:-1, 0]); i = g.choice(len(seg), n, p=wt / wt.sum()); u = g.random(n)[:, None]; q = SP[i] + seg[i] * u; t = g.random(n) * 2 * np.pi
 P = np.c_[np.cos(t) * q[:, 0], np.sin(t) * q[:, 0] * DEP, q[:, 1]]; nr, nz = seg[i, 1] / ln[i], -seg[i, 0] / ln[i]; N = np.c_[np.cos(t) * nr, np.sin(t) * nr / DEP, nz]; N /= np.linalg.norm(N, axis=1)[:, None]
 L = .062 * g.uniform(.65, 1.2, n); keep = np.ones(n, bool); front = P[:, 1] < 0
-for ex, ez in EYE: d = np.hypot((P[:, 0] - ex) / .175, (P[:, 2] - ez) / .215); keep &= ~(front & (d < 1)); L = np.where(front, L * np.clip((d - .75) / .9, .28, 1), L)
+for ex, ez in EYE: d = np.hypot((P[:, 0] - ex) / .132, (P[:, 2] - ez) / .172); keep &= ~(front & (d < 1)); L = np.where(front, L * np.clip((d - .75) / .9, .28, 1), L)
 d = np.where(P[:, 2] < .83, np.hypot(P[:, 0] / .205, (P[:, 2] - .83) / .235), np.where(np.abs(P[:, 0]) < .20, 1 + (P[:, 2] - .83) / .15, 9)); keep &= ~(front & (d < 1)); L = np.where(front, L * np.clip((d - .8) / .9, .3, 1), L)
 fur("fur", P[keep], N[keep], L[keep], tint(P, g.uniform(.72, 1.25, n))[keep])
 def limb(c, s, R, n=26000, L0=.05):   # hand or foot: an ellipsoid with the same coat
@@ -82,13 +82,13 @@ for ex, ez in EYE:
     for (hx, hz, hr) in ((.30, .46, .20), (-.34, -.38, .085)):
         y = -math.sqrt(1 - hx * hx - hz * hz); W2 = np.array([hx, y, hz]); cc = (W2 * s * 1.0) @ R.T + c; v = np.stack([np.sin(Q) * np.cos(T), -np.cos(Q) * .16, np.sin(Q) * np.sin(T)], -1).reshape(-1, 3) * hr * .19; part(mesh("glint", v @ np.array(Euler((0, 0, yaw + math.asin(hx) * .8)).to_matrix()).T + cc, gridF(96, 90, True), gl))
 brow = mat("brow", "#0C4B36", .7)
-for ex, ez in EYE: part(tube([skin(ex + x, ez + .335 + .05 * math.cos(x * 9) + .03 * (ex > 0), .035) for x in np.linspace(-.12, .12, 7)], [.008, .019, .024, .025, .024, .019, .008], brow))
+for ex, ez in EYE: part(tube([skin(ex + x, ez + .335 + .05 * math.cos(x * 9) + .03 * (ex > 0), .075) for x in np.linspace(-.12, .12, 7)], [.008, .019, .024, .025, .024, .019, .008], brow))
 nx = 25; xs = np.linspace(-.185, .185, nx); rows = 12; V = []   # the open smile, with a hollow behind the coat
 for j in range(rows):
-    for x in xs: f = j / (rows - 1); w = math.sqrt(max(1 - (x / .1851) ** 2, 0)); z = .825 - .03 * (1 - w) * 0 - f * .215 * w; V.append(skin(x, z, -.05 * w * math.sin(f * math.pi) + .004))
+    for x in xs: f = j / (rows - 1); w = math.sqrt(max(1 - (x / .1851) ** 2, 0)); z = .825 - .03 * (1 - w) * 0 - f * .215 * w; V.append(skin(x, z, .014))
 part(mesh("mouth", V, [(j * nx + i, (j + 1) * nx + i, (j + 1) * nx + i + 1, j * nx + i + 1) for j in range(rows - 1) for i in range(nx - 1)], mat("mouth", "#5A0F1C", .35, .4)))
 th = np.linspace(0, 2 * np.pi, 40, endpoint=False); ph = np.linspace(-np.pi / 2 + .01, np.pi / 2 - .01, 20); T, Q = np.meshgrid(th, ph, indexing="ij"); B20 = np.stack([np.cos(T) * np.cos(Q), np.sin(T) * np.cos(Q), np.sin(Q)], -1).reshape(-1, 3)
-part(mesh("tongue", B20 * [.105, .05, .055] + skin(0, .655, -.035), gridF(40, 20, True), mat("tongue", "#F0607A", .3, .5, .3)))
+part(mesh("tongue", B20 * [.105, .05, .055] + skin(0, .665, .0), gridF(40, 20, True), mat("tongue", "#F0607A", .3, .5, .3)))
 # the sprout: two real leaves with a fold, a droop and veins
 stem = mat("stem", "#4F9A3A", .45, .2, .2); part(tube([(0, 0, 1.92), (.02, 0, 2.08), (.01, .01, 2.22), (.0, .0, 2.34)], [.058, .042, .036, .034], stem))
 lf = mat("leaf", "#58B83F", .35, .35, 0, None, .45); nn, ll = lf.node_tree.nodes, lf.node_tree.links; at = nn.new("ShaderNodeAttribute"); at.attribute_name = "col"; bs = nn["Principled BSDF"]; ll.new(at.outputs["Color"], bs.inputs["Base Color"]); [ll.new(at.outputs["Color"], x.inputs[0]) for x in nn if x.type == "BSDF_TRANSLUCENT"]
@@ -126,15 +126,15 @@ def put(o, x, y, k=1, yaw=None, tilt=.08, dz=0):
     q = bpy.data.objects.new(o.name, o.data); C.objects.link(q); s = K * k * o["k"]
     if y < -1: top, room = float(H(x, y)) + dz + o["h"] * s, CAM.z + (.25 - CAM.z) * (y - CAM.y) / 13.2 - (.0 if abs(x) < .9 else -.35); s *= min(1, max(.15, room / max(top, 1e-3)))   # nothing may stand between the lens and Zado
     q.scale = (s,) * 3; q.rotation_euler = (g.normal(0, tilt), g.normal(0, tilt), g.random() * 6.283 if yaw is None else yaw); q.location = (x, y, float(H(x, y)) + dz); return q
-CAM = Vector((-.35, -13.2, 1.25)); AIM = Vector((.0, 0, 1.72))
+CAM = Vector((-.35, -13.2, 1.25)); AIM = Vector((-.12, 0, 2.05))
 def spots(n, y0, y1, clear=1.25, pw=1.0):   # random places the lens can see
-    y = y0 + (y1 - y0) * g.random(n) ** pw; d = y - CAM.y; x = CAM.x + (AIM.x - CAM.x) * d / 13.2 + (g.random(n) * 2 - 1) * (.150 * d + .9); k = np.hypot((x - .12) / 1.25, (y + .1) / 1.15) > clear; return zip(x[k], y[k])
+    y = y0 + (y1 - y0) * g.random(n) ** pw; d = y - CAM.y; x = CAM.x + (AIM.x - CAM.x) * d / 13.2 + (g.random(n) * 2 - 1) * (.215 * d + .9); k = np.hypot((x - .12) / 1.25, (y + .1) / 1.15) > clear; return zip(x[k], y[k])
 def strew(name, n, y0, y1, lo, hi, clear=1.25, pw=1.0, dz=0, tilt=.1):
     L = SRC[name]
     for x, y in spots(n, y0, y1, clear, pw): put(L[g.integers(len(L))], x, y, g.uniform(lo, hi), dz=dz, tilt=tilt)
 X, Y = np.meshgrid(np.linspace(-26, 26, 160), np.linspace(-14, 46, 180), indexing="ij"); so = mat("soil", "#2E3A17", .95); mesh("ground", np.stack([X, Y, H(X, Y)], -1).reshape(-1, 3), gridF(160, 180, False), so)
-strew("moss_01", 1500, -5, 7, .9, 1.5, .0, dz=-.02); strew("grass_bermuda_01", 2600, -5, 14, .55, 1.0, .82); strew("grass_medium_01", 1100, 3.0, 30, .5, .9, 1.6, 1.3); strew("grass_medium_01", 60, -4, 1.5, .28, .42, 1.5)
-strew("celandine_01", 520, -4, 16, .7, 1.15, 1.25); strew("dandelion_01", 26, -3, 12, .7, 1.05, 1.7); strew("flower_gazania", 34, -3, 14, .7, 1.1, 1.6); strew("periwinkle_plant", 46, 1.2, 18, .55, .9, 1.9)
+strew("moss_01", 1500, -5, 7, .9, 1.5, .0, dz=-.02); strew("grass_bermuda_01", 3800, -5, 14, .55, 1.0, .82); strew("grass_medium_01", 1700, 3.0, 30, .5, .9, 1.6, 1.3); strew("grass_medium_01", 60, -4, 1.5, .28, .42, 1.5)
+strew("celandine_01", 700, -3, 18, .7, 1.15, 1.25); strew("dandelion_01", 26, -3, 12, .7, 1.05, 1.7); strew("flower_gazania", 34, -3, 14, .7, 1.1, 1.6); strew("periwinkle_plant", 46, 1.2, 18, .55, .9, 1.9)
 F, R_, D_, PW, SH = (SRC[k] for k in ("fern_02", "rock_moss_set_01", "dandelion_01", "periwinkle_plant", "shrub_01")); pick = lambda L: L[g.integers(len(L))]
 for x, y, k in ((-2.7, 1.6, .75), (2.9, 2.2, .85), (-3.6, 5, 1.1), (3.9, 6, 1.2), (.6, 7.5, 1.0), (-1.7, 9, 1.2), (5.0, 11, 1.5), (-5.2, 12, 1.5)): put(pick(F), x, y, k)
 for x, y, k in ((-2.05, .9, .30), (2.25, .75, .24), (3.3, 4.2, .6), (-4.2, 7.5, .8)): put(pick(R_), x, y, k, dz=-.12)
@@ -143,17 +143,34 @@ for x, y, k in ((-2.2, .5, .62), (2.35, 1.4, .72), (1.9, 3.0, .8), (-2.9, 3.0, .
 for x, y, k in ((-6, 15, 1.3), (6.4, 17, 1.4), (-2.4, 19, 1.4), (2.6, 21, 1.4)): put(pick(SH), x, y, k)
 for x, y, k, L in ((-1.75, -6.3, .30, F), (1.6, -6.0, .28, F), (1.45, -5.0, .5, D_), (-1.6, -4.6, .5, PW)): put(pick(L), x, y, k)   # soft shapes close to the lens
 v = g.normal(size=(170, 3)) * [2.6, 5, 1.1] + [0, 3, 2.3]; gm = mat("mote", "#FFE9B0", emit=6)   # pollen in the light
-for p in v[v[:, 2] > .4]: o = mesh("m", B20[::1] * g.uniform(.006, .016) + p, gridF(40, 20, True), gm)
+for p in v[(v[:, 2] > .4) & ((np.abs(v[:, 0]) > 1.6) | (v[:, 2] > 2.9) | (v[:, 1] > 1.5))]: o = mesh("m", B20[::1] * g.uniform(.006, .016) + p, gridF(40, 20, True), gm)
+
+# ---------- his world behind him: a mushroom-roofed home with lit windows, a stone path to its door, old trees ----------
+def lathe(name, pr, at, m, sq=1.0, col=None):
+    p = cat(np.array(pr, float), 60); t = np.linspace(0, 2 * np.pi, 72, endpoint=False); V = np.stack([np.outer(np.cos(t), p[:, 0]), np.outer(np.sin(t), p[:, 0]) * sq, np.tile(p[:, 1], (72, 1))], -1).reshape(-1, 3); return mesh(name, V + at, gridF(72, 60, True), m)
+HX, HY = -3.5, 17.0; h0 = np.array([HX, HY, float(H(HX, HY)) - .2]); wall, roof, wood, lamp = mat("wall", "#F6E3C0", .8), mat("roof", "#D8503A", .45, .3, .2), mat("wood", "#7A4A2A", .7), mat("lamp", "#FFC45C", emit=9)
+lathe("wall", [[1.5, 0], [1.62, .8], [1.55, 1.8], [1.35, 2.9], [1.2, 3.3]], h0, wall); lathe("roof", [[.02, 2.75], [1.3, 2.7], [2.55, 2.62], [2.8, 2.95], [2.35, 3.9], [1.35, 4.9], [.55, 5.45], [.02, 5.6]], h0, roof)
+for a_, z_, k in ((-1.9, 3.5, .34), (-1.35, 4.3, .30), (-1.0, 3.45, .26), (-2.5, 4.1, .25), (-1.6, 5.05, .2)): rr = float(np.interp(z_, [2.95, 3.9, 4.9, 5.45], [2.8, 2.35, 1.35, .55])); mesh("dot", B20 * [k, k, k] + h0 + [math.cos(a_) * rr, math.sin(a_) * rr, z_], gridF(40, 20, True), wall)
+for x, z, w_, h_, m in ((-.75, 1.75, .30, .36, lamp), (.95, 1.75, .28, .34, lamp), (.15, .85, .46, .95, wood), (.15, 1.35, .17, .17, lamp)): mesh("win", B20 * [w_, .10, h_] + h0 + [x, -math.sqrt(1.58 ** 2 - x * x) - (.06 if w_ < .2 else 0), z], gridF(40, 20, True), m)
+tube([h0 + [1.2, .3, 4.4], h0 + [1.25, .3, 5.3], h0 + [1.3, .3, 5.9]], [.24, .24, .30], wall)
+stone = mat("stone", "#CDBFA4", .8)
+for i, u in enumerate(np.linspace(0, 1, 26)): x = 1.5 * (1 - u) + (HX + .15) * u + 1.5 * math.sin(u * 5.2); y = 2.0 + (HY - 4.0) * u; mesh("st", B20 * [.42 * g.uniform(.8, 1.2), .30, .10] + [x, y, float(H(x, y)) + .05], gridF(40, 20, True), stone)
+bark = mat("bark", "#5B4029", .9)
+for x, y, hh, k in ((5.6, 23, 6.5, 6.5), (-9.0, 25, 7.5, 7.5), (0.8, 33, 7.0, 8.0), (9.5, 34, 8.0, 9.0), (-6.5, 38, 8.0, 9.0)):
+    z = float(H(x, y)); tube([(x, y, z - .3), (x + .3, y, z + hh * .35), (x - .1, y, z + hh * .7), (x + .2, y, z + hh)], [.75, .5, .42, .25], bark)
+    for i in range(15): t = g.normal(size=3); t /= np.linalg.norm(t); q = put(pick(SH[:2] + SH[-1:]), x + t[0] * 2.6, y + t[1] * 2.2, k * g.uniform(.45, .7), tilt=.6); q.location.z = z + hh * .8 + t[2] * 1.7
+L = SRC["flower_gazania"]   # flowers framing him, off his face
+for x, y, k in ((-2.3, -1.9, .85), (-2.7, -1.2, 1.0), (2.2, -2.0, .8), (2.75, -1.0, 1.0), (-1.9, .6, 1.1), (2.3, .7, 1.15)): put(pick(L), x, y, k)
 
 # ---------- light, air, lens ----------
 w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; n, l = w.node_tree.nodes, w.node_tree.links; e, mp, tc = n.new("ShaderNodeTexEnvironment"), n.new("ShaderNodeMapping"), n.new("ShaderNodeTexCoord"); e.image = bpy.data.images.load(AS + "/meadow.hdr")
 mp.inputs["Rotation"].default_value = (0, 0, -math.pi / 2); l.new(tc.outputs["Generated"], mp.inputs[0]); l.new(mp.outputs[0], e.inputs[0]); l.new(e.outputs[0], n["Background"].inputs[0]); n["Background"].inputs[1].default_value = .55
 def light(kind, loc, aim, e, c, size): d = bpy.data.lights.new(kind, kind); d.energy, d.color = e, lin(c)[:3]; o = bpy.data.objects.new(kind, d); C.objects.link(o); o.location = loc; o.rotation_euler = (Vector(loc) - Vector(aim)).to_track_quat("Z", "Y").to_euler(); setattr(d, "angle" if kind == "SUN" else "size", size); return o
 light("SUN", (5.5, 9, 6.2), (0, 0, 1), 8.5, "#FFCB82", math.radians(1.2)); light("AREA", (-5.5, -7, 5), (0, 0, 1.1), 520, "#FFE9D2", 4); light("AREA", (4, -9, 1.5), (0, 0, 1), 130, "#CFE9FF", 4)
-bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 14, 7)); b = bpy.context.object; b.scale = (44, 34, 18); vm = bpy.data.materials.new("air"); vm.use_nodes = True; n = vm.node_tree.nodes; n.remove(n["Principled BSDF"]); vs = n.new("ShaderNodeVolumeScatter"); vs.inputs["Color"].default_value = lin("#FFE7BE"); vs.inputs["Density"].default_value = .010; vs.inputs["Anisotropy"].default_value = .72; vm.node_tree.links.new(vs.outputs[0], n["Material Output"].inputs["Volume"]); b.data.materials.append(vm)
-c = bpy.data.cameras.new("c"); o = bpy.data.objects.new("c", c); C.objects.link(o); S.camera = o; c.sensor_fit = "VERTICAL"; c.sensor_height = 24; c.lens = 72; c.dof.use_dof = True; c.clip_end = 500
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 14, 7)); b = bpy.context.object; b.scale = (44, 34, 18); vm = bpy.data.materials.new("air"); vm.use_nodes = True; n = vm.node_tree.nodes; n.remove(n["Principled BSDF"]); vs = n.new("ShaderNodeVolumeScatter"); vs.inputs["Color"].default_value = lin("#FFF0D2"); vs.inputs["Density"].default_value = .0045; vs.inputs["Anisotropy"].default_value = .72; vm.node_tree.links.new(vs.outputs[0], n["Material Output"].inputs["Volume"]); b.data.materials.append(vm)
+c = bpy.data.cameras.new("c"); o = bpy.data.objects.new("c", c); C.objects.link(o); S.camera = o; c.sensor_fit = "VERTICAL"; c.sensor_height = 24; c.lens = 50; c.dof.use_dof = True; c.clip_end = 500
 if VIEW == "face": CAM = Vector((-.9, -9, 1.35)); AIM = Vector((.15, 0, 1.22)); c.lens = 88
-o.location = CAM; o.rotation_euler = (AIM - CAM).to_track_quat("-Z", "Y").to_euler(); c.dof.focus_distance = (Vector((.0, -.95, 1.05)) - CAM).length; c.dof.aperture_fstop = c.lens / 1000 / .26
+o.location = CAM; o.rotation_euler = (AIM - CAM).to_track_quat("-Z", "Y").to_euler(); c.dof.focus_distance = (Vector((.0, -.95, 1.05)) - CAM).length; c.dof.aperture_fstop = c.lens / 1000 / .17
 S.render.engine = "CYCLES"; Y = S.cycles; Y.samples = SPP; Y.use_denoising = True; Y.denoiser = "OPENIMAGEDENOISE"; Y.adaptive_threshold = .02; Y.max_bounces = 8; Y.diffuse_bounces = 3; Y.glossy_bounces = 3; Y.transmission_bounces = 4; Y.volume_bounces = 0; Y.transparent_max_bounces = 16; Y.sample_clamp_indirect = 5; Y.volume_step_rate = 4
 S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1080, 1350, PCT; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = .3
 S.use_nodes = True; T = S.node_tree; T.nodes.clear(); rl, gl, hs, co = (T.nodes.new("CompositorNode" + k) for k in ("RLayers", "Glare", "HueSat", "Composite")); gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 1.3; gl.size = 8; gl.mix = -.72; hs.inputs["Saturation"].default_value = 1.12; T.links.new(rl.outputs[0], gl.inputs[0]); T.links.new(gl.outputs[0], hs.inputs["Image"]); T.links.new(hs.outputs[0], co.inputs[0])
