@@ -528,10 +528,18 @@ const risesOf = (now: Spend, before: Spend) =>
     .filter((r) => (before.byCategory[r.name] ?? 0) > 0 && r.rise >= Math.max(1, r.spent * 0.1))
     .sort((a, b) => b.rise - a.rise);
 
-interface Stock { name: string; qty: unknown; unit?: string | null; daysLeft: number | null }
+interface Stock { name: string; qty: unknown; unit?: string | null; daysLeft: number | null; confidence?: string; threshold?: unknown; restockMode?: string | null }
+/** Days that count: the home's own runout. A general guess ('prior') or the purchase cycle is not one. */
+const runoutDays = (s: Stock) => s.confidence === "prior" || s.confidence === "cycle" ? null : s.daysLeft ?? null;
+/** The one rule for «ناقص», as zad_view_pantry and the app: none left, or <= 2 days; the threshold only with no days. */
+const isMissing = (s: Stock) => {
+  if (!s.name || s.restockMode === "occasional") return false;
+  const qty = num(s.qty), days = runoutDays(s), min = num(s.threshold);
+  return qty === 0 || (days !== null ? days <= 2 : qty !== null && min !== null && qty <= min);
+};
 // deno-lint-ignore no-explicit-any
 const lowStock = (snap: any) =>
-  ((snap.stock ?? []) as Stock[]).filter((s) => s.name && (num(s.qty) === 0 || (s.daysLeft !== null && s.daysLeft !== undefined && s.daysLeft <= 2)));
+  ((snap.stock ?? []) as Stock[]).filter(isMissing);
 const onList = (list: readonly string[], name: string) => {
   const key = ` ${itemKey(name)} `, family = productFamilyOf(name);
   return list.some((i) => key.includes(` ${itemKey(i)} `) || ` ${itemKey(i)} `.includes(key) || (family !== null && productFamilyOf(i) === family));
@@ -695,7 +703,11 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
       }
       const list = (snap.shopping_list_pending ?? []) as string[];
       const lines = low.slice(0, 8).map((s) =>
-        (num(s.qty) === 0 || s.daysLeft === 0 ? `- ${s.name}: خلص أو على وشك` : `- ${s.name}: فاضله حوالي ${daysText(s.daysLeft!)}`) +
+        (num(s.qty) === 0 || runoutDays(s) === 0
+          ? `- ${s.name}: خلص أو على وشك`
+          : runoutDays(s) === null
+          ? `- ${s.name}: الكمية قليلة`
+          : `- ${s.name}: فاضله حوالي ${daysText(runoutDays(s)!)}`) +
         (onList(list, s.name) ? " (في القايمة)" : "")
       );
       return `اللي قرب يخلص:\n${lines.join("\n")}`;

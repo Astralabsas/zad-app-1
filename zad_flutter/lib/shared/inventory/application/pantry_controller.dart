@@ -104,6 +104,10 @@ class PantryController extends Notifier<PantryView> {
   PantryView build() {
     final items = ref.read(inventoryRepositoryProvider).cached();
     unawaited(Future<void>.microtask(() => ref.mounted ? refresh() : null));
+    // The server's days can arrive after the pantry: judge it again.
+    ref.listen(pantryDaysProvider, (_, _) {
+      if (!_fetching) unawaited(_settle(state.items));
+    });
     return PantryView(items: items, shortages: _shortagesOf(items));
   }
 
@@ -141,6 +145,11 @@ class PantryController extends Notifier<PantryView> {
         () => ref.read(shoppingListRepositoryProvider).refresh(),
       ).timeout(const Duration(seconds: 5)).catchError((Object _) {});
       if (!ref.mounted) return;
+      // With no reading at all yet, read the days before adding to the list.
+      if (ref.read(pantryDaysProvider) == null) {
+        await ref.read(pantryDaysProvider.notifier).load(items);
+        if (!ref.mounted) return;
+      }
       _lastFetch = now;
       await _settle(items);
     } on Object catch (error) {
@@ -340,8 +349,15 @@ class PantryController extends Notifier<PantryView> {
     final now = ref.read(nowProvider)();
     final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
     final local = tz.TZDateTime.from(now.toUtc(), zone);
+    final server = ref.read(pantryDaysProvider);
     return shortagesIn(
       items,
+      serverDays: <String, double>{
+        for (final item in items)
+          if (server?[item.id] case final read?
+              when read.quantity == item.quantity)
+            item.id: read.days,
+      },
       today: DateTime.utc(local.year, local.month, local.day),
       // The house's own use, when the server has learnt it. Not yet read is
       // the threshold alone, as before.

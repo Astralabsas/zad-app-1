@@ -70,6 +70,8 @@ List<Shortage> shortagesIn(
   Map<String, ConsumptionRate> rates = const <String, ConsumptionRate>{},
   Set<String> notYetDue = const <String>{},
   Set<String> essential = const <String>{},
+  // The server's runout days by item id; they decide where they exist.
+  Map<String, double> serverDays = const <String, double>{},
 }) {
   final shortages = <Shortage>[];
   bool isEssential(InventoryItem i) =>
@@ -84,6 +86,7 @@ List<Shortage> shortagesIn(
         expiringWithinDays: expiringWithinDays,
         rate: rates[rateKey(item.itemName)],
         notYetDue: notYetDue.contains(rateKey(item.itemName)),
+        serverDays: serverDays[item.id],
       );
       if (reason != null) {
         shortages.add(
@@ -101,6 +104,12 @@ List<Shortage> shortagesIn(
       for (final m in group.members) m.itemName,
     ], rates);
     final familyEssential = group.members.any(isEssential);
+    // The staple's days are its stocked rows' together, or none at all.
+    final stocked = group.members.where((m) => m.quantity > 0);
+    final familyDays =
+        stocked.isNotEmpty && stocked.every((m) => serverDays[m.id] != null)
+        ? stocked.fold<double>(0, (sum, m) => sum + serverDays[m.id]!)
+        : null;
     if (group.isShortOut) {
       shortages.add(
         Shortage(
@@ -114,6 +123,7 @@ List<Shortage> shortagesIn(
           quantity: group.total,
           threshold: group.threshold,
           rate: familyRate,
+          serverDays: familyDays,
           fresh: group.members.any((m) => _addedOn(m, today)),
           // One brand bought recently keeps the staple off the list.
           notYetDue:
@@ -166,6 +176,7 @@ ShortageReason? shortageReasonFor(
   int expiringWithinDays = 3,
   ConsumptionRate? rate,
   bool notYetDue = false,
+  double? serverDays,
 }) {
   if (item.quantity <= 0) {
     return item.isOccasional ? null : ShortageReason.outOfStock;
@@ -184,6 +195,7 @@ ShortageReason? shortageReasonFor(
         rate: rate,
         fresh: _addedOn(item, today),
         notYetDue: notYetDue,
+        serverDays: serverDays,
       )) {
     return ShortageReason.runningLow;
   }
@@ -243,7 +255,10 @@ bool _isLow({
   required ConsumptionRate? rate,
   required bool fresh,
   bool notYetDue = false,
+  double? serverDays,
 }) {
+  // The server's days know the time passed and the customer's correction.
+  if (serverDays != null) return serverDays <= kLowStockDays;
   if (rate != null && rate.perDay > 0) {
     return quantity / rate.perDay <= kLowStockDays;
   }

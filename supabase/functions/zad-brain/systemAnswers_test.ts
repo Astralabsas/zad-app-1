@@ -321,3 +321,18 @@ Deno.test("spent this cycle is one figure in every answer, whatever day the bala
   // A server without the new fields still answers.
   assertEquals(moneySnap({ ...state, cycle_spent: undefined }).spent, 6000);
 });
+
+Deno.test("«ايه الناقص» names what the pantry card names: none left or two days, else the threshold", () => {
+  const stock = [
+    { name: "سكر", qty: 6, daysLeft: 14, confidence: "known", threshold: 7 },
+    { name: "لبن", qty: 6, daysLeft: 0, confidence: "known", threshold: null },
+    // A general guess and a purchase cycle are not the home's rate: the threshold decides.
+    { name: "ملح", qty: 1, daysLeft: 20, confidence: "prior", threshold: 2 },
+    { name: "شاي", qty: 1, daysLeft: 1, confidence: "cycle", threshold: null },
+    { name: "رنجة", qty: 0, daysLeft: null, restockMode: "occasional" },
+  ];
+  const said = ask("ايه ناقص في البيت", { snap: snap({ stock }) })!;
+  assertStringIncludes(said, "- لبن");
+  assertStringIncludes(said, "- ملح: الكمية قليلة");
+  for (const not of ["سكر", "شاي", "رنجة"]) assert(!said.includes(not), said);
+});

@@ -17,11 +17,16 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/data/consumption_observations.dart';
+import 'package:zad/shared/inventory/data/consumption_rates.dart';
 import 'package:zad/shared/inventory/data/inventory_remote.dart';
 import 'package:zad/shared/inventory/data/inventory_repository.dart';
+import 'package:zad/shared/inventory/data/pantry_learning.dart';
+import 'package:zad/shared/inventory/data/restock_cycles.dart';
 import 'package:zad/shared/inventory/data/shopping_list_repository.dart';
+import 'package:zad/shared/inventory/domain/consumption_rate.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/inventory_rules.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
@@ -1098,5 +1103,62 @@ void main() {
         expect(pantry.cached().single.quantity, 0);
       },
     );
+
+    test('only what the server days call missing goes on the list', () async {
+      pantryRemote.rows = <Map<String, dynamic>>[
+        for (final (id, name, quantity, threshold)
+            in <(String, String, int, int)>[
+          ('sugar', 'سكر', 6, 7),
+          ('milk', 'لبن', 6, 2),
+          ('salt', 'ملح', 1, 2),
+        ])
+          <String, dynamic>{
+            ...serverRow(id, name: name, quantity: quantity),
+            'low_stock_threshold': threshold,
+            'created_at': '2026-09-01T00:00:00Z',
+          },
+      ];
+      final container = ProviderContainer(
+        overrides: [
+          nowProvider.overrideWithValue(() => now),
+          accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+          inventoryRepositoryProvider.overrideWithValue(pantry),
+          shoppingListRepositoryProvider.overrideWithValue(shopping),
+          essentialItemsProvider.overrideWithValue(const <String>{}),
+          notYetDueProvider.overrideWith((ref) async => <String>{}),
+          consumptionRatesProvider.overrideWith(
+            (ref) async => <String, ConsumptionRate>{
+              rateKey('سكر'): (perDay: 3, known: true),
+            },
+          ),
+          pantryLearningRemoteProvider.overrideWithValue(_Days()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(pantryControllerProvider.notifier).refresh();
+
+      expect(
+        shopping.cached().map((l) => l.itemName).toSet(),
+        <String>{'لبن', 'ملح'},
+      );
+    });
   });
+}
+
+class _Days implements PantryLearningRemote {
+  @override
+  Future<List<PantryLearningRow>> fetch() async => <PantryLearningRow>[
+    for (final (id, days) in <(String, double)>[('sugar', 14), ('milk', 0)])
+      PantryLearningRow(
+        itemId: id,
+        itemName: id,
+        daysLeft: days,
+        stagnant: false,
+        ask: false,
+      ),
+  ];
+
+  @override
+  Future<Object?> answer(String itemId, String answer) async => null;
 }

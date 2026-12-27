@@ -1290,6 +1290,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
     const open = openedState(item.opened_at, item.opened_life_days);
     return {
       name: item.item_name, qty: item.quantity, unit: item.unit, daysLeft, confidence, rateKnown: cons?.rateKnown ?? false,
+      threshold: item.low_stock_threshold, restockMode: item.restock_mode,
       // م٣.١: معدل TSB في اليوم ونطاقه (٩٠٪)، والأيام الباقية من الأقل للأكتر. basis: prior = تقدير مبدئي من حجم
       // البيت بس، blended = أقل من ١٤ يوم قرايات، observed = من البيت نفسه. مش موجود لما مفيش ولا قراية ولا معدل مبدئي.
       ...(tsb && tsb.rate > 0 && rangeAgrees(daysLeft, tsb.daysLeftLow, tsb.daysLeftHigh)
