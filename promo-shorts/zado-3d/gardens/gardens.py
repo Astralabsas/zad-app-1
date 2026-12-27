@@ -87,7 +87,7 @@ def box(c, s, m, bevel=.05, r=(0, 0, 0)):
 def lathe_at(prof, p, m, s=1, r=(0, 0, 0)): return inst("l", lathe(prof), [p], rot(*r), np.array([[s] * 3], float), m)
 
 # ---------- Zado, measured from the app's own picture ----------
-PROF = np.array([[.001, .07], [.32, .07], [.66, .13], [.90, .25], [1.02, .43], [1.065, .66], [1.03, .90], [.92, 1.21], [.715, 1.53], [.44, 1.82], [.24, 1.95], [.001, 2.0]])
+PROF = np.array([[.001, .07], [.32, .07], [.66, .13], [.90, .25], [1.02, .43], [1.065, .66], [1.06, .90], [.99, 1.18], [.845, 1.47], [.62, 1.73], [.33, 1.93], [.001, 2.0]])
 def smooth_prof(p, n=60):   # Catmull-Rom through the measured points
     q = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]]); o = []
     for t in np.linspace(0, len(p) - 1.0001, n):
@@ -157,9 +157,9 @@ def path(c, c2):
 
 PET = (lambda b: (b[0] * [.5, .17, .09] + [.5, 0, .05], b[1]))(ball(8, 5))
 FLOWER = np.concatenate([PET[0] @ rot(0, -.35, i * 2 * math.pi / 6)[0].T for i in range(6)]), np.concatenate([PET[1] + i * len(PET[0]) for i in range(6)])
-def flowers(n, cols, size=.13, tall=(.22, .5), emit=0):
+def flowers(n, cols, size=.105, tall=(.22, .5), emit=0):
     for c, c2 in cols:
-        x, y, d = field(n, 4.2, 26, 1.3, .8); k = np.hypot(x / 1.35, (y + .6) / 1.1) > 1; x, y = x[k], y[k]; z = H(x, y); h = g.uniform(*tall, len(x)); s = size * g.uniform(.75, 1.3, len(x))
+        x, y, d = field(int(n * .55), 4.6, 28, 1.15, .8); k = (np.hypot(x / 1.45, (y + .4) / 1.2) > 1) & ~((np.abs(x) < 1.0) & (y < 0)); x, y = x[k], y[k]; z = H(x, y); h = g.uniform(*tall, len(x)); s = size * g.uniform(.75, 1.3, len(x))
         R = rot(g.uniform(.2, .9, len(x)), g.normal(0, .25, len(x)), g.normal(0, .5, len(x)))
         m = mat(c, .55, trans=.25, emit=emit); inst("fl", FLOWER, np.c_[x, y, z + h], R, np.c_[s, s, s], m)
         inst("fc", ball(8, 6), np.c_[x, y, z + h] + np.einsum("nij,j->ni", R, [0, 0, 1.]) * s[:, None] * .12, R, np.c_[s, s, s * .7] * .26, mat(c2, .6, emit=emit))
@@ -193,10 +193,10 @@ def island(x, y, z, k, c, c2):   # a floating piece of garden: the next world, s
 COIN = [(.001, -.07), (.92, -.07), (1, -.05), (1, .05), (.96, .07), (.84, .07), (.80, .035), (.001, .035)]
 def coins(P, s, R=None, m=None):
     T = lathe(COIN, 40); n = len(P); return inst("coins", T, P, rot(math.pi / 2 + g.normal(0, .15, n), 0, g.normal(0, .5, n)) if R is None else R, np.c_[s, s, s], m or GOLD)
-GOLD = mat("#F2B02E", .22, metal=1)
+GOLD = mat("#FFC02E", .26, metal=.55, coat=.5)
 
 def motes(n, c, k, r=(.012, .03)):
-    d = g.uniform(5, 18, n); s = g.uniform(*r, n); inst("motes", ball(8, 6), np.c_[(g.random(n) * 2 - 1) * .32 * d, CAM.y + d, g.uniform(.3, 5.5, n)], rot(0, 0, 0), np.c_[s, s, s], mat(c, .5, emit=k))
+    d = g.uniform(9.8, 20, n); s = g.uniform(*r, n); inst("motes", ball(8, 6), np.c_[(g.random(n) * 2 - 1) * .32 * d, CAM.y + d, g.uniform(.3, 5.5, n)], rot(0, 0, 0), np.c_[s, s, s], mat(c, .5, emit=k))
 
 def petals(n, c, c2, lo=.6, hi=5.2):
     d = g.uniform(5, 15, n); s = g.uniform(.05, .10, n); inst("petals", LEAF, np.c_[(g.random(n) * 2 - 1) * .32 * d, CAM.y + d, g.uniform(lo, hi, n)], rot(*(g.random((3, n)) * 6.3)), np.c_[s, s, s], mat(c, .5, c2, trans=.4))
@@ -228,10 +228,10 @@ if WORLD == "hero":
     flowers(420, [("#FFFFFF", "#F6B93B"), ("#FF8FB0", "#FFE08A"), ("#FFC845", "#C96A1E")]); clouds([(-5.5, 26, 11.2, 1.5), (6.5, 30, 9.5, 1.8), (1, 44, 14.5, 2.2)])
     island(-2.6, 15, 6.6, .9, G1, "#F2B02E"); island(3.4, 17, 7.6, 1.15, G1, "#A78BFA"); petals(70, "#FFB7C9", "#FFE3EA"); butterfly((-1.55, -1.2, 1.9), "#FFB52E", .17); butterfly((1.7, -.2, 2.7), "#7FA8FF", .14)
 elif WORLD == "money":
-    HAZE = ("#FFD9A0", .60); sky("#F08A4B", "#FFC46B", "#FFEBB8", 1.0); sun(4.6, "#FFC77A", 20, 128, 2); sun(1.4, "#FFE7C8", 40, -25, 12); ground("#8A8A35"); grass("#7F9A32", "#E2C04E"); path("#FFE9B8", "#E8C277")
+    HAZE = ("#FFE6B0", .50); sky("#FF9E6B", "#FFD08A", "#FFF3CF", 1.1); sun(3.6, "#FFD08A", 22, 128, 2); sun(2.3, "#FFF0D8", 40, -28, 12); ground("#7F9A3A"); grass("#6FA03A", "#D9CE55"); path("#FFE9B8", "#E8C277")
     zado(arms=(1, .1), eyes="open"); coins([(-1.28, -.36, 1.62)], np.array([.36]), rot(math.pi / 2, 0, .25))
     for x, y, k in ((-2.9, 3.0, 1.0), (3.1, 3.8, 1.08), (-5.0, 10, 1.3), (5.2, 12, 1.4), (-1.6, 19, 1.4), (3.2, 25, 1.6)):
-        B = tree(x, y, k, "#7C8E2C", "#D9BE4A"); n = 26; i = g.integers(0, 7, n); v = g.normal(size=(n, 3)); v[:, 1] = -abs(v[:, 1]) - .6; v /= np.linalg.norm(v, axis=1)[:, None]; coins(B[i, :3] + v * (B[i, 3] * 1.12)[:, None], np.full(n, .165 * k))
+        B = tree(x, y, k, "#6E9A34", "#E3CB52"); n = 26; i = g.integers(0, 7, n); v = g.normal(size=(n, 3)); v[:, 1] = -abs(v[:, 1]) - .6; v /= np.linalg.norm(v, axis=1)[:, None]; coins(B[i, :3] + v * (B[i, 3] * 1.12)[:, None], np.full(n, .165 * k))
     for x, y, n in ((1.55, -.9, 4), (1.95, -.35, 9), (2.05, -1.25, 2), (-1.75, -.2, 6), (-2.15, .5, 11)):   # savings that grow step by step
         coins(np.array([(x + g.normal(0, .015), y + g.normal(0, .015), H(x, y) + .04 + i * .075) for i in range(n)]), np.full(n, .27), rot(0, 0, 0)); s = np.array(on(x, y, .04 + n * .075)); tube([s, s + (0, 0, .16)], .012, STEM)
         for q in (-1, 1): ell(s + (q * .07, 0, .18), (.085, .04, .014), LEAFY, (0, q * -.4, 0))
@@ -245,7 +245,7 @@ elif WORLD == "kitchen":
     OR, TO, EG, GR = mat("#F47B20", .42, sss=.15, coat=.2), mat("#E5342B", .2, sss=.15, coat=.7), mat("#51265F", .18, coat=.8), mat("#3BA449", .5, trans=.2)
     def tuft(p, k, n=9):
         for i in range(n): a = i / n * 6.283; q = np.array(p); tube([q, q + np.array([.10 * math.cos(a), .10 * math.sin(a), .45]) * k, q + np.array([.34 * math.cos(a), .34 * math.sin(a), .72]) * k], np.array([.035, .035, .012]) * k, GR)
-    def carrot(x, y, k, r=(0, 0, 0)): lathe_at([(.001, -1.4), (.12, -1.1), (.27, -.5), (.40, .05), (.42, .25), (.30, .40), (.001, .42)], on(x, y, .22 * k), OR, k, r); tuft(on(x, y, .6 * k), k * .95)
+    def carrot(x, y, k, r=(0, 0, 0)): lathe_at([(.001, -1.4), (.12, -1.1), (.27, -.5), (.40, .05), (.42, .25), (.30, .40), (.001, .42)], on(x, y, .52 * k), OR, k, r); tuft(on(x, y, .9 * k), k * .95)
     def tomato(x, y, z, k):
         lathe_at([(.001, .02), (.45, 0), (.85, .2), (1, .6), (.88, 1.0), (.5, 1.22), (.15, 1.16), (.001, 1.12)], (x, y, z), TO, k)
         for i in range(5): a = i / 5 * 6.283 + .3; ell((x + .27 * k * math.cos(a), y + .27 * k * math.sin(a), z + 1.21 * k), (.32 * k, .10 * k, .035 * k), GR, (0, .12, a))
@@ -305,10 +305,14 @@ c = bpy.data.cameras.new("cam"); o = bpy.data.objects.new("cam", c); S.collectio
 o.location = CAM; o.rotation_euler = (Vector((0, 0, 2.12)) - CAM).to_track_quat("-Z", "Y").to_euler(); c.dof.use_dof = True; c.dof.focus_distance = 7.7; c.dof.aperture_fstop = 1.1
 S.render.engine = "CYCLES"; S.cycles.samples = SAMPLES; S.cycles.use_denoising = True; S.cycles.denoiser = "OPENIMAGEDENOISE"; S.cycles.adaptive_threshold = .03; S.cycles.max_bounces = 6; S.cycles.transparent_max_bounces = 4; S.cycles.sample_clamp_indirect = 6
 S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1080, 1350, PCT; S.render.threads_mode = "AUTO"
-S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Punchy"; S.view_settings.exposure = .35
-vl = S.view_layers[0]; vl.use_pass_mist = True; vl.use_pass_z = True; ms = S.world.mist_settings; ms.start, ms.depth, ms.falloff = 12, 60, "LINEAR"
-S.use_nodes = True; T = S.node_tree; T.nodes.clear(); N = lambda k: T.nodes.new(k); rl, mu, lt, m2, mx, gl, co = N("CompositorNodeRLayers"), N("CompositorNodeMath"), N("CompositorNodeMath"), N("CompositorNodeMath"), N("CompositorNodeMixRGB"), N("CompositorNodeGlare"), N("CompositorNodeComposite")
-lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 80; mu.operation = m2.operation = "MULTIPLY"; mu.inputs[1].default_value = HAZE[1]; mx.inputs[2].default_value = lin(HAZE[0]); gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 1.0; gl.size = 7; gl.mix = -.75
-L = T.links.new; L(rl.outputs["Mist"], mu.inputs[0]); L(rl.outputs["Depth"], lt.inputs[0]); L(mu.outputs[0], m2.inputs[0]); L(lt.outputs[0], m2.inputs[1]); L(m2.outputs[0], mx.inputs[0]); L(rl.outputs["Image"], mx.inputs[1]); L(mx.outputs[0], gl.inputs[0]); L(gl.outputs[0], co.inputs[0])
+S.view_settings.view_transform = "Khronos PBR Neutral"; S.view_settings.exposure = -.1
+for m in bpy.data.materials:   # haze lives in the materials, by distance, so edges stay clean
+    if m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value >= 1: continue
+    n, l = m.node_tree.nodes, m.node_tree.links; out = n["Material Output"].inputs[0]; src = out.links[0].from_socket
+    d, mr, lp, mu, e, x = (n.new("ShaderNode" + k) for k in ("CameraData", "MapRange", "LightPath", "Math", "Emission", "MixShader"))
+    mr.inputs[1].default_value, mr.inputs[2].default_value, mr.inputs[4].default_value = 12, 62, HAZE[1]; mu.operation = "MULTIPLY"; e.inputs[0].default_value = lin(HAZE[0])
+    l.new(d.outputs["View Distance"], mr.inputs[0]); l.new(mr.outputs[0], mu.inputs[0]); l.new(lp.outputs["Is Camera Ray"], mu.inputs[1]); l.new(mu.outputs[0], x.inputs[0]); l.new(src, x.inputs[1]); l.new(e.outputs[0], x.inputs[2]); l.new(x.outputs[0], out)
+S.use_nodes = True; T = S.node_tree; T.nodes.clear(); rl, gl, co = (T.nodes.new("CompositorNode" + k) for k in ("RLayers", "Glare", "Composite"))
+gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 1.2; gl.size = 7; gl.mix = -.8; T.links.new(rl.outputs["Image"], gl.inputs[0]); T.links.new(gl.outputs[0], co.inputs[0])
 os.makedirs(OUT, exist_ok=True); S.render.image_settings.file_format = "PNG"; S.render.filepath = os.path.join(os.path.abspath(OUT), WORLD + ".png"); bpy.ops.render.render(write_still=True)
 assert os.path.getsize(S.render.filepath) > 1000; print("GARDEN_DONE", WORLD)
