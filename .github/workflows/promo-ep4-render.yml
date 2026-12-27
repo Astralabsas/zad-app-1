@@ -1,0 +1,41 @@
+name: Promo ep4 render
+
+# رندر الحلقة ٤ (veo/ep4) بصوت الراوي الجديد، ونفس تشطيب الصوت بتاع الحلقة الأولى (render_parts.sh). مابيلمسش التطبيق ولا الإنتاج.
+on:
+  push:
+    branches: [promo/ep4-voice]
+    paths: ['veo/ep4/project/src/**', 'veo/ep4/project/public/v_ep4/**', '.github/workflows/promo-ep4-render.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: veo/ep4/project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: npm ci --no-audit --no-fund
+      - run: npx remotion bundle src/ep4/index.jsx --out-dir=/tmp/bundle --public-dir=public --log=error
+      - run: npx remotion render /tmp/bundle ep4 /tmp/raw.mp4 --concurrency=4 --crf=16 --log=error
+      - name: تشطيب الحلقة الأولى
+        run: |
+          mkdir -p out
+          A="highpass=f=45,equalizer=f=280:t=q:w=1.1:g=-1.5,equalizer=f=3600:t=q:w=1.2:g=1.5,acompressor=threshold=-20dB:ratio=2:attack=12:release=160:makeup=1.5"
+          ffmpeg -nostats -v error -y -i /tmp/raw.mp4 -vf hqdn3d=1.5:1.2:3:3 \
+            -af "$A,loudnorm=I=-14:TP=-2.5:LRA=9,aresample=192000,alimiter=limit=0.72:level=false,aresample=48000" \
+            -r 30 -c:v libx264 -preset fast -b:v 2850k -maxrate 6500k -bufsize 9000k -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -movflags +faststart out/hekayat-bayt-04.mp4
+          ffmpeg -nostats -hide_banner -i out/hekayat-bayt-04.mp4 -af ebur128=peak=true:framelog=quiet -f null - 2>&1 | grep -E "Duration|I:|Peak:"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hekayat-bayt-04
+          path: veo/ep4/project/out/hekayat-bayt-04.mp4
+          retention-days: 14

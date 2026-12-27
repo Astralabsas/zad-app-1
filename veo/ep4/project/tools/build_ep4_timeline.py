@@ -7,7 +7,7 @@ import json
 import os
 import re
 
-ROOT = "/workspaces/zad-app-1/veo/ep4/project"
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 VO_PATH = os.path.join(ROOT, "src", "ep4", "vo.json")
 EDIT_PATH = os.path.join(ROOT, "src", "ep4", "edit.json")
 MV_DIR = os.path.join(ROOT, "public", "mv")

@@ -17,7 +17,7 @@
    {
     "id": "4a1",
     "s": 0.0,
-    "d": 4.777,
+    "d": 5.237,
     "media": {
      "file": "e4_payday.jpg",
      "isVideo": false,
@@ -30,8 +30,8 @@
    },
    {
     "id": "4a2",
-    "s": 4.777,
-    "d": 1.832,
+    "s": 5.237,
+    "d": 3.213,
     "media": {
      "file": "e4_shock.jpg",
      "isVideo": false,
@@ -43,8 +43,8 @@
    },
    {
     "id": "4a3",
-    "s": 6.609,
-    "d": 4.981,
+    "s": 8.45,
+    "d": 4.984,
     "media": {
      "file": "e3_next.mp4",
      "isVideo": true,
@@ -58,7 +58,7 @@
    {
     "id": "4b1",
     "s": 0.0,
-    "d": 5.95,
+    "d": 5.497,
     "media": {
      "file": "e3_board.mp4",
      "isVideo": true,
@@ -69,8 +69,8 @@
    },
    {
     "id": "4b2",
-    "s": 5.95,
-    "d": 4.121,
+    "s": 5.497,
+    "d": 4.053,
     "media": {
      "file": "e3_mom.mp4",
      "isVideo": true,
@@ -82,8 +82,8 @@
    },
    {
     "id": "4b3",
-    "s": 10.071,
-    "d": 4.229,
+    "s": 9.55,
+    "d": 3.638,
     "media": {
      "file": "e3_fahd.mp4",
      "isVideo": true,
@@ -97,7 +97,7 @@
    {
     "id": "4c1",
     "s": 0.0,
-    "d": 5.18,
+    "d": 5.654,
     "media": {
      "file": "e3_gran.mp4",
      "isVideo": true,
@@ -113,7 +113,7 @@
    {
     "id": "4g1",
     "s": 0.0,
-    "d": 0.751,
+    "d": 1.25,
     "media": {
      "file": "n_shadow.jpg",
      "isVideo": false,
@@ -124,8 +124,8 @@
    },
    {
     "id": "4g2",
-    "s": 0.751,
-    "d": 1.549,
+    "s": 1.25,
+    "d": 1.342,
     "media": {
      "file": "n_open.mp4",
      "isVideo": true,
@@ -139,13 +139,13 @@
    {
     "id": "4h1",
     "s": 0.0,
-    "d": 13.521,
+    "d": 13.079,
     "media": null
    },
    {
     "id": "4h2",
-    "s": 13.521,
-    "d": 1.629,
+    "s": 13.079,
+    "d": 1.166,
     "media": {
      "file": "n_happy.mp4",
      "isVideo": true,
@@ -159,7 +159,7 @@
    {
     "id": "4i1",
     "s": 0.0,
-    "d": 5.14,
+    "d": 4.807,
     "media": {
      "file": "r_ktower.jpg",
      "isVideo": false,
@@ -175,7 +175,7 @@
    {
     "id": "4j1",
     "s": 0.0,
-    "d": 3.481,
+    "d": 4.146,
     "media": {
      "file": "e3_coffee.mp4",
      "isVideo": true,
@@ -186,8 +186,8 @@
    },
    {
     "id": "4j2",
-    "s": 3.481,
-    "d": 7.259,
+    "s": 4.146,
+    "d": 7.415,
     "media": {
      "file": "n_end.jpg",
      "isVideo": false,
@@ -201,7 +201,7 @@
    {
     "id": "4k1",
     "s": 0.0,
-    "d": 2.6,
+    "d": 3.798,
     "media": {
      "file": "e3_family.mp4",
      "isVideo": true,
@@ -212,8 +212,8 @@
    },
    {
     "id": "4k2",
-    "s": 2.6,
-    "d": 5.96,
+    "s": 3.798,
+    "d": 6.433,
     "media": {
      "file": "e4_next_ep5.jpg",
      "isVideo": false,
