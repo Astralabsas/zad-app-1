@@ -1,12 +1,12 @@
 <template>
 <style>
-  @font-face { font-family: "Lalezar"; src: url("assets/fonts/Lalezar-Regular.ttf"); }
+  @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo.ttf"); font-weight: 200 1000; }
   #root { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#02110d, #04271f 55%, #021a14); }
   #root .full { position: absolute; inset: 0; }
   #root .zado { position: absolute; left: 50%; transform-origin: 50% 100%; }
   #root .w3d { position: absolute; left: 0; right: 0; text-align: center; direction: rtl; }
-  #root .word { display: inline-block; font-family: "Lalezar"; line-height: 1.1; color: #FFFDF8;
-    text-shadow: 0 2px 0 #1B734E, 0 4px 0 #1B734E, 0 6px 0 #1B734E, 0 8px 0 #1B734E, 0 10px 0 #1B734E, 0 12px 0 #1B734E, 0 14px 0 #1B734E, 0 16px 0 #1B734E, 0 18px 0 #1B734E, 0 20px 0 #0d3d29, 0 22px 0 #0d3d29, 0 24px 0 #0d3d29, 0 34px 50px rgba(0,0,0,.45); }
+  #root .word { display: inline-block; font-family: "Cairo"; font-weight: 900; line-height: 1.1; color: #FFFDF8;
+    text-shadow: 0 2px 0 #1B4332, 0 4px 0 #1B4332, 0 6px 0 #1B4332, 0 8px 0 #1B4332, 0 10px 0 #1B4332, 0 12px 0 #1B4332, 0 14px 0 #1B4332, 0 16px 0 #1B4332, 0 18px 0 #1B4332, 0 20px 0 #143225, 0 22px 0 #143225, 0 24px 0 #143225, 0 34px 50px rgba(0,0,0,.45); }
   #root .flash { background: #FFFDF8; }
 
   #s5-grid { left: -50%; right: -50%; top: 50%; bottom: -40%; transform-origin: 50% 0;
@@ -16,9 +16,9 @@
   #s5-z { width: 640px; bottom: 520px; margin-left: -320px; filter: drop-shadow(0 0 60px rgba(166,245,217,.7)) hue-rotate(10deg); }
   #s5-scan { background: repeating-linear-gradient(transparent 0 6px, rgba(166,245,217,.08) 6px 8px); }
   #s5-term { position: absolute; left: 90px; right: 90px; top: 230px; padding: 34px 44px; border: 3px solid #7AE3B6; border-radius: 22px;
-    background: rgba(2,17,13,.75); direction: rtl; font: 150px "Lalezar"; color: #A6F5D9; text-shadow: 0 0 30px rgba(122,227,182,.9); }
+    background: rgba(2,17,13,.75); direction: rtl; font: 900 150px "Cairo"; color: #A6F5D9; text-shadow: 0 0 30px rgba(122,227,182,.9); }
   #s5-cmd { display: inline-block; }
-  #s5-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 64px "Lalezar"; color: #7AE3B6; }
+  #s5-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 900 64px "Cairo"; color: #7AE3B6; }
 </style>
 <div id="root" data-composition-id="s5" data-width="1080" data-height="1920" data-layout-allow-overflow data-layout-allow-overlap>
   <div id="s5-grid" class="full"></div>

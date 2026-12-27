@@ -6,19 +6,19 @@ SHOTS = [("s1", 0, 1.875), ("s2", 1.875, 2.5), ("s3", 4.375, 3.125), ("s4", 7.5,
          ("s5", 12.5, 7.5), ("s6", 20.0, 4.375), ("s7", 24.375, 5.625)]
 
 BASE = """
-  @font-face { font-family: "Lalezar"; src: url("assets/fonts/Lalezar-Regular.ttf"); }
+  @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo.ttf"); font-weight: 200 1000; }
   #root { position: absolute; inset: 0; overflow: hidden; background: BG; }
   #root .full { position: absolute; inset: 0; }
   #root .zado { position: absolute; left: 50%; transform-origin: 50% 100%; }
   #root .w3d { position: absolute; left: 0; right: 0; text-align: center; direction: rtl; }
-  #root .word { display: inline-block; font-family: "Lalezar"; line-height: 1.1; color: #FFFDF8;
+  #root .word { display: inline-block; font-family: "Cairo"; font-weight: 900; line-height: 1.1; color: #FFFDF8;
     text-shadow: EXTRUDE, 0 34px 50px rgba(0,0,0,.45); }
   #root .flash { background: #FFFDF8; }
 """
 def extrude(c1, c2, n=12):
     return ", ".join(f"0 {2*i}px 0 {c1 if i < n-2 else c2}" for i in range(1, n+1))
 
-def scene(sid, dur, bg, css, body, js, ex=("#1B734E", "#0d3d29")):
+def scene(sid, dur, bg, css, body, js, ex=("#1B4332", "#143225")):
     style = BASE.replace("BG", bg).replace("EXTRUDE", extrude(*ex)) + css
     html = f"""<template>
 <style>{style}</style>
@@ -58,7 +58,7 @@ scene("s1", 1.875, "#030a07", """
 '  tl.fromTo(q("k"), { x: 0 }, { x: -14, duration: 0.06, yoyo: true, repeat: 3 }, 1.25);\n')
 
 # s2 — beat montage, one pose per beat, colour block swaps, «بذرة وحدة»
-poses = [("happy", "#7AE3B6"), ("idea", "#1B734E"), ("travel", "#FF8D9A"), ("kitchen", "#A6F5D9")]
+poses = [("happy", "#7AE3B6"), ("idea", "#1B4332"), ("travel", "#FF8D9A"), ("kitchen", "#A6F5D9")]
 body = ""
 for i, (p, c) in enumerate(poses):
     body += f'  <div id="s2-bg{i}" class="full clip" data-start="{i*0.625}" data-duration="0.625" style="background:{c}"></div>\n'
@@ -77,7 +77,7 @@ scene("s3", 3.125, "#05070f", """
   #s3-rain { inset: -400px 0 0 0; opacity: .35;
     background: repeating-linear-gradient(105deg, transparent 0 22px, rgba(166,245,217,.55) 22px 24px, transparent 24px 61px); }
   #s3-shade { background: linear-gradient(rgba(5,7,15,.55), transparent 35%, transparent 75%, rgba(5,7,15,.6)); }
-  #s3-tag { position: absolute; top: 1700px; left: 0; right: 0; text-align: center; font: 64px "Lalezar"; color: #A6F5D9; letter-spacing: 4px; }
+  #s3-tag { position: absolute; top: 1700px; left: 0; right: 0; text-align: center; font: 900 64px "Cairo"; color: #A6F5D9; letter-spacing: 4px; }
 """, """  <img id="s3-k" class="full" src="assets/keys/s3.jpg" alt="">
   <div id="s3-rain" class="full"></div>
   <div id="s3-shade" class="full"></div>
@@ -100,10 +100,10 @@ for i in range(10):
             f'duration: {d:.2f}, ease: "none" }}, {r.uniform(0, 1.6):.2f});\n')
 scene("s4", 5.0, "radial-gradient(circle at 50% 35%, #ffe6a8, #c98a1d 55%, #4a2a07)", """
   #s4-rays { inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255,253,248,.18) 0 6deg, transparent 6deg 18deg); }
-  #root .bill { position: absolute; top: 0; padding: 18px 34px; border-radius: 14px; background: #FFFDF8; color: #1B734E;
-    font: 56px "Lalezar"; box-shadow: 0 14px 30px rgba(0,0,0,.3); }
+  #root .bill { position: absolute; top: 0; padding: 18px 34px; border-radius: 14px; background: #FFFDF8; color: #1B4332;
+    font: 900 56px "Cairo"; box-shadow: 0 14px 30px rgba(0,0,0,.3); }
   #s4-z { width: 760px; bottom: 300px; margin-left: -380px; }
-  #s4-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 64px "Lalezar"; color: #4a2a07; }
+  #s4-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 900 64px "Cairo"; color: #4a2a07; }
 """, f"""  <div id="s4-rays" class="full"></div>
 {bills}  <img id="s4-z" class="zado" src="assets/zado/travel.png" alt="">
   <div id="s4-t" class="w3d" style="top:260px"><span id="s4-w" class="word" style="font-size:180px" data-var-text="w_bills">الفواتير طايرة</span></div>
@@ -123,9 +123,9 @@ scene("s5", 7.5, "linear-gradient(#02110d, #04271f 55%, #021a14)", """
   #s5-z { width: 640px; bottom: 520px; margin-left: -320px; filter: drop-shadow(0 0 60px rgba(166,245,217,.7)) hue-rotate(10deg); }
   #s5-scan { background: repeating-linear-gradient(transparent 0 6px, rgba(166,245,217,.08) 6px 8px); }
   #s5-term { position: absolute; left: 90px; right: 90px; top: 230px; padding: 34px 44px; border: 3px solid #7AE3B6; border-radius: 22px;
-    background: rgba(2,17,13,.75); direction: rtl; font: 150px "Lalezar"; color: #A6F5D9; text-shadow: 0 0 30px rgba(122,227,182,.9); }
+    background: rgba(2,17,13,.75); direction: rtl; font: 900 150px "Cairo"; color: #A6F5D9; text-shadow: 0 0 30px rgba(122,227,182,.9); }
   #s5-cmd { display: inline-block; }
-  #s5-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 64px "Lalezar"; color: #7AE3B6; }
+  #s5-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 900 64px "Cairo"; color: #7AE3B6; }
 """, """  <div id="s5-grid" class="full"></div>
   <div id="s5-sp" class="full clip" data-start="0" data-duration="3.125"><img id="s5-sprout" src="assets/zado/sprout.png" alt=""></div>
   <div id="s5-holo" class="full clip" data-start="3.125" data-duration="4.375">
@@ -150,7 +150,7 @@ scene("s6", 4.375, "linear-gradient(#0d0a1f, #2a1f4d 60%, #120c24)", """
     background: repeating-linear-gradient(100deg, transparent 0 14px, rgba(255,253,248,.4) 14px 16px, transparent 16px 40px); }
   #s6-bolt { background: radial-gradient(circle at 70% 10%, #fffdf8, rgba(166,245,217,.4) 40%, transparent 70%); opacity: 0; }
   #s6-z { width: 700px; bottom: 320px; margin-left: -350px; }
-  #s6-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 64px "Lalezar"; color: #FF8D9A; }
+  #s6-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 900 64px "Cairo"; color: #FF8D9A; }
 """, """  <div id="s6-rain" class="full"></div>
   <div id="s6-bolt" class="full"></div>
   <img id="s6-z" class="zado" src="assets/zado/helpful.png" alt="">
@@ -169,19 +169,21 @@ scene("s7", 5.625, "linear-gradient(#FFFDF8, #c9f4e0 55%, #7AE3B6)", """
     background: radial-gradient(circle, rgba(255,253,248,1), rgba(166,245,217,.0) 65%); }
   #s7-big { position: absolute; width: 1500px; left: -210px; top: 120px; transform-origin: 50% 100%; opacity: .9; }
   #s7-z { width: 820px; bottom: 250px; margin-left: -410px; }
-  #s7-logo { position: absolute; left: 0; right: 0; top: 560px; text-align: center; font: 520px/1 "Lalezar"; color: #1B734E;
-    text-shadow: 0 6px 0 #0d3d29, 0 12px 0 #0d3d29, 0 18px 0 #0d3d29, 0 40px 60px rgba(13,61,41,.35); }
+  #s7-logo { position: absolute; left: 0; right: 0; top: 600px; text-align: center; font: 900 520px/1 "Cairo"; color: #1B4332;
+    text-shadow: 0 6px 0 #143225, 0 12px 0 #143225, 0 18px 0 #143225, 0 40px 60px rgba(20,50,37,.35); }
   #s7-veil { background: #FFFDF8; }
-  #s7-slogan { position: absolute; left: 0; right: 0; top: 1240px; text-align: center; direction: rtl; font: 92px "Lalezar"; color: #1B734E; }
+  #s7-mark { position: absolute; width: 260px; left: 410px; top: 330px; }
+  #s7-slogan { position: absolute; left: 0; right: 0; top: 1240px; text-align: center; direction: rtl; font: 900 92px "Cairo"; color: #1B4332; }
   #s7-cta { position: absolute; left: 0; right: 0; top: 1470px; text-align: center; direction: rtl; }
-  #s7-btn { display: inline-block; padding: 30px 70px; border-radius: 999px; background: #1B734E; color: #FFFDF8; font: 76px "Lalezar";
-    box-shadow: 0 10px 0 #0d3d29, 0 30px 50px rgba(13,61,41,.35); }
+  #s7-btn { display: inline-block; padding: 30px 70px; border-radius: 999px; background: #C68216; color: #FFFDF8; font: 900 72px "Cairo";
+    box-shadow: 0 10px 0 #A5680E, 0 30px 50px rgba(20,50,37,.35); }
 """, """  <div id="s7-sun"></div>
   <img id="s7-big" src="assets/zado/sprout.png" alt="">
   <img id="s7-z" class="zado" src="assets/zado/hero.png" alt="">
   <div id="s7-t" class="w3d clip" data-start="0" data-duration="2.5" style="top:220px"><span id="s7-w" class="word" style="font-size:190px" data-var-text="w_steady">النبتة ثابتة</span></div>
   <div id="s7-veil" class="full clip" data-start="2.5" data-duration="3.125"></div>
   <div id="s7-l" class="full clip" data-start="2.5" data-duration="3.125">
+    <img id="s7-mark" src="assets/zad_logo.svg" alt="">
     <div id="s7-logo" data-var-text="w_logo">زاد</div>
     <div id="s7-slogan" data-var-text="w_slogan">بيت واحد، على نفس الصفحة</div>
     <div id="s7-cta"><span id="s7-btn" data-var-text="w_cta">حمّل زاد من Google Play</span></div>
@@ -192,6 +194,7 @@ scene("s7", 5.625, "linear-gradient(#FFFDF8, #c9f4e0 55%, #7AE3B6)", """
 + bob('q("z")', 2.5, 14).replace(", 0);", ", 0.6);") + slam('q("w")', 0.625) +
 '  tl.fromTo(q("veil"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 2.5);\n'
 '  tl.fromTo(q("logo"), { scale: 2.4, opacity: 0, rotationX: -60, transformPerspective: 900 }, { scale: 1, opacity: 1, rotationX: 0, duration: 0.45, ease: "back.out(2)" }, 2.5);\n'
+'  tl.fromTo(q("mark"), { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.5)" }, 2.6);\n'
 '  tl.fromTo(q("slogan"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 3.125);\n'
 '  tl.fromTo(q("btn"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.5)" }, 3.75);\n'
 '  tl.fromTo(q("btn"), { scale: 1 }, { scale: 1.06, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 3 }, 4.1);\n')

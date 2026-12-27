@@ -1,19 +1,19 @@
 <template>
 <style>
-  @font-face { font-family: "Lalezar"; src: url("assets/fonts/Lalezar-Regular.ttf"); }
+  @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo.ttf"); font-weight: 200 1000; }
   #root { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 35%, #ffe6a8, #c98a1d 55%, #4a2a07); }
   #root .full { position: absolute; inset: 0; }
   #root .zado { position: absolute; left: 50%; transform-origin: 50% 100%; }
   #root .w3d { position: absolute; left: 0; right: 0; text-align: center; direction: rtl; }
-  #root .word { display: inline-block; font-family: "Lalezar"; line-height: 1.1; color: #FFFDF8;
+  #root .word { display: inline-block; font-family: "Cairo"; font-weight: 900; line-height: 1.1; color: #FFFDF8;
     text-shadow: 0 2px 0 #8a5a12, 0 4px 0 #8a5a12, 0 6px 0 #8a5a12, 0 8px 0 #8a5a12, 0 10px 0 #8a5a12, 0 12px 0 #8a5a12, 0 14px 0 #8a5a12, 0 16px 0 #8a5a12, 0 18px 0 #8a5a12, 0 20px 0 #4a2a07, 0 22px 0 #4a2a07, 0 24px 0 #4a2a07, 0 34px 50px rgba(0,0,0,.45); }
   #root .flash { background: #FFFDF8; }
 
   #s4-rays { inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255,253,248,.18) 0 6deg, transparent 6deg 18deg); }
-  #root .bill { position: absolute; top: 0; padding: 18px 34px; border-radius: 14px; background: #FFFDF8; color: #1B734E;
-    font: 56px "Lalezar"; box-shadow: 0 14px 30px rgba(0,0,0,.3); }
+  #root .bill { position: absolute; top: 0; padding: 18px 34px; border-radius: 14px; background: #FFFDF8; color: #1B4332;
+    font: 900 56px "Cairo"; box-shadow: 0 14px 30px rgba(0,0,0,.3); }
   #s4-z { width: 760px; bottom: 300px; margin-left: -380px; }
-  #s4-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 64px "Lalezar"; color: #4a2a07; }
+  #s4-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 900 64px "Cairo"; color: #4a2a07; }
 </style>
 <div id="root" data-composition-id="s4" data-width="1080" data-height="1920" data-layout-allow-overflow data-layout-allow-overlap>
   <div id="s4-rays" class="full"></div>
