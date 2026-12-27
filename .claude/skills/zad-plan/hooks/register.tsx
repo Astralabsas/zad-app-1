@@ -44,10 +44,10 @@ async function git($: EngineInterface, ...args: string[]): Promise<string> {
   return stdout.trim()
 }
 
-/** The plan as last saved on any branch. A fixed folder went stale when the work moved to another one. */
+/** The plan as last saved on any branch, here or on the remote (a fresh codespace has only main). A fixed folder went stale when the work moved to another one. */
 async function readPlan($: EngineInterface): Promise<{ plan: Plan; writtenAt: number }> {
   try {
-    const saved = await git($, 'log', '--branches', '-1', '--format=%H %ct', '--', PLAN)
+    const saved = await git($, 'log', '--branches', '--remotes', '-1', '--format=%H %ct', '--', PLAN)
     const [commit = '', at = ''] = saved.split(' ')
     const text = await git($, 'show', `${commit}:${PLAN}`)
     if (text !== '') return { plan: parsePlan(text), writtenAt: Number(at) * 1000 }
@@ -62,7 +62,7 @@ async function readPlan($: EngineInterface): Promise<{ plan: Plan; writtenAt: nu
 async function readLive($: EngineInterface, writtenAt: number): Promise<Live> {
   const now = await $.clock.now()
   const last = await git(
-    $, 'for-each-ref', 'refs/heads', '--sort=-committerdate', '--count=1', '--format=%(committerdate:unix)',
+    $, 'for-each-ref', 'refs/heads', 'refs/remotes', '--sort=-committerdate', '--count=1', '--format=%(committerdate:unix)',
   ).catch(() => '')
   const steps = await $.process.run(['cat', STEPS]).then(ran => ran.stdout, () => '')
   const agents = await $.agent.list().catch(() => [])
@@ -86,7 +86,7 @@ async function refreshStates($: EngineInterface): Promise<void> {
   try {
     const [pulls, runs] = await Promise.all([
       ask<Pull>(['pr', 'list', '--state', 'all', '-L', '40'], 'number,state,statusCheckRollup'),
-      ask<Run>(['run', 'list', '--branch', 'emulator/clear-home', '-L', '1'], 'status,conclusion,createdAt'),
+      ask<Run>(['run', 'list', '--workflow', 'emulator-visual-check.yml', '-L', '1'], 'status,conclusion,createdAt'),
     ])
     const next: States = Object.fromEntries(
       pulls.map(pull => [String(pull.number), pullLine(pull)]),
