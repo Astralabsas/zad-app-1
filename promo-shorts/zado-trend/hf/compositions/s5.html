@@ -1,0 +1,51 @@
+<template>
+<style>
+  @font-face { font-family: "Lalezar"; src: url("assets/fonts/Lalezar-Regular.ttf"); }
+  #root { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#02110d, #04271f 55%, #021a14); }
+  #root .full { position: absolute; inset: 0; }
+  #root .zado { position: absolute; left: 50%; transform-origin: 50% 100%; }
+  #root .w3d { position: absolute; left: 0; right: 0; text-align: center; direction: rtl; }
+  #root .word { display: inline-block; font-family: "Lalezar"; line-height: 1.1; color: #FFFDF8;
+    text-shadow: 0 2px 0 #1B734E, 0 4px 0 #1B734E, 0 6px 0 #1B734E, 0 8px 0 #1B734E, 0 10px 0 #1B734E, 0 12px 0 #1B734E, 0 14px 0 #1B734E, 0 16px 0 #1B734E, 0 18px 0 #1B734E, 0 20px 0 #0d3d29, 0 22px 0 #0d3d29, 0 24px 0 #0d3d29, 0 34px 50px rgba(0,0,0,.45); }
+  #root .flash { background: #FFFDF8; }
+
+  #s5-grid { left: -50%; right: -50%; top: 50%; bottom: -40%; transform-origin: 50% 0;
+    background-image: linear-gradient(rgba(122,227,182,.45) 2px, transparent 2px), linear-gradient(90deg, rgba(122,227,182,.45) 2px, transparent 2px);
+    background-size: 120px 120px; }
+  #s5-sprout { position: absolute; width: 900px; left: 90px; top: 500px; }
+  #s5-z { width: 640px; bottom: 520px; margin-left: -320px; filter: drop-shadow(0 0 60px rgba(166,245,217,.7)) hue-rotate(10deg); }
+  #s5-scan { background: repeating-linear-gradient(transparent 0 6px, rgba(166,245,217,.08) 6px 8px); }
+  #s5-term { position: absolute; left: 90px; right: 90px; top: 230px; padding: 34px 44px; border: 3px solid #7AE3B6; border-radius: 22px;
+    background: rgba(2,17,13,.75); direction: rtl; font: 150px "Lalezar"; color: #A6F5D9; text-shadow: 0 0 30px rgba(122,227,182,.9); }
+  #s5-cmd { display: inline-block; }
+  #s5-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 64px "Lalezar"; color: #7AE3B6; }
+</style>
+<div id="root" data-composition-id="s5" data-width="1080" data-height="1920" data-layout-allow-overflow data-layout-allow-overlap>
+  <div id="s5-grid" class="full"></div>
+  <div id="s5-sp" class="full clip" data-start="0" data-duration="3.125"><img id="s5-sprout" src="assets/zado/sprout.png" alt=""></div>
+  <div id="s5-holo" class="full clip" data-start="3.125" data-duration="4.375">
+    <img id="s5-z" class="zado" src="assets/zado/agent.png" alt="">
+    <div id="s5-term"><span id="s5-cmd" data-var-text="w_cmd">&lt; زادو</span></div>
+    <div id="s5-tag" data-var-text="tag_riyadh">٣ · الرياض</div>
+  </div>
+  <div id="s5-scan" class="full"></div>
+  <div id="s5-flash" class="full flash"></div>
+</div>
+<script>
+(function () {
+  const tl = gsap.timeline({ paused: true });
+  const q = (s) => "#s5-" + s;
+  tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.14, ease: "power2.out" }, 0);
+  tl.fromTo(q("grid"), { rotationX: 72, transformPerspective: 700, backgroundPositionY: "0px" }, { rotationX: 72, backgroundPositionY: "960px", duration: 7.5, ease: "none" }, 0);
+  tl.fromTo(q("sprout"), { scale: 0.6, rotation: -12, opacity: 0 }, { scale: 1.15, rotation: 6, opacity: 1, duration: 3.0, ease: "power1.inOut" }, 0);
+  tl.fromTo(q("z"), { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, 3.125);
+  tl.fromTo(q("z"), { y: 0 }, { y: -16, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 11 }, 3.6);
+  tl.fromTo(q("term"), { opacity: 0, scaleY: 0.05 }, { opacity: 1, scaleY: 1, duration: 0.2 }, 3.4);
+  tl.fromTo(q("cmd"), { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.9, ease: "steps(5)" }, 3.6);
+  tl.fromTo(q("tag"), { opacity: 0 }, { opacity: 1, duration: 0.25 }, 4.4);
+  tl.fromTo(q("term"), { x: 0 }, { x: 10, duration: 0.05, yoyo: true, repeat: 3 }, 5.0);
+
+  window.__timelines["s5"] = tl;
+})();
+</script>
+</template>

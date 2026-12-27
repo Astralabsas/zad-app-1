@@ -1,0 +1,59 @@
+<template>
+<style>
+  @font-face { font-family: "Lalezar"; src: url("assets/fonts/Lalezar-Regular.ttf"); }
+  #root { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 35%, #ffe6a8, #c98a1d 55%, #4a2a07); }
+  #root .full { position: absolute; inset: 0; }
+  #root .zado { position: absolute; left: 50%; transform-origin: 50% 100%; }
+  #root .w3d { position: absolute; left: 0; right: 0; text-align: center; direction: rtl; }
+  #root .word { display: inline-block; font-family: "Lalezar"; line-height: 1.1; color: #FFFDF8;
+    text-shadow: 0 2px 0 #8a5a12, 0 4px 0 #8a5a12, 0 6px 0 #8a5a12, 0 8px 0 #8a5a12, 0 10px 0 #8a5a12, 0 12px 0 #8a5a12, 0 14px 0 #8a5a12, 0 16px 0 #8a5a12, 0 18px 0 #8a5a12, 0 20px 0 #4a2a07, 0 22px 0 #4a2a07, 0 24px 0 #4a2a07, 0 34px 50px rgba(0,0,0,.45); }
+  #root .flash { background: #FFFDF8; }
+
+  #s4-rays { inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255,253,248,.18) 0 6deg, transparent 6deg 18deg); }
+  #root .bill { position: absolute; top: 0; padding: 18px 34px; border-radius: 14px; background: #FFFDF8; color: #1B734E;
+    font: 56px "Lalezar"; box-shadow: 0 14px 30px rgba(0,0,0,.3); }
+  #s4-z { width: 760px; bottom: 300px; margin-left: -380px; }
+  #s4-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 64px "Lalezar"; color: #4a2a07; }
+</style>
+<div id="root" data-composition-id="s4" data-width="1080" data-height="1920" data-layout-allow-overflow data-layout-allow-overlap>
+  <div id="s4-rays" class="full"></div>
+  <div id="s4-b0" class="bill" style="left:281px">﷼ 960</div>
+  <div id="s4-b1" class="bill" style="left:108px">﷼ 75</div>
+  <div id="s4-b2" class="bill" style="left:589px">﷼ 340</div>
+  <div id="s4-b3" class="bill" style="left:66px">﷼ 340</div>
+  <div id="s4-b4" class="bill" style="left:682px">﷼ 48</div>
+  <div id="s4-b5" class="bill" style="left:558px">﷼ 960</div>
+  <div id="s4-b6" class="bill" style="left:877px">﷼ 120</div>
+  <div id="s4-b7" class="bill" style="left:359px">﷼ 960</div>
+  <div id="s4-b8" class="bill" style="left:205px">﷼ 120</div>
+  <div id="s4-b9" class="bill" style="left:681px">﷼ 960</div>
+  <img id="s4-z" class="zado" src="assets/zado/travel.png" alt="">
+  <div id="s4-t" class="w3d" style="top:260px"><span id="s4-w" class="word" style="font-size:180px" data-var-text="w_bills">الفواتير طايرة</span></div>
+  <div id="s4-tag" data-var-text="tag_jeddah">٢ · جدة</div>
+  <div id="s4-flash" class="full flash"></div>
+</div>
+<script>
+(function () {
+  const tl = gsap.timeline({ paused: true });
+  const q = (s) => "#s4-" + s;
+  tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.14, ease: "power2.out" }, 0);
+  tl.fromTo(q("rays"), { rotation: 0 }, { rotation: 40, duration: 5, ease: "none" }, 0);
+  tl.fromTo(q("b0"), { y: 2100, rotation: -2 }, { y: -300, rotation: 198, duration: 2.39, ease: "none" }, 0.25);
+  tl.fromTo(q("b1"), { y: 2100, rotation: -38 }, { y: -300, rotation: -238, duration: 2.92, ease: "none" }, 0.36);
+  tl.fromTo(q("b2"), { y: 2100, rotation: 6 }, { y: -300, rotation: -194, duration: 2.70, ease: "none" }, 0.42);
+  tl.fromTo(q("b3"), { y: 2100, rotation: -7 }, { y: -300, rotation: -207, duration: 3.64, ease: "none" }, 0.50);
+  tl.fromTo(q("b4"), { y: 2100, rotation: 7 }, { y: -300, rotation: 207, duration: 2.36, ease: "none" }, 1.07);
+  tl.fromTo(q("b5"), { y: 2100, rotation: -9 }, { y: -300, rotation: 191, duration: 2.52, ease: "none" }, 0.14);
+  tl.fromTo(q("b6"), { y: 2100, rotation: 30 }, { y: -300, rotation: 230, duration: 3.71, ease: "none" }, 0.92);
+  tl.fromTo(q("b7"), { y: 2100, rotation: 25 }, { y: -300, rotation: 225, duration: 2.55, ease: "none" }, 0.69);
+  tl.fromTo(q("b8"), { y: 2100, rotation: -11 }, { y: -300, rotation: -211, duration: 2.75, ease: "none" }, 0.07);
+  tl.fromTo(q("b9"), { y: 2100, rotation: -5 }, { y: -300, rotation: 195, duration: 3.13, ease: "none" }, 0.23);
+  tl.fromTo(q("z"), { y: 0 }, { y: -22, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 15 }, 0);
+  tl.fromTo(q("w"), { opacity: 0, rotationY: 80, z: -300, scale: 1.4, transformPerspective: 900 }, { opacity: 1, rotationX: 0, rotationY: 0, z: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)" }, 0.3);
+  tl.fromTo(q("tag"), { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.9);
+  tl.fromTo(q("z"), { scale: 1 }, { scale: 1.18, duration: 0.3, ease: "back.out(3)" }, 3.75);
+
+  window.__timelines["s4"] = tl;
+})();
+</script>
+</template>
