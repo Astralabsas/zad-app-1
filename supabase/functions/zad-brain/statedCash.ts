@@ -16,20 +16,34 @@ const normalize = (text: string) =>
   normalizeDigits(text ?? "").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي")
     .replace(/ة/g, "ه").replace(/(\d)[,٬](?=\d{3})/g, "$1").replace(/(^|\s)لو سمحت/g, "$1").toLowerCase();
 
-const HAVE = /(^|\s)[وف]?(معايا|معاي|معي|عندي|فاضلي|باقيلي|(?:فاضل|باقي|متبقي|فضل) (?:معايا|معاي|معي))\s+(?:(?:بس|دلوقتي|الحين|هلا|الان|كاش|حوالي|تقريبا|مبلغ|فلوس)\s+)*([0-9]+(?:\.[0-9]+)?|الفين|الف)(?![0-9])/;
+const WITH = "(?:معايا|معاي|معي|وياي|معانا|معنا|ويانا)";
+/** Where the pocket is, between the holder and the number or after it. «بالحساب» is not one. */
+const PLACE = "(?:(?:في|ف) (?:المحفظه|البوك|الدرج|الجيب|جيبي|ايدي|بوكي)|بالمحفظه|بالبوك|بالجيب|بالدرج|بجيبي|بايدي|ببوكي)";
+// «الف وميتين», «الفين وسبع ميه»: arabicAmount.ts reads digits, not these. A lone «ميه» is water, so it only follows «و».
+const HUNDREDS = "(?:تلت|ثلاث|ربع|اربع|خمس|ست|سبع|تمن|ثمان|تسع) ?ميه";
+const IN_WORDS = `(?:الفين|الف|ميتين|${HUNDREDS})(?: و ?(?:ميتين|${HUNDREDS}|ميه))*`;
+const HAVE = new RegExp(
+  `(^|\\s)[وف]?((?:(?:فاضل|باقي|متبقي|فضل|اتبقي|بقي|صفي|تم) )?${WITH}|عندي|عندنا|فاضلي|باقيلي|اللي ${PLACE})\\s+` +
+    `(?:(?:بس|دلوقتي|الحين|الحينه|هلا|الان|كاش|حوالي|تقريبا|مبلغ|فلوس|كله|كلها|طلعوا|طلع|${PLACE})\\s+)*` +
+    `([0-9]+(?:\\.[0-9]+)?(?![0-9])|${IN_WORDS}(?![\\u0621-\\u064a]))`,
+);
+const WORTH: Record<string, number> = { تلت: 3, ثلاث: 3, ربع: 4, اربع: 4, خمس: 5, ست: 6, سبع: 7, تمن: 8, ثمان: 8, تسع: 9 };
+const amountOf = (s: string) =>
+  /^[0-9]/.test(s) ? Number(s) : s.replace(/ ميه/g, "ميه").split(/ و ?/).reduce((sum, w) =>
+    sum + (w === "الفين" ? 2000 : w === "الف" ? 1000 : w === "ميتين" ? 200 : 100 * (WORTH[w.replace("ميه", "")] ?? 1)), 0);
 const THOUSAND = /^\s*(الاف|الف|k)(?=\s|$)/;
 const CURRENCY = /^\s*(جنيها?|جنيهات|ج\.?م?|ريالات|ريال|درهم|دينار|ليره|egp|sar|aed|l\.?e)(?=\s|$)/;
 const MONEY_WORD = /^\s*(كاش|فلوس|نقدي|نقدا|cash)(?=\s|$)/;
-const FILLER = /^\s*(بس|دلوقتي|الحين|هلا|الان|بالظبط|تقريبا|في جيبي|في ايدي)(?=\s|$)/;
+const FILLER = new RegExp(`^\\s*(بس|دلوقتي|الحين|الحينه|هلا|الان|بالظبط|بالضبط|تقريبا|${PLACE})(?=\\s|$)`);
 const MAY_FOLLOW = /^\s*($|(لحد|لغايه|لين|حتي|لاخر|لاول|علي|الي|قبل|من غير|يا|النهارده|انهارده|تاني|خلاص|طول|مش)(?=\s|$)|[وف]\S)/;
 // «الف ونص»، «500 وميتين»: the number is not complete.
-const MORE_NUMBER = /^\s*و\s*([0-9]|نص|ربع|تلت|\S*ميه|ميتين)/;
+const MORE_NUMBER = /^\s*و\s*([0-9]|نص|ربع|تلت|\S*ميه|ميتين|(خمس|عشر|تلات|ثلاث|اربع|ست|سبع|تمان|ثمان|تسع)ين)/;
 
 /** Condition, wish or future anywhere before the word; reported speech or past just before it. */
 const IF_OR_WISH = /(^|\s)[وف]?(لو|اذا|افرض|ياريت\S*|يا ريت|نفسي|لما|يبقي|تبقي|يكون|هيبقي|حيبقي|هيكون)(\s|$)/;
 const NOT_NOW = /(^|\s)[وف]?(مش|ما|مفيش|كان|كنت|قال|قالت|بيقول|بتقول|قلتله|قلتلها|قلتلهم)(\s+\S+)?\s*$/;
 const OTHERS = /(فلوس|امانه)\s+(ال)?(اخويا|اختي|ماما|بابا|امي|ابويا|مراتي|جوزي|ابني|بنتي|صاحبي|صاحبتي|الشغل|الناس)/;
-const BANK = /(بنك|الحساب|حسابي|فيزا|كارت|بطاقه|محفظه|فودافون|انستا|توفير|شهاده|شهادات|bank|account|card)/;
+const BANK = /(بنك|الحساب|حسابي|فيزا|كارت|بطاقه|الكتروني|محفظه (اتصالات|اورنج|وي(?=\s|$))|فودافون|انستا|توفير|شهاده|شهادات|bank|account|card)/;
 const GOAL = /(^|\s)[وف]?(هدف|احوش|محوش\S*|اوفر|الجمعيه|جمعيه)(\s|$)/;
 /** Right after the amount: a debt, a price, or whose it really is. */
 const NOT_POCKET = /^\s*(دين|سلف\S*|امانه|فاتوره|قسط|ايجار|عربون|بتاع\S*|من فلوس|فلوس (اخويا|اختي|ماما|بابا|الشغل)|ل(اخويا|اختي|ماما|بابا|صاحبي))(\s|$)/;
@@ -58,7 +72,7 @@ export function statedCash(message: string, previousReply = ""): StatedCash | nu
     if (!hit) continue;
     const before = text.slice(0, hit.index! + hit[1].length);
     let after = text.slice(hit.index! + hit[0].length);
-    let amount = hit[3] === "الفين" ? 2000 : hit[3] === "الف" ? 1000 : Number(hit[3]);
+    let amount = amountOf(hit[3]);
     let money = false;
     const take = (re: RegExp) => {
       const m = after.match(re);
@@ -71,12 +85,14 @@ export function statedCash(message: string, previousReply = ""): StatedCash | nu
     while (take(CURRENCY) || take(MONEY_WORD)) money = true;
     money ||= /كاش|فلوس|مبلغ/.test(hit[0]);
     if (IF_OR_WISH.test(before) || NOT_NOW.test(before) || OTHERS.test(before) || BANK.test(before) || GOAL.test(before)) continue;
-    if (NOT_POCKET.test(after) || MORE_NUMBER.test(after) || BANK.test(after) || GOAL.test(after) || OTHERS.test(after)) continue;
+    // «… عايزين خالو طارق … يروح البنك»: from «we want» on it is the family's errands, not where this money is.
+    const own = after.split(/ (?:عايزين|عاوزين) /)[0];
+    if (NOT_POCKET.test(after) || MORE_NUMBER.test(after) || BANK.test(own) || GOAL.test(own) || OTHERS.test(own)) continue;
     if (ASKS.test(before) || /^\s*(تكفي|يكفي|ينفع)/.test(after)) continue;
     // Without «جنيه» or «كاش» a number may count anything: «عندي ٥٠ سنه»، «معايا ٣ تذاكر».
-    if (!money && (hit[2] === "عندي" || amount < 50 || !MAY_FOLLOW.test(after))) continue;
+    if (!money && (/^عند/.test(hit[2]) || amount < 50 || !MAY_FOLLOW.test(after))) continue;
     if (money && /^\s*(سنه|كيلو|قرص|حبه)/.test(after)) continue;
-    if (amount > 0) return { amount, remaining: /فاضل|باقي|متبقي|فضل/.test(hit[2]), english: false };
+    if (amount > 0) return { amount, remaining: /فاضل|باقي|بقي|فضل|صفي|^تم /.test(hit[2]), english: false };
   }
   return null;
 }

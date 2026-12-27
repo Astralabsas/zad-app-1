@@ -8,6 +8,16 @@ import { chooseCategory, clockReminderAt, normalizeDigits, oneListLine, onePantr
 import { EVAL_CASES } from "./evals/cases.ts";
 import { freshContext, validateTool } from "./validators.ts";
 
+Deno.test("money that is held or left is not money spent", () => {
+  for (const m of [
+    "اللي معي الحين في البوك ٩٥٠ ريال", "معايا ٥٠٠ جنيه", "وياي ٣٠٠ درهم", "عندنا ٢٠٠ جنيه", "باقي ١٥٠ ريال",
+    "اتبقى في الدرج ٣٢٠", "اللي في ايدي ٦٤٠ جنيه", "صفى ١٤٢ دينار",
+  ]) assertEquals(parseFastPath(m), null, m);
+  for (const m of ["سجل ٥٠ قهوة", "دفعت ٩٠ مكواه", "بقالة 60", "قهوة 30 ريال", "حلاقة 90", "صرفت ٤٠ مواصلات", "سوبر ماركت 250 جنيه", "سجل ٧٠ بنزين"]) {
+    assertEquals((parseFastPath(m) as { kind?: string } | null)?.kind, "log_expense", m);
+  }
+});
+
 Deno.test("Arabic-indic and Persian digits normalize to ASCII", () => {
   assertEquals(normalizeDigits("٥٠"), "50");
   assertEquals(normalizeDigits("۱۲۳"), "123");
