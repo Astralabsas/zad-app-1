@@ -10,6 +10,7 @@ import {
   mayChangeAnswer, mayAskFreeTime, nameBook, namedIn, offerToAsk, plain, readAsk, readFreeTime, readNeed, readYesToOffer, repliesAnswer, repliesOn, repliesText,
   verdictOf, whoGoes, whoText,
 } from "./familyQuestion.ts";
+import { mayOrder, readOrders } from "./familyOrders.ts";
 import { loadSharedHistory } from "./sharedConversation.ts";
 
 export interface FamilyTurnPort {
@@ -36,7 +37,8 @@ const to = (name: string) => /^[ء-ي]/.test(name) && !/^[اأإ]ل/.test(name) 
 
 /** Every sentence said here, so that gulfWording_test.ts reads them all. */
 const SAY = {
-  asked: (who: string, text: string) => `سألت ${who}: «${text}». هقولك أول ما يوصل رد.`,
+  asked: (who: string, text: string) => `سألت ${who}: «${text}».`,
+  willTell: "هقولك أول ما يوصل رد.",
   sent: (who: string, text: string) => `وصّلت سؤالك ${to(who)}: «${text}».`,
   missed: (who: string) => `السؤال مااتبعتش ${to(who)}.`,
   noAccount: (name: string) => `اسم «${name}» مالوش حساب على زاد، فسؤاله عليك.`,
@@ -67,24 +69,36 @@ async function homeOf(userId: string, port: FamilyTurnPort): Promise<Home> {
   return { book: nameBook(partners, people, role), names: names.filter((n): n is string => !!n) };
 }
 
-/** Sends one question to the people it names. Who could not get it is said, never left out. */
-async function send(ask: FamilyAsk, home: Home, port: FamilyTurnPort): Promise<FamilyTurn | null> {
-  const names = [...home.names, ...ask.to.map((p) => p.name)];
-  const reach = ask.to.filter((p) => p.id !== null).map((p) => p.name);
-  const without = ask.to.filter((p) => p.id === null).map((p) => SAY.noAccount(p.name));
-  if (!reach.length && !ask.group) return { kind: "ask", reply: [...without, SAY.invite].join("\n"), executed: [], names };
-  const result = await port.relay(ask.group ?? reach.join("، "), ask.text);
-  if (!result.startsWith("sent")) {
-    const why = relayFailureReply(result);
-    return why ? { kind: "ask", reply: [why, ...without].join("\n"), executed: [], names } : null;
+/** Sends each question to the people it names. Who could not get it is said, never left out. */
+async function send(asks: readonly FamilyAsk[], home: Home, port: FamilyTurnPort): Promise<FamilyTurn | null> {
+  const names = [...home.names, ...asks.flatMap((a) => a.to.map((p) => p.name))], lines: string[] = [], without: string[] = [];
+  const executed: FamilyTurn["executed"] = [];
+  let waiting = false;
+  for (const ask of asks) {
+    const reach = ask.to.filter((p) => p.id !== null).map((p) => p.name);
+    without.push(...ask.to.filter((p) => p.id === null).map((p) => SAY.noAccount(p.name)));
+    if (!reach.length && !ask.group) {
+      if (asks.length === 1) without.push(SAY.invite);
+      continue;
+    }
+    const result = await port.relay(ask.group ?? reach.join("، "), ask.text);
+    if (!result.startsWith("sent")) {
+      const why = relayFailureReply(result);
+      // One question that failed for a reason nobody knows is the model's to answer; next to one that went out it is only said.
+      if (!why && asks.length === 1) return null;
+      lines.push(asks.length === 1 ? why! : SAY.missed(ask.group ? SAY.whole : joinNames(reach)));
+      continue;
+    }
+    const missed = relayMissed(result)?.split("، ") ?? [];
+    const who = ask.group ? groupOf(ask.group) === "kids" ? SAY.kids : SAY.whole : joinNames(reach.filter((n) => !missed.includes(n)));
+    const open = result.endsWith(ASK_OPEN);
+    waiting ||= open;
+    lines.push((open ? SAY.asked : SAY.sent)(who, ask.text) + (open && asks.length === 1 ? ` ${SAY.willTell}` : ""));
+    if (missed.length) lines.push(SAY.missed(joinNames(missed)));
+    executed.push({ tool: "relay_to_partner", ok: true, summary: SAY.receipt(who) });
   }
-  const missed = relayMissed(result)?.split("، ") ?? [];
-  const who = ask.group ? groupOf(ask.group) === "kids" ? SAY.kids : SAY.whole : joinNames(reach.filter((n) => !missed.includes(n)));
-  const said = result.endsWith(ASK_OPEN) ? SAY.asked(who, ask.text) : SAY.sent(who, ask.text);
-  return {
-    kind: "ask", reply: [said, ...(missed.length ? [SAY.missed(joinNames(missed))] : []), ...without].join("\n"),
-    executed: [{ tool: "relay_to_partner", ok: true, summary: SAY.receipt(who) }], names,
-  };
+  if (waiting && asks.length > 1) lines.push(SAY.willTell);
+  return { kind: "ask", reply: [...lines, ...new Set(without)].join("\n"), executed, names };
 }
 
 export interface FamilyTurnInput {
@@ -97,6 +111,8 @@ export interface FamilyTurnInput {
   open: readonly AskRow[];
   /** The ones they answered in the last two days. */
   answered?: readonly AskRow[];
+  /** The customer writes Gulf Arabic: «تقدرين تجيبين», not «تقدري تجيبي». */
+  gulf?: boolean;
 }
 
 /** null = not about a question between relatives: the turn goes on as before. */
@@ -107,7 +123,7 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
 
   if (mayAgreeToOffer(said, last)) {
     const ask = readYesToOffer(said, last, (await atHome()).book);
-    if (ask) return await send(ask, await atHome(), port);
+    if (ask) return await send([ask], await atHome(), port);
   }
 
   const match = matchAnswer(said, open, quoted);
@@ -142,10 +158,11 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
     }
   }
 
-  if (mayAsk(said)) {
-    const ask = readAsk(said, (await atHome()).book, groupOf, askedFirst(said));
-    if (ask) return await send(ask, await atHome(), port);
-  }
+  // «اسأل فهد يجيب التمر وشوف أبو فهد يكلم الفني»: each order goes to its own person. With more in the message the model reads it all.
+  const orders = mayOrder(said) ? readOrders(said, (await atHome()).book, groupOf, turn.gulf) : null;
+  const ask = (orders?.orders.length ?? 0) < 2 && mayAsk(said) ? readAsk(said, (await atHome()).book, groupOf, askedFirst(said)) : null;
+  if (ask) return await send([ask], await atHome(), port);
+  if (orders?.whole) return await send(orders.orders, await atHome(), port);
   const who = whoGoes(said);
   if (who) {
     const reply = await whoTakesIt(userId, who, await atHome(), port, nowMs);
@@ -232,10 +249,11 @@ async function freeTime(userId: string, said: string, { book, names }: Home, por
 }
 
 /** The model said «هسأل هالة ومريم» and ran nothing: the question goes now when the customer's own words name them. null = they do not. */
-export async function askAfterClaim(userId: string, said: string, port: FamilyTurnPort): Promise<FamilyTurn | null> {
+export async function askAfterClaim(userId: string, said: string, port: FamilyTurnPort, gulf = false): Promise<FamilyTurn | null> {
   const home = await homeOf(userId, port);
-  const ask = readAsk(said, home.book, groupOf, true);
-  return ask ? await send(ask, home, port) : null;
+  const orders = mayOrder(said) ? readOrders(said, home.book, groupOf, gulf)?.orders ?? [] : [];
+  const ask = orders.length < 2 ? readAsk(said, home.book, groupOf, true) : null;
+  return ask ? await send([ask], home, port) : orders.length ? await send(orders, home, port) : null;
 }
 
 export function supabaseFamilyTurnPort(sb: SupabaseClient, userId: string, relay: FamilyTurnPort["relay"]): FamilyTurnPort {
