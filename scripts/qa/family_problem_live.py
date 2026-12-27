@@ -107,7 +107,7 @@ def setup(s):
             r = step(f"{who} asks to join", rpc(s, who, "zad_join_family", p_invite_code=fam["invite_code"], p_alias=alias))
             step(f"karim lets {who} in as {kind}", rpc(s, "karim", "zad_family_join_decide", p_request=r.get("request_id"), p_approve=True, p_kind=kind))
     for name, qty in (("لحمة مفرومة", 3), ("فراخ مجمدة", 5), ("سمك فيليه", 2)):
-        step(f"hala freezer {name}", door(s, "hala", "inventory.added", {"item_id": str(uuid.uuid4()), "item_name": name, "quantity": qty, "category": "المجمدات"}))
+        step(f"hala freezer {name}", door(s, "hala", "inventory.added", {"item_id": str(uuid.uuid4()), "item_name": name, "quantity": qty, "category": "أخرى"}))
     u = s["users"]["nadia"]
     step("nadia insulin", http("POST", "/rest/v1/zad_pharmacy_items", token(s, "nadia"),
          {"id": str(uuid.uuid4()), "user_id": u["id"], "name": "انسولين لانتوس", "dosage": "٢٠ وحدة", "dose_times": ["08:00", "20:00"],

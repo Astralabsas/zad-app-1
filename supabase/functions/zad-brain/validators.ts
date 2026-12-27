@@ -2,6 +2,7 @@
 // failure returns a reason string that becomes the tool_result the model reads back.
 // Kept in their own module (no Deno.serve here) so they're importable by tests directly.
 
+import { mayRelay, mayRemind } from "./specialists.ts";
 import { RELATIONS } from "../_shared/kinship.ts";
 import { validateLogGlucoseReading } from "./glucoseTool.ts";
 import { occasionMd } from "./occasions.ts";
@@ -910,6 +911,9 @@ export const validateShareMemory: Validator = (input, snap, ctx) => {
   return { ok: true };
 };
 
+const NOT_ASKED_TO_SEND =
+  "العميل ماطلبش إرسال وماوافقش. رد على رسالته هو، وماتقولش إنك بعت. لو الإرسال هيفيده اعرضه وبس: «أبعت لفلان: «…»؟»";
+
 /** E24.1b: رسالة واحدة للشريك في اللفة، والنص والمستلم موجودين (القرار الفعلي والسقف على السيرفر في execFamilyRelay). */
 export const validateRelayToPartner: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["relay_to_partner"] ?? 0) >= 1) return { ok: false, reason: "رسالة واحدة للشريك في المرة" };
@@ -917,6 +921,7 @@ export const validateRelayToPartner: Validator = (input, _snap, ctx) => {
   const text = str(input.text);
   if (text.length < 1) return { ok: false, reason: "text ناقص" };
   if (text.length > 500) return { ok: false, reason: "الرسالة أطول من ٥٠٠ حرف" };
+  if (ctx.said !== undefined && !mayRelay(ctx.said, ctx.asked, str(input.to))) return { ok: false, reason: NOT_ASKED_TO_SEND };
   return { ok: true };
 };
 
@@ -937,6 +942,7 @@ export const validateRemindMember: Validator = (input, _snap, ctx) => {
   const text = str(input.text);
   if (text.length < 1) return { ok: false, reason: "text ناقص" };
   if (text.length > 500) return { ok: false, reason: "التذكير أطول من ٥٠٠ حرف" };
+  if (ctx.said !== undefined && !mayRemind(ctx.said, ctx.asked, str(input.to))) return { ok: false, reason: NOT_ASKED_TO_SEND };
   return { ok: true };
 };
 

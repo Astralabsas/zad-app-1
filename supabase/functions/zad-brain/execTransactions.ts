@@ -17,6 +17,12 @@ import { memberRestockText, tellMemberMedicineAdded } from "./familyMedicine.ts"
 import { pushToDevice, pushToTelegram } from "./push.ts";
 import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
 
+/** فئة من كلام العميل أو null. جملة (تفكير الموديل نفسه، تجربة ٢٧/١٢) مش فئة، فبتتساب زي ما لو مفيش. */
+export function saidCategory(value: unknown): string | null {
+  const c = typeof value === "string" ? value.trim() : "";
+  return !c || c.length > 40 || c.split(/\s+/).length > 4 || /[.!?؟،,;:\n]/.test(c) ? null : c;
+}
+
 /**
  * تصحيح الفئة اللي العميل قاله بيبقى درس (zad_corrections)، والحركة الجاية من نفس المحل بتاخده (20261233920000).
  * الحلقة الخلفية (daily/event) لما تصنّف لوحدها ده تخمينها، مش كلام العميل. فشل التسجيل مايلغيش التصحيح.
@@ -76,7 +82,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
           if (before) {
             const title = String(input.title).trim().slice(0, 80);
             const patch: Record<string, unknown> = { title };
-            if (input.category) patch.category = String(input.category).trim().slice(0, 40);
+            if (saidCategory(input.category)) patch.category = saidCategory(input.category);
             if (input.merchant_name) patch.merchant_name = String(input.merchant_name).trim().slice(0, 80) || null;
             const forPerson = normalizeForPerson(input.for_person);
             if (forPerson) patch.for_person = forPerson;
@@ -127,7 +133,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
         const buy = await commitIntent(sb, userId, scope, name, input, "money.purchase", {
           purchase: {
             id: crypto.randomUUID(), amount, title,
-            category: input.category ? String(input.category).trim().slice(0, 40) : null,
+            category: saidCategory(input.category),
             wallet: input.wallet === "cash" ? "cash" : "card",
             source_type: txnSourceType(input.source_type, scope.source),
             merchant_name: input.merchant_name ? String(input.merchant_name).trim().slice(0, 80) || null : null,
@@ -182,7 +188,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
       const logged = await commitIntent(sb, userId, scope, name, input, "money.logged", {
         amount: Math.round(input.amount * 100) / 100,
         title: String(input.title).trim().slice(0, 80),
-        category: input.category ? String(input.category).trim().slice(0, 40) : null,
+        category: saidCategory(input.category),
         txn_kind: input.txn_kind,
         wallet: input.wallet === "cash" ? "cash" : "card",
         // جت منين (provenance.ts): «receipt» لو اللي نادى قال إنها فاتورة، وإلا القناة.
@@ -215,7 +221,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
       if (input.for_person !== undefined) patch.for_person = normalizeForPerson(input.for_person);
       if (input.amount !== undefined) patch.amount = Math.round(input.amount * 100) / 100;
       if (input.title !== undefined) patch.title = String(input.title).trim().slice(0, 80);
-      if (input.category !== undefined) patch.category = String(input.category).trim().slice(0, 40);
+      if (saidCategory(input.category)) patch.category = saidCategory(input.category);
       if (input.txn_kind !== undefined) {
         patch.txn_kind = input.txn_kind;
         patch.is_expense = input.txn_kind === "expense";
@@ -243,7 +249,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
         ? { amount, title, ...(input.allow_duplicate === true ? { allow_duplicate: true } : {}) }
         : {
           amount, title,
-          ...(input.category ? { category: String(input.category).trim().slice(0, 40) } : {}),
+          ...(saidCategory(input.category) ? { category: saidCategory(input.category) } : {}),
           ...(input.merchant_name ? { merchant_name: String(input.merchant_name).trim().slice(0, 80) } : {}),
           ...(normalizeForPerson(input.for_person) ? { for_person: normalizeForPerson(input.for_person) } : {}),
           // «دفعت ١٢٠٠ كاش» قالها خلاص: مفيش «كاش ولا كارت؟».
