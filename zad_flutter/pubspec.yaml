@@ -73,6 +73,9 @@ dependencies:
   # without a second image package.
   image_picker: ^1.2.0
 
+  # Google Play in-app updates, so a phone never stays on a dead version.
+  in_app_update: ^5.0.0
+
   # ── Audio
   record: ^7.1.1
   # Zad's voice out: plays the PCM voice_synthesize returns (Gemini, or

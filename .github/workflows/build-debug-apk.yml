@@ -244,6 +244,8 @@ jobs:
           releaseFiles: zad_flutter/build/app/outputs/bundle/release/app-release.aab
           track: ${{ contains(github.event.head_commit.message, '[production]') && 'production' || contains(github.event.head_commit.message, '[closed-testing]') && 'alpha' || 'internal' }}
           status: completed
+          # [urgent] in the commit message makes installed apps update at once (full screen).
+          inAppUpdatePriority: ${{ contains(github.event.head_commit.message, '[urgent]') && 5 || 0 }}
 
       - name: Play upload result
         if: steps.play.outputs.ready == 'true' && steps.play_upload.outcome == 'failure'
