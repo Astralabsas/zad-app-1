@@ -254,6 +254,12 @@ abstract class ZadL10n {
   /// **'اتغيرت كلمة السر.'**
   String get authNewPasswordDone;
 
+  /// No description provided for @authResetLinkDead.
+  ///
+  /// In ar, this message translates to:
+  /// **'لينك تغيير كلمة السر ده مابقاش شغال. اطلب لينك جديد وافتحه من نفس الموبايل.'**
+  String get authResetLinkDead;
+
   /// No description provided for @commonClose.
   ///
   /// In ar, this message translates to:

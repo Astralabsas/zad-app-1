@@ -19,9 +19,23 @@ import 'package:zad/shared/auth/domain/auth_failure.dart';
 const String kPasswordResetRedirect =
     'com.aistudio.zad.wrtqvx://reset-password';
 
+/// Whether [error] is a reset link that expired, was used already, or was
+/// asked for on another phone (the link only works where it was asked for).
+bool isDeadResetLink(Object? error) =>
+    error is AuthException &&
+    (const <String>{
+          'access_denied',
+          'bad_code_verifier',
+          'flow_state_expired',
+          'flow_state_not_found',
+        }.contains(error.code) ||
+        // gotrue gives this one no code.
+        error.message.startsWith('Code verifier'));
+
 /// Recovery links arriving, and the new password going up.
 abstract interface class PasswordRecoveryGateway {
-  /// One event each time a reset link opened the app and signed it in.
+  /// One event each time a reset link opened the app and signed it in, and an
+  /// error each time one opened it but no longer works ([isDeadResetLink]).
   Stream<void> get recoveries;
 
   /// Sets the signed-in account's password. Throws [AuthFailure].
@@ -38,7 +52,9 @@ class SupabasePasswordRecovery implements PasswordRecoveryGateway {
   @override
   Stream<void> get recoveries => _client.auth.onAuthStateChange
       .where((state) => state.event == AuthChangeEvent.passwordRecovery)
-      .map((_) {});
+      .map((_) {})
+      // The stream also carries token refresh failures, which are not a link's.
+      .handleError((_) {}, test: (e) => !isDeadResetLink(e));
 
   @override
   Future<void> setNewPassword(String password) async {

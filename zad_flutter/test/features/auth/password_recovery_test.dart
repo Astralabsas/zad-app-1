@@ -7,6 +7,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthException, AuthRetryableFetchException;
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/auth/presentation/password_recovery_listener.dart';
 import 'package:zad/shared/auth/data/password_recovery.dart';
@@ -92,6 +94,46 @@ void main() {
 
     expect(find.text('كلمة سر جديدة'), findsOneWidget);
     expect(find.text('مفيش اتصال بالنت — الدخول محتاج نت.'), findsOneWidget);
+  });
+
+  testWidgets('a link that no longer works is said in words', (tester) async {
+    final recovery = await _pump(tester);
+    recovery.links.addError(
+      const AuthException('Email link is invalid', code: 'access_denied'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('مابقاش شغال'), findsOneWidget);
+    expect(find.text('كلمة سر جديدة'), findsNothing);
+  });
+
+  test('a dead link is told apart from a failed token refresh', () {
+    expect(
+      isDeadResetLink(
+        const AuthException(
+          'Email link is invalid or has expired',
+          statusCode: 'otp_expired',
+          code: 'access_denied',
+        ),
+      ),
+      isTrue,
+    );
+    // Opened on a phone that never asked for it.
+    expect(
+      isDeadResetLink(
+        const AuthException(
+          'Code verifier could not be found in local storage.',
+        ),
+      ),
+      isTrue,
+    );
+    expect(isDeadResetLink(AuthRetryableFetchException()), isFalse);
+    expect(
+      isDeadResetLink(
+        const AuthException('x', code: 'refresh_token_not_found'),
+      ),
+      isFalse,
+    );
   });
 
   test('the reset link comes back to this app', () {

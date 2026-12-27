@@ -26,6 +26,7 @@
   "authNewPasswordBody": "Type the new password for your account.",
   "authNewPasswordSave": "Save",
   "authNewPasswordDone": "Your password was changed.",
+  "authResetLinkDead": "This password reset link no longer works. Ask for a new one and open it on this phone.",
   "commonClose": "Close",
   "commonSend": "Send",
   "authTermsDecline": "Decline",
