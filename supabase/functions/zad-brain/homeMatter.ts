@@ -7,6 +7,7 @@ import { customerWords } from "../_shared/conversationLog.ts";
 import type { DialectCode } from "../_shared/dialect.ts";
 import { type FamilyScope, loadFamilyScope } from "../_shared/familyScope.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
+import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
 import { mentionsGlucose } from "../_shared/or/glucoseGuard.ts";
 import { NO_PRICE_REPLY } from "./engineGuard.ts";
 import { normalizeDigits } from "./fastPath.ts";
@@ -67,7 +68,7 @@ const ABOUT = new RegExp(
 );
 
 // ── A. what was said ─────────────────────────────────────────────────────────────────────────────────────────────────
-export type State = "broken" | "leaking" | "cut" | "fixed";
+export type State = "broken" | "leaking" | "cut" | "due" | "fixed";
 /** [thing] null = «الفني صلحها»: the one open matter of that gender. */
 export interface MatterSaid { thing: Thing | null; fem: boolean; state: State; daysAgo: number }
 
@@ -89,6 +90,13 @@ const FORMS: readonly Form[] = [
   { state: "cut", fem: true, words: "قطعت|انقطعت|اتقطعت|مقطوعه|قاطعه|طفت|طافيه", service: true },
   { state: "cut", fem: true, words: "فصلت|فاصله", after: true, service: true },
   { state: "cut", fem: false, words: "قطع|انقطع|اتقطع|مقطوع|قاطع|طفي|طافي|فصل|فاصل|طايح|واقع", service: true },
+  // «المية هتتقطع بكرة»: known before it happens.
+  { state: "due", fem: true, words: "(?:[هح]|راح )ت[تن]?قطع", service: true },
+  { state: "due", fem: false, words: "(?:[هح]|راح )ي[تن]?قطع", service: true },
+  // «بتنقطع باجر» is said of tomorrow, «بتتقطع كل يوم» of every day.
+  { state: "due", fem: true, words: "بت[تن]قطع(?=.* (?:بكره|بكرا|باجر)(?: |$))(?!.* (?:كل|دايما|علطول) )", service: true },
+  { state: "due", fem: false, words: "بي[تن]قطع(?=.* (?:بكره|بكرا|باجر)(?: |$))(?!.* (?:كل|دايما|علطول) )", service: true },
+  { state: "due", words: "(?:[هح]|راح )يقطعوا", service: true },
   { state: "fixed", fem: true, words: "اتصلحت|تصلحت|انصلحت|صلحها|صلحتها|صلحناها|صلحوها|رجعت تشتغل|اشتغلت تاني", pronoun: true },
   { state: "fixed", fem: false, words: "اتصلح|تصلح|انصلح|صلحه|صلحته|صلحناه|صلحوه|رجع يشتغل|اشتغل تاني", pronoun: true },
   { state: "fixed", words: "صلحت|صلحنا|صلحوا|صلح|غيرت|غيرنا|غيرناها|غيرناه|بدلنا|بدلناها|بدلناه" },
@@ -149,7 +157,8 @@ export function matterSaid(message: string): MatterSaid[] {
         if (lamp && f.state === "broken") return false; // a lamp, not the power
         if (f.state === "leaking" && /power|net|door|lift/.test(t.key)) return false;
         if (t.key === "car" && /وقف/.test(clause.slice(at, stop)) && f.after) return false;
-        if (f.fem !== undefined && f.fem !== fem) return false; // «قطعت النت»: I cut it off
+        // «قطعت النت»: I cut it off. «الماي» is said both ways.
+        if (f.fem !== undefined && f.fem !== fem && !/^ال(?:ماي|ماء)$/.test(word)) return false;
         return where < at
           ? f.state !== "fixed" || f.pronoun || !new RegExp(TECH).test(clause.slice(where, at))
           : !f.after && clause.slice(stop, where).trim().split(" ").length <= 2;
@@ -206,7 +215,7 @@ export function matterQuestion(raw: string): MatterAsk | null {
 // One scope per thing: the memory functions merge look-alike notes of one scope, and «الغسالة عطلانة» looks like «التلاجة عطلانة».
 const SCOPE = "home_matter:";
 const WORDS: Record<Exclude<State, "fixed">, readonly [string, string]> = {
-  broken: ["عطلان", "عطلانة"], leaking: ["بيسرّب", "بتسرّب"], cut: ["مقطوع", "مقطوعة"],
+  broken: ["عطلان", "عطلانة"], leaking: ["بيسرّب", "بتسرّب"], cut: ["مقطوع", "مقطوعة"], due: ["هيتقطع", "هتتقطع"],
 };
 const fixedWord = (t: Thing) => t.service ? (t.fem ? "رجعت" : "رجع") : t.fem ? "اتصلحت" : "اتصلح";
 const wordOf = (t: Thing, state: Exclude<State, "fixed">) => WORDS[state][t.fem ? 1 : 0];
@@ -225,8 +234,44 @@ const untilText = (iso: string) => `${dayName(iso)} ${iso.slice(0, 4)}`;
 export const closedNote = (t: Thing, day: string, guarantee: string | null): string =>
   `${t.name} ${fixedWord(t)} يوم ${dayName(day)}.${guarantee ? ` الضمان لحد ${untilText(guarantee)}.` : ""}`;
 
+const DAYS = ["الاحد|الحد", "الاتنين|الاثنين", "التلات|الثلاثاء", "الاربع|الاربعاء", "الخميس", "الجمعه", "السبت"];
+const PART = "(الصبح|صباحا|الضهر|الظهر|العصر|المغرب|العشا|بالليل|بليل|مساء)";
+const HOURS = new RegExp(
+  `من (?:الساعه )?(\\d{1,2})(?::(\\d{2}))?(?: ${PART})? ?(?:لحد|لغايه|الي|ل) ?(?:الساعه )?(\\d{1,2})(?::(\\d{2}))?(?: ${PART})?(?= |$|[.،,!])`,
+);
+const hour24 = (h: number, part: string) =>
+  /^صباحا|^الصبح/.test(part) ? h % 12 : /الضهر|الظهر/.test(part) ? (h >= 10 ? h : h + 12) : h % 12 + (h % 12 < 5 && /ليل/.test(part) ? 24 : 12);
+/** «بكرة من ٩ الصبح لـ٩ بالليل»: when it starts and ends. No hours = the whole day. null = that time has passed. */
+export function cutWindow(message: string, tz: string, nowMs: number): { from: number; to: number; hours: boolean } | null {
+  const text = plain(message), today = localDay(nowMs, tz), noon = Date.parse(`${today}T12:00:00Z`);
+  const named = DAYS.findIndex((d) => new RegExp(`(?:^| )(?:يوم )?(?:${d})(?= |$|[.،,!])`).test(text));
+  const ahead = /بعد (?:بكره|بكرا|غد)/.test(text) ? 2 : /(?:^| )(?:بكره|بكرا|باجر|غدا)/.test(text) ? 1
+    : named >= 0 ? (named - new Date(noon).getUTCDay() + 7) % 7 : 0;
+  const midnight = Date.parse(`${new Date(noon + ahead * DAY).toISOString().slice(0, 10)}T00:00:00Z`);
+  const at = (min: number) => midnight + min * 60_000 - tzOffsetMin(new Date(midnight + min * 60_000), tz) * 60_000;
+  const m = HOURS.exec(text);
+  let from = 0, to = 24 * 60;
+  if (m) {
+    const [h1, h2] = [Number(m[1]), Number(m[4])], last = m[6] ?? "";
+    if (h1 > 24 || h2 > 24) return null;
+    // «من ٩ ل ٩ بالليل»: the first is the hour before the second that makes sense.
+    const end = last ? hour24(h2, last) : null;
+    const start = m[3] ? hour24(h1, m[3]) : h1 > 12 ? h1 : end !== null && h1 % 12 + 12 < end ? h1 % 12 + 12 : last || h1 % 12 >= 7 ? h1 % 12 || 12 : h1 % 12 + 12;
+    from = start * 60 + Number(m[2] ?? 0);
+    to = (end ?? h2) * 60 + Number(m[5] ?? 0);
+    while (to <= from) to += 12 * 60;
+  }
+  return at(to) > nowMs ? { from: at(from), to: at(to), hours: !!m } : null;
+}
+export function dueNote(t: Thing, w: { from: number; to: number; hours: boolean }, tz: string): string {
+  const time = (ms: number) => new Date(ms).toLocaleTimeString("ar-EG-u-nu-latn", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+  const day = `${new Date(w.from).toLocaleDateString("ar-EG", { timeZone: tz, weekday: "long" })} ${dayName(localDay(w.from, tz))}`;
+  return `${t.name} ${wordOf(t, "due")} يوم ${day}${w.hours ? ` من ${time(w.from)} لـ${time(w.to)}` : ""}.`;
+}
+
 interface Row { id: string; user_id: string; family_id: string | null; scope: string; note: string; valid_from: string; frozen?: boolean }
 export interface Matter { row: Row; thing: Thing; open: boolean; word: string; visit: string | null }
+const isDue = (m: Matter) => WORDS.due.includes(m.word);
 interface Home { scope: FamilyScope; adults: string[]; matters: Matter[]; tz: string }
 
 /** The matters this adult may see. null for a child, or when it is not known who is one. No [tz] = the notes are only read. */
@@ -252,7 +297,7 @@ async function loadHome(sb: SupabaseClient, userId: string, tz: string | null, n
 
 /** The technician's time straight from the appointments, so a move in the app is never told late; the note follows it. */
 async function readVisits(sb: SupabaseClient, userId: string, home: Home): Promise<void> {
-  const open = home.matters.filter((m) => m.open);
+  const open = home.matters.filter((m) => m.open && !isDue(m));
   if (!open.length) return;
   const since = open.map((m) => m.row.valid_from).sort()[0];
   const { data, error } = await sb.from("zad_appointments").select("user_id,title,starts_at")
@@ -281,7 +326,7 @@ async function write(sb: SupabaseClient, row: Row, patch: Record<string, unknown
 
 /** The sentence for the customer when something was opened or closed; null = nothing new. */
 async function keep(
-  sb: SupabaseClient, userId: string, home: Home, said: MatterSaid, alone: boolean, guarantee: string | null, nowMs: number,
+  sb: SupabaseClient, userId: string, home: Home, said: MatterSaid, message: string, alone: boolean, guarantee: string | null, nowMs: number,
 ): Promise<string | null> {
   const today = localDay(nowMs, home.tz), open = home.matters.filter((m) => m.open);
   if (said.state === "fixed") {
@@ -295,23 +340,24 @@ async function keep(
     }
     return `قفلت موضوع ${t.name}: ${fixedWord(t)}${guarantee ? `، والضمان لحد ${untilText(guarantee)}` : ""}${alone ? "، والموضوع بيني وبينك" : ""}.`;
   }
-  const t = said.thing!, word = wordOf(t, said.state);
+  const t = said.thing!, word = wordOf(t, said.state), window = said.state === "due" ? cutWindow(message, home.tz, nowMs) : null;
+  if (said.state === "due" && !window) return null;
   const known = home.matters.filter((m) => m.thing.key === t.key && (!alone || m.row.user_id === userId));
   const already = known.find((m) => m.open);
   const since = already?.row.valid_from ?? new Date(nowMs - said.daysAgo * DAY).toISOString();
   const family_id = alone || !home.adults.length ? null : home.scope.familyId;
   const row = {
-    note: openNote(t, word, since, already?.visit ?? null, home.tz), valid_from: since, confidence: 0.9,
-    valid_until: new Date(nowMs + 30 * DAY).toISOString(),
+    note: window ? dueNote(t, window, home.tz) : openNote(t, word, since, already?.visit ?? null, home.tz), valid_from: since, confidence: 0.9,
+    valid_until: new Date(window?.to ?? nowMs + 30 * DAY).toISOString(),
   };
   const m = already ?? known[0];
   if (m) {
-    const mine = m.row.user_id === userId;
+    const mine = m.row.user_id === userId, changed = !!window && m.row.note !== row.note;
     // Said twice: the same note. It is shared again only when it is a new breakdown.
     const share = !mine ? {} : alone ? { family_id: null } : already ? {} : { family_id };
     if (!await write(sb, m.row, { ...row, ...share })) return null;
     Object.assign(m.row, row, share), m.open = true, m.word = word;
-    if (already && !alone) return null;
+    if (already && !alone && !changed) return null;
   } else {
     const { data, error } = await sb.from("zad_memory")
       .insert({ user_id: userId, family_id, scope: SCOPE + t.key, ...row }).select("id,user_id,family_id,scope,note,valid_from");
@@ -321,14 +367,14 @@ async function keep(
     }
     home.matters.push({ row: data[0] as Row, thing: t, open: true, word, visit: null });
   }
-  return `سجّلت إن ${t.name} ${word}` +
+  return `سجّلت إن ${window ? row.note.slice(0, -1) : `${t.name} ${word}`}` +
     (alone ? "، والموضوع بيني وبينك." : family_id ? ` وعرّفت البيت. لو تفضّلها خاصة قولّي «خليها ليا».` : ".");
 }
 
 async function keepAll(sb: SupabaseClient, userId: string, home: Home, said: readonly MatterSaid[], message: string, nowMs: number): Promise<string[]> {
   const alone = keepPrivate(message), guarantee = guaranteeUntil(message, localDay(nowMs, home.tz)), lines: string[] = [];
   for (const s of said) {
-    const line = await keep(sb, userId, home, s, alone, guarantee, nowMs);
+    const line = await keep(sb, userId, home, s, message, alone, guarantee, nowMs);
     if (line) lines.push(line);
   }
   if (lines.length) await readVisits(sb, userId, home);
@@ -409,6 +455,7 @@ export async function matterAnswer(
   const open = seen.filter((m) => m.open);
   if (!open.length) return ask.about === "who" ? null : seen.find((m) => ask.thing || m.row.note.includes(dayName(today)))?.row.note ?? null;
   return (await Promise.all(open.slice(0, 3).map(async (m) => {
+    if (isDue(m)) return m.row.note;
     const lines = [`${m.thing.name} لسه ${m.word} من ${dayName(localDay(m.row.valid_from, tz))}.`];
     if (m.visit) {
       lines.push(Date.parse(m.visit) >= nowMs - 2 * 3_600_000
@@ -561,5 +608,10 @@ export async function refreshMatters(sb: SupabaseClient, userId: string, tz: str
 
 /** The open things this person may be asked about in the morning. */
 export async function openThings(sb: SupabaseClient, userId: string, nowMs: number): Promise<Thing[]> {
-  return (await loadHome(sb, userId, null, nowMs))?.matters.filter((m) => m.open).map((m) => m.thing) ?? [];
+  return (await loadHome(sb, userId, null, nowMs))?.matters.filter((m) => m.open && !isDue(m)).map((m) => m.thing) ?? [];
+}
+
+/** The notes of what is open at home, as this adult may read them. */
+export async function openNotes(sb: SupabaseClient, userId: string, tz: string, nowMs: number): Promise<string[]> {
+  return (await loadHome(sb, userId, tz, nowMs))?.matters.filter((m) => m.open).map((m) => m.row.note) ?? [];
 }

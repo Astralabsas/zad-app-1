@@ -971,6 +971,8 @@ export function withoutRelayClaims(message: string, reply: string, priorReply: s
 }
 /** «سألت هالة» اللي حصلت فعلاً مش ادعاء. */
 export const withoutAsked = (reply: string): string => reply.replace(/(?<!\p{L})و?سألت\p{L}*/gu, "");
+/** The model tried to send with no request and said it did: nothing went, and nothing was asked for. */
+export const NOTHING_SENT_REPLY = "مابعتش حاجة لحد. لو عايزني أسأل حد من البيت قولّي مين وأسأله إيه.";
 export const RELAY_NOT_SENT_REPLY =
   "الرسالة **لسه مااتبعتتش**. قولّي اسم الشخص زي ما هو في العيلة على زاد، ونص الرسالة، وأنا أوصّلها.";
 

@@ -15,7 +15,7 @@ import { parsePermissionReply } from "../_shared/permissionReply.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import type { RelayPort } from "./execFamilyRelay.ts";
-import { answerNews, plain, sameMatter, shareable } from "./familyQuestion.ts";
+import { answerNews, changedNews, plain, sameMatter, shareable } from "./familyQuestion.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
 
 const DOMAINS: readonly Domain[] = ["tasks", "goals", "spending", "budget_total", "medicines", "inventory", "memory", "schedule"];
@@ -45,7 +45,7 @@ export interface AgentAskPort {
   /** B في ساعات هدوءه دلوقتي؟ */
   quiet(userId: string, nowMs: number): Promise<boolean>;
   /** The free questions of the last two days this person sent or got, waiting and answered, newest first. One read. */
-  freeRows(side: "from_user_id" | "to_user_id", userId: string, nowMs: number): Promise<AskRow[]>;
+  freeRows(side: "from_user_id" | "to_user_id" | "family_id", id: string, nowMs: number): Promise<AskRow[]>;
 }
 
 /**
@@ -82,6 +82,17 @@ export async function passAnswerOn(
     await port.settle(r.id, "delivered", "done", { ...r.payload, answer: text });
   }
   const news = answerNews({ ...row, payload: { ...row.payload, answer: text } }, await port.freeRows("from_user_id", row.from_user_id, nowMs));
+  await port.notify(row.from_user_id, news.title, news.body, news.typed);
+  return { passed: text, kept };
+}
+
+/** They said yes and now cannot, or the other way: the row holds what is true now, and the asker hears it. */
+export async function changeAnswer(
+  row: AskRow, words: string, port: Pick<AgentAskPort, "settle" | "notify">,
+): Promise<{ passed: string; kept: boolean } | null> {
+  const { text, kept } = shareable(words);
+  if (!text || !await port.settle(row.id, "done", "done", { ...row.payload, answer: text })) return null;
+  const news = changedNews(row, text);
   await port.notify(row.from_user_id, news.title, news.body, news.typed);
   return { passed: text, kept };
 }
@@ -210,10 +221,10 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       return (data ?? []).length === 1;
     },
     async quiet(userId, nowMs) { return (await supabaseDeliveryPort(sb).recipientClock(userId)).quiet(nowMs); },
-    async freeRows(side, userId, nowMs) {
+    async freeRows(side, id, nowMs) {
       if (!familyMeshEnabled()) return [];
       const { data } = await sb.from("zad_agent_handoffs").select("id,status,from_user_id,to_user_id,family_id,created_at,done_at,payload")
-        .eq(side, userId).eq("handoff_kind", "agent_ask").in("status", ["delivered", "done"])
+        .eq(side, id).eq("handoff_kind", "agent_ask").in("status", ["delivered", "done"])
         .gte("created_at", new Date(nowMs - 2 * FREE_ASK_TTL_MS).toISOString()).order("created_at", { ascending: false }).limit(40);
       return ((data ?? []) as AskRow[]).filter((r) =>
         r.payload?.free === true && nowMs - Date.parse(r.status === "done" ? r.done_at ?? r.created_at : r.created_at) <= FREE_ASK_TTL_MS

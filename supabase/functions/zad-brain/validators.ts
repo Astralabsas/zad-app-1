@@ -3,6 +3,8 @@
 // Kept in their own module (no Deno.serve here) so they're importable by tests directly.
 
 import { mayRelay, mayRemind } from "./specialists.ts";
+import { normalizeDigits } from "./fastPath.ts";
+import { statedCash } from "./statedCash.ts";
 import { RELATIONS } from "../_shared/kinship.ts";
 import { validateLogGlucoseReading } from "./glucoseTool.ts";
 import { occasionMd } from "./occasions.ts";
@@ -415,6 +417,10 @@ export const validateLogTransaction: Validator = (input, snap, ctx) => {
   }
   if (!input.title || String(input.title).trim().length === 0) {
     return { ok: false, reason: "اكتب وصف قصير للمعاملة" };
+  }
+  // «معايا ٤٦٠ جنيه كاش» says what he has: an old expense is not written again for it (trial of 27/12).
+  if (ctx.said && statedCash(ctx.said) && !/صرف|دفع|جبت|اشتر|حول|سجل/.test(ctx.said) && !normalizeDigits(ctx.said).includes(String(amount))) {
+    return { ok: false, reason: "العميل قال معاه كام بس، ومذكرش مصروف. ماتسجلش مصروف قديم تاني" };
   }
   if (isGuessedTitle(String(input.title))) {
     return { ok: false, reason: "الوصف ده تخمين — اسأل العميل الفلوس دي راحت على إيه (ask_user) قبل ما تسجلها" };
