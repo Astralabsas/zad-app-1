@@ -1,9 +1,7 @@
 /// Google Play in-app updates, so a phone never stays on a dead version.
 library;
 
-import 'dart:async';
-
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_update/in_app_update.dart';
 
@@ -41,7 +39,7 @@ class PluginPlayUpdates implements PlayUpdates {
 }
 
 /// Asks Play once and acts on the answer. Never throws.
-class AppUpdater with WidgetsBindingObserver {
+class AppUpdater {
   /// Creates it; null [PlayUpdates] does nothing.
   new(this._play);
 
@@ -60,46 +58,31 @@ class AppUpdater with WidgetsBindingObserver {
       final info = await play.check();
       final available =
           info.updateAvailability == UpdateAvailability.updateAvailable;
-      if (info.updateAvailability ==
+      if (info.installStatus == InstallStatus.downloaded) {
+        // Installing restarts the app. At the next start nothing is open yet;
+        // going to the background is not a safe moment, because the camera
+        // and the file picker put the app there in the middle of a task.
+        await play.completeFlexible();
+      } else if (info.updateAvailability ==
               UpdateAvailability.developerTriggeredUpdateInProgress ||
           (available &&
               info.updatePriority >= urgentPriority &&
               info.immediateUpdateAllowed)) {
         await play.immediate();
       } else if (available && info.flexibleUpdateAllowed) {
-        if (await play.startFlexible() == AppUpdateResult.success) {
-          WidgetsBinding.instance.addObserver(this);
-        }
+        await play.startFlexible();
       }
     } on Object catch (e) {
       // Sideloaded builds and phones without Play.
       debugPrint('[update] skipped: $e');
     }
   }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    // The install restarts the app, so it waits until nobody is looking.
-    if (state != AppLifecycleState.paused) return;
-    WidgetsBinding.instance.removeObserver(this);
-    // Not awaited by anyone: the plugin never answers a successful install.
-    unawaited(
-      _play!.completeFlexible().catchError((Object e) {
-        debugPrint('[update] install failed: $e');
-      }),
-    );
-  }
-
-  /// Stops listening.
-  void dispose() => WidgetsBinding.instance.removeObserver(this);
 }
 
 /// Bound on a released Android app only (bootstrap); null everywhere else.
 final playUpdatesProvider = Provider<PlayUpdates?>((ref) => null);
 
 /// The one instance; checked by the app shell after the first frame.
-final appUpdaterProvider = Provider<AppUpdater>((ref) {
-  final updater = AppUpdater(ref.watch(playUpdatesProvider));
-  ref.onDispose(updater.dispose);
-  return updater;
-});
+final appUpdaterProvider = Provider<AppUpdater>(
+  (ref) => AppUpdater(ref.watch(playUpdatesProvider)),
+);
