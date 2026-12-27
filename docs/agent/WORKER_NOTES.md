@@ -48,6 +48,9 @@ Read this first if you were handed one slice of the plan. It replaces re-explori
 - A reminder's page is guessed from its title in `notification_source.dart`. A new title in `agentTaskNotice`
   (`zad-brain/shared.ts`) needs a line there and in its test, or tapping it opens nothing.
 - A failure on the release branch may come from the branch itself. Merge its latest commit before you debug.
-- كل قاعدة ثابتة بتفهم كلام العميل لازم تتجرّب على جُمل عادية ماينفعش تشغّلها، وتتحط في `supabase/functions/zad-brain/everyday_test.ts`.
+- Every fixed rule that reads a customer's words needs everyday sentences that must not trigger it, in
+  `supabase/functions/zad-brain/everyday_test.ts`.
+- The plan file has one owner, the main session, on one docs branch, updated right after each merge. The pane shows the
+  newest saved version from any branch, so a copy edited on a slice's branch hides the other rows' progress.
 
 This repo is public: no keys, no customer data, and no security incident details in code, commits, PRs or these notes.

@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Live, Plan, PlanRow, States } from '../types'
-import { ago, EMULATOR, parseJobs, parsePlan, pullLine, runLine, stateKey } from './plan'
+import { ago, EMULATOR, MERGED, mergedLine, parseJobs, parsePlan, pullLine, runLine, stateKey } from './plan'
 import type { Pull, Run } from './plan'
 
 const PANE = 'zad-plan'
@@ -85,13 +85,15 @@ async function refreshStates($: EngineInterface): Promise<void> {
   }
   try {
     const [pulls, runs] = await Promise.all([
-      ask<Pull>(['pr', 'list', '--state', 'all', '-L', '40'], 'number,state,statusCheckRollup'),
+      ask<Pull>(['pr', 'list', '--state', 'all', '-L', '40'], 'number,state,mergedAt,statusCheckRollup'),
       ask<Run>(['run', 'list', '--workflow', 'emulator-visual-check.yml', '-L', '1'], 'status,conclusion,createdAt'),
     ])
     const next: States = Object.fromEntries(
       pulls.map(pull => [String(pull.number), pullLine(pull)]),
     )
-    if (runs[0]) next[EMULATOR] = runLine(runs[0], await $.clock.now())
+    const now = await $.clock.now()
+    next[MERGED] = mergedLine(pulls, now)
+    if (runs[0]) next[EMULATOR] = runLine(runs[0], now)
     await update($, states, () => next)
   } catch {
     // Offline or out of quota: the last answer stays on screen.
@@ -171,6 +173,7 @@ export const register: Register = on => {
             valueText={`خلص ${steps.filter(isReady).length} من ${steps.length}، وعند العملاء ${steps.filter(isDone).length}`}
           />
         )}
+        {said[MERGED] && <Text>{said[MERGED]}</Text>}
         {jobs.map(job => (
           <Box flexDirection="column">
             <Text bold>{job.title}</Text>
@@ -194,6 +197,12 @@ export const register: Register = on => {
         {working.length > 0 && (
           <Box flexDirection="column" gap={1}>
             <Text bold>{NOW}</Text>
+            <Progress
+              label="خلص"
+              value={working.filter(isReady).length}
+              max={working.length}
+              valueText={`${working.filter(isReady).length} من ${working.length}`}
+            />
             {working.map(row => (
               <Box flexDirection="column">
                 <Text>
