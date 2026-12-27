@@ -284,7 +284,6 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
     return ZadScrollAwayScope(
       child: ZadWorldScaffold(
         world: ZadWorld.places,
-        sisters: true,
         eyebrow: l.placesWorldEyebrow(_visits.length),
         title: l.worldLabelPlaces,
         stateLine: l.placesWorldState(
@@ -321,32 +320,34 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
                 const SizedBox(height: ZadSpacing.lg),
                 const KeepAliveGuide(),
                 const SizedBox(height: ZadSpacing.lg),
-                ZadAppearOnEntry(
-                  delayMs: 80,
-                  child: _Section(
-                    art: ZadIconArt.pin,
-                    title: l.plcLearnedTitle,
-                    child: habits.isEmpty
-                        ? Text(
-                            _loading ? l.plcLearning : l.plcStillLearning,
-                            style: ZadType.bodySmall.copyWith(
-                              color: ZadColors.inkMuted,
-                            ),
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              PlacesOrbit(habits: habits, onOpen: _openHabit),
-                              const SizedBox(height: ZadSpacing.lg),
-                              PlaceHabitCards(
-                                habits: habits,
-                                onOpen: _openHabit,
+                if (_visits.isNotEmpty) ...<Widget>[
+                  ZadAppearOnEntry(
+                    delayMs: 80,
+                    child: _Section(
+                      art: ZadIconArt.pin,
+                      title: l.plcLearnedTitle,
+                      child: habits.isEmpty
+                          ? Text(
+                              _loading ? l.plcLearning : l.plcStillLearning,
+                              style: ZadType.bodySmall.copyWith(
+                                color: ZadColors.inkMuted,
                               ),
-                            ],
-                          ),
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                PlacesOrbit(habits: habits, onOpen: _openHabit),
+                                const SizedBox(height: ZadSpacing.lg),
+                                PlaceHabitCards(
+                                  habits: habits,
+                                  onOpen: _openHabit,
+                                ),
+                              ],
+                            ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: ZadSpacing.lg),
+                  const SizedBox(height: ZadSpacing.lg),
+                ],
                 // Between two sections, never inside one (ADS_POLICY).
                 const ZadNativeAd(),
                 ZadAppearOnEntry(

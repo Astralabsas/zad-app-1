@@ -17,11 +17,9 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/nearby/presentation/deals_view.dart';
 import 'package:zad/features/nearby/presentation/nearby_view.dart';
-import 'package:zad/features/nearby/presentation/nearby_world_scene.dart';
 import 'package:zad/features/offers/application/offers_controller.dart';
 import 'package:zad/features/offers/presentation/offers_screen.dart';
 import 'package:zad/features/places/presentation/my_places_screen.dart';
-import 'package:zad/shared/worlds/world_scene.dart';
 
 /// The page's sections, in tab order.
 enum PlacesOffersSection {
@@ -63,11 +61,7 @@ class PlacesOffersScreen extends StatelessWidget {
           backgroundColor: Colors.transparent,
           appBar: AppBar(title: Text(l.placesOffersTitle)),
           body: const TabBarView(
-            children: <Widget>[
-              MyPlacesSection(),
-              _Offers(),
-              NearbyList(header: WorldSceneCanvas(scene: NearbyWorldScene.new)),
-            ],
+            children: <Widget>[MyPlacesSection(), _Offers(), NearbyList()],
           ),
           // The tabs sit in the thumb zone.
           bottomNavigationBar: Material(
@@ -75,6 +69,15 @@ class PlacesOffersScreen extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: TabBar(
+                indicator: UnderlineTabIndicator(
+                  borderSide: BorderSide(
+                    width: 3,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  borderRadius: const BorderRadius.all(Radius.circular(3)),
+                  insets: const EdgeInsets.only(bottom: ZadSpacing.xs),
+                ),
+                dividerHeight: 0,
                 labelPadding: const EdgeInsets.symmetric(
                   horizontal: ZadSpacing.xs,
                 ),

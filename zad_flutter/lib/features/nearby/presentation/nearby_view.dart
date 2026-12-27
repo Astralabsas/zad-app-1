@@ -92,19 +92,27 @@ class _NearbyListState extends ConsumerState<NearbyList> {
     final found = markets.length + pharmacies.length;
     return Column(
       children: <Widget>[
-        NearbyScene(
-          phase: view.isLocating
-              ? NearbyPhase.waiting
-              : blocked || view.snapshot == null || found == 0
-              ? NearbyPhase.empty
-              : NearbyPhase.result,
-          count: found,
-        ),
+        // Before the first search the start card is the only message.
+        if (view.snapshot != null || blocked || view.isLocating)
+          NearbyScene(
+            phase: view.isLocating
+                ? NearbyPhase.waiting
+                : blocked || view.snapshot == null || found == 0
+                ? NearbyPhase.empty
+                : NearbyPhase.result,
+            count: found,
+          ),
         Expanded(
           child: CustomScrollView(
             slivers: <Widget>[
               if (widget.header case final header?)
                 SliverToBoxAdapter(child: header),
+              if (view.snapshot == null && (view.error != null || view.noFix))
+                _Note(
+                  text: view.noFix
+                      ? context.l10n.nbyNoFix
+                      : context.l10n.nbyStale,
+                ),
               if (view.snapshot == null || blocked)
                 SliverFillRemaining(
                   hasScrollBody: false,
