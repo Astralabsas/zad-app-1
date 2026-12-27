@@ -259,15 +259,16 @@ Deno.test("15. shared adult appointment blocks that hour without leaking its tit
   assert(!/مقابلة شغل سرية/.test(t + f.toldTo()), t);
 });
 
-Deno.test("16. answered agent_ask reply blocks hours or full day without leaking the reply", async () => {
+Deno.test("16. answered agent_ask reply blocks hours or full day for that day only without leaking the reply", async () => {
   const work = ["10:00", "11:00", "12:00", "13:00", "14:00"].map((at) => appt("شغل", at, { kind: "work" }));
+  const askedAt = new Date(Date.now() - 3_600_000).toISOString();
   const f = family({
     appts: work, meds: [med()], bought: [[MED, 180]],
     sleep: { [GRAN]: ["01:00", "23:00"] },
     asks: [{
       handoff_kind: "agent_ask", from_user_id: DAD, to_user_id: MOM, status: "done",
-      created_at: new Date(Date.now() - 3_600_000).toISOString(),
-      payload: { answer: "مشغولة من 10 لـ 2 عشان مقابلة" },
+      created_at: askedAt,
+      payload: { question: "فاضية بكرة؟", answer: "مشغولة من 10 لـ 2 عشان مقابلة" },
     }],
   });
   const t = await f.plan();
@@ -276,18 +277,47 @@ Deno.test("16. answered agent_ask reply blocks hours or full day without leaking
   assertMatch(errands(t)[0], /ماما[^\n]*2:00 م/);
   assert(!/مقابلة/.test(t + f.toldTo()), t);
 
+  // Today's refusal must NOT block tomorrow's plan.
+  const fToday = family({
+    appts: work, meds: [med()], bought: [[MED, 180]],
+    sleep: { [GRAN]: ["01:00", "23:00"] },
+    asks: [{
+      handoff_kind: "agent_ask", from_user_id: DAD, to_user_id: MOM, status: "done",
+      created_at: askedAt,
+      payload: { question: "فاضية؟", answer: "لأ مش فاضية النهارده" },
+    }],
+  });
+  const tToday = await fToday.plan();
+  assertEquals(errands(tToday).length, 1, tToday);
+  assertMatch(errands(tToday)[0], /ماما[^\n]*10:00 ص/);
+
+  // Tomorrow's refusal DOES exclude MOM from tomorrow's plan.
   const fNo = family({
     appts: work, meds: [med()], bought: [[MED, 180]],
     sleep: { [GRAN]: ["01:00", "23:00"] },
     asks: [{
       handoff_kind: "agent_ask", from_user_id: DAD, to_user_id: MOM, status: "done",
-      created_at: new Date(Date.now() - 3_600_000).toISOString(),
-      payload: { answer: "لأ مش فاضية النهارده" },
+      created_at: askedAt,
+      payload: { question: "فاضية بكرة؟", answer: "لأ مش فاضية بكرة" },
     }],
   });
   const tNo = await fNo.plan();
   assertEquals(errands(tNo).length, 1, tNo);
   assert(!/ماما/.test(errands(tNo)[0]), errands(tNo)[0]);
+
+  // Bare «لأ» to a non-availability question must NOT block MOM.
+  const fMilk = family({
+    appts: work, meds: [med()], bought: [[MED, 180]],
+    sleep: { [GRAN]: ["01:00", "23:00"] },
+    asks: [{
+      handoff_kind: "agent_ask", from_user_id: DAD, to_user_id: MOM, status: "done",
+      created_at: askedAt,
+      payload: { question: "جبت اللبن بكرة؟", answer: "لأ" },
+    }],
+  });
+  const tMilk = await fMilk.plan();
+  assertEquals(errands(tMilk).length, 1, tMilk);
+  assertMatch(errands(tMilk)[0], /ماما[^\n]*10:00 ص/);
 });
 
 Deno.test("17. open home matter enters the day plan as a need, with or without a repair visit", async () => {

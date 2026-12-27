@@ -314,15 +314,26 @@ async function protectedTimes(
     }
   }
   if (!askReplies.error) {
-    type AskReply = { to_user_id: string; status: string; payload?: { answer?: unknown } | null; created_at?: string };
+    type AskReply = {
+      to_user_id: string; status: string;
+      payload?: { answer?: unknown; question?: unknown } | null; created_at?: string;
+    };
     const latest = ((askReplies.data ?? []) as AskReply[])
       .toSorted((a, b) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")));
     const seen = new Set<string>();
     for (const r of latest) {
       if (seen.has(r.to_user_id)) continue;
-      seen.add(r.to_user_id);
-      const blocks = busyFromAskReply(String(r.status ?? ""), String(r.payload?.answer ?? ""));
-      if (blocks.length) add(r.to_user_id, blocks);
+      const askedMs = Date.parse(String(r.created_at ?? ""));
+      const askedDay = civilDateIn(timeZone, Number.isFinite(askedMs) ? askedMs : Date.now());
+      const blocks = busyFromAskReply(String(r.status ?? ""), String(r.payload?.answer ?? ""), {
+        question: r.payload?.question === undefined ? undefined : String(r.payload?.question ?? ""),
+        planDay: day,
+        askedDay,
+      });
+      if (blocks.length) {
+        seen.add(r.to_user_id);
+        add(r.to_user_id, blocks);
+      }
     }
   }
   return out;
