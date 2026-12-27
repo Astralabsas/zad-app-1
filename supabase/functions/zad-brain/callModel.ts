@@ -102,7 +102,7 @@ export function keySlotLabel(keyIndex: number, poolSize: number, evalIndex: numb
 }
 const PAID_TIER = paidGeminiKeys((n) => Deno.env.get(n)).length > 0;
 // Emergency paid Gemini keys: tried STRICTLY LAST (after free Gemini keys + Groq keys),
-// gated by budgetGuard (`google_llm_emergency`, $4.00 a month / $9.00 global cap, shared out by
+// gated by budgetGuard (`google_llm_emergency`, $4.00 a month / $38.50 global cap, shared out by
 // CHAT_SHARE in budgetGuard.ts, fail-closed).
 const EMERGENCY_PAID_KEYS: string[] = emergencyPaidGeminiKeys((n) => Deno.env.get(n));
 
@@ -523,7 +523,7 @@ async function callModelRaw(opts: {
 
   // Emergency paid Google LLM lane: STRICTLY after free Gemini pool + Groq pool are exhausted
   // (or health strict-paid-only). Always gated by budgetGuard (the message's share of the monthly
-  // chat cap + $9.00 global cap, strictly fail-closed).
+  // chat cap + $38.50 global cap, strictly fail-closed).
   if (EMERGENCY_PAID_KEYS.length > 0 && paidPoolBlockedReason === null) {
     if (!emergencyBudgetReserved) {
       const emergencyDecision = await guardEmergencyLlmCall({

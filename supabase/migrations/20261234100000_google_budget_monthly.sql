@@ -1,5 +1,7 @@
--- The Google credit is $10 every month, so the spend counter is per UTC month (it never started over).
--- Caps: chat 4.00, maps 2.50, pharmacy 1.50, voice 1.00; total stays 9.00.
+-- The spend counter is per UTC month (it never started over). Google's credit is $10 a month; the owner
+-- chose a $40.00 monthly budget on 27/12/2026 so nearby shops get Google again: maps 32.00 (1,000 Nearby
+-- Search Pro calls at list price; Google bills the first 5,000 a month at $0).
+-- Caps: chat 4.00, maps 32.00, pharmacy 1.50, voice 1.00; hard cap 38.50 (their sum).
 -- Rollback: supabase/sql/rollback/20261234100000_google_budget_monthly.sql
 
 alter table public.zad_google_budget add column if not exists period_start date;
@@ -20,7 +22,7 @@ update public.zad_google_budget b
   from (values
     ('google_llm_emergency', 4.000000),
     ('google_tts_paid',      1.000000),
-    ('google_maps_paid',     2.500000),
+    ('google_maps_paid',     32.000000),
     ('google_pharmacy_paid', 1.500000)
   ) as c(bucket, cap)
  where b.bucket = c.bucket;
@@ -31,14 +33,14 @@ create or replace function public.zad_google_budget_take(
   p_bucket text,
   p_cost_usd numeric,
   p_bucket_cap_usd numeric default null,
-  p_global_cap_usd numeric default 9.000000
+  p_global_cap_usd numeric default 38.500000
 ) returns jsonb
 language plpgsql
 security definer
 set search_path = public, pg_temp
 as $$
 declare
-  v_global_cap numeric(12, 6) := least(coalesce(p_global_cap_usd, 9.000000), 9.000000);
+  v_global_cap numeric(12, 6) := least(coalesce(p_global_cap_usd, 38.500000), 38.500000);
   v_bucket_spent numeric(12, 6);
   v_bucket_cap numeric(12, 6);
   v_total_spent numeric(12, 6) := 0;
@@ -140,8 +142,8 @@ as $$
       from public.zad_google_budget
   )
   select jsonb_build_object(
-    'total_credit_usd', 10.000000,
-    'global_cap_usd', 9.000000,
+    'total_credit_usd', 40.000000,
+    'global_cap_usd', 38.500000,
     'total_spent_usd', coalesce((select sum(spent_usd) from month_rows), 0),
     'buckets', coalesce(
       (select jsonb_object_agg(

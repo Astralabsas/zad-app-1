@@ -1,7 +1,7 @@
 name: zad
 description: "زاد — مساعد مالي ذكي للعائلة العربية."
 publish_to: none
-version: 1.4.0+22
+version: 1.4.1+23
 
 environment:
   # The floor is set by riverpod_lint, freezed and very_good_analysis, all of
@@ -72,6 +72,9 @@ dependencies:
   # the 1024px/q70 the Kotlin client sends to the vision model is reproduced
   # without a second image package.
   image_picker: ^1.2.0
+
+  # Google Play in-app updates, so a phone never stays on a dead version.
+  in_app_update: ^5.0.0
 
   # ── Audio
   record: ^7.1.1

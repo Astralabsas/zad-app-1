@@ -7,6 +7,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
@@ -148,7 +149,12 @@ class SupabaseAuthGateway implements AuthGateway {
     try {
       return await body();
     } on Object catch (error) {
-      throw classifyAuthFailure(error);
+      final failure = classifyAuthFailure(error);
+      // The screen only says «unexpected»; the status and message are here.
+      if (failure.kind == AuthFailureKind.unknown) {
+        debugPrint('[auth] unclassified: $error');
+      }
+      throw failure;
     }
   }
 }
