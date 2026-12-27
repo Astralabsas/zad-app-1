@@ -70,15 +70,15 @@ def arch(w, h, y, m, name, x0=DX):
     return mesh(name, pts, [tuple(range(len(pts)))], m, False)
 
 
-arch(1.95, 5.5, WALL - 0.16, glow("door", "#FF8A1E", "#FFD27A", 2.3, 0, 5.5), "door")
+arch(1.95, 5.5, WALL - 0.16, glow("door", "#FFB04A", "#E8590C", 1.15, 0, 5.2), "door")
 tube("frame", [(DX - 2.05, WALL - 0.2, 0), (DX - 2.05, WALL - 0.2, 2.0)] + [(DX - 2.05 * math.cos(math.pi * i / 12), WALL - 0.2, 3.5 + 2.05 * math.sin(math.pi * i / 12)) for i in range(13)] + [(DX + 2.05, WALL - 0.2, 2.0), (DX + 2.05, WALL - 0.2, 0)], [1] * 17, mat("brass", "#B9802B", 0.25, metal=1), 0.085)
-tri = glow("tri", "#FFB648", "#FFB648", 3.2, 0, 1)   # Najdi triangle openings
+tri = glow("tri", "#FF9A2A", "#FF9A2A", 1.8, 0, 1)   # Najdi triangle openings
 for row, (z, n, s) in enumerate(((6.7, 23, 0.21), (7.35, 24, 0.21), (8.0, 23, 0.21))):
     for i in range(n):
         x = (i - (n - 1) / 2) * 0.78 + DX
         mesh("tri", [(x - s, WALL - 0.12, z), (x + s, WALL - 0.12, z), (x, WALL - 0.12, z + s * 1.75)], [(0, 1, 2)], tri, False)
-for r, k, w in ((2.35, 14, 0.022), (2.62, 3, 0.008)):   # light ring on the floor
-    tube("ring", [(r * math.cos(math.tau * i / 24), r * math.sin(math.tau * i / 24), 0.02) for i in range(24)], [1] * 24, glow(f"ring{r}", "#C9FFE9", "#C9FFE9", k, 0, 1), w, True, 3)
+for r, k, w in ((2.35, 6, 0.022), (2.62, 2, 0.008)):   # light ring on the floor
+    tube("ring", [(r * math.cos(math.tau * i / 24), r * math.sin(math.tau * i / 24), 0.02) for i in range(24)], [1] * 24, glow(f"ring{r}", "#7DFFD0", "#7DFFD0", k, 0, 1), w, True, 3)
 
 
 def area(name, loc, aim, e, c, size, spread=180):
@@ -88,10 +88,9 @@ def area(name, loc, aim, e, c, size, spread=180):
     return o
 
 
-area("key", (-3.6, -4.6, 5.0), (0, 0, 1.7), 520, "#FFE2BC", 1.9)
+area("key", (-3.6, -4.6, 5.0), (0, 0, 1.7), 640, "#FFF0DE", 1.7)
 area("fill", (4.5, -5.0, 2.2), (0, 0, 1.5), 90, "#8FE8D0", 3.5)
-area("rimL", (-3.2, 2.8, 3.6), (0, 0, 1.9), 520, "#3BFFC0", 1.4)
-area("rimR", (3.0, 2.8, 3.8), (0, 0, 1.9), 760, "#FF9A35", 1.4)
+rims = [area("rimL", (-3.2, 2.8, 3.6), (0, 0, 1.9), 800, "#3BFFC0", 1.4), area("rimR", (3.0, 2.8, 3.8), (0, 0, 1.9), 1000, "#FF9A35", 1.4)]
 area("wash", (-7, 1.5, 0.4), (-6, WALL, 6), 420, "#19C98C", 3)
 area("wash2", (8, 1.5, 0.4), (7, WALL, 6), 420, "#0FA8A0", 3)
 # hanging lamp with a visible cone
@@ -161,14 +160,17 @@ def act(f):
     # B: hears the bills, glances left then right
     gl = -tr_(f, 43, 48) + 2 * tr_(f, 55, 61) - tr_(f, LIFT + 3, LIFT + 11)
     look, tilt, nod = 0.36 * gl, 0.05 * gl, 0.04 * abs(gl)
+    eye = -tr_(f, 41, 44) + 2 * tr_(f, 53, 56) - tr_(f, LIFT, LIFT + 5)
     # anticipation and shades up
     ant = bump(f, LIFT + 11, 4)
     up = back(f, LIFT + 13, LIFT + 21, 1.5) * (1 - tr_(f, DROP, DROP + 4)) if f > LIFT + 13 else 0
+    if f <= LIFT + 21:
+        up -= 0.55 * tr_(f, 37, 42) * (1 - tr_(f, LIFT + 13, LIFT + 17))   # they slip down the nose so he can peek over them
     if f > DROP + 4:
         up = 0.10 * max(0, math.sin((f - DROP - 4) / 5 * math.pi)) * (f < DROP + 9)   # one small bounce on the nose
     nod += 0.13 * ant - 0.10 * bump(f, LIFT + 19, 5) + 0.10 * bump(f, DROP + 5, 3)
     # line 1: a question, so he leans in and tips his head
-    v, i = voice(f)
+    v, i = voice(f + 1)   # lips lead the sound by a frame
     t1 = tr_(f, TALK1 - 5, TALK1 + 4) * (1 - tr_(f, SNAP - 9, SNAP - 2))
     lean = 0.10 * t1; tilt += 0.10 * t1
     # snap: coil down, then throw the arm up
@@ -183,15 +185,15 @@ def act(f):
     tilt -= 0.05 * final
     p.update(lean=lean + 0.05 * v * t1, sway=0.03 * math.sin(f / 22) * (f > 40) + 0.05 * t2 + 0.03 * gl, look=look, tilt=tilt, nod=nod - 0.05 * v, up=up)
     # eyes
-    p["gx"] = 0.9 * gl + 0.9 * bump(f, SNAP + 8, 6)
+    p["gx"] = 1.0 * eye + 0.9 * bump(f, SNAP + 8, 6)
     p["gz"] = 0.5 * bump(f, SNAP + 6, 8)
-    bl = max(bump(f, LIFT + 24, 1.6), bump(f, TALK1 + L1 + 5, 1.6), bump(f, SNAP + 1, 1.8), bump(f, TALK2 + L2 // 2 + 2, 1.6), bump(f, 52, 1.6))
-    p["blink"] = bl if bl > 0.05 else 0
     p["lid"] = 0.10 + 0.22 * t1 * 0.6 + 0.30 * tr_(f, TALK2, TALK2 + 6)
     p["low"] = 0.16 * tr_(f, TALK2, TALK2 + 6)
     p["browL"] = 0.9 * bump(f, LIFT + 21, 7) + 0.2 * v + 0.5 * t2
     p["browR"] = 0.9 * bump(f, LIFT + 21, 7) + 1.0 * t1 + 0.2 * v + 0.6 * t2
     p["angry"] = 0.12 * t1 - 0.10 * t2
+    for c in (31, 58, LIFT + 25, TALK1 + L1 + 5, SNAP + 1, TALK2 + L2 // 2 + 2):   # 2 to close, 1 shut, 3 to open
+        p["blink"] = max(p.get("blink", 0), {-2: 0.35, -1: 0.8, 0: 1, 1: 0.7, 2: 0.4, 3: 0.12}.get(f - c, 0))
     # mouth: opening follows the voice, vowels alternate slowly so it reads as speech
     w = 0.5 + 0.5 * math.sin(i * 0.33)
     p["ah"], p["oh"], p["ee"] = v * (0.35 + 0.65 * w), v * (1 - w) * 0.55, v * w * 0.35
@@ -291,7 +293,7 @@ def bill_free(b, f):
 
 rnd = random.Random(3)
 for b in bills:
-    b["go"], b["slot"], b["yaw"] = SNAP + 2 + 13 * b["k"] / NB, b["k"], rnd.uniform(-0.10, 0.10)
+    b["go"], b["slot"], b["yaw"] = SNAP + 2 + 13 * b["k"] / NB, b["k"], rnd.uniform(-0.045, 0.045)
     last = None
     for f in range(F0, F1 + 1):
         pos, q = bill_free(b, min(f, b["go"]))
@@ -299,7 +301,7 @@ for b in bills:
         t = (f - b["go"]) / (STACK - SNAP - 15)
         if t > 0:
             t = min(t, 1); e = t * t * (3 - 2 * t)
-            tgt = palm_world(min(max(f, SNAP + 8), F1)) + Vector((0, 0, 0.012 * b["slot"]))
+            tgt = palm_world(min(max(f, SNAP + 8), F1)) + Vector((0, 0, 0.0085 * b["slot"]))
             mid = Vector((2.0, -0.8, 3.7)) + (pos - Vector((0, 0, 2))) * 0.18
             pos = pos * (1 - e) ** 2 + mid * 2 * e * (1 - e) + tgt * e * e
             q = q.slerp(Euler((0, perf[f]["sway"], 0.55 + b["yaw"])).to_quaternion(), smooth(t * 1.15))
@@ -317,6 +319,7 @@ for i in range(70):
     r0 = rnd.uniform(0.008, 0.02) if burst else rnd.uniform(0.004, 0.010)
     a, sp_, vz = rnd.uniform(0, math.tau), rnd.uniform(1.6, 4.4), rnd.uniform(1.5, 4.6)
     base = Vector((rnd.uniform(-3, 3), rnd.uniform(-4, 3), rnd.uniform(0.3, 5)))
+    if not burst and base.y < 0.5: base.x = math.copysign(1.5 + abs(base.x), base.x)   # never between the lens and his face
     for f in range(F0, F1 + 1, 1 if burst else 6):
         t = (f - LAND) / FPS
         if burst:
@@ -325,6 +328,22 @@ for i in range(70):
         else:
             o.location = base + Vector((0.2 * math.sin(f / 40 + a), 0.2 * math.cos(f / 50 + a), 0.12 * f / FPS)); sz = r0
         o.scale = (sz, sz, sz); o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
+
+# the payoff: a tick of light pops over the tidy pile
+tick = tube("tick", [(-0.17, 0, 0.02), (-0.05, 0, -0.12), (0.21, 0, 0.19)], (1, 1, 1), glow("tick", "#5CFFC0", "#5CFFC0", 5, 0, 1), 0.034)
+for bp_ in tick.data.splines[0].bezier_points: bp_.handle_left_type = bp_.handle_right_type = "VECTOR"
+for f in range(F0, F1 + 1):
+    s = max(0.0, back(f, STACK, STACK + 8, 2.4)) if f > STACK else 0.0
+    tick.location = palm_world(f) + Vector((0, -0.05, 0.62 + 0.025 * math.sin(f / 9))); tick.scale = (s, s, s); tick.rotation_euler = (0, 0, 0.9 * (1 - min(s, 1)) - 0.12)
+    for path in ("location", "scale", "rotation_euler"): tick.keyframe_insert(path, frame=f)
+
+# rims touch him only, so they can be strong without washing the set; tiny glowing bits are not sampled as lamps
+only = bpy.data.collections.new("zado_only")
+for o in z.root.children_recursive:
+    if o.type != "EMPTY": only.objects.link(o)
+for o in rims: o.light_linking.receiver_collection = only
+for m in bpy.data.materials:
+    if m.name.startswith(("fleck", "tri", "spark", "tick")): m.cycles.emission_sampling = "NONE"
 
 # ---------------------------------------------------------------- cameras
 cd = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cd); sc.collection.objects.link(cam); sc.camera = cam
@@ -340,12 +359,12 @@ def shot(f):
         foc = (Vector((0, -0.8, 1.9)) - loc).length
     elif f < CUT_C:
         t = (f - CUT_B) / (CUT_C - CUT_B)
-        loc, aim, lens, stop = Vector((mix(0.75, 0.30, smooth(t)), mix(-5.6, -4.75, smooth(t)), 2.05)), Vector((0.04, 0, 1.92)), 42, 1.6
+        loc, aim, lens, stop = Vector((mix(0.75, 0.30, smooth(t)), mix(-6.0, -5.1, smooth(t)), 2.05)), Vector((0.04, 0, 1.92)), 42, 1.6
         foc = (Vector((0, -0.85, 2.2)) - loc).length
     else:
         t = (f - CUT_C) / (END - CUT_C)
         e = 1 - (1 - min(t * 1.5, 1)) ** 3
-        loc, aim, lens, stop = Vector((mix(-1.5, -0.55, e), mix(-7.8, -6.0, e), mix(1.0, 1.35, e))), Vector((0.42, 0, 1.92)), 38, 2.0
+        loc, aim, lens, stop = Vector((mix(-1.5, -0.35, e), mix(-8.2, -6.7, e), mix(1.0, 1.35, e))), Vector((0.60, 0, 1.98)), 38, 2.0
         foc = (Vector((0.4, -0.85, 1.9)) - loc).length
     n = lambda k: noise.noise(Vector((f / 38, k * 9.1, 0))) * 0.022   # a hand is holding this camera
     return loc + Vector((n(1), 0, n(2))), aim + Vector((n(3), 0, n(4))), lens, stop, foc
@@ -361,16 +380,19 @@ cy.sample_clamp_indirect, cy.caustics_reflective, cy.caustics_refractive, cy.see
 cy.blur_glossy, cy.denoising_input_passes, cy.denoising_prefilter = 1.0, "RGB_ALBEDO_NORMAL", "ACCURATE"
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, int(opt("--pct", "100"))
 r.use_motion_blur, r.motion_blur_shutter, r.use_persistent_data = True, 0.45, True
-sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = 0.35
+sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = 0.3
 r.image_settings.file_format = "PNG"
 # lens: bloom and an anamorphic streak on the lamp, a hair of dispersion
 sc.use_nodes = True
 ct = sc.node_tree; ct.nodes.clear()
 rl, fog, st, ld, co = (ct.nodes.new(t) for t in ("CompositorNodeRLayers", "CompositorNodeGlare", "CompositorNodeGlare", "CompositorNodeLensdist", "CompositorNodeComposite"))
-fog.glare_type, fog.quality, fog.threshold, fog.size, fog.mix = "FOG_GLOW", "HIGH", 1.1, 8, -0.72
-st.glare_type, st.quality, st.threshold, st.streaks, st.angle_offset, st.fade, st.mix, st.iterations = "STREAKS", "HIGH", 9.0, 2, 0, 0.94, -0.80, 4
+fog.glare_type, fog.quality, fog.threshold, fog.size, fog.mix = "FOG_GLOW", "HIGH", 1.1, 8 if r.resolution_percentage > 70 else 7, -0.78   # the kernel is in pixels
+st.glare_type, st.quality, st.threshold, st.streaks, st.angle_offset, st.fade, st.mix, st.iterations = "STREAKS", "HIGH", 12.0, 2, 0, 0.96, 1.0, 5
+st.color_modulation = 0.05
+tint, add = ct.nodes.new("CompositorNodeMixRGB"), ct.nodes.new("CompositorNodeMixRGB")
+tint.blend_type, add.blend_type = "MULTIPLY", "ADD"; tint.inputs[2].default_value = (0.10, 0.22, 0.42, 1)
 ld.inputs["Dispersion"].default_value = 0.008
-for a, b in ((rl.outputs["Image"], fog.inputs[0]), (fog.outputs[0], st.inputs[0]), (st.outputs[0], ld.inputs[0]), (ld.outputs[0], co.inputs[0])): ct.links.new(a, b)
+for a, b in ((rl.outputs["Image"], fog.inputs[0]), (rl.outputs["Image"], st.inputs[0]), (st.outputs[0], tint.inputs[1]), (fog.outputs[0], add.inputs[1]), (tint.outputs[0], add.inputs[2]), (add.outputs[0], ld.inputs[0]), (ld.outputs[0], co.inputs[0])): ct.links.new(a, b)
 # every keyed value is already sampled per frame: linear keeps motion blur honest
 for ac in bpy.data.actions:
     for fc in ac.fcurves:

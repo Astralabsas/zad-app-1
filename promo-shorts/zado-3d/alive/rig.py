@@ -139,10 +139,10 @@ def P(th, z, off=0.0):   # point on the body: th=0 is the front, +th is +X
 class Zado:
     def __init__(self):
         M = self.M = dict(
-            mint=mat("mint", "#7AE3B6", 0.42, sss=0.22, coat=0.18, bump=(90, 0.05)),
-            suit=mat("suit", "#16171B", 0.78, sheen=0.35, bump=(260, 0.35)),
+            mint=mat("mint", "#6BE8B4", 0.45, sss=0.35, coat=0.22, sheen=0.12, bump=(90, 0.05)),
+            suit=mat("suit", "#0D0E11", 0.72, sheen=0.07, bump=(260, 0.35)),
             satin=mat("satin", "#0C0D10", 0.32, coat=0.3, bump=(260, 0.1)),
-            shirt=mat("shirt", "#F5F2EA", 0.75, sheen=0.2, bump=(220, 0.2)),
+            shirt=mat("shirt", "#FFFDF6", 0.7, sheen=0.05, bump=(220, 0.2)),
             gloss=mat("gloss", "#08090A", 0.16, coat=1.0), leather=mat("leather", "#0B0A0A", 0.24, coat=0.8, bump=(60, 0.06)),
             leaf=mat("leaf", "#6CC24A", 0.42, sss=0.3, coat=0.25, bump=(40, 0.1)), eye=mat("eye", "#050807", 0.05, coat=1.0),
             iris=mat("iris", "#1B734E", 0.15, coat=1.0), spark=mat("spark", "#FFFFFF", 0.2, emit=3.0),
@@ -170,7 +170,7 @@ class Zado:
         m = self.M["mint"]
         o = mesh("skin", vs, fs, m)
         col = o.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
-        a, b = lin("#7AE3B6"), lin("#FF7F90")
+        a, b = lin("#6BE8B4"), lin("#FF7088")
         for i, v in enumerate(o.data.vertices):
             th = math.atan2(v.co.x, -v.co.y)
             w = max(math.exp(-(((th - s * 0.72) * 0.85 / 0.155) ** 2 + ((v.co.z - 1.90) / 0.115) ** 2)) for s in (-1, 1)) * 0.8
@@ -184,7 +184,7 @@ class Zado:
 
     def _face(self):
         M = self.M
-        self.eyes, self.lids, self.lows, self.brows = [], [], [], []
+        self.eyes, self.lids, self.lows, self.brows, self.irises = [], [], [], [], []
         for s in (-1, 1):
             c = P(s * 0.42, 2.2, -0.012)
             e = pivot(f"eye{s}", c, self.head)
@@ -194,7 +194,8 @@ class Zado:
             for nm, loc, sca, mm in (("ball", (0, 0, 0), (1, 1, 1), M["eye"]), ("iris", (0, -0.30, -0.22), (0.72, 0.74, 0.62), M["iris"]),
                                      ("pupil", (0, -0.34, -0.12), (0.62, 0.74, 0.62), M["eye"]),
                                      ("spark", (-0.30, -0.86, 0.42), (0.26, 0.16, 0.2), M["spark"]), ("spark2", (0.32, -0.92, -0.28), (0.11, 0.1, 0.09), M["spark"])):
-                ell(nm, loc, sca, mm).parent = e
+                part = ell(nm, loc, sca, mm); part.parent = e
+                if nm in ("iris", "pupil"): self.irises.append((part, Vector(loc)))
             for up, store in ((1, self.lids), (-1, self.lows)):
                 # front hemisphere: closed at rotation 0, hidden inside the head at 180 degrees
                 lid = grid("lid", lambda u, v, up=up: Vector((math.cos(math.pi * u), -math.sin(math.pi * u) * math.sin(math.pi * v),
@@ -209,7 +210,7 @@ class Zado:
             attach(br, bp)
             self.brows.append(bp)
         # mouth: ink rim, dark inside, tongue. Shape keys are blended by the lip sync.
-        shapes = {"smile": (0.125, 0.0, 0.05), "ah": (0.115, 0.15, 0.035), "oh": (0.066, 0.12, 0.0), "ee": (0.15, 0.07, 0.05), "grin": (0.17, 0.12, 0.075), "flat": (0.085, 0.0, 0.0)}
+        shapes = {"smile": (0.125, 0.0, 0.05), "ah": (0.135, 0.21, 0.035), "oh": (0.075, 0.15, 0.0), "ee": (0.165, 0.09, 0.05), "grin": (0.20, 0.16, 0.08), "flat": (0.085, 0.0, 0.0)}
         self.mouth = []
         n, rings = 48, 9
         for layer, mm, pad, lift in (("rim", M["ink"], 0.017, 0.006), ("in", M["mouth"], 0.0, 0.010), ("tongue", M["tongue"], -1, 0.014)):
@@ -230,7 +231,7 @@ class Zado:
                             zz = -op * 0.50 + z * op * 0.2
                         xx = x * hw
                         zz += sm * ((xx / max(w, 0.01)) ** 2) - sm * 0.5
-                        out.append(P(xx / 0.86, 1.86 + zz, lift if op > 0.01 or pad > 0 else -0.02))
+                        out.append(P(xx / 0.86, 1.86 + zz, lift))
                 return out
             fs = []
             for j in range(rings - 1):
@@ -282,7 +283,7 @@ class Zado:
             fs = [(j * N + i, (j + 1) * N + i, (j + 1) * N + (i + 1) % N, j * N + (i + 1) % N) for j in range(3) for i in range(N)]
             attach(mesh("glass", vs, [f if s > 0 else f[::-1] for f in fs], lens), self.shades)
             corner = bend(s * 0.80, 2.33)
-            attach(tube("temple", [corner, Vector((s * 0.935, -0.45, 2.32)), Vector((s * 0.93, 0.1, 2.28)), Vector((s * 0.84, 0.42, 2.12))], (1, 0.95, 0.9, 0.7), M["gloss"], 0.036), self.shades)
+            attach(tube("temple", [corner, Vector((s * 0.865, -0.42, 2.30)), Vector((s * 0.845, 0.05, 2.25)), Vector((s * 0.72, 0.46, 2.10))], (1, 0.95, 0.9, 0.7), M["gloss"], 0.036), self.shades)
             attach(ell("stud", bend(s * 0.73, 2.35, 0.045), (0.022, 0.012, 0.014), M["gold"], seg=16), self.shades)
         attach(tube("bridge", [bend(-0.13, 2.25), bend(0, 2.285), bend(0.13, 2.25)], (1, 0.9, 1), M["gloss"], 0.036), self.shades)
 
@@ -311,7 +312,7 @@ class Zado:
         zb, zt, ze = 0.60, 1.66, 1.04   # hem, collar, button
 
         def open_(z):   # half angle of the front opening
-            return 0.012 + (0.80 * ((z - ze) / (zt - ze)) ** 0.92 if z > ze else 0.20 * smooth((0.86 - z) / 0.3))
+            return 0.002 + (0.81 * ((z - ze) / (zt - ze)) ** 0.92 if z > ze else 0.20 * smooth((0.86 - z) / 0.3))
 
         def jk(u, v):
             z = zb + (zt - zb) * v
@@ -342,7 +343,7 @@ class Zado:
         put(solid(grid("square", lambda u, v: P(0.63 + 0.18 * u, 1.28 + v * (0.07 + 0.05 * abs(math.sin(u * math.pi * 2))) + 0.03 * u, 0.084), 16, 6, M["shirt"]), 0.014, 0.004))
         put(tube("collar", [P(0.72 + (math.tau - 1.44) * i / 14, 1.68 + 0.02 * math.sin(math.pi * i / 14), 0.045) for i in range(15)], [1] * 15, M["suit"], 0.05))
         for z in (1.0, 0.83):
-            put(ell("button", P(0.03, z, 0.10), (0.036, 0.018, 0.036), M["gloss"], (0, 0, 0), 20))
+            put(ell("button", P(0.075, z, 0.092), (0.034, 0.014, 0.034), M["gloss"], (0, 0, 0), 20))
 
         def tie(u, v):
             z = 1.50 - 0.50 * v
@@ -356,7 +357,7 @@ class Zado:
         M = self.M
         attach(grid("pelvis", lambda u, v: Vector((math.sin(-u * math.tau) * (0.30 + 0.50 * smooth(v * 1.3)), math.cos(u * math.tau) * -(0.26 + 0.50 * smooth(v * 1.3)), 0.40 + 0.34 * v)), 64, 16, M["suit"], True), self.torso)
         for s in (-1, 1):
-            attach(tube("leg", [(s * 0.36, 0, 0.72), (s * 0.35, -0.02, 0.42), (s * 0.35, -0.02, 0.15)], (1.25, 1.08, 0.98), M["suit"], 0.255), self.root)
+            attach(tube("leg", [(s * 0.36, 0, 0.72), (s * 0.35, -0.02, 0.42), (s * 0.35, -0.02, 0.15)], (1.45, 1.2, 1.0), M["suit"], 0.255), self.root)
 
             def shoe(u, v, s=s):
                 a = math.tau * u
@@ -412,11 +413,13 @@ class Zado:
         self.torso.location = (0, 0, 0.6 - 0.35 * q); k(self.torso, "location")
         self.head.rotation_euler = (g("nod", 0), g("tilt", 0), g("look", 0)); k(self.head, "rotation_euler")
         d = g("up", 0)       # shades: 0 on the eyes, 1 lifted to the forehead (they hinge at the ears)
-        self.shades.location = Vector((0, 0.1 + 0.17 * d, 0.68)); k(self.shades, "location")
-        self.shades.rotation_euler = (-0.52 * d, g("skew", 0), 0); k(self.shades, "rotation_euler")
+        self.shades.location = Vector((0, 0.1 + 0.24 * max(d, 0), 0.68)); k(self.shades, "location")
+        self.shades.rotation_euler = (-0.68 * d, g("skew", 0), 0); k(self.shades, "rotation_euler")
         gx, gz = g("gx", 0), g("gz", 0)
         for i, s in enumerate((-1, 1)):
-            self.eyes[i].location = P(s * 0.42 + 0.07 * gx, 2.2 + 0.05 * gz, -0.012) - REST["head"]; k(self.eyes[i], "location")
+            self.eyes[i].location = P(s * 0.42 + 0.03 * gx, 2.2 + 0.02 * gz, -0.012) - REST["head"]; k(self.eyes[i], "location")
+            for part, at in self.irises[2 * i:2 * i + 2]:
+                part.location = at + Vector((0.24 * gx, 0.05 * abs(gx), 0.16 * gz)); k(part, "location")
             b = max(g("blink", 0), g("wink", 0) if s > 0 else 0)
             # lids rest behind the eye (inside the head) and swing over the front to close
             self.lids[i].rotation_euler = (-math.pi * (1 - max(b, g("lid", 0.1))), 0, 0); k(self.lids[i], "rotation_euler")
@@ -458,5 +461,5 @@ class Zado:
 
 
 def shade_grip(up, s=1, head=(0, 0, 0)):   # torso-space point on the outer corner of the shades, for the hand to hold
-    v = Euler((-0.52 * up, 0, 0)).to_matrix() @ Vector((s * 0.93, -0.66, 0.02)) + Vector((0, 0.1 + 0.17 * up, 0.68))
+    v = Euler((-0.68 * up, 0, 0)).to_matrix() @ Vector((s * 0.93, -0.66, 0.02)) + Vector((0, 0.1 + 0.24 * max(up, 0), 0.68))
     return Euler(head).to_matrix() @ v + REST["head"]
