@@ -19,6 +19,11 @@ Deno.test("learned: errands, reminders and decisions tally into at most 3 lesson
   assertEquals(learnedLines([{ handoff_kind: "errand", status: "done", created_at: day(400) }], [], NOW), []);
 });
 
+Deno.test("learned: agreeing without doing teaches nothing", () => {
+  const agreed = Array(4).fill({ handoff_kind: "errand", status: "done", created_at: day(5), done_at: null });
+  assertEquals(learnedLines(agreed, [], NOW), []);
+});
+
 Deno.test("learned: a failing read gives no lessons", async () => {
   const sb = { from: () => { throw new Error("down"); } } as unknown as SupabaseClient;
   assertEquals(await loadLearnedLines(sb, "u", NOW), []);
@@ -33,7 +38,7 @@ Deno.test("learned: the loader reads handoffs as requester or runner and maps ro
     c.then = (r: (v: unknown) => unknown) => r({ data: rows, error: null });
     return c;
   };
-  const rows = Array(3).fill({ handoff_kind: "errand", status: "done", created_at: day(5) });
+  const rows = Array(3).fill({ handoff_kind: "errand", status: "done", created_at: day(5), done_at: day(4) });
   const sb = { from: (t: string) => q(t === "zad_agent_handoffs" ? rows : [], t) } as unknown as SupabaseClient;
   const lines = await loadLearnedLines(sb, "u1", NOW);
   assertEquals(lines.length, 1);

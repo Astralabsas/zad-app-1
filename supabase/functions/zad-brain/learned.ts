@@ -14,6 +14,8 @@ export interface DecisionDbRow { kind: string | null; result: string | null; dec
 export function learnedLines(handoffs: HandoffDbRow[], decisions: DecisionDbRow[], nowMs: number): string[] {
   const done: Done[] = [];
   for (const h of handoffs) {
+    // 'done' without done_at is a day-plan part somebody only agreed to.
+    if (h.status === "done" && !h.done_at) continue;
     const d = handoffOutcome({ kind: h.handoff_kind, status: h.status, created_at: h.created_at, updated_at: h.done_at });
     if (d) done.push(d);
   }
