@@ -32,7 +32,7 @@ for key in KEYS:
             continue
         body = {"contents": [{"parts": [{"inlineData": {"mimeType": "image/jpeg", "data": SHEET}}, {"text": ZADO + " " + txt}]}],
                 "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "9:16"}}}
-        for m in M[:3]:
+        for m in sorted(M, key=lambda x: ("3.1" not in x, x)):
             try:
                 with urllib.request.urlopen(urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", json.dumps(body).encode(), H), timeout=180) as r:
                     d = json.load(r)
@@ -41,7 +41,7 @@ for key in KEYS:
                 print(sid, "OK", m, flush=True)
                 break
             except (urllib.error.HTTPError, StopIteration, KeyError) as e:
-                print(sid, m, "fail", getattr(e, "code", type(e).__name__), flush=True)
+                print(sid, m, "fail", getattr(e, "code", type(e).__name__), (e.read().decode(errors="replace")[:220].replace("\n", " ") if hasattr(e, "read") else ""), flush=True)
 missing = [s for s in SHOTS if not os.path.exists(os.path.join(OUT, s + ".png"))]
 print("missing", missing)
 if len(missing) == len(SHOTS):
