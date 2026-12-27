@@ -25,6 +25,7 @@ import 'package:zad/shared/scan/domain/scanned_receipt.dart'
     show kStandardCategories;
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
+import 'package:zad/shared/transactions/domain/transaction.dart';
 
 /// The month's report, built on the phone from what is cached: the figures
 /// and the text the PDF carries.
@@ -36,12 +37,23 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
   final now = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
   final today = DateTime.utc(now.year, now.month, now.day);
   final view = ref.read(budgetControllerProvider);
+  final start =
+      view.snapshot?.cycleStart ?? DateTime.utc(today.year, today.month);
+  DateTime civilDay(DateTime at) {
+    final local = tz.TZDateTime.from(at.toUtc(), zone);
+    return DateTime.utc(local.year, local.month, local.day);
+  }
+
   final currency = ref.read(shownCurrencyProvider);
   String money(double v) => '${formatMoney(v, currency)} $currency'.trim();
   final learning = ref.read(pantryLearningViewProvider);
   final report = buildBrainReport(
-    // The screen's rows and cycle, so the two never disagree.
-    transactions: ref.read(transactionsRepositoryProvider).allCached(),
+    // This cycle only: the phone may hold just part of the last one, and a
+    // comparison with a part would be wrong.
+    transactions: <ZadTransaction>[
+      for (final t in ref.read(transactionsRepositoryProvider).allCached())
+        if (!civilDay(t.createdAt).isBefore(start)) t,
+    ],
     recentTransactions: ref.read(transactionsRepositoryProvider).allCached(),
     now: ref.read(nowProvider)(),
     subscriptions: ref.read(subscriptionsControllerProvider).items,

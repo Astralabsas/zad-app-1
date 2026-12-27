@@ -68,6 +68,8 @@ void main() {
     expect(find.textContaining('• المصروف: 150'), findsOneWidget);
     // 1,000 left in the fixture, nothing in its `spent`.
     expect(find.textContaining('• الميزانية: 1,000'), findsOneWidget);
+    // The phone may hold only part of the last cycle: no comparison with it.
+    expect(find.textContaining('% عن نفس الفترة الشهر الماضي'), findsNothing);
   });
 
   testWidgets('no server cycle: the calendar month', (tester) async {
