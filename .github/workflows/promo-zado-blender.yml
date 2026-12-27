@@ -1,0 +1,84 @@
+name: promo-zado-blender
+# Mini Zado 3D shots: Blender Cycles split across parallel jobs, then each shot -> mp4 committed for the Hyperframes cut.
+on:
+  push:
+    branches: [promo/zado-trend]
+    paths: ["promo-shorts/zado-3d/zado_scene.py", "promo-shorts/zado-3d/models/**", ".github/workflows/promo-zado-blender.yml"]
+  workflow_dispatch:
+    inputs:
+      shots: { description: "comma list (empty = all)", default: "" }
+permissions:
+  contents: write
+concurrency:
+  group: promo-zado-blender
+  cancel-in-progress: true
+env:
+  BLENDER: blender-4.2.9-linux-x64
+jobs:
+  plan:
+    if: ${{ !contains(github.event.head_commit.message, '[skip 3d]') }}
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    steps:
+      - id: m
+        env: { PICK: "${{ inputs.shots }}" }
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          shots = {"eyes": 56, "shadow": 60, "hero": 75, "home": 150, "family": 150, "najd": 132}  # keep in step with zado_scene.py
+          pick = [s for s in os.environ.get("PICK", "").split(",") if s] or list(shots)
+          inc = []
+          for s in pick:
+              n, c = shots[s], 25
+              for a in range(1, n + 1, c):
+                  inc.append({"shot": s, "frames": f"{a}-{min(a + c - 1, n)}"})
+          print("matrix=" + json.dumps({"include": inc}))
+          EOF
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: bl
+        with: { path: "~/${{ env.BLENDER }}", key: "${{ env.BLENDER }}" }
+      - if: steps.bl.outputs.cache-hit != 'true'
+        run: curl -fsSL "https://download.blender.org/release/Blender4.2/$BLENDER.tar.xz" | tar -xJ -C ~
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libegl1 >/dev/null
+      - name: Render ${{ matrix.shot }} ${{ matrix.frames }}
+        working-directory: promo-shorts/zado-3d
+        env: { ZADO_GLB: models/zado_mini.glb, PCT: "67", SAMPLES: "20" }
+        run: |
+          ~/$BLENDER/blender -b -P zado_scene.py -- ${{ matrix.shot }} "$RUNNER_TEMP/f" --frames ${{ matrix.frames }} | tee log.txt | grep -E "ZADO3D|Error|Traceback" || true
+          grep -q ZADO3D_DONE log.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: "f-${{ matrix.shot }}-${{ matrix.frames }}", path: "${{ runner.temp }}/f/*.png", retention-days: 3 }
+  assemble:
+    needs: render
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "f-*", merge-multiple: true, path: frames }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Frames -> mp4 per shot + contact sheet
+        run: |
+          out=promo-shorts/zado-trend/hf/assets/3d; mkdir -p $out
+          for s in $(ls frames | sed 's/_[0-9]*\.png//' | sort -u); do
+            ffmpeg -loglevel error -y -framerate 30 -i "frames/${s}_%04d.png" -vf "scale=1080:1920:flags=lanczos" -c:v libx264 -crf 16 -pix_fmt yuv420p "$out/$s.mp4"
+            ls frames/${s}_*.png | wc -l | xargs echo "$s frames:"
+          done
+          ffmpeg -loglevel error -y -pattern_type glob -i 'frames/*_0030.png' -vf "scale=270:-1,tile=6x1" -frames:v 1 "$out/sheet.png" || true
+      - uses: actions/upload-artifact@v4
+        with: { name: zado-3d-shots, path: promo-shorts/zado-trend/hf/assets/3d }
+      - name: Commit shots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add promo-shorts/zado-trend/hf/assets/3d
+          git commit -m "chore(zado-3d): rendered Blender shots [skip 3d]" && git pull --rebase -q && git push

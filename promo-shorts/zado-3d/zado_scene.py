@@ -1,7 +1,7 @@
 """Zado in 3D (suit + sunglasses), built from primitives, rendered headless in CI.
 
 blender -b -P zado_scene.py -- <shot> <out_dir> [--frames a,b,c]
-Shots: eyes (macro push-in on the shades, 1.875 s), hero (full-body orbit, 2.5 s).
+Shots (30 fps): eyes 56f, shadow 60f, hero 75f, home 150f, family 150f, najd 132f.
 """
 import bpy, math, sys, os
 from mathutils import Vector
@@ -9,7 +9,14 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SHOT = argv[0] if argv else "hero"
 OUT = argv[1] if len(argv) > 1 else "/tmp/zado3d"
-ONLY = [int(x) for x in argv[argv.index("--frames") + 1].split(",")] if "--frames" in argv else None
+def _frames(spec):   # "5,9" or "1-25"
+    if "-" in spec:
+        a, b = map(int, spec.split("-"))
+        return list(range(a, b + 1))
+    return [int(x) for x in spec.split(",")]
+
+
+ONLY = _frames(argv[argv.index("--frames") + 1]) if "--frames" in argv else None
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -283,16 +290,17 @@ for p in parts:
     p.parent = root
 
 GLB = os.environ.get("ZADO_GLB")   # image-to-3D model of Zado replaces the primitive build
-if GLB:
-    for p in parts:
-        bpy.data.objects.remove(p, do_unlink=True)
+
+
+def import_zado(parent, height=3.1, rot=0.0):
+    before = set(sc.objects)
     bpy.ops.import_scene.gltf(filepath=GLB)
-    objs = list(bpy.context.selected_objects)
+    objs = [o for o in sc.objects if o not in before]
     bpy.context.view_layer.update()
     pts = [o.matrix_world @ Vector(c) for o in objs if o.type == "MESH" for c in o.bound_box]
     lo = Vector((min(v.x for v in pts), min(v.y for v in pts), min(v.z for v in pts)))
     hi = Vector((max(v.x for v in pts), max(v.y for v in pts), max(v.z for v in pts)))
-    k = 3.1 / (hi.z - lo.z)
+    k = height / (hi.z - lo.z)
     holder = bpy.data.objects.new("glb", None)
     sc.collection.objects.link(holder)
     for o in objs:
@@ -300,26 +308,39 @@ if GLB:
             o.parent = holder
     holder.scale = (k, k, k)
     holder.location = (-(lo.x + hi.x) / 2 * k, -(lo.y + hi.y) / 2 * k, -lo.z * k)
-    holder.rotation_euler.z = math.radians(float(os.environ.get("GLB_ROT", "0")))
-    holder.parent = root
+    holder.rotation_euler.z = math.radians(float(os.environ.get("GLB_ROT", "0")) + rot)
+    holder.parent = parent
+    return holder
+
+
+if GLB:
+    for p in parts:
+        bpy.data.objects.remove(p, do_unlink=True)
+    import_zado(root)
+    GZ = 2.05   # shades height on the 3.1-tall model
+
+NOIR = SHOT in ("eyes", "hero", "shadow")
+BRAND_G, BRAND_GOLD = "#1B4332", "#C68216"
 
 # ---------------------------------------------------------------- stage: red noir
 sc.world = bpy.data.worlds.new("w")
 sc.world.use_nodes = True
-sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (*lin("#120202"), 1)
-bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0))
-put(bpy.context.object, mat("floor", "#1a0505", rough=0.22), smooth=False)
-if SHOT == "shadow":   # reference opener: matte wall close behind him to catch a giant shadow
-    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 2.6, 10), rotation=(math.radians(90), 0, 0))
-    put(bpy.context.object, mat("back", "#8a120a", rough=0.8), smooth=False)
-else:
-    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 6, 10), rotation=(math.radians(90), 0, 0))
-    put(bpy.context.object, mat("back", "#5a0a06", emit="#7a0d07", strength=0.8), smooth=False)
-for x, yy in ((-2.2, 4), (1.3, 4), (2.6, 4), (-1.2, -7), (0.9, -7), (1.8, -7)):   # back strips + strips behind camera (streaks in the shades)
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(x, yy, 3), rotation=(math.radians(90), 0, 0))
-    o = bpy.context.object
-    o.scale = (0.04, 8, 1)
-    put(o, mat("strip", "#ffffff", emit="#ffffff", strength=25), smooth=False)
+if NOIR:
+    sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (*lin("#120202"), 1)
+    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0))
+    put(bpy.context.object, mat("floor", "#1a0505", rough=0.22), smooth=False)
+    if SHOT == "shadow":   # reference opener: matte wall close behind him to catch a giant shadow
+        bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 2.6, 10), rotation=(math.radians(90), 0, 0))
+        put(bpy.context.object, mat("back", "#8a120a", rough=0.8), smooth=False)
+    else:
+        bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 6, 10), rotation=(math.radians(90), 0, 0))
+        put(bpy.context.object, mat("back", "#5a0a06", emit="#7a0d07", strength=0.8), smooth=False)
+    for x, yy in ((-2.2, 4), (1.3, 4), (2.6, 4), (-1.2, -7), (0.9, -7), (1.8, -7)):   # back strips + strips behind camera (streaks in the shades)
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(x, yy, 3), rotation=(math.radians(90), 0, 0))
+        o = bpy.context.object
+        o.scale = (0.04, 8, 1)
+        put(o, mat("strip", "#ffffff", emit="#ffffff", strength=25), smooth=False)
+
 
 aim = bpy.data.objects.new("aim", None)
 sc.collection.objects.link(aim)
@@ -335,10 +356,11 @@ def area(name, loc, energy, color, size):
     look(o, aim)
 
 
-area("key", (-3, -3.5, 4), 900, "#FFE9D6", 2.5)
-area("rim", (2.5, 3, 3.5), 2500, "#FF2A12", 1.5)
-area("rim2", (-2.5, 3, 2.5), 1200, "#FF5A20", 1.5)
-area("fill", (3, -4, 1.5), 120, "#FFFFFF", 3)
+if NOIR:
+    area("key", (-3, -3.5, 4), 900, "#FFE9D6", 2.5)
+    area("rim", (2.5, 3, 3.5), 2500, "#FF2A12", 1.5)
+    area("rim2", (-2.5, 3, 2.5), 1200, "#FF5A20", 1.5)
+    area("fill", (3, -4, 1.5), 120, "#FFFFFF", 3)
 
 cam_d = bpy.data.cameras.new("cam")
 cam = bpy.data.objects.new("cam", cam_d)
@@ -372,12 +394,116 @@ if SHOT == "shadow":
     key(cam, "location", N, (-1.2, -5.6, 1.25))
     key(root, "rotation_euler", 1, (0, 0, math.radians(-14)))
     key(root, "rotation_euler", N, (0, 0, math.radians(-6)))
+elif SHOT == "home":   # digital home: a giant glowing-gold house draws itself around tiny Zado
+    N = 150
+    sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (*lin("#04100b"), 1)
+    bpy.ops.mesh.primitive_plane_add(size=80)
+    put(bpy.context.object, mat("floor", "#0b2419", rough=0.15), smooth=False)
+    house = bpy.data.objects.new("house", None)
+    sc.collection.objects.link(house)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 3))
+    walls = bpy.context.object
+    walls.scale = (9, 7, 6)
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1, depth=1, location=(0, 0, 8.5), rotation=(0, 0, math.radians(45)))
+    roof = bpy.context.object
+    roof.scale = (7.2, 5.6, 5)
+    gold = mat("neon", BRAND_GOLD, emit="#E8960F", strength=5)
+    for o in (walls, roof):
+        w = o.modifiers.new("w", "WIREFRAME")
+        w.thickness, w.use_even_offset = 0.012, True
+        put(o, gold, smooth=False)
+        o.parent = house
+    # floating app cards orbiting him (lists, budget, chores)
+    cards = bpy.data.objects.new("cards", None)
+    sc.collection.objects.link(cards)
+    cards.location = (0, 0, 1.6)
+    for i, c in enumerate(("#2D6A4F", "#C68216", "#D95726", "#2D6A4F", "#C68216", "#D95726")):
+        a = i / 6 * math.tau
+        cd = cube((2.6 * math.cos(a), 2.6 * math.sin(a), 0.25 * math.sin(3 * a)), (0.42, 0.03, 0.6), bevel=0.06, rot=(0, 0, a + math.pi / 2))
+        put(cd, mat(f"card{i}", c, rough=0.3, emit=c, strength=1.5), smooth=False)
+        cd.parent = cards
+    key(cards, "rotation_euler", 1, (0, 0, 0))
+    key(cards, "rotation_euler", N, (0, 0, math.radians(120)))
+    key(house, "scale", 1, (1, 1, 0.001))
+    key(house, "scale", 55, (1, 1, 1))
+    area("key", (-3, -4, 5), 700, "#FFE9D6", 3)
+    area("rim", (3, 3, 3), 1500, "#FFB43A", 2)
+    aim.location = (0, 0, 1.6)
+    cam_d.dof.focus_object, cam_d.dof.aperture_fstop = aim, 2.8
+    key(cam, "location", 1, (1.2, -5.5, 1.2))
+    key(cam, "location", N, (5, -17, 9))   # crane out: he gets tiny inside the house
+    key(cam_d, "lens", 1, 35)
+    key(cam_d, "lens", N, 28)
+elif SHOT == "family":   # the household: four Zados, warm home light, slow dolly
+    N = 150
+    sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (*lin("#0d0a06"), 1)
+    bpy.ops.mesh.primitive_plane_add(size=80)
+    put(bpy.context.object, mat("floor", "#2a1a0c", rough=0.35), smooth=False)
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 5, 0), rotation=(math.radians(90), 0, 0))
+    put(bpy.context.object, mat("wall", BRAND_G, rough=0.9), smooth=False)
+    if GLB:
+        for x, h, r in ((-2.3, 3.4, 20), (2.3, 3.0, -20), (-0.8, 1.9, 8), (0.8, 1.6, -8)):
+            e = bpy.data.objects.new("member", None)
+            sc.collection.objects.link(e)
+            e.location = (x, 0.6 if abs(x) > 2 else -0.6, 0)
+            import_zado(e, height=h, rot=r)
+        root.location = (0, 50, 0)   # the hero Zado steps aside; the family takes the stage
+    lamp = bpy.data.lights.new("lamp", "POINT")
+    lamp.energy, lamp.color, lamp.shadow_soft_size = 1800, lin("#FFB45E"), 0.3
+    lo = bpy.data.objects.new("lamp", lamp)
+    sc.collection.objects.link(lo)
+    lo.location = (0, -1.5, 4.5)
+    area("rim", (0, 4, 4), 1200, "#FFC27A", 4)
+    area("fill", (-4, -6, 2), 150, "#BFE6D3", 4)
+    aim.location = (0, 0, 1.4)
+    cam_d.dof.focus_object, cam_d.dof.aperture_fstop = aim, 2.0
+    cam_d.lens = 26
+    key(cam, "location", 1, (-3.0, -10.5, 1.6))
+    key(cam, "location", N, (3.0, -9.5, 2.2))
+elif SHOT == "najd":   # tiny Zado on a dune at golden hour, a mud-brick Najdi house far away
+    N = 132
+    bg = sc.world.node_tree.nodes["Background"]
+    sky = sc.world.node_tree.nodes.new("ShaderNodeTexSky")
+    sky.sky_type, sky.sun_elevation, sky.sun_rotation, sky.altitude = "NISHITA", math.radians(6), math.radians(200), 200
+    sc.world.node_tree.links.new(sky.outputs["Color"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = 0.35
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=300, y_subdivisions=300, size=160)
+    dune = bpy.context.object
+    tx = bpy.data.textures.new("dunes", "CLOUDS")
+    tx.noise_scale, tx.noise_depth = 22, 0   # broad smooth swells, not bumpy noise
+    d = dune.modifiers.new("d", "DISPLACE")
+    d.texture, d.strength, d.mid_level = tx, 9, 0.6
+    put(dune, mat("sand", "#D9A066", rough=0.9), smooth=True)
+    bpy.context.view_layer.update()
+    # stand him on the dune surface under the origin
+    dg = bpy.context.evaluated_depsgraph_get()
+    hit = dune.evaluated_get(dg).ray_cast(Vector((0, 0, 50)), Vector((0, 0, -1)))
+    gz = hit[1].z if hit[0] else 0
+    root.location = (0, 0, gz)
+    sand = mat("mud", "#A9744A", rough=0.95)
+    for i, (x, y, w, h) in enumerate(((-14, 40, 6, 5), (-9, 42, 4, 7), (-18, 44, 5, 4))):
+        o = cube((x, y, gz + h / 2 - 1), (w / 2, 2, h / 2), bevel=0.05)
+        put(o, sand, smooth=False)
+        for k in range(int(w)):   # crenellations
+            put(cube((x - w / 2 + 0.5 + k, y - 2, gz + h - 1 + 0.35), (0.25, 0.25, 0.35)), sand, smooth=False)
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy, sun.color, sun.angle = 4, lin("#FFB070"), math.radians(1.5)
+    so = bpy.data.objects.new("sun", sun)
+    sc.collection.objects.link(so)
+    so.rotation_euler = (math.radians(84), 0, math.radians(200))
+    aim.location = (0, 0, gz + 1.5)
+    cam_d.dof.focus_object, cam_d.dof.aperture_fstop = aim, 4
+    key(cam, "location", 1, (2.5, -6, gz + 1.6))
+    key(cam, "location", N, (12, -40, gz + 18))   # drone pull-back: tiny in a huge desert
+    key(cam_d, "lens", 1, 35)
+    key(cam_d, "lens", N, 30)
 elif SHOT == "eyes":
     N = 56
-    aim.location = (0, surf_y(0, GZ), GZ)
+    fy = -0.6 if GLB else surf_y(0, GZ)
+    aim.location = (0, fy, GZ)
     cam_d.dof.focus_object, cam_d.dof.aperture_fstop = aim, 1.8
-    key(cam, "location", 1, (0.5, -4.6, GZ + 0.1))
-    key(cam, "location", N, (0.1, -3.4, GZ))
+    key(cam, "location", 1, (0.5, fy - 3.4, GZ + 0.1))
+    key(cam, "location", N, (0.1, fy - 2.2, GZ))
     key(cam_d, "lens", 1, 55)
     key(cam_d, "lens", N, 70)
     key(root, "rotation_euler", 1, (0, 0, math.radians(-6)))
