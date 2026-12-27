@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import {
   clampForTelegram, confirmMedicationMessage, confirmSpendMessage, deriveWebhookSecret,
-  isolate, parseSpendIntent, sanitizeName,
+  isolate, money, parseSpendIntent, sanitizeName,
 } from "./context.ts";
 
 const goodIntent = JSON.stringify({
@@ -59,6 +59,22 @@ Deno.test("confirmSpendMessage shows every field that will be written", () => {
   assert(msg.includes("50 ر.س"));
   assert(msg.includes("بقالة"));
   assert(msg.includes("تأكيد"));
+
+  const sarMsg = confirmSpendMessage(parseSpendIntent(goodIntent)!, "SAR");
+  assertStringIncludes(sarMsg, "50 ريال");
+  assert(!sarMsg.includes("SAR"));
+});
+
+Deno.test("money renders Arabic currency words for ISO codes and omits unknown currency", () => {
+  assertEquals(money(50, "SAR"), "50 ريال");
+  assertEquals(money(120.5, "EGP"), "120.5 جنيه");
+  assertEquals(money(80, "AED"), "80 درهم");
+  assertEquals(money(12.25, "KWD"), "12.25 دينار");
+  assertEquals(money(35, "TRY"), "35 ليرة");
+  assertEquals(money(15, "MAD"), "15 درهم");
+  assertEquals(money(50, "ر.س"), "50 ر.س");
+  assertEquals(money(50, "غير معروف"), "50");
+  assertEquals(money(50, ""), "50");
 });
 
 Deno.test("deriveWebhookSecret is deterministic, token-dependent, and Telegram-safe", async () => {

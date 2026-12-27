@@ -30,12 +30,15 @@ const COUNT_UNIT: Record<string, string> = {
 const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
 const arabicNumber = (s: string) => s.replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]).replace(".", "٫");
 
-/** «٦٠٠ EGP» للفلوس، «١٫٥ حاجة اترمت» للعدد. */
+import { arabicCurrencyWord } from "./arabicText.ts";
+
+/** «٦٠٠ جنيه» للفلوس، «١٫٥ حاجة اترمت» للعدد. */
 export function habitTrialAmount(kind: string, value: number | string | null, currency: string | null): string {
   const n = Number(value) || 0;
   const unit = COUNT_UNIT[kind];
   if (unit) return `${arabicNumber(String(Math.round(n * 10) / 10))} ${unit}`;
-  return `${arabicNumber(String(Math.round(n)))}${currency ? ` ${currency}` : ""}`;
+  const cur = arabicCurrencyWord(currency);
+  return `${arabicNumber(String(Math.round(n)))}${cur ? ` ${cur}` : ""}`;
 }
 
 /** المرحلة اللي مستنية رد، أو null. */

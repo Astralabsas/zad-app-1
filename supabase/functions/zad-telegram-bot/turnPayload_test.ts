@@ -48,7 +48,9 @@ Deno.test("resolveTurnLanguageFromState falls back cleanly to uiLanguage and bot
   assertEquals(resolveTurnLanguageFromState({ text: "Spent 50 TRY", uiLanguage: "ar", botDialect: "EG" }), "en");
   assertEquals(resolveTurnLanguageFromState({ text: "50 TRY", uiLanguage: "en", botDialect: "EG" }), "en");
   assertEquals(resolveTurnLanguageFromState({ text: "50", uiLanguage: "tr", botDialect: "EG" }), "tr");
+  assertEquals(resolveTurnLanguageFromState({ text: "50", uiLanguage: "ar-SA", preferredDialect: "TR", botDialect: "TR" }), "ar");
   assertEquals(resolveTurnLanguageFromState({ text: "50", uiLanguage: null, preferredDialect: "TR", botDialect: "EN" }), "tr");
+  assertEquals(resolveTurnLanguageFromState({ text: "50", uiLanguage: null, botDialect: "TR" }), "tr");
   assertEquals(resolveTurnLanguageFromState({ text: "50", uiLanguage: null, botDialect: "EN" }), "en");
   assertEquals(resolveTurnLanguageFromState({ text: "50", uiLanguage: null, botDialect: "EG" }), "ar");
 });

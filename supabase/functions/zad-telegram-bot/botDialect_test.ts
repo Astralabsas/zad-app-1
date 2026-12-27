@@ -1,5 +1,8 @@
-import { assert, assertEquals } from "jsr:@std/assert@1";
-import { botDialectFor, chatBotDialect, lastWordsOf, localizeBotText } from "./botDialect.ts";
+import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
+import {
+  botDialectFor, chatBotDialect, formatRenewalAlert, lastWordsOf, localizeBotText, localizeRealtimePush,
+} from "./botDialect.ts";
+import { bindingReply } from "./telegram.ts";
 
 Deno.test("fixed bot messages speak the customer's dialect", () => {
   assertEquals(localizeBotText("تمام، ملغيته", "GULF"), "تمام، ألغيته");
@@ -86,4 +89,66 @@ Deno.test("a photo, a voice note or a button keeps the language the customer wri
   assertEquals(chatBotDialect({ text, country: "TR", currency: "TRY" }), "EG");
   assertEquals(chatBotDialect({ text: lastWordsOf([{ text: "how much is left this month" }]), country: "SA" }), "EN");
   assertEquals(lastWordsOf(null), null);
+});
+
+Deno.test("an Arabic account in Turkey never leaks Turkish on Telegram, and Turkish accounts still get Turkish", () => {
+  assertEquals(chatBotDialect({ uiLanguage: "ar", country: "TR", currency: "TRY" }), "EG");
+  assertEquals(chatBotDialect({ uiLanguage: "ar-SA", country: "TR", currency: "TRY" }), "EG");
+  assertEquals(chatBotDialect({ uiLanguage: "ar", preferred: "SA", country: "TR", currency: "TRY" }), "GULF");
+  assertEquals(chatBotDialect({ uiLanguage: "ar", text: "Concor 2.5", country: "TR", currency: "TRY" }), "EG");
+  assertEquals(chatBotDialect({ uiLanguage: "ar", text: "50 TRY", country: "TR", currency: "TRY" }), "EG");
+  assertEquals(chatBotDialect({ uiLanguage: "tr", text: "ايجار البيت احذفها", country: "TR" }), "EG");
+  assertEquals(chatBotDialect({ uiLanguage: "tr", country: "SA", currency: "SAR" }), "TR");
+  assertEquals(chatBotDialect({ uiLanguage: "en", country: "SA", currency: "SAR" }), "EN");
+});
+
+Deno.test("bindingReply avoids MSA «تم بنجاح» and localizes cleanly across dialects", () => {
+  const bound = bindingReply("bound");
+  assert(!bound.includes("بنجاح"));
+  assertEquals(localizeBotText(bound, "GULF"), "تم الربط. اختر من تحت:");
+  assertEquals(localizeBotText(bound, "EN"), "Linked. Pick from below:");
+  assertEquals(localizeBotText(bound, "TR"), "Bağlandı. Aşağıdan seçin:");
+});
+
+Deno.test("localizeRealtimePush turns raw ISO currency codes into Arabic words and applies Saudi wording without mutating titles", () => {
+  const sqlTxn = "مصروف: مية — 50 SAR\nفاضل 450 من 1000 SAR — 15 يوم";
+  const sa = localizeRealtimePush(sqlTxn, "SA");
+  assertStringIncludes(sa, "مصروف: مية — 50 ريال");
+  assertStringIncludes(sa, "باقي 450 من 1000 ريال — 15 يوم");
+  assert(!sa.includes("SAR"));
+
+  const eg = localizeRealtimePush("مصروف الدورة: 900 من 1000 EGP (90%)، وفاضل 5 يوم.", "EG");
+  assertStringIncludes(eg, "900 من 1000 جنيه");
+  assert(!eg.includes("EGP"));
+
+  const saBudget100 = localizeRealtimePush(
+    "من هنا للمرتب خلّي الصرف على الضروري بس، لو عايز نعيد توزيع الأيام الباقية قولّي.",
+    "SA",
+  );
+  assertStringIncludes(saBudget100, "للراتب");
+  assertStringIncludes(saBudget100, "تبي");
+  assertStringIncludes(saBudget100, "قل لي");
+
+  // Non-Arabic accounts do not get Arabic currency rewriting on untyped payloads.
+  assertEquals(localizeRealtimePush("Spent 50 SAR", "EN"), "Spent 50 SAR");
+});
+
+Deno.test("formatRenewalAlert uses Arabic currency words and natural dialect phrasing without MSA", () => {
+  const saSub = formatRenewalAlert("subscription", "نتفلكس", 45, "SAR", 0, "SA");
+  assertStringIncludes(saSub, "نتفلكس");
+  assertStringIncludes(saSub, "يتجدد اليوم");
+  assertStringIncludes(saSub, "45 ريال");
+  assert(!saSub.includes("SAR"));
+
+  const saOb = formatRenewalAlert("obligation", "إيجار", 2500, "SAR", 3, "SA");
+  assertStringIncludes(saOb, "موعده بعد 3 أيام");
+  assertStringIncludes(saOb, "2500 ريال");
+  assert(!saOb.includes("خلال"));
+
+  const egSub = formatRenewalAlert("subscription", "إنترنت", 300, "EGP", 2, "EG");
+  assertStringIncludes(egSub, "بيتجدد بعد يومين");
+  assertStringIncludes(egSub, "300 جنيه");
+
+  assertStringIncludes(formatRenewalAlert("subscription", "Netflix", 45, "SAR", 0, "EN"), "renews today (45 SAR)");
+  assertStringIncludes(formatRenewalAlert("obligation", "Kira", 5000, "TRY", 1, "TR"), "yarın ödenmeli (5000 TRY)");
 });

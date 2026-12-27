@@ -574,15 +574,19 @@ Deno.test("habit trial (5.4): the proposal and the result carry the table's numb
   const id = "11111111-2222-3333-4444-555555555555";
   const base = { id, kind: "eat_out_less", category: "المطاعم", currency: "EGP", baseline_weekly: "600.00", result_weekly: null };
   const proposed = habitTrialBlock({ ...base, status: "proposed" })!;
-  assert(proposed.text.includes("مرة واحدة بس في الأسبوع") && proposed.text.includes("٦٠٠ EGP"));
+  assert(proposed.text.includes("مرة واحدة بس في الأسبوع") && proposed.text.includes("٦٠٠ جنيه"));
+  assert(!proposed.text.includes("EGP"));
   assertEquals(proposed.rows[0].map((b) => b.text), ["نجرب أسبوعين", "لأ شكراً"]);
   assertEquals(parseHabitTrialCallback(proposed.rows[0][0].callback_data!), { trialId: id, yes: true });
   assertEquals(parseHabitTrialCallback(proposed.rows[0][1].callback_data!), { trialId: id, yes: false });
   assert(proposed.rows[0].every((b) => new TextEncoder().encode(b.callback_data!).length <= 64));
 
   const measured = habitTrialBlock({ ...base, status: "measured", result_weekly: 299.6 })!;
-  assert(measured.text.includes("قبل التجربة ٦٠٠ EGP") && measured.text.includes("أثناءها ٣٠٠ EGP"));
+  assert(measured.text.includes("قبل التجربة ٦٠٠ جنيه") && measured.text.includes("أثناءها ٣٠٠ جنيه"));
   assertEquals(measured.rows[0].map((b) => b.text), ["ثبّتها", "بطّلها"]);
+
+  const saProposed = habitTrialBlock({ ...base, currency: "SAR", status: "proposed" })!;
+  assert(saProposed.text.includes("٦٠٠ ريال") && !saProposed.text.includes("SAR"));
 
   assertEquals(habitTrialBlock({ ...base, status: "active" }), null);
   assertEquals(habitTrialBlock({ ...base, status: "measured" }), null);

@@ -165,7 +165,12 @@ Deno.serve(async (req) => {
         return r.data as { ok: boolean; duplicate?: boolean; reason?: string };
       },
       push: async (userId, title, message, dedupeKey) => {
-        const n = await sb.from("app_notifications").insert({ user_id: userId, title, message, bot_push: true, dedupe_key: dedupeKey });
+        const n = await sb.from("app_notifications").insert({
+          user_id: userId,
+          ...await wordFor(sb, userId, title, message, []),
+          bot_push: true,
+          dedupe_key: dedupeKey,
+        });
         if (n.error && n.error.code !== "23505") throw new Error(n.error.message);
       },
     }));

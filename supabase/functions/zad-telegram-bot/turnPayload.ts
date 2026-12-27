@@ -6,6 +6,8 @@
 // raised when the reply WILL be spoken (an inbound voice note); a text message that happens to
 // earn a voice reply later keeps its written reply.
 
+import { normalizeLockedLanguage } from "../_shared/dialect.ts";
+
 export type TurnLanguage = "ar" | "en" | "tr";
 
 export interface TurnPayloadInput {
@@ -100,12 +102,12 @@ export function resolveTurnLanguageFromState(input: {
     const fromText = detectTextLanguage(input.text);
     if (fromText) return fromText;
   }
-  const ui = typeof input.uiLanguage === "string" ? input.uiLanguage.trim().toLowerCase() : "";
-  if (ui === "ar" || ui === "en" || ui === "tr") return ui;
+  const ui = normalizeLockedLanguage(input.uiLanguage);
+  if (ui) return ui;
 
   const pref = typeof input.preferredDialect === "string" ? input.preferredDialect.trim().toUpperCase() : "";
   if (pref === "TR") return "tr";
   if (pref === "EN") return "en";
 
-  return input.botDialect === "EN" ? "en" : "ar";
+  return input.botDialect === "EN" ? "en" : input.botDialect === "TR" ? "tr" : "ar";
 }

@@ -4,12 +4,16 @@ import { proposalPushText } from "./push.ts";
 Deno.test("proposalPushText: amount, currency and merchant in the question", () => {
   assertEquals(
     proposalPushText({ amount: 250, currency: "EGP", merchant_name: "كارفور", txn_kind: "expense" }),
-    { title: "اتخصم 250 EGP — إنت؟", body: "كارفور. أكّدها أو قولي مش إنت من هنا." },
+    { title: "اتخصم 250 جنيه — إنت؟", body: "كارفور. أكّدها أو قولي مش إنت من هنا." },
+  );
+  assertEquals(
+    proposalPushText({ amount: 50, currency: "SAR", merchant_name: "بندة", txn_kind: "expense" }),
+    { title: "اتخصم 50 ريال — إنت؟", body: "بندة. أكّدها أو قولي مش إنت من هنا." },
   );
 });
 
 Deno.test("proposalPushText: income and transfer read as such", () => {
-  assertEquals(proposalPushText({ amount: 1000, currency: "EGP", txn_kind: "income" }).title, "دخلك 1000 EGP — إنت؟");
+  assertEquals(proposalPushText({ amount: 1000, currency: "EGP", txn_kind: "income" }).title, "دخلك 1000 جنيه — إنت؟");
   assertEquals(proposalPushText({ amount: 99.5, txn_kind: "transfer" }).title, "اتحوّل 99.5 — إنت؟");
 });
 

@@ -1,9 +1,12 @@
 // Pure helpers for the Telegram bot — no grammY, no Supabase, no network, same rule as telegram.ts.
 // There is no prompt here: every conversational reply is the zad-brain agent turn (one brain, 3.6).
 
+import { arabicCurrencyWord } from "../_shared/arabicText.ts";
+
 export function money(amount: number, currency: string): string {
-  if (currency === "غير معروف") return `${Math.round(amount * 100) / 100}`;
-  return `${Math.round(amount * 100) / 100} ${currency}`;
+  const num = Math.round(amount * 100) / 100;
+  const word = arabicCurrencyWord(currency);
+  return word ? `${num} ${word}` : `${num}`;
 }
 
 // U+2066..U+2069 (directional isolates), U+202A..U+202E (embeddings/overrides), U+200E/U+200F
