@@ -385,3 +385,34 @@ Deno.test("19. crowded day shows up to 3 ranked options with cost, time, and ris
   }).plan();
   assertStringIncludes(solo, "مفيش غير حل واحد متاح");
 });
+
+Deno.test("20. clinic is never moved, and school meeting shift asks the school and never auto-moves", async () => {
+  // Clinic saved with kind="personal" is still fixed_critical and never moved.
+  const clinicHouse = family({
+    appts: [appt("عيادة العيون", "09:30", { kind: "personal", expected_cost: 200 }), appt("شغل", "09:30", { kind: "work" })],
+  });
+  const clinicPlan = await clinicHouse.plan();
+  assert(!/«عيادة العيون» يتنقل|«عيادة العيون» يتأجل/.test(clinicPlan), clinicPlan);
+
+  // School meeting shifted under tight money prints the external warning and apply never moves it.
+  const schoolHouse = family({ ...crowded, available: 700 });
+  const schoolPlan = await schoolHouse.plan(mine);
+  assertStringIncludes(schoolPlan, `تنبيه: «${SCHOOL}» ميعاد جهة خارجية`);
+  assertStringIncludes(schoolPlan, "اسأل الجهة الأول");
+  await schoolHouse.yes(schoolPlan, mine);
+  assert(!schoolHouse.did.some((d) => d.tool === "update_appointment" && String(d.input.appointment_id).includes(SCHOOL)), JSON.stringify(schoolHouse.did));
+});
+
+Deno.test("21. crowded day shows per-person decision impact without leaking surprises", async () => {
+  const t = await family(crowded).plan(mine);
+  assertStringIncludes(t, "أثر القرار على كل فرد:");
+  assertStringIncludes(t, "- ماما:");
+  assertStringIncludes(t, "- تيتا:");
+  assertStringIncludes(t, "- إنت:");
+
+  const surprisePlan = await family({
+    appts: [appt("مفاجأة عيد ميلاد", "13:00", { for_person: "ماما" })],
+    meds: [med({ name: "دواء سري", ownerId: MOM, user_id: MOM, for_person: null, is_private: true })],
+  }).plan();
+  assert(!/مفاجأة|دواء سري/.test(surprisePlan), surprisePlan);
+});

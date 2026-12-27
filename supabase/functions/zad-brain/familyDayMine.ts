@@ -7,6 +7,7 @@ import { clock } from "../_shared/or/familyDayText.ts";
 import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
 import type { DayNeed } from "./familyDayNeeds.ts";
 import { isMedical } from "./familyDaySaid.ts";
+import { isExternallyFixed } from "./familyDayImpact.ts";
 
 export interface OwnStep { tool: "update_appointment" | "add_appointment" | "add_shopping_item"; input: Record<string, unknown>; line: string }
 /** Runs one chat tool and returns its reply. */
@@ -44,7 +45,7 @@ export async function ownSteps(sb: SupabaseClient, i: {
           ...(a.subjectName && { for_person: a.subjectName }), ...(cost ? { expected_cost: cost } : {}), confirm_conflict: true,
         },
       });
-    } else if (a.action === "shift") {
+    } else if (a.action === "shift" && !isExternallyFixed(a.taskTitle)) {
       steps.push({
         tool: "update_appointment", line: `يتنقل ${title} للساعة ${hour}`,
         input: { appointment_id: id, starts_at: at(a.assignedStartMin), confirm_conflict: true },

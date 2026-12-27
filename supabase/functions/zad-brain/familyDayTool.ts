@@ -20,6 +20,7 @@ import {
 import { busyFromAskReply } from "./familyDayContext.ts";
 import { loadWeeklyLoad, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
 import { buildRankedOptions, rankedOptionsLines } from "./familyDayAlternatives.ts";
+import { externalFixedQuestions, isClinicFixed, personImpactLines } from "./familyDayImpact.ts";
 import { type Act, ownSteps, runOwnSteps } from "./familyDayMine.ts";
 import { isVirtual, withPeople } from "./familyDayPeople.ts";
 import { isMedical, minutes, readSaid, type Said, saidRows, unsaidNumbers } from "./familyDaySaid.ts";
@@ -431,7 +432,13 @@ async function buildDay(
       fromWords.costs.push(t);
     }
   }
-  problem.tasks = [...problem.tasks, ...fromWords.added].sort((a, b) => a.startMin - b.startMin || (a.id < b.id ? -1 : 1));
+  problem.tasks = [...problem.tasks, ...fromWords.added]
+    .map((t) =>
+      t.id.startsWith("appt:") && isClinicFixed(t.title)
+        ? { ...t, priorityTier: "fixed_critical" as const, reschedulable: false }
+        : t
+    )
+    .sort((a, b) => a.startMin - b.startMin || (a.id < b.id ? -1 : 1));
   let times = new Map<string, ProtectedLifeBlock[]>();
   // الميعاد اللي for_person بتاعه يطابق فرد واحد بالظبط بيتربط بيه، فأوقات راحته ما بتتخبطش. غير كده زي ما هو.
   if (home) {
@@ -624,6 +631,7 @@ export async function execFamilyDay(
     const given = built.given.map(({ task: t, who, instead }) =>
       `«${t.title}» ممكن يروحه ${who.alias} مع ${t.subjectName} في ميعاده ${clock(t.startMin)}: مفيش حاجة متسجّلة وقتها، ومحتاج موافقتهم${instead && `. لو ماينفعش: ${instead}`}`
     );
+    const hasDecision = collisions.length > 0 || errand !== null || built.given.length > 0;
     const ranked = rankedOptionsLines(
       buildRankedOptions({
         day, me: userId, tasks: problem.tasks, needs: built.needs, money: built.money,
@@ -632,10 +640,19 @@ export async function execFamilyDay(
         asIsFallback: built.asIsFallback,
       }),
       built.money.currency,
-      collisions.length > 0 || errand !== null || built.given.length > 0,
+      hasDecision,
     );
-    const text = [familyDayText(collisions, assignments, problem.tasks.length, [...given, ...more.plan]) + rule, ...free, ...notes, ...more.after, ...ranked, ...words, ...tell]
-      .join("\n");
+    const fixedAsk = externalFixedQuestions(assignments);
+    const impact = hasDecision
+      ? personImpactLines({
+        me: userId, home, tasks: problem.tasks, assignments, rides, errand, given: built.given,
+      })
+      : [];
+    const text = [
+      familyDayText(collisions, assignments, problem.tasks.length, [...given, ...more.plan]) + rule,
+      ...fixedAsk,
+      ...free, ...notes, ...more.after, ...ranked, ...impact, ...words, ...tell,
+    ].join("\n");
     const own = mine.length ? `\nنصيب العميل لو وافق: ${mine.map((s) => s.line).join("، ")}.` : "";
     const how = ` نادي plan_family_day بـaction=apply وplan_key=${key} وday=${day}${words.length ? " ونفس said بالحرف" : ""}.`;
     if (parts.length === 0 && own) return `${text}${own}\n${tell.length ? "محدش منهم على زاد فمفيش حاجة تتبعت: العميل يبلّغهم بنفسه." : "مفيش حاجة تتبعت لحد."} لو العميل وافق يتنفّذ نصيبه:${how} ماتقولش إنه اتنفّذ قبل النداء.`;
