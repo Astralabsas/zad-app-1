@@ -85,6 +85,68 @@ Deno.test("declined or explicit full-day refusal blocks the whole day as rest", 
   assertEquals(busyFromAskReply("declined", "آسف"), [{ startMin: 0, endMin: 1440, reason: "rest" }]);
 });
 
+Deno.test("Claude's 4 root causes on non-table replies", () => {
+  const qMed = "تقدر تجيب الدوا النهارده؟";
+  const todayCtx = { question: qMed, planDay: ASKED, askedDay: ASKED };
+  const tmrwCtx = { question: qMed, planDay: TOMORROW, askedDay: ASKED };
+
+  // Cause 1: negated busy words must return [].
+  for (const s of ["مش مشغولة", "مش مشغولة النهارده", "مو مشغول اليوم", "مش صعب هجيبه", "مفيش عندي شغل", "ما عندي دوام اليوم"]) {
+    assertEquals(busyFromAskReply("done", s, todayCtx), [], s);
+  }
+
+  // Cause 2: multi-thought replies split before evaluating day and hours.
+  assertEquals(
+    busyFromAskReply("done", "مش هقدر النهارده ممكن بكرة", todayCtx),
+    [{ startMin: 0, endMin: 1440, reason: "rest" }],
+  );
+  assertEquals(busyFromAskReply("done", "مش هقدر النهارده ممكن بكرة", tmrwCtx), []);
+  assertEquals(busyFromAskReply("done", "مقدرش النهارده، بكرة ينفع", tmrwCtx), []);
+  assertEquals(busyFromAskReply("done", "عندي شغل بس هعدي عليه", todayCtx), []);
+  assertEquals(busyFromAskReply("done", "صعب شوية بس هحاول", todayCtx), []);
+  assertEquals(
+    busyFromAskReply("done", "مشغولة بس هخلص الساعة 4", todayCtx),
+    [{ startMin: 0, endMin: 960, reason: "quiet" }],
+  );
+  assertEquals(
+    busyFromAskReply("done", "أيوه هروح بس عندي شغل لحد ٣", todayCtx),
+    [{ startMin: 0, endMin: 900, reason: "quiet" }],
+  );
+
+  // Cause 3: غير / إلا turns free hours around for single hours and periods too.
+  assertEquals(
+    busyFromAskReply("done", "مش فاضية غير بعد الساعة 5", todayCtx),
+    [{ startMin: 0, endMin: 1020, reason: "quiet" }],
+  );
+  assertEquals(
+    busyFromAskReply("done", "مش هقدر غير بعد ٦", todayCtx),
+    [{ startMin: 0, endMin: 1080, reason: "quiet" }],
+  );
+  assertEquals(
+    busyFromAskReply("done", "ما اقدر الا بعد المغرب", todayCtx),
+    [{ startMin: 0, endMin: 1080, reason: "quiet" }],
+  );
+
+  // Cause 4: common Gulf/Egyptian refusals and location-at-work.
+  for (const s of ["ماروم", "ما أروم اليوم", "ما يمديني", "مب فاضي", "ماقدر اليوم", "مش هينفع", "مش هعرف", "مش قادرة"]) {
+    assertEquals(busyFromAskReply("done", s, todayCtx), [{ startMin: 0, endMin: 1440, reason: "rest" }], s);
+  }
+  assertEquals(
+    busyFromAskReply("done", "هكون في الشغل لحد 5", todayCtx),
+    [{ startMin: 0, endMin: 1020, reason: "quiet" }],
+  );
+  assertEquals(
+    busyFromAskReply("done", "انا في الدوام لين ٥", todayCtx),
+    [{ startMin: 0, endMin: 1020, reason: "quiet" }],
+  );
+
+  // Question gate applies to ANY refusal, not only bare لا.
+  assertEquals(
+    busyFromAskReply("done", "مش هقدر أدفع القسط", { question: "جبت اللبن؟", planDay: ASKED, askedDay: ASKED }),
+    [],
+  );
+});
+
 Deno.test("free, neutral, and everyday sentences never trigger a busy block", () => {
   for (const s of [
     "أيوه فاضي",
