@@ -112,17 +112,20 @@ butterfly(MW @ Vector(HAND + [.16, -.06, .42]), .36, -.55, .75); butterfly((-1.7
 
 # ---------- the real garden ----------
 def H(x, y): x, y = np.asarray(x, float), np.asarray(y, float); r = np.hypot(x, y); return np.clip((r - 1.3) / 5, 0, 1) * (.22 * np.sin(x * .8 + 1) + .20 * np.sin(y * .6 + x * .4)) + .045 * np.maximum(y - 3, 0) ** 1.15
-SRC = {}
+SRC = {}; REAL = {"flower_gazania": .125, "rock_moss_set_01": .17}   # these two files are modelled far bigger than life
 for f in sorted(glob.glob(AS + "/*/*.blend")):
     n = os.path.basename(f)[:-6]
     with bpy.data.libraries.load(f, link=False) as (a_, b_): b_.objects = a_.objects
-    SRC[n] = [o for o in b_.objects if o and o.type == "MESH" and not any(k in o.name.lower() for k in ("lod1", "lod2", "lod3", "lod4", "sphere", "plane"))]
+    SRC[n] = [o for o in b_.objects if o and o.type == "MESH" and not any(k in o.name.lower() for k in ("lod1", "lod2", "lod3", "lod4", "lod5", "lod6", "geometry_nodes", "sphere", "plane"))]
     print("ASSET", n, [(o.name, [round(d, 3) for d in o.dimensions], len(o.data.polygons)) for o in SRC[n]][:12])
     assert SRC[n], n
+    for o in SRC[n]: o["k"] = REAL.get(n, 1.0) * o.scale[0]; o["h"] = max((v.co.z for v in o.data.vertices), default=0)
 for im in bpy.data.images:
     if im.source == "FILE" and not os.path.exists(bpy.path.abspath(im.filepath)): print("MISSING", im.filepath)
 def put(o, x, y, k=1, yaw=None, tilt=.08, dz=0):
-    q = bpy.data.objects.new(o.name, o.data); C.objects.link(q); s = K * k * o.scale[0]; q.scale = (s,) * 3; q.rotation_euler = (g.normal(0, tilt), g.normal(0, tilt), g.random() * 6.283 if yaw is None else yaw); q.location = (x, y, float(H(x, y)) + dz); return q
+    q = bpy.data.objects.new(o.name, o.data); C.objects.link(q); s = K * k * o["k"]
+    if y < -1: top, room = float(H(x, y)) + dz + o["h"] * s, CAM.z + (.25 - CAM.z) * (y - CAM.y) / 13.2 - (.0 if abs(x) < .9 else -.35); s *= min(1, max(.15, room / max(top, 1e-3)))   # nothing may stand between the lens and Zado
+    q.scale = (s,) * 3; q.rotation_euler = (g.normal(0, tilt), g.normal(0, tilt), g.random() * 6.283 if yaw is None else yaw); q.location = (x, y, float(H(x, y)) + dz); return q
 CAM = Vector((-.35, -13.2, 1.25)); AIM = Vector((.0, 0, 1.72))
 def spots(n, y0, y1, clear=1.25, pw=1.0):   # random places the lens can see
     y = y0 + (y1 - y0) * g.random(n) ** pw; d = y - CAM.y; x = CAM.x + (AIM.x - CAM.x) * d / 13.2 + (g.random(n) * 2 - 1) * (.150 * d + .9); k = np.hypot((x - .12) / 1.25, (y + .1) / 1.15) > clear; return zip(x[k], y[k])
@@ -130,7 +133,7 @@ def strew(name, n, y0, y1, lo, hi, clear=1.25, pw=1.0, dz=0, tilt=.1):
     L = SRC[name]
     for x, y in spots(n, y0, y1, clear, pw): put(L[g.integers(len(L))], x, y, g.uniform(lo, hi), dz=dz, tilt=tilt)
 X, Y = np.meshgrid(np.linspace(-26, 26, 160), np.linspace(-14, 46, 180), indexing="ij"); so = mat("soil", "#2E3A17", .95); mesh("ground", np.stack([X, Y, H(X, Y)], -1).reshape(-1, 3), gridF(160, 180, False), so)
-strew("moss_01", 1500, -7, 7, .9, 1.5, .0, dz=-.02); strew("grass_bermuda_01", 2600, -8, 14, .55, 1.0, .82); strew("grass_medium_01", 1100, 3.0, 30, .5, .9, 1.6, 1.3); strew("grass_medium_01", 60, -7, 1.5, .28, .42, 1.5)
+strew("moss_01", 1500, -5, 7, .9, 1.5, .0, dz=-.02); strew("grass_bermuda_01", 2600, -5, 14, .55, 1.0, .82); strew("grass_medium_01", 1100, 3.0, 30, .5, .9, 1.6, 1.3); strew("grass_medium_01", 60, -4, 1.5, .28, .42, 1.5)
 strew("celandine_01", 520, -4, 16, .7, 1.15, 1.25); strew("dandelion_01", 26, -3, 12, .7, 1.05, 1.7); strew("flower_gazania", 34, -3, 14, .7, 1.1, 1.6); strew("periwinkle_plant", 46, 1.2, 18, .55, .9, 1.9)
 F, R_, D_, PW, SH = (SRC[k] for k in ("fern_02", "rock_moss_set_01", "dandelion_01", "periwinkle_plant", "shrub_01")); pick = lambda L: L[g.integers(len(L))]
 for x, y, k in ((-2.7, 1.6, .75), (2.9, 2.2, .85), (-3.6, 5, 1.1), (3.9, 6, 1.2), (.6, 7.5, 1.0), (-1.7, 9, 1.2), (5.0, 11, 1.5), (-5.2, 12, 1.5)): put(pick(F), x, y, k)
@@ -138,7 +141,7 @@ for x, y, k in ((-2.05, .9, .30), (2.25, .75, .24), (3.3, 4.2, .6), (-4.2, 7.5, 
 for x, y, k in ((-1.62, -.25, .62), (1.80, -.55, .52), (-1.95, -1.6, .7)): put(pick(D_), x, y, k)
 for x, y, k in ((-2.2, .5, .62), (2.35, 1.4, .72), (1.9, 3.0, .8), (-2.9, 3.0, .85)): put(pick(PW), x, y, k)
 for x, y, k in ((-6, 15, 1.3), (6.4, 17, 1.4), (-2.4, 19, 1.4), (2.6, 21, 1.4)): put(pick(SH), x, y, k)
-for x, y, k, L in ((-1.55, -8.3, .55, F), (1.35, -8.9, .5, F), (1.55, -7.2, .62, D_), (-1.75, -6.6, .6, PW)): put(pick(L), x, y, k, dz=-.55)   # soft shapes close to the lens
+for x, y, k, L in ((-1.75, -6.3, .30, F), (1.6, -6.0, .28, F), (1.45, -5.0, .5, D_), (-1.6, -4.6, .5, PW)): put(pick(L), x, y, k)   # soft shapes close to the lens
 v = g.normal(size=(170, 3)) * [2.6, 5, 1.1] + [0, 3, 2.3]; gm = mat("mote", "#FFE9B0", emit=6)   # pollen in the light
 for p in v[v[:, 2] > .4]: o = mesh("m", B20[::1] * g.uniform(.006, .016) + p, gridF(40, 20, True), gm)
 
@@ -154,4 +157,6 @@ o.location = CAM; o.rotation_euler = (AIM - CAM).to_track_quat("-Z", "Y").to_eul
 S.render.engine = "CYCLES"; Y = S.cycles; Y.samples = SPP; Y.use_denoising = True; Y.denoiser = "OPENIMAGEDENOISE"; Y.adaptive_threshold = .02; Y.max_bounces = 8; Y.diffuse_bounces = 3; Y.glossy_bounces = 3; Y.transmission_bounces = 4; Y.volume_bounces = 0; Y.transparent_max_bounces = 16; Y.sample_clamp_indirect = 5; Y.volume_step_rate = 4
 S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1080, 1350, PCT; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = .3
 S.use_nodes = True; T = S.node_tree; T.nodes.clear(); rl, gl, hs, co = (T.nodes.new("CompositorNode" + k) for k in ("RLayers", "Glare", "HueSat", "Composite")); gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 1.3; gl.size = 8; gl.mix = -.72; hs.inputs["Saturation"].default_value = 1.12; T.links.new(rl.outputs[0], gl.inputs[0]); T.links.new(gl.outputs[0], hs.inputs["Image"]); T.links.new(hs.outputs[0], co.inputs[0])
+dg = bpy.context.evaluated_depsgraph_get()   # what the lens really sees at Zado's chest
+hit = S.ray_cast(dg, CAM, (MW @ Vector((0, -.9, .5)) - CAM).normalized()); print("ASSET lens sees", hit[4] and hit[4].name, (Vector(hit[1]) - CAM).length)
 os.makedirs(OUT, exist_ok=True); S.render.image_settings.file_format = "PNG"; S.render.filepath = os.path.join(os.path.abspath(OUT), VIEW + ".png"); bpy.ops.render.render(write_still=True); assert os.path.getsize(S.render.filepath) > 1000; print("FILM_DONE", VIEW)
