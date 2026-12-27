@@ -662,12 +662,27 @@ class _PlanCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  plan.title(context.l10n),
-                  style: ZadType.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: selected ? plan.accent : ZadColors.ink,
-                  ),
+                Row(
+                  children: <Widget>[
+                    if (selected) ...<Widget>[
+                      Icon(
+                        ZadIcons.selected,
+                        key: ValueKey<String>('plan-check-${plan.name}'),
+                        size: 20,
+                        color: plan.accent,
+                      ),
+                      const SizedBox(width: ZadSpacing.xs),
+                    ],
+                    Flexible(
+                      child: Text(
+                        plan.title(context.l10n),
+                        style: ZadType.titleMedium.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: selected ? plan.accent : ZadColors.ink,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 Text(
                   context.l10n.paywallAttemptsPerMonth(plan.quota),

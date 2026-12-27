@@ -360,6 +360,25 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
               limit: budget.snapshot?.openingBalance,
               currency: currency,
             ),
+            // Right under the budget card so the dock never hides them.
+            const SizedBox(height: ZadSpacing.md),
+            Wrap(
+              spacing: ZadSpacing.sm,
+              children: <Widget>[
+                for (final (p, label) in <(ShoppingPriority?, String)>[
+                  (null, l.txFilterAll),
+                  (ShoppingPriority.high, l.shopPriorityHigh),
+                  (ShoppingPriority.medium, l.shopPriorityMedium),
+                  (ShoppingPriority.low, l.shopPriorityLow),
+                ])
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: _priority == p,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _priority = p),
+                  ),
+              ],
+            ),
             const SizedBox(height: ZadSpacing.md),
             // The pantry counter: a bought item's drawing lands here.
             Row(
@@ -440,24 +459,6 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
               // One ad per AI request (owner, 11/11), under the card.
               ZadInlineAd(key: ValueKey<int>(_fills)),
             ],
-            const SizedBox(height: ZadSpacing.md),
-            Wrap(
-              spacing: ZadSpacing.sm,
-              children: <Widget>[
-                for (final (p, label) in <(ShoppingPriority?, String)>[
-                  (null, l.txFilterAll),
-                  (ShoppingPriority.high, l.shopPriorityHigh),
-                  (ShoppingPriority.medium, l.shopPriorityMedium),
-                  (ShoppingPriority.low, l.shopPriorityLow),
-                ])
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: _priority == p,
-                    showCheckmark: false,
-                    onSelected: (_) => setState(() => _priority = p),
-                  ),
-              ],
-            ),
             const SizedBox(height: ZadSpacing.md),
             if (view.isEmpty)
               ZadEmptyState(
