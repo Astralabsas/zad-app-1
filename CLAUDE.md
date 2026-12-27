@@ -59,7 +59,7 @@ deno test -A zad-brain/<ملف>_test.ts --filter "<اسم التست>"
 ## دوكس قديمة، ماتمشيش وراها
 
 - `README.md` و`PROJECT_MAP.md` و`docs/agent/QUICK_REFERENCE.md` وقسم المعمارية في `AGENTS.md`: بيوصفوا تطبيق Kotlin القديم.
-- قاعدة ٥ في `AGENTS.md` («ادفع على main على طول») **ملغية**: الدمج في `main` بينشر على الإنتاج. اشتغل على فرع وPR.
+- الدفع على `main` ممنوع: الدمج فيه بينشر على الإنتاج. اشتغل على فرع وPR.
 - `docs/agent/HANDOFF.md` واقف عند ١٨/١٢.
 
 ## أهم ٨ حاجات
