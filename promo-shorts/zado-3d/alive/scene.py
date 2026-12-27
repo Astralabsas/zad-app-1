@@ -24,8 +24,9 @@ STACK = SNAP + 26            # last bill lands on the palm
 TALK2 = SNAP + 14
 DROP = TALK2 + L2 + 3        # shades fall back on
 END = DROP + 40
+CUT_D = DROP + 3              # the shades land on the cut
 if "--info" in A:
-    print("TIMELINE", json.dumps(dict(LAND=LAND, LIFT=LIFT, TALK1=TALK1, SNAP=SNAP, CUT_B=CUT_B, CUT_C=CUT_C, STACK=STACK, TALK2=TALK2, DROP=DROP, END=END, L1=L1, L2=L2)))
+    print("TIMELINE", json.dumps(dict(LAND=LAND, LIFT=LIFT, TALK1=TALK1, SNAP=SNAP, CUT_B=CUT_B, CUT_C=CUT_C, CUT_D=CUT_D, STACK=STACK, TALK2=TALK2, DROP=DROP, END=END, L1=L1, L2=L2)))
 
 # ---------------------------------------------------------------- stage: emerald hall, a glowing home doorway, black marble with gold veins
 sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True
@@ -70,7 +71,8 @@ def arch(w, h, y, m, name, x0=DX):
     return mesh(name, pts, [tuple(range(len(pts)))], m, False)
 
 
-arch(1.95, 5.5, WALL - 0.16, glow("door", "#FFB04A", "#E8590C", 1.15, 0, 5.2), "door")
+for i, (w, h, k) in enumerate(((1.95, 5.5, 0.32), (1.55, 5.0, 0.62), (1.15, 4.5, 1.25))):   # stepped light, deeper and warmer outwards
+    arch(w, h, WALL - 0.16 - 0.02 * i, glow(f"door{i}", ("#D9480F", "#F0700F", "#FFA02E")[i], ("#B8330A", "#E85D0C", "#FF8A1E")[i], k, 0, h), "door")
 tube("frame", [(DX - 2.05, WALL - 0.2, 0), (DX - 2.05, WALL - 0.2, 2.0)] + [(DX - 2.05 * math.cos(math.pi * i / 12), WALL - 0.2, 3.5 + 2.05 * math.sin(math.pi * i / 12)) for i in range(13)] + [(DX + 2.05, WALL - 0.2, 2.0), (DX + 2.05, WALL - 0.2, 0)], [1] * 17, mat("brass", "#B9802B", 0.25, metal=1), 0.085)
 tri = glow("tri", "#FF9A2A", "#FF9A2A", 1.8, 0, 1)   # Najdi triangle openings
 for row, (z, n, s) in enumerate(((6.7, 23, 0.21), (7.35, 24, 0.21), (8.0, 23, 0.21))):
@@ -96,6 +98,7 @@ area("wash2", (8, 1.5, 0.4), (7, WALL, 6), 420, "#0FA8A0", 3)
 # hanging lamp with a visible cone
 LX = Vector((-1.75, 2.2, 6.3))
 ell("bulb", LX, (0.17, 0.17, 0.17), glow("bulb", "#FFE3A8", "#FFE3A8", 60, 0, 1))
+ell("core", LX + Vector((0, -0.19, 0)), (0.03, 0.03, 0.03), glow("core", "#FFF1D0", "#FFF1D0", 900, 0, 1), seg=16)
 tube("cord", [LX, LX + Vector((0, 0, 8))], (1, 1), mat("cord", "#050505"), 0.018)
 grid("hood", lambda u, v: LX + Vector(((0.10 + 0.32 * v) * math.cos(math.tau * u), (0.10 + 0.32 * v) * math.sin(math.tau * u), 0.34 - 0.34 * v)), 48, 6, mat("hood", "#0B0B0B", 0.3, coat=0.7), True)
 bm = bpy.data.materials.new("beam"); bm.use_nodes = True
@@ -165,7 +168,7 @@ def act(f):
     ant = bump(f, LIFT + 11, 4)
     up = back(f, LIFT + 13, LIFT + 21, 1.5) * (1 - tr_(f, DROP, DROP + 4)) if f > LIFT + 13 else 0
     if f <= LIFT + 21:
-        up -= 0.55 * tr_(f, 37, 42) * (1 - tr_(f, LIFT + 13, LIFT + 17))   # they slip down the nose so he can peek over them
+        up -= 0.44 * tr_(f, 37, 42) * (1 - tr_(f, LIFT + 13, LIFT + 17))   # they slip down the nose so he can peek over them
     if f > DROP + 4:
         up = 0.10 * max(0, math.sin((f - DROP - 4) / 5 * math.pi)) * (f < DROP + 9)   # one small bounce on the nose
     nod += 0.13 * ant - 0.10 * bump(f, LIFT + 19, 5) + 0.10 * bump(f, DROP + 5, 3)
@@ -293,7 +296,7 @@ def bill_free(b, f):
 
 rnd = random.Random(3)
 for b in bills:
-    b["go"], b["slot"], b["yaw"] = SNAP + 2 + 13 * b["k"] / NB, b["k"], rnd.uniform(-0.045, 0.045)
+    b["go"], b["slot"], b["yaw"] = SNAP + 2 + 13 * b["k"] / NB, b["k"], rnd.uniform(-0.03, 0.03)
     last = None
     for f in range(F0, F1 + 1):
         pos, q = bill_free(b, min(f, b["go"]))
@@ -301,14 +304,14 @@ for b in bills:
         t = (f - b["go"]) / (STACK - SNAP - 15)
         if t > 0:
             t = min(t, 1); e = t * t * (3 - 2 * t)
-            tgt = palm_world(min(max(f, SNAP + 8), F1)) + Vector((0, 0, 0.0085 * b["slot"]))
+            tgt = palm_world(min(max(f, SNAP + 8), F1)) + Vector((0, 0, 0.0095 * b["slot"]))
             mid = Vector((2.0, -0.8, 3.7)) + (pos - Vector((0, 0, 2))) * 0.18
             pos = pos * (1 - e) ** 2 + mid * 2 * e * (1 - e) + tgt * e * e
             q = q.slerp(Euler((0, perf[f]["sway"], 0.55 + b["yaw"])).to_quaternion(), smooth(t * 1.15))
             s = 1 - 0.22 * e
         if last is not None and last.dot(q) < 0: q.negate()
         last = q.copy()
-        o = b["o"]; o.location, o.rotation_quaternion, o.scale = pos, q, (s, s, mix(1, 0.12, max(0, t)))
+        o = b["o"]; o.location, o.rotation_quaternion, o.scale = pos, q, (s, s, mix(1, 0.03, max(0, t)))
         for path in ("location", "rotation_quaternion", "scale"): o.keyframe_insert(path, frame=f)
 
 # gold flecks kicked up by the landing, plus slow motes for depth
@@ -330,12 +333,16 @@ for i in range(70):
         o.scale = (sz, sz, sz); o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
 
 # the payoff: a tick of light pops over the tidy pile
-tick = tube("tick", [(-0.17, 0, 0.02), (-0.05, 0, -0.12), (0.21, 0, 0.19)], (1, 1, 1), glow("tick", "#5CFFC0", "#5CFFC0", 5, 0, 1), 0.034)
+tick = tube("tick", [(-0.17, 0, 0.02), (-0.05, 0, -0.12), (0.21, 0, 0.19)], (1, 1, 1), glow("tick", "#2BFFA6", "#2BFFA6", 2.2, 0, 1), 0.04)
 for bp_ in tick.data.splines[0].bezier_points: bp_.handle_left_type = bp_.handle_right_type = "VECTOR"
 for f in range(F0, F1 + 1):
     s = max(0.0, back(f, STACK, STACK + 8, 2.4)) if f > STACK else 0.0
     tick.location = palm_world(f) + Vector((0, -0.05, 0.62 + 0.025 * math.sin(f / 9))); tick.scale = (s, s, s); tick.rotation_euler = (0, 0, 0.9 * (1 - min(s, 1)) - 0.12)
     for path in ("location", "scale", "rotation_euler"): tick.keyframe_insert(path, frame=f)
+
+tl = bpy.data.lights.new("tickl", "POINT"); tl.color, tl.shadow_soft_size = lin("#FFE9C8"), 0.25
+tlo = bpy.data.objects.new("tickl", tl); sc.collection.objects.link(tlo); tlo.location = (1.35, -1.7, 2.5)
+for f, e in ((SNAP, 0), (STACK, 0), (STACK + 3, 60), (STACK + 12, 32)): tl.energy = e; tl.keyframe_insert("energy", frame=f)
 
 # rims touch him only, so they can be strong without washing the set; tiny glowing bits are not sampled as lamps
 only = bpy.data.collections.new("zado_only")
@@ -343,7 +350,7 @@ for o in z.root.children_recursive:
     if o.type != "EMPTY": only.objects.link(o)
 for o in rims: o.light_linking.receiver_collection = only
 for m in bpy.data.materials:
-    if m.name.startswith(("fleck", "tri", "spark", "tick")): m.cycles.emission_sampling = "NONE"
+    if m.name.startswith(("fleck", "tri", "spark", "tick", "core")): m.cycles.emission_sampling = "NONE"
 
 # ---------------------------------------------------------------- cameras
 cd = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cd); sc.collection.objects.link(cam); sc.camera = cam
@@ -361,8 +368,12 @@ def shot(f):
         t = (f - CUT_B) / (CUT_C - CUT_B)
         loc, aim, lens, stop = Vector((mix(0.75, 0.30, smooth(t)), mix(-6.0, -5.1, smooth(t)), 2.05)), Vector((0.04, 0, 1.92)), 42, 1.6
         foc = (Vector((0, -0.85, 2.2)) - loc).length
+    elif f >= CUT_D:   # hero close-up from below, still drifting in
+        t = (f - CUT_D) / (END - CUT_D)
+        loc, aim, lens, stop = Vector((mix(1.0, 0.75, t), mix(-5.7, -5.2, t), 1.0 + ring_(f, CUT_D, 0.05, 30, 9))), Vector((0.42, 0, 2.02)), 38, 1.8
+        foc = (Vector((0.2, -0.85, 2.0)) - loc).length
     else:
-        t = (f - CUT_C) / (END - CUT_C)
+        t = (f - CUT_C) / (CUT_D - CUT_C)
         e = 1 - (1 - min(t * 1.5, 1)) ** 3
         loc, aim, lens, stop = Vector((mix(-1.5, -0.35, e), mix(-8.2, -6.7, e), mix(1.0, 1.35, e))), Vector((0.60, 0, 1.98)), 38, 2.0
         foc = (Vector((0.4, -0.85, 1.9)) - loc).length
@@ -379,7 +390,7 @@ cy.use_denoising, cy.denoiser, cy.max_bounces, cy.diffuse_bounces, cy.glossy_bou
 cy.sample_clamp_indirect, cy.caustics_reflective, cy.caustics_refractive, cy.seed = 4, False, False, 11
 cy.blur_glossy, cy.denoising_input_passes, cy.denoising_prefilter = 1.0, "RGB_ALBEDO_NORMAL", "ACCURATE"
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, int(opt("--pct", "100"))
-r.use_motion_blur, r.motion_blur_shutter, r.use_persistent_data = True, 0.45, True
+r.use_motion_blur, r.motion_blur_shutter, r.use_persistent_data = True, 0.36, True
 sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = 0.3
 r.image_settings.file_format = "PNG"
 # lens: bloom and an anamorphic streak on the lamp, a hair of dispersion
@@ -387,12 +398,13 @@ sc.use_nodes = True
 ct = sc.node_tree; ct.nodes.clear()
 rl, fog, st, ld, co = (ct.nodes.new(t) for t in ("CompositorNodeRLayers", "CompositorNodeGlare", "CompositorNodeGlare", "CompositorNodeLensdist", "CompositorNodeComposite"))
 fog.glare_type, fog.quality, fog.threshold, fog.size, fog.mix = "FOG_GLOW", "HIGH", 1.1, 8 if r.resolution_percentage > 70 else 7, -0.78   # the kernel is in pixels
-st.glare_type, st.quality, st.threshold, st.streaks, st.angle_offset, st.fade, st.mix, st.iterations = "STREAKS", "HIGH", 12.0, 2, 0, 0.96, 1.0, 5
+st.glare_type, st.quality, st.threshold, st.streaks, st.angle_offset, st.fade, st.mix, st.iterations = "STREAKS", "HIGH", 90.0, 2, 0, 0.96, 1.0, 5
 st.color_modulation = 0.05
 tint, add = ct.nodes.new("CompositorNodeMixRGB"), ct.nodes.new("CompositorNodeMixRGB")
-tint.blend_type, add.blend_type = "MULTIPLY", "ADD"; tint.inputs[2].default_value = (0.10, 0.22, 0.42, 1)
+tint.blend_type, add.blend_type = "MULTIPLY", "ADD"; tint.inputs[2].default_value = (0.012, 0.028, 0.055, 1)
+hs = ct.nodes.new("CompositorNodeHueSat"); hs.inputs["Saturation"].default_value = 1.14
 ld.inputs["Dispersion"].default_value = 0.008
-for a, b in ((rl.outputs["Image"], fog.inputs[0]), (rl.outputs["Image"], st.inputs[0]), (st.outputs[0], tint.inputs[1]), (fog.outputs[0], add.inputs[1]), (tint.outputs[0], add.inputs[2]), (add.outputs[0], ld.inputs[0]), (ld.outputs[0], co.inputs[0])): ct.links.new(a, b)
+for a, b in ((rl.outputs["Image"], fog.inputs[0]), (rl.outputs["Image"], st.inputs[0]), (st.outputs[0], tint.inputs[1]), (fog.outputs[0], add.inputs[1]), (tint.outputs[0], add.inputs[2]), (add.outputs[0], ld.inputs[0]), (ld.outputs[0], hs.inputs["Image"]), (hs.outputs[0], co.inputs[0])): ct.links.new(a, b)
 # every keyed value is already sampled per frame: linear keeps motion blur honest
 for ac in bpy.data.actions:
     for fc in ac.fcurves:
@@ -402,7 +414,7 @@ sc.frame_start, sc.frame_end = 1, END
 for f in frames:
     # one camera key per neighbour, taken from the same shot, so a cut never smears
     cam.animation_data_clear(); cd.animation_data_clear()
-    a, b = (CUT_C, END) if f >= CUT_C else (CUT_B, CUT_C - 1) if f >= CUT_B else (1, CUT_B - 1)
+    a, b = (CUT_D, END) if f >= CUT_D else (CUT_C, CUT_D - 1) if f >= CUT_C else (CUT_B, CUT_C - 1) if f >= CUT_B else (1, CUT_B - 1)
     for g_ in (f - 1, f, f + 1):
         loc, aim, lens, stop, foc = shot(min(max(g_, a), b))
         cam.location, cam.rotation_quaternion = loc, (aim - loc).to_track_quat("-Z", "Y")
