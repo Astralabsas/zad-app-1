@@ -25,6 +25,9 @@ Read this first if you were handed one slice of the plan. It replaces re-explori
 - Flutter 3.47.9 for `analyze` and `test` only. In every new worktree: `cp env.example.json env.json`, then
   `flutter pub get`. The first test run in a worktree is slow because it compiles shaders. Run the target file, not
   the whole suite; the machine is small and other workers share it.
+- Run one Flutter test at a time across all worktrees, with a time limit:
+  `flock <scratchpad>/flutter.lock timeout -k 5 400 flutter test <file>`. On 27/12, runs in three worktrees died with
+  «The Dart compiler exited unexpectedly» and then hung. That line is a tool crash, not a test result: run it again.
 - Deno: `curl -fsSL https://deno.land/install.sh | DENO_INSTALL=$HOME/.deno sh`, then `~/.deno/bin/deno`.
 - Never locally: `flutter build`, the Android SDK, an emulator, Docker. Never run SQL by hand on production.
 - Stop only processes you started.
