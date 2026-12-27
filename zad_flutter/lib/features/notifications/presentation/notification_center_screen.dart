@@ -27,10 +27,12 @@ import 'package:zad/features/notifications/presentation/notification_world_scene
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/errands/data/errand_inbox.dart';
 import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/insights/application/local_insights.dart';
 import 'package:zad/shared/insights/domain/insight.dart';
 import 'package:zad/shared/insights/presentation/question_card.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -89,11 +91,26 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
         unawaited(
           ref.read(proposalsControllerProvider.notifier).refresh(force: true),
         );
+        if (!_isChild()) ref.invalidate(errandInboxProvider);
       }),
     );
   }
 
+  bool _isChild() =>
+      ref.read(isChildRoleProvider) || ref.read(kidsModeActiveProvider);
+
+  static String _errandLine(Errand e) {
+    final who = e.role == 'received' ? e.fromAlias : e.toAlias;
+    final body = e.role == 'approve' ? (e.item ?? e.text) : e.text;
+    return who.isEmpty ? body : '$who. $body';
+  }
+
   void _readAloud() {
+    final errands = _isChild()
+        ? const <Errand>[]
+        : (ref.read(errandInboxProvider).value ?? const <Errand>[]).where(
+            (e) => e.waitsForMe,
+          );
     final bell = ref.read(insightsControllerProvider).onBell;
     final unread = [
       ...ref
@@ -102,6 +119,7 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
           .where((n) => !n.isRead),
     ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final spoken = <String>[
+      for (final e in errands) _errandLine(e),
       for (final a in bell) '${a.title}. ${a.body}',
       // Never a link read out letter by letter.
       for (final n in unread) '${n.title}. ${splitAmazonLinks(n.message).text}',
@@ -197,9 +215,16 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
         if (mounted) unawaited(insights.markSeen(bell));
       });
     }
+    final isChild =
+        ref.watch(isChildRoleProvider) || ref.watch(kidsModeActiveProvider);
+    final errands = isChild
+        ? const <Errand>[]
+        : ref.watch(errandInboxProvider).value ?? const <Errand>[];
     final proposals = ref.watch(proposalsControllerProvider);
     final unreadApp = notifications.where((n) => !n.isRead).length;
-    final unread = unreadApp + bell.length + proposals.rows.length;
+    final waitingErrands = errands.where((e) => e.waitsForMe).length;
+    final unread =
+        unreadApp + bell.length + proposals.rows.length + waitingErrands;
     final sorted = [...notifications]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
@@ -208,7 +233,8 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
         notifications.isEmpty &&
         bell.isEmpty &&
         proposals.isEmpty &&
-        local.isEmpty;
+        local.isEmpty &&
+        errands.isEmpty;
 
     final zone = tz.getLocation(ref.watch(accountTimeZoneProvider));
     final today = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
@@ -269,7 +295,18 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
             left: 70,
             state: unread > 0 ? CompanionState.alert : CompanionState.happy,
           ),
-          onRefresh: () => controller.refresh(force: true),
+          onRefresh: () async {
+            final notif = controller.refresh(force: true);
+            if (!_isChild()) {
+              ref.invalidate(errandInboxProvider);
+              try {
+                await ref.read(errandInboxProvider.future);
+              } on Object {
+                // Empty on any failure, as on Home.
+              }
+            }
+            await notif;
+          },
           slivers: <Widget>[
             SliverPadding(
               padding: const EdgeInsets.symmetric(
@@ -309,6 +346,11 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
                       message: l.notifEmptyBody,
                     )
                   else ...<Widget>[
+                    if (errands.isNotEmpty) ...<Widget>[
+                      _section(ZadWorld.family.label(l)),
+                      ZadSlots.errandInboxBlock(),
+                      const SizedBox(height: ZadSpacing.md),
+                    ],
                     if (!proposals.isEmpty) ...<Widget>[
                       _section(l.notifBankSection),
                       for (final p in proposals.rows) ...<Widget>[
