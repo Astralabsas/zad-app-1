@@ -356,3 +356,18 @@ Deno.test("18. 7-day confirmed errand load breaks ties and ignores agreed-but-un
   assertMatch(errands(t)[0], /ماما/);
   assertMatch(t, /السبب: [^\n]*مشاوير ماما الأسبوع ده: 0، وإنت: 3 مشاوير/);
 });
+
+Deno.test("19. crowded day shows up to 3 ranked options with cost, time, and risk", async () => {
+  const t = await family(crowded).plan(mine);
+  assertStringIncludes(t, "الخطط بالترتيب:");
+  assertMatch(t, /1\. .*\(الأرشح\) — التكلفة: \d+ EGP · الوقت: .* · المخاطرة: /);
+  assertMatch(t, /2\. .* — التكلفة: \d+ EGP · الوقت: .* · المخاطرة: /);
+
+  const solo = await family({
+    appts: [doctor()],
+    meds: [med()],
+    bought: [[MED, 180]],
+    sleep: { [MOM]: ["01:00", "23:00"], [GRAN]: ["01:00", "23:00"] },
+  }).plan();
+  assertStringIncludes(solo, "مفيش غير حل واحد متاح");
+});

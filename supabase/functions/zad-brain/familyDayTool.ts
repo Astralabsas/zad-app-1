@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { buildMemberAgentHandoff, familyMeshEnabled, isMinorMeshMember, type MeshMember, type ProtectedLifeBlock, resolveMemberLifeProfile } from "../_shared/familyAgentMesh.ts";
 import { needsTwoOk, twoOkAbove, twoOkNote } from "../_shared/houseRules.ts";
-import { type FamilyOrProblem, type FamilyOrTask, outsideRidePenalty, type TaskAssignment } from "../_shared/familyOrOptimizer.ts";
+import { type FamilyOrPlan, type FamilyOrProblem, type FamilyOrTask, outsideRidePenalty, type TaskAssignment } from "../_shared/familyOrOptimizer.ts";
 import { freeAdult } from "../_shared/freeAdult.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { resolveKin } from "../_shared/kinship.ts";
@@ -19,6 +19,7 @@ import {
 } from "./familyDayNeeds.ts";
 import { busyFromAskReply } from "./familyDayContext.ts";
 import { loadWeeklyLoad, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
+import { buildRankedOptions, rankedOptionsLines } from "./familyDayAlternatives.ts";
 import { type Act, ownSteps, runOwnSteps } from "./familyDayMine.ts";
 import { isVirtual, withPeople } from "./familyDayPeople.ts";
 import { isMedical, minutes, readSaid, type Said, saidRows, unsaidNumbers } from "./familyDaySaid.ts";
@@ -185,6 +186,10 @@ type DayBuilt = {
   nowMin: number;
   /** 7-day confirmed errand/chore load per adult. */
   load: WeeklyLoad;
+  /** Solver alternative plans for Row 7 ranking. */
+  solverAlternatives: readonly FamilyOrPlan[];
+  /** Caller-kept fallback when another adult took a child's event. */
+  asIsFallback?: { assignments: readonly TaskAssignment[]; rides: readonly Ride[] } | null;
 };
 
 const adultsOf = (home: Home) => home.members.map((m) => ({ userId: m.userId, alias: m.alias ?? m.label ?? null, minor: isMinorMeshMember(m) }));
@@ -474,7 +479,7 @@ async function buildDay(
   const rest = { family, home, times, needs, money, nowMin, today, timeZone, costs, car, said: fromWords, load };
   if (problem.tasks.length === 0) {
     if (!needs.needs.length && !needs.missing.length && !needs.matters.length) return familyDayText([], [], 0);
-    return { ...rest, problem, rides: [], given: [], assignments: [], collisions: [] };
+    return { ...rest, problem, rides: [], given: [], assignments: [], collisions: [], solverAlternatives: [], asIsFallback: null };
   }
   // A child or an elder goes to the doctor with the house driver, so a trip at that hour is a clash.
   if (problem.resources.length) {
@@ -491,11 +496,11 @@ async function buildDay(
     const solve = async (rides: readonly Ride[]) => {
       const p = { ...problem, tasks: owned(rides) };
       if (money.available !== null) p.budgetHeadroom = headroom(money.available - fares(rides), needs.needs, p.tasks);
-      let solved = await solveFamilyScheduleConflictsMilp(p); // ZAD_OR_MILP: OFF = نفس المحرك
+      let solved = await solveFamilyScheduleConflictsMilp(p, { maxAlternatives: 2 }); // ZAD_OR_MILP: OFF = نفس المحرك
       // The driver cannot reach it even after moving trips: look again with an outside ride at the price of the last one.
       if (solved.ok && solved.optimalPlan.assignments.some((a) => a.action === "defer" && p.tasks.some((t) => t.id === a.taskId && t.needsDriver))) {
         p.tasks = p.tasks.map((t) => t.needsDriver ? { ...t, delegateTransportCost: needs.ride ?? 0 } : t);
-        solved = await solveFamilyScheduleConflictsMilp(p);
+        solved = await solveFamilyScheduleConflictsMilp(p, { maxAlternatives: 2 });
       }
       if (!solved.ok) return solved.messageAr;
       const { assignments, score } = solved.optimalPlan;
@@ -504,7 +509,7 @@ async function buildDay(
         const a = assignments.find((x) => x.taskId === t.id);
         return !a || a.action === "defer" ? [] : [{ ...t, startMin: a.assignedStartMin, endMin: a.assignedEndMin }];
       }));
-      return { problem: p, tasks: owned(then), rides: then, assignments, score, collisions: solved.collisions };
+      return { problem: p, tasks: owned(then), rides: then, assignments, score, collisions: solved.collisions, alternatives: solved.alternativePlans };
     };
     const before = ridesAt(asIs);
     let day = await solve(before);
@@ -542,7 +547,12 @@ async function buildDay(
       detailAr: `«${t.title}» الساعة ${clock(t.startMin)} في وقت ${t.ownerUserId === userId ? "إنت" : home?.members.find((m) => m.userId === t.ownerUserId)?.alias ?? "فرد من البيت"} مشغول فيه.`,
     })),
   ];
-  return { ...rest, problem: { ...best.problem, tasks: best.tasks }, rides: best.rides, given: taken.map((g) => ({ ...g, instead })), assignments: best.assignments, collisions };
+  return {
+    ...rest, problem: { ...best.problem, tasks: best.tasks }, rides: best.rides,
+    given: taken.map((g) => ({ ...g, instead })), assignments: best.assignments, collisions,
+    solverAlternatives: best.alternatives,
+    asIsFallback: taken.length > 0 ? { assignments: asIs.assignments, rides: asIs.rides } : null,
+  };
 }
 
 export async function execFamilyDay(
@@ -614,7 +624,17 @@ export async function execFamilyDay(
     const given = built.given.map(({ task: t, who, instead }) =>
       `«${t.title}» ممكن يروحه ${who.alias} مع ${t.subjectName} في ميعاده ${clock(t.startMin)}: مفيش حاجة متسجّلة وقتها، ومحتاج موافقتهم${instead && `. لو ماينفعش: ${instead}`}`
     );
-    const text = [familyDayText(collisions, assignments, problem.tasks.length, [...given, ...more.plan]) + rule, ...free, ...notes, ...more.after, ...words, ...tell]
+    const ranked = rankedOptionsLines(
+      buildRankedOptions({
+        day, me: userId, tasks: problem.tasks, needs: built.needs, money: built.money,
+        best: { assignments, rides, errand, given: built.given },
+        solverAlternatives: built.solverAlternatives,
+        asIsFallback: built.asIsFallback,
+      }),
+      built.money.currency,
+      collisions.length > 0 || errand !== null || built.given.length > 0,
+    );
+    const text = [familyDayText(collisions, assignments, problem.tasks.length, [...given, ...more.plan]) + rule, ...free, ...notes, ...more.after, ...ranked, ...words, ...tell]
       .join("\n");
     const own = mine.length ? `\nنصيب العميل لو وافق: ${mine.map((s) => s.line).join("، ")}.` : "";
     const how = ` نادي plan_family_day بـaction=apply وplan_key=${key} وday=${day}${words.length ? " ونفس said بالحرف" : ""}.`;
