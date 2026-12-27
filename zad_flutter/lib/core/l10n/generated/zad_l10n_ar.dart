@@ -87,6 +87,9 @@ class ZadL10nAr extends ZadL10n {
   String get authNewPasswordDone => 'اتغيرت كلمة السر.';
 
   @override
+  String get authResetLinkDead => 'لينك تغيير كلمة السر ده مابقاش شغال. اطلب لينك جديد وافتحه من نفس الموبايل.';
+
+  @override
   String get commonClose => 'إغلاق';
 
   @override
@@ -21110,6 +21113,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get authResetSent => 'تم إرسال الرابط بنجاح!';
+
+  @override
+  String get authResetLinkDead => 'رابط تغيير كلمة السر هذا ما عاد يشتغل. اطلب رابط جديد وافتحه من نفس الجوال.';
 
   @override
   String get authSignUpSubtitle => 'أدخل بياناتك للمتابعة';

@@ -87,6 +87,9 @@ class ZadL10nTr extends ZadL10n {
   String get authNewPasswordDone => 'Şifren değiştirildi.';
 
   @override
+  String get authResetLinkDead => 'Bu şifre sıfırlama bağlantısı artık çalışmıyor. Yeni bir tane iste ve bu telefonda aç.';
+
+  @override
   String get commonClose => 'Kapat';
 
   @override

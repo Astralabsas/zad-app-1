@@ -29,6 +29,7 @@
   "authNewPasswordBody": "Hesabın için yeni şifreyi yaz.",
   "authNewPasswordSave": "Kaydet",
   "authNewPasswordDone": "Şifren değiştirildi.",
+  "authResetLinkDead": "Bu şifre sıfırlama bağlantısı artık çalışmıyor. Yeni bir tane iste ve bu telefonda aç.",
   "commonClose": "Kapat",
   "commonSend": "Gönder",
   "authTermsDecline": "Reddet",

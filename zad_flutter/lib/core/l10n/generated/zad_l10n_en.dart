@@ -87,6 +87,9 @@ class ZadL10nEn extends ZadL10n {
   String get authNewPasswordDone => 'Your password was changed.';
 
   @override
+  String get authResetLinkDead => 'This password reset link no longer works. Ask for a new one and open it on this phone.';
+
+  @override
   String get commonClose => 'Close';
 
   @override

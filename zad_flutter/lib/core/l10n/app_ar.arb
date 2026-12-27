@@ -68,6 +68,7 @@
   "authNewPasswordBody": "اكتب كلمة السر الجديدة لحسابك.",
   "authNewPasswordSave": "احفظ",
   "authNewPasswordDone": "اتغيرت كلمة السر.",
+  "authResetLinkDead": "لينك تغيير كلمة السر ده مابقاش شغال. اطلب لينك جديد وافتحه من نفس الموبايل.",
   "commonClose": "إغلاق",
   "commonSend": "إرسال",
   "authTermsDecline": "رفض",

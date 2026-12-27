@@ -12,7 +12,8 @@ import 'package:zad/shared/auth/data/password_recovery.dart';
 import 'package:zad/shared/auth/domain/auth_failure.dart';
 
 /// Wraps [child] and, each time a reset link signs the app in, shows the
-/// new-password dialog over whatever is on screen.
+/// new-password dialog over whatever is on screen. A link that no longer works
+/// is said in words.
 ///
 /// Sits under the app's Navigator (it is the home route's widget, around the
 /// auth gate), so the dialog has a route to sit on whichever screen the gate
@@ -37,10 +38,21 @@ class _PasswordRecoveryListenerState
   @override
   void initState() {
     super.initState();
-    _sub = ref.read(passwordRecoveryProvider).recoveries.listen((_) {
-      if (_asking || !mounted) return;
-      unawaited(_ask());
-    });
+    _sub = ref
+        .read(passwordRecoveryProvider)
+        .recoveries
+        .listen(
+          (_) {
+            if (_asking || !mounted) return;
+            unawaited(_ask());
+          },
+          onError: (Object _) {
+            if (!mounted) return;
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              SnackBar(content: Text(context.l10n.authResetLinkDead)),
+            );
+          },
+        );
   }
 
   @override
