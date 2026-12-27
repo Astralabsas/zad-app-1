@@ -1015,7 +1015,7 @@ async function recordChatTurn(
 }
 
 /** F4: `userText` = كلام العميل من غير بلوكاتنا؛ `confirmWrites` = المصدر مش طلب صريح (إشعار، محوّلة، إعادة). */
-type TurnOrigin = { userText?: string; confirmWrites?: boolean; voiceMode?: boolean };
+type TurnOrigin = { userText?: string; confirmWrites?: boolean; voiceMode?: boolean; clientLanguage?: string };
 
 async function agentTurn(
   userId: string,
@@ -1038,6 +1038,7 @@ async function agentTurn(
       body: JSON.stringify(agentTurnPayload({
         userId, message, history, userText: origin.userText,
         confirmWrites: origin.confirmWrites, voiceMode: origin.voiceMode,
+        clientLanguage: origin.clientLanguage,
       })),
     });
     if (!res.ok) {
@@ -1207,6 +1208,36 @@ bot.api.config.use((prev, method, payload, signal) => {
 const chatDialectCache = new Map<number, { dialect: BotDialect; at: number }>();
 const chatTextHint = new Map<number, string>();
 const chatUiEnglish = new Set<number>();
+
+
+function detectClientLanguage(text: string | null | undefined): string | null {
+  const t = String(text ?? "").trim();
+  if (!t) return null;
+  const latin = (t.match(/[A-Za-z]/g) ?? []).length;
+  const arabic = (t.match(/[\u0600-\u06FF]/g) ?? []).length;
+  const turkish = /[çğıöşüİıĞŞÇÖÜ]/.test(t) || /\b(merhaba|teşekkür|lutfen|lütfen|bugün|yarın|tl|fatura)\b/i.test(t);
+  if (turkish) return "TR";
+  if (latin >= 8 && latin >= arabic * 2) return "EN";
+  return null;
+}
+
+async function chatClientLanguage(sb: SupabaseClient, userId: string, chatId: number, text?: string | null): Promise<string> {
+  const byText = detectClientLanguage(text);
+  if (byText) return byText;
+  const hinted = detectClientLanguage(chatTextHint.get(chatId) ?? null);
+  if (hinted) return hinted;
+  if (chatUiEnglish.has(chatId)) return "EN";
+  try {
+    const [userRow, profileRow] = await Promise.all([
+      sb.from("zad_users").select("country,currency").eq("id", userId).maybeSingle().then((r) => r.data as { country?: string; currency?: string } | null),
+      sb.from("zad_customer_profile").select("dialect").eq("id", userId).maybeSingle().then((r) => r.data as { dialect?: string | null } | null).catch(() => null),
+    ]);
+    const code = botDialectFor(resolveDialect({ preferred: profileRow?.dialect, country: userRow?.country, currency: userRow?.currency }));
+    return code === "EN" ? "EN" : "AR";
+  } catch {
+    return chatUiEnglish.has(chatId) ? "EN" : "AR";
+  }
+}
 
 async function chatDialect(chatId: number): Promise<BotDialect> {
   const hit = chatDialectCache.get(chatId);
@@ -1592,6 +1623,7 @@ async function agentTurnReply(
   confirmWrites = false,
   voiceMode = false,
 ): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[]; undo?: InlineKeyboardButton[][] }> {
+  const clientLanguage = await chatClientLanguage(sb, userId, chatId, text);
   // ── ربط الإجابة بالسؤال ──────────────────────────────────────────────────
   // زاد بيبعت أسئلة على تليجرام ("راتبك بيجي يوم ١٦ من كل شهر — أظبط الشهر عندك على
   // كده؟") والرد بييجي كرسالة عادية مالهاش أي علاقة بالسؤال. حصل فعلاً: السؤال كان عن
@@ -1658,7 +1690,7 @@ async function agentTurnReply(
   // السياق بيتقرا **قبل** ما رسالة اللفة دي تتسجل، عشان الرسالة الحالية تتبعت
   // مرة واحدة (في `message`) مش مرتين.
   const history = await loadChatHistory(sb, userId);
-  const { result, errorReason } = await agentTurn(userId, outgoing, history, { userText: text, confirmWrites, voiceMode });
+  const { result, errorReason } = await agentTurn(userId, outgoing, history, { userText: text, confirmWrites, voiceMode, clientLanguage });
   // ملخصات الأدوات بتتعرض وبتتحفظ (telegram_pending_tools) بعد باب العمولة.
   const turn = result && commerceTurn(result);
   // بتتسجل حتى لو اللفة فشلت: العميل قالها فعلاً، والرسالة الجاية محتاجة تشوفها.

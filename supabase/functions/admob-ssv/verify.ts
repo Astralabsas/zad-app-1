@@ -27,15 +27,20 @@ export function signedContent(rawQuery: string): string | null {
  * (ديسمبر ٢٠٢٦، اتقاس على callback حقيقي). بنجرّب الخام الأول، وبعده المفكوك.
  */
 export function signedContentCandidates(rawQuery: string): string[] {
-  const raw = signedContent(rawQuery);
-  if (raw === null) return [];
-  let decoded: string | null = null;
+  const beforeSig = rawQuery.includes("&signature=")
+    ? rawQuery.slice(0, rawQuery.indexOf("&signature="))
+    : rawQuery.replace(/([&?])signature=[^&]*/i, "");
+  const out = new Set<string>();
+  out.add(beforeSig);
+  try { out.add(decodeURIComponent(beforeSig)); } catch (_) {}
+  out.add(beforeSig.replace(/%3A/gi, ":"));
   try {
-    decoded = decodeURIComponent(raw);
-  } catch {
-    decoded = null;
-  }
-  return decoded && decoded !== raw ? [raw, decoded] : [raw];
+    const paramsDecoded = [...new URLSearchParams(beforeSig).entries()]
+      .map(([k, v]) => `${k}=${v}`)
+      .join("&");
+    out.add(paramsDecoded);
+  } catch (_) {}
+  return [...out];
 }
 
 /** base64url → bytes. توقيع AdMob بيوصل base64url مش base64 عادي. */

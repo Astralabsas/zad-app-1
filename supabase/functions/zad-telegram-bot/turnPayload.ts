@@ -14,6 +14,8 @@ export interface TurnPayloadInput {
   confirmWrites?: boolean;
   /** The reply will be spoken. */
   voiceMode?: boolean;
+  /** Resolved client language/dialect hint (e.g. EN, AR-EG). */
+  clientLanguage?: string;
 }
 
 export function agentTurnPayload(i: TurnPayloadInput): Record<string, unknown> {
@@ -21,5 +23,6 @@ export function agentTurnPayload(i: TurnPayloadInput): Record<string, unknown> {
     action: "agent_turn", user_id: i.userId, message: i.message, source: "telegram", history: i.history,
     user_text: i.userText, confirm_writes: i.confirmWrites === true,
     ...(i.voiceMode === true ? { voice_mode: true } : {}),
+    ...(i.clientLanguage ? { client_language: i.clientLanguage } : {}),
   };
 }

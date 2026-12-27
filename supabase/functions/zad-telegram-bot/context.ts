@@ -477,13 +477,28 @@ export async function deriveWebhookSecret(botToken: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
 }
 
+/** يشيل فورمات ماركداون خام قبل الإرسال لتليجرام (الرد plain text). */
+export function stripTelegramMarkdown(text: string): string {
+  return String(text ?? "")
+    .replace(/```[\s\S]*?```/g, (m) => m.replace(/```[a-zA-Z0-9_-]*\n?/g, "").replace(/```/g, ""))
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")
+    .replace(/__([^_\n]+)__/g, "$1")
+    .replace(/~~([^~\n]+)~~/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^[*-]\s+/gm, "");
+}
+
 /** بدون إيموجي في أي رد أو زرار على تليجرام (قرار المالك). بيشيل الرموز التصويرية وعلامات التشكيل بتاعتها، ويلم المسافات. */
 export function stripEmoji(text: string): string {
   const t = String(text ?? "");
-  if (!/\p{Extended_Pictographic}/u.test(t)) return t;
-  return t
+  const noEmoji = !/\p{Extended_Pictographic}/u.test(t) ? t : t
     .replace(/(?![©®™])\p{Extended_Pictographic}[\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]*/gu, "")
     .replace(/[\u{FE0F}\u{200D}]/gu, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+$/gm, "")
+    .trim();
+  return stripTelegramMarkdown(noEmoji)
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]+$/gm, "")
     .trim();
