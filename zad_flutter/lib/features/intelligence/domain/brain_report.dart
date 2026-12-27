@@ -4,7 +4,8 @@
 ///
 /// The numbers follow Kotlin's rules to the letter: spending and income are
 /// `txn_kind`-based (an ATM withdrawal is not spending), the server's budget
-/// cycle (the calendar month without one), the health score counts money only (inventory was
+/// cycle (the calendar month without one), the health score counts money only
+/// (inventory was
 /// taken out of it on 2026-09-07), and fixed obligations (rent, instalments,
 /// bills) never count as "discretionary". The Arabic wording is Kotlin's, in
 /// the ARB files.
