@@ -112,7 +112,7 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
 
   const match = matchAnswer(said, open, quoted);
   if (match && (match.sure || answersIt(match, await port.lastSaid(), nowMs))) {
-    const passed = await passAnswerOn(match.row, userId, match.words, port.asks, nowMs);
+    const passed = await passAnswerOn(match.row, userId, match.words, port.asks, nowMs, { told: match.told, names: (await atHome()).names });
     if (typeof passed === "string") return null;
     const asker = match.row.payload.from_alias ?? "اللي سأل";
     return {
@@ -123,7 +123,7 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
 
   if (!match && answered.length && mayChangeAnswer(said)) {
     const change = changedAnswer(said, answered, (await port.lastSaid())?.text ?? last);
-    const passed = change && await changeAnswer(change.row, change.words, port.asks);
+    const passed = change && await changeAnswer(change.row, change.words, port.asks, { told: change.told, names: (await atHome()).names });
     if (passed) {
       const asker = change.row.payload.from_alias ?? "اللي سأل";
       return {

@@ -1,4 +1,4 @@
-import { assertEquals, assertMatch } from "jsr:@std/assert@1";
+import { assertEquals } from "jsr:@std/assert@1";
 import type { Home } from "./familyDayNeeds.ts";
 import { fairnessReason, loadWeeklyLoad, sortByFairness } from "./familyDayFairness.ts";
 
@@ -61,22 +61,16 @@ Deno.test("loadWeeklyLoad counts only confirmed errands and chores from the last
   assertEquals(load.get(KID) ?? 0, 0);
 });
 
-Deno.test("sortByFairness and fairnessReason break ties stably and explain why", () => {
+Deno.test("fewer done this week goes first, ties keep their order", () => {
   const adults = [{ userId: DAD, alias: "بابا" }, { userId: MOM, alias: "ماما" }];
   assertEquals(sortByFairness(adults, new Map()).map((a) => a.userId), [DAD, MOM]);
+  assertEquals(sortByFairness(adults, new Map([[DAD, 2], [MOM, 2]])).map((a) => a.userId), [DAD, MOM]);
+  assertEquals(sortByFairness(adults, new Map([[DAD, 3], [MOM, 0]])).map((a) => a.userId), [MOM, DAD]);
+});
 
-  const load = new Map([[DAD, 3], [MOM, 0]]);
-  assertEquals(sortByFairness(adults, load).map((a) => a.userId), [MOM, DAD]);
-  assertMatch(
-    fairnessReason({ userId: MOM, alias: "ماما" }, [{ userId: DAD, alias: "بابا" }], DAD, load) ?? "",
-    /مشاوير ماما الأسبوع ده: 0، وإنت: 3 مشاوير/,
-  );
-
-  const load2 = new Map([[DAD, 3], [MOM, 1]]);
-  assertMatch(
-    fairnessReason({ userId: MOM, alias: "ماما" }, [{ userId: DAD, alias: "بابا" }], DAD, load2) ?? "",
-    /مشاوير ماما الأسبوع ده: مشوار واحد، أقل من إنت \(3 مشاوير\)/,
-  );
-
-  assertEquals(fairnessReason({ userId: DAD, alias: "بابا" }, [{ userId: MOM, alias: "ماما" }], DAD, new Map()), null);
+Deno.test("the reason keeps no score: no number, no zero", () => {
+  const dad = { userId: DAD, alias: "بابا" }, mom = { userId: MOM, alias: "ماما" };
+  assertEquals(fairnessReason(mom, dad, DAD), "كان عليك مشاوير أكتر الأسبوع ده، فالمشوار ده على ماما");
+  assertEquals(fairnessReason(dad, mom, DAD), "كان على ماما مشاوير أكتر الأسبوع ده، فالمشوار ده عليك");
+  assertEquals(fairnessReason(dad, mom, KID), "كان على ماما مشاوير أكتر الأسبوع ده، فالمشوار ده على بابا");
 });

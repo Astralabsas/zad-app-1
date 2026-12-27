@@ -7,6 +7,7 @@ import type { Home } from "./familyDayNeeds.ts";
 import { isVirtual } from "./familyDayPeople.ts";
 
 export type WeeklyLoad = ReadonlyMap<string, number>;
+export const NO_LOAD: WeeklyLoad = new Map();
 
 const WEEK_MS = 7 * 86_400_000;
 
@@ -64,35 +65,12 @@ export function sortByFairness<T extends { userId: string }>(adults: readonly T[
   return adults.toSorted((a, b) => (load.get(a.userId) ?? 0) - (load.get(b.userId) ?? 0));
 }
 
-const errandCountText = (n: number): string =>
-  n === 1 ? "مشوار واحد" : n === 2 ? "مشوارين" : n <= 10 ? `${n} مشاوير` : `${n} مشوار`;
-
-const whoLabel = (p: { userId: string; alias: string | null }, me: string): string =>
-  p.userId === me ? "إنت" : p.alias ?? "الفرد ده";
-
-/**
- * Plain Arabic explanation when `picked` has strictly fewer confirmed errands/chores this week
- * than another free adult in `others`. Returns `null` when everyone is tied (no history).
- */
+/** Why [picked] and not [carried]. No number and no zero: an errand between two others stays theirs, and nobody is kept score of. */
 export function fairnessReason(
   picked: { userId: string; alias: string | null },
-  others: readonly { userId: string; alias: string | null }[],
+  carried: { userId: string; alias: string | null },
   me: string,
-  load: WeeklyLoad,
-): string | null {
-  const mine = load.get(picked.userId) ?? 0;
-  let heaviest: { p: { userId: string; alias: string | null }; count: number } | null = null;
-  for (const o of others) {
-    if (o.userId === picked.userId) continue;
-    const c = load.get(o.userId) ?? 0;
-    if (c > mine && (!heaviest || c > heaviest.count)) heaviest = { p: o, count: c };
-  }
-  if (!heaviest) return null;
-
-  const pickedName = whoLabel(picked, me);
-  const otherName = whoLabel(heaviest.p, me);
-  if (mine === 0) {
-    return `مشاوير ${pickedName} الأسبوع ده: 0، و${otherName}: ${errandCountText(heaviest.count)}`;
-  }
-  return `مشاوير ${pickedName} الأسبوع ده: ${errandCountText(mine)}، أقل من ${otherName} (${errandCountText(heaviest.count)})`;
+): string {
+  const on = (p: { userId: string; alias: string | null }) => p.userId === me ? "عليك" : `على ${p.alias ?? "حد تاني"}`;
+  return `كان ${on(carried)} مشاوير أكتر الأسبوع ده، فالمشوار ده ${on(picked)}`;
 }

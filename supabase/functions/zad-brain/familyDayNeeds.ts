@@ -17,7 +17,7 @@ import { loadPaidRows, paidBefore } from "./ownPurchasePrice.ts";
 import { samePantryItem } from "./pantryMatch.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { isVirtual } from "./familyDayPeople.ts";
-import { fairnessReason, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
+import { fairnessReason, NO_LOAD, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
 import { isRepairVisit, openNotes, thingIn } from "./homeMatter.ts";
 
 export type Home = { sender: MeshMember; members: MeshMember[] };
@@ -248,7 +248,7 @@ export interface Errand {
   startMin: number;
   /** Another adult who could go, for the other option. */
   other: { who: Person; startMin: number } | null;
-  /** Plain Arabic reason when weekly confirmed fairness broke a tie. */
+  /** Why this one, when the week behind them decided it. */
   fairReason?: string | null;
 }
 
@@ -261,7 +261,7 @@ export function planErrand(i: {
 }): Errand | null {
   const needs = i.needs.filter((n) => !n.inCharge);
   if (!needs.length) return null;
-  const load: WeeklyLoad = i.load ?? new Map();
+  const load = i.load ?? NO_LOAD;
   // Nobody can be asked without a name.
   const all = people(i.home, i.me), adults = all.filter((p) => !p.minor && !i.refused.has(p.userId) && (p.alias || p.userId === i.me));
   const kids = new Set(all.filter((p) => p.minor).map((p) => p.userId));
@@ -281,27 +281,24 @@ export function planErrand(i: {
       return who && !elsewhere ? [{ who, after: t, startMin: t.endMin }] : [];
     });
   const busy = busySlots(adults.map((p) => p.userId), kept, awake(i.times));
-  const trip = (from: readonly Person[]) => {
-    const fair = sortByFairness(from, load);
+  const trip = (from: readonly Person[], week: WeeklyLoad) => {
+    const fair = sortByFairness(from, week);
     for (let m = Math.max(OPEN, Math.ceil(i.nowMin / 60) * 60); m + ERRAND_MIN <= CLOSE; m += 60) {
       const free = freeAdult({ startMin: m, endMin: m + ERRAND_MIN }, "", fair, busy);
       if (free) return { who: fair.find((p) => p.userId === free.userId)!, after: null, startMin: m };
     }
     return null;
   };
-  const pick = (from: readonly Person[]) => {
-    const outMatches = sortByFairness(out.filter((o) => from.includes(o.who)).map((o) => ({ ...o, userId: o.who.userId })), load);
-    return outMatches[0] ? { who: outMatches[0].who, after: outMatches[0].after, startMin: outMatches[0].startMin } : trip(from);
-  };
+  // A medicine goes with the first outing; anything else may wait for whoever carried less this week.
+  const pick = (from: readonly Person[], week: WeeklyLoad) =>
+    sortByFairness(out.filter((o) => from.includes(o.who)).map((o) => ({ ...o, userId: o.who.userId })), needs.some((n) => n.kind === "medicine") ? NO_LOAD : week)
+      .map(({ who, after, startMin }) => ({ who, after, startMin })).at(0) ?? trip(from, week);
   const nonElders = adults.filter((p) => !p.elder);
-  const best = pick(nonElders) ?? pick(adults);
-  const freeAtBest = best
-    ? (best.who.elder ? adults : nonElders).filter((p) =>
-      p.userId !== best.who.userId && !(busy[p.userId] ?? []).some((s) => s.startMin < best.startMin + ERRAND_MIN && best.startMin < s.endMin)
-    )
-    : [];
-  const fairReason = best ? fairnessReason(best.who, freeAtBest, i.me, load) : null;
-  return { needs, who: null, after: null, startMin: 0, ...best, other: trip(nonElders.filter((p) => p !== best?.who)), fairReason };
+  const choose = (week: WeeklyLoad) => pick(nonElders, week) ?? pick(adults, week);
+  const best = choose(load), anyWeek = choose(NO_LOAD);
+  // Said only when the week really changed who goes.
+  const fairReason = best && anyWeek && best.who !== anyWeek.who ? fairnessReason(best.who, anyWeek.who, i.me) : null;
+  return { needs, who: null, after: null, startMin: 0, ...best, other: trip(nonElders.filter((p) => p !== best?.who), load), fairReason };
 }
 
 /** The errand as the one who goes may read it: a medicine closed to them is only «حاجة للبيت». */

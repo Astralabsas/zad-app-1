@@ -15,7 +15,7 @@ import { parsePermissionReply } from "../_shared/permissionReply.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import type { RelayPort } from "./execFamilyRelay.ts";
-import { answerNews, changedNews, plain, sameMatter, shareable } from "./familyQuestion.ts";
+import { answerNews, changedNews, ordersIt, plain, sameMatter, shareable } from "./familyQuestion.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
 
 const DOMAINS: readonly Domain[] = ["tasks", "goals", "spending", "budget_total", "medicines", "inventory", "memory", "schedule"];
@@ -66,14 +66,17 @@ export function freeAskTracker(port: Pick<AgentAskPort, "scope" | "insert">, now
   };
 }
 
+/** [told] = they ordered their words said; [names] = who is at home, so «خلي مريم تستناه» goes on. */
+export interface Allowed { told?: boolean; names?: readonly string[] }
+
 /**
  * The relative's own words go to the one who asked, and to nobody else. One answer settles the same matter asked twice.
  * «closed» = someone settled it first; «unclear» = a private answer with no yes or no in it, so nothing can be passed on.
  */
 export async function passAnswerOn(
-  row: AskRow, userId: string, words: string, port: Pick<AgentAskPort, "settle" | "notify" | "freeRows">, nowMs = Date.now(),
+  row: AskRow, userId: string, words: string, port: Pick<AgentAskPort, "settle" | "notify" | "freeRows">, nowMs = Date.now(), may: Allowed = {},
 ): Promise<{ passed: string; kept: boolean } | "closed" | "unclear"> {
-  const { text, kept } = shareable(words);
+  const { text, kept } = shareable(words, { ...may, question: row.payload.question });
   if (!text) return "unclear";
   if (!await port.settle(row.id, "delivered", "done", { ...row.payload, answer: text })) return "closed";
   const question = row.payload.question ?? "";
@@ -88,9 +91,9 @@ export async function passAnswerOn(
 
 /** They said yes and now cannot, or the other way: the row holds what is true now, and the asker hears it. */
 export async function changeAnswer(
-  row: AskRow, words: string, port: Pick<AgentAskPort, "settle" | "notify">,
+  row: AskRow, words: string, port: Pick<AgentAskPort, "settle" | "notify">, may: Allowed = {},
 ): Promise<{ passed: string; kept: boolean } | null> {
-  const { text, kept } = shareable(words);
+  const { text, kept } = shareable(words, { ...may, question: row.payload.question });
   if (!text || !await port.settle(row.id, "done", "done", { ...row.payload, answer: text })) return null;
   const news = changedNews(row, text);
   await port.notify(row.from_user_id, news.title, news.body, news.typed);
@@ -166,7 +169,9 @@ export async function execAnswerMemberAgent(userId: string, input: any, port: Ag
     if (said !== undefined && !` ${plain(said)} `.includes(` ${plain(reply)} `)) {
       return "unclear: حط في reply كلام العميل نفسه بالحرف، الجزء اللي بيرد على السؤال بس.";
     }
-    const r = await passAnswerOn(row, userId, reply, port, nowMs);
+    const r = await passAnswerOn(row, userId, reply, port, nowMs, {
+      told: said !== undefined && ordersIt(said, row), names: (await port.household(userId))?.members.map((m) => m.alias ?? ""),
+    });
     if (r === "closed") return "السؤال ده اتقفل قبل كده.";
     if (r === "unclear") return "unclear: الكلام فيه حاجة خاصة ومفيهوش آه ولا لأ. اسأل العميل: أقول آه ولا لأ؟ والسبب مش هيتقال.";
     return `done: وصّلت رد العميل لـ${row.payload.from_alias ?? "اللي سأل"}: «${r.passed}».${r.kept ? " السبب الخاص ماتقالش، وقول للعميل كده." : ""}`;
