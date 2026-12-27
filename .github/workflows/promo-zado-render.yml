@@ -38,7 +38,7 @@ jobs:
           PY
       - name: contact sheet (one frame per shot)
         run: |
-          for t in 1.2 3 6 10 14 18 22.5 26 29; do ffmpeg -v error -ss $t -i zado-trend.mp4 -frames:v 1 -vf scale=270:-1 f_$t.png; done
+          i=0; for t in 1.2 3 6 10 14 18 22.5 26 29; do i=$((i+1)); ffmpeg -v error -ss $t -i zado-trend.mp4 -frames:v 1 -vf scale=270:-1 f_$i.png; done
           ffmpeg -v error -pattern_type glob -i 'f_*.png' -vf tile=9x1 sheet.png
       - uses: actions/upload-artifact@v4
         with:
