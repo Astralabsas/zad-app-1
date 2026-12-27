@@ -11,6 +11,7 @@ alter table public.zad_pharmacy_items add column if not exists person_id uuid;
 alter table public.zad_transactions add column if not exists person_id uuid;
 -- Who "mum" is (familyMembers.ts): every column it reads, or the relative silently does not resolve.
 alter table public.family_members add column if not exists is_home boolean not null default true;
+alter table public.family_members add column if not exists child_mode boolean not null default false;
 alter table public.zad_household_members add column if not exists relation text,
   add column if not exists family_member_id uuid, add column if not exists person_id uuid;
 create table if not exists public.zad_persons (id uuid primary key default gen_random_uuid(), household_id uuid,

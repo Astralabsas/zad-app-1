@@ -199,7 +199,7 @@ async function newHousehold() {
   await db("POST", "family_members", [
     { family_id: family, user_id: SON, role: "member", alias: "أنا" },
     { family_id: family, user_id: MUM, role: "admin", alias: "ماما" },
-    { family_id: family, user_id: GIRL, role: "child", alias: "البنت" },
+    { family_id: family, user_id: GIRL, role: "child", child_mode: true, alias: "البنت" },
     { family_id: family, user_id: UNCLE, role: "member", alias: "خالو" },
   ]);
   await db("POST", "zad_family_shares", { family_id: family, owner_id: MUM, viewer_id: SON, scope: "medicines", status: "granted" });
