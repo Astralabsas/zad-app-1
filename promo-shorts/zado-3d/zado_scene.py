@@ -76,12 +76,12 @@ def look(obj, target):
     c.track_axis, c.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
 
 
-# ---------------------------------------------------------------- Zado
-Z0, SX, SY, SZ = 1.55, 1.0, 0.92, 1.1   # egg centre and radii; the front faces -Y
+# ---------------------------------------------------------------- Mini Zado (chibi vinyl toy)
+Z0, SX, SY, SZ = 1.12, 1.12, 1.0, 1.0   # egg centre and radii; the head IS the body; front faces -Y
 
 
-def taper(z):            # egg: narrower toward the top (z in -1..1, local)
-    return 1 - 0.16 * max(z, 0)
+def taper(z):            # egg: a little narrower toward the top (z in -1..1, local)
+    return 1 - 0.12 * max(z, 0)
 
 
 def surf_y(x, z):        # world-space front surface y at world (x, z)
@@ -91,36 +91,36 @@ def surf_y(x, z):        # world-space front surface y at world (x, z)
     return -SY * t * math.sqrt(max(r, 0.0))
 
 
-def egg(name, grow, keep=None):
-    o = sphere((0, 0, Z0), (1, 1, 1), seg=96)
+def egg(name, grow=1.0):
+    o = sphere((0, 0, Z0), (1, 1, 1), seg=128)
     o.name = name
-    me = o.data
-    for v in me.vertices:
+    for v in o.data.vertices:
         x, y, z = v.co
         t = taper(z)
         v.co = Vector((x * SX * t * grow, y * SY * t * grow, z * SZ * grow))
-    if keep:
-        import bmesh
-        bm = bmesh.new()
-        bm.from_mesh(me)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep(v.co.x, v.co.y, v.co.z / SZ)], context="VERTS")
-        bm.to_mesh(me)
-        bm.free()
-        o.modifiers.new("solid", "SOLIDIFY").thickness = 0.03
     return o
 
 
-MINT = mat("mint", "#7AE3B6", rough=0.42, sss=0.25, coat=0.3)
-SUIT = mat("suit", "#15171a", rough=0.62)
-SHIRT = mat("shirt", "#F4F2EC", rough=0.55)
-GLOSS = mat("gloss", "#050505", rough=0.12, coat=1.0)
-LENS = mat("lens", "#0b0d0e", rough=0.03, metal=0.6, coat=1.0)
-LEAF = mat("leaf", "#6CC04A", rough=0.45, sss=0.2)
-BLUSH = mat("blush", "#F29A9A", rough=0.6)
-INK = mat("ink", "#1d3b2f", rough=0.5)
+def shape(o, fn):        # bake scale into the mesh, then reshape vertices
+    for v in o.data.vertices:
+        v.co = Vector(fn(Vector((v.co.x * o.scale.x, v.co.y * o.scale.y, v.co.z * o.scale.z))))
+    o.scale = (1, 1, 1)
+    return o
+
+
+MINT = mat("mint", "#7AE3B6", rough=0.28, sss=0.15, coat=0.7)
+SUIT = mat("suit", "#141518", rough=0.55)
+SHIRT = mat("shirt", "#F6F4EE", rough=0.5)
+GLOSS = mat("gloss", "#050505", rough=0.08, coat=1.0)
+LENS = mat("lens", "#06080a", rough=0.02, metal=0.3, coat=1.0)
+GOLD = mat("gold", "#E2B04A", rough=0.18, metal=1.0)
+LEAF = mat("leaf", "#62C44A", rough=0.3, sss=0.25, coat=0.5)
+BLUSH = mat("blush", "#F59CA0", rough=0.5)
+INK = mat("ink", "#1d3b2f", rough=0.4)
+
 
 def outfit():
-    """One smooth body; suit, shirt and skin are painted by masks on object coords (no jagged cut edges)."""
+    """One smooth egg; suit (pinstripes + lapels), shirt and skin painted by masks on object coords."""
     m = bpy.data.materials.new("outfit")
     m.use_nodes = True
     nt = m.node_tree
@@ -128,11 +128,13 @@ def outfit():
     N.clear()
     out = N.new("ShaderNodeOutputMaterial")
 
-    def bsdf(src):
+    def bsdf(src, color=None):
         n = N.new("ShaderNodeBsdfPrincipled")
         sb = src.node_tree.nodes["Principled BSDF"]
         for k in ("Base Color", "Roughness", "Metallic", "Subsurface Weight", "Subsurface Radius", "Subsurface Scale", "Coat Weight"):
             n.inputs[k].default_value = sb.inputs[k].default_value
+        if color is not None:
+            L.new(color, n.inputs["Base Color"])
         return n
 
     def op(kind, a, b=None, clamp=False):
@@ -152,10 +154,27 @@ def outfit():
     L.new(tc.outputs["Object"], xyz.inputs[0])
     x, y, z = xyz.outputs
     zn = op("DIVIDE", z, SZ)
-    # V opening: front (y<0) and |x| < 0.44*(zn+0.66)
-    vee = op("MULTIPLY", op("LESS_THAN", op("ABSOLUTE", x), op("MULTIPLY", op("ADD", zn, 0.7), 0.5)), op("LESS_THAN", y, 0.0))
-    jacket = op("MULTIPLY", op("LESS_THAN", zn, -0.16), op("SUBTRACT", 1.0, vee), clamp=True)
-    shirt = op("LESS_THAN", zn, -0.09)
+    ax = op("ABSOLUTE", x)
+    edge = op("MULTIPLY", op("ADD", zn, 0.78), 0.55)           # V edge: |x| = edge
+    front = op("LESS_THAN", y, 0.0)
+    vee = op("MULTIPLY", op("LESS_THAN", ax, edge), front)
+    jacket = op("MULTIPLY", op("LESS_THAN", zn, -0.1), op("SUBTRACT", 1.0, vee), clamp=True)
+    shirt = op("MULTIPLY", op("MULTIPLY", op("LESS_THAN", zn, -0.02), op("LESS_THAN", ax, op("ADD", edge, 0.1))), front)   # collar only in the V
+    lapel = op("MULTIPLY", op("MULTIPLY", op("LESS_THAN", ax, op("ADD", edge, 0.16)), front), op("GREATER_THAN", zn, -0.62))
+    # pinstripes: thin light lines every ~0.09 along x
+    stripe = op("GREATER_THAN", op("SINE", op("MULTIPLY", x, 70.0)), 0.93)
+    rgb = N.new("ShaderNodeMix")
+    rgb.data_type = "RGBA"
+    L.new(stripe, rgb.inputs["Factor"])
+    rgb.inputs["A"].default_value = (*lin("#141518"), 1)
+    rgb.inputs["B"].default_value = (*lin("#3a3d44"), 1)
+    lap = N.new("ShaderNodeMix")
+    lap.data_type = "RGBA"
+    L.new(lapel, lap.inputs["Factor"])
+    L.new(rgb.outputs["Result"], lap.inputs["A"])
+    lap.inputs["B"].default_value = (*lin("#0b0b0d"), 1)
+    suit = bsdf(SUIT, lap.outputs["Result"])
+    L.new(op("ADD", op("MULTIPLY", lapel, 0.6), 0.0), suit.inputs["Coat Weight"])   # satin lapels
     mix1 = N.new("ShaderNodeMixShader")
     L.new(shirt, mix1.inputs[0])
     L.new(bsdf(MINT).outputs[0], mix1.inputs[1])
@@ -163,65 +182,100 @@ def outfit():
     mix2 = N.new("ShaderNodeMixShader")
     L.new(jacket, mix2.inputs[0])
     L.new(mix1.outputs[0], mix2.inputs[1])
-    L.new(bsdf(SUIT).outputs[0], mix2.inputs[2])
+    L.new(suit.outputs[0], mix2.inputs[2])
     L.new(mix2.outputs[0], out.inputs[0])
     return m
 
 
 parts = []
-body = put(egg("body", 1.0), outfit(), sub=1)
+body = put(egg("body"), outfit(), sub=1)
 parts.append(body)
 
-# tie: lies on the shirt inside the V
-TZ = Z0 - 0.48
-tie = cube((0, surf_y(0, TZ) - 0.04, TZ), (0.08, 0.025, 0.27), bevel=0.03, rot=(math.radians(18), 0, 0))
-put(tie, GLOSS, smooth=False)
-knot = sphere((0, surf_y(0, Z0 - 0.17) - 0.035, Z0 - 0.17), (0.075, 0.045, 0.06), seg=24)
-parts += [tie, put(knot, GLOSS)]
 
-# sunglasses, wrapped onto the face (outer edges swing back)
-GZ = Z0 + 0.5
-for sx in (-1, 1):
-    x = sx * 0.36
-    rot = (0, 0, sx * math.radians(18))
-    parts.append(put(cube((x, surf_y(x, GZ) - 0.08, GZ), (0.3, 0.03, 0.18), bevel=0.1, rot=rot), LENS, smooth=False))
-    parts.append(put(cube((x, surf_y(x, GZ) - 0.055, GZ), (0.335, 0.035, 0.215), bevel=0.11, rot=rot), GLOSS, smooth=False))
-parts.append(put(cube((0, surf_y(0, GZ) - 0.07, GZ + 0.07), (0.07, 0.025, 0.02), bevel=0.01), GLOSS, smooth=False))
+def on_front(x, z, lift):
+    return (x, surf_y(x, z) - lift, z)
 
-# blush + smile
-for sx in (-1, 1):
-    b = sphere((sx * 0.55, surf_y(sx * 0.55, Z0 + 0.12) + 0.03, Z0 + 0.12), (0.13, 0.05, 0.08), seg=24)
-    b.rotation_euler.z = -sx * math.radians(30)
-    parts.append(put(b, BLUSH))
-cu = bpy.data.curves.new("smile", "CURVE")
-cu.dimensions, cu.bevel_depth = "3D", 0.018
+
+# tie (short) + knot, buttons, pocket square, gold chain
+TZ = Z0 - 0.42
+tie = cube(on_front(0, TZ, 0.03), (0.07, 0.025, 0.22), bevel=0.03, rot=(math.radians(30), 0, 0))
+shape(tie, lambda v: (v.x * (1 + 0.6 * max(0, -v.z) / 0.2), v.y, v.z))   # widens toward the tip
+parts += [put(tie, GLOSS, smooth=False), put(sphere(on_front(0, Z0 - 0.16, 0.03), (0.07, 0.04, 0.055), seg=24), GLOSS)]
+for bz in (Z0 - 0.66, Z0 - 0.8):
+    parts.append(put(sphere(on_front(0, bz, 0.005), (0.04, 0.02, 0.04), seg=24), GLOSS))
+ps = cube(on_front(0.5, Z0 - 0.3, 0.02), (0.09, 0.02, 0.035), bevel=0.01, rot=(math.radians(20), 0, math.radians(-25)))
+parts.append(put(ps, SHIRT, smooth=False))
+cu = bpy.data.curves.new("chain", "CURVE")
+cu.dimensions, cu.bevel_depth = "3D", 0.012
 sp = cu.splines.new("BEZIER")
 sp.bezier_points.add(2)
-for p, (x, z) in zip(sp.bezier_points, [(-0.14, Z0 + 0.1), (0, Z0 + 0.04), (0.14, Z0 + 0.1)]):
-    p.co = (x, surf_y(x, z) - 0.01, z)
+for p, (x, z) in zip(sp.bezier_points, [(0.12, Z0 - 0.6), (0.38, Z0 - 0.74), (0.62, Z0 - 0.58)]):
+    p.co = on_front(x, z, 0.02)
+    p.handle_left_type = p.handle_right_type = "AUTO"
+chain = bpy.data.objects.new("chain", cu)
+sc.collection.objects.link(chain)
+parts.append(put(chain, GOLD, smooth=False))
+
+# oversized wayfarer shades: wider at the top, wrapped on the face
+GZ = Z0 + 0.3
+for sx in (-1, 1):
+    x = sx * 0.43
+    rot = (math.radians(-6), 0, sx * math.radians(20))
+    way = lambda v: (v.x * (1 - 0.12 * max(0, -v.z) / 0.25) - sx * 0.03 * max(0, -v.z) / 0.25, v.y, v.z)
+    rim = cube(on_front(x, GZ, 0.06), (0.4, 0.04, 0.26), bevel=0.12, rot=rot)
+    parts.append(put(shape(rim, way), GLOSS, smooth=False))
+    lens = cube(on_front(x, GZ, 0.085), (0.35, 0.03, 0.21), bevel=0.1, rot=rot)
+    parts.append(put(shape(lens, way), LENS, smooth=False))
+    stud = sphere(on_front(sx * 0.74, GZ + 0.15, 0.05), (0.025, 0.02, 0.025), seg=16)
+    parts.append(put(stud, GOLD))
+parts.append(put(cube(on_front(0, GZ + 0.1, 0.09), (0.08, 0.03, 0.03), bevel=0.015), GLOSS, smooth=False))
+
+# brows peeking over the shades, blush, smile
+for sx in (-1, 1):
+    cu = bpy.data.curves.new("brow", "CURVE")
+    cu.dimensions, cu.bevel_depth = "3D", 0.03
+    sp = cu.splines.new("BEZIER")
+    sp.bezier_points.add(1)
+    for p, (x, z) in zip(sp.bezier_points, [(sx * 0.22, GZ + 0.45), (sx * 0.5, GZ + 0.5)]):
+        p.co = on_front(x, z, 0.0)
+        p.handle_left_type = p.handle_right_type = "AUTO"
+    brow = bpy.data.objects.new("brow", cu)
+    sc.collection.objects.link(brow)
+    parts.append(put(brow, INK, smooth=False))
+    b = sphere(on_front(sx * 0.66, Z0 + 0.02, -0.02), (0.15, 0.05, 0.09), seg=24)
+    b.rotation_euler.z = -sx * math.radians(32)
+    parts.append(put(b, BLUSH))
+cu = bpy.data.curves.new("smile", "CURVE")
+cu.dimensions, cu.bevel_depth = "3D", 0.02
+sp = cu.splines.new("BEZIER")
+sp.bezier_points.add(2)
+for p, (x, z) in zip(sp.bezier_points, [(-0.13, Z0 - 0.0), (0, Z0 - 0.06), (0.13, Z0 - 0.0)]):
+    p.co = on_front(x, z, 0.008)
     p.handle_left_type = p.handle_right_type = "AUTO"
 smile = bpy.data.objects.new("smile", cu)
 sc.collection.objects.link(smile)
 parts.append(put(smile, INK, smooth=False))
 
-# sprout
-top = Z0 + SZ
-bpy.ops.mesh.primitive_cylinder_add(radius=0.045, depth=0.36, location=(0, 0, top + 0.12))
+# sprout, slightly oversized
+top = Z0 + SZ * taper(1)
+bpy.ops.mesh.primitive_cylinder_add(radius=0.05, depth=0.3, location=(0, 0, top + 0.1))
 parts.append(put(bpy.context.object, LEAF))
 for sx in (-1, 1):
-    leaf = sphere((sx * 0.27, 0, top + 0.33), (0.3, 0.06, 0.15), seg=32)
-    leaf.rotation_euler = (0, sx * math.radians(-28), 0)
+    leaf = sphere((sx * 0.3, 0, top + 0.3), (0.34, 0.07, 0.17), seg=48)
+    shape(leaf, lambda v: (v.x, v.y + 0.25 * (v.x / 0.34) ** 2 * 0.2, v.z + 0.1 * abs(v.x)))  # cupped, tips up
+    leaf.rotation_euler = (0, sx * math.radians(-22), 0)
     parts.append(put(leaf, LEAF))
 
-# arms (sleeves + hands) and legs (trousers + shoes)
+# stubby sleeves + round hands, tiny legs + shiny shoes
 for sx in (-1, 1):
-    s = sphere((sx * 1.02, 0, Z0 - 0.45), (0.2, 0.2, 0.42), seg=32)
-    s.rotation_euler.y = sx * math.radians(22)
+    s = sphere((sx * 1.08, -0.05, Z0 - 0.42), (0.17, 0.17, 0.24), seg=32)
+    s.rotation_euler.y = sx * math.radians(28)
     parts.append(put(s, SUIT))
-    parts.append(put(sphere((sx * 1.17, -0.03, Z0 - 0.9), (0.16, 0.16, 0.16), seg=32), MINT))
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.2, depth=0.45, location=(sx * 0.38, 0, 0.42))
+    parts.append(put(sphere((sx * 1.2, -0.1, Z0 - 0.64), (0.14, 0.14, 0.14), seg=32), MINT))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.16, depth=0.16, location=(sx * 0.36, 0, 0.17))
     parts.append(put(bpy.context.object, SUIT))
-    parts.append(put(sphere((sx * 0.4, -0.12, 0.12), (0.24, 0.36, 0.13), seg=32), GLOSS))
+    shoe = sphere((sx * 0.37, -0.1, 0.08), (0.21, 0.3, 0.1), seg=32)
+    parts.append(put(shoe, GLOSS))
 
 root = bpy.data.objects.new("zado", None)
 sc.collection.objects.link(root)
@@ -309,11 +363,11 @@ if SHOT == "eyes":
 else:  # hero
     N = 75
     aim.location = (0, 0, Z0 - 0.1)
-    cam_d.dof.focus_object, cam_d.dof.aperture_fstop = aim, 2.8
+    cam_d.dof.focus_object, cam_d.dof.aperture_fstop = aim, 1.6
     cam_d.lens = 40
     for f, a in ((1, -40), (N, 18)):
-        rr = 7.2
-        key(cam, "location", f, (rr * math.sin(math.radians(a)), -rr * math.cos(math.radians(a)), 1.2))
+        rr = 6.0
+        key(cam, "location", f, (rr * math.sin(math.radians(a)), -rr * math.cos(math.radians(a)), 0.9))
     key(root, "location", 1, (0, 0, 0))
     key(root, "location", 38, (0, 0, 0.08))
     key(root, "location", N, (0, 0, 0))
