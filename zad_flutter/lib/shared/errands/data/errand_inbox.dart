@@ -72,6 +72,12 @@ class Errand {
 
   /// Who was asked.
   final String toAlias;
+
+  /// Whether this request is waiting on this member's answer right now.
+  bool get waitsForMe =>
+      (role == 'received' && (status == 'pending' || status == 'delivered')) ||
+      role == 'approve' ||
+      (role == 'sent' && status == 'alt_proposed');
 }
 
 /// The member's open requests; empty on any failure.

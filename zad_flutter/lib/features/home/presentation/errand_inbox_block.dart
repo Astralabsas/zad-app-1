@@ -9,10 +9,10 @@ import 'package:intl/intl.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/home/data/errand_inbox.dart';
 import 'package:zad/features/home/domain/approval_headroom.dart';
 import 'package:zad/features/home/presentation/zad_request_card.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/errands/data/errand_inbox.dart';
 import 'package:zad/shared/market/domain/market.dart';
 
 /// One card per open request; draws nothing while loading, on error or empty.
