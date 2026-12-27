@@ -17,7 +17,7 @@
     text-shadow: 0 6px 0 #143225, 0 12px 0 #143225, 0 18px 0 #143225, 0 40px 60px rgba(20,50,37,.35); }
   #s7-veil { background: #FFFDF8; }
   #s7-mark { position: absolute; width: 260px; left: 410px; top: 330px; }
-  #s7-slogan { position: absolute; left: 0; right: 0; top: 1240px; text-align: center; direction: rtl; font: 900 92px "Cairo"; color: #1B4332; }
+  #s7-slogan { position: absolute; left: 0; right: 0; top: 1240px; text-align: center; direction: rtl; white-space: nowrap; font: 900 76px "Cairo"; color: #1B4332; }
   #s7-cta { position: absolute; left: 0; right: 0; top: 1470px; text-align: center; direction: rtl; }
   #s7-btn { display: inline-block; padding: 30px 70px; border-radius: 999px; background: #C68216; color: #FFFDF8; font: 900 72px "Cairo";
     box-shadow: 0 10px 0 #A5680E, 0 30px 50px rgba(20,50,37,.35); }
@@ -49,9 +49,9 @@
   tl.fromTo(q("veil"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 2.5);
   tl.fromTo(q("logo"), { scale: 2.4, opacity: 0, rotationX: -60, transformPerspective: 900 }, { scale: 1, opacity: 1, rotationX: 0, duration: 0.45, ease: "back.out(2)" }, 2.5);
   tl.fromTo(q("mark"), { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.5)" }, 2.6);
-  tl.fromTo(q("slogan"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 3.125);
-  tl.fromTo(q("btn"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.5)" }, 3.75);
-  tl.fromTo(q("btn"), { scale: 1 }, { scale: 1.06, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 3 }, 4.1);
+  tl.fromTo(q("slogan"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 2.85);
+  tl.fromTo(q("btn"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.5)" }, 3.2);
+  tl.fromTo(q("btn"), { scale: 1 }, { scale: 1.06, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 5 }, 3.55);
 
   window.__timelines["s7"] = tl;
 })();

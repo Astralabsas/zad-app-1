@@ -62,9 +62,9 @@ scene("s1", 1.875, "#030a07", f1css + """
   #s1-vig { background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.75)); }
 """, """  <img id="s1-k" class="full" src="assets/keys/s1.jpg" alt="">""" + f1html + """
   <div id="s1-vig" class="full"></div>""",
-(f'  tl.fromTo(q("k"), {{ scale: 1.0, opacity: 0 }}, {{ scale: {1.18 if f1 else 1.3}, opacity: 1, duration: 1.875, ease: "power2.in" }}, 0);\n'
+(f'  tl.fromTo(q("k"), {{ scale: 1.0, opacity: 0.45 }}, {{ scale: {1.18 if f1 else 1.3}, opacity: 1, duration: 1.875, ease: "power2.in" }}, 0);\n'
 '  tl.fromTo(q("k"), { x: 0 }, { x: -14, duration: 0.06, yoyo: true, repeat: 3 }, 1.25);\n')
-+ ('  tl.fromTo(q("f"), { scale: 1.0, y: 20, opacity: 0 }, { scale: 1.12, y: 0, opacity: 1, duration: 1.875, ease: "power2.in" }, 0);\n'
++ ('  tl.fromTo(q("f"), { scale: 1.0, y: 20, opacity: 0.45 }, { scale: 1.12, y: 0, opacity: 1, duration: 1.875, ease: "power2.in" }, 0);\n'
 '  tl.fromTo(q("fw"), { scale: 1 }, { scale: 1.06, duration: 0.15, ease: "power2.out", yoyo: true, repeat: 1 }, 1.25);\n' if f1 else ""))
 
 # s2 — beat montage, one pose per beat, colour block swaps, «بذرة وحدة»
@@ -116,6 +116,7 @@ scene("s4", 5.0, "radial-gradient(circle at 50% 35%, #ffe6a8, #c98a1d 55%, #4a2a
   #root .bill { position: absolute; top: 0; padding: 18px 34px; border-radius: 14px; background: #FFFDF8; color: #1B4332;
     font: 900 56px "Cairo"; box-shadow: 0 14px 30px rgba(0,0,0,.3); }
   #s4-z { width: 760px; bottom: 300px; margin-left: -380px; }
+  #s4-t { z-index: 5; }
   #s4-tag { position: absolute; top: 1660px; left: 0; right: 0; text-align: center; font: 900 64px "Cairo"; color: #4a2a07; }
 """, f"""  <div id="s4-rays" class="full"></div>
 {bills}  <img id="s4-z" class="zado" src="assets/zado/travel.png" alt="">
@@ -186,7 +187,7 @@ scene("s7", 5.625, "linear-gradient(#FFFDF8, #c9f4e0 55%, #7AE3B6)", """
     text-shadow: 0 6px 0 #143225, 0 12px 0 #143225, 0 18px 0 #143225, 0 40px 60px rgba(20,50,37,.35); }
   #s7-veil { background: #FFFDF8; }
   #s7-mark { position: absolute; width: 260px; left: 410px; top: 330px; }
-  #s7-slogan { position: absolute; left: 0; right: 0; top: 1240px; text-align: center; direction: rtl; font: 900 92px "Cairo"; color: #1B4332; }
+  #s7-slogan { position: absolute; left: 0; right: 0; top: 1240px; text-align: center; direction: rtl; white-space: nowrap; font: 900 76px "Cairo"; color: #1B4332; }
   #s7-cta { position: absolute; left: 0; right: 0; top: 1470px; text-align: center; direction: rtl; }
   #s7-btn { display: inline-block; padding: 30px 70px; border-radius: 999px; background: #C68216; color: #FFFDF8; font: 900 72px "Cairo";
     box-shadow: 0 10px 0 #A5680E, 0 30px 50px rgba(20,50,37,.35); }
@@ -208,9 +209,9 @@ scene("s7", 5.625, "linear-gradient(#FFFDF8, #c9f4e0 55%, #7AE3B6)", """
 '  tl.fromTo(q("veil"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 2.5);\n'
 '  tl.fromTo(q("logo"), { scale: 2.4, opacity: 0, rotationX: -60, transformPerspective: 900 }, { scale: 1, opacity: 1, rotationX: 0, duration: 0.45, ease: "back.out(2)" }, 2.5);\n'
 '  tl.fromTo(q("mark"), { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.5)" }, 2.6);\n'
-'  tl.fromTo(q("slogan"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 3.125);\n'
-'  tl.fromTo(q("btn"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.5)" }, 3.75);\n'
-'  tl.fromTo(q("btn"), { scale: 1 }, { scale: 1.06, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 3 }, 4.1);\n')
+'  tl.fromTo(q("slogan"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 2.85);\n'
+'  tl.fromTo(q("btn"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.5)" }, 3.2);\n'
+'  tl.fromTo(q("btn"), { scale: 1 }, { scale: 1.06, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 5 }, 3.55);\n')
 
 hosts = "\n".join(
     f'      <div id="{s}" data-composition-id="{s}" data-composition-src="compositions/{s}.html" class="clip" '

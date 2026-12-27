@@ -25,9 +25,9 @@
   const tl = gsap.timeline({ paused: true });
   const q = (s) => "#s1-" + s;
   tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.14, ease: "power2.out" }, 0);
-  tl.fromTo(q("k"), { scale: 1.0, opacity: 0 }, { scale: 1.18, opacity: 1, duration: 1.875, ease: "power2.in" }, 0);
+  tl.fromTo(q("k"), { scale: 1.0, opacity: 0.45 }, { scale: 1.18, opacity: 1, duration: 1.875, ease: "power2.in" }, 0);
   tl.fromTo(q("k"), { x: 0 }, { x: -14, duration: 0.06, yoyo: true, repeat: 3 }, 1.25);
-  tl.fromTo(q("f"), { scale: 1.0, y: 20, opacity: 0 }, { scale: 1.12, y: 0, opacity: 1, duration: 1.875, ease: "power2.in" }, 0);
+  tl.fromTo(q("f"), { scale: 1.0, y: 20, opacity: 0.45 }, { scale: 1.12, y: 0, opacity: 1, duration: 1.875, ease: "power2.in" }, 0);
   tl.fromTo(q("fw"), { scale: 1 }, { scale: 1.06, duration: 0.15, ease: "power2.out", yoyo: true, repeat: 1 }, 1.25);
 
   window.__timelines["s1"] = tl;
