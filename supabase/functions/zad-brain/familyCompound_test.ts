@@ -338,3 +338,21 @@ Deno.test("17. open home matter enters the day plan as a need, with or without a
   assertStringIncludes(withRepair, "موضوع مفتوح في البيت: التلاجة عطلانة من 29 ديسمبر.");
   assert(!withRepair.includes("لسه مالوش ميعاد في خطة اليوم"), withRepair);
 });
+
+Deno.test("18. 7-day confirmed errand load breaks ties and ignores agreed-but-unconfirmed rows", async () => {
+  const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000).toISOString();
+  const t = await family({
+    meds: [med()], bought: [[MED, 180]],
+    pastErrands: [
+      { handoff_kind: "errand", to_user_id: DAD, status: "done", done_at: twoDaysAgo },
+      { handoff_kind: "errand", to_user_id: DAD, status: "done", done_at: twoDaysAgo },
+      { handoff_kind: "errand", to_user_id: DAD, status: "done", done_at: twoDaysAgo },
+      // Agreed-only (done_at null) for MOM must NOT count against her.
+      { handoff_kind: "errand", to_user_id: MOM, status: "done", done_at: null },
+      { handoff_kind: "errand", to_user_id: MOM, status: "accepted", done_at: null },
+    ],
+  }).plan();
+  assertEquals(errands(t).length, 1, t);
+  assertMatch(errands(t)[0], /ماما/);
+  assertMatch(t, /السبب: [^\n]*مشاوير ماما الأسبوع ده: 0، وإنت: 3 مشاوير/);
+});

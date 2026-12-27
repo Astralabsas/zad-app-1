@@ -17,6 +17,7 @@ import { loadPaidRows, paidBefore } from "./ownPurchasePrice.ts";
 import { samePantryItem } from "./pantryMatch.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { isVirtual } from "./familyDayPeople.ts";
+import { fairnessReason, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
 import { isRepairVisit, openNotes, thingIn } from "./homeMatter.ts";
 
 export type Home = { sender: MeshMember; members: MeshMember[] };
@@ -247,6 +248,8 @@ export interface Errand {
   startMin: number;
   /** Another adult who could go, for the other option. */
   other: { who: Person; startMin: number } | null;
+  /** Plain Arabic reason when weekly confirmed fairness broke a tie. */
+  fairReason?: string | null;
 }
 
 const OPEN = 10 * 60, CLOSE = 21 * 60, ERRAND_MIN = 45;
@@ -254,10 +257,11 @@ const OPEN = 10 * 60, CLOSE = 21 * 60, ERRAND_MIN = 45;
 /** One errand for everything: an adult already out, else the first hour an adult is free. An elder only when no one else can. */
 export function planErrand(i: {
   needs: readonly DayNeed[]; tasks: readonly FamilyOrTask[]; assignments: readonly TaskAssignment[]; me: string; home: Home | null; times: Times;
-  refused: ReadonlySet<string>; nowMin: number;
+  refused: ReadonlySet<string>; nowMin: number; load?: WeeklyLoad;
 }): Errand | null {
   const needs = i.needs.filter((n) => !n.inCharge);
   if (!needs.length) return null;
+  const load: WeeklyLoad = i.load ?? new Map();
   // Nobody can be asked without a name.
   const all = people(i.home, i.me), adults = all.filter((p) => !p.minor && !i.refused.has(p.userId) && (p.alias || p.userId === i.me));
   const kids = new Set(all.filter((p) => p.minor).map((p) => p.userId));
@@ -278,15 +282,26 @@ export function planErrand(i: {
     });
   const busy = busySlots(adults.map((p) => p.userId), kept, awake(i.times));
   const trip = (from: readonly Person[]) => {
+    const fair = sortByFairness(from, load);
     for (let m = Math.max(OPEN, Math.ceil(i.nowMin / 60) * 60); m + ERRAND_MIN <= CLOSE; m += 60) {
-      const free = freeAdult({ startMin: m, endMin: m + ERRAND_MIN }, "", from, busy);
-      if (free) return { who: from.find((p) => p.userId === free.userId)!, after: null, startMin: m };
+      const free = freeAdult({ startMin: m, endMin: m + ERRAND_MIN }, "", fair, busy);
+      if (free) return { who: fair.find((p) => p.userId === free.userId)!, after: null, startMin: m };
     }
     return null;
   };
-  const pick = (from: readonly Person[]) => out.find((o) => from.includes(o.who)) ?? trip(from);
-  const best = pick(adults.filter((p) => !p.elder)) ?? pick(adults);
-  return { needs, who: null, after: null, startMin: 0, ...best, other: trip(adults.filter((p) => !p.elder && p !== best?.who)) };
+  const pick = (from: readonly Person[]) => {
+    const outMatches = sortByFairness(out.filter((o) => from.includes(o.who)).map((o) => ({ ...o, userId: o.who.userId })), load);
+    return outMatches[0] ? { who: outMatches[0].who, after: outMatches[0].after, startMin: outMatches[0].startMin } : trip(from);
+  };
+  const nonElders = adults.filter((p) => !p.elder);
+  const best = pick(nonElders) ?? pick(adults);
+  const freeAtBest = best
+    ? (best.who.elder ? adults : nonElders).filter((p) =>
+      p.userId !== best.who.userId && !(busy[p.userId] ?? []).some((s) => s.startMin < best.startMin + ERRAND_MIN && best.startMin < s.endMin)
+    )
+    : [];
+  const fairReason = best ? fairnessReason(best.who, freeAtBest, i.me, load) : null;
+  return { needs, who: null, after: null, startMin: 0, ...best, other: trip(nonElders.filter((p) => p !== best?.who)), fairReason };
 }
 
 /** The errand as the one who goes may read it: a medicine closed to them is only «حاجة للبيت». */
@@ -372,6 +387,7 @@ export function dayLines(i: {
   if (errand?.who) {
     const name = errand.who.userId === i.me ? "إنت" : errand.who.alias ?? "الفرد ده";
     why.push(errand.after ? `${name} بره البيت أصلاً، فمفيش مشوار لوحده` : `${clock(errand.startMin)} أول ساعة فيها حد فاضي`);
+    if (errand.fairReason) why.push(errand.fairReason);
   }
   if (why.length) after.push(`السبب: ${why.join("؛ ")}.`);
 
