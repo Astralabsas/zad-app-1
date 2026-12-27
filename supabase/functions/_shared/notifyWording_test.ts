@@ -61,3 +61,14 @@ Deno.test("typed text that looks like Zad's own sentence stays", () => {
     for (const d of ["EG", "SA", "EN", "TR"] as const) assertEquals(wordNotice(typed, d, [typed]), typed);
   }
 });
+
+Deno.test("car reminder and nearby restock titles localize for Saudi, English and Turkish, and Arabic notices render Arabic currency", () => {
+  assertEquals(wordNotice("زاد بيفكّرك بالعربية", "SA"), "زاد بيفكّرك بالسيارة");
+  assertEquals(wordNotice("زاد بيفكّرك بالعربية", "EN"), "Car reminder from Zad");
+  assertEquals(wordNotice("زاد بيفكّرك بالعربية", "TR"), "Zad'dan araç hatırlatması");
+  assertEquals(wordNotice("ناقصك حاجة وقريبة منك", "SA"), "ناقصك شي وقريبة منك");
+  assertEquals(wordNotice("ناقصك حاجة وقريبة منك", "EN"), "Something you need is nearby");
+  assertEquals(wordNotice("ناقصك حاجة وقريبة منك", "TR"), "İhtiyacın olan bir şey yakınında");
+  assertEquals(wordNotice("فاضل 500 SAR على آخر الدورة", "SA"), "باقي 500 ريال على آخر الدورة");
+  assertEquals(wordNotice("Charged 50 SAR — was it you?", "EN"), "Charged 50 SAR — was it you?");
+});

@@ -4,6 +4,7 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { proactiveTurn } from "../_shared/conversationLog.ts";
+import { wordFor } from "../_shared/notifyWording.ts";
 
 export interface CarTaskState {
   id: string;
@@ -72,24 +73,27 @@ export async function deliverCarReminder(
 
   const { data, error } = await sb.rpc("zad_car_state", { p_uid: task.user_id });
   if (error) throw new Error(`zad_car_state: ${error.message}`);
-  const lines = carReminderLines(((data as { cars?: CarState[] } | null)?.cars) ?? []);
+  const cars = ((data as { cars?: CarState[] } | null)?.cars) ?? [];
+  const lines = carReminderLines(cars);
   if (lines.length === 0) {
     await finish("cancelled", "no longer relevant");
     return "skipped";
   }
   const title = "زاد بيفكّرك بالعربية";
   const body = `${lines.join("\n")}\n\nلو اتعمل أو العداد اتغير، حدّثه في «الصيانة».`;
+  const carNames = cars.map((c) => clean(c.name)).filter(Boolean);
+  const said = await wordFor(sb, task.user_id, title, body, carNames);
 
-  await finish("done", body);
+  await finish("done", said.message);
   const [note, turn] = await Promise.all([
-    sb.from("app_notifications").insert({ user_id: task.user_id, title, message: body }),
-    sb.from("zad_chat_turns").insert({ user_id: task.user_id, role: "assistant", text: proactiveTurn(title, body) }),
+    sb.from("app_notifications").insert({ user_id: task.user_id, title: said.title, message: said.message }),
+    sb.from("zad_chat_turns").insert({ user_id: task.user_id, role: "assistant", text: proactiveTurn(said.title, said.message) }),
   ]);
   if (note.error) console.error(`[car_reminder] app_notifications failed for task ${task.id}:`, note.error.message);
   if (turn.error) console.error(`[car_reminder] zad_chat_turns failed for task ${task.id}:`, turn.error.message);
   const [device, telegram] = await Promise.all([
-    deps.pushDevice(task.user_id, title, body.slice(0, 180), { route: "home" }),
-    deps.pushTelegram(task.user_id, title, body, task.id),
+    deps.pushDevice(task.user_id, said.title, said.message.slice(0, 180), { route: "home" }),
+    deps.pushTelegram(task.user_id, said.title, said.message, task.id),
   ]);
   console.log(`[car_reminder] task ${task.id} → device: ${device}, telegram: ${telegram}`);
   return "sent";

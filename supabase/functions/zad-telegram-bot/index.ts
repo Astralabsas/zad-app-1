@@ -45,7 +45,9 @@ import { aiDataTier, groqKeys } from "../_shared/keyPool.ts";
 import { estimateTtsCostUsd, loadUserAdGate, pgBudgetStore } from "../_shared/budgetGuard.ts";
 import { azureSpeechConfig } from "../_shared/azureVoice.ts";
 import { detectDialectFromText } from "../_shared/dialect.ts";
-import { lastWordsOf, type BotDialect, chatBotDialect, localizeBotText } from "./botDialect.ts";
+import {
+  type BotDialect, chatBotDialect, formatRenewalAlert, lastWordsOf, localizeBotText, localizeRealtimePush,
+} from "./botDialect.ts";
 import { countryKeyboard, COUNTRY_QUESTION, countrySavedReply, parseCountryCallback, shouldAskCountry } from "./countryAsk.ts";
 import { COMMUNITY_MARKETS, type CheapestRow, formatCommunityPricesPost } from "./communityPrices.ts";
 import { CHAT_VOICE_REPLIES_PER_DAY, CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, type VoiceEmotion } from "../_shared/zadVoice.ts";
@@ -125,7 +127,7 @@ import {
 } from "./supportReply.ts";
 import { pushToDevice } from "../zad-brain/push.ts";
 import { URGENT_PUSH_MOMENTS } from "../zad-brain/quietPush.ts";
-import { accountDialect, wordNotice } from "../_shared/notifyWording.ts";
+import { accountDialect } from "../_shared/notifyWording.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -299,7 +301,8 @@ async function sendDuplicateProposalQuestion(
     twinTitle: twinTitle ? isolate(sanitizeName(twinTitle)) : null,
     twinSource: row.duplicate_of_proposal_id ? "notification" : "transaction",
   });
-  await sendTelegramMessage(chatId, clampForTelegram(text), duplicateProposalKeyboard(row.id));
+  const dialect = await accountDialect(sb, userId);
+  await sendTelegramMessage(chatId, clampForTelegram(localizeRealtimePush(text, dialect)), duplicateProposalKeyboard(row.id));
   return true;
 }
 
@@ -845,6 +848,7 @@ async function runDailySubscriptionAlerts(sb: SupabaseClient, run: RunPart = {})
       sb.from("zad_users").select("currency").eq("id", b.user_id).maybeSingle(),
     ]);
     const currency = (userRow as { currency: string | null } | null)?.currency ?? null;
+    const dialect = await accountDialect(sb, b.user_id);
 
     for (const sub of (subs ?? []) as Array<{ id: string; title: string; amount: number; renewal_date: string | null; due_day: number | null; billing_cycle: string | null }>) {
       // التجديد الجاي، مش التاريخ المتخزن (المراجعة الشاملة ٢٠٢٦-١٠-٠٥): التاريخ اللي فات كان بيتخطى للأبد، فالتنبيه بيرن أول
@@ -854,10 +858,8 @@ async function runDailySubscriptionAlerts(sb: SupabaseClient, run: RunPart = {})
       const renewal = new Date(`${next}T00:00:00Z`);
       const daysLeft = Math.round((renewal.getTime() - today.getTime()) / 86400000);
       if (daysLeft < 0 || daysLeft > 3) continue;
-      const amountText = `${sub.amount}${currency ? " " + currency : ""}`;
-      const when = daysLeft === 0 ? "اليوم" : `خلال ${daysLeft} يوم`;
       if (!await claimSend(sb, "subscription_alerts", b.user_id, `sub:${sub.id}`, todayStr)) continue;
-      const alertText = `${isolate(sanitizeName(sub.title))} يتجدد ${when} (${isolate(amountText)})`;
+      const alertText = formatRenewalAlert("subscription", sub.title, sub.amount, currency, daysLeft, dialect);
       await sendTelegramMessage(b.chat_id, alertText);
       await recordConversation(sb, b.user_id, [{ role: "assistant", text: proactiveTurn("", alertText) }]);
       alertsSent++;
@@ -872,10 +874,8 @@ async function runDailySubscriptionAlerts(sb: SupabaseClient, run: RunPart = {})
       if (isNaN(dueDate.getTime())) continue;
       const daysLeft = Math.round((dueDate.getTime() - today.getTime()) / 86400000);
       if (daysLeft < 0 || daysLeft > 3) continue;
-      const amountText = `${ob.amount}${currency ? " " + currency : ""}`;
-      const when = daysLeft === 0 ? "اليوم" : `خلال ${daysLeft} يوم`;
       if (!await claimSend(sb, "subscription_alerts", b.user_id, `ob:${ob.id}`, todayStr)) continue;
-      const alertText = `${isolate(sanitizeName(ob.title))} مستحق ${when} (${isolate(amountText)})`;
+      const alertText = formatRenewalAlert("obligation", ob.title, ob.amount, currency, daysLeft, dialect);
       await sendTelegramMessage(b.chat_id, alertText);
       await recordConversation(sb, b.user_id, [{ role: "assistant", text: proactiveTurn("", alertText) }]);
       alertsSent++;
@@ -1287,21 +1287,14 @@ async function chatDialect(chatId: number): Promise<BotDialect> {
     // last saved ones an Arabic writer in Turkey, or with an English phone and no country, was answered in that language.
     const hint = chatTextHint.get(chatId) ?? (userId ? lastWordsOf((await sb.from("zad_chat_turns").select("text")
       .eq("user_id", userId).eq("role", "user").order("created_at", { ascending: false }).limit(10)).data) : null);
-    const hintLang = hint ? detectTextLanguage(hint) : null;
-    const hasPreferred = String(profileRow?.dialect ?? "").trim() !== "";
-    if (!hasPreferred && (hintLang === "en" || hintLang === "tr")) {
-      dialect = "EN";
-    } else if (!hasPreferred && !hintLang && (userRow?.ui_language === "en" || userRow?.ui_language === "tr")) {
-      dialect = "EN";
-    } else {
-      dialect = chatBotDialect({
-        preferred: profileRow?.dialect,
-        text: hint,
-        country: userRow?.country,
-        currency: userRow?.currency,
-        uiEnglish: chatUiEnglish.has(chatId),
-      });
-    }
+    dialect = chatBotDialect({
+      uiLanguage: userRow?.ui_language,
+      preferred: profileRow?.dialect,
+      text: hint,
+      country: userRow?.country,
+      currency: userRow?.currency,
+      uiEnglish: chatUiEnglish.has(chatId),
+    });
   } catch (e) {
     console.warn("[botDialect] lookup failed, using Egyptian:", (e as Error)?.message);
   }
@@ -1369,7 +1362,7 @@ bot.api.config.use(async (prev, method, payload, signal) => {
   const isAdmin = p.chat_id === adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
   if ((method === "sendMessage" || method === "editMessageText") && typeof p.text === "string" && typeof p.chat_id === "number" && !isAdmin) {
     const dialect = await chatDialect(p.chat_id);
-    if (dialect !== "EG") (payload as { text: string }).text = localizeBotText(p.text, dialect);
+    (payload as { text: string }).text = localizeBotText(p.text, dialect);
     if (!p.parse_mode) (payload as { text: string }).text = stripRawMarkdown((payload as { text: string }).text);
   }
   return prev(method, payload, signal);
@@ -4365,10 +4358,11 @@ Deno.serve(async (req: Request) => {
       if (!pl.attention_counted && !await attentionTake(sb, user_id, "telegram_push", pl.voice === true || URGENT_PUSH_MOMENTS.has(pl.moment ?? ""), { ...attentionMeta(pl.moment), title: String(title) })) {
         return new Response(JSON.stringify({ ok: true, delivered: false, reason: "attention_cap" }), { headers: { "Content-Type": "application/json" } });
       }
-      // Worded for the account only when the sender said what a person typed (SQL payloads do not: sent as written).
+      // Worded for the account: explicit `typed` goes through wordNotice; untyped SQL payloads still get Arabic currency words and Gulf wording with user titles protected.
       const { typed } = payload as { typed?: unknown };
-      const dialect = Array.isArray(typed) ? await accountDialect(sb, user_id) : null;
-      const say = (text: string) => dialect ? wordNotice(text, dialect, (typed as unknown[]).map(String)) : text;
+      const dialect = await accountDialect(sb, user_id);
+      const protectedTyped = Array.isArray(typed) ? (typed as unknown[]).map(String) : undefined;
+      const say = (text: string) => localizeRealtimePush(text, dialect, protectedTyped);
       const saidTitle = say(title);
       const saidBody = say(body);
       // اختياري: لو الرسالة مبادرة من مهمة استباقية، بتاخد أزرار رفض (pd:<task>). تريجرات
@@ -4590,7 +4584,8 @@ Deno.serve(async (req: Request) => {
         "راجعها قبل ما تأثر على الرصيد.",
       ].filter(Boolean).join("\n");
 
-      await sendTelegramMessage(chatId, clampForTelegram(text), transactionProposalKeyboard(row.id, row.status, row.txn_kind));
+      const dialect = await accountDialect(sb, user_id);
+      await sendTelegramMessage(chatId, clampForTelegram(localizeRealtimePush(text, dialect)), transactionProposalKeyboard(row.id, row.status, row.txn_kind));
       return new Response(JSON.stringify({ ok: true, delivered: true }), {
         headers: { "Content-Type": "application/json" },
       });

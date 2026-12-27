@@ -6,6 +6,7 @@
 // language, when one is seen.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { localizeArabicCurrencies } from "./arabicText.ts";
 import { customerWords } from "./conversationLog.ts";
 import { type DialectCode, normalizeLockedLanguage, resolveDialect, writesArabic } from "./dialect.ts";
 import { inDialect } from "./gulfWording.ts";
@@ -19,6 +20,8 @@ const AREAS: Record<string, readonly [string, string]> = {
 
 const TEMPLATES: readonly Template[] = [
   [/^دواءك قرب يخلص$/, () => "Your medicine is running low", () => "İlacın bitmek üzere"],
+  [/^ناقصك حاجة وقريبة منك$/, () => "Something you need is nearby", () => "İhtiyacın olan bir şey yakınında"],
+  [/^زاد بيفكّرك بالعربية$/, () => "Car reminder from Zad", () => "Zad'dan araç hatırlatması"],
   [/^دواك في السفر$/, () => "Your medicine while travelling", () => "Yolculukta ilacın"],
   [
     /^خد معاك دوا يكفّي السفرية وزيادة، ومعاك الروشتة\. لو بتاخد إنسولين وفيه فرق توقيت، اسأل دكتورك على المواعيد\.$/,
@@ -100,9 +103,10 @@ function word(text: string, dialect: DialectCode): string {
     const slots = m.slice(1);
     if (dialect === "EN") return en(...slots);
     if (dialect === "TR") return tr(...slots);
-    return inDialect(text, dialect, slots);
+    return localizeArabicCurrencies(inDialect(text, dialect, slots));
   }
-  return inDialect(text, dialect);
+  const out = inDialect(text, dialect);
+  return dialect === "EN" || dialect === "TR" ? out : localizeArabicCurrencies(out);
 }
 
 /**

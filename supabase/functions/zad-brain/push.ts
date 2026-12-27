@@ -17,6 +17,7 @@ import { attentionMeta, attentionTake } from "../_shared/attentionCap.ts";
 import { sanitizeCommerceText } from "../_shared/commissionLinks.ts";
 import { QUIET_CHANNEL_ID, isUrgentPush, shouldSendQuiet } from "./quietPush.ts";
 import { quietWindowOf } from "./shared.ts";
+import { arabicCurrencyWord } from "../_shared/arabicText.ts";
 import { wordFor } from "../_shared/notifyWording.ts";
 
 export const FCM_V1_ENDPOINT = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send";
@@ -125,8 +126,9 @@ export function proposalPushText(p: {
   title?: string | null;
   txn_kind?: string | null;
 }, lang: "ar" | "en" | "tr" = "ar"): { title: string; body: string } {
+  const curLabel = lang === "ar" ? arabicCurrencyWord(p.currency) : (p.currency ? String(p.currency).trim() : "");
   const amount = typeof p.amount === "number" && Number.isFinite(p.amount) && p.amount > 0
-    ? `${Number(p.amount.toFixed(2))}${p.currency ? ` ${p.currency}` : ""}`
+    ? `${Number(p.amount.toFixed(2))}${curLabel ? ` ${curLabel}` : ""}`
     : null;
   const who0 = (p.merchant_name ?? p.title ?? "").trim();
   if (lang === "en" || lang === "tr") {
