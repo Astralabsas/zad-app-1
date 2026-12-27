@@ -6,6 +6,7 @@ on:
     paths: ["promo-shorts/zado-3d/shades/run.json"]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: promo-zado-shades
   cancel-in-progress: true
@@ -15,7 +16,7 @@ env:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { matrix: "${{ steps.m.outputs.matrix }}", mode: "${{ steps.m.outputs.mode }}" }
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}", mode: "${{ steps.m.outputs.mode }}", src: "${{ steps.m.outputs.src }}" }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: promo-shorts/zado-3d }
@@ -33,6 +34,7 @@ jobs:
           tar -xJf "$F" -C ~
   render:
     needs: plan
+    if: needs.plan.outputs.mode != 'edit'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -51,3 +53,19 @@ jobs:
           grep -E "SHADES_DONE| Time:|Error|Warn" log.txt | tail -30
       - uses: actions/upload-artifact@v4
         with: { name: "p-${{ matrix.id }}", path: "${{ runner.temp }}/f/*", retention-days: 14 }
+  film:
+    needs: [plan, render]
+    if: always() && needs.plan.outputs.mode != 'preview' && (needs.render.result == 'success' || needs.render.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: promo-shorts/zado-3d }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "p-*", merge-multiple: true, path: "${{ runner.temp }}/f", run-id: "${{ needs.plan.outputs.src || github.run_id }}", github-token: "${{ github.token }}" }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q numpy scipy opencv-python-headless pillow
+          bash promo-shorts/zado-3d/shades/film.sh "$RUNNER_TEMP/f" "$RUNNER_TEMP/zado-shades.mp4"
+      - uses: actions/upload-artifact@v4
+        with: { name: film, path: "${{ runner.temp }}/zado-shades.mp4", retention-days: 30 }

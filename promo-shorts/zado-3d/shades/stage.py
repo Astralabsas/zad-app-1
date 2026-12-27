@@ -170,9 +170,9 @@ def s_ispot(W, c):
     W.mesh("paperwall", [(-14, 4.4, 0), (14, 4.4, 0), (14, 4.4, 20), (-14, 4.4, 20)], [(0, 1, 2, 3)], W.ink("pw", W.PAPER), False); R = random.Random(4); ln = W.ink("bl", W.SHINE)
     for _ in range(46):   # loose bricks round the light
         a, r = R.uniform(0, math.tau), R.uniform(3.35, 5.2); x, zz = round((1.9 + r * math.cos(a)) / .62) * .62, round((4.5 + r * math.sin(a)) / .30) * .30
-        if zz > .3: W.neonline("bl", [(x, 4.36, zz), (x + .56, 4.36, zz), (x + .56, 4.36, zz + .25), (x, 4.36, zz + .25)], .011, ln, True)
-    L = (-1.15, -3.4, .55); W.spot(L, (1.9, 4.4, 4.5), 9000, "#FFFFFF", 40, .01, .42); W.area((-5.2, -1.9, 4.4), (0, 0, 1.9), 900, "#FFFFFF", .35, only=W.only); lids = shadow_eyes(W, L, 4.4, W.ink("se", W.SHINE), True)
-    c["cam"] = move(W, 238, 254, (1.0, -12.0, 1.5), (.95, -11.2, 1.6), (1.0, 0, 3.05), (.95, 0, 3.0), (34, 34)); lid(W, c, 247)
+        if zz > .3: W.neonline("bl", [(x, 4.36, zz), (x + .56, 4.36, zz), (x + .56, 4.36, zz + .25), (x, 4.36, zz + .25)], .019, ln, True)
+    L = (-1.15, -3.4, .55); W.spot(L, (1.35, 4.4, 4.5), 9000, "#FFFFFF", 40, .01, .42); W.area((-5.2, -1.9, 4.4), (0, 0, 1.9), 900, "#FFFFFF", .35, only=W.only); lids = shadow_eyes(W, L, 4.4, W.ink("se", W.SHINE), True)
+    c["cam"] = move(W, 238, 254, (1.05, -12.0, 1.5), (1.0, -11.2, 1.6), (1.05, 0, 3.05), (1.0, 0, 3.0), (34, 34)); lid(W, c, 247)
     c["tick"] = lambda f: [W.key(b, f, location=h + V((0, 0, .9 * (1 - W.ramp(f, 240, 243)) * 0 - d * W.back(f, 249, 252, 1.4)))) for b, h, d in lids]
 
 
@@ -278,7 +278,7 @@ def s_burst(W, c):   # something bright is trying to get out
     hot = W.emi("hotring", "#FFB04A", 26); h = W.disc(.475, .02, hot, (0, -1.0, 1.02), .425, bevel=0); W.attach(h, W.dial)
     for o in bpy.data.objects:
         if o.type == "LIGHT": o.data.energy *= .55
-    c["led"] = lambda f: .42; W.area((0, -1.5, 1.1), (0, -4, .4), 800, "#FFB04A", 1.0)
+    c["led"] = lambda f: .42; W.area((0, -1.5, 1.1), (0, -4, .4), 800, "#FFB04A", 1.0).visible_glossy = False
     c["tick"] = lambda f: W.key(h, f, scale=(W.ramp(f, 392, 397) * (1 + .10 * W.ramp(f, 397, 402)) or .001,) * 3)
     c["cam"] = move(W, 392, 402, (.5, -7.2, 1.1), (.2, -5.4, 1.3), (0, 0, 2.0), (0, 0, 2.0), (34, 34), 3, ease=lambda t: t * t, roll=(.06, 0)); c["pose"] = lambda f, p: p.update(squash=.1 * W.ramp(f, 392, 400))
 
@@ -380,7 +380,7 @@ def s_who(W, c):
         x = V(shown[-1]["home"]).x - .40 if shown else 1.20; W.key(cur, f, location=(max(-1.32, x), -.07, -.06), scale=(1, 1, 1) if ((f // 6) % 2 or 684 <= f < 712) and not end else (0, 0, 0))
         for k, i, j in keys: q = hit.get((i, j)); W.key(k, f, location=(k.location.x, k.location.y, .10 - (.07 * W.bump(f, q, 2) if q else 0)))
     c["tick"] = tick; lid(W, c, 712, 726); c["mark"] = lambda f: {k: e.matrix_world @ V((x * (w / 2 - .05), -.05, z)) for k, x, z in (("tl", -1, h / 2 - .20), ("tr", 1, h / 2 - .20), ("br", 1, -h / 2 + .05), ("bl", -1, -h / 2 + .05))}
-    c["cam"] = move(W, 678, 737, (.7, -9.6, 2.3), (0, -6.4, 1.95), (0, -.5, 1.9), (0, 0, 1.95), (35, 35), roll=(-.05, 0), ease=lambda t: t * t * (3 - 2 * t))
+    c["cam"] = move(W, 678, 737, (.7, -9.6, 2.3), (0, -7.7, 1.95), (0, -.5, 1.9), (0, 0, 1.95), (35, 35), roll=(-.05, 0), ease=lambda t: t * t * (3 - 2 * t))
 
 
 def s_boss(W, c):

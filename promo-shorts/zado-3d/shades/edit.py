@@ -31,7 +31,7 @@ def pieces(src, mask, nx=13, frame=None, jit=.25, seed=3):   # cut whatever the 
             x0, y0 = int(i * c), int(j * c); m = mask[y0:y0 + int(c), x0:x0 + int(c)]
             if m.size == 0 or m.mean() < .30: continue
             t = np.dstack([src[y0:y0 + int(c), x0:x0 + int(c)], np.clip(m * 1.4, 0, 1)]).astype("f4")
-            if frame is not None: b = max(1, int(c * .05)); t[:b] = t[-b:] = (*frame, 1); t[:, :b] = t[:, -b:] = (*frame, 1)
+            if frame is not None: b = max(1, int(round(c * .06))); t[:b] = t[-b:] = (*frame, 1); t[:, :b] = t[:, -b:] = (*frame, 1)
             P.append((x0 + c / 2, y0 + c / 2, t, g.random(6)))
     return P
 def fly(a, P, t, c, reach=.75, spin=5, grow=.7, up=0, subs=3, shutter=.05, swirl=0):   # t 0 = whole, 1 = gone. Averages a few instants, so fast pieces smear
@@ -49,9 +49,11 @@ def fly(a, P, t, c, reach=.75, spin=5, grow=.7, up=0, subs=3, shutter=.05, swirl
     return a * (1 - acc[..., 3:]) + acc[..., :3]
 def body(s, w, f): x = aux(D, s, w, f); sh = np.clip((x[..., 1] - .4) * 5, 0, 1); return np.clip((x[..., 0] - .745) * 24, 0, 1) * (1 - sh), sh    # him without the shades, the shades
 def centre(s, w, f, H, Wd): m = marks(D, s, w, f, Wd, H); return tuple((m["l"] + m["r"]) / 2)
-def build(a, s, w, f, t, nx=13, frame=None, floor=.10, **k):   # t 1 = scattered, 0 = there. The shades are already in place
+def empty(a, m):   # the room without him: what is round him runs in
+    h, w = a.shape[:2]; q = max(1, round(w / 135)); S = lambda v: cv2.resize(v, (w // q, h // q), interpolation=cv2.INTER_AREA); M = (cv2.dilate(S(m), disk(3)) > .05).astype("u1"); b = cv2.inpaint((np.clip(S(a), 0, 1) * 255).astype("u1"), M, 4, cv2.INPAINT_TELEA).astype("f4") / 255; return cv2.resize(cv2.GaussianBlur(b, (0, 0), 1.5), (w, h), interpolation=cv2.INTER_CUBIC)
+def build(a, s, w, f, t, nx=13, frame=None, **k):   # t 1 = scattered, 0 = there. The shades are already in place
     if t <= 0: return a
-    h, wd = a.shape[:2]; m, sh = body(s, w, f); soft = cv2.dilate(m, disk(4 * h / 1920)); base = a * (1 - soft[..., None] * (1 - sh[..., None])) + np.minimum(blur(a, 60 * h / 1920) * floor, 1) * (soft * (1 - sh))[..., None]
+    h, wd = a.shape[:2]; m, sh = body(s, w, f); soft = cv2.dilate(m, disk(4 * h / 1920)); q = (soft * (1 - sh))[..., None]; base = a * (1 - q) + np.clip(empty(a, soft), 0, 1) * q
     o = fly(base, pieces(a, m, nx, frame), t, centre(s, w, f, h, wd), **k); return o * (1 - sh[..., None]) + a * sh[..., None]
 
 
@@ -64,7 +66,7 @@ def icon(d, n, x, y, r, c, wd):
     elif n == "gold": d.ellipse((x - .20 * r, y + .02 * r, x + .02 * r, y + .24 * r), fill=c); [d.polygon([(x, y + .22 * r), (x + s * .52 * r, y - .36 * r), (x + s * .10 * r, y - .28 * r)], fill=c) for s in (-1, 1)]; d.line((x, y + .48 * r, x, y - .1 * r), fill=c, width=max(2, int(.13 * r)))
     else: d.line((x - .46 * r, y - .34 * r, x - .08 * r, y, x - .46 * r, y + .34 * r), fill=c, width=max(2, int(.16 * r)), joint="curve"); d.line((x + .05 * r, y + .36 * r, x + .50 * r, y + .36 * r), fill=c, width=max(2, int(.16 * r)))
 def split(f):
-    b, lag = borders(f), borders(max(42, f - 4)); need = [n for n, a, z in zip(W5, [0, *b], [*b, 1]) if z - a > .004]; im = {n: W("split", n, f) for n in need}; h, w = im[need[0]].shape[:2]; x, y = xy(h, w); k = h / 1920; yy = y[:, 0] / h; HY = (.60, .17, .32, .23)
+    b, lag = borders(f), borders(max(42, f - 4)); need = [n for n, a, z, c, e in zip(W5, [0, *b], [*b, 1], [0, *lag], [*lag, 1]) if max(z - a, e - c) > .004]; im = {n: W("split", n, f) for n in need}; h, w = im[need[0]].shape[:2]; x, y = xy(h, w); k = h / 1920; yy = y[:, 0] / h; HY = (.60, .17, .32, .23)
     out = np.zeros((h, w, 3), "f4"); G = np.zeros_like(out); X = [np.full(h, -9., "f4")]
     for i, v in enumerate(b):   # a string plucked by its handle: the ends come late
         tri = np.abs(yy - HY[i]) / max(HY[i], 1 - HY[i]); buzz = (noise(h, 1, 26 * k, 1, f * 7 + i)[:, 0] - .5) * 7 * k; X.append(np.maximum(X[-1], (v + (lag[i] - v) * tri + .034 * (-1) ** i * (1 - 1.7 * tri) * min(1, 9 * v * (1 - v)) * sm(f, 50, 60)) * w + buzz).astype("f4"))
@@ -120,9 +122,9 @@ def splat(f, a):   # 140..150: colour, black, then the drawing tears open. The s
         o = np.zeros_like(a) + INKC; o = paint(o, drops(h, w, c, 7, 46, h * (.30 + .10 * (f - 142)), 24 * k), PAPER)
         if f > 145: q = (f - 145) / 5; jag = (noise(h, w, 20 * k, 400 * k, 5) + noise(h, w, 70 * k, 400 * k, 6) - 1) * .20; e = np.abs(X / w - .5) + jag - (.62 - .72 * q); m = np.clip(e * w / (2 * k), 0, 1); o = o * (1 - m[..., None]) + a * m[..., None]; o = paint(o, np.clip(1 - np.abs(e * w) / (9 * k), 0, 1) * 1.5 * (q < 1), PAPER) if q < 1 else o
     ring = np.clip(cv2.dilate(sh, disk(7 * k)) - sh, 0, 1); o = paint(o, ring, INKC if f <= 142 else PAPER); return o * (1 - sh[..., None]) + a * sh[..., None]
-def halftone(a, cell):   # the picture falls apart into its own dots, one dot stays in the centre
+def halftone(a, cell, shrink=1):   # the picture falls apart into its own dots, one dot stays in the centre
     h, w = a.shape[:2]; x, y = xy(h, w); cy, cx = h / 2, w / 2; u, v = (x - cx) / cell, (y - cy) / cell; iu, iv = np.round(u), np.round(v); yy, xx = np.clip(iv * cell + cy, 0, h - 1).astype(int), np.clip(iu * cell + cx, 0, w - 1).astype(int); c = blur(a, cell * .28)[yy, xx]; lum = c.mean(-1)
-    mint = c[..., 1] - c[..., 0] > .18; r = np.where(mint, .80, np.sqrt(np.clip(1.08 - lum, .03, 1)) * .68); m = np.clip((r - np.hypot(u - iu, v - iv)) * cell + .5, 0, 1)[..., None]; return PAPER + (np.where(mint[..., None], c, INKC) - PAPER) * m
+    mint = c[..., 1] - c[..., 0] > .18; r = np.where(mint, .80, np.sqrt(np.clip(1.08 - lum, .03, 1)) * .68) * shrink; m = np.clip((r - np.hypot(u - iu, v - iv)) * cell + .5, 0, 1)[..., None]; return PAPER + (np.where(mint[..., None], c, INKC) - PAPER) * m
 def sun(a, f):   # his pupil turns into the spotlight of the next shot
     h, w = a.shape[:2]; k = h / 1920; m = marks(D, "istrip", "ink", f, w, h); c = m["lens"]; u = abs(m["lensr"][0] - c[0]); t = (f - 228) / 9; r = u * (.40 + .45 * t); o = paint(a, np.clip(cv2.GaussianBlur((wedges(h, w, c, 5, 26, r * 1.5, r * (2.3 + 1.0 * t), .075) > .5).astype("f4"), (0, 0), max(.6, .8 * k)), 0, 1), PAPER)
     for q, col in ((1.28, INKC), (1.12, PAPER), (.94, INKC), (.86, PAPER)): z = np.zeros((h, w), "u1"); cv2.circle(z, tuple(np.int32(c * 16)), int(r * q * 16), 255, -1, cv2.LINE_AA, 4); o = paint(o, z.astype("f4") / 255, col)
@@ -133,8 +135,8 @@ def sun(a, f):   # his pupil turns into the spotlight of the next shot
 def poster():   # him as a printed poster on a wall of cards
     a = W("ghero", "gold", 403); x = aux(D, "ghero", "gold", 403); h, w = a.shape[:2]; k = h / 1920; X, Y = xy(h, w); m = cv2.GaussianBlur((x[..., 0] > .6).astype("f4"), (0, 0), 2 * k) > .5; sh = cv2.GaussianBlur((x[..., 1] > .5).astype("f4"), (0, 0), 1.5 * k) > .5; s = cv2.medianBlur((np.clip(a, 0, 1) * 255).astype("u1"), max(3, int(11 * k) | 1)).astype("f4") / 255
     c = centre("ghero", "gold", 403, h, w); an = np.floor(np.arctan2(Y - c[1] - .06 * h, X - c[0]) / 6.2832 * 42).astype(int) % 4; o = np.array(((.045, .05, .045), (.95, .68, .24), (.03, .27, .18), (.85, .44, .16)), "f4")[an]
-    skin = (s[..., 1] - s[..., 0] > .07) & (s[..., 1] > .20); white = s.min(-1) > .40; line = (s.max(-1) > .16) & (s[..., 0] > s[..., 1]); d = cv2.distanceTransform((~m).astype("u1"), cv2.DIST_L2, 3) / k; o[(d > 0) & (d < 9)] = PAPER
-    o[m] = INKC; o[m & line] = (.80, .58, .22); o[m & skin] = ACC; o[m & white] = PAPER; o[sh] = INKC; gl = ((X - c[0]) * 1.0 + (Y - c[1]) * .5) % (w * .25) / (w * .25); core = cv2.erode(sh.astype("u1"), disk(12 * k)) > 0; o[core & ((gl > .30) & (gl < .42) | (gl > .47) & (gl < .50))] = PAPER; return cards(o)
+    skin = (s[..., 1] - s[..., 0] > .07) & (s[..., 1] > .20); white = (s.min(-1) > .40) & (s.max(-1) - s.min(-1) < .17); line = (s.max(-1) > .16) & (s[..., 0] > s[..., 1]); d = cv2.distanceTransform((~m).astype("u1"), cv2.DIST_L2, 3) / k; o[(d > 0) & (d < 9)] = PAPER
+    e = marks(D, "ghero", "gold", 403, w, h); neck = e["l"][1] + .76 * abs(e["r"][0] - e["l"][0]); head = m & (Y < neck); o[m] = INKC; o[m & line] = (.80, .58, .22); o[(m & skin) | head] = ACC; o[m & white & ~head] = PAPER; o[sh] = INKC; gl = ((X - c[0]) * 1.0 + (Y - c[1]) * .5) % (w * .25) / (w * .25); core = cv2.erode(sh.astype("u1"), disk(12 * k)) > 0; o[core & ((gl > .30) & (gl < .42) | (gl > .47) & (gl < .50))] = PAPER; return cards(o)
 NX, NY = 4, 5
 def cards(o):   # white rims, round corners, a sprout in two corners
     h, w = o.shape[:2]; k = h / 1920; x, y = xy(h, w); cw, ch = w / NX, h / NY; u, v = np.abs((x % cw) - cw / 2), np.abs((y % ch) - ch / 2); r = 26 * k; q = np.hypot(np.maximum(u - cw / 2 + r + 5 * k, 0), np.maximum(v - ch / 2 + r + 5 * k, 0)) - r; o = np.where((q > 0)[..., None], np.float32((.02, .05, .035)), np.where((q > -9 * k)[..., None], PAPER, o)); img = Image.fromarray((np.clip(o, 0, 1) * 255).astype("u1")); d = ImageDraw.Draw(img); t = 15 * k
@@ -155,7 +157,7 @@ ATLAS = None
 def ascii_(a, k):   # the same picture, typed
     global ATLAS
     if ATLAS is None: t = cv2.imread(HERE + "/code.png", 0).astype("f4") / 255; ATLAS = np.stack([t[j * 40:j * 40 + 40, i * 32:i * 32 + 32] for j in range(24) for i in range(64)])
-    h, w = a.shape[:2]; cw, ch = max(4, int(17 * k)), max(5, int(23 * k)); x, y = xy(h, w); y, x = y.astype(int), x.astype(int); cy, cx = y // ch, x // cw; s = cv2.blur(a, (cw, ch)); c = s[np.clip(cy * ch + ch // 2, 0, h - 1), np.clip(cx * cw + cw // 2, 0, w - 1)]; g = ATLAS[(cy * 7919 + cx * 104729) % len(ATLAS), (y % ch) * 40 // ch, (x % cw) * 32 // cw]; return np.clip(c * 2.5, 0, 1.25) * g[..., None] + c * .10
+    h, w = a.shape[:2]; cw, ch = max(4, int(17 * k)), max(5, int(23 * k)); x, y = xy(h, w); y, x = y.astype(int), x.astype(int); cy, cx = y // ch, x // cw; s = cv2.blur(a, (cw, ch)); c = s[np.clip(cy * ch + ch // 2, 0, h - 1), np.clip(cx * cw + cw // 2, 0, w - 1)]; g = ATLAS[(cy * 7919 + cx * 104729) % len(ATLAS), (y % ch) * 40 // ch, (x % cw) * 32 // cw]; c = np.clip(c, 0, 1) ** .62; y_ = c.mean(-1, keepdims=True); c = np.clip(y_ + (c - y_) * 1.6, 0, 1); o = c * 1.5 * np.clip(g * 1.8, 0, 1)[..., None] + c * .16 * (c.max(-1, keepdims=True) > .2); return o + blur(np.maximum(o - .35, 0), 6 * k) * .9
 def born(f, a):   # 556..583: gold turns into type, type turns into a man
     h, w = a.shape[:2]; k = h / 1920; x, y = xy(h, w); m = np.clip(aux(D, "cfront", "cyber", f)[..., 0] * 1.5, 0, 1); r = np.hypot((x / w - .5) * .72, y / h - .5) + (noise(h, w, 23 * k, 17 * k, 3) - .5) * .13; txt = ascii_(np.maximum(a, m[..., None] * .06), k)
     if f < 572:
@@ -170,6 +172,7 @@ def proj(f):
     a = W("proj", "noir", f); h, w = a.shape[:2]; k = h / 1920; m = marks(D, "proj", "noir", f, w, h); q = [m[n] for n in ("tl", "tr", "br", "bl")]; x, y = xy(h, w); i = 0 if f < 641 else 1 if f < 659 else 2; t0 = (623, 641, 659)[i]; n = ("ink", "vault", "gold")[i]; p = pic(n)
     if i and f - t0 < 5: s = out3((f - t0) / 5); p = np.roll(np.concatenate([p, pic(("ink", "vault", "gold")[i - 1])]), -int((1 - s) * p.shape[0]), 0)[:p.shape[0]]; p = streak(p, 1, 60 * k * (1 - s) + 1)
     back = out3((f - 622) / 6); full = [np.array(v, float) for v in ((0, -.02 * h), (w, -.02 * h), (w, 1.02 * h), (0, 1.02 * h))]; Q = [mixv(b, c_, back) for b, c_ in zip(full, q)]; p2 = still("ink")[int(h * .17 * back):int(h * mixv(1, .85, back))] if f < 629 else p; im, mk = quad(p2, Q, h, w); mk = mk[..., None]
+    if i: im = im * (1 + 1.1 * np.exp(-(f - t0) / 1.6))      # the lamp flares when the slide changes
     on = (.94 + .06 * np.sin(f * 2.1)) * (1 - sm(f, 674, 678)) * (.25 if f in (640, 658) else 1); eyes = (m["l"] + m["r"]) / 2; beam = np.zeros((h, w), "f4"); e = max(10 * k, abs(m["r"][0] - m["l"][0]) * .5); hull = cv2.convexHull(np.float32([eyes + (-e * .4, -14 * k), eyes + (e * .4, 14 * k), *q])); cv2.fillConvexPoly(beam, np.int32(hull * 16), 1.0, cv2.LINE_AA, 4); far = np.hypot(x - eyes[0], y - eyes[1]); ang = np.arctan2(y - eyes[1], x - eyes[0]); ray = .62 + .38 * np.sin(ang * 60 + .5 * np.sin(f * .3)) * np.sin(ang * 23 + 1)
     tint = p.mean((0, 1)); tint = tint / max(tint.max(), .05); B = (blur(beam, 6 * k) * ray * np.exp(-far / (900 * k)) * back)[..., None] * (.35 + .65 * tint); a = a * mixv(.0, 1, back); im = im * mixv(1, .86, back); o = a * (1 - mk * .9) + im * mk * on + blur(im * mk, 42 * k) * on * .28 + B * on * .75
     y0 = int(max(m["br"][1], m["bl"][1])); fl = y0 + int(.02 * h)
@@ -181,10 +184,10 @@ def flap(f, a):   # the machine looks for his name
     for i in range(N):
         x0 = i * cw; d.rounded_rectangle((x0 + 5, 6, x0 + cw - 5, H - 6), 12, fill=(5, 34, 44), outline=(34, 112, 132), width=3); off = 729 + (6 - i) * .8
         if f >= off + 1: continue
-        ch = Image.new("L", (cw, H), 0); ImageDraw.Draw(ch).text((cw / 2, H / 2), "٣٧؟#ن٥$٩م٠ق&٤ز"[g.integers(15)], font=ft, fill=255, anchor="mm"); s = abs(np.cos((f * .8 + i * 1.3))) if f < off else .12; hh = max(8, int(H * (.35 + .65 * s))); ch = ch.resize((cw, hh)); im.paste((214, 252, 255), (x0, (H - hh) // 2), ch); d.line((x0 + 5, H // 2, x0 + cw - 5, H // 2), fill=(3, 18, 24), width=5)
+        ch = Image.new("L", (cw, H), 0); ImageDraw.Draw(ch).text((cw / 2, H / 2), g.choice(list("٣٧؟#ن٥$٩م٠ق&٤ز")), font=ft, fill=255, anchor="mm"); s = abs(np.cos((f * .8 + i * 1.3))) if f < off else .12; hh = max(8, int(H * (.35 + .65 * s))); ch = ch.resize((cw, hh)); im.paste((214, 252, 255), (x0, (H - hh) // 2), ch); d.line((x0 + 5, H // 2, x0 + cw - 5, H // 2), fill=(3, 18, 24), width=5)
     p, mk = quad(np.asarray(im, "f4") / 255, q, h, w); mk = mk[..., None]; o = a * (1 - mk) + p * mk; hot = np.maximum(p - .55, 0) * mk; return o + blur(hot, 7 * k) * 1.1 + blur(hot, 26 * k) * .8
 def dark(f, a):   # 733..737: the lights go out, two eyes stay
-    h, w = a.shape[:2]; k = h / 1920; sh = body("who", "cyber", f)[1]; e = np.clip((a.min(-1) - .40) * 5, 0, 1) * sh; m = marks(D, "who", "cyber", f, w, h); t = sm(f, 732, 735); sq = .40 if f < 736 else .16; x, y = xy(h, w); cy = (m["l"][1] + m["r"][1]) / 2; e = e * (np.abs(y - cy) < (m["r"][0] - m["l"][0]) * .12 * sq * 2); g = e[..., None] * np.float32((.45, .92, 1)); return a * (1 - t) ** 2 * (.9 if f % 2 else .5) + (g * 1.2 + blur(g, 14 * k) * 1.5 + blur(g, 60 * k) * 1.4) * t
+    h, w = a.shape[:2]; k = h / 1920; sh = body("who", "cyber", f)[1]; e = np.clip((a.min(-1) - .40) * 5, 0, 1) * sh; m = marks(D, "who", "cyber", f, w, h); t = sm(f, 732, 735); sq = .40 if f < 736 else .16; x, y = xy(h, w); cy = (m["l"][1] + m["r"][1]) / 2; gap = m["r"][0] - m["l"][0]; e = e * (np.abs(y - cy) < gap * .24 * sq) * (np.minimum(np.abs(x - m["l"][0]), np.abs(x - m["r"][0])) < gap * .16); g = e[..., None] * np.float32((.45, .92, 1)); return a * (1 - t) ** 2 * (.9 if f % 2 else .5) + (g * 1.2 + blur(g, 14 * k) * 1.5 + blur(g, 60 * k) * 1.4) * t
 
 
 # ---- slots, mosaic, the drop
@@ -226,7 +229,7 @@ def embers(a, f, f0, seed, n, x0, x1, y0, col, up=.55, life=34, size=5):
 
 
 HIT = {28: 1, 82: .9, 140: 1.2, 161: 1.3, 180: 1.3, 238: .9, 305: .8, 327: .5, 403: 1.4, 454: .5, 523: .8, 528: .8, 534: 1.2, 717: .8, 738: 1.9, 770: .4, 775: .4, 781: .4, 786: .4, 792: .7, 981: .30}
-FLASH = {28: (.7, (1, .5, .4)), 140: (.9, (1, 1, 1)), 238: (1, (1, 1, 1)), 360: (.7, (1, .8, .45)), 403: (1, (1, .8, .45)), 469: (.5, (1, .85, .6)), 623: (.5, (1, 1, 1)), 641: (.35, (1, 1, 1)), 659: (.35, (1, 1, 1)), 738: (1.2, (1, .60, .24)), 796: (.7, (1, .95, .8)), 901: (.45, (.45, 1, .72)), 981: (.18, (.7, 1, .85))}
+FLASH = {28: (.38, (1, .45, .35)), 140: (.30, (1, 1, 1)), 238: (.35, (1, 1, 1)), 360: (.7, (1, .8, .45)), 403: (.55, (1, .8, .45)), 469: (.5, (1, .85, .6)), 623: (.5, (1, 1, 1)), 738: (1.2, (1, .60, .24)), 796: (.7, (1, .95, .8)), 901: (.45, (.45, 1, .72)), 981: (.18, (.7, 1, .85))}
 SPLITS = {28: 7, 82: 9, 140: 8, 161: 16, 180: 16, 403: 14, 534: 8, 738: 22, 754: 5, 766: 8}
 def shot_of(f): return next((k for k, v in SHOTS.items() if v["range"][0] <= f <= v["range"][1] and k != "still" and not (k == "dive" and f == 360) and not (k == "cfly" and f == 600)), None)
 def frame(f):
@@ -245,10 +248,10 @@ def frame(f):
         if s == name and f0 <= f < f0 + 8:
             t = (f - f0) / 8; X = aux(D, s, "ink", f)[..., 0]; free = 1 - np.clip(cv2.dilate(X, disk(7 * k)) * 3, 0, 1); C = np.array((c[0] * w, c[1] * h)); a = paint(a, wedges(h, w, C, f // 2, 34, h * (r0 + .16 * t), h * (.62 + .2 * t), .026 * (1 - t)) * free * (t < .8), PAPER); m, l = crown(h, w, (marks(D, s, "ink", f, w, h)["feet"] + np.array((0, 10 * k))), t, (.30 if name == "istep" else .17) * w); a = paint(paint(a, m * (t < .95), PAPER), l * (t < .95), INKC)
     if s == "istrip":
-        if f < 209: m, _ = memo("iwm", lambda: body("iwide", "ink", 199)); P = memo("iwp", lambda: pieces(memo("iw", lambda: W("iwide", "ink", 199)), m, 15, INKC * 0 + PAPER)); a = fly(a, P, (f - 199) / 10, memo("iwc", lambda: centre("iwide", "ink", 199, h, w)), reach=.55, spin=4, grow=.25, swirl=1.2)
+        if f < 209: m, _ = memo("iwm", lambda: body("iwide", "ink", 199)); P = memo("iwp", lambda: pieces(memo("iw", lambda: W("iwide", "ink", 199)), m, 24, PAPER)); a = fly(a, P, (f - 199) / 10, memo("iwc", lambda: centre("iwide", "ink", 199, h, w)), reach=.55, spin=4, grow=.45, swirl=1.2, subs=1)
         if f > 228: a = sun(a, f)
         if f > 233: a = zoomblur(a, .10 * (f - 233))
-    if s == "izoom" and f >= 263: a = halftone(a, max(10 * k, 14 * k * 1.36 ** (f - 263)))
+    if s == "izoom" and f >= 263: a = halftone(a, 14 * k * 62 ** ((f - 263) / 12), mixv(1, .58, sm(f, 269, 275)))
     if s == "dial" and f < 281: t = sm(f, 275, 281); r = np.hypot(x - w / 2, y - h / 2) / h; m = np.clip((mixv(.18, .7, t) - r) * h / (4 * k), 0, 1)[..., None]; a = PAPER + (a - PAPER) * m
     if s == "explode" and f > 347: a = zoomblur(a, .06 * (f - 347))
     if s == "dive": a = zoomblur(a, .05 + .10 * (f < 353) + .16 * sm(f, 356, 359), rot=.10 * sm(f, 355, 359)); t = sm(f, 356.5, 360); a = a * (1 - t) + zoomblur(memo("bars", lambda: W("bars", "vault", 360)), .5 * (1 - t), rot=.2 * (1 - t)) * t
@@ -263,7 +266,7 @@ def frame(f):
     if s == "spin" and f > 515: a = zoomblur(a, .035 * (f - 515))
     if s == "allin" and f < 529: a = build(a, s, wd, f, 1 - sm(f, 520, 528), 9, PAPER, reach=.7, spin=4, grow=1.0)
     if s == "cfront": a = born(f, a)
-    if s == "cscreen" and f < 608: a = build(a, s, wd, f, 1 - sm(f, 598, 607), 12, (.35, .9, 1), floor=.5, reach=.45, spin=0, grow=.1)
+    if s == "cscreen" and f < 608: a = build(a, s, wd, f, 1 - sm(f, 598, 607), 12, (.35, .9, 1), reach=.45, spin=0, grow=.1)
     if s == "cscreen" and f > 610: a = lensview(f, a)
     if s == "who" and f >= 720: a = flap(f, a) if f < 734 else a
     if s == "who" and f >= 733: a = dark(f, a)
