@@ -35,6 +35,8 @@ export interface TaskCandidate {
 export interface TaskPlanLine {
   candidate: TaskCandidate;
   daysLeft: number;
+  /** false = الأيام تقدير بواحدة في الجرعة، ومابتتقالش في الرسالة. */
+  daysKnown: boolean;
   suggestedQty: number;
 }
 
@@ -50,7 +52,7 @@ export function medicineTaskLine(c: TaskCandidate): TaskPlanLine | null {
     c.today,
   );
   if (!run) return null;
-  return { candidate: c, daysLeft: run.daysLeft, suggestedQty: Math.max(1, Math.ceil(run.dailyUnits * SUGGESTED_SUPPLY_DAYS)) };
+  return { candidate: c, daysLeft: run.daysLeft, daysKnown: run.daysKnown, suggestedQty: Math.max(1, Math.ceil(run.dailyUnits * SUGGESTED_SUPPLY_DAYS)) };
 }
 
 /**
@@ -91,7 +93,7 @@ function daysText(days: number): string {
 export function medicineTaskMessage(l: TaskPlanLine, nearest: readonly NearPharmacy[]): string {
   const c = l.candidate;
   const who = c.person && c.person.trim() ? ` (${c.person.trim()})` : "";
-  const head = `${c.item_name.trim()}${who} ${daysText(l.daysLeft)}.`;
+  const head = `${c.item_name.trim()}${who} ${l.daysKnown ? daysText(l.daysLeft) : "قرب يخلص، ومش معروف بيكفي كام يوم"}.`;
   const shop = nearest.length === 0
     ? ""
     : ` أقرب صيدلية: ${nearest[0].name} على بعد ${nearest[0].meters} متر.`;

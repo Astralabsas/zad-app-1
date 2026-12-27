@@ -1,7 +1,8 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
 Deno.env.set("ZAD_PROVIDER", "gemini");
-Deno.env.set("GROQ_API_KEY", "test-groq-key");
+// _1 like every other test: env is process-wide, and a bare GROQ_API_KEY would leak a 5th key into later files.
+Deno.env.set("GROQ_API_KEY_1", "g1");
 Deno.env.set("ZAD_API_KEY_1", "k1");
 Deno.env.set("ZAD_MODEL_FALLBACKS", "model-b");
 const { callModel, setModelCooldownMsForTests } = await import("./callModel.ts");

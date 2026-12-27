@@ -4,7 +4,7 @@
 // فـdosesTakenSince = 0 (زي medicineStock.ts). أيام التوريد من العميل (افتراضي ٣ + ٢ أمان). مفيش منطقة زمنية لكل فرد
 // في الجداول، فميعاد الجرعة بمنطقة حساب العميل، أو time_zone لو قالها.
 
-import { daysOfSupply, DOSE_TIME_RE, nextDose, type PharmacyStockInput, remainingUnits, reorderPoint, shouldReorder } from "../_shared/or/pharmacyStock.ts";
+import { daysOfSupply, doseSize, DOSE_TIME_RE, nextDose, type PharmacyStockInput, remainingUnits, reorderPoint, shouldReorder } from "../_shared/or/pharmacyStock.ts";
 
 export type PharmacyRow = {
   name: string;
@@ -53,11 +53,11 @@ export function describeReorder(rows: readonly PharmacyRow[], v: ReorderInput, n
       continue;
     }
     const times = Number(r.daily_dose_count ?? 0);
-    const units = Number(r.units_per_dose ?? 1);
+    const dose = doseSize(r.units_per_dose);
     const i: PharmacyStockInput = {
       restockQty: Math.max(0, Number(r.remaining_quantity)),
       dosesTakenSince: 0,
-      unitsPerDose: Number.isFinite(units) && units > 0 ? units : 1,
+      unitsPerDose: dose.units,
       timesPerDay: Number.isFinite(times) && times > 0 ? times : 0,
       leadTimeDays: v.leadTimeDays,
       safetyDays: v.safetyDays,
@@ -66,6 +66,8 @@ export function describeReorder(rows: readonly PharmacyRow[], v: ReorderInput, n
     let line = `- ${r.name}${who}: باقي ${remainingUnits(i)} وحدة`;
     if (days === null) {
       line += "، مفيش جدول جرعات فمفيش حساب أيام.";
+    } else if (!dose.known && i.restockQty > 0) {
+      line += `، مش معروف بيكفي كام يوم لأن الجرعة كام وحدة ماتسجلتش — ${shouldReorder(i) ? "اطلبه دلوقتي" : "لسه بدري"}. اسأله مرة: بياخد كام في المرة؟ وسجّلها بـunits_per_dose.`;
     } else {
       line += `، يكفي ${days} يوم، نقطة الطلب ${reorderPoint(i)} وحدة — ${shouldReorder(i) ? "اطلبه دلوقتي" : "لسه بدري"}.`;
     }

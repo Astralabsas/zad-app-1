@@ -44,7 +44,7 @@ Deno.test("the owner's house, as the staff see it", () => {
   // Only the course: insulin is recurring, so it ran out rather than finished.
   assert(s.includes("pharmacy: كورس خلص ولسه في الصيدلية: مضاد حيوي"), s.join("\n"));
   assert(s.includes("pharmacy: دوا متجدد خلص خالص: انسولين"), s.join("\n"));
-  assert(s.includes("pharmacy: دوا متجدد فاضله ٣ أيام أو أقل: كونكور"), s.join("\n"));
+  assert(s.includes("pharmacy: دوا متجدد قرب يخلص: كونكور"), s.join("\n"));
   assert(s.includes("pharmacy: أدوية من غير مواعيد: فيتامين د"), s.join("\n"));
   assert(s.includes("pharmacy: صلاحية بتخلص خلال أسبوعين: فيتامين د"), s.join("\n"));
   assert(s.includes("finance: مفيش ولا معاملة اتسجلت من أسبوع"), s.join("\n"));
