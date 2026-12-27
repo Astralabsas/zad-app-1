@@ -123,6 +123,10 @@ const NOT_ONE_PRICE = words(
 );
 /** Money arriving or moving: never read as «item + amount» spent. */
 const MONEY_IN = words("استلمت|جالي|نزلي|وصلني|بعت|سحبت|شحنت");
+/** Money somebody holds or has left («معايا», «اللي في الدرج», «باقي»): not money spent. statedCash.ts reads it. */
+const HELD = words(
+  "[وف]?(?:معايا|معاي|معي|وياي|عندي|معانا|معنا|ويانا|عندنا|فاضلي|باقيلي|فاضل|باقي|متبقي|اتبقي|بقي|صفي|اللي (?:ف|في) (?:ايدي|جيبي|بوكي|الدرج|المحفظه|البوك|الجيب)|اللي (?:ببوكي|بجيبي|بالمحفظه|بالبوك|بالدرج))",
+);
 /** Words an income carries: «المرتب 18000» and «سجل بونص 1000» must never be recorded as spent. */
 const INCOME_WORD = words("مرتب|مرتبي|راتب|راتبي|دخل|عيديه|مكافاه|بونص|بونس|حافز|حوافز|عموله|ارباح|ايراد|تعويض|منحه|هديه|كاش باك|كاشباك");
 
@@ -169,6 +173,7 @@ function parseMoney(message: string): FastIntent | null {
   // «حلاقة 80»: item and amount, nothing else.
   if (!commanded && !income && !spent && !(bareMoneyLog(text) && !MONEY_IN.test(plain))) return null;
   if (!income && INCOME_WORD.test(plain)) return null;
+  if (!commanded && !income && !spent && HELD.test(plain)) return null;
   // «ضيف لبن 2» is two bottles of milk, not a 2-pound expense, and «ضيف موعد الدكتور 5» is
   // not money at all: the proposal card turned household requests into expenses (owner,
   // 2026-11-09, «اللي بطلبه من البوت مش بلاقيه»). «ضيف» counts as a log only with a currency.
