@@ -728,14 +728,14 @@ class TasbihaTree {
   String get stageEmoji => emoji?.isNotEmpty ?? false ? emoji! : '🌱';
 }
 
-/// A child's real spending this month against their own budget — Kotlin's
-/// `ChildSpending`, from the bank channel, not from the chat.
+/// A child's real spending this cycle against their own budget — Kotlin's
+/// `ChildSpending`, the server's figure, not from the chat.
 @immutable
 class ChildSpending {
   /// Creates a figure.
   const new({required this.monthlyTotal, required this.budgetCeiling});
 
-  /// What the child spent this month.
+  /// What the child spent this cycle.
   final double monthlyTotal;
 
   /// Their own monthly limit; 0 when none.
