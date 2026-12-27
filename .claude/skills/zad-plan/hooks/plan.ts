@@ -57,7 +57,7 @@ export function ago(then: number, now: number): string {
 }
 
 type Check = { __typename: string; status?: string; conclusion?: string }
-export type Pull = { number: number; state: string; mergedAt: string | null; statusCheckRollup: Check[] }
+export type Pull = { number: number; state: string; statusCheckRollup: Check[] }
 export type Run = { status: string; conclusion: string; createdAt: string }
 
 /** What GitHub says of a pull request: delivered, or how its checks stand. */
@@ -77,8 +77,8 @@ export function pullLine({ state, statusCheckRollup }: Pull): string {
 export const MERGED = 'merged'
 
 /** What went in since this time yesterday. It moves with every merge, whether or not the plan file was touched. */
-export function mergedLine(pulls: Pull[], now: number): string {
-  const count = pulls.filter(({ mergedAt }) => mergedAt && now - Date.parse(mergedAt) < 86_400_000).length
+export function mergedLine(merged: { mergedAt: string }[], now: number): string {
+  const count = merged.filter(({ mergedAt }) => now - Date.parse(mergedAt) < 86_400_000).length
 
   return count > 0 ? `اتدمج في آخر ٢٤ ساعة: ${digits(count)}` : ''
 }

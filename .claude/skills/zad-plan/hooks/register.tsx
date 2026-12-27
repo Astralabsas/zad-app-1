@@ -84,15 +84,17 @@ async function refreshStates($: EngineInterface): Promise<void> {
     return JSON.parse(stdout) as T[]
   }
   try {
-    const [pulls, runs] = await Promise.all([
-      ask<Pull>(['pr', 'list', '--state', 'all', '-L', '40'], 'number,state,mergedAt,statusCheckRollup'),
+    const [pulls, runs, merged] = await Promise.all([
+      ask<Pull>(['pr', 'list', '--state', 'all', '-L', '40'], 'number,state,statusCheckRollup'),
       ask<Run>(['run', 'list', '--workflow', 'emulator-visual-check.yml', '-L', '1'], 'status,conclusion,createdAt'),
+      // Listed by the day they were opened, so an old one merged today needs the longer list.
+      ask<{ mergedAt: string }>(['pr', 'list', '--state', 'merged', '-L', '100'], 'mergedAt'),
     ])
     const next: States = Object.fromEntries(
       pulls.map(pull => [String(pull.number), pullLine(pull)]),
     )
     const now = await $.clock.now()
-    next[MERGED] = mergedLine(pulls, now)
+    next[MERGED] = mergedLine(merged, now)
     if (runs[0]) next[EMULATOR] = runLine(runs[0], now)
     await update($, states, () => next)
   } catch {

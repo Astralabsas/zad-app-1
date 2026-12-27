@@ -74,16 +74,14 @@ test('a row says what GitHub says, without anyone writing it', () => {
   const check = (status: string, conclusion: string) => ({ __typename: 'CheckRun', status, conclusion })
   const preview = { __typename: 'StatusContext' }
   const open = (...statusCheckRollup: Parameters<typeof pullLine>[0]['statusCheckRollup']) =>
-    pullLine({ number: 7, state: 'OPEN', mergedAt: null, statusCheckRollup })
+    pullLine({ number: 7, state: 'OPEN', statusCheckRollup })
   expect(open(check('COMPLETED', 'SUCCESS'), check('COMPLETED', 'SKIPPED'), preview)).toBe('الفحوص كلها عدّت، ومستني النشر')
   expect(open(check('IN_PROGRESS', ''), check('COMPLETED', 'SUCCESS'))).toBe('الفحوص شغالة، باقي ١')
   expect(open(check('COMPLETED', 'FAILURE'), check('IN_PROGRESS', ''))).toBe('الفحوص: ١ وقع')
   expect(open(preview)).toBe('مستني الفحوص')
-  const merged = (hoursAgo: number) => ({
-    number: 7, state: 'MERGED', mergedAt: new Date(NOW - hoursAgo * 60 * MINUTE).toISOString(), statusCheckRollup: [],
-  })
-  expect(pullLine(merged(1))).toBe('اتدمج')
-  expect(mergedLine([merged(1), merged(23), merged(25), { ...merged(1), mergedAt: null }], NOW)).toBe('اتدمج في آخر ٢٤ ساعة: ٢')
+  expect(pullLine({ number: 7, state: 'MERGED', statusCheckRollup: [] })).toBe('اتدمج')
+  const merged = (hoursAgo: number) => ({ mergedAt: new Date(NOW - hoursAgo * 60 * MINUTE).toISOString() })
+  expect(mergedLine([merged(1), merged(23), merged(25)], NOW)).toBe('اتدمج في آخر ٢٤ ساعة: ٢')
   expect(mergedLine([merged(25)], NOW)).toBe('')
   const createdAt = new Date(NOW - 5 * MINUTE).toISOString()
   expect(runLine({ status: 'queued', conclusion: '', createdAt }, NOW)).toBe('شغال، بدأ من ٥ دقيقة')
