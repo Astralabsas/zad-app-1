@@ -1,0 +1,32 @@
+name: promo-zado-layers
+# Watches frames/** only; the bot commit touches hf/assets/keys/**, so it cannot retrigger this workflow.
+on:
+  push:
+    branches: [promo/zado-trend]
+    paths:
+      - promo-shorts/zado-trend/frames/**
+      - .github/workflows/promo-zado-layers.yml
+      - promo-shorts/scripts/zado_layers.py
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  layers:
+    if: ${{ !contains(github.event.head_commit.message, '[skip layers]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install "rembg[cpu]==2.0.67" pillow
+      - run: python promo-shorts/scripts/zado_layers.py
+      - name: commit keys
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add promo-shorts/zado-trend/hf/assets/keys
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -m "chore(promo): zado layers (bg + cutouts) [skip layers]"
+          git pull --rebase origin promo/zado-trend
+          git push origin HEAD:promo/zado-trend

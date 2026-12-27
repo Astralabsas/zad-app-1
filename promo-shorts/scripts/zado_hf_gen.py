@@ -39,6 +39,13 @@ def scene(sid, dur, bg, css, body, js, ex=("#1B4332", "#143225")):
 """
     open(f"{D}/compositions/{sid}.html", "w").write(html)
 
+def fg(sid, origin):
+    """Cutout layer wrapper (punch) + img (parallax), only if the _fg.png exists at generation time."""
+    ok = os.path.exists(f"{D}/assets/keys/{sid}_fg.png")
+    css = f"  #{sid}-fw {{ transform-origin: {origin}; }}\n  #{sid}-f {{ width: 100%; height: 100%; object-fit: cover; transform-origin: {origin}; }}\n" if ok else ""
+    html = f'\n  <div id="{sid}-fw" class="full"><img id="{sid}-f" class="full" src="assets/keys/{sid}_fg.png" alt=""></div>' if ok else ""
+    return ok, css, html
+
 def slam(sel, at, frm="rotationX: -75, z: -400, scale: 1.6"):
     return (f'  tl.fromTo({sel}, {{ opacity: 0, {frm}, transformPerspective: 900 }}, '
             f'{{ opacity: 1, rotationX: 0, rotationY: 0, z: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)" }}, {at});\n')
@@ -49,13 +56,16 @@ def bob(sel, dur, amp=18, cyc=0.625):
             f'repeat: {reps*2+1} }}, 0);\n')
 
 # s1 — keyframe: Zado lowers his shades; push-in to the eyes, heartbeat shake
-scene("s1", 1.875, "#030a07", """
+f1, f1css, f1html = fg("s1", "50% 45%")
+scene("s1", 1.875, "#030a07", f1css + """
   #s1-k { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 45%; }
   #s1-vig { background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.75)); }
-""", """  <img id="s1-k" class="full" src="assets/keys/s1.jpg" alt="">
+""", """  <img id="s1-k" class="full" src="assets/keys/s1.jpg" alt="">""" + f1html + """
   <div id="s1-vig" class="full"></div>""",
-'  tl.fromTo(q("k"), { scale: 1.0, opacity: 0 }, { scale: 1.3, opacity: 1, duration: 1.875, ease: "power2.in" }, 0);\n'
+(f'  tl.fromTo(q("k"), {{ scale: 1.0, opacity: 0 }}, {{ scale: {1.18 if f1 else 1.3}, opacity: 1, duration: 1.875, ease: "power2.in" }}, 0);\n'
 '  tl.fromTo(q("k"), { x: 0 }, { x: -14, duration: 0.06, yoyo: true, repeat: 3 }, 1.25);\n')
++ ('  tl.fromTo(q("f"), { scale: 1.0, y: 20, opacity: 0 }, { scale: 1.12, y: 0, opacity: 1, duration: 1.875, ease: "power2.in" }, 0);\n'
+'  tl.fromTo(q("fw"), { scale: 1 }, { scale: 1.06, duration: 0.15, ease: "power2.out", yoyo: true, repeat: 1 }, 1.25);\n' if f1 else ""))
 
 # s2 — beat montage, one pose per beat, colour block swaps, «بذرة وحدة»
 poses = [("happy", "#7AE3B6"), ("idea", "#1B4332"), ("travel", "#FF8D9A"), ("kitchen", "#A6F5D9")]
@@ -72,18 +82,21 @@ scene("s2", 2.5, "#7AE3B6", """
 """, body, js)
 
 # s3 — keyframe: suited Zado in a rainy Najd alley, «أربع عوالم»
-scene("s3", 3.125, "#05070f", """
+f3, f3css, f3html = fg("s3", "50% 60%")
+scene("s3", 3.125, "#05070f", f3css + """
   #s3-k { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 60%; }
   #s3-rain { inset: -400px 0 0 0; opacity: .35;
     background: repeating-linear-gradient(105deg, transparent 0 22px, rgba(166,245,217,.55) 22px 24px, transparent 24px 61px); }
   #s3-shade { background: linear-gradient(rgba(5,7,15,.55), transparent 35%, transparent 75%, rgba(5,7,15,.6)); }
   #s3-tag { position: absolute; top: 1700px; left: 0; right: 0; text-align: center; font: 900 64px "Cairo"; color: #A6F5D9; letter-spacing: 4px; }
-""", """  <img id="s3-k" class="full" src="assets/keys/s3.jpg" alt="">
+""", """  <img id="s3-k" class="full" src="assets/keys/s3.jpg" alt="">""" + f3html + """
   <div id="s3-rain" class="full"></div>
   <div id="s3-shade" class="full"></div>
   <div id="s3-t" class="w3d" style="top:180px"><span id="s3-w" class="word" style="font-size:200px" data-var-text="w_worlds">أربع عوالم</span></div>
   <div id="s3-tag" data-var-text="tag_najd">١ · نجد</div>""",
 '  tl.fromTo(q("k"), { scale: 1.18, x: 40 }, { scale: 1.0, x: 0, duration: 3.125, ease: "power2.out" }, 0);\n'
++ ('  tl.fromTo(q("f"), { scale: 1.0, y: 20 }, { scale: 1.08, y: 0, duration: 3.125, ease: "power2.out" }, 0);\n'
+'  tl.fromTo(q("fw"), { scale: 1 }, { scale: 1.07, duration: 0.15, ease: "power2.out", yoyo: true, repeat: 1 }, 0.625);\n' if f3 else "") +
 '  tl.fromTo(q("rain"), { y: 0 }, { y: 400, duration: 3.125, ease: "none" }, 0);\n'
 + slam('q("w")', 0.625) +
 '  tl.fromTo(q("tag"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.25 }, 1.25);\n',
