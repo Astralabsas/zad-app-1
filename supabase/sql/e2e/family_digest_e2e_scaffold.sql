@@ -27,14 +27,15 @@ create table public.family_groups (id uuid primary key default gen_random_uuid()
 create table public.family_members (
   id uuid primary key default gen_random_uuid(), family_id uuid, user_id uuid, role text default 'member', alias text,
   created_at timestamptz default now(), balance numeric default 0, savings_goal numeric default 0, zad_id text,
-  last_seen_at timestamptz default timezone('utc', now()), daily_limit numeric, weekly_limit numeric);
+  last_seen_at timestamptz default timezone('utc', now()), daily_limit numeric, weekly_limit numeric,
+  is_home boolean not null default true, child_mode boolean not null default false);
 create table public.family_chores (
   id uuid primary key default uuid_generate_v4(), family_id uuid not null, assigned_to uuid not null, title text not null,
   due_date text, is_completed boolean not null default false, created_at timestamptz default timezone('utc', now()),
   reward_amount numeric default 0);
 create table public.zad_pharmacy_items (
   id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, name text not null,
-  active_ingredient text, category text not null default 'عام', dosage text, remaining_quantity integer not null default 1,
+  active_ingredient text, units_per_dose numeric, category text not null default 'عام', dosage text, remaining_quantity integer not null default 1,
   unit text not null default 'قرص', daily_dose_count integer not null default 1, expiry_date text,
   price double precision not null default 0.0, is_recurring boolean not null default false,
   family_member_id uuid references public.family_members(id) on delete set null, created_at timestamptz default now(),

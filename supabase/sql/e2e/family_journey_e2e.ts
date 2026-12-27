@@ -197,10 +197,10 @@ async function newHousehold() {
   await db("POST", "rpc/e2e_users", { p: [SON, MUM, GIRL, UNCLE] });
   await db("POST", "family_groups", { id: family });
   await db("POST", "family_members", [
-    { family_id: family, user_id: SON, role: "member", alias: "أنا" },
-    { family_id: family, user_id: MUM, role: "admin", alias: "ماما" },
-    { family_id: family, user_id: GIRL, role: "child", alias: "البنت" },
-    { family_id: family, user_id: UNCLE, role: "member", alias: "خالو" },
+    { family_id: family, user_id: SON, role: "member", child_mode: false, alias: "أنا" },
+    { family_id: family, user_id: MUM, role: "admin", child_mode: false, alias: "ماما" },
+    { family_id: family, user_id: GIRL, role: "child", child_mode: true, alias: "البنت" },
+    { family_id: family, user_id: UNCLE, role: "member", child_mode: false, alias: "خالو" },
   ]);
   await db("POST", "zad_family_shares", { family_id: family, owner_id: MUM, viewer_id: SON, scope: "medicines", status: "granted" });
   for (const [user, chat] of Object.entries(CHAT)) {

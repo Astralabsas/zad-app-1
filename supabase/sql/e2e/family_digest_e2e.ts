@@ -56,7 +56,7 @@ await must(sb.from("family_chores").insert([
   chore(F2, M(5), "مهمة الوحيد", YESTERDAY),
 ]), "chores");
 const med = (user_id: string, name: string, remaining_quantity: number, is_private = false) =>
-  ({ user_id, name, remaining_quantity, daily_dose_count: 1, is_private });
+  ({ user_id, name, remaining_quantity, daily_dose_count: 1, units_per_dose: 1, is_private });
 await must(sb.from("zad_pharmacy_items").insert([
   med(MOM, "دوا الضغط", 2, true), // خاص: البالغين التانيين مايشوفوهوش
   med(DAD, "فيتامين", 2), // مفتوح للبالغين
