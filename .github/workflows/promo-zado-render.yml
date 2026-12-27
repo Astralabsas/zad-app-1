@@ -36,6 +36,8 @@ jobs:
           assert abs(d - 30) < 0.3, d
           print("ok", d)
           PY
+      - name: no-music copy (add the trending sound inside TikTok)
+        run: ffmpeg -v error -i zado-trend.mp4 -c:v copy -an zado-trend-nomusic.mp4
       - name: contact sheet (one frame per shot)
         run: |
           i=0; for t in 1.2 3 6 10 14 18 22.5 26 29; do i=$((i+1)); ffmpeg -v error -ss $t -i zado-trend.mp4 -frames:v 1 -vf scale=270:-1 f_$i.png; done
@@ -45,5 +47,6 @@ jobs:
           name: zado-trend
           path: |
             promo-shorts/zado-trend/hf/zado-trend.mp4
+            promo-shorts/zado-trend/hf/zado-trend-nomusic.mp4
             promo-shorts/zado-trend/hf/sheet.png
             promo-shorts/zado-trend/hf/check.json
