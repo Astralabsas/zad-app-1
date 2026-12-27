@@ -55,7 +55,7 @@ const SAY = {
   changedPart: (asker: string, words: string) => `عرّفت ${asker} إن ردك اتغيّر: «${words}» بس، والسبب ماقلتوش.`,
   onlyYou: "فاضل إنت، أو حد من بره البيت. الميعاد نفسه زي ما هو.",
   takesYou: (who: string) => `اللي أكّد: ${who}.`,
-  notYet: (asker: string, who: string) => `${asker} سأل ${who}، ولسه محدش أكّد. أول ما حد يأكّد هتلاقيه هنا.`,
+  notYet: (asker: string, who: string) => `${asker} سأل ${who}، ولسه محدش أكّد.`,
   askThem: (asker: string) => `فيه رد وصل ${to(asker)}، اسأله عنه.`,
   recorded: (who: string, facts: string) => `المتسجل عند ${who} في اليومين الجايين: ${facts}.`,
 };

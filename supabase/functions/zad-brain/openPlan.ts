@@ -97,7 +97,7 @@ export async function loadPlan(
     // A part of a day plan is «done» from the moment it is agreed to, so it is only agreed.
     if (e.status === "done" && !e.payload?.plan_key) out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
     else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: ${name(e.to_user_id)} وافق، ومستنيين تأكيده`);
-    else if (/declined|unavailable/.test(e.status)) { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} مش هيقدر، محتاج حد تاني`); }
+    else if (/declined|unavailable/.test(e.status)) { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
     else out.left.push(mine ? `${what}: مستني ردك على ${name(e.from_user_id)}` : `${what}: مستنيين رد ${name(e.to_user_id)}`);
   }
   for (const c of (chores.data ?? []) as Array<{ title: string; is_completed: boolean; response_status: string | null }>) {
