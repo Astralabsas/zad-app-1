@@ -17,6 +17,7 @@ import { loadPaidRows, paidBefore } from "./ownPurchasePrice.ts";
 import { samePantryItem } from "./pantryMatch.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { isVirtual } from "./familyDayPeople.ts";
+import { fairnessReason, NO_LOAD, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
 import { isRepairVisit, openNotes, thingIn } from "./homeMatter.ts";
 
 export type Home = { sender: MeshMember; members: MeshMember[] };
@@ -247,6 +248,8 @@ export interface Errand {
   startMin: number;
   /** Another adult who could go, for the other option. */
   other: { who: Person; startMin: number } | null;
+  /** Why this one, when the week behind them decided it. */
+  fairReason?: string | null;
 }
 
 const OPEN = 10 * 60, CLOSE = 21 * 60, ERRAND_MIN = 45;
@@ -254,10 +257,11 @@ const OPEN = 10 * 60, CLOSE = 21 * 60, ERRAND_MIN = 45;
 /** One errand for everything: an adult already out, else the first hour an adult is free. An elder only when no one else can. */
 export function planErrand(i: {
   needs: readonly DayNeed[]; tasks: readonly FamilyOrTask[]; assignments: readonly TaskAssignment[]; me: string; home: Home | null; times: Times;
-  refused: ReadonlySet<string>; nowMin: number;
+  refused: ReadonlySet<string>; nowMin: number; load?: WeeklyLoad;
 }): Errand | null {
   const needs = i.needs.filter((n) => !n.inCharge);
   if (!needs.length) return null;
+  const load = i.load ?? NO_LOAD;
   // Nobody can be asked without a name.
   const all = people(i.home, i.me), adults = all.filter((p) => !p.minor && !i.refused.has(p.userId) && (p.alias || p.userId === i.me));
   const kids = new Set(all.filter((p) => p.minor).map((p) => p.userId));
@@ -277,16 +281,24 @@ export function planErrand(i: {
       return who && !elsewhere ? [{ who, after: t, startMin: t.endMin }] : [];
     });
   const busy = busySlots(adults.map((p) => p.userId), kept, awake(i.times));
-  const trip = (from: readonly Person[]) => {
+  const trip = (from: readonly Person[], week: WeeklyLoad) => {
+    const fair = sortByFairness(from, week);
     for (let m = Math.max(OPEN, Math.ceil(i.nowMin / 60) * 60); m + ERRAND_MIN <= CLOSE; m += 60) {
-      const free = freeAdult({ startMin: m, endMin: m + ERRAND_MIN }, "", from, busy);
-      if (free) return { who: from.find((p) => p.userId === free.userId)!, after: null, startMin: m };
+      const free = freeAdult({ startMin: m, endMin: m + ERRAND_MIN }, "", fair, busy);
+      if (free) return { who: fair.find((p) => p.userId === free.userId)!, after: null, startMin: m };
     }
     return null;
   };
-  const pick = (from: readonly Person[]) => out.find((o) => from.includes(o.who)) ?? trip(from);
-  const best = pick(adults.filter((p) => !p.elder)) ?? pick(adults);
-  return { needs, who: null, after: null, startMin: 0, ...best, other: trip(adults.filter((p) => !p.elder && p !== best?.who)) };
+  // A medicine goes with the first outing; anything else may wait for whoever carried less this week.
+  const pick = (from: readonly Person[], week: WeeklyLoad) =>
+    sortByFairness(out.filter((o) => from.includes(o.who)).map((o) => ({ ...o, userId: o.who.userId })), needs.some((n) => n.kind === "medicine") ? NO_LOAD : week)
+      .map(({ who, after, startMin }) => ({ who, after, startMin })).at(0) ?? trip(from, week);
+  const nonElders = adults.filter((p) => !p.elder);
+  const choose = (week: WeeklyLoad) => pick(nonElders, week) ?? pick(adults, week);
+  const best = choose(load), anyWeek = choose(NO_LOAD);
+  // Said only when the week really changed who goes.
+  const fairReason = best && anyWeek && best.who !== anyWeek.who ? fairnessReason(best.who, anyWeek.who, i.me) : null;
+  return { needs, who: null, after: null, startMin: 0, ...best, other: trip(nonElders.filter((p) => p !== best?.who), load), fairReason };
 }
 
 /** The errand as the one who goes may read it: a medicine closed to them is only «حاجة للبيت». */
@@ -372,6 +384,7 @@ export function dayLines(i: {
   if (errand?.who) {
     const name = errand.who.userId === i.me ? "إنت" : errand.who.alias ?? "الفرد ده";
     why.push(errand.after ? `${name} بره البيت أصلاً، فمفيش مشوار لوحده` : `${clock(errand.startMin)} أول ساعة فيها حد فاضي`);
+    if (errand.fairReason) why.push(errand.fairReason);
   }
   if (why.length) after.push(`السبب: ${why.join("؛ ")}.`);
 

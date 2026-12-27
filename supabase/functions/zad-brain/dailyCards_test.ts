@@ -264,3 +264,36 @@ Deno.test("the daily path returns before any model call", async () => {
   assert(!branch.includes("callModel("));
   assertMatch(branch, /input_tokens: 0[\s\S]*return new Response/);
 });
+
+Deno.test("non-Telegram users get sub_due cards for subscriptions renewing within 3 days; Telegram and minors do not", async () => {
+  const calm = snapshot({ available: 100, rescue: null, obligation_detection: null, cash_reconciliation: null });
+  const inTwoDays = new Date(NOW + 2 * 86_400_000).toISOString().slice(0, 10);
+  const inTenDays = new Date(NOW + 10 * 86_400_000).toISOString().slice(0, 10);
+  const dueDay = Number(inTwoDays.slice(8, 10));
+  const subs = [
+    { title: "نتفلكس", amount: 150, renewal_date: null, due_day: dueDay, billing_cycle: "MONTHLY" },
+    { title: "دومين", amount: 400, renewal_date: today, due_day: null, billing_cycle: "ONE_TIME" },
+    { title: "بعيد", amount: 90, renewal_date: inTenDays, due_day: null, billing_cycle: "ONE_TIME" },
+  ];
+
+  const app = await runDailyCards(fakeSb({ zad_subscriptions: subs }), "u", calm, [], false, NOW);
+  assertEquals(app.length, 2);
+  assert(app.every((c) => c.input.dedupe_key.startsWith("sub_due_")));
+  assertMatch(app[0].input.title, /تجديد اشتراك قرب/);
+  assertMatch(app[0].input.body, /«نتفلكس» تجديده يوم .*: 150 جنيه/);
+  assertMatch(app[1].input.body, /«دومين» تجديده يوم .*: 400 جنيه/);
+
+  // Telegram-bound users already get runDailySubscriptionAlerts from the bot.
+  const bot = fakeSb({ zad_subscriptions: subs, telegram_bindings: [{ chat_id: 1 }] });
+  assertEquals(await runDailyCards(bot, "u", calm, [], false, NOW), []);
+
+  // Minors never get subscription renewal cards.
+  assertEquals(await runDailyCards(fakeSb({ zad_subscriptions: subs }), "u", calm, [], true, NOW), []);
+
+  // Cancelled subscription closes its open sub_due card.
+  const key = app[0].input.dedupe_key;
+  const past = [{ dedupe_key: key, body: "", updated_at: `${today}T05:00:00Z`, status: "pending", expires_at: "2099-01-01" }];
+  const closed: string[] = [];
+  assertEquals(await runDailyCards(fakeSb({ zad_insights: past, zad_subscriptions: [] }, false, closed), "u", calm, [], false, NOW), []);
+  assertEquals(closed, [key]);
+});
