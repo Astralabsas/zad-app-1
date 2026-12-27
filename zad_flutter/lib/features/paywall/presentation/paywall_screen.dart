@@ -133,17 +133,7 @@ class _PaywallState extends ConsumerState<PaywallScreen>
   void initState() {
     super.initState();
     unawaited(_loadPrices());
-    // The picked plan may sit below the fold: bring it up so the button's
-    // plan is the one in view.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final c = _selectedCard.currentContext;
-      if (c != null) {
-        Scrollable.ensureVisible(c, alignment: 0.2);
-      }
-    });
   }
-
-  final GlobalKey _selectedCard = GlobalKey();
 
   Future<void> _loadPrices() async {
     final period = _period;
@@ -433,7 +423,6 @@ class _PaywallState extends ConsumerState<PaywallScreen>
         Padding(
           padding: const EdgeInsets.only(top: ZadSpacing.md),
           child: _PlanCard(
-            key: plan == _selected ? _selectedCard : null,
             plan: plan,
             price: _prices[plan.productId],
             period: _period,
@@ -569,7 +558,6 @@ class _PlanCard extends StatelessWidget {
     required this.onTap,
     required this.period,
     this.price,
-    super.key,
   });
 
   final _Plan plan;
