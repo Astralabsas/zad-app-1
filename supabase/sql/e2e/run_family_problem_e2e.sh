@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The family problem on the whole production schema. Local only: PGHOST/PGPORT/PGUSER + POSTGREST_BIN. Never the live project.
-#   E2E_TEMPLATE=zad_replica reuses a schema built before (replica/build.sh, about 30 s).
+#   E2E_TEMPLATE=zad_replica reuses a schema built before (replica/build.sh, about 30 s). $1 = the story (default: the fridge).
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 DB=${E2E_DB:-t_e2e_family_problem}; PORT=${E2E_PORT:-3904}; TEMPLATE=${E2E_TEMPLATE:-}
@@ -29,4 +29,4 @@ KEY=$(deno eval --quiet "
   console.log(body + '.' + b(new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(body)))));")
 # Last line must be: e2e: all checks passed
 E2E_URL=http://localhost:$PORT E2E_KEY=$KEY E2E_SECRET=$SECRET deno run --allow-all --no-check \
-  --no-config supabase/sql/e2e/family_problem_e2e.ts
+  --no-config "supabase/sql/e2e/${1:-family_problem_e2e}.ts"
