@@ -6,8 +6,9 @@ declare
   v_month date := date_trunc('month', now() at time zone 'utc')::date;
   v jsonb;
 begin
-  -- The new caps, total 9, and nothing spent on the day it is deployed.
-  assert (select sum(cap_usd) from public.zad_google_budget) = 9, 'caps must total 9';
+  -- The new caps, total 38.50, and nothing spent on the day it is deployed.
+  assert (select sum(cap_usd) from public.zad_google_budget) = 38.5, 'caps must total 38.50';
+  assert (select cap_usd from public.zad_google_budget where bucket = 'google_maps_paid') = 32, 'maps cap';
   assert (select cap_usd from public.zad_google_budget where bucket = 'google_llm_emergency') = 4, 'chat cap';
   assert (select sum(spent_usd) from public.zad_google_budget) = 0, 'starts at zero';
 
@@ -32,14 +33,14 @@ begin
   assert (select calls_count = 1 and period_start = v_month
             from public.zad_google_budget where bucket = 'google_llm_emergency'), 'row not moved';
 
-  -- The global cap ignores last month (9 spent then), and still counts this month.
+  -- The global cap ignores last month (38.50 spent then), and still counts this month.
   update public.zad_google_budget
-     set spent_usd = 9, period_start = (v_month - interval '1 month')::date
+     set spent_usd = 38.5, period_start = (v_month - interval '1 month')::date
    where bucket = 'google_maps_paid';
   v := public.zad_google_budget_take('google_tts_paid', 0.5);
   assert (v->>'allowed')::boolean, v::text;
   assert (v->>'total_spent_usd')::numeric = 0.502, v::text;
-  update public.zad_google_budget set spent_usd = 9 where bucket = 'google_maps_paid';
+  update public.zad_google_budget set spent_usd = 38.5 where bucket = 'google_maps_paid';
   v := public.zad_google_budget_take('google_tts_paid', 0.1);
   assert v->>'reason' = 'global_cap_exhausted', v::text;
 

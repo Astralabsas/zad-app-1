@@ -87,7 +87,7 @@ export function familyCareFromHistory(
  * Guards any paid `google_llm_emergency` call in zad-brain:
  *   - Auto-detects Family Care exemption from turn history / invoked tools / explicit context.
  *   - Enforces Rewarded Ad gate for non-exempt free-tier users.
- *   - Atomically enforces $4.00 bucket cap AND $9.00 global cap.
+ *   - Atomically enforces $4.00 bucket cap AND $38.50 global cap.
  *   - Fails closed when context or store is missing or throws.
  */
 export async function guardEmergencyLlmCall(opts: {

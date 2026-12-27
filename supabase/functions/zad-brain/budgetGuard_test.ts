@@ -87,16 +87,16 @@ const BASE = {
   tools: [],
 };
 
-Deno.test("zad-brain budgetGuard re-exports exact $9.00/$10.00 caps and detects Family Care from turn history/tools", () => {
-  assertEquals(GOOGLE_TOTAL_CREDIT_USD, 10.0);
-  assertEquals(GOOGLE_HARD_SAFETY_CAP_USD, 9.0);
+Deno.test("zad-brain budgetGuard re-exports exact $38.50/$40.00 monthly caps and detects Family Care from turn history/tools", () => {
+  assertEquals(GOOGLE_TOTAL_CREDIT_USD, 40.0);
+  assertEquals(GOOGLE_HARD_SAFETY_CAP_USD, 38.5);
   assertEquals(GOOGLE_BUCKET_CAPS_USD, {
     google_pharmacy_paid: 1.5,
-    google_maps_paid: 2.5,
+    google_maps_paid: 32.0,
     google_tts_paid: 1.0,
     google_llm_emergency: 4.0,
   });
-  assertEquals(totalBucketCapsUsd(), 9.0);
+  assertEquals(totalBucketCapsUsd(), 38.5);
 
   const fromTool = familyCareFromHistory([
     { role: "user", text: "تمام" },
@@ -184,7 +184,7 @@ Deno.test("Family Care exemption bypasses Rewarded Ad gate for medicines/doses/h
   }
 });
 
-Deno.test("fail-closed on google_llm_emergency $4.00 bucket exhaustion, $9.00 global exhaustion, and missing store", async () => {
+Deno.test("fail-closed on google_llm_emergency $4.00 bucket exhaustion, $38.50 global exhaustion, and missing store", async () => {
   const s = stubPoolFetch();
   try {
     // 1) Bucket cap ($4.00) exhausted -> fails closed even for Family Care / paid subscriber
@@ -198,10 +198,10 @@ Deno.test("fail-closed on google_llm_emergency $4.00 bucket exhaustion, $9.00 gl
     assert(String(err1).includes("bucket_cap_exhausted"), String(err1));
     assertEquals(s.events.filter((e) => e.provider === "gemini_emergency").length, 0);
 
-    // 2) Global cap ($9.00) exhausted -> fails closed
+    // 2) Global cap ($38.50) exhausted -> fails closed
     const exhaustedGlobal = memoryBudgetStore({
       google_pharmacy_paid: 1.5,
-      google_maps_paid: 2.5,
+      google_maps_paid: 32.0,
       google_tts_paid: 1.0,
       google_llm_emergency: 4.0,
     });
