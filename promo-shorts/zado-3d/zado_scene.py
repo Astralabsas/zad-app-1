@@ -309,8 +309,12 @@ sc.world.use_nodes = True
 sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (*lin("#120202"), 1)
 bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0))
 put(bpy.context.object, mat("floor", "#1a0505", rough=0.22), smooth=False)
-bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 6, 10), rotation=(math.radians(90), 0, 0))
-put(bpy.context.object, mat("back", "#5a0a06", emit="#7a0d07", strength=0.8), smooth=False)
+if SHOT == "shadow":   # reference opener: matte wall close behind him to catch a giant shadow
+    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 2.6, 10), rotation=(math.radians(90), 0, 0))
+    put(bpy.context.object, mat("back", "#8a120a", rough=0.8), smooth=False)
+else:
+    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 6, 10), rotation=(math.radians(90), 0, 0))
+    put(bpy.context.object, mat("back", "#5a0a06", emit="#7a0d07", strength=0.8), smooth=False)
 for x, yy in ((-2.2, 4), (1.3, 4), (2.6, 4), (-1.2, -7), (0.9, -7), (1.8, -7)):   # back strips + strips behind camera (streaks in the shades)
     bpy.ops.mesh.primitive_plane_add(size=1, location=(x, yy, 3), rotation=(math.radians(90), 0, 0))
     o = bpy.context.object
@@ -350,7 +354,25 @@ def key(obj, path, frame, value):
     obj.keyframe_insert(path, frame=frame)
 
 
-if SHOT == "eyes":
+if SHOT == "shadow":
+    N = 60
+    for o in [o for o in sc.objects if o.type == "LIGHT"]:
+        o.data.energy *= 0.15
+    sp = bpy.data.lights.new("shadowspot", "SPOT")
+    sp.energy, sp.color, sp.spot_size, sp.shadow_soft_size = 9000, lin("#FFD2A8"), math.radians(130), 0.03
+    spo = bpy.data.objects.new("shadowspot", sp)
+    sc.collection.objects.link(spo)
+    spo.location = (-1.0, -2.2, 0.6)
+    look(spo, aim)
+    aim.location = (0.75, 0, Z0 + 0.35)   # frame him left, leave the wall + shadow on the right
+    cam_d.dof.focus_object, cam_d.dof.aperture_fstop = aim, 2.2
+    key(cam_d, "lens", 1, 30)
+    key(cam_d, "lens", N, 34)
+    key(cam, "location", 1, (-1.6, -6.4, 1.1))
+    key(cam, "location", N, (-1.2, -5.6, 1.25))
+    key(root, "rotation_euler", 1, (0, 0, math.radians(-14)))
+    key(root, "rotation_euler", N, (0, 0, math.radians(-6)))
+elif SHOT == "eyes":
     N = 56
     aim.location = (0, surf_y(0, GZ), GZ)
     cam_d.dof.focus_object, cam_d.dof.aperture_fstop = aim, 1.8
