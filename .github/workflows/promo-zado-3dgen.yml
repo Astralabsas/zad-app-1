@@ -1,0 +1,28 @@
+name: promo-zado-3dgen
+# Mini Zado character sheet views -> textured GLB (TRELLIS on Hugging Face, needs the HF_TOKEN secret for ZeroGPU quota)
+on:
+  push:
+    branches: [promo/zado-trend]
+    paths: ["promo-shorts/zado-3d/mv/**", "promo-shorts/zado-3d/trellis_mv.py", ".github/workflows/promo-zado-3dgen.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  gen:
+    if: ${{ !contains(github.event.head_commit.message, '[skip 3dgen]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q gradio_client
+      - name: Generate GLB
+        env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}" }
+        run: python promo-shorts/zado-3d/trellis_mv.py promo-shorts/zado-3d/mv promo-shorts/zado-3d/models/zado_mini.glb
+      - name: Commit GLB
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add promo-shorts/zado-3d/models/zado_mini.glb
+          git commit -m "chore(zado-3d): Mini Zado GLB from character sheet [skip 3dgen]" && git push
