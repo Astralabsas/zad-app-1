@@ -14,13 +14,16 @@ Public API only: the publishable key and each person's own JWT. Made-up people, 
   ... press <who> <n>                                         press the n-th card of the last reply
   ... see <who>                                               what that person's app reads
   ... bye                                                     delete the five accounts: always run it at the end
+  ... problem <file> <id>                                     a whole problem from scripts/qa/family_problems.json: its own family,
+                                                              every turn, what reached the others, then bye
 
-Accounts and the full log are kept in ~/.zad_family_problem/ (passwords inside), outside any worktree.
+Accounts and the full log are kept in ~/.zad_family_problem/ (passwords inside), outside any worktree. Two problems at the same
+time need two folders: ZAD_QA_HOME.
 """
 import json, os, re, secrets, sys, time, urllib.error, urllib.request, urllib.parse, uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
-HERE = os.path.expanduser("~/.zad_family_problem")
+HERE = os.path.expanduser(os.environ.get("ZAD_QA_HOME", "~/.zad_family_problem"))
 STATE, LOG = os.path.join(HERE, "state.json"), os.path.join(HERE, "log.jsonl")
 URL = os.environ.get("SUPABASE_URL", "https://auuftqncrjsnyylolhbu.supabase.co")
 KEY = os.environ.get("SUPABASE_ANON_KEY", "")
@@ -87,7 +90,8 @@ def step(name, answer):
     return b if good else {}
 
 
-def setup(s):
+def setup(s, country="EG", currency="EGP", fridge=True):
+    first = next(who for who, (_, kind) in PEOPLE.items() if not kind)
     for who in PEOPLE:
         email = f"qa-dream-{who}-{s['stamp']}@zad-qa.invalid"
         pw = "Zq" + secrets.token_urlsafe(18) + "9!"
@@ -99,13 +103,16 @@ def setup(s):
             sys.exit(json.dumps(b)[:300])
     for who in PEOPLE:
         step(f"{who} out of crowd data", rpc(s, who, "zad_set_crowd_sharing", p_on=False))
-        step(f"{who} market", door(s, who, "settings.market_set", {"country": "EG", "currency": "EGP"}))
-    fam = step("karim creates the family", rpc(s, "karim", "zad_create_family", p_alias=PEOPLE["karim"][0]))
+        step(f"{who} market", door(s, who, "settings.market_set", {"country": country, "currency": currency}))
+    fam = step(f"{first} creates the family", rpc(s, first, "zad_create_family", p_alias=PEOPLE[first][0]))
     s["family"] = fam.get("family_id")
     for who, (alias, kind) in PEOPLE.items():
         if kind:
             r = step(f"{who} asks to join", rpc(s, who, "zad_join_family", p_invite_code=fam["invite_code"], p_alias=alias))
-            step(f"karim lets {who} in as {kind}", rpc(s, "karim", "zad_family_join_decide", p_request=r.get("request_id"), p_approve=True, p_kind=kind))
+            step(f"{first} lets {who} in as {kind}", rpc(s, first, "zad_family_join_decide", p_request=r.get("request_id"), p_approve=True, p_kind=kind))
+    save(s)
+    if not fridge:
+        return
     for name, qty in (("لحمة مفرومة", 3), ("فراخ مجمدة", 5), ("سمك فيليه", 2)):
         step(f"hala freezer {name}", door(s, "hala", "inventory.added", {"item_id": str(uuid.uuid4()), "item_name": name, "quantity": qty, "category": "أخرى"}))
     u = s["users"]["nadia"]
@@ -160,8 +167,63 @@ def see(s, who):
 
 
 def bye(s):
-    for who in PEOPLE:
+    for who in list(s["users"]):
         print(who, http("POST", "/functions/v1/delete-account", token(s, who), {}))
+
+
+WEEK = {"EG": ["الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت", "الحد"]}
+GULF_WEEK = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
+
+
+def shifted(text, by, country):
+    """The problem's words on the real day: a problem of a Thursday says «بكرة الجمعة», and on a Monday «بكرة الثلاثاء»."""
+    return re.sub(DAY, lambda m: WEEK.get(country, GULF_WEEK)[(DAYS[m[1]] + by) % 7], text) if by % 7 else text
+
+
+def heard(s, seen, problem):
+    """What reached every person since the last look, with a warning when a secret word is in it."""
+    for who in PEOPLE:
+        code, rows_ = rows(s, who, "app_notifications", select="id,title,message,created_at", limit=20, order="created_at.asc")
+        for r in rows_ if code < 300 else []:
+            if r["id"] in seen:
+                continue
+            seen.add(r["id"])
+            text = f"{r['title']} | {r['message']}"
+            leak = [w for w in problem["secret_words"] if plain(w) in plain(text)]
+            log(to=who, notice=text, leak=leak)
+            print(f"   -> {PEOPLE[who][0]}: {text[:420]}" + (f"   *** LEAK {leak}" if leak else ""))
+
+
+def problem(path, pid):
+    p = next(x for x in json.load(open(path, encoding="utf-8")) if x["id"] == pid)
+    country = p["country"].upper()
+    PEOPLE.clear()
+    first = p["turns"][0]["who"]
+    for i, m in enumerate(sorted(p["family"], key=lambda m: m["name"] != first)):
+        PEOPLE[f"p{i}"] = (m["name"], m["kind"])
+    key = {alias: who for who, (alias, _) in PEOPLE.items()}
+    zone = {"EG": 2, "SA": 3, "KW": 3, "AE": 4}[country]
+    by = (datetime.now(timezone.utc) + timedelta(hours=zone)).weekday() - p["weekday"]
+    s, seen = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set()
+    print(f"##### {pid} {p['title']}: written for {p['now']}, weekdays moved by {by % 7}")
+    try:
+        setup(s, country, p["currency"], fridge=False)
+        for fact in p["known"]:
+            say(s, key[first], shifted(fact, by, country))
+        heard(s, seen, p)
+        end = {"who": first, "says": "طمني إيه اللي خلص وإيه اللي فاضل ومين عليه إيه ومعانا كام", "must": [json.dumps(p["end"], ensure_ascii=False)], "never": []}
+        for n, t in enumerate([*p["turns"], end], 1):
+            who, text = key[t["who"]], shifted(t["says"], by, country)
+            print(f"\n===== {n}. {t['who']}")
+            say(s, who, text)
+            # The person agrees to what they said themselves: a card with their own amount.
+            for i, card in enumerate(s["last"][who]):
+                if float((card.get("input") or {}).get("amount") or 0) in numbers(text) | {float(x) for x in re.findall(r"\d+", plain(text))}:
+                    press(s, who, i)
+            heard(s, seen, p)
+            print("   must:", " / ".join(t["must"]), "\n   never:", " / ".join(t["never"]))
+    finally:
+        bye(s)
 
 
 # ---------- score: rules only. Wiring and model are two results and are never added together. ----------
@@ -303,3 +365,4 @@ if __name__ == "__main__":
     elif a[0] == "press": press(st, a[1], int(a[2]))
     elif a[0] == "see": see(st, a[1])
     elif a[0] == "bye": bye(st)
+    elif a[0] == "problem": problem(a[1], a[2])

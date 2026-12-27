@@ -174,22 +174,31 @@ export function mayAsk(said: string): boolean {
 
 // ── What is an answer ────────────────────────────────────────────────────────────────────────────────────────────────
 
-const YES = "اه|اها|ايوه|ايوا|اي|نعم|تمام|ماشي|حاضر|اكيد|طبعا|اوك|اوكي|ok|okay|yes|موافق|موافقه|ابشر|زين";
-const NO = "لا|لاء|no|مش|مو|مب|ما|مقدرش|ماقدرش|مااقدرش|مينفعش|ماينفعش|للاسف|اسف|اسفه|صعب|مستحيل|معرفش|ماعرفش|مشغول|مشغوله";
-const CAN = "[هحب]?ا?قدر|[هحب]?نقدر|قادر|قادره|ممكن|ينفع|فاضي|فاضيه|متفرغ|متفرغه|موجود|موجوده|متاح|متاحه|[هح]ا?كون|[هح]ا?بقي|[هح]ا?فضي|[هح]ا?حاول|يمكن|احتمال|غالبا";
+const YES = "اه|اها|ايوه|ايوا|اي|نعم|تمام|ماشي|حاضر|اكيد|طبعا|اوك|اوكي|ok|okay|yes|موافق|موافقه|ابشر|ابشري|زين";
+/** «not», in the words of each country. */
+const NOT = "مش|مو|مب|موب|مهوب|ما|ماني|مانيب|منيب";
+const NO = `لا|لاء|no|نو|${NOT}|مقدرش|ماقدرش|مااقدرش|ماقدر|ماروم|مينفعش|ماينفعش|للاسف|اسف|اسفه|صعب|صعبه|مستحيل|معرفش|ماعرفش|مدري|مادري|مبقدرش?|مشغول|مشغوله`;
+const CAN = "[هحب]?ا?قدر|[هحب]?نقدر|[ب]?[ان]?روم|يمديني|قادر|قادره|ممكن|ينفع|فاضي|فاضيه|متفرغ|متفرغه|موجود|موجوده|متاح|متاحه|[هح]ا?كون|[هح]ا?بقي|[هح]ا?فضي|[هح]ا?حاول|يمكن|احتمال|غالبا";
+/** An answer without what is only manner: «يا حبيبتي» goes, «إن شاء الله» and «فالك طيب» are a yes. */
+const answerOf = (s: string): string =>
+  plain(s).replace(/(?:ان ?شا|باذن) ?ا?لله|فا?ل[كج] طيب|من عيوني|علي راسي/g, "اكيد").replace(/[هح]ا?عمل اللي قو?لت\S*(?: عليه)?/g, "اكيد")
+    .replace(/(^| )يا (?!ريت)\S+/g, "$1").replace(/^(?:انا |احنا )?(?:في|ف) (?:السكه|الطريق) و?/, "").replace(/\s+/g, " ").trim();
 const STARTS = is(`${YES}|${NO}|${CAN}`);
 /** The same words in another person, and «عارف»: they say how it is, not what it is about. */
 const ABILITY = is(`${YES}|${NO}|${CAN}|[هحب]?[اتين]?(?:قدر|عرف)(?:ي|وا|و)?|فاضيين|موجودين|مشغولين|عارف|عارفه|متاكد|متاكده`);
-const FILLER = is("انا|احنا|والله|طب|طيب|بص|بصي|معلش|هو|هي|صراحه|الصراحه|بصراحه|زاد|يا|خلاص|بجد");
+const FILLER = is("انا|احنا|والله|طب|طيب|بص|بصي|معلش|هو|هي|صراحه|الصراحه|بصراحه|زاد|يا|خلاص|بجد|السموحه|سموحه|عذرا|اعذرني|اعذريني|سامحني|سامحيني|عادي|ما?تقلق\\S*");
 const WHEN = /^[وفبل]{0,2}(?:ال|لل)?(?:\d{1,4}|يوم|يومين|ايام|سبت|حد|احد|اتنين|اثنين|تلات|ثلاثا|اربع|اربعا|خميس|جمعه|نهارده|بكره|بكرا|غدا|بعد|بعدها|قبل|قبلها|ساعه|ساعتين|صبح|ضهر|ظهر|عصر|مغرب|عشا|ليل|بليل|فجر|مسا|نص|ربع|تلت|اسبوع|شهر|جاي|جايه|دلوقتي|دلوقت|حين|لحد|لغايه|من|الي|ل)$/;
 const SMALL = is(
   "[وف]?(?:في|علي|عن|مع|انا|انت|انتي|انتو|احنا|هو|هي|هم|ده|دي|دول|دا|اللي|ان|اني|انه|انها|اننا|لو|اذا|بس|كمان|برضه|برضو|خلاص|يا|زاد|او|لا|لكن|كل|كده|مين|ايه|ليه|فين|ازاي|امتي|كام|هل|حاجه|شي|شويه|" +
-    "فيكم|فينا|فيهم|فيه|منكم|مننا|منهم|منه|عندي|عندك|عنده|عندها|عندكم|عندنا|معايا|معاك|معاه|معاها|ليا|ليك|لي|لك|له|لها|كان|كنت|كانت|[هح]?[ايتن]?(?:كون|بقي)(?:ي|وا)?|عشان|علشان|لان|والله|تاني|خالص|اوي|جدا|فعلا)",
+    "فيكم|فينا|فيهم|فيه|منكم|مننا|منهم|منه|عندي|عندك|عنده|عندها|عندكم|عندنا|معايا|معاك|معاه|معاها|ليا|ليك|لي|لك|له|لها|كان|كنت|كانت|[هح]?[ايتن]?(?:كون|بقي)(?:ي|وا)?|عشان|علشان|لان|والله|تاني|خالص|اوي|جدا|فعلا|بتاع(?:ي|ك|ه|ها|نا|كم|هم)?|بتاعت(?:ي|ك|ه|ها|نا|كم|هم)?|مال(?:ي|ك|ه|ها|نا)|حقي)",
 );
 /** After «لا» or «مش هقدر»: the reason or another offer, still the same answer. */
 const REASON = is(
-  "[وف]?(?:عشان|علشان|عشاني|لان|لاني|لاننا|اصل|اصلي|بسبب|عندي|عندنا|ورايا|ورانا|مسافر|مسافره|بره|برا|تعبان|تعبانه|نايم|نايمه|راجع|راجعه|خارج|خارجه|رايح|رايحه|جاي|جايه|(?:ال)?شغل|شغلي|خليه|خليها|خلوه|خلوها|نخليه|نخليها|الاحسن|الافضل)",
+  "[وف]?(?:عشان|علشان|عشاني|لان|لاني|لاننا|اصل|اصلي|بسبب|عندي|عندنا|ورايا|ورانا|مسافر|مسافره|بره|برا|تعبان|تعبانه|نايم|نايمه|راجع|راجعه|خارج|خارجه|رايح|رايحه|جاي|جايه|(?:ال)?شغل|شغلي|(?:ال|ب)?دوام|ب?دوامي|" +
+    "طلع|طلعلي|طالع|جالي|جاني|مضطر|مضطره|مرتبط|مرتبطه|خليه|خليها|خلوه|خلوها|نخليه|نخليها|الاحسن|الافضل)",
 );
+/** «ما أروم أسوق اليوم» to «تقدر توصلنا؟»: another word for the same trip. */
+const TRIP = /^[هحب]?[انتي]?(?:وصل|ودي|سوق|روح|جي|يجي|نزل|طلع|مر|عدي|لحق)(?:ك|كم|ها|ه|هم|نا|ج)?$/;
 
 /** Every shape a word may take around its root: «تستنيه»، «هستنى»، «الفني». Two words agree when one shape is the same. */
 function shapes(word: string): Set<string> {
@@ -233,8 +242,8 @@ const ZAD_VERB = has(
 const LEADS_WITH_ORDER = /^(?:شوف|شوفي|قول|قولي|قوليلي|ابعت|ابعتي|بلغ|بلغي|اعمل|اعملي|هات|هاتي|غير|غيري|عدل|عدلي|اجل|اجلي|انقل|انقلي|كلم|كلمي|خلي|شغل|دور|دوري|وقف|رجع|حط|حطي|اقترح|ساعدني|وريني|اديني|عايز|عايزه|عاوز|عاوزه|محتاج|محتاجه)(?=\s|$)/;
 const ASKS_ZAD = /^(?:ممكن|ينفع|تقدر|تقدري)\s+ت\S{2,}/;
 const QUESTION_WORD = has("مين|امتي|متي|فين|وين|ليه|ليش|ازاي|كيف|كام|كم|بكام|هل|ايه|وش|ايش|شنو|شو");
-const NOT_SURE = has("يمكن|احتمال|غالبا|معرفش|ماعرفش|مش (?:عارف|عارفه|متاكد|متاكده)|ما اعرف");
-const LATER = has("هقولك|هقوللك|هرد عليك|بعدين|هشوف|هفكر|لسه مش عارف|لسه مش عارفه");
+const NOT_SURE = has("يمكن|احتمال|غالبا|معرفش|ماعرفش|مدري|مادري|(?:مش|مو|مب) (?:عارف|عارفه|متاكد|متاكده|اكيد)|ما (?:اعرف|ادري)|[هحب]ا?حاول");
+const LATER = has("هقولك|هقوللك|[هب]?رد علي[كج]|بعدين|[هب]شوف|[هب]فكر|لسه مش عارف|لسه مش عارفه");
 const SPENT = /جنيه|ريال|درهم|دينار|^(?:صرفت|دفعت|اشتريت|جبت|سجل)/;
 
 /** An order or a question to Zad, or «هقولك بعدين»: never an answer to somebody else. */
@@ -266,8 +275,11 @@ function toldTo(said: string, open: readonly AskRow[]): { words: string; rows: r
   return i < t.length ? { words: rawOf(t.slice(i)), rows, named } : null;
 }
 
-/** [sure] false = little ties it to the question ([on], maybe nothing: «اه»), so what Zad said last decides (answersIt). */
-export interface AnswerMatch { row: AskRow; words: string; on: string[]; sure: boolean }
+/** «قول لكريم إني …» about [row]: they order it said, so they let their words go. */
+export const ordersIt = (said: string, row: AskRow): boolean => toldTo(said, [row]) !== null;
+
+/** [sure] false = little ties it to the question ([on], maybe nothing: «اه»), so what Zad said last decides (answersIt). [told] = «قول له …». */
+export interface AnswerMatch { row: AskRow; words: string; on: string[]; sure: boolean; told: boolean }
 
 /** Which open question a message answers, or null. [quoted] = the message it replies to, when the app says so (Telegram). */
 export function matchAnswer(said: string, open: readonly AskRow[], quoted: string | null = null): AnswerMatch | null {
@@ -275,14 +287,14 @@ export function matchAnswer(said: string, open: readonly AskRow[], quoted: strin
   const told = toldTo(said, open), words = told?.words ?? said.trim();
   if (forZad(words)) return null;
   const replied = quoted ? open.find((r) => plain(quoted).includes(plain(r.payload.question ?? "").slice(0, 60))) : undefined;
-  if (replied) return { row: replied, words, on: [], sure: true };
+  if (replied) return { row: replied, words, on: [], sure: true, told: !!told };
   const when = whens(words);
   const [best] = (told?.rows ?? open)
     .map((row) => ({ row, common: shared(words, row.payload.question ?? ""), when: whens(row.payload.question ?? "").filter((w) => when.includes(w)) }))
     .sort((a, b) => b.common.length - a.common.length || b.when.length - a.when.length || Date.parse(b.row.created_at) - Date.parse(a.row.created_at));
-  const match = (sure: boolean): AnswerMatch => ({ row: best.row, words, on: [...best.common, ...best.when], sure: sure || !!told?.named });
+  const match = (sure: boolean): AnswerMatch => ({ row: best.row, words, on: [...best.common, ...best.when], sure: sure || !!told?.named, told: !!told });
   if (best.common.length >= 2) return match(true);
-  const t = plain(words).replace(/(?:ان شا|انشا|باذن) الله/g, "اكيد").split(" ");
+  const t = answerOf(words).split(" ");
   while (t.length > 1 && FILLER.test(t[0])) t.shift();
   const only = (...kinds: RegExp[]) => t.every((w) => kinds.some((k) => k.test(w)));
   // «هستنى الفني»: the question's own verb in the first person starts an answer like «اه» does; «على ٨ كده» answers «امتى».
@@ -293,8 +305,10 @@ export function matchAnswer(said: string, open: readonly AskRow[], quoted: strin
   if (!starts || quoted) return null;
   if (best.common.length) return match(false);
   // «مش هقدر أدفع القسط» is about something else; «مش هقدر، عندي امتحان» is not.
-  const next = t.slice(1).find((w) => REASON.test(w) || !(ABILITY.test(w) || SMALL.test(w) || WHEN.test(w) || FILLER.test(w)));
-  return next && !REASON.test(next) ? null : match(false);
+  const known = (w: string) => ABILITY.test(w) || SMALL.test(w) || WHEN.test(w) || FILLER.test(w);
+  const at = t.findIndex((w, i) => i > 0 && (REASON.test(w) || !known(w))), next = t[at], then = t[at + 1];
+  if (!next || REASON.test(next)) return match(false);
+  return TRIP.test(next) && asks.some((w) => TRIP.test(w)) && (!then || known(then)) ? match(false) : null;
 }
 
 /** Zad's own question of a moment ago has the better claim to «آه», and to «لا مش هقدر الاتنين» when it was about that day too. */
@@ -311,34 +325,111 @@ export function answersIt({ row, on, sure }: AnswerMatch, last: { text: string; 
 // ── What may be passed on ────────────────────────────────────────────────────────────────────────────────────────────
 
 const PRIVATE = new RegExp(
-  "(?:^|\\s)[وف]?(?:(?:ما ?|م|لا )ت(?:قول|عرف|حك|بلغ|جيب)\\S*|(?:ما ?|م)حدش (?:يعرف|يدري)|حد يعرف|سر|سري|سرا|بين[ين]? وبينك|بيني وبينك|بينا|بيننا|من غير ما (?:يعرف|تعرف|تقول|حد))(?=\\s|$)",
+  "(?:^|\\s)[وف]?(?:(?:ما ?|م|لا )ت(?:قول|عرف|حك|بلغ|جيب|طر|خبر|فتن|ذكر)\\S*|(?:ما ?|م)حدش? (?:يعرف|يدري)|(?:حد|احد) (?:يعرف|يدري)|سر|سري|سرا|" +
+    "بين[ين]? وبين[كج]|بيني وبين[كج]|بينا|بيننا|(?:من غير|بدون) ما (?:يعرف|تعرف|تقول|حد|يدري|يدرون)|" +
+    "(?:مش|مو|مب|ما|م) ?(?:عايز|عاوز|حابب|حاب|ابي|ابغي|ابغا|ابا|اريد|ودي)ه?(?: \\S+){0,4} [يت](?:عرف\\S*|در(?:ي|و|وا|ون)|علم\\S*|سمع\\S*))(?=\\s|$)",
 );
-const REFUSES = has("لا|[وف]?(?:مقدرش|ماقدرش|مااقدرش|(?:مش|ما|مو) (?:[هحب]?ا?(?:قدر|عرف)|قادر|قادره|فاضي|فاضيه|موجود|موجوده|ممكن|هينفع|[هح]\\S+)|مشغول|مشغوله|مينفعش|ماينفعش|مستحيل|صعب|للاسف)");
+const REFUSES = has(
+  `لا|[وف]?(?:مقدرش|ماقدرش|مااقدرش|ماقدر|مبقدرش?|ماروم|(?:${NOT}) (?:${CAN}|[هحب]?ا?عرف|[هح]\\S+)|مشغول|مشغوله|م(?:ا |ا)?[هح]?ينفعش?|مستحيل|صعب|صعبه|للاسف)`,
+);
 const AGREES = has(`${YES}|${CAN}|[هح]\\S{3,}`);
 const HOUR = "[0-9٠-٩]{1,2}(?::[0-9٠-٩]{2})?(?!\\s*(?:[اأ]يام|يوم|شهور|شهر|سن|[اأ]ساب|ساعات|مر|عيال|جن|ريال|[0-9٠-٩]))";
 const PART = "(?:\\s*(?:ونص|ونصف|وربع|وتلت|[إا]لا ربع|[إا]لا تلت))?(?:\\s*(?:الصبح|الضهر|الظهر|العصر|المغرب|العشا|بالليل|بليل|الفجر|مساء|صباحا))?";
 const TIMES = new RegExp(
-  `(?:(?:من|بعد|قبل|لحد|لغاية|على)\\s+(?:الساعة\\s+|الساعه\\s+)?|الساعة\\s+|الساعه\\s+)${HOUR}${PART}(?:\\s*(?:لـ|لحد|لغاية|إلى|الى|ل)\\s*(?:الساعة\\s+|الساعه\\s+)?${HOUR}${PART})?` +
-    "|يوم\\s+(?:السبت|الحد|ال[أا]حد|ال[إا]تنين|ال[إا]ثنين|التلات|الثلاثاء|ال[أا]ربع(?:اء|ا)?|الخميس|الجمع[ةه])|النهارد[ةه]|بكر[ةه]",
-  "g",
+  // «مش هقدر غير بعد ٥» without its «غير» says the opposite.
+  `(?:(?<!\\p{L})(?:غير|[إا]لا)\\s+)?(?:(?:من|بعد|قبل|لحد|لغاية|على|لين)\\s+(?:الساعة\\s+|الساعه\\s+)?|الساعة\\s+|الساعه\\s+)${HOUR}${PART}(?:\\s*(?:لـ|لحد|لغاية|لين|إلى|الى|ل)\\s*(?:الساعة\\s+|الساعه\\s+)?${HOUR}${PART})?` +
+    "|يوم\\s+(?:السبت|الحد|ال[أا]حد|ال[إا]تنين|ال[إا]ثنين|التلات|الثلاثاء|ال[أا]ربع(?:اء|ا)?|الخميس|الجمع[ةه])|النهارد[ةه]|بكر[ةه]|(?<!\\p{L})(?:اليوم|باجر|باچر)(?!\\p{L})",
+  "gu",
 );
 
-const NO_PROBLEM = /(?:لا )?(?:مش مشكله|مفيش مشكله|ما فيه مشكله|مش مشغوله?)/g;
+/** A no in its words and a yes in its meaning: «لا مفيش مانع», «مو مشغول», «لا خلاص هعدي عليه» («لا خلاص» alone stays a no). */
+const NO_PROBLEM =
+  /(?:(?<= |^)لا )?(?:(?:مش|موب?|مب|مهوب|ماني|مانيب) (?:مشكله|مشغوله?|صعبه?|مستحيل|بعيده?)|(?:مفيش|ما ?فيه?|ماكو|م(?:ا |ا)?عندي?(?:ش|يش)?) (?:مشكله|مانع)|(?:لا |م|ما ?)تشيل\S* هم|م[ا]?تقلق\S*|ولا يهم[كج]|عادي)|(?<= |^)لا(?= خلاص(?: \S+)? [هح]\S{3,})/g;
+/** «هكون في الشغل لحد ٥»: where they will be instead. */
+const ELSEWHERE = /(?<= |^)(?:انا |[هحب]?ا?كون )+(?:(?:في|ف) (?:ال)?(?:شغل|دوام|جامعه|كليه|مدرسه|درس|امتحان|اجتماع|مستشفي|مشوار|طريق|سفر)|بره|برا|مسافر\S*|مشغول\S*|نايم\S*)/g;
+/** «آسف» alone answers; «آسف على التأخير، هجيبه» does not refuse. */
+const SORRY = /^(?:(?:والله|معلش) )*(?:اسفه?|سوري|نو|no)(?: (?:والله|معلش|جدا|اوي))*$/;
+const meaning = (words: string): string => answerOf(words).replace(NO_PROBLEM, "تمام").replace(ELSEWHERE, "مشغول").replace(SORRY, "لا");
 export type Verdict = "yes" | "no" | null;
 /** Can they, in their own words? null = not said, or not sure. */
 export function verdictOf(words: string): Verdict {
-  const p = plain(words).replace(NO_PROBLEM, "تمام");
+  const p = meaning(words);
   return NOT_SURE.test(p) ? null : REFUSES.test(p) ? "no" : has(`${YES}|${CAN}`).test(p) ? "yes" : null;
 }
+
+/** Opens a reason, or a new thought, inside an answer. */
+const HELD_BACK = "طلع|طلعلي|طالع|طالعه|جالي|جاني|تعبان|تعبانه|مسافر|مسافره|رايح|رايحه|مضطر|مضطره|مرتبط|مرتبطه";
+const BECAUSE = is(`[وف]?(?:عشان|علشان|عشاني|لان\\S*|اصل|اصلي|بسبب|عندي|عندنا|ورايا|ورانا|${HELD_BACK})`), IS_REASON = is(`[وف]?(?:${HELD_BACK})`);
+const TURNS = is(`[وف]?(?:بس|لكن|${NOT}|مقدرش|ماقدرش|مااقدرش|ماقدر|ماروم)`);
+/** Says when, where to or who instead, and nothing of why. */
+const ARRANGES = is(
+  "[وف]?(?:غير|الا|البيت|بدري|متاخر|طول|وقت|وقتي|فراغ|معلش|شكرا|مره|المره|تاني|تانيه|غيري|بدالي|حد|خليه|خليها|خلوه|خلوها|خلي|نخليه|نخليها|الاحسن|الافضل|اسالوا?|اسالي|شوفوا?|شوفي|راجع|راجعه|جاي|جايه|نازل|نازله|[هحب]?[انتي]?(?:رجع|كون|ستني|ستناه|ستناها|تاخر|اتاخر))",
+);
+/** Cannot end what is left of a cut clause. */
+const LOOSE = is("[وف]?(?:في|علي|عن|مع|ف|ع|من|الي|عشان|علشان|اللي|ان|اني|انه|انها|لو|اذا|بس|كمان|او|لكن|حاجه|كل|بدل|بعد|قبل|لحد|لغايه|بسبب|اصل|كنت|كان|كانت|غير|وانا|و)");
+/** «فاضل سكر؟»، «عايزة إيه؟»: a no there is about things, and hides nobody's reason. */
+const OF_THINGS = has("فاضل|ناقص\\S*|فيه|محتاج\\S*|عايز\\S*|عاوز\\S*|تب(?:ي|ين|ون|غي\\S*)|عندنا|عندكم|ايه|وش|شنو|شو|كام|بكام|انهي|خلص");
+const OF_THEM = has(`[هح]?[تي]قدر\\S*|تروم\\S*|يمديك\\S*|ينفع|ممكن|فاضي\\S*|متفرغ\\S*|مشغول\\S*|[هح]ت\\S+|رايح\\S*|جاي\\S*`);
+
+/** An answer in its thoughts: cut at a comma, and before a reason. */
+function thoughts(words: string): Token[][] {
+  const out: Token[][] = [[]], opens = (w: string) => BECAUSE.test(w) || TURNS.test(w);
+  for (const x of tokens(words)) {
+    const last = out.at(-1)!;
+    if (last.length && (/[،,.؛!؟?]$/.test(last.at(-1)!.raw) || (opens(x.word) && last.some((y) => !opens(y.word))))) out.push([x]);
+    else last.push(x);
+  }
+  return out.filter((c) => c.length);
+}
+
 /**
- * What of an answer may reach the asker: all of it, or, with a private mark or a sensitive topic in it, the yes or the no and the
- * hours. The rest is not stored either: the asker can read the row. text null = private, and no yes or no in it.
+ * What of an answer may reach the asker. The rest is not stored either: the asker can read the row. text null = private, and no yes
+ * or no in it. [told] = they ordered it said; [names] = who is at home.
+ *
+ * - Marked private, or a sensitive topic: the yes or the no and its hours.
+ * - A no: whether, when and who instead. Its reason stays with its owner (the owner's rule, 26 Dec), so a word this file does not
+ *   know is held, and an engagement is «حاجة» with its hours.
  */
-export function shareable(words: string): { text: string | null; kept: boolean } {
-  const p = plain(words).replace(NO_PROBLEM, "تمام");
-  if (!PRIVATE.test(p) && !sensitiveTopic(words)) return { text: words.trim().slice(0, 500), kept: false };
-  const verdict = NOT_SURE.test(p) ? "مش متأكد" : REFUSES.test(p) ? "لا" : AGREES.test(p) ? "أيوه" : null;
-  return { text: verdict && [verdict, ...(words.match(TIMES) ?? []).map((w) => w.trim())].join("، "), kept: true };
+export function shareable(
+  words: string, { question = "", told = false, names = [] }: { question?: string; told?: boolean; names?: readonly string[] } = {},
+): { text: string | null; kept: boolean } {
+  const p = meaning(words), all = { text: words.trim().slice(0, 500), kept: false };
+  const hours = (list: readonly Token[][]) => list.flatMap((c) => rawOf(c).match(TIMES) ?? []).map((w) => w.trim());
+  const unsure = NOT_SURE.test(p), verdict = unsure ? "مش متأكد" : REFUSES.test(p) ? "لا" : AGREES.test(p) ? "أيوه" : null;
+  const parts = thoughts(words), says = (c: readonly Token[]) => verdictOf(rawOf(c)) !== null || NOT_SURE.test(plain(rawOf(c)));
+  const asks = about(question), home = new Set(names.flatMap((n) => plain(n).split(" ")));
+  const plainly = (w: string) => [ABILITY, SMALL, WHEN, FILLER, ARRANGES, TRIP].some((r) => r.test(w)) || home.has(w) || asks.some((x) => agree(x, w));
+  const safe = ({ word }: Token, i: number, c: readonly Token[]) =>
+    !word || c[i - 1]?.word === "يا" || (BECAUSE.test(word) && !IS_REASON.test(word)) || TURNS.test(word) || plainly(word) || plainly(word.replace(/^[وف](?=.{2})/, ""));
+  if (PRIVATE.test(plain(words)) || sensitiveTopic(words)) {
+    // Asked two things: «هسلفها اللاب الساعة ٤ بس مقدرش أروح البنك» are two answers, and one «لا» would hide the yes.
+    const two = parts.filter((c) => !BECAUSE.test(c[0].word) && c.every(safe) && !PRIVATE.test(plain(rawOf(c))));
+    const said = two.map((c) => verdictOf(rawOf(c)) ?? (AGREES.test(plain(rawOf(c))) ? "yes" : null));
+    if (!unsure && said.includes("yes") && said.includes("no")) return { text: two.map(rawOf).join(" ").slice(0, 500), kept: true };
+    const near = hours(parts.filter(says));
+    return { text: verdict && [verdict, ...(near.length ? near : hours(parts))].join("، "), kept: true };
+  }
+  const q = plain(question);
+  if (told || !verdict || (OF_THINGS.test(q) && !OF_THEM.test(q))) return all;
+
+  const kept: string[] = [], busy: string[] = [];
+  for (const c of parts) {
+    const cutAt = c.findIndex((x, i) => !safe(x, i, c)), whole = cutAt < 0 && !(c.length < 2 && BECAUSE.test(c[0].word));
+    // A yes keeps all it says, but for what they are busy with at some hour.
+    if (whole || (verdict === "أيوه" && !(/^[وف]?(?:بس )?(?:عندي|ورايا)/.test(plain(rawOf(c))) && hours([c]).length))) {
+      kept.push(rawOf(c));
+      continue;
+    }
+    const left = c.slice(0, Math.max(cutAt, 0));
+    while (left.length && LOOSE.test(left.at(-1)!.word)) left.pop();
+    if (!BECAUSE.test(c[0].word) && says(left)) kept.push([rawOf(left), ...hours([c.slice(cutAt)])].join(" "));
+    else busy.push(...hours([c]));
+  }
+  if (kept.length === parts.length && !busy.length && kept.join(" ") === rawOf(parts.flat())) return all;
+  let text = kept.join(" ").replace(/^[وف](?=مش|ما|م[ياق])/, "").replace(/[\s،,.؛]+$/, "");
+  if (!says(tokens(text))) text = [verdict, text].filter(Boolean).join("، ");
+  if (busy.length && !hours([tokens(text)]).length) text += `، عندي حاجة ${busy.join(" ")}`;
+  return { text: text.slice(0, 500), kept: true };
 }
 
 // ── «ردوا عليك؟» ─────────────────────────────────────────────────────────────────────────────────────────────────────
