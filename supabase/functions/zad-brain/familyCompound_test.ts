@@ -1,7 +1,7 @@
 // The family exam: fourteen days where people, time, the car, money, medicine and the home meet. One made-up family, one
 // fake database, the real tool. Each test checks the answer a sensible relative would give, not how it is computed.
 import { assert, assertEquals, assertMatch, assertStringIncludes } from "jsr:@std/assert@1";
-import { appt, day, DOCTOR, doctor, errands, family, GRAN, type House, KID, MED, med, milk, MOM, NOT_FINE, outing } from "./familyDayFixture.ts";
+import { appt, DAD, day, DOCTOR, doctor, errands, family, GRAN, type House, KID, MED, med, milk, MOM, NOT_FINE, outing } from "./familyDayFixture.ts";
 import { intentToolHints } from "./specialists.ts";
 
 const SCHOOL = "اجتماع أولياء الأمور";
@@ -241,4 +241,70 @@ Deno.test("also: two doctors, one driver: an outside ride inside the money, and 
   assertMatch(t, /دكتور[^\n]*بتوصيلة خارجية/);
   assertMatch(t, /ويفضل 210/); // 800 - 300 - 200 - 90
   assert(!/دكتور[^\n]*يتأجل/.test(t), t);
+});
+
+Deno.test("15. shared adult appointment blocks that hour without leaking its title", async () => {
+  const work = ["10:00", "11:00", "12:00"].map((at) => appt("شغل", at, { kind: "work" }));
+  const momSecret = appt("مقابلة شغل سرية", "10:00", { user_id: MOM });
+  const f = family({
+    appts: [...work, momSecret], meds: [med()], bought: [[MED, 180]],
+    sleep: { [MOM]: ["01:00", "08:00"], [GRAN]: ["01:00", "23:00"] },
+  });
+  const t = await f.plan();
+  await f.yes(t);
+  const e = errands(t);
+  assertEquals(e.length, 1, t);
+  assert(!/ماما[^\n]*10:00 ص/.test(e[0]), e[0]);
+  assertMatch(e[0], /ماما[^\n]*11:00 ص/);
+  assert(!/مقابلة شغل سرية/.test(t + f.toldTo()), t);
+});
+
+Deno.test("16. answered agent_ask reply blocks hours or full day without leaking the reply", async () => {
+  const work = ["10:00", "11:00", "12:00", "13:00", "14:00"].map((at) => appt("شغل", at, { kind: "work" }));
+  const f = family({
+    appts: work, meds: [med()], bought: [[MED, 180]],
+    sleep: { [GRAN]: ["01:00", "23:00"] },
+    asks: [{
+      handoff_kind: "agent_ask", from_user_id: DAD, to_user_id: MOM, status: "done",
+      created_at: new Date(Date.now() - 3_600_000).toISOString(),
+      payload: { answer: "مشغولة من 10 لـ 2 عشان مقابلة" },
+    }],
+  });
+  const t = await f.plan();
+  await f.yes(t);
+  assertEquals(errands(t).length, 1, t);
+  assertMatch(errands(t)[0], /ماما[^\n]*2:00 م/);
+  assert(!/مقابلة/.test(t + f.toldTo()), t);
+
+  const fNo = family({
+    appts: work, meds: [med()], bought: [[MED, 180]],
+    sleep: { [GRAN]: ["01:00", "23:00"] },
+    asks: [{
+      handoff_kind: "agent_ask", from_user_id: DAD, to_user_id: MOM, status: "done",
+      created_at: new Date(Date.now() - 3_600_000).toISOString(),
+      payload: { answer: "لأ مش فاضية النهارده" },
+    }],
+  });
+  const tNo = await fNo.plan();
+  assertEquals(errands(tNo).length, 1, tNo);
+  assert(!/ماما/.test(errands(tNo)[0]), errands(tNo)[0]);
+});
+
+Deno.test("17. open home matter enters the day plan as a need, with or without a repair visit", async () => {
+  const fridge = {
+    id: "hm1", user_id: DAD, family_id: "fam", scope: "home_matter:fridge",
+    note: "التلاجة عطلانة من ٢٩ ديسمبر.", valid_from: "2026-12-29T06:00:00Z", valid_until: "2027-01-10T00:00:00Z",
+    superseded_by: null, last_seen: "2026-12-29T06:00:00Z",
+  };
+  const emptyDay = await family({ memories: [fridge] }).plan();
+  assertStringIncludes(emptyDay, "موضوع مفتوح في البيت: التلاجة عطلانة من 29 ديسمبر.");
+  assertStringIncludes(emptyDay, "لسه مالوش ميعاد في خطة اليوم");
+
+  const withDoc = await family({ appts: [doctor()], memories: [fridge] }).plan();
+  assertStringIncludes(withDoc, "موضوع مفتوح في البيت: التلاجة عطلانة من 29 ديسمبر.");
+  assertStringIncludes(withDoc, "لسه مالوش ميعاد في خطة اليوم");
+
+  const withRepair = await family({ appts: [appt("فني التلاجة", "14:00")], memories: [fridge] }).plan();
+  assertStringIncludes(withRepair, "موضوع مفتوح في البيت: التلاجة عطلانة من 29 ديسمبر.");
+  assert(!withRepair.includes("لسه مالوش ميعاد في خطة اليوم"), withRepair);
 });
