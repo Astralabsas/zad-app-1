@@ -83,6 +83,10 @@ abstract final class ZadSlots {
   static late Widget Function({Key? key, bool showFinancials, int initialTab})
   familyScreen;
 
+  // ── home
+  /// The family requests («الطلب») cards.
+  static late SlotBuilder errandInboxBlock;
+
   // ── insights
   /// Home's insights.
   static late Widget Function({VoidCallback? onOpenCamera}) homeInsightsSection;

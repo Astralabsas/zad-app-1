@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
-import 'package:zad/features/home/data/errand_inbox.dart';
 import 'package:zad/features/home/presentation/errand_inbox_block.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/errands/data/errand_inbox.dart';
 
 class _Budget extends BudgetController {
   @override

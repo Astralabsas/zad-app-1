@@ -12,17 +12,23 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/presentation/errand_inbox_block.dart';
 import 'package:zad/features/notifications/presentation/notification_center_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/errands/data/errand_inbox.dart';
 import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/insights/application/local_insights.dart';
 import 'package:zad/shared/insights/domain/insight.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/notifications/application/notifications_controller.dart';
 import 'package:zad/shared/notifications/domain/app_notification.dart';
 import 'package:zad/shared/proposals/application/proposals_controller.dart';
+import 'package:zad/shared/proposals/domain/transaction_proposal.dart';
+import 'package:zad/shared/voice/application/zad_voice.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 import '../../support/fonts.dart';
@@ -57,11 +63,59 @@ class _Insights extends InsightsController {
 }
 
 class _Proposals extends ProposalsController {
+  new([this.rows = const <TransactionProposal>[]]);
+
+  final List<TransactionProposal> rows;
+
   @override
-  ProposalsView build() => const ProposalsView();
+  ProposalsView build() => ProposalsView(rows: rows);
 
   @override
   Future<void> refresh({bool force = false}) async {}
+}
+
+class _ErrandActs implements ErrandActions {
+  final List<String> calls = <String>[];
+
+  @override
+  Future<String?> answer(String id, {required bool accept}) async {
+    calls.add('answer:$id:$accept');
+    return null;
+  }
+
+  @override
+  Future<String?> altAnswer(String id, {required bool ok}) async => null;
+
+  @override
+  Future<String?> approve(String id, {required bool ok}) async => null;
+
+  @override
+  Future<String?> done(
+    String id, {
+    required bool fromHouse,
+    required num amount,
+    required String item,
+    num? qty,
+  }) async => null;
+
+  @override
+  Future<String?> unavailable(String id, {String? alt}) async => null;
+}
+
+class _FakeVoice implements ZadVoice {
+  final List<String> spoken = <String>[];
+
+  @override
+  final ValueNotifier<bool> speaking = ValueNotifier<bool>(false);
+
+  @override
+  final ValueNotifier<double> level = ValueNotifier<double>(0);
+
+  @override
+  Future<void> speak(String text) async => spoken.add(text);
+
+  @override
+  void stop() {}
 }
 
 AppNotification _n(String id, {bool read = false, int hoursAgo = 1}) =>
@@ -80,6 +134,8 @@ AppNotification _n(String id, {bool read = false, int hoursAgo = 1}) =>
 
 void main() {
   late _Notifications fake;
+  late _ErrandActs errandActs;
+  late _FakeVoice voice;
 
   setUpAll(() async {
     tz_data.initializeTimeZones();
@@ -91,8 +147,22 @@ void main() {
     List<AppNotification> items, {
     Widget child = const NotificationCenterScreen(),
     List<LocalInsight> local = const <LocalInsight>[],
+    List<Errand> errands = const <Errand>[],
+    List<TransactionProposal> proposals = const <TransactionProposal>[],
+    bool isChild = false,
+    bool kidsMode = false,
+    void Function()? onErrandsRead,
   }) async {
     fake = _Notifications(items);
+    errandActs = _ErrandActs();
+    voice = _FakeVoice();
+    ZadSlots.errandInboxBlock = () => const ErrandInboxBlock();
+    ZadSlots.proposalCard = ({
+      required proposal,
+      required busy,
+      required failed,
+      required onDecide,
+    }) => Text(proposal.title);
     tester.view
       ..physicalSize = const Size(430, 2600)
       ..devicePixelRatio = 1;
@@ -104,8 +174,16 @@ void main() {
           adsAllowedProvider.overrideWithValue(false),
           notificationsControllerProvider.overrideWith(() => fake),
           insightsControllerProvider.overrideWith(_Insights.new),
-          proposalsControllerProvider.overrideWith(_Proposals.new),
+          proposalsControllerProvider.overrideWith(() => _Proposals(proposals)),
           alertInsightsProvider.overrideWithValue(local),
+          isChildRoleProvider.overrideWithValue(isChild),
+          kidsModeActiveProvider.overrideWithValue(kidsMode),
+          errandInboxProvider.overrideWith((ref) async {
+            onErrandsRead?.call();
+            return errands;
+          }),
+          errandActionsProvider.overrideWithValue(errandActs),
+          zadVoiceProvider.overrideWithValue(voice),
           nowProvider.overrideWithValue(() => DateTime.utc(2026, 9, 21, 12)),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
         ],
@@ -123,6 +201,8 @@ void main() {
         ),
       ),
     );
+    await tester.pump();
+    await tester.pump();
   }
 
   testWidgets("an empty list says so, in Kotlin's words", (tester) async {
@@ -281,6 +361,171 @@ void main() {
       tester.getSize(find.byType(OutlinedButton)).height,
       greaterThanOrEqualTo(44),
     );
+  });
+
+  testWidgets('received pending errand shows with buttons, increments unread, '
+      'hides empty', (tester) async {
+    await pump(
+      tester,
+      <AppNotification>[],
+      errands: const <Errand>[
+        Errand(
+          id: 'e1',
+          status: 'pending',
+          role: 'received',
+          text: 'هات لبن وانت راجع',
+          fromAlias: 'ماما',
+        ),
+      ],
+    );
+    expect(find.text('هات لبن وانت راجع'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('request-accept')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('request-decline')),
+      findsOneWidget,
+    );
+    expect(find.text('1 غير مقروء'), findsOneWidget);
+    expect(find.text('مفيش إشعارات دلوقتي.'), findsNothing);
+  });
+
+  testWidgets(
+    'sent pending errand shows and hides empty without incrementing unread',
+    (tester) async {
+      await pump(
+        tester,
+        <AppNotification>[],
+        errands: const <Errand>[
+          Errand(
+            id: 'e2',
+            status: 'pending',
+            role: 'sent',
+            text: 'جيب عيش',
+            toAlias: 'كريم',
+          ),
+        ],
+      );
+      expect(find.text('جيب عيش'), findsOneWidget);
+      expect(find.text('كله مقروء'), findsOneWidget);
+      expect(find.text('1 غير مقروء'), findsNothing);
+      expect(find.text('مفيش إشعارات دلوقتي.'), findsNothing);
+    },
+  );
+
+  testWidgets('pulling the page reads the family requests again', (
+    tester,
+  ) async {
+    var reads = 0;
+    await pump(tester, <AppNotification>[
+      _n('a'),
+    ], onErrandsRead: () => reads++);
+    final opened = reads;
+    expect(opened, greaterThan(0));
+    await tester
+        .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+        .onRefresh();
+    await tester.pump();
+    expect(reads, opened + 1);
+  });
+
+  testWidgets(
+    'child account does not read or show errands and keeps empty state',
+    (tester) async {
+      var readCount = 0;
+      await pump(
+        tester,
+        <AppNotification>[],
+        isChild: true,
+        onErrandsRead: () => readCount++,
+        errands: const <Errand>[
+          Errand(
+            id: 'e1',
+            status: 'pending',
+            role: 'received',
+            text: 'هات لبن وانت راجع',
+            fromAlias: 'ماما',
+          ),
+        ],
+      );
+      expect(readCount, 0);
+      expect(find.text('هات لبن وانت راجع'), findsNothing);
+      expect(find.text('مفيش إشعارات دلوقتي.'), findsOneWidget);
+    },
+  );
+
+  testWidgets('accepting an errand from notifications calls answer(true)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      <AppNotification>[],
+      errands: const <Errand>[
+        Errand(
+          id: 'e1',
+          status: 'pending',
+          role: 'received',
+          text: 'هات لبن',
+          fromAlias: 'ماما',
+        ),
+      ],
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('request-accept')));
+    await tester.pump();
+    expect(errandActs.calls, <String>['answer:e1:true']);
+  });
+
+  testWidgets('family errands section appears above bank proposals section', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      <AppNotification>[],
+      errands: const <Errand>[
+        Errand(
+          id: 'e1',
+          status: 'pending',
+          role: 'received',
+          text: 'هات لبن',
+          fromAlias: 'ماما',
+        ),
+      ],
+      proposals: <TransactionProposal>[
+        TransactionProposal(
+          id: 'p1',
+          amount: 150,
+          title: 'سوبرماركت النور',
+          status: ProposalStatus.awaitingConfirmation,
+          createdAt: DateTime.utc(2026, 9, 21, 10),
+          expiresAt: DateTime.utc(2026, 9, 28, 10),
+        ),
+      ],
+    );
+    final familyY = tester.getTopLeft(find.text('العيلة')).dy;
+    final bankY = tester.getTopLeft(find.text('عمليات بنكية بانتظارك')).dy;
+    expect(familyY, lessThan(bankY));
+  });
+
+  testWidgets('read aloud speaks waiting errands before other alerts', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      <AppNotification>[],
+      errands: const <Errand>[
+        Errand(
+          id: 'e1',
+          status: 'pending',
+          role: 'received',
+          text: 'هات لبن',
+          fromAlias: 'ماما',
+        ),
+      ],
+    );
+    await tester.tap(find.byTooltip('قراءة التنبيهات صوتيًا'));
+    await tester.pump();
+    expect(voice.spoken, <String>['ماما. هات لبن']);
   });
 
   testWidgets('screenshot: the notifications world', (tester) async {

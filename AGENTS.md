@@ -1,5 +1,8 @@
 # Zad App Developer Guidelines
 
+> **Read [`CLAUDE.md`](./CLAUDE.md) and [`AGENTS_CONTEXT.md`](./AGENTS_CONTEXT.md) first.** The app is Flutter (`zad_flutter/`).
+> The Android and Kotlin parts below, including rule 6, describe the old app and are kept for history.
+
 Zad (زاد) is an intelligent family pantry, pharmacy, budget, and task management system composed of an Android Jetpack Compose client, Supabase Deno Edge Functions, and a Telegram Bot interface.
 
 ---
@@ -62,6 +65,6 @@ cd supabase/functions/zad-telegram-bot && deno test --allow-all
    - 5-Hour Dynamic Recharge: Free users refill 5 AI chat messages every 5 hours (`cycle_reset_at = now() + interval '5 hours'`).
    - Rewarded Ad Battery (3 Ads): 3 rewarded video ads grant +5 instant AI messages and a 12-hour Zad Brain session.
    - AdMob IDs: App ID `ca-app-pub-4433736715872551~7866252380` | Rewarded Unit `ca-app-pub-4433736715872551/5974535887`.
-5. **Git Push Invariant**: Always commit and push directly to the main branch unless explicitly asked to create a feature branch.
+5. **Never push to `main`**: a merge to `main` deploys to production. Work on a branch and open a pull request. The owner decides when it is merged.
 6. **Native Compose Architecture & Entry Point Lock**: The application is 100% Native Android Jetpack Compose (NO WebViews, NO isolated HTML files). The single definitive entry point for all UI and screen navigation is `com.example.MainScreen` (drawn by `ZadShell`) hosted in `MainActivity.kt`. All 17 feature screens are registered through `ZadRoutes` inside `MainScreen.kt`. Never create temporary HTML prototype directories or point `MainActivity.kt` to deprecated legacy screens.
 
