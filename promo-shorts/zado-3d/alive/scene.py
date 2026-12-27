@@ -245,7 +245,7 @@ for f in range(F0, F1 + 1):
 def palm_world(f):   # where the pile sits: above the left palm, in world space
     p = perf[f]
     q = p["squash"]
-    T = Matrix.Translation((0, 0, 0.6 - 0.35 * q)) @ Euler((p["lean"], p["sway"], 0)).to_matrix().to_4x4() @ Matrix.Diagonal((1 + 0.5 * q, 1 + 0.5 * q, 1 - q, 1))
+    T = Matrix.Translation((0, 0, 0.6 - 0.35 * q)) @ Euler((p["lean"], p["sway"], 0)).to_matrix().to_4x4() @ Matrix.Diagonal((*rig.squash(q), 1))
     w = Vector(p["armR"]) + Vector(p["pointR"]).normalized() * 0.16
     return T @ (w - Vector((0, 0, 0.6))) + Vector((0, 0, 0.115))
 
@@ -355,9 +355,10 @@ frames = list(range(int(spec.split("-")[0]), int(spec.split("-")[1]) + 1)) if "-
 frames = [f for f in frames if f <= END]
 r = sc.render
 r.engine = "CYCLES"; cy = sc.cycles
-cy.device, cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold = "CPU", int(opt("--samples", "28")), True, 0.03
+cy.device, cy.samples, cy.use_adaptive_sampling, cy.use_animated_seed = "CPU", int(opt("--samples", "28")), False, False
 cy.use_denoising, cy.denoiser, cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transparent_max_bounces = True, "OPENIMAGEDENOISE", 6, 2, 3, 8
-cy.sample_clamp_indirect, cy.caustics_reflective, cy.caustics_refractive, cy.seed = 6, False, False, 11
+cy.sample_clamp_indirect, cy.caustics_reflective, cy.caustics_refractive, cy.seed = 4, False, False, 11
+cy.blur_glossy, cy.denoising_input_passes, cy.denoising_prefilter = 1.0, "RGB_ALBEDO_NORMAL", "ACCURATE"
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, int(opt("--pct", "100"))
 r.use_motion_blur, r.motion_blur_shutter, r.use_persistent_data = True, 0.45, True
 sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = 0.35

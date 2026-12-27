@@ -22,6 +22,8 @@ def mat(name, color, rough=0.5, metal=0.0, sss=0.0, coat=0.0, sheen=0.0, emit=0.
     s("Base Color", (*lin(color), 1)); s("Roughness", rough); s("Metallic", metal)
     s("Subsurface Weight", sss); s("Subsurface Radius", (0.5, 0.9, 0.6)); s("Subsurface Scale", 0.07)
     s("Coat Weight", coat); s("Coat Roughness", 0.12); s("Sheen Weight", sheen)
+    if sss:
+        b.subsurface_method = "BURLEY"
     if emit:
         s("Emission Color", (*lin(color), 1)); s("Emission Strength", emit)
     if bump:   # (scale, strength): fine weave or skin grain
@@ -98,6 +100,10 @@ def tube(name, pts, radii, m, bevel=1.0, cyclic=False, res=8):
 
 
 REST = {}
+
+
+def squash(q):   # volume is kept, so he reads as soft instead of resized
+    return (1 / math.sqrt(1 - q), 1 / math.sqrt(1 - q), 1 - q)
 
 
 def pivot(name, loc, parent=None):
@@ -401,7 +407,7 @@ class Zado:
         self.root.location = (g("x", 0), 0, g("z", 0)); k(self.root, "location")
         self.root.rotation_euler = (0, 0, g("turn", 0)); k(self.root, "rotation_euler")
         q = g("squash", 0)   # + is squashed
-        self.torso.scale = (1 + 0.5 * q, 1 + 0.5 * q, 1 - q); k(self.torso, "scale")
+        self.torso.scale = squash(q); k(self.torso, "scale")
         self.torso.rotation_euler = (g("lean", 0), g("sway", 0), 0); k(self.torso, "rotation_euler")
         self.torso.location = (0, 0, 0.6 - 0.35 * q); k(self.torso, "location")
         self.head.rotation_euler = (g("nod", 0), g("tilt", 0), g("look", 0)); k(self.head, "rotation_euler")

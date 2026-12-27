@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: true
 env:
   BLENDER: blender-4.2.9-linux-x64
+  BLENDER_SHA: dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -24,7 +25,12 @@ jobs:
         id: bl
         with: { path: "~/${{ env.BLENDER }}", key: "${{ env.BLENDER }}" }
       - if: steps.bl.outputs.cache-hit != 'true' && steps.m.outputs.mode != 'voice'
-        run: curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "https://download.blender.org/release/Blender4.2/$BLENDER.tar.xz" | tar -xJ -C ~
+        run: |
+          F=$BLENDER.tar.xz   # download.blender.org answers GitHub runners with 403, so: official mirrors, checked by hash
+          for M in https://mirrors.dotsrc.org/blender https://ftp.halifax.rwth-aachen.de/blender https://mirrors.ocf.berkeley.edu/blender https://mirror.clarkson.edu/blender https://ftp.nluug.nl/pub/graphics/blender; do
+            curl -fsSL --connect-timeout 15 --max-time 400 -o "$F" "$M/release/Blender4.2/$F" && echo "$BLENDER_SHA  $F" | sha256sum -c && break; rm -f "$F"
+          done
+          tar -xJf "$F" -C ~
   voice:
     needs: plan
     if: needs.plan.outputs.mode == 'voice'
