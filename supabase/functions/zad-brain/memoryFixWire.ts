@@ -83,9 +83,9 @@ export async function waitsOnMe(sb: SupabaseClient, userId: string, nowMs = Date
 
 /** One line per day plan this user sent whose day has not passed: who accepted, who refused, who has not answered. */
 async function planAnswerLines(sb: SupabaseClient, userId: string, names: Map<string, string>, nowMs: number): Promise<string[]> {
-  const { data } = await sb.from("zad_agent_handoffs").select("to_user_id,status,payload")
+  const { data } = await sb.from("zad_agent_handoffs").select("to_user_id,status,done_at,payload")
     .eq("from_user_id", userId).eq("handoff_kind", "errand").order("created_at", { ascending: false }).limit(40);
-  const parts = ((data ?? []) as Array<{ to_user_id: string; status: string; payload?: { plan_key?: string; day?: string } }>)
+  const parts = ((data ?? []) as Array<{ to_user_id: string; status: string; done_at?: string | null; payload?: { plan_key?: string; day?: string } }>)
     .filter((r) => r.payload?.plan_key && r.payload.day);
   if (!parts.length) return [];
   const { data: user } = await sb.from("zad_users").select("timezone").eq("id", userId).maybeSingle();
@@ -96,13 +96,13 @@ async function planAnswerLines(sb: SupabaseClient, userId: string, names: Map<st
     const day = r.payload!.day!;
     if (day < today) continue;
     const people = days.get(day) ?? new Map<string, string>();
-    if (!people.has(r.to_user_id)) people.set(r.to_user_id, r.status);
+    if (!people.has(r.to_user_id)) people.set(r.to_user_id, r.status === "done" && !r.done_at ? "accepted" : r.status);
     days.set(day, people);
   }
   return [...days].sort(([a], [b]) => a < b ? -1 : 1).map(([day, people]) => {
     const who = (...statuses: string[]) =>
       [...people].filter(([, s]) => statuses.includes(s)).map(([id]) => names.get(id) ?? "فرد من العيلة").join("، ");
-    const groups = [["وافق", who("done", "accepted")], ["رفض", who("declined")], ["لسه ماردّش", who("pending", "delivered", "expired")]];
+    const groups = [["خلّص وأكّد", who("done")], ["وافق ومستنيين تأكيده", who("accepted")], ["رفض", who("declined")], ["لسه ماردّش", who("pending", "delivered", "expired")]];
     return `خطة يوم ${day}: ${groups.filter(([, n]) => n).map(([label, n]) => `${label}: ${n}`).join(" | ")}`;
   });
 }

@@ -81,7 +81,9 @@ Deno.test("family day: parts are answered, the asker learns who, and a refusal r
 
   answer(GRAN, "done");
   answer(MOM, "declined");
-  assertEquals(await hint(), [`خطة يوم ${day}: وافق: تيتا | رفض: ماما`]);
+  assertEquals(await hint(), [`خطة يوم ${day}: وافق ومستنيين تأكيده: تيتا | رفض: ماما`]);
+  sent[1].done_at = `${day}T05:00:00Z`;
+  assertEquals(await hint(), [`خطة يوم ${day}: خلّص وأكّد: تيتا | رفض: ماما`]);
 
   const second = await plan();
   assertStringIncludes(second, "«تمرين الولد» ممكن يروحه تيتا");
