@@ -1,13 +1,16 @@
 /// Kotlin's `generateSmartNotifications`: after the notifications load, the
-/// four local checks that write `app_notifications` rows for this account
+/// three local checks that write `app_notifications` rows for this account
 /// (the bell reads them back like any other):
 ///
 /// 1. «⚠️ تنبيه الميزانية — N%» at 85% of the monthly ceiling (unless the
 ///    customer turned «تنبيهات تخطي الميزانية» off);
-/// 2. «🔔 تجديد X قريب!» for a renewal within three days;
-/// 3. «📦 مخزون منخفض» for up to three low items (unless the customer
+/// 2. «📦 مخزون منخفض» for up to three low items (unless the customer
 ///    turned «تنبيهات نقص المخزون» off);
-/// 4. «🤔 هل خلص X؟» for up to two items the learner thinks ran out.
+/// 3. «🤔 هل خلص X؟» for up to two items the learner thinks ran out.
+///
+/// Renewal reminders for subscriptions and bills are not written here: the
+/// server is the single source of truth (`UNIFY_MAP.md` row 6), so writing a
+/// local row produces duplicate reminders for the same bill.
 ///
 /// Each is skipped while an unread one like it is already there, exactly as
 /// Kotlin checks. All local — no model call.
@@ -15,7 +18,6 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
@@ -28,10 +30,8 @@ import 'package:zad/shared/inventory/data/pantry_learning.dart';
 import 'package:zad/shared/inventory/data/restock_cycles.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/necessity.dart';
-import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/notifications/domain/app_notification.dart';
-import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 String _money(double v, String currency) =>
@@ -100,9 +100,6 @@ Future<int> generateSmartNotifications(
   bool unreadWith(bool Function(String title) test) =>
       unread.any((n) => test(n.title));
   final currency = ref.read(shownCurrencyProvider);
-  final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
-  final local = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
-  final today = DateTime.utc(local.year, local.month, local.day);
   final alerts = <(String, String, ZadWorld)>[];
 
   // 1. The budget at 85%, on the server's own cycle and balance. Adding up
@@ -124,27 +121,7 @@ Future<int> generateSmartNotifications(
     if (alert != null) alerts.add((alert.$1, alert.$2, ZadWorld.budget));
   }
 
-  // 2. A renewal within three days.
-  for (final sub in ref.read(subscriptionsControllerProvider).items) {
-    final raw = sub.renewalDate;
-    if (!sub.isActive || raw == null || raw.length < 10) continue;
-    final date = DateTime.tryParse(raw.substring(0, 10));
-    if (date == null) continue;
-    final days = DateTime.utc(
-      date.year,
-      date.month,
-      date.day,
-    ).difference(today).inDays;
-    if (days < 0 || days > 3) continue;
-    if (unreadWith((t) => t.contains(sub.title))) continue;
-    alerts.add((
-      l.smartRenewTitle(sub.title),
-      l.smartRenewBody(sub.title, _money(sub.amount, currency), days),
-      ZadWorld.subs,
-    ));
-  }
-
-  // 3. Low stock (the pantry already puts shortages on the list). The
+  // 2. Low stock (the pantry already puts shortages on the list). The
   // server's essential set is waited for; the read never throws.
   await ref.read(itemCyclesProvider.future);
   final low = lowStockAlertItems(
@@ -163,7 +140,7 @@ Future<int> generateSmartNotifications(
     ));
   }
 
-  // 4. The server's check-in (zad_pantry_learning). Waited for: read cold,
+  // 3. The server's check-in (zad_pantry_learning). Waited for: read cold,
   // the reading is still on its way and would say nothing.
   try {
     await ref.read(pantryLearningProvider.future);
