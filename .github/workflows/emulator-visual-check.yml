@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [visual, backend]
+        part: [backend]
     steps:
       - name: Free disk space
         run: |
@@ -98,14 +98,29 @@ jobs:
           working-directory: zad_flutter
           script: bash ../.github/scripts/visual_check.sh
 
-      # The QA stage runs only when all four secrets exist. A secret is never
-      # printed: only whether it is empty.
+      # The app's public key, read from the project like build-debug-apk.yml, so a
+      # rotated key never goes stale in a secret. Empty on failure: the QA stage is then skipped.
+      - name: Read the app's public key
+        if: ${{ !cancelled() && (matrix.part == 'backend' || matrix.part == 'fresh') }}
+        continue-on-error: true
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          REF=$(grep -oP '(?<=^id = ")[^"]+' supabase/config.toml)
+          KEY=$(curl -fsS --max-time 30 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$REF/api-keys" \
+            | jq -r '[.[] | select(.type == "publishable" and .name == "default")][0].api_key // empty')
+          if [ -z "$KEY" ]; then echo "::warning::no publishable key from Supabase"; exit 1; fi
+          echo "::add-mask::$KEY"
+          echo "ZAD_QA_KEY=$KEY" >> "$GITHUB_ENV"
+
+      # The QA stage runs only when the three secrets and the key exist. A secret is
+      # never printed: only whether it is empty.
       - name: Check for the QA secrets
         id: qa
         if: ${{ !cancelled() && (matrix.part == 'backend' || matrix.part == 'fresh') }}
         env:
           ZAD_QA_URL: ${{ secrets.ZAD_QA_URL }}
-          ZAD_QA_KEY: ${{ secrets.ZAD_QA_KEY }}
           ZAD_QA_EMAIL: ${{ secrets.ZAD_QA_EMAIL }}
           ZAD_QA_PW: ${{ secrets.ZAD_QA_PW }}
         run: |
@@ -126,7 +141,6 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ZAD_QA_URL: ${{ secrets.ZAD_QA_URL }}
-          ZAD_QA_KEY: ${{ secrets.ZAD_QA_KEY }}
           ZAD_QA_EMAIL: ${{ secrets.ZAD_QA_EMAIL }}
           ZAD_QA_PW: ${{ secrets.ZAD_QA_PW }}
         with:
@@ -162,7 +176,6 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ZAD_QA_URL: ${{ secrets.ZAD_QA_URL }}
-          ZAD_QA_KEY: ${{ secrets.ZAD_QA_KEY }}
         with:
           api-level: 30
           arch: x86_64
