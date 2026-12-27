@@ -146,6 +146,20 @@ Deno.test("a new ticket is one admin message; no admin chat closes a live one in
   assertEquals(failed.calls.at(-1), ["update zad_support_tickets", { admin_notified_at: null }]);
 });
 
+Deno.test("a ticket is followed by who sent it; a card that fails does not lose the ticket", async () => {
+  const rows = { zad_support_tickets: [{ ...card, user_id: "u", app_version: "agent" }] };
+  const withAuth = (o: Parameters<typeof fake>[0]) =>
+    Object.assign(fake(o).sb, { auth: { admin: { getUserById: () => Promise.resolve({ data: { user: { email: "a@b.test" } } }) } } }) as ReturnType<typeof fake>["sb"];
+  const w = wire();
+  assertEquals(await sendTicketToAdmin(withAuth({ rows, rpc: { zad_support_lookup: { data: { found: true, user_id: "u", name: "سارة", country: "EG" } } } }), ID, -100, w.send), true);
+  assertEquals(w.sent.length, 2);
+  for (const part of ["a@b.test", "سارة", "EG"]) assertStringIncludes(String(w.sent[1][1]), part);
+  assertEquals(ticketIdFrom(String(w.sent[1][1])), ID); // Reply على البطاقة بيرد على التذكرة
+  const bad = wire();
+  assertEquals(await sendTicketToAdmin(withAuth({ rows, rpc: { zad_support_lookup: { error: { message: "x" } } } }), ID, -100, bad.send), true);
+  assertEquals(bad.sent.length, 1);
+});
+
 Deno.test("relay: customer lines go to the admin; a close tells both sides, not the customer who closed", async () => {
   const row = (sender: string, via: string, body: string) => ({ zad_support_messages: [{ ticket_id: ID, user_id: "u", sender, via, body }], zad_support_tickets: [{ live_channel: "telegram" }] });
   const c = wire();
