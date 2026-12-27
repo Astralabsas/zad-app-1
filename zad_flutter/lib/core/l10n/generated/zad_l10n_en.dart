@@ -15900,6 +15900,9 @@ class ZadL10nEn extends ZadL10n {
   String get errandStDone => 'Done ✓';
 
   @override
+  String get errandStAgreed => 'Agreed, waiting for confirmation';
+
+  @override
   String get errandStDeclined => 'Nobody could';
 
   @override
