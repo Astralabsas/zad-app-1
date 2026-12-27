@@ -36,6 +36,8 @@ export const THINGS: readonly Thing[] = [
   thing("power", "الكهربا", "كهرباء|كهربا|نور", true),
   thing("water", "المية", "ميه|مياه|مويه|ماي|ماء", true),
   thing("gas", "الغاز", "غاز", true),
+  // «سباكه» so the name in the note and in «الفني جه؟» finds it again.
+  thing("plumbing", "السباكة", "سباكه|ماسوره|مواسير|انبوب|حنفيه|سيفون|خزان|بلاعه"),
   thing("net", "النت", "انترنت|نت|واي فاي|وايفاي|راوتر", true),
 ];
 
@@ -44,7 +46,10 @@ const ROOM = "(?:ال)?(?:بيت|شقه|صاله|اوضه|غرفه|مطبخ|حم
 const OURS = THINGS.map((t) => {
   const forms = t.words.split("|").flatMap((w) => {
     const stem = w.endsWith("ه") ? `${w.slice(0, -1)}ت` : w;
-    return t.service ? [`ال${w}`] : [`ال${w}`, `${stem}(?:ي|نا)`, `${w} ${ROOM}`];
+    if (t.service) return [`ال${w}`];
+    // «ماسوره تحت الحوض»: a pipe is named by where it is.
+    const at = t.key === "plumbing" ? [`${w} (?:تحت )?(?:ال)?حوض`] : [];
+    return [`ال${w}`, `${stem}(?:ي|نا)`, `${w} ${ROOM}`, ...at];
   });
   return { t, re: new RegExp(`(?<=^| |^و| و)(?<!(?:^| )[وف]?(?:في|من|جوه|علي|ع|جنب|فوق|تحت|قدام) )(?:${forms.join("|")})(?= |$)`, "g") };
 });
@@ -73,7 +78,7 @@ export type State = "broken" | "leaking" | "cut" | "due" | "fixed";
 export interface MatterSaid { thing: Thing | null; fem: boolean; state: State; daysAgo: number }
 
 const WORK = "(?:شتغل|برد|سخن|دور|قفل|فتح|غسل|عصر|ولع)";
-interface Form { state: State; fem?: boolean; words: string; after?: true; service?: boolean; pronoun?: true }
+interface Form { state: State; fem?: boolean; words: string; after?: true; service?: boolean; pronoun?: true; only?: string }
 const FORMS: readonly Form[] = [
   { state: "broken", fem: true, words: "عطلت|اتعطلت|تعطلت|خربت|باظت|عطلانه|معطله|خربانه|بايظه|اتكسرت|انكسرت|مكسوره|اتحرقت|انحرقت|محروقه" },
   { state: "broken", fem: false, words: "عطل|اتعطل|تعطل|خرب|باظ|عطلان|معطل|خربان|بايظ|اتكسر|انكسر|مكسور|اتحرق|انحرق|محروق" },
@@ -86,7 +91,8 @@ const FORMS: readonly Form[] = [
       `بطلت? [تي]${WORK}|رجعت? [تي]عطل|(?:فيها?|فيه) عطل`,
     after: true,
   },
-  { state: "leaking", words: "ب?[تي](?:سرب|نقط|خر)|(?:فيها?|فيه) تسريب" },
+  { state: "leaking", words: "ب?[تي](?:سرب|نقط|خر|هرب)|(?:فيها?|فيه) تسريب" },
+  { state: "broken", words: "طف[اي](?= فجاه)|ب?[تي]طلع (?:ال)?هوا حار", after: true, only: "ac" },
   { state: "cut", fem: true, words: "قطعت|انقطعت|اتقطعت|مقطوعه|قاطعه|طفت|طافيه", service: true },
   { state: "cut", fem: true, words: "فصلت|فاصله", after: true, service: true },
   { state: "cut", fem: false, words: "قطع|انقطع|اتقطع|مقطوع|قاطع|طفي|طافي|فصل|فاصل|طايح|واقع", service: true },
@@ -102,6 +108,9 @@ const FORMS: readonly Form[] = [
   { state: "fixed", words: "صلحت|صلحنا|صلحوا|صلح|غيرت|غيرنا|غيرناها|غيرناه|بدلنا|بدلناها|بدلناه" },
   { state: "fixed", fem: true, words: "رجعت(?! (?:[تي]عطل|عطل|وقف|خرب|باظ|قطع))|اشتغلت" },
   { state: "fixed", fem: false, words: "رجع(?! (?:[تي]عطل|عطل|وقف|خرب|باظ|قطع))|اشتغل" },
+  { state: "fixed", words: "تعدل" },
+  // «السباك خلص السخان»: finished with it.
+  { state: "fixed", words: `خلص(?<=${TECH} خلص)(?= ال)` },
   { state: "fixed", fem: true, words: "جت", service: true },
   { state: "fixed", fem: false, words: "جه", service: true },
 ];
@@ -119,7 +128,7 @@ const NOT_OURS = new RegExp(
     "في (?:ال)?(?:شغل|مكتب|شركه|مدرسه|محل|كليه|جامعه|نادي|مستشفي|دوام|مسجد|عياده))",
 );
 const OTHER_THINGS =
-  /موبايل|تليفون|تلفون|جوال|لابتوب|كمبيوتر|تابلت|شاشه|تلفزيون|تليفزيون|مروحه|خلاط|مكواه|عجله|موتوسيكل|نضاره|جزمه|شنطه|حنفيه|سيفون|ماسوره|شباك|دولاب|سرير|ميكرويف|مكنسه|غلايه/;
+  /موبايل|تليفون|تلفون|جوال|لابتوب|كمبيوتر|تابلت|شاشه|تلفزيون|تليفزيون|مروحه|خلاط|مكواه|عجله|موتوسيكل|نضاره|جزمه|شنطه|سنترال|شباك|دولاب|سرير|ميكرويف|مكنسه|غلايه/;
 /** Before a state word: it did not happen, or it is not what is true now. */
 const UNTRUE = /(?:^| )[وف]?(?:(?:ما|مش|مو|لم|ولا)|(?:بعد ما|قبل ما|يارب|يا رب|ياريت|يا ريت|عشان)(?: \S+){0,3})$/;
 const WAS = /(?:^| )[وف]?كانت?(?: \S+){0,3}$/;
@@ -152,8 +161,8 @@ export function matterSaid(message: string): MatterSaid[] {
     for (const { f, at, end: stop } of states) {
       if (f.state !== "fixed" && (PAST.test(clause) || WAS.test(clause.slice(0, at).trim()))) continue;
       const fits = things.filter(({ t, word, at: where }) => {
-        const lamp = /نور/.test(word), fem = /^(?:\S*ه|الكهرباء?|\S+ت(?:ي|نا))$/.test(word.split(" ")[0]);
-        if (f.service && !t.service) return false;
+        const lamp = /نور/.test(word), fem = /^(?:\S*ه|الكهرباء?|المواسير|\S+ت(?:ي|نا))$/.test(word.split(" ")[0]);
+        if ((f.service && !t.service) || (f.only && f.only !== t.key)) return false;
         if (lamp && f.state === "broken") return false; // a lamp, not the power
         if (f.state === "leaking" && /power|net|door|lift/.test(t.key)) return false;
         if (t.key === "car" && /وقف/.test(clause.slice(at, stop)) && f.after) return false;

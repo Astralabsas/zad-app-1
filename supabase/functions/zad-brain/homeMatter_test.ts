@@ -3,7 +3,7 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { NO_PRICE_REPLY } from "./engineGuard.ts";
 import {
-  homeMatterTurn, isRepairVisit, keepPrivate, matterAnswer, matterAside, matterQuestion, matterSaid, refreshMatters, repairMoney, waiterKnown,
+  homeMatterTurn, isRepairVisit, keepPrivate, matterAnswer, matterAside, matterQuestion, matterSaid, refreshMatters, repairMoney, repairQuestion, THINGS, waiterKnown,
 } from "./homeMatter.ts";
 
 const said = (m: string) => matterSaid(m).map((s) => `${s.thing?.key ?? "?"}:${s.state}${s.daysAgo ? `:${s.daysAgo}` : ""}`).join(" ");
@@ -317,4 +317,35 @@ Deno.test("no answer from the model: the facts, with the visit written in this t
   const turn = (await say(d, KARIM, "الفني جاي يوم الاتنين الساعة ١٢"))!;
   d.tables.zad_appointments.push({ user_id: KARIM, title: "الفني", starts_at: VISIT, status: "upcoming" });
   assert((await turn.finish("", ["add_appointment"])).includes("ميعاد الفني الاثنين 28 ديسمبر"));
+});
+
+Deno.test("pipes, leaks, a dead AC and a finished repair are heard; look-alikes are not", () => {
+  const read = (m: string) => matterSaid(m).map((s) => `${s.thing?.key}:${s.state}`).join();
+  for (const [m, want] of [
+    ["ماسورة تحت الحوض بتنقط", "plumbing:leaking"], ["الحنفية بتهرب مية", "plumbing:leaking"],
+    ["المواسير باظت", "plumbing:broken"], ["الخزان اتصلح", "plumbing:fixed"], ["التكييف طفى فجأة", "ac:broken"],
+    ["المكيف يطلع هوا حار", "ac:broken"], ["الغسالة تعدّل حالها", "washer:fixed"], ["الفني خلص التلاجة", "fridge:fixed"],
+  ]) assertEquals(read(m), want, m);
+  for (const m of [
+    // leaking
+    "هربت من الشغل", "الواد هرب من المدرسة", "الولد بيهرب من المذاكرة", "هو دايما يهرب من الكلام", "القطة تهرب كل شوية",
+    "خزان الجيران يهرب موية", "السخان عند ماما بيهرب", "العيال بتهرب من النوم",
+    // plumbing
+    "الحنفية جديدة", "الحنفية اللي في المحل بتنقط", "خزان الجيران باظ", "اشتريت حنفية للمطبخ", "السيفون ب ٢٠٠ جنيه",
+    "عايزين ماسورة جديدة", "حنفيتهم مكسورة", "الخزان مليان",
+    // the AC
+    "الجو برا بيطلع هوا حار", "الفرن يطلع هوا حار", "النار طفت فجأة", "الواد طفى الشمع فجأة", "المروحة بتطلع هوا حار",
+    "المكيف طفيته عشان البرد", "تكييف المحل طفى فجأة", "مكيف الجيران يطلع هوا حار",
+    // fixed
+    "الميعاد تعدل", "الجدول تعدل امبارح", "السنترال تعدل", "الباب لسه ما تعدل", "السباك خلص ومشي", "الفني خلص الشاي",
+    "الواد خلص الغسالة", "عمو خلص الواجب",
+  ]) assertEquals(read(m), "", m);
+});
+
+Deno.test("a leaking pipe is kept as one matter and closed by «الفني جه؟»", async () => {
+  const d = db();
+  await say(d, KARIM, "الحنفية بتنقط");
+  assert(String(d.tables.zad_memory[0].note).startsWith("السباكة بتسرّب"));
+  await say(d, KARIM, "أيوه", { morning: repairQuestion(THINGS.find((t) => t.key === "plumbing")!) });
+  assert(String(d.tables.zad_memory[0].note).startsWith("السباكة اتصلحت"));
 });
