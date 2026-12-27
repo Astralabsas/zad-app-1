@@ -5,6 +5,7 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { dayName, daysText, moneyIn } from "../_shared/arabicText.ts";
+import { nextRenewal } from "../_shared/nextRenewal.ts";
 import { medicineCards, type MedicineRow, type StaffCard, staffCard, type StaffNote } from "./staff.ts";
 import { addDays } from "./systemAnswers.ts";
 
@@ -20,9 +21,17 @@ export interface DueBill {
   due_date: string;
 }
 
+/** اشتراك نشط قرب ميعاد تجديده — عشان اللي مش مربوط بتليجرام ياخد تذكير من السيرفر برضه. */
+export interface DueSubscription {
+  title: string;
+  amount: number | null;
+  renewal_date: string;
+}
+
 export interface CardFacts {
   medicines?: MedicineRow[];
   bills?: DueBill[];
+  subscriptions?: DueSubscription[];
 }
 
 export interface PastCard {
@@ -167,6 +176,17 @@ export function cardCandidates(
         { kind: "alert", valid_until: b.due_date },
       ));
     }
+    for (const s of facts.subscriptions ?? []) {
+      cards.push(emit(
+        staffCard(
+          "sub_due",
+          `${s.title}|${s.renewal_date}`,
+          "تجديد اشتراك قرب",
+          `اشتراك «${s.title}» تجديده يوم ${dayName(s.renewal_date)}${s.amount ? `: ${money(s.amount)}` : ""}. نكمل ولا نلغيه؟`,
+        ),
+        { kind: "alert", valid_until: s.renewal_date },
+      ));
+    }
     const question = readyQuestion(snap, dismissed);
     if (question) cards.push(question);
   }
@@ -232,15 +252,21 @@ export function dailyCards(
 export function solvedKeys(
   past: readonly PastCard[],
   candidates: readonly DailyCard[],
-  read: { money: boolean; medicines: boolean; bills: boolean },
+  read: { money: boolean; medicines: boolean; bills: boolean; subscriptions?: boolean },
   now = Date.now(),
 ): string[] {
   const still = new Set(candidates.map((c) => c.input.dedupe_key));
   return past.flatMap((p) => {
     const key = p.dedupe_key ?? "";
-    const rule = /^(money_short|money_negative|medication_low|bill_due)_[0-9a-f]{12}$/.exec(key)?.[1];
+    const rule = /^(money_short|money_negative|medication_low|bill_due|sub_due)_[0-9a-f]{12}$/.exec(key)?.[1];
     if (!rule || p.status !== "pending" || still.has(key) || (p.expires_at && Date.parse(p.expires_at) <= now)) return [];
-    const known = rule === "medication_low" ? read.medicines : rule === "bill_due" ? read.bills : read.money;
+    const known = rule === "medication_low"
+      ? read.medicines
+      : rule === "bill_due"
+      ? read.bills
+      : rule === "sub_due"
+      ? (read.subscriptions ?? read.bills)
+      : read.money;
     return known ? [key] : [];
   });
 }
@@ -256,14 +282,16 @@ export async function runDailyCards(
   now = Date.now(),
 ): Promise<DailyCard[]> {
   const today = String(snap?.now_local?.date ?? new Date(now).toISOString().slice(0, 10));
-  const [meds, dated, chats, said] = await Promise.all([
+  const [meds, dated, subs, chats, said] = await Promise.all([
     sb.from("zad_pharmacy_items")
       .select("name,for_person,remaining_quantity,is_recurring,daily_dose_count,units_per_dose")
       .eq("user_id", userId),
     // اللي ليه due_day فحص الأيجنت اليومي (bill_reminder) بيعلنه، فمانكرروش.
     sb.from("zad_obligations").select("title,amount,due_date").eq("user_id", userId).eq("active", true)
       .is("due_day", null).gte("due_date", today).lte("due_date", addDays(today, 2)),
-    // والمربوط بتليجرام البوت بيبعتله كل التزام خلال ٣ أيام (runDailySubscriptionAlerts).
+    sb.from("zad_subscriptions").select("title,amount,renewal_date,due_day,billing_cycle")
+      .eq("user_id", userId).eq("is_active", true).limit(100),
+    // والمربوط بتليجرام البوت بيبعتله كل التزام واشتراك خلال ٣ أيام (runDailySubscriptionAlerts).
     sb.from("telegram_bindings").select("chat_id").eq("user_id", userId).limit(1),
     sb.from("zad_insights").select("dedupe_key,body,updated_at,status,expires_at").eq("user_id", userId)
       .gte("updated_at", new Date(now - (REPEAT_QUIET_DAYS + 1) * 86_400_000).toISOString()),
@@ -274,15 +302,36 @@ export async function runDailyCards(
     return [];
   }
   const onTelegram = ((chats.data ?? []) as Array<{ chat_id: unknown }>).some((b) => b.chat_id != null);
+  const maxSubDue = addDays(today, 3);
+  const dueSubs: DueSubscription[] = onTelegram || subs.error ? [] : (
+    (subs.data ?? []) as Array<{
+      title: string | null; amount: number | null; renewal_date: string | null; due_day: number | null; billing_cycle: string | null;
+    }>
+  ).flatMap((s) => {
+    const title = String(s.title ?? "").trim();
+    if (!title) return [];
+    const cycle = String(s.billing_cycle ?? "MONTHLY").trim().toUpperCase();
+    let due: string | null;
+    if (cycle === "ONE_TIME") {
+      const d = s.renewal_date ? String(s.renewal_date).slice(0, 10) : null;
+      due = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+    } else {
+      due = nextRenewal(s.renewal_date, s.due_day, cycle, today);
+    }
+    if (!due || due < today || due > maxSubDue) return [];
+    return [{ title, amount: s.amount === null ? null : Number(s.amount), renewal_date: due }];
+  });
   const candidates = cardCandidates(snap, rankedNotes, isMinor, {
     medicines: (meds.data ?? []) as CardFacts["medicines"],
     bills: onTelegram ? [] : (dated.data ?? []) as DueBill[],
+    subscriptions: dueSubs,
   });
   const past = (said.data ?? []) as PastCard[];
   const solved = solvedKeys(past, candidates, {
     money: Number.isFinite(snap?.available ?? NaN),
     medicines: !meds.error,
     bills: !dated.error,
+    subscriptions: !subs.error,
   }, now);
   if (solved.length > 0) {
     const { error } = await sb.from("zad_insights").update({ expires_at: SOLVED })
