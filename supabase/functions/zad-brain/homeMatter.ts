@@ -91,8 +91,11 @@ const FORMS: readonly Form[] = [
   { state: "cut", fem: true, words: "فصلت|فاصله", after: true, service: true },
   { state: "cut", fem: false, words: "قطع|انقطع|اتقطع|مقطوع|قاطع|طفي|طافي|فصل|فاصل|طايح|واقع", service: true },
   // «المية هتتقطع بكرة»: known before it happens.
-  { state: "due", fem: true, words: "(?:[هح]|راح )ت[تن]?قطع|بت[تن]قطع", service: true },
-  { state: "due", fem: false, words: "(?:[هح]|راح )ي[تن]?قطع|بي[تن]قطع", service: true },
+  { state: "due", fem: true, words: "(?:[هح]|راح )ت[تن]?قطع", service: true },
+  { state: "due", fem: false, words: "(?:[هح]|راح )ي[تن]?قطع", service: true },
+  // «بتنقطع باجر» is said of tomorrow, «بتتقطع كل يوم» of every day.
+  { state: "due", fem: true, words: "بت[تن]قطع(?=.* (?:بكره|بكرا|باجر)(?: |$))(?!.* (?:كل|دايما|علطول) )", service: true },
+  { state: "due", fem: false, words: "بي[تن]قطع(?=.* (?:بكره|بكرا|باجر)(?: |$))(?!.* (?:كل|دايما|علطول) )", service: true },
   { state: "due", words: "(?:[هح]|راح )يقطعوا", service: true },
   { state: "fixed", fem: true, words: "اتصلحت|تصلحت|انصلحت|صلحها|صلحتها|صلحناها|صلحوها|رجعت تشتغل|اشتغلت تاني", pronoun: true },
   { state: "fixed", fem: false, words: "اتصلح|تصلح|انصلح|صلحه|صلحته|صلحناه|صلحوه|رجع يشتغل|اشتغل تاني", pronoun: true },
@@ -154,7 +157,8 @@ export function matterSaid(message: string): MatterSaid[] {
         if (lamp && f.state === "broken") return false; // a lamp, not the power
         if (f.state === "leaking" && /power|net|door|lift/.test(t.key)) return false;
         if (t.key === "car" && /وقف/.test(clause.slice(at, stop)) && f.after) return false;
-        if (f.fem !== undefined && f.fem !== fem) return false; // «قطعت النت»: I cut it off
+        // «قطعت النت»: I cut it off. «الماي» is said both ways.
+        if (f.fem !== undefined && f.fem !== fem && !/^ال(?:ماي|ماء)$/.test(word)) return false;
         return where < at
           ? f.state !== "fixed" || f.pronoun || !new RegExp(TECH).test(clause.slice(where, at))
           : !f.after && clause.slice(stop, where).trim().split(" ").length <= 2;

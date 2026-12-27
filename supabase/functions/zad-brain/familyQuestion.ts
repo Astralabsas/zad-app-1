@@ -286,7 +286,9 @@ export function matchAnswer(said: string, open: readonly AskRow[], quoted: strin
   while (t.length > 1 && FILLER.test(t[0])) t.shift();
   const only = (...kinds: RegExp[]) => t.every((w) => kinds.some((k) => k.test(w)));
   // «هستنى الفني»: the question's own verb in the first person starts an answer like «اه» does; «على ٨ كده» answers «امتى».
-  const starts = STARTS.test(t[0]) || (/^(?:[هحب]?[ان]|[هح])/.test(t[0]) && best.common.includes(t[0])) ||
+  // The very word of the question is its noun: «الدوا ده ينفع للحامل» is not an answer to «تقدر تجيب الدوا؟».
+  const noun = (w: string) => w.replace(/^(?:[وفبل]?ال|لل)/, ""), asks = plain(best.row.payload.question ?? "").split(" ").map(noun);
+  const starts = STARTS.test(t[0]) || (/^(?:[هحب]?[ان]|[هح])/.test(t[0]) && best.common.includes(t[0]) && !asks.includes(noun(t[0]))) ||
     (has("امتي|متي|كام|كم").test(plain(best.row.payload.question ?? "")) && when.length > 0 && only(WHEN, SMALL, ABILITY));
   if (!starts || quoted) return null;
   if (best.common.length) return match(false);
@@ -311,7 +313,7 @@ export function answersIt({ row, on, sure }: AnswerMatch, last: { text: string; 
 const PRIVATE = new RegExp(
   "(?:^|\\s)[وف]?(?:(?:ما ?|م|لا )ت(?:قول|عرف|حك|بلغ|جيب)\\S*|(?:ما ?|م)حدش (?:يعرف|يدري)|حد يعرف|سر|سري|سرا|بين[ين]? وبينك|بيني وبينك|بينا|بيننا|من غير ما (?:يعرف|تعرف|تقول|حد))(?=\\s|$)",
 );
-const REFUSES = has("لا|مقدرش|ماقدرش|مااقدرش|(?:مش|ما|مو) (?:[هحب]?ا?(?:قدر|عرف)|قادر|قادره|فاضي|فاضيه|موجود|موجوده|ممكن|هينفع|[هح]\\S+)|مشغول|مشغوله|مينفعش|ماينفعش|مستحيل|صعب|للاسف");
+const REFUSES = has("لا|[وف]?(?:مقدرش|ماقدرش|مااقدرش|(?:مش|ما|مو) (?:[هحب]?ا?(?:قدر|عرف)|قادر|قادره|فاضي|فاضيه|موجود|موجوده|ممكن|هينفع|[هح]\\S+)|مشغول|مشغوله|مينفعش|ماينفعش|مستحيل|صعب|للاسف)");
 const AGREES = has(`${YES}|${CAN}|[هح]\\S{3,}`);
 const HOUR = "[0-9٠-٩]{1,2}(?::[0-9٠-٩]{2})?(?!\\s*(?:[اأ]يام|يوم|شهور|شهر|سن|[اأ]ساب|ساعات|مر|عيال|جن|ريال|[0-9٠-٩]))";
 const PART = "(?:\\s*(?:ونص|ونصف|وربع|وتلت|[إا]لا ربع|[إا]لا تلت))?(?:\\s*(?:الصبح|الضهر|الظهر|العصر|المغرب|العشا|بالليل|بليل|الفجر|مساء|صباحا))?";
@@ -482,7 +484,7 @@ export const mayAgreeToOffer = (said: string, last: string): boolean => OFFER.te
 // ── «مش هقدر، طلع عندي امتحان» after a yes ───────────────────────────────────────────────────────────────────────────
 
 /** Worth reading what they answered: it says whether they can. */
-export const mayChangeAnswer = (said: string): boolean => /قدر|فاضي|مشغول|ينفع|موجود/.test(plain(said)) && verdictOf(said) !== null;
+export const mayChangeAnswer = (said: string): boolean => /قدر|قادر|فاضي|مشغول|متفرغ|هينفع|م(?:ا)?ينفعش/.test(plain(said)) && verdictOf(said) !== null;
 /** They answered, and now say the opposite. [answered] = the questions put to them that they answered. */
 export function changedAnswer(said: string, answered: readonly AskRow[], last: string): AnswerMatch | null {
   const now = verdictOf(said);
@@ -521,10 +523,10 @@ export function whoText(people: readonly Reply[]): string {
 }
 
 /** «محتاجة حد يوصلني»: the question to put to the others, in the third person, with the time and not the reason. */
-const NEEDS_SOMEONE = /(?:محتاج|محتاجه|عايز|عايزه|عاوز|عاوزه|ابغي|ابي|ابغا)\s+(?:حد|احد|واحد)\s+(يوصل|يودي|ياخد|ياخذ|يساعد)ني(?=\s|$)/;
+const NEEDS_SOMEONE = /(?:محتاج|محتاجه|عايز|عايزه|عاوز|عاوزه|ابغي|ابي|ابغا)\s+(?:حد|احد|واحد)\s+(يوصل|يودي|ياخد|ياخذ)ني(?=\s|$)/;
 export function readNeed(said: string, me: string): string | null {
   const p = plain(said), hit = NEEDS_SOMEONE.exec(p);
-  if (!hit || PRIVATE.test(p) || has("مش|لو").test(p.slice(0, hit.index))) return null;
+  if (!hit || PRIVATE.test(p) || has("[وف]?(?:مش|مو|لو|كنت|كان)").test(p.slice(0, hit.index))) return null;
   const when = [...new Set((said.match(TIMES) ?? []).map((w) => w.trim()))].join(" ");
   return `مين يقدر ${hit[1]} ${me}${when ? ` ${when}` : ""}؟`;
 }

@@ -5,6 +5,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { dayName, moneyIn } from "../_shared/arabicText.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { householdFilter } from "../_shared/household.ts";
+import { productFamilyOf } from "../_shared/productKind.ts";
 import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
 import type { AskRow } from "./execAgentAsk.ts";
 import { joinNames, plain, repliesOn, sameMatter, verdictOf } from "./familyQuestion.ts";
@@ -15,14 +16,18 @@ const DAY = 86_400_000;
 // ── what is asked ────────────────────────────────────────────────────────────────────────────────────────────────────
 /** [day] = days from today; null = where things stand. */
 export interface PlanAsk { day: number | null; money: boolean }
-const OTHER_PLAN = /خط(?:ه|تي|تنا) (?:ال)?(?:اكل|دايت|رجيم|توفير|ادخار|سفر|مذاكره|دراسه|تمرين|استثمار|سداد|ديون|عيد|رمضان)|تلاجه|مخزن|مطبخ|فريزر|البيت|صيدليه|رصيد|باقه/;
 const WHAT = "(?:ايه|ايش|وش|شنو|شو)";
-const PLAN = new RegExp(`(?:^| )(?:${WHAT} (?:هي )?(?:ال)?(?:خطه|خطتنا)|(?:ال)?(?:خطه|خطتنا) .{0,20}${WHAT}|(?:خطه|خطتنا) (?:بكره|بكرا|النهارده|اليوم)|(?:ورانا|عندنا) ${WHAT})`);
-const STANDS = new RegExp(`(?:^| )و?(?:${WHAT} (?:اللي )?(?:لسه )?(?:فاضل|باقي)|(?:فاضل|باقي|فاضلنا|فاضلي) ${WHAT}|وصلنا (?:لفين|فين|لايه)|الخطه وصلت)`);
+const PLAN = new RegExp(`(?:^| )(?:${WHAT} (?:هي )?(?:ال)?(?:خطه|خطتنا)|(?:ال)?(?:خطه|خطتنا) .{0,20}${WHAT}|(?:خطه|خطتنا) (?:بكره|بكرا|النهارده|اليوم))`);
+/** «عندنا إيه» alone is what there is to eat: it needs its day. */
+const AHEAD = new RegExp(`(?:^| )(?:(?:ورانا|عندنا) ${WHAT}|${WHAT} (?:اللي )?(?:ورانا|عندنا))`);
+const STANDS = new RegExp(`(?:^| )و?(?:${WHAT} (?:اللي )?(?:لسه )?(?:فاضل|باقي)|(?:فاضل|باقي|فاضلنا|فاضلي) ${WHAT}|وصلنا (?:لفين|فين|لايه)|(?:وين|فين) وصلنا|الخطه وصلت)`);
+const A_DAY = /(?:^| )ل?(?:بكره|بكرا|باجر|النهارده|اليوم)(?= |$)/;
+/** Every word must be one of these: «فاضل إيه من المرتب» and «عندنا إيه ناكله» ask about something else. */
+const PLAN_WORD = new RegExp(`^[وف]?(?:${WHAT}|هي|هو|اللي|لسه|خلص|خلصت|خلصنا|اتعمل|فاضل|فاضلنا|فاضلي|باقي|(?:ال)?خطه|خطتنا|بتاعه|بتاعت|من|في|ل|ل?(?:بكره|بكرا|باجر|النهارده|اليوم)|لليوم|للنهارده|بعد|دلوقتي|الحين|ورانا|عندنا|علينا|عليا|نعمله|يتعمل|وصلنا|وصلت|لفين|فين|لايه|وين|كام|كم|فلوس|كاش|معايا|معاي|طب|طيب|تمام|زاد|يا|قولي|قوليلي|تاني)$`);
 export function planQuestion(said: string): PlanAsk | null {
   const p = plain(said);
-  if (p.length > 90 || OTHER_PLAN.test(p)) return null;
-  const plan = PLAN.test(p);
+  if (p.length > 90 || !p.split(" ").every((w) => PLAN_WORD.test(w))) return null;
+  const plan = PLAN.test(p) || (AHEAD.test(p) && (A_DAY.test(p) || /ورانا/.test(p)));
   if (!plan && !STANDS.test(p)) return null;
   const day = /بعد (?:بكره|بكرا)/.test(p) ? 2 : /بكره|بكرا|باجر|غدا/.test(p) ? 1 : /النهارده|اليوم/.test(p) ? 0 : null;
   return { day: plan ? day ?? 0 : day, money: /(?:^| )(?:كام|كم|فلوس|معايا|معاي)(?= |$)/.test(p) };
@@ -144,23 +149,46 @@ export function planBlock(plan: OpenPlan): string {
 
 // ── «لسه ماجبتش دوا ماما»، «جبت دوا ماما» ────────────────────────────────────────────────────────────────────────────
 export interface BuyStep { tool: "add_shopping_item" | "complete_shopping_item"; input: Record<string, unknown>; line: string }
-const NOT_YET = /(?:^|\s)(?:ما\s?|م)(?:جبت|جبنا|اشتريت|اشترينا)(?:و?ش)?\s+(\S.{1,38})$/;
-const GOT = /(?:^|\s)[وف]?(?:خلاص\s+)?(?:جبت|جبنا|اشتريت|اشترينا)\s+(\S.{1,60})$/;
-const VAGUE = /^(?:حاجه|اي حاجه|ده|دي|كل حاجه|اللي|له|لها|لهم|سيره|فلوس)(?= |$)/;
+const BOUGHT = "(?:جبت|جبنا|اشتريت|اشترينا)";
+const NOT_YET = new RegExp(`(?:^|\\s)(?:ما\\s?|م)${BOUGHT}(?:و?ش)?\\s+(\\S.{1,38})$`);
+/** «جبت» opens the clause, or follows the way there: «لو جبت»، «ياريتني جبت»، «كنت جبت» are not a thing bought. */
+const GOT = new RegExp(
+  `^(?:(?:انا|احنا|خلاص|ايوه|اه|تمام|الحمدلله|الحمد لله|النهارده|اليوم|دلوقتي|طب|طيب) )*(?:(?:روحت|رحت|رحنا|نزلت|نزلنا|عديت|مريت|خرجت|رجعت)(?: \\S+){0,4}? )?[وف]?${BOUGHT} (.+)$`,
+);
+const NOT_THIS_TIME = /(?:^| )[وف]?(?:امبارح|امس|زمان|قبل كده|غلط|بايظه?|فاسده?|خربانه?|منتهيه?)(?= |$)/;
+/** From here on it is about what was not bought: «جبت كل حاجة غير اللبن»، «جبت لبن ومالقيتش عيش». */
+const EXCEPT = /(?:^| )[وف]?(?:غير|الا|ماعدا|بدل|مش|ما|لسه|ناقص|فاضل|نسيت|مفيش|ما?\S{3,}ش)(?= |$).*$/;
+const RELATIVE = "(?:ماما|بابا|تيته|تيتا|جدو|امي|ابويا|ابوي|جدتي|جدي|جوزي|زوجي|مراتي|زوجتي|ابني|بنتي|اخويا|اخوي|اختي|العيال|الولاد)";
+/** What a medicine is for is nobody else's business, and this list is the whole home's: only whose it is. */
+const MEDICINE = new RegExp(`^(?:ال)?(?:دوا|علاج)(?: ${RELATIVE})?$`);
+const known = (item: string) => MEDICINE.test(plain(item)) || productFamilyOf(item) !== null;
+const words = (s: string) => plain(s).split(" ").map((w) => w.replace(/^ال(?=.{2})/, ""));
 /** What the sentence opens or closes on the home's list. [open] = its items now. */
 export function buySteps(said: string, open: readonly string[]): BuyStep[] {
   if (/[؟?]/.test(said) || said.length > 300) return [];
   const steps: BuyStep[] = [];
   for (const raw of said.split(/[،,.؛;!\n]|\s(?=بس\s)/)) {
     const clause = raw.trim().replace(/\s+لسه$/, "").trim(), missing = /(?:^|\s)لسه(?:\s|$)/.test(raw) ? NOT_YET.exec(clause)?.[1].trim() : undefined;
-    const same = (item: string) => open.find((o) => plain(o) === plain(item));
-    if (missing && !VAGUE.test(plain(missing)) && !same(missing)) {
-      steps.push({ tool: "add_shopping_item", input: { item_name: missing, quantity: 1 }, line: `حطيت «${missing}» على قايمة شرا البيت.` });
+    if (missing) {
+      const items = missing.split(/\s+و(?=\S)/);
+      for (const item of items.every(known) ? items : []) {
+        if (open.some((o) => words(o).join(" ") === words(item).join(" "))) continue;
+        steps.push({ tool: "add_shopping_item", input: { item_name: item, quantity: 1 }, line: `حطيت «${item}» على قايمة شرا البيت.` });
+      }
+      continue;
     }
-    const got = missing ? undefined : GOT.exec(clause)?.[1];
-    const item = got && open.filter((o) => ` ${plain(got)} `.includes(` ${plain(o)} `)).sort((a, b) => b.length - a.length)[0];
-    if (item) steps.push({ tool: "complete_shopping_item", input: { item_name: item }, line: `شطبت «${item}» من قايمة الشرا.` });
+    const got = GOT.exec(plain(clause))?.[1];
+    if (!got || NOT_THIS_TIME.test(got)) continue;
+    const left = words(got.replace(EXCEPT, ""));
+    // The longest name first: «دوا ماما» closes that and not «دوا» too.
+    for (const item of open.toSorted((a, b) => b.length - a.length)) {
+      const name = words(item);
+      const at = left.findIndex((_, i) => name.every((w, k) => left[i + k] === w || (k === 0 && left[i]?.replace(/^و(?:ال)?/, "") === w)));
+      if (at < 0) continue;
+      left.splice(at, name.length, ...name.map(() => "\0"));
+      steps.push({ tool: "complete_shopping_item", input: { item_name: item }, line: `شطبت «${item}» من قايمة الشرا.` });
+    }
   }
-  return steps.slice(0, 3);
+  return steps.slice(0, 5);
 }
 export const mayBuy = (said: string): boolean => /(?:جبت|جبنا|اشتريت|اشترينا)/.test(said);
