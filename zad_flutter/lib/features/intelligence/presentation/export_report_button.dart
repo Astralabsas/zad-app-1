@@ -23,9 +23,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart'
     show kStandardCategories;
-import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
-import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 
 /// The month's report, built on the phone from what is cached: the figures
@@ -42,7 +40,8 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
   String money(double v) => '${formatMoney(v, currency)} $currency'.trim();
   final learning = ref.read(pantryLearningViewProvider);
   final report = buildBrainReport(
-    transactions: ref.read(transactionsControllerProvider).rows,
+    // The screen's rows and cycle, so the two never disagree.
+    transactions: ref.read(transactionsRepositoryProvider).allCached(),
     recentTransactions: ref.read(transactionsRepositoryProvider).allCached(),
     now: ref.read(nowProvider)(),
     subscriptions: ref.read(subscriptionsControllerProvider).items,
@@ -51,7 +50,9 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
     ],
     categoryBudgets: ref.read(categoryBudgetsProvider),
     standardCategories: kStandardCategories,
-    budget: ref.read(settingsControllerProvider).settings?.monthlyLimit ?? 0,
+    budget: view.snapshot?.cycleMoney ?? 0,
+    cycleStart: view.snapshot?.cycleStart,
+    cycleEnd: view.snapshot?.cycleEnd,
     balance: view.balance,
     spendable: view.spendable,
     daysLeft: view.snapshot?.daysLeft ?? 0,
@@ -63,7 +64,13 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
   );
   return (
     report: report,
-    text: buildExportText(report, today: today, money: money, l: l),
+    // Titled by the month the cycle opened in, as the screen's PDF is.
+    text: buildExportText(
+      report,
+      today: view.snapshot?.cycleStart ?? today,
+      money: money,
+      l: l,
+    ),
     today: today,
   );
 }
