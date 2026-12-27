@@ -140,10 +140,13 @@ class SupabaseAuthGateway implements AuthGateway {
   /// notifies its subscribers there and then, so by the time this throws the
   /// device is already signed out. Whoever calls this must treat the local
   /// sign-out as having happened even on a failure — see
-  /// `SessionController.signOut`, which clears the caches in a `finally` for
-  /// exactly that reason.
+  /// `SessionController.signOut`, which clears the caches whatever this call
+  /// does, for exactly that reason.
   @override
-  Future<void> signOut() => _guard(() => _client.auth.signOut());
+  Future<void> signOut() => _guard(
+    // The limit is on the server call: the session is already gone by then.
+    () => _client.auth.signOut().timeout(const Duration(seconds: 5)),
+  );
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {

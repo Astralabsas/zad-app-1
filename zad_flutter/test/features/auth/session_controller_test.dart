@@ -11,21 +11,28 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/core/data/sync/outbox_runner.dart';
 import 'package:zad/features/alerts/data/push_registrar.dart';
+import 'package:zad/features/bank/presentation/app_choice_screen.dart';
 import 'package:zad/features/brain/application/agent_actions_controller.dart';
 import 'package:zad/features/brain/application/brain_health_controller.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
+import 'package:zad/features/smart_home/application/smart_home_controller.dart';
+import 'package:zad/features/smart_home/data/ha_client.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/auth/data/auth_gateway.dart';
 import 'package:zad/shared/auth/domain/auth_failure.dart';
+import 'package:zad/shared/bank/data/device_send_key.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/data/memory_repository.dart';
 
@@ -217,6 +224,88 @@ void main() {
   );
 
   group('signing out', () {
+    test('a server that never answers still ends signed out', () async {
+      await chatBox.put('push_token', 'token');
+      final silent = SupabaseClient(
+        'http://localhost',
+        'anon',
+        authOptions: const AuthClientOptions(
+          autoRefreshToken: false,
+          authFlowType: AuthFlowType.implicit,
+        ),
+        httpClient: MockClient((_) => Completer<http.Response>().future),
+      );
+      final exp = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600;
+      String part(Object o) => base64Url.encode(utf8.encode(jsonEncode(o)));
+      await silent.auth.recoverSession(
+        jsonEncode(<String, Object>{
+          'access_token': '${part({'alg': 'none'})}.${part({'exp': exp})}.x',
+          'refresh_token': 'r',
+          'token_type': 'bearer',
+          'expires_in': 3600,
+          'user': <String, Object>{
+            'id': 'user-1',
+            'aud': 'authenticated',
+            'app_metadata': <String, Object>{},
+            'user_metadata': <String, Object>{},
+            'created_at': '2026-01-01T00:00:00Z',
+          },
+        }),
+      );
+      final vault = _Vault()..values['zad_device_send_key'] = 'k';
+      final offline = ProviderContainer(
+        overrides: [
+          localStoreProvider.overrideWithValue(store),
+          authGatewayProvider.overrideWithValue(SupabaseAuthGateway(silent)),
+          outboxRunnerProvider.overrideWith(
+            (ref) => runner = OutboxRunner(
+              outbox: ref.watch(outboxProvider),
+              triggers: const Stream<SyncTrigger>.empty(),
+            ),
+          ),
+          deviceSendKeyProvider.overrideWithValue(
+            DeviceSendKey(
+              vault: vault,
+              register: (_) async {},
+              revoke: (_) => Completer<void>().future,
+              now: DateTime.now,
+            ),
+          ),
+        ],
+      );
+      addTearDown(offline.dispose);
+      expect(offline.read(sessionControllerProvider), 'user-1');
+
+      final done = offline.read(sessionControllerProvider.notifier).signOut();
+      // While the server is still silent: the cleanup does not wait for it.
+      await Future<void>.delayed(const Duration(seconds: 6));
+      expect(documents.isEmpty, isTrue);
+      expect(vault.values, isEmpty);
+
+      await expectLater(
+        done.timeout(const Duration(seconds: 8)),
+        throwsA(isA<AuthFailure>()),
+      );
+      expect(offline.read(sessionControllerProvider), isNull);
+    });
+
+    test('a cleanup step that throws stops nothing else', () async {
+      await chatBox.put(kAppChoiceAskedKey, 'true');
+      final broken = ProviderContainer(
+        overrides: [
+          localStoreProvider.overrideWithValue(store),
+          authGatewayProvider.overrideWithValue(gateway),
+          haCredentialStoreProvider.overrideWithValue(_BrokenHaStore()),
+        ],
+      );
+      addTearDown(broken.dispose);
+
+      await broken.read(sessionControllerProvider.notifier).signOut();
+
+      expect(broken.read(sessionControllerProvider), isNull);
+      expect(chatBox.get(kAppChoiceAskedKey), isNull);
+    });
+
     test('empties the caches and keeps the unsent writes', () async {
       final outbox = container.read(outboxProvider);
       await outbox.enqueue(
@@ -358,6 +447,23 @@ void main() {
       },
     );
   });
+}
+
+class _BrokenHaStore implements HaCredentialStore {
+  @override
+  Future<void> clear() async => throw StateError('keystore');
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Vault implements DeviceKeyVault {
+  final Map<String, String> values = <String, String>{};
+  @override
+  Future<String?> read(String key) async => values[key];
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+  @override
+  Future<void> delete(String key) async => values.remove(key);
 }
 
 class _CountingActions extends AgentActionsController {
