@@ -17,6 +17,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/device_strings.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/update/app_updater.dart';
 import 'package:zad/features/auth/presentation/password_recovery_listener.dart';
 import 'package:zad/features/places/application/street_alerts_controller.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
@@ -69,6 +70,11 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // After the first frame and before any sign-in: a locked-out user is
+    // signed out, and is the one who needs the new version.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(ref.read(appUpdaterProvider).check()),
+    );
     _applyLook(ref.read(zadLookProvider));
     ref.listenManual<ZadLook>(zadLookProvider, (_, look) {
       _applyLook(look);
