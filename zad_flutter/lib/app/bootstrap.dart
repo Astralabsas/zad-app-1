@@ -18,6 +18,7 @@ import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/env/zad_env.dart';
 import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/core/update/app_updater.dart';
 import 'package:zad/features/alerts/application/alerts_controller.dart';
 import 'package:zad/features/alerts/data/notification_permission.dart';
 import 'package:zad/features/bank/background/bank_background_main.dart';
@@ -170,6 +171,12 @@ Future<void> bootstrap(Widget app) async {
                 () => ref
                     .read(alertsControllerProvider.notifier)
                     .refreshPermission(),
+          ),
+          // Play's in-app updates: released Android builds only.
+          playUpdatesProvider.overrideWithValue(
+            kReleaseMode && defaultTargetPlatform == TargetPlatform.android
+                ? const PluginPlayUpdates()
+                : null,
           ),
           placeHostProvider.overrideWithValue(const PluginPlaceHost()),
           presenceHostProvider.overrideWithValue(const PluginPresenceHost()),
