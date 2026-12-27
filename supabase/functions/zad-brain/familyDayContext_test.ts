@@ -30,3 +30,20 @@ Deno.test("free or neutral replies produce no busy blocks", () => {
   assertEquals(busyFromAskReply("done", "بكرة أروح من 10 لـ 2 عادي"), []);
   assertEquals(busyFromAskReply("done", ""), []);
 });
+
+Deno.test("everyday non-busy sentences never trigger a busy block", () => {
+  for (const s of [
+    "أيوه أقدر أروح الساعة 5",
+    "تمام هجيب اللبن من 10 لـ 12",
+    "الحمد لله وصلت البيت الساعة 3",
+    "الأولاد رجعوا من المدرسة الساعة 2",
+    "الأكل جاهز الساعة 6 العصر",
+    "تمام هشوفك بليل",
+    "لا شكرًا كله تمام",
+    "مش عارف لسه، هقولك بعدين",
+    "ممكن أعدي عليها الساعة 4",
+    "فاضية طول اليوم النهارده",
+  ]) {
+    assertEquals(busyFromAskReply("done", s), [], s);
+  }
+});
