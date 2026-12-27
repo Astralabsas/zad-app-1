@@ -61,8 +61,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: promo-shorts/zado-3d }
-      - uses: actions/download-artifact@v4
-        with: { pattern: "p-*", merge-multiple: true, path: "${{ runner.temp }}/f", run-id: "${{ needs.plan.outputs.src || github.run_id }}", github-token: "${{ github.token }}" }
+      - env: { GH_TOKEN: "${{ github.token }}", R: "${{ needs.plan.outputs.src || github.run_id }}" }
+        run: |   # download-artifact stops at 100 artifacts, a full render has 125
+          mkdir -p "$RUNNER_TEMP/f" "$RUNNER_TEMP/z"; export Z="$RUNNER_TEMP/z" F="$RUNNER_TEMP/f"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$R/artifacts?per_page=100" -q '.artifacts[]|select(.name|startswith("p-"))|.id' > ids; echo "$(wc -l < ids) parts"
+          xargs -P 8 -I{} bash -c 'for t in 1 2 3; do gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/{}/zip" > "$Z/{}.zip" && unzip -qoj "$Z/{}.zip" -d "$F" && rm "$Z/{}.zip" && exit 0; sleep 3; done; exit 1' < ids
+          ls "$F" | wc -l
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           pip install -q numpy scipy opencv-python-headless pillow
