@@ -4,7 +4,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { resolveChatId } from "./boundChats.ts";
 import { clampForTelegram } from "./context.ts";
 import type { InlineKeyboardButton } from "./telegram.ts";
-import { aboutTicket, ticketButtons, ticketCard, type TicketRow } from "./supportDesk.ts";
+import { aboutTicket, formatLookup, ticketButtons, ticketCard, type TicketRow } from "./supportDesk.ts";
 
 type Send = (chatId: number, text: string, keyboard?: InlineKeyboardButton[][]) => Promise<void>;
 type Push = (userId: string, title: string, body: string) => void;
@@ -36,7 +36,7 @@ export async function sendTicketToAdmin(sb: SupabaseClient, ticketId: string, ad
   const { data, error } = await sb.from("zad_support_tickets")
     .update({ admin_notified_at: new Date().toISOString() })
     .eq("id", ticketId).is("admin_notified_at", null)
-    .select("id,subject,message,conversation,contact_email,app_version,device,crash_log,live");
+    .select("id,user_id,subject,message,conversation,contact_email,app_version,device,crash_log,live");
   if (error) throw new Error(`ticket claim failed: ${error.message}`);
   const ticket = (data as TicketRow[] | null)?.[0];
   if (!ticket) return false;
@@ -46,7 +46,21 @@ export async function sendTicketToAdmin(sb: SupabaseClient, ticketId: string, ad
     if (definitelyRejected(e)) await sb.from("zad_support_tickets").update({ admin_notified_at: null }).eq("id", ticketId);
     throw e;
   }
+  // Who is asking, right after the ticket. The ticket already arrived, so a failure here is only logged.
+  await sendCustomerCard(sb, ticket, adminChat, send).catch((e) => console.error("[support_ticket] customer card failed:", (e as Error)?.message));
   return true;
+}
+
+/** The same card as /support (its lookup is logged there too), with the account's email. A Reply to it answers the ticket. */
+async function sendCustomerCard(sb: SupabaseClient, ticket: TicketRow & { user_id?: string }, adminChat: number, send: Send): Promise<void> {
+  if (!ticket.user_id) return;
+  const [card, account] = await Promise.all([
+    sb.rpc("zad_support_lookup", { p_admin_chat: adminChat, p_query: ticket.user_id }),
+    sb.auth.admin.getUserById(ticket.user_id),
+  ]);
+  if (card.error) throw new Error(card.error.message);
+  const text = `بيانات العميل\nالإيميل: ${account.data?.user?.email ?? "مش معروف"}\n${formatLookup(card.data as Record<string, unknown> | null)}`;
+  await send(adminChat, clampForTelegram(aboutTicket(ticket.id, text)), ticketButtons(ticket.id, ticket.live === true));
 }
 
 interface MessageRow {
