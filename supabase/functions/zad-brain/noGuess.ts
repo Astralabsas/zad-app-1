@@ -171,3 +171,27 @@ export function fixWeekdays(reply: string, today: string): string {
     .replace(DAY_DATE, (_, day: string, gap: string, date: string) => right(day, date) + gap + date)
     .replace(DATE_DAY, (_, date: string, gap: string, day: string) => date + gap + right(day, date));
 }
+
+const REL_DAY = "(?:بعد\\s+(?:بكرة|بكره|بكرا|غدا)|بكرة|بكره|بكرا|غدا|النهارده|النهاردة|اليوم|الليلة|الليله)";
+const NAMED_DAY = "ال(?:أحد|احد|حد|إثنين|اثنين|إتنين|اتنين|ثلاثاء|تلاتاء|تلات|أربعاء|اربعاء|أربع|اربع|خميس|جمعة|جمعه|سبت)";
+// «بكرة (يوم) الأحد» أو «(يوم) الأحد بكرة». «الأحد الجاي» و«بكرة أو الأحد» مش لازقين في بعض.
+const BESIDE = new RegExp(
+  `(?<![ء-ي])([وفل]?)(?:(${REL_DAY})(\\s+(?:يوم\\s+)?)(${NAMED_DAY})(?![ء-ي])(?!\\s+(?:الجاي|الجاية|الجايه|القادم|اللي))` +
+    `|((?:يوم\\s+)?)(${NAMED_DAY})(\\s+)(${REL_DAY})(?![ء-ي]))`,
+  "g",
+);
+
+/** The weekday beside «النهارده/بكرة» must be the account's (27/12: «بكرة الأحد» on a Sunday). Quoted words stay. */
+export function fixRelativeDay(reply: string, today: string): string {
+  const right = (rel: string, name: string, yom: boolean): string => {
+    // «الحد» is also «the limit» and «الاتنين» «both»: days only after «يوم».
+    if (!yom && /^ال(حد|اتنين|إتنين)$/.test(name)) return name;
+    const offset = rel.startsWith("بعد") ? 2 : /^(بكر|غدا)/.test(rel) ? 1 : 0;
+    const actual = (new Date(`${today}T12:00:00Z`).getUTCDay() + offset) % 7;
+    return actual === dayIndex(name) ? name : AR_DAYS[actual];
+  };
+  return reply.split(/(«[^»]*»|"[^"]*"|“[^”]*”)/).map((part, i) =>
+    i % 2 ? part : part.replace(BESIDE, (_, p: string, rel?: string, gap?: string, day?: string, yom?: string, day2?: string, gap2?: string, rel2?: string) =>
+      rel ? p + rel + gap + right(rel, day!, gap!.includes("يوم")) : p + yom + right(rel2!, day2!, !!yom) + gap2 + rel2)
+  ).join("");
+}

@@ -12,6 +12,10 @@ import type { Turn } from "./callModel.ts";
 /** كتابات حقيقية بس مالهاش إيصال: الرد نفسه هو اللي بيبيّنها (هناديك باسمك). */
 export const SILENT_WRITE_TOOLS: ReadonlySet<string> = new Set(["update_customer_profile", "learn_skill"]);
 
+const LAST_CHANCE_EXCLUDED = /^(delete_|restore_|relay_|assign_|start_|family_|merge_|share_|clear_|set_market|apply_)/;
+/** أدوات المحاولة الأخيرة (index.ts): ردها «تمام، اتعملت.»، فالكتابة الصامتة ممنوعة فيها. */
+export const lastChanceAllowed = (tool: string): boolean => !LAST_CHANCE_EXCLUDED.test(tool) && !SILENT_WRITE_TOOLS.has(tool);
+
 /** كتابة حقيقية مابتزوّدش ctx.mutationCount (قايمة التسوق — idempotent بالاسم). */
 export const WRITES_WITHOUT_COUNTER: ReadonlySet<string> = new Set(["add_shopping_item"]);
 

@@ -2,6 +2,7 @@
 // failure returns a reason string that becomes the tool_result the model reads back.
 // Kept in their own module (no Deno.serve here) so they're importable by tests directly.
 
+import { questionNotRelay } from "./specialists.ts";
 import { RELATIONS } from "../_shared/kinship.ts";
 import { validateLogGlucoseReading } from "./glucoseTool.ts";
 import { occasionMd } from "./occasions.ts";
@@ -917,6 +918,9 @@ export const validateRelayToPartner: Validator = (input, _snap, ctx) => {
   const text = str(input.text);
   if (text.length < 1) return { ok: false, reason: "text ناقص" };
   if (text.length > 500) return { ok: false, reason: "الرسالة أطول من ٥٠٠ حرف" };
+  if (ctx.said !== undefined && questionNotRelay(ctx.said, ctx.asked)) {
+    return { ok: false, reason: "العميل بيسألك إنت، ماطلبش إرسال وماوافقش. رد على سؤاله، وماتقولش إنك بعت." };
+  }
   return { ok: true };
 };
 

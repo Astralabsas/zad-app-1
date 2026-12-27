@@ -414,9 +414,23 @@ export function ruleIntentKeys(message: string): string[] {
 
 // «ابعت للعيلة إن فيه اجتماع» رسالة رغم كلمة اجتماع؛ «فكرني ابعت لاحمد» تذكير للعميل نفسه.
 const SELF_REMINDER = /(فكر|ذكر|نبه|صحي)(ني|يني)|منبه/;
+// «أبعتلها إيه؟» / «أبعت لمين؟» بتستنى نص أو اسم. «تحب أبعت لهم … مين يقدر…؟» عرض، مستني «آه» بس.
+const RELAY_ASKED_WHAT = /(ابعت|ابعتها|ابعته|ابعتلها|ابعتله|ابلغ|ابلغها|ابلغه|اقول|اقولها|اقوله)(\s+ل\S+)?\s+(ايه|لمين|مين)(\s+بالظبط)?\s*[؟?]/;
+const ASKS_ZAD = /[؟?]|(^|\s)(ايه|ازاي|امتي|فين|كام|ليه|هل)(\s|$)|^(طب\s+)?و?مين\s/;
+const REFUSES_OFFER = /^(لا|لاء|بلاش)(\s|[،,.!]|$)/;
 function asksToRelay(norm: string, priorNorm: string): boolean {
   if (DRIVER_TRIP_INTENT.test(norm)) return false;
-  return RELAY_INTENT.test(norm) || (RELAY_ASKED.test(priorNorm) && norm.split(/\s+/).length <= 12);
+  if (RELAY_INTENT.test(norm)) return true;
+  return RELAY_ASKED.test(priorNorm) && norm.split(/\s+/).length <= 12 &&
+    (RELAY_ASKED_WHAT.test(priorNorm) || !(ASKS_ZAD.test(norm) || REFUSES_OFFER.test(norm)));
+}
+
+// «حد» و«اسأل/كلم/طمن» طلبات توصيل حتى لو بصيغة سؤال.
+const SEND_WORD = /(^|\s)و?(ابعت|ابعث|تبعت|ارسل|ترسل|قول|تقول|بلغ|تبلغ|خبر|تخبر|وصل|اسال|تسال|كلم|تكلم|نبه|طمن|عرف|حد)/;
+/** سؤال لزاد نفسه: لا موافقة على إرسال ولا نص رسالة (تجربة ٢٧/١٢: «هالة وراها إيه بكرة الصبح؟» بعتت رسالة). */
+export function questionNotRelay(message: string, priorReply = ""): boolean {
+  const norm = normalize(message).trim();
+  return ASKS_ZAD.test(norm) && !SEND_WORD.test(norm) && !asksToRelay(norm, normalize(priorReply));
 }
 
 /** [priorReply]: رد زاد اللي قبل الرسالة دي مباشرة، لو فيه — بيكمّل نية الرسالة لما تكون رد على سؤال. */
@@ -905,6 +919,13 @@ export function unbackedRelayClaim(message: string, reply: string, priorReply = 
   const said = statements(reply);
   if (SENT_TO_SOMEONE.test(said) && !/[؟?]/.test(message)) return true;
   return intentToolHints(message, priorReply).includes("relay_to_partner") && SENT_CLAIM.test(said);
+}
+/** الرد على سؤال من غير جمل «هسأل هالة»/«وصّلت الرسالة» اللي ماحصلتش. null = مش سؤال لزاد، أو مافضلش حاجة. */
+export function withoutRelayClaims(message: string, reply: string, priorReply: string, names: readonly string[]): string | null {
+  if (!questionNotRelay(message, priorReply)) return null;
+  return (reply.match(/[^.!؟?\n]+[.!؟?\n]*/g) ?? [])
+    .filter((s) => !claimsAsking(s, names) && !SENT_CLAIM.test(statements(s)))
+    .join("").trim() || null;
 }
 export const RELAY_NOT_SENT_REPLY =
   "الرسالة **لسه مااتبعتتش**. قولّي اسم الشخص زي ما هو في العيلة على زاد، ونص الرسالة، وأنا أوصّلها.";

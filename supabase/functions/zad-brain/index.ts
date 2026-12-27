@@ -127,7 +127,7 @@ import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive, recordMeasurement } from "./twinForecast.ts";
 import { declinedNow, dropRepeatSearchOffer, loadOffered, offeredIn, rememberDeclined, rememberShown, shownInFinalReply } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
-import { fixWeekdays, priceContext, saidLastDay } from "./noGuess.ts";
+import { fixWeekdays, priceContext, saidLastDay, fixRelativeDay } from "./noGuess.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { challengeDayIndex, suggestChallengeCap } from "../_shared/savingsChallenge.ts";
 import { type SavingsAgreement, savingsAgreementFrom } from "../_shared/savingsAgreement.ts";
@@ -188,7 +188,7 @@ import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
 import { brokenReplyFallback, isBrokenReply } from "./brokenReply.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
 import { dayName } from "../_shared/arabicText.ts";
-import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
+import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts, lastChanceAllowed } from "./receipts.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, type GateVerdict, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, proposalTitle, ruleGate, txnKindFor } from "./notificationGate.ts";
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
@@ -196,7 +196,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { asksForId, asksRename, claimsAsking, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
+import { asksForId, asksRename, claimsAsking, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, withoutRelayClaims, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -2495,7 +2495,6 @@ const WIDEN_NOTE =
   "\n\n**مهم:** كل أدوات زاد متاحة ليك دلوقتي. نفّذ طلب العميل بنفسك بالأداة المناسبة (مسح، تعديل، شكوى، تسجيل) — " +
   "ممنوع توجّهه لشاشة في التطبيق يعملها بإيده، وممنوع تقول إنك عملت حاجة من غير ما تنادي أداتها. لو الطلب ممسوح فعلاً قول كده.";
 /** المحاولة الأخيرة مابتمسحش ومابتبعتش لحد تاني: دول محتاجين طلب صريح. */
-const LAST_CHANCE_EXCLUDED = /^(delete_|restore_|relay_|assign_|start_|family_|merge_|share_|clear_|set_market|apply_)/;
 const INTENT_RETRY_NOTE =
   "\n\n**مهم:** طلب العميل ده محتاج أداة من الأدوات المتاحة دلوقتي (ميعاد/تذكير، معلومة عنه نفسه، أو بحث على النت لسعر أو ترند حي). " +
   "نادِ الأداة المناسبة بالبيانات اللي قالها، ومتردش بكلام بس. لو فيه تفصيلة ناقصة فعلاً (مثلاً الساعة مش مفهومة) اسأله عنها.";
@@ -3981,7 +3980,7 @@ async function handleAgentTurnInLane(
   if (!kept && executed.length === 0 && proposals.length === 0 && !jokeTurn && !adviceQuestion(message) && !transferRequest(message) && !scamMessage(message) &&
     said.message.trim().split(/\s+/).length >= 3 && !asksRename(said.message) && unbackedWriteClaim(said.message, modelText)) {
     const writeTools = CHAT_TOOLS.filter((t) =>
-      MUTATING_TOOLS.includes(t.name) && !CONFIRM_REQUIRED_TOOLS.includes(t.name) && !LAST_CHANCE_EXCLUDED.test(t.name));
+      MUTATING_TOOLS.includes(t.name) && !CONFIRM_REQUIRED_TOOLS.includes(t.name) && lastChanceAllowed(t.name));
     try {
       const forced = await callModel({
         model: MODEL_ROUTINE, system: systemPrompt + WIDEN_NOTE, tools: writeTools, history, maxTokens: 600, forceTool: ANY_TOOL,
@@ -4071,7 +4070,13 @@ async function handleAgentTurnInLane(
   // «سألت هالة ولسه ماردتش» صح لو فيه سؤال فعلاً في اللقطة.
   const sentBefore = snap?.family as { asks_waiting?: string[]; asks_answered?: string[] } | null | undefined;
   const claimed = sentBefore?.asks_waiting || sentBefore?.asks_answered ? reply.replace(/(?<!\p{L})و?سألت\p{L}*/gu, "") : reply;
-  if (!executed.some((e) => REACHES_FAMILY.has(e.tool)) && proposals.length === 0 &&
+  const reached = executed.some((e) => REACHES_FAMILY.has(e.tool)) || proposals.length > 0;
+  // سؤال لزاد: الادعاء بيتشال والإجابة بتفضل، من غير «الرسالة لسه مااتبعتتش». ولو الإرسال اترفض، «وصّلت» كدب.
+  const answerOnly = !reached && (ctx.rejections.some((r) => r.tool === "relay_to_partner") || claimsAsking(claimed, homeNames))
+    ? withoutRelayClaims(said.message, claimed, priorAssistantText(history), homeNames)
+    : null;
+  if (answerOnly !== null) reply = answerOnly;
+  else if (!reached &&
     (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames))) {
     const asked = familyOn && !relayProblem
       ? await askAfterClaim(userId, said.message, familyPort).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
@@ -4129,6 +4134,7 @@ async function handleAgentTurnInLane(
     reply = numberVerdict.reply;
   }
   reply = fixWeekdays(reply, snap?.now_local?.date ?? new Date().toISOString().slice(0, 10));
+  reply = fixRelativeDay(reply, snap?.now_local?.date ?? new Date().toISOString().slice(0, 10));
   reply = fixSaidWeekday(reply, said.message, ctx.mutations, snap?.now_local?.time_zone ?? "UTC");
   // «تحب أساعدك في حاجة تانية؟» في الآخر = كلام آلة (persona.ts). الفضول والعرض المحدد بيفضلوا.
   reply = dropServiceCloser(reply);
