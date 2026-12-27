@@ -81,8 +81,10 @@ def s_open(W, c):   # the shades first, then the man
     def tick(f):
         t = W.ramp(f, 4, 12); W.key(st, f, location=(W.mix(-2.6, 2.8, W.ramp(f, 1, 24)), -3.4, 2.9))
         for o in lights: o.data.energy = e0[o] * t ** 2; o.data.keyframe_insert("energy", frame=f)
-    c["tick"] = tick
-    c["pose"] = lambda f, p: p.update(look=W.mix(.20, -.10, W.ramp(f, 8, 24)), nod=.05 * W.bump(f, 14, 4), lid=.2, tilt=.05 * W.ramp(f, 8, 20), blink={16: .5, 17: 1, 18: .5}.get(f, 0))
+    low = lambda f: 4.2 * (1 - W.back(f, 4.5, 11.5, 1.0))   # he comes up from the dark into his shades
+    def tick2(f): tick(f); W.key(W.z.shades, f, location=(0, .1, .68 + low(f)))
+    c["tick"] = tick2
+    c["pose"] = lambda f, p: p.update(z=-low(f), squash=p["squash"] - .08 * W.bump(f, 8, 2.2) + W.spring(f, 11.5, .13), look=W.mix(.20, -.10, W.ramp(f, 8, 24)), nod=.05 * W.bump(f, 14, 4), lid=.2, tilt=.05 * W.ramp(f, 8, 20), blink={16: .5, 17: 1, 18: .5}.get(f, 0))
 
 
 def s_shadow(W, c):
@@ -94,7 +96,7 @@ def s_shadow(W, c):
 
 
 def s_split(W, c):
-    a, b = W.words("بدلة وحدة", 1.12, (0, .55, 4.12), W.text_mat(), .15, 1.75), W.words("أربع عوالم", .66, (0, -1.75, .46), W.text_mat(), .10, 1.95)
+    a, b = W.words("بدلة وحدة", 1.12, (0, .55, 4.12), W.text_mat((3.9, 5.7)), .15, 1.75), W.words("أربع عوالم", .66, (0, -1.75, .46), W.text_mat((.2, 1.75)), .10, 1.95)
     def cam(f):
         t = W.ramp(f, 78, 84) * (1 - W.ramp(f, 104, 111)); d = W.mix(W.mix(9.4, 8.8, W.ramp(f, 42, 78)), 6.5, t)
         return V((W.mix(-.25, .25, W.ramp(f, 42, 124)), -d, 1.8)) + drift(W, f), (0, 0, W.mix(2.72, 1.98, t)), 38, 2.8, FACE, 0
@@ -158,7 +160,7 @@ def s_istrip(W, c):   # his pieces become a film reel, the shades hang in the mi
         g = W.back(f, 201, 208, 1.1); W.key(ringp, f, rotation_euler=(0, 0, math.pi / 2 * W.ramp(f, 200, 225) - math.pi / 4 * (1 - W.ramp(f, 200, 214))), scale=(g,) * 3 if g > .02 else (0, 0, 0))
         t = W.ramp(f, 200, 207); W.key(big, f, location=(-.35 * (1 - t), 0, -.75 * t + .05 * math.sin(f / 5) * t), scale=(max(.001, 1 - W.ramp(f, 216, 222)),) * 3)
         for i, o in enumerate(rip): s = max(.001, (f - 200 - i * 3) * .34); W.key(o, f, scale=(s, s, 1) if 0 < f - 200 - i * 3 < 16 else (0, 0, 0), location=(-.35, 0, 0))
-    c["tick"] = tick
+    c["tick"] = tick; c["mark"] = lambda f: {"lens": lens, "lensr": (lens[0] + .13, lens[1], lens[2])}
 
 
 def s_ispot(W, c):
@@ -169,7 +171,7 @@ def s_ispot(W, c):
     for _ in range(46):   # loose bricks round the light
         a, r = R.uniform(0, math.tau), R.uniform(3.35, 5.2); x, zz = round((1.9 + r * math.cos(a)) / .62) * .62, round((4.5 + r * math.sin(a)) / .30) * .30
         if zz > .3: W.neonline("bl", [(x, 4.36, zz), (x + .56, 4.36, zz), (x + .56, 4.36, zz + .25), (x, 4.36, zz + .25)], .011, ln, True)
-    L = (-1.15, -3.4, .55); W.spot(L, (1.9, 4.4, 4.5), 9000, "#FFFFFF", 37, .01, .16); W.area((-5.2, -1.9, 4.4), (0, 0, 1.9), 900, "#FFFFFF", .35, only=W.only); lids = shadow_eyes(W, L, 4.4, W.ink("se", W.SHINE), True)
+    L = (-1.15, -3.4, .55); W.spot(L, (1.9, 4.4, 4.5), 9000, "#FFFFFF", 40, .01, .42); W.area((-5.2, -1.9, 4.4), (0, 0, 1.9), 900, "#FFFFFF", .35, only=W.only); lids = shadow_eyes(W, L, 4.4, W.ink("se", W.SHINE), True)
     c["cam"] = move(W, 238, 254, (1.0, -12.0, 1.5), (.95, -11.2, 1.6), (1.0, 0, 3.05), (.95, 0, 3.0), (34, 34)); lid(W, c, 247)
     c["tick"] = lambda f: [W.key(b, f, location=h + V((0, 0, .9 * (1 - W.ramp(f, 240, 243)) * 0 - d * W.back(f, 249, 252, 1.4)))) for b, h, d in lids]
 
@@ -181,16 +183,18 @@ def s_izoom(W, c):
 # ------------------------------------------------------------------------------------------------ the safe
 def turn_dial(W, f): W.key(W.dial, f, rotation_euler=(-.10, 1.9 * W.ramp(f, 276, 284) - 1.1 * W.ramp(f, 284, 291) + .5 * W.ramp(f, 305, 313), 0))
 def s_dial(W, c):
-    W.area((-1.8, -3.6, 2.6), (0, -1, 1.02), 46, "#FFF2DE", .5); W.area((1.6, -3.0, .4), (0, -1, 1.02), 30, "#7FA8FF", .6)
+    for o in bpy.data.objects:
+        if o.type == "LIGHT": o.data.energy *= .55
+    W.area((-1.8, -3.6, 2.6), (0, -1, 1.02), 40, "#FFF2DE", .5); W.area((1.6, -3.0, .4), (0, -1, 1.02), 30, "#7FA8FF", .6)
     c["cam"] = move(W, 276, 290, (.18, -2.30, 1.1), (-.62, -3.0, 1.0), (0, -1, 1.03), (.05, -1, 1.12), (40, 34), 3.2, (0, -1.1, 1.02), roll=(-.16, .07)); c["tick"] = lambda f: turn_dial(W, f)
 
 
 def s_tunnel(W, c):
     st, dk = W.mat("tun", "#46597A", .28, metal=.9), W.mat("tun2", "#10151E", .35, metal=.8)
-    for i, (y, r) in enumerate(((-7.2, 2.5), (-6.7, 2.35), (-6.2, 2.2))): W.disc(r + 1.4, .5, dk if i % 2 else st, (0, y, 2.2), r, bevel=.05)
-    for i in range(24): a = math.tau * i / 24; W.ell("tb", (2.80 * math.cos(a), -7.5, 2.2 + 2.80 * math.sin(a)), (.12,) * 3, st, seg=20); q = W.box((0, 0, 0), (.16, .5, .5), st, .03); q.location, q.rotation_euler = (3.25 * math.cos(a), -7.5, 2.2 + 3.25 * math.sin(a)), (0, -a, 0)
+    for i, (y, r) in enumerate(((-7.2, 1.55), (-6.7, 1.44), (-6.2, 1.35))): W.disc(r + 3, .5, dk if i % 2 else st, (0, y, 2.2), r, bevel=.05)
+    for i in range(24): a = math.tau * i / 24; W.ell("tb", (1.76 * math.cos(a), -7.47, 2.2 + 1.76 * math.sin(a)), (.075, .06, .075), st, seg=20); q = W.box((0, 0, 0), (.62, .3, .13), st, .03); q.location, q.rotation_euler = (2.34 * math.cos(a), -7.5, 2.2 + 2.34 * math.sin(a)), (0, -a, 0)
     W.area((0, -9.5, 5), (0, -7, 2.2), 260, "#8FB4FF", 2); W.area((-2, -10, 1), (0, -7, 2.2), 120, "#FFB46A", 1)
-    c["cam"] = move(W, 291, 304, (0, -15.0, 2.0), (0, -10.4, 2.05), (0, 0, 2.3), (0, 0, 2.15), (40, 38), 4, ease=lambda t: t); c["tick"] = lambda f: turn_dial(W, f)
+    c["cam"] = move(W, 291, 304, (0, -15.0, 2.0), (0, -10.4, 2.05), (0, 0, 2.3), (0, 0, 2.15), (40, 38), 8, ease=lambda t: t); c["tick"] = lambda f: turn_dial(W, f)
 
 
 def s_vhero(W, c):
@@ -233,7 +237,7 @@ def exploded(W, c):   # he opens like a watch: suit front, gears, gold
 
 def s_explode(W, c):
     exploded(W, c); W.area((4.6, -7.4, 4.8), (0, -2.4, 1.2), 520, "#FFE7C4", 2); W.area((-3.6, -5.5, 3.0), (0, -2.6, 1.2), 260, "#6E9BFF", 1.4); W.area((2.0, -4.6, -.0), (0, -2.6, 1.2), 70, "#FFB057", 1)
-    c["cam"] = move(W, 315, 350, (4.4, -8.0, 4.1), (5.1, -7.3, 4.4), (.05, -2.15, 1.45), (.0, -2.45, 1.38), (32, 33.5), 5.6, (0, -2.4, 1.3), roll=(-.20, -.32), ease=lambda t: t)
+    c["cam"] = move(W, 315, 350, (3.7, -9.8, 4.6), (2.9, -9.3, 5.6), (.1, -2.0, 1.35), (.1, -2.6, 1.2), (36, 40.5), 6, (0, -2.4, 1.3), roll=(-.04, -.17), ease=lambda t: t)
 
 
 def s_dive(W, c):   # straight through the rings of the lock
@@ -347,11 +351,13 @@ def s_cfront(W, c):   # born on black
 
 def s_cfly(W, c):   # the shades turn through walls of code
     only_shades(W); R = random.Random(3); ps = []; cols = [("#19D0FF", .55), ("#19E08F", .9), ("#FF9A3C", 1.0)]
-    im = [W.emi(f"pn{i}", x, k, W.BLACK, base=.35) for i, (x, k) in enumerate(cols)]; hud = W.blank("hudp"); n = W.N(hud); o_, e = n.new("OutputMaterial"), n.new("Emission"); n.link(n.tex("art/hud.jpg", n.new("TexCoord").outputs["UV"]), e.inputs[0]); e.inputs[1].default_value = 1.1; n.link(e.outputs[0], o_.inputs[0]); n.paint(W.BLACK)
-    cw = W.blank("codew"); n = W.N(cw); o_, e = n.new("OutputMaterial"), n.new("Emission"); q = n.new("SeparateXYZ"); n.link(n.new("TexCoord").outputs["UV"], q.inputs[0]); n.link(n.mixc(n.tex("code.png", n.vec(n.math("MULTIPLY", q.outputs[0], 3), n.math("MULTIPLY", q.outputs[1], 3))), W.lin("#010507"), W.lin("#1E9DBF")), e.inputs[0]); e.inputs[1].default_value = .55; n.link(e.outputs[0], o_.inputs[0]); n.paint(W.BLACK)
-    for s in (-1, 1): W.plane("wall", 16, 10, cw, (s * 3.4, 3, 2.2), math.pi / 2)
-    for i in range(16): p = W.plane("hp", 1.5, 1.5, hud, (0, 0, 0), R.choice((-1, 1)) * R.uniform(.9, 1.4)); u = p.data.uv_layers[0].data; a, b = R.randrange(3) / 3, R.randrange(3) / 3; [setattr(l, "uv", (a + l.uv[0] / 3, b + l.uv[1] / 3)) for l in u]; ps.append((p, V((R.choice((-1, 1)) * R.uniform(1.3, 2.6), R.uniform(-1, 7), R.uniform(.2, 4.4))), R.uniform(.05, .10)))
-    for i in range(74): w = R.choice((.12, .25, .45)); o = W.box((0, 0, 0), (w, .02, R.choice((.10, .18, .30))), im[0 if i % 4 else R.choice((1, 2))]); ps.append((o, V((R.choice((-1, 1)) * R.uniform(.9, 2.8), R.uniform(-2.5, 6), R.uniform(-.6, 5))), R.uniform(.05, .16)))
+    im = [W.emi(f"pn{i}", x, k, W.BLACK, base=.35) for i, (x, k) in enumerate(cols)]; hud = W.blank("hudp"); n = W.N(hud); o_, e = n.new("OutputMaterial"), n.new("Emission"); n.link(n.tex("art/hud.jpg", n.new("TexCoord").outputs["UV"]), e.inputs[0]); e.inputs[1].default_value = 1.1; n.link(e.outputs[0], o_.inputs[0]); n.paint(W.BLACK); e.inputs[1].default_value = 1.7
+    cw = W.blank("codew"); n = W.N(cw); o_, e = n.new("OutputMaterial"), n.new("Emission"); q = n.new("SeparateXYZ"); n.link(n.new("TexCoord").outputs["UV"], q.inputs[0]); n.link(n.mixc(n.tex("code.png", n.vec(n.math("MULTIPLY", q.outputs[0], 3), n.math("MULTIPLY", q.outputs[1], 3))), W.lin("#010507"), W.lin("#22B4DA")), e.inputs[0]); e.inputs[1].default_value = .9; n.link(e.outputs[0], o_.inputs[0]); n.paint(W.BLACK)
+    for s in (-1, 1): W.plane("wall", 18, 10, cw, (s * 2.15, 4, 2.2), math.pi / 2)
+    ln = [W.light("cl" + str(i), x, k, W.BLACK) for i, (x, k) in enumerate((("#57E9FF", 1.6), ("#FF9A3C", 1.5), ("#B9FF5A", 1.3)))]
+    for i in range(30): x, z_, y = R.choice((-1, 1)) * R.uniform(.75, 2.05), R.uniform(-.8, 5.2), R.uniform(-4, 6); ps.append((W.neonline("cl", [(0, 0, 0), (0, R.uniform(1.2, 5), 0)], R.choice((.006, .010, .016)), ln[0 if i % 3 else R.choice((1, 2))]), V((x, y, z_)), R.uniform(.10, .26)))
+    for i in range(26): p = W.plane("hp", 1.5, 1.5, hud, (0, 0, 0), R.choice((-1, 1)) * R.uniform(.9, 1.4)); u = p.data.uv_layers[0].data; a, b = R.randrange(3) / 3, R.randrange(3) / 3; [setattr(l, "uv", (a + l.uv[0] / 3, b + l.uv[1] / 3)) for l in u]; ps.append((p, V((R.choice((-1, 1)) * R.uniform(1.0, 2.0), R.uniform(-1.5, 8), R.uniform(.0, 4.6))), R.uniform(.05, .10)))
+    for i in range(110): w = R.choice((.12, .25, .45)); o = W.box((0, 0, 0), (w, .02, R.choice((.10, .18, .30))), im[0 if i % 4 else R.choice((1, 2))]); ps.append((o, V((R.choice((-1, 1)) * R.uniform(.9, 2.8), R.uniform(-2.5, 6), R.uniform(-.6, 5))), R.uniform(.05, .16)))
     c["tick"] = lambda f: ([W.key(o, f, location=h + V((0, -(f - 583) * s, 0))) for o, h, s in ps], W.key(W.z.root, f, rotation_euler=(0, 0, W.mix(1.25, 0, W.ramp(f, 583, 599)))))
     c["cam"] = path(W, [(583, (.7, -4.6, 2.7), (0, 0, 2.17), 32, .12), (592, (.1, -5.0, 2.3), (0, 0, 2.15), 33, .03), (600, (0, -6.6, 2.0), (0, 0, 2.1), 34, 0)], k=0)
 
@@ -377,16 +383,8 @@ def s_who(W, c):
     c["cam"] = move(W, 678, 737, (.7, -9.6, 2.3), (0, -6.4, 1.95), (0, -.5, 1.9), (0, 0, 1.95), (35, 35), roll=(-.05, 0), ease=lambda t: t * t * (3 - 2 * t))
 
 
-def chrome(W, z0, z1):   # painted chrome: sky, horizon, ground, hot rim. Needs no lights
-    m = W.blank("chrome"); n = W.N(m); o, e, r = n.new("OutputMaterial"), n.new("Emission"), n.new("ValToRGB"); x = n.new("SeparateXYZ"); n.link(n.new("NewGeometry").outputs["Position"], x.inputs[0]); mr = n.new("MapRange"); mr.inputs[1].default_value, mr.inputs[2].default_value = z0, z1
-    g = n.new("NewGeometry"); s = n.new("SeparateXYZ"); n.link(g.outputs["Normal"], s.inputs[0]); n.link(n.math("ADD", x.outputs[2], n.math("MULTIPLY", s.outputs[0], .30)), mr.inputs[0]); n.link(mr.outputs[0], r.inputs[0]); cr = r.color_ramp
-    for p, h in ((.0, "#FF7A1C"), (.18, "#E9C39A"), (.40, "#6E4229"), (.47, "#120A0C"), (.52, "#DDEAF0"), (.78, "#7FA3B6"), (1.0, "#F2FAFF")):
-        q = cr.elements[0] if p == 0 else cr.elements[1] if p == 1 else cr.elements.new(p); q.color = (*W.lin(h), 1)
-    n.link(r.outputs[0], e.inputs[0]); e.inputs[1].default_value = .62; n.link(e.outputs[0], o.inputs[0]); n.paint(W.BLACK); return m
-
-
 def s_boss(W, c):
-    S1, S2 = 1.62, 1.34; a = W.words("مدبّر", S1, (0, .9, 4.15), chrome(W, 3.8, 6.0), .24, 1.2); b = W.words("البيت", S2, (0, -1.7, .42), chrome(W, .25, 1.75), .20, 1.15); R = random.Random(2); sp = []
+    S1, S2 = 1.62, 1.34; a = W.words("مدبّر", S1, (0, .9, 4.15), W.painted("fire", 3.75, 5.9, .95), .24, 1.2); b = W.words("البيت", S2, (0, -1.7, .42), W.painted("fire", .12, 1.85, .95), .20, 1.15); R = random.Random(2); sp = []
     hot = W.light("hot", "#FF7A1C", 4, W.BLACK); W.box((0, -1.2, .02), (12, .05, .03), hot); W.box((0, .95, 3.96), (3.4, .03, .02), hot)
     for i in range(150): o = W.box((0, 0, 0), (R.uniform(.02, .06), .01, R.uniform(.02, .06)), hot); sp.append((o, V((R.uniform(-2.8, 2.8), R.uniform(-2.5, 2), 0)), R.uniform(1.5, 8.5), R.uniform(-3, 3)))
     holo = W.light("holo", "#4FE6FF", 1.1, W.BLACK); hp = bpy.data.objects.new("hp", None); W.sc.collection.objects.link(hp); K = 1.85
@@ -402,7 +400,7 @@ def s_boss(W, c):
 
 
 # ------------------------------------------------------------------------------------------------ projector and finale
-SCREEN = ((-1.75, 4.6, 9.3), (3.75, 1.7, 9.3), (3.75, 1.7, 3.0), (-1.75, 4.6, 3.0))   # tl, tr, br, bl
+SCREEN = ((-1.75, 4.6, 10.2), (3.75, 1.7, 10.2), (3.75, 1.7, 3.0), (-1.75, 4.6, 3.0))   # tl, tr, br, bl
 def s_proj(W, c):   # his eyes are the lamp
     fl = W.mat("pfl", "#0B0A0C", .10, coat=.8, bump=(7, .05)); W.mesh("floor", *W.FLOOR, fl); W.plane("bk", 40, 40, W.mat("void", "#050405", .9), (0, 9, 5)); X, Y = -1.25, -1.4
     W.area((-4.2, 1.4, 4), (X, Y, 2), 420, "#FF3A2A", 1.0, only=W.only); W.area((-3.6, -5, 4.6), (X, Y, 2), 70, "#FFC9A8", 1.4, only=W.only); W.area((2.4, 1.6, 4.6), (X, Y, 2.1), 300, "#DDEBFF", 1.6, only=W.only)
@@ -440,7 +438,7 @@ def s_temple(W, c):   # the arm of the shades carries the line
     sw = W.area((3.2, -2, 2.6), (.95, 0, 2.3), 50, "#FFFFFF", .2); hot = W.light("spk", "#FFC860", 16); R = random.Random(8); sp = [(W.ell("sp", (0, 0, 0), (1, 1, 1), hot, seg=8), R.randrange(len(tx)), R.uniform(-.5, .5), R.uniform(.2, 1.1), R.uniform(.2, .9)) for _ in range(70)]; h0 = [V(o["home"]) for o in tx]
     on = lambda k: 826 + k * 1.7
     def tick(f):
-        W.key(sw, f, location=(3.2, W.mix(-2.4, 2.4, W.ramp(f, 854, 869)), 2.7))
+        W.key(W.z.sprout, f, rotation_euler=(.03 * math.sin(f / 9), .05 * math.sin(f / 13), 1.15)); W.key(sw, f, location=(3.2, W.mix(-2.4, 2.4, W.ramp(f, 854, 869)), 2.7))
         for k, o in enumerate(tx): t = W.back(f, on(k), on(k) + 4, 1.8); W.key(o, f, scale=(SZ * max(.0, t),) * 3 if f >= on(k) else (0, 0, 0))
         for o, k, vy, vz, vx in sp: t = (f - on(k) - 1) / 30; s = .007 * max(0, 1 - t / .5) if t > 0 else 0; W.key(o, f, location=h0[k] + V((vx * t + .03, vy * t, .05 + vz * t - 2.2 * t * t)), scale=(s,) * 3)
     c["tick"] = tick; c["pose"] = lambda f, p: p.update(lid=.3, sway=0, squash=0); c["mark"] = lambda f: {"pen": h0[max(0, min(len(tx) - 1, int((f - 826) / 1.7)))] + V((.01, 0, .07))}
@@ -450,10 +448,10 @@ def s_temple(W, c):   # the arm of the shades carries the line
 ENDCAM = ((0, -5.35, 1.75), (0, 0, 1.66), 34)
 def s_end(W, c):
     only_shades(W); eyes_too(W); W.plane("bk", 40, 40, W.mat("red", "#7A050A", .8), (0, 5, 2)); W.spot((0, -4, -2.5), (0, 5, 1.2), 1300, "#FF3A2A", 70, .6, 1); W.area((-2.8, -4, 4.4), (0, 0, 2.1), 330, "#FFF4EA", 1.0); W.area((3, 1.6, 3), (0, 0, 2.1), 420, "#FF4A30", 1.0)
-    st = W.area((-3, -3.4, 2.9), (0, -.9, 2.15), 200, "#FFFFFF", .4); gd = W.mat("eg", "#F6CB70", .2, metal=1, emit=.10); tx = W.words("زاد", 1.12, (0, -.7, .62), gd, .10, 1.15)
+    st = W.area((-3, -3.4, 2.9), (0, -.9, 2.15), 200, "#FFFFFF", .4); tx = W.words("زاد", 1.32, (0, -.7, .52), W.painted("gold", .1, 1.95), .13, 1.15)
     c["cam"] = move(W, 871, 900, (.25, -4.9, 1.85), ENDCAM[0], (0, 0, 1.75), ENDCAM[1], (34, ENDCAM[2]), 3.2)
     c["pose"] = lambda f, p: p.update(turn=W.mix(1.5, 0, 1 - (1 - min(1, max(0, (f - 871) / 14))) ** 3), sway=0, squash=0, look=0, lid=.15, blink=1 if f in (891, 892) else .5 if f in (890, 893) else 0)
-    c["tick"] = lambda f: (W.key(st, f, location=(W.mix(-2.8, 2.8, W.ramp(f, 878, 896)), -3.4, 2.9)), [W.key(o, f, scale=(1.12 * max(.001, W.back(f, 877 + 2 * (2 - o["k"]), 884 + 2 * (2 - o["k"]), 1.7)),) * 3) for o in tx])
+    c["tick"] = lambda f: (W.key(st, f, location=(W.mix(-2.8, 2.8, W.ramp(f, 878, 896)), -3.4, 2.9)), [W.key(o, f, scale=(1.32 * max(.001, W.back(f, 877 + 2 * (2 - o["k"]), 884 + 2 * (2 - o["k"]), 1.7)),) * 3) for o in tx])
 
 
 def icons():   # the house talks: light, water, power, shopping, door, network. Line drawings about one unit high
@@ -469,7 +467,7 @@ def s_card(W, c):   # the shades stayed, the house lights up around him
     for i, (n, x, z) in enumerate((("bolt", -2.52, 3.15), ("drop", -2.60, 2.05), ("bulb", -2.52, .95), ("wifi", 2.52, 3.15), ("cart", 2.60, 2.05), ("lock", 2.52, .95))):
         f0 = 908 + (i % 3) * 3 + (i // 3) * 1.5; lines.append((W.neonline("wire", [(math.copysign(X, x), H, z), (x - math.copysign(.34, x), H, z)], .008, neon), f0, f0 + 4))
         for pts, cy in icons()[n]: lines.append((W.neonline("ico", [(x + a * .52, H, z + b * .52) for a, b in pts] + ([(x + pts[0][0] * .52, H, z + pts[0][1] * .52)] if cy else []), .017, warm), f0 + 2, f0 + 8))
-    gold = W.mat("tg", "#F8D07A", .2, metal=1, emit=.10); cream = W.mat("tc", "#FFF6E2", .4, emit=.30); A = W.words("البيت الذكي", .98, (0, .9, 4.98), gold, .14, 1.15); B = W.words("أول وكيل ذكي لبيتك", .50, (0, -2.2, .03), cream, .05, 1.1)
+    cream = W.mat("tc", "#FFF6E2", .4, emit=.30); A = W.words("البيت الذكي", .98, (0, .9, 4.98), W.painted("gold", 4.6, 6.0), .14, 1.15); B = W.words("أول وكيل ذكي لبيتك", .50, (0, -2.2, .47), cream, .05, 1.1)
     bt = W.pivot("btn", (0, 0, 0)); face = W.mat("bface", "#2FE39C", .3, coat=.6, emit=.55); dark = W.mat("bdark", "#03130C", .6); pill = W.box((0, 0, 0), (2.56, .16, .56), face, .10); pill.modifiers["b"].segments = 6; pill.parent = bt
     for o in W.words("حمّل تطبيق زاد", .345, (-.17, -.085, -.085), dark, .010, 1.1, bevel=0): o.parent = bt
     for q in (W.box((.98, -.085, .05), (.055, .02, .17), dark), W.mesh("arr", [(.86, -.095, .02), (1.10, -.095, .02), (.98, -.095, -.12)], [(0, 2, 1)], dark, False), W.box((.98, -.085, -.165), (.26, .02, .04), dark)): q.parent = bt

@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + 
 from mathutils import Vector, Matrix, Euler, noise
 import rig
 from rig import lin, mat, mesh, grid, solid, ell, tube, pivot, attach, smooth, P
-from shots import SHOTS, BEAT, END, slice_of
+from shots import SHOTS, BEAT, END, EV, slice_of
 
 A = sys.argv[sys.argv.index("--") + 1:]
 opt = lambda k, d: A[A.index(k) + 1] if k in A else d
@@ -130,7 +130,7 @@ def restyle(z):
     elif CYB:
         for m in bpy.data.materials:
             n = m.name.split(".")[0]
-            swap[m] = {"mint": lambda: emi("c_skin", "#19E08F", 1.35, MINT, code=1.1, fres=1.2, base=.22, ramp=("#067A5C", "#A8FF6E", 1.35, 2.9)), "leaf": lambda: emi("c_leaf", "#B9FF5A", 1.2, MINT, code=.5, fres=1.2, base=.45),
+            swap[m] = {"mint": lambda: emi("c_skin", "#19E08F", 1.15, MINT, code=.75, fres=1.0, base=.42, ramp=("#00C890", "#C2FF3E", 1.35, 3.0)), "leaf": lambda: emi("c_leaf", "#B9FF3A", 1.3, MINT, code=.4, fres=1.0, base=.55),
                        "suit": lambda: emi("c_suit", "#2F9FC4", .5, BLACK, code=.12, stripe=.55, fres=.35, base=.05), "shirt": lambda: emi("c_shirt", "#BFF6FF", .7, PAPER, code=.7, base=.12), "silver": lambda: emi("c_silver", "#DFFBFF", .9, PAPER, base=.5), "gold": lambda: emi("c_gold", "#DFFBFF", .9, PAPER, base=.5)}.get("mint" if n == "skin" else n, lambda: emi("c_" + n, "#2AA7C8", .35, BLACK, fres=1.2, base=.03))()
     else:
         n = N(z.M["suit"]); st = n.stripes(44, .07)
@@ -290,7 +290,7 @@ FLOOR = [(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0)], [(0, 1, 2, 3)]
 def set_noir():
     red, fl = mat("red", "#A60A13", .8, bump=(2.2, .6)), mat("rfl", "#3E0408", .13, coat=.5, bump=(9, .04)); mesh("floor", *FLOOR, fl)
     grid("wall", lambda u, v: V((-14 + 28 * u, 3.6 + .15 * math.cos(6 * u), 14 * v)), 40, 2, red)
-    area((-3.1, -3.9, 5.0), (0, -.2, 2.0), 430, "#FFF0E0", .9, only=only); area((3.6, -4, 1.2), (0, 0, 1.6), 30, "#FF4A30", 3, only=only)      # one hard key, almost no fill
+    area((-3.1, -3.9, 5.0), (0, -.2, 2.0), 300, "#FFF0E0", .9, only=only); area((3.6, -4, 1.2), (0, 0, 1.6), 30, "#FF4A30", 3, only=only)      # one hard key, almost no fill
     area((-3.4, 2.3, 3.0), (0, 0, 2), 620, "#FF3A22", .9, only=only); area((3.2, 2.1, 3.4), (0, 0, 2), 1500, "#FF2A18", 1.0, only=only)        # red knives on both edges
     spot((-.5, -2.6, 6.8), (.25, 3.6, 2.7), 3400, "#FF4436", 42, .5, 1); spot((0, -.6, 7), (0, -.4, 0), 520, "#FFB49A", 34, .4, 1)
     motes(46, (-2, -5.5, .3), (2, 2, 5), "#FFB59A", 5)
@@ -311,8 +311,8 @@ def set_vault():
     for r, w in ((1.75, .012), (1.9, .03), (2.7, .012), (3.5, .02)): tube("ring", [(r * math.cos(math.tau * i / 24), r * math.sin(math.tau * i / 24), .005) for i in range(24)], [1] * 24, gd, w, True, 2)
     for i in range(48):
         q = box((0, 0, 0), (.012, .14 if i % 4 else .3, .006), gd); an = math.tau * i / 48; q.location, q.rotation_euler = (2.3 * math.sin(an), -2.3 * math.cos(an), .004), (0, 0, an)
-    cone((.3, .6, 8.5), 2.2, 8.4, .20, "#BBD4FF"); spot((-.6, -2.0, 8.5), (0, 0, 1.6), 2500, "#F4F1FF", 34, .2, .5)
-    area((-3.4, 2.2, 3.2), (0, 0, 2), 760, "#4E84FF", 1.1, only=only); area((3.2, 2.0, 3.4), (0, 0, 2), 1100, "#FFA648", 1.1, only=only); area((-2.8, -4.6, 2.6), (0, 0, 1.6), 120, "#FFE9CF", 1.6, only=only)
+    cone((.3, .6, 8.5), 2.2, 8.4, .20, "#BBD4FF"); spot((-.6, -2.0, 8.5), (0, 0, 1.6), 1900, "#F4F1FF", 34, .2, .5)
+    area((-3.4, 2.2, 3.2), (0, 0, 2), 760, "#4E84FF", 1.1, only=only); area((3.2, 2.0, 3.4), (0, 0, 2), 1100, "#FFA648", 1.1, only=only); area((-2.8, -4.6, 2.6), (0, 0, 1.6), 110, "#FFE9CF", 1.6, only=only).visible_glossy = False
     area((-5, 0, 6), (-3, 4.4, 3.4), 420, "#4E7DFF", 2.4); area((5, 0, 2.4), (4, 4.4, 1.6), 300, "#FF9B45", 1.6)
     motes(60, (-2, -5, .3), (2, 2, 6), "#CFE0FF", 4)
     return dict(world=("#05070D", .25))
@@ -331,7 +331,7 @@ def set_gold():
     cream = mat("cream", "#F7E7BE", .4)
     for i in range(30):
         a = math.tau * i / 30; txt = "".join("٠١٢٣٤٥٦٧٨٩"[int(c)] for c in str(i + 1)); e = pivot(f"n{i}", (0, wy - .09, cz), wheel)
-        for o in words(txt, .40, (0, wy - .09, cz + 1.60 * q), cream, .012, 1.0, bevel=0): attach(o, e)
+        for o in words(txt, .40 if i < 9 else .33, (0, wy - .09, cz + 1.60 * q), cream, .012, 1.0, bevel=0): attach(o, e)
         sp_ = box((0, wy - .05, cz + 1.74 * q), (.018, .03, .62 * q), gd); s_ = pivot(f"s{i}", (0, wy - .05, cz), wheel); attach(sp_, s_); e.rotation_euler, s_.rotation_euler = (0, a, 0), (0, a + math.tau / 60, 0)
     bl = [light("blb", "#FFC76A", 10), light("blb", "#FFB347", 3)]
     for i in range(52): a = math.tau * i / 52; pw(ell("blb", (2.35 * q * math.sin(a), wy - .09, cz + 2.35 * q * math.cos(a)), (.062,) * 3, bl[i % 2], seg=12))
@@ -340,7 +340,7 @@ def set_gold():
     for i in range(26): c = disc(.2, .05, gd if i % 3 else bk, (random.uniform(-2.2, 2.2), random.uniform(-2.2, -.7), .03), seg=32, bevel=.01); c.rotation_euler = (math.pi / 2 + random.uniform(-.04, .04), 0, 0)
     bm = [light("bok", c, 11) for c in ("#FFB44A", "#FFD98C", "#3BD68F")]
     for i in range(110): ell("bk", (random.uniform(-6, 6), 8 + random.random() * 4, random.uniform(1.5, 12)), (random.uniform(.035, .07),) * 3, random.choice(bm), seg=8)
-    area((-2.7, -4.4, 4.9), (0, 0, 1.8), 480, "#FFE3B0", 1.1, only=only); area((-2.7, -4.6, 5.4), (0, 0, 1.0), 260, "#FFE0A6", 2); area((-3.2, 1.2, 3.2), (0, 0, 2), 760, "#27FF96", .9, only=only); area((3.0, 1.2, 3.6), (0, 0, 2), 1200, "#FFA02E", .9, only=only)
+    area((-2.7, -4.4, 4.9), (0, 0, 1.8), 330, "#FFEFD4", 1.1, only=only); area((-2.7, -4.6, 5.4), (0, 0, 1.0), 200, "#FFE0A6", 2); area((-3.0, 1.9, 3.2), (0, 0, 2), 460, "#38FFA8", .9, only=only); area((2.9, 1.8, 3.6), (0, 0, 2), 1000, "#FFA02E", .9, only=only)
     spot((0, -3, 9), (0, wy, 3.2), 1500, "#FFD48A", 54, .4, .9); motes(50, (-2, -5, .3), (2, 1.5, 6), "#FFD98C", 4)
     return dict(world=("#04100A", .3))
 
@@ -401,7 +401,7 @@ def neonline(name, pts, r, m, cyclic=False):   # drawn on by bevel_factor_end
 
 def set_home():
     mesh("floor", *FLOOR, mat("hfl", "#03130D", .10, coat=.6, bump=(8, .03))); grid("wall", lambda u, v: V((-14 + 28 * u, 4.4, 16 * v)), 2, 2, mat("hwall", "#0B4A35", .8, bump=(2.2, .6)))
-    area((-3.1, -4.2, 5.0), (0, -.2, 2.0), 430, "#FFF1DC", .9, only=only); area((3.4, -4, 1.4), (0, 0, 1.6), 36, "#59FFC0", 3, only=only)
+    area((-3.1, -4.2, 5.0), (0, -.2, 2.0), 310, "#FFF1DC", .9, only=only); area((3.4, -4, 1.4), (0, 0, 1.6), 36, "#59FFC0", 3, only=only)
     area((-3.3, 2.2, 3.0), (0, 0, 2), 700, "#2BFFA5", .9, only=only); area((3.2, 2.0, 3.4), (0, 0, 2), 1200, "#FFA33C", 1.0, only=only)
     spot((-.2, -2.6, 7.5), (0, 4.4, 3.2), 3000, "#3DFFB4", 50, .5, 1); spot((0, -1, 7), (0, -1, 0), 420, "#FFE0B0", 40, .4, 1); motes(56, (-2.4, -6, .3), (2.4, 3, 7), "#B8FFE0", 4)
     return dict(world=("#02100B", .2))
@@ -413,16 +413,29 @@ sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True
 bg = sc.world.node_tree.nodes["Background"]; bg.inputs[0].default_value, bg.inputs[1].default_value = (*lin(cfg["world"][0]), 1), cfg["world"][1]
 
 
-if PHOTO: area((-1.5, -9, 5.5), (0, 0, 2), 800, {"noir": "#FFF4EA", "vault": "#E9F1FF"}.get(WORLD, "#FFE9BE"), 4.5, only=TX)
+if PHOTO: area((-1.5, -9, 5.5), (0, 0, 2), 460, {"noir": "#FFF4EA", "vault": "#E9F1FF"}.get(WORLD, "#FFE9BE"), 4.5, only=TX)
 
 
-def text_mat(kind=None):   # letters wear the world's cloth too
-    k = kind or WORLD
+METAL = {"chrome": ((0, "#55657A"), (.24, "#B9C9DA"), (.43, "#F2F8FF"), (.49, "#151B24"), (.55, "#6F859F"), (.80, "#E3EDF7"), (1, "#FFFFFF")), "gold": ((0, "#8A4508"), (.24, "#EDA636"), (.43, "#FFE9AE"), (.49, "#4A2204"), (.55, "#C97F1E"), (.80, "#FFD27C"), (1, "#FFF4D2")),
+         "fire": ((0, "#FF5E0A"), (.20, "#FFB873"), (.40, "#FFF1E2"), (.46, "#2A0E0A"), (.52, "#7FA6BC"), (.78, "#E6F4FB"), (1, "#FFFFFF"))}
+def painted(kind, z0, z1, k=1.0):   # metal that is painted on: horizon, sky, bright edges. It reads whatever the lights do
+    m = blank("chrome" if CYB else "txm"); n = N(m); o, e, r, g = n.new("OutputMaterial"), n.new("Emission"), n.new("ValToRGB"), n.new("NewGeometry"); x, q = n.new("SeparateXYZ"), n.new("SeparateXYZ"); n.link(g.outputs["Position"], x.inputs[0]); n.link(g.outputs["Normal"], q.inputs[0])
+    mr = n.new("MapRange"); mr.inputs[1].default_value, mr.inputs[2].default_value = z0, z1; n.link(n.math("ADD", x.outputs[2], n.math("MULTIPLY", q.outputs[0], .16 * (z1 - z0))), mr.inputs[0]); n.link(mr.outputs[0], r.inputs[0])
+    el = r.color_ramp.elements
+    for p, h in METAL[kind]: c = el[0] if p == 0 else el[len(el) - 1] if p == 1 else el.new(p); c.color = (*lin(h), 1)
+    face, lip = n.math("GREATER_THAN", n.math("ABSOLUTE", q.outputs[1]), .8), n.math("MULTIPLY", n.math("GREATER_THAN", q.outputs[2], .25), 1.5); n.link(r.outputs[0], e.inputs[0]); n.link(n.math("MULTIPLY", n.math("MAXIMUM", n.math("MAXIMUM", face, lip), .26), k * 2 ** -EV.get(WORLD, 0)), e.inputs[1])
+    if CYB: n.link(e.outputs[0], o.inputs[0]); n.paint(BLACK)
+    else: a, gl = n.new("AddShader"), n.new("BsdfGlossy"); gl.inputs[0].default_value, gl.inputs["Roughness"].default_value = (.30, .28, .25, 1), .16; n.link(e.outputs[0], a.inputs[0]); n.link(gl.outputs[0], a.inputs[1]); n.link(a.outputs[0], o.inputs[0])
+    return m
+
+
+def text_mat(z=None):   # letters wear the world's cloth too
+    k = WORLD
+    if z and k in ("vault", "gold", "home"): return painted("chrome" if k == "vault" else "gold", *z)
     if k == "ink":   # white face, mint sides
         m = ink("tx", SHINE); n = N(m); x = n.new("SeparateXYZ"); n.link(n.new("NewGeometry").outputs["Normal"], x.inputs[0]); old = next(a for a in m.node_tree.nodes if a.type == "OUTPUT_AOV"); m.node_tree.nodes.remove(old)
         n.paint(n.mixc(n.math("GREATER_THAN", n.math("ABSOLUTE", x.outputs[1]), .75), MINT, SHINE)); return m
-    return {"noir": lambda: mat("tx", "#F3E9E2", .28, metal=.25, coat=.6), "vault": lambda: mat("tx", "#C6CCD6", .24, metal=1), "gold": lambda: mat("tx", "#F6CB70", .2, metal=1), "home": lambda: mat("tx", "#F6CB70", .2, metal=1),
-            "cyber": lambda: emi("tx", "#5CE8FF", 1.1, PAPER, base=.30, fres=1.0)}[k]()
+    return {"noir": lambda: mat("tx", "#F3E9E2", .28, metal=.25, coat=.6), "cyber": lambda: emi("tx", "#5CE8FF", 1.1, PAPER, base=.30, fres=1.0)}[k]()
 
 
 # ---------------------------------------------------------------- acting
@@ -451,7 +464,7 @@ def masks():   # who is who, for the edit: red = actor (letters .5), green = his
     body = {s.material for o in z.root.children_recursive for s in o.material_slots if s.material}; txt = {s.material for o in TX.objects for s in o.material_slots if s.material}
     for m in bpy.data.materials:
         if not m.use_nodes or m.name.startswith("beam"): continue
-        named = next((v for k, v in (("chrome", .2), ("holo", .5), ("bd", .5), ("cream", 0), ("km", .3), ("kh", .4), ("pn", .3), ("film", .3)) if m.name.startswith(k)), None)
+        named = next((v for k, v in (("chrome", .2), ("txm", .5), ("holo", .5), ("bd", .5), ("cream", 0), ("km", .3), ("kh", .4), ("pn", .3), ("film", .3)) if m.name.startswith(k)), None)
         a = 1 if m in body else named if named is not None else .5 if m in txt else 0; n = N(m); n.aov("aux", n.vec(a, 1 if m in set(cp.values()) else 0, n.math("DIVIDE", n.new("CameraData").outputs["View Z Depth"], 24)))
 masks()
 
@@ -464,8 +477,8 @@ cy.use_denoising, cy.denoiser, cy.denoising_input_passes, cy.denoising_prefilter
 cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transparent_max_bounces = (6, 2, 3, 8) if PHOTO else (2, 0, 2, 6)
 cy.sample_clamp_indirect, cy.caustics_reflective, cy.caustics_refractive, cy.blur_glossy = 4, False, False, 1.0
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, int(opt("--pct", "100"))
-r.use_motion_blur, r.motion_blur_shutter, r.use_persistent_data = not INK, .36, True
-vs = sc.view_settings; vs.view_transform, vs.look, vs.exposure = "AgX", "AgX - High Contrast", {"noir": .25, "vault": .55, "gold": .35, "home": .35}.get(WORLD, 0)
+r.use_motion_blur, r.motion_blur_shutter, r.use_persistent_data = PHOTO, .36, True      # drawn worlds stay sharp, the edit smears them
+vs = sc.view_settings; vs.view_transform, vs.look, vs.exposure = "AgX", "AgX - High Contrast", EV.get(WORLD, 0) + S.get("ev", 0)
 if CYB: vs.view_transform, vs.look = "Standard", "None"
 r.image_settings.file_format = "PNG"; sc.use_nodes = True; ct = sc.node_tree; ct.nodes.clear()
 vl = sc.view_layers[0]; L = ct.links.new; a = vl.aovs.add(); a.name, a.type = "aux", "COLOR"
@@ -497,4 +510,6 @@ for f in frames:
     pts = {"l": z.shades.matrix_world @ V((-.40, -.98, 0)), "r": z.shades.matrix_world @ V((.40, -.98, 0)), "feet": z.root.matrix_world @ V((0, -.35, 0)), "top": z.head.matrix_world @ V((0, 0, 1.5)), **{k: V(v) for k, v in ctx.get("mark", lambda f: {})(f).items()}}
     json.dump({k: [round(v.x, 5), round(1 - v.y, 5)] for k, v in ((k, w2c(sc, cam, p)) for k, p in pts.items())}, open(name + ".json", "w"))
     r.filepath = name + "_rgb.png"; bpy.ops.render.render(write_still=True)
+    if PHOTO and "--wedge" in A and f % 12 == 0:   # the same light developed darker and brighter, to choose from
+        for i, d in enumerate((-.7, -.35, .35)): vs.exposure += d; bpy.data.images["Render Result"].save_render(f"{name}_ev{i}.png", scene=sc); vs.exposure -= d
 print("SHADES_DONE", SHOT, WORLD, len(frames))

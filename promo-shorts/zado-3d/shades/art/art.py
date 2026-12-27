@@ -6,8 +6,8 @@ from scipy import ndimage
 
 assert features.check("raqm"), "raqm needed for Arabic shaping"
 HERE = os.path.dirname(os.path.abspath(__file__))
-CAIRO = os.path.join(HERE, "../wt/promo-shorts/zado-3d/fonts/cairo.ttf")
-LALE = os.path.join(HERE, "../fonts/Lalezar-Regular.ttf")
+CAIRO = os.path.join(HERE, "../../fonts/cairo.ttf")
+LALE = os.path.join(HERE, "../../fonts/lalezar.ttf")
 RNG = np.random.default_rng(42)
 S = 2  # supersample
 
@@ -644,18 +644,18 @@ def dial():
     def pol(r, th): return (c + r*C*S*math.sin(th), c - r*C*S*math.cos(th))
     for i in range(100):
         th = i*2*math.pi/100
-        r0, w = (.830,.0100) if i%10 == 0 else (.868,.0066) if i%5 == 0 else (.905,.0040)
+        r0, w = (.800,.0190) if i%10 == 0 else (.850,.0110) if i%5 == 0 else (.890,.0064)
         half = w/2
         pts = [pol(.958, th - half/.958), pol(.958, th + half/.958), pol(r0, th + half/r0), pol(r0, th - half/r0)]
         d.polygon(pts, fill=255)
-    f = font(130*S, 900)
+    f = font(235*S, 900, LALE)
     for i in range(10):
-        t = Image.new("L", (300*S,200*S), 0)
-        ImageDraw.Draw(t).text((150*S,100*S), ar(i*10), font=f, fill=255, anchor="mm", stroke_width=S, stroke_fill=255)
+        t = Image.new("L", (560*S,400*S), 0)
+        ImageDraw.Draw(t).text((280*S,200*S), ar(i*10), font=f, fill=255, anchor="mm", direction="ltr", stroke_width=2*S, stroke_fill=255)
         t = t.crop(t.getbbox())
         sq = int(math.hypot(*t.size))+4; q = Image.new("L", (sq,sq), 0); q.paste(t, ((sq-t.width)//2, (sq-t.height)//2))
         q = q.rotate(-36*i, Image.BICUBIC)
-        x, y = pol(.720, 2*math.pi*i/10)
+        x, y = pol(.665, 2*math.pi*i/10)
         mk.paste(255, (round(x-sq/2), round(y-sq/2)), q)
     ink = np.asarray(mk.resize((N,N), Image.LANCZOS), np.float32)/255
     yy, xx = np.mgrid[0:N,0:N].astype(np.float32) + .5 - C
