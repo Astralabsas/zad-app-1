@@ -5,10 +5,9 @@ import type { FamilyPartner } from "../_shared/familyRelay.ts";
 import { type AgentAskPort, type AskRow, execAnswerMemberAgent, freeAskTracker } from "./execAgentAsk.ts";
 import { execFamilyRelay, type RelayPort } from "./execFamilyRelay.ts";
 import { type FamilyTurnPort, askAfterClaim, familyQuestionTurn } from "./familyQuestionTurn.ts";
-import { matchAnswer, shareable } from "./familyQuestion.ts";
+import { answerNews, matchAnswer, shareable, verdictOf } from "./familyQuestion.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { wordNotice } from "../_shared/notifyWording.ts";
-import { answerNews } from "./familyQuestion.ts";
 import { unbackedRelayClaim } from "./specialists.ts";
 
 Deno.env.set("ZAD_FAMILY_MESH", "1");
@@ -201,9 +200,55 @@ Deno.test("the ways people answer", async () => {
   ) {
     const h = home();
     await h.say(KARIM, ASK);
-    assertStringIncludes(await h.say(HALA, said) ?? "(الموديل)", "وصّلت ردك لكريم", said);
+    // A no with its reason: the no goes, the reason stays, and the person is told so.
+    const reason = /عندي امتحان|مسافرة/.exec(said)?.[0];
+    assertStringIncludes(await h.say(HALA, said) ?? "(الموديل)", reason ? "بس، والسبب ماقلتوش" : "وصّلت ردك لكريم", said);
     assertEquals(h.news.map((n) => n.to), [KARIM], said);
+    if (reason) assert(!h.news[0].body.includes(reason), said);
   }
+});
+
+Deno.test("the reason of a no stays with its owner; when, who instead, and a yes go on", () => {
+  const names = ["أم يوسف", "خالو طارق", "تيتة سعاد", "مريم", "كريم"];
+  const goes = (question: string, said: string, told = false) => shareable(said, { question, names, told });
+  const WAIT = "تقدر تستنى الفني يوم الاتنين من ١٢ لـ٣؟", TAKE = "تقدر توصل تيتة المعمل بكرة قبل ١٢؟";
+  for (
+    const [question, said, passes] of [
+      // Marked private, or a sensitive matter: the verdict and its hours.
+      ["تستقبل فني البوتاجاز الساعة ٤ ونص؟", "بصراحة مش هقدر أكون في البيت قبل ٤ ونص عشان عندي جلسة مع دكتور نفسي الساعة ٣ ونص ومش عايز حد في البيت يعرف ابدا", "لا، قبل ٤ ونص"],
+      ["تقدر تاخد حمودي وتودي ميرة قبل ٤؟", "السموحة اماية والله ما اروم اطلع من الدوام اليوم عندي تحقيق ويا المدير على تاخير امس وما ابا حد من البيت يدري عن السالفة", "لا، اليوم"],
+      // Two matters in one question are two answers.
+      [
+        "يسلف سلمى لابه النهارده ولو فاضي يروح البنك بدل أبو يوسف", "هسلفها اللاب بتاعي الساعة ٤ ونص بس مقدرش أروح البنك خالص عشان عليا قضية قرض وبلاش أم يوسف تعرف الموضوع ده",
+        "هسلفها اللاب بتاعي الساعة ٤ ونص بس مقدرش أروح البنك خالص",
+      ],
+      // Nothing in the words says private, and it still is theirs to tell.
+      [WAIT, "لا، عندي امتحان", "لا"],
+      [WAIT, "مش هقدر عشان رايحة أعمل تحاليل", "مش هقدر"],
+      [WAIT, "عندي امتحان الاتنين فمش هعرف أستناه", "مش هعرف أستناه"],
+      [WAIT, "مش هقدر، عندي مقابلة شغل من ١١ لـ ٢", "مش هقدر، عندي حاجة من ١١ لـ ٢"],
+      [TAKE, "العربية عطلت مني عند الكوبري ومش هقدر أوصل تيتة", "مش هقدر أوصل تيتة"],
+      [TAKE, "ما أقدر، طالع لي دوام إضافي", "ما أقدر"],
+      [TAKE, "أيوه هوصلها بس عندي شغل لحد ٣", "أيوه هوصلها، عندي حاجة لحد ٣"],
+      [TAKE, "مش هقدر أسيب المكتب غير بعد ١٢", "مش هقدر غير بعد ١٢"],
+    ]
+  ) assertEquals(goes(question, said), { text: passes, kept: true }, said);
+  for (
+    const [question, said] of [
+      [WAIT, "مش هقدر الاتنين، أقدر الحد"], [WAIT, "لا، خلي مريم تستناه"], [WAIT, "أيوه، بس قوليله ييجي قبل ٢"], [TAKE, "أيوه وهاخد عربية كريم"],
+      [TAKE, "مش هقدر غير بعد ١٢"], ["فاضل سكر؟", "لا، الكيس خلص امبارح وإحنا بنعمل الكيك"], ["عايزة إيه من السوق؟", "مش عايزة حاجة غير طماطم"],
+    ]
+  ) assertEquals(goes(question, said), { text: said, kept: false }, said);
+  // «قول لكريم إن عندي امتحان»: their own order lets it go.
+  assertEquals(goes(WAIT, "مش هقدر، عندي امتحان", true), { text: "مش هقدر، عندي امتحان", kept: false });
+});
+
+Deno.test("yes, no and not sure, in the words people use", () => {
+  for (const s of ["مش مشغولة النهارده", "مو مشغول اليوم", "مش صعب هجيبه", "لا مفيش مانع", "لا عادي هروح", "لا متقلقش هجيبه", "ما في مانع", "لا خلاص هعدي عليه", "إن شاء الله", "فالك طيب", "من عيوني"]) {
+    assertEquals(verdictOf(s), "yes", s);
+  }
+  for (const s of ["ما أروم اليوم", "ماقدر اليوم", "ما يمديني", "مب فاضي", "صعبة عليا", "هكون في الشغل لحد ٥", "لا خلاص", "لا هروح الدكتور"]) assertEquals(verdictOf(s), "no", s);
+  for (const s of ["صعب شوية بس هحاول", "مش أكيد", "مادري والله", "ما عندي دوام اليوم"]) assertEquals(verdictOf(s), null, s);
 });
 
 Deno.test("a bare «آه» belongs to what Zad asked last, not to the relative", async () => {
@@ -424,8 +469,8 @@ Deno.test("when the model takes the answer, only the person's own words pass", a
   assert((await execAnswerMemberAgent(HALA, { handoff_id: id, reply: "هالة موافقة تستنى الفني" }, h.asks, h.now(), said)).startsWith("unclear"));
   assertEquals(h.open(HALA), 1);
   assert((await execAnswerMemberAgent(HALA, { handoff_id: id, reply: "عندي امتحان الاتنين فمش هعرف أستناه" }, h.asks, h.now(), said)).startsWith("done"));
-  assertStringIncludes(h.news[0].body, "«عندي امتحان الاتنين فمش هعرف أستناه»");
-  assert(!h.news[0].body.includes("قهوة"));
+  assertStringIncludes(h.news[0].body, "«مش هعرف أستناه»");
+  assert(!/قهوة|امتحان/.test(h.news[0].body));
 });
 
 Deno.test("a claim that they were asked, with no message sent, is caught and carried out", async () => {
