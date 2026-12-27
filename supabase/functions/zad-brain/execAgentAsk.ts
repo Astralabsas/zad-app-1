@@ -12,6 +12,7 @@ import { type Domain } from "../_shared/or/visibilityMatrix.ts";
 import { answerFromScope, type Fact } from "../_shared/agentAsk.ts";
 import { askOwnerText, declinedText, relayAnswerText } from "../_shared/agentAskText.ts";
 import { parsePermissionReply } from "../_shared/permissionReply.ts";
+import type { WorkNote } from "./familyWork.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import type { RelayPort } from "./execFamilyRelay.ts";
@@ -29,7 +30,11 @@ export const askTtlMs = (payload?: { free?: boolean } | null) => payload?.free ?
 export interface AskRow {
   id: string; status: string; from_user_id: string; to_user_id?: string; family_id: string; created_at: string; done_at?: string | null;
   /** RLS: الاتنين يقدروا يقروا الصف، فـanswer هو الكلام اللي ينفع يوصل بس. */
-  payload: { question?: string; domain?: string; answer?: string; free?: boolean; from_alias?: string; to_alias?: string };
+  payload: {
+    question?: string; domain?: string; answer?: string; free?: boolean; from_alias?: string; to_alias?: string;
+    /** What was said about it since, by whoever did some of it (familyWork.ts). */
+    notes?: WorkNote[];
+  };
 }
 
 export interface AgentAskPort {
