@@ -1,0 +1,28 @@
+name: Promo zado images
+
+# صور فيديو زادو المستقل («بذرة وحدة… أربع عوالم») بس. مابيلمسش التطبيق ولا الإنتاج.
+on:
+  push:
+    branches: [promo/zado-trend]
+    paths: ['promo-shorts/scripts/zado_trend_images.py', 'promo-shorts/zado-trend/ref/**', '.github/workflows/promo-zado-images.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          K1: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          K2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+        run: python3 promo-shorts/scripts/zado_trend_images.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zado-trend-images
+          path: promo-shorts/out/zado-trend/
+          if-no-files-found: ignore
+          retention-days: 14
