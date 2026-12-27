@@ -3,8 +3,9 @@
 /// the rows already here, no model call.
 ///
 /// The numbers follow Kotlin's rules to the letter: spending and income are
-/// `txn_kind`-based (an ATM withdrawal is not spending), the calendar month
-/// in the account's zone, the health score counts money only (inventory was
+/// `txn_kind`-based (an ATM withdrawal is not spending), the server's budget
+/// cycle (the calendar month without one), the health score counts money only
+/// (inventory was
 /// taken out of it on 2026-09-07), and fixed obligations (rent, instalments,
 /// bills) never count as "discretionary". The Arabic wording is Kotlin's, in
 /// the ARB files.
@@ -224,7 +225,8 @@ int financialHealthScore({
 /// clock; [today] is the account's civil date; [predictDaysLeft] is the
 /// consumption learner's forecast for a pantry item. [recentTransactions]
 /// and [now] feed [averageDailySpend], whose window outlives the period
-/// [transactions] holds.
+/// [transactions] holds. [cycleStart] and
+/// [cycleEnd] (the day after the last) are the server's civil dates.
 BrainReport buildBrainReport({
   required List<ZadTransaction> transactions,
   required List<ZadTransaction> recentTransactions,
@@ -243,6 +245,8 @@ BrainReport buildBrainReport({
   required DateTime Function(DateTime) local,
   required int? Function(String) predictDaysLeft,
   required String Function(double) money,
+  DateTime? cycleStart,
+  DateTime? cycleEnd,
   ZadL10n? l,
 }) {
   final s10n = l ?? zadL10nArabic;
@@ -251,8 +255,12 @@ BrainReport buildBrainReport({
     return DateTime.utc(l.year, l.month, l.day);
   }
 
-  final monthStart = DateTime.utc(today.year, today.month);
-  final monthTx = transactions.where((t) => !day(t).isBefore(monthStart));
+  final monthStart = cycleStart ?? DateTime.utc(today.year, today.month);
+  final monthTx = transactions.where(
+    (t) =>
+        !day(t).isBefore(monthStart) &&
+        (cycleStart == null || cycleEnd == null || day(t).isBefore(cycleEnd)),
+  );
   final totalSpent = monthTx
       .where((t) => t.kind == TxnKind.expense)
       .fold<double>(0, (s, t) => s + t.amount);
@@ -409,7 +417,7 @@ BrainReport buildBrainReport({
     },
   );
 
-  final expenses = transactions.where((t) => t.isExpense).toList();
+  final expenses = monthTx.where((t) => t.isExpense).toList();
   BehaviorProfile? profile;
   if (expenses.length >= 5) {
     final byDay = <int, double>{};
@@ -438,7 +446,11 @@ BrainReport buildBrainReport({
     );
   }
 
-  final lastMonthStart = DateTime.utc(today.year, today.month - 1);
+  final lastMonthStart = DateTime.utc(
+    monthStart.year,
+    monthStart.month - 1,
+    monthStart.day,
+  );
   final lastMonth = transactions
       .where(
         (t) =>
@@ -449,7 +461,7 @@ BrainReport buildBrainReport({
       .toList();
   MonthComparison? comparison;
   if (lastMonth.isNotEmpty) {
-    final cutoff = lastMonthStart.add(Duration(days: today.day - 1));
+    final cutoff = lastMonthStart.add(today.difference(monthStart));
     final sameDay = lastMonth
         .where((t) => !day(t).isAfter(cutoff))
         .fold<double>(0, (s, t) => s + t.amount);
@@ -561,9 +573,7 @@ String buildExportText(
     for (final c in r.categoryBreakdown) {
       b.write('• ${categoryShown(c.category, s10n)}: ${money(c.spent)}');
       if (c.budget > 0) {
-        b.write(
-          s10n.irExportOf(number.format(c.budget), percent(c.pctUsed)),
-        );
+        b.write(s10n.irExportOf(number.format(c.budget), percent(c.pctUsed)));
       }
       b.writeln();
     }
