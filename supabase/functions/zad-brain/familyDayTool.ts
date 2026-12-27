@@ -18,6 +18,7 @@ import {
   saidLines,
 } from "./familyDayNeeds.ts";
 import { busyFromAskReply } from "./familyDayContext.ts";
+import { loadWeeklyLoad, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
 import { type Act, ownSteps, runOwnSteps } from "./familyDayMine.ts";
 import { isVirtual, withPeople } from "./familyDayPeople.ts";
 import { isMedical, minutes, readSaid, type Said, saidRows, unsaidNumbers } from "./familyDaySaid.ts";
@@ -182,6 +183,8 @@ type DayBuilt = {
   said: { added: FamilyOrTask[]; costs: FamilyOrTask[]; met: FamilyOrTask[]; others: string[] };
   /** Minutes already gone when the plan is for today, else 0. */
   nowMin: number;
+  /** 7-day confirmed errand/chore load per adult. */
+  load: WeeklyLoad;
 };
 
 const adultsOf = (home: Home) => home.members.map((m) => ({ userId: m.userId, alias: m.alias ?? m.label ?? null, minor: isMinorMeshMember(m) }));
@@ -224,10 +227,12 @@ const ASKING = 5, ASKING_ELDER = 15, SHORT_RIDE = 30;
 
 /** The adult with the least on them who has nothing recorded at that hour, an elder only when there is no one else. */
 function whoTakes(
-  t: FamilyOrTask, me: string, home: Home, tasks: readonly FamilyOrTask[], times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>, refused: ReadonlySet<string>,
+  t: FamilyOrTask, me: string, home: Home, tasks: readonly FamilyOrTask[], times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>,
+  refused: ReadonlySet<string>, load: WeeklyLoad = new Map(),
 ): { userId: string; alias: string; asking: number } | null {
   const elder = new Set(home.members.filter((m) => resolveMemberLifeProfile(m).ageGroup === "elder").map((m) => m.userId));
-  const adults = adultsOf(home).filter((a) => a.alias && !isVirtual(a.userId) && !refused.has(a.userId)), busy = busySlots(adults.map((a) => a.userId), tasks, times);
+  const adults = sortByFairness(adultsOf(home).filter((a) => a.alias && !isVirtual(a.userId) && !refused.has(a.userId)), load);
+  const busy = busySlots(adults.map((a) => a.userId), tasks, times);
   const who = freeAdult(t, me, adults.filter((a) => !elder.has(a.userId)), busy) ?? freeAdult(t, me, adults, busy);
   return who?.alias ? { userId: who.userId, alias: who.alias, asking: elder.has(who.userId) ? ASKING_ELDER : ASKING } : null;
 }
@@ -465,7 +470,8 @@ async function buildDay(
     if (!holder) unknown.push(said.carWith!);
   }
   if (home) needs.missing.push(...unknown.map((name) => `مين «${name}» في أفراد البيت`));
-  const rest = { family, home, times, needs, money, nowMin, today, timeZone, costs, car, said: fromWords };
+  const load: WeeklyLoad = home ? await loadWeeklyLoad(sb, home, family, Date.now()).catch(() => new Map<string, number>()) : new Map();
+  const rest = { family, home, times, needs, money, nowMin, today, timeZone, costs, car, said: fromWords, load };
   if (problem.tasks.length === 0) {
     if (!needs.needs.length && !needs.missing.length && !needs.matters.length) return familyDayText([], [], 0);
     return { ...rest, problem, rides: [], given: [], assignments: [], collisions: [] };
@@ -516,7 +522,7 @@ async function buildDay(
   for (const t of home ? needsAnother(asIs.tasks, userId, home, times) : []) {
     const kid = home!.members.find((m) => m.userId === t.participantUserIds?.[0]);
     if (!kid || !isMinorMeshMember(kid) || isSurprise(t.title)) continue;
-    const who = whoTakes(t, userId, home!, best.tasks, times, refused);
+    const who = whoTakes(t, userId, home!, best.tasks, times, refused, load);
     if (!who) continue;
     const shared = tasks.map((x) => x.id === t.id ? { ...x, ownerUserId: who.userId } : x), next = await share(shared);
     if (typeof next === "string") continue;
@@ -573,7 +579,7 @@ export async function execFamilyDay(
   const rule = over.length ? `\n${over.map((c) => `«${c.name}» (${c.cost})`).join("، ")}: ${twoOkNote(line!)}` : "";
 
   const errand = planErrand({
-    needs: built.needs.needs, tasks: problem.tasks, assignments, me: userId, home, times, refused, nowMin: built.nowMin,
+    needs: built.needs.needs, tasks: problem.tasks, assignments, me: userId, home, times, refused, nowMin: built.nowMin, load: built.load,
   });
   // At the hour the plan gave it; a postponed one needs no ride.
   const rides = built.rides.flatMap((r) => {

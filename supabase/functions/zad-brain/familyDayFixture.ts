@@ -60,6 +60,10 @@ export interface House {
   asks?: Row[];
   /** Open home matter notes in zad_memory. */
   memories?: Row[];
+  /** Past errand handoffs (for 7-day fairness load). */
+  pastErrands?: Row[];
+  /** Past family chores (for 7-day fairness load). */
+  pastChores?: Row[];
 }
 
 export function family(h: House) {
@@ -89,9 +93,12 @@ export function family(h: House) {
     zad_appointments: h.appts ?? [],
     zad_pharmacy_items: h.meds ?? [],
     zad_chat_turns: (h.heard ?? []).map(([created_at, text]) => ({ user_id: DAD, role: "user", text, created_at })),
-    family_chores: (h.refills ?? []).map(([source_ref, assigned_to]) => ({
-      family_id: "fam", source_kind: "medicine_refill", source_ref, assigned_to, is_completed: false, completed_at: null, response_status: "pending",
-    })),
+    family_chores: [
+      ...(h.refills ?? []).map(([source_ref, assigned_to]) => ({
+        family_id: "fam", source_kind: "medicine_refill", source_ref, assigned_to, is_completed: false, completed_at: null, response_status: "pending",
+      })),
+      ...(h.pastChores ?? []),
+    ],
     zad_purchases: paid.map(([name, price], i) => ({
       user_id: DAD, transaction_id: `p${i}`, created_at: "2026-12-01T10:00:00Z", lines: [{ name, price, quantity: 1, unit: "عبوة" }],
     })),
@@ -99,7 +106,7 @@ export function family(h: House) {
       ...paid.map(([title, amount], i) => ({ id: `p${i}`, user_id: DAD, title, amount, is_expense: true, currency: "EGP", created_at: "2026-12-01T10:00:00Z" })),
       ...(h.ride ? [{ id: "r1", user_id: DAD, title: "أوبر", amount: h.ride, is_expense: true, currency: "EGP", created_at: "2026-12-10T10:00:00Z" }] : []),
     ],
-    zad_agent_handoffs: h.asks ?? [],
+    zad_agent_handoffs: [...(h.asks ?? []), ...(h.pastErrands ?? [])],
     zad_memory: h.memories ?? [],
   };
   const rpcs: Record<string, unknown> = {

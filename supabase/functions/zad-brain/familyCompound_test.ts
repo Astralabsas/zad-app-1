@@ -338,3 +338,35 @@ Deno.test("17. open home matter enters the day plan as a need, with or without a
   assertStringIncludes(withRepair, "موضوع مفتوح في البيت: التلاجة عطلانة من 29 ديسمبر.");
   assert(!withRepair.includes("لسه مالوش ميعاد في خطة اليوم"), withRepair);
 });
+
+Deno.test("18. 7-day confirmed errand load breaks ties and ignores agreed-but-unconfirmed rows", async () => {
+  const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000).toISOString();
+  const t = await family({
+    meds: [med()], bought: [[MED, 180]],
+    pastErrands: [
+      { handoff_kind: "errand", to_user_id: DAD, status: "done", done_at: twoDaysAgo },
+      { handoff_kind: "errand", to_user_id: DAD, status: "done", done_at: twoDaysAgo },
+      { handoff_kind: "errand", to_user_id: DAD, status: "done", done_at: twoDaysAgo },
+      // Agreed-only (done_at null) for MOM must NOT count against her.
+      { handoff_kind: "errand", to_user_id: MOM, status: "done", done_at: null },
+      { handoff_kind: "errand", to_user_id: MOM, status: "accepted", done_at: null },
+    ],
+  }).plan();
+  assertEquals(errands(t).length, 1, t);
+  assertMatch(errands(t)[0], /ماما/);
+  assertMatch(t, /السبب: [^\n]*كان عليك مشاوير أكتر الأسبوع ده، فالمشوار ده على ماما/);
+});
+
+Deno.test("19. two are out that day: milk may wait for whoever carried less, a medicine goes with the first one out", async () => {
+  const done_at = new Date(Date.now() - 2 * 86_400_000).toISOString();
+  const h: House = {
+    appts: [appt("زيارة صاحب", "11:00"), appt("زيارة قرايب", "15:00", { for_person: "ماما" })], bought: [["لبن", 40], [MED, 180]],
+    pastErrands: [1, 2, 3].map(() => ({ handoff_kind: "errand", to_user_id: DAD, status: "done", done_at })),
+  };
+  const milkDay = await family({ ...h, stock: [milk] }).plan(), medicineDay = await family({ ...h, meds: [med()] }).plan();
+  assertMatch(errands(milkDay, "لبن")[0], /ماما/);
+  assertStringIncludes(milkDay, "كان عليك مشاوير أكتر الأسبوع ده");
+  assert(!/ماما/.test(errands(medicineDay)[0]), medicineDay);
+  // The week did not decide it, so it is not given as the reason.
+  assert(!medicineDay.includes("مشاوير أكتر"), medicineDay);
+});

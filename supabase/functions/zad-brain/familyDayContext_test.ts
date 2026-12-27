@@ -170,3 +170,80 @@ Deno.test("free, neutral, and everyday sentences never trigger a busy block", ()
     assertEquals(busyFromAskReply("done", s), [], s);
   }
 });
+
+Deno.test("everyday replies table (causes 1-5 and positive replies)", () => {
+  const Q_AVAIL = "تقدر تجيب الدوا النهارده؟";
+  const Q_MILK = "جبت اللبن؟";
+  const TODAY_CTX = { question: Q_AVAIL, planDay: ASKED, askedDay: ASKED };
+  const TOMORROW_CTX = { question: Q_AVAIL, planDay: TOMORROW, askedDay: ASKED };
+  const MILK_CTX = { question: Q_MILK, planDay: ASKED, askedDay: ASKED };
+  const REST = [{ startMin: 0, endMin: 1440, reason: "rest" }];
+
+  type Ctx = { question?: string | null; planDay?: string; askedDay?: string };
+  type Expected = Array<{ startMin: number; endMin: number; reason: string }>;
+
+  const CASES: ReadonlyArray<readonly [string, string, Ctx, Expected]> = [
+    // Cause 1: negation before busy/commitment word
+    ["مش مشغولة", "مش مشغولة", TODAY_CTX, []],
+    ["مو مشغول اليوم", "مو مشغول اليوم", TODAY_CTX, []],
+    ["مش صعب هجيبه", "مش صعب هجيبه", TODAY_CTX, []],
+    ["مفيش عندي شغل", "مفيش عندي شغل", TODAY_CTX, []],
+    ["ما عندي دوام اليوم", "ما عندي دوام اليوم", TODAY_CTX, []],
+    // Cause 2: multi-thought replies
+    ["مش هقدر النهارده ممكن بكرة (today)", "مش هقدر النهارده ممكن بكرة", TODAY_CTX, REST],
+    ["مش هقدر النهارده ممكن بكرة (tomorrow)", "مش هقدر النهارده ممكن بكرة", TOMORROW_CTX, []],
+    ["مقدرش النهارده، بكرة ينفع (today)", "مقدرش النهارده، بكرة ينفع", TODAY_CTX, REST],
+    ["مقدرش النهارده، بكرة ينفع (tomorrow)", "مقدرش النهارده، بكرة ينفع", TOMORROW_CTX, []],
+    ["عندي شغل بس هعدي عليه", "عندي شغل بس هعدي عليه", TODAY_CTX, []],
+    ["صعب شوية بس هحاول", "صعب شوية بس هحاول", TODAY_CTX, []],
+    ["مشغولة بس هخلص الساعة 4", "مشغولة بس هخلص الساعة 4", TODAY_CTX, [{ startMin: 0, endMin: 960, reason: "quiet" }]],
+    ["مشغولة من الصبح لحد العصر", "مشغولة من الصبح لحد العصر", TODAY_CTX, [{ startMin: 480, endMin: 960, reason: "quiet" }]],
+    // Cause 3: غير and إلا inversion
+    ["مش فاضية غير بعد الساعة 5", "مش فاضية غير بعد الساعة 5", TODAY_CTX, [{ startMin: 0, endMin: 1020, reason: "quiet" }]],
+    ["مش هقدر غير بعد ٦", "مش هقدر غير بعد ٦", TODAY_CTX, [{ startMin: 0, endMin: 1080, reason: "quiet" }]],
+    ["ما اقدر الا بعد المغرب", "ما اقدر الا بعد المغرب", TODAY_CTX, [{ startMin: 0, endMin: 1080, reason: "quiet" }]],
+    [
+      "مش فاضية غير الساعة 5",
+      "مش فاضية غير الساعة 5",
+      TODAY_CTX,
+      [{ startMin: 0, endMin: 1020, reason: "quiet" }, { startMin: 1080, endMin: 1440, reason: "quiet" }],
+    ],
+    // Cause 4: Gulf and common refusals
+    ["ماروم", "ماروم", TODAY_CTX, REST],
+    ["ما أروم اليوم", "ما أروم اليوم", TODAY_CTX, REST],
+    ["ما يمديني", "ما يمديني", TODAY_CTX, REST],
+    ["مب فاضي", "مب فاضي", TODAY_CTX, REST],
+    ["ماقدر اليوم", "ماقدر اليوم", TODAY_CTX, REST],
+    ["مش هينفع", "مش هينفع", TODAY_CTX, REST],
+    ["مش هعرف", "مش هعرف", TODAY_CTX, REST],
+    ["تعبانة والله مش قادرة", "تعبانة والله مش قادرة", TODAY_CTX, REST],
+    ["هكون في الشغل لحد 5", "هكون في الشغل لحد 5", TODAY_CTX, [{ startMin: 0, endMin: 1020, reason: "quiet" }]],
+    ["انا في الدوام لين ٥", "انا في الدوام لين ٥", TODAY_CTX, [{ startMin: 0, endMin: 1020, reason: "quiet" }]],
+    // Cause 5: non-availability question
+    ["مش هقدر أدفع القسط (milk)", "مش هقدر أدفع القسط", MILK_CTX, []],
+    // Yes with timed engagement
+    ["أيوه هروح بس عندي شغل لحد ٣", "أيوه هروح بس عندي شغل لحد ٣", TODAY_CTX, [{ startMin: 0, endMin: 900, reason: "quiet" }]],
+    // Replies that must give nothing
+    ["أيوه", "أيوه", TODAY_CTX, []],
+    ["تمام", "تمام", TODAY_CTX, []],
+    ["حاضر", "حاضر", TODAY_CTX, []],
+    ["إن شاء الله", "إن شاء الله", TODAY_CTX, []],
+    ["ماشي هجيبه وانا راجعة من الشغل", "ماشي هجيبه وانا راجعة من الشغل", TODAY_CTX, []],
+    ["ممكن بعد ما أخلص دوام", "ممكن بعد ما أخلص دوام", TODAY_CTX, []],
+    ["اجيبه بعد الدوام", "اجيبه بعد الدوام", TODAY_CTX, []],
+    ["عندي وقت بعد الشغل", "عندي وقت بعد الشغل", TODAY_CTX, []],
+    ["خلصت شغل وفاضية", "خلصت شغل وفاضية", TODAY_CTX, []],
+    ["عندي عربية هوصلها", "عندي عربية هوصلها", TODAY_CTX, []],
+    ["ماعنديش شغل بكرة (today)", "ماعنديش شغل بكرة", TODAY_CTX, []],
+    ["ماعنديش شغل بكرة (tomorrow)", "ماعنديش شغل بكرة", TOMORROW_CTX, []],
+  ];
+
+  const failed: string[] = [];
+  for (const [label, answer, ctx, expected] of CASES) {
+    const got = busyFromAskReply("done", answer, ctx);
+    if (JSON.stringify(got) !== JSON.stringify(expected)) {
+      failed.push(`${label}: got ${JSON.stringify(got)} expected ${JSON.stringify(expected)}`);
+    }
+  }
+  assertEquals(failed, [], `${failed.length}/${CASES.length} failed:\n${failed.join("\n")}`);
+});
