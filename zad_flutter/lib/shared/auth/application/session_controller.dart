@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/auth/data/auth_gateway.dart';
@@ -56,7 +57,7 @@ class SessionController extends Notifier<String?> {
   /// Ends the session and leaves nothing of it on the device.
   ///
   /// Throws `AuthFailure` if the server call fails — but the caches are cleared
-  /// either way, from a `finally`. gotrue removes the stored session before it
+  /// either way. gotrue removes the stored session before it
   /// talks to the server, so a throw here means "signed out locally, the server
   /// was not told": keeping the previous account's figures on screen for that
   /// case would be the worst possible reading of an error.
@@ -65,18 +66,30 @@ class SessionController extends Notifier<String?> {
     // stops receiving the account's alerts, and — Kotlin's
     // PharmacyReminderScheduler.cancelAll — the next account on this phone
     // is not reminded of the last one's medicines. Bound in app/wiring.
-    await AccountScope.beforeSignOut(ref);
+    await _quietly(() => AccountScope.beforeSignOut(ref));
+    // gotrue drops the session as this is called, which shows the login
+    // screen: the cleanup runs now, not after the server answers.
+    final server = ref.read(authGatewayProvider).signOut()..ignore();
+    await _quietly(() => ref.read(localStoreProvider).clearCaches());
+    // Kotlin's LocalAccountData: the next account on this phone starts
+    // with no kids-mode PIN and no hand-over mode.
+    await _quietly(() => AccountScope.afterSignOut(ref));
     try {
-      await ref.read(authGatewayProvider).signOut();
+      await server;
     } finally {
-      await ref.read(localStoreProvider).clearCaches();
-      // Kotlin's LocalAccountData: the next account on this phone starts
-      // with no kids-mode PIN and no hand-over mode.
-      await AccountScope.afterSignOut(ref);
       if (ref.mounted) {
         state = null;
         _forgetPreviousAccount();
       }
+    }
+  }
+
+  /// A cleanup step that fails must not keep the account signed in.
+  Future<void> _quietly(Future<void> Function() step) async {
+    try {
+      await step();
+    } on Object catch (error) {
+      debugPrint('[sign-out] cleanup failed: $error');
     }
   }
 

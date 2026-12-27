@@ -4,6 +4,8 @@
 // on top of it, so the dialog closed and the customer saw nothing change
 // (2026-10-10). Signing out has to leave the login screen on display.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,9 +14,10 @@ import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/auth/domain/auth_failure.dart';
 
 class _Session extends SessionController {
-  new({this.fails});
+  new({this.fails, this.server});
 
   final AuthFailure? fails;
+  final Future<void>? server;
 
   @override
   String? build() => 'user-1';
@@ -25,6 +28,7 @@ class _Session extends SessionController {
   @override
   Future<void> signOut() async {
     state = null;
+    await server;
     if (fails case final failure?) throw failure;
   }
 }
@@ -107,5 +111,39 @@ void main() {
 
     expect(find.byType(SignOutTile), findsOneWidget);
     expect(find.text('شاشة الدخول'), findsNothing);
+  });
+
+  testWidgets('progress stays on screen until the sign-out ends', (
+    tester,
+  ) async {
+    final server = Completer<void>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sessionControllerProvider.overrideWith(
+            () => _Session(server: server.future),
+          ),
+        ],
+        child: const MaterialApp(home: _App()),
+      ),
+    );
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(SignOutTile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اخرج'));
+    await tester.pump(const Duration(seconds: 1));
+    // Neither the back button nor a tap outside takes it away.
+    await tester.binding.handlePopRoute();
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    server.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('شاشة الدخول'), findsOneWidget);
   });
 }

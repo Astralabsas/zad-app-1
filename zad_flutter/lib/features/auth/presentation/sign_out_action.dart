@@ -1,6 +1,8 @@
 /// The way out.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_hero_dialog.dart';
@@ -100,6 +102,20 @@ Future<void> confirmAndSignOut(BuildContext context, WidgetRef ref) async {
   // and the customer saw nothing happen (2026-10-10). Every route above the
   // root belongs to the account that just left.
   final navigator = Navigator.of(context);
+  // Shown until the popUntil below: the server calls take seconds on a bad
+  // network, and the login screen must not be used before the cleanup ends.
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: Center(
+          child: CircularProgressIndicator(semanticsLabel: l10n.authSignOut),
+        ),
+      ),
+    ),
+  );
   try {
     await session.signOut();
   } on AuthFailure catch (failure) {

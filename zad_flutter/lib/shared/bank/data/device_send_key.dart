@@ -137,7 +137,9 @@ class DeviceSendKey {
     final key = await stored(_vault);
     if (key == null) return;
     try {
-      await _revoke(deviceKeyHash(key));
+      // Limited here, not around forget(): a late forget would delete the
+      // next account's key.
+      await _revoke(deviceKeyHash(key)).timeout(const Duration(seconds: 5));
     } on Object {
       // Offline at sign-out: the key stays on the server, unheld, until the
       // five-per-account pruning drops it.

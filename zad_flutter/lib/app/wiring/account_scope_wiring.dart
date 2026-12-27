@@ -90,49 +90,48 @@ void forgetPreviousAccount(Ref ref) {
     ..invalidate(authControllerProvider);
 }
 
-Future<void> _beforeSignOut(Ref ref) async {
+// At the same time: each has its own network time limit, and they would add up.
+Future<void> _beforeSignOut(Ref ref) => Future.wait(<Future<void>>[
   // While the session can still delete its own row: this phone stops
-  // receiving the account's alerts. Never throws, never blocks long.
-  await ref.read(pushRegistrarProvider).unregister();
+  // receiving the account's alerts.
+  _step(() => ref.read(pushRegistrarProvider).unregister()),
   // The same for the bank channel's send key (٢.٧ب): the next account on
-  // this phone must not send its bank messages into this one.
-  // Never in the way of a sign-out, whatever fails (no Supabase on a test
-  // host).
-  try {
-    await ref.read(deviceSendKeyProvider).forget();
-  } on Object {
-    // The key stays unheld on the server until pruning drops it.
-  }
+  // this phone must not send its bank messages into this one. Offline, the
+  // key stays unheld on the server until pruning drops it.
+  _step(() => ref.read(deviceSendKeyProvider).forget()),
   // The family vault's key and its encrypted copy leave with the session
-  // (8.9); the recovery code is the only way back in. Never in the way.
-  try {
-    await wipeFamilyVault(ref);
-  } on Object {
-    // No keystore (a test host).
-  }
+  // (8.9); the recovery code is the only way back in.
+  _step(() => wipeFamilyVault(ref)),
   // Kotlin's PharmacyReminderScheduler.cancelAll: the next account on this
   // phone must not be reminded of the last one's medicines.
-  await ref
-      .read(localRemindersProvider)
-      .cancelAll()
-      .then((_) {}, onError: (Object _) {});
-}
+  _step(() => ref.read(localRemindersProvider).cancelAll()),
+]);
 
 Future<void> _afterSignOut(Ref ref) async {
   // Kotlin's LocalAccountData: the next account on this phone starts with
   // no kids-mode PIN and no hand-over mode.
-  await KidsModeController.clearAccountState(
-    ref.read(localStoreProvider).device,
+  await _step(
+    () => KidsModeController.clearAccountState(
+      ref.read(localStoreProvider).device,
+    ),
   );
   // The previous account's Home Assistant address and token, off the keystore.
-  await ref.read(haCredentialStoreProvider).clear();
+  await _step(() => ref.read(haCredentialStoreProvider).clear());
   // Nor with the last one's choice of apps to read (item 60).
-  try {
+  await _step(() async {
     await ref.read(localStoreProvider).device.delete(kAppChoiceAskedKey);
     final listener = ref.read(bankListenerProvider);
     await listener.setChosenApps(const <String>[]);
     await listener.setChildAccount(child: false);
+  });
+}
+
+/// One cleanup step. Never in the way of a sign-out, whatever fails (no
+/// plugin, keystore or Supabase on a test host).
+Future<void> _step(Future<void> Function() body) async {
+  try {
+    await body();
   } on Object {
-    // No plugin (a test host).
+    // The other steps still run.
   }
 }

@@ -113,19 +113,22 @@ class PushRegistrar {
     // A registration still queued would otherwise go up under whoever signs
     // in next — right account, but only by luck.
     await _outbox().discard(outboxId);
-    if (token != null) {
-      try {
-        await _remote().unregister(token).timeout(const Duration(seconds: 5));
-      } on Object {
-        // Offline or refused; the token is killed below either way.
-      }
-    }
-    try {
-      await _platform.deleteToken().timeout(const Duration(seconds: 5));
-    } on Object {
-      // Nothing more a phone can do.
-    }
+    // At the same time, so a dead network costs one limit, not two.
+    await Future.wait(<Future<void>>[
+      if (token != null) _limited(() => _remote().unregister(token)),
+      _limited(_platform.deleteToken),
+    ]);
     await _device.delete(_tokenKey);
+  }
+
+  /// Offline or refused is nothing more a phone can do; either call alone
+  /// stops the alerts.
+  Future<void> _limited(Future<void> Function() call) async {
+    try {
+      await call().timeout(const Duration(seconds: 5));
+    } on Object {
+      // Best effort.
+    }
   }
 }
 
