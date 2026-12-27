@@ -3,11 +3,12 @@
 // the relay_to_partner tool, and the rows and permissions are execAgentAsk.ts.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { type AgentAskPort, type AskRow, execAskMemberAgent, passAnswerOn, supabaseAgentAskPort } from "./execAgentAsk.ts";
+import { type AgentAskPort, type AskRow, changeAnswer, execAskMemberAgent, passAnswerOn, supabaseAgentAskPort } from "./execAgentAsk.ts";
 import { ASK_OPEN, groupOf, relayFailureReply, relayMissed, type RelayPort, supabaseRelayPort } from "./execFamilyRelay.ts";
 import {
-  answersIt, asksForReplies, type Book, type FamilyAsk, joinNames, matchAnswer, mayAgreeToOffer, mayAsk, mayAskFreeTime, nameBook, namedIn,
-  offerToAsk, readAsk, readFreeTime, readYesToOffer, repliesAnswer, repliesOn, repliesText,
+  answersIt, askedAbout, askedFirst, asksForReplies, type Book, changedAnswer, type FamilyAsk, joinNames, matchAnswer, mayAgreeToOffer, mayAsk,
+  mayChangeAnswer, mayAskFreeTime, nameBook, namedIn, offerToAsk, plain, readAsk, readFreeTime, readNeed, readYesToOffer, repliesAnswer, repliesOn, repliesText,
+  verdictOf, whoGoes, whoText,
 } from "./familyQuestion.ts";
 import { loadSharedHistory } from "./sharedConversation.ts";
 
@@ -23,7 +24,7 @@ export interface FamilyTurnPort {
 }
 
 export interface FamilyTurn {
-  kind: "ask" | "answer" | "replies" | "free_time";
+  kind: "ask" | "answer" | "replies" | "free_time" | "who";
   reply: string;
   executed: Array<{ tool: string; ok: boolean; summary: string }>;
   /** People's names, which no dialect rewording may touch. */
@@ -50,6 +51,12 @@ const SAY = {
   kids: "ولادك",
   askYourself: "الأحسن السؤال يكون منك.",
   nameOne: "قولّي أسأل مين.",
+  changed: (asker: string, words: string) => `عرّفت ${asker} إن ردك اتغيّر: «${words}».`,
+  changedPart: (asker: string, words: string) => `عرّفت ${asker} إن ردك اتغيّر: «${words}» بس، والسبب ماقلتوش.`,
+  onlyYou: "فاضل إنت، أو حد من بره البيت. الميعاد نفسه زي ما هو.",
+  takesYou: (who: string) => `اللي أكّد: ${who}.`,
+  notYet: (asker: string, who: string) => `${asker} سأل ${who}، ولسه محدش أكّد. أول ما حد يأكّد هتلاقيه هنا.`,
+  askThem: (asker: string) => `فيه رد وصل ${to(asker)}، اسأله عنه.`,
   recorded: (who: string, facts: string) => `المتسجل عند ${who} في اليومين الجايين: ${facts}.`,
 };
 
@@ -88,11 +95,13 @@ export interface FamilyTurnInput {
   quoted: string | null;
   /** Free questions waiting for this person, newest first. */
   open: readonly AskRow[];
+  /** The ones they answered in the last two days. */
+  answered?: readonly AskRow[];
 }
 
 /** null = not about a question between relatives: the turn goes on as before. */
 export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, port: FamilyTurnPort, nowMs = Date.now()): Promise<FamilyTurn | null> {
-  const { said, last, quoted, open } = turn;
+  const { said, last, quoted, open, answered = [] } = turn;
   let home: Promise<Home> | null = null;
   const atHome = () => home ??= homeOf(userId, port);
 
@@ -112,6 +121,18 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
     };
   }
 
+  if (!match && answered.length && mayChangeAnswer(said)) {
+    const change = changedAnswer(said, answered, (await port.lastSaid())?.text ?? last);
+    const passed = change && await changeAnswer(change.row, change.words, port.asks);
+    if (passed) {
+      const asker = change.row.payload.from_alias ?? "اللي سأل";
+      return {
+        kind: "answer", reply: (passed.kept ? SAY.changedPart : SAY.changed)(asker, passed.passed),
+        executed: [{ tool: "answer_member_agent", ok: true, summary: SAY.passedReceipt(asker) }], names: [asker],
+      };
+    }
+  }
+
   if (asksForReplies(said)) {
     const rows = await port.asks.freeRows("from_user_id", userId, nowMs);
     if (rows.length) {
@@ -122,10 +143,65 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
   }
 
   if (mayAsk(said)) {
-    const ask = readAsk(said, (await atHome()).book, groupOf);
+    const ask = readAsk(said, (await atHome()).book, groupOf, askedFirst(said));
     if (ask) return await send(ask, await atHome(), port);
   }
+  const who = whoGoes(said);
+  if (who) {
+    const reply = await whoTakesIt(userId, who, await atHome(), port, nowMs);
+    if (reply) return reply;
+  }
   return mayAskFreeTime(said) ? await freeTime(userId, said, await atHome(), port, nowMs) : null;
+}
+
+/** «مين هيوصل ماما؟»، «مين هيوصلني؟»: from the answers that came. The asker reads their words; the one it is about, only who said yes. */
+async function whoTakesIt(
+  userId: string, q: NonNullable<ReturnType<typeof whoGoes>>, { book, names }: Home, port: FamilyTurnPort, nowMs: number,
+): Promise<FamilyTurn | null> {
+  const me = await port.who.sender(userId);
+  if (!me) return null;
+  const answer = (...lines: string[]): FamilyTurn => ({ kind: "who", reply: lines.join("\n"), executed: [], names });
+  const [scope, mine] = await Promise.all([port.asks.scope(userId, me.familyId), port.asks.freeRows("from_user_id", userId, nowMs)]);
+  const self = scope.members.find((m) => m.id === userId);
+  if (!self || scope.degraded) return null;
+  const adults = scope.members.filter((m) => m.id !== userId && !m.minor);
+  const rows = askedAbout(mine, q.text);
+  if (rows.length) {
+    const people = repliesOn(rows, rows[0].payload.question ?? "");
+    const open = !people.some((p) => !p.answer || verdictOf(p.answer) === "yes");
+    const subject = namedIn(rows[0].payload.question ?? "", book).ids;
+    const rest = adults.filter((m) => !people.some((p) => p.id === m.id) && !subject.includes(m.id)).map((m) => m.alias);
+    return answer(whoText(people), ...(!open ? [] : [rest.length ? offerToAsk(rest, rows[0].payload.question ?? "") : SAY.onlyYou]));
+  }
+  if (q.me) {
+    const alias = plain(self.alias).split(" ").at(-1)!;
+    const about = askedAbout(await port.asks.freeRows("family_id", me.familyId, nowMs), q.text)
+      .filter((r) => r.from_user_id !== userId && plain(r.payload.question ?? "").split(" ").includes(alias));
+    if (about.length) {
+      const people = repliesOn(about, about[0].payload.question ?? "").filter((p) => p.id !== userId), asker = about[0].payload.from_alias ?? "حد من البيت";
+      const yes = people.filter((p) => p.answer && verdictOf(p.answer) === "yes");
+      // «أيوه» alone is all that is kept of a yes said in private (shareable): it was for the asker.
+      const told = yes.filter((p) => !/^أيوه(?:،|$)/.test(p.answer!)).map((p) => p.name);
+      if (told.length) return answer(SAY.takesYou(joinNames(told)));
+      return answer(yes.length ? SAY.askThem(asker) : SAY.notYet(asker, joinNames(people.map((p) => p.name))));
+    }
+  }
+  // Nobody was asked yet: the offer, when it is about somebody at home and not about a delivery.
+  const about = namedIn(q.text, book).ids;
+  if (self.minor || !(q.me || about.length)) return null;
+  const free = adults.filter((m) => !about.includes(m.id)).map((m) => m.alias);
+  const text = q.me ? q.text.replace(/يوصلني|يوديني|ياخدني|ياخذني|يساعدني/, (v) => `${v.slice(0, -2)} ${self.alias}`) : q.text;
+  return free.length ? answer("لسه محدش أكّد.", offerToAsk(free, `${text.replace(/[\s؟?.،]+$/, "").replace(/^(?:طب|طيب|و)\s+/, "")}؟`)) : null;
+}
+
+/** «محتاجة حد يوصلني» in a message about something else: the offer to ask, for the end of the reply. */
+export async function needOffer(userId: string, said: string, port: FamilyTurnPort): Promise<string | null> {
+  if (!readNeed(said, "x")) return null;
+  const me = await port.who.sender(userId);
+  const scope = me && await port.asks.scope(userId, me.familyId), self = scope?.members.find((m) => m.id === userId);
+  if (!scope || !self || scope.degraded || self.minor) return null;
+  const adults = scope.members.filter((m) => m.id !== userId && !m.minor).map((m) => m.alias);
+  return adults.length ? offerToAsk(adults, readNeed(said, self.alias)!) : null;
 }
 
 /** «هالة فاضية…؟» and «مين فينا…؟»: what they already answered, what they let the asker see, or an offer to ask. Never a guess. */

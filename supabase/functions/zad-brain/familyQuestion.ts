@@ -98,7 +98,7 @@ const THEN_TELL_ME =
   /[\s،,]+و(?:قول(?:ّ?ي|لي|ولي|يلي|\s+لي)|عرّ?ف(?:ني|يني)|بلّ?غ(?:ني|يني)|خبّ?ر(?:ني|يني)|رد(?:ي)? عليا)(?:\s+(?:ال)?(?:رد(?:ها|هم|ه|ت|وا)?|قال(?:ت|وا)?|هي|هم|هو|لما|أول|اول|على|بعد|بسرعة)(?:\s.*)?)?[\s.؟?!]*$/u;
 
 const HIS_VERB = /^([هحب]?)ي((?:قدر|عرف|رجع|جي|يجي|وصل|روح|جيب|ستن|خلص|عمل|كون|بق|حب|حتاج|شتر|ساعد|اخد|سافر|صح|نام|اكل|حضر|خرج|نزل|فض|قابل|شوف|كلم|ود)\p{L}{0,3})$/u;
-const HIS_THING: Record<string, string> = { "عنده": "عندك", "عندها": "عندك", "معاه": "معاك", "معاها": "معاك" };
+const HIS_THING: Record<string, string> = { "عنده": "عندك", "عندها": "عندك", "معاه": "معاك", "معاها": "معاك", "وراه": "وراك", "وراها": "وراك" };
 
 /** What the relative reads. The asker's words, said to them: «هيرجع امتى» is «هترجع امتى؟», and «مين فيهم» is «مين فيكم». */
 function toThem(rest: string, several: boolean): string | null {
@@ -148,6 +148,11 @@ export function readAsk(said: string, book: Book, groupOf: (to: string) => strin
     }
     if (tell && t[i]?.word === "رساله") i++;
     const rest = rawOf(t.slice(i)), several = !!group || to.length > 1;
+    // «مين يقدر يوصل ماما؟ اسأل هالة ومريم»: the question came first, in full.
+    const earlier = rawOf(t.slice(start, v)).trim();
+    if (ASK_VERB.test(verb) && !plain(rest.replace(THEN_TELL_ME, "")) && /^[^؟?]+[؟?]$/.test(earlier)) {
+      return { to, group, text: several ? toYou(earlier) : earlier };
+    }
     const text = toThem(rest, several);
     const whole = plain(rest.replace(THEN_TELL_ME, ""));
     if (!text || SECOND_ORDER.test(whole) || has("و(?:اسال|اسالي|قولها|قوله|ابعتي|كلم|كلمي)").test(whole)) continue;
@@ -157,10 +162,13 @@ export function readAsk(said: string, book: Book, groupOf: (to: string) => strin
   }
   return null;
 }
+const toYou = (q: string) => q.replace(/(?<!\p{L})في(?:نا|هم)(?!\p{L})/gu, "فيكم").replace(/(?<!\p{L})مننا(?!\p{L})/gu, "منكم");
+/** The order comes after its question. */
+export const askedFirst = (said: string): boolean => /[؟?]\s*(?:طب\s+|ممكن\s+)?ت?[اأ]?س[أا]لي?\s/.test(said);
 /** Worth reading who is at home for. */
 export function mayAsk(said: string): boolean {
   const t = tokens(said), verb = t[startOf(t)]?.word ?? "";
-  if (ASK_VERB.test(verb)) return true;
+  if (ASK_VERB.test(verb) || askedFirst(said)) return true;
   return LOOK_VERB.test(verb) ? isQuestion(said) || t.some((x) => LOOKED_AT.test(x.word)) : TELL_VERB.test(verb) && isQuestion(said);
 }
 
@@ -313,12 +321,19 @@ const TIMES = new RegExp(
   "g",
 );
 
+const NO_PROBLEM = /(?:لا )?(?:مش مشكله|مفيش مشكله|ما فيه مشكله|مش مشغوله?)/g;
+export type Verdict = "yes" | "no" | null;
+/** Can they, in their own words? null = not said, or not sure. */
+export function verdictOf(words: string): Verdict {
+  const p = plain(words).replace(NO_PROBLEM, "تمام");
+  return NOT_SURE.test(p) ? null : REFUSES.test(p) ? "no" : has(`${YES}|${CAN}`).test(p) ? "yes" : null;
+}
 /**
  * What of an answer may reach the asker: all of it, or, with a private mark or a sensitive topic in it, the yes or the no and the
  * hours. The rest is not stored either: the asker can read the row. text null = private, and no yes or no in it.
  */
 export function shareable(words: string): { text: string | null; kept: boolean } {
-  const p = plain(words).replace(/(?:لا )?(?:مش مشكله|مفيش مشكله|ما فيه مشكله|مش مشغوله?)/g, "تمام");
+  const p = plain(words).replace(NO_PROBLEM, "تمام");
   if (!PRIVATE.test(p) && !sensitiveTopic(words)) return { text: words.trim().slice(0, 500), kept: false };
   const verdict = NOT_SURE.test(p) ? "مش متأكد" : REFUSES.test(p) ? "لا" : AGREES.test(p) ? "أيوه" : null;
   return { text: verdict && [verdict, ...(words.match(TIMES) ?? []).map((w) => w.trim())].join("، "), kept: true };
@@ -406,7 +421,8 @@ export function answerNews(row: AskRow, sent: readonly AskRow[]): { title: strin
 
 const FREE = "فاضي|فاضيه|متفرغ|متفرغه";
 const BE = "[هح]?[تي](?:بقي|كون)";
-const STATE = new RegExp(`^(?:(?:${BE} )?(?:${FREE}|مشغول|مشغوله|موجود|موجوده)|${BE} (?:في البيت|هنا)|[هح]?[تي]قدر \\S+)(?=\\s|$)`);
+const BUSY_WITH = "وراها? (?:ايه|حاجه|مواعيد|شغل)";
+const STATE = new RegExp(`^(?:(?:${BE} )?(?:${FREE}|مشغول|مشغوله|موجود|موجوده)|${BE} (?:في البيت|هنا)|[هح]?[تي]قدر \\S+|${BUSY_WITH})(?=\\s|$)`);
 const AT_HOME = has(`(?:${BE} )?(?:${FREE}|موجود)|${BE} (?:في البيت|هنا)|[هح]?ي(?:قدر|ستني|فضي)`);
 const OURS = has("فينا|فيهم|فيكم|مننا|(?:في|من) (?:البيت|العيله|بيتنا)|عندنا");
 /** «تقدر تاكل بيض؟» is about her, not about her time. */
@@ -418,7 +434,7 @@ export function mayAskFreeTime(said: string): boolean {
   const p = plain(said);
   if (said.length > 160 || has("انا|احنا|انت|انتي").test(p)) return false;
   if (has("مين|حد").test(p)) return AT_HOME.test(p);
-  return (/[؟?]/.test(said) || has(`هل|${FREE}`).test(p)) && has(`${FREE}|مشغول|مشغوله|موجود|موجوده|${BE}|[هح]?[تي]قدر`).test(p);
+  return (/[؟?]/.test(said) || has(`هل|${FREE}`).test(p)) && has(`${FREE}|مشغول|مشغوله|موجود|موجوده|${BE}|[هح]?[تي]قدر|${BUSY_WITH}`).test(p);
 }
 
 /** Whose time is asked about ([who] null = anyone at home) and the question to put to them; null = not such a question. */
@@ -431,7 +447,7 @@ export function readFreeTime(said: string, book: Book): { who: Person | null; te
   if (/^(?:مين|حد|فيه حد|في حد)(?=\s)/.test(all)) {
     const waits = has("[هح]?يستني").test(all);
     if (!AT_HOME.test(all) || !(waits || timed || (OURS.test(all) && !CAN_ONLY.test(all)))) return null;
-    return { who: null, text: asked(rawOf(t).replace(/(?<!\p{L})في(?:نا|هم)(?!\p{L})/gu, "فيكم").replace(/(?<!\p{L})مننا(?!\p{L})/gu, "منكم")) };
+    return { who: null, text: asked(toYou(rawOf(t))) };
   }
   for (const first of [0, 1]) {
     // «هالة فاضية…» or «فاضية هالة…».
@@ -462,3 +478,53 @@ export function readYesToOffer(said: string, last: string, book: Book): FamilyAs
   return found?.people.length ? { to: found.people, group: null, text: offer[2] } : null;
 }
 export const mayAgreeToOffer = (said: string, last: string): boolean => OFFER.test(last) && AGREED.test(plain(said));
+
+// ── «مش هقدر، طلع عندي امتحان» after a yes ───────────────────────────────────────────────────────────────────────────
+
+/** Worth reading what they answered: it says whether they can. */
+export const mayChangeAnswer = (said: string): boolean => /قدر|فاضي|مشغول|ينفع|موجود/.test(plain(said)) && verdictOf(said) !== null;
+/** They answered, and now say the opposite. [answered] = the questions put to them that they answered. */
+export function changedAnswer(said: string, answered: readonly AskRow[], last: string): AnswerMatch | null {
+  const now = verdictOf(said);
+  if (!now) return null;
+  const match = matchAnswer(said, answered.filter((r) => ![null, now].includes(verdictOf(r.payload.answer ?? ""))));
+  return match && (match.sure || match.on.length || (has("\\S*قدر|هينفع").test(plain(said)) && !/[؟?]/.test(last))) ? match : null;
+}
+export const changedNews = (row: AskRow, answer: string) => ({
+  title: `${row.payload.to_alias ?? "فرد من العيلة"}: الرد اتغيّر`,
+  body: `«${answer}»\nعلى سؤالك: «${cut(row.payload.question ?? "")}»`,
+  typed: [row.payload.to_alias ?? "", answer, cut(row.payload.question ?? "")].filter(Boolean),
+});
+
+// ── «مين هيوصل ماما؟» ────────────────────────────────────────────────────────────────────────────────────────────────
+
+const DOES = "(?:يوصل|يودي|يجيب|يروح|ياخد|ياخذ|يستني|يشتري|يقعد|يساعد)";
+const WHO_GOES = new RegExp(`^(?:(?:طب|طيب|و|هو|خلاص) )*و?مين (?:(?:اللي|فينا|فيهم|خلاص|دلوقتي) )*[هح]?${DOES}(ني|نا)?\\S*(?=\\s|$)`);
+/** Who does it, asked again after somebody was asked. [me] = «يوصلني». */
+export function whoGoes(said: string): { text: string; me: boolean } | null {
+  if (said.length > 120) return null;
+  const part = said.split(/(?<=[؟?\n])/).find((s) => WHO_GOES.test(plain(s)));
+  return part ? { text: part.trim(), me: WHO_GOES.exec(plain(part))![1] === "ني" } : null;
+}
+/** The questions of [rows] about this, the closest matter only. */
+export function askedAbout(rows: readonly AskRow[], text: string): AskRow[] {
+  const day = days(text), near = rows.map((r) => ({ r, q: r.payload.question ?? "" }))
+    .filter(({ q }) => !day.length || !days(q).length || days(q).some((d) => day.includes(d)))
+    .map(({ r, q }) => ({ r, n: shared(text, q).length })).filter((x) => x.n > 0);
+  const best = near.toSorted((a, b) => b.n - a.n)[0]?.r;
+  return best ? rows.filter((r) => sameMatter(r.payload.question ?? "", best.payload.question ?? "")) : [];
+}
+/** One matter to the one who asked: who said yes, or that nobody did yet. */
+export function whoText(people: readonly Reply[]): string {
+  const yes = people.filter((p) => p.answer && verdictOf(p.answer) === "yes").map((p) => p.name);
+  return `${yes.length ? `اللي أكّد: ${joinNames(yes)}.` : "لسه محدش أكّد."}\n${repliesText(people)}`;
+}
+
+/** «محتاجة حد يوصلني»: the question to put to the others, in the third person, with the time and not the reason. */
+const NEEDS_SOMEONE = /(?:محتاج|محتاجه|عايز|عايزه|عاوز|عاوزه|ابغي|ابي|ابغا)\s+(?:حد|احد|واحد)\s+(يوصل|يودي|ياخد|ياخذ|يساعد)ني(?=\s|$)/;
+export function readNeed(said: string, me: string): string | null {
+  const p = plain(said), hit = NEEDS_SOMEONE.exec(p);
+  if (!hit || PRIVATE.test(p) || has("مش|لو").test(p.slice(0, hit.index))) return null;
+  const when = [...new Set((said.match(TIMES) ?? []).map((w) => w.trim()))].join(" ");
+  return `مين يقدر ${hit[1]} ${me}${when ? ` ${when}` : ""}؟`;
+}
