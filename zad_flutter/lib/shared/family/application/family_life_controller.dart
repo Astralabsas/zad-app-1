@@ -274,8 +274,8 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     }
   }
 
-  /// Kotlin's `loadChildrenSpending`: each child's real spending this month
-  /// against their own monthly limit.
+  /// Kotlin's `loadChildrenSpending`: each child's spending this cycle against
+  /// their own monthly limit, both as the server gives them to the child.
   Future<void> loadChildrenSpending() async {
     final family = _family;
     if (family == null) return;
@@ -284,24 +284,19 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
         .toList();
     if (children.isEmpty) return;
     try {
-      final now = ref.read(nowProvider)();
-      final monthStart = DateTime(now.year, now.month);
-      final rows = await _remote.fetchFamilyExpenses(family.id, monthStart);
-      final limits = await _remote.fetchMonthlyLimits(<String>[
-        for (final c in children) c.userId,
-      ]);
+      final rows = await _remote.fetchChildrenSpent(family.id);
       if (!ref.mounted) return;
+      final byUser = <Object?, Map<String, dynamic>>{
+        for (final r in rows) r['user_id']: r,
+      };
       state = state.copyWith(
         childrenSpending: <String, ChildSpending>{
           for (final child in children)
-            child.id: ChildSpending(
-              monthlyTotal: <double>[
-                for (final r in rows)
-                  if (r['user_id'] == child.userId)
-                    (r['amount'] as num?)?.toDouble() ?? 0,
-              ].fold(0, (a, b) => a + b),
-              budgetCeiling: limits[child.userId] ?? 0,
-            ),
+            if (byUser[child.userId] case final r?)
+              child.id: ChildSpending(
+                monthlyTotal: (r['spent'] as num?)?.toDouble() ?? 0,
+                budgetCeiling: (r['monthly_limit'] as num?)?.toDouble() ?? 0,
+              ),
         },
       );
     } on Object {

@@ -468,33 +468,14 @@ class FamilyLifeRemote {
         .eq('family_id', familyId),
   );
 
-  /// The family's expenses since [since] — an admin reads the children's
-  /// (`20260726000000_family_admin_read_child_budget`).
-  Future<List<Map<String, dynamic>>> fetchFamilyExpenses(
-    String familyId,
-    DateTime since,
-  ) => _rows(
-    _client
-        .from('zad_transactions')
-        .select('user_id, amount, is_expense, created_at')
-        .eq('family_id', familyId)
-        .eq('is_expense', true)
-        .gte('created_at', since.toUtc().toIso8601String()),
-  );
-
-  /// Each of [userIds]'s own monthly limit.
-  Future<Map<String, double>> fetchMonthlyLimits(List<String> userIds) async {
-    if (userIds.isEmpty) return const <String, double>{};
-    final rows = await _rows(
-      _client
-          .from('zad_user_budget')
-          .select('user_id, monthly_limit')
-          .inFilter('user_id', userIds),
+  /// Each child's own figures from the server: `spent` this cycle, as the child
+  /// reads it, and `monthly_limit`. Rows only for an admin of [familyId].
+  Future<List<Map<String, dynamic>>> fetchChildrenSpent(String familyId) async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'zad_family_children_spent',
+      params: <String, dynamic>{'p_family': familyId},
     );
-    return <String, double>{
-      for (final r in rows)
-        r['user_id'] as String: (r['monthly_limit'] as num?)?.toDouble() ?? 0,
-    };
+    return rows.cast<Map<String, dynamic>>();
   }
 
   /// A one-shot `zad-core-intelligence` action.
