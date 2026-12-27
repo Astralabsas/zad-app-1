@@ -27,7 +27,8 @@ create table public.family_groups (id uuid primary key default gen_random_uuid()
 create table public.family_members (
   id uuid primary key default gen_random_uuid(), family_id uuid, user_id uuid, role text default 'member', alias text,
   created_at timestamptz default now(), balance numeric default 0, savings_goal numeric default 0, zad_id text,
-  last_seen_at timestamptz default timezone('utc', now()), daily_limit numeric, weekly_limit numeric);
+  last_seen_at timestamptz default timezone('utc', now()), daily_limit numeric, weekly_limit numeric,
+  is_home boolean not null default true);
 create table public.family_chores (
   id uuid primary key default uuid_generate_v4(), family_id uuid not null, assigned_to uuid not null, title text not null,
   due_date text, is_completed boolean not null default false, created_at timestamptz default timezone('utc', now()),
