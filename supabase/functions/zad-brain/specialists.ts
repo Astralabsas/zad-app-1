@@ -21,6 +21,7 @@ import { travelCompareEnabled } from "../_shared/travelCompare.ts";
 import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { ERRAND_ASK, ERRAND_SOMEONE } from "../_shared/errandWhy.ts";
+import { kinRelation } from "../_shared/kinship.ts";
 import { asksFamilyDay, FAMILY_DAY_INTENT, mixesFamilyDay } from "./familyDayTool.ts";
 import { AWAY_COVER_ASKED, AWAY_COVER_INTENT, awayCoverEnabled } from "./awayCoverTool.ts";
 import { MANASIK_INTENT } from "./manasikGuide.ts";
@@ -392,8 +393,6 @@ const FAMILY_DETAIL_RULE_INTENT = /تصويت|صوت(ت|وا|نا)|العيله 
 // وكيل العيلة بس. «ابعتلي/قولي لو سمحت» كلام لزاد نفسه، و«ابعت لوكيشن/لينك» مش رسالة لحد.
 const RELAY_INTENT =
   /(^|\s)و?(ارسل|ارسلي|ترسل|ابعت|ابعتي|ابعث|تبعت|تبعتي|قول|قولي|تقول|بلغ|بلغي|ابلغ|تبلغ|خبر|خبري|تخبر|وصل(?=\s+(ال)?رساله))\s+((ال)?رساله\s+)?(ل(?!(ي|يا|ينا|نا|و|يه|ما|حد|سه|كن|ك|بن|حمه|حم)(\s|$)|ل|وكيشن|ينك|ازم)[\u0621-\u064A]{2,}|[\u0621-\u064A]{2,}\s+(ان|اني|انه|انها|اننا)(\s|$))|(^|\s)و?(ابعتله|ابعتلها|ابعتلهم|قوله|قولها|قولهم|قولله|قوللها|بلغه|بلغها|بلغهم|خبرهم)\s+(كلهم\s+)?(ان|اني|انه|انها|اننا)(\s|$)/;
-/** زاد سأل «أبعت لمين؟» أو «أقولها إيه؟» — الرد اللي بعده («موني») هو اللي بيكمّل الرسالة. */
-const RELAY_ASKED = /(^|\s)(ابعت|ابعتها|ابعته|ابعتلها|ابعتله|ابلغ|ابلغها|ابلغه|اقول|اقولها|اقوله)(\s|$).{0,40}(مين|ايه)/;
 // «ملحوظه الشاي خلص» (إنتاج ديسمبر): اترد عليها «ماعملتش ده، ابعتلي طلبك تاني».
 const RAN_OUT_INTENT = /(^|\s)(ال[\u0621-\u064A]{2,}|عندنا [\u0621-\u064A]{3,})\s+(خلص|خلصت|خلصان|خلصانه|قرب يخلص|قربت تخلص)(\s|$)/;
 const NOT_A_PANTRY_ITEM = /(شغل|يوم|كلام|فيلم|ماتش|موضوع|اجتماع|امتحان|مرتب|فلوس|رصيد|باقه|اشتراك|دوا|علاج|شهر|درس|مدرسه|مذاكره|وقت|اسبوع)\S*\s+(خلص|قرب)/;
@@ -414,23 +413,62 @@ export function ruleIntentKeys(message: string): string[] {
 
 // «ابعت للعيلة إن فيه اجتماع» رسالة رغم كلمة اجتماع؛ «فكرني ابعت لاحمد» تذكير للعميل نفسه.
 const SELF_REMINDER = /(فكر|ذكر|نبه|صحي)(ني|يني)|منبه/;
-// «أبعتلها إيه؟» / «أبعت لمين؟» بتستنى نص أو اسم. «تحب أبعت لهم … مين يقدر…؟» عرض، مستني «آه» بس.
-const RELAY_ASKED_WHAT = /(ابعت|ابعتها|ابعته|ابعتلها|ابعتله|ابلغ|ابلغها|ابلغه|اقول|اقولها|اقوله)(\s+ل\S+)?\s+(ايه|لمين|مين)(\s+بالظبط)?\s*[؟?]/;
-const ASKS_ZAD = /[؟?]|(^|\s)(ايه|ازاي|امتي|فين|كام|ليه|هل)(\s|$)|^(طب\s+)?و?مين\s/;
-const REFUSES_OFFER = /^(لا|لاء|بلاش)(\s|[،,.!]|$)/;
+// ── الموافقة قبل أي إرسال ──
+// رسالة بتخرج لحد من البيت في حالة من تلاتة بس: العميل طلبها في رسالته، أو زاد لسه سأله «أبعت لمين؟ / أقولها إيه؟»، أو زاد عرض
+// وده «آه» على العرض. تجربة ٢٧/١٢: «هالة وراها إيه بكرة الصبح؟» بعد عرض اتبعتت لهالة نفسها.
+const I_SEND = "(?:ابعت|نبعت|ارسل|نرسل|ابلغ|نبلغ|اقول|نقول|اسال|نسال|اكلم|نكلم|اوصل|اخبر|اطمن)(?:ها|ه|هم)?(?:ل(?:ها|ه|هم))?(?![\u0621-\u064A])";
+/** «أبعت الرسالة لمين؟»، «أقولها إيه بالظبط؟»: الرد هو الاسم أو نص الرسالة. */
+const RELAY_ASKED_WHAT = new RegExp(`(?:^|\\s)${I_SEND}(?:\\s+\\S+){0,2}\\s+(?:ل?مين|ايه|ايش|وش|شو)(?:\\s+(?:بالظبط|بالضبط|كده|ل\\S+))?\\s*[؟?]`);
+/** «تحب أبعت لهم في شات العيلة…؟»، «أسأل هالة: «…»؟»: عرض، ومستني موافقة. */
+const RELAY_OFFERED = new RegExp(`(?:^|\\s)${I_SEND}[^؟?\\n]*[؟?]`);
+/** «الرسالة لسه مااتبعتتش: تقصد مين؟» (relayFailureReply): الرد بيكمّلها. */
+const RELAY_HELD = /مااتبعتتش[^]*(?:[؟?]|قولي)/;
+const YES_WORD =
+  "(?:اه|اها|ايوه|ايوا|اي|ايه|نعم|تمام|ماشي|حاضر|اكيد|طبعا|اوك|اوكي|موافقه?|ابشر|زين|يلا|ياريت|يا ريت|اتفضلي?|(?:مفيش|لا) مانع|yes|ok|okay|sure|please|evet|tamam|olur|" +
+  "(?:ابعت|ارسل|بلغ|قول|اسال|كلم)(?:ي)?(?:ها|ه|هم)?(?:ل(?:ها|ه|هم))?)";
+const PURE_YES = new RegExp(`^${YES_WORD}(?:[\\s،,.!]+(?:${YES_WORD}|يا زاد|زاد|لو سمحتي?|من فضلك|كلهم|ل(?:هم|ها|ه)|دلوقتي|الحين|حالا|كده|شكرا))*[\\s،,.!]*$`);
+const TO_ME = "(?:ي|يا|ينا|نا|و|يه|ه|ما|حد|سه|كن|ك)(?![\u0621-\u064A])", END = "(?![\u0621-\u064A])";
+/** طلب إرسال في الرسالة نفسها. «قولي هالة وراها إيه» و«أبعتلها إيه؟» كلام لزاد، مش طلب. */
+const SEND_ORDER = new RegExp(
+  "(?:^|[\\s،,:])[وف]?(?:" +
+    // «ابعتلها…»، «قوله…»، «اسألهم…». «كلمة» و«خبرة» و«بلغة» مش ضمير.
+    `(?:[ات]بعت|[ات]بعث|ت?رسل|ارسل|ت?قول|[ات]سال)(?:ي|وا|و)?(?:(?:ها|ه|هم)?ل(?:ها|ه|هم)|ها|هم|ه)${END}(?!\\s*(?:ايه|ازاي|امتي|ليه|ولا|[؟?]))` +
+    `|(?:ت?بلغ|ت?خبر|ت?كلم)ي?(?:ها|هم)${END}(?!\\s*(?:ايه|ازاي|امتي|ليه|ولا|[؟?]))|قل(?:ها|ه|هم)\\s+(?:ان|اني|انه|انها|[تي][\u0621-\u064A]{2,})` +
+    `|(?:[ات]بعت|[ات]بعث|ت?رسل|ارسل|ت?قول|قل)ي?\\s+(?:(?:ال)?رساله\\s+)?ل(?!${TO_ME}|وكيشن|ينك|ازم)[\u0621-\u064A]{2,}` +
+    `|خلي(?:ها|ه|هم)?\\s+(?!بالك|في )(?:\\S+\\s+)?[تي](?!اني|وم${END})[\u0621-\u064A]{2,})`,
+);
+/** «اسأل هالة»، «طمّن ماما»، «شوف مريم فاضية»: طلب لما الكلمة اللي وراها فرد أو البيت كله («عايز أسأل حاجة» لأ). */
+const SEND_VERB_TO = /(?:^|\s)[وف]?(?:[ات]سال|ت?بلغ|ت?خبر|ت?طمن|ت?نبه|ت?كلم|ت?فكر|ت?ذكر|عرف|راسل|شوف|شوفل)ي?\s+([\u0621-\u064A]+)/g;
+const WHOLE_HOME = /^(?:ال)?(?:عيل(?:ه|تي|تنا)|بيت|اسره|ولاد(?:ي|نا)?|اولاد(?:ي|نا)?|عيال(?:ي|نا)?|كل|جميع|افراد|اهل(?:ي|نا)?)$/;
+const LATIN_SEND = /\b(?:tell|ask|send|message|text|notify|inform|remind|let)\s+(?!me\b|us\b|you\b)\w|^(?!.*\bbana\b).*(?:^|\s)(?:söyle|gönder|yaz|ilet|haber ver|sor(?=\s|ar|un|sana|abil|$))/;
+
 function asksToRelay(norm: string, priorNorm: string): boolean {
   if (DRIVER_TRIP_INTENT.test(norm)) return false;
   if (RELAY_INTENT.test(norm)) return true;
-  return RELAY_ASKED.test(priorNorm) && norm.split(/\s+/).length <= 12 &&
-    (RELAY_ASKED_WHAT.test(priorNorm) || !(ASKS_ZAD.test(norm) || REFUSES_OFFER.test(norm)));
+  if (norm.split(/\s+/).length > 12) return false;
+  return RELAY_ASKED_WHAT.test(priorNorm) ? !/^(?:لا|لاء|بلاش)(?:[\s،,.!]|$)/.test(norm) : RELAY_OFFERED.test(priorNorm) && PURE_YES.test(norm.trim());
 }
 
-// «حد» و«اسأل/كلم/طمن» طلبات توصيل حتى لو بصيغة سؤال.
-const SEND_WORD = /(^|\s)و?(ابعت|ابعث|تبعت|ارسل|ترسل|قول|تقول|بلغ|تبلغ|خبر|تخبر|وصل|اسال|تسال|كلم|تكلم|نبه|طمن|عرف|حد)/;
-/** سؤال لزاد نفسه: لا موافقة على إرسال ولا نص رسالة (تجربة ٢٧/١٢: «هالة وراها إيه بكرة الصبح؟» بعتت رسالة). */
-export function questionNotRelay(message: string, priorReply = ""): boolean {
+/** العميل وافق إن الرسالة دي تتبعت لـ[to]؟ من غير موافقة مفيش إرسال، حتى لو الموديل نادى الأداة. */
+export function mayRelay(message: string, priorReply = "", to = ""): boolean {
+  const norm = normalize(message).trim(), prior = normalize(priorReply);
+  if (asksToRelay(norm, prior) || SEND_ORDER.test(norm) || LATIN_SEND.test(norm)) return true;
+  const names = to.split(/[،,]/).map((n) => normalize(n).trim()).filter(Boolean);
+  const isPerson = (w: string) => names.some((n) => n.split(/\s+/).includes(w)) || kinRelation(w) !== null || WHOLE_HOME.test(w);
+  if ([...norm.matchAll(SEND_VERB_TO)].some(([, who]) => isPerson(who))) return true;
+  if (RELAY_HELD.test(prior) && norm.split(/\s+/).length <= 12) {
+    return names.some((n) => norm.includes(n)) || PURE_YES.test(norm) || /(?:^|\s)(?:كده|كدا|زي ما|الاول\S*|التاني\S*|الاهدي)(?=\s|$)/.test(norm);
+  }
+  return /^[^\u0621-\u064A]*[?]/.test(prior) && PURE_YES.test(norm);
+}
+
+const REMIND_ANSWER = /(?:^|\s)[وف]?(?:[ات]?(?:فكر|ذكر|نبه)(?!ي?ني)\S*|منبه|سجل\S*|زي ما|عايز(?:ها|ه|اها|ينها|ينه)|برضه|تاني|مشوار)(?=\s|$)|^(?:(?:ال)?ساعه|بكره|النهارده|الصبح|الظهر|العصر|المغرب|العشا|بالليل|ونص|[0-9٠-٩:]+|\s)+$/;
+/** نفس القاعدة لتذكير فرد أو مشوار البيت: طلب في الرسالة، أو رد على سؤال زاد عنه («أفكّره ولا منبه؟»، «لسه عايزها؟»، «تقصد مين؟»). */
+export function mayRemind(message: string, priorReply = "", to = ""): boolean {
   const norm = normalize(message).trim();
-  return ASKS_ZAD.test(norm) && !SEND_WORD.test(norm) && !asksToRelay(norm, normalize(priorReply));
+  if (REMIND_MEMBER_INTENT.test(norm) || ERRAND_ASK.test(norm) || mayRelay(message, priorReply, to)) return true;
+  if (!/[؟?]/.test(priorReply) || /[؟?]/.test(norm) || norm.split(/\s+/).length > 6 || /^(?:لا|لاء|بلاش)(?:[\s،,.!]|$)/.test(norm)) return false;
+  return PURE_YES.test(norm) || REMIND_ANSWER.test(norm) || to.split(/[،,]/).some((n) => n.trim() !== "" && norm.includes(normalize(n).trim()));
 }
 
 /** [priorReply]: رد زاد اللي قبل الرسالة دي مباشرة، لو فيه — بيكمّل نية الرسالة لما تكون رد على سؤال. */
@@ -920,13 +958,19 @@ export function unbackedRelayClaim(message: string, reply: string, priorReply = 
   if (SENT_TO_SOMEONE.test(said) && !/[؟?]/.test(message)) return true;
   return intentToolHints(message, priorReply).includes("relay_to_partner") && SENT_CLAIM.test(said);
 }
-/** الرد على سؤال من غير جمل «هسأل هالة»/«وصّلت الرسالة» اللي ماحصلتش. null = مش سؤال لزاد، أو مافضلش حاجة. */
-export function withoutRelayClaims(message: string, reply: string, priorReply: string, names: readonly string[]): string | null {
-  if (!questionNotRelay(message, priorReply)) return null;
-  return (reply.match(/[^.!؟?\n]+[.!؟?\n]*/g) ?? [])
-    .filter((s) => !claimsAsking(s, names) && !SENT_CLAIM.test(statements(s)))
-    .join("").trim() || null;
+/**
+ * الرد من غير جمل «هسأل هالة»/«وصّلت الرسالة» اللي ماحصلتش، لما العميل ماطلبش إرسال أصلاً. null = طلب إرسال (بيتقاله إنها
+ * مااتبعتتش)، أو مافضلش حاجة. [asked] = فيه سؤال اتبعت قبل كده، فـ«سألت هالة ولسه ماردتش» حقيقة.
+ */
+export function withoutRelayClaims(message: string, reply: string, priorReply: string, names: readonly string[], asked = false): string | null {
+  if (mayRelay(message, priorReply, names.join("،"))) return null;
+  return (reply.match(/[^.!؟?\n]+[.!؟?\n]*/g) ?? []).filter((s) => {
+    const claim = asked ? withoutAsked(s) : s;
+    return !claimsAsking(claim, names) && !SENT_CLAIM.test(statements(claim));
+  }).join("").trim() || null;
 }
+/** «سألت هالة» اللي حصلت فعلاً مش ادعاء. */
+export const withoutAsked = (reply: string): string => reply.replace(/(?<!\p{L})و?سألت\p{L}*/gu, "");
 export const RELAY_NOT_SENT_REPLY =
   "الرسالة **لسه مااتبعتتش**. قولّي اسم الشخص زي ما هو في العيلة على زاد، ونص الرسالة، وأنا أوصّلها.";
 
