@@ -74,6 +74,15 @@ export function pullLine({ state, statusCheckRollup }: Pull): string {
   return runs.length > 0 ? 'الفحوص كلها عدّت، ومستني النشر' : 'مستني الفحوص'
 }
 
+export const MERGED = 'merged'
+
+/** What went in since this time yesterday. It moves with every merge, whether or not the plan file was touched. */
+export function mergedLine(merged: { mergedAt: string }[], now: number): string {
+  const count = merged.filter(({ mergedAt }) => now - Date.parse(mergedAt) < 86_400_000).length
+
+  return count > 0 ? `اتدمج في آخر ٢٤ ساعة: ${digits(count)}` : ''
+}
+
 /** The emulator's last run, as GitHub reports it. */
 export function runLine({ status, conclusion, createdAt }: Run, now: number): string {
   const since = ago(Date.parse(createdAt), now)

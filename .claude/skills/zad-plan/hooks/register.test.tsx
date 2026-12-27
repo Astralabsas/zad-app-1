@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { ago, pullLine, runLine, stateKey } from './plan'
+import { ago, mergedLine, pullLine, runLine, stateKey } from './plan'
 
 const PANE = {
   plugin: 'zad-plan',
@@ -80,6 +80,9 @@ test('a row says what GitHub says, without anyone writing it', () => {
   expect(open(check('COMPLETED', 'FAILURE'), check('IN_PROGRESS', ''))).toBe('الفحوص: ١ وقع')
   expect(open(preview)).toBe('مستني الفحوص')
   expect(pullLine({ number: 7, state: 'MERGED', statusCheckRollup: [] })).toBe('اتدمج')
+  const merged = (hoursAgo: number) => ({ mergedAt: new Date(NOW - hoursAgo * 60 * MINUTE).toISOString() })
+  expect(mergedLine([merged(1), merged(23), merged(25)], NOW)).toBe('اتدمج في آخر ٢٤ ساعة: ٢')
+  expect(mergedLine([merged(25)], NOW)).toBe('')
   const createdAt = new Date(NOW - 5 * MINUTE).toISOString()
   expect(runLine({ status: 'queued', conclusion: '', createdAt }, NOW)).toBe('شغال، بدأ من ٥ دقيقة')
   expect(runLine({ status: 'completed', conclusion: 'failure', createdAt }, NOW)).toMatch(/وقفت/)
@@ -106,7 +109,9 @@ test('the pane says what is done now, what is next, and what waits', async ($, o
       stdout: e.argv[0] === 'cat'
         ? STEPS
         : e.argv.includes('pr')
-        ? JSON.stringify([{ number: 7, state: 'MERGED', statusCheckRollup: [] }])
+        ? JSON.stringify([
+          { number: 7, state: 'MERGED', mergedAt: new Date(NOW - 60 * MINUTE).toISOString(), statusCheckRollup: [] },
+        ])
         : e.argv.includes('run')
           ? JSON.stringify([{ status: 'in_progress', conclusion: '', createdAt: new Date(NOW - 5 * MINUTE).toISOString() }])
           // The plan comes from the branch that saved it last, not from a folder.
@@ -133,6 +138,7 @@ test('the pane says what is done now, what is next, and what waits', async ($, o
   const merged = () => ui.find({ type: 'Text', text: /^اتدمج$/ })
   for (let i = 0; i < 50 && !(await merged()); i++) await new Promise(done => setTimeout(done, 5))
   expect(await merged()).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /اتدمج في آخر ٢٤ ساعة: ١/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /شغال، بدأ من ٥ دقيقة/ })).toBeTruthy()
   expect(await ui.find({ type: 'Markdown', text: /موافقة/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /مهام الليل على أجزاء/ })).toBeTruthy()
@@ -141,6 +147,8 @@ test('the pane says what is done now, what is next, and what waits', async ($, o
   expect(await ui.find({ type: 'Text', text: /1 من 3/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /دلوقتي: الإرسال/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /شغل خلص كله/ })).toBeFalsy()
+  // Today's work has its own bar: none of its two rows is finished.
+  expect(await ui.find({ type: 'Text', text: /^0 من 2$/ })).toBeTruthy()
   // One bar for the whole plan, and it moves when a row is finished.
   expect(await ui.find({ type: 'Text', text: /خلص 2 من 4، وعند العملاء 1/ })).toBeTruthy()
   // Ready on a branch counts as finished work; what customers have is said apart.

@@ -5,8 +5,7 @@ Read this first if you were handed one slice of the plan. It replaces re-explori
 
 ## How a slice runs
 
-1. One slice, one branch, one worktree, one owner. Branch from `origin/release/one-product`, unless the slice is an
-   app release or a fix that customers need today: those branch from `origin/main`.
+1. One slice, one branch, one worktree, one owner. Branch from `origin/main`.
 2. Before you start, read the «Where this stands» section of the slice's PR. That is where the last worker stopped.
 3. Push after every commit. Work that is not pushed is lost when the codespace dies.
 4. **Stop at 40 tool calls, or earlier if your context is filling up.** Push, update «Where this stands», and report.
@@ -49,5 +48,9 @@ Read this first if you were handed one slice of the plan. It replaces re-explori
 - A reminder's page is guessed from its title in `notification_source.dart`. A new title in `agentTaskNotice`
   (`zad-brain/shared.ts`) needs a line there and in its test, or tapping it opens nothing.
 - A failure on the release branch may come from the branch itself. Merge its latest commit before you debug.
+- Every fixed rule that reads a customer's words needs everyday sentences that must not trigger it, in
+  `supabase/functions/zad-brain/everyday_test.ts`.
+- The plan file has one owner, the main session, on one docs branch, updated right after each merge. The pane shows the
+  newest saved version from any branch, so a copy edited on a slice's branch hides the other rows' progress.
 
 This repo is public: no keys, no customer data, and no security incident details in code, commits, PRs or these notes.
