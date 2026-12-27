@@ -72,7 +72,7 @@ def arch(w, h, y, m, name, x0=DX):
 
 
 for i, (w, h, k) in enumerate(((1.95, 5.5, 0.32), (1.55, 5.0, 0.62), (1.15, 4.5, 1.25))):   # stepped light, deeper and warmer outwards
-    arch(w, h, WALL - 0.16 - 0.02 * i, glow(f"door{i}", ("#D9480F", "#F0700F", "#FFA02E")[i], ("#B8330A", "#E85D0C", "#FF8A1E")[i], k, 0, h), "door")
+    arch(w, h, WALL - 0.16 - 0.02 * i, glow(f"door{i}", ("#C9780F", "#E8960F", "#FFB52E")[i], ("#9C5408", "#D97F0A", "#FFA31E")[i], k, 0, h), "door")
 tube("frame", [(DX - 2.05, WALL - 0.2, 0), (DX - 2.05, WALL - 0.2, 2.0)] + [(DX - 2.05 * math.cos(math.pi * i / 12), WALL - 0.2, 3.5 + 2.05 * math.sin(math.pi * i / 12)) for i in range(13)] + [(DX + 2.05, WALL - 0.2, 2.0), (DX + 2.05, WALL - 0.2, 0)], [1] * 17, mat("brass", "#B9802B", 0.25, metal=1), 0.085)
 tri = glow("tri", "#FF9A2A", "#FF9A2A", 1.8, 0, 1)   # Najdi triangle openings
 for row, (z, n, s) in enumerate(((6.7, 23, 0.21), (7.35, 24, 0.21), (8.0, 23, 0.21))):
@@ -97,7 +97,7 @@ area("wash", (-7, 1.5, 0.4), (-6, WALL, 6), 420, "#19C98C", 3)
 area("wash2", (8, 1.5, 0.4), (7, WALL, 6), 420, "#0FA8A0", 3)
 # hanging lamp with a visible cone
 LX = Vector((-1.75, 2.2, 6.3))
-ell("bulb", LX, (0.17, 0.17, 0.17), glow("bulb", "#FFE3A8", "#FFE3A8", 60, 0, 1))
+ell("bulb", LX, (0.17, 0.17, 0.17), glow("bulb", "#FFC865", "#FFC865", 16, 0, 1))
 ell("core", LX + Vector((0, -0.19, 0)), (0.03, 0.03, 0.03), glow("core", "#FFF1D0", "#FFF1D0", 900, 0, 1), seg=16)
 tube("cord", [LX, LX + Vector((0, 0, 8))], (1, 1), mat("cord", "#050505"), 0.018)
 grid("hood", lambda u, v: LX + Vector(((0.10 + 0.32 * v) * math.cos(math.tau * u), (0.10 + 0.32 * v) * math.sin(math.tau * u), 0.34 - 0.34 * v)), 48, 6, mat("hood", "#0B0B0B", 0.3, coat=0.7), True)
@@ -108,7 +108,7 @@ em.inputs[0].default_value = (*lin("#FFC56B"), 1)
 g, x = N.new("ShaderNodeNewGeometry"), N.new("ShaderNodeSeparateXYZ"); mr = N.new("ShaderNodeMapRange"); mr.inputs[1].default_value, mr.inputs[2].default_value = 2.0, 6.3
 pw = N.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 2.4
 lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = 0.35; inv = N.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1
-m1, m2 = N.new("ShaderNodeMath"), N.new("ShaderNodeMath"); m1.operation = m2.operation = "MULTIPLY"; m2.inputs[1].default_value = 0.22
+m1, m2 = N.new("ShaderNodeMath"), N.new("ShaderNodeMath"); m1.operation = m2.operation = "MULTIPLY"; m2.inputs[1].default_value = 0.12
 for a, b in ((g.outputs["Position"], x.inputs[0]), (x.outputs[2], mr.inputs[0]), (mr.outputs[0], pw.inputs[0]), (lw.outputs["Facing"], inv.inputs[1]), (pw.outputs[0], m1.inputs[0]), (inv.outputs[0], m1.inputs[1]),
              (m1.outputs[0], m2.inputs[0]), (m2.outputs[0], em.inputs[1]), (tr.outputs[0], ad.inputs[0]), (em.outputs[0], ad.inputs[1]), (ad.outputs[0], o_.inputs[0])):
     L.new(a, b)
@@ -196,7 +196,7 @@ def act(f):
     p["browR"] = 0.9 * bump(f, LIFT + 21, 7) + 1.0 * t1 + 0.2 * v + 0.6 * t2
     p["angry"] = 0.12 * t1 - 0.10 * t2
     for c in (31, 58, LIFT + 25, TALK1 + L1 + 5, SNAP + 1, TALK2 + L2 // 2 + 2):   # 2 to close, 1 shut, 3 to open
-        p["blink"] = max(p.get("blink", 0), {-2: 0.35, -1: 0.8, 0: 1, 1: 0.7, 2: 0.4, 3: 0.12}.get(f - c, 0))
+        p["blink"] = max(p.get("blink", 0), {-2: 0.35, -1: 0.8, 0: 1, 1: 0.5, 2: 0.3, 3: 0.12}.get(f - c, 0))
     # mouth: opening follows the voice, vowels alternate slowly so it reads as speech
     w = 0.5 + 0.5 * math.sin(i * 0.33)
     p["ah"], p["oh"], p["ee"] = v * (0.35 + 0.65 * w), v * (1 - w) * 0.55, v * w * 0.35
@@ -276,7 +276,7 @@ for b in range(NB):
     o.rotation_mode = "QUATERNION"
     a = random.uniform(0, math.tau)
     rad = random.uniform(1.5, 3.6)
-    bills.append(dict(o=o, a=a, rad=rad, h=random.uniform(0.7, 5.2), sp=random.uniform(0.35, 0.75) * random.choice((1, 1, 1, -1)), ph=random.uniform(0, 9), ax=Vector([random.uniform(-1, 1) for _ in range(3)]).normalized(), om=random.uniform(1.0, 2.4), k=b))
+    bills.append(dict(o=o, H=H_, a=a, rad=rad, h=random.uniform(0.7, 5.2), sp=random.uniform(0.35, 0.75) * random.choice((1, 1, 1, -1)), ph=random.uniform(0, 9), ax=Vector([random.uniform(-1, 1) for _ in range(3)]).normalized(), om=random.uniform(1.0, 2.4), k=b))
 
 
 def bill_free(b, f):
@@ -296,7 +296,7 @@ def bill_free(b, f):
 
 rnd = random.Random(3)
 for b in bills:
-    b["go"], b["slot"], b["yaw"] = SNAP + 2 + 13 * b["k"] / NB, b["k"], rnd.uniform(-0.03, 0.03)
+    b["go"], b["slot"], b["yaw"] = SNAP + 2 + 13 * b["k"] / NB, b["k"], rnd.uniform(-0.02, 0.02)
     last = None
     for f in range(F0, F1 + 1):
         pos, q = bill_free(b, min(f, b["go"]))
@@ -311,8 +311,15 @@ for b in bills:
             s = 1 - 0.22 * e
         if last is not None and last.dot(q) < 0: q.negate()
         last = q.copy()
-        o = b["o"]; o.location, o.rotation_quaternion, o.scale = pos, q, (s, s, mix(1, 0.03, max(0, t)))
+        o = b["o"]; o.location, o.rotation_quaternion, o.scale = pos, q, (s, s * mix(1, 0.66 / b["H"], smooth(max(0, t))), mix(1, 0.03, max(0, t)))
         for path in ("location", "rotation_quaternion", "scale"): o.keyframe_insert(path, frame=f)
+
+# the paper inside the pile: it grows as sheets arrive, so the finished stack reads as one crisp block
+core = mesh("ream", [(x, y, h) for h in (0, 1) for x, y in ((-0.136, -0.25), (0.136, -0.25), (0.136, 0.25), (-0.136, 0.25))], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat("ream", "#FFF3DC", 0.7), False)
+for f in range(F0, F1 + 1):
+    n_ = sum(f >= b["go"] + STACK - SNAP - 15 for b in bills)
+    core.location, core.rotation_euler, core.scale = palm_world(min(max(f, SNAP + 8), F1)), (0, perf[f]["sway"], 0.55), (1, 1, max(0.0001, 0.0095 * (n_ - 1))) if n_ > 1 else (0, 0, 0)
+    for path in ("location", "rotation_euler", "scale"): core.keyframe_insert(path, frame=f)
 
 # gold flecks kicked up by the landing, plus slow motes for depth
 gm = glow("fleck", "#FFC14D", "#FFC14D", 7, 0, 1)
@@ -370,7 +377,7 @@ def shot(f):
         foc = (Vector((0, -0.85, 2.2)) - loc).length
     elif f >= CUT_D:   # hero close-up from below, still drifting in
         t = (f - CUT_D) / (END - CUT_D)
-        loc, aim, lens, stop = Vector((mix(1.0, 0.75, t), mix(-5.7, -5.2, t), 1.0 + ring_(f, CUT_D, 0.05, 30, 9))), Vector((0.42, 0, 2.02)), 38, 1.8
+        loc, aim, lens, stop = Vector((mix(1.05, 0.85, t), mix(-6.3, -5.8, t), 1.0 + ring_(f, CUT_D, 0.05, 30, 9))), Vector((0.66, 0, 1.95)), 38, 1.8
         foc = (Vector((0.2, -0.85, 2.0)) - loc).length
     else:
         t = (f - CUT_C) / (CUT_D - CUT_C)

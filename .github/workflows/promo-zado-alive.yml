@@ -67,3 +67,16 @@ jobs:
           grep -E "TIMELINE|ALIVE_DONE| Time:" log.txt | tail -30
       - uses: actions/upload-artifact@v4
         with: { name: "f-${{ matrix.id }}", path: "${{ runner.temp }}/f/*.png", retention-days: 14 }
+  assemble:
+    needs: [plan, render]
+    if: needs.plan.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: promo-shorts/zado-3d }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy >/dev/null
+      - uses: actions/download-artifact@v4
+        with: { pattern: f-*, path: frames, merge-multiple: true }
+      - run: bash promo-shorts/zado-3d/alive/assemble.sh frames zado-alive.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: video, path: zado-alive.mp4, retention-days: 90 }

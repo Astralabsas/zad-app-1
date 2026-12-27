@@ -196,11 +196,9 @@ class Zado:
                                      ("spark", (-0.30, -0.86, 0.42), (0.26, 0.16, 0.2), M["spark"]), ("spark2", (0.32, -0.92, -0.28), (0.11, 0.1, 0.09), M["spark"])):
                 part = ell(nm, loc, sca, mm); part.parent = e
                 if nm in ("iris", "pupil"): self.irises.append((part, Vector(loc)))
-            line = []   # what a closed eye looks like: one soft lash curve
-            for i in range(9):
-                x = -0.94 + 0.235 * i; zz = -0.02 - 0.34 * (1 - x * x)
-                line.append((x, -1.16 * math.sqrt(max(0.02, 1 - x * x * 0.9 - zz * zz)), zz))
-            sh = tube("shut", line, [0.45, 0.8] + [1] * 5 + [0.8, 0.45], M["ink"], 0.095); sh.parent = e; self.shut.append(sh)
+            # what a closed eye looks like: one soft lash curve lying on the skin, as on the character sheet
+            ln = tube("shut", [P(s * 0.42 + 0.15 * q, 2.185 - 0.055 * (1 - q * q), 0.010) for q in (-1, -0.6, -0.2, 0.2, 0.6, 1)], (0.5, 0.95, 1.1, 1.1, 0.95, 0.5), M["ink"], 0.021)
+            sp = pivot(f"shut{s}", P(s * 0.42, 2.17), self.head); attach(ln, sp); self.shut.append(sp)
             for up, store in ((1, self.lids), (-1, self.lows)):
                 # front hemisphere: closed at rotation 0, hidden inside the head at 180 degrees
                 lid = grid("lid", lambda u, v, up=up: Vector((math.cos(math.pi * u), -math.sin(math.pi * u) * math.sin(math.pi * v),
@@ -422,12 +420,12 @@ class Zado:
         self.shades.rotation_euler = (-0.68 * d, g("skew", 0), 0); k(self.shades, "rotation_euler")
         gx, gz = g("gx", 0), g("gz", 0)
         for i, s in enumerate((-1, 1)):
-            self.eyes[i].location = P(s * 0.42 + 0.03 * gx, 2.2 + 0.02 * gz, -0.012) - REST["head"]; k(self.eyes[i], "location")
+            self.eyes[i].location = P(s * 0.42 + 0.03 * gx, 2.2 + 0.02 * gz, -0.012 - 0.05 * max(g("blink", 0), g("wink", 0) if s > 0 else 0)) - REST["head"]; k(self.eyes[i], "location")
             for part, at in self.irises[2 * i:2 * i + 2]:
                 part.location = at + Vector((0.24 * gx, 0.05 * abs(gx), 0.16 * gz)); k(part, "location")
             b = max(g("blink", 0), g("wink", 0) if s > 0 else 0)
             self.eyes[i].scale = (0.135 * (1 + 0.05 * b), 0.085 * (1 - 0.62 * b), 0.185 * (1 - 0.28 * b)); k(self.eyes[i], "scale")
-            self.shut[i].scale = (1, 1, 1) if b > 0.75 else (0, 0, 0); k(self.shut[i], "scale")
+            self.shut[i].scale = (1, 1, 1) if b > 0.65 else (0, 0, 0); k(self.shut[i], "scale")
             # lids rest behind the eye (inside the head) and swing over the front to close
             self.lids[i].rotation_euler = (-math.pi * (1 - max(b, g("lid", 0.1))), 0, 0); k(self.lids[i], "rotation_euler")
             self.lows[i].rotation_euler = (math.pi * (1 - g("low", 0.0)), 0, 0); k(self.lows[i], "rotation_euler")
