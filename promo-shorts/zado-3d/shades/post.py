@@ -15,7 +15,7 @@ def edges(nrm, paint, k):   # creases from normals, outlines from paint
     e = 0
     for ax in (0, 1):
         d = np.abs(np.roll(nrm, -1, ax) - np.roll(nrm, 1, ax)).sum(-1); q = np.abs(np.roll(paint, -1, ax) - np.roll(paint, 1, ax)).max(-1)
-        e = np.maximum(e, np.maximum(sst(d, .32, .62), sst(q, .35, .7)))
+        e = np.maximum(e, np.maximum(sst(d, .32, .62), sst(q, .68, .95)))
     n = max(1, int(round(k))); y, x = np.ogrid[-n:n + 1, -n:n + 1]
     return nd.grey_dilation(e, footprint=x * x + y * y <= n * n + .5)
 

@@ -75,7 +75,7 @@ def blank(name):
 
 def ink(name, paint, stripe=None, light=1):   # white clay for the light pass; the colour lives in the paint pass
     m = blank(name); n = N(m); o, d = n.new("OutputMaterial"), n.new("BsdfDiffuse"); d.inputs[0].default_value = (.8, .8, .8, 1); n.link(d.outputs[0], o.inputs[0])
-    n.paint(n.mixc(n.stripes(*stripe), paint, PAPER) if stripe else paint)
+    n.paint(n.mixc(n.stripes(*stripe), paint, (.6, .6, .6)) if stripe else paint)
     return m
 
 
@@ -111,7 +111,7 @@ def restyle(z):
     if INK:
         for m in bpy.data.materials:
             n = m.name.split(".")[0]
-            swap[m] = ink("i_" + m.name, {"mint": MINT, "skin": MINT, "leaf": MINT, "shirt": PAPER, "spark": PAPER, "teeth": PAPER, "tongue": MINT, "gold": PAPER}.get(n, BLACK), (40, .11) if n == "suit" else None)
+            swap[m] = ink("i_" + m.name, {"mint": MINT, "skin": MINT, "leaf": MINT, "shirt": PAPER, "spark": PAPER, "teeth": PAPER, "tongue": MINT, "gold": PAPER}.get(n, BLACK), (40, .055) if n == "suit" else None)
     elif CYB:
         for m in bpy.data.materials:
             n = m.name.split(".")[0]
@@ -128,7 +128,7 @@ def restyle(z):
         if WORLD == "gold": n.link(st, n.b.inputs["Metallic"])
     for o in bpy.data.objects:
         for s in o.material_slots:
-            if s.material in swap: s.material = swap[s.material]
+            if s.material in swap and not s.material.name.startswith("led"): s.material = swap[s.material]
     if INK or CYB:   # lenses: opaque, with the two diagonal glints every world shares
         m = blank("lens2"); n = N(m); o, e = n.new("OutputMaterial"), n.new("Emission" if CYB else "BsdfDiffuse"); n.link(e.outputs[0], o.inputs[0])
         x = n.new("SeparateXYZ"); n.link(n.new("TexCoord").outputs["Object"], x.inputs[0]); u = n.math("ADD", x.outputs[0], n.math("MULTIPLY", x.outputs[2], -.45))
@@ -140,6 +140,7 @@ def restyle(z):
 
 
 # ---------------------------------------------------------------- things
+TX = bpy.data.collections.new("txt")   # letters get their own light
 def words(txt, size, at, m, ext=.10, tall=1.35, par=None, bevel=.012, yrot=0):
     """Arabic word as one curve per letter, standing up and facing -Y, centred on x."""
     g = GL[txt]; out = []
@@ -153,7 +154,7 @@ def words(txt, size, at, m, ext=.10, tall=1.35, par=None, bevel=.012, yrot=0):
         o.scale = (size,) * 3; o.rotation_euler = (math.pi / 2, 0, yrot); off = (cx - g["w"] / 2) * size
         o.location = V(at) + V((off * math.cos(yrot), off * math.sin(yrot), 0)); o["home"], o["k"], o["cl"] = tuple(o.location), k, gl["cl"]
         if par: o.parent = par
-        out.append(o)
+        out.append(o); TX.objects.link(o)
     return out
 
 
@@ -263,7 +264,7 @@ def set_vault():
     for r, w in ((1.75, .012), (1.9, .03), (2.7, .012), (3.5, .02)): tube("ring", [(r * math.cos(math.tau * i / 24), r * math.sin(math.tau * i / 24), .005) for i in range(24)], [1] * 24, gd, w, True, 2)
     for i in range(48):
         q = box((0, 0, 0), (.012, .14 if i % 4 else .3, .006), gd); an = math.tau * i / 48; q.location, q.rotation_euler = (2.3 * math.sin(an), -2.3 * math.cos(an), .004), (0, 0, an)
-    cone((.3, .6, 8.5), 2.2, 8.4, .30, "#BBD4FF"); spot((-.6, -2.4, 8.5), (0, 0, 1.6), 3000, "#F4F1FF", 38, .3, .6)
+    cone((.3, .6, 8.5), 2.2, 8.4, .15, "#BBD4FF"); spot((-.6, -2.4, 8.5), (0, 0, 1.6), 3000, "#F4F1FF", 38, .3, .6)
     area((-3.6, 2.2, 3.4), (0, 0, 2), 700, "#5B8CFF", 1.4, only=only); area((3.4, 2.0, 3.4), (0, 0, 2), 800, "#FFB057", 1.4, only=only); area((-2.6, -5.5, 2.6), (0, 0, 1.7), 170, "#FFE9CF", 2.2, only=only)
     area((-6, 0, 5), (-4, 4.4, 3), 500, "#4E7DFF", 3); area((6, 0, 3), (5, 4.4, 2), 300, "#FF9B45", 2)
     return dict(world=("#05070D", .4))
@@ -275,7 +276,7 @@ def coin_stack(x, y, n, m1, m2, r=.20):
 def set_gold():
     global wheel
     gd, gr, bk = mat("gold2", "#E8AF45", .22, metal=1), mat("felt2", "#0E4A33", .5), mat("bk2", "#0A0E0B", .3, coat=.6)
-    mesh("floor", [(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0)], [(0, 1, 2, 3)], mat("felt", "#0B5A38", .85, sheen=.4))
+    mesh("floor", [(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0)], [(0, 1, 2, 3)], mat("felt", "#052B1A", .7, sheen=.15))
     tube("ring", [(2.2 * math.cos(math.tau * i / 24), 2.2 * math.sin(math.tau * i / 24), .005) for i in range(24)], [1] * 24, gd, .014, True, 2)
     wheel = pivot("wheel", (0, 1.9, 2.35)); pw = lambda o: attach(o, wheel)   # a month, day by day
     pw(disc(2.62, .12, bk, (0, 1.95, 2.35), 2.08)); pw(disc(2.08, .10, gr, (0, 1.98, 2.35))); pw(disc(2.68, .16, gd, (0, 1.95, 2.35), 2.60)); pw(disc(2.10, .16, gd, (0, 1.93, 2.35), 2.05)); pw(disc(1.42, .14, gd, (0, 1.93, 2.35), 1.38))
@@ -327,6 +328,9 @@ S = SHOTS[SHOT]
 cfg = {"noir": set_noir, "vault": set_vault, "gold": set_gold, "cyber": set_cyber, "ink": set_ink}[WORLD]() if S.get("set", 1) else dict(world=("#000000", 0))
 sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True
 bg = sc.world.node_tree.nodes["Background"]; bg.inputs[0].default_value, bg.inputs[1].default_value = (*lin(cfg["world"][0]), 1), cfg["world"][1]
+
+
+if WORLD in ("noir", "vault", "gold"): area((-1.5, -9, 5.5), (0, 0, 2), 900, {"noir": "#FFF4EA", "vault": "#E9F1FF", "gold": "#FFE9BE"}[WORLD], 4.5, only=TX)
 
 
 def text_mat(kind=None):   # letters wear the world's cloth too
