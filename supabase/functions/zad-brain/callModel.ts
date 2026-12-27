@@ -523,7 +523,7 @@ async function callModelRaw(opts: {
 
   // Emergency paid Google LLM lane: STRICTLY after free Gemini pool + Groq pool are exhausted
   // (or health strict-paid-only). Always gated by budgetGuard (the message's share of the monthly
-  // chat cap + $9.00 global cap, strictly fail-closed).
+  // chat cap + $38.50 global cap, strictly fail-closed).
   if (EMERGENCY_PAID_KEYS.length > 0 && paidPoolBlockedReason === null) {
     if (!emergencyBudgetReserved) {
       const emergencyDecision = await guardEmergencyLlmCall({
