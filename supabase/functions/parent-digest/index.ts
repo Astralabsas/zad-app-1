@@ -13,6 +13,7 @@ import { claimSend, markPartsReady } from "../_shared/jobSends.ts";
 import { accountsOfPart, type RunPart } from "../zad-brain/dailyBrain.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { secretMatches } from "../_shared/cronSecret.ts";
+import { wordFor } from "../_shared/notifyWording.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -49,7 +50,7 @@ const CORS = {
 // يوقّع الدالة كلها.
 const REALTIME_PUSH_SECRET = Deno.env.get("ZAD_REALTIME_PUSH_SECRET") ?? "";
 
-async function pushToTelegram(userId: string, title: string, body: string) {
+async function pushToTelegram(userId: string, title: string, body: string, typed: readonly string[]) {
   if (!REALTIME_PUSH_SECRET) {
     console.warn("[parent-digest] ZAD_REALTIME_PUSH_SECRET not set — insight written, telegram skipped");
     return;
@@ -61,7 +62,7 @@ async function pushToTelegram(userId: string, title: string, body: string) {
         "Content-Type": "application/json",
         "X-Realtime-Push-Secret": REALTIME_PUSH_SECRET,
       },
-      body: JSON.stringify({ user_id: userId, title, body }),
+      body: JSON.stringify({ user_id: userId, title, body, typed }),
     });
     if (!res.ok) {
       console.error(`[parent-digest] telegram push failed: HTTP ${res.status}`);
@@ -179,11 +180,14 @@ Deno.serve(async (req) => {
           // `zad_parent_digests` و`zad_insights` مافيهمش ولا تقرير أب واحد رغم إن
           // الكرون الأسبوعي شغّال. upsert على dedupe_key عشان إعادة تشغيل الكرون
           // لنفس الأسبوع ماتكررش نفس التقرير.
+          const rawTitle = `📊 تقرير ${child.alias} الأسبوعي`;
+          const typed = [child.alias, ...(topCat ? [topCat] : [])];
+          const said = await wordFor(sb, parent.user_id, rawTitle, summary, typed);
           const { error: insightError } = await sb.from("zad_insights").upsert({
             user_id: parent.user_id,
             kind: "insight",
-            title: `📊 تقرير ${child.alias} الأسبوعي`,
-            body: summary,
+            title: said.title,
+            body: said.message,
             surface: "bell",
             dedupe_key: `parent_digest:${child.user_id}:${ws}`,
           }, { onConflict: "user_id,dedupe_key" });
@@ -192,7 +196,7 @@ Deno.serve(async (req) => {
           }
 
           if (!await claimSend(sb, "parent_digest", parent.user_id, child.user_id, ws)) continue;
-          await pushToTelegram(parent.user_id, `📊 تقرير ${child.alias} الأسبوعي`, summary);
+          await pushToTelegram(parent.user_id, rawTitle, summary, typed);
         }
       }
     }

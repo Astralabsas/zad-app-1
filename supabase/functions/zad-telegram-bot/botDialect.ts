@@ -5,7 +5,11 @@
 // مصري. هنا ترجمة **مطابقة كاملة** للرسايل دي بس (مش استبدال كلمات جوه أي نص): رد العقل أو نص
 // فيه اسم صنف بيعدّي زي ما هو، فمفيش خطر إن كلمة من كلام العميل تتغير.
 
-import { type DialectCode, resolveDialect } from "../_shared/dialect.ts";
+import { arabicCurrencyWord, daysText, localizeArabicCurrencies } from "../_shared/arabicText.ts";
+import { type DialectCode, normalizeLockedLanguage, resolveDialect } from "../_shared/dialect.ts";
+import { inDialect } from "../_shared/gulfWording.ts";
+import { wordNotice } from "../_shared/notifyWording.ts";
+import { isolate, sanitizeName } from "./context.ts";
 import { detectTextLanguage } from "./turnPayload.ts";
 
 export type BotDialect = "EG" | "GULF" | "LEVANT" | "MAGHREB" | "EN" | "TR";
@@ -29,16 +33,26 @@ export function botDialectFor(code: DialectCode): BotDialect {
  * لو مفيش أي حاجة تانية تقول لهجته.
  */
 export function chatBotDialect(input: {
+  uiLanguage?: unknown;
   preferred?: unknown;
   text?: string | null;
   country?: unknown;
   currency?: unknown;
   uiEnglish?: boolean;
 }): BotDialect {
-  const knowsOtherwise = [input.preferred, input.text, input.country, input.currency]
+  const textLang = input.text ? detectTextLanguage(input.text) : null;
+  const uiLang = normalizeLockedLanguage(input.uiLanguage);
+  const lockedLanguage = textLang ?? uiLang;
+  const knowsOtherwise = [lockedLanguage, input.preferred, input.text, input.country, input.currency]
     .some((v) => String(v ?? "").trim() !== "");
   if (!knowsOtherwise && input.uiEnglish) return "EN";
-  return botDialectFor(resolveDialect(input));
+  return botDialectFor(resolveDialect({
+    lockedLanguage,
+    preferred: input.preferred,
+    text: input.text,
+    country: input.country,
+    currency: input.currency,
+  }));
 }
 
 /** The customer's newest saved words that say a language; «[…]» rows are buttons and photos, not words. Pure. */
@@ -55,7 +69,7 @@ const PHRASES: Array<[string, string, string, string, string, string]> = [
   ["أهلاً! لو عندك كود ربط من تطبيق زاد ابعته كده: /start الكود", "هلا! إذا عندك كود ربط من تطبيق زاد أرسله كذا: /start الكود", "أهلين! إذا عندك كود ربط من تطبيق زاد ابعته هيك: /start الكود", "مرحبا! إلا عندك كود الربط من تطبيق زاد صيفطو هكا: /start الكود", "Hi! If you have a link code from the Zad app, send it like this: /start CODE", "Merhaba! Zad uygulamasından bir bağlantı kodunuz varsa şöyle gönderin: /start KOD"],
   ["الكود ده غلط أو منتهي — افتح تطبيق زاد واعمل كود ربط جديد.", "الكود هذا غلط أو منتهي — افتح تطبيق زاد وسوّ كود ربط جديد.", "هالكود غلط أو منتهي — افتح تطبيق زاد واعمل كود ربط جديد.", "هاد الكود غالط ولا سالا — حل تطبيق زاد ودير كود ربط جديد.", "That code is wrong or expired — open the Zad app and create a new link code.", "Bu kod hatalı veya süresi dolmuş — Zad uygulamasını açıp yeni bir bağlantı kodu oluşturun."],
   ["فشل الربط — الحساب ده ممكن يكون مربوط بيوزر تاني بالفعل.", "ما زبط الربط — يمكن الحساب هذا مربوط بمستخدم ثاني.", "ما زبط الربط — يمكن هالحساب مربوط بمستخدم تاني.", "الربط ما دازش — يمكن هاد الحساب مربوط بشي واحد آخر.", "Linking failed — this account may already be linked to another user.", "Bağlantı başarısız — bu hesap zaten başka bir kullanıcıya bağlı olabilir."],
-  ["تم الربط بنجاح. اختار من تحت:", "تم الربط. اختر من تحت:", "تم الربط. اختار من تحت:", "تربط. ختار من تحت:", "Linked. Pick from below:", "Bağlandı. Aşağıdan seçin:"],
+  ["تم الربط. اختار من تحت:", "تم الربط. اختر من تحت:", "تم الربط. اختار من تحت:", "تربط. ختار من تحت:", "Linked. Pick from below:", "Bağlandı. Aşağıdan seçin:"],
   ["اختار من تحت، أو اسألني أي حاجة بالكلام العادي:", "اختر من تحت، أو اسألني أي شي بكلامك العادي:", "اختار من تحت، أو اسألني أي شي بالحكي العادي:", "ختار من تحت، ولا سولني على أي حاجة بالهضرة العادية:", "Pick from below, or just ask me anything:", "Aşağıdan seçin veya bana istediğiniz şeyi sorun:"],
   ["الحساب ده مش مربوط — افتح تطبيق زاد واعمل كود ربط.", "الحساب هذا مو مربوط — افتح تطبيق زاد وسوّ كود ربط.", "هالحساب مش مربوط — افتح تطبيق زاد واعمل كود ربط.", "هاد الحساب ماشي مربوط — حل تطبيق زاد ودير كود ربط.", "This account isn't linked — open the Zad app and create a link code.", "Bu hesap bağlı değil — Zad uygulamasını açıp bir bağlantı kodu oluşturun."],
   ["تمام، ملغيته", "تمام، ألغيته", "تمام، لغيتها", "واخا، لغيتها", "OK, cancelled", "Tamam, iptal edildi"],
@@ -139,7 +153,8 @@ const TAIL_REMINDER: [string, string, string, string, string, string] = [
 const INDEX: Record<BotDialect, number> = { EG: 0, GULF: 1, LEVANT: 2, MAGHREB: 3, EN: 4, TR: 5 };
 
 export function localizeBotText(text: string, dialect: BotDialect): string {
-  if (dialect === "EG") return text;
+  const arabic = dialect !== "EN" && dialect !== "TR";
+  if (dialect === "EG") return localizeArabicCurrencies(text);
   const i = INDEX[dialect];
   const exact = PHRASES.find((p) => p[0] === text);
   if (exact) return exact[i];
@@ -150,5 +165,75 @@ export function localizeBotText(text: string, dialect: BotDialect): string {
   if (out.endsWith(TAIL_REMINDER[0])) out = out.slice(0, -TAIL_REMINDER[0].length) + TAIL_REMINDER[i];
   if (dialect === "EN") out = out.replace(" — المواعيد: ", " — times: ");
   else if (dialect === "TR") out = out.replace(" — المواعيد: ", " — saatler: ");
-  return out;
+  return arabic ? localizeArabicCurrencies(out) : out;
+}
+
+const TXN_LINE_RE = /^(?:مصروف|دخل|تحويل|سحب كاش[^:]*):\s+(.+?)\s+—\s+/gm;
+
+/** Extracts user-authored transaction titles from SQL realtime_push lines so dialect wording never mutates them. */
+function protectedRealtimeTitles(text: string): string[] {
+  const titles: string[] = [];
+  for (const m of text.matchAll(TXN_LINE_RE)) {
+    const title = m[1]?.trim();
+    if (title) titles.push(title);
+  }
+  return titles;
+}
+
+/**
+ * Formats realtime_push text for the recipient's dialect and Arabic currency words.
+ * - With explicit `typed` (TS senders): routes through `wordNotice` (which also localizes Arabic ISO currency codes).
+ * - Without `typed` (SQL triggers): turns ISO currency codes into Arabic words for Arabic accounts, and rewords
+ *   Gulf/Saudi wording only on transaction lines (protecting user titles). Every other untyped payload keeps its wording
+ *   verbatim so a person's own message is never rewritten.
+ */
+export function localizeRealtimePush(text: string, dialect: DialectCode, typed?: readonly string[]): string {
+  if (typed) return wordNotice(text, dialect, typed);
+  if (dialect === "EN" || dialect === "TR") return text;
+  const localized = localizeArabicCurrencies(text);
+  const titles = protectedRealtimeTitles(localized);
+  if ((dialect === "SA" || dialect === "GULF") && titles.length > 0) {
+    const kept = [...new Set(titles)].sort((a, b) => b.length - a.length);
+    const held = kept.reduce((s, t, i) => s.replaceAll(t, `\uE000${i}\uE001`), localized);
+    const worded = inDialect(held, dialect).replace(/(?<![\p{L}\p{M}])للمرتب(?![\p{L}\p{M}])/gu, "للراتب");
+    return worded.replace(/\uE000(\d+)\uE001/g, (_, i) => kept[Number(i)]);
+  }
+  return localized;
+}
+
+/** Subscription / obligation renewal reminder in the account's dialect with Arabic currency words for Arabic accounts. */
+export function formatRenewalAlert(
+  kind: "subscription" | "obligation",
+  title: string,
+  amount: number,
+  currency: string | null,
+  daysLeft: number,
+  dialect: DialectCode,
+): string {
+  const name = isolate(sanitizeName(title));
+  const rounded = Math.round(amount * 100) / 100;
+  if (dialect === "EN") {
+    const cur = currency && currency !== "غير معروف" ? ` ${currency}` : "";
+    const when = daysLeft === 0 ? "today" : daysLeft === 1 ? "tomorrow" : `in ${daysLeft} days`;
+    const verb = kind === "subscription" ? "renews" : "is due";
+    return `${name} ${verb} ${when} (${rounded}${cur})`;
+  }
+  if (dialect === "TR") {
+    const cur = currency && currency !== "غير معروف" ? ` ${currency}` : "";
+    const when = daysLeft === 0 ? "bugün" : daysLeft === 1 ? "yarın" : `${daysLeft} gün içinde`;
+    const verb = kind === "subscription" ? "yenileniyor" : "ödenmeli";
+    return `${name} ${when} ${verb} (${rounded}${cur})`;
+  }
+  const curWord = arabicCurrencyWord(currency);
+  const amountText = isolate(`${rounded}${curWord ? ` ${curWord}` : ""}`);
+  const gulf = dialect === "SA" || dialect === "GULF";
+  const when = daysLeft === 0
+    ? (gulf ? "اليوم" : "النهارده")
+    : daysLeft === 1
+    ? "بكرة"
+    : `بعد ${daysText(daysLeft)}`;
+  const verb = kind === "subscription"
+    ? (gulf ? "يتجدد" : "بيتجدد")
+    : (gulf ? "موعده" : "ميعاده");
+  return `${name} ${verb} ${when} (${amountText})`;
 }

@@ -1,6 +1,8 @@
 // بوست قناة مجتمع زاد اليومي: أرخص الأسعار اللي بلّغ عنها العملاء (zad_cheapest_prices).
 // صافي عشان يتختبر — الداتابيز والإرسال في index.ts.
 
+import { arabicCurrencyWord } from "../_shared/arabicText.ts";
+
 export interface CheapestRow {
   item_name: string;
   min_price: number;
@@ -37,9 +39,10 @@ export function formatCommunityPricesPost(byMarket: Array<{ currency: string; la
   const sections = byMarket
     .filter((m) => m.rows.length >= MIN_ITEMS_PER_MARKET)
     .map((m) => {
+      const cur = arabicCurrencyWord(m.currency);
       const lines = m.rows.slice(0, MAX_ITEMS_PER_MARKET).map((r) => {
         const where = [clean(r.cheapest_store, 40), clean(r.cheapest_location, 40)].filter(Boolean).join("، ");
-        return `• ${clean(r.item_name, 40)} — ${money(r.min_price)} ${m.currency}${where ? ` (${where})` : ""} · ${r.reports} بلاغ`;
+        return `• ${clean(r.item_name, 40)} — ${money(r.min_price)}${cur ? ` ${cur}` : ""}${where ? ` (${where})` : ""} · ${r.reports} بلاغ`;
       });
       return [m.label, ...lines].join("\n");
     });

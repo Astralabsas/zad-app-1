@@ -9,6 +9,7 @@
 // الدوال هنا نقية عشان تتختبر من غير بوت ولا داتابيز.
 
 import type { InlineKeyboardButton } from "./telegram.ts";
+import { money } from "./context.ts";
 import { purchaseQuantity } from "../_shared/purchaseQuantity.ts";
 
 export const PURCHASE_LINES_MAX = 100;
@@ -135,7 +136,7 @@ export function receiptItemsText(
     const q = Number(item.quantity);
     const price = Number(item.price);
     rows.push(
-      `• ${name}${Number.isFinite(q) && q > 0 && q !== 1 ? ` × ${q}` : ""}${Number.isFinite(price) && price > 0 ? ` — ${Math.round(price * 100) / 100} ${currency}` : ""}`,
+      `• ${name}${Number.isFinite(q) && q > 0 && q !== 1 ? ` × ${q}` : ""}${Number.isFinite(price) && price > 0 ? ` — ${money(price, currency)}` : ""}`,
     );
     if (rows.length >= PURCHASE_LINES_MAX) break;
   }
@@ -144,7 +145,7 @@ export function receiptItemsText(
   let shown = rows.length;
   while (rows.slice(0, shown).join("\n").length > 2800) shown--;
   if (shown < rows.length) rows.splice(shown, rows.length, `… و${rows.length - shown} صنف كمان`);
-  return [...rows, ...(total ? [`الإجمالي: ${total} ${currency}`] : [])].join("\n");
+  return [...rows, ...(total ? [`الإجمالي: ${money(total, currency)}`] : [])].join("\n");
 }
 
 /** رد الدالة بعد ما اتسجل: إيه اللي حصل للمخزن والصيدلية. */

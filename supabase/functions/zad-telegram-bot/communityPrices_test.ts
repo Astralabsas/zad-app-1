@@ -9,10 +9,17 @@ Deno.test("a market with enough reports is posted with price, place and report c
     { currency: "EGP", label: "🇪🇬 مصر", rows: [row("طماطم", 12, 5, "كارفور"), row("بيض", 150.5, 3), row("لبن", 40, 2)] },
     { currency: "SAR", label: "🇸🇦 السعودية", rows: [row("خبز", 2, 1)] },
   ], 7)!;
-  assertStringIncludes(post, "طماطم — 12 EGP (كارفور، القاهرة) · 5 بلاغ");
-  assertStringIncludes(post, "150.5 EGP");
+  assertStringIncludes(post, "طماطم — 12 جنيه (كارفور، القاهرة) · 5 بلاغ");
+  assertStringIncludes(post, "150.5 جنيه");
+  assert(!post.includes("EGP"));
   assert(!post.includes("السعودية"), `a market under ${MIN_ITEMS_PER_MARKET} items is left out`);
   assertStringIncludes(post, "مش أسعار رسمية");
+
+  const sa = formatCommunityPricesPost([
+    { currency: "SAR", label: "السعودية", rows: [row("حليب", 8, 4), row("خبز", 2, 3), row("أرز", 35, 3)] },
+  ], 7)!;
+  assertStringIncludes(sa, "حليب — 8 ريال");
+  assert(!sa.includes("SAR"));
 });
 
 Deno.test("no market with enough reports means no post at all", () => {

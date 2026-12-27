@@ -4,9 +4,13 @@ import { digestButtons, digestCaption, digestCodesMessage, digestHeader, digestP
 Deno.test("a card says the item, store, price, saving and why — from the facts only", () => {
   const caption = digestCaption({ item: "زيت عافية", store: "كارفور", price: 30, price_before: 40, currency: "EGP", saving: 25, why: "need", until: "2026-11-10" });
   assertStringIncludes(caption, "زيت عافية — كارفور");
-  assertStringIncludes(caption, "30 EGP بدل 40 (−25٪)");
+  assertStringIncludes(caption, "30 جنيه بدل 40 (−25٪)");
   assertStringIncludes(caption, "قرّب يخلص");
   assertStringIncludes(caption, "لحد 2026-11-10");
+
+  const saCaption = digestCaption({ item: "حليب", store: "بندة", price: 18, currency: "SAR" });
+  assertStringIncludes(saCaption, "18 ريال");
+  assert(!saCaption.includes("SAR"));
 });
 
 Deno.test("the link is a button; a picture is only a YouTube thumbnail", () => {
@@ -26,6 +30,12 @@ Deno.test("codes are written letter for letter with their source; junk codes are
   assertEquals(msg.count, 1);
   assertStringIncludes(msg.text, "KEETA30 — خصم 30٪ على طلب 50 أو أكتر");
   assertEquals(msg.rows.length, 1);
+  const amountCode = digestCodesMessage([
+    { store: "نون", code: "NOON20", discount_amount: 20, currency: "SAR" },
+  ]);
+  assert(amountCode);
+  assertStringIncludes(amountCode.text, "NOON20 — خصم 20 ريال");
+  assert(!amountCode.text.includes("SAR"));
   assertEquals(digestCodesMessage([]), null);
 });
 

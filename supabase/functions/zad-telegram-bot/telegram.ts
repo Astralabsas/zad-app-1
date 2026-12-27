@@ -5,6 +5,7 @@
 
 // تسوية الجرعة اتنقلت لباب واحد (ZAD_PLAN ٣.٤): العقل بيكتب، والبوت بيعرض.
 import { adminChatId } from "../_shared/telegramChat.ts";
+import { arabicCurrencyWord } from "../_shared/arabicText.ts";
 import { type HabitTrial, habitTrialLabels, habitTrialStage, habitTrialText } from "../_shared/habitTrial.ts";
 import { DOSE_SNOOZE_MINUTES, type DoseAction } from "../_shared/doseDoor.ts";
 import { type Env, isButtonSafeUrl, isOwnerAmazonUrl, sanitizeCommerceText, stripUnapprovedShein } from "../_shared/commissionLinks.ts";
@@ -317,7 +318,7 @@ export type BindingStatus = "bound" | "moved" | "already_bound" | "invalid";
 
 export function bindingReply(status: BindingStatus | null): string {
   switch (status) {
-    case "bound": return "تم الربط بنجاح. اختار من تحت:";
+    case "bound": return "تم الربط. اختار من تحت:";
     case "moved": return "تم، الشات ده بقى على حسابك الجديد، والحساب القديم مابقاش مربوط بيه. اختار من تحت:";
     case "already_bound": return "الشات ده مربوط بالحساب ده بالفعل. اختار من تحت:";
     case "invalid": return "الكود ده غلط أو منتهي — افتح تطبيق زاد واعمل كود ربط جديد.";
@@ -1707,7 +1708,7 @@ export function digestCaption(card: DigestCard): string {
   const price = amount(card.price);
   const before = amount(card.price_before);
   const saving = amount(card.saving);
-  const currency = text(card.currency, 4);
+  const currency = arabicCurrencyWord(text(card.currency, 8));
   const why = card.why === "need" ? "من قايمتك أو قرّب يخلص عندك" : card.why === "want" ? "حاجة سألت عنها أو قلت إنك عايزها" : card.why === "season" ? "قبل الموسم، قبل ما الأسعار تعلى" : card.why === "favorite" ? "في محل بتشتري منه" : card.why === "fire" ? "عرض قوي على حاجة بتجيبوها" : card.why === "top" ? "من أقوى خصومات الموسم" : "";
   const until = typeof card.until === "string" && /^\d{4}-\d{2}-\d{2}$/.test(card.until) ? card.until : "";
   return [
@@ -1743,7 +1744,8 @@ export function digestCodesMessage(codes: DigestCode[]): { text: string; rows: I
     const store = text(c.store, 40);
     if (!/^[A-Z0-9][A-Z0-9_-]{2,23}$/.test(code) || !store) continue;
     const pct = amount(c.discount_percent);
-    const off = pct !== null ? `${pct}٪` : amount(c.discount_amount) !== null ? `${amount(c.discount_amount)}${text(c.currency, 4) ? ` ${text(c.currency, 4)}` : ""}` : "";
+    const codeCurrency = arabicCurrencyWord(text(c.currency, 8));
+    const off = pct !== null ? `${pct}٪` : amount(c.discount_amount) !== null ? `${amount(c.discount_amount)}${codeCurrency ? ` ${codeCurrency}` : ""}` : "";
     if (!off) continue;
     const min = amount(c.min_order);
     const until = typeof c.valid_until === "string" ? c.valid_until.slice(0, 10) : "";
