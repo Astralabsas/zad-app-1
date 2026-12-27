@@ -377,7 +377,7 @@ def shot(f):
         foc = (Vector((0, -0.85, 2.2)) - loc).length
     elif f >= CUT_D:   # hero close-up from below, still drifting in
         t = (f - CUT_D) / (END - CUT_D)
-        loc, aim, lens, stop = Vector((mix(1.05, 0.85, t), mix(-6.3, -5.8, t), 1.0 + ring_(f, CUT_D, 0.05, 30, 9))), Vector((0.66, 0, 1.95)), 38, 1.8
+        loc, aim, lens, stop = Vector((mix(1.05, 0.85, t), mix(-6.7, -6.2, t), 1.0 + ring_(f, CUT_D, 0.05, 30, 9))), Vector((0.48, 0, 1.95)), 38, 1.8
         foc = (Vector((0.2, -0.85, 2.0)) - loc).length
     else:
         t = (f - CUT_C) / (CUT_D - CUT_C)

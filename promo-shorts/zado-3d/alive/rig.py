@@ -420,7 +420,7 @@ class Zado:
         self.shades.rotation_euler = (-0.68 * d, g("skew", 0), 0); k(self.shades, "rotation_euler")
         gx, gz = g("gx", 0), g("gz", 0)
         for i, s in enumerate((-1, 1)):
-            self.eyes[i].location = P(s * 0.42 + 0.03 * gx, 2.2 + 0.02 * gz, -0.012 - 0.05 * max(g("blink", 0), g("wink", 0) if s > 0 else 0)) - REST["head"]; k(self.eyes[i], "location")
+            self.eyes[i].location = P(s * 0.42 + 0.03 * gx, 2.2 + 0.02 * gz, -0.012 - 0.09 * max(g("blink", 0), g("wink", 0) if s > 0 else 0)) - REST["head"]; k(self.eyes[i], "location")
             for part, at in self.irises[2 * i:2 * i + 2]:
                 part.location = at + Vector((0.24 * gx, 0.05 * abs(gx), 0.16 * gz)); k(part, "location")
             b = max(g("blink", 0), g("wink", 0) if s > 0 else 0)
