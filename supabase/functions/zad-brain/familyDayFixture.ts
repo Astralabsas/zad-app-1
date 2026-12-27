@@ -56,6 +56,10 @@ export interface House {
   refuses?: string;
   /** The caller's account is a minor's. */
   minor?: boolean;
+  /** Open or answered agent_ask rows. */
+  asks?: Row[];
+  /** Open home matter notes in zad_memory. */
+  memories?: Row[];
 }
 
 export function family(h: House) {
@@ -95,6 +99,8 @@ export function family(h: House) {
       ...paid.map(([title, amount], i) => ({ id: `p${i}`, user_id: DAD, title, amount, is_expense: true, currency: "EGP", created_at: "2026-12-01T10:00:00Z" })),
       ...(h.ride ? [{ id: "r1", user_id: DAD, title: "أوبر", amount: h.ride, is_expense: true, currency: "EGP", created_at: "2026-12-10T10:00:00Z" }] : []),
     ],
+    zad_agent_handoffs: h.asks ?? [],
+    zad_memory: h.memories ?? [],
   };
   const rpcs: Record<string, unknown> = {
     zad_budget_state: { available: hand === null ? null : hand - reserved, days_left: 6, currency: "EGP", committed: reserved, committed_items: fees },
@@ -115,7 +121,12 @@ export function family(h: House) {
       b.is = (c: string, v: unknown) => keep((r) => (r[c] ?? null) === v);
       b.not = (c: string, _op: string, v: unknown) => keep((r) => (r[c] ?? null) !== v);
       b.gte = (c: string, v: string) => keep((r) => String(r[c]) >= v);
+      b.gt = (c: string, v: string) => keep((r) => String(r[c] ?? "") > v);
       b.lte = (c: string, v: string) => keep((r) => String(r[c]) <= v);
+      b.like = (c: string, pat: string) => {
+        const re = new RegExp("^" + pat.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*") + "$");
+        return keep((r) => re.test(String(r[c] ?? "")));
+      };
       for (const m of ["insert", "update", "upsert", "delete"]) b[m] = () => (wrote.push(table), b);
       b.maybeSingle = () => (single = true, b);
       b.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: single ? rows[0] ?? null : rows, error: null }).then(ok);

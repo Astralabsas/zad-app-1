@@ -17,6 +17,7 @@ import {
   busySlots, dayLines, type DayNeeds, errandPart, headroom, type Home, loadDayNeeds, type Money, planErrand, planRides, type Ride, ridePart, saidBusy,
   saidLines,
 } from "./familyDayNeeds.ts";
+import { busyFromAskReply } from "./familyDayContext.ts";
 import { type Act, ownSteps, runOwnSteps } from "./familyDayMine.ts";
 import { isVirtual, withPeople } from "./familyDayPeople.ts";
 import { isMedical, minutes, readSaid, type Said, saidRows, unsaidNumbers } from "./familyDaySaid.ts";
@@ -262,18 +263,30 @@ const DOSE_MIN = 15;
  * 8.3: أوقات محمية من اللي متخزن أصلاً. المنادي: نومه وجرعاته هو. الأولاد: حصصهم، للـadmin بس (نفس صلاحية الجدول).
  * بالغ تاني: نومه بس، ولو هو وافق (share_rest_times)؛ جرعاته عمرها ما تتقرا. قراية فشلت = من غير أوقات، زي الأول.
  */
-async function protectedTimes(sb: SupabaseClient, userId: string, day: string, home: Home): Promise<Map<string, ProtectedLifeBlock[]>> {
+async function protectedTimes(
+  sb: SupabaseClient, userId: string, day: string, home: Home, timeZone: string, from: string, to: string,
+): Promise<Map<string, ProtectedLifeBlock[]>> {
   const others = home.members.filter((m) => m.userId !== userId && !isVirtual(m.userId));
   // M2.1: كل قراية لجدول حد تاني بتعدّي من بوابة العيلة (الأولاد لولي الأمر، البالغ بموافقته على أوقات الراحة).
   const scope = await loadFamilyScope(sb, userId, home.sender.familyId ?? null);
   const kids = others.filter((m) => isMinorMeshMember(m) && scope.can(m.userId, "schedule"));
   const adultIds = others.filter((m) => !isMinorMeshMember(m) && scope.can(m.userId, "schedule")).map((m) => m.userId);
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay() || 7; // ISO زي الجدول
-  const [mine, shared, meds, school] = await Promise.all([
+  const askSince = new Date(Date.now() - 48 * 3_600_000).toISOString();
+  const [mine, shared, meds, school, adultAppts, askReplies] = await Promise.all([
     sb.from("zad_users").select("sleep_bed,sleep_wake").eq("id", userId).maybeSingle(),
     sb.from("zad_users").select("id,sleep_bed,sleep_wake").in("id", adultIds),
     sb.from("zad_pharmacy_items").select("dose_times,for_person").eq("user_id", userId).limit(100),
     sb.from("family_school_timetable").select("member_id,starts_at,ends_at").eq("weekday", weekday).in("member_id", kids.map((m) => m.memberId)),
+    adultIds.length
+      ? sb.from("zad_appointments").select("user_id,starts_at").in("user_id", adultIds).eq("status", "upcoming")
+        .gte("starts_at", from).lte("starts_at", to).limit(60)
+      : { data: [], error: null },
+    others.length
+      ? sb.from("zad_agent_handoffs").select("to_user_id,status,payload,created_at").eq("handoff_kind", "agent_ask")
+        .eq("from_user_id", userId).in("to_user_id", others.map((m) => m.userId)).in("status", ["done", "declined"])
+        .gte("created_at", askSince).order("created_at", { ascending: false }).limit(20)
+      : { data: [], error: null },
   ]);
   const out = new Map<string, ProtectedLifeBlock[]>();
   const add = (id: string, blocks: ProtectedLifeBlock[]) => out.set(id, [...(out.get(id) ?? []), ...blocks]);
@@ -290,6 +303,38 @@ async function protectedTimes(sb: SupabaseClient, userId: string, day: string, h
   for (const r of (school.data ?? []) as Array<{ member_id: string; starts_at: string; ends_at: string }>) {
     const kid = kids.find((m) => m.memberId === r.member_id), a = minutes(r.starts_at), b = minutes(r.ends_at);
     if (kid && a !== null && b !== null) add(kid.userId, [{ startMin: a, endMin: b, reason: "study" }]);
+  }
+  if (!adultAppts.error) {
+    const hhmm = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    for (const r of (adultAppts.data ?? []) as Array<{ user_id: string; starts_at: string }>) {
+      const ms = Date.parse(String(r.starts_at));
+      if (!Number.isFinite(ms) || civilDateIn(timeZone, ms) !== day) continue;
+      const startMin = minutes(hhmm.format(ms));
+      if (startMin !== null) add(r.user_id, [{ startMin, endMin: Math.min(1440, startMin + 60), reason: "rest" }]);
+    }
+  }
+  if (!askReplies.error) {
+    type AskReply = {
+      to_user_id: string; status: string;
+      payload?: { answer?: unknown; question?: unknown } | null; created_at?: string;
+    };
+    const latest = ((askReplies.data ?? []) as AskReply[])
+      .toSorted((a, b) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")));
+    const seen = new Set<string>();
+    for (const r of latest) {
+      if (seen.has(r.to_user_id)) continue;
+      const askedMs = Date.parse(String(r.created_at ?? ""));
+      const askedDay = civilDateIn(timeZone, Number.isFinite(askedMs) ? askedMs : Date.now());
+      const blocks = busyFromAskReply(String(r.status ?? ""), String(r.payload?.answer ?? ""), {
+        question: r.payload?.question === undefined ? undefined : String(r.payload?.question ?? ""),
+        planDay: day,
+        askedDay,
+      });
+      if (blocks.length) {
+        seen.add(r.to_user_id);
+        add(r.to_user_id, blocks);
+      }
+    }
   }
   return out;
 }
@@ -388,7 +433,7 @@ async function buildDay(
       const ownerUserId = !t.subjectName || (m && isMinorMeshMember(m)) ? userId : m?.userId ?? `person:${plain(t.subjectName)}`;
       return { ...t, ownerUserId, participantUserIds: m ? [m.userId] : t.subjectName ? [] : [userId] };
     });
-    times = await protectedTimes(sb, userId, day, home).catch(() => new Map<string, ProtectedLifeBlock[]>());
+    times = await protectedTimes(sb, userId, day, home, timeZone, from, to).catch(() => new Map<string, ProtectedLifeBlock[]>());
     problem.members = problem.members.map((m) => {
       const protectedBlocks = times.get(m.userId) ?? [];
       return protectedBlocks.length ? { ...m, lifeProfile: { ...resolveMemberLifeProfile(m), energyWindow: { protectedBlocks } } } : m;
@@ -406,9 +451,9 @@ async function buildDay(
     ? minutes(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.now())) ?? 0
     : 0;
   const needs = await loadDayNeeds(sb, {
-    userId, familyId: family, day, today, home, currency: money.currency, rides: problem.resources.length > 0 || said.carWith !== null,
+    userId, familyId: family, day, today, timeZone, home, currency: money.currency, rides: problem.resources.length > 0 || said.carWith !== null,
     said: said.needs.map((n) => ({ ...n, forPerson: named(n.forPerson) })),
-  }).catch((): DayNeeds => ({ needs: [], more: 0, missing: ["أدوية البيت ومخزنه"], ride: null }));
+  }).catch((): DayNeeds => ({ needs: [], more: 0, missing: ["أدوية البيت ومخزنه"], ride: null, matters: [] }));
   needs.missing.push(...problem.tasks.filter((t) => t.priorityTier === "fixed_critical" && costs.get(t.id) == null).map((t) => `تكلفة «${t.title}»`));
   // The house driver's rules stay as they are; without one, who has the car decides who takes a child or an elder.
   const holder = said.carWith === null ? null : saidMember(said.carWith, userId, home);
@@ -422,7 +467,7 @@ async function buildDay(
   if (home) needs.missing.push(...unknown.map((name) => `مين «${name}» في أفراد البيت`));
   const rest = { family, home, times, needs, money, nowMin, today, timeZone, costs, car, said: fromWords };
   if (problem.tasks.length === 0) {
-    if (!needs.needs.length && !needs.missing.length) return familyDayText([], [], 0);
+    if (!needs.needs.length && !needs.missing.length && !needs.matters.length) return familyDayText([], [], 0);
     return { ...rest, problem, rides: [], given: [], assignments: [], collisions: [] };
   }
   // A child or an elder goes to the doctor with the house driver, so a trip at that hour is a clash.
