@@ -95,7 +95,7 @@ const CHAT_SHARE = { free: 0.75, first: 0.9, noOtherModel: 1 } as const;
 /**
  * Guards any paid `google_llm_emergency` call in zad-brain:
  *   - Auto-detects family care from turn history / invoked tools / explicit context.
- *   - Atomically enforces the message's share of the $4.00 bucket cap (CHAT_SHARE) AND the $9.00 global cap.
+ *   - Atomically enforces the message's share of the $4.00 bucket cap (CHAT_SHARE) AND the $38.50 global cap.
  *   - Fails closed when context or store is missing or throws.
  */
 export async function guardEmergencyLlmCall(opts: {

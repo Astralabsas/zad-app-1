@@ -25,10 +25,10 @@ import {
 } from "./budgetGuard.ts";
 import { type ChainStep, runVoiceChain } from "./voiceChain.ts";
 
-Deno.test("exact Google credit caps: $10.00 credit, $9.00 hard safety cap = $2.00 + $2.50 + $3.50 + $1.00", () => {
-  assertEquals(GOOGLE_TOTAL_CREDIT_USD, 10.0);
-  assertEquals(GOOGLE_HARD_SAFETY_CAP_USD, 9.0);
-  assertEquals(GOOGLE_SAFETY_RESERVE_USD, 1.0);
+Deno.test("exact monthly Google caps: $40.00 budget, $38.50 hard safety cap = $1.50 + $32.00 + $1.00 + $4.00", () => {
+  assertEquals(GOOGLE_TOTAL_CREDIT_USD, 40.0);
+  assertEquals(GOOGLE_HARD_SAFETY_CAP_USD, 38.5);
+  assertEquals(GOOGLE_SAFETY_RESERVE_USD, 1.5);
   assertEquals(GOOGLE_TOTAL_CREDIT_USD - GOOGLE_HARD_SAFETY_CAP_USD, GOOGLE_SAFETY_RESERVE_USD);
 
   assertEquals(GOOGLE_BUDGET_BUCKETS, [
@@ -38,10 +38,10 @@ Deno.test("exact Google credit caps: $10.00 credit, $9.00 hard safety cap = $2.0
     "google_llm_emergency",
   ]);
   assertEquals(GOOGLE_BUCKET_CAPS_USD.google_pharmacy_paid, 1.5);
-  assertEquals(GOOGLE_BUCKET_CAPS_USD.google_maps_paid, 2.5);
+  assertEquals(GOOGLE_BUCKET_CAPS_USD.google_maps_paid, 32.0);
   assertEquals(GOOGLE_BUCKET_CAPS_USD.google_tts_paid, 1.0);
   assertEquals(GOOGLE_BUCKET_CAPS_USD.google_llm_emergency, 4.0);
-  assertEquals(totalBucketCapsUsd(), 9.0);
+  assertEquals(totalBucketCapsUsd(), 38.5);
   assertEquals(totalBucketCapsUsd(), GOOGLE_HARD_SAFETY_CAP_USD);
 });
 
@@ -68,30 +68,30 @@ Deno.test("per-bucket cap exhaustion blocks exact boundary for every bucket", as
   }
 });
 
-Deno.test("global $9.00 hard cap blocks spend even when an individual bucket has room", async () => {
-  // Spend $8.90 across 3 buckets, leaving $0.10 globally while google_llm_emergency still has $4.00 bucket room.
+Deno.test("global $38.50 hard cap blocks spend even when an individual bucket has room", async () => {
+  // Spend $38.40 across the 4 buckets, leaving $0.10 globally.
   const store = memoryBudgetStore({
     google_pharmacy_paid: 1.5,
-    google_maps_paid: 2.5,
+    google_maps_paid: 32.0,
     google_tts_paid: 1.0,
     google_llm_emergency: 3.9,
   });
-  assertEquals(store.snapshot().totalSpentUsd, 8.9);
+  assertEquals(store.snapshot().totalSpentUsd, 38.4);
 
-  // $0.10 fits exactly to $9.00
+  // $0.10 fits exactly to $38.50
   const ok = await authorizeGoogleSpend(store, { bucket: "google_llm_emergency", costUsd: 0.1 });
   assertEquals(ok.allowed, true);
-  assertEquals(ok.totalSpentUsd, 9.0);
+  assertEquals(ok.totalSpentUsd, 38.5);
 
-  // Now global cap is $9.00; even a lowered global cap scenario enforces global_cap_exhausted before bucket cap.
+  // A lowered global cap enforces global_cap_exhausted while the bucket still has room.
   const storeTight = memoryBudgetStore(
-    { google_pharmacy_paid: 1.5, google_maps_paid: 2.5, google_tts_paid: 1.0, google_llm_emergency: 0.0 },
+    { google_pharmacy_paid: 1.5, google_maps_paid: 32.0, google_tts_paid: 1.0, google_llm_emergency: 0.0 },
     {},
-    5.5, // tight global cap < sum of bucket caps
+    35.0, // tight global cap < sum of bucket caps
   );
   const within = await authorizeGoogleSpend(storeTight, { bucket: "google_llm_emergency", costUsd: 0.5 });
   assertEquals(within.allowed, true);
-  assertEquals(within.totalSpentUsd, 5.5);
+  assertEquals(within.totalSpentUsd, 35.0);
 
   const blocked = await authorizeGoogleSpend(storeTight, { bucket: "google_llm_emergency", costUsd: 0.01 });
   assertEquals(blocked.allowed, false);
@@ -202,7 +202,7 @@ Deno.test("Family Care exemption: medicines, doses, health/care plans, pharmacy 
   // Non-care shopping/restaurant request is NOT exempt.
   assertEquals(isFamilyCareExempt({ feature: "nearby_pois", text: "عايز مطعم بيتزا وسوبرماركت" }), false);
 
-  // Even Family Care exempt requests are STILL hard-capped by the $9.00 / per-bucket safety cap!
+  // Even Family Care exempt requests are STILL hard-capped by the $38.50 / per-bucket safety cap!
   const full = memoryBudgetStore({ google_pharmacy_paid: 1.5 });
   const capped = await authorizeGoogleSpend(full, {
     bucket: "google_pharmacy_paid",
