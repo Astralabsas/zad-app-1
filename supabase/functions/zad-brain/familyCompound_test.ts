@@ -370,3 +370,18 @@ Deno.test("19. two are out that day: milk may wait for whoever carried less, a m
   // The week did not decide it, so it is not given as the reason.
   assert(!medicineDay.includes("مشاوير أكتر"), medicineDay);
 });
+
+Deno.test("19. crowded day shows up to 3 ranked options with cost, time, and risk", async () => {
+  const t = await family(crowded).plan(mine);
+  assertStringIncludes(t, "الخطط بالترتيب:");
+  assertMatch(t, /1\. .*\(الأرشح\) — التكلفة: \d+ EGP · الوقت: .* · المخاطرة: /);
+  assertMatch(t, /2\. .* — التكلفة: \d+ EGP · الوقت: .* · المخاطرة: /);
+
+  const solo = await family({
+    appts: [doctor()],
+    meds: [med()],
+    bought: [[MED, 180]],
+    sleep: { [MOM]: ["01:00", "23:00"], [GRAN]: ["01:00", "23:00"] },
+  }).plan();
+  assertStringIncludes(solo, "مفيش غير حل واحد متاح");
+});
