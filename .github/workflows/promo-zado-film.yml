@@ -1,5 +1,5 @@
 name: promo-zado-film
-# One film-quality frame: Zado in a real garden (CC0 plants from Poly Haven).
+# Zado and his family at home (CC0 plants from Poly Haven).
 on:
   push:
     branches: [web/zado-worlds]
@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
-      matrix: { view: [hero, face] }
+      matrix: { view: [home, cook, garden] }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: promo-shorts/zado-3d/film }
@@ -38,7 +38,7 @@ jobs:
       - run: python3 promo-shorts/zado-3d/film/fetch.py ~/ph
       - run: |
           D=promo-shorts/zado-3d/film; read P N < <(python3 -c "import json;r=json.load(open('$D/run.json'));print(r['pct'],r['samples'])")
-          ~/$BLENDER/blender -b --python-exit-code 1 -P $D/hero.py -- "$RUNNER_TEMP/o" ~/ph ${{ matrix.view }} $P $N > log.txt 2>&1 || { grep -v "^Fra:" log.txt | tail -40; exit 1; }
+          ~/$BLENDER/blender -b --python-exit-code 1 -P $D/world.py -- "$RUNNER_TEMP/o" ~/ph ${{ matrix.view }} $P $N > log.txt 2>&1 || { grep -v "^Fra:" log.txt | tail -40; exit 1; }
           grep -E "FILM_DONE|ASSET|MISSING| Time:|Error|Warn" log.txt | cut -c1-600 | tail -30
       - uses: actions/upload-artifact@v4
         with: { name: "f-${{ matrix.view }}", path: "${{ runner.temp }}/o/*", retention-days: 14 }
