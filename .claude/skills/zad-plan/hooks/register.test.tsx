@@ -111,7 +111,7 @@ test('the pane says what is done now, what is next, and what waits', async ($, o
           ? JSON.stringify([{ status: 'in_progress', conclusion: '', createdAt: new Date(NOW - 5 * MINUTE).toISOString() }])
           // The plan comes from the branch that saved it last, not from a folder.
           : e.argv.includes('log')
-            ? `abc123 ${NOW / 1000 - 9 * 60}\n`
+            ? (e.argv.includes('--remotes') ? `abc123 ${NOW / 1000 - 9 * 60}\n` : '')
             : e.argv.includes('show')
               ? (e.argv.at(-1)?.startsWith('abc123:') ? FILE : '')
               : `${NOW / 1000 - 240}\n`,
