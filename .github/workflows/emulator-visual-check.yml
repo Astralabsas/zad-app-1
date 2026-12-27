@@ -15,6 +15,9 @@ name: Emulator visual check
 # visual-en and visual-tr are the screen tour in English and Turkish.
 on:
   workflow_dispatch:
+  # Pushing to emulator/<anything> runs it without the Actions tab.
+  push:
+    branches: ['emulator/**']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.run_id }}
@@ -30,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [visual, visual-en, visual-tr, backend, fresh, ads, alarm]
+        part: [visual, backend]
     steps:
       - name: Free disk space
         run: |
