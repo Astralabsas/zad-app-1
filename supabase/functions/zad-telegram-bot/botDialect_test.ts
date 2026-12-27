@@ -2,6 +2,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import {
   botDialectFor, chatBotDialect, formatRenewalAlert, lastWordsOf, localizeBotText, localizeRealtimePush,
 } from "./botDialect.ts";
+import { money } from "./context.ts";
 import { bindingReply } from "./telegram.ts";
 
 Deno.test("fixed bot messages speak the customer's dialect", () => {
@@ -110,7 +111,14 @@ Deno.test("bindingReply avoids MSA «تم بنجاح» and localizes cleanly acr
   assertEquals(localizeBotText(bound, "TR"), "Bağlandı. Aşağıdan seçin:");
 });
 
-Deno.test("localizeRealtimePush turns raw ISO currency codes into Arabic words and applies Saudi wording without mutating titles", () => {
+Deno.test("localizeBotText converts ISO currency codes to Arabic words for Arabic dialects and keeps codes for EN and TR", () => {
+  assertEquals(localizeBotText("اتسجل: Milk — " + money(30, "EGP"), "EN"), "Logged: Milk — 30 EGP");
+  assertEquals(localizeBotText("اتسجل: Milk — " + money(30, "EGP"), "TR"), "Kaydedildi: Milk — 30 EGP");
+  assertEquals(localizeBotText("اتسجل: لبن — " + money(30, "EGP"), "EG"), "اتسجل: لبن — 30 جنيه");
+  assertEquals(localizeBotText("اتسجل: لبن — " + money(30, "SAR"), "GULF"), "انسجل: لبن — 30 ريال");
+});
+
+Deno.test("localizeRealtimePush turns raw ISO currency codes into Arabic words and rewords Saudi wording only on transaction lines", () => {
   const sqlTxn = "مصروف: مية — 50 SAR\nفاضل 450 من 1000 SAR — 15 يوم";
   const sa = localizeRealtimePush(sqlTxn, "SA");
   assertStringIncludes(sa, "مصروف: مية — 50 ريال");
@@ -121,13 +129,18 @@ Deno.test("localizeRealtimePush turns raw ISO currency codes into Arabic words a
   assertStringIncludes(eg, "900 من 1000 جنيه");
   assert(!eg.includes("EGP"));
 
-  const saBudget100 = localizeRealtimePush(
+  // A person's own words inside an untyped payload are never rewritten for Saudi/Gulf accounts.
+  const errandMsg = "مهمة جديدة من كريم: هات العيش النهارده وانت راجع";
+  assertEquals(localizeRealtimePush(errandMsg, "SA"), errandMsg);
+
+  // Explicit typed sender payloads still go through wordNotice.
+  const saTyped = localizeRealtimePush(
     "من هنا للمرتب خلّي الصرف على الضروري بس، لو عايز نعيد توزيع الأيام الباقية قولّي.",
     "SA",
+    [],
   );
-  assertStringIncludes(saBudget100, "للراتب");
-  assertStringIncludes(saBudget100, "تبي");
-  assertStringIncludes(saBudget100, "قل لي");
+  assertStringIncludes(saTyped, "تبي");
+  assertStringIncludes(saTyped, "قل لي");
 
   // Non-Arabic accounts do not get Arabic currency rewriting on untyped payloads.
   assertEquals(localizeRealtimePush("Spent 50 SAR", "EN"), "Spent 50 SAR");

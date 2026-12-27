@@ -301,7 +301,8 @@ async function sendDuplicateProposalQuestion(
     twinTitle: twinTitle ? isolate(sanitizeName(twinTitle)) : null,
     twinSource: row.duplicate_of_proposal_id ? "notification" : "transaction",
   });
-  await sendTelegramMessage(chatId, clampForTelegram(text), duplicateProposalKeyboard(row.id));
+  const dialect = await accountDialect(sb, userId);
+  await sendTelegramMessage(chatId, clampForTelegram(localizeRealtimePush(text, dialect)), duplicateProposalKeyboard(row.id));
   return true;
 }
 
@@ -1361,7 +1362,7 @@ bot.api.config.use(async (prev, method, payload, signal) => {
   const isAdmin = p.chat_id === adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
   if ((method === "sendMessage" || method === "editMessageText") && typeof p.text === "string" && typeof p.chat_id === "number" && !isAdmin) {
     const dialect = await chatDialect(p.chat_id);
-    if (dialect !== "EG") (payload as { text: string }).text = localizeBotText(p.text, dialect);
+    (payload as { text: string }).text = localizeBotText(p.text, dialect);
     if (!p.parse_mode) (payload as { text: string }).text = stripRawMarkdown((payload as { text: string }).text);
   }
   return prev(method, payload, signal);
@@ -4583,7 +4584,8 @@ Deno.serve(async (req: Request) => {
         "راجعها قبل ما تأثر على الرصيد.",
       ].filter(Boolean).join("\n");
 
-      await sendTelegramMessage(chatId, clampForTelegram(text), transactionProposalKeyboard(row.id, row.status, row.txn_kind));
+      const dialect = await accountDialect(sb, user_id);
+      await sendTelegramMessage(chatId, clampForTelegram(localizeRealtimePush(text, dialect)), transactionProposalKeyboard(row.id, row.status, row.txn_kind));
       return new Response(JSON.stringify({ ok: true, delivered: true }), {
         headers: { "Content-Type": "application/json" },
       });

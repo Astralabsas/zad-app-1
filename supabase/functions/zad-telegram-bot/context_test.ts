@@ -61,17 +61,16 @@ Deno.test("confirmSpendMessage shows every field that will be written", () => {
   assert(msg.includes("تأكيد"));
 
   const sarMsg = confirmSpendMessage(parseSpendIntent(goodIntent)!, "SAR");
-  assertStringIncludes(sarMsg, "50 ريال");
-  assert(!sarMsg.includes("SAR"));
+  assertStringIncludes(sarMsg, "50 SAR");
 });
 
-Deno.test("money renders Arabic currency words for ISO codes and omits unknown currency", () => {
-  assertEquals(money(50, "SAR"), "50 ريال");
-  assertEquals(money(120.5, "EGP"), "120.5 جنيه");
-  assertEquals(money(80, "AED"), "80 درهم");
-  assertEquals(money(12.25, "KWD"), "12.25 دينار");
-  assertEquals(money(35, "TRY"), "35 ليرة");
-  assertEquals(money(15, "MAD"), "15 درهم");
+Deno.test("money keeps raw currency codes so EN/TR callers keep codes and Arabic dialects localize via localizeBotText", () => {
+  assertEquals(money(50, "SAR"), "50 SAR");
+  assertEquals(money(120.5, "EGP"), "120.5 EGP");
+  assertEquals(money(80, "AED"), "80 AED");
+  assertEquals(money(12.25, "KWD"), "12.25 KWD");
+  assertEquals(money(35, "TRY"), "35 TRY");
+  assertEquals(money(15, "MAD"), "15 MAD");
   assertEquals(money(50, "ر.س"), "50 ر.س");
   assertEquals(money(50, "غير معروف"), "50");
   assertEquals(money(50, ""), "50");

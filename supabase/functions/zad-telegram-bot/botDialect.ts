@@ -9,7 +9,7 @@ import { arabicCurrencyWord, daysText, localizeArabicCurrencies } from "../_shar
 import { type DialectCode, normalizeLockedLanguage, resolveDialect } from "../_shared/dialect.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { wordNotice } from "../_shared/notifyWording.ts";
-import { isolate, money, sanitizeName } from "./context.ts";
+import { isolate, sanitizeName } from "./context.ts";
 import { detectTextLanguage } from "./turnPayload.ts";
 
 export type BotDialect = "EG" | "GULF" | "LEVANT" | "MAGHREB" | "EN" | "TR";
@@ -153,7 +153,8 @@ const TAIL_REMINDER: [string, string, string, string, string, string] = [
 const INDEX: Record<BotDialect, number> = { EG: 0, GULF: 1, LEVANT: 2, MAGHREB: 3, EN: 4, TR: 5 };
 
 export function localizeBotText(text: string, dialect: BotDialect): string {
-  if (dialect === "EG") return text;
+  const arabic = dialect !== "EN" && dialect !== "TR";
+  if (dialect === "EG") return localizeArabicCurrencies(text);
   const i = INDEX[dialect];
   const exact = PHRASES.find((p) => p[0] === text);
   if (exact) return exact[i];
@@ -164,7 +165,7 @@ export function localizeBotText(text: string, dialect: BotDialect): string {
   if (out.endsWith(TAIL_REMINDER[0])) out = out.slice(0, -TAIL_REMINDER[0].length) + TAIL_REMINDER[i];
   if (dialect === "EN") out = out.replace(" — المواعيد: ", " — times: ");
   else if (dialect === "TR") out = out.replace(" — المواعيد: ", " — saatler: ");
-  return out;
+  return arabic ? localizeArabicCurrencies(out) : out;
 }
 
 const TXN_LINE_RE = /^(?:مصروف|دخل|تحويل|سحب كاش[^:]*):\s+(.+?)\s+—\s+/gm;
@@ -182,15 +183,17 @@ function protectedRealtimeTitles(text: string): string[] {
 /**
  * Formats realtime_push text for the recipient's dialect and Arabic currency words.
  * - With explicit `typed` (TS senders): routes through `wordNotice` (which also localizes Arabic ISO currency codes).
- * - Without `typed` (SQL triggers like notify_telegram_on_transaction): protects user titles, turns ISO currency codes
- *   into Arabic words for Arabic accounts, and rewords Gulf/Saudi accounts (e.g. فاضل -> باقي، المرتب -> الراتب).
+ * - Without `typed` (SQL triggers): turns ISO currency codes into Arabic words for Arabic accounts, and rewords
+ *   Gulf/Saudi wording only on transaction lines (protecting user titles). Every other untyped payload keeps its wording
+ *   verbatim so a person's own message is never rewritten.
  */
 export function localizeRealtimePush(text: string, dialect: DialectCode, typed?: readonly string[]): string {
   if (typed) return wordNotice(text, dialect, typed);
   if (dialect === "EN" || dialect === "TR") return text;
   const localized = localizeArabicCurrencies(text);
-  if (dialect === "SA" || dialect === "GULF") {
-    const kept = [...new Set(protectedRealtimeTitles(localized))].sort((a, b) => b.length - a.length);
+  const titles = protectedRealtimeTitles(localized);
+  if ((dialect === "SA" || dialect === "GULF") && titles.length > 0) {
+    const kept = [...new Set(titles)].sort((a, b) => b.length - a.length);
     const held = kept.reduce((s, t, i) => s.replaceAll(t, `\uE000${i}\uE001`), localized);
     const worded = inDialect(held, dialect).replace(/(?<![\p{L}\p{M}])للمرتب(?![\p{L}\p{M}])/gu, "للراتب");
     return worded.replace(/\uE000(\d+)\uE001/g, (_, i) => kept[Number(i)]);
@@ -221,7 +224,8 @@ export function formatRenewalAlert(
     const verb = kind === "subscription" ? "yenileniyor" : "ödenmeli";
     return `${name} ${when} ${verb} (${rounded}${cur})`;
   }
-  const amountText = isolate(money(amount, currency ?? ""));
+  const curWord = arabicCurrencyWord(currency);
+  const amountText = isolate(`${rounded}${curWord ? ` ${curWord}` : ""}`);
   const gulf = dialect === "SA" || dialect === "GULF";
   const when = daysLeft === 0
     ? (gulf ? "اليوم" : "النهارده")
@@ -233,6 +237,3 @@ export function formatRenewalAlert(
     : (gulf ? "موعده" : "ميعاده");
   return `${name} ${verb} ${when} (${amountText})`;
 }
-
-// Keep unused-import-free even if only re-exported/used internally.
-export { arabicCurrencyWord };

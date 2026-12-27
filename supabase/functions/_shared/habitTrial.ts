@@ -1,3 +1,5 @@
+import { arabicCurrencyWord } from "./arabicText.ts";
+
 // تجربة الأسبوعين (ZAD_PLAN ٥.٤): السطور اللي بتتحط تحت رسالة الموديل في تليجرام وإشعار التطبيق، من صف
 // zad_habit_trials مش من الموديل، وأسامي الزرارين لكل مرحلة. نفس الكلام في القناتين.
 
@@ -29,8 +31,6 @@ const COUNT_UNIT: Record<string, string> = {
 
 const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
 const arabicNumber = (s: string) => s.replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]).replace(".", "٫");
-
-import { arabicCurrencyWord } from "./arabicText.ts";
 
 /** «٦٠٠ جنيه» للفلوس، «١٫٥ حاجة اترمت» للعدد. */
 export function habitTrialAmount(kind: string, value: number | string | null, currency: string | null): string {

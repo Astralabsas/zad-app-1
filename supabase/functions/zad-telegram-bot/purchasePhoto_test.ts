@@ -98,7 +98,7 @@ Deno.test("receiptItemsText lists the printed items with prices and the total, a
   assertEquals(receiptItemsText([], 10, "ج.م"), "");
 
   const sar = receiptItemsText([{ name: "حليب", quantity: 1, price: 12.5 }], 12.5, "SAR");
-  assertEquals(sar, "• حليب — 12.5 ريال\nالإجمالي: 12.5 ريال");
+  assertEquals(sar, "• حليب — 12.5 SAR\nالإجمالي: 12.5 SAR");
 
   const unknown = receiptItemsText([{ name: "حليب", quantity: 1, price: 12.5 }], 12.5, "غير معروف");
   assertEquals(unknown, "• حليب — 12.5\nالإجمالي: 12.5");
