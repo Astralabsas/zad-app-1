@@ -1,0 +1,53 @@
+name: promo-zado-shades
+# «النظارة ما تنشال»: the same Zado in five material worlds, rendered in parallel, then inked, glowed, sliced and joined.
+on:
+  push:
+    branches: [promo/zado-shades]
+    paths: ["promo-shorts/zado-3d/shades/run.json"]
+permissions:
+  contents: read
+concurrency:
+  group: promo-zado-shades
+  cancel-in-progress: true
+env:
+  BLENDER: blender-4.2.9-linux-x64
+  BLENDER_SHA: dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}", mode: "${{ steps.m.outputs.mode }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: promo-shorts/zado-3d }
+      - id: m
+        run: python3 promo-shorts/zado-3d/shades/plan.py | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: bl
+        with: { path: "~/${{ env.BLENDER }}", key: "${{ env.BLENDER }}" }
+      - if: steps.bl.outputs.cache-hit != 'true'
+        run: |
+          F=$BLENDER.tar.xz   # official mirrors, checked by hash: download.blender.org answers GitHub runners with 403
+          for M in https://mirrors.dotsrc.org/blender https://ftp.halifax.rwth-aachen.de/blender https://mirrors.ocf.berkeley.edu/blender https://mirror.clarkson.edu/blender; do
+            curl -fsSL --connect-timeout 15 --max-time 400 -o "$F" "$M/release/Blender4.2/$F" && echo "$BLENDER_SHA  $F" | sha256sum -c && break; rm -f "$F"
+          done
+          tar -xJf "$F" -C ~
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: promo-shorts/zado-3d }
+      - uses: actions/cache/restore@v4
+        with: { path: "~/${{ env.BLENDER }}", key: "${{ env.BLENDER }}", fail-on-cache-miss: true }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libegl1 >/dev/null
+      - name: ${{ matrix.shot }} ${{ matrix.world }} ${{ matrix.frames }}
+        run: |
+          ~/$BLENDER/blender -b --python-exit-code 1 -P promo-shorts/zado-3d/shades/worlds.py -- "$RUNNER_TEMP/f" --shot ${{ matrix.shot }} --world ${{ matrix.world }} --frames ${{ matrix.frames }} --pct ${{ matrix.pct }} --samples ${{ matrix.samples }} > log.txt 2>&1 || { grep -vE "^Fra:" log.txt | tail -40; exit 1; }
+          grep -E "SHADES_DONE| Time:|Error|Warn" log.txt | tail -30
+      - uses: actions/upload-artifact@v4
+        with: { name: "p-${{ matrix.id }}", path: "${{ runner.temp }}/f/*.png", retention-days: 14 }
