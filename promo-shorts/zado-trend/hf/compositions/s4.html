@@ -1,58 +1,99 @@
 <template>
 <style>
   @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo.ttf"); font-weight: 200 1000; }
-  #root { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 35%, #ffe6a8, #c98a1d 55%, #4a2a07); }
+  #root { position: absolute; inset: 0; overflow: hidden; background: #1A1003; }
   #root .full { position: absolute; inset: 0; }
-  #root .zado { position: absolute; left: 50%; transform-origin: 50% 100%; }
-  #root .w3d { position: absolute; left: 120px; width: 768px; text-align: center; direction: rtl; }
-  #root .word { display: inline-block; font-family: "Cairo"; font-weight: 900; line-height: 1.1; color: #FFFDF8;
-    text-shadow: 0 2px 0 #8a5a12, 0 4px 0 #8a5a12, 0 6px 0 #8a5a12, 0 8px 0 #8a5a12, 0 10px 0 #8a5a12, 0 12px 0 #8a5a12, 0 14px 0 #8a5a12, 0 16px 0 #8a5a12, 0 18px 0 #8a5a12, 0 20px 0 #4a2a07, 0 22px 0 #4a2a07, 0 24px 0 #4a2a07, 0 34px 50px rgba(0,0,0,.45); }
-  #root .flash { background: #FFFDF8; }
 
-  #s4-rays { inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255,253,248,.18) 0 6deg, transparent 6deg 18deg); }
-  #root .bill { position: absolute; top: 0; padding: 18px 34px; border-radius: 14px; background: #FFFDF8; color: #1B4332;
-    font: 900 56px "Cairo"; box-shadow: 0 14px 30px rgba(0,0,0,.3); }
-  #s4-z { width: 760px; bottom: 300px; margin-left: -380px; }
-  #s4-t { z-index: 5; }
-  #s4-tag { position: absolute; top: 300px; left: 120px; width: 768px; text-align: center; font: 900 52px "Cairo"; color: #4a2a07; }
+  /* Part 1: Live Flow Veo Najd Sand Dune Drone Pull-back */
+  #s4-dune-wrap { overflow: hidden; transform-origin: 50% 54%; }
+  #s4-dune-vid { width: 1080px; height: 1920px; object-fit: cover; object-position: 50% 50%; display: block; }
+
+  /* Part 2: Pixar 3D Golden Vault + Mechanical Dial Overlay (@aicotamm 0:09-0:18) */
+  #s4-gold-wrap { overflow: hidden; transform-origin: 50% 50%; opacity: 0; }
+  #s4-gold-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+
+  #s4-dial {
+    position: absolute; left: 190px; top: 590px; width: 700px; height: 700px;
+    pointer-events: none; opacity: 0;
+  }
+
+  /* Warm golden aura + sparks */
+  #s4-gold-glow {
+    background: radial-gradient(circle at 50% 48%, rgba(255, 200, 70, 0.22), transparent 58%, rgba(22, 12, 0, 0.78) 100%);
+    pointer-events: none;
+  }
+
+  #s4-tag-pill {
+    position: absolute; top: 245px; left: 90px; width: 820px; text-align: center; direction: rtl;
+  }
+  #s4-tag {
+    display: inline-block; padding: 10px 36px; border-radius: 999px;
+    background: rgba(34, 20, 4, 0.78); border: 3px solid #F6C453;
+    font-family: "Cairo"; font-weight: 900; font-size: 40px; color: #FFE8A3;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+  }
+
+  /* Split gold typography mirroring ALL / IN (@aicotamm 0:18) */
+  #s4-title-wrap {
+    position: absolute; left: 90px; width: 820px; top: 1255px; text-align: center; direction: rtl;
+  }
+  #s4-w {
+    display: inline-block; font-family: "Cairo"; font-weight: 900; font-size: 122px; line-height: 1.08;
+    color: #FFF4CC; opacity: 0;
+    text-shadow:
+      0 3px 0 #7A4B06, 0 6px 0 #7A4B06, 0 9px 0 #5C3602, 0 13px 0 #3D2200,
+      0 18px 0 #211100, 0 28px 54px rgba(0, 0, 0, 0.92), 0 0 42px rgba(255, 204, 77, 0.65);
+  }
+
+  #s4-flash { background: #FFF8DC; pointer-events: none; }
 </style>
 <div id="root" data-composition-id="s4" data-width="1080" data-height="1920" data-layout-allow-overflow data-layout-allow-overlap>
-  <div id="s4-rays" class="full"></div>
-  <div id="s4-b0" class="bill" style="left:281px">﷼ 960</div>
-  <div id="s4-b1" class="bill" style="left:108px">﷼ 75</div>
-  <div id="s4-b2" class="bill" style="left:589px">﷼ 340</div>
-  <div id="s4-b3" class="bill" style="left:66px">﷼ 340</div>
-  <div id="s4-b4" class="bill" style="left:682px">﷼ 48</div>
-  <div id="s4-b5" class="bill" style="left:558px">﷼ 960</div>
-  <div id="s4-b6" class="bill" style="left:877px">﷼ 120</div>
-  <div id="s4-b7" class="bill" style="left:359px">﷼ 960</div>
-  <div id="s4-b8" class="bill" style="left:205px">﷼ 120</div>
-  <div id="s4-b9" class="bill" style="left:681px">﷼ 960</div>
-  <img id="s4-z" class="zado" src="assets/zado/travel.png" alt="">
-  <div id="s4-t" class="w3d" style="top:390px"><span id="s4-w" class="word" style="font-size:150px" data-var-text="w_bills">الفواتير طايرة</span></div>
-  <div id="s4-tag" data-var-text="tag_jeddah">٢ · جدة</div>
-  <div id="s4-flash" class="full flash"></div>
+  <!-- Part 1 (0.00..2.50s): Live Flow Veo Najd Sand Dune Drone Pull-back -->
+  <div id="s4-dune-wrap" class="full">
+    <video id="s4-dune-vid" class="clip" src="assets/flow/flow_dune1.mp4" muted playsinline data-start="0" data-duration="2.5" data-media-start="0.4" data-track-index="1"></video>
+  </div>
+
+  <!-- Part 2 (2.50..5.00s): Golden Vault + Spinning Vault Dial Ring -->
+  <div id="s4-gold-wrap" class="full">
+    <img id="s4-gold-img" src="assets/flow/world_gold.jpg" alt="">
+  </div>
+
+  <svg id="s4-dial" viewBox="0 0 400 400" fill="none" data-layout-ignore>
+    <circle cx="200" cy="200" r="184" stroke="#FFD166" stroke-width="3" stroke-dasharray="14 10" opacity="0.72"/>
+    <circle cx="200" cy="200" r="158" stroke="#FFF4CC" stroke-width="1.5" stroke-dasharray="4 12" opacity="0.55"/>
+    <circle cx="200" cy="200" r="196" stroke="#F6C453" stroke-width="6" stroke-dasharray="44 56" opacity="0.6"/>
+  </svg>
+
+  <div id="s4-gold-glow" class="full"></div>
+  <div id="s4-tag-pill"><span id="s4-tag">٠٢ · نجد وخزنة الدهب</span></div>
+  <div id="s4-title-wrap"><span id="s4-w" data-var-text="w_allin">كل شي محسوب</span></div>
+  <div id="s4-flash" class="full"></div>
 </div>
 <script>
 (function () {
   const tl = gsap.timeline({ paused: true });
   const q = (s) => "#s4-" + s;
-  tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.14, ease: "power2.out" }, 0);
-  tl.fromTo(q("rays"), { rotation: 0 }, { rotation: 40, duration: 5, ease: "none" }, 0);
-  tl.fromTo(q("b0"), { y: 2100, rotation: -2 }, { y: -300, rotation: 198, duration: 2.39, ease: "none" }, 0.25);
-  tl.fromTo(q("b1"), { y: 2100, rotation: -38 }, { y: -300, rotation: -238, duration: 2.92, ease: "none" }, 0.36);
-  tl.fromTo(q("b2"), { y: 2100, rotation: 6 }, { y: -300, rotation: -194, duration: 2.70, ease: "none" }, 0.42);
-  tl.fromTo(q("b3"), { y: 2100, rotation: -7 }, { y: -300, rotation: -207, duration: 3.64, ease: "none" }, 0.50);
-  tl.fromTo(q("b4"), { y: 2100, rotation: 7 }, { y: -300, rotation: 207, duration: 2.36, ease: "none" }, 1.07);
-  tl.fromTo(q("b5"), { y: 2100, rotation: -9 }, { y: -300, rotation: 191, duration: 2.52, ease: "none" }, 0.14);
-  tl.fromTo(q("b6"), { y: 2100, rotation: 30 }, { y: -300, rotation: 230, duration: 3.71, ease: "none" }, 0.92);
-  tl.fromTo(q("b7"), { y: 2100, rotation: 25 }, { y: -300, rotation: 225, duration: 2.55, ease: "none" }, 0.69);
-  tl.fromTo(q("b8"), { y: 2100, rotation: -11 }, { y: -300, rotation: -211, duration: 2.75, ease: "none" }, 0.07);
-  tl.fromTo(q("b9"), { y: 2100, rotation: -5 }, { y: -300, rotation: 195, duration: 3.13, ease: "none" }, 0.23);
-  tl.fromTo(q("z"), { y: 0 }, { y: -22, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 15 }, 0);
-  tl.fromTo(q("w"), { opacity: 0, rotationY: 80, z: -300, scale: 1.4, transformPerspective: 900 }, { opacity: 1, rotationX: 0, rotationY: 0, z: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)" }, 0.3);
-  tl.fromTo(q("tag"), { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.9);
-  tl.fromTo(q("z"), { scale: 1 }, { scale: 1.18, duration: 0.3, ease: "back.out(3)" }, 3.75);
+
+  // Beat 0: Open on Flow Desert Drone Pull-back
+  tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.16, ease: "power3.out" }, 0);
+  tl.fromTo(q("dune-wrap"), { scale: 1.14 }, { scale: 1.0, duration: 2.48, ease: "power1.out" }, 0);
+  tl.fromTo(q("tag-pill"), { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: "power3.out" }, 0.1);
+
+  // Beat 4 (2.50s): Hard beat drop into Golden Vault!
+  tl.fromTo(q("flash"), { opacity: 0.92 }, { opacity: 0, duration: 0.18, ease: "power3.out" }, 2.5);
+  tl.fromTo(q("gold-wrap"), { opacity: 0, scale: 1.24 }, { opacity: 1, scale: 1.02, duration: 0.22, ease: "power4.out" }, 2.5);
+  tl.to(q("gold-wrap"), { scale: 1.14, duration: 2.25, ease: "power1.inOut" }, 2.72);
+
+  // Mechanical gold vault dial spins around Zado (like @aicotamm 0:09)
+  tl.fromTo(q("dial"), { opacity: 0, scale: 0.65, rotation: -60 }, { opacity: 0.85, scale: 1.05, rotation: 110, duration: 2.35, ease: "power2.out" }, 2.52);
+
+  // Beat 5 (3.125s): "كل شي محسوب" slams in cleanly in bottom-safe zone
+  tl.fromTo(q("w"), { scale: 2.0, opacity: 0, y: 60 }, { scale: 1.0, opacity: 1, y: 0, duration: 0.24, ease: "power4.out" }, 3.125);
+  tl.to(q("w"), { scale: 1.06, duration: 0.09, yoyo: true, repeat: 1 }, 3.75);
+  tl.to(q("w"), { scale: 1.06, duration: 0.09, yoyo: true, repeat: 1 }, 4.375);
+
+  // Fade flash into breakdown
+  tl.fromTo(q("flash"), { opacity: 0 }, { opacity: 0.85, duration: 0.12, ease: "power2.in" }, 4.86);
 
   window.__timelines["s4"] = tl;
 })();

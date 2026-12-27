@@ -1,34 +1,90 @@
 <template>
 <style>
   @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo.ttf"); font-weight: 200 1000; }
-  #root { position: absolute; inset: 0; overflow: hidden; background: #030a07; }
+  #root { position: absolute; inset: 0; overflow: hidden; background: #140204; }
   #root .full { position: absolute; inset: 0; }
-  #root .zado { position: absolute; left: 50%; transform-origin: 50% 100%; }
-  #root .w3d { position: absolute; left: 120px; width: 768px; text-align: center; direction: rtl; }
-  #root .word { display: inline-block; font-family: "Cairo"; font-weight: 900; line-height: 1.1; color: #FFFDF8;
-    text-shadow: 0 2px 0 #1B4332, 0 4px 0 #1B4332, 0 6px 0 #1B4332, 0 8px 0 #1B4332, 0 10px 0 #1B4332, 0 12px 0 #1B4332, 0 14px 0 #1B4332, 0 16px 0 #1B4332, 0 18px 0 #1B4332, 0 20px 0 #143225, 0 22px 0 #143225, 0 24px 0 #143225, 0 34px 50px rgba(0,0,0,.45); }
-  #root .flash { background: #FFFDF8; }
-  #s1-fw { transform-origin: 50% 45%; }
-  #s1-f { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 45%; }
-
-  #s1-k { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 45%; }
-  #s1-vig { background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(0,0,0,.75)); }
+  #s1-macro-wrap { overflow: hidden; transform-origin: 50% 44%; }
+  #s1-macro-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+  #s1-crimson { background: radial-gradient(circle at 50% 42%, rgba(210, 20, 35, 0.16), rgba(95, 5, 14, 0.62) 60%, rgba(10, 1, 3, 0.92)); mix-blend-mode: multiply; }
+  #s1-glint {
+    position: absolute; top: 520px; left: -400px; width: 320px; height: 680px;
+    background: linear-gradient(90deg, transparent, rgba(255, 240, 230, 0.55) 45%, rgba(255, 80, 90, 0.35) 60%, transparent);
+    mix-blend-mode: screen;
+  }
+  #s1-vid-wrap { overflow: hidden; transform-origin: 50% 50%; opacity: 0; }
+  #s1-vid { width: 1080px; height: 1920px; object-fit: cover; object-position: 50% 50%; display: block; }
+  #s1-beam-l, #s1-beam-r {
+    position: absolute; top: 0; bottom: 0; width: 6px; opacity: 0;
+    background: linear-gradient(180deg, transparent, #FFFDF8 25%, #FF4252 55%, #FFFDF8 80%, transparent);
+    box-shadow: 0 0 28px rgba(255, 66, 82, 0.9);
+  }
+  #s1-beam-l { left: 260px; }
+  #s1-beam-r { right: 260px; }
+  #s1-badge {
+    position: absolute; left: 455px; top: 1040px; width: 90px; height: 90px; border-radius: 50%; opacity: 0;
+    background: rgba(15, 15, 18, 0.88); border: 4px solid #FFFDF8;
+    box-shadow: 0 0 36px rgba(255, 255, 255, 0.65), 0 12px 30px rgba(0, 0, 0, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #s1-vig { background: radial-gradient(circle at 50% 48%, transparent 38%, rgba(8, 0, 2, 0.84) 98%); pointer-events: none; }
+  #s1-flash { background: #FFFDF8; pointer-events: none; }
 </style>
 <div id="root" data-composition-id="s1" data-width="1080" data-height="1920" data-layout-allow-overflow data-layout-allow-overlap>
-  <img id="s1-k" class="full" src="assets/keys/s1.jpg" alt="">
-  <div id="s1-fw" class="full"><img id="s1-f" class="full" src="assets/keys/s1_fg.png" alt=""></div>
+  <!-- Beat 0..1.5: Extreme macro close-up on Zado's sunglasses with crimson studio glint -->
+  <div id="s1-macro-wrap" class="full">
+    <img id="s1-macro-img" src="assets/keys/s1.jpg" alt="">
+    <div id="s1-crimson" class="full"></div>
+    <div id="s1-glint"></div>
+  </div>
+
+  <!-- Beat 1.5..3: Hard punch-cut to live Flow Veo Red Noir runway strut -->
+  <div id="s1-vid-wrap" class="full">
+    <video id="s1-vid" class="clip" src="assets/flow/flow_noir.mp4" muted playsinline data-start="0.95" data-duration="0.925" data-media-start="0.15" data-track-index="1"></video>
+  </div>
+
+  <div id="s1-beam-l"></div>
+  <div id="s1-beam-r"></div>
+
+  <div id="s1-badge" data-layout-ignore>
+    <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+      <path d="M12 3C7.5 3 4 6.5 4 11c0 3.2 2 6 5 7.2V21h6v-2.8c3-1.2 5-4 5-7.2 0-4.5-3.5-8-8-8z" fill="#7AE3B6"/>
+      <rect x="6" y="8.5" width="5" height="3.2" rx="1" fill="#0B0B0D"/>
+      <rect x="13" y="8.5" width="5" height="3.2" rx="1" fill="#0B0B0D"/>
+      <rect x="10.5" y="9.4" width="3" height="1.2" fill="#0B0B0D"/>
+    </svg>
+  </div>
+
   <div id="s1-vig" class="full"></div>
-  <div id="s1-flash" class="full flash"></div>
+  <div id="s1-flash" class="full"></div>
 </div>
 <script>
 (function () {
   const tl = gsap.timeline({ paused: true });
   const q = (s) => "#s1-" + s;
-  tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.14, ease: "power2.out" }, 0);
-  tl.fromTo(q("k"), { scale: 1.0, opacity: 0.45 }, { scale: 1.18, opacity: 1, duration: 1.875, ease: "power2.in" }, 0);
-  tl.fromTo(q("k"), { x: 0 }, { x: -14, duration: 0.06, yoyo: true, repeat: 3 }, 1.25);
-  tl.fromTo(q("f"), { scale: 1.0, y: 20, opacity: 0.45 }, { scale: 1.12, y: 0, opacity: 1, duration: 1.875, ease: "power2.in" }, 0);
-  tl.fromTo(q("fw"), { scale: 1 }, { scale: 1.06, duration: 0.15, ease: "power2.out", yoyo: true, repeat: 1 }, 1.25);
+
+  // Opening crimson snap
+  tl.fromTo(q("flash"), { opacity: 0.95 }, { opacity: 0, duration: 0.16, ease: "power3.out" }, 0);
+  tl.fromTo(q("macro-wrap"), { scale: 1.38, y: 70, opacity: 1 }, { scale: 1.12, y: 0, duration: 0.94, ease: "power2.out" }, 0);
+  tl.fromTo(q("glint"), { x: 0, rotation: 22, opacity: 0.95 }, { x: 1650, rotation: 22, opacity: 0.25, duration: 0.78, ease: "power2.inOut" }, 0.08);
+  tl.to(q("macro-wrap"), { opacity: 0, duration: 0.01 }, 0.95);
+
+  // Beat 1.5 cut to Flow Red Noir walk
+  tl.fromTo(q("vid-wrap"), { opacity: 0, scale: 1.28 }, { opacity: 1, scale: 1.04, duration: 0.06, ease: "power4.out" }, 0.95);
+  tl.to(q("vid-wrap"), { scale: 1.14, duration: 0.85, ease: "power1.in" }, 1.01);
+
+  // Neon slash beams + badge pulse on beat 2 (1.25s)
+  tl.fromTo(q("beam-l"), { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 0.85, duration: 0.18, ease: "power4.out" }, 0.96);
+  tl.fromTo(q("beam-r"), { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 0.85, duration: 0.18, ease: "power4.out" }, 0.96);
+  tl.to([q("beam-l"), q("beam-r")], { opacity: 0, duration: 0.22 }, 1.55);
+
+  tl.fromTo(q("badge"), { scale: 0, opacity: 0, rotation: -18 }, { scale: 1.15, opacity: 1, rotation: 0, duration: 0.16, ease: "back.out(2.5)" }, 1.25);
+  tl.to(q("badge"), { scale: 1.0, duration: 0.2 }, 1.41);
+  tl.to(q("badge"), { scale: 0.4, opacity: 0, duration: 0.14 }, 1.72);
+
+  // Beat 2 punch flash
+  tl.fromTo(q("flash"), { opacity: 0.55 }, { opacity: 0, duration: 0.12, ease: "power2.out" }, 1.25);
+  // Pre-cut flash into s2 split-screen
+  tl.fromTo(q("flash"), { opacity: 0 }, { opacity: 0.85, duration: 0.08, ease: "power2.in" }, 1.79);
 
   window.__timelines["s1"] = tl;
 })();

@@ -1,42 +1,112 @@
 <template>
 <style>
   @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo.ttf"); font-weight: 200 1000; }
-  #root { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#0d0a1f, #2a1f4d 60%, #120c24); }
+  #root { position: absolute; inset: 0; overflow: hidden; background: #140204; }
   #root .full { position: absolute; inset: 0; }
-  #root .zado { position: absolute; left: 50%; transform-origin: 50% 100%; }
-  #root .w3d { position: absolute; left: 120px; width: 768px; text-align: center; direction: rtl; }
-  #root .word { display: inline-block; font-family: "Cairo"; font-weight: 900; line-height: 1.1; color: #FFFDF8;
-    text-shadow: 0 2px 0 #5b2a5e, 0 4px 0 #5b2a5e, 0 6px 0 #5b2a5e, 0 8px 0 #5b2a5e, 0 10px 0 #5b2a5e, 0 12px 0 #5b2a5e, 0 14px 0 #5b2a5e, 0 16px 0 #5b2a5e, 0 18px 0 #5b2a5e, 0 20px 0 #2a1030, 0 22px 0 #2a1030, 0 24px 0 #2a1030, 0 34px 50px rgba(0,0,0,.45); }
-  #root .flash { background: #FFFDF8; }
 
-  #s6-rain { inset: -500px 0 0 0; opacity: .6;
-    background: repeating-linear-gradient(100deg, transparent 0 14px, rgba(255,253,248,.4) 14px 16px, transparent 16px 40px); }
-  #s6-bolt { background: radial-gradient(circle at 70% 10%, #fffdf8, rgba(166,245,217,.4) 40%, transparent 70%); opacity: 0; }
-  #s6-z { width: 700px; bottom: 320px; margin-left: -350px; }
-  #s6-tag { position: absolute; top: 300px; left: 120px; width: 768px; text-align: center; font: 900 52px "Cairo"; color: #FF8D9A; }
+  /* Part 1 (0..2.50s): Hero Red Noir Orbit Finale (Flow video) */
+  #s6-noir-wrap { overflow: hidden; transform-origin: 50% 50%; }
+  #s6-noir-vid { width: 1080px; height: 1920px; object-fit: cover; object-position: 50% 50%; display: block; }
+
+  #s6-tag-pill {
+    position: absolute; top: 245px; left: 90px; width: 820px; text-align: center; direction: rtl;
+  }
+  #s6-tag {
+    display: inline-block; padding: 10px 36px; border-radius: 999px;
+    background: rgba(28, 3, 7, 0.82); border: 3px solid #FF4D6D;
+    font-family: "Cairo"; font-weight: 900; font-size: 40px; color: #FFD6DF;
+    box-shadow: 0 0 28px rgba(255, 77, 109, 0.45);
+  }
+
+  /* Part 2 (2.50..4.375s): Rapid 4-World Vertical Slice Finale (@aicotamm 0:26) */
+  #s6-slices-wrap { opacity: 0; }
+  #root .slice { position: absolute; top: 0; height: 1920px; width: 270px; overflow: hidden; }
+  #root .slice-inner { position: absolute; top: 0; width: 1080px; height: 1920px; }
+  #root .slice-media { width: 1080px; height: 1920px; object-fit: cover; object-position: 50% 50%; display: block; }
+  #s6-sl1 { left: 0px; }    #s6-sl1 .slice-inner { left: 0px; }
+  #s6-sl2 { left: 270px; }  #s6-sl2 .slice-inner { left: -270px; }
+  #s6-sl3 { left: 540px; }  #s6-sl3 .slice-inner { left: -540px; }
+  #s6-sl4 { left: 810px; }  #s6-sl4 .slice-inner { left: -810px; }
+
+  #root .gline {
+    position: absolute; top: 0; bottom: 0; width: 7px;
+    background: linear-gradient(180deg, transparent, #FFD166 20%, #FFFDF8 50%, #FFD166 80%, transparent);
+    box-shadow: 0 0 26px rgba(255, 209, 102, 0.95);
+  }
+  #s6-g1 { left: 267px; }
+  #s6-g2 { left: 537px; }
+  #s6-g3 { left: 807px; }
+
+  #s6-title-wrap {
+    position: absolute; left: 90px; width: 820px; top: 1290px; text-align: center; direction: rtl;
+  }
+  #s6-w {
+    display: inline-block; font-family: "Cairo"; font-weight: 900; font-size: 126px; line-height: 1.06;
+    color: #FFFDF8; opacity: 0;
+    text-shadow:
+      0 3px 0 #5C0B1B, 0 6px 0 #5C0B1B, 0 9px 0 #3D0510, 0 14px 0 #1F0208,
+      0 26px 52px rgba(0, 0, 0, 0.95), 0 0 40px rgba(255, 77, 109, 0.55);
+  }
+
+  #s6-vig { background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(12, 0, 4, 0.78) 100%); pointer-events: none; }
+  #s6-flash { background: #FFFDF8; pointer-events: none; }
 </style>
 <div id="root" data-composition-id="s6" data-width="1080" data-height="1920" data-layout-allow-overflow data-layout-allow-overlap>
-  <div id="s6-rain" class="full"></div>
-  <div id="s6-bolt" class="full"></div>
-  <img id="s6-z" class="zado" src="assets/zado/helpful.png" alt="">
-  <div id="s6-t" class="w3d" style="top:390px"><span id="s6-w" class="word" style="font-size:150px" data-var-text="w_manager">مدبّر البيت</span></div>
-  <div id="s6-tag" data-var-text="tag_storm">٤ · العاصفة</div>
-  <div id="s6-flash" class="full flash"></div>
+  <!-- Part 1 (0..2.50s): Live Flow Veo Red Noir Orbit -->
+  <div id="s6-noir-wrap" class="full">
+    <video id="s6-noir-vid" class="clip" src="assets/flow/flow_noir.mp4" muted playsinline data-start="0" data-duration="2.5" data-media-start="1.35" data-track-index="1"></video>
+  </div>
+
+  <!-- Part 2 (2.50..4.375s): 4-World Rapid Slice Finale -->
+  <div id="s6-slices-wrap" class="full">
+    <div id="s6-sl1" class="slice"><div class="slice-inner"><video id="s6-v1" class="clip slice-media" src="assets/flow/flow_comic.mp4" muted playsinline data-start="2.5" data-duration="1.875" data-media-start="1.2" data-track-index="2"></video></div></div>
+    <div id="s6-sl2" class="slice"><div class="slice-inner"><video id="s6-v2" class="clip slice-media" src="assets/flow/flow_noir.mp4" muted playsinline data-start="2.5" data-duration="1.875" data-media-start="0.9" data-track-index="3"></video></div></div>
+    <div id="s6-sl3" class="slice"><div class="slice-inner"><video id="s6-v3" class="clip slice-media" src="assets/flow/flow_dune1.mp4" muted playsinline data-start="2.5" data-duration="1.875" data-media-start="0.2" data-track-index="4"></video></div></div>
+    <div id="s6-sl4" class="slice"><div class="slice-inner"><img id="s6-i4" class="slice-media" src="assets/flow/world_cyber.jpg" alt=""></div></div>
+    <div id="s6-g1" class="gline"></div>
+    <div id="s6-g2" class="gline"></div>
+    <div id="s6-g3" class="gline"></div>
+  </div>
+
+  <div id="s6-vig" class="full"></div>
+  <div id="s6-tag-pill"><span id="s6-tag">٠٤ · الساحة الحمراء</span></div>
+  <div id="s6-title-wrap"><span id="s6-w">النبتة ثابتة</span></div>
+  <div id="s6-flash" class="full"></div>
 </div>
 <script>
 (function () {
   const tl = gsap.timeline({ paused: true });
   const q = (s) => "#s6-" + s;
-  tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.14, ease: "power2.out" }, 0);
-  tl.fromTo(q("rain"), { y: 0, x: 0 }, { y: 500, x: -80, duration: 4.375, ease: "none" }, 0);
-  tl.fromTo(q("bolt"), { opacity: 0.85 }, { opacity: 0, duration: 0.18 }, 0.625);
-  tl.fromTo(q("bolt"), { opacity: 0.85 }, { opacity: 0, duration: 0.18 }, 1.875);
-  tl.fromTo(q("bolt"), { opacity: 0.85 }, { opacity: 0, duration: 0.18 }, 2.5);
-  tl.fromTo(q("bolt"), { opacity: 0.85 }, { opacity: 0, duration: 0.18 }, 3.75);
-  tl.fromTo(q("z"), { rotation: -4 }, { rotation: 4, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 13 }, 0);
-  tl.fromTo(q("w"), { opacity: 0, rotationX: 90, z: -500, scale: 2, transformPerspective: 900 }, { opacity: 1, rotationX: 0, rotationY: 0, z: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)" }, 0.625);
-  tl.fromTo(q("tag"), { opacity: 0 }, { opacity: 1, duration: 0.25 }, 1.25);
-  tl.fromTo(q("z"), { scale: 1 }, { scale: 1.12, duration: 0.25, ease: "back.out(3)" }, 3.125);
+
+  // Part 1: Hero orbit on Red Noir floor
+  tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.16, ease: "power3.out" }, 0);
+  tl.fromTo(q("noir-wrap"), { scale: 1.18 }, { scale: 1.02, duration: 0.25, ease: "power4.out" }, 0);
+  tl.to(q("noir-wrap"), { scale: 1.14, duration: 2.22, ease: "none" }, 0.25);
+
+  tl.fromTo(q("tag-pill"), { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: "power3.out" }, 0.08);
+  tl.fromTo(q("w"), { scale: 2.0, opacity: 0, y: 60 }, { scale: 1.0, opacity: 1, y: 0, duration: 0.24, ease: "power4.out" }, 0.625);
+  tl.to(q("w"), { scale: 1.07, duration: 0.09, yoyo: true, repeat: 1 }, 1.25);
+  tl.to(q("w"), { scale: 1.07, duration: 0.09, yoyo: true, repeat: 1 }, 1.875);
+
+  // Part 2 (2.50s): 4-World Rapid Slice Finale (@aicotamm 0:26!)
+  tl.fromTo(q("flash"), { opacity: 0.85 }, { opacity: 0, duration: 0.14, ease: "power3.out" }, 2.50);
+  tl.to(q("slices-wrap"), { opacity: 1, duration: 0.02 }, 2.50);
+  tl.to(q("tag-pill"), { opacity: 0, duration: 0.14 }, 2.50);
+  tl.fromTo(q("sl1"), { y: 140 }, { y: 0, duration: 0.22, ease: "power4.out" }, 2.50);
+  tl.fromTo(q("sl2"), { y: -140 }, { y: 0, duration: 0.22, ease: "power4.out" }, 2.56);
+  tl.fromTo(q("sl3"), { y: 140 }, { y: 0, duration: 0.22, ease: "power4.out" }, 2.62);
+  tl.fromTo(q("sl4"), { y: -140 }, { y: 0, duration: 0.22, ease: "power4.out" }, 2.68);
+
+  // Rapid half-beat pulses building to climax
+  tl.fromTo(q("flash"), { opacity: 0.45 }, { opacity: 0, duration: 0.1 }, 3.125);
+  tl.to([q("sl1"), q("sl3")], { y: -28, duration: 0.08, yoyo: true, repeat: 1 }, 3.125);
+  tl.to([q("sl2"), q("sl4")], { y: 28, duration: 0.08, yoyo: true, repeat: 1 }, 3.125);
+
+  tl.fromTo(q("flash"), { opacity: 0.55 }, { opacity: 0, duration: 0.1 }, 3.75);
+  tl.to(q("w"), { scale: 1.12, duration: 0.12, yoyo: true, repeat: 1 }, 3.75);
+
+  // Climax white-gold flash into closer
+  tl.fromTo(q("flash"), { opacity: 0 }, { opacity: 0.98, duration: 0.12, ease: "power2.in" }, 4.24);
 
   window.__timelines["s6"] = tl;
 })();

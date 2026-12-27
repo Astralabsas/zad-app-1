@@ -1,42 +1,146 @@
 <template>
 <style>
   @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo.ttf"); font-weight: 200 1000; }
-  #root { position: absolute; inset: 0; overflow: hidden; background: #7AE3B6; }
+  #root { position: absolute; inset: 0; overflow: hidden; background: #080508; }
   #root .full { position: absolute; inset: 0; }
-  #root .zado { position: absolute; left: 50%; transform-origin: 50% 100%; }
-  #root .w3d { position: absolute; left: 120px; width: 768px; text-align: center; direction: rtl; }
-  #root .word { display: inline-block; font-family: "Cairo"; font-weight: 900; line-height: 1.1; color: #FFFDF8;
-    text-shadow: 0 2px 0 #1B4332, 0 4px 0 #1B4332, 0 6px 0 #1B4332, 0 8px 0 #1B4332, 0 10px 0 #1B4332, 0 12px 0 #1B4332, 0 14px 0 #1B4332, 0 16px 0 #1B4332, 0 18px 0 #1B4332, 0 20px 0 #143225, 0 22px 0 #143225, 0 24px 0 #143225, 0 34px 50px rgba(0,0,0,.45); }
-  #root .flash { background: #FFFDF8; }
 
-  #root .zado { width: 820px; bottom: 260px; margin-left: -410px; }
+  /* 4-World vertical split-screen slices aligned on Zado's exact vertical axis */
+  #root .slice { position: absolute; top: 0; height: 1920px; width: 270px; overflow: hidden; }
+  #root .slice-inner { position: absolute; top: 0; width: 1080px; height: 1920px; }
+  #root .slice-media { width: 1080px; height: 1920px; object-fit: cover; object-position: 50% 50%; display: block; }
+
+  #s2-sl1 { left: 0px; }
+  #s2-sl1 .slice-inner { left: 0px; }
+  #s2-sl2 { left: 270px; }
+  #s2-sl2 .slice-inner { left: -270px; }
+  #s2-sl3 { left: 540px; }
+  #s2-sl3 .slice-inner { left: -540px; }
+  #s2-sl4 { left: 810px; }
+  #s2-sl4 .slice-inner { left: -810px; }
+
+  /* Glowing vertical laser dividers between the 4 worlds */
+  #root .divline {
+    position: absolute; top: 0; bottom: 0; width: 6px;
+    background: linear-gradient(180deg, rgba(255,253,248,0.15), #FFFDF8 25%, #FFFDF8 75%, rgba(255,253,248,0.15));
+    box-shadow: 0 0 22px rgba(255, 253, 248, 0.95), 0 0 48px rgba(122, 227, 182, 0.45);
+  }
+  #s2-d1 { left: 267px; }
+  #s2-d2 { left: 537px; }
+  #s2-d3 { left: 807px; }
+
+  /* Chromatic speed slashes (@aicotamm 0:03-0:04) */
+  #root .slash {
+    position: absolute; left: -300px; width: 1800px; height: 14px; opacity: 0;
+    box-shadow: 0 0 32px currentColor;
+  }
+  #s2-sh1 { top: 440px; background: #FF3B5C; color: #FF3B5C; }
+  #s2-sh2 { top: 472px; background: #FFD166; color: #FFD166; height: 9px; }
+  #s2-sh3 { top: 500px; background: #38BDF8; color: #38BDF8; height: 11px; }
+  #s2-sh4 { top: 1360px; background: #7AE3B6; color: #7AE3B6; height: 12px; }
+
+  /* Metallic 3D cinema titles strictly inside TikTok safe zone */
+  #root .title-band {
+    position: absolute; left: 90px; width: 820px; text-align: center; direction: rtl;
+  }
+  #s2-t1 { top: 270px; }
+  #s2-t2 { top: 1290px; }
+  #root .metal {
+    display: inline-block; font-family: "Cairo"; font-weight: 900; line-height: 1.06;
+    color: #FFFDF8; letter-spacing: -1px;
+    text-shadow:
+      0 3px 0 #18181B, 0 6px 0 #18181B, 0 9px 0 #18181B, 0 12px 0 #09090B,
+      0 16px 0 #09090B, 0 24px 48px rgba(0, 0, 0, 0.92), 0 0 36px rgba(255, 253, 248, 0.35);
+  }
+  #s2-w1 { font-size: 142px; opacity: 0; }
+  #s2-w2 { font-size: 138px; color: #FFE8A3; opacity: 0;
+    text-shadow:
+      0 3px 0 #4A2B04, 0 6px 0 #4A2B04, 0 9px 0 #2B1702, 0 14px 0 #140A00,
+      0 26px 52px rgba(0, 0, 0, 0.95), 0 0 40px rgba(255, 209, 102, 0.55);
+  }
+
+  #s2-scrim { background: linear-gradient(180deg, rgba(0,0,0,0.62) 0%, transparent 26%, transparent 64%, rgba(0,0,0,0.72) 100%); pointer-events: none; }
+  #s2-flash { background: #FFFDF8; pointer-events: none; }
 </style>
 <div id="root" data-composition-id="s2" data-width="1080" data-height="1920" data-layout-allow-overflow data-layout-allow-overlap>
-  <div id="s2-bg0" class="full clip" data-start="0.0" data-duration="0.625" style="background:#7AE3B6"></div>
-  <img id="s2-p0" class="zado clip" data-start="0.0" data-duration="0.625" src="assets/zado/happy.png" alt="">
-  <div id="s2-bg1" class="full clip" data-start="0.625" data-duration="0.625" style="background:#1B4332"></div>
-  <img id="s2-p1" class="zado clip" data-start="0.625" data-duration="0.625" src="assets/zado/idea.png" alt="">
-  <div id="s2-bg2" class="full clip" data-start="1.25" data-duration="0.625" style="background:#FF8D9A"></div>
-  <img id="s2-p2" class="zado clip" data-start="1.25" data-duration="0.625" src="assets/zado/travel.png" alt="">
-  <div id="s2-bg3" class="full clip" data-start="1.875" data-duration="0.625" style="background:#A6F5D9"></div>
-  <img id="s2-p3" class="zado clip" data-start="1.875" data-duration="0.625" src="assets/zado/kitchen.png" alt="">
-  <div id="s2-t" class="w3d" style="top:390px"><span id="s2-w" class="word" style="font-size:150px" data-var-text="w_seed">بذرة وحدة</span></div>
+  <!-- Slice 1: Red Noir (Flow video) -->
+  <div id="s2-sl1" class="slice">
+    <div class="slice-inner">
+      <video id="s2-v1" class="clip slice-media" src="assets/flow/flow_noir.mp4" muted playsinline data-start="0" data-duration="2.5" data-media-start="0.6" data-track-index="1"></video>
+    </div>
+  </div>
+  <!-- Slice 2: B&W Comic (Flow video) -->
+  <div id="s2-sl2" class="slice">
+    <div class="slice-inner">
+      <video id="s2-v2" class="clip slice-media" src="assets/flow/flow_comic.mp4" muted playsinline data-start="0" data-duration="2.5" data-media-start="0.4" data-track-index="2"></video>
+    </div>
+  </div>
+  <!-- Slice 3: Gold Vault (Pixar 3D) -->
+  <div id="s2-sl3" class="slice">
+    <div class="slice-inner">
+      <img id="s2-i3" class="slice-media" src="assets/flow/world_gold.jpg" alt="">
+    </div>
+  </div>
+  <!-- Slice 4: Cyber Hologram (Pixar 3D) -->
+  <div id="s2-sl4" class="slice">
+    <div class="slice-inner">
+      <img id="s2-i4" class="slice-media" src="assets/flow/world_cyber.jpg" alt="">
+    </div>
+  </div>
 
-  <div id="s2-flash" class="full flash"></div>
+  <div id="s2-scrim" class="full"></div>
+
+  <div id="s2-d1" class="divline"></div>
+  <div id="s2-d2" class="divline"></div>
+  <div id="s2-d3" class="divline"></div>
+
+  <div id="s2-sh1" class="slash"></div>
+  <div id="s2-sh2" class="slash"></div>
+  <div id="s2-sh3" class="slash"></div>
+  <div id="s2-sh4" class="slash"></div>
+
+  <div id="s2-t1" class="title-band"><span id="s2-w1" class="metal" data-var-text="w_suit">بدلة وحدة</span></div>
+  <div id="s2-t2" class="title-band"><span id="s2-w2" class="metal" data-var-text="w_worlds">أربع عوالم</span></div>
+
+  <div id="s2-flash" class="full"></div>
 </div>
 <script>
 (function () {
   const tl = gsap.timeline({ paused: true });
   const q = (s) => "#s2-" + s;
-  tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.14, ease: "power2.out" }, 0);
-  tl.fromTo(q("p0"), { scale: 1.25, rotation: 8 }, { scale: 1, rotation: 0, duration: 0.3, ease: "back.out(3)" }, 0.0);
-  tl.fromTo(q("p1"), { scale: 1.25, rotation: -8 }, { scale: 1, rotation: 0, duration: 0.3, ease: "back.out(3)" }, 0.625);
-  tl.fromTo(q("p2"), { scale: 1.25, rotation: 8 }, { scale: 1, rotation: 0, duration: 0.3, ease: "back.out(3)" }, 1.25);
-  tl.fromTo(q("p3"), { scale: 1.25, rotation: -8 }, { scale: 1, rotation: 0, duration: 0.3, ease: "back.out(3)" }, 1.875);
-  tl.fromTo(q("w"), { opacity: 0, rotationX: -75, z: -400, scale: 1.6, transformPerspective: 900 }, { opacity: 1, rotationX: 0, rotationY: 0, z: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)" }, 0.0);
-  tl.fromTo(q("w"), { scale: 1.12 }, { scale: 1, duration: 0.2, ease: "power2.out" }, 0.625);
-  tl.fromTo(q("w"), { scale: 1.12 }, { scale: 1, duration: 0.2, ease: "power2.out" }, 1.25);
-  tl.fromTo(q("w"), { scale: 1.12 }, { scale: 1, duration: 0.2, ease: "power2.out" }, 1.875);
+
+  // Beat 0 (0.00s): Opening snap — all 4 vertical world slices slam in from alternating directions!
+  tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.14, ease: "power3.out" }, 0);
+  tl.fromTo(q("sl1"), { y: -1920 }, { y: 0, duration: 0.24, ease: "power4.out" }, 0.00);
+  tl.fromTo(q("sl2"), { y: 1920 }, { y: 0, duration: 0.24, ease: "power4.out" }, 0.07);
+  tl.fromTo(q("sl3"), { y: -1920 }, { y: 0, duration: 0.24, ease: "power4.out" }, 0.14);
+  tl.fromTo(q("sl4"), { y: 1920 }, { y: 0, duration: 0.24, ease: "power4.out" }, 0.21);
+
+  tl.fromTo([q("d1"), q("d2"), q("d3")], { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.22, stagger: 0.06, ease: "power4.out" }, 0.10);
+
+  // Subtle living motion inside the 2 still slices so all 4 slices breathe
+  tl.fromTo(q("i3"), { scale: 1.02 }, { scale: 1.12, duration: 2.45, ease: "none" }, 0);
+  tl.fromTo(q("i4"), { scale: 1.08 }, { scale: 1.0, duration: 2.45, ease: "none" }, 0);
+
+  // Beat 1 (0.18s): "بدلة وحدة" slams in at top safe zone
+  tl.fromTo(q("w1"), { scale: 2.1, opacity: 0, y: -50 }, { scale: 1.0, opacity: 1, y: 0, duration: 0.22, ease: "power4.out" }, 0.18);
+  // Beat 2 (0.625s): micro beat bounce
+  tl.to(q("w1"), { scale: 1.06, duration: 0.08, yoyo: true, repeat: 1, ease: "power2.out" }, 0.625);
+
+  // Beat 3 (1.25s): "أربع عوالم" slams in + chromatic speed-slashes streak across!
+  tl.fromTo(q("flash"), { opacity: 0.65 }, { opacity: 0, duration: 0.12, ease: "power2.out" }, 1.25);
+  tl.fromTo(q("w2"), { scale: 2.2, opacity: 0, y: 60 }, { scale: 1.0, opacity: 1, y: 0, duration: 0.22, ease: "power4.out" }, 1.25);
+  tl.fromTo(q("sh1"), { x: -1600, rotation: -14, opacity: 0.95 }, { x: 1600, rotation: -14, opacity: 0.1, duration: 0.42, ease: "power3.inOut" }, 1.25);
+  tl.fromTo(q("sh2"), { x: 1600, rotation: -14, opacity: 0.95 }, { x: -1600, rotation: -14, opacity: 0.1, duration: 0.38, ease: "power3.inOut" }, 1.32);
+  tl.fromTo(q("sh3"), { x: -1600, rotation: -14, opacity: 0.95 }, { x: 1600, rotation: -14, opacity: 0.1, duration: 0.40, ease: "power3.inOut" }, 1.40);
+  tl.fromTo(q("sh4"), { x: 1600, rotation: -14, opacity: 0.95 }, { x: -1600, rotation: -14, opacity: 0.1, duration: 0.38, ease: "power3.inOut" }, 1.875);
+
+  // Beat 4 (1.875s): Rapid alternating slice punch & whip into World 1 (Comic)
+  tl.to(q("sl1"), { y: -38, duration: 0.08, yoyo: true, repeat: 1 }, 1.875);
+  tl.to(q("sl2"), { y: 38, duration: 0.08, yoyo: true, repeat: 1 }, 1.875);
+  tl.to(q("sl3"), { y: -38, duration: 0.08, yoyo: true, repeat: 1 }, 1.875);
+  tl.to(q("sl4"), { y: 38, duration: 0.08, yoyo: true, repeat: 1 }, 1.875);
+
+  tl.fromTo(q("flash"), { opacity: 0 }, { opacity: 0.95, duration: 0.1, ease: "power2.in" }, 2.38);
 
   window.__timelines["s2"] = tl;
 })();

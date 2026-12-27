@@ -1,49 +1,161 @@
 <template>
 <style>
   @font-face { font-family: "Cairo"; src: url("assets/fonts/Cairo.ttf"); font-weight: 200 1000; }
-  #root { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#02110d, #04271f 55%, #021a14); }
+  #root { position: absolute; inset: 0; overflow: hidden; background: #020810; }
   #root .full { position: absolute; inset: 0; }
-  #root .zado { position: absolute; left: 50%; transform-origin: 50% 100%; }
-  #root .w3d { position: absolute; left: 120px; width: 768px; text-align: center; direction: rtl; }
-  #root .word { display: inline-block; font-family: "Cairo"; font-weight: 900; line-height: 1.1; color: #FFFDF8;
-    text-shadow: 0 2px 0 #1B4332, 0 4px 0 #1B4332, 0 6px 0 #1B4332, 0 8px 0 #1B4332, 0 10px 0 #1B4332, 0 12px 0 #1B4332, 0 14px 0 #1B4332, 0 16px 0 #1B4332, 0 18px 0 #1B4332, 0 20px 0 #143225, 0 22px 0 #143225, 0 24px 0 #143225, 0 34px 50px rgba(0,0,0,.45); }
-  #root .flash { background: #FFFDF8; }
 
-  #s5-grid { left: -50%; right: -50%; top: 50%; bottom: -40%; transform-origin: 50% 0;
-    background-image: linear-gradient(rgba(122,227,182,.45) 2px, transparent 2px), linear-gradient(90deg, rgba(122,227,182,.45) 2px, transparent 2px);
-    background-size: 120px 120px; }
-  #s5-sprout { position: absolute; width: 900px; left: 90px; top: 500px; }
-  #s5-z { width: 640px; bottom: 520px; margin-left: -320px; filter: drop-shadow(0 0 60px rgba(166,245,217,.7)) hue-rotate(10deg); }
-  #s5-scan { background: repeating-linear-gradient(transparent 0 6px, rgba(166,245,217,.08) 6px 8px); }
-  #s5-term { position: absolute; left: 150px; width: 600px; top: 410px; padding: 34px 44px; border: 3px solid #7AE3B6; border-radius: 22px;
-    background: rgba(2,17,13,.75); direction: rtl; font: 900 150px "Cairo"; color: #A6F5D9; text-shadow: 0 0 30px rgba(122,227,182,.9); }
-  #s5-cmd { display: inline-block; }
-  #s5-tag { position: absolute; top: 300px; left: 120px; width: 768px; text-align: center; font: 900 52px "Cairo"; color: #7AE3B6; }
+  /* Breakdown Part 1 (0..3.125s): Low-angle Flow Sunset Dune -> Dark Cyber Transition */
+  #s5-dune2-wrap { overflow: hidden; transform-origin: 50% 52%; }
+  #s5-dune2-vid { width: 1080px; height: 1920px; object-fit: cover; object-position: 50% 50%; display: block; }
+  #s5-dark-veil { background: linear-gradient(180deg, #020810, #041426 55%, #020810); opacity: 0; }
+
+  /* Glowing cyan eyes in blackout (@aicotamm 0:24) */
+  #s5-eyes {
+    position: absolute; left: 290px; top: 820px; width: 500px; height: 120px;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 70px; box-sizing: border-box;
+    opacity: 0;
+  }
+  #root .eye-glow {
+    width: 118px; height: 40px; border-radius: 10px;
+    background: #38F2FF;
+    box-shadow: 0 0 28px #38F2FF, 0 0 72px rgba(56, 242, 255, 0.9), 0 0 120px rgba(56, 242, 255, 0.55);
+  }
+
+  /* Drop Part 2 (3.125..7.50s): Cyber Hologram World (@aicotamm 0:19-0:25) */
+  #s5-cyber-wrap { overflow: hidden; transform-origin: 50% 48%; opacity: 0; }
+  #s5-cyber-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+  #s5-scanlines {
+    background: repeating-linear-gradient(0deg, transparent 0 6px, rgba(56, 242, 255, 0.08) 6px 8px);
+    pointer-events: none; opacity: 0;
+  }
+  #s5-sweep {
+    position: absolute; left: 0; right: 0; height: 16px; top: -40px;
+    background: linear-gradient(90deg, transparent, #38F2FF 30%, #FFFDF8 50%, #38F2FF 70%, transparent);
+    box-shadow: 0 0 40px #38F2FF; opacity: 0;
+  }
+
+  /* World Tag */
+  #s5-tag-pill {
+    position: absolute; top: 245px; left: 90px; width: 820px; text-align: center; direction: rtl; opacity: 0;
+  }
+  #s5-tag {
+    display: inline-block; padding: 10px 36px; border-radius: 999px;
+    background: rgba(2, 16, 28, 0.84); border: 3px solid #38F2FF;
+    font-family: "Cairo"; font-weight: 900; font-size: 40px; color: #A6F8FF;
+    box-shadow: 0 0 28px rgba(56, 242, 255, 0.35);
+  }
+
+  /* Cyber Terminal Box (@aicotamm 0:23: "> whoami" -> "> زادو") */
+  #s5-term {
+    position: absolute; left: 105px; width: 790px; top: 1125px;
+    background: rgba(3, 14, 24, 0.9); border: 4px solid #38F2FF; border-radius: 22px;
+    padding: 24px 36px; box-sizing: border-box;
+    box-shadow: 0 0 45px rgba(56, 242, 255, 0.45), 0 24px 50px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+  }
+  #s5-term-hdr {
+    font-family: "Space Mono"; font-size: 22px; color: rgba(166, 248, 255, 0.65);
+    letter-spacing: 2px; margin-bottom: 10px; text-transform: uppercase;
+  }
+  #s5-term-row {
+    display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 92px;
+  }
+  #s5-cmd1 {
+    font-family: "Space Mono"; font-weight: 700; font-size: 58px; color: #38F2FF;
+    text-shadow: 0 0 20px rgba(56, 242, 255, 0.8);
+  }
+  #s5-cmd2 {
+    position: absolute; left: 0; right: 0; text-align: center; direction: rtl;
+    font-family: "Cairo"; font-weight: 900; font-size: 86px; color: #7AE3B6;
+    text-shadow: 0 0 28px rgba(122, 227, 182, 0.85); opacity: 0;
+  }
+
+  /* Giant "مدبّر البيت" Slam (mirroring "THE BOSS" at @aicotamm 0:25) */
+  #s5-boss-wrap {
+    position: absolute; left: 90px; width: 820px; top: 1320px; text-align: center; direction: rtl;
+  }
+  #s5-boss {
+    display: inline-block; font-family: "Cairo"; font-weight: 900; font-size: 132px; line-height: 1.06;
+    color: #FFFDF8; opacity: 0;
+    text-shadow:
+      0 3px 0 #0B3A4D, 0 6px 0 #0B3A4D, 0 9px 0 #072636, 0 14px 0 #041621,
+      0 26px 54px rgba(0, 0, 0, 0.95), 0 0 42px rgba(56, 242, 255, 0.72);
+  }
+
+  #s5-vig { background: radial-gradient(circle at 50% 46%, transparent 36%, rgba(1, 6, 12, 0.85) 100%); pointer-events: none; }
+  #s5-flash { background: #A6F8FF; pointer-events: none; }
 </style>
 <div id="root" data-composition-id="s5" data-width="1080" data-height="1920" data-layout-allow-overflow data-layout-allow-overlap>
-  <div id="s5-grid" class="full"></div>
-  <div id="s5-sp" class="full clip" data-start="0" data-duration="3.125"><img id="s5-sprout" src="assets/zado/sprout.png" alt=""></div>
-  <div id="s5-holo" class="full clip" data-start="3.125" data-duration="4.375">
-    <img id="s5-z" class="zado" src="assets/zado/agent.png" alt="">
-    <div id="s5-term"><span id="s5-cmd" data-var-text="w_cmd">&lt; زادو</span></div>
-    <div id="s5-tag" data-var-text="tag_riyadh">٣ · الرياض</div>
+  <!-- Breakdown (0..2.15s): Live Flow Sunset Dune -->
+  <div id="s5-dune2-wrap" class="full">
+    <video id="s5-dune2-vid" class="clip" src="assets/flow/flow_dune2.mp4" muted playsinline data-start="0" data-duration="2.2" data-media-start="0.3" data-track-index="1"></video>
   </div>
-  <div id="s5-scan" class="full"></div>
-  <div id="s5-flash" class="full flash"></div>
+
+  <!-- Dark Cyber Blackout + Glowing Cyan Eyes (2.15..3.125s) -->
+  <div id="s5-dark-veil" class="full"></div>
+  <div id="s5-eyes" data-layout-ignore>
+    <div class="eye-glow"></div>
+    <div class="eye-glow"></div>
+  </div>
+
+  <!-- Beat Drop (3.125..7.50s): Pixar 3D Cyber Hologram Zado -->
+  <div id="s5-cyber-wrap" class="full">
+    <img id="s5-cyber-img" src="assets/flow/world_cyber.jpg" alt="">
+  </div>
+  <div id="s5-scanlines" class="full"></div>
+  <div id="s5-sweep"></div>
+
+  <div id="s5-vig" class="full"></div>
+  <div id="s5-tag-pill"><span id="s5-tag">٠٣ · الذكاء السايبر</span></div>
+
+  <div id="s5-term">
+    <div id="s5-term-hdr">ZAD-OS // WHOAMI</div>
+    <div id="s5-term-row" style="position:relative;">
+      <span id="s5-cmd1">&gt; whoami_</span>
+      <span id="s5-cmd2">&gt; زادو</span>
+    </div>
+  </div>
+
+  <div id="s5-boss-wrap"><span id="s5-boss" data-var-text="w_boss">مدبّر البيت</span></div>
+  <div id="s5-flash" class="full"></div>
 </div>
 <script>
 (function () {
   const tl = gsap.timeline({ paused: true });
   const q = (s) => "#s5-" + s;
-  tl.fromTo(q("flash"), { opacity: 0.9 }, { opacity: 0, duration: 0.14, ease: "power2.out" }, 0);
-  tl.fromTo(q("grid"), { rotationX: 72, transformPerspective: 700, backgroundPositionY: "0px" }, { rotationX: 72, backgroundPositionY: "960px", duration: 7.5, ease: "none" }, 0);
-  tl.fromTo(q("sprout"), { scale: 0.6, rotation: -12, opacity: 0 }, { scale: 1.15, rotation: 6, opacity: 1, duration: 3.0, ease: "power1.inOut" }, 0);
-  tl.fromTo(q("z"), { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, 3.125);
-  tl.fromTo(q("z"), { y: 0 }, { y: -16, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 11 }, 3.6);
-  tl.fromTo(q("term"), { opacity: 0, scaleY: 0.05 }, { opacity: 1, scaleY: 1, duration: 0.2 }, 3.4);
-  tl.fromTo(q("cmd"), { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.9, ease: "steps(5)" }, 3.6);
-  tl.fromTo(q("tag"), { opacity: 0 }, { opacity: 1, duration: 0.25 }, 4.4);
-  tl.fromTo(q("term"), { x: 0 }, { x: 10, duration: 0.05, yoyo: true, repeat: 3 }, 5.0);
+
+  // Breakdown opens softly on Flow sunset desert clip
+  tl.fromTo(q("flash"), { opacity: 0.7 }, { opacity: 0, duration: 0.22, ease: "power2.out" }, 0);
+  tl.fromTo(q("dune2-wrap"), { scale: 1.0 }, { scale: 1.18, duration: 2.18, ease: "power1.in" }, 0);
+
+  // Pull into cyber blackout + glowing cyan eyes right before the massive drop (2.0..3.125s)
+  tl.fromTo(q("dark-veil"), { opacity: 0 }, { opacity: 0.96, duration: 0.32, ease: "power2.in" }, 1.95);
+  tl.fromTo(q("eyes"), { opacity: 0, scale: 0.65 }, { opacity: 1, scale: 1.05, duration: 0.28, ease: "power3.out" }, 2.28);
+  tl.to(q("eyes"), { scale: 1.32, opacity: 0, duration: 0.22, ease: "power3.in" }, 2.90);
+
+  // MASSIVE DROP at 3.125s (15.625s global = exact end of musical breakdown!)
+  tl.fromTo(q("flash"), { opacity: 0.92 }, { opacity: 0, duration: 0.18, ease: "power3.out" }, 3.125);
+  tl.fromTo(q("cyber-wrap"), { opacity: 0, scale: 1.24 }, { opacity: 1, scale: 1.03, duration: 0.22, ease: "power4.out" }, 3.125);
+  tl.to(q("cyber-wrap"), { scale: 1.13, duration: 4.25, ease: "none" }, 3.35);
+  tl.fromTo(q("scanlines"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 3.125);
+  tl.fromTo(q("sweep"), { y: 0, opacity: 0.95 }, { y: 1980, opacity: 0.25, duration: 1.1, ease: "power1.inOut" }, 3.2);
+  tl.fromTo(q("tag-pill"), { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: "power3.out" }, 3.25);
+
+  // Terminal appears at 3.75s: "> whoami_" -> switches on beat to "> زادو" at 4.75s
+  tl.fromTo(q("term"), { y: 80, scale: 0.86, opacity: 0 }, { y: 0, scale: 1.0, opacity: 1, duration: 0.24, ease: "back.out(1.7)" }, 3.75);
+  tl.to(q("cmd1"), { opacity: 0, duration: 0.08 }, 4.70);
+  tl.fromTo(q("cmd2"), { scale: 1.5, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.2, ease: "back.out(2)" }, 4.78);
+  tl.fromTo(q("flash"), { opacity: 0.45 }, { opacity: 0, duration: 0.12 }, 4.78);
+
+  // Move terminal up slightly and slam "مدبّر البيت" (THE BOSS) at 5.625s!
+  tl.to(q("term"), { y: -155, scale: 0.88, opacity: 0.88, duration: 0.22, ease: "power3.out" }, 5.55);
+  tl.fromTo(q("boss"), { scale: 2.3, opacity: 0, y: 60 }, { scale: 1.0, opacity: 1, y: 0, duration: 0.24, ease: "power4.out" }, 5.625);
+  tl.fromTo(q("flash"), { opacity: 0.65 }, { opacity: 0, duration: 0.14 }, 5.625);
+  // Beat shake on 6.25s & 6.875s
+  tl.to(q("boss"), { scale: 1.07, duration: 0.08, yoyo: true, repeat: 1 }, 6.25);
+  tl.to(q("boss"), { scale: 1.07, duration: 0.08, yoyo: true, repeat: 1 }, 6.875);
+
+  tl.fromTo(q("flash"), { opacity: 0 }, { opacity: 0.92, duration: 0.1, ease: "power2.in" }, 7.38);
 
   window.__timelines["s5"] = tl;
 })();
