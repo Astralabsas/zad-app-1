@@ -13,17 +13,25 @@
     background: radial-gradient(circle, rgba(255,253,248,1), rgba(166,245,217,.0) 65%); }
   #s7-big { position: absolute; width: 1500px; left: -210px; top: 120px; transform-origin: 50% 100%; opacity: .9; }
   #s7-z { width: 820px; bottom: 250px; margin-left: -410px; }
-  #s7-logo { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font: 520px/1 "Lalezar"; color: #1B734E;
+  #s7-logo { position: absolute; left: 0; right: 0; top: 560px; text-align: center; font: 520px/1 "Lalezar"; color: #1B734E;
     text-shadow: 0 6px 0 #0d3d29, 0 12px 0 #0d3d29, 0 18px 0 #0d3d29, 0 40px 60px rgba(13,61,41,.35); }
   #s7-veil { background: #FFFDF8; }
+  #s7-slogan { position: absolute; left: 0; right: 0; top: 1240px; text-align: center; direction: rtl; font: 92px "Lalezar"; color: #1B734E; }
+  #s7-cta { position: absolute; left: 0; right: 0; top: 1470px; text-align: center; direction: rtl; }
+  #s7-btn { display: inline-block; padding: 30px 70px; border-radius: 999px; background: #1B734E; color: #FFFDF8; font: 76px "Lalezar";
+    box-shadow: 0 10px 0 #0d3d29, 0 30px 50px rgba(13,61,41,.35); }
 </style>
 <div id="root" data-composition-id="s7" data-width="1080" data-height="1920" data-layout-allow-overflow data-layout-allow-overlap>
   <div id="s7-sun"></div>
   <img id="s7-big" src="assets/zado/sprout.png" alt="">
   <img id="s7-z" class="zado" src="assets/zado/hero.png" alt="">
-  <div id="s7-t" class="w3d clip" data-start="0" data-duration="3.125" style="top:220px"><span id="s7-w" class="word" style="font-size:190px" data-var-text="w_steady">النبتة ثابتة</span></div>
-  <div id="s7-veil" class="full clip" data-start="3.125" data-duration="2.5"></div>
-  <div id="s7-l" class="full clip" data-start="3.125" data-duration="2.5"><div id="s7-logo" data-var-text="w_logo">زاد</div></div>
+  <div id="s7-t" class="w3d clip" data-start="0" data-duration="2.5" style="top:220px"><span id="s7-w" class="word" style="font-size:190px" data-var-text="w_steady">النبتة ثابتة</span></div>
+  <div id="s7-veil" class="full clip" data-start="2.5" data-duration="3.125"></div>
+  <div id="s7-l" class="full clip" data-start="2.5" data-duration="3.125">
+    <div id="s7-logo" data-var-text="w_logo">زاد</div>
+    <div id="s7-slogan" data-var-text="w_slogan">بيت واحد، على نفس الصفحة</div>
+    <div id="s7-cta"><span id="s7-btn" data-var-text="w_cta">حمّل زاد من Google Play</span></div>
+  </div>
   <div id="s7-flash" class="full flash"></div>
 </div>
 <script>
@@ -36,9 +44,11 @@
   tl.fromTo(q("z"), { y: 900 }, { y: 0, duration: 0.5, ease: "back.out(1.6)" }, 0);
   tl.fromTo(q("z"), { y: 0 }, { y: -14, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 7 }, 0.6);
   tl.fromTo(q("w"), { opacity: 0, rotationX: -75, z: -400, scale: 1.6, transformPerspective: 900 }, { opacity: 1, rotationX: 0, rotationY: 0, z: 0, scale: 1, duration: 0.32, ease: "back.out(2.2)" }, 0.625);
-  tl.fromTo(q("veil"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 3.125);
-  tl.fromTo(q("logo"), { scale: 2.4, opacity: 0, rotationX: -60, transformPerspective: 900 }, { scale: 1, opacity: 1, rotationX: 0, duration: 0.45, ease: "back.out(2)" }, 3.125);
-  tl.fromTo(q("logo"), { y: 0 }, { y: -20, duration: 1.8, ease: "sine.inOut" }, 3.6);
+  tl.fromTo(q("veil"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 2.5);
+  tl.fromTo(q("logo"), { scale: 2.4, opacity: 0, rotationX: -60, transformPerspective: 900 }, { scale: 1, opacity: 1, rotationX: 0, duration: 0.45, ease: "back.out(2)" }, 2.5);
+  tl.fromTo(q("slogan"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 3.125);
+  tl.fromTo(q("btn"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.5)" }, 3.75);
+  tl.fromTo(q("btn"), { scale: 1 }, { scale: 1.06, duration: 0.3125, ease: "sine.inOut", yoyo: true, repeat: 3 }, 4.1);
 
   window.__timelines["s7"] = tl;
 })();
