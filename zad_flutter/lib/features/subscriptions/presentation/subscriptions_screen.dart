@@ -153,7 +153,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
     final symbol = ref.watch(shownCurrencyProvider);
     final today = view.today;
     final active = view.items.where((s) => s.isActive).toList();
-    final totalMonthly = active.fold<double>(0, (sum, s) => sum + s.amount);
+    final totalMonthly = view.monthlyTotal;
     final pool = _showInactive ? view.items : active;
     final filtered = pool.where((s) => _inTab(s, _tab)).toList()
       ..sort((a, b) {

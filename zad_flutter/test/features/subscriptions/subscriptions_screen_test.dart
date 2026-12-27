@@ -96,13 +96,14 @@ Subscription _sub(
   bool active = true,
   String type = SubscriptionType.subscription,
   double amount = 150,
+  String billingCycle = 'MONTHLY',
 }) => Subscription(
   id: id,
   userId: 'u',
   title: title,
   amount: amount,
   renewalDate: renewalDate,
-  billingCycle: 'MONTHLY',
+  billingCycle: billingCycle,
   type: type,
   isActive: active,
 );
@@ -178,6 +179,23 @@ void main() {
     expect(find.text('الالتزامات'), findsWidgets);
     expect(find.text('200 · Netflix بعد 3 يوم'), findsNothing);
     expect(find.text('200 في الشهر · Netflix بعد 3 يوم'), findsOneWidget);
+  });
+
+  testWidgets('a yearly plan counts as a twelfth of its price per month', (
+    tester,
+  ) async {
+    await pump(tester, <Subscription>[
+      _sub('a', 'Netflix', renewalDate: '2026-09-24'),
+      _sub(
+        'b',
+        'Prime',
+        renewalDate: '2026-12-30',
+        amount: 1200,
+        billingCycle: 'YEARLY',
+      ),
+    ]);
+    await tester.pumpAndSettle();
+    expect(find.text('250 في الشهر · Netflix بعد 3 يوم'), findsOneWidget);
   });
 
   testWidgets('the world with nothing in it: its state line and empty state', (

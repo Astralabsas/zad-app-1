@@ -23,10 +23,9 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart'
     show kStandardCategories;
-import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
-import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
+import 'package:zad/shared/transactions/domain/transaction.dart';
 
 /// The month's report, built on the phone from what is cached: the figures
 /// and the text the PDF carries.
@@ -38,11 +37,23 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
   final now = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
   final today = DateTime.utc(now.year, now.month, now.day);
   final view = ref.read(budgetControllerProvider);
+  final start =
+      view.snapshot?.cycleStart ?? DateTime.utc(today.year, today.month);
+  DateTime civilDay(DateTime at) {
+    final local = tz.TZDateTime.from(at.toUtc(), zone);
+    return DateTime.utc(local.year, local.month, local.day);
+  }
+
   final currency = ref.read(shownCurrencyProvider);
   String money(double v) => '${formatMoney(v, currency)} $currency'.trim();
   final learning = ref.read(pantryLearningViewProvider);
   final report = buildBrainReport(
-    transactions: ref.read(transactionsControllerProvider).rows,
+    // This cycle only: the phone may hold just part of the last one, and a
+    // comparison with a part would be wrong.
+    transactions: <ZadTransaction>[
+      for (final t in ref.read(transactionsRepositoryProvider).allCached())
+        if (!civilDay(t.createdAt).isBefore(start)) t,
+    ],
     recentTransactions: ref.read(transactionsRepositoryProvider).allCached(),
     now: ref.read(nowProvider)(),
     subscriptions: ref.read(subscriptionsControllerProvider).items,
@@ -51,7 +62,9 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
     ],
     categoryBudgets: ref.read(categoryBudgetsProvider),
     standardCategories: kStandardCategories,
-    budget: ref.read(settingsControllerProvider).settings?.monthlyLimit ?? 0,
+    budget: view.snapshot?.cycleMoney ?? 0,
+    cycleStart: view.snapshot?.cycleStart,
+    cycleEnd: view.snapshot?.cycleEnd,
     balance: view.balance,
     spendable: view.spendable,
     daysLeft: view.snapshot?.daysLeft ?? 0,
@@ -63,7 +76,13 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
   );
   return (
     report: report,
-    text: buildExportText(report, today: today, money: money, l: l),
+    // Titled by the month the cycle opened in, as the screen's PDF is.
+    text: buildExportText(
+      report,
+      today: view.snapshot?.cycleStart ?? today,
+      money: money,
+      l: l,
+    ),
     today: today,
   );
 }
