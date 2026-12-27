@@ -2,7 +2,7 @@
 // There is no prompt here: every conversational reply is the zad-brain agent turn (one brain, 3.6).
 
 export function money(amount: number, currency: string): string {
-  if (currency === "غير معروف") return `${Math.round(amount * 100) / 100}`;
+  if (!currency || currency === "غير معروف") return `${Math.round(amount * 100) / 100}`;
   return `${Math.round(amount * 100) / 100} ${currency}`;
 }
 

@@ -228,6 +228,7 @@ class _DismissReasonMenu extends ConsumerWidget {
     return SizedBox.square(
       dimension: 28,
       child: PopupMenuButton<DismissReason>(
+        tooltip: context.l10n.commonDismiss,
         padding: EdgeInsets.zero,
         icon: Icon(Icons.close, size: 16, color: scheme.onSurfaceVariant),
         onSelected: (reason) => unawaited(

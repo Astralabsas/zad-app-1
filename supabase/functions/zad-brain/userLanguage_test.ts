@@ -4,6 +4,8 @@ import { pickLanguage, userLanguage } from "./userLanguage.ts";
 
 Deno.test("pickLanguage: ui_language first, then dialect, else Arabic", () => {
   assertEquals(pickLanguage("tr", "EG"), "tr");
+  assertEquals(pickLanguage("ar-SA", "TR"), "ar");
+  assertEquals(pickLanguage("ar_EG", "TR"), "ar");
   assertEquals(pickLanguage(null, "TR"), "tr");
   assertEquals(pickLanguage(null, "en"), "en");
   assertEquals(pickLanguage("xx", "SA"), "ar");
@@ -37,7 +39,7 @@ import { partnerAlertText, partnerAlertTitle } from "../_shared/familyRelay.ts";
 
 Deno.test("server push texts follow the recipient's language, Arabic by default", () => {
   const p = { amount: 12.5, currency: "USD", merchant_name: "Cafe" };
-  assertEquals(proposalPushText(p).title, "اتخصم 12.5 USD — إنت؟");
+  assertEquals(proposalPushText(p).title, "اتخصم 12.5 دولار — إنت؟");
   assertEquals(proposalPushText(p, "en").title, "Charged 12.5 USD — was it you?");
   assertEquals(proposalPushText(p, "tr").title, "Çekildi 12.5 USD — sen miydin?");
   assertEquals(partnerAlertText("Sam", ["rice"], "en"), "Sam is low on: rice");

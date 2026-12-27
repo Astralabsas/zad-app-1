@@ -2,13 +2,14 @@
 // وإلا لهجته (TR/EN في zad_customer_profile.dialect)، وإلا العربي. تليجرام لسه بيحوّل TR إلى EN (botDialect.ts).
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { normalizeLockedLanguage } from "../_shared/dialect.ts";
 
 export type UserLanguage = "ar" | "en" | "tr";
 
 /** منطق خالص: ui_language ثم dialect ثم "ar". قيمة غير معروفة تتتجاهل. */
 export function pickLanguage(uiLanguage: unknown, dialect: unknown): UserLanguage {
-  const ui = typeof uiLanguage === "string" ? uiLanguage.trim().toLowerCase() : "";
-  if (ui === "ar" || ui === "en" || ui === "tr") return ui;
+  const ui = normalizeLockedLanguage(uiLanguage);
+  if (ui) return ui;
   const d = typeof dialect === "string" ? dialect.trim().toUpperCase() : "";
   if (d === "EN") return "en";
   if (d === "TR") return "tr";

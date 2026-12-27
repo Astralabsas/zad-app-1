@@ -17,6 +17,7 @@ import { loadPaidRows, paidBefore } from "./ownPurchasePrice.ts";
 import { samePantryItem } from "./pantryMatch.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { isVirtual } from "./familyDayPeople.ts";
+import { isRepairVisit, openNotes, thingIn } from "./homeMatter.ts";
 
 export type Home = { sender: MeshMember; members: MeshMember[] };
 export type Times = ReadonlyMap<string, readonly ProtectedLifeBlock[]>;
@@ -48,6 +49,8 @@ export interface DayNeeds {
   missing: string[];
   /** What the family paid for its last outside ride. */
   ride: number | null;
+  /** Open home matters visible to this adult (e.g. broken fridge). */
+  matters: string[];
 }
 
 /** [recorded] is set only when the customer's own amount is used instead of it. */
@@ -72,16 +75,16 @@ type Chore = { source_ref: string; assigned_to: string | null; is_completed: boo
 type Paid = { title: string | null; merchant_name: string | null; amount: number; currency: string | null };
 
 export async function loadDayNeeds(sb: SupabaseClient, i: {
-  userId: string; familyId: string; day: string; today: string; home: Home | null; currency: string;
+  userId: string; familyId: string; day: string; today: string; timeZone?: string; home: Home | null; currency: string;
   /** Somebody may need an outside ride: look up the last one's price. */
   rides: boolean;
   said: readonly SaidNeed[];
 }): Promise<DayNeeds> {
   const { userId, familyId, day, today, home, currency } = i;
-  const found: DayNeeds = { needs: [], more: 0, missing: [], ride: null };
+  const found: DayNeeds = { needs: [], more: 0, missing: [], ride: null, matters: [] };
   if (day < today) return found;
   const others = (home?.members ?? []).filter((m) => m.userId !== userId && !isVirtual(m.userId));
-  const [scope, meds, stock, paid, rides] = await Promise.all([
+  const [scope, meds, stock, paid, rides, matters] = await Promise.all([
     loadFamilyScope(sb, userId, familyId),
     sb.from("zad_pharmacy_items").select("id,user_id,name,for_person,dose_times,remaining_quantity,daily_dose_count,units_per_dose,is_private,category,is_recurring")
       .in("user_id", [userId, ...others.map((m) => m.userId)]).limit(200),
@@ -91,7 +94,9 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
       ? sb.from("zad_transactions").select("title,merchant_name,amount,currency").eq("user_id", userId).eq("is_expense", true)
         .gte("created_at", new Date(Date.now() - 90 * DAY_MS).toISOString()).order("created_at", { ascending: false }).limit(300)
       : { data: [], error: null },
+    i.timeZone ? openNotes(sb, userId, i.timeZone, Date.now()).catch(() => [] as string[]) : Promise.resolve([] as string[]),
   ]);
+  found.matters = matters;
   if (meds.error) found.missing.push("أدوية البيت");
   if (stock.error) found.missing.push("مخزن البيت");
   const price = (name: string) => paidBefore(paid, name, 0, currency)?.price ?? null;
@@ -341,6 +346,11 @@ export function dayLines(i: {
     );
   }
   for (const n of found.needs) if (n.inCharge) plan.push(`${q(n.name)}: مهمته مفتوحة أصلاً عند ${n.inCharge}، فمش هتتبعت تاني`);
+  for (const note of found.matters) {
+    const t = thingIn(note);
+    const covered = !!t && tasks.some((x) => isRepairVisit(x.title) && thingIn(x.title)?.key === t.key);
+    plan.push(`موضوع مفتوح في البيت: ${note}${covered || /ميعاد الفني/.test(note) ? "" : " — لسه مالوش ميعاد في خطة اليوم"}`);
+  }
 
   const held = i.money.committed > 0 ? ` بعد حجز ${num(i.money.committed)} للالتزامات` : "";
   const own = recorded === undefined ? "" : ` زي ما قلت${recorded === null ? "" : ` (المتسجّل عندي ${num(recorded)}${held})`}`;

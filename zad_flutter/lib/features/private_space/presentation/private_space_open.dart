@@ -138,6 +138,7 @@ class PrivateSpaceOpen extends ConsumerWidget {
                 icon: const Icon(Icons.lock_outline),
               ),
               PopupMenuButton<int>(
+                tooltip: l.navMore,
                 onSelected: (v) => unawaited(
                   v == 0
                       ? _showKey(context, ref)
