@@ -1,7 +1,7 @@
 // parent-digest — تقرير أسبوعي للوالدين عن الأبناء (الشبكة العصبية الأبوية)
 //
 // بيشتغل cron أو يدوياً. لكل عائلة:
-// 1. يجيب الأبناء (role=child) والوالدين (role=admin)
+// 1. يجيب الأبناء (role=child) والوالدين (`readers.ts`)
 // 2. يحسب صرف كل ابن آخر 7 أيام مقابل الأسبوع اللي فات
 // 3. يبني تقرير مجمع (مش تفصيل معاملات) + يخزنه في zad_parent_digests
 // 4. يبعت إشعار تليجرام/insight للأب: «فلان صرف ٣٠٪ أكتر» أو «التزم تماماً»
@@ -14,6 +14,7 @@ import { accountsOfPart, type RunPart } from "../zad-brain/dailyBrain.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { secretMatches } from "../_shared/cronSecret.ts";
 import { wordFor } from "../_shared/notifyWording.ts";
+import { readsChildReport } from "./readers.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -99,11 +100,11 @@ Deno.serve(async (req) => {
     let digests = 0;
     for (const family_id of families) {
       const { data: members } = await sb.from("family_members")
-        .select("user_id, role, alias, daily_limit").eq("family_id", family_id);
+        .select("user_id, role, member_kind, alias, daily_limit").eq("family_id", family_id);
       if (!members) continue;
 
       const children = members.filter((m: any) => m.role === "child");
-      const parents = members.filter((m: any) => m.role !== "child");
+      const parents = members.filter(readsChildReport);
       if (children.length === 0 || parents.length === 0) continue;
 
       for (const child of children) {
