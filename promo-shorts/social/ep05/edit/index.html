@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Cairo"; src: url("assets/cairo_variable.ttf") format("truetype"); font-weight: 200 1000; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+      video { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      .cap { position: absolute; top: 250px; left: 90px; right: 90px; text-align: center; font: 900 128px/1.25 "Cairo"; color: #fff; -webkit-text-stroke: 18px #17352a; paint-order: stroke fill; }
+      .cap span { display: inline-block; }
+      .hot { font-size: 176px; color: #ffd84d; }
+    </style>
+  </head>
+  <body>
+    <div id="stage" data-composition-id="ep05" data-start="0" data-duration="3.8" data-width="1080" data-height="1920">
+      <video id="shot" class="clip" data-start="0" data-duration="3.8" data-track-index="0" src="assets/shot.mp4" muted playsinline></video>
+      <div id="c0" class="clip cap" dir="rtl" data-start="0.15" data-duration="0.63" data-track-index="2"><span id="w00">شوفيه!</span></div>
+      <div id="c1" class="clip cap" dir="rtl" data-start="0.78" data-duration="0.98" data-track-index="3"><span id="w10">ماكل</span> <span id="w11">عليّ</span></div>
+      <div id="c2" class="clip cap hot" dir="rtl" data-start="1.76" data-duration="0.94" data-track-index="4"><span id="w20">٥٠٠</span> <span id="w21">ريال</span></div>
+      <div id="c3" class="clip cap" dir="rtl" data-start="2.7" data-duration="1.1" data-track-index="5"><span id="w30">ويضحك!</span></div>
+      <audio id="voice" data-start="0.12" data-duration="3.47" data-track-index="8" data-volume="1" src="assets/voice.wav"></audio>
+      <audio id="sfx" data-start="0" data-duration="3.8" data-track-index="9" data-volume="0.6" src="assets/sfx.wav"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#w00", { opacity: 0, scale: 0.6, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.18, ease: "back.out(2.4)" }, 0.15);
+      tl.fromTo("#w10", { opacity: 0, scale: 0.6, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.18, ease: "back.out(2.4)" }, 0.78);
+      tl.fromTo("#w11", { opacity: 0, scale: 0.6, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.18, ease: "back.out(2.4)" }, 1.53);
+      tl.fromTo("#w20", { opacity: 0, scale: 0.6, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.18, ease: "back.out(2.4)" }, 1.76);
+      tl.fromTo("#w21", { opacity: 0, scale: 0.6, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.18, ease: "back.out(2.4)" }, 2.32);
+      tl.fromTo("#w30", { opacity: 0, scale: 0.6, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.18, ease: "back.out(2.4)" }, 2.7);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["ep05"] = tl;
+    </script>
+  </body>
+</html>
