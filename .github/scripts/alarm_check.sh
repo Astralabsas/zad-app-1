@@ -2,6 +2,11 @@
 # Runs inside android-emulator-runner (cwd: zad_flutter). Schedules the real
 # alarm a few seconds ahead and fails when it does not ring. No secrets.
 mkdir -p diag-alarm
+# On a first boot Android keeps every notification silent until the set-up
+# wizard has touched this flag once; the emulator has no wizard to do it.
+adb shell cmd statusbar send-disable-flag notification-alerts
+adb shell cmd statusbar send-disable-flag none
+adb shell dumpsys notification | grep mDisableNotificationEffects
 adb logcat -c || true
 adb logcat -v time </dev/null > diag-alarm/logcat.txt 2>&1 &
 logcat_pid=$!
