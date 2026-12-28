@@ -67,95 +67,6 @@
    ]
   },
   {
-   "id": "h1",
-   "t": "نسوه في البيت",
-   "p": "Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Early morning: a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest and the green creature stand at the open front door in shock looking at an empty driveway, luggage tags on the floor, Riyadh skyline with the Kingdom Centre tower far behind.",
-   "w": 640,
-   "h": 1136,
-   "ref": [
-    "zado_happy"
-   ]
-  },
-  {
-   "id": "h2",
-   "t": "البيت لنا!",
-   "p": "Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. A long marble hallway: a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest and the green creature slide in socks towards the camera laughing, arms wide open.",
-   "w": 640,
-   "h": 1136,
-   "ref": [
-    "zado_happy"
-   ]
-  },
-  {
-   "id": "h3",
-   "t": "صرخة زادو",
-   "p": "Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Bathroom mirror close-up: the green creature looks at himself in the mirror with both little mittens on his cheeks and his mouth wide open in a comic scream, foam on his head.",
-   "w": 640,
-   "h": 1136,
-   "ref": [
-    "zado_happy"
-   ]
-  },
-  {
-   "id": "h4",
-   "t": "كبسة لأول مرة",
-   "p": "Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Kitchen disaster: flour cloud in the air, rice everywhere, a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest holds a burnt pot lid and laughs, the green creature holds a wooden spoon.",
-   "w": 640,
-   "h": 1136,
-   "ref": [
-    "zado_happy"
-   ]
-  },
-  {
-   "id": "h5",
-   "t": "صوت برا",
-   "p": "Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Night: a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest and the green creature peek out from behind heavy patterned curtains, scared, torch light on their faces, shadows of two men on the garden wall.",
-   "w": 640,
-   "h": 1136,
-   "ref": [
-    "zado_happy"
-   ]
-  },
-  {
-   "id": "h6",
-   "t": "خطة الدفاع",
-   "p": "Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest and the green creature lie on a red Sadu rug over a big hand-drawn plan of the house with arrows and no words, toy cars, marbles and rope around them.",
-   "w": 640,
-   "h": 1136,
-   "ref": [
-    "zado_happy"
-   ]
-  },
-  {
-   "id": "h7",
-   "t": "الفخ",
-   "p": "Cinematic film still, warm red and green family-comedy lighting, low wide angle on the marble floor of a big Riyadh villa hallway at night: hundreds of colourful glass marbles cover the floor in front, a rope with tin cans is stretched across the hall, the green creature peeks from behind a carved wooden door with a cheeky smile. No people in the picture.",
-   "w": 640,
-   "h": 1136,
-   "ref": [
-    "zado_happy"
-   ]
-  },
-  {
-   "id": "h8",
-   "t": "ماما تتطمن",
-   "p": "Cinematic film still, an airport lounge at night: a Saudi mother in a beige hijab holds a phone in her hand and smiles with relief, a father in a white thobe and red shemagh looks over her shoulder, planes behind the glass. There is no creature in this picture.",
-   "w": 640,
-   "h": 1136,
-   "plain": true,
-   "ref": []
-  },
-  {
-   "id": "h9",
-   "t": "رجعوا",
-   "p": "Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Morning, the front door is open: a Saudi mother and father with suitcases stand surprised, a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest and the green creature sit very straight and innocent on a perfectly clean sofa, one marble rolls on the floor.",
-   "w": 640,
-   "h": 1136,
-   "ref": [
-    "zado_happy"
-   ]
-  },
-  {
    "id": "alula",
    "t": "العلا",
    "p": "Real travel photograph in AlUla, Saudi Arabia: the green creature wears a small backpack and stands on warm sand in front of giant sandstone cliffs at golden hour.",
@@ -234,6 +145,56 @@
   {
    "id": "w_blanket",
    "p": "Candid photograph of a real Saudi living room on a winter night: the green creature sits on the floor under a thick patterned blanket next to a small electric heater with orange glow, a bowl of oranges and a glass of tea in front of him. Plenty of empty sky or wall above his head. No people close to the camera.",
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
+  },
+  {
+   "id": "e1",
+   "t": "التسليم",
+   "p": "Warm family scene at the door of a modern home in Riyadh: a Saudi mother hands the house key to Fahad, a 12-year-old Saudi boy with short black curly hair and a green hoodie, suitcases outside, the green creature stands proudly beside him.",
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
+  },
+  {
+   "id": "e2",
+   "t": "البيت انقلب",
+   "p": "A Saudi family kitchen in a mess, laundry pile and grocery bags: Fahad, a 12-year-old Saudi boy with short black curly hair and a green hoodie, holds his head, the green creature calmly holds a checklist.",
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
+  },
+  {
+   "id": "e3",
+   "t": "زادو وزّع المهام",
+   "p": "A warm Saudi kitchen: Fahad, a 12-year-old Saudi boy with short black curly hair and a green hoodie, and the green creature cook kabsa together laughing, flour on their faces, the grandfather smiles at the table.",
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
+  },
+  {
+   "id": "e4",
+   "t": "أمي تتطمن من أبها",
+   "p": "A Saudi living room at night: Fahad, a 12-year-old Saudi boy with short black curly hair and a green hoodie, and the green creature wave at a phone during a video call with his parents, misty green mountains behind the parents on the screen.",
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
+  },
+  {
+   "id": "e5",
+   "t": "رجعوا",
+   "p": "A tidy, warmly lit Saudi living room: the parents are back and hug Fahad, a 12-year-old Saudi boy with short black curly hair and a green hoodie, and the green creature, dates and Arabic coffee on the table.",
    "w": 640,
    "h": 1136,
    "ref": [

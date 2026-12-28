@@ -2,51 +2,38 @@
 
 ١. ارفع `ref/sheet_official.jpg` مع كل طلب. ٢. انسخ المربع كما هو. ٣. المقاس 9:16.
 
-القصة «لحاله في البيت» أصلية: نفس روح أفلام الولد اللي نسيوه، في فيلا في الرياض، من غير ممثلين ولا لقطات ولا موسيقى من أي فيلم.
+القصة «البيت في عهدتي» أصلية: فهد ماسك البيت مع جده، وأهله في أبها، وزادو بيساعده.
 
-## h1 · نسوه في البيت
-```
-Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Early morning: a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest and Zado (the mascot in the attached sheet) stand at the open front door in shock looking at an empty driveway, luggage tags on the floor, Riyadh skyline with the Kingdom Centre tower far behind. Keep Zado exactly like the attached character sheet, knee-high to an adult. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
-```
+## البيت في عهدتي (قصتنا)
 
-## h2 · البيت لنا!
+### 1. التسليم
+
 ```
-Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. A long marble hallway: a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest and Zado (the mascot in the attached sheet) slide in socks towards the camera laughing, arms wide open. Keep Zado exactly like the attached character sheet, knee-high to an adult. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
+Warm family scene at the door of a modern home in Riyadh: a Saudi mother hands the house key to Fahad, a 12-year-old Saudi boy with short black curly hair and a green hoodie, suitcases outside, the green creature stands proudly beside him. The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
 ```
 
-## h3 · صرخة زادو
+### 2. البيت انقلب
+
 ```
-Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Bathroom mirror close-up: Zado (the mascot in the attached sheet) looks at himself in the mirror with both little mittens on his cheeks and his mouth wide open in a comic scream, foam on his head. Keep Zado exactly like the attached character sheet, knee-high to an adult. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
+A Saudi family kitchen in a mess, laundry pile and grocery bags: Fahad, a 12-year-old Saudi boy with short black curly hair and a green hoodie, holds his head, the green creature calmly holds a checklist. The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
 ```
 
-## h4 · كبسة لأول مرة
+### 3. زادو وزّع المهام
+
 ```
-Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Kitchen disaster: flour cloud in the air, rice everywhere, a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest holds a burnt pot lid and laughs, Zado (the mascot in the attached sheet) holds a wooden spoon. Keep Zado exactly like the attached character sheet, knee-high to an adult. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
+A warm Saudi kitchen: Fahad, a 12-year-old Saudi boy with short black curly hair and a green hoodie, and the green creature cook kabsa together laughing, flour on their faces, the grandfather smiles at the table. The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
 ```
 
-## h5 · صوت برا
+### 4. أمي تتطمن من أبها
+
 ```
-Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Night: a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest and Zado (the mascot in the attached sheet) peek out from behind heavy patterned curtains, scared, torch light on their faces, shadows of two men on the garden wall. Keep Zado exactly like the attached character sheet, knee-high to an adult. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
+A Saudi living room at night: Fahad, a 12-year-old Saudi boy with short black curly hair and a green hoodie, and the green creature wave at a phone during a video call with his parents, misty green mountains behind the parents on the screen. The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
 ```
 
-## h6 · خطة الدفاع
-```
-Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest and Zado (the mascot in the attached sheet) lie on a red Sadu rug over a big hand-drawn plan of the house with arrows and no words, toy cars, marbles and rope around them. Keep Zado exactly like the attached character sheet, knee-high to an adult. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
-```
+### 5. رجعوا
 
-## h7 · الفخ
 ```
-Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Slapstick: two clumsy grown men in dark winter jackets slip on marbles in the hallway, feet in the air, dates and cushions flying, Zado (the mascot in the attached sheet) peeks from behind a door giggling. Nobody is hurt. Keep Zado exactly like the attached character sheet, knee-high to an adult. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
-```
-
-## h8 · ماما تتطمن
-```
-Cinematic film still, an airport lounge at night: a Saudi mother in a beige hijab holds a phone in her hand and smiles with relief, a father in a white thobe and red shemagh looks over her shoulder, planes behind the glass. There is no creature in this picture. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
-```
-
-## h9 · رجعوا
-```
-Cinematic film still, warm red and green family-comedy lighting, wide lens, inside a big Riyadh villa in winter. Morning, the front door is open: a Saudi mother and father with suitcases stand surprised, a cheerful Saudi teenage boy about fourteen with short curly black hair, wearing a cream winter thobe with a mustard yellow puffer vest and Zado (the mascot in the attached sheet) sit very straight and innocent on a perfectly clean sofa, one marble rolls on the floor. Keep Zado exactly like the attached character sheet, knee-high to an adult. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
+A tidy, warmly lit Saudi living room: the parents are back and hug Fahad, a 12-year-old Saudi boy with short black curly hair and a green hoodie, and the green creature, dates and Arabic coffee on the table. The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
 ```
 
 ## kashta · كشتة
