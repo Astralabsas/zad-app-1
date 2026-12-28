@@ -2822,6 +2822,17 @@ const REACHES_FAMILY = new Set([
   "remind_member", "message_coparent", "plan_family_day", "family_council", "cover_for_away", "delegate_routine",
 ]);
 
+/** «جبت دوا ماما»، «لسه ماجبتش العيش»: what the words close or open on the home's shopping list, done. */
+async function buyStepsAtHome(sb: SupabaseClient, userId: string, said: string, run: (tool: string, input: Record<string, unknown>) => Promise<string>) {
+  if (!mayBuy(said)) return [];
+  const { data } = await sb.from("zad_shopping_list").select("item_name").or(householdFilter(userId, await householdFamilyId(sb, userId))).eq("is_purchased", false).limit(100);
+  const done = [];
+  for (const step of buySteps(said, ((data ?? []) as Array<{ item_name: string }>).map((r) => r.item_name))) {
+    if (!isToolFailure(await run(step.tool, step.input))) done.push(step);
+  }
+  return done;
+}
+
 async function handleAgentTurnInLane(
   sb: SupabaseClient, userId: string, body: any, isPaidSubscriber: boolean, onText?: StreamSink,
   charge: ChatCharge = {}, askedMe: readonly AskRow[] = [],
@@ -2930,6 +2941,14 @@ async function handleAgentTurnInLane(
     : null;
   const withReport = async (reply: string) => report ? `${inDialect(report.reply, await customerDialect(sb, userId, said.message), report.names)}\n\n${reply}`.trim() : reply;
   if (report?.whole) {
+    // «شريت التمر» بيشطبه من قايمة البيت كمان، عشان الخطة ماتقولش «يتشتري: التمر» وهو في البيت.
+    const bought = await buyStepsAtHome(sb, userId, report.did.join("، "), (tool, input) =>
+      runTool(sb, userId, tool, input, {}, freshContext(userId), { source: declaredSource, runId: null }))
+      .catch((e) => (console.error("shopping step failed:", (e as Error)?.message), []));
+    if (bought.length) {
+      report.reply = [report.reply, ...bought.map((s) => s.line)].join("\n");
+      report.executed.push(...bought.map((s) => ({ tool: s.tool, ok: true, summary: s.line.slice(0, -1) })));
+    }
     try {
       await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
     } catch (e) {
@@ -4321,11 +4340,8 @@ async function handleAgentTurnInLane(
   if (familyOn) {
     const lines: string[] = [];
     try {
-      if (mayBuy(said.message) && !executed.some((e) => /shopping_item/.test(e.tool))) {
-        const { data } = await sb.from("zad_shopping_list").select("item_name").or(householdFilter(userId, await householdFamilyId(sb, userId))).eq("is_purchased", false).limit(100);
-        for (const step of buySteps(said.message, ((data ?? []) as Array<{ item_name: string }>).map((r) => r.item_name))) {
-          const result = await runTool(sb, userId, step.tool, step.input, snap, ctx, scope);
-          if (isToolFailure(result)) continue;
+      if (!executed.some((e) => /shopping_item/.test(e.tool))) {
+        for (const step of await buyStepsAtHome(sb, userId, said.message, (tool, input) => runTool(sb, userId, tool, input, snap, ctx, scope))) {
           executed.push({ tool: step.tool, ok: true, summary: step.line.slice(0, -1) });
           lines.push(step.line);
         }

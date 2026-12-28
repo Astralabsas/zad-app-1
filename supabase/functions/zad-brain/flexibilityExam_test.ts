@@ -128,11 +128,13 @@ Deno.test("the private reason reaches nobody, and nobody is blamed", async () =>
   assert(!/تقصير|مقصر|نسيت|نسي |اهمل|أهمل|غلطة|المفروض|للأسف ما/.test(JSON.stringify([h.news, h.replies, text])), out);
 });
 
-// GAP: by evening it still says «لسه فاضل: «تقدر تستنى السباك»: مستنيين رد طارق», the same as in the morning, and never asks «حصل؟».
-Deno.test({ name: "what nobody confirmed is asked about, never stated as not done", ignore: true, fn: async () => {
+Deno.test("what nobody confirmed is asked about, never stated as not done", async () => {
   // Evening: the plumber came and went, and nobody told Zad.
   const h = await day(), text = await h.plan([], 11 * 3_600_000);
   const plumber = text.split("\n").find((l) => l.includes("السباك")) ?? "";
   assertStringIncludes(plumber, "حصل؟", text);
   assert(!/ما ?حصلش|ماجاش|ما اتعملش|لسه ما/.test(plumber), text);
-} });
+  assert(!(await h.plan()).includes("حصل؟"), "an hour ago is too early to ask");
+  h.rows.find((r) => r.to_user_id === "طارق")!.payload.question = "تقدر تستنى السباك بكرة؟";
+  assert(!(await h.plan([], 11 * 3_600_000)).includes("حصل؟"), "tomorrow's is not asked about today");
+});

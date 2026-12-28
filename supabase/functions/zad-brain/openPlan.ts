@@ -13,6 +13,9 @@ import { medical, standing } from "./familyWork.ts";
 import { openNotes } from "./homeMatter.ts";
 
 const DAY = 86_400_000;
+/** Asked this long ago and nobody said how it went: asked about, never called not done. shortcut: the hour in the words is not read. */
+const QUIET = 4 * 3_600_000;
+const LATER_DAY = /(?:^| )[وفلب]?(?:بكره|بكرا|باجر|غدا)(?= |$)/;
 
 // ── what is asked ────────────────────────────────────────────────────────────────────────────────────────────────────
 /** [day] = days from today; null = where things stand. */
@@ -106,6 +109,7 @@ export async function loadPlan(
   }
   const mine = i.asks.filter((r) => r.from_user_id === userId), names = scope.members.map((m) => m.alias), now = standing(mine, names);
   const matters: AskRow[] = [];
+  const quiet = (r: AskRow) => nowMs - Date.parse(r.payload.notes?.at(-1)?.at ?? r.created_at) > QUIET + (LATER_DAY.test(plain(r.payload.question ?? "")) ? DAY : 0);
   for (const r of mine) if (!r.payload.notes?.length && !matters.some((m) => sameMatter(m.payload.question ?? "", r.payload.question ?? ""))) matters.push(r);
   out.done.push(...now.did.map((d) => `${d.name}: ${q(d.text)}`));
   for (const m of matters.slice(0, 4)) {
@@ -117,6 +121,10 @@ export async function loadPlan(
     const waiting = people.filter((p) => !p.answer).map((p) => p.name);
     const words = [...yes, ...no].map((p) => `${p.name} «${p.answer}»`);
     const line = `${q(m.payload.question ?? "")}: ${[...words, ...(waiting.length ? [`مستنيين رد ${joinNames(waiting)}`] : [])].join("، ")}`;
+    if ((yes.length || waiting.length) && quiet(m)) {
+      out.left.push(`${line}، حصل؟`);
+      continue;
+    }
     if (!yes.length && !waiting.length && medical(m.payload.question ?? "")) out.now.push(`${line}. محتاج حد تاني دلوقتي، ومايتأجلش`);
     else (yes.length ? out.set : out.left).push(yes.length || !words.length ? line : `${line}، ولسه محدش أكّد`);
   }
@@ -124,6 +132,7 @@ export async function loadPlan(
     const r = mine.find((r) => r.id === l.row), who = r?.payload.to_alias ?? "فرد من البيت";
     if (!r?.payload.notes?.length) continue;
     if (l.state === "no") (medical(l.part) ? out.now : out.left).push(`${q(l.part)}: محتاج حد تاني${medical(l.part) ? " دلوقتي، ومايتأجلش" : ""}`);
+    else if (quiet(r)) out.left.push(`${q(l.part)}: ${who}، حصل؟`);
     else (l.state === "yes" ? out.set : out.left).push(l.state === "yes" ? `${q(l.part)}: ${who} وافق، ومستنيين تأكيده` : `${q(l.part)}: لسه على ${who}`);
   }
   out.set.push(...now.next.map((n) => `${n.name}: ${q(n.text)}`));
@@ -213,7 +222,7 @@ export function planBlock(plan: OpenPlan): string {
 
 // ── «لسه ماجبتش دوا ماما»، «جبت دوا ماما» ────────────────────────────────────────────────────────────────────────────
 export interface BuyStep { tool: "add_shopping_item" | "complete_shopping_item"; input: Record<string, unknown>; line: string }
-const BOUGHT = "(?:جبت|جبنا|اشتريت|اشترينا)";
+const BOUGHT = "(?:جبت|جبنا|ا?شتريت|ا?شترينا|شريت|شرينا)";
 const NOT_YET = new RegExp(`(?:^|\\s)(?:ما\\s?|م)${BOUGHT}(?:و?ش)?\\s+(\\S.{1,38})$`);
 /** «جبت» opens the clause, or follows the way there: «لو جبت»، «ياريتني جبت»، «كنت جبت» are not a thing bought. */
 const GOT = new RegExp(
@@ -255,4 +264,4 @@ export function buySteps(said: string, open: readonly string[]): BuyStep[] {
   }
   return steps.slice(0, 5);
 }
-export const mayBuy = (said: string): boolean => /(?:جبت|جبنا|اشتريت|اشترينا)/.test(said);
+export const mayBuy = (said: string): boolean => new RegExp(BOUGHT).test(said);
