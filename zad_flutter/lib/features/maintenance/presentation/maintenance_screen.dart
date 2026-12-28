@@ -264,9 +264,14 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen> {
 
   Future<void> _add() async {
     final l = context.l10n;
-    final row = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (_) => const _AddDialog(),
+    final row = await showMaintenanceAddDialog(
+      context,
+      today: _today,
+      onAddCar: ({initialName}) => showAddCarDialog(
+        context,
+        (kind, payload) => unawaited(_carWrite(kind, payload)),
+        initialName: initialName,
+      ),
     );
     if (row == null) return;
     try {
@@ -610,8 +615,33 @@ class _Stat extends StatelessWidget {
   );
 }
 
+/// Opens the add-item dialog; choosing «سيارة» hands off to [onAddCar] instead
+/// of saving a home appliance.
+@visibleForTesting
+Future<Map<String, dynamic>?> showMaintenanceAddDialog(
+  BuildContext context, {
+  required DateTime today,
+  required Future<void> Function({String? initialName}) onAddCar,
+}) async {
+  final result = await showDialog<Map<String, dynamic>>(
+    context: context,
+    builder: (_) => _AddDialog(today: today),
+  );
+  if (result == null) return null;
+  if (result['is_car'] == true) {
+    if (context.mounted) {
+      final name = (result['name'] as String?)?.trim();
+      await onAddCar(initialName: name == null || name.isEmpty ? null : name);
+    }
+    return null;
+  }
+  return result;
+}
+
 class _AddDialog extends ConsumerStatefulWidget {
-  const new();
+  const new({required this.today});
+
+  final DateTime today;
 
   @override
   ConsumerState<_AddDialog> createState() => _AddDialogState();
@@ -619,31 +649,56 @@ class _AddDialog extends ConsumerStatefulWidget {
 
 class _AddDialogState extends ConsumerState<_AddDialog> {
   final TextEditingController _name = TextEditingController();
-  final TextEditingController _purchase = TextEditingController();
-  final TextEditingController _warranty = TextEditingController();
   final TextEditingController _interval = TextEditingController();
   final TextEditingController _cost = TextEditingController();
+  DateTime? _purchase;
+  DateTime? _warranty;
   String _category = _categoryKeys.keys.first;
 
   @override
   void dispose() {
-    for (final c in <TextEditingController>[
-      _name,
-      _purchase,
-      _warranty,
-      _interval,
-      _cost,
-    ]) {
+    for (final c in <TextEditingController>[_name, _interval, _cost]) {
       c.dispose();
     }
     super.dispose();
   }
 
-  String? _blankNull(String s) => s.trim().isEmpty ? null : s.trim();
+  String _iso(DateTime d) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)}';
+  }
+
+  Future<void> _pickDate({required bool warranty}) async {
+    final current = warranty ? _warranty : _purchase;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate:
+          current ??
+          (warranty
+              ? widget.today.add(const Duration(days: 365))
+              : widget.today),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100, 12, 31),
+      helpText: warranty
+          ? context.l10n.maintWarrantyDate
+          : context.l10n.maintBought,
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        if (warranty) {
+          _warranty = picked;
+        } else {
+          _purchase = picked;
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final currency = ref.watch(shownCurrencyProvider);
+    final purchase = _purchase;
+    final warranty = _warranty;
     InputDecoration deco(String label) =>
         InputDecoration(labelText: label, border: const OutlineInputBorder());
     return AlertDialog(
@@ -661,16 +716,30 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
               decoration: deco(context.l10n.maintName),
             ),
             const SizedBox(height: ZadSpacing.md),
-            TextField(
-              controller: _purchase,
-              keyboardType: TextInputType.datetime,
-              decoration: deco(context.l10n.maintBought),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              icon: const Icon(Icons.event),
+              label: Text(
+                purchase == null
+                    ? context.l10n.maintBought
+                    : '${context.l10n.maintBought}: ${_iso(purchase)}',
+              ),
+              onPressed: () => unawaited(_pickDate(warranty: false)),
             ),
             const SizedBox(height: ZadSpacing.md),
-            TextField(
-              controller: _warranty,
-              keyboardType: TextInputType.datetime,
-              decoration: deco(context.l10n.maintWarrantyDate),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              icon: const Icon(Icons.event),
+              label: Text(
+                warranty == null
+                    ? context.l10n.maintWarrantyDate
+                    : '${context.l10n.maintWarrantyDate}: ${_iso(warranty)}',
+              ),
+              onPressed: () => unawaited(_pickDate(warranty: true)),
             ),
             const SizedBox(height: ZadSpacing.md),
             TextField(
@@ -702,7 +771,16 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
                 for (final c in _categoryKeys.keys)
                   FilterChip(
                     selected: _category == c,
-                    onSelected: (_) => setState(() => _category = c),
+                    onSelected: (_) {
+                      if (_categoryKeys[c] == 'car') {
+                        Navigator.of(context).pop(<String, dynamic>{
+                          'is_car': true,
+                          'name': _name.text.trim(),
+                        });
+                        return;
+                      }
+                      setState(() => _category = c);
+                    },
                     label: Text(_categoryText(context.l10n, c)),
                   ),
               ],
@@ -722,8 +800,8 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
             Navigator.of(context).pop(<String, dynamic>{
               'name': _name.text.trim(),
               'category': _category,
-              'purchase_date': _blankNull(_purchase.text),
-              'warranty_expiry_date': _blankNull(_warranty.text),
+              'purchase_date': purchase == null ? null : _iso(purchase),
+              'warranty_expiry_date': warranty == null ? null : _iso(warranty),
               'service_interval_days': int.tryParse(_interval.text),
               'estimated_cost': double.tryParse(_cost.text) ?? 0,
             });

@@ -30,6 +30,11 @@ class PharmacyQuickActions extends ConsumerWidget {
         ('diabetes', l.hcBadgeDiabetes),
         ('hypertension', l.hcBadgeHypertension),
         ('pregnancy', l.hcBadgePregnancy),
+        ('thyroid', l.hcBadgeThyroid),
+        ('cholesterol', l.hcBadgeCholesterol),
+        ('asthma', l.hcBadgeAsthma),
+        ('heart', l.hcBadgeHeart),
+        ('kidney', l.hcBadgeKidney),
       ])
         if (declared.contains(key)) name,
     ];
