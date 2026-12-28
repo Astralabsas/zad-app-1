@@ -662,11 +662,14 @@ final sharingNoticeProvider = Provider<SharingNotice>(
   (ref) => const SilentSharingNotice(),
 );
 
-/// Shows [alert] from an engine with no [PushPlatform] started — the headless
-/// run street alerts use when the app is closed.
+/// Shows [alert] from an engine with no [PushPlatform] started: a push or a
+/// street alert with the app closed. A voice moment lands on its spoken channel.
 Future<void> showAlertInBackground(PushAlert alert) async {
   await _initLocal();
-  await _showLocal(alert);
+  await _showLocal(
+    alert,
+    voiceChannelName: voiceChannelFor(alert, await _channelIds()),
+  );
 }
 
 /// Routes a tapped notification: a button on a bank question, a dose reminder
@@ -812,12 +815,7 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
     return;
   }
   await Firebase.initializeApp();
-  await _initLocal();
-  final alert = PushAlert.fromMessage(data: message.data);
-  await _showLocal(
-    alert,
-    voiceChannelName: voiceChannelFor(alert, await _channelIds()),
-  );
+  await showAlertInBackground(PushAlert.fromMessage(data: message.data));
 }
 
 /// The real thing.
