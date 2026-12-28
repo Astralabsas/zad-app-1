@@ -1,7 +1,8 @@
 name: Emulator visual check
 
 # Cloud only. The codespace never builds an APK or runs an emulator (32 GB disk);
-# this is where that happens. Manual: Actions → Emulator visual check → Run workflow.
+# this is where that happens. Manual: Actions → Emulator visual check → Run workflow,
+# or push a branch named emulator/<something>: the parts that touch no server.
 # First the customer journeys (zad_flutter/test/support/journeys.dart: tap, type,
 # check; ZADJOURNEY lines in diagnostics), then the screen tour.
 # Optional last stage (docs/agent/EMULATOR_BACKEND_CHECK.md): with the four
@@ -15,6 +16,8 @@ name: Emulator visual check
 # visual-en and visual-tr are the screen tour in English and Turkish.
 on:
   workflow_dispatch:
+  push:
+    branches: ['emulator/**']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.run_id }}
@@ -30,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [visual, visual-en, visual-tr, backend, fresh, ads, alarm]
+        part: ${{ fromJSON(github.event_name == 'push' && '["visual","visual-en","visual-tr","alarm"]' || '["visual","visual-en","visual-tr","backend","fresh","ads","alarm"]') }}
     steps:
       - name: Free disk space
         run: |
