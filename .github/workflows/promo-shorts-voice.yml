@@ -1,0 +1,31 @@
+name: Promo shorts voice
+
+# Three shorts: narrator only. Touches neither the app nor production.
+on:
+  push:
+    branches: [promo/shorts]
+    paths: ['veo/s*/lines.json']
+
+permissions:
+  contents: read
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { max-parallel: 1, fail-fast: false, matrix: { v: [s1, s2, s3] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - env:
+          LINES: ${{ github.workspace }}/veo/${{ matrix.v }}/lines.json
+          K1: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          K2: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          K3: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
+        run: python3 promo-shorts/scripts/salary_voices.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "voice-${{ matrix.v }}"
+          path: promo-shorts/out/salary-voice/
+          retention-days: 14
