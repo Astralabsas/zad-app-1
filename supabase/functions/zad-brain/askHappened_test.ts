@@ -1,7 +1,8 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { inDialect } from "../_shared/gulfWording.ts";
-import { type AskedPart, happenedAnswer, happenedText, mayAnswerHappened, overdue, runAskHappened } from "./askHappened.ts";
+import { type AskedPart, chatDue, happenedAnswer, happenedPartText, happenedText, mayAnswerHappened, overdue, runAskHappened } from "./askHappened.ts";
 import type { Appt } from "./dayChange.ts";
+import type { AskRow } from "./execAgentAsk.ts";
 import { familyReport } from "./familyReport.ts";
 import type { FamilyTurnPort } from "./familyQuestionTurn.ts";
 import { nameBook, readYesToTell } from "./familyQuestion.ts";
@@ -158,4 +159,73 @@ Deno.test("the cron asks the one who took it, once; not a child, not at night, l
   const capped = world();
   await cron(capped, "capped");
   assertEquals([capped.zad_chat_turns, capped.zad_attention_sends], [undefined, undefined]);
+});
+
+const ago = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
+const ask = (hours = 5, question = "تجيب الخبز وتغسل السيارة", answer = "أبشر"): AskRow => ({
+  id: "q1", from_user_id: "a", to_user_id: "b", family_id: "fam", status: "done", created_at: ago(hours), done_at: ago(hours),
+  payload: { free: true, question, answer, from_alias: "سارة", to_alias: "نورة" },
+});
+const NAMES = ["سارة", "نورة"];
+
+Deno.test("chat ask: due only when quiet, at most a day, yes, something to do", () => {
+  const n = (r: AskRow) => chatDue([r], NAMES, NOW).length;
+  assertEquals(n(ask()), 2);
+  assertEquals(n(ask(3)), 0); // too early
+  assertEquals(n(ask(29)), 0); // too old
+  assertEquals(n(ask(5, "تجيب الخبز", "لا ما أقدر")), 0);
+  assertEquals(n(ask(5, "فاضي بكره؟")), 0);
+  assertEquals(n(ask(30, "فاضي بكره؟")), 0);
+  assertEquals(n(ask(5, "تجيب هدية المفاجأة")), 0);
+  const done = ask();
+  done.payload.notes = [{ by: "b", name: "نورة", at: ago(5), did: "خلصت", parts: [0, 1] }];
+  assertEquals(n(done), 0);
+});
+
+const chatWorld = (kind = "member") => ({ ...world(kind), zad_agent_handoffs: [{ ...ask(), handoff_kind: "agent_ask" } as unknown as Row] });
+const PART = chatDue([ask()], NAMES, NOW)[0].part, PART_LINE = happenedPartText(PART);
+
+Deno.test("chat ask: the cron asks the one who said yes, one part a run, never a child", async () => {
+  Deno.env.set("ZAD_FAMILY_MESH", "1");
+  const tables = chatWorld();
+  assertEquals(await cron(tables), [`b: ${PART_LINE}`]);
+  assertEquals((await cron(tables)).length, 1); // the other part
+  assertEquals(await cron(tables), []);
+  assertEquals(await cron(chatWorld("child")), []);
+});
+
+async function chatReply(said: string, last: string) {
+  const settled: AskRow["payload"][] = [], heard: string[] = [];
+  const port = {
+    lastSaid: () => Promise.resolve({ text: last }),
+    happened: { mine: () => Promise.resolve({ parts: [], appts: [], asks: [ask()], timeZone: TZ, names: { a: "سارة", b: "نورة" } }), confirm: () => Promise.resolve(false) },
+    who: {
+      sender: () => Promise.resolve({ alias: "نورة", familyId: "fam" }),
+      partners: () => Promise.resolve([]),
+    },
+    withoutAccount: () => Promise.resolve([]),
+    asks: {
+      freeRows: () => Promise.resolve([ask()]),
+      scope: () => Promise.resolve({ degraded: false, members: [{ id: "a", alias: "سارة" }, { id: "b", alias: "نورة" }] }),
+      settle: (_id: string, _from: string, _to: string, payload: AskRow["payload"]) => (settled.push(payload), Promise.resolve(true)),
+      notify: (to: string, _t: string, body: string) => (heard.push(`${to}: ${body}`), Promise.resolve()),
+    },
+  } as unknown as FamilyTurnPort;
+  const out = await familyReport("b", said, port, NOW);
+  return { out, settled, heard };
+}
+
+Deno.test("chat ask: «آه» closes that part only and the asker hears", async () => {
+  const { out, settled, heard } = await chatReply("آه", inDialect(PART_LINE, "SA"));
+  assertEquals(settled.map((p) => p.notes?.at(-1)?.parts), [[0]]);
+  assert(heard.length === 1 && heard[0].startsWith("a: ") && heard[0].includes("خلصت") && heard[0].includes("السيارة"), heard[0]);
+  assert(out?.whole && out.reply.startsWith("تمام، بلّغت سارة."), out?.reply);
+});
+
+Deno.test("chat ask: «لسه» leaves it open; «آه» after another question does nothing", async () => {
+  const no = await chatReply("لسه", PART_LINE);
+  assertEquals([no.settled, no.heard], [[], []]);
+  assert(no.out!.reply.includes(`أبلّغ سارة: «${PART} لسه ماتمش»؟`), no.out!.reply);
+  const other = await chatReply("آه", "تحب أضيف تمر؟");
+  assertEquals([other.out, other.settled, other.heard], [null, [], []]);
 });

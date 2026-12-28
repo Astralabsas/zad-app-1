@@ -1,5 +1,5 @@
 // The family every story plays with: five people made through the app's own doors, a scripted model, and one sentence at a time.
-// The stories: family_problem_e2e.ts (the fridge) and water_cut_e2e.ts. What is real and what is a stand-in: harness.ts.
+// The stories: family_problem_e2e.ts (the fridge), water_cut_e2e.ts and day_changes_e2e.ts. What is real and what is a stand-in: harness.ts.
 import { as, brain, db, geminiReply, load, onModel, rpcAs, runInBackground, settle } from "./harness.ts";
 
 // ---------- days ----------
