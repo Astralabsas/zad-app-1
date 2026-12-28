@@ -1,5 +1,5 @@
 ny_family2
-ny_family3
+ny_home2
 g_door
 g_store
 g_kitchen
