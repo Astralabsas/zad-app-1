@@ -5,7 +5,7 @@
 // تاني بيسأل عن نفس الصنف في نفس البلد مابيبحثش تاني ٧ أيام. ومن غير مصدر = مفيش رقم.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { medicineKey, type MedicinePrice, pricePayload, priceFromEstimate } from "./medicinePrice.ts";
+import { MEDICINE_PRICE_TTL_DAYS, medicineKey, type MedicinePrice, pricePayload, priceFromEstimate } from "./medicinePrice.ts";
 
 export const WEB_PRICE_TTL_DAYS = 7;
 
@@ -57,4 +57,61 @@ export function webPriceReply(p: (MedicinePrice & { store: string | null }) | nu
     sources: p.sources,
     note: "من بحث النت مش من فواتير عملاء زاد — قول المصدر والتاريخ، والسعر ممكن يختلف من محل لمحل.",
   });
+}
+
+export interface SavedPrice {
+  /** The top of a range: a plan must not promise money that is not there. */
+  price: number;
+  shop: string;
+  at: string;
+}
+type SavedRow = { name_key: string; store?: string | null; price_high: number; sources?: MedicinePrice["sources"]; found_at: string };
+
+/** «دواء الضغط» names no product, so no saved row can be clearly it. */
+const NO_PRODUCT = /^(?:ال)?(?:دواء|دوا|علاج)\s/;
+
+/** Another customer's words reach this answer through `store`, so only a shop name's characters pass. */
+function shopName(r: SavedRow): string {
+  const store = String(r.store ?? "").replace(/[^\p{L}\p{M}\p{N} .&'-]/gu, "").trim().slice(0, 40);
+  if (store) return `${store} أونلاين`;
+  const host = URL.parse(r.sources?.[0]?.url ?? "")?.hostname.replace(/^www\./, "");
+  return host ? `موقع ${host}` : "";
+}
+
+/**
+ * Saved prices only, never a live search: one read per table for all the names together, in this country and currency.
+ * A name matches its own key only. Returns by the name as given; a name not in the map is unknown.
+ */
+export async function savedPrices(
+  sb: SupabaseClient,
+  i: { country: string | null | undefined; currency: string; medicines: readonly string[]; groceries: readonly string[]; now?: number },
+): Promise<Map<string, SavedPrice>> {
+  const country = String(i.country ?? "").toUpperCase(), now = i.now ?? Date.now(), found = new Map<string, SavedPrice>();
+  if (!/^[A-Z]{2}$/.test(country) || !i.currency) return found;
+  // shortcut: «٥٠٠» and «500» are two keys, so such a price reads as unknown; fold digits in medicineKey if that shows up.
+  const read = async (table: string, columns: string, names: readonly string[], days: number, many: boolean) => {
+    const keys = [...new Set(names.filter((n) => !NO_PRODUCT.test(n.trim())).map(medicineKey).filter((k) => k.length >= 2))];
+    if (!keys.length) return;
+    try {
+      const q = sb.from(table).select(columns).eq("country", country).eq("currency", i.currency)
+        .gt("found_at", new Date(now - days * 86_400_000).toISOString());
+      // A web row may be of one shop: «item|shop».
+      const some = many
+        ? q.filter("name_key", "match", `^(${keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(\\|.*)?$`)
+        : q.in("name_key", keys);
+      const { data } = await some.order("found_at", { ascending: false }).limit(200);
+      const rows = (data ?? []) as unknown as SavedRow[];
+      for (const name of names) {
+        const key = medicineKey(name);
+        const r = keys.includes(key) ? rows.find((x) => x.name_key.split("|")[0] === key) : undefined;
+        const shop = r ? shopName(r) : "";
+        if (r && shop && Number(r.price_high) > 0) found.set(name, { price: Number(r.price_high), shop, at: r.found_at });
+      }
+    } catch { /* a price table that cannot be read leaves the price unknown */ }
+  };
+  await Promise.all([
+    read("zad_medicine_prices", "name_key,price_high,sources,found_at", i.medicines, MEDICINE_PRICE_TTL_DAYS, false),
+    read("zad_web_prices", "name_key,store,price_high,sources,found_at", i.groceries, WEB_PRICE_TTL_DAYS, true),
+  ]);
+  return found;
 }

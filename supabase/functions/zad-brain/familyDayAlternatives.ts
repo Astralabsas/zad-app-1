@@ -6,7 +6,7 @@ import { clock } from "../_shared/or/familyDayText.ts";
 import { isSurprise } from "./execFamilyRelay.ts";
 import type { WeeklyLoad } from "./familyDayFairness.ts";
 import { isExternallyFixed } from "./familyDayImpact.ts";
-import { type DayNeeds, type Errand, type Home, type Money, planErrand, type Ride, type Times } from "./familyDayNeeds.ts";
+import { closedName, type DayNeeds, type Errand, type Home, type Money, planErrand, type Ride, type Times } from "./familyDayNeeds.ts";
 
 export interface GivenSummary {
   task: FamilyOrTask;
@@ -133,7 +133,7 @@ function costDetails(
 
   const unknown: string[] = [];
   for (const n of needs.needs) {
-    if (n.price === null) unknown.push(isSurprise(n.name) ? "حاجة للبيت" : `«${n.name}»`);
+    if (n.price === null) unknown.push(closedName(n) ?? `«${n.name}»`);
   }
   if (costs) {
     for (const a of assignments) {

@@ -471,35 +471,47 @@ class _PantryViewState extends ConsumerState<PantryView> {
                   ),
                 ),
               ),
-              SizedBox(
-                height: 56,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(vertical: ZadSpacing.sm),
-                  itemCount: kPantryCategories.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: ZadSpacing.sm),
-                  itemBuilder: (_, i) {
-                    final key = kPantryCategories[i].key;
-                    final on = _category == key;
-                    return FilterChip(
-                      selected: on,
-                      onSelected: (_) => setState(() => _category = key),
-                      showCheckmark: false,
-                      avatar: _categoryArt(key, 20),
-                      label: Text(
-                        _categoryLabel(context.l10n, key),
-                        style: ZadType.labelMedium.copyWith(
-                          color: on ? scheme.primary : null,
-                        ),
+              // Unconstrained vertical height lets chips keep a >=44dp tap
+              // target and grow cleanly at large text scales.
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
+                child: Row(
+                  children: <Widget>[
+                    for (
+                      var i = 0;
+                      i < kPantryCategories.length;
+                      i++
+                    ) ...<Widget>[
+                      if (i > 0) const SizedBox(width: ZadSpacing.sm),
+                      Builder(
+                        builder: (context) {
+                          final key = kPantryCategories[i].key;
+                          final on = _category == key;
+                          return FilterChip(
+                            selected: on,
+                            onSelected: (_) => setState(() => _category = key),
+                            showCheckmark: false,
+                            materialTapTargetSize: MaterialTapTargetSize.padded,
+                            avatar: _categoryArt(key, 20),
+                            label: Text(
+                              _categoryLabel(context.l10n, key),
+                              style: ZadType.labelMedium.copyWith(
+                                color: on ? scheme.primary : null,
+                              ),
+                            ),
+                            selectedColor: scheme.primaryContainer,
+                            backgroundColor: ZadColors.surface,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                ZadRadii.chip,
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                      selectedColor: scheme.primaryContainer,
-                      backgroundColor: ZadColors.surface,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(ZadRadii.chip),
-                      ),
-                    );
-                  },
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -594,15 +606,29 @@ class _ExpiringCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
+          // Wrap so the action button moves to the next line on narrow phones
+          // with large text instead of overflowing the header row.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: ZadSpacing.sm,
+            runSpacing: ZadSpacing.xs,
             children: <Widget>[
-              _Tile(
-                icon: Icons.timer,
-                color: Theme.of(context).colorScheme.secondary,
-              ),
-              const SizedBox(width: ZadSpacing.md),
-              Expanded(
-                child: Text(l.pantryExpiringSoon, style: ZadType.titleSmall),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  _Tile(
+                    icon: Icons.timer,
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
+                  const SizedBox(width: ZadSpacing.md),
+                  Flexible(
+                    child: Text(
+                      l.pantryExpiringSoon,
+                      style: ZadType.titleSmall,
+                    ),
+                  ),
+                ],
               ),
               TextButton.icon(
                 onPressed: onSuggest,
