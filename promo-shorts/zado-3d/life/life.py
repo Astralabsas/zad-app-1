@@ -1,6 +1,6 @@
 # blender -b -P life.py -- OUT x life pct samples kitchen,market,karak,sofa   Zado's ordinary day, every picture all in code.
 import sys, os, math
-HERE = os.path.dirname(os.path.abspath(__file__)); K_ = open(os.path.join(HERE, "../kashta/kashta.py"), encoding="utf-8").read().split("# ---------- ")
+HERE = os.path.dirname(os.path.abspath(__file__)); K_ = open(os.path.join(HERE, "../kashta/kashta.py"), encoding="utf-8").read().split("\n# ---------- ")
 def part(name): p = [x for x in K_ if x.startswith(name)]; assert len(p) == 1, name; return compile("# " + p[0], name, "exec")
 SCENE = sys.argv[-1]; sys.argv[-1] = "0"; assert SCENE in ("kitchen", "market", "karak", "sofa"), SCENE
 exec(compile(K_[0], "head", "exec")); exec(part("Zado:"))
