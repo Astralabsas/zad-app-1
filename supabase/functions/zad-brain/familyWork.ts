@@ -135,9 +135,60 @@ export interface Part {
 }
 const GOES = is("روح|مر|عدي|نزل|طلع|خرج|رجع|وصل|جي|يجي"), TAKES = is("ودي|وصل|اخد|اخذ");
 const HERS = /^[وف]?ت\p{L}{2,}(?:ي|ين)(?:ها|هم|ه)?$/u;
+const IMP_TAIL = "(?:ها|هم|ه|لي|لنا|له|لها|لهم|لك|لكم|ني|نا)?";
+const IMP = new RegExp(`^(و?)(?:(هات|جيب|ييب)(?:ي|وا|و)?|(وصل)(ي?)|(ودي)|(خد|خذ)ي|(اشتري))(${IMP_TAIL})$`);
+/** Words whose first «و» is the verb itself («وصّل», «ودّي»), never the conjunction «and». */
+const W_ROOT = new RegExp(`^و(?:صل(?:ي|ت|وا)?|دي(?:ت)?)${IMP_TAIL}$`);
+const PRAYER = is("(?:ال|لل)?(?:فجر|ظهر|ضهر|عصر|مغرب|عشا|تراويح|جمعه|ضحي|وتر|عيد|جنازه|نوافل|استخاره|ركعه|ركعتين|جماعه|حاضر)|علي|بالمسجد|بالبيت|بالجامع|في|ف|لله|ربنا");
+const POCKET_PRE = is("في|ف|من|علي|ب|مع|عند|داخل|جوه|جوا|ده|دا|هذا");
+const POCKET_NEXT = is("فاضي|فاضيه|مليان|مليانه|مقطوع|مقطوعه|مخروم|مخرومه|مفتوح|مفتوحه|مقفول|مقفوله|صغير|كبير|ضيق|واسع|ناشف|خالي|صفر|فيه|فيها|مفيهوش|مافيه|مفيش|ماكو|اتقطع|اتخرم|ضاع|وقع|طاح|البنطلون|الجاكيت|القميص|العبايه|الثوب|الشنطه");
+const WISH_NEXT = is("لو|ان|اني|بس|والله|في|ف|[ان](?:نام|رتاح|روح|شوف|طلع|سافر|قعد|جلس|جي|يي|كل|شرب|شتري|قول|عرف|كلم|سوي|عمل|خذ|خد|جيب|صلي|تكلم|ستريح|لعب|لبس|ذاكر|درس|خلص|مشي|رجع|نزل|خرج|دخل|حجز|دفع|زور|قابل|سوق|سمع|قرا|كتب|جرب|حضر|بدا|فهم|سال|خلي|تغدي|تعشي|فطر|نبسط|تمشي|سهر|ستني|نتظر|كون|بقي|صير|قدر)");
+const CHEEK_NEXT = /^(?:(?:بي|ي)(?:وجع|عور|حرق|الم|حك|اكل|شوك|نغز|لسع|شد)ني|(?:بي|ي)(?:نزف|ورم)|ات(?:ورم|خبط)|انجرح|وجعني|عورني|تعبني|وارم|وارمه|مورم|محمر|احمر|واجعني|موجوع|ملتهب|منفوخ|سخن|حار|مجروح|مقشر|ازرق)$/u;
+const BUY_PRE = is("انا|احنا|ودي|عايز|عايزه|عاوز|عاوزه|ابي|ابغي|بدي|نفسي|محتاج|محتاجه|بروح|هروح|حروح|اروح|رايح|رايحه|رح|راح|باقي|لازم|عشان|علشان|ما|مش|مو|مب|لا|ممكن|ينفع|حاب|حابب|حابه");
+const DEST = /^(?:ل\p{L}{2,}|الي|عند|علي|ع|(?:ال)?(?:بيت|شغل|دوام|مدرسه|جامعه|حضانه|دكتور|دكتوره|عياده|مستشفي|مستوصف|معمل|اشعه|صيدليه|مطار|محطه|بنك|محل|سوق|مول|نادي|مكتب|خياط|ورشه|سكن|فندق|جمعيه|مركز|كليه|تمرين|درس))$/u;
+const ORDER_PRE = is("لو|ولو|فاضي|فاضيه|ممكن|ياريت|سمحت|سمحتي|فضلك|بسرعه|ضروري|حالا|الحين|دلوقتي|بكره|النهارده|اليوم|بس|طيب|طب|روح|روحي|انزل|انزلي|اطلع|اطلعي|مر|مري|تعال|تعالي");
+
 /** The verb said to him or to her: «تجيب», «تجيبي», «تجيبين», «تودين». «تمرين» and «تمري» are things. */
 const verbOf = (w: string): string | undefined =>
   [w, ...(HERS.test(w) && !/^[وف]?تمر/.test(w) ? [w.replace(/ين(?=(?:ها|هم|ه)?$)/, "ي"), w.replace(/(?:ين|ي)(?=(?:ها|هم|ه)?$)/, "")] : [])].map((f) => VERB.exec(f)?.[4]).find(Boolean);
+
+/** Imperatives too («هاتي», «جيبي», «وصلي», «وصل», «ودي», «خدي», «خذي», «اشتري»), leaving ambiguous everyday phrases unread. */
+function verbAt(t: readonly Token[], i: number, isHome: (w: string) => boolean): { stem: string; and: boolean } | undefined {
+  const { raw, word: w } = t[i], v = verbOf(w);
+  if (v) return { stem: v, and: w.startsWith("و") };
+  if (isHome(w)) return undefined;
+  const m = IMP.exec(w);
+  if (!m) return undefined;
+  const [, conj, bring, reach, reachF, take, grab, buy, tail] = m, and = conj === "و";
+  const prev = t[i - 1]?.word ?? "", next = t[i + 1]?.word ?? "";
+  if ((reachF || take || buy) && /ى/.test(raw)) return undefined; // «اشترى», «ودى», «وصلى»: past tense
+  if (bring) {
+    if (bring === "جيب" && (POCKET_PRE.test(prev) || POCKET_NEXT.test(next) || (!tail && !next))) return undefined;
+    if (bring === "ييب" && !tail && !next) return undefined;
+    return { stem: bring === "هات" ? "جيب" : bring, and };
+  }
+  if (reach) {
+    if (reachF) return !and && !tail && (!next || PRAYER.test(next)) ? undefined : { stem: "وصل", and };
+    if (i > 0 && !and && !ORDER_PRE.test(prev) && t[i - 2]?.word !== "يا") return undefined;
+    const hasDest = (from: number) => {
+      for (let j = from; j < Math.min(t.length, from + 3); j++) {
+        if (BECAUSE.test(t[j].word) || t[j].word === "ولو") break;
+        if (DEST.test(t[j].word)) return true;
+      }
+      return false;
+    };
+    if (!tail) return next && hasDest(i + 2) ? { stem: "وصل", and } : undefined;
+    return (!next && !/^(?:ني|نا)$/.test(tail)) || hasDest(i + 1) ? { stem: "وصل", and } : undefined;
+  }
+  if (take) return !tail && (!next || WISH_NEXT.test(next)) ? undefined : { stem: "ودي", and };
+  if (grab) {
+    if (grab === "خد" && (POCKET_PRE.test(prev) || (!tail && (!next || CHEEK_NEXT.test(next))))) return undefined;
+    if (grab === "خذ" && !tail && !next) return undefined;
+    return { stem: `ا${grab}`, and };
+  }
+  if (buy) return BUY_PRE.test(prev) || (!tail && !next) ? undefined : { stem: "شتري", and };
+  return undefined;
+}
 const ASIDE = is("بسرعه|ضروري|حالا|فورا|جنيه|ريال|درهم|دينار|مين|فيكم|لو|ولو|فاضي|فاضيه|بدل|لازم|شغلتين|نخلص");
 const TITLES = is("ابو|ام|بو|خالو|عمو");
 const homeOf = (names: readonly string[]) => {
@@ -150,9 +201,10 @@ export function partsOf(question: string, names: readonly string[] = []): Part[]
   const isHome = homeOf(names);
   const from = question.search(/[:：](?=\s)/) + 1; // «شغلتين: إبر الأنسولين ودفتر السيارة»
   const t = tokens(question.slice(from)).filter((x) => x.word && !is("تقدر|تقدري|تقدرين|تقدروا|تقدرون").test(x.word)), parts: Token[][] = [[]];
-  for (const x of t) {
-    const thing = /^و(?=.{3})/.test(x.word) && !VERB.test(x.word) && !HERS.test(x.word) && !isHome(x.word) && ![WHEN, SMALL, ASIDE].some((r) => r.test(x.word) || r.test(x.word.slice(1)));
-    if (parts.at(-1)!.length && (x.word === "ولو" || VERB.exec(x.word)?.[1] === "و" || (HERS.test(x.word) && x.word.startsWith("و")) || thing)) parts.push([x]);
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i], v = verbAt(t, i, isHome);
+    const thing = /^و(?=.{3})/.test(x.word) && !W_ROOT.test(x.word) && !v && !isHome(x.word) && ![WHEN, SMALL, ASIDE].some((r) => r.test(x.word) || r.test(x.word.slice(1)));
+    if (parts.at(-1)!.length && (x.word === "ولو" || v?.and || thing)) parts.push([x]);
     else parts.at(-1)!.push(x);
   }
   return parts.flatMap((c) => {
@@ -161,10 +213,10 @@ export function partsOf(question: string, names: readonly string[] = []): Part[]
     const stop = c.findIndex((x, i) => i > 0 && (BECAUSE.test(x.word) || x.word === "بدل"));
     if (stop > 0) c = c.slice(0, stop);
     if (!c.length) return [];
-    const named = about(rawOf(c.filter((x) => !VERB.test(x.word) && !HERS.test(x.word)))).filter((w) => !ASIDE.test(w) && !TITLES.test(w));
-    const verbs = c.flatMap((x) => verbOf(x.word) ?? []);
+    const named = about(rawOf(c.filter((_, i) => !verbAt(c, i, isHome)))).filter((w) => !ASIDE.test(w) && !TITLES.test(w));
+    const verbs = c.flatMap((_, i) => verbAt(c, i, isHome)?.stem ?? []);
     return [{
-      text: rawOf(c).replace(/^و(?=\p{L}{3,})/u, "").replace(/[\s؟?.،,]+$/, ""), things: named.filter((w) => !isHome(w)),
+      text: (c[0].word.length >= 4 && !W_ROOT.test(c[0].word) ? rawOf(c).replace(/^و/, "") : rawOf(c)).replace(/[\s؟?.،,]+$/, ""), things: named.filter((w) => !isHome(w)),
       who: c.map((x) => x.word).filter(isHome), verbs, goes: verbs.length > 0 && verbs.every((v) => GOES.test(v)),
     }];
   });
