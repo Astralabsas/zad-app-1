@@ -343,6 +343,10 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
     final family = widget.family;
     final view = widget.view;
     final me = family.me(view.userId);
+    final isChildOrKids =
+        me?.role == FamilyRole.child ||
+        ref.watch(isChildRoleProvider) ||
+        ref.watch(kidsModeActiveProvider);
     final owner = familyOwnerAlias(family);
     final title = owner == null ? l.familyHeaderTitle : l.familyTitleOf(owner);
 
@@ -417,7 +421,9 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
           gap: ZadSpacing.md,
           child: FamilyStories(
             family: family,
-            onAdd: () => unawaited(showFamilyAddSheet(context, ref, family)),
+            onAdd: isChildOrKids
+                ? null
+                : () => unawaited(showFamilyAddSheet(context, ref, family)),
             onOpen: (m) => unawaited(
               showMemberProfile(
                 context,

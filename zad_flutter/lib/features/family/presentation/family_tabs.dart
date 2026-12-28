@@ -38,6 +38,7 @@ import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/chore_load.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -375,6 +376,10 @@ class FamilyMembersTab extends ConsumerWidget {
     final life = ref.watch(familyLifeControllerProvider);
     final currency = familyCurrency(ref);
     final sole = family.members.length <= 1;
+    final canLeave =
+        family.me(view.userId)?.role != FamilyRole.child &&
+        !ref.watch(isChildRoleProvider) &&
+        !ref.watch(kidsModeActiveProvider);
     // The server's roster orders the list and says who is online and what
     // needs a look; null (not deployed, refused) keeps the list as it was.
     final roster = ref.watch(familyRosterProvider).value;
@@ -436,23 +441,25 @@ class FamilyMembersTab extends ConsumerWidget {
                 ),
               ),
             ),
-          const SizedBox(height: ZadSpacing.lg),
-          const Divider(color: ZadColors.hairline),
-          const SizedBox(height: ZadSpacing.lg),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: ZadColors.terracottaRust,
+          if (canLeave) ...<Widget>[
+            const SizedBox(height: ZadSpacing.lg),
+            const Divider(color: ZadColors.hairline),
+            const SizedBox(height: ZadSpacing.lg),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: ZadColors.terracottaRust,
+              ),
+              onPressed: view.isBusy
+                  ? null
+                  : () => unawaited(_confirmLeave(context, ref, sole: sole)),
+              icon: Icon(sole ? ZadIcons.delete : ZadIcons.leave, size: 18),
+              label: Text(
+                sole
+                    ? context.l10n.ftbDeleteFamilyButton
+                    : context.l10n.ftbLeaveFamilyButton,
+              ),
             ),
-            onPressed: view.isBusy
-                ? null
-                : () => unawaited(_confirmLeave(context, ref, sole: sole)),
-            icon: Icon(sole ? ZadIcons.delete : ZadIcons.leave, size: 18),
-            label: Text(
-              sole
-                  ? context.l10n.ftbDeleteFamilyButton
-                  : context.l10n.ftbLeaveFamilyButton,
-            ),
-          ),
+          ],
         ],
       ),
     );

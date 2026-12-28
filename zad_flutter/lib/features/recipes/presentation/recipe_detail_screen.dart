@@ -261,24 +261,8 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailPage> {
     );
   }
 
-  Future<void> _addToShopping(List<String> ingredients) async {
-    final unticked = <String>[
-      for (final (i, name) in ingredients.indexed)
-        if (!_checked.contains(i)) name,
-    ];
-    final toAdd = unticked.isEmpty ? ingredients : unticked;
-    final shopping = ref.read(shoppingControllerProvider.notifier);
-    for (final name in toAdd) {
-      await shopping.add(name);
-    }
-    unawaited(HapticFeedback.lightImpact());
-    if (!mounted) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final l = context.l10n;
-    messenger?.showSnackBar(
-      SnackBar(content: Text(l.chefAddedMany(toAdd.length))),
-    );
-  }
+  List<String> get _missingToBuy =>
+      ref.read(recipesControllerProvider.notifier).toBuy(widget.recipe);
 
   Future<void> _cooked(List<String> ingredients) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -301,13 +285,12 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailPage> {
         : parseRecipeContent(_text);
     final l = context.l10n;
     final source = widget.recipe.sourceUrl;
-    final controller = ref.read(recipesControllerProvider.notifier);
     // Rebuilt when the list or the pantry changes, so the button counts what
     // is still left to add and disappears once it is all on the list.
     ref
       ..watch(shoppingControllerProvider.select((v) => v.items))
       ..watch(pantryControllerProvider.select((v) => v.items));
-    final toBuy = controller.toBuy(widget.recipe);
+    final toBuy = _missingToBuy;
     final currency = ref.watch(shownCurrencyProvider);
     final cooking = _cookAlong && !_loading && parsed.steps.isNotEmpty;
     if (cooking) {
@@ -410,8 +393,9 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailPage> {
                               ),
                             ),
                           ),
-                          onPressed: () =>
-                              unawaited(_addToShopping(parsed.ingredients)),
+                          onPressed: toBuy.isEmpty
+                              ? null
+                              : () => unawaited(_addMissing()),
                           icon: const Icon(ZadIcons.shopping, size: 18),
                           label: Text(
                             l.chefDetailAddToShopping,
@@ -520,7 +504,7 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailPage> {
                     recipe: widget.recipe,
                     currency: currency,
                     toBuyCount: toBuy.length,
-                    onAddMissing: () => unawaited(_addMissing(controller)),
+                    onAddMissing: () => unawaited(_addMissing()),
                   ),
                   const SizedBox(height: ZadSpacing.lg),
                   if (parsed.steps.isNotEmpty) ...<Widget>[
@@ -705,10 +689,13 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailPage> {
     );
   }
 
-  Future<void> _addMissing(RecipesController controller) async {
+  Future<void> _addMissing() async {
+    if (_missingToBuy.isEmpty) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l = context.l10n;
-    final added = await controller.addMissingToList(widget.recipe);
+    final added = await ref
+        .read(recipesControllerProvider.notifier)
+        .addMissingToList(widget.recipe);
     // Not awaited: the message must not wait on a vibration motor.
     unawaited(HapticFeedback.lightImpact());
     messenger?.showSnackBar(
