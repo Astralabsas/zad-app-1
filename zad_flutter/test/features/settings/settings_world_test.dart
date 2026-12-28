@@ -11,6 +11,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/settings/presentation/settings_screen.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -30,6 +31,11 @@ class _Settings extends SettingsController {
   SettingsView build() => SettingsView(settings: settings);
   @override
   Future<void> refresh({bool force = false}) async {}
+}
+
+class _Budget extends BudgetController {
+  @override
+  BudgetView build() => const BudgetView();
 }
 
 class _Wall extends FourthWallEnabledController {
@@ -76,6 +82,7 @@ Widget _app(AccountSettings? settings) {
       ...quietOrbOverrides,
       settingsControllerProvider.overrideWith(() => _Settings(settings)),
       bankAccessControllerProvider.overrideWith(_Bank.new),
+      budgetControllerProvider.overrideWith(_Budget.new),
       fourthWallEnabledProvider.overrideWith(_Wall.new),
       seasonPrefsProvider.overrideWith(_Season.new),
       attemptsBalanceProvider.overrideWith((ref) async => null),

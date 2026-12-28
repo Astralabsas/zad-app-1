@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
-import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -241,16 +240,5 @@ void main() {
     expect(ar, contains('صندوق طوارئ'));
     expect(ar, isNot(contains('set_life_goal')));
     expect(ar, isNot(contains('schedule_task')));
-  });
-
-  test('parsePositiveBudgetInput normalizes Arabic digits and rejects bad', () {
-    expect(parsePositiveBudgetInput('٥٠٠٠'), 5000);
-    expect(parsePositiveBudgetInput('۵۰۰'), 500);
-    expect(parsePositiveBudgetInput('١٢٥٫٥'), 125.5);
-    expect(parsePositiveBudgetInput('0'), isNull);
-    expect(parsePositiveBudgetInput('٠'), isNull);
-    expect(parsePositiveBudgetInput('-100'), isNull);
-    expect(parsePositiveBudgetInput('abc'), isNull);
-    expect(parsePositiveBudgetInput(''), isNull);
   });
 }

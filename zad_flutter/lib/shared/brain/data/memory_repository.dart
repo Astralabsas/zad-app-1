@@ -239,6 +239,22 @@ class MemoryRepository {
         return null;
       });
 
+  /// Changes only what زاد calls the customer; every other column is kept.
+  Future<MemoryWriteFailure?> saveCallName(String name) => _write(() async {
+    final userId = _requireUserId();
+    final sent = CustomerProfile(preferredName: name).normalized();
+    await _remote.upsertProfile(userId, <String, dynamic>{
+      'preferred_name': sent.preferredName,
+    });
+    final row = await _remote.fetchProfile(userId);
+    final stored = row == null ? null : CustomerProfile.fromJson(row);
+    if (stored?.preferredName != sent.preferredName) {
+      return MemoryWriteFailure.notSaved;
+    }
+    await _store(cached().copyWith(profile: stored));
+    return null;
+  });
+
   /// Deletes every recorded outing. Null when none is left.
   Future<MemoryWriteFailure?> clearOutings() => _write(() async {
     final userId = _requireUserId();

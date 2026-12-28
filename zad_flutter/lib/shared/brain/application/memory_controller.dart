@@ -161,6 +161,14 @@ class MemoryController extends Notifier<MemoryView> {
     return failure;
   }
 
+  /// Changes what زاد calls the customer. Null when it did.
+  Future<MemoryWriteFailure?> saveCallName(String name) async {
+    final repository = ref.read(memoryRepositoryProvider);
+    final failure = await repository.saveCallName(name);
+    if (ref.mounted) state = state.copyWith(snapshot: repository.cached());
+    return failure;
+  }
+
   /// Deletes every recorded outing. Null when it did.
   Future<MemoryWriteFailure?> clearOutings() async {
     state = state.copyWith(clearingOutings: true);
