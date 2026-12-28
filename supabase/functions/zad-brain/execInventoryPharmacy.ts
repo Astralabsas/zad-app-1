@@ -9,6 +9,7 @@ import { familyMedicineCandidates } from "../_shared/familyMembers.ts";
 import { pickPantryMatch, staleEmptyOtherUnitRows, type PantryRow } from "./pantryMatch.ts";
 import { consumeReply, matchConsumeRow, openedNote, openedOnlyReply, openOnly, quantityAfter, usedInRowUnits, type ConsumeRow } from "./consumeItem.ts";
 import { recordAction } from "./audit.ts";
+import { forModel } from "./receipts.ts";
 import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { listWhatRanOut } from "./ranOut.ts";
@@ -297,12 +298,12 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
           });
         }
         return `اتسجل "${medName}"${forMember} — التذكير هيروح لـ${holder.memberName}، ولو جرعة فاتت هبلغك.` +
-          (doseTimes ? ` المواعيد: ${doseTimes}.` : notice ? ` مواعيده لسه — سألت ${holder.memberName} عليها.` : " من غير مواعيد لسه، فمفيش تذكير لحد ما تتحدد — ماتخترعش ميعاد.") +
-          prnHint + sizeHint;
+          (doseTimes ? ` المواعيد: ${doseTimes}.` : notice ? ` مواعيده لسه — سألت ${holder.memberName} عليها.` : " من غير مواعيد لسه، فمفيش تذكير لحد ما تتحدد.") +
+          forModel((doseTimes || notice ? "" : "ماتخترعش ميعاد.") + prnHint + sizeHint);
       }
       return doseTimes
-        ? `اتسجل "${medName}" — المواعيد: ${doseTimes}. التذكير هيشتغل بعد أول فتح للتطبيق.${sizeHint}`
-        : `اتسجل "${medName}" في الصيدلية — من غير مواعيد ومفيش تذكير. لو بياخده بانتظام اسأله الساعة كام، وماتخترعش ميعاد.${prnHint}${sizeHint}`;
+        ? `اتسجل "${medName}" — المواعيد: ${doseTimes}. التذكير هيشتغل بعد أول فتح للتطبيق.${forModel(sizeHint)}`
+        : `اتسجل "${medName}" في الصيدلية — من غير مواعيد ومفيش تذكير.${forModel(`لو بياخده بانتظام اسأله الساعة كام، وماتخترعش ميعاد.${prnHint}${sizeHint}`)}`;
     }
     case "update_pharmacy_item": {
       const spokenRaw = String(input.name ?? "").trim();

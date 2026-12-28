@@ -15906,6 +15906,9 @@ class ZadL10nAr extends ZadL10n {
   String get errandStDone => 'اتجاب ✓';
 
   @override
+  String get errandStAgreed => 'وافق، ومستنيين التأكيد';
+
+  @override
   String get errandStDeclined => 'محدش قدر';
 
   @override
@@ -28878,6 +28881,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get errandDecline => 'ما أقدر';
+
+  @override
+  String get errandStAgreed => 'موافق، وبانتظار التأكيد';
 
   @override
   String errandHeadroomOver(String over, String currency) {

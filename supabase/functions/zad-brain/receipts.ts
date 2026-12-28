@@ -45,6 +45,8 @@ export function visibleReceipts<T extends { tool: string; summary?: string }>(ex
  * were printed under a new appointment.
  */
 export const MODEL_ONLY = "\n(للموديل بس) ";
+/** [notes] behind that mark, or nothing when there are none. */
+export const forModel = (notes: string): string => notes.trim() && MODEL_ONLY + notes.trim();
 
 /** تعليمات للموديل جوه نتيجة الأداة. اللي بين «» كلام العميل نفسه، فمابيتلمسش. */
 const MODEL_NOTE = /«[^»]*»|\s*[—،.]?\s*(?:و?ما?تقول(?:ش|وش|هوش)|ماتختارش|و?قول للعميل|و?اسأل العميل|نادي الأداة)(?=\s)[^.؟!\n]*[.؟!]?/g;
