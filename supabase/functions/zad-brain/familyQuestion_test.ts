@@ -4,7 +4,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert";
 import type { FamilyPartner } from "../_shared/familyRelay.ts";
 import { type AgentAskPort, type AskRow, execAnswerMemberAgent, freeAskTracker } from "./execAgentAsk.ts";
 import { execFamilyRelay, type RelayPort } from "./execFamilyRelay.ts";
-import { type FamilyTurnPort, askAfterClaim, familyQuestionTurn } from "./familyQuestionTurn.ts";
+import { type FamilyTurnPort, askAfterClaim, familyQuestionTurn, newsOffer } from "./familyQuestionTurn.ts";
 import { answerNews, matchAnswer, shareable, verdictOf } from "./familyQuestion.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { wordNotice } from "../_shared/notifyWording.ts";
@@ -575,4 +575,33 @@ Deno.test("one message is matched the same way whatever its spelling", () => {
   const row = { id: "a", status: "delivered", from_user_id: KARIM, family_id: "fam", created_at: new Date(NOW).toISOString(), payload: { free: true, question: "تقدري تستني الفني يوم الاتنين؟", from_alias: "كريم" } };
   for (const said of ["مش هقدر استني الفنى", "مِش هَقدر أستنى الفني", "مش هقـدر أستنى الفنّي"]) assertEquals(matchAnswer(said, [row])?.sure, true, said);
   assertEquals(matchAnswer("كيلو لحمة بكام", [row]), null);
+});
+
+// ── News nobody asked for: an offer to tell, and nothing before «آه» ─────────────────────────────────────────────────
+
+const NEWS = "مش هقدر أجيب هالة عشان عندي تحقيق مع المدير";
+const offered = async (h: ReturnType<typeof home>, me: string, said: string) => {
+  const offer = await newsOffer(me, said, h.port(me));
+  if (offer) h.last.set(me, { text: offer, at: new Date(h.now()).toISOString() });
+  return offer;
+};
+
+Deno.test("news: offered to an adult it is not about, sent on «آه» without the reason", async () => {
+  const h = home();
+  const offer = await offered(h, KARIM, NEWS);
+  assertEquals(offer, "تحب أبلّغ مريم وماما نادية: «مش هقدر أجيب هالة»؟");
+  assertEquals(h.chat, []);
+  assertEquals(await h.say(KARIM, "آه"), "بلّغت مريم وماما نادية: «مش هقدر أجيب هالة».");
+  assertEquals(h.chat.map((c) => c.text), ["مش هقدر أجيب هالة"]);
+  assertEquals(h.rows.length, 0);
+  assertEquals(JSON.stringify([h.chat, h.telegram, h.news]).includes("تحقيق"), false);
+});
+
+Deno.test("news: «لا» sends nothing, a child gets no offer, and a private word offers nothing", async () => {
+  const h = home();
+  await offered(h, KARIM, NEWS);
+  assertEquals(await h.say(KARIM, "لا"), null);
+  assertEquals(await offered(h, YOUSSEF, "مش هقدر أجيب هالة"), null);
+  assertEquals(await offered(h, KARIM, "مش هقدر أجيب هالة وما ابا حد يدري"), null);
+  assertEquals(h.chat, []);
 });
