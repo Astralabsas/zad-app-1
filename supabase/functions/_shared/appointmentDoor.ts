@@ -3,6 +3,7 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "../zad-brain/audit.ts";
+import { isDoseAppointment } from "../zad-brain/scheduleGuard.ts";
 import { commitIntent, refusalText } from "../zad-brain/commitIntent.ts";
 
 export async function confirmAppointmentAttended(
@@ -36,6 +37,7 @@ export async function confirmAppointmentAttended(
       item_id: id, occurrence_at: occurrence,
     });
     if (!c.ok) return `مرفوض: ${refusalText(c.reason).replace(/^مرفوض:\s*/, "")}`;
+    if (await isDoseAppointment(sb, userId, appt.title).catch(() => false)) return `تمام، سجلت إنك خدت «${appt.title}» المرة دي.`;
     return `تمام، سجلت إنك رحت ميعاد «${appt.title}» المرة دي. الميعاد لسه متكرر.`;
   }
   const w = await commitIntent(sb, userId, scope, "confirm_appointment_attended", { momentId }, "appointment.updated", {

@@ -10,6 +10,7 @@
 // ساعات الشغل اللي في ملف العميل، دوا جوه نومه، وتذكير دوا فوق جرعة الصيدلية بتفكّره بيها أصلاً. فيه حاجة منهم ⇒
 // الميعاد مابيتسجلش وزاد بتسأل سؤال واحد؛ العميل يأكد ⇒ نفس الأداة بـconfirm_conflict. برضه مابيرفضش: القرار للعميل.
 
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 export const CLASH_WINDOW_MINUTES = 60;
 
 export interface ScheduledLike {
@@ -208,6 +209,21 @@ const MEDICINE_RE = /دوا|دواء|ادويه|علاج|حبايه|حبوب|ح�
 
 export function isMedicineReminder(title: string | null | undefined): boolean {
   return MEDICINE_RE.test(norm(title ?? ""));
+}
+
+/** A visit whose name has a medicine word in it: «جلسة علاج طبيعي», «كشف وتجديد العلاج». */
+const VISIT_RE = /جلسه|طبيعي|دكتور|طبيب|عياده|كشف|مستشفي|مستوصف|معمل|تحليل|تحاليل|اشعه|زياره|موعد|ميعاد|صيدليه|صيدلي|اشتري|شرا/;
+
+/** Taken, not gone to: a medicine word, or the exact name of something in the home's pharmacy. */
+export function takenNotVisited(title: string, pharmacy: readonly string[]): boolean {
+  const t = norm(title);
+  return !VISIT_RE.test(t) && (MEDICINE_RE.test(t) || pharmacy.some((name) => norm(name) === t));
+}
+
+export async function isDoseAppointment(sb: SupabaseClient, userId: string, title: string): Promise<boolean> {
+  if (takenNotVisited(title, [])) return true;
+  const { data } = await sb.from("zad_pharmacy_items").select("name").eq("user_id", userId).limit(500);
+  return takenNotVisited(title, ((data ?? []) as Array<{ name: string }>).map((r) => r.name));
 }
 
 function hhmm(s: string): number | null {

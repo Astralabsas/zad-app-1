@@ -10,6 +10,7 @@
 // كل الاعتماديات (الموديل، FCM، تليجرام) بتتحقن، فالمنطق كله متغطّي بتست من غير شبكة.
 
 import { switchOn } from "../_shared/switches.ts";
+import { isDoseAppointment } from "./scheduleGuard.ts";
 import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { isCrossMemberLeak } from "../_shared/or/crossMemberLeak.ts";
@@ -831,18 +832,19 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const place = str(facts.place_label, 80) ? ` في ${str(facts.place_label, 80)}` : "";
       const mins = typeof facts.minutes_left === "number" ? facts.minutes_left : null;
       // A daily or hourly one («اشرب مياه») is not the same sentence every time.
-      const now = pickBy([`ميعاد «${title}» دلوقتي${place}.`, `«${title}» دلوقتي${place}.`, `دلوقتي وقت «${title}»${place}.`], facts.starts_at);
+      const now = facts.medicine ? `دلوقتي وقت «${title}»${place}.` : pickBy([`ميعاد «${title}» دلوقتي${place}.`, `«${title}» دلوقتي${place}.`, `دلوقتي وقت «${title}»${place}.`], facts.starts_at);
       const left = mins === null ? "شوية" : `${mins} دقيقة`;
       return {
         title: mins === 0 ? `${title} دلوقتي` : `${title} ${at ? `الساعة ${at}` : "قريب"}`,
         text: mins === 0 ? now : `فاضل ${left} على «${title}»${place}${at ? `، الساعة ${at}` : ""}.`,
         speech: mins === 0
-          ? `يلا! ميعاد ${title} دلوقتي${place}.`
+          ? facts.medicine ? `دلوقتي وقت ${title}${place}.` : `يلا! ميعاد ${title} دلوقتي${place}.`
           : `${g("فاكر", "فاكرة")} ميعاد ${title}؟ فاضل ${left}${place ? ` والمكان${place}` : ""}. يلا ${g("جهّز", "جهّزي")} نفسك.`,
       };
     }
     case APPOINTMENT_CHECK_MOMENT: {
       const title = str(facts.title, 120) || "ميعادك";
+      if (facts.medicine) return { title: "خدت الدوا؟", text: `«${title}»: خدته؟`, speech: `${title}: خدته؟` };
       const text = `ميعاد «${title}»: رحت الموعد؟`;
       return { title: "رحت الموعد؟", text, speech: text };
     }
@@ -1708,6 +1710,10 @@ export async function processVoiceMoments(
       const { u, cp, words, dialect } = await momentCustomer(sb, row.user_id);
       const customer = { customer_name: cp?.preferred_name || u?.name || "", customer_gender: cp?.gender };
       const say = (text: string) => inDialect(text, dialect, namesIn({ ...(row.facts ?? {}), ...customer }));
+
+      // A medicine saved as an appointment is taken, not gone to.
+      if ((deliveryMoment === "appointment_soon" || deliveryMoment === APPOINTMENT_CHECK_MOMENT) &&
+        await isDoseAppointment(sb, row.user_id, str(row.facts?.title, 120)).catch(() => false)) row.facts = { ...row.facts, medicine: true };
 
       let composed: ComposedMoment | null = null;
       let composedBy = "model";

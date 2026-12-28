@@ -735,10 +735,10 @@ Deno.test("urgent (E29): the in-app row never names the medicine, the child or t
 });
 
 // «رحت الموعد؟» (20261202220000)
-async function runWent(appointment: Record<string, unknown>, startsAt: string) {
+async function runWent(appointment: Record<string, unknown>, startsAt: string, title = "دكتور") {
   const { sb, updates } = fakeSb({
     zad_voice_moments: [{ id: "w1", user_id: "u1", moment: "appointment_went_check", status: "pending", attempts: 0,
-      created_at: new Date().toISOString(), facts: { appointment_id: "a1", title: "دكتور", starts_at: startsAt } }],
+      created_at: new Date().toISOString(), facts: { appointment_id: "a1", title, starts_at: startsAt } }],
     zad_appointments: [{ id: "a1", status: "upcoming", starts_at: startsAt, ...appointment }],
     zad_users: [{ id: "u1", country: "EG" }],
   });
@@ -761,6 +761,12 @@ Deno.test("went check: fixed question to the owner, with the confirm button's id
   assertEquals(r.telegram[0].id, "w1");
   assertEquals(r.push[0].kind, "appointment_went_check");
   assertEquals(r.push[0].appointment_id, "a1");
+});
+
+Deno.test("went check: a medicine saved as an appointment is asked «خدته؟», never «رحت الموعد؟»", async () => {
+  const r = await runWent({}, new Date(Date.now() - 60_000).toISOString(), "تذكير دوا");
+  assertStringIncludes(r.telegram[0].text, "خدته؟");
+  assert(!r.telegram[0].text.includes("رحت"));
 });
 
 Deno.test("went check: not sent once done, moved, or after the 15 minutes", async () => {

@@ -6,7 +6,7 @@
 // ٣. مفيش رابط مضمون ⇒ الرسالة زي ما هي، نص بس.
 
 import { marketFor } from "../_shared/amazonMarket.ts";
-import { commissionAmazonUrl, commissionUrl, isAmazonUrl, sanitizeCommerceText } from "../_shared/commissionLinks.ts";
+import { commissionAmazonUrl, commissionUrl, isAmazonUrl, isSheinUrl, sanitizeCommerceText } from "../_shared/commissionLinks.ts";
 import { dropLink, videosForChat } from "./videoLinks.ts";
 
 /**
@@ -127,6 +127,21 @@ export function withAmazonTag(raw: string, env?: (k: string) => string | undefin
   url.protocol = "https:";
   url.searchParams.set("tag", tag);
   return url.toString();
+}
+
+export const NO_SURE_LINK = "ماكتبتش لينكات عشان مش متأكد منها. دوّر عليها بالاسم أضمن.";
+
+/** A link the model wrote from its own head is not sent. */
+export function withoutInventedLinks(reply: string, evidence: string): string {
+  const known = evidence.toLowerCase();
+  const bare = (u: string) => u.replace(/[.,،؛!؟?:*_]+$/u, "").replace(/\/+$/, "");
+  let text = reply.replace(MD_LINK, (_m, label: string, url: string) => `${label.trim()}: ${url}`);
+  // Amazon, SHEIN and videos have their own check in linksForChat.
+  const invented = [...new Set((text.match(/https?:\/\/[^\s)\]»"'<>]+/g) ?? []).map(bare))]
+    .filter((u) => !isAmazonUrl(u) && !isSheinUrl(u) && !/(youtube|youtu|tiktok|instagram)\./i.test(u) && !known.includes(u.toLowerCase()));
+  if (!invented.length) return reply;
+  for (const url of invented.sort((a, b) => b.length - a.length)) text = dropLink(text, url);
+  return `${text.trimEnd()}\n\n${NO_SURE_LINK}`;
 }
 
 /**

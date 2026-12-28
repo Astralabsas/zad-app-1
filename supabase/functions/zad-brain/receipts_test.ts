@@ -112,7 +112,7 @@ Deno.test("receipts: the customer's own words and a plain result stay as they ar
 });
 
 Deno.test("receipts: what memory recalled and what the model should ask never reach the customer", () => {
-  const booked = "تم تسجيل الميعاد «جلسة علاج» الخميس، ٥:٠٠ م — هفكّره بصوتي في وقته.";
+  const booked = "تم تسجيل الميعاد «جلسة علاج» الخميس، ٥:٠٠ م — هفكّرك بصوتي في وقته.";
   const recalled = `${MODEL_ONLY}فاكر عن الميعاد ده: «والدتي عندها ٧٥ سنة.\nالإيجار ٣٥٠٠»، «الغاز والنت أول الشهر» — قولها في جملة.`;
   const ask = `${MODEL_ONLY}اسأل العميل السؤال ده بس: «أفكّر ماما؟». لو وافق: «أفكّره» ⇒ remind_member.`;
   for (const extra of [recalled, ask, recalled + ask]) {
