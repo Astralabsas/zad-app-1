@@ -10,6 +10,9 @@ import 'package:zad/features/brain/application/brain_health_controller.dart';
 import 'package:zad/features/brain/presentation/brain_health_screen.dart';
 import 'package:zad/features/brain/presentation/brain_status_card.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/attempts_balance.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -50,5 +53,43 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(BrainHealthScreen), findsNothing);
+  });
+
+  testWidgets('reads today allowance from attemptsBalanceProvider', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          bankAccessControllerProvider.overrideWith(QuietBank.new),
+          brainHealthControllerProvider.overrideWith(_Health.new),
+          accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+          attemptsBalanceProvider.overrideWith(
+            (_) async => const AttemptsBalance(
+              tier: 'free',
+              left: 0,
+              perCycle: 30,
+              nextRefillAt: null,
+              adsEnabled: true,
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          home: const Scaffold(body: BrainStatusCard()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, 1);
+    // When it comes back, as the chat says it; a cycle is not a day.
+    expect(find.text(zadL10nArabic.attNow), findsOneWidget);
   });
 }

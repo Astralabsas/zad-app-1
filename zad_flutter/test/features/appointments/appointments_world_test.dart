@@ -9,6 +9,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/appointments/data/appointments_repository.dart';
 import 'package:zad/features/appointments/domain/appointments.dart';
 import 'package:zad/features/appointments/presentation/appointments_screen.dart';
@@ -16,6 +17,7 @@ import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 
 import '../../support/ad_slot.dart';
 import '../../support/quiet_household.dart';
@@ -134,5 +136,16 @@ void main() {
   testWidgets('no ad under the empty state', (tester) async {
     await open(tester, const <Appointment>[], ads: true);
     expect(find.byType(ZadInlineAd), findsNothing);
+  });
+
+  testWidgets('tapping say-it-to-Zad opens the voice sheet', (tester) async {
+    var voiceOpened = 0;
+    ZadScreens.showVoiceSheet = (_) async => voiceOpened++;
+    await open(tester, const <Appointment>[]);
+    final card = find.text(zadL10nArabic.apptSayTitle);
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pump();
+    expect(voiceOpened, 1);
   });
 }

@@ -82,6 +82,25 @@ int? _int(Object? v) => (v as num?)?.toInt();
 /// One write the card asks for: a door kind and its payload.
 typedef CarWrite = void Function(String kind, Map<String, dynamic> payload);
 
+/// Opens the add-a-car dialog and writes through [onWrite] when saved.
+Future<void> showAddCarDialog(
+  BuildContext context,
+  CarWrite onWrite, {
+  String? initialName,
+}) async {
+  final l = context.l10n;
+  final values = await _ask(context, l.carAdd, <_Field>[
+    _Field(l.carName, initial: initialName),
+    _Field(l.carOdometer, number: true),
+  ]);
+  if (values == null || values[0].isEmpty) return;
+  onWrite('maintenance.added', <String, dynamic>{
+    'name': values[0],
+    'is_car': true,
+    if (values[1].isNotEmpty) 'odometer_km': int.tryParse(values[1]),
+  });
+}
+
 /// The cars card.
 class CarsCard extends StatelessWidget {
   /// Creates the card over `zad_my_cars().cars`.
@@ -257,19 +276,8 @@ class CarsCard extends StatelessWidget {
     );
   }
 
-  Future<void> _addCar(BuildContext context) async {
-    final l = context.l10n;
-    final values = await _ask(context, l.carAdd, <_Field>[
-      _Field(l.carName),
-      _Field(l.carOdometer, number: true),
-    ]);
-    if (values == null || values[0].isEmpty) return;
-    onWrite('maintenance.added', <String, dynamic>{
-      'name': values[0],
-      'is_car': true,
-      if (values[1].isNotEmpty) 'odometer_km': int.tryParse(values[1]),
-    });
-  }
+  Future<void> _addCar(BuildContext context) =>
+      showAddCarDialog(context, onWrite);
 
   Future<void> _reading(BuildContext context, Map<String, dynamic> car) async {
     final l = context.l10n;

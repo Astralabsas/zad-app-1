@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
@@ -14,7 +15,10 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/application/brain_health_controller.dart';
 import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/presentation/attempts_chip.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_tone.dart';
 
@@ -47,11 +51,13 @@ class _CardState extends ConsumerState<BrainStatusCard> {
     final health = view.health;
     final notifications = ref.watch(notificationStandProvider);
     final bank = ref.watch(bankAccessControllerProvider);
+    final balance = ref.watch(attemptsBalanceProvider).value;
     final ink = ZadWorldTone.dark.ink;
     final muted = ZadWorldTone.dark.inkMuted;
-    final percent = health == null
-        ? null
-        : (health.chatQuotaRatio.clamp(0.0, 1.0) * 100).round();
+    final ratio = balance != null && balance.perCycle > 0
+        ? 1.0 - (balance.left / balance.perCycle).clamp(0.0, 1.0)
+        : health?.chatQuotaRatio.clamp(0.0, 1.0);
+    final percent = ratio == null ? null : (ratio * 100).round();
 
     Widget permission(
       String name,
@@ -125,7 +131,16 @@ class _CardState extends ConsumerState<BrainStatusCard> {
             ),
             const SizedBox(height: ZadSpacing.xs),
             Text(
-              l.brainStatusQuota(percent),
+              // The balance is per cycle (hours, or a month on a plan), so it
+              // says when it comes back, as the chat does, not «today».
+              balance == null
+                  ? l.brainStatusQuota(percent)
+                  : refillLine(
+                      l,
+                      balance,
+                      ref.read(nowProvider)(),
+                      ref.watch(accountTimeZoneProvider),
+                    ),
               style: ZadType.labelSmall.copyWith(color: muted),
             ),
           ],
