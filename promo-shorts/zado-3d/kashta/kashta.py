@@ -42,7 +42,7 @@ for i in range(17):
     u = .02 + i * .06; e_ = roof(np.array(u), np.array(0.)); m = mat("bulb%d" % i, "#FFC061", .3); BULB.append((m, i)); ell(tuple(e_ + [0, -.06, -.14 - .05 * math.sin(i * 1.9) ** 2]), (.06, .06, .08), m)
 
 # ---------- fire, wood, stones, coffee pot ----------
-FX, FY = -1.02, -1.75; BARK, ASH = mat("bark", "#4A2E1E", .95), mat("ash", "#2A2320", 1); noise_bump(BARK, 14, .9); ell((FX, FY, .0), (.62, .55, .05), ASH)
+FX, FY = -.98, -1.75; BARK, ASH = mat("bark", "#4A2E1E", .95), mat("ash", "#2A2320", 1); noise_bump(BARK, 14, .9); ell((FX, FY, .0), (.62, .55, .05), ASH)
 for i in range(11): a = i * 2 * math.pi / 11 + .2; k = g.uniform(.85, 1.2); ell((FX + .62 * math.cos(a), FY + .54 * math.sin(a), .07), (.13 * k, .12, .10 * k), mat("st%d" % i, ("#8C8078", "#A3968A", "#756B66")[i % 3], .95), (0, 0, a))
 for i in range(5): a = i * 2 * math.pi / 5 + .5; tube([(FX + .46 * math.cos(a), FY + .42 * math.sin(a), .10), (FX + .2 * math.cos(a), FY + .18 * math.sin(a), .20), (FX - .07 * math.cos(a), FY - .07 * math.sin(a), .34)], (.075, .07, .055), BARK)
 for i in range(9): ell((FX + g.normal(0, .15), FY + g.normal(0, .13), .10), (.06, .05, .04), mat("coal%d" % i, "#FF5A1E", .8, emit=2.2))
@@ -52,29 +52,34 @@ for x, y in ((1.12, -1.38), (.92, -1.22)): lathe([[.001, 0], [.05, .0], [.075, .
 lathe([[.001, .0], [.20, .01], [.27, .07], [.25, .07], [.18, .035]], (1.42, -1.62, .05), WHITE); [ell((1.42 + .09 * math.sqrt(i) * math.cos(i * 2.4) * .8, -1.62 + .09 * math.sqrt(i) * math.sin(i * 2.4) * .8, .135 - .004 * i), (.035, .06, .032), mat("date", "#5B2A14", .25, .6), (0, 0, i)) for i in range(9)]
 
 # ---------- Zado: the body from the family kit, arms and open eyes from the official sheet ----------
-ZP = Vector((.42, .12, .05)); z = who("zado", ZP, 1.0, 0)
+SP = cat(np.array([[.001, .10], [.35, .10], [.66, .17], [.88, .31], [1.0, .52], [1.035, .78], [1.01, 1.05], [.92, 1.33], [.75, 1.60], [.50, 1.82], [.25, 1.94], [.001, 1.98]]), 120)   # the sheet's egg
+b_ = BLACK.node_tree.nodes["Principled BSDF"]; b_.inputs["Roughness"].default_value = .65; b_.inputs["Coat Weight"].default_value = 0
+ZP = Vector((.32, .12, .24)); z = who("zado", ZP, 1.0, 0)
 for o in list(z.children):
-    if o.name.startswith("limb") and sum((v.co for v in o.data.vertices), Vector()).z / len(o.data.vertices) > .4: bpy.data.objects.remove(o)
+    if o.name.startswith(("limb", "leaf")): bpy.data.objects.remove(o)
 ARC = [o for o in z.children if o.type == "CURVE" and abs(o.data.splines[0].points[0].radius - .034) < 1e-3]; assert len(ARC) == 2, len(ARC)
 n0 = set(S.objects)
 for s in (-1, 1): p = skin(s * .325, 1.0, -.012); ell(p, (.095, .042, .118), BLACK, (.1, 0, s * .28)); ell(skin(s * .325 + .03, 1.045, .035), (.032, .012, .038), WHITE)
 OPEN = list(set(S.objects) - n0)
 for o in OPEN: o.parent = z
-am = mat("arm", "#66D6A7", .52, .12, .22); am.node_tree.nodes["Principled BSDF"].inputs["Sheen Weight"].default_value = .35; ARM = {}
+am = mat("arm", "#66D6A7", .52, .12, .22); am.node_tree.nodes["Principled BSDF"].inputs["Sheen Weight"].default_value = .35; ARM = {}; LEAF = mat("leaf2", "#4FC25A", .45, .1, 0, None, .3)
 for s in (-1, 1):
     h = bpy.data.objects.new("shoulder", None); C.objects.link(h); h.parent = z; h.location = (s * .90, -.10, 1.02); ARM[s] = h
+    lathe([[.20, .42], [.25, .22], [.25, .02], [.27, -.12], [.22, -.185], [.001, -.19]], (s * .43, -.08, 0), am).parent = z
+    U, V = np.meshgrid(np.linspace(0, 1, 40), np.linspace(-1, 1, 21), indexing="ij"); wd = .185 * np.sin(np.pi * np.clip(U, .001, .999) ** .85) ** .75; a = .50 if s > 0 else .36; L_ = np.stack([s * (U * .66 * math.cos(a) - V * wd * math.sin(a)), -.05 * np.sin(U * 3) + .07 * V ** 2 * np.sin(U * 3), U * .66 * math.sin(a) + V * wd * math.cos(a) + .07 * np.sin(U * 3)], -1); mesh("leaf", L_.reshape(-1, 3) + [0, 0, 2.25], gridF(40, 21, False), LEAF).parent = z
     for o in (lathe([[.001, .10], [.13, .06], [.165, -.12], [.175, -.34], [.20, -.56], [.185, -.72], [.10, -.83], [.001, -.86]], (0, 0, 0), am), ell((-s * .17, -.05, -.52), (.075, .075, .12), am, (0, s * .5, 0))): o.parent = h
 
 # ---------- night ----------
 w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; nn, l = w.node_tree.nodes, w.node_tree.links; tc, sep, ra = (nn.new("ShaderNode" + k) for k in ("TexCoord", "SeparateXYZ", "ValToRGB")); l.new(tc.outputs["Generated"], sep.inputs[0]); l.new(sep.outputs[2], ra.inputs[0]); l.new(ra.outputs[0], nn["Background"].inputs[0])
 ra.color_ramp.elements[0].color = lin("#E08A6A"); ra.color_ramp.elements[1].color = lin("#0B1742"); ra.color_ramp.elements[1].position = .42; k_ = ra.color_ramp.elements.new(.09); k_.color = lin("#6A5A9A"); k_ = ra.color_ramp.elements.new(.20); k_.color = lin("#25357A"); nn["Background"].inputs[1].default_value = .62
-star = mat("star", "#FFF6DC", emit=9); n = 150; a, b = g.uniform(-.24, .24, n), g.uniform(.09, .34, n); P = np.stack([np.sin(a) * np.cos(b), np.cos(a) * np.cos(b), np.sin(b)], -1) * 240; many("stars", LB, LBF, P, np.tile(np.eye(3), (n, 1, 1)), np.repeat((.13 + .30 * g.random(n) ** 4)[:, None], 3, 1), star)
+star = mat("star", "#FFF6DC", emit=5); n = 150; a, b = g.uniform(-.24, .24, n), g.uniform(.09, .34, n); P = np.stack([np.sin(a) * np.cos(b), np.cos(a) * np.cos(b), np.sin(b)], -1) * 240; many("stars", LB, LBF, P, np.tile(np.eye(3), (n, 1, 1)), np.repeat((.07 + .20 * g.random(n) ** 6)[:, None], 3, 1), star)
 ell((-22, 200, 42), (5.2, 5.2, 5.2), mat("moon", "#FFF1CC", emit=2.4))
 def light(kind, loc, aim, en, c, size):
     d = bpy.data.lights.new(kind, kind); d.energy, d.color = en, lin(c)[:3]; o = bpy.data.objects.new(kind, d); C.objects.link(o); o.location = loc; o.rotation_euler = (Vector(loc) - Vector(aim)).to_track_quat("Z", "Y").to_euler(); setattr(d, {"SUN": "angle", "POINT": "shadow_soft_size"}.get(kind, "size"), size); return o
-light("SUN", (-8, 9, 9), (0, 0, 0), .9, "#9DB4FF", .05); light("AREA", (3.5, -9, 5), (0, 0, 1), 150, "#B9C6FF", 6); light("AREA", (4.2, 3.4, 4.2), tuple(ZP + Vector((0, 0, 1.3))), 110, "#FFD9A0", 2)
+light("SUN", (-8, 9, 9), (0, 0, 0), .9, "#9DB4FF", .05); light("AREA", (3.5, -9, 5), (0, 0, 1), 330, "#E6ECFF", 6); light("AREA", (4.2, 3.4, 4.2), tuple(ZP + Vector((0, 0, 1.3))), 110, "#FFD9A0", 2)
 fire = light("POINT", (FX, FY, .75), (0, 0, 0), 1, "#FF9448", .28); tent = light("AREA", (TX - .6, TY + 1.2, 2.3), (TX - .6, TY + 1.3, 0), 1, "#FFB45E", 3.5)
-FLO, FLI = mat("flameo", "#FF6A14", emit=5), mat("flamei", "#FFC24A", emit=9); SPK = mat("spark", "#FFB347", emit=14)
+FLO, FLI = mat("flameo", "#FF4306", emit=1.7), mat("flamei", "#FFA31A", emit=2.6); SPK = mat("spark", "#FFB347", emit=14)
+for m in (FLO, FLI): m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0, 0, 0, 1)
 def flames(t, k):
     for o in [o for o in S.objects if o.name.startswith("FL")]: me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
     for i, (dx, dy, r, hh, m) in enumerate(((0, .05, .25, 1.05, FLO), (-.17, .0, .17, .72, FLO), (.18, .02, .16, .66, FLO), (.02, -.14, .15, .66, FLI), (-.10, -.15, .10, .44, FLI), (.12, -.15, .09, .38, FLI))):
@@ -92,9 +97,9 @@ def at(i):
     blink = t % 2.7 < .12
     for o in OPEN: o.hide_render = t > 2.25 or blink
     for o in ARC: o.hide_render = not (t > 2.25 or blink)
-    flames(t, max(k, .2)); fire.data.energy = 330 * max(k, .15) * (1 + .07 * math.sin(t * 17) + .05 * math.sin(t * 29)); fire.location = (FX, FY, .45 + .4 * k); on_ = 0
+    flames(t, max(k, .2)); fire.data.energy = 230 * max(k, .15) * (1 + .07 * math.sin(t * 17) + .05 * math.sin(t * 29)); fire.location = (FX, FY, .45 + .4 * k); on_ = 0
     for m, j in BULB: v = pop(t, 3.0 + j * .07); on_ += v / len(BULB); m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = max(v, 0) * 9
-    tent.data.energy = 25 + 330 * max(on_, 0); e_ = ease(t, 0, 8); p = Vector((-.15 + .35 * e_, -11.2 + 1.5 * e_, 2.15)); cam.location = p; cam.rotation_euler = (Vector((.02, 0, 1.78)) - p).to_track_quat("-Z", "Y").to_euler(); c.dof.focus_distance = (ZP + Vector((0, -.95, 1)) - p).length
+    tent.data.energy = 25 + 330 * max(on_, 0); e_ = ease(t, 0, 8); p = Vector((-.15 + .35 * e_, -11.4 + 1.1 * e_, 2.15)); cam.location = p; cam.rotation_euler = (Vector((.12, 0, 1.85)) - p).to_track_quat("-Z", "Y").to_euler(); c.dof.focus_distance = (ZP + Vector((0, -.95, 1)) - p).length
 exec(compile("S.render.engine" + W_.split("S.render.engine", 1)[1].split("os.makedirs(")[0], "world.py", "exec"))
 S.render.resolution_x, S.render.resolution_y = 1080, 1920; S.view_settings.exposure = .35; S.render.image_settings.file_format = "PNG"; os.makedirs(OUT, exist_ok=True)
 for i in FRAMES:
