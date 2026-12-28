@@ -97,9 +97,8 @@ def calm(pause):
     time.sleep(pause)
     for wait in (30, 60, 0):
         t = time.time()
-        try:  # refused to a visitor, but only after the database answered
-            http("GET", "/rest/v1/zad_popular_stores?select=name&limit=1", timeout=10)
-            if time.time() - t < 2:
+        try:  # a read that is allowed: a refusal can come back fast while the database is stuck
+            if http("GET", "/rest/v1/app_campaigns?select=id&limit=1", timeout=10)[0] == 200 and time.time() - t < 2:
                 return
         except OSError:
             pass
