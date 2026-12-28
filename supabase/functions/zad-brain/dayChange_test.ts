@@ -1,0 +1,161 @@
+// Made-up names only.
+import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
+import { inDialect } from "../_shared/gulfWording.ts";
+import { type Appt, changedParts, changeText, type DayPart, NOBODY_MEDICAL_WORDS, runDayChange } from "./dayChange.ts";
+import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
+import { nameBook, readYesToOffer, readYesToTell } from "./familyQuestion.ts";
+import { type DayHandoffPort, execFamilyDay } from "./familyDayTool.ts";
+import { freshContext } from "./validators.ts";
+
+type Row = Record<string, unknown>;
+const ME = "11111111-1111-4111-8111-111111111111";
+const NOURA = "22222222-2222-4222-8222-222222222222";
+
+/** Filters what the code filters by; `or` and json paths are left to the caller of the fake. */
+function fakeSb(tables: Record<string, Row[]>, log: string[] = [], broken: string[] = []) {
+  return {
+    from: (table: string) => {
+      log.push(table);
+      let rows = tables[table] ?? [], single = false;
+      const b: Record<string, unknown> = {};
+      for (const m of ["select", "order", "limit", "or", "is"]) b[m] = () => b;
+      b.eq = (c: string, v: unknown) => (rows = rows.filter((r) => !(c in r) || r[c] === v), b);
+      b.in = (c: string, v: unknown[]) => (rows = rows.filter((r) => !(c in r) || v.includes(r[c])), b);
+      b.not = (c: string) => (rows = rows.filter((r) => r[c] != null), b);
+      b.gte = (c: string, v: string) => (rows = rows.filter((r) => !(c in r) || String(r[c]) >= v), b);
+      b.lte = b.lt = (c: string, v: string) => (rows = rows.filter((r) => !(c in r) || String(r[c]) <= v), b);
+      b.maybeSingle = () => (single = true, b);
+      b.insert = (r: Row) => ((tables[table] ??= []).push({ ...r }), Promise.resolve({ error: null }));
+      b.then = (ok: (v: unknown) => unknown) =>
+        Promise.resolve(broken.includes(table) ? { data: null, error: { message: "boom" } } : { data: single ? rows[0] ?? null : rows, error: null }).then(ok);
+      return b;
+    },
+    rpc: () => Promise.resolve({ data: null, error: null }),
+    // deno-lint-ignore no-explicit-any
+  } as any;
+}
+
+const mem = (userId: string, alias: string, role = "member"): MeshMember =>
+  ({ userId, memberId: `m-${alias}`, alias, role, chatId: null, familyId: "fam", memberKind: null, birthYear: null });
+
+Deno.test("an applied part carries what it was agreed on, and its words are as before", async () => {
+  const before = Deno.env.get("ZAD_FAMILY_MESH");
+  Deno.env.set("ZAD_FAMILY_MESH", "1");
+  try {
+    const sent: AgentHandoffRecord[] = [];
+    const port: DayHandoffPort = {
+      household: () => Promise.resolve({ sender: mem(ME, "سالم", "admin"), members: [mem(ME, "سالم"), mem(NOURA, "نورة")] }),
+      insert: (r) => (sent.push(r), Promise.resolve(null)),
+      dayParts: () => Promise.resolve([]),
+    };
+    const sb = fakeSb({
+      family_members: [{ user_id: ME, family_id: "fam", is_home: true, role: "admin" }],
+      zad_users: [{ id: ME, timezone: "Africa/Cairo", country: "EG" }],
+      zad_appointments: [{ id: "a1", title: "دكتور", kind: "medical", starts_at: "2026-12-20T15:00:00Z", user_id: ME, status: "upcoming", for_person: "نورة" }],
+    });
+    const out = await execFamilyDay(sb, ME, { day: "2026-12-20" }, freshContext(ME), port);
+    const key = out.match(/plan_key=(\S+)/)![1];
+    await execFamilyDay(sb, ME, { day: "2026-12-20", action: "apply", plan_key: key }, { ...freshContext(ME), said: "اه" }, port);
+    assertEquals(sent[0].payload.tasks, [{ id: "a1", title: "دكتور", start: "2026-12-20T15:00:00.000Z", end: (sent[0].payload.tasks as Row[])[0].end }]);
+    assertEquals(String(sent[0].payload.message).includes("2026-12-20T"), false);
+  } finally {
+    before === undefined ? Deno.env.delete("ZAD_FAMILY_MESH") : Deno.env.set("ZAD_FAMILY_MESH", before);
+  }
+});
+
+const SAMI = "33333333-3333-4333-8333-333333333333";
+const NOW = Date.parse("2026-12-20T06:00:00Z");
+const task = { id: "a1", title: "دكتور الأسنان", start: "2026-12-20T13:00:00.000Z", end: "2026-12-20T14:00:00.000Z" };
+const part = (extra: Partial<DayPart> = {}): DayPart => ({
+  id: "p1", from_user_id: ME, to_user_id: NOURA, status: "accepted", done_at: null, payload: { day: "2026-12-20", tasks: [task] }, alias: "نورة", ...extra,
+});
+const appt = (starts_at = task.start, extra: Partial<Appt> = {}): Appt =>
+  ({ id: "a1", title: task.title, kind: "medical", starts_at, status: "upcoming", user_id: ME, for_person: "أمل", ...extra });
+const own = (user_id: string, starts_at: string): Appt => appt(starts_at, { id: `o-${user_id}`, title: "سر نورة", kind: "private", user_id, for_person: null });
+const LATER = "2026-12-20T15:00:00+00:00";
+const kinds = (p: DayPart[], a: Appt[]) => changedParts(p, a, NOW).map((c) => `${c.kind}:${c.busy}`);
+
+Deno.test("only a change that touches the one who agreed speaks", () => {
+  assertEquals(kinds([part()], [appt()]), []);
+  assertEquals(kinds([part()], [appt("2026-12-20T13:05:00Z")]), []);
+  assertEquals(kinds([part()], [appt(LATER)]), ["moved:false"]);
+  assertEquals(kinds([part()], [appt(LATER), own(NOURA, LATER)]), ["moved:true"]);
+  assertEquals(kinds([part()], [appt(), own(NOURA, "2026-12-20T13:30:00Z")]), ["clash:true"]);
+  assertEquals(kinds([part()], [appt(task.start, { status: "cancelled" })]), ["cancelled:false"]);
+  assertEquals(kinds([part()], []), ["cancelled:false"]);
+  assertEquals(kinds([part({ status: "done", done_at: "2026-12-20T05:00:00Z" })], [appt(LATER)]), []);
+  assertEquals(kinds([part({ status: "pending" })], [appt(LATER)]), []);
+  assertEquals(changedParts([part()], [appt(LATER)], Date.parse("2026-12-20T13:00:00Z")), []);
+  // The plan asked for another hour than the record still holds.
+  assertEquals(kinds([part({ payload: { tasks: [{ ...task, was: LATER }] } })], [appt(LATER)]), []);
+});
+
+async function run(appts: Appt[], o: { log?: string[]; broken?: string[]; parts?: DayPart[]; tables?: Record<string, Row[]> } = {}) {
+  const tables: Record<string, Row[]> = o.tables ?? {
+    zad_agent_handoffs: (o.parts ?? [part()]).map((p) => ({ ...p })) as unknown as Row[],
+    zad_appointments: appts as unknown as Row[],
+    family_members: [[ME, "سالم", "admin"], [NOURA, "نورة", "member"], [SAMI, "سامي", "member"]].map(([user_id, alias, role]) => ({ user_id, alias, role, family_id: "fam", is_home: true })),
+    zad_users: [{ id: ME, timezone: "Asia/Riyadh", country: "SA" }, { id: NOURA, share_rest_times: true }, { id: SAMI, share_rest_times: true }],
+  };
+  const pushed: Array<[string, string]> = [];
+  await runDayChange(fakeSb(tables, o.log, o.broken), [ME], {
+    push: (uid, _t, body) => (pushed.push([uid, body]), Promise.resolve("sent")),
+    word: (_u, text, names) => Promise.resolve(inDialect(text, "SA", names)),
+    nowMs: NOW,
+  });
+  return { pushed, tables };
+}
+
+Deno.test("the sender alone is told, once, and again when it moves again", async () => {
+  const appts = [appt(LATER)];
+  const first = await run(appts);
+  assertEquals(first.pushed.map((p) => p[0]), [ME]);
+  assertStringIncludes(first.pushed[0][1], "موعد «دكتور الأسنان» صار");
+  assertStringIncludes(first.pushed[0][1], "6:00 م");
+  assertStringIncludes(first.pushed[0][1], "4:00 م");
+  assertStringIncludes(String(first.tables.zad_chat_turns[0].text), first.pushed[0][1]);
+  assertEquals((await run(appts, { tables: first.tables })).pushed, []);
+  appts[0].starts_at = "2026-12-20T16:00:00+00:00";
+  assertStringIncludes((await run(appts, { tables: first.tables })).pushed[0][1], "7:00 م");
+});
+
+Deno.test("busy: another free adult is named, and nothing private is", async () => {
+  const [[, text]] = (await run([appt(LATER), own(NOURA, LATER)])).pushed;
+  assertStringIncludes(text, "سامي");
+  assertEquals(text.includes("سر نورة"), false);
+  const [[, none]] = (await run([appt(LATER), own(NOURA, LATER), own(SAMI, LATER)])).pushed;
+  assertStringIncludes(none, inDialect(NOBODY_MEDICAL_WORDS.trim(), "SA"));
+  const [[, off]] = (await run([appt(task.start, { status: "cancelled" })])).pushed;
+  assertStringIncludes(off, "اتلغى");
+});
+
+Deno.test("«آه» to either line is read without a model, in both wordings", () => {
+  const book = nameBook([{ userId: NOURA, alias: "نورة", label: "نورة" }, { userId: SAMI, alias: "سامي", label: "سامي" }] as never, [], null);
+  const at = { part: part(), task: { ...task, title: "«دكتور» الأسنان" }, appt: appt(LATER, { title: "«دكتور» الأسنان" }) };
+  for (const code of ["EG", "SA", "GULF"] as const) {
+    const said = (c: Parameters<typeof changeText>[0], other: string | null) => inDialect(changeText(c, other, "Asia/Riyadh"), code, ["نورة", "سامي"]);
+    const told = readYesToTell("اه", said({ ...at, kind: "moved", busy: false }, null), book);
+    assertEquals(told?.to.map((p) => p.id), [NOURA]);
+    assertStringIncludes(told!.text, "6:00 م");
+    assertEquals(readYesToTell("اه", said({ ...at, appt: null, kind: "cancelled", busy: false }, null), book)?.to.map((p) => p.id), [NOURA]);
+    for (const kind of ["moved", "clash"] as const) {
+      const ask = readYesToOffer("اه", said({ ...at, kind, busy: true }, "سامي"), book);
+      assertEquals(ask?.to.map((p) => p.id), [SAMI]);
+      assertStringIncludes(ask!.text, "دكتور الأسنان");
+    }
+  }
+});
+
+Deno.test("Gulf words", () => {
+  const nobody = changeText({ part: part(), task, appt: appt(LATER), kind: "moved", busy: true }, null, "Asia/Riyadh");
+  assertEquals(inDialect(nobody, "SA", ["نورة"]) === nobody, false);
+});
+
+Deno.test("no parts is exactly one read, and a failed read sends nothing", async () => {
+  const log: string[] = [];
+  assertEquals((await run([], { log, parts: [] })).pushed, []);
+  assertEquals(log, ["zad_agent_handoffs"]);
+  for (const broken of ["zad_agent_handoffs", "zad_appointments", "zad_attention_sends"]) {
+    assertEquals((await run([appt(LATER)], { broken: [broken] })).pushed, [], broken);
+  }
+});

@@ -561,10 +561,13 @@ Deno.test("the turn runs before the caps and the model, and the open questions a
 
 Deno.test("with nothing waiting, an everyday turn reads nothing and calls no model", async () => {
   const h = home();
-  for (const said of ["سجل ٥٠ جنيه قهوة", "المتاح كام؟", "تمام", "آه", "شكرا", "ضيف لبن للقايمة", "اقترحلي أكلة", "مش هقدر أدفع القسط الشهر ده"]) {
+  for (const said of ["سجل ٥٠ جنيه قهوة", "المتاح كام؟", "شكرا", "ضيف لبن للقايمة", "اقترحلي أكلة", "مش هقدر أدفع القسط الشهر ده"]) {
     assertEquals(await h.say(KARIM, said), null, said);
     assertEquals(h.reads(), 0, said);
   }
+  // A bare yes looks once at what Zad last sent: it may answer a line that he started (dayChange.ts).
+  assertEquals(await h.say(KARIM, "آه"), null);
+  assertEquals(h.reads(), 1);
   for (const file of ["familyQuestion.ts", "familyQuestionTurn.ts"]) {
     const source = await Deno.readTextFile(new URL(file, import.meta.url));
     assert(!/callModel|streamGemini|embedText/.test(source), `${file} reaches a model`);

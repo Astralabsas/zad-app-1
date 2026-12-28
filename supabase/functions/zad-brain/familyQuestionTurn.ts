@@ -7,7 +7,7 @@ import { type AgentAskPort, type AskRow, changeAnswer, execAskMemberAgent, passA
 import { ASK_OPEN, groupOf, relayFailureReply, relayMissed, type RelayPort, supabaseRelayPort } from "./execFamilyRelay.ts";
 import {
   answersIt, askedAbout, askedFirst, asksForReplies, type Book, changedAnswer, type FamilyAsk, joinNames, matchAnswer, mayAgreeToOffer, mayAsk,
-  mayAgreeToTell, mayChangeAnswer, mayAskFreeTime, nameBook, namedIn, offerToAsk, plain, readAsk, readFreeTime, readNeed, readYesToOffer, repliesAnswer, repliesOn, repliesText,
+  mayAgreeToSent, mayAgreeToTell, mayChangeAnswer, mayAskFreeTime, nameBook, namedIn, offerToAsk, plain, readAsk, readFreeTime, readNeed, readYesToOffer, repliesAnswer, repliesOn, repliesText,
   readYesToTell, verdictOf, whoGoes, whoText,
 } from "./familyQuestion.ts";
 import { mayBeNews, readNews } from "./familyNews.ts";
@@ -127,7 +127,8 @@ async function ordersIn(said: string, atHome: () => Promise<Home>, gulf?: () => 
 
 /** null = not about a question between relatives: the turn goes on as before. */
 export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, port: FamilyTurnPort, nowMs = Date.now()): Promise<FamilyTurn | null> {
-  const { said, last, quoted, open, answered = [] } = turn;
+  const { said, quoted, open, answered = [] } = turn;
+  const last = mayAgreeToSent(said, turn.last) ? (await port.lastSaid())?.text ?? turn.last : turn.last;
   let home: Promise<Home> | null = null;
   const atHome = () => home ??= homeOf(userId, port);
 

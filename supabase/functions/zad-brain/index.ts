@@ -60,6 +60,7 @@ import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts
 import { routedTools } from "./intentRouterWiring.ts";
 import { awareEnabled, runAware } from "./awareWiring.ts";
 import { runFamilyAware } from "./familyAwareWiring.ts";
+import { runDayChange } from "./dayChange.ts";
 import { LOG_GLUCOSE_TOOL, execLogGlucoseReading } from "./glucoseTool.ts";
 import { runWeeklyPredictor, weeklyPredictEnabled } from "./weeklyPredictor.ts";
 import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
@@ -5814,8 +5815,17 @@ async function handleRequest(req: Request): Promise<Response> {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
       const sbHome = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const result = await refreshDueHomeStates(sbHome, (uid) => buildSnapshot(sbHome, uid));
+      const fresh: string[] = [];
+      const result = await refreshDueHomeStates(sbHome, async (uid) => {
+        await buildSnapshot(sbHome, uid);
+        fresh.push(uid);
+      });
       console.log(`[home_state] refreshed=${result.refreshed} failed=${result.failed}`);
+      const told = await runDayChange(sbHome, fresh, {
+        push: (uid, title, text) => pushToDevice(sbHome, uid, title, text),
+        word: async (uid, text, names) => inDialect(text, await customerDialect(sbHome, uid), names),
+      });
+      if (told) console.log(`[day_change] told=${told}`);
       return new Response(JSON.stringify({ ok: true, ...result }), { headers: CORS_HEADERS });
     }
 

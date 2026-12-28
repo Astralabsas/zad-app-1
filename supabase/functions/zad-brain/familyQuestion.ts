@@ -576,6 +576,8 @@ export const mayAgreeToOffer = (said: string, last: string): boolean => OFFER.te
 // «تحب أبلّغ هالة: «…»؟»: the offer to tell news nobody asked for (familyNews.ts). The shadda may be dropped on the way back.
 const TELL_OFFER = /(?:^|\s)أبل\u0651?غ ([^«»:؟?\n]{2,120}): «([^»]{2,400})»\s*؟/;
 const AGREED_TELL = new RegExp(`^(?:${YES}|يلا|ياريت|يا ريت|بلغ(?:ي|هم|ها|ه)?)(?: (?:بلغ(?:ي|هم|ها|ه)?|يا زاد|زاد|لو سمحت|من فضلك|ياريت|يا ريت|كلهم|دلوقتي))*$`);
+/** «آه» with no question in what the app shows as Zad's last words: it may answer a line Zad sent by himself, which only the server holds. */
+export const mayAgreeToSent = (said: string, last: string): boolean => !/[؟?]/.test(last) && (AGREED.test(plain(said)) || AGREED_TELL.test(plain(said)));
 export const mayAgreeToTell = (said: string, last: string): boolean => TELL_OFFER.test(last) && AGREED_TELL.test(plain(said));
 export function readYesToTell(said: string, last: string, book: Book): { to: Person[]; text: string } | null {
   if (!mayAgreeToTell(said, last)) return null;

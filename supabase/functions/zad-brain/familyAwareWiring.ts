@@ -231,7 +231,7 @@ export function crowdRestockLine(
 
 export type FamPush = (userId: string, title: string, body: string) => Promise<string>;
 
-async function allowedNow(sb: SupabaseClient, uid: string, now: Date): Promise<boolean> {
+export async function allowedNow(sb: SupabaseClient, uid: string, now: Date): Promise<boolean> {
   const { data: u } = await sb.from("zad_users").select("timezone,sleep_bed,sleep_wake").eq("id", uid).maybeSingle();
   const r = u as { timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
   const w = quietWindowOf(r?.sleep_bed, r?.sleep_wake), h = hourIn(r?.timezone || "Africa/Cairo", now);
