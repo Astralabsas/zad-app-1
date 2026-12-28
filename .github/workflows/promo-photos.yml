@@ -6,7 +6,7 @@ on:
     branches: [promo/shorts]
     paths: ['veo/photos/run.txt']  # the shot ids to draw, one per line; one run at a time, few jobs, so production deploys keep their slots
 
-concurrency: { group: promo-photos, cancel-in-progress: true }
+concurrency: { group: promo-photos, cancel-in-progress: false }
 
 permissions:
   contents: read

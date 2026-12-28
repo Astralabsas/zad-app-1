@@ -1,6 +1,5 @@
-ny_street
-ny_family
-ny_window
-ny_home
-ny_airport
-ny_park
+g_door
+g_store
+g_kitchen
+g_table
+g_stairs
