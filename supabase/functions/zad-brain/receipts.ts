@@ -13,7 +13,7 @@ import type { Turn } from "./callModel.ts";
 export const SILENT_WRITE_TOOLS: ReadonlySet<string> = new Set(["update_customer_profile", "learn_skill"]);
 
 /** المحاولة الأخيرة مابتمسحش ومابتبعتش لحد تاني: دول محتاجين طلب صريح. */
-const LAST_CHANCE_EXCLUDED = /^(delete_|restore_|relay_|assign_|start_|family_|merge_|share_|clear_|set_market|apply_)/;
+const LAST_CHANCE_EXCLUDED = /^(delete_|restore_|relay_|assign_|start_|family_|merge_|share_|clear_|set_market|apply_|open_support|weekly_savings)/;
 /** أدوات المحاولة الأخيرة (index.ts): ردها «تمام، اتعملت.»، فالكتابة الصامتة ممنوعة فيها. */
 export const lastChanceAllowed = (tool: string): boolean => !LAST_CHANCE_EXCLUDED.test(tool) && !SILENT_WRITE_TOOLS.has(tool);
 

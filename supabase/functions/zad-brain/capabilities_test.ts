@@ -6,6 +6,7 @@ import { TOOLS } from "./toolDefs.ts";
 import { toolsForChannel } from "./capabilities.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import { MUTATING_TOOLS, CHILD_BLOCKED_TOOLS } from "./validators.ts";
+import { lastChanceAllowed } from "./receipts.ts";
 
 Deno.test("capabilities: length equals CHAT_TOOLS.length and names are unique", () => {
   const caps = capabilities();
@@ -150,4 +151,13 @@ Deno.test("sections: tools that write but are not flagged stay known, and are no
     assert(!acted.has(t), `'${t}' cannot be in acts while it is not flagged`);
   }
   assert(allSectionTools().length > 0);
+});
+
+Deno.test("writing tools are flagged: the five that were missing", () => {
+  for (const t of ["allocate_income", "set_life_goal", "set_item_preference", "open_support_ticket", "weekly_savings_plan"]) {
+    assert(MUTATING_TOOLS.includes(t), t);
+  }
+  // المحاولة الأخيرة الإجبارية ماتفتحش شكوى ولا تعمل خطة محدش طلبها.
+  assert(!lastChanceAllowed("open_support_ticket"));
+  assert(!lastChanceAllowed("weekly_savings_plan"));
 });

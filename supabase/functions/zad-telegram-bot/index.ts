@@ -2810,7 +2810,7 @@ async function resolveProposalAndReply(
     return;
   }
   if (resolved.status === "rejected") {
-    await ctx.reply(resolved.already_resolved ? "العملية كانت مرفوضة بالفعل." : "تمام، العملية اترفضت ومش هتتحسب.");
+    await ctx.reply(resolved.already_resolved ? "العملية دي اتقفلت من قبل من غير تسجيل. لو لسه عايز تسجلها، ابعتلي المبلغ والمكان." : "تمام، العملية اترفضت ومش هتتحسب.");
     return;
   }
   if (resolved.status === "posted") {
