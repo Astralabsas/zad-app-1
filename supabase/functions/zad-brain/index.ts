@@ -229,7 +229,8 @@ import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
-import { buySteps, loadPlan, mayBuy, planBlock, planQuestion, planText, touchesPlan } from "./openPlan.ts";
+import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
+import { familyReport } from "./familyReport.ts";
 import { homeMatterTurn, isRepairVisit, matterAnswer, matterAside, matterQuestion, refreshMatters, waiterKnown } from "./homeMatter.ts";
 import { statedCash, statedCashCard } from "./statedCash.ts";
 import { endsOnProposals, proposalsReply } from "./proposalStop.ts";
@@ -2493,6 +2494,20 @@ async function answerFastPath(
   };
 }
 
+/** What they paid for something the home asked for: a card, and only their press writes it. null = it is in their books already. */
+async function spentAtHomeCard(sb: SupabaseClient, userId: string, spent: { amount: number; title: string }, message: string) {
+  const [who, same, lessons] = await Promise.all([
+    sb.from("zad_users").select("currency").eq("id", userId).maybeSingle(),
+    sb.from("zad_transactions").select("id").eq("user_id", userId).eq("txn_kind", "expense").eq("amount", spent.amount)
+      .gte("created_at", new Date(Date.now() - 12 * 3_600_000).toISOString()).limit(1),
+    sb.from("zad_corrections").select("subject,right_answer").eq("user_id", userId).eq("kind", "category").order("created_at", { ascending: false }).limit(100),
+  ]);
+  const currency = (who.data as { currency: string | null } | null)?.currency ?? "غير معروف", unit = saidCurrency(message);
+  if (same.error || same.data?.length || (unit && unit !== CURRENCY_WORD[currency])) return null;
+  const input = { amount: spent.amount, txn_kind: "expense", title: spent.title, category: chooseCategory(spent.title, [], lessons.data ?? []) ?? "أخرى" };
+  return { tool: "log_transaction", input, summary: describeProposal("log_transaction", input, currency) };
+}
+
 const WIDEN_NOTE =
   "\n\n**مهم:** كل أدوات زاد متاحة ليك دلوقتي. نفّذ طلب العميل بنفسك بالأداة المناسبة (مسح، تعديل، شكوى، تسجيل) — " +
   "ممنوع توجّهه لشاشة في التطبيق يعملها بإيده، وممنوع تقول إنك عملت حاجة من غير ما تنادي أداتها. لو الطلب ممسوح فعلاً قول كده.";
@@ -2907,6 +2922,25 @@ async function handleAgentTurnInLane(
   };
   const gulf = async () => ["SA", "GULF"].includes(await customerDialect(sb, userId, said.message));
   const waits = familyOn && await waiterKnown(sb, userId, said.message).catch((e) => (console.error("home matter failed:", (e as Error)?.message), false));
+  // «شريت التمر ودفعت ٣٦٠»: حاجة اتطلبت في البيت خلصت (familyReport.ts). لو في الرسالة حاجة تانية، الرد عليها بيكمّل وده بيتقال معاه.
+  const report = !familyOn || waits ? null : await familyReport(userId, said.message, familyPort)
+    .catch((e) => (console.error("family report failed:", (e as Error)?.message), null));
+  const spentCard = report?.spent && !await isMinorAccount(sb, userId)
+    ? await spentAtHomeCard(sb, userId, report.spent, said.message).catch((e) => (console.error("expense card failed:", (e as Error)?.message), null))
+    : null;
+  const withReport = async (reply: string) => report ? `${inDialect(report.reply, await customerDialect(sb, userId, said.message), report.names)}\n\n${reply}`.trim() : reply;
+  if (report?.whole) {
+    try {
+      await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+    } catch (e) {
+      console.error("zad_agent_usage_record (family report) failed:", (e as Error)?.message ?? "failed");
+    }
+    countSystemAnswer(sb, userId, "family:report");
+    return new Response(JSON.stringify({
+      ok: true, reply: await withMatter(await withReport("")), executed: visibleReceipts(report.executed), proposals: spentCard ? [spentCard] : [],
+      tool_attempted: true, rejections: [], observations: [], fast_path: "family:report",
+    }), { headers: CORS_HEADERS });
+  }
   const family = !familyOn || waits ? null : await familyQuestionTurn(userId, {
     said: said.message,
     last: String(((Array.isArray(body.history) ? body.history : []) as SharedTurn[]).findLast((t) => t?.role === "assistant")?.text ?? ""),
@@ -2927,17 +2961,23 @@ async function handleAgentTurnInLane(
         .catch((e) => (console.error("cash card failed:", (e as Error)?.message), null))
       : null;
     return new Response(JSON.stringify({
-      ok: true, executed: visibleReceipts(family.executed), proposals: cash ? [cash] : [],
-      reply: await withMatter(inDialect(family.reply, dialect, family.names), family.kind === "answer" ? openQuestions.map((q) => q.payload.question ?? "") : []),
+      ok: true, executed: visibleReceipts([...report?.executed ?? [], ...family.executed]), proposals: [spentCard, cash].filter((c) => c !== null),
+      reply: await withMatter(await withReport(inDialect(family.reply, dialect, family.names)), family.kind === "answer" ? openQuestions.map((q) => q.payload.question ?? "") : []),
       tool_attempted: family.executed.length > 0, rejections: [], observations: [], fast_path: `family:${family.kind}`,
     }), { headers: CORS_HEADERS });
   }
   // «إيه الخطة لبكرة؟» و«إيه اللي خلص وإيه اللي فاضل؟»: من السجلات نفسها، من غير موديل (openPlan.ts).
+  // What this person asked of others, and what was asked of them.
+  const asksHere = async () => {
+    const me = familyOn ? await familyPort.who.sender(userId) : null;
+    return me ? (await familyPort.asks.freeRows("family_id", me.familyId, Date.now())).filter((r) => r.from_user_id === userId || r.to_user_id === userId) : [];
+  };
   const planOf = async (day: number | null) => {
-    const [tz, asks] = await Promise.all([accountTimeZone(sb, userId), familyOn ? familyPort.asks.freeRows("from_user_id", userId, Date.now()) : []]);
+    const [tz, asks] = await Promise.all([accountTimeZone(sb, userId), asksHere()]);
     return { plan: await loadPlan(sb, userId, { tz, day, asks }), today: localNowContext(tz).date };
   };
-  const planAsk = jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr" ? null : planQuestion(said.message);
+  const planAsk = jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr" ? null
+    : planQuestion(said.message) ?? (mayAskAbout(said.message) ? planQuestionAbout(said.message, await asksHere().catch(() => [])) : null);
   if (planAsk) {
     const { plan, today } = await planOf(planAsk.day).catch((e) => (console.error("open plan failed:", (e as Error)?.message), { plan: null, today: "" }));
     const text = plan && planText(planAsk, plan, today);
@@ -2949,7 +2989,7 @@ async function handleAgentTurnInLane(
       }
       countSystemAnswer(sb, userId, "open_plan");
       return new Response(JSON.stringify({
-        ok: true, reply: inDialect(text, await customerDialect(sb, userId, said.message)), executed: [], proposals: [], tool_attempted: false,
+        ok: true, reply: await withReport(inDialect(text, await customerDialect(sb, userId, said.message))), executed: visibleReceipts(report?.executed ?? []), proposals: spentCard ? [spentCard] : [], tool_attempted: false,
         rejections: [], observations: [], fast_path: "open_plan",
       }), { headers: CORS_HEADERS });
     }
@@ -4296,6 +4336,11 @@ async function handleAgentTurnInLane(
       console.error("open plan step failed:", (e as Error)?.message);
     }
     if (lines.length) reply = `${reply.trim()}\n\n${inDialect(lines.join("\n"), await customerDialect(sb, userId, said.message), homeNames)}`;
+  }
+  if (report) {
+    reply = await withReport(reply);
+    executed.push(...report.executed);
+    if (spentCard && !proposals.length && !executed.some((e) => /transaction|bundle/.test(e.tool))) proposals.push(spentCard);
   }
   if (matter) reply = await matter.finish(reply, ctx.mutations.map((x) => x.tool));
 

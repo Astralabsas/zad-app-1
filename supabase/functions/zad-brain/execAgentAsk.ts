@@ -44,8 +44,8 @@ export interface AgentAskPort {
   facts(ownerId: string, familyId: string, domain: Domain, nowMs: number): Promise<Fact[]>;
   insert(row: Record<string, unknown>): Promise<string | null>;
   get(id: string, userId: string): Promise<AskRow | null>;
-  /** تحويل مشروط من delivered: true لو الصف ده بتاعنا (الرد مرة واحدة). */
-  settle(id: string, from: string, to: "done" | "declined" | "expired", payload: Record<string, unknown>): Promise<boolean>;
+  /** تحويل مشروط من delivered: true لو الصف ده بتاعنا (الرد مرة واحدة). «delivered» = part of it is done and the rest still waits. */
+  settle(id: string, from: string, to: "done" | "declined" | "expired" | "delivered", payload: Record<string, unknown>): Promise<boolean>;
   notify(userId: string, title: string, body: string, typed?: readonly string[]): Promise<void>;
   /** B في ساعات هدوءه دلوقتي؟ */
   quiet(userId: string, nowMs: number): Promise<boolean>;
@@ -227,7 +227,7 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       return (data as AskRow | null) ?? null;
     },
     async settle(id, from, to, payload) {
-      const { data } = await sb.from("zad_agent_handoffs").update({ status: to, payload, done_at: new Date().toISOString() }).eq("id", id).eq("status", from).select("id");
+      const { data } = await sb.from("zad_agent_handoffs").update({ status: to, payload, ...(to === "delivered" ? {} : { done_at: new Date().toISOString() }) }).eq("id", id).eq("status", from).select("id");
       return (data ?? []).length === 1;
     },
     async quiet(userId, nowMs) { return (await supabaseDeliveryPort(sb).recipientClock(userId)).quiet(nowMs); },

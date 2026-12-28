@@ -112,6 +112,17 @@ export function workSaid(said: string): Said[] {
 /** «خلصتهم», «تم»: all of it, with no word of what. */
 const ALL_DONE = /^(?:(?:تمام|خلاص|الحمد لله|الحمدلله|ايوه|اه|انا|ابشر|ابشري|يا \S+) )*(?:تم|تمت|اتعمل|اتعملت|(?:خلص|عمل|سوي|جب|شري|اشتري)(?:ت|نا)(?:ها|هم|ه|هالك|هولك)|خلصت|خلصنا)(?: (?:خلاص|كله|كلها|كلهم|كل حاجه|كل شي|الحمد لله|الحمدلله|والحمد لله|بدري|من بدري))*$/;
 
+/** Cheap, before any read of the database. */
+export const mayReport = (said: string): boolean => ALL_DONE.test(plain(said)) || workSaid(said).some((s) => s.kind === "did");
+/** «شريت التمر والحلا ودفعت ٣٦٠ ريال» was spent on «التمر والحلا». */
+export function spentOn(said: string): string {
+  const drop = (w: string) => didWord(w) || /^\S?\d/.test(w) || is(`[وب]?${CURRENCY}|ب|كلها|كله|كلهم|اونلاين|كاش|امس|امبارح|النهارده|اليوم|احتياط`).test(w);
+  return workSaid(said).filter((s) => s.kind === "did" && !s.went && s.words.length)
+    .map((s) => trim(rawOf(tokens(s.text).filter((x) => x.word && !drop(x.word))))).filter(Boolean).join("، ").slice(0, 60);
+}
+/** Never put off: the asker is told now that nobody has it. */
+export const medical = (text: string): boolean => /(?:^| )[وفبل]?(?:ال|لل)?(?:دوا|ادويه|علاج|انسولين|ابر|دكتور|دكتوره|طبيب|اشعه|تحليل|تحاليل|معمل|مستشفي|مستوصف|عمليه|كشف|صيدليه)(?= |$)/.test(plain(text));
+
 // ── one matter ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export interface Part {
   text: string;

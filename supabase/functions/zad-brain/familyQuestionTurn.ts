@@ -63,7 +63,7 @@ const SAY = {
 };
 
 interface Home { book: Book; names: string[] }
-async function homeOf(userId: string, port: FamilyTurnPort): Promise<Home> {
+export async function homeOf(userId: string, port: FamilyTurnPort): Promise<Home> {
   const [partners, people, role] = await Promise.all([port.who.partners(userId), port.withoutAccount(), port.who.speakerRole?.(userId) ?? null]);
   const names = [...partners.flatMap((p) => [p.alias, p.label, ...(p.aliases ?? [])]), ...people.map((p) => p.name)];
   return { book: nameBook(partners, people, role), names: names.filter((n): n is string => !!n) };
@@ -189,8 +189,8 @@ async function whoTakesIt(
   if (!self || scope.degraded) return null;
   const adults = scope.members.filter((m) => m.id !== userId && !m.minor);
   const rows = askedAbout(mine, q.text);
-  if (rows.length) {
-    const people = repliesOn(rows, rows[0].payload.question ?? "");
+  const people = rows.length ? repliesOn(rows, rows[0].payload.question ?? "") : [];
+  if (people.length) {
     const open = !people.some((p) => !p.answer || verdictOf(p.answer) === "yes");
     const subject = namedIn(rows[0].payload.question ?? "", book).ids;
     const rest = adults.filter((m) => !people.some((p) => p.id === m.id) && !subject.includes(m.id)).map((m) => m.alias);
