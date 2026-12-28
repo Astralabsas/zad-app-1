@@ -87,7 +87,7 @@ const Palm = ({x, y, k = 1, r = 0}) => (
 );
 
 // الحي كله من ورق. lit: عدد الشبابيك المنوّرة
-export const World = ({night = false, lit = 1, k = 1, x = 0, y = 0, house = true, sunAt = 0}) => {
+export const World = ({night = false, lit = 1, k = 1, x = 0, y = 0, house = true}) => {
   const t = useS();
   const cam = (z) => ({x: x * z, y: y * z, k: 1 + (k - 1) * z, o: '540px 1150px'});
   return (
@@ -98,7 +98,7 @@ export const World = ({night = false, lit = 1, k = 1, x = 0, y = 0, house = true
             <g key={i} transform={`translate(${a} ${b}) rotate(${Math.sin(t * 2 + i) * 9})`}><path d={`M 0 -20 V -${b + 200}`} stroke="#ffffff55" strokeWidth="3" /><Cut d="M 0 -26 L 8 -8 L 27 -7 L 12 5 L 17 24 L 0 13 L -17 24 L -12 5 L -27 -7 L -8 -8 Z" c={P.sun} w={3} /></g>))
           : [[200, 420, 1], [860, 620, 0.8]].map(([a, b, s], i) => (
             <g key={i} transform={`translate(${a + Math.sin(t * 0.7 + i) * 26} ${b}) scale(${s})`}><Cut d="M -150 40 Q -170 -20 -100 -26 Q -80 -90 -10 -72 Q 50 -110 86 -44 Q 160 -44 150 40 Z" c={P.white} /></g>))}
-        <g transform={`translate(840 ${330 + sunAt}) rotate(${t * (night ? 0 : 9)})`}>
+        <g transform={`translate(${night ? 930 : 840} ${night ? 690 : 330}) rotate(${t * (night ? 0 : 9)})`}>
           {night ? <Cut d="M 0 -96 A 96 96 0 1 0 90 40 A 78 78 0 1 1 0 -96 Z" c="#fdeec0" /> : <><Cut d={Array.from({length: 24}, (_, i) => { const R = i % 2 ? 104 : 146; const a = (i * Math.PI) / 12; return `${i ? 'L' : 'M'} ${(Math.cos(a) * R).toFixed(1)} ${(Math.sin(a) * R).toFixed(1)}`; }).join(' ') + ' Z'} c={P.sun} /><circle r="78" fill="#fbd36d" /></>}
         </g>
       </Layer>
