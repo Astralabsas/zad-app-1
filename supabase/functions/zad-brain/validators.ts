@@ -429,7 +429,9 @@ export const validateLogTransaction: Validator = (input, snap, ctx) => {
   if (have && !/صرف|دفع|جبت|اشتر|حول|سجل/.test(ctx.said!) && !normalizeDigits(ctx.said!).includes(String(amount))) {
     return { ok: false, reason: "العميل قال معاه كام بس، ومذكرش مصروف. ماتسجلش مصروف قديم تاني" };
   }
-  if (input.txn_kind === "expense" && !PAID.test(ctx.said ?? "") && (have?.amount === amount || A_BALANCE.test(`${input.title} ${ctx.said ?? ""}`))) {
+  // «غدا ٢٠٠ وفاضل معايا ٢٠٠»: the same number twice, so one of them was paid.
+  const same = have?.amount === amount && normalizeDigits(ctx.said!).split(String(amount)).length === 2;
+  if (input.txn_kind === "expense" && !PAID.test(ctx.said ?? "") && (same || A_BALANCE.test(`${input.title} ${ctx.said ?? ""}`))) {
     return { ok: false, reason: "ده المبلغ اللي معاه للي جاي، مش مصروف اتدفع. ماتسجلش حاجة لحد ما يقول دفع كام" };
   }
   if (isGuessedTitle(String(input.title))) {
