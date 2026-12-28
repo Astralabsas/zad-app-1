@@ -1,6 +1,8 @@
 // What a guard says in place of the model when the model claimed something that did not happen. The Egyptian sentences live beside
 // their guards; a Gulf customer reads a whole sentence of their own, because swapping words one by one left «للحين ماسجلتش».
 import { CONFLICT_REPLY } from "../_shared/rememberOutcome.ts";
+import { CANCEL_WHAT, NOT_RUNG } from "./alarmTalk.ts";
+import { NO_SURE_LINK } from "./dealLink.ts";
 import { SCAM_REPLY, TRANSFER_NOT_DONE_REPLY } from "./moneySafety.ts";
 import {
   DELETE_NOT_DONE_REPLY, LIMIT_NOT_CHANGED_REPLY, NAME_AND_AMOUNT_REPLY, NOTHING_SENT_REPLY, RELAY_NOT_SENT_REPLY, RENAME_NOT_DONE_REPLY,
@@ -11,6 +13,9 @@ import {
 export const GUARD_REPLIES: ReadonlyArray<readonly [string, string]> = [
   [unbackedReminderReply(""), "للحين **ما سجلت** هالتذكير. قل لي الوقت بالضبط (مثلاً «ذكّرني الساعة ٧:٣٠» أو «بعد ١٠ دقايق»، وإذا تبيه يتكرر «وبعدها كل ساعة») وأنا أسجله وأذكّرك بوقته."],
   [unbackedReminderReply("مرنش"), "التذكير من هنا يوصلك رسالة ورسالة صوتية، مو جرس منبه. عشان يرن المنبه افتح زاد على الجوال واسمح بالإشعارات. وإذا تبيني أسجل تذكير ثاني قل لي الساعة بالضبط."],
+  [NOT_RUNG, "المنبه نفسه ما قدرت أشغّله على جوالك: توصلك رسالة وصوت بالوقت، وإذا تبي جرس اضبطه من ساعة الجوال."],
+  [CANCEL_WHAT, "وش ألغي بالضبط؟ قل لي اسمه وأنا ألغيه."],
+  [NO_SURE_LINK, "ما كتبت روابط لأني مو متأكد منها. ابحث بالاسم أضمن."],
   [LIMIT_NOT_CHANGED_REPLY, "للحين **ما غيّرت** الميزانية، وما صار أي تعديل. قل لي الرقم اللي تبيه (مثلاً «خل ميزانية الشهر ٩٠٠٠») وأنا أعدّلها."],
   [NOTHING_SENT_REPLY, "ما أرسلت شي لأحد. إذا تبيني أسأل أحد من البيت قل لي مين، ووش أسأله."],
   [RELAY_NOT_SENT_REPLY, "الرسالة **للحين ما انرسلت**. قل لي اسم الشخص مثل ما هو في العيلة على زاد، ونص الرسالة، وأنا أوصّلها."],

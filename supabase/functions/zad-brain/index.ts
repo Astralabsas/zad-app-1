@@ -285,7 +285,7 @@ import { loadWhileAway, whileAwayBlock } from "./whileAway.ts";
 import { campaignAndTasteRules, type CampaignRow, pickHomeCampaign, recipeTaste } from "./campaigns.ts";
 import { loadHomePoint, loadWeather, weatherForSnapshot, weatherRule } from "./weather.ts";
 import { medicinePrice, medicinePriceReply, pricePayload } from "./medicinePrice.ts";
-import { linksForChat } from "./dealLink.ts";
+import { linksForChat, withoutInventedLinks } from "./dealLink.ts";
 import { knownLinkCheck } from "./knownLinks.ts";
 import { socialPickRows, weekTrendRows } from "./socialPicksStore.ts";
 import { videoAlive } from "./videoLinks.ts";
@@ -333,6 +333,7 @@ import {
 import { toolsForChannel } from "./capabilities.ts";
 if (!CHAT_TOOLS.some((t) => t.name === LOG_GLUCOSE_TOOL.name)) CHAT_TOOLS.push(LOG_GLUCOSE_TOOL);
 import { processDueAgentTasks as runDueAgentTasks } from "./agentTasksRunner.ts";
+import { alarmForLastReminder, bareCancel, CANCEL_WHAT } from "./alarmTalk.ts";
 import { NATIVE_ALARM_FLAG_OFF_REFUSAL, nativeAlarmEnabled, setNativeAlarm } from "./nativeAlarm.ts";
 export { CHAT_TOOLS };
 import { kidsPlaces, familyChat, travelField } from "./snapshotFields.ts";
@@ -2936,6 +2937,20 @@ async function handleAgentTurnInLane(
     return line ? `${reply}\n\n${inDialect(line, await customerDialect(sb, userId, said.message))}` : reply;
   };
   const gulf = async () => ["SA", "GULF"].includes(await customerDialect(sb, userId, said.message));
+  const alarm = jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr" ? null
+    : await alarmForLastReminder(sb, userId, said.message, () => accountTimeZone(sb, userId), gulf)
+      .catch((e) => (console.error("alarm follow-up failed:", (e as Error)?.message), null));
+  if (alarm) {
+    try {
+      await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+    } catch (e) {
+      console.error("zad_agent_usage_record (alarm) failed:", (e as Error)?.message ?? "failed");
+    }
+    countSystemAnswer(sb, userId, "alarm");
+    return new Response(JSON.stringify({
+      ok: true, reply: await guardReply(alarm, gulf), executed: [], proposals: [], tool_attempted: false, rejections: [], observations: [], fast_path: "alarm",
+    }), { headers: CORS_HEADERS });
+  }
   const waits = familyOn && await waiterKnown(sb, userId, said.message).catch((e) => (console.error("home matter failed:", (e as Error)?.message), false));
   // «شريت التمر ودفعت ٣٦٠»: حاجة اتطلبت في البيت خلصت (familyReport.ts). لو في الرسالة حاجة تانية، الرد عليها بيكمّل وده بيتقال معاه.
   const report = !familyOn || waits ? null : await familyReport(userId, said.message, familyPort)
@@ -4146,11 +4161,14 @@ async function handleAgentTurnInLane(
   }, writesArabic(message) ? NO_PRICE_REPLY.ar : msgDialect === "TR" ? NO_PRICE_REPLY.tr : NO_PRICE_REPLY.en);
   if (money.reply === NO_PRICE_REPLY.ar) money.reply = inDialect(money.reply, await customerDialect(sb, userId, message));
   if (money.unknown.length) console.warn("[agent_turn] amounts from nowhere:", money.unknown.length);
+  money.reply = withoutInventedLinks(money.reply, [systemPrompt, message, JSON.stringify(body.history ?? []), JSON.stringify(promptSnap ?? ""),
+    ...history.flatMap((t) => t.role === "tool" ? t.results.map((r) => String(r.content)) : []), ...executed.map((e) => e.summary), ...engineOutputs.map((e) => String(e.content))].join("\n"));
   let reply = withoutAskedWallet(money.reply, said.message, proposals.length > 0);
   if (reply !== money.reply) reply = inDialect(reply, await customerDialect(sb, userId, message));
   if (executed.length === 0 && proposals.length === 0 && unbackedReminderClaim(message, reply, priorAssistantText(history))) {
     reply = unbackedReminderReply(message);
   }
+  if (executed.length === 0 && proposals.length === 0 && !anyToolAttempted && bareCancel(said.message, ctx.asked)) reply = CANCEL_WHAT;
   if (!proposals.some((p) => p.tool === "set_monthly_limit") && !executed.some((e) => e.tool === "set_monthly_limit") &&
     unbackedLimitClaim(message, reply, priorAssistantText(history))) {
     reply = LIMIT_NOT_CHANGED_REPLY;

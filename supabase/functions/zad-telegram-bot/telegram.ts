@@ -1104,7 +1104,7 @@ export function parseDoseCallback(data: string): { momentId: string; action: Dos
 // ── «رحت الموعد؟» (20261202220000): زرار تأكيد واحد ─────────────────────────
 
 export function appointmentCheckKeyboard(momentId: string, child = false): InlineKeyboardButton[][] {
-  return [[{ text: child ? "أيوه راح" : "أيوه رحت", callback_data: `wn:${momentId}` }]];
+  return [[{ text: child ? "أيوه راح" : "أيوه، تم", callback_data: `wn:${momentId}` }]];
 }
 
 /** "wn:<uuid>" */

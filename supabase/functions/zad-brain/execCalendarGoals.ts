@@ -7,7 +7,7 @@ import { formatChefResult, pantryForChef } from "./chef.ts";
 import { APPOINTMENT_KINDS, APPOINTMENT_RECURRENCES, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
 import { resolveLocalIso, normalizeForPerson } from "./shared.ts";
 import { asksToRing, correctedStart } from "./saidTime.ts";
-import { setNativeAlarm } from "./nativeAlarm.ts";
+import { NOT_RUNG, ringAt } from "./alarmTalk.ts";
 import { brokeModePlan } from "../_shared/brokeMode.ts";
 import { suggestChallengeCap } from "../_shared/savingsChallenge.ts";
 import { recordAction, writeRows } from "./audit.ts";
@@ -27,14 +27,10 @@ import { appointmentAgenda, type AppointmentRow, matchesAppointmentQuery, search
 import { bookingConflicts, bookingQuestion } from "./scheduleGuard.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
-/** «صحيني» خلال ٢٤ ساعة: المنبه يروح للموبايل كمان (خلف ZAD_NATIVE_ALARM). مااتبعتش ⇒ ولا كلمة. */
+/** «صحيني» أو «اظبط المنبه»: المنبه يروح للموبايل كمان (خلف ZAD_NATIVE_ALARM). مااتبعتش ⇒ يتقال بصراحة. */
 async function ringPhone(sb: SupabaseClient, userId: string, ctx: RunContext, tz: string, startsAt: string, label: string): Promise<string> {
-  const ahead = Date.parse(startsAt) - Date.now();
-  if (!(ahead > 0 && ahead <= 86_400_000) || !asksToRing(ctx.said, ctx.heard)) return "";
-  const [hour, minute] = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-    .format(new Date(startsAt)).split(":").map(Number);
-  const result = await setNativeAlarm(sb, userId, { hour, minute, label });
-  return result.includes('"status":"sent"') ? " وبعتّ المنبه لموبايلك." : "";
+  if (!(Date.parse(startsAt) > Date.now()) || !asksToRing(ctx.said, ctx.heard)) return "";
+  return await ringAt(sb, userId, tz, startsAt, label) ? " وبعتّ المنبه لموبايلك." : ` ${NOT_RUNG}`;
 }
 
 export async function execCalendarGoals(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
@@ -149,7 +145,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       // Not by the person: every note about «ماما» is not about her appointment.
       const recalled = await appointmentMemory(sb, userId, [title, input.place_label]);
       const bind = await appointmentBindOffer(userId, normalizeForPerson(input.for_person), { title, kind: String(input.kind), timeLabel: when }, supabaseHandoffPort(sb)).catch(() => "");
-      return `تم تسجيل الميعاد «${title}» ${when}${repeat} — هفكّره بصوتي ${Number(input.remind_minutes_before) > 0 ? "قبلها" : "في وقته"}.${reserved}${await ringPhone(sb, userId, ctx, tz, row.starts_at, row.title)}${recalled}${bind}`;
+      return `تم تسجيل الميعاد «${title}» ${when}${repeat} — هفكّرك بصوتي ${Number(input.remind_minutes_before) > 0 ? "قبلها" : "في وقته"}.${reserved}${await ringPhone(sb, userId, ctx, tz, row.starts_at, row.title)}${recalled}${bind}`;
     }
     case "update_appointment": {
       const id = String(input.appointment_id).trim();
@@ -409,7 +405,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
         tool: name, input, table: "zad_place_reminders", targetId: row.id, previous: null, next: row,
       });
       const where = place === "pharmacy" ? "أول ما توصل صيدلية" : place === "supermarket" ? "أول ما توصل سوبرماركت" : place === "mall" ? "أول ما توصل مول" : "أول ما توصل أي محل";
-      return `تم — هفكّره بصوتي بـ«${note}» ${where}. (محتاج تنبيهات الموقع مفعّلة في الإعدادات.)`;
+      return `تم — هفكّرك بصوتي بـ«${note}» ${where}. (محتاج تنبيهات الموقع مفعّلة في الإعدادات.)`;
     }
     case "cancel_place_reminder": {
       const id = String(input.reminder_id).trim();
