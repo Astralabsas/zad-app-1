@@ -443,4 +443,12 @@ void main() {
       isNotNull,
     );
   });
+
+  test('snow falls down, near flakes faster, and the loop has no jump', () {
+    for (final near in <double>[0.2, 0.9]) {
+      expect(snowFall(0.3, near, 1), closeTo(snowFall(0.3, near, 0), 1e-9));
+      expect(snowFall(0.3, near, 0.1), greaterThan(0.3));
+    }
+    expect(snowFall(0.3, 0.9, 0.1), greaterThan(snowFall(0.3, 0.2, 0.1)));
+  });
 }
