@@ -7348,5 +7348,9 @@
   "homePlanAsk": "Değiştir ya da Zad’a sor",
   "@homePlanAsk": {"description": "Home plan card"},
   "homePlanAskText": "Geriye ne kaldı?",
-  "@homePlanAskText": {"description": "Home plan card"}
+  "@homePlanAskText": {"description": "Home plan card"},
+  "scanEmptyPhotosLine": "Şimdilik ücretsiz fotoğraf hakkın bitti. Bir fotoğraf için reklam izle.",
+  "@scanEmptyPhotosLine": {
+    "description": "Shown above the camera or gallery buttons when free photos left is zero."
+  }
 }

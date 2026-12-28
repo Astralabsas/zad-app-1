@@ -21288,4 +21288,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homePlanAskText => 'Geriye ne kaldı?';
+
+  @override
+  String get scanEmptyPhotosLine => 'Şimdilik ücretsiz fotoğraf hakkın bitti. Bir fotoğraf için reklam izle.';
 }

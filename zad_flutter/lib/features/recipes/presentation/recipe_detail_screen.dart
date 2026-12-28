@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -197,21 +198,20 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailPage> {
     String text;
     try {
       final client = ref.read(supabaseClientProvider);
-      final response = await client.functions
-          .invoke(
-            'zad-core-intelligence',
-            body: <String, dynamic>{
-              'action': 'recipe_details',
-              'user_id': client.auth.currentUser?.id,
-              'payload': <String, dynamic>{
-                'recipe_name': widget.recipe.name,
-                'inventory': pantry.isEmpty
-                    ? 'لا يوجد مخزون حاليا' // l10n: data
-                    : pantry,
-              },
-            },
-          )
-          .timeout(const Duration(seconds: 30));
+      final response = await invokeEdge(
+        client,
+        'zad-core-intelligence',
+        body: <String, dynamic>{
+          'action': 'recipe_details',
+          'user_id': client.auth.currentUser?.id,
+          'payload': <String, dynamic>{
+            'recipe_name': widget.recipe.name,
+            'inventory': pantry.isEmpty
+                ? 'لا يوجد مخزون حاليا' // l10n: data
+                : pantry,
+          },
+        },
+      ).timeout(const Duration(seconds: 30));
       final data = response.data;
       final t = data is Map ? data['text'] : null;
       // An empty answer or a slow one is said as such. Kotlin's template

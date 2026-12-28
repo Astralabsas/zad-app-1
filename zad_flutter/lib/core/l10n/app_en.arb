@@ -9330,5 +9330,9 @@
   "homePlanAsk": "Change it or ask Zad",
   "@homePlanAsk": {"description": "Home plan card"},
   "homePlanAskText": "What's left?",
-  "@homePlanAskText": {"description": "Home plan card"}
+  "@homePlanAskText": {"description": "Home plan card"},
+  "scanEmptyPhotosLine": "You're out of free photos for now. Watch an ad for one photo.",
+  "@scanEmptyPhotosLine": {
+    "description": "Shown above the camera or gallery buttons when free photos left is zero."
+  }
 }

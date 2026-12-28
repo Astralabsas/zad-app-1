@@ -18524,5 +18524,9 @@
   "homePlanAsk": "غيّر أو اسأل زاد",
   "@homePlanAsk": {"description": "Home plan card"},
   "homePlanAskText": "إيه اللي فاضل؟",
-  "@homePlanAskText": {"description": "Home plan card"}
+  "@homePlanAskText": {"description": "Home plan card"},
+  "scanEmptyPhotosLine": "خلصت صورك المجانية دلوقتي. شاهد إعلان وخد صورة.",
+  "@scanEmptyPhotosLine": {
+    "description": "Shown above the camera or gallery buttons when free photos left is zero."
+  }
 }

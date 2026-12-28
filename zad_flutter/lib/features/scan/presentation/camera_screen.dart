@@ -44,6 +44,7 @@ import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
+import 'package:zad/shared/quota/presentation/empty_photos_offer.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/application/barcode_shortcut.dart';
@@ -666,7 +667,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
           ),
           // A scan costs two attempts; the balance is where the cost is paid
           // (ZAD_PLAN ٠.٤).
-          headerAction: const AttemptsChip(),
+          headerAction: const AttemptsChip(photos: true),
           showLinks: false,
           bottomInset: ZadSpacing.md,
           // The capture flash: Lottie's shutter, the moment the photo lands.
@@ -694,6 +695,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
+                  if (_refusedImage == null)
+                    const EmptyPhotosOffer(
+                      margin: EdgeInsets.only(bottom: ZadSpacing.md),
+                    ),
                   Row(
                     children: <Widget>[
                       if (pharmacy)

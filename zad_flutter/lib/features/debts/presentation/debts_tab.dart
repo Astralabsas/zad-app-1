@@ -13,6 +13,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/local/screen_cache.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_anim_icon.dart';
@@ -692,20 +693,19 @@ class _DealsState extends ConsumerState<LiveDealsCard> {
     final country = ref.read(accountCountryProvider);
     try {
       final client = ref.read(supabaseClientProvider);
-      final response = await client.functions
-          .invoke(
-            'zad-core-intelligence',
-            body: <String, dynamic>{
-              'action': 'fetch_live_deals',
-              'user_id': client.auth.currentUser?.id,
-              'payload': <String, dynamic>{
-                'items': shortages,
-                'location': marketFor(country)?.nameAr ?? '',
-                'country': ?country,
-              },
-            },
-          )
-          .timeout(const Duration(seconds: 120));
+      final response = await invokeEdge(
+        client,
+        'zad-core-intelligence',
+        body: <String, dynamic>{
+          'action': 'fetch_live_deals',
+          'user_id': client.auth.currentUser?.id,
+          'payload': <String, dynamic>{
+            'items': shortages,
+            'location': marketFor(country)?.nameAr ?? '',
+            'country': ?country,
+          },
+        },
+      ).timeout(const Duration(seconds: 120));
       final data = _asMap(response.data);
       // ok:false is a failed search, not "no deals" — Kotlin's distinction.
       if (data == null || data['ok'] == false) {

@@ -21322,4 +21322,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homePlanAskText => 'What\'s left?';
+
+  @override
+  String get scanEmptyPhotosLine => 'You\'re out of free photos for now. Watch an ad for one photo.';
 }

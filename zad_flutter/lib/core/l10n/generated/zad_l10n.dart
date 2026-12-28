@@ -36475,6 +36475,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'إيه اللي فاضل؟'**
   String get homePlanAskText;
+
+  /// Shown above the camera or gallery buttons when free photos left is zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت صورك المجانية دلوقتي. شاهد إعلان وخد صورة.'**
+  String get scanEmptyPhotosLine;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
