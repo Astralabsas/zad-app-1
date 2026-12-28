@@ -7003,6 +7003,10 @@
   "@errandStDone": {
     "description": "Status of a bought request"
   },
+  "errandStAgreed": "Agreed, waiting for confirmation",
+  "@errandStAgreed": {
+    "description": "Status of an agreed request waiting for confirmation"
+  },
   "errandStDeclined": "Nobody could",
   "@errandStDeclined": {
     "description": "Status of a request everyone declined"

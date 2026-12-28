@@ -5036,6 +5036,10 @@
   "@errandStDone": {
     "description": "Status of a bought request"
   },
+  "errandStAgreed": "Kabul etti, onay bekleniyor",
+  "@errandStAgreed": {
+    "description": "Status of an agreed request waiting for confirmation"
+  },
   "errandStDeclined": "Kimse yapamadı",
   "@errandStDeclined": {
     "description": "Status of a request everyone declined"

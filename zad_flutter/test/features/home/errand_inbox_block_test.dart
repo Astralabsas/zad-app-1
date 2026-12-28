@@ -216,4 +216,43 @@ void main() {
     expect(find.byKey(const ValueKey('errand-error')), findsOneWidget);
     expect(acts.calls, isEmpty);
   });
+
+  for (final role in <String>['sent', 'received']) {
+    testWidgets('agreed done part (done_at null) for $role shows waiting text '
+        'and no buttons', (tester) async {
+      await _pump(tester, <Errand>[
+        Errand.fromJson(<String, dynamic>{
+          'id': 'p1',
+          'status': 'done',
+          'role': role,
+          'text': 'توصيل الأولاد',
+          'from_alias': 'ماما',
+          'to_alias': 'علي',
+          'done_at': null,
+        }),
+      ]);
+      expect(find.text('وافق، ومستنيين التأكيد'), findsOneWidget);
+      expect(find.textContaining('اتجاب'), findsNothing);
+      expect(find.byType(FilledButton), findsNothing);
+      expect(find.byType(OutlinedButton), findsNothing);
+    });
+  }
+
+  testWidgets('confirmed done part (done_at set) shows done text and no '
+      'buttons', (tester) async {
+    await _pump(tester, <Errand>[
+      Errand.fromJson(const <String, dynamic>{
+        'id': 'p2',
+        'status': 'done',
+        'role': 'sent',
+        'text': 'لبن',
+        'to_alias': 'علي',
+        'done_at': '2026-12-27T10:00:00Z',
+      }),
+    ]);
+    expect(find.text('اتجاب ✓'), findsOneWidget);
+    expect(find.text('وافق، ومستنيين التأكيد'), findsNothing);
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.byType(OutlinedButton), findsNothing);
+  });
 }
