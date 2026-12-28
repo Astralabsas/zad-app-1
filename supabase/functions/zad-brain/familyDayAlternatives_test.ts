@@ -58,7 +58,7 @@ Deno.test("rankedOptionsLines states honestly when only one solution exists", ()
     solverAlternatives: [],
   });
   assertEquals(options.length, 1);
-  assertEquals(options[0].risk, "مخاطرة قليلة");
+  assertEquals(options[0].risk, "قليلة");
   const lines = rankedOptionsLines(options, "EGP", true);
   assertEquals(lines.length, 1);
   assertStringIncludes(lines[0], "مفيش غير حل واحد متاح");

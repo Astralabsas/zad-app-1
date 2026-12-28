@@ -379,7 +379,7 @@ Deno.test("19. crowded day shows up to 3 ranked options with cost, time, and ris
   assertMatch(t, /2\. .* — التكلفة: \d+ EGP · الوقت: .* · المخاطرة: /);
 
   const solo = await family({
-    appts: [doctor()],
+    appts: [doctor(), appt("اجتماع شغل", "17:00", { kind: "work" })],
     meds: [med()],
     bought: [[MED, 180]],
     sleep: { [MOM]: ["01:00", "23:00"], [GRAN]: ["01:00", "23:00"] },
@@ -395,11 +395,10 @@ Deno.test("20. clinic is never moved, and school meeting shift asks the school a
   const clinicPlan = await clinicHouse.plan();
   assert(!/«عيادة العيون» يتنقل|«عيادة العيون» يتأجل/.test(clinicPlan), clinicPlan);
 
-  // School meeting shifted under tight money prints the external warning and apply never moves it.
+  // School meeting shifted under tight money prints the human school question and apply never moves it.
   const schoolHouse = family({ ...crowded, available: 700 });
   const schoolPlan = await schoolHouse.plan(mine);
-  assertStringIncludes(schoolPlan, `تنبيه: «${SCHOOL}» ميعاد جهة خارجية`);
-  assertStringIncludes(schoolPlan, "اسأل الجهة الأول");
+  assertStringIncludes(schoolPlan, `«${SCHOOL}» المدرسة هي اللي محددة ميعاده: اسألهم الأول ينفع يبقى 11:00 ص؟`);
   await schoolHouse.yes(schoolPlan, mine);
   assert(!schoolHouse.did.some((d) => d.tool === "update_appointment" && String(d.input.appointment_id).includes(SCHOOL)), JSON.stringify(schoolHouse.did));
 });

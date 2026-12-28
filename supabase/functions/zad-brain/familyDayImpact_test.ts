@@ -57,16 +57,19 @@ Deno.test("externalFixedQuestions warns on shifted or deferred school/clinic/off
   ]);
   assertEquals(q.length, 1);
   assertStringIncludes(q[0], "«اجتماع أولياء الأمور»");
-  assertStringIncludes(q[0], "اسأل الجهة الأول");
-  assertStringIncludes(q[0], "يتنقل لـ11:00 ص");
+  assertStringIncludes(q[0], "المدرسة هي اللي محددة ميعاده: اسألهم الأول ينفع يبقى 11:00 ص؟");
 });
 
-Deno.test("personImpactLines lists impact per person and hides surprise titles and private medicines", () => {
+Deno.test("personImpactLines lists changed impact per person, drops unchanged items, and hides surprises and private medicines", () => {
   const lines = personImpactLines({
     me: DAD,
     home: null,
     tasks: [],
-    assignments: [task("مفاجأة عيد ميلاد", "keep", 720, "ماما"), task("دكتور القلب", "keep", 600, "تيتا")],
+    assignments: [
+      task("مفاجأة عيد ميلاد", "shift", 720, "ماما"),
+      task("دكتور القلب", "keep", 600, "تيتا"),
+      task("خروجة العيلة", "defer", 900, "تيتا"),
+    ],
     rides: [],
     errand: {
       needs: [{
@@ -80,9 +83,24 @@ Deno.test("personImpactLines lists impact per person and hides surprise titles a
   });
   const text = lines.join("\n");
   assertEquals(lines[0], "أثر القرار على كل فرد:");
-  assertStringIncludes(text, "- ماما: ميعاد في ميعاده 12:00 م");
-  assertStringIncludes(text, "- تيتا: «دكتور القلب» في ميعاده 10:00 ص");
-  assertStringIncludes(text, "- إنت: مشوار للبيت الساعة 2:00 م");
+  assertStringIncludes(text, "- ماما: ميعاد اتنقل لـ12:00 م");
+  assertStringIncludes(text, "- تيتا: «خروجة العيلة» اتأجل ليوم تاني");
+  assert(!text.includes("دكتور القلب"), text);
+  assertStringIncludes(text, "- إنت: مشوار من 2:00 لـ2:45 م");
   assert(!text.includes("مفاجأة"), text);
   assert(!text.includes("دواء سري"), text);
+
+  // Caller-only day produces no section at all.
+  assertEquals(
+    personImpactLines({
+      me: DAD,
+      home: null,
+      tasks: [],
+      assignments: [task("دكتور الأطفال", "keep", 600, "")],
+      rides: [],
+      errand: null,
+      given: [],
+    }),
+    [],
+  );
 });
