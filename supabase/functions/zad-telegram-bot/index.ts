@@ -109,6 +109,7 @@ import {
   commerceSummary,
   commerceTurn,
   backupNoteText,
+  coarsePoint,
 } from "./telegram.ts";
 import { cancelThenPlanCorrection, PENDING_CANCELLED_NOTE, withCancelNote } from "./negatedPayday.ts";
 import { parseUndoCallback } from "../_shared/or/undoPolicy.ts";
@@ -2190,6 +2191,22 @@ bot.on("message:text", async (ctx) => {
 // كتابة مباشرة في zad_transactions من صوت متسمعش صح، نفس قاعدة الأمان بتاعة النص.
 // إضافة مخزون بس هي اللي بتتكتب مباشرة (نفس فلسفة مسح الكاميرا في التطبيق: مخزون خطره
 // أقل بكتير من فلوس حقيقية في الدفتر).
+// «شارك موقعك»: the shops near this person (zad-brain's shopPlan.ts, find_nearby_stores). Kept as the app keeps it: three
+// decimals, about 110 m. The database clears it for a child's account.
+bot.on("message:location", async (ctx) => {
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const userId = await resolveUserId(sb, ctx.chat.id);
+  if (!userId) {
+    await ctx.reply("أهلاً! لو عندك كود ربط من تطبيق زاد ابعته كده: /start الكود");
+    return;
+  }
+  const { error } = await sb.from("zad_users").update({ ...coarsePoint(ctx.message.location), last_location_at: new Date().toISOString() }).eq("id", userId);
+  if (error) console.error("location not saved:", error.message);
+  await ctx.reply(error
+    ? "معلش، المكان ماتحفظش. ابعته تاني."
+    : "تمام، عرفت مكانك التقريبي. اسألني: «أشتري إيه ومنين وإيه الأرخص؟»");
+});
+
 bot.on("message:voice", async (ctx) => {
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   const userId = await resolveUserId(sb, ctx.chat.id);

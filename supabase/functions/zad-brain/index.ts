@@ -231,6 +231,7 @@ import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
+import { asksShopPlan, loadShopPlan, shopPlanText } from "./shopPlan.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
 import { homePlan } from "./homePlan.ts";
 import { familyReport } from "./familyReport.ts";
@@ -3029,6 +3030,24 @@ async function handleAgentTurnInLane(
       return new Response(JSON.stringify({
         ok: true, reply: await withReport(inDialect(text, await customerDialect(sb, userId, said.message))), executed: visibleReceipts(report?.executed ?? []), proposals: spentCard ? [spentCard] : [], tool_attempted: false,
         rejections: [], observations: [], fast_path: "open_plan",
+      }), { headers: CORS_HEADERS });
+    }
+  }
+  // «أشتري إيه ومنين وإيه الأرخص؟»: the whole list with its prices and shops, without the model (shopPlan.ts).
+  if (!jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr" && asksShopPlan(said.message)) {
+    const shop = await loadShopPlan(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000))
+      .catch((e) => (console.error("shop plan failed:", (e as Error)?.message), null));
+    if (shop) {
+      try {
+        await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+      } catch (e) {
+        console.error("zad_agent_usage_record (shop plan) failed:", (e as Error)?.message ?? "failed");
+      }
+      countSystemAnswer(sb, userId, "shop_plan");
+      const names = [...shop.medicines, ...shop.more, ...shop.near.map((n) => n.name), ...[...shop.low, ...shop.listed].flatMap((i) => [i.name, i.best?.shop ?? ""])];
+      return new Response(JSON.stringify({
+        ok: true, reply: await withReport(inDialect(shopPlanText(shop, declaredSource === "telegram"), await customerDialect(sb, userId, said.message), names)),
+        executed: visibleReceipts(report?.executed ?? []), proposals: spentCard ? [spentCard] : [], tool_attempted: false, rejections: [], observations: [], fast_path: "shop_plan",
       }), { headers: CORS_HEADERS });
     }
   }
