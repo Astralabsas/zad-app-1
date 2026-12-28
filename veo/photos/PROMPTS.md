@@ -98,3 +98,37 @@ Real travel photograph in the green Asir mountains near Abha: Zado (the mascot i
 ```
 Real photograph on a rooftop in Riyadh on a cold evening: Zado (the mascot in the attached sheet) wrapped in a brown farwa cloak drinks karak tea, city lights and the Kingdom Centre tower behind. Keep Zado exactly like the attached character sheet, knee-high to an adult. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
 ```
+
+## شتا زادو في السعودية
+
+ارفع الشيت الرسمي مع كل وصف، مقاس 9:16.
+
+### كشتة
+
+```
+Candid photograph of a real winter desert camp in Saudi Arabia at blue hour: the green creature sits on a red patterned rug beside a small wood fire, wrapped in a brown wool farwa cloak, warming his mittens, a soot-black teapot on the coals, a parked pickup truck and dunes blurred behind. Plenty of empty sky or wall above his head. No people close to the camera. The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
+```
+
+### كرك في البرد
+
+```
+Candid street photograph on a cold night in a Saudi city: the green creature in a chunky red knitted scarf stands on the pavement holding a steaming paper cup of karak tea, wet asphalt with warm shop light reflections, parked cars blurred behind. Plenty of empty sky or wall above his head. No people close to the camera. The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
+```
+
+### مطر
+
+```
+Candid photograph of a rainy winter afternoon on a quiet Saudi residential street with beige villas and palm trees: the green creature in yellow rain boots stands in a puddle under a small transparent umbrella, delighted, raindrops visible. Plenty of empty sky or wall above his head. No people close to the camera. The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
+```
+
+### ضباب الجبل
+
+```
+Candid travel photograph on a cold foggy morning in green mountains with stone terraces and juniper trees: the green creature in a mustard wool scarf stands on a stone wall looking happy, thick fog in the valley behind. Plenty of empty sky or wall above his head. No people close to the camera. The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
+```
+
+### بطانية ودفاية
+
+```
+Candid photograph of a real Saudi living room on a winter night: the green creature sits on the floor under a thick patterned blanket next to a small electric heater with orange glow, a bowl of oranges and a glass of tea in front of him. Plenty of empty sky or wall above his head. No people close to the camera. The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.
+```
