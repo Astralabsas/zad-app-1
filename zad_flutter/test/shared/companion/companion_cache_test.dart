@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/local/screen_cache.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/data/companion_remote.dart';
@@ -36,9 +37,10 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  ProviderContainer open(CompanionRemote remote) {
+  ProviderContainer open(CompanionRemote remote, {DateTime Function()? now}) {
     final c = ProviderContainer(
       overrides: [
+        if (now != null) nowProvider.overrideWithValue(now),
         screenCacheProvider.overrideWithValue(ScreenCache(box)),
         sessionControllerProvider.overrideWith(SignedIn.new),
         companionRemoteProvider.overrideWithValue(remote),
@@ -114,5 +116,33 @@ void main() {
     expect(back.missions.done, s.missions.done);
     expect(back.week?.days, s.week?.days);
     expect(back.nextStageLevel, s.nextStageLevel);
+  });
+
+  test('resume within 30s skips status read; '
+      'writes and pull to refresh read at once', () async {
+    var now = DateTime.utc(2026, 12, 28, 12);
+    final remote = FakeCompanionRemote(statusJson());
+    final c = open(remote, now: () => now);
+    await c.read(companionProvider.future);
+    expect(remote.calls.where((x) => x == 'status').length, 1);
+
+    // Return from background after 5 seconds: saved, no server read.
+    now = now.add(const Duration(seconds: 5));
+    await c.read(companionProvider.notifier).refreshIfStale();
+    expect(remote.calls.where((x) => x == 'status').length, 1);
+
+    // Pull to refresh reads immediately inside the cooldown.
+    await c.read(companionProvider.notifier).refresh();
+    expect(remote.calls.where((x) => x == 'status').length, 2);
+
+    // A customer write reads fresh status immediately inside the cooldown.
+    now = now.add(const Duration(seconds: 5));
+    await c.read(companionProvider.notifier).equip('basbous');
+    expect(remote.calls.where((x) => x == 'status').length, 3);
+
+    // After 30 seconds, automatic resume reads again.
+    now = now.add(const Duration(seconds: 30));
+    await c.read(companionProvider.notifier).refreshIfStale();
+    expect(remote.calls.where((x) => x == 'status').length, 4);
   });
 }

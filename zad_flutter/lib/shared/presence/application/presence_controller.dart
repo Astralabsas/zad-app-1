@@ -50,13 +50,51 @@ final FutureProvider<PresenceView> presenceViewProvider =
       retry: (_, _) => null,
     );
 
+/// Minimum gap between automatic presence checks.
+const Duration kPresenceCooldown = Duration(seconds: 30);
+
+class _PresenceCheckGuard {
+  DateTime? lastRead;
+  Future<void>? inFlight;
+}
+
+final _presenceGuardProvider = Provider<_PresenceCheckGuard>(
+  (ref) => _PresenceCheckGuard(),
+);
+
 /// One check. Failures leave the stored state as it was.
-Future<void> checkPresence(Ref ref) async {
+///
+/// Shares one in-flight request across concurrent callers and skips automatic
+/// re-reads within [kPresenceCooldown] of the last successful read. With
+/// [force] it reads now: a check already under way may have read the old wifi.
+Future<void> checkPresence(Ref ref, {bool force = false}) {
   final host = ref.read(presenceHostProvider);
-  if (host == null) return;
+  if (host == null) return Future<void>.value();
+  final guard = ref.read(_presenceGuardProvider);
+  final running = guard.inFlight;
+  if (running != null && !force) return running;
+  final last = guard.lastRead;
+  if (!force &&
+      last != null &&
+      ref.read(nowProvider)().difference(last) < kPresenceCooldown) {
+    return Future<void>.value();
+  }
+  final run = _runPresenceCheck(ref, host, guard);
+  guard.inFlight = run;
+  return run.whenComplete(() {
+    if (identical(guard.inFlight, run)) guard.inFlight = null;
+  });
+}
+
+Future<void> _runPresenceCheck(
+  Ref ref,
+  PresenceHost host,
+  _PresenceCheckGuard guard,
+) async {
   try {
     final remote = ref.read(presenceRemoteProvider);
     final view = await remote.view();
+    guard.lastRead = ref.read(nowProvider)();
     if (!view.eligible || !view.share) {
       await host.watch(on: false);
       return;
@@ -102,15 +140,20 @@ Future<double?> _metresFromHome(Ref ref) async {
 /// the signed-in adult's app watches it.
 final Provider<void> presenceWatcherProvider = Provider<void>((ref) {
   if (ref.watch(presenceHostProvider) == null) return;
-  void check() {
+  void check({bool networkChanged = false}) {
+    // The wifi says who is home, so nothing read before it changed counts,
+    // also when it changed behind the app and the customer comes back later.
+    if (networkChanged) ref.read(_presenceGuardProvider).lastRead = null;
     // Foreground only: Android gives no access point name behind the app.
     final life = WidgetsBinding.instance.lifecycleState;
     if (life != null && life != AppLifecycleState.resumed) return;
-    unawaited(checkPresence(ref));
+    unawaited(checkPresence(ref, force: networkChanged));
   }
 
   final lifecycle = AppLifecycleListener(onResume: check);
-  final network = Connectivity().onConnectivityChanged.listen((_) => check());
+  final network = Connectivity().onConnectivityChanged.listen(
+    (_) => check(networkChanged: true),
+  );
   ref.onDispose(() {
     lifecycle.dispose();
     unawaited(network.cancel());

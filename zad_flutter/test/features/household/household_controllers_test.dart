@@ -84,13 +84,17 @@ class _Pharmacy implements PharmacyRemote {
 
   List<Map<String, dynamic>> medicines = <Map<String, dynamic>>[];
   List<DateTime> records = <DateTime>[];
+  int fetchCalls = 0;
   int doseCalls = 0;
   int? remainingAfterDose;
 
   @override
   Future<List<Map<String, dynamic>>> fetchMedicines({
     required String userId,
-  }) async => medicines;
+  }) async {
+    fetchCalls++;
+    return medicines;
+  }
 
   @override
   Future<List<DateTime>> fetchDoseRecords({
@@ -665,6 +669,38 @@ void main() {
       await controller.snooze(due);
 
       expect(controller.isSnoozed(due), isTrue);
+    });
+
+    test('resume within 10s skips re-reading; '
+        'pull to refresh and writes read at once', () async {
+      await withCountry('SA');
+      pharmacyRemote.medicines = <Map<String, dynamic>>[medicineRow()];
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(pharmacyControllerProvider.notifier);
+      await controller.refresh();
+      expect(pharmacyRemote.fetchCalls, 1);
+
+      // Return from background after 5 seconds: saved, no server read.
+      now = now.add(const Duration(seconds: 5));
+      expect(await controller.refreshIfStale(), isFalse);
+      expect(pharmacyRemote.fetchCalls, 1);
+
+      // Pull to refresh still reads immediately inside the cooldown.
+      await controller.refresh();
+      expect(pharmacyRemote.fetchCalls, 2);
+
+      // A customer write clears the cooldown so the next read runs at once.
+      now = now.add(const Duration(seconds: 5));
+      final due = container.read(pharmacyControllerProvider).today.first;
+      await controller.take(due);
+      expect(await controller.refreshIfStale(), isTrue);
+      expect(pharmacyRemote.fetchCalls, 3);
+
+      // After 10 seconds, automatic resume reads again.
+      now = now.add(const Duration(seconds: 10));
+      expect(await controller.refreshIfStale(), isTrue);
+      expect(pharmacyRemote.fetchCalls, 4);
     });
   });
 }

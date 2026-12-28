@@ -63,7 +63,7 @@ class _CompanionMomentsState extends ConsumerState<CompanionMoments> {
     super.initState();
     _life = AppLifecycleListener(
       onResume: () {
-        unawaited(ref.read(companionProvider.notifier).refresh());
+        unawaited(ref.read(companionProvider.notifier).refreshIfStale());
         // Back in the app: «نام مستنيك» moves two days on again.
         unawaited(ref.read(localRemindersProvider).syncCompanionNap());
       },
