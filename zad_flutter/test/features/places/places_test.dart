@@ -106,6 +106,10 @@ void main() {
       expect(plan.shops['supermarket_1']?.name, 'بعيد');
       expect(plan.shops['pharmacy_0']?.name, 'صيدلية');
       expect(plan.shops, hasLength(3));
+      final shopFences = plan.fences.where(
+        (f) => f.id != kHomeFence && f.id != kAreaFence,
+      );
+      expect(shopFences.every((f) => f.enter && f.exit), isTrue);
       final homeFence = plan.fences.singleWhere((f) => f.id == kHomeFence);
       expect(homeFence.enter && homeFence.exit, isTrue);
       final area = plan.fences.singleWhere((f) => f.id == kAreaFence);
@@ -153,6 +157,11 @@ void main() {
       home: home,
       nights: const <NightSample>[(at: home, date: '2026-09-01')],
       leftAt: DateTime.utc(2026, 9, 1, 9),
+      inShops: <String, DateTime?>{
+        'pharmacy_0': DateTime.utc(2026, 9, 1, 10),
+        'supermarket_0': null,
+      },
+      stops: const <String>['كارفور'],
       refreshedAt: DateTime.utc(2026, 9, 1, 8),
       center: elsewhere,
     );
@@ -164,8 +173,21 @@ void main() {
     expect(back.home?.lat, home.lat);
     expect(back.nights.single.date, '2026-09-01');
     expect(back.leftAt, DateTime.utc(2026, 9, 1, 9));
+    expect(back.inShops['pharmacy_0'], DateTime.utc(2026, 9, 1, 10));
+    expect(back.inShops.containsKey('supermarket_0'), isTrue);
+    expect(back.inShops['supermarket_0'], isNull);
+    expect(back.stops, <String>['كارفور']);
     expect(back.refreshedAt, DateTime.utc(2026, 9, 1, 8));
     expect(back.center?.lat, elsewhere.lat);
     expect(PlaceState.fromJson(const <String, dynamic>{}).enabled, isFalse);
+
+    // Old saved blob without in_shops or stops still loads.
+    final oldBlob = Map<String, dynamic>.of(state.toJson())
+      ..remove('in_shops')
+      ..remove('stops');
+    final legacy = PlaceState.fromJson(oldBlob);
+    expect(legacy.enabled, isTrue);
+    expect(legacy.inShops, isEmpty);
+    expect(legacy.stops, isEmpty);
   });
 }
