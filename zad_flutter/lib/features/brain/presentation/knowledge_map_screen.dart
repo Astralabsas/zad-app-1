@@ -189,8 +189,14 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
     MapDomainKey.budget => () => unawaited(
       ZadScreens.showFinancesScreen(context),
     ),
+    MapDomainKey.obligations => () => unawaited(
+      ZadScreens.showFinancesScreen(context, initialTab: 1),
+    ),
     MapDomainKey.subscriptions => () => unawaited(
       ZadScreens.showSubscriptionsScreen(context),
+    ),
+    MapDomainKey.debts => () => unawaited(
+      ZadScreens.showFinancesScreen(context, initialTab: 2),
     ),
     MapDomainKey.pantry => () => unawaited(
       ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
@@ -204,7 +210,6 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
     MapDomainKey.maintenance => () => unawaited(
       ZadScreens.showMaintenanceScreen(context),
     ),
-    _ => null,
   };
 
   @override

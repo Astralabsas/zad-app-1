@@ -16,8 +16,10 @@ import 'package:zad/features/family/presentation/family_screen.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
+import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/family_life.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -46,6 +48,19 @@ class _Family extends FamilyController {
     state = state.copyWith(failure: FamilyFailure.invalidCode);
     return false;
   }
+}
+
+class _Life extends FamilyLifeController {
+  new(this.messages);
+
+  final List<FamilyMessage> messages;
+
+  @override
+  FamilyLifeView build() =>
+      FamilyLifeView(isLoading: false, messages: messages);
+
+  @override
+  Future<void> refresh() async {}
 }
 
 Family _family({required String myRole}) => Family(
@@ -92,6 +107,7 @@ void main() {
       section: FamilySection.members,
       showFinancials: true,
     ),
+    List<FamilyMessage>? messages,
   }) async {
     fake = _Family(FamilyView(status: status, userId: 'me'));
     await tester.binding.setSurfaceSize(const Size(400, 900));
@@ -101,6 +117,8 @@ void main() {
         overrides: [
           ...quietOrbOverrides,
           familyControllerProvider.overrideWith(() => fake),
+          if (messages != null)
+            familyLifeControllerProvider.overrideWith(() => _Life(messages)),
           supabaseClientProvider.overrideWithValue(quietSupabase),
           localStoreProvider.overrideWithValue(store),
         ],
@@ -252,6 +270,50 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(400, 560));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
+  testWidgets('kid card counts and lists only pending purchase requests', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      InFamily(_family(myRole: 'admin')),
+      home: const FamilySectionScreen(
+        section: FamilySection.kids,
+        showFinancials: true,
+      ),
+      messages: const <FamilyMessage>[
+        FamilyMessage(
+          id: 'r1',
+          senderId: 'm2',
+          message: 'طلب معلق',
+          type: FamilyMessageType.purchaseRequest,
+          metadata: '{"status":"PENDING","amount":50}',
+        ),
+        FamilyMessage(
+          id: 'r2',
+          senderId: 'm2',
+          message: 'طلب مقبول',
+          type: FamilyMessageType.purchaseRequest,
+          metadata: '{"status":"APPROVED","amount":30}',
+        ),
+        FamilyMessage(
+          id: 'r3',
+          senderId: 'm2',
+          message: 'طلب مرفوض',
+          type: FamilyMessageType.purchaseRequest,
+          metadata: '{"status":"REJECTED","amount":20}',
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    await _scrollTo(tester, find.text('الطلبات المعلقة (1)'));
+    expect(find.text('الطلبات المعلقة (1)'), findsOneWidget);
+    expect(find.text('طلب معلق'), findsOneWidget);
+    expect(find.text('طلب مقبول'), findsNothing);
+    expect(find.text('طلب مرفوض'), findsNothing);
     await unmount(tester);
   });
 }

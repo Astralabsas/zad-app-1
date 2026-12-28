@@ -405,12 +405,14 @@ class _EditDialogState extends State<_EditDialog> {
             TextField(
               controller: _title,
               maxLength: 80,
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(labelText: l.vaultItemTitle),
             ),
             TextField(
               controller: _body,
               maxLines: 6,
               maxLength: 4000,
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(labelText: l.vaultItemBody),
             ),
             SwitchListTile(

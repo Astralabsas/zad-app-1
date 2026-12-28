@@ -916,6 +916,7 @@ class FamilyKidsTab extends ConsumerWidget {
                       .where(
                         (m) =>
                             m.type == FamilyMessageType.purchaseRequest &&
+                            m.requestStatus == RequestStatus.pending &&
                             m.senderId == child.id,
                       )
                       .toList(),
@@ -1142,8 +1143,11 @@ class _KidCard extends ConsumerWidget {
     final controller = ref.read(familyLifeControllerProvider.notifier);
     final done = chores.where((c) => c.isCompleted).length;
     final pending = requests
-        .where((r) => r.requestStatus == RequestStatus.pending)
-        .take(3)
+        .where(
+          (r) =>
+              r.type == FamilyMessageType.purchaseRequest &&
+              r.requestStatus == RequestStatus.pending,
+        )
         .toList();
     return ZadCard(
       child: Column(
@@ -1226,7 +1230,7 @@ class _KidCard extends ConsumerWidget {
               currency: currency,
             ),
           ],
-          if (requests.isNotEmpty) ...<Widget>[
+          if (pending.isNotEmpty) ...<Widget>[
             const SizedBox(height: ZadSpacing.sm),
             Container(
               width: double.infinity,
@@ -1239,13 +1243,13 @@ class _KidCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    context.l10n.famPendingRequests(requests.length),
+                    context.l10n.famPendingRequests(pending.length),
                     style: ZadType.labelSmall.copyWith(
                       fontWeight: FontWeight.w700,
                       color: ZadColors.inkMuted,
                     ),
                   ),
-                  for (final r in pending)
+                  for (final r in pending.take(3))
                     Row(
                       children: <Widget>[
                         Icon(
