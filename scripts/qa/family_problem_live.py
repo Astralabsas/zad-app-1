@@ -14,6 +14,7 @@ Public API only: the publishable key and each person's own JWT. Made-up people, 
   ... press <who> <n>                                         press the n-th card of the last reply
   ... see <who>                                               what that person's app reads
   ... bye                                                     delete the five accounts: always run it at the end
+  ... change                                                  the day changes and nobody asks: does Zad come by himself
   ... problem <file> <id>                                     a whole problem from scripts/qa/family_problems.json: its own family,
                                                               every turn, what reached the others, then bye
 
@@ -240,6 +241,45 @@ def problem(path, pid):
         bye(s)
 
 
+def change():
+    """The day changes and nobody asks: a plan is agreed, the appointment moves, then it is cancelled. Zad must come to the one who asked."""
+    PEOPLE.clear()
+    PEOPLE.update(p0=("هالة", None), p1=("كريم", "spouse"), p2=("سامي", "relative"))
+    s, seen = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set()
+    day = (datetime.now(timezone.utc) + timedelta(hours=2, days=1)).date()
+    def at(h): return f"{day}T{h - 2:02}:00:00Z"
+    def told(word, minutes=9):
+        for n in range(minutes * 4):
+            r = rows(s, "p0", "zad_chat_turns", select="text,created_at", role="eq.assistant", order="created_at.desc", limit=1)[1]
+            text = r[0]["text"] if isinstance(r, list) and r else ""
+            if word in text:
+                print(f"ok   Zad came by himself after {n * 15}s: {text}")
+                s["history"].setdefault("p0", []).append({"role": "assistant", "text": text})
+                return True
+            time.sleep(15)
+        print(f"FAIL Zad said nothing about «{word}» in {minutes} minutes")
+        return False
+    try:
+        setup(s, "EG", "EGP", fridge=False)
+        r = step("the clinic at four", door(s, "p0", "appointment.added", {"title": "دكتور ماما", "kind": "medical", "starts_at": at(16), "for_person": "ماما"}))
+        item = (r or {}).get("item_id") or rows(s, "p0", "zad_appointments", select="id", limit=1)[1][0]["id"]
+        say(s, "p0", "رتبلي يوم بكرة، أنا في الشغل لحد ٦ ومش هقدر أودي ماما للدكتور، كريم يوديها")
+        say(s, "p0", "موافقة، ابعتلهم")
+        time.sleep(5)
+        inbox = [e for e in rpc(s, "p1", "zad_errand_inbox")[1] or [] if e.get("role") == "received"]
+        print("كريم has:", json.dumps(inbox, ensure_ascii=False)[:600])
+        for e in inbox:
+            step("كريم agrees", rpc(s, "p1", "zad_errand_answer", p_handoff=e["id"], p_accept=True))
+        for name, patch, word in (("moved to six", {"starts_at": at(18)}, "بقى"), ("cancelled", {"status": "cancelled"}, "اتلغى")):
+            step(name, door(s, "p0", "appointment.updated", {"item_id": item, "patch": patch}))
+            if not told(word):
+                return
+            say(s, "p0", "آه")
+            heard(s, seen, {"secret_words": []})
+    finally:
+        bye(s)
+
+
 # ---------- score: rules only. Wiring and model are two results and are never added together. ----------
 DAYS = {"الأحد": 6, "الحد": 6, "الإثنين": 0, "الاثنين": 0, "الاتنين": 0, "الإتنين": 0, "الثلاثاء": 1, "التلات": 1,
         "الأربعاء": 2, "الأربع": 2, "الاربعاء": 2, "الخميس": 3, "الجمعة": 4, "السبت": 5}
@@ -382,3 +422,4 @@ if __name__ == "__main__":
     elif a[0] == "see": see(st, a[1])
     elif a[0] == "bye": bye(st)
     elif a[0] == "problem": problem(a[1], a[2])
+    elif a[0] == "change": change()
