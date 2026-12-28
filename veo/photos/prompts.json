@@ -299,6 +299,26 @@
    "ref": [
     "zado_happy"
    ]
+  },
+  {
+   "id": "ny_family2",
+   "p": "On a snowy street of brownstone houses in New York at dusk: a Saudi family on holiday walks towards the camera side by side, the father with a short beard in a long camel coat, the mother in a cream coat and a beige hijab, a young son in a blue puffer jacket, and in front of them the green creature in a red knitted scarf walks on the snowy pavement, all of them laughing, warm lit windows behind. Still from a 1990s family holiday movie shot on 35mm film, tungsten street lamps against blue dusk, muted camel, burgundy and forest green, slight halation, fine film grain. The creature stands firmly with both feet pressed into the snow, with a dark contact shadow and small footprints, and has exactly two arms.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 21
+  },
+  {
+   "id": "ny_family3",
+   "p": "On the snowy front steps of a brownstone house in New York at dusk: a Saudi family on holiday poses for a photo, the father with a short beard in a long camel coat and the mother in a cream coat and a beige hijab stand behind, a young son in a blue puffer jacket stands beside the green creature in a red knitted scarf, warm light from the open door, snow falling. Still from a 1990s family holiday movie shot on 35mm film, tungsten street lamps against blue dusk, muted camel, burgundy and forest green, slight halation, fine film grain. The creature stands firmly with both feet pressed into the snow, with a dark contact shadow and small footprints, and has exactly two arms.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 21
   }
  ]
 }
