@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand } from "./supportDesk.ts";
+import { adminRoute, extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand } from "./supportDesk.ts";
 
 const ID = "fb9bd2ac-38c1-46a3-8e3e-e5b24c7092d4";
 
@@ -62,4 +62,15 @@ Deno.test("the renewal reply says what happened", () => {
   assert(formatExtend({ ok: true, applied: true, tier: "pro", until: "2026-12-07T00:00:00Z" }).includes("2026-12-07"));
   assert(formatExtend({ ok: true, applied: false, reason: "higher_plan_active" }).includes("باقة أعلى"));
   assert(formatExtend({ ok: false, reason: "no_such_user" }).includes("مش موجود"));
+});
+
+Deno.test("adminRoute routes /update to desk and ignores everyday messages mentioning update", () => {
+  const botId = 42;
+  for (const text of ["/update", "/update@zadbot", "/support a@b.co", "/extend x 3"]) {
+    assertEquals(adminRoute({ message: { text } }, botId).kind, "desk", text);
+  }
+  assertEquals(adminRoute({ callback_query: { data: "sx:update" } }, botId).kind, "desk");
+  for (const text of ["عايز أعمل update للتطبيق", "update", "عملت /update في الكلام"]) {
+    assertEquals(adminRoute({ message: { text } }, botId).kind, "ignore", text);
+  }
 });

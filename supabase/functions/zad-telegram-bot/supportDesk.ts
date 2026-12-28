@@ -220,7 +220,7 @@ export function adminRoute(update: AdminUpdate, botId: number): AdminRoute {
   }
   const msg = update.message;
   if (!msg) return { kind: "ignore" };
-  if (/^\/(support|extend)(@\w+)?(\s|$)/.test(msg.text ?? "")) return { kind: "desk" };
+  if (/^\/(support|extend|update)(@\w+)?(\s|$)/.test(msg.text ?? "")) return { kind: "desk" };
   const to = msg.reply_to_message;
   const ticketId = to?.from?.id === botId ? ticketIdFrom(to.text) : null;
   if (ticketId && !(msg.text ?? "").startsWith("/")) return { kind: "reply", ticketId, text: msg.text?.trim() || null };
