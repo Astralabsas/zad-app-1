@@ -106,6 +106,9 @@ export async function releaseColdStartAsk(sb: Sb, userId: string, key: ColdStart
 const EMERGENCY =
   /طوار[ئي]|اسعاف|مستشف[ىي]|حادث|حريق|ولعت|الحقني|الحقوني|نجد[ةه]|مغم[ىي]|اغم[ىي]|نزيف|بينزف|بيختنق|اختناق|تسمم|غاز|\b(?:emergency|ambulance|hospital|accident|fire|bleeding|unconscious|help me)\b|\bacil\b|ambulans|hastane|yangın|\bkaza\b/i;
 
+/** «إبر الأنسولين لازم قبل الغدا وماينفعش تتأجل»: somebody with a thing to solve now is not asked about their salary. */
+const PRESSING = /انسولين|علاج|(?<!\p{L})(?:ال|ب|و)?دوا|دكتور|لازم|ضروري|مستعجل|ينفعش|يتاجل|تتاجل|ينتهي|عطل|مقطوع|(?<!\p{L})(?:urgent|insulin|medicine)/iu;
+
 export interface ColdStartTurn {
   /** snap.cold_start.ask */
   ask: readonly string[];
@@ -131,6 +134,7 @@ export function coldStartKeyFor(t: ColdStartTurn): ColdStartKey | null {
   if (t.tools.some((n) => n === "emergency_card" || n === "set_life_circumstance" || n === "open_support_ticket")) return null;
   const text = `${t.message}\n${t.reply}`.replace(/[أإآ]/g, "ا");
   if (EMERGENCY.test(text)) return null;
+  if (PRESSING.test(t.message.replace(/[أإآ]/g, "ا"))) return null;
   // الرد أصلاً بيسأل حاجة ⇒ سؤالين ورا بعض، وجواب «٢٥» مايبقاش معروف لأنهي واحد.
   if (!t.reply.trim() || /[?؟]/.test(t.reply)) return null;
   return key;
