@@ -230,6 +230,7 @@ import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
+import { homePlan } from "./homePlan.ts";
 import { familyReport } from "./familyReport.ts";
 import { homeMatterTurn, isRepairVisit, matterAnswer, matterAside, matterQuestion, refreshMatters, waiterKnown } from "./homeMatter.ts";
 import { statedCash, statedCashCard } from "./statedCash.ts";
@@ -6758,6 +6759,13 @@ async function handleRequest(req: Request): Promise<Response> {
         console.error("[rescue_plan] failed:", e instanceof Error ? e.message : e);
         return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
       }
+    }
+
+    // «خطة البيت» على الصفحة الرئيسية (homePlan.ts). قراية بس، من غير موديل ولا خصم. الهوية من JWT بس.
+    if (body.action === "home_plan") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      return new Response(JSON.stringify(await homePlan(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid)), { headers: CORS_HEADERS });
     }
 
     // بند ٣٤: منتجات SHEIN لكل عميل على حسب احتياجه (sheinPicks.ts). الهوية من JWT بس؛ من غير موديل ولا خصم.
