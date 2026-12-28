@@ -61,6 +61,7 @@ import { routedTools } from "./intentRouterWiring.ts";
 import { awareEnabled, runAware } from "./awareWiring.ts";
 import { runFamilyAware } from "./familyAwareWiring.ts";
 import { runDayChange } from "./dayChange.ts";
+import { runAskHappened } from "./askHappened.ts";
 import { LOG_GLUCOSE_TOOL, execLogGlucoseReading } from "./glucoseTool.ts";
 import { runWeeklyPredictor, weeklyPredictEnabled } from "./weeklyPredictor.ts";
 import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
@@ -5961,6 +5962,13 @@ async function handleRequest(req: Request): Promise<Response> {
         try {
           console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
         } catch (e) { console.error("[aware:fam] failed:", (e as Error).message); }
+        try {
+          const told = await runAskHappened(sbAw, {
+            push: (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }),
+            word: async (userId, text) => inDialect(text, await customerDialect(sbAw, userId)),
+          }, new Date(), run);
+          if (told) console.log(`[ask_happened] told=${told}`);
+        } catch (e) { console.error("[ask_happened] failed:", (e as Error).message); }
       }
       // 7.6: روتين التسوق المتكرر (خلف ZAD_ROUTINE_DELEGATION) على نفس كرون الساعة؛ فشله ماينفعش يوقف الباقي.
       if (routineDelegationEnabled()) {

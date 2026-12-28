@@ -2,6 +2,7 @@
 // done closes, the asker hears what is done and what is left, and nobody is sent to do it again. Before the model; familyWork.ts reads
 // the words. What was paid is offered as an expense card to who paid it: only their press makes it spending.
 import { plain, PRIVATE, ZAD_VERB, LEADS_WITH_ORDER, joinNames } from "./familyQuestion.ts";
+import { happenedAnswer } from "./askHappened.ts";
 import { type AskRow } from "./execAgentAsk.ts";
 import { type FamilyTurnPort, homeOf } from "./familyQuestionTurn.ts";
 import { mayReport, medical, partsOf, reportsOn, spentOn, standing } from "./familyWork.ts";
@@ -44,6 +45,15 @@ function newsIn(said: string): { news: string; whole: boolean } {
 
 /** null = it reports nothing about what was asked at home, and the turn goes on as before. */
 export async function familyReport(userId: string, said: string, port: FamilyTurnPort, nowMs = Date.now()): Promise<FamilyReport | null> {
+  // «آه» right after «حصل؟» closes that day part, before anything reads it as news about an ask.
+  const happened = port.happened && await happenedAnswer(said, port.happened, () => port.lastSaid(), (...a) => port.asks.notify(...a),
+    async () => (await port.who.sender(userId))?.alias ?? "فرد من البيت", nowMs);
+  if (happened) {
+    return {
+      reply: happened.reply, whole: true, spent: null, did: [], names: happened.names,
+      executed: happened.closed ? [{ tool: "answer_member_agent", ok: true, summary: happened.reply.slice(0, -1) }] : [],
+    };
+  }
   const { news, whole } = newsIn(said);
   if (!mayReport(news)) return null;
   const me = await port.who.sender(userId);
