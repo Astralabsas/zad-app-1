@@ -104,7 +104,7 @@ import { householdFact, householdFactRule } from "./householdFact.ts";
 import { isBackupModel, isBackupReply } from "./backupReply.ts";
 import { ANY_TOOL, callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
 import { relayFailureReply, relayMissed } from "./execFamilyRelay.ts";
-import { askAfterClaim, familyQuestionTurn, needOffer, supabaseFamilyTurnPort } from "./familyQuestionTurn.ts";
+import { askAfterClaim, familyQuestionTurn, needOffer, newsOffer, supabaseFamilyTurnPort } from "./familyQuestionTurn.ts";
 import { answerKin, supabaseKinPort } from "./kinAsk.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
@@ -4318,6 +4318,7 @@ async function handleAgentTurnInLane(
   const have = proposals.length || executed.length || !ctx.rejections.some((r) => r.tool === "log_transaction") ? null : statedCash(said.message);
   if (have && /كارت|سجّ?ل/.test(reply)) reply = inDialect(`تمام، معاك ${have.amount} كاش.`, await customerDialect(sb, userId, said.message));
   // «لسه ماجبتش دوا ماما» بيفضل مفتوح في قايمة البيت، و«جبت دوا ماما» بيقفله. و«محتاجة حد يوصلني» بيبقى عرض سؤال.
+  // و«مش هقدر أجيب حمودي» عرض تبليغ (familyNews.ts). عرض واحد في الرد.
   if (familyOn) {
     const lines: string[] = [];
     try {
@@ -4330,7 +4331,7 @@ async function handleAgentTurnInLane(
           lines.push(step.line);
         }
       }
-      const offer = await needOffer(userId, said.message, familyPort);
+      const offer = await needOffer(userId, said.message, familyPort) ?? await newsOffer(userId, said.message, familyPort);
       if (offer) lines.push(offer);
     } catch (e) {
       console.error("open plan step failed:", (e as Error)?.message);
