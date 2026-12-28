@@ -49,6 +49,10 @@ function cut(c: readonly Token[], from: number, to: number): string {
   return c.slice(from, to).map((t) => t.raw).join(" ");
 }
 
+/** Cheap: nothing of the home is read for a message that cannot be news. */
+export const mayBeNews = (said: string): boolean =>
+  /قدر|روم|لحق|عرف|يمديني|سيارتي|عربيتي|مكاني|بدالي|بدلي|انا اللي|خلاص انا|غيرت|قدمت|اخرت|اجلت|لغيت|نقلت/.test(plain(said));
+
 /** null = no such news, or any doubt. */
 export function readNews(said: string, book: Book): News | null {
   if (said.length > 400 || PRIVATE.test(plain(said)) || /هه|😂|🤣/u.test(said)) return null;
