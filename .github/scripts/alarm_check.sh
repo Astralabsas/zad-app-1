@@ -10,6 +10,7 @@ logcat_pid=$!
   until grep -q 'ZADALARM|ringing' diag-alarm/logcat.txt; do sleep 1; done
   for _ in 1 2 3 4 5 6; do
     adb shell dumpsys audio </dev/null >> diag-alarm/dumpsys-audio.txt
+    adb shell dumpsys notification --noredact </dev/null >> diag-alarm/dumpsys-notification.txt
     sleep 1
   done
 ) &

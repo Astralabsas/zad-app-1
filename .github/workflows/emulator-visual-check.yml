@@ -15,6 +15,8 @@ name: Emulator visual check
 # visual-en and visual-tr are the screen tour in English and Turkish.
 on:
   workflow_dispatch:
+  push:
+    branches: ['emulator/alarm-sound']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.run_id }}
@@ -30,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [visual, visual-en, visual-tr, backend, fresh, ads, alarm]
+        part: [alarm]
     steps:
       - name: Free disk space
         run: |
