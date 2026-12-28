@@ -7,9 +7,10 @@ import { type AgentAskPort, type AskRow, changeAnswer, execAskMemberAgent, passA
 import { ASK_OPEN, groupOf, relayFailureReply, relayMissed, type RelayPort, supabaseRelayPort } from "./execFamilyRelay.ts";
 import {
   answersIt, askedAbout, askedFirst, asksForReplies, type Book, changedAnswer, type FamilyAsk, joinNames, matchAnswer, mayAgreeToOffer, mayAsk,
-  mayChangeAnswer, mayAskFreeTime, nameBook, namedIn, offerToAsk, plain, readAsk, readFreeTime, readNeed, readYesToOffer, repliesAnswer, repliesOn, repliesText,
-  verdictOf, whoGoes, whoText,
+  mayAgreeToTell, mayChangeAnswer, mayAskFreeTime, nameBook, namedIn, offerToAsk, plain, readAsk, readFreeTime, readNeed, readYesToOffer, repliesAnswer, repliesOn, repliesText,
+  readYesToTell, verdictOf, whoGoes, whoText,
 } from "./familyQuestion.ts";
+import { mayBeNews, readNews } from "./familyNews.ts";
 import { type FamilyOrders, mayOrder, readOrders } from "./familyOrders.ts";
 import { loadSharedHistory } from "./sharedConversation.ts";
 
@@ -25,7 +26,7 @@ export interface FamilyTurnPort {
 }
 
 export interface FamilyTurn {
-  kind: "ask" | "answer" | "replies" | "free_time" | "who";
+  kind: "ask" | "answer" | "replies" | "free_time" | "who" | "news";
   reply: string;
   executed: Array<{ tool: string; ok: boolean; summary: string }>;
   /** People's names, which no dialect rewording may touch. */
@@ -60,6 +61,9 @@ const SAY = {
   notYet: (asker: string, who: string) => `${asker} سأل ${who}، ولسه محدش أكّد.`,
   askThem: (asker: string) => `فيه رد وصل ${to(asker)}، اسأله عنه.`,
   recorded: (who: string, facts: string) => `المتسجل عند ${who} في اليومين الجايين: ${facts}.`,
+  offerTell: (who: string, text: string) => `تحب أبلّغ ${who}: «${text}»؟`,
+  toldNews: (who: string, text: string) => `بلّغت ${who}: «${text}».`,
+  toldReceipt: (who: string) => `اتبلّغ ${who}`,
 };
 
 interface Home { book: Book; names: string[] }
@@ -130,6 +134,12 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
   if (mayAgreeToOffer(said, last)) {
     const ask = readYesToOffer(said, last, (await atHome()).book);
     if (ask) return await send([ask], await atHome(), port);
+  }
+
+  if (mayAgreeToTell(said, last)) {
+    const news = readYesToTell(said, last, (await atHome()).book);
+    const told = news && await tell(news, await atHome(), port);
+    if (told) return told;
   }
 
   const match = matchAnswer(said, open, quoted);
@@ -225,6 +235,33 @@ export async function needOffer(userId: string, said: string, port: FamilyTurnPo
   if (!scope || !self || scope.degraded || self.minor) return null;
   const adults = scope.members.filter((m) => m.id !== userId && !m.minor).map((m) => m.alias);
   return adults.length ? offerToAsk(adults, readNeed(said, self.alias)!) : null;
+}
+
+/** «آه» to the offer of newsOffer: the text shown in it, and nothing else. */
+async function tell({ to, text }: { to: FamilyAsk["to"]; text: string }, { names }: Home, port: FamilyTurnPort): Promise<FamilyTurn | null> {
+  const reach = to.filter((p) => p.id !== null).map((p) => p.name);
+  if (!reach.length) return null;
+  const result = await port.relay(reach.join("، "), text), all = [...names, ...reach];
+  const answer = (reply: string, executed: FamilyTurn["executed"] = []): FamilyTurn => ({ kind: "news", reply, executed, names: all });
+  if (!result.startsWith("sent")) {
+    const why = relayFailureReply(result);
+    return why ? answer(why) : null;
+  }
+  const missed = relayMissed(result)?.split("، ") ?? [], who = joinNames(reach.filter((n) => !missed.includes(n)));
+  const lines = [SAY.toldNews(who, text), ...(missed.length ? [SAY.missed(joinNames(missed))] : [])];
+  return answer(lines.join("\n"), [{ tool: "relay_to_partner", ok: true, summary: SAY.toldReceipt(who) }]);
+}
+
+/** «ما بروم اجيب حمودي», which nobody asked about: the offer to tell, for the end of the reply. */
+export async function newsOffer(userId: string, said: string, port: FamilyTurnPort): Promise<string | null> {
+  if (!mayBeNews(said)) return null;
+  const news = readNews(said, (await homeOf(userId, port)).book);
+  if (!news) return null;
+  const me = await port.who.sender(userId);
+  const scope = me && await port.asks.scope(userId, me.familyId), self = scope?.members.find((m) => m.id === userId);
+  if (!scope || !self || scope.degraded || self.minor) return null;
+  const adults = scope.members.filter((m) => m.id !== userId && !m.minor && !news.about.includes(m.id)).map((m) => m.alias);
+  return adults.length ? SAY.offerTell(joinNames(adults), news.text) : null;
 }
 
 /** «هالة فاضية…؟» and «مين فينا…؟»: what they already answered, what they let the asker see, or an offer to ask. Never a guess. */

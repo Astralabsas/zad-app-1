@@ -573,6 +573,16 @@ export function readYesToOffer(said: string, last: string, book: Book): FamilyAs
 }
 export const mayAgreeToOffer = (said: string, last: string): boolean => OFFER.test(last) && AGREED.test(plain(said));
 
+// «تحب أبلّغ هالة: «…»؟»: the offer to tell news nobody asked for (familyNews.ts). The shadda may be dropped on the way back.
+const TELL_OFFER = /(?:^|\s)أبل\u0651?غ ([^«»:؟?\n]{2,120}): «([^»]{2,400})»\s*؟/;
+const AGREED_TELL = new RegExp(`^(?:${YES}|يلا|ياريت|يا ريت|بلغ(?:ي|هم|ها|ه)?)(?: (?:بلغ(?:ي|هم|ها|ه)?|يا زاد|زاد|لو سمحت|من فضلك|ياريت|يا ريت|كلهم|دلوقتي))*$`);
+export const mayAgreeToTell = (said: string, last: string): boolean => TELL_OFFER.test(last) && AGREED_TELL.test(plain(said));
+export function readYesToTell(said: string, last: string, book: Book): { to: Person[]; text: string } | null {
+  if (!mayAgreeToTell(said, last)) return null;
+  const offer = TELL_OFFER.exec(last)!, found = peopleAt(tokens(offer[1]), 0, book, false);
+  return found?.people.length ? { to: found.people, text: offer[2] } : null;
+}
+
 // ── «مش هقدر، طلع عندي امتحان» after a yes ───────────────────────────────────────────────────────────────────────────
 
 /** Worth reading what they answered: it says whether they can. */

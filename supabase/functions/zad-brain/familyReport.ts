@@ -12,6 +12,8 @@ export interface FamilyReport {
   /** Nothing else in the message: the turn ends here. */
   whole: boolean;
   spent: { amount: number; title: string } | null;
+  /** What they said they did, for the home's shopping list. */
+  did: string[];
   executed: Array<{ tool: string; ok: boolean; summary: string }>;
   names: string[];
 }
@@ -98,6 +100,7 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
   const rest = [...new Set(mine.flatMap((h) => leftOf(h.row.from_user_id, [h.row])))];
   const paid = hit[0].note.paid ?? 0, who = joinNames(told);
   return {
+    did: [...new Set(hit.flatMap((h) => h.note.did ? [h.note.did] : []))],
     reply: [told.length ? SAY.told(who) : SAY.noted, ...rest].join("\n"), whole,
     spent: paid ? { amount: paid, title: spentOn(news) || partsOf(hit[0].row.payload.question ?? "", names)[0]?.text || SAY_HOME } : null,
     executed: told.length ? [{ tool: "answer_member_agent", ok: true, summary: SAY.receipt(who) }] : [], names: [...names, ...told],

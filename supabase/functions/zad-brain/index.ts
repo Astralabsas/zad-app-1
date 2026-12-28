@@ -104,7 +104,7 @@ import { householdFact, householdFactRule } from "./householdFact.ts";
 import { isBackupModel, isBackupReply } from "./backupReply.ts";
 import { ANY_TOOL, callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
 import { relayFailureReply, relayMissed } from "./execFamilyRelay.ts";
-import { askAfterClaim, familyQuestionTurn, needOffer, supabaseFamilyTurnPort } from "./familyQuestionTurn.ts";
+import { askAfterClaim, familyQuestionTurn, needOffer, newsOffer, supabaseFamilyTurnPort } from "./familyQuestionTurn.ts";
 import { answerKin, supabaseKinPort } from "./kinAsk.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
@@ -2822,6 +2822,17 @@ const REACHES_FAMILY = new Set([
   "remind_member", "message_coparent", "plan_family_day", "family_council", "cover_for_away", "delegate_routine",
 ]);
 
+/** «جبت دوا ماما»، «لسه ماجبتش العيش»: what the words close or open on the home's shopping list, done. */
+async function buyStepsAtHome(sb: SupabaseClient, userId: string, said: string, run: (tool: string, input: Record<string, unknown>) => Promise<string>) {
+  if (!mayBuy(said)) return [];
+  const { data } = await sb.from("zad_shopping_list").select("item_name").or(householdFilter(userId, await householdFamilyId(sb, userId))).eq("is_purchased", false).limit(100);
+  const done = [];
+  for (const step of buySteps(said, ((data ?? []) as Array<{ item_name: string }>).map((r) => r.item_name))) {
+    if (!isToolFailure(await run(step.tool, step.input))) done.push(step);
+  }
+  return done;
+}
+
 async function handleAgentTurnInLane(
   sb: SupabaseClient, userId: string, body: any, isPaidSubscriber: boolean, onText?: StreamSink,
   charge: ChatCharge = {}, askedMe: readonly AskRow[] = [],
@@ -2930,6 +2941,14 @@ async function handleAgentTurnInLane(
     : null;
   const withReport = async (reply: string) => report ? `${inDialect(report.reply, await customerDialect(sb, userId, said.message), report.names)}\n\n${reply}`.trim() : reply;
   if (report?.whole) {
+    // «شريت التمر» بيشطبه من قايمة البيت كمان، عشان الخطة ماتقولش «يتشتري: التمر» وهو في البيت.
+    const bought = await buyStepsAtHome(sb, userId, report.did.join("، "), (tool, input) =>
+      runTool(sb, userId, tool, input, {}, freshContext(userId), { source: declaredSource, runId: null }))
+      .catch((e) => (console.error("shopping step failed:", (e as Error)?.message), []));
+    if (bought.length) {
+      report.reply = [report.reply, ...bought.map((s) => s.line)].join("\n");
+      report.executed.push(...bought.map((s) => ({ tool: s.tool, ok: true, summary: s.line.slice(0, -1) })));
+    }
     try {
       await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
     } catch (e) {
@@ -4318,19 +4337,18 @@ async function handleAgentTurnInLane(
   const have = proposals.length || executed.length || !ctx.rejections.some((r) => r.tool === "log_transaction") ? null : statedCash(said.message);
   if (have && /كارت|سجّ?ل/.test(reply)) reply = inDialect(`تمام، معاك ${have.amount} كاش.`, await customerDialect(sb, userId, said.message));
   // «لسه ماجبتش دوا ماما» بيفضل مفتوح في قايمة البيت، و«جبت دوا ماما» بيقفله. و«محتاجة حد يوصلني» بيبقى عرض سؤال.
+  // و«مش هقدر أجيب حمودي» عرض تبليغ (familyNews.ts). عرض واحد في الرد.
   if (familyOn) {
     const lines: string[] = [];
     try {
-      if (mayBuy(said.message) && !executed.some((e) => /shopping_item/.test(e.tool))) {
-        const { data } = await sb.from("zad_shopping_list").select("item_name").or(householdFilter(userId, await householdFamilyId(sb, userId))).eq("is_purchased", false).limit(100);
-        for (const step of buySteps(said.message, ((data ?? []) as Array<{ item_name: string }>).map((r) => r.item_name))) {
-          const result = await runTool(sb, userId, step.tool, step.input, snap, ctx, scope);
-          if (isToolFailure(result)) continue;
+      if (!executed.some((e) => /shopping_item/.test(e.tool))) {
+        for (const step of await buyStepsAtHome(sb, userId, said.message, (tool, input) => runTool(sb, userId, tool, input, snap, ctx, scope))) {
           executed.push({ tool: step.tool, ok: true, summary: step.line.slice(0, -1) });
           lines.push(step.line);
         }
       }
-      const offer = await needOffer(userId, said.message, familyPort);
+      const offer = await needOffer(userId, said.message, familyPort) ??
+        (executed.some((e) => /relay_to_partner|ask_member_agent/.test(e.tool)) ? null : await newsOffer(userId, said.message, familyPort));
       if (offer) lines.push(offer);
     } catch (e) {
       console.error("open plan step failed:", (e as Error)?.message);
