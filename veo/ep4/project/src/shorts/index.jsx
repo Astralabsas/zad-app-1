@@ -1,11 +1,12 @@
 import React from 'react';
 import {AbsoluteFill, Img, Sequence, Html5Audio as Audio, staticFile, useCurrentFrame, interpolate, registerRoot, Composition} from 'remotion';
-import {S1, S2, S3} from './films';
+import {S1, S2, S3, S4} from './films';
 import {cl} from '../ep4/kit4';
 import {Defs, Wipe, P} from '../bill/paper';
 import V1 from './s1.json';
 import V2 from './s2.json';
 import V3 from './s3.json';
+import V4 from './s4.json';
 
 const FPS = 30;
 const F = (s) => Math.round(s * FPS);
@@ -23,6 +24,9 @@ const FILMS = {
   s3: [V3, S3, {hook: 0.4, count: 0.5, gran: 0.4, zad: 0.5, cta: 1.9}, [
     ['whoosh', 'hook', 0, 0, 0.6], ['stamp', 'hook', 'بعد', -0.1, 0.9], ['coin', 'count', 'وصلت', 0, 0.8], ['coin', 'count', 2.25, 0, 0.8], ['coin', 'count', 'وصلنا', 0, 0.8],
     ['stamp', 'count', 'وصلت', 0, 0.6], ['stamp', 'count', 2.25, 0, 0.6], ['stamp', 'count', 'وصلنا', 0, 0.8], ['whoosh', 'gran', 'سلّم', 0, 0.6], ['stamp', 'gran', 'سلّم', 0, 0.8], ['chime', 'zad', 'التزامات', 0, 0.7], ['stamp', 'cta', 'الراتب', -0.1, 0.7], ['logo', 'cta', 1.5, 0, 0.8]]],
+  s4: [V4, S4, {hook: 0.45, zad: 0.6, food: 0.5, price: 0.6, cta: 1.9}, [
+    ['pop', 'hook', 'تشوفون', 0, 0.6], ['pop', 'hook', 'زادو', 0, 0.6], ['stamp', 'hook', 'إيش', 0, 0.9], ['chime', 'zad', 'المتاح', 0, 0.7],
+    ['chime', 'food', 'طبخة', 0, 0.7], ['chime', 'price', 'أسعار', 0, 0.7], ['stamp', 'cta', 'إيش', 0, 0.7], ['logo', 'cta', 'تخليه', 0, 0.8]]],
 };
 
 const make = (id, [VO, SCENES, tail, SFX]) => {

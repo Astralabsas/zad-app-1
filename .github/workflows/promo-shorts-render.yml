@@ -11,7 +11,7 @@ jobs:
   film:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { v: [s1, s2, s3] } }
+    strategy: { fail-fast: false, matrix: { v: [s4] } }
     defaults: { run: { working-directory: veo/ep4/project } }
     steps:
       - uses: actions/checkout@v4

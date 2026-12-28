@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {Bill} from '../bill/paper';
 import {Bg, Rays, Titles, Granny, Phone, Store, Bank, P, useS, Card, Note, World, Layer, Cut, font, rnd, back, lerp, Easing} from './kit';
 
@@ -133,4 +133,29 @@ export const S1 = {
   gran: ({at}) => <Granny rows={[['اللي ما يسأل عن السعر', at('اللي') - 0.1, 70], ['يدفع مرتين!', at('يدفع') - 0.1, 116, P.red, P.white]]} />,
   zad: ({at}) => <Phone img="prices" title="أرخص سعر حولك" top={-640} row={530} ry={74} ring={at('الأرخص') - 0.2} />,
   cta: ({at}) => <Shelf><Layer seed={18} sh={20}><Can x={540} y={930} k={1.1} /></Layer><Titles rows={[['وش أكثر شي سعره', -0.05, 84, P.lime], ['يفرق عندكم؟', at('يفرق') - 0.2, 112, P.red, P.white]]} gap={170} /><Store y={640} s={at('لمحل') + 0.2} /></Shelf>,
+};
+
+/* ---------- إيش زاد؟ ---------- */
+const Pic = ({n, x, y, s, rot, seed, w = 470, h = 640}) => <Card x={x} y={y} s={s} w={w} h={h} rot={rot} seed={seed} bg={P.white} pad="18px" from={[0, 700]}><Img src={staticFile(`ph/${n}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 62%', display: 'block'}} /></Card>;
+export const S4 = {
+  hook: ({at}) => (
+    <Bg c={P.sand}>
+      <Rays a="#dcb878" b="#f0d8a8" y={960} />
+      <Pic n="x_street" x={300} y={830} s={-1} rot={-6} seed={41} />
+      <Pic n="x_table" x={770} y={900} s={at('تشوفون') - 0.1} rot={5} seed={42} />
+      <Pic n="x_kitchen" x={530} y={960} s={at('زادو') - 0.1} rot={-2} seed={43} />
+      <Titles rows={[['زادو في كل مكان...', -1, 88, P.lime], ['بس إيش هو زاد؟', at('إيش') - 0.1, 104, P.red, P.white]]} y={285} gap={165} />
+    </Bg>
+  ),
+  zad: ({at}) => <Phone img="obl_budget" title="كم المتاح للصرف؟" top={0} row={304} ry={62} ring={at('المتاح') - 0.2} />,
+  food: ({at}) => <Phone img="recipes" title="طبخة من اللي عندك" top={-185} row={376} ry={62} ring={at('طبخة') - 0.1} />,
+  price: ({at}) => <Phone img="prices" title="أسعار من ناس مدينتك" top={-640} row={530} ry={74} ring={at('أسعار') - 0.1} />,
+  cta: ({at}) => (
+    <Bg c={P.mint}>
+      <Rays a="#8fcfab" b="#c6ead2" y={980} />
+      <Pic n="x_stairs" x={540} y={1040} s={-1} rot={-2} seed={44} w={560} h={660} />
+      <Titles rows={[['لو زادو في بيتك', -0.05, 84, P.lime], ['وش تخليه عليه؟', at('إيش') - 0.1, 108, P.red, P.white]]} y={285} gap={165} />
+      <Store y={620} s={at('تخليه')} />
+    </Bg>
+  ),
 };
