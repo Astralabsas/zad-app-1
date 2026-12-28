@@ -1,0 +1,20 @@
+name: Promo bill source
+# Reads the official tariff pages in a real browser, so the numbers in the video have a source.
+on:
+  push:
+    branches: [promo/bill]
+    paths: ['.github/workflows/promo-bill-source.yml']
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: |
+          mkdir o; n=0
+          for u in https://www.spa.gov.sa/N2709801 https://www.spa.gov.sa/en/N2709801 https://www.se.com.sa/ar-SA/Ourservices/ColumnC/Bills/ConsumptionTariffs https://www.se.com.sa/en/Ourservices/ColumnC/Bills/ConsumptionTariffs; do
+            n=$((n+1)); timeout 60 google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=25000 --dump-dom "$u" > o/$n.html 2>/dev/null || true; echo "$u $(wc -c < o/$n.html)"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: pages, path: o }
