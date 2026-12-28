@@ -313,7 +313,7 @@ import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { shoppingAllergyFlags } from "./decideRestock.ts";
 import { loadOwnShoppingAllergens } from "./shoppingHealthAllergy.ts";
-import { CLIENT_MOMENTS, morningFacts, NEWCOMER_MOMENT, processVoiceMoments, readOuting, summarizeOuting, tasbihaFacts, UNCOUNTED_MOMENTS } from "./voiceMoments.ts";
+import { CLIENT_MOMENTS, mergeOutingStores, morningFacts, NEWCOMER_MOMENT, processVoiceMoments, readOuting, summarizeOuting, tasbihaFacts, UNCOUNTED_MOMENTS } from "./voiceMoments.ts";
 import { occasionDateLabel, occasionMd, occasionNote, type OccasionKind, parseOccasionAnswer } from "./occasions.ts";
 import { leanTools, promptSizes } from "./promptBudget.ts";
 import { LOAD_TOOLS_NAME, lazyFullSet, lazyTools, requestedTools } from "./lazyTools.ts";
@@ -6588,6 +6588,7 @@ async function handleRequest(req: Request): Promise<Response> {
         (expRes.data ?? []) as Array<{ amount: number; title: string; merchant_name: string | null; currency: string | null }>,
         (arrRes.data ?? []) as Array<{ task_description: string | null }>,
       );
+      outing.stores = mergeOutingStores(outing.stores, body.stores);
       const { error: visitErr } = await sbPlace.from("zad_place_visits").upsert({
         user_id: placeUserId, left_at: leftAt.toISOString(), returned_at: returnedAt.toISOString(),
         spent_total: outing.spent_total, currency: outing.currency, merchants: outing.merchants, stores: outing.stores,

@@ -2524,6 +2524,33 @@ export function summarizeOuting(
   return { spent_total: Math.round(total * 100) / 100, currency, merchants, stores };
 }
 
+/**
+ * دمج أسماء المحلات الجاية من الموبايل بعد وصولات store_arrival (بحد أقصى ٥).
+ * النص جاي من جهاز العميل، فيتعامل كمدخل غير موثوق: نص فقط، مقصوص المسافات،
+ * من ١ لـ٦٠ حرف، من غير سطور جديدة ولا تكرار.
+ */
+export function mergeOutingStores(fromArrivals: string[], fromPhone: unknown): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const add = (raw: unknown): void => {
+    if (out.length >= 5 || typeof raw !== "string") return;
+    if (/[\r\n\u2028\u2029]/.test(raw)) return;
+    const s = raw.trim();
+    if (s.length < 1 || s.length > 60) return;
+    const key = s.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(s);
+  };
+  for (const s of fromArrivals) add(s);
+  if (Array.isArray(fromPhone)) {
+    for (let i = 0; i < fromPhone.length && i < 50 && out.length < 5; i++) {
+      add(fromPhone[i]);
+    }
+  }
+  return out;
+}
+
 
 // ── ساعات الهدوء وسقف اليوم (الفجوة ١٠، قرار المالك ٢٠٢٦-٠٩-٢٩) ─────────────
 // من ١١ بالليل لـ٧ الصبح مفيش لحظات، وبحد أقصى ٥ في اليوم (بتوقيت سوق العميل).
