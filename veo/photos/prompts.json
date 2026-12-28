@@ -384,6 +384,40 @@
     "zado_happy"
    ],
    "seed": 33
+  },
+  {
+   "id": "e6_shelf",
+   "plain": 1,
+   "p": "The same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, stands in a supermarket aisle and proudly holds up one plain glass jar of red tomato sauce with one hand, a shelf full of the same plain jars behind him, jars have no labels, bright shop light.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "e6_bags",
+   "plain": 1,
+   "p": "Evening in a warm Saudi home kitchen: the man of the first reference picture, same face, white thobe and red checked headscarf with black cord, puts a brown paper grocery bag on the table and smiles proudly; the woman of the second reference picture, same face, purple headscarf and orange dress, holds a plain glass jar of red tomato sauce and looks at him with one raised eyebrow.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd",
+    "um_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "e6_jars",
+   "plain": 1,
+   "p": "Close-up on a wooden kitchen table: two identical plain glass jars of red tomato sauce without labels stand side by side, behind them, out of focus, the face of the same man as in the reference picture stares at them shocked, eyes wide, warm lamp light.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd"
+   ],
+   "seed": 11
   }
  ]
 }

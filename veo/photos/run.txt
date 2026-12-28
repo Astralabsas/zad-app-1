@@ -1,3 +1,6 @@
+e6_shelf
+e6_bags
+e6_jars
 s_aisle
 s_dinner
 s_window
