@@ -6,6 +6,7 @@ import { happenedAnswer, NEWS_BODY } from "./askHappened.ts";
 import { type AskRow } from "./execAgentAsk.ts";
 import { type FamilyTurnPort, homeOf } from "./familyQuestionTurn.ts";
 import { mayReport, medical, partsOf, reportsOn, spentOn, standing } from "./familyWork.ts";
+import { mayBuy } from "./openPlan.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 
 export interface FamilyReport {
@@ -116,7 +117,12 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
   const rest = [...new Set(mine.flatMap((h) => leftOf(h.row.from_user_id, [h.row])))];
   const paid = hit[0].note.paid ?? 0, who = joinNames(told);
   return {
-    did: [...new Set(hit.flatMap((h) => h.note.did ? [h.note.did] : []))],
+    did: [...new Set(hit.flatMap(({ row, note }) => {
+      if (!note.did) return [];
+      // The list may name it as it was asked for («إبر أنسولين بو بدر»), and they say «شريت علبة إبر أنسولين».
+      const asked = partsOf(row.payload.question ?? "", names);
+      return [note.did, ...(mayBuy(note.did) ? (note.parts ?? []).map((i) => `شريت ${asked[i].text}`) : [])];
+    }))],
     reply: [told.length ? SAY.told(who) : SAY.noted, ...rest].join("\n"), whole,
     spent: paid ? { amount: paid, title: spentOn(news) || partsOf(hit[0].row.payload.question ?? "", names)[0]?.text || SAY_HOME } : null,
     executed: told.length ? [{ tool: "answer_member_agent", ok: true, summary: SAY.receipt(who) }] : [], names: [...names, ...told],

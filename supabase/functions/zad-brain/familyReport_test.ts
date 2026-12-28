@@ -4,7 +4,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AskRow } from "./execAgentAsk.ts";
 import { familyReport } from "./familyReport.ts";
 import { type FamilyTurnPort, familyQuestionTurn } from "./familyQuestionTurn.ts";
-import { loadPlan, planQuestion, planQuestionAbout, planText } from "./openPlan.ts";
+import { buySteps, loadPlan, planQuestion, planQuestionAbout, planText } from "./openPlan.ts";
 
 const NOW = Date.parse("2026-12-27T10:00:00Z");
 function home(people: string[], asker: string, asks: Array<[string, string, string?]>, kids: string[] = []) {
@@ -95,6 +95,18 @@ Deno.test("medicine nobody can get is said at once; bought by another it is not 
   assertStringIncludes(h.news[0].body, "مايتأجلش");
   await h.say("عزوز", "توني اتذكرت اقول لكم انا شريت علبة إبر أنسولين احتياط امس ب ٢٨ دينار وحطيتها بحافظة الدوا");
   assert(!h.news.at(-1)!.body.includes("محتاج") && !h.news.filter((n) => n.to === "أم بدر").at(-1)!.body.includes("محتاج"), JSON.stringify(h.news));
+});
+
+Deno.test("what was bought leaves the shopping list under the name it was asked by, and nothing else does", async () => {
+  const people = ["أم بدر", "بدر", "عزوز"], list = ["إبر أنسولين بو بدر", "لبن", "الحلا", "التمر"];
+  const ticked = async (question: string, who: string, said: string) => {
+    const r = await home(people, "أم بدر", [["بدر", question]]).say(who, said);
+    return buySteps(r?.did.join("، ") ?? "", list).map((s) => s.input.item_name);
+  };
+  const insulin = "اليوم لازم نخلص شغلتين: إبر أنسولين بو بدر قبل الغدا الساعة ١ ودفتر السيارة اللي يخلص اليوم، تقدر تخلصهم؟";
+  assertEquals(await ticked(insulin, "عزوز", "توني اتذكرت انا شريت علبة إبر أنسولين احتياط امس ب ٢٨ دينار"), ["إبر أنسولين بو بدر"]);
+  assertEquals(await ticked(insulin, "بدر", "خلصت وجددت دفتر السيارة ودفعت ٣٥ دينار"), []);
+  assertEquals(await ticked("تقدر تجيب التمر والحلا؟", "بدر", "شريت التمر بس الحلا ما لقيته"), ["التمر"]);
 });
 
 Deno.test("a reason stays with them, saying it twice tells once, and a child closes only what they were asked", async () => {
