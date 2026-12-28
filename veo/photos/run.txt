@@ -1,5 +1,6 @@
-w_kashta
-w_karak
-w_rain
-w_fog
-w_blanket
+ny_street
+ny_family
+ny_window
+ny_home
+ny_airport
+ny_park
