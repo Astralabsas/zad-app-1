@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(github.event_name == 'push' && '["visual","visual-en","visual-tr","alarm"]' || '["visual","visual-en","visual-tr","backend","fresh","ads","alarm"]') }}
+        part: ${{ fromJSON(github.event_name == 'push' && '["alarm"]' || '["visual","visual-en","visual-tr","backend","fresh","ads","alarm"]') }}
     steps:
       - name: Free disk space
         run: |
