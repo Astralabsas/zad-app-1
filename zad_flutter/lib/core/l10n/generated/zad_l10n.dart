@@ -27572,6 +27572,12 @@ abstract class ZadL10n {
   /// **'اتجاب ✓'**
   String get errandStDone;
 
+  /// Status of an agreed request waiting for confirmation
+  ///
+  /// In ar, this message translates to:
+  /// **'وافق، ومستنيين التأكيد'**
+  String get errandStAgreed;
+
   /// Status of a request everyone declined
   ///
   /// In ar, this message translates to:

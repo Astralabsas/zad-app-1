@@ -21,6 +21,7 @@ class Errand {
     this.altItem,
     this.fromAlias = '',
     this.toAlias = '',
+    this.confirmed = true,
   });
 
   /// Reads one inbox row.
@@ -36,6 +37,7 @@ class Errand {
     altItem: j['alt_item'] as String?,
     fromAlias: '${j['from_alias'] ?? ''}',
     toAlias: '${j['to_alias'] ?? ''}',
+    confirmed: j['done_at'] != null && '${j['done_at']}'.trim().isNotEmpty,
   );
 
   /// The handoff id.
@@ -72,6 +74,10 @@ class Errand {
 
   /// Who was asked.
   final String toAlias;
+
+  /// Whether `done_at` is set on the server (false for an agreed day-plan
+  /// part not yet confirmed as done).
+  final bool confirmed;
 
   /// Whether this request is waiting on this member's answer right now.
   bool get waitsForMe =>

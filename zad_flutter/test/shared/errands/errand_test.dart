@@ -65,4 +65,34 @@ void main() {
       }
     });
   });
+
+  group('Errand.fromJson confirmed', () {
+    Map<String, dynamic> row({Object? doneAt, bool includeDoneAt = true}) =>
+        <String, dynamic>{
+          'id': '1',
+          'status': 'done',
+          'role': 'sent',
+          'text': 'لبن',
+          if (includeDoneAt) 'done_at': doneAt,
+        };
+
+    test('true when done_at is present', () {
+      expect(
+        Errand.fromJson(row(doneAt: '2026-12-27T10:00:00Z')).confirmed,
+        isTrue,
+      );
+    });
+
+    test('false when done_at is null', () {
+      expect(Errand.fromJson(row()).confirmed, isFalse);
+    });
+
+    test('false when done_at is omitted', () {
+      expect(Errand.fromJson(row(includeDoneAt: false)).confirmed, isFalse);
+    });
+
+    test('false when done_at is empty', () {
+      expect(Errand.fromJson(row(doneAt: '')).confirmed, isFalse);
+    });
+  });
 }
