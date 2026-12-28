@@ -291,7 +291,7 @@ import { knownLinkCheck } from "./knownLinks.ts";
 import { socialPickRows, weekTrendRows } from "./socialPicksStore.ts";
 import { videoAlive } from "./videoLinks.ts";
 import { dealCountry, dealsAtPlace, dealsHere, dealSource, linkCheck, nearbySource, type StoredDealRow } from "./tasteDeals.ts";
-import { countRefusal, dealPutPayload, runWhy, findCustomerCities, type FlyerReadRow, flyerEntries, flyerReadOutcome, INSTAGRAM_STORES_PER_RUN, accountDayTargets, isInstagramHashtagDay, nextFlyer, searchedDeals, STORES_PER_RUN, TIKTOK_STORES_PER_RUN, YOUTUBE_STORES_PER_RUN } from "./storeDeals.ts";
+import { countRefusal, dealPutPayload, runWhy, findCustomerCities, type FlyerReadRow, flyerEntries, flyerReadOutcome, INSTAGRAM_STORES_PER_RUN, accountDayTargets, instagramHasNone, isInstagramHashtagDay, nextFlyer, searchedDeals, STORES_PER_RUN, TIKTOK_STORES_PER_RUN, trendCountriesDue, TRENDS_FRESH_DAYS, YOUTUBE_STORES_PER_RUN } from "./storeDeals.ts";
 import { type DisputableNote, disputeAskBlock, disputeBlock, disputeMemoryFact, factUsedInReply, isMemoryDispute } from "./memoryDispute.ts";
 import { replyCadence, replyCadenceRule } from "./replyCadence.ts";
 import { DISMISS_MUTE_DAYS, engagementFrom, type InsightRow } from "./engagement.ts";
@@ -5323,8 +5323,11 @@ async function handleRequest(req: Request): Promise<Response> {
         console.error("[trends_week_run] countries failed:", usersErr.message);
         return new Response(JSON.stringify({ error: "countries_failed" }), { status: 500, headers: CORS_HEADERS });
       }
-      const countries = [...new Set(((users ?? []) as Array<{ country: string }>).map((u) => String(u.country).toUpperCase()))]
-        .filter((c) => /^[A-Z]{2}$/.test(c)).sort();
+      // Every day, but only for a country with no trend found in the last days: one that got none is tried again tomorrow.
+      const { data: recent, error: recentErr } = await sbTrends.from("zad_social_picks").select("country").eq("kind", "trend")
+        .gte("found_at", new Date(Date.now() - TRENDS_FRESH_DAYS * 86_400_000).toISOString()).limit(1000);
+      if (recentErr) console.error("[trends_week_run] recent trends failed:", recentErr.message);
+      const countries = trendCountriesDue((users ?? []) as Array<{ country: string }>, (recent ?? []) as Array<{ country: string }>);
       const started = Date.now();
       const out: Array<Record<string, unknown>> = [];
       for (const country of countries) {
@@ -5459,7 +5462,8 @@ async function handleRequest(req: Request): Promise<Response> {
         }
         stores.push({ country: t.country, store: t.store, ok: reply?.ok ?? false, posts: reply?.posts ?? 0, read: reply?.read ?? 0, via: reply?.via ?? null, put, refused, why, codes: codeRows.length, picks: pickRows.length, reason: reply?.reason ?? null });
         // A hashtag that answered — even with no posts — has spent its slot this week: logged so it is not asked again.
-        if (reply?.ok) {
+        // So has one that does not exist on Instagram: unlogged, the same three stores took every run and no other had a turn.
+        if (reply?.ok || instagramHasNone(reply?.reason)) {
           const { error: logErr } = await sbDeals.from("zad_deal_search_log").insert({
             country: t.country, store_key: productNameKey(t.store), hits: Number(reply?.hits) || 0, put, source: "instagram",
           });
