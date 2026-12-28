@@ -138,3 +138,12 @@ Deno.test("one item missed stays, and both kinds of digits are money", () => {
   for (const said of ["جبت اللبن ودفعت ٣٠ جنيه", "جبت اللبن ودفعت 30 جنيه"]) assertEquals(workSaid(said).reduce((a, x) => a + x.paid, 0), 30);
   assertEquals(partsOf("تقدر تجيب عيش ولبن؟", N).length, 2);
 });
+
+Deno.test("what is asked of her is a verb too, and a thing that sounds like one is not", () => {
+  const verbs = (q: string) => partsOf(q, ["ماما"]).flatMap((p) => p.verbs);
+  assertEquals(verbs("تقدري تجيبي العيش النهارده؟"), ["جيب"]);
+  assertEquals(verbs("تقدرين تجيبين الخبز؟"), ["جيب"]);
+  assertEquals(verbs("تقدرين تودين ماما المستشفى؟"), ["ودي"]);
+  assertEquals(verbs("تقدري تشتري الدوا وتوصلي ماما؟"), ["شتري", "وصل"]);
+  for (const q of ["تمرين يوسف الساعة كام؟", "تليفون ماما فين؟", "التعيين أخباره إيه؟", "تدريبي الساعة كام؟"]) assertEquals(verbs(q), [], q);
+});

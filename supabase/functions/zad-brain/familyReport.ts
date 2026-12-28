@@ -2,7 +2,7 @@
 // done closes, the asker hears what is done and what is left, and nobody is sent to do it again. Before the model; familyWork.ts reads
 // the words. What was paid is offered as an expense card to who paid it: only their press makes it spending.
 import { plain, PRIVATE, ZAD_VERB, LEADS_WITH_ORDER, joinNames } from "./familyQuestion.ts";
-import { happenedAnswer } from "./askHappened.ts";
+import { happenedAnswer, NEWS_BODY } from "./askHappened.ts";
 import { type AskRow } from "./execAgentAsk.ts";
 import { type FamilyTurnPort, homeOf } from "./familyQuestionTurn.ts";
 import { mayReport, medical, partsOf, reportsOn, spentOn, standing } from "./familyWork.ts";
@@ -49,14 +49,16 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
   // «آه» right after «حصل؟» closes that day part, before anything reads it as news about an ask.
   const happened = port.happened && await happenedAnswer(said, port.happened, () => port.lastSaid(), (...a) => port.asks.notify(...a),
     async () => (await port.who.sender(userId))?.alias ?? "فرد من البيت", nowMs);
-  if (happened) {
+  if (happened && !happened.chat) {
     return {
       reply: happened.reply, whole: true, spent: null, did: [], names: happened.names,
       executed: happened.closed ? [{ tool: "answer_member_agent", ok: true, summary: happened.reply.slice(0, -1) }] : [],
     };
   }
-  const { news, whole } = newsIn(said);
-  if (!mayReport(news)) return null;
+  // «آه» to «حصل؟» on a part agreed in the chat: that row and that part, nothing read from the words.
+  const chat = happened ? happened.chat : undefined;
+  const { news, whole } = chat ? { news: "", whole: true } : newsIn(said);
+  if (!chat && !mayReport(news)) return null;
   const me = await port.who.sender(userId);
   const rows = me ? await port.asks.freeRows("family_id", me.familyId, nowMs) : [];
   if (!me || !rows.length) return null;
@@ -70,7 +72,11 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
     return r.to_user_id === userId || r.from_user_id === userId || (!self.minor && !PRIVATE.test(plain(text)) && !sensitiveTopic(text));
   });
   const hit: Array<{ row: AskRow; was: string[]; now: string[]; note: ReturnType<typeof reportsOn>[number]["note"] }> = [];
-  for (const { row, note } of reportsOn(news, { by: userId, name, at: new Date(nowMs).toISOString() }, open, names)) {
+  const by = { by: userId, name, at: new Date(nowMs).toISOString() };
+  const reported = chat
+    ? open.filter((r) => r.id === chat.row.id).map((row) => ({ row, note: { ...by, did: q(NEWS_BODY.replace("{what}", chat.part)).slice(1, -1), parts: [chat.index] } }))
+    : reportsOn(news, by, open, names);
+  for (const { row, note } of reported as ReturnType<typeof reportsOn>) {
     if (row.payload.notes?.some((n) => n.by === userId && n.did === note.did)) continue; // said twice
     const next: AskRow = { ...row, payload: { ...row.payload, notes: [...row.payload.notes ?? [], note] } };
     const left = standing(next, names).left, asked = row.to_user_id === userId;
