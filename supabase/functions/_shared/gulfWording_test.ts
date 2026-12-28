@@ -1,7 +1,11 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import { type BudgetPlan, describeBudgetPlan } from "../zad-brain/restockBudget.ts";
 import { answerAsk, type AskFacts } from "../zad-brain/systemAnswers.ts";
+import { GUARD_REPLIES } from "../zad-brain/guardReplies.ts";
+import * as money from "../zad-brain/moneySafety.ts";
+import * as claims from "../zad-brain/specialists.ts";
 import { inDialect } from "./gulfWording.ts";
+import { CONFLICT_REPLY } from "./rememberOutcome.ts";
 
 /** Words and shapes that only an Egyptian sentence has. */
 const EGYPTIAN =
@@ -85,4 +89,13 @@ Deno.test("whole sentences read right, and Egyptian stays as written", () => {
 Deno.test("the customer's own words between «» are never reworded", () => {
   assertEquals(inDialect("تمام، ضفت «حاجة حلوة للعيد» للقايمة.", "SA"), "تمام، ضفت «حاجة حلوة للعيد» للقائمة.");
   assertEquals(inDialect("تمام، هفكّرك «أكلم بتاع الدهب» النهارده الساعة 5:00.", "SA"), "تمام، بذكّرك «أكلم بتاع الدهب» اليوم الساعة 5:00.");
+});
+
+Deno.test("every guard sentence has a Gulf one, with no Egyptian word in it", () => {
+  const listed = GUARD_REPLIES.map(([egyptian]) => egyptian);
+  const all = [...Object.entries(claims), ...Object.entries(money)].filter(([name, v]) => name.endsWith("_REPLY") && typeof v === "string");
+  assert(all.length >= 10, String(all.length));
+  assertEquals(all.filter(([, v]) => !listed.includes(v as string)).map(([name]) => name), []);
+  assert(listed.includes(CONFLICT_REPLY));
+  assertEquals(GUARD_REPLIES.flatMap(([, gulf]) => [...gulf.matchAll(EGYPTIAN)].map((m) => `${m[0]}  ←  ${gulf}`)), []);
 });

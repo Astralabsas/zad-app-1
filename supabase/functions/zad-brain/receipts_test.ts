@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { customerLine, historyForAnswer, isToolFailure, isWrite, MODEL_ONLY, silentWriteFallback, visibleReceipts } from "./receipts.ts";
+import { customerLine, historyForAnswer, isToolFailure, isWrite, forModel, MODEL_ONLY, silentWriteFallback, visibleReceipts } from "./receipts.ts";
 import { identityOverwrites } from "../_shared/customerProfile.ts";
 
 Deno.test("receipts: a read tool never becomes a receipt (web_search JSON used to reach Telegram)", () => {
@@ -118,4 +118,9 @@ Deno.test("receipts: what memory recalled and what the model should ask never re
   for (const extra of [recalled, ask, recalled + ask]) {
     assertEquals(visibleReceipts([{ tool: "add_appointment", summary: booked + extra }])[0].summary, booked);
   }
+});
+
+Deno.test("receipts: forModel notes are cut, and no notes add nothing", () => {
+  assertEquals(forModel(" "), "");
+  assertEquals(customerLine(`اتسجل "بنادول" في الصيدلية.${forModel("اسأله الساعة كام، وماتخترعش ميعاد.")}`), 'اتسجل "بنادول" في الصيدلية.');
 });

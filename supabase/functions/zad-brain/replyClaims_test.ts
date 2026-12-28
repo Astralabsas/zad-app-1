@@ -23,3 +23,17 @@ Deno.test("asking the customer for an id is caught", () => {
   for (const r of ["رقم العملية في رسالة البنك 123.", "قولّي اسمها والمبلغ.", "ممكن تقولي معرفش ليه؟", "كلّم البنك وابعت لهم رقم العملية.", "ابعتلهم رقم العملية من الإيصال."]) assertEquals(asksForId(r), false, r);
   assert(asksForId("ابعت لهم الشكوى. وقولي رقم العملية."));
 });
+
+Deno.test("Gulf words for «I saved it» are claims, and a real question before writing is not", () => {
+  const said = "معنا ١٨٠٠ ريال للعزيمة";
+  for (
+    const r of [
+      "أبشر، وسجلت لك العزيمة.", "جهزت لك الأغراض بقائمة التسوق.", "بحفظ المواعيد لك الحين وبنبهك عليها. بس عسى الفحص الفني جاهز؟",
+    ]
+  ) assert(unbackedWriteClaim(said, r), r);
+  for (
+    const r of [
+      "هسجل الميعاد. الساعة كام؟", "قل لي الوقت وبسجل لك الموعد.", "بحط نفسي مكانك، اليوم زحمة.", "تبيني أسجل المصروف؟", "عندك موعد الساعة ٥.",
+    ]
+  ) assertEquals(unbackedWriteClaim(said, r), false, r);
+});

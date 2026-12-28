@@ -136,7 +136,7 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
   if (!found.length || (found.length === 1 && found[0].wish)) return null;
   const ends = (x: Token) => /[.!\n]$/.test(x.raw);
   // «… وسجل ٥٠ جنيه قهوة»: from there on it is said to Zad, not to them.
-  const toZad = (x: Token) => ZAD_VERB.test(x.word) || (x.word.startsWith("و") && LEADS_WITH_ORDER.test(x.word.slice(1)));
+  const toZad = ({ word }: Token) => [word, word.replace(/لي$/, "")].some((w) => ZAD_VERB.test(w) || (w.startsWith("و") && LEADS_WITH_ORDER.test(w.slice(1))));
   const orders: FamilyAsk[] = [], around: Token[][] = [t.slice(0, found[0].at)];
   let more = false;
   for (const [k, o] of found.entries()) {
@@ -144,7 +144,7 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
     const end = Math.min(last < 0 ? part.length : last + 1, own < 0 ? part.length : own);
     const body = part.slice(0, end).filter((x) => x.word);
     if (end < part.length) around.push(part.slice(end));
-    more ||= own >= 0 && ZAD_VERB.test(part[own].word);
+    more ||= own >= 0;
     while (body.length && is("و|كمان|برضه|برضو").test(body.at(-1)!.word)) body.pop();
     const several = !!o.group || o.to.length > 1, text = words(body, several, o.wish, book, gulf);
     if (!text) return null;
