@@ -47,10 +47,10 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
         .select("last_lat,last_lon,last_location_at").eq("id", userId).maybeSingle();
       const p = prof as { last_lat: number | null; last_lon: number | null; last_location_at: string | null } | null;
       if (!p?.last_lat || !p?.last_lon || !p?.last_location_at) {
-        return "مفيش موقع محفوظ للعميل — قوله يفعّل «تنبيهات الأماكن» من صفحة البروفايل في التطبيق عشان تعرفي مكانه، ومتخمّنش محل.";
+        return "مفيش موقع محفوظ للعميل — قوله يفعّل «تنبيهات الأماكن» من صفحة البروفايل في التطبيق أو يبعت موقعه على تليجرام عشان تعرفي مكانه، ومتخمّنش محل.";
       }
       if (Date.now() - new Date(p.last_location_at).getTime() > LOCATION_MAX_AGE_MS) {
-        return "آخر موقع للعميل قديم (أكتر من ١٤ ساعة) — قوله يفتح التطبيق عشان يتحدث، ومتبنيش عليه ترشيح محل.";
+        return "آخر موقع للعميل قديم (أكتر من ١٤ ساعة) — قوله يفتح التطبيق عشان يتحدث أو يبعت موقعه على تليجرام، ومتبنيش عليه ترشيح محل.";
       }
       const res = await callCoreIntel("nearby_pois", {
         lat: p.last_lat, lon: p.last_lon,

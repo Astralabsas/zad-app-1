@@ -3,6 +3,7 @@ import {
   botDialectFor, chatBotDialect, formatRenewalAlert, lastWordsOf, localizeBotText, localizeRealtimePush,
 } from "./botDialect.ts";
 import { money } from "./context.ts";
+import { PDF_IN_APP, PLACE_FAILED, PLACE_OF_CHILD, PLACE_SAVED, SEND_AS_PHOTO, UNREADABLE_KIND } from "./incomingFile.ts";
 import { bindingReply } from "./telegram.ts";
 
 Deno.test("fixed bot messages speak the customer's dialect", () => {
@@ -164,4 +165,13 @@ Deno.test("formatRenewalAlert uses Arabic currency words and natural dialect phr
 
   assertStringIncludes(formatRenewalAlert("subscription", "Netflix", 45, "SAR", 0, "EN"), "renews today (45 SAR)");
   assertStringIncludes(formatRenewalAlert("obligation", "Kira", 5000, "TRY", 1, "TR"), "yarın ödenmeli (5000 TRY)");
+});
+
+Deno.test("what the bot says about a place, a file or the photo limit is in every dialect", async () => {
+  const limits = [...(await Deno.readTextFile(new URL("./entitlement.ts", import.meta.url))).matchAll(/^const IMAGES_\w+ = "([^"]+)";/gm)].map((m) => m[1]);
+  assertEquals(limits.length, 4);
+  for (const text of [PDF_IN_APP, SEND_AS_PHOTO, UNREADABLE_KIND, PLACE_SAVED, PLACE_OF_CHILD, PLACE_FAILED, ...limits]) {
+    for (const d of ["GULF", "LEVANT", "MAGHREB", "EN", "TR"] as const) assert(localizeBotText(text, d) !== text, `${d}: ${text}`);
+    for (const d of ["EN", "TR"] as const) assert(!/[\u0600-\u06FF]/.test(localizeBotText(text, d)), `Arabic left in ${d}: ${text}`);
+  }
 });
