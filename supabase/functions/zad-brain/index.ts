@@ -6125,11 +6125,12 @@ async function handleRequest(req: Request): Promise<Response> {
       // never got their night (60 accounts on 12/12/2026). Now every account gets its own call with
       // user_id, three at a time, like run_daily_brain; each call does one account's work below.
       if (!targetUserId) {
-        const { data: accounts, error: accountsErr } = await allPages<{ id: string }>((from, to) => sbDream.from("zad_users").select("id").order("id").range(from, to));
+        // Every account that ever did something: an empty or a parked one (20261234182000) has nothing to think about.
+        const { data: accounts, error: accountsErr } = await allPages<string | { zad_active_user_ids?: string }>((from, to) => sbDream.rpc("zad_active_user_ids", { p_days: 3650 }).range(from, to));
         if (accountsErr) {
           return new Response(JSON.stringify({ ok: false, error: accountsErr.message }), { status: 500, headers: CORS_HEADERS });
         }
-        const ids = accountsOfPart((accounts ?? []).map((a) => a.id), body.part, body.parts);
+        const ids = accountsOfPart((accounts ?? []).map((a) => typeof a === "string" ? a : a.zad_active_user_ids ?? "").filter(Boolean), body.part, body.parts);
         const pace = callPacer();
         const fanOut = trackedRun(() => sbDream.from("zad_admin_alert_log"), `nightly:${body.part ?? "all"}`, ids.length, () => runDailyForUsers(ids, async (userId) => {
           try {
