@@ -30,6 +30,8 @@ Deno.test("nothing known gives the turn back; what waits is never called done", 
 Deno.test("what is not bought yet opens an item once, and buying it closes that item alone", () => {
   assertEquals(buySteps("جبت المية بـ ١٤٠ جنيه كاش، بس لسه ماجبتش دوا ماما", []).map((s) => [s.tool, s.input.item_name]), [["add_shopping_item", "دوا ماما"]]);
   assertEquals(buySteps("لسه ماجبتش دوا ماما", ["دوا ماما"]), []);
+  // As a report says it (familyReport.ts `did`).
+  assertEquals(buySteps("شريت التمر والحلا", ["التمر", "الرز"]).map((s) => [s.tool, s.input.item_name]), [["complete_shopping_item", "التمر"]]);
   assertEquals(buySteps("جبت دوا ماما بـ ٩٠ جنيه", ["لبن", "دوا ماما"]).map((s) => [s.tool, s.input.item_name]), [["complete_shopping_item", "دوا ماما"]]);
   for (const s of ["جبت سيرة الموضوع", "ماجبتش دوا ماما؟", "لسه ماجبتش حاجة", "جبت لبنة"]) assertEquals(buySteps(s, ["لبن"]), [], s);
 });
