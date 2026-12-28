@@ -1403,3 +1403,19 @@ Deno.test("validateLogTransaction بيرفض تاريخ في المستقبل و
   assertEquals((await validateLogTransaction({ ...base, occurred_on: "2026-10-01" }, snap, freshContext("u1"))).ok, false);
   assertEquals((await validateLogTransaction(base, snap, freshContext("u1"))).ok, true);
 });
+
+Deno.test("log_transaction: money they have is never written as money they spent", async () => {
+  const log = (said: string, amount: number, title: string) => validateLogTransaction({ amount, txn_kind: "expense", title }, {}, { ...freshContext("u"), said });
+  for (
+    const [said, amount, title] of [
+      ["معنا ١٨٠٠ ريال للعزيمة الحين نبي نشتري التمر", 1800, "عزيمة"], ["عندنا ١٦٠ دينار واليوم لازم نخلص شغلتين", 160, "الرصيد المخصص للمشاوير"],
+      ["I have 500 cash left", 500, "cash"],
+    ] as const
+  ) assertEquals((await log(said, amount, title)).ok, false, said);
+  for (
+    const [said, amount, title] of [
+      ["صرفت ١٠٠ وباقي معايا ١٠٠", 100, "مصروف"], ["غدا ٢٠٠ وفاضل معايا ٢٠٠", 200, "غدا"], ["شحن رصيد موبايل ٥٠", 50, "شحن رصيد"], ["قهوة ٥٠", 50, "قهوة"],
+      ["بنزين ٣٠٠ ومعايا ٥٠٠", 300, "بنزين"], ["الميزانية المخصصة للسفر ٥٠٠٠ ودفعت منها ٥٠٠ تذاكر", 500, "تذاكر"],
+    ] as const
+  ) assertEquals((await log(said, amount, title)).ok, true, said);
+});
