@@ -990,6 +990,7 @@ export const CHAT_TOOLS: ToolDef[] = [
         day: { type: "string", description: "اليوم YYYY-MM-DD" },
         action: { type: "string", enum: ["plan", "apply"] },
         plan_key: { type: "string", description: "apply: المفتاح اللي رجع من plan بالحرف" },
+        option: { type: "number", description: "apply: رقم الخطة المختارة (١ لـ٣، الافتراضي ١)" },
         said: {
           type: "object",
           description: "كلام العميل عن اليوم ده بس. اللي ماقالوش سيبه فاضي. الأسماء زي أفراد البيت. apply محتاج نفس said بتاع plan.",

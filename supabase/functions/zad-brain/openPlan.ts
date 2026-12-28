@@ -8,7 +8,8 @@ import { householdFilter } from "../_shared/household.ts";
 import { productFamilyOf } from "../_shared/productKind.ts";
 import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
 import type { AskRow } from "./execAgentAsk.ts";
-import { joinNames, plain, repliesOn, sameMatter, verdictOf } from "./familyQuestion.ts";
+import { about, agree, joinNames, plain, repliesOn, sameMatter, verdictOf } from "./familyQuestion.ts";
+import { medical, standing } from "./familyWork.ts";
 import { openNotes } from "./homeMatter.ts";
 
 const DAY = 86_400_000;
@@ -22,6 +23,7 @@ const PLAN = new RegExp(`(?:^| )(?:${WHAT} (?:هي )?(?:ال)?(?:خطه|خطتن
 const AHEAD = new RegExp(`(?:^| )(?:(?:ورانا|عندنا) ${WHAT}|${WHAT} (?:اللي )?(?:ورانا|عندنا))`);
 const STANDS = new RegExp(`(?:^| )و?(?:${WHAT} (?:اللي )?(?:لسه )?(?:فاضل|باقي)|(?:فاضل|باقي|فاضلنا|فاضلي) ${WHAT}|وصلنا (?:لفين|فين|لايه)|(?:وين|فين) وصلنا|الخطه وصلت|${WHAT} (?:اللي )?(?:خلص|اتعمل)|خلصنا كل (?:شي|حاجه))`);
 const A_DAY = /(?:^| )ل?(?:بكره|بكرا|باجر|النهارده|اليوم)(?= |$)/;
+const MONEY = /(?:^| )و?(?:كام|كم|(?:ال)?فلوس|(?:ال)?بيزات|معايا|معاي|معانا|معنا)(?= |$)/;
 /** Every word must be one of these: «فاضل إيه من المرتب» and «عندنا إيه ناكله» ask about something else. */
 const PLAN_WORD = new RegExp(
   `^[وف]?(?:${WHAT}|هي|هو|اللي|لسه|خلص|خلصت|خلصنا|اتعمل|فاضل|فاضلنا|فاضلي|باقي|بقي|(?:ال)?خطه|خطتنا|(?:ال)?جديده|بتاعه|بتاعت|من|في|ل|ل?(?:بكره|بكرا|باجر|النهارده|اليوم)|لليوم|للنهارده|بعد|دلوقتي|الحين|الحينه|` +
@@ -34,11 +36,23 @@ export function planQuestion(said: string): PlanAsk | null {
   const plan = PLAN.test(p) || (AHEAD.test(p) && (A_DAY.test(p) || /ورانا/.test(p)));
   if (!plan && !STANDS.test(p)) return null;
   const day = /بعد (?:بكره|بكرا)/.test(p) ? 2 : /بكره|بكرا|باجر|غدا/.test(p) ? 1 : /النهارده|اليوم/.test(p) ? 0 : null;
-  return { day: plan ? day ?? 0 : day, money: /(?:^| )و?(?:كام|كم|(?:ال)?فلوس|(?:ال)?بيزات|معايا|معاي|معانا|معنا)(?= |$)/.test(p) };
+  return { day: plan ? day ?? 0 : day, money: MONEY.test(p) };
+}
+/** «وش صار على الثياب والمكيف وكم باقي من ال١٨٠٠؟»: where it stands, by the name of what was asked at home. */
+const HAPPENED = new RegExp(`(?:^| )[وف]?${WHAT} (?:اللي )?(?:صار|حصل|تم)(?= |$)`);
+export const mayAskAbout = (said: string): boolean => said.length <= 120 && (HAPPENED.test(plain(said)) || STANDS.test(plain(said)));
+export function planQuestionAbout(said: string, asks: readonly AskRow[]): PlanAsk | null {
+  if (!mayAskAbout(said)) return null;
+  const p = plain(said), extra = p.split(" ").filter((w) => !PLAN_WORD.test(w) && !/^(?:صار|حصل|تم|علي|مع|عن|ب?موضوع)$/.test(w));
+  const known = asks.flatMap((r) => about(r.payload.question ?? "")), named = about(extra.join(" "));
+  return named.length && named.every((w) => known.some((k) => agree(k, w))) ? { day: null, money: MONEY.test(p) } : null;
 }
 
 // ── what is true ─────────────────────────────────────────────────────────────────────────────────────────────────────
-export interface OpenPlan { now: string[]; done: string[]; set: string[]; left: string[]; spent: number; cash: number | null; currency: string }
+export interface OpenPlan { now: string[]; done: string[]; set: string[]; left: string[]; spent: number; cash: number | null; currency: string;
+  /** What others at home paid out of the same money since it was last counted: [sure] = they confirmed it in their own books. */
+  home?: Array<{ name: string; amount: number; sure: boolean }>;
+}
 interface Appt { title: string; starts_at: string; status: string; for_person: string | null }
 interface Errand { from_user_id: string; to_user_id: string; status: string; done_at: string | null; payload: { message?: string; plan_key?: string } | null }
 
@@ -90,21 +104,40 @@ export async function loadPlan(
     else if (at < nowMs) out.left.push(`${line}: عدّى ميعاده، حصل؟`);
     else out.set.push(line);
   }
+  const mine = i.asks.filter((r) => r.from_user_id === userId), names = scope.members.map((m) => m.alias), now = standing(mine, names);
   const matters: AskRow[] = [];
-  for (const r of i.asks) if (!matters.some((m) => sameMatter(m.payload.question ?? "", r.payload.question ?? ""))) matters.push(r);
+  for (const r of mine) if (!r.payload.notes?.length && !matters.some((m) => sameMatter(m.payload.question ?? "", r.payload.question ?? ""))) matters.push(r);
+  out.done.push(...now.did.map((d) => `${d.name}: ${q(d.text)}`));
   for (const m of matters.slice(0, 4)) {
-    const people = repliesOn(i.asks, m.payload.question ?? "");
+    const same = mine.filter((r) => sameMatter(r.payload.question ?? "", m.payload.question ?? ""));
+    // Done by somebody else, or taken over by a later question.
+    if (!now.left.some((l) => same.some((r) => r.id === l.row))) continue;
+    const people = repliesOn(same, m.payload.question ?? "");
     const yes = people.filter((p) => p.answer && verdictOf(p.answer) === "yes"), no = people.filter((p) => p.answer && !yes.includes(p));
     const waiting = people.filter((p) => !p.answer).map((p) => p.name);
     const words = [...yes, ...no].map((p) => `${p.name} «${p.answer}»`);
     const line = `${q(m.payload.question ?? "")}: ${[...words, ...(waiting.length ? [`مستنيين رد ${joinNames(waiting)}`] : [])].join("، ")}`;
-    (yes.length ? out.set : out.left).push(yes.length || !words.length ? line : `${line}، ولسه محدش أكّد`);
+    if (!yes.length && !waiting.length && medical(m.payload.question ?? "")) out.now.push(`${line}. محتاج حد تاني دلوقتي، ومايتأجلش`);
+    else (yes.length ? out.set : out.left).push(yes.length || !words.length ? line : `${line}، ولسه محدش أكّد`);
+  }
+  for (const l of now.left) {
+    const r = mine.find((r) => r.id === l.row), who = r?.payload.to_alias ?? "فرد من البيت";
+    if (!r?.payload.notes?.length) continue;
+    if (l.state === "no") (medical(l.part) ? out.now : out.left).push(`${q(l.part)}: محتاج حد تاني${medical(l.part) ? " دلوقتي، ومايتأجلش" : ""}`);
+    else (l.state === "yes" ? out.set : out.left).push(l.state === "yes" ? `${q(l.part)}: ${who} وافق، ومستنيين تأكيده` : `${q(l.part)}: لسه على ${who}`);
+  }
+  out.set.push(...now.next.map((n) => `${n.name}: ${q(n.text)}`));
+  out.left.push(...now.open.map((o) => `لسه مش محلول: ${q(o.text)}`));
+  const onMe = i.asks.filter((r) => r.to_user_id === userId && r.from_user_id !== userId);
+  for (const l of standing(onMe, names).left) {
+    const r = onMe.find((r) => r.id === l.row);
+    if (l.state !== "no" && r) out.left.push(`${q(l.part)}: ${r.payload.answer || r.payload.notes?.length ? "عليك، طلب" : "مستني ردك على"} ${r.payload.from_alias ?? name(r.from_user_id)}`);
   }
   for (const e of (errands.data ?? []) as Errand[]) {
     const mine = e.to_user_id === userId, what = q((e.payload?.message ?? "").split("\n").slice(-1)[0].replace(/^- /, ""));
     if (what === "«»") continue;
     // A part of a day plan is «done» from the moment it is agreed to, so it is only agreed.
-    if (e.status === "done" && !e.payload?.plan_key) out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
+    if (e.status === "done" && e.done_at) out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
     else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: ${name(e.to_user_id)} وافق، ومستنيين تأكيده`);
     else if (/declined|unavailable/.test(e.status)) { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
     else out.left.push(mine ? `${what}: مستني ردك على ${name(e.from_user_id)}` : `${what}: مستنيين رد ${name(e.to_user_id)}`);
@@ -121,6 +154,23 @@ export async function loadPlan(
   if (paid.length) out.done.push(`اتدفع النهارده ${money(out.spent)}: ${list(paid.map((r) => paid.length > 1 ? `${r.title} ${money(Number(r.amount))}` : r.title), 4)}`);
   const inHand = Number(cash.data);
   if (!cash.error && Number.isFinite(inHand) && inHand > 0) out.cash = inHand;
+  const others = now.paid.filter((p) => p.by !== userId);
+  if (out.cash !== null && others.length) {
+    const since = others.map((p) => p.at).sort()[0];
+    const [counted, books] = await Promise.all([
+      sb.from("zad_transactions").select("created_at").eq("user_id", userId).like("title", "تسوية كاش%").order("created_at", { ascending: false }).limit(1),
+      sb.from("zad_transactions").select("user_id,amount,created_at").in("user_id", [...new Set(others.map((p) => p.by))]).eq("txn_kind", "expense").gte("created_at", since).limit(200),
+    ]);
+    const from = Date.parse(((counted.data ?? []) as Array<{ created_at: string }>)[0]?.created_at ?? ""), rows = [...(books.data ?? []) as Array<{ user_id: string; amount: number; created_at: string }>];
+    // Money nobody counted today is the reader's own pocket, and a relative's payment is not taken out of it.
+    if (from > nowMs - 2 * DAY) {
+      out.home = others.filter((p) => Date.parse(p.at) > from).map((p) => {
+        const at = rows.findIndex((r) => r.user_id === p.by && Number(r.amount) === p.amount && r.created_at >= p.at);
+        if (at >= 0) rows.splice(at, 1);
+        return { name: p.name, amount: p.amount, sure: at >= 0 };
+      });
+    }
+  }
   return out;
 }
 
@@ -133,7 +183,14 @@ export function planText(ask: PlanAsk, plan: OpenPlan, today: string): string | 
   const money = moneyIn(plan.currency), date = new Date(Date.parse(`${today}T12:00:00Z`) + (ask.day ?? 0) * DAY);
   const name = ["النهارده", "بكرة", "بعد بكرة"][ask.day ?? 0], later = (ask.day ?? 0) > 0;
   const head = ask.day === null ? [] : [`${name}، ${date.toLocaleDateString("ar-EG", { timeZone: "UTC", weekday: "long" })} ${dayName(date.toISOString().slice(0, 10))}:`];
-  const cash = plan.cash !== null ? `معاك كاش ${money(plan.cash)}${plan.spent ? ` بعد اللي اتدفع` : ""}.`
+  const sure = plan.home?.filter((p) => p.sure) ?? [], said = plan.home?.filter((p) => !p.sure) ?? [];
+  const sum = (l: typeof sure) => l.reduce((n, p) => n + p.amount, 0), each = (l: typeof sure) => l.map((p) => `${p.name} ${money(p.amount)}`).join("، ");
+  const cash = plan.cash !== null && plan.home?.length
+    ? [
+      sure.length ? `معاكم ${money(plan.cash)}، اتدفع ${money(sum(sure))} (${each(sure)})، فاضل ${money(plan.cash - sum(sure))}.` : `معاكم ${money(plan.cash)}.`,
+      ...(said.length ? [`اتقال إنه اتدفع ولسه مااتأكدش: ${each(said)}. لو اتأكد يبقى فاضل ${money(plan.cash - sum(sure) - sum(said))}.`] : []),
+    ].join(" ")
+    : plan.cash !== null ? `معاك كاش ${money(plan.cash)}${plan.spent ? ` بعد اللي اتدفع` : ""}.`
     : ask.money ? "الكاش اللي معاك مش متسجل عندي، قولّي معاك كام وأحسبه." : null;
   const text = [
     ...head, ...block("خد بالك:", plan.now), ...(later ? [] : block("خلص:", plan.done)), ...block("مترتب:", plan.set), ...block("لسه فاضل:", plan.left),

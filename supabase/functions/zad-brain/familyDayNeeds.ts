@@ -269,7 +269,8 @@ export function planErrand(i: {
     const a = i.assignments.find((x) => x.taskId === t.id);
     return !a || a.action === "defer" ? [] : [{ ...t, startMin: a.assignedStartMin, endMin: a.assignedEndMin }];
   });
-  // Work is not an outing to add to, a surprise must not show in anybody's part, and the shops must be open on the way back.
+  const busy = busySlots(adults.map((p) => p.userId), kept, awake(i.times));
+  // Work is not an outing to add to, a surprise must not show in anybody's part, and the stop must be free of next events or busy hours.
   const open = (m: number) => m > i.nowMin && m >= OPEN - 60 && m <= CLOSE;
   const out = kept.filter((t) => t.id.startsWith("appt:") && t.priorityTier !== "work_commitment" && !isSurprise(t.title) && open(t.endMin))
     .sort((a, b) => a.startMin - b.startMin).flatMap((t) => {
@@ -277,10 +278,11 @@ export function planErrand(i: {
       // The owner is whoever goes: the adult themselves, or the one who takes the child.
       const id = t.participantUserIds ? t.ownerUserId : t.subjectName ? "" : i.me;
       const who = adults.find((p) => p.userId === id);
+      const stop: Slot = { startMin: t.endMin, endMin: t.endMin + ERRAND_MIN };
       const elsewhere = kid && (saidBusy(i.times, id, t) || kept.some((o) => o !== t && o.ownerUserId === id && meet(o, t)));
-      return who && !elsewhere ? [{ who, after: t, startMin: t.endMin }] : [];
+      const stopBlocked = who ? (busy[who.userId] ?? []).some((b) => meet(b, stop)) : true;
+      return who && !elsewhere && !stopBlocked ? [{ who, after: t, startMin: t.endMin }] : [];
     });
-  const busy = busySlots(adults.map((p) => p.userId), kept, awake(i.times));
   const trip = (from: readonly Person[], week: WeeklyLoad) => {
     const fair = sortByFairness(from, week);
     for (let m = Math.max(OPEN, Math.ceil(i.nowMin / 60) * 60); m + ERRAND_MIN <= CLOSE; m += 60) {
@@ -383,7 +385,7 @@ export function dayLines(i: {
   if (trip) why.push(`السواق محجوز في نفس الوقت${fixed ? `، و${q(fixed.title)} ميعاده ثابت` : ""}`);
   if (errand?.who) {
     const name = errand.who.userId === i.me ? "إنت" : errand.who.alias ?? "الفرد ده";
-    why.push(errand.after ? `${name} بره البيت أصلاً، فمفيش مشوار لوحده` : `${clock(errand.startMin)} أول ساعة فيها حد فاضي`);
+    why.push(errand.after ? `${name} بره البيت أصلاً، فمفيش مشوار لوحده` : `${clock(errand.startMin)} أول ساعة ${name} فاضي فيها`);
     if (errand.fairReason) why.push(errand.fairReason);
   }
   if (why.length) after.push(`السبب: ${why.join("؛ ")}.`);

@@ -92,7 +92,8 @@ function db(extra: Record<string, Row[]> = {}, family = true) {
     family_members: family
       ? [[KARIM, "كريم", "admin"], [HALA, "هالة", "member"], [KID, "يوسف", "child"]].map(([user_id, alias, role]) => ({ user_id, alias, role, family_id: "f", is_home: true }))
       : [],
-    zad_memory: [], zad_appointments: [], zad_agent_handoffs: [], zad_maintenance_items: [], zad_chat_turns: [], ...extra,
+    zad_memory: [], zad_appointments: [], zad_agent_handoffs: [], zad_maintenance_items: [], zad_chat_turns: [],
+    zad_decision_log: [], zad_users: [{ id: KARIM, currency: "EGP" }, { id: HALA, currency: "EGP" }], ...extra,
   };
   const from = (name: string) => {
     let rows = tables[name] ?? [], patch: Row | null = null;
@@ -348,4 +349,171 @@ Deno.test("a leaking pipe is kept as one matter and closed by «الفني جه�
   assert(String(d.tables.zad_memory[0].note).startsWith("السباكة بتسرّب"));
   await say(d, KARIM, "أيوه", { morning: repairQuestion(THINGS.find((t) => t.key === "plumbing")!) });
   assert(String(d.tables.zad_memory[0].note).startsWith("السباكة اتصلحت"));
+});
+
+// ── repair memory ──
+const DAY = 86_400_000;
+
+Deno.test("fixed with a guarantee and 600 paid, broken again after 40 days: sentence a and row says lost", async () => {
+  const d = db();
+  const openedAt = Date.parse("2026-11-10T10:00:00Z");
+  const closedAt = Date.parse("2026-11-12T10:00:00Z");
+  const againAt = closedAt + 40 * DAY;
+
+  await say(d, KARIM, "الغسالة عطلت", { at: openedAt });
+  await say(d, KARIM, "الغسالة اتصلحت ودفعت ٦٠٠، ضمان ٣ شهور", { at: closedAt });
+
+  assertEquals(d.tables.zad_decision_log.length, 1);
+  const [row] = d.tables.zad_decision_log;
+  assertEquals(
+    {
+      user_id: row.user_id, label: row.label, decided_at: row.decided_at,
+      one_time_cost: row.one_time_cost, kind: row.kind, reviews: row.reviews, result: row.result,
+    },
+    {
+      user_id: KARIM, label: "تصليح الغسالة", decided_at: new Date(openedAt).toISOString(),
+      one_time_cost: 600, kind: null, reviews: 2, result: null,
+    },
+  );
+
+  const again = await say(d, KARIM, "الغسالة عطلت", { at: againAt });
+  assert(
+    again!.sent.includes("اتصلحت يوم 12 نوفمبر ولسه في الضمان لحد 12 فبراير 2027: كلّم اللي صلّحها قبل ما تدفع."),
+    again!.sent,
+  );
+  assertEquals(row.result, "lost");
+  assertEquals(row.result_at, new Date(againAt).toISOString());
+
+  // Masculine follows the thing («اتصلح», «صلّحه») and Gulf wording swaps Egyptian words.
+  const g = db({ zad_users: [{ id: KARIM, currency: "SAR" }] });
+  await say(g, KARIM, "المكيف تعطل", { at: openedAt, dialect: "SA" });
+  await say(g, KARIM, "المكيف تصلح ودفعت ٦٠٠، ضمان ٣ شهور", { at: closedAt, dialect: "SA" });
+  const againAc = await say(g, KARIM, "المكيف تعطل", { at: againAt, dialect: "SA" });
+  assert(
+    againAc!.sent.includes("تصلح يوم 12 نوفمبر وللحين في الضمان إلى 12 فبراير 2027: كلّم اللي صلّحه قبل ما تدفع."),
+    againAc!.sent,
+  );
+});
+
+Deno.test("fixed without a guarantee, broken again after 60 days: sentence b with money; sister hears b without money", async () => {
+  const closedAt = Date.parse("2026-11-12T10:00:00Z");
+  const againAt = closedAt + 60 * DAY;
+
+  // Owner hears sentence b with money and row becomes lost.
+  const d1 = db();
+  await say(d1, KARIM, "الغسالة عطلت", { at: closedAt - 2 * DAY });
+  await say(d1, KARIM, "الغسالة اتصلحت ودفعت ٦٠٠", { at: closedAt });
+  const karimAgain = await say(d1, KARIM, "الغسالة عطلت", { at: againAt });
+  assert(
+    karimAgain!.sent.includes("دي تاني مرة في شهرين، وآخر تصليح كان بـ600 جنيه: اسأل عن تمن الجديد قبل ما تدفع تصليح تاني."),
+    karimAgain!.sent,
+  );
+  assertEquals(d1.tables.zad_decision_log[0].result, "lost");
+
+  // Sister hears sentence b without money; Karim's row is not read or changed.
+  const d2 = db();
+  await say(d2, KARIM, "الغسالة عطلت", { at: closedAt - 2 * DAY });
+  await say(d2, KARIM, "الغسالة اتصلحت ودفعت ٦٠٠", { at: closedAt });
+  const halaAgain = await say(d2, HALA, "الغسالة عطلت", { at: againAt });
+  assert(
+    halaAgain!.sent.includes("دي تاني مرة في شهرين: اسأل عن تمن الجديد قبل ما تدفع تصليح تاني."),
+    halaAgain!.sent,
+  );
+  assert(!/600|٦٠٠|جنيه/.test(halaAgain!.sent), halaAgain!.sent);
+  assertEquals(d2.tables.zad_decision_log[0].result, null);
+
+  // Gulf customer hears Gulf words and SAR currency; masculine uses «ده تاني عطل» -> «هذا ثاني عطل».
+  const g = db({ zad_users: [{ id: KARIM, currency: "SAR" }, { id: HALA, currency: "SAR" }] });
+  await say(g, KARIM, "المكيف تعطل", { at: closedAt - 2 * DAY, dialect: "SA" });
+  await say(g, KARIM, "المكيف تصلح ودفعت ٦٠٠", { at: closedAt, dialect: "SA" });
+  const gulfAc = await say(g, KARIM, "المكيف تعطل", { at: againAt, dialect: "SA" });
+  assert(
+    gulfAc!.sent.includes("هذا ثاني عطل في شهرين، وآخر تصليح كان بـ600 ريال: اسأل عن سعر الجديد قبل ما تدفع تصليح ثاني."),
+    gulfAc!.sent,
+  );
+});
+
+Deno.test("broken again after 300 days: no extra sentence and row stays null; light cut twice: no row, no sentence", async () => {
+  const closedAt = Date.parse("2026-11-12T10:00:00Z");
+  const d = db();
+  await say(d, KARIM, "الغسالة عطلت", { at: closedAt - 2 * DAY });
+  await say(d, KARIM, "الغسالة اتصلحت ودفعت ٦٠٠", { at: closedAt });
+  const late = await say(d, KARIM, "الغسالة عطلت", { at: closedAt + 300 * DAY });
+  assert(!/تاني مرة|الضمان|600|اسأل عن/.test(late!.sent), late!.sent);
+  assertEquals(d.tables.zad_decision_log[0].result, null);
+
+  const svc = db();
+  await say(svc, KARIM, "النور قطع", { at: closedAt - DAY });
+  await say(svc, KARIM, "النور رجع", { at: closedAt });
+  assertEquals(svc.tables.zad_decision_log.length, 0);
+  const cutAgain = await say(svc, KARIM, "النور قطع", { at: closedAt + 20 * DAY });
+  assert(!/تاني مرة|تاني عطل|الضمان|اسأل عن/.test(cutAgain!.sent), cutAgain!.sent);
+  assertEquals(svc.tables.zad_decision_log.length, 0);
+});
+
+Deno.test("private repair is not mentioned to a relative; «اتصلحت» said twice writes one row; table error changes nothing else", async () => {
+  const closedAt = Date.parse("2026-11-12T10:00:00Z");
+
+  // Private repair: Hala hears nothing about Karim's repair.
+  const priv = db();
+  await say(priv, KARIM, "الغسالة عطلت، ماتقولش لحد", { at: closedAt - DAY });
+  await say(priv, KARIM, "الغسالة اتصلحت ودفعت ٦٠٠، ضمان ٣ شهور، ماتقولش لحد", { at: closedAt });
+  const hala = await say(priv, HALA, "الغسالة عطلت", { at: closedAt + 40 * DAY });
+  assert(!/الضمان|تاني مرة|600|اتصلحت/.test(hala!.sent), hala!.sent);
+  assertEquals(priv.tables.zad_decision_log[0].result, null);
+
+  // «اتصلحت» said twice writes one row.
+  const twice = db();
+  await say(twice, KARIM, "الغسالة عطلت", { at: closedAt - DAY });
+  await say(twice, KARIM, "الغسالة اتصلحت ودفعت ٦٠٠", { at: closedAt });
+  await say(twice, KARIM, "الغسالة اتصلحت ودفعت ٦٠٠", { at: closedAt + 60_000 });
+  assertEquals(twice.tables.zad_decision_log.length, 1);
+
+  // zad_decision_log refusing reads and writes never stops opening or closing the matter.
+  const broken = db();
+  const realFrom = broken.sb.from;
+  broken.sb.from = (name: string) => {
+    if (name !== "zad_decision_log") return realFrom(name);
+    const fail: Record<string, unknown> = {};
+    for (const k of ["select", "order", "limit", "eq", "neq", "is", "not", "in", "gt", "gte", "like", "or", "update", "insert"]) {
+      fail[k] = () => fail;
+    }
+    fail.then = (ok: (v: unknown) => unknown) => ok({ data: null, error: { message: "permission denied" } });
+    return fail;
+  };
+  await say(broken, KARIM, "الغسالة عطلت", { at: closedAt - DAY });
+  const closed = await say(broken, KARIM, "الغسالة اتصلحت ودفعت ٦٠٠", { at: closedAt });
+  assert(closed!.sent.includes("قفلت موضوع الغسالة: اتصلحت"), closed!.sent);
+  assert(String(broken.tables.zad_memory[0].note).startsWith("الغسالة اتصلحت يوم"));
+  const reopened = await say(broken, KARIM, "الغسالة عطلت", { at: closedAt + 60 * DAY });
+  assert(reopened!.sent.includes("سجّلت إن الغسالة عطلانة"), reopened!.sent);
+  assert(reopened!.sent.includes("دي تاني مرة في شهرين: اسأل عن تمن الجديد قبل ما تدفع تصليح تاني."), reopened!.sent);
+  assert(String(broken.tables.zad_memory[0].note).startsWith("الغسالة عطلانة من"));
+});
+
+Deno.test("10 everyday sentences that must write nothing to zad_decision_log", async () => {
+  const sentences = [
+    "الغسالة اتصلحت من زمان",
+    "غسالة ماما اتصلحت",
+    "لو الغسالة اتصلحت هقولك",
+    "الغسالة اتصلحت الشهر اللي فات",
+    "الغسالة اتصلحت قبل كده",
+    "الغسالة ماتصلحتش لسه",
+    "الغسالة اتصلحت؟",
+    "غسالة الجيران اتصلحت امبارح",
+    "الفني هيصلح الغسالة بكرة",
+    "يارب الغسالة تتصلح النهارده",
+  ];
+  for (const m of sentences) {
+    const d = db();
+    await say(d, KARIM, "الغسالة عطلت");
+    await say(d, KARIM, m);
+    assertEquals(d.tables.zad_decision_log.length, 0, m);
+    assert(String(d.tables.zad_memory[0].note).includes("عطلانة"), m);
+  }
+});
+
+Deno.test("broken for months is still broken, and fixed months ago is old news", () => {
+  for (const m of ["الغسالة عطلانة من شهور", "التكييف عطلان من سنتين", "الغسالة عطلت من 3 شهور"]) assertEquals(matterSaid(m).length, 1, m);
+  for (const m of ["الغسالة اتصلحت من شهور", "الغسالة اتصلحت من سنة"]) assertEquals(matterSaid(m), [], m);
 });

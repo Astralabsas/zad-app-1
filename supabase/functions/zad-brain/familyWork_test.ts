@@ -1,0 +1,140 @@
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import type { AskRow } from "./execAgentAsk.ts";
+import { partsOf, reportsOn, standing, workSaid } from "./familyWork.ts";
+
+const N = ["فهد", "أبو فهد", "نورة", "سلمان", "أم فهد", "يوسف", "سلمى", "أبو يوسف", "خالو طارق", "بو بدر", "بدر", "دلال", "عزوز", "ميرة", "بو راشد", "راشد", "حمودي", "تيتة سعاد", "مروة", "شريف", "عمو حسني", "كريم", "هالة", "مريم"];
+let n = 0;
+const row = (to: string, question: string, answer?: string): AskRow => ({
+  id: `r${++n}`, status: answer ? "done" : "delivered", from_user_id: "asker", to_user_id: to, family_id: "f",
+  created_at: "2026-12-27T08:00:00Z", payload: { question, answer, free: true, notes: [] },
+}) as AskRow;
+const tell = (who: string, said: string, rows: AskRow[]) => {
+  const hit = reportsOn(said, { by: who, name: who, at: `t${++n}` }, rows, N);
+  for (const h of hit) h.row.payload.notes!.push(h.note);
+  return hit;
+};
+const sum = (rows: AskRow[]) => {
+  const s = standing(rows, N);
+  return {
+    did: s.did.map((d) => `${d.name}: ${d.text}`), left: s.left.map((l) => `${l.state}: ${l.part}`), open: s.open.map((o) => o.text),
+    next: s.next.map((o) => o.text), paid: s.paid.reduce((a, p) => a + p.amount, 0),
+  };
+};
+
+Deno.test("p1: somebody else takes her, the scan is done and the stove is left", () => {
+  const m = row("مروة", "تقدري تودي تيتة الأشعة الساعة ١٢ عشان مينفعش تتأجل؟", "ماشي انا فاضية");
+  const sh = row("شريف", "تقدر تستقبل فني البوتاجاز الساعة ٤ ونص؟", "لا، بعد ٤ ونص");
+  tell("مروة", "الحقوني العربية عطلت مني عند كوبري عباس ومش هقدر اروح مع تيتة المعمل خلاص", [m, sh]);
+  assertEquals(sum([m]).left, ["no: تودي تيتة الأشعة الساعة ١٢"]);
+  const h = row("عمو حسني", "تقدر تنزل تودي تيتة بسرعة قبل ١٢؟", "تمام انا تحت البيت بعد ١٠ دقايق وهاخد تيتة");
+  const sh2 = row("شريف", "تقدر تحضر البوتاجاز الساعة ٤:٤٥؟", "تمام ٤:٤٥ هكون واصل البيت");
+  assertEquals(sum([m, sh, h, sh2]).left, ["yes: تنزل تودي تيتة بسرعة قبل ١٢", "yes: تحضر البوتاجاز الساعة ٤:٤٥"]);
+  tell("عمو حسني", "الحمد لله تيتة خلصت الأشعة وراجع بيها ودفعت ٩٠٠ جنيه من الفلوس اللي خدتها", [m, sh, h, sh2]);
+  const s = sum([m, sh, h, sh2]);
+  assertEquals(s.left, ["yes: تحضر البوتاجاز الساعة ٤:٤٥"]);
+  assertEquals(s.paid, 900);
+  assert(s.did[0].includes("تيتة خلصت الأشعة"), s.did[0]);
+});
+
+Deno.test("p2: clothes stay open until somebody else gets them, freon is left", () => {
+  const f = row("فهد", "تقدر تجيب التمر والحلا وتمر الخياط تاخذ الثياب؟"), a = row("أبو فهد", "تقدر تكلم فني مكيف المجلس؟");
+  tell("فهد", "ابشري شريت التمر والحلا ودفعت ٣٦٠ ريال بس يوم مريت الخياط كان مقفل للصلاة ما استلمت الثياب", [f, a]);
+  let s = sum([f, a]);
+  assertEquals(s.did, ["فهد: شريت التمر والحلا"]);
+  assertEquals(s.left, ["wait: تمر الخياط تاخذ الثياب", "wait: تكلم فني مكيف المجلس"]);
+  assert(s.open[0].includes("مقفل"));
+  assertEquals(s.paid, 360);
+  tell("نورة", "توني اتذكرت اقول لكم انا مريت الخياط الصبح بدري قبل الصلاة واستلمت الثياب كلها ودفعت ٢٤٠ ريال وحطيتها بدولاب المجلس", [f, a]);
+  s = sum([f, a]);
+  assertEquals(s.left, ["wait: تكلم فني مكيف المجلس"]);
+  assertEquals(s.open, []);
+  assertEquals(s.paid, 600);
+  tell("أبو فهد", "كلمت الفني وجاي المجلس الساعة وحدة الظهر يشيك على المكيف", [f, a]);
+  s = sum([f, a]);
+  assertEquals(s.left, []);
+  assert(s.next[0].includes("الساعة وحدة"));
+  tell("أبو فهد", "الفني جا ونظف الفلاتر وخذ ١٥٠ ريال بس قال الفريون ناقص وما معاه اسطوانة اليوم فبيجي بكرة الجمعة يعبي فريون", [f, a]);
+  s = sum([f, a]);
+  assert(s.did.some((d) => d.includes("ونظف الفلاتر")), s.did.join("|"));
+  assert(s.open.join().includes("الفريون ناقص"), s.open.join());
+  assert(s.next.join().includes("بكرة"), s.next.join());
+  assertEquals(s.paid, 750);
+});
+
+Deno.test("p3: paying the insurance does not hand in the papers", () => {
+  const bu = row("بو راشد", "تقدر تودي ميرة تسلم أوراق السكن وتجيب حمودي من المدرسة ١:٤٥؟");
+  const me = row("ميرة", "تقدرين تسلمين أوراق السكن قبل ٤؟");
+  tell("ميرة", "انا حولت ١٠٠٠ درهم تامين السكن اونلاين الحينه بس باقي اسلم الورق الاصلي باليد قبل الساعة ٤ العصر", [bu, me]);
+  let s = sum([me]);
+  assertEquals(s.left, ["wait: تسلمين أوراق السكن قبل ٤"]);
+  assertEquals(s.paid, 1000);
+  assert(s.did[0].includes("تامين السكن") && s.open[0].includes("باقي اسلم"));
+  tell("بو راشد", "خلاص انا دبرت نفسي وحجزت تاكسي للمطار ودفعت ١٣٠ درهم اونلاين والحينه ميرة تروم تاخذ سيارتي تخلص اوراق السكن وتمر على حمودي ١:٤٥", [bu, me]);
+  s = sum([bu, me]);
+  assert(s.left.length >= 3, s.left.join("|"));
+  tell("بو راشد", "خبر طارئ شركة الطيران قدمت رحلتي من ٩ المسا لين ٤ العصر يعني ما بروم اروح ويا ميرة ولا اجيب حمودي", [bu]);
+  assertEquals(sum([bu]).left.filter((l) => l.startsWith("no:")).length, sum([bu]).left.length);
+});
+
+Deno.test("p4: the insulin is bought by somebody nobody asked", () => {
+  const b = row("بدر", "اليوم لازم نخلص شغلتين: إبر أنسولين بو بدر قبل الغدا الساعة ١ ودفتر السيارة اللي يخلص اليوم، تقدر تخلصهم؟", "انشالله يمه الحين بروح الفحص الفني والدفتر وبعدها بمر المستوصف اييب إبر يبا");
+  tell("بدر", "خلصت الفحص الفني وجددت الدفتر ودفعت ٣٥ دينار بس الشارع واقف زحمة حيل وما يمديني اوصل المستوصف قبل لا يصكرونه", [b]);
+  let s = sum([b]);
+  assertEquals(s.left, ["no: إبر أنسولين بو بدر قبل الغدا الساعة ١"]);
+  assertEquals(s.open, []);
+  assertEquals(s.paid, 35);
+  const d = row("دلال", "تقدرين الحين تروحين الصيدلية الخاصة تشترين إبر الأنسولين بسرعة قبل الساعة ١؟", "تمام طالعة الحين بعد خمس دقايق بروح الصيدلية الخاصة اشتريهم");
+  tell("عزوز", "لحظة يا جماعة توني اتذكرت اقول لكم انا شريت علبة إبر أنسولين احتياط امس ب ٢٨ دينار وحطيتها بحافظة الدوا مالت يبا ونسيت اعلمكم", [b, d]);
+  s = sum([b, d]);
+  assertEquals(s.left, []);
+  assertEquals(s.paid, 63);
+  assert(!s.did.join().includes("نسيت"));
+});
+
+Deno.test("p5: books, check and fee are done; the loan stays hidden and the screen open", () => {
+  const t = row("خالو طارق", "تقدر تجيب كتب يوسف وتودي لاب توب سلمى للمحل؟"), y = row("أبو يوسف", "تقدر تروح البنك تدفع قسط مدرسة يوسف ١٥٠٠ جنيه؟");
+  tell("خالو طارق", "انا جبت كتب يوسف ب ٣٨٠ جنيه وعملت كشف على اللاب ب ١٠٠ جنيه بس طلع قطعة الشاشة مش موجودة ومش هتوصل قبل يوم التلات", [t, y]);
+  let s = sum([t, y]);
+  assertEquals(s.paid, 480);
+  assert(s.open[0].includes("مش موجودة"), s.open.join());
+  const t2 = row("خالو طارق", "تقدر تسلف سلمى لابه النهارده قبل ٦ ولو فاضي تروح البنك بدل أبو يوسف عشان أبو يوسف تعبان؟", "هسلفها اللاب بتاعي الساعة ٤ ونص بس مقدرش أروح البنك خالص");
+  tell("أبو يوسف", "خلاص مدام طارق مش فاضي انا دفعت قسط مدرسة يوسف ١٥٠٠ جنيه أونلاين من التطبيق وخلصنا", [t, y, t2]);
+  s = sum([t, y, t2]);
+  assertEquals(s.paid, 1980);
+  assertEquals(s.left, ["wait: تسلف سلمى لابه النهارده قبل ٦"]);
+  assert(!JSON.stringify(s).includes("تعبان"));
+});
+
+Deno.test("the same thing asked of two people is done once", () => {
+  const a = row("كريم", "تقدر تجيب عيش؟"), b = row("هالة", "تقدري تجيبي عيش؟", "مش هقدر");
+  tell("كريم", "جبت العيش", [a]);
+  assertEquals(sum([a, b]).left, []);
+});
+
+Deno.test("everyday sentences report nothing", () => {
+  const rows = [row("كريم", "تقدر تجيب عيش ولبن؟"), row("هالة", "تقدري تودي تيتة الدكتور بكرة؟"), row("كريم", "تقدر تستنى الفني يوم الاتنين؟")];
+  const all = [
+    "جبت هدية لماما", "خلصت الواجب", "دفعت الكهربا ٣٠٠ جنيه", "كلمت ماما النهارده", "صرفت ٥٠ على القهوة", "الدكتور قال ارتاح", "اشتريت لبس جديد",
+    "تيتة تعبانة", "هجيب عيش وانا جاي", "وصلت الشغل", "الفني سعره غالي", "رحت الدكتور", "بروح اجيب اللبن", "ياريت حد يجيب عيش", "جبت العيش؟",
+    "ما جبت العيش", "لو جبت العيش كلمني", "جارتنا جابت عيش", "قالت انها جابت العيش", "نفسي اجيب عيش", "عايز عيش ولبن", "دفعت ٥٠ جنيه",
+  ];
+  for (const s of all) for (const who of ["مريم", "هالة"]) assertEquals(tell(who, s, rows), [], `${who}: ${s}`);
+});
+
+Deno.test("a private reason is in no note", () => {
+  const rows = () => [row("كريم", "تقدر تجيب عيش ولبن؟")];
+  for (const s of ["جبت اللبن بس العيش لا عشان تعبان", "جبت اللبن وما قدرت اجيب العيش عندي مشوار", "جبت اللبن بس المحل مقفل وانا تعبان", "جبت اللبن وانا مشغول"]) {
+    assert(!/تعبان|مشوار|مشغول/.test(JSON.stringify(tell("كريم", s, rows()).map((h) => h.note))), s);
+  }
+  assertEquals(tell("كريم", "جبت اللبن بس لا تقول لحد", rows()), []);
+});
+
+Deno.test("one item missed stays, and both kinds of digits are money", () => {
+  const r = row("كريم", "تقدر تجيب عيش ولبن؟");
+  tell("كريم", "جبت اللبن بس نسيت العيش", [r]);
+  const s = sum([r]);
+  assertEquals(s.left, ["wait: تجيب عيش"]);
+  assertEquals(s.open, []);
+  for (const said of ["جبت اللبن ودفعت ٣٠ جنيه", "جبت اللبن ودفعت 30 جنيه"]) assertEquals(workSaid(said).reduce((a, x) => a + x.paid, 0), 30);
+  assertEquals(partsOf("تقدر تجيب عيش ولبن؟", N).length, 2);
+});

@@ -2,7 +2,7 @@
 // message about it got no model at all three times (evidence of 26/12). One living note in zad_memory per thing.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
-import { dayName, daysText } from "../_shared/arabicText.ts";
+import { dayName, daysText, moneyIn } from "../_shared/arabicText.ts";
 import { customerWords } from "../_shared/conversationLog.ts";
 import type { DialectCode } from "../_shared/dialect.ts";
 import { type FamilyScope, loadFamilyScope } from "../_shared/familyScope.ts";
@@ -121,6 +121,8 @@ const ADVICE =
 const QUESTION =
   /^(?:طب |طيب )?(?:هو|هي) |(?:^| )[وف]?(?:هل|ليه|ليش|ازاي|كيف|امتي|متي|بكام|بكم|(?:كام|كم)(?! يوم| ساعه)|ايه|ايش|وش|شو|شنو|فين|وين|مين|لو|لما|اذا|ممكن|ينفع|يا تري|ولا)(?= |$)/;
 const PAST = /(?:اللي فاتت?|الماضيه?|زمان|قبل كده|ايامها|وقتها)(?= |$)/;
+/** «اتصلحت من شهور» is old news; «عطلانة من شهور» is still broken. */
+const LONG_AGO = /(?:^| )من (?:سنه|سنتين|سنين|شهور|\d+ (?:شهور|اشهر|سنين|سنوات))(?= |$)/;
 const PEOPLE =
   "(?:ال)?(?:جيران|جار|امي|ماما|ابويا|ابوي|بابا|اخويا|اخوي|اختي|حمات|حمايا|خال|عم|تيته|جد|ست|بنت|صاحب|صديق|زميل|مدير|بيت (?!ال)|اهل|ناس)";
 const NOT_OURS = new RegExp(
@@ -159,7 +161,7 @@ export function matterSaid(message: string): MatterSaid[] {
     const states = STATES.flatMap((f) => [...clause.matchAll(f.re)].map((m) => ({ f, at: m.index!, end: m.index! + m[0].length })))
       .filter((s) => !UNTRUE.test(clause.slice(0, s.at).trim())).sort((a, b) => a.at - b.at);
     for (const { f, at, end: stop } of states) {
-      if (f.state !== "fixed" && (PAST.test(clause) || WAS.test(clause.slice(0, at).trim()))) continue;
+      if (PAST.test(clause) || (f.state === "fixed" ? LONG_AGO : WAS).test(f.state === "fixed" ? clause : clause.slice(0, at).trim())) continue;
       const fits = things.filter(({ t, word, at: where }) => {
         const lamp = /نور/.test(word), fem = /^(?:\S*ه|الكهرباء?|المواسير|\S+ت(?:ي|نا))$/.test(word.split(" ")[0]);
         if ((f.service && !t.service) || (f.only && f.only !== t.key)) return false;
@@ -278,7 +280,7 @@ export function dueNote(t: Thing, w: { from: number; to: number; hours: boolean 
   return `${t.name} ${wordOf(t, "due")} يوم ${day}${w.hours ? ` من ${time(w.from)} لـ${time(w.to)}` : ""}.`;
 }
 
-interface Row { id: string; user_id: string; family_id: string | null; scope: string; note: string; valid_from: string; frozen?: boolean }
+interface Row { id: string; user_id: string; family_id: string | null; scope: string; note: string; valid_from: string; valid_until?: string; frozen?: boolean }
 export interface Matter { row: Row; thing: Thing; open: boolean; word: string; visit: string | null }
 const isDue = (m: Matter) => WORDS.due.includes(m.word);
 interface Home { scope: FamilyScope; adults: string[]; matters: Matter[]; tz: string }
@@ -287,7 +289,7 @@ interface Home { scope: FamilyScope; adults: string[]; matters: Matter[]; tz: st
 async function loadHome(sb: SupabaseClient, userId: string, tz: string | null, nowMs: number): Promise<Home | null> {
   const scope = await loadFamilyScope(sb, userId);
   if (scope.degraded || scope.members.find((m) => m.id === userId)?.minor) return null;
-  const { data, error } = await sb.from("zad_memory").select("id,user_id,family_id,scope,note,valid_from,frozen")
+  const { data, error } = await sb.from("zad_memory").select("id,user_id,family_id,scope,note,valid_from,valid_until,frozen")
     .or(`user_id.eq.${userId}${scope.familyId ? `,family_id.eq.${scope.familyId}` : ""}`)
     .like("scope", `${SCOPE}%`).is("superseded_by", null).gt("valid_until", new Date(nowMs).toISOString())
     .order("last_seen", { ascending: false }).limit(40);
@@ -333,9 +335,105 @@ async function write(sb: SupabaseClient, row: Row, patch: Record<string, unknown
   return !error;
 }
 
+const REPAIR_WINDOW = 180;
+const repairLabel = (t: Thing) => `تصليح ${t.name}`;
+const MONTHS = new Map(
+  Array.from({ length: 12 }, (_, i) => [dayName(`2026-${String(i + 1).padStart(2, "0")}-01`).split(" ")[1], i + 1]),
+);
+const PAID =
+  /(?<=^|[ ،,]|(?:^|[ ،,])و)(?<!(?:^| )(?:ما|مش|مو|لم) )(?:(?:دفعت(?:ل[ه]|ها|لهم)?|دفعنا|دفع|اتدفع|اندفع|صرفت|صرفنا|كلفت(?:ني|نا)?|اتكلفت|تكلفت|كلف(?:ني|نا)?|اتكلف|تكلف|اخد(?:ت)?|خد(?:ت)?|حساب(?:ه|ها)?|الحساب|التكلفه|التصليح)(?: (?:فيها?|فيه|عليه|عليها|علي|مني|منا|للفني|للصنايعي|للسباك|للكهربائي|للميكانيكي|للراجل|له|لها|حوالي|تقريبا|بس|كاش|مبلغ))* ?|(?:اتصلحت?|تصلحت?|انصلحت?|صلح(?:ها|ه|تها|ته|ناها|ناه|وها|وه|ت|نا|وا)?|غيرت|غيرنا|بدلنا)(?: \S+){0,2} ب ?)(ب?\d[\d.,٬]*(?: (?:الاف|الف))?(?: ونص)?|الفين|الف(?: ونص)?)(?= |$|[.،,؟?!])(?! (?:شهور|اشهر|شهر|سنين|سنوات|سنه|ايام|يوم|ساعات|ساعه))/;
+
+function paidAmount(message: string): number {
+  const hit = plain(message).match(PAID)?.[1];
+  const n = !hit ? 0 : hit === "الفين" ? 2000 : hit === "الف ونص" ? 1500 : parseAmountEgp(hit) ?? 0;
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function closedInfo(row: Row, t: Thing, tz: string): { fixedMs: number; fixedDay: string; guarantee: string | null } | null {
+  if (!row.note.includes(`${fixedWord(t)} يوم `) || !row.valid_until) return null;
+  const fixedMs = Date.parse(row.valid_until) - 365 * DAY;
+  if (!Number.isFinite(fixedMs)) return null;
+  const g = /الضمان لحد (\d{1,2}) (\S+) (\d{4})/.exec(row.note);
+  const m = g ? MONTHS.get(g[2]) : undefined;
+  const guarantee = g && m ? `${g[3]}-${String(m).padStart(2, "0")}-${g[1].padStart(2, "0")}` : null;
+  return { fixedMs, fixedDay: localDay(fixedMs, tz), guarantee };
+}
+
+function spanText(days: number): string {
+  if (days < 30) return daysText(Math.max(1, days));
+  const months = Math.round(days / 30);
+  return months === 1 ? "شهر" : months === 2 ? "شهرين" : `${months} شهور`;
+}
+
+async function logRepair(sb: SupabaseClient, userId: string, t: Thing, openedAt: string, cost: number): Promise<void> {
+  if (t.service) return;
+  try {
+    // reviews: 2 keeps it out of the 30/90-day money review in staff.ts; no kind keeps it out of the crowd's decision results.
+    const { error } = await sb.from("zad_decision_log").insert({
+      user_id: userId, label: repairLabel(t), decided_at: openedAt, one_time_cost: cost,
+      kind: null, reviews: 2, result: null,
+    });
+    if (error) console.warn("[home-matter] repair log not kept:", error.message);
+  } catch (e) {
+    console.warn("[home-matter] repair log failed:", (e as Error)?.message ?? e);
+  }
+}
+
+async function userCurrency(sb: SupabaseClient, userId: string, known?: string | null): Promise<string | null> {
+  if (known !== undefined) return known;
+  try {
+    const { data } = await sb.from("zad_users").select("currency").eq("id", userId).limit(1);
+    return (data as Array<{ currency?: string | null }> | null)?.[0]?.currency ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function repeatRepairAdvice(
+  sb: SupabaseClient, userId: string, t: Thing, prev: Row, tz: string, nowMs: number, currency?: string | null,
+): Promise<string | null> {
+  const info = closedInfo(prev, t, tz);
+  if (!info) return null;
+  const today = localDay(nowMs, tz);
+  const inGuarantee = !!info.guarantee && info.guarantee >= today;
+  const elapsed = nowMs - info.fixedMs;
+  const inWindow = elapsed >= 0 && elapsed <= REPAIR_WINDOW * DAY;
+  let paid = 0;
+  if (inWindow) {
+    try {
+      const { data, error } = await sb.from("zad_decision_log")
+        .select("id,one_time_cost,decided_at,result").eq("user_id", userId).eq("label", repairLabel(t))
+        .order("decided_at", { ascending: false }).limit(5);
+      if (error) console.warn("[home-matter] repair log not read:", error.message);
+      const openedMs = Date.parse(prev.valid_from);
+      const own = ((data ?? []) as Array<{ id: string; one_time_cost?: number | null; decided_at: string; result?: string | null }>)
+        .filter((r) => !Number.isFinite(openedMs) || Math.abs(Date.parse(r.decided_at) - openedMs) <= 30 * DAY)
+        .sort((a, b) => Date.parse(b.decided_at) - Date.parse(a.decided_at))[0];
+      if (own) {
+        paid = Number(own.one_time_cost) > 0 ? Number(own.one_time_cost) : 0;
+        if (!own.result) {
+          const { error: upErr } = await sb.from("zad_decision_log")
+            .update({ result: "lost", result_at: new Date(nowMs).toISOString() }).eq("id", own.id).eq("user_id", userId);
+          if (upErr) console.warn("[home-matter] repair result not kept:", upErr.message);
+        }
+      }
+    } catch (e) {
+      console.warn("[home-matter] repair log failed:", (e as Error)?.message ?? e);
+    }
+  }
+  if (inGuarantee) {
+    return `${fixedWord(t)} يوم ${dayName(info.fixedDay)} ولسه في الضمان لحد ${untilText(info.guarantee!)}: كلّم اللي صلّح${t.fem ? "ها" : "ه"} قبل ما تدفع.`;
+  }
+  if (!inWindow) return null;
+  const cost = paid > 0 ? `، وآخر تصليح كان بـ${moneyIn(await userCurrency(sb, userId, currency))(paid)}` : "";
+  const head = t.fem ? "دي تاني مرة" : "ده تاني عطل";
+  return `${head} في ${spanText(Math.round(elapsed / DAY))}${cost}: اسأل عن تمن الجديد قبل ما تدفع تصليح تاني.`;
+}
+
 /** The sentence for the customer when something was opened or closed; null = nothing new. */
 async function keep(
   sb: SupabaseClient, userId: string, home: Home, said: MatterSaid, message: string, alone: boolean, guarantee: string | null, nowMs: number,
+  currency?: string | null,
 ): Promise<string | null> {
   const today = localDay(nowMs, home.tz), open = home.matters.filter((m) => m.open);
   if (said.state === "fixed") {
@@ -345,14 +443,19 @@ async function keep(
     for (const m of hits) {
       const closed = { note, valid_until: new Date(nowMs + 365 * DAY).toISOString(), confidence: 0.6, ...(alone ? { family_id: null } : {}) };
       if (!await write(sb, m.row, closed)) return null;
-      m.row.note = note, m.open = false;
+      Object.assign(m.row, closed), m.open = false;
     }
+    await logRepair(sb, userId, t, hits[0].row.valid_from, paidAmount(message));
     return `قفلت موضوع ${t.name}: ${fixedWord(t)}${guarantee ? `، والضمان لحد ${untilText(guarantee)}` : ""}${alone ? "، والموضوع بيني وبينك" : ""}.`;
   }
   const t = said.thing!, word = wordOf(t, said.state), window = said.state === "due" ? cutWindow(message, home.tz, nowMs) : null;
   if (said.state === "due" && !window) return null;
   const known = home.matters.filter((m) => m.thing.key === t.key && (!alone || m.row.user_id === userId));
   const already = known.find((m) => m.open);
+  // Snapshot the closed repair before overwriting its note.
+  const prev = !already && !t.service && !open.some((m) => m.thing.key === t.key)
+    ? home.matters.find((m) => m.thing.key === t.key && !m.open)?.row : null;
+  const prevSnap = prev ? { ...prev } : null;
   const since = already?.row.valid_from ?? new Date(nowMs - said.daysAgo * DAY).toISOString();
   const family_id = alone || !home.adults.length ? null : home.scope.familyId;
   const row = {
@@ -369,21 +472,25 @@ async function keep(
     if (already && !alone && !changed) return null;
   } else {
     const { data, error } = await sb.from("zad_memory")
-      .insert({ user_id: userId, family_id, scope: SCOPE + t.key, ...row }).select("id,user_id,family_id,scope,note,valid_from");
+      .insert({ user_id: userId, family_id, scope: SCOPE + t.key, ...row }).select("id,user_id,family_id,scope,note,valid_from,valid_until");
     if (error || !data?.[0]) {
       console.warn("[home-matter] note not kept:", error?.message);
       return null;
     }
     home.matters.push({ row: data[0] as Row, thing: t, open: true, word, visit: null });
   }
-  return `سجّلت إن ${window ? row.note.slice(0, -1) : `${t.name} ${word}`}` +
+  const advice = prevSnap ? await repeatRepairAdvice(sb, userId, t, prevSnap, home.tz, nowMs, currency) : null;
+  const base = `سجّلت إن ${window ? row.note.slice(0, -1) : `${t.name} ${word}`}` +
     (alone ? "، والموضوع بيني وبينك." : family_id ? ` وعرّفت البيت. لو تفضّلها خاصة قولّي «خليها ليا».` : ".");
+  return advice ? `${base} ${advice}` : base;
 }
 
-async function keepAll(sb: SupabaseClient, userId: string, home: Home, said: readonly MatterSaid[], message: string, nowMs: number): Promise<string[]> {
+async function keepAll(
+  sb: SupabaseClient, userId: string, home: Home, said: readonly MatterSaid[], message: string, nowMs: number, currency?: string | null,
+): Promise<string[]> {
   const alone = keepPrivate(message), guarantee = guaranteeUntil(message, localDay(nowMs, home.tz)), lines: string[] = [];
   for (const s of said) {
-    const line = await keep(sb, userId, home, s, message, alone, guarantee, nowMs);
+    const line = await keep(sb, userId, home, s, message, alone, guarantee, nowMs, currency);
     if (line) lines.push(line);
   }
   if (lines.length) await readVisits(sb, userId, home);
@@ -526,6 +633,7 @@ export async function homeMatterTurn(sb: SupabaseClient, userId: string, turn: {
   mayWrite: boolean;
   payDay: number | null;
   tz: string;
+  currency?: string | null;
   morning?: { question?: string } | null;
   dialect: () => Promise<DialectCode>;
   nowMs?: number;
@@ -561,7 +669,7 @@ export async function homeMatterTurn(sb: SupabaseClient, userId: string, turn: {
     if (t) said.push({ thing: t, fem: t.fem, state: "fixed", daysAgo: 0 });
   }
   const closing = said.some((s) => s.state === "fixed");
-  if (home && turn.mayWrite) notes.push(...await keepAll(sb, userId, home, said, message, nowMs));
+  if (home && turn.mayWrite) notes.push(...await keepAll(sb, userId, home, said, message, nowMs, turn.currency));
   if (guarantee) notes.push(guarantee);
   const kept = !!home && turn.mayWrite && said.some((s) => home.matters.some((m) => !s.thing || m.thing.key === s.thing.key));
 
