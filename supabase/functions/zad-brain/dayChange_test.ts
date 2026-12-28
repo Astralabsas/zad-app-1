@@ -1,5 +1,7 @@
 // Made-up names only.
-import { assertEquals } from "jsr:@std/assert@1";
+import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
+import { inDialect } from "../_shared/gulfWording.ts";
+import { type Appt, changedParts, changeText, type DayPart, NOBODY_MEDICAL_WORDS, runDayChange } from "./dayChange.ts";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { type DayHandoffPort, execFamilyDay } from "./familyDayTool.ts";
 import { freshContext } from "./validators.ts";
@@ -15,7 +17,7 @@ function fakeSb(tables: Record<string, Row[]>, log: string[] = [], broken: strin
       log.push(table);
       let rows = tables[table] ?? [], single = false;
       const b: Record<string, unknown> = {};
-      for (const m of ["select", "order", "limit", "or"]) b[m] = () => b;
+      for (const m of ["select", "order", "limit", "or", "is"]) b[m] = () => b;
       b.eq = (c: string, v: unknown) => (rows = rows.filter((r) => !(c in r) || r[c] === v), b);
       b.in = (c: string, v: unknown[]) => (rows = rows.filter((r) => !(c in r) || v.includes(r[c])), b);
       b.not = (c: string) => (rows = rows.filter((r) => r[c] != null), b);
@@ -57,5 +59,86 @@ Deno.test("an applied part carries what it was agreed on, and its words are as b
     assertEquals(String(sent[0].payload.message).includes("2026-12-20T"), false);
   } finally {
     before === undefined ? Deno.env.delete("ZAD_FAMILY_MESH") : Deno.env.set("ZAD_FAMILY_MESH", before);
+  }
+});
+
+const SAMI = "33333333-3333-4333-8333-333333333333";
+const NOW = Date.parse("2026-12-20T06:00:00Z");
+const task = { id: "a1", title: "دكتور الأسنان", start: "2026-12-20T13:00:00.000Z", end: "2026-12-20T14:00:00.000Z" };
+const part = (extra: Partial<DayPart> = {}): DayPart => ({
+  id: "p1", from_user_id: ME, to_user_id: NOURA, status: "accepted", done_at: null, payload: { day: "2026-12-20", tasks: [task] }, alias: "نورة", ...extra,
+});
+const appt = (starts_at = task.start, extra: Partial<Appt> = {}): Appt =>
+  ({ id: "a1", title: task.title, kind: "medical", starts_at, status: "upcoming", user_id: ME, for_person: "أمل", ...extra });
+const own = (user_id: string, starts_at: string): Appt => appt(starts_at, { id: `o-${user_id}`, title: "سر نورة", kind: "private", user_id, for_person: null });
+const LATER = "2026-12-20T15:00:00+00:00";
+const kinds = (p: DayPart[], a: Appt[]) => changedParts(p, a, NOW).map((c) => `${c.kind}:${c.busy}`);
+
+Deno.test("only a change that touches the one who agreed speaks", () => {
+  assertEquals(kinds([part()], [appt()]), []);
+  assertEquals(kinds([part()], [appt("2026-12-20T13:05:00Z")]), []);
+  assertEquals(kinds([part()], [appt(LATER)]), ["moved:false"]);
+  assertEquals(kinds([part()], [appt(LATER), own(NOURA, LATER)]), ["moved:true"]);
+  assertEquals(kinds([part()], [appt(), own(NOURA, "2026-12-20T13:30:00Z")]), ["clash:true"]);
+  assertEquals(kinds([part()], [appt(task.start, { status: "cancelled" })]), ["cancelled:false"]);
+  assertEquals(kinds([part()], []), ["cancelled:false"]);
+  assertEquals(kinds([part({ status: "done", done_at: "2026-12-20T05:00:00Z" })], [appt(LATER)]), []);
+  assertEquals(kinds([part({ status: "pending" })], [appt(LATER)]), []);
+  assertEquals(changedParts([part()], [appt(LATER)], Date.parse("2026-12-20T13:00:00Z")), []);
+  // The plan asked for another hour than the record still holds.
+  assertEquals(kinds([part({ payload: { tasks: [{ ...task, was: LATER }] } })], [appt(LATER)]), []);
+});
+
+async function run(appts: Appt[], o: { log?: string[]; broken?: string[]; parts?: DayPart[]; tables?: Record<string, Row[]> } = {}) {
+  const tables: Record<string, Row[]> = o.tables ?? {
+    zad_agent_handoffs: (o.parts ?? [part()]).map((p) => ({ ...p })) as unknown as Row[],
+    zad_appointments: appts as unknown as Row[],
+    family_members: [[ME, "سالم", "admin"], [NOURA, "نورة", "member"], [SAMI, "سامي", "member"]].map(([user_id, alias, role]) => ({ user_id, alias, role, family_id: "fam", is_home: true })),
+    zad_users: [{ id: ME, timezone: "Asia/Riyadh", country: "SA" }, { id: NOURA, share_rest_times: true }, { id: SAMI, share_rest_times: true }],
+  };
+  const pushed: Array<[string, string]> = [];
+  await runDayChange(fakeSb(tables, o.log, o.broken), [ME], {
+    push: (uid, _t, body) => (pushed.push([uid, body]), Promise.resolve("sent")),
+    word: (_u, text, names) => Promise.resolve(inDialect(text, "SA", names)),
+    nowMs: NOW,
+  });
+  return { pushed, tables };
+}
+
+Deno.test("the sender alone is told, once, and again when it moves again", async () => {
+  const appts = [appt(LATER)];
+  const first = await run(appts);
+  assertEquals(first.pushed.map((p) => p[0]), [ME]);
+  assertStringIncludes(first.pushed[0][1], "موعد «دكتور الأسنان» صار");
+  assertStringIncludes(first.pushed[0][1], "6:00 م");
+  assertStringIncludes(first.pushed[0][1], "4:00 م");
+  assertStringIncludes(String(first.tables.zad_chat_turns[0].text), first.pushed[0][1]);
+  assertEquals((await run(appts, { tables: first.tables })).pushed, []);
+  appts[0].starts_at = "2026-12-20T16:00:00+00:00";
+  assertStringIncludes((await run(appts, { tables: first.tables })).pushed[0][1], "7:00 م");
+});
+
+Deno.test("busy: another free adult is named, and nothing private is", async () => {
+  const [[, text]] = (await run([appt(LATER), own(NOURA, LATER)])).pushed;
+  assertStringIncludes(text, "سامي");
+  assertStringIncludes(text, inDialect("مشغول", "SA"));
+  assertEquals(text.includes("سر نورة"), false);
+  const [[, none]] = (await run([appt(LATER), own(NOURA, LATER), own(SAMI, LATER)])).pushed;
+  assertStringIncludes(none, inDialect(NOBODY_MEDICAL_WORDS.trim(), "SA"));
+  const [[, off]] = (await run([appt(task.start, { status: "cancelled" })])).pushed;
+  assertStringIncludes(off, "اتلغى");
+});
+
+Deno.test("Gulf words", () => {
+  const nobody = changeText({ part: part(), task, appt: appt(LATER), kind: "moved", busy: true }, null, "Asia/Riyadh");
+  assertEquals(inDialect(nobody, "SA", ["نورة"]) === nobody, false);
+});
+
+Deno.test("no parts is exactly one read, and a failed read sends nothing", async () => {
+  const log: string[] = [];
+  assertEquals((await run([], { log, parts: [] })).pushed, []);
+  assertEquals(log, ["zad_agent_handoffs"]);
+  for (const broken of ["zad_agent_handoffs", "zad_appointments", "zad_attention_sends"]) {
+    assertEquals((await run([appt(LATER)], { broken: [broken] })).pushed, [], broken);
   }
 });
