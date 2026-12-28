@@ -143,7 +143,7 @@ const Episode5Video = () => (
       />
     </Sequence>
     {SFX.map(([n, id, w, k, v], j) => (
-      <Sequence key={j} name={n} from={Math.max(0, F(abs(id, w, k)))}>
+      <Sequence key={j} name={n} from={Math.max(0, F(abs(id, w) + k))}>
         <Audio src={staticFile(`s/${n}.wav`)} volume={v * 0.75} />
       </Sequence>
     ))}
