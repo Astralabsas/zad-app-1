@@ -253,7 +253,9 @@ function forZad(said: string): boolean {
   const p = plain(text), fast = parseFastPath(text);
   // «هقدر بعد ١٥» reads like an item and its price; the first word says it is not.
   if (fast && fast.kind !== "relay" && (!/^log_/.test(fast.kind) || SPENT.test(p) || !STARTS.test(p.split(" ")[0]))) return true;
-  return ZAD_VERB.test(p) || LEADS_WITH_ORDER.test(p) || ASKS_ZAD.test(p) || LATER.test(p) || /[؟?]/.test(text) || (QUESTION_WORD.test(p) && !NOT_SURE.test(p));
+  // «ماتقولش لحد ليه» at the end asks Zad nothing.
+  const qText = p.replace(/(?:^|\s)[وف]?(?:ما ?|م|لا )ت(?:قول|عرف|علم|حك|بلغ|خبر)\S*(?: \S+){0,3} (?:ليه|ليش)\s*$/, "");
+  return ZAD_VERB.test(p) || LEADS_WITH_ORDER.test(p) || ASKS_ZAD.test(p) || LATER.test(p) || /[؟?]/.test(text) || (QUESTION_WORD.test(qText) && !NOT_SURE.test(p));
 }
 
 /** «قول لكريم إني مش هقدر» and «قوله لا»: the words for the asker. null = it is not said to one who asked. */
@@ -325,8 +327,8 @@ export function answersIt({ row, on, sure }: AnswerMatch, last: { text: string; 
 // ── What may be passed on ────────────────────────────────────────────────────────────────────────────────────────────
 
 export const PRIVATE = new RegExp(
-  "(?:^|\\s)[وف]?(?:(?:ما ?|م|لا )ت(?:قول|عرف|حك|بلغ|جيب|طر|خبر|فتن|ذكر)\\S*|(?:ما ?|م)حدش? (?:يعرف|يدري)|(?:حد|احد) (?:يعرف|يدري)|سر|سري|سرا|" +
-    "بين[ين]? وبين[كج]|بيني وبين[كج]|بينا|بيننا|(?:من غير|بدون) ما (?:يعرف|تعرف|تقول|حد|يدري|يدرون)|" +
+  "(?:^|\\s)[وف]?(?:(?:ما ?|م|لا )ت(?:قول|عرف|علم(?!ت)|حك|بلغ|جيب|طر|خبر|فتن|ذكر)\\S*|(?:ما ?|م)حدش? (?:يعرف|يدري)|(?:حد|احد) (?:يعرف|يدري)|سر|سري|سرا|" +
+    "بين[ين]? وبين[كج]|بيني وبين[كج]|بينا|بيننا|(?:من غير|بدون) ما (?:يعرف|تعرف|تقول|حد|احد|يدري|يدرون)|" +
     "(?:مش|مو|مب|ما|م) ?(?:عايز|عاوز|حابب|حاب|ابي|ابغي|ابغا|ابا|اريد|ودي)ه?(?: \\S+){0,4} [يت](?:عرف\\S*|در(?:ي|و|وا|ون)|علم\\S*|سمع\\S*))(?=\\s|$)",
 );
 const REFUSES = has(
@@ -588,13 +590,13 @@ export function readYesToTell(said: string, last: string, book: Book): { to: Per
 // ── «مش هقدر، طلع عندي امتحان» after a yes ───────────────────────────────────────────────────────────────────────────
 
 /** Worth reading what they answered: it says whether they can. */
-export const mayChangeAnswer = (said: string): boolean => /قدر|قادر|فاضي|مشغول|متفرغ|هينفع|م(?:ا)?ينفعش/.test(plain(said)) && verdictOf(said) !== null;
+export const mayChangeAnswer = (said: string): boolean => /قدر|قادر|روم|رايم|يمديني|فاضي|مشغول|متفرغ|هينفع|م(?:ا)?ينفعش/.test(plain(said)) && verdictOf(said) !== null;
 /** They answered, and now say the opposite. [answered] = the questions put to them that they answered. */
 export function changedAnswer(said: string, answered: readonly AskRow[], last: string): AnswerMatch | null {
   const now = verdictOf(said);
   if (!now) return null;
   const match = matchAnswer(said, answered.filter((r) => ![null, now].includes(verdictOf(r.payload.answer ?? ""))));
-  return match && (match.sure || match.on.length || (has("\\S*قدر|هينفع").test(plain(said)) && !/[؟?]/.test(last))) ? match : null;
+  return match && (match.sure || match.on.length || (has("\\S*قدر|\\S*روم|يمديني|هينفع").test(plain(said)) && !/[؟?]/.test(last))) ? match : null;
 }
 export const changedNews = (row: AskRow, answer: string) => ({
   title: `${row.payload.to_alias ?? "فرد من العيلة"}: الرد اتغيّر`,
