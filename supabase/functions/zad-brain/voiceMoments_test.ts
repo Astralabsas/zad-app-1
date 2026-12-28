@@ -1011,3 +1011,23 @@ Deno.test("a queue full of rain does not hold a reminder back", async () => {
   assertEquals(claimed[0], "dose");
   assertEquals(claimed.length, 21);
 });
+
+Deno.test("an outing is timed by when the phone came back, and one that does not count is still accepted", async () => {
+  const { readOuting } = await import("./voiceMoments.ts");
+  const now = new Date("2026-12-28T20:00:00Z");
+  const read = (left_at: unknown, returned_at?: unknown) => readOuting({ left_at, returned_at }, now);
+  // Sent a day late by a phone that was offline: two hours out, recorded and not announced.
+  const late = read("2026-12-27T10:00:00Z", "2026-12-27T12:00:00Z")!;
+  assertEquals([late.counts, late.fresh, late.returnedAt.toISOString()], [true, false, "2026-12-27T12:00:00.000Z"]);
+  // An older app sends no return time: the request is the return.
+  const old = read("2026-12-28T18:00:00Z")!;
+  assertEquals([old.counts, old.fresh, old.returnedAt.getTime()], [true, true, now.getTime()]);
+  // It used to be refused, and the phone resent it for ever ahead of every later outing.
+  assertEquals(read("2026-12-27T10:00:00Z")!.counts, false);
+  assertEquals(read("2026-12-28T19:45:00Z")!.counts, false);
+  assertEquals(read("2026-12-28T19:35:00Z")!.counts, true);
+  // A phone clock ahead of ours, a return before the leaving, an unreadable time.
+  assertEquals(read("2026-12-28T18:00:00Z", "2026-12-29T18:00:00Z")!.returnedAt.getTime(), now.getTime());
+  assertEquals(read("2026-12-28T18:00:00Z", "2026-12-28T10:00:00Z")!.counts, false);
+  assertEquals(read("yesterday"), null);
+});

@@ -58,11 +58,11 @@ void main() {
     expect(recordNight(second.state, home, '2026-09-03').homeChanged, isFalse);
   });
 
-  test('isOuting: 45 min to 18 h', () {
+  test('isOuting: 20 min to 18 h', () {
     final left = DateTime.utc(2026, 9, 1, 10);
     expect(isOuting(null, left), isFalse);
-    expect(isOuting(left, left.add(const Duration(minutes: 44))), isFalse);
-    expect(isOuting(left, left.add(const Duration(minutes: 45))), isTrue);
+    expect(isOuting(left, left.add(const Duration(minutes: 19))), isFalse);
+    expect(isOuting(left, left.add(const Duration(minutes: 20))), isTrue);
     expect(isOuting(left, left.add(const Duration(hours: 18))), isTrue);
     expect(isOuting(left, left.add(const Duration(hours: 19))), isFalse);
   });

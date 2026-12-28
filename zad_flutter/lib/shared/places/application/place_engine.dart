@@ -105,7 +105,7 @@ abstract interface class PlaceServer {
   });
 
   /// `place_event` back_home. Throws when it cannot be reached.
-  Future<void> backHome(DateTime leftAt);
+  Future<void> backHome(DateTime leftAt, DateTime returnedAt);
 
   /// `zad_users.last_*`, so the chat's "what is near me" has a point. Coarse.
   Future<void> saveLastLocation(GeoPoint coarse);
@@ -403,7 +403,7 @@ class PlaceEngine {
           final leftAt = state.leftAt;
           if (leftAt != null && isOuting(leftAt, e.at)) {
             try {
-              await _server.backHome(leftAt);
+              await _server.backHome(leftAt, e.at);
             } on Object catch (err) {
               // Kept, with leftAt, for the next run; later events wait too,
               // or a second outing could be read against the wrong leaving.

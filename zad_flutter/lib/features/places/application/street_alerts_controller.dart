@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
+import 'package:zad/shared/bank/data/device_send_key.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/application/child_zones.dart';
@@ -243,7 +244,8 @@ final streetAlertsControllerProvider =
 /// geofence plugin or a signed-in account.
 final Provider<void> placesRunnerProvider = Provider<void>((ref) {
   final engine = ref.watch(placeEngineProvider);
-  if (engine == null || ref.watch(sessionControllerProvider) == null) return;
+  final userId = ref.watch(sessionControllerProvider);
+  if (engine == null || userId == null) return;
   final source = ref.read(locationSourceProvider);
   final now = ref.read(nowProvider);
 
@@ -265,10 +267,14 @@ final Provider<void> placesRunnerProvider = Provider<void>((ref) {
   // boot: so the app hands them over again on start and on every return to
   // the front (owner, 2026-11-20: location «sometimes disconnects»).
   run(() => reregisterFences(engine));
+  Future<void> ensureKey() =>
+      ensurePlacesKey(engine, ref.read(deviceSendKeyProvider), userId);
+  run(ensureKey);
   final life = AppLifecycleListener(
     onResume: () => run(() async {
       await reregisterFences(engine);
       await engine.handlePending();
+      await ensureKey();
     }),
   );
   ref.onDispose(life.dispose);
@@ -286,6 +292,18 @@ final Provider<void> placesRunnerProvider = Provider<void>((ref) {
     if (fix != null) await engine.refresh(fix.at);
   });
 });
+
+/// The key the closed app sends outings with, while street alerts are on. An
+/// hour after the app is closed its session has expired and nothing else can
+/// send. It used to be made for bank reading alone, so a phone without it sent
+/// nothing until the app was next opened.
+Future<void> ensurePlacesKey(
+  PlaceEngine engine,
+  DeviceSendKey key,
+  String userId,
+) async {
+  if ((await engine.state()).enabled) await key.ensureRegistered(userId);
+}
 
 /// [PlaceEngine.reregister], with Android's refusal (no "all the time"
 /// permission) said in the log instead of thrown: the status card on home

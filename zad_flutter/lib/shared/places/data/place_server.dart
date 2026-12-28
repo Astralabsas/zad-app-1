@@ -40,8 +40,8 @@ class SupabasePlaceServer implements PlaceServer {
   }
 
   @override
-  Future<void> backHome(DateTime leftAt) =>
-      invokeEdge(_client, 'zad-brain', body: backHomeBody(leftAt));
+  Future<void> backHome(DateTime leftAt, DateTime returnedAt) =>
+      invokeEdge(_client, 'zad-brain', body: backHomeBody(leftAt, returnedAt));
 
   @override
   Future<void> commuteSummary(CommutePattern? pattern) =>
@@ -108,7 +108,7 @@ class UnauthorizedPlaceServer implements PlaceServer {
   }) => Future<PushAlert?>.error(const PlaceServerUnauthorized());
 
   @override
-  Future<void> backHome(DateTime leftAt) =>
+  Future<void> backHome(DateTime leftAt, DateTime returnedAt) =>
       Future<void>.error(const PlaceServerUnauthorized());
 
   @override
@@ -170,7 +170,8 @@ class DeviceKeyPlaceServer implements PlaceServer {
   );
 
   @override
-  Future<void> backHome(DateTime leftAt) => _send(backHomeBody(leftAt));
+  Future<void> backHome(DateTime leftAt, DateTime returnedAt) =>
+      _send(backHomeBody(leftAt, returnedAt));
 
   @override
   Future<void> commuteSummary(CommutePattern? pattern) =>
@@ -212,12 +213,15 @@ Map<String, dynamic> storeArrivalBody({
   'store_lon': ?at?.lon,
 };
 
-/// The `place_event` back-home body.
-Map<String, dynamic> backHomeBody(DateTime leftAt) => <String, dynamic>{
-  'action': 'place_event',
-  'event': 'back_home',
-  'left_at': leftAt.toUtc().toIso8601String(),
-};
+/// The `place_event` back-home body. The return is when it happened, not when
+/// it is sent: a phone that was offline sends it hours later.
+Map<String, dynamic> backHomeBody(DateTime leftAt, DateTime returnedAt) =>
+    <String, dynamic>{
+      'action': 'place_event',
+      'event': 'back_home',
+      'left_at': leftAt.toUtc().toIso8601String(),
+      'returned_at': returnedAt.toUtc().toIso8601String(),
+    };
 
 /// The `place_event` body when the phone has no Wi-Fi left (who is home).
 Map<String, dynamic> wifiGoneBody() => <String, dynamic>{

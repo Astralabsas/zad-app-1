@@ -2468,9 +2468,35 @@ export async function tasbihaFacts(sb: SupabaseClient, userId: string, localDate
 
 
 /** أقل غياب يتحسب "خروجة": أقل من كده غالبًا نزل تحت البيت أو الـgeofence اتهزّ. */
-export const MIN_OUTING_MS = 45 * 60 * 1000;
+export const MIN_OUTING_MS = 20 * 60 * 1000;
 /** أطول غياب منطقي — أكتر من كده غالبًا حدث رجوع اتفقد (سفر/موبايل مقفول)، مش خروجة واحدة. */
 export const MAX_OUTING_MS = 18 * 60 * 60 * 1000;
+/** رجوع أقدم من كده بيتسجّل من غير ما يتقال: «رجعت وصرفت كذا» بعدها بيوم مالهاش معنى. */
+const FRESH_RETURN_MS = 2 * 60 * 60 * 1000;
+
+/**
+ * صافية: وقت الخروج والرجوع من طلب الموبايل. null = وقت مش مقروء.
+ * `counts` = false يعني مش خروجة (قصيرة أو أطول من المنطقي)، والرد عليها لازم يبقى 200: الموبايل بيعيد أي رفض
+ * وبيوقّف كل الأحداث اللي وراه، فرفض واحد كان بيوقف التعلم من النزول خالص.
+ * النسخ القديمة مابتبعتش `returned_at`، فالرجوع عندها هو وقت وصول الطلب.
+ */
+export function readOuting(
+  body: Record<string, unknown>,
+  now: Date,
+): { leftAt: Date; returnedAt: Date; counts: boolean; fresh: boolean } | null {
+  const leftAt = new Date(String(body.left_at ?? ""));
+  if (Number.isNaN(leftAt.getTime())) return null;
+  const sent = new Date(String(body.returned_at ?? ""));
+  // ساعة الموبايل ممكن تكون سابقة: الرجوع عمره ما يبقى بعد دلوقتي.
+  const returnedAt = Number.isNaN(sent.getTime()) || sent > now ? now : sent;
+  const away = returnedAt.getTime() - leftAt.getTime();
+  return {
+    leftAt,
+    returnedAt,
+    counts: away >= MIN_OUTING_MS && away <= MAX_OUTING_MS,
+    fresh: now.getTime() - returnedAt.getTime() <= FRESH_RETURN_MS,
+  };
+}
 
 /**
  * صافية: من معاملات المصروف ووصولات المحلات في نافذة الخروجة → ملخص "روحت فين وصرفت إيه".

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/features/places/application/street_alerts_controller.dart';
+import 'package:zad/shared/bank/data/device_send_key.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
@@ -25,8 +26,24 @@ class _Engine implements PlaceEngine {
   @override
   Future<void> setHome(GeoPoint at) async => homes.add(at);
 
+  PlaceState saved = const PlaceState();
+
   @override
-  Future<PlaceState> state() async => const PlaceState();
+  Future<PlaceState> state() async => saved;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+class _Key implements DeviceSendKey {
+  final List<String> registered = <String>[];
+
+  @override
+  Future<bool> ensureRegistered(String userId) async {
+    registered.add(userId);
+    return true;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -96,6 +113,15 @@ void main() {
       ],
     );
     addTearDown(c.dispose);
+  });
+
+  test('the closed app gets its key only while street alerts are on', () async {
+    final key = _Key();
+    await ensurePlacesKey(engine, key, 'u1');
+    expect(key.registered, isEmpty);
+    engine.saved = const PlaceState(enabled: true);
+    await ensurePlacesKey(engine, key, 'u1');
+    expect(key.registered, <String>['u1']);
   });
 
   test('a recent last fix stands in when no new fix comes', () async {
