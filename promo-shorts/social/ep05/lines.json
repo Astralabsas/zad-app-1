@@ -1,0 +1,11 @@
+[
+  {"id": "01-felfool", "voice": "Fenrir", "takes": 2, "text": "شوفيه! ماكل عليّ خمسمية ريال... ويضحك!", "style": "A small funny cartoon character, hot-headed and offended, whispering-shouting to a friend while hiding behind a bush. Natural Saudi dialect. Fast, outraged, comic, voice cracks a little on the last word."},
+  {"id": "02-toota", "voice": "Leda", "text": "طيب... ليه ما تقول له؟", "style": "A young playful cartoon girl, curious and innocent, natural Saudi dialect. Light and quick."},
+  {"id": "03-felfool", "voice": "Fenrir", "text": "أستحي... خله يحس على دمه.", "style": "A small funny cartoon character, hot-headed, suddenly shy on the first word, then sulking. Natural Saudi dialect, comic."},
+  {"id": "04-maamoul", "voice": "Algenib", "text": "فلفول! بغيت أسألك... عن الخمسمية.", "style": "A big, warm, slow, kind-hearted cartoon baker, a little embarrassed. Natural Saudi dialect."},
+  {"id": "05-felfool", "voice": "Fenrir", "text": "أخيراً!", "style": "A small funny cartoon character, triumphant and smug, natural Saudi dialect. One explosive word."},
+  {"id": "06-fella", "voice": "Sulafat", "text": "يا فلفول... أنت اللي متسلّف منه.", "style": "A calm, warm, motherly cartoon cook, natural Saudi dialect. Unhurried, gentle, deadpan. A small pause after the name."},
+  {"id": "07-toota", "voice": "Leda", "text": "خلك أنت تحس على دمك!", "style": "A young playful cartoon girl teasing her brother, holding back a laugh, natural Saudi dialect."},
+  {"id": "08-zado", "voice": "Puck", "text": "سجّلها يوم تتسلّفها. وكل ما سدّدت، تشوف كم باقي عليك.", "style": "A friendly bright cartoon helper, reassuring and clear, natural Saudi dialect. Smiling, never an announcer."},
+  {"id": "09-felfool", "voice": "Fenrir", "text": "طيب... والتمر؟ سلفة بعد؟", "style": "A small funny cartoon character, embarrassed and worried, small voice, natural Saudi dialect."}
+]

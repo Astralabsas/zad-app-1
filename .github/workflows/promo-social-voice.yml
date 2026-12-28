@@ -1,0 +1,24 @@
+name: promo-social-voice
+# Dialogue clips for the social episodes. Touches neither the app nor production.
+on:
+  push:
+    branches: [web/zado-worlds]
+    paths: ["promo-shorts/social/ep*/lines.json", ".github/workflows/promo-social-voice.yml"]
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: promo-shorts/social }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - env:
+          K1: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          K2: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          K3: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
+        run: python3 promo-shorts/social/voices.py "$(ls -d promo-shorts/social/ep*/lines.json | sort | tail -1)" "$RUNNER_TEMP/v"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: voice, path: "${{ runner.temp }}/v", retention-days: 14 }
