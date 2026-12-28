@@ -32,7 +32,7 @@ import { nextRenewal } from "../_shared/nextRenewal.ts";
 import { Bot, type Context, InlineKeyboard, webhookCallback } from "npm:grammy@1";
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { mediaGate } from "./entitlement.ts";
-import { FREE_PHOTO_CAP_MESSAGE, FREE_PHOTOS_PER_DAY, VISION_UNAVAILABLE_MESSAGE } from "../zad-core-intelligence/meter.ts";
+import { VISION_UNAVAILABLE_MESSAGE } from "../zad-core-intelligence/meter.ts";
 import { decideNotificationPush, HELD_PUSH_MAX_AGE_MS, HELD_PUSH_REASONS, isPlanWelcome, notificationText, PUSH_GAP_MS, validNotificationId } from "./notificationPush.ts";
 import { routePhoto } from "./photoRoute.ts";
 import {
@@ -2422,22 +2422,16 @@ bot.on("message:photo", async (ctx) => {
   }
   // البوابة المدفوعة — قبل التنزيل عن قصد: مستخدم مقفول ميصحش نصرف عليه
   // تنزيل ملف ولا نداء موديل. النص بتاعه لسه شغال مجاناً، فهو مش مقطوع.
-  // سقف صور المجاني في اليوم (20261228000000) قبل خصم الرصيد: المرفوض مابيتخصمش منه حاجة. فشل العدّ مايوقفش.
-  const { data: free } = await sb.rpc("zad_free_photo_take", { p_user: userId, p_limit: FREE_PHOTOS_PER_DAY });
-  const taken = free as { ok?: boolean; counted?: boolean } | null;
-  if (taken?.ok === false) {
-    await ctx.reply(FREE_PHOTO_CAP_MESSAGE);
-    return;
-  }
-  const refundFree = async () => {
-    if (taken?.counted) await sb.rpc("zad_free_photo_refund", { p_user: userId });
-  };
   const gate = await mediaGate(sb, userId, "scan");
   if (!gate.allowed) {
-    await refundFree();
     await ctx.reply(gate.reply!);
     return;
   }
+  // صورة مااتقرتش مابتتحسبش على العميل.
+  const refund = async () => {
+    if (gate.charged) await sb.rpc("zad_entitlement_refund", { p_user: userId, p_kind: "scan" });
+    if (gate.freePhoto) await sb.rpc("zad_free_photo_refund", { p_user: userId });
+  };
 
   await ctx.replyWithChatAction("typing");
 
@@ -2446,7 +2440,7 @@ bot.on("message:photo", async (ctx) => {
   const largest = sizes[sizes.length - 1];
   const bytes = await downloadTelegramFileBytes(largest.file_id);
   if (!bytes) {
-    await refundFree();
+    await refund();
     await ctx.reply("معلش، مقدرتش أنزّل الصورة — جرب تاني.");
     return;
   }
@@ -2457,12 +2451,12 @@ bot.on("message:photo", async (ctx) => {
   });
   if (!result) {
     // المزوّد واقع أو حصته خلصت — مش مشكلة الصورة.
-    await refundFree();
+    await refund();
     await ctx.reply(VISION_UNAVAILABLE_MESSAGE);
     return;
   }
   if (result.items.length === 0 && (!result.total || result.total <= 0)) {
-    await refundFree();
+    await refund();
     await ctx.reply("معلش، مقدرتش أقرا حاجة واضحة في الصورة دي — جرب صورة أوضح.");
     return;
   }
