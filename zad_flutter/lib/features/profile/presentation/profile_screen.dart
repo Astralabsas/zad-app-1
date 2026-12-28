@@ -644,7 +644,7 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late final TextEditingController _alias = TextEditingController(
-    text: ref.read(profileControllerProvider).name ?? '',
+    text: ref.read(customerCallNameProvider) ?? '',
   );
   bool _saving = false;
 

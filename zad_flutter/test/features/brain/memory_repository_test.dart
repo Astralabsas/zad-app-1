@@ -279,6 +279,17 @@ void main() {
     expect(repo.cached().profile?.payDay, 25);
   });
 
+  test('a rename changes the call name and nothing else', () async {
+    await repo.saveProfile(
+      const CustomerProfile(preferredName: 'أمير', gender: 'male', payDay: 25),
+    );
+    expect(await repo.saveCallName(' أبو فهد '), isNull);
+    final profile = repo.cached().profile!;
+    expect(profile.preferredName, 'أبو فهد');
+    expect(profile.gender, 'male');
+    expect(profile.payDay, 25);
+  });
+
   test('a profile that reads back different is not "saved"', () async {
     await repo.refresh();
     remote.rewritesCity = true;

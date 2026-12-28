@@ -16,6 +16,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
+import 'package:zad/shared/brain/application/memory_controller.dart';
 
 /// What the profile screen draws.
 class ProfileView {
@@ -155,7 +156,11 @@ class ProfileController extends Notifier<ProfileView> {
       if (!ref.mounted) return true;
       _remember(row);
       state = state.copyWith(name: row['name'] as String?);
-      return true;
+      // The greeting prefers «أناديك بإيه؟», so the new name goes there too.
+      return await ref
+              .read(memoryControllerProvider.notifier)
+              .saveCallName(clean) ==
+          null;
     } on Object {
       return false;
     }
