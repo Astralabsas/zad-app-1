@@ -1,1 +1,1 @@
-{ "name": "zad-plan", "version": "2.0.0", "description": "خطة زاد (ZAD_ONE_PRODUCT_PLAN.md) لايف جنب الشات", "types": "./types/index.d.ts" }
+{ "name": "zad-plan", "version": "3.0.0", "description": "خطة زاد (ZAD_ONE_PRODUCT_PLAN.md) لايف جنب الشات", "types": "./types/index.d.ts" }
