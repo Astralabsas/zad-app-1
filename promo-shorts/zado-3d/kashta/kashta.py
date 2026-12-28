@@ -1,8 +1,8 @@
-# blender -b -P kashta.py -- OUT x kashta pct samples "0,30,60"   Zado's winter camp, all in code: 8 s at 15 a second.
+# blender -b -P kashta.py -- OUT x kashta pct samples "0,30,60"   Zado's winter camp, all in code: 8 s at 30 a second.
 import sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__)); W_ = open(os.path.join(HERE, "../film/world.py"), encoding="utf-8").read()
 exec(compile(W_.split("# ---------- who does what this morning")[0], "world.py", "exec"))   # materials, shapes and the family body
-FPS = 15; FRAMES = [int(v) for v in A[5].split(",")]
+FPS = 30; FRAMES = [int(v) for v in A[5].split(",")]
 FAM["zado"] = ("#6FE0B0", "#3FB588", 1, 1)   # the official sheet's mint
 def ease(t, a, b): u = min(max((t - a) / (b - a), 0), 1); return u * u * (3 - 2 * u)
 def pop(t, a): u = max(t - a, 0) / .4; return 0 if u <= 0 else 1 - math.exp(-5 * u) * math.cos(8 * u)
