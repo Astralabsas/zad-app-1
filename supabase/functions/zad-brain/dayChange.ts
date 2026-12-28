@@ -6,9 +6,9 @@ import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { clock } from "../_shared/or/familyDayText.ts";
 import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
 import { isSurprise } from "./execFamilyRelay.ts";
-import type { FamPush } from "./familyAwareWiring.ts";
-import { NO_LOAD, sortByFairness } from "./familyDayFairness.ts";
-import { freeFirst, loadOutcomes, type Outcomes, type Topic } from "./familyDayOutcome.ts";
+import { allowedNow, type FamPush } from "./familyAwareWiring.ts";
+import { loadWeeklyLoad, sortByFairness } from "./familyDayFairness.ts";
+import { freeFirst, loadOutcomes, type Topic } from "./familyDayOutcome.ts";
 import type { Home } from "./familyDayNeeds.ts";
 import { medical } from "./familyWork.ts";
 
@@ -55,18 +55,19 @@ export function changedParts(parts: readonly DayPart[], appointments: readonly A
   );
 }
 
-export const CANCELLED_WORDS = "{what} اتلغى، فمشوار {name} مابقاش مطلوب. أقوله؟";
-export const MOVED_FREE_WORDS = "{what} بقى {new} بدل {old}. {name} فاضي وقتها. أقوله الميعاد الجديد؟";
-export const MOVED_BUSY_WORDS = "{what} بقى {new}، و{name} مشغول وقتها.";
-export const CLASH_WORDS = "{name} بقى مشغول وقت {what} {new}.";
-export const ASK_OTHER_WORDS = " {other} فاضي. أسأل {other}؟";
-export const NOBODY_WORDS = " ومفيش حد تاني فاضي متسجّل. تحب نعمل إيه؟";
-export const NOBODY_MEDICAL_WORDS = " ومفيش حد تاني فاضي متسجّل، والميعاد ده مايتأجلش. مين تحب يروح؟";
+// The offers are worded as readYesToTell and readYesToOffer read them, so «آه» sends without a model. Nobody is called free: some do not share their times.
+export const CANCELLED_WORDS = "{what} اتلغى. تحب أبلّغ {name}: «{bare} اتلغى، فالمشوار مابقاش مطلوب»؟";
+export const MOVED_WORDS = "{what} بقى {new} بدل {old}. تحب أبلّغ {name}: «{bare} بقى {new} بدل {old}»؟";
+export const MOVED_BUSY_WORDS = "{what} بقى {new}، والوقت ده مش مناسب لـ{name}.";
+export const CLASH_WORDS = "{what} {new}، والوقت ده مابقاش مناسب لـ{name}.";
+export const ASK_OTHER_WORDS = " أسأل {other}: «تقدر تتولى {bare} {new}؟»؟";
+export const NOBODY_WORDS = " ومالقيتش حد تاني فاضي. تحب نعمل إيه؟";
+export const NOBODY_MEDICAL_WORDS = " ومالقيتش حد تاني فاضي، والميعاد ده مايتأجلش. مين تحب يروح؟";
 
 const medicalOf = (c: Change) => c.appt?.kind === "medical" || medical(c.task.title);
 
 export function changeText(c: Change, other: string | null, timeZone: string): string {
-  const title = c.appt?.title ?? c.task.title;
+  const title = (c.appt?.title ?? c.task.title).replace(/[«»]/g, "").trim(), secret = c.appt?.kind === "private";
   const day = (ms: number) => new Date(ms).toLocaleDateString("en-CA", { timeZone });
   const hour = (ms: number) => {
     const d = new Date(ms), local = Math.floor(ms / 60_000) + tzOffsetMin(d, timeZone);
@@ -74,10 +75,11 @@ export function changeText(c: Change, other: string | null, timeZone: string): s
     return `${named}الساعة ${clock(local)}`;
   };
   const old = Date.parse(c.task.start), at = c.kind === "moved" ? Date.parse(c.appt!.starts_at) : old;
-  const words = c.kind === "cancelled" ? CANCELLED_WORDS : c.kind === "clash" ? CLASH_WORDS : c.busy ? MOVED_BUSY_WORDS : MOVED_FREE_WORDS;
+  const words = c.kind === "cancelled" ? CANCELLED_WORDS : c.kind === "clash" ? CLASH_WORDS : c.busy ? MOVED_BUSY_WORDS : MOVED_WORDS;
   const tail = !c.busy ? "" : other ? ASK_OTHER_WORDS : medicalOf(c) ? NOBODY_MEDICAL_WORDS : NOBODY_WORDS;
   const fill: Record<string, string> = {
-    what: c.appt?.kind === "private" ? "الميعاد" : `ميعاد «${title}»`,
+    what: secret ? "الميعاد" : `ميعاد «${title}»`,
+    bare: secret ? "الميعاد" : `ميعاد ${title}`,
     name: c.part.alias || "فرد من البيت", other: other ?? "", new: hour(at), old: hour(old),
   };
   return (words + tail).replace(/\{(\w+)\}/g, (_, k) => fill[k]);
@@ -96,7 +98,7 @@ const rows = <T>(r: { data: unknown; error: unknown }): T[] => {
   return (r.data ?? []) as T[];
 };
 
-/** After the hourly refresh. One read of the day parts of these homes; with none, nothing else is read. */
+/** After a refresh of the home's state. One read of the day parts of these homes; with none, nothing else is read. */
 export async function runDayChange(sb: SupabaseClient, userIds: readonly string[], deps: DayChangeDeps): Promise<number> {
   const nowMs = deps.nowMs ?? Date.now();
   let sent = 0;
@@ -147,14 +149,14 @@ async function tellSender(
     rows<{ channel: string }>(await sb.from("zad_attention_sends").select("channel").eq("user_id", sender).in("channel", keyed.map((k) => k.key))).map((r) => r.channel),
   );
   const next = keyed.find((k) => !told.has(k.key));
-  if (!next) return 0;
+  if (!next || !(await allowedNow(sb, sender, new Date(nowMs)))) return 0;
   const { c, key } = next;
   let other: string | null = null;
   if (c.busy) {
     const topic: Topic = medicalOf(c) ? "medicine" : "errand", at = Date.parse(c.kind === "moved" ? c.appt!.starts_at : c.task.start);
     const home = { members: adults.map((m) => ({ userId: m.id })) } as Home;
-    const outcomes: Outcomes = await loadOutcomes(sb, home, scope.familyId ?? "", nowMs);
-    const asked = sortByFairness(adults.filter((m) => m.id !== c.part.to_user_id && m.alias).map((m) => ({ userId: m.id, alias: m.alias, minor: false })), NO_LOAD, outcomes, topic);
+    const [outcomes, load] = await Promise.all([loadOutcomes(sb, home, scope.familyId ?? "", nowMs), loadWeeklyLoad(sb, home, scope.familyId ?? "", nowMs)]);
+    const asked = sortByFairness(adults.filter((m) => m.id !== c.part.to_user_id && m.alias).map((m) => ({ userId: m.id, alias: m.alias, minor: false })), load, outcomes, topic);
     // freeAdult only needs numbers that compare: here they are moments, so another day works too.
     const busy = Object.fromEntries(asked.map((a) => [a.userId, busyAt(a.userId, a.alias, sender, at, appts, [c.task.id]) ? [{ startMin: at, endMin: at + HOUR }] : []]));
     other = freeFirst({ startMin: at, endMin: at + HOUR }, sender, asked, busy, outcomes, topic)?.alias ?? null;
@@ -162,7 +164,8 @@ async function tellSender(
   const me = rows<{ timezone: string | null }>(await sb.from("zad_users").select("timezone").eq("id", sender))[0];
   // shortcut: an account with no timezone is read as Cairo, as runFamilyAware does.
   const text = await deps.word(sender, changeText(c, other, me?.timezone || "Africa/Cairo"), adults.map((m) => m.alias));
-  if ((await deps.push(sender, "زاد", text)) !== "sent") return 0;
+  // Over today's cap: said on a later run. A phone that cannot be reached still finds it in the chat.
+  if ((await deps.push(sender, "زاد", text)) === "capped") return 0;
   await sb.from("zad_chat_turns").insert({ user_id: sender, role: "assistant", text: proactiveTurn("", text) });
   await sb.from("zad_attention_sends").insert({ user_id: sender, channel: key, critical: true });
   return 1;

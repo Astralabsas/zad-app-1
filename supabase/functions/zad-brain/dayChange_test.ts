@@ -3,6 +3,7 @@ import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { type Appt, changedParts, changeText, type DayPart, NOBODY_MEDICAL_WORDS, runDayChange } from "./dayChange.ts";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
+import { nameBook, readYesToOffer, readYesToTell } from "./familyQuestion.ts";
 import { type DayHandoffPort, execFamilyDay } from "./familyDayTool.ts";
 import { freshContext } from "./validators.ts";
 
@@ -121,12 +122,28 @@ Deno.test("the sender alone is told, once, and again when it moves again", async
 Deno.test("busy: another free adult is named, and nothing private is", async () => {
   const [[, text]] = (await run([appt(LATER), own(NOURA, LATER)])).pushed;
   assertStringIncludes(text, "سامي");
-  assertStringIncludes(text, inDialect("مشغول", "SA"));
   assertEquals(text.includes("سر نورة"), false);
   const [[, none]] = (await run([appt(LATER), own(NOURA, LATER), own(SAMI, LATER)])).pushed;
   assertStringIncludes(none, inDialect(NOBODY_MEDICAL_WORDS.trim(), "SA"));
   const [[, off]] = (await run([appt(task.start, { status: "cancelled" })])).pushed;
   assertStringIncludes(off, "اتلغى");
+});
+
+Deno.test("«آه» to either line is read without a model, in both wordings", () => {
+  const book = nameBook([{ userId: NOURA, alias: "نورة", label: "نورة" }, { userId: SAMI, alias: "سامي", label: "سامي" }] as never, [], null);
+  const at = { part: part(), task: { ...task, title: "«دكتور» الأسنان" }, appt: appt(LATER, { title: "«دكتور» الأسنان" }) };
+  for (const code of ["EG", "SA", "GULF"] as const) {
+    const said = (c: Parameters<typeof changeText>[0], other: string | null) => inDialect(changeText(c, other, "Asia/Riyadh"), code, ["نورة", "سامي"]);
+    const told = readYesToTell("اه", said({ ...at, kind: "moved", busy: false }, null), book);
+    assertEquals(told?.to.map((p) => p.id), [NOURA]);
+    assertStringIncludes(told!.text, "6:00 م");
+    assertEquals(readYesToTell("اه", said({ ...at, appt: null, kind: "cancelled", busy: false }, null), book)?.to.map((p) => p.id), [NOURA]);
+    for (const kind of ["moved", "clash"] as const) {
+      const ask = readYesToOffer("اه", said({ ...at, kind, busy: true }, "سامي"), book);
+      assertEquals(ask?.to.map((p) => p.id), [SAMI]);
+      assertStringIncludes(ask!.text, "دكتور الأسنان");
+    }
+  }
 });
 
 Deno.test("Gulf words", () => {

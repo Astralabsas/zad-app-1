@@ -27,7 +27,7 @@ const piece = (source: string, from: string, to = "\n}\n") => {
 
 Deno.test("no Egyptian word is left in what the rules say to a Gulf customer", async () => {
   const [answers, cards, staff, index, kin, family, familyTurn, matter, plan, report] = await Promise.all(
-    ["systemAnswers.ts", "dailyCards.ts", "staff.ts", "index.ts", "kinAsk.ts", "familyQuestion.ts", "familyQuestionTurn.ts", "homeMatter.ts", "openPlan.ts", "familyReport.ts"].map(read),
+    ["systemAnswers.ts", "dailyCards.ts", "staff.ts", "index.ts", "kinAsk.ts", "familyQuestion.ts", "familyQuestionTurn.ts", "homeMatter.ts", "openPlan.ts", "familyReport.ts", "dayChange.ts"].map(read),
   );
   const said = {
     answers: sentences(piece(answers, "export function leftAfter") + piece(answers, "export function answerAsk", "function restockAnswer")),
