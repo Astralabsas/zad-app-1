@@ -8,9 +8,13 @@ import { clock } from "../_shared/or/familyDayText.ts";
 import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
 import { accountsOfPart, type RunPart } from "./dailyBrain.ts";
 import type { AgreedTask, Appt, DayPart } from "./dayChange.ts";
+import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
+import { type AskRow, FREE_ASK_TTL_MS } from "./execAgentAsk.ts";
 import { isSurprise } from "./execFamilyRelay.ts";
 import { allowedNow, type FamPush } from "./familyAwareWiring.ts";
-import { plain } from "./familyQuestion.ts";
+import { plain, PRIVATE } from "./familyQuestion.ts";
+import { partsOf, standing } from "./familyWork.ts";
+import { quietFor } from "./openPlan.ts";
 
 const MIN = 60_000, HOUR = 60 * MIN;
 /** Asked within the first; an answer still counts within the second. */
@@ -46,6 +50,38 @@ export function overdue(parts: readonly AskedPart[], appointments: readonly Appt
     return [{ part, task: last.task, appts: live.map((l) => l.appt) }];
   });
 }
+
+/** A part somebody said yes to in the chat: [index] is its place in partsOf(question). */
+export interface ChatPart { row: AskRow; index: number; part: string }
+
+/**
+ * Yes-parts that went quiet at most [within] ago. Only something to do: a question for information has no verb.
+ * [rows] carry the other asks of the same asker too, so what somebody else did is not asked about.
+ */
+export function chatDue(rows: readonly AskRow[], names: readonly string[], nowMs: number, within = 24 * HOUR): ChatPart[] {
+  return [...new Set(rows.map((r) => r.from_user_id))].flatMap((asker) => {
+    const theirs = rows.filter((r) => r.from_user_id === asker);
+    return standing(theirs, names).left.flatMap((item): ChatPart[] => {
+      const row = theirs.find((r) => r.id === item.row)!, text = row.payload.question ?? "", quiet = quietFor(row, nowMs);
+      if (item.state !== "yes" || !(quiet > 0 && quiet <= within) || PRIVATE.test(plain(text)) || isSurprise(text)) return [];
+      const parts = partsOf(text, names), index = parts.findIndex((p) => p.text === item.part);
+      return parts[index]?.verbs.length ? [{ row, index, part: item.part }] : [];
+    });
+  });
+}
+
+/** The same rows supabaseAgentAskPort.freeRows reads, for one person who was asked or for every home. */
+async function loadChat(sb: SupabaseClient, nowMs: number, to?: string): Promise<AskRow[]> {
+  if (!familyMeshEnabled()) return [];
+  let q = sb.from("zad_agent_handoffs").select("id,status,from_user_id,to_user_id,family_id,created_at,done_at,payload")
+    .eq("handoff_kind", "agent_ask").in("status", ["delivered", "done"]).gte("created_at", new Date(nowMs - 2 * FREE_ASK_TTL_MS).toISOString());
+  if (to) q = q.eq("to_user_id", to);
+  // shortcut: the newest 500 of every home in one read; page it when the homes outgrow that.
+  return rows<AskRow>(await q.order("created_at", { ascending: false }).limit(500)).filter((r) => r.payload?.free === true);
+}
+
+export const HAPPENED_PART_WORDS = "«{part}»: حصل؟";
+export const happenedPartText = (part: string): string => fill(HAPPENED_PART_WORDS, { part: part.trim().replace(/[\s.؟?]+$/, "").slice(0, 160) });
 
 export const HAPPENED_WORDS = "{what} كان الساعة {old}. حصل؟";
 export const STILL_OPEN_WORDS = "تمام، لسه مفتوح.";
@@ -100,19 +136,27 @@ export interface AskHappenedDeps {
 export async function runAskHappened(sb: SupabaseClient, deps: AskHappenedDeps, now: Date = new Date(), run: RunPart = {}): Promise<number> {
   let sent = 0;
   const { parts, appts } = await load(sb, now.getTime());
-  const due = overdue(parts, appts, now.getTime());
-  for (const who of accountsOfPart([...new Set(due.map((o) => o.part.to_user_id))], run.part, run.parts)) {
+  const due = overdue(parts, appts, now.getTime()), asks = await loadChat(sb, now.getTime());
+  const people = [...due.map((o) => o.part.to_user_id), ...chatDue(asks, [], now.getTime()).map((c) => c.row.to_user_id!)];
+  for (const who of accountsOfPart([...new Set(people)], run.part, run.parts)) {
     try {
-      const keyed = due.filter((o) => o.part.to_user_id === who).map((o) => ({ o, key: `aware:happened:${o.part.id}:${o.task.id}` }));
+      const scope = await loadFamilyScope(sb, who);
+      const self = scope.members.find((m) => m.id === who);
+      if (scope.degraded || !self || self.minor) continue;
+      const chat = chatDue(asks, scope.members.map((m) => m.alias), now.getTime())
+        .filter((c) => c.row.to_user_id === who && !scope.members.find((m) => m.id === c.row.from_user_id)?.minor);
+      const keyed = [
+        ...due.filter((o) => o.part.to_user_id === who)
+          .map((o) => ({ line: async () => happenedText(o, await zoneOf(sb, who)), key: `aware:happened:${o.part.id}:${o.task.id}` })),
+        ...chat.map((c) => ({ line: () => Promise.resolve(happenedPartText(c.part)), key: `aware:happened:${c.row.id}:${c.index}` })),
+      ];
+      if (!keyed.length) continue;
       const told = new Set(
         rows<{ channel: string }>(await sb.from("zad_attention_sends").select("channel").eq("user_id", who).in("channel", keyed.map((k) => k.key))).map((r) => r.channel),
       );
       const next = keyed.find((k) => !told.has(k.key));
-      if (!next) continue;
-      const scope = await loadFamilyScope(sb, who);
-      const self = scope.members.find((m) => m.id === who);
-      if (scope.degraded || !self || self.minor || !(await allowedNow(sb, who, now))) continue;
-      const text = await deps.word(who, happenedText(next.o, await zoneOf(sb, who)));
+      if (!next || !(await allowedNow(sb, who, now))) continue;
+      const text = await deps.word(who, await next.line());
       // Over today's cap: said on a later run.
       if ((await deps.push(who, "زاد", text)) === "capped") continue;
       await sb.from("zad_chat_turns").insert({ user_id: who, role: "assistant", text: proactiveTurn("", text) });
@@ -127,7 +171,7 @@ export async function runAskHappened(sb: SupabaseClient, deps: AskHappenedDeps, 
 
 export interface HappenedPort {
   /** This person's agreed parts and the asker's name on each. */
-  mine(nowMs: number): Promise<{ parts: AskedPart[]; appts: Appt[]; timeZone: string; names: Record<string, string> }>;
+  mine(nowMs: number): Promise<{ parts: AskedPart[]; appts: Appt[]; asks?: AskRow[]; timeZone: string; names: Record<string, string> }>;
   /** done_at, through the same function the confirm button uses. */
   confirm(handoffId: string): Promise<boolean>;
 }
@@ -135,8 +179,8 @@ export interface HappenedPort {
 export function supabaseHappenedPort(sb: SupabaseClient, userId: string): HappenedPort {
   return {
     async mine(nowMs) {
-      const found = await load(sb, nowMs, userId);
-      if (!found.parts.length) return { ...found, timeZone: "", names: {} };
+      const found = { ...await load(sb, nowMs, userId), asks: await loadChat(sb, nowMs, userId) };
+      if (!found.parts.length && !found.asks.length) return { ...found, timeZone: "", names: {} };
       const scope = await loadFamilyScope(sb, userId);
       return { ...found, timeZone: await zoneOf(sb, userId), names: Object.fromEntries(scope.members.map((m) => [m.id, m.alias])) };
     },
@@ -157,19 +201,26 @@ export const mayAnswerHappened = (said: string): boolean => DID.test(plain(said)
 export async function happenedAnswer(
   said: string, port: HappenedPort, lastSaid: () => Promise<{ text: string } | null>,
   notify: (userId: string, title: string, body: string, typed: string[]) => Promise<void>, me: () => Promise<string>, nowMs: number,
-): Promise<{ reply: string; closed: boolean; names: string[] } | null> {
+): Promise<{ reply: string; closed: boolean; names: string[]; chat?: ChatPart } | null> {
   if (!mayAnswerHappened(said)) return null;
   const last = (await lastSaid())?.text.trim() ?? "";
   if (!/(?:حصل|صار)[؟?]$/.test(last)) return null;
-  const { parts, appts, timeZone, names } = await port.mine(nowMs);
-  const o = overdue(parts, appts, nowMs, ANSWER_FOR).find((o) => {
-    const line = happenedText(o, timeZone);
-    return last.endsWith(line) || last.endsWith(inDialect(line, "SA"));
-  });
-  if (!o) return null;
+  const { parts, appts, asks = [], timeZone, names } = await port.mine(nowMs);
+  const ends = (line: string) => last.endsWith(line) || last.endsWith(inDialect(line, "SA"));
+  const o = overdue(parts, appts, nowMs, ANSWER_FOR).find((o) => ends(happenedText(o, timeZone)));
+  const stillOpen = (asker: string, bare: string) => {
+    const other = names[asker] ?? "";
+    return { reply: STILL_OPEN_WORDS + (other ? fill(TELL_ASKER_WORDS, { asker: other, bare }) : ""), closed: false, names: [other] };
+  };
+  if (!o) {
+    const chat = chatDue(asks, Object.values(names), nowMs, 48 * HOUR).find((c) => ends(happenedPartText(c.part)));
+    if (!chat) return null;
+    // «آه»: familyReport closes it, as if they had said it was done.
+    return DID.test(plain(said)) ? { reply: "", closed: true, names: [], chat } : stillOpen(chat.row.from_user_id, chat.part);
+  }
   const asker = o.part.from_user_id, other = asker === o.part.to_user_id ? "" : names[asker] ?? "";
   const words = { ...named(o), asker: other };
-  if (!DID.test(plain(said))) return { reply: STILL_OPEN_WORDS + (other ? fill(TELL_ASKER_WORDS, words) : ""), closed: false, names: [other] };
+  if (!DID.test(plain(said))) return stillOpen(other ? asker : "", words.bare);
   if (!await port.confirm(o.part.id)) return null;
   if (other) {
     const who = await me();

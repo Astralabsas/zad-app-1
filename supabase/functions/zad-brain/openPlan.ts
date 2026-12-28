@@ -18,6 +18,10 @@ const DAY = 86_400_000;
 const QUIET = 4 * 3_600_000;
 const LATER_DAY = /(?:^| )[وفلب]?(?:بكره|بكرا|باجر|غدا)(?= |$)/;
 
+/** How long ago [r] went quiet; 0 or less = not yet. */
+export const quietFor = (r: AskRow, nowMs: number): number =>
+  nowMs - Date.parse(r.payload.notes?.at(-1)?.at ?? r.created_at) - QUIET - (LATER_DAY.test(plain(r.payload.question ?? "")) ? DAY : 0);
+
 // ── what is asked ────────────────────────────────────────────────────────────────────────────────────────────────────
 /** [day] = days from today; null = where things stand. */
 export interface PlanAsk { day: number | null; money: boolean }
@@ -112,7 +116,7 @@ export async function loadPlan(
   }
   const mine = i.asks.filter((r) => r.from_user_id === userId), names = scope.members.map((m) => m.alias), now = standing(mine, names);
   const matters: AskRow[] = [];
-  const quiet = (r: AskRow) => nowMs - Date.parse(r.payload.notes?.at(-1)?.at ?? r.created_at) > QUIET + (LATER_DAY.test(plain(r.payload.question ?? "")) ? DAY : 0);
+  const quiet = (r: AskRow) => quietFor(r, nowMs) > 0;
   for (const r of mine) if (!r.payload.notes?.length && !matters.some((m) => sameMatter(m.payload.question ?? "", r.payload.question ?? ""))) matters.push(r);
   const trip = oneTrip(mine, names, (id) => !!scope.members.find((m) => m.id === id)?.minor, quiet);
   if (trip) out.trip = tripLine(trip);
