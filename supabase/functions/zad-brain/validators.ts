@@ -1051,6 +1051,10 @@ export const validatePlanFamilyDay: Validator = (input) => {
   const action = str(input?.action) || "plan";
   if (action !== "plan" && action !== "apply") return { ok: false, reason: "action لازم plan أو apply" };
   if (action === "apply" && !str(input?.plan_key)) return { ok: false, reason: "apply محتاج plan_key من plan" };
+  if (input?.option !== undefined && input?.option !== null) {
+    const opt = Number(input.option);
+    if (!Number.isInteger(opt) || opt < 1 || opt > 3) return { ok: false, reason: "option لازم رقم من ١ لـ٣" };
+  }
   const said = readSaid(input?.said);
   if (typeof said === "string") return { ok: false, reason: said };
   return { ok: true };

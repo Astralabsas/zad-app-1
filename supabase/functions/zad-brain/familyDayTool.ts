@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { buildMemberAgentHandoff, familyMeshEnabled, isMinorMeshMember, type MeshMember, type ProtectedLifeBlock, resolveMemberLifeProfile } from "../_shared/familyAgentMesh.ts";
 import { needsTwoOk, twoOkAbove, twoOkNote } from "../_shared/houseRules.ts";
-import { type FamilyOrProblem, type FamilyOrTask, outsideRidePenalty, type TaskAssignment } from "../_shared/familyOrOptimizer.ts";
+import { type FamilyOrPlan, type FamilyOrProblem, type FamilyOrTask, outsideRidePenalty, type TaskAssignment } from "../_shared/familyOrOptimizer.ts";
 import { freeAdult } from "../_shared/freeAdult.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { resolveKin } from "../_shared/kinship.ts";
@@ -19,6 +19,8 @@ import {
 } from "./familyDayNeeds.ts";
 import { busyFromAskReply } from "./familyDayContext.ts";
 import { loadWeeklyLoad, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
+import { buildRankedOptions, type RankedOption, rankedOptionsLines } from "./familyDayAlternatives.ts";
+import { externalFixedQuestions, isClinicFixed, isExternallyFixed, isParentsMeeting, personImpactLines } from "./familyDayImpact.ts";
 import { type Act, ownSteps, runOwnSteps } from "./familyDayMine.ts";
 import { isVirtual, withPeople } from "./familyDayPeople.ts";
 import { isMedical, minutes, readSaid, type Said, saidRows, unsaidNumbers } from "./familyDaySaid.ts";
@@ -185,6 +187,17 @@ type DayBuilt = {
   nowMin: number;
   /** 7-day confirmed errand/chore load per adult. */
   load: WeeklyLoad;
+  /** Solver alternative plans for Row 7 ranking. */
+  solverAlternatives: readonly FamilyOrPlan[];
+  /** Caller-kept fallback when another adult took a child's event. */
+  asIsFallback?: {
+    tasks: readonly FamilyOrTask[];
+    assignments: readonly TaskAssignment[];
+    rides: readonly Ride[];
+    alternatives: readonly FamilyOrPlan[];
+  } | null;
+  /** Recomputes car rides for any candidate plan's tasks and assignments. */
+  ridesFor: (tasks: readonly FamilyOrTask[], assignments: readonly TaskAssignment[]) => Ride[];
 };
 
 const adultsOf = (home: Home) => home.members.map((m) => ({ userId: m.userId, alias: m.alias ?? m.label ?? null, minor: isMinorMeshMember(m) }));
@@ -217,6 +230,7 @@ export function freeAdultLines(
 ): string[] {
   const adults = adultsOf(home), busy = busySlots(adults.map((a) => a.userId), tasks, times);
   return needsAnother(tasks, me, home, times).flatMap((b) => {
+    if (isSurprise(b.title)) return [];
     const who = freeAdult({ startMin: b.startMin, endMin: b.endMin }, me, adults, busy);
     return who?.alias ? [`«${b.title}» ممكن يروحه ${who.alias} (مفيش حاجة متسجّلة وقتها) — اقتراح بس، محتاج موافقتهم.`] : [];
   });
@@ -243,6 +257,7 @@ export function nobodyFreeLines(
 ): string[] {
   const adults = adultsOf(home);
   return needsAnother(tasks, me, home, times).flatMap((b) => {
+    if (isSurprise(b.title)) return [];
     const busy = busySlots(adults.map((a) => a.userId), tasks.filter((t) => t !== b), times), long = b.endMin - b.startMin;
     const at = (m: number, skip: string) => freeAdult({ startMin: m, endMin: m + long }, skip, adults, busy);
     if (at(b.startMin, me)) return [];
@@ -426,7 +441,13 @@ async function buildDay(
       fromWords.costs.push(t);
     }
   }
-  problem.tasks = [...problem.tasks, ...fromWords.added].sort((a, b) => a.startMin - b.startMin || (a.id < b.id ? -1 : 1));
+  problem.tasks = [...problem.tasks, ...fromWords.added]
+    .map((t) => {
+      if (!t.id.startsWith("appt:")) return t;
+      const fixed = isClinicFixed(t.title) ? { ...t, priorityTier: "fixed_critical" as const, reschedulable: false } : t;
+      return isParentsMeeting(fixed.title) ? { ...fixed, subjectNotPresent: true } : fixed;
+    })
+    .sort((a, b) => a.startMin - b.startMin || (a.id < b.id ? -1 : 1));
   let times = new Map<string, ProtectedLifeBlock[]>();
   // الميعاد اللي for_person بتاعه يطابق فرد واحد بالظبط بيتربط بيه، فأوقات راحته ما بتتخبطش. غير كده زي ما هو.
   if (home) {
@@ -464,6 +485,11 @@ async function buildDay(
   const holder = said.carWith === null ? null : saidMember(said.carWith, userId, home);
   const ridesAt = (tasks: readonly FamilyOrTask[]) =>
     said.carWith !== null && home && !problem.resources.length ? planRides({ tasks, home, times, refused, holder: holder?.userId ?? null }) : [];
+  const ridesFor = (baseTasks: readonly FamilyOrTask[], planAssignments: readonly TaskAssignment[]) =>
+    ridesAt(baseTasks.flatMap((t) => {
+      const a = planAssignments.find((x) => x.taskId === t.id);
+      return !a || a.action === "defer" ? [] : [{ ...t, startMin: a.assignedStartMin, endMin: a.assignedEndMin }];
+    }));
   const car = holder?.userId === userId ? "معاك" : `مع ${holder?.alias ?? said.carWith}`;
   if (ridesAt(problem.tasks).length) {
     fromWords.others.push(`العربية ${car}`);
@@ -471,10 +497,10 @@ async function buildDay(
   }
   if (home) needs.missing.push(...unknown.map((name) => `مين «${name}» في أفراد البيت`));
   const load: WeeklyLoad = home ? await loadWeeklyLoad(sb, home, family, Date.now()).catch(() => new Map<string, number>()) : new Map();
-  const rest = { family, home, times, needs, money, nowMin, today, timeZone, costs, car, said: fromWords, load };
+  const rest = { family, home, times, needs, money, nowMin, today, timeZone, costs, car, said: fromWords, load, ridesFor };
   if (problem.tasks.length === 0) {
     if (!needs.needs.length && !needs.missing.length && !needs.matters.length) return familyDayText([], [], 0);
-    return { ...rest, problem, rides: [], given: [], assignments: [], collisions: [] };
+    return { ...rest, problem, rides: [], given: [], assignments: [], collisions: [], solverAlternatives: [], asIsFallback: null };
   }
   // A child or an elder goes to the doctor with the house driver, so a trip at that hour is a clash.
   if (problem.resources.length) {
@@ -484,6 +510,19 @@ async function buildDay(
     });
   }
 
+  const runSolver = async (p: FamilyOrProblem) => {
+    let solved = await solveFamilyScheduleConflictsMilp(p, { maxAlternatives: 4 }); // ZAD_OR_MILP: OFF = نفس المحرك
+    // The driver cannot reach it even after moving trips: look again with an outside ride at the price of the last one.
+    if (solved.ok && solved.optimalPlan.assignments.some((a) => a.action === "defer" && p.tasks.some((t) => t.id === a.taskId && t.needsDriver))) {
+      const withRide = { ...p, tasks: p.tasks.map((t) => t.needsDriver ? { ...t, delegateTransportCost: needs.ride ?? 0 } : t) };
+      solved = await solveFamilyScheduleConflictsMilp(withRide, { maxAlternatives: 4 });
+    }
+    return solved;
+  };
+  const deferredCount = (a: readonly TaskAssignment[]) => a.filter((x) => x.action === "defer").length;
+  const movesExternal = (a: readonly TaskAssignment[]) =>
+    a.some((x) => (x.action === "shift" || x.action === "defer") && isExternallyFixed(x.taskTitle));
+
   /** Who drives, the hours and the money for one way of sharing the day: they are decided together, not one after the other. */
   const share = async (asIs: readonly FamilyOrTask[]) => {
     const owned = (rides: readonly Ride[]) => asIs.map((t) => ({ ...t, ownerUserId: rides.find((r) => r.task.id === t.id)?.task.ownerUserId ?? t.ownerUserId }));
@@ -491,20 +530,23 @@ async function buildDay(
     const solve = async (rides: readonly Ride[]) => {
       const p = { ...problem, tasks: owned(rides) };
       if (money.available !== null) p.budgetHeadroom = headroom(money.available - fares(rides), needs.needs, p.tasks);
-      let solved = await solveFamilyScheduleConflictsMilp(p); // ZAD_OR_MILP: OFF = نفس المحرك
-      // The driver cannot reach it even after moving trips: look again with an outside ride at the price of the last one.
-      if (solved.ok && solved.optimalPlan.assignments.some((a) => a.action === "defer" && p.tasks.some((t) => t.id === a.taskId && t.needsDriver))) {
-        p.tasks = p.tasks.map((t) => t.needsDriver ? { ...t, delegateTransportCost: needs.ride ?? 0 } : t);
-        solved = await solveFamilyScheduleConflictsMilp(p);
+      // Lock external institution dates first; unlock them only if locking leaves more tasks postponed.
+      const hasUnlockableExt = p.tasks.some((t) => t.reschedulable && isExternallyFixed(t.title));
+      const pLocked = hasUnlockableExt
+        ? { ...p, tasks: p.tasks.map((t) => t.reschedulable && isExternallyFixed(t.title) ? { ...t, reschedulable: false } : t) }
+        : p;
+      let solved = await runSolver(pLocked);
+      if (solved.ok && hasUnlockableExt && deferredCount(solved.optimalPlan.assignments) > 0) {
+        const unlocked = await runSolver(p);
+        if (unlocked.ok && deferredCount(unlocked.optimalPlan.assignments) < deferredCount(solved.optimalPlan.assignments)) {
+          solved = unlocked;
+        }
       }
       if (!solved.ok) return solved.messageAr;
       const { assignments, score } = solved.optimalPlan;
       // The car may be free, or not, at the hour the solver gave.
-      const then = ridesAt(asIs.flatMap((t) => {
-        const a = assignments.find((x) => x.taskId === t.id);
-        return !a || a.action === "defer" ? [] : [{ ...t, startMin: a.assignedStartMin, endMin: a.assignedEndMin }];
-      }));
-      return { problem: p, tasks: owned(then), rides: then, assignments, score, collisions: solved.collisions };
+      const then = ridesFor(asIs, assignments);
+      return { problem: p, tasks: owned(then), rides: then, assignments, score, collisions: solved.collisions, alternatives: solved.alternativePlans };
     };
     const before = ridesAt(asIs);
     let day = await solve(before);
@@ -512,7 +554,7 @@ async function buildDay(
     if (typeof day === "string") return day;
     const spent = [...needs.needs.map((n) => n.price ?? 0), ...day.assignments.map((a) => a.totalCost), fares(day.rides)].reduce((n, x) => n + x, 0);
     const outside = day.rides.filter((r) => !r.who).length, short = money.available !== null && spent > money.available;
-    return { ...day, fares: fares(day.rides), value: day.score - outside * (outsideRidePenalty(needs.ride ?? 0) + (short ? SHORT_RIDE : 0)) };
+    return { ...day, fares: fares(day.rides), short, value: day.score - outside * (outsideRidePenalty(needs.ride ?? 0) + (short ? SHORT_RIDE : 0)) };
   };
 
   const asIs = await share(problem.tasks);
@@ -526,8 +568,10 @@ async function buildDay(
     if (!who) continue;
     const shared = tasks.map((x) => x.id === t.id ? { ...x, ownerUserId: who.userId } : x), next = await share(shared);
     if (typeof next === "string") continue;
-    // They said they are busy then, so staying as it is was never a way.
-    const better = saidBusy(times, userId, t) || next.value - who.asking > best.value, given = [...taken, { task: t, who }];
+    // Prefer keeping an external date (even by asking an adult) unless doing so deepens a budget shortfall or puts an elder in an outside ride.
+    const keepsExternal = movesExternal(best.assignments) && !movesExternal(next.assignments) &&
+      !(next.short && next.fares > best.fares) && !(who.asking >= ASKING_ELDER && next.fares > best.fares);
+    const better = saidBusy(times, userId, t) || keepsExternal || next.value - who.asking > best.value, given = [...taken, { task: t, who }];
     if (!better || next.assignments.some((a) => a.action !== "keep" && given.some((g) => g.task.id === a.taskId))) continue;
     [best, tasks, taken] = [next, shared, given];
   }
@@ -542,7 +586,12 @@ async function buildDay(
       detailAr: `«${t.title}» الساعة ${clock(t.startMin)} في وقت ${t.ownerUserId === userId ? "إنت" : home?.members.find((m) => m.userId === t.ownerUserId)?.alias ?? "فرد من البيت"} مشغول فيه.`,
     })),
   ];
-  return { ...rest, problem: { ...best.problem, tasks: best.tasks }, rides: best.rides, given: taken.map((g) => ({ ...g, instead })), assignments: best.assignments, collisions };
+  return {
+    ...rest, problem: { ...best.problem, tasks: best.tasks }, rides: best.rides,
+    given: taken.map((g) => ({ ...g, instead })), assignments: best.assignments, collisions,
+    solverAlternatives: best.alternatives,
+    asIsFallback: taken.length > 0 ? { tasks: asIs.tasks, assignments: asIs.assignments, rides: asIs.rides, alternatives: asIs.alternatives } : null,
+  };
 }
 
 export async function execFamilyDay(
@@ -554,6 +603,9 @@ export async function execFamilyDay(
   const day = String(input?.day ?? "").trim();
   const noon = Date.parse(`${day}T12:00:00Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(noon)) return "مرفوض: day لازم YYYY-MM-DD.";
+  const rawOpt = input?.option;
+  const optNum = rawOpt === undefined || rawOpt === null ? 1 : Number(rawOpt);
+  if (!Number.isInteger(optNum) || optNum < 1 || optNum > 3) return "مرفوض: option لازم رقم من ١ لـ٣.";
   if (action === "apply" && !isExplicitApproval(ctx?.said)) {
     return "مرفوض: لازم موافقة العميل الصريحة في رسالته الحالية. اعرض الخطة (action=plan) واسأله الأول.";
   }
@@ -574,61 +626,114 @@ export async function execFamilyDay(
 
   // 9.2: بند تكلفته من حد البيت وطالع محتاج مسؤولين اتنين، فالخطة ماتتقدمش على إنها متقررة.
   const line = built.family ? await twoOkAbove(sb, built.family) : null;
-  const costs = [...assignments.map((a) => ({ name: a.taskTitle, cost: a.totalCost })), ...built.needs.needs.map((n) => ({ name: n.name, cost: n.price ?? 0 }))];
-  const over = costs.filter((c) => needsTwoOk(line, c.cost));
-  const rule = over.length ? `\n${over.map((c) => `«${c.name}» (${c.cost})`).join("، ")}: ${twoOkNote(line!)}` : "";
+  const overFor = (aList: readonly TaskAssignment[]) => {
+    const cList = [...aList.map((a) => ({ name: a.taskTitle, cost: a.totalCost })), ...built.needs.needs.map((n) => ({ name: n.name, cost: n.price ?? 0 }))];
+    return cList.filter((c) => needsTwoOk(line, c.cost));
+  };
+  const ruleFor = (over: ReadonlyArray<{ name: string; cost: number }>) =>
+    over.length ? `\n${over.map((c) => `«${c.name}» (${c.cost})`).join("، ")}: ${twoOkNote(line!)}` : "";
 
   const errand = planErrand({
     needs: built.needs.needs, tasks: problem.tasks, assignments, me: userId, home, times, refused, nowMin: built.nowMin, load: built.load,
   });
-  // At the hour the plan gave it; a postponed one needs no ride.
-  const rides = built.rides.flatMap((r) => {
-    const a = assignments.find((x) => x.taskId === r.task.id);
-    return !a || a.action === "defer" ? [] : [{ ...r, task: { ...r.task, startMin: a.assignedStartMin, endMin: a.assignedEndMin } }];
+  const activeRides = (rawRides: readonly Ride[], aList: readonly TaskAssignment[]) =>
+    rawRides.flatMap((r) => {
+      const a = aList.find((x) => x.taskId === r.task.id);
+      return !a || a.action === "defer" ? [] : [{ ...r, task: { ...r.task, startMin: a.assignedStartMin, endMin: a.assignedEndMin } }];
+    });
+  const rides = activeRides(built.rides, assignments);
+  const more = dayLines({ day, me: userId, money: built.money, found: built.needs, errand, tasks: problem.tasks, assignments, rides, car: built.car });
+  const collisions = [...built.collisions, ...more.clash.map((detailAr) => ({ detailAr }))];
+  const someoneAsked = built.given.length > 0 ||
+    rides.some((r) => r.who !== null && r.who.userId !== userId) ||
+    (errand?.who !== null && errand?.who !== undefined && errand.who.userId !== userId);
+  const hasDecision = collisions.length > 0 || someoneAsked;
+
+  const rankedOptions = buildRankedOptions({
+    day, me: userId, tasks: problem.tasks, needs: built.needs, money: built.money, costs: built.costs,
+    home, times, refused, nowMin: built.nowMin, load: built.load, ridesFor: built.ridesFor,
+    best: { tasks: problem.tasks, assignments, rides, errand, given: built.given },
+    solverAlternatives: built.solverAlternatives,
+    asIsFallback: built.asIsFallback,
   });
-  const goes = rides.flatMap((r) => r.who ? [{ userId: r.who.userId, line: ridePart(r) }] : []);
-  for (const { task: t, who } of built.given) {
-    const outside = rides.some((r) => r.task.id === t.id && !r.who);
-    goes.push({ userId: who.userId, line: `«${t.title}» مع ${t.subjectName} الساعة ${clock(t.startMin)}${outside ? " بتوصيلة خارجية" : ""}` });
-  }
-  if (errand?.who) goes.push({ userId: errand.who.userId, line: await errandPart(sb, built.family, { ...errand, who: errand.who }) });
-  // No tools to act with, or a home that could not be read: the caller's part is only said, as before.
-  const mine = !act || !home ? [] : await ownSteps(sb, {
-    userId, familyId: built.family, day, today: built.today, nowMin: built.nowMin, timeZone: built.timeZone, costs: built.costs, assignments,
-    needs: built.needs.needs, waits: (name) => over.some((c) => c.name === name),
-    isOthers: (subject) => {
-      const m = uniqueMember(subject, home);
-      return !!m && !isVirtual(m.userId) && !isMinorMeshMember(m);
-    },
-  });
-  const all = home ? memberParts(day, assignments, home, refused, goes, mine.map((s) => s.line)) : { parts: [], minors: [], key: "" };
-  const { minors, key } = all, parts = all.parts.filter((p) => !isVirtual(p.userId));
-  // Who has no account is never sent anything: the caller is told what to tell them.
-  const tell = all.parts.filter((p) => isVirtual(p.userId)).map((p) => `بلّغ ${p.alias} بنفسك (مش على زاد): ${p.lines.join("، ")}.`);
+  const visibleOptions: readonly RankedOption[] = hasDecision ? rankedOptions : rankedOptions.slice(0, 1);
+
+  const bundleFor = async (opt: RankedOption) => {
+    const optOver = overFor(opt.assignments);
+    const optRides = activeRides(opt.rides, opt.assignments);
+    const goes = optRides.flatMap((r) => r.who ? [{ userId: r.who.userId, line: ridePart(r) }] : []);
+    for (const { task: t, who } of opt.given) {
+      const outside = optRides.some((r) => r.task.id === t.id && !r.who);
+      goes.push({ userId: who.userId, line: `«${t.title}» مع ${t.subjectName} الساعة ${clock(t.startMin)}${outside ? " بتوصيلة خارجية" : ""}` });
+    }
+    if (opt.errand?.who) goes.push({ userId: opt.errand.who.userId, line: await errandPart(sb, built.family, { ...opt.errand, who: opt.errand.who }) });
+    const mine = !act || !home ? [] : await ownSteps(sb, {
+      userId, familyId: built.family, day, today: built.today, nowMin: built.nowMin, timeZone: built.timeZone, costs: built.costs, assignments: opt.assignments,
+      needs: built.needs.needs, waits: (name) => optOver.some((c) => c.name === name),
+      isOthers: (subject) => {
+        const m = uniqueMember(subject, home);
+        return !!m && !isVirtual(m.userId) && !isMinorMeshMember(m);
+      },
+    });
+    const all = home ? memberParts(day, opt.assignments, home, refused, goes, mine.map((s) => s.line)) : { parts: [], minors: [], key: "" };
+    const parts = all.parts.filter((p) => !isVirtual(p.userId));
+    const tell = all.parts.filter((p) => isVirtual(p.userId)).map((p) => `بلّغ ${p.alias} بنفسك (مش على زاد): ${p.lines.join("، ")}.`);
+    return { over: optOver, rule: ruleFor(optOver), mine, parts, minors: all.minors, tell, rawKey: all.key };
+  };
+
+  const bundles = await Promise.all(visibleOptions.map(bundleFor));
+  // Single plan_key covering all visible options and the day's tasks so any list change invalidates apply for option 1..3.
+  const taskSig = problem.tasks.map((t) => `${t.id}:${t.startMin}:${t.endMin}`).join(",");
+  const optsSig = visibleOptions.map((o, idx) =>
+    `${idx}:${o.assignments.map((a) => `${a.taskId}:${a.action}:${a.assignedStartMin}`).join(",")}:${bundles[idx].rawKey}`
+  ).join(";");
+  let kh = 2166136261;
+  for (const c of `${day}|${taskSig}|${optsSig}`) kh = Math.imul(kh ^ c.charCodeAt(0), 16777619) >>> 0;
+  const listKey = kh.toString(36);
 
   if (action === "plan") {
+    const primary = bundles[0] ?? { over: [], rule: ruleFor(overFor(assignments)), mine: [], parts: [], minors: [], tell: [], rawKey: "" };
+    const { parts, mine, tell, rule } = primary;
+    const anyActionable = bundles.some((b) => b.parts.length > 0 || b.mine.length > 0);
     const free = home ? [...freeAdultLines(problem.tasks, userId, home, times), ...nobodyFreeLines(problem.tasks, userId, home, times)] : [];
-    const more = dayLines({ day, me: userId, money: built.money, found: built.needs, errand, tasks: problem.tasks, assignments, rides, car: built.car });
-    const collisions = [...built.collisions, ...more.clash.map((detailAr) => ({ detailAr }))];
     const words = saidLines({ ...built.said, needs: built.needs.needs, money: built.money });
     const given = built.given.map(({ task: t, who, instead }) =>
       `«${t.title}» ممكن يروحه ${who.alias} مع ${t.subjectName} في ميعاده ${clock(t.startMin)}: مفيش حاجة متسجّلة وقتها، ومحتاج موافقتهم${instead && `. لو ماينفعش: ${instead}`}`
     );
-    const text = [familyDayText(collisions, assignments, problem.tasks.length, [...given, ...more.plan]) + rule, ...free, ...notes, ...more.after, ...words, ...tell]
-      .join("\n");
+    const ranked = rankedOptionsLines(visibleOptions, built.money.currency, hasDecision);
+    const fixedAsk = externalFixedQuestions(assignments);
+    const impact = hasDecision
+      ? personImpactLines({
+        me: userId, home, tasks: problem.tasks, assignments, rides, errand, given: built.given,
+      })
+      : [];
+    const text = [
+      familyDayText(collisions, assignments, problem.tasks.length, [...given, ...more.plan]) + rule,
+      ...fixedAsk,
+      ...free, ...notes, ...more.after, ...ranked, ...impact, ...words, ...tell,
+    ].join("\n");
     const own = mine.length ? `\nنصيب العميل لو وافق: ${mine.map((s) => s.line).join("، ")}.` : "";
-    const how = ` نادي plan_family_day بـaction=apply وplan_key=${key} وday=${day}${words.length ? " ونفس said بالحرف" : ""}.`;
+    const optHint = visibleOptions.length > 1 ? " وoption=رقم الخطة (1..3)" : "";
+    const how = ` نادي plan_family_day بـaction=apply وplan_key=${listKey}${optHint} وday=${day}${words.length ? " ونفس said بالحرف" : ""}.`;
     if (parts.length === 0 && own) return `${text}${own}\n${tell.length ? "محدش منهم على زاد فمفيش حاجة تتبعت: العميل يبلّغهم بنفسه." : "مفيش حاجة تتبعت لحد."} لو العميل وافق يتنفّذ نصيبه:${how} ماتقولش إنه اتنفّذ قبل النداء.`;
-    if (parts.length === 0) return tell.length ? `${text}\nمحدش منهم على زاد فمفيش حاجة تتبعت: ماتعرضش تبعت، العميل يبلّغهم بنفسه.` : text;
+    if (parts.length === 0) {
+      if (tell.length) return `${text}\nمحدش منهم على زاد فمفيش حاجة تتبعت: ماتعرضش تبعت، العميل يبلّغهم بنفسه.`;
+      if (anyActionable) return `${text}\nلو العميل اختار خطة تانية من القايمة:${how} ماتقولش إنها اتنفّذت قبل النداء.`;
+      return text;
+    }
     const same = parts.filter((p) => unchanged(day, p, asked ?? [])), toAsk = parts.filter((p) => !same.includes(p));
     const kept = same.length ? `\nجزء ${same.map((p) => p.alias).join("، ")} زي ما هو ومتبعت قبل كده: مش هيتسأل تاني.` : "";
     if (toAsk.length === 0) return text + kept + (own && `${own} لو وافق:${how} ماتقولش إنه اتنفّذ قبل النداء.`);
     return `${text}${kept}${own}\nأجزاء الأفراد: ${toAsk.map((p) => `${p.alias}: ${p.lines.join("، ")}`).join(" | ")}.` +
       ` لو العميل وافق يتبعت لكل فرد جزؤه${own && " ويتنفّذ نصيبه هو"}:${how} ماتقولش إنها اتبعتت قبل النداء.`;
   }
+
+  if (optNum > visibleOptions.length) return `مرفوض: مفيش خطة رقم ${optNum} في اليوم ده.`;
+  const chosen = bundles[optNum - 1];
+  const { parts, minors, tell, mine, rule } = chosen;
   if (parts.length === 0 && tell.length && !mine.length) return ["مفيش جزء يتبعت: مفيش حد من دول على زاد، فمااتبعتش حاجة. دي الرسالة اللي العميل يبلّغها بنفسه:", ...tell].join("\n");
   if (parts.length === 0 && !mine.length) return "مرفوض: مفيش جزء لفرد بالغ تاني من العيلة يتبعت له في الخطة دي.";
-  if (String(input?.plan_key ?? "") !== key) return "مرفوض: الخطة اتغيّرت من وقت ما اتعرضت. اعرضها من جديد (action=plan) وخد موافقته عليها.";
+  if (String(input?.plan_key ?? "") !== listKey) return "مرفوض: الخطة اتغيّرت من وقت ما اتعرضت. اعرضها من جديد (action=plan) وخد موافقته عليها.";
 
   const ownDone = act ? await runOwnSteps(mine, act) : [];
   if (parts.length === 0) return [...ownDone, tell.length ? "مفيش حد من الباقيين على زاد، فمااتبعتش حاجة. دي الرسالة اللي العميل يبلّغها بنفسه:" : "مااتبعتش حاجة لحد.", ...tell].join("\n") + rule;
@@ -642,7 +747,7 @@ export async function execFamilyDay(
         sender: home!.sender, members: home!.members, targetHint: p.alias,
         message: partMessage(day, p),
         handoffKind: "errand", domain: "reminder", enableCalmMediation: false,
-        extraPayload: { deliver_at: nowIso, plan_key: key, day },
+        extraPayload: { deliver_at: nowIso, plan_key: listKey, day, ...(optNum > 1 ? { option: optNum } : {}) },
       });
       if (!built2.ok) { failed.push(`${p.alias} (${built2.messageAr})`); continue; }
       const err = await port.insert(built2.handoff);
