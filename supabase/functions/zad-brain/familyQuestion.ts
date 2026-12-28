@@ -15,11 +15,11 @@ import { sensitiveTopic } from "./sensitiveMemory.ts";
 /** One spelling per letter, digits as 12, no punctuation. \b never matches Arabic, so words are cut on spaces. */
 export const plain = (s: string): string =>
   fold(normalizeDigits(s)).replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/ء(?=\s|$)/g, "").replace(/\s+/g, " ").trim();
-const is = (list: string) => new RegExp(`^(?:${list})$`);
-const has = (list: string) => new RegExp(`(?:^|\\s)(?:${list})(?=\\s|$)`);
+export const is = (list: string) => new RegExp(`^(?:${list})$`);
+export const has = (list: string) => new RegExp(`(?:^|\\s)(?:${list})(?=\\s|$)`);
 
 export const joinNames = (names: readonly string[]): string => names.join(" و");
-const asked = (text: string) => `${text.trim().replace(/[\s.،,!؟?]+$/, "")}؟`;
+export const asked = (text: string) => `${text.trim().replace(/[\s.،,!؟?]+$/, "")}؟`;
 const cut = (text: string) => text.length > 90 ? `${text.slice(0, 90)}…` : text;
 
 // ── Who is who at home ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -51,14 +51,14 @@ export function nameBook(
   return book;
 }
 
-interface Token { raw: string; word: string }
-const tokens = (text: string): Token[] => text.trim().split(/\s+/).map((raw) => ({ raw, word: plain(raw) }));
-const rawOf = (list: readonly Token[]) => list.map((t) => t.raw).join(" ");
+export interface Token { raw: string; word: string }
+export const tokens = (text: string): Token[] => text.trim().split(/\s+/).map((raw) => ({ raw, word: plain(raw) }));
+export const rawOf = (list: readonly Token[]) => list.map((t) => t.raw).join(" ");
 /** A name as it was typed, without the marks around it («لـهالة،» after its «ل» is «هالة»). */
 const nameOf = (raw: string) => raw.replace(/^[^\p{L}\p{N}]*ـ*|[^\p{L}\p{M}\p{N}]+$/gu, "");
 
 /** The person at [i]: up to three words, the longest first. [lam] = «لهالة», «للعيلة». [joined] = «ومريم». */
-function personAt(t: readonly Token[], i: number, book: Book, lam: boolean, joined: boolean): { person: Person; next: number } | null {
+export function personAt(t: readonly Token[], i: number, book: Book, lam: boolean, joined: boolean): { person: Person; next: number } | null {
   for (let n = Math.min(3, t.length - i); n > 0; n--) {
     const first = t[i], rest = t.slice(i + 1, i + n);
     const cuts = [0, ...(joined && first.word.startsWith("و") ? [1] : [])].flatMap((c) => lam && first.word[c] === "ل" ? [c + 1] : lam && !joined ? [] : [c]);
@@ -71,7 +71,7 @@ function personAt(t: readonly Token[], i: number, book: Book, lam: boolean, join
 }
 
 /** «هالة ومريم، ماما نادية»: the names from [i], and where they end. null = the list holds somebody unknown. */
-function peopleAt(t: readonly Token[], i: number, book: Book, lam: boolean): { people: Person[]; next: number } | null {
+export function peopleAt(t: readonly Token[], i: number, book: Book, lam: boolean): { people: Person[]; next: number } | null {
   const people: Person[] = [];
   for (let at = personAt(t, i, book, lam, false); at; ) {
     people.push(at.person);
@@ -87,14 +87,14 @@ function peopleAt(t: readonly Token[], i: number, book: Book, lam: boolean): { p
 
 // ── «اسأل هالة ومريم مين فيهم تقدر…» ─────────────────────────────────────────────────────────────────────────────────
 
-const ASK_VERB = is("و?ف?(?:اسال|اسالي|تسال|تسالي)"), LOOK_VERB = is("و?(?:شوف|شوفي|شوفلي|كلم|كلمي|تشوف|تشوفي|تكلم|تكلمي)");
-const TELL_VERB = is("و?(?:قول|قولي|قل|ابعت|ابعتي|ابعث|ارسل|ارسلي|بلغ|بلغي|خبر|خبري|تقول|تقولي|تبعت|تبعتي|تبلغ|تبلغي)");
-const NO_LAM = is("و?ت?(?:بلغ|بلغي|خبر|خبري)");
+export const ASK_VERB = is("و?ف?(?:اسال|اسالي|تسال|تسالي)"), LOOK_VERB = is("و?(?:شوف|شوفي|شوفلي|كلم|كلمي|تشوف|تشوفي|تكلم|تكلمي)");
+export const TELL_VERB = is("و?(?:قول|قولي|قل|ابعت|ابعتي|ابعث|ارسل|ارسلي|بلغ|بلغي|خبر|خبري|تقول|تقولي|تبعت|تبعتي|تبلغ|تبلغي)");
+export const NO_LAM = is("و?ت?(?:بلغ|بلغي|خبر|خبري)");
 const POLITE = is("طب|طيب|بقولك|معلش|زاد|يازاد|يا زاد|ممكن|ياريت|يا ريت|لو سمحت|لو سمحتي|من فضلك|عايزك|عايزاك|عاوزك|عاوزاك|ابيك|ابغاك");
 /** «شوف هالة فاضية»: a question once Zad was told to look, and enough of one alone. */
 const LOOKED_AT = is("فاضي|فاضيه|موجود|موجوده|مشغول|مشغوله|محتاج|محتاجه|عايز|عايزه|عاوز|عاوزه|خلص|خلصت|وصل|وصلت|راجع|راجعه|صحي|صحيت|فين|[هح][تي]\\S{2,}");
 /** «… وقولي ردها»: what Zad should do with the answer, not part of the question. «… وقولي لمريم …» is a second order and stays. */
-const THEN_TELL_ME =
+export const THEN_TELL_ME =
   /[\s،,]+و(?:قول(?:ّ?ي|لي|ولي|يلي|\s+لي)|عرّ?ف(?:ني|يني)|بلّ?غ(?:ني|يني)|خبّ?ر(?:ني|يني)|رد(?:ي)? عليا)(?:\s+(?:ال)?(?:رد(?:ها|هم|ه|ت|وا)?|قال(?:ت|وا)?|هي|هم|هو|لما|أول|اول|على|بعد|بسرعة)(?:\s.*)?)?[\s.؟?!]*$/u;
 
 const HIS_VERB = /^([هحب]?)ي((?:قدر|عرف|رجع|جي|يجي|وصل|روح|جيب|ستن|خلص|عمل|كون|بق|حب|حتاج|شتر|ساعد|اخد|سافر|صح|نام|اكل|حضر|خرج|نزل|فض|قابل|شوف|كلم|ود)\p{L}{0,3})$/u;
@@ -186,9 +186,9 @@ const answerOf = (s: string): string =>
 const STARTS = is(`${YES}|${NO}|${CAN}`);
 /** The same words in another person, and «عارف»: they say how it is, not what it is about. */
 const ABILITY = is(`${YES}|${NO}|${CAN}|[هحب]?[اتين]?(?:قدر|عرف)(?:ي|وا|و)?|فاضيين|موجودين|مشغولين|عارف|عارفه|متاكد|متاكده`);
-const FILLER = is("انا|احنا|والله|طب|طيب|بص|بصي|معلش|هو|هي|صراحه|الصراحه|بصراحه|زاد|يا|خلاص|بجد|السموحه|سموحه|عذرا|اعذرني|اعذريني|سامحني|سامحيني|عادي|ما?تقلق\\S*");
-const WHEN = /^[وفبل]{0,2}(?:ال|لل)?(?:\d{1,4}|يوم|يومين|ايام|سبت|حد|احد|اتنين|اثنين|تلات|ثلاثا|اربع|اربعا|خميس|جمعه|نهارده|بكره|بكرا|غدا|بعد|بعدها|قبل|قبلها|ساعه|ساعتين|صبح|ضهر|ظهر|عصر|مغرب|عشا|ليل|بليل|فجر|مسا|نص|ربع|تلت|اسبوع|شهر|جاي|جايه|دلوقتي|دلوقت|حين|لحد|لغايه|من|الي|ل)$/;
-const SMALL = is(
+export const FILLER = is("انا|احنا|والله|طب|طيب|بص|بصي|معلش|هو|هي|صراحه|الصراحه|بصراحه|زاد|يا|خلاص|بجد|السموحه|سموحه|عذرا|اعذرني|اعذريني|سامحني|سامحيني|عادي|ما?تقلق\\S*");
+export const WHEN = /^[وفبل]{0,2}(?:ال|لل)?(?:\d{1,4}|يوم|يومين|ايام|سبت|حد|احد|اتنين|اثنين|تلات|ثلاثا|اربع|اربعا|خميس|جمعه|نهارده|بكره|بكرا|غدا|بعد|بعدها|قبل|قبلها|ساعه|ساعتين|صبح|ضهر|ظهر|عصر|مغرب|عشا|ليل|بليل|فجر|مسا|نص|ربع|تلت|اسبوع|شهر|جاي|جايه|دلوقتي|دلوقت|حين|لحد|لغايه|من|الي|ل)$/;
+export const SMALL = is(
   "[وف]?(?:في|علي|عن|مع|انا|انت|انتي|انتو|احنا|هو|هي|هم|ده|دي|دول|دا|اللي|ان|اني|انه|انها|اننا|لو|اذا|بس|كمان|برضه|برضو|خلاص|يا|زاد|او|لا|لكن|كل|كده|مين|ايه|ليه|فين|ازاي|امتي|كام|هل|حاجه|شي|شويه|" +
     "فيكم|فينا|فيهم|فيه|منكم|مننا|منهم|منه|عندي|عندك|عنده|عندها|عندكم|عندنا|معايا|معاك|معاه|معاها|ليا|ليك|لي|لك|له|لها|كان|كنت|كانت|[هح]?[ايتن]?(?:كون|بقي)(?:ي|وا)?|عشان|علشان|لان|والله|تاني|خالص|اوي|جدا|فعلا|بتاع(?:ي|ك|ه|ها|نا|كم|هم)?|بتاعت(?:ي|ك|ه|ها|نا|كم|هم)?|مال(?:ي|ك|ه|ها|نا)|حقي)",
 );
@@ -208,9 +208,9 @@ function shapes(word: string): Set<string> {
   const ends = roots.flatMap((r) => [r, r.replace(/(?:ها|هم|كم|ني|نا|وا|ين|ات|ون|تي|ك|ه|ت)$/, "")]);
   return new Set([...ends, ...ends.map((e) => e.replace(/[ايوه]$/, ""))].filter((s) => s.length >= 3));
 }
-const about = (text: string): string[] =>
+export const about = (text: string): string[] =>
   [...new Set(plain(text).split(" "))].filter((w) => w.length >= 3 && !WHEN.test(w) && !SMALL.test(w) && !ABILITY.test(w));
-const agree = (a: string, b: string): boolean => {
+export const agree = (a: string, b: string): boolean => {
   const other = shapes(b);
   return [...shapes(a)].some((s) => other.has(s));
 };
@@ -236,15 +236,15 @@ export function sameMatter(a: string, b: string): boolean {
   return !about(a).length && !about(b).length && da.length > 0 && (wa.every((w) => wb.includes(w)) || wb.every((w) => wa.includes(w)));
 }
 
-const ZAD_VERB = has(
+export const ZAD_VERB = has(
   "[وف]?(?:سجل|سجلي|ضيف|ضيفي|ضف|اضف|زود|زودي|فكرني|فكريني|ذكرني|ذكريني|نبهني|نبهيني|صحيني|امسح|امسحي|احذف|احذفي|شيل|شيلي|احجز|احجزي|احسب|احسبي|رتب|رتبي|الغي|اكتب|اكتبي|احفظ|احفظي|افتكر|افتكري|اسال|اسالي)",
 );
-const LEADS_WITH_ORDER = /^(?:شوف|شوفي|قول|قولي|قوليلي|ابعت|ابعتي|بلغ|بلغي|اعمل|اعملي|هات|هاتي|غير|غيري|عدل|عدلي|اجل|اجلي|انقل|انقلي|كلم|كلمي|خلي|شغل|دور|دوري|وقف|رجع|حط|حطي|اقترح|ساعدني|وريني|اديني|عايز|عايزه|عاوز|عاوزه|محتاج|محتاجه)(?=\s|$)/;
+export const LEADS_WITH_ORDER = /^(?:شوف|شوفي|قول|قولي|قوليلي|ابعت|ابعتي|بلغ|بلغي|اعمل|اعملي|هات|هاتي|غير|غيري|عدل|عدلي|اجل|اجلي|انقل|انقلي|كلم|كلمي|خلي|شغل|دور|دوري|وقف|رجع|حط|حطي|اقترح|ساعدني|وريني|اديني|عايز|عايزه|عاوز|عاوزه|محتاج|محتاجه)(?=\s|$)/;
 const ASKS_ZAD = /^(?:ممكن|ينفع|تقدر|تقدري)\s+ت\S{2,}/;
 const QUESTION_WORD = has("مين|امتي|متي|فين|وين|ليه|ليش|ازاي|كيف|كام|كم|بكام|هل|ايه|وش|ايش|شنو|شو");
 const NOT_SURE = has("يمكن|احتمال|غالبا|معرفش|ماعرفش|مدري|مادري|(?:مش|مو|مب) (?:عارف|عارفه|متاكد|متاكده|اكيد)|ما (?:اعرف|ادري)|[هحب]ا?حاول");
 const LATER = has("هقولك|هقوللك|[هب]?رد علي[كج]|بعدين|[هب]شوف|[هب]فكر|لسه مش عارف|لسه مش عارفه");
-const SPENT = /جنيه|ريال|درهم|دينار|^(?:صرفت|دفعت|اشتريت|جبت|سجل)/;
+export const SPENT = /جنيه|ريال|درهم|دينار|^(?:صرفت|دفعت|اشتريت|جبت|سجل)/;
 
 /** An order or a question to Zad, or «هقولك بعدين»: never an answer to somebody else. */
 function forZad(said: string): boolean {
@@ -324,7 +324,7 @@ export function answersIt({ row, on, sure }: AnswerMatch, last: { text: string; 
 
 // ── What may be passed on ────────────────────────────────────────────────────────────────────────────────────────────
 
-const PRIVATE = new RegExp(
+export const PRIVATE = new RegExp(
   "(?:^|\\s)[وف]?(?:(?:ما ?|م|لا )ت(?:قول|عرف|حك|بلغ|جيب|طر|خبر|فتن|ذكر)\\S*|(?:ما ?|م)حدش? (?:يعرف|يدري)|(?:حد|احد) (?:يعرف|يدري)|سر|سري|سرا|" +
     "بين[ين]? وبين[كج]|بيني وبين[كج]|بينا|بيننا|(?:من غير|بدون) ما (?:يعرف|تعرف|تقول|حد|يدري|يدرون)|" +
     "(?:مش|مو|مب|ما|م) ?(?:عايز|عاوز|حابب|حاب|ابي|ابغي|ابغا|ابا|اريد|ودي)ه?(?: \\S+){0,4} [يت](?:عرف\\S*|در(?:ي|و|وا|ون)|علم\\S*|سمع\\S*))(?=\\s|$)",

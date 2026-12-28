@@ -321,12 +321,53 @@ Deno.test("a time alone answers «امتى»", async () => {
   assertEquals(await h.say(KARIM, "الدكتور قال إيه؟"), null, "not about what she was asked");
 });
 
-Deno.test("a second order in the same message is never swallowed", async () => {
+Deno.test("two orders in one message: each person reads their own", async () => {
+  for (const said of ["اسأل هالة تقدر تستنى الفني وقولي لمريم تجيب عيش", "اسأل هالة تقدر تستنى الفني وقول لمريم تجيب عيش"]) {
+    const h = home();
+    assertEquals(await h.say(KARIM, said), "سألت هالة: «تقدري تستني الفني؟».\nسألت مريم: «تقدري تجيبي عيش؟».\nهقولك أول ما يوصل رد.", said);
+    assertEquals(h.chat.map((m) => m.text), ["تقدري تستني الفني؟", "تقدري تجيبي عيش؟"]);
+    assertEquals([h.open(HALA), h.open(MARYAM), h.open(NADIA)], [1, 1, 0]);
+  }
   const h = home();
-  for (
-    const said of ["اسأل هالة تقدر تستنى الفني وقولي لمريم تجيب عيش", "اسأل هالة تقدر تستنى الفني وقول لمريم تجيب عيش", "اسأل هالة وسمير مين فيهم فاضي بكرة"]
-  ) assertEquals(await h.say(KARIM, said), null, said);
+  assertEquals(await h.say(KARIM, "اسأل هالة وسمير مين فيهم فاضي بكرة"), null, "nobody at home is called سمير");
   assertEquals(h.chat, []);
+});
+
+Deno.test("money in hand goes to nobody, and each answer comes back to the one who asked", async () => {
+  const h = home();
+  await h.say(KARIM, "معايا ٢٢٠٠ جنيه في الدرج واسأل هالة تودي ماما نادية الأشعة الساعة ١٢ وشوف مريم تستقبل فني البوتاجاز الساعة ٤ ونص");
+  assertEquals(h.chat.map((m) => m.text), ["تقدري تودي ماما نادية الأشعة الساعة ١٢؟", "تقدري تستقبلي فني البوتاجاز الساعة ٤ ونص؟"]);
+  assertStringIncludes((await h.say(MARYAM, "اه هكون موجودة"))!, "وصّلت ردك لكريم");
+  assertEquals([h.open(HALA), h.open(MARYAM)], [1, 0], "one answer closes one question");
+  assertEquals(h.news.map((n) => n.to), [KARIM]);
+});
+
+Deno.test("with something else in the message the model reads it all, and the orders still go when it claims them", async () => {
+  const h = home(), said = "صرفت ٥٠ على الخضار واسأل هالة تجيب العيال وقول لمريم تسخن الأكل";
+  assertEquals(await h.say(KARIM, said), null);
+  assertEquals(h.chat, []);
+  const turn = await askAfterClaim(KARIM, said, h.port(KARIM));
+  assertEquals(h.chat.map((m) => m.text), ["تقدري تجيبي العيال؟", "تقدري تسخني الأكل؟"]);
+  assertEquals(turn!.executed.map((e) => e.tool), ["relay_to_partner", "relay_to_partner"]);
+});
+
+Deno.test("one of the two has no account: it is said, and the other is still asked", async () => {
+  const h = home({ people: [{ name: "سعاد", relation: "عمة" }] });
+  const reply = await h.say(KARIM, "قول لهالة تجيب عيش وقول لسعاد تعمل الشاي");
+  assertEquals(h.chat.map((m) => m.text), ["تقدري تجيبي عيش؟"]);
+  assertStringIncludes(reply!, "اسم «سعاد» مالوش حساب على زاد");
+});
+
+Deno.test("a Gulf customer's order is in Gulf words, and their dialect is read only when there is one", async () => {
+  const h = home();
+  let read = 0;
+  const turn = (said: string) =>
+    familyQuestionTurn(KARIM, { said, last: "", quoted: null, open: [], gulf: () => (read++, Promise.resolve(true)) }, h.port(KARIM), h.now());
+  for (const said of ["وش صار على الثلاجة", "صرفت ٥٠ ريال قهوة", "خلي المصروف ٥٠"]) assertEquals(await turn(said), null, said);
+  assertEquals(read, 0);
+  await turn("قول لهالة تجيب التمر وشوف مريم تكلم فني المكيف");
+  assertEquals(h.chat.map((m) => m.text), ["تقدرين تجيبين التمر؟", "تقدرين تكلمين فني المكيف؟"]);
+  assertEquals(read, 1);
 });
 
 Deno.test("what she can eat, and who is home now, are not questions about her time", async () => {
@@ -436,7 +477,7 @@ Deno.test("what the system leaves to the model", async () => {
   const h = home();
   for (
     const said of [
-      "اسأل عقل ماما عن مواعيدها بكرة", "اسأل هالة", "اسأل هالة عن الفاتورة", "شوف الجو بكرة", "قول لهالة إني هتأخر", "ابعت لهالة تجيب عيش",
+      "اسأل عقل ماما عن مواعيدها بكرة", "اسأل هالة", "اسأل هالة عن الفاتورة", "شوف الجو بكرة", "قول لهالة إني هتأخر",
       "التلاجة فاضية؟", "أنا فاضي يوم الأربعاء؟", "مين كسب الماتش يوم الجمعة؟", "كلم هالة وقولها الفني جاي", "اسأل البنك عن الرصيد",
       "اسأل هالة تقدر تستنى الفني وسجل ٥٠ جنيه قهوة", "يوسف فاضي بكرة؟",
     ]
