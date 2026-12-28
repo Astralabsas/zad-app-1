@@ -21,7 +21,6 @@ import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/market/application/shown_currency.dart';
 
 import '../support/fonts.dart';
-import '../support/quiet_household.dart';
 
 Future<SupabaseClient> _client(double left) async {
   final client = SupabaseClient(
@@ -86,7 +85,6 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ...quietHouseholdOverrides,
             adsAllowedProvider.overrideWithValue(false),
             shownCurrencyProvider.overrideWithValue('ر.س'),
             supabaseClientProvider.overrideWithValue(client),
