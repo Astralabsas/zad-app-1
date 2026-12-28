@@ -26,8 +26,8 @@ const piece = (source: string, from: string, to = "\n}\n") => {
 };
 
 Deno.test("no Egyptian word is left in what the rules say to a Gulf customer", async () => {
-  const [answers, cards, staff, index, kin, family, familyTurn, matter, plan] = await Promise.all(
-    ["systemAnswers.ts", "dailyCards.ts", "staff.ts", "index.ts", "kinAsk.ts", "familyQuestion.ts", "familyQuestionTurn.ts", "homeMatter.ts", "openPlan.ts"].map(read),
+  const [answers, cards, staff, index, kin, family, familyTurn, matter, plan, report] = await Promise.all(
+    ["systemAnswers.ts", "dailyCards.ts", "staff.ts", "index.ts", "kinAsk.ts", "familyQuestion.ts", "familyQuestionTurn.ts", "homeMatter.ts", "openPlan.ts", "familyReport.ts"].map(read),
   );
   const said = {
     answers: sentences(piece(answers, "export function leftAfter") + piece(answers, "export function answerAsk", "function restockAnswer")),
@@ -38,6 +38,7 @@ Deno.test("no Egyptian word is left in what the rules say to a Gulf customer", a
     ],
     kin: sentences(piece(kin, "function question") + piece(kin, "async function carryOut")),
     family: sentences(piece(familyTurn, "const SAY = {", "\n};\n") + piece(family, "export function repliesText") + piece(family, "export function whoText") + piece(family, "export const offerToAsk", "\n")),
+    report: sentences(piece(report, "const SAY = {", "\n};\n")),
     plan: sentences(
       piece(plan, "export async function loadPlan", "// ── what is said") + piece(plan, "export function planText", "/** For both prompts") + piece(plan, "export function buySteps"),
     ),

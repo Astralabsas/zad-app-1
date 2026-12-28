@@ -463,6 +463,7 @@ export interface Reply { id: string; name: string; answer: string | null }
 function peopleOf(rows: readonly AskRow[]): Reply[] {
   const people = new Map<string, Reply>();
   for (const r of rows) {
+    if (r.status === "done" && !r.payload.answer) continue; // somebody else did it: no reply is awaited
     const id = r.to_user_id ?? "";
     if (!people.has(id)) people.set(id, { id, name: r.payload.to_alias ?? "فرد من العيلة", answer: r.status === "done" ? r.payload.answer ?? null : null });
   }

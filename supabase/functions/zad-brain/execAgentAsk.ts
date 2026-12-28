@@ -12,6 +12,7 @@ import { type Domain } from "../_shared/or/visibilityMatrix.ts";
 import { answerFromScope, type Fact } from "../_shared/agentAsk.ts";
 import { askOwnerText, declinedText, relayAnswerText } from "../_shared/agentAskText.ts";
 import { parsePermissionReply } from "../_shared/permissionReply.ts";
+import type { WorkNote } from "./familyWork.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import type { RelayPort } from "./execFamilyRelay.ts";
@@ -29,7 +30,11 @@ export const askTtlMs = (payload?: { free?: boolean } | null) => payload?.free ?
 export interface AskRow {
   id: string; status: string; from_user_id: string; to_user_id?: string; family_id: string; created_at: string; done_at?: string | null;
   /** RLS: الاتنين يقدروا يقروا الصف، فـanswer هو الكلام اللي ينفع يوصل بس. */
-  payload: { question?: string; domain?: string; answer?: string; free?: boolean; from_alias?: string; to_alias?: string };
+  payload: {
+    question?: string; domain?: string; answer?: string; free?: boolean; from_alias?: string; to_alias?: string;
+    /** What was said about it since, by whoever did some of it (familyWork.ts). */
+    notes?: WorkNote[];
+  };
 }
 
 export interface AgentAskPort {
@@ -39,8 +44,8 @@ export interface AgentAskPort {
   facts(ownerId: string, familyId: string, domain: Domain, nowMs: number): Promise<Fact[]>;
   insert(row: Record<string, unknown>): Promise<string | null>;
   get(id: string, userId: string): Promise<AskRow | null>;
-  /** تحويل مشروط من delivered: true لو الصف ده بتاعنا (الرد مرة واحدة). */
-  settle(id: string, from: string, to: "done" | "declined" | "expired", payload: Record<string, unknown>): Promise<boolean>;
+  /** تحويل مشروط من delivered: true لو الصف ده بتاعنا (الرد مرة واحدة). «delivered» = part of it is done and the rest still waits. */
+  settle(id: string, from: string, to: "done" | "declined" | "expired" | "delivered", payload: Record<string, unknown>): Promise<boolean>;
   notify(userId: string, title: string, body: string, typed?: readonly string[]): Promise<void>;
   /** B في ساعات هدوءه دلوقتي؟ */
   quiet(userId: string, nowMs: number): Promise<boolean>;
@@ -222,7 +227,7 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       return (data as AskRow | null) ?? null;
     },
     async settle(id, from, to, payload) {
-      const { data } = await sb.from("zad_agent_handoffs").update({ status: to, payload, done_at: new Date().toISOString() }).eq("id", id).eq("status", from).select("id");
+      const { data } = await sb.from("zad_agent_handoffs").update({ status: to, payload, ...(to === "delivered" ? {} : { done_at: new Date().toISOString() }) }).eq("id", id).eq("status", from).select("id");
       return (data ?? []).length === 1;
     },
     async quiet(userId, nowMs) { return (await supabaseDeliveryPort(sb).recipientClock(userId)).quiet(nowMs); },
