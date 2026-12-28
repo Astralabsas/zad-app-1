@@ -13,6 +13,7 @@ import {
 import { mayBeNews, readNews } from "./familyNews.ts";
 import { type FamilyOrders, mayOrder, readOrders } from "./familyOrders.ts";
 import { loadSharedHistory } from "./sharedConversation.ts";
+import { type HappenedPort, supabaseHappenedPort } from "./askHappened.ts";
 
 export interface FamilyTurnPort {
   /** The relay_to_partner tool, with its own checks and log. */
@@ -23,6 +24,8 @@ export interface FamilyTurnPort {
   asks: AgentAskPort;
   /** Zad's last words to this person, and when. */
   lastSaid(): Promise<{ text: string; at?: string } | null>;
+  /** The day parts this person agreed to, for the answer to «حصل؟» (askHappened.ts). */
+  happened?: HappenedPort;
 }
 
 export interface FamilyTurn {
@@ -302,7 +305,7 @@ export async function askAfterClaim(userId: string, said: string, port: FamilyTu
 
 export function supabaseFamilyTurnPort(sb: SupabaseClient, userId: string, relay: FamilyTurnPort["relay"]): FamilyTurnPort {
   return {
-    relay, who: supabaseRelayPort(sb), asks: supabaseAgentAskPort(sb),
+    relay, who: supabaseRelayPort(sb), asks: supabaseAgentAskPort(sb), happened: supabaseHappenedPort(sb, userId),
     async withoutAccount() {
       const { data } = await sb.from("zad_household_members").select("display_name,relation").eq("user_id", userId)
         .is("archived_at", null).is("linked_user_id", null).is("family_member_id", null).neq("kind", "self").limit(60);

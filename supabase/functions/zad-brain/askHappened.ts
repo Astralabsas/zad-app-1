@@ -1,0 +1,179 @@
+// Somebody agreed to a part, its time passed and nobody said how it went: Zad asks the one who took it «حصل؟», once.
+// The answer is read with no model against that line only. «آه» closes the part; «لأ» leaves it open and offers to tell the asker.
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { proactiveTurn } from "../_shared/conversationLog.ts";
+import { loadFamilyScope } from "../_shared/familyScope.ts";
+import { inDialect } from "../_shared/gulfWording.ts";
+import { clock } from "../_shared/or/familyDayText.ts";
+import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
+import { accountsOfPart, type RunPart } from "./dailyBrain.ts";
+import type { AgreedTask, Appt, DayPart } from "./dayChange.ts";
+import { isSurprise } from "./execFamilyRelay.ts";
+import { allowedNow, type FamPush } from "./familyAwareWiring.ts";
+import { plain } from "./familyQuestion.ts";
+
+const MIN = 60_000, HOUR = 60 * MIN;
+/** Asked within the first; an answer still counts within the second. */
+const ASK_FOR = 12 * HOUR, ANSWER_FOR = 36 * HOUR;
+
+/** The hour it really had: the record's, unless the plan agreed on another one than the record held. */
+function atItsHour(task: AgreedTask, appt: Appt): AgreedTask {
+  const live = Date.parse(appt.starts_at), agreed = Date.parse(task.start);
+  if (!Number.isFinite(live) || (task.was && Math.abs(live - Date.parse(task.was)) < 10 * MIN)) return task;
+  return { ...task, start: appt.starts_at, end: new Date(live + Date.parse(task.end) - agreed).toISOString() };
+}
+
+export type AskedPart = DayPart & { payload: (DayPart["payload"] & { plan_key?: string }) | null };
+export interface Overdue { part: AskedPart; task: AgreedTask; appts: Appt[] }
+
+/**
+ * Parts whose time passed 45 min to 12 h ago with no word. Closing is per part, so a part is asked about once, when its last
+ * live task has ended. A task that is done, cancelled or deleted is not asked about.
+ * Chat-agreed asks are not here: openPlan.ts judges them «quiet» by age, not by an hour that passed.
+ */
+export function overdue(parts: readonly AskedPart[], appointments: readonly Appt[], nowMs: number, within = ASK_FOR): Overdue[] {
+  return parts.flatMap((part): Overdue[] => {
+    // Only a day-plan part has «agreed but not done» (status done, done_at null).
+    if (!(part.status === "accepted" || part.status === "done") || part.done_at || !part.payload?.plan_key) return [];
+    const live = (part.payload.tasks ?? []).flatMap((agreed) => {
+      const appt = appointments.find((a) => a.id === agreed.id);
+      if (appt?.status !== "upcoming" || isSurprise(agreed.title) || isSurprise(appt.title)) return [];
+      const task = atItsHour(agreed, appt);
+      return [{ task, appt, end: Date.parse(task.end) }];
+    }).sort((a, b) => a.end - b.end);
+    const last = live.at(-1);
+    if (!last || !(nowMs - last.end >= 45 * MIN && nowMs - last.end <= within)) return [];
+    return [{ part, task: last.task, appts: live.map((l) => l.appt) }];
+  });
+}
+
+export const HAPPENED_WORDS = "{what} كان الساعة {old}. حصل؟";
+export const STILL_OPEN_WORDS = "تمام، لسه مفتوح.";
+export const TELL_ASKER_WORDS = " تحب أبلّغ {asker}: «{bare} لسه ماتمش»؟";
+export const CLOSED_WORDS = "تمام، حسبتها خلصت.";
+export const CLOSED_TOLD_WORDS = "تمام، بلّغت {asker}.";
+export const NEWS_TITLE = "خبر من {who}";
+export const NEWS_BODY = "{what}: خلصت.";
+
+const fill = (words: string, with_: Record<string, string>) => words.replace(/\{(\w+)\}/g, (_, k) => with_[k]);
+
+function named(o: Overdue) {
+  if (o.appts.some((a) => a.kind === "private")) return { what: "الميعاد", bare: "الميعاد" };
+  const titles = o.appts.map((a) => `«${a.title.replace(/[«»]/g, "").trim()}»`).join(" و");
+  return { what: `ميعاد ${titles}`, bare: `ميعاد ${titles.replace(/[«»]/g, "")}` };
+}
+
+export function happenedText(o: Overdue, timeZone: string): string {
+  const d = new Date(o.task.start);
+  return fill(HAPPENED_WORDS, { what: named(o).what, old: clock(Math.floor(d.getTime() / MIN) + tzOffsetMin(d, timeZone)) });
+}
+
+const COLS = "id,title,kind,starts_at,status,user_id,for_person";
+const rows = <T>(r: { data: unknown; error: unknown }): T[] => {
+  if (r.error) throw new Error((r.error as { message?: string }).message ?? "read failed");
+  return (r.data ?? []) as T[];
+};
+
+/** Agreed day parts that may be overdue, with their appointment rows. One read; with no part, nothing else is read. */
+async function load(sb: SupabaseClient, nowMs: number, to?: string): Promise<{ parts: AskedPart[]; appts: Appt[] }> {
+  let q = sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,status,done_at,payload").eq("handoff_kind", "errand")
+    .in("status", ["accepted", "done"]).is("done_at", null).gte("payload->>day", new Date(nowMs - 48 * HOUR).toISOString().slice(0, 10));
+  if (to) q = q.eq("to_user_id", to);
+  // shortcut: 500 open parts of the last two days in one read; page it when the homes outgrow that.
+  const parts = rows<AskedPart>(await q.limit(500)).filter((p) => p.payload?.tasks?.length);
+  if (!parts.length) return { parts, appts: [] };
+  const ids = [...new Set(parts.flatMap((p) => p.payload!.tasks!.map((t) => t.id)))];
+  return { parts, appts: rows<Appt>(await sb.from("zad_appointments").select(COLS).in("id", ids)) };
+}
+
+const zoneOf = async (sb: SupabaseClient, userId: string) =>
+  // shortcut: an account with no timezone is read as Cairo, as runFamilyAware does.
+  rows<{ timezone: string | null }>(await sb.from("zad_users").select("timezone").eq("id", userId))[0]?.timezone || "Africa/Cairo";
+
+export interface AskHappenedDeps {
+  push: FamPush;
+  /** The line in the account's own dialect. */
+  word: (userId: string, text: string) => Promise<string>;
+}
+
+/** On the wake-suggestions cron, so a home where nobody writes is asked too. One question per person per run. */
+export async function runAskHappened(sb: SupabaseClient, deps: AskHappenedDeps, now: Date = new Date(), run: RunPart = {}): Promise<number> {
+  let sent = 0;
+  const { parts, appts } = await load(sb, now.getTime());
+  const due = overdue(parts, appts, now.getTime());
+  for (const who of accountsOfPart([...new Set(due.map((o) => o.part.to_user_id))], run.part, run.parts)) {
+    try {
+      const keyed = due.filter((o) => o.part.to_user_id === who).map((o) => ({ o, key: `aware:happened:${o.part.id}:${o.task.id}` }));
+      const told = new Set(
+        rows<{ channel: string }>(await sb.from("zad_attention_sends").select("channel").eq("user_id", who).in("channel", keyed.map((k) => k.key))).map((r) => r.channel),
+      );
+      const next = keyed.find((k) => !told.has(k.key));
+      if (!next) continue;
+      const scope = await loadFamilyScope(sb, who);
+      const self = scope.members.find((m) => m.id === who);
+      if (scope.degraded || !self || self.minor || !(await allowedNow(sb, who, now))) continue;
+      const text = await deps.word(who, happenedText(next.o, await zoneOf(sb, who)));
+      // Over today's cap: said on a later run.
+      if ((await deps.push(who, "زاد", text)) === "capped") continue;
+      await sb.from("zad_chat_turns").insert({ user_id: who, role: "assistant", text: proactiveTurn("", text) });
+      await sb.from("zad_attention_sends").insert({ user_id: who, channel: next.key, critical: true });
+      sent++;
+    } catch (e) {
+      console.error("[ask_happened] person failed:", (e as Error).message);
+    }
+  }
+  return sent;
+}
+
+export interface HappenedPort {
+  /** This person's agreed parts and the asker's name on each. */
+  mine(nowMs: number): Promise<{ parts: AskedPart[]; appts: Appt[]; timeZone: string; names: Record<string, string> }>;
+  /** done_at, through the same function the confirm button uses. */
+  confirm(handoffId: string): Promise<boolean>;
+}
+
+export function supabaseHappenedPort(sb: SupabaseClient, userId: string): HappenedPort {
+  return {
+    async mine(nowMs) {
+      const found = await load(sb, nowMs, userId);
+      if (!found.parts.length) return { ...found, timeZone: "", names: {} };
+      const scope = await loadFamilyScope(sb, userId);
+      return { ...found, timeZone: await zoneOf(sb, userId), names: Object.fromEntries(scope.members.map((m) => [m.id, m.alias])) };
+    },
+    async confirm(handoffId) {
+      const { data, error } = await sb.rpc("zad_day_plan_confirm_service", { p_user: userId, p_handoff: handoffId, p_done: true });
+      return !error && (data as { ok?: boolean } | null)?.ok === true;
+    },
+  };
+}
+
+// Matched on plain(): the whole message, so «آه بس الخياط مقفل» is left to the rest of the chat.
+const DID = /^(?:(?:اه|ايوه|ايوا|اي|نعم|اكيد|yes)(?: (?:حصل|صار|تم|خلصته?|خلصتها|خلصنا))?|حصل|صار|تم|خلصته|خلصتها|خلصت|خلاص خلصته?)(?: (?:يا زاد|الحمد لله|الحمدلله))?$/;
+const NOT_YET = /^(?:(?:لا|لاء|لأ|no)(?: (?:لسه|لسا|ليسا|بعدني))?|لسه|لسا|لسه لا|ما ?حصلش|ما حصل|ما صار|ما ?خلصتش|ما خلصت|لسه ما ?خلصتش)(?: (?:يا زاد|والله))?$/;
+
+export const mayAnswerHappened = (said: string): boolean => DID.test(plain(said)) || NOT_YET.test(plain(said));
+
+/** The answer to «حصل؟», only when that line is Zad's last one. null = not about it, the turn goes on. */
+export async function happenedAnswer(
+  said: string, port: HappenedPort, lastSaid: () => Promise<{ text: string } | null>,
+  notify: (userId: string, title: string, body: string, typed: string[]) => Promise<void>, me: () => Promise<string>, nowMs: number,
+): Promise<{ reply: string; closed: boolean; names: string[] } | null> {
+  if (!mayAnswerHappened(said)) return null;
+  const last = (await lastSaid())?.text.trim() ?? "";
+  if (!/(?:حصل|صار)[؟?]$/.test(last)) return null;
+  const { parts, appts, timeZone, names } = await port.mine(nowMs);
+  const o = overdue(parts, appts, nowMs, ANSWER_FOR).find((o) => {
+    const line = happenedText(o, timeZone);
+    return last.endsWith(line) || last.endsWith(inDialect(line, "SA"));
+  });
+  if (!o) return null;
+  const asker = o.part.from_user_id, other = asker === o.part.to_user_id ? "" : names[asker] ?? "";
+  const words = { ...named(o), asker: other };
+  if (!DID.test(plain(said))) return { reply: STILL_OPEN_WORDS + (other ? fill(TELL_ASKER_WORDS, words) : ""), closed: false, names: [other] };
+  if (!await port.confirm(o.part.id)) return null;
+  if (other) {
+    const who = await me();
+    await notify(asker, fill(NEWS_TITLE, { who }), fill(NEWS_BODY, words), [who, words.what]);
+  }
+  return { reply: other ? fill(CLOSED_TOLD_WORDS, words) : CLOSED_WORDS, closed: true, names: [other] };
+}
