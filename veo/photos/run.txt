@@ -1,7 +1,6 @@
-ny_family2
-ny_home2
-g_door
-g_store
-g_kitchen
-g_table
-g_stairs
+s_aisle
+s_dinner
+s_window
+s_stairs
+s_taxi
+s_bridge

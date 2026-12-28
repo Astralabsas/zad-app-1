@@ -324,6 +324,66 @@
     "zado_happy"
    ],
    "seed": 21
+  },
+  {
+   "id": "s_aisle",
+   "p": "In an old supermarket aisle with green garlands above the shelves: a Saudi mother in a long camel wool coat and a beige hijab holds a wire basket and reaches for a jar on the top shelf, the green creature stands on the floor next to her and looks up, a father with short black hair, bare head and short beard in a dark overcoat walks behind them. The creature keeps the same pose as in the reference picture: only two arms, raised happily to the sides, empty mittens. Any scarf sits low, well below his open mouth. Still from a 1990s family holiday movie shot on 35mm film, natural candid acting, medium shot at eye level, tungsten light, soft round bokeh of tiny warm lights, muted browns, camel, burgundy and forest green, low saturation, slight halation, fine film grain.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 33
+  },
+  {
+   "id": "s_dinner",
+   "p": "A grand dining room at night with a burning stone fireplace and candles: in the near foreground a huge tray of rice with roast chicken, out of focus; around the table sit a father with short black hair, bare head and a short black beard, in a cream knitted sweater, a mother in a beige hijab and a burgundy wool dress, a grandmother in a white headscarf and a young son, all looking with surprise at the green creature who stands on a chair at the far end of the table. The creature keeps the same pose as in the reference picture: only two arms, raised happily to the sides, empty mittens. Any scarf sits low, well below his open mouth. Still from a 1990s family holiday movie shot on 35mm film, natural candid acting, medium shot at eye level, tungsten light, soft round bokeh of tiny warm lights, muted browns, camel, burgundy and forest green, low saturation, slight halation, fine film grain.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 33
+  },
+  {
+   "id": "s_window",
+   "p": "At a tall window of an old house on a snowy night: a young Saudi boy in a burgundy sweater, seen from behind, and the green creature, seen from the front, stand by the window seat, big snowflakes and street lamps outside, a brass lamp glows. The creature keeps the same pose as in the reference picture: only two arms, raised happily to the sides, empty mittens. Any scarf sits low, well below his open mouth. Still from a 1990s family holiday movie shot on 35mm film, natural candid acting, medium shot at eye level, tungsten light, soft round bokeh of tiny warm lights, muted browns, camel, burgundy and forest green, low saturation, slight halation, fine film grain.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 33
+  },
+  {
+   "id": "s_stairs",
+   "p": "In the grand hall of an old New York house: a mother in a beige hijab and a burgundy wool dress comes down a wide wooden staircase wrapped with green garland and tiny lights and laughs, at the bottom of the stairs the green creature greets her, a small old brown suitcase on the floor next to him. The creature keeps the same pose as in the reference picture: only two arms, raised happily to the sides, empty mittens. Any scarf sits low, well below his open mouth. Still from a 1990s family holiday movie shot on 35mm film, natural candid acting, medium shot at eye level, tungsten light, soft round bokeh of tiny warm lights, muted browns, camel, burgundy and forest green, low saturation, slight halation, fine film grain.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 33
+  },
+  {
+   "id": "s_taxi",
+   "p": "On the back seat of an old yellow New York taxi at night, seen from the front seat: a young Saudi boy in a blue coat and a mother in a beige hijab and a camel coat sit with the green creature between them, all laughing, city lights and falling snow blurred through the windows. The creature keeps the same pose as in the reference picture: only two arms, raised happily to the sides, empty mittens. Any scarf sits low, well below his open mouth. Still from a 1990s family holiday movie shot on 35mm film, natural candid acting, medium shot at eye level, tungsten light, soft round bokeh of tiny warm lights, muted browns, camel, burgundy and forest green, low saturation, slight halation, fine film grain.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 33
+  },
+  {
+   "id": "s_bridge",
+   "p": "In a snowy New York park at dusk: a Saudi father with short black hair, bare head and short beard in a long camel coat and a mother in a cream coat and beige hijab walk on a stone bridge, the green creature stands in front of them in the snow, warm lamps and tall buildings in the haze. The creature keeps the same pose as in the reference picture: only two arms, raised happily to the sides, empty mittens. Any scarf sits low, well below his open mouth. Still from a 1990s family holiday movie shot on 35mm film, natural candid acting, medium shot at eye level, tungsten light, soft round bokeh of tiny warm lights, muted browns, camel, burgundy and forest green, low saturation, slight halation, fine film grain.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 33
   }
  ]
 }
