@@ -4,7 +4,7 @@ name: Promo photos
 on:
   push:
     branches: [promo/shorts]
-    paths: ['veo/photos/run.txt']  # change this file to draw; one run at a time, few jobs, so production deploys keep their slots
+    paths: ['veo/photos/run.txt']  # the shot ids to draw, one per line; one run at a time, few jobs, so production deploys keep their slots
 
 concurrency: { group: promo-photos, cancel-in-progress: true }
 
@@ -19,11 +19,11 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: veo/photos }
       - id: i
-        run: echo "ids=$(jq -c '[.shots[]|select(.done|not)|.id]' veo/photos/prompts.json)" >> "$GITHUB_OUTPUT"
+        run: echo "ids=$(jq -Rnc '[inputs|select(length>0)]' veo/photos/run.txt)" >> "$GITHUB_OUTPUT"
   photo:
     needs: list
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 150
     strategy: { max-parallel: 4, fail-fast: false, matrix: { id: "${{ fromJSON(needs.list.outputs.ids) }}" } }
     steps:
       - uses: actions/checkout@v4
