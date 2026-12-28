@@ -2,10 +2,12 @@
 // cancelled, and the money runs short. After its hour passes Zad asks «حصل؟». The production schema and the production code; only
 // the clock is ours, so a whole day takes seconds. The stage and its stand-ins: family_stage.ts, harness.ts.
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { runAskHappened } from "../../functions/zad-brain/askHappened.ts";
-import { runDayChange } from "../../functions/zad-brain/dayChange.ts";
 import { asked, at, door, family, ID, plus, say, type Who } from "./family_stage.ts";
 import { BASE, check, db, finish } from "./harness.ts";
+
+// After the stage has set the environment these modules read as they load.
+const { runAskHappened } = await import("../../functions/zad-brain/askHappened.ts");
+const { runDayChange } = await import("../../functions/zad-brain/dayChange.ts");
 
 const TOMORROW = plus(1), YESTERDAY = plus(-1);
 const sb = createClient(BASE, Deno.env.get("E2E_KEY")!, { auth: { persistSession: false } });

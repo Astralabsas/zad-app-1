@@ -117,6 +117,10 @@ Deno.test("the sender alone is told, once, and again when it moves again", async
   assertEquals((await run(appts, { tables: first.tables })).pushed, []);
   appts[0].starts_at = "2026-12-20T16:00:00+00:00";
   assertStringIncludes((await run(appts, { tables: first.tables })).pushed[0][1], "7:00 م");
+  // Then the one who took it becomes busy at the new hour: that is another change.
+  appts.push(own(NOURA, "2026-12-20T16:00:00+00:00"));
+  assertStringIncludes((await run(appts, { tables: first.tables })).pushed[0][1], "سامي");
+  assertEquals((await run(appts, { tables: first.tables })).pushed, []);
 });
 
 Deno.test("busy: another free adult is named, and nothing private is", async () => {

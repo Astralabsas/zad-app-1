@@ -147,7 +147,7 @@ async function tellSender(
   const appts = [...agreed, ...theirs, ...taken];
   const changes = changedParts(named, appts, nowMs);
   const keyed = changes.map((c) => ({
-    c, key: `aware:day:${c.part.id}:${c.task.id}:${c.kind === "cancelled" ? "cancelled" : `${Date.parse(c.appt!.starts_at)}${c.kind === "clash" ? ":busy" : ""}`}`,
+    c, key: `aware:day:${c.part.id}:${c.task.id}:${c.kind === "cancelled" ? "cancelled" : `${Date.parse(c.appt!.starts_at)}${c.busy ? ":busy" : ""}`}`,
   }));
   const told = keyed.length ? await toldOf(sb, sender, keyed.map((k) => k.key)) : new Set<string>();
   const next = keyed.find((k) => !told.has(k.key));
