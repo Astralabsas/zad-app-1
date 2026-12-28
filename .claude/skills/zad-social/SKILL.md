@@ -52,7 +52,7 @@ Something already happening, a number that hurts, or a line people say at home. 
 - Realistic generated people or scenes need the platform's AI label. Tell the owner it is needed and confirm it is on before publishing.
 
 ## Publishing with Buffer (Free plan)
-Free holds 3 channels and 10 scheduled posts per channel at a time, and 30 days of numbers. Connector: `https://mcp.buffer.com/mcp`. Instagram must be a professional account; TikTok a business account.
+Free holds 3 channels and 10 scheduled posts per channel at a time, and 30 days of numbers. Use the `buffer` CLI (signed in by the owner on 2026-12-28; read `buffer context` first). Before any write, run `buffer channels list` and confirm each page really is a Zad page, then `--dry-run`. Never post the same video twice on one page. Instagram must be a professional account; TikTok a business account.
 
 1. First time: `get_account`, `list_channels`, then one **draft** as a trial. Never test with a public post.
 2. Upload: MP4, up to 1 GB, 1080x1920. Set the cover with `thumbnailOffset`.
