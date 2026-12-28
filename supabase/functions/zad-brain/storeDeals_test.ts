@@ -203,3 +203,13 @@ Deno.test("run log reasons: the core's, the dropped heading and the door's refus
   countRefusal(why, null, { message: "x" });
   assertEquals(why, { no_price: 2, not_an_item: 1, db_already_over: 1, db_rpc_error: 1 });
 });
+
+Deno.test("a hashtag that does not exist gives its turn away; a refused token does not", async () => {
+  const { instagramHasNone } = await import("./storeDeals.ts");
+  assertEquals(["OAuthException/24", "OAuthException/190", "OAuthException/10", "instagram_500", null].map(instagramHasNone), [true, false, false, false, false]);
+});
+
+Deno.test("trends are looked for only where the last days have none", async () => {
+  const { trendCountriesDue } = await import("./storeDeals.ts");
+  assertEquals(trendCountriesDue([{ country: "sa" }, { country: "EG" }, { country: "EG" }, { country: "KW" }, { country: "egypt" }], [{ country: "KW" }]), ["EG", "SA"]);
+});

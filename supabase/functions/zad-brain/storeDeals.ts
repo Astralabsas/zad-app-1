@@ -28,6 +28,16 @@ export function isInstagramHashtagDay(now: Date): boolean {
   return day === 1 || day === 4;
 }
 
+/** Meta's code 24: the hashtag does not exist. Asking again tomorrow gets the same answer; a refused token (190, 10) may not. */
+export const instagramHasNone = (reason: unknown): boolean => /\/24$/.test(String(reason ?? ""));
+
+/** A country's trends stand this long before they are looked for again. */
+export const TRENDS_FRESH_DAYS = 3;
+export function trendCountriesDue(users: ReadonlyArray<{ country: string }>, recent: ReadonlyArray<{ country: string }>): string[] {
+  const has = new Set(recent.map((r) => String(r.country).toUpperCase()));
+  return [...new Set(users.map((u) => String(u.country).toUpperCase()))].filter((c) => /^[A-Z]{2}$/.test(c) && !has.has(c)).sort();
+}
+
 const sameStore = (a: string, b: string) => a.trim().replace(/\s+/g, " ") === b.trim().replace(/\s+/g, " ");
 
 /** On the other days: the stores not known to lack an account, [INSTAGRAM_STORES_PER_RUN] at most, in their turn. */

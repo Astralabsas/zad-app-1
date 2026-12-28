@@ -3860,7 +3860,7 @@ async function handle(req: Request): Promise<Response> {
         const trends = readWeekTrends(parsed, hits);
         return jsonResponse({
           ok: answer.ok, trends, hits: found.length + (youtube?.items.length ?? 0), videos: hits.length, search: lastWebSearchSource,
-          ...(answer.ok ? {} : { reason: "model_failed" }),
+          ...(!answer.ok ? { reason: "model_failed" } : parsed === null ? { reason: "bad_json" } : trends.length === 0 ? { reason: "none_chosen" } : {}),
         });
       }
 
