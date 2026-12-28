@@ -135,6 +135,14 @@ class _Kids extends KidsModeController {
   KidsModeState build() => (manual: manual, pinUnlocked: false);
 }
 
+class _OpenVault extends FamilyVaultController {
+  @override
+  VaultState build() => const VaultState(VaultStage.open);
+
+  @override
+  Future<bool> save(VaultItem item) async => true;
+}
+
 InFamily _asRole(FamilyRole role) => InFamily(
   Family(
     id: 'f1',
@@ -461,6 +469,52 @@ void main() {
       expect(find.byType(TextField), findsNothing);
       expect(server.calls, 0);
     });
+
+    testWidgets(
+      'edit dialog enables save while typing and disables when empty',
+      (t) async {
+        await t.pumpWidget(
+          ProviderScope(
+            overrides: <Override>[
+              familyVaultControllerProvider.overrideWith(_OpenVault.new),
+            ],
+            child: const MaterialApp(home: FamilyVaultScreen()),
+          ),
+        );
+        await t.pump();
+        await t.tap(find.byKey(const Key('vault-add')));
+        await t.pumpAndSettle();
+
+        FilledButton saveButton() => t.widget<FilledButton>(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(FilledButton),
+          ),
+        );
+        final fields = find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        );
+
+        expect(saveButton().onPressed, isNull);
+
+        await t.enterText(fields.first, '   ');
+        await t.pump();
+        expect(saveButton().onPressed, isNull);
+
+        await t.enterText(fields.first, 'Passport');
+        await t.pump();
+        expect(saveButton().onPressed, isNotNull);
+
+        await t.enterText(fields.first, '');
+        await t.pump();
+        expect(saveButton().onPressed, isNull);
+
+        await t.enterText(fields.last, 'A123');
+        await t.pump();
+        expect(saveButton().onPressed, isNotNull);
+      },
+    );
   });
 }
 

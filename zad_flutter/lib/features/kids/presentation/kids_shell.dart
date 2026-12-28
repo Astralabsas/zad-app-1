@@ -71,7 +71,7 @@ class _KidsShellState extends ConsumerState<KidsShell> {
     body: IndexedStack(
       index: _index,
       children: <Widget>[
-        KidsHome(onOpenFamily: () => setState(() => _index = 1)),
+        const KidsHome(),
         ZadSlots.familyScreen(showFinancials: false),
       ],
     ),
