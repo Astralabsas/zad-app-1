@@ -1,9 +1,9 @@
 e6_shelf
 e6_bags
 e6_jars
-s_aisle
+r_kitchen
+r_majlis
+r_car
 s_dinner
-s_window
-s_stairs
 s_taxi
-s_bridge
+s_aisle

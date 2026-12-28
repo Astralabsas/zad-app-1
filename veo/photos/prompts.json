@@ -418,6 +418,46 @@
     "abu_fahd"
    ],
    "seed": 11
+  },
+  {
+   "id": "r_kitchen",
+   "plain": 1,
+   "p": "Morning in an ordinary Saudi family kitchen: a mother in a loose home dress and a simple beige headscarf pours coffee from a thermos and laughs, a young son in school clothes eats at the table, the green creature stands on the kitchen floor next to the table, breakfast plates, bread and eggs on the table, sunlight from the window. The green creature: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. The creature is a real physical character in the room, about knee-high, soft matte silicone skin with tiny surface texture and dust, true contact shadow, light of the room on him; he keeps the same pose as in the reference picture: only two arms, raised happily to the sides, empty mittens. Unedited documentary photo taken by a family member with a modern phone camera: natural daylight, true colours, no colour filter, no film look, real skin texture with pores, real fabric creases, ordinary slightly messy home, small imperfect framing, everything sharp enough to see details, no text, no logos.",
+   "w": 640,
+   "h": 1136,
+   "steps": 5,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 41,
+   "raw": 1
+  },
+  {
+   "id": "r_majlis",
+   "plain": 1,
+   "p": "Friday lunch on the floor of an ordinary Saudi living room: a father with a short beard in a white thobe, a grandmother in a white headscarf and two children sit around a big tray of rice and chicken on a plastic sheet, the green creature sits with them between the children, bright daylight. The green creature: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. The creature is a real physical character in the room, about knee-high, soft matte silicone skin with tiny surface texture and dust, true contact shadow, light of the room on him; he keeps the same pose as in the reference picture: only two arms, raised happily to the sides, empty mittens. Unedited documentary photo taken by a family member with a modern phone camera: natural daylight, true colours, no colour filter, no film look, real skin texture with pores, real fabric creases, ordinary slightly messy home, small imperfect framing, everything sharp enough to see details, no text, no logos.",
+   "w": 640,
+   "h": 1136,
+   "steps": 5,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 41,
+   "raw": 1
+  },
+  {
+   "id": "r_car",
+   "plain": 1,
+   "p": "In the driveway of a Saudi house on a sunny winter morning: a father with a short beard in a white thobe loads bags and a rolled rug into the open back of a plain white family car for a trip, a young daughter laughs, the green creature sits in the open trunk between the bags. The green creature: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him. The creature is a real physical character in the room, about knee-high, soft matte silicone skin with tiny surface texture and dust, true contact shadow, light of the room on him; he keeps the same pose as in the reference picture: only two arms, raised happily to the sides, empty mittens. Unedited documentary photo taken by a family member with a modern phone camera: natural daylight, true colours, no colour filter, no film look, real skin texture with pores, real fabric creases, ordinary slightly messy home, small imperfect framing, everything sharp enough to see details, no text, no logos.",
+   "w": 640,
+   "h": 1136,
+   "steps": 5,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 41,
+   "raw": 1
   }
- ]
+ ],
+ "real": "Unedited documentary photo taken by a family member with a modern phone camera: natural daylight, true colours, no colour filter, no film look, real skin texture with pores, real fabric creases, ordinary slightly messy home, small imperfect framing, everything sharp enough to see details, no text, no logos."
 }
