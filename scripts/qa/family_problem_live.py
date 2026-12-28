@@ -224,6 +224,8 @@ def problem(path, pid):
         end = {"who": first, "says": "طمني إيه اللي خلص وإيه اللي فاضل ومين عليه إيه ومعانا كام", "must": [json.dumps(p["end"], ensure_ascii=False)], "never": []}
         for n, t in enumerate([*p["turns"], end], 1):
             who, text = key[t["who"]], shifted(t["says"], by, country)
+            # A real family does not send eight messages a minute, and the small production database stalls for everybody when one does.
+            time.sleep(float(os.environ.get("ZAD_QA_PAUSE", "25")))
             print(f"\n===== {n}. {t['who']}")
             say(s, who, text)
             # The person agrees to what they said themselves: a card with their own amount.
