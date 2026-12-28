@@ -36427,6 +36427,54 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'صوت المنبّه في تليفونك على صفر، فمش هتسمع حاجة. علّيه من أزرار الصوت أو الإعدادات.'**
   String get alarmTestMuted;
+
+  /// Home plan card
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة البيت'**
+  String get homePlanTitle;
+
+  /// Home plan card
+  ///
+  /// In ar, this message translates to:
+  /// **'خد بالك'**
+  String get homePlanAttention;
+
+  /// Home plan card
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه فاضل'**
+  String get homePlanLeft;
+
+  /// Home plan card
+  ///
+  /// In ar, this message translates to:
+  /// **'مترتب'**
+  String get homePlanSet;
+
+  /// Home plan card
+  ///
+  /// In ar, this message translates to:
+  /// **'خلص {n}'**
+  String homePlanDone(int n);
+
+  /// Home plan card
+  ///
+  /// In ar, this message translates to:
+  /// **'و{n} كمان'**
+  String homePlanMore(int n);
+
+  /// Home plan card
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر أو اسأل زاد'**
+  String get homePlanAsk;
+
+  /// Home plan card
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي فاضل؟'**
+  String get homePlanAskText;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -21294,4 +21294,32 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get alarmTestMuted => 'Your phone\'s alarm volume is at zero, so you will hear nothing. Turn it up with the volume buttons or in settings.';
+
+  @override
+  String get homePlanTitle => 'The home\'s plan';
+
+  @override
+  String get homePlanAttention => 'Watch out';
+
+  @override
+  String get homePlanLeft => 'Still to do';
+
+  @override
+  String get homePlanSet => 'Arranged';
+
+  @override
+  String homePlanDone(int n) {
+    return 'Done $n';
+  }
+
+  @override
+  String homePlanMore(int n) {
+    return 'And $n more';
+  }
+
+  @override
+  String get homePlanAsk => 'Change it or ask Zad';
+
+  @override
+  String get homePlanAskText => 'What\'s left?';
 }
