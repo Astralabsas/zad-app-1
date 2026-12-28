@@ -79,6 +79,7 @@ import { cashLeftNote } from "../zad-brain/cashLeft.ts";
 import { answerAsk, moneySnap } from "../zad-brain/systemAnswers.ts";
 import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
 import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, adminRoute, type AdminUpdate, replyPrompt, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
+import { type Person, PLAY_PAGE, RELEASE_KEY, releaseDone, releaseNews, releaseQuestion, sendRelease, UPDATE_TEXT, whoToTell } from "./updateNudge.ts";
 import { loadAffinity, AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
 import {
   adCreditKeyboard,
@@ -1498,6 +1499,40 @@ bot.command("extend", async (ctx) => {
   });
 });
 
+// اللي ممكن الخبر يوصلهم: مربوطين بتليجرام، أو عندهم موبايل مسجّل. null = القراية فشلت.
+async function releaseAudience(sb: SupabaseClient): Promise<Person[] | null> {
+  const [linked, phones, children] = await Promise.all([
+    listBoundChats(sb),
+    sb.from("zad_fcm_tokens").select("user_id"),
+    sb.from("family_members").select("user_id").eq("role", "child"),
+  ]);
+  const error = phones.error ?? children.error;
+  // listBoundChats بترجّع فاضي لو القراية فشلت، والأدمن نفسه عنده عملاء مربوطين: فاضي = ماقريناش.
+  if (error || !linked.length) {
+    console.error("[update] audience failed:", error?.message ?? "no linked chats");
+    return null;
+  }
+  return whoToTell(linked, phones.data ?? [], children.data ?? []);
+}
+
+bot.command("update", async (ctx) => {
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  if (!(await isAdminChat(sb, ctx.chat.id))) return;
+  const people = await releaseAudience(sb);
+  if (!people?.length) {
+    await ctx.reply(people ? releaseQuestion(people) : UPDATE_TEXT.readFailed);
+    return;
+  }
+  await ctx.reply(releaseQuestion(people), {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "شوف الصفحة على جوجل بلاي", url: PLAY_PAGE }],
+        [{ text: "ابعت", callback_data: "sx:update" }, { text: "إلغاء", callback_data: "sx:cancel" }],
+      ],
+    },
+  });
+});
+
 bot.callbackQuery(/^sx:/, async (ctx) => {
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   await ctx.answerCallbackQuery().catch(() => {});
@@ -1505,6 +1540,37 @@ bot.callbackQuery(/^sx:/, async (ctx) => {
   const data = ctx.callbackQuery.data;
   if (data === "sx:cancel") {
     await ctx.editMessageText(SUPPORT_TEXT.cancelled).catch(() => {});
+    return;
+  }
+  if (data === "sx:update") {
+    await ctx.editMessageText(UPDATE_TEXT.sending).catch(() => {});
+    const people = await releaseAudience(sb);
+    if (!people) {
+      await ctx.editMessageText(UPDATE_TEXT.readFailed).catch(() => {});
+      return;
+    }
+    const newsFor = async (userId: string) => releaseNews(await accountDialect(sb, userId));
+    const done = await sendRelease(people, {
+      claim: async (p) => {
+        const news = await newsFor(p.userId);
+        const { error } = await sb.from("app_notifications")
+          .insert({ user_id: p.userId, title: news.title, message: news.push, dedupe_key: RELEASE_KEY });
+        if (error && error.code !== "23505") throw new Error(error.message);
+        return !error;
+      },
+      telegram: async (p) => {
+        const news = await newsFor(p.userId);
+        await sendTelegramMessage(p.chatId!, news.telegram, [[{ text: news.button, url: PLAY_PAGE }]]);
+      },
+      push: async (p) => {
+        const news = await newsFor(p.userId);
+        return await pushToDevice(sb, p.userId, news.title, news.push, { source_url: PLAY_PAGE }, false, false);
+      },
+      release: async (p) => {
+        await sb.from("app_notifications").delete().eq("user_id", p.userId).eq("dedupe_key", RELEASE_KEY);
+      },
+    });
+    await ctx.editMessageText(releaseDone(done)).catch(() => {});
     return;
   }
   const req = parseExtendCallback(data);
