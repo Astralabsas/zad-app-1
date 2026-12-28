@@ -1,0 +1,31 @@
+name: Promo shorts render
+# Paper-world shorts: one machine per film. Touches neither the app nor production.
+on:
+  push:
+    branches: [promo/shorts]
+    paths: ['veo/ep4/project/src/shorts/**', 'veo/ep4/project/src/bill/paper.jsx', '.github/workflows/promo-shorts-render.yml']
+permissions:
+  contents: read
+concurrency: { group: promo-shorts-render, cancel-in-progress: true }
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { v: [s1, s2, s3] } }
+    defaults: { run: { working-directory: veo/ep4/project } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: veo/ep4/project }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: veo/ep4/project/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npx remotion bundle src/shorts/index.jsx --out-dir=/tmp/b --public-dir=public --log=error
+      - run: npx remotion render /tmp/b ${{ matrix.v }} /tmp/raw.mkv --codec=h264-mkv --concurrency=4 --crf=16 --log=error
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          A="highpass=f=45,equalizer=f=280:t=q:w=1.1:g=-1.5,equalizer=f=3600:t=q:w=1.2:g=1.5,acompressor=threshold=-20dB:ratio=2:attack=12:release=160:makeup=1.5"
+          ffmpeg -nostats -v error -y -i /tmp/raw.mkv -af "$A,loudnorm=I=-14:TP=-2.5:LRA=9,aresample=192000,alimiter=limit=0.72:level=false,aresample=48000" \
+            -r 30 -c:v libx264 -preset fast -b:v 4500k -maxrate 8000k -bufsize 12000k -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart /tmp/${{ matrix.v }}.mp4
+          ffmpeg -nostats -hide_banner -i /tmp/${{ matrix.v }}.mp4 -af ebur128=peak=true:framelog=quiet -f null - 2>&1 | grep -E "Duration|I:|Peak:"
+      - uses: actions/upload-artifact@v4
+        with: { name: "film-${{ matrix.v }}", path: /tmp/${{ matrix.v }}.mp4, retention-days: 30 }
