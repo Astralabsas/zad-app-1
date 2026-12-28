@@ -1336,7 +1336,7 @@ void main() {
       harness,
       name: 'settings',
       buildScreen: SettingsScreen.new,
-      expectContent: '12,500',
+      expectContent: '7,270',
     );
   });
 }

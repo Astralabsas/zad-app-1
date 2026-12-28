@@ -26,6 +26,7 @@ import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/bank_rejected_log.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/bank/domain/bank_notification.dart';
+import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
@@ -289,53 +290,24 @@ class FamilyManagementScreen extends ConsumerWidget {
 
 // ── 3. Payment and budget ───────────────────────────────────────────────────
 
-/// Normalizes Arabic-Indic (`٠-٩`) and Eastern Arabic (`۰-۹`) digits and
-/// decimal separators, returning a positive finite number or `null`.
-double? parsePositiveBudgetInput(String raw) {
-  final buffer = StringBuffer();
-  for (final code in raw.trim().runes) {
-    if (code >= 0x0660 && code <= 0x0669) {
-      buffer.writeCharCode(0x30 + (code - 0x0660));
-    } else if (code >= 0x06F0 && code <= 0x06F9) {
-      buffer.writeCharCode(0x30 + (code - 0x06F0));
-    } else if (code == 0x066B || code == 0x060C || code == 0x2C) {
-      buffer.write('.');
-    } else {
-      buffer.writeCharCode(code);
-    }
-  }
-  final parsed = double.tryParse(buffer.toString());
-  if (parsed == null || parsed <= 0 || !parsed.isFinite) return null;
-  return parsed;
-}
-
 /// Kotlin's `PaymentAndBudgetScreen`.
-class PaymentAndBudgetScreen extends ConsumerStatefulWidget {
+class PaymentAndBudgetScreen extends ConsumerWidget {
   /// Creates the screen.
   const new({super.key});
 
   @override
-  ConsumerState<PaymentAndBudgetScreen> createState() => _PaymentState();
-}
-
-class _PaymentState extends ConsumerState<PaymentAndBudgetScreen> {
-  bool _edit = false;
-  late final TextEditingController _value = TextEditingController();
-
-  @override
-  void dispose() {
-    _value.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final settings = ref.watch(settingsControllerProvider).settings;
-    final budget = settings?.monthlyLimit ?? 0;
+    final remaining = ref.watch(
+      budgetControllerProvider.select((v) => v.snapshot?.remaining),
+    );
     final symbol = context.currencyOf(marketFor(settings?.country));
-    final shown = '${NumberFormat('#,##0.##', 'en').format(budget)} $symbol'
-        .trim();
+    final shown = switch (remaining ?? settings?.monthlyLimit) {
+      final double v when remaining != null || v > 0 =>
+        '${NumberFormat('#,##0.##', 'en').format(v)} $symbol'.trim(),
+      _ => context.l10n.settingsLimitUnset,
+    };
 
     return ProfileSubPage(
       title: context.l10n.psBudgetPageTitle,
@@ -352,82 +324,33 @@ class _PaymentState extends ConsumerState<PaymentAndBudgetScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      context.l10n.psCurrentMonthlyBudget,
+                      context.l10n.rscBalanceLabel,
                       style: ZadType.labelMedium.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    if (_edit) ...<Widget>[
-                      TextField(
-                        controller: _value,
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            shown,
+                            style: ZadType.headlineMedium.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: <Widget>[
-                          FilledButton(
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(88, 44),
-                            ),
-                            onPressed: () {
-                              final parsed = parsePositiveBudgetInput(
-                                _value.text,
-                              );
-                              if (parsed == null) {
-                                ScaffoldMessenger.maybeOf(context)
-                                    ?.showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          context
-                                              .l10n
-                                              .guardReason_amount_not_positive,
-                                        ),
-                                      ),
-                                    );
-                                return;
-                              }
-                              unawaited(
-                                ref
-                                    .read(settingsControllerProvider.notifier)
-                                    .setMonthlyLimit(parsed),
-                              );
-                              setState(() => _edit = false);
-                            },
-                            child: Text(context.l10n.commonSave),
+                        IconButton(
+                          tooltip: context.l10n.financesEditBalance,
+                          onPressed: () => unawaited(
+                            ZadScreens.showMonthlyLimitSheet(context),
                           ),
-                          const SizedBox(width: 8),
-                          TextButton(
-                            onPressed: () => setState(() => _edit = false),
-                            child: Text(context.l10n.commonCancel),
-                          ),
-                        ],
-                      ),
-                    ] else
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Flexible(
-                            child: Text(
-                              shown,
-                              style: ZadType.headlineMedium.copyWith(
-                                color: scheme.primary,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Edit Budget',
-                            onPressed: () => setState(() {
-                              _value.text = '$budget';
-                              _edit = true;
-                            }),
-                            icon: Icon(Icons.edit, color: scheme.primary),
-                          ),
-                        ],
-                      ),
+                          icon: Icon(Icons.edit, color: scheme.primary),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
