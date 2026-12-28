@@ -18508,5 +18508,21 @@
   },
   "psSoundZad": "نغمة زاد",
   "psSoundUseZad": "رجّع نغمة زاد",
-  "alarmTestMuted": "صوت المنبّه في تليفونك على صفر، فمش هتسمع حاجة. علّيه من أزرار الصوت أو الإعدادات."
+  "alarmTestMuted": "صوت المنبّه في تليفونك على صفر، فمش هتسمع حاجة. علّيه من أزرار الصوت أو الإعدادات.",
+  "homePlanTitle": "خطة البيت",
+  "@homePlanTitle": {"description": "Home plan card"},
+  "homePlanAttention": "خد بالك",
+  "@homePlanAttention": {"description": "Home plan card"},
+  "homePlanLeft": "لسه فاضل",
+  "@homePlanLeft": {"description": "Home plan card"},
+  "homePlanSet": "مترتب",
+  "@homePlanSet": {"description": "Home plan card"},
+  "homePlanDone": "خلص {n}",
+  "@homePlanDone": {"description": "Home plan card", "placeholders": {"n": {"type": "int"}}},
+  "homePlanMore": "و{n} كمان",
+  "@homePlanMore": {"description": "Home plan card", "placeholders": {"n": {"type": "int"}}},
+  "homePlanAsk": "غيّر أو اسأل زاد",
+  "@homePlanAsk": {"description": "Home plan card"},
+  "homePlanAskText": "إيه اللي فاضل؟",
+  "@homePlanAskText": {"description": "Home plan card"}
 }

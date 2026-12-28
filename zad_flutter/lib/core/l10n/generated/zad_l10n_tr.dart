@@ -21260,4 +21260,32 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get alarmTestMuted => 'Telefonunun alarm sesi sıfırda, hiçbir şey duymazsın. Ses tuşlarından veya ayarlardan aç.';
+
+  @override
+  String get homePlanTitle => 'Evin planı';
+
+  @override
+  String get homePlanAttention => 'Dikkat';
+
+  @override
+  String get homePlanLeft => 'Kalanlar';
+
+  @override
+  String get homePlanSet => 'Ayarlananlar';
+
+  @override
+  String homePlanDone(int n) {
+    return 'Biten $n';
+  }
+
+  @override
+  String homePlanMore(int n) {
+    return '$n tane daha';
+  }
+
+  @override
+  String get homePlanAsk => 'Değiştir ya da Zad’a sor';
+
+  @override
+  String get homePlanAskText => 'Geriye ne kaldı?';
 }

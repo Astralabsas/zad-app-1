@@ -135,6 +135,9 @@ export interface Part {
 }
 const GOES = is("روح|مر|عدي|نزل|طلع|خرج|رجع|وصل|جي|يجي"), TAKES = is("ودي|وصل|اخد|اخذ");
 const HERS = /^[وف]?ت\p{L}{2,}(?:ي|ين)(?:ها|هم|ه)?$/u;
+/** The verb said to him or to her: «تجيب», «تجيبي», «تجيبين», «تودين». «تمرين» and «تمري» are things. */
+const verbOf = (w: string): string | undefined =>
+  [w, ...(HERS.test(w) && !/^[وف]?تمر/.test(w) ? [w.replace(/ين(?=(?:ها|هم|ه)?$)/, "ي"), w.replace(/(?:ين|ي)(?=(?:ها|هم|ه)?$)/, "")] : [])].map((f) => VERB.exec(f)?.[4]).find(Boolean);
 const ASIDE = is("بسرعه|ضروري|حالا|فورا|جنيه|ريال|درهم|دينار|مين|فيكم|لو|ولو|فاضي|فاضيه|بدل|لازم|شغلتين|نخلص");
 const TITLES = is("ابو|ام|بو|خالو|عمو");
 const homeOf = (names: readonly string[]) => {
@@ -159,7 +162,7 @@ export function partsOf(question: string, names: readonly string[] = []): Part[]
     if (stop > 0) c = c.slice(0, stop);
     if (!c.length) return [];
     const named = about(rawOf(c.filter((x) => !VERB.test(x.word) && !HERS.test(x.word)))).filter((w) => !ASIDE.test(w) && !TITLES.test(w));
-    const verbs = c.flatMap((x) => VERB.exec(x.word)?.[4] ?? []);
+    const verbs = c.flatMap((x) => verbOf(x.word) ?? []);
     return [{
       text: rawOf(c).replace(/^و(?=\p{L}{3,})/u, "").replace(/[\s؟?.،,]+$/, ""), things: named.filter((w) => !isHome(w)),
       who: c.map((x) => x.word).filter(isHome), verbs, goes: verbs.length > 0 && verbs.every((v) => GOES.test(v)),

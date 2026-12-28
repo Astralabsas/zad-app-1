@@ -7332,5 +7332,21 @@
   },
   "psSoundZad": "Zad zil sesi",
   "psSoundUseZad": "Zad zil sesini kullan",
-  "alarmTestMuted": "Telefonunun alarm sesi sıfırda, hiçbir şey duymazsın. Ses tuşlarından veya ayarlardan aç."
+  "alarmTestMuted": "Telefonunun alarm sesi sıfırda, hiçbir şey duymazsın. Ses tuşlarından veya ayarlardan aç.",
+  "homePlanTitle": "Evin planı",
+  "@homePlanTitle": {"description": "Home plan card"},
+  "homePlanAttention": "Dikkat",
+  "@homePlanAttention": {"description": "Home plan card"},
+  "homePlanLeft": "Kalanlar",
+  "@homePlanLeft": {"description": "Home plan card"},
+  "homePlanSet": "Ayarlananlar",
+  "@homePlanSet": {"description": "Home plan card"},
+  "homePlanDone": "Biten {n}",
+  "@homePlanDone": {"description": "Home plan card", "placeholders": {"n": {"type": "int"}}},
+  "homePlanMore": "{n} tane daha",
+  "@homePlanMore": {"description": "Home plan card", "placeholders": {"n": {"type": "int"}}},
+  "homePlanAsk": "Değiştir ya da Zad’a sor",
+  "@homePlanAsk": {"description": "Home plan card"},
+  "homePlanAskText": "Geriye ne kaldı?",
+  "@homePlanAskText": {"description": "Home plan card"}
 }

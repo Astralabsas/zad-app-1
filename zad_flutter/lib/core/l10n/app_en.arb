@@ -9314,5 +9314,21 @@
   },
   "psSoundZad": "Zad tone",
   "psSoundUseZad": "Use Zad tone",
-  "alarmTestMuted": "Your phone's alarm volume is at zero, so you will hear nothing. Turn it up with the volume buttons or in settings."
+  "alarmTestMuted": "Your phone's alarm volume is at zero, so you will hear nothing. Turn it up with the volume buttons or in settings.",
+  "homePlanTitle": "The home's plan",
+  "@homePlanTitle": {"description": "Home plan card"},
+  "homePlanAttention": "Watch out",
+  "@homePlanAttention": {"description": "Home plan card"},
+  "homePlanLeft": "Still to do",
+  "@homePlanLeft": {"description": "Home plan card"},
+  "homePlanSet": "Arranged",
+  "@homePlanSet": {"description": "Home plan card"},
+  "homePlanDone": "Done {n}",
+  "@homePlanDone": {"description": "Home plan card", "placeholders": {"n": {"type": "int"}}},
+  "homePlanMore": "And {n} more",
+  "@homePlanMore": {"description": "Home plan card", "placeholders": {"n": {"type": "int"}}},
+  "homePlanAsk": "Change it or ask Zad",
+  "@homePlanAsk": {"description": "Home plan card"},
+  "homePlanAskText": "What's left?",
+  "@homePlanAskText": {"description": "Home plan card"}
 }

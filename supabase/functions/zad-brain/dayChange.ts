@@ -1,6 +1,7 @@
 // The day changed after a family plan was agreed: Zad tells the one who asked, once, with one suggestion.
 // Nothing goes to anybody else before their yes: the line is written as a chat turn, so «آه» and «اسأل نورة» are read against it.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { moneyIn } from "../_shared/arabicText.ts";
 import { proactiveTurn } from "../_shared/conversationLog.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { clock } from "../_shared/or/familyDayText.ts";
@@ -13,7 +14,7 @@ import type { Home } from "./familyDayNeeds.ts";
 import { medical } from "./familyWork.ts";
 
 export interface AgreedTask { id: string; title: string; start: string; end: string; was?: string }
-export interface Appt { id: string; title: string; kind: string | null; starts_at: string; status: string; user_id: string; for_person: string | null }
+export interface Appt { id: string; title: string; kind: string | null; starts_at: string; status: string; user_id: string; for_person: string | null; expected_cost?: number | null }
 export interface DayPart {
   id: string; from_user_id: string; to_user_id: string; status: string; done_at: string | null;
   payload: { day?: string; tasks?: AgreedTask[]; to_alias?: string } | null;
@@ -64,6 +65,10 @@ export const ASK_OTHER_WORDS = " أسأل {other}: «تقدر تتولى {bare} 
 export const NOBODY_WORDS = " ومالقيتش حد تاني فاضي. تحب نعمل إيه؟";
 export const NOBODY_MEDICAL_WORDS = " ومالقيتش حد تاني فاضي، والميعاد ده مايتأجلش. مين تحب يروح؟";
 
+export const MONEY_WORDS = "الخطة اللي اتفقنا عليها محتاجة {need}، والمتاح ليها {have}، يعني ناقص {gap}.";
+export const MONEY_DEFER_WORDS = " نأجل {what} ولا نشوف حل تاني؟";
+export const MONEY_MEDICAL_WORDS = " الميعاد ده مايتأجلش. تحب نوفّر المبلغ منين؟";
+
 const medicalOf = (c: Change) => c.appt?.kind === "medical" || medical(c.task.title);
 
 export function changeText(c: Change, other: string | null, timeZone: string): string {
@@ -92,7 +97,7 @@ export interface DayChangeDeps {
   nowMs?: number;
 }
 
-const COLS = "id,title,kind,starts_at,status,user_id,for_person";
+const COLS = "id,title,kind,starts_at,status,user_id,for_person,expected_cost";
 const rows = <T>(r: { data: unknown; error: unknown }): T[] => {
   if (r.error) throw new Error((r.error as { message?: string }).message ?? "read failed");
   return (r.data ?? []) as T[];
@@ -141,15 +146,13 @@ async function tellSender(
   // The agreed rows go first: changedParts finds a task by its id.
   const appts = [...agreed, ...theirs, ...taken];
   const changes = changedParts(named, appts, nowMs);
-  if (!changes.length) return 0;
   const keyed = changes.map((c) => ({
-    c, key: `aware:day:${c.part.id}:${c.task.id}:${c.kind === "cancelled" ? "cancelled" : `${Date.parse(c.appt!.starts_at)}${c.kind === "clash" ? ":busy" : ""}`}`,
+    c, key: `aware:day:${c.part.id}:${c.task.id}:${c.kind === "cancelled" ? "cancelled" : `${Date.parse(c.appt!.starts_at)}${c.busy ? ":busy" : ""}`}`,
   }));
-  const told = new Set(
-    rows<{ channel: string }>(await sb.from("zad_attention_sends").select("channel").eq("user_id", sender).in("channel", keyed.map((k) => k.key))).map((r) => r.channel),
-  );
+  const told = keyed.length ? await toldOf(sb, sender, keyed.map((k) => k.key)) : new Set<string>();
   const next = keyed.find((k) => !told.has(k.key));
-  if (!next || !(await allowedNow(sb, sender, new Date(nowMs)))) return 0;
+  if (!next) return tellShort(sb, sender, named, agreed, adults.map((m) => m.alias), deps, nowMs);
+  if (!(await allowedNow(sb, sender, new Date(nowMs)))) return 0;
   const { c, key } = next;
   let other: string | null = null;
   if (c.busy) {
@@ -161,12 +164,60 @@ async function tellSender(
     const busy = Object.fromEntries(asked.map((a) => [a.userId, busyAt(a.userId, a.alias, sender, at, appts, [c.task.id]) ? [{ startMin: at, endMin: at + HOUR }] : []]));
     other = freeFirst({ startMin: at, endMin: at + HOUR }, sender, asked, busy, outcomes, topic)?.alias ?? null;
   }
-  const me = rows<{ timezone: string | null }>(await sb.from("zad_users").select("timezone").eq("id", sender))[0];
-  // shortcut: an account with no timezone is read as Cairo, as runFamilyAware does.
-  const text = await deps.word(sender, changeText(c, other, me?.timezone || "Africa/Cairo"), adults.map((m) => m.alias));
+  return say(sb, sender, key, changeText(c, other, await zoneOf(sb, sender)), adults.map((m) => m.alias), deps);
+}
+
+const toldOf = async (sb: SupabaseClient, sender: string, keys: string[]) =>
+  new Set(rows<{ channel: string }>(await sb.from("zad_attention_sends").select("channel").eq("user_id", sender).in("channel", keys)).map((r) => r.channel));
+
+// shortcut: an account with no timezone is read as Cairo, as runFamilyAware does.
+const zoneOf = async (sb: SupabaseClient, sender: string) =>
+  rows<{ timezone: string | null }>(await sb.from("zad_users").select("timezone").eq("id", sender))[0]?.timezone || "Africa/Cairo";
+
+async function say(sb: SupabaseClient, sender: string, key: string, line: string, names: string[], deps: DayChangeDeps): Promise<number> {
+  const text = await deps.word(sender, line, names);
   // Over today's cap: said on a later run. A phone that cannot be reached still finds it in the chat.
   if ((await deps.push(sender, "زاد", text)) === "capped") return 0;
   await sb.from("zad_chat_turns").insert({ user_id: sender, role: "assistant", text: proactiveTurn("", text) });
   await sb.from("zad_attention_sends").insert({ user_id: sender, channel: key, critical: true });
   return 1;
+}
+
+/** Nothing else changed: does the money still cover the fees of what was agreed? */
+async function tellShort(
+  sb: SupabaseClient, sender: string, parts: DayPart[], agreed: Appt[], names: string[], deps: DayChangeDeps, nowMs: number,
+): Promise<number> {
+  const due = new Map(parts.filter(open).flatMap((p) =>
+    p.payload!.tasks!.flatMap((task) => {
+      const appt = agreed.find((a) => a.id === task.id);
+      return appt?.status === "upcoming" && Number(appt.expected_cost) > 0 && Date.parse(task.start) > nowMs
+        ? [[task.id, { task, appt, day: p.payload!.day ?? task.start.slice(0, 10) }] as const]
+        : [];
+    })
+  ));
+  if (!due.size) return 0;
+  const days = [...new Set([...due.values()].map((d) => d.day))].sort();
+  const key = `aware:money:${sender}:${days.join(",")}:${[...due.keys()].sort().join(",")}`;
+  if ((await toldOf(sb, sender, [key])).has(key) || !(await allowedNow(sb, sender, new Date(nowMs)))) return 0;
+  const state = await sb.rpc("zad_budget_state", { p_user: sender, p_tz: await zoneOf(sb, sender) });
+  const budget = state.error ? null : state.data as {
+    available?: number | null; currency?: string | null; committed_items?: Array<{ appointment_id?: string; amount?: number }>;
+  } | null;
+  if (budget?.available == null || !(budget.available < 0)) return 0;
+  // `available` already has these fees taken out, so what is there for the plan is them given back (as familyDayTool does).
+  const items = (budget.committed_items ?? []).flatMap((i) => {
+    const d = due.get(i.appointment_id ?? "");
+    return d && Number(i.amount) > 0 ? [{ ...d, amount: Number(i.amount) }] : [];
+  });
+  const need = items.reduce((n, i) => n + i.amount, 0);
+  if (!need) return 0;
+  const have = Math.max(0, budget.available + need), money = moneyIn(budget.currency);
+  const late = items.filter((i) => i.appt.kind !== "medical" && !medical(i.task.title) && !medical(i.appt.title)).sort((a, b) => b.amount - a.amount)[0];
+  const secret = late && (late.appt.kind === "private" || isSurprise(late.task.title) || isSurprise(late.appt.title));
+  const fill: Record<string, string> = {
+    need: money(need), have: money(have), gap: money(need - have),
+    what: !late || secret ? "الميعاد" : `«${late.appt.title.replace(/[«»]/g, "").trim()}»`,
+  };
+  const line = (MONEY_WORDS + (late ? MONEY_DEFER_WORDS : MONEY_MEDICAL_WORDS)).replace(/\{(\w+)\}/g, (_, k) => fill[k]);
+  return say(sb, sender, key, line, names, deps);
 }

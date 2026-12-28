@@ -18,6 +18,10 @@ const DAY = 86_400_000;
 const QUIET = 4 * 3_600_000;
 const LATER_DAY = /(?:^| )[وفلب]?(?:بكره|بكرا|باجر|غدا)(?= |$)/;
 
+/** How long ago [r] went quiet; 0 or less = not yet. */
+export const quietFor = (r: AskRow, nowMs: number): number =>
+  nowMs - Date.parse(r.payload.notes?.at(-1)?.at ?? r.created_at) - QUIET - (LATER_DAY.test(plain(r.payload.question ?? "")) ? DAY : 0);
+
 // ── what is asked ────────────────────────────────────────────────────────────────────────────────────────────────────
 /** [day] = days from today; null = where things stand. */
 export interface PlanAsk { day: number | null; money: boolean }
@@ -112,7 +116,7 @@ export async function loadPlan(
   }
   const mine = i.asks.filter((r) => r.from_user_id === userId), names = scope.members.map((m) => m.alias), now = standing(mine, names);
   const matters: AskRow[] = [];
-  const quiet = (r: AskRow) => nowMs - Date.parse(r.payload.notes?.at(-1)?.at ?? r.created_at) > QUIET + (LATER_DAY.test(plain(r.payload.question ?? "")) ? DAY : 0);
+  const quiet = (r: AskRow) => quietFor(r, nowMs) > 0;
   for (const r of mine) if (!r.payload.notes?.length && !matters.some((m) => sameMatter(m.payload.question ?? "", r.payload.question ?? ""))) matters.push(r);
   const trip = oneTrip(mine, names, (id) => !!scope.members.find((m) => m.id === id)?.minor, quiet);
   if (trip) out.trip = tripLine(trip);
@@ -191,21 +195,26 @@ export async function loadPlan(
 // ── what is said ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const block = (title: string, lines: readonly string[]) => lines.length ? [`${title}\n${lines.map((l) => `- ${l}`).join("\n")}`] : [];
 
-/** null = nothing is known, and the model may still know the plan from the conversation. */
-export function planText(ask: PlanAsk, plan: OpenPlan, today: string): string | null {
-  if (!plan.now.length && !plan.done.length && !plan.set.length && !plan.left.length) return null;
-  const money = moneyIn(plan.currency), date = new Date(Date.parse(`${today}T12:00:00Z`) + (ask.day ?? 0) * DAY);
-  const name = ["النهارده", "بكرة", "بعد بكرة"][ask.day ?? 0], later = (ask.day ?? 0) > 0;
-  const head = ask.day === null ? [] : [`${name}، ${date.toLocaleDateString("ar-EG", { timeZone: "UTC", weekday: "long" })} ${dayName(date.toISOString().slice(0, 10))}:`];
+export function moneyLine(plan: OpenPlan, asked: boolean): string | null {
+  const money = moneyIn(plan.currency);
   const sure = plan.home?.filter((p) => p.sure) ?? [], said = plan.home?.filter((p) => !p.sure) ?? [];
   const sum = (l: typeof sure) => l.reduce((n, p) => n + p.amount, 0), each = (l: typeof sure) => l.map((p) => `${p.name} ${money(p.amount)}`).join("، ");
-  const cash = plan.cash !== null && plan.home?.length
+  return plan.cash !== null && plan.home?.length
     ? [
       sure.length ? `معاكم ${money(plan.cash)}، اتدفع ${money(sum(sure))} (${each(sure)})، فاضل ${money(plan.cash - sum(sure))}.` : `معاكم ${money(plan.cash)}.`,
       ...(said.length ? [`اتقال إنه اتدفع ولسه مااتأكدش: ${each(said)}. لو اتأكد يبقى فاضل ${money(plan.cash - sum(sure) - sum(said))}.`] : []),
     ].join(" ")
     : plan.cash !== null ? `معاك كاش ${money(plan.cash)}${plan.spent ? ` بعد اللي اتدفع` : ""}.`
-    : ask.money ? "الكاش اللي معاك مش متسجل عندي، قولّي معاك كام وأحسبه." : null;
+    : asked ? "الكاش اللي معاك مش متسجل عندي، قولّي معاك كام وأحسبه." : null;
+}
+
+/** null = nothing is known, and the model may still know the plan from the conversation. */
+export function planText(ask: PlanAsk, plan: OpenPlan, today: string): string | null {
+  if (!plan.now.length && !plan.done.length && !plan.set.length && !plan.left.length) return null;
+  const date = new Date(Date.parse(`${today}T12:00:00Z`) + (ask.day ?? 0) * DAY);
+  const name = ["النهارده", "بكرة", "بعد بكرة"][ask.day ?? 0], later = (ask.day ?? 0) > 0;
+  const head = ask.day === null ? [] : [`${name}، ${date.toLocaleDateString("ar-EG", { timeZone: "UTC", weekday: "long" })} ${dayName(date.toISOString().slice(0, 10))}:`];
+  const cash = moneyLine(plan, ask.money);
   const text = [
     ...head, ...block("خد بالك:", plan.now), ...(later ? [] : block("خلص:", plan.done)), ...block("مترتب:", plan.set), ...block("لسه فاضل:", plan.left),
     ...(!plan.left.length && ask.day === null ? ["مفيش حاجة فاضلة متسجلة عندي."] : []), ...(cash ? [cash] : []), ...(plan.trip && !later && !ask.money ? [plan.trip] : []),
