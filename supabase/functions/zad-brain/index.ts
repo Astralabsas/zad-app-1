@@ -314,7 +314,7 @@ import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { shoppingAllergyFlags } from "./decideRestock.ts";
 import { loadOwnShoppingAllergens } from "./shoppingHealthAllergy.ts";
-import { CLIENT_MOMENTS, MAX_OUTING_MS, MIN_OUTING_MS, morningFacts, NEWCOMER_MOMENT, processVoiceMoments, summarizeOuting, tasbihaFacts, UNCOUNTED_MOMENTS } from "./voiceMoments.ts";
+import { CLIENT_MOMENTS, morningFacts, NEWCOMER_MOMENT, processVoiceMoments, readOuting, summarizeOuting, tasbihaFacts, UNCOUNTED_MOMENTS } from "./voiceMoments.ts";
 import { occasionDateLabel, occasionMd, occasionNote, type OccasionKind, parseOccasionAnswer } from "./occasions.ts";
 import { leanTools, promptSizes } from "./promptBudget.ts";
 import { LOAD_TOOLS_NAME, lazyFullSet, lazyTools, requestedTools } from "./lazyTools.ts";
@@ -6604,11 +6604,13 @@ async function handleRequest(req: Request): Promise<Response> {
         if (error) console.error("[place_event] wifi_gone failed:", error.message);
         return new Response(JSON.stringify({ ok: !error }), { status: error ? 500 : 200, headers: CORS_HEADERS });
       }
-      const leftAt = new Date(String(body.left_at ?? ""));
-      const returnedAt = new Date();
-      const away = returnedAt.getTime() - leftAt.getTime();
-      if (String(body.event) !== "back_home" || Number.isNaN(leftAt.getTime()) || away < MIN_OUTING_MS || away > MAX_OUTING_MS) {
+      const outingTimes = String(body.event) === "back_home" ? readOuting(body, new Date()) : null;
+      if (!outingTimes) {
         return new Response(JSON.stringify({ ok: false, error: "invalid outing" }), { status: 400, headers: CORS_HEADERS });
+      }
+      const { leftAt, returnedAt } = outingTimes;
+      if (!outingTimes.counts) {
+        return new Response(JSON.stringify({ ok: true, status: "ignored" }), { headers: CORS_HEADERS });
       }
       const sbPlace = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       const [expRes, arrRes] = await Promise.all([
@@ -6628,12 +6630,12 @@ async function handleRequest(req: Request): Promise<Response> {
         spent_total: outing.spent_total, currency: outing.currency, merchants: outing.merchants, stores: outing.stores,
       }, { onConflict: "user_id,left_at", ignoreDuplicates: true });
       if (visitErr) console.error("[place_event] visit insert failed:", visitErr.message);
-      if (outing.spent_total <= 0) {
-        return new Response(JSON.stringify({ ok: true, status: "no_spend", ...outing }), { headers: CORS_HEADERS });
+      if (outing.spent_total <= 0 || !outingTimes.fresh) {
+        return new Response(JSON.stringify({ ok: true, status: outing.spent_total <= 0 ? "no_spend" : "late", ...outing }), { headers: CORS_HEADERS });
       }
       await sbPlace.from("zad_voice_moments").upsert({
         user_id: placeUserId, moment: "back_home_spent",
-        facts: { ...outing, minutes_away: Math.round(away / 60000) },
+        facts: { ...outing, minutes_away: Math.round((returnedAt.getTime() - leftAt.getTime()) / 60000) },
         dedupe_key: `back_home:${leftAt.toISOString()}`,
       }, { onConflict: "user_id,dedupe_key", ignoreDuplicates: true });
       const summary = await processVoiceMoments(sbPlace, {

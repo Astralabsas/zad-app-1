@@ -28,13 +28,17 @@ void main() {
           return http.Response('{"ok":true}', 200);
         }),
       );
-      await server.backHome(DateTime.utc(2026, 11, 28, 9));
+      await server.backHome(
+        DateTime.utc(2026, 11, 28, 9),
+        DateTime.utc(2026, 11, 28, 11),
+      );
       expect(seen.url.path, '/functions/v1/zad-brain');
       expect(seen.headers[kDeviceKeyHeader], _key);
       expect(seen.headers['Authorization'], 'Bearer anon');
       final body = jsonDecode(seen.body) as Map<String, dynamic>;
       expect(body['action'], 'place_event');
       expect(body['event'], 'back_home');
+      expect(body['returned_at'], '2026-11-28T11:00:00.000Z');
     },
   );
 
@@ -80,7 +84,10 @@ void main() {
       final server = _server(
         MockClient((_) async => http.Response('no', status)),
       );
-      await expectLater(server.backHome(DateTime.utc(2026)), throwsA(anything));
+      await expectLater(
+        server.backHome(DateTime.utc(2026), DateTime.utc(2026)),
+        throwsA(anything),
+      );
     }
   });
 
