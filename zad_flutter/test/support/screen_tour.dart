@@ -498,17 +498,19 @@ class ScreenTour {
         pantryControllerProvider.overrideWith(() => _Kitchen(_pantry)),
         // A provider on the root cannot see this child's pantry.
         homeNeedsProvider.overrideWithValue(const <String>['رز']),
-        homePlanProvider.overrideWith(
-          (_) async => const HomePlan(
-            attention: <String>['دوا ماما محتاج حد تاني دلوقتي، ومايتأجلش'],
-            left: <String>['يتشتري: لبن وعيش وجبنة وزبادي وبيض'],
-            set: <String>['«توصيل ماما» الساعة 5:00 م'],
-            done: <String>['اتدفع النهارده 140 جنيه: مية'],
-            doneCount: 3,
-            money: 'معاك كاش 460 جنيه بعد اللي اتدفع.',
-            more: 2,
+        // The plan is in the family's own words: only the Arabic tour has some.
+        if (locale.languageCode == 'ar')
+          homePlanProvider.overrideWith(
+            (_) async => const HomePlan(
+              attention: <String>['دوا ماما محتاج حد تاني دلوقتي، ومايتأجلش'],
+              left: <String>['يتشتري: لبن وعيش وجبنة وزبادي وبيض'],
+              set: <String>['«توصيل ماما» الساعة 5:00 م'],
+              done: <String>['اتدفع النهارده 140 جنيه: مية'],
+              doneCount: 3,
+              money: 'معاك كاش 460 جنيه بعد اللي اتدفع.',
+              more: 2,
+            ),
           ),
-        ),
         tourChefOverride(harness),
         chefPicksProvider.overrideWithValue(const []),
         adsAllowedProvider.overrideWithValue(false),

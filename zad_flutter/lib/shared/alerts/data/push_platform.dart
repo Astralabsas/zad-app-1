@@ -663,7 +663,7 @@ final sharingNoticeProvider = Provider<SharingNotice>(
 );
 
 /// Shows [alert] from an engine with no [PushPlatform] started: a push or a
-/// street alert with the app closed. A voice moment lands on its spoken channel.
+/// street alert with the app closed. A voice moment is on its spoken channel.
 Future<void> showAlertInBackground(PushAlert alert) async {
   await _initLocal();
   await _showLocal(

@@ -16649,7 +16649,7 @@ abstract class ZadL10n {
   /// No description provided for @apptWentYes.
   ///
   /// In ar, this message translates to:
-  /// **'أيوه رحت'**
+  /// **'أيوه، تم'**
   String get apptWentYes;
 
   /// No description provided for @apptWentTitle.

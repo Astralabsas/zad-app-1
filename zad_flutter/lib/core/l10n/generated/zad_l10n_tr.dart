@@ -9675,7 +9675,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get apptWentYes => 'Evet, gittim';
+  String get apptWentYes => 'Evet, tamam';
 
   @override
   String get apptWentTitle => 'Randevularım';

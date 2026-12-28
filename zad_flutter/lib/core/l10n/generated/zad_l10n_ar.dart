@@ -9710,7 +9710,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get apptWentYes => 'أيوه رحت';
+  String get apptWentYes => 'أيوه، تم';
 
   @override
   String get apptWentTitle => 'مواعيدي';
