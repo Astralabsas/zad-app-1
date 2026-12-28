@@ -18,8 +18,8 @@ TAG = re.compile(r"#\w+")
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF]")
 FOLD = str.maketrans("أإآٱىة٠١٢٣٤٥٦٧٨٩", "اااايه0123456789")
 
-NUMBERS = "نص ربع ثلث اثنين ثلاثه ثلاث اربعه اربع خمسه خمس سته ست سبعه سبع ثمانيه ثمان تسعه تسع عشره عشر عشرين ثلاثين اربعين خمسين ميه مئه ميتين الف الفين مليون خمسميه ريال ريالات هلله اسبوع اسبوعين شهرين يومين مرتين ضعف نصف".split()
-PEOPLE = "ابو ام الجده جده الجار جاره فهد ساره سعود زوجي زوجتي امي ابوي حماتي العيال الراتب الفاتوره السلفه القسط".split()
+NUMBERS = "نص ربع ثلث اثنين ثلاثه ثلاث اربعه اربع خمسه خمس سته ست سبعه سبع ثمانيه ثمان تسعه تسع عشره عشر عشرين ثلاثين اربعين خمسين ميه مئه ميتين الف الفين مليون خمسميه ريال ريالات هلله اسبوع اسبوعين شهرين يومين مرتين ضعف نصف سعر سعرين دفعه دفعات".split()
+PEOPLE = "ابو ام جده جار جاره فهد ساره سعود زوجي زوجتي امي ابوي حماتي عيال راتب فاتوره سلفه قسط".split()
 STAKES = "زعلان زعل خسر خسرت خساره ضاع ضاعت نسي نسيت نسيته محد ماحد ليش لا ما مو ولا بدون لكن بس غلط فخ انتبه وقف توقف خلص خلصت انتهى راح راحت اكل ياكل ياكله انخصم ينخصم ارتفع ارتفعت زادت غالي اغلى عليه دين سلفه متسلف متاخر طفت انقطع مصيبه صدمه ندم ممنوع قبل كذب سر".split()
 YOU = "انت انتي انتم عندك عندكم بيتك بيتكم راتبك راتبكم فاتورتك فلوسك جيبك عليك عليكم لك لكم تدفع تدفعون تعرف وش كم مين ليش وين كيف".split()
 OPENERS = [
@@ -35,6 +35,9 @@ def fold(text):
     """Same word, same letters: drop tashkeel and tatweel, join the alef and ta forms."""
     text = "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) not in ("Mn", "Cf"))
     return text.replace("ـ", "").translate(FOLD).lower()
+
+
+NUMBERS, PEOPLE, STAKES, YOU = ([fold(w) for w in x] for x in (NUMBERS, PEOPLE, STAKES, YOU))
 
 
 def words(text):
@@ -149,6 +152,7 @@ def test():
     assert good[0] >= 70 and not good[2], good
     assert bad[0] < 40 and bad[2], bad
     assert has(fold("والراتب"), PEOPLE) and words("٥٠٠ ريـالٍ") == ["500", "ريال"] and words("18,000") == ["18000"]
+    assert all(concrete(w) for w in words("وفاتورة الراتب راتب والجار بسعرين")) and has(fold("أغلى"), STAKES)
     assert beats("كلمة " * 13, 30, 130)[1] == 6.0
     clean = "مين عليه لمين؟\nمن آخر واحد تسلّفت منه؟\n#سلفة"
     assert all(level == "PASS" for level, _ in caption(clean)), caption(clean)
