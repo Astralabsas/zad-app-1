@@ -18,47 +18,34 @@ const PANE = {
 
 const FILE = `# خطة
 
-## بنعمل إيه دلوقتي
+## ١. السيرفر
+
+| الحالة | الشغل | يتقفل لما |
+|---|---|---|
+| 🟢 | السيرفر رجع | الجوبات نجحت |
+| ⬜ | يوم كامل سريع | من غير بطء |
+
+## ٢. الدمج
 
 | الحالة | الشغل | العميل هيلاقي إيه |
 |---|---|---|
 | 🟡 | الأيقونات (#7) | طقم واحد |
-| 🟡 | المحاكي في السحابة | لفة كاملة |
+| 🟡 | العروض (#8) | كل يوم |
+| ⬜ | المحاكي في السحابة | لفة كاملة |
 
-## وبعده على طول
+## ٣. التجربة
 
-القصة المركبة
+| الحالة | الشغل | يتقفل لما |
+|---|---|---|
+| ⬜ | صورة فاتورة | تتحفظ |
 
 ## مستني منك
 
 - موافقة على النشر
 
-## المرحلة ١: الوصلات
-
-| الحالة | الصف | يتقفل لما |
-|---|---|---|
-| ✅ | ١.١ الردود | الفحص الحي |
-| 🟢 | ١.٣ الجرس | رسالة تجربة |
-| 🟡 | ١.٢ التحليل | أول صبح |
-
-## المرحلة ٢: الإثبات
-
-| الحالة | الصف | يتقفل لما |
-|---|---|---|
-| ⬜ | ٢.١ الرئيسية | صور |
-
 ## قواعد
 
 حاجة واحدة في مكان واحد
-`
-
-const STEPS = `## تليجرام
-- [x] السبب
-- [ ] الإرسال
-- [ ] التعديل
-
-## شغل خلص كله
-- [x] خطوة
 `
 
 const MINUTE = 60_000
@@ -75,7 +62,7 @@ test('a row says what GitHub says, without anyone writing it', () => {
   const preview = { __typename: 'StatusContext' }
   const open = (...statusCheckRollup: Parameters<typeof pullLine>[0]['statusCheckRollup']) =>
     pullLine({ number: 7, state: 'OPEN', statusCheckRollup })
-  expect(open(check('COMPLETED', 'SUCCESS'), check('COMPLETED', 'SKIPPED'), preview)).toBe('الفحوص كلها عدّت، ومستني النشر')
+  expect(open(check('COMPLETED', 'SUCCESS'), check('COMPLETED', 'SKIPPED'), preview)).toBe('الفحوص كلها عدّت، ومستني الدمج')
   expect(open(check('IN_PROGRESS', ''), check('COMPLETED', 'SUCCESS'))).toBe('الفحوص شغالة، باقي ١')
   expect(open(check('COMPLETED', 'FAILURE'), check('IN_PROGRESS', ''))).toBe('الفحوص: ١ وقع')
   expect(open(preview)).toBe('مستني الفحوص')
@@ -90,7 +77,7 @@ test('a row says what GitHub says, without anyone writing it', () => {
   expect(stateKey('حاجة تانية')).toBe('')
 })
 
-test('the pane says what is done now, what is next, and what waits', async ($, on) => {
+test('the pane draws each step once, and a merge finishes its own row', async ($, on) => {
   on('command.register', () => ({ value: { command: 'zad-plan' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -106,11 +93,10 @@ test('the pane says what is done now, what is next, and what waits', async ($, o
   on('process.run', (_, e) => ({
     value: {
       exitCode: 0,
-      stdout: e.argv[0] === 'cat'
-        ? STEPS
-        : e.argv.includes('pr')
+      stdout: e.argv.includes('pr')
         ? JSON.stringify([
           { number: 7, state: 'MERGED', mergedAt: new Date(NOW - 60 * MINUTE).toISOString(), statusCheckRollup: [] },
+          { number: 8, state: 'OPEN', mergedAt: '', statusCheckRollup: [{ __typename: 'CheckRun', status: 'IN_PROGRESS', conclusion: '' }] },
         ])
         : e.argv.includes('run')
           ? JSON.stringify([{ status: 'in_progress', conclusion: '', createdAt: new Date(NOW - 5 * MINUTE).toISOString() }])
@@ -128,37 +114,26 @@ test('the pane says what is done now, what is next, and what waits', async ($, o
 
   await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
-  expect(await ui.find({ type: 'Text', text: /الأيقونات/ })).toBeTruthy()
-  expect(await ui.find({ type: 'Text', text: /طقم واحد/ })).toBeTruthy()
-  expect(await ui.find({ type: 'Markdown', text: /المركبة/ })).toBeTruthy()
-  expect(
-    await ui.find({ type: 'Text', text: /من ٤ دقيقة، والخطة اتكتبت من ٩ دقيقة/ }),
-  ).toBeTruthy()
-  // GitHub answers after the pane is already on screen.
-  const merged = () => ui.find({ type: 'Text', text: /^اتدمج$/ })
-  for (let i = 0; i < 50 && !(await merged()); i++) await new Promise(done => setTimeout(done, 5))
-  expect(await merged()).toBeTruthy()
-  expect(await ui.find({ type: 'Text', text: /اتدمج في آخر ٢٤ ساعة: ١/ })).toBeTruthy()
-  expect(await ui.find({ type: 'Text', text: /شغال، بدأ من ٥ دقيقة/ })).toBeTruthy()
+  const says = (text: RegExp) => ui.find({ type: 'Text', text })
+  expect(await says(/من ٤ دقيقة، والخطة اتكتبت من ٩ دقيقة/)).toBeTruthy()
+  // GitHub answers after the pane is already on screen, and the merged row finishes by itself.
+  for (let i = 0; i < 50 && !(await says(/🟢 الأيقونات/)); i++) await new Promise(done => setTimeout(done, 5))
+  expect(await says(/🟢 الأيقونات/)).toBeTruthy()
+  expect(await says(/^خلص 2 من 6$/)).toBeTruthy()
+  expect(await says(/^1 من 3$/)).toBeTruthy()
+  expect(await says(/🟡 العروض/)).toBeTruthy()
+  expect(await says(/^الفحوص شغالة، باقي ١$/)).toBeTruthy()
+  expect(await says(/شغال، بدأ من ٥ دقيقة/)).toBeTruthy()
+  expect(await says(/اتدمج في آخر ٢٤ ساعة: ١/)).toBeTruthy()
+  expect(await says(/مهام الليل على أجزاء/)).toBeTruthy()
+  expect(await says(/شغل خلص/)).toBeFalsy()
   expect(await ui.find({ type: 'Markdown', text: /موافقة/ })).toBeTruthy()
-  expect(await ui.find({ type: 'Text', text: /مهام الليل على أجزاء/ })).toBeTruthy()
-  expect(await ui.find({ type: 'Text', text: /شغل خلص/ })).toBeFalsy()
-  // A job shows its own bar and the step it is on, and leaves when every step is done.
-  expect(await ui.find({ type: 'Text', text: /1 من 3/ })).toBeTruthy()
-  expect(await ui.find({ type: 'Text', text: /دلوقتي: الإرسال/ })).toBeTruthy()
-  expect(await ui.find({ type: 'Text', text: /شغل خلص كله/ })).toBeFalsy()
-  // Today's work has its own bar: none of its two rows is finished.
-  expect(await ui.find({ type: 'Text', text: /^0 من 2$/ })).toBeTruthy()
-  // One bar for the whole plan, and it moves when a row is finished.
-  expect(await ui.find({ type: 'Text', text: /خلص 2 من 4، وعند العملاء 1/ })).toBeTruthy()
-  // Ready on a branch counts as finished work; what customers have is said apart.
-  expect(
-    await ui.find({ type: 'Text', text: /2 من 3، وعند العملاء 1/ }),
-  ).toBeTruthy()
-  // The phases are bars until one is pressed.
-  expect(await ui.find({ type: 'Text', text: /٢\.١/ })).toBeFalsy()
-  await ui.press({ key: 'open-المرحلة ٢: الإثبات' })
-  expect(await ui.find({ type: 'Text', text: /٢\.١/ })).toBeTruthy()
+  // Only the step being worked on is open: the others are a bar until pressed.
+  expect(await says(/يوم كامل سريع/)).toBeFalsy()
+  expect(await says(/صورة فاتورة/)).toBeFalsy()
+  await ui.press({ key: 'open-٣. التجربة' })
+  expect(await says(/صورة فاتورة/)).toBeTruthy()
+  expect(await says(/العروض/)).toBeFalsy()
   await ui.press({ key: 'open-قواعد' })
   expect(await ui.find({ type: 'Markdown', text: /مكان واحد/ })).toBeTruthy()
   await ui.unmount()
