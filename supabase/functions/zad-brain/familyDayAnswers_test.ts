@@ -81,14 +81,14 @@ Deno.test("family day: parts are answered, the asker learns who, and a refusal r
 
   answer(GRAN, "done");
   answer(MOM, "declined");
-  assertEquals(await hint(), [`خطة يوم ${day}: وافق ومستنيين تأكيده: تيتا | رفض: ماما`]);
+  assertEquals(await hint(), [`خطة يوم ${day}: وافق ومستنيين تأكيده: تيتا | اعتذر: ماما`]);
   sent[1].done_at = `${day}T05:00:00Z`;
-  assertEquals(await hint(), [`خطة يوم ${day}: خلّص وأكّد: تيتا | رفض: ماما`]);
+  assertEquals(await hint(), [`خطة يوم ${day}: خلّص وأكّد: تيتا | اعتذر: ماما`]);
 
   const second = await plan();
   assertStringIncludes(second, "«تمرين الولد» ممكن يروحه تيتا");
   assertEquals(second.includes("يروحه ماما"), false);
-  assertStringIncludes(second, "ماما رفض جزءه");
+  assertStringIncludes(second, "ماما اعتذر عن جزءه");
   assertStringIncludes(second, "مابيتنقلش");
   // The practice is new to the gran: she is asked about it, and the one who refused is not.
   await apply(second);

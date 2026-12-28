@@ -1733,6 +1733,8 @@ export const MUTATING_TOOLS = [
   // v2 ١.٢: فرد من البيت — في CONFIRM_REQUIRED تحت.
   "add_household_person",
   "log_glucose_reading",
+  // «remember» بره عن قصد: ملاحظة ذاكرة مش بيانات عميل.
+  "allocate_income", "set_life_goal", "set_item_preference", "open_support_ticket", "weekly_savings_plan",
 ];
 
 /**

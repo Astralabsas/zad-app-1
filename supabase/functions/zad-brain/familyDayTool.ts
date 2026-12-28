@@ -169,7 +169,7 @@ function withoutRefusers(day: string, built: DayBuilt, home: Home, refused: Read
     const own = assignments.filter((a) => a.taskId.startsWith("appt:") && whose(a.subjectName)?.userId === m.userId)
       .map((a) => `«${a.taskTitle}» الساعة ${clock(a.assignedStartMin)}`);
     notes.push(
-      `${m.alias ?? m.label} رفض جزءه ليوم ${day}: مش متاح اليوم كله ومش هيتبعتله تاني.` +
+      `${m.alias ?? m.label} اعتذر عن جزءه ليوم ${day}: مش متاح اليوم كله ومش هيتبعتله تاني.` +
         (own.length ? ` ميعاده هو (${own.join("، ")}) مابيتنقلش.` : ""),
     );
   }

@@ -175,3 +175,9 @@ Deno.test("what the bot says about a place, a file or the photo limit is in ever
     for (const d of ["EN", "TR"] as const) assert(!/[\u0600-\u06FF]/.test(localizeBotText(text, d)), `Arabic left in ${d}: ${text}`);
   }
 });
+
+Deno.test("a closed proposal is not blamed on the person who typed «أكد», in every dialect", () => {
+  const text = "العملية دي اتقفلت من قبل من غير تسجيل. لو لسه عايز تسجلها، ابعتلي المبلغ والمكان.";
+  assertEquals(localizeBotText(text, "EG"), text);
+  assertEquals(localizeBotText(text, "GULF"), "العملية هذي انقفلت من قبل بدون تسجيل. إذا لسه تبي تسجلها، أرسل لي المبلغ والمكان.");
+});
