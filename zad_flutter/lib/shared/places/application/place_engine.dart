@@ -105,7 +105,11 @@ abstract interface class PlaceServer {
   });
 
   /// `place_event` back_home. Throws when it cannot be reached.
-  Future<void> backHome(DateTime leftAt, DateTime returnedAt);
+  Future<void> backHome(
+    DateTime leftAt,
+    DateTime returnedAt, [
+    List<String> stores = const <String>[],
+  ]);
 
   /// `zad_users.last_*`, so the chat's "what is near me" has a point. Coarse.
   Future<void> saveLastLocation(GeoPoint coarse);
@@ -182,6 +186,8 @@ class PlaceEngine {
       enabled: false,
       shops: const <String, FencedShop>{},
       shopFences: const <Fence>[],
+      inShops: const <String, DateTime?>{},
+      stops: const <String>[],
     );
     await _save(state);
     await _registerAll(state);
@@ -304,6 +310,7 @@ class PlaceEngine {
       shopFences: plan.fences,
       refreshedAt: _now(),
       center: at,
+      inShops: const <String, DateTime?>{},
     );
     await _registerAll(current);
     await _save(current);
@@ -319,7 +326,12 @@ class PlaceEngine {
   /// it. It stays on the phone like a learned one, and the nights may later
   /// move it to where the phone really sleeps.
   Future<void> setHome(GeoPoint at) async {
-    final state = (await this.state()).copyWith(home: at, clearLeftAt: true);
+    final state = (await this.state()).copyWith(
+      home: at,
+      clearLeftAt: true,
+      inShops: const <String, DateTime?>{},
+      stops: const <String>[],
+    );
     await refresh(at, state: state);
   }
 
@@ -398,15 +410,24 @@ class PlaceEngine {
         }
       } else if (e.fence == kHomeFence) {
         if (e.transition == PlaceTransition.exit) {
-          state = state.copyWith(leftAt: state.leftAt ?? e.at);
+          state = state.copyWith(
+            leftAt: state.leftAt ?? e.at,
+            inShops: const <String, DateTime?>{},
+            stops: const <String>[],
+          );
         } else {
+          // Coming home ends any stay with no exit, without counting it.
+          if (state.inShops.isNotEmpty) {
+            state = state.copyWith(inShops: const <String, DateTime?>{});
+          }
           final leftAt = state.leftAt;
           if (leftAt != null && isOuting(leftAt, e.at)) {
             try {
-              await _server.backHome(leftAt, e.at);
+              await _server.backHome(leftAt, e.at, state.stops);
             } on Object catch (err) {
-              // Kept, with leftAt, for the next run; later events wait too,
-              // or a second outing could be read against the wrong leaving.
+              // Kept, with leftAt and stops, for the next run; later events
+              // wait too, or a second outing could be read against the wrong
+              // leaving.
               debugPrint('[places] back_home not sent: $err');
               break;
             }
@@ -425,18 +446,32 @@ class PlaceEngine {
               );
             }
           }
-          state = state.copyWith(clearLeftAt: true);
+          state = state.copyWith(
+            clearLeftAt: true,
+            inShops: const <String, DateTime?>{},
+            stops: const <String>[],
+          );
         }
       } else if (e.fence == kAreaFence) {
         if (e.transition == PlaceTransition.exit && at != null) lookFrom = at;
       } else {
         final shop = state.shops[e.fence];
-        if (shop != null &&
+        if (e.transition == PlaceTransition.exit) {
+          if (shop != null) {
+            state = recordShopExit(state, e.fence, shop.name, e.at);
+          } else if (state.inShops.containsKey(e.fence)) {
+            state = state.copyWith(
+              inShops: <String, DateTime?>{...state.inShops}..remove(e.fence),
+            );
+          }
+        } else if (shop != null &&
             e.transition == PlaceTransition.enter &&
-            now.difference(e.at) <= kStaleArrival &&
             !isStillHome(state) &&
             !isRegistrationEcho(state, e.at)) {
-          entered.add((fence: e.fence, shop: shop));
+          state = recordShopEnter(state, e.fence, e.at);
+          if (now.difference(e.at) <= kStaleArrival) {
+            entered.add((fence: e.fence, shop: shop));
+          }
         }
       }
       done.add(e.key);

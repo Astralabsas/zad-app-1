@@ -49,6 +49,9 @@ const Duration kMaxOuting = Duration(hours: 18);
 /// One alert per shop a day, even for someone who passes it five times.
 const Duration kShopCooldown = Duration(hours: 24);
 
+/// Shortest stay inside a shop circle that counts as a stop.
+const Duration kMinShopStop = Duration(minutes: 5);
+
 /// An arrival delivered this late (phone was offline) is no longer "you are
 /// near it" — dropped rather than announced.
 const Duration kStaleArrival = Duration(minutes: 30);
@@ -205,6 +208,7 @@ DateTime nextNightSample(DateTime now, tz.Location zone) {
           lat: d.store.at.lat,
           lon: d.store.at.lon,
           radius: kStoreRadius,
+          exit: true,
         ),
       );
     }
@@ -245,6 +249,8 @@ class PlaceState {
     this.home,
     this.nights = const <NightSample>[],
     this.leftAt,
+    this.inShops = const <String, DateTime?>{},
+    this.stops = const <String>[],
     this.refreshedAt,
     this.registeredAt,
     this.center,
@@ -292,6 +298,23 @@ class PlaceState {
         if (at != null) alerted[key.toString()] = at;
       }
     }
+    final inShops = <String, DateTime?>{};
+    final rawInShops = json['in_shops'];
+    if (rawInShops is Map) {
+      for (final MapEntry(:key, :value) in rawInShops.entries) {
+        if (value == null) {
+          inShops[key.toString()] = null;
+        } else {
+          final at = time(value);
+          if (at != null) inShops[key.toString()] = at;
+        }
+      }
+    }
+    final stops = <String>[
+      if (json['stops'] is List)
+        for (final s in json['stops'] as List<dynamic>)
+          if (s is String) s,
+    ];
     final nights = <NightSample>[];
     final rawNights = json['nights'];
     if (rawNights is List) {
@@ -334,6 +357,8 @@ class PlaceState {
       home: point(json['home']),
       nights: nights,
       leftAt: time(json['left_at']),
+      inShops: inShops,
+      stops: stops,
       refreshedAt: time(json['refreshed_at']),
       registeredAt: time(json['registered_at']),
       center: point(json['center']),
@@ -384,6 +409,13 @@ class PlaceState {
   /// When the phone left home, while it is out.
   final DateTime? leftAt;
 
+  /// Shops currently being stood in during this outing: fence id -> enter
+  /// time, or null once another shop overlapped it.
+  final Map<String, DateTime?> inShops;
+
+  /// Shop names stopped at during the current outing.
+  final List<String> stops;
+
   /// When the shops were last looked up.
   final DateTime? refreshedAt;
 
@@ -425,6 +457,8 @@ class PlaceState {
     List<NightSample>? nights,
     DateTime? leftAt,
     bool clearLeftAt = false,
+    Map<String, DateTime?>? inShops,
+    List<String>? stops,
     DateTime? refreshedAt,
     DateTime? registeredAt,
     GeoPoint? center,
@@ -442,6 +476,8 @@ class PlaceState {
     home: home ?? this.home,
     nights: nights ?? this.nights,
     leftAt: clearLeftAt ? null : (leftAt ?? this.leftAt),
+    inShops: inShops ?? this.inShops,
+    stops: stops ?? this.stops,
     refreshedAt: refreshedAt ?? this.refreshedAt,
     registeredAt: registeredAt ?? this.registeredAt,
     center: center ?? this.center,
@@ -477,6 +513,11 @@ class PlaceState {
           <String, Object>{...point(n.at), 'date': n.date},
       ],
       'left_at': ?leftAt?.millisecondsSinceEpoch,
+      'in_shops': <String, int?>{
+        for (final MapEntry(:key, :value) in inShops.entries)
+          key: value?.millisecondsSinceEpoch,
+      },
+      'stops': stops,
       'refreshed_at': ?refreshedAt?.millisecondsSinceEpoch,
       'registered_at': ?registeredAt?.millisecondsSinceEpoch,
       if (center != null) 'center': point(center),
@@ -529,4 +570,38 @@ class PlaceState {
     state: state.copyWith(nights: kept, home: learned),
     homeChanged: changed,
   );
+}
+
+/// Records entering shop [fence] at [at]. When another shop is already being
+/// stood in, every open stay is marked overlapped (`null`) so overlapping
+/// 120 m circles on a dense street never count as visits.
+PlaceState recordShopEnter(PlaceState state, String fence, DateTime at) {
+  if (state.inShops.containsKey(fence)) return state;
+  if (state.inShops.isEmpty) {
+    return state.copyWith(inShops: <String, DateTime?>{fence: at});
+  }
+  return state.copyWith(
+    inShops: <String, DateTime?>{
+      for (final k in state.inShops.keys) k: null,
+      fence: null,
+    },
+  );
+}
+
+/// Records exiting shop [fence] ([name]) at [at]. Counts as a stop only when
+/// the stay lasted at least [kMinShopStop] without overlapping another shop.
+PlaceState recordShopExit(
+  PlaceState state,
+  String fence,
+  String name,
+  DateTime at,
+) {
+  if (!state.inShops.containsKey(fence)) return state;
+  final enteredAt = state.inShops[fence];
+  final nextIn = <String, DateTime?>{...state.inShops}..remove(fence);
+  final counted = enteredAt != null && at.difference(enteredAt) >= kMinShopStop;
+  final nextStops = counted && !state.stops.contains(name)
+      ? <String>[...state.stops, name]
+      : state.stops;
+  return state.copyWith(inShops: nextIn, stops: nextStops);
 }
