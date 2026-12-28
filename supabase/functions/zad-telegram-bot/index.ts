@@ -1500,16 +1500,17 @@ bot.command("extend", async (ctx) => {
 // اللي ممكن الخبر يوصلهم: مربوطين بتليجرام، أو عندهم موبايل مسجّل. null = القراية فشلت.
 async function releaseAudience(sb: SupabaseClient): Promise<Person[] | null> {
   const [linked, phones, children] = await Promise.all([
-    sb.from("telegram_bindings").select("user_id,chat_id").not("bound_at", "is", null).not("chat_id", "is", null),
+    listBoundChats(sb),
     sb.from("zad_fcm_tokens").select("user_id"),
     sb.from("family_members").select("user_id").eq("role", "child"),
   ]);
-  const error = linked.error ?? phones.error ?? children.error;
-  if (error) {
-    console.error("[update] audience failed:", error.message);
+  const error = phones.error ?? children.error;
+  // listBoundChats بترجّع فاضي لو القراية فشلت، والأدمن نفسه عنده عملاء مربوطين: فاضي = ماقريناش.
+  if (error || !linked.length) {
+    console.error("[update] audience failed:", error?.message ?? "no linked chats");
     return null;
   }
-  return whoToTell(linked.data ?? [], phones.data ?? [], children.data ?? []);
+  return whoToTell(linked, phones.data ?? [], children.data ?? []);
 }
 
 bot.command("update", async (ctx) => {
