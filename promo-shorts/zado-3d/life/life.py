@@ -30,7 +30,7 @@ def pack(c, s, i):   # one product: a carton with a paler label
 PK = {}; FLOOR = mat("floor", rough=.28, attr="col"); WALL = mat("wall", rough=.7, attr="col"); aim, cz = 1.95, 2.25
 
 if SCENE == "kitchen":   # morning: Zado cooks behind the counter
-    sky("#FFE9CF", "#CFE6FF", .75); aim = 2.1; cz = 2.7
+    sky("#FFE9CF", "#CFE6FF", .42); aim = 2.1; cz = 2.7
     tiles((-5, 2.6, 0), (10, 0, 0), (0, 0, 7), 25, 17, ("#F4EBDA", "#EFE4CF", "#F7F0E2", "#BFE3D0"), WALL, "#DDD2BC", .07); tiles((-5, -8, 0), (10, 0, 0), (0, 11, 0), 10, 11, ("#D9A878", "#CF9C6C"), FLOOR, "#B98757", .03)
     box((-1.05, 2.5, 3.5), (1.9, .16, 2.2), WOODL, .05); box((-1.05, 2.44, 3.5), (1.66, .1, 1.96), mat("pane", "#BDE3FF", emit=1.5), .02); box((-1.05, 2.37, 3.5), (.07, .08, 1.96), WOODL, .02); box((-1.05, 2.37, 3.5), (1.66, .08, .07), WOODL, .02); box((-1.05, 2.2, 2.36), (2.2, .6, .1), WOODL, .04)
     for x, k in ((-1.6, 1), (-.7, .8)): lathe([[.001, 0], [.16, 0], [.21, .30], [.23, .32]], (x, 2.15, 2.42), ORG, k=k); [ell((x + .16 * math.cos(a) * k, 2.12 + .1 * math.sin(a), 2.42 + (.5 + .1 * math.sin(a * 3)) * k), (.13 * k, .10, .20 * k), GREEN, (0, .5 * math.cos(a), 0)) for a in np.linspace(0, 5.4, 7)]
@@ -45,9 +45,9 @@ if SCENE == "kitchen":   # morning: Zado cooks behind the counter
     for i in range(6): ell((px + .28 * math.cos(i * 1.9), py - .1 + .22 * math.sin(i * 1.9), pz + .49), (.09, .08, .05), (RED, GREEN, ORANGE)[i % 3])
     plume((px, py - .1, pz + .6), 9, .16, .42, 1.7, .22, .30); h = hand(1); tube([h + [-.10, -.10, -.25], h + [.04, -.10, .10], h + [.22, -.10, .62]], (.035, .03, .03), WOODL); ell(h + [.26, -.10, .74], (.13, .07, .18), WOODL, (0, .3, 0))
     box((.95, -1.8, .98), (1.15, .75, .07), WOOD, .03); [ell((.62 + i * .27, -1.85 + .1 * (i % 2), 1.13), (.14, .14, .125), RED) for i in range(3)]; [ell((.62 + i * .27, -1.85 + .1 * (i % 2), 1.25), (.05, .05, .02), GREEN) for i in range(3)]; [tube([(.75 + i * .12, -1.55, 1.06), (1.35 + i * .06, -1.60 + i * .05, 1.07)], (.075, .02), ORANGE) for i in range(3)]
-    light("AREA", (-5, -4, 6), (0, 0, 1.4), 420, "#FFE2B8", 3); light("AREA", (4.5, -8, 5), (0, 0, 1.6), 260, "#EAF2FF", 5); light("AREA", (2.5, 2.0, 5), (0, 0, 2), 70, "#FFF0D0", 2)
+    light("AREA", (-5, -4, 6), (0, 0, 1.4), 270, "#FFDDAA", 3); light("AREA", (4.5, -8, 5), (0, 0, 1.6), 130, "#EAF2FF", 5); light("AREA", (2.5, 2.0, 5), (0, 0, 2), 70, "#FFF0D0", 2)
 if SCENE == "market":   # Zado rides in the cart with the week's shopping
-    sky("#FFFFFF", "#EAF4FF", .55); aim = 1.95; cz = 2.35; tiles((-6, -8, 0), (12, 0, 0), (0, 30, 0), 12, 30, ("#EFF3F2", "#E3EAE8"), FLOOR, "#CBD5D2", .03); r = np.random.default_rng(5); T = mat("shelf", "#F4F6F5", .4)
+    sky("#FFFFFF", "#EAF4FF", .34); aim = 1.95; cz = 2.35; tiles((-6, -8, 0), (12, 0, 0), (0, 30, 0), 12, 30, ("#EFF3F2", "#E3EAE8"), FLOOR, "#CBD5D2", .03); r = np.random.default_rng(5); T = mat("shelf", "#F4F6F5", .4)
     for s in (-1, 1):
         box((s * 3.9, 8.5, 2.3), (.1, 17, 4.6), T, .02)
         for j in range(5):
@@ -63,7 +63,7 @@ if SCENE == "market":   # Zado rides in the cart with the week's shopping
     box((0, 0, .60), (2.2, 2.1, .03), GREY, .01)
     box((-.98, -.86, 1.12), (.36, .34, .86), WHITE, .05); box((-.98, -1.04, 1.10), (.30, .02, .3), mat("milk", "#4C8FC9", .5), .01); [tube([(.82 + i * .10, -.85 + .05 * i, .75), (1.02 + i * .13, -.86, 1.78 - .1 * i)], (.09, .08), ORG) for i in range(3)]
     [ell((-.55 + i * .21, -.98 + .04 * (i % 2), .78 + .16 * (i % 2)), (.13, .13, .12), (RED, ORANGE, GREEN, RED, YEL, ORANGE)[i]) for i in range(6)]
-    light("AREA", (-3, -8, 6), (0, 0, 1.4), 420, "#FFF6E6", 5); light("AREA", (4, -5, 5), (0, 0, 1.4), 190, "#EAF2FF", 4); [light("AREA", (0, y, 5.4), (0, y, 0), 150, "#FFFFFF", 2.5) for y in (2.5, 8, 13)]
+    light("AREA", (-3, -8, 6), (0, 0, 1.4), 250, "#FFF0DA", 5); light("AREA", (4, -5, 5), (0, 0, 1.4), 100, "#EAF2FF", 4); [light("AREA", (0, y, 5.4), (0, y, 0), 150, "#FFFFFF", 2.5) for y in (2.5, 8, 13)]
 if SCENE == "karak":   # a cold evening, a warm cup, the kiosk behind
     sky("#F3A06B", "#27356F", .75); tiles((-14, -8, 0), (28, 0, 0), (0, 15, 0), 28, 15, ("#B9A78F", "#C4B39B", "#AE9C84"), FLOOR, "#8F7F6A", .04); box((0, 30, -.06), (120, 46, .1), mat("road", "#3B3F4C", .35), .01); r = np.random.default_rng(8)
     WN = mat("win", "#FFCB73", emit=3)
@@ -76,7 +76,7 @@ if SCENE == "karak":   # a cold evening, a warm cup, the kiosk behind
     for j in range(2): box((kx, 5.4, 2.4 + j * .75), (3.8, .4, .06), WOODL, .02); [lathe([[.001, 0], [.11, 0], [.15, .36], [.16, .37]], (kx - 1.6 + i * .4, 5.35, 2.44 + j * .75), (WHITE, ORG, MINT)[(i + j) % 3]) for i in range(9)]
     tp = (kx - .95, 3.9, 1.72); lathe([[.001, 0], [.36, 0], [.42, .16], [.34, .42], [.16, .52], [.05, .56], [.05, .64], [.001, .66]], tp, GREY); tube([(tp[0] - .38, 3.85, 1.95), (tp[0] - .60, 3.8, 2.08), (tp[0] - .70, 3.8, 2.25)], (.07, .05, .035), GREY); plume((tp[0] - .7, 3.7, 2.35), 8, .10, .34, 1.2, -.2, .35)
     bulbs((kx - 2.4, 2.5, 3.35), (kx + 2.4, 2.5, 3.35), 13, .12)
-    pose((-.22, 0, .19), .10, 0, (.2, .45, 0), (1.30, 0, .15), True); h = hand(1, (0, -.20, .02)); lathe([[.001, -.26], [.15, -.26], [.17, -.1], [.20, .20], [.215, .22]], h, CREAM); lathe([[.166, -.12], [.182, -.06], [.196, .08]], h * [1, 1, 1], ORG, k=1.0); ell(h + [0, 0, .20], (.195, .195, .02), mat("tea", "#C98545", .2)); plume(h + [0, -.04, .30], 9, .09, .24, 1.05, .14, .42)
+    pose((-.22, 0, .19), .10, 0, (.2, .45, 0), (1.35, 0, -.12), True); h = hand(1, (.02, -.20, .06)); lathe([[.001, -.26], [.15, -.26], [.17, -.1], [.20, .20], [.215, .22]], h, CREAM); lathe([[.166, -.12], [.182, -.06], [.196, .08]], h * [1, 1, 1], ORG, k=1.0); ell(h + [0, 0, .20], (.195, .195, .02), mat("tea", "#C98545", .2)); plume(h + [0, -.04, .30], 9, .09, .24, 1.05, .14, .42)
     light("AREA", (-4.5, -7, 5), (0, 0, 1.2), 300, "#FFE0C2", 5); light("AREA", (4.5, -5, 3.5), (0, 0, 1.2), 110, "#C5D0FF", 4); light("AREA", (kx, 3.6, 3.9), (kx, 4.6, 1.5), 190, "#FFB768", 2.5); light("AREA", (2.6, 2.2, 3.4), (0, 0, 1.3), 130, "#FFB768", 1.5)
 if SCENE == "sofa":   # night in: the lamp, the rain and the phone
     sky("#5A5A8A", "#3A4378", .45); aim = 1.95; cz = 2.35; dune = lambda x, y: 0 * x; tiles((-6, -9, 0), (12, 0, 0), (0, 12, 0), 9, 36, ("#A9714A", "#9C6742", "#B47C54"), FLOOR, "#7E5233", .03); tiles((-6, 2.9, 0), (12, 0, 0), (0, 0, 8), 1, 1, ("#2F7D76",), WALL, "#2F7D76", 0); exec(part("rug:"))
@@ -84,7 +84,7 @@ if SCENE == "sofa":   # night in: the lamp, the rain and the phone
     box((-1.12, 1.25, 1.35), (.80, .28, .78), RED, .13, (-.25, .15, .2)); box((1.15, 1.25, 1.33), (.78, .28, .76), CREAM, .13, (-.25, -.18, -.2))
     box((-.95, 2.8, 4.0), (1.9, .14, 1.9), CREAM, .04); box((-.95, 2.74, 4.0), (1.68, .1, 1.68), mat("npane", "#22336F", .2, emit=.9), .02); box((-.95, 2.67, 4.0), (.06, .06, 1.68), CREAM, .02); r = np.random.default_rng(4); [tube([(x, 2.68, zz), (x - .03, 2.68, zz - .16)], .008, mat("rn", "#BFD4FF", emit=1.4)) for x, zz in zip(r.uniform(-1.72, -.18, 45), r.uniform(3.35, 4.8, 45))]
     [box((.75 + i * .72, 2.82, 3.75 + .35 * (i % 2)), (.56, .06, .72), WOODL, .03) for i in range(2)]; [box((.75 + i * .72, 2.77, 3.75 + .35 * (i % 2)), (.44, .04, .60), CREAM, .02) for i in range(2)]; [ell((.75 + i * .72, 2.73, 3.70 + .35 * (i % 2)), (.13, .02, .16), (MINT, ORANGE)[i]) for i in range(2)]
-    pose((0, .55, .90), 0, -.08, (1.15, 0, .52), (1.15, 0, .52), True, True); m_ = (hand(-1) + hand(1)) / 2 + [0, -.20, .10]; box(m_, (.40, .05, .72), BLACK, .02, (.35, 0, 0)); ell(m_ + [-.11, -.06, .24], (.045, .02, .045), GREY); light("AREA", tuple(m_ + [0, .10, .10]), (0, -.2, 2.1), 5, "#CFE6FF", .4)
+    pose((-.05, .55, .90), 0, -.08, (.35, .75, 0), (1.45, .1, -.30), True, True); m_ = hand(1, (.02, -.20, .16)); box(m_, (.40, .05, .72), BLACK, .05, (.12, 0, -.15)); ell(m_ + [-.11, -.05, .25], (.045, .02, .045), GREY); light("AREA", tuple(m_ + [0, .10, .10]), (0, -.2, 2.1), 5, "#CFE6FF", .4)
     lx = 1.72; tube([(lx, 2.2, 0), (lx, 2.2, 2.75)], .035, WOOD); SH = mat("shade", "#FFE1A6", .8, emit=1.7); lathe([[.46, 0], [.30, .55]], (lx, 2.2, 2.55), SH, sm=False); light("POINT", (lx - .1, 1.9, 2.6), (0, 0, 0), 90, "#FFC27A", .3)
     lathe([[.001, .5], [.52, .5], [.55, .56], [.52, .60], [.001, .60]], (-1.25, -1.35, 0), WOODL); lathe([[.05, 0], [.08, .5]], (-1.25, -1.35, 0), WOOD); lathe([[.001, .0], [.17, .01], [.27, .17], [.25, .17], [.16, .05]], (-1.35, -1.4, .60), WHITE); r = np.random.default_rng(6); [ell((-1.35 + r.normal(0, .10), -1.4 + r.normal(0, .08), .78 + r.uniform(0, .10)), (.06, .055, .05), CREAM) for i in range(26)]; lathe([[.001, 0], [.09, 0], [.10, .2], [.105, .21]], (-.95, -1.5, .60), RED); plume((-.95, -1.5, .86), 7, .06, .16, .6, .05, .35)
     light("AREA", (-4, -8, 5), (0, 0, 1.3), 260, "#FFDDB8", 5); light("AREA", (4.5, -6, 4), (0, 0, 1.3), 120, "#C8D4FF", 4)
@@ -93,5 +93,5 @@ c = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", c); C.objects.lin
 p = Vector((.1, -11.0, cz)); cam.location = p; cam.rotation_euler = (Vector((0, 0, aim)) - p).to_track_quat("-Z", "Y").to_euler(); c.dof.focus_distance = 10.2
 for o in HAZE: o.rotation_euler = (o.location - p).to_track_quat("-Z", "Y").to_euler()
 exec(compile("S.render.engine" + W_.split("S.render.engine", 1)[1].split("os.makedirs(")[0], "world.py", "exec"))
-S.render.resolution_x, S.render.resolution_y = 1080, 1920; S.view_settings.exposure = .3; S.render.image_settings.file_format = "PNG"; os.makedirs(OUT, exist_ok=True)
+S.render.resolution_x, S.render.resolution_y = 1080, 1920; S.view_settings.exposure = .3 if SCENE in ("karak", "sofa") else .1; S.render.image_settings.file_format = "PNG"; os.makedirs(OUT, exist_ok=True)
 S.render.filepath = os.path.join(os.path.abspath(OUT), SCENE + ".png"); bpy.ops.render.render(write_still=True); assert os.path.getsize(S.render.filepath) > 1000; print("FILM_DONE", SCENE, flush=True)
