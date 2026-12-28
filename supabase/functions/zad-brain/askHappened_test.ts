@@ -16,7 +16,7 @@ const appt = (status = "upcoming", kind: string | null = null): Appt =>
   ({ id: "t1", title: "الخياط", kind, starts_at: iso(-120), status, user_id: "a", for_person: null });
 
 Deno.test("overdue: only 45 min to 12 h after the end, agreed, not done, appointment still upcoming", () => {
-  const n = (p: AskedPart, a: Appt[] = [appt()]) => overdue([p], a, NOW).length;
+  const n = (p: AskedPart, a: Appt[] = [appt()]) => overdue([p], a.map((x) => ({ ...x, starts_at: p.payload!.tasks![0].start })), NOW).length;
   assertEquals(n(part(-60)), 1);
   assertEquals(n(part(-60, { status: "accepted" })), 1);
   assertEquals(n(part(-30)), 0); // not yet
@@ -26,6 +26,19 @@ Deno.test("overdue: only 45 min to 12 h after the end, agreed, not done, appoint
   assertEquals(n(part(-60), [appt("done")]), 0);
   assertEquals(n(part(-60), [appt("cancelled")]), 0);
   assertEquals(n(part(-60), []), 0); // deleted
+});
+
+Deno.test("an appointment that moved is asked about after its new hour, and one the plan itself moved after the agreed hour", () => {
+  assertEquals(overdue([part(-60)], [{ ...appt(), starts_at: iso(60) }], NOW).length, 0);
+  assertEquals(overdue([part(-240)], [{ ...appt(), starts_at: iso(-120) }], NOW)[0].task.start, iso(-120));
+  const planned = part(-60);
+  planned.payload!.tasks![0].was = iso(60);
+  assertEquals(overdue([planned], [{ ...appt(), starts_at: iso(60) }], NOW).length, 1);
+});
+
+Deno.test("a late answer still counts", () => {
+  const late = NOW + 20 * 3_600_000;
+  assertEquals([overdue([part(-60)], [appt()], late).length, overdue([part(-60)], [appt()], late, 36 * 3_600_000).length], [0, 1]);
 });
 
 Deno.test("a private appointment is only «الميعاد»", () => {
@@ -140,6 +153,7 @@ Deno.test("the cron asks the one who took it, once; not a child, not at night, l
   assertEquals(await cron(world("child")), []);
   const night = world();
   night.zad_agent_handoffs = [{ ...part(9 * 60 - 60), handoff_kind: "errand" } as unknown as Row];
+  night.zad_appointments = [{ ...appt(), starts_at: iso(9 * 60 - 120) } as unknown as Row];
   assertEquals(await cron(night, "sent", NOW + 9 * 3_600_000), []); // midnight in Riyadh
   const capped = world();
   await cron(capped, "capped");

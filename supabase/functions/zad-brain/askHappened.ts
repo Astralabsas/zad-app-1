@@ -13,6 +13,15 @@ import { allowedNow, type FamPush } from "./familyAwareWiring.ts";
 import { plain } from "./familyQuestion.ts";
 
 const MIN = 60_000, HOUR = 60 * MIN;
+/** Asked within the first; an answer still counts within the second. */
+const ASK_FOR = 12 * HOUR, ANSWER_FOR = 36 * HOUR;
+
+/** The hour it really had: the record's, unless the plan agreed on another one than the record held. */
+function atItsHour(task: AgreedTask, appt: Appt): AgreedTask {
+  const live = Date.parse(appt.starts_at), agreed = Date.parse(task.start);
+  if (!Number.isFinite(live) || (task.was && Math.abs(live - Date.parse(task.was)) < 10 * MIN)) return task;
+  return { ...task, start: appt.starts_at, end: new Date(live + Date.parse(task.end) - agreed).toISOString() };
+}
 
 export type AskedPart = DayPart & { payload: (DayPart["payload"] & { plan_key?: string }) | null };
 export interface Overdue { part: AskedPart; task: AgreedTask; appts: Appt[] }
@@ -22,16 +31,18 @@ export interface Overdue { part: AskedPart; task: AgreedTask; appts: Appt[] }
  * live task has ended. A task that is done, cancelled or deleted is not asked about.
  * Chat-agreed asks are not here: openPlan.ts judges them «quiet» by age, not by an hour that passed.
  */
-export function overdue(parts: readonly AskedPart[], appointments: readonly Appt[], nowMs: number): Overdue[] {
+export function overdue(parts: readonly AskedPart[], appointments: readonly Appt[], nowMs: number, within = ASK_FOR): Overdue[] {
   return parts.flatMap((part): Overdue[] => {
     // Only a day-plan part has «agreed but not done» (status done, done_at null).
     if (!(part.status === "accepted" || part.status === "done") || part.done_at || !part.payload?.plan_key) return [];
-    const live = (part.payload.tasks ?? []).flatMap((task) => {
-      const appt = appointments.find((a) => a.id === task.id);
-      return appt?.status === "upcoming" && !isSurprise(task.title) && !isSurprise(appt.title) ? [{ task, appt, end: Date.parse(task.end) }] : [];
+    const live = (part.payload.tasks ?? []).flatMap((agreed) => {
+      const appt = appointments.find((a) => a.id === agreed.id);
+      if (appt?.status !== "upcoming" || isSurprise(agreed.title) || isSurprise(appt.title)) return [];
+      const task = atItsHour(agreed, appt);
+      return [{ task, appt, end: Date.parse(task.end) }];
     }).sort((a, b) => a.end - b.end);
     const last = live.at(-1);
-    if (!last || !(nowMs - last.end >= 45 * MIN && nowMs - last.end <= 12 * HOUR)) return [];
+    if (!last || !(nowMs - last.end >= 45 * MIN && nowMs - last.end <= within)) return [];
     return [{ part, task: last.task, appts: live.map((l) => l.appt) }];
   });
 }
@@ -151,7 +162,7 @@ export async function happenedAnswer(
   const last = (await lastSaid())?.text.trim() ?? "";
   if (!/(?:حصل|صار)[؟?]$/.test(last)) return null;
   const { parts, appts, timeZone, names } = await port.mine(nowMs);
-  const o = overdue(parts, appts, nowMs).find((o) => {
+  const o = overdue(parts, appts, nowMs, ANSWER_FOR).find((o) => {
     const line = happenedText(o, timeZone);
     return last.endsWith(line) || last.endsWith(inDialect(line, "SA"));
   });
