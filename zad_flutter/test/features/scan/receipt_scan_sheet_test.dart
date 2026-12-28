@@ -14,9 +14,13 @@ import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
+import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
+import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/attempts_balance.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
@@ -277,4 +281,99 @@ void main() {
     expect(find.text('رصيدك خلص'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('watch-ad')), findsNothing);
   });
+
+  group('idle sheet empty free photos offer', () {
+    Future<void> pumpIdle(
+      WidgetTester tester, {
+      required AttemptsBalance? balance,
+      bool child = false,
+    }) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            scanControllerProvider.overrideWith(() => _Scan(const ScanView())),
+            sessionControllerProvider.overrideWith(_SignedInUser.new),
+            isChildRoleProvider.overrideWithValue(child),
+            kidsModeActiveProvider.overrideWithValue(false),
+            attemptsBalanceProvider.overrideWith((_) async => balance),
+            adKindPreviewProvider.overrideWith(
+              (ref, kind) async =>
+                  const AdRewardPreview(available: true, rewardImages: 1),
+            ),
+          ],
+          child: MaterialApp(
+            theme: ZadTheme.light(),
+            home: const Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(
+                body: SingleChildScrollView(child: ReceiptScanSheet()),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    AttemptsBalance free({required int imagesLeft}) => AttemptsBalance(
+      tier: 'free',
+      left: 20,
+      perCycle: 30,
+      nextRefillAt: DateTime.utc(2026, 12, 29),
+      adsEnabled: true,
+      imagesLeft: imagesLeft,
+      imagesPerCycle: 2,
+    );
+
+    testWidgets('zero photos shows offer and keeps pick buttons usable', (
+      tester,
+    ) async {
+      await pumpIdle(tester, balance: free(imagesLeft: 0));
+      expect(
+        find.byKey(const ValueKey<String>('empty-photos-offer')),
+        findsOneWidget,
+      );
+      expect(find.byType(AdOrPremiumActions), findsOneWidget);
+      final cam = tester.widget<FilledButton>(find.byType(FilledButton).first);
+      expect(cam.onPressed, isNotNull);
+    });
+
+    testWidgets('one photo left, subscriber, and child account hide offer', (
+      tester,
+    ) async {
+      await pumpIdle(tester, balance: free(imagesLeft: 1));
+      expect(
+        find.byKey(const ValueKey<String>('empty-photos-offer')),
+        findsNothing,
+      );
+
+      await pumpIdle(
+        tester,
+        balance: AttemptsBalance(
+          tier: 'plus',
+          left: 500,
+          perCycle: 6000,
+          nextRefillAt: DateTime.utc(2027, 2, 15),
+          adsEnabled: false,
+        ),
+      );
+      expect(
+        find.byKey(const ValueKey<String>('empty-photos-offer')),
+        findsNothing,
+      );
+
+      await pumpIdle(tester, balance: free(imagesLeft: 0), child: true);
+      expect(
+        find.byKey(const ValueKey<String>('empty-photos-offer')),
+        findsNothing,
+      );
+    });
+  });
+}
+
+class _SignedInUser extends SessionController {
+  @override
+  String? build() => 'user-1';
 }

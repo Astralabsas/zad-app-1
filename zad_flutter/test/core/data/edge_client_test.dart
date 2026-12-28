@@ -163,4 +163,56 @@ void main() {
     final reply = await invokeEdge(real, 'zad-brain');
     expect(reply.data, <String, dynamic>{'ok': true, 'flags': <dynamic>[]});
   });
+
+  test(
+    'photo calls notify onPhotoCallFinished once on success and refusal',
+    () async {
+      var status = 200;
+      final real = SupabaseClient(
+        'http://localhost',
+        'key',
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+        httpClient: MockClient(
+          (_) async => http.Response(
+            status == 200 ? '{"ok":true}' : '{"error":"no_attempts"}',
+            status,
+            headers: const <String, String>{'content-type': 'application/json'},
+          ),
+        ),
+      );
+      addTearDown(() async {
+        onPhotoCallFinished = null;
+        await real.dispose();
+      });
+
+      var finished = 0;
+      onPhotoCallFinished = () => finished++;
+
+      await invokeEdge(
+        real,
+        'zad-core-intelligence',
+        body: const <String, dynamic>{'action': 'analyze_receipt'},
+      );
+      expect(finished, 1);
+
+      status = 402;
+      await expectLater(
+        invokeEdge(
+          real,
+          'zad-core-intelligence',
+          body: const <String, dynamic>{'action': 'analyze_inventory_image'},
+        ),
+        throwsA(isA<FunctionException>()),
+      );
+      expect(finished, 2);
+
+      status = 200;
+      await invokeEdge(
+        real,
+        'zad-core-intelligence',
+        body: const <String, dynamic>{'action': 'meal_suggestions'},
+      );
+      expect(finished, 2);
+    },
+  );
 }

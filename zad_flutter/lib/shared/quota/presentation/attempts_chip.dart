@@ -30,21 +30,29 @@ import 'package:zad/shared/worlds/art/art.dart';
 /// The chip. Draws nothing until there is a real balance to show.
 class AttemptsChip extends ConsumerWidget {
   /// Creates the chip.
-  const new({super.key});
+  const new({this.photos = false, super.key});
+
+  /// On the camera screen, show photos left when images are separate.
+  final bool photos;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final balance = ref.watch(attemptsBalanceProvider).value;
     if (balance == null) return const SizedBox.shrink();
-    final low = balance.isLow;
+    final showPhotos = photos && balance.imagesSeparate;
+    final count = showPhotos ? balance.imagesLeft! : balance.left;
+    final low = showPhotos ? count <= 0 : balance.isLow;
     final fg = low ? ZadColors.mustardOchre : ZadColors.forestEmerald;
+    final amount = showPhotos
+        ? (count == 1
+              ? context.l10n.rewardImageOne
+              : context.l10n.rewardImageMany(plainDigits(count)))
+        : attemptsLabel(context.l10n, balance.left);
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: ZadSpacing.xs),
       child: Semantics(
         button: true,
-        label: context.l10n.attBalance(
-          attemptsLabel(context.l10n, balance.left),
-        ),
+        label: context.l10n.attBalance(amount),
         excludeSemantics: true,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
@@ -72,13 +80,17 @@ class AttemptsChip extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(ZadIcons.bill, size: 18, color: fg),
+                      Icon(
+                        showPhotos ? ZadIcons.scan : ZadIcons.bill,
+                        size: 18,
+                        color: fg,
+                      ),
                       const SizedBox(width: ZadSpacing.xs),
                       // LTR so a number like «١٢» does not reverse in Arabic.
                       Directionality(
                         textDirection: TextDirection.ltr,
                         child: Text(
-                          plainDigits(balance.left),
+                          plainDigits(count),
                           style: ZadType.labelLarge.copyWith(
                             color: fg,
                             fontWeight: FontWeight.w800,
