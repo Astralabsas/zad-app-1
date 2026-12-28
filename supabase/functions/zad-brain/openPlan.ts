@@ -191,21 +191,26 @@ export async function loadPlan(
 // ── what is said ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const block = (title: string, lines: readonly string[]) => lines.length ? [`${title}\n${lines.map((l) => `- ${l}`).join("\n")}`] : [];
 
-/** null = nothing is known, and the model may still know the plan from the conversation. */
-export function planText(ask: PlanAsk, plan: OpenPlan, today: string): string | null {
-  if (!plan.now.length && !plan.done.length && !plan.set.length && !plan.left.length) return null;
-  const money = moneyIn(plan.currency), date = new Date(Date.parse(`${today}T12:00:00Z`) + (ask.day ?? 0) * DAY);
-  const name = ["النهارده", "بكرة", "بعد بكرة"][ask.day ?? 0], later = (ask.day ?? 0) > 0;
-  const head = ask.day === null ? [] : [`${name}، ${date.toLocaleDateString("ar-EG", { timeZone: "UTC", weekday: "long" })} ${dayName(date.toISOString().slice(0, 10))}:`];
+export function moneyLine(plan: OpenPlan, asked: boolean): string | null {
+  const money = moneyIn(plan.currency);
   const sure = plan.home?.filter((p) => p.sure) ?? [], said = plan.home?.filter((p) => !p.sure) ?? [];
   const sum = (l: typeof sure) => l.reduce((n, p) => n + p.amount, 0), each = (l: typeof sure) => l.map((p) => `${p.name} ${money(p.amount)}`).join("، ");
-  const cash = plan.cash !== null && plan.home?.length
+  return plan.cash !== null && plan.home?.length
     ? [
       sure.length ? `معاكم ${money(plan.cash)}، اتدفع ${money(sum(sure))} (${each(sure)})، فاضل ${money(plan.cash - sum(sure))}.` : `معاكم ${money(plan.cash)}.`,
       ...(said.length ? [`اتقال إنه اتدفع ولسه مااتأكدش: ${each(said)}. لو اتأكد يبقى فاضل ${money(plan.cash - sum(sure) - sum(said))}.`] : []),
     ].join(" ")
     : plan.cash !== null ? `معاك كاش ${money(plan.cash)}${plan.spent ? ` بعد اللي اتدفع` : ""}.`
-    : ask.money ? "الكاش اللي معاك مش متسجل عندي، قولّي معاك كام وأحسبه." : null;
+    : asked ? "الكاش اللي معاك مش متسجل عندي، قولّي معاك كام وأحسبه." : null;
+}
+
+/** null = nothing is known, and the model may still know the plan from the conversation. */
+export function planText(ask: PlanAsk, plan: OpenPlan, today: string): string | null {
+  if (!plan.now.length && !plan.done.length && !plan.set.length && !plan.left.length) return null;
+  const date = new Date(Date.parse(`${today}T12:00:00Z`) + (ask.day ?? 0) * DAY);
+  const name = ["النهارده", "بكرة", "بعد بكرة"][ask.day ?? 0], later = (ask.day ?? 0) > 0;
+  const head = ask.day === null ? [] : [`${name}، ${date.toLocaleDateString("ar-EG", { timeZone: "UTC", weekday: "long" })} ${dayName(date.toISOString().slice(0, 10))}:`];
+  const cash = moneyLine(plan, ask.money);
   const text = [
     ...head, ...block("خد بالك:", plan.now), ...(later ? [] : block("خلص:", plan.done)), ...block("مترتب:", plan.set), ...block("لسه فاضل:", plan.left),
     ...(!plan.left.length && ask.day === null ? ["مفيش حاجة فاضلة متسجلة عندي."] : []), ...(cash ? [cash] : []), ...(plan.trip && !later && !ask.money ? [plan.trip] : []),

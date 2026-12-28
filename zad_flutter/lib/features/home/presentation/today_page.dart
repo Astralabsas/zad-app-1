@@ -25,6 +25,7 @@ import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/application/home_lead.dart';
+import 'package:zad/features/home/data/home_plan_remote.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
 import 'package:zad/features/home/presentation/bank_listening_pill.dart';
 import 'package:zad/features/home/presentation/birthday_celebration.dart';
@@ -40,6 +41,7 @@ import 'package:zad/features/home/presentation/home_family_strip.dart';
 import 'package:zad/features/home/presentation/home_mode_suggest_card.dart';
 import 'package:zad/features/home/presentation/home_needs.dart';
 import 'package:zad/features/home/presentation/home_offline_banner.dart';
+import 'package:zad/features/home/presentation/home_plan_card.dart';
 import 'package:zad/features/home/presentation/home_shop_tabs.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/house_scene.dart';
@@ -141,7 +143,10 @@ class TodayPage extends ConsumerWidget {
         ),
       ),
       child: RefreshIndicator(
-        onRefresh: onRefresh,
+        onRefresh: () {
+          ref.invalidate(homePlanProvider);
+          return onRefresh();
+        },
         child: UnderHeaderList(
           key: const PageStorageKey<String>('today'),
           padding: EdgeInsets.only(
@@ -188,6 +193,7 @@ class TodayPage extends ConsumerWidget {
             _block(const AiAlertBannerSlot()),
             _block(ZadSlots.stuckNotificationsSlot()),
             _block(ZadSlots.homeProposalsSection()),
+            if (!child) _block(const HomePlanCard()),
             if (!child) _block(const ErrandInboxBlock()),
             _block(const RescueCard()),
             if (!leads('budget')) _block(_rescuePlan(ref)),

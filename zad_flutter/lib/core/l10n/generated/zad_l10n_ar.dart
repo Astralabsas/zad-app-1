@@ -21113,6 +21113,34 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get alarmTestMuted => 'صوت المنبّه في تليفونك على صفر، فمش هتسمع حاجة. علّيه من أزرار الصوت أو الإعدادات.';
+
+  @override
+  String get homePlanTitle => 'خطة البيت';
+
+  @override
+  String get homePlanAttention => 'خد بالك';
+
+  @override
+  String get homePlanLeft => 'لسه فاضل';
+
+  @override
+  String get homePlanSet => 'مترتب';
+
+  @override
+  String homePlanDone(int n) {
+    return 'خلص $n';
+  }
+
+  @override
+  String homePlanMore(int n) {
+    return 'و$n كمان';
+  }
+
+  @override
+  String get homePlanAsk => 'غيّر أو اسأل زاد';
+
+  @override
+  String get homePlanAskText => 'إيه اللي فاضل؟';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -30963,4 +30991,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get alarmTestMuted => 'صوت المنبّه في جوالك على صفر، فما راح تسمع شي. ارفعه من أزرار الصوت أو الإعدادات.';
+
+  @override
+  String get homePlanLeft => 'للحين باقي';
+
+  @override
+  String get homePlanAskText => 'وش اللي باقي؟';
 }
