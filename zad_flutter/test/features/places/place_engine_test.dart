@@ -55,6 +55,7 @@ class _Host implements PlaceHost {
 class _Server implements PlaceServer {
   final List<String> arrivals = <String>[];
   final List<DateTime> backHomes = <DateTime>[];
+  final List<DateTime> returns = <DateTime>[];
   final List<GeoPoint> locations = <GeoPoint>[];
   PushAlert? reply = const PushAlert(title: 'أنت جنب', body: '• لبن');
   bool offline = false;
@@ -74,9 +75,10 @@ class _Server implements PlaceServer {
   }
 
   @override
-  Future<void> backHome(DateTime leftAt) async {
+  Future<void> backHome(DateTime leftAt, DateTime returnedAt) async {
     if (offline) throw StateError('offline');
     backHomes.add(leftAt);
+    returns.add(returnedAt);
   }
 
   @override
@@ -365,7 +367,7 @@ void main() {
         event(
           kHomeFence,
           PlaceTransition.exit,
-          now.subtract(const Duration(minutes: 20)),
+          now.subtract(const Duration(minutes: 15)),
         ),
       )
       ..add(event(kHomeFence, PlaceTransition.enter, now));
@@ -390,6 +392,8 @@ void main() {
       server.offline = false;
       await engine.handlePending();
       expect(server.backHomes, <DateTime>[left]);
+      // When they came back, not when it could be sent.
+      expect(server.returns, <DateTime>[now]);
       expect(host.acked, containsAll(<int>[exit.key, enter.key]));
     },
   );

@@ -41,7 +41,7 @@ const int kSearchRadius = 3000;
 const int kShopsPerKind = 15;
 
 /// Shorter than this away is a trip to the corner, not an outing.
-const Duration kMinOuting = Duration(minutes: 45);
+const Duration kMinOuting = Duration(minutes: 20);
 
 /// Longer than this and it was a trip, not an outing; the server refuses it.
 const Duration kMaxOuting = Duration(hours: 18);
