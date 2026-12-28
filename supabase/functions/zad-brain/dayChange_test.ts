@@ -12,7 +12,7 @@ const ME = "11111111-1111-4111-8111-111111111111";
 const NOURA = "22222222-2222-4222-8222-222222222222";
 
 /** Filters what the code filters by; `or` and json paths are left to the caller of the fake. */
-function fakeSb(tables: Record<string, Row[]>, log: string[] = [], broken: string[] = []) {
+function fakeSb(tables: Record<string, Row[]>, log: string[] = [], broken: string[] = [], rpc: () => unknown = () => ({ data: null, error: null })) {
   return {
     from: (table: string) => {
       log.push(table);
@@ -30,7 +30,7 @@ function fakeSb(tables: Record<string, Row[]>, log: string[] = [], broken: strin
         Promise.resolve(broken.includes(table) ? { data: null, error: { message: "boom" } } : { data: single ? rows[0] ?? null : rows, error: null }).then(ok);
       return b;
     },
-    rpc: () => Promise.resolve({ data: null, error: null }),
+    rpc: (name: string) => (log.push(name), Promise.resolve(rpc())),
     // deno-lint-ignore no-explicit-any
   } as any;
 }
@@ -90,7 +90,7 @@ Deno.test("only a change that touches the one who agreed speaks", () => {
   assertEquals(kinds([part({ payload: { tasks: [{ ...task, was: LATER }] } })], [appt(LATER)]), []);
 });
 
-async function run(appts: Appt[], o: { log?: string[]; broken?: string[]; parts?: DayPart[]; tables?: Record<string, Row[]> } = {}) {
+async function run(appts: Appt[], o: { log?: string[]; broken?: string[]; parts?: DayPart[]; tables?: Record<string, Row[]>; rpc?: () => unknown } = {}) {
   const tables: Record<string, Row[]> = o.tables ?? {
     zad_agent_handoffs: (o.parts ?? [part()]).map((p) => ({ ...p })) as unknown as Row[],
     zad_appointments: appts as unknown as Row[],
@@ -98,7 +98,7 @@ async function run(appts: Appt[], o: { log?: string[]; broken?: string[]; parts?
     zad_users: [{ id: ME, timezone: "Asia/Riyadh", country: "SA" }, { id: NOURA, share_rest_times: true }, { id: SAMI, share_rest_times: true }],
   };
   const pushed: Array<[string, string]> = [];
-  await runDayChange(fakeSb(tables, o.log, o.broken), [ME], {
+  await runDayChange(fakeSb(tables, o.log, o.broken, o.rpc), [ME], {
     push: (uid, _t, body) => (pushed.push([uid, body]), Promise.resolve("sent")),
     word: (_u, text, names) => Promise.resolve(inDialect(text, "SA", names)),
     nowMs: NOW,
@@ -158,4 +158,45 @@ Deno.test("no parts is exactly one read, and a failed read sends nothing", async
   for (const broken of ["zad_agent_handoffs", "zad_appointments", "zad_attention_sends"]) {
     assertEquals((await run([appt(LATER)], { broken: [broken] })).pushed, [], broken);
   }
+});
+
+const fee = (cost = 400, extra: Partial<Appt> = {}) => appt(task.start, { title: "تمرين", kind: "other", expected_cost: cost, ...extra });
+const swim = { parts: [part({ payload: { day: "2026-12-20", tasks: [{ ...task, title: "تمرين" }] } })] };
+const budget = (available: number | null, items: Array<[string, number]> = [["a1", 400]]) => () => ({
+  data: { available, currency: "SAR", committed_items: items.map(([appointment_id, amount]) => ({ appointment_id, amount })) },
+  error: null,
+});
+
+Deno.test("money: covered, unknown, no fee or a failing RPC says nothing", async () => {
+  assertEquals((await run([fee()], { rpc: budget(0) })).pushed, []);
+  assertEquals((await run([fee()], { rpc: budget(null) })).pushed, []);
+  assertEquals((await run([fee()], { rpc: () => ({ data: null, error: { message: "boom" } }) })).pushed, []);
+  assertEquals((await run([fee()], { rpc: () => { throw new Error("down"); } })).pushed, []);
+  const log: string[] = [];
+  assertEquals((await run([appt()], { log, rpc: budget(-150) })).pushed, []);
+  assertEquals(log.includes("zad_budget_state"), false);
+});
+
+Deno.test("money: short is said to the asker once, with the numbers", async () => {
+  const first = await run([fee()], { ...swim, rpc: budget(-150) });
+  assertEquals(first.pushed.map((p) => p[0]), [ME]);
+  for (const x of ["400", "250", "150", "«تمرين»"]) assertStringIncludes(first.pushed[0][1], x);
+  assertStringIncludes(String(first.tables.zad_chat_turns[0].text), first.pushed[0][1]);
+  assertEquals((await run([fee()], { tables: first.tables, rpc: budget(-300) })).pushed, []);
+});
+
+Deno.test("money: medical is never postponed, private is never named", async () => {
+  const [[, med]] = (await run([fee(400, { kind: "medical" })], { rpc: budget(-900) })).pushed;
+  assertStringIncludes(med, "400");
+  assertEquals(med.includes("نأجل"), false);
+  const [[, hidden]] = (await run([fee(400, { kind: "private", title: "سر" })], { ...swim, rpc: budget(-150) })).pushed;
+  assertStringIncludes(hidden, inDialect("نأجل الميعاد", "SA"));
+  assertEquals(hidden.includes("سر") || hidden.includes("تمرين") || hidden.includes("«"), false);
+});
+
+Deno.test("money: another change goes first and the money is not read", async () => {
+  const log: string[] = [];
+  const [[, text]] = (await run([fee(400, { starts_at: LATER })], { log, rpc: budget(-150) })).pushed;
+  assertStringIncludes(text, "بدل");
+  assertEquals(log.includes("zad_budget_state"), false);
 });
