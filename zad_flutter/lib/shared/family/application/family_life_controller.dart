@@ -10,6 +10,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart'
+    show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/edge_client.dart' show newTraceId;
 import 'package:zad/core/data/providers.dart';
@@ -146,11 +148,23 @@ List<(ZadIconArt, String)> familyQuickReplies(ZadL10n l) =>
 
 /// Holds the family's shared life and changes it.
 class FamilyLifeController extends Notifier<FamilyLifeView> {
+  static const Duration _chatPollActive = Duration(seconds: 4);
+  static const Duration _chatPollQuiet = Duration(seconds: 20);
+  static const Duration _chatActiveWindow = Duration(seconds: 60);
+  static const Duration _chatAnswerLimit = Duration(seconds: 45);
+
   StreamSubscription<List<Map<String, dynamic>>>? _chat;
   Timer? _presence;
   Timer? _chatSync;
+  Duration? _chatSyncDelay;
+  AppLifecycleListener? _chatLifecycle;
   Timer? _typingIdle;
   bool _chatVisible = false;
+  bool _chatForeground = true;
+  bool _chatSyncInFlight = false;
+  bool _lastChatSyncFailed = false;
+  bool _chatStreamReady = false;
+  DateTime? _lastChatActivityAt;
   bool _typingSent = false;
   DateTime? _typingAt;
   String? _markedUpTo;
@@ -173,7 +187,8 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     ref.onDispose(() {
       unawaited(_chat?.cancel());
       _presence?.cancel();
-      _chatSync?.cancel();
+      _cancelChatSync();
+      _detachChatLifecycle();
       _typingIdle?.cancel();
     });
     if (familyId == null) return const FamilyLifeView(isLoading: false);
@@ -183,11 +198,24 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
         .listen(
           (rows) {
             if (!ref.mounted) return;
-            state = state.copyWith(
-              messages: <FamilyMessage>[
-                for (final r in rows) FamilyMessage.fromJson(r),
-              ],
-            );
+            final prevIds = <String>{for (final m in state.messages) m.id};
+            final next = <FamilyMessage>[
+              for (final r in rows) FamilyMessage.fromJson(r),
+            ];
+            state = state.copyWith(messages: next);
+            if (!_chatStreamReady) {
+              _chatStreamReady = true;
+              if (next.isNotEmpty) {
+                final latestAt = next.last.createdAt;
+                if (latestAt != null &&
+                    ref.read(nowProvider)().difference(latestAt) <
+                        _chatActiveWindow) {
+                  _noteChatActivity(latestAt);
+                }
+              }
+            } else if (next.any((m) => !prevIds.contains(m.id))) {
+              _noteChatActivity();
+            }
             unawaited(_markArrived());
           },
           onError: (Object _) {
@@ -306,21 +334,111 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
 
   // ── Chat: receipts, typing, presence ──────────────────────────────────────
 
-  /// The chat tab is on screen (true) or gone (false). While it is, the
-  /// server's chat state is polled every few seconds and what arrived is
-  /// marked read; the tab's own timers stop with it.
-  void setChatVisible({required bool visible}) {
-    _chatVisible = visible;
+  bool get _isChatActive {
+    if (_typingSent || state.chat.typing.isNotEmpty) return true;
+    final at = _lastChatActivityAt;
+    if (at == null) return false;
+    final elapsed = ref.read(nowProvider)().difference(at);
+    return !elapsed.isNegative && elapsed < _chatActiveWindow;
+  }
+
+  Duration get _chatPollDelay => (!_lastChatSyncFailed && _isChatActive)
+      ? _chatPollActive
+      : _chatPollQuiet;
+
+  void _noteChatActivity([DateTime? at]) {
+    final now = ref.read(nowProvider)();
+    final stamp = (at != null && !at.isAfter(now)) ? at : now;
+    if (_lastChatActivityAt == null || stamp.isAfter(_lastChatActivityAt!)) {
+      _lastChatActivityAt = stamp;
+    }
+    _scheduleChatSync(onlyIfFaster: true);
+  }
+
+  void _cancelChatSync() {
     _chatSync?.cancel();
     _chatSync = null;
+    _chatSyncDelay = null;
+  }
+
+  void _attachChatLifecycle() {
+    _detachChatLifecycle();
+    try {
+      final life = WidgetsBinding.instance.lifecycleState;
+      _chatForeground = life == null || life == AppLifecycleState.resumed;
+      _chatLifecycle = AppLifecycleListener(onStateChange: _onLifecycleChanged);
+    } on Object {
+      // Plain Dart test with no Flutter binding: treat as foreground.
+      _chatForeground = true;
+    }
+  }
+
+  void _detachChatLifecycle() {
+    _chatLifecycle?.dispose();
+    _chatLifecycle = null;
+  }
+
+  void _onLifecycleChanged(AppLifecycleState state) {
+    final foreground = state == AppLifecycleState.resumed;
+    if (foreground == _chatForeground) return;
+    _chatForeground = foreground;
+    if (!_chatVisible) return;
+    if (!foreground) {
+      _cancelChatSync();
+      return;
+    }
+    unawaited(_markArrived());
+    _pollChatState();
+  }
+
+  void _scheduleChatSync({bool onlyIfFaster = false}) {
+    if (!_chatVisible || !_chatForeground || !ref.mounted) return;
+    final delay = _chatPollDelay;
+    if (onlyIfFaster) {
+      final current = _chatSyncDelay;
+      if (current != null && delay >= current) return;
+    }
+    _chatSync?.cancel();
+    _chatSyncDelay = delay;
+    _chatSync = Timer(delay, _onChatSyncTick);
+  }
+
+  void _onChatSyncTick() {
+    _chatSync = null;
+    _chatSyncDelay = null;
+    if (!_chatVisible || !_chatForeground || !ref.mounted) return;
+    if (_chatSyncInFlight) {
+      _scheduleChatSync();
+      return;
+    }
+    _pollChatState();
+  }
+
+  void _pollChatState() {
+    if (!_chatVisible || !_chatForeground || !ref.mounted) return;
+    if (_chatSyncInFlight) {
+      if (_chatSync == null) _scheduleChatSync();
+      return;
+    }
+    _scheduleChatSync();
+    unawaited(refreshChatState());
+  }
+
+  /// The chat tab is on screen (true) or gone (false). While it is in the
+  /// foreground, the server's chat state is polled every 4 s when active and
+  /// every 20 s when quiet (or after a failure); the tab's own timers stop
+  /// with it and in the background.
+  void setChatVisible({required bool visible}) {
+    _chatVisible = visible;
+    _cancelChatSync();
     if (visible) {
-      _chatSync = Timer.periodic(
-        const Duration(seconds: 4),
-        (_) => unawaited(refreshChatState()),
-      );
-      unawaited(_markArrived());
-      unawaited(refreshChatState());
+      _attachChatLifecycle();
+      if (_chatForeground) {
+        unawaited(_markArrived());
+        _pollChatState();
+      }
     } else {
+      _detachChatLifecycle();
       _stopTyping();
     }
   }
@@ -328,15 +446,33 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
   /// Reads presence, typing and receipts again.
   Future<void> refreshChatState() async {
     final family = _family;
-    if (family == null) return;
+    if (family == null || _chatSyncInFlight) return;
+    _chatSyncInFlight = true;
+    var failed = false;
     try {
-      final answer = await _remote.chatState(family.id);
-      if (!ref.mounted) return;
-      state = state.copyWith(chat: FamilyChatState.fromJson(answer));
-    } on Object {
-      // The ticks keep their last value; the next poll tries again.
+      try {
+        // A request that never answers must not stop the polling for good.
+        final answer = await _remote
+            .chatState(family.id)
+            .timeout(_chatAnswerLimit);
+        if (!ref.mounted) return;
+        state = state.copyWith(chat: FamilyChatState.fromJson(answer));
+      } on Object {
+        failed = true;
+        // The ticks keep their last value; the next poll tries again.
+      }
+      _lastChatSyncFailed = failed;
+      // Who saw the SOS is read even when the chat state failed.
+      if (ref.mounted) {
+        await _readSosAcks(family.id)
+            .timeout(_chatAnswerLimit, onTimeout: () {});
+      }
+    } finally {
+      _chatSyncInFlight = false;
+      if (ref.mounted && _chatVisible && _chatForeground) {
+        _scheduleChatSync();
+      }
     }
-    await _readSosAcks(family.id);
   }
 
   Future<void> _readSosAcks(String familyId) async {
@@ -391,6 +527,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       _typingAt = now;
       unawaited(_remote.setTyping(family.id, typing: true).catchError((_) {}));
     }
+    _scheduleChatSync(onlyIfFaster: true);
     _typingIdle?.cancel();
     _typingIdle = Timer(const Duration(seconds: 5), _stopTyping);
   }
@@ -444,6 +581,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
           'size': bytes.length,
         }),
       );
+      _noteChatActivity();
       _stopTyping();
       return true;
     } on Object {
@@ -487,6 +625,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       _say(_l.flMessageFailed);
       return false;
     }
+    _noteChatActivity();
     _stopTyping();
     if (type != FamilyMessageType.text) return true;
 
@@ -522,6 +661,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
         message: text,
         type: FamilyMessageType.text.wireName,
       );
+      _noteChatActivity();
     } on Object {
       // زاد's reply is a courtesy; the customer's own message already went.
     }
