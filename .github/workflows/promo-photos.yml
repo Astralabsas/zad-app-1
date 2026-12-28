@@ -1,0 +1,49 @@
+name: Promo photos
+
+# Zado in real places, drawn by an open model (FLUX.2 klein 4B, Apache 2.0) on the CPU. Touches neither the app nor production.
+on:
+  push:
+    branches: [promo/shorts]
+    paths: ['veo/photos/prompts.json']
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { ids: "${{ steps.i.outputs.ids }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: veo/photos }
+      - id: i
+        run: echo "ids=$(jq -c '[.shots[]|select(.done|not)|.id]' veo/photos/prompts.json)" >> "$GITHUB_OUTPUT"
+  photo:
+    needs: list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy: { max-parallel: 12, fail-fast: false, matrix: { id: "${{ fromJSON(needs.list.outputs.ids) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: veo/photos }
+      - name: Model files, checked by hash
+        run: |
+          mkdir m sd; H=https://huggingface.co
+          curl -sSfL -o m/dit.gguf $H/leejet/FLUX.2-klein-4B-GGUF/resolve/main/flux-2-klein-4b-Q8_0.gguf &
+          curl -sSfL -o m/llm.gguf $H/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q8_0.gguf &
+          curl -sSfL -o m/vae.safetensors $H/black-forest-labs/FLUX.2-small-decoder/resolve/main/full_encoder_small_decoder.safetensors &
+          curl -sSfL -o sd.zip https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1352-400a530/sd-master-400a530-bin-Linux-Ubuntu-24.04-x86_64.zip &
+          wait
+          sha256sum -c <<S
+          0bba6951258ec8f92d51114a8fa13e66828297bfff58a738f52729b3ef66fa28  m/dit.gguf
+          eed555233267a33c7e8ee31682762cc7751b3f6d224039086e0e846f05fffa5d  m/llm.gguf
+          ea4273f02d1fafbf8e1d1c2cf6018ed8748652eb0bf34f2dd91171f16f15ab62  m/vae.safetensors
+          d4ea6a1a1e3d98ae55efb136ea62c1e86406547896766fc14dd75cc75e9393dd  sd.zip
+          S
+          unzip -q sd.zip -d sd && find sd -type f | head -30
+      - name: Draw
+        run: |
+          export SD=$(find "$PWD/sd" -name sd-cli -type f); chmod +x "$SD"; export LD_LIBRARY_PATH=$(dirname "$SD")
+          python3 veo/photos/gen.py ${{ matrix.id }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "photo-${{ matrix.id }}", path: "out/${{ matrix.id }}.png", retention-days: 14, if-no-files-found: error }

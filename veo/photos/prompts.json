@@ -1,0 +1,16 @@
+{
+ "zado": "The green creature is exactly the character from the reference picture: one smooth rounded egg-pear body in mint green with no neck, a thin stem with two small green leaves on top of the head, two happy closed eyes drawn as thick black upward arcs, tiny thin brows, small open smiling mouth with a pink tongue, soft pale pink blush, short stubby rounded arms without fingers, two small oval feet. His skin is soft matte silicone with gentle light passing through it, no fur, no teeth, no realistic eyes. He is about as tall as a small child and really stands in the scene, with true contact shadows and light from the room falling on him.",
+ "kin": {
+  "fella": "His sister Fella has the same body shape in soft pastel pink with a small white jasmine flower on her head instead of leaves.",
+  "maamoul": "The elder Maamoul has the same body shape, shorter and wider, in warm biscuit beige with round thin glasses and white sugar powder on top of the head.",
+  "mishmish": "Little Mishmish has the same body shape, much smaller, in apricot orange with a single green leaf on the head."
+ },
+ "look": "Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos, no people.",
+ "shots": [
+  {"id": "cook", "p": "Photograph in a real lived-in Saudi family kitchen: the green creature wears a small cream linen apron and stirs a big steaming pot of kabsa rice with a wooden spoon, tomatoes, onions, cardamom and rice bags on the counter, morning window light."},
+  {"id": "kashta", "p": "Photograph of a winter desert camp at dusk in Saudi Arabia: the green creature sits on a red patterned rug beside a small wood fire, wrapped in a brown wool cloak, holding a small glass of tea, a soot-black teapot on the coals, orange dunes and first stars behind."},
+  {"id": "cart", "p": "Photograph in a real supermarket aisle: the green creature sits inside a shopping cart among vegetables, milk and bread and studies a very long paper receipt, colourful shelves blurred behind."},
+  {"id": "family", "kin": ["fella", "maamoul", "mishmish"], "p": "Photograph of a family dinner on the floor of a real Saudi living room: four creatures of one family sit around a large tray of rice and chicken, the green creature in the middle, bowls of salad and dates, warm lamp light."},
+  {"id": "trip", "p": "Photograph at a real mountain viewpoint in winter with fog in the green valley: the green creature wears a small orange backpack and a knitted scarf and stands next to a little suitcase, looking happy at the camera."}
+ ]
+}
