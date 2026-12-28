@@ -151,7 +151,7 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(ref.read(companionProvider.notifier).refresh());
+    unawaited(ref.read(companionProvider.notifier).refreshIfStale());
   }
 
   @override

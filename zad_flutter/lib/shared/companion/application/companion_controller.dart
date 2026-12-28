@@ -24,8 +24,12 @@ class CompanionController extends AsyncNotifier<CompanionStatus?> {
   /// Bound for any companion call so a stalled remote never freezes buttons.
   static const Duration actionTimeout = kScreenReadTimeout;
 
+  /// Minimum gap between automatic refreshes.
+  static const Duration cooldown = Duration(seconds: 30);
+
   bool _asleep = false;
   Future<CompanionStatus?>? _reading;
+  DateTime? _lastRead;
 
   /// Asleep until greeted.
   bool get asleep => _asleep;
@@ -74,6 +78,7 @@ class CompanionController extends AsyncNotifier<CompanionStatus?> {
         if (!ref.mounted) return s;
         final id = userId ?? ref.read(sessionControllerProvider);
         if (s != null) {
+          _lastRead = ref.read(nowProvider)();
           unawaited(
             ref.read(screenCacheProvider).write(
               cacheKey,
@@ -94,11 +99,20 @@ class CompanionController extends AsyncNotifier<CompanionStatus?> {
     return run;
   }
 
-  /// Reads the server again — after a log, a scan, or coming back to the app.
+  /// Reads the server again — after a log, a scan, or pull to refresh.
   Future<void> refresh() async {
     final s = await _read();
     if (!ref.mounted) return;
     if (s != null) state = AsyncData<CompanionStatus?>(s);
+  }
+
+  /// Reads the server unless a successful read ran within [cooldown].
+  Future<void> refreshIfStale() async {
+    final last = _lastRead;
+    if (last != null && ref.read(nowProvider)().difference(last) < cooldown) {
+      return;
+    }
+    await refresh();
   }
 
   /// The customer said hello.

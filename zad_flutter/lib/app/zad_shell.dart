@@ -255,10 +255,15 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         // Telegram bot deleted the row on the server (2026-10-05), and the
         // open app kept the medicine, its doses today and its local reminders
         // until a restart. One read of the table, no model call.
-        unawaited(ref.read(pharmacyControllerProvider.notifier).refresh());
-        if (ref.exists(pharmacySyncVersionProvider)) {
-          ref.read(pharmacySyncVersionProvider.notifier).bump();
-        }
+        unawaited(
+          ref.read(pharmacyControllerProvider.notifier).refreshIfStale().then((
+            refreshed,
+          ) {
+            if (refreshed && ref.exists(pharmacySyncVersionProvider)) {
+              ref.read(pharmacySyncVersionProvider.notifier).bump();
+            }
+          }),
+        );
         // A cash payment can clear while the app is in the background.
         try {
           unawaited(ref.read(playBillingProvider).restore());
