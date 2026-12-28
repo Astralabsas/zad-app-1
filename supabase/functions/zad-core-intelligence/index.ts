@@ -3295,6 +3295,9 @@ async function handle(req: Request): Promise<Response> {
         const result = await goldPriceToday(country);
         const response = { ok: result.quotes.length > 0, ...result };
         if (response.ok) await setCachedAiResponse(cacheKey, "gold_price", response);
+        // The news feeds answer nothing now and then (28 Dec, 02:28): the last price goes out with the time it was published.
+        const last = response.ok ? null : await getCachedAiResponse(cacheKey, 36 * 60 * 60 * 1000);
+        if (last) return jsonResponse({ ...last, cached: true });
         return jsonResponse({ ...response, attempts: lastWebSearchAttempts.slice(0, 6) });
       }
 
