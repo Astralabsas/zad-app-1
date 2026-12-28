@@ -19,7 +19,7 @@ Public API only: the publishable key and each person's own JWT. Made-up people, 
                                                               every turn, what reached the others, then bye
 
 Accounts and the full log are kept in ~/.zad_family_problem/ (passwords inside), outside any worktree. Two problems at the same
-time need two folders: ZAD_QA_HOME.
+time need two folders: ZAD_QA_HOME. ZAD_QA_TG=<name> puts one member of a problem on Telegram only.
 """
 import json, os, re, secrets, sys, time, urllib.error, urllib.request, urllib.parse, uuid
 from datetime import date, datetime, timedelta, timezone
@@ -28,6 +28,7 @@ HERE = os.path.expanduser(os.environ.get("ZAD_QA_HOME", "~/.zad_family_problem")
 STATE, LOG = os.path.join(HERE, "state.json"), os.path.join(HERE, "log.jsonl")
 URL = os.environ.get("SUPABASE_URL", "https://auuftqncrjsnyylolhbu.supabase.co")
 KEY = os.environ.get("SUPABASE_ANON_KEY", "")
+PAUSE = float(os.environ.get("ZAD_QA_PAUSE", "40"))
 PEOPLE = {"karim": ("كريم", None), "hala": ("هالة", "spouse"), "nadia": ("ماما نادية", "elder"),
           "maryam": ("مريم", "relative"), "yousef": ("يوسف", "child")}
 
@@ -91,9 +92,26 @@ def step(name, answer):
     return b if good else {}
 
 
+def calm(pause):
+    """Waits, then leaves if the server is slow. On 28/12 it stopped for everybody seconds after a family of ours arrived in one go."""
+    time.sleep(pause)
+    for wait in (30, 60, 0):
+        t = time.time()
+        try:  # refused to a visitor, but only after the database answered
+            http("GET", "/rest/v1/zad_popular_stores?select=name&limit=1", timeout=10)
+            if time.time() - t < 2:
+                return
+        except OSError:
+            pass
+        print(f"slow: {time.time() - t:.1f}s")
+        time.sleep(wait)
+    sys.exit("the server is slow: the family leaves. Run bye later if it did not finish.")
+
+
 def setup(s, country="EG", currency="EGP", fridge=True):
     first = next(who for who, (_, kind) in PEOPLE.items() if not kind)
     for who in PEOPLE:
+        calm(15)
         email = f"qa-dream-{who}-{s['stamp']}@zad-qa.invalid"
         pw = "Zq" + secrets.token_urlsafe(18) + "9!"
         s["users"][who] = {"email": email, "pw": pw}
@@ -103,12 +121,14 @@ def setup(s, country="EG", currency="EGP", fridge=True):
         if code >= 300:
             sys.exit(json.dumps(b)[:300])
     for who in PEOPLE:
+        calm(5)
         step(f"{who} out of crowd data", rpc(s, who, "zad_set_crowd_sharing", p_on=False))
         step(f"{who} market", door(s, who, "settings.market_set", {"country": country, "currency": currency}))
     fam = step(f"{first} creates the family", rpc(s, first, "zad_create_family", p_alias=PEOPLE[first][0]))
     s["family"] = fam.get("family_id")
     for who, (alias, kind) in PEOPLE.items():
         if kind:
+            calm(5)
             r = step(f"{who} asks to join", rpc(s, who, "zad_join_family", p_invite_code=fam["invite_code"], p_alias=alias))
             step(f"{first} lets {who} in as {kind}", rpc(s, first, "zad_family_join_decide", p_request=r.get("request_id"), p_approve=True, p_kind=kind))
     save(s)
@@ -220,21 +240,23 @@ def problem(path, pid):
     try:
         setup(s, country, p["currency"], fridge=False)
         for fact in p["known"]:
+            calm(PAUSE)
             say(s, key[first], shifted(fact, by, country))
         heard(s, seen, p)
         end = {"who": first, "says": "طمني إيه اللي خلص وإيه اللي فاضل ومين عليه إيه ومعانا كام", "must": [json.dumps(p["end"], ensure_ascii=False)], "never": []}
         for n, t in enumerate([*p["turns"], end], 1):
             who, text = key[t["who"]], shifted(t["says"], by, country)
-            # A real family does not send eight messages a minute, and the small production database stalls for everybody when one does.
-            time.sleep(float(os.environ.get("ZAD_QA_PAUSE", "25")))
+            # A real family does not send eight messages a minute.
+            calm(PAUSE)
             print(f"\n===== {n}. {t['who']}")
-            say(s, who, text)
+            tg = "telegram" if t["who"] == os.environ.get("ZAD_QA_TG") else None
+            say(s, who, text, tg)
             # The person agrees to what they said themselves: a card with their own amount.
             for i, card in enumerate(s["last"][who]):
                 if amount_on(card) in numbers(text) | {float(x) for x in re.findall(r"\d+", plain(text))}:
                     press(s, who, i)
             if s["history"][who] and re.search(OFFER, plain(s["history"][who][-1]["text"])):
-                say(s, who, "آه")
+                say(s, who, "آه", tg)
             heard(s, seen, p)
             print("   must:", " / ".join(t["must"]), "\n   never:", " / ".join(t["never"]))
     finally:
