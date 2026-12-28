@@ -17,7 +17,7 @@ const Kitchen = ({open = 0, children}) => {
         <Cut d="M 200 960 H 120 V 1020 H 200 Z M 880 960 H 960 V 1020 H 880 Z" c={P.clayD} />
         <Cut d="M 200 890 H 880 V 1200 Q 880 1286 790 1286 H 290 Q 200 1286 200 1200 Z" c={P.red} />
         <path d="M 250 940 H 470" stroke="#fff7" strokeWidth="18" strokeLinecap="round" />
-        <g transform={`translate(${open * 260} ${-hop - open * 150}) rotate(${open * 26 + Math.sin(t * 9) * 2} 540 860)`}><Cut d="M 176 892 Q 190 800 540 796 Q 890 800 904 892 Z" c="#a8231b" /><Cut d="M 496 796 Q 498 746 540 746 Q 582 746 584 796 Z" c={P.sun} /></g>
+        <g transform={`translate(${open * 400} ${-hop - open * 60}) rotate(${open * 38 + Math.sin(t * 9) * 2} 540 860)`}><Cut d="M 176 892 Q 190 800 540 796 Q 890 800 904 892 Z" c="#a8231b" /><Cut d="M 496 796 Q 498 746 540 746 Q 582 746 584 796 Z" c={P.sun} /></g>
       </Layer>
     </Bg>
   );
