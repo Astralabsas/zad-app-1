@@ -30991,4 +30991,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get alarmTestMuted => 'صوت المنبّه في جوالك على صفر، فما راح تسمع شي. ارفعه من أزرار الصوت أو الإعدادات.';
+
+  @override
+  String get homePlanLeft => 'للحين باقي';
+
+  @override
+  String get homePlanAskText => 'وش اللي باقي؟';
 }
