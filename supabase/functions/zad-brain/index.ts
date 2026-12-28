@@ -256,6 +256,7 @@ import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/remem
 import { guardReply } from "./guardReplies.ts";
 import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
 import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
+import { oneReadFetch } from "./oneRead.ts";
 import { judgeHybrid, judgeLayered } from "./orMeasure.ts";
 import { rankMemoryForMessage } from "./memoryRank.ts";
 export { rankMemoryForMessage };
@@ -6782,7 +6783,10 @@ async function handleRequest(req: Request): Promise<Response> {
           { status: 401, headers: CORS_HEADERS },
         );
       }
-      const sbChat = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      // A chat turn's own client asks once for each identical read (oneRead.ts). New per request.
+      const sbChat = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, body.action === "agent_turn" || body.action === "agent_turn_stream"
+        ? { global: { fetch: oneReadFetch() } }
+        : undefined);
       if (body.action === "agent_turn") {
         const res = await handleAgentTurn(sbChat, authedUserId, body);
         // Telegram stores its own turns; any other caller's joins the shared conversation.
