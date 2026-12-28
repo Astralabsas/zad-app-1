@@ -53,6 +53,8 @@ export interface FamilyOrTask {
   ownerUserId: string;
   subjectPersonId?: string | null;
   subjectName: string;
+  /** True for a parents' meeting where an adult attends without the child. */
+  subjectNotPresent?: boolean;
   startMin: number;
   endMin: number;
   priorityTier: PriorityTier;
@@ -132,6 +134,7 @@ export interface TaskAssignment {
   ownerUserId: string;
   subjectPersonId: string | null;
   subjectName: string;
+  subjectNotPresent?: boolean;
   priorityTier: PriorityTier;
   action: AssignmentAction;
   assignedStartMin: number;
@@ -404,9 +407,11 @@ export function detectFamilyCollisions(problem: FamilyOrProblem): DetectedCollis
       const a = tasks[i], b = tasks[j];
       if (!overlaps(a.startMin, a.endMin, b.startMin, b.endMin)) continue;
       const sameOwner = a.ownerUserId === b.ownerUserId;
-      const sameSubject = a.subjectPersonId && b.subjectPersonId
-        ? a.subjectPersonId === b.subjectPersonId
-        : a.subjectName.trim() !== "" && a.subjectName.trim() === b.subjectName.trim();
+      const sameSubject = !a.subjectNotPresent && !b.subjectNotPresent && (
+        a.subjectPersonId && b.subjectPersonId
+          ? a.subjectPersonId === b.subjectPersonId
+          : a.subjectName.trim() !== "" && a.subjectName.trim() === b.subjectName.trim()
+      );
       if (sameOwner || sameSubject) {
         collisions.push({
           kind: "time_collision",
@@ -541,6 +546,7 @@ function generateCandidatesForTask(
             ownerUserId: task.ownerUserId,
             subjectPersonId: task.subjectPersonId ?? null,
             subjectName: task.subjectName,
+            ...(task.subjectNotPresent ? { subjectNotPresent: true } : {}),
             priorityTier: task.priorityTier,
             action,
             assignedStartMin: startMin,
@@ -656,10 +662,12 @@ function isCompatibleWithChosen(
     if (b.action === "defer") continue;
     if (!overlaps(a.assignedStartMin, a.assignedEndMin, b.assignedStartMin, b.assignedEndMin)) continue;
 
-    // Owner or subject cannot be in two places at once
+    // Owner or subject cannot be in two places at once (parents' meeting does not require the child present)
     if (a.ownerUserId === b.ownerUserId) return false;
-    if (a.subjectPersonId && b.subjectPersonId && a.subjectPersonId === b.subjectPersonId) return false;
-    if (a.subjectName && b.subjectName && a.subjectName === b.subjectName) return false;
+    if (!a.subjectNotPresent && !b.subjectNotPresent) {
+      if (a.subjectPersonId && b.subjectPersonId && a.subjectPersonId === b.subjectPersonId) return false;
+      if (a.subjectName && b.subjectName && a.subjectName === b.subjectName) return false;
+    }
 
     // Resource (driver / escort) cannot be double-booked
     for (const rid of candidate.resourceIds) {

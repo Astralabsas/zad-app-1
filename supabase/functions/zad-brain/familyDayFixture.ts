@@ -167,7 +167,8 @@ export function family(h: House) {
   return {
     /** [said] is what the model moved from [words] into the tool's fields. */
     plan: (said?: Row, words?: string) => call({ day, action: "plan", ...(said && { said }) }, words),
-    yes: (shown: string, said?: Row) => call({ day, action: "apply", plan_key: shown.match(/plan_key=(\S+)/)?.[1] ?? "none", ...(said && { said }) }, "اه"),
+    yes: (shown: string, said?: Row, option?: number) =>
+      call({ day, action: "apply", plan_key: shown.match(/plan_key=(\S+)/)?.[1] ?? "none", ...(option !== undefined && { option }), ...(said && { said }) }, "اه"),
     answer: (to: string, status: string) => sent.filter((r) => r.to_user_id === to).forEach((r) => r.status = status),
     /** What each person was sent, word for word. */
     toldTo: (id?: string) => sent.filter((r) => !id || r.to_user_id === id).map((r) => String((r.payload as Row).message)).join("\n"),

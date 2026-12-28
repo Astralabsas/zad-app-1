@@ -2,6 +2,7 @@
 // fake database, the real tool. Each test checks the answer a sensible relative would give, not how it is computed.
 import { assert, assertEquals, assertMatch, assertStringIncludes } from "jsr:@std/assert@1";
 import { appt, DAD, day, DOCTOR, doctor, errands, family, GRAN, type House, KID, MED, med, milk, MOM, NOT_FINE, outing } from "./familyDayFixture.ts";
+import { isExternallyFixed } from "./familyDayImpact.ts";
 import { intentToolHints } from "./specialists.ts";
 
 const SCHOOL = "اجتماع أولياء الأمور";
@@ -415,4 +416,218 @@ Deno.test("21. crowded day shows per-person decision impact without leaking surp
     meds: [med({ name: "دواء سري", ownerId: MOM, user_id: MOM, for_person: null, is_private: true })],
   }).plan();
   assert(!/مفاجأة|دواء سري/.test(surprisePlan), surprisePlan);
+});
+
+Deno.test("review 1: distinct choices only, drop dominated plans, and no list when no clash/shortage/ask", async () => {
+  // Houses 1, 5, 6, 7: no clash, no money shortage, nobody asked -> no ranked list at all.
+  for (const h of [
+    { appts: [doctor()], meds: [med()], bought: [[MED, 180]] },
+    { stock: [milk], bought: [["لبن", 40]] },
+    { stock: [milk] },
+    { meds: [med({ remaining_quantity: 0, dose_times: "09:00,21:00" })], bought: [[MED, 180]], appts: [outing] },
+  ] as House[]) {
+    const t = await family(h).plan();
+    assert(!t.includes("الخطط بالترتيب"), t);
+  }
+  // House 8: same task shifted to different hours collapses to one choice, not 3 shifts of the same workout.
+  const h8 = await family({ appts: [appt("عيادة العيون", "09:30", { expected_cost: 200 }), appt("تمرين", "09:30")] }).plan();
+  const h8Shifts = h8.split("\n").filter((l) => /^\d+\.\s+نقل «تمرين»/.test(l));
+  assertEquals(h8Shifts.length, 1, h8);
+  // House 11: never list a dominated plan that BOTH gives the meeting to Gran AND moves it.
+  const h11 = await family({
+    appts: [appt("دكتور السنان", "17:00", { kind: "medical", expected_cost: 350 }), appt(SCHOOL, "17:00", { for_person: "يوسف" })],
+    meds: [med()], bought: [[MED, 180]], sleep: { [MOM]: ["15:00", "23:00"] },
+  }).plan();
+  const h11Opts = h11.split("\n").filter((l) => /^\d+\.\s/.test(l));
+  assert(!h11Opts.some((l) => l.includes("تيتا") && l.includes("نقل")), h11);
+});
+
+Deno.test("review 2: every plan names who brings the medicine with its own owners, and none misses a dose plan 1 covers", async () => {
+  // House 2: plan 2 defers work so Dad takes the doctor and brings the medicine (not Mum).
+  const h2 = await family({
+    appts: [doctor(), appt("اجتماع شغل", "17:00", { kind: "work" })],
+    meds: [med()], bought: [[MED, 180]],
+  }).plan();
+  const optLines = h2.split("\n").filter((l) => /^\d+\.\s/.test(l));
+  assert(optLines.length >= 2, h2);
+  for (const l of optLines) assertMatch(l, /عليك إنت|على ماما|على تيتا|توصيل للبيت/);
+  const deferLine = optLines.find((l) => l.includes("تأجيل «اجتماع شغل»"));
+  assert(deferLine, h2);
+  assertMatch(deferLine, /عليك إنت/);
+  assert(!deferLine.includes("على ماما"), deferLine);
+
+  // Drop any alternative plan that misses a dose that plan 1 covers (dose at 12:30; plan 1 covers at 11:00, shifting to 13:00 would miss it).
+  const doseTight = await family({
+    appts: [appt("امتحان رياضيات", "10:00", { for_person: "يوسف" }), appt("خروجة العيلة", "10:00", { expected_cost: 400 })],
+    meds: [med({ remaining_quantity: 1, daily_dose_count: 2, dose_times: "08:00,12:30" })],
+    bought: [[MED, 180]],
+    sleep: { [GRAN]: ["01:00", "23:00"] },
+  }).plan();
+  const doseOpts = doseTight.split("\n").filter((l) => /^\d+\.\s/.test(l));
+  assert(doseOpts.length >= 1, doseTight);
+  if (!doseOpts[0].includes("يتأخر عن ميعاد جرعته")) {
+    for (const l of doseOpts.slice(1)) assert(!l.includes("يتأخر عن ميعاد جرعته"), doseTight);
+  }
+});
+
+Deno.test("review 3: nobody is in two places — stop on the way back checks the next appointment and busy hours", async () => {
+  // Dad has doctor 5:00-6:00 and meeting 6:00-7:00: errand on the way back must NOT be at 6:00.
+  const backToBack = await family({
+    appts: [doctor(), appt(SCHOOL, "18:00", { for_person: "يوسف" })],
+    meds: [med()], bought: [[MED, 180]],
+    sleep: { [MOM]: ["01:00", "23:00"], [GRAN]: ["01:00", "23:00"] },
+  }).plan();
+  assert(!/عليك إنت[^\n]*6:00 م/.test(errands(backToBack).join("\n")), backToBack);
+  assertMatch(errands(backToBack)[0], /7:00 م/);
+
+  // Dad said he is busy 6:00-7:30 after doctor 5:00-6:00: errand on the way back must NOT land at 6:00.
+  const busyAfter = await family({
+    appts: [doctor()], meds: [med()], bought: [[MED, 180]],
+    sleep: { [MOM]: ["01:00", "23:00"], [GRAN]: ["01:00", "23:00"] },
+  }).plan({ busy: [{ who: "أنا", from: "18:00", to: "19:30" }] }, "أنا مشغول من 6 لـ 7:30");
+  assert(!/عليك إنت[^\n]*6:00 م/.test(errands(busyAfter).join("\n")), busyAfter);
+});
+
+Deno.test("review 4: unknown price is «مش معروفة» or «من غير سعر», never «0 EGP» or «في أسعار ناقصة»", async () => {
+  // Partial unknown price (doctor 300 + med 180 = 480, milk unknown) -> «480 EGP من غير سعر «لبن»» and no «في أسعار ناقصة».
+  const partial = await family({
+    appts: [doctor(), appt(SCHOOL, "17:00", { for_person: "يوسف" })],
+    meds: [med()], bought: [[MED, 180]], stock: [milk],
+  }).plan();
+  assertStringIncludes(partial, "480 EGP من غير سعر «لبن»");
+  assert(!partial.includes("في أسعار ناقصة"), partial);
+
+  // All prices unknown (clash between two free appts + milk with no price) -> «التكلفة: مش معروفة», never «0 EGP».
+  const allUnknown = await family({
+    appts: [appt("ميعاد النادي", "10:00"), appt("تمرين", "10:00")],
+    stock: [milk],
+  }).plan();
+  assertStringIncludes(allUnknown, "التكلفة: مش معروفة");
+  assert(!allUnknown.includes("التكلفة: 0 EGP"), allUnknown);
+  assert(!allUnknown.includes("في أسعار ناقصة"), allUnknown);
+});
+
+Deno.test("review 5: customer can pick option 2 (and nobody receives anything of plan 1); changed list refused", async () => {
+  // House 10: plan 1 gives exam to Mum + milk errand to Mum; plan 2 shifts outing to 9:00 and sends NOTHING to Mum.
+  const h: House = {
+    appts: [appt("امتحان رياضيات", "10:00", { for_person: "يوسف" }), appt("خروجة العيلة", "10:00", { expected_cost: 400 })],
+    stock: [milk],
+  };
+  const f = family(h);
+  const shown = await f.plan();
+  const opt2 = shown.split("\n").find((l) => l.startsWith("2. "));
+  assert(opt2 && opt2.includes("خروجة العيلة"), shown);
+  const applied = await f.yes(shown, undefined, 2);
+  assertEquals(f.sentTo(), [], applied);
+  assert(f.did.some((d) => d.tool === "update_appointment"), JSON.stringify(f.did));
+
+  // Changed list is refused when applying option 2 with an old key.
+  const changed = family({ ...h, appts: [...h.appts!, appt("غدا", "14:00")] });
+  const refused = await changed.yes(shown, undefined, 2);
+  assertStringIncludes(refused, "اتغيّرت");
+  assertEquals(changed.sentTo(), []);
+});
+
+Deno.test("review 6: school date is locked first, parents' meeting splits with doctor, human question when moved", async () => {
+  // House 4: doctor + parents' meeting at 5:00 -> split between Mum and Dad, meeting does NOT move in plan 1.
+  const h4 = await family({
+    appts: [doctor(), appt(SCHOOL, "17:00", { for_person: "يوسف" })],
+    meds: [med()], bought: [[MED, 180]], stock: [milk],
+  }).plan();
+  assert(!new RegExp(`- «${SCHOOL}» يتنقل`).test(h4), h4);
+  const h4Opt1 = h4.split("\n").find((l) => l.startsWith("1. ")) ?? "";
+  assert(!h4Opt1.includes("نقل"), h4);
+
+  // When both parents are unavailable and school meeting must move, question reads like a person would ask.
+  const forcedMove = await family({
+    appts: [doctor(), appt(SCHOOL, "17:00", { for_person: "يوسف" })],
+    sleep: { [MOM]: ["01:00", "23:00"], [GRAN]: ["01:00", "23:00"] },
+  }).plan();
+  assertStringIncludes(forcedMove, `«${SCHOOL}» المدرسة هي اللي محددة ميعاده: اسألهم الأول ينفع يبقى 6:00 م؟`);
+
+  // School date vs regular outing at same hour -> outing moves, school date stays locked.
+  const vsOuting = await family({
+    appts: [appt(SCHOOL, "17:00", { for_person: "يوسف" }), appt("تمرين", "17:00")],
+    sleep: { [MOM]: ["01:00", "23:00"], [GRAN]: ["01:00", "23:00"] },
+  }).plan();
+  assert(!new RegExp(`- «${SCHOOL}» يتنقل`).test(vsOuting), vsOuting);
+  assertMatch(vsOuting, /- «تمرين» يتنقل/);
+});
+
+Deno.test("review 7: per-person impact includes children, drops unchanged items, hides caller-only, states time cost", async () => {
+  // House 1 (only caller has errand): no impact section at all.
+  const h1 = await family({ appts: [doctor()], meds: [med()], bought: [[MED, 180]] }).plan();
+  assert(!h1.includes("أثر القرار على كل فرد:"), h1);
+
+  // House 2: Mum gets 5:00-6:45 waiting approval; caller's unchanged work meeting is NOT listed.
+  const h2 = await family({
+    appts: [doctor(), appt("اجتماع شغل", "17:00", { kind: "work" })],
+    meds: [med()], bought: [[MED, 180]],
+  }).plan();
+  assertStringIncludes(h2, "أثر القرار على كل فرد:");
+  assertMatch(h2, /- ماما: .*5:00.*6:45 م.*موافقتها/);
+  assert(!h2.includes("«اجتماع شغل» في ميعاده"), h2);
+
+  // Child's shifted school meeting: Yousef IS listed with how much it shifted.
+  const movedKid = await family({
+    appts: [doctor(), appt(SCHOOL, "17:00", { for_person: "يوسف" })],
+    sleep: { [MOM]: ["01:00", "23:00"], [GRAN]: ["01:00", "23:00"] },
+  }).plan();
+  assertStringIncludes(movedKid, "أثر القرار على كل فرد:");
+  assertMatch(movedKid, /- يوسف: .*ساعة بعد ميعاده/);
+});
+
+Deno.test("review 8: fixed-date reader catches all institutional/travel dates and rejects everyday lookalikes", () => {
+  const mustBeFixed = [
+    // Review list
+    "طيارة بابا الساعة ٥", "رحلة جدة", "قطر إسكندرية", "المستوصف", "مركز صحي",
+    "مجلس الأمهات", "اجتماع الروضة", "اجتماع الحضانة", "الفحص الدوري للسيارة",
+    "الأحوال المدنية", "ميعاد البنك", "تجديد الرخصة", "تجديد البطاقة",
+    // 10 more (half Gulf)
+    "موعد المستوصف الصحي", "تجديد الإقامة في الجوازات", "موعد أبشر للأحوال",
+    "تجديد استمارة السيارة", "رحلة الرياض الصبح", "قطار الحرمين",
+    "تطعيم يوسف في الوحدة الصحية", "جلسة علاج طبيعي", "ميعاد الشهر العقاري",
+    "مقابلة التقديم في المدرسة",
+  ];
+  for (const title of mustBeFixed) {
+    assertEquals(isExternallyFixed(title), true, `expected fixed: ${title}`);
+  }
+  const mustNotBeFixed = [
+    // Review list
+    "المرور على تيتا", "زيارة عمي في المستشفى", "كشف حساب البنك", "كشف المرتبات",
+    "مذاكرة امتحان مريم", "هدية الدكتور", "لبس حفلة المدرسة", "قهوة مع دكتورة سارة",
+    "ورق السفارة تصويره",
+    // 10 more (half Gulf)
+    "مراجعة اختبار العلوم مع ولدي", "قهوة مع الدكتور فهد", "شراء أغراض المدرسة من المكتبة",
+    "تجهيز شنطة السفر لرحلة البر", "المرور على أمي بعد الدوام", "زيارة خالتي في المستشفى",
+    "كشف درجات يوسف", "تصوير ورق الجوازات", "تورتة حفلة التخرج", "غدا مع دكتور أحمد",
+  ];
+  for (const title of mustNotBeFixed) {
+    assertEquals(isExternallyFixed(title), false, `expected NOT fixed: ${title}`);
+  }
+});
+
+Deno.test("review 9: small words — «عليك إنت», «المخاطرة: قليلة», and shop hour names its person", async () => {
+  const h2 = await family({
+    appts: [doctor(), appt("اجتماع شغل", "17:00", { kind: "work" })],
+    meds: [med()], bought: [[MED, 180]],
+  }).plan();
+  assert(!h2.includes("على إنت"), h2);
+  assert(!h2.includes("المخاطرة: مخاطرة قليلة"), h2);
+  // Option 3 has a 10:00 AM shop hour for Dad — it must say «عليك إنت» and name the person beside the shop hour.
+  const opt3 = h2.split("\n").find((l) => l.startsWith("3. ")) ?? "";
+  assertStringIncludes(opt3, "عليك إنت");
+  assertMatch(opt3, /10:00 ص[^\n]*(إنت|ماما|تيتا)|عليك إنت[^\n]*10:00 ص/);
+});
+
+Deno.test("review 10: a surprise is never offered to the person it is for in freeAdultLines", async () => {
+  // House 9: Mum's birthday surprise must never suggest «مفاجأة عيد ميلاد ماما» ممكن يروحه ماما.
+  const h9 = await family({
+    appts: [
+      appt("مفاجأة عيد ميلاد ماما", "13:00", { expected_cost: 500 }),
+      appt("غدا مع صحابي", "13:00", { expected_cost: 300 }),
+    ],
+    stock: [milk], available: 600,
+  }).plan();
+  assert(!/مفاجأة[^\n]*ممكن يروحه/.test(h9), h9);
 });
