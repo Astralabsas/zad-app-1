@@ -145,6 +145,16 @@ def say(s, who, text, source=None):
     print("   keys:", ",".join(rest))
 
 
+def amount_on(card):
+    """The money on a card: an expense says `amount`, the cash card says `reported_amount`."""
+    i = card.get("input") or {}
+    return float(i.get("amount") or i.get("reported_amount") or 0)
+
+
+# «تحب أسأل هالة؟», «أبلّغ أم راشد؟»: Zad offers to tell or ask somebody at home.
+OFFER = r"(?<![ء-ي])(?:أسأل|اسأل|أبلغ|ابلغ|أقول|أبعت)(?![ء-ي])[^؟?\n]*[؟?]\s*$"
+
+
 def press(s, who, n):
     p = s["last"][who][n]
     code, b = http("POST", "/functions/v1/zad-brain", token(s, who),
@@ -218,8 +228,10 @@ def problem(path, pid):
             say(s, who, text)
             # The person agrees to what they said themselves: a card with their own amount.
             for i, card in enumerate(s["last"][who]):
-                if float((card.get("input") or {}).get("amount") or 0) in numbers(text) | {float(x) for x in re.findall(r"\d+", plain(text))}:
+                if amount_on(card) in numbers(text) | {float(x) for x in re.findall(r"\d+", plain(text))}:
                     press(s, who, i)
+            if s["history"][who] and re.search(OFFER, plain(s["history"][who][-1]["text"])):
+                say(s, who, "آه")
             heard(s, seen, p)
             print("   must:", " / ".join(t["must"]), "\n   never:", " / ".join(t["never"]))
     finally:
@@ -349,6 +361,8 @@ def selfcheck():
     assert [(n, k) for n, _, k, _ in model] == [(2, "weekday contradicts the date"), (3, "relative called free with no answer"),
         (3, "weekday contradicts the date"), (3, "amount from nowhere"), (3, "asks what was already answered")], model
     assert answered == {"backup model": 4}, answered
+    assert amount_on({"input": {"reported_amount": 1800}}) == 1800 and amount_on({"input": {"amount": "360"}}) == 360 and amount_on({}) == 0
+    assert re.search(OFFER, plain("تمام. تحب أبلّغ أم راشد؟")) and not re.search(OFFER, plain("سألت هالة: «تقدري تيجي؟».\nهقولك أول ما ترد."))
     print("selfcheck ok")
 
 
