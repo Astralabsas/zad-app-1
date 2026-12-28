@@ -262,6 +262,6 @@ export function buySteps(said: string, open: readonly string[]): BuyStep[] {
       steps.push({ tool: "complete_shopping_item", input: { item_name: item }, line: `شطبت «${item}» من قايمة الشرا.` });
     }
   }
-  return steps.slice(0, 5);
+  return steps.filter((s, i) => steps.findIndex((o) => o.line === s.line) === i).slice(0, 5);
 }
 export const mayBuy = (said: string): boolean => new RegExp(BOUGHT).test(said);
