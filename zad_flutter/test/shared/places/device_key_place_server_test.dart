@@ -28,15 +28,46 @@ void main() {
           return http.Response('{"ok":true}', 200);
         }),
       );
-      await server.backHome(DateTime.utc(2026, 11, 28, 9));
+      await server.backHome(
+        DateTime.utc(2026, 11, 28, 9),
+        DateTime.utc(2026, 11, 28, 11),
+      );
       expect(seen.url.path, '/functions/v1/zad-brain');
       expect(seen.headers[kDeviceKeyHeader], _key);
       expect(seen.headers['Authorization'], 'Bearer anon');
       final body = jsonDecode(seen.body) as Map<String, dynamic>;
       expect(body['action'], 'place_event');
       expect(body['event'], 'back_home');
+      expect(body['returned_at'], '2026-11-28T11:00:00.000Z');
+      expect(body.containsKey('stores'), isFalse);
     },
   );
+
+  test('back_home sends store names when non-empty and nothing else', () async {
+    late Map<String, dynamic> body;
+    final server = _server(
+      MockClient((req) async {
+        body = jsonDecode(req.body) as Map<String, dynamic>;
+        return http.Response('{"ok":true}', 200);
+      }),
+    );
+    await server.backHome(
+      DateTime.utc(2026, 11, 28, 9),
+      DateTime.utc(2026, 11, 28, 11),
+      const <String>['كارفور', 'العزبي'],
+    );
+    expect(body['stores'], <String>['كارفور', 'العزبي']);
+    expect(
+      body.keys,
+      unorderedEquals(<String>[
+        'action',
+        'event',
+        'left_at',
+        'returned_at',
+        'stores',
+      ]),
+    );
+  });
 
   test('store_arrival returns the alert the server wrote', () async {
     final server = _server(
@@ -80,7 +111,10 @@ void main() {
       final server = _server(
         MockClient((_) async => http.Response('no', status)),
       );
-      await expectLater(server.backHome(DateTime.utc(2026)), throwsA(anything));
+      await expectLater(
+        server.backHome(DateTime.utc(2026), DateTime.utc(2026)),
+        throwsA(anything),
+      );
     }
   });
 

@@ -102,7 +102,7 @@ async function planAnswerLines(sb: SupabaseClient, userId: string, names: Map<st
   return [...days].sort(([a], [b]) => a < b ? -1 : 1).map(([day, people]) => {
     const who = (...statuses: string[]) =>
       [...people].filter(([, s]) => statuses.includes(s)).map(([id]) => names.get(id) ?? "فرد من العيلة").join("، ");
-    const groups = [["خلّص وأكّد", who("done")], ["وافق ومستنيين تأكيده", who("accepted")], ["رفض", who("declined")], ["لسه ماردّش", who("pending", "delivered", "expired")]];
+    const groups = [["خلّص وأكّد", who("done")], ["وافق ومستنيين تأكيده", who("accepted")], ["اعتذر", who("declined")], ["لسه ماردّش", who("pending", "delivered", "expired")]];
     return `خطة يوم ${day}: ${groups.filter(([, n]) => n).map(([label, n]) => `${label}: ${n}`).join(" | ")}`;
   });
 }

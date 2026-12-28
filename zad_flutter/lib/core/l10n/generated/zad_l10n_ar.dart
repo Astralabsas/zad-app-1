@@ -9710,7 +9710,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get apptWentYes => 'أيوه رحت';
+  String get apptWentYes => 'أيوه، تم';
 
   @override
   String get apptWentTitle => 'مواعيدي';
@@ -21141,6 +21141,9 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get homePlanAskText => 'إيه اللي فاضل؟';
+
+  @override
+  String get scanEmptyPhotosLine => 'خلصت صورك المجانية دلوقتي. شاهد إعلان وخد صورة.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -30997,4 +31000,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get homePlanAskText => 'وش اللي باقي؟';
+
+  @override
+  String get scanEmptyPhotosLine => 'خلصت صورك المجانية الحين. شف إعلان وخذ صورة.';
 }

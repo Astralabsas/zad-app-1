@@ -10,13 +10,13 @@ The owner decided on 14/12/2026 that Sonnet runs the plan day to day to save quo
 ## The loop
 
 1. List the open PRs: `gh pr list`. Check their CI: `gh pr checks <n>`. Ignore the Vercel check.
-2. Find the next ⬜ rows in the **current phase only**, and close phases in order. A new owner request goes to the end of its own phase.
+2. Work on the **first step that is still open**, and close the five steps in order. A fault the owner reports goes under the step it belongs to; a new idea goes to «بعد كده، مش دلوقتي». No new feature before the five steps are closed (owner, 28/12).
 3. Hand each slice to an agent:
    - Haiku (haiku-runner or haiku-scout): lookups, CI logs and mechanical edits.
    - Sonnet (sonnet-builder): a slice whose spec is already decided.
    - Brief each agent precisely, ask for a report of 10 lines or fewer, and start a fresh agent rather than continuing a long one.
 4. Review each PR that comes back (read the diff), then merge it with `gh pr merge <n> --squash --delete-branch`.
-5. After each merge, update its plan row in a docs PR, so the `/zad-plan` pane moves.
+5. A row whose title names a PR is ticked in the `/zad-plan` pane by its merge. Any other row is ticked in the plan file on the docs branch as soon as its evidence exists; there is no second list.
 
 ## Rules that broke things on 13/12 (never repeat)
 

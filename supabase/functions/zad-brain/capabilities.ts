@@ -106,9 +106,9 @@ export const SECTIONS: Readonly<Record<string, Section>> = {
   bank: { reads: NONE, acts: NONE, checks: NONE, gap: "مفيش أداة تقرا رسايل البنك ولا تقبل المعاملات المعلّقة." },
   brain: {
     reads: NONE,
-    acts: ["delete_memory", "share_memory_with_family", "restore_deleted", "remember_occasion", "schedule_task"],
+    acts: ["delete_memory", "share_memory_with_family", "restore_deleted", "remember_occasion", "schedule_task", "weekly_savings_plan"],
     checks: NONE,
-    gap: "مفيش أداة تقرا الذاكرة أو سلة المحذوفات أو المهام المجدولة، والذاكرة بتبان في الملخص بس. remember وweekly_savings_plan بيكتبوا ذاكرة ومش معلّمين كتابة.",
+    gap: "مفيش أداة تقرا الذاكرة أو سلة المحذوفات أو المهام المجدولة، والذاكرة بتبان في الملخص بس. remember بتكتب ذاكرة ومش معلّمة كتابة.",
   },
   budget: {
     reads: ["month_end", "safe_daily_spend", "propose_next_month_budget", "forward_ledger", "buy_talk", "check_constraint_conflicts"],
@@ -147,9 +147,9 @@ export const SECTIONS: Readonly<Record<string, Section>> = {
   },
   goals: {
     reads: NONE,
-    acts: ["add_goal_progress"],
+    acts: ["add_goal_progress", "set_life_goal"],
     checks: NONE,
-    gap: "مفيش أداة تقرا الأهداف؛ بتبان في الملخص بس. set_life_goal بتكتب هدف ومش معلّمة كتابة.",
+    gap: "مفيش أداة تقرا الأهداف؛ بتبان في الملخص بس.",
   },
   home: {
     reads: ["home_health_score"],
@@ -180,10 +180,10 @@ export const SECTIONS: Readonly<Record<string, Section>> = {
     acts: [
       "add_inventory_item", "update_inventory_qty", "consume_item", "delete_inventory_item", "add_shopping_item",
       "complete_shopping_item", "delete_shopping_item", "add_shortages_to_shopping", "add_gathering_to_list",
-      "delegate_routine", "answer_same_product",
+      "delegate_routine", "answer_same_product", "set_item_preference",
     ],
     checks: ["read_house"],
-    gap: "قايمة التسوق مفيش أداة تقراها (shopping_list_pending في الملخص بس)، وread_house بيقرا المخزن بس. set_item_preference بتكتب تفضيل ومش معلّمة كتابة.",
+    gap: "قايمة التسوق مفيش أداة تقراها (shopping_list_pending في الملخص بس)، وread_house بيقرا المخزن بس.",
   },
   maintenance: {
     reads: ["read_house"],
@@ -282,9 +282,9 @@ export const SECTIONS: Readonly<Record<string, Section>> = {
   },
   support: {
     reads: NONE,
-    acts: NONE,
+    acts: ["open_support_ticket"],
     checks: NONE,
-    gap: "open_support_ticket بتكتب تذكرة ومش معلّمة كتابة، ومفيش أداة تقرا التذاكر أو ردود الدعم.",
+    gap: "مفيش أداة تقرا التذاكر أو ردود الدعم.",
   },
   tasbiha: {
     reads: ["family_digest"],
@@ -297,10 +297,9 @@ export const SECTIONS: Readonly<Record<string, Section>> = {
     reads: ["read_house", "safe_daily_spend", "month_end"],
     acts: [
       "log_transaction", "update_transaction", "delete_transaction", "set_transaction_category", "merge_duplicate_expense",
-      "log_cash_spend", "log_cash_withdrawal", "reconcile_cash_balance",
+      "log_cash_spend", "log_cash_withdrawal", "reconcile_cash_balance", "allocate_income",
     ],
     checks: ["read_house", "safe_daily_spend"],
-    gap: "allocate_income بتغيّر معاملة (counts_toward_budget) ومش معلّمة كتابة.",
   },
 };
 
@@ -327,10 +326,5 @@ export const WRITE_EXCEPTIONS: Readonly<Record<string, string>> = {
  * They cannot go in `acts`. The test keeps this list honest: if one gets flagged, it must move to a section.
  */
 export const WRITES_NOT_FLAGGED: Readonly<Record<string, string>> = {
-  allocate_income: "بيغيّر counts_toward_budget في معاملة (execShoppingBudget.ts).",
-  set_life_goal: "بيكتب هدف في agent_goals (execCalendarGoals.ts).",
-  set_item_preference: "بيكتب تفضيل صنف عبر zad_set_item_preference (execHouseholdLookups.ts).",
   remember: "بيكتب ملاحظة ذاكرة (execInsightsMemory.ts).",
-  open_support_ticket: "بيدخّل تذكرة في zad_support_tickets ويبعت إيميل (execStoresPlans.ts).",
-  weekly_savings_plan: "بيحفظ الخطة في الذاكرة عبر zad_memory_upsert_sourced (execStoresPlans.ts).",
 };

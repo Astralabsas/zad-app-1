@@ -72,7 +72,12 @@ class PharmacyView {
 
 /// Holds the pharmacy.
 class PharmacyController extends Notifier<PharmacyView> {
-  bool _fetching = false;
+  /// Minimum gap between automatic refreshes. Short on purpose: a medicine
+  /// deleted from Telegram must lose its reminder when the customer comes back.
+  static const Duration cooldown = Duration(seconds: 10);
+
+  Future<void>? _inFlight;
+  DateTime? _lastFetch;
 
   @override
   PharmacyView build() {
@@ -84,10 +89,36 @@ class PharmacyController extends Notifier<PharmacyView> {
     return PharmacyView(medicines: medicines, today: _bareSlots(medicines));
   }
 
+  /// Fetches unless a successful read ran within [cooldown], or joins a read
+  /// already in flight. Returns whether a fresh read was started.
+  Future<bool> refreshIfStale() async {
+    if (!ref.mounted) return false;
+    final running = _inFlight;
+    if (running != null) {
+      await running;
+      return false;
+    }
+    final last = _lastFetch;
+    if (last != null && ref.read(nowProvider)().difference(last) < cooldown) {
+      return false;
+    }
+    await refresh();
+    return true;
+  }
+
   /// Fetches the medicines and the doses already recorded.
-  Future<void> refresh() async {
-    if (_fetching || !ref.mounted) return;
-    _fetching = true;
+  Future<void> refresh() {
+    if (!ref.mounted) return Future<void>.value();
+    final running = _inFlight;
+    if (running != null) return running;
+    final run = _fetch();
+    _inFlight = run;
+    return run.whenComplete(() {
+      if (identical(_inFlight, run)) _inFlight = null;
+    });
+  }
+
+  Future<void> _fetch() async {
     state = state.copyWith(isRefreshing: true, clearError: true);
 
     try {
@@ -107,6 +138,7 @@ class PharmacyController extends Notifier<PharmacyView> {
       ];
       await repository.pruneSnoozes(now);
       if (!ref.mounted) return;
+      _lastFetch = now;
       // The dose reminders follow the list the server just gave.
       unawaited(ref.read(localRemindersProvider).syncDoses(medicines));
 
@@ -119,8 +151,6 @@ class PharmacyController extends Notifier<PharmacyView> {
     } on Object catch (error) {
       if (!ref.mounted) return;
       state = state.copyWith(isRefreshing: false, error: error);
-    } finally {
-      _fetching = false;
     }
   }
 
@@ -240,6 +270,7 @@ class PharmacyController extends Notifier<PharmacyView> {
   }
 
   Future<void> _afterWrite() async {
+    _lastFetch = null;
     if (!ref.mounted) return;
     final medicines = ref.read(pharmacyRepositoryProvider).cached();
     unawaited(ref.read(localRemindersProvider).syncDoses(medicines));
@@ -263,6 +294,7 @@ class PharmacyController extends Notifier<PharmacyView> {
   /// Marked taken on screen straight away. The write is queued; the slot is
   /// the customer's to answer and the answer should not wait on a network.
   Future<void> take(DoseSlot slot) async {
+    _lastFetch = null;
     final now = ref.read(nowProvider)();
     await ref
         .read(pharmacyRepositoryProvider)
@@ -280,6 +312,7 @@ class PharmacyController extends Notifier<PharmacyView> {
   /// Puts a dose off — here at once, and for the server's reminders and the
   /// bot through the outbox.
   Future<void> snooze(DoseSlot slot) async {
+    _lastFetch = null;
     final now = ref.read(nowProvider)();
     await ref
         .read(pharmacyRepositoryProvider)

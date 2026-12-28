@@ -41,7 +41,8 @@ import { householdUserIds, loadRestockVerdicts } from "./restockJudge.ts";
 import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, latestRatings, type PricePaid, purchasePrices, type RatingRow, medicinesDue, planMedicineFirst } from "./restockBudget.ts";
 import { householdMedicines } from "./householdMedicines.ts";
 import { choosePlan } from "./layeredWiring.ts";
-import { describeWhereToBuy, type WhereDeal, type WhereReport, WHERE_WINDOW_DAYS, whereToBuy } from "./whereToBuy.ts";
+import { loadWhere } from "./shopPlan.ts";
+import { describeWhereToBuy, whereToBuy } from "./whereToBuy.ts";
 import { describeSafeSpend } from "./safeSpendTool.ts";
 import { describeConflicts, parseConflictInput } from "./constraintConflicts.ts";
 import { type SpendRow } from "./paydayOdds.ts";
@@ -859,26 +860,11 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const item = String(input?.item_name ?? "").trim().slice(0, 60);
       if (item.length < 2) return "المفروض تحط item_name";
       const currency = snap?.currency ?? "";
-      const [{ data: me }, { data: profile }] = await Promise.all([
-        sb.from("zad_users").select("country,travel_country,travel_since").eq("id", userId).maybeSingle(),
-        sb.from("zad_customer_profile").select("city").eq("user_id", userId).maybeSingle(),
-      ]);
+      const { data: me } = await sb.from("zad_users").select("country,travel_country,travel_since").eq("id", userId).maybeSingle();
       const country = dealCountry(me as { country?: string | null; travel_country?: string | null; travel_since?: string | null } | null, Date.now());
-      const [{ data: reports, error: repErr }, { data: deals }] = await Promise.all([
-        sb.from("zad_crowd_price_index").select("item_name,store_name,price,timestamp,user_id,location")
-          .eq("source", "crowdsource").eq("currency", currency).not("store_name", "is", null)
-          .gte("timestamp", new Date(Date.now() - WHERE_WINDOW_DAYS * 86_400_000).toISOString())
-          .order("timestamp", { ascending: false }).limit(1500),
-        /^[A-Z]{2}$/.test(country)
-          ? sb.from("zad_deals").select("store,item_name,price,price_before,valid_until,source_kind,source_url")
-            .eq("country", country).gt("expires_at", new Date().toISOString()).limit(400)
-          : Promise.resolve({ data: [] as WhereDeal[] }),
-      ]);
-      if (repErr) return "مقدرتش أقرا الأسعار دلوقتي — قول للعميل كده.";
-      const rows = (reports ?? []) as WhereReport[];
-      const homes = await homeMap(sb, rows.map((r) => r.user_id ?? ""));
-      const city = (profile as { city?: string | null } | null)?.city ?? null;
-      return describeWhereToBuy(whereToBuy(item, rows, ((deals ?? []) as Array<WhereDeal & { source_kind: string; source_url: string | null }>).filter((d) => acceptStoredDeal(d, new Date())), Date.now(), homes, city), currency);
+      const w = await loadWhere(sb, userId, currency, country);
+      if (w.error) return "مقدرتش أقرا الأسعار دلوقتي — قول للعميل كده.";
+      return describeWhereToBuy(whereToBuy(item, w.rows, w.deals, Date.now(), w.homes, w.city), currency);
     }
 
     case "get_nearby_deals": {

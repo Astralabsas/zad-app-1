@@ -1,7 +1,7 @@
 # Family problem, first pass, production, 26 Dec 2026
 
 Made-up family, five throwaway accounts, run with `scripts/qa/family_problem_live.py`. The replies are Zad's own, unedited.
-The code on production was the one deployed on 25 Dec 03:55 UTC. The verdict built on it is in `../ZAD_ONE_PRODUCT_PLAN.md`.
+The code on production was the one deployed on 25 Dec 03:55 UTC. The verdict built on it is in `2026-12-26-verdict.md`.
 
 Turns 25, errors 5.
 

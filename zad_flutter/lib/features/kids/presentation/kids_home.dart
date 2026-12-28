@@ -103,10 +103,10 @@ class KidAvatar extends StatelessWidget {
 /// The kids home.
 class KidsHome extends ConsumerWidget {
   /// Creates the screen.
-  const new({required this.onOpenFamily, super.key});
+  const new({this.onOpenFamily, super.key});
 
   /// «فتح الشات».
-  final VoidCallback onOpenFamily;
+  final VoidCallback? onOpenFamily;
 
   /// A tap on the picture: pick an animal and a name, saved on the server
   /// and shown next to the child's messages in the family chat.
@@ -320,7 +320,9 @@ class KidsHome extends ConsumerWidget {
               ),
               const Spacer(),
               TextButton.icon(
-                onPressed: onOpenFamily,
+                onPressed:
+                    onOpenFamily ??
+                    () => unawaited(ZadScreens.showFamilyChat(context)),
                 iconAlignment: IconAlignment.end,
                 icon: const Icon(ZadIcons.rowArrow, size: 16),
                 label: Text(

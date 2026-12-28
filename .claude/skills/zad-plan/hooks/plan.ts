@@ -1,4 +1,4 @@
-import type { Job, Plan } from '../types'
+import type { Plan } from '../types'
 
 const MARKS = ['✅', '🟢', '🟡', '⬜', '⛔']
 
@@ -23,24 +23,6 @@ export function parsePlan(text: string): Plan {
   return { parts, error: '' }
 }
 
-/** The jobs under way, from a list of `## job` and `- [x] step`. A job with every step done leaves the pane. */
-export function parseJobs(text: string): Job[] {
-  return text
-    .split(/^## /m)
-    .slice(1)
-    .map(part => {
-      const [title = '', ...lines] = part.split('\n')
-      const steps = lines.map(line => /^- \[( |x)\] (.+)$/.exec(line.trim())).filter(step => step !== null)
-      return {
-        title: title.trim(),
-        done: steps.filter(step => step[1] === 'x').length,
-        total: steps.length,
-        next: steps.find(step => step[1] === ' ')?.[2] ?? '',
-      }
-    })
-    .filter(job => job.next !== '')
-}
-
 const digits = (value: number) =>
   String(value).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)] ?? digit)
 
@@ -60,9 +42,11 @@ type Check = { __typename: string; status?: string; conclusion?: string }
 export type Pull = { number: number; state: string; statusCheckRollup: Check[] }
 export type Run = { status: string; conclusion: string; createdAt: string }
 
+export const DELIVERED = 'اتدمج'
+
 /** What GitHub says of a pull request: delivered, or how its checks stand. */
 export function pullLine({ state, statusCheckRollup }: Pull): string {
-  if (state === 'MERGED') return 'اتدمج'
+  if (state === 'MERGED') return DELIVERED
   if (state === 'CLOSED') return 'اتقفل'
   // The Vercel preview is not a check of ours and is always red.
   const runs = statusCheckRollup.filter(check => check.__typename === 'CheckRun')
@@ -71,7 +55,7 @@ export function pullLine({ state, statusCheckRollup }: Pull): string {
   if (failed > 0) return `الفحوص: ${digits(failed)} وقع`
   if (waiting > 0) return `الفحوص شغالة، باقي ${digits(waiting)}`
 
-  return runs.length > 0 ? 'الفحوص كلها عدّت، ومستني النشر' : 'مستني الفحوص'
+  return runs.length > 0 ? 'الفحوص كلها عدّت، ومستني الدمج' : 'مستني الفحوص'
 }
 
 export const MERGED = 'merged'

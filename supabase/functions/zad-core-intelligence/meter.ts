@@ -117,10 +117,9 @@ export const NO_VOICE_NOW_MESSAGE =
 export const PHOTOS_PER_DAY = 15;
 export const PHOTO_DAY_MESSAGE = "وصلت لحد التصوير النهارده (١٥ صورة) — بيرجع بكرة. تقدر تكتب البيانات بإيدك.";
 
-// سقف المجاني في اليوم بتوقيته، فوق رصيد المحاولات (قرار المالك ٢٠٢٦-١٢-٠٥، 20261228000000). الرقم هنا بس.
-export const FREE_PHOTOS_PER_DAY = 3;
-export const FREE_PHOTO_CAP_MESSAGE =
-  `خلصت صور النهارده المجانية (${FREE_PHOTOS_PER_DAY} في اليوم) — بترجع بكرة. سجّلها بالصوت أو اكتبها بإيدك.`;
+// بعد صور اليوم المجانية كل صورة بإعلان (قرار المالك ٢٨/١٢، 20261234181000).
+export const NO_PHOTOS_TODAY_MESSAGE =
+  "خلصت صور النهارده المجانية (٣ في اليوم) — شاهد إعلان وخد صورة زيادة، أو شوف الباقات. بترجع بكرة.";
 /** مزوّد قراية الصور مش متاح (حصة أو عطل) — مش «صورتك مش واضحة». */
 export const VISION_UNAVAILABLE_MESSAGE = "معرفتش أقرا الصورة دلوقتي — جرّب كمان شوية أو سجّلها بالصوت.";
 export const VISION_UNAVAILABLE_BODY = { error: "vision_unavailable", message: VISION_UNAVAILABLE_MESSAGE };
@@ -138,7 +137,7 @@ export interface GateResult {
   replay?: boolean;
   /** الأكشن النصي اتحسب من الحصة المجانية أو من رصيد الإعلان — يرجع لو الأكشن فشل أو رجع فاضي. */
   textSource?: "free" | "bonus";
-  /** اتعدّت من سقف الصور المجاني — ترجع لو القراية فشلت أو رجعت فاضية. */
+  /** اتعدّت من صور اليوم المجانية — ترجع لو القراية فشلت أو رجعت فاضية. */
   freePhoto?: boolean;
 }
 
@@ -180,15 +179,7 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter, requestKe
     console.error("[meter] charge failed:", error.message);
     return { refusal: { status: 503, body: { error: "entitlement_unavailable" } } };
   }
-  const c = data as { allowed?: boolean; reason?: string; charge_id?: string } | null;
-  const freeCapped = {
-    refusal: { status: 429, body: { error: "free_photo_cap", message: FREE_PHOTO_CAP_MESSAGE } },
-  };
-  // رصيده خلص وسقف اليوم كمان: «شاهد إعلان» مش هتنفعه.
-  if (meter.kind === "scan" && c?.allowed !== true && c?.reason !== "retry_limit") {
-    const { data: peek } = await rpc("zad_free_photo_take", { p_user: userId, p_limit: FREE_PHOTOS_PER_DAY, p_peek: true });
-    if ((peek as { ok?: boolean } | null)?.ok === false) return freeCapped;
-  }
+  const c = data as { allowed?: boolean; reason?: string; charge_id?: string; free_photo?: boolean } | null;
   if (c?.allowed !== true && c?.reason === "retry_limit") {
     return { refusal: { status: 429, body: { error: "daily_cap", message: RETRY_LIMIT_MESSAGE } } };
   }
@@ -201,7 +192,9 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter, requestKe
         status: 402,
         body: {
           error: "no_attempts",
-          message: c?.reason === "image_cycle_cap"
+          message: c?.reason === "image_day_cap"
+            ? NO_PHOTOS_TODAY_MESSAGE
+            : c?.reason === "image_cycle_cap"
             ? NO_IMAGES_NOW_MESSAGE
             : c?.reason === "voice_cycle_cap"
             ? NO_VOICE_NOW_MESSAGE
@@ -213,20 +206,7 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter, requestKe
       },
     };
   }
-  let freePhoto = false;
-  if (meter.kind === "scan" && c.reason !== "already_charged") {
-    const { data: free, error: freeErr } = await rpc("zad_free_photo_take", { p_user: userId, p_limit: FREE_PHOTOS_PER_DAY });
-    if (freeErr) console.error("[meter] zad_free_photo_take failed, letting the call through:", freeErr.message);
-    const f = free as { ok?: boolean; counted?: boolean } | null;
-    if (!freeErr && f?.ok === false) {
-      if (c.reason === "quota") {
-        if (c.charge_id) await rpc("zad_energy_refund", { p_id: c.charge_id, p_by: "function" });
-        else await rpc("zad_entitlement_refund", { p_user: userId, p_kind: "scan" });
-      }
-      return freeCapped;
-    }
-    freePhoto = !freeErr && f?.counted === true;
-  }
+  const freePhoto = c.free_photo === true;
   const free = freePhoto ? { freePhoto: true } : {};
   if (meter.kind === "scan") {
     const { data: taken, error: takeErr } = await rpc("zad_rate_take", {

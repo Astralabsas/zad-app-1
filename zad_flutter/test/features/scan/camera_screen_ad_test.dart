@@ -277,4 +277,129 @@ void main() {
     expect(find.text('رصيدك خلص'), findsOneWidget);
     expect(find.byType(AdOrPremiumActions), findsOneWidget);
   });
+
+  group('empty free photos offer and header chip', () {
+    Future<void> openWith(
+      WidgetTester tester, {
+      required AttemptsBalance? balance,
+      bool child = false,
+    }) async {
+      tester.view.physicalSize = const Size(800, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...quietOrbOverrides,
+            sessionControllerProvider.overrideWith(_SignedIn.new),
+            isChildRoleProvider.overrideWithValue(child),
+            kidsModeActiveProvider.overrideWithValue(false),
+            attemptsBalanceProvider.overrideWith((_) async => balance),
+            adKindPreviewProvider.overrideWith(
+              (ref, kind) async =>
+                  const AdRewardPreview(available: true, rewardImages: 1),
+            ),
+            receiptCameraProvider.overrideWithValue(_Camera()),
+            visionScannerProvider.overrideWithValue(_Slow()),
+            signedInUserIdProvider.overrideWithValue(() => 'user-1'),
+          ],
+          child: MaterialApp(
+            theme: ZadTheme.light(),
+            home: const Directionality(
+              textDirection: TextDirection.rtl,
+              child: CameraScreen(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    AttemptsBalance freeBalance({required int imagesLeft}) => AttemptsBalance(
+      tier: 'free',
+      left: 25,
+      perCycle: 30,
+      nextRefillAt: DateTime.utc(2026, 12, 29),
+      adsEnabled: true,
+      imagesLeft: imagesLeft,
+      imagesPerCycle: 2,
+    );
+
+    testWidgets('zero photos shows offer, keeps shutter usable, chip shows 0', (
+      tester,
+    ) async {
+      await openWith(tester, balance: freeBalance(imagesLeft: 0));
+      expect(
+        find.byKey(const ValueKey<String>('empty-photos-offer')),
+        findsOneWidget,
+      );
+      expect(
+        find.text('خلصت صورك المجانية دلوقتي. شاهد إعلان وخد صورة.'),
+        findsOneWidget,
+      );
+      expect(find.byType(AdOrPremiumActions), findsOneWidget);
+      final chip = find.byKey(const ValueKey<String>('attempts-chip'));
+      expect(
+        find.descendant(of: chip, matching: find.text('0')),
+        findsOneWidget,
+      );
+      final shutter = tester.widget<FilledButton>(
+        find.ancestor(
+          of: find.text('   مسح المخزن'),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(shutter.onPressed, isNotNull);
+    });
+
+    testWidgets('one photo left hides offer and chip shows 1', (tester) async {
+      await openWith(tester, balance: freeBalance(imagesLeft: 1));
+      expect(
+        find.byKey(const ValueKey<String>('empty-photos-offer')),
+        findsNothing,
+      );
+      expect(find.byType(AdOrPremiumActions), findsNothing);
+      final chip = find.byKey(const ValueKey<String>('attempts-chip'));
+      expect(
+        find.descendant(of: chip, matching: find.text('1')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('subscriber hides offer and chip shows messages left', (
+      tester,
+    ) async {
+      await openWith(
+        tester,
+        balance: AttemptsBalance(
+          tier: 'plus',
+          left: 500,
+          perCycle: 6000,
+          nextRefillAt: DateTime.utc(2027, 2, 15),
+          adsEnabled: false,
+        ),
+      );
+      expect(
+        find.byKey(const ValueKey<String>('empty-photos-offer')),
+        findsNothing,
+      );
+      final chip = find.byKey(const ValueKey<String>('attempts-chip'));
+      expect(
+        find.descendant(of: chip, matching: find.text('500')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('child account hides offer even at zero photos', (
+      tester,
+    ) async {
+      await openWith(tester, balance: freeBalance(imagesLeft: 0), child: true);
+      expect(
+        find.byKey(const ValueKey<String>('empty-photos-offer')),
+        findsNothing,
+      );
+      expect(find.byType(AdOrPremiumActions), findsNothing);
+    });
+  });
 }

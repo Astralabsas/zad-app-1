@@ -1104,7 +1104,7 @@ export function parseDoseCallback(data: string): { momentId: string; action: Dos
 // ── «رحت الموعد؟» (20261202220000): زرار تأكيد واحد ─────────────────────────
 
 export function appointmentCheckKeyboard(momentId: string, child = false): InlineKeyboardButton[][] {
-  return [[{ text: child ? "أيوه راح" : "أيوه رحت", callback_data: `wn:${momentId}` }]];
+  return [[{ text: child ? "أيوه راح" : "أيوه، تم", callback_data: `wn:${momentId}` }]];
 }
 
 /** "wn:<uuid>" */
@@ -1764,4 +1764,10 @@ export function backupNoteText(language: "ar" | "en" | "tr"): string {
     en: "Short reply: Zad will be back at full focus soon",
     tr: "Kısa yanıt: Zad yakında tam gücüyle geri döner",
   }[language];
+}
+
+/** The point the way the app keeps it (GeoPoint.coarse): about 110 m, never the exact place. */
+export function coarsePoint(at: { latitude: number; longitude: number }): { last_lat: number; last_lon: number } {
+  const round3 = (n: number) => Math.round(n * 1000) / 1000;
+  return { last_lat: round3(at.latitude), last_lon: round3(at.longitude) };
 }

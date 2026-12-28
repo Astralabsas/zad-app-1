@@ -23,6 +23,7 @@ import { attentionMeta, attentionTake } from "../_shared/attentionCap.ts";
 import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/searchHealthAlert.ts";
 import { decideFlyerAlert, type FlyerReadRow } from "../_shared/flyerHealthAlert.ts";
 import { decideOpsAlert, type AlertLogRow, type BudgetStatus, type CronJobRow, type HttpCalls } from "../_shared/opsAlert.ts";
+import { logServerLoad } from "../_shared/serverLoad.ts";
 import { tokenlessFetch } from "../_shared/tokenlessFetch.ts";
 import { type CoverageReport, decideForecastReport } from "../_shared/forecastReport.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
@@ -32,9 +33,10 @@ import { nextRenewal } from "../_shared/nextRenewal.ts";
 import { Bot, type Context, InlineKeyboard, webhookCallback } from "npm:grammy@1";
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { mediaGate } from "./entitlement.ts";
-import { FREE_PHOTO_CAP_MESSAGE, FREE_PHOTOS_PER_DAY, VISION_UNAVAILABLE_MESSAGE } from "../zad-core-intelligence/meter.ts";
+import { VISION_UNAVAILABLE_MESSAGE } from "../zad-core-intelligence/meter.ts";
 import { decideNotificationPush, HELD_PUSH_MAX_AGE_MS, HELD_PUSH_REASONS, isPlanWelcome, notificationText, PUSH_GAP_MS, validNotificationId } from "./notificationPush.ts";
 import { routePhoto } from "./photoRoute.ts";
+import { type IncomingPicture, pictureOf, PLACE_FAILED, PLACE_OF_CHILD, PLACE_SAVED, unsupportedKindReply } from "./incomingFile.ts";
 import {
   type BankMatch, linkKeyboard, linkQuestion, parseBankCandidates, parseLinkCallback, parseSeparateCallback, pickLinkCandidate,
 } from "./receiptBankMatch.ts";
@@ -77,6 +79,7 @@ import { cashLeftNote } from "../zad-brain/cashLeft.ts";
 import { answerAsk, moneySnap } from "../zad-brain/systemAnswers.ts";
 import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
 import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, adminRoute, type AdminUpdate, replyPrompt, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
+import { type Person, PLAY_PAGE, RELEASE_KEY, releaseDone, releaseNews, releaseQuestion, sendRelease, UPDATE_TEXT, whoToTell } from "./updateNudge.ts";
 import { loadAffinity, AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
 import {
   adCreditKeyboard,
@@ -109,6 +112,7 @@ import {
   commerceSummary,
   commerceTurn,
   backupNoteText,
+  coarsePoint,
 } from "./telegram.ts";
 import { cancelThenPlanCorrection, PENDING_CANCELLED_NOTE, withCancelNote } from "./negatedPayday.ts";
 import { parseUndoCallback } from "../_shared/or/undoPolicy.ts";
@@ -1495,6 +1499,40 @@ bot.command("extend", async (ctx) => {
   });
 });
 
+// اللي ممكن الخبر يوصلهم: مربوطين بتليجرام، أو عندهم موبايل مسجّل. null = القراية فشلت.
+async function releaseAudience(sb: SupabaseClient): Promise<Person[] | null> {
+  const [linked, phones, children] = await Promise.all([
+    listBoundChats(sb),
+    sb.from("zad_fcm_tokens").select("user_id"),
+    sb.from("family_members").select("user_id").eq("role", "child"),
+  ]);
+  const error = phones.error ?? children.error;
+  // listBoundChats بترجّع فاضي لو القراية فشلت، والأدمن نفسه عنده عملاء مربوطين: فاضي = ماقريناش.
+  if (error || !linked.length) {
+    console.error("[update] audience failed:", error?.message ?? "no linked chats");
+    return null;
+  }
+  return whoToTell(linked, phones.data ?? [], children.data ?? []);
+}
+
+bot.command("update", async (ctx) => {
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  if (!(await isAdminChat(sb, ctx.chat.id))) return;
+  const people = await releaseAudience(sb);
+  if (!people?.length) {
+    await ctx.reply(people ? releaseQuestion(people) : UPDATE_TEXT.readFailed);
+    return;
+  }
+  await ctx.reply(releaseQuestion(people), {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "شوف الصفحة على جوجل بلاي", url: PLAY_PAGE }],
+        [{ text: "ابعت", callback_data: "sx:update" }, { text: "إلغاء", callback_data: "sx:cancel" }],
+      ],
+    },
+  });
+});
+
 bot.callbackQuery(/^sx:/, async (ctx) => {
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   await ctx.answerCallbackQuery().catch(() => {});
@@ -1502,6 +1540,37 @@ bot.callbackQuery(/^sx:/, async (ctx) => {
   const data = ctx.callbackQuery.data;
   if (data === "sx:cancel") {
     await ctx.editMessageText(SUPPORT_TEXT.cancelled).catch(() => {});
+    return;
+  }
+  if (data === "sx:update") {
+    await ctx.editMessageText(UPDATE_TEXT.sending).catch(() => {});
+    const people = await releaseAudience(sb);
+    if (!people) {
+      await ctx.editMessageText(UPDATE_TEXT.readFailed).catch(() => {});
+      return;
+    }
+    const newsFor = async (userId: string) => releaseNews(await accountDialect(sb, userId));
+    const done = await sendRelease(people, {
+      claim: async (p) => {
+        const news = await newsFor(p.userId);
+        const { error } = await sb.from("app_notifications")
+          .insert({ user_id: p.userId, title: news.title, message: news.push, dedupe_key: RELEASE_KEY });
+        if (error && error.code !== "23505") throw new Error(error.message);
+        return !error;
+      },
+      telegram: async (p) => {
+        const news = await newsFor(p.userId);
+        await sendTelegramMessage(p.chatId!, news.telegram, [[{ text: news.button, url: PLAY_PAGE }]]);
+      },
+      push: async (p) => {
+        const news = await newsFor(p.userId);
+        return await pushToDevice(sb, p.userId, news.title, news.push, { source_url: PLAY_PAGE }, false, false);
+      },
+      release: async (p) => {
+        await sb.from("app_notifications").delete().eq("user_id", p.userId).eq("dedupe_key", RELEASE_KEY);
+      },
+    });
+    await ctx.editMessageText(releaseDone(done)).catch(() => {});
     return;
   }
   const req = parseExtendCallback(data);
@@ -2190,6 +2259,27 @@ bot.on("message:text", async (ctx) => {
 // كتابة مباشرة في zad_transactions من صوت متسمعش صح، نفس قاعدة الأمان بتاعة النص.
 // إضافة مخزون بس هي اللي بتتكتب مباشرة (نفس فلسفة مسح الكاميرا في التطبيق: مخزون خطره
 // أقل بكتير من فلوس حقيقية في الدفتر).
+// «شارك موقعك»: the shops near this person (zad-brain's shopPlan.ts, find_nearby_stores). Kept as the app keeps it: three
+// decimals, about 110 m. The database clears it for a child's account.
+bot.on("message:location", async (ctx) => {
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const userId = await resolveUserId(sb, ctx.chat.id);
+  if (!userId) {
+    await ctx.reply("أهلاً! لو عندك كود ربط من تطبيق زاد ابعته كده: /start الكود");
+    return;
+  }
+  const { data, error } = await sb.from("zad_users")
+    .update({ ...coarsePoint(ctx.message.location), last_location_at: new Date().toISOString() })
+    .eq("id", userId).select("last_lat").maybeSingle();
+  if (error) console.error("location not saved:", error.message);
+  const reply = error ? PLACE_FAILED : data?.last_lat == null ? PLACE_OF_CHILD : PLACE_SAVED;
+  await ctx.reply(reply);
+  await recordConversation(sb, userId, [
+    { role: "user", text: "[بعت مكانه على تليجرام]" },
+    { role: "assistant", text: reply },
+  ]);
+});
+
 bot.on("message:voice", async (ctx) => {
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   const userId = await resolveUserId(sb, ctx.chat.id);
@@ -2295,7 +2385,19 @@ function captureReplies(ctx: any): string[] {
   return said;
 }
 
-bot.on("message:photo", async (ctx, next) => {
+bot.on(["message:video", "message:video_note", "message:audio", "message:contact"], async (ctx) => {
+  const reply = unsupportedKindReply(ctx.message);
+  if (!reply) return;
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const userId = await resolveUserId(sb, ctx.chat.id);
+  await ctx.reply(userId ? reply : "أهلاً! لو عندك كود ربط من تطبيق زاد ابعته كده: /start الكود");
+});
+
+bot.on(["message:photo", "message:document"], async (ctx, next) => {
+  if (!pictureOf(ctx.message)) {
+    await next();
+    return;
+  }
   const said = captureReplies(ctx);
   await next();
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -2334,7 +2436,11 @@ const FLYER_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/zad-flyers/`;
  * وكل عرض بيدخل zad_deals بـ`flyer` ورابط الصورة — فتحية الصبح بتبعت النشرة نفسها للي محتاج الصنف. شات الأدمن بس:
  * عميل بيبعت صورة = فاتورة زي ما هي، ومحدش غير المالك يقدر يدخّل عروض.
  */
-async function handleFlyerPhoto(ctx: Context & { message: { photo: Array<{ file_id: string }>; caption?: string } }): Promise<void> {
+async function handleFlyerPhoto(
+  ctx: Context & { message: { photo?: Array<{ file_id: string }>; document?: { file_id?: string; mime_type?: string | null; file_size?: number | null }; caption?: string } },
+  pic: IncomingPicture | null = pictureOf(ctx.message),
+): Promise<void> {
+  if (!pic) return;
   const parsed = parseFlyerCaption(ctx.message.caption);
   if (!parsed) {
     await ctx.reply(FLYER_HOW_TO);
@@ -2351,14 +2457,14 @@ async function handleFlyerPhoto(ctx: Context & { message: { photo: Array<{ file_
     return;
   }
   await ctx.replyWithChatAction("typing");
-  const sizes = ctx.message.photo;
-  const bytes = await downloadTelegramFileBytes(sizes[sizes.length - 1].file_id);
+  const bytes = await downloadTelegramFileBytes(pic.fileId);
   if (!bytes) {
     await ctx.reply("معلش، مقدرتش أنزّل الصورة — جرب تاني.");
     return;
   }
-  const path = `${target.country}/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.jpg`;
-  const { error: upErr } = await sb.storage.from("zad-flyers").upload(path, new Uint8Array(bytes), { contentType: "image/jpeg" });
+  const ext = pic.mime === "image/png" ? "png" : pic.mime === "image/webp" ? "webp" : "jpg";
+  const path = `${target.country}/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
+  const { error: upErr } = await sb.storage.from("zad-flyers").upload(path, new Uint8Array(bytes), { contentType: pic.mime });
   if (upErr) {
     console.error("[flyer] upload failed:", upErr.message);
     await ctx.reply(FLYER_SAVE_FAILED);
@@ -2392,11 +2498,18 @@ async function handleFlyerPhoto(ctx: Context & { message: { photo: Array<{ file_
   await ctx.reply(flyerReply(target.store, { read: !!reply?.ok, put, refused, items, until }));
 }
 
-bot.on("message:photo", async (ctx) => {
+bot.on(["message:photo", "message:document"], async (ctx) => {
+  const pic = pictureOf(ctx.message);
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   const userId = await resolveUserId(sb, ctx.chat.id);
+  if (!pic) {
+    const reply = unsupportedKindReply(ctx.message);
+    if (!reply) return;
+    await ctx.reply(userId ? reply : "أهلاً! لو عندك كود ربط من تطبيق زاد ابعته كده: /start الكود");
+    return;
+  }
   if (isFlyerPhoto(ctx.chat.id, adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID")), !!userId, ctx.message.caption)) {
-    await handleFlyerPhoto(ctx);
+    await handleFlyerPhoto(ctx, pic);
     return;
   }
   if (!userId) {
@@ -2405,47 +2518,38 @@ bot.on("message:photo", async (ctx) => {
   }
   // البوابة المدفوعة — قبل التنزيل عن قصد: مستخدم مقفول ميصحش نصرف عليه
   // تنزيل ملف ولا نداء موديل. النص بتاعه لسه شغال مجاناً، فهو مش مقطوع.
-  // سقف صور المجاني في اليوم (20261228000000) قبل خصم الرصيد: المرفوض مابيتخصمش منه حاجة. فشل العدّ مايوقفش.
-  const { data: free } = await sb.rpc("zad_free_photo_take", { p_user: userId, p_limit: FREE_PHOTOS_PER_DAY });
-  const taken = free as { ok?: boolean; counted?: boolean } | null;
-  if (taken?.ok === false) {
-    await ctx.reply(FREE_PHOTO_CAP_MESSAGE);
-    return;
-  }
-  const refundFree = async () => {
-    if (taken?.counted) await sb.rpc("zad_free_photo_refund", { p_user: userId });
-  };
   const gate = await mediaGate(sb, userId, "scan");
   if (!gate.allowed) {
-    await refundFree();
     await ctx.reply(gate.reply!);
     return;
   }
+  // صورة مااتقرتش مابتتحسبش على العميل.
+  const refund = async () => {
+    if (gate.charged) await sb.rpc("zad_entitlement_refund", { p_user: userId, p_kind: "scan" });
+    if (gate.freePhoto) await sb.rpc("zad_free_photo_refund", { p_user: userId });
+  };
 
   await ctx.replyWithChatAction("typing");
 
-  // آخر عنصر في مصفوفة PhotoSize دايماً أعلى دقة بعتها تليجرام (الترتيب تصاعدي مضمون)
-  const sizes = ctx.message.photo;
-  const largest = sizes[sizes.length - 1];
-  const bytes = await downloadTelegramFileBytes(largest.file_id);
+  const bytes = await downloadTelegramFileBytes(pic.fileId);
   if (!bytes) {
-    await refundFree();
+    await refund();
     await ctx.reply("معلش، مقدرتش أنزّل الصورة — جرب تاني.");
     return;
   }
 
   const result = await callCoreIntelligence<AnalyzeReceiptResult>("analyze_receipt", {
     image_base64: arrayBufferToBase64(bytes),
-    mime_type: "image/jpeg", // تليجرام بيضغط صور الـ photo دايماً JPEG
+    mime_type: pic.mime,
   });
   if (!result) {
     // المزوّد واقع أو حصته خلصت — مش مشكلة الصورة.
-    await refundFree();
+    await refund();
     await ctx.reply(VISION_UNAVAILABLE_MESSAGE);
     return;
   }
   if (result.items.length === 0 && (!result.total || result.total <= 0)) {
-    await refundFree();
+    await refund();
     await ctx.reply("معلش، مقدرتش أقرا حاجة واضحة في الصورة دي — جرب صورة أوضح.");
     return;
   }
@@ -2706,7 +2810,7 @@ async function resolveProposalAndReply(
     return;
   }
   if (resolved.status === "rejected") {
-    await ctx.reply(resolved.already_resolved ? "العملية كانت مرفوضة بالفعل." : "تمام، العملية اترفضت ومش هتتحسب.");
+    await ctx.reply(resolved.already_resolved ? "العملية دي اتقفلت من قبل من غير تسجيل. لو لسه عايز تسجلها، ابعتلي المبلغ والمكان." : "تمام، العملية اترفضت ومش هتتحسب.");
     return;
   }
   if (resolved.status === "posted") {
@@ -4231,6 +4335,7 @@ Deno.serve(async (req: Request) => {
         sb.from("zad_admin_alert_log").select("kind,last_sent,state"),
         sb.rpc("zad_diag_http_calls"),
         sb.rpc("zad_google_budget_status"),
+        logServerLoad(SUPABASE_URL, SERVICE_ROLE_KEY),
       ]);
       // Without the log there is no cooldown, so nothing is sent. Any other failed read is itself a fault to report.
       if (log.error) {

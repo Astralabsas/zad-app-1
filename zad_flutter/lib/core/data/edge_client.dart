@@ -19,10 +19,27 @@ final Random _random = Random.secure();
 /// no ad top-up is left (`zad-core-intelligence/meter.ts`, 402).
 const String kNoTextAttempts = 'no_text_attempts';
 
+/// The `zad-core-intelligence` actions that spend a photo attempt
+/// (`zad-core-intelligence/meter.ts`, `SCAN_ACTIONS`).
+const Set<String> kPhotoEdgeActions = <String>{
+  'analyze_receipt',
+  'analyze_inventory_image',
+  'analyze_medicine_image',
+  'identify_medicine_image',
+  'analyze_prescription_image',
+  'analyze_document_image',
+  'analyze_statement',
+  'analyze_glucose_meter',
+};
+
 /// Hears a 402 refusal of the text AI quota from any call, so one place (the
 /// shell's `OutOfAttemptsHost`) can offer the rewarded video, whichever
 /// screen asked. The call still throws as before.
 void Function()? onTextAttemptsRefused;
+
+/// Called once after every finished photo edge call (success or refusal), so
+/// one place (`OutOfAttemptsHost`) refreshes the cached balance.
+void Function()? onPhotoCallFinished;
 
 bool _isTextRefusal(FunctionException e) {
   if (e.status != 402) return false;
@@ -30,6 +47,11 @@ bool _isTextRefusal(FunctionException e) {
   return (d is Map && d['error'] == kNoTextAttempts) ||
       (d is String && d.contains(kNoTextAttempts));
 }
+
+bool _isPhotoCall(String name, Object? body) =>
+    name == 'zad-core-intelligence' &&
+    body is Map &&
+    kPhotoEdgeActions.contains(body['action']);
 
 /// A fresh 32-hex trace id (the server accepts `[A-Za-z0-9_-]{8,64}`).
 String newTraceId() => List<String>.generate(
@@ -48,6 +70,7 @@ Future<FunctionResponse> invokeEdge(
   HttpMethod method = HttpMethod.post,
 }) async {
   final traceId = newTraceId();
+  final isPhoto = _isPhotoCall(name, body);
   _tell(name, traceId);
   try {
     return await client.functions.invoke(
@@ -62,6 +85,8 @@ Future<FunctionResponse> invokeEdge(
       onTextAttemptsRefused?.call();
     }
     rethrow;
+  } finally {
+    if (isPhoto) onPhotoCallFinished?.call();
   }
 }
 

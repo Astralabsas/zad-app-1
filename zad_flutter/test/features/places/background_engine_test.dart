@@ -60,7 +60,11 @@ class _Server implements PlaceServer {
   }) async => null;
 
   @override
-  Future<void> backHome(DateTime leftAt) async => backHomes.add(leftAt);
+  Future<void> backHome(
+    DateTime leftAt,
+    DateTime returnedAt, [
+    List<String> stores = const <String>[],
+  ]) async => backHomes.add(leftAt);
 
   @override
   Future<void> saveLastLocation(GeoPoint coarse) async {}

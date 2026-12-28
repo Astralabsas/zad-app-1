@@ -184,6 +184,8 @@ class TodayPage extends ConsumerWidget {
               _block(const HomeFigures()),
               _block(const HomeNowCard()),
             ],
+            // What the family agreed for today, before any door to a section.
+            if (!child) _block(const HomePlanCard()),
             _block(_HomeTiles(look: look)),
             _block(const _GuideDoors()),
             _block(const HomeOfflineBanner()),
@@ -193,7 +195,6 @@ class TodayPage extends ConsumerWidget {
             _block(const AiAlertBannerSlot()),
             _block(ZadSlots.stuckNotificationsSlot()),
             _block(ZadSlots.homeProposalsSection()),
-            if (!child) _block(const HomePlanCard()),
             if (!child) _block(const ErrandInboxBlock()),
             _block(const RescueCard()),
             if (!leads('budget')) _block(_rescuePlan(ref)),

@@ -449,7 +449,23 @@ const Map<CampaignIntensity, int> kParticleCounts = <CampaignIntensity, int>{
   CampaignIntensity.peak: 30,
 };
 
-final List<_Seed> _seeds = List<_Seed>.generate(30, (i) {
+/// Snowflakes drawn for each particle: flakes are small, and a few read as
+/// specks on the screen (owner, 2026-12-28).
+const int kSnowPerParticle = 4;
+
+/// Snow on a light surface: white would not show and the season's green reads
+/// as dust.
+const Color _ice = Color(0xFF7FA9C9);
+
+/// How far down (0 to 1) a flake that starts at [y] is at [t] of the loop.
+@visibleForTesting
+double snowFall(double y, double near, double t) =>
+    (y + t * (near > 0.6 ? 2 : 1)) % 1;
+
+final List<_Seed> _seeds = _scatter(30);
+final List<_Seed> _snow = _scatter(30 * kSnowPerParticle);
+
+List<_Seed> _scatter(int n) => List<_Seed>.generate(n, (i) {
   final r = math.Random(i * 7919 + 13);
   return (
     x: r.nextDouble(),
@@ -482,18 +498,13 @@ class _ParticlesPainter extends CustomPainter {
             Color.lerp(tint, Colors.white, 0.8)!,
           ]
         : <Color>[ink!, Color.lerp(ink, Colors.white, 0.35)!, tint];
+    if (kind == CampaignParticles.snow) {
+      _paintSnow(canvas, size, t, ink == null ? Colors.white : _ice);
+      return;
+    }
     for (var i = 0; i < count; i++) {
       final s = _seeds[i];
       switch (kind) {
-        case CampaignParticles.snow:
-          final y = (s.y + t * (0.6 + 0.4 * s.size)) % 1;
-          final x = s.x + 0.02 * math.sin(tau * (2 * t + s.phase));
-          paint.color = light.withValues(alpha: 0.5);
-          canvas.drawCircle(
-            Offset(x * size.width, y * size.height),
-            1.2 + 1.8 * s.size,
-            paint,
-          );
         case CampaignParticles.confetti:
           final y = (s.y + t * (0.5 + 0.5 * s.size)) % 1;
           paint.color = confetti[i % confetti.length].withValues(alpha: 0.6);
@@ -514,9 +525,35 @@ class _ParticlesPainter extends CustomPainter {
           canvas
             ..drawLine(c.translate(-r, 0), c.translate(r, 0), paint)
             ..drawLine(c.translate(0, -r), c.translate(0, r), paint);
-        case CampaignParticles.none:
+        case CampaignParticles.snow || CampaignParticles.none:
           return;
       }
+    }
+  }
+
+  /// Falling snow with depth: a near flake is bigger, clearer and faster, and
+  /// the wind leans it more. Every flake falls and sways a whole number of
+  /// times a loop, so the loop has no jump.
+  void _paintSnow(Canvas canvas, Size size, double t, Color light) {
+    const tau = 2 * math.pi;
+    final paint = Paint();
+    for (var i = 0; i < count * kSnowPerParticle; i++) {
+      final s = _snow[i];
+      final near = s.size;
+      final radius = 1.2 + 3.0 * near * near;
+      final fall = snowFall(s.y, near, t);
+      final sway = math.sin(tau * (t * (i.isEven ? 1 : 2) + s.phase));
+      final gust = math.sin(tau * t) * 10 * near;
+      paint.color = light.withValues(alpha: 0.35 + 0.5 * near);
+      canvas.drawCircle(
+        Offset(
+          s.x * size.width + sway * (3 + 7 * near) + gust,
+          // From above the top edge to below the bottom one.
+          fall * (size.height + 4 * radius) - 2 * radius,
+        ),
+        radius,
+        paint,
+      );
     }
   }
 

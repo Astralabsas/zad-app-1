@@ -20,6 +20,10 @@ export type MediaKind = "voice" | "scan";
 export interface MediaGate {
   allowed: boolean;
   reply?: string;
+  /** اتخصم من الرصيد — يرجع لو الصورة مااتقرتش. */
+  charged?: boolean;
+  /** اتعدّت من صور اليوم المجانية. */
+  freePhoto?: boolean;
 }
 
 const LOCKED_VOICE =
@@ -38,6 +42,7 @@ const VOICE_TODAY_DONE = "خلصت أسئلتك الصوتية النهارده 
 // المجاني كل ساعتين (20261110210000): ٣ أسئلة صوتية وصورتين، والإعلان في التطبيق بيزوّدهم.
 const VOICE_CYCLE_DONE = "خلصت أسئلتك الصوتية (٣ كل ساعتين في الباقة المجانية) — بترجع لوحدها. اكتبلي عادي، أو افتح التطبيق وشاهد إعلان تاخد سؤال صوتي زيادة.";
 const IMAGES_CYCLE_DONE = "خلصت صورك المجانية (٢ كل ساعتين) — بترجع لوحدها. تقدر تكتب الفاتورة هنا، أو تشاهد إعلان في التطبيق وتاخد صورة زيادة.";
+const IMAGES_TODAY_DONE = "خلصت صور النهارده المجانية (٣ في اليوم) — بترجع بكرة. تقدر تكتب الفاتورة هنا، أو تشاهد إعلان في التطبيق وتاخد صورة زيادة.";
 // مسح الصورة بمحاولتين من الرصيد الواحد (20261012020000).
 const EXHAUSTED_PHOTO = "مسح الفاتورة محتاج محاولتين، ومحاولات باقتك خلصت الشهر ده. تقدر ترقّي باقتك من التطبيق.";
 
@@ -48,6 +53,7 @@ const LOCKED_PHOTO_NO_AD =
   "مسح الفواتير بالصور على تليجرام متاح لمشتركي الباقات. وتقدر تكتب الفاتورة هنا عادي ومجاناً.";
 const VOICE_CYCLE_DONE_NO_AD = "خلصت أسئلتك الصوتية (٣ كل ساعتين في الباقة المجانية) — بترجع لوحدها. اكتبلي عادي لحد ما ترجع.";
 const IMAGES_CYCLE_DONE_NO_AD = "خلصت صورك المجانية (٢ كل ساعتين) — بترجع لوحدها. تقدر تكتب الفاتورة هنا لحد ما ترجع.";
+const IMAGES_TODAY_DONE_NO_AD = "خلصت صور النهارده المجانية (٣ في اليوم) — بترجع بكرة. تقدر تكتب الفاتورة هنا لحد ما ترجع.";
 
 /**
  * 6.2: الرد اللي فيه دعوة إعلان. الفلاج مقفول = نفس النص بالحرف من غير أي قراية. مفتوح: قاصر = النص من غير
@@ -110,12 +116,15 @@ export async function mediaGate(sb: Sb, userId: string, kind: MediaKind): Promis
       console.error("zad_entitlement_consume failed, failing closed:", error.message);
       return { allowed: false, reply: await lockedWording() };
     }
-    const d = data as { allowed?: boolean; reason?: string };
-    if (d?.allowed === true) return { allowed: true };
+    const d = data as { allowed?: boolean; reason?: string; free_photo?: boolean };
+    if (d?.allowed === true) return { allowed: true, charged: d.reason === "quota", freePhoto: d.free_photo === true };
     // المجاني ٦ أسئلة صوتية في اليوم (20261103230000؛ كانت ٣ من 20261028020000) — حتى بتصريح الإعلان القديم.
     if (d?.reason === "voice_daily_cap") return { allowed: false, reply: VOICE_TODAY_DONE };
     if (d?.reason === "voice_cycle_cap") {
       return { allowed: false, reply: await adWording(sb, userId, VOICE_CYCLE_DONE, VOICE_CYCLE_DONE_NO_AD) };
+    }
+    if (d?.reason === "image_day_cap") {
+      return { allowed: false, reply: await adWording(sb, userId, IMAGES_TODAY_DONE, IMAGES_TODAY_DONE_NO_AD) };
     }
     if (d?.reason === "image_cycle_cap") {
       return { allowed: false, reply: await adWording(sb, userId, IMAGES_CYCLE_DONE, IMAGES_CYCLE_DONE_NO_AD) };

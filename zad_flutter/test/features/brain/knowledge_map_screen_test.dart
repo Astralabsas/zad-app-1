@@ -15,6 +15,7 @@ import 'package:zad/features/brain/presentation/brain_map_stage.dart';
 import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -156,6 +157,42 @@ void main() {
 
     expect(find.byType(ChatScreen), findsOneWidget);
     expect(find.text('وضّحلي أكتر عن المخزن'), findsOneWidget);
+  });
+
+  testWidgets('obligations and debts open FinancesScreen on their tab', (
+    tester,
+  ) async {
+    final openedTabs = <int>[];
+    ZadScreens.showFinancesScreen = (_, {initialTab = 0}) async {
+      openedTabs.add(initialTab);
+    };
+    await pump(
+      tester,
+      const MapInputs(
+        limit: 5000,
+        committed: 1200,
+        available: 3300,
+        obligations: <MapLine>[MapLine('إيجار', 1000, detail: '1,000')],
+        debts: <MapLine>[MapLine('قرض', 200, detail: '200')],
+      ),
+    );
+
+    await tester.tap(node(MapDomainKey.obligations));
+    await tester.pumpAndSettle();
+    expect(find.text('فتح الشاشة'), findsOneWidget);
+    await tester.tap(find.text('فتح الشاشة'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('×'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(node(MapDomainKey.debts));
+    await tester.pumpAndSettle();
+    expect(find.text('فتح الشاشة'), findsOneWidget);
+    await tester.tap(find.text('فتح الشاشة'));
+    await tester.pumpAndSettle();
+
+    expect(openedTabs, <int>[1, 2]);
   });
 
   testWidgets('an empty map says so instead of drawing nothing', (

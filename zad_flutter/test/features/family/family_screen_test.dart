@@ -11,13 +11,17 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_chat_screen.dart';
 import 'package:zad/features/family/presentation/family_screen.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
+import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -46,6 +50,19 @@ class _Family extends FamilyController {
     state = state.copyWith(failure: FamilyFailure.invalidCode);
     return false;
   }
+}
+
+class _Life extends FamilyLifeController {
+  new(this.messages);
+
+  final List<FamilyMessage> messages;
+
+  @override
+  FamilyLifeView build() =>
+      FamilyLifeView(isLoading: false, messages: messages);
+
+  @override
+  Future<void> refresh() async {}
 }
 
 Family _family({required String myRole}) => Family(
@@ -92,15 +109,25 @@ void main() {
       section: FamilySection.members,
       showFinancials: true,
     ),
+    List<FamilyMessage>? messages,
+    _Life? life,
+    bool? kidsMode,
   }) async {
     fake = _Family(FamilyView(status: status, userId: 'me'));
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       ProviderScope(
+        key: UniqueKey(),
         overrides: [
           ...quietOrbOverrides,
           familyControllerProvider.overrideWith(() => fake),
+          if (life != null)
+            familyLifeControllerProvider.overrideWith(() => life)
+          else if (messages != null)
+            familyLifeControllerProvider.overrideWith(() => _Life(messages)),
+          if (kidsMode != null)
+            kidsModeActiveProvider.overrideWithValue(kidsMode),
           supabaseClientProvider.overrideWithValue(quietSupabase),
           localStoreProvider.overrideWithValue(store),
         ],
@@ -254,6 +281,138 @@ void main() {
     expect(tester.takeException(), isNull);
     await unmount(tester);
   });
+
+  testWidgets('kid card counts and lists only pending purchase requests', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      InFamily(_family(myRole: 'admin')),
+      home: const FamilySectionScreen(
+        section: FamilySection.kids,
+        showFinancials: true,
+      ),
+      messages: const <FamilyMessage>[
+        FamilyMessage(
+          id: 'r1',
+          senderId: 'm2',
+          message: 'طلب معلق',
+          type: FamilyMessageType.purchaseRequest,
+          metadata: '{"status":"PENDING","amount":50}',
+        ),
+        FamilyMessage(
+          id: 'r2',
+          senderId: 'm2',
+          message: 'طلب مقبول',
+          type: FamilyMessageType.purchaseRequest,
+          metadata: '{"status":"APPROVED","amount":30}',
+        ),
+        FamilyMessage(
+          id: 'r3',
+          senderId: 'm2',
+          message: 'طلب مرفوض',
+          type: FamilyMessageType.purchaseRequest,
+          metadata: '{"status":"REJECTED","amount":20}',
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    await _scrollTo(tester, find.text('الطلبات المعلقة (1)'));
+    expect(find.text('الطلبات المعلقة (1)'), findsOneWidget);
+    expect(find.text('طلب معلق'), findsOneWidget);
+    expect(find.text('طلب مقبول'), findsNothing);
+    expect(find.text('طلب مرفوض'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('child or kids mode hides leave/delete family and add-person +', (
+    tester,
+  ) async {
+    // Child on home screen: no «+» add tile.
+    await pump(
+      tester,
+      InFamily(_family(myRole: 'child')),
+      home: const FamilyScreen(showFinancials: false),
+      life: _Life(const <FamilyMessage>[]),
+      kidsMode: false,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final l = tester.element(find.byType(FamilyScreen)).l10n;
+    expect(find.text(l.familyAddLabel), findsNothing);
+
+    // Child on members tab: no leave button.
+    await pump(
+      tester,
+      InFamily(_family(myRole: 'child')),
+      life: _Life(const <FamilyMessage>[]),
+      kidsMode: false,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text(l.ftbLeaveFamilyButton), findsNothing);
+    expect(find.text(l.ftbDeleteFamilyButton), findsNothing);
+
+    // Sole admin on a parent phone in kids mode: no «+», no delete/leave.
+    const soleFamily = Family(
+      id: 'f1',
+      inviteCode: 'ZAD-1A2B3C4D5E',
+      members: <FamilyMember>[
+        FamilyMember(
+          id: 'm1',
+          userId: 'me',
+          role: FamilyRole.admin,
+          alias: 'بابا',
+        ),
+      ],
+    );
+    await pump(
+      tester,
+      const InFamily(soleFamily),
+      home: const FamilyScreen(showFinancials: false),
+      life: _Life(const <FamilyMessage>[]),
+      kidsMode: true,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text(l.familyAddLabel), findsNothing);
+
+    await pump(
+      tester,
+      const InFamily(soleFamily),
+      life: _Life(const <FamilyMessage>[]),
+      kidsMode: true,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text(l.ftbDeleteFamilyButton), findsNothing);
+    expect(find.text(l.ftbLeaveFamilyButton), findsNothing);
+
+    // Admin outside kids mode keeps both.
+    await pump(
+      tester,
+      InFamily(_family(myRole: 'admin')),
+      home: const FamilyScreen(),
+      life: _Life(const <FamilyMessage>[]),
+      kidsMode: false,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text(l.familyAddLabel), findsOneWidget);
+
+    await pump(
+      tester,
+      InFamily(_family(myRole: 'admin')),
+      life: _Life(const <FamilyMessage>[]),
+      kidsMode: false,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await _scrollTo(tester, find.text(l.ftbLeaveFamilyButton));
+    expect(find.text(l.ftbLeaveFamilyButton), findsOneWidget);
+    await unmount(tester);
+  });
 }
 
 /// Drags the page's scrollable in steps until [target] is built. The profile
@@ -262,6 +421,7 @@ void main() {
 Future<void> _scrollTo(WidgetTester tester, Finder target) async {
   for (var i = 0; i < 20 && target.evaluate().isEmpty; i++) {
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -300));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
   }
 }

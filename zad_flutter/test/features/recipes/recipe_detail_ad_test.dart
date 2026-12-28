@@ -13,6 +13,7 @@ import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
 import 'package:zad/features/recipes/presentation/cook_along.dart';
@@ -28,11 +29,20 @@ import 'package:zad/shared/worlds/world_scaffold.dart';
 import '../../support/quiet_household.dart';
 
 class _Recipes extends RecipesController {
+  final List<String> added = <String>[];
+
   @override
   RecipesView build() => const RecipesView();
 
   @override
   List<String> toBuy(Recipe recipe) => recipe.missing;
+
+  @override
+  Future<int> addMissingToList(Recipe recipe) async {
+    final items = toBuy(recipe);
+    added.addAll(items);
+    return items.length;
+  }
 }
 
 class _Budget extends BudgetController {
@@ -59,28 +69,32 @@ void main() {
     }),
   );
 
-  Future<void> open(WidgetTester tester) async {
+  late _Recipes recipes;
+
+  Future<void> open(
+    WidgetTester tester, {
+    Recipe recipe = const Recipe(name: 'فطير'),
+  }) async {
+    recipes = _Recipes();
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
       ProviderScope(
+        key: UniqueKey(),
         overrides: [
           ...quietOrbOverrides,
           adsAllowedProvider.overrideWithValue(false),
           supabaseClientProvider.overrideWithValue(client),
-          recipesControllerProvider.overrideWith(_Recipes.new),
+          recipesControllerProvider.overrideWith(() => recipes),
           pantryControllerProvider.overrideWith(QuietPantry.new),
           shoppingControllerProvider.overrideWith(QuietShopping.new),
           budgetControllerProvider.overrideWith(_Budget.new),
         ],
         child: MaterialApp(
           theme: ZadTheme.light(),
-          home: const Directionality(
+          home: Directionality(
             textDirection: TextDirection.rtl,
-            // No saved steps: the text has to come from the model.
-            child: Scaffold(
-              body: RecipeDetailPage(recipe: Recipe(name: 'فطير')),
-            ),
+            child: Scaffold(body: RecipeDetailPage(recipe: recipe)),
           ),
         ),
       ),
@@ -181,5 +195,42 @@ void main() {
     await settle(tester);
     expect(find.byType(ZadWorldScaffold), findsOneWidget);
     expect(find.byType(OutlinedButton), findsOneWidget);
+  });
+
+  testWidgets('bottom shopping button adds only the same missing list', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      recipe: const Recipe(
+        name: 'فطير',
+        used: <String>['بيض'],
+        missing: <String>['جبنة'],
+        steps: <String>['اطبخ'],
+      ),
+    );
+    await tester.pump();
+    final label = tester
+        .element(find.byType(RecipeDetailPage))
+        .l10n
+        .chefDetailAddToShopping;
+    await tester.tap(find.widgetWithText(OutlinedButton, label));
+    await tester.pump();
+    expect(recipes.added, <String>['جبنة']);
+
+    // With nothing missing, the bottom button is disabled.
+    await open(
+      tester,
+      recipe: const Recipe(
+        name: 'فطير',
+        used: <String>['بيض'],
+        steps: <String>['اطبخ'],
+      ),
+    );
+    await tester.pump();
+    final button = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, label),
+    );
+    expect(button.onPressed, isNull);
   });
 }

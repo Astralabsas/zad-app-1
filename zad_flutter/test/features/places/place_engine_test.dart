@@ -55,6 +55,8 @@ class _Host implements PlaceHost {
 class _Server implements PlaceServer {
   final List<String> arrivals = <String>[];
   final List<DateTime> backHomes = <DateTime>[];
+  final List<DateTime> returns = <DateTime>[];
+  final List<List<String>> backHomeStores = <List<String>>[];
   final List<GeoPoint> locations = <GeoPoint>[];
   PushAlert? reply = const PushAlert(title: 'أنت جنب', body: '• لبن');
   bool offline = false;
@@ -74,9 +76,15 @@ class _Server implements PlaceServer {
   }
 
   @override
-  Future<void> backHome(DateTime leftAt) async {
+  Future<void> backHome(
+    DateTime leftAt,
+    DateTime returnedAt, [
+    List<String> stores = const <String>[],
+  ]) async {
     if (offline) throw StateError('offline');
     backHomes.add(leftAt);
+    returns.add(returnedAt);
+    backHomeStores.add(List<String>.of(stores));
   }
 
   @override
@@ -365,7 +373,7 @@ void main() {
         event(
           kHomeFence,
           PlaceTransition.exit,
-          now.subtract(const Duration(minutes: 20)),
+          now.subtract(const Duration(minutes: 15)),
         ),
       )
       ..add(event(kHomeFence, PlaceTransition.enter, now));
@@ -390,6 +398,8 @@ void main() {
       server.offline = false;
       await engine.handlePending();
       expect(server.backHomes, <DateTime>[left]);
+      // When they came back, not when it could be sent.
+      expect(server.returns, <DateTime>[now]);
       expect(host.acked, containsAll(<int>[exit.key, enter.key]));
     },
   );
@@ -667,6 +677,172 @@ void main() {
       expect(host.state.outings, isEmpty);
       expect(host.state.commuteSent, isNull);
       expect(server.commutes, <CommutePattern?>[null]);
+    });
+  });
+
+  group('shop stops', () {
+    test('one shop for 10 minutes counts, even when stale with no alert, '
+        'and clears once sent', () async {
+      seed(fresh.copyWith(home: home));
+      final left = now.subtract(const Duration(hours: 2));
+      host.events
+        ..add(event(kHomeFence, PlaceTransition.exit, left))
+        ..add(
+          event(
+            'supermarket_0',
+            PlaceTransition.enter,
+            left.add(const Duration(minutes: 20)),
+          ),
+        )
+        ..add(
+          event(
+            'supermarket_0',
+            PlaceTransition.exit,
+            left.add(const Duration(minutes: 30)),
+          ),
+        )
+        ..add(event(kHomeFence, PlaceTransition.enter, now));
+      await engine.handlePending();
+      expect(server.arrivals, isEmpty, reason: 'stale arrival skips alert');
+      expect(server.backHomeStores, <List<String>>[
+        <String>['كارفور'],
+      ]);
+      expect(host.state.stops, isEmpty);
+      expect(host.state.inShops, isEmpty);
+    });
+
+    test('a walk past of 2 minutes does not count', () async {
+      seed(fresh.copyWith(home: home));
+      final left = now.subtract(const Duration(hours: 1));
+      host.events
+        ..add(event(kHomeFence, PlaceTransition.exit, left))
+        ..add(
+          event(
+            'supermarket_0',
+            PlaceTransition.enter,
+            left.add(const Duration(minutes: 10)),
+          ),
+        )
+        ..add(
+          event(
+            'supermarket_0',
+            PlaceTransition.exit,
+            left.add(const Duration(minutes: 12)),
+          ),
+        )
+        ..add(event(kHomeFence, PlaceTransition.enter, now));
+      await engine.handlePending();
+      expect(server.backHomeStores, <List<String>>[const <String>[]]);
+    });
+
+    test('two overlapping shops count neither, even across runs', () async {
+      seed(fresh.copyWith(home: home));
+      final left = now.subtract(const Duration(hours: 1));
+      host.events
+        ..add(event(kHomeFence, PlaceTransition.exit, left))
+        ..add(
+          event(
+            'supermarket_0',
+            PlaceTransition.enter,
+            left.add(const Duration(minutes: 10)),
+          ),
+        )
+        ..add(
+          event(
+            'pharmacy_0',
+            PlaceTransition.enter,
+            left.add(const Duration(minutes: 12)),
+          ),
+        );
+      await engine.handlePending();
+      host.events.add(
+        event(
+          'supermarket_0',
+          PlaceTransition.exit,
+          left.add(const Duration(minutes: 22)),
+        ),
+      );
+      await engine.handlePending();
+      host.events
+        ..add(
+          event(
+            'pharmacy_0',
+            PlaceTransition.exit,
+            left.add(const Duration(minutes: 25)),
+          ),
+        )
+        ..add(event(kHomeFence, PlaceTransition.enter, now));
+      await engine.handlePending();
+      expect(server.backHomeStores, <List<String>>[const <String>[]]);
+      expect(host.state.inShops, isEmpty);
+      expect(host.state.stops, isEmpty);
+    });
+
+    test('a stay with no exit ends on coming home without counting', () async {
+      seed(fresh.copyWith(home: home));
+      final left = now.subtract(const Duration(hours: 1));
+      host.events
+        ..add(event(kHomeFence, PlaceTransition.exit, left))
+        ..add(
+          event(
+            'supermarket_0',
+            PlaceTransition.enter,
+            left.add(const Duration(minutes: 10)),
+          ),
+        )
+        ..add(event(kHomeFence, PlaceTransition.enter, now));
+      await engine.handlePending();
+      expect(server.backHomeStores, <List<String>>[const <String>[]]);
+      expect(host.state.inShops, isEmpty);
+      expect(host.state.stops, isEmpty);
+    });
+
+    test('stops are kept while offline and gone after they are sent', () async {
+      seed(fresh.copyWith(home: home));
+      final left = now.subtract(const Duration(hours: 2));
+      host.events
+        ..add(event(kHomeFence, PlaceTransition.exit, left))
+        ..add(
+          event(
+            'supermarket_0',
+            PlaceTransition.enter,
+            left.add(const Duration(minutes: 15)),
+          ),
+        )
+        ..add(
+          event(
+            'supermarket_0',
+            PlaceTransition.exit,
+            left.add(const Duration(minutes: 25)),
+          ),
+        )
+        ..add(event(kHomeFence, PlaceTransition.enter, now));
+      server.offline = true;
+      await engine.handlePending();
+      expect(server.backHomes, isEmpty);
+      expect(host.state.stops, <String>['كارفور']);
+
+      server.offline = false;
+      await engine.handlePending();
+      expect(server.backHomeStores, <List<String>>[
+        <String>['كارفور'],
+      ]);
+      expect(host.state.stops, isEmpty);
+      expect(host.state.inShops, isEmpty);
+    });
+
+    test('leaving home clears leftover stays and stops', () async {
+      seed(
+        fresh.copyWith(
+          home: home,
+          inShops: <String, DateTime?>{'pharmacy_0': now},
+          stops: const <String>['قديم'],
+        ),
+      );
+      host.events.add(event(kHomeFence, PlaceTransition.exit, now));
+      await engine.handlePending();
+      expect(host.state.inShops, isEmpty);
+      expect(host.state.stops, isEmpty);
     });
   });
 

@@ -35,10 +35,12 @@ import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/bank_rejected_log.dart';
 import 'package:zad/shared/bank/domain/bank_notification.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/domain/budget_snapshot.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/support/support_tools.dart';
 
@@ -76,22 +78,29 @@ class _Settings extends SettingsController {
   SettingsView build() => const SettingsView();
 }
 
-class _RecordingSettings extends SettingsController {
-  final List<double> saved = <double>[];
-
-  @override
-  SettingsView build() => const SettingsView();
-
-  @override
-  Future<bool> setMonthlyLimit(double limit) async {
-    saved.add(limit);
-    return true;
-  }
-}
-
 class _Budget extends BudgetController {
   @override
   BudgetView build() => const BudgetView();
+}
+
+class _Spent extends BudgetController {
+  @override
+  BudgetView build() => BudgetView(
+    snapshot: BudgetSnapshot(
+      userId: 'u',
+      currency: 'EGP',
+      timeZone: 'Africa/Cairo',
+      spent: 3800,
+      income: 0,
+      committed: 0,
+      daysLeft: 10,
+      cycleLengthDays: 30,
+      threat: BudgetThreat.values.first,
+      unverifiedCount: 0,
+      computedAt: DateTime.utc(2026, 11, 30),
+      remaining: 1200,
+    ),
+  );
 }
 
 class _Bank extends BankAccessController {
@@ -189,6 +198,7 @@ void main() {
     Widget home, {
     List<Override> extra = const <Override>[],
     SettingsController Function()? settings,
+    BudgetController Function()? budget,
     Size size = const Size(360, 640),
   }) async {
     await loadZadFonts();
@@ -207,7 +217,7 @@ void main() {
           accountCountryProvider.overrideWithValue('EG'),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           settingsControllerProvider.overrideWith(settings ?? _Settings.new),
-          budgetControllerProvider.overrideWith(_Budget.new),
+          budgetControllerProvider.overrideWith(budget ?? _Budget.new),
           bankAccessControllerProvider.overrideWith(_Bank.new),
           sessionControllerProvider.overrideWith(_Session.new),
           ...extra,
@@ -290,29 +300,20 @@ void main() {
     await scrollThrough(tester);
   });
 
-  testWidgets('payment budget validates input and accepts Arabic digits', (
+  testWidgets('the balance is what is left, and editing opens the sheet', (
     tester,
   ) async {
-    final settings = _RecordingSettings();
+    var opened = 0;
+    ZadScreens.showMonthlyLimitSheet = (_) async => opened++;
     await pump(
       tester,
       const PaymentAndBudgetScreen(),
-      settings: () => settings,
+      budget: _Spent.new,
     );
-    await tester.tap(find.byTooltip('Edit Budget'));
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField), '0');
-    await tester.tap(find.text('حفظ'));
-    await tester.pumpAndSettle();
-    expect(settings.saved, isEmpty);
-    expect(find.text('المبلغ لازم يكون رقم موجب'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField), '٥٠٠٠');
-    await tester.tap(find.text('حفظ'));
-    await tester.pumpAndSettle();
-    expect(settings.saved, <double>[5000]);
+    expect(find.textContaining('1,200'), findsOneWidget);
+    await tester.tap(find.byTooltip('تعديل الرصيد'));
+    await tester.pump();
+    expect(opened, 1);
     expect(find.byType(TextField), findsNothing);
   });
 

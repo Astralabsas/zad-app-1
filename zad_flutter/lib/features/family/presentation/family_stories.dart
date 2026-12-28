@@ -31,7 +31,7 @@ class FamilyStories extends ConsumerWidget {
   const new({
     required this.family,
     required this.onOpen,
-    required this.onAdd,
+    this.onAdd,
     super.key,
   });
 
@@ -41,8 +41,8 @@ class FamilyStories extends ConsumerWidget {
   /// Opens one member (their sheet).
   final ValueChanged<FamilyMember> onOpen;
 
-  /// Opens the add sheet.
-  final VoidCallback onAdd;
+  /// Opens the add sheet; null hides the «+» tile (children / kids mode).
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -79,12 +79,13 @@ class FamilyStories extends ConsumerWidget {
                 onTap: () => onOpen(m),
               ),
             ),
-          _Story(
-            member: null,
-            label: l.familyAddLabel,
-            online: false,
-            onTap: onAdd,
-          ),
+          if (onAdd case final add?)
+            _Story(
+              member: null,
+              label: l.familyAddLabel,
+              online: false,
+              onTap: add,
+            ),
         ],
       ),
     );

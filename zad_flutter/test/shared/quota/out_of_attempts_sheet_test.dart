@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -19,9 +20,11 @@ import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
+import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/application/out_of_attempts_signal.dart';
+import 'package:zad/shared/quota/data/attempts_remote.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_host.dart';
@@ -293,4 +296,59 @@ void main() {
     expect(container.read(scanControllerProvider).stage, ScanStage.failed);
     await tester.pump(const Duration(seconds: 30));
   });
+
+  testWidgets('a finished photo call rereads attemptsBalanceProvider once', (
+    tester,
+  ) async {
+    final remote = _CountingBalance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          attemptsRemoteProvider.overrideWithValue(remote),
+          accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+        ],
+        child: MaterialApp(
+          home: OutOfAttemptsHost(
+            child: Consumer(
+              builder: (_, ref, _) {
+                final left = ref
+                    .watch(attemptsBalanceProvider)
+                    .value
+                    ?.imagesLeft;
+                return Text('images:$left');
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(remote.fetches, 1);
+    expect(find.text('images:1'), findsOneWidget);
+
+    onPhotoCallFinished?.call();
+    await tester.pump();
+    await tester.pump();
+    expect(remote.fetches, 2);
+    expect(find.text('images:0'), findsOneWidget);
+  });
+}
+
+class _CountingBalance implements AttemptsRemote {
+  int fetches = 0;
+
+  @override
+  Future<AttemptsBalance?> fetch({required String timeZone}) async {
+    fetches++;
+    return AttemptsBalance(
+      tier: 'free',
+      left: 30,
+      perCycle: 30,
+      nextRefillAt: DateTime.utc(2026, 12, 29),
+      adsEnabled: true,
+      imagesLeft: fetches == 1 ? 1 : 0,
+      imagesPerCycle: 2,
+    );
+  }
 }

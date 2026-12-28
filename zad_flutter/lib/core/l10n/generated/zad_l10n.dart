@@ -16649,7 +16649,7 @@ abstract class ZadL10n {
   /// No description provided for @apptWentYes.
   ///
   /// In ar, this message translates to:
-  /// **'أيوه رحت'**
+  /// **'أيوه، تم'**
   String get apptWentYes;
 
   /// No description provided for @apptWentTitle.
@@ -36475,6 +36475,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'إيه اللي فاضل؟'**
   String get homePlanAskText;
+
+  /// Shown above the camera or gallery buttons when free photos left is zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت صورك المجانية دلوقتي. شاهد إعلان وخد صورة.'**
+  String get scanEmptyPhotosLine;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

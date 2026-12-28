@@ -22,6 +22,7 @@ import 'package:zad/features/brain/data/brain_week_remote.dart';
 import 'package:zad/features/brain/domain/brain_lab.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/market/domain/market.dart';
@@ -453,6 +454,7 @@ class _ChoreCardState extends ConsumerState<_ChoreCard> {
   ChorePlan? _plan;
   bool _applying = false;
   bool _applied = false;
+  String? _applyError;
   bool _noFamily = false;
   ProviderSubscription<FamilyLifeView>? _keep;
 
@@ -469,6 +471,7 @@ class _ChoreCardState extends ConsumerState<_ChoreCard> {
     setState(() {
       _phase = _Phase.loading;
       _applied = false;
+      _applyError = null;
       _noFamily = false;
     });
     final plan = await ref
@@ -483,14 +486,21 @@ class _ChoreCardState extends ConsumerState<_ChoreCard> {
   }
 
   Future<void> _apply(ChorePlan plan) async {
-    setState(() => _applying = true);
+    final beforeSerial = ref.read(familyLifeControllerProvider).noticeSerial;
+    setState(() {
+      _applying = true;
+      _applyError = null;
+    });
     final ok = await ref
         .read(familyLifeControllerProvider.notifier)
         .applyChorePlan(plan);
     if (!mounted) return;
+    final life = ref.read(familyLifeControllerProvider);
+    final notice = life.noticeSerial != beforeSerial ? life.notice : null;
     setState(() {
       _applying = false;
       _applied = ok;
+      _applyError = ok ? null : (notice ?? context.l10n.chorePlanNotApplied);
     });
     // The decisions card above lists what was just applied, with its undo.
     if (ok) ref.invalidate(brainWeekProvider);
@@ -500,6 +510,9 @@ class _ChoreCardState extends ConsumerState<_ChoreCard> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final plan = _plan;
+    final isAdmin = ref.watch(
+      familyControllerProvider.select((v) => v.isAdmin),
+    );
     return ZadWorldCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,15 +538,18 @@ class _ChoreCardState extends ConsumerState<_ChoreCard> {
                 _Line(
                   l.choreNoTimeFor(plan.unassigned.join('، ')), // l10n: data
                 ), // l10n: data
-              const SizedBox(height: ZadSpacing.md),
-              if (_applied)
-                _Note(l.brainLabChoreApplied)
-              else
+              if (_applied) ...<Widget>[
+                const SizedBox(height: ZadSpacing.md),
+                _Note(l.brainLabChoreApplied),
+              ] else if (isAdmin) ...<Widget>[
+                const SizedBox(height: ZadSpacing.md),
                 _RunButton(
                   label: l.brainLabChoreApply,
                   busy: _applying,
                   onPressed: () => unawaited(_apply(plan)),
                 ),
+                if (_applyError case final error?) _Note(error),
+              ],
             ],
           ],
         ],

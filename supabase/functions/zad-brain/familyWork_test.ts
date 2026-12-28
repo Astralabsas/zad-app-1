@@ -147,3 +147,68 @@ Deno.test("what is asked of her is a verb too, and a thing that sounds like one 
   assertEquals(verbs("تقدري تشتري الدوا وتوصلي ماما؟"), ["شتري", "وصل"]);
   for (const q of ["تمرين يوسف الساعة كام؟", "تليفون ماما فين؟", "التعيين أخباره إيه؟", "تدريبي الساعة كام؟"]) assertEquals(verbs(q), [], q);
 });
+
+Deno.test("short imperatives split, keep root و, and track goes", () => {
+  const parts = partsOf("هاتي العيش وجيبي اللبن ووصلي ماما للدكتور", ["ماما"]);
+  assertEquals(parts.map((p) => p.text), ["هاتي العيش", "جيبي اللبن", "وصلي ماما للدكتور"]);
+  assertEquals(parts.map((p) => p.things), [["العيش"], ["اللبن"], ["للدكتور"]]);
+  assertEquals(parts.map((p) => p.who), [[], [], ["ماما"]]);
+  assertEquals(parts.map((p) => p.verbs), [["جيب"], ["جيب"], ["وصل"]]);
+  assertEquals(parts.map((p) => p.goes), [false, false, true]);
+
+  // Leading root «و» stays on وصلي / وصل / ودي; conjunction «و» is still stripped on وجيبي.
+  assertEquals(partsOf("وصلي ماما للدكتور", ["ماما"])[0].text, "وصلي ماما للدكتور");
+  assertEquals(partsOf("وصّلي ماما للدكتور", ["ماما"])[0].text, "وصّلي ماما للدكتور");
+  assertEquals(partsOf("وصل ماما للدكتور", ["ماما"])[0].text, "وصل ماما للدكتور");
+  assertEquals(partsOf("ودي ماما للدكتور", ["ماما"])[0].text, "ودي ماما للدكتور");
+  assertEquals(partsOf("وديها للدكتور", ["ماما"])[0].text, "وديها للدكتور");
+  assertEquals(partsOf("هات العيش وجيبي اللبن", ["ماما"]).map((p) => p.text), ["هات العيش", "جيبي اللبن"]);
+
+  // Other short imperatives are read as verbs too.
+  const verbs = (q: string) => partsOf(q, ["ماما"]).flatMap((p) => p.verbs);
+  assertEquals(verbs("هات العيش"), ["جيب"]);
+  assertEquals(verbs("جيب اللبن"), ["جيب"]);
+  assertEquals(verbs("وصل ماما للدكتور"), ["وصل"]);
+  assertEquals(verbs("ودي ماما للدكتور"), ["ودي"]);
+  assertEquals(verbs("خدي الدوا"), ["اخد"]);
+  assertEquals(verbs("خذي الدوا"), ["اخذ"]);
+  assertEquals(verbs("اشتري الدوا"), ["شتري"]);
+  assertEquals(verbs("خدي تليفوني"), ["اخد"]);
+
+  // Reporting back closes the parts including the goes-part.
+  const r = row("هالة", "هاتي العيش وجيبي اللبن ووصلي ماما للدكتور");
+  tell("هالة", "جبت العيش واللبن", [r]);
+  assertEquals(sum([r]).left, ["wait: وصلي ماما للدكتور"]);
+  tell("هالة", "وصلت ماما للدكتور", [r]);
+  assertEquals(sum([r]).left, []);
+});
+
+Deno.test("ambiguous everyday sentences are not read as imperative orders", () => {
+  const names = ["ماما", "فرحات", "نورهات"];
+  const mustNot = [
+    "وصلي العصر",
+    "صلي على النبي",
+    "وصلي على النبي",
+    "وصل الطرد",
+    "ماما وصلت",
+    "جيبي فاضي",
+    "في جيبي ٥٠ جنيه",
+    "فرحات جاي بكرة",
+    "نورهات وصلت",
+    "هاتف ماما مقفول",
+    "ودي أنام",
+    "ودي أرتاح شوية",
+    "ودي أشتري لبس",
+    "خدي بيوجعني",
+    "خدي وارم",
+    "في خدي حبوب",
+    "كريم اشترى العيش",
+    "كريم ودى ماما للدكتور",
+    "وصلني الخبر",
+  ];
+  for (const q of mustNot) {
+    assertEquals(partsOf(q, names).flatMap((p) => p.verbs), [], q);
+  }
+  assertEquals(partsOf("وصل الطرد", names)[0].text, "وصل الطرد");
+  assertEquals(partsOf("ماما وصلت", names).map((p) => p.text), ["ماما وصلت"]);
+});

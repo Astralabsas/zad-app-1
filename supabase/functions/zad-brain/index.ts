@@ -231,6 +231,7 @@ import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
+import { asksShopPlan, loadShopPlan, shopPlanText } from "./shopPlan.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
 import { homePlan } from "./homePlan.ts";
 import { familyReport } from "./familyReport.ts";
@@ -285,7 +286,7 @@ import { loadWhileAway, whileAwayBlock } from "./whileAway.ts";
 import { campaignAndTasteRules, type CampaignRow, pickHomeCampaign, recipeTaste } from "./campaigns.ts";
 import { loadHomePoint, loadWeather, weatherForSnapshot, weatherRule } from "./weather.ts";
 import { medicinePrice, medicinePriceReply, pricePayload } from "./medicinePrice.ts";
-import { linksForChat } from "./dealLink.ts";
+import { linksForChat, withoutInventedLinks } from "./dealLink.ts";
 import { knownLinkCheck } from "./knownLinks.ts";
 import { socialPickRows, weekTrendRows } from "./socialPicksStore.ts";
 import { videoAlive } from "./videoLinks.ts";
@@ -303,7 +304,7 @@ import { emergencyCard, emergencyCountry } from "./emergency.ts";
 import { newPollMetadata } from "./familyPolls.ts";
 import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
 // FCM — إشعار فوري للجهاز (الوعي اللحظي حتى والتطبيق مقفول).
-import { proposalPushText, pushToDevice, pushToTelegram } from "./push.ts";
+import { proposalPushText, pushToDevice, pushToTelegram, tellPerson } from "./push.ts";
 import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
 import {
   createGlucoseStreamGate, GLUCOSE_PROMPT_RULE, glucoseUserText, guardGlucose, HEALTH_CLOSED_REPLY, mentionsGlucose,
@@ -313,7 +314,7 @@ import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { shoppingAllergyFlags } from "./decideRestock.ts";
 import { loadOwnShoppingAllergens } from "./shoppingHealthAllergy.ts";
-import { CLIENT_MOMENTS, MAX_OUTING_MS, MIN_OUTING_MS, morningFacts, NEWCOMER_MOMENT, processVoiceMoments, summarizeOuting, tasbihaFacts, UNCOUNTED_MOMENTS } from "./voiceMoments.ts";
+import { CLIENT_MOMENTS, mergeOutingStores, morningFacts, NEWCOMER_MOMENT, processVoiceMoments, readOuting, summarizeOuting, tasbihaFacts, UNCOUNTED_MOMENTS } from "./voiceMoments.ts";
 import { occasionDateLabel, occasionMd, occasionNote, type OccasionKind, parseOccasionAnswer } from "./occasions.ts";
 import { leanTools, promptSizes } from "./promptBudget.ts";
 import { LOAD_TOOLS_NAME, lazyFullSet, lazyTools, requestedTools } from "./lazyTools.ts";
@@ -333,6 +334,7 @@ import {
 import { toolsForChannel } from "./capabilities.ts";
 if (!CHAT_TOOLS.some((t) => t.name === LOG_GLUCOSE_TOOL.name)) CHAT_TOOLS.push(LOG_GLUCOSE_TOOL);
 import { processDueAgentTasks as runDueAgentTasks } from "./agentTasksRunner.ts";
+import { alarmForLastReminder, bareCancel, CANCEL_WHAT } from "./alarmTalk.ts";
 import { NATIVE_ALARM_FLAG_OFF_REFUSAL, nativeAlarmEnabled, setNativeAlarm } from "./nativeAlarm.ts";
 export { CHAT_TOOLS };
 import { kidsPlaces, familyChat, travelField } from "./snapshotFields.ts";
@@ -2936,6 +2938,20 @@ async function handleAgentTurnInLane(
     return line ? `${reply}\n\n${inDialect(line, await customerDialect(sb, userId, said.message))}` : reply;
   };
   const gulf = async () => ["SA", "GULF"].includes(await customerDialect(sb, userId, said.message));
+  const alarm = jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr" ? null
+    : await alarmForLastReminder(sb, userId, said.message, () => accountTimeZone(sb, userId), gulf)
+      .catch((e) => (console.error("alarm follow-up failed:", (e as Error)?.message), null));
+  if (alarm) {
+    try {
+      await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+    } catch (e) {
+      console.error("zad_agent_usage_record (alarm) failed:", (e as Error)?.message ?? "failed");
+    }
+    countSystemAnswer(sb, userId, "alarm");
+    return new Response(JSON.stringify({
+      ok: true, reply: await guardReply(alarm, gulf), executed: [], proposals: [], tool_attempted: false, rejections: [], observations: [], fast_path: "alarm",
+    }), { headers: CORS_HEADERS });
+  }
   const waits = familyOn && await waiterKnown(sb, userId, said.message).catch((e) => (console.error("home matter failed:", (e as Error)?.message), false));
   // «شريت التمر ودفعت ٣٦٠»: حاجة اتطلبت في البيت خلصت (familyReport.ts). لو في الرسالة حاجة تانية، الرد عليها بيكمّل وده بيتقال معاه.
   const report = !familyOn || waits ? null : await familyReport(userId, said.message, familyPort)
@@ -3014,6 +3030,24 @@ async function handleAgentTurnInLane(
       return new Response(JSON.stringify({
         ok: true, reply: await withReport(inDialect(text, await customerDialect(sb, userId, said.message))), executed: visibleReceipts(report?.executed ?? []), proposals: spentCard ? [spentCard] : [], tool_attempted: false,
         rejections: [], observations: [], fast_path: "open_plan",
+      }), { headers: CORS_HEADERS });
+    }
+  }
+  // «أشتري إيه ومنين وإيه الأرخص؟»: the whole list with its prices and shops, without the model (shopPlan.ts).
+  if (!jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr" && asksShopPlan(said.message)) {
+    const shop = await loadShopPlan(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000))
+      .catch((e) => (console.error("shop plan failed:", (e as Error)?.message), null));
+    if (shop) {
+      try {
+        await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+      } catch (e) {
+        console.error("zad_agent_usage_record (shop plan) failed:", (e as Error)?.message ?? "failed");
+      }
+      countSystemAnswer(sb, userId, "shop_plan");
+      const names = [...shop.medicines, ...shop.more, ...shop.near.map((n) => n.name), ...[...shop.low, ...shop.listed].flatMap((i) => [i.name, i.best?.shop ?? ""])];
+      return new Response(JSON.stringify({
+        ok: true, reply: await withReport(inDialect(shopPlanText(shop, declaredSource === "telegram"), await customerDialect(sb, userId, said.message), names)),
+        executed: visibleReceipts(report?.executed ?? []), proposals: spentCard ? [spentCard] : [], tool_attempted: false, rejections: [], observations: [], fast_path: "shop_plan",
       }), { headers: CORS_HEADERS });
     }
   }
@@ -4146,11 +4180,14 @@ async function handleAgentTurnInLane(
   }, writesArabic(message) ? NO_PRICE_REPLY.ar : msgDialect === "TR" ? NO_PRICE_REPLY.tr : NO_PRICE_REPLY.en);
   if (money.reply === NO_PRICE_REPLY.ar) money.reply = inDialect(money.reply, await customerDialect(sb, userId, message));
   if (money.unknown.length) console.warn("[agent_turn] amounts from nowhere:", money.unknown.length);
+  money.reply = withoutInventedLinks(money.reply, [systemPrompt, message, JSON.stringify(body.history ?? []), JSON.stringify(promptSnap ?? ""),
+    ...history.flatMap((t) => t.role === "tool" ? t.results.map((r) => String(r.content)) : []), ...executed.map((e) => e.summary), ...engineOutputs.map((e) => String(e.content))].join("\n"));
   let reply = withoutAskedWallet(money.reply, said.message, proposals.length > 0);
   if (reply !== money.reply) reply = inDialect(reply, await customerDialect(sb, userId, message));
   if (executed.length === 0 && proposals.length === 0 && unbackedReminderClaim(message, reply, priorAssistantText(history))) {
     reply = unbackedReminderReply(message);
   }
+  if (executed.length === 0 && proposals.length === 0 && !anyToolAttempted && bareCancel(said.message, ctx.asked)) reply = CANCEL_WHAT;
   if (!proposals.some((p) => p.tool === "set_monthly_limit") && !executed.some((e) => e.tool === "set_monthly_limit") &&
     unbackedLimitClaim(message, reply, priorAssistantText(history))) {
     reply = LIMIT_NOT_CHANGED_REPLY;
@@ -4699,7 +4736,7 @@ ${Array.isArray(snap?.family_facts) && snap.family_facts.length ? `   - **family
 
 6. الأرقام والمصادر زي SOUL: لو نتيجة الأداة فيها الإجابة قولها ومعاها المصدر — **ممنوع تقول «مش لاقي» والإجابة قدامك**؛ مارجّعتش حاجة فعلاً ⇒ جملة واحدة ومتغيّرش الموضوع.
 ${snap?.spend_by_person ? "   - **spend_by_person** = الصرف على كل شخص في البيت آخر ٣٠ يوم (اللي اتسجل له بس). «صرفنا كام على يوسف؟» منه، وقول إنه اللي اتسجل ليه بالاسم مش كل اللي اتصرف عليه.\n" : ""}${(!lean || offers("open_support_ticket")) ? `6ج. **شكوى أو مشكلة محتاجة إنسان** (عطل في التطبيق، «عايز أكلم حد»، حاجة مقدرتش تحلها معاه) ⇒ open_support_ticket بملخص المشكلة بكلامه، وقوله إن الفريق هيرد عليه. عايز يكلم موظف دلوقتي ⇒ live=true.
-` : ""}${(!lean || offers("rule:channels")) ? `6ب. **قدراتك في كل قناة**: في التطبيق بتكلم العميل كتابة وصوت. في تليجرام بترد كتابة، والتنبيهات المهمة (الدوا، المواعيد، الصبح) بتوصله فويس. متقولش «أنا تكست بس»، ولو طلب ترد عليه فويس في تليجرام قوله إن ده لسه مش متاح في الرد العادي وإن الصوت شغال في التطبيق.
+` : ""}${(!lean || offers("rule:channels")) ? `6ب. **قدراتك في كل قناة**: في التطبيق بتكلم العميل كتابة وصوت. في تليجرام بتسمع الفويس وتقرا الصور والمكان، وترد كتابة، وترد بفويس لما يبعتلك فويس (لحد ٤ في اليوم)، والتنبيهات المهمة بتوصله فويس. متقولش «أنا تكست بس».
 ` : ""}${CONFIRM_REQUIRED_TOOLS.some(offers) ? `7. أدوات الفلوس: طلبه الصريح ⇒ نادِ الأداة فوراً من غير «أسجلها؟». **ممنوع «تم/عدلت/مسحت»** غير لو نتيجة الأداة قالت كده.
    - status=awaiting_user_confirmation: **متقولش إنه اتسجل**؛ قول إنك محتاج موافقته، من غير نص تقني.
 ` : ""}   - **متحكيش نتايج الأدوات للعميل زي ما هي أبداً.** دي رسايل نظام ليك إنت. اللي بيتقال للعميل جملة بشرية بلغته.
@@ -5828,7 +5865,7 @@ async function handleRequest(req: Request): Promise<Response> {
       });
       console.log(`[home_state] refreshed=${result.refreshed} failed=${result.failed}`);
       const told = await runDayChange(sbHome, fresh, {
-        push: (uid, title, text) => pushToDevice(sbHome, uid, title, text),
+        push: tellPerson(sbHome),
         word: async (uid, text, names) => inDialect(text, await customerDialect(sbHome, uid), names),
       });
       if (told) console.log(`[day_change] told=${told}`);
@@ -5925,28 +5962,28 @@ async function handleRequest(req: Request): Promise<Response> {
         const sbMeet = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         // A meeting failure must not stop the daily digest below.
         try {
-          console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, (userId, title, text) => pushToDevice(sbMeet, userId, title, text, { route: "family", moment: "family_meeting" }), new Date(), run))}`);
+          console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, tellPerson(sbMeet, { route: "family", moment: "family_meeting" }), new Date(), run))}`);
         } catch (e) { console.error("[family_meeting] failed:", (e as Error).message); }
       }
       // 4.14: سؤال تصحيح المخزون (خلف ZAD_STOCK_ASK) على نفس الكرون؛ فشله ماينفعش يوقف الموجز.
       if (stockAskEnabled((k) => Deno.env.get(k))) {
         const sbStock = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[stock_ask] ${JSON.stringify(await runStockAsk(sbStock, (userId, title, text) => pushToDevice(sbStock, userId, title, text, { route: "pantry", moment: "stock_ask" }), new Date(), run))}`);
+          console.log(`[stock_ask] ${JSON.stringify(await runStockAsk(sbStock, tellPerson(sbStock, { route: "pantry", moment: "stock_ask" }), new Date(), run))}`);
         } catch (e) { console.error("[stock_ask] failed:", (e as Error).message); }
       }
       // 4.11/4.13: تجهيز الرحلة (خلف ZAD_TRAVEL_KIT) على نفس الكرون؛ فشله ماينفعش يوقف الباقي.
       if (travelKitEnabled((k) => Deno.env.get(k))) {
         const sbTrip = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[travel_kit] ${JSON.stringify(await runTravelKit(sbTrip, (userId, title, text) => pushToDevice(sbTrip, userId, title, text, { route: "pharmacy", moment: "travel_kit" }), new Date(), run))}`);
+          console.log(`[travel_kit] ${JSON.stringify(await runTravelKit(sbTrip, tellPerson(sbTrip, { route: "pharmacy", moment: "travel_kit" }), new Date(), run))}`);
         } catch (e) { console.error("[travel_kit] failed:", (e as Error).message); }
       }
       if (!familyDigestEnabled((k) => Deno.env.get(k))) {
         return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       }
       const sbDigest = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const summary = await runFamilyDigest(sbDigest, (userId, title, text) => pushToDevice(sbDigest, userId, title, text, { route: "family" }), new Date(), run);
+      const summary = await runFamilyDigest(sbDigest, tellPerson(sbDigest, { route: "family" }), new Date(), run);
       console.log(`[family_digest] ${JSON.stringify(summary)}`);
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
@@ -5962,14 +5999,14 @@ async function handleRequest(req: Request): Promise<Response> {
       if (awareEnabled()) {
         const sbAw = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[aware] ${JSON.stringify(await runAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
+          console.log(`[aware] ${JSON.stringify(await runAware(sbAw, tellPerson(sbAw, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
         } catch (e) { console.error("[aware] failed:", (e as Error).message); }
         try {
-          console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
+          console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, tellPerson(sbAw, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
         } catch (e) { console.error("[aware:fam] failed:", (e as Error).message); }
         try {
           const told = await runAskHappened(sbAw, {
-            push: (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }),
+            push: tellPerson(sbAw, { route: "home", moment: "aware_suggest" }),
             word: async (userId, text) => inDialect(text, await customerDialect(sbAw, userId)),
           }, new Date(), run);
           if (told) console.log(`[ask_happened] told=${told}`);
@@ -5979,13 +6016,13 @@ async function handleRequest(req: Request): Promise<Response> {
       if (routineDelegationEnabled()) {
         const sbRt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[routine] ${JSON.stringify(await runRoutineDelegations(sbRt, (userId, title, text) => pushToDevice(sbRt, userId, title, text, { route: "pantry", moment: "routine_delegation" }), new Date(), undefined, run))}`);
+          console.log(`[routine] ${JSON.stringify(await runRoutineDelegations(sbRt, tellPerson(sbRt, { route: "pantry", moment: "routine_delegation" }), new Date(), undefined, run))}`);
         } catch (e) { console.error("[routine] failed:", (e as Error).message); }
       }
       if (weeklyPredictEnabled()) {
         const sbWp = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[weekly_predict] ${JSON.stringify(await runWeeklyPredictor(sbWp, (userId, title, text) => pushToDevice(sbWp, userId, title, text, { route: "home", moment: "weekly_predict" }), new Date(), run))}`);
+          console.log(`[weekly_predict] ${JSON.stringify(await runWeeklyPredictor(sbWp, tellPerson(sbWp, { route: "home", moment: "weekly_predict" }), new Date(), run))}`);
         } catch (e) { console.error("[weekly_predict] failed:", (e as Error).message); }
       }
       if (!wakeSuggestEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
@@ -6000,7 +6037,7 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       if (!attentionCapEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       const sbAtt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const summary = await runAttentionDigest(sbAtt, (userId, title, text) => pushToDevice(sbAtt, userId, title, text, undefined, false, false), Date.now(), { part: body.part, parts: body.parts });
+      const summary = await runAttentionDigest(sbAtt, tellPerson(sbAtt, undefined, false), Date.now(), { part: body.part, parts: body.parts });
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
 
@@ -6092,11 +6129,12 @@ async function handleRequest(req: Request): Promise<Response> {
       // never got their night (60 accounts on 12/12/2026). Now every account gets its own call with
       // user_id, three at a time, like run_daily_brain; each call does one account's work below.
       if (!targetUserId) {
-        const { data: accounts, error: accountsErr } = await allPages<{ id: string }>((from, to) => sbDream.from("zad_users").select("id").order("id").range(from, to));
+        // Every account that ever did something: an empty or a parked one (20261234182000) has nothing to think about.
+        const { data: accounts, error: accountsErr } = await allPages<string | { zad_active_user_ids?: string }>((from, to) => sbDream.rpc("zad_active_user_ids", { p_days: 3650 }).range(from, to));
         if (accountsErr) {
           return new Response(JSON.stringify({ ok: false, error: accountsErr.message }), { status: 500, headers: CORS_HEADERS });
         }
-        const ids = accountsOfPart((accounts ?? []).map((a) => a.id), body.part, body.parts);
+        const ids = accountsOfPart((accounts ?? []).map((a) => typeof a === "string" ? a : a.zad_active_user_ids ?? "").filter(Boolean), body.part, body.parts);
         const pace = callPacer();
         const fanOut = trackedRun(() => sbDream.from("zad_admin_alert_log"), `nightly:${body.part ?? "all"}`, ids.length, () => runDailyForUsers(ids, async (userId) => {
           try {
@@ -6571,11 +6609,13 @@ async function handleRequest(req: Request): Promise<Response> {
         if (error) console.error("[place_event] wifi_gone failed:", error.message);
         return new Response(JSON.stringify({ ok: !error }), { status: error ? 500 : 200, headers: CORS_HEADERS });
       }
-      const leftAt = new Date(String(body.left_at ?? ""));
-      const returnedAt = new Date();
-      const away = returnedAt.getTime() - leftAt.getTime();
-      if (String(body.event) !== "back_home" || Number.isNaN(leftAt.getTime()) || away < MIN_OUTING_MS || away > MAX_OUTING_MS) {
+      const outingTimes = String(body.event) === "back_home" ? readOuting(body, new Date()) : null;
+      if (!outingTimes) {
         return new Response(JSON.stringify({ ok: false, error: "invalid outing" }), { status: 400, headers: CORS_HEADERS });
+      }
+      const { leftAt, returnedAt } = outingTimes;
+      if (!outingTimes.counts) {
+        return new Response(JSON.stringify({ ok: true, status: "ignored" }), { headers: CORS_HEADERS });
       }
       const sbPlace = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       const [expRes, arrRes] = await Promise.all([
@@ -6590,17 +6630,18 @@ async function handleRequest(req: Request): Promise<Response> {
         (expRes.data ?? []) as Array<{ amount: number; title: string; merchant_name: string | null; currency: string | null }>,
         (arrRes.data ?? []) as Array<{ task_description: string | null }>,
       );
+      outing.stores = mergeOutingStores(outing.stores, body.stores);
       const { error: visitErr } = await sbPlace.from("zad_place_visits").upsert({
         user_id: placeUserId, left_at: leftAt.toISOString(), returned_at: returnedAt.toISOString(),
         spent_total: outing.spent_total, currency: outing.currency, merchants: outing.merchants, stores: outing.stores,
       }, { onConflict: "user_id,left_at", ignoreDuplicates: true });
       if (visitErr) console.error("[place_event] visit insert failed:", visitErr.message);
-      if (outing.spent_total <= 0) {
-        return new Response(JSON.stringify({ ok: true, status: "no_spend", ...outing }), { headers: CORS_HEADERS });
+      if (outing.spent_total <= 0 || !outingTimes.fresh) {
+        return new Response(JSON.stringify({ ok: true, status: outing.spent_total <= 0 ? "no_spend" : "late", ...outing }), { headers: CORS_HEADERS });
       }
       await sbPlace.from("zad_voice_moments").upsert({
         user_id: placeUserId, moment: "back_home_spent",
-        facts: { ...outing, minutes_away: Math.round(away / 60000) },
+        facts: { ...outing, minutes_away: Math.round((returnedAt.getTime() - leftAt.getTime()) / 60000) },
         dedupe_key: `back_home:${leftAt.toISOString()}`,
       }, { onConflict: "user_id,dedupe_key", ignoreDuplicates: true });
       const summary = await processVoiceMoments(sbPlace, {

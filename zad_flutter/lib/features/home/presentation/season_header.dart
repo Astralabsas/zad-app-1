@@ -64,10 +64,13 @@ class SeasonHeaderLayer extends ConsumerWidget {
 /// wash (the scene has its own colours). Nothing on a day without one.
 class WorldSeasonLayer extends ConsumerWidget {
   /// Creates it.
-  const new({this.dark = false, super.key});
+  const new({this.dark = false, this.pines = true, super.key});
 
   /// A night scene: the particles are drawn white.
   final bool dark;
+
+  /// Whether the scene has room for the trees.
+  final bool pines;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,7 +100,7 @@ class WorldSeasonLayer extends ConsumerWidget {
                 still: still,
                 ink: dark ? null : _lightInk(primary),
               ),
-            if (c.decor == CampaignDecor.pines)
+            if (pines && c.decor == CampaignDecor.pines)
               // Half the scene's height: the world stays the picture.
               FractionallySizedBox(
                 alignment: Alignment.bottomCenter,

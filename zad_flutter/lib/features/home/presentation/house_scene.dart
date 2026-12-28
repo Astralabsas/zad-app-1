@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/features/home/presentation/season_header.dart';
 import 'package:zad/shared/navigation/tour_keys.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
@@ -144,8 +145,12 @@ class HouseScene extends StatefulWidget {
     this.sofa = const <RosterMember>[],
     this.fridge = 0,
     this.goLabel = '',
+    this.winter = false,
     super.key,
   });
+
+  /// Snow lies on the ground and the roof, with warm lights along the eaves.
+  final bool winter;
 
   /// The family online now, on the sofa (at most 4 are drawn).
   final List<RosterMember> sofa;
@@ -359,9 +364,15 @@ class _HouseSceneState extends State<HouseScene> with TickerProviderStateMixin {
                       ),
                     ),
                     art('hills'),
+                    if (widget.winter)
+                      const CustomPaint(painter: _WinterGroundPainter()),
                     CustomPaint(painter: _DuskPainter(widget.sky)),
+                    // Behind the house: it snows outside, never in a room.
+                    const WorldSeasonLayer(dark: true, pines: false),
                     art('house'),
                     CustomPaint(painter: _LightsPainter(widget.sky)),
+                    if (widget.winter)
+                      const CustomPaint(painter: _WinterRoofPainter()),
                   ],
                 ),
               ),
@@ -796,6 +807,78 @@ double _dark(HouseSky sky) => switch (sky) {
   HouseSky.night => 1,
 };
 
+/// The outline of `hills.svg`, down to the bottom edge.
+Path _hillsPath() => Path()
+  ..moveTo(0, 392)
+  ..quadraticBezierTo(70, 300, 160, 350)
+  ..quadraticBezierTo(250, 400, 320, 322)
+  ..quadraticBezierTo(390, 244, 400, 306)
+  ..lineTo(400, 652)
+  ..lineTo(0, 652)
+  ..close();
+
+/// The winter weeks: the hills under snow, a little grass still showing.
+class _WinterGroundPainter extends CustomPainter {
+  const new();
+
+  @override
+  bool shouldRepaint(_WinterGroundPainter old) => false;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas
+    ..scale(size.width / kHouseDesign.width)
+    ..drawPath(_hillsPath(), Paint()..color = const Color(0xD9F4F9FF));
+}
+
+/// Snow resting on the roof and the chimney, and a string of warm lights under
+/// the eaves. Neutral: snow and lights only, as in `PinesDecor`.
+class _WinterRoofPainter extends CustomPainter {
+  const new();
+
+  @override
+  bool shouldRepaint(_WinterRoofPainter old) => false;
+
+  static const List<Color> _bulbs = <Color>[
+    Color(0xFFFFC94D),
+    Color(0xFFF0634F),
+    Color(0xFF4FC3A1),
+    Color(0xFF6FB7F2),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / kHouseDesign.width);
+    final snow = Paint()..color = const Color(0xFFF7FBFF);
+    const peak = Offset(200, 110);
+    for (final eave in const <Offset>[Offset(6, 238), Offset(394, 238)]) {
+      canvas.drawLine(
+        peak,
+        eave,
+        Paint()
+          ..color = snow.color
+          ..strokeWidth = 11
+          ..strokeCap = StrokeCap.round,
+      );
+      // Uneven drifts, so it lies like snow and not like a painted line.
+      for (var i = 1; i < 10; i++) {
+        final at = Offset.lerp(peak, eave, i / 10)!;
+        canvas.drawCircle(at + const Offset(0, 4), i.isEven ? 7 : 4.5, snow);
+      }
+    }
+    canvas.drawRRect(
+      RRect.fromLTRBR(285, 111, 329, 122, const Radius.circular(6)),
+      snow,
+    );
+    for (var i = 0; i < 16; i++) {
+      final at = Offset(26 + i * 23.2, i.isEven ? 243 : 246);
+      final color = _bulbs[i % _bulbs.length];
+      canvas
+        ..drawCircle(at, 6, Paint()..color = color.withValues(alpha: .3))
+        ..drawCircle(at, 3, Paint()..color = color);
+    }
+  }
+}
+
 /// Darkens the hills behind the house.
 class _DuskPainter extends CustomPainter {
   new(this.sky);
@@ -811,14 +894,7 @@ class _DuskPainter extends CustomPainter {
     canvas
       ..scale(size.width / kHouseDesign.width)
       ..drawPath(
-        Path()
-          ..moveTo(0, 392)
-          ..quadraticBezierTo(70, 300, 160, 350)
-          ..quadraticBezierTo(250, 400, 320, 322)
-          ..quadraticBezierTo(390, 244, 400, 306)
-          ..lineTo(400, 652)
-          ..lineTo(0, 652)
-          ..close(),
+        _hillsPath(),
         Paint()
           ..color = const Color(0xFF0A1840).withValues(alpha: .55 * _dark(sky)),
       );

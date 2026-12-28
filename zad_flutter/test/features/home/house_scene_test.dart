@@ -6,9 +6,11 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/application/home_campaign.dart';
 import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/features/home/presentation/interactive_house_map.dart';
 import 'package:zad/features/home/presentation/today_page.dart';
+import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/companion/presentation/companion_pet.dart';
@@ -52,6 +54,7 @@ void main() {
     VoidCallback? onAsk,
     PantryView? pantry,
     PetCare? pet,
+    ActiveCampaign? campaign,
     List<TodayCard> today = const <TodayCard>[],
     Locale locale = const Locale('ar'),
     TextDirection direction = TextDirection.rtl,
@@ -59,6 +62,7 @@ void main() {
     final container = harness.container(
       'user-1',
       extra: <Override>[
+        homeCampaignProvider.overrideWithValue(campaign),
         todayViewProvider.overrideWith((ref) async => today),
         // No pet unless a test brings one.
         petCareProvider.overrideWith(() => _Pet(pet)),
@@ -192,6 +196,49 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('winter reaches the house, and a plain day leaves it', (
+    tester,
+  ) async {
+    HouseScene house() => tester.widget<HouseScene>(find.byType(HouseScene));
+    final snow = find.byKey(const ValueKey<String>('world-season-new_year'));
+    await pump(tester);
+    expect(house().winter, isFalse);
+    expect(snow, findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(
+      tester,
+      campaign: ActiveCampaign(
+        campaign: Campaign.fromJson(<String, dynamic>{
+          'id': 'n',
+          'event_key': 'new_year',
+          'from_md': '12-28',
+          'to_md': '01-05',
+          'theme_primary': '#0F3D3E',
+          'theme_secondary': '#1E3A8A',
+          'badge': '❄️',
+          'particles': 'snow',
+          'decor': 'pines',
+          'banner_title': 'a',
+          'banner_body': 'b',
+          'cta_text': 'c',
+          'cta_prompt': 'p',
+          'priority': 1,
+        })!,
+        start: DateTime.utc(2026, 12, 28),
+        end: DateTime.utc(2027, 1, 5),
+        intensity: CampaignIntensity.peak,
+      ),
+    );
+    expect(house().winter, isTrue);
+    expect(snow, findsOne);
+    // The rooms still open under the snow.
+    expect(
+      find.byKey(const ValueKey<String>('house-room-kitchen')).hitTestable(),
+      findsOne,
+    );
+  });
 
   testWidgets('each room says its name and status', (tester) async {
     final semantics = tester.ensureSemantics();

@@ -37,7 +37,6 @@ import 'package:zad/features/appointments/presentation/set_alarm_button.dart';
 import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/pending_add_form.dart';
-import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/sync/dead_letters_banner.dart';
@@ -284,8 +283,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
   }
 
   void _openVoice() {
-    Navigator.of(context).popUntil((r) => r.isFirst);
-    ref.read(shellNavigationProvider.notifier).open(ShellTab.chat);
+    unawaited(ZadScreens.showVoiceSheet(context));
   }
 
   /// «بعد ساعتين»: how far [at] is from [nowLocal], in the biggest unit that

@@ -10,10 +10,10 @@ function sbWith(responses: Record<string, unknown>) {
 Deno.test("المجاني: الصور والفويس من رصيد الساعتين بتاع التطبيق (قرار المالك ١٠/١١)", async () => {
   const sb = sbWith({
     zad_entitlement_status: { telegram_media: false, tier: "free" },
-    zad_entitlement_consume: { allowed: true, reason: "quota", images_left: 1 },
+    zad_entitlement_consume: { allowed: true, reason: "quota", images_left: 1, free_photo: true },
   });
-  assertEquals(await mediaGate(sb, "u1", "voice"), { allowed: true });
-  assertEquals(await mediaGate(sb, "u1", "scan"), { allowed: true });
+  assertEquals((await mediaGate(sb, "u1", "voice")).allowed, true);
+  assertEquals(await mediaGate(sb, "u1", "scan"), { allowed: true, charged: true, freePhoto: true });
 });
 
 Deno.test("المجاني بعد الصورتين أو الـ٣ أسئلة صوتية بياخد رسالة «كل ساعتين» مش ترقية", async () => {
@@ -23,6 +23,13 @@ Deno.test("المجاني بعد الصورتين أو الـ٣ أسئلة صو�
   }), "u1", "scan");
   assertEquals(images.allowed, false);
   assertEquals(images.reply!.includes("٢ كل ساعتين"), true);
+
+  const today = await mediaGate(sbWith({
+    zad_entitlement_status: { telegram_media: false, tier: "free" },
+    zad_entitlement_consume: { allowed: false, reason: "image_day_cap" },
+  }), "u1", "scan");
+  assertEquals(today.allowed, false);
+  assertEquals(today.reply!.includes("٣ في اليوم") && today.reply!.includes("إعلان"), true);
 
   const voice = await mediaGate(sbWith({
     zad_entitlement_status: { telegram_media: false, tier: "free" },
@@ -46,8 +53,8 @@ Deno.test("المشترك اللي عنده رصيد بيعدي", async () => {
     zad_entitlement_status: { telegram_media: true, tier: "plus" },
     zad_entitlement_consume: { allowed: true, reason: "quota", left: 99 },
   });
-  assertEquals(await mediaGate(sb, "u1", "voice"), { allowed: true });
-  assertEquals(await mediaGate(sb, "u1", "scan"), { allowed: true });
+  assertEquals((await mediaGate(sb, "u1", "voice")).allowed, true);
+  assertEquals(await mediaGate(sb, "u1", "scan"), { allowed: true, charged: true, freePhoto: false });
 });
 
 Deno.test("المشترك اللي رصيده خلص بياخد رسالة رصيد مش رسالة ترقية", async () => {

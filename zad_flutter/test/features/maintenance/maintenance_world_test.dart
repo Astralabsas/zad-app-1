@@ -9,9 +9,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/maintenance/presentation/cars_card.dart';
 import 'package:zad/features/maintenance/presentation/maintenance_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 
 import '../../support/ad_slot.dart';
 import '../../support/fonts.dart';
@@ -147,6 +149,95 @@ void main() {
     await _open(tester, _app(const <Map<String, dynamic>>[], ads: true));
     expect(find.byType(ZadInlineAd), findsNothing);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('car category opens add-a-car flow; appliance dates use picker', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(860, 2400)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    (String, Map<String, dynamic>)? carWrite;
+    Map<String, dynamic>? savedAppliance;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [shownCurrencyProvider.overrideWithValue('ج.م')],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  savedAppliance = await showMaintenanceAddDialog(
+                    context,
+                    today: _today,
+                    onAddCar: ({initialName}) => showAddCarDialog(
+                      context,
+                      (kind, payload) => carWrite = (kind, payload),
+                      initialName: initialName,
+                    ),
+                  );
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Choosing «سيارة» hands off to the add-a-car dialog instead of saving an
+    // appliance row.
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final carChip = find.widgetWithText(
+      FilterChip,
+      zadL10nArabic.maintCat('car'),
+    );
+    await tester.ensureVisible(carChip);
+    await tester.tap(carChip);
+    await tester.pumpAndSettle();
+    expect(find.text(zadL10nArabic.carAdd), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'تويوتا');
+    await tester.tap(find.text(zadL10nArabic.carSave));
+    await tester.pumpAndSettle();
+    expect(savedAppliance, isNull);
+    expect(carWrite?.$1, 'maintenance.added');
+    expect(carWrite?.$2['is_car'], isTrue);
+    expect(carWrite?.$2['name'], 'تويوتا');
+
+    // Appliance purchase & warranty dates use DatePickerDialog -> YYYY-MM-DD.
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'سخان');
+    await tester.tap(find.text(zadL10nArabic.maintBought));
+    await tester.pumpAndSettle();
+    var pickerCtx = tester.element(find.byType(DatePickerDialog));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text(MaterialLocalizations.of(pickerCtx).okButtonLabel),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(zadL10nArabic.maintWarrantyDate));
+    await tester.pumpAndSettle();
+    pickerCtx = tester.element(find.byType(DatePickerDialog));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text(MaterialLocalizations.of(pickerCtx).okButtonLabel),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(zadL10nArabic.commonSave));
+    await tester.pumpAndSettle();
+    expect(savedAppliance?['purchase_date'], '2026-11-20');
+    expect(savedAppliance?['warranty_expiry_date'], '2027-11-20');
   });
 
   testWidgets('screenshot: the maintenance world', (tester) async {

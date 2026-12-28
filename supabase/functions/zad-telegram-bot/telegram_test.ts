@@ -1020,3 +1020,8 @@ Deno.test("pendingSpendInput: the confirmed expense is the one the brain underst
   assertEquals([receipt.wallet, receipt.merchant_name, receipt.lines, receipt.for_person], ["cash", "كارفور", undefined, undefined]);
   assertEquals(pendingSpendInput({ ...row, input: null }).wallet, "card");
 });
+
+Deno.test("a shared location is kept to about 110 metres", async () => {
+  const { coarsePoint } = await import("./telegram.ts");
+  assertEquals(coarsePoint({ latitude: 30.123456, longitude: 31.987654 }), { last_lat: 30.123, last_lon: 31.988 });
+});
