@@ -1,0 +1,5 @@
+w_kashta
+w_karak
+w_rain
+w_fog
+w_blanket
