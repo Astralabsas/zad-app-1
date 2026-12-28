@@ -147,9 +147,9 @@ export const S4 = {
       <Titles rows={[['زادو في كل مكان...', -1, 88, P.lime], ['بس إيش هو زاد؟', at('إيش') - 0.1, 104, P.red, P.white]]} y={285} gap={165} />
     </Bg>
   ),
-  zad: ({at}) => <Phone img="obl_budget" title="كم المتاح للصرف؟" top={0} row={304} ry={62} ring={at('المتاح') - 0.2} />,
+  zad: ({at}) => <Phone img="obl_budget" title={useS() < at('ويقول') ? 'تطبيق واحد لبيتك' : 'كم المتاح للصرف؟'} top={0} row={304} ry={62} ring={at('المتاح') - 0.2} />,
   food: ({at}) => <Phone img="recipes" title="طبخة من اللي عندك" top={-185} row={376} ry={62} ring={at('طبخة') - 0.1} />,
-  price: ({at}) => <Phone img="prices" title="أسعار من ناس مدينتك" top={-640} row={530} ry={74} ring={at('أسعار') - 0.1} />,
+  price: ({at}) => <Phone img="prices" title="أسعار من مدينتك" top={-640} row={530} ry={74} ring={at('أسعار') - 0.1} />,
   cta: ({at}) => (
     <Bg c={P.mint}>
       <Rays a="#8fcfab" b="#c6ead2" y={980} />
