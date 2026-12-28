@@ -24,7 +24,8 @@ jobs:
       - run: |
           mkdir -p /tmp/o
           if [ "${{ matrix.i }}" = sound ]; then npx remotion render /tmp/b ep5 /tmp/o/sound.wav --codec=wav --log=error; exit; fi
-          N=$(npx remotion compositions /tmp/b --log=error | grep -oE 'ep5 .*' | grep -oE '[0-9]+ +\(' | grep -oE '[0-9]+' | head -1); echo "frames $N"
+          npx remotion compositions /tmp/b | tee /tmp/c  # --log=error hides the table
+          N=$(grep -oE "[0-9]+ +\([0-9.]+ sec" /tmp/c | grep -oE "^[0-9]+" | head -1); echo "frames $N"; [ "${N:-0}" -gt 1000 ]
           A=$(( N * ${{ matrix.i }} / P )); B=$(( N * (${{ matrix.i }} + 1) / P - 1 ))
           npx remotion render /tmp/b ep5 /tmp/o/part-${{ matrix.i }}.mp4 --frames=$A-$B --muted --concurrency=4 --crf=16 --log=error
       - uses: actions/upload-artifact@v4
