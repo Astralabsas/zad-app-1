@@ -1,0 +1,53 @@
+name: promo-social-shot
+# One moving shot of a social episode, drawn by many machines at once.
+on:
+  push:
+    branches: [web/zado-worlds]
+    paths: ["promo-shorts/social/shot.json"]
+permissions:
+  contents: read
+concurrency:
+  group: promo-social-shot
+  cancel-in-progress: true
+env:
+  BLENDER: blender-4.2.9-linux-x64
+  BLENDER_SHA: dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { parts: "${{ steps.p.outputs.parts }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: promo-shorts/social }
+      - id: p
+        run: python3 -c "import json;r=json.load(open('promo-shorts/social/shot.json'));f=r['frames'];n=min(r['jobs'],len(f));print('parts='+json.dumps([','.join(map(str,f[i::n])) for i in range(n)]))" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: "${{ fromJSON(needs.plan.outputs.parts) }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "promo-shorts/zado-3d/film\npromo-shorts/social" }
+      - uses: actions/cache@v4
+        id: bl
+        with: { path: "~/${{ env.BLENDER }}", key: "${{ env.BLENDER }}" }
+      - if: steps.bl.outputs.cache-hit != 'true'
+        run: |
+          F=$BLENDER.tar.xz   # official mirrors, checked by hash: download.blender.org answers GitHub runners with 403
+          for M in https://mirrors.dotsrc.org/blender https://ftp.halifax.rwth-aachen.de/blender https://mirrors.ocf.berkeley.edu/blender https://mirror.clarkson.edu/blender; do
+            curl -fsSL --connect-timeout 15 --max-time 400 -o "$F" "$M/release/Blender4.2/$F" && echo "$BLENDER_SHA  $F" | sha256sum -c && break; rm -f "$F"
+          done
+          tar -xJf "$F" -C ~
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libegl1 >/dev/null
+      - uses: actions/cache@v4
+        with: { path: ~/ph, key: "ph-${{ hashFiles('promo-shorts/zado-3d/film/fetch.py') }}" }
+      - run: python3 promo-shorts/zado-3d/film/fetch.py ~/ph
+      - run: |
+          D=promo-shorts/zado-3d/film; read P N V W < <(python3 -c "import json;r=json.load(open('promo-shorts/social/shot.json'));print(r['pct'],r['samples'],r['shot'],r['voice'])")
+          ~/$BLENDER/blender -b --python-exit-code 1 -P $D/shot.py -- "$RUNNER_TEMP/o" ~/ph "$V" "$P" "$N" "promo-shorts/social/$W" "${{ matrix.part }}" > log.txt 2>&1 || { grep -v "^Fra:" log.txt | tail -40; exit 1; }
+          grep -E "FILM_DONE| Time:|Error|Warn" log.txt | cut -c1-300 | tail -30
+      - uses: actions/upload-artifact@v4
+        with: { name: "s-${{ strategy.job-index }}", path: "${{ runner.temp }}/o/*", retention-days: 14 }
