@@ -1,0 +1,23 @@
+name: Promo ep5 screens
+# The app's real debts screen as pictures for the episode. Builds no APK.
+on:
+  push:
+    branches: [promo/ep5]
+    paths: ['zad_flutter/test/visual/ep05_debts_png_test.dart']
+permissions:
+  contents: read
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: zad_flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '3.47.9', cache: true }
+      - run: flutter pub get
+      - run: flutter test test/visual/ep05_debts_png_test.dart --run-skipped --update-goldens
+      - uses: actions/upload-artifact@v4
+        with: { name: screens, path: zad_flutter/test/visual/out/debts_*.png }
