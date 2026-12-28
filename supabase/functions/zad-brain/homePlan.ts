@@ -17,7 +17,8 @@ export async function homePlan(sb: SupabaseClient, userId: string): Promise<{ ok
     // loadPlan says null for a child and for a failed read alike, so the child is told apart here.
     const scope = await loadFamilyScope(sb, userId);
     if (scope.degraded) return { ok: false };
-    if (scope.members.find((m) => m.id === userId)?.minor) return { ok: true, plan: null };
+    // Somebody alone already has these on the page.
+    if (scope.members.length < 2 || scope.members.find((m) => m.id === userId)?.minor) return { ok: true, plan: null };
     const port = supabaseFamilyTurnPort(sb, userId, () => Promise.resolve(""));
     const me = familyMeshEnabled() ? await port.who.sender(userId) : null;
     const [tz, asks] = await Promise.all([
@@ -28,14 +29,15 @@ export async function homePlan(sb: SupabaseClient, userId: string): Promise<{ ok
     if (!plan) return { ok: false };
     if (!plan.now.length && !plan.left.length && !plan.set.length) return { ok: true, plan: null };
     const dialect = await accountDialect(sb, userId, "");
-    const say = (lines: string[]) => lines.slice(0, MAX).map((l) => inDialect(l, dialect));
+    const names = scope.members.map((m) => m.alias), word = (l: string) => inDialect(l, dialect, names);
+    const say = (lines: string[]) => lines.slice(0, MAX).map(word);
     const more = [plan.now, plan.left, plan.set, plan.done].reduce((n, l) => n + Math.max(0, l.length - MAX), 0);
     const money = moneyLine(plan, false);
     return {
       ok: true,
       plan: {
         attention: say(plan.now), left: say(plan.left), set: say(plan.set), done: say(plan.done), done_count: plan.done.length,
-        money: money && inDialect(money, dialect), ...(more ? { more } : {}),
+        money: money && word(money), ...(more ? { more } : {}),
       },
     };
   } catch (e) {

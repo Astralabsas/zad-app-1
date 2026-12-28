@@ -26,7 +26,7 @@ function db(tables: Record<string, Rows>, broken?: string): SupabaseClient {
   return { from: query, rpc: (name: string) => query(name) } as unknown as SupabaseClient;
 }
 const items = (n: number) => Array.from({ length: n }, (_, i) => ({ title: `مهمة ${i}`, is_completed: false, response_status: null }));
-const family = (role: string) => ({ family_members: [{ user_id: "u", role, alias: "مريم", family_id: "f", is_home: true }] });
+const family = (role: string) => ({ family_members: [{ user_id: "u", role, alias: "مريم", family_id: "f", is_home: true }, { user_id: "v", role: "member", alias: "كريم", family_id: "f", is_home: true }] });
 
 Deno.test("the shape, and a long list is cut with the rest counted", async () => {
   const { ok, plan } = await homePlan(db({ ...family("admin"), family_chores: items(8), zad_cash_balance: [] }), "u");
