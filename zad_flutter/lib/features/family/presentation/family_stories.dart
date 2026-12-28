@@ -75,8 +75,7 @@ class FamilyStories extends ConsumerWidget {
                         now,
                       ),
                 online:
-                    m.userId == _me(ref) ||
-                    _online(m, roster?.byId(m.id), now),
+                    m.userId == _me(ref) || _online(m, roster?.byId(m.id), now),
                 onTap: () => onOpen(m),
               ),
             ),

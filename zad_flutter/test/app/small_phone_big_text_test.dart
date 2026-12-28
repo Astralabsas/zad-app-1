@@ -1,3 +1,6 @@
+// Long made-up names are the point of this file.
+// ignore_for_file: lines_longer_than_80_chars
+
 // Every main screen on a small phone (320x640, 360x800) with text scales
 // 1.0, 1.3 and 2.0, in Arabic and English, filled with realistic long text
 // and multiple rows. Fails on any overflow or on any button smaller than 44x44.
@@ -12,7 +15,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/app/zad_shell.dart';
-import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/generated/zad_views.g.dart';
@@ -72,11 +74,11 @@ import '../support/quiet_household.dart';
 import '../support/shell_harness.dart';
 
 const List<Size> _sizes = <Size>[Size(320, 640), Size(360, 800)];
-const List<double> _scales = <double>[1.0, 1.3, 2.0];
+const List<double> _scales = <double>[1, 1.3, 2];
 const List<Locale> _locales = <Locale>[Locale('ar'), Locale('en')];
-const double _minTapTarget = 44.0;
+const double _minTapTarget = 44;
 
-final DateTime _now = DateTime.utc(2026, 9, 20, 10, 0);
+final DateTime _now = DateTime.utc(2026, 9, 20, 10);
 
 /// Offline / missing-plugin exceptions expected in widget tests without a
 /// server; layout and overflow errors are never ignored.
@@ -275,14 +277,70 @@ Future<void> _seedRichTransactions(ShellHarness h) async {
 List<InventoryItem> _richPantryItems() => <InventoryItem>[
   for (final (i, name, qty, unit, cat, exp)
       in <(int, String, int, String, String, String?)>[
-        (0, 'حليب طازج كامل الدسم خالي من المواد الحافظة', 0, 'لتر', 'ألبان', '2026-09-22'),
-        (1, 'Extra Virgin Cold-Pressed Olive Oil Family Bottle', 1, 'قرشة', 'البقالة', '2026-09-25'),
-        (2, 'أرز بسمتي هندي طويل الحبة كيس عائلي كبير', 4, 'كيلو', 'البقالة', '2027-02-15'),
-        (3, 'Organic Whole-Grain Oats Breakfast Value Pack', 1, 'كيس', 'البقالة', '2026-09-23'),
-        (4, 'جبنة بيضاء طبيعية قليلة الملح للأسرة', 0, 'علبة', 'ألبان', '2026-09-21'),
-        (5, 'طماطم بلدي طازجة وخضروات مشكلة للطبخ اليومي', 3, 'كيلو', 'الخضار', '2026-09-24'),
-        (6, 'مسحوق غسيل أوتوماتيك للملابس البيضاء والملونة', 1, 'صندوق', 'المنظفات', null),
-        (7, 'بيض مزارع طبيعي كرتونة ثلاثين بيضة', 12, 'حبة', 'ألبان', '2026-09-26'),
+        (
+          0,
+          'حليب طازج كامل الدسم خالي من المواد الحافظة',
+          0,
+          'لتر',
+          'ألبان',
+          '2026-09-22',
+        ),
+        (
+          1,
+          'Extra Virgin Cold-Pressed Olive Oil Family Bottle',
+          1,
+          'قرشة',
+          'البقالة',
+          '2026-09-25',
+        ),
+        (
+          2,
+          'أرز بسمتي هندي طويل الحبة كيس عائلي كبير',
+          4,
+          'كيلو',
+          'البقالة',
+          '2027-02-15',
+        ),
+        (
+          3,
+          'Organic Whole-Grain Oats Breakfast Value Pack',
+          1,
+          'كيس',
+          'البقالة',
+          '2026-09-23',
+        ),
+        (
+          4,
+          'جبنة بيضاء طبيعية قليلة الملح للأسرة',
+          0,
+          'علبة',
+          'ألبان',
+          '2026-09-21',
+        ),
+        (
+          5,
+          'طماطم بلدي طازجة وخضروات مشكلة للطبخ اليومي',
+          3,
+          'كيلو',
+          'الخضار',
+          '2026-09-24',
+        ),
+        (
+          6,
+          'مسحوق غسيل أوتوماتيك للملابس البيضاء والملونة',
+          1,
+          'صندوق',
+          'المنظفات',
+          null,
+        ),
+        (
+          7,
+          'بيض مزارع طبيعي كرتونة ثلاثين بيضة',
+          12,
+          'حبة',
+          'ألبان',
+          '2026-09-26',
+        ),
       ])
     InventoryItem.fromJson(<String, dynamic>{
       'id': 'inv-$i',
@@ -320,9 +378,7 @@ List<ShoppingItem> _richShoppingItems() => const <ShoppingItem>[
     id: 'shop-3',
     userId: 'user-1',
     itemName: 'زيت زيتون بكر ممتاز عصرة أولى للطبخ والسلطة',
-    quantity: 1,
     estimatedPrice: 320,
-    priority: ShoppingPriority.medium,
     store: 'هايبر العيلة الكبير',
   ),
   ShoppingItem(
@@ -338,9 +394,7 @@ List<ShoppingItem> _richShoppingItems() => const <ShoppingItem>[
     id: 'shop-5',
     userId: 'user-1',
     itemName: 'مناديل مطبخ عالية الامتصاص عبوة توفير عائلية',
-    quantity: 1,
     estimatedPrice: 95,
-    priority: ShoppingPriority.medium,
     isPurchased: true,
   ),
 ];
@@ -538,7 +592,6 @@ FamilyLifeView _richFamilyLifeView() => FamilyLifeView(
       assignedTo: 'm1',
       title: 'شراء نواقص السوبرماركت الأسبوعية وتوصيلها للبيت قبل العشاء',
       dueDate: '2026-09-20',
-      rewardAmount: 0,
       minutes: 45,
       createdAt: _now.subtract(const Duration(hours: 3)),
     ),
@@ -556,7 +609,6 @@ FamilyLifeView _richFamilyLifeView() => FamilyLifeView(
       assignedTo: 'm2',
       title: 'متابعة جرعات أدوية المساء وتجهيز شنطة المدرسة لبكرة',
       dueDate: '2026-09-21',
-      rewardAmount: 0,
       minutes: 15,
       createdAt: _now.subtract(const Duration(hours: 1)),
     ),
@@ -638,7 +690,8 @@ List<AppNotification> _richNotifications() => <AppNotification>[
   AppNotification(
     id: 'n-3',
     title: 'موعد جرعة الدواء المسائية للأسرة',
-    message: 'تذكير لطيف بموعد جرعة كونكور ٥ مجم وجلوكوفاج المسائية بعد العشاء.',
+    message:
+        'تذكير لطيف بموعد جرعة كونكور ٥ مجم وجلوكوفاج المسائية بعد العشاء.',
     createdAt: _now.subtract(const Duration(hours: 5)),
     isRead: true,
     source: 'pharmacy',
@@ -646,7 +699,8 @@ List<AppNotification> _richNotifications() => <AppNotification>[
   AppNotification(
     id: 'n-4',
     title: 'تحديث مهم على ميزانية الشهر الحالي',
-    message: 'صرفك هذا الأسبوع متوازن وأقل بنسبة ١٢٪ مقارنة بمتوسط آخر ثلاثة أشهر.',
+    message:
+        'صرفك هذا الأسبوع متوازن وأقل بنسبة ١٢٪ مقارنة بمتوسط آخر ثلاثة أشهر.',
     createdAt: _now.subtract(const Duration(days: 1)),
     isRead: true,
     source: 'budget',
@@ -659,7 +713,6 @@ List<ZadInsight> _richInsights() => <ZadInsight>[
     title: 'فرصة توفير ملحوظة في فئة البقالة والمشتريات الشهرية',
     body: 'تجميع طلبات البقالة الأسبوعية في رحلة واحدة وفّر حوالي ٣٢٠ ج.م الشهر اللي فات مقارنة بالطلبات اليومية المتفرقة.',
     surface: 'bell',
-    priority: 'normal',
     createdAt: _now.subtract(const Duration(hours: 1)),
   ),
   ZadInsight(
@@ -689,7 +742,7 @@ List<TransactionProposal> _richProposals() => <TransactionProposal>[
   ),
   TransactionProposal(
     id: 'prop-2',
-    amount: 1250.0,
+    amount: 1250,
     title: 'National City Bank Transfer Reference #98421',
     status: ProposalStatus.needsClassification,
     createdAt: _now.subtract(const Duration(hours: 4)),
@@ -769,7 +822,6 @@ SubscriptionsView _richSubscriptionsView() => SubscriptionsView(
       amount: 245,
       dueDay: 24,
       billingCycle: 'MONTHLY',
-      type: SubscriptionType.subscription,
       provider: 'Family Cloud Plus',
     ),
     Subscription(
@@ -834,9 +886,7 @@ List<Override> _richOverrides() => <Override>[
   notificationsControllerProvider.overrideWith(
     () => _FakeNotifications(_richNotifications()),
   ),
-  insightsControllerProvider.overrideWith(
-    () => _FakeInsights(_richInsights()),
-  ),
+  insightsControllerProvider.overrideWith(() => _FakeInsights(_richInsights())),
   proposalsControllerProvider.overrideWith(
     () => _FakeProposals(_richProposals()),
   ),
@@ -965,7 +1015,8 @@ List<String> _checkButtonSizes(WidgetTester tester, String tag) {
     if (size.width < _minTapTarget - 0.01 ||
         size.height < _minTapTarget - 0.01) {
       final desc = _describeButton(el);
-      final sig = '$desc ${size.width.toStringAsFixed(1)}x${size.height.toStringAsFixed(1)}';
+      final sig =
+          '$desc ${size.width.toStringAsFixed(1)}x${size.height.toStringAsFixed(1)}';
       if (seen.add(sig)) {
         bad.add('[$tag] SMALL BUTTON (<44x44): $sig');
       }
@@ -1008,7 +1059,7 @@ Future<void> _verifyScreen(
 
         final prevOnError = FlutterError.onError;
         final frameErrors = <String>[];
-        FlutterError.onError = (FlutterErrorDetails details) {
+        FlutterError.onError = (details) {
           final msg = details.exceptionAsString();
           if (!_harnessNoise.any(msg.contains)) {
             final full = details.toString();
@@ -1055,9 +1106,14 @@ Future<void> _verifyScreen(
               if (taken != null && frameErrors.length == beforeCount) {
                 final msg = '$taken';
                 if (!_harnessNoise.any(msg.contains) &&
-                    !frameErrors.any((e) => e.startsWith(msg.substring(0, msg.length.clamp(0, 60))))) {
-                  final summary =
-                      msg.length > 260 ? msg.substring(0, 260) : msg;
+                    !frameErrors.any(
+                      (e) => e.startsWith(
+                        msg.substring(0, msg.length.clamp(0, 60)),
+                      ),
+                    )) {
+                  final summary = msg.length > 260
+                      ? msg.substring(0, 260)
+                      : msg;
                   frameErrors.add(summary);
                 }
               }
@@ -1207,9 +1263,8 @@ void main() {
       tester,
       harness,
       name: 'pantry',
-      buildScreen: () =>
-          const HouseholdScreen(initialSection: HouseholdSection.pantry),
-      expectContent: 'حليب طازج كامل الدسم',
+      buildScreen: () => const HouseholdScreen(),
+      expectContent: 'أرز بسمتي هندي',
     );
   });
 

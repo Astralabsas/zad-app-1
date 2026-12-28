@@ -204,7 +204,7 @@ class ZadBudgetCard extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 16),
-              // Wrap so large text scales stack the figures instead of overflowing.
+              // Wrap: with big text the figures stack instead of overflowing.
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 spacing: 16,

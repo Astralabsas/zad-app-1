@@ -478,7 +478,11 @@ class _PantryViewState extends ConsumerState<PantryView> {
                 padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
                 child: Row(
                   children: <Widget>[
-                    for (var i = 0; i < kPantryCategories.length; i++) ...<Widget>[
+                    for (
+                      var i = 0;
+                      i < kPantryCategories.length;
+                      i++
+                    ) ...<Widget>[
                       if (i > 0) const SizedBox(width: ZadSpacing.sm),
                       Builder(
                         builder: (context) {
@@ -619,7 +623,10 @@ class _ExpiringCard extends StatelessWidget {
                   ),
                   const SizedBox(width: ZadSpacing.md),
                   Flexible(
-                    child: Text(l.pantryExpiringSoon, style: ZadType.titleSmall),
+                    child: Text(
+                      l.pantryExpiringSoon,
+                      style: ZadType.titleSmall,
+                    ),
                   ),
                 ],
               ),

@@ -168,7 +168,9 @@ class MedicineCard extends ConsumerWidget {
                   widthFactor: 1,
                   heightFactor: 1,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: ZadSpacing.sm),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: ZadSpacing.sm,
+                    ),
                     child: Text(
                       l.phBadDoseTime,
                       style: ZadType.labelSmall.copyWith(

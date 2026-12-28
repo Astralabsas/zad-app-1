@@ -440,7 +440,6 @@ class ZadSegmentedTabs extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             child: Align(
-              alignment: Alignment.center,
               widthFactor: 1,
               heightFactor: 1,
               child: Padding(
