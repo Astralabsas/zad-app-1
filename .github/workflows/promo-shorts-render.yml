@@ -28,4 +28,4 @@ jobs:
             -r 30 -c:v libx264 -preset fast -b:v 4500k -maxrate 8000k -bufsize 12000k -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart /tmp/${{ matrix.v }}.mp4
           ffmpeg -nostats -hide_banner -i /tmp/${{ matrix.v }}.mp4 -af ebur128=peak=true:framelog=quiet -f null - 2>&1 | grep -E "Duration|I:|Peak:"
       - uses: actions/upload-artifact@v4
-        with: { name: "film-${{ matrix.v }}", path: /tmp/${{ matrix.v }}.mp4, retention-days: 30 }
+        with: { name: "film-${{ matrix.v }}", path: "/tmp/${{ matrix.v }}.mp4", retention-days: 30 }
