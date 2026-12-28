@@ -61,24 +61,12 @@ export async function loadWeeklyLoad(
   return counts;
 }
 
-/** Stable sort: not held back first, then fewer confirmed errands/chores this week, then who did it last. */
+/** Stable sort: not held back first, then fewer confirmed errands/chores this week. */
 export function sortByFairness<T extends { userId: string }>(
   adults: readonly T[], load: WeeklyLoad, outcomes: Outcomes = NO_OUTCOMES, topic: Topic = "errand",
 ): T[] {
-  const held = (a: T) => Number(outcomes.heldBack(a.userId, topic)), last = outcomes.didLast(topic);
-  return adults.toSorted((a, b) =>
-    held(a) - held(b) || (load.get(a.userId) ?? 0) - (load.get(b.userId) ?? 0) || Number(b.userId === last) - Number(a.userId === last)
-  );
-}
-
-/** Said only when what happened last time decided who goes, and only the good side of it. */
-const SAY = {
-  medicine: (who: string | null) => who === null ? "إنت اللي جبت الدوا آخر مرة" : `${who} اللي جاب الدوا آخر مرة`,
-  errand: (who: string | null) => who === null ? "إنت اللي عملت المشوار ده آخر مرة" : `${who} اللي عمل المشوار ده آخر مرة`,
-};
-
-export function lastTimeReason(picked: { userId: string; alias: string | null }, me: string, topic: Topic): string {
-  return SAY[topic](picked.userId === me ? null : picked.alias ?? "حد تاني");
+  const held = (a: T) => Number(outcomes.heldBack(a.userId, topic));
+  return adults.toSorted((a, b) => held(a) - held(b) || (load.get(a.userId) ?? 0) - (load.get(b.userId) ?? 0));
 }
 
 /** Why [picked] and not [carried]. No number and no zero: an errand between two others stays theirs, and nobody is kept score of. */

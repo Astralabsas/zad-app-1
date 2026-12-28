@@ -4,17 +4,15 @@ import { isMinorMeshMember } from "../_shared/familyAgentMesh.ts";
 import { freeAdult } from "../_shared/freeAdult.ts";
 import type { Home } from "./familyDayNeeds.ts";
 import { isVirtual } from "./familyDayPeople.ts";
-import { verdictOf } from "./familyQuestion.ts";
+import { plain, verdictOf } from "./familyQuestion.ts";
 import { medical, type WorkNote } from "./familyWork.ts";
 
 export type Topic = "medicine" | "errand";
 export interface Outcomes {
   /** Their two newest outcomes on it are both a no. */
   heldBack(userId: string, topic: Topic): boolean;
-  /** Who really did it last. */
-  didLast(topic: Topic): string | null;
 }
-export const NO_OUTCOMES: Outcomes = { heldBack: () => false, didLast: () => null };
+export const NO_OUTCOMES: Outcomes = { heldBack: () => false };
 
 export interface OutcomeRow {
   handoff_kind?: string | null;
@@ -26,6 +24,8 @@ export interface OutcomeRow {
 }
 
 const DAYS_MS = 28 * 86_400_000;
+/** They were asked to do something: «هتتأخر؟» answered «لأ» is no refusal. */
+const ASKED_TO = /(?:^| )(?:تقدر|تقدري|تقدرين|تقدرون|تقدروا|تروم|ترومين)(?= |$)/;
 
 export function outcomesOf(rows: readonly OutcomeRow[]): Outcomes {
   const all: Array<{ user: string; topic: Topic; did: boolean; at: number }> = [];
@@ -39,10 +39,11 @@ export function outcomesOf(rows: readonly OutcomeRow[]): Outcomes {
     const notes = (r.payload?.notes ?? []).filter((n) => n.parts?.length || n.cant?.length);
     for (const n of notes) add(n.by, !!n.parts?.length, n.at);
     if (notes.some((n) => n.by === r.to_user_id)) continue;
-    if (r.done_at) add(r.to_user_id, true, r.done_at);
-    else if (r.status === "declined" || (r.handoff_kind === "agent_ask" && verdictOf(r.payload?.answer ?? "") === "no")) {
-      add(r.to_user_id, false, r.created_at);
-    }
+    if (r.handoff_kind === "agent_ask") {
+      // Its done_at is when they answered, not when anything was done.
+      if (ASKED_TO.test(plain(r.payload?.question ?? "")) && verdictOf(r.payload?.answer ?? "") === "no") add(r.to_user_id, false, r.created_at);
+    } else if (r.done_at) add(r.to_user_id, true, r.done_at);
+    else if (r.status === "declined") add(r.to_user_id, false, r.created_at);
   }
   all.sort((a, b) => b.at - a.at);
   return {
@@ -50,7 +51,6 @@ export function outcomesOf(rows: readonly OutcomeRow[]): Outcomes {
       const two = all.filter((o) => o.user === userId && o.topic === topic).slice(0, 2);
       return two.length === 2 && two.every((o) => !o.did);
     },
-    didLast: (topic) => all.find((o) => o.topic === topic && o.did)?.user ?? null,
   };
 }
 

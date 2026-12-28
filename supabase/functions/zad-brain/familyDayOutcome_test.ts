@@ -16,12 +16,10 @@ Deno.test("two noes hold back, one done after them clears it", () => {
   assert(outcomesOf(two).heldBack(SAMI, "errand"));
   const cleared = outcomesOf([...two, done(SAMI, 22)]);
   assert(!cleared.heldBack(SAMI, "errand"));
-  assertEquals(cleared.didLast("errand"), SAMI);
 });
 
 Deno.test("agreed or unanswered is nothing, and a medicine no does not touch errands", () => {
   const agreed = outcomesOf([errand(SAMI, 20, { status: "accepted" }), errand(SAMI, 21, { status: "done" }), errand(SAMI, 22, { status: "expired" })]);
-  assertEquals(agreed.didLast("errand"), null);
   assert(!agreed.heldBack(SAMI, "errand"));
   const med = { payload: { message: "دوا الضغط" } };
   const o = outcomesOf([errand(SAMI, 20, med), errand(SAMI, 21, med)]);
@@ -31,12 +29,14 @@ Deno.test("agreed or unanswered is nothing, and a medicine no does not touch err
 
 Deno.test("asks: an answer that says no, and notes that did or cannot", () => {
   const ask = (day: number, payload: OutcomeRow["payload"]): OutcomeRow => ({
-    handoff_kind: "agent_ask", to_user_id: SAMI, status: "done", done_at: null, created_at: at(day), payload,
+    handoff_kind: "agent_ask", to_user_id: SAMI, status: "done", done_at: at(day), created_at: at(day), payload,
   });
-  const cant = ask(21, { question: "تجيب العيش؟", notes: [{ by: SAMI, name: "سامي", at: at(21), did: "مقدرش", cant: [0] }] });
-  assert(outcomesOf([ask(20, { question: "تجيب العيش؟", answer: "لا مش هقدر" }), cant]).heldBack(SAMI, "errand"));
-  const did = ask(22, { question: "تجيب العيش؟", notes: [{ by: HUDA, name: "هدى", at: at(22), did: "جبته", parts: [0] }] });
-  assertEquals(outcomesOf([cant, did]).didLast("errand"), HUDA);
+  const cant = ask(21, { question: "تقدر تجيب العيش؟", notes: [{ by: SAMI, name: "سامي", at: at(21), did: "مقدرش", cant: [0] }] });
+  assert(outcomesOf([ask(20, { question: "تقدر تجيب العيش؟", answer: "لا مش هقدر" }), cant]).heldBack(SAMI, "errand"));
+  const did = ask(22, { question: "تقدر تجيب العيش؟", notes: [{ by: HUDA, name: "هدى", at: at(22), did: "جبته", parts: [0] }] });
+  assert(!outcomesOf([ask(20, { question: "تقدر تجيب العيش؟", answer: "لا مش هقدر" }), cant, { ...did, payload: { ...did.payload, notes: [{ by: SAMI, name: "سامي", at: at(22), did: "جبته", parts: [0] }] } }]).heldBack(SAMI, "errand"));
+  // Not asked to do anything.
+  assert(!outcomesOf([ask(20, { question: "هتتأخر النهارده؟", answer: "لا" }), ask(21, { question: "أكلت؟", answer: "لا" })]).heldBack(SAMI, "errand"));
 });
 
 Deno.test("a read error is no outcomes", async () => {
@@ -44,7 +44,6 @@ Deno.test("a read error is no outcomes", async () => {
   const sb = { from: () => { throw new Error("down"); } };
   // deno-lint-ignore no-explicit-any
   const o = await loadOutcomes(sb as any, home, "fam");
-  assertEquals(o.didLast("errand"), null);
   assert(!o.heldBack(SAMI, "errand"));
 });
 
@@ -79,14 +78,6 @@ Deno.test("no on medicine does not touch errands", () => {
   const med = NOES.map((r) => ({ ...r, payload: { message: "دوا" } }));
   assertEquals(plan(med).who?.alias, "سامي");
   assertEquals(plan(med, "medicine").who?.alias, "هدى");
-});
-
-Deno.test("who did it last wins a tie, said on the good side only", () => {
-  assertEquals(plan([done(HUDA, 20)]).fairReason, "هدى اللي عمل المشوار ده آخر مرة");
-  const e = plan([done(HUDA, 20)], "medicine");
-  assertEquals(e.who?.alias, "سامي"); // an errand done says nothing about medicine
-  // The week's load still comes before last time.
-  assertEquals(plan([done(HUDA, 20)], "other", new Map([[HUDA, 2]])).who?.alias, "سامي");
 });
 
 Deno.test("nothing said about a person holds a no or a count, and no outcomes is the plan as before", () => {

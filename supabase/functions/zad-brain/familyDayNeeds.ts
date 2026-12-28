@@ -17,7 +17,7 @@ import { loadPaidRows, type PaidRow, paidBefore } from "./ownPurchasePrice.ts";
 import { samePantryItem } from "./pantryMatch.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { isVirtual } from "./familyDayPeople.ts";
-import { fairnessReason, lastTimeReason, NO_LOAD, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
+import { fairnessReason, NO_LOAD, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
 import { freeFirst, NO_OUTCOMES, type Outcomes, type Topic } from "./familyDayOutcome.ts";
 import { isRepairVisit, openNotes, thingIn } from "./homeMatter.ts";
 import { savedPrices } from "./webPrice.ts";
@@ -288,7 +288,7 @@ export interface Errand {
   startMin: number;
   /** Another adult who could go, for the other option. */
   other: { who: Person; startMin: number } | null;
-  /** Why this one, when the week behind them or last time decided it. */
+  /** Why this one, when the week behind them decided it. */
   fairReason?: string | null;
 }
 
@@ -347,12 +347,8 @@ export function planErrand(i: {
   const nonElders = adults.filter((p) => !p.elder);
   const choose = (week: WeeklyLoad, past = outcomes) => pick(nonElders, week, past) ?? pick(adults, week, past);
   const best = choose(load), anyWeek = choose(NO_LOAD), anyPast = choose(load, NO_OUTCOMES);
-  // Said only when it really changed who goes. Nothing is ever said about whoever it moved away from.
-  const fairReason = best && anyPast && best.who !== anyPast.who
-    ? outcomes.didLast(topic) === best.who.userId ? lastTimeReason(best.who, i.me, topic) : null
-    : best && anyWeek && best.who !== anyWeek.who
-    ? fairnessReason(best.who, anyWeek.who, i.me)
-    : null;
+  // Said only when the week really changed who goes. That last time did is never said: it would be about whoever could not.
+  const fairReason = best && anyWeek && best.who === anyPast?.who && best.who !== anyWeek.who ? fairnessReason(best.who, anyWeek.who, i.me) : null;
   return { needs, who: null, after: null, startMin: 0, ...best, other: trip(nonElders.filter((p) => p !== best?.who), load, outcomes), fairReason };
 }
 
