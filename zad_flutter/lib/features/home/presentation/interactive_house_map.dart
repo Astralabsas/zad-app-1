@@ -8,10 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/application/home_campaign.dart';
 import 'package:zad/features/home/application/home_lead.dart';
 import 'package:zad/features/home/presentation/home_needs.dart';
 import 'package:zad/features/home/presentation/house_scene.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
 import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -88,6 +90,9 @@ class InteractiveHouseMap extends ConsumerWidget {
       onZado: care == null ? null : () => showCompanionCareSheet(context),
       zadoLabel: care == null ? null : context.l10n.settingsCompanionSection,
       header: header,
+      winter:
+          ref.watch(homeCampaignProvider)?.campaign.decor ==
+          CampaignDecor.pines,
     );
   }
 
