@@ -39,16 +39,21 @@ export interface Said {
 }
 
 const WENT = "رح|روح|مر[يه]|عد[يه]|نزل|طلع|خرج|رجع|وصل";
-const PAST = "جب|جيب|يب|شر[يه]|اشتر[يه]|خد|اخد|خذ|اخذ|استلم|سلم|ود[يه]|كلم|اتصل|دق[يه]|دفع|سدد|حول|خلص|انه[يه]|جدد|عمل|سو[يه]|حجز|طلب|صلح|ركب|غير|شحن|طبع|بع|رسل|ارسل|دز[يه]|طرش|جهز|رتب|" +
+const PAST = "جب|جيب|يب|شر[يه]|اشتر[يه]|خد|اخد|خذ|اخذ|استلم|سلم|ود[يه]|كلم|اتصل|دق[يه]|دفع|سدد|حاسب|حول|خلص|انه[يه]|جدد|عمل|سو[يه]|حجز|طلب|صلح|ركب|غير|شحن|طبع|بع|رسل|ارسل|دز[يه]|طرش|جهز|رتب|" +
   `نضف|نظف|غسل|طبخ|سخن|فتح|قفل|شغل|راجع|لغ[يه]|نقل|بدل|حط[يه]|شل|رم[يه]|عب[يه]|مل[يه]|قابل|حضر|صور|قدم|فحص|كشف|لحق|زر|دبر|شيك|${WENT}`;
 const I = "(?:ت|نا)", IT = "(?:ها|هم|ه|لك|لكم|لها|له|لهم|هالك|هولك|هالكم)?";
 /** «جبت», «دفعنا», «شريتها»: the speaker did it («دفعت» may be her, and that is as good). */
 const I_DID = new RegExp(`^[وف]?(?:${PAST})${I}${IT}$`), I_WENT = new RegExp(`^[وف]?(?:${WENT})${I}${IT}$`);
+/** «أنا دافع الفاتورة أمس»: done only with a past day, because «أنا شاري الدوا بكرة» is still to come. */
+const PART_DID = new RegExp(`^[وف]?(?:دافع|مسدد|شاري|مشتري|جايب|يايب)(?:ه|ين)?${IT}$`);
+const SELF_DID = is("انا|احنا|اني"), PAST_DAY = has("امس|امبارح|البارح|البارحه");
+/** «ميعاد الكشف اتغير» is a visit that moved; «اللمبة اتغيرت» is a job done. */
+const MOVED = /(?:^| )\S{0,2}(?:موعد|ميعاد|كشف|مراجعه|متابعه|جلسه|تحليل)\S*(?: \S+){0,4} (?:اتغير|اتغيرت|تغير|تغيرت)(?= |$)/;
 /** «الفني جا ونظف», «تيتة خلصت», «الدوا وصل», «اتصلح». */
 const IT_DID = is("[وف]?(?:خلص|خلصت|خلصوا|وصل|وصلت|وصلوا|جا|جه|جت|اجا|نظف|نضف|صلح|ركب|شيك|كشف|جاب|جابت|جابوا|استلم|استلموا|سلم|دفع|دفعوا|خذ|خد|اخد|اخذ|تم|تمت|ات(?:صلح|دفع|عمل|جاب|سلم|غسل|طبخ|نضف|نظف|ركب|فحص|جدد|حجز|اشتر)\\S{0,2}|انتهي|انتهت|انحل|انحلت)");
-const NEGATED = new RegExp(`^[وف]?ما?(?:${PAST}|نسي|لقي|قدر|عرف)${I}(?:ها|هم|هو|و|ه)?ش$`), NOT = is("[وف]?(?:ما|مش|مو|مب|موب|لسه|بعدني|بعدنا)");
+const NEGATED = new RegExp(`^[وف]?ما?(?:${PAST}|نسي|لقي|قدر|عرف)${I}(?:ها|هم|هو|و|ه)?ش$`), NOT = is("[وف]?(?:ما|مش|مو|مب|موب|لسه|للحين|لحين|بعدني|بعدنا)");
 const FORGOT = has("[وف]?(?:ما ?)?نسي(?:ت|نا)(?:ها|ه|هم)?");
-const IN_THE_WAY = has("[وف]?(?:مالقيت|مالقيتها|مالقيته|مقفل|مقفله|مقفول|قافل|قافله|مسكر|مسكره|مصكر|مصكره|ناقص|ناقصه|خلصان|خلصانه|اتاجل|تاجل|اتاجلت|مفيش|مافي|ماكو|(?:مش|مو|مب|موب) (?:موجود|موجوده|متوفر|متوفره)|" +
+const IN_THE_WAY = has("[وف]?(?:مالقيت|مالقيتها|مالقيته|مقفل|مقفله|مقفول|قافل|قافله|مسكر|مسكره|مصكر|مصكره|ناقص|ناقصه|خلصان|خلصانه|اتاجل|تاجل|اتاجلت|اتنقل|اتنقلت|اتلغي|اتلغت|مفيش|مافي|ماكو|(?:مش|مو|مب|موب) (?:موجود|موجوده|متوفر|متوفره)|" +
   `(?:باقي|فاضل) [انيت](?:${PAST})\\S{0,3})`);
 const COMING = is("[وف]?(?:جاي|جايه|جايين|راجع|راجعه|طالع|طالعه|رايح|رايحه|نازل|نازله|[هحب]?[يتن]?(?:جي|يجي|وصل|رجع|كمل|خلص|عبي|ركب|سلم)\\S{0,3}|[هح]\\S{3,}|ب[اترن]\\S{2,}|بي\\S{2,})");
 const BUT = is("[وف]?(?:بس|لكن|لاكن)"), THEN = is("و(?:الحين|الحينه|دلوقتي|دلوقت|بعدين|بعدها)"), BECAUSE = is("[وف]?(?:عشان|علشان|عشاني|لان\\S*|اصل|اصلي|بسبب)");
@@ -58,7 +63,7 @@ const NOT_A_REPORT = is("[وف]?(?:لو|اذا|لما|ياريت|يمكن|ممك
 const OWN = is("[وف]انا|[وف]?(?:عندي|ورايا|تعبان\\S*|مشغول\\S*|مضطر\\S*|مشوار\\S*)");
 const LEAD_IN = is("قال|قالي|قالوا|قالت|طلع|طلعت|تمام|خلاص|ابشر|ابشري|انا|احنا|ماشي|حاضر|اوكي|اوك|طيب|طب|الحمد|الحمدلله|لله|انشالله|ان|شا|الله|يمه|يبه|يما|ايوه|اه|زين|والله|توني|لحظه|علي|فكره");
 const NUMBER = "(\\d[\\d,]*(?:\\.\\d+)?)", CURRENCY = "(?:جنيه|ج|ريال|درهم|دينار|د ?ك)";
-const PAID = new RegExp(`(?:${NUMBER} ?${CURRENCY}(?= |$)|(?:^| )[وف]?(?:دفعت|دفعنا|دفع|سددت|كلفت|كلفني|كلفتني) (?:له |لهم )?${NUMBER}(?= |$))`, "g");
+const PAID = new RegExp(`(?:${NUMBER} ?${CURRENCY}(?= |$)|(?:^| )[وف]?(?:دفعت|دفعنا|دفع|سددت|سددنا|حاسبت|حاسبنا|دافع|مسدد|كلفت|كلفني|كلفتني) (?:له |لهم )?${NUMBER}(?= |$))`, "g");
 /** Not paid: what is in hand, what was, what will be. */
 const NOT_PAID = /(?:^| )(?:من|من ال|معايا|معاي|معانا|معنا|باقي|فاضل|ناقص|محتاج|محتاجه|عايز|عايزه|عاوز|هدفع|هيكلف|هتكلف|بيكلف|سعره|بكام)(?: \S+)? ?$/;
 
@@ -70,7 +75,7 @@ function paidIn(text: string): number {
 }
 
 const didWord = (w: string) => I_DID.test(w) || IT_DID.test(w);
-const isThing = (w: string) => !didWord(w) && !is(`[وفب]?${CURRENCY}`).test(w);
+const isThing = (w: string) => !didWord(w) && !PART_DID.test(w) && !is(`[وفب]?${CURRENCY}`).test(w);
 const trim = (s: string) => s.replace(/[\s،,.؛!]+$/, "");
 /** A message in its pieces, each a thing done, a thing not done, or what comes next. [] = it reports nothing. */
 export function workSaid(said: string): Said[] {
@@ -80,19 +85,26 @@ export function workSaid(said: string): Said[] {
     const last = pieces.at(-1)!, before = last.at(-1), next = t[i + 1]?.word ?? "", w = x.word;
     const opens = BUT.test(w) || THEN.test(w) || BECAUSE.test(w) || (SAID.test(w) && !BUT.test(before?.word ?? "")) ||
       (/^[وف]/.test(w) && w.length > 1 && (didWord(w) || NEGATED.test(w) || COMING.test(w) || NOT.test(w) || IN_THE_WAY.test(w) || FORGOT.test(w))) ||
-      (last.length > 1 && ((NOT.test(w) && didWord(next)) || NEGATED.test(w)));
+      (last.some((y) => didWord(y.word) || PART_DID.test(y.word)) && ((NOT.test(w) && didWord(next)) || NEGATED.test(w)));
     if (before && (/[،,.؛!\n]$/.test(before.raw) || opens) && !(last.length === 1 && BUT.test(before.word))) pieces.push([x]);
     else last.push(x);
   }
   return pieces.flatMap((c, i): Said[] => {
     if (BECAUSE.test(c[0]?.word ?? "")) return []; // why it was not done stays with them
     const quoted = c.some((x, j) => j < 2 && SAID.test(x.word)); // «قال …» is somebody else's words
-    while (c.length > 1 && (BUT.test(c[0].word) || LEAD_IN.test(c[0].word) || c[0].word === "يا")) c.splice(0, c[0].word === "يا" ? 2 : 1);
+    let droppedSelf = false;
+    while (c.length > 1 && (BUT.test(c[0].word) || LEAD_IN.test(c[0].word) || c[0].word === "يا")) {
+      if (SELF_DID.test(c[0].word)) droppedSelf = true;
+      c.splice(0, c[0].word === "يا" ? 2 : 1);
+    }
     if (NOT_A_REPORT.test(c[0]?.word ?? "")) return [];
     const own = c.findIndex((x, j) => j > 0 && OWN.test(x.word));
     if (own > 0) c = c.slice(0, own);
-    const w = c.map((x) => x.word), joined = w.join(" "), at = w.findIndex((x, j) => didWord(x) && !NOT.test(w[j - 1] ?? ""));
-    const blocked = IN_THE_WAY.test(joined), mine = w.slice(0, Math.max(at, 0)).findLastIndex((x) => is("انا|احنا|اني").test(x)) + 1;
+    const w = c.map((x) => x.word), joined = w.join(" ");
+    const negBefore = (j: number) => NOT.test(w[j - 1] ?? "") || (is("بعد|قد|عاد|للحين|لحين|لسه").test(w[j - 1] ?? "") && NOT.test(w[j - 2] ?? ""));
+    const selfBefore = (j: number) => PAST_DAY.test(joined) && (droppedSelf || w.slice(0, j).some((y) => SELF_DID.test(y)));
+    const at = w.findIndex((x, j) => (didWord(x) || (PART_DID.test(x) && selfBefore(j))) && !negBefore(j));
+    const blocked = IN_THE_WAY.test(joined) || MOVED.test(joined), mine = w.slice(0, Math.max(at, 0)).findLastIndex((x) => is("انا|احنا|اني").test(x)) + 1;
     // «رحلتي اتقدمت … ما بروم اروح» is not done, whatever else it holds.
     const no = blocked || CANNOT.test(w.slice(mine).join(" ")) || FORGOT.test(joined) || w.some((x) => NEGATED.test(x)) || (at < 0 && w.some((x, j) => NOT.test(x) && j + 1 < w.length));
     const kind = no ? "not" : at >= 0 ? "did" : w.some((x) => COMING.test(x)) ? "next" : null;
@@ -104,7 +116,7 @@ export function workSaid(said: string): Said[] {
     if (/^[وف]/.test(w[from] ?? "") && (didWord(rest) || NEGATED.test(rest) || COMING.test(rest))) text = text.replace(/^[وف]/, "");
     const paid = kind === "did" ? paidIn(rawOf(c)) : 0, words = about(text).filter(isThing);
     if (!words.length && !paid && kind !== "next") return [];
-    const went = kind === "did" && w.every((x) => !didWord(x) || I_WENT.test(x));
+    const went = kind === "did" && !w.some((x) => PART_DID.test(x)) && w.every((x) => !didWord(x) || I_WENT.test(x));
     return [{ kind, i, raw: trim(rawOf(c)), text, words, paid, went, blocked: blocked && !FORGOT.test(joined) }];
   });
 }
@@ -116,7 +128,7 @@ const ALL_DONE = /^(?:(?:تمام|خلاص|الحمد لله|الحمدلله|ا
 export const mayReport = (said: string): boolean => ALL_DONE.test(plain(said)) || workSaid(said).some((s) => s.kind === "did");
 /** «شريت التمر والحلا ودفعت ٣٦٠ ريال» was spent on «التمر والحلا». */
 export function spentOn(said: string): string {
-  const drop = (w: string) => didWord(w) || /^\S?\d/.test(w) || is(`[وب]?${CURRENCY}|ب|كلها|كله|كلهم|اونلاين|كاش|امس|امبارح|النهارده|اليوم|احتياط`).test(w);
+  const drop = (w: string) => didWord(w) || PART_DID.test(w) || /^\S?\d/.test(w) || is(`[وب]?${CURRENCY}|ب|كلها|كله|كلهم|اونلاين|كاش|امس|امبارح|النهارده|اليوم|احتياط`).test(w);
   return workSaid(said).filter((s) => s.kind === "did" && !s.went && s.words.length)
     .map((s) => trim(rawOf(tokens(s.text).filter((x) => x.word && !drop(x.word))))).filter(Boolean).join("، ").slice(0, 60);
 }
@@ -233,8 +245,8 @@ function closes(work: readonly Said[], part: Part, asked: boolean, isHome: (w: s
     if (s.kind !== "did" || clash(part.who, s.words.filter(isHome))) return false;
     if (asked) return true;
     // «جارتنا جابت عيش» is a story: theirs is «جبت», or about somebody at home or the thing itself.
-    const w = plain(s.text).split(" "), at = w.findIndex(didWord);
-    return I_DID.test(w[at] ?? "") || (at > 0 && (isHome(w[at - 1]) || hits([w[at - 1]], part.things) > 0));
+    const w = plain(s.text).split(" "), at = w.findIndex((x) => didWord(x) || PART_DID.test(x));
+    return I_DID.test(w[at] ?? "") || PART_DID.test(w[at] ?? "") || (at > 0 && (isHome(w[at - 1]) || hits([w[at - 1]], part.things) > 0));
   });
   const named = (list: readonly Said[]) => hits(all, list.flatMap((s) => s.words));
   const n = named(did), solid = did.filter((s) => !s.went || part.goes);

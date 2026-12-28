@@ -212,3 +212,59 @@ Deno.test("ambiguous everyday sentences are not read as imperative orders", () =
   assertEquals(partsOf("وصل الطرد", names)[0].text, "وصل الطرد");
   assertEquals(partsOf("ماما وصلت", names).map((p) => p.text), ["ماما وصلت"]);
 });
+
+Deno.test("payment verbs, active participles, Gulf not-yet, and moved visits", () => {
+  // Fix 1: حاسبت / حاسبنا and active participles (أنا دافع / أنا شاري) count money and close the job.
+  const sa = row("سعود", "تقدر تشتري القهوة والهيل وتمر المغسلة تاخذ الثياب؟", "تمام");
+  tell("سعود", "شريت القهوة والهيل وحاسبت 195 ريال بس المغسلة مقفلة وما أخذت الثياب", [sa]);
+  assertEquals(sum([sa]).paid, 195);
+  assertEquals(sum([sa]).left, ["yes: تمر المغسلة تاخذ الثياب"]);
+
+  const eg = row("مازن", "تقدر تجيب التمر واللبن وتمر المخبز؟", "تمام");
+  tell("مازن", "جبت التمر واللبن وحاسبنا 210 جنيه بس المخبز قافل", [eg]);
+  assertEquals(sum([eg]).paid, 210);
+  assertEquals(sum([eg]).left, ["yes: تمر المخبز"]);
+
+  const kw = row("بو جاسم", "تقدر تدفع اشتراك النادي؟");
+  tell("خالي مشعل", "أنا دافع اشتراك النادي بنفسي أمس 55 دينار", [kw]);
+  assertEquals(sum([kw]).left, []);
+  assertEquals(sum([kw]).paid, 55);
+
+  const med = row("سعود", "تقدر تجيب الدوا؟");
+  tell("عمي تركي", "أنا شاري الدوا بنفسي أمس 85 ريال", [med]);
+  assertEquals(sum([med]).left, []);
+  assertEquals(sum([med]).paid, 85);
+
+  // Fix 3: «ما بعد جهزت» / «للحين ما وصل» keep undone items open; moved doctor visit is never closed as done.
+  const sa2 = row("سعود", "تقدر تشتري القهوة والهيل وتمر المغسلة تاخذ الثياب؟", "تمام");
+  tell("سعود", "شريت القهوة والهيل ب 195 ريال بس الثياب ما بعد جهزت", [sa2]);
+  assertEquals(sum([sa2]).paid, 195);
+  assertEquals(sum([sa2]).left, ["yes: تمر المغسلة تاخذ الثياب"]);
+
+  const kw2 = row("جاسم", "تقدر تييب الحليب والخبز وتمر الصيدلية تاخذ الدوا؟", "تمام");
+  tell("جاسم", "يبت الحليب والخبز ودفعت 14 دينار بس الدوا للحين ما وصل", [kw2]);
+  assertEquals(sum([kw2]).paid, 14);
+  assertEquals(sum([kw2]).left, ["yes: تمر الصيدلية تاخذ الدوا"]);
+
+  const visit = row("رنا", "تقدري تودي تيتة نادية كشف العيون الساعة 5؟", "تمام");
+  assertEquals(tell("رنا", "كشف تيتة نادية اتنقل للساعة 7 بالليل وفي فرع المعادي بدل مدينة نصر", [visit]), []);
+  assertEquals(tell("رنا", "موعد تحليل تيتة نادية تغير صار بكرة الصبح بفرع الروضة", [visit]), []);
+  assertEquals(sum([visit]).left, ["yes: تودي تيتة نادية كشف العيون الساعة 5"]);
+
+  // Still to come: the medicine stays open and no money is counted.
+  for (const s of ["أنا شاري الدوا بكرة 85 ريال", "أنا جايب الدوا وأنا راجع", "خلاص أنا شاري الدوا العصر"]) {
+    const later = row("سعود", "تقدر تجيب الدوا؟", "تمام");
+    tell("سعود", s, [later]);
+    assertEquals(sum([later]).left, ["yes: تجيب الدوا"], s);
+    assertEquals(sum([later]).paid, 0, s);
+  }
+  // «اتغير» and «اتحول» of a thing are not a visit that moved.
+  assert(workSaid("اللمبة اتغيرت").every((x) => !x.blocked));
+  assertEquals(workSaid("دفعت الفاتورة واتحولت الفلوس").map((x) => x.kind), ["did"]);
+
+  // Everyday sentences that must NOT trigger reports.
+  const open = [row("سعود", "تقدر تدفع اشتراك النادي؟"), row("رنا", "تقدري تودي تيتة نادية كشف العيون الساعة 5؟")];
+  for (const s of ["دافع عن حقه قدام الكل", "حاسب يا واد لا تقع", "للحين ما قررت أطلع", "كشف الحساب اتغير الشهر ده"]) {
+    assertEquals(tell("سعود", s, open), [], s);
+  }
+});

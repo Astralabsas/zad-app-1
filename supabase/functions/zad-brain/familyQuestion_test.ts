@@ -5,7 +5,7 @@ import type { FamilyPartner } from "../_shared/familyRelay.ts";
 import { type AgentAskPort, type AskRow, execAnswerMemberAgent, freeAskTracker } from "./execAgentAsk.ts";
 import { execFamilyRelay, type RelayPort } from "./execFamilyRelay.ts";
 import { type FamilyTurnPort, askAfterClaim, familyQuestionTurn, newsOffer } from "./familyQuestionTurn.ts";
-import { answerNews, matchAnswer, shareable, verdictOf } from "./familyQuestion.ts";
+import { answerNews, changedAnswer, matchAnswer, mayChangeAnswer, plain, PRIVATE, shareable, verdictOf } from "./familyQuestion.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { wordNotice } from "../_shared/notifyWording.ts";
 import { unbackedRelayClaim } from "./specialists.ts";
@@ -607,4 +607,30 @@ Deno.test("news: «لا» sends nothing, a child gets no offer, and a private wo
   assertEquals(await offered(h, YOUSSEF, "مش هقدر أجيب هالة"), null);
   assertEquals(await offered(h, KARIM, "مش هقدر أجيب هالة وما ابا حد يدري"), null);
   assertEquals(h.chat, []);
+});
+
+Deno.test("private Gulf/Egyptian refusals with ليش/ليه match, change answer, and never leak the reason", () => {
+  const open = {
+    id: "g1", status: "delivered", from_user_id: KARIM, family_id: "fam", created_at: new Date(NOW).toISOString(),
+    payload: { free: true, question: "تقدرين تودين جدتي حصة موعد المستشفى الساعة 4؟", from_alias: "كريم" },
+  };
+  const answered = { ...open, status: "done", payload: { ...open.payload, answer: "أبشر" } };
+  const sa = "ما أقدر أودي جدتي حصة الموعد لأني تعبانة وعندي مراجعة خاصة، لا تعلم أحد ليش";
+  const kw = "ما أروم أودي يدتي لولوة العيادة عشان عندي مشكلة بالدوام، ولا تعلم أحد ليش";
+  const eg = "مش هقدر أودي تيتة نادية الكشف عشان عندي جلسة علاج نفسي، وما تقولش لحد ليه";
+  const fresh = "ما يمديني أوصل خالتي المستشفى لأني مضغوطة بالعمل، ولا تعلمون أحد السبب";
+  for (const s of [sa, kw, eg, fresh]) {
+    assert(PRIVATE.test(plain(s)), s);
+    assert(mayChangeAnswer(s), s);
+    assertEquals(shareable(s, { question: open.payload.question }), { text: "لا", kept: true }, s);
+  }
+  assert(matchAnswer(sa, [open]) !== null);
+  assert(matchAnswer(eg, [{ ...open, payload: { ...open.payload, question: "تقدري تودي تيتة نادية كشف العيون الساعة 5؟" } }]) !== null);
+  assert(changedAnswer(kw, [{ ...answered, payload: { ...answered.payload, question: "تقدرين تودين يدتي لولوة العيادة الساعة 6؟" } }], "") !== null);
+  assert(changedAnswer(fresh, [{ ...answered, payload: { ...answered.payload, question: "تقدرين توصلين خالتي المستشفى الساعة 5؟" } }], "") !== null);
+  // Everyday sentences that must NOT trigger privacy, changed-answer, or answer matching.
+  assert(!PRIVATE.test(plain("ما تعلمت أسوق سيارة للحين")));
+  assertEquals(matchAnswer("ليه المصروف خلص بدري الشهر ده", [open]), null);
+  assertEquals(matchAnswer("ما تعرف ليه الكهربا مش هتقدر تتدفع", [{ ...open, payload: { ...open.payload, question: "تقدر تدفع الكهربا؟" } }]), null);
+  assert(!mayChangeAnswer("الرومانسية حلوة في الأفلام"));
 });
