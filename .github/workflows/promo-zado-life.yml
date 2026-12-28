@@ -1,0 +1,46 @@
+name: promo-zado-life
+# Zado's ordinary day, pictures drawn in code only.
+on:
+  push:
+    branches: [web/zado-worlds]
+    paths: ["promo-shorts/zado-3d/life/run.json"]
+permissions:
+  contents: read
+concurrency: { group: promo-zado-life, cancel-in-progress: true }
+env:
+  BLENDER: blender-4.2.9-linux-x64
+  BLENDER_SHA: dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { jobs: "${{ steps.j.outputs.jobs }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: promo-shorts/zado-3d }
+      - id: j
+        run: echo "jobs=$(jq -c '[.jobs[]|map(tostring)|join(",")]' promo-shorts/zado-3d/life/run.json)" >> "$GITHUB_OUTPUT"
+  render:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { max-parallel: 6, fail-fast: false, matrix: { frames: "${{ fromJSON(needs.list.outputs.jobs) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: promo-shorts/zado-3d }
+      - uses: actions/cache@v4
+        id: bl
+        with: { path: "~/${{ env.BLENDER }}", key: "${{ env.BLENDER }}" }
+      - if: steps.bl.outputs.cache-hit != 'true'
+        run: |
+          F=$BLENDER.tar.xz   # official mirrors, checked by hash: download.blender.org answers GitHub runners with 403
+          for M in https://mirrors.dotsrc.org/blender https://ftp.halifax.rwth-aachen.de/blender https://mirrors.ocf.berkeley.edu/blender https://mirror.clarkson.edu/blender; do
+            curl -fsSL --connect-timeout 15 --max-time 400 -o "$F" "$M/release/Blender4.2/$F" && echo "$BLENDER_SHA  $F" | sha256sum -c && break; rm -f "$F"
+          done
+          tar -xJf "$F" -C ~
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libegl1 >/dev/null
+      - run: |
+          D=promo-shorts/zado-3d/life; read P N < <(jq -r '"\(.pct) \(.samples)"' $D/run.json)
+          ~/$BLENDER/blender -b --python-exit-code 1 -P $D/life.py -- "$RUNNER_TEMP/o" x life $P $N ${{ matrix.frames }} > log.txt 2>&1 || { grep -v "^Fra:" log.txt | tail -40; exit 1; }
+          grep -E "FILM_DONE| Time:|Error|Warn" log.txt | cut -c1-300 | tail -40
+      - uses: actions/upload-artifact@v4
+        with: { name: "life-${{ strategy.job-index }}", path: "${{ runner.temp }}/o/*", retention-days: 14 }

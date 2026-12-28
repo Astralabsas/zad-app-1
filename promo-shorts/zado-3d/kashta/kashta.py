@@ -16,7 +16,7 @@ def noise_bump(m, scale, k, wave=False):
 # ---------- sand ----------
 def dune(x, y):
     f = np.clip((y - 9) / 26, 0, 1); f = f * f * (3 - 2 * f); s = lambda p: (1 - np.abs(np.sin(p))) ** 1.4
-    return f * (6.5 * s(y * .052 + x * .030 + .4) + 3.2 * s(y * .09 - x * .055 + 1.9)) + .05 * np.sin(x * .9 + y * .5) * np.clip((np.hypot(x, y) - 3) / 4, 0, 1)
+    return f * (3.6 * s(y * .052 + x * .030 + .4) + 3.2 * s(y * .09 - x * .055 + 1.9)) + .05 * np.sin(x * .9 + y * .5) * np.clip((np.hypot(x, y) - 3) / 4, 0, 1)
 X, Y_ = np.meshgrid(np.linspace(-60, 60, 300), -13 + 150 * np.linspace(0, 1, 300) ** 2, indexing="ij"); sand = mat("sand", "#D9A566", .95); noise_bump(sand, 2.6, .35, True)
 mesh("sand", np.stack([X, Y_, dune(X, Y_)], -1).reshape(-1, 3), gridF(300, 300, False), sand)
 
@@ -72,13 +72,13 @@ for s in (-1, 1):
 # ---------- night ----------
 w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; nn, l = w.node_tree.nodes, w.node_tree.links; tc, sep, ra = (nn.new("ShaderNode" + k) for k in ("TexCoord", "SeparateXYZ", "ValToRGB")); l.new(tc.outputs["Generated"], sep.inputs[0]); l.new(sep.outputs[2], ra.inputs[0]); l.new(ra.outputs[0], nn["Background"].inputs[0])
 ra.color_ramp.elements[0].color = lin("#E08A6A"); ra.color_ramp.elements[1].color = lin("#0B1742"); ra.color_ramp.elements[1].position = .42; k_ = ra.color_ramp.elements.new(.09); k_.color = lin("#6A5A9A"); k_ = ra.color_ramp.elements.new(.20); k_.color = lin("#25357A"); nn["Background"].inputs[1].default_value = .62
-star = mat("star", "#FFF6DC", emit=5); n = 150; a, b = g.uniform(-.24, .24, n), g.uniform(.09, .34, n); P = np.stack([np.sin(a) * np.cos(b), np.cos(a) * np.cos(b), np.sin(b)], -1) * 240; many("stars", LB, LBF, P, np.tile(np.eye(3), (n, 1, 1)), np.repeat((.07 + .20 * g.random(n) ** 6)[:, None], 3, 1), star)
-ell((-22, 200, 42), (5.2, 5.2, 5.2), mat("moon", "#FFF1CC", emit=2.4))
+star = mat("star", "#FFF6DC", emit=5); n = 90; a, b = g.uniform(-.24, .24, n), g.uniform(.09, .34, n); P = np.stack([np.sin(a) * np.cos(b), np.cos(a) * np.cos(b), np.sin(b)], -1) * 240; many("stars", LB, LBF, P, np.tile(np.eye(3), (n, 1, 1)), np.repeat((.05 + .13 * g.random(n) ** 5)[:, None], 3, 1), star)
+ell((-22, 200, 42), (3.8, 3.8, 3.8), mat("moon", "#FFF1CC", emit=2.4))
 def light(kind, loc, aim, en, c, size):
     d = bpy.data.lights.new(kind, kind); d.energy, d.color = en, lin(c)[:3]; o = bpy.data.objects.new(kind, d); C.objects.link(o); o.location = loc; o.rotation_euler = (Vector(loc) - Vector(aim)).to_track_quat("Z", "Y").to_euler(); setattr(d, {"SUN": "angle", "POINT": "shadow_soft_size"}.get(kind, "size"), size); return o
 light("SUN", (-8, 9, 9), (0, 0, 0), .9, "#9DB4FF", .05); light("AREA", (3.5, -9, 5), (0, 0, 1), 330, "#E6ECFF", 6); light("AREA", (4.2, 3.4, 4.2), tuple(ZP + Vector((0, 0, 1.3))), 110, "#FFD9A0", 2)
 fire = light("POINT", (FX, FY, .75), (0, 0, 0), 1, "#FF9448", .28); tent = light("AREA", (TX - .6, TY + 1.2, 2.3), (TX - .6, TY + 1.3, 0), 1, "#FFB45E", 3.5)
-FLO, FLI = mat("flameo", "#FF4306", emit=1.7), mat("flamei", "#FFA31A", emit=2.6); SPK = mat("spark", "#FFB347", emit=14)
+FLO, FLI = mat("flameo", "#FF7A08", emit=.95), mat("flamei", "#FFC81E", emit=1.5); SPK = mat("spark", "#FFB347", emit=14)
 for m in (FLO, FLI): m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0, 0, 0, 1)
 def flames(t, k):
     for o in [o for o in S.objects if o.name.startswith("FL")]: me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
