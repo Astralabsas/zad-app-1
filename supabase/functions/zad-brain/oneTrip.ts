@@ -13,12 +13,14 @@ const SHOP = /(?:^| )[وفبل]?(?:ال|لل)?(?:صيدليه|سوبر|سوبر�
 /** Bringing somebody is a lift, not an errand. */
 const PERSON = /^(?:ال)?(?:ماما|بابا|تيته|تيتا|جدو|امي|ابويا|ابوي|جدتي|جدي|جوزي|زوجي|مراتي|زوجتي|ابني|بنتي|اخويا|اخوي|اختي|عيال|ولاد|اولاد|بنات|فني|سباك|كهربائي|سواق)$/;
 const URGENT = /(?:^| )[وف]?(?:ضروري|حالا|دلوقتي|الحين|بسرعه|مستعجل)(?= |$)/;
+/** «قبل الغدا»: a trip with a time on it is not given a second stop. */
+const BY_THEN = /(?:^| )قبل(?= |$)/;
 const ONLINE = /(?:^| )(?:اونلاين|النت|التطبيق)(?= |$)/;
 
 export interface Trip { name: string; going: string; also: string }
 interface Read extends Item { of: AskRow; things: string[]; verb: string; object: string; who: string[] }
 
-export function oneTrip(rows: readonly AskRow[], names: readonly string[], minor: (id: string) => boolean): Trip | null {
+export function oneTrip(rows: readonly AskRow[], names: readonly string[], minor: (id: string) => boolean, over: (r: AskRow) => boolean = () => false): Trip | null {
   const now = standing(rows, names), before = new Map<string, string>();
   const items: Read[] = now.items.flatMap((i) => {
     const of = rows.find((r) => r.id === i.row), p = partsOf(i.part, names)[0];
@@ -43,6 +45,9 @@ export function oneTrip(rows: readonly AskRow[], names: readonly string[], minor
     for (const going of items) {
       const to = going.of.to_user_id, name = going.of.payload.to_alias;
       if (going.state !== "yes" || !to || !name || minor(to) || !going.object) continue;
+      // They may be back already, or in a hurry.
+      const q = plain(going.of.payload.question ?? "");
+      if (over(going.of) || URGENT.test(q) || BY_THEN.test(q)) continue;
       if (!fetches(going) && !(GO.test(going.verb) && SHOP.test(plain(going.part)))) continue;
       // They said no to it, or it is already with them or with somebody else.
       if (open.state === "no" && open.of.to_user_id === to) continue;

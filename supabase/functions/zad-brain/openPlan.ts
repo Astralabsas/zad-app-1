@@ -114,7 +114,7 @@ export async function loadPlan(
   const matters: AskRow[] = [];
   const quiet = (r: AskRow) => nowMs - Date.parse(r.payload.notes?.at(-1)?.at ?? r.created_at) > QUIET + (LATER_DAY.test(plain(r.payload.question ?? "")) ? DAY : 0);
   for (const r of mine) if (!r.payload.notes?.length && !matters.some((m) => sameMatter(m.payload.question ?? "", r.payload.question ?? ""))) matters.push(r);
-  const trip = oneTrip(mine, names, (id) => !!scope.members.find((m) => m.id === id)?.minor);
+  const trip = oneTrip(mine, names, (id) => !!scope.members.find((m) => m.id === id)?.minor, quiet);
   if (trip) out.trip = tripLine(trip);
   out.done.push(...now.did.map((d) => `${d.name}: ${q(d.text)}`));
   for (const m of matters.slice(0, 4)) {
@@ -208,7 +208,7 @@ export function planText(ask: PlanAsk, plan: OpenPlan, today: string): string | 
     : ask.money ? "الكاش اللي معاك مش متسجل عندي، قولّي معاك كام وأحسبه." : null;
   const text = [
     ...head, ...block("خد بالك:", plan.now), ...(later ? [] : block("خلص:", plan.done)), ...block("مترتب:", plan.set), ...block("لسه فاضل:", plan.left),
-    ...(!plan.left.length && ask.day === null ? ["مفيش حاجة فاضلة متسجلة عندي."] : []), ...(cash ? [cash] : []), ...(plan.trip ? [plan.trip] : []),
+    ...(!plan.left.length && ask.day === null ? ["مفيش حاجة فاضلة متسجلة عندي."] : []), ...(cash ? [cash] : []), ...(plan.trip && !later && !ask.money ? [plan.trip] : []),
   ];
   return text.join("\n");
 }

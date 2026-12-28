@@ -34,8 +34,10 @@ Deno.test("no offer", () => {
     "going is not a shop": [row("بدر", "تقدر تروح المدرسة؟", "أيوه"), bread()],
     "they said no to it": [pharmacy(), row("بدر", "تقدر تجيب العيش؟", "لأ")],
     "somebody is still thinking": [pharmacy(), row("سارة", "تقدر تجيب العيش؟")],
+    "a hurry": [row("بدر", "تقدر تجيب الدوا قبل الساعة ١؟", "أيوه"), bread()],
     "a child": [row("ياسين", "تقدر تروح الصيدلية؟", "أيوه"), bread()],
   };
+  assertEquals(oneTrip([pharmacy(), bread()], NAMES, () => false, () => true), null, "that trip is long over");
   for (const [name, rows] of Object.entries(cases)) assertEquals(trip(...rows), null, name);
 });
 
