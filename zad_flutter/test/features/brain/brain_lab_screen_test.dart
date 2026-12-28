@@ -11,7 +11,10 @@ import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/brain/data/brain_lab_remote.dart';
 import 'package:zad/features/brain/domain/brain_lab.dart';
 import 'package:zad/features/brain/presentation/brain_lab_screen.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
+import 'package:zad/shared/family/data/family_repository.dart';
+import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 
 import '../../support/fonts.dart';
@@ -43,10 +46,39 @@ class _Lab implements BrainLabRemote {
   }
 }
 
+class _Family extends FamilyController {
+  new({required this.isAdmin});
+
+  final bool isAdmin;
+
+  @override
+  FamilyView build() => FamilyView(
+    userId: 'me',
+    status: InFamily(
+      Family(
+        id: 'f1',
+        inviteCode: 'ZAD-1',
+        members: <FamilyMember>[
+          FamilyMember(
+            id: 'm1',
+            userId: 'me',
+            role: isAdmin ? FamilyRole.admin : FamilyRole.member,
+            alias: 'أنا',
+          ),
+        ],
+      ),
+    ),
+  );
+
+  @override
+  Future<void> refresh() async {}
+}
+
 class _Life extends FamilyLifeController {
-  new(this.plan);
+  new(this.plan, {this.applyOk = true});
 
   final ChorePlan? plan;
+  final bool applyOk;
   int applied = 0;
 
   @override
@@ -61,7 +93,7 @@ class _Life extends FamilyLifeController {
   @override
   Future<bool> applyChorePlan(ChorePlan plan) async {
     applied++;
-    return true;
+    return applyOk;
   }
 }
 
@@ -87,18 +119,28 @@ void main() {
 
   setUpAll(loadZadFonts);
 
-  Future<void> pump(WidgetTester tester, _Lab remote, {ChorePlan? plan}) async {
+  Future<void> pump(
+    WidgetTester tester,
+    _Lab remote, {
+    ChorePlan? plan,
+    bool isAdmin = true,
+    bool applyOk = true,
+  }) async {
     lab = remote;
-    life = _Life(plan);
+    life = _Life(plan, applyOk: applyOk);
     tester.view
       ..physicalSize = const Size(1080, 4800)
       ..devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
+        key: UniqueKey(),
         overrides: [
           ...quietOrbOverrides,
           brainLabRemoteProvider.overrideWithValue(lab),
+          familyControllerProvider.overrideWith(
+            () => _Family(isAdmin: isAdmin),
+          ),
           familyLifeControllerProvider.overrideWith(() => life),
         ],
         child: MaterialApp(
@@ -298,5 +340,32 @@ void main() {
       find.text('التوزيع للعيلة. ضيف أفراد الأول من عيلتي.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('chores: non-admin hides apply and failed apply shows failure', (
+    tester,
+  ) async {
+    const plan = ChorePlan(
+      lines: <ChorePlanLine>[
+        ChorePlanLine(
+          choreId: 'c1',
+          memberId: 'm1',
+          title: 'غسيل المواعين',
+          memberName: 'سارة',
+          minutes: 20,
+        ),
+      ],
+    );
+    await pump(tester, _Lab(), plan: plan, isAdmin: false);
+    await tapText(tester, 'اقترح توزيع');
+    expect(find.textContaining('غسيل المواعين: سارة'), findsOneWidget);
+    expect(find.text('طبّق التوزيع'), findsNothing);
+
+    await pump(tester, _Lab(), plan: plan, applyOk: false);
+    await tapText(tester, 'اقترح توزيع');
+    await tapText(tester, 'طبّق التوزيع');
+    expect(life.applied, 1);
+    expect(find.text('التوزيع ماتطبّقش.'), findsOneWidget);
+    expect(find.textContaining('قرارات تقدر ترجع فيها'), findsNothing);
   });
 }
