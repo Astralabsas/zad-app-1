@@ -5,6 +5,7 @@ import type { FamilyOrPlan, FamilyOrTask, TaskAssignment } from "../_shared/fami
 import { clock } from "../_shared/or/familyDayText.ts";
 import { isSurprise } from "./execFamilyRelay.ts";
 import type { WeeklyLoad } from "./familyDayFairness.ts";
+import type { Outcomes } from "./familyDayOutcome.ts";
 import { isExternallyFixed } from "./familyDayImpact.ts";
 import { closedName, type DayNeeds, type Errand, type Home, type Money, planErrand, type Ride, type Times } from "./familyDayNeeds.ts";
 
@@ -39,6 +40,7 @@ export interface RankedInput {
   refused?: ReadonlySet<string>;
   nowMin?: number;
   load?: WeeklyLoad;
+  outcomes?: Outcomes;
   ridesFor?: (tasks: readonly FamilyOrTask[], assignments: readonly TaskAssignment[]) => Ride[];
   best: {
     tasks?: readonly FamilyOrTask[];
@@ -355,6 +357,7 @@ export function buildRankedOptions(i: RankedInput): RankedOption[] {
         refused,
         nowMin,
         load: i.load,
+        outcomes: i.outcomes,
       })
       : null;
 

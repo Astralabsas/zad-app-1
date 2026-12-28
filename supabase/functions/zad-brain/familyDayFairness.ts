@@ -4,6 +4,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { isMinorMeshMember } from "../_shared/familyAgentMesh.ts";
 import type { Home } from "./familyDayNeeds.ts";
+import { NO_OUTCOMES, type Outcomes, type Topic } from "./familyDayOutcome.ts";
 import { isVirtual } from "./familyDayPeople.ts";
 
 export type WeeklyLoad = ReadonlyMap<string, number>;
@@ -60,9 +61,12 @@ export async function loadWeeklyLoad(
   return counts;
 }
 
-/** Stable sort putting adults with fewer confirmed errands/chores this week first. */
-export function sortByFairness<T extends { userId: string }>(adults: readonly T[], load: WeeklyLoad): T[] {
-  return adults.toSorted((a, b) => (load.get(a.userId) ?? 0) - (load.get(b.userId) ?? 0));
+/** Stable sort: not held back first, then fewer confirmed errands/chores this week. */
+export function sortByFairness<T extends { userId: string }>(
+  adults: readonly T[], load: WeeklyLoad, outcomes: Outcomes = NO_OUTCOMES, topic: Topic = "errand",
+): T[] {
+  const held = (a: T) => Number(outcomes.heldBack(a.userId, topic));
+  return adults.toSorted((a, b) => held(a) - held(b) || (load.get(a.userId) ?? 0) - (load.get(b.userId) ?? 0));
 }
 
 /** Why [picked] and not [carried]. No number and no zero: an errand between two others stays theirs, and nobody is kept score of. */

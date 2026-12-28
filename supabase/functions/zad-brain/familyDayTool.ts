@@ -18,7 +18,9 @@ import {
   saidLines,
 } from "./familyDayNeeds.ts";
 import { busyFromAskReply } from "./familyDayContext.ts";
-import { loadWeeklyLoad, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
+import { loadWeeklyLoad, NO_LOAD, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
+import { freeFirst, loadOutcomes, NO_OUTCOMES, type Outcomes, type Topic } from "./familyDayOutcome.ts";
+import { medical } from "./familyWork.ts";
 import { buildRankedOptions, type RankedOption, rankedOptionsLines } from "./familyDayAlternatives.ts";
 import { externalFixedQuestions, isClinicFixed, isExternallyFixed, isParentsMeeting, personImpactLines } from "./familyDayImpact.ts";
 import { type Act, ownSteps, runOwnSteps } from "./familyDayMine.ts";
@@ -187,6 +189,7 @@ type DayBuilt = {
   nowMin: number;
   /** 7-day confirmed errand/chore load per adult. */
   load: WeeklyLoad;
+  outcomes: Outcomes;
   /** Solver alternative plans for Row 7 ranking. */
   solverAlternatives: readonly FamilyOrPlan[];
   /** Caller-kept fallback when another adult took a child's event. */
@@ -227,11 +230,13 @@ function needsAnother(tasks: readonly FamilyOrTask[], me: string, home: Home, ti
  */
 export function freeAdultLines(
   tasks: readonly FamilyOrTask[], me: string, home: Home, times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>,
+  outcomes: Outcomes = NO_OUTCOMES,
 ): string[] {
   const adults = adultsOf(home), busy = busySlots(adults.map((a) => a.userId), tasks, times);
   return needsAnother(tasks, me, home, times).flatMap((b) => {
     if (isSurprise(b.title)) return [];
-    const who = freeAdult({ startMin: b.startMin, endMin: b.endMin }, me, adults, busy);
+    const topic: Topic = medical(b.title) ? "medicine" : "errand";
+    const who = freeFirst({ startMin: b.startMin, endMin: b.endMin }, me, sortByFairness(adults, NO_LOAD, outcomes, topic), busy, outcomes, topic);
     return who?.alias ? [`«${b.title}» ممكن يروحه ${who.alias} (مفيش حاجة متسجّلة وقتها) — اقتراح بس، محتاج موافقتهم.`] : [];
   });
 }
@@ -242,12 +247,13 @@ const ASKING = 5, ASKING_ELDER = 15, SHORT_RIDE = 30;
 /** The adult with the least on them who has nothing recorded at that hour, an elder only when there is no one else. */
 function whoTakes(
   t: FamilyOrTask, me: string, home: Home, tasks: readonly FamilyOrTask[], times: ReadonlyMap<string, readonly ProtectedLifeBlock[]>,
-  refused: ReadonlySet<string>, load: WeeklyLoad = new Map(),
+  refused: ReadonlySet<string>, load: WeeklyLoad = NO_LOAD, outcomes: Outcomes = NO_OUTCOMES,
 ): { userId: string; alias: string; asking: number } | null {
   const elder = new Set(home.members.filter((m) => resolveMemberLifeProfile(m).ageGroup === "elder").map((m) => m.userId));
-  const adults = sortByFairness(adultsOf(home).filter((a) => a.alias && !isVirtual(a.userId) && !refused.has(a.userId)), load);
+  const topic: Topic = medical(t.title) ? "medicine" : "errand";
+  const adults = sortByFairness(adultsOf(home).filter((a) => a.alias && !isVirtual(a.userId) && !refused.has(a.userId)), load, outcomes, topic);
   const busy = busySlots(adults.map((a) => a.userId), tasks, times);
-  const who = freeAdult(t, me, adults.filter((a) => !elder.has(a.userId)), busy) ?? freeAdult(t, me, adults, busy);
+  const who = freeFirst(t, me, adults.filter((a) => !elder.has(a.userId)), busy, outcomes, topic) ?? freeFirst(t, me, adults, busy, outcomes, topic);
   return who?.alias ? { userId: who.userId, alias: who.alias, asking: elder.has(who.userId) ? ASKING_ELDER : ASKING } : null;
 }
 
@@ -496,8 +502,10 @@ async function buildDay(
     if (!holder) unknown.push(said.carWith!);
   }
   if (home) needs.missing.push(...unknown.map((name) => `مين «${name}» في أفراد البيت`));
-  const load: WeeklyLoad = home ? await loadWeeklyLoad(sb, home, family, Date.now()).catch(() => new Map<string, number>()) : new Map();
-  const rest = { family, home, times, needs, money, nowMin, today, timeZone, costs, car, said: fromWords, load, ridesFor };
+  const [load, outcomes]: [WeeklyLoad, Outcomes] = home
+    ? await Promise.all([loadWeeklyLoad(sb, home, family, Date.now()).catch(() => NO_LOAD), loadOutcomes(sb, home, family, Date.now())])
+    : [NO_LOAD, NO_OUTCOMES];
+  const rest = { family, home, times, needs, money, nowMin, today, timeZone, costs, car, said: fromWords, load, outcomes, ridesFor };
   if (problem.tasks.length === 0) {
     if (!needs.needs.length && !needs.missing.length && !needs.matters.length) return familyDayText([], [], 0);
     return { ...rest, problem, rides: [], given: [], assignments: [], collisions: [], solverAlternatives: [], asIsFallback: null };
@@ -564,7 +572,7 @@ async function buildDay(
   for (const t of home ? needsAnother(asIs.tasks, userId, home, times) : []) {
     const kid = home!.members.find((m) => m.userId === t.participantUserIds?.[0]);
     if (!kid || !isMinorMeshMember(kid) || isSurprise(t.title)) continue;
-    const who = whoTakes(t, userId, home!, best.tasks, times, refused, load);
+    const who = whoTakes(t, userId, home!, best.tasks, times, refused, load, outcomes);
     if (!who) continue;
     const shared = tasks.map((x) => x.id === t.id ? { ...x, ownerUserId: who.userId } : x), next = await share(shared);
     if (typeof next === "string") continue;
@@ -634,7 +642,7 @@ export async function execFamilyDay(
     over.length ? `\n${over.map((c) => `«${c.name}» (${c.cost})`).join("، ")}: ${twoOkNote(line!)}` : "";
 
   const errand = planErrand({
-    needs: built.needs.needs, tasks: problem.tasks, assignments, me: userId, home, times, refused, nowMin: built.nowMin, load: built.load,
+    needs: built.needs.needs, tasks: problem.tasks, assignments, me: userId, home, times, refused, nowMin: built.nowMin, load: built.load, outcomes: built.outcomes,
   });
   const activeRides = (rawRides: readonly Ride[], aList: readonly TaskAssignment[]) =>
     rawRides.flatMap((r) => {
@@ -651,7 +659,7 @@ export async function execFamilyDay(
 
   const rankedOptions = buildRankedOptions({
     day, me: userId, tasks: problem.tasks, needs: built.needs, money: built.money, costs: built.costs,
-    home, times, refused, nowMin: built.nowMin, load: built.load, ridesFor: built.ridesFor,
+    home, times, refused, nowMin: built.nowMin, load: built.load, outcomes: built.outcomes, ridesFor: built.ridesFor,
     best: { tasks: problem.tasks, assignments, rides, errand, given: built.given },
     solverAlternatives: built.solverAlternatives,
     asIsFallback: built.asIsFallback,
@@ -695,7 +703,7 @@ export async function execFamilyDay(
     const primary = bundles[0] ?? { over: [], rule: ruleFor(overFor(assignments)), mine: [], parts: [], minors: [], tell: [], rawKey: "" };
     const { parts, mine, tell, rule } = primary;
     const anyActionable = bundles.some((b) => b.parts.length > 0 || b.mine.length > 0);
-    const free = home ? [...freeAdultLines(problem.tasks, userId, home, times), ...nobodyFreeLines(problem.tasks, userId, home, times)] : [];
+    const free = home ? [...freeAdultLines(problem.tasks, userId, home, times, built.outcomes), ...nobodyFreeLines(problem.tasks, userId, home, times)] : [];
     const words = saidLines({ ...built.said, needs: built.needs.needs, money: built.money });
     const given = built.given.map(({ task: t, who, instead }) =>
       `«${t.title}» ممكن يروحه ${who.alias} مع ${t.subjectName} في ميعاده ${clock(t.startMin)}: مفيش حاجة متسجّلة وقتها، ومحتاج موافقتهم${instead && `. لو ماينفعش: ${instead}`}`

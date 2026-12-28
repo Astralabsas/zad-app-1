@@ -6,7 +6,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { isMinorMeshMember, type MeshMember, type ProtectedLifeBlock, resolveMemberLifeProfile } from "../_shared/familyAgentMesh.ts";
 import type { FamilyOrTask, PriorityTier, TaskAssignment } from "../_shared/familyOrOptimizer.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
-import { freeAdult, type Slot } from "../_shared/freeAdult.ts";
+import type { Slot } from "../_shared/freeAdult.ts";
 import { clock } from "../_shared/or/familyDayText.ts";
 import { medicineRunOut, type RunOutRow } from "../_shared/or/medicineRunOut.ts";
 import { runoutOf, type RunoutRow } from "../_shared/pantryRunout.ts";
@@ -18,6 +18,7 @@ import { samePantryItem } from "./pantryMatch.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { isVirtual } from "./familyDayPeople.ts";
 import { fairnessReason, NO_LOAD, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
+import { freeFirst, NO_OUTCOMES, type Outcomes, type Topic } from "./familyDayOutcome.ts";
 import { isRepairVisit, openNotes, thingIn } from "./homeMatter.ts";
 import { savedPrices } from "./webPrice.ts";
 
@@ -296,11 +297,12 @@ const OPEN = 10 * 60, CLOSE = 21 * 60, ERRAND_MIN = 45;
 /** One errand for everything: an adult already out, else the first hour an adult is free. An elder only when no one else can. */
 export function planErrand(i: {
   needs: readonly DayNeed[]; tasks: readonly FamilyOrTask[]; assignments: readonly TaskAssignment[]; me: string; home: Home | null; times: Times;
-  refused: ReadonlySet<string>; nowMin: number; load?: WeeklyLoad;
+  refused: ReadonlySet<string>; nowMin: number; load?: WeeklyLoad; outcomes?: Outcomes;
 }): Errand | null {
   const needs = i.needs.filter((n) => !n.inCharge);
   if (!needs.length) return null;
-  const load = i.load ?? NO_LOAD;
+  const load = i.load ?? NO_LOAD, outcomes = i.outcomes ?? NO_OUTCOMES;
+  const medicine = needs.some((n) => n.kind === "medicine"), topic: Topic = medicine ? "medicine" : "errand";
   // Nobody can be asked without a name.
   const all = people(i.home, i.me), adults = all.filter((p) => !p.minor && !i.refused.has(p.userId) && (p.alias || p.userId === i.me));
   const kids = new Set(all.filter((p) => p.minor).map((p) => p.userId));
@@ -322,24 +324,32 @@ export function planErrand(i: {
       const stopBlocked = who ? (busy[who.userId] ?? []).some((b) => meet(b, stop)) : true;
       return who && !elsewhere && !stopBlocked ? [{ who, after: t, startMin: t.endMin }] : [];
     });
-  const trip = (from: readonly Person[], week: WeeklyLoad) => {
-    const fair = sortByFairness(from, week);
+  const trip = (from: readonly Person[], week: WeeklyLoad, past: Outcomes) => {
+    const fair = sortByFairness(from, week, past, topic);
     for (let m = Math.max(OPEN, Math.ceil(i.nowMin / 60) * 60); m + ERRAND_MIN <= CLOSE; m += 60) {
-      const free = freeAdult({ startMin: m, endMin: m + ERRAND_MIN }, "", fair, busy);
+      const free = freeFirst({ startMin: m, endMin: m + ERRAND_MIN }, "", fair, busy, past, topic);
       if (free) return { who: fair.find((p) => p.userId === free.userId)!, after: null, startMin: m };
     }
     return null;
   };
   // A medicine goes with the first outing; anything else may wait for whoever carried less this week.
-  const pick = (from: readonly Person[], week: WeeklyLoad) =>
-    sortByFairness(out.filter((o) => from.includes(o.who)).map((o) => ({ ...o, userId: o.who.userId })), needs.some((n) => n.kind === "medicine") ? NO_LOAD : week)
-      .map(({ who, after, startMin }) => ({ who, after, startMin })).at(0) ?? trip(from, week);
+  const first = (from: readonly Person[], week: WeeklyLoad, past: Outcomes) => {
+    const ranked = sortByFairness(out.filter((o) => from.includes(o.who)).map((o) => ({ ...o, userId: o.who.userId })), medicine ? NO_LOAD : week, past, topic);
+    // What happened last time never moves a medicine's hour: it only chooses between two at the same one.
+    return (medicine ? ranked.toSorted((a, b) => a.startMin - b.startMin) : ranked)
+      .map(({ who, after, startMin }) => ({ who, after, startMin })).at(0) ?? trip(from, week, past);
+  };
+  // Somebody who could not the last two times goes only when nobody else can.
+  const pick = (from: readonly Person[], week: WeeklyLoad, past: Outcomes) => {
+    const all = first(from, week, past), fresh = first(from.filter((p) => !past.heldBack(p.userId, topic)), week, past);
+    return fresh && (!medicine || fresh.startMin === all?.startMin) ? fresh : all;
+  };
   const nonElders = adults.filter((p) => !p.elder);
-  const choose = (week: WeeklyLoad) => pick(nonElders, week) ?? pick(adults, week);
-  const best = choose(load), anyWeek = choose(NO_LOAD);
-  // Said only when the week really changed who goes.
-  const fairReason = best && anyWeek && best.who !== anyWeek.who ? fairnessReason(best.who, anyWeek.who, i.me) : null;
-  return { needs, who: null, after: null, startMin: 0, ...best, other: trip(nonElders.filter((p) => p !== best?.who), load), fairReason };
+  const choose = (week: WeeklyLoad, past = outcomes) => pick(nonElders, week, past) ?? pick(adults, week, past);
+  const best = choose(load), anyWeek = choose(NO_LOAD), anyPast = choose(load, NO_OUTCOMES);
+  // Said only when the week really changed who goes. That last time did is never said: it would be about whoever could not.
+  const fairReason = best && anyWeek && best.who === anyPast?.who && best.who !== anyWeek.who ? fairnessReason(best.who, anyWeek.who, i.me) : null;
+  return { needs, who: null, after: null, startMin: 0, ...best, other: trip(nonElders.filter((p) => p !== best?.who), load, outcomes), fairReason };
 }
 
 /** The errand as the one who goes may read it: a medicine closed to them is only «حاجة للبيت». */
