@@ -15194,6 +15194,10 @@
   "@errandStDone": {
     "description": "Status of a bought request"
   },
+  "errandStAgreed": "وافق، ومستنيين التأكيد",
+  "@errandStAgreed": {
+    "description": "Status of an agreed request waiting for confirmation"
+  },
   "errandStDeclined": "محدش قدر",
   "@errandStDeclined": {
     "description": "Status of a request everyone declined"

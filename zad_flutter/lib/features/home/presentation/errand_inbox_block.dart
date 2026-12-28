@@ -107,7 +107,7 @@ class ErrandInboxBlock extends ConsumerWidget {
       'accepted' => l.errandStAccepted,
       'awaiting_approval' => l.errandStAwaitApproval,
       'approval_declined' => l.errandStApprovalDeclined,
-      'done' => l.errandStDone,
+      'done' => e.confirmed ? l.errandStDone : l.errandStAgreed,
       'declined' => l.errandStDeclined,
       _ => l.errandStWaiting,
     };

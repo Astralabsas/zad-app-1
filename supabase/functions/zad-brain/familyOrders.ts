@@ -5,8 +5,8 @@
 // A wrong reading sends a relative something nobody said, so in doubt it is null, and the model takes the message as before.
 
 import {
-  about, ASK_VERB, asked, type Book, type FamilyAsk, FILLER, has, is, NO_LAM, peopleAt, type Person, personAt, plain, PRIVATE, rawOf, SMALL, SPENT, TELL_VERB,
-  THEN_TELL_ME, type Token, tokens, WHEN,
+  about, ASK_VERB, asked, type Book, type FamilyAsk, FILLER, is, LEADS_WITH_ORDER, NO_LAM, peopleAt, type Person, personAt, plain, PRIVATE, rawOf, SMALL, SPENT,
+  TELL_VERB, THEN_TELL_ME, type Token, tokens, WHEN, ZAD_VERB,
 } from "./familyQuestion.ts";
 import { parseFastPath } from "./fastPath.ts";
 import { scamMessage, transferRequest } from "./moneySafety.ts";
@@ -135,11 +135,16 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
   }
   if (!found.length || (found.length === 1 && found[0].wish)) return null;
   const ends = (x: Token) => /[.!\n]$/.test(x.raw);
+  // «… وسجل ٥٠ جنيه قهوة»: from there on it is said to Zad, not to them.
+  const toZad = ({ word }: Token) => [word, word.replace(/لي$/, "")].some((w) => ZAD_VERB.test(w) || (w.startsWith("و") && LEADS_WITH_ORDER.test(w.slice(1))));
   const orders: FamilyAsk[] = [], around: Token[][] = [t.slice(0, found[0].at)];
+  let more = false;
   for (const [k, o] of found.entries()) {
-    const until = found[k + 1]?.at ?? t.length, stop = t.slice(o.from, until).findIndex(ends);
-    const body = t.slice(o.from, stop < 0 ? until : o.from + stop + 1).filter((x) => x.word);
-    if (stop >= 0) around.push(t.slice(o.from + stop + 1, until));
+    const part = t.slice(o.from, found[k + 1]?.at), last = part.findIndex(ends), own = part.findIndex(toZad);
+    const end = Math.min(last < 0 ? part.length : last + 1, own < 0 ? part.length : own);
+    const body = part.slice(0, end).filter((x) => x.word);
+    if (end < part.length) around.push(part.slice(end));
+    more ||= own >= 0;
     while (body.length && is("و|كمان|برضه|برضو").test(body.at(-1)!.word)) body.pop();
     const several = !!o.group || o.to.length > 1, text = words(body, several, o.wish, book, gulf);
     if (!text) return null;
@@ -155,7 +160,7 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
   }
   const rest = around.map((c) => plain(rawOf(c)).replace(IN_HAND, " ").trim()).filter(Boolean);
   const said_ = rest.flatMap((r) => r.split(" ")).filter((w) => w && ![SMALL, WHEN, FILLER, NOW].some((r) => r.test(w)) && !/^(?:لل|ال|ب)?\S{0,2}$/.test(w));
-  const whole = said_.length <= 2 && !rest.some((r) => SPENT.test(r) || parseFastPath(r));
+  const whole = !more && said_.length <= 2 && !rest.some((r) => SPENT.test(r) || parseFastPath(r));
   return { orders, whole };
 }
 
@@ -170,7 +175,9 @@ function tidy(text: string): string {
   return rawOf(out).replace(/^[\s،,.]*و(?=\p{L}{3,})/u, "").replace(/[\s،,.:]+$/, "").trim();
 }
 
-/** Worth reading who is at home for. */
-export const mayOrder = (said: string): boolean =>
-  has("و?ف?ت?(?:اسال|اسالي|سال|سالي|شوف|شوفي|شوفلي|كلم|كلمي|خلي|خل|فكر|فكري|ذكر|ذكري|نبه|نبهي|قول|قولي|ابعت|ابعتي|بلغ|بلغي|خبر|خبري|دز|دزي|طرش|طرشي|رسل|رسلي|عايزين|عاوزين|نبي|نبغي|نبغا|نبا|بدنا|محتاجين|عايزه?|عاوزه?|ابي|ابغي|ابغا|ابا|بدي)")
-    .test(plain(said));
+const ORDER = is("و?ف?ت?(?:اسال|اسالي|سال|سالي|شوف|شوفي|شوفلي|كلم|كلمي|خلي|خل|فكر|فكري|ذكر|ذكري|نبه|نبهي|قول|قولي|ابعت|ابعتي|بلغ|بلغي|خبر|خبري|دز|دزي|طرش|طرشي|رسل|رسلي)");
+/** Worth reading who is at home for. A wish is one only with a verb of somebody else close after it, so «عايز أسجل…» reads nothing. */
+export function mayOrder(said: string): boolean {
+  const w = plain(said).split(" ");
+  return w.some((x, i) => ORDER.test(x) || (WISH.test(x) && w.slice(i + 2, i + 5).some((v) => VERB.test(v))));
+}
