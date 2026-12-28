@@ -1,5 +1,5 @@
 {
- "zado": "The green creature is exactly the character from the reference picture: one smooth rounded egg-pear body in mint green with no neck, a thin stem with two small green leaves on top of the head, two happy closed eyes drawn as thick black upward arcs, tiny thin brows, small open smiling mouth with a pink tongue, soft pale pink blush, short stubby rounded arms without fingers, two small oval feet. His skin is soft matte silicone with gentle light passing through it, no fur, no teeth, no realistic eyes. He is about as tall as a small child and really stands in the scene, with true contact shadows and light from the room falling on him.",
+ "zado": "The green creature is exactly the character in the reference picture, same proportions: one big round egg-shaped body in soft mint green (#7AE3B6) with no neck, a short stem on top with exactly two bright green leaves, thick black arched happy eyes, thin short black brows, an open smiling mouth with a pink tongue, soft pink blush on both cheeks, short arms ending in rounded mittens with one small thumb, two short stubby legs. Matte soft vinyl finish, no fur, no teeth, no toes. About knee-high to an adult. He really stands in the scene with true contact shadows and the light of the place on him.",
  "kin": {
   "fella": "His sister Fella has the same body shape in soft pastel pink with a small white jasmine flower on her head instead of leaves.",
   "maamoul": "The elder Maamoul has the same body shape, shorter and wider, in warm biscuit beige with round thin glasses and white sugar powder on top of the head.",
@@ -8,25 +8,22 @@
  "look": "Candid real photograph taken with a full-frame camera and a 35mm lens, natural light, shallow depth of field, rich real textures, warm and cosy, no text, no letters, no logos.",
  "shots": [
   {
-   "id": "cook",
-   "p": "Photograph in a real lived-in Saudi family kitchen: the green creature wears a small cream linen apron and stirs a big steaming pot of kabsa rice with a wooden spoon, tomatoes, onions, cardamom and rice bags on the counter, morning window light.",
-   "w": 832,
-   "h": 1040,
-   "done": true
-  },
-  {
    "id": "kashta",
    "p": "Photograph of a winter desert camp at dusk in Saudi Arabia: the green creature sits on a red patterned rug beside a small wood fire, wrapped in a brown wool cloak, holding a small glass of tea, a soot-black teapot on the coals, orange dunes and first stars behind.",
-   "w": 832,
-   "h": 1040,
-   "done": true
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "cart",
    "p": "Photograph in a real supermarket aisle: the green creature sits inside a shopping cart among vegetables, milk and bread and studies a very long paper receipt, colourful shelves blurred behind.",
-   "w": 832,
-   "h": 1040,
-   "done": true
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "family",
@@ -36,138 +33,127 @@
     "mishmish"
    ],
    "p": "Photograph of a family dinner on the floor of a real Saudi living room: four creatures of one family sit around a large tray of rice and chicken, the green creature in the middle, bowls of salad and dates, warm lamp light.",
-   "w": 832,
-   "h": 1040,
-   "done": true
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "trip",
    "p": "Photograph at a real mountain viewpoint in winter with fog in the green valley: the green creature wears a small orange backpack and a knitted scarf and stands next to a little suitcase, looking happy at the camera.",
-   "w": 832,
-   "h": 1040,
-   "done": true
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "fridge",
    "p": "Photograph of a dark home kitchen at midnight lit only by the open fridge: the green creature stands on tiptoe in front of the open full fridge holding a box of leftovers, caught in the act. No people in the picture.",
-   "w": 832,
-   "h": 1040
-  },
-  {
-   "id": "car",
-   "p": "Photograph through the open window of an old white pickup on a desert highway in golden light: the green creature leans out of the passenger window, leaves blowing in the wind, luggage tied on the roof. No people in the picture.",
-   "w": 832,
-   "h": 1040
-  },
-  {
-   "id": "plane",
-   "p": "Photograph inside an airplane cabin: the green creature sits in the window seat with the seat belt on, looking at the camera, clouds glowing outside the oval window, a paper cup of tea on the tray table. No people in the picture.",
-   "w": 832,
-   "h": 1040
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "coffee",
    "p": "Photograph of a traditional Arabian sitting room with red patterned floor cushions: the green creature pours golden Arabic coffee from a brass dallah into a tiny cup, a plate of dates in front. No people in the picture.",
-   "w": 832,
-   "h": 1040
-  },
-  {
-   "id": "bills",
-   "p": "Photograph at a wooden dining table at night under one lamp: the green creature sits behind a messy pile of paper bills and a calculator, a glass of tea beside him, papers have blurry unreadable print. No people in the picture.",
-   "w": 832,
-   "h": 1040
-  },
-  {
-   "id": "laundry",
-   "p": "Photograph in a sunny home laundry corner: the green creature peeks out of a big basket of clean colourful clothes with one sock hanging on his leaves. No people in the picture.",
-   "w": 832,
-   "h": 1040
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "football",
    "p": "Photograph of a living room at night lit by the television: the green creature jumps with joy on the sofa with both arms up, popcorn flying in the air, a green scarf around him. No people in the picture.",
-   "w": 832,
-   "h": 1040
-  },
-  {
-   "id": "rain",
-   "p": "Photograph of a wet city street in winter rain at evening with shop lights reflecting on the ground: the green creature stands under a small yellow umbrella splashing in a puddle. No people in the picture.",
-   "w": 832,
-   "h": 1040
-  },
-  {
-   "id": "nap",
-   "p": "Photograph of an afternoon nap: the green creature sleeps on a big beige sofa under a knitted blanket, one arm hanging down, soft sun stripes through the curtains. No people in the picture.",
-   "w": 832,
-   "h": 1040
-  },
-  {
-   "id": "hello",
-   "p": "Photograph in a bright home entrance with a plant and a wooden door: the green creature stands in the middle and waves at the camera, lots of calm empty wall above him. No people in the picture.",
-   "w": 832,
-   "h": 1040
-  },
-  {
-   "id": "list",
-   "p": "Photograph of a kitchen table in morning light: the green creature writes with a pencil on a blank paper notepad, a reusable shopping bag, eggs, tomatoes and milk around him. No people in the picture.",
-   "w": 832,
-   "h": 1040
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "h1",
    "p": "Film still, early winter morning: a cheerful Saudi teenage boy about fourteen with short curly black hair, a mustard yellow hoodie and grey sweatpants and the green creature stand side by side inside a home behind the living room window, both waving goodbye, seen from outside, a car with suitcases on the roof blurred in front.",
-   "w": 768,
-   "h": 1360
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "h2",
    "p": "Film still, a long tidy hallway of a family house: a cheerful Saudi teenage boy about fourteen with short curly black hair, a mustard yellow hoodie and grey sweatpants and the green creature slide on the shiny floor in socks towards the camera laughing, arms out.",
-   "w": 768,
-   "h": 1360
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "h3",
    "p": "Film still at night in a living room lit by the television: a cheerful Saudi teenage boy about fourteen with short curly black hair, a mustard yellow hoodie and grey sweatpants and the green creature sit on the sofa under one blanket with a huge bowl of popcorn and pizza boxes, eyes on the screen.",
-   "w": 768,
-   "h": 1360
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "h4",
    "p": "Film still, a home kitchen after a cooking disaster: a big cloud of white flour in the air, a cheerful Saudi teenage boy about fourteen with short curly black hair, a mustard yellow hoodie and grey sweatpants holds a burnt pan and laughs, the green creature is dusted with flour and holds a whisk.",
-   "w": 768,
-   "h": 1360
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "h5",
    "p": "Film still at night: a blanket fort in a dark living room with string lights, a cheerful Saudi teenage boy about fourteen with short curly black hair, a mustard yellow hoodie and grey sweatpants holds a torch and looks nervous, the green creature hugs his arm.",
-   "w": 768,
-   "h": 1360
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "h6",
    "p": "Film still, living room party: a cheerful Saudi teenage boy about fourteen with short curly black hair, a mustard yellow hoodie and grey sweatpants sings into a wooden spoon standing on the sofa, the green creature plays a broom like a guitar, warm coloured lamps.",
-   "w": 768,
-   "h": 1360
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "h7",
    "p": "Film still in a hotel room at night with city lights: a Saudi mother in a light beige hijab sits on the bed, looks at the phone in her hand and smiles with relief, a father with a short beard looks over her shoulder. There is no creature in this picture.",
-   "w": 768,
-   "h": 1360,
+   "w": 640,
+   "h": 1136,
    "ref": [],
    "plain": true
   },
   {
    "id": "h8",
    "p": "Film still, frantic cleaning in a messy living room: a cheerful Saudi teenage boy about fourteen with short curly black hair, a mustard yellow hoodie and grey sweatpants pushes a vacuum cleaner very fast, the green creature carries a tower of empty pizza boxes, motion blur, morning light.",
-   "w": 768,
-   "h": 1360
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   },
   {
    "id": "h9",
    "p": "Film still, symmetrical shot: a cheerful Saudi teenage boy about fourteen with short curly black hair, a mustard yellow hoodie and grey sweatpants and the green creature sit very straight and innocent side by side on a perfectly clean sofa, looking at the camera, one piece of popcorn stuck on the leaves of the green creature.",
-   "w": 768,
-   "h": 1360
+   "w": 640,
+   "h": 1136,
+   "ref": [
+    "zado_happy"
+   ]
   }
  ]
 }

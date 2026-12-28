@@ -4,7 +4,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 d = json.load(open(here + "/prompts.json"))
 i = sys.argv[1]
 s = next(x for x in d["shots"] if x["id"] == i)
-refs = [a for r in s.get("ref", ["zado"]) for a in ("-r", f"{here}/ref/{r}.png")]
+refs = [a for r in s.get("ref", ["zado_happy"]) for a in ("-r", f"{here}/ref/{r}.png")]
 os.makedirs("out", exist_ok=True)
 prompt = s["p"] + " " + d["look"] if s.get("plain") else " ".join([s["p"], d["zado"], *(d["kin"][k] for k in s.get("kin", [])), d["look"]])
 subprocess.run([os.environ["SD"], "--diffusion-model", "m/dit.gguf", "--vae", "m/vae.safetensors", "--llm", "m/llm.gguf",
