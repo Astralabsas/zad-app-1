@@ -2757,7 +2757,7 @@
   "rescuePlanDefer": "Bekleyebilir",
   "rescuePlanUncovered": "Senin kararını bekliyor",
   "rescuePlanShortfall": "{amount} eksik",
-  "apptWentYes": "Evet, gittim",
+  "apptWentYes": "Evet, tamam",
   "apptWentTitle": "Randevularım",
   "apptWentDone": "Tamam, randevu gidildi olarak işaretlendi.",
   "apptWentGone": "Bu randevu iptal edilmiş ya da artık yok, hiçbir şey değişmedi.",
