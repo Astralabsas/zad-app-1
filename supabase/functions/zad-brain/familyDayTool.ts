@@ -11,6 +11,8 @@ import { isMinorAccount } from "../_shared/minor.ts";
 import { buildFamilyDay, type DayAppt, type DayDriver, type DayTrip } from "../_shared/or/familyDay.ts";
 import { clock, familyDayText } from "../_shared/or/familyDayText.ts";
 import { civilDateIn } from "../_shared/or/medicineTask.ts";
+import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
+import type { AgreedTask } from "./dayChange.ts";
 import { isSurprise, RELAY_TEXT_MAX } from "./execFamilyRelay.ts";
 import { type HandoffPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import {
@@ -686,7 +688,24 @@ export async function execFamilyDay(
     const all = home ? memberParts(day, opt.assignments, home, refused, goes, mine.map((s) => s.line)) : { parts: [], minors: [], key: "" };
     const parts = all.parts.filter((p) => !isVirtual(p.userId));
     const tell = all.parts.filter((p) => isVirtual(p.userId)).map((p) => `بلّغ ${p.alias} بنفسك (مش على زاد): ${p.lines.join("، ")}.`);
-    return { over: optOver, rule: ruleFor(optOver), mine, parts, minors: all.minors, tell, rawKey: all.key };
+    // What each one is asked to take and at what hour, so dayChange.ts can tell when the record moves.
+    const iso = (min: number) => {
+      const local = Date.parse(`${day}T00:00:00Z`) + min * 60_000;
+      return new Date(local - tzOffsetMin(new Date(local), built.timeZone) * 60_000).toISOString();
+    };
+    const takes = new Map<string, Map<string, AgreedTask>>();
+    const take = (who: string | undefined, id: string, title: string, start: number, end: number) => {
+      if (!who || !/^appt:(?!said\d)/.test(id) || isSurprise(title)) return;
+      const was = problem.tasks.find((t) => t.id === id)?.startMin;
+      const mineOf = takes.get(who) ?? new Map<string, AgreedTask>();
+      takes.set(who, mineOf.set(id.slice(5), { id: id.slice(5), title, start: iso(start), end: iso(end), ...(was !== undefined && was !== start && { was: iso(was) }) }));
+    };
+    for (const a of opt.assignments) {
+      if (a.action !== "defer" && home) take(uniqueMember(a.subjectName ?? null, home)?.userId, a.taskId, a.taskTitle, a.assignedStartMin, a.assignedEndMin);
+    }
+    for (const r of optRides) take(r.who?.userId, r.task.id, r.task.title, r.task.startMin, r.task.endMin);
+    for (const { task: t, who } of opt.given) take(who.userId, t.id, t.title, t.startMin, t.endMin);
+    return { over: optOver, rule: ruleFor(optOver), mine, parts, minors: all.minors, tell, rawKey: all.key, takes };
   };
 
   const bundles = await Promise.all(visibleOptions.map(bundleFor));
@@ -738,7 +757,7 @@ export async function execFamilyDay(
 
   if (optNum > visibleOptions.length) return `مرفوض: مفيش خطة رقم ${optNum} في اليوم ده.`;
   const chosen = bundles[optNum - 1];
-  const { parts, minors, tell, mine, rule } = chosen;
+  const { parts, minors, tell, mine, rule, takes } = chosen;
   if (parts.length === 0 && tell.length && !mine.length) return ["مفيش جزء يتبعت: مفيش حد من دول على زاد، فمااتبعتش حاجة. دي الرسالة اللي العميل يبلّغها بنفسه:", ...tell].join("\n");
   if (parts.length === 0 && !mine.length) return "مرفوض: مفيش جزء لفرد بالغ تاني من العيلة يتبعت له في الخطة دي.";
   if (String(input?.plan_key ?? "") !== listKey) return "مرفوض: الخطة اتغيّرت من وقت ما اتعرضت. اعرضها من جديد (action=plan) وخد موافقته عليها.";
@@ -755,7 +774,10 @@ export async function execFamilyDay(
         sender: home!.sender, members: home!.members, targetHint: p.alias,
         message: partMessage(day, p),
         handoffKind: "errand", domain: "reminder", enableCalmMediation: false,
-        extraPayload: { deliver_at: nowIso, plan_key: listKey, day, ...(optNum > 1 ? { option: optNum } : {}) },
+        extraPayload: {
+          deliver_at: nowIso, plan_key: listKey, day, ...(optNum > 1 ? { option: optNum } : {}),
+          ...(takes.has(p.userId) && { tasks: [...takes.get(p.userId)!.values()] }),
+        },
       });
       if (!built2.ok) { failed.push(`${p.alias} (${built2.messageAr})`); continue; }
       const err = await port.insert(built2.handoff);
