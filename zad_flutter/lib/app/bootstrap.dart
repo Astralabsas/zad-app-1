@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:ui' show PluginUtilities;
 
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -19,6 +21,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/env/zad_env.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/update/app_updater.dart';
+import 'package:zad/core/update/client_info.dart';
 import 'package:zad/features/alerts/application/alerts_controller.dart';
 import 'package:zad/features/alerts/data/notification_permission.dart';
 import 'package:zad/features/bank/background/bank_background_main.dart';
@@ -87,13 +90,7 @@ Future<void> bootstrap(Widget app) async {
     initializeDateFormatting('en'),
     initializeDateFormatting('tr'),
     _startSentry(),
-    Supabase.initialize(
-      url: ZadEnv.supabaseUrl,
-      // `publishableKey`, not the deprecated `anonKey`. The value is the same
-      // key this project already ships as SUPABASE_ANON_KEY; only the
-      // parameter was renamed.
-      publishableKey: ZadEnv.supabaseAnonKey,
-    ).then((_) {}),
+    _startSupabase(),
   ]);
   tz_data.initializeTimeZones();
   await ready;
@@ -188,6 +185,27 @@ Future<void> bootstrap(Widget app) async {
         child: app,
       ),
     ),
+  );
+}
+
+Future<void> _startSupabase() async {
+  // The version goes in the request log; not knowing it never stops the app.
+  Map<String, String>? headers;
+  try {
+    headers = {
+      'X-Client-Info': clientInfo(
+        await PackageInfo.fromPlatform(),
+        system: Platform.operatingSystemVersion,
+      ),
+    };
+  } on Object catch (_) {}
+  await Supabase.initialize(
+    url: ZadEnv.supabaseUrl,
+    // `publishableKey`, not the deprecated `anonKey`. The value is the same
+    // key this project already ships as SUPABASE_ANON_KEY; only the
+    // parameter was renamed.
+    publishableKey: ZadEnv.supabaseAnonKey,
+    headers: headers,
   );
 }
 
