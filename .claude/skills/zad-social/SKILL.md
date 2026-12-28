@@ -16,6 +16,9 @@ Goal, in order: people watch to the end → they follow → they install Zad. Au
 - Copy a competitor's video, voice, character or music. Take the structure, not the work.
 - Reply to comments or messages on the owner's behalf without showing the reply first.
 
+## Helper skills
+`tiktok-agent` (Arabic tools for openings, timing, captions and audits; use its `tt.py` for both pages) and the thirteen `ig-*` skills for Instagram formats: carousel, story, profile, plan. This file wins where they differ: we publish through Buffer after a yes. `ig-*` is installed per machine; if missing, clone https://github.com/Jakeschincariol/instagram-agent-skill and copy `skills/ig-*` to `~/.claude/skills/`.
+
 ## The weekly round
 1. **Read** last week's numbers (below). One sentence each: what held people, what lost them.
 2. **Choose** next videos from the series list or a fresh idea. One idea per video.
@@ -49,6 +52,7 @@ Something already happening, a number that hurts, or a line people say at home. 
 - 3 to 5 tags: the subject, the audience, the series. No long lists of general ones.
 - One request only: comment, follow or install. Install at most one video in three.
 - The website says Google Play is live and App Store is coming. Check before every install request, and never send iPhone owners to something they cannot download.
+- TikTok requires the "Your brand" disclosure on videos that promote Zad (`metadata.tiktok.isBrandOrganic: true`); without it a video can lose the For You feed. Tell the owner the label shows.
 - Realistic generated people or scenes need the platform's AI label. Tell the owner it is needed and confirm it is on before publishing.
 
 ## Publishing with Buffer (Free plan)
