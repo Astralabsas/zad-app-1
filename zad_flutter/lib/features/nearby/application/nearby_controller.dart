@@ -137,6 +137,7 @@ class NearbyController extends Notifier<NearbyView> {
     if (!ref.mounted || last == null) return;
     final age = ref.read(nowProvider)().toUtc().difference(last.takenAt);
     if (age > lastKnownFor) return;
+    unawaited(_tellServer(last.at));
     await _lookUp(last.at);
   }
 
@@ -182,7 +183,7 @@ class NearbyController extends Notifier<NearbyView> {
     await _lookUp(fix.at);
   }
 
-  /// The tap's coarse point to the account, so the brain and the Telegram bot
+  /// The coarse point of a tap, or of opening the screen, to the account, so the brain and the Telegram bot
   /// know where the customer is too. Only street alerts sent it before: on
   /// 2026-09-29 the server's last location was six weeks old, and «أقرب
   /// صيدلية» in Telegram had nothing to go on. Best effort — the shops on

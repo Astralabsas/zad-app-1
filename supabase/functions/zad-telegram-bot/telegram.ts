@@ -1765,3 +1765,9 @@ export function backupNoteText(language: "ar" | "en" | "tr"): string {
     tr: "Kısa yanıt: Zad yakında tam gücüyle geri döner",
   }[language];
 }
+
+/** The point the way the app keeps it (GeoPoint.coarse): about 110 m, never the exact place. */
+export function coarsePoint(at: { latitude: number; longitude: number }): { last_lat: number; last_lon: number } {
+  const round3 = (n: number) => Math.round(n * 1000) / 1000;
+  return { last_lat: round3(at.latitude), last_lon: round3(at.longitude) };
+}

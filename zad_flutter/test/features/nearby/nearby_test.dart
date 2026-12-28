@@ -384,6 +384,9 @@ void main() {
         );
         final c = await opened();
 
+        // The bot and the brain know it too, at the coarse point.
+        expect(saved.map((p) => (p.lat, p.lon)), <(double, double)>[(30.044, 31.236)]);
+
         expect(phone.calls, <String>['access', 'lastKnown']);
         expect(shops.asked, hasLength(2));
         expect(shops.waited, <bool>[true, true]);
