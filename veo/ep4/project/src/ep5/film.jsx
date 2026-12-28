@@ -11,6 +11,7 @@ const Paper = ({children}) => (
   <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 38%,#efe2c4,#dcc9a3 70%,#bfa878)'}}>
     <AbsoluteFill style={{opacity: 0.35, backgroundImage: 'repeating-linear-gradient(0deg,#a98d5a22 0 2px,#0000 2px 9px),repeating-linear-gradient(90deg,#a98d5a1c 0 2px,#0000 2px 11px)'}} />
     {children}
+    <AbsoluteFill style={{background: 'linear-gradient(#1d140800 69%,#1d1408d9 76%,#1d1408f2)'}} />
   </AbsoluteFill>
 );
 
@@ -101,7 +102,7 @@ export const Twist = ({at}) => {
       ) : (
         <>
           <Board s={you - 2} flip={at('متسلّف') - 0.1} />
-          <Strip y={230} s={at('متسلّف')} size={88} bg={C.lime} lines={[['أنت اللي', {t: ' متسلّف منه!', c: C.red}]]} />
+          <Strip y={230} s={at('متسلّف')} size={78} bg={C.lime} lines={[['أنت اللي', {t: ' متسلّف منه!', c: C.red}]]} />
         </>
       )}
     </Dark>
@@ -112,6 +113,7 @@ export const Twist = ({at}) => {
 export const Waste = ({at, d}) => {
   const t = useT();
   const n = at('أكثر');
+  const ask = at('البنك');
   const fam = at('وأغلبهم') - 0.05;
   const on = Math.round(lerp(t, n, n + 1.3, 0, 55));
   return (
@@ -120,12 +122,13 @@ export const Waste = ({at, d}) => {
         <>
           <Strip y={190} s={0.05} size={76} bg={C.mintSoft} lines={[['ومو أبو فهد لحاله...']]} />
           <div style={{position: 'absolute', top: 360, width: 1080, ...txt(230, 900, C.red), lineHeight: 1.1, opacity: lerp(t, n - 0.1, n + 0.1, 0, 1), direction: 'ltr'}}>{on}</div>
-          <div style={{position: 'absolute', top: 610, width: 1080, ...txt(66, 900), opacity: lerp(t, n - 0.1, n + 0.1, 0, 1)}}>من كل 100 بالغ تسلّفوا في سنة</div>
+          <div style={{position: 'absolute', top: 610, width: 1080, ...txt(56, 900), whiteSpace: 'nowrap', opacity: lerp(t, n - 0.1, n + 0.1, 0, 1)}}>من كل 100 بالغ تسلّفوا في سنة</div>
+          {t < ask ? <Pic file="e4_next_ep5.jpg" px={24} py={42} k={2.5} x={540} y={760} rot={-4} s={0.05} w={560} h={680} label="أبو فهد" red /> : null}
           <svg width="1080" height="1920" style={{position: 'absolute'}}>
             {Array.from({length: 100}, (_, i) => {
               const x = 902 - (i % 20) * 38;
               const y = 778 + Math.floor(i / 20) * 96;
-              const p = lerp(t, 0.25 + i * 0.008, 0.45 + i * 0.008, 0, 1);
+              const p = lerp(t, ask + i * 0.008, ask + 0.2 + i * 0.008, 0, 1);
               return (
                 <g key={i} transform={`translate(${x} ${y})`} opacity={p} fill={i < on ? C.red : '#8f7c55'}>
                   <circle r="11" cy="-16" />
@@ -137,12 +140,12 @@ export const Waste = ({at, d}) => {
         </>
       ) : (
         <>
-          <Strip y={190} s={fam} size={80} bg={C.lime} lines={[['أغلبهم من', {t: ' الأهل والأصحاب', c: C.red}]]} />
+          <Strip y={190} s={fam} size={66} bg={C.lime} lines={[['أغلبهم من', {t: ' الأهل والأصحاب', c: C.red}]]} />
           <Pic file="e3_gran.jpg" px={55} py={25} k={1.5} x={300} y={620} rot={-6} s={fam + 0.1} w={420} h={500} label="الأهل" />
           <Pic file="e4_next_ep5.jpg" px={78} py={42} k={2.3} x={770} y={760} rot={5} s={at('والأصحاب') - 0.1} w={420} h={500} label="الأصحاب" />
         </>
       )}
-      <Src y={1330}>البنك الدولي، Findex 2025 · بيانات 2024 · الدول العربية متوسطة ومنخفضة الدخل</Src>
+      <Src y={1330}>البنك الدولي، بيانات 2024 · دول عربية متوسطة ومنخفضة الدخل</Src>
     </Paper>
   );
 };
@@ -218,7 +221,7 @@ const Can = ({x, s, tag, c}) => {
       <div style={{height: 400, borderRadius: '50% / 9%', background: 'linear-gradient(90deg,#8d1a14,#e0463a 30%,#ff8d7e 42%,#c9241f 70%,#7a120e)', border: '10px solid #e9e4d6', boxShadow: '0 40px 60px #000a', display: 'grid', placeItems: 'center'}}>
         <div style={{background: C.cream, width: '100%', padding: '26px 0', ...txt(60, 900)}}>صلصة</div>
       </div>
-      <div style={{margin: '26px auto 0', background: c, padding: '4px 10px 14px', ...txt(56, 900)}}>{tag}</div>
+      <div style={{margin: '26px auto 0', background: c, padding: '4px 10px 14px', ...txt(48, 900), whiteSpace: 'nowrap'}}>{tag}</div>
     </div>
   );
 };
@@ -228,6 +231,6 @@ export const Outro = ({at}) => (
     <Strip y={200} s={0.05} size={84} lines={[['الحلقة الجاية']]} />
     <Can x={310} s={at('نفس')} tag="بسعر" c={C.mintSoft} />
     <Can x={770} s={at('نفس') + 0.25} tag="وسعر ثاني!" c={C.redSoft} />
-    <Stamp text="بسعرين؟!" y={1235} s={at('بسعرين')} size={98} />
+    <Stamp text="بسعرين؟!" y={1270} s={at('بسعرين')} size={98} />
   </EmeraldBg>
 );
