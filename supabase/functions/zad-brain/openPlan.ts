@@ -11,6 +11,7 @@ import type { AskRow } from "./execAgentAsk.ts";
 import { about, agree, joinNames, plain, repliesOn, sameMatter, verdictOf } from "./familyQuestion.ts";
 import { medical, standing } from "./familyWork.ts";
 import { openNotes } from "./homeMatter.ts";
+import { oneTrip, tripLine } from "./oneTrip.ts";
 
 const DAY = 86_400_000;
 /** Asked this long ago and nobody said how it went: asked about, never called not done. shortcut: the hour in the words is not read. */
@@ -55,6 +56,8 @@ export function planQuestionAbout(said: string, asks: readonly AskRow[]): PlanAs
 export interface OpenPlan { now: string[]; done: string[]; set: string[]; left: string[]; spent: number; cash: number | null; currency: string;
   /** What others at home paid out of the same money since it was last counted: [sure] = they confirmed it in their own books. */
   home?: Array<{ name: string; amount: number; sure: boolean }>;
+  /** One offer: somebody already going out could bring what nobody has. */
+  trip?: string;
 }
 interface Appt { title: string; starts_at: string; status: string; for_person: string | null }
 interface Errand { from_user_id: string; to_user_id: string; status: string; done_at: string | null; payload: { message?: string; plan_key?: string } | null }
@@ -111,6 +114,8 @@ export async function loadPlan(
   const matters: AskRow[] = [];
   const quiet = (r: AskRow) => nowMs - Date.parse(r.payload.notes?.at(-1)?.at ?? r.created_at) > QUIET + (LATER_DAY.test(plain(r.payload.question ?? "")) ? DAY : 0);
   for (const r of mine) if (!r.payload.notes?.length && !matters.some((m) => sameMatter(m.payload.question ?? "", r.payload.question ?? ""))) matters.push(r);
+  const trip = oneTrip(mine, names, (id) => !!scope.members.find((m) => m.id === id)?.minor, quiet);
+  if (trip) out.trip = tripLine(trip);
   out.done.push(...now.did.map((d) => `${d.name}: ${q(d.text)}`));
   for (const m of matters.slice(0, 4)) {
     const same = mine.filter((r) => sameMatter(r.payload.question ?? "", m.payload.question ?? ""));
@@ -203,7 +208,7 @@ export function planText(ask: PlanAsk, plan: OpenPlan, today: string): string | 
     : ask.money ? "الكاش اللي معاك مش متسجل عندي، قولّي معاك كام وأحسبه." : null;
   const text = [
     ...head, ...block("خد بالك:", plan.now), ...(later ? [] : block("خلص:", plan.done)), ...block("مترتب:", plan.set), ...block("لسه فاضل:", plan.left),
-    ...(!plan.left.length && ask.day === null ? ["مفيش حاجة فاضلة متسجلة عندي."] : []), ...(cash ? [cash] : []),
+    ...(!plan.left.length && ask.day === null ? ["مفيش حاجة فاضلة متسجلة عندي."] : []), ...(cash ? [cash] : []), ...(plan.trip && !later && !ask.money ? [plan.trip] : []),
   ];
   return text.join("\n");
 }
@@ -217,6 +222,7 @@ export const touchesPlan = (said: string): boolean => TOUCHES.test(plain(said));
 export function planBlock(plan: OpenPlan): string {
   const lines = [...plan.now, ...plan.set.map((l) => `مترتب: ${l}`), ...plan.left.map((l) => `فاضل: ${l}`), ...plan.done.map((l) => `خلص: ${l}`)].slice(0, 12);
   return lines.length < 2 ? "" : "\n=== الخطة المفتوحة (حقايق من السجلات) ===\n" + lines.map((l) => `- ${l}\n`).join("") +
+    (plan.trip ? `- ${plan.trip}\n` : "") +
     "لو رسالته عن الخطة: اقترح للّي فاضل بس، وماتعيدش اللي خلص، وماتقولش على حاجة «خلصت» وهي مش مكتوبة خلص. الدوا والدكتور مايتأجلوش. حد اعتذر: دوّر على بديل من غير لوم ومن غير ما تقول السبب.\n=== نهاية الخطة ===\n";
 }
 
@@ -262,6 +268,6 @@ export function buySteps(said: string, open: readonly string[]): BuyStep[] {
       steps.push({ tool: "complete_shopping_item", input: { item_name: item }, line: `شطبت «${item}» من قايمة الشرا.` });
     }
   }
-  return steps.slice(0, 5);
+  return steps.filter((s, i) => steps.findIndex((o) => o.line === s.line) === i).slice(0, 5);
 }
 export const mayBuy = (said: string): boolean => new RegExp(BOUGHT).test(said);
