@@ -25,7 +25,7 @@ export const Hook = ({at}) => {
     <Dark>
       <Shot file="e6_jars.jpg" b={b} z0={1.25} z1={1.08} />
       <Shot file="e6_shelf.jpg" a={b} z0={1.05} z1={1.2} />
-      <Strip y={210} s={-1} out={b} size={92} lines={[['نفس العلبة...', {t: ' بسعرين!', c: C.red}]]} />
+      <Strip y={210} s={-1} out={b} size={92} lines={[['نفس العلبة...'], [{t: 'بسعرين!', c: C.red}]]} />
       <Stamp text="أخذ الغالية!" y={330} s={at('الغالية')} size={104} rot={-5} />
       <Act />
     </Dark>
@@ -38,7 +38,7 @@ export const Who = ({at}) => {
     <Dark>
       <Shot file="e6_bags.jpg" b={q - 0.05} z0={1.02} z1={1.14} />
       <Shot file="e6_shelf.jpg" a={q - 0.05} z0={1.3} z1={1.42} />
-      <Tag text="«بكم صلصة الطماطم؟»" y={330} s={at('بكم')} out={q - 0.05} size={74} />
+      <Tag text="«بكم صلصة الطماطم؟»" y={330} s={at('بكم')} out={q - 0.05} size={64} />
       <Big y={210} s={q} size={200} color={C.lime}>7 ريال!</Big>
       <Act />
     </Dark>
@@ -57,7 +57,7 @@ export const Twist = ({at}) => {
   ) : (
     <EmeraldBg>
       <Dust seed={9} />
-      <Strip y={230} s={f} size={78} lines={[['المحل اللي جنبه', {t: ' بأربعة!', c: C.red}]]} />
+      <Strip y={230} s={f} size={68} lines={[['المحل اللي جنبه', {t: ' بأربعة!', c: C.red}]]} />
       <Can x={770} s={f} tag="7 ريال" c={C.redSoft} />
       <Can x={310} s={f + 0.15} tag="4 ريال" c={C.mintSoft} />
       <Src>مثال من القصة، والأسعار للتوضيح</Src>
@@ -72,8 +72,8 @@ export const Waste = ({at}) => {
       <Shot file="dad_calc.jpg" b={w} />
       <Shot file="dad_wallet.jpg" a={w} z0={1.05} z1={1.25} />
       <Strip y={210} s={0.05} out={w} size={92} lines={[['3 ريال... ما تبان']]} />
-      <Strip y={210} s={at('أسبوع')} size={84} lines={[['كل أسبوع']]} />
-      <Strip y={345} s={at('صنف')} size={84} bg={C.cream} lines={[['وعلى كل صنف']]} />
+      <Strip y={760} s={at('أسبوع')} size={84} lines={[['كل أسبوع']]} />
+      <Strip y={895} s={at('صنف')} size={84} bg={C.cream} lines={[['وعلى كل صنف']]} />
       <Stamp text="تبان!" y={1200} s={at('تبان', 1)} size={120} rot={-6} />
       <Act />
     </Dark>
@@ -105,7 +105,7 @@ export const Features = ({at}) => {
         <Img src={staticFile('app/prices.png')} style={{width: W, position: 'absolute', left: 0, top: -1640 * W / 1080}} />
       </div>
       <Strip y={250} s={at('أسعار')} out={w} size={78} lines={[['أسعار يكتبها ناس'], ['من مدينتك']]} />
-      <Strip y={250} s={w} size={78} bg={C.cream} lines={[['واكتب السعر اللي لقيته'], ['يستفيد غيرك']]} />
+      <Strip y={250} s={w} size={68} bg={C.cream} lines={[['واكتب السعر اللي لقيته'], ['يستفيد غيرك']]} />
       <Src>شاشة الأسعار من تطبيق زاد، من بلاغات الناس وليست رسمية</Src>
     </EmeraldBg>
   );
@@ -121,7 +121,7 @@ export const Cta = ({at}) => {
         <div style={{width: 210, height: 210, borderRadius: 54, background: C.cream, display: 'grid', placeItems: 'center', boxShadow: '0 22px 54px #0007'}}><Logo w={182} /></div>
         <div style={txt(230, 900, C.cream)}>زاد</div>
       </div>
-      <Strip y={440} s={at('يشتري')} size={68} bg={C.cream} lines={[['مين يشتري قبل ما ', {t: 'يشوف السعر؟', c: C.red}], ['منشن له']]} />
+      <Strip y={440} s={at('يشتري')} size={68} bg={C.cream} lines={[['مين يشتري قبل ما'], [{t: 'يشوف السعر؟', c: C.red}, ' منشن له']]} />
       <Tag text="زاد على Google Play" y={1240} s={0.4} size={56} />
     </Dark>
   );
