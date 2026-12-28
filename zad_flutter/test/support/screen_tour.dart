@@ -24,6 +24,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
+import 'package:zad/features/home/data/home_plan_remote.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
 import 'package:zad/features/home/presentation/home_needs.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
@@ -497,6 +498,17 @@ class ScreenTour {
         pantryControllerProvider.overrideWith(() => _Kitchen(_pantry)),
         // A provider on the root cannot see this child's pantry.
         homeNeedsProvider.overrideWithValue(const <String>['رز']),
+        homePlanProvider.overrideWith(
+          (_) async => const HomePlan(
+            attention: <String>['دوا ماما محتاج حد تاني دلوقتي، ومايتأجلش'],
+            left: <String>['يتشتري: لبن وعيش وجبنة وزبادي وبيض'],
+            set: <String>['«توصيل ماما» الساعة 5:00 م'],
+            done: <String>['اتدفع النهارده 140 جنيه: مية'],
+            doneCount: 3,
+            money: 'معاك كاش 460 جنيه بعد اللي اتدفع.',
+            more: 2,
+          ),
+        ),
         tourChefOverride(harness),
         chefPicksProvider.overrideWithValue(const []),
         adsAllowedProvider.overrideWithValue(false),
