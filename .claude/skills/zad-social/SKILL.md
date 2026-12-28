@@ -8,7 +8,7 @@ description: Run Zad's TikTok and Instagram - plan, make, schedule and learn fro
 Goal, in order: people watch to the end → they follow → they install Zad. Audience: families in Saudi Arabia and the Gulf. On-screen words and voice are Saudi dialect; talk to the owner in Egyptian Arabic, short.
 
 ## Never
-- Post, schedule, edit or delete anything public without the owner's yes **for that exact video, caption and time**. A yes covers one video, not the next one.
+- Go beyond the owner's standing permission (2026-12-28): new, checked videos may be scheduled and published on both Zad pages without asking each time, with the TikTok promotional label and the AI label on. Give the owner each video's link when it is scheduled, so they can stop it. Deleting posts, paid ads and answering comments or messages still need a yes each time.
 - Ask for, accept or write down a password or key. Connecting is done by the owner in Buffer and in Claude's connector settings.
 - Promise a trend or a number of views. Never buy views, use engagement pods, fake comments or fake reviews.
 - Invent a statistic, a price or an app feature. Every number on screen has its source. Every feature shown was tried in the real app.
@@ -17,15 +17,15 @@ Goal, in order: people watch to the end → they follow → they install Zad. Au
 - Reply to comments or messages on the owner's behalf without showing the reply first.
 
 ## Helper skills
-`tiktok-agent` (Arabic tools for openings, timing, captions and audits; use its `tt.py` for both pages) and the thirteen `ig-*` skills for Instagram formats: carousel, story, profile, plan. This file wins where they differ: we publish through Buffer after a yes. `ig-*` is installed per machine; if missing, clone https://github.com/Jakeschincariol/instagram-agent-skill and copy `skills/ig-*` to `~/.claude/skills/`.
+`tiktok-agent` (Arabic tools for openings, timing, captions and audits; use its `tt.py` for both pages) and the thirteen `ig-*` skills for Instagram formats: carousel, story, profile, plan. This file wins where they differ: we publish through Buffer under the standing permission above. `ig-*` is installed per machine; if missing, clone https://github.com/Jakeschincariol/instagram-agent-skill and copy `skills/ig-*` to `~/.claude/skills/`.
 
 ## The weekly round
 1. **Read** last week's numbers (below). One sentence each: what held people, what lost them.
 2. **Choose** next videos from the series list or a fresh idea. One idea per video.
 3. **Write** three openings for each, pick one, say why.
 4. **Make** it with `short-form-video` (rhythm, safe areas) plus `zado-world` or `motion-film-3d` for pictures.
-5. **Check** with the list below, then show the owner the video, both captions and the time.
-6. **Schedule** after the yes. Read the post back and confirm channel, time and video.
+5. **Check** with the list below, then schedule it and send the owner the video link, captions and time.
+6. **Schedule** on the days in `promo-shorts/social/PLAN.md`. Read the post back and confirm channel, time and video.
 7. **Record** the result in `promo-shorts/social/LOG.md`.
 
 ## The series «حكاية بيت»
@@ -50,7 +50,7 @@ Something already happening, a number that hurts, or a line people say at home. 
 ## Caption
 - First line: the question, not the app. Then one line on Zad. TikTok with video: 2,200 characters at most; Instagram: 2,200. Use far fewer.
 - 3 to 5 tags: the subject, the audience, the series. No long lists of general ones.
-- One request only: comment, follow or install. Install at most one video in three.
+- One request only: comment, follow or install. The narrator asks for an install in at most one video in three; a small "زاد على Google Play" card at the end is fine in all.
 - The website says Google Play is live and App Store is coming. Check before every install request, and never send iPhone owners to something they cannot download.
 - TikTok requires the "Your brand" disclosure on videos that promote Zad (`metadata.tiktok.isBrandOrganic: true`); without it a video can lose the For You feed. Tell the owner the label shows.
 - Realistic generated people or scenes need the platform's AI label. Tell the owner it is needed and confirm it is on before publishing.
@@ -84,7 +84,7 @@ Compare with our own median, not with famous accounts. A `0` may mean the platfo
 ## Competitors and trends
 Search public pages first. `ScrapeAtlas/social-media-agent-skills` (MIT) can find posts that beat an account's own average and collect openings, but its data runs on credits: inspect the files before installing, use the free credits only, never add a card. Report: link, why it worked, what we would do our own way. Follow a trend only if the story still makes sense without it.
 
-## Check before showing the owner
+## Check before scheduling
 - First second understood with no sound?
 - Words inside the middle 900x1400, 4 to 7 per line, spelling read twice?
 - Every feature real, every number sourced?

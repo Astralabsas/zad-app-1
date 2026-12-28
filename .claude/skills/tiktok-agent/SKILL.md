@@ -54,7 +54,7 @@ Checked 2026-12-28. Check again if older than two months.
 - Music: use only tracks cleared for commercial use.
 
 ## Never
-- Publish, schedule, edit, delete, comment, reply or message without a yes for that exact thing.
+- Publish, schedule, edit, delete, comment, reply or message without a yes for that exact thing. A standing permission recorded in `zad-social` counts as that yes, for what it names only.
 - Automate comments, follows, likes or messages.
 - Invent a number, a review, a customer or a feature.
 - Hide that a video is AI-made or promotional.
