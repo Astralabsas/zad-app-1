@@ -477,7 +477,7 @@ async function buildDay(
     ? minutes(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.now())) ?? 0
     : 0;
   const needs = await loadDayNeeds(sb, {
-    userId, familyId: family, day, today, timeZone, home, currency: money.currency, rides: problem.resources.length > 0 || said.carWith !== null,
+    userId, familyId: family, day, today, timeZone, home, currency: money.currency, country: user?.country, rides: problem.resources.length > 0 || said.carWith !== null,
     said: said.needs.map((n) => ({ ...n, forPerson: named(n.forPerson) })),
   }).catch((): DayNeeds => ({ needs: [], more: 0, missing: ["أدوية البيت ومخزنه"], ride: null, matters: [] }));
   needs.missing.push(...problem.tasks.filter((t) => t.priorityTier === "fixed_critical" && costs.get(t.id) == null).map((t) => `تكلفة «${t.title}»`));

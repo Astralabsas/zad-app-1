@@ -13,23 +13,30 @@ import { runoutOf, type RunoutRow } from "../_shared/pantryRunout.ts";
 import { type Outflow, type OutflowKind, rescuePlan } from "./crisisPriority.ts";
 import { isSurprise } from "./execFamilyRelay.ts";
 import type { SaidNeed } from "./familyDaySaid.ts";
-import { loadPaidRows, paidBefore } from "./ownPurchasePrice.ts";
+import { loadPaidRows, type PaidRow, paidBefore } from "./ownPurchasePrice.ts";
 import { samePantryItem } from "./pantryMatch.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { isVirtual } from "./familyDayPeople.ts";
 import { fairnessReason, NO_LOAD, sortByFairness, type WeeklyLoad } from "./familyDayFairness.ts";
 import { isRepairVisit, openNotes, thingIn } from "./homeMatter.ts";
+import { savedPrices } from "./webPrice.ts";
 
 export type Home = { sender: MeshMember; members: MeshMember[] };
 export type Times = ReadonlyMap<string, readonly ProtectedLifeBlock[]>;
+
+/** A price nobody said: where from, and of which day, already in words. */
+export interface Quote { price: number; source: string; on: string }
 
 export interface DayNeed {
   kind: "medicine" | "grocery";
   name: string;
   forPerson: string | null;
-  /** What the customer said it costs, else what the family paid for one last time; null when neither is known. */
+  /** What the customer said it costs, else the family's own receipts or a saved web price; null when not known. */
   price: number | null;
   priceSaid?: boolean;
+  /** Where `price` is from when it was not said; [other] only when the two sources are more than 20% apart. */
+  quote?: Quote;
+  other?: Quote;
   /** Only the customer's words have it, no record. */
   said?: boolean;
   /** The medicine's account and whether its owner closed it: they decide who else may read the name. */
@@ -57,12 +64,21 @@ export interface DayNeeds {
 /** [recorded] is set only when the customer's own amount is used instead of it. */
 export interface Money { available: number | null; daysLeft: number | null; committed: number; currency: string; recorded?: number | null }
 
-const MAX_STOCK = 3, DAY_MS = 86_400_000;
+const MAX_STOCK = 3, DAY_MS = 86_400_000, PAID_DAYS = 90, APART = 1.2;
 const RIDE = /[أا]وبر|uber|careem|تاكسي|taxi|indrive|ديدي|didi/i;
 const q = (s: string) => `«${s}»`;
 const num = (n: number) => String(Math.round(n * 100) / 100);
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 const meet = (a: Slot, b: Slot) => a.startMin < b.endMin && b.startMin < a.endMin;
+/** The size or strength written in a name: «بنادول ٥٠٠» → 500. */
+const sizes = (s: string): string[] => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/٫/g, ".").match(/\d+(?:\.\d+)?/g) ?? [];
+/** Receipt lines of another size or strength are not this thing. */
+const sameSize = (rows: readonly PaidRow[], name: string): PaidRow[] =>
+  rows.map((r) => ({
+    ...r,
+    lines: (Array.isArray(r.lines) ? r.lines as Array<{ name?: unknown; product?: unknown }> : [])
+      .filter((l) => sizes(name).every((n) => sizes(String(l?.name ?? l?.product ?? "")).includes(n))),
+  }));
 const GENERIC = /^(?:ال)?(?:دواء|دوا|علاج)\s+/;
 /** «دوا الضغط» and «دواء الضغط» are one medicine. */
 const sameNeed = (a: string, b: string) => samePantryItem(a.trim().replace(GENERIC, ""), b.trim().replace(GENERIC, ""));
@@ -77,6 +93,7 @@ type Paid = { title: string | null; merchant_name: string | null; amount: number
 
 export async function loadDayNeeds(sb: SupabaseClient, i: {
   userId: string; familyId: string; day: string; today: string; timeZone?: string; home: Home | null; currency: string;
+  country?: string | null;
   /** Somebody may need an outside ride: look up the last one's price. */
   rides: boolean;
   said: readonly SaidNeed[];
@@ -100,18 +117,12 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
   found.matters = matters;
   if (meds.error) found.missing.push("أدوية البيت");
   if (stock.error) found.missing.push("مخزن البيت");
-  const price = (name: string) => paidBefore(paid, name, 0, currency)?.price ?? null;
   // What the customer says ran out is needed, whatever the count says; a recorded one keeps its owner and its privacy.
   const spoken = (n: Pick<DayNeed, "kind" | "name">) => i.said.find((s) => s.kind === n.kind && sameNeed(s.name, n.name));
-  const priced = <T extends DayNeed>(n: T): T => {
-    const said = spoken(n)?.price ?? null;
-    return said === null ? n : { ...n, price: said, priceSaid: true };
-  };
-  const fromWords = (s: SaidNeed, row?: MedRow): DayNeed =>
-    priced({
-      kind: s.kind, name: s.name, forPerson: s.forPerson ?? row?.for_person ?? null, price: price(s.name), said: true, ownerId: row?.user_id ?? null,
-      hidden: row?.is_private === true, endsOn: day, firstMissing: null, inCharge: null,
-    });
+  const fromWords = (s: SaidNeed, row?: MedRow): DayNeed => ({
+    kind: s.kind, name: s.name, forPerson: s.forPerson ?? row?.for_person ?? null, price: null, said: true, ownerId: row?.user_id ?? null,
+    hidden: row?.is_private === true, endsOn: day, firstMissing: null, inCharge: null,
+  });
 
   const due: Array<DayNeed & { id: string }> = [], noCount: string[] = [];
   for (const m of (meds.data ?? []) as MedRow[]) {
@@ -130,7 +141,7 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
     }).sort((a, b) => a - b);
     due.push({
       id: m.id, kind: "medicine", name: m.name, forPerson: m.for_person ?? others.find((o) => o.userId === m.user_id)?.alias ?? null,
-      price: price(m.name), ownerId: m.user_id, hidden, endsOn: out.runOutDate, firstMissing: out.daysKnown ? doses[covered] ?? null : null, inCharge: null,
+      price: null, ownerId: m.user_id, hidden, endsOn: out.runOutDate, firstMissing: out.daysKnown ? doses[covered] ?? null : null, inCharge: null,
     });
   }
   for (const s of i.said) {
@@ -156,7 +167,7 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
     if (!spoken(need) && mine.some((c) => c.is_completed && Date.parse(c.completed_at ?? "") > Date.now() - 3 * DAY_MS)) continue;
     const open = mine.find((c) => !c.is_completed && c.response_status !== "rejected");
     const who = open && [home?.sender, ...others].find((m) => m?.memberId === open.assigned_to);
-    found.needs.push({ ...priced(need), inCharge: !open ? null : who?.userId === userId ? "إنت" : who?.alias ?? "حد من البيت" });
+    found.needs.push({ ...need, inCharge: !open ? null : who?.userId === userId ? "إنت" : who?.alias ?? "حد من البيت" });
   }
 
   // «prior» is a general habit, not this home's own use, so it is not a reason to send anybody.
@@ -167,7 +178,7 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
     const endsOn = new Date(Date.parse(`${today}T00:00:00Z`) + Math.floor(out.daysLeft) * DAY_MS).toISOString().slice(0, 10);
     if (endsOn > day) continue;
     ends.set(r.item_name, {
-      kind: "grocery", name: r.item_name, forPerson: null, price: price(r.item_name), ownerId: null, hidden: false, endsOn, firstMissing: null,
+      kind: "grocery", name: r.item_name, forPerson: null, price: null, ownerId: null, hidden: false, endsOn, firstMissing: null,
       inCharge: null, left: out.daysLeft,
     });
   }
@@ -176,8 +187,32 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
   const first = (n: DayNeed) => spoken(n) ? 0 : 1;
   const items = [...ends.values()].sort((a, b) => first(a) - first(b) || a.left - b.left || a.name.localeCompare(b.name));
   const named = Math.max(MAX_STOCK, items.filter((n) => spoken(n)).length);
-  found.needs.push(...items.slice(0, named).map(({ left: _left, ...n }) => priced(n)));
+  found.needs.push(...items.slice(0, named).map(({ left: _left, ...n }) => n));
   found.more = Math.max(0, items.length - named);
+
+  // Said, then paid, then a saved web price.
+  const unsaid = found.needs.filter((n) => (spoken(n)?.price ?? null) === null);
+  const web = await savedPrices(sb, {
+    country: i.country, currency,
+    medicines: unsaid.filter((n) => n.kind === "medicine").map((n) => n.name),
+    groceries: unsaid.filter((n) => n.kind === "grocery").map((n) => n.name),
+  });
+  const recent = paid.filter((r) => Date.parse(r.created_at ?? "") >= Date.now() - PAID_DAYS * DAY_MS);
+  const on = (at: string) => new Date(at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", timeZone: i.timeZone });
+  found.needs = found.needs.map((n) => {
+    const said = spoken(n)?.price ?? null;
+    if (said !== null) return { ...n, price: said, priceSaid: true };
+    const own = paidBefore(sameSize(recent, n.name), n.name, 0, currency), net = web.get(n.name);
+    const [first, second] = [
+      own && { price: own.price, source: "بآخر سعر دفعتوه", on: on(own.at!) },
+      net && { price: net.price, source: `من ${net.shop}`, on: on(net.at) },
+    ].filter((q): q is Quote => !!q);
+    if (!first) return n;
+    // Far apart: the plan counts the higher one and says the other.
+    if (!second || Math.max(first.price, second.price) <= Math.min(first.price, second.price) * APART) return { ...n, price: first.price, quote: first };
+    const [high, low] = second.price > first.price ? [second, first] : [first, second];
+    return { ...n, price: high.price, quote: high, other: low };
+  });
 
   const ride = ((rides.data ?? []) as Paid[]).find((t) =>
     RIDE.test(`${t.title ?? ""} ${t.merchant_name ?? ""}`) && Number(t.amount) > 0 && (!t.currency || t.currency === currency)
@@ -185,6 +220,10 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
   found.ride = ride ? Number(ride.amount) : null;
   return found;
 }
+
+const CLOSED = "حاجة للبيت";
+/** The money lines do not name a surprise or a medicine its owner closed. */
+export const closedName = (n: DayNeed) => n.hidden || isSurprise(n.name) ? CLOSED : null;
 
 /** What the solver may spend on appointments: what the needs leave, and never less than the ones that cannot wait. */
 export function headroom(available: number, needs: readonly DayNeed[], tasks: readonly FamilyOrTask[]): number {
@@ -324,22 +363,34 @@ export function dayLines(i: {
 }): { clash: string[]; plan: string[]; after: string[] } {
   const { found, errand, tasks, assignments } = i, { available, currency, recorded } = i.money, outside = i.rides.filter((r) => !r.who);
   const cur = currency ? ` ${currency}` : "", task = (a: TaskAssignment) => tasks.find((t) => t.id === a.taskId);
+  // Where each price is from, said right after its amount.
+  const from = new Map<Outflow, string>();
   const bought: Outflow[] = [
-    ...found.needs.flatMap((n) => n.price === null ? [] : [{ name: n.name, amount: n.price, kind: n.kind }]),
-    ...outside.flatMap((r) => found.ride === null ? [] : [{ name: `توصيلة ${r.task.subjectName}`, amount: found.ride, kind: "transport" as const }]),
+    ...found.needs.flatMap((n) => {
+      if (n.price === null) return [];
+      const o: Outflow = { name: closedName(n) ?? n.name, amount: n.price, kind: n.kind }, { quote: a, other: b } = n;
+      if (a) from.set(o, ` ${a.source} (${a.on}${b ? `، و${num(b.price)} ${b.source} يوم ${b.on}` : ""})`);
+      return [o];
+    }),
+    ...outside.flatMap((r) => {
+      if (found.ride === null) return [];
+      const o: Outflow = { name: `توصيلة ${r.task.subjectName}`, amount: found.ride, kind: "transport" };
+      from.set(o, " بآخر سعر");
+      return [o];
+    }),
   ];
-  const said = new Set(found.needs.filter((n) => n.priceSaid).map((n) => n.name));
   const spend = [...bought, ...assignments.filter((a) => a.totalCost > 0).map((a) => ({ name: a.taskTitle, amount: a.totalCost, kind: KIND[a.priorityTier] }))];
   const spent = sum(spend.map((o) => o.amount)), asked = sum([...bought.map((o) => o.amount), ...tasks.map((t) => t.estimatedCost ?? 0)]);
   const left = available === null ? null : available - spent;
-  const list = (xs: readonly Outflow[]) => xs.map((o) => `${o.name} ${num(o.amount)}${bought.includes(o) && !said.has(o.name) ? " بآخر سعر" : ""}`).join(" + ");
+  /** [sourced] once in the line: the lists that repeat a price leave its source out. */
+  const list = (xs: readonly Outflow[], sourced = true) => xs.map((o) => `${o.name} ${num(o.amount)}${sourced ? from.get(o) ?? "" : ""}`).join(" + ");
   const until = i.money.daysLeft === null ? "" : ` لحد القبض (${daysText(i.money.daysLeft)})`;
 
   const waits = assignments.find((a) => a.action === "defer" && (task(a)?.estimatedCost ?? 0) > 0 && !task(a)?.needsDriver);
   const trip = assignments.find((a) => a.action !== "keep" && task(a)?.needsDriver);
   const fixed = trip && tasks.find((t) => t.needsDriver && !t.reschedulable && t.id !== trip.taskId);
   const missing = [
-    ...found.needs.filter((n) => n.price === null).map((n) => `سعر ${q(n.name)}`), ...found.missing,
+    ...found.needs.filter((n) => n.price === null).map((n) => `سعر ${closedName(n) ?? q(n.name)}`), ...found.missing,
     ...((trip || outside.length) && found.ride === null ? ["سعر التوصيلة الخارجية"] : []),
     ...(available === null && (asked > 0 || found.needs.length) ? ["ميزانية الشهر"] : []),
   ];
@@ -372,7 +423,7 @@ export function dayLines(i: {
     const r = rescuePlan(available!, spend);
     after.push(
       `الفلوس: المتاح ${num(available!)}${cur}${own} والضروري ${num(spent)} (${list(spend)})، يعني ناقص ${num(-left)}${until}. ` +
-        `يتغطّى الأول: ${list(r.payNow) || "ولا حاجة"}. محتاج قرارك: ${list(r.uncovered)}.`,
+        `يتغطّى الأول: ${list(r.payNow, false) || "ولا حاجة"}. محتاج قرارك: ${list(r.uncovered, false)}.`,
     );
     why.push("الدوا والصحة بيتغطّوا قبل أي مصروف تاني");
   } else if (left !== null && (spent > 0 || found.needs.length || recorded !== undefined)) {
@@ -394,7 +445,7 @@ export function dayLines(i: {
     (found.ride === null || left === null ? "" : found.ride <= left ? `، ويفضل ${num(left - found.ride)}` : ` بس مش هتكفي: الفاضل ${num(left)}`);
   const back = outside.length ? `توصيل ${outside[0].task.subjectName} بالعربية لو رجعت البيت قبل ${clock(outside[0].task.startMin)}` : "";
   const option = left !== null && left < 0
-    ? `${rescuePlan(available!, spend).uncovered.map((o) => q(o.name)).join(" و")} بعد القبض لو الحالة تستحمل، أو ${num(-left)}${cur} من بره الميزانية`
+    ? `${rescuePlan(available!, spend).uncovered.map((o) => o.name === CLOSED ? o.name : q(o.name)).join(" و")} بعد القبض لو الحالة تستحمل، أو ${num(-left)}${cur} من بره الميزانية`
     : waits && left !== null
     ? `${q(waits.taskTitle)} في ميعاده لو ماعدّاش ${num(left)}${cur}، أو بعد القبض`
     : trip
