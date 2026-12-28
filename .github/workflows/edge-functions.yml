@@ -631,6 +631,8 @@ jobs:
           tail -n 1 /tmp/e2e-problem.log | grep -qx 'e2e: all checks passed'
           E2E_TEMPLATE=zad_replica bash supabase/sql/e2e/run_family_problem_e2e.sh water_cut_e2e | tee /tmp/e2e-water.log
           tail -n 1 /tmp/e2e-water.log | grep -qx 'e2e: all checks passed'
+          E2E_TEMPLATE=zad_replica bash supabase/sql/e2e/run_family_problem_e2e.sh day_changes_e2e | tee /tmp/e2e-day.log
+          tail -n 1 /tmp/e2e-day.log | grep -qx 'e2e: all checks passed'
 
   # النشر من الريبو، بعد ما الفحص يعدي — مش من على جهاز حد.
   #
