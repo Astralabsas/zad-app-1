@@ -304,7 +304,7 @@ import { emergencyCard, emergencyCountry } from "./emergency.ts";
 import { newPollMetadata } from "./familyPolls.ts";
 import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
 // FCM — إشعار فوري للجهاز (الوعي اللحظي حتى والتطبيق مقفول).
-import { proposalPushText, pushToDevice, pushToTelegram } from "./push.ts";
+import { proposalPushText, pushToDevice, pushToTelegram, tellPerson } from "./push.ts";
 import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
 import {
   createGlucoseStreamGate, GLUCOSE_PROMPT_RULE, glucoseUserText, guardGlucose, HEALTH_CLOSED_REPLY, mentionsGlucose,
@@ -4736,7 +4736,7 @@ ${Array.isArray(snap?.family_facts) && snap.family_facts.length ? `   - **family
 
 6. الأرقام والمصادر زي SOUL: لو نتيجة الأداة فيها الإجابة قولها ومعاها المصدر — **ممنوع تقول «مش لاقي» والإجابة قدامك**؛ مارجّعتش حاجة فعلاً ⇒ جملة واحدة ومتغيّرش الموضوع.
 ${snap?.spend_by_person ? "   - **spend_by_person** = الصرف على كل شخص في البيت آخر ٣٠ يوم (اللي اتسجل له بس). «صرفنا كام على يوسف؟» منه، وقول إنه اللي اتسجل ليه بالاسم مش كل اللي اتصرف عليه.\n" : ""}${(!lean || offers("open_support_ticket")) ? `6ج. **شكوى أو مشكلة محتاجة إنسان** (عطل في التطبيق، «عايز أكلم حد»، حاجة مقدرتش تحلها معاه) ⇒ open_support_ticket بملخص المشكلة بكلامه، وقوله إن الفريق هيرد عليه. عايز يكلم موظف دلوقتي ⇒ live=true.
-` : ""}${(!lean || offers("rule:channels")) ? `6ب. **قدراتك في كل قناة**: في التطبيق بتكلم العميل كتابة وصوت. في تليجرام بترد كتابة، والتنبيهات المهمة (الدوا، المواعيد، الصبح) بتوصله فويس. متقولش «أنا تكست بس»، ولو طلب ترد عليه فويس في تليجرام قوله إن ده لسه مش متاح في الرد العادي وإن الصوت شغال في التطبيق.
+` : ""}${(!lean || offers("rule:channels")) ? `6ب. **قدراتك في كل قناة**: في التطبيق بتكلم العميل كتابة وصوت. في تليجرام بتسمع الفويس وتقرا الصور والمكان، وترد كتابة، وترد بفويس لما يبعتلك فويس (لحد ٤ في اليوم)، والتنبيهات المهمة بتوصله فويس. متقولش «أنا تكست بس».
 ` : ""}${CONFIRM_REQUIRED_TOOLS.some(offers) ? `7. أدوات الفلوس: طلبه الصريح ⇒ نادِ الأداة فوراً من غير «أسجلها؟». **ممنوع «تم/عدلت/مسحت»** غير لو نتيجة الأداة قالت كده.
    - status=awaiting_user_confirmation: **متقولش إنه اتسجل**؛ قول إنك محتاج موافقته، من غير نص تقني.
 ` : ""}   - **متحكيش نتايج الأدوات للعميل زي ما هي أبداً.** دي رسايل نظام ليك إنت. اللي بيتقال للعميل جملة بشرية بلغته.
@@ -5861,7 +5861,7 @@ async function handleRequest(req: Request): Promise<Response> {
       });
       console.log(`[home_state] refreshed=${result.refreshed} failed=${result.failed}`);
       const told = await runDayChange(sbHome, fresh, {
-        push: (uid, title, text) => pushToDevice(sbHome, uid, title, text),
+        push: tellPerson(sbHome),
         word: async (uid, text, names) => inDialect(text, await customerDialect(sbHome, uid), names),
       });
       if (told) console.log(`[day_change] told=${told}`);
@@ -5958,28 +5958,28 @@ async function handleRequest(req: Request): Promise<Response> {
         const sbMeet = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         // A meeting failure must not stop the daily digest below.
         try {
-          console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, (userId, title, text) => pushToDevice(sbMeet, userId, title, text, { route: "family", moment: "family_meeting" }), new Date(), run))}`);
+          console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, tellPerson(sbMeet, { route: "family", moment: "family_meeting" }), new Date(), run))}`);
         } catch (e) { console.error("[family_meeting] failed:", (e as Error).message); }
       }
       // 4.14: سؤال تصحيح المخزون (خلف ZAD_STOCK_ASK) على نفس الكرون؛ فشله ماينفعش يوقف الموجز.
       if (stockAskEnabled((k) => Deno.env.get(k))) {
         const sbStock = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[stock_ask] ${JSON.stringify(await runStockAsk(sbStock, (userId, title, text) => pushToDevice(sbStock, userId, title, text, { route: "pantry", moment: "stock_ask" }), new Date(), run))}`);
+          console.log(`[stock_ask] ${JSON.stringify(await runStockAsk(sbStock, tellPerson(sbStock, { route: "pantry", moment: "stock_ask" }), new Date(), run))}`);
         } catch (e) { console.error("[stock_ask] failed:", (e as Error).message); }
       }
       // 4.11/4.13: تجهيز الرحلة (خلف ZAD_TRAVEL_KIT) على نفس الكرون؛ فشله ماينفعش يوقف الباقي.
       if (travelKitEnabled((k) => Deno.env.get(k))) {
         const sbTrip = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[travel_kit] ${JSON.stringify(await runTravelKit(sbTrip, (userId, title, text) => pushToDevice(sbTrip, userId, title, text, { route: "pharmacy", moment: "travel_kit" }), new Date(), run))}`);
+          console.log(`[travel_kit] ${JSON.stringify(await runTravelKit(sbTrip, tellPerson(sbTrip, { route: "pharmacy", moment: "travel_kit" }), new Date(), run))}`);
         } catch (e) { console.error("[travel_kit] failed:", (e as Error).message); }
       }
       if (!familyDigestEnabled((k) => Deno.env.get(k))) {
         return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       }
       const sbDigest = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const summary = await runFamilyDigest(sbDigest, (userId, title, text) => pushToDevice(sbDigest, userId, title, text, { route: "family" }), new Date(), run);
+      const summary = await runFamilyDigest(sbDigest, tellPerson(sbDigest, { route: "family" }), new Date(), run);
       console.log(`[family_digest] ${JSON.stringify(summary)}`);
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
@@ -5995,14 +5995,14 @@ async function handleRequest(req: Request): Promise<Response> {
       if (awareEnabled()) {
         const sbAw = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[aware] ${JSON.stringify(await runAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
+          console.log(`[aware] ${JSON.stringify(await runAware(sbAw, tellPerson(sbAw, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
         } catch (e) { console.error("[aware] failed:", (e as Error).message); }
         try {
-          console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
+          console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, tellPerson(sbAw, { route: "home", moment: "aware_suggest" }), new Date(), run))}`);
         } catch (e) { console.error("[aware:fam] failed:", (e as Error).message); }
         try {
           const told = await runAskHappened(sbAw, {
-            push: (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" }),
+            push: tellPerson(sbAw, { route: "home", moment: "aware_suggest" }),
             word: async (userId, text) => inDialect(text, await customerDialect(sbAw, userId)),
           }, new Date(), run);
           if (told) console.log(`[ask_happened] told=${told}`);
@@ -6012,13 +6012,13 @@ async function handleRequest(req: Request): Promise<Response> {
       if (routineDelegationEnabled()) {
         const sbRt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[routine] ${JSON.stringify(await runRoutineDelegations(sbRt, (userId, title, text) => pushToDevice(sbRt, userId, title, text, { route: "pantry", moment: "routine_delegation" }), new Date(), undefined, run))}`);
+          console.log(`[routine] ${JSON.stringify(await runRoutineDelegations(sbRt, tellPerson(sbRt, { route: "pantry", moment: "routine_delegation" }), new Date(), undefined, run))}`);
         } catch (e) { console.error("[routine] failed:", (e as Error).message); }
       }
       if (weeklyPredictEnabled()) {
         const sbWp = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
         try {
-          console.log(`[weekly_predict] ${JSON.stringify(await runWeeklyPredictor(sbWp, (userId, title, text) => pushToDevice(sbWp, userId, title, text, { route: "home", moment: "weekly_predict" }), new Date(), run))}`);
+          console.log(`[weekly_predict] ${JSON.stringify(await runWeeklyPredictor(sbWp, tellPerson(sbWp, { route: "home", moment: "weekly_predict" }), new Date(), run))}`);
         } catch (e) { console.error("[weekly_predict] failed:", (e as Error).message); }
       }
       if (!wakeSuggestEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
@@ -6033,7 +6033,7 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       if (!attentionCapEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       const sbAtt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-      const summary = await runAttentionDigest(sbAtt, (userId, title, text) => pushToDevice(sbAtt, userId, title, text, undefined, false, false), Date.now(), { part: body.part, parts: body.parts });
+      const summary = await runAttentionDigest(sbAtt, tellPerson(sbAtt, undefined, false), Date.now(), { part: body.part, parts: body.parts });
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
 

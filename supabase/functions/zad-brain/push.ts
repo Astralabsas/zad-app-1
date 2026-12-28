@@ -376,3 +376,20 @@ export async function pushToTelegram(
     return "failed";
   }
 }
+
+/** One message on the phone and on Telegram, counted once against the day's cap. */
+export const tellPerson = (
+  sb: SupabaseClient,
+  extra?: Record<string, string>,
+  attention?: { critical: boolean } | false,
+  send: { pushToDevice: typeof pushToDevice; pushToTelegram: typeof pushToTelegram } = { pushToDevice, pushToTelegram },
+) =>
+  async (userId: string, title: string, body: string): Promise<PushDelivery> => {
+    const phone = await send.pushToDevice(sb, userId, title, body, extra, false, attention);
+    if (phone === "capped") return "capped";
+    const tg = await send.pushToTelegram(
+      userId, title, body, undefined, undefined, false, undefined, undefined, undefined,
+      undefined, undefined, undefined, undefined, undefined, true,
+    );
+    return phone !== "sent" && tg === "delivered" ? "sent" : phone;
+  };

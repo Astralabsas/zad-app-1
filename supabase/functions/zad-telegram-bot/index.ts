@@ -35,6 +35,7 @@ import { mediaGate } from "./entitlement.ts";
 import { VISION_UNAVAILABLE_MESSAGE } from "../zad-core-intelligence/meter.ts";
 import { decideNotificationPush, HELD_PUSH_MAX_AGE_MS, HELD_PUSH_REASONS, isPlanWelcome, notificationText, PUSH_GAP_MS, validNotificationId } from "./notificationPush.ts";
 import { routePhoto } from "./photoRoute.ts";
+import { type IncomingPicture, pictureOf, PLACE_FAILED, PLACE_OF_CHILD, PLACE_SAVED, unsupportedKindReply } from "./incomingFile.ts";
 import {
   type BankMatch, linkKeyboard, linkQuestion, parseBankCandidates, parseLinkCallback, parseSeparateCallback, pickLinkCandidate,
 } from "./receiptBankMatch.ts";
@@ -2200,11 +2201,16 @@ bot.on("message:location", async (ctx) => {
     await ctx.reply("أهلاً! لو عندك كود ربط من تطبيق زاد ابعته كده: /start الكود");
     return;
   }
-  const { error } = await sb.from("zad_users").update({ ...coarsePoint(ctx.message.location), last_location_at: new Date().toISOString() }).eq("id", userId);
+  const { data, error } = await sb.from("zad_users")
+    .update({ ...coarsePoint(ctx.message.location), last_location_at: new Date().toISOString() })
+    .eq("id", userId).select("last_lat").maybeSingle();
   if (error) console.error("location not saved:", error.message);
-  await ctx.reply(error
-    ? "معلش، المكان ماتحفظش. ابعته تاني."
-    : "تمام، عرفت مكانك التقريبي. اسألني: «أشتري إيه ومنين وإيه الأرخص؟»");
+  const reply = error ? PLACE_FAILED : data?.last_lat == null ? PLACE_OF_CHILD : PLACE_SAVED;
+  await ctx.reply(reply);
+  await recordConversation(sb, userId, [
+    { role: "user", text: "[بعت مكانه على تليجرام]" },
+    { role: "assistant", text: reply },
+  ]);
 });
 
 bot.on("message:voice", async (ctx) => {
@@ -2312,7 +2318,19 @@ function captureReplies(ctx: any): string[] {
   return said;
 }
 
-bot.on("message:photo", async (ctx, next) => {
+bot.on(["message:video", "message:video_note", "message:audio", "message:contact"], async (ctx) => {
+  const reply = unsupportedKindReply(ctx.message);
+  if (!reply) return;
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const userId = await resolveUserId(sb, ctx.chat.id);
+  await ctx.reply(userId ? reply : "أهلاً! لو عندك كود ربط من تطبيق زاد ابعته كده: /start الكود");
+});
+
+bot.on(["message:photo", "message:document"], async (ctx, next) => {
+  if (!pictureOf(ctx.message)) {
+    await next();
+    return;
+  }
   const said = captureReplies(ctx);
   await next();
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -2351,7 +2369,11 @@ const FLYER_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/zad-flyers/`;
  * وكل عرض بيدخل zad_deals بـ`flyer` ورابط الصورة — فتحية الصبح بتبعت النشرة نفسها للي محتاج الصنف. شات الأدمن بس:
  * عميل بيبعت صورة = فاتورة زي ما هي، ومحدش غير المالك يقدر يدخّل عروض.
  */
-async function handleFlyerPhoto(ctx: Context & { message: { photo: Array<{ file_id: string }>; caption?: string } }): Promise<void> {
+async function handleFlyerPhoto(
+  ctx: Context & { message: { photo?: Array<{ file_id: string }>; document?: { file_id?: string; mime_type?: string | null; file_size?: number | null }; caption?: string } },
+  pic: IncomingPicture | null = pictureOf(ctx.message),
+): Promise<void> {
+  if (!pic) return;
   const parsed = parseFlyerCaption(ctx.message.caption);
   if (!parsed) {
     await ctx.reply(FLYER_HOW_TO);
@@ -2368,14 +2390,14 @@ async function handleFlyerPhoto(ctx: Context & { message: { photo: Array<{ file_
     return;
   }
   await ctx.replyWithChatAction("typing");
-  const sizes = ctx.message.photo;
-  const bytes = await downloadTelegramFileBytes(sizes[sizes.length - 1].file_id);
+  const bytes = await downloadTelegramFileBytes(pic.fileId);
   if (!bytes) {
     await ctx.reply("معلش، مقدرتش أنزّل الصورة — جرب تاني.");
     return;
   }
-  const path = `${target.country}/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.jpg`;
-  const { error: upErr } = await sb.storage.from("zad-flyers").upload(path, new Uint8Array(bytes), { contentType: "image/jpeg" });
+  const ext = pic.mime === "image/png" ? "png" : pic.mime === "image/webp" ? "webp" : "jpg";
+  const path = `${target.country}/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
+  const { error: upErr } = await sb.storage.from("zad-flyers").upload(path, new Uint8Array(bytes), { contentType: pic.mime });
   if (upErr) {
     console.error("[flyer] upload failed:", upErr.message);
     await ctx.reply(FLYER_SAVE_FAILED);
@@ -2409,11 +2431,18 @@ async function handleFlyerPhoto(ctx: Context & { message: { photo: Array<{ file_
   await ctx.reply(flyerReply(target.store, { read: !!reply?.ok, put, refused, items, until }));
 }
 
-bot.on("message:photo", async (ctx) => {
+bot.on(["message:photo", "message:document"], async (ctx) => {
+  const pic = pictureOf(ctx.message);
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   const userId = await resolveUserId(sb, ctx.chat.id);
+  if (!pic) {
+    const reply = unsupportedKindReply(ctx.message);
+    if (!reply) return;
+    await ctx.reply(userId ? reply : "أهلاً! لو عندك كود ربط من تطبيق زاد ابعته كده: /start الكود");
+    return;
+  }
   if (isFlyerPhoto(ctx.chat.id, adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID")), !!userId, ctx.message.caption)) {
-    await handleFlyerPhoto(ctx);
+    await handleFlyerPhoto(ctx, pic);
     return;
   }
   if (!userId) {
@@ -2435,10 +2464,7 @@ bot.on("message:photo", async (ctx) => {
 
   await ctx.replyWithChatAction("typing");
 
-  // آخر عنصر في مصفوفة PhotoSize دايماً أعلى دقة بعتها تليجرام (الترتيب تصاعدي مضمون)
-  const sizes = ctx.message.photo;
-  const largest = sizes[sizes.length - 1];
-  const bytes = await downloadTelegramFileBytes(largest.file_id);
+  const bytes = await downloadTelegramFileBytes(pic.fileId);
   if (!bytes) {
     await refund();
     await ctx.reply("معلش، مقدرتش أنزّل الصورة — جرب تاني.");
@@ -2447,7 +2473,7 @@ bot.on("message:photo", async (ctx) => {
 
   const result = await callCoreIntelligence<AnalyzeReceiptResult>("analyze_receipt", {
     image_base64: arrayBufferToBase64(bytes),
-    mime_type: "image/jpeg", // تليجرام بيضغط صور الـ photo دايماً JPEG
+    mime_type: pic.mime,
   });
   if (!result) {
     // المزوّد واقع أو حصته خلصت — مش مشكلة الصورة.
