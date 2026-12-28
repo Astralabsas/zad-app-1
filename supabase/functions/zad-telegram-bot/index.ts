@@ -23,6 +23,7 @@ import { attentionMeta, attentionTake } from "../_shared/attentionCap.ts";
 import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/searchHealthAlert.ts";
 import { decideFlyerAlert, type FlyerReadRow } from "../_shared/flyerHealthAlert.ts";
 import { decideOpsAlert, type AlertLogRow, type BudgetStatus, type CronJobRow, type HttpCalls } from "../_shared/opsAlert.ts";
+import { logServerLoad } from "../_shared/serverLoad.ts";
 import { tokenlessFetch } from "../_shared/tokenlessFetch.ts";
 import { type CoverageReport, decideForecastReport } from "../_shared/forecastReport.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
@@ -4268,6 +4269,7 @@ Deno.serve(async (req: Request) => {
         sb.from("zad_admin_alert_log").select("kind,last_sent,state"),
         sb.rpc("zad_diag_http_calls"),
         sb.rpc("zad_google_budget_status"),
+        logServerLoad(SUPABASE_URL, SERVICE_ROLE_KEY),
       ]);
       // Without the log there is no cooldown, so nothing is sent. Any other failed read is itself a fault to report.
       if (log.error) {
