@@ -105,9 +105,12 @@ class _SectionState extends ConsumerState<BudgetTransactionsSection> {
           style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
         ),
         const SizedBox(height: ZadSpacing.xs),
-        Row(
+        // Wrap so large amounts do not overflow narrow screens at big text.
+        Wrap(
+          spacing: ZadSpacing.sm,
+          runSpacing: ZadSpacing.xs,
           children: <Widget>[
-            if (widget.income > 0) ...<Widget>[
+            if (widget.income > 0)
               Text(
                 '+${'${budgetMoney(widget.income)} $currency'.trim()}',
                 textDirection: TextDirection.ltr,
@@ -116,8 +119,6 @@ class _SectionState extends ConsumerState<BudgetTransactionsSection> {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(width: ZadSpacing.sm),
-            ],
             if (widget.spent > 0)
               Text(
                 '−${'${budgetMoney(widget.spent)} $currency'.trim()}',

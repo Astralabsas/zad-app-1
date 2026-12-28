@@ -204,11 +204,15 @@ class ZadBudgetCard extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // Wrap so large text scales stack the figures instead of overflowing.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 16,
+                runSpacing: 12,
                 children: figures.map((figure) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         figure.$1,
@@ -228,11 +232,13 @@ class ZadBudgetCard extends StatelessWidget {
                 }).toList(),
               ),
               const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 46,
+              // IntrinsicHeight keeps both actions equal height while growing
+              // vertically with large text instead of clipping at 46dp.
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
                       child: TextButton(
                         key: const ValueKey('budget-primary'),
                         onPressed: onPrimary,
@@ -244,6 +250,7 @@ class ZadBudgetCard extends StatelessWidget {
                         ),
                         child: Text(
                           primaryLabel,
+                          textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -251,11 +258,8 @@ class ZadBudgetCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: SizedBox(
-                      height: 46,
+                    const SizedBox(width: 10),
+                    Expanded(
                       child: TextButton(
                         key: const ValueKey('budget-secondary'),
                         onPressed: onSecondary,
@@ -269,6 +273,7 @@ class ZadBudgetCard extends StatelessWidget {
                         ),
                         child: Text(
                           secondaryLabel,
+                          textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -276,8 +281,8 @@ class ZadBudgetCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

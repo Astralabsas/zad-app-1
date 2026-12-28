@@ -160,12 +160,21 @@ class MedicineCard extends ConsumerWidget {
           if (invalid)
             InkWell(
               onTap: () => unawaited(showDoseTimesSheet(context, medicine)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: ZadSpacing.sm),
-                child: Text(
-                  l.phBadDoseTime,
-                  style: ZadType.labelSmall.copyWith(
-                    color: ZadColors.terracottaRust,
+              // Keep the tappable warning at least 44x44 for accessibility.
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: ZadSpacing.sm),
+                    child: Text(
+                      l.phBadDoseTime,
+                      style: ZadType.labelSmall.copyWith(
+                        color: ZadColors.terracottaRust,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -209,11 +218,24 @@ class MedicineCard extends ConsumerWidget {
                   ((dosage?.isNotEmpty ?? false) ||
                       medicine.doseTimes.isNotEmpty))
                 InkWell(
+                  borderRadius: BorderRadius.circular(ZadRadii.pill),
                   onTap: () =>
                       unawaited(showConfirmQuantity(context, ref, medicine)),
-                  child: MedicineBadge(
-                    text: l.phConfirmQtyBadge,
-                    color: ZadColors.mustardOchre,
+                  // Keep the confirm-quantity tap target at least 44x44.
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: MedicineBadge(
+                        text: l.phConfirmQtyBadge,
+                        color: ZadColors.mustardOchre,
+                      ),
+                    ),
                   ),
                 ),
             ],

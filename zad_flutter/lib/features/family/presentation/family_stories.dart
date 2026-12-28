@@ -49,46 +49,44 @@ class FamilyStories extends ConsumerWidget {
     final roster = ref.watch(familyRosterProvider).value;
     final now = ref.read(nowProvider)();
     final l = context.l10n;
-    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final members = <FamilyMember>[
       ...family.members.where((m) => m.userId == _me(ref)),
       ...family.members.where((m) => m.userId != _me(ref)),
     ];
-    return SizedBox(
-      height: 132 + 40 * (scale - 1).clamp(0, 0.6),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            for (final (i, m) in members.indexed)
-              ZadSlideIn(
-                index: i,
-                child: _Story(
-                  member: rosterFromMember(m, roster?.byId(m.id)),
-                  // The same words the members page says, from the same data.
-                  status: m.userId == _me(ref)
-                      ? l.wsOnlineNow
-                      : rosterLastSeenText(
-                          l,
-                          rosterFromMember(m, roster?.byId(m.id)),
-                          now,
-                        ),
-                  online:
-                      m.userId == _me(ref) ||
-                      _online(m, roster?.byId(m.id), now),
-                  onTap: () => onOpen(m),
-                ),
+    // Let the row size naturally to its tallest tile so large text never
+    // overflows a fixed height.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (final (i, m) in members.indexed)
+            ZadSlideIn(
+              index: i,
+              child: _Story(
+                member: rosterFromMember(m, roster?.byId(m.id)),
+                // The same words the members page says, from the same data.
+                status: m.userId == _me(ref)
+                    ? l.wsOnlineNow
+                    : rosterLastSeenText(
+                        l,
+                        rosterFromMember(m, roster?.byId(m.id)),
+                        now,
+                      ),
+                online:
+                    m.userId == _me(ref) ||
+                    _online(m, roster?.byId(m.id), now),
+                onTap: () => onOpen(m),
               ),
-            _Story(
-              member: null,
-              label: l.familyAddLabel,
-              online: false,
-              onTap: onAdd,
             ),
-          ],
-        ),
+          _Story(
+            member: null,
+            label: l.familyAddLabel,
+            online: false,
+            onTap: onAdd,
+          ),
+        ],
       ),
     );
   }
@@ -154,6 +152,7 @@ class _Story extends StatelessWidget {
           child: SizedBox(
             width: 88,
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 if (m == null)
                   const _AddCircle(size: _ring)

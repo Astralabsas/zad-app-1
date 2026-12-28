@@ -176,14 +176,18 @@ class _Row extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Row(
+                  // Wrap so long spent/limit labels move below the category
+                  // name instead of overflowing on narrow screens at big text.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: ZadSpacing.sm,
+                    runSpacing: ZadSpacing.xs,
                     children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          line.category,
-                          style: ZadType.labelLarge.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                      Text(
+                        line.category,
+                        style: ZadType.labelLarge.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
