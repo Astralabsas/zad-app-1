@@ -24,3 +24,8 @@ Deno.test("quiet: urgent always rings", () => {
   assertEquals(shouldSendQuiet(T, "Africa/Cairo", DEFAULT_QUIET, undefined, true), false);
   assertEquals(isUrgentPush({ moment: "morning_greeting" }), false);
 });
+Deno.test("quiet: a reminder the customer set rings at night, an hourly one does not", () => {
+  assertEquals(shouldSendQuiet(T, "Africa/Cairo", DEFAULT_QUIET, { moment: "appointment_soon", recurrence: "once" }), false);
+  assertEquals(shouldSendQuiet(T, "Africa/Cairo", DEFAULT_QUIET, { moment: "appointment_soon", recurrence: "daily" }), false);
+  assertEquals(shouldSendQuiet(T, "Africa/Cairo", DEFAULT_QUIET, { moment: "appointment_soon", recurrence: "hourly" }), true);
+});

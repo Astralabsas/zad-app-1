@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { alarmForLastReminder, asksOnlyForAlarm, bareCancel, NOT_RUNG } from "./alarmTalk.ts";
+import { alarmForLastReminder, asksOnlyForAlarm, bareCancel, NOT_RUNG, ringAt } from "./alarmTalk.ts";
 import { NO_SURE_LINK, withoutInventedLinks } from "./dealLink.ts";
 import type { AlarmSender } from "./nativeAlarm.ts";
 import { takenNotVisited } from "./scheduleGuard.ts";
@@ -67,4 +67,15 @@ Deno.test("a link nobody gave Zad is not sent; one from a tool or the snapshot s
   const amazon = "https://www.amazon.eg/s?k=tea";
   assertEquals(withoutInventedLinks(amazon, ""), amazon);
   assertEquals(withoutInventedLinks("مفيش لينك.", ""), "مفيش لينك.");
+});
+
+Deno.test("a minute away is a countdown, later is the clock's own time", async () => {
+  const got: Array<Record<string, string>> = [];
+  const sender: AlarmSender = { configured: () => true, send: (_t, d) => { got.push(d); return Promise.resolve("ok"); } };
+  const ask = (ms: number) => ringAt(fake([]).sb, "u", "Africa/Cairo", new Date(Date.now() + ms).toISOString(), "الفرن", sender, true);
+  assert(await ask(20_000));
+  assert(await ask(30 * 60_000));
+  assert(!await ask(-1_000));
+  assertEquals(got.map((d) => d.action), ["SET_NATIVE_TIMER", "SET_NATIVE_ALARM"]);
+  assert(Math.abs(Number(got[0].durationSeconds) - 20) <= 1);
 });

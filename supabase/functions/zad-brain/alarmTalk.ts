@@ -1,6 +1,6 @@
 // An alarm asked for with a reminder: what the phone did is said, and one asked for right after a reminder is for that reminder.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { type AlarmSender, setNativeAlarm } from "./nativeAlarm.ts";
+import { type AlarmSender, setNativeAlarm, setNativeTimer } from "./nativeAlarm.ts";
 import { plain } from "./saidTime.ts";
 
 /** Asked to ring, and no phone took it. The Gulf versions are in guardReplies.ts. */
@@ -24,8 +24,17 @@ const localParts = (iso: string, tz: string) =>
 export async function ringAt(sb: SupabaseClient, userId: string, tz: string, startsAt: string, label: string, sender?: AlarmSender, enabled?: boolean): Promise<boolean> {
   const ahead = Date.parse(startsAt) - Date.now();
   if (!(ahead > 0 && ahead <= 86_400_000)) return false;
-  const [hour, minute] = localParts(startsAt, tz);
-  return (await setNativeAlarm(sb, userId, { hour, minute, label }, sender, enabled)).includes('"status":"sent"');
+  // «بعد دقيقة»: a push that lands past the minute would set the clock for tomorrow; a countdown cannot.
+  let res: string;
+  if (ahead <= 120_000) {
+    res = await setNativeTimer(sb, userId, { duration_seconds: Math.max(1, Math.round(ahead / 1000)), label }, sender, enabled);
+  } else {
+    const [hour, minute] = localParts(startsAt, tz);
+    res = await setNativeAlarm(sb, userId, { hour, minute, label }, sender, enabled);
+  }
+  const sent = res.includes('"status":"sent"');
+  if (!sent) console.warn("[alarm] not sent:", /"reason":"(\w+)"/.exec(res)?.[1] ?? "switched off or refused");
+  return sent;
 }
 
 /** The reminder saved in the last quarter of an hour and still ahead. null = none, and the model answers. */
