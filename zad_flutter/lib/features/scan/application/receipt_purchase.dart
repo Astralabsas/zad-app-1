@@ -113,8 +113,16 @@ Future<void> afterReceiptPurchase(
   required List<PurchaseLine> lines,
   PharmacyIntakePlan? pharmacy,
 }) async {
-  ref.read(transactionsControllerProvider.notifier).reloadFromCache();
-  ref.read(budgetControllerProvider.notifier).recomputePending();
+  try {
+    ref.read(transactionsControllerProvider.notifier).reloadFromCache();
+  } on Object {
+    // Best effort: the purchase is already queued.
+  }
+  try {
+    ref.read(budgetControllerProvider.notifier).recomputePending();
+  } on Object {
+    // Best effort: the purchase is already queued.
+  }
   if (pharmacy != null && pharmacy.bought.isNotEmpty) {
     try {
       final shopping = ref.read(shoppingListRepositoryProvider);
@@ -126,10 +134,14 @@ Future<void> afterReceiptPurchase(
     }
   }
   if (ref.mounted) {
-    ref
-      ..invalidate(pantryControllerProvider)
-      ..invalidate(shoppingControllerProvider)
-      ..invalidate(pharmacyControllerProvider);
+    try {
+      ref
+        ..invalidate(pantryControllerProvider)
+        ..invalidate(shoppingControllerProvider)
+        ..invalidate(pharmacyControllerProvider);
+    } on Object {
+      // Best effort: the screens catch up on next refresh.
+    }
   }
 }
 

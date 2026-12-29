@@ -38,6 +38,23 @@ export interface WhereToBuy {
 const DAY_MS = 86_400_000;
 export const WHERE_WINDOW_DAYS = 21;
 
+function dealStillValid(validUntil: string | null | undefined, nowMs: number): boolean {
+  if (!validUntil) return true;
+  const raw = String(validUntil).trim();
+  if (!raw) return true;
+  const day = raw.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    if (day < new Date(nowMs).toISOString().slice(0, 10)) return false;
+    if (raw.length > 10 && !/^T00:00:00(\.000)?(Z|[+-]00:00)?$/i.test(raw.slice(10))) {
+      const t = Date.parse(raw);
+      if (Number.isFinite(t) && t <= nowMs) return false;
+    }
+    return true;
+  }
+  const t = Date.parse(raw);
+  return Number.isFinite(t) && t > nowMs;
+}
+
 export function whereToBuy(
   item: string,
   reports: readonly WhereReport[],
@@ -59,7 +76,8 @@ export function whereToBuy(
   const floorMet = priced.length >= CROWD_MIN_HOMES && homesIn(priced, homeOf) >= CROWD_MIN_HOMES;
   const typical = floorMet ? Math.round(medianOf(priced.map((r) => Number(r.price)))! * 100) / 100 : null;
 
-  // آخر بلاغ لكل محل.
+  // آخر بلاغ لكل محل (الأسعار الشاذة بتتستبعد زي typical عشان ماتطلعش «الأرخص»).
+  const validPriced = new Set(priced);
   const byStore = new Map<string, { store: string; at: number; price: number | null }>();
   for (const r of matching) {
     const k = storeKey(r.store_name!);
@@ -67,17 +85,24 @@ export function whereToBuy(
     const at = Date.parse(r.timestamp!);
     const prev = byStore.get(k);
     if (!prev || at > prev.at) {
-      const price = Number(r.price);
-      byStore.set(k, { store: r.store_name!.trim(), at, price: price > 0 ? price : null });
+      const price = validPriced.has(r) ? Number(r.price) : null;
+      byStore.set(k, { store: r.store_name!.trim(), at, price: price !== null && Number.isFinite(price) && price > 0 ? price : null });
     }
   }
   const stores = [...byStore.values()]
     .map((s) => ({ store: s.store, days: Math.floor((nowMs - s.at) / DAY_MS), price: floorMet ? s.price : null }))
-    .sort((a, b) => floorMet && a.price !== null && b.price !== null ? a.price - b.price : a.days - b.days)
+    .sort((a, b) => {
+      if (floorMet) {
+        if (a.price !== null && b.price !== null) return a.price - b.price;
+        if (a.price !== null) return -1;
+        if (b.price !== null) return 1;
+      }
+      return a.days - b.days;
+    })
     .slice(0, 5);
 
   const offers = deals
-    .filter((d) => d.store && d.item_name && offerMatchesNeed(item, d.item_name) && Number(d.price) > 0)
+    .filter((d) => d.store && d.item_name && offerMatchesNeed(item, d.item_name) && Number(d.price) > 0 && dealStillValid(d.valid_until, nowMs))
     .map((d) => {
       const price = Number(d.price);
       const before = Number(d.price_before);

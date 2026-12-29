@@ -58,3 +58,76 @@ export function unsupportedKindReply(message: FileMessageLike | undefined | null
   }
   return null;
 }
+
+/** Downloads a Telegram file via getFile -> file CDN; returns null on any error or empty payload. */
+export async function downloadTelegramFile(
+  botToken: string,
+  fileId: string,
+  fetcher: typeof fetch = fetch,
+): Promise<ArrayBuffer | null> {
+  try {
+    const infoRes = await fetcher(
+      `https://api.telegram.org/bot${botToken}/getFile?file_id=${encodeURIComponent(fileId)}`,
+    );
+    if (!infoRes.ok) {
+      console.error("downloadTelegramFile: getFile HTTP", infoRes.status);
+      return null;
+    }
+    const info = await infoRes.json();
+    const filePath = info?.result?.file_path;
+    if (typeof filePath !== "string" || !filePath) {
+      console.error("downloadTelegramFile: getFile returned no file_path", JSON.stringify(info));
+      return null;
+    }
+    const fileRes = await fetcher(`https://api.telegram.org/file/bot${botToken}/${filePath}`);
+    if (!fileRes.ok) {
+      console.error("downloadTelegramFile: file download HTTP", fileRes.status);
+      return null;
+    }
+    const buf = await fileRes.arrayBuffer();
+    if (buf.byteLength === 0) {
+      console.error("downloadTelegramFile: empty file body");
+      return null;
+    }
+    return buf;
+  } catch (e) {
+    console.error("downloadTelegramFile failed:", e);
+    return null;
+  }
+}
+
+/** Extracts replied-to text or photo caption from a Telegram message. */
+export function repliedTextOf(
+  msg: { reply_to_message?: { text?: string | null; caption?: string | null } | null } | null | undefined,
+): string | null {
+  return msg?.reply_to_message?.text ?? msg?.reply_to_message?.caption ?? null;
+}
+
+/** Acknowledges a callback query without letting an expired query ("query is too old") abort the action. */
+export async function ackCallback(ctx: { answerCallbackQuery: () => Promise<unknown> }): Promise<boolean> {
+  try {
+    await ctx.answerCallbackQuery();
+    return true;
+  } catch (e) {
+    console.warn("answerCallbackQuery ignored:", e instanceof Error ? e.message : String(e));
+    return false;
+  }
+}
+
+// deno-lint-ignore no-explicit-any
+type ClaimSb = { from: (table: string) => any };
+
+/** Atomically transitions one pending row to confirmed; returns "already" when 0 rows matched. */
+export async function claimPendingRow(
+  sb: ClaimSb,
+  table: string,
+  id: string,
+): Promise<"claimed" | "already" | "error"> {
+  const { data, error } = await sb.from(table)
+    .update({ status: "confirmed" })
+    .eq("id", id)
+    .eq("status", "pending")
+    .select("id");
+  if (error) return "error";
+  return Array.isArray(data) && data.length > 0 ? "claimed" : "already";
+}
