@@ -1,4 +1,5 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
+import { forgetSaid } from "./saidBefore.ts";
 import { moneyFrom, buyTalkEnabled, sendsFromRows } from "./quietBuyTools.ts";
 import { quietReason } from "../_shared/quietReason.ts";
 import { buyTalk } from "../_shared/buyTalk.ts";
@@ -125,7 +126,12 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       ctx.mutationCount++;
       ctx.mutations.push({ tool: name, old: before, new: null });
       await recordAction(sb, userId, scope, { tool: name, input, table: "zad_memory", targetId: memoryId, previous: before, next: null });
-      return `status=deleted — اتنسيت: «${String((before as { note?: string }).note ?? "").slice(0, 80)}»`;
+      const talk = await forgetSaid(sb, userId, String((before as { note?: string }).note ?? "")).catch((e) => {
+        console.error("forgetSaid failed:", e);
+        return null;
+      });
+      if (talk === null) return "status=deleted — الملاحظة اتمسحت، بس الكلام القديم اللي فيه نفس الحاجة ماتمسحش. قوله يجرب تاني.";
+      return `status=deleted — اتنسيت: «${String((before as { note?: string }).note ?? "").slice(0, 80)}»${talk > 0 ? ` ومعاها ${talk} من الكلام القديم عنها` : ". ماتقولش إن الكلام القديم نفسه اتمسح"}`;
     }
     case "restore_deleted": {
       // ZAD_OR_PLAN م١.٦: من سلة zad_trash. العقل شغال بـservice_role وzad_trash_restore مابيفحصش الملكية من غير
