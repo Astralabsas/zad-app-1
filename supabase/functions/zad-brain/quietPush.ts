@@ -14,6 +14,8 @@ export const URGENT_PUSH_MOMENTS: ReadonlySet<string> = new Set([
 
 /** صح لو الإشعار ده لازم يرن في الهدوء. `critical` من سقف الانتباه، و`route: glucose` من لحظات السكر. */
 export function isUrgentPush(data?: Record<string, string>, critical = false): boolean {
+  // A reminder the customer set for this hour rings; one that repeats every hour does not wake the house.
+  if (data?.moment === "appointment_soon" && data.recurrence !== "hourly") return true;
   return critical || URGENT_PUSH_MOMENTS.has(data?.moment ?? "") || data?.route === "glucose";
 }
 

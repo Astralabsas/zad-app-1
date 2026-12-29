@@ -1778,6 +1778,7 @@ export async function processVoiceMoments(
       // رابط مصدر العرض (فيديو/بوست المحل): لمسة على الإشعار بتفتحه (ZAD_PLAN ٤.٢٢).
       const sourceUrl = momentSourceUrl(row.facts);
       if (sourceUrl) data.source_url = sourceUrl;
+      if (deliveryMoment === "appointment_soon") data.recurrence = str(row.facts?.recurrence, 20);
       // التطبيق بيفتح اللينك أول (push_alert)، والرئيسية احتياطي لو اللينك ماتفتحش.
       if (row.facts?.restock_link) data.route = "home";
       // التطبيق بيحط تحت الإشعار زرار «أيوه رحت» (push_alert.dart).
