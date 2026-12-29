@@ -396,7 +396,7 @@ const MOMENT_GUIDANCE: Record<string, string> = {
     "ولو فيه taste_deal.trip: قولي المشوار بالعربية رايح جاي trip.km كم بـtrip.cost بنزين، ولو فيه saving التوفير الصافي (saving − trip.cost) — من غير أي رقم تاني. " +
     "ولو فيه taste_deal.delivery: قولي إن توصيل delivery.app عادةً حوالي delivery.fee (من فواتير بيوت)، ولو فيه saving التوفير الصافي (saving − delivery.fee). " +
     "ولو taste_deal.commission = true: قولي «رابط شراكة» بالنص، ولو فيه taste_deal.note قوليها. " +
-    "ولو فيه taste_deal.source: قولي جاي منين (search = صفحة المحل، flyer = نشرتهم، receipt = فواتير بيوت حواليك، partner = «رابط شراكة» — قوليها بالنص، زاد بياخد عمولة منه) " +
+    "ولو فيه taste_deal.source: قولي جاي منين (search = صفحة المحل، flyer = نشرتهم، receipt = فواتير بيوت حواليك، partner = «رابط شراكة» — قوليها بالنص، زاد بياخد عمولة منه، notification = إشعار جاله من المحل) " +
     "ولحد إمتى لو source.until موجود، وإنه ممكن يكون خلص. " +
     "لو فيه deal_code: جملة واحدة في الآخر: كود deal_code.code على deal_code.store بخصم discount_percent٪ أو discount_amount " +
     "(وأقل طلب min_order لو موجود، ولحد until لو موجود) — اكتبي الكود حرف بحرف زي ما هو، وقولي إنه من بوست أو فيديو المحل " +
@@ -1007,7 +1007,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const alert = str((facts.weather_alert as { line?: string } | undefined)?.line, 200);
       const clothes = str((facts.weather_clothes as { line?: string } | undefined)?.line, 120);
       const prep = str((facts.ramadan_prep as { line?: string } | undefined)?.line, 200);
-      const dealFact = facts.taste_deal as { trip?: { km?: number; cost?: number } | null; delivery?: { app?: string; fee?: number } | null; item?: string; intent?: string; store?: string; price?: number | null; discount_percent?: number | null; price_before?: number | null; saving?: number | null; favorite?: boolean; nearby?: boolean; tight?: boolean; stock?: boolean; fire?: boolean; multi_buy?: boolean; staple?: boolean; brand?: string | null; cycle_days?: number; commission?: boolean; note?: string | null; source?: { until?: string | null } | null } | undefined;
+      const dealFact = facts.taste_deal as { trip?: { km?: number; cost?: number } | null; delivery?: { app?: string; fee?: number } | null; item?: string; intent?: string; store?: string; price?: number | null; discount_percent?: number | null; price_before?: number | null; saving?: number | null; favorite?: boolean; nearby?: boolean; tight?: boolean; stock?: boolean; fire?: boolean; multi_buy?: boolean; staple?: boolean; brand?: string | null; cycle_days?: number; commission?: boolean; note?: string | null; source?: { kind?: string; until?: string | null } | null } | undefined;
       const deal = dealFact?.item && dealFact?.store
         ? (dealFact.tight
           ? `أرخص ${str(dealFact.item, 60)} لقيته في ${str(dealFact.store, 60)}${dealFact.nearby ? " (قريب منك)" : ""}`
@@ -1021,6 +1021,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
           (dealFact.tight && dealFact.price ? ` بـ${dealFact.price}`
             : dealFact.price && dealFact.price_before && dealFact.saving ? ` بـ${dealFact.price} بدل ${dealFact.price_before} (توفّر ${dealFact.saving})`
             : dealFact.discount_percent ? ` بخصم ${dealFact.discount_percent}٪` : dealFact.price ? ` بـ${dealFact.price}` : "") +
+          (dealFact.source?.kind === "notification" && dealFact.note ? ` (${str(dealFact.note, 40)})` : "") +
           (dealFact.source?.until ? ` لحد ${str(dealFact.source.until, 10)}` : "") +
           (dealFact.trip?.km && dealFact.trip?.cost
             ? `، والمشوار بالعربية حوالي ${dealFact.trip.km} كم رايح جاي بـ${dealFact.trip.cost} بنزين` +
