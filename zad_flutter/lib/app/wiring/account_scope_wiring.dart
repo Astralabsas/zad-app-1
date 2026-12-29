@@ -4,6 +4,8 @@
 /// in [forgetPreviousAccount]; the session itself never changes.
 library;
 
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/features/alerts/data/push_registrar.dart';
@@ -15,6 +17,7 @@ import 'package:zad/features/obligations/application/obligations_controller.dart
 import 'package:zad/features/smart_home/application/smart_home_controller.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/auth/application/auth_controller.dart';
+import 'package:zad/shared/auth/data/auth_gateway.dart';
 import 'package:zad/shared/bank/data/device_send_key.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
@@ -42,6 +45,7 @@ void wireAccountScope() => AccountScope.bind(
   forgetPreviousAccount: forgetPreviousAccount,
   beforeSignOut: _beforeSignOut,
   afterSignOut: _afterSignOut,
+  onSignIn: _onSignIn,
 );
 
 /// Drops every screen's in-memory copy of the last account's data.
@@ -90,22 +94,63 @@ void forgetPreviousAccount(Ref ref) {
     ..invalidate(authControllerProvider);
 }
 
+const String _chosenAppsOwnerKey = 'app_choice_owner';
+String _chosenAppsKey(String userId) => 'app_choice_apps:$userId';
+
 // At the same time: each has its own network time limit, and they would add up.
-Future<void> _beforeSignOut(Ref ref) => Future.wait(<Future<void>>[
-  // While the session can still delete its own row: this phone stops
-  // receiving the account's alerts.
-  _step(() => ref.read(pushRegistrarProvider).unregister()),
-  // The same for the bank channel's send key (٢.٧ب): the next account on
-  // this phone must not send its bank messages into this one. Offline, the
-  // key stays unheld on the server until pruning drops it.
-  _step(() => ref.read(deviceSendKeyProvider).forget()),
-  // The family vault's key and its encrypted copy leave with the session
-  // (8.9); the recovery code is the only way back in.
-  _step(() => wipeFamilyVault(ref)),
-  // Kotlin's PharmacyReminderScheduler.cancelAll: the next account on this
-  // phone must not be reminded of the last one's medicines.
-  _step(() => ref.read(localRemindersProvider).cancelAll()),
-]);
+Future<void> _beforeSignOut(Ref ref, String? userId) =>
+    Future.wait(<Future<void>>[
+      // While the session can still delete its own row: this phone stops
+      // receiving the account's alerts.
+      _step(() => ref.read(pushRegistrarProvider).unregister()),
+      // The same for the bank channel's send key (٢.٧ب): the next account on
+      // this phone must not send its bank messages into this one. Offline, the
+      // key stays unheld on the server until pruning drops it.
+      _step(() => ref.read(deviceSendKeyProvider).forget()),
+      // The family vault's key and its encrypted copy leave with the session
+      // (8.9); the recovery code is the only way back in.
+      _step(() => wipeFamilyVault(ref)),
+      // Kotlin's PharmacyReminderScheduler.cancelAll: the next account on this
+      // phone must not be reminded of the last one's medicines.
+      _step(() => ref.read(localRemindersProvider).cancelAll()),
+      // Keep this account's chosen apps per user id before afterSignOut clears
+      // the listener, so signing back into the same account restores them.
+      _step(() => _stashChosenApps(ref, userId)),
+    ]);
+
+Future<void> _stashChosenApps(Ref ref, String? userId) async {
+  final id = userId ?? ref.read(authGatewayProvider).currentUserId;
+  if (id == null || id.isEmpty) return;
+  final chosen = await ref.read(bankListenerProvider).chosenApps();
+  final device = ref.read(localStoreProvider).device;
+  final key = _chosenAppsKey(id);
+  if (chosen.isEmpty) {
+    await device.delete(key);
+  } else {
+    await device.put(key, jsonEncode(chosen));
+  }
+}
+
+/// The kept choice of the account that signed out comes back. A session that
+/// ended by itself never ran [_afterSignOut], so the list on the phone is still
+/// the last account's: it stays for that account and is cleared for another.
+Future<void> _onSignIn(Ref ref, String userId) => _step(() async {
+  final device = ref.read(localStoreProvider).device;
+  final listener = ref.read(bankListenerProvider);
+  final raw = device.get(_chosenAppsKey(userId));
+  final owner = device.get(_chosenAppsOwnerKey);
+  if (raw != null) {
+    await listener.setChosenApps(
+      (jsonDecode(raw) as List<Object?>).whereType<String>().toList(),
+    );
+    await device.put(kAppChoiceAskedKey, 'true');
+    await device.delete(_chosenAppsKey(userId));
+  } else if (owner != null && owner != userId) {
+    await listener.setChosenApps(const <String>[]);
+    await device.delete(kAppChoiceAskedKey);
+  }
+  if (owner != userId) await device.put(_chosenAppsOwnerKey, userId);
+});
 
 Future<void> _afterSignOut(Ref ref) async {
   // Kotlin's LocalAccountData: the next account on this phone starts with

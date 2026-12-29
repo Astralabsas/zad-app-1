@@ -67,6 +67,7 @@ class BackgroundBankDelivery {
     required Future<Object?> Function(Map<String, dynamic> payload) send,
     required String userId,
     required bool Function(String packageName) isTrackedFinancialApp,
+    Set<String> chosenApps = const <String>{},
     String? marketCurrency,
     Future<void> Function(
       String source,
@@ -80,6 +81,7 @@ class BackgroundBankDelivery {
        _send = send,
        _userId = userId,
        _isTracked = isTrackedFinancialApp,
+       _chosenApps = chosenApps,
        _marketCurrency = marketCurrency;
 
   final Future<List<CapturedNotification>> Function(int limit) _peek;
@@ -87,6 +89,7 @@ class BackgroundBankDelivery {
   final Future<Object?> Function(Map<String, dynamic> payload) _send;
   final String _userId;
   final bool Function(String) _isTracked;
+  final Set<String> _chosenApps;
   final String? _marketCurrency;
   final Future<void> Function(String, BankRejectReason, String)? _onRejected;
 
@@ -112,6 +115,7 @@ class BackgroundBankDelivery {
           text: n.text,
           marketCurrency: _marketCurrency,
           packageName: n.packageName,
+          chosenApp: _chosenApps.contains(n.packageName),
         );
         if (!shouldSendToBrain(
           classification: verdict.classification,

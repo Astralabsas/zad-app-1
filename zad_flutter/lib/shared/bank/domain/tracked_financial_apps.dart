@@ -57,3 +57,23 @@ const Set<String> kTrackedFinancialApps = <String>{
 /// Whether [packageName] is a named financial app.
 bool isTrackedFinancialApp(String packageName) =>
     kTrackedFinancialApps.contains(packageName);
+
+/// Messaging apps that carry bank SMS notifications — matches
+/// `ReadingChoice.SMS_APPS` in the native plugin.
+const Set<String> kSmsApps = <String>{
+  'com.google.android.apps.messaging',
+  'com.samsung.android.messaging',
+  'com.android.mms',
+  'com.android.messaging',
+  'com.huawei.message',
+  'com.hihonor.mms',
+  'com.coloros.mms',
+  'com.oneplus.mms',
+  'com.sonyericsson.conversations',
+  'com.motorola.messaging',
+  'com.lge.message',
+};
+
+/// Whether [packageName] is an SMS app that is always read.
+bool isSmsApp(String? packageName) =>
+    packageName != null && kSmsApps.contains(packageName);

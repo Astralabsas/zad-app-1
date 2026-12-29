@@ -53,13 +53,75 @@ const Set<String> _kChatPackages = <String>{
   'com.discord',
 };
 
+/// Packages the native listener ignores (`NotificationContent.IGNORED_PACKAGES`
+/// in `zad_bank_listener`): system, stores, mail, photos, and chat apps.
+const List<String> kIgnoredNotificationPackages = <String>[
+  'android',
+  'com.android.systemui',
+  'com.android.settings',
+  'com.android.providers',
+  'com.android.vending',
+  'com.google.android.gms',
+  'com.google.android.googlequicksearchbox',
+  'com.google.android.apps.nbu.files',
+  'com.google.android.youtube',
+  'com.google.android.gm',
+  'com.google.android.apps.photos',
+  'com.whatsapp',
+  'com.instagram.android',
+  'com.facebook',
+  'com.twitter',
+  'com.snapchat',
+  'org.telegram',
+  'org.thunderdog.challegram',
+  'nekox.messenger',
+  'com.discord',
+  'org.thoughtcrime.securesms',
+  'com.viber.voip',
+  'jp.naver.line.android',
+  'com.zhiliaoapp.musically',
+  'com.ss.android.ugc.trill',
+  'com.imo.android.imoim',
+  'com.skype.raider',
+  'com.microsoft.teams',
+  'com.Slack',
+  'com.tencent.mm',
+  'com.kakao.talk',
+  'com.google.android.apps.dynamite',
+];
+
+/// Whether [packageName] is a chat or ignored package that must never be sent.
+bool isIgnoredNotificationPackage(String? packageName) {
+  if (packageName == null || packageName.isEmpty) return false;
+  if (_kChatPackages.contains(packageName)) return true;
+  return kIgnoredNotificationPackages.any(
+    (p) => packageName == p || packageName.startsWith('$p.'),
+  );
+}
+
 final RegExp _digit = RegExp('[0-9٠-٩]'); // l10n: data
 final RegExp _link = RegExp('https?://', caseSensitive: false);
+final RegExp _dayOrTimeWord = RegExp(
+  r'(?<!\p{L})(?:'
+  'today|tonight|tomorrow|'
+  'sunday|monday|tuesday|wednesday|thursday|friday|saturday|'
+  // l10n: data-begin
+  '(?:[وبفل])?(?:اليوم|الغد|النهارد[ةه]|الليل[ةه]|'
+  'الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|التلات|الأربعاء|الاربعاء|'
+  'الخميس|الجمع[ةه]|السبت|الساع[ةه])|'
+  '(?:و)?(?:غد(?:اً|ًا|ا)|بكر[ةه]|باكر|ثلاثاء|أربعاء|اربعاء|خميس|'
+  'صباح(?:اً|ًا|ا)|مساء(?:ً|ًا)?|ظهر(?:اً|ًا)|عصر(?:اً|ًا))|'
+  r'يوم\s+(?:[أاإ]حد|[إاأ]ثنين|جمع[ةه]|سبت)'
+  // l10n: data-end
+  r')(?!\p{L})',
+  caseSensitive: false,
+  unicode: true,
+);
 
 /// Whether [text] from [packageName] looks like a household life event worth
 /// the server's reading.
 bool looksLikeLifeEvent(String text, {String? packageName}) {
-  if (packageName != null && _kChatPackages.contains(packageName)) {
+  if (isIgnoredNotificationPackage(packageName)) {
     return false;
   }
   final lower = text.toLowerCase();
@@ -68,3 +130,34 @@ bool looksLikeLifeEvent(String text, {String? packageName}) {
   }
   return _digit.hasMatch(text) || _link.hasMatch(text);
 }
+
+final RegExp _codeWithDigits = RegExp(
+  // l10n: data-begin
+  r'(?:كود|رمز|الرقم السري|\bcode\b|\bpin\b)[^0-9٠-٩]{0,40}[0-9٠-٩][0-9٠-٩ -]{2,}|'
+  r'[0-9٠-٩][0-9٠-٩ -]{2,}[^0-9٠-٩]{0,40}(?:كود|رمز|الرقم السري|\bcode\b|\bpin\b)',
+  // l10n: data-end
+  caseSensitive: false,
+);
+final RegExp _discountWord = RegExp(
+  r'خصم|تخفيض|كوبون|برومو|%|٪|\boff\b|\bcoupon\b|\bpromo\b|\bdiscount\b', // l10n: data
+  caseSensitive: false,
+);
+final RegExp _loginWord = RegExp(
+  'دخول|تسجيل|تحقق|تأكيد|تاكيد|تفعيل|حسابك|' // l10n: data
+  'log ?in|sign|verif|confirm|account',
+  caseSensitive: false,
+);
+
+/// Whether [text] from an app outside the fixed lists may hold a login code:
+/// a code word next to digits, unless it is plainly a discount code. Those
+/// apps word it their own way, so the fixed phrases of `kOtpKeywords` miss it.
+bool looksLikeSecretCode(String text) =>
+    _codeWithDigits.hasMatch(text) &&
+    (!_discountWord.hasMatch(text) || _loginWord.hasMatch(text));
+
+/// Whether [text] from a customer-chosen app carries a digit, a link, or a
+/// day/time word worth the server's reading.
+bool looksLikeChosenAppEvent(String text) =>
+    _digit.hasMatch(text) ||
+    _link.hasMatch(text) ||
+    _dayOrTimeWord.hasMatch(text);

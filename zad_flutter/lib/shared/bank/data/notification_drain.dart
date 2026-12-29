@@ -87,6 +87,7 @@ class NotificationDrain {
     final captured = await _listener.peek(limit: limit);
     if (captured.isEmpty) return const DrainReport(seen: 0, queued: 0);
 
+    final chosen = await _chosenApps();
     var queued = 0;
     for (final n in captured) {
       final entry = await ingestBankNotification(
@@ -97,6 +98,7 @@ class NotificationDrain {
         title: n.title,
         text: n.text,
         isTrackedFinancialApp: _isTracked(n.packageName),
+        chosenApp: chosen.contains(n.packageName),
         marketCurrency: _marketCurrency?.call(),
         onRejected: (reason) => _onRejected?.call(
           n.title.trim().isEmpty ? n.packageName : n.title,
@@ -110,6 +112,14 @@ class NotificationDrain {
 
     await _listener.acknowledge(captured.map((n) => n.id));
     return DrainReport(seen: captured.length, queued: queued);
+  }
+
+  Future<Set<String>> _chosenApps() async {
+    try {
+      return (await _listener.chosenApps()).toSet();
+    } on Object {
+      return const <String>{};
+    }
   }
 
   /// Moves what the background engine set aside into the log, with the time

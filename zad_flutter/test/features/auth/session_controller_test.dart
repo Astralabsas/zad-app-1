@@ -33,8 +33,10 @@ import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/auth/data/auth_gateway.dart';
 import 'package:zad/shared/auth/domain/auth_failure.dart';
 import 'package:zad/shared/bank/data/device_send_key.dart';
+import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/data/memory_repository.dart';
+import 'package:zad_bank_listener/zad_bank_listener.dart';
 
 class _FakeGateway implements AuthGateway {
   new(this.userId);
@@ -447,6 +449,177 @@ void main() {
       },
     );
   });
+
+  group('chosen apps across sign-out and sign-in', () {
+    Future<(_ChoiceListener, _FakeGateway, ProviderContainer, Box<String>)>
+    harness({
+      required String userId,
+      List<String> initialChosen = const <String>[],
+    }) async {
+      final deviceBox = await Hive.openBox<String>(
+        'device_${DateTime.now().microsecondsSinceEpoch}',
+        bytes: Uint8List(0),
+      );
+      final local = ZadLocalStore(
+        outbox: outboxBox,
+        transactions: transactions,
+        documents: documents,
+        chat: chatBox,
+        inventory: chatBox,
+        shopping: chatBox,
+        pharmacy: chatBox,
+        subscriptions: chatBox,
+        device: deviceBox,
+      );
+      final listener = _ChoiceListener(List<String>.of(initialChosen));
+      final gw = _FakeGateway(userId);
+      final c = ProviderContainer(
+        overrides: [
+          localStoreProvider.overrideWithValue(local),
+          authGatewayProvider.overrideWithValue(gw),
+          bankListenerProvider.overrideWithValue(listener),
+          outboxRunnerProvider.overrideWith((ref) {
+            final r = OutboxRunner(
+              outbox: ref.watch(outboxProvider),
+              triggers: const Stream<SyncTrigger>.empty(),
+            );
+            ref.onDispose(r.dispose);
+            return r;
+          }),
+        ],
+      );
+      addTearDown(() async {
+        c.dispose();
+        await gw.ids.close();
+      });
+      return (listener, gw, c, deviceBox);
+    }
+
+    test('sign-out turns reading off and restores the choice for the same '
+        'account', () async {
+      final (listener, gw, c, _) = await harness(
+        userId: 'user-1',
+        initialChosen: const <String>[
+          'com.example.bakery',
+          'com.example.clinic',
+        ],
+      );
+
+      expect(c.read(sessionControllerProvider), 'user-1');
+      await c.read(sessionControllerProvider.notifier).signOut();
+      expect(
+        await listener.chosenApps(),
+        isEmpty,
+        reason: 'reading must be off while signed out',
+      );
+
+      gw.userId = 'user-1';
+      gw.ids.add('user-1');
+      await pumpEventQueue();
+
+      expect(await listener.chosenApps(), <String>[
+        'com.example.bakery',
+        'com.example.clinic',
+      ]);
+    });
+
+    test(
+      'a different account never sees or inherits the previous choice',
+      () async {
+        final (listener, gw, c, _) = await harness(
+          userId: 'user-1',
+          initialChosen: const <String>[
+            'com.example.bakery',
+            'com.example.clinic',
+          ],
+        );
+
+        expect(c.read(sessionControllerProvider), 'user-1');
+        await c.read(sessionControllerProvider.notifier).signOut();
+        expect(await listener.chosenApps(), isEmpty);
+
+        // Account 2 signs in: must start empty.
+        gw.userId = 'user-2';
+        gw.ids.add('user-2');
+        await pumpEventQueue();
+        expect(await listener.chosenApps(), isEmpty);
+
+        // Account 2 picks its own app and signs out.
+        await listener.setChosenApps(const <String>['com.example.gym']);
+        await c.read(sessionControllerProvider.notifier).signOut();
+        expect(await listener.chosenApps(), isEmpty);
+
+        // Account 1 signs back in: gets only its own apps back.
+        gw.userId = 'user-1';
+        gw.ids.add('user-1');
+        await pumpEventQueue();
+        expect(await listener.chosenApps(), <String>[
+          'com.example.bakery',
+          'com.example.clinic',
+        ]);
+      },
+    );
+
+    test('a session that ended by itself keeps the choice for its own account '
+        'only', () async {
+      const chosen = <String>['com.example.bakery'];
+      final (listener, gw, c, _) = await harness(
+        userId: 'user-1',
+        initialChosen: chosen,
+      );
+      expect(c.read(sessionControllerProvider), 'user-1');
+      await pumpEventQueue();
+
+      gw.ids.add(null);
+      await pumpEventQueue();
+      gw.ids.add('user-1');
+      await pumpEventQueue();
+      expect(await listener.chosenApps(), chosen);
+
+      gw.ids.add(null);
+      await pumpEventQueue();
+      gw.ids.add('user-2');
+      await pumpEventQueue();
+      expect(await listener.chosenApps(), isEmpty);
+    });
+
+    test(
+      'sign-out with no choice made leaves nothing stale and stays empty',
+      () async {
+        final (listener, gw, c, deviceBox) = await harness(userId: 'user-1');
+
+        expect(c.read(sessionControllerProvider), 'user-1');
+        await c.read(sessionControllerProvider.notifier).signOut();
+        expect(await listener.chosenApps(), isEmpty);
+        expect(deviceBox.get('app_choice_apps:user-1'), isNull);
+
+        gw.userId = 'user-1';
+        gw.ids.add('user-1');
+        await pumpEventQueue();
+        expect(await listener.chosenApps(), isEmpty);
+      },
+    );
+  });
+}
+
+class _ChoiceListener extends ZadBankListener {
+  new(this._chosen);
+
+  List<String> _chosen;
+  bool child = false;
+
+  @override
+  Future<List<String>> chosenApps() async => List<String>.of(_chosen);
+
+  @override
+  Future<void> setChosenApps(List<String> packages) async {
+    _chosen = List<String>.of(packages);
+  }
+
+  @override
+  Future<void> setChildAccount({required bool child}) async {
+    this.child = child;
+  }
 }
 
 class _BrokenHaStore implements HaCredentialStore {
