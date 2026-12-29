@@ -413,7 +413,8 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
   }
 
   // ١٠.١٤: تطبيق تسوق أو توصيل — كلمات الإعلان عنده هي العرض نفسه، مش ضجيج.
-  const offerSource = isOfferApp(packageName);
+  // The phone says "offer" for a known shop, or for an app the customer chose himself whatever its brand.
+  const offerSource = isOfferApp(packageName) || body.client_classification === "offer";
   const rule = ruleGate(rawText, offerSource);
   if (rule) {
     await mark("ignored", rule);

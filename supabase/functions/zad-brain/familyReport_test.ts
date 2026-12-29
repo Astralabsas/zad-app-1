@@ -2,6 +2,7 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AskRow } from "./execAgentAsk.ts";
+import { chatDue } from "./askHappened.ts";
 import { familyReport } from "./familyReport.ts";
 import { type FamilyTurnPort, familyQuestionTurn } from "./familyQuestionTurn.ts";
 import { buySteps, loadPlan, planQuestion, planQuestionAbout, planText } from "./openPlan.ts";
@@ -24,6 +25,10 @@ function home(people: string[], asker: string, asks: Array<[string, string, stri
     asks: {
       scope: () => Promise.resolve({ members: people.map((p) => ({ id: p, alias: p, minor: kids.includes(p) })), degraded: false }),
       freeRows: (side: "family_id" | "to_user_id" | "from_user_id", id: string) => Promise.resolve(rows.filter((r) => r[side] === id).toReversed()),
+      insert: (row: Omit<AskRow, "id" | "created_at">) => {
+        rows.push({ ...row, id: `r${rows.length + 1}`, created_at: new Date(now).toISOString() } as AskRow);
+        return Promise.resolve(null);
+      },
       settle: (id: string, from: string, status: string, payload: AskRow["payload"]) => {
         const row = rows.find((r) => r.id === id && r.status === from);
         if (row) Object.assign(row, { status, payload });
@@ -134,4 +139,100 @@ Deno.test("the plan is asked about by the name of what was asked, and other ques
   ]) assert(planQuestion(s)?.money, s);
   assertEquals(planQuestionAbout("وش صار على الثياب والمكيف وكم باقي من ال١٨٠٠", rows), { day: null, money: true });
   for (const s of ["وش صار", "ايه اللي حصل في الماتش", "وش صار على العقد مع الشركة", "فاضل إيه من المرتب", "ايه اللي حصل للمكيف في الشغل", "كم باقي على رمضان"]) assertEquals(planQuestionAbout(s, rows), null, s);
+});
+
+Deno.test("refused then taken over: asker told, refuser not, plan and who-question name the new person, then closing works", async () => {
+  const h = home(["منى", "وليد", "سما"], "منى", [["وليد", "تقدر تجيب النظارة من المحل؟", "لا مش هقدر"]]);
+  const r = await h.say("سما", "خلاص أنا هجيبه بدل وليد");
+  assert(r);
+  assertEquals([r.whole, r.spent, r.did], [true, null, []]);
+  assertStringIncludes(r.reply, "بقت عليك، وبلّغت منى");
+  // Asker told once, refuser not told.
+  assertEquals(h.news.map((n) => n.to), ["منى"]);
+  assertStringIncludes(h.news[0].body, "بقت على سما");
+  // Old row keeps its original answer; new row inserted for سما with «أيوه».
+  assertEquals(h.rows.length, 2);
+  assertEquals(h.rows[0].payload.answer, "لا مش هقدر");
+  assertEquals([h.rows[1].from_user_id, h.rows[1].to_user_id, h.rows[1].status, h.rows[1].payload.answer], ["منى", "سما", "done", "أيوه"]);
+
+  // Plan shows it under مترتب and not محتاج حد تاني.
+  const text = (await h.plan("منى", 0))!;
+  assertStringIncludes(text, "مترتب:");
+  assertStringIncludes(text.split("مترتب:")[1], "سما");
+  assert(!text.includes("محتاج حد تاني"), text);
+
+  // «مين هيجيب النظارة؟» names سما and not وليد.
+  const who = await familyQuestionTurn("منى", { said: "مين هيجيب النظارة؟", last: "", quoted: null, open: [] }, h.port("منى"), NOW + 180_000);
+  assert(who);
+  assertStringIncludes(who.reply, "سما");
+  assert(!who.reply.includes("وليد"), who.reply);
+
+  // سما then says she did it: it closes and منى is told.
+  const done = await h.say("سما", "جبت النظارة من المحل");
+  assert(done);
+  assertEquals(h.news.at(-1)?.to, "منى");
+  assertStringIncludes(h.news.at(-1)!.body, "جبت النظارة");
+  assertEquals(await h.plan("منى", 0) && !(await h.plan("منى", 0))!.includes("لسه فاضل:"), true);
+});
+
+Deno.test("taken over from somebody who said yes tells them not to do it", async () => {
+  const h = home(["منى", "طلال", "عنود"], "منى", [["طلال", "تقدر تستلم الطرد من البريد؟", "تمام"]]);
+  const r = await h.say("عنود", "ما عليكم أنا بمر عليه بدال طلال");
+  assert(r);
+  assertEquals(h.news.map((n) => n.to), ["منى", "طلال"]);
+  assertStringIncludes(h.news[1].body, "بقت على عنود، ومفيش داعي تعملها");
+});
+
+Deno.test("two parts and one taken: the other stays with the first person, and the day word carries over", async () => {
+  const h = home(["منى", "وليد", "سما"], "منى", [["وليد", "تقدر تجيب البطارية وتستلم المفتاح بكرة؟"]]);
+  const r = await h.say("سما", "خلاص أنا هجيب البطارية بدل وليد");
+  assert(r);
+  // Old row stays delivered because the other part still waits on وليد.
+  assertEquals(h.rows[0].status, "delivered");
+  assertEquals(h.rows.length, 2);
+  assertStringIncludes(h.rows[1].payload.question ?? "", "بكرة");
+  assertEquals(h.news.map((n) => n.to), ["منى", "وليد"]);
+  assertStringIncludes(h.news[0].body, "بقت على سما");
+  assertStringIncludes(h.news[0].body, "المفتاح");
+  assertStringIncludes(h.news[1].body, "البطارية");
+});
+
+Deno.test("two open jobs with nothing named returns null", async () => {
+  const h = home(["منى", "وليد", "طلال", "سما"], "منى", [["وليد", "تقدر تجيب البطارية؟"], ["طلال", "تقدر تستلم الطرد؟"]]);
+  assertEquals(await h.say("سما", "خليها عليا"), null);
+  assertEquals(h.rows.length, 2);
+  assertEquals(h.news.length, 0);
+});
+
+Deno.test("asker takes it over: no insert, plan says عليك, and chatDue skips it", async () => {
+  const h = home(["منى", "وليد"], "منى", [["وليد", "تقدر تجيب النظارة من المحل؟", "لا مش هقدر"]]);
+  const r = await h.say("منى", "خليها عليا");
+  assert(r);
+  assertEquals(h.rows.length, 1);
+  assertEquals(h.news.length, 0);
+  assertStringIncludes(r.reply, "بقت عليك.");
+  assert(!r.reply.includes("بلّغت"), r.reply);
+  const text = (await h.plan("منى", 0))!;
+  assertStringIncludes(text, "«تجيب النظارة من المحل»: عليك");
+  assert(!text.includes("محتاج حد تاني"), text);
+  assertEquals(chatDue(h.rows, ["منى", "وليد"], NOW + 6 * 3_600_000), []);
+});
+
+Deno.test("compound message reports one job done and takes another over", async () => {
+  const h = home(["منى", "وليد", "طلال", "سما"], "منى", [["وليد", "تقدر تجيب البطارية؟"], ["طلال", "تقدر تستلم الطرد؟", "لا صعب"]]);
+  const r = await h.say("سما", "جبت البطارية، وخلي الطرد عليا");
+  assert(r);
+  assertEquals(h.rows.length, 3);
+  assertEquals([h.rows[0].status, h.rows[1].status, h.rows[2].to_user_id], ["done", "done", "سما"]);
+  assertEquals(h.news.map((n) => n.to), ["منى", "وليد"]);
+  assertStringIncludes(h.news[0].body, "جبت البطارية");
+  assertStringIncludes(h.news[0].body, "بقت على سما");
+});
+
+Deno.test("a take-over that cannot be saved leaves the job where it was, and tells nobody", async () => {
+  const h = home(["منى", "وليد", "سما"], "منى", [["وليد", "تقدر تجيب النظارة من المحل؟", "لا مش هقدر"]]);
+  const port = h.port("سما");
+  port.asks.insert = () => Promise.resolve("down");
+  assertEquals(await familyReport("سما", "خلاص أنا هجيبه بدل وليد", port, NOW + 60_000), null);
+  assertEquals([h.rows.length, h.rows[0].payload.notes?.length ?? 0, h.news.length], [1, 0, 0]);
 });

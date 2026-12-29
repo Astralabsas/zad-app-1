@@ -25,6 +25,7 @@ import { deliveryApp } from "../_shared/deliveryApps.ts";
 import { habitCycleDays, PURCHASE_SOURCES, purchaseDaysByItem } from "../_shared/restockCycle.ts";
 import { householdUserIds } from "./restockJudge.ts";
 import { isGroceryTerm } from "../_shared/groceryLexicon.ts";
+import type { OwnOfferRow } from "./chatDeals.ts";
 import { offerValue } from "../_shared/or/offerValue.ts";
 import { type AffinityRow, dealRelevance, likedTerms, loadAffinityRows, parseAffinity, rankByRelevance } from "../_shared/dealRelevance.ts";
 import { confidenceLine } from "../_shared/confidence.ts";
@@ -430,6 +431,14 @@ export function storedDeals(
     });
   }
   return out;
+}
+
+/** Offers from the customer's own notifications, in the shape [pickDeal] reads. Only one on a named thing with a percentage can be matched to a need. */
+export function ownOfferDeals(rows: readonly OwnOfferRow[] | null | undefined): Array<Record<string, unknown>> {
+  return (rows ?? []).filter((r) => r.item && Number(r.discount_percent) > 0).map((r) => ({
+    item: r.item, store: r.store, discount_percent: Number(r.discount_percent), note: r.code ? `كود ${r.code}` : null,
+    source: { kind: "notification", url: r.link, until: r.expires_at },
+  }));
 }
 
 /** رسوم التوصيل المعتادة لتطبيق (٤.١٠): الوسيط من فواتير العملاء. */
@@ -857,7 +866,7 @@ export async function loadTasteDeal(sb: SupabaseClient, userId: string, now = Da
     const places = nearbyStorePlaces(nearbyRaw);
     // ٤.٣: مدينته — بالتوازي مع القرايات اللي جاية.
     const cityRead = customerCity(sb, userId, country).catch(() => "");
-    const [{ data: storedAll, error: storedErr }, { data: fuelRow }, { data: pausedRows, error: pausedErr }, { data: feeRows, error: feeErr }, { data: sheinRows }] = await Promise.all([
+    const [{ data: storedAll, error: storedErr }, { data: fuelRow }, { data: pausedRows, error: pausedErr }, { data: feeRows, error: feeErr }, { data: sheinRows }, { data: ownRows }] = await Promise.all([
       sb.from("zad_deals")
         .select("store,item_name,price,price_before,currency,source_kind,source_url,valid_until,lat,lng,deal_kind,city")
         .eq("country", country).gt("expires_at", new Date(now).toISOString()).limit(300),
@@ -865,6 +874,9 @@ export async function loadTasteDeal(sb: SupabaseClient, userId: string, now = Da
       sb.rpc("zad_deal_paused_sources", { p_days: 14 }),
       sb.rpc("zad_delivery_fees_typical", { p_country: country }),
       sb.from("zad_affiliate_offers").select("affiliate_url,target_countries").eq("is_active", true).order("created_at", { ascending: false }).limit(60),
+      sb.from("zad_notification_offers").select("store,item,discount_percent,code,link,expires_at")
+        .eq("user_id", userId).gt("expires_at", new Date(now).toISOString()).order("created_at", { ascending: false }).limit(40)
+        .then((r) => r, () => ({ data: null })),
     ]);
     // شي إن بيكسب من لينك اللوحة بس: من غيره عرضه مايتقالش، وبيه الرسالة والزرار بيفتحوه هو.
     const sheinLink = sheinBoardLink(sheinRows, country);
@@ -905,6 +917,9 @@ export async function loadTasteDeal(sb: SupabaseClient, userId: string, now = Da
       rankByRelevance(storedDeals(stored as StoredDealRow[] | null, tripOf, deliveryFor) as Array<{ item?: unknown; store?: unknown }>, affinity),
       rejected,
     ));
+    // What a shop sent the customer himself comes first; it still has to be for something the home needs.
+    const own = items.length ? pick(earning(withoutRejectedBrands(ownOfferDeals(ownRows as OwnOfferRow[] | null) as Array<{ item?: unknown; store?: unknown }>, rejected))) : null;
+    if (own) return await linked(own);
     const fromStore = items.length ? pick(storedRaw) : null;
     if (fromStore) return await linked(fromStore);
     if (items.length) {
