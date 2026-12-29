@@ -232,7 +232,9 @@ import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
-import { asksShopPlan, loadShopPlan, shopPlanText } from "./shopPlan.ts";
+import { loadShopPlan, shopPlanText } from "./shopPlan.ts";
+import { mayBeShopAsk, readShopAsk } from "./shopAsk.ts";
+import { answerAbility, mayAskAbility } from "./abilityAnswer.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
 import { homePlan } from "./homePlan.ts";
 import { familyReport } from "./familyReport.ts";
@@ -3034,22 +3036,48 @@ async function handleAgentTurnInLane(
       }), { headers: CORS_HEADERS });
     }
   }
-  // «أشتري إيه ومنين وإيه الأرخص؟»: the whole list with its prices and shops, without the model (shopPlan.ts).
-  if (!jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr" && asksShopPlan(said.message)) {
-    const shop = await loadShopPlan(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000))
-      .catch((e) => (console.error("shop plan failed:", (e as Error)?.message), null));
-    if (shop) {
+  // «بتقرا إشعارات التطبيقات؟» و«تقدر تبعت لمراتي؟»: إجابات ثابتة وحقيقية قبل الموديل (abilityAnswer.ts).
+  if (!jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr" && mayAskAbility(said.message)) {
+    const ability = await answerAbility(sb, userId, said.message, {
+      familyPort, familyOn, isMinor: await isMinorAccount(sb, userId),
+    }).catch((e) => (console.error("ability answer failed:", (e as Error)?.message), null));
+    if (ability) {
       try {
         await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
       } catch (e) {
-        console.error("zad_agent_usage_record (shop plan) failed:", (e as Error)?.message ?? "failed");
+        console.error("zad_agent_usage_record (ability) failed:", (e as Error)?.message ?? "failed");
       }
-      countSystemAnswer(sb, userId, "shop_plan");
-      const names = [...shop.medicines, ...shop.more, ...shop.near.map((n) => n.name), ...[...shop.low, ...shop.listed].flatMap((i) => [i.name, i.best?.shop ?? ""])];
+      countSystemAnswer(sb, userId, ability.kind);
       return new Response(JSON.stringify({
-        ok: true, reply: await withReport(inDialect(shopPlanText(shop, declaredSource === "telegram"), await customerDialect(sb, userId, said.message), names)),
-        executed: visibleReceipts(report?.executed ?? []), proposals: spentCard ? [spentCard] : [], tool_attempted: false, rejections: [], observations: [], fast_path: "shop_plan",
+        ok: true, reply: await withReport(inDialect(ability.reply, await customerDialect(sb, userId, said.message), ability.names)),
+        executed: visibleReceipts(report?.executed ?? []), proposals: spentCard ? [spentCard] : [], tool_attempted: false, rejections: [], observations: [], fast_path: ability.kind,
       }), { headers: CORS_HEADERS });
+    }
+  }
+  // «أشتري إيه ومنين وإيه الأرخص؟» والمتابعات القصيرة خلال ٣٠ دقيقة: من الجداول، قبل الموديل (shopAsk.ts + shopPlan.ts).
+  if (!jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr" && mayBeShopAsk(said.message)) {
+    const recent = (await loadSharedHistory(sb, userId)) ?? (Array.isArray(body.history) ? body.history as SharedTurn[] : []);
+    const shopAsk = readShopAsk(said.message, recent);
+    if (shopAsk) {
+      const shop = await loadShopPlan(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000), Date.now(), {
+        days: shopAsk.days, bare: shopAsk.bare,
+      }).catch((e) => (console.error("shop plan failed:", (e as Error)?.message), null));
+      if (shop) {
+        try {
+          await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+        } catch (e) {
+          console.error("zad_agent_usage_record (shop plan) failed:", (e as Error)?.message ?? "failed");
+        }
+        countSystemAnswer(sb, userId, "shop_plan");
+        const names = [
+          ...shop.medicines, ...shop.more, ...(shop.canWait ?? []), ...shop.near.map((n) => n.name),
+          ...[...shop.low, ...shop.listed].flatMap((i) => [i.name, i.best?.shop ?? "", i.paid?.shop ?? "", ...(i.offers ?? []).map((o) => o.shop)]),
+        ].filter(Boolean);
+        return new Response(JSON.stringify({
+          ok: true, reply: await withReport(inDialect(shopPlanText(shop, declaredSource === "telegram"), await customerDialect(sb, userId, said.message), names)),
+          executed: visibleReceipts(report?.executed ?? []), proposals: spentCard ? [spentCard] : [], tool_attempted: false, rejections: [], observations: [], fast_path: "shop_plan",
+        }), { headers: CORS_HEADERS });
+      }
     }
   }
   const fast = jokeTurn ? null : parseFastPath(said.message);
