@@ -80,6 +80,7 @@ import { categoryForCharge, dismissalNote, type DismissReason, doseSlotToSnooze,
 import { mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
 import { deliverRestockLink } from "./restockLink.ts";
 import { TRACK_DAYS, CONSOLIDATION_MIN_USER_TURNS, consolidateDay, type DayTurn, type FamilyLine, type KnownNote, SHOPPING_ADD_ACTION, TRAIT_CONFIDENCE, TRAIT_SCOPE } from "./consolidation.ts";
+import { saidBeforeBlock } from "./saidBefore.ts";
 import { loadSharedHistory, markUnanswered, pickHistory, recordAppConfirm, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
 import { accountsOfPart, callPacer, RESEARCH_CALLS, researchTurns, runDailyForUsers, trackedRun } from "./dailyBrain.ts";
 import { allPages } from "../_shared/allPages.ts";
@@ -3221,6 +3222,7 @@ async function handleAgentTurnInLane(
   const careEarly = prefetch(careEnabled()
     ? accountTimeZone(sb, userId).catch(() => "Africa/Cairo").then((tz) => carePromptFor(sb, userId, localNowContext(tz).date))
     : Promise.resolve(""));
+  const saidBeforeEarly = saidBeforeBlock(sb, userId, said.message);
   // «آخر مرة» = آخر رسالة من العميل نفسه، مش آخر سطر في المحادثة: رسايل زاد من نفسه بقت بتتكتب
   // هناك (_shared/conversationLog.ts)، وكانت هتخلّي اللي غايب أسبوع يبان إنه كان هنا امبارح.
   const lastCustomerTurnEarly = prefetch(
@@ -3497,6 +3499,7 @@ async function handleAgentTurnInLane(
       ? "\n=== اللي سكتّ عنه (نتيجة what_i_held_back، اتقرت قبل ردك) ===\n" + heldBackRead.slice(0, 2500) +
         "\n=== نهاية القسم ===\nالعميل بيسأل عن اللي ماقولتلوش. جاوبه من القسم ده بالأسباب، ولو فاضي قول إنك ماسكتّش عن حاجة الأسبوع ده.\n"
       : "",
+    said_before: await saidBeforeEarly,
     dispute: disputeNote,
     specialist: (specialistPromptBlock(specialist, specialistConsult) ?? "") + "\n",
     lessons: lessonsBlock,
