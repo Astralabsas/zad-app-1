@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { asksWhatWasSaid, forgetSaid, pickSaid, saidBeforeBlock, type SaidRow, topicStems } from "./saidBefore.ts";
+import { asksWhatWasSaid, forgetSaid, pattern, pickSaid, saidBeforeBlock, type SaidRow, topicStems } from "./saidBefore.ts";
 
 const NOW = Date.parse("2026-12-20T12:00:00Z");
 const row = (id: string, at: string, role: string, text: string, user_id = "me") => ({ id, role, text, created_at: `${at}T10:00:00Z`, user_id });
@@ -29,7 +29,20 @@ function db(rows = TALK, fail = false) {
         gte: (_c: string, v: string) => (out = out.filter((r) => r.created_at >= v), q),
         lt: (_c: string, v: string) => (out = out.filter((r) => r.created_at < v), q),
         ilike: (_c: string, v: string) => {
-          const re = new RegExp("^" + v.replace(/%/g, "[\\s\\S]*").replace(/_/g, "[\\s\\S]") + "$", "i");
+          let src = "^";
+          for (let i = 0; i < v.length; i++) {
+            const ch = v[i];
+            if (ch === "\\" && i + 1 < v.length) {
+              src += v[++i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            } else if (ch === "%") {
+              src += "[\\s\\S]*";
+            } else if (ch === "_") {
+              src += "[\\s\\S]";
+            } else {
+              src += ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            }
+          }
+          const re = new RegExp(src + "$", "i");
           return (out = out.filter((r) => re.test(r.text)), q);
         },
         order: () => (out = [...out].sort((a, b) => b.created_at.localeCompare(a.created_at)), q),
@@ -48,12 +61,58 @@ function db(rows = TALK, fail = false) {
 }
 
 Deno.test("سؤال عن كلام قديم بيتعرف، والأمر والتذكير لأ", () => {
-  for (const yes of ["فاكر اسم السباك؟", "أنا قلتلك هنسافر فين؟", "انت نصحتني بإيه في الغسالة", "تتذكر وش قلت لك عن الحضانة", "فاكر لما حكيتلك على المدرسة"]) {
+  for (const yes of [
+    "فاكر اسم السباك؟",
+    "أنا قلتلك هنسافر فين؟",
+    "انت نصحتني بإيه في الغسالة",
+    "تتذكر وش قلت لك عن الحضانة",
+    "فاكر لما حكيتلك على المدرسة",
+    "إحنا اتفقنا على إيه في موضوع السفر؟",
+    "إحنا متفقين على ميعاد إمتى؟",
+    "ما اتفقناش على السعر؟",
+  ]) {
     assert(asksWhatWasSaid(yes), yes);
   }
-  for (const no of ["زي ما قلتلك ضيف لبن", "فكرني أكلم أحمد", "صرفت ٥٠ قهوة", "إيه الباقي؟", "قلتلك شيل اللبن من القايمة", "تفتكر أشتري الغسالة؟"]) {
+  for (const no of [
+    "زي ما قلتلك ضيف لبن",
+    "فكرني أكلم أحمد",
+    "صرفت ٥٠ قهوة",
+    "إيه الباقي؟",
+    "قلتلك شيل اللبن من القايمة",
+    "تفتكر أشتري الغسالة؟",
+    "اتفقنا خلاص نشتري الغسالة",
+    "إحنا متفقين على الخطة",
+    "لسه ما اتفقناش على الميعاد",
+    "اتفقنا مع السباك يجي بكرة",
+  ]) {
     assert(!asksWhatWasSaid(no), no);
   }
+  assertEquals(topicStems("إحنا اتفقنا على إيه في موضوع السفر؟"), ["سفر"]);
+});
+
+Deno.test("أحرف البحث الخاصة % و_ و\\ بتتهرّب في pattern قبل تبديل [ايه]", () => {
+  assertEquals(pattern("100%_a\\b"), "%100\\%\\_a\\\\b%");
+  assertEquals(pattern("السباك"), "%_لسب_ك%");
+  assertEquals(pattern("بيت_100%"), "%ب_ت\\_100\\%%");
+  const rows = [
+    row("1", "2026-10-01", "user", "الخصم 100% فعلاً"),
+    row("2", "2026-10-02", "user", "الخصم 1000 جنيه"),
+  ];
+  const p = pattern("100%");
+  const matched: SaidRow[] = [];
+  db(rows).sb.from("zad_chat_turns").select("id,role,text,created_at").eq("user_id", "me").ilike("text", p).then(
+    (r: { data: SaidRow[] }) => matched.push(...r.data),
+  );
+  assertEquals(matched.map((r) => r.id), ["1"]);
+});
+
+Deno.test("كلام قديم ورا أكتر من ٤٠ و٨٠ رسالة فيها كلمة متكررة لسه بيرجع", async () => {
+  const old = row("old", "2026-01-15", "user", "دكتور البيت القديم اسمه محسن وبيجي بدري");
+  const newerDoctor = Array.from({ length: 90 }, (_, i) => row(`d${i}`, `2026-11-${String((i % 28) + 1).padStart(2, "0")}`, "user", "عندنا معاد دكتور"));
+  const newerHome = Array.from({ length: 90 }, (_, i) => row(`h${i}`, `2026-12-${String((i % 28) + 1).padStart(2, "0")}`, "user", "محتاجين حاجات للبيت"));
+  const block = await saidBeforeBlock(db([old, ...newerDoctor, ...newerHome]).sb, "me", "فاكر دكتور البيت؟", NOW);
+  assertStringIncludes(block, "محسن");
+  assertStringIncludes(block, "2026-01-15");
 });
 
 Deno.test("الكلام القديم بيرجع بأشكال الكلمة المختلفة، ومن كلامه هو بس", async () => {

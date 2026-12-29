@@ -4,6 +4,7 @@ import type { AskRow } from "./execAgentAsk.ts";
 import { changedAnswer, matchAnswer, mayChangeAnswer, readNeed, verdictOf } from "./familyQuestion.ts";
 import { matterSaid } from "./homeMatter.ts";
 import { buySteps, planQuestion } from "./openPlan.ts";
+import { asksWhatWasSaid } from "./saidBefore.ts";
 
 const row = (answer?: string): AskRow => ({
   id: "r", status: answer ? "done" : "delivered", from_user_id: "a", to_user_id: "b", family_id: "f", created_at: new Date().toISOString(),
@@ -51,4 +52,20 @@ Deno.test("help with the budget, a need that passed, and what is cut every day",
   for (const s of ["المية بتتقطع كل يوم", "النت بيتقطع كل شوية", "المية بتتقطع كل يوم وبكرة زيه"]) assertEquals(matterSaid(s), [], s);
   assertEquals(matterSaid("الماي بتنقطع باجر").map((m) => m.state), ["due"]);
   for (const s of ["الماي مقطوعة", "الماي انقطع"]) assertEquals(matterSaid(s).map((m) => m.state), ["cut"], s);
+});
+
+Deno.test("everyday agreements and casual mentions are not recall questions", () => {
+  for (const s of [
+    "اتفقنا خلاص نشتري الغسالة",
+    "إحنا متفقين على الخطة",
+    "اتفقنا مع السباك يجي بكرة",
+    "لسه ما اتفقناش على الميعاد",
+    "تكلمنا مع المدرسة النهاردة",
+    "قلتلك ضيف لبن",
+    "اتفقنا نطلب بيتزا بالليل",
+    "متفقين على المبلغ ده",
+  ]) {
+    assertEquals(asksWhatWasSaid(s), false, s);
+  }
+  assert(asksWhatWasSaid("إحنا اتفقنا على إيه في موضوع السفر؟"));
 });
