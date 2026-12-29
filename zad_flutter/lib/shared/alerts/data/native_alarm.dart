@@ -158,8 +158,15 @@ String? _zoneOf(Object? v) {
 typedef AlarmRing = ({int id, tz.TZDateTime at, bool weekly});
 
 const int _ringBase = 0x7B000000;
+const int _ringSpan = 0x01000000;
 
 const int _timerRingBase = 0x7C000000;
+
+/// Whether [id] belongs to Zad's own closed-app alarm or timer rings (and not
+/// doses, prayer, tasbih, pet or test reminders).
+bool isZadRingId(int id) =>
+    (id >= _ringBase && id < _ringBase + _ringSpan) ||
+    (id >= _timerRingBase && id < _timerRingBase + _ringSpan);
 
 // The same alarm asked again replaces its ring. Day 0 is the one-off.
 int _ringId(AlarmRequest r, int day) =>
@@ -406,11 +413,12 @@ class NativeTimerRequest {
     return l10n.alarmNoticeBody(_inDigitsOf(l10n, raw));
   }
 
-  /// A payload for a notification tap.
-  String toPayload() {
+  /// A payload for a notification tap. [ringsAt] is when Zad's own ring is due.
+  String toPayload({DateTime? ringsAt}) {
     final json = jsonEncode(<String, Object>{
       'durationSeconds': durationSeconds,
       'label': label,
+      'ringsAt': ?ringsAt?.millisecondsSinceEpoch,
     });
     return '$kNativeTimerPayloadPrefix$json';
   }
@@ -463,6 +471,21 @@ NativeTimerRequest? timerFromPayload(String? payload) {
   } on Object {
     return null;
   }
+}
+
+/// The ring a pending countdown's [payload] stands for, or null once it is due
+/// or when the payload does not say.
+AlarmRing? timerRingFromPayload(String? payload, {required DateTime now}) {
+  final request = timerFromPayload(payload);
+  if (request == null) return null;
+  final m = jsonDecode(payload!.substring(kNativeTimerPayloadPrefix.length));
+  final ms = (m as Map)['ringsAt'];
+  if (ms is! int || ms <= now.millisecondsSinceEpoch) return null;
+  return (
+    id: timerRingId(request),
+    at: tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, ms),
+    weekly: false,
+  );
 }
 
 /// Starts a native countdown timer on Android via `zad/alarm`; returns false

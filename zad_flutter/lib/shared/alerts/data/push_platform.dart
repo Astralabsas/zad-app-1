@@ -309,12 +309,16 @@ Future<void> _cancelRings(List<int> ids) async {
   }
 }
 
+Future<bool> _zadRingEnabled() async =>
+    await readDeviceBoxSnapshot(AlertPrefs.boxKey(AlertPrefs.zadRing)) !=
+    'false';
+
 /// «اضغط عشان أظبط المنبه»: a tap on it sets the alarm (the app is then in
 /// front, which Android requires to start the clock).
 @visibleForTesting
 Future<void> showAlarmNotice(AlarmRequest request, {bool ring = false}) async {
   var rings = false;
-  if (ring) {
+  if (ring && await _zadRingEnabled()) {
     tz_data.initializeTimeZones();
     rings = await _scheduleRings(
       alarmRings(request, now: DateTime.now()),
@@ -341,16 +345,18 @@ Future<void> showAlarmNotice(AlarmRequest request, {bool ring = false}) async {
 }
 
 /// Shows a tap-to-start notice for a countdown timer when the app is closed.
-Future<void> _showTimerNotice(
+@visibleForTesting
+Future<void> showTimerNotice(
   NativeTimerRequest request, {
   bool ring = false,
 }) async {
   var rings = false;
-  if (ring) {
+  if (ring && await _zadRingEnabled()) {
+    final due = timerRing(request, now: DateTime.now());
     rings = await _scheduleRings(
-      <AlarmRing>[timerRing(request, now: DateTime.now())],
+      <AlarmRing>[due],
       title: request.label,
-      payload: request.toPayload(),
+      payload: request.toPayload(ringsAt: due.at),
     );
   }
   await _local.show(
@@ -804,7 +810,7 @@ Future<void> zadBackgroundMessage(RemoteMessage message) async {
       message.data,
       inForeground: false,
       showNotice: (request) =>
-          _showTimerNotice(request, ring: message.data['suggest'] != '1'),
+          showTimerNotice(request, ring: message.data['suggest'] != '1'),
     );
     return;
   }
@@ -902,7 +908,7 @@ class FirebasePushPlatform implements PushPlatform {
           if (await handleNativeTimerPush(
             m.data,
             inForeground: true,
-            showNotice: _showTimerNotice,
+            showNotice: showTimerNotice,
           )) {
             return;
           }

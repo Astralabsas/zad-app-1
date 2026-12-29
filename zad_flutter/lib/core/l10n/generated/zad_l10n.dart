@@ -36481,6 +36481,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'خلصت صورك المجانية دلوقتي. شاهد إعلان وخد صورة.'**
   String get scanEmptyPhotosLine;
+
+  /// Switch title for letting Zad ring its own alarms and timers when the app is closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبّه زاد يرن بنفسه'**
+  String get psZadRingTitle;
+
+  /// Switch description explaining that medicine doses, suhoor and emergency calls keep ringing when off.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تطلب منبّه أو مؤقّت والتطبيق مقفول، زاد يرن بنفسه. لو قفلته، هيجيلك إشعار بس. جرعات الدوا والسحور ونداء الطوارئ هيفضلوا يرنّوا عادي.'**
+  String get psZadRingDesc;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

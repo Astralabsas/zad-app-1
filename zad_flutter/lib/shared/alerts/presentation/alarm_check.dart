@@ -11,8 +11,12 @@ import 'package:zad/shared/alerts/data/alert_prefs.dart';
 
 /// The exact-alarm permission while it is missing, and the test button.
 class AlarmCheck extends ConsumerStatefulWidget {
-  /// Creates the block.
-  const new({super.key});
+  /// Creates the block. Set [showExactPermission] to false when the parent
+  /// already shows the exact-alarm permission row.
+  const new({this.showExactPermission = true, super.key});
+
+  /// Whether to show the missing exact-alarm permission row above the test CTA.
+  final bool showExactPermission;
 
   @override
   ConsumerState<AlarmCheck> createState() => _AlarmCheckState();
@@ -43,7 +47,9 @@ class _AlarmCheckState extends ConsumerState<AlarmCheck>
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final exact = ref.watch(exactAlarmGrantedProvider).value ?? true;
+    final exact =
+        !widget.showExactPermission ||
+        (ref.watch(exactAlarmGrantedProvider).value ?? true);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -61,6 +67,7 @@ class _AlarmCheckState extends ConsumerState<AlarmCheck>
             ),
           ),
         OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
           onPressed: () => unawaited(_test()),
           icon: const Icon(Icons.alarm),
           label: Text(l.alarmTestCta),

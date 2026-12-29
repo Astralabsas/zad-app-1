@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/profile/presentation/alarm_check.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
+import 'package:zad/shared/alerts/presentation/alarm_check.dart';
 
 class _Reminders implements LocalReminders {
   @override

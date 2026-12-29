@@ -21,6 +21,7 @@ import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/alerts/domain/notification_asked.dart';
+import 'package:zad/shared/alerts/presentation/alarm_ring_settings.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
 import 'package:zad/shared/calendar/calendar_sync.dart';
@@ -288,6 +289,9 @@ class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
                   ],
                 ),
               ),
+            const Divider(height: 32),
+            const AlarmRingSettings(showExactPermission: false),
+            const SizedBox(height: ZadSpacing.md),
             Text(l.permPrivacy),
             const SizedBox(height: ZadSpacing.md),
             OutlinedButton(

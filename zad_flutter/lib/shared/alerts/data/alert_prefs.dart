@@ -50,11 +50,17 @@ class AlertPrefs {
   /// «"يا زاد" — الاستماع المستمر».
   static const String wakeWord = 'wake_word_enabled';
 
+  /// «منبّه زاد يرن بنفسه» — on unless turned off.
+  static const String zadRing = 'alert_zad_ring';
+
   static const String _toneMode = 'alert_voice_tone_mode';
   static const String _soundUri = 'notification_sound_uri';
   static const String _soundVersion = 'notification_sound_version';
 
-  static String _k(String key) => 'zad_alert_prefs:$key';
+  /// The device-box key under which [key] is stored.
+  static String boxKey(String key) => 'zad_alert_prefs:$key';
+
+  static String _k(String key) => boxKey(key);
 
   /// Whether [key] is on. Off unless the customer turned it on.
   bool isEnabled(String key) => _box.get(_k(key)) == 'true';

@@ -21325,4 +21325,10 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get scanEmptyPhotosLine => 'You\'re out of free photos for now. Watch an ad for one photo.';
+
+  @override
+  String get psZadRingTitle => 'Zad rings its own alarms';
+
+  @override
+  String get psZadRingDesc => 'When you ask for an alarm or timer with the app closed, Zad rings it. Turning this off shows a tap notice only. Medicine doses, suhoor and emergency calls keep ringing.';
 }
