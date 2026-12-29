@@ -265,6 +265,8 @@ void main() {
       expect(find.text(l.permExactAlarmsTitle), findsOneWidget);
       expect(find.text(l.psZadRingTitle), findsOneWidget);
       expect(find.text(l.alarmTestCta), findsOneWidget);
+      // The way out is in sight without scrolling, however long the list is.
+      expect(find.text(l.permLater).hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
