@@ -20,6 +20,6 @@ begin
   loop
     perform cron.alter_job(job_id := c.jobid, schedule := j.sched, command := regexp_replace(c.command,
       '''part'',[^,]*,\s*''parts'',\s*\d+', format('''part'', %s, ''parts'', %s', j.part, j.parts)))
-      from cron.job c where c.jobname = j.name;
+      from cron.job c where c.jobname = j.name and c.command ~ '''part'','; -- a job without parts was never changed
   end loop;
 end $$;

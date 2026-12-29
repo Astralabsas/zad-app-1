@@ -44,9 +44,8 @@ begin
     select * into v_job from cron.job c where c.jobname = j.name;
     continue when not found;
     v_new := regexp_replace(v_job.command, '''part'',[^,]*,\s*''parts'',\s*\d+', format('''part'', %s, ''parts'', %s', j.part, j.parts));
-    if strpos(v_new, format('''part'', %s, ''parts'', %s', j.part, j.parts)) = 0 then
-      raise exception '% does not name its part', j.name; -- a new rhythm with the old parts would skip homes
-    end if;
+    -- A job that names no part handles everyone on each call: it keeps its command and its minute.
+    continue when strpos(v_new, format('''part'', %s, ''parts'', %s', j.part, j.parts)) = 0;
     perform cron.alter_job(job_id := v_job.jobid, schedule := j.sched, command := v_new);
   end loop;
 end $$;
