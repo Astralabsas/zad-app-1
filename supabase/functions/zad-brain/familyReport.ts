@@ -5,7 +5,7 @@ import { plain, PRIVATE, ZAD_VERB, LEADS_WITH_ORDER, joinNames } from "./familyQ
 import { happenedAnswer, NEWS_BODY } from "./askHappened.ts";
 import { type AskRow } from "./execAgentAsk.ts";
 import { type FamilyTurnPort, homeOf } from "./familyQuestionTurn.ts";
-import { mayReport, medical, partsOf, reportsOn, spentOn, standing } from "./familyWork.ts";
+import { mayReport, mayTakeOver, medical, partsOf, reportsOn, spentOn, standing, takesOver } from "./familyWork.ts";
 import { mayBuy } from "./openPlan.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 
@@ -32,10 +32,17 @@ const SAY = {
   urgent: (what: string) => `محتاج حد تاني دلوقتي، ومايتأجلش: ${what}.`,
   closed: (who: string) => `طلب كان عليك اتقفل، والخبر من ${who}`,
   noNeed: (what: string) => `${what}: خلصت، ومفيش داعي تعملها تاني.`,
+  taken: (what: string, who: string) => `${what}: بقت على ${who}.`,
+  takenNoNeed: (what: string, who: string) => `${what}: بقت على ${who}، ومفيش داعي تعملها.`,
+  onYou: (what: string) => `تمام، ${what} بقت عليك.`,
+  onYouTold: (what: string, who: string) => `تمام، ${what} بقت عليك، وبلّغت ${who}.`,
   told: (who: string) => `تمام، بلّغت ${who}.`,
   noted: "تمام، حسبتها خلصت.",
   receipt: (who: string) => `اتبلّغ ${who} باللي خلص`,
+  takenReceipt: (who: string) => `اتبلّغ ${who}`,
 };
+
+const LATER_WORD = /(?<!\p{L})(?:بكر[ةه]|بكرا|باجر|غد[اًا]?)(?!\p{L})/u;
 
 /** A question in the same message is read by the model; the rest is still news. */
 function newsIn(said: string): { news: string; whole: boolean } {
@@ -58,7 +65,7 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
   // «آه» to «حصل؟» on a part agreed in the chat: that row and that part, nothing read from the words.
   const chat = happened ? happened.chat : undefined;
   const { news, whole } = chat ? { news: "", whole: true } : newsIn(said);
-  if (!chat && !mayReport(news)) return null;
+  if (!chat && !mayReport(news) && !mayTakeOver(news)) return null;
   const me = await port.who.sender(userId);
   const rows = me ? await port.asks.freeRows("family_id", me.familyId, nowMs) : [];
   if (!me || !rows.length) return null;
@@ -75,7 +82,7 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
   const by = { by: userId, name, at: new Date(nowMs).toISOString() };
   const reported = chat
     ? open.filter((r) => r.id === chat.row.id).map((row) => ({ row, note: { ...by, did: q(NEWS_BODY.replace("{what}", chat.part)).slice(1, -1), parts: [chat.index] } }))
-    : reportsOn(news, by, open, names);
+    : mayReport(news) ? reportsOn(news, by, open, names) : [];
   for (const { row, note } of reported as ReturnType<typeof reportsOn>) {
     if (row.payload.notes?.some((n) => n.by === userId && n.did === note.did)) continue; // said twice
     const next: AskRow = { ...row, payload: { ...row.payload, notes: [...row.payload.notes ?? [], note] } };
@@ -87,9 +94,43 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
     if (!await port.asks.settle(row.id, row.status, to, { ...next.payload })) continue;
     hit.push({ row: { ...next, status: to }, was, now: left.map((l) => l.part), note });
   }
-  if (!hit.length) return null;
+  const curOpen = open.map((r) => hit.find((h) => h.row.id === r.id)?.row ?? r);
+  const takenHit: Array<{ row: AskRow; parts: string[]; had: string[] }> = [];
+  for (const { row, parts: indices } of !chat && mayTakeOver(news) ? takesOver(news, userId, curOpen, names) : []) {
+    if (row.payload.notes?.some((n) => n.by === userId && n.handed?.parts.join() === indices.join())) continue;
+    const allParts = partsOf(row.payload.question ?? "", names);
+    const all = allParts.length > 0 && indices.length === allParts.length;
+    const picked = indices.map((i) => allParts[i].text);
+    const hadYes = new Set(standing(row, names).left.filter((l) => !l.own && l.state !== "no").map((l) => l.part));
+    const had = picked.filter((p) => hadYes.has(p));
+    const next: AskRow = { ...row, payload: { ...row.payload, notes: [...row.payload.notes ?? [], { ...by, handed: { parts: indices, all } }] } };
+    const left = standing(next, names).left;
+    const to = row.status === "done" || !left.some((l) => !l.own && l.state !== "no") ? "done" as const : "delivered" as const;
+    if (row.from_user_id !== userId) {
+      const qDay = LATER_WORD.exec(row.payload.question ?? "")?.[0];
+      const questions = all ? [row.payload.question ?? ""] : picked.map((p) => qDay && !LATER_WORD.test(p) ? `${p} ${qDay}` : p);
+      const failed: Array<string | null> = [];
+      for (const question of questions) {
+        const payload = { free: true, question, message: question, domain: "general", from_alias: row.payload.from_alias, to_alias: name, answer: "أيوه" };
+        failed.push(await port.asks.insert({
+          family_id: row.family_id, from_user_id: row.from_user_id, to_user_id: userId, handoff_kind: "agent_ask", payload,
+          status: "done", delivered_at: by.at, done_at: by.at,
+        }));
+      }
+      // Saved for the new person before it leaves the first: a failed save must not lose the job.
+      const error = failed.find(Boolean);
+      if (error) {
+        console.error("[family_report] take-over not saved:", error);
+        continue;
+      }
+    }
+    if (!await port.asks.settle(row.id, row.status, to, { ...next.payload })) continue;
+    takenHit.push({ row: { ...next, status: to }, parts: picked, had });
+  }
+  if (!hit.length && !takenHit.length) return null;
 
-  const all = rows.map((r) => hit.find((h) => h.row.id === r.id)?.row ?? r);
+  const settled = new Map<string, AskRow>([...hit.map((h) => [h.row.id, h.row] as const), ...takenHit.map((h) => [h.row.id, h.row] as const)]);
+  const all = rows.map((r) => settled.get(r.id) ?? r);
   /** What still needs somebody, among [mine]. */
   const leftOf = (asker: string, mine: readonly AskRow[]) => {
     const ids = new Set(mine.map((r) => r.id));
@@ -97,25 +138,44 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
       .map((l) => (l.state !== "no" ? SAY.left : medical(l.part) ? SAY.urgent : SAY.someone)(q(l.part)));
   };
   const currency = /جنيه|ريال|درهم|دينار/.exec(news)?.[0], told: string[] = [];
-  for (const asker of new Set(hit.map((h) => h.row.from_user_id))) {
+  for (const asker of new Set([...hit.map((h) => h.row.from_user_id), ...takenHit.map((h) => h.row.from_user_id)])) {
     if (asker === userId) continue;
-    const theirs = hit.filter((h) => h.row.from_user_id === asker), { note } = theirs[0];
+    const theirs = hit.filter((h) => h.row.from_user_id === asker), took = takenHit.filter((h) => h.row.from_user_id === asker);
+    const note = theirs[0]?.note, first = theirs[0]?.row ?? took[0].row;
     const lines = [
-      ...(note.did ? [q(note.did)] : []), ...(note.paid ? [SAY.paid(`${note.paid}${currency ? ` ${currency}` : ""}`)] : []),
-      ...(note.open ? [SAY.open(q(note.open))] : []), ...(note.next ? [SAY.next(q(note.next))] : []), ...leftOf(asker, theirs.map((h) => h.row)),
+      ...(note?.did ? [q(note.did)] : []), ...(note?.paid ? [SAY.paid(`${note.paid}${currency ? ` ${currency}` : ""}`)] : []),
+      ...(note?.open ? [SAY.open(q(note.open))] : []), ...(note?.next ? [SAY.next(q(note.next))] : []),
+      ...took.flatMap((t) => t.parts.map((p) => SAY.taken(q(p), name))),
+      ...leftOf(asker, [...theirs.map((h) => h.row), ...took.map((t) => t.row)]),
     ];
-    await port.asks.notify(asker, SAY.news(name), lines.join("\n"), [name, ...names, ...[note.did, note.open, note.next].filter((s): s is string => !!s), ...theirs.flatMap((h) => h.now)]);
-    told.push(theirs[0].row.payload.from_alias ?? scope.members.find((m) => m.id === asker)?.alias ?? SAY_FAMILY);
+    await port.asks.notify(asker, SAY.news(name), lines.join("\n"), [
+      name, ...names, ...[note?.did, note?.open, note?.next].filter((s): s is string => !!s),
+      ...theirs.flatMap((h) => h.now), ...took.flatMap((t) => t.parts),
+    ]);
+    told.push(first.payload.from_alias ?? scope.members.find((m) => m.id === asker)?.alias ?? SAY_FAMILY);
   }
   for (const h of hit) {
     const to = h.row.to_user_id ?? "", closed = h.was.filter((p) => !h.now.includes(p));
     if (!to || to === userId || !closed.length) continue;
     await port.asks.notify(to, SAY.closed(name), closed.map((p) => SAY.noNeed(q(p))).join("\n"), [name, ...closed]);
   }
+  for (const t of takenHit) {
+    const to = t.row.to_user_id ?? "";
+    if (!to || to === userId || !t.had.length) continue;
+    await port.asks.notify(to, SAY.closed(name), t.had.map((p) => SAY.takenNoNeed(q(p), name)).join("\n"), [name, ...t.had]);
+  }
+  const who = joinNames(told), whatTaken = joinNames(takenHit.flatMap((t) => t.parts).map(q));
+  if (!hit.length) {
+    return {
+      did: [], spent: null, whole, names: [...names, ...told],
+      reply: told.length ? SAY.onYouTold(whatTaken, who) : SAY.onYou(whatTaken),
+      executed: told.length ? [{ tool: "answer_member_agent", ok: true, summary: SAY.takenReceipt(who) }] : [],
+    };
+  }
   // Who was not asked hears who was told, and no more of the plan.
   const mine = hit.filter((h) => h.row.to_user_id === userId || h.row.from_user_id === userId);
   const rest = [...new Set(mine.flatMap((h) => leftOf(h.row.from_user_id, [h.row])))];
-  const paid = hit[0].note.paid ?? 0, who = joinNames(told);
+  const paid = hit[0].note.paid ?? 0;
   return {
     did: [...new Set(hit.flatMap(({ row, note }) => {
       if (!note.did) return [];
@@ -123,7 +183,7 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
       const asked = partsOf(row.payload.question ?? "", names);
       return [note.did, ...(mayBuy(note.did) ? (note.parts ?? []).map((i) => `شريت ${asked[i].text}`) : [])];
     }))],
-    reply: [told.length ? SAY.told(who) : SAY.noted, ...rest].join("\n"), whole,
+    reply: [told.length ? SAY.told(who) : SAY.noted, ...rest, ...(takenHit.length ? [SAY.onYou(whatTaken)] : [])].join("\n"), whole,
     spent: paid ? { amount: paid, title: spentOn(news) || partsOf(hit[0].row.payload.question ?? "", names)[0]?.text || SAY_HOME } : null,
     executed: told.length ? [{ tool: "answer_member_agent", ok: true, summary: SAY.receipt(who) }] : [], names: [...names, ...told],
   };

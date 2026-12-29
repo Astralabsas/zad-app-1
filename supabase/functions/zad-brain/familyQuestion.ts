@@ -466,6 +466,7 @@ function peopleOf(rows: readonly AskRow[]): Reply[] {
   const people = new Map<string, Reply>();
   for (const r of rows) {
     if (r.status === "done" && !r.payload.answer) continue; // somebody else did it: no reply is awaited
+    if (r.payload.notes?.some((n) => n.handed?.all)) continue;
     const id = r.to_user_id ?? "";
     if (!people.has(id)) people.set(id, { id, name: r.payload.to_alias ?? "فرد من العيلة", answer: r.status === "done" ? r.payload.answer ?? null : null });
   }
