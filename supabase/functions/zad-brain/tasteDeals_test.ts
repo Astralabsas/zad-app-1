@@ -666,3 +666,21 @@ Deno.test("a commission deal is always disclosed, in the template and in the mod
   assertEquals(partnerNote({ text: "صباح الخير" }, { taste_deal }).text, "صباح الخير");
   assertEquals(partnerNote(said, {}).text, said.text);
 });
+
+Deno.test("deal: an offer from the customer's own notifications is said when the home needs it, and only then", async () => {
+  let searched = 0;
+  dealSource.search = () => { searched++; return Promise.resolve(null); };
+  const sent = (item: string | null, more = {}) => ({ store: "سوق البيت", item, discount_percent: 25, discount_amount: null, currency: null, code: "OIL25", link: null, expires_at: "2099-10-30T00:00:00Z", ...more });
+  const tell = (rows: unknown[], more = {}) => loadTasteDeal(fakeSb({ ...TABLES, zad_deals: STORED, zad_notification_offers: rows, ...more }), "u");
+
+  const d = await tell([sent("مكنسة"), sent("زيت عافية")]);
+  assertEquals([d?.store, d?.discount_percent, d?.note, d?.source?.kind, d?.source?.until, searched], ["سوق البيت", 25, "كود OIL25", "notification", "2099-10-30", 0]);
+  // Nothing they need, no name, or no percentage: the stored deal as before.
+  for (const row of [sent("مكنسة"), sent(null), sent("زيت عافية", { discount_percent: null })]) assertEquals((await tell([row]))?.store, "كارفور");
+  // Money is short: a percentage without a price is not a reason to spend.
+  const broke = await tell([sent("زيت عافية")], { zad_broke_mode: [{ ends_at: new Date(Date.now() + 86_400_000).toISOString(), ended_at: null }] });
+  assertEquals(broke?.store === "سوق البيت", false);
+  const said = momentFallback("morning_greeting", { taste_deal: d } as Record<string, unknown>);
+  assertEquals(said.text.includes("فيه عرض عليه في سوق البيت") && said.text.includes("بخصم 25٪ (كود OIL25) لحد 2099-10-30"), true, said.text);
+  dealSource.search = () => Promise.resolve(null);
+});
