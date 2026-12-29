@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import type { AskRow } from "./execAgentAsk.ts";
-import { partsOf, reportsOn, standing, workSaid } from "./familyWork.ts";
+import { mayTakeOver, partsOf, reportsOn, standing, takesOver, workSaid } from "./familyWork.ts";
 
 const N = ["فهد", "أبو فهد", "نورة", "سلمان", "أم فهد", "يوسف", "سلمى", "أبو يوسف", "خالو طارق", "بو بدر", "بدر", "دلال", "عزوز", "ميرة", "بو راشد", "راشد", "حمودي", "تيتة سعاد", "مروة", "شريف", "عمو حسني", "كريم", "هالة", "مريم"];
 let n = 0;
@@ -267,4 +267,110 @@ Deno.test("payment verbs, active participles, Gulf not-yet, and moved visits", (
   for (const s of ["دافع عن حقه قدام الكل", "حاسب يا واد لا تقع", "للحين ما قررت أطلع", "كشف الحساب اتغير الشهر ده"]) {
     assertEquals(tell("سعود", s, open), [], s);
   }
+});
+
+Deno.test("takesOver reads Egyptian, Saudi, Emirati and Kuwaiti takeovers and resolves the right parts", () => {
+  const names = ["منى", "وليد", "سما", "طلال", "عنود", "خالتي هدى"];
+  const mk = (to: string, q: string, answer?: string): AskRow => ({
+    ...row(to, q, answer), from_user_id: "منى", payload: { question: q, answer, free: true, from_alias: "منى", to_alias: to, notes: [] },
+  });
+  const oneNo = [mk("وليد", "تقدر تجيب النظارة من المحل؟", "مش هقدر")];
+  const takeovers = [
+    // Egyptian
+    "خلاص أنا هجيبه بدل وليد",
+    "أنا اللي هجيب النظارة",
+    "ولا يهمك أنا هاخدها",
+    "خليها عليا",
+    "سيبوها عليا",
+    "عليا أنا",
+    // Saudi
+    "ما عليكم أنا بمر عليه بدال وليد",
+    "خلوها علي أنا",
+    "أوديها عنه",
+    "آخذها مكانه",
+    // Emirati
+    "باخذها بداله",
+    "خلاص بروح أنا مكانه",
+    "بجيبه عن وليد",
+    // Kuwaiti
+    "ما عليكم أنا بييبها بداله",
+    "خلوها علي",
+  ];
+  for (const s of takeovers) {
+    assert(mayTakeOver(s), `mayTakeOver: ${s}`);
+    assertEquals(takesOver(s, "سما", oneNo, names).map((h) => [h.row.id, h.parts]), [[oneNo[0].id, [0]]], s);
+  }
+
+  // Naming a thing or person picks only that part; naming only who is replaced picks their open parts.
+  const a = mk("طلال", "تقدر تجيب البطارية وتوصل خالتي هدى العيادة؟", "تمام");
+  const b = mk("عنود", "تقدرين تستلمين الطرد من البريد؟", "ما أقدر");
+  assertEquals(takesOver("خلاص أنا هجيب البطارية بدل طلال", "سما", [a, b], names), [{ row: a, parts: [0] }]);
+  assertEquals(takesOver("خلي خالتي هدى عليا", "سما", [a, b], names), [{ row: a, parts: [1] }]);
+  assertEquals(takesOver("ما عليكم أنا بروح بدال طلال", "سما", [a, b], names), [{ row: a, parts: [0, 1] }]);
+  // Nothing named: picks the single "no" part even when another row is open.
+  assertEquals(takesOver("خليها عليا", "سما", [a, b], names), [{ row: b, parts: [0] }]);
+  // Two "no" parts or two open parts with nothing named: never guess.
+  const c = mk("وليد", "تقدر تشتري تذاكر القطر؟", "لا صعب");
+  assertEquals(takesOver("خليها عليا", "سما", [b, c], names), []);
+  const d = mk("طلال", "تقدر تجيب البطارية؟"), e = mk("عنود", "تقدرين تستلمين الطرد؟");
+  assertEquals(takesOver("خليها عليا", "سما", [d, e], names), []);
+  // Speaker's own addressed row is never taken over.
+  assertEquals(takesOver("خلاص أنا هجيبه بداله", "وليد", oneNo, names), []);
+});
+
+Deno.test("everyday sentences are never read as takeovers", () => {
+  const names = ["منى", "وليد", "سما", "طلال", "عنود"];
+  const mk = (to: string, q: string, answer?: string): AskRow => ({
+    ...row(to, q, answer), from_user_id: "منى", payload: { question: q, answer, free: true, from_alias: "منى", to_alias: to, notes: [] },
+  });
+  const open = [mk("وليد", "تقدر تجيب المفاتيح من الورشة؟", "مش هقدر")];
+  const notTakeovers = [
+    "هاخدها بدالك؟",
+    "خليها عليا؟",
+    "لو تعبان آخدها بدالك",
+    "لو مش فاضي، خلاص أنا هجيبه بدالك",
+    "تحب آخدها بدالك",
+    "تبيني أوديها عنه",
+    "ممكن أجيبه بدالك",
+    "مش هقدر آخدها بدالك",
+    "ما أقدر أوديها عنه",
+    "ما راح أروح مكانه",
+    "كنت هاخدها بدالك",
+    "وليد هياخدها بدالي",
+    "حد ياخدها بدالي",
+    "هاخد شاي بدل القهوة",
+    "هجيب الأخضر بدل الأصفر",
+    "هاجي التلات بدل الاتنين",
+    "وليد قال خلاص أنا آخدها",
+    "عنود قالت خليها عليا",
+    "الفاتورة عليا",
+    "العشا عليا",
+    "الغدا عليا النهارده",
+    "عليا امتحان بكرة",
+    "خليها على الله",
+    "خليها على طلال",
+    "دق علي لما توصل",
+    "أنا هجيب المفاتيح وأنا راجع",
+    "هاخد شاي بداله",
+    "خلاص أنا هجيبه بداله بس لا تقول لحد",
+  ];
+  for (const s of notTakeovers) {
+    assertEquals(takesOver(s, "سما", open, names), [], s);
+  }
+});
+
+Deno.test("a complaint, a comfort or her own dose never moves a job off its person", () => {
+  const names = ["منى", "وليد", "سما", "طلال"];
+  const mk = (to: string, q: string, answer?: string): AskRow => ({
+    ...row(to, q, answer), from_user_id: "منى", payload: { question: q, answer, free: true, from_alias: "منى", to_alias: to, notes: [] },
+  });
+  const pills = mk("وليد", "تقدر تجيب دوا الضغط من الصيدلية؟", "مش هقدر"), kids = mk("طلال", "تقدر تجيب العيال من المدرسة؟", "تمام");
+  const take = (s: string) => takesOver(s, "سما", [pills, kids], names).map((h) => h.row);
+  for (const s of [
+    "الدوا غالي عليا", "الدوا تقيل عليا", "الدوا ده خطر عليا", "المدرسة بعيدة عليا", "العيال زعلانين عليا", "العيال كبروا عليا",
+    "ولا يهمك أنا هكلمك بكرة", "خلاص أنا هنام", "خلاص أنا هاخد الدوا", "ولا يهمك أنا هاخد الدوا بعد الأكل", "أنا هاخد دوا الضغط بدل القرص التاني",
+    "أنا هقعد مكان طلال في العربية", "صعب عليا أجيب الدوا",
+  ]) assertEquals(take(s), [], s);
+  for (const s of ["متشيلوش هم الدوا عليا", "خلاص يا جماعة أنا هجيب الدوا", "هاخد الدوا أنا بدل وليد", "سيب الدوا عليا يا وليد", "خلاص دوا الضغط علي"]) assertEquals(take(s), [pills], s);
+  for (const s of ["العيال عليا النهارده", "أنا هجيب العيال بدل طلال"]) assertEquals(take(s), [kids], s);
 });
