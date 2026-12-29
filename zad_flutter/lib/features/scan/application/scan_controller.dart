@@ -262,6 +262,11 @@ class ScanController extends Notifier<ScanView> {
   bool get retriedAfterAd => _retried;
   bool _retried = false;
 
+  // Kept per reading so retrying a save reuses the same idempotency id and
+  // never records a second purchase after one already landed.
+  String? _purchaseId;
+  bool _saved = false;
+
   /// Reads the picture that failed again; nothing without one.
   Future<void> retryRefused() async {
     final failed = _failed;
@@ -286,6 +291,8 @@ class ScanController extends Notifier<ScanView> {
     if (!ref.mounted || state.isWorking) return;
     _failed = null;
     _retried = afterAd;
+    _purchaseId = null;
+    _saved = false;
 
     final userId = ref.read(signedInUserIdProvider)();
     if (userId == null || userId.isEmpty) {
@@ -477,6 +484,7 @@ class ScanController extends Notifier<ScanView> {
     state = state.copyWith(isSaving: true);
     try {
       final result = await intakeIntoPantry(ref, lines);
+      _saved = true;
       await afterReceiptPurchase(ref, lines: const <PurchaseLine>[]);
       if (ref.mounted) state = ScanView(lastIntake: result);
       return true;
@@ -492,7 +500,9 @@ class ScanController extends Notifier<ScanView> {
   /// and the direction. [useAsMonthlyLimit] is what that reading is for.
   Future<bool> saveAsTransaction() async {
     final receipt = state.receipt;
-    if (!ref.mounted || receipt == null || state.isSaving) return false;
+    if (!ref.mounted || receipt == null || state.isSaving || _saved) {
+      return false;
+    }
     if (!receipt.type.isPurchase) return false;
     if (receipt.total <= 0) return false;
 
@@ -508,7 +518,7 @@ class ScanController extends Notifier<ScanView> {
       // the pharmacy and the crowd prices are written together on the server
       // or not at all — never an expense whose pantry failed after it.
       final purchases = ref.read(purchasesRepositoryProvider);
-      final id = purchases.newId();
+      final id = _purchaseId ??= purchases.newId();
       final bank = state.bankCandidate;
       final action = state.bankAction;
       // «Same payment» completes the bank's record instead of adding one;
@@ -650,6 +660,8 @@ class ScanController extends Notifier<ScanView> {
                 sourceType: 'receipt',
               ),
       );
+      _saved = true;
+      _purchaseId = null;
 
       await afterReceiptPurchase(ref, lines: lines, pharmacy: pharmacy?.plan);
 
@@ -742,6 +754,8 @@ class ScanController extends Notifier<ScanView> {
 
   /// Throws the reading away.
   void reset() {
+    _purchaseId = null;
+    _saved = false;
     if (ref.mounted) state = const ScanView();
   }
 }

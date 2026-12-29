@@ -36,7 +36,10 @@ import { mediaGate } from "./entitlement.ts";
 import { VISION_UNAVAILABLE_MESSAGE } from "../zad-core-intelligence/meter.ts";
 import { decideNotificationPush, HELD_PUSH_MAX_AGE_MS, HELD_PUSH_REASONS, isPlanWelcome, notificationText, PUSH_GAP_MS, validNotificationId } from "./notificationPush.ts";
 import { routePhoto } from "./photoRoute.ts";
-import { type IncomingPicture, pictureOf, PLACE_FAILED, PLACE_OF_CHILD, PLACE_SAVED, unsupportedKindReply } from "./incomingFile.ts";
+import {
+  ackCallback, claimPendingRow, downloadTelegramFile, type IncomingPicture, pictureOf, PLACE_FAILED, PLACE_OF_CHILD,
+  PLACE_SAVED, repliedTextOf, unsupportedKindReply,
+} from "./incomingFile.ts";
 import {
   type BankMatch, linkKeyboard, linkQuestion, parseBankCandidates, parseLinkCallback, parseSeparateCallback, pickLinkCandidate,
 } from "./receiptBankMatch.ts";
@@ -1201,24 +1204,7 @@ async function callCoreIntelligence<T>(action: string, payload: Record<string, u
  * then GET the actual bytes from the file/ CDN host. Both calls use the bot token, not the
  * webhook secret — this is Telegram's own API, unrelated to inbound webhook auth. */
 async function downloadTelegramFileBytes(fileId: string): Promise<ArrayBuffer | null> {
-  try {
-    const infoRes = await telegramFetch(`https://api.telegram.org/bot${BOT_TOKEN}/getFile?file_id=${fileId}`);
-    const info = await infoRes.json();
-    const filePath = info?.result?.file_path;
-    if (!filePath) {
-      console.error("downloadTelegramFileBytes: getFile returned no file_path", JSON.stringify(info));
-      return null;
-    }
-    const fileRes = await telegramFetch(`https://api.telegram.org/file/bot${BOT_TOKEN}/${filePath}`);
-    if (!fileRes.ok) {
-      console.error("downloadTelegramFileBytes: file download HTTP", fileRes.status);
-      return null;
-    }
-    return await fileRes.arrayBuffer();
-  } catch (e) {
-    console.error("downloadTelegramFileBytes failed:", e);
-    return null;
-  }
+  return await downloadTelegramFile(BOT_TOKEN, fileId, telegramFetch);
 }
 
 /** Chunked to avoid a call-stack overflow from String.fromCharCode(...bytes) on a large
@@ -1645,7 +1631,7 @@ bot.command("tahlil", async (ctx) => {
     await ctx.reply("الحساب ده مش مربوط — افتح تطبيق زاد واعمل كود ربط.");
     return;
   }
-  await ctx.replyWithChatAction("typing");
+  await ctx.replyWithChatAction("typing").catch(() => {});
   // نفس لفة العقل اللي الرسالة النصية بتاخدها — عقل واحد.
   const analysisPrompt = "اعملي تحليل سريع لوضعي المالي وحالة البيت: أهم ٣ ملاحظات، وأهم حاجة أعملها دلوقتي.";
   const language = await resolveTurnLanguage(sb, userId, ctx.chat.id);
@@ -2035,11 +2021,9 @@ async function handleSpendCallbackText(
     return true;
   }
 
-  const { error: claimError } = await sb.from("telegram_pending_writes")
-    .update({ status: "confirmed" })
-    .eq("id", row.id)
-    .eq("status", "pending");
-  if (claimError) {
+  const claim = await claimPendingRow(sb, "telegram_pending_writes", row.id);
+  if (claim === "already") return true;
+  if (claim === "error") {
     await ctx.reply("حصلت مشكلة، جرب تاني.");
     return true;
   }
@@ -2093,11 +2077,9 @@ async function handleToolCallbackText(
     return true;
   }
 
-  const { error: claimError } = await sb.from("telegram_pending_tools")
-    .update({ status: "confirmed" })
-    .eq("id", row.id)
-    .eq("status", "pending");
-  if (claimError) {
+  const claim = await claimPendingRow(sb, "telegram_pending_tools", row.id);
+  if (claim === "already") return true;
+  if (claim === "error") {
     await ctx.reply("معلش، حصلت مشكلة — جرب تاني.");
     return true;
   }
@@ -2190,7 +2172,7 @@ bot.on("message:text", async (ctx) => {
   // مفيش فهم أكيد = الرسالة بتكمّل للعقل زي الأول.
   if (await answerCheckinsByText(ctx, sb, userId, ctx.message.text)) return;
 
-  await ctx.replyWithChatAction("typing");
+  await ctx.replyWithChatAction("typing").catch(() => {});
 
   // المرحلة ٢-د — نداء واحد بكل الأدوات، بدل تلات مرات تصنيف نية منفصلة. الأدوات
   // المباشرة (مخزون/صيدلية/تسوق/بلد وعملة) بتكون اتنفذت خلاص لما الرد ده يوصل؛ أدوات
@@ -2206,7 +2188,7 @@ bot.on("message:text", async (ctx) => {
     false,
     true,
     `telegram:${ctx.chat.id}:${ctx.message.message_id}`,
-    ctx.message.reply_to_message?.text ?? ctx.message.reply_to_message?.caption,
+    repliedTextOf(ctx.message),
   );
   const errorReason = turnReply.errorReason;
   // لو الوكيل ماردش (مفيش سطور) الإلغاء بيتقال مع رسالة الـholding تحت، مش لوحده.
@@ -2242,7 +2224,7 @@ bot.on("message:text", async (ctx) => {
   }
   const { error: queueErr } = await sb.from("zad_brain_queue").insert({
     user_id: userId, trigger: TELEGRAM_RETRY_TRIGGER,
-    user_message: JSON.stringify({ chat_id: ctx.chat.id, text: ctx.message.text, replied_to: ctx.message.reply_to_message?.text }),
+    user_message: JSON.stringify({ chat_id: ctx.chat.id, text: ctx.message.text, replied_to: repliedTextOf(ctx.message) }),
     last_error: (errorReason ?? "").slice(0, 300),
   });
   const holding0 = queueErr
@@ -2294,11 +2276,15 @@ bot.on("message:voice", async (ctx) => {
     await ctx.reply(gate.reply!);
     return;
   }
+  const refundVoice = async () => {
+    if (gate.charged) await sb.rpc("zad_entitlement_refund", { p_user: userId, p_kind: "voice" });
+  };
 
-  await ctx.replyWithChatAction("typing");
+  await ctx.replyWithChatAction("typing").catch(() => {});
 
   const bytes = await downloadTelegramFileBytes(ctx.message.voice.file_id);
   if (!bytes) {
+    await refundVoice();
     await ctx.reply("معلش، مقدرتش أنزّل الرسالة الصوتية — جرب تاني.");
     return;
   }
@@ -2308,6 +2294,7 @@ bot.on("message:voice", async (ctx) => {
     mime_type: ctx.message.voice.mime_type || "audio/ogg",
   });
   if (!result || !result.transcript) {
+    await refundVoice();
     await ctx.reply("معلش، مسمعتش كلام واضح في الرسالة الصوتية — جرب تاني.");
     return;
   }
@@ -2331,7 +2318,7 @@ bot.on("message:voice", async (ctx) => {
     true,
     true,
     `telegram:${ctx.chat.id}:${ctx.message.message_id}`,
-    ctx.message.reply_to_message?.text ?? ctx.message.reply_to_message?.caption,
+    repliedTextOf(ctx.message),
   );
 
   if (turnReply.lines.length > 0) {
@@ -2456,7 +2443,7 @@ async function handleFlyerPhoto(
       : `مش عارف «${parsed.store}» في أي بلد — اكتب البلد كمان، زي: «${parsed.store} مصر».`);
     return;
   }
-  await ctx.replyWithChatAction("typing");
+  await ctx.replyWithChatAction("typing").catch(() => {});
   const bytes = await downloadTelegramFileBytes(pic.fileId);
   if (!bytes) {
     await ctx.reply("معلش، مقدرتش أنزّل الصورة — جرب تاني.");
@@ -2529,7 +2516,7 @@ bot.on(["message:photo", "message:document"], async (ctx) => {
     if (gate.freePhoto) await sb.rpc("zad_free_photo_refund", { p_user: userId });
   };
 
-  await ctx.replyWithChatAction("typing");
+  await ctx.replyWithChatAction("typing").catch(() => {});
 
   const bytes = await downloadTelegramFileBytes(pic.fileId);
   if (!bytes) {
@@ -2635,6 +2622,8 @@ bot.on(["message:photo", "message:document"], async (ctx) => {
       who === null ? null : who.kind === "self" ? "أنا" : who.label,
     );
     const { known, fresh } = splitPhotoMedicines(result.items, owned.map((m) => m.name ?? ""));
+    let replied = false;
+    let medFailed = false;
     if (fresh.length > 0) {
       const batchId = crypto.randomUUID();
       const { error: medErr } = await sb.from("telegram_pending_pharmacy").insert(fresh.map((med) => ({
@@ -2644,11 +2633,13 @@ bot.on(["message:photo", "message:document"], async (ctx) => {
       })));
       if (medErr) {
         console.error("photo pharmacy pending insert failed:", medErr.message);
+        medFailed = true;
       } else {
         const options = who === null ? await medicineWhoOptions(sb, userId).catch(() => []) : [];
         await ctx.reply(batchMedicineMessage(fresh, who, known.length), {
           reply_markup: toGrammyKeyboard(batchMedicineKeyboard(batchId, who, options)),
         });
+        replied = true;
       }
     }
     const lines = purchaseLinesFromPhoto(known.map((m) => ({ ...m, category: "عام" })), "pharmacy");
@@ -2659,7 +2650,14 @@ bot.on(["message:photo", "message:document"], async (ctx) => {
       });
       if (held) return;
     }
-    if (fresh.length === 0) await ctx.reply("معلش، ملقتش أصناف واضحة في الصورة دي.");
+    if (!replied) {
+      if (medFailed) {
+        await refund();
+        await ctx.reply("حصلت مشكلة، جرب تاني.");
+      } else {
+        await ctx.reply("معلش، ملقتش أصناف واضحة في الصورة دي.");
+      }
+    }
     return;
   }
 
@@ -2725,9 +2723,9 @@ async function recordPendingPurchase(
     await ctx.reply(mode === "all" ? "مفيش مبلغ في الفاتورة دي أسجله." : "مفيش أصناف في الفاتورة دي أضيفها.");
     return;
   }
-  const { error: claimError } = await sb.from("telegram_pending_writes")
-    .update({ status: "confirmed" }).eq("id", row.id).eq("status", "pending");
-  if (claimError) {
+  const claim = await claimPendingRow(sb, "telegram_pending_writes", row.id);
+  if (claim === "already") return;
+  if (claim === "error") {
     await ctx.reply("حصلت مشكلة، جرب تاني.");
     return;
   }
@@ -2891,7 +2889,7 @@ async function openProposal(sb: SupabaseClient, userId: string): Promise<{ id: s
 }
 
 bot.on("callback_query:data", async (ctx) => {
-  await ctx.answerCallbackQuery();
+  await ackCallback(ctx);
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   const chatId = ctx.chat?.id;
   if (!chatId) return;
@@ -3115,7 +3113,7 @@ bot.on("callback_query:data", async (ctx) => {
   if (proactiveReply || oldKnew?.reason === "timing") {
     await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
     if (proactiveReply?.kind === "more") {
-      await ctx.replyWithChatAction("typing");
+      await ctx.replyWithChatAction("typing").catch(() => {});
       const moreReqId = `telegram:${chatId}:more:${ctx.callbackQuery.id}`.slice(0, 80);
       const more = await agentTurnReply(sb, userId, chatId, PROACTIVE_MORE_PROMPT, true, false, false, false, moreReqId);
       const moreKeyboard = turnKeyboard(more);
@@ -3219,11 +3217,9 @@ bot.on("callback_query:data", async (ctx) => {
       return;
     }
 
-    const { error: claimError } = await sb.from("telegram_pending_tools")
-      .update({ status: "confirmed" })
-      .eq("id", row.id)
-      .eq("status", "pending");
-    if (claimError) {
+    const claim = await claimPendingRow(sb, "telegram_pending_tools", row.id);
+    if (claim === "already") return;
+    if (claim === "error") {
       await ctx.reply("معلش، حصلت مشكلة — جرب تاني.");
       return;
     }
@@ -3412,11 +3408,9 @@ bot.on("callback_query:data", async (ctx) => {
 
     // اتنقل لـ confirmed الأول: لو الإدخال فشل بعد كده مش هنكرر الكتابة، ولو ضغط
     // تأكيد مرتين بسرعة التانية هتلاقي status مش pending وتقف.
-    const { error: claimError } = await sb.from("telegram_pending_writes")
-      .update({ status: "confirmed" })
-      .eq("id", row.id)
-      .eq("status", "pending");
-    if (claimError) {
+    const claim = await claimPendingRow(sb, "telegram_pending_writes", row.id);
+    if (claim === "already") return;
+    if (claim === "error") {
       await ctx.reply("حصلت مشكلة، جرب تاني.");
       return;
     }
@@ -3614,11 +3608,9 @@ bot.on("callback_query:data", async (ctx) => {
       return;
     }
 
-    const { error: claimError } = await sb.from("telegram_pending_pharmacy")
-      .update({ status: "confirmed" })
-      .eq("id", row.id)
-      .eq("status", "pending");
-    if (claimError) {
+    const claim = await claimPendingRow(sb, "telegram_pending_pharmacy", row.id);
+    if (claim === "already") return;
+    if (claim === "error") {
       await ctx.reply("حصلت مشكلة، جرب تاني.");
       return;
     }
