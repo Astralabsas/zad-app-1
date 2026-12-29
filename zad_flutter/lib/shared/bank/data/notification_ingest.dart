@@ -82,6 +82,7 @@ Future<OutboxEntry?> ingestBankNotification({
   required String title,
   required String text,
   required bool isTrackedFinancialApp,
+  bool chosenApp = false,
   String? marketCurrency,
   void Function(BankRejectReason reason)? onRejected,
 }) async {
@@ -90,6 +91,7 @@ Future<OutboxEntry?> ingestBankNotification({
     text: text,
     marketCurrency: marketCurrency,
     packageName: packageName,
+    chosenApp: chosenApp,
   );
 
   if (!shouldSendToBrain(

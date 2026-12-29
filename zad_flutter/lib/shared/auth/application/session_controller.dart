@@ -37,11 +37,27 @@ class SessionController extends Notifier<String?> {
       // including bank notifications captured before anybody signed in — and
       // the periodic tick would get to them within thirty seconds. Asking now
       // costs one call and makes signing in the moment the backlog moves.
-      if (id != null) unawaited(ref.read(outboxRunnerProvider).flushNow());
+      if (id != null) unawaited(_afterSignIn(id));
     });
     ref.onDispose(subscription.cancel);
 
-    return gateway.currentUserId;
+    final current = gateway.currentUserId;
+    // An app opened with its session kept never passes through the stream.
+    if (current != null) {
+      unawaited(
+        Future<void>.microtask(() async {
+          if (!ref.mounted) return;
+          await _quietly(() => AccountScope.onSignIn(ref, current));
+        }),
+      );
+    }
+    return current;
+  }
+
+  Future<void> _afterSignIn(String userId) async {
+    await _quietly(() => AccountScope.onSignIn(ref, userId));
+    if (!ref.mounted || state != userId) return;
+    await _quietly(() => ref.read(outboxRunnerProvider).flushNow());
   }
 
   /// Unsent writes belonging to the signed-in account.
@@ -66,7 +82,7 @@ class SessionController extends Notifier<String?> {
     // stops receiving the account's alerts, and — Kotlin's
     // PharmacyReminderScheduler.cancelAll — the next account on this phone
     // is not reminded of the last one's medicines. Bound in app/wiring.
-    await _quietly(() => AccountScope.beforeSignOut(ref));
+    await _quietly(() => AccountScope.beforeSignOut(ref, userId: state));
     // gotrue drops the session as this is called, which shows the login
     // screen: the cleanup runs now, not after the server answers.
     final server = ref.read(authGatewayProvider).signOut()..ignore();

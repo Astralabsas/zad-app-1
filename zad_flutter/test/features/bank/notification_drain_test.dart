@@ -20,11 +20,15 @@ import 'package:zad_bank_listener/zad_bank_listener.dart';
 
 /// Stands in for the Android service's inbox.
 class _FakeListener implements ZadBankListener {
-  new(this.rows);
+  new(this.rows, {this.chosen = const <String>[]});
 
   List<CapturedNotification> rows;
+  List<String> chosen;
   final List<int> acknowledged = <int>[];
   int peeks = 0;
+
+  @override
+  Future<List<String>> chosenApps() async => chosen;
 
   @override
   Future<List<CapturedNotification>> peek({int limit = 100}) async {
@@ -361,5 +365,30 @@ void main() {
     ).drain();
 
     expect(times, <DateTime?>[null]);
+  });
+
+  test('chosen apps pass offers and life events through the drain', () async {
+    const clinic = 'com.example.localclinic';
+    const bakery = 'com.example.localbakery';
+    const unchosen = 'com.example.randomnews';
+    final listener = _FakeListener(
+      <CapturedNotification>[
+        _n(1, 'المعاينة غداً صباحاً', pkg: clinic, title: 'Clinic'),
+        _n(2, 'خصم 20% على المخبوزات', pkg: bakery, title: 'Bakery'),
+        _n(3, 'Your login code is 482913', pkg: clinic, title: 'Clinic'),
+        _n(4, 'خبر اليوم رقم 7', pkg: unchosen, title: 'News'),
+      ],
+      chosen: const <String>[clinic, bakery],
+    );
+
+    final report = await drainOver(listener).drain();
+
+    expect(report.seen, 4);
+    expect(report.queued, 2);
+    final classes = outbox
+        .entries()
+        .map((e) => e.payload['client_classification'])
+        .toList();
+    expect(classes, <String>['life_event', 'offer']);
   });
 }

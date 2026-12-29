@@ -41,12 +41,20 @@ Future<void> bankBackgroundMain() async {
     // inbox for the app, which owns the session, to send on its next open.
     if (route == null) return;
 
+    var chosen = const <String>{};
+    try {
+      chosen = (await listener.chosenApps()).toSet();
+    } on Object {
+      // An older plugin or test host: fall back to default bank/SMS rules.
+    }
+
     final report = await BackgroundBankDelivery(
       peek: (limit) => listener.peek(limit: limit),
       acknowledge: listener.acknowledge,
       send: route.send,
       userId: route.userId,
       isTrackedFinancialApp: isTrackedFinancialApp,
+      chosenApps: chosen,
       // Parked natively, not written to the Hive log: see recordRejected.
       onRejected: (source, reason, rawText) => listener.recordRejected(
         source: source,

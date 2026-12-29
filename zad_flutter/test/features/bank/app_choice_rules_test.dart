@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/shared/bank/domain/app_choice.dart';
+import 'package:zad/shared/bank/domain/life_event_hint.dart';
 import 'package:zad/shared/bank/domain/tracked_financial_apps.dart';
 
 const String _native =
@@ -24,6 +25,28 @@ void main() {
         .map((m) => m.group(1)!)
         .toSet();
     expect(native, kTrackedFinancialApps);
+  });
+
+  test('the native list of SMS apps is the Dart one', () {
+    final source = _kotlin('ReadingChoice.kt');
+    final start = source.indexOf('val SMS_APPS');
+    final block = source.substring(start, source.indexOf('\n    )', start));
+    final native = RegExp('"([^"]+)"')
+        .allMatches(block)
+        .map((m) => m.group(1)!)
+        .toSet();
+    expect(native, kSmsApps);
+  });
+
+  test('the native ignored packages list is the Dart one', () {
+    final source = _kotlin('NotificationContent.kt');
+    final start = source.indexOf('val IGNORED_PACKAGES');
+    final block = source.substring(start, source.indexOf('\n    )', start));
+    final native = RegExp('"([^"]+)"')
+        .allMatches(block)
+        .map((m) => m.group(1)!)
+        .toList();
+    expect(native, kIgnoredNotificationPackages);
   });
 
   test('the SMS app that carries the bank messages is always read', () {

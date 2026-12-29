@@ -191,4 +191,36 @@ void main() {
     expect(report.stoppedEarly, isFalse);
     expect(inbox.acked, containsAll(<int>[2, 1]));
   });
+
+  test(
+    'chosen apps pass offers and life events in background delivery',
+    () async {
+      const clinic = 'com.example.localclinic';
+      const bakery = 'com.example.localbakery';
+      const unchosen = 'com.example.news';
+      final inbox = _Inbox(<CapturedNotification>[
+        _n(1, clinic, 'Clinic', 'Visit confirmed for Thursday'),
+        _n(2, bakery, 'Bakery', 'Weekend sale 30% off'),
+        _n(3, clinic, 'Clinic', 'One-time password 112233'),
+        _n(4, unchosen, 'News', 'Breaking update at 10 today'),
+      ]);
+      final sent = <Map<String, dynamic>>[];
+
+      final report = await BackgroundBankDelivery(
+        peek: inbox.peek,
+        acknowledge: inbox.acknowledge,
+        send: (p) async => sent.add(p),
+        userId: 'u1',
+        isTrackedFinancialApp: (_) => false,
+        chosenApps: const <String>{clinic, bakery},
+      ).run();
+
+      expect(report.sent, 2);
+      expect(report.dropped, 2);
+      expect(sent.map((p) => p['client_classification']).toList(), <String>[
+        'life_event',
+        'offer',
+      ]);
+    },
+  );
 }

@@ -27,6 +27,7 @@ import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/bank/domain/bank_keywords.dart';
 import 'package:zad/shared/bank/domain/life_event_hint.dart';
 import 'package:zad/shared/bank/domain/offer_apps.dart';
+import 'package:zad/shared/bank/domain/tracked_financial_apps.dart';
 
 /// What the message is.
 enum BankNotificationClass {
@@ -328,24 +329,42 @@ BankNotificationVerdict classifyBankNotification({
   required String text,
   String? marketCurrency,
   String? packageName,
+  bool chosenApp = false,
 }) {
   final full = '$title $text'.trim();
+  if (full.isEmpty || isIgnoredNotificationPackage(packageName)) {
+    return const BankNotificationVerdict(
+      classification: BankNotificationClass.informationalOnly,
+    );
+  }
+
+  // Banks and SMS keep their existing path even if switched on by hand.
+  final isChosenOtherApp =
+      chosenApp &&
+      packageName != null &&
+      packageName.isNotEmpty &&
+      !isTrackedFinancialApp(packageName) &&
+      !isSmsApp(packageName) &&
+      !looksLikeSecretCode(full);
 
   final reason = bankRejectionReason(full);
-  // ١٠.١٤: a shopping or delivery app's discount or code goes to the server
-  // instead of being dropped as an advert. A login code still never leaves.
+  // ١٠.١٤: a shopping or delivery app's discount or code — or any app the
+  // customer chose — goes to the server instead of being dropped as an advert.
+  // A login code still never leaves.
   if ((reason == null || reason == BankRejectReason.promo) &&
-      isOfferApp(packageName) &&
+      (isOfferApp(packageName) || isChosenOtherApp) &&
       looksLikeOffer(full)) {
     return const BankNotificationVerdict(
       classification: BankNotificationClass.offer,
     );
   }
   // ٢.٨: an appointment, a government notice («انتهت صلاحية الإقامة» too), a
-  // result or a parcel — when no amount makes it a money question already.
+  // result or a parcel — or a chosen app with a digit, link or day/time word —
+  // when no amount makes it a money question already.
   if ((reason == null || reason == BankRejectReason.expired) &&
       extractAmount(full) == null &&
-      looksLikeLifeEvent(full, packageName: packageName)) {
+      (looksLikeLifeEvent(full, packageName: packageName) ||
+          (isChosenOtherApp && looksLikeChosenAppEvent(full)))) {
     return const BankNotificationVerdict(
       classification: BankNotificationClass.lifeEvent,
     );
