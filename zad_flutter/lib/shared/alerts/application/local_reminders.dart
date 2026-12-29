@@ -28,6 +28,7 @@ import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart' show lookupZadL10n;
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
+import 'package:zad/shared/alerts/data/native_alarm.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
 import 'package:zad/shared/alerts/data/spoken_alerts.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
@@ -553,12 +554,75 @@ class LocalReminders {
       // reads below can fail offline.
       await syncDoses(_ref.read(pharmacyRepositoryProvider).cached());
       await syncPrayer();
+      await syncZadRings();
       await syncTasbih();
       await syncSeasons();
       await syncDocuments();
       await syncCompanionNap();
     } on Object catch (e) {
       debugPrint('local reminders resync failed: $e');
+    }
+  }
+
+  /// Cancels Zad's own scheduled alarm and timer rings, leaving doses,
+  /// suhoor, prayer and all other reminders untouched.
+  Future<void> cancelZadRings() async {
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      for (final p in pending) {
+        if (isZadRingId(p.id)) {
+          await _plugin.cancel(id: p.id);
+        }
+      }
+    } on Object catch (e) {
+      debugPrint('cancel zad rings skipped: $e');
+    }
+  }
+
+  /// Re-schedules pending Zad rings on the current alarm channel so a tone
+  /// change does not leave them on a deleted channel or the old tone.
+  Future<void> syncZadRings() async {
+    try {
+      if (!_ref
+          .read(alertPrefsProvider)
+          .isEnabledUnlessOff(AlertPrefs.zadRing)) {
+        return;
+      }
+      final pending = await _plugin.pendingNotificationRequests();
+      final now = DateTime.now();
+      final mode = await _mode();
+      final actions = <AndroidNotificationAction>[
+        AndroidNotificationAction(
+          kAlarmCancelActionId,
+          _l.commonCancel,
+          showsUserInterface: true,
+        ),
+      ];
+      for (final p in pending) {
+        if (!isZadRingId(p.id)) continue;
+        final alarm = alarmFromPayload(p.payload);
+        final ring = alarm == null
+            ? timerRingFromPayload(p.payload, now: now)
+            : alarmRings(
+                alarm,
+                now: now,
+              ).where((r) => r.id == p.id).firstOrNull;
+        if (ring == null) continue;
+        await _plugin.zonedSchedule(
+          id: ring.id,
+          title: p.title ?? _l.alarmNoticeTitle,
+          body: p.body ?? _l.alarmChannelName,
+          scheduledDate: ring.at,
+          notificationDetails: _alarmDetails(actions: actions),
+          androidScheduleMode: mode,
+          matchDateTimeComponents: ring.weekly
+              ? DateTimeComponents.dayOfWeekAndTime
+              : null,
+          payload: p.payload,
+        );
+      }
+    } on Object catch (e) {
+      debugPrint('zad ring resync skipped: $e');
     }
   }
 

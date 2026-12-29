@@ -21144,6 +21144,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get scanEmptyPhotosLine => 'خلصت صورك المجانية دلوقتي. شاهد إعلان وخد صورة.';
+
+  @override
+  String get psZadRingTitle => 'منبّه زاد يرن بنفسه';
+
+  @override
+  String get psZadRingDesc => 'لما تطلب منبّه أو مؤقّت والتطبيق مقفول، زاد يرن بنفسه. لو قفلته، هيجيلك إشعار بس. جرعات الدوا والسحور ونداء الطوارئ هيفضلوا يرنّوا عادي.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -31003,4 +31009,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get scanEmptyPhotosLine => 'خلصت صورك المجانية الحين. شف إعلان وخذ صورة.';
+
+  @override
+  String get psZadRingTitle => 'منبّه زاد يرن بنفسه';
+
+  @override
+  String get psZadRingDesc => 'لما تطلب منبّه أو مؤقّت والتطبيق مقفّل، زاد يرن بنفسه. لو قفلته، بيجيك إشعار بس. جرعات الدواء والسحور ونداء الطوارئ بتستمر ترن عادي.';
 }

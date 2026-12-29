@@ -7352,5 +7352,9 @@
   "scanEmptyPhotosLine": "Şimdilik ücretsiz fotoğraf hakkın bitti. Bir fotoğraf için reklam izle.",
   "@scanEmptyPhotosLine": {
     "description": "Shown above the camera or gallery buttons when free photos left is zero."
-  }
+  },
+  "psZadRingTitle": "Zad alarmları kendi çalsın",
+  "@psZadRingTitle": {"description": "Switch title for letting Zad ring its own alarms and timers when the app is closed."},
+  "psZadRingDesc": "Uygulama kapalıyken alarm veya zamanlayıcı istediğinde Zad kendisi çalar. Kapatırsan sadece bildirim gelir. İlaç dozları, sahur ve acil çağrı çalmaya devam eder.",
+  "@psZadRingDesc": {"description": "Switch description explaining that medicine doses, suhoor and emergency calls keep ringing when off."}
 }

@@ -21291,4 +21291,10 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get scanEmptyPhotosLine => 'Şimdilik ücretsiz fotoğraf hakkın bitti. Bir fotoğraf için reklam izle.';
+
+  @override
+  String get psZadRingTitle => 'Zad alarmları kendi çalsın';
+
+  @override
+  String get psZadRingDesc => 'Uygulama kapalıyken alarm veya zamanlayıcı istediğinde Zad kendisi çalar. Kapatırsan sadece bildirim gelir. İlaç dozları, sahur ve acil çağrı çalmaya devam eder.';
 }

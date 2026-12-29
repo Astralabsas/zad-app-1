@@ -18528,5 +18528,9 @@
   "scanEmptyPhotosLine": "خلصت صورك المجانية دلوقتي. شاهد إعلان وخد صورة.",
   "@scanEmptyPhotosLine": {
     "description": "Shown above the camera or gallery buttons when free photos left is zero."
-  }
+  },
+  "psZadRingTitle": "منبّه زاد يرن بنفسه",
+  "@psZadRingTitle": {"description": "Switch title for letting Zad ring its own alarms and timers when the app is closed."},
+  "psZadRingDesc": "لما تطلب منبّه أو مؤقّت والتطبيق مقفول، زاد يرن بنفسه. لو قفلته، هيجيلك إشعار بس. جرعات الدوا والسحور ونداء الطوارئ هيفضلوا يرنّوا عادي.",
+  "@psZadRingDesc": {"description": "Switch description explaining that medicine doses, suhoor and emergency calls keep ringing when off."}
 }

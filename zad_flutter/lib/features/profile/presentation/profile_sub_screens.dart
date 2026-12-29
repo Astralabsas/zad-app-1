@@ -18,10 +18,10 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/profile/presentation/alarm_check.dart';
 import 'package:zad/features/profile/presentation/urgent_relay_switch.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
+import 'package:zad/shared/alerts/presentation/alarm_ring_settings.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/bank_rejected_log.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
@@ -709,20 +709,6 @@ class AssistantAlertsScreen extends ConsumerStatefulWidget {
 }
 
 class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
-  String? _soundTitle;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_readSoundTitle());
-  }
-
-  Future<void> _readSoundTitle() async {
-    final uri = ref.read(alertPrefsProvider).notificationSoundUri;
-    final t = await notificationSoundTitle(uri);
-    if (mounted) setState(() => _soundTitle = t);
-  }
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -823,59 +809,7 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
               ),
               const UrgentRelaySwitch(),
               Divider(color: scheme.outlineVariant, height: 32),
-              Text(
-                context.l10n.psSoundTitle,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: scheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                context.l10n.psSoundDesc,
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      prefs.notificationSoundUri == null
-                          ? context.l10n.psSoundZad
-                          : _soundTitle ?? context.l10n.psSoundDefault,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () async {
-                      final picked = await pickNotificationSound(
-                        title: context.l10n.psSoundTitle,
-                        existing: prefs.notificationSoundUri,
-                      );
-                      if (picked.cancelled) return;
-                      prefs.setNotificationSoundUri(picked.uri);
-                      // Reminders already set carry the old sound's channel.
-                      unawaited(ref.read(localRemindersProvider).resyncAll());
-                      await _readSoundTitle();
-                    },
-                    child: Text(context.l10n.commonChange),
-                  ),
-                  if (prefs.notificationSoundUri != null)
-                    TextButton(
-                      onPressed: () async {
-                        prefs.setNotificationSoundUri(null);
-                        unawaited(ref.read(localRemindersProvider).resyncAll());
-                        await _readSoundTitle();
-                      },
-                      child: Text(context.l10n.psSoundUseZad),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const AlarmCheck(),
+              const AlarmRingSettings(),
             ],
           ),
         ),

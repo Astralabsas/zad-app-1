@@ -20,8 +20,9 @@ const String _key = 'app_locale';
 Future<void> saveDeviceLocale(Box<String> device, Locale locale) =>
     device.put(_key, locale.toLanguageTag());
 
-/// The strings of the saved locale; Arabic when there is none to read.
-Future<ZadL10n> loadDeviceStrings() async {
+/// Reads [key] from a snapshot of the `device` box file without opening the
+/// box itself. Returns null when the key is missing or the file cannot be read.
+Future<String?> readDeviceBoxSnapshot(String key) async {
   try {
     final directory = await getApplicationDocumentsDirectory();
     final bytes = await File('${directory.path}/${ZadBoxes.device}.hive')
@@ -30,16 +31,25 @@ Future<ZadL10n> loadDeviceStrings() async {
       '${ZadBoxes.device}_snapshot',
       bytes: bytes,
     );
-    final tag = snapshot.get(_key);
-    await snapshot.close();
-    if (tag != null) {
-      final parts = tag.split('-');
-      return lookupZadL10n(
-        Locale(parts.first, parts.length > 1 ? parts.last : null),
-      );
+    try {
+      return snapshot.get(key);
+    } finally {
+      await snapshot.close();
     }
   } on Object {
     // Nothing saved yet, or no file system here.
+    return null;
+  }
+}
+
+/// The strings of the saved locale; Arabic when there is none to read.
+Future<ZadL10n> loadDeviceStrings() async {
+  final tag = await readDeviceBoxSnapshot(_key);
+  if (tag != null) {
+    final parts = tag.split('-');
+    return lookupZadL10n(
+      Locale(parts.first, parts.length > 1 ? parts.last : null),
+    );
   }
   return lookupZadL10n(const Locale('ar'));
 }
