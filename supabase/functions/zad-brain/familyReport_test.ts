@@ -6,6 +6,7 @@ import { chatDue } from "./askHappened.ts";
 import { familyReport } from "./familyReport.ts";
 import { type FamilyTurnPort, familyQuestionTurn } from "./familyQuestionTurn.ts";
 import { buySteps, loadPlan, planQuestion, planQuestionAbout, planText } from "./openPlan.ts";
+import { oneTrip } from "./oneTrip.ts";
 
 const NOW = Date.parse("2026-12-27T10:00:00Z");
 function home(people: string[], asker: string, asks: Array<[string, string, string?]>, kids: string[] = []) {
@@ -235,4 +236,73 @@ Deno.test("a take-over that cannot be saved leaves the job where it was, and tel
   port.asks.insert = () => Promise.resolve("down");
   assertEquals(await familyReport("سما", "خلاص أنا هجيبه بدل وليد", port, NOW + 60_000), null);
   assertEquals([h.rows.length, h.rows[0].payload.notes?.length ?? 0, h.news.length], [1, 0, 0]);
+});
+
+Deno.test("two halves taken by two members: each ends with its taker, medicine keeps its rule, nothing lost or asked twice", async () => {
+  const people = ["منى", "وليد", "سما", "طلال"];
+  const h = home(people, "منى", [["وليد", "تقدر تجيب الدوا والعيش؟", "لا مش هقدر"]]);
+
+  // First member takes bread using Gulf women's «إني».
+  const r1 = await h.say("سما", "خلاص إني أجيب العيش عن وليد");
+  assert(r1);
+  assertEquals(h.rows.length, 2);
+  assertEquals([h.rows[1].to_user_id, h.rows[1].payload.question], ["سما", "تجيب العيش"]);
+  // Mid-state: bread names سما alone; asking about medicine does not re-ask bread.
+  const midBread = await familyQuestionTurn("منى", { said: "مين هيجيب العيش؟", last: "", quoted: null, open: [] }, h.port("منى"), NOW + 120_000);
+  assert(midBread && midBread.reply.includes("سما") && !midBread.reply.includes("وليد"), midBread?.reply);
+  const midMed = await familyQuestionTurn("منى", { said: "مين هيجيب الدوا؟", last: "", quoted: null, open: [] }, h.port("منى"), NOW + 120_000);
+  assert(midMed && midMed.reply.includes("تقدر تجيب الدوا؟") && !midMed.reply.includes("العيش"), midMed?.reply);
+
+  // Medicine keeps its present rule: «خلاص أنا هاخد الدوا» never moves it.
+  assertEquals(await h.say("طلال", "خلاص أنا هاخد الدوا"), null);
+  assertEquals(h.rows.length, 2);
+
+  // Failed save on second half leaves first half intact and second half untouched.
+  const failPort = h.port("طلال");
+  failPort.asks.insert = () => Promise.resolve("db down");
+  const newsBefore = h.news.length;
+  assertEquals(await familyReport("طلال", "خلاص أنا هجيب الدوا بدل وليد", failPort, NOW + 150_000), null);
+  assertEquals([h.rows.length, h.rows[0].payload.notes?.length, h.news.length], [2, 1, newsBefore]);
+
+  // Second member takes medicine properly.
+  const r2 = await h.say("طلال", "خلاص أنا هجيب الدوا بدل وليد");
+  assert(r2);
+  assertEquals(h.rows.length, 3);
+  assertEquals([h.rows[2].to_user_id, h.rows[2].payload.question], ["طلال", "تجيب الدوا"]);
+  assertEquals(h.rows[0].payload.notes?.some((n) => n.handed?.all), true);
+
+  // Plan and who-questions name each taker separately and never وليد; oneTrip offers nothing.
+  const text = (await h.plan("منى", 0))!;
+  assertStringIncludes(text, "سما");
+  assertStringIncludes(text, "طلال");
+  assert(!text.includes("وليد") && !text.includes("محتاج حد تاني"), text);
+  const whoBread = await familyQuestionTurn("منى", { said: "مين هيجيب العيش؟", last: "", quoted: null, open: [] }, h.port("منى"), NOW + 240_000);
+  assert(whoBread && whoBread.reply.includes("سما") && !whoBread.reply.includes("طلال") && !whoBread.reply.includes("وليد"), whoBread?.reply);
+  const whoMed = await familyQuestionTurn("منى", { said: "مين هيجيب الدوا؟", last: "", quoted: null, open: [] }, h.port("منى"), NOW + 240_000);
+  assert(whoMed && whoMed.reply.includes("طلال") && !whoMed.reply.includes("سما") && !whoMed.reply.includes("وليد"), whoMed?.reply);
+  assertEquals(oneTrip(h.rows, people, () => false), null);
+
+  // Closing each half closes only that half.
+  assert(await h.say("سما", "جبت العيش"));
+  assert(await h.say("طلال", "جبت الدوا"));
+  assert(!(await h.plan("منى", 0))?.includes("لسه فاضل:"));
+});
+
+Deno.test("unanswered two-part row: first half named, second half taken with «خليها عليا», and a child cannot take over", async () => {
+  const h = home(["منى", "وليد", "سما", "طلال", "يوسف"], "منى", [["وليد", "تقدر تجيب البطارية والعيش؟"]], ["يوسف"]);
+  // A child can never take over a job.
+  assertEquals(await h.say("يوسف", "خلاص إني أجيب العيش عن وليد"), null);
+  assertEquals(await h.say("يوسف", "خلي البطارية عليا"), null);
+  assertEquals([h.rows.length, h.news.length], [1, 0]);
+
+  assert(await h.say("سما", "خلاص أنا هجيب البطارية بدل وليد"));
+  assertEquals(h.rows[0].status, "delivered");
+  assert(await h.say("طلال", "خليها عليا"));
+  assertEquals([h.rows[0].status, h.rows.length, h.rows[2].to_user_id, h.rows[2].payload.question], ["done", 3, "طلال", "تجيب العيش"]);
+  assertEquals(h.rows[0].payload.notes?.some((n) => n.handed?.all), true);
+  // وليد was told once about البطارية and once about العيش, never asked twice.
+  const toWalid = h.news.filter((n) => n.to === "وليد").map((n) => n.body);
+  assertEquals(toWalid.length, 2);
+  assert(toWalid[0].includes("البطارية") && !toWalid[0].includes("العيش"), toWalid[0]);
+  assert(toWalid[1].includes("العيش") && !toWalid[1].includes("البطارية"), toWalid[1]);
 });

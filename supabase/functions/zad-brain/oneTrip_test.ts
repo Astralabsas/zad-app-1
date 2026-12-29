@@ -36,9 +36,43 @@ Deno.test("no offer", () => {
     "somebody is still thinking": [pharmacy(), row("سارة", "تقدر تجيب العيش؟")],
     "a hurry": [row("بدر", "تقدر تجيب الدوا قبل الساعة ١؟", "أيوه"), bread()],
     "a child": [row("ياسين", "تقدر تروح الصيدلية؟", "أيوه"), bread()],
+    "asker took bread, not offered to another": [
+      pharmacy(),
+      { ...bread(), payload: { ...bread().payload, notes: [{ by: "k", name: "كريم", at: "2026-12-28T10:30:00Z", handed: { parts: [0], all: true } }] } } as AskRow,
+    ],
+    "asker took bread, not offered back to old holder": [
+      pharmacy(),
+      { ...row("بدر", "تقدر تجيب العيش؟", "مش هقدر"), payload: { ...row("بدر", "تقدر تجيب العيش؟", "مش هقدر").payload, notes: [{ by: "k", name: "كريم", at: "2026-12-28T10:30:00Z", handed: { parts: [0], all: true } }] } } as AskRow,
+    ],
+    "asker took pharmacy trip, old holder is not going": [
+      { ...pharmacy(), payload: { ...pharmacy().payload, notes: [{ by: "k", name: "كريم", at: "2026-12-28T10:30:00Z", handed: { parts: [0], all: true } }] } } as AskRow,
+      bread(),
+    ],
+    "another member took bread, not offered to old holder": [
+      pharmacy(),
+      { ...row("بدر", "تقدر تجيب العيش؟", "مش هقدر"), payload: { ...row("بدر", "تقدر تجيب العيش؟", "مش هقدر").payload, notes: [{ by: "سما", name: "سما", at: "2026-12-28T10:30:00Z", handed: { parts: [0], all: true } }] } } as AskRow,
+      row("سما", "تقدر تجيب العيش؟", "أيوه"),
+    ],
+    "two-part row with bread taken over is not offered back to old holder": [
+      { ...row("بدر", "تقدر تجيب الدوا والعيش؟", "أيوه الدوا"), payload: { ...row("بدر", "تقدر تجيب الدوا والعيش؟", "أيوه الدوا").payload, notes: [{ by: "سما", name: "سما", at: "2026-12-28T10:30:00Z", handed: { parts: [1], all: false } }] } } as AskRow,
+      row("سما", "تجيب العيش", "أيوه"),
+    ],
+    "asker took bread even with a duplicate refused ask": [
+      pharmacy(),
+      { ...bread(), payload: { ...bread().payload, notes: [{ by: "k", name: "كريم", at: "2026-12-28T10:30:00Z", handed: { parts: [0], all: true } }] } } as AskRow,
+      row("وليد", "تقدر تجيب عيش بلدي؟", "لأ"),
+    ],
+    "unanswered second half after first half handed is still pending": [
+      pharmacy(),
+      { ...row("سارة", "تقدر تجيب البطارية والعيش؟"), payload: { ...row("سارة", "تقدر تجيب البطارية والعيش؟").payload, notes: [{ by: "سما", name: "سما", at: "2026-12-28T10:30:00Z", handed: { parts: [0], all: false } }] } } as AskRow,
+      row("سما", "تجيب البطارية", "أيوه"),
+    ],
   };
   assertEquals(oneTrip([pharmacy(), bread()], NAMES, () => false, () => true), null, "that trip is long over");
   for (const [name, rows] of Object.entries(cases)) assertEquals(trip(...rows), null, name);
+  // First half taken off a refused two-part row still leaves the open second half offerable (inheriting its verb).
+  const split = { ...row("سارة", "تقدر تجيب البطارية والعيش؟", "لأ"), payload: { ...row("سارة", "تقدر تجيب البطارية والعيش؟", "لأ").payload, notes: [{ by: "سما", name: "سما", at: "2026-12-28T10:30:00Z", handed: { parts: [0], all: false } }] } } as AskRow;
+  assertEquals(trip(pharmacy(), split, row("سما", "تجيب البطارية", "أيوه")), { name: "بدر", going: "الصيدلية", also: "العيش" });
 });
 
 Deno.test("the plan ends with the offer, and «آه» sends it", () => {

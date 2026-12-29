@@ -461,18 +461,23 @@ export function namedIn(said: string, book: Book): { ids: Person["id"][]; rest: 
 
 export interface Reply { id: string; name: string; answer: string | null }
 
+const coversText = (part: string, question: string) => {
+  const q = about(question), p = about(part);
+  return q.length > 0 && q.every((w) => p.some((x) => agree(w, x)));
+};
+
 /** Each person's newest question in [rows] (newest first), with their words when they answered. */
-function peopleOf(rows: readonly AskRow[]): Reply[] {
+function peopleOf(rows: readonly AskRow[], question?: string): Reply[] {
   const people = new Map<string, Reply>();
   for (const r of rows) {
     if (r.status === "done" && !r.payload.answer) continue; // somebody else did it: no reply is awaited
-    if (r.payload.notes?.some((n) => n.handed?.all)) continue;
+    if (r.payload.notes?.some((n) => n.handed?.all || (question && n.handed?.of?.some((t) => coversText(t, question))))) continue;
     const id = r.to_user_id ?? "";
     if (!people.has(id)) people.set(id, { id, name: r.payload.to_alias ?? "فرد من العيلة", answer: r.status === "done" ? r.payload.answer ?? null : null });
   }
   return [...people.values()].reverse();
 }
-export const repliesOn = (rows: readonly AskRow[], question: string): Reply[] => peopleOf(rows.filter((r) => sameMatter(r.payload.question ?? "", question)));
+export const repliesOn = (rows: readonly AskRow[], question: string): Reply[] => peopleOf(rows.filter((r) => sameMatter(r.payload.question ?? "", question)), question);
 
 /** Their words, then who has not answered yet. */
 export function repliesText(people: readonly Reply[]): string {
@@ -617,11 +622,12 @@ export function whoGoes(said: string): { text: string; me: boolean } | null {
 }
 /** The questions of [rows] about this, the closest matter only. */
 export function askedAbout(rows: readonly AskRow[], text: string): AskRow[] {
-  const day = days(text), near = rows.map((r) => ({ r, q: r.payload.question ?? "" }))
+  const day = days(text), near = rows.filter((r) => !r.payload.notes?.some((n) => n.handed?.all))
+    .map((r) => ({ r, q: r.payload.question ?? "" }))
     .filter(({ q }) => !day.length || !days(q).length || days(q).some((d) => day.includes(d)))
     .map(({ r, q }) => ({ r, n: shared(text, q).length })).filter((x) => x.n > 0);
-  const best = near.toSorted((a, b) => b.n - a.n)[0]?.r;
-  return best ? rows.filter((r) => sameMatter(r.payload.question ?? "", best.payload.question ?? "")) : [];
+  const top = near.toSorted((a, b) => b.n - a.n || (a.r.payload.question?.length ?? 0) - (b.r.payload.question?.length ?? 0))[0];
+  return top ? near.filter((x) => (x.n >= 2 || x.n >= top.n) && sameMatter(x.r.payload.question ?? "", top.r.payload.question ?? "")).map((x) => x.r) : [];
 }
 /** One matter to the one who asked: who said yes, or that nobody did yet. */
 export function whoText(people: readonly Reply[]): string {

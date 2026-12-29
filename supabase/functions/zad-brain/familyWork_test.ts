@@ -374,3 +374,72 @@ Deno.test("a complaint, a comfort or her own dose never moves a job off its pers
   for (const s of ["متشيلوش هم الدوا عليا", "خلاص يا جماعة أنا هجيب الدوا", "هاخد الدوا أنا بدل وليد", "سيب الدوا عليا يا وليد", "خلاص دوا الضغط علي"]) assertEquals(take(s), [pills], s);
   for (const s of ["العيال عليا النهارده", "أنا هجيب العيال بدل طلال"]) assertEquals(take(s), [kids], s);
 });
+
+Deno.test("Gulf women's «إني» works as I in a takeover, never as 'that I', and jokes/quotes/past/medicine stay off", () => {
+  const names = ["منى", "وليد", "سما", "طلال", "عنود"];
+  const mk = (to: string, q: string, answer?: string): AskRow => ({
+    ...row(to, q, answer), from_user_id: "منى", payload: { question: q, answer, free: true, from_alias: "منى", to_alias: to, notes: [] },
+  });
+  const open = [mk("وليد", "تقدر تجيب العيش من المخبز؟", "مش هقدر")];
+  const positives = [
+    "خلاص إني أسويها عنك",
+    "خلاص إني أسويها",
+    "ولا يهمك إني أجيبها",
+    "إني اللي بسويها",
+    "إني اللي بجيب العيش",
+    "خليها علي إني",
+    "أبشري إني أسويها",
+    "خلاص العيش إني أجيبه عنك",
+    "ما عليك إني بمر عليه بدال وليد",
+  ];
+  for (const s of positives) {
+    assert(mayTakeOver(s), `mayTakeOver: ${s}`);
+    assertEquals(takesOver(s, "سما", open, names).map((h) => [h.row.id, h.parts]), [[open[0].id, [0]]], s);
+  }
+
+  const negatives = [
+    // «إني» meaning "that I"
+    "قلتلك إني هاخدها بكرة",
+    "قلتلك إني هاخدها بدالك",
+    "قلت له إني أسويها عنك",
+    "أعرف إني بسويها عنك",
+    "أدري إني بسويها بدالك",
+    "خبرتك إني بروح بداله",
+    "حسيت إني بسويها عنك",
+    "تذكرت إني بجيبها عنك",
+    "مع إني بسويها عنك",
+    "رغم إني هجيبها بدالك",
+    "المشكلة إني بسويها بداله",
+    "وعدتك إني أجيبها عنك",
+    "على إني أسويها عنك",
+    "ترا إني هاخدها بدالك",
+    // Questions
+    "إني أسويها عنك؟",
+    "تبيني إني أسويها عنك",
+    // Refusals
+    "ما أقدر إني أسويها عنك",
+    "مش هقدر أسويها عنك",
+    // Somebody quoted
+    "عنود قالت خلاص إني أسويها عنك",
+    "وليد قال: إني بسويها بدالك",
+    "قلتلك، إني هاخدها بدالك",
+    // Past tense
+    "كنت إني أسويها عنك",
+    "أمس إني سويتها عنك",
+    // Jokes
+    "أمزح خلاص إني أسويها عنك",
+    "بهزر خليها عليا",
+    "خلاص أنا هجيبها بدالك، بهزر",
+    "أتغشمر خلوها علي",
+    "ههه خليها عليا أمزح",
+  ];
+  for (const s of negatives) {
+    assertEquals(takesOver(s, "سما", open, names), [], s);
+  }
+
+  // Medicine keeps its rule under «إني» too.
+  const med = [mk("وليد", "تقدر تجيب دوا الضغط من الصيدلية؟", "مش هقدر")];
+  for (const s of ["خلاص إني آخذ الدوا", "ولا يهمك إني هاخد الدوا بعد الأكل"]) {
+    assertEquals(takesOver(s, "سما", med, names), [], s);
+  }
+});

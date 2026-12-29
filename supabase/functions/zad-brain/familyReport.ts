@@ -5,7 +5,7 @@ import { plain, PRIVATE, ZAD_VERB, LEADS_WITH_ORDER, joinNames } from "./familyQ
 import { happenedAnswer, NEWS_BODY } from "./askHappened.ts";
 import { type AskRow } from "./execAgentAsk.ts";
 import { type FamilyTurnPort, homeOf } from "./familyQuestionTurn.ts";
-import { mayReport, mayTakeOver, medical, partsOf, reportsOn, spentOn, standing, takesOver } from "./familyWork.ts";
+import { mayReport, mayTakeOver, medical, partPhrase, partsOf, reportsOn, spentOn, standing, takesOver } from "./familyWork.ts";
 import { mayBuy } from "./openPlan.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 
@@ -96,19 +96,25 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
   }
   const curOpen = open.map((r) => hit.find((h) => h.row.id === r.id)?.row ?? r);
   const takenHit: Array<{ row: AskRow; parts: string[]; had: string[] }> = [];
-  for (const { row, parts: indices } of !chat && mayTakeOver(news) ? takesOver(news, userId, curOpen, names) : []) {
+  for (const { row, parts: indices } of !self.minor && !chat && mayTakeOver(news) ? takesOver(news, userId, curOpen, names) : []) {
     if (row.payload.notes?.some((n) => n.by === userId && n.handed?.parts.join() === indices.join())) continue;
     const allParts = partsOf(row.payload.question ?? "", names);
-    const all = allParts.length > 0 && indices.length === allParts.length;
+    const wholeRow = allParts.length > 0 && indices.length === allParts.length;
     const picked = indices.map((i) => allParts[i].text);
+    const phrases = indices.map((i) => partPhrase(allParts, i, names));
+    const handedSet = new Set([...(row.payload.notes ?? []).flatMap((n) => n.handed?.parts ?? []), ...indices]);
+    const allHanded = allParts.length > 0 && allParts.every((_, i) => handedSet.has(i));
     const hadYes = new Set(standing(row, names).left.filter((l) => !l.own && l.state !== "no").map((l) => l.part));
     const had = picked.filter((p) => hadYes.has(p));
-    const next: AskRow = { ...row, payload: { ...row.payload, notes: [...row.payload.notes ?? [], { ...by, handed: { parts: indices, all } }] } };
+    const next: AskRow = {
+      ...row,
+      payload: { ...row.payload, notes: [...row.payload.notes ?? [], { ...by, handed: { parts: indices, all: allHanded, of: phrases } }] },
+    };
     const left = standing(next, names).left;
     const to = row.status === "done" || !left.some((l) => !l.own && l.state !== "no") ? "done" as const : "delivered" as const;
     if (row.from_user_id !== userId) {
       const qDay = LATER_WORD.exec(row.payload.question ?? "")?.[0];
-      const questions = all ? [row.payload.question ?? ""] : picked.map((p) => qDay && !LATER_WORD.test(p) ? `${p} ${qDay}` : p);
+      const questions = wholeRow ? [row.payload.question ?? ""] : phrases.map((p) => qDay && !LATER_WORD.test(p) ? `${p} ${qDay}` : p);
       const failed: Array<string | null> = [];
       for (const question of questions) {
         const payload = { free: true, question, message: question, domain: "general", from_alias: row.payload.from_alias, to_alias: name, answer: "أيوه" };
