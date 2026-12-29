@@ -30,6 +30,12 @@ Deno.test("monthly story fallback: a first month says no comparison and no week 
   assert(!m.text.includes("اتعلمت"));
 });
 
+Deno.test("monthly story fallback: a month from pay day to pay day says its two days", () => {
+  const { month: _month, ...rest } = facts;
+  const m = momentFallback(MONTHLY_STORY_MOMENT, { ...rest, from: "2026-11-25", to: "2026-12-24" });
+  assertEquals(m.text.split("\n")[0], "صرفت 4100 EGP من 25/11 لـ24/12 (اللي قبله 3500 EGP).");
+});
+
 Deno.test("monthly story is registered: long like the weekly, warm voice, waits on a busy day", () => {
   assertEquals(momentLimits(MONTHLY_STORY_MOMENT), { text: 900, speech: 600 });
   assertEquals(MOMENT_EMOTIONS[MONTHLY_STORY_MOMENT], "warm");
