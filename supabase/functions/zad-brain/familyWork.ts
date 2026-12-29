@@ -23,7 +23,7 @@ export interface WorkNote {
   open?: string;
   next?: string;
   /** Parts somebody else took over; [all] = every part of that question. */
-  handed?: { parts: number[]; all: boolean };
+  handed?: { parts: number[]; all: boolean; of?: string[] };
 }
 
 // ── one message ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -236,6 +236,19 @@ export function partsOf(question: string, names: readonly string[] = []): Part[]
   });
 }
 
+/** A part as a standalone question phrase, carrying the verb of the part before it («تجيب الدوا والعيش» -> «تجيب العيش»). */
+export function partPhrase(parts: readonly Part[], index: number, names: readonly string[] = []): string {
+  const p = parts[index];
+  if (!p || p.verbs.length) return p?.text ?? "";
+  const isHome = homeOf(names);
+  for (let j = index - 1; j >= 0; j--) {
+    const t = tokens(parts[j].text).filter((x) => x.word);
+    const v = t.findLast((_, k) => verbAt(t, k, isHome));
+    if (v) return `${v.raw} ${p.text}`;
+  }
+  return p.text;
+}
+
 const hits = (words: readonly string[], list: readonly string[]) => words.filter((w) => list.some((x) => agree(x, w))).length;
 const clash = (a: readonly string[], b: readonly string[]) => a.length > 0 && b.length > 0 && !hits(a, b);
 const names_ = (words: readonly string[], p: Part) => hits([...p.things, ...p.who], words) > 0;
@@ -287,12 +300,13 @@ export function reportsOn(
   return rows.flatMap((row) => {
     const parts = partsOf(row.payload.question ?? "", names), asked = row.to_user_id === who.by;
     const handedOut = new Set((row.payload.notes ?? []).filter((n) => n.by !== row.from_user_id).flatMap((n) => n.handed?.parts ?? []));
+    const handedAll = new Set((row.payload.notes ?? []).flatMap((n) => n.handed?.parts ?? []));
     const whole = all && asked && mine.length === 1;
     const done = parts.flatMap((p, i) => !handedOut.has(i) && (whole || closes(work, p, asked, isHome)) ? [i] : []);
     let cant: number[] = [];
     if (asked && cannot.length) {
       const words = cannot.flatMap((s) => s.words), named = parts.flatMap((p, i) => names_(words, p) ? [i] : []);
-      cant = (named.length ? named : done.length ? parts.map((_, i) => i) : []).filter((i) => !done.includes(i));
+      cant = (named.length ? named : done.length ? parts.map((_, i) => i) : []).filter((i) => !done.includes(i) && !handedAll.has(i));
     }
     // Asked, and working on it: part of it is paid or in the way, and nothing is closed.
     const working = asked && parts.some((p) => !clash(p.who, did.flatMap((s) => s.words).filter(isHome)) && did.some((s) => !s.went && names_(s.words, p)));
@@ -347,7 +361,7 @@ export function standing(rows: AskRow | readonly AskRow[], names: readonly strin
     let open: Standing["open"] = [], next: Standing["next"] = [];
     const done = new Set<number>(), handed = new Set<number>(), own = new Set<number>();
     for (const n of row.payload.notes ?? []) {
-      for (const i of n.cant ?? []) state[i] = "no";
+      for (const i of n.cant ?? []) if (!own.has(i) && !handed.has(i)) state[i] = "no";
       for (const i of n.parts ?? []) done.add(i);
       for (const i of n.handed?.parts ?? []) {
         if (n.by === row.from_user_id) (handed.delete(i), own.add(i), state[i] = "yes");
@@ -393,14 +407,18 @@ const WILL_DO = new RegExp(`^[وف]?(?:(?:[هح]ا?|با?)(?:اخ[ذد]|${WILL_S
 const REPL_PRON = is("[وف]?(?:بدال|بدل|مكان|عن)(?:ك|ج|كم|ه|ها|هم)");
 const REPL_PREP = is("[وف]?(?:بدل|بدال|مكان|عن)");
 const LEAVE_ON = is("[وف]?(?:خلي|خل|خلو|سيب|سيبي|سيبو|اترك|اتركي|اتركو)(?:ها|ه|هم)?");
-const ON_ME_AFTER = is("انا|خلاص|تمام|ماشي|حاضر|يا|ولا|بدل|بدال|مكان|عن|(?:بدال|بدل|مكان|عن)(?:ك|ج|كم|ه|ها|هم)|بكره|بكرا|باجر|اليوم|النهارده|الحين|الحينه|دلوقتي|دلوقت|الصبح|الظهر|الضهر|العصر|المغرب|بليل|بالليل");
+const ON_ME_AFTER = is("انا|اني|خلاص|تمام|ماشي|حاضر|يا|ولا|بدل|بدال|مكان|عن|(?:بدال|بدل|مكان|عن)(?:ك|ج|كم|ه|ها|هم)|بكره|بكرا|باجر|اليوم|النهارده|الحين|الحينه|دلوقتي|دلوقت|الصبح|الظهر|الضهر|العصر|المغرب|بليل|بالليل");
 const NOT_BEFORE_ON = is("[وف]?(?:رد|ردي|ردوا|دق|دقي|دقوا|اتصل|اتصلي|مر|مري|سلم|سلمي|كلم|كلمي|خاف|اضحك|ازعل|صلي|شيك|دور|حافظ|تعال|تعالي|روح|روحي|نادي)");
-const QUOTE_VERB = is("[وف]?(?:قال|قالت|قالوا|قالو|قالي|قالتلي|قالولي|قالك|قالتلك|قالكم|يقول|تقول|يقولون|بيقول|بتقول|بيقولوا|قايل|قايله|قائل|قائله)");
+const QUOTE_VERB = is("[وف]?(?:قال|قالت|قالوا|قالو|قالي|قالتلي|قالولي|قالك|قالتلك|قالكم|قو?لت(?:ل?(?:ك|ج|كم|ه|ها|هم))?|يقول|تقول|يقولون|بيقول|بتقول|بيقولوا|قايل|قايله|قائل|قائله)");
 const REASSURE = /(?:^| )(?:ولا يهم(?:ك|ج|كم)|ما ?علي(?:ك|ج|كم)|(?:لا |ما ?)تشيل(?:ين|ون)? هم|ماتشيلش هم|(?:لا |ما ?)تقلق(?:ي|وا|ون|ش|يش)?|ماتقلق(?:ش|يش)?|(?:لا |ما ?)تحات(?:ي|ين|ون)|(?:مفيش|ما ?فيه?|ماكو) مشكله|^لا(?= خلاص))/g;
 const STEP_IN = has("[وف]?(?:خلاص|ابشر(?:ي|وا)?|فالك|فالج|عيوني)");
 const TAKE_OFFER = has("[وف]?(?:تحب\\S*|تبي\\S*|تبغ[يا]\\S*|تريدي?\\S*|ود[كج]|ودكم|عايزني|عاوزني|عايزاني|عاوزاني|محتاجني|محتاجاني|ممكن|ينفع|يمكن|احتمال|ياريت|ليت|نفسي|اتمني|[هحب]?ا?حاول)");
 const TAKE_Q = has("مين|منو|امتي|متي|فين|وين|ليه|ليش|ازاي|كيف|كام|كم|هل|ايه|وش|ايش|شنو|شو");
 const TAKE_PAST = has("[وف]?(?:كنت|كنا|كان|كانت|كانوا|امس|امبارح|البارح|البارحه|زمان)");
+const TAKE_JOKE = has("[وف]?(?:[هحب]?[ان]?هزر\\S*|[هحب]?[ان]?مزح\\S*|[هحب]?[ان]?تغشمر\\S*|هزار|مزح|مزحه|غشمره|نكته|ههه\\S*)");
+const SELF_PRON = is("[وف]?(?:انا|اني)");
+const INNI_OPEN = is("[وف]?(?:خلاص|تمام|ماشي|حاضر|طيب|طب|زين|اوكي?|والله|ايوه|اه|ابشر\\S*|فالك|فالج|فالكم|عيوني|راسي|تامر\\S*|يمه|يبه|يما)");
+const INNI_NOT_SUBJ = is("[وف]?(?:المشكله|الفكره|المهم|الظاهر|الحقيقه|الصراحه|القصد|الموضوع|السالفه)");
 const TAKE_NEG = /(?:^| )(?:[وف]?(?:مش|مو|مب|موب|مهوب|ماني|مانيب|منيب|لا|مقدرش|ماقدرش|مااقدرش|ماقدر|ماروم|مبقدرش?|مينفعش|ماينفعش|صعب|صعبه|مستحيل|معرفش|ماعرفش|مالي|ماليش)|(?<!(?:قبل|بعد|اول|وقت|زي|مثل|بدل|مكان) )ما(?! دام)|[وف]?ما?(?:قدر|روم|عرف|نفع|روح|جيب|اخد|اخذ|ودي|وصل|شتري|دفع|سلم|ستلم|كلم|خلص|[هب]\S{2,})\S*ش)(?= |$)/;
 const THIRD_SUBJ = is("[وف]?(?:هو|هي|هم|حد|احد|واحد|غيري|ناس|العيال|الولاد)");
 const TIME_PRE = is("قبل|بعد|عند|صلاه|وقت|في|ف|علي|لحد|لغايه|لين|من");
@@ -411,8 +429,8 @@ const TAKE_NOISE = is(
     "راجع\\S*|طالع\\S*|نازل\\S*|رايح\\S*|جاي\\S*|مار\\S*|معدي\\S*|راح|رح|قريب\\S*|بدري|متاخر|بسرعه|فورا|حالا|ضروري|تحت|فوق|بره|برا|هناك|هنا|" +
     "باجر|باچر|الحينه|اليوم|النهارده|توني|دقايق|دقيقه|ساعه|كله|كلها|كلهم|حيل|وايد|مره)",
 );
-const MAY_ON_ME = /(?:^| )(?:(?:خلي|خل|خلو|سيب|سيبي|سيبو|اترك|اتركي|اتركو)(?:ها|ه|هم)?(?: \S+){0,5} عليا?|عليا? (?:انا|بدال\S*|بدل\S*|مكان\S*|عن\S*)|\S+ عليا(?=$| )|\S+ علي$)/;
-const MAY_MARK = /(?:^| )[وف]?(?:بدال\S*|بدل\S*|مكان\S*|عن(?:ك|ج|كم|ه|ها|هم)?|انا اللي|خلاص|ولا يهم\S*|ما ?علي(?:ك|ج|كم)|تشيل\S* هم|تقلق\S*|تحات\S*|ابشر\S*|فالك|فالج)(?= |$)/;
+const MAY_ON_ME = /(?:^| )(?:(?:خلي|خل|خلو|سيب|سيبي|سيبو|اترك|اتركي|اتركو)(?:ها|ه|هم)?(?: \S+){0,5} عليا?|عليا? (?:انا|اني|بدال\S*|بدل\S*|مكان\S*|عن\S*)|\S+ عليا(?=$| )|\S+ علي$)/;
+const MAY_MARK = /(?:^| )[وف]?(?:بدال\S*|بدل\S*|مكان\S*|عن(?:ك|ج|كم|ه|ها|هم)?|(?:انا|اني) اللي|خلاص|ولا يهم\S*|ما ?علي(?:ك|ج|كم)|تشيل\S* هم|تقلق\S*|تحات\S*|ابشر\S*|فالك|فالج)(?= |$)/;
 
 /** Cheap, before any read of the database. */
 export function mayTakeOver(said: string): boolean {
@@ -425,7 +443,7 @@ export function mayTakeOver(said: string): boolean {
 export function takesOver(
   said: string, by: string, rows: readonly AskRow[], names: readonly string[] = [],
 ): Array<{ row: AskRow; parts: number[] }> {
-  if (!mayTakeOver(said) || PRIVATE.test(plain(said)) || sensitiveTopic(said)) return [];
+  if (!mayTakeOver(said) || PRIVATE.test(plain(said)) || TAKE_JOKE.test(plain(said)) || sensitiveTopic(said)) return [];
   const allNames = [...new Set([...names, ...rows.flatMap((r) => [r.payload.to_alias, r.payload.from_alias])].filter((n): n is string => !!n))];
   const isHome = homeOf(allNames);
   const fullNames = allNames.map((n) => plain(n)).filter(Boolean);
@@ -468,7 +486,7 @@ export function takesOver(
       const t = tokens(c).filter((x) => x.word);
       const cut = t.findIndex((x, i) =>
         i > 0 && t.slice(0, i).some((y) => didWord(y.word)) &&
-        /^[وف](?:خلاص|خلي|خل|خلو|سيب|سيبو|اترك|انا|ولا)/.test(x.word)
+        /^[وف](?:خلاص|خلي|خل|خلو|سيب|سيبو|اترك|انا|اني|ولا)/.test(x.word)
       );
       return cut > 0 ? [rawOf(t.slice(0, cut)), rawOf(t.slice(cut))] : [c];
     })
@@ -491,6 +509,19 @@ export function takesOver(
     const cleaned = joined.replace(REASSURE, () => (reassured = true, " ")).replace(/\s+/g, " ").trim();
     if (!cleaned || TAKE_NEG.test(cleaned)) continue;
 
+    // «إني» is Gulf women's «أنا» only at a subject position (or after «علي» with no verb); «قلتلك/أعرف/مع إني…» means "that I".
+    const cw = cleaned.split(" "), inniAt = cw.findIndex((x) => is("[وف]?اني").test(x));
+    if (inniAt >= 0) {
+      const afterOn = inniAt > 0 && (cw[inniAt - 1] === "علي" || cw[inniAt - 1] === "عليا") && !cw.slice(inniAt + 1).some((x) => WILL_DO.test(x));
+      const pre = cw.slice(0, inniAt);
+      const subjPre = pre.every((x, j) =>
+        INNI_OPEN.test(x) || x === "يا" || (j > 0 && pre[j - 1] === "يا") || isHome(x) ||
+        (/^ال.{2,}/.test(x) && !INNI_NOT_SUBJ.test(x)) || REPL_PRON.test(x) ||
+        (/^[وف]?(?:بدل|بدال|مكان)$/.test(x) && j + 1 < pre.length && isHome(pre[j + 1]))
+      );
+      if (!afterOn && !subjPre) continue;
+    }
+
     // Inspect «بدل / بدال / مكان / عن» spans: non-person after بدل/بدال = thing/day substitution.
     const consumed = new Set<number>();
     let replaced: string | null = null, hasRepl = false, thingSub = false;
@@ -512,8 +543,8 @@ export function takesOver(
     if (thingSub) continue;
 
     // Check Form 1 (first-person will-do + mark) and Form 2 (on-me).
-    const hasAna = w.some((x) => is("[وف]?انا").test(x));
-    const anaIlli = /(?:^| )[وف]?انا اللي(?= |$)/.test(joined);
+    const hasAna = w.some((x) => SELF_PRON.test(x));
+    const anaIlli = /(?:^| )[وف]?(?:انا|اني) اللي(?= |$)/.test(joined);
     let verbAt = -1;
     for (let i = 0; i < w.length; i++) {
       if (consumed.has(i) || !WILL_DO.test(w[i])) continue;
@@ -521,10 +552,10 @@ export function takesOver(
       if (/^[وف]?امر$/.test(w[i]) && !/^علي/.test(w[i + 1] ?? "") && !hasAna && !has("راح|رح").test(w.slice(0, i).join(" "))) continue;
       if (/^[وف]?اخ[ذد]/.test(w[i]) && !/^[وف]?آ/.test(t[i].raw) && !hasAna && !hasRepl && !has("راح|رح").test(w.slice(0, i).join(" "))) continue;
       if (/ى$/.test(t[i].raw) && !/ستن[ىي]$/.test(w[i])) continue;
-      // Reject if a 3rd-person subject precedes the verb (after any «أنا», so fronted objects like «تيتة أنا هوصلها» stay valid).
-      const afterAna = w.slice(0, i).findLastIndex((x) => is("[وف]?انا").test(x));
+      // Reject if a 3rd-person subject precedes the verb (after any «أنا/إني», so fronted objects like «تيتة أنا هوصلها» stay valid).
+      const afterAna = w.slice(0, i).findLastIndex((x) => SELF_PRON.test(x));
       const before = w.slice(afterAna + 1, i).filter((_, k) => !consumed.has(afterAna + 1 + k) && w[afterAna + k] !== "يا");
-      if (before.some((x) => THIRD_SUBJ.test(x) || (isHome(x) && !is("[وف]?انا").test(x)))) continue;
+      if (before.some((x) => THIRD_SUBJ.test(x) || (isHome(x) && !SELF_PRON.test(x)))) continue;
       verbAt = i;
       break;
     }
@@ -543,7 +574,7 @@ export function takesOver(
       break;
     }
     const hasLeave = onIdx > 0 && w.slice(0, onIdx).some((x) => LEAVE_ON.test(x));
-    const onAna = onIdx >= 0 && w[onIdx + 1] === "انا";
+    const onAna = onIdx >= 0 && (w[onIdx + 1] === "انا" || w[onIdx + 1] === "اني");
 
     // Extract named thing/person words (excluding consumed replacement spans, verbs, marks, fillers).
     const namedThings: string[] = [], namedHome: string[] = [];
@@ -576,8 +607,8 @@ export function takesOver(
     } else if (replaced) {
       chosen = pool;
     } else {
-      const nos = pool.filter((c) => c.state === "no");
-      chosen = nos.length === 1 ? nos : nos.length > 1 ? [] : pool.length === 1 ? pool : [];
+      const nos = pool.filter((c) => c.state === "no"), waits = pool.filter((c) => c.state === "wait");
+      chosen = nos.length === 1 ? nos : nos.length > 1 ? [] : waits.length === 1 ? waits : waits.length > 1 ? [] : pool.length === 1 ? pool : [];
     }
     // «الدوا غالي عليا»: alone before «عليا» stands the job itself, not what it is like.
     if (!willTake && !hasLeave && !onAna && !hasRepl) chosen = chosen.filter((c) => names_([w[onIdx - 1]], c.part));

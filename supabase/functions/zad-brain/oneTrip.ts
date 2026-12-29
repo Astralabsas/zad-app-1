@@ -22,14 +22,25 @@ interface Read extends Item { of: AskRow; things: string[]; verb: string; object
 
 export function oneTrip(rows: readonly AskRow[], names: readonly string[], minor: (id: string) => boolean, over: (r: AskRow) => boolean = () => false): Trip | null {
   const now = standing(rows, names), before = new Map<string, string>();
+  // When an earlier part of the same row was handed off, read its verb from the row itself.
+  const verbBefore = (r: AskRow, part: string) => {
+    let v = "";
+    for (const x of partsOf(r.payload.question ?? "", names)) {
+      if (x.text === part) return v;
+      const w = x.text.split(/\s+/).find((s) => FETCH.test(plain(s)) || GO.test(plain(s)));
+      if (w || x.verbs.length) v = w ? plain(w) : "";
+    }
+    return "";
+  };
   const items: Read[] = now.items.flatMap((i) => {
     const of = rows.find((r) => r.id === i.row), p = partsOf(i.part, names)[0];
     if (!of || !p) return [];
     const said = i.part.split(/\s+/), at = said.findIndex((w) => FETCH.test(plain(w)) || GO.test(plain(w)));
     // «تجيب الدوا والعيش»: the bread has the verb said before it.
-    const own = at >= 0 ? plain(said[at]) : p.verbs.length ? "" : before.get(i.row) ?? "";
+    const own = at >= 0 ? plain(said[at]) : p.verbs.length ? "" : before.get(i.row) ?? verbBefore(of, i.part);
     if (at >= 0 || p.verbs.length) before.set(i.row, own);
-    return [{ ...i, of, things: about(i.part), verb: own, who: p.who, object: said.slice(at + 1).join(" ") }];
+    const object = said.slice(at + 1).join(" ");
+    return [{ ...i, of, things: about(object), verb: own, who: p.who, object }];
   });
   const isPerson = (i: Read) => {
     const first = plain(i.object).split(" ")[0] ?? "";
@@ -38,20 +49,20 @@ export function oneTrip(rows: readonly AskRow[], names: readonly string[], minor
   const fetches = (i: Read) => FETCH.test(i.verb) && !!i.object && !isPerson(i) && !ONLINE.test(plain(i.part));
   const same = (a: Read, b: Read) => a.things.some((w) => b.things.some((x) => agree(x, w)));
   // Whoever has been asked and has not answered is waited for, not asked around.
-  const pending = (i: Read) => i.state === "wait" && !i.of.payload.answer && !i.of.payload.notes?.length;
+  const pending = (i: Read) => i.state === "wait" && !i.of.payload.answer && !i.of.payload.notes?.some((n) => !n.handed);
   for (const open of items) {
-    if (open.state !== "no" && open.state !== "wait") continue;
+    if (open.own || (open.state !== "no" && open.state !== "wait")) continue;
     if (!fetches(open) || pending(open) || medical(open.part) || URGENT.test(plain(open.of.payload.question ?? ""))) continue;
     for (const going of items) {
       const to = going.of.to_user_id, name = going.of.payload.to_alias;
-      if (going.state !== "yes" || !to || !name || minor(to) || !going.object) continue;
+      if (going.own || going.state !== "yes" || !to || !name || to === going.of.from_user_id || minor(to) || !going.object) continue;
       // They may be back already, or in a hurry.
       const q = plain(going.of.payload.question ?? "");
       if (over(going.of) || URGENT.test(q) || BY_THEN.test(q)) continue;
       if (!fetches(going) && !(GO.test(going.verb) && SHOP.test(plain(going.part)))) continue;
       // They said no to it, or it is already with them or with somebody else.
       if (open.state === "no" && open.of.to_user_id === to) continue;
-      if (items.some((o) => o !== open && same(open, o) && (pending(o) || o.of.to_user_id === to))) continue;
+      if (items.some((o) => o !== open && same(open, o) && (pending(o) || o.state === "yes" || o.state === "done" || o.own || o.of.to_user_id === to))) continue;
       return { name, going: going.object, also: open.object };
     }
   }

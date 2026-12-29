@@ -14,6 +14,7 @@ import { mayBeNews, readNews } from "./familyNews.ts";
 import { type FamilyOrders, mayOrder, readOrders } from "./familyOrders.ts";
 import { loadSharedHistory } from "./sharedConversation.ts";
 import { type HappenedPort, supabaseHappenedPort } from "./askHappened.ts";
+import { partPhrase, partsOf } from "./familyWork.ts";
 
 export interface FamilyTurnPort {
   /** The relay_to_partner tool, with its own checks and log. */
@@ -208,7 +209,13 @@ async function whoTakesIt(
     const open = !people.some((p) => !p.answer || verdictOf(p.answer) === "yes");
     const subject = namedIn(rows[0].payload.question ?? "", book).ids;
     const rest = adults.filter((m) => !people.some((p) => p.id === m.id) && !subject.includes(m.id)).map((m) => m.alias);
-    return answer(whoText(people), ...(!open ? [] : [rest.length ? offerToAsk(rest, rows[0].payload.question ?? "") : SAY.onlyYou]));
+    const askText = (() => {
+      const q0 = rows[0].payload.question ?? "", handed = new Set((rows[0].payload.notes ?? []).flatMap((n) => n.handed?.parts ?? []));
+      if (!handed.size) return q0;
+      const parts = partsOf(q0, names), left = parts.flatMap((_, i) => handed.has(i) ? [] : [partPhrase(parts, i, names)]);
+      return left.length ? `${/^ت/.test(left[0]) ? "تقدر " : ""}${left.join(" و")}؟` : q0;
+    })();
+    return answer(whoText(people), ...(!open ? [] : [rest.length ? offerToAsk(rest, askText) : SAY.onlyYou]));
   }
   if (q.me) {
     const alias = plain(self.alias).split(" ").at(-1)!;
