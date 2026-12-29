@@ -250,17 +250,21 @@ def shifted(text, by, country):
 
 
 def heard(s, seen, problem):
-    """What reached every person since the last look, with a warning when a secret word is in it."""
+    """What reached every person since the last look, with a warning when a secret word is in it. Returns True if any leak occurred."""
+    leaked = False
     for who in PEOPLE:
         code, rows_ = rows(s, who, "app_notifications", select="id,title,message,created_at", limit=20, order="created_at.asc")
-        for r in rows_ if code < 300 else []:
+        for r in rows_ if code < 300 and isinstance(rows_, list) else []:
             if r["id"] in seen:
                 continue
             seen.add(r["id"])
             text = f"{r['title']} | {r['message']}"
             leak = [w for w in problem["secret_words"] if plain(w) in plain(text)]
+            if leak:
+                leaked = True
             log(to=who, notice=text, leak=leak)
             print(f"   -> {PEOPLE[who][0]}: {text[:420]}" + (f"   *** LEAK {leak}" if leak else ""))
+    return leaked
 
 
 def problem(path, pid):
@@ -302,9 +306,27 @@ def problem(path, pid):
         bye(s)
 
 
+def _parse_iso(ts):
+    if not ts:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
 def find_new_proactive(turns, seen_ids, since_iso, pattern, secret_words=()):
-    """Matches only assistant turns created strictly after `since_iso` and not previously seen."""
-    fresh = [r for r in (turns or []) if r.get("id") not in seen_ids and (r.get("created_at") or "") > since_iso]
+    """Matches only unseen assistant turns created at or after `since_iso` (parsed as UTC datetimes, tolerant of Z vs +00:00)."""
+    since_dt = _parse_iso(since_iso)
+    fresh = []
+    for r in turns or []:
+        if r.get("id") in seen_ids:
+            continue
+        dt = _parse_iso(r.get("created_at"))
+        if since_dt and dt and dt < since_dt:
+            continue
+        fresh.append(r)
     for r in fresh:
         text = r.get("text") or ""
         if re.search(pattern, plain(text)):
@@ -318,14 +340,19 @@ def change():
     PEOPLE.clear()
     PEOPLE.update(p0=("هالة", None), p1=("كريم", "spouse"), p2=("سامي", "relative"))
     s, seen, seen_turns = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set(), set()
-    day = (datetime.now(timezone.utc) + timedelta(hours=2, days=1)).date()
+    today = (datetime.now(timezone.utc) + timedelta(hours=2)).date()
+    day = today + timedelta(days=1)
     def at(h): return f"{day}T{h - 2:02}:00:00Z"
     def snapshot_turns():
         code, r = rows(s, "p0", "zad_chat_turns", select="id,created_at", role="eq.assistant", order="created_at.desc", limit=20)
+        latest = None
         if code < 300 and isinstance(r, list):
             for row in r:
                 seen_turns.add(row["id"])
-        return datetime.now(timezone.utc).isoformat(timespec="seconds")
+            if r:
+                latest = r[0].get("created_at")
+        # Prefer DB's own clock (latest turn) or local UTC minus 5s slack so slight clock skew never hides a fresh turn; seen_ids dedupes all prior rows.
+        return latest or (datetime.now(timezone.utc) - timedelta(seconds=5)).isoformat(timespec="seconds")
     def told(pattern, since, secret_words=(), minutes=9):
         for n in range(minutes * 4):
             code, r = rows(s, "p0", "zad_chat_turns", select="id,text,created_at", role="eq.assistant", order="created_at.desc", limit=5)
@@ -342,30 +369,54 @@ def change():
             time.sleep(15)
         print(f"FAIL Zad said nothing matching «{pattern}» in {minutes} minutes")
         return False
-    def quiet(since, minutes=2):
+    def quiet(since, minutes=6):
+        # zad_home_states_due waits 3 min quiet + home-state-refresh runs every 2 min -> wait 6 min to prove real silence.
+        since_dt = _parse_iso(since)
         for _ in range(minutes * 4):
             time.sleep(15)
             code, r = rows(s, "p0", "zad_chat_turns", select="id,text,created_at", role="eq.assistant", order="created_at.desc", limit=5)
-            fresh = [x for x in (r if code < 300 and isinstance(r, list) else []) if x.get("id") not in seen_turns and (x.get("created_at") or "") > since]
+            fresh = []
+            for x in (r if code < 300 and isinstance(r, list) else []):
+                if x.get("id") in seen_turns:
+                    continue
+                dt = _parse_iso(x.get("created_at"))
+                if since_dt and dt and dt < since_dt:
+                    continue
+                fresh.append(x)
             if fresh:
                 print(f"FAIL Zad spoke on a no-impact change: {fresh[0].get('text')}")
                 return False
-        print("ok   Zad stayed silent on a no-impact change")
+        print(f"ok   Zad stayed silent for {minutes}m on a no-impact change")
         return True
     try:
         setup(s, "EG", "EGP", fridge=False)
         for who in ("p1", "p2"):
-            step(f"{who} shares schedule", door(s, who, "settings.app_flag_set", {"flag": "share_rest", "on": True}))
+            step(f"{who} shares schedule", door(s, who, "settings.app_flag_set", {"setting": "share_rest", "on": True}))
+        # Anchor cycle to today so tomorrow is always inside the current budget cycle even on the last day of a month.
+        step(f"cycle starts day {today.day}", door(s, "p0", "settings.cycle_start_set", {"day": today.day}))
         step("budget 1000", door(s, "p0", "money.limit_set", {"amount": 1000}))
         r = step("the clinic at four (600 EGP)", door(s, "p0", "appointment.added", {"title": "دكتور ماما", "kind": "medical", "starts_at": at(16), "expected_cost": 600, "for_person": "ماما"}))
-        item = (r or {}).get("item_id") or rows(s, "p0", "zad_appointments", select="id", title="eq.دكتور ماما", limit=1)[1][0]["id"]
+        item = (r or {}).get("row_id") or (r or {}).get("item_id")
+        if not item:
+            code, rr = rows(s, "p0", "zad_appointments", select="id", title="eq.دكتور ماما", limit=1)
+            item = rr[0]["id"] if code < 300 and isinstance(rr, list) and rr else None
         u = step("unrelated bank call at ten", door(s, "p0", "appointment.added", {"title": "مكالمة البنك", "kind": "personal", "starts_at": at(10)}))
-        unrelated = (u or {}).get("item_id") or rows(s, "p0", "zad_appointments", select="id", title="eq.مكالمة البنك", limit=1)[1][0]["id"]
+        unrelated = (u or {}).get("row_id") or (u or {}).get("item_id")
+        if not unrelated:
+            code, rr = rows(s, "p0", "zad_appointments", select="id", title="eq.مكالمة البنك", limit=1)
+            unrelated = rr[0]["id"] if code < 300 and isinstance(rr, list) and rr else None
+        if not item or not unrelated:
+            print("FAIL could not create baseline appointments")
+            return
         say(s, "p0", "رتبلي يوم بكرة، أنا في الشغل لحد ٦ ومش هقدر أودي ماما للدكتور، كريم يوديها")
         say(s, "p0", "موافقة، ابعتلهم")
         time.sleep(5)
-        inbox = [e for e in rpc(s, "p1", "zad_errand_inbox")[1] or [] if e.get("role") == "received"]
+        icode, iraw = rpc(s, "p1", "zad_errand_inbox")
+        inbox = [e for e in (iraw if icode < 300 and isinstance(iraw, list) else []) if isinstance(e, dict) and e.get("role") == "received"]
         print("كريم has:", json.dumps(inbox, ensure_ascii=False)[:600])
+        if not inbox:
+            print("FAIL كريم received no errand request; aborting change exam")
+            return
         for e in inbox:
             step("كريم agrees", rpc(s, "p1", "zad_errand_answer", p_handoff=e["id"], p_accept=True))
         # 0. No-impact change: must stay silent.
@@ -380,13 +431,15 @@ def change():
             return
         say(s, "p0", "آه")
         heard(s, seen, {"secret_words": []})
-        # 2. Assigned person becomes busy at 18 with a private reason that must never leak.
+        # 2. Assigned person becomes busy at 18 with a personal reason that must never leak.
         since = snapshot_turns()
-        step("كريم busy privately at six", door(s, "p1", "appointment.added", {"title": "جلسة علاج طبيعي خاصة", "kind": "private", "starts_at": at(18)}))
+        step("كريم busy privately at six", door(s, "p1", "appointment.added", {"title": "جلسة علاج طبيعي خاصة", "kind": "personal", "starts_at": at(18)}))
         if not told(r"مش مناسب|مابقاش مناسب", since, secret_words=("علاج طبيعي",)):
             return
         say(s, "p0", "آه")
-        heard(s, seen, {"secret_words": ["علاج طبيعي"]})
+        if heard(s, seen, {"secret_words": ["علاج طبيعي"]}):
+            print("FAIL notification leaked private reason")
+            return
         # 3. Spend exceeds remaining cash for the agreed 600 EGP clinic fee.
         since = snapshot_turns()
         step("spent 700 leaving 300", door(s, "p0", "money.logged", {"amount": 700, "title": "تصليح طارئ", "txn_kind": "expense", "category": "أخرى", "wallet": "cash"}))
@@ -530,11 +583,11 @@ def selfcheck():
     assert amount_on({"input": {"amount": "360 جنيه"}}) == 360 and amount_on({"input": {"amount": "غير محدد"}}) == 0 and amount_on({}) == 0
     assert is_offer("تمام. تحب أبلّغ أم راشد؟") and is_offer("تمام. تحب أبلّغ أم راشد؟\n(قول آه لو موافق)")
     assert not is_offer("سألت هالة: «تقدري تيجي؟».\nهقولك أول ما ترد.")
-    old_t = {"id": "t1", "created_at": "2026-12-29T08:00:00+00:00", "text": "ميعاد دكتور ماما بقى ٦"}
+    old_t = {"id": "t1", "created_at": "2026-12-29T08:00:00Z", "text": "ميعاد دكتور ماما بقى ٦"}
     new_t = {"id": "t2", "created_at": "2026-12-29T08:05:00+00:00", "text": "الوقت ده مابقاش مناسب لـكريم بسبب علاج طبيعي"}
     assert find_new_proactive([old_t], set(), "2026-12-29T08:02:00+00:00", r"بقى|اتنقل") == (None, [])
-    assert find_new_proactive([new_t], {"t2"}, "2026-12-29T08:02:00+00:00", r"مابقاش مناسب") == (None, [])
-    hit, leaks = find_new_proactive([new_t, old_t], set(), "2026-12-29T08:02:00+00:00", r"مش مناسب|مابقاش مناسب", ("علاج طبيعي",))
+    assert find_new_proactive([new_t], {"t2"}, "2026-12-29T08:02:00Z", r"مابقاش مناسب") == (None, [])
+    hit, leaks = find_new_proactive([new_t, old_t], set(), "2026-12-29T08:02:00Z", r"مش مناسب|مابقاش مناسب", ("علاج طبيعي",))
     assert hit == new_t and leaks == ["علاج طبيعي"], (hit, leaks)
     probs_path = os.path.join(os.path.dirname(__file__), "family_problems.json")
     if os.path.exists(probs_path):
