@@ -191,8 +191,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
 
   String get _shownStatus => _status ?? context.l10n.camStatusInitial;
   bool _analyzing = false;
+  bool _shooting = false;
+  bool _saving = false;
   bool _flash = false;
   bool _permanentlyDenied = false;
+
+  bool get _busy => _analyzing || _shooting || _saving;
 
   /// The photo the server refused for want of attempts, kept so an ad can pay
   /// for it and it is read again without a second shot.
@@ -224,40 +228,49 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   }
 
   Future<void> _shoot(CameraMode mode) async {
+    if (_busy) return;
     final l10n = context.l10n;
-    setState(() => _mode = mode);
-    final status = await Permission.camera.request();
-    if (!mounted) return;
-    if (!status.isGranted) {
-      final blocked = status.isPermanentlyDenied;
-      setState(() {
-        _permanentlyDenied = blocked;
-        _status = blocked ? l10n.camPermBlocked : l10n.camPermNeeded;
-      });
-      return;
-    }
-    _permanentlyDenied = false;
+    setState(() {
+      _shooting = true;
+      _mode = mode;
+    });
     Uint8List? bytes;
     try {
-      bytes = await ref
-          .read(receiptCameraProvider)
-          .capture(
-            ReceiptImageSource.camera,
-            purpose: switch (mode) {
-              CameraMode.receipt => PhotoPurpose.receipt,
-              CameraMode.inventory => PhotoPurpose.pantry,
-              CameraMode.pharmacy => PhotoPurpose.medicine,
-            },
-          );
-    } on Object {
-      _say(l10n.camOpenFailed);
-      return;
+      final status = await Permission.camera.request();
+      if (!mounted) return;
+      if (!status.isGranted) {
+        final blocked = status.isPermanentlyDenied;
+        setState(() {
+          _permanentlyDenied = blocked;
+          _status = blocked ? l10n.camPermBlocked : l10n.camPermNeeded;
+        });
+        return;
+      }
+      _permanentlyDenied = false;
+      try {
+        bytes = await ref
+            .read(receiptCameraProvider)
+            .capture(
+              ReceiptImageSource.camera,
+              purpose: switch (mode) {
+                CameraMode.receipt => PhotoPurpose.receipt,
+                CameraMode.inventory => PhotoPurpose.pantry,
+                CameraMode.pharmacy => PhotoPurpose.medicine,
+              },
+            );
+      } on Object {
+        _say(l10n.camOpenFailed);
+        return;
+      }
+    } finally {
+      if (mounted) setState(() => _shooting = false);
     }
     if (bytes == null || !mounted) return;
     await _take(bytes);
   }
 
   Future<void> _take(Uint8List bytes) async {
+    if (_analyzing) return;
     final l10n = context.l10n;
     setState(() {
       _image = bytes;
@@ -533,6 +546,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   bool _receiptRetaken = false;
 
   Future<void> _confirmReceipt(ScannedReceipt parsed) async {
+    if (_saving) return;
     final l10n = context.l10n;
     final answer = await showDialog<Object>(
       context: context,
@@ -556,70 +570,79 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       return;
     }
     final (receipt, mode) = picked;
-    setState(() => _image = null);
-    final actions = ref.read(cameraActionsProvider.notifier);
-    final total = _money(receipt.total);
-    // A bank charge from an earlier day: asked once. Dismissed means «the
-    // same payment» — when in doubt, nothing is charged.
-    var separate = false;
-    // Stock only: nothing is deducted, so there is no bank charge to ask about.
-    final older = mode == ReceiptSaveMode.stockOnly
-        ? null
-        : await actions.olderBankCharge(receipt.total);
-    if (!mounted) return;
-    if (older != null) {
-      final same = await showDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          content: Text(
-            bankQuestion(dialog.l10n, older, ref.read(nowProvider)()),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialog).pop(false),
-              child: Text(dialog.l10n.scanStockAndExpense),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialog).pop(true),
-              child: Text(dialog.l10n.scanStockOnlySame),
-            ),
-          ],
-        ),
-      );
+    if (_saving) return;
+    setState(() {
+      _image = null;
+      _saving = true;
+    });
+    try {
+      final actions = ref.read(cameraActionsProvider.notifier);
+      final total = _money(receipt.total);
+      // A bank charge from an earlier day: asked once. Dismissed means «the
+      // same payment» — when in doubt, nothing is charged.
+      var separate = false;
+      // Stock only: nothing is deducted, so there is no bank charge to ask
+      // about.
+      final older = mode == ReceiptSaveMode.stockOnly
+          ? null
+          : await actions.olderBankCharge(receipt.total);
       if (!mounted) return;
-      separate = same == false;
-    }
-    final doneText = l10n.scanDeductOnlyDone;
-    if (receipt.type == ReceiptType.pharmacy) {
-      await actions.savePharmacyReceipt(receipt, separate: separate);
-      _say(l10n.camSavedPharmacy(receipt.storeName, total));
-    } else if (isHouseholdReceipt(receipt)) {
-      _say(l10n.camSavedHousehold(receipt.storeName, total));
-      final summary = await actions.saveHouseholdReceipt(
-        receipt,
-        separate: separate,
-        mode: mode,
-      );
-      _say(
-        l10n.camReceiptSummary(
-          receipt.storeName,
-          _summaryText(summary, doneText),
-        ),
-      );
-    } else {
-      _say(l10n.camSavedWithTotal(receipt.storeName, total));
-      final summary = await actions.saveReceipt(
-        receipt,
-        separate: separate,
-        mode: mode,
-      );
-      _say(
-        l10n.camReceiptSummaryTotal(
-          receipt.storeName,
-          total,
-          _summaryText(summary, doneText),
-        ),
-      );
+      if (older != null) {
+        final same = await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            content: Text(
+              bankQuestion(dialog.l10n, older, ref.read(nowProvider)()),
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialog).pop(false),
+                child: Text(dialog.l10n.scanStockAndExpense),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialog).pop(true),
+                child: Text(dialog.l10n.scanStockOnlySame),
+              ),
+            ],
+          ),
+        );
+        if (!mounted) return;
+        separate = same == false;
+      }
+      final doneText = l10n.scanDeductOnlyDone;
+      if (receipt.type == ReceiptType.pharmacy) {
+        await actions.savePharmacyReceipt(receipt, separate: separate);
+        _say(l10n.camSavedPharmacy(receipt.storeName, total));
+      } else if (isHouseholdReceipt(receipt)) {
+        _say(l10n.camSavedHousehold(receipt.storeName, total));
+        final summary = await actions.saveHouseholdReceipt(
+          receipt,
+          separate: separate,
+          mode: mode,
+        );
+        _say(
+          l10n.camReceiptSummary(
+            receipt.storeName,
+            _summaryText(summary, doneText),
+          ),
+        );
+      } else {
+        _say(l10n.camSavedWithTotal(receipt.storeName, total));
+        final summary = await actions.saveReceipt(
+          receipt,
+          separate: separate,
+          mode: mode,
+        );
+        _say(
+          l10n.camReceiptSummaryTotal(
+            receipt.storeName,
+            total,
+            _summaryText(summary, doneText),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -707,7 +730,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                             height: 60,
                             child: FilledButton.icon(
                               style: FilledButton.styleFrom(shape: buttonShape),
-                              onPressed: _analyzing
+                              onPressed: _busy
                                   ? null
                                   : () => _shoot(CameraMode.pharmacy),
                               icon: const Icon(Icons.medication, size: 22),
@@ -727,7 +750,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                             height: 60,
                             child: FilledButton.icon(
                               style: FilledButton.styleFrom(shape: buttonShape),
-                              onPressed: _analyzing
+                              onPressed: _busy
                                   ? null
                                   : () => _shoot(CameraMode.inventory),
                               icon: const Icon(Icons.camera_alt, size: 22),
@@ -749,7 +772,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                               style: OutlinedButton.styleFrom(
                                 shape: buttonShape,
                               ),
-                              onPressed: _analyzing
+                              onPressed: _busy
                                   ? null
                                   : () => _shoot(CameraMode.receipt),
                               icon: const Icon(Icons.receipt, size: 22),
@@ -1205,6 +1228,13 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
   late final List<ScannedReceiptItem> _items = <ScannedReceiptItem>[
     ...widget.receipt.items,
   ];
+  bool _done = false;
+
+  void _popOnce([Object? result]) {
+    if (_done) return;
+    _done = true;
+    Navigator.of(context).pop(result);
+  }
 
   ScannedReceiptItem _withQty(ScannedReceiptItem i, double q) =>
       ScannedReceiptItem(
@@ -1246,9 +1276,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
                 chosen: _total,
                 money: widget.money,
                 onChoose: (v) => setState(() => _total = v),
-                onRetake: widget.canRetake
-                    ? () => Navigator.of(context).pop(_retake)
-                    : null,
+                onRetake: widget.canRetake ? () => _popOnce(_retake) : null,
               ),
             ],
             const SizedBox(height: 12),
@@ -1356,11 +1384,11 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
       ),
       actions: <Widget>[
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: _popOnce,
           child: Text(context.l10n.commonCancel),
         ),
         FilledButton.icon(
-          onPressed: () => Navigator.of(context).pop((
+          onPressed: () => _popOnce((
             r.copyWith(type: _type, items: _items, total: _total),
             _type == ReceiptType.pharmacy
                 ? ReceiptSaveMode.deductAndStock

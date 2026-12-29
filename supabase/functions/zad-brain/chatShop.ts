@@ -23,7 +23,11 @@ export interface WebPriceRow {
   price_high: number | string;
   currency: string;
   sources: Array<{ url?: string | null }> | null;
+  found_at?: string | null;
 }
+
+const AMAZON_STORE = /amazon|امازون|أمازون/i;
+const TRENDYOL_STORE = /trendyol|ترنديول/i;
 
 /**
  * لينكات شرا [item] في [country]: بلد ليه تاج ⇒ منتج الكتالوج المتحقق منه، وإلا بحث أمازون بالتاج. من غير تاج ⇒
@@ -34,10 +38,17 @@ export function shopOptions(
 ): ShopOption[] {
   const term = item.trim();
   const wantStore = store.trim();
-  if (!term || (wantStore && !/amazon|امازون|أمازون|trendyol|ترنديول|noon|نون|jumia|جوميا/i.test(wantStore))) return [];
+  if (!term) return [];
   if (!ownerTag(country, env)) {
-    return localStoreSearch(country, term).map((l) => ({ store: l.store, title: term, url: l.url, affiliate: false }));
+    const local = localStoreSearch(country, term).map((l) => ({ store: l.store, title: term, url: l.url, affiliate: false }));
+    if (!wantStore) return local;
+    return local.filter((l) =>
+      (AMAZON_STORE.test(wantStore) && /amazon/i.test(l.store)) ||
+      (TRENDYOL_STORE.test(wantStore) && /trendyol/i.test(l.store)) ||
+      l.store.toLowerCase().includes(wantStore.toLowerCase())
+    );
   }
+  if (wantStore && !AMAZON_STORE.test(wantStore)) return [];
   const market = marketFor(country, env);
   const product = matchCatalog({ name: term, reason: "", score: 0, days_left: null }, [...catalog]) as
     | (CatalogRow & { asin_verified: boolean | null }) | null;
@@ -48,13 +59,15 @@ export function shopOptions(
 
 /** سطر السعر المعروف من النت، أو null. */
 export function webPriceLine(row: WebPriceRow | null): string | null {
-  if (!row || !(Number(row.price_low) > 0)) return null;
+  if (!row) return null;
   const low = Number(row.price_low);
   const high = Number(row.price_high);
-  const range = high > low ? `${low}–${high}` : `${low}`;
+  if (!Number.isFinite(low) || low <= 0) return null;
+  const range = Number.isFinite(high) && high > low ? `${low}–${high}` : `${low}`;
   const source = row.sources?.find((s) => /^https:\/\//.test(String(s?.url ?? "")))?.url;
   if (!source) return null;
-  return `- ${row.name}: ${range} ${row.currency}${row.store ? ` — ${row.store}` : ""} (بحث نت) — ${source}`;
+  const day = row.found_at && /^\d{4}-\d{2}-\d{2}/.test(row.found_at) ? ` يوم ${row.found_at.slice(0, 10)}` : "";
+  return `- ${row.name}: ${range} ${row.currency}${row.store ? ` — ${row.store}` : ""} (بحث نت${day}) — ${source}`;
 }
 
 /** صاحب الفيديو من لينك تيك توك، وإلا اسم الصفحة المتخزن. */
@@ -63,7 +76,7 @@ export function pickAuthor(url: string, store: string | null): string | null {
 }
 
 // «تحب أدوّرلك؟» (بند ٥٢) و«تحب أرشحلك خروجة؟» (بند ٢١): كل واحدة مرة في المحادثة، و«لأ» بتتفتكر بين المحادثات.
-const ASK = "(تحب|تحبي|تبي|تبغي|تبغى|عايزني|عاوزني|تريدني)[^.!؟?\\n]{0,20}";
+const ASK = "(تحب|تحبي|تبي|تبغي|تبغى|تبغا|عايزني|عاوزني|تريدني)[^.!؟?\\n]{0,20}";
 export type OfferKind = "search" | "outing";
 
 const OFFERS: Array<[OfferKind, RegExp]> = [
@@ -92,7 +105,7 @@ export function dropRepeatSearchOffer(reply: string, earlierReplies: string, dec
 }
 
 // «لأ» صريحة وبس: «لا، عايز خلاط» طلب مش رفض، و«مش دلوقتي» تأجيل مش لأ.
-const NO = /^(لا|لأ|لاء|لا لا|no|nope)([ ،,]+(شكرا|شكراً|تسلم|مرسي|خلاص|مش عايز|مش عاوز|ما ابغى|ما ابي|مش محتاج|يا زاد|thanks|thank you))*$|^(مش عايز|مش عاوز|ما ابغى|ما ابي|ما أبغى|ما أبي|مش محتاج)( شكرا| شكراً| خلاص)?$/i;
+const NO = /^(لا|لأ|لاء|لا لا|no|nope)([ ،,]+(شكرا|شكراً|تسلم|مرسي|خلاص|مش عايز|مش عاوز|ما ابغى|ما أبغى|ما ابي|ما أبي|مش محتاج|يا زاد|thanks|thank you))*$|^(مش عايز|مش عاوز|ما ابغى|ما ابي|ما أبغى|ما أبي|مش محتاج)( شكرا| شكراً| خلاص)?$/i;
 
 /** اللي العميل رفضه دلوقتي: رسالته «لأ» وبس، وآخر رد لزاد كان فيه العرض. نقي. */
 export function declinedNow(message: string, lastReply: string): OfferKind[] {
