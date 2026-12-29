@@ -63,7 +63,7 @@ export function chatDue(rows: readonly AskRow[], names: readonly string[], nowMs
     const theirs = rows.filter((r) => r.from_user_id === asker);
     return standing(theirs, names).left.flatMap((item): ChatPart[] => {
       const row = theirs.find((r) => r.id === item.row)!, text = row.payload.question ?? "", quiet = quietFor(row, nowMs);
-      if (item.state !== "yes" || !(quiet > 0 && quiet <= within) || PRIVATE.test(plain(text)) || isSurprise(text)) return [];
+      if (item.state !== "yes" || item.own || !(quiet > 0 && quiet <= within) || PRIVATE.test(plain(text)) || isSurprise(text)) return [];
       const parts = partsOf(text, names), index = parts.findIndex((p) => p.text === item.part);
       return parts[index]?.verbs.length ? [{ row, index, part: item.part }] : [];
     });

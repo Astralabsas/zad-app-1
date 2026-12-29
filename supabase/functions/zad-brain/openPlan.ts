@@ -140,7 +140,8 @@ export async function loadPlan(
   for (const l of now.left) {
     const r = mine.find((r) => r.id === l.row), who = r?.payload.to_alias ?? "فرد من البيت";
     if (!r?.payload.notes?.length) continue;
-    if (l.state === "no") (medical(l.part) ? out.now : out.left).push(`${q(l.part)}: محتاج حد تاني${medical(l.part) ? " دلوقتي، ومايتأجلش" : ""}`);
+    if (l.own) out.set.push(`${q(l.part)}: عليك`);
+    else if (l.state === "no") (medical(l.part) ? out.now : out.left).push(`${q(l.part)}: محتاج حد تاني${medical(l.part) ? " دلوقتي، ومايتأجلش" : ""}`);
     else if (quiet(r)) out.left.push(`${q(l.part)}: ${who}، حصل؟`);
     else (l.state === "yes" ? out.set : out.left).push(l.state === "yes" ? `${q(l.part)}: ${who} وافق، ومستنيين تأكيده` : `${q(l.part)}: لسه على ${who}`);
   }
