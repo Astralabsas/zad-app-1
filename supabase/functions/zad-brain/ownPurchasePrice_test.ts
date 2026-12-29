@@ -1,6 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { ownPriceAnswer, ownPriceReply, ownPricesFor } from "./ownPurchasePrice.ts";
+import { ownPriceAnswer, ownPriceReply, ownPricesFor, ownShopPrices, type PaidRow, usualBuy } from "./ownPurchasePrice.ts";
 
 const rows = [
   { created_at: "2026-11-20T10:00:00Z", shop: "بشاير للخضراوات والفاكهة", lines: [
@@ -50,4 +50,127 @@ Deno.test("receipt lines present => the recorded price with the shop from the tr
     sbWith(rows.map((x, i) => ({ ...x, transaction_id: `t${i}` })), [{ id: "t0", title: "بشاير" }]), "u", "ملوخية", "EGP");
   assertEquals(r?.includes("25 EGP لكل كجم"), true);
   assertEquals(r?.includes("بشاير"), true);
+});
+
+Deno.test("ownPriceAnswer prefers merchant_name over title and drops package names or generic titles", async () => {
+  const r1 = await ownPriceAnswer(
+    sbWith(
+      [{ created_at: "2026-11-20T10:00:00Z", transaction_id: "t0", lines: [{ name: "ملوخية", quantity: 1, unit: "كجم", price: 28 }] }],
+      [{ id: "t0", merchant_name: "أسواق الشريف", title: "مشتريات البيت" }],
+    ),
+    "u", "ملوخية", "EGP",
+  );
+  assertEquals(r1?.includes("من أسواق الشريف"), true);
+
+  const r2 = await ownPriceAnswer(
+    sbWith(
+      [{ created_at: "2026-11-20T10:00:00Z", transaction_id: "t0", lines: [{ name: "ملوخية", quantity: 1, unit: "كجم", price: 28 }] }],
+      [{ id: "t0", merchant_name: "com.whatsapp", title: "بقالة" }],
+    ),
+    "u", "ملوخية", "EGP",
+  );
+  assertEquals(r2?.includes("بقالة"), false);
+  assertEquals(r2?.includes("com.whatsapp"), false);
+});
+
+Deno.test("ownShopPrices: latest per shop, unitPrice = price/qty, comparable=true sorted cheapest first", () => {
+  const paid: PaidRow[] = [
+    // أقدم سعر في كارفور ماركت (لازم يتبدل بالأحدث في كارفور)
+    { created_at: "2026-10-01T10:00:00Z", currency: "EGP", shop: "كارفور ماركت", lines: [{ name: "زيت عباد 1.5 لتر", quantity: 1, unit: "زجاجة", price: 70 }] },
+    // الأحدث في كارفور: 2 زجاجة بـ 190 = 95 للزجاجة
+    { created_at: "2026-11-15T10:00:00Z", currency: "EGP", shop: "كارفور", lines: [{ name: "زيت عباد ١٫٥ لتر", quantity: 2, unit: "زجاجة", price: 190 }] },
+    // أرخص محل: 1500 مل = نفس العبوة 1500ml
+    { created_at: "2026-11-10T10:00:00Z", currency: "EGP", shop: "سبينس", lines: [{ name: "زيت عباد 1500 مل", quantity: 1, unit: "زجاجه", price: 88 }] },
+    // فاتورة بيت تاني أو عملة تانية أو عملة null أو من غير محل: مايدخلوش
+    { created_at: "2026-11-20T10:00:00Z", currency: "EGP", shop: "كازيون", by_house: true, lines: [{ name: "زيت عباد 1.5 لتر", quantity: 1, unit: "زجاجة", price: 60 }] },
+    { created_at: "2026-11-20T10:00:00Z", currency: "SAR", shop: "بنده", lines: [{ name: "زيت عباد 1.5 لتر", quantity: 1, unit: "زجاجة", price: 20 }] },
+    { created_at: "2026-11-20T10:00:00Z", currency: null, shop: "فتح الله", lines: [{ name: "زيت عباد 1.5 لتر", quantity: 1, unit: "زجاجة", price: 50 }] },
+    { created_at: "2026-11-20T10:00:00Z", currency: "EGP", shop: null, lines: [{ name: "زيت عباد 1.5 لتر", quantity: 1, unit: "زجاجة", price: 55 }] },
+  ];
+
+  const res = ownShopPrices(paid, "زيت عباد", "egp");
+  assertEquals(res.length, 2);
+  assertEquals(res[0], {
+    shop: "سبينس",
+    name: "زيت عباد 1500 مل",
+    unitPrice: 88,
+    unit: "زجاجه",
+    packSize: "1500ml",
+    at: "2026-11-10T10:00:00Z",
+    comparable: true,
+  });
+  assertEquals(res[1], {
+    shop: "كارفور",
+    name: "زيت عباد ١٫٥ لتر",
+    unitPrice: 95,
+    unit: "زجاجة",
+    packSize: "1500ml",
+    at: "2026-11-15T10:00:00Z",
+    comparable: true,
+  });
+});
+
+Deno.test("ownShopPrices: mixed pack sizes or mixed units => comparable=false, newest first without calling one cheaper", () => {
+  const mixedPack: PaidRow[] = [
+    { created_at: "2026-11-05T10:00:00Z", currency: "EGP", shop: "سبينس", lines: [{ name: "رز 500 جم", quantity: 1, price: 22 }] },
+    { created_at: "2026-11-18T10:00:00Z", currency: "EGP", shop: "كارفور", lines: [{ name: "رز 1 كجم", quantity: 1, price: 42 }] },
+  ];
+  const rPack = ownShopPrices(mixedPack, "رز", "EGP");
+  assertEquals(rPack.map((x) => [x.shop, x.packSize, x.comparable]), [
+    ["كارفور", "1000g", false],
+    ["سبينس", "500g", false],
+  ]);
+
+  const mixedUnit: PaidRow[] = [
+    { created_at: "2026-11-02T10:00:00Z", currency: "EGP", shop: "سوق النور", lines: [{ name: "طماطم", quantity: 1, unit: "كيس", price: 15 }] },
+    { created_at: "2026-11-19T10:00:00Z", currency: "EGP", shop: "خضار الرحمة", lines: [{ name: "طماطم", quantity: 2, unit: "كيلو", price: 44 }] },
+  ];
+  const rUnit = ownShopPrices(mixedUnit, "طماطم", "EGP");
+  assertEquals(rUnit.map((x) => [x.shop, x.unitPrice, x.comparable]), [
+    ["خضار الرحمة", 22, false],
+    ["سوق النور", 15, false],
+  ]);
+
+  // محل واحد بس => comparable=true، ومعالجة وحدات 500g/250ml
+  const single = ownShopPrices([
+    { created_at: "2026-11-12T10:00:00Z", currency: "EGP", shop: "مترو", lines: [{ name: "عصير ٢٥٠ مل", quantity: 1, price: 14 }] },
+  ], "عصير", "EGP");
+  assertEquals(single.length, 1);
+  assertEquals([single[0].packSize, single[0].comparable], ["250ml", true]);
+});
+
+Deno.test("usualBuy: odd/even median, does not mix units, ignores missing qty and by_house", () => {
+  // فردي: [1, 2, 5] => الوسيط 2؛ ومخلوط مع وحدة تانية (كيس، عينة واحدة) ماتتخلطش مع كجم/كيلو
+  const oddRows: PaidRow[] = [
+    { created_at: "2026-11-01T10:00:00Z", lines: [{ name: "بطاطس", quantity: 1, unit: "كيلو", price: 20 }] },
+    { created_at: "2026-11-05T10:00:00Z", lines: [{ name: "بطاطس", quantity: 5, unit: "كجم", price: 100 }] },
+    { created_at: "2026-11-10T10:00:00Z", lines: [{ name: "بطاطس", quantity: 2, unit: "كجم", price: 40 }] },
+    { created_at: "2026-11-11T10:00:00Z", lines: [{ name: "بطاطس", quantity: 10, unit: "كيس", price: 150 }] },
+    { created_at: "2026-11-12T10:00:00Z", by_house: true, lines: [{ name: "بطاطس", quantity: 20, unit: "كجم", price: 400 }] },
+    // من غير كمية أو صفر: مايتعدش
+    { created_at: "2026-11-13T10:00:00Z", lines: [{ name: "بطاطس", price: 30, unit: "كجم" }, { name: "بطاطس", quantity: 0, unit: "كجم", price: 10 }] },
+  ];
+  assertEquals(usualBuy(oddRows, "بطاطس"), { quantity: 2, unit: "كجم", samples: 3 });
+
+  // زوجي: [1, 2, 3, 4] => الوسيط 2.5
+  const evenRows: PaidRow[] = [
+    { created_at: "2026-11-01T10:00:00Z", lines: [{ name: "لبن 1 لتر", quantity: 1, unit: "علبة", price: 45 }] },
+    { created_at: "2026-11-05T10:00:00Z", lines: [{ name: "لبن 1 لتر", quantity: 4, unit: "علبة", price: 180 }] },
+    { created_at: "2026-11-08T10:00:00Z", lines: [{ name: "لبن 1 لتر", quantity: 2, unit: "علبه", price: 90 }] },
+    { created_at: "2026-11-12T10:00:00Z", lines: [{ name: "لبن 1 لتر", quantity: 3, unit: "علبة", price: 135 }] },
+  ];
+  assertEquals(usualBuy(evenRows, "لبن"), { quantity: 2.5, unit: "علبة", samples: 4 });
+
+  // تساوي العينات بين وحدتين: يكسب الأحدث، ومن غير خلط
+  const tieRows: PaidRow[] = [
+    { created_at: "2026-10-01T10:00:00Z", lines: [{ name: "سكر", quantity: 5, unit: "كجم", price: 200 }] },
+    { created_at: "2026-11-15T10:00:00Z", lines: [{ name: "سكر", quantity: 2, unit: "كيس", price: 80 }] },
+  ];
+  assertEquals(usualBuy(tieRows, "سكر"), { quantity: 2, unit: "كيس", samples: 1 });
+
+  // مفيش فواتير أو مفيش كمية صريحة أو كلها by_house => null
+  assertEquals(usualBuy([], "سكر"), null);
+  assertEquals(usualBuy([{ created_at: "2026-11-01", lines: [{ name: "سكر", price: 40 }] }], "سكر"), null);
+  assertEquals(usualBuy([{ created_at: "2026-11-01", lines: [{ name: "سكر", quantity: null, price: 40 }] }], "سكر"), null);
+  assertEquals(usualBuy([{ created_at: "2026-11-01", by_house: true, lines: [{ name: "سكر", quantity: 2, unit: "كجم", price: 80 }] }], "سكر"), null);
 });

@@ -6,9 +6,121 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { normalizeItemName, samePantryItem, unitKey } from "./pantryMatch.ts";
 import { offerMatchesNeed } from "./productIdentity.ts";
+import { sameStore, storeKey } from "./shared.ts";
 import { householdFamilyId } from "../_shared/household.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { householdUserIds } from "./restockJudge.ts";
+
+const PACKAGE_NAME = /^[a-z0-9_]+(\.[a-z0-9_]+)+$/i;
+const ITEM_LIST_SEP = /[,،+؛;\n]/;
+const QTY_UNIT_RE =
+  /(?:^|\s)\d+(?:[.,]\d+)?\s*(?:كيلوجرام|كيلوغرام|كيلو|كجم|كغ|kg|جرام|غرام|جم|غ|g|ليتر|لتر|l|ملليلتر|مللي|ملل|مل|ml|علبة|علبه|كيس|زجاجة|زجاجه|ازازة|ازازه|قطعة|قطعه|حبة|حبه|باكو|كرتونة|كرتونه|عبوة|عبوه|شيكارة|شيكاره|برطمان|pack|pcs?|ea|box|bottle|bag)(?=\s|$)|(?:\d+\s*[×xX]\s*\S|\S\s*[×xX]\s*\d+)/iu;
+const PACK_SIZE_RE =
+  /(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(كيلوجرام|كيلوغرام|كيلو|كجم|كغ|kilograms?|kilos?|kgs?|جرام|غرام|جم|غ|grams?|gms?|gr|g|ملليلتر|مللي|ملل|مل|milliliters?|mls?|ml|ليتر|لتر|liters?|litres?|ltr|lt|l)(?=$|[^\p{L}])/iu;
+
+const GENERIC_SHOP_TITLES = new Set([
+  "بقالة", "سوبر ماركت", "ماركت", "هايبر ماركت", "مشتريات", "مشتريات البيت", "مشتريات المنزل",
+  "طعام", "أكل", "طعام ومشروبات", "خضار", "خضراوات", "خضروات", "فواكه", "فاكهة", "خضار وفواكه",
+  "ألبان", "لحوم", "دواجن", "أسماك", "مخبوزات", "منظفات", "عناية", "عناية شخصية",
+  "صيدلية", "أدوية", "دواء", "مطاعم", "مطعم", "فواتير", "مواصلات", "ملابس",
+  "مصروف", "مصروفات", "مصاريف", "أخرى", "عام", "غير مصنف", "بدون وصف", "من غير وصف",
+  "خصم سريع", "دفع", "شراء", "تسوق", "طلبات البيت", "احتياجات البيت",
+  "groceries", "grocery", "shopping", "food", "supermarket", "hypermarket", "market",
+  "pharmacy", "other", "general", "misc", "expense", "expenses", "purchase", "purchases",
+  "bills", "transport", "clothes", "restaurants", "restaurant",
+].map(normalizeItemName));
+
+function cleanCurrency(c: unknown): string | null {
+  const s = typeof c === "string" ? c.trim() : "";
+  return s.length > 0 ? s : null;
+}
+
+function toAsciiDigits(s: string): string {
+  return s
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
+    .replace(/٫/g, ".");
+}
+
+function titleMatchesBoughtLines(title: string, lines: unknown): boolean {
+  if (!Array.isArray(lines) || lines.length === 0) return false;
+  const nt = normalizeItemName(title);
+  if (!nt) return false;
+  const tWords = nt.split(" ").filter(Boolean);
+  const tExpanded = new Set<string>();
+  for (const w of tWords) {
+    tExpanded.add(w);
+    if (w.startsWith("و") && w.length >= 4) {
+      const rest = w.slice(1);
+      tExpanded.add(rest);
+      if (rest.startsWith("ال") && rest.length > 2) tExpanded.add(rest.slice(2));
+    }
+  }
+  for (const raw of lines as Array<Record<string, unknown>>) {
+    const names = [raw?.name, raw?.product].filter((n): n is string => typeof n === "string" && n.trim().length > 0);
+    for (const ln of names) {
+      if (samePantryItem(title, ln)) return true;
+      const nln = normalizeItemName(ln);
+      if (nln.length < 2) continue;
+      const lnWords = nln.split(" ").filter(Boolean);
+      if (lnWords.every((w) => tExpanded.has(w))) return true;
+      const lnSet = new Set(lnWords);
+      if (tWords.every((w) => lnSet.has(w))) return true;
+    }
+  }
+  return false;
+}
+
+function shopFromTx(
+  tx: { merchant_name?: string | null; title?: string | null } | undefined,
+  lines: unknown,
+): string | null {
+  if (!tx) return null;
+  const merchant = String(tx.merchant_name ?? "").trim().replace(/\s+/g, " ");
+  if (merchant.length >= 2 && !PACKAGE_NAME.test(merchant)) return merchant;
+  const title = String(tx.title ?? "").trim().replace(/\s+/g, " ");
+  if (title.length < 2 || title.length > 40) return null;
+  if (PACKAGE_NAME.test(title)) return null;
+  if (title.split(" ").length > 4) return null;
+  if (ITEM_LIST_SEP.test(title)) return null;
+  if (QTY_UNIT_RE.test(toAsciiDigits(title))) return null;
+  if (GENERIC_SHOP_TITLES.has(normalizeItemName(title))) return null;
+  if (titleMatchesBoughtLines(title, lines)) return null;
+  return title;
+}
+
+function canonicalUnit(unit: string | null | undefined): string {
+  const k = unitKey(unit).replace(/ة/g, "ه");
+  if (["جم", "جرام", "غرام", "غ", "g", "gm", "gms", "gr", "gram", "grams"].includes(k)) return "g";
+  if (["مل", "ملل", "مللي", "ملليلتر", "ml", "mls"].includes(k)) return "ml";
+  return k;
+}
+
+function extractPackSize(name: string): string | null {
+  const m = PACK_SIZE_RE.exec(toAsciiDigits(name));
+  if (!m) return null;
+  const num = Number(m[1]);
+  if (!Number.isFinite(num) || !(num > 0)) return null;
+  const rawUnit = m[2].toLowerCase();
+  const isKg = /^(?:كيلو|كجم|كغ|kg|kilo)/i.test(rawUnit);
+  const isG = /^(?:جرام|غرام|جم|غ|g)/i.test(rawUnit);
+  const isMl = /^(?:مل|ml|milliliter)/i.test(rawUnit);
+  const base = isKg || isG ? "g" : "ml";
+  const factor = isKg || (!isG && !isMl) ? 1000 : 1;
+  return `${Math.round(num * factor * 100) / 100}${base}`;
+}
+
+function isSameShop(a: string, b: string): boolean {
+  if (sameStore(a, b)) return true;
+  const ka = storeKey(a);
+  const kb = storeKey(b);
+  if (ka && kb && ka === kb) return true;
+  return a.trim().toLowerCase() === b.trim().toLowerCase();
+}
+
+function matchesLineItem(lineName: string, item: string): boolean {
+  return samePantryItem(lineName, item) || offerMatchesNeed(lineName, item) || offerMatchesNeed(item, lineName);
+}
 
 export interface PurchaseRow {
   id?: string;
@@ -74,10 +186,16 @@ export async function ownPriceAnswer(
   const rows = (purchases ?? []) as Array<{ lines: unknown; created_at: string; transaction_id: string }>;
   const matching = rows.filter((r) => ownPricesFor([r], wanted).length > 0);
   if (matching.length === 0) return null;
-  const { data: tx } = await sb.from("zad_transactions").select("id,title")
+  const { data: tx } = await sb.from("zad_transactions").select("id,merchant_name,title")
     .in("id", matching.map((r) => r.transaction_id).slice(0, 20));
-  const shopById = new Map(((tx ?? []) as Array<{ id: string; title: string | null }>).map((x) => [x.id, x.title]));
-  return ownPriceReply(ownPricesFor(rows.map((r) => ({ ...r, shop: shopById.get(r.transaction_id) ?? null })), wanted), wanted, currency);
+  const txById = new Map(
+    ((tx ?? []) as Array<{ id: string; merchant_name?: string | null; title?: string | null }>).map((x) => [x.id, x]),
+  );
+  return ownPriceReply(
+    ownPricesFor(rows.map((r) => ({ ...r, shop: shopFromTx(txById.get(r.transaction_id), r.lines) })), wanted),
+    wanted,
+    currency,
+  );
 }
 
 // ── العرض قصاد اللي دفعه (بند ٤٩) ──────────────────────────────────────────────
@@ -159,15 +277,186 @@ export async function loadPaidRows(
       .order("created_at", { ascending: false }).limit(300);
     const rows = (data ?? []) as Array<{ user_id: string; lines: unknown; created_at: string; transaction_id: string }>;
     if (!rows.length) return [];
-    const { data: tx } = await sb.from("zad_transactions").select("id,currency")
-      .in("user_id", users).in("id", rows.map((r) => r.transaction_id));
-    const cur = new Map(((tx ?? []) as Array<{ id: string; currency: string | null }>).map((t) => [t.id, t.currency]));
-    return rows.map((r) => ({
-      lines: r.lines, created_at: r.created_at, currency: cur.get(r.transaction_id) ?? null, by_house: r.user_id !== userId,
-    }));
+    const ownTxIds = [...new Set(rows.filter((r) => r.user_id === userId && r.transaction_id).map((r) => r.transaction_id))];
+    const otherUsers = [...new Set(rows.filter((r) => r.user_id !== userId).map((r) => r.user_id))];
+    const otherTxIds = [...new Set(rows.filter((r) => r.user_id !== userId && r.transaction_id).map((r) => r.transaction_id))];
+
+    type OwnTx = { id: string; currency: string | null; merchant_name?: string | null; title?: string | null };
+    type OtherTx = { id: string; currency: string | null };
+    const [ownTxRes, otherTxRes] = await Promise.all([
+      ownTxIds.length > 0
+        ? sb.from("zad_transactions").select("id,currency,merchant_name,title").in("user_id", [userId]).in("id", ownTxIds)
+        : Promise.resolve({ data: [], error: null }),
+      otherTxIds.length > 0 && otherUsers.length > 0
+        ? sb.from("zad_transactions").select("id,currency").in("user_id", otherUsers).in("id", otherTxIds)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+
+    const txInfo = new Map<string, { currency: string | null; merchant_name?: string | null; title?: string | null }>();
+    if (!ownTxRes.error) {
+      for (const t of (ownTxRes.data ?? []) as OwnTx[]) {
+        txInfo.set(t.id, { currency: cleanCurrency(t.currency), merchant_name: t.merchant_name, title: t.title });
+      }
+    }
+    if (!otherTxRes.error) {
+      for (const t of (otherTxRes.data ?? []) as OtherTx[]) {
+        txInfo.set(t.id, { currency: cleanCurrency(t.currency) });
+      }
+    }
+
+    const ownerIdsMissingCur = [...new Set(
+      rows
+        .filter((r) => {
+          const info = txInfo.get(r.transaction_id);
+          return info !== undefined && info.currency === null;
+        })
+        .map((r) => r.user_id),
+    )];
+    const homeCur = new Map<string, string | null>();
+    if (ownerIdsMissingCur.length > 0) {
+      try {
+        const uRes = await sb.from("zad_users").select("id,currency").in("id", ownerIdsMissingCur);
+        if (!uRes.error) {
+          for (const u of (uRes.data ?? []) as Array<{ id: string; currency: string | null }>) {
+            homeCur.set(u.id, cleanCurrency(u.currency));
+          }
+        }
+      } catch {
+        // تعذّر قراية عملة البيت: بتفضل null (مجهولة) ومابتدخلش المقارنات.
+      }
+    }
+
+    return rows.map((r) => {
+      const byHouse = r.user_id !== userId;
+      const info = txInfo.get(r.transaction_id);
+      const currency = info ? (info.currency ?? homeCur.get(r.user_id) ?? null) : null;
+      return {
+        lines: r.lines,
+        created_at: r.created_at,
+        currency,
+        by_house: byHouse,
+        shop: byHouse ? null : shopFromTx(info, r.lines),
+      };
+    });
   } catch {
     return [];
   }
+}
+
+export interface OwnShopPrice {
+  shop: string;
+  name: string;
+  unitPrice: number;
+  unit: string | null;
+  packSize: string | null;
+  at: string | null;
+  comparable: boolean;
+}
+
+/**
+ * أسعار الصنف من فواتير العميل نفسه لكل محل (الأحدث لكل محل).
+ * المقارنة (وترتيب الأرخص أولاً) بس لو نفس الوحدة ونفس حجم العبوة؛ غير كده comparable=false والأحدث أولاً.
+ */
+export function ownShopPrices(
+  rows: readonly PaidRow[],
+  item: string,
+  currency: string | null | undefined,
+): OwnShopPrice[] {
+  const cur = String(currency ?? "").trim().toUpperCase();
+  if (!cur || !item.trim()) return [];
+  const candidates: Array<Omit<OwnShopPrice, "comparable">> = [];
+  for (const r of rows) {
+    if (r.by_house === true) continue;
+    const shop = typeof r.shop === "string" ? r.shop.trim() : "";
+    if (!shop) continue;
+    if (String(r.currency ?? "").trim().toUpperCase() !== cur) continue;
+    if (!Array.isArray(r.lines)) continue;
+    for (const raw of r.lines as Array<Record<string, unknown>>) {
+      const name = [raw?.name, raw?.product].find((n): n is string => typeof n === "string" && n.trim().length > 0);
+      if (!name || !matchesLineItem(name, item)) continue;
+      const total = Number(raw?.price);
+      if (!Number.isFinite(total) || !(total > 0)) continue;
+      const rawQty = Number(raw?.quantity);
+      const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
+      const unit = typeof raw?.unit === "string" && raw.unit.trim() ? raw.unit.trim() : null;
+      candidates.push({
+        shop,
+        name: name.trim(),
+        unitPrice: Math.round((total / qty) * 100) / 100,
+        unit,
+        packSize: extractPackSize(name),
+        at: r.created_at ?? null,
+      });
+    }
+  }
+  if (!candidates.length) return [];
+  // الأحدث أولاً عشان ناخد آخر سعر لكل محل.
+  candidates.sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")));
+  const latestPerShop: Array<Omit<OwnShopPrice, "comparable">> = [];
+  for (const c of candidates) {
+    if (!latestPerShop.some((k) => isSameShop(k.shop, c.shop))) latestPerShop.push(c);
+  }
+  const firstUnit = canonicalUnit(latestPerShop[0].unit);
+  const firstPack = latestPerShop[0].packSize;
+  const comparable = latestPerShop.length <= 1 ||
+    latestPerShop.every((x) => canonicalUnit(x.unit) === firstUnit && x.packSize === firstPack);
+  const out: OwnShopPrice[] = latestPerShop.map((x) => ({ ...x, comparable }));
+  if (comparable) {
+    out.sort((a, b) => a.unitPrice - b.unitPrice || String(b.at ?? "").localeCompare(String(a.at ?? "")));
+  }
+  return out;
+}
+
+export interface UsualBuy {
+  quantity: number;
+  unit: string | null;
+  samples: number;
+}
+
+/**
+ * الكمية المعتادة اللي العميل نفسه بيشتريها من [item]: الوسيط لأكثر وحدة متكررة (من غير خلط وحدات).
+ * مابيخترعش كمية لو مش مسجّلة صراحةً في الفواتير.
+ */
+export function usualBuy(rows: readonly PaidRow[], item: string): UsualBuy | null {
+  if (!item.trim()) return null;
+  const groups = new Map<string, { quantities: number[]; displayUnit: string | null; newestAt: string; unitAt: string }>();
+  for (const r of rows) {
+    if (r.by_house === true || !Array.isArray(r.lines)) continue;
+    const at = String(r.created_at ?? "");
+    for (const raw of r.lines as Array<Record<string, unknown>>) {
+      const name = [raw?.name, raw?.product].find((n): n is string => typeof n === "string" && n.trim().length > 0);
+      if (!name || !matchesLineItem(name, item)) continue;
+      if (raw?.quantity === null || raw?.quantity === undefined || typeof raw?.quantity === "boolean") continue;
+      if (typeof raw.quantity === "string" && raw.quantity.trim() === "") continue;
+      const qty = Number(raw.quantity);
+      if (!Number.isFinite(qty) || !(qty > 0)) continue;
+      const displayUnit = typeof raw?.unit === "string" && raw.unit.trim() ? raw.unit.trim() : null;
+      const key = canonicalUnit(displayUnit);
+      let g = groups.get(key);
+      if (!g) {
+        g = { quantities: [], displayUnit: null, newestAt: "", unitAt: "" };
+        groups.set(key, g);
+      }
+      g.quantities.push(qty);
+      if (at >= g.newestAt) g.newestAt = at;
+      if (displayUnit !== null && (g.displayUnit === null || at >= g.unitAt)) {
+        g.displayUnit = displayUnit;
+        g.unitAt = at;
+      }
+    }
+  }
+  if (!groups.size) return null;
+  const best = [...groups.values()].sort(
+    (a, b) => b.quantities.length - a.quantities.length || b.newestAt.localeCompare(a.newestAt),
+  )[0];
+  const sorted = [...best.quantities].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const median = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  return {
+    quantity: Math.round(median * 100) / 100,
+    unit: best.displayUnit,
+    samples: sorted.length,
+  };
 }
 
 /** أقصى عروض في نداء `deals_paid`. */
