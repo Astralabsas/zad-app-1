@@ -13,6 +13,8 @@
 /// Flutter's Material 3 components read the same slots.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
@@ -22,6 +24,43 @@ import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/zad_look.dart';
+
+/// No ripple, and the same light tick as `ZadPressable`, for every Material
+/// button, row and chip at once.
+class ZadTickSplash extends InteractiveInkFeatureFactory {
+  /// Creates the factory.
+  const new();
+
+  @override
+  InteractiveInkFeature create({
+    required MaterialInkController controller,
+    required RenderBox referenceBox,
+    required Offset position,
+    required Color color,
+    required TextDirection textDirection,
+    bool containedInkWell = false,
+    RectCallback? rectCallback,
+    BorderRadius? borderRadius,
+    ShapeBorder? customBorder,
+    double? radius,
+    VoidCallback? onRemoved,
+  }) {
+    unawaited(HapticFeedback.selectionClick());
+    return NoSplash.splashFactory.create(
+      controller: controller,
+      referenceBox: referenceBox,
+      position: position,
+      color: color,
+      textDirection: textDirection,
+      containedInkWell: containedInkWell,
+      rectCallback: rectCallback,
+      borderRadius: borderRadius,
+      customBorder: customBorder,
+      radius: radius,
+      onRemoved: onRemoved,
+    );
+  }
+}
 
 /// Builds the app theme.
 abstract final class ZadTheme {
@@ -211,8 +250,8 @@ abstract final class ZadTheme {
       // Material's ripple is the wrong feedback for this language. Presses are
       // answered with a scale and a haptic (see ZadPressable), which is what
       // iOS does and what a squircle card can express without a spreading
-      // circle fighting its corners.
-      splashFactory: NoSplash.splashFactory,
+      // circle fighting its corners. Ordinary buttons get the same tick here.
+      splashFactory: const ZadTickSplash(),
       highlightColor: Colors.transparent,
 
       cardTheme: CardThemeData(
