@@ -56,19 +56,23 @@ FindingText findingText(ZadL10n l, AnalysisFinding f, String currency) {
       return make(l.anPeakTitle(day), l.anPeakSay(day, times()), <FindingBar>[
         bar(day, 'avg'),
         bar(l.anOtherDays, 'other_avg'),
-      ]);
+      ], l.anSince(date('since')));
     case FindingId.dearDay:
       final pct = n('share_pct').round();
+      final title = l.anDearTitle(date('date'), pct);
       return make(
-        l.anDearTitle(date('date'), pct),
-        l.anDearSay(date('date'), pct, categoryShown(s('top'), l)),
+        title,
+        // A row with no name says nothing about what it was.
+        s('top') == kNoCategory
+            ? title
+            : l.anDearSay(date('date'), pct, s('top')),
         <FindingBar>[bar(l.anThatDay, 'amount'), bar(l.anUsualDay, 'avg_day')],
       );
     case FindingId.paydayWeek:
       return make(l.anPaydayTitle, l.anPaydaySay(times()), <FindingBar>[
         bar(l.anFirstWeek, 'avg'),
         bar(l.anLater, 'later_avg'),
-      ]);
+      ], l.anSince(date('start')));
     case FindingId.categoryMoved:
       final name = categoryShown(s('category'), l);
       final pct = n('change_pct').round();

@@ -56,9 +56,9 @@ class _HomeReportsRowState extends ConsumerState<HomeReportsRow> {
     } on Object catch (e) {
       debugPrint('PDF export failed: $e');
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.irPrepareFailed)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.irPrepareFailed)),
+        );
       }
     } finally {
       if (mounted) setState(() => _exporting = false);

@@ -13,6 +13,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/intelligence/domain/category_shown.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_categories.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_hours.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_needs.dart';
@@ -190,6 +191,35 @@ void main() {
     expect(find.text(l.anHintLit), findsNothing);
   });
 
+  testWidgets('a weekly habit says since when, and a nameless hour no name', (
+    tester,
+  ) async {
+    final raw = _fixture('rich_30');
+    final heat = raw['heat'] as Map<String, dynamic>;
+    for (final cell in heat['cells'] as List) {
+      (cell as Map<String, dynamic>)['top'] = kNoCategory;
+    }
+    await open(tester, (_) => raw);
+    expect(find.text(l.anSince('6/11')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AnalysisHours),
+        matching: find.textContaining('أكترها', findRichText: true),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('appointments with no task are the row, not a dash', (
+    tester,
+  ) async {
+    final raw = _fixture('rich_30');
+    (raw['totals'] as Map<String, dynamic>)['tasks'] = 0;
+    await open(tester, (_) => raw);
+    expect(inHero(l.anVisits(4)), findsOneWidget);
+    expect(inHero('—'), findsNothing);
+  });
+
   testWidgets('a period asks for its days and keeps the old page', (
     tester,
   ) async {
@@ -256,7 +286,7 @@ void main() {
         const Text('the chat');
     addTearDown(() => ZadSlots.chatSectionCard = card);
     final chat = _Chat();
-    await open(tester, (_) => _fixture('rich_7'), chat: chat);
+    await open(tester, (_) => _fixture('rich_30'), chat: chat);
     await tester.tap(find.text(l.anAskZad).first);
     await tester.pumpAndSettle();
     expect(chat.sent.single, startsWith('مصروف الخميس 3 مرات'));

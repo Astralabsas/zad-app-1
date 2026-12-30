@@ -21967,4 +21967,14 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get brainGroupWork => 'Zad\'s work';
+
+  @override
+  String anSince(String date) {
+    return 'Worked out from your spending since $date';
+  }
+
+  @override
+  String anCellTimes(String times) {
+    return ' over $times.';
+  }
 }

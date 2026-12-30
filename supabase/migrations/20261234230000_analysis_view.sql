@@ -209,9 +209,10 @@ begin
      where s.n >= 5 and s.spending >= 4 and x.spent / s.spent >= greatest(0.15, 2.2 / s.spending)
 
     union all
-    -- A weekday that keeps costing more.
+    -- A weekday that keeps costing more, over the eight weeks: one week cannot show it, and may say the opposite.
     (select 'peak_weekday', array['money'], least(1, w.mean / w.other / 4),
-           jsonb_build_object('dow', w.dow, 'avg', round(w.mean), 'other_avg', round(w.other), 'ratio', round(w.mean / w.other, 1)),
+           jsonb_build_object('dow', w.dow, 'avg', round(w.mean), 'other_avg', round(w.other), 'ratio', round(w.mean / w.other, 1),
+                              'since', greatest(v_wide, v_first)),
            (select array_agg(p.d order by p.d) from p where extract(isodow from p.d) = w.dow and p.n > 0)
       from (
         select q.dow, q.rest / nullif(q.dates - 1, 0) as mean,
@@ -219,7 +220,7 @@ begin
           from (select extract(isodow from d.d)::int as dow, sum(d.spent) - max(d.spent) as rest, count(*) as dates, count(*) filter (where d.n > 0) as spending
                   from d where d.d >= greatest(v_wide, coalesce(v_first, v_today)) group by 1) q
       ) w
-     where v_today - v_first >= 21 and w.all_spending >= 8 and w.spending >= 3 and w.other > 0 and w.mean >= 1.5 * w.other
+     where v_days > 7 and v_today - v_first >= 21 and w.all_spending >= 8 and w.spending >= 3 and w.other > 0 and w.mean >= 1.5 * w.other
      order by w.mean / w.other desc, w.dow limit 1)
 
     union all
@@ -232,7 +233,7 @@ begin
                    count(*) filter (where d.n > 0 and d.d < b.period_start + 7) as early, count(*) filter (where d.n > 0) as spending
               from public.zad_budget_period(now(), v_me) b join d on d.d >= b.period_start
              where b.period_start between v_lo and v_today - 13 and b.period_start >= v_first group by b.period_start) c
-     where c.early >= 3 and c.spending >= 6 and c.later > 0 and c.mean >= 1.5 * c.later
+     where v_days > 7 and c.early >= 3 and c.spending >= 6 and c.later > 0 and c.mean >= 1.5 * c.later
 
     union all
     -- Where the home keeps going back.

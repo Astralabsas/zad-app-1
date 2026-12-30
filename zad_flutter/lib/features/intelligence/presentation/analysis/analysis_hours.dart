@@ -130,10 +130,9 @@ class _AnalysisHoursState extends State<AnalysisHours> {
                 TextSpan(
                   text: cell == null
                       ? l.anCellEmpty
-                      : l.anCellRest(
-                          l.anOnce(cell.n),
-                          categoryShown(cell.top, l),
-                        ),
+                      : cell.top == kNoCategory
+                      ? l.anCellTimes(l.anOnce(cell.n))
+                      : l.anCellRest(l.anOnce(cell.n), cell.top),
                 ),
               ],
             ),

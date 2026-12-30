@@ -7484,5 +7484,7 @@
   "anRetry": "Tekrar dene",
   "brainGroupHome": "Evin ve ailen",
   "brainGroupKnows": "Zad seni ne kadar tanıyor",
-  "brainGroupWork": "Zad'ın işleri"
+  "brainGroupWork": "Zad'ın işleri",
+  "anSince": "{date} gününden beri harcamalarına göre",
+  "anCellTimes": ", {times}."
 }

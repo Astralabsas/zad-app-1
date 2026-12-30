@@ -21267,7 +21267,16 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String anDosesOfTotal(int taken, int due) {
-    return '$taken من $due جرعة متسجّلة';
+    String _temp0 = intl.Intl.pluralLogic(
+      due,
+      locale: localeName,
+      other: '$due جرعة',
+      many: '$due جرعة',
+      few: '$due جرعات',
+      two: 'جرعتين',
+      one: 'جرعة واحدة',
+    );
+    return '$taken من $_temp0 متسجّلة';
   }
 
   @override
@@ -21839,6 +21848,16 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get brainGroupWork => 'شغل زاد';
+
+  @override
+  String anSince(String date) {
+    return 'محسوب على مصروفك من يوم $date';
+  }
+
+  @override
+  String anCellTimes(String times) {
+    return ' في $times.';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -31731,7 +31750,16 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String anDosesOfTotal(int taken, int due) {
-    return '$taken من $due جرعة مسجّلة';
+    String _temp0 = intl.Intl.pluralLogic(
+      due,
+      locale: localeName,
+      other: '$due جرعة',
+      many: '$due جرعة',
+      few: '$due جرعات',
+      two: 'جرعتين',
+      one: 'جرعة وحدة',
+    );
+    return '$taken من $_temp0 مسجّلة';
   }
 
   @override

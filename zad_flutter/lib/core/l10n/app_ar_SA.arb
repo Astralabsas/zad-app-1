@@ -3165,7 +3165,7 @@
   "anPillUp": "أكثر {pct}% من اللي قبله",
   "anHintPicked": "المس اليوم مرة ثانية وترجع للمدة كلها",
   "anHintIdle": "{weekly, select, yes{المس أي أسبوع تشوف كل اللي صار فيه} other{المس أي يوم تشوف كل اللي صار فيه}}",
-  "anDosesOfTotal": "{taken} من {due} جرعة مسجّلة",
+  "anDosesOfTotal": "{taken} من {due, plural, one{جرعة وحدة} two{جرعتين} few{{due} جرعات} many{{due} جرعة} other{{due} جرعة}} مسجّلة",
   "anNoDosesRecorded": "ما فيه جرعات مسجّلة",
   "anVisits": "{count, plural, one{موعد واحد} two{موعدين} few{{count} مواعيد} many{{count} موعد} other{{count} موعد}}",
   "anNoVisits": "ما فيه مواعيد",

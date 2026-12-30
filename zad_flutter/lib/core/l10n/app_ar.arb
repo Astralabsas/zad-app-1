@@ -18547,7 +18547,7 @@
   "anScanReceipt": "صوّر فاتورة السوق",
   "anItems": "{count, plural, one{صنف واحد} two{صنفين} few{{count} أصناف} many{{count} صنف} other{{count} صنف}}",
   "@anItems": {"placeholders": {"count": {"type": "int"}}},
-  "anDosesOfTotal": "{taken} من {due} جرعة متسجّلة",
+  "anDosesOfTotal": "{taken} من {due, plural, one{جرعة واحدة} two{جرعتين} few{{due} جرعات} many{{due} جرعة} other{{due} جرعة}} متسجّلة",
   "@anDosesOfTotal": {"placeholders": {"taken": {"type": "int"}, "due": {"type": "int"}}},
   "anNoDosesRecorded": "مفيش جرعات متسجّلة",
   "anVisits": "{count, plural, one{ميعاد واحد} two{ميعادين} few{{count} مواعيد} many{{count} ميعاد} other{{count} ميعاد}}",
@@ -18706,5 +18706,9 @@
   "anRetry": "جرّب تاني",
   "brainGroupHome": "بيتك وعيلتك",
   "brainGroupKnows": "زاد يعرفك قد إيه",
-  "brainGroupWork": "شغل زاد"
+  "brainGroupWork": "شغل زاد",
+  "anSince": "محسوب على مصروفك من يوم {date}",
+  "anCellTimes": " في {times}.",
+  "@anSince": {"placeholders": {"date": {"type": "String"}}},
+  "@anCellTimes": {"placeholders": {"times": {"type": "String"}}}
 }

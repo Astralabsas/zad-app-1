@@ -9466,5 +9466,7 @@
   "anRetry": "Try again",
   "brainGroupHome": "Your home and family",
   "brainGroupKnows": "How well Zad knows you",
-  "brainGroupWork": "Zad's work"
+  "brainGroupWork": "Zad's work",
+  "anSince": "Worked out from your spending since {date}",
+  "anCellTimes": " over {times}."
 }

@@ -335,22 +335,6 @@
  },
  "findings": [
   {
-   "id": "peak_weekday",
-   "days": [
-    "2026-12-31"
-   ],
-   "link": [
-    "money"
-   ],
-   "facts": {
-    "avg": 372,
-    "dow": 4,
-    "ratio": 3,
-    "other_avg": 123
-   },
-   "strength": 0.76
-  },
-  {
    "id": "dear_day",
    "days": [
     "2026-12-25"

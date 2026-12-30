@@ -112,6 +112,8 @@ begin
   f := pg_temp.fact(r, 'peak_weekday');
   perform pg_temp.check((f -> 'facts' ->> 'avg')::int = 300 and (f -> 'facts' ->> 'dow')::int = extract(isodow from pg_temp.day(2)::date), 'the weekday that costs more');
   perform pg_temp.check(f -> 'days' = to_jsonb(array[pg_temp.day(23), pg_temp.day(16), pg_temp.day(9), pg_temp.day(2)]), 'with its own days');
+  perform pg_temp.check(f -> 'facts' -> 'since' = r -> 'heat' -> 'from', 'and the day its average starts from');
+  perform pg_temp.check(pg_temp.fact(w, 'peak_weekday') is null, 'one week does not show a weekly habit');
   f := pg_temp.fact(r, 'dear_day');
   perform pg_temp.check(f -> 'facts' ->> 'date' = pg_temp.day(5) and (f -> 'facts' ->> 'share_pct')::int = 19 and f -> 'facts' ->> 'top' = 'كهربا', 'the dearest day, its share and what it was');
   f := pg_temp.fact(r, 'category_moved');
@@ -163,6 +165,7 @@ do $$
 declare f jsonb := pg_temp.fact(public.zad_view_analysis(30), 'payday_week');
 begin
   perform pg_temp.check(f -> 'facts' ->> 'start' = pg_temp.day(20) and (f -> 'facts' ->> 'avg')::int = 67 and (f -> 'facts' ->> 'later_avg')::int = 5 and jsonb_array_length(f -> 'days') = 5, 'the week after pay day against the rest');
+  perform pg_temp.check(pg_temp.fact(public.zad_view_analysis(7), 'payday_week') is null, 'nor the week after pay day, which is no longer in it');
 end $$;
 reset role;
 update public.zad_users set test_cycle_start = pg_temp.day(12)::date where id = '00000000-0000-0000-0000-0000000000f6';

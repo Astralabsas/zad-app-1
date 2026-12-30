@@ -71,7 +71,7 @@ class AnalysisNeeds extends StatelessWidget {
                 child: Row(
                   children: <Widget>[
                     SizedBox.square(
-                      dimension: 48,
+                      dimension: 52,
                       child: Stack(
                         fit: StackFit.expand,
                         children: <Widget>[

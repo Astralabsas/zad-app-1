@@ -117,14 +117,22 @@ class AnalysisHero extends StatelessWidget {
         text: t.due > 0
             ? l.anDosesOfTotal(t.taken, t.due)
             : l.anNoDosesRecorded,
-        value: t.due > 0 ? '${t.dosePct ?? 0}%' : '—',
+        value: t.dosePct == null ? '—' : '${t.dosePct}%',
         was: null,
         off: t.due == 0,
       ),
       (
         area: AnalysisArea.family,
-        text: t.visits > 0 ? l.anVisits(t.visits) : l.anNoVisits,
-        value: t.tasks > 0 ? l.anTasks(t.tasks) : '—',
+        text: t.visits == 0
+            ? l.anNoVisits
+            : t.tasks > 0
+            ? l.anVisits(t.visits)
+            : '',
+        value: t.tasks > 0
+            ? l.anTasks(t.tasks)
+            : t.visits > 0
+            ? l.anVisits(t.visits)
+            : '—',
         was: t.tasks > 0 ? was(z?.tasks) : null,
         off: t.visits == 0 && t.tasks == 0,
       ),

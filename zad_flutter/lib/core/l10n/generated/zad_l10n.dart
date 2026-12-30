@@ -36599,7 +36599,7 @@ abstract class ZadL10n {
   /// No description provided for @anDosesOfTotal.
   ///
   /// In ar, this message translates to:
-  /// **'{taken} من {due} جرعة متسجّلة'**
+  /// **'{taken} من {due, plural, one{جرعة واحدة} two{جرعتين} few{{due} جرعات} many{{due} جرعة} other{{due} جرعة}} متسجّلة'**
   String anDosesOfTotal(int taken, int due);
 
   /// No description provided for @anNoDosesRecorded.
@@ -37261,6 +37261,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'شغل زاد'**
   String get brainGroupWork;
+
+  /// No description provided for @anSince.
+  ///
+  /// In ar, this message translates to:
+  /// **'محسوب على مصروفك من يوم {date}'**
+  String anSince(String date);
+
+  /// No description provided for @anCellTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **' في {times}.'**
+  String anCellTimes(String times);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
