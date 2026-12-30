@@ -70,7 +70,9 @@
     "zad_updated",
     "zad_voice",
     "zad_sos",
-    "zad_family_chat"
+    "zad_family_chat",
+    "zad_days",
+    "zad_said"
   ],
   "server_only": {}
 }

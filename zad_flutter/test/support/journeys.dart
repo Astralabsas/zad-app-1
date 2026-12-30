@@ -21,19 +21,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/budget_available_card.dart';
-import 'package:zad/features/intelligence/presentation/brain_pulse.dart';
+import 'package:zad/features/intelligence/application/analysis_provider.dart';
+import 'package:zad/features/intelligence/presentation/analysis/analysis_categories.dart';
+import 'package:zad/features/intelligence/presentation/analysis/analysis_rows.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:zad/features/recipes/presentation/recipes_view.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/errands/data/errand_inbox.dart';
 import 'package:zad/shared/inventory/data/inventory_remote.dart';
 import 'package:zad/shared/inventory/data/inventory_repository.dart';
@@ -45,6 +45,7 @@ import 'package:zad/shared/sync/live_sync.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 import 'package:zad/shared/worlds/world_tabs.dart';
 
+import 'analysis_answer.dart';
 import 'quiet_household.dart';
 import 'screen_tour.dart';
 import 'shell_harness.dart';
@@ -685,13 +686,16 @@ Future<void> _request(_Journey j, ProviderContainer container) async {
 }
 
 /// Three expenses this cycle, 250 together.
+/// (days ago, title, amount), all uncategorised.
+const List<(int, String, double)> _seeded = <(int, String, double)>[
+  (1, 'غدا', 120),
+  (2, 'مواصلات', 80),
+  (3, 'عيش', 50),
+];
+
 Future<void> _seedExpenses(ShellHarness harness) async {
   var i = 0;
-  for (final (title, amount) in <(String, double)>[
-    ('غدا', 120),
-    ('مواصلات', 80),
-    ('عيش', 50),
-  ]) {
+  for (final (_, title, amount) in _seeded) {
     final txn = ZadTransaction.expense(
       id: 'seed-${i++}',
       userId: 'user-1',
@@ -705,12 +709,14 @@ Future<void> _seedExpenses(ShellHarness harness) async {
   }
 }
 
+List<Override> _brainOverrides(ShellHarness harness) => <Override>[
+  analysisProvider.overrideWith(
+    (ref, days) async => analysisAnswer(harness.now, _seeded),
+  ),
+];
+
 Future<void> _brain(_Journey j, ProviderContainer container) async {
   final l = zadL10nArabic;
-  final total =
-      '${NumberFormat('#,##0', 'en').format(250)} '
-      '${container.read(budgetControllerProvider).snapshot!.currency}';
-
   await j.step('open the drawer', () async {
     await _openApp(j, container);
     await j.tap(find.byKey(ZadTourKeys.more), 'the drawer button');
@@ -724,21 +730,18 @@ Future<void> _brain(_Journey j, ProviderContainer container) async {
     await j.reveal(card, 'the analysis card');
     await j.tap(card, 'the analysis card');
   });
-  await j.step('the money pulse totals the expenses', () async {
-    await j.reveal(
-      find.descendant(
-        of: find.byType(BrainPulseCard),
-        matching: find.text(total),
-      ),
-      'the pulse figure «$total»',
-    );
+  await j.step('the analysis totals the expenses', () async {
+    final hero = find.byType(AnalysisHero);
+    await j.reveal(hero, 'the hero card');
+    j.check('the hero to read «250»', ok: j.shows(hero, '250'));
   });
-  await j.step('the distribution totals the expenses', () async {
-    final title = find.text('توزيع المصروفات والملاحظات السلوكية');
-    await j.reveal(title, 'the distribution card');
-    // The header's row: its title and, at the end, the total.
-    final header = find.ancestor(of: title, matching: find.byType(Row)).first;
-    j.check('the distribution to total «$total»', ok: j.shows(header, total));
+  await j.step('the categories total the expenses', () async {
+    final card = find.byType(AnalysisCategories);
+    await j.reveal(card, 'the categories card');
+    j.check(
+      'the categories to read «${l.oblKindOther} 250»',
+      ok: j.shows(card, l.oblKindOther) && j.shows(card, '250'),
+    );
   });
 }
 
@@ -831,7 +834,12 @@ void defineJourneys(
     journey('pantry_and_list', _pantryAndList);
     journey('chef', _chef, chef: true);
     journey('family', _family);
-    journey('brain', _brain, seed: _seedExpenses);
+    journey(
+      'brain',
+      _brain,
+      seed: _seedExpenses,
+      overrides: _brainOverrides(harness),
+    );
     journey('request', _request, overrides: _requestOverrides);
   });
 }
