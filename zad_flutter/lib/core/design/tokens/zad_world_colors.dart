@@ -107,4 +107,30 @@ abstract final class ZadWorldColors {
 
   /// The glow that carries a dark world's accent text and icons.
   static const Color darkGlow = Color(0xFF6EE7B7);
+
+  /// The five areas of the analysis page, each one colour everywhere on it.
+  static const Color areaMoney = Color(0xFF1FAF7E);
+
+  /// The home's area.
+  static const Color areaHouse = Color(0xFFD9822B);
+
+  /// The health area.
+  static const Color areaHealth = Color(0xFF8F7BEF);
+
+  /// The family's area.
+  static const Color areaFamily = Color(0xFFD95C8F);
+
+  /// What Zad did.
+  static const Color areaZad = Color(0xFF3D9BE0);
+
+  /// The spending hours, from the least to the most.
+  static const List<Color> hourLevels = <Color>[
+    Color(0xFF17403A),
+    Color(0xFF196B54),
+    Color(0xFF1FAF7E),
+    Color(0xFF6EE7B7),
+  ];
+
+  /// A chosen or raised control on a dark world.
+  static const Color darkRaised = Color(0xFF1C4A40);
 }

@@ -4,28 +4,75 @@
 library;
 
 /// Where a figure belongs.
-enum AnalysisArea { money, house, health, family, zad }
+enum AnalysisArea {
+  /// Spending.
+  money,
+
+  /// The pantry's purchases.
+  house,
+
+  /// Doses.
+  health,
+
+  /// Appointments and tasks.
+  family,
+
+  /// What Zad did.
+  zad,
+}
 
 /// The findings the app has words for. A newer one is dropped, not an error.
 enum FindingId {
+  /// One day took far more than its share.
   dearDay('dear_day'),
+
+  /// A weekday that keeps costing more.
   peakWeekday('peak_weekday'),
+
+  /// The week after pay day.
   paydayWeek('payday_week'),
+
+  /// Where the home keeps going back.
   topPlace('top_place'),
+
+  /// The category that moved the total most.
   categoryMoved('category_moved'),
+
+  /// The same item at a higher price.
   priceRise('price_rise'),
+
+  /// Many trips for a few items.
   smallTrips('small_trips'),
+
+  /// Appointment days cost more.
   visitsCost('visits_cost'),
+
+  /// Fewer doses recorded on days out.
   busyDoses('busy_doses'),
+
+  /// Food thrown away.
   waste('waste');
 
   new(this.wire);
 
+  /// The server's name for it.
   final String wire;
 }
 
 /// What the next finding still needs.
-enum NeedId { expenses, receipts, doses, labels }
+enum NeedId {
+  /// More days of spending.
+  expenses,
+
+  /// More priced receipts.
+  receipts,
+
+  /// More days of doses.
+  doses,
+
+  /// Expenses with no category.
+  labels,
+}
 
 /// An amount under a name, `n` times.
 typedef AnalysisSum = ({String name, num amount, int n});
@@ -98,7 +145,7 @@ typedef AnalysisNeed = ({NeedId id, int have, int need});
 
 /// The whole answer.
 class AnalysisView {
-  const new._({
+  const new _({
     required this.days,
     required this.step,
     required this.from,
@@ -113,17 +160,40 @@ class AnalysisView {
     required this.locked,
   });
 
-  final int days;
+  /// 7, 30 or 91.
+final int days;
+
+  /// Days to a point: 1 or 7.
   final int step;
+
+  /// First day.
   final DateTime from;
+
+  /// Today.
   final DateTime to;
+
+  /// Days since the first record.
   final int knownDays;
+
+  /// Oldest first.
   final List<AnalysisPoint> points;
+
+  /// The period.
   final AnalysisTotals totals;
+
+  /// Largest first.
   final List<AnalysisCategory> categories;
+
+  /// First day the hours count.
   final DateTime heatFrom;
+
+  /// Cells with spending.
   final List<HeatCell> heat;
+
+  /// Strongest first.
   final List<AnalysisFinding> findings;
+
+  /// Closest to done first.
   final List<AnalysisNeed> locked;
 
   /// Null for anything that is not a whole, good answer.
