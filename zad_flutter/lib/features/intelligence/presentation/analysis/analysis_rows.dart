@@ -57,14 +57,19 @@ class AnalysisHero extends StatelessWidget {
 
   /// The answer.
   final AnalysisView view;
+
   /// Shown after money.
   final String currency;
+
   /// The picked point.
   final int? selected;
+
   /// A finding's days.
   final List<DateTime>? lit;
+
   /// Picks, or clears with null.
   final ValueChanged<int?> onPick;
+
   /// To scroll back to the plot.
   final Key plotKey;
 

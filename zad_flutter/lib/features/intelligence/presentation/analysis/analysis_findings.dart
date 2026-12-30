@@ -156,16 +156,22 @@ class AnalysisFindings extends StatelessWidget {
 
   /// Strongest first.
   final List<AnalysisFinding> findings;
+
   /// Shown after money.
   final String currency;
+
   /// The one whose days are lit.
   final FindingId? lit;
+
   /// Whether all are shown.
   final bool all;
+
   /// Lights or unlights.
   final ValueChanged<FindingId> onShow;
+
   /// Sends a question.
   final ValueChanged<String> onAsk;
+
   /// Shows the rest.
   final VoidCallback onMore;
 

@@ -161,7 +161,7 @@ class AnalysisView {
   });
 
   /// 7, 30 or 91.
-final int days;
+  final int days;
 
   /// Days to a point: 1 or 7.
   final int step;

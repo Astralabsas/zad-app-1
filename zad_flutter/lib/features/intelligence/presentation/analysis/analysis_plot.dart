@@ -37,10 +37,13 @@ class AnalysisPlot extends StatefulWidget {
 
   /// The answer.
   final AnalysisView view;
+
   /// The picked point.
   final int? selected;
+
   /// A finding's days.
   final List<DateTime>? lit;
+
   /// Picks, or clears with null.
   final ValueChanged<int?> onPick;
 

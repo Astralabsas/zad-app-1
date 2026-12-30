@@ -21,6 +21,7 @@ class AnalysisHours extends StatefulWidget {
 
   /// The answer.
   final AnalysisView view;
+
   /// Shown after money.
   final String currency;
 

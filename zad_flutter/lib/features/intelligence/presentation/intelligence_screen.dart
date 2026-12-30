@@ -156,7 +156,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
       if (view.heat.length >= 4) ...<Widget>[
         _Heading(l.anHoursTitle),
         AnalysisHours(
-          key: ValueKey<int>(view.days),
+          key: ValueKey<String>('hours-${view.days}'),
           view: view,
           currency: currency,
         ),
@@ -164,7 +164,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
       if (view.categories.isNotEmpty) ...<Widget>[
         _Heading(l.anCategoriesTitle),
         AnalysisCategories(
-          key: ValueKey<int>(view.days),
+          key: ValueKey<String>('categories-${view.days}'),
           categories: view.categories,
         ),
       ],
