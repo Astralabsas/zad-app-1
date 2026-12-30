@@ -12,7 +12,7 @@ import { lowStockToAdd } from "./lowStock.ts";
 import { categoryForCharge, doseSlotToSnooze, paidRenewal } from "./appByVoice.ts";
 import { mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
 import { buildSupportEmail, DEFAULT_SUPPORT_INBOX, sendSupportEmail } from "../zad-support/email.ts";
-import { CONFIRM_REQUIRED_TOOLS } from "./validators.ts";
+import { CONFIRM_REQUIRED_TOOLS, isChildSnapshot } from "./validators.ts";
 import { localNowContext, matchMedicineByName, normalizeForPerson, entityRecallText } from "./shared.ts";
 import { DOSE_SNOOZE_MINUTES, snoozeDose } from "../_shared/doseDoor.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
@@ -136,6 +136,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
     }
     case "read_house": {
       const section = String(input.section ?? "");
+      if (section === "shopping_report" && !isChildSnapshot(snap)) return await executeTool(sb, userId, section, {}, snap, ctx, scope);
       if (!HOUSE_SECTIONS_ON_REQUEST.includes(section)) {
         return `مرفوض: الجزء ده مش موجود. الأجزاء: ${HOUSE_SECTIONS_ON_REQUEST.join("، ")}`;
       }

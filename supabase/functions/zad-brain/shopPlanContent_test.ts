@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertFalse, assertLess, assertStringIncludes } from "jsr:@std/assert@1";
 import { priorCycleDays, restockVerdict } from "../_shared/restockCycle.ts";
 import { type OwnShopPrice, ownShopPrices, unweighedPaid, type UsualBuy, usualBuy } from "./ownPurchasePrice.ts";
-import type { JudgedRow } from "./restockJudge.ts";
+import { buysAgain, type JudgedRow } from "./restockJudge.ts";
 import {
   buildPlanItems,
   computeItemQty,
@@ -24,7 +24,8 @@ const daysAgo = (d: number) => new Date(NOW - d * 86_400_000).toISOString();
 const judgeWith = (history: Record<string, string[]> = {}) => (row: JudgedRow) => {
   const name = String(row.item_name ?? "");
   const bought = [...(history[name] ?? []), ...(row.created_at ? [row.created_at] : [])];
-  return restockVerdict({
+  const times = new Set(bought.map((d) => d.slice(0, 10))).size;
+  return { ...restockVerdict({
     name,
     category: row.category,
     quantity: row.quantity,
@@ -32,7 +33,7 @@ const judgeWith = (history: Record<string, string[]> = {}) => (row: JudgedRow) =
     restockMode: row.restock_mode,
     purchaseDays: bought,
     cycleOverride: row.restock_cycle_days,
-  }, NOW);
+  }, NOW), times };
 };
 
 const row = (item_name: string, quantity: number): JudgedRow => ({ item_name, quantity });
@@ -173,7 +174,7 @@ Deno.test("days normalization, receipt-based quantity, fresh cadence (no bulk), 
     days: 7,
   }, true);
   assertStringIncludes(cadenceText, "1 لتر كل 4 أيام");
-  assertStringIncludes(cadenceText, "1 كيلو كل 5 أيام");
+  assertStringIncludes(cadenceText, "كيلو كل 5 أيام");
 });
 
 Deno.test("web price sanity checks reject wide ranges (>3x) and prices >3x or <1/3 of own price", () => {
@@ -388,6 +389,47 @@ Deno.test("over twenty, what is on the list or ran out goes first and the rest a
   assertEquals(sel.counts, { out: 0, due: 0, listed: 22 });
 });
 
+Deno.test("in a long list the line goes to what the home rebuys, its basics and what a person asked for", () => {
+  const snacks = Array.from({ length: 24 }, (_, i) => `سناك نوع ${"أبتثجحخدذرزسشصضطظعغفقكلم"[i]}`);
+  const history = { "حلوى الجيران": [daysAgo(9), daysAgo(20), daysAgo(41)] };
+  const pantry = [...snacks, "حلوى الجيران"].map((n) => row(n, 0));
+  const sel = buildPlanItems(pantry, [...snacks, "طماطم", "حلوى الجيران", "شمعة تورتة"], [], judgeWith(history), 7, { asked: ["شمعة تورتة"] });
+  const shown = [...sel.low, ...sel.listed].map((e) => e.name);
+  for (const n of ["طماطم", "حلوى الجيران", "شمعة تورتة"]) assert(shown.includes(n), n);
+  assertEquals(shown.length + sel.more.length, 27);
+});
+
+Deno.test("one purchase of something that is not a basic is not a need, two are", () => {
+  const judge = judgeWith({ "كستناء مقشرة": [daysAgo(60)], "حلوى الجيران": [daysAgo(60), daysAgo(80)] });
+  const again = (r: JudgedRow) => buysAgain(r, judge(r));
+  assertFalse(again(row("كستناء مقشرة", 0)));
+  assert(again(row("حلوى الجيران", 0)));
+  assert(again(row("لبن", 0)));
+  assert(again({ ...row("كستناء مقشرة", 0), restock_mode: "staple" }));
+  assert(again({ ...row("كستناء مقشرة", 0), restock_cycle_days: 30 }));
+  assertFalse(again(row("جبنة نوع مستورد من محل بعيد، 250 جرام", 0)));
+  const sel = buildPlanItems([{ ...row("كستناء مقشرة", 0), category: "البقالة" }, row("لبن", 0)], [], [], judge, 7);
+  assertEquals([...sel.low, ...sel.listed].map((e) => e.name), ["لبن"]);
+});
+
+Deno.test("لبن and حليب are one line in Egypt only", () => {
+  const names = (milkIsOne: boolean) => buildPlanItems([], ["لبن", "حليب"], [], judgeWith(), 7, { milkIsOne }).listed.map((e) => [e.name, e.alts]);
+  assertEquals(names(true), [["لبن", ["حليب"]]]);
+  assertEquals(names(false).length, 2);
+});
+
+Deno.test("a long rest is grouped by kind, and the head says how many were left out of the lines", () => {
+  const more = ["موز", "خيار", "كوسة", "رز", "سكر", "شاي", "صابون", "شامبو", "تيشيرت قطن"];
+  const text = shopPlanText(house([{ name: "لبن" }], { more }), true);
+  assertStringIncludes(text, "أهم صنف واحد للبيت لـ7 أيام، من 10 أصناف ناقصين أو على القايمة.");
+  assertStringIncludes(text, "وباقي القايمة (9):\n• طازة: موز، خيار، كوسة\n• بقالة وخزين: رز، سكر، شاي\n• نضافة وعناية: صابون، شامبو\n• حاجات تانية: تيشيرت قطن");
+});
+
+Deno.test("a price read from another name says that name", () => {
+  const text = shopPlanText(house([{ name: "توست أسمر", paid: { price: 20, at: "2026-12-20T10:00:00Z", what: "عيش" } }]), true);
+  assertStringIncludes(text, "آخر مرة اتدفع في «عيش» 20 جنيه يوم 20/12");
+});
+
 Deno.test("stock that is only due by its cycle is not counted as run out", () => {
   const sel = buildPlanItems([row("سكر", 1), row("ملح", 0)], [], [], judgeWith({ "سكر": [daysAgo(28)] }), 7);
   assertEquals(sel.counts, { out: 1, due: 1, listed: 0 });
@@ -463,7 +505,7 @@ Deno.test("golden: a house of twelve things reads as a list grouped by shop", ()
 
 من خضار البركة، حوالي 122 جنيه:
 • طماطم: 2 كيلو كل 5 أيام، الكيلو بـ20 (فاتورتك 20/12)
-• خيار: 1 كيلو، الكيلو بـ22 (فاتورتك 2/10، ممكن يكون اتغيّر)
+• خيار: كيلو، الكيلو بـ22 (فاتورتك 2/10، ممكن يكون اتغيّر)
 • بطاطس: 3 كيلو، الكيلو بـ20 (فاتورتك 12/12)
 
 مش عارف سعرهم:

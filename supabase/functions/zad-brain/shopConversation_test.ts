@@ -2,10 +2,11 @@ import { assert, assertEquals, assertMatch, assertStringIncludes } from "jsr:@st
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { mayBeShopAsk, readShopAsk, type RecentTurn } from "./shopAsk.ts";
-import { loadShopPlan, shopPlanText } from "./shopPlan.ts";
+import { loadShopPlan, shopPlanText, withShopReport } from "./shopPlan.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import type { ToolDeps } from "./execDeps.ts";
 import { execHouseholdLookups } from "./execHouseholdLookups.ts";
+import { execStoresPlans } from "./execStoresPlans.ts";
 import { intentToolHints } from "./specialists.ts";
 import { freshContext } from "./validators.ts";
 
@@ -323,9 +324,27 @@ Deno.test("shopping_report gives the model the report and keeps it for the reply
     "shopping_report", makeFakeSupabase(), USER_ID, { days: 14 }, {}, ctx, { source: "voice", runId: null },
     { callCoreIntel: () => Promise.resolve(null), bumpAffinity: () => Promise.resolve() } as unknown as ToolDeps,
   );
-  assertEquals(out, ctx.shopReport?.text);
+  assert(out!.startsWith(ctx.shopReport!.text), "the model reads the same report");
   assertStringIncludes(out!, "نورمادول");
   assert(ctx.shopReport!.names.includes("سوق السنابل"));
   assert(CHAT_TOOLS.some((t) => t.name === "shopping_report"));
   assert(intentToolHints("ابعتلي كل الناقص عندنا").includes("shopping_report"));
+});
+
+Deno.test("the report replaces a retelling, and keeps the answer to anything else in the same message", () => {
+  const names = ["لبن", "زيت", "سوق السنابل"], report = "من سوق السنابل:\n• لبن\n• زيت";
+  assertEquals(withShopReport("محتاج لبن بـ90 وزيت بـ5", report, names, ""), report);
+  assertEquals(withShopReport("محتاج لبن وزيت", report, names, "اللي اتعمل: ميعاد الدكتور."), `اللي اتعمل: ميعاد الدكتور.\n\n${report}`);
+  assertEquals(withShopReport("باقي معاك 300 جنيه للشهر.", report, names, ""), `باقي معاك 300 جنيه للشهر.\n\n${report}`);
+  assertEquals(withShopReport("", report, names, ""), report);
+});
+
+Deno.test("read_house, offered on every message, reaches the report too, but not for a child", async () => {
+  const asked: string[] = [];
+  const deps = { HOUSE_SECTIONS_ON_REQUEST: ["stock"], executeTool: (_: unknown, __: string, name: string) => (asked.push(name), Promise.resolve("report")) } as unknown as ToolDeps;
+  const read = (snap: unknown) => execStoresPlans("read_house", {} as SupabaseClient, USER_ID, { section: "shopping_report" }, snap, freshContext(USER_ID), { source: "voice", runId: null }, deps);
+  assertEquals(await read({}), "report");
+  assertStringIncludes((await read({ family: { mine: { role: "child" } } }))!, "مرفوض");
+  assertEquals(asked, ["shopping_report"]);
+  assertStringIncludes(CHAT_TOOLS.find((t) => t.name === "read_house")!.description, "shopping_report");
 });

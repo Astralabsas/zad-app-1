@@ -232,7 +232,7 @@ import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
-import { shopReport } from "./shopPlan.ts";
+import { shopReport, withShopReport } from "./shopPlan.ts";
 import { mayBeShopAsk, readShopAsk } from "./shopAsk.ts";
 import { answerAbility, mayAskAbility } from "./abilityAnswer.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
@@ -261,7 +261,7 @@ import { forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
 import { fixSaidWeekday, keepStated } from "./clearAppointment.ts";
 import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/rememberOutcome.ts";
 import { guardReply } from "./guardReplies.ts";
-import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
+import { buysAgain, householdUserIds, type JudgedRow, loadRestockVerdicts } from "./restockJudge.ts";
 import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
 import { oneReadFetch } from "./oneRead.ts";
 import { judgeHybrid, judgeLayered } from "./orMeasure.ts";
@@ -4403,8 +4403,9 @@ async function handleAgentTurnInLane(
 
   // تقرير المشتريات بيتبعت زي ما هو: الموديل المجاني بيلخبط الأرقام لو حكاه بكلامه.
   if (ctx.shopReport && lockedLanguage !== "en" && lockedLanguage !== "tr" && writesArabic(said.message)) {
-    const done = executed.length > 0 ? `${brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary))}\n\n` : "";
-    reply = done + inDialect(ctx.shopReport.text, await customerDialect(sb, userId, said.message), ctx.shopReport.names);
+    const { text, names } = ctx.shopReport;
+    const done = executed.length > 0 ? brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary)) : "";
+    reply = withShopReport(reply, inDialect(text, await customerDialect(sb, userId, said.message), names), names, done);
   }
 
   // «معايا ٤٦٠ كاش» والمصروف القديم اترفض: مفيش كارت يتأكد، والمبلغ هو المسجل أصلاً أو كارته جاي تحت.
@@ -6212,7 +6213,12 @@ async function handleRequest(req: Request): Promise<Response> {
           ]);
           if (occErr) console.error(`[dream] occasional items failed for ${u.id}:`, occErr.message);
           // «خلص فعلاً؟» بدورة شرا البيت، مش الكمية ≤ الحد (بلاغ المالك ٦/١١: اللي اتشرى الصبح نزل القايمة بالليل).
-          const isDue = await loadRestockJudge(sbDream, u.id, dreamFamily);
+          // واللي البيت بيعيد شراه بس: علبة كستناء اتشرت مرة ماتنزلش القايمة لوحدها.
+          const verdict = await loadRestockVerdicts(sbDream, u.id, dreamFamily);
+          const isDue = (row: JudgedRow) => {
+            const v = verdict(row);
+            return v.due && buysAgain(row, v);
+          };
           const toAdd = lowStockToAdd(
             pantryItems, (openShop ?? []).map((r: { item_name: string | null }) => r.item_name),
             Array.isArray(occasional) ? (occasional as string[]) : [],

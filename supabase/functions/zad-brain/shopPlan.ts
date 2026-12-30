@@ -8,7 +8,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { moneyIn } from "../_shared/arabicText.ts";
 import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
-import { dueAfterDays, priorCycleDays, type RestockVerdict, words } from "../_shared/restockCycle.ts";
+import { dueAfterDays, isBasic, priorCycleDays, type RestockVerdict, words } from "../_shared/restockCycle.ts";
 import { homeMap } from "./crowdFloor.ts";
 import { normalizeItemName, productFamilyOf } from "./lowStock.ts";
 import { identifyProduct } from "../_shared/productKind.ts";
@@ -26,7 +26,7 @@ import {
   type UsualBuy,
   usualBuy,
 } from "./ownPurchasePrice.ts";
-import { type JudgedRow, loadRestockVerdicts } from "./restockJudge.ts";
+import { buysAgain, type JudgedRow, loadRestockVerdicts } from "./restockJudge.ts";
 import { sameStore } from "./shared.ts";
 import { dealCountry, NEARBY_POINT_MAX_AGE_DAYS } from "./tasteDeals.ts";
 import { WEB_PRICE_TTL_DAYS, webPrice } from "./webPrice.ts";
@@ -61,7 +61,7 @@ export interface PlanItem {
   /** A receipt amount for an unknown weight: never a unit price, never in a total. */
   lump?: { price: number; at: string | null } | null;
   /** What this home paid last, in the same currency. */
-  paid?: { price: number; at: string | null; stale?: boolean; shop?: string | null } | null;
+  paid?: { price: number; at: string | null; stale?: boolean; shop?: string | null; /** The receipt's own name, when it is another one. */ what?: string } | null;
   /** The cheapest price known in a shop, with what it was read from. */
   best?: PlanOffer | null;
   /** Valid priced shop candidates for 1-or-2-shop planning. */
@@ -122,6 +122,7 @@ export interface SelectedPlanEntry {
   fresh: boolean;
   essential: boolean;
   bucket: number;
+  times?: number;
 }
 
 export interface BuiltPlanSelection {
@@ -249,6 +250,7 @@ export function buildPlanItems(
   occasional: Iterable<string>,
   judge: (row: JudgedRow) => RestockVerdict,
   days = DEFAULT_DAYS,
+  opts: { asked?: readonly string[]; milkIsOne?: boolean } = {},
 ): BuiltPlanSelection {
   const horizon = normalizePlanDays(days);
   const occSet = new Set([...occasional].filter((n) => !!n?.trim()).map(normalizeItemName));
@@ -268,6 +270,8 @@ export function buildPlanItems(
     cycleDays: number | null;
     hasHistory: boolean;
     essential: boolean;
+    times: number;
+    again: boolean;
   }
 
   const groups = new Map<string, PantryGroup>();
@@ -305,6 +309,8 @@ export function buildPlanItems(
       if (v.cycleDays !== null && (prev.cycleDays === null || v.cycleDays < prev.cycleDays)) prev.cycleDays = v.cycleDays;
       prev.hasHistory = prev.hasHistory || v.daysSinceBought !== null;
       prev.essential = prev.essential || v.essential;
+      prev.times = Math.max(prev.times, v.times ?? 0);
+      prev.again = prev.again || buysAgain(row, v);
       if (!prev.category && row.category) prev.category = row.category;
     } else {
       groups.set(key, {
@@ -319,6 +325,8 @@ export function buildPlanItems(
         cycleDays: v.cycleDays,
         hasHistory: v.daysSinceBought !== null,
         essential: v.essential,
+        times: v.times ?? 0,
+        again: buysAgain(row, v),
       });
     }
   }
@@ -354,6 +362,7 @@ export function buildPlanItems(
         cycleEstimated: !g.hasHistory,
         fresh: isFreshFood(name, g.category, cycle),
         essential: g.essential,
+        times: g.times,
         bucket: itemPriorityBucket(name, g.category, cycle),
       });
     } else {
@@ -375,7 +384,7 @@ export function buildPlanItems(
   // 2) Process remaining pantry groups that are due now or within `horizon`.
   for (const g of groups.values()) {
     if (seenBuy.has(g.key) || seenWait.has(g.key)) continue;
-    if (g.allOccasional || !g.neededFromPantry) continue;
+    if (g.allOccasional || !g.neededFromPantry || !g.again) continue;
     seenBuy.add(g.key);
     const cycle = g.cycleDays ?? priorCycleDays(g.name, g.category);
     buyCandidates.push({
@@ -387,28 +396,34 @@ export function buildPlanItems(
       cycleEstimated: !g.hasHistory,
       fresh: isFreshFood(g.name, g.category, cycle),
       essential: g.essential,
+      times: g.times,
       bucket: itemPriorityBucket(g.name, g.category, cycle),
     });
   }
 
-  // أنواع العيش اللي مالهاش معدل لوحدها احتياج واحد في سطر واحد.
+  // احتياج واحد في سطر واحد: أنواع العيش اللي مالهاش معدل لوحدها، و«لبن» و«حليب» في مصر.
+  const need = (e: SelectedPlanEntry) =>
+    opts.milkIsOne && /^(?:لبن|حليب)$/.test(norm(e.name)) ? "milk"
+      : e.cycleEstimated && (identifyProduct(e.name).type === "عيش" || OTHER_BREAD.test(norm(e.name))) ? "bread" : null;
   const ordered: SelectedPlanEntry[] = [];
-  let bread: SelectedPlanEntry | null = null;
+  const heads = new Map<string, SelectedPlanEntry>();
   for (const e of orderPlanItems(buyCandidates)) {
-    if (!e.cycleEstimated || !(identifyProduct(e.name).type === "عيش" || OTHER_BREAD.test(norm(e.name)))) {
+    const k = need(e), head = k ? heads.get(k) : undefined;
+    if (!head) {
       ordered.push(e);
-    } else if (bread) {
-      (bread.alts ??= []).push(e.name);
-      if (e.state === "out") bread.state = "out";
-    } else {
-      bread = e;
-      ordered.push(e);
+      if (k) heads.set(k, e);
+      continue;
     }
+    (head.alts ??= []).push(e.name);
+    if (e.state === "out") head.state = "out";
+    head.times = Math.max(head.times ?? 0, e.times ?? 0);
   }
-  // Over the limit: what was written down or ran out first, then what is only due, non-food last.
-  const onList = new Set(listedNames.map((n) => familyKey(n.trim())));
-  const rank = (e: SelectedPlanEntry) => e.bucket >= 3 ? 2 : e.state !== "due" || onList.has(familyKey(e.name)) ? 0 : 1;
-  const chosen = new Set([...ordered].sort((a, b) => rank(a) - rank(b)).slice(0, MAX_ITEMS));
+  // Too many for a line each: first what this home keeps buying, its basics and what a person asked for. Clothes last.
+  const asked = new Set((opts.asked ?? []).map((n) => familyKey(n.trim())));
+  const weight = (e: SelectedPlanEntry) =>
+    (e.bucket >= 3 ? -100 : 0) + Math.min(e.times ?? 0, 6) * 10 + (asked.has(familyKey(e.name)) ? 25 : 0) + (isBasic(e.name) ? 30 : 0) +
+    (e.essential ? 15 : 0) + (e.state === "out" ? 8 : e.state === "listed" ? 6 : 0);
+  const chosen = new Set([...ordered].sort((a, b) => weight(b) - weight(a)).slice(0, MAX_ITEMS));
   const kept = ordered.filter((e) => chosen.has(e));
   const count = (state: ItemState) => ordered.filter((e) => e.state === state).length;
   return {
@@ -705,7 +720,7 @@ function qtyText(amount: number, unit: string | null): string {
     return amount === 1 ? `${one} ${fem ? "واحدة" : "واحد"}` : amount === 2 ? two : amount >= 3 && amount <= 10 ? `${n} ${few}` : `${n} ${one}`;
   }
   if (!unit) return amount === 1 ? "واحدة" : amount === 2 ? "اتنين" : n;
-  return `${n} ${KILO.test(unit) ? "كيلو" : unit}`;
+  return KILO.test(unit) ? (amount === 1 ? "كيلو" : `${n} كيلو`) : `${n} ${unit}`;
 }
 
 /** «العلبة بـ45»; one counted thing is just «بـ45». */
@@ -762,7 +777,7 @@ function itemLine(i: PlanItem, at: PlanOffer | null, money: (n: number) => strin
       said.push(
         i.lump
           ? `آخر مرة دفعت ${money(last.price)} من غير وزن في الفاتورة${when}`
-          : `آخر مرة اتدفع فيه ${money(last.price)}${when}${i.paid?.stale ? " (ممكن يكون اتغيّر)" : ""}`,
+          : `آخر مرة اتدفع ${i.paid?.what ? `في «${i.paid.what}»` : "فيه"} ${money(last.price)}${when}${i.paid?.stale ? " (ممكن يكون اتغيّر)" : ""}`,
       );
     }
   }
@@ -798,11 +813,13 @@ export function shopPlanText(p: ShopPlan, telegram: boolean): string {
   const count = all.length + p.more.length;
   const things = (n: number) => n === 1 ? "صنف واحد" : n === 2 ? "صنفين" : n <= 10 ? `${n} أصناف` : `${n} صنف`;
   const parts = [
-    states.out ? `${states.out === 1 ? "1 خلص" : `${states.out} خلصوا`}` : "",
-    states.due ? `${states.due === 1 ? "1 قرب يخلص" : `${states.due} قربوا يخلصوا`} على حسب معدل شراكم` : "",
-    states.listed ? `${states.listed} على القايمة` : "",
+    states.out ? `${states.out === 1 ? "واحد خلص" : `${states.out} خلصوا`}` : "",
+    states.due ? `${states.due === 1 ? "واحد قرب يخلص" : `${states.due} قربوا يخلصوا`} على حسب معدل شراكم` : "",
+    states.listed ? `${states.listed === 1 ? "واحد" : states.listed} على القايمة` : "",
   ].filter(Boolean);
-  const head = `مشتريات البيت لـ${fmtDays(p.days ?? DEFAULT_DAYS)}: ${things(count)}${parts.length ? `، ${parts.join(" و")}` : ""}.` +
+  const head = (p.more.length
+    ? `أهم ${things(all.length)} للبيت لـ${fmtDays(p.days ?? DEFAULT_DAYS)}، من ${things(count)} ناقصين أو على القايمة.`
+    : `مشتريات البيت لـ${fmtDays(p.days ?? DEFAULT_DAYS)}: ${things(count)}${parts.length ? `، ${parts.join(" و")}` : ""}.`) +
     (priced.length ? ` المعروف سعره ${priced.length}، بحوالي ${money(Math.round(total))}.` : "");
 
   const render = (shown: number, compact: boolean, maxNear: number): string => {
@@ -825,7 +842,14 @@ export function shopPlanText(p: ShopPlan, telegram: boolean): string {
     const unknown = detailed.filter((x) => !x.shop);
     if (unknown.length) out.push(["مش عارف سعرهم:", ...unknown.map((x) => itemLine(x.item, null, money, compact))].join("\n"));
     const rest = [...placed.slice(shown).map((x) => itemName(x.item)), ...p.more];
-    if (rest.length) out.push(`وكمان: ${rest.join("، ")}.`);
+    if (rest.length <= 8) {
+      if (rest.length) out.push(`وكمان: ${rest.join("، ")}.`);
+    } else {
+      const kinds = ["طازة", "بقالة وخزين", "نضافة وعناية", "حاجات تانية"].map((title, b) =>
+        [title, rest.filter((n) => itemPriorityBucket(n, null, priorCycleDays(n)) === b)] as const
+      ).filter(([, names]) => names.length);
+      out.push([`وباقي القايمة (${rest.length}):`, ...kinds.map(([title, names]) => `• ${title}: ${names.join("، ")}`)].join("\n"));
+    }
     if (p.canWait?.length) out.push(`لسه في البيت ويستنى: ${p.canWait.join("، ")}.`);
     if (all.length) out.push("توفر الأصناف في المحلات النهارده مش معروف عندي.");
 
@@ -946,7 +970,7 @@ export async function loadShopPlan(
   const familyId = await householdFamilyId(sb, userId), mine = householdFilter(userId, familyId);
   const [user, list, pantry, meds, occasional, verdictFn, paid] = await Promise.all([
     sb.from("zad_users").select("country,currency,travel_country,travel_since,last_lat,last_lon,last_location_at").eq("id", userId).maybeSingle(),
-    sb.from("zad_shopping_list").select("item_name").or(mine).eq("is_purchased", false).limit(100),
+    sb.from("zad_shopping_list").select("item_name,priority").or(mine).eq("is_purchased", false).order("created_at", { ascending: false }).limit(300),
     sb.from("zad_inventory").select("item_name,quantity,low_stock_threshold,category,restock_mode,restock_cycle_days,created_at").or(mine).limit(500),
     sb.from("zad_pharmacy_items").select("name,remaining_quantity,daily_dose_count,units_per_dose").eq("user_id", userId).limit(100),
     sb.rpc("zad_occasional_items", { p_user: userId }),
@@ -961,13 +985,17 @@ export async function loadShopPlan(
     last_lat?: number | null; last_lon?: number | null; last_location_at?: string | null;
   };
   const currency = me.currency ?? "", country = dealCountry(me, now);
-  const listedNames = ((list.data ?? []) as Array<{ item_name: string | null }>).map((r) => r.item_name?.trim() ?? "").filter(Boolean);
+  const lines = (list.data ?? []) as Array<{ item_name: string | null; priority?: string | null }>;
+  const listedNames = lines.map((r) => r.item_name?.trim() ?? "").filter(Boolean);
+  // The nightly run writes its own lines as medium.
+  const asked = lines.filter((r) => r.priority === "high").map((r) => r.item_name ?? "");
   const selected = buildPlanItems(
     (pantry.data ?? []) as JudgedRow[],
     listedNames,
     Array.isArray(occasional.data) ? occasional.data as string[] : [],
     verdictFn,
     days,
+    { asked, milkIsOne: country === "EG" },
   );
   const entries = [...selected.low, ...selected.listed];
   const names = entries.map((e) => e.name);
@@ -996,7 +1024,7 @@ export async function loadShopPlan(
       lump: ownShops.length || before ? null : unweighedPaid(paid, entry.name, currency),
       best: priced.best,
       offers: priced.offers,
-      paid: priced.paid,
+      paid: priced.paid && before && normalizeItemName(before.name) !== normalizeItemName(entry.name) ? { ...priced.paid, what: before.name } : priced.paid,
       cycleDays: entry.cycleDays,
       cycleEstimated: entry.cycleEstimated,
       fresh: entry.fresh,
@@ -1053,4 +1081,14 @@ export async function shopReport(
     ...[...shop.low, ...shop.listed].flatMap((i) => [i.name, i.best?.shop ?? "", i.paid?.shop ?? "", ...(i.offers ?? []).map((o) => o.shop)]),
   ].filter(Boolean);
   return { text: shopPlanText(shop, telegram), names };
+}
+
+/** Goes to the model with the report. */
+export const SHOP_REPORT_NOTE =
+  "لو العميل بيكتب عربي، التقرير ده بيوصله كامل بعد ردك: ماتعيدش منه حاجة، ورد على باقي كلامه بس. لو بيكتب إنجليزي أو تركي احكيه بلغته.";
+
+/** The report under the model's reply. A reply that retells the list (two names or more) gives way to [done], what was saved this turn. */
+export function withShopReport(reply: string, report: string, names: readonly string[], done: string): string {
+  const retold = new Set(names.filter((n) => n.trim().length > 2 && reply.includes(n.trim()))).size > 1;
+  return [retold ? done : reply.trim(), report].filter(Boolean).join("\n\n");
 }

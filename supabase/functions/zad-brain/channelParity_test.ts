@@ -5,6 +5,7 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 
 const ALLOWED: Record<string, { count: number; why: string }> = {
   "execCalendarGoals.ts": { count: 5, why: "labels the row's source (telegram/voice/chat); same write, same rules" },
+  "execHouseholdLookups.ts": { count: 1, why: "the shopping report says how to share a location on this channel" },
   "execStoresPlans.ts": { count: 1, why: "names the channel in the admin message" },
   "index.ts": {
     count: 8,

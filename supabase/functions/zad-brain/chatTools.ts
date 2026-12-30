@@ -1870,7 +1870,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       "ومعرّفاتها)، stock (صفوف المخزون كلها)، stock_unknown، notifications_sent (التنبيهات اللي اتبعتت)، " +
       "observations، lifestyle، behavior_profile (سلوك الصرف)، obligation_rows، obligation_detection، " +
       "cash_reconciliation، cycle_detection، self_review، debts، maintenance_due، dose_adherence، recent_outings، " +
-      "upcoming، anomalies، distinct_categories، dismissal_reasons، documents (الجواز والبطاقة والرخص وانتهاؤها). " +
+      "upcoming، anomalies، distinct_categories، dismissal_reasons، documents (الجواز والبطاقة والرخص وانتهاؤها)، shopping_report (كل اللي البيت محتاج يشتريه وكمياته ومنين وبكام). " +
       "نادِها قبل أي إجابة أو تعديل محتاج الجزء ده.",
     input_schema: {
       type: "object",

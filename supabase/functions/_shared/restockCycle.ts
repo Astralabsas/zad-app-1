@@ -69,6 +69,12 @@ const PRIORS: ReadonlyArray<[RegExp, number | null]> = [
   [words("مزيل|رول اون|شامبو|معجون|فرشه|كريم|لوشن|عطر|كولونيا|بلسم|deodorant|shampoo|lotion"), 60],
 ];
 
+/** Everyday food and supplies by a plain name («لبن», «زيت ذرة»), not one branded pack («جبنة مسدام … 250 جرام»). */
+export function isBasic(name: string): boolean {
+  const n = norm(name);
+  return !/\d/.test(n) && n.split(" ").length <= 3 && PRIORS.some(([re, days]) => days !== null && re.test(n));
+}
+
 const CATEGORY_PRIORS: ReadonlyArray<[RegExp, number]> = [
   [/الالبان|البان/, 5],
   [/الخضار|خضار|الفواكه|فواكه/, 5],
@@ -138,6 +144,8 @@ export interface RestockVerdict {
   daysSinceBought: number | null;
   /** أساسي في البيت (isEssential): بيتجاب بدري. */
   essential: boolean;
+  /** Different days this home bought it on. */
+  times?: number;
   reason: "empty" | "cycle" | "used_up" | "threshold" | "fresh" | "occasional" | "not_restocked" | "stocked";
 }
 
