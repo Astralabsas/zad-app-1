@@ -1,10 +1,11 @@
 import { assert, assertEquals, assertFalse, assertLess, assertStringIncludes } from "jsr:@std/assert@1";
-import { restockVerdict } from "../_shared/restockCycle.ts";
-import type { OwnShopPrice, UsualBuy } from "./ownPurchasePrice.ts";
+import { priorCycleDays, restockVerdict } from "../_shared/restockCycle.ts";
+import { type OwnShopPrice, ownShopPrices, unweighedPaid, type UsualBuy, usualBuy } from "./ownPurchasePrice.ts";
 import type { JudgedRow } from "./restockJudge.ts";
 import {
   buildPlanItems,
   computeItemQty,
+  isFreshFood,
   normalizePlanDays,
   orderPlanItems,
   pickBestPrice,
@@ -12,6 +13,7 @@ import {
   planSuggestion,
   type ShopPlan,
   shopPlanText,
+  shownMedicine,
   validWebPrice,
 } from "./shopPlan.ts";
 import type { WhereToBuy } from "./whereToBuy.ts";
@@ -32,6 +34,8 @@ const judgeWith = (history: Record<string, string[]> = {}) => (row: JudgedRow) =
     cycleOverride: row.restock_cycle_days,
   }, NOW);
 };
+
+const row = (item_name: string, quantity: number): JudgedRow => ({ item_name, quantity });
 
 const emptyWhere = (item: string): WhereToBuy => ({ item, typical: null, stores: [], deals: [] });
 
@@ -97,13 +101,14 @@ Deno.test("ordering puts medicines first (uncapped), shortest-cycle fresh food n
     "شنطة ظهر",
   ]);
 
-  // 12 items -> top 10 detailed, 2 overflow to `more` (non-food pushed to overflow)
+  // 22 items -> 20 detailed, 2 overflow to `more` (non-food pushed to overflow)
   const listed = [
     "موبايل شاحن", "تيشيرت", "مسحوق غسيل", "سكر", "شاي", "زيت ذرة", "مكرونة قلم",
     "رز مصري", "جبنة رومي", "فراخ", "طماطم", "عيش بلدي",
+    "ملح", "دقيق", "عدس", "فول", "خيار", "بصل", "جزر", "موز", "بيض", "زبادي",
   ];
   const sel = buildPlanItems([], listed, [], judgeWith(), 7);
-  assertEquals(sel.low.length + sel.listed.length, 10);
+  assertEquals(sel.low.length + sel.listed.length, 20);
   assertEquals(sel.more, ["موبايل شاحن", "تيشيرت"]);
 });
 
@@ -148,12 +153,12 @@ Deno.test("days normalization, receipt-based quantity, fresh cadence (no bulk), 
     pointHours: 1,
     days: 7,
   }, true);
-  assertStringIncludes(text, "خطة مشتريات لـ7 أيام:");
-  assertStringIncludes(text, "1 كيس كل يومين (4 مرات في 7 أيام عشان يفضل طازة)");
-  assertStringIncludes(text, "الكمية مش معروفة من فواتيرك (تقدير: بيتجاب عادة كل 21 يوم)");
-  assertStringIncludes(text, "الكمية 4 كيلو (يكفي حوالي 14 يوم، والمرة الجاية بعد 14 يوم)");
+  assertStringIncludes(text, "مشتريات البيت لـ7 أيام:");
+  assertStringIncludes(text, "عيش بلدي: كيس واحد كل يومين");
+  assertStringIncludes(text, "• عدس أصفر: الكمية مش معروفة من فواتيرك");
+  assertStringIncludes(text, "• رز مصري: 4 كيلو");
 
-  // Singular / dual Arabic formatting for fresh cadence (`مرة` / `مرتين`)
+  // The cadence of fresh food stays on its line
   const cadenceText = shopPlanText({
     medicines: [],
     low: [
@@ -167,8 +172,8 @@ Deno.test("days normalization, receipt-based quantity, fresh cadence (no bulk), 
     pointHours: 1,
     days: 7,
   }, true);
-  assertStringIncludes(cadenceText, "1 لتر كل 4 أيام (مرتين في 7 أيام عشان يفضل طازة)");
-  assertStringIncludes(cadenceText, "1 كيلو كل 5 أيام (مرة في 7 أيام عشان يفضل طازة)");
+  assertStringIncludes(cadenceText, "1 لتر كل 4 أيام");
+  assertStringIncludes(cadenceText, "1 كيلو كل 5 أيام");
 });
 
 Deno.test("web price sanity checks reject wide ranges (>3x) and prices >3x or <1/3 of own price", () => {
@@ -296,11 +301,12 @@ Deno.test("closing 1-or-2-shop suggestion covers most items, totals known prices
     days: 7,
     bare: true,
   }, true);
-  assertStringIncludes(text, "لو مشوار واحد: ماركت الواحة، فيه 2 من 5");
-  assertStringIncludes(text, "ولو مشوار تاني: سوق الربيع (جبنة)");
-  assertStringIncludes(text, "إجمالي الأسعار المعروفة حوالي 200 جنيه (وصنفين من غير سعر)");
-  assertStringIncludes(text, "ملحوظة: توفر الأصناف في المحلات النهارده مش معروف عندي.");
-  assertStringIncludes(text, "على القايمة بس لسه في البيت ويستنى: شاي أحمر.");
+  assertStringIncludes(text, "المعروف سعره 3، بحوالي 200 جنيه.");
+  assertStringIncludes(text, "من ماركت الواحة، حوالي 150 جنيه:\n• رز: بـ35 (عرض)\n• زيت: بـ80 (عرض)");
+  assertStringIncludes(text, "من سوق الربيع، حوالي 50 جنيه:\n• جبنة: بـ50 (فاتورتك 20/12)");
+  assertStringIncludes(text, "مش عارف سعرهم:\n• ملح\n• كمون");
+  assertStringIncludes(text, "توفر الأصناف في المحلات النهارده مش معروف عندي.");
+  assertStringIncludes(text, "لسه في البيت ويستنى: شاي أحمر.");
   assertStringIncludes(text, "ولو قصدك خطة تانية، تقدر تسألني عن خطة اليوم أو بكرة أو خطة الميزانية.");
 });
 
@@ -336,7 +342,8 @@ Deno.test("telegram output stays strictly under 3000 characters even with 25+ it
 
   const text = shopPlanText(p, true);
   assertLess(text.length, 3000);
-  assert(text.startsWith("الأول الدوا، قرب يخلص أو خلص: دواء الضغط أ، دواء السكر ب، دواء القلب ج."));
+  assertStringIncludes(text, "الأول الدوا، قرب يخلص أو خلص: دواء الضغط أ، دواء السكر ب، دواء القلب ج.");
+  for (const name of [...p.low, ...p.listed].map((i) => i.name).concat(p.more)) assertStringIncludes(text, name);
 });
 
 Deno.test("the total counts the quantity: two bags at 10 for three trips is 60, and 500 g of an offer is one pack", () => {
@@ -344,4 +351,142 @@ Deno.test("the total counts the quantity: two bags at 10 for three trips is 60, 
   assertEquals(planSuggestion([{ name: "عيش", best: own, offers: [own], qty: { amount: 2, unit: "كيس", everyDays: 2, times: 3 }, priceMultiplier: 3 }]).knownTotal, 60);
   const offer = { shop: "محل الورد", price: 90, from: "عرض" };
   assertEquals(planSuggestion([{ name: "جبنة", best: offer, offers: [offer], qty: { amount: 500, unit: "جم" }, priceMultiplier: 1 }]).knownTotal, 90);
+});
+
+Deno.test("a word inside another word is not that item", () => {
+  for (const name of ["كمون بلدي", "بنطلون جينز", "كرز", "زيتون"]) assertEquals(priorCycleDays(name), 21, name);
+  assertEquals(priorCycleDays("موز بلدي"), 5);
+  assertEquals(priorCycleDays("سمن بلدي"), 30);
+  assertEquals(priorCycleDays("بلدي"), 2);
+  assertEquals(priorCycleDays("العيش"), 2);
+  assertEquals(priorCycleDays("بيضة"), 7);
+  assertFalse(isFreshFood("كمون بلدي"));
+  assertFalse(isFreshFood("بنطلون"));
+  assert(isFreshFood("موز بلدي"));
+});
+
+Deno.test("counted things are bought whole, weights keep quarters", () => {
+  const amount = (quantity: number, unit: string | null) => computeItemQty({ quantity, unit, samples: 2 }, 7, 7, false).qty?.amount;
+  assertEquals(amount(1.5, null), 2);
+  assertEquals(amount(2.2, "علبة"), 3);
+  assertEquals(amount(1.6, "كيلو"), 1.5);
+  assertEquals(amount(0.8, "لتر"), 0.75);
+});
+
+Deno.test("bread kinds with no rhythm of their own are one line, a kind the house buys keeps its own", () => {
+  const names = (sel: ReturnType<typeof buildPlanItems>) => [...sel.low, ...sel.listed].map((e) => [e.name, e.alts ?? []]);
+  assertEquals(names(buildPlanItems([], ["عيش بلدي", "فينو", "توست"], [], judgeWith(), 7)), [["عيش بلدي", ["فينو", "توست"]]]);
+  const own = buildPlanItems([row("توست", 0)], ["عيش بلدي", "فينو"], [], judgeWith({ "توست": [daysAgo(9)] }), 7);
+  assertEquals(names(own).map((x) => x[0]).sort(), ["توست", "عيش بلدي"]);
+});
+
+Deno.test("over twenty, what is on the list or ran out goes first and the rest are all named", () => {
+  const items = ["ملح", "دقيق", "عدس", "فول", "خيار", "بصل", "جزر", "موز", "بيض", "زبادي", "رز", "سكر", "شاي", "زيت", "فراخ", "طماطم",
+    "جبنة", "مكرونة", "عسل", "تفاح", "مسحوق غسيل", "صابون"];
+  const sel = buildPlanItems([], items, [], judgeWith(), 7);
+  assertEquals(sel.more, ["مسحوق غسيل", "صابون"]);
+  assertEquals(sel.counts, { out: 0, due: 0, listed: 22 });
+});
+
+Deno.test("stock that is only due by its cycle is not counted as run out", () => {
+  const sel = buildPlanItems([row("سكر", 1), row("ملح", 0)], [], [], judgeWith({ "سكر": [daysAgo(28)] }), 7);
+  assertEquals(sel.counts, { out: 1, due: 1, listed: 0 });
+});
+
+Deno.test("a weighed receipt beats a piece one, and a lump with no weight is never a unit price", () => {
+  const paid = (lines: unknown[]) => [{ lines, created_at: daysAgo(3), currency: "EGP", shop: "خضار البركة" }];
+  const mixed = paid([{ name: "جبنة", quantity: 500, unit: "جم", price: 90 }, { name: "جبنة", price: 15 }]);
+  assertEquals(ownShopPrices(mixed, "جبنة", "EGP").map((o) => [o.unitPrice, o.unit]), [[180, "كيلو"]]);
+  assertEquals(usualBuy(mixed, "جبنة"), { quantity: 0.5, unit: "كيلو", samples: 1 });
+  const lump = paid([{ name: "طماطم", quantity: 1, price: 37 }]);
+  assertEquals(ownShopPrices(lump, "طماطم", "EGP"), []);
+  assertEquals(usualBuy(lump, "طماطم"), null);
+  assertEquals(unweighedPaid(lump, "طماطم", "EGP")?.price, 37);
+  const text = shopPlanText(house([{ name: "طماطم", qtyUnknown: true, lump: { price: 37, at: "2026-12-20T10:00:00Z" } }]), true);
+  assertStringIncludes(text, "آخر مرة دفعت 37 جنيه من غير وزن في الفاتورة يوم 20/12");
+  assertFalse(text.includes("المعروف سعره"));
+});
+
+Deno.test("a medicine name is shown without the price tag words", () => {
+  assertEquals(shownMedicine("كونكور 5 سعر جديد"), "كونكور 5");
+  assertEquals(shownMedicine("أوجمنتين (سعر قديم)"), "أوجمنتين");
+});
+
+function house(low: PlanItem[], extra: Partial<ShopPlan> = {}): ShopPlan {
+  return { medicines: [], low, listed: [], more: [], currency: "EGP", near: [], pointHours: 2, days: 7, ...extra };
+}
+
+const item = (
+  name: string, state: "out" | "due" | "listed", amount: number | null, unit: string | null,
+  offers: Array<[string, number, string]> = [], everyDays?: number,
+): PlanItem => {
+  const all = offers.map(([shop, price, from]) => ({ shop, price, from, unit: from.startsWith("من فاتورتك") ? unit : null }));
+  return {
+    name, state, offers: all, best: all[0] ?? null,
+    qty: amount === null ? null : { amount, unit, ...(everyDays ? { everyDays, times: 1 } : {}) }, qtyUnknown: amount === null,
+  };
+};
+
+Deno.test("golden: a house of twelve things reads as a list grouped by shop", () => {
+  const own = "من فاتورتك يوم 2026-12-12";
+  const nada = "سوق الندى", baraka = "خضار البركة";
+  const low = [
+    item("لبن", "out", 4, "علبة", [[nada, 45, own]]),
+    { ...item("عيش بلدي", "out", 10, "رغيف", [[nada, 2, own]]), alts: ["فينو"] },
+    item("زيت", "due", 1, "زجاجة", [[nada, 110, "عرض لحد 2027-01-02"], ["محل الربيع", 95, "من فواتير عملاء زاد امبارح"]]),
+    item("طماطم", "out", 2, "كيلو", [[baraka, 20, "من فاتورتك يوم 2026-12-20"]], 5),
+    item("خيار", "due", 1, "كيلو", [[baraka, 22, "من فاتورتك يوم 2026-10-02 (ممكن يكون اتغيّر)"]]),
+    item("بطاطس", "due", 3, "كيلو", [[baraka, 20, own]]),
+    item("سكر", "due", 2, "كيس", [[nada, 34, own]]),
+    item("شاي", "due", 12, "علبة", [[nada, 5, own]]),
+    item("ملح", "listed", 2, "كيس"),
+    item("سمنة", "listed", null, null),
+    { ...item("جزر", "listed", null, null), lump: { price: 18, at: "2026-12-05T10:00:00Z" } },
+    item("صابون", "listed", 3, null),
+  ];
+  const text = shopPlanText(
+    house(low, { medicines: ["دوا تجريبي"], canWait: ["أرز"], near: [{ name: "سوق الندى", distance_meters: 320 }] }),
+    false,
+  );
+  assertEquals(
+    text,
+    `مشتريات البيت لـ7 أيام: 12 صنف، 3 خلصوا و5 قربوا يخلصوا على حسب معدل شراكم و4 على القايمة. المعروف سعره 8، بحوالي 560 جنيه.
+
+الأول الدوا، قرب يخلص أو خلص: دوا تجريبي. ده من الصيدلية ومايتأجلش.
+
+من سوق الندى (فيه فرع قريب منك)، حوالي 438 جنيه:
+• لبن: 4 علب، العلبة بـ45 (فاتورتك 12/12)
+• عيش بلدي (أو فينو): 10 أرغفة، الرغيف بـ2 (فاتورتك 12/12)
+• زيت: زجاجة واحدة، بـ110 (عرض لحد 2/1)، وأرخص في محل الربيع بـ95 (من فواتير عملاء زاد امبارح)
+• سكر: كيسين، الكيس بـ34 (فاتورتك 12/12)
+• شاي: 12 علبة، العلبة بـ5 (فاتورتك 12/12)
+
+من خضار البركة، حوالي 122 جنيه:
+• طماطم: 2 كيلو كل 5 أيام، الكيلو بـ20 (فاتورتك 20/12)
+• خيار: 1 كيلو، الكيلو بـ22 (فاتورتك 2/10، ممكن يكون اتغيّر)
+• بطاطس: 3 كيلو، الكيلو بـ20 (فاتورتك 12/12)
+
+مش عارف سعرهم:
+• ملح: كيسين
+• سمنة: الكمية مش معروفة من فواتيرك
+• جزر: الكمية مش معروفة من فواتيرك، آخر مرة دفعت 18 جنيه من غير وزن في الفاتورة يوم 5/12
+• صابون: 3
+
+لسه في البيت ويستنى: أرز.
+
+توفر الأصناف في المحلات النهارده مش معروف عندي.
+
+أقرب محلات ليك:
+• سوق الندى، حوالي 300 متر`,
+  );
+});
+
+Deno.test("twenty-four things stay under the limit and every one is named", () => {
+  const low = Array.from({ length: 20 }, (_, i) =>
+    item(`صنف تجريبي طويل رقم ${i + 1} عبوة عائلية فاخرة جدا`, "out", 2, "علبة", [[`سوبر ماركت الفجر الكبير فرع ${i % 3 + 1}`, 45 + i, "من فاتورتك يوم 2026-12-12"]]));
+  const more = Array.from({ length: 4 }, (_, i) => `صنف زيادة رقم ${i + 1}`);
+  const text = shopPlanText(house(low, { more, medicines: ["دوا تجريبي"] }), true);
+  assertLess(text.length, 2951);
+  assertStringIncludes(text, "دوا تجريبي");
+  for (const name of [...low.map((i) => i.name), ...more]) assertStringIncludes(text, name);
 });

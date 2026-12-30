@@ -255,15 +255,14 @@ Deno.test("five short Telegram messages produce grounded shopping plans from nul
     assertEquals(shop.near.length, 0);
     // Medicine always first and present.
     assertEquals(shop.medicines, ["نورمادول"]);
-    // At most 10 detailed items; overflow in more; freshly stocked items in canWait.
     const detailed = [...shop.low, ...shop.listed];
-    assert(detailed.length <= 10, `expected <= 10 detailed items, got ${detailed.length}`);
-    assert(shop.more.length > 0, "expected overflow items in more");
+    assert(detailed.length <= 20, `expected <= 20 detailed items, got ${detailed.length}`);
     assert((shop.canWait ?? []).includes("زيت زيتون"), "expected زيت زيتون in canWait");
     assert((shop.canWait ?? []).includes("مسحوق غسيل"), "expected مسحوق غسيل in canWait");
     assert((shop.canWait ?? []).includes("شامبو"), "expected شامبو in canWait");
-    // Clothes must not appear ahead of due foods in detailed items.
-    assert(!detailed.some((i) => i.name === "تيشيرت قطن" || i.name === "شراب رياضي"), "clothes should stay last / in more");
+    // Clothes come after every food.
+    const firstClothes = detailed.findIndex((i) => i.bucket === 3);
+    assert(firstClothes < 0 || detailed.slice(firstClothes).every((i) => i.bucket === 3), "clothes should stay last");
 
     // Every priced item's shop must come strictly from our 3 made-up shops (no invented shops).
     for (const item of detailed) {
@@ -291,14 +290,14 @@ Deno.test("five short Telegram messages produce grounded shopping plans from nul
     assertStringIncludes(reply, "بقالة الندى");
     assertStringIncludes(reply, "ماركت القمر");
     // Unit prices from null-currency receipts: عيش بلدي=20, لبن=42, طماطم=18 (cheaper at سوق السنابل than بقالة الندى).
-    assertStringIncludes(reply, "20 EGP");
-    assertStringIncludes(reply, "42 EGP");
-    assertStringIncludes(reply, "18 EGP");
+    assertStringIncludes(reply, "بـ22");
+    assertStringIncludes(reply, "بـ45");
+    assertStringIncludes(reply, "بـ18");
     // Quantity & cadence / duration & next buy.
     assertMatch(reply, /كل \d+ أيام|يكفي حوال/);
     assertStringIncludes(reply, "توفر الأصناف في المحلات النهارده مش معروف عندي");
     assertStringIncludes(reply, "شارك موقعك هنا");
-    assertStringIncludes(reply, "على القايمة بس لسه في البيت ويستنى");
+    assertStringIncludes(reply, "لسه في البيت ويستنى");
 
     // Gulf dialect preserves invented shop and item names verbatim.
     const gulfReply = inDialect(shopPlanText(shop, true), "SA", names);

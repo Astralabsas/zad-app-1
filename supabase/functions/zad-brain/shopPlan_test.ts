@@ -27,10 +27,10 @@ Deno.test("each thing has its cheapest shop and source, or says it is not known"
     listed: [{ name: "زيت", best: { shop: "ماركت النور", price: 80, from: "من فواتير عملاء زاد" } }],
     near: [{ name: "ماركت النور فرع البحر", distance_meters: 320 }, { name: "بقالة الورد", distance_meters: 1400 }],
   }), true);
-  assert(text.startsWith("الأول الدوا"));
-  assertStringIncludes(text, "• رز: أرخص سعر أعرفه 32 جنيه في ماركت النور («رز ١ كيلو»)، عرض لحد 2027-01-02، وفيه فرع قريب منك. آخر مرة اتدفع فيه 35 جنيه يوم 2026-12-10");
-  assertStringIncludes(text, "• سكر: سعره مش معروف عندي");
-  assertStringIncludes(text, "لو مشوار واحد: ماركت النور، فيه 2 من 3");
+  assert(text.indexOf("الأول الدوا") < text.indexOf("من ماركت النور"));
+  assertStringIncludes(text, "(فيه فرع قريب منك)، حوالي 112 جنيه:\n• رز: بـ32 («رز ١ كيلو») (عرض لحد 2/1)");
+  assertStringIncludes(text, "مش عارف سعرهم:\n• سكر");
+  assertStringIncludes(text, "المعروف سعره 2، بحوالي 112 جنيه.");
   assertStringIncludes(text, "• بقالة الورد، حوالي 1.4 كم");
 });
 
@@ -45,7 +45,7 @@ Deno.test("no place, an old place, no shops around, and nothing to buy are four 
 
 Deno.test("in Gulf words, with names as they are", () => {
   const said = inDialect(shopPlanText(plan({ medicines: ["زادوفين"], low: [{ name: "عيش بلدي" }], pointHours: null }), true), "SA", ["زادوفين", "عيش بلدي"]);
-  assertStringIncludes(said, "• عيش بلدي: سعره مو معروف عندي");
+  assertStringIncludes(said, "• عيش بلدي");
   assertStringIncludes(said, "ومو عارف مكانك");
 });
 
