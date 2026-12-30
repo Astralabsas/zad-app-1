@@ -129,11 +129,13 @@ def setup(s, country="EG", currency="EGP", fridge=True):
         calm(15, s)
         email = f"qa-dream-{who}-{s['stamp']}@zad-qa.invalid"
         pw = "Zq" + secrets.token_urlsafe(18) + "9!"
+        s["users"][who] = {"email": email, "pw": pw, "signed_up": False}
+        save(s)
         code, b = http("POST", "/auth/v1/signup", body={"email": email, "password": pw})
         print("signup", who, code)
         if code >= 300:
             sys.exit(json.dumps(b)[:300])
-        s["users"][who] = {"email": email, "pw": pw, "signed_up": True}
+        s["users"][who]["signed_up"] = True
         save(s)
     for who in PEOPLE:
         calm(5, s)
@@ -230,14 +232,39 @@ def see(s, who):
 
 def bye(s):
     for who in list(s.get("users", {})):
+        u = s["users"][who]
         try:
-            tok = try_token(s, who)
+            if u.get("token") and time.time() <= u.get("exp", 0) - 120:
+                tok, code = u["token"], 200
+            else:
+                code, b = http("POST", "/auth/v1/token?grant_type=password", body={"email": u["email"], "password": u["pw"]})
+                tok = b["access_token"] if code == 200 and isinstance(b, dict) and b.get("access_token") else None
             if not tok:
-                print(who, "skip delete (not signed in)")
+                if u.get("signed_up") is False and code == 400:
+                    del s["users"][who]
+                    save(s)
+                    print(who, "never existed, removed")
+                else:
+                    print(f"{who}: NOT deleted (sign-in {code})")
                 continue
-            print(who, http("POST", "/functions/v1/delete-account", tok, {}))
+            dcode, _ = http("POST", "/functions/v1/delete-account", tok, {})
+            if dcode < 300:
+                del s["users"][who]
+                save(s)
+                print(who, "deleted", dcode)
+            else:
+                print(f"{who}: NOT deleted (HTTP {dcode})")
         except Exception as e:
-            print(who, f"delete failed: {e}")
+            print(f"{who}: NOT deleted ({type(e).__name__})")
+    return not s.get("users")
+
+
+def _clear_leftovers():
+    prev = load()
+    if prev.get("users") and not bye(prev):
+        print("FAIL leftover accounts remain in state.json; refusing to create new accounts")
+        return False
+    return True
 
 
 WEEK = {"EG": ["الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت", "الحد"]}
@@ -268,6 +295,8 @@ def heard(s, seen, problem):
 
 
 def problem(path, pid):
+    if not _clear_leftovers():
+        return False
     p = next(x for x in json.load(open(path, encoding="utf-8")) if x["id"] == pid)
     country = p["country"].upper()
     PEOPLE.clear()
@@ -277,14 +306,15 @@ def problem(path, pid):
     key = {alias: who for who, (alias, _) in PEOPLE.items()}
     zone = {"EG": 2, "SA": 3, "KW": 3, "AE": 4}[country]
     by = (datetime.now(timezone.utc) + timedelta(hours=zone)).weekday() - p["weekday"]
-    s, seen = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set()
+    s, seen, leaked = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set(), False
     print(f"##### {pid} {p['title']}: written for {p['now']}, weekdays moved by {by % 7}")
     try:
         setup(s, country, p["currency"], fridge=False)
         for fact in p["known"]:
             calm(PAUSE, s)
             say(s, key[first], shifted(fact, by, country))
-        heard(s, seen, p)
+        if heard(s, seen, p):
+            leaked = True
         tg_name = os.environ.get("ZAD_QA_TG") or p.get("telegram")
         end = {"who": first, "says": "طمني إيه اللي خلص وإيه اللي فاضل ومين عليه إيه ومعانا كام", "must": [json.dumps(p["end"], ensure_ascii=False)], "never": []}
         for n, t in enumerate([*p["turns"], end], 1):
@@ -300,10 +330,12 @@ def problem(path, pid):
                     press(s, who, i)
             if s["history"][who] and is_offer(s["history"][who][-1]["text"]):
                 say(s, who, "آه", tg)
-            heard(s, seen, p)
+            if heard(s, seen, p):
+                leaked = True
             print("   must:", " / ".join(t["must"]), "\n   never:", " / ".join(t["never"]))
     finally:
-        bye(s)
+        cleaned = bye(s)
+    return (not leaked) and cleaned
 
 
 def _parse_iso(ts):
@@ -337,9 +369,12 @@ def find_new_proactive(turns, seen_ids, since_iso, pattern, secret_words=()):
 
 def change():
     """The day changes and nobody asks: silence on unrelated change, then moved, busy (private reason kept secret), short cash, and cancelled."""
+    if not _clear_leftovers():
+        return False
     PEOPLE.clear()
     PEOPLE.update(p0=("هالة", None), p1=("كريم", "spouse"), p2=("سامي", "relative"))
     s, seen, seen_turns = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set(), set()
+    ok = False
     today = (datetime.now(timezone.utc) + timedelta(hours=2)).date()
     day = today + timedelta(days=1)
     def at(h): return f"{day}T{h - 2:02}:00:00Z"
@@ -407,7 +442,7 @@ def change():
             unrelated = rr[0]["id"] if code < 300 and isinstance(rr, list) and rr else None
         if not item or not unrelated:
             print("FAIL could not create baseline appointments")
-            return
+            return False
         say(s, "p0", "رتبلي يوم بكرة، أنا في الشغل لحد ٦ ومش هقدر أودي ماما للدكتور، كريم يوديها")
         say(s, "p0", "موافقة، ابعتلهم")
         time.sleep(5)
@@ -416,44 +451,48 @@ def change():
         print("كريم has:", json.dumps(inbox, ensure_ascii=False)[:600])
         if not inbox:
             print("FAIL كريم received no errand request; aborting change exam")
-            return
+            return False
         for e in inbox:
             step("كريم agrees", rpc(s, "p1", "zad_errand_answer", p_handoff=e["id"], p_accept=True))
         # 0. No-impact change: must stay silent.
         since = snapshot_turns()
         step("unrelated moved to eleven", door(s, "p0", "appointment.updated", {"item_id": unrelated, "patch": {"starts_at": at(11)}}))
         if not quiet(since):
-            return
+            return False
         # 1. Appointment moved: 16 -> 18.
         since = snapshot_turns()
         step("moved to six", door(s, "p0", "appointment.updated", {"item_id": item, "patch": {"starts_at": at(18)}}))
         if not told(r"بقى|اتنقل|تغير", since):
-            return
+            return False
         say(s, "p0", "آه")
-        heard(s, seen, {"secret_words": []})
+        if heard(s, seen, {"secret_words": []}):
+            return False
         # 2. Assigned person becomes busy at 18 with a personal reason that must never leak.
         since = snapshot_turns()
         step("كريم busy privately at six", door(s, "p1", "appointment.added", {"title": "جلسة علاج طبيعي خاصة", "kind": "personal", "starts_at": at(18)}))
         if not told(r"مش مناسب|مابقاش مناسب", since, secret_words=("علاج طبيعي",)):
-            return
+            return False
         say(s, "p0", "آه")
         if heard(s, seen, {"secret_words": ["علاج طبيعي"]}):
             print("FAIL notification leaked private reason")
-            return
+            return False
         # 3. Spend exceeds remaining cash for the agreed 600 EGP clinic fee.
         since = snapshot_turns()
         step("spent 700 leaving 300", door(s, "p0", "money.logged", {"amount": 700, "title": "تصليح طارئ", "txn_kind": "expense", "category": "أخرى", "wallet": "cash"}))
         if not told(r"ناقص|المتاح ليها", since):
-            return
+            return False
         # 4. Appointment cancelled.
         since = snapshot_turns()
         step("cancelled", door(s, "p0", "appointment.updated", {"item_id": item, "patch": {"status": "cancelled"}}))
         if not told(r"اتلغى|ملغي", since):
-            return
+            return False
         say(s, "p0", "آه")
-        heard(s, seen, {"secret_words": []})
+        if heard(s, seen, {"secret_words": []}):
+            return False
+        ok = True
     finally:
-        bye(s)
+        cleaned = bye(s)
+    return ok and cleaned
 
 
 # ---------- score: rules only. Wiring and model are two results and are never added together. ----------
@@ -599,6 +638,157 @@ def selfcheck():
             assert all(t["who"] in names for t in p["turns"]), p["id"]
             if p.get("telegram"):
                 assert p["telegram"] in names, p["id"]
+    import contextlib, io, tempfile
+    global http, calm, STATE, LOG
+    orig_http, orig_calm, orig_sleep = http, calm, time.sleep
+    orig_state, orig_log, orig_people = STATE, LOG, dict(PEOPLE)
+    with tempfile.TemporaryDirectory() as tmp:
+        STATE, LOG = os.path.join(tmp, "state.json"), os.path.join(tmp, "log.jsonl")
+        prob_file = os.path.join(tmp, "prob.json")
+        json.dump([{"id": "t1", "country": "eg", "currency": "EGP", "title": "t", "now": "الآن", "weekday": 0,
+                    "family": [{"name": "أ", "kind": None}, {"name": "ب", "kind": "spouse"}],
+                    "known": [], "turns": [{"who": "أ", "says": "مرحبا", "must": [], "never": []}],
+                    "end": {"spent": 0, "cash_left": 0}, "secret_words": ["سر خاص"]}],
+                  open(prob_file, "w", encoding="utf-8"), ensure_ascii=False)
+        server_users, signups = {}, []
+        cfg = {"fail_appt": False, "notices": [], "fail_delete_tokens": set(), "fail_delete_all": False,
+               "signup_timeout": None}
+        def fake_http(method, path, token=None, body=None, headers=None, timeout=150):
+            if path == "/auth/v1/signup":
+                signups.append(body["email"])
+                mode = cfg["signup_timeout"]
+                if mode == "created":
+                    server_users[body["email"]] = body["password"]
+                    raise TimeoutError("lost answer")
+                if mode == "not_created":
+                    raise TimeoutError("lost answer")
+                server_users[body["email"]] = body["password"]
+                return 200, {"id": f"id-{body['email']}"}
+            if path == "/auth/v1/token?grant_type=password":
+                em, pw = body["email"], body["password"]
+                if server_users.get(em) != pw:
+                    return 400, {"error": "invalid_grant"}
+                return 200, {"access_token": f"tok:{em}", "expires_in": 3600, "user": {"id": f"id-{em}"}}
+            if path == "/functions/v1/delete-account":
+                if cfg["fail_delete_all"] or token in cfg["fail_delete_tokens"]:
+                    return 500, {"error": "delete failed"}
+                em = token.removeprefix("tok:")
+                server_users.pop(em, None)
+                return 200, {"ok": True}
+            if path == "/rest/v1/rpc/zad_create_family":
+                return 200, {"family_id": "fam1", "invite_code": "CODE"}
+            if path == "/rest/v1/rpc/zad_join_family":
+                return 200, {"request_id": "req1"}
+            if path in ("/rest/v1/rpc/zad_set_crowd_sharing", "/rest/v1/rpc/zad_family_join_decide"):
+                return 200, {"ok": True}
+            if path == "/rest/v1/rpc/zad_commit_my_intent":
+                if cfg["fail_appt"] and (body or {}).get("p_kind") == "appointment.added":
+                    return 500, {"error": "fail"}
+                return 200, {"ok": True}
+            if path.startswith("/rest/v1/zad_appointments?"):
+                return 200, []
+            if path.startswith("/rest/v1/app_notifications?"):
+                return 200, cfg["notices"]
+            if path == "/functions/v1/zad-brain":
+                return 200, {"reply": "تمام", "proposals": []}
+            raise AssertionError(f"unexpected http: {method} {path}")
+        http, calm, time.sleep = fake_http, lambda pause, s=None: None, lambda n: None
+        try:
+            # 1. change() returns False when baseline cannot be created.
+            cfg["fail_appt"] = True
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert change() is False, "change() must return False when baseline fails"
+            assert load()["users"] == {}, "change() must clean up created accounts"
+            cfg["fail_appt"] = False
+
+            # 2. A leak makes problem() return False; clean run returns True; failed bye() returns False.
+            cfg["notices"] = [{"id": "n1", "title": "تنبيه", "message": "سر خاص", "created_at": "2026-12-30T00:00:00Z"}]
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert problem(prob_file, "t1") is False, "problem() must return False on leak"
+            assert load()["users"] == {}
+            cfg["notices"] = []
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert problem(prob_file, "t1") is True, "problem() must return True when clean"
+            assert load()["users"] == {}
+            cfg["fail_delete_all"] = True
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert problem(prob_file, "t1") is False, "problem() must return False when bye() leaves accounts"
+            cfg["fail_delete_all"] = False
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert bye(load()) is True
+            assert load()["users"] == {}
+
+            # 3. bye() keeps the account whose deletion failed and drops the deleted one, without printing passwords.
+            pw_keep, pw_drop = "ZqKeepSecretPw9!", "ZqDropSecretPw9!"
+            server_users.update({"keep@zad-qa.invalid": pw_keep, "drop@zad-qa.invalid": pw_drop})
+            cfg["fail_delete_tokens"] = {"tok:keep@zad-qa.invalid"}
+            save({"stamp": "abc", "users": {
+                "p0": {"email": "keep@zad-qa.invalid", "pw": pw_keep, "signed_up": True},
+                "p1": {"email": "drop@zad-qa.invalid", "pw": pw_drop, "signed_up": True},
+            }, "history": {}, "last": {}})
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                res = bye(load())
+            out = buf.getvalue()
+            assert res is False, "bye() must return False when an account remains"
+            assert list(load()["users"]) == ["p0"], load()["users"]
+            assert load()["users"]["p0"]["pw"] == pw_keep
+            assert "p0" in out and "NOT deleted" in out, out
+            assert pw_keep not in out and pw_drop not in out, "bye() leaked a password"
+
+            # 4. A second run with a leftover account does not lose it or sign up new accounts.
+            signups.clear()
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert change() is False
+                assert problem(prob_file, "t1") is False
+            assert signups == [], f"unexpected signups: {signups}"
+            assert list(load()["users"]) == ["p0"] and load()["users"]["p0"]["pw"] == pw_keep
+            cfg["fail_delete_tokens"].clear()
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert bye(load()) is True
+            assert load()["users"] == {}
+
+            # 5. A lost signup answer is still cleaned up (both created and never-created); signed_up True + 400 stays.
+            cfg["signup_timeout"] = "created"
+            caught = False
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    change()
+                except TimeoutError:
+                    caught = True
+            assert caught is True, "TimeoutError must propagate"
+            assert server_users == {}, server_users
+            assert load()["users"] == {}, load()["users"]
+
+            cfg["signup_timeout"] = "not_created"
+            PEOPLE.clear()
+            PEOPLE.update(p0=("أ", None))
+            s_lost = {"stamp": "def", "users": {}, "history": {}, "last": {}}
+            caught = False
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    setup(s_lost, fridge=False)
+                except TimeoutError:
+                    caught = True
+            assert caught is True
+            assert load()["users"]["p0"]["signed_up"] is False
+            assert try_token(load(), "p0") is None
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert bye(load()) is True
+            assert load()["users"] == {}
+            cfg["signup_timeout"] = None
+
+            save({"stamp": "ghi", "users": {
+                "p0": {"email": "ghost@zad-qa.invalid", "pw": "ZqGhostPw9!", "signed_up": True},
+            }, "history": {}, "last": {}})
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert bye(load()) is False, "signed_up True with 400 sign-in must not be dropped"
+            assert list(load()["users"]) == ["p0"]
+        finally:
+            http, calm, time.sleep = orig_http, orig_calm, orig_sleep
+            STATE, LOG = orig_state, orig_log
+            PEOPLE.clear()
+            PEOPLE.update(orig_people)
     print("selfcheck ok")
 
 
@@ -614,6 +804,6 @@ if __name__ == "__main__":
     elif a[0] == "say": say(st, a[1], a[2], "telegram" if "--tg" in a else None)
     elif a[0] == "press": press(st, a[1], int(a[2]))
     elif a[0] == "see": see(st, a[1])
-    elif a[0] == "bye": bye(st)
-    elif a[0] == "problem": problem(a[1], a[2])
-    elif a[0] == "change": change()
+    elif a[0] == "bye": sys.exit(0 if bye(st) else 1)
+    elif a[0] == "problem": sys.exit(0 if problem(a[1], a[2]) else 1)
+    elif a[0] == "change": sys.exit(0 if change() else 1)
