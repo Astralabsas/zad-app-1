@@ -138,7 +138,7 @@ begin
   select jsonb_build_object(
            'spent', t.spent, 'txns', t.n, 'spending_days', t.spending, 'avg_day', round(t.spent / v_known, 2),
            'change_pct', case when v_has_prev and p.n >= 3 and p.spent > 0 then round(100 * (t.spent - p.spent) / p.spent) end,
-           'top_day', t.top_day, 'items', t.items, 'trips', t.trips, 'due', t.due, 'taken', t.taken,
+           'top_day', t.top_day, 'items', t.items, 'trips', t.trips, 'due', t.due, 'taken', t.taken, 'dose_pct', round(100.0 * t.taken / nullif(t.due, 0)),
            'visits', t.visits, 'tasks', t.tasks, 'zad', t.zad, 'zad_days', t.zad_days,
            'prev', case when v_has_prev then jsonb_build_object('spent', p.spent, 'items', p.items, 'due', p.due, 'taken', p.taken,
                                                                'visits', p.visits, 'tasks', p.tasks, 'zad', p.zad) end)
@@ -210,7 +210,7 @@ begin
 
     union all
     -- A weekday that keeps costing more.
-    (select 'peak_weekday', array['money', 'family'], least(1, w.mean / w.other / 4),
+    (select 'peak_weekday', array['money'], least(1, w.mean / w.other / 4),
            jsonb_build_object('dow', w.dow, 'avg', round(w.mean), 'other_avg', round(w.other), 'ratio', round(w.mean / w.other, 1)),
            (select array_agg(p.d order by p.d) from p where extract(isodow from p.d) = w.dow and p.n > 0)
       from (
@@ -224,7 +224,7 @@ begin
 
     union all
     -- The week after pay day against the rest of the same cycle.
-    select 'payday_week', array['money', 'house'], least(1, c.mean / c.later / 4),
+    select 'payday_week', array['money'], least(1, c.mean / c.later / 4),
            jsonb_build_object('start', c.start_, 'avg', round(c.mean), 'later_avg', round(c.later), 'ratio', round(c.mean / c.later, 1)),
            (select array_agg(p.d order by p.d) from p where p.d >= c.start_ and p.d < c.start_ + 7 and p.n > 0)
       from (select b.period_start as start_, (sum(d.spent) filter (where d.d < b.period_start + 7) - max(d.spent) filter (where d.d < b.period_start + 7)) / 6 as mean,
@@ -290,7 +290,7 @@ begin
     union all
     -- Many trips for a few items each.
     select 'small_trips', array['house', 'money'], 0.4 + 0.3 * t.small / t.trips,
-           jsonb_build_object('trips', t.trips, 'small', t.small, 'items', t.items), t.on_days
+           jsonb_build_object('trips', t.trips, 'small', t.small, 'big', t.trips - t.small, 'items', t.items), t.on_days
       from (select sum(trips) as trips, sum(small) as small, sum(items) as items, array_agg(p.d order by p.d) filter (where p.small > 0) as on_days from p) t
      where t.trips >= 5 and t.small * 2 >= t.trips
 

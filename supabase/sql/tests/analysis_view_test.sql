@@ -107,7 +107,7 @@ begin
   perform pg_temp.check((one ->> 'zad')::int = 2 and one ->> 'zad_said' = 'حفظت معلومة', 'what Zad did that day, not what was undone or only opened');
   select d into one from jsonb_array_elements(r -> 'points') d where d ->> 'd' = pg_temp.day(3);
   perform pg_temp.check((one ->> 'items')::int = 0 and (one ->> 'tasks')::int = 2, 'a pharmacy receipt is not the home''s shopping; the family''s tasks count');
-  perform pg_temp.check((r -> 'totals' ->> 'due')::int = 28 and (r -> 'totals' ->> 'taken')::int = 21, 'only my doses');
+  perform pg_temp.check((r -> 'totals' ->> 'due')::int = 28 and (r -> 'totals' ->> 'taken')::int = 21 and (r -> 'totals' ->> 'dose_pct')::int = 75, 'only my doses');
 
   f := pg_temp.fact(r, 'peak_weekday');
   perform pg_temp.check((f -> 'facts' ->> 'avg')::int = 300 and (f -> 'facts' ->> 'dow')::int = extract(isodow from pg_temp.day(2)::date), 'the weekday that costs more');
