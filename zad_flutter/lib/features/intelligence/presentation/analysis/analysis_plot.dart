@@ -155,6 +155,9 @@ class _AnalysisPlotState extends State<AnalysisPlot>
                     grow: _grow.value,
                     line: _line.value,
                     beforeLabel: l.anBeforeStart,
+                    // The label column and the lanes have a fixed size.
+                    scaler: MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.3),
                     areas: <String>[
                       for (final a in AnalysisArea.values.skip(1))
                         areaName(l, a),
@@ -178,6 +181,7 @@ class _PlotPainter extends CustomPainter {
     required this.grow,
     required this.line,
     required this.beforeLabel,
+    required this.scaler,
     required this.areas,
   });
 
@@ -187,6 +191,7 @@ class _PlotPainter extends CustomPainter {
   final double grow;
   final double line;
   final String beforeLabel;
+  final TextScaler scaler;
 
   /// House, health, family, Zad.
   final List<String> areas;
@@ -211,6 +216,7 @@ class _PlotPainter extends CustomPainter {
         ),
       ),
       textDirection: TextDirection.rtl,
+      textScaler: scaler,
     )..layout();
     painter
       ..paint(
@@ -397,5 +403,6 @@ class _PlotPainter extends CustomPainter {
       old.lit != lit ||
       old.grow != grow ||
       old.line != line ||
+      old.scaler != scaler ||
       old.beforeLabel != beforeLabel;
 }

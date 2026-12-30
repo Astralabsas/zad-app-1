@@ -15,6 +15,7 @@ import 'package:zad/features/brain/domain/brain_week.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/brain_hub_screen.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/brain/domain/daily_brief.dart';
 import 'package:zad/shared/brain/presentation/daily_brief_lines.dart';
@@ -70,6 +71,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          adsAllowedProvider.overrideWithValue(false),
           ...quietOrbOverrides,
           bankAccessControllerProvider.overrideWith(QuietBank.new),
           dailyBriefProvider.overrideWithValue(const <BriefItem>[]),

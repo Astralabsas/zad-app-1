@@ -4653,19 +4653,16 @@ class ZadL10nAr extends ZadL10n {
   String get brainNetworkEmptyMessage => 'سجّل مصاريفك أو ضيف مخزون وأدوية، وهتلاقي الشبكة بتكبر هنا.';
 
   @override
-  String get brainCardsTitle => 'جوه عقل زاد';
-
-  @override
   String get brainCardStaffTitle => 'فريق زاد';
 
   @override
-  String get brainCardStaffBody => 'اللي الموظفين لاحظوه في جولة الصبح على بيتك وفلوسك وعيلتك';
+  String get brainCardStaffBody => 'ملاحظات جولة الصبح على بيتك وفلوسك';
 
   @override
   String get brainCardMemoryTitle => 'زاد عارف عني إيه';
 
   @override
-  String get brainCardMemoryBody => 'اللي زاد فاكره عنك وبيكلمك على أساسه — صحّحه أو خلّيه ينساه';
+  String get brainCardMemoryBody => 'صحّحه أو خلّيه ينساه';
 
   @override
   String get brainCardGraphTitle => 'شبكة زاد';
@@ -4677,13 +4674,13 @@ class ZadL10nAr extends ZadL10n {
   String get brainCardMapTitle => 'خريطة زاد';
 
   @override
-  String get brainCardMapBody => 'إزاي ميزانيتك واشتراكاتك وبيتك متصلين ببعض — بملء الشاشة';
+  String get brainCardMapBody => 'ميزانيتك واشتراكاتك وبيتك متصلين إزاي';
 
   @override
   String get brainCardLogTitle => 'اللي زاد عمله ليك';
 
   @override
-  String get brainCardLogBody => 'كل حاجة زاد سجّلها أو عدّلها لك، وترجع فيها لو غلط';
+  String get brainCardLogBody => 'كل اللي سجّله أو عدّله، وترجع فيه';
 
   @override
   String get brainCardHealthTitle => 'صحة عقل زاد';
@@ -9011,7 +9008,7 @@ class ZadL10nAr extends ZadL10n {
   String get brainLabCardTitle => 'معمل زاد';
 
   @override
-  String get brainLabCardBody => 'جرّب قبل ما تقرر: بيتك يستحمل؟ أرخص سلة؟ مين يعمل إيه؟';
+  String get brainLabCardBody => 'جرّب قبل ما تقرر';
 
   @override
   String get brainLabEyebrow => 'تجارب من بياناتك الحقيقية';
@@ -9187,7 +9184,7 @@ class ZadL10nAr extends ZadL10n {
   String get trackRecordCardTitle => 'زاد صح كام مرة';
 
   @override
-  String get trackRecordCardBody => 'دقة اللي فاكره، وإيه اللي حصل بعد تنبيهاته، والمنتشر في بلدك.';
+  String get trackRecordCardBody => 'دقة اللي فاكره، واللي حصل بعد تنبيهاته';
 
   @override
   String get trackRecordEyebrow => 'بالأرقام';
@@ -9270,7 +9267,7 @@ class ZadL10nAr extends ZadL10n {
   String get trackLoadFailed => 'مقدرتش أجيبها من السيرفر دلوقتي.';
 
   @override
-  String get stockSignalsCardBody => 'المخزن والدوا والأسعار والفواتير، وكل رقم معاه مصدره.';
+  String get stockSignalsCardBody => 'المخزن والدوا والأسعار والفواتير';
 
   @override
   String get stockSignalsEyebrow => 'أرقام من السيرفر ومعاها مصدرها';
@@ -11901,7 +11898,7 @@ class ZadL10nAr extends ZadL10n {
   String get brainCardAnalysisBody => 'فلوسك وبيتك وصحتك وعيلتك على خط واحد، واللي زاد اكتشفه';
 
   @override
-  String get brainCardFamilyBody => 'مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها';
+  String get brainCardFamilyBody => 'مواعيد البيت ومهامه ودوا العيلة';
 
   @override
   String get periodReportTitle => 'تقرير عن مدة';
@@ -17326,9 +17323,6 @@ class ZadL10nAr extends ZadL10n {
   String get irPrepareFailed => 'مقدرتش أجهّز التقرير دلوقتي';
 
   @override
-  String get irWhereWent => 'صرفك راح فين (آخر شهر)';
-
-  @override
   String get irSummaryHeading => 'الملخص';
 
   @override
@@ -21158,12 +21152,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String anPillUp(int pct) {
-    return 'زاد $pct% عن اللي قبله';
+    return 'أكتر $pct% من اللي قبله';
   }
 
   @override
   String anPillDown(int pct) {
-    return 'قل $pct% عن اللي قبله';
+    return 'أقل $pct% من اللي قبله';
   }
 
   @override
@@ -21266,7 +21260,7 @@ class ZadL10nAr extends ZadL10n {
       many: '$count صنف',
       few: '$count أصناف',
       two: 'صنفين',
-      one: 'صنف',
+      one: 'صنف واحد',
     );
     return '$_temp0';
   }
@@ -21305,7 +21299,7 @@ class ZadL10nAr extends ZadL10n {
       many: '$count مهمة',
       few: '$count مهام',
       two: 'مهمتين',
-      one: 'مهمة',
+      one: 'مهمة واحدة',
     );
     return '$_temp0';
   }
@@ -21341,7 +21335,7 @@ class ZadL10nAr extends ZadL10n {
       many: '$count حاجة',
       few: '$count حاجات',
       two: 'حاجتين',
-      one: 'حاجة',
+      one: 'حاجة واحدة',
     );
     return '$_temp0';
   }
@@ -21461,7 +21455,7 @@ class ZadL10nAr extends ZadL10n {
   String get anThatDay => 'اليوم ده';
 
   @override
-  String get anUsualDay => 'يوم عادي';
+  String get anUsualDay => 'متوسط اليوم';
 
   @override
   String get anPaydayTitle => 'أول أسبوع بعد القبض هو الأغلى';
@@ -21635,7 +21629,7 @@ class ZadL10nAr extends ZadL10n {
       many: '$count حاجة',
       few: '$count حاجات',
       two: 'حاجتين',
-      one: 'حاجة',
+      one: 'حاجة واحدة',
     );
     return '$_temp0';
   }
@@ -21832,10 +21826,19 @@ class ZadL10nAr extends ZadL10n {
   String get anAskAll => 'اسأل زاد عن اللي شايفه';
 
   @override
-  String get anOffline => 'مافيش اتصال دلوقتي. دي أرقام التليفون بس.';
+  String get anOffline => 'التحليل مش واصل دلوقتي. دي أرقام التليفون بس.';
 
   @override
   String get anRetry => 'جرّب تاني';
+
+  @override
+  String get brainGroupHome => 'بيتك وعيلتك';
+
+  @override
+  String get brainGroupKnows => 'زاد يعرفك قد إيه';
+
+  @override
+  String get brainGroupWork => 'شغل زاد';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -23378,25 +23381,25 @@ class ZadL10nArSa extends ZadL10nAr {
   String get brainNetworkEmptyMessage => 'سجّل مصاريفك أو أضف مخزون وأدوية، وبتلقى الشبكة تكبر هنا.';
 
   @override
-  String get brainCardStaffBody => 'اللي لاحظه الموظفين في جولة الصباح على بيتك وفلوسك وعيلتك';
+  String get brainCardStaffBody => 'ملاحظات جولة الصباح على بيتك وفلوسك';
 
   @override
   String get brainCardMemoryTitle => 'وش يعرف زاد عني';
 
   @override
-  String get brainCardMemoryBody => 'اللي يتذكره زاد عنك ويكلمك على أساسه — صحّحه أو خله ينساه';
+  String get brainCardMemoryBody => 'صحّحه أو خله ينساه';
 
   @override
   String get brainCardGraphBody => 'الناس والأماكن والأشياء اللي يعرفها زاد وكيف تترابط — وصدّرها لأوبسيديان';
 
   @override
-  String get brainCardMapBody => 'كيف ميزانيتك واشتراكاتك وبيتك مرتبطين ببعض — بملء الشاشة';
+  String get brainCardMapBody => 'كيف ترتبط ميزانيتك واشتراكاتك وبيتك';
 
   @override
   String get brainCardLogTitle => 'اللي سواه زاد لك';
 
   @override
-  String get brainCardLogBody => 'كل شي سجّله زاد أو عدّله لك، وتتراجع عنه لو غلط';
+  String get brainCardLogBody => 'كل شي سجّله أو عدّله، وتتراجع عنه';
 
   @override
   String get brainCardHealthBody => 'زاد شغال في الخلفية ولا واقف — ولو واقف، ليش';
@@ -26040,7 +26043,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get trackRecordCardTitle => 'كم مرة أصاب زاد';
 
   @override
-  String get trackRecordCardBody => 'دقة اللي يتذكره، ووش صار بعد تنبيهاته، والمنتشر في بلدك.';
+  String get trackRecordCardBody => 'دقة اللي يتذكره، ووش صار بعد تنبيهاته';
 
   @override
   String get trackRecordEyebrow => 'بالأرقام';
@@ -26121,6 +26124,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get trackLoadFailed => 'ما قدرت أجيبها من السيرفر الحين.';
+
+  @override
+  String get stockSignalsCardBody => 'المخزن والدواء والأسعار والفواتير';
 
   @override
   String get stockSignalsState => 'حسابات بس. ما فيه شي يتغير إلا اللي تضغط عليه';
@@ -27765,7 +27771,10 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
-  String get brainCardAnalysisBody => 'مصاريفك وين تروح ووش اللي تغيّر، بالأرقام';
+  String get brainCardAnalysisBody => 'فلوسك وبيتك وصحتك وعائلتك على خط واحد، واللي اكتشفه زاد';
+
+  @override
+  String get brainCardFamilyBody => 'مواعيد البيت ومهامه ودواء العائلة';
 
   @override
   String periodReportRange(String from, String to) {
@@ -30193,9 +30202,6 @@ class ZadL10nArSa extends ZadL10nAr {
   String get irPrepareFailed => 'ما قدرت أجهّز التقرير الحين';
 
   @override
-  String get irWhereWent => 'وين راح صرفك (آخر شهر)';
-
-  @override
   String get irGroupEmpty => 'ما فيه مصاريف مسجلة هنا هالشهر';
 
   @override
@@ -31687,4 +31693,407 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get psZadRingDesc => 'لما تطلب منبّه أو مؤقّت والتطبيق مقفّل، زاد يرن بنفسه. لو قفلته، بيجيك إشعار بس. جرعات الدواء والسحور ونداء الطوارئ بتستمر ترن عادي.';
+
+  @override
+  String get anStateFallback => 'كل ما سجّلت أكثر، وضحت الصورة';
+
+  @override
+  String get anAreaFamily => 'العائلة';
+
+  @override
+  String get anCaptionWeek => 'المسجّل في آخر 7 أيام';
+
+  @override
+  String get anCaptionMonth => 'المسجّل في آخر 30 يوم';
+
+  @override
+  String get anCaptionQuarter => 'المسجّل في آخر 3 شهور';
+
+  @override
+  String anPillUp(int pct) {
+    return 'أكثر $pct% من اللي قبله';
+  }
+
+  @override
+  String get anHintPicked => 'المس اليوم مرة ثانية وترجع للمدة كلها';
+
+  @override
+  String anHintIdle(String weekly) {
+    String _temp0 = intl.Intl.selectLogic(
+      weekly,
+      {
+        'yes': 'المس أي أسبوع تشوف كل اللي صار فيه',
+        'other': 'المس أي يوم تشوف كل اللي صار فيه',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anDosesOfTotal(int taken, int due) {
+    return '$taken من $due جرعة مسجّلة';
+  }
+
+  @override
+  String get anNoDosesRecorded => 'ما فيه جرعات مسجّلة';
+
+  @override
+  String anVisits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موعد',
+      many: '$count موعد',
+      few: '$count مواعيد',
+      two: 'موعدين',
+      one: 'موعد واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNoVisits => 'ما فيه مواعيد';
+
+  @override
+  String anTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة',
+      many: '$count مهمة',
+      few: '$count مهام',
+      two: 'مهمتين',
+      one: 'مهمة وحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anZadNothingYet => 'للحين ما سوّى شي';
+
+  @override
+  String anActs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شي',
+      many: '$count شي',
+      few: '$count أشياء',
+      two: 'شيئين',
+      one: 'شي واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNoExpense => 'ما فيه مصروف مسجّل';
+
+  @override
+  String get anNoPurchases => 'ما فيه مشتريات بفاتورة';
+
+  @override
+  String get anAllDoses => 'كل الجرعات تسجّلت';
+
+  @override
+  String anDosesUnrecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جرعة ما تسجّلت',
+      many: '$count جرعة ما تسجّلت',
+      few: '$count جرعات ما تسجّلت',
+      two: 'جرعتين ما تسجّلت',
+      one: 'جرعة ما تسجّلت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNoDoses => 'ما فيه جرعات';
+
+  @override
+  String anTasksDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة خلصت',
+      many: '$count مهمة خلصت',
+      few: '$count مهام خلصت',
+      two: 'مهمتين خلصت',
+      one: 'مهمة خلصت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNoFamily => 'ما فيه مواعيد ولا مهام';
+
+  @override
+  String get anZadIdle => 'ما سوّى شي';
+
+  @override
+  String get anFindingsTitle => 'اللي اكتشفه زاد';
+
+  @override
+  String get anShowDays => 'ورني هالأيام';
+
+  @override
+  String anAskFinding(String finding) {
+    return '$finding. قل لي أكثر عن هذا.';
+  }
+
+  @override
+  String anMore(int count) {
+    return 'ورني الباقي ($count)';
+  }
+
+  @override
+  String anPeakSay(String day, num ratio) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ratio,
+      locale: localeName,
+      other: '$ratio مرة',
+      many: '$ratio مرة',
+      few: '$ratio مرات',
+      two: 'مرتين',
+      one: 'مرة',
+    );
+    return 'مصروف $day يعادل $_temp0 من مصروف باقي الأيام';
+  }
+
+  @override
+  String anDearTitle(String date, int pct) {
+    return 'يوم $date لوحده أخذ $pct% من المصروف';
+  }
+
+  @override
+  String anDearSay(String date, int pct, String top) {
+    return 'يوم $date لوحده أخذ $pct% من المصروف، وأكبر شي فيه $top';
+  }
+
+  @override
+  String get anThatDay => 'هذا اليوم';
+
+  @override
+  String get anPaydayTitle => 'أول أسبوع بعد الراتب هو الأغلى';
+
+  @override
+  String anPaydaySay(num ratio) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ratio,
+      locale: localeName,
+      other: '$ratio مرة',
+      many: '$ratio مرة',
+      few: '$ratio مرات',
+      two: 'مرتين',
+      one: 'مرة',
+    );
+    return 'أول أسبوع بعد الراتب مصروفه يعادل $_temp0 من الباقي';
+  }
+
+  @override
+  String get anLater => 'اللي بعده';
+
+  @override
+  String anCategoryNew(String category) {
+    return 'مصروف $category جديد هالمدة';
+  }
+
+  @override
+  String anCategoryGone(String category) {
+    return 'ما فيه مصروف $category هالمدة';
+  }
+
+  @override
+  String get anThisPeriod => 'هالمدة';
+
+  @override
+  String anPlaceTitle(String place) {
+    return '$place أكثر مكان ترجع له';
+  }
+
+  @override
+  String anPlaceSay(String place, String times, String amount) {
+    return '$place: $times، كل مرة بحدود $amount';
+  }
+
+  @override
+  String anPriceSay(String item, int pct) {
+    return '$item صار أغلى $pct%';
+  }
+
+  @override
+  String anPriceSayLast(String item, int pct) {
+    return '$item صار أغلى $pct% من آخر مرة';
+  }
+
+  @override
+  String get anSmallTitle => 'مشاوير كثيرة لأشياء قليلة';
+
+  @override
+  String anSmallSay(int small, String trips) {
+    return '$small من $trips كانت لـ3 أصناف أو أقل';
+  }
+
+  @override
+  String get anVisitsTitle => 'يوم الموعد مصروفه أعلى';
+
+  @override
+  String anVisitsSay(num ratio) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ratio,
+      locale: localeName,
+      other: '$ratio مرة',
+      many: '$ratio مرة',
+      few: '$ratio مرات',
+      two: 'مرتين',
+      one: 'مرة',
+    );
+    return 'يوم الموعد مصروفه يعادل $_temp0 من غيره';
+  }
+
+  @override
+  String get anWithVisit => 'فيه موعد';
+
+  @override
+  String get anWithoutVisit => 'بدون موعد';
+
+  @override
+  String get anBusyTitle => 'الجرعات تتسجّل أقل في أيام المشاوير';
+
+  @override
+  String anBusySay(int pct) {
+    return 'في أيام المشاوير يتسجّل $pct% من الجرعات بس';
+  }
+
+  @override
+  String anThrown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شي',
+      many: '$count شي',
+      few: '$count أشياء',
+      two: 'شيئين',
+      one: 'شي واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anWasteTitle(String things) {
+    return '$things انرمت';
+  }
+
+  @override
+  String anWasteSay(String things, String names) {
+    return '$things انرمت: $names';
+  }
+
+  @override
+  String get anHoursTitle => 'متى تصرف';
+
+  @override
+  String get anNoon => 'الظهر';
+
+  @override
+  String anCellRest(String times, String top) {
+    return ' في $times، أكثرها $top.';
+  }
+
+  @override
+  String anOnce(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة',
+      many: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتين',
+      one: 'مرة وحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anCellEmpty => ': ما فيه مصروف مسجّل.';
+
+  @override
+  String get anCellNone => 'ما فيه مصروف';
+
+  @override
+  String anMoreSince(String date) {
+    return 'أكثر، من يوم $date';
+  }
+
+  @override
+  String get anCategoriesTitle => 'وين راحت الفلوس';
+
+  @override
+  String get anNeedsFirst => 'عشان زاد يكتشف أكثر';
+
+  @override
+  String get anNeedsLater => 'للحين أحتاج أعرف';
+
+  @override
+  String anNeedExpenses(String days) {
+    return 'سجّل مصروف $days بعد';
+  }
+
+  @override
+  String get anNeedExpensesWhy => 'وأعرف أي يوم في الأسبوع أغلى';
+
+  @override
+  String anNeedReceipts(String receipts) {
+    return 'صوّر $receipts بعد';
+  }
+
+  @override
+  String get anNeedReceiptsWhy => 'وأقولك وش اللي زاد سعره';
+
+  @override
+  String anNeedDoses(String days) {
+    return 'سجّل الدواء $days بعد';
+  }
+
+  @override
+  String get anNeedDosesWhy => 'وأشوف الجرعات متى تتسجّل ومتى لا';
+
+  @override
+  String anNeedLabels(String expenses) {
+    return '$expenses بدون نوع';
+  }
+
+  @override
+  String get anNeedLabelsWhy => 'اختر نوعها، ويصير التحليل أدق';
+
+  @override
+  String get anReportMonthlyBody => 'ملف PDF ترسله أو تحفظه';
+
+  @override
+  String get anReportPeriodBody => 'اختر الأيام والشخص والموضوع';
+
+  @override
+  String get anReportStress => 'لو وقف الدخل';
+
+  @override
+  String get anReportStressBody => 'اللي معك يكفي كم يوم';
+
+  @override
+  String get anReportAiBody => 'زاد يقرا الأرقام ويكتب لك رأيه';
+
+  @override
+  String get anAskAll => 'اسأل زاد عن اللي تشوفه';
+
+  @override
+  String get anOffline => 'التحليل ما وصل الحين. هذي أرقام الجوال بس.';
+
+  @override
+  String get anRetry => 'جرّب مرة ثانية';
+
+  @override
+  String get brainGroupHome => 'بيتك وعائلتك';
+
+  @override
+  String get brainGroupKnows => 'قد إيش يعرفك زاد';
 }

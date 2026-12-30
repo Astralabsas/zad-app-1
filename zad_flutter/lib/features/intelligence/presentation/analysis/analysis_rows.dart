@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
@@ -207,67 +208,63 @@ class AnalysisHero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
+          // On a narrow phone with big text the pill or the arrows go under.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: ZadSpacing.md,
+            runSpacing: ZadSpacing.xs,
             children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(_caption(l, i), style: muted),
-                    TweenAnimationBuilder<double>(
-                      tween: Tween<double>(
-                        end: (p?.spent ?? view.totals.spent).toDouble(),
-                      ),
-                      duration: still
-                          ? Duration.zero
-                          : const Duration(milliseconds: 400),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, v, _) => Text.rich(
-                        TextSpan(
-                          text: figure(v),
-                          style: ZadType.figure(38)
-                              .copyWith(color: ZadWorldColors.darkInk),
-                          children: <InlineSpan>[
-                            TextSpan(text: ' $currency', style: muted),
-                          ],
-                        ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(_caption(l, i), style: muted),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(end: _spent(i).toDouble()),
+                    duration: still
+                        ? Duration.zero
+                        : const Duration(milliseconds: 400),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, v, _) => Text.rich(
+                      TextSpan(
+                        text: figure(v),
+                        style: ZadType.figure(38)
+                            .copyWith(color: ZadWorldColors.darkInk),
+                        children: <InlineSpan>[
+                          TextSpan(text: ' $currency', style: muted),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-              if (i != null) ...<Widget>[
-                // Time runs left to right, so the earlier day is on the left.
-                Row(
-                  textDirection: TextDirection.ltr,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    _Step(
-                      icon: Icons.chevron_left,
-                      tooltip: l.anPrev(weekly ? 'yes' : 'no'),
-                      onTap: i == 0 ? null : () => onPick(i - 1),
-                    ),
-                    const SizedBox(width: ZadSpacing.xs),
-                    _Step(
-                      icon: Icons.chevron_right,
-                      tooltip: l.anNext(weekly ? 'yes' : 'no'),
-                      onTap: i == view.points.length - 1
-                          ? null
-                          : () => onPick(i + 1),
-                    ),
-                  ],
-                ),
-              ] else if (change != null)
-                Flexible(
-                  child: _Pill(
-                    text: change > 0
-                        ? l.anPillUp(change)
-                        : l.anPillDown(change.abs()),
-                    color: change > 0
-                        ? ZadWorldColors.achievements
-                        : ZadWorldColors.darkGlow,
                   ),
-                ),
+                ],
+              ),
+              if (i != null)
+                // Time runs left to right, so the earlier day is on the left;
+                // the scope also keeps the arrows from being mirrored.
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      _Step(
+                        icon: Icons.chevron_left,
+                        tooltip: l.anPrev(weekly ? 'yes' : 'no'),
+                        onTap: i == 0 ? null : () => onPick(i - 1),
+                      ),
+                      const SizedBox(width: ZadSpacing.xs),
+                      _Step(
+                        icon: Icons.chevron_right,
+                        tooltip: l.anNext(weekly ? 'yes' : 'no'),
+                        onTap: i == view.points.length - 1
+                            ? null
+                            : () => onPick(i + 1),
+                      ),
+                    ],
+                  ),
+                )
+              else if (change != null)
+                AnalysisChangePill(change: change),
             ],
           ),
           const SizedBox(height: ZadSpacing.sm),
@@ -325,26 +322,37 @@ class _Step extends StatelessWidget {
   );
 }
 
-class _Pill extends StatelessWidget {
-  const new({required this.text, required this.color});
+/// More or less than the period before.
+class AnalysisChangePill extends StatelessWidget {
+  /// Creates it for a change in percent.
+  const new({required this.change, super.key});
 
-  final String text;
-  final Color color;
+  /// The change in percent; negative is less.
+  final int change;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(ZadRadii.pill),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ZadSpacing.md,
-        vertical: ZadSpacing.xs,
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final color = change > 0
+        ? ZadWorldColors.achievements
+        : ZadWorldColors.darkGlow;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(ZadRadii.pill),
       ),
-      child: Text(text, style: ZadType.labelLarge.copyWith(color: color)),
-    ),
-  );
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: ZadSpacing.md,
+          vertical: ZadSpacing.xs,
+        ),
+        child: Text(
+          change > 0 ? l.anPillUp(change) : l.anPillDown(change.abs()),
+          style: ZadType.labelLarge.copyWith(color: color),
+        ),
+      ),
+    );
+  }
 }
 
 class _AreaRow extends StatelessWidget {
@@ -361,54 +369,51 @@ class _AreaRow extends StatelessWidget {
     final muted = ZadType.bodySmall.copyWith(
       color: line.off ? ink : ZadWorldColors.darkInkMuted,
     );
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: () => _open(context, line.area),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: ZadWorldColors.darkOutline)),
-          ),
-          child: LayoutBuilder(
-            builder: (context, c) => Row(
-              children: <Widget>[
-                Icon(Icons.circle, size: 9, color: areaColor(line.area)),
-                const SizedBox(width: ZadSpacing.sm),
-                SizedBox(
-                  width: MediaQuery.textScalerOf(context).scale(48),
-                  child: Text(
-                    areaName(l, line.area),
-                    style: ZadType.bodyMedium.copyWith(color: ink),
-                  ),
+    return ZadPressable(
+      onPressed: () => _open(context, line.area),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: ZadWorldColors.darkOutline)),
+        ),
+        child: LayoutBuilder(
+          builder: (context, c) => Row(
+            children: <Widget>[
+              Icon(Icons.circle, size: 9, color: areaColor(line.area)),
+              const SizedBox(width: ZadSpacing.sm),
+              SizedBox(
+                width: MediaQuery.textScalerOf(context).scale(48),
+                child: Text(
+                  areaName(l, line.area),
+                  style: ZadType.bodyMedium.copyWith(color: ink),
                 ),
-                const SizedBox(width: ZadSpacing.sm),
-                Expanded(child: Text(line.text, style: muted)),
-                const SizedBox(width: ZadSpacing.sm),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: c.maxWidth * 0.34),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
+              ),
+              const SizedBox(width: ZadSpacing.sm),
+              Expanded(child: Text(line.text, style: muted)),
+              const SizedBox(width: ZadSpacing.sm),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: c.maxWidth * 0.34),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      line.value,
+                      textAlign: TextAlign.end,
+                      style: ZadType.titleSmall.copyWith(color: ink),
+                    ),
+                    if (line.was case final was?)
                       Text(
-                        line.value,
-                        textAlign: TextAlign.end,
-                        style: ZadType.titleSmall.copyWith(color: ink),
-                      ),
-                      if (line.was case final was?)
-                        Text(
-                          was,
-                          style: ZadType.labelMedium.copyWith(
-                            color: ZadWorldColors.darkInkMuted,
-                          ),
+                        was,
+                        style: ZadType.labelMedium.copyWith(
+                          color: ZadWorldColors.darkInkMuted,
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

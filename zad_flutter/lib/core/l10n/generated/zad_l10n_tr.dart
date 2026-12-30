@@ -4686,19 +4686,16 @@ class ZadL10nTr extends ZadL10n {
   String get brainNetworkEmptyMessage => 'Harcamalarını kaydet ya da kiler ürünleri ve ilaç ekle, bu ağ büyüsün.';
 
   @override
-  String get brainCardsTitle => 'Zad\'ın beyninin içi';
-
-  @override
   String get brainCardStaffTitle => 'Zad\'ın ekibi';
 
   @override
-  String get brainCardStaffBody => 'Ekibin sabah turunda evin, paran ve ailen hakkında fark ettikleri';
+  String get brainCardStaffBody => 'Sabah turunda fark ettikleri';
 
   @override
   String get brainCardMemoryTitle => 'Zad benim hakkımda ne biliyor';
 
   @override
-  String get brainCardMemoryBody => 'Zad\'ın seninle konuşurken dayandığı hatıralar — düzelt ya da unutsun';
+  String get brainCardMemoryBody => 'Düzelt ya da unutsun';
 
   @override
   String get brainCardGraphTitle => 'Zad\'ın ağı';
@@ -4710,13 +4707,13 @@ class ZadL10nTr extends ZadL10n {
   String get brainCardMapTitle => 'Zad\'ın haritası';
 
   @override
-  String get brainCardMapBody => 'Bütçen, aboneliklerin ve evin nasıl bağlanıyor — tam ekran';
+  String get brainCardMapBody => 'Bütçen ve evin nasıl bağlanıyor';
 
   @override
   String get brainCardLogTitle => 'Zad senin için ne yaptı';
 
   @override
-  String get brainCardLogBody => 'Zad\'ın senin için kaydettiği veya değiştirdiği her şey; yanlışsa geri al';
+  String get brainCardLogBody => 'Kaydettiği ve değiştirdiği her şey; geri alınır';
 
   @override
   String get brainCardHealthTitle => 'Zad\'ın beyin sağlığı';
@@ -8984,7 +8981,7 @@ class ZadL10nTr extends ZadL10n {
   String get brainLabCardTitle => 'Zad\'ın laboratuvarı';
 
   @override
-  String get brainLabCardBody => 'Karar vermeden dene: evin bunu kaldırır mı? En ucuz sepet hangisi? Kim ne yapıyor?';
+  String get brainLabCardBody => 'Karar vermeden önce dene';
 
   @override
   String get brainLabEyebrow => 'Gerçek verilerinle deneyler';
@@ -9160,7 +9157,7 @@ class ZadL10nTr extends ZadL10n {
   String get trackRecordCardTitle => 'Zad ne kadar haklıydı';
 
   @override
-  String get trackRecordCardBody => 'Hafızası ne kadar doğru, mesajlarının ardından ne oldu ve gündemde ne var.';
+  String get trackRecordCardBody => 'Ne kadar doğru, ardından ne oldu';
 
   @override
   String get trackRecordEyebrow => 'Rakamlarla';
@@ -9243,7 +9240,7 @@ class ZadL10nTr extends ZadL10n {
   String get trackLoadFailed => 'Sunucudan yüklenemedi.';
 
   @override
-  String get stockSignalsCardBody => 'Kiler, ilaç, fiyatlar ve faturalar; her rakam kaynağıyla.';
+  String get stockSignalsCardBody => 'Kiler, ilaç, fiyatlar ve faturalar';
 
   @override
   String get stockSignalsEyebrow => 'Kaynağıyla birlikte sunucudan rakamlar';
@@ -11863,10 +11860,10 @@ class ZadL10nTr extends ZadL10n {
   String get brainCardAnalysisTitle => 'Zad analizi';
 
   @override
-  String get brainCardAnalysisBody => 'Paran nereye gidiyor ve ne değişti, rakamlarla';
+  String get brainCardAnalysisBody => 'Paran, evin, sağlığın ve ailen tek çizgide, bir de Zad\'ın buldukları';
 
   @override
-  String get brainCardFamilyBody => 'Evin randevuları, görevleri ve aile ilaçları, kendi sayfasında';
+  String get brainCardFamilyBody => 'Randevular, görevler ve aile ilaçları';
 
   @override
   String get periodReportTitle => 'Dönem raporu';
@@ -17363,9 +17360,6 @@ class ZadL10nTr extends ZadL10n {
   String get irPrepareFailed => 'Rapor şu anda hazırlanamadı';
 
   @override
-  String get irWhereWent => 'Paran nereye gitti (son ay)';
-
-  @override
   String get irSummaryHeading => 'Özet';
 
   @override
@@ -21253,49 +21247,49 @@ class ZadL10nTr extends ZadL10n {
   String get psZadRingDesc => 'Uygulama kapalıyken alarm veya zamanlayıcı istediğinde Zad kendisi çalar. Kapatırsan sadece bildirim gelir. İlaç dozları, sahur ve acil çağrı çalmaya devam eder.';
 
   @override
-  String get anPeriodWeek => 'أسبوع';
+  String get anPeriodWeek => 'Hafta';
 
   @override
-  String get anPeriodMonth => 'شهر';
+  String get anPeriodMonth => 'Ay';
 
   @override
-  String get anPeriodQuarter => '3 شهور';
+  String get anPeriodQuarter => '3 ay';
 
   @override
   String anRange(String from, String to) {
-    return 'من $from إلى $to';
+    return '$from - $to';
   }
 
   @override
-  String get anStateFallback => 'كل ما تسجّل أكتر، الصورة توضح';
+  String get anStateFallback => 'Ne kadar çok kaydedersen resim o kadar netleşir';
 
   @override
-  String get anAreaMoney => 'الفلوس';
+  String get anAreaMoney => 'Para';
 
   @override
-  String get anAreaHouse => 'البيت';
+  String get anAreaHouse => 'Ev';
 
   @override
-  String get anAreaHealth => 'الصحة';
+  String get anAreaHealth => 'Sağlık';
 
   @override
-  String get anAreaFamily => 'العيلة';
+  String get anAreaFamily => 'Aile';
 
   @override
-  String get anAreaZad => 'زاد';
+  String get anAreaZad => 'Zad';
 
   @override
-  String get anCaptionWeek => 'متسجّل في آخر 7 أيام';
+  String get anCaptionWeek => 'Son 7 günde kaydedilen';
 
   @override
-  String get anCaptionMonth => 'متسجّل في آخر 30 يوم';
+  String get anCaptionMonth => 'Son 30 günde kaydedilen';
 
   @override
-  String get anCaptionQuarter => 'متسجّل في آخر 3 شهور';
+  String get anCaptionQuarter => 'Son 3 ayda kaydedilen';
 
   @override
   String anCaptionSpan(String from, String to) {
-    return 'أسبوع $from إلى $to';
+    return '$from - $to haftası';
   }
 
   @override
@@ -21305,12 +21299,12 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String anPillUp(int pct) {
-    return 'زاد $pct% عن اللي قبله';
+    return 'Öncekinden %$pct fazla';
   }
 
   @override
   String anPillDown(int pct) {
-    return 'قل $pct% عن اللي قبله';
+    return 'Öncekinden %$pct az';
   }
 
   @override
@@ -21318,8 +21312,8 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.selectLogic(
       weekly,
       {
-        'yes': 'الأسبوع اللي قبله',
-        'other': 'اليوم اللي قبله',
+        'yes': 'Önceki hafta',
+        'other': 'Önceki gün',
       },
     );
     return '$_temp0';
@@ -21330,56 +21324,56 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.selectLogic(
       weekly,
       {
-        'yes': 'الأسبوع اللي بعده',
-        'other': 'اليوم اللي بعده',
+        'yes': 'Sonraki hafta',
+        'other': 'Sonraki gün',
       },
     );
     return '$_temp0';
   }
 
   @override
-  String get anHintLit => 'الأيام المنوّرة هي أيام الاكتشاف';
+  String get anHintLit => 'Yanan günler bu bulgunun günleri';
 
   @override
-  String get anHintPicked => 'المس اليوم تاني ترجع للمدة كلها';
+  String get anHintPicked => 'Tüm döneme dönmek için güne tekrar dokun';
 
   @override
   String anHintIdle(String weekly) {
     String _temp0 = intl.Intl.selectLogic(
       weekly,
       {
-        'yes': 'المس أي أسبوع تشوف كل اللي حصل فيه',
-        'other': 'المس أي يوم تشوف كل اللي حصل فيه',
+        'yes': 'O hafta olanları görmek için bir haftaya dokun',
+        'other': 'O gün olanları görmek için bir güne dokun',
       },
     );
     return '$_temp0';
   }
 
   @override
-  String get anPlotLabel => 'الرسم يوم بيوم';
+  String get anPlotLabel => 'Gün gün grafik';
 
   @override
-  String get anPlotAll => 'المدة كلها';
+  String get anPlotAll => 'Tüm dönem';
 
   @override
-  String get anBeforeStart => 'قبل ما تبدأ';
+  String get anBeforeStart => 'Sen başlamadan önce';
 
   @override
   String anTopDay(String date, String amount) {
-    return 'أغلى يوم $date بـ$amount';
+    return 'En pahalı gün $date: $amount';
   }
 
   @override
-  String get anNoExpenseYet => 'سجّل أول مصروف';
+  String get anNoExpenseYet => 'İlk harcamanı kaydet';
 
   @override
   String anPerDay(String amount) {
-    return '$amount في اليوم';
+    return 'Günde $amount';
   }
 
   @override
   String anWas(int value) {
-    return 'كان $value';
+    return 'önce $value';
   }
 
   @override
@@ -21387,79 +21381,63 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مشوار',
-      many: '$count مشوار',
-      few: '$count مشاوير',
-      two: 'مشوارين',
-      one: 'مشوار واحد',
+      other: '$count alışveriş',
     );
     return '$_temp0';
   }
 
   @override
   String anInTrips(String trips) {
-    return 'في $trips';
+    return '${trips}te';
   }
 
   @override
-  String get anScanReceipt => 'صوّر فاتورة السوق';
+  String get anScanReceipt => 'Market fişini çek';
 
   @override
   String anItems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count صنف',
-      many: '$count صنف',
-      few: '$count أصناف',
-      two: 'صنفين',
-      one: 'صنف',
+      other: '$count ürün',
     );
     return '$_temp0';
   }
 
   @override
   String anDosesOfTotal(int taken, int due) {
-    return '$taken من $due جرعة متسجّلة';
+    return '$due dozdan $taken kayıtlı';
   }
 
   @override
-  String get anNoDosesRecorded => 'مفيش جرعات متسجّلة';
+  String get anNoDosesRecorded => 'Kayıtlı doz yok';
 
   @override
   String anVisits(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ميعاد',
-      many: '$count ميعاد',
-      few: '$count مواعيد',
-      two: 'ميعادين',
-      one: 'ميعاد واحد',
+      other: '$count randevu',
     );
     return '$_temp0';
   }
 
   @override
-  String get anNoVisits => 'مفيش مواعيد';
+  String get anNoVisits => 'Randevu yok';
 
   @override
   String anTasks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مهمة',
-      many: '$count مهمة',
-      few: '$count مهام',
-      two: 'مهمتين',
-      one: 'مهمة',
+      other: '$count görev',
     );
     return '$_temp0';
   }
 
   @override
   String anZadDays(String days) {
-    return 'في $days';
+    return '${days}de';
   }
 
   @override
@@ -21467,61 +21445,49 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count يوم',
-      many: '$count يوم',
-      few: '$count أيام',
-      two: 'يومين',
-      one: 'يوم واحد',
+      other: '$count gün',
     );
     return '$_temp0';
   }
 
   @override
-  String get anZadNothingYet => 'لسه ماعملش حاجة';
+  String get anZadNothingYet => 'Henüz bir şey yapmadı';
 
   @override
   String anActs(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count حاجة',
-      many: '$count حاجة',
-      few: '$count حاجات',
-      two: 'حاجتين',
-      one: 'حاجة',
+      other: '$count iş',
     );
     return '$_temp0';
   }
 
   @override
-  String get anNoExpense => 'مفيش مصروف متسجّل';
+  String get anNoExpense => 'Kayıtlı harcama yok';
 
   @override
-  String get anNoPurchases => 'مفيش مشتريات بفاتورة';
+  String get anNoPurchases => 'Fişli alışveriş yok';
 
   @override
-  String get anAllDoses => 'كل الجرعات اتسجّلت';
+  String get anAllDoses => 'Tüm dozlar kaydedildi';
 
   @override
   String anDosesUnrecorded(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count جرعة ماتسجّلتش',
-      many: '$count جرعة ماتسجّلتش',
-      few: '$count جرعات ماتسجّلوش',
-      two: 'جرعتين ماتسجّلوش',
-      one: 'جرعة ماتسجّلتش',
+      other: '$count doz kaydedilmedi',
     );
     return '$_temp0';
   }
 
   @override
-  String get anNoDoses => 'مفيش جرعات';
+  String get anNoDoses => 'Doz yok';
 
   @override
   String anOf(int taken, int due) {
-    return '$taken من $due';
+    return '$taken / $due';
   }
 
   @override
@@ -21529,52 +21495,48 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مهمة خلصت',
-      many: '$count مهمة خلصت',
-      few: '$count مهام خلصت',
-      two: 'مهمتين خلصوا',
-      one: 'مهمة خلصت',
+      other: '$count görev bitti',
     );
     return '$_temp0';
   }
 
   @override
-  String get anNoFamily => 'مفيش مواعيد ولا مهام';
+  String get anNoFamily => 'Randevu ya da görev yok';
 
   @override
-  String get anZadSorted => 'سجّل ورتّب';
+  String get anZadSorted => 'Kaydetti ve düzenledi';
 
   @override
-  String get anZadIdle => 'ماعملش حاجة';
+  String get anZadIdle => 'Bir şey yapmadı';
 
   @override
-  String get anListSep => '، ';
+  String get anListSep => ', ';
 
   @override
-  String get anFindingsTitle => 'اللي زاد اكتشفه';
+  String get anFindingsTitle => 'Zad\'ın buldukları';
 
   @override
-  String get anShowDays => 'وريني الأيام دي';
+  String get anShowDays => 'Bu günleri göster';
 
   @override
-  String get anResetPlot => 'رجّع الرسم';
+  String get anResetPlot => 'Grafiği sıfırla';
 
   @override
-  String get anAskZad => 'اسأل زاد';
+  String get anAskZad => 'Zad\'a sor';
 
   @override
   String anAskFinding(String finding) {
-    return '$finding. قولّي أكتر عن ده.';
+    return '$finding. Bunu biraz daha anlat.';
   }
 
   @override
   String anMore(int count) {
-    return 'وريني الباقي ($count)';
+    return 'Kalanı göster ($count)';
   }
 
   @override
   String anPeakTitle(String day) {
-    return '$day أغلى يوم في الأسبوع';
+    return 'Haftanın en pahalı günü $day';
   }
 
   @override
@@ -21582,101 +21544,93 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       ratio,
       locale: localeName,
-      other: '$ratio مرة',
-      many: '$ratio مرة',
-      few: '$ratio مرات',
-      two: 'مرتين',
-      one: 'مرة',
+      other: '$ratio katı',
     );
-    return 'مصروف $day $_temp0 قد باقي الأيام';
+    return '$day harcaması diğer günlerin $_temp0';
   }
 
   @override
-  String get anOtherDays => 'باقي الأيام';
+  String get anOtherDays => 'Diğer günler';
 
   @override
   String anDearTitle(String date, int pct) {
-    return 'يوم $date لوحده أخد $pct% من المصروف';
+    return '$date tek başına harcamanın %$pct kadarını aldı';
   }
 
   @override
   String anDearSay(String date, int pct, String top) {
-    return 'يوم $date لوحده أخد $pct% من المصروف، وأكبر حاجة فيه $top';
+    return '$date tek başına harcamanın %$pct kadarını aldı, en büyüğü $top';
   }
 
   @override
-  String get anThatDay => 'اليوم ده';
+  String get anThatDay => 'O gün';
 
   @override
-  String get anUsualDay => 'يوم عادي';
+  String get anUsualDay => 'Günlük ortalama';
 
   @override
-  String get anPaydayTitle => 'أول أسبوع بعد القبض هو الأغلى';
+  String get anPaydayTitle => 'Maaştan sonraki ilk hafta en pahalısı';
 
   @override
   String anPaydaySay(num ratio) {
     String _temp0 = intl.Intl.pluralLogic(
       ratio,
       locale: localeName,
-      other: '$ratio مرة',
-      many: '$ratio مرة',
-      few: '$ratio مرات',
-      two: 'مرتين',
-      one: 'مرة',
+      other: '$ratio katı',
     );
-    return 'أول أسبوع بعد القبض مصروفه $_temp0 قد الباقي';
+    return 'Maaştan sonraki ilk haftanın harcaması kalanın $_temp0';
   }
 
   @override
-  String get anFirstWeek => 'أول أسبوع';
+  String get anFirstWeek => 'İlk hafta';
 
   @override
-  String get anLater => 'بعد كده';
+  String get anLater => 'Sonrası';
 
   @override
   String anCategoryNew(String category) {
-    return 'مصروف $category جديد المدة دي';
+    return '$category harcaması bu dönem yeni';
   }
 
   @override
   String anCategoryGone(String category) {
-    return 'مفيش مصروف $category المدة دي';
+    return 'Bu dönem $category harcaması yok';
   }
 
   @override
   String anCategoryUp(String category, int pct) {
-    return 'مصروف $category زاد $pct%';
+    return '$category harcaması %$pct arttı';
   }
 
   @override
   String anCategoryDown(String category, int pct) {
-    return 'مصروف $category قل $pct%';
+    return '$category harcaması %$pct azaldı';
   }
 
   @override
   String anOnPrevious(String sentence) {
-    return '$sentence عن المدة اللي قبلها';
+    return 'Önceki döneme göre $sentence';
   }
 
   @override
-  String get anThisPeriod => 'المدة دي';
+  String get anThisPeriod => 'Bu dönem';
 
   @override
-  String get anPreviousPeriod => 'اللي قبلها';
+  String get anPreviousPeriod => 'Önceki dönem';
 
   @override
   String anPlaceTitle(String place) {
-    return '$place أكتر مكان بترجعله';
+    return 'En çok gittiğin yer: $place';
   }
 
   @override
   String anPlaceSay(String place, String times, String amount) {
-    return '$place: $times، كل مرة حوالي $amount';
+    return '$place: $times, her seferinde yaklaşık $amount';
   }
 
   @override
   String anPlaceTotal(String amount) {
-    return 'المجموع $amount';
+    return 'Toplam $amount';
   }
 
   @override
@@ -21684,36 +21638,32 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مرة',
-      many: '$count مرة',
-      few: '$count مرات',
-      two: 'مرتين',
-      one: 'مرة',
+      other: '$count kez',
     );
     return '$_temp0';
   }
 
   @override
   String anPriceSay(String item, int pct) {
-    return '$item بقى أغلى $pct%';
+    return '$item %$pct pahalandı';
   }
 
   @override
   String anPriceSayLast(String item, int pct) {
-    return '$item بقى أغلى $pct% من آخر مرة';
+    return '$item son alışından beri %$pct pahalandı';
   }
 
   @override
   String anOnDate(String date) {
-    return 'يوم $date';
+    return '$date günü';
   }
 
   @override
-  String get anSmallTitle => 'مشاوير كتير لحاجات قليلة';
+  String get anSmallTitle => 'Az şey için çok alışveriş';
 
   @override
   String anSmallSay(int small, String trips) {
-    return '$small من $trips كانوا لـ3 أصناف أو أقل';
+    return '$trips içinden $small tanesi en fazla 3 ürün içindi';
   }
 
   @override
@@ -21721,100 +21671,88 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مشوار',
-      many: '$count مشوار',
-      few: '$count مشاوير',
-      two: 'مشوارين',
-      one: 'مشوار',
+      other: '$count alışveriş',
     );
     return '$_temp0';
   }
 
   @override
-  String get anSmallTrips => 'مشاوير صغيرة';
+  String get anSmallTrips => 'Küçük alışveriş';
 
   @override
-  String get anBigTrips => 'مشاوير كبيرة';
+  String get anBigTrips => 'Büyük alışveriş';
 
   @override
-  String get anVisitsTitle => 'يوم الميعاد مصروفه أعلى';
+  String get anVisitsTitle => 'Randevu günleri daha pahalı';
 
   @override
   String anVisitsSay(num ratio) {
     String _temp0 = intl.Intl.pluralLogic(
       ratio,
       locale: localeName,
-      other: '$ratio مرة',
-      many: '$ratio مرة',
-      few: '$ratio مرات',
-      two: 'مرتين',
-      one: 'مرة',
+      other: '$ratio katı',
     );
-    return 'يوم الميعاد مصروفه $_temp0 قد غيره';
+    return 'Randevu gününün harcaması diğer günlerin $_temp0';
   }
 
   @override
-  String get anWithVisit => 'فيه ميعاد';
+  String get anWithVisit => 'Randevulu';
 
   @override
-  String get anWithoutVisit => 'من غير ميعاد';
+  String get anWithoutVisit => 'Randevusuz';
 
   @override
-  String get anBusyTitle => 'الجرعات بتتسجل أقل في أيام المشاوير';
+  String get anBusyTitle => 'Yoğun günlerde daha az doz kaydediliyor';
 
   @override
   String anBusySay(int pct) {
-    return 'في أيام المشاوير بيتسجل $pct% من الجرعات بس';
+    return 'Dışarıda geçen günlerde dozların yalnızca %$pct kadarı kaydediliyor';
   }
 
   @override
-  String get anBusyDays => 'أيام المشاوير';
+  String get anBusyDays => 'Dışarıda';
 
   @override
-  String get anHomeDays => 'أيام البيت';
+  String get anHomeDays => 'Evde';
 
   @override
   String anThrown(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count حاجة',
-      many: '$count حاجة',
-      few: '$count حاجات',
-      two: 'حاجتين',
-      one: 'حاجة',
+      other: '$count şey',
     );
     return '$_temp0';
   }
 
   @override
   String anWasteTitle(String things) {
-    return '$things اترمت';
+    return '$things çöpe gitti';
   }
 
   @override
   String anWasteSay(String things, String names) {
-    return '$things اترمت: $names';
+    return '$things çöpe gitti: $names';
   }
 
   @override
-  String get anHoursTitle => 'إمتى بتصرف';
+  String get anHoursTitle => 'Ne zaman harcıyorsun';
 
   @override
-  String get anMorning => 'الصبح';
+  String get anMorning => 'Sabah';
 
   @override
-  String get anNoon => 'الضهر';
+  String get anNoon => 'Öğle';
 
   @override
-  String get anEvening => 'المغرب';
+  String get anEvening => 'Akşam';
 
   @override
-  String get anNight => 'بالليل';
+  String get anNight => 'Gece';
 
   @override
   String anCellLabel(String day, String slot, String amount) {
-    return '$day $slot، $amount';
+    return '$day $slot, $amount';
   }
 
   @override
@@ -21829,7 +21767,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String anCellRest(String times, String top) {
-    return ' في $times، أكترها $top.';
+    return ', $times, en çok $top.';
   }
 
   @override
@@ -21837,46 +21775,42 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مرة',
-      many: '$count مرة',
-      few: '$count مرات',
-      two: 'مرتين',
-      one: 'مرة واحدة',
+      other: '$count kez',
     );
     return '$_temp0';
   }
 
   @override
-  String get anCellEmpty => ': مفيش مصروف متسجّل.';
+  String get anCellEmpty => ': kayıtlı harcama yok.';
 
   @override
-  String get anCellNone => 'مفيش مصروف';
+  String get anCellNone => 'Harcama yok';
 
   @override
-  String get anLess => 'أقل';
+  String get anLess => 'Az';
 
   @override
   String anMoreSince(String date) {
-    return 'أكتر، من يوم $date';
+    return 'Çok, $date tarihinden beri';
   }
 
   @override
-  String get anCategoriesTitle => 'الفلوس راحت فين';
+  String get anCategoriesTitle => 'Para nereye gitti';
 
   @override
   String anPlaceIn(String place, String amount, String times) {
-    return '$place $amount في $times';
+    return '$place $amount, $times';
   }
 
   @override
-  String get anNeedsFirst => 'عشان زاد يكتشف أكتر';
+  String get anNeedsFirst => 'Zad daha çok şey bulsun diye';
 
   @override
-  String get anNeedsLater => 'لسه محتاج أعرف';
+  String get anNeedsLater => 'Hâlâ bilmem gerekenler';
 
   @override
   String anNeedExpenses(String days) {
-    return 'سجّل مصروف $days كمان';
+    return '$days daha harcama kaydet';
   }
 
   @override
@@ -21884,21 +21818,17 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count يوم',
-      many: '$count يوم',
-      few: '$count أيام',
-      two: 'يومين',
-      one: 'يوم',
+      other: '$count gün',
     );
     return '$_temp0';
   }
 
   @override
-  String get anNeedExpensesWhy => 'وأعرف أنهي يوم في الأسبوع أغلى';
+  String get anNeedExpensesWhy => 'Haftanın hangi günü daha pahalı, öğreneyim';
 
   @override
   String anNeedReceipts(String receipts) {
-    return 'صوّر $receipts كمان';
+    return '$receipts daha çek';
   }
 
   @override
@@ -21906,29 +21836,25 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count فاتورة',
-      many: '$count فاتورة',
-      few: '$count فواتير',
-      two: 'فاتورتين',
-      one: 'فاتورة',
+      other: '$count fiş',
     );
     return '$_temp0';
   }
 
   @override
-  String get anNeedReceiptsWhy => 'وأقولك إيه اللي سعره زاد';
+  String get anNeedReceiptsWhy => 'Neyin pahalandığını söyleyeyim';
 
   @override
   String anNeedDoses(String days) {
-    return 'سجّل الدوا $days كمان';
+    return '$days daha ilaç kaydet';
   }
 
   @override
-  String get anNeedDosesWhy => 'وأشوف الجرعات بتتسجل إمتى وإمتى لأ';
+  String get anNeedDosesWhy => 'Dozların ne zaman kaydedilip ne zaman kaydedilmediğini göreyim';
 
   @override
   String anNeedLabels(String expenses) {
-    return '$expenses من غير نوع';
+    return '$expenses türsüz';
   }
 
   @override
@@ -21936,51 +21862,56 @@ class ZadL10nTr extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مصروف',
-      many: '$count مصروف',
-      few: '$count مصاريف',
-      two: 'مصروفين',
-      one: 'مصروف',
+      other: '$count harcama',
     );
     return '$_temp0';
   }
 
   @override
-  String get anNeedLabelsWhy => 'اختار نوعهم، والتحليل يبقى أدق';
+  String get anNeedLabelsWhy => 'Türünü seç, analiz daha doğru olsun';
 
   @override
-  String get anReportsTitle => 'التقارير';
+  String get anReportsTitle => 'Raporlar';
 
   @override
-  String get anReportMonthly => 'التقرير الشهري';
+  String get anReportMonthly => 'Aylık rapor';
 
   @override
-  String get anReportMonthlyBody => 'ملف PDF تبعته أو تحفظه';
+  String get anReportMonthlyBody => 'Göndereceğin ya da saklayacağın bir PDF';
 
   @override
-  String get anReportPeriod => 'تقرير عن مدة';
+  String get anReportPeriod => 'Bir dönemin raporu';
 
   @override
-  String get anReportPeriodBody => 'اختار الأيام والشخص والموضوع';
+  String get anReportPeriodBody => 'Günleri, kişiyi ve konuyu seç';
 
   @override
-  String get anReportStress => 'لو الدخل وقف';
+  String get anReportStress => 'Gelir durursa';
 
   @override
-  String get anReportStressBody => 'اللي معاك يكفي كام يوم';
+  String get anReportStressBody => 'Elindeki kaç gün yeter';
 
   @override
-  String get anReportAi => 'رأي زاد في الشهر';
+  String get anReportAi => 'Zad\'ın ay hakkındaki görüşü';
 
   @override
-  String get anReportAiBody => 'زاد يقرا الأرقام ويكتبلك رأيه';
+  String get anReportAiBody => 'Zad rakamları okuyup düşüncesini yazar';
 
   @override
-  String get anAskAll => 'اسأل زاد عن اللي شايفه';
+  String get anAskAll => 'Gördüklerini Zad\'a sor';
 
   @override
-  String get anOffline => 'مافيش اتصال دلوقتي. دي أرقام التليفون بس.';
+  String get anOffline => 'Analiz şu an gelmiyor. Bunlar yalnızca bu telefonun rakamları.';
 
   @override
-  String get anRetry => 'جرّب تاني';
+  String get anRetry => 'Tekrar dene';
+
+  @override
+  String get brainGroupHome => 'Evin ve ailen';
+
+  @override
+  String get brainGroupKnows => 'Zad seni ne kadar tanıyor';
+
+  @override
+  String get brainGroupWork => 'Zad\'ın işleri';
 }

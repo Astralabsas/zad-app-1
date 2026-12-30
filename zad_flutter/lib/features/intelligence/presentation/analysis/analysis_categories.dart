@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
@@ -46,11 +47,13 @@ class _AnalysisCategoriesState extends State<AnalysisCategories> {
         children: <Widget>[
           for (final c in widget.categories)
             Semantics(
-              button: true,
-              expanded: _open == c.name,
-              child: InkWell(
-                onTap: () =>
-                    setState(() => _open = _open == c.name ? null : c.name),
+              expanded: c.places.isEmpty ? null : _open == c.name,
+              child: ZadPressable(
+                onPressed: c.places.isEmpty
+                    ? null
+                    : () => setState(
+                        () => _open = _open == c.name ? null : c.name,
+                      ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: ZadSpacing.sm),
                   child: Column(

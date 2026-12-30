@@ -8366,12 +8366,6 @@ abstract class ZadL10n {
   /// **'سجّل مصاريفك أو ضيف مخزون وأدوية، وهتلاقي الشبكة بتكبر هنا.'**
   String get brainNetworkEmptyMessage;
 
-  /// No description provided for @brainCardsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'جوه عقل زاد'**
-  String get brainCardsTitle;
-
   /// No description provided for @brainCardStaffTitle.
   ///
   /// In ar, this message translates to:
@@ -8381,7 +8375,7 @@ abstract class ZadL10n {
   /// No description provided for @brainCardStaffBody.
   ///
   /// In ar, this message translates to:
-  /// **'اللي الموظفين لاحظوه في جولة الصبح على بيتك وفلوسك وعيلتك'**
+  /// **'ملاحظات جولة الصبح على بيتك وفلوسك'**
   String get brainCardStaffBody;
 
   /// No description provided for @brainCardMemoryTitle.
@@ -8393,7 +8387,7 @@ abstract class ZadL10n {
   /// No description provided for @brainCardMemoryBody.
   ///
   /// In ar, this message translates to:
-  /// **'اللي زاد فاكره عنك وبيكلمك على أساسه — صحّحه أو خلّيه ينساه'**
+  /// **'صحّحه أو خلّيه ينساه'**
   String get brainCardMemoryBody;
 
   /// No description provided for @brainCardGraphTitle.
@@ -8417,7 +8411,7 @@ abstract class ZadL10n {
   /// No description provided for @brainCardMapBody.
   ///
   /// In ar, this message translates to:
-  /// **'إزاي ميزانيتك واشتراكاتك وبيتك متصلين ببعض — بملء الشاشة'**
+  /// **'ميزانيتك واشتراكاتك وبيتك متصلين إزاي'**
   String get brainCardMapBody;
 
   /// No description provided for @brainCardLogTitle.
@@ -8429,7 +8423,7 @@ abstract class ZadL10n {
   /// No description provided for @brainCardLogBody.
   ///
   /// In ar, this message translates to:
-  /// **'كل حاجة زاد سجّلها أو عدّلها لك، وترجع فيها لو غلط'**
+  /// **'كل اللي سجّله أو عدّله، وترجع فيه'**
   String get brainCardLogBody;
 
   /// No description provided for @brainCardHealthTitle.
@@ -15479,7 +15473,7 @@ abstract class ZadL10n {
   /// No description provided for @brainLabCardBody.
   ///
   /// In ar, this message translates to:
-  /// **'جرّب قبل ما تقرر: بيتك يستحمل؟ أرخص سلة؟ مين يعمل إيه؟'**
+  /// **'جرّب قبل ما تقرر'**
   String get brainLabCardBody;
 
   /// No description provided for @brainLabEyebrow.
@@ -15791,7 +15785,7 @@ abstract class ZadL10n {
   /// No description provided for @trackRecordCardBody.
   ///
   /// In ar, this message translates to:
-  /// **'دقة اللي فاكره، وإيه اللي حصل بعد تنبيهاته، والمنتشر في بلدك.'**
+  /// **'دقة اللي فاكره، واللي حصل بعد تنبيهاته'**
   String get trackRecordCardBody;
 
   /// No description provided for @trackRecordEyebrow.
@@ -15893,7 +15887,7 @@ abstract class ZadL10n {
   /// No description provided for @stockSignalsCardBody.
   ///
   /// In ar, this message translates to:
-  /// **'المخزن والدوا والأسعار والفواتير، وكل رقم معاه مصدره.'**
+  /// **'المخزن والدوا والأسعار والفواتير'**
   String get stockSignalsCardBody;
 
   /// No description provided for @stockSignalsEyebrow.
@@ -20423,7 +20417,7 @@ abstract class ZadL10n {
   /// No description provided for @brainCardFamilyBody.
   ///
   /// In ar, this message translates to:
-  /// **'مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها'**
+  /// **'مواعيد البيت ومهامه ودوا العيلة'**
   String get brainCardFamilyBody;
 
   /// No description provided for @periodReportTitle.
@@ -29822,12 +29816,6 @@ abstract class ZadL10n {
   /// **'مقدرتش أجهّز التقرير دلوقتي'**
   String get irPrepareFailed;
 
-  /// No description provided for @irWhereWent.
-  ///
-  /// In ar, this message translates to:
-  /// **'صرفك راح فين (آخر شهر)'**
-  String get irWhereWent;
-
   /// No description provided for @irSummaryHeading.
   ///
   /// In ar, this message translates to:
@@ -36503,13 +36491,13 @@ abstract class ZadL10n {
   /// No description provided for @anPillUp.
   ///
   /// In ar, this message translates to:
-  /// **'زاد {pct}% عن اللي قبله'**
+  /// **'أكتر {pct}% من اللي قبله'**
   String anPillUp(int pct);
 
   /// No description provided for @anPillDown.
   ///
   /// In ar, this message translates to:
-  /// **'قل {pct}% عن اللي قبله'**
+  /// **'أقل {pct}% من اللي قبله'**
   String anPillDown(int pct);
 
   /// No description provided for @anPrev.
@@ -36605,7 +36593,7 @@ abstract class ZadL10n {
   /// No description provided for @anItems.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, one{صنف} two{صنفين} few{{count} أصناف} many{{count} صنف} other{{count} صنف}}'**
+  /// **'{count, plural, one{صنف واحد} two{صنفين} few{{count} أصناف} many{{count} صنف} other{{count} صنف}}'**
   String anItems(int count);
 
   /// No description provided for @anDosesOfTotal.
@@ -36635,7 +36623,7 @@ abstract class ZadL10n {
   /// No description provided for @anTasks.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, one{مهمة} two{مهمتين} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}'**
+  /// **'{count, plural, one{مهمة واحدة} two{مهمتين} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}'**
   String anTasks(int count);
 
   /// No description provided for @anZadDays.
@@ -36659,7 +36647,7 @@ abstract class ZadL10n {
   /// No description provided for @anActs.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, one{حاجة} two{حاجتين} few{{count} حاجات} many{{count} حاجة} other{{count} حاجة}}'**
+  /// **'{count, plural, one{حاجة واحدة} two{حاجتين} few{{count} حاجات} many{{count} حاجة} other{{count} حاجة}}'**
   String anActs(int count);
 
   /// No description provided for @anNoExpense.
@@ -36803,7 +36791,7 @@ abstract class ZadL10n {
   /// No description provided for @anUsualDay.
   ///
   /// In ar, this message translates to:
-  /// **'يوم عادي'**
+  /// **'متوسط اليوم'**
   String get anUsualDay;
 
   /// No description provided for @anPaydayTitle.
@@ -36995,7 +36983,7 @@ abstract class ZadL10n {
   /// No description provided for @anThrown.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, one{حاجة} two{حاجتين} few{{count} حاجات} many{{count} حاجة} other{{count} حاجة}}'**
+  /// **'{count, plural, one{حاجة واحدة} two{حاجتين} few{{count} حاجات} many{{count} حاجة} other{{count} حاجة}}'**
   String anThrown(int count);
 
   /// No description provided for @anWasteTitle.
@@ -37247,7 +37235,7 @@ abstract class ZadL10n {
   /// No description provided for @anOffline.
   ///
   /// In ar, this message translates to:
-  /// **'مافيش اتصال دلوقتي. دي أرقام التليفون بس.'**
+  /// **'التحليل مش واصل دلوقتي. دي أرقام التليفون بس.'**
   String get anOffline;
 
   /// No description provided for @anRetry.
@@ -37255,6 +37243,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'جرّب تاني'**
   String get anRetry;
+
+  /// No description provided for @brainGroupHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتك وعيلتك'**
+  String get brainGroupHome;
+
+  /// No description provided for @brainGroupKnows.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يعرفك قد إيه'**
+  String get brainGroupKnows;
+
+  /// No description provided for @brainGroupWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغل زاد'**
+  String get brainGroupWork;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

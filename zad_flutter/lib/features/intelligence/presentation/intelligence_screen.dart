@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -18,6 +19,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/intelligence/application/analysis_provider.dart';
 import 'package:zad/features/intelligence/domain/analysis_view.dart';
+import 'package:zad/features/intelligence/domain/spending_series.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_ask_sheet.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_categories.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_findings.dart';
@@ -28,7 +30,6 @@ import 'package:zad/features/intelligence/presentation/analysis/analysis_reports
 import 'package:zad/features/intelligence/presentation/analysis/analysis_rows.dart';
 import 'package:zad/features/intelligence/presentation/behavior_card.dart';
 import 'package:zad/features/intelligence/presentation/brain_pulse.dart';
-import 'package:zad/features/intelligence/presentation/spending_charts.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -172,11 +173,29 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
     ];
   }
 
+  /// The last 30 days by category, from the phone.
+  List<AnalysisCategory> _phoneCategories(List<ZadTransaction> all) {
+    final since = ref.read(nowProvider)().subtract(const Duration(days: 30));
+    final shares = categoryShares(all.where((t) => t.createdAt.isAfter(since)));
+    final total = shares.fold<double>(0, (sum, e) => sum + e.$2);
+    return <AnalysisCategory>[
+      for (final (name, amount) in shares)
+        (
+          name: name,
+          amount: amount,
+          prev: null,
+          sharePct: (100 * amount / total).round(),
+          places: const <AnalysisSum>[],
+        ),
+    ];
+  }
+
   /// No answer: the phone's own figures.
   List<Widget> _offline(String currency) {
     final l = context.l10n;
     final all = ref.watch(transactionsRepositoryProvider).allCached();
     final spent = all.any((t) => t.kind == TxnKind.expense);
+    final categories = _phoneCategories(all);
     return <Widget>[
       Text(
         l.anOffline,
@@ -191,10 +210,11 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
       ),
       if (spent) ...<Widget>[
         BrainPulseCard(rows: all, currency: currency, onAsk: _ask),
-        const SizedBox(height: ZadSpacing.lg),
-        SpendingCharts(rows: all, currency: currency),
-        const SizedBox(height: ZadSpacing.lg),
         BehaviorCard(rows: all, currency: currency),
+      ],
+      if (categories.isNotEmpty) ...<Widget>[
+        _Heading(l.anCategoriesTitle),
+        AnalysisCategories(categories: categories),
       ],
     ];
   }
@@ -253,11 +273,19 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
           ),
           slivers: <Widget>[
             const SliverToBoxAdapter(child: _SosBanner()),
-            PinnedHeaderSliver(
-              child: _Periods(
-                days: _days,
-                loading: async.isLoading,
-                onPick: _period,
+            SliverLayoutBuilder(
+              builder: (context, c) => PinnedHeaderSliver(
+                // Solid once the page passes under it.
+                child: ColoredBox(
+                  color: c.scrollOffset > 0
+                      ? ZadWorldColors.darkTop
+                      : Colors.transparent,
+                  child: _Periods(
+                    days: _days,
+                    loading: async.isLoading,
+                    onPick: _period,
+                  ),
+                ),
               ),
             ),
             SliverPadding(

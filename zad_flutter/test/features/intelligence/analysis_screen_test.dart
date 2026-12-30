@@ -17,10 +17,13 @@ import 'package:zad/features/intelligence/presentation/analysis/analysis_categor
 import 'package:zad/features/intelligence/presentation/analysis/analysis_hours.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_needs.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_plot.dart';
+import 'package:zad/features/intelligence/presentation/analysis/analysis_preview.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_rows.dart';
 import 'package:zad/features/intelligence/presentation/brain_pulse.dart';
 import 'package:zad/features/intelligence/presentation/intelligence_screen.dart';
+import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -30,6 +33,16 @@ Map<String, dynamic> _fixture(String name) => jsonDecode(
   File('test/features/intelligence/fixtures/analysis_$name.json')
       .readAsStringSync(),
 ) as Map<String, dynamic>;
+
+class _Chat extends ChatController {
+  final List<String> sent = <String>[];
+
+  @override
+  ChatView build() => const ChatView();
+
+  @override
+  Future<void> send(String raw, {bool viaVoice = false}) async => sent.add(raw);
+}
 
 String _day(Map<dynamic, dynamic> point) {
   final d = DateTime.parse(point['d'] as String);
@@ -74,6 +87,8 @@ void main() {
     FutureOr<Object?> Function(int days) answer, {
     Size size = const Size(412, 3000),
     double textScale = 1,
+    Widget home = const IntelligenceScreen(),
+    _Chat? chat,
   }) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -86,6 +101,7 @@ void main() {
           asked.add(days);
           return await answer(days);
         }),
+        if (chat != null) chatControllerProvider.overrideWith(() => chat),
       ],
     );
     addTearDown(container.dispose);
@@ -104,7 +120,7 @@ void main() {
             ),
             child: child!,
           ),
-          home: const IntelligenceScreen(),
+          home: home,
         ),
       ),
     );
@@ -145,6 +161,9 @@ void main() {
       expect(inHero((top as Map)['t'] as String), findsWidgets);
     }
 
+    // The plot's days run left to right, so Arabic does not mirror the arrows.
+    final arrow = tester.element(find.byTooltip(l.anNext('no')));
+    expect(Directionality.of(arrow), TextDirection.ltr);
     await tester.tap(find.byTooltip(l.anNext('no')));
     await _settle(tester);
     expect(inHero(_day(points[3])), findsOneWidget);
@@ -227,6 +246,51 @@ void main() {
     await open(tester, (_) => _fixture('rich_7'));
     await tester.tap(inHero(l.anAreaHouse));
     expect(opened, <ZadWorld>[ZadWorld.inv]);
+  });
+
+  testWidgets('«اسأل زاد» on a finding sends it and opens the chat', (
+    tester,
+  ) async {
+    final card = ZadSlots.chatSectionCard;
+    ZadSlots.chatSectionCard = ({required expanded, required onToggle}) =>
+        const Text('the chat');
+    addTearDown(() => ZadSlots.chatSectionCard = card);
+    final chat = _Chat();
+    await open(tester, (_) => _fixture('rich_7'), chat: chat);
+    await tester.tap(find.text(l.anAskZad).first);
+    await tester.pumpAndSettle();
+    expect(chat.sent.single, startsWith('مصروف الخميس 3 مرات'));
+    expect(find.text('the chat'), findsOneWidget);
+  });
+
+  testWidgets("the hub's card says the month and opens the page", (
+    tester,
+  ) async {
+    const hub = Scaffold(
+      body: Column(children: <Widget>[AnalysisPreviewCard()]),
+    );
+    await open(tester, (_) => _fixture('rich_30'), home: hub);
+    expect(find.textContaining('6,324', findRichText: true), findsOneWidget);
+    expect(find.text(l.anPillUp(5)), findsOneWidget);
+    expect(find.text(l.anPeakTitle('الخميس')), findsOneWidget);
+    await tester.tap(find.byType(AnalysisPreviewCard));
+    await tester.pumpAndSettle();
+    expect(find.byType(AnalysisHero), findsOneWidget);
+    // The same answer: the page did not ask again.
+    expect(asked, <int>[30]);
+  });
+
+  testWidgets("without an answer the hub's card is still a door", (
+    tester,
+  ) async {
+    const hub = Scaffold(
+      body: Column(children: <Widget>[AnalysisPreviewCard()]),
+    );
+    await open(tester, (_) => null, home: hub);
+    expect(find.text(l.brainCardAnalysisBody), findsOneWidget);
+    await tester.tap(find.byType(AnalysisPreviewCard));
+    await _settle(tester);
+    expect(find.byType(IntelligenceScreen), findsOneWidget);
   });
 
   for (final (size, scale) in <(Size, double)>[

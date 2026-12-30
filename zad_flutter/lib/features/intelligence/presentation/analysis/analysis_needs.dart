@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
@@ -63,64 +64,61 @@ class AnalysisNeeds extends StatelessWidget {
       child: Column(
         children: <Widget>[
           for (final need in needs.take(3))
-            Semantics(
-              button: true,
-              child: InkWell(
-                onTap: () => _open(context, need.id),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: ZadSpacing.sm),
-                  child: Row(
-                    children: <Widget>[
-                      SizedBox.square(
-                        dimension: 48,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: <Widget>[
-                            CircularProgressIndicator(
-                              value: need.have / need.need,
-                              strokeWidth: 4,
-                              color: ZadWorldColors.darkGlow,
-                              backgroundColor: ZadWorldColors.darkOutline,
-                            ),
-                            Center(
-                              child: Text(
-                                '${need.have}/${need.need}',
-                                textDirection: TextDirection.ltr,
-                                textScaler: TextScaler.noScaling,
-                                style: ZadType.labelMedium.copyWith(
-                                  color: ZadWorldColors.darkInk,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: ZadSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              needText(l, need).title,
-                              style: ZadType.titleSmall.copyWith(
+            ZadPressable(
+              onPressed: () => _open(context, need.id),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: ZadSpacing.sm),
+                child: Row(
+                  children: <Widget>[
+                    SizedBox.square(
+                      dimension: 48,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: <Widget>[
+                          CircularProgressIndicator(
+                            value: need.have / need.need,
+                            strokeWidth: 4,
+                            color: ZadWorldColors.darkGlow,
+                            backgroundColor: ZadWorldColors.darkOutline,
+                          ),
+                          Center(
+                            child: Text(
+                              '${need.have}/${need.need}',
+                              textDirection: TextDirection.ltr,
+                              textScaler: TextScaler.noScaling,
+                              style: ZadType.labelMedium.copyWith(
                                 color: ZadWorldColors.darkInk,
                               ),
                             ),
-                            Text(
-                              needText(l, need).why,
-                              style: ZadType.bodySmall.copyWith(
-                                color: ZadWorldColors.darkInkMuted,
-                              ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: ZadSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            needText(l, need).title,
+                            style: ZadType.titleSmall.copyWith(
+                              color: ZadWorldColors.darkInk,
                             ),
-                          ],
-                        ),
+                          ),
+                          Text(
+                            needText(l, need).why,
+                            style: ZadType.bodySmall.copyWith(
+                              color: ZadWorldColors.darkInkMuted,
+                            ),
+                          ),
+                        ],
                       ),
-                      const Icon(
-                        Icons.chevron_right,
-                        color: ZadWorldColors.darkInkMuted,
-                      ),
-                    ],
-                  ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      color: ZadWorldColors.darkInkMuted,
+                    ),
+                  ],
                 ),
               ),
             ),

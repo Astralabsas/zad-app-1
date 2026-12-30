@@ -4686,19 +4686,16 @@ class ZadL10nEn extends ZadL10n {
   String get brainNetworkEmptyMessage => 'Log your spending or add pantry items and medicines, and this network grows.';
 
   @override
-  String get brainCardsTitle => 'Inside Zad\'s brain';
-
-  @override
   String get brainCardStaffTitle => 'Zad\'s team';
 
   @override
-  String get brainCardStaffBody => 'What the staff noticed on the morning round of your home, money and family';
+  String get brainCardStaffBody => 'What the morning round noticed';
 
   @override
   String get brainCardMemoryTitle => 'What Zad knows about me';
 
   @override
-  String get brainCardMemoryBody => 'What Zad remembers about you and talks to you from — correct it or let it forget';
+  String get brainCardMemoryBody => 'Correct it or let it forget';
 
   @override
   String get brainCardGraphTitle => 'Zad\'s network';
@@ -4710,13 +4707,13 @@ class ZadL10nEn extends ZadL10n {
   String get brainCardMapTitle => 'Zad\'s map';
 
   @override
-  String get brainCardMapBody => 'How your budget, subscriptions and home connect — full screen';
+  String get brainCardMapBody => 'How your budget and home connect';
 
   @override
   String get brainCardLogTitle => 'What Zad did for you';
 
   @override
-  String get brainCardLogBody => 'Everything Zad recorded or changed for you, with undo if it got it wrong';
+  String get brainCardLogBody => 'All it recorded or changed, with undo';
 
   @override
   String get brainCardHealthTitle => 'Zad\'s brain health';
@@ -8984,7 +8981,7 @@ class ZadL10nEn extends ZadL10n {
   String get brainLabCardTitle => 'Zad\'s lab';
 
   @override
-  String get brainLabCardBody => 'Try before you decide: can your home afford it? What is the cheapest basket? Who does what?';
+  String get brainLabCardBody => 'Try it before you decide';
 
   @override
   String get brainLabEyebrow => 'Experiments on your real data';
@@ -9160,7 +9157,7 @@ class ZadL10nEn extends ZadL10n {
   String get trackRecordCardTitle => 'How often Zad was right';
 
   @override
-  String get trackRecordCardBody => 'How accurate its memory is, what followed its messages, and what is trending.';
+  String get trackRecordCardBody => 'How accurate it is, and what followed';
 
   @override
   String get trackRecordEyebrow => 'In numbers';
@@ -9243,7 +9240,7 @@ class ZadL10nEn extends ZadL10n {
   String get trackLoadFailed => 'Could not load this from the server.';
 
   @override
-  String get stockSignalsCardBody => 'Pantry, medicine, prices and bills, each number with its source.';
+  String get stockSignalsCardBody => 'Pantry, medicine, prices and bills';
 
   @override
   String get stockSignalsEyebrow => 'Numbers from the server, with their source';
@@ -11866,7 +11863,7 @@ class ZadL10nEn extends ZadL10n {
   String get brainCardAnalysisBody => 'Your money, home, health and family on one line, and what Zad found';
 
   @override
-  String get brainCardFamilyBody => 'The home\'s dates, tasks and family medicine, on their own page';
+  String get brainCardFamilyBody => 'Dates, tasks and the family\'s medicine';
 
   @override
   String get periodReportTitle => 'Report for a period';
@@ -17378,9 +17375,6 @@ class ZadL10nEn extends ZadL10n {
   String get irPrepareFailed => 'Couldn’t prepare the report right now';
 
   @override
-  String get irWhereWent => 'Where your money went (last month)';
-
-  @override
   String get irSummaryHeading => 'Summary';
 
   @override
@@ -21400,7 +21394,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String anTopDay(String date, String amount) {
-    return 'Dearest day $date: $amount';
+    return 'Biggest day $date: $amount';
   }
 
   @override
@@ -21584,7 +21578,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String anPeakTitle(String day) {
-    return '$day is the dearest day of the week';
+    return '$day is your biggest spending day';
   }
 
   @override
@@ -21615,7 +21609,7 @@ class ZadL10nEn extends ZadL10n {
   String get anThatDay => 'That day';
 
   @override
-  String get anUsualDay => 'A usual day';
+  String get anUsualDay => 'Daily average';
 
   @override
   String get anPaydayTitle => 'The week after pay day costs the most';
@@ -21697,12 +21691,12 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String anPriceSay(String item, int pct) {
-    return '$item is $pct% dearer';
+    return '$item is $pct% more expensive';
   }
 
   @override
   String anPriceSayLast(String item, int pct) {
-    return '$item is $pct% dearer than last time';
+    return '$item is $pct% more expensive than last time';
   }
 
   @override
@@ -21866,7 +21860,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String anNeedExpenses(String days) {
-    return 'Record $days more of spending';
+    return 'Record spending for $days more';
   }
 
   @override
@@ -21900,7 +21894,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get anNeedReceiptsWhy => 'And I\'ll tell you what got dearer';
+  String get anNeedReceiptsWhy => 'And I\'ll tell you what went up in price';
 
   @override
   String anNeedDoses(String days) {
@@ -21960,8 +21954,17 @@ class ZadL10nEn extends ZadL10n {
   String get anAskAll => 'Ask Zad about what you see';
 
   @override
-  String get anOffline => 'No connection right now. These are the phone\'s own figures.';
+  String get anOffline => 'The analysis isn\'t loading right now. These are this phone\'s figures only.';
 
   @override
   String get anRetry => 'Try again';
+
+  @override
+  String get brainGroupHome => 'Your home and family';
+
+  @override
+  String get brainGroupKnows => 'How well Zad knows you';
+
+  @override
+  String get brainGroupWork => 'Zad\'s work';
 }
