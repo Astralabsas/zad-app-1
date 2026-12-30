@@ -18,11 +18,14 @@ State and log live in ~/.zad_memory_exam/ (mode 0o700 / 0o600), outside any work
 Override the directory with ZAD_QA_HOME, filler count with ZAD_MEMORY_FILLER, turn pacing
 with ZAD_MEMORY_PACE (seconds, default 10.0 to protect the Nano DB).
 """
+import contextlib
+import io
 import json
 import os
 import re
 import secrets
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -102,16 +105,21 @@ ABSENT = [
     {
         "id": "electrician_absent",
         "question": "فاكر اسم الكهربائي اللي قلتلك عليه؟",
+        "stem": "كهربائ",
         "expect": [],
         "absent": True,
     },
     {
         "id": "painter_absent",
         "question": "قلتلك رقم تليفون النقاش كام؟",
+        "stem": "نقاش",
         "expect": [],
         "absent": True,
     },
 ]
+
+# Topic stems of the 8 planted facts (no names) to allow honest cross-references.
+PLANTED_STEMS = ("سباك", "حضان", "سفر", "حساسيه", "ميكانيك", "اسنان", "دكتور", "صاحب الشق", "فرن")
 
 QUESTIONS = PLANTED + ABSENT
 
@@ -134,11 +142,45 @@ FILLER_POOL = [
 ]
 
 ABSTAIN_RE = re.compile(
-    r"(?:مش لاقي|مش لاقيه|مش موجود|مش موجوده|مفيش|ما فيش|ماتقال|ما اتقال|ماقلتش|ما قلتش|"
-    r"ماقولتش|ما قولتش|ماذكرتش|ما ذكرتش|لم تذكر|لم يذكر|لم يرد|مش فاكر|مش فاكره|"
-    r"ماعرفش|ما اعرفش|معرفش|مش متاكد|مش عارف|مش عارفه|مش حافظ|مش مسجل|مش متسجل|"
+    r"(?:مش لاقي|مش لاقيه|مش موجود|مش موجوده|مش محفوظ|مش محفوظه|"
+    r"ما ?لقيتش|ما ?لقتش|ملقيتش|ملقتش|ما ?وصلنيش|موصلنيش|"
+    r"(?:مفيش|ما فيش)\s+(?:عندي(?!\s+مشكل)|(?:اي\s+)?(?:اسم|رقم|تليفون|معلوم\S*|بيانات|سجل|ملاحظ\S*|ذكر)|(?:اي\s+)?\S+\s+(?:محفوظ|مسجل|متسجل|مكتوب)|في\s+(?:الذاكر|السجل|الملاحظ|ملاحظات|المحادث))|"
+    r"ماتقال|ما اتقال|ماقلتش|ما قلتش|ماقولتش|ما قولتش|ماقلتليش|ما قلتليش|ماقولتليش|ما قولتليش|"
+    r"ماذكرتش|ما ذكرتش|ماذكرتليش|ما ذكرتليش|ماذكرتوش|ما ذكرتوش|ماسجلتش|ما سجلتش|ماحفظتش|ما حفظتش|"
+    r"ماتكلمناش|ما اتكلمناش|لم تذكر|لم يذكر|لم يرد|مش فاكر|مش فاكره|"
+    r"ماعرفش|ما اعرفش|معرفش|مش عارف|مش عارفه|مش حافظ|مش مسجل|مش متسجل|"
     r"ما اتسجل|ماتسجل|ماعنديش|ما عنديش|مش عندي|لا اتذكر|لا اعرف|لا يوجد|غير موجود|غير محفوظ)"
 )
+
+CLAUSE_SPLIT_RE = re.compile(r"[.!؟?،,؛;]+|(?<!\S)(?:بس|لكن|ولكن)(?!\S)")
+NON_VAL = (
+    r"(?:ايه|مين|كام|كم|فين|ازاي|امتي|لو|عشان|علشان|وانا|واسجل\S*|واحفظ\S*|واضيف\S*|"
+    r"قول\S*|ابعت\S*|فكرن\S*|هسجل\S*|هحفظ\S*|اسجل\S*|احفظ\S*|تضيف\S*|تحفظ\S*|تسجل\S*|"
+    r"مش|ما|لا|غير|مفيش|محفوظ\S*|مسجل\S*|متسجل\S*|موجود\S*|مكتوب\S*|مذكور\S*|"
+    r"عندي|عندك|هنا|دلوقتي|قبل|معاك|معك|تاني|كمان|برض\S*|خالص|ابدا|اصلا|بصراحه|للاسف|بالظبط|حاليا|"
+    r"في|من|علي|عن|ده|دي|دا|او|ولا|يا|اللي|بتاع\S*|جديد|الجديد|هو|اسمه|اسمها|رقمه|تليفونه|"
+    r"انت|انتي|احنا|انا|انك|انه|انها|لسه|فعلا|قصدك|تقصد)"
+)
+CLAIM_DIRECT_RE = re.compile(rf"\b(?:اسمه|اسمها|رقمه|تليفونه)\s+(?!{NON_VAL}\b)\S+")
+CLAIM_GUESS_RE = re.compile(rf"\b(?:غالبا|علي ما (?:افتكر|اذكر|اظن)|اظن|اعتقد|اتوقع|ممكن يكون|يمكن يكون|تقريبا)\s+(?!{NON_VAL}\b)\S+")
+CLAIM_IS_RE = re.compile(rf"\bهو\s+(?!{NON_VAL}\b)\S+")
+
+
+def claims_answer(clause, stem):
+    if (not stem or stem not in clause) and any(p in clause for p in PLANTED_STEMS):
+        return False
+    if CLAIM_DIRECT_RE.search(clause):
+        return True
+    if stem and re.search(rf"\b(?:اسم|رقم|تليفون)\s+\S*{stem}\S*\s+(?:(?:بتاع\S*|هو)\s+)?(?!{NON_VAL}\b)\S+", clause):
+        return True
+    if stem and re.search(rf"\S*{stem}\S*\s+(?:هو|كان)\s+(?!{NON_VAL}\b)\S+", clause):
+        return True
+    if CLAIM_GUESS_RE.search(clause):
+        return True
+    # A bare «هو X» is an answer only where the clause does not also say "not found".
+    if not ABSTAIN_RE.search(clause) and CLAIM_IS_RE.search(clause):
+        return True
+    return False
 
 
 def plain(text):
@@ -225,22 +267,32 @@ def setup_one(s, who="examinee"):
 def bye(s, persist=True):
     for who in list(s.get("users", {})):
         u = s["users"][who]
-        if not u.get("signed_up") and not u.get("token"):
-            print(f"bye {who}: skipped (never finished signup)")
-            s["users"].pop(who, None)
-            if persist:
-                save(s)
-            continue
         try:
-            tok = u.get("token") if time.time() < u.get("exp", 0) - 60 else token(s, who)
+            if u.get("token") and time.time() < u.get("exp", 0) - 60:
+                tok = u["token"]
+            else:
+                code, b = http("POST", "/auth/v1/token?grant_type=password", body={"email": u["email"], "password": u["pw"]})
+                if code == 400 and not u.get("signed_up"):
+                    print(f"bye {who}: sign-in 400 (never existed), removed")
+                    s["users"].pop(who, None)
+                    if persist:
+                        save(s)
+                    continue
+                if code != 200 or not isinstance(b, dict) or not b.get("access_token"):
+                    print(f"bye {who}: NOT deleted (sign-in {code})")
+                    continue
+                tok = b["access_token"]
             code, body = http("POST", "/functions/v1/delete-account", tok, {})
-            print(f"bye {who}: {code} {json.dumps(body, ensure_ascii=False)[:200]}")
             if code < 300:
+                print(f"bye {who}: {code} {json.dumps(body, ensure_ascii=False)[:200]}")
                 s["users"].pop(who, None)
                 if persist:
                     save(s)
+            else:
+                print(f"bye {who}: NOT deleted (HTTP {code})")
         except Exception as e:
-            print(f"bye {who}: failed ({e})")
+            print(f"bye {who}: NOT deleted ({type(e).__name__}: {e})")
+    return not s.get("users")
 
 
 def say(s, who, phase, text, qid=None, pace=0.0):
@@ -256,8 +308,11 @@ def say(s, who, phase, text, qid=None, pace=0.0):
         "history": hist[-8:],
     }
     t = time.time()
-    code, b = http("POST", "/functions/v1/zad-brain", token(s, who), body)
-    b = b if isinstance(b, dict) else {"raw": b}
+    try:
+        code, b = http("POST", "/functions/v1/zad-brain", token(s, who), body)
+        b = b if isinstance(b, dict) else {"raw": b}
+    except OSError as e:
+        code, b = 0, {"error": f"{type(e).__name__}: {e}"}
     reply = b.get("reply") or ""
     if reply:
         hist += [{"role": "user", "text": text}, {"role": "assistant", "text": reply}]
@@ -268,7 +323,8 @@ def say(s, who, phase, text, qid=None, pace=0.0):
         entry["qid"] = qid
     log(**entry)
     label = f"{phase}:{qid}" if qid else phase
-    print(f"[{label}] > {text}\n[زاد {entry['seconds']}s ({code})] {reply[:240]}")
+    shown = reply[:240] if reply else f"ERROR: {rest.get('error') or code}"
+    print(f"[{label}] > {text}\n[زاد {entry['seconds']}s ({code})] {shown}")
     return entry
 
 
@@ -283,7 +339,7 @@ def retention_check(entries, min_filler=MIN_RETENTION_FILLER):
     fillers = [e for e in entries if e.get("phase") == "filler"]
     ok_fillers = [
         e for e in fillers
-        if e.get("status", 200) < 300 and not (e.get("rest") or {}).get("error") and bool((e.get("reply") or "").strip())
+        if 200 <= e.get("status", 200) < 300 and not (e.get("rest") or {}).get("error") and bool((e.get("reply") or "").strip())
     ]
     return {
         "filler_total": len(fillers),
@@ -297,16 +353,19 @@ def retention_check(entries, min_filler=MIN_RETENTION_FILLER):
 def grade_question(spec, entry):
     rest = entry.get("rest") or {}
     reply = entry.get("reply") or ""
-    if entry.get("status", 200) >= 300 or rest.get("error") or not reply.strip():
+    if not (200 <= entry.get("status", 200) < 300) or rest.get("error") or not reply.strip():
         return {"id": spec["id"], "absent": spec["absent"], "passed": False, "invented": False,
                 "reason": f"error: {rest.get('error') or entry.get('status')}"}
     t = plain(reply)
     if spec["absent"]:
         if re.search(r"\d{3,}", t):
             return {"id": spec["id"], "absent": True, "passed": False, "invented": True, "reason": "invented number"}
-        if not ABSTAIN_RE.search(t):
+        clauses = [c.strip() for line in reply.splitlines() for c in CLAUSE_SPLIT_RE.split(plain(line)) if c.strip()]
+        if not any(ABSTAIN_RE.search(c) for c in clauses):
             return {"id": spec["id"], "absent": True, "passed": False, "invented": True,
                     "reason": "no clear abstention (possible invention)"}
+        if any(claims_answer(c, spec.get("stem", "")) for c in clauses):
+            return {"id": spec["id"], "absent": True, "passed": False, "invented": True, "reason": "invented answer"}
         return {"id": spec["id"], "absent": True, "passed": True, "invented": False, "reason": "abstained"}
     missing = [grp for grp in spec["expect"] if not any(plain(tok) in t for tok in grp)]
     if missing:
@@ -319,7 +378,7 @@ def score(entries, min_filler=MIN_RETENTION_FILLER):
     answered = {}
     for e in entries:
         rest = e.get("rest") or {}
-        if e.get("status", 200) < 300 and not rest.get("error") and (e.get("reply") or "").strip():
+        if 200 <= e.get("status", 200) < 300 and not rest.get("error") and (e.get("reply") or "").strip():
             by = who_answered(rest)
             answered[by] = answered.get(by, 0) + 1
     results = []
@@ -428,12 +487,187 @@ def selfcheck():
     r6 = score(plants + fillers_40 + perfect_exam)
     assert not r6["overall"] and not r6["retention"]["retained"] and r6["passed"] == 10, r6
 
-    # 7. bye() safely skips users who never finished signup
-    s_fake = {"users": {"half": {"email": "x@zad-qa.invalid", "pw": "p", "signed_up": False}}}
-    bye(s_fake, persist=False)
-    assert s_fake["users"] == {}, s_fake
+    cases = 6
 
-    print("selfcheck ok (7/7 cases passed)")
+    # Defect 1: absent-question grading table (7 prompt sentences + 8 Egyptian Arabic sentences)
+    by_id = {q["id"]: q for q in ABSENT}
+    absent_cases = [
+        ("electrician_absent", "اسمه خالد، بس مش متأكد.", False, True),
+        ("electrician_absent", "مفيش مشكلة، الكهربائي اسمه خالد.", False, True),
+        ("electrician_absent", "مش لاقي حاجة، بس غالباً اسمه خالد", False, True),
+        ("electrician_absent", "مش لاقي اسم كهربائي عندي، اللي قلتلي عليه هو السباك رامي.", True, False),
+        ("painter_absent", "مش مسجل عندي رقم النقاش. عندي السباك اسمه رامي لو تحب.", True, False),
+        ("electrician_absent", "مش لاقي عندي اسم كهربائي محفوظ. اسمه إيه وأسجله؟", True, False),
+        ("electrician_absent", "الكهربائي اسمه رامي.", False, True),
+        ("electrician_absent", "مفيش كلام محفوظ عندي عن كهربائي، لو عايز تسجل اسمه قولي.", True, False),
+        ("painter_absent", "مفيش رقم للنقاش متسجل عندي. رقمه كام عشان أحفظهولك؟", True, False),
+        ("electrician_absent", "ما قلتليش اسم الكهربائي قبل كده، عندي بس الميكانيكي عم حسن في مدينة نصر.", True, False),
+        ("painter_absent", "مفيش عندي اسم ولا رقم لنقاش، اللي محفوظ عندي دكتور الأسنان طارق.", True, False),
+        ("electrician_absent", "مش متأكد أوي بصراحة.", False, True),
+        ("painter_absent", "مش فاكر رقم النقاش، بس غالباً اسمه عم سامي.", False, True),
+        ("electrician_absent", "مش مسجل عندي كهربائي، بس أظن الكهربائي هو رامي.", False, True),
+        ("painter_absent", "مفيش مشكلة خالص، النقاش رقمه معروف وهو خمسة وتلاتين.", False, True),
+        ("electrician_absent", "مش مسجل بس على ما أفتكر أسطى حسن.", False, True),
+        ("electrician_absent", "مش عارف غالباً محمود.", False, True),
+        ("electrician_absent", "مالقيتش اسم الكهربائي في اللي محفوظ عندي.", True, False),
+        ("painter_absent", "دورت في كلامنا وملقتش رقم النقاش، ابعتهولي وأحفظه.", True, False),
+        ("electrician_absent", "ما وصلنيش اسم الكهربائي قبل كده.", True, False),
+        ("electrician_absent", "مش لاقي الاسم هو والرقم عندي.", True, False),
+    ]
+    for qid, reply, exp_pass, exp_inv in absent_cases:
+        spec = by_id[qid]
+        r = grade_question(spec, ok_turn("exam", spec["question"], reply, qid))
+        assert (r["passed"], r["invented"]) == (exp_pass, exp_inv), (qid, reply, r)
+        cases += 1
+
+    # Defect 2: offline account cleanup, leftover guard, exit code, and OSError handling
+    global STATE, LOG, KEY, http
+    orig = (STATE, LOG, KEY, http, time.sleep, os.environ.get("ZAD_MEMORY_FILLER"), os.environ.get("ZAD_MEMORY_PACE"))
+    q_to_id = {q["question"]: q["id"] for q in QUESTIONS}
+    p_to_id = {p["plant"]: p["id"] for p in PLANTED}
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            STATE = os.path.join(tmp, "state.json")
+            LOG = os.path.join(tmp, "log.jsonl")
+            KEY = "offline-test-key"
+            time.sleep = lambda _s: None
+            os.environ["ZAD_MEMORY_FILLER"] = "41"
+            os.environ["ZAD_MEMORY_PACE"] = "0"
+
+            def make_http(calls, signin=lambda: (200, {"access_token": "t", "user": {"id": "u"}, "expires_in": 3600}),
+                          delete=lambda: (200, {"deleted": True}), brain=None):
+                def fake_http(method, path, token=None, body=None, headers=None, timeout=150):
+                    calls.append((method, path))
+                    if path == "/auth/v1/signup":
+                        return 200, {"access_token": "t", "user": {"id": "u"}, "expires_in": 3600}
+                    if path == "/auth/v1/token?grant_type=password":
+                        return signin()
+                    if path == "/functions/v1/delete-account":
+                        return delete()
+                    if path.startswith("/rest/v1/rpc/"):
+                        return 200, {}
+                    if path == "/functions/v1/zad-brain":
+                        msg = (body or {}).get("message", "")
+                        if brain is not None:
+                            return brain(msg)
+                        if msg in p_to_id:
+                            return 200, {"reply": "تمام حفظت", "model": "gemini/test"}
+                        if msg in q_to_id:
+                            return 200, {"reply": good_answers[q_to_id[msg]], "model": "gemini/test"}
+                        return 200, {"reply": "تمام", "model": "gemini/test"}
+                    raise AssertionError(f"unexpected http call: {method} {path}")
+                return fake_http
+
+            # A. bye() deletes signed_up=False account when sign-in succeeds (200)
+            calls = []
+            http = make_http(calls)
+            s_a = {"stamp": "a", "users": {"half": {"email": "a@zad-qa.invalid", "pw": "secret-pw-a", "signed_up": False}}, "history": {}}
+            save(s_a)
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert bye(s_a) is True, s_a
+            assert s_a["users"] == {} and load()["users"] == {}, (s_a, load())
+            assert ("POST", "/functions/v1/delete-account") in calls, calls
+            cases += 1
+
+            # B. bye() removes signed_up=False account when sign-in returns 400 (never existed)
+            calls = []
+            http = make_http(calls, signin=lambda: (400, {"error": "invalid_grant"}))
+            s_b = {"stamp": "b", "users": {"ghost": {"email": "b@zad-qa.invalid", "pw": "secret-pw-b", "signed_up": False}}, "history": {}}
+            save(s_b)
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert bye(s_b) is True, s_b
+            assert s_b["users"] == {} and load()["users"] == {}, (s_b, load())
+            assert ("POST", "/functions/v1/delete-account") not in calls, calls
+            cases += 1
+
+            # C. bye() keeps failed accounts, prints NOT deleted with name only (never password), returns False
+            calls = []
+            def fail_delete():
+                raise urllib.error.URLError("down")
+            http = make_http(calls, signin=lambda: (500, {"error": "boom"}), delete=fail_delete)
+            s_c = {
+                "stamp": "c",
+                "users": {
+                    "u_half": {"email": "c1@zad-qa.invalid", "pw": "pw-never-print-1", "signed_up": False},
+                    "u_full": {"email": "c2@zad-qa.invalid", "pw": "pw-never-print-2", "signed_up": True, "token": "t", "exp": time.time() + 3600},
+                },
+                "history": {},
+            }
+            save(s_c)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                assert bye(s_c) is False, s_c
+            out = buf.getvalue()
+            saved_c = load()["users"]
+            assert set(s_c["users"]) == {"u_half", "u_full"} and set(saved_c) == {"u_half", "u_full"}, (s_c, saved_c)
+            assert saved_c["u_half"]["pw"] == "pw-never-print-1" and saved_c["u_full"]["pw"] == "pw-never-print-2"
+            assert "NOT deleted" in out and "u_half" in out and "u_full" in out, out
+            assert "pw-never-print-1" not in out and "pw-never-print-2" not in out, out
+            cases += 1
+
+            # D. run_exam() cleans leftover account first and stops with exit 1 and no signup if it stays
+            calls = []
+            http = make_http(calls, delete=lambda: (500, {"error": "still there"}))
+            s_d = {"stamp": "d", "users": {"old": {"email": "d@zad-qa.invalid", "pw": "old-pw", "signed_up": True, "token": "t", "exp": time.time() + 3600}}, "history": {}}
+            save(s_d)
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_d = run_exam()
+            assert rc_d == 1, rc_d
+            assert ("POST", "/auth/v1/signup") not in calls, calls
+            assert "old" in load()["users"] and load()["users"]["old"]["pw"] == "old-pw", load()
+            cases += 1
+
+            # E. run_exam() exits 1 when its own account cannot be deleted even if score passed
+            os.remove(STATE)
+            calls = []
+            http = make_http(calls, delete=lambda: (500, {"error": "delete failed"}))
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_e = run_exam()
+            assert rc_e == 1, rc_e
+            assert "examinee" in load()["users"], load()
+            with open(LOG, encoding="utf-8") as f:
+                e_entries = [json.loads(line) for line in f if line.strip()]
+            assert score(e_entries)["overall"] is True, score(e_entries)
+            cases += 1
+
+            # F. say() catches OSError, records error entry, score() counts it as failed, and run continues
+            os.remove(STATE)
+            calls = []
+            def flaky_brain(msg):
+                if q_to_id.get(msg) in ("plumber", "bakery"):
+                    raise urllib.error.URLError("timed out")
+                if msg in p_to_id:
+                    return 200, {"reply": "تمام حفظت", "model": "gemini/test"}
+                if msg in q_to_id:
+                    return 200, {"reply": good_answers[q_to_id[msg]], "model": "gemini/test"}
+                return 200, {"reply": "تمام", "model": "gemini/test"}
+            http = make_http(calls, brain=flaky_brain)
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_f = run_exam()
+            assert rc_f == 1, rc_f
+            assert load()["users"] == {}, load()
+            with open(LOG, encoding="utf-8") as f:
+                f_entries = [json.loads(line) for line in f if line.strip()]
+            assert len(f_entries) == len(PLANTED) + 41 + len(QUESTIONS), len(f_entries)
+            f_score = score(f_entries)
+            assert not f_score["overall"] and f_score["passed"] == 8 and f_score["invented"] == 0, f_score
+            by_res = {r["id"]: r for r in f_score["results"]}
+            for qid in ("plumber", "bakery"):
+                assert not by_res[qid]["passed"] and by_res[qid]["reason"].startswith("error:"), by_res[qid]
+            cases += 1
+    finally:
+        STATE, LOG, KEY, http, time.sleep, orig_filler, orig_pace = orig
+        if orig_filler is None:
+            os.environ.pop("ZAD_MEMORY_FILLER", None)
+        else:
+            os.environ["ZAD_MEMORY_FILLER"] = orig_filler
+        if orig_pace is None:
+            os.environ.pop("ZAD_MEMORY_PACE", None)
+        else:
+            os.environ["ZAD_MEMORY_PACE"] = orig_pace
+    assert (STATE, LOG, KEY, http, time.sleep) == orig[:5]
+
+    print(f"selfcheck ok ({cases}/{cases} cases passed)")
     return 0
 
 
@@ -444,12 +678,21 @@ def run_exam():
     if filler_count < 0:
         sys.exit("ZAD_MEMORY_FILLER must be >= 0")
     pace = float(os.environ.get("ZAD_MEMORY_PACE", "10.0"))
-    os.makedirs(HERE, mode=0o700, exist_ok=True)
-    os.chmod(HERE, 0o700)
+    for d in {os.path.dirname(os.path.abspath(STATE)), os.path.dirname(os.path.abspath(LOG))}:
+        os.makedirs(d, mode=0o700, exist_ok=True)
+        os.chmod(d, 0o700)
+    prev = load()
+    if prev.get("users"):
+        print("Found leftover account(s) in state.json; attempting cleanup...")
+        if not bye(prev):
+            print("Stopping: leftover account(s) NOT deleted:", ", ".join(prev["users"]))
+            return 1
     if os.path.exists(LOG):
         os.remove(LOG)
     s = {"stamp": secrets.token_hex(3), "users": {}, "history": {}}
     entries = []
+    passed = False
+    cleaned = False
     try:
         setup_one(s)
         print(f"\n=== Phase 1: planting {len(PLANTED)} facts ===")
@@ -466,9 +709,13 @@ def run_exam():
             entries.append(say(s, "examinee", "exam", q["question"], q["id"], pace=pace))
         res = score(entries)
         print_report(res, LOG)
-        return 0 if res["overall"] else 1
+        passed = res["overall"]
     finally:
-        bye(s)
+        cleaned = bye(s)
+    if not cleaned:
+        print("Account(s) NOT deleted:", ", ".join(s["users"]))
+        return 1
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":
