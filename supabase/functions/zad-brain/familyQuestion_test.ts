@@ -537,6 +537,20 @@ Deno.test("a claim that they were asked, with no message sent, is caught and car
   assertEquals(await askAfterClaim(KARIM, "عايز حد يستنى الفني", home().port(KARIM)), null);
 });
 
+Deno.test("«وتعمل الغدا» after «خلي هالة تجيب العيال» reaches her too, and nothing is called sent that was not", async () => {
+  const h = home();
+  await h.say(KARIM, "خلي هالة تجيب العيال");
+  assertStringIncludes((await h.say(KARIM, "وتعمل الغدا"))!, "سألت هالة: «تقدري تعملي الغدا؟»");
+  assertEquals(h.chat.map((m) => m.text), ["تقدري تجيبي العيال؟", "تقدري تعملي الغدا؟"]);
+  assertEquals([h.rows.length, h.open(HALA)], [2, 2]);
+  // With nobody asked just before, the model takes it, and it may not say that the words went.
+  assertEquals(await home().say(KARIM, "وتعمل الغدا"), null);
+  assert(unbackedRelayClaim("وتعمل الغدا", "وصلت لهالة: «وتعمل الغدا». هعرفك لما ترد عليا.", "", ["هالة"]));
+  for (
+    const reply of ["قصدك هالة تعمل الغدا؟", "تحب أبعت لهالة: «وتعمل الغدا»؟", "وصلت لهالة رسالتك الأولى: «تقدري تجيبي العيال؟»", "سجلت «الغدا» في القايمة."]
+  ) assert(!unbackedRelayClaim("وتعمل الغدا", reply, "", []), reply);
+});
+
 Deno.test("a Gulf customer agrees to the reworded offer, and no one's words are reworded", async () => {
   const h = home();
   const offer = await h.say(KARIM, "هالة فاضية يوم الأربعاء الساعة ١ الضهر؟");

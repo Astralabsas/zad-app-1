@@ -2,6 +2,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import type { AskRow } from "./execAgentAsk.ts";
 import { changedAnswer, matchAnswer, mayChangeAnswer, readNeed, verdictOf } from "./familyQuestion.ts";
+import { moreForThem } from "./familyOrders.ts";
 import { matterSaid } from "./homeMatter.ts";
 import { buySteps, planQuestion } from "./openPlan.ts";
 
@@ -44,6 +45,18 @@ Deno.test("talk about the thing itself never reaches the relative who asked", ()
   }
   assert(changes("طلع عندي امتحان ومش هقدر اجيب الدوا", "أيوه أقدر"));
   assertEquals(verdictOf("عندي امتحان ومش هقدر"), "no");
+});
+
+Deno.test("«و…» right after a question to somebody: only one more thing for them is sent to them", () => {
+  const her = "سألت هالة: «تقدري تجيبي العيال؟». هقولك أول ما يوصل رد.", him = "سألت كريم: «تقدر تجيب عيش؟». هقولك أول ما يوصل رد.";
+  for (const [said, last] of [["وتعمل الغدا", her], ["و تعمل شاي كمان", her], ["ويودي تيتة الدكتور", him]]) assert(moreForThem(said, last), said);
+  for (
+    const said of [
+      "وتضيف لبن للقايمة", "وتبعتلي التقرير", "وتلغي الاشتراك", "وتقدر تفكرني بكرة", "وتشوف معايا كام", "وتعمل إيه لو ماردتش", "وترد عليا امتى", "وتسجل ٥٠ جنيه قهوة",
+      "وتجيب لبن وفكرني بكرة", "وصرفت ٥٠ قهوة", "والغدا جاهز", "تمام", "ويجيب عيش",
+    ]
+  ) assertEquals(moreForThem(said, her), null, said);
+  for (const last of ["", "تمام، سجلت ٥٠ جنيه.", `${her}\n${him}`, "ماما عندها ميعاد بكرة."]) assertEquals(moreForThem("وتعمل الغدا", last), null, last);
 });
 
 Deno.test("help with the budget, a need that passed, and what is cut every day", () => {
