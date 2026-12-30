@@ -5,11 +5,10 @@
 // مصري. هنا ترجمة **مطابقة كاملة** للرسايل دي بس (مش استبدال كلمات جوه أي نص): رد العقل أو نص
 // فيه اسم صنف بيعدّي زي ما هو، فمفيش خطر إن كلمة من كلام العميل تتغير.
 
-import { arabicCurrencyWord, daysText, localizeArabicCurrencies } from "../_shared/arabicText.ts";
+import { localizeArabicCurrencies } from "../_shared/arabicText.ts";
 import { type DialectCode, normalizeLockedLanguage, resolveDialect } from "../_shared/dialect.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { wordNotice } from "../_shared/notifyWording.ts";
-import { isolate, sanitizeName } from "./context.ts";
 import { detectTextLanguage } from "./turnPayload.ts";
 
 export type BotDialect = "EG" | "GULF" | "LEVANT" | "MAGHREB" | "EN" | "TR";
@@ -213,39 +212,4 @@ export function localizeRealtimePush(text: string, dialect: DialectCode, typed?:
   return localized;
 }
 
-/** Subscription / obligation renewal reminder in the account's dialect with Arabic currency words for Arabic accounts. */
-export function formatRenewalAlert(
-  kind: "subscription" | "obligation",
-  title: string,
-  amount: number,
-  currency: string | null,
-  daysLeft: number,
-  dialect: DialectCode,
-): string {
-  const name = isolate(sanitizeName(title));
-  const rounded = Math.round(amount * 100) / 100;
-  if (dialect === "EN") {
-    const cur = currency && currency !== "غير معروف" ? ` ${currency}` : "";
-    const when = daysLeft === 0 ? "today" : daysLeft === 1 ? "tomorrow" : `in ${daysLeft} days`;
-    const verb = kind === "subscription" ? "renews" : "is due";
-    return `${name} ${verb} ${when} (${rounded}${cur})`;
-  }
-  if (dialect === "TR") {
-    const cur = currency && currency !== "غير معروف" ? ` ${currency}` : "";
-    const when = daysLeft === 0 ? "bugün" : daysLeft === 1 ? "yarın" : `${daysLeft} gün içinde`;
-    const verb = kind === "subscription" ? "yenileniyor" : "ödenmeli";
-    return `${name} ${when} ${verb} (${rounded}${cur})`;
-  }
-  const curWord = arabicCurrencyWord(currency);
-  const amountText = isolate(`${rounded}${curWord ? ` ${curWord}` : ""}`);
-  const gulf = dialect === "SA" || dialect === "GULF";
-  const when = daysLeft === 0
-    ? (gulf ? "اليوم" : "النهارده")
-    : daysLeft === 1
-    ? "بكرة"
-    : `بعد ${daysText(daysLeft)}`;
-  const verb = kind === "subscription"
-    ? (gulf ? "يتجدد" : "بيتجدد")
-    : (gulf ? "موعده" : "ميعاده");
-  return `${name} ${verb} ${when} (${amountText})`;
-}
+export { formatRenewalAlert } from "../_shared/dueBills.ts";
