@@ -185,6 +185,9 @@ const PROFILE_INTENT = /اسمي|انا اسمي|بشتغل|شغلي|شغلتي|
 /** «فين ألاقي الزيت؟»، «منين أجيب سكر رخيص؟»، «أرخص مكان للرز» (طلب المالك ٦/١١) ⇒ where_to_buy. */
 const WHERE_TO_BUY_INTENT = /(فين|وين|منين|من وين)\s*(الاقي|القي|اجيب|نجيب|اشتري|نشتري|يتباع|بيتباع)|(ارخص|أرخص)\s*(مكان|محل|سوبر)|(مكان|محل)\s*(فيه|عنده)\s*\S+.*(رخيص|بسعر)/;
 
+/** أي طلب للناقص أو لستة أو سلة البيت ⇒ shopping_report. النص متطبّع. */
+const SHOPPING_REPORT_INTENT =
+  /نواقص|(^|\s)(ال)?ناقص|ناقصنا|ناقصني|مشتريات|مقاضي|(^|\s)(ال)?سله(\s|$)|(طلبات|حاجات|اغراض) (ال)?بيت|(نشتري|اشتري|نجيب|اجيب) (ايه|اي)(\s|$)|(ايه|وش|شو) (اللي )?(نشتري|نجيب)|(خطه|قايمه|لسته|ليسته) (ال)?(شرا|تسوق)/;
 const WEB_PRICE_INTENT = /(كام|كم|بكام|بكم)\s*(سعر|تمن|ثمن)|سعر\s*\S+.*(النهارده|اليوم|دلوقتي|الحين)|(اسعار|أسعار)\s|ترند/;
 const OWN_MONEY = /صرفت|دفعت|اشتريت|قبضت/;
 // «سعر الدهب» من غير «النهارده» ماكانش بيعدّي WEB_PRICE_INTENT (٢٠٢٦-١٠-٠١ ٢٠:٠٥ تليجرام).
@@ -502,6 +505,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   else if (WHERE_TO_BUY_INTENT.test(norm)) tools.push("where_to_buy", "find_nearby_stores");
   else if (WEB_PRICE_INTENT.test(norm) && !OWN_MONEY.test(norm)) tools.push("web_search");
   else if (RECENT_FACT_INTENT.test(norm)) tools.push("web_search");
+  if (SHOPPING_REPORT_INTENT.test(norm)) tools.push("shopping_report");
   if (BROKE_INTENT.test(norm)) tools.push("set_broke_mode");
   if (RESTOCK_BUDGET_INTENT.test(norm)) tools.push("restock_on_budget");
   if (MENU_PLAN_INTENT.test(norm)) tools.push("plan_menu");
@@ -785,7 +789,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
   pantry: [
     "add_inventory_item", "update_inventory_qty", "consume_item", "delete_inventory_item",
     "add_shopping_item", "complete_shopping_item", "delete_shopping_item",
-    "suggest_product", "check_price_online", "find_nearby_stores", "web_search", "where_to_buy",
+    "suggest_product", "check_price_online", "find_nearby_stores", "web_search", "where_to_buy", "shopping_report",
     "suggest_recipes", "area_trends", "plan_gathering", "add_gathering_to_list",
     "answer_same_product", "restock_on_budget", "plan_menu", "plan_gathering_time", "decide_restock",
     "build_affiliate_basket",

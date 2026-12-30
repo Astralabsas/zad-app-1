@@ -2089,6 +2089,17 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "shopping_report",
+    description:
+      "كل اللي البيت محتاجه في تقرير واحد: النواقص وكمياتها وتتجاب من أنهي محل وبكام. نادِها لأي طلب عن الناقص أو لستة أو " +
+      "خطة أو سلة مشتريات أو «نشتري إيه ومنين» للبيت، بأي صيغة. ماتناديهاش لصنف واحد (ده where_to_buy) ولا لهدية ولا لبس " +
+      "ولا دوا باسمه. الأرقام من الأداة بس.",
+    input_schema: {
+      type: "object",
+      properties: { days: { type: "integer", minimum: 1, maximum: 60, description: "المدة بالأيام لو قالها" } },
+    },
+  },
+  {
     // ZAD_PLAN ١٠.١ الشريحة ٤د — بتيجي بنية بس (ITEM_PREFERENCE_INTENT).
     name: "set_item_preference",
     description:

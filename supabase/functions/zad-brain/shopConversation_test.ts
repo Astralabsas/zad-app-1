@@ -3,6 +3,11 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { mayBeShopAsk, readShopAsk, type RecentTurn } from "./shopAsk.ts";
 import { loadShopPlan, shopPlanText } from "./shopPlan.ts";
+import { CHAT_TOOLS } from "./chatTools.ts";
+import type { ToolDeps } from "./execDeps.ts";
+import { execHouseholdLookups } from "./execHouseholdLookups.ts";
+import { intentToolHints } from "./specialists.ts";
+import { freshContext } from "./validators.ts";
 
 const NOW = Date.parse("2026-12-29T10:00:00Z");
 const MIN = 60_000;
@@ -311,4 +316,17 @@ Deno.test("five short Telegram messages produce grounded shopping plans from nul
   // Confirm zero nearby_pois calls were made for the 12-day-old location (only at most estimate_price if any unpriced item).
   assert(searchCalls <= 15);
   assertEquals(replies.length, 5);
+});
+
+Deno.test("shopping_report gives the model the report and keeps it for the reply", async () => {
+  const ctx = freshContext(USER_ID);
+  const out = await execHouseholdLookups(
+    "shopping_report", makeFakeSupabase(), USER_ID, { days: 14 }, {}, ctx, { source: "voice", runId: null },
+    { callCoreIntel: () => Promise.resolve(null), bumpAffinity: () => Promise.resolve() } as unknown as ToolDeps,
+  );
+  assertEquals(out, ctx.shopReport?.text);
+  assertStringIncludes(out!, "نورمادول");
+  assert(ctx.shopReport!.names.includes("سوق السنابل"));
+  assert(CHAT_TOOLS.some((t) => t.name === "shopping_report"));
+  assert(intentToolHints("ابعتلي كل الناقص عندنا").includes("shopping_report"));
 });

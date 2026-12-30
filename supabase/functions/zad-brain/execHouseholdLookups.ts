@@ -42,7 +42,7 @@ import { householdUserIds, loadRestockVerdicts } from "./restockJudge.ts";
 import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, latestRatings, type PricePaid, purchasePrices, type RatingRow, medicinesDue, planMedicineFirst } from "./restockBudget.ts";
 import { householdMedicines } from "./householdMedicines.ts";
 import { choosePlan } from "./layeredWiring.ts";
-import { loadWhere } from "./shopPlan.ts";
+import { loadWhere, shopReport } from "./shopPlan.ts";
 import { describeWhereToBuy, whereToBuy } from "./whereToBuy.ts";
 import { describeSafeSpend } from "./safeSpendTool.ts";
 import { describeConflicts, parseConflictInput } from "./constraintConflicts.ts";
@@ -859,6 +859,18 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
         obligations: obl.data ?? [], debts: debts.data ?? [], subscriptions: subs.data ?? [],
         pharmacy: meds.data ?? [], appointments: appts.data ?? [],
       });
+    }
+
+    case "shopping_report": {
+      try {
+        ctx.shopReport = await shopReport(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000), scope.source === "telegram", {
+          days: Number(input?.days) || null,
+        });
+        return ctx.shopReport.text;
+      } catch (e) {
+        console.error("shopping_report failed:", (e as Error)?.message);
+        return "مقدرتش أقرا القايمة والأسعار دلوقتي — قول للعميل كده.";
+      }
     }
 
     case "where_to_buy": {

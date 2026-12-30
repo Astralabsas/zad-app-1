@@ -966,3 +966,19 @@ export async function loadShopPlan(
     bare,
   };
 }
+
+/** The one builder of the whole-list answer, for the fast path and the shopping_report tool. */
+export async function shopReport(
+  sb: SupabaseClient,
+  userId: string,
+  search: Search,
+  telegram: boolean,
+  opts?: ShopPlanOptions,
+): Promise<{ text: string; names: string[] }> {
+  const shop = await loadShopPlan(sb, userId, search, Date.now(), opts);
+  const names = [
+    ...shop.medicines, ...shop.more, ...(shop.canWait ?? []), ...shop.near.map((n) => n.name),
+    ...[...shop.low, ...shop.listed].flatMap((i) => [i.name, i.best?.shop ?? "", i.paid?.shop ?? "", ...(i.offers ?? []).map((o) => o.shop)]),
+  ].filter(Boolean);
+  return { text: shopPlanText(shop, telegram), names };
+}
