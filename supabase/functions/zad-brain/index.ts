@@ -114,7 +114,7 @@ import { answerKin, supabaseKinPort } from "./kinAsk.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
-import { type HoldCode, heldMessagesSummary, agentTaskNotice, buildRestaurantArrivalMessage, buildStoreArrivalMessage, dailyCapDecision, attentionDecisions, capPostponeUntil, outlivesShelf, responsiveHourDecision, pacingDecision, pacingPriority, PACING_DUPLICATE_HOURS, decideOnBrainFailure, postponeForQuietHours, postponeForSuppression, DUPLICATE_PROPOSAL_WINDOW_MS, hasRecentMutatingRun, normalizeBrainTrigger, normalizeDoseTimes, normalizeStoreCategory, pickDuplicateProposalSibling, sanitizeItemHints, sanitizeStoreName, storeArrivalBlock, storeArrivalDescription, summarizeProactiveScan, localNowContext, quietWindowOf, resolveLocalIso, matchMedicineByName, placesMatchingArrival, placeReminderDedupeKey, doseAdherence, pickCrossChannelTwin, twinEnrichment, seenHereItems, type SeenHere, type StoreCategory, cheaperHereItems, type CheaperHere, normalizeForPerson, pharmacyIsRecurring, entityRecallText, itemKey, type MemoryEntity, normalizeMemoryEntities, resolveValidUntil, travelContext } from "./shared.ts";
+import { localStamp, type HoldCode, heldMessagesSummary, agentTaskNotice, buildRestaurantArrivalMessage, buildStoreArrivalMessage, dailyCapDecision, attentionDecisions, capPostponeUntil, outlivesShelf, responsiveHourDecision, pacingDecision, pacingPriority, PACING_DUPLICATE_HOURS, decideOnBrainFailure, postponeForQuietHours, postponeForSuppression, DUPLICATE_PROPOSAL_WINDOW_MS, hasRecentMutatingRun, normalizeBrainTrigger, normalizeDoseTimes, normalizeStoreCategory, pickDuplicateProposalSibling, sanitizeItemHints, sanitizeStoreName, storeArrivalBlock, storeArrivalDescription, summarizeProactiveScan, localNowContext, quietWindowOf, resolveLocalIso, matchMedicineByName, placesMatchingArrival, placeReminderDedupeKey, doseAdherence, pickCrossChannelTwin, twinEnrichment, seenHereItems, type SeenHere, type StoreCategory, cheaperHereItems, type CheaperHere, normalizeForPerson, pharmacyIsRecurring, entityRecallText, itemKey, type MemoryEntity, normalizeMemoryEntities, resolveValidUntil, travelContext } from "./shared.ts";
 import { itemsForStore, storeArrivalTask, storeLocationFrom } from "./storeFit.ts";
 import { OPEN_ERRAND_STATUSES, openErrandsFrom, refreshDueHomeStates, saveHomeState } from "./homeState.ts";
 import { DOSE_SNOOZE_MINUTES, isDoseAction, muteCheckin, settleDoseReminder, snoozeDose } from "../_shared/doseDoor.ts";
@@ -1706,7 +1706,9 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
       budgetState.country ?? userRes.data?.country ?? null, localNowContext(budgetState.timezone ?? "UTC").date, SEASON_PLAN_DAYS,
     )),
     // مواعيد العميل الجاية (١٤ يوم). id للتعديل/الإلغاء بـ update_appointment. for_person = لمين.
-    appointments: (apptRows ?? []) as Array<Record<string, unknown>>,
+    // The hour as the home reads it: from UTC the model did the sum itself and said 8 and 2 for 10 and 4 (live exam, 31 Dec).
+    appointments: ((apptRows ?? []) as Array<Record<string, unknown>>)
+      .map((a) => ({ ...a, starts_at: localStamp(a.starts_at, budgetState.timezone ?? "UTC") })),
     // أدوية البيت كلها، ولمين كل دوا (for: null = العميل نفسه) — «دوا مامتك الساعة ٤»، ومعاها أدوية أفراد العيلة الموافقين.
     medicines: [
       ...((pharmRes.data ?? []) as Array<{ name: string; dosage: string | null; for_person: string | null; dose_times: string | null; remaining_quantity: number | null; daily_dose_count: number | null; units_per_dose: number | null }>)

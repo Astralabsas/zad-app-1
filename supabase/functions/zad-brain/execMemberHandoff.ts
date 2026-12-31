@@ -21,7 +21,7 @@ import { isSurprise, RELAY_TEXT_MAX, spoilsSurprise } from "./execFamilyRelay.ts
 import { OPEN_ERRAND_STATUSES, openErrandsFrom } from "./homeState.ts";
 import { onShoppingList } from "../_shared/onShoppingList.ts";
 import { nativeAlarmEnabled } from "./nativeAlarm.ts";
-import { pushToDevice, pushToTelegram } from "./push.ts";
+import { pushToDevice, pushToTelegram, toInbox, tellMember } from "./push.ts";
 import { MODEL_ONLY } from "./receipts.ts";
 import { isQuietHourIn, localHourIn, quietWindowOf } from "./shared.ts";
 
@@ -421,10 +421,11 @@ export function supabaseDeliveryPort(sb: SupabaseClient): HandoffDeliveryPort {
       return (data as { alias?: string | null } | null)?.alias ?? null;
     },
     async send(userId, title, body, errandId, typed) {
+      const inApp = await toInbox(sb, userId, title, body, typed);
       const pushed = await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }, undefined, typed);
       if (pushed === "capped") return "held";
       const tg = await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, errandId, typed);
-      return pushed === "sent" || tg === "delivered" ? "sent" : "none";
+      return inApp || pushed === "sent" || tg === "delivered" ? "sent" : "none";
     },
   };
 }
@@ -571,8 +572,7 @@ export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort
       return (data as { alias?: string | null } | null)?.alias ?? null;
     },
     async notify(userId, title, body, typed) {
-      await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }, undefined, typed).catch(() => {});
-      await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, undefined, typed).catch(() => {});
+      await tellMember(sb, userId, title, body, typed);
     },
     async dialect(userId) {
       const { data } = await sb.from("zad_users").select("country").eq("id", userId).maybeSingle();

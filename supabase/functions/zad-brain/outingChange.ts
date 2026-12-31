@@ -366,9 +366,8 @@ export function supabaseOutingChangePort(sb: SupabaseClient, userId: string): Ou
       return error ? error.message : null;
     },
     async notify(uid, title, body, typed) {
-      const { pushToDevice, pushToTelegram } = await import("./push.ts");
-      await pushToDevice(sb, uid, title, body, undefined, false, { critical: false }, undefined, typed).catch(() => {});
-      await pushToTelegram(uid, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, undefined, typed).catch(() => {});
+      const { tellMember } = await import("./push.ts");
+      await tellMember(sb, uid, title, body, typed);
     },
     async refreshAsks(familyId, update) {
       const since = new Date(Date.now() - 2 * 86_400_000).toISOString();

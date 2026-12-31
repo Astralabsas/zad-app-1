@@ -17,7 +17,7 @@ import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import type { RelayPort } from "./execFamilyRelay.ts";
 import { answerNews, changedNews, ordersIt, plain, sameMatter, shareable } from "./familyQuestion.ts";
-import { pushToDevice, pushToTelegram } from "./push.ts";
+import { tellMember } from "./push.ts";
 
 const DOMAINS: readonly Domain[] = ["tasks", "goals", "spending", "budget_total", "medicines", "inventory", "memory", "schedule"];
 const QUESTION_MAX = 300;
@@ -243,8 +243,7 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       );
     },
     async notify(userId, title, body, typed) {
-      await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }, undefined, typed).catch(() => {});
-      await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, undefined, typed).catch(() => {});
+      await tellMember(sb, userId, title, body, typed);
     },
   };
 }
